@@ -52,10 +52,11 @@ public sealed class PageRenderer(IPemsComponentRenderer renderer, ComponentManif
     {
         if (node["region"] is JsonValue regionName)
         {
-            if (regions[(string)regionName!] is JsonArray instances)
-                foreach (var instance in instances.OfType<JsonObject>()) await WriteInstanceAsync(instance, ctx, culture, html, problems, appKey, request, 0, ct);
+            var rName = (string)regionName!;
+            if (regions[rName] is JsonArray instances)
+                await WriteRegionInstancesAsync(rName, instances, ctx, culture, html, problems, appKey, request, ct);
             else if (node["required"] is JsonValue req && req.GetValueKind() == JsonValueKind.True)
-                problems.Add($"The required region \"{(string)regionName!}\" is empty.");
+                problems.Add($"The required region \"{rName}\" is empty.");
             return;
         }
 
@@ -71,6 +72,83 @@ public sealed class PageRenderer(IPemsComponentRenderer renderer, ComponentManif
     }
 
     private const int MaxDepth = 4;
+
+    /// <summary>
+    /// Renders all instances of a region. Instances without a <c>tab</c> property render directly;
+    /// instances with <c>"tab": { "key": "...", "label": { "en": "...", "fa": "..." } }</c> are grouped
+    /// by key into a standard <c>[data-pems-tabs]</c> tablist/tabpanel container (SCRUM-857).
+    /// </summary>
+    private async Task WriteRegionInstancesAsync(string regionName, JsonArray instances, ExpressionContext ctx, CultureInfo culture, StringBuilder html, List<string> problems, string appKey, PipelineRequest request, CancellationToken ct)
+    {
+        var tabOrder = new List<string>();
+        var tabLabels = new Dictionary<string, string>(StringComparer.Ordinal);
+        var tabItems = new Dictionary<string, List<JsonObject>>(StringComparer.Ordinal);
+
+        foreach (var instance in instances.OfType<JsonObject>())
+        {
+            if (instance["tab"] is JsonObject tabObj && tabObj["key"] is JsonValue kv && kv.GetValueKind() == JsonValueKind.String && !string.IsNullOrWhiteSpace((string?)kv))
+            {
+                var key = (string)kv!;
+                if (!tabItems.TryGetValue(key, out var list))
+                {
+                    tabOrder.Add(key);
+                    list = [];
+                    tabItems[key] = list;
+                    tabLabels[key] = ResolveTabLabel(tabObj["label"], key, culture);
+                }
+                list.Add(instance);
+            }
+            else
+            {
+                await WriteInstanceAsync(instance, ctx, culture, html, problems, appKey, request, 0, ct);
+            }
+        }
+
+        if (tabOrder.Count == 0) return;
+
+        var groupId = WebUtility.HtmlEncode("region-tabs-" + regionName);
+        html.Append("<div class=\"pems-tabs mt-3\" id=\"").Append(groupId).Append("\" data-pems-tabs>");
+        html.Append("<div class=\"pems-tabs__list\" role=\"tablist\">");
+        for (var i = 0; i < tabOrder.Count; i++)
+        {
+            var key = tabOrder[i];
+            var encKey = WebUtility.HtmlEncode(key);
+            var active = i == 0;
+            html.Append("<button type=\"button\" role=\"tab\" id=\"").Append(groupId).Append("-tab-").Append(encKey)
+                .Append("\" class=\"pems-tabs__tab\" aria-controls=\"").Append(groupId).Append("-panel-").Append(encKey)
+                .Append("\" aria-selected=\"").Append(active ? "true" : "false")
+                .Append("\" tabindex=\"").Append(active ? "0" : "-1").Append("\">")
+                .Append(WebUtility.HtmlEncode(tabLabels[key])).Append("</button>");
+        }
+        html.Append("</div>");
+        for (var i = 0; i < tabOrder.Count; i++)
+        {
+            var key = tabOrder[i];
+            var encKey = WebUtility.HtmlEncode(key);
+            var active = i == 0;
+            html.Append("<div role=\"tabpanel\" id=\"").Append(groupId).Append("-panel-").Append(encKey)
+                .Append("\" class=\"pems-tabs__panel\" aria-labelledby=\"").Append(groupId).Append("-tab-").Append(encKey).Append('"');
+            if (!active) html.Append(" hidden");
+            html.Append('>');
+            foreach (var inst in tabItems[key])
+                await WriteInstanceAsync(inst, ctx, culture, html, problems, appKey, request, 0, ct);
+            html.Append("</div>");
+        }
+        html.Append("</div>");
+    }
+
+    private static string ResolveTabLabel(JsonNode? labelNode, string fallbackKey, CultureInfo culture)
+    {
+        if (labelNode is JsonValue lv && lv.GetValueKind() == JsonValueKind.String) return (string)lv!;
+        if (labelNode is JsonObject obj)
+        {
+            var lang = culture.TwoLetterISOLanguageName;
+            if (obj[lang] is JsonValue v1 && v1.GetValueKind() == JsonValueKind.String && !string.IsNullOrWhiteSpace((string?)v1)) return (string)v1!;
+            if (obj["en"] is JsonValue v2 && v2.GetValueKind() == JsonValueKind.String && !string.IsNullOrWhiteSpace((string?)v2)) return (string)v2!;
+            if (obj["fa"] is JsonValue v3 && v3.GetValueKind() == JsonValueKind.String && !string.IsNullOrWhiteSpace((string?)v3)) return (string)v3!;
+        }
+        return fallbackKey;
+    }
 
     /// <summary>The regions of the page: those of its template (a component definition, SCRUM-589) with the template's arguments, then the page's own regions added after them.</summary>
     private async Task<JsonObject> ResolveRegionsAsync(JsonObject root, string appKey, List<string> problems, CancellationToken ct)

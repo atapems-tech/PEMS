@@ -490,6 +490,13 @@
                 }
               }
             ]
+          },
+          "tab": {
+            "key": "files",
+            "label": {
+              "en": "Files",
+              "fa": "فایل‌ها"
+            }
           }
         },
         {
@@ -627,6 +634,13 @@
                 }
               }
             ]
+          },
+          "tab": {
+            "key": "files",
+            "label": {
+              "en": "Files",
+              "fa": "فایل‌ها"
+            }
           }
         },
         {
@@ -644,6 +658,13 @@
                 }
               }
             ]
+          },
+          "tab": {
+            "key": "workflow",
+            "label": {
+              "en": "Workflow",
+              "fa": "گردش کار"
+            }
           }
         },
         {
@@ -696,6 +717,13 @@
                 }
               }
             ]
+          },
+          "tab": {
+            "key": "workflow",
+            "label": {
+              "en": "Workflow",
+              "fa": "گردش کار"
+            }
           }
         },
         {
@@ -713,6 +741,13 @@
                 }
               }
             ]
+          },
+          "tab": {
+            "key": "revisions",
+            "label": {
+              "en": "Revisions",
+              "fa": "ویرایش‌ها"
+            }
           }
         },
         {
@@ -831,6 +866,13 @@
                 }
               }
             ]
+          },
+          "tab": {
+            "key": "revisions",
+            "label": {
+              "en": "Revisions",
+              "fa": "ویرایش‌ها"
+            }
           }
         },
         {
@@ -848,6 +890,13 @@
                 }
               }
             ]
+          },
+          "tab": {
+            "key": "workflow",
+            "label": {
+              "en": "Workflow",
+              "fa": "گردش کار"
+            }
           }
         },
         {
@@ -916,6 +965,13 @@
                 }
               }
             ]
+          },
+          "tab": {
+            "key": "workflow",
+            "label": {
+              "en": "Workflow",
+              "fa": "گردش کار"
+            }
           }
         },
         {
@@ -933,6 +989,13 @@
                 }
               }
             ]
+          },
+          "tab": {
+            "key": "workflow",
+            "label": {
+              "en": "Workflow",
+              "fa": "گردش کار"
+            }
           }
         },
         {
@@ -1002,6 +1065,13 @@
                 }
               }
             ]
+          },
+          "tab": {
+            "key": "workflow",
+            "label": {
+              "en": "Workflow",
+              "fa": "گردش کار"
+            }
           }
         },
         {
@@ -1019,6 +1089,13 @@
                 }
               }
             ]
+          },
+          "tab": {
+            "key": "transmittals",
+            "label": {
+              "en": "Transmittals & Letters",
+              "fa": "ترنسمیتال‌ها و مکاتبات"
+            }
           }
         },
         {
@@ -1081,6 +1158,13 @@
                 }
               }
             ]
+          },
+          "tab": {
+            "key": "transmittals",
+            "label": {
+              "en": "Transmittals & Letters",
+              "fa": "ترنسمیتال‌ها و مکاتبات"
+            }
           }
         },
         {
@@ -1098,6 +1182,13 @@
                 }
               }
             ]
+          },
+          "tab": {
+            "key": "transmittals",
+            "label": {
+              "en": "Transmittals & Letters",
+              "fa": "ترنسمیتال‌ها و مکاتبات"
+            }
           }
         },
         {
@@ -1172,6 +1263,13 @@
                 }
               }
             ]
+          },
+          "tab": {
+            "key": "transmittals",
+            "label": {
+              "en": "Transmittals & Letters",
+              "fa": "ترنسمیتال‌ها و مکاتبات"
+            }
           }
         },
         {
@@ -1189,6 +1287,13 @@
                 }
               }
             ]
+          },
+          "tab": {
+            "key": "files",
+            "label": {
+              "en": "Files",
+              "fa": "فایل‌ها"
+            }
           }
         },
         {
@@ -1202,6 +1307,13 @@
             "titleField": "title",
             "annotationsUrl": "/d/eng-doc-pins?f.id={{params.id|url}}",
             "saveUrl": "/a/eng-doc-comment-pin"
+          },
+          "tab": {
+            "key": "files",
+            "label": {
+              "en": "Files",
+              "fa": "فایل‌ها"
+            }
           }
         },
         {
@@ -1219,6 +1331,13 @@
                 }
               }
             ]
+          },
+          "tab": {
+            "key": "comments",
+            "label": {
+              "en": "Comments",
+              "fa": "کامنت‌ها"
+            }
           }
         },
         {
@@ -1372,6 +1491,13 @@
                 }
               }
             ]
+          },
+          "tab": {
+            "key": "comments",
+            "label": {
+              "en": "Comments",
+              "fa": "کامنت‌ها"
+            }
           }
         }
       ]

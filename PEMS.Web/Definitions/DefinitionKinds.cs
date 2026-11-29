@@ -107,7 +107,7 @@ public sealed class PageDefinitionKind : IDefinitionKind
     /// <summary>The variables an expression of a page can read: the signed-in user, the request (culture, route values), the hydrated values of the page and the current item.</summary>
     internal static readonly string[] PageExpressionRoots = ["user", "request", "values", "item", "params"];
 
-    private static readonly HashSet<string> AllowedInstance = new(StringComparer.Ordinal) { "id", "component", "options", "visible", "bindings" };
+    private static readonly HashSet<string> AllowedInstance = new(StringComparer.Ordinal) { "id", "component", "options", "visible", "bindings", "tab" };
 
     private readonly IPemsComponentRegistry _registry;
     private readonly ComponentManifestCatalog _catalog;
