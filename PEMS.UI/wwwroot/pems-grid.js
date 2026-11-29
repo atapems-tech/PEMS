@@ -119,7 +119,14 @@
                         frame.addEventListener('load', function () {
                             try {
                                 var loc = frame.contentWindow.location.pathname;
-                                if (loc && loc.indexOf('/f/') !== 0) closeModal();
+                                if (loc && loc.indexOf('/f/') !== 0) { closeModal(); return; }
+                                var doc = frame.contentDocument;
+                                if (doc) {
+                                    doc.querySelectorAll('header, .pems-topbar, .pems-sidebar, aside.pems-sidebar, footer').forEach(function (el) { el.style.display = 'none'; });
+                                    var mainEl = doc.querySelector('main');
+                                    if (mainEl) { mainEl.style.margin = '0'; mainEl.style.padding = '1rem'; mainEl.style.maxWidth = '100%'; }
+                                    if (doc.body) { doc.body.style.paddingTop = '0'; }
+                                }
                             } catch (e) { }
                         });
                         document.body.appendChild(modal);
@@ -457,6 +464,7 @@
                 }
                 if (text) cell.setAttribute('title', text);
             }
+            if (singleRow && c.header) cell.setAttribute('data-label', c.header);
             cell.classList.add('is-align-' + alignOf(c));
             pinCell(cell, c);
             return cell;

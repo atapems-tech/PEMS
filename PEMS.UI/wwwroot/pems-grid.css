@@ -349,11 +349,49 @@
 .pems-grid__summary-dock {
     margin: 0 !important;
     border-block-start: 1px solid var(--pems-border);
+    background: var(--bs-tertiary-bg);
 }
 .pems-grid__summary-dock .pems-grid__shell {
     border: 0 !important;
     border-radius: 0 !important;
     box-shadow: none !important;
+    background: transparent !important;
+}
+.pems-grid__summary-dock .pems-grid__head {
+    display: none !important;
+}
+.pems-grid__summary-dock .pems-grid__spacer,
+.pems-grid__summary-dock .pems-grid__rows {
+    inline-size: 100% !important;
+    min-inline-size: 0 !important;
+    min-block-size: 0 !important;
+}
+.pems-grid__summary-dock .pems-grid__row {
+    display: flex !important;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem 1.25rem;
+    padding: 0.45rem 0.85rem;
+    inline-size: 100% !important;
+    block-size: auto !important;
+    border: 0 !important;
+}
+.pems-grid__summary-dock .pems-grid__cell {
+    display: inline-flex !important;
+    align-items: baseline;
+    gap: 0.3rem;
+    inline-size: auto !important;
+    min-inline-size: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    font-size: 0.88rem !important;
+    font-weight: 700;
+}
+.pems-grid__summary-dock .pems-grid__cell[data-label]::before {
+    content: attr(data-label) ":";
+    font-size: 0.78rem;
+    font-weight: 500;
+    color: var(--bs-secondary-color);
 }
 .pems-grid--single-row .pems-grid__scroller {
     overflow: visible !important;

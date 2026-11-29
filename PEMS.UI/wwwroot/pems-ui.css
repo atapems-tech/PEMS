@@ -678,6 +678,11 @@ select.form-select { -webkit-appearance: none !important; -moz-appearance: none 
     border-radius: 6px;
     padding: 0.25rem 0.65rem;
 }
+.pems-grid--single-row .pems-grid__cell--actions a.btn-primary,
+.pems-grid--single-row .pems-grid__cell--actions a.btn-danger {
+    color: var(--bs-white) !important;
+    text-decoration: none;
+}
 .pems-grid--single-row .pems-grid__cell a {
     color: var(--bs-emphasis-color);
     text-decoration: none;
