@@ -352,6 +352,13 @@
                 }
               }
             ]
+          },
+          "tab": {
+            "key": "subtasks",
+            "label": {
+              "en": "Subtasks",
+              "fa": "زیروظیفه‌ها"
+            }
           }
         },
         {
@@ -451,6 +458,13 @@
                 }
               }
             ]
+          },
+          "tab": {
+            "key": "subtasks",
+            "label": {
+              "en": "Subtasks",
+              "fa": "زیروظیفه‌ها"
+            }
           }
         },
         {
@@ -468,6 +482,13 @@
                 }
               }
             ]
+          },
+          "tab": {
+            "key": "links",
+            "label": {
+              "en": "Links",
+              "fa": "پیوندها"
+            }
           }
         },
         {
@@ -545,6 +566,13 @@
                 }
               }
             ]
+          },
+          "tab": {
+            "key": "links",
+            "label": {
+              "en": "Links",
+              "fa": "پیوندها"
+            }
           }
         },
         {
@@ -562,6 +590,13 @@
                 }
               }
             ]
+          },
+          "tab": {
+            "key": "comments",
+            "label": {
+              "en": "Comments",
+              "fa": "نظرها"
+            }
           }
         },
         {
@@ -622,6 +657,13 @@
                 }
               }
             ]
+          },
+          "tab": {
+            "key": "comments",
+            "label": {
+              "en": "Comments",
+              "fa": "نظرها"
+            }
           }
         },
         {
@@ -639,6 +681,13 @@
                 }
               }
             ]
+          },
+          "tab": {
+            "key": "history",
+            "label": {
+              "en": "History",
+              "fa": "تاریخچه"
+            }
           }
         },
         {
@@ -683,6 +732,51 @@
                 }
               }
             ]
+          },
+          "tab": {
+            "key": "history",
+            "label": {
+              "en": "History",
+              "fa": "تاریخچه"
+            }
+          }
+        }
+      ],
+      "header": [
+        {
+          "id": "back",
+          "component": "button",
+          "options": {
+            "label": {
+              "en": "Back to tasks",
+              "fa": "بازگشت به فهرست"
+            },
+            "tone": "neutral",
+            "href": "/p/task-all-work"
+          }
+        },
+        {
+          "id": "change-status",
+          "component": "button",
+          "options": {
+            "label": {
+              "en": "Change status",
+              "fa": "تغییر وضعیت"
+            },
+            "tone": "primary",
+            "href": "/f/task-update-status?id={{params.id|url}}"
+          }
+        },
+        {
+          "id": "add-subtask",
+          "component": "button",
+          "options": {
+            "label": {
+              "en": "Add subtask",
+              "fa": "افزودن زیروظیفه"
+            },
+            "tone": "neutral",
+            "href": "/f/tm-create-subtask?parentId={{params.id|url}}"
           }
         }
       ]
