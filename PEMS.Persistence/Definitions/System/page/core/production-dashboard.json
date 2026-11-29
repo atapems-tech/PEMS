@@ -168,6 +168,14 @@
             "blocks": [
               {
                 "type": "link",
+                "href": "/p/production-products",
+                "text": {
+                  "en": "Products",
+                  "fa": "محصولات تولیدی"
+                }
+              },
+              {
+                "type": "link",
                 "href": "/p/production-orders",
                 "text": {
                   "en": "Production orders",

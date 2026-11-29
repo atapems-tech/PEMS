@@ -22,6 +22,9 @@ public class ProductionOrder : BaseEntity
     public int MaterialItemId { get; set; }
     public MaterialItem? MaterialItem { get; set; }
 
+    public int? ProductionProductId { get; set; }
+    public ProductionProduct? ProductionProduct { get; set; }
+
     public decimal PlannedQuantity { get; set; }
 
     public int? UomId { get; set; }

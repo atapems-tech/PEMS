@@ -1,0 +1,77 @@
+{
+  "kind": "form",
+  "key": "production-product-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "New production product",
+    "fa": "محصول تولیدی جدید"
+  },
+  "description": {
+    "en": "Define a manufactured product in the Operations catalog",
+    "fa": "تعریف محصول تولیدی در کاتالوگ بهره‌برداری"
+  },
+  "payload": {
+    "id": "production-product-create",
+    "title": {
+      "en": "New production product",
+      "fa": "محصول تولیدی جدید"
+    },
+    "submitLabel": {
+      "en": "Create",
+      "fa": "ایجاد"
+    },
+    "actionKey": "production-product-create",
+    "columns": 2,
+    "fields": [
+      {
+        "name": "code",
+        "label": { "en": "Product code", "fa": "کد محصول" },
+        "kind": "text",
+        "required": true,
+        "maxLength": 64,
+        "messages": {
+          "required": { "en": "This field is required.", "fa": "این فیلد الزامی است." }
+        }
+      },
+      {
+        "name": "name",
+        "label": { "en": "Product name", "fa": "نام محصول" },
+        "kind": "text",
+        "required": true,
+        "maxLength": 200,
+        "messages": {
+          "required": { "en": "This field is required.", "fa": "این فیلد الزامی است." }
+        }
+      },
+      {
+        "name": "grade",
+        "label": { "en": "Grade / Spec", "fa": "گرید / مشخصات" },
+        "kind": "text",
+        "maxLength": 100
+      },
+      {
+        "name": "category",
+        "label": { "en": "Category", "fa": "دسته‌بندی" },
+        "kind": "select",
+        "options": [
+          { "value": "FinishedGood", "label": { "en": "Finished good", "fa": "محصول نهایی" } },
+          { "value": "Intermediate", "label": { "en": "Intermediate", "fa": "محصول میانی" } },
+          { "value": "ByProduct", "label": { "en": "By-product", "fa": "محصول فرعی" } }
+        ]
+      },
+      {
+        "name": "defaultUnit",
+        "label": { "en": "Default unit", "fa": "واحد پیش‌فرض" },
+        "kind": "text",
+        "maxLength": 24
+      },
+      {
+        "name": "notes",
+        "label": { "en": "Notes", "fa": "یادداشت" },
+        "kind": "text",
+        "maxLength": 1000
+      }
+    ]
+  }
+}

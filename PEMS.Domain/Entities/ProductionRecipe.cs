@@ -10,6 +10,8 @@ public class ProductionRecipe : BaseEntity
     public int ProductionRecipeId { get; set; }
     public string Code { get; set; } = string.Empty;
     public string Name { get; set; } = string.Empty;
+    public int? ProductionProductId { get; set; }
+    public ProductionProduct? ProductionProduct { get; set; }
     public string? ProductCode { get; set; }
     public string? ProductName { get; set; }
     public int VersionNumber { get; set; } = 1;

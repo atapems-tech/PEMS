@@ -14838,6 +14838,9 @@ namespace PEMS.Persistence.Migrations
                     b.Property<string>("PreHoldStatus")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<int?>("ProductionProductId")
+                        .HasColumnType("int");
+
                     b.Property<int>("ProductionWorkCenterId")
                         .HasColumnType("int");
 
@@ -14868,6 +14871,8 @@ namespace PEMS.Persistence.Migrations
 
                     b.HasIndex("OrderNumber")
                         .IsUnique();
+
+                    b.HasIndex("ProductionProductId");
 
                     b.HasIndex("ProductionWorkCenterId");
 
@@ -14937,6 +14942,74 @@ namespace PEMS.Persistence.Migrations
                     b.ToTable("ProductionOutputs", (string)null);
                 });
 
+            modelBuilder.Entity("PEMS.Domain.Entities.ProductionProduct", b =>
+                {
+                    b.Property<int>("ProductionProductId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ProductionProductId"));
+
+                    b.Property<string>("Category")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)")
+                        .HasDefaultValue("FinishedGood");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("DefaultUnit")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(24)
+                        .HasColumnType("nvarchar(24)")
+                        .HasDefaultValue("EA");
+
+                    b.Property<string>("Grade")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("ModifiedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<int?>("TenantId")
+                        .HasColumnType("int");
+
+                    b.HasKey("ProductionProductId");
+
+                    b.HasIndex("Code")
+                        .IsUnique();
+
+                    b.ToTable("ProductionProducts", (string)null);
+                });
+
             modelBuilder.Entity("PEMS.Domain.Entities.ProductionRecipe", b =>
                 {
                     b.Property<int>("ProductionRecipeId")
@@ -14990,6 +15063,9 @@ namespace PEMS.Persistence.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
 
+                    b.Property<int?>("ProductionProductId")
+                        .HasColumnType("int");
+
                     b.Property<byte[]>("RowVersion")
                         .IsConcurrencyToken()
                         .ValueGeneratedOnAddOrUpdate()
@@ -15002,6 +15078,8 @@ namespace PEMS.Persistence.Migrations
                         .HasColumnType("int");
 
                     b.HasKey("ProductionRecipeId");
+
+                    b.HasIndex("ProductionProductId");
 
                     b.HasIndex("Code", "VersionNumber")
                         .IsUnique();
@@ -26108,6 +26186,10 @@ namespace PEMS.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("PEMS.Domain.Entities.ProductionProduct", "ProductionProduct")
+                        .WithMany()
+                        .HasForeignKey("ProductionProductId");
+
                     b.HasOne("PEMS.Domain.Entities.ProductionWorkCenter", "ProductionWorkCenter")
                         .WithMany()
                         .HasForeignKey("ProductionWorkCenterId")
@@ -26127,6 +26209,8 @@ namespace PEMS.Persistence.Migrations
                     b.Navigation("Equipment");
 
                     b.Navigation("MaterialItem");
+
+                    b.Navigation("ProductionProduct");
 
                     b.Navigation("ProductionWorkCenter");
 
@@ -26181,6 +26265,15 @@ namespace PEMS.Persistence.Migrations
                     b.Navigation("ProductionRun");
 
                     b.Navigation("Uom");
+                });
+
+            modelBuilder.Entity("PEMS.Domain.Entities.ProductionRecipe", b =>
+                {
+                    b.HasOne("PEMS.Domain.Entities.ProductionProduct", "ProductionProduct")
+                        .WithMany()
+                        .HasForeignKey("ProductionProductId");
+
+                    b.Navigation("ProductionProduct");
                 });
 
             modelBuilder.Entity("PEMS.Domain.Entities.ProductionRecipeItem", b =>

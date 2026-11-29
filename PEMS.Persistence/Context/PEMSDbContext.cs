@@ -217,6 +217,7 @@ public class PEMSDbContext
     public DbSet<ProductionWorkCenter> ProductionWorkCenters { get; set; }
     public DbSet<ShiftDefinition> ShiftDefinitions { get; set; }
     public DbSet<ProductionOrder> ProductionOrders { get; set; }
+    public DbSet<ProductionProduct> ProductionProducts { get; set; }
     public DbSet<ProductionRecipe> ProductionRecipes { get; set; }
     public DbSet<ProductionRecipeItem> ProductionRecipeItems { get; set; }
     public DbSet<ProductionRun> ProductionRuns { get; set; }
