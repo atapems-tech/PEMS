@@ -45,7 +45,15 @@
         var failed = false;
         var generation = 0;             // a late answer of an older query is ignored
 
-        var shell = tpl('dg-root', { search: { attrs: { placeholder: T.search, 'aria-label': T.search } }, columnsBtn: T.columns, densityBtn: T.density, viewsBtn: T.views, exportBtn: T.export, clearBtn: T.clearSelection });
+        var shell = tpl('dg-root', {
+            search: { attrs: { placeholder: T.search, 'aria-label': T.search } },
+            filtersBtn: { attrs: { title: T.filter, 'aria-label': T.filter } },
+            columnsBtn: { attrs: { title: T.columns, 'aria-label': T.columns } },
+            densityBtn: { attrs: { title: T.density, 'aria-label': T.density } },
+            viewsBtn: { attrs: { title: T.views, 'aria-label': T.views } },
+            exportBtn: { attrs: { title: T.export, 'aria-label': T.export } },
+            clearBtn: T.clearSelection
+        });
         root.appendChild(shell);
         var scroller = slot(shell, 'scroller'), head = slot(shell, 'head'), filterRow = slot(shell, 'filters'), spacer = slot(shell, 'spacer'), rowsBox = slot(shell, 'rows');
         var statusEl = slot(shell, 'status'), panel = slot(shell, 'panel'), bulk = slot(shell, 'bulk'), searchEl = slot(shell, 'search');
@@ -444,7 +452,8 @@
             var act = e.target.closest('[data-act]');
             if (!act) return;
             var kind = act.getAttribute('data-act');
-            if (kind === 'columns' || kind === 'density' || kind === 'views') openPanel(kind);
+            if (kind === 'filters') { filterRow.hidden = !filterRow.hidden; act.setAttribute('aria-pressed', filterRow.hidden ? 'false' : 'true'); act.classList.toggle('is-active', !filterRow.hidden); }
+            else if (kind === 'columns' || kind === 'density' || kind === 'views') openPanel(kind);
             else if (kind === 'export') act.setAttribute('href', cfg.exportUrl + (cfg.exportUrl.indexOf('?') < 0 ? '?' : '&') + query(0).toString());
             else if (kind === 'clearSel') { clearSelection(); draw(); }
         });
