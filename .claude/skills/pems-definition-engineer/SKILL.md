@@ -18,4 +18,4 @@ Files: `PEMS.Persistence/Definitions/System/{action,form,page,data-source,layout
 
 UI uses `pems-*` components only (guideline 02); text is `TranslatableText` fa and en.
 
-- **Fixes and changes (owner 2026-11-28):** only in an engine, a component or an input of these; name the layer of the cause in the Bug, fix it once for every screen, regression test at that level ([chapter 0 section 3a point 2a](../../../docs/guidelines/00-task-lifecycle.md), [chapter 4 section 7](../../../docs/guidelines/04-platform-direction.md)).
+- **Robust flexibility (owner 2026-11-29):** all product work stays in reusable engines, registered components and their controlled inputs/settings. Inventory, use an existing capability, safely modify the closest one, then create a new registered generic capability only when the need has no coherent existing home; never add a per-screen fallback. Name the layer and reuse/modify/create decision in the issue, fix it once for every screen, and regression-test that layer ([chapter 0 section 3a point 2a](../../../docs/guidelines/00-task-lifecycle.md), [chapter 4 section 7](../../../docs/guidelines/04-platform-direction.md)).
