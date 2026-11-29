@@ -221,6 +221,38 @@
           }
         },
         {
+          "id": "summary-quick-actions",
+          "component": "content-blocks",
+          "options": {
+            "id": "summary-quick-actions",
+            "blocks": [
+              {
+                "type": "link",
+                "href": "/f/eng-doc-comment-add?id={{params.id|url}}",
+                "text": {
+                  "en": "+ Add Comment",
+                  "fa": "+ افزودن نظر"
+                }
+              },
+              {
+                "type": "link",
+                "href": "/f/eng-doc-upload-attachment?id={{params.id|url}}",
+                "text": {
+                  "en": "Upload file",
+                  "fa": "بارگذاری فایل"
+                }
+              }
+            ]
+          },
+          "tab": {
+            "key": "summary",
+            "label": {
+              "en": "Summary",
+              "fa": "خلاصه"
+            }
+          }
+        },
+        {
           "id": "h-viewer",
           "component": "content-blocks",
           "options": {

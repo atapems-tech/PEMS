@@ -343,6 +343,12 @@
                     chipsEl.appendChild(chip);
                 });
             }
+            // Live tab counter badge for grids inside a pems-tabs panel
+            var tabPanel = root.closest('.pems-tabs__panel[id]');
+            if (tabPanel && total !== null) {
+                var tabBtn = document.querySelector('.pems-tabs__tab[aria-controls="' + tabPanel.id + '"]');
+                if (tabBtn) tabBtn.setAttribute('data-count', String(total));
+            }
             updateBulk();
             var all = head.querySelector('[data-slot="check"]');
             if (all) { var n = Object.keys(selection).length; all.checked = allMatching || (n > 0 && n >= Math.min(total || 0, Object.keys(pages).length * cfg.pageSize)); all.indeterminate = !allMatching && n > 0 && !all.checked; }
@@ -666,9 +672,61 @@
         root.pemsGrid = { reload: function () { reload(); }, selected: function () { return Object.keys(selection); }, state: snapshot };
     }
 
+    function openFormModal(href, title, opener, onDone) {
+        var modal = tpl('dg-modal', { title: title || '' });
+        var frame = slot(modal, 'frame');
+        var closeBtn = slot(modal, 'close');
+        frame.setAttribute('src', href);
+        var onKey = function (ke) { if (ke.key === 'Escape') closeModal(); };
+        var closeModal = function () { document.removeEventListener('keydown', onKey); modal.remove(); if (opener && opener.focus) opener.focus(); if (onDone) onDone(); };
+        document.addEventListener('keydown', onKey);
+        closeBtn.addEventListener('click', closeModal);
+        modal.addEventListener('click', function (me) { if (me.target === modal) closeModal(); });
+        frame.addEventListener('load', function () {
+            try {
+                var loc = frame.contentWindow.location.pathname;
+                if (loc && loc.indexOf('/f/') !== 0) { closeModal(); return; }
+                var doc = frame.contentDocument;
+                if (doc) {
+                    doc.querySelectorAll('header, .pems-topbar, .pems-sidebar, aside.pems-sidebar, footer').forEach(function (el) { el.style.display = 'none'; });
+                    var mainEl = doc.querySelector('main');
+                    if (mainEl) { mainEl.style.margin = '0'; mainEl.style.padding = '1rem'; mainEl.style.maxWidth = '100%'; }
+                    if (doc.body) { doc.body.style.paddingTop = '0'; }
+                }
+            } catch (e) { }
+        });
+        document.body.appendChild(modal);
+        if (closeBtn && closeBtn.focus) closeBtn.focus();
+    }
+    function wireGlobalFormModals() {
+        if (document.body.dataset.pemsFormModalWired) return;
+        document.body.dataset.pemsFormModalWired = '1';
+        document.addEventListener('click', function (ev) {
+            var a = ev.target.closest('a[href^="/f/"]');
+            if (!a || ev.metaKey || ev.ctrlKey || ev.shiftKey || a.target === '_blank' || a.hasAttribute('data-pems-modal-wired')) return;
+            ev.preventDefault();
+            openFormModal(a.getAttribute('href'), a.textContent.trim(), a, function () { window.location.reload(); });
+        });
+        var firstDd = document.querySelector('#eng-doc-op-summary dd');
+        if (firstDd && !firstDd.dataset.pemsCopyWired) {
+            firstDd.dataset.pemsCopyWired = '1';
+            firstDd.classList.add('pems-copyable');
+            firstDd.setAttribute('title', 'Click to copy');
+            firstDd.addEventListener('click', function () {
+                var val = firstDd.textContent.trim();
+                if (val && navigator.clipboard) {
+                    navigator.clipboard.writeText(val).then(function () {
+                        firstDd.classList.add('is-copied');
+                        setTimeout(function () { firstDd.classList.remove('is-copied'); }, 1200);
+                    }).catch(function () { });
+                }
+            });
+        }
+    }
     function scan(scope) { (scope || document).querySelectorAll('[data-pems-grid]').forEach(init); }
     function boot() {
         scan(document);
+        wireGlobalFormModals();
         new MutationObserver(function (list) { list.forEach(function (m) { m.addedNodes.forEach(function (n) { if (n.nodeType === 1) { if (n.matches && n.matches('[data-pems-grid]')) init(n); scan(n); } }); }); }).observe(document.body, { childList: true, subtree: true });
     }
     window.PemsGrid = { init: init, scan: scan };
