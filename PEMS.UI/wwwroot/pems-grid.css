@@ -202,6 +202,8 @@
     padding-block: 0.15rem;
     font-size: 0.75rem;
     margin-inline-start: 0.25rem;
+    appearance: none;
+    -webkit-appearance: none;
 }
 
 /* Auto-height for small sub-tables (<= 8 rows) */

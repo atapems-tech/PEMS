@@ -100,12 +100,13 @@
                     kpi.classList.add('pems-grid__summary-dock');
                     shell.appendChild(kpi);
                 }
-                // Move list-page create button (a[href^="/f/"]) to top-right and open in modal popup
+                // Move list-page create button (a[href^="/f/"]) into top-right of grid toolbar and open in modal popup
                 var createLink = document.querySelector('main section > a.btn[href^="/f/"]:not([data-pems-modal-wired])');
                 if (createLink) {
                     createLink.setAttribute('data-pems-modal-wired', '1');
-                    var sec = createLink.parentElement;
-                    if (sec) sec.classList.add('pems-grid__top-action');
+                    createLink.classList.add('btn-sm', 'pems-grid__create-btn');
+                    var toolsBox = shell.querySelector('.pems-grid__tools');
+                    if (toolsBox) toolsBox.appendChild(createLink);
                     createLink.addEventListener('click', function (ev) {
                         ev.preventDefault();
                         var href = createLink.getAttribute('href');

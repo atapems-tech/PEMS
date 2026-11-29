@@ -846,3 +846,36 @@ aside .pems-stepper__step--done::after,
 .pems-page-aside .pems-stepper__step--done::after {
     background: var(--bs-success);
 }
+aside .pems-stepper__step::before,
+.pems-page-aside .pems-stepper__step::before {
+    display: none !important;
+}
+
+/* Single-row Actions bar inside right sidebar (aside): never overflow 427px column */
+aside .pems-grid--single-row .pems-grid__head,
+aside .pems-grid--single-row .pems-grid__row,
+aside .pems-grid--single-row .pems-grid__spacer,
+aside .pems-grid--single-row .pems-grid__rows {
+    inline-size: 100% !important;
+    min-inline-size: 0 !important;
+}
+aside .pems-grid--single-row .pems-grid__head {
+    display: none;
+}
+aside .pems-grid--single-row .pems-grid__row {
+    display: flex !important;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.5rem 0.65rem;
+    block-size: auto !important;
+}
+aside .pems-grid--single-row .pems-grid__cell {
+    inline-size: auto !important;
+    min-inline-size: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+}
+aside .pems-grid--single-row .pems-grid__cell:empty {
+    display: none;
+}
