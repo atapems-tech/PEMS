@@ -5,13 +5,13 @@ Read for any view, page, CSS, JS, form, table, modal, dashboard. Detailed standa
 [WORKSPACE_DESIGN_SYSTEM.md](../design/WORKSPACE_DESIGN_SYSTEM.md) (look),
 [COMPONENT_LIBRARY_PLAN.md](../design/COMPONENT_LIBRARY_PLAN.md) (the `PEMS.UI` plan), [UI_PATTERN_AUDIT.md](../design/UI_PATTERN_AUDIT.md) (current counts).
 
-## 1. The core rule: call and modify, don't re-write [R26]
+## 1. Robust flexibility for UI: use, modify, then create [R26]
 
 > Do **not** hand-write a new form control, table, modal, badge, empty state, KPI card or page header inside a page.
-> **Find the existing component, call it, and modify it** (parameters, options, slots, a new variant) for the new need.
-> If it cannot express the need, **extend the component first** (in the library, with docs and tests), then use it.
+> **Inventory and use** the registered library first; **modify** the closest reusable component when it almost fits; **create** a new registered generic component when the capability has no coherent existing home.
+> These are three valid levels of one controlled architecture. Page-local markup or behavior is never a fourth level.
 
-**Mandatory decision order for every gap (owner decision 2026-11-29, SCRUM-855):**
+**Mandatory robust-flexibility decision order for every gap (owner decision 2026-11-29, SCRUM-855):**
 
 1. **Inventory and search first.** Search the registered library, its facades, manifests, tag helpers, components and templates. Record the closest candidates for the gap; absence must be proved, not assumed.
 2. **Use what exists.** If a registered component satisfies the gap, call it as is. Do not reproduce its markup or behavior locally.
