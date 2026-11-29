@@ -49,8 +49,15 @@
         root.appendChild(shell);
         var scroller = slot(shell, 'scroller'), head = slot(shell, 'head'), filterRow = slot(shell, 'filters'), spacer = slot(shell, 'spacer'), rowsBox = slot(shell, 'rows');
         var statusEl = slot(shell, 'status'), panel = slot(shell, 'panel'), bulk = slot(shell, 'bulk'), searchEl = slot(shell, 'search');
-        scroller.style.maxBlockSize = cfg.height + 'px';
-        scroller.style.blockSize = cfg.height + 'px';
+        var singleRow = cfg.pageSize === 1;
+        if (singleRow) {
+            root.classList.add('pems-grid--single-row');
+            scroller.style.maxBlockSize = 'none';
+            scroller.style.blockSize = 'auto';
+        } else {
+            scroller.style.maxBlockSize = cfg.height + 'px';
+            scroller.style.blockSize = cfg.height + 'px';
+        }
         if (!cfg.exportUrl) slot(shell, 'exportBtn').remove();
         if (!viewsKey) slot(shell, 'viewsBtn').remove();
 
@@ -239,7 +246,7 @@
             });
         }
         // the icon of an action: its own icon, else the one of its key (the words every list uses); no icon: the text button
-        var KEY_ICONS = { edit: 'bi-pencil', view: 'bi-eye', details: 'bi-eye', open: 'bi-box-arrow-up-right', show: 'bi-eye', delete: 'bi-trash', remove: 'bi-trash', download: 'bi-download', preview: 'bi-eye', history: 'bi-clock-history', pdf: 'bi-file-earmark-pdf', approve: 'bi-check-lg', reject: 'bi-x-lg', activate: 'bi-toggle-on', deactivate: 'bi-toggle-off', toggle: 'bi-toggle-on', archive: 'bi-archive', reply: 'bi-reply', send: 'bi-send', refer: 'bi-share', comment: 'bi-chat', add: 'bi-plus-lg', create: 'bi-plus-lg', assign: 'bi-person-plus', print: 'bi-printer', upload: 'bi-upload', link: 'bi-link-45deg', copy: 'bi-files' };
+        var KEY_ICONS = { edit: 'bi-pencil', change: 'bi-pencil-square', follow: 'bi-bookmark', view: 'bi-eye', details: 'bi-eye', open: 'bi-box-arrow-up-right', show: 'bi-eye', delete: 'bi-trash', remove: 'bi-trash', download: 'bi-download', preview: 'bi-eye', history: 'bi-clock-history', pdf: 'bi-file-earmark-pdf', approve: 'bi-check-lg', reject: 'bi-x-lg', activate: 'bi-toggle-on', deactivate: 'bi-toggle-off', toggle: 'bi-toggle-on', archive: 'bi-archive', reply: 'bi-reply', send: 'bi-send', refer: 'bi-share', comment: 'bi-chat', add: 'bi-plus-lg', create: 'bi-plus-lg', assign: 'bi-person-plus', print: 'bi-printer', upload: 'bi-upload', link: 'bi-link-45deg', copy: 'bi-files' };
         function iconOf(a) { return a.icon || KEY_ICONS[a.key] || null; }
         // a row opens its details like the old lists: the view/details/open action of the row (a link), when the grid has one
         var ROW_KEYS = ['view', 'details', 'open', 'show'];
@@ -280,18 +287,29 @@
             var v = item ? item[c.key] : null, cell;
             if (item && c.type === 'badge' && v != null && v !== '') { cell = tpl('dg-cell-badge', { text: String(v) }); }
             else {
+                var isFa = (document.documentElement.lang || '').toLowerCase().indexOf('fa') === 0;
                 var text = '';
                 if (item && v != null) {
                     if (c.type === 'bool') text = v ? '✓' : '';
-                    else if (c.type === 'date') text = String(v).slice(0, 10);
+                    else if (c.type === 'date') {
+                        var iso = String(v).slice(0, 10);
+                        if (isFa && /^\d{4}-\d{2}-\d{2}$/.test(iso)) {
+                            try { text = new Intl.DateTimeFormat('fa-IR-u-ca-persian', { year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(iso + 'T12:00:00Z')); }
+                            catch (e) { text = iso; }
+                        } else text = iso;
+                    }
                     else if (c.type === 'datetime') text = String(v).slice(0, 16).replace('T', ' ');
-                    else if (c.type === 'number' && typeof v === 'number') text = v.toLocaleString('en');
+                    else if (c.type === 'number' && typeof v === 'number') text = v.toLocaleString(isFa ? 'fa-IR' : 'en');
                     else text = String(v);
                 }
                 cell = tpl('dg-cell', { text: text });
                 // SCRUM-835: a column with href shows its value as a link; {value} and {id} are replaced (a KPI count that opens the filtered list)
                 if (c.href && item && text) {
                     cell = tpl('dg-cell-link', { text: { text: text, attrs: { href: c.href.replace('{value}', encodeURIComponent(String(v))).replace('{id}', encodeURIComponent(String(item[cfg.idField]))) } } });
+                }
+                if (text && /^[A-Za-z0-9][A-Za-z0-9._\/\-() ]+$/.test(text) && /[-_/]/.test(text)) {
+                    cell.setAttribute('dir', 'ltr');
+                    cell.classList.add('is-code-bidi');
                 }
                 if (text) cell.setAttribute('title', text);
             }

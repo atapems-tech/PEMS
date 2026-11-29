@@ -372,6 +372,13 @@
                 }
               }
             ]
+          },
+          "tab": {
+            "key": "workflow",
+            "label": {
+              "en": "Workflow",
+              "fa": "گردش کار"
+            }
           }
         },
         {
@@ -399,6 +406,13 @@
                 }
               }
             ]
+          },
+          "tab": {
+            "key": "workflow",
+            "label": {
+              "en": "Workflow",
+              "fa": "گردش کار"
+            }
           }
         },
         {
@@ -416,6 +430,13 @@
                 }
               }
             ]
+          },
+          "tab": {
+            "key": "submissions",
+            "label": {
+              "en": "Submissions",
+              "fa": "ارسال‌ها"
+            }
           }
         },
         {
@@ -572,6 +593,13 @@
                 }
               }
             ]
+          },
+          "tab": {
+            "key": "submissions",
+            "label": {
+              "en": "Submissions",
+              "fa": "ارسال‌ها"
+            }
           }
         },
         {
@@ -589,6 +617,13 @@
                 }
               }
             ]
+          },
+          "tab": {
+            "key": "files",
+            "label": {
+              "en": "Files",
+              "fa": "فایل‌ها"
+            }
           }
         },
         {
@@ -657,6 +692,13 @@
                 }
               }
             ]
+          },
+          "tab": {
+            "key": "files",
+            "label": {
+              "en": "Files",
+              "fa": "فایل‌ها"
+            }
           }
         },
         {
@@ -674,6 +716,13 @@
                 }
               }
             ]
+          },
+          "tab": {
+            "key": "files",
+            "label": {
+              "en": "Files",
+              "fa": "فایل‌ها"
+            }
           }
         },
         {
@@ -687,6 +736,13 @@
             "titleField": "title",
             "annotationsUrl": "/d/vdr-pins?f.id={{params.id|url}}",
             "saveUrl": "/a/vdr-comment-pin"
+          },
+          "tab": {
+            "key": "files",
+            "label": {
+              "en": "Files",
+              "fa": "فایل‌ها"
+            }
           }
         },
         {
@@ -704,6 +760,13 @@
                 }
               }
             ]
+          },
+          "tab": {
+            "key": "comments",
+            "label": {
+              "en": "Comments",
+              "fa": "کامنت‌ها"
+            }
           }
         },
         {
@@ -857,6 +920,13 @@
                 }
               }
             ]
+          },
+          "tab": {
+            "key": "comments",
+            "label": {
+              "en": "Comments",
+              "fa": "کامنت‌ها"
+            }
           }
         },
         {
@@ -874,6 +944,13 @@
                 }
               }
             ]
+          },
+          "tab": {
+            "key": "workflow",
+            "label": {
+              "en": "Workflow",
+              "fa": "گردش کار"
+            }
           }
         },
         {
@@ -934,6 +1011,13 @@
                 }
               }
             ]
+          },
+          "tab": {
+            "key": "workflow",
+            "label": {
+              "en": "Workflow",
+              "fa": "گردش کار"
+            }
           }
         },
         {
@@ -951,6 +1035,13 @@
                 }
               }
             ]
+          },
+          "tab": {
+            "key": "letters",
+            "label": {
+              "en": "Letters",
+              "fa": "مکاتبات"
+            }
           }
         },
         {
@@ -1025,6 +1116,13 @@
                 }
               }
             ]
+          },
+          "tab": {
+            "key": "letters",
+            "label": {
+              "en": "Letters",
+              "fa": "مکاتبات"
+            }
           }
         }
       ]
