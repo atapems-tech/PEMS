@@ -89,6 +89,55 @@ public sealed class ProductionOperations(IProductionOrderService orders, IProduc
             .Select(i => new ProductionRecipeItemRow(i.ProductionRecipeItemId, i.ProductionRecipeId, i.SequenceNo, i.MaterialCode, i.MaterialName, i.ItemType, i.StandardQuantityPerBase, i.Unit, i.ScrapAllowancePercent, i.IsCritical, i.Notes ?? ""))
             .ToList();
 
+    public async Task<List<ProductionRunVarianceRow>> RunVarianceAsync(int id)
+    {
+        var run = await runs.GetByIdAsync(id);
+        if (run is null) return [];
+
+        var order = await orders.GetByIdAsync(run.ProductionOrderId);
+        var actualByCode = run.Inputs
+            .GroupBy(i => i.MaterialCode, StringComparer.OrdinalIgnoreCase)
+            .ToDictionary(g => g.Key, g => (Qty: g.Sum(x => x.Quantity), Unit: g.First().UomCode ?? ""), StringComparer.OrdinalIgnoreCase);
+
+        var allRecipes = await recipes.ListAsync();
+        var matchedRecipe = allRecipes
+            .Where(r => r.IsActive && (
+                string.Equals(r.ProductCode, run.MaterialCode, StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(r.Code, run.MaterialCode, StringComparison.OrdinalIgnoreCase)))
+            .OrderByDescending(r => r.VersionNumber)
+            .FirstOrDefault();
+
+        var rows = new List<ProductionRunVarianceRow>();
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+        if (matchedRecipe is not null)
+        {
+            var targetQty = run.Reconciliation.TotalOutputQuantity > 0
+                ? run.Reconciliation.TotalOutputQuantity
+                : (order?.PlannedQuantity > 0 ? order.PlannedQuantity : matchedRecipe.BaseOutputQuantity);
+
+            var requirements = await recipes.CalculateRequirementsAsync(matchedRecipe.ProductionRecipeId, targetQty);
+            foreach (var req in requirements)
+            {
+                seen.Add(req.MaterialCode);
+                var actual = actualByCode.TryGetValue(req.MaterialCode, out var act) ? act.Qty : 0m;
+                var variance = Math.Round(actual - req.GrossPlannedQuantity, 4);
+                decimal? pct = req.GrossPlannedQuantity > 0
+                    ? Math.Round((variance / req.GrossPlannedQuantity) * 100m, 2)
+                    : null;
+                var status = variance == 0m ? "OnTarget" : (variance > 0m ? "Over" : "Under");
+                rows.Add(new ProductionRunVarianceRow(req.MaterialCode, req.MaterialName, req.Unit, req.GrossPlannedQuantity, actual, variance, pct, status));
+            }
+        }
+
+        foreach (var kvp in actualByCode.Where(k => !seen.Contains(k.Key)))
+        {
+            rows.Add(new ProductionRunVarianceRow(kvp.Key, kvp.Key, kvp.Value.Unit, 0m, kvp.Value.Qty, kvp.Value.Qty, null, "Unplanned"));
+        }
+
+        return rows;
+    }
+
     public async Task<(bool Success, string? Error, int? ProductionRecipeId)> CreateRecipeAsync(
         string code, string name, string? productCode, string? productName, int? versionNumber,
         string? manufacturingMode, decimal baseOutputQuantity, string? baseOutputUnit, string? notes)

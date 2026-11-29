@@ -16,6 +16,7 @@ public sealed record ProductionBatchRow(int ProductionBatchId, string BatchNumbe
 public sealed record ProductionRecipeRow(int ProductionRecipeId, string Code, string Name, string ProductCode, string ProductName, int VersionNumber, string ManufacturingMode, decimal BaseOutputQuantity, string BaseOutputUnit, string Status, int ItemCount, bool IsActive);
 public sealed record ProductionRecipeHeadRow(int ProductionRecipeId, string Code, string Name, string ProductCode, string ProductName, int VersionNumber, string ManufacturingMode, decimal BaseOutputQuantity, string BaseOutputUnit, string Status, string Notes, bool IsActive, DateTime CreatedDate);
 public sealed record ProductionRecipeItemRow(int ProductionRecipeItemId, int ProductionRecipeId, int Sequence, string ComponentCode, string ComponentName, string ItemType, decimal QuantityPerBaseOutput, string Unit, decimal ScrapAllowancePercent, bool IsCritical, string Notes);
+public sealed record ProductionRunVarianceRow(string MaterialCode, string MaterialName, string Unit, decimal PlannedGrossQuantity, decimal ActualInputQuantity, decimal VarianceQuantity, decimal? VariancePercent, string Status);
 
 /// <summary>
 /// The production screens (SCRUM-737, 738, 739) as read operations: the dashboard (counts, active orders, recent batches and losses), the order list and details with its runs, the run details (inputs, outputs, losses, events,
@@ -94,6 +95,9 @@ public interface IProductionOperations
 
     [PEMS.Application.Common.PemsOperation("Production", "RecipeItems", "Production.View")]
     Task<List<ProductionRecipeItemRow>> RecipeItemsAsync(int id);
+
+    [PEMS.Application.Common.PemsOperation("Production", "RunVariance", "Production.View")]
+    Task<List<ProductionRunVarianceRow>> RunVarianceAsync(int id);
 
     [PEMS.Application.Common.PemsOperation("ProductionRecipe", "Create", "Production.Create")]
     Task<(bool Success, string? Error, int? ProductionRecipeId)> CreateRecipeAsync(

@@ -181,6 +181,14 @@
                   "en": "New production order",
                   "fa": "سفارش تولید جدید"
                 }
+              },
+              {
+                "type": "link",
+                "href": "/p/production-recipes",
+                "text": {
+                  "en": "Recipes & BOM",
+                  "fa": "فرمول‌ها و BOM"
+                }
               }
             ]
           }
