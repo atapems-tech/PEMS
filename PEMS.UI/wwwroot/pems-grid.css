@@ -239,6 +239,12 @@
 .pems-grid__cell--actions {
     overflow: visible !important;
 }
+@media (max-width: 720px) {
+    .pems-grid__cell.is-pinned-end,
+    .pems-grid__hcell.is-pinned-end {
+        position: static;
+    }
+}
 .pems-grid__more-menu {
     z-index: 30;
     inset-block-start: calc(100% + 4px);
