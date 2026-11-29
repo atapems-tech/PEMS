@@ -1246,7 +1246,7 @@
           }
         }
       ],
-      "side": [
+      "header": [
         {
           "id": "actions",
           "component": "data-grid",
@@ -1491,7 +1491,9 @@
               }
             ]
           }
-        },
+        }
+      ],
+      "summary": [
         {
           "id": "stepper",
           "component": "stepper",
