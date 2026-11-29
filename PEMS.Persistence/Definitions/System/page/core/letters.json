@@ -512,6 +512,7 @@
                 "key": "archive",
                 "label": { "en": "Archive", "fa": "آرشیو" },
                 "url": "/a/letter-bulk",
+                "formUrl": "/f/letter-bulk-archive",
                 "confirm": { "en": "Archive the selected letters?", "fa": "نامه‌های انتخاب‌شده آرشیو شوند؟" }
               }
             ],

@@ -1,0 +1,70 @@
+{
+  "kind": "form",
+  "key": "letter-bulk-archive",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Archive selected letters",
+    "fa": "آرشیو نامه‌های انتخاب‌شده"
+  },
+  "description": {
+    "en": "Archive selected letters with a reason",
+    "fa": "آرشیو نامه‌های انتخاب‌شده با ثبت دلیل"
+  },
+  "payload": {
+    "id": "letter-bulk-archive",
+    "title": {
+      "en": "Archive selected letters",
+      "fa": "آرشیو نامه‌های انتخاب‌شده"
+    },
+    "submitLabel": {
+      "en": "Archive",
+      "fa": "آرشیو"
+    },
+    "actionKey": "letter-bulk",
+    "columns": 1,
+    "fields": [
+      {
+        "name": "action",
+        "label": {
+          "en": "Action",
+          "fa": "عملیات"
+        },
+        "kind": "text",
+        "default": "archive",
+        "hidden": true
+      },
+      {
+        "name": "ids",
+        "label": {
+          "en": "Selected letters",
+          "fa": "نامه‌های انتخاب‌شده"
+        },
+        "kind": "text",
+        "required": true,
+        "messages": {
+          "required": {
+            "en": "Select at least one letter.",
+            "fa": "حداقل یک نامه انتخاب کنید."
+          }
+        },
+        "hidden": true
+      },
+      {
+        "name": "reason",
+        "label": {
+          "en": "Archive reason",
+          "fa": "دلیل آرشیو"
+        },
+        "kind": "textArea",
+        "required": true,
+        "messages": {
+          "required": {
+            "en": "A reason is required to archive letters.",
+            "fa": "ثبت دلیل برای آرشیو نامه‌ها الزامی است."
+          }
+        }
+      }
+    ]
+  }
+}
