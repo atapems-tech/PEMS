@@ -634,7 +634,7 @@ select.form-select { -webkit-appearance: none !important; -moz-appearance: none 
     border-radius: 8px;
     border: 1px solid var(--pems-border);
     background: var(--pems-surface);
-    overflow: hidden;
+    overflow: visible;
 }
 .pems-grid--single-row .pems-grid__hcell {
     font-size: 0.72rem;
@@ -644,11 +644,26 @@ select.form-select { -webkit-appearance: none !important; -moz-appearance: none 
     padding-block: 0.4rem;
     border-block-end: 1px solid var(--pems-border);
 }
-.pems-grid--single-row .pems-grid__cell {
-    font-size: 1.15rem;
+.pems-grid--single-row .pems-grid__cell:not(.pems-grid__cell--actions) {
+    font-size: 1.1rem;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
     padding-block: 0.55rem;
+}
+.pems-grid--single-row .pems-grid__cell--actions {
+    padding-block: 0.45rem;
+}
+.pems-grid--single-row .pems-grid__cell--actions .pems-grid__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+}
+.pems-grid--single-row .pems-grid__cell--actions .btn {
+    font-size: 0.8rem;
+    font-weight: 500;
+    border-radius: 6px;
+    padding: 0.25rem 0.65rem;
 }
 .pems-grid--single-row .pems-grid__cell a {
     color: var(--bs-emphasis-color);

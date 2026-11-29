@@ -35,7 +35,7 @@
         var stateKey = 'PemsGrid.state.' + root.id;
         var viewsKey = cfg.viewsKey ? 'PemsGrid.views.' + cfg.viewsKey : null;
 
-        var cols = cfg.columns.map(function (c) { return { key: c.key, actions: c.actions || [], header: c.header, type: c.type || 'text', width: c.width || 140, sortable: c.sortable !== false, filterable: c.filterable !== false, visible: !c.hidden, pinned: c.pinned || (c.type === 'actions' ? 'end' : null), align: c.align || null, href: c.href || null }; });
+        var cols = cfg.columns.map(function (c) { return { key: c.key, actions: c.actions || [], header: c.header, type: c.type || 'text', width: c.width || 140, sortable: c.sortable !== false, filterable: c.filterable !== false, visible: !c.hidden, pinned: c.pinned || (c.type === 'actions' && cfg.pageSize !== 1 ? 'end' : null), align: c.align || null, href: c.href || null }; });
         var state = { sort: [], filters: {}, search: '', density: cfg.density || 'comfortable' };
         var pages = {};                 // page number -> rows
         var inflight = {};
@@ -312,19 +312,34 @@
                 var id = String(item[cfg.idField]), url = actionUrl(a, item);
                 var post = a.method === 'post', el = tpl(post ? 'dg-row-button' : 'dg-row-link'), node = slot(el, post ? 'button' : 'link');
                 var ic = iconOf(a);
-                if (ic) { node.appendChild(tpl('dg-row-icon', { icon: { attrs: { class: 'bi ' + ic, 'aria-hidden': 'true' } } })); node.setAttribute('title', a.label); node.setAttribute('aria-label', a.label); node.classList.add('pems-grid__icon-btn', 'text-' + (a.tone && a.tone !== 'secondary' ? a.tone : 'body-secondary')); }
-                else { node.textContent = a.label; node.classList.add('btn-outline-' + (a.tone || 'secondary')); }
+                if (singleRow) {
+                    if (ic) node.appendChild(tpl('dg-row-icon', { icon: { attrs: { class: 'bi ' + ic + ' me-1', 'aria-hidden': 'true' } } }));
+                    node.appendChild(document.createTextNode(a.label));
+                    node.classList.add('btn-outline-' + (a.tone || 'secondary'));
+                } else if (ic) {
+                    node.appendChild(tpl('dg-row-icon', { icon: { attrs: { class: 'bi ' + ic, 'aria-hidden': 'true' } } }));
+                    node.setAttribute('title', a.label);
+                    node.setAttribute('aria-label', a.label);
+                    node.classList.add('pems-grid__icon-btn', 'text-' + (a.tone && a.tone !== 'secondary' ? a.tone : 'body-secondary'));
+                } else {
+                    node.textContent = a.label;
+                    node.classList.add('btn-outline-' + (a.tone || 'secondary'));
+                }
                 if (post) node.addEventListener('click', function () { runRowAction(a, url, id); }); else node.setAttribute('href', url);
                 container.appendChild(el);
             }
             if (item) {
                 var actions = (c.actions || []).filter(function (a) { return holds(a.showWhen, item); });
-                actions.slice(0, 2).forEach(function (a) { appendAction(a, box); });
-                if (actions.length > 2) {
-                    var more = tpl('dg-row-more', { toggle: { attrs: { title: T.more, 'aria-label': T.more } } });
-                    var menu = slot(more, 'menu');
-                    actions.slice(2).forEach(function (a) { appendAction(a, menu); });
-                    box.appendChild(more);
+                if (singleRow) {
+                    actions.forEach(function (a) { appendAction(a, box); });
+                } else {
+                    actions.slice(0, 2).forEach(function (a) { appendAction(a, box); });
+                    if (actions.length > 2) {
+                        var more = tpl('dg-row-more', { toggle: { attrs: { title: T.more, 'aria-label': T.more } } });
+                        var menu = slot(more, 'menu');
+                        actions.slice(2).forEach(function (a) { appendAction(a, menu); });
+                        box.appendChild(more);
+                    }
                 }
             }
             cell.classList.add('is-align-start');
