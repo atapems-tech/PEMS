@@ -228,6 +228,13 @@
               "idField": "id",
               "id": "{{params.id}}"
             }
+          },
+          "tab": {
+            "key": "summary",
+            "label": {
+              "en": "Summary",
+              "fa": "خلاصه"
+            }
           }
         },
         {

@@ -503,3 +503,49 @@ select.form-select { -webkit-appearance: none !important; -moz-appearance: none 
     .pems-content-blocks a[href^="/f/"],
     .pems-content-blocks a[href$="-import"] { transition: none; }
 }
+
+/* P0: Full-width details main column when aside (side/history) is empty (eliminates 443px blank void) */
+.vs-page .row:has(> aside.col-lg-4:empty) > main.col-lg-8 {
+    flex: 0 0 100%;
+    max-inline-size: 100%;
+    inline-size: 100%;
+}
+.vs-page .row > aside.col-lg-4:empty { display: none; }
+
+/* P1: Compact page-filters bar to save vertical above-the-fold space */
+.pems-page-filters {
+    padding: .5rem .85rem;
+    margin-block-end: .55rem;
+}
+
+/* P1: Horizontal stepper with connector lines and crisp status indicators */
+.pems-stepper {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: .5rem;
+    overflow-x: auto;
+    padding: .65rem .85rem;
+    margin-block-end: .75rem;
+    border: 1px solid var(--pems-surface-border);
+    border-radius: .65rem;
+    background: var(--pems-surface);
+}
+.pems-stepper__step {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    white-space: nowrap;
+    font-size: .82rem;
+}
+.pems-stepper__step:not(:last-child)::after {
+    content: "";
+    display: inline-block;
+    inline-size: 1.5rem;
+    block-size: 2px;
+    margin-inline-start: .4rem;
+    background: var(--pems-surface-border);
+}
+.pems-stepper__step.is-done:not(:last-child)::after {
+    background: var(--pems-chart-positive, #22c55e);
+}
