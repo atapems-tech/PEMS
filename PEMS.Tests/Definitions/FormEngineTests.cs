@@ -206,6 +206,34 @@ public sealed class FormEngineTests
     }
 
     [Fact]
+    public void Form_regions_validate_keys_spans_breakpoints_and_section_placement()
+    {
+        var good = Form(F("a"), F("b")) with
+        {
+            Layout = new() { Breakpoint = "lg", Gap = 3, Regions = [new() { Key = "main", Span = 8 }, new() { Key = "aside", Span = 4 }] },
+            Sections =
+            [
+                new() { Key = "one", Title = T("One", "یک"), Region = "main", Columns = 2, Presentation = FormSectionPresentation.Card, Fields = ["a"] },
+                new() { Key = "two", Title = T("Two", "دو"), Region = "aside", Columns = 1, Fields = ["b"] }
+            ]
+        };
+        Assert.Empty(Codes(good));
+
+        var bad = good with
+        {
+            Layout = new() { Breakpoint = "wide", Gap = 6, Regions = [new() { Key = "main", Span = 8 }, new() { Key = "main", Span = 8 }] },
+            Sections = [new() { Key = "one", Title = T("One", "یک"), Region = "missing", Columns = 3, Fields = ["a"] }]
+        };
+        var codes = Codes(bad);
+        Assert.Contains("pattern@/layout/breakpoint", codes);
+        Assert.Contains("range@/layout/gap", codes);
+        Assert.Contains("duplicate@/layout/regions/1/key", codes);
+        Assert.Contains("range@/layout/regions", codes);
+        Assert.Contains("range@/sections/0/columns", codes);
+        Assert.Contains("unknown-region@/sections/0/region", codes);
+    }
+
+    [Fact]
     public void A_form_without_fields_is_valid_only_when_it_has_an_action()
     {
         var kind = new FormDefinitionKind();
@@ -231,7 +259,8 @@ public sealed class FormEngineTests
     {
         var json = """
         {"id":"d","title":{"en":"D","fa":"د"},"submitLabel":{"en":"S","fa":"ذ"},"actionKey":"act","permission":"Admin.Create","columns":2,"stickyActions":true,"cancelUrl":"/p/demo","cancelLabel":{"en":"Cancel","fa":"انصراف"},
-         "sections":[{"key":"main","title":{"en":"Main","fa":"اصلی"},"fields":["a"]}],
+         "layout":{"breakpoint":"lg","gap":3,"regions":[{"key":"main","span":12}]},
+         "sections":[{"key":"main","title":{"en":"Main","fa":"اصلی"},"region":"main","columns":2,"presentation":"card","fields":["a"]}],
          "fields":[{"name":"a","label":{"en":"A","fa":"ا"},"visible":"true","requiredWhen":"false","readOnlyWhen":"false","minLength":1,"min":1,"max":9,"pattern":"x","span":2,"optionsFrom":"src",
                     "rules":[{"expression":"true","message":{"en":"m","fa":"پ"}}],"messages":{"required":{"en":"r","fa":"ا"}}}],
          "rules":[{"expression":"true","message":{"en":"m","fa":"پ"},"field":"a"}]}
@@ -246,5 +275,9 @@ public sealed class FormEngineTests
         Assert.True(form.StickyActions);
         Assert.Equal("/p/demo", form.CancelUrl);
         Assert.Equal("main", form.Sections![0].Key);
+        Assert.Equal("main", form.Sections[0].Region);
+        Assert.Equal(2, form.Sections[0].Columns);
+        Assert.Equal(FormSectionPresentation.Card, form.Sections[0].Presentation);
+        Assert.Equal(12, form.Layout!.Regions[0].Span);
     }
 }

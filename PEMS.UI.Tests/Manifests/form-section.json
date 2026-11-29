@@ -493,6 +493,12 @@
               "integer"
             ],
             "pattern": "^-?(?:0|[1-9]\\d*)$"
+          },
+          "presentation": {
+            "enum": [
+              "plain",
+              "card"
+            ]
           }
         },
         "required": [

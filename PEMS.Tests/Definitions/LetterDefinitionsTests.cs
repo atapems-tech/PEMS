@@ -60,7 +60,10 @@ public sealed class LetterDefinitionsTests
         Assert.Equal("/p/letters?folder=Drafts", (string?)payload["cancelUrl"]);
         Assert.NotNull(payload["cancelLabel"]?["en"]);
         Assert.Equal(["draft", "preview"], payload["submitActions"]!.AsArray().Select(x => (string?)x!["key"]));
-        Assert.Equal(["sender", "recipients", "message", "details", "workflow"], payload["sections"]!.AsArray().Select(x => (string?)x!["key"]));
+        Assert.Equal(["sender", "recipients", "message", "details", "response", "approval"], payload["sections"]!.AsArray().Select(x => (string?)x!["key"]));
+        Assert.Equal([("main", 8), ("aside", 4)], payload["layout"]!["regions"]!.AsArray().Select(x => ((string)x!["key"]!, (int)x["span"]!)));
+        Assert.All(payload["sections"]!.AsArray(), section => Assert.Equal("card", (string?)section!["presentation"]));
+        Assert.Equal(["main", "main", "main", "aside", "aside", "aside"], payload["sections"]!.AsArray().Select(x => (string?)x!["region"]));
 
         var sectionFields = payload["sections"]!.AsArray().SelectMany(x => x!["fields"]!.AsArray()).Select(x => (string?)x).ToList();
         Assert.Contains("senderName", sectionFields);

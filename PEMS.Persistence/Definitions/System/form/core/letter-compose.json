@@ -48,6 +48,20 @@
       "en": "Cancel",
       "fa": "انصراف"
     },
+    "layout": {
+      "breakpoint": "lg",
+      "gap": 3,
+      "regions": [
+        {
+          "key": "main",
+          "span": 8
+        },
+        {
+          "key": "aside",
+          "span": 4
+        }
+      ]
+    },
     "sections": [
       {
         "key": "sender",
@@ -55,6 +69,9 @@
           "en": "Sender",
           "fa": "فرستنده"
         },
+        "region": "main",
+        "columns": 2,
+        "presentation": "card",
         "fields": [
           "senderName",
           "senderTitle",
@@ -67,6 +84,9 @@
           "en": "Recipients",
           "fa": "گیرندگان"
         },
+        "region": "main",
+        "columns": 1,
+        "presentation": "card",
         "fields": [
           "toEmployeeIds",
           "ccEmployeeIds",
@@ -81,6 +101,9 @@
           "en": "Message",
           "fa": "متن نامه"
         },
+        "region": "main",
+        "columns": 1,
+        "presentation": "card",
         "fields": [
           "subject",
           "body"
@@ -92,6 +115,9 @@
           "en": "Letter details",
           "fa": "مشخصات نامه"
         },
+        "region": "aside",
+        "columns": 2,
+        "presentation": "card",
         "fields": [
           "letterType",
           "category",
@@ -107,14 +133,29 @@
         ]
       },
       {
-        "key": "workflow",
+        "key": "response",
         "title": {
-          "en": "Response and approval",
-          "fa": "پاسخ و تایید"
+          "en": "Response",
+          "fa": "پاسخ"
         },
+        "region": "aside",
+        "columns": 1,
+        "presentation": "card",
         "fields": [
           "responseRequired",
-          "responseDueDate",
+          "responseDueDate"
+        ]
+      },
+      {
+        "key": "approval",
+        "title": {
+          "en": "Approval",
+          "fa": "تایید"
+        },
+        "region": "aside",
+        "columns": 1,
+        "presentation": "card",
+        "fields": [
           "approvalRequired",
           "approverUserIds"
         ]
@@ -204,6 +245,7 @@
           "fa": "نوع"
         },
         "kind": "select",
+        "span": 2,
         "required": true,
         "messages": {
           "required": {
@@ -236,6 +278,7 @@
           "fa": "دسته‌بندی"
         },
         "kind": "select",
+        "span": 2,
         "visible": "values.isReferral != 'true'",
         "options": [
           {
@@ -478,7 +521,8 @@
           "en": "Letter date",
           "fa": "تاریخ نامه"
         },
-        "kind": "date"
+        "kind": "date",
+        "span": 2
       },
       {
         "name": "referenceNumber",
@@ -487,7 +531,8 @@
           "fa": "شماره‌ی ارجاع"
         },
         "kind": "text",
-        "maxLength": 100
+        "maxLength": 100,
+        "span": 2
       },
       {
         "name": "relatedDepartmentId",
@@ -496,7 +541,8 @@
           "fa": "واحد مرتبط"
         },
         "kind": "select",
-        "optionsFrom": "letter-compose-departments-opts"
+        "optionsFrom": "letter-compose-departments-opts",
+        "span": 2
       },
       {
         "name": "senderDepartmentId",
@@ -505,7 +551,8 @@
           "fa": "واحد فرستنده"
         },
         "kind": "select",
-        "optionsFrom": "letter-compose-departments-opts"
+        "optionsFrom": "letter-compose-departments-opts",
+        "span": 2
       },
       {
         "name": "projectId",
@@ -514,7 +561,8 @@
           "fa": "پروژه"
         },
         "kind": "select",
-        "optionsFrom": "letter-compose-projects-opts"
+        "optionsFrom": "letter-compose-projects-opts",
+        "span": 2
       },
       {
         "name": "disciplineId",
@@ -523,7 +571,8 @@
           "fa": "دیسیپلین"
         },
         "kind": "select",
-        "optionsFrom": "letter-compose-disciplines-opts"
+        "optionsFrom": "letter-compose-disciplines-opts",
+        "span": 2
       },
       {
         "name": "manualNumber",
@@ -532,7 +581,8 @@
           "fa": "شماره‌ی دستی"
         },
         "kind": "text",
-        "maxLength": 100
+        "maxLength": 100,
+        "span": 2
       },
       {
         "name": "responseRequired",

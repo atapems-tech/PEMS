@@ -3,6 +3,14 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-11-29 - SCRUM-845: definition-driven form regions and section surfaces
+
+### Changed
+
+- Form definitions can place sections in validated responsive regions with 12-column spans and per-section field columns.
+- Form sections can opt into the existing registered content-card surface while plain sections keep their previous output.
+- The letter composer now describes its main/aside composition and card sections only through form definition inputs.
+
 ## 2026-11-28 - SCRUM-851: Jira Step 0 and issue-type work-block rules
 
 ### Changed

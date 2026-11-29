@@ -633,6 +633,26 @@
                   "items": {
                     "type": "string"
                   }
+                },
+                "region": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "columns": {
+                  "type": [
+                    "string",
+                    "integer",
+                    "null"
+                  ],
+                  "pattern": "^-?(?:0|[1-9]\\d*)$"
+                },
+                "presentation": {
+                  "enum": [
+                    "plain",
+                    "card"
+                  ]
                 }
               },
               "required": [
@@ -642,6 +662,50 @@
               ],
               "additionalProperties": false
             }
+          },
+          "layout": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "breakpoint": {
+                "type": "string"
+              },
+              "gap": {
+                "type": [
+                  "string",
+                  "integer"
+                ],
+                "pattern": "^-?(?:0|[1-9]\\d*)$"
+              },
+              "regions": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "key": {
+                      "type": "string"
+                    },
+                    "span": {
+                      "type": [
+                        "string",
+                        "integer"
+                      ],
+                      "pattern": "^-?(?:0|[1-9]\\d*)$"
+                    }
+                  },
+                  "required": [
+                    "key"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "regions"
+            ],
+            "additionalProperties": false
           },
           "stickyActions": {
             "type": "boolean"
