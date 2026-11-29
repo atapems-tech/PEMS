@@ -89,4 +89,43 @@ public class ProductionPlanningServiceTests
         Assert.Equal(40m, line.ShortageQuantity);
         Assert.Equal("Shortage", line.Status);
     }
+
+    [Fact]
+    public async Task GetOeeSummary_computes_availability_performance_quality_and_oee()
+    {
+        await using var db = NewDb();
+        var fl = new FunctionalLocation { Code = "FL-3", Name = "Plant 3" };
+        db.FunctionalLocations.Add(fl);
+        await db.SaveChangesAsync();
+
+        var wc = new ProductionWorkCenter { Code = "WC-03", Name = "Line 3", FunctionalLocationId = fl.FunctionalLocationId, IsActive = true };
+        var fg = new MaterialItem { MaterialCode = "FG-300", Description = "Product 300", IsActive = true };
+        db.ProductionWorkCenters.Add(wc);
+        db.MaterialItems.Add(fg);
+        await db.SaveChangesAsync();
+
+        var start = new DateTime(2026, 12, 5, 8, 0, 0);
+        var order = new ProductionOrder { OrderNumber = "PO-300", MaterialItemId = fg.MaterialItemId, ProductionWorkCenterId = wc.ProductionWorkCenterId, PlannedQuantity = 100m, Status = "Completed" };
+        db.ProductionOrders.Add(order);
+        await db.SaveChangesAsync();
+
+        var run = new ProductionRun { ProductionOrderId = order.ProductionOrderId, ProductionWorkCenterId = wc.ProductionWorkCenterId, RunNumber = "RUN-300", Status = "Completed", StartDate = start, EndDate = start.AddMinutes(100) };
+        db.ProductionRuns.Add(run);
+        await db.SaveChangesAsync();
+
+        db.ProductionDowntimeEvents.Add(new ProductionDowntimeEvent { ProductionRunId = run.ProductionRunId, ProductionWorkCenterId = wc.ProductionWorkCenterId, StartTime = start.AddMinutes(10), EndTime = start.AddMinutes(20), CauseCategory = "Equipment" });
+        db.ProductionOutputs.Add(new ProductionOutput { ProductionRunId = run.ProductionRunId, MaterialItemId = fg.MaterialItemId, Quantity = 80m, OutputClassification = "Primary" });
+        db.ProductionLosses.Add(new ProductionLoss { ProductionRunId = run.ProductionRunId, Quantity = 20m, LossCategory = "Scrap" });
+        await db.SaveChangesAsync();
+
+        var svc = new ProductionPlanningService(db, new ProductionRecipeService(db));
+        var rows = await svc.GetOeeSummaryAsync(start.Date, start.Date);
+
+        var row = Assert.Single(rows);
+        Assert.Equal(90.0m, row.AvailabilityPercent);   // (100 - 10) / 100
+        Assert.Equal(100.0m, row.PerformancePercent);   // (80 + 20) / 100
+        Assert.Equal(80.0m, row.QualityPercent);        // 80 / (80 + 20)
+        Assert.Equal(72.0m, row.OeePercent);            // 90 * 100 * 80 / 10000
+        Assert.Equal("Good", row.OeeBand);
+    }
 }

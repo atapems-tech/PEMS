@@ -1,0 +1,101 @@
+{
+  "kind": "page",
+  "key": "production-oee",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Production OEE Analytics",
+    "fa": "داشبورد OEE تولید"
+  },
+  "description": {
+    "en": "ISO 22400 Overall Equipment Effectiveness (Availability x Performance x Quality) by work center (page definition)",
+    "fa": "اثربخشی کلی تجهیزات (OEE) بر اساس ISO 22400 به تفکیک مرکز کار (تعریف صفحه)"
+  },
+  "payload": {
+    "layout": "detail-page",
+    "route": "production-oee",
+    "regions": {
+      "content": [
+        {
+          "id": "filters",
+          "component": "page-filters",
+          "options": {
+            "id": "production-oee-filters",
+            "resetUrl": "/p/production-oee",
+            "fields": [
+              {
+                "name": "from",
+                "label": { "en": "From", "fa": "از تاریخ" },
+                "kind": "date",
+                "value": "{{params.from}}"
+              },
+              {
+                "name": "to",
+                "label": { "en": "To", "fa": "تا تاریخ" },
+                "kind": "date",
+                "value": "{{params.to}}"
+              },
+              {
+                "name": "workCenterId",
+                "label": { "en": "Work center", "fa": "مرکز کار" },
+                "kind": "select",
+                "value": "{{params.workCenterId}}",
+                "optionsFrom": "production-work-centers"
+              }
+            ]
+          }
+        },
+        {
+          "id": "nav",
+          "component": "content-blocks",
+          "options": {
+            "id": "nav",
+            "blocks": [
+              {
+                "type": "link",
+                "href": "/p/production-dashboard",
+                "text": { "en": "Dashboard", "fa": "داشبورد" }
+              },
+              {
+                "type": "link",
+                "href": "/p/production-schedule",
+                "text": { "en": "Schedule & Capacity", "fa": "زمان‌بندی و ظرفیت" }
+              },
+              {
+                "type": "link",
+                "href": "/p/production-recipes",
+                "text": { "en": "Recipes & BOM", "fa": "فرمول‌ها و BOM" }
+              }
+            ]
+          }
+        },
+        {
+          "id": "oee",
+          "component": "data-grid",
+          "options": {
+            "id": "work-center-oee",
+            "url": "/d/production-oee?f.from={{params.from|url}}&f.to={{params.to|url}}&f.workCenterId={{params.workCenterId|url}}",
+            "idField": "productionWorkCenterId",
+            "columns": [
+              { "key": "workCenterCode", "header": { "en": "Code", "fa": "کد" }, "width": 110 },
+              { "key": "workCenterName", "header": { "en": "Work center", "fa": "مرکز کار" }, "width": 200 },
+              { "key": "runCount", "header": { "en": "Runs", "fa": "اجراها" }, "width": 80, "type": "number" },
+              { "key": "plannedRunMinutes", "header": { "en": "Run (min)", "fa": "زمان اجرا (دقیقه)" }, "width": 120, "type": "number" },
+              { "key": "downtimeMinutes", "header": { "en": "Downtime (min)", "fa": "توقف (دقیقه)" }, "width": 120, "type": "number" },
+              { "key": "goodOutputQuantity", "header": { "en": "Good qty", "fa": "تولید سالم" }, "width": 110, "type": "number" },
+              { "key": "lossQuantity", "header": { "en": "Loss", "fa": "افت" }, "width": 90, "type": "number" },
+              { "key": "availabilityPercent", "header": { "en": "Availability %", "fa": "دسترس‌پذیری ٪" }, "width": 120, "type": "number" },
+              { "key": "performancePercent", "header": { "en": "Performance %", "fa": "عملکرد ٪" }, "width": 120, "type": "number" },
+              { "key": "qualityPercent", "header": { "en": "Quality %", "fa": "کیفیت ٪" }, "width": 110, "type": "number" },
+              { "key": "oeePercent", "header": { "en": "OEE %", "fa": "OEE ٪" }, "width": 100, "type": "number" },
+              { "key": "oeeBand", "header": { "en": "Band", "fa": "سطح" }, "width": 120 }
+            ],
+            "pageSize": 25,
+            "height": 500
+          }
+        }
+      ]
+    },
+    "permission": "Production.View"
+  }
+}

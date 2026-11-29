@@ -151,6 +151,13 @@ public sealed class ProductionOperations(IProductionOrderService orders, IProduc
     public async Task<List<OrderMaterialShortageRowDto>> OrderShortageCheckAsync(int id)
         => (await planning.CheckOrderMaterialShortageAsync(id)).Lines;
 
+    public Task<List<WorkCenterOeeRowDto>> OeeAsync(DateTime? from = null, DateTime? to = null, int? workCenterId = null)
+    {
+        var end = (to ?? DateTime.UtcNow.Date).Date;
+        var start = (from ?? end.AddDays(-29)).Date;
+        return planning.GetOeeSummaryAsync(start, end, workCenterId);
+    }
+
     public async Task<(bool Success, string? Error, int? ProductionRecipeId)> CreateRecipeAsync(
         string code, string name, string? productCode, string? productName, int? versionNumber,
         string? manufacturingMode, decimal baseOutputQuantity, string? baseOutputUnit, string? notes)

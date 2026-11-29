@@ -65,6 +65,11 @@
                 "type": "link",
                 "href": "/p/production-recipes",
                 "text": { "en": "Recipes & BOM", "fa": "فرمول‌ها و BOM" }
+              },
+              {
+                "type": "link",
+                "href": "/p/production-oee",
+                "text": { "en": "OEE Analytics", "fa": "تحلیل OEE" }
               }
             ]
           }

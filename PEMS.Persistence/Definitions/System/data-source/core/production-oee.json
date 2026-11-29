@@ -1,0 +1,27 @@
+{
+  "kind": "data-source",
+  "key": "production-oee",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "ISO 22400 OEE analytics",
+    "fa": "تحلیل OEE (استاندارد ISO 22400)"
+  },
+  "description": {
+    "en": "Availability, Performance, Quality and OEE per work center",
+    "fa": "دسترس‌پذیری، عملکرد، کیفیت و OEE به تفکیک مرکز کار"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "operation",
+    "parameters": {
+      "model": "Production",
+      "action": "Oee",
+      "args": {
+        "from": "param:from",
+        "to": "param:to",
+        "workCenterId": "param:workCenterId"
+      }
+    }
+  }
+}

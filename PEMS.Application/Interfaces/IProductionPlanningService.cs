@@ -43,9 +43,25 @@ public sealed record OrderShortageSummaryDto(
     string AdvisoryNote,
     List<OrderMaterialShortageRowDto> Lines);
 
+public sealed record WorkCenterOeeRowDto(
+    int ProductionWorkCenterId,
+    string WorkCenterCode,
+    string WorkCenterName,
+    int RunCount,
+    decimal PlannedRunMinutes,
+    decimal DowntimeMinutes,
+    decimal GoodOutputQuantity,
+    decimal LossQuantity,
+    decimal AvailabilityPercent,
+    decimal PerformancePercent,
+    decimal QualityPercent,
+    decimal OeePercent,
+    string OeeBand);
+
 public interface IProductionPlanningService
 {
     Task<List<WorkCenterLoadDto>> GetWorkCenterLoadAsync(DateTime fromDate, DateTime toDate, decimal hoursPerDay = 8m, CancellationToken ct = default);
     Task<List<ProductionScheduleRowDto>> GetScheduleAsync(DateTime? fromDate = null, DateTime? toDate = null, int? workCenterId = null, CancellationToken ct = default);
     Task<OrderShortageSummaryDto> CheckOrderMaterialShortageAsync(int productionOrderId, CancellationToken ct = default);
+    Task<List<WorkCenterOeeRowDto>> GetOeeSummaryAsync(DateTime fromDate, DateTime toDate, int? workCenterId = null, CancellationToken ct = default);
 }
