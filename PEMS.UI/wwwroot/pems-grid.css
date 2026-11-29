@@ -352,6 +352,20 @@
 .pems-grid__more-btn:active {
     transform: scale(0.96);
 }
+.pems-grid__tool-icon:focus-visible,
+.pems-grid__pg-btn:focus-visible,
+.pems-grid__more-btn:focus-visible {
+    outline: 2px solid var(--bs-primary);
+    outline-offset: 2px;
+}
+/* Quieter toolbar chrome on compact/empty sub-tables inside detail tabs */
+.pems-tabs__panel .pems-grid--auto-height .pems-grid__toolbar {
+    padding: 0.35rem 0.6rem;
+    background: var(--bs-tertiary-bg);
+}
+.pems-tabs__panel .pems-grid--auto-height .pems-grid__search-wrap {
+    max-inline-size: 14rem;
+}
 @media (prefers-reduced-motion: reduce) {
     .pems-grid__more[open] > .pems-grid__more-menu { animation: none; }
     .pems-grid__tool-icon:active,

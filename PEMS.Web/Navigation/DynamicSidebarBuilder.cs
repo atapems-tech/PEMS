@@ -27,7 +27,7 @@ public sealed class SidebarNode
 }
 
 /// <summary>درخواست جاری برای تعیین آیتم فعال.</summary>
-public sealed record SidebarRouteContext(string? Area, string Controller, string Action);
+public sealed record SidebarRouteContext(string? Area, string Controller, string Action, string? RequestPath = null);
 
 /// <summary>
 /// ساخت سایدبار داده‌محور برای کاربر جاری. همان لایه‌های تصمیم سایدبار قدیمی را بازاستفاده می‌کند (NavigationVisibilityResolver با
@@ -185,7 +185,25 @@ public class DynamicSidebarBuilder
 
         var keys = chosen.Select(l => l.Key).ToHashSet();
         foreach (var l in links.Where(l => ExtraMatch(l.ExtraActiveControllers, route.Controller))) keys.Add(l.Key);
+        if (!string.IsNullOrEmpty(route.RequestPath))
+        {
+            var reqPath = NormalizePath(route.RequestPath);
+            var best = links
+                .Where(l => !string.IsNullOrEmpty(l.ExternalPath))
+                .Select(l => (Link: l, Path: NormalizePath(l.ExternalPath!)))
+                .Where(x => x.Path.Length > 1 && (Eq(reqPath, x.Path) || reqPath.StartsWith(x.Path + "/", StringComparison.OrdinalIgnoreCase)))
+                .OrderByDescending(x => x.Path.Length)
+                .FirstOrDefault();
+            if (best.Link is not null) keys.Add(best.Link.Key);
+        }
         return keys;
+    }
+
+    private static string NormalizePath(string path)
+    {
+        var q = path.IndexOf('?');
+        var p = q >= 0 ? path[..q] : path;
+        return p.Length > 1 ? p.TrimEnd('/') : p;
     }
 
     private static bool ExtraMatch(string? csv, string controller) =>

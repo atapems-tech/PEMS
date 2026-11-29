@@ -89,6 +89,14 @@
                   "en": "Critical without a strategy",
                   "fa": "بحرانی بدون استراتژی"
                 }
+              },
+              {
+                "key": "allUnrated",
+                "type": "bool",
+                "label": {
+                  "en": "Warning: fleet unassessed",
+                  "fa": "هشدار: ناوگان هنوز ارزیابی بحرانیت نشده است"
+                }
               }
             ]
           },
