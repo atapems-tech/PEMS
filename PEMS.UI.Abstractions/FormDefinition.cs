@@ -28,6 +28,8 @@ public sealed record FormDefinition
     public IReadOnlyList<FormSubmitAction>? SubmitActions { get; init; }
     /// <summary>Optional reusable titled panels. Each field name may occur in one panel; unnamed fields render before the panels.</summary>
     public IReadOnlyList<FormSectionDefinition>? Sections { get; init; }
+    /// <summary>Optional responsive regions for the sections. Without it, sections keep their original single-column stack.</summary>
+    public FormLayoutDefinition? Layout { get; init; }
     /// <summary>Keeps the form actions visible at the viewport edge on long forms.</summary>
     public bool StickyActions { get; init; }
     /// <summary>An optional safe local link beside submit actions (for example, back to a list).</summary>
@@ -41,7 +43,29 @@ public sealed record FormSectionDefinition
     public required TranslatableText Title { get; init; }
     public TranslatableText? Description { get; init; }
     public required IReadOnlyList<string> Fields { get; init; }
+    /// <summary>The key of a <see cref="FormLayoutDefinition.Regions"/> entry. Required only when the form declares a layout.</summary>
+    public string? Region { get; init; }
+    /// <summary>Overrides the form's field columns for this section (1 or 2).</summary>
+    public int? Columns { get; init; }
+    /// <summary>How the section surface is presented. Plain preserves the original output.</summary>
+    public FormSectionPresentation Presentation { get; init; }
 }
+
+/// <summary>A responsive row of named form regions. Regions are full width below <see cref="Breakpoint"/> and use their 12-column spans from that breakpoint.</summary>
+public sealed record FormLayoutDefinition
+{
+    public string Breakpoint { get; init; } = "lg";
+    public int Gap { get; init; } = 3;
+    public required IReadOnlyList<FormRegionDefinition> Regions { get; init; }
+}
+
+public sealed record FormRegionDefinition
+{
+    public required string Key { get; init; }
+    public int Span { get; init; } = 12;
+}
+
+public enum FormSectionPresentation { Plain, Card }
 
 /// <summary>
 /// The read operation that gives a form its saved values: a model and an action of the operation catalog, and the sources of its arguments (<c>param:id</c> is the id of the address, any other

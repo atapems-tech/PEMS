@@ -62,6 +62,33 @@ public sealed class FormEngineRenderTests
     }
 
     [Fact]
+    public void Region_layout_composes_registered_grid_and_card_capabilities_without_changing_plain_sections()
+    {
+        var def = Form(2, F("a"), F("b"), F("c")) with
+        {
+            Layout = new()
+            {
+                Breakpoint = "lg",
+                Gap = 3,
+                Regions = [new() { Key = "main", Span = 8 }, new() { Key = "aside", Span = 4 }]
+            },
+            Sections =
+            [
+                new() { Key = "main-card", Title = T("Main", "اصلی"), Region = "main", Columns = 2, Presentation = FormSectionPresentation.Card, Fields = ["a", "b"] },
+                new() { Key = "aside-card", Title = T("Aside", "کناری"), Region = "aside", Columns = 1, Presentation = FormSectionPresentation.Card, Fields = ["c"] }
+            ]
+        };
+
+        var html = Render(def);
+        Assert.Contains("class=\"row g-3\"", html);
+        Assert.Contains("class=\"col-12 col-lg-8\"", html);
+        Assert.Contains("class=\"col-12 col-lg-4\"", html);
+        Assert.Equal(2, System.Text.RegularExpressions.Regex.Matches(html, "content-card pems-form-section-card").Count);
+        Assert.Contains("pems-form-section pems-form-section--card", html);
+        Assert.Single(System.Text.RegularExpressions.Regex.Matches(html, "pems-form__grid").Cast<System.Text.RegularExpressions.Match>());
+    }
+
+    [Fact]
     public void A_field_with_a_visible_condition_is_a_cell_and_is_hidden_while_the_condition_is_false()
     {
         var def = Form(1, F("a"), F("b") with { Visible = "values.a == 'x'" });

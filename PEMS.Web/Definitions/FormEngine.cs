@@ -187,6 +187,23 @@ public static class FormEngine
         var errors = new List<DefinitionFieldError>();
         var names = form.Fields.Select(f => f.Name).ToHashSet(StringComparer.Ordinal);
         if (form.Columns is < 1 or > 2) errors.Add(new("/columns", "range", "Def_Err_Range", "columns is 1 or 2."));
+        var regions = new HashSet<string>(StringComparer.Ordinal);
+        if (form.Layout is { } layout)
+        {
+            if (layout.Gap is < 0 or > 5) errors.Add(new("/layout/gap", "range", "Def_Err_Range", "gap is between 0 and 5."));
+            if (layout.Breakpoint is not ("sm" or "md" or "lg" or "xl" or "xxl")) errors.Add(new("/layout/breakpoint", "pattern", "Def_Err_Pattern", "breakpoint is sm, md, lg, xl or xxl."));
+            var spanTotal = 0;
+            foreach (var (region, i) in layout.Regions.Select((x, i) => (x, i)))
+            {
+                var key = region.Key ?? "";
+                if (!Regex.IsMatch(key, "^[a-z][a-z0-9-]{0,40}$")) errors.Add(new($"/layout/regions/{i}/key", "pattern", "Def_Err_Pattern", "A region key uses lowercase letters, digits and hyphens."));
+                else if (!regions.Add(key)) errors.Add(new($"/layout/regions/{i}/key", "duplicate", "Def_Err_Duplicate", $"The region '{key}' is used twice."));
+                if (region.Span is < 1 or > 12) errors.Add(new($"/layout/regions/{i}/span", "range", "Def_Err_Range", "span is between 1 and 12."));
+                else spanTotal += region.Span;
+            }
+            if (layout.Regions.Count == 0) errors.Add(new("/layout/regions", "required", "Def_Err_Required", "A form layout needs at least one region."));
+            if (spanTotal > 12) errors.Add(new("/layout/regions", "range", "Def_Err_Range", "The region spans of one row total at most 12."));
+        }
 
         void Expr(string? source, string at)
         {
@@ -264,6 +281,9 @@ public static class FormEngine
         {
             Text(section.Title, $"/sections/{i}/title"); Text(section.Description, $"/sections/{i}/description");
             if (!Regex.IsMatch(section.Key ?? "", "^[a-z][a-z0-9-]{0,40}$")) errors.Add(new($"/sections/{i}/key", "pattern", "Def_Err_Pattern", "A section key uses lowercase letters, digits and hyphens."));
+            if (section.Columns is < 1 or > 2) errors.Add(new($"/sections/{i}/columns", "range", "Def_Err_Range", "columns is 1 or 2."));
+            if (form.Layout is null && section.Region is not null) errors.Add(new($"/sections/{i}/region", "overlap", "Def_Err_Overlap", "region needs a form layout."));
+            if (form.Layout is not null && (string.IsNullOrWhiteSpace(section.Region) || !regions.Contains(section.Region))) errors.Add(new($"/sections/{i}/region", "unknown-region", "Def_Err_UnknownField", $"The form layout has no region '{section.Region}'."));
             foreach (var field in section.Fields)
                 if (!names.Contains(field)) errors.Add(new($"/sections/{i}/fields", "unknown-field", "Def_Err_UnknownField", $"The form has no field '{field}'."));
                 else if (!sectioned.Add(field)) errors.Add(new($"/sections/{i}/fields", "duplicate", "Def_Err_FormFieldDuplicate", $"The field '{field}' occurs in more than one section."));

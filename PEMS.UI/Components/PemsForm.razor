@@ -16,9 +16,26 @@
     @if (HasSections)
     {
         @UnsectionedFields
-        @foreach (var section in Definition.Sections ?? [])
+        @if (Definition.Layout is { } layout)
         {
-            <PemsFormSection Options="@(new FormSectionOptions { Title = section.Title, Description = section.Description, Fields = SectionFields(section), Columns = Definition.Columns })" State="State" />
+            <PemsRow Options="@(new RowOptions { Gap = layout.Gap.ToString(System.Globalization.CultureInfo.InvariantCulture) })">
+            @foreach (var region in layout.Regions)
+            {
+                <PemsCol Options="@RegionOptions(region, layout.Breakpoint)">
+                @foreach (var section in (Definition.Sections ?? []).Where(x => x.Region == region.Key))
+                {
+                    @RenderSection(section)
+                }
+                </PemsCol>
+            }
+            </PemsRow>
+        }
+        else
+        {
+            @foreach (var section in Definition.Sections ?? [])
+            {
+                @RenderSection(section)
+            }
         }
     }
     else
@@ -53,6 +70,19 @@
     private HashSet<string> Sectioned => (Definition.Sections ?? []).SelectMany(x => x.Fields).ToHashSet(StringComparer.Ordinal);
     private IReadOnlyList<FieldDescriptor> SectionFields(FormSectionDefinition section)
         => section.Fields.Select(name => Definition.Fields.First(f => f.Name == name)).ToList();
+    private RenderFragment RenderSection(FormSectionDefinition section) => @<PemsFormSection Options="@(new FormSectionOptions { Title = section.Title, Description = section.Description, Fields = SectionFields(section), Columns = section.Columns ?? Definition.Columns, Presentation = section.Presentation })" State="State" />;
+    private static ColOptions RegionOptions(FormRegionDefinition region, string breakpoint)
+    {
+        var span = region.Span.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        return breakpoint switch
+        {
+            "sm" => new() { Span = "12", Sm = span },
+            "md" => new() { Span = "12", Md = span },
+            "xl" => new() { Span = "12", Xl = span },
+            "xxl" => new() { Span = "12", Xxl = span },
+            _ => new() { Span = "12", Lg = span }
+        };
+    }
     private RenderFragment UnsectionedFields => @<text>
     @{ var fields = Definition.Fields.Where(f => !Sectioned.Contains(f.Name)).ToList(); }
     @if (fields.Count > 0)
