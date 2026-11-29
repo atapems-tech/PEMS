@@ -7,8 +7,8 @@ using PEMS.Persistence.Services;
 
 namespace PEMS.Web.Services;
 
-/// <summary>SCRUM-737, 738, 739: the read side of ProductionController, ProductionOrderController and ProductionRunController over the order and run services.</summary>
-public sealed class ProductionOperations(IProductionOrderService orders, IProductionRunService runs, PEMSDbContext context) : IProductionOperations
+/// <summary>SCRUM-737, 738, 739, 564: the read side of Production screens and Recipe/BOM operations.</summary>
+public sealed class ProductionOperations(IProductionOrderService orders, IProductionRunService runs, IProductionRecipeService recipes, PEMSDbContext context) : IProductionOperations
 {
     private static ProductionOrderRow Row(ProductionOrderListDto o) => new(o.ProductionOrderId, o.OrderNumber, o.MaterialCode, o.MaterialDescription, o.PlannedQuantity, o.UomCode ?? "", o.Status, o.WorkCenterCode, o.PlannedStartDate, o.PlannedFinishDate, o.RunCount);
     private static ProductionLossRow Row(ProductionLossDto l) => new(l.ProductionLossId, l.Quantity, l.UomCode ?? "", l.LossCategory, l.EmployeeName ?? "", l.TransactionDate, l.Notes ?? "");
@@ -59,4 +59,56 @@ public sealed class ProductionOperations(IProductionOrderService orders, IProduc
     public async Task<List<ReportChoiceRow>> ShiftChoicesAsync() => (await context.ShiftDefinitions.AsNoTracking().Where(x => x.IsActive).OrderBy(x => x.Code).Select(x => new { x.ShiftDefinitionId, x.Code, x.Name }).ToListAsync()).Select(x => new ReportChoiceRow(S(x.ShiftDefinitionId), x.Code + " " + x.Name)).ToList();
     public async Task<List<ReportChoiceRow>> WarehouseChoicesAsync() => (await context.Warehouses.AsNoTracking().Where(x => x.IsActive).OrderBy(x => x.Code).Select(x => new { x.WarehouseId, x.Code, x.Name }).ToListAsync()).Select(x => new ReportChoiceRow(S(x.WarehouseId), x.Code + " " + x.Name)).ToList();
     public Task<List<ReportChoiceRow>> LossCategoryChoicesAsync() => Task.FromResult(ProductionRunService.LossCategories.Select(c => new ReportChoiceRow(c, c)).ToList());
+
+    public async Task<List<ProductionRecipeRow>> RecipesAsync(string? search = null, string? mode = null)
+    {
+        var items = await recipes.ListAsync();
+        if (!string.IsNullOrWhiteSpace(mode))
+            items = items.Where(r => string.Equals(r.ManufacturingMode, mode.Trim(), StringComparison.OrdinalIgnoreCase)).ToList();
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            var term = search.Trim();
+            items = items.Where(r =>
+                r.Code.Contains(term, StringComparison.OrdinalIgnoreCase) ||
+                r.Name.Contains(term, StringComparison.OrdinalIgnoreCase) ||
+                (r.ProductCode?.Contains(term, StringComparison.OrdinalIgnoreCase) ?? false) ||
+                (r.ProductName?.Contains(term, StringComparison.OrdinalIgnoreCase) ?? false)).ToList();
+        }
+        return items
+            .Select(r => new ProductionRecipeRow(r.ProductionRecipeId, r.Code, r.Name, r.ProductCode ?? "", r.ProductName ?? "", r.VersionNumber, r.ManufacturingMode, r.BaseOutputQuantity, r.BaseOutputUnit, r.IsActive ? "Active" : "Inactive", r.ItemCount, r.IsActive))
+            .ToList();
+    }
+
+    public async Task<List<ProductionRecipeHeadRow>> RecipeHeadAsync(int id)
+        => await recipes.GetByIdAsync(id) is { } r
+            ? [new ProductionRecipeHeadRow(r.ProductionRecipeId, r.Code, r.Name, r.ProductCode ?? "", r.ProductName ?? "", r.VersionNumber, r.ManufacturingMode, r.BaseOutputQuantity, r.BaseOutputUnit, r.IsActive ? "Active" : "Inactive", r.Notes ?? "", r.IsActive, DateTime.UtcNow)]
+            : [];
+
+    public async Task<List<ProductionRecipeItemRow>> RecipeItemsAsync(int id)
+        => (await recipes.GetItemsAsync(id))
+            .Select(i => new ProductionRecipeItemRow(i.ProductionRecipeItemId, i.ProductionRecipeId, i.SequenceNo, i.MaterialCode, i.MaterialName, i.ItemType, i.StandardQuantityPerBase, i.Unit, i.ScrapAllowancePercent, i.IsCritical, i.Notes ?? ""))
+            .ToList();
+
+    public async Task<(bool Success, string? Error, int? ProductionRecipeId)> CreateRecipeAsync(
+        string code, string name, string? productCode, string? productName, int? versionNumber,
+        string? manufacturingMode, decimal baseOutputQuantity, string? baseOutputUnit, string? notes)
+    {
+        var created = await recipes.CreateAsync(new CreateProductionRecipeInput(
+            code, name, productCode, productName, versionNumber ?? 1,
+            string.IsNullOrWhiteSpace(manufacturingMode) ? "Hybrid" : manufacturingMode,
+            baseOutputQuantity, string.IsNullOrWhiteSpace(baseOutputUnit) ? "EA" : baseOutputUnit, notes));
+        return (true, null, created.ProductionRecipeId);
+    }
+
+    public async Task<(bool Success, string? Error, int? ProductionRecipeItemId)> AddRecipeItemAsync(
+        int productionRecipeId, int sequence, string componentCode, string componentName, string? itemType,
+        decimal quantityPerBaseOutput, string? unit, decimal scrapAllowancePercent, bool isCritical, string? notes)
+    {
+        var created = await recipes.AddItemAsync(new AddProductionRecipeItemInput(
+            productionRecipeId, sequence, componentCode, componentName,
+            string.IsNullOrWhiteSpace(itemType) ? "RawMaterial" : itemType,
+            quantityPerBaseOutput, string.IsNullOrWhiteSpace(unit) ? "KG" : unit,
+            scrapAllowancePercent, isCritical, notes));
+        return (true, null, created.ProductionRecipeItemId);
+    }
 }

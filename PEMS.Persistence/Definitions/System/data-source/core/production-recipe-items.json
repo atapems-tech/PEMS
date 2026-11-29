@@ -1,0 +1,25 @@
+{
+  "kind": "data-source",
+  "key": "production-recipe-items",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Production recipe items",
+    "fa": "اقلام فرمول تولید (BOM)"
+  },
+  "description": {
+    "en": "BOM components of one production recipe",
+    "fa": "اقلام و اجزای BOM یک فرمول تولید"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "operation",
+    "parameters": {
+      "model": "Production",
+      "action": "RecipeItems",
+      "args": {
+        "id": "param:id"
+      }
+    }
+  }
+}

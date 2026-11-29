@@ -1,0 +1,39 @@
+{
+  "kind": "action",
+  "key": "production-recipe-add-item",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Add recipe component",
+    "fa": "افزودن قلم به فرمول"
+  },
+  "description": {
+    "en": "Add a BOM component line to a production recipe",
+    "fa": "افزودن یک ردیف BOM به فرمول تولید"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "operation.invoke",
+    "parameters": {
+      "model": "ProductionRecipe",
+      "action": "AddItem",
+      "args": {
+        "productionRecipeId": "field:productionRecipeId",
+        "sequence": "field:sequence",
+        "componentCode": "field:componentCode",
+        "componentName": "field:componentName",
+        "itemType": "field:itemType",
+        "quantityPerBaseOutput": "field:quantityPerBaseOutput",
+        "unit": "field:unit",
+        "scrapAllowancePercent": "field:scrapAllowancePercent",
+        "isCritical": "field:isCritical",
+        "notes": "field:notes"
+      }
+    },
+    "success": {
+      "en": "The component was added to the recipe.",
+      "fa": "قلم با موفقیت به فرمول اضافه شد."
+    },
+    "redirect": "/p/production-recipes"
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "kind": "data-source",
+  "key": "production-recipe-head",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Production recipe head",
+    "fa": "سرآیند فرمول تولید"
+  },
+  "description": {
+    "en": "Header record for one production recipe",
+    "fa": "رکورد سرآیند یک فرمول تولید"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "operation",
+    "parameters": {
+      "model": "Production",
+      "action": "RecipeHead",
+      "args": {
+        "id": "param:id"
+      }
+    }
+  }
+}

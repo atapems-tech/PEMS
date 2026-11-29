@@ -1,0 +1,150 @@
+{
+  "kind": "form",
+  "key": "production-recipe-add-item",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Add recipe component",
+    "fa": "افزودن قلم به فرمول"
+  },
+  "description": {
+    "en": "Add a BOM component line to an existing production recipe",
+    "fa": "افزودن یک ردیف BOM به فرمول تولید"
+  },
+  "payload": {
+    "id": "production-recipe-add-item",
+    "title": {
+      "en": "Add recipe component",
+      "fa": "افزودن قلم به فرمول"
+    },
+    "submitLabel": {
+      "en": "Add component",
+      "fa": "افزودن قلم"
+    },
+    "actionKey": "production-recipe-add-item",
+    "columns": 2,
+    "fields": [
+      {
+        "name": "productionRecipeId",
+        "label": {
+          "en": "Recipe ID",
+          "fa": "شناسه فرمول"
+        },
+        "kind": "number",
+        "required": true,
+        "messages": {
+          "required": {
+            "en": "This field is required.",
+            "fa": "این فیلد الزامی است."
+          }
+        }
+      },
+      {
+        "name": "sequence",
+        "label": {
+          "en": "Sequence",
+          "fa": "ترتیب"
+        },
+        "kind": "number",
+        "defaultValue": "10"
+      },
+      {
+        "name": "componentCode",
+        "label": {
+          "en": "Component code",
+          "fa": "کد قلم"
+        },
+        "kind": "text",
+        "required": true,
+        "maxLength": 64,
+        "messages": {
+          "required": {
+            "en": "This field is required.",
+            "fa": "این فیلد الزامی است."
+          }
+        }
+      },
+      {
+        "name": "componentName",
+        "label": {
+          "en": "Component name",
+          "fa": "نام قلم"
+        },
+        "kind": "text",
+        "required": true,
+        "maxLength": 200,
+        "messages": {
+          "required": {
+            "en": "This field is required.",
+            "fa": "این فیلد الزامی است."
+          }
+        }
+      },
+      {
+        "name": "itemType",
+        "label": {
+          "en": "Item type",
+          "fa": "نوع قلم"
+        },
+        "kind": "select",
+        "options": [
+          { "value": "RawMaterial", "label": { "en": "Raw material", "fa": "ماده اولیه" } },
+          { "value": "SubAssembly", "label": { "en": "Sub-assembly", "fa": "زیرمجموعه" } },
+          { "value": "Packaging", "label": { "en": "Packaging", "fa": "بسته‌بندی" } },
+          { "value": "Utility", "label": { "en": "Utility / Consumable", "fa": "مصرفی / یوتیلیتی" } }
+        ]
+      },
+      {
+        "name": "quantityPerBaseOutput",
+        "label": {
+          "en": "Quantity per base output",
+          "fa": "مقدار به ازای خروجی پایه"
+        },
+        "kind": "number",
+        "required": true,
+        "messages": {
+          "required": {
+            "en": "This field is required.",
+            "fa": "این فیلد الزامی است."
+          }
+        }
+      },
+      {
+        "name": "unit",
+        "label": {
+          "en": "Unit",
+          "fa": "واحد"
+        },
+        "kind": "text",
+        "defaultValue": "KG",
+        "maxLength": 24
+      },
+      {
+        "name": "scrapAllowancePercent",
+        "label": {
+          "en": "Scrap allowance (%)",
+          "fa": "درصد پرت مجاز"
+        },
+        "kind": "number",
+        "defaultValue": "0"
+      },
+      {
+        "name": "isCritical",
+        "label": {
+          "en": "Critical component",
+          "fa": "قلم بحرانی"
+        },
+        "kind": "checkbox"
+      },
+      {
+        "name": "notes",
+        "label": {
+          "en": "Notes",
+          "fa": "یادداشت"
+        },
+        "kind": "text",
+        "maxLength": 500
+      }
+    ]
+  }
+}

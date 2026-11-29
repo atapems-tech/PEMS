@@ -1,0 +1,26 @@
+{
+  "kind": "data-source",
+  "key": "production-recipes",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Production recipes",
+    "fa": "فرمول‌ها و BOM تولید"
+  },
+  "description": {
+    "en": "Production recipes and BOMs",
+    "fa": "فرمول‌ها و لیست مواد تولید"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "operation",
+    "parameters": {
+      "model": "Production",
+      "action": "Recipes",
+      "args": {
+        "search": "param:search",
+        "mode": "param:mode"
+      }
+    }
+  }
+}

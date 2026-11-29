@@ -1,0 +1,127 @@
+{
+  "kind": "page",
+  "key": "production-recipes",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Production Recipes & BOM",
+    "fa": "فرمول‌ها و BOM تولید"
+  },
+  "description": {
+    "en": "Production recipes and bill of materials (page definition)",
+    "fa": "فرمول‌های تولید و لیست مواد BOM (تعریف صفحه)"
+  },
+  "payload": {
+    "layout": "detail-page",
+    "route": "production-recipes",
+    "regions": {
+      "content": [
+        {
+          "id": "filters",
+          "component": "page-filters",
+          "options": {
+            "id": "production-recipe-filters",
+            "resetUrl": "/p/production-recipes",
+            "fields": [
+              {
+                "name": "mode",
+                "label": {
+                  "en": "Mode",
+                  "fa": "حالت تولید"
+                },
+                "kind": "select",
+                "value": "{{params.mode}}",
+                "options": [
+                  { "value": "Hybrid", "label": { "en": "Hybrid", "fa": "ترکیبی" } },
+                  { "value": "Process", "label": { "en": "Process", "fa": "فرآیندی" } },
+                  { "value": "Discrete", "label": { "en": "Discrete", "fa": "گسسته" } }
+                ]
+              },
+              {
+                "name": "search",
+                "label": {
+                  "en": "Search",
+                  "fa": "جستجو"
+                },
+                "kind": "text",
+                "value": "{{params.search}}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "actions",
+          "component": "content-blocks",
+          "options": {
+            "id": "actions",
+            "blocks": [
+              {
+                "type": "link",
+                "href": "/f/production-recipe-create",
+                "text": {
+                  "en": "New recipe",
+                  "fa": "فرمول جدید"
+                }
+              },
+              {
+                "type": "link",
+                "href": "/p/production-orders",
+                "text": {
+                  "en": "Production orders",
+                  "fa": "سفارش‌های تولید"
+                }
+              },
+              {
+                "type": "link",
+                "href": "/p/production-dashboard",
+                "text": {
+                  "en": "Dashboard",
+                  "fa": "داشبورد"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "recipes",
+          "component": "data-grid",
+          "options": {
+            "id": "recipes",
+            "url": "/d/production-recipes?f.mode={{params.mode|url}}&f.search={{params.search|url}}",
+            "idField": "productionRecipeId",
+            "columns": [
+              { "key": "code", "header": { "en": "Code", "fa": "کد" }, "width": 130 },
+              { "key": "name", "header": { "en": "Name", "fa": "نام" }, "width": 220 },
+              { "key": "productCode", "header": { "en": "Product", "fa": "محصول" }, "width": 130 },
+              { "key": "versionNumber", "header": { "en": "Ver.", "fa": "نسخه" }, "width": 70, "type": "number" },
+              { "key": "manufacturingMode", "header": { "en": "Mode", "fa": "حالت" }, "width": 100 },
+              { "key": "baseOutputQuantity", "header": { "en": "Base qty", "fa": "مقدار پایه" }, "width": 100, "type": "number" },
+              { "key": "baseOutputUnit", "header": { "en": "Unit", "fa": "واحد" }, "width": 70 },
+              { "key": "itemCount", "header": { "en": "Items", "fa": "اقلام" }, "width": 80, "type": "number" },
+              { "key": "status", "header": { "en": "Status", "fa": "وضعیت" }, "width": 100 },
+              {
+                "key": "_actions",
+                "header": { "en": "Actions", "fa": "عملیات" },
+                "type": "actions",
+                "width": 120,
+                "sortable": false,
+                "filterable": false,
+                "actions": [
+                  {
+                    "key": "open",
+                    "label": { "en": "Open", "fa": "باز کردن" },
+                    "url": "/p/production-recipe-details?id={id}",
+                    "method": "get"
+                  }
+                ]
+              }
+            ],
+            "pageSize": 25,
+            "height": 560
+          }
+        }
+      ]
+    },
+    "permission": "Production.View"
+  }
+}
