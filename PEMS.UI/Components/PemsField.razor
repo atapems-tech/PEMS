@@ -58,12 +58,29 @@ else
                     <span class="pems-field__required" aria-hidden="true">*</span>
                 }
             </legend>
-            @foreach (var o in Descriptor.Options ?? [])
+            @if (!string.IsNullOrEmpty(Descriptor.SearchSource))
             {
-                <label class="pems-field__check">
-                    <input type="checkbox" name="@Descriptor.Name" value="@o.Value" checked="@IsChosen(o.Value)" disabled="@Descriptor.ReadOnly" />
-                    @Locale.Text(o.Label)
-                </label>
+                <select id="@state.Id" name="@Descriptor.Name" class="@state.InputCss" multiple data-pems-select data-pems-select-source="@Descriptor.SearchSource"
+                        required="@Descriptor.Required" disabled="@Descriptor.ReadOnly" aria-label="@label" aria-describedby="@state.DescribedBy" aria-invalid="@(state.Invalid ? "true" : null)">
+                    @foreach (var selected in ChosenValues().Where(value => (Descriptor.Options ?? []).All(option => option.Value != value)))
+                    {
+                        <option value="@selected" selected>@selected</option>
+                    }
+                    @foreach (var o in Descriptor.Options ?? [])
+                    {
+                        <option value="@o.Value" selected="@IsChosen(o.Value)">@Locale.Text(o.Label)</option>
+                    }
+                </select>
+            }
+            else
+            {
+                @foreach (var o in Descriptor.Options ?? [])
+                {
+                    <label class="pems-field__check">
+                        <input type="checkbox" name="@Descriptor.Name" value="@o.Value" checked="@IsChosen(o.Value)" disabled="@Descriptor.ReadOnly" />
+                        @Locale.Text(o.Label)
+                    </label>
+                }
             }
         </fieldset>
     }
@@ -166,6 +183,8 @@ else
     [Parameter] public IReadOnlyList<string>? Values { get; set; }
 
     private bool IsChosen(string option) => (Value ?? "").Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries).Contains(option);
+
+    private string[] ChosenValues() => (Value ?? "").Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
 
     private bool IsChecked(string row, string column) => Values?.Contains(row + "|" + column) == true;
 

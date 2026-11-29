@@ -18,7 +18,7 @@
       "model": "Letter",
       "action": "Bulk",
       "args": {
-        "op": "field:op",
+        "op": "field:action",
         "ids": "field:ids",
         "reason": "field:reason",
         "tagId": "field:tagId"

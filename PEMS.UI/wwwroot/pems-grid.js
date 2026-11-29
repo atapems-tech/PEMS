@@ -44,6 +44,7 @@
         var allMatching = false;
         var failed = false;
         var generation = 0;             // a late answer of an older query is ignored
+        var logicalPage = 1;            // SCRUM-868: a short last page cannot be derived from clamped scrollTop
 
         var shell = tpl('dg-root', {
             search: { attrs: { placeholder: T.search, 'aria-label': T.search } },
@@ -263,6 +264,7 @@
         }
         function reload(keepSelection) {
             generation++; pages = {}; inflight = {}; total = null; failed = false;
+            logicalPage = 1;
             if (!keepSelection) clearSelection();
             scroller.scrollTop = 0;
             offsets = layoutColumns(); buildHeader(); remember();
@@ -309,7 +311,8 @@
             // Minimalist pagination footer
             if (pagerEl) {
                 var totalPages = total ? Math.max(1, Math.ceil(total / cfg.pageSize)) : 1;
-                var curPage = Math.min(totalPages, Math.floor(Math.max(0, first) / cfg.pageSize) + 1);
+                logicalPage = Math.max(1, Math.min(logicalPage, totalPages));
+                var curPage = logicalPage;
                 pagerEl.hidden = singleRow || !total;
                 if (!pagerEl.hidden) {
                     var isFaPg = (document.documentElement.lang || '').toLowerCase().indexOf('fa') === 0;
@@ -500,7 +503,13 @@
             return cell;
         }
         var raf = 0;
-        scroller.addEventListener('scroll', function () { if (!raf) raf = requestAnimationFrame(function () { raf = 0; draw(); }); });
+        scroller.addEventListener('scroll', function () { if (!raf) raf = requestAnimationFrame(function () {
+            raf = 0;
+            var maxScroll = Math.max(0, scroller.scrollHeight - scroller.clientHeight);
+            if (total !== null && maxScroll > 0 && scroller.scrollTop >= maxScroll - 1) logicalPage = Math.max(1, Math.ceil(total / cfg.pageSize));
+            else logicalPage = Math.min(Math.max(1, Math.ceil((total || 0) / cfg.pageSize)), Math.floor(scroller.scrollTop / (cfg.pageSize * rowHeight())) + 1);
+            draw();
+        }); });
 
         // ---- selection and bulk actions
         function setSelected(id, on) { if (on) selection[id] = true; else delete selection[id]; allMatching = false; draw(); }
@@ -633,10 +642,11 @@
             else if (kind === 'clearSel') { clearSelection(); draw(); }
             else if (kind === 'prevPage' || kind === 'nextPage') {
                 var ps = Math.max(1, cfg.pageSize || 50), rh = rowHeight();
-                var curPage = Math.max(1, Math.floor((scroller.scrollTop || 0) / (ps * rh)) + 1);
                 var totalPages = Math.max(1, Math.ceil((total || 0) / ps));
-                var nextP = kind === 'prevPage' ? Math.max(1, curPage - 1) : Math.min(totalPages, curPage + 1);
-                scroller.scrollTop = (nextP - 1) * ps * rh;
+                var nextP = kind === 'prevPage' ? Math.max(1, logicalPage - 1) : Math.min(totalPages, logicalPage + 1);
+                logicalPage = nextP; fetchPage(nextP);
+                var maxScroll = Math.max(0, scroller.scrollHeight - scroller.clientHeight);
+                scroller.scrollTop = Math.min((nextP - 1) * ps * rh, maxScroll);
                 draw();
             }
         });

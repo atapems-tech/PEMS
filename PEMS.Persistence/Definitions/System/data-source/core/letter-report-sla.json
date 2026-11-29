@@ -19,7 +19,8 @@
       "action": "ReportSla",
       "args": {
         "from": "param:from",
-        "to": "param:to"
+        "to": "param:to",
+        "culture": "context:culture"
       }
     }
   }

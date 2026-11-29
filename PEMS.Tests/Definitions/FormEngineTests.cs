@@ -170,6 +170,42 @@ public sealed class FormEngineTests
     }
 
     [Fact]
+    public void A_remote_search_source_supports_single_and_multiple_selects_only()
+    {
+        Assert.Empty(Codes(Form(F("one", FieldKind.Select) with { SearchSource = "Employee" })));
+        Assert.Empty(Codes(Form(F("many", FieldKind.MultiSelect) with { SearchSource = "Employee" })));
+        Assert.Contains("overlap@/fields/0/searchSource", Codes(Form(F("bad") with { SearchSource = "Employee" })));
+    }
+
+    [Fact]
+    public void Sections_reference_each_field_once_and_cancel_is_a_local_path()
+    {
+        var good = Form(F("a"), F("b")) with
+        {
+            StickyActions = true,
+            CancelUrl = "/p/demo",
+            CancelLabel = T("Cancel", "انصراف"),
+            Sections = [new() { Key = "main", Title = T("Main", "اصلی"), Fields = ["a", "b"] }]
+        };
+        Assert.Empty(Codes(good));
+
+        var bad = good with
+        {
+            CancelUrl = "https://example.test",
+            Sections =
+            [
+                new() { Key = "Bad key", Title = T("One", "یک"), Fields = ["a", "ghost"] },
+                new() { Key = "two", Title = T("Two", "دو"), Fields = ["a"] }
+            ]
+        };
+        var codes = Codes(bad);
+        Assert.Contains("pattern@/cancelUrl", codes);
+        Assert.Contains("pattern@/sections/0/key", codes);
+        Assert.Contains("unknown-field@/sections/0/fields", codes);
+        Assert.Contains("duplicate@/sections/1/fields", codes);
+    }
+
+    [Fact]
     public void A_form_without_fields_is_valid_only_when_it_has_an_action()
     {
         var kind = new FormDefinitionKind();
@@ -194,7 +230,8 @@ public sealed class FormEngineTests
     public void The_definition_survives_a_json_round_trip_with_every_new_property()
     {
         var json = """
-        {"id":"d","title":{"en":"D","fa":"د"},"submitLabel":{"en":"S","fa":"ذ"},"actionKey":"act","permission":"Admin.Create","columns":2,
+        {"id":"d","title":{"en":"D","fa":"د"},"submitLabel":{"en":"S","fa":"ذ"},"actionKey":"act","permission":"Admin.Create","columns":2,"stickyActions":true,"cancelUrl":"/p/demo","cancelLabel":{"en":"Cancel","fa":"انصراف"},
+         "sections":[{"key":"main","title":{"en":"Main","fa":"اصلی"},"fields":["a"]}],
          "fields":[{"name":"a","label":{"en":"A","fa":"ا"},"visible":"true","requiredWhen":"false","readOnlyWhen":"false","minLength":1,"min":1,"max":9,"pattern":"x","span":2,"optionsFrom":"src",
                     "rules":[{"expression":"true","message":{"en":"m","fa":"پ"}}],"messages":{"required":{"en":"r","fa":"ا"}}}],
          "rules":[{"expression":"true","message":{"en":"m","fa":"پ"},"field":"a"}]}
@@ -206,5 +243,8 @@ public sealed class FormEngineTests
         Assert.Single(form.Fields[0].Rules!);
         Assert.Equal("r", En(form.Fields[0].Messages!.Required!));
         Assert.Equal("a", form.Rules![0].Field);
+        Assert.True(form.StickyActions);
+        Assert.Equal("/p/demo", form.CancelUrl);
+        Assert.Equal("main", form.Sections![0].Key);
     }
 }

@@ -17,7 +17,7 @@ public interface ILetterPagesOperations
     [PEMS.Application.Common.PemsOperation("LetterPage", "List", "Correspondence.View")]
     Task<List<LetterListRow>> ListAsync(string? letterType = null, string? letterNumber = null, string? subject = null, string? sender = null, string? receiver = null, string? projectId = null, string? disciplineId = null, string? status = null,
         string? fromDate = null, string? toDate = null, string? starred = null, string? priority = null, string? hasAttachments = null, string? hasReferrals = null, string? overdueReferral = null, string? overdueResponse = null, string? unread = null,
-        string? q = null, string? folder = null, string? tagId = null, string? confidentiality = null);
+        string? q = null, string? folder = null, string? tagId = null, string? confidentiality = null, string? view = null);
 
     [PEMS.Application.Common.PemsOperation("LetterPage", "Counts", "Correspondence.View")]
     Task<List<LetterCountsRow>> CountsAsync();
@@ -25,7 +25,7 @@ public interface ILetterPagesOperations
     [PEMS.Application.Common.PemsOperation("LetterPage", "Export", "Correspondence.View")]
     Task<LetterFileResult> ExportAsync(string? format = null, string? letterType = null, string? letterNumber = null, string? subject = null, string? sender = null, string? receiver = null, string? projectId = null, string? disciplineId = null, string? status = null,
         string? fromDate = null, string? toDate = null, string? starred = null, string? priority = null, string? hasAttachments = null, string? hasReferrals = null, string? overdueReferral = null, string? overdueResponse = null, string? unread = null,
-        string? q = null, string? folder = null, string? tagId = null, string? confidentiality = null);
+        string? q = null, string? folder = null, string? tagId = null, string? confidentiality = null, string? view = null);
 
     [PEMS.Application.Common.PemsOperation("LetterPage", "Dashboard", "Correspondence.View")]
     Task<List<LetterDashboardRow>> DashboardAsync();
@@ -62,7 +62,7 @@ public interface ILetterPagesOperations
     Task<List<LetterBucketRow>> ReportDisciplinesAsync(string? from = null, string? to = null);
 
     [PEMS.Application.Common.PemsOperation("LetterPage", "ReportSla", "Correspondence.View")]
-    Task<List<LetterBucketRow>> ReportSlaAsync(string? from = null, string? to = null);
+    Task<List<LetterBucketRow>> ReportSlaAsync(string? from = null, string? to = null, string? culture = null);
 
     [PEMS.Application.Common.PemsOperation("LetterPage", "ReportSubordinates", "Correspondence.View")]
     Task<List<LetterSubordinateRow>> ReportSubordinatesAsync(string? from = null, string? to = null);

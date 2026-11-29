@@ -60,7 +60,8 @@ public class SearchableSelectTests
         var js = Read("PEMS.UI", "wwwroot", "pems-select.js");
         Assert.Contains("var MIN_OPTIONS = 8;", js);
         Assert.Contains("flag === 'off'", js);
-        Assert.Contains("select.multiple", js);                       // multi-selects keep pems-multiselect.js
+        Assert.DoesNotContain("select.multiple ||", js);              // remote multi-selects use the same paged search
+        Assert.Contains("select.hasAttribute('data-pems-select-source')", js);
         Assert.Contains("'/SearchApi?'", js);                         // same permission-aware search as the global search box
         Assert.Contains("allowEmptyOption: hasBlank", js);            // "-- None --" stays a real choice; a required list gets no blank
         Assert.Contains(".modal, .dropdown-menu", js);                // opens in place inside modals and dropdown panels

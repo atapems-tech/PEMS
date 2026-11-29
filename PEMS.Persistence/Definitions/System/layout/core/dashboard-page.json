@@ -23,7 +23,11 @@
           "region": "messages"
         },
         {
-          "region": "kpis"
+          "tag": "section",
+          "css": "admin-kpi-grid",
+          "children": [
+            { "region": "kpis" }
+          ]
         },
         {
           "tag": "div",
@@ -31,10 +35,19 @@
           "children": [
             {
               "tag": "div",
-              "css": "col-lg-8",
+              "css": "col-lg-4",
               "children": [
                 {
                   "region": "main"
+                }
+              ]
+            },
+            {
+              "tag": "div",
+              "css": "col-lg-4",
+              "children": [
+                {
+                  "region": "middle"
                 }
               ]
             },

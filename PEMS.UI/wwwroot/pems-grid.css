@@ -417,7 +417,8 @@
     color: var(--bs-secondary-color);
 }
 .pems-grid--single-row .pems-grid__scroller {
-    overflow: visible !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
 }
 
 /* Solid opaque sticky header so scrolling rows never bleed through */

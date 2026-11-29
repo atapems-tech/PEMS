@@ -12,10 +12,55 @@
     "fa": "گزارش کارتابل"
   },
   "payload": {
-    "layout": "detail-page",
+    "layout": "dashboard-page",
+    "template": "entity-dashboard",
+    "args": {
+      "url": "/d/letter-report?f.from={{params.from|url}}&f.to={{params.to|url}}",
+      "idField": "id",
+      "rowId": "1",
+      "tiles": [
+        {
+          "key": "received",
+          "label": { "en": "Received", "fa": "دریافت‌شده" },
+          "icon": "bi-inbox"
+        },
+        {
+          "key": "unread",
+          "label": { "en": "Unread", "fa": "خوانده‌نشده" },
+          "icon": "bi-envelope"
+        },
+        {
+          "key": "sent",
+          "label": { "en": "Sent", "fa": "ارسال‌شده" },
+          "icon": "bi-send"
+        },
+        {
+          "key": "openReferrals",
+          "label": { "en": "Open referrals", "fa": "ارجاع‌های باز" },
+          "icon": "bi-arrow-return-right"
+        },
+        {
+          "key": "overdueReferrals",
+          "label": { "en": "Overdue referrals", "fa": "ارجاع‌های عقب‌افتاده" },
+          "icon": "bi-exclamation-triangle",
+          "tone": "danger"
+        },
+        {
+          "key": "completedReferrals",
+          "label": { "en": "Completed referrals", "fa": "ارجاع‌های انجام‌شده" },
+          "icon": "bi-check-circle",
+          "tone": "success"
+        },
+        {
+          "key": "avgReferralDays",
+          "label": { "en": "Average referral time (days)", "fa": "میانگین زمان ارجاع (روز)" },
+          "icon": "bi-clock"
+        }
+      ]
+    },
     "route": "letter-cartable-report",
     "regions": {
-      "content": [
+      "header": [
         {
           "id": "back",
           "component": "button",
@@ -55,117 +100,9 @@
               }
             ]
           }
-        },
-        {
-          "id": "letter-report",
-          "component": "data-grid",
-          "options": {
-            "id": "letter-report",
-            "url": "/d/letter-report?f.from={{params.from|url}}&f.to={{params.to|url}}",
-            "idField": "id",
-            "pageSize": 1,
-            "height": 90,
-            "columns": [
-              {
-                "key": "received",
-                "width": 90,
-                "type": "number",
-                "header": {
-                  "en": "Received",
-                  "fa": "دریافت‌شده"
-                }
-              },
-              {
-                "key": "unread",
-                "width": 90,
-                "type": "number",
-                "header": {
-                  "en": "Unread",
-                  "fa": "خوانده‌نشده"
-                }
-              },
-              {
-                "key": "sent",
-                "width": 90,
-                "type": "number",
-                "header": {
-                  "en": "Sent",
-                  "fa": "ارسال‌شده"
-                }
-              },
-              {
-                "key": "openReferrals",
-                "width": 120,
-                "type": "number",
-                "header": {
-                  "en": "Open referrals",
-                  "fa": "ارجاع‌های باز"
-                }
-              },
-              {
-                "key": "overdueReferrals",
-                "width": 130,
-                "type": "number",
-                "header": {
-                  "en": "Overdue referrals",
-                  "fa": "ارجاع‌های عقب‌افتاده"
-                }
-              },
-              {
-                "key": "completedReferrals",
-                "width": 140,
-                "type": "number",
-                "header": {
-                  "en": "Completed referrals",
-                  "fa": "ارجاع‌های انجام‌شده"
-                }
-              },
-              {
-                "key": "avgReferralDays",
-                "width": 130,
-                "header": {
-                  "en": "Average referral days",
-                  "fa": "میانگین روز ارجاع"
-                }
-              },
-              {
-                "key": "responseRequired",
-                "width": 140,
-                "type": "number",
-                "header": {
-                  "en": "Response required",
-                  "fa": "نیازمند پاسخ"
-                }
-              },
-              {
-                "key": "avgResponseDays",
-                "width": 130,
-                "header": {
-                  "en": "Average response days",
-                  "fa": "میانگین روز پاسخ"
-                }
-              },
-              {
-                "key": "onTimePercent",
-                "width": 120,
-                "type": "number",
-                "header": {
-                  "en": "On time %",
-                  "fa": "درصد به‌موقع"
-                }
-              },
-              {
-                "key": "openOverdue",
-                "width": 120,
-                "type": "number",
-                "header": {
-                  "en": "Open and overdue",
-                  "fa": "باز و عقب‌افتاده"
-                }
-              }
-            ]
-          }
-        },
+        }
+      ],
+      "main": [
         {
           "id": "h-sla",
           "component": "content-blocks",
@@ -192,17 +129,23 @@
             "series": [
               {
                 "field": "count",
-                "name": "Letters",
+                "name": { "en": "Letters", "fa": "نامه‌ها" },
                 "color": "#2563eb"
               }
             ],
             "kind": "donut",
+            "emptyText": {
+              "en": "No response data for this period",
+              "fa": "برای این بازه داده‌ای از پاسخ‌ها وجود ندارد"
+            },
             "ariaLabel": {
               "en": "Response SLA",
               "fa": "SLA پاسخ"
             }
           }
-        },
+        }
+      ],
+      "middle": [
         {
           "id": "h-month",
           "component": "content-blocks",
@@ -229,17 +172,23 @@
             "series": [
               {
                 "field": "count",
-                "name": "Received",
+                "name": { "en": "Received", "fa": "دریافت‌شده" },
                 "color": "#2563eb"
               }
             ],
             "kind": "bar",
+            "emptyText": {
+              "en": "No received letters for this period",
+              "fa": "برای این بازه نامه دریافتی وجود ندارد"
+            },
             "ariaLabel": {
               "en": "Received by month",
               "fa": "دریافتی به تفکیک ماه"
             }
           }
-        },
+        }
+      ],
+      "side": [
         {
           "id": "h-disc",
           "component": "content-blocks",
@@ -266,17 +215,23 @@
             "series": [
               {
                 "field": "count",
-                "name": "Received",
+                "name": { "en": "Received", "fa": "دریافت‌شده" },
                 "color": "#0f766e"
               }
             ],
             "kind": "hbar",
+            "emptyText": {
+              "en": "No discipline data for this period",
+              "fa": "برای این بازه داده‌ای از دیسیپلین‌ها وجود ندارد"
+            },
             "ariaLabel": {
               "en": "Received by discipline",
               "fa": "دریافتی به تفکیک دیسیپلین"
             }
           }
-        },
+        }
+      ],
+      "footer": [
         {
           "id": "h-sub",
           "component": "content-blocks",

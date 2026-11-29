@@ -9,7 +9,7 @@
 //   data-pems-select-url="/X/Lookup"   large list from a page endpoint (?q= → { items: [{ value, text, sub?, ... }] })
 //   data-pems-select-create    a typed value is allowed (data-create-text: localised "use {0}")
 // Texts are inputs: the layout puts the localised texts on <body data-pems-select-*>.
-// Multi-selects keep their own initialiser (pems-multiselect.js).
+// A multiple select with a remote source uses the same accessible, paged search and posts one value per selected item.
 (function () {
     'use strict';
 
@@ -20,7 +20,7 @@
     function text(name) { return (body && body.getAttribute('data-pems-select-' + name)) || ''; }
 
     function wanted(select) {
-        if (select.tomselect || select.multiple || typeof window.TomSelect !== 'function') return false;
+        if (select.tomselect || typeof window.TomSelect !== 'function') return false;
         var flag = select.getAttribute('data-pems-select');
         if (flag === 'off') return false;
         if (flag !== null || isRemote(select)) return true;

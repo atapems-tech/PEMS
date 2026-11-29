@@ -109,6 +109,16 @@
                 "filterable": false,
                 "actions": [
                   {
+                    "key": "use",
+                    "label": {
+                      "en": "Use in a letter",
+                      "fa": "استفاده در نامه"
+                    },
+                    "url": "/f/letter-compose?templateId={id}",
+                    "method": "get",
+                    "showWhen": "row.isActive == true"
+                  },
+                  {
                     "key": "preview",
                     "label": {
                       "en": "Preview",

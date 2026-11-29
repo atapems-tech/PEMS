@@ -30,10 +30,96 @@
           "fa": "ذخیره‌ی پیش‌نویس"
         },
         "actionKey": "letter-compose-save"
+      },
+      {
+        "key": "preview",
+        "label": {
+          "en": "Preview",
+          "fa": "پیش‌نمایش"
+        },
+        "actionKey": "letter-compose-preview"
       }
     ],
     "columns": 2,
     "warnOnLeave": true,
+    "stickyActions": true,
+    "cancelUrl": "/p/letters?folder=Drafts",
+    "cancelLabel": {
+      "en": "Cancel",
+      "fa": "انصراف"
+    },
+    "sections": [
+      {
+        "key": "sender",
+        "title": {
+          "en": "Sender",
+          "fa": "فرستنده"
+        },
+        "fields": [
+          "senderName",
+          "senderTitle",
+          "senderDepartment"
+        ]
+      },
+      {
+        "key": "recipients",
+        "title": {
+          "en": "Recipients",
+          "fa": "گیرندگان"
+        },
+        "fields": [
+          "toEmployeeIds",
+          "ccEmployeeIds",
+          "bccEmployeeIds",
+          "externalReceiver",
+          "correspondentPartyId"
+        ]
+      },
+      {
+        "key": "message",
+        "title": {
+          "en": "Message",
+          "fa": "متن نامه"
+        },
+        "fields": [
+          "subject",
+          "body"
+        ]
+      },
+      {
+        "key": "details",
+        "title": {
+          "en": "Letter details",
+          "fa": "مشخصات نامه"
+        },
+        "fields": [
+          "letterType",
+          "category",
+          "priority",
+          "confidentialityLevel",
+          "letterDate",
+          "referenceNumber",
+          "relatedDepartmentId",
+          "senderDepartmentId",
+          "projectId",
+          "disciplineId",
+          "manualNumber"
+        ]
+      },
+      {
+        "key": "workflow",
+        "title": {
+          "en": "Response and approval",
+          "fa": "پاسخ و تایید"
+        },
+        "fields": [
+          "responseRequired",
+          "responseDueDate",
+          "approvalRequired",
+          "approverUserIds"
+        ]
+      }
+    ],
     "permission": "Correspondence.Create",
     "load": {
       "model": "LetterCompose",
@@ -82,6 +168,34 @@
         },
         "kind": "text",
         "hidden": true
+      },
+      {
+        "name": "senderName",
+        "label": {
+          "en": "Name",
+          "fa": "نام"
+        },
+        "kind": "text",
+        "readOnly": true,
+        "span": 2
+      },
+      {
+        "name": "senderTitle",
+        "label": {
+          "en": "Position",
+          "fa": "سمت"
+        },
+        "kind": "text",
+        "readOnly": true
+      },
+      {
+        "name": "senderDepartment",
+        "label": {
+          "en": "Department",
+          "fa": "واحد سازمانی"
+        },
+        "kind": "text",
+        "readOnly": true
       },
       {
         "name": "letterType",
@@ -189,7 +303,7 @@
           "fa": "گیرندگان (به)"
         },
         "kind": "multiSelect",
-        "optionsFrom": "letter-compose-employees-opts",
+        "searchSource": "Employee",
         "span": 2
       },
       {
@@ -199,7 +313,7 @@
           "fa": "رونوشت"
         },
         "kind": "multiSelect",
-        "optionsFrom": "letter-compose-employees-opts",
+        "searchSource": "Employee",
         "span": 2
       },
       {
@@ -209,7 +323,7 @@
           "fa": "رونوشت پنهان"
         },
         "kind": "multiSelect",
-        "optionsFrom": "letter-compose-employees-opts",
+        "searchSource": "Employee",
         "span": 2
       },
       {
