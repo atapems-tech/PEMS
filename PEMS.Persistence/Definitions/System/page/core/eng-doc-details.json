@@ -29,23 +29,6 @@
           }
         },
         {
-          "id": "stepper",
-          "component": "stepper",
-          "options": {
-            "label": {
-              "en": "Approval workflow",
-              "fa": "گردش تأیید"
-            }
-          },
-          "bindings": {
-            "steps": {
-              "source": "/d/eng-doc-stages?f.id={{params.id|url}}",
-              "labelField": "stepLabel",
-              "stateField": "step"
-            }
-          }
-        },
-        {
           "id": "head",
           "component": "record-view",
           "options": {
@@ -235,251 +218,6 @@
               "en": "Summary",
               "fa": "خلاصه"
             }
-          }
-        },
-        {
-          "id": "actions",
-          "component": "data-grid",
-          "options": {
-            "id": "eng-doc-actions",
-            "url": "/d/eng-doc-head?f.id={{params.id|url}}",
-            "idField": "id",
-            "pageSize": 1,
-            "height": 110,
-            "columns": [
-              {
-                "key": "waiting",
-                "width": 260,
-                "sortable": false,
-                "filterable": false,
-                "header": {
-                  "en": "Waiting",
-                  "fa": "در انتظار"
-                }
-              },
-              {
-                "key": "_actions",
-                "type": "actions",
-                "width": 2400,
-                "sortable": false,
-                "filterable": false,
-                "actions": [
-                  {
-                    "key": "submit",
-                    "url": "/f/eng-doc-submit?id={id}",
-                    "method": "get",
-                    "showWhen": "row.canSubmit == true",
-                    "label": {
-                      "en": "Submit",
-                      "fa": "ارسال"
-                    }
-                  },
-                  {
-                    "key": "check",
-                    "url": "/a/eng-doc-check",
-                    "method": "post",
-                    "showWhen": "row.canCheck == true",
-                    "label": {
-                      "en": "Check",
-                      "fa": "بررسی"
-                    }
-                  },
-                  {
-                    "key": "approve",
-                    "url": "/a/eng-doc-approve",
-                    "method": "post",
-                    "showWhen": "row.canApprove == true",
-                    "label": {
-                      "en": "Approve",
-                      "fa": "تأیید"
-                    }
-                  },
-                  {
-                    "key": "reject",
-                    "url": "/a/eng-doc-reject",
-                    "method": "post",
-                    "showWhen": "row.canReject == true",
-                    "label": {
-                      "en": "Reject",
-                      "fa": "رد"
-                    }
-                  },
-                  {
-                    "key": "revise",
-                    "url": "/f/eng-doc-revise-resubmit?id={id}",
-                    "method": "get",
-                    "showWhen": "row.canRevise == true",
-                    "label": {
-                      "en": "Revise",
-                      "fa": "اصلاح"
-                    }
-                  },
-                  {
-                    "key": "idc-approve",
-                    "url": "/f/eng-doc-idc-approve?id={id}&decision=Approve",
-                    "method": "get",
-                    "showWhen": "row.canIdc == true",
-                    "label": {
-                      "en": "IDC approve",
-                      "fa": "تأیید IDC"
-                    }
-                  },
-                  {
-                    "key": "idc-comment",
-                    "url": "/f/eng-doc-idc-comment?id={id}&decision=Comment",
-                    "method": "get",
-                    "showWhen": "row.canIdc == true",
-                    "label": {
-                      "en": "IDC comment",
-                      "fa": "نظر IDC"
-                    }
-                  },
-                  {
-                    "key": "idc-reject",
-                    "url": "/f/eng-doc-idc-reject?id={id}&decision=Reject",
-                    "method": "get",
-                    "showWhen": "row.canIdc == true",
-                    "tone": "danger",
-                    "label": {
-                      "en": "IDC reject",
-                      "fa": "رد IDC"
-                    }
-                  },
-                  {
-                    "key": "issue",
-                    "url": "/f/eng-doc-issue?id={id}",
-                    "method": "get",
-                    "showWhen": "row.canIssue == true",
-                    "label": {
-                      "en": "Issue",
-                      "fa": "صدور"
-                    }
-                  },
-                  {
-                    "key": "client-response",
-                    "url": "/f/eng-doc-client-response?id={id}",
-                    "method": "get",
-                    "showWhen": "row.canClient == true",
-                    "label": {
-                      "en": "Client response",
-                      "fa": "پاسخ کارفرما"
-                    }
-                  },
-                  {
-                    "key": "new-revision",
-                    "url": "/f/eng-doc-create-revision?id={id}",
-                    "method": "get",
-                    "showWhen": "row.canNewRevision == true",
-                    "label": {
-                      "en": "New revision",
-                      "fa": "ویرایش جدید"
-                    }
-                  },
-                  {
-                    "key": "edit",
-                    "url": "/f/eng-doc-edit?id={id}",
-                    "method": "get",
-                    "showWhen": "row.canAssign == true",
-                    "label": {
-                      "en": "Edit",
-                      "fa": "ویرایش"
-                    }
-                  },
-                  {
-                    "key": "analyze",
-                    "url": "/a/eng-doc-analyze",
-                    "method": "post",
-                    "showWhen": "row.canAssign == true",
-                    "label": {
-                      "en": "Analyze",
-                      "fa": "تحلیل"
-                    }
-                  },
-                  {
-                    "key": "freeze",
-                    "url": "/f/eng-doc-freeze?id={id}",
-                    "method": "get",
-                    "showWhen": "row.canFreeze == true",
-                    "label": {
-                      "en": "Freeze",
-                      "fa": "انجماد"
-                    }
-                  },
-                  {
-                    "key": "unfreeze",
-                    "url": "/f/eng-doc-unfreeze?id={id}",
-                    "method": "get",
-                    "showWhen": "row.canUnfreeze == true",
-                    "label": {
-                      "en": "Unfreeze",
-                      "fa": "رفع انجماد"
-                    }
-                  },
-                  {
-                    "key": "hold",
-                    "url": "/f/eng-doc-hold?id={id}",
-                    "method": "get",
-                    "showWhen": "row.canHold == true",
-                    "label": {
-                      "en": "Hold",
-                      "fa": "نگه‌داشتن"
-                    }
-                  },
-                  {
-                    "key": "release",
-                    "url": "/f/eng-doc-release-hold?id={id}",
-                    "method": "get",
-                    "showWhen": "row.canRelease == true",
-                    "label": {
-                      "en": "Release",
-                      "fa": "آزادسازی"
-                    }
-                  },
-                  {
-                    "key": "upload",
-                    "url": "/f/eng-doc-upload-attachment?documentId={id}",
-                    "method": "get",
-                    "label": {
-                      "en": "Upload",
-                      "fa": "بارگذاری"
-                    }
-                  },
-                  {
-                    "key": "add-comment",
-                    "url": "/f/eng-doc-comment-add?documentId={id}",
-                    "method": "get",
-                    "label": {
-                      "en": "Add a comment",
-                      "fa": "افزودن نظر"
-                    }
-                  },
-                  {
-                    "key": "equipment",
-                    "url": "/p/equipment-passport?id={raw.equipmentId}",
-                    "method": "get",
-                    "showWhen": "row.equipmentId != null",
-                    "label": {
-                      "en": "Equipment",
-                      "fa": "تجهیز"
-                    }
-                  },
-                  {
-                    "key": "contract",
-                    "url": "/p/contract-details?id={raw.contractId}",
-                    "method": "get",
-                    "showWhen": "row.contractId != null",
-                    "label": {
-                      "en": "Contract",
-                      "fa": "قرارداد"
-                    }
-                  }
-                ],
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                }
-              }
-            ]
           }
         },
         {
@@ -1504,6 +1242,270 @@
             "label": {
               "en": "Comments",
               "fa": "کامنت‌ها"
+            }
+          }
+        }
+      ],
+      "aside": [
+        {
+          "id": "actions",
+          "component": "data-grid",
+          "options": {
+            "id": "eng-doc-actions",
+            "url": "/d/eng-doc-head?f.id={{params.id|url}}",
+            "idField": "id",
+            "pageSize": 1,
+            "height": 110,
+            "columns": [
+              {
+                "key": "waiting",
+                "width": 260,
+                "sortable": false,
+                "filterable": false,
+                "header": {
+                  "en": "Waiting",
+                  "fa": "در انتظار"
+                }
+              },
+              {
+                "key": "_actions",
+                "type": "actions",
+                "width": 2400,
+                "sortable": false,
+                "filterable": false,
+                "actions": [
+                  {
+                    "key": "submit",
+                    "url": "/f/eng-doc-submit?id={id}",
+                    "method": "get",
+                    "showWhen": "row.canSubmit == true",
+                    "label": {
+                      "en": "Submit",
+                      "fa": "ارسال"
+                    }
+                  },
+                  {
+                    "key": "check",
+                    "url": "/a/eng-doc-check",
+                    "method": "post",
+                    "showWhen": "row.canCheck == true",
+                    "label": {
+                      "en": "Check",
+                      "fa": "بررسی"
+                    }
+                  },
+                  {
+                    "key": "approve",
+                    "url": "/a/eng-doc-approve",
+                    "method": "post",
+                    "showWhen": "row.canApprove == true",
+                    "label": {
+                      "en": "Approve",
+                      "fa": "تأیید"
+                    }
+                  },
+                  {
+                    "key": "reject",
+                    "url": "/a/eng-doc-reject",
+                    "method": "post",
+                    "showWhen": "row.canReject == true",
+                    "label": {
+                      "en": "Reject",
+                      "fa": "رد"
+                    }
+                  },
+                  {
+                    "key": "revise",
+                    "url": "/f/eng-doc-revise-resubmit?id={id}",
+                    "method": "get",
+                    "showWhen": "row.canRevise == true",
+                    "label": {
+                      "en": "Revise",
+                      "fa": "اصلاح"
+                    }
+                  },
+                  {
+                    "key": "idc-approve",
+                    "url": "/f/eng-doc-idc-approve?id={id}&decision=Approve",
+                    "method": "get",
+                    "showWhen": "row.canIdc == true",
+                    "label": {
+                      "en": "IDC approve",
+                      "fa": "تأیید IDC"
+                    }
+                  },
+                  {
+                    "key": "idc-comment",
+                    "url": "/f/eng-doc-idc-comment?id={id}&decision=Comment",
+                    "method": "get",
+                    "showWhen": "row.canIdc == true",
+                    "label": {
+                      "en": "IDC comment",
+                      "fa": "نظر IDC"
+                    }
+                  },
+                  {
+                    "key": "idc-reject",
+                    "url": "/f/eng-doc-idc-reject?id={id}&decision=Reject",
+                    "method": "get",
+                    "showWhen": "row.canIdc == true",
+                    "tone": "danger",
+                    "label": {
+                      "en": "IDC reject",
+                      "fa": "رد IDC"
+                    }
+                  },
+                  {
+                    "key": "issue",
+                    "url": "/f/eng-doc-issue?id={id}",
+                    "method": "get",
+                    "showWhen": "row.canIssue == true",
+                    "label": {
+                      "en": "Issue",
+                      "fa": "صدور"
+                    }
+                  },
+                  {
+                    "key": "client-response",
+                    "url": "/f/eng-doc-client-response?id={id}",
+                    "method": "get",
+                    "showWhen": "row.canClient == true",
+                    "label": {
+                      "en": "Client response",
+                      "fa": "پاسخ کارفرما"
+                    }
+                  },
+                  {
+                    "key": "new-revision",
+                    "url": "/f/eng-doc-create-revision?id={id}",
+                    "method": "get",
+                    "showWhen": "row.canNewRevision == true",
+                    "label": {
+                      "en": "New revision",
+                      "fa": "ویرایش جدید"
+                    }
+                  },
+                  {
+                    "key": "edit",
+                    "url": "/f/eng-doc-edit?id={id}",
+                    "method": "get",
+                    "showWhen": "row.canAssign == true",
+                    "label": {
+                      "en": "Edit",
+                      "fa": "ویرایش"
+                    }
+                  },
+                  {
+                    "key": "analyze",
+                    "url": "/a/eng-doc-analyze",
+                    "method": "post",
+                    "showWhen": "row.canAssign == true",
+                    "label": {
+                      "en": "Analyze",
+                      "fa": "تحلیل"
+                    }
+                  },
+                  {
+                    "key": "freeze",
+                    "url": "/f/eng-doc-freeze?id={id}",
+                    "method": "get",
+                    "showWhen": "row.canFreeze == true",
+                    "label": {
+                      "en": "Freeze",
+                      "fa": "انجماد"
+                    }
+                  },
+                  {
+                    "key": "unfreeze",
+                    "url": "/f/eng-doc-unfreeze?id={id}",
+                    "method": "get",
+                    "showWhen": "row.canUnfreeze == true",
+                    "label": {
+                      "en": "Unfreeze",
+                      "fa": "رفع انجماد"
+                    }
+                  },
+                  {
+                    "key": "hold",
+                    "url": "/f/eng-doc-hold?id={id}",
+                    "method": "get",
+                    "showWhen": "row.canHold == true",
+                    "label": {
+                      "en": "Hold",
+                      "fa": "نگه‌داشتن"
+                    }
+                  },
+                  {
+                    "key": "release",
+                    "url": "/f/eng-doc-release-hold?id={id}",
+                    "method": "get",
+                    "showWhen": "row.canRelease == true",
+                    "label": {
+                      "en": "Release",
+                      "fa": "آزادسازی"
+                    }
+                  },
+                  {
+                    "key": "upload",
+                    "url": "/f/eng-doc-upload-attachment?documentId={id}",
+                    "method": "get",
+                    "label": {
+                      "en": "Upload",
+                      "fa": "بارگذاری"
+                    }
+                  },
+                  {
+                    "key": "add-comment",
+                    "url": "/f/eng-doc-comment-add?documentId={id}",
+                    "method": "get",
+                    "label": {
+                      "en": "Add a comment",
+                      "fa": "افزودن نظر"
+                    }
+                  },
+                  {
+                    "key": "equipment",
+                    "url": "/p/equipment-passport?id={raw.equipmentId}",
+                    "method": "get",
+                    "showWhen": "row.equipmentId != null",
+                    "label": {
+                      "en": "Equipment",
+                      "fa": "تجهیز"
+                    }
+                  },
+                  {
+                    "key": "contract",
+                    "url": "/p/contract-details?id={raw.contractId}",
+                    "method": "get",
+                    "showWhen": "row.contractId != null",
+                    "label": {
+                      "en": "Contract",
+                      "fa": "قرارداد"
+                    }
+                  }
+                ],
+                "header": {
+                  "en": "Actions",
+                  "fa": "عملیات"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "stepper",
+          "component": "stepper",
+          "options": {
+            "label": {
+              "en": "Approval workflow",
+              "fa": "گردش تأیید"
+            }
+          },
+          "bindings": {
+            "steps": {
+              "source": "/d/eng-doc-stages?f.id={{params.id|url}}",
+              "labelField": "stepLabel",
+              "stateField": "step"
             }
           }
         }

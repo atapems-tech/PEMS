@@ -100,6 +100,30 @@
                     kpi.classList.add('pems-grid__summary-dock');
                     shell.appendChild(kpi);
                 }
+                // Move list-page create button (a[href^="/f/"]) to top-right and open in modal popup
+                var createLink = document.querySelector('main section > a.btn[href^="/f/"]:not([data-pems-modal-wired])');
+                if (createLink) {
+                    createLink.setAttribute('data-pems-modal-wired', '1');
+                    var sec = createLink.parentElement;
+                    if (sec) sec.classList.add('pems-grid__top-action');
+                    createLink.addEventListener('click', function (ev) {
+                        ev.preventDefault();
+                        var href = createLink.getAttribute('href');
+                        var modal = tpl('dg-modal', { title: createLink.textContent.trim() });
+                        var frame = slot(modal, 'frame');
+                        frame.setAttribute('src', href);
+                        var closeModal = function () { modal.remove(); reload(true); };
+                        slot(modal, 'close').addEventListener('click', closeModal);
+                        modal.addEventListener('click', function (me) { if (me.target === modal) closeModal(); });
+                        frame.addEventListener('load', function () {
+                            try {
+                                var loc = frame.contentWindow.location.pathname;
+                                if (loc && loc.indexOf('/f/') !== 0) closeModal();
+                            } catch (e) { }
+                        });
+                        document.body.appendChild(modal);
+                    });
+                }
             }
         }
         if (!cfg.exportUrl) slot(shell, 'exportBtn').remove();

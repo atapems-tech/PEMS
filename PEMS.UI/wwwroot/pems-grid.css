@@ -356,3 +356,60 @@
 .pems-grid--single-row .pems-grid__scroller {
     overflow: visible !important;
 }
+
+/* Solid opaque sticky header so scrolling rows never bleed through */
+.pems-grid__head {
+    background: var(--pems-surface);
+    z-index: 6;
+}
+.pems-grid__hcell {
+    background: var(--pems-surface);
+}
+
+/* Top-right primary create button + generic modal popup for /f/* forms */
+.pems-grid__top-action {
+    display: flex;
+    justify-content: flex-end;
+    margin-block-end: 0.5rem;
+}
+.pems-grid__modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 1060;
+    background: rgba(15, 23, 42, 0.48);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+}
+.pems-grid__modal-card {
+    inline-size: min(92vw, 52rem);
+    block-size: min(88vh, 46rem);
+    background: var(--pems-surface);
+    border: 1px solid var(--pems-border);
+    border-radius: 10px;
+    box-shadow: 0 1.25rem 3rem rgba(15, 23, 42, 0.24);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    animation: pems-popover-in 160ms var(--pems-ease-out);
+}
+.pems-grid__modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.7rem 1rem;
+    border-block-end: 1px solid var(--pems-border);
+    background: var(--bs-tertiary-bg);
+}
+.pems-grid__modal-title {
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: var(--bs-emphasis-color);
+}
+.pems-grid__modal-frame {
+    flex: 1 1 auto;
+    inline-size: 100%;
+    border: 0;
+    background: var(--pems-surface);
+}
