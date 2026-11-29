@@ -617,9 +617,22 @@ select.form-select { -webkit-appearance: none !important; -moz-appearance: none 
 .pems-page-filters .form-control,
 .pems-page-filters .form-select {
     font-size: 0.82rem;
-    min-block-size: 2rem;
+    min-block-size: 2.05rem;
     padding-block: 0.25rem;
     border-radius: 6px;
+    background: var(--bs-tertiary-bg);
+    border: 1px solid transparent;
+    transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.pems-page-filters .form-control:hover,
+.pems-page-filters .form-select:hover {
+    border-color: var(--pems-border);
+}
+.pems-page-filters .form-control:focus,
+.pems-page-filters .form-select:focus {
+    background: var(--pems-surface);
+    border-color: var(--bs-primary);
+    box-shadow: 0 0 0 3px var(--bs-primary-bg-subtle);
 }
 
 /* 3. Single-Row KPI Strip (pems-grid--single-row): AVEVA / IFS metric bar */
