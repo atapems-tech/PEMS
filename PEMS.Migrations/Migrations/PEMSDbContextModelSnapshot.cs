@@ -2455,46 +2455,9 @@ namespace PEMS.Persistence.Migrations
 
                     b.HasKey("GrantKey");
 
+                    b.ToTable((string)null);
+
                     b.ToView("vw_DefinitionGrantSummary", (string)null);
-                });
-
-            modelBuilder.Entity("PEMS.Domain.Entities.ReferenceDataRowState", b =>
-                {
-                    b.Property<int>("ReferenceDataRowStateId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ReferenceDataRowStateId"));
-
-                    b.Property<string>("ListKey")
-                        .IsRequired()
-                        .HasMaxLength(80)
-                        .HasColumnType("nvarchar(80)");
-
-                    b.Property<string>("Owner")
-                        .IsRequired()
-                        .HasMaxLength(20)
-                        .HasColumnType("nvarchar(20)");
-
-                    b.Property<string>("RowKey")
-                        .IsRequired()
-                        .HasMaxLength(80)
-                        .HasColumnType("nvarchar(80)");
-
-                    b.Property<string>("ShippedHash")
-                        .IsRequired()
-                        .HasMaxLength(32)
-                        .HasColumnType("nvarchar(32)");
-
-                    b.Property<DateTime>("UpdatedAtUtc")
-                        .HasColumnType("datetime2");
-
-                    b.HasKey("ReferenceDataRowStateId");
-
-                    b.HasIndex("ListKey", "RowKey")
-                        .IsUnique();
-
-                    b.ToTable("ReferenceDataRowStates", (string)null);
                 });
 
             modelBuilder.Entity("PEMS.Domain.Entities.Definitions.Definition", b =>
@@ -14974,6 +14937,148 @@ namespace PEMS.Persistence.Migrations
                     b.ToTable("ProductionOutputs", (string)null);
                 });
 
+            modelBuilder.Entity("PEMS.Domain.Entities.ProductionRecipe", b =>
+                {
+                    b.Property<int>("ProductionRecipeId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ProductionRecipeId"));
+
+                    b.Property<decimal>("BaseOutputQuantity")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)");
+
+                    b.Property<string>("BaseOutputUnit")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("ManufacturingMode")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)");
+
+                    b.Property<string>("ModifiedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<string>("ProductCode")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("ProductName")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<int?>("TenantId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("VersionNumber")
+                        .HasColumnType("int");
+
+                    b.HasKey("ProductionRecipeId");
+
+                    b.HasIndex("Code", "VersionNumber")
+                        .IsUnique();
+
+                    b.ToTable("ProductionRecipes", (string)null);
+                });
+
+            modelBuilder.Entity("PEMS.Domain.Entities.ProductionRecipeItem", b =>
+                {
+                    b.Property<int>("ProductionRecipeItemId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ProductionRecipeItemId"));
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsCritical")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("ItemType")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)");
+
+                    b.Property<string>("MaterialCode")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("MaterialName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("ModifiedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<int>("ProductionRecipeId")
+                        .HasColumnType("int");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<decimal>("ScrapAllowancePercent")
+                        .HasPrecision(6, 2)
+                        .HasColumnType("decimal(6,2)");
+
+                    b.Property<int>("SequenceNo")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("StandardQuantityPerBase")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)");
+
+                    b.Property<int?>("TenantId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Unit")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)");
+
+                    b.HasKey("ProductionRecipeItemId");
+
+                    b.HasIndex("ProductionRecipeId", "SequenceNo");
+
+                    b.ToTable("ProductionRecipeItems", (string)null);
+                });
+
             modelBuilder.Entity("PEMS.Domain.Entities.ProductionRun", b =>
                 {
                     b.Property<int>("ProductionRunId")
@@ -15842,6 +15947,45 @@ namespace PEMS.Persistence.Migrations
                     b.HasIndex("RCMDecisionId");
 
                     b.ToTable("RcmReviewRecommendations");
+                });
+
+            modelBuilder.Entity("PEMS.Domain.Entities.ReferenceDataRowState", b =>
+                {
+                    b.Property<int>("ReferenceDataRowStateId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ReferenceDataRowStateId"));
+
+                    b.Property<string>("ListKey")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("nvarchar(80)");
+
+                    b.Property<string>("Owner")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("RowKey")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("nvarchar(80)");
+
+                    b.Property<string>("ShippedHash")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("ReferenceDataRowStateId");
+
+                    b.HasIndex("ListKey", "RowKey")
+                        .IsUnique();
+
+                    b.ToTable("ReferenceDataRowStates", (string)null);
                 });
 
             modelBuilder.Entity("PEMS.Domain.Entities.ReplenishmentRecommendation", b =>
@@ -26039,6 +26183,17 @@ namespace PEMS.Persistence.Migrations
                     b.Navigation("Uom");
                 });
 
+            modelBuilder.Entity("PEMS.Domain.Entities.ProductionRecipeItem", b =>
+                {
+                    b.HasOne("PEMS.Domain.Entities.ProductionRecipe", "ProductionRecipe")
+                        .WithMany("Items")
+                        .HasForeignKey("ProductionRecipeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("ProductionRecipe");
+                });
+
             modelBuilder.Entity("PEMS.Domain.Entities.ProductionRun", b =>
                 {
                     b.HasOne("PEMS.Domain.Entities.Equipment", "Equipment")
@@ -28135,6 +28290,11 @@ namespace PEMS.Persistence.Migrations
             modelBuilder.Entity("PEMS.Domain.Entities.ProductionOrder", b =>
                 {
                     b.Navigation("ProductionRuns");
+                });
+
+            modelBuilder.Entity("PEMS.Domain.Entities.ProductionRecipe", b =>
+                {
+                    b.Navigation("Items");
                 });
 
             modelBuilder.Entity("PEMS.Domain.Entities.ProductionRun", b =>
