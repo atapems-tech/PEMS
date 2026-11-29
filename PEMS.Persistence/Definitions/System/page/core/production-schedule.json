@@ -1,0 +1,164 @@
+{
+  "kind": "page",
+  "key": "production-schedule",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Production Schedule & Capacity",
+    "fa": "برنامه زمان‌بندی و ظرفیت تولید"
+  },
+  "description": {
+    "en": "Master production schedule (MPS) and work-center capacity load profile (page definition)",
+    "fa": "برنامه زمان‌بندی اصلی تولید (MPS) و پروفایل ظرفیت مراکز کار (تعریف صفحه)"
+  },
+  "payload": {
+    "layout": "detail-page",
+    "route": "production-schedule",
+    "regions": {
+      "content": [
+        {
+          "id": "filters",
+          "component": "page-filters",
+          "options": {
+            "id": "production-schedule-filters",
+            "resetUrl": "/p/production-schedule",
+            "fields": [
+              {
+                "name": "from",
+                "label": { "en": "From", "fa": "از تاریخ" },
+                "kind": "date",
+                "value": "{{params.from}}"
+              },
+              {
+                "name": "to",
+                "label": { "en": "To", "fa": "تا تاریخ" },
+                "kind": "date",
+                "value": "{{params.to}}"
+              },
+              {
+                "name": "workCenterId",
+                "label": { "en": "Work center", "fa": "مرکز کار" },
+                "kind": "select",
+                "value": "{{params.workCenterId}}",
+                "optionsFrom": "production-work-centers"
+              }
+            ]
+          }
+        },
+        {
+          "id": "nav",
+          "component": "content-blocks",
+          "options": {
+            "id": "nav",
+            "blocks": [
+              {
+                "type": "link",
+                "href": "/p/production-dashboard",
+                "text": { "en": "Dashboard", "fa": "داشبورد" }
+              },
+              {
+                "type": "link",
+                "href": "/p/production-orders",
+                "text": { "en": "Production orders", "fa": "سفارش‌های تولید" }
+              },
+              {
+                "type": "link",
+                "href": "/p/production-recipes",
+                "text": { "en": "Recipes & BOM", "fa": "فرمول‌ها و BOM" }
+              }
+            ]
+          }
+        },
+        {
+          "id": "h-load",
+          "component": "content-blocks",
+          "options": {
+            "id": "h-load",
+            "blocks": [
+              {
+                "type": "heading",
+                "text": { "en": "Work-center capacity & load", "fa": "ظرفیت و بار مراکز کار" },
+                "level": 3
+              }
+            ]
+          }
+        },
+        {
+          "id": "load",
+          "component": "data-grid",
+          "options": {
+            "id": "work-center-load",
+            "url": "/d/production-work-center-load?f.from={{params.from|url}}&f.to={{params.to|url}}",
+            "idField": "productionWorkCenterId",
+            "columns": [
+              { "key": "workCenterCode", "header": { "en": "Code", "fa": "کد" }, "width": 120 },
+              { "key": "workCenterName", "header": { "en": "Work center", "fa": "مرکز کار" }, "width": 220 },
+              { "key": "scheduledOrderCount", "header": { "en": "Orders", "fa": "تعداد سفارش" }, "width": 100, "type": "number" },
+              { "key": "totalPlannedQuantity", "header": { "en": "Planned qty", "fa": "مقدار برنامه" }, "width": 120, "type": "number" },
+              { "key": "scheduledHours", "header": { "en": "Scheduled (h)", "fa": "ساعات برنامه‌ریزی" }, "width": 120, "type": "number" },
+              { "key": "availableHours", "header": { "en": "Available (h)", "fa": "ظرفیت (ساعت)" }, "width": 120, "type": "number" },
+              { "key": "utilizationPercent", "header": { "en": "Util %", "fa": "درصد اشغال" }, "width": 100, "type": "number" },
+              { "key": "loadStatus", "header": { "en": "Status", "fa": "وضعیت بار" }, "width": 120 }
+            ],
+            "pageSize": 25,
+            "height": 340
+          }
+        },
+        {
+          "id": "h-mps",
+          "component": "content-blocks",
+          "options": {
+            "id": "h-mps",
+            "blocks": [
+              {
+                "type": "heading",
+                "text": { "en": "Master production schedule (MPS)", "fa": "برنامه زمان‌بندی اصلی تولید (MPS)" },
+                "level": 3
+              }
+            ]
+          }
+        },
+        {
+          "id": "schedule",
+          "component": "data-grid",
+          "options": {
+            "id": "mps-schedule",
+            "url": "/d/production-schedule?f.from={{params.from|url}}&f.to={{params.to|url}}&f.workCenterId={{params.workCenterId|url}}",
+            "idField": "productionOrderId",
+            "columns": [
+              { "key": "orderNumber", "header": { "en": "Order", "fa": "سفارش" }, "width": 130 },
+              { "key": "materialCode", "header": { "en": "Material", "fa": "کد ماده" }, "width": 130 },
+              { "key": "materialDescription", "header": { "en": "Description", "fa": "شرح" }, "width": 220 },
+              { "key": "workCenterCode", "header": { "en": "Work center", "fa": "مرکز کار" }, "width": 120 },
+              { "key": "plannedQuantity", "header": { "en": "Planned", "fa": "مقدار" }, "width": 100, "type": "number" },
+              { "key": "uomCode", "header": { "en": "Unit", "fa": "واحد" }, "width": 70 },
+              { "key": "plannedStartDate", "header": { "en": "Start", "fa": "شروع" }, "width": 120, "type": "date" },
+              { "key": "plannedFinishDate", "header": { "en": "Finish", "fa": "پایان" }, "width": 120, "type": "date" },
+              { "key": "status", "header": { "en": "Status", "fa": "وضعیت" }, "width": 110 },
+              { "key": "scheduleHealth", "header": { "en": "Health", "fa": "سلامت برنامه" }, "width": 110 },
+              {
+                "key": "_actions",
+                "header": { "en": "Actions", "fa": "عملیات" },
+                "type": "actions",
+                "width": 110,
+                "sortable": false,
+                "filterable": false,
+                "actions": [
+                  {
+                    "key": "open",
+                    "label": { "en": "Open", "fa": "باز کردن" },
+                    "url": "/p/production-order-details?id={id}",
+                    "method": "get"
+                  }
+                ]
+              }
+            ],
+            "pageSize": 25,
+            "height": 480
+          }
+        }
+      ]
+    },
+    "permission": "Production.View"
+  }
+}
