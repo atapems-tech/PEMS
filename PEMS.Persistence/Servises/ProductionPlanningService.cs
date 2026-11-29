@@ -192,4 +192,98 @@ public sealed class ProductionPlanningService(PEMSDbContext context, IProduction
             note,
             lines);
     }
+
+    public async Task<List<WorkCenterOeeRowDto>> GetOeeSummaryAsync(DateTime fromDate, DateTime toDate, int? workCenterId = null, CancellationToken ct = default)
+    {
+        if (toDate < fromDate)
+            (fromDate, toDate) = (toDate, fromDate);
+
+        var windowEnd = toDate.Date.AddDays(1);
+        var wcQuery = context.ProductionWorkCenters.AsNoTracking().Where(w => w.IsActive);
+        if (workCenterId.HasValue)
+            wcQuery = wcQuery.Where(w => w.ProductionWorkCenterId == workCenterId.Value);
+        var workCenters = await wcQuery.OrderBy(w => w.Code).ToListAsync(ct);
+
+        var runs = await context.ProductionRuns
+            .AsNoTracking()
+            .Include(r => r.ProductionOrder)
+            .Include(r => r.Outputs)
+            .Include(r => r.Losses)
+            .Where(r => r.StartDate.HasValue && r.StartDate.Value >= fromDate.Date && r.StartDate.Value < windowEnd)
+            .ToListAsync(ct);
+
+        var runIds = runs.Select(r => r.ProductionRunId).ToList();
+        var downtimes = await context.ProductionDowntimeEvents
+            .AsNoTracking()
+            .Where(d => runIds.Contains(d.ProductionRunId))
+            .ToListAsync(ct);
+
+        var now = DateTime.UtcNow;
+        var rows = new List<WorkCenterOeeRowDto>();
+
+        foreach (var wc in workCenters)
+        {
+            var wcRuns = runs.Where(r => (r.ProductionWorkCenterId ?? r.ProductionOrder?.ProductionWorkCenterId) == wc.ProductionWorkCenterId).ToList();
+            if (wcRuns.Count == 0)
+            {
+                rows.Add(new WorkCenterOeeRowDto(wc.ProductionWorkCenterId, wc.Code, wc.Name, 0, 0m, 0m, 0m, 0m, 0m, 0m, 0m, 0m, "NoData"));
+                continue;
+            }
+
+            var wcRunIds = wcRuns.Select(r => r.ProductionRunId).ToHashSet();
+            decimal plannedMinutes = 0m;
+            foreach (var r in wcRuns)
+            {
+                var start = r.StartDate!.Value;
+                var end = r.EndDate ?? now;
+                if (end > start)
+                    plannedMinutes += (decimal)(end - start).TotalMinutes;
+            }
+
+            decimal downtimeMinutes = 0m;
+            foreach (var d in downtimes.Where(x => wcRunIds.Contains(x.ProductionRunId)))
+            {
+                var end = d.EndTime ?? now;
+                if (end > d.StartTime)
+                    downtimeMinutes += (decimal)(end - d.StartTime).TotalMinutes;
+            }
+
+            var goodOutput = wcRuns.SelectMany(r => r.Outputs).Sum(o => o.Quantity);
+            var totalLoss = wcRuns.SelectMany(r => r.Losses).Sum(l => l.Quantity);
+            var plannedQty = wcRuns.Where(r => r.ProductionOrder != null).Select(r => r.ProductionOrder!).DistinctBy(o => o.ProductionOrderId).Sum(o => o.PlannedQuantity);
+
+            var availability = plannedMinutes > 0m
+                ? Math.Clamp(Math.Round(((plannedMinutes - downtimeMinutes) / plannedMinutes) * 100m, 1), 0m, 100m)
+                : 0m;
+
+            var totalProduced = goodOutput + totalLoss;
+            var performance = plannedQty > 0m
+                ? Math.Clamp(Math.Round((totalProduced / plannedQty) * 100m, 1), 0m, 100m)
+                : (totalProduced > 0m ? 100m : 0m);
+
+            var quality = totalProduced > 0m
+                ? Math.Clamp(Math.Round((goodOutput / totalProduced) * 100m, 1), 0m, 100m)
+                : 0m;
+
+            var oee = Math.Round((availability * performance * quality) / 10000m, 1);
+            var band = oee >= 85m ? "WorldClass" : (oee >= 65m ? "Good" : "NeedsAttention");
+
+            rows.Add(new WorkCenterOeeRowDto(
+                wc.ProductionWorkCenterId,
+                wc.Code,
+                wc.Name,
+                wcRuns.Count,
+                Math.Round(plannedMinutes, 1),
+                Math.Round(downtimeMinutes, 1),
+                Math.Round(goodOutput, 2),
+                Math.Round(totalLoss, 2),
+                availability,
+                performance,
+                quality,
+                oee,
+                band));
+        }
+
+        return rows;
+    }
 }

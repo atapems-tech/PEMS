@@ -197,6 +197,14 @@
                   "en": "Schedule & Capacity",
                   "fa": "زمان‌بندی و ظرفیت"
                 }
+              },
+              {
+                "type": "link",
+                "href": "/p/production-oee",
+                "text": {
+                  "en": "OEE Analytics",
+                  "fa": "تحلیل OEE"
+                }
               }
             ]
           }
