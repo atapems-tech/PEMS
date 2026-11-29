@@ -151,6 +151,15 @@
                       "en": "Open",
                       "fa": "باز کردن"
                     }
+                  },
+                  {
+                    "key": "create-plan",
+                    "url": "/f/maintenance-plan-create/{id}",
+                    "method": "get",
+                    "label": {
+                      "en": "Create maintenance plan",
+                      "fa": "ایجاد برنامه نگهداری"
+                    }
                   }
                 ],
                 "header": {
