@@ -25,22 +25,15 @@
             "fields": [
               {
                 "name": "from",
-                "label": { "en": "From", "fa": "از تاریخ" },
-                "kind": "date",
+                "label": "From (YYYY-MM-DD)",
+                "kind": "text",
                 "value": "{{params.from}}"
               },
               {
                 "name": "to",
-                "label": { "en": "To", "fa": "تا تاریخ" },
-                "kind": "date",
+                "label": "To (YYYY-MM-DD)",
+                "kind": "text",
                 "value": "{{params.to}}"
-              },
-              {
-                "name": "workCenterId",
-                "label": { "en": "Work center", "fa": "مرکز کار" },
-                "kind": "select",
-                "value": "{{params.workCenterId}}",
-                "optionsFrom": "production-work-centers"
               }
             ]
           }

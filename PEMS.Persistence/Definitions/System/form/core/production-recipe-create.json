@@ -80,8 +80,7 @@
           "en": "Version",
           "fa": "نسخه"
         },
-        "kind": "number",
-        "defaultValue": "1"
+        "kind": "number"
       },
       {
         "name": "manufacturingMode",
@@ -104,7 +103,6 @@
         },
         "kind": "number",
         "required": true,
-        "defaultValue": "1",
         "messages": {
           "required": {
             "en": "This field is required.",
@@ -119,7 +117,6 @@
           "fa": "واحد پایه"
         },
         "kind": "text",
-        "defaultValue": "EA",
         "maxLength": 24
       },
       {
