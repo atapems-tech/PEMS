@@ -35,7 +35,7 @@
         var stateKey = 'PemsGrid.state.' + root.id;
         var viewsKey = cfg.viewsKey ? 'PemsGrid.views.' + cfg.viewsKey : null;
 
-        var cols = cfg.columns.map(function (c) { return { key: c.key, actions: c.actions || [], header: c.header, type: c.type || 'text', width: c.width || 140, sortable: c.sortable !== false, filterable: c.filterable !== false, visible: !c.hidden, pinned: c.pinned || (c.type === 'actions' && cfg.pageSize !== 1 ? 'end' : null), align: c.align || null, href: c.href || null }; });
+        var cols = cfg.columns.map(function (c) { return { key: c.key, actions: c.actions || [], header: c.header, type: c.type || 'text', width: c.width || 140, sortable: c.sortable !== false, filterable: c.filterable !== false, visible: !c.hidden, pinned: c.pinned || (c.type === 'actions' && cfg.pageSize !== 1 && (c.width || 140) <= 220 ? 'end' : null), align: c.align || null, href: c.href || null }; });
         var state = { sort: [], filters: {}, search: '', density: cfg.density || 'comfortable' };
         var pages = {};                 // page number -> rows
         var inflight = {};
@@ -60,6 +60,8 @@
         var scroller = slot(shell, 'scroller'), head = slot(shell, 'head'), filterRow = slot(shell, 'filters'), spacer = slot(shell, 'spacer'), rowsBox = slot(shell, 'rows');
         var statusEl = slot(shell, 'status'), panel = slot(shell, 'panel'), bulk = slot(shell, 'bulk'), searchEl = slot(shell, 'search');
         var chipsEl = slot(shell, 'chips'), filtersBtn = slot(shell, 'filtersBtn'), pageFiltersBtn = slot(shell, 'pageFiltersBtn'), pagerEl = slot(shell, 'pager'), pgInfo = slot(shell, 'pgInfo'), pgSize = slot(shell, 'pgSize'), prevBtn = slot(shell, 'prevBtn'), nextBtn = slot(shell, 'nextBtn');
+        if (prevBtn) { prevBtn.setAttribute('aria-label', T.previous || 'Previous page'); prevBtn.setAttribute('title', T.previous || 'Previous page'); }
+        if (nextBtn) { nextBtn.setAttribute('aria-label', T.next || 'Next page'); nextBtn.setAttribute('title', T.next || 'Next page'); }
         var dockedPageFilters = null;
         if (pgSize) {
             if (!pgSize.querySelector('option[value="' + cfg.pageSize + '"]')) {
@@ -111,12 +113,16 @@
                     if (toolsBox) toolsBox.appendChild(createLink);
                     createLink.addEventListener('click', function (ev) {
                         ev.preventDefault();
+                        var opener = document.activeElement;
                         var href = createLink.getAttribute('href');
                         var modal = tpl('dg-modal', { title: createLink.textContent.trim() });
                         var frame = slot(modal, 'frame');
+                        var closeBtn = slot(modal, 'close');
                         frame.setAttribute('src', href);
-                        var closeModal = function () { modal.remove(); reload(true); };
-                        slot(modal, 'close').addEventListener('click', closeModal);
+                        var onKey = function (ke) { if (ke.key === 'Escape') closeModal(); };
+                        var closeModal = function () { document.removeEventListener('keydown', onKey); modal.remove(); if (opener && opener.focus) opener.focus(); reload(true); };
+                        document.addEventListener('keydown', onKey);
+                        closeBtn.addEventListener('click', closeModal);
                         modal.addEventListener('click', function (me) { if (me.target === modal) closeModal(); });
                         frame.addEventListener('load', function () {
                             try {
@@ -132,6 +138,7 @@
                             } catch (e) { }
                         });
                         document.body.appendChild(modal);
+                        if (closeBtn && closeBtn.focus) closeBtn.focus();
                     });
                 }
             }
@@ -274,6 +281,7 @@
             spacer.style.blockSize = (count * rh) + 'px';
             var first = Math.max(0, Math.floor(scroller.scrollTop / rh) - OVERSCAN);
             var last = Math.min(count - 1, Math.ceil((scroller.scrollTop + scroller.clientHeight) / rh) + OVERSCAN);
+            if (!singleRow && count > 0 && count <= 8) { first = 0; last = count - 1; }
             rowsBox.textContent = '';
             rowsBox.style.transform = 'translateY(' + (first * rh) + 'px)';
             var vc = visibleCols();
@@ -292,7 +300,7 @@
                 }
                 vc.forEach(function (c) { row.appendChild(cellFor(c, item)); });
                 var target = rowTarget(item);
-                if (target) { row.classList.add('is-clickable'); row.addEventListener('click', (function (u) { return function (e) { if (e.target.closest('a, button, input, select, label, summary, details, [role="menu"]')) return; window.location.href = u; }; })(target)); }
+                if (target) { row.classList.add('is-clickable'); row.addEventListener('click', (function (u) { return function (e) { if (e.target.closest('a, button, input, select, label, summary, details, .pems-grid__actions')) return; window.location.href = u; }; })(target)); }
                 rowsBox.appendChild(row);
             }
             var shown = failed ? T.error : total === null ? T.loading : total === 0 ? T.empty : fmt(T.rows, total);
@@ -307,12 +315,18 @@
                 var totalPages = total ? Math.max(1, Math.ceil(total / cfg.pageSize)) : 1;
                 logicalPage = Math.max(1, Math.min(logicalPage, totalPages));
                 var curPage = logicalPage;
-                pagerEl.hidden = singleRow || !total || total <= cfg.pageSize;
+                pagerEl.hidden = singleRow || !total;
                 if (!pagerEl.hidden) {
                     var isFaPg = (document.documentElement.lang || '').toLowerCase().indexOf('fa') === 0;
-                    pgInfo.textContent = curPage.toLocaleString(isFaPg ? 'fa-IR' : 'en') + ' / ' + totalPages.toLocaleString(isFaPg ? 'fa-IR' : 'en');
-                    prevBtn.disabled = curPage <= 1;
-                    nextBtn.disabled = curPage >= totalPages;
+                    var multiPage = totalPages > 1;
+                    pgInfo.hidden = !multiPage;
+                    prevBtn.hidden = !multiPage;
+                    nextBtn.hidden = !multiPage;
+                    if (multiPage) {
+                        pgInfo.textContent = curPage.toLocaleString(isFaPg ? 'fa-IR' : 'en') + ' / ' + totalPages.toLocaleString(isFaPg ? 'fa-IR' : 'en');
+                        prevBtn.disabled = curPage <= 1;
+                        nextBtn.disabled = curPage >= totalPages;
+                    }
                     pagerEl.dataset.curPage = String(curPage);
                     pagerEl.dataset.totalPages = String(totalPages);
                 }
@@ -482,7 +496,7 @@
                     else if (c.type === 'date') {
                         var iso = String(v).slice(0, 10);
                         if (isFa && /^\d{4}-\d{2}-\d{2}$/.test(iso)) {
-                            try { text = new Intl.DateTimeFormat('fa-IR-u-ca-persian', { year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(iso + 'T12:00:00Z')); }
+                            try { text = new Intl.DateTimeFormat('fa-IR-u-ca-persian', { timeZone: 'UTC', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(iso + 'T12:00:00Z')); }
                             catch (e) { text = iso; }
                         } else text = iso;
                     }
@@ -495,8 +509,8 @@
                 if (c.href && item && text) {
                     cell = tpl('dg-cell-link', { text: { text: text, attrs: { href: c.href.replace('{value}', encodeURIComponent(String(v))).replace('{id}', encodeURIComponent(String(item[cfg.idField]))) } } });
                 }
-                if (text && (c.type === 'datetime' || c.type === 'date' || /^\.[a-z0-9]{2,5}$/i.test(text) || (/^[A-Za-z0-9][A-Za-z0-9._\/\-() ]+$/.test(text) && /[-_/.]/.test(text)))) {
-                    cell.setAttribute('dir', 'ltr');
+                if (text && (c.type === 'datetime' || c.type === 'date' || /^\.[a-z0-9]{2,5}$/i.test(text) || (/^[A-Za-z0-9\/][A-Za-z0-9._\/\-() ?=&]+$/.test(text) && /[-_/.]/.test(text)))) {
+                    if (!c.pinned) cell.setAttribute('dir', 'ltr');
                     cell.classList.add('is-code-bidi');
                 }
                 if (text) cell.setAttribute('title', text);
