@@ -120,6 +120,29 @@ public sealed class PageRendererTests : IDisposable
         Assert.Contains(missing.Problems, p => p.Contains("no-such-layout"));
     }
 
+    [Fact]
+    public async Task Tabbed_instances_in_a_region_render_as_a_pems_tabs_group()
+    {
+        var page = Page("{\"content\":["
+            + Alert("head", "Header", "top") + ","
+            + "{\"id\":\"t1\",\"component\":\"alert\",\"tab\":{\"key\":\"files\",\"label\":{\"en\":\"Files\",\"fa\":\"فایل‌ها\"}},\"options\":{\"title\":{\"en\":\"F\",\"fa\":\"ف\"},\"message\":{\"en\":\"FileBody\",\"fa\":\"متن فایل\"}}},"
+            + "{\"id\":\"t2\",\"component\":\"alert\",\"tab\":{\"key\":\"revs\",\"label\":{\"en\":\"Revisions\",\"fa\":\"ویرایش‌ها\"}},\"options\":{\"title\":{\"en\":\"R\",\"fa\":\"و\"},\"message\":{\"en\":\"RevBody\",\"fa\":\"متن ویرایش\"}}}"
+            + "]}");
+        var en = await _renderer.RenderAsync(page, Request(), En);
+        Assert.Empty(en.Problems);
+        Assert.Contains("data-pems-tabs", en.Html);
+        Assert.Contains("role=\"tablist\"", en.Html);
+        Assert.Contains(">Files</button>", en.Html);
+        Assert.Contains(">Revisions</button>", en.Html);
+        Assert.Contains("FileBody", en.Html);
+        Assert.Contains("RevBody", en.Html);
+        Assert.Contains("region-tabs-content-panel-revs\" class=\"pems-tabs__panel\" aria-labelledby=\"region-tabs-content-tab-revs\" hidden>", en.Html);
+
+        var fa = await _renderer.RenderAsync(page, Request(), Fa);
+        Assert.Contains(">فایل‌ها</button>", fa.Html);
+        Assert.Contains(">ویرایش‌ها</button>", fa.Html);
+    }
+
     private sealed class OneDefinition(PublishedDefinition? d) : IDefinitionStore
     {
         public Task<PublishedDefinition?> GetPublishedAsync(string kind, string key, string appKey = "core", CancellationToken ct = default)
