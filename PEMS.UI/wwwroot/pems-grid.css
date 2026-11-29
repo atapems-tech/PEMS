@@ -92,3 +92,17 @@
     .pems-grid__tools { inline-size: 100%; }
     .pems-grid__tools .btn { flex: 1 1 auto; }
 }
+
+/* UI/UX Pro Max — Single-row KPI & Action Strip Swiss polish */
+.pems-grid--single-row { margin-block-end: .85rem; }
+.pems-grid--single-row .pems-grid__scroller {
+    border-color: var(--grid-border);
+    box-shadow: 0 1px 3px var(--pems-shadow);
+}
+.pems-grid--single-row .pems-grid__cell {
+    font-variant-numeric: tabular-nums;
+    font-weight: 650;
+    font-size: .95rem;
+}
+.pems-grid__icon-btn { cursor: pointer; border-radius: .4rem; transition: background-color 160ms ease, color 160ms ease; }
+.pems-grid__icon-btn:focus-visible { outline: 2px solid var(--pems-focus, var(--pems-primary)); outline-offset: 1px; }

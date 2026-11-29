@@ -400,3 +400,106 @@
 /* SCRUM-864: suppress native browser select arrow when Bootstrap .form-select chevron is applied. */
 select.form-select { -webkit-appearance: none !important; -moz-appearance: none !important; appearance: none !important; }
 
+
+/* ============================================================================
+   UI/UX Pro Max — Minimalism & Swiss Style Unified Polish (PEMS.UI)
+   Logical properties only (RTL Persian & LTR English), three-theme token safe.
+   ============================================================================ */
+
+/* 1. Unified Tabs ([data-pems-tabs]) for details pages (eng-doc-details, vdr-details, task-details) */
+.pems-tabs { margin-block-start: 1rem; }
+.pems-tabs__list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .25rem;
+    border-block-end: 1px solid var(--pems-surface-border);
+    margin-block-end: 1rem;
+}
+.pems-tabs__tab {
+    position: relative;
+    padding: .55rem 1rem;
+    border: 0;
+    border-block-end: 2px solid transparent;
+    border-start-start-radius: .5rem;
+    border-start-end-radius: .5rem;
+    background: transparent;
+    color: var(--pems-text-muted);
+    font-size: .875rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: color 180ms ease, background-color 180ms ease, border-color 180ms ease;
+}
+.pems-tabs__tab:hover {
+    color: var(--pems-text);
+    background: color-mix(in srgb, var(--pems-primary) 5%, transparent);
+}
+.pems-tabs__tab[aria-selected="true"] {
+    color: var(--pems-primary);
+    border-block-end-color: var(--pems-primary);
+    font-weight: 650;
+    background: color-mix(in srgb, var(--pems-primary) 6%, transparent);
+}
+.pems-tabs__tab:focus-visible {
+    outline: 2px solid var(--pems-focus, var(--pems-primary));
+    outline-offset: -2px;
+}
+.pems-tabs__panel { padding-block-start: .25rem; }
+
+/* 2. Unified Action Links in content-blocks (Export / New / Import on Register, VDR, EngDocs) */
+.pems-content-blocks a[href^="/x/"],
+.pems-content-blocks a[href^="/f/"],
+.pems-content-blocks a[href$="-import"] {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    min-block-size: 2.25rem;
+    padding: .35rem .85rem;
+    margin-inline-end: .4rem;
+    margin-block-end: .4rem;
+    border: 1px solid var(--pems-surface-border);
+    border-radius: .55rem;
+    background: var(--pems-surface);
+    color: var(--pems-text);
+    font-size: .85rem;
+    font-weight: 550;
+    text-decoration: none;
+    cursor: pointer;
+    transition: border-color 180ms ease, background-color 180ms ease, color 180ms ease, box-shadow 180ms ease;
+}
+.pems-content-blocks a[href^="/x/"]:hover,
+.pems-content-blocks a[href^="/f/"]:hover,
+.pems-content-blocks a[href$="-import"]:hover {
+    border-color: var(--pems-primary);
+    color: var(--pems-primary);
+    background: color-mix(in srgb, var(--pems-primary) 5%, var(--pems-surface));
+    box-shadow: 0 2px 6px var(--pems-shadow);
+}
+.pems-content-blocks a[href^="/x/"]:focus-visible,
+.pems-content-blocks a[href^="/f/"]:focus-visible,
+.pems-content-blocks a[href$="-import"]:focus-visible {
+    outline: 2px solid var(--pems-focus, var(--pems-primary));
+    outline-offset: 2px;
+}
+
+/* 3. Refined Page-Filters & Record-View Swiss surfaces */
+.pems-page-filters {
+    padding: .75rem 1rem;
+    margin-block-end: .85rem;
+    border: 1px solid var(--pems-surface-border);
+    border-radius: .65rem;
+    background: var(--pems-surface);
+}
+.pems-record-view {
+    padding: 1rem 1.15rem;
+    margin-block-end: .85rem;
+    border: 1px solid var(--pems-surface-border);
+    border-radius: .65rem;
+    background: var(--pems-surface);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pems-tabs__tab,
+    .pems-content-blocks a[href^="/x/"],
+    .pems-content-blocks a[href^="/f/"],
+    .pems-content-blocks a[href$="-import"] { transition: none; }
+}
