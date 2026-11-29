@@ -288,7 +288,7 @@
                 }
                 vc.forEach(function (c) { row.appendChild(cellFor(c, item)); });
                 var target = rowTarget(item);
-                if (target) { row.classList.add('is-clickable'); row.addEventListener('click', (function (u) { return function (e) { if (e.target.closest('a, button, input, select, label')) return; window.location.href = u; }; })(target)); }
+                if (target) { row.classList.add('is-clickable'); row.addEventListener('click', (function (u) { return function (e) { if (e.target.closest('a, button, input, select, label, summary, details, .pems-grid__actions')) return; window.location.href = u; }; })(target)); }
                 rowsBox.appendChild(row);
             }
             var shown = failed ? T.error : total === null ? T.loading : total === 0 ? T.empty : fmt(T.rows, total);
