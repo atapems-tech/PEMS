@@ -1246,7 +1246,7 @@
           }
         }
       ],
-      "aside": [
+      "side": [
         {
           "id": "actions",
           "component": "data-grid",
