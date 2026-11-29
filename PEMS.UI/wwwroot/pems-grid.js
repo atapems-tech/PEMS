@@ -417,8 +417,24 @@
                         tog.classList.remove('pems-grid__icon-btn');
                         tog.classList.add('btn', 'btn-sm', 'btn-outline-secondary', 'pems-grid__more-btn');
                         tog.appendChild(document.createTextNode(' ' + (T.more || 'Actions')));
+                        var isFaMenu = (document.documentElement.lang || '').toLowerCase().indexOf('fa') === 0;
+                        function groupOf(a) {
+                            if (a.group) return a.group;
+                            var k = String(a.key || '').toLowerCase();
+                            if (/^edit$/.test(k)) return isFaMenu ? 'ویرایش' : 'Edit';
+                            if (/revision|freeze|hold|delete/.test(k)) return isFaMenu ? 'کنترل سند' : 'Document control';
+                            if (/analyz|ai/.test(k)) return isFaMenu ? 'هوش مصنوعی' : 'AI';
+                            if (/upload|comment|file/.test(k)) return isFaMenu ? 'فایل‌ها و نظرات' : 'Files & comments';
+                            if (/contract|link/.test(k)) return isFaMenu ? 'پیوندها' : 'Links';
+                            return null;
+                        }
                         var menu = slot(more, 'menu');
-                        actions.slice(1).forEach(function (a) { appendAction(a, menu, 'menu'); });
+                        var lastGroup = null;
+                        actions.slice(1).forEach(function (a) {
+                            var g = groupOf(a);
+                            if (g && g !== lastGroup) { menu.appendChild(tpl('dg-menu-group', { text: g })); lastGroup = g; }
+                            appendAction(a, menu, 'menu');
+                        });
                         box.appendChild(more);
                     }
                 } else {
