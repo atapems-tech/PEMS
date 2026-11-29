@@ -1,0 +1,35 @@
+{
+  "kind": "action",
+  "key": "production-product-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "New production product",
+    "fa": "محصول تولیدی جدید"
+  },
+  "description": {
+    "en": "Create a new product in the Operations Product Catalog",
+    "fa": "تعریف محصول تولیدی جدید در کاتالوگ بهره‌برداری"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "operation.invoke",
+    "parameters": {
+      "model": "ProductionProduct",
+      "action": "Create",
+      "args": {
+        "code": "field:code",
+        "name": "field:name",
+        "grade": "field:grade",
+        "category": "field:category",
+        "defaultUnit": "field:defaultUnit",
+        "notes": "field:notes"
+      }
+    },
+    "success": {
+      "en": "The production product was created.",
+      "fa": "محصول تولیدی ایجاد شد."
+    },
+    "redirect": "/p/production-products"
+  }
+}

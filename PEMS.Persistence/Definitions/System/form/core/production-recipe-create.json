@@ -57,6 +57,15 @@
         }
       },
       {
+        "name": "productionProductId",
+        "label": {
+          "en": "Product (Operations catalog)",
+          "fa": "محصول تولیدی (بهره‌برداری)"
+        },
+        "kind": "select",
+        "optionsFrom": "production-product-choices"
+      },
+      {
         "name": "productCode",
         "label": {
           "en": "Product code",

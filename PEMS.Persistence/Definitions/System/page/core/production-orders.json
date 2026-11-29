@@ -126,6 +126,14 @@
               },
               {
                 "type": "link",
+                "href": "/p/production-products",
+                "text": {
+                  "en": "Products",
+                  "fa": "محصولات تولیدی"
+                }
+              },
+              {
+                "type": "link",
                 "href": "/p/production-recipes",
                 "text": {
                   "en": "Recipes & BOM",

@@ -1,0 +1,22 @@
+{
+  "kind": "data-source",
+  "key": "production-product-choices",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Production product choices",
+    "fa": "انتخاب محصول تولیدی"
+  },
+  "description": {
+    "en": "Dropdown choices of active operations-owned production products",
+    "fa": "لیست انتخاب محصولات تولیدی فعال بهره‌برداری"
+  },
+  "payload": {
+    "kind": "choices",
+    "provider": "operation",
+    "parameters": {
+      "model": "Production",
+      "action": "ProductChoices"
+    }
+  }
+}

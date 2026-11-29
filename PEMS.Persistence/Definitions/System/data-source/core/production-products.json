@@ -1,0 +1,26 @@
+{
+  "kind": "data-source",
+  "key": "production-products",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Production products",
+    "fa": "محصولات تولیدی (بهره‌برداری)"
+  },
+  "description": {
+    "en": "Operations-owned catalog of manufactured products",
+    "fa": "کاتالوگ محصولات تولیدی تعریف‌شده توسط بهره‌برداری"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "operation",
+    "parameters": {
+      "model": "Production",
+      "action": "Products",
+      "args": {
+        "search": "param:search",
+        "category": "param:category"
+      }
+    }
+  }
+}
