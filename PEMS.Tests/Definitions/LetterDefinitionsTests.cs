@@ -110,6 +110,10 @@ public sealed class LetterDefinitionsTests
         var charts = all.Where(x => (string?)x["component"] == "def:entity-chart").ToList();
         Assert.Equal(3, charts.Count);
         Assert.All(charts, chart => Assert.NotNull(chart["options"]?["emptyText"]));
+        Assert.All(charts, chart => Assert.NotNull(chart["options"]?["series"]?[0]?["name"]?["fa"]));
+
+        var slaSource = ReadDefinition("data-source", "letter-report-sla");
+        Assert.Equal("context:culture", (string?)slaSource["payload"]?["parameters"]?["args"]?["culture"]);
     }
 
     private static string[] Ids(JsonNode? region) =>

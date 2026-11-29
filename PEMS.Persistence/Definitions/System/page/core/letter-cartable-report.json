@@ -129,7 +129,7 @@
             "series": [
               {
                 "field": "count",
-                "name": "Letters",
+                "name": { "en": "Letters", "fa": "نامه‌ها" },
                 "color": "#2563eb"
               }
             ],
@@ -172,7 +172,7 @@
             "series": [
               {
                 "field": "count",
-                "name": "Received",
+                "name": { "en": "Received", "fa": "دریافت‌شده" },
                 "color": "#2563eb"
               }
             ],
@@ -215,7 +215,7 @@
             "series": [
               {
                 "field": "count",
-                "name": "Received",
+                "name": { "en": "Received", "fa": "دریافت‌شده" },
                 "color": "#0f766e"
               }
             ],

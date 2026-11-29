@@ -62,7 +62,7 @@ public interface ILetterPagesOperations
     Task<List<LetterBucketRow>> ReportDisciplinesAsync(string? from = null, string? to = null);
 
     [PEMS.Application.Common.PemsOperation("LetterPage", "ReportSla", "Correspondence.View")]
-    Task<List<LetterBucketRow>> ReportSlaAsync(string? from = null, string? to = null);
+    Task<List<LetterBucketRow>> ReportSlaAsync(string? from = null, string? to = null, string? culture = null);
 
     [PEMS.Application.Common.PemsOperation("LetterPage", "ReportSubordinates", "Correspondence.View")]
     Task<List<LetterSubordinateRow>> ReportSubordinatesAsync(string? from = null, string? to = null);

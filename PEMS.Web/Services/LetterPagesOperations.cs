@@ -99,10 +99,17 @@ public sealed class LetterPagesOperations(ILetterService letters, ILetterReferra
     public async Task<List<LetterBucketRow>> ReportMonthsAsync(string? from = null, string? to = null) => (await ReportDtoAsync(from, to)).ByMonth.Select(b => new LetterBucketRow(b.Label, b.Count)).ToList();
     public async Task<List<LetterBucketRow>> ReportDisciplinesAsync(string? from = null, string? to = null) => (await ReportDtoAsync(from, to)).ByDiscipline.Select(b => new LetterBucketRow(b.Label, b.Count)).ToList();
 
-    public async Task<List<LetterBucketRow>> ReportSlaAsync(string? from = null, string? to = null)
+    public async Task<List<LetterBucketRow>> ReportSlaAsync(string? from = null, string? to = null, string? culture = null)
     {
         var r = await ReportDtoAsync(from, to);
-        return [new("Answered on time", r.AnsweredOnTime), new("Answered late", r.AnsweredLate), new("Open and overdue", r.OpenOverdue), new("Open within the SLA", r.OpenWithinSla)];
+        var fa = string.Equals(culture, "fa", StringComparison.OrdinalIgnoreCase);
+        return
+        [
+            new(fa ? "پاسخ به‌موقع" : "Answered on time", r.AnsweredOnTime),
+            new(fa ? "پاسخ با تأخیر" : "Answered late", r.AnsweredLate),
+            new(fa ? "باز و عقب‌افتاده" : "Open and overdue", r.OpenOverdue),
+            new(fa ? "باز در محدوده SLA" : "Open within the SLA", r.OpenWithinSla)
+        ];
     }
 
     public async Task<List<LetterSubordinateRow>> ReportSubordinatesAsync(string? from = null, string? to = null)

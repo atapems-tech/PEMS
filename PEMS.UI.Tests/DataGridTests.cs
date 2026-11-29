@@ -151,6 +151,8 @@ public sealed class DataGridTests
         var css = Read("PEMS.UI", "wwwroot", "pems-grid.css");
         Assert.DoesNotMatch(@"(margin|padding|border)-(left|right)\s*:|(?<![\w-])(left|right)\s*:", css);
         Assert.DoesNotMatch("#[0-9a-fA-F]{3,8}\\b", css);   // theme tokens only
+        Assert.DoesNotContain(".pems-grid--single-row .pems-grid__scroller {\r\n    overflow: visible", css);
+        Assert.Contains("overflow-x: auto !important", css);
     }
 
     [Fact]
