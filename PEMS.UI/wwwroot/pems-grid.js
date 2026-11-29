@@ -35,7 +35,7 @@
         var stateKey = 'PemsGrid.state.' + root.id;
         var viewsKey = cfg.viewsKey ? 'PemsGrid.views.' + cfg.viewsKey : null;
 
-        var cols = cfg.columns.map(function (c) { return { key: c.key, actions: c.actions || [], header: c.header, type: c.type || 'text', width: c.width || 140, sortable: c.sortable !== false, filterable: c.filterable !== false, visible: !c.hidden, pinned: c.pinned || null, align: c.align || null, href: c.href || null }; });
+        var cols = cfg.columns.map(function (c) { return { key: c.key, actions: c.actions || [], header: c.header, type: c.type || 'text', width: c.width || 140, sortable: c.sortable !== false, filterable: c.filterable !== false, visible: !c.hidden, pinned: c.pinned || (c.type === 'actions' ? 'end' : null), align: c.align || null, href: c.href || null }; });
         var state = { sort: [], filters: {}, search: '', density: cfg.density || 'comfortable' };
         var pages = {};                 // page number -> rows
         var inflight = {};
@@ -57,6 +57,14 @@
         root.appendChild(shell);
         var scroller = slot(shell, 'scroller'), head = slot(shell, 'head'), filterRow = slot(shell, 'filters'), spacer = slot(shell, 'spacer'), rowsBox = slot(shell, 'rows');
         var statusEl = slot(shell, 'status'), panel = slot(shell, 'panel'), bulk = slot(shell, 'bulk'), searchEl = slot(shell, 'search');
+        var chipsEl = slot(shell, 'chips'), filtersBtn = slot(shell, 'filtersBtn'), pagerEl = slot(shell, 'pager'), pgInfo = slot(shell, 'pgInfo'), pgSize = slot(shell, 'pgSize'), prevBtn = slot(shell, 'prevBtn'), nextBtn = slot(shell, 'nextBtn');
+        if (pgSize) {
+            if (!pgSize.querySelector('option[value="' + cfg.pageSize + '"]')) {
+                pgSize.appendChild(tpl('dg-view-option', { option: { text: String(cfg.pageSize), attrs: { value: String(cfg.pageSize) } } }));
+            }
+            pgSize.value = String(cfg.pageSize);
+            pgSize.addEventListener('change', function () { cfg.pageSize = parseInt(pgSize.value, 10) || 50; reload(true); });
+        }
         var singleRow = cfg.pageSize === 1;
         if (singleRow) {
             root.classList.add('pems-grid--single-row');
@@ -225,6 +233,39 @@
             }
             var shown = failed ? T.error : total === null ? T.loading : total === 0 ? T.empty : fmt(T.rows, total);
             statusEl.textContent = shown;
+            // Auto-height for small tables (<= 8 rows) so sub-tables do not leave blank white space
+            var isSmall = !singleRow && total !== null && total <= 8;
+            root.classList.toggle('pems-grid--auto-height', isSmall);
+            if (isSmall) { scroller.style.maxBlockSize = 'none'; scroller.style.blockSize = 'auto'; }
+            else if (!singleRow) { scroller.style.maxBlockSize = cfg.height + 'px'; scroller.style.blockSize = cfg.height + 'px'; }
+            // Minimalist pagination footer
+            if (pagerEl) {
+                var totalPages = total ? Math.max(1, Math.ceil(total / cfg.pageSize)) : 1;
+                var curPage = Math.min(totalPages, Math.floor(Math.max(0, first) / cfg.pageSize) + 1);
+                pagerEl.hidden = singleRow || !total || total <= cfg.pageSize;
+                if (!pagerEl.hidden) {
+                    var isFaPg = (document.documentElement.lang || '').toLowerCase().indexOf('fa') === 0;
+                    pgInfo.textContent = curPage.toLocaleString(isFaPg ? 'fa-IR' : 'en') + ' / ' + totalPages.toLocaleString(isFaPg ? 'fa-IR' : 'en');
+                    prevBtn.disabled = curPage <= 1;
+                    nextBtn.disabled = curPage >= totalPages;
+                    pagerEl.dataset.curPage = String(curPage);
+                    pagerEl.dataset.totalPages = String(totalPages);
+                }
+            }
+            // Active filter count badge + removable filter chips
+            if (chipsEl && filtersBtn) {
+                var activeKeys = Object.keys(state.filters).filter(function (k) { return String(state.filters[k] || '').trim() !== ''; });
+                if (activeKeys.length > 0) filtersBtn.setAttribute('data-count', String(activeKeys.length));
+                else filtersBtn.removeAttribute('data-count');
+                chipsEl.hidden = activeKeys.length === 0;
+                chipsEl.textContent = '';
+                activeKeys.forEach(function (k) {
+                    var col = cols.filter(function (c) { return c.key === k; })[0];
+                    var chip = tpl('dg-chip', { text: (col ? col.header : k) + ': ' + state.filters[k], remove: { attrs: { 'aria-label': T.delete } } });
+                    slot(chip, 'remove').addEventListener('click', function () { delete state.filters[k]; reload(); });
+                    chipsEl.appendChild(chip);
+                });
+            }
             updateBulk();
             var all = head.querySelector('[data-slot="check"]');
             if (all) { var n = Object.keys(selection).length; all.checked = allMatching || (n > 0 && n >= Math.min(total || 0, Object.keys(pages).length * cfg.pageSize)); all.indeterminate = !allMatching && n > 0 && !all.checked; }
@@ -290,10 +331,22 @@
             pinCell(cell, c);
             return cell;
         }
+        function badgeTone(text) {
+            var s = text.toLowerCase();
+            if (/approved|issued|released|completed|closed|active|done|تایید|تأیید|صادر|تکمیل|بسته|فعال/.test(s)) return 'success';
+            if (/rejected|overdue|failed|cancel|critical|emergency|رد|معوق|عقب|ناموفق|لغو|بحرانی|اضطراری/.test(s)) return 'danger';
+            if (/pending|submitted|review|idc|hold|waiting|انتظار|بازبینی|تعلیق|معلق/.test(s)) return 'warning';
+            if (/draft|open|new|progress|assigned|پیش‌نویس|پیشنویس|باز|جدید|در حال/.test(s)) return 'info';
+            return '';
+        }
         function cellFor(c, item) {
             if (c.type === 'actions') return actionsCell(c, item);
             var v = item ? item[c.key] : null, cell;
-            if (item && c.type === 'badge' && v != null && v !== '') { cell = tpl('dg-cell-badge', { text: String(v) }); }
+            if (item && c.type === 'badge' && v != null && v !== '') {
+                cell = tpl('dg-cell-badge', { text: String(v) });
+                var tone = badgeTone(String(v));
+                if (tone) { var b = cell.querySelector('.badge'); if (b) b.classList.add('pems-grid__badge--' + tone); }
+            }
             else {
                 var isFa = (document.documentElement.lang || '').toLowerCase().indexOf('fa') === 0;
                 var text = '';
@@ -456,6 +509,14 @@
             else if (kind === 'columns' || kind === 'density' || kind === 'views') openPanel(kind);
             else if (kind === 'export') act.setAttribute('href', cfg.exportUrl + (cfg.exportUrl.indexOf('?') < 0 ? '?' : '&') + query(0).toString());
             else if (kind === 'clearSel') { clearSelection(); draw(); }
+            else if (kind === 'prevPage' || kind === 'nextPage') {
+                var ps = Math.max(1, cfg.pageSize || 50), rh = rowHeight();
+                var curPage = Math.max(1, Math.floor((scroller.scrollTop || 0) / (ps * rh)) + 1);
+                var totalPages = Math.max(1, Math.ceil((total || 0) / ps));
+                var nextP = kind === 'prevPage' ? Math.max(1, curPage - 1) : Math.min(totalPages, curPage + 1);
+                scroller.scrollTop = (nextP - 1) * ps * rh;
+                draw();
+            }
         });
         document.addEventListener('click', function (e) { if (!panel.hidden && !shell.contains(e.target)) panel.hidden = true; });
         var searchTimer;
