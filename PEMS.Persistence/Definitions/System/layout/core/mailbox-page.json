@@ -1,0 +1,54 @@
+{
+  "kind": "layout",
+  "key": "mailbox-page",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Mailbox page",
+    "fa": "صفحه کارتابل"
+  },
+  "description": {
+    "en": "A mailbox folder rail beside a record list",
+    "fa": "نوار پوشه‌های کارتابل در کنار فهرست رکوردها"
+  },
+  "payload": {
+    "root": {
+      "tag": "div",
+      "css": "lp-page",
+      "children": [
+        { "region": "messages" },
+        { "region": "header" },
+        {
+          "tag": "div",
+          "css": "row g-3",
+          "children": [
+            {
+              "tag": "aside",
+              "css": "col-lg-3",
+              "children": [
+                { "region": "side", "required": true }
+              ]
+            },
+            {
+              "tag": "div",
+              "css": "col-lg-9",
+              "children": [
+                {
+                  "tag": "section",
+                  "css": "lp-panel",
+                  "children": [
+                    { "region": "toolbar" },
+                    { "region": "kpis" },
+                    { "region": "filters" },
+                    { "region": "content", "required": true },
+                    { "region": "footer" }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

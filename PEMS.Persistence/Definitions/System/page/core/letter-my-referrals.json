@@ -24,6 +24,9 @@
             "url": "/d/letter-my-referrals",
             "idField": "id",
             "viewsKey": "letter-my-referrals",
+            "texts": {
+              "empty": { "en": "No letters have been referred to you", "fa": "نامه‌ای به شما ارجاع نشده است" }
+            },
             "columns": [
               {
                 "key": "subject",

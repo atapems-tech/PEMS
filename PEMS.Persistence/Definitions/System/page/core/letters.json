@@ -12,9 +12,37 @@
     "fa": "مکاتبات"
   },
   "payload": {
-    "layout": "list-page",
+    "layout": "mailbox-page",
     "route": "letters",
     "regions": {
+      "side": [
+        {
+          "id": "compose",
+          "component": "button",
+          "options": {
+            "label": { "en": "Compose", "fa": "ایجاد نامه" },
+            "tone": "primary",
+            "href": "/f/letter-compose?letterType=Outgoing"
+          }
+        },
+        {
+          "id": "folders",
+          "component": "side-panel-nav",
+          "options": {
+            "label": { "en": "Folders", "fa": "پوشه‌ها" },
+            "items": [
+              { "label": { "en": "Inbox", "fa": "صندوق ورودی" }, "href": "/p/letters?folder=Inbox" },
+              { "label": { "en": "Shared", "fa": "اشتراکی" }, "href": "/p/letters?folder=Shared" },
+              { "label": { "en": "Sent", "fa": "ارسال‌شده" }, "href": "/p/letters?folder=Sent" },
+              { "label": { "en": "Drafts", "fa": "پیش‌نویس" }, "href": "/p/letters?folder=Drafts" },
+              { "label": { "en": "Starred", "fa": "ستاره‌دار" }, "href": "/p/letters?folder=Starred" },
+              { "label": { "en": "Archive", "fa": "آرشیو" }, "href": "/p/letters?folder=Archive" },
+              { "label": { "en": "Trash", "fa": "سطل زباله" }, "href": "/p/letters?folder=Trash" },
+              { "label": { "en": "All", "fa": "همه" }, "href": "/p/letters?folder=All" }
+            ]
+          }
+        }
+      ],
       "content": [
         {
           "id": "actions",
@@ -526,6 +554,18 @@
             "url": "/d/letter-list?f.letterType={{params.letterType|url}}&f.letterNumber={{params.letterNumber|url}}&f.subject={{params.subject|url}}&f.sender={{params.sender|url}}&f.receiver={{params.receiver|url}}&f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.status={{params.status|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}&f.starred={{params.starred|url}}&f.priority={{params.priority|url}}&f.hasAttachments={{params.hasAttachments|url}}&f.hasReferrals={{params.hasReferrals|url}}&f.overdueReferral={{params.overdueReferral|url}}&f.overdueResponse={{params.overdueResponse|url}}&f.unread={{params.unread|url}}&f.q={{params.q|url}}&f.folder={{params.folder|url}}&f.tagId={{params.tagId|url}}&f.confidentiality={{params.confidentiality|url}}",
             "idField": "id",
             "viewsKey": "letters",
+            "selectable": true,
+            "bulkActions": [
+              {
+                "key": "archive",
+                "label": { "en": "Archive", "fa": "آرشیو" },
+                "url": "/a/letter-bulk",
+                "confirm": { "en": "Archive the selected letters?", "fa": "نامه‌های انتخاب‌شده آرشیو شوند؟" }
+              }
+            ],
+            "texts": {
+              "empty": { "en": "No letters in this folder", "fa": "نامه‌ای در این پوشه وجود ندارد" }
+            },
             "columns": [
               {
                 "key": "subject",

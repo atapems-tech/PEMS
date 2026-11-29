@@ -170,6 +170,14 @@ public sealed class FormEngineTests
     }
 
     [Fact]
+    public void A_remote_search_source_supports_single_and_multiple_selects_only()
+    {
+        Assert.Empty(Codes(Form(F("one", FieldKind.Select) with { SearchSource = "Employee" })));
+        Assert.Empty(Codes(Form(F("many", FieldKind.MultiSelect) with { SearchSource = "Employee" })));
+        Assert.Contains("overlap@/fields/0/searchSource", Codes(Form(F("bad") with { SearchSource = "Employee" })));
+    }
+
+    [Fact]
     public void A_form_without_fields_is_valid_only_when_it_has_an_action()
     {
         var kind = new FormDefinitionKind();
