@@ -555,6 +555,42 @@
               }
             ]
           }
+        },
+        {
+          "id": "h-variance",
+          "component": "content-blocks",
+          "options": {
+            "id": "h-variance",
+            "blocks": [
+              {
+                "type": "heading",
+                "text": {
+                  "en": "Planned vs. actual variance",
+                  "fa": "واریانس مصرف برنامه در برابر واقعی"
+                },
+                "level": 3
+              }
+            ]
+          }
+        },
+        {
+          "id": "variance",
+          "component": "data-grid",
+          "options": {
+            "id": "variance",
+            "url": "/d/production-run-variance?f.id={{params.id|url}}",
+            "idField": "materialCode",
+            "columns": [
+              { "key": "materialCode", "header": { "en": "Material", "fa": "کد ماده" }, "width": 130 },
+              { "key": "materialName", "header": { "en": "Name", "fa": "نام ماده" }, "width": 200 },
+              { "key": "unit", "header": { "en": "Unit", "fa": "واحد" }, "width": 70 },
+              { "key": "plannedGrossQuantity", "header": { "en": "Planned", "fa": "برنامه‌ریزی‌شده" }, "width": 120, "type": "number" },
+              { "key": "actualInputQuantity", "header": { "en": "Actual", "fa": "واقعی" }, "width": 120, "type": "number" },
+              { "key": "varianceQuantity", "header": { "en": "Variance", "fa": "اختلاف" }, "width": 110, "type": "number" },
+              { "key": "variancePercent", "header": { "en": "Var %", "fa": "درصد اختلاف" }, "width": 100, "type": "number" },
+              { "key": "status", "header": { "en": "Status", "fa": "وضعیت" }, "width": 110 }
+            ]
+          }
         }
       ]
     },

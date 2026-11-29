@@ -123,6 +123,14 @@
                   "en": "Dashboard",
                   "fa": "داشبورد"
                 }
+              },
+              {
+                "type": "link",
+                "href": "/p/production-recipes",
+                "text": {
+                  "en": "Recipes & BOM",
+                  "fa": "فرمول‌ها و BOM"
+                }
               }
             ]
           }
