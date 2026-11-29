@@ -1,0 +1,38 @@
+{
+  "kind": "action",
+  "key": "production-recipe-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "New production recipe",
+    "fa": "فرمول تولید جدید"
+  },
+  "description": {
+    "en": "Create a new production recipe / BOM",
+    "fa": "ایجاد فرمول تولید / BOM جدید"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "operation.invoke",
+    "parameters": {
+      "model": "ProductionRecipe",
+      "action": "Create",
+      "args": {
+        "code": "field:code",
+        "name": "field:name",
+        "productCode": "field:productCode",
+        "productName": "field:productName",
+        "versionNumber": "field:versionNumber",
+        "manufacturingMode": "field:manufacturingMode",
+        "baseOutputQuantity": "field:baseOutputQuantity",
+        "baseOutputUnit": "field:baseOutputUnit",
+        "notes": "field:notes"
+      }
+    },
+    "success": {
+      "en": "The production recipe was created.",
+      "fa": "فرمول تولید ایجاد شد."
+    },
+    "redirect": "/p/production-recipes"
+  }
+}

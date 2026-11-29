@@ -13,6 +13,9 @@ public sealed record ProductionLossRow(int Id, decimal Quantity, string Uom, str
 public sealed record ProductionEventRow(int Id, string EventType, DateTime EventDate, string Employee, string Details);
 public sealed record ProductionBatchRow(int ProductionBatchId, string BatchNumber, int ProductionOrderId, string OrderNumber, int ProductionRunId, string RunNumber, string Material, decimal Quantity, string Uom, DateTime ProducedDate, string QualityStatus,
     string QualityStatusReason, DateTime? QualityStatusChangedDate, string QualityStatusChangedBy, string Notes);
+public sealed record ProductionRecipeRow(int ProductionRecipeId, string Code, string Name, string ProductCode, string ProductName, int VersionNumber, string ManufacturingMode, decimal BaseOutputQuantity, string BaseOutputUnit, string Status, int ItemCount, bool IsActive);
+public sealed record ProductionRecipeHeadRow(int ProductionRecipeId, string Code, string Name, string ProductCode, string ProductName, int VersionNumber, string ManufacturingMode, decimal BaseOutputQuantity, string BaseOutputUnit, string Status, string Notes, bool IsActive, DateTime CreatedDate);
+public sealed record ProductionRecipeItemRow(int ProductionRecipeItemId, int ProductionRecipeId, int Sequence, string ComponentCode, string ComponentName, string ItemType, decimal QuantityPerBaseOutput, string Unit, decimal ScrapAllowancePercent, bool IsCritical, string Notes);
 
 /// <summary>
 /// The production screens (SCRUM-737, 738, 739) as read operations: the dashboard (counts, active orders, recent batches and losses), the order list and details with its runs, the run details (inputs, outputs, losses, events,
@@ -82,4 +85,23 @@ public interface IProductionOperations
 
     [PEMS.Application.Common.PemsOperation("Production", "LossCategoryChoices", "Production.View")]
     Task<List<ReportChoiceRow>> LossCategoryChoicesAsync();
+
+    [PEMS.Application.Common.PemsOperation("Production", "Recipes", "Production.View")]
+    Task<List<ProductionRecipeRow>> RecipesAsync(string? search = null, string? mode = null);
+
+    [PEMS.Application.Common.PemsOperation("Production", "RecipeHead", "Production.View")]
+    Task<List<ProductionRecipeHeadRow>> RecipeHeadAsync(int id);
+
+    [PEMS.Application.Common.PemsOperation("Production", "RecipeItems", "Production.View")]
+    Task<List<ProductionRecipeItemRow>> RecipeItemsAsync(int id);
+
+    [PEMS.Application.Common.PemsOperation("ProductionRecipe", "Create", "Production.Create")]
+    Task<(bool Success, string? Error, int? ProductionRecipeId)> CreateRecipeAsync(
+        string code, string name, string? productCode, string? productName, int? versionNumber,
+        string? manufacturingMode, decimal baseOutputQuantity, string? baseOutputUnit, string? notes);
+
+    [PEMS.Application.Common.PemsOperation("ProductionRecipe", "AddItem", "Production.Edit")]
+    Task<(bool Success, string? Error, int? ProductionRecipeItemId)> AddRecipeItemAsync(
+        int productionRecipeId, int sequence, string componentCode, string componentName, string? itemType,
+        decimal quantityPerBaseOutput, string? unit, decimal scrapAllowancePercent, bool isCritical, string? notes);
 }

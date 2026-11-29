@@ -1,0 +1,136 @@
+{
+  "kind": "form",
+  "key": "production-recipe-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "New production recipe",
+    "fa": "فرمول تولید جدید"
+  },
+  "description": {
+    "en": "Create a new production recipe or bill of materials",
+    "fa": "ایجاد فرمول تولید یا لیست مواد (BOM) جدید"
+  },
+  "payload": {
+    "id": "production-recipe-create",
+    "title": {
+      "en": "New production recipe",
+      "fa": "فرمول تولید جدید"
+    },
+    "submitLabel": {
+      "en": "Create",
+      "fa": "ایجاد"
+    },
+    "actionKey": "production-recipe-create",
+    "columns": 2,
+    "fields": [
+      {
+        "name": "code",
+        "label": {
+          "en": "Recipe code",
+          "fa": "کد فرمول"
+        },
+        "kind": "text",
+        "required": true,
+        "maxLength": 64,
+        "messages": {
+          "required": {
+            "en": "This field is required.",
+            "fa": "این فیلد الزامی است."
+          }
+        }
+      },
+      {
+        "name": "name",
+        "label": {
+          "en": "Recipe name",
+          "fa": "نام فرمول"
+        },
+        "kind": "text",
+        "required": true,
+        "maxLength": 200,
+        "messages": {
+          "required": {
+            "en": "This field is required.",
+            "fa": "این فیلد الزامی است."
+          }
+        }
+      },
+      {
+        "name": "productCode",
+        "label": {
+          "en": "Product code",
+          "fa": "کد محصول"
+        },
+        "kind": "text",
+        "maxLength": 64
+      },
+      {
+        "name": "productName",
+        "label": {
+          "en": "Product name",
+          "fa": "نام محصول"
+        },
+        "kind": "text",
+        "maxLength": 200
+      },
+      {
+        "name": "versionNumber",
+        "label": {
+          "en": "Version",
+          "fa": "نسخه"
+        },
+        "kind": "number",
+        "defaultValue": "1"
+      },
+      {
+        "name": "manufacturingMode",
+        "label": {
+          "en": "Manufacturing mode",
+          "fa": "حالت تولید"
+        },
+        "kind": "select",
+        "options": [
+          { "value": "Hybrid", "label": { "en": "Hybrid", "fa": "ترکیبی (Hybrid)" } },
+          { "value": "Process", "label": { "en": "Process / Batch", "fa": "فرآیندی / بچ (Process)" } },
+          { "value": "Discrete", "label": { "en": "Discrete", "fa": "گسسته (Discrete)" } }
+        ]
+      },
+      {
+        "name": "baseOutputQuantity",
+        "label": {
+          "en": "Base output quantity",
+          "fa": "مقدار پایه خروجی"
+        },
+        "kind": "number",
+        "required": true,
+        "defaultValue": "1",
+        "messages": {
+          "required": {
+            "en": "This field is required.",
+            "fa": "این فیلد الزامی است."
+          }
+        }
+      },
+      {
+        "name": "baseOutputUnit",
+        "label": {
+          "en": "Base unit",
+          "fa": "واحد پایه"
+        },
+        "kind": "text",
+        "defaultValue": "EA",
+        "maxLength": 24
+      },
+      {
+        "name": "notes",
+        "label": {
+          "en": "Notes",
+          "fa": "یادداشت"
+        },
+        "kind": "text",
+        "maxLength": 1000
+      }
+    ]
+  }
+}
