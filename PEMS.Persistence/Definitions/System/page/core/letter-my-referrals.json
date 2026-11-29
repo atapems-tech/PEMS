@@ -25,16 +25,32 @@
             "idField": "id",
             "viewsKey": "letter-my-referrals",
             "texts": {
-              "empty": { "en": "No letters have been referred to you", "fa": "نامه‌ای به شما ارجاع نشده است" }
+              "search": { "en": "Search", "fa": "جستجو" },
+              "columns": { "en": "Columns", "fa": "ستون‌ها" },
+              "density": { "en": "Density", "fa": "تراکم" },
+              "compact": { "en": "Compact", "fa": "فشرده" },
+              "comfortable": { "en": "Comfortable", "fa": "راحت" },
+              "export": { "en": "Export", "fa": "خروجی" },
+              "views": { "en": "Views", "fa": "نماها" },
+              "saveView": { "en": "Save view", "fa": "ذخیره نما" },
+              "viewName": { "en": "View name", "fa": "نام نما" },
+              "loading": { "en": "Loading", "fa": "در حال بارگذاری" },
+              "empty": { "en": "No letters have been referred to you", "fa": "نامه‌ای به شما ارجاع نشده است" },
+              "error": { "en": "Could not load", "fa": "بارگذاری نشد" },
+              "rows": { "en": "{0} rows", "fa": "{0} ردیف" },
+              "selected": { "en": "{0} selected", "fa": "{0} انتخاب شد" },
+              "selectAllMatching": { "en": "Select all {0}", "fa": "انتخاب همه {0}" },
+              "clearSelection": { "en": "Clear", "fa": "پاک کردن" },
+              "filter": { "en": "Filter", "fa": "فیلتر" },
+              "delete": { "en": "Delete", "fa": "حذف" }
             },
             "columns": [
               {
-                "key": "subject",
-                "width": 360,
-                "href": "/Letter/Details/{id}",
+                "key": "type",
+                "width": 90,
                 "header": {
-                  "en": "Subject",
-                  "fa": "موضوع"
+                  "en": "Type",
+                  "fa": "نوع"
                 }
               },
               {
@@ -46,35 +62,12 @@
                 }
               },
               {
-                "key": "type",
-                "width": 90,
+                "key": "subject",
+                "width": 360,
+                "href": "/Letter/Details/{id}",
                 "header": {
-                  "en": "Type",
-                  "fa": "نوع"
-                }
-              },
-              {
-                "key": "senderReceiver",
-                "width": 180,
-                "header": {
-                  "en": "Sender Receiver",
-                  "fa": "فرستنده / گیرنده"
-                }
-              },
-              {
-                "key": "status",
-                "width": 110,
-                "header": {
-                  "en": "Status",
-                  "fa": "وضعیت"
-                }
-              },
-              {
-                "key": "priority",
-                "width": 90,
-                "header": {
-                  "en": "Priority",
-                  "fa": "اولویت"
+                  "en": "Subject",
+                  "fa": "موضوع"
                 }
               },
               {
@@ -84,6 +77,14 @@
                 "header": {
                   "en": "Date",
                   "fa": "تاریخ"
+                }
+              },
+              {
+                "key": "status",
+                "width": 110,
+                "header": {
+                  "en": "Status",
+                  "fa": "وضعیت"
                 }
               },
               {

@@ -13,10 +13,29 @@ public sealed class LetterDefinitionsTests
 
         Assert.Equal("mailbox-page", (string?)payload["layout"]);
         Assert.Contains(regions["side"]!.AsArray(), x => (string?)x!["component"] == "side-panel-nav");
+        Assert.Equal(["actions"], Ids(regions["toolbar"]));
+        Assert.Equal(["letter-counts"], Ids(regions["kpis"]));
+        Assert.Equal(["letters-filters"], Ids(regions["filters"]));
+        Assert.Equal(["exports"], Ids(regions["footer"]));
         var list = regions["content"]!.AsArray().Select(x => x!.AsObject()).Single(x => (string?)x["id"] == "list");
         Assert.True((bool?)list["options"]?["selectable"]);
         Assert.Equal("archive", (string?)list["options"]?["bulkActions"]?[0]?["key"]);
         Assert.NotNull(list["options"]?["texts"]?["empty"]);
+        Assert.Contains("f.view=", (string?)list["options"]?["url"]);
+
+        var links = regions["toolbar"]![0]!["options"]!["blocks"]!.AsArray().Select(x => (string?)x!["href"]).ToList();
+        Assert.Contains(links, x => x!.Contains("view=flat", StringComparison.Ordinal));
+        Assert.Contains(links, x => x!.Contains("view=thread", StringComparison.Ordinal));
+        Assert.DoesNotContain(links, x => x == "/p/letters?folder=Inbox");
+    }
+
+    [Fact]
+    public void My_referrals_preserves_the_reference_column_contract()
+    {
+        var list = ReadPage("letter-my-referrals")["payload"]!["regions"]!["content"]![0]!["options"]!.AsObject();
+        var columns = list["columns"]!.AsArray().Select(x => (string)x!["key"]!).ToArray();
+        Assert.Equal(["type", "number", "subject", "date", "status", "_actions"], columns);
+        Assert.NotNull(list["texts"]?["empty"]);
     }
 
     [Fact]
@@ -31,6 +50,33 @@ public sealed class LetterDefinitionsTests
             Assert.Equal("Employee", (string?)field["searchSource"]);
             Assert.Null(field["optionsFrom"]);
         }
+    }
+
+    [Fact]
+    public void Compose_uses_reusable_sections_and_a_sticky_action_bar()
+    {
+        var payload = ReadDefinition("form", "letter-compose")["payload"]!.AsObject();
+        Assert.True((bool?)payload["stickyActions"]);
+        Assert.Equal("/p/letters?folder=Drafts", (string?)payload["cancelUrl"]);
+        Assert.NotNull(payload["cancelLabel"]?["en"]);
+        Assert.Equal(["draft", "preview"], payload["submitActions"]!.AsArray().Select(x => (string?)x!["key"]));
+        Assert.Equal(["sender", "recipients", "message", "details", "workflow"], payload["sections"]!.AsArray().Select(x => (string?)x!["key"]));
+
+        var sectionFields = payload["sections"]!.AsArray().SelectMany(x => x!["fields"]!.AsArray()).Select(x => (string?)x).ToList();
+        Assert.Contains("senderName", sectionFields);
+        Assert.Contains("toEmployeeIds", sectionFields);
+        Assert.Contains("subject", sectionFields);
+        Assert.Contains("letterType", sectionFields);
+        Assert.Contains("approvalRequired", sectionFields);
+        Assert.Equal(sectionFields.Count, sectionFields.Distinct(StringComparer.Ordinal).Count());
+
+        var preview = ReadDefinition("action", "letter-compose-preview")["payload"]!.AsObject();
+        Assert.Equal("Save", (string?)preview["parameters"]?["action"]);
+        Assert.Equal("/x/letter-pdf?id={result}", (string?)preview["redirect"]);
+
+        var templateList = ReadPage("letter-templates")["payload"]!["regions"]!["content"]![1]!["options"]!["columns"]!.AsArray()
+            .Select(x => x!.AsObject()).Single(x => (string?)x["key"] == "_actions");
+        Assert.Contains(templateList["actions"]!.AsArray(), x => (string?)x!["url"] == "/f/letter-compose?templateId={id}");
     }
 
     [Fact]
@@ -54,7 +100,8 @@ public sealed class LetterDefinitionsTests
         Assert.Contains(tiles, x => (string?)x["key"] == "avgReferralDays");
 
         Assert.Equal(["back", "letter-report-filters"], Ids(regions["header"]));
-        Assert.Equal(["h-sla", "sla", "h-month", "months"], Ids(regions["main"]));
+        Assert.Equal(["h-sla", "sla"], Ids(regions["main"]));
+        Assert.Equal(["h-month", "months"], Ids(regions["middle"]));
         Assert.Equal(["h-disc", "disciplines"], Ids(regions["side"]));
         Assert.Equal(["h-sub", "subordinates"], Ids(regions["footer"]));
 

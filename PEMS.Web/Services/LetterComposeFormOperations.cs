@@ -114,7 +114,8 @@ public sealed class LetterComposeFormOperations(ILetterComposeService compose, I
 
         return [new LetterComposeFormRow(input.LetterId, input.RowVersion is null ? "" : Convert.ToBase64String(input.RowVersion), input.ParentLetterId, input.IsReferral ? "true" : "false", input.LetterType, input.Category ?? "", input.Subject, input.Body ?? "",
             input.Priority, input.ConfidentialityLevel, input.LetterDate, input.ReferenceNumber ?? "", input.ProjectId, input.DisciplineId, input.RelatedDepartmentId, input.SenderDepartmentId, Join(input.ToEmployeeIds), Join(input.CcEmployeeIds),
-            Join(input.BccEmployeeIds), input.ExternalReceiver ?? "", input.CorrespondentPartyId, input.ResponseRequired ? "true" : "false", input.ResponseDueDate, input.ApprovalRequired ? "true" : "false", Join(input.ApproverUserIds), input.ManualNumber ?? "")];
+            Join(input.BccEmployeeIds), input.ExternalReceiver ?? "", input.CorrespondentPartyId, input.ResponseRequired ? "true" : "false", input.ResponseDueDate, input.ApprovalRequired ? "true" : "false", Join(input.ApproverUserIds), input.ManualNumber ?? "",
+            sender.FullName, sender.Title ?? "", sender.DepartmentName ?? "")];
     }
 
     private static LetterComposeInput InputOf(int? letterId, string? rowVersion, int? parentLetterId, string? isReferral, string? letterType, string? category, string? subject, string? body, string? priority,

@@ -26,6 +26,21 @@ public sealed record FormDefinition
     public FormLoad? Load { get; init; }
     /// <summary>More submit buttons besides the main one (SCRUM-840: save the draft, submit for approval): each runs its own action with the same values; the post names the chosen button in <c>__submit</c>.</summary>
     public IReadOnlyList<FormSubmitAction>? SubmitActions { get; init; }
+    /// <summary>Optional reusable titled panels. Each field name may occur in one panel; unnamed fields render before the panels.</summary>
+    public IReadOnlyList<FormSectionDefinition>? Sections { get; init; }
+    /// <summary>Keeps the form actions visible at the viewport edge on long forms.</summary>
+    public bool StickyActions { get; init; }
+    /// <summary>An optional safe local link beside submit actions (for example, back to a list).</summary>
+    public string? CancelUrl { get; init; }
+    public TranslatableText? CancelLabel { get; init; }
+}
+
+public sealed record FormSectionDefinition
+{
+    public required string Key { get; init; }
+    public required TranslatableText Title { get; init; }
+    public TranslatableText? Description { get; init; }
+    public required IReadOnlyList<string> Fields { get; init; }
 }
 
 /// <summary>

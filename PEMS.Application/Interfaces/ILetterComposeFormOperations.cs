@@ -3,7 +3,8 @@ namespace PEMS.Application.Interfaces;
 /// <summary>SCRUM-840: the starting values of the compose form: one flat row (the lists of employees and approvers are comma separated ids), read for a new letter, a draft (id), a reply (replyTo), a referral (referTo) or a template (templateId).</summary>
 public sealed record LetterComposeFormRow(int? LetterId, string RowVersion, int? ParentLetterId, string IsReferral, string LetterType, string Category, string Subject, string Body, string Priority, string ConfidentialityLevel,
     DateTime LetterDate, string ReferenceNumber, int? ProjectId, int? DisciplineId, int? RelatedDepartmentId, int? SenderDepartmentId, string ToEmployeeIds, string CcEmployeeIds, string BccEmployeeIds,
-    string ExternalReceiver, int? CorrespondentPartyId, string ResponseRequired, DateTime? ResponseDueDate, string ApprovalRequired, string ApproverUserIds, string ManualNumber);
+    string ExternalReceiver, int? CorrespondentPartyId, string ResponseRequired, DateTime? ResponseDueDate, string ApprovalRequired, string ApproverUserIds, string ManualNumber,
+    string SenderName, string SenderTitle, string SenderDepartment);
 
 /// <summary>The answer of a compose command: NewId is the letter id (for the redirect); Error is the translated refusal (all the errors of the check, one per line).</summary>
 public sealed record LetterComposeCommandResult(bool Success, string? Error, int NewId);

@@ -13,15 +13,66 @@
             @foreach (var e in State.FormErrors) { <div>@Locale.Text(e)</div> }
         </div>
     }
-    @if (Definition.Columns > 1) { <div class="pems-form__grid">@Fields</div> } else { @Fields }
-    <PemsButton Options="@(new ButtonOptions { Label = Definition.SubmitLabel, Type = "submit" })" />
-    @foreach (var other in Definition.SubmitActions ?? [])
+    @if (HasSections)
     {
-        <PemsButton Options="@(new ButtonOptions { Label = other.Label, Type = "submit", Name = "__submit", Value = other.Key, Outline = true, CssClass = "ms-2" })" />
+        @UnsectionedFields
+        @foreach (var section in Definition.Sections ?? [])
+        {
+            <PemsFormSection Options="@(new FormSectionOptions { Title = section.Title, Description = section.Description, Fields = SectionFields(section), Columns = Definition.Columns })" State="State" />
+        }
+    }
+    else
+    {
+        @LegacyFields
+    }
+    @if (Definition.StickyActions || Definition.CancelUrl is not null)
+    {
+        <div class="@(Definition.StickyActions ? "pems-actionbar pems-actionbar--sticky" : "pems-actionbar")" role="group">
+        @if (Definition.CancelUrl is not null && Definition.CancelLabel is not null)
+        {
+            <PemsButton Options="@(new ButtonOptions { Label = Definition.CancelLabel, Href = Definition.CancelUrl, Tone = Tone.Neutral, Outline = true })" />
+        }
+        @foreach (var other in Definition.SubmitActions ?? [])
+        {
+            <PemsButton Options="@(new ButtonOptions { Label = other.Label, Type = "submit", Name = "__submit", Value = other.Key, Outline = true })" />
+        }
+        <PemsButton Options="@(new ButtonOptions { Label = Definition.SubmitLabel, Type = "submit" })" />
+        </div>
+    }
+    else
+    {
+        <PemsButton Options="@(new ButtonOptions { Label = Definition.SubmitLabel, Type = "submit" })" />
+        @foreach (var other in Definition.SubmitActions ?? [])
+        {
+            <PemsButton Options="@(new ButtonOptions { Label = other.Label, Type = "submit", Name = "__submit", Value = other.Key, Outline = true, CssClass = "ms-2" })" />
+        }
     }
 </form>
 @code {
-    private RenderFragment Fields => @<text>
+    private bool HasSections => Definition.Sections is { Count: > 0 };
+    private HashSet<string> Sectioned => (Definition.Sections ?? []).SelectMany(x => x.Fields).ToHashSet(StringComparer.Ordinal);
+    private IReadOnlyList<FieldDescriptor> SectionFields(FormSectionDefinition section)
+        => section.Fields.Select(name => Definition.Fields.First(f => f.Name == name)).ToList();
+    private RenderFragment UnsectionedFields => @<text>
+    @{ var fields = Definition.Fields.Where(f => !Sectioned.Contains(f.Name)).ToList(); }
+    @if (fields.Count > 0)
+    {
+        <div class="@(Definition.Columns > 1 ? "pems-form__grid" : null)">
+        @foreach (var f in fields)
+        {
+            <div class="@(f.Span is > 1 ? "pems-form__cell pems-form__cell--span" : "pems-form__cell")" data-field="@f.Name" hidden="@State.Hidden.Contains(f.Name)">
+                <PemsField Descriptor="f" Value="@State.ValueOf(f.Name)" Error="@State.ErrorOf(f.Name)" />
+            </div>
+        }
+        </div>
+    }
+    </text>;
+
+    private RenderFragment LegacyFields => @<text>
+    @if (Definition.Columns > 1) { <div class="pems-form__grid">@LegacyFieldItems</div> } else { @LegacyFieldItems }
+    </text>;
+
+    private RenderFragment LegacyFieldItems => @<text>
     @foreach (var f in Definition.Fields)
     {
         @if (Definition.Columns > 1 || !string.IsNullOrEmpty(f.Visible) || f.Span is > 1)

@@ -41,6 +41,27 @@ public sealed class FormEngineRenderTests
     }
 
     [Fact]
+    public void Sections_group_fields_and_the_sticky_action_bar_keeps_cancel_and_submit_actions()
+    {
+        var def = Form(2, F("hidden") with { Hidden = true }, F("a"), F("b") with { Span = 2 }) with
+        {
+            Sections = [new() { Key = "main", Title = T("Main", "اصلی"), Fields = ["a", "b"] }],
+            StickyActions = true,
+            CancelUrl = "/p/list",
+            CancelLabel = T("Cancel", "انصراف"),
+            SubmitActions = [new() { Key = "draft", Label = T("Save draft", "ذخیره پیش‌نویس"), ActionKey = "save-draft" }]
+        };
+
+        var html = Render(def);
+        Assert.Contains("<fieldset class=\"pems-form-section\">", html);
+        Assert.Contains("<legend class=\"pems-form-section__title\">Main</legend>", html);
+        Assert.Contains("pems-actionbar pems-actionbar--sticky", html);
+        Assert.Contains("href=\"/p/list\"", html);
+        Assert.Contains("name=\"__submit\" value=\"draft\"", html);
+        Assert.Contains("data-field=\"hidden\"", html);
+    }
+
+    [Fact]
     public void A_field_with_a_visible_condition_is_a_cell_and_is_hidden_while_the_condition_is_false()
     {
         var def = Form(1, F("a"), F("b") with { Visible = "values.a == 'x'" });

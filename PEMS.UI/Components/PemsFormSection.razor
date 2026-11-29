@@ -7,9 +7,32 @@
     {
         <p class="pems-form-section__text">@Locale.Text(Options.Description)</p>
     }
-    @foreach (var f in Options.Fields)
+    @if (Options.Columns > 1)
     {
-        <PemsField Descriptor="f" Value="@State.ValueOf(f.Name)" Error="@State.ErrorOf(f.Name)" />
+        <div class="pems-form__grid">
+        @foreach (var f in Options.Fields)
+        {
+            <div class="@(f.Span is > 1 ? "pems-form__cell pems-form__cell--span" : "pems-form__cell")" data-field="@f.Name" hidden="@State.Hidden.Contains(f.Name)">
+                <PemsField Descriptor="f" Value="@State.ValueOf(f.Name)" Error="@State.ErrorOf(f.Name)" />
+            </div>
+        }
+        </div>
+    }
+    else
+    {
+        @foreach (var f in Options.Fields)
+        {
+            @if (!string.IsNullOrEmpty(f.Visible) || f.Span is > 1)
+            {
+                <div class="@(f.Span is > 1 ? "pems-form__cell pems-form__cell--span" : "pems-form__cell")" data-field="@f.Name" hidden="@State.Hidden.Contains(f.Name)">
+                    <PemsField Descriptor="f" Value="@State.ValueOf(f.Name)" Error="@State.ErrorOf(f.Name)" />
+                </div>
+            }
+            else
+            {
+                <PemsField Descriptor="f" Value="@State.ValueOf(f.Name)" Error="@State.ErrorOf(f.Name)" />
+            }
+        }
     }
 </fieldset>
 @code {

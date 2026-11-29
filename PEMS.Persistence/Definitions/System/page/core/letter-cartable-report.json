@@ -143,7 +143,9 @@
               "fa": "SLA پاسخ"
             }
           }
-        },
+        }
+      ],
+      "middle": [
         {
           "id": "h-month",
           "component": "content-blocks",

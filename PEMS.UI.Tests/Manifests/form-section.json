@@ -486,6 +486,13 @@
               ],
               "additionalProperties": false
             }
+          },
+          "columns": {
+            "type": [
+              "string",
+              "integer"
+            ],
+            "pattern": "^-?(?:0|[1-9]\\d*)$"
           }
         },
         "required": [

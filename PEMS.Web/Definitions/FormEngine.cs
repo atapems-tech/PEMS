@@ -257,6 +257,17 @@ public static class FormEngine
         Rules(form.Rules, "/rules");
         Text(form.Title, "/title");
         Text(form.SubmitLabel, "/submitLabel");
+        Text(form.CancelLabel, "/cancelLabel");
+        if (form.CancelUrl is { } cancel && (!cancel.StartsWith('/') || cancel.StartsWith("//", StringComparison.Ordinal))) errors.Add(new("/cancelUrl", "pattern", "Def_Err_Pattern", "cancelUrl is a local path."));
+        var sectioned = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var (section, i) in (form.Sections ?? []).Select((x, i) => (x, i)))
+        {
+            Text(section.Title, $"/sections/{i}/title"); Text(section.Description, $"/sections/{i}/description");
+            if (!Regex.IsMatch(section.Key ?? "", "^[a-z][a-z0-9-]{0,40}$")) errors.Add(new($"/sections/{i}/key", "pattern", "Def_Err_Pattern", "A section key uses lowercase letters, digits and hyphens."));
+            foreach (var field in section.Fields)
+                if (!names.Contains(field)) errors.Add(new($"/sections/{i}/fields", "unknown-field", "Def_Err_UnknownField", $"The form has no field '{field}'."));
+                else if (!sectioned.Add(field)) errors.Add(new($"/sections/{i}/fields", "duplicate", "Def_Err_FormFieldDuplicate", $"The field '{field}' occurs in more than one section."));
+        }
         return errors;
     }
 }
