@@ -57,7 +57,8 @@
         root.appendChild(shell);
         var scroller = slot(shell, 'scroller'), head = slot(shell, 'head'), filterRow = slot(shell, 'filters'), spacer = slot(shell, 'spacer'), rowsBox = slot(shell, 'rows');
         var statusEl = slot(shell, 'status'), panel = slot(shell, 'panel'), bulk = slot(shell, 'bulk'), searchEl = slot(shell, 'search');
-        var chipsEl = slot(shell, 'chips'), filtersBtn = slot(shell, 'filtersBtn'), pagerEl = slot(shell, 'pager'), pgInfo = slot(shell, 'pgInfo'), pgSize = slot(shell, 'pgSize'), prevBtn = slot(shell, 'prevBtn'), nextBtn = slot(shell, 'nextBtn');
+        var chipsEl = slot(shell, 'chips'), filtersBtn = slot(shell, 'filtersBtn'), pageFiltersBtn = slot(shell, 'pageFiltersBtn'), pagerEl = slot(shell, 'pager'), pgInfo = slot(shell, 'pgInfo'), pgSize = slot(shell, 'pgSize'), prevBtn = slot(shell, 'prevBtn'), nextBtn = slot(shell, 'nextBtn');
+        var dockedPageFilters = null;
         if (pgSize) {
             if (!pgSize.querySelector('option[value="' + cfg.pageSize + '"]')) {
                 pgSize.appendChild(tpl('dg-view-option', { option: { text: String(cfg.pageSize), attrs: { value: String(cfg.pageSize) } } }));
@@ -73,6 +74,33 @@
         } else {
             scroller.style.maxBlockSize = cfg.height + 'px';
             scroller.style.blockSize = cfg.height + 'px';
+            // Generic docking: adopt preceding page-filters into toolbar icon & single-row KPI strip into grid footer
+            var host = root.parentElement;
+            if (host) {
+                var pf = host.querySelector('.pems-page-filters:not([data-pems-docked])');
+                if (pf && pageFiltersBtn && (pf.compareDocumentPosition(root) & Node.DOCUMENT_POSITION_FOLLOWING)) {
+                    pf.setAttribute('data-pems-docked', '1');
+                    pf.hidden = true;
+                    dockedPageFilters = pf;
+                    var tb = shell.querySelector('.pems-grid__toolbar');
+                    if (tb && tb.nextSibling) shell.insertBefore(pf, tb.nextSibling);
+                    else shell.appendChild(pf);
+                    pageFiltersBtn.hidden = false;
+                    pageFiltersBtn.setAttribute('title', T.filter || 'Filters');
+                    pageFiltersBtn.setAttribute('aria-label', T.filter || 'Filters');
+                    var activePf = 0;
+                    pf.querySelectorAll('input:not([type="hidden"]):not([type="submit"]), select').forEach(function (inp) {
+                        if (String(inp.value || '').trim() !== '') activePf++;
+                    });
+                    if (activePf > 0) pageFiltersBtn.setAttribute('data-count', String(activePf));
+                }
+                var kpi = host.querySelector('.pems-grid--single-row:not([data-pems-docked])');
+                if (kpi && kpi !== root && !kpi.querySelector('.pems-grid__cell--actions') && (kpi.compareDocumentPosition(root) & Node.DOCUMENT_POSITION_FOLLOWING)) {
+                    kpi.setAttribute('data-pems-docked', '1');
+                    kpi.classList.add('pems-grid__summary-dock');
+                    shell.appendChild(kpi);
+                }
+            }
         }
         if (!cfg.exportUrl) slot(shell, 'exportBtn').remove();
         if (!viewsKey) slot(shell, 'viewsBtn').remove();
@@ -535,7 +563,8 @@
             var act = e.target.closest('[data-act]');
             if (!act) return;
             var kind = act.getAttribute('data-act');
-            if (kind === 'filters') { filterRow.hidden = !filterRow.hidden; act.setAttribute('aria-pressed', filterRow.hidden ? 'false' : 'true'); act.classList.toggle('is-active', !filterRow.hidden); }
+            if (kind === 'pageFilters' && dockedPageFilters) { dockedPageFilters.hidden = !dockedPageFilters.hidden; act.setAttribute('aria-pressed', dockedPageFilters.hidden ? 'false' : 'true'); act.classList.toggle('is-active', !dockedPageFilters.hidden); }
+            else if (kind === 'filters') { filterRow.hidden = !filterRow.hidden; act.setAttribute('aria-pressed', filterRow.hidden ? 'false' : 'true'); act.classList.toggle('is-active', !filterRow.hidden); }
             else if (kind === 'columns' || kind === 'density' || kind === 'views') openPanel(kind);
             else if (kind === 'export') act.setAttribute('href', cfg.exportUrl + (cfg.exportUrl.indexOf('?') < 0 ? '?' : '&') + query(0).toString());
             else if (kind === 'clearSel') { clearSelection(); draw(); }

@@ -333,3 +333,26 @@
     .pems-grid__pg-btn:active,
     .pems-grid__more-btn:active { transform: none; }
 }
+
+/* Docked page-filters inside pems-grid toolbar & docked KPI summary bar in footer */
+.pems-grid__shell > .pems-page-filters {
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+    border-block-end: 1px solid var(--pems-border);
+    box-shadow: none;
+    background: var(--bs-tertiary-bg);
+}
+.pems-grid__shell > .pems-page-filters[hidden] { display: none; }
+.pems-grid__summary-dock {
+    margin: 0 !important;
+    border-block-start: 1px solid var(--pems-border);
+}
+.pems-grid__summary-dock .pems-grid__shell {
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+}
+.pems-grid--single-row .pems-grid__scroller {
+    overflow: visible !important;
+}
