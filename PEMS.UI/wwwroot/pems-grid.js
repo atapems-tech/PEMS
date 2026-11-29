@@ -458,7 +458,7 @@
                 if (c.href && item && text) {
                     cell = tpl('dg-cell-link', { text: { text: text, attrs: { href: c.href.replace('{value}', encodeURIComponent(String(v))).replace('{id}', encodeURIComponent(String(item[cfg.idField]))) } } });
                 }
-                if (text && (c.type === 'datetime' || c.type === 'date' || /^\.[a-z0-9]{2,5}$/i.test(text) || (/^[A-Za-z0-9][A-Za-z0-9._\/\-() ]+$/.test(text) && /[-_/.]/.test(text)))) {
+                if (text && (c.type === 'datetime' || c.type === 'date' || /^\.[a-z0-9]{2,5}$/i.test(text) || (/^[A-Za-z0-9\/][A-Za-z0-9._\/\-() ?=&]+$/.test(text) && /[-_/.]/.test(text)))) {
                     cell.setAttribute('dir', 'ltr');
                     cell.classList.add('is-code-bidi');
                 }
