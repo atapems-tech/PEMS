@@ -35,62 +35,10 @@
             "id": "eng-doc-head",
             "fields": [
               {
-                "key": "documentNo",
-                "label": {
-                  "en": "Document no.",
-                  "fa": "شماره مدرک"
-                }
-              },
-              {
-                "key": "title",
-                "label": {
-                  "en": "Title",
-                  "fa": "عنوان"
-                }
-              },
-              {
-                "key": "status",
-                "label": {
-                  "en": "Status",
-                  "fa": "وضعیت"
-                }
-              },
-              {
-                "key": "revision",
-                "label": {
-                  "en": "Revision",
-                  "fa": "ویرایش"
-                }
-              },
-              {
-                "key": "frozen",
-                "label": {
-                  "en": "Frozen",
-                  "fa": "منجمد"
-                },
-                "type": "bool"
-              },
-              {
-                "key": "onHold",
-                "label": {
-                  "en": "On hold",
-                  "fa": "در انتظار"
-                },
-                "type": "bool"
-              },
-              {
                 "key": "frozenNote",
                 "label": {
                   "en": "Frozen note",
                   "fa": "یادداشت انجماد"
-                },
-                "wide": true
-              },
-              {
-                "key": "nextStep",
-                "label": {
-                  "en": "Next step",
-                  "fa": "مرحله بعد"
                 },
                 "wide": true
               },
@@ -172,13 +120,6 @@
                 "label": {
                   "en": "Approved by",
                   "fa": "تأییدکننده"
-                }
-              },
-              {
-                "key": "commentStatus",
-                "label": {
-                  "en": "Comment status",
-                  "fa": "وضعیت نظرات"
                 }
               },
               {
@@ -592,8 +533,8 @@
                 "key": "status",
                 "width": 120,
                 "header": {
-                  "en": "Status",
-                  "fa": "وضعیت"
+                  "en": "Revision status",
+                  "fa": "وضعیت ویرایش"
                 }
               },
               {

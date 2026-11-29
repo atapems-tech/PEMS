@@ -786,6 +786,11 @@ select.form-select { -webkit-appearance: none !important; -moz-appearance: none 
 .pems-tabs__tab:hover {
     color: var(--bs-emphasis-color);
 }
+.pems-tabs__tab:focus-visible {
+    outline: 2px solid var(--bs-primary);
+    outline-offset: -2px;
+    border-radius: 4px;
+}
 .pems-tabs__tab[aria-selected="true"],
 .pems-tabs__tab.is-active {
     color: var(--bs-primary);
