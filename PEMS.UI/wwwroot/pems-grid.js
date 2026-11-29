@@ -307,15 +307,20 @@
         }
         function actionsCell(c, item) {
             var cell = tpl('dg-cell-actions'), box = slot(cell, 'actions');
-            function appendAction(a, container) {
+            function appendAction(a, container, mode) {
                 if (!holds(a.showWhen, item)) return;
                 var id = String(item[cfg.idField]), url = actionUrl(a, item);
                 var post = a.method === 'post', el = tpl(post ? 'dg-row-button' : 'dg-row-link'), node = slot(el, post ? 'button' : 'link');
                 var ic = iconOf(a);
-                if (singleRow) {
+                if (mode === 'menu') {
+                    if (ic) node.appendChild(tpl('dg-row-icon', { icon: { attrs: { class: 'bi ' + ic + ' me-2', 'aria-hidden': 'true' } } }));
+                    node.appendChild(document.createTextNode(a.label));
+                    node.classList.add('pems-grid__menu-action');
+                    if (a.tone === 'danger') node.classList.add('text-danger');
+                } else if (mode === 'primary') {
                     if (ic) node.appendChild(tpl('dg-row-icon', { icon: { attrs: { class: 'bi ' + ic + ' me-1', 'aria-hidden': 'true' } } }));
                     node.appendChild(document.createTextNode(a.label));
-                    node.classList.add('btn-outline-' + (a.tone || 'secondary'));
+                    node.classList.add(a.tone === 'danger' ? 'btn-danger' : 'btn-primary');
                 } else if (ic) {
                     node.appendChild(tpl('dg-row-icon', { icon: { attrs: { class: 'bi ' + ic, 'aria-hidden': 'true' } } }));
                     node.setAttribute('title', a.label);
@@ -331,14 +336,24 @@
             if (item) {
                 var actions = (c.actions || []).filter(function (a) { return holds(a.showWhen, item); });
                 if (singleRow) {
-                    actions.forEach(function (a) { appendAction(a, box); });
-                } else {
-                    actions.slice(0, 2).forEach(function (a) { appendAction(a, box); });
-                    if (actions.length > 2) {
+                    if (actions.length > 0) appendAction(actions[0], box, 'primary');
+                    if (actions.length > 1) {
                         var more = tpl('dg-row-more', { toggle: { attrs: { title: T.more, 'aria-label': T.more } } });
+                        var tog = slot(more, 'toggle');
+                        tog.classList.remove('pems-grid__icon-btn');
+                        tog.classList.add('btn', 'btn-sm', 'btn-outline-secondary', 'pems-grid__more-btn');
+                        tog.appendChild(document.createTextNode(' ' + (T.more || 'Actions')));
                         var menu = slot(more, 'menu');
-                        actions.slice(2).forEach(function (a) { appendAction(a, menu); });
+                        actions.slice(1).forEach(function (a) { appendAction(a, menu, 'menu'); });
                         box.appendChild(more);
+                    }
+                } else {
+                    actions.slice(0, 1).forEach(function (a) { appendAction(a, box, 'icon'); });
+                    if (actions.length > 1) {
+                        var more2 = tpl('dg-row-more', { toggle: { attrs: { title: T.more, 'aria-label': T.more } } });
+                        var menu2 = slot(more2, 'menu');
+                        actions.slice(1).forEach(function (a) { appendAction(a, menu2, 'menu'); });
+                        box.appendChild(more2);
                     }
                 }
             }
@@ -533,7 +548,10 @@
                 draw();
             }
         });
-        document.addEventListener('click', function (e) { if (!panel.hidden && !shell.contains(e.target)) panel.hidden = true; });
+        document.addEventListener('click', function (e) {
+            if (!panel.hidden && !shell.contains(e.target)) panel.hidden = true;
+            shell.querySelectorAll('.pems-grid__more[open]').forEach(function (d) { if (!d.contains(e.target)) d.removeAttribute('open'); });
+        });
         var searchTimer;
         searchEl.value = state.search;
         searchEl.addEventListener('input', function () { clearTimeout(searchTimer); searchTimer = setTimeout(function () { state.search = searchEl.value.trim(); reload(); }, FILTER_DELAY); });

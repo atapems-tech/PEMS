@@ -232,3 +232,35 @@
     color: var(--bs-info-text-emphasis) !important;
     border: 1px solid var(--bs-info-border-subtle);
 }
+
+/* Split Primary + Popover Action Menu (SAP Fiori / IFS Cloud / Linear standard) */
+.pems-grid__more-menu {
+    z-index: 30;
+    inset-block-start: calc(100% + 4px);
+    gap: 2px;
+    min-inline-size: 12rem;
+    padding: 0.35rem;
+    border-radius: 0.5rem;
+}
+.pems-grid__menu-action {
+    display: flex;
+    align-items: center;
+    inline-size: 100%;
+    border: 0;
+    background: transparent;
+    padding: 0.4rem 0.65rem;
+    border-radius: 0.35rem;
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: var(--bs-emphasis-color);
+    text-decoration: none;
+    white-space: nowrap;
+}
+.pems-grid__menu-action:hover {
+    background: var(--bs-tertiary-bg);
+}
+.pems-grid__more-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+}
