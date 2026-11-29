@@ -270,6 +270,20 @@
 .pems-grid__menu-action:hover {
     background: var(--bs-tertiary-bg);
 }
+.pems-grid__menu-group {
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--bs-secondary-color);
+    padding: 0.35rem 0.65rem 0.15rem;
+    margin-block-start: 0.2rem;
+    border-block-start: 1px solid var(--pems-border);
+}
+.pems-grid__menu-group:first-child {
+    margin-block-start: 0;
+    border-block-start: 0;
+}
 .pems-grid__more-btn {
     display: inline-flex;
     align-items: center;

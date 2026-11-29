@@ -221,6 +221,50 @@
           }
         },
         {
+          "id": "h-viewer",
+          "component": "content-blocks",
+          "options": {
+            "id": "h-viewer",
+            "blocks": [
+              {
+                "type": "heading",
+                "level": 6,
+                "text": {
+                  "en": "Document viewer (click a page to pin a comment)",
+                  "fa": "نمایشگر مدرک (برای پین نظر روی صفحه کلیک کنید)"
+                }
+              }
+            ]
+          },
+          "tab": {
+            "key": "files",
+            "label": {
+              "en": "Files",
+              "fa": "فایل‌ها"
+            }
+          }
+        },
+        {
+          "id": "viewer",
+          "component": "def:entity-file-preview",
+          "options": {
+            "id": "eng-doc-viewer",
+            "url": "/d/eng-doc-preview?f.id={{params.id|url}}",
+            "idField": "id",
+            "srcField": "src",
+            "titleField": "title",
+            "annotationsUrl": "/d/eng-doc-pins?f.id={{params.id|url}}",
+            "saveUrl": "/a/eng-doc-comment-pin"
+          },
+          "tab": {
+            "key": "files",
+            "label": {
+              "en": "Files",
+              "fa": "فایل‌ها"
+            }
+          }
+        },
+        {
           "id": "h-files",
           "component": "content-blocks",
           "options": {
@@ -378,7 +422,8 @@
                   "fa": "عملیات"
                 }
               }
-            ]
+            ],
+            "density": "compact"
           },
           "tab": {
             "key": "files",
@@ -405,10 +450,10 @@
             ]
           },
           "tab": {
-            "key": "workflow",
+            "key": "idc",
             "label": {
-              "en": "Workflow",
-              "fa": "گردش کار"
+              "en": "IDC Review",
+              "fa": "بازبینی IDC"
             }
           }
         },
@@ -464,10 +509,10 @@
             ]
           },
           "tab": {
-            "key": "workflow",
+            "key": "idc",
             "label": {
-              "en": "Workflow",
-              "fa": "گردش کار"
+              "en": "IDC Review",
+              "fa": "بازبینی IDC"
             }
           }
         },
@@ -1018,50 +1063,6 @@
           }
         },
         {
-          "id": "h-viewer",
-          "component": "content-blocks",
-          "options": {
-            "id": "h-viewer",
-            "blocks": [
-              {
-                "type": "heading",
-                "level": 6,
-                "text": {
-                  "en": "Document viewer (click a page to pin a comment)",
-                  "fa": "نمایشگر مدرک (برای پین نظر روی صفحه کلیک کنید)"
-                }
-              }
-            ]
-          },
-          "tab": {
-            "key": "files",
-            "label": {
-              "en": "Files",
-              "fa": "فایل‌ها"
-            }
-          }
-        },
-        {
-          "id": "viewer",
-          "component": "def:entity-file-preview",
-          "options": {
-            "id": "eng-doc-viewer",
-            "url": "/d/eng-doc-preview?f.id={{params.id|url}}",
-            "idField": "id",
-            "srcField": "src",
-            "titleField": "title",
-            "annotationsUrl": "/d/eng-doc-pins?f.id={{params.id|url}}",
-            "saveUrl": "/a/eng-doc-comment-pin"
-          },
-          "tab": {
-            "key": "files",
-            "label": {
-              "en": "Files",
-              "fa": "فایل‌ها"
-            }
-          }
-        },
-        {
           "id": "h-comments",
           "component": "content-blocks",
           "options": {
@@ -1270,7 +1271,7 @@
               {
                 "key": "_actions",
                 "type": "actions",
-                "width": 2400,
+                "width": 220,
                 "sortable": false,
                 "filterable": false,
                 "actions": [
@@ -1494,6 +1495,87 @@
         }
       ],
       "summary": [
+        {
+          "id": "op-summary",
+          "component": "record-view",
+          "options": {
+            "id": "eng-doc-op-summary",
+            "fields": [
+              {
+                "key": "documentNo",
+                "label": {
+                  "en": "Document no.",
+                  "fa": "شماره مدرک"
+                }
+              },
+              {
+                "key": "title",
+                "label": {
+                  "en": "Title",
+                  "fa": "عنوان"
+                }
+              },
+              {
+                "key": "status",
+                "label": {
+                  "en": "Status",
+                  "fa": "وضعیت"
+                }
+              },
+              {
+                "key": "revision",
+                "label": {
+                  "en": "Revision",
+                  "fa": "ویرایش"
+                }
+              },
+              {
+                "key": "nextStep",
+                "label": {
+                  "en": "Next step",
+                  "fa": "اقدام بعدی"
+                }
+              },
+              {
+                "key": "waiting",
+                "label": {
+                  "en": "Responsible / Waiting",
+                  "fa": "مسئول / در انتظار"
+                }
+              },
+              {
+                "key": "frozen",
+                "label": {
+                  "en": "Frozen",
+                  "fa": "منجمد"
+                },
+                "type": "bool"
+              },
+              {
+                "key": "onHold",
+                "label": {
+                  "en": "On hold",
+                  "fa": "در تعلیق"
+                },
+                "type": "bool"
+              },
+              {
+                "key": "commentStatus",
+                "label": {
+                  "en": "Comments",
+                  "fa": "وضعیت نظرات"
+                }
+              }
+            ]
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/eng-doc-head",
+              "idField": "id",
+              "id": "{{params.id}}"
+            }
+          }
+        },
         {
           "id": "stepper",
           "component": "stepper",

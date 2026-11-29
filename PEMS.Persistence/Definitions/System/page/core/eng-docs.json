@@ -133,8 +133,8 @@
                 "type": "number",
                 "href": "/p/eng-docs",
                 "header": {
-                  "en": "Total",
-                  "fa": "جمع"
+                  "en": "Total (Global)",
+                  "fa": "جمع (سراسری)"
                 }
               },
               {
@@ -154,7 +154,8 @@
                 "header": {
                   "en": "Pending",
                   "fa": "در انتظار"
-                }
+                },
+                "href": "/p/eng-docs?status=Submitted"
               },
               {
                 "key": "rejected",
@@ -173,7 +174,8 @@
                 "header": {
                   "en": "Frozen",
                   "fa": "منجمد"
-                }
+                },
+                "href": "/p/eng-docs?status=Frozen"
               },
               {
                 "key": "overdue",
@@ -182,7 +184,8 @@
                 "header": {
                   "en": "Overdue",
                   "fa": "عقب‌افتاده"
-                }
+                },
+                "href": "/p/eng-docs?status=Overdue"
               }
             ]
           }
