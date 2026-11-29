@@ -394,3 +394,9 @@
 .pems-chat__btn:disabled { opacity: .55; cursor: default; }
 .pems-chat__status { font-size: .8125rem; color: var(--pems-text-muted); }
 .pems-chat__status.is-error { color: var(--pems-danger, var(--pems-text)); }
+
+/* SCRUM-862: prevent standalone .kpi-card in non-grid regions from stretching to 100% container height. */
+.vs-page main > .kpi-card, .vs-page main > .pems-kpi-tile { height: auto !important; block-size: auto !important; margin-block-end: .75rem; }
+/* SCRUM-864: suppress native browser select arrow when Bootstrap .form-select chevron is applied. */
+select.form-select { -webkit-appearance: none !important; -moz-appearance: none !important; appearance: none !important; }
+

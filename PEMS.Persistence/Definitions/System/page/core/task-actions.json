@@ -33,7 +33,7 @@
               },
               {
                 "type": "link",
-                "href": "/TaskManager",
+                "href": "/p/task-manager",
                 "text": {
                   "en": "Task manager",
                   "fa": "مدیریت وظایف"
@@ -134,7 +134,7 @@
                 "actions": [
                   {
                     "key": "open",
-                    "url": "/Task/Details/{id}",
+                    "url": "/p/task-details?id={id}",
                     "method": "get",
                     "label": {
                       "en": "Open",

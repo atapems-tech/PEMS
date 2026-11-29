@@ -185,7 +185,7 @@
                 "actions": [
                   {
                     "key": "open",
-                    "url": "/WorkOrder/Details/{id}",
+                    "url": "/p/work-order-details?id={id}",
                     "method": "get",
                     "label": {
                       "en": "Open",
