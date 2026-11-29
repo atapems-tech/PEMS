@@ -1,4 +1,5 @@
 using System.Text;
+using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Localization;
 using PEMS.Application.DTOs;
 using PEMS.Application.Common;
@@ -13,11 +14,29 @@ namespace PEMS.Web.Services;
 
 /// <summary>SCRUM-829: the coverage report, the tag view and the failure-mode picker of MaintenanceStrategyController as read operations over the same services (see <see cref="IStrategyPagesOperations"/>).</summary>
 public sealed class StrategyPagesOperations(IStrategyCoverageService coverage, IStrategyAssignmentService assignments, IFailureModeCatalogService catalog,
-    IMaintenanceStrategyService strategies, ICurrentUserService currentUser, IPermissionService permissions, PEMSDbContext context, IStringLocalizer<SharedResource> localizer) : IStrategyPagesOperations
+    IMaintenanceStrategyService strategies, ICurrentUserService currentUser, IPermissionService permissions, PEMSDbContext context, IStringLocalizer<SharedResource> localizer, IMemoryCache? cache = null) : IStrategyPagesOperations
 {
+    private Task<StrategyCoverageDto> GetCoverageCachedAsync()
+        => cache is null
+            ? coverage.GetCoverageAsync()
+            : cache.GetOrCreateAsync("strategy:coverage:default", entry =>
+            {
+                entry.AbsoluteExpirationRelativeToNow = TimeSpan.FromSeconds(10);
+                return coverage.GetCoverageAsync();
+            })!;
+
+    private Task<TagMaintenanceViewDto?> GetTagViewCachedAsync(int equipmentId)
+        => cache is null
+            ? assignments.GetTagViewAsync(equipmentId)
+            : cache.GetOrCreateAsync($"strategy:tag-view:{equipmentId}", entry =>
+            {
+                entry.AbsoluteExpirationRelativeToNow = TimeSpan.FromSeconds(5);
+                return assignments.GetTagViewAsync(equipmentId);
+            });
+
     public async Task<List<StrategyCoverageSummaryRow>> CoverageSummaryAsync()
     {
-        var c = await coverage.GetCoverageAsync();
+        var c = await GetCoverageCachedAsync();
         var pct = c.TotalEquipment == 0 ? 0 : Math.Round(100.0 * c.CoveredEquipment / c.TotalEquipment, 1);
         return [new StrategyCoverageSummaryRow(1, c.TotalEquipment, c.CoveredEquipment, pct, c.UnratedEquipment, c.UnclassifiedEquipment, c.CriticalWithoutStrategyTotal, c.UnratedEquipment == c.TotalEquipment && c.TotalEquipment > 0)];
     }
@@ -25,12 +44,12 @@ public sealed class StrategyPagesOperations(IStrategyCoverageService coverage, I
     private static List<StrategyCoverageGroupRow> Groups(IEnumerable<CoverageRowDto> rows)
         => rows.Select(r => new StrategyCoverageGroupRow(r.Key, r.TotalEquipment, r.WithApprovedStrategy, r.WithoutStrategy, r.CoveragePercent)).ToList();
 
-    public async Task<List<StrategyCoverageGroupRow>> CoverageByCriticalityAsync() => Groups((await coverage.GetCoverageAsync()).ByCriticality);
+    public async Task<List<StrategyCoverageGroupRow>> CoverageByCriticalityAsync() => Groups((await GetCoverageCachedAsync()).ByCriticality);
 
-    public async Task<List<StrategyCoverageGroupRow>> CoverageByClassAsync() => Groups((await coverage.GetCoverageAsync()).ByClass);
+    public async Task<List<StrategyCoverageGroupRow>> CoverageByClassAsync() => Groups((await GetCoverageCachedAsync()).ByClass);
 
     public async Task<List<StrategyUncoveredRow>> UncoveredCriticalAsync()
-        => (await coverage.GetCoverageAsync()).CriticalWithoutStrategy
+        => (await GetCoverageCachedAsync()).CriticalWithoutStrategy
             .Select(r => new StrategyUncoveredRow(r.Equipment.EquipmentId, r.Equipment.Tag, r.Equipment.Name, r.Equipment.EquipmentClassName, r.Equipment.Area, r.Equipment.Unit, r.Equipment.CriticalityClass)).ToList();
 
     public async Task<StrategyFileAnswer> UncoveredCsvAsync()
@@ -47,7 +66,7 @@ public sealed class StrategyPagesOperations(IStrategyCoverageService coverage, I
 
     public async Task<List<StrategyTagIdentityRow>> TagIdentityAsync(int equipmentId)
     {
-        var v = await assignments.GetTagViewAsync(equipmentId);
+        var v = await GetTagViewCachedAsync(equipmentId);
         if (v == null) return [];
         var e = v.Equipment;
         var areaUnit = string.Join(" / ", new[] { e.Area, e.Unit }.Where(x => !string.IsNullOrWhiteSpace(x)));
@@ -55,13 +74,13 @@ public sealed class StrategyPagesOperations(IStrategyCoverageService coverage, I
     }
 
     public async Task<List<StrategyTagAssignmentRow>> TagAssignmentsAsync(int equipmentId)
-        => (await assignments.GetTagViewAsync(equipmentId))?.Assignments.Select(a => new StrategyTagAssignmentRow(a.AssignmentId, a.MaintenanceStrategyId, a.StrategyVersion, a.OverrideStatus, a.PlanCount)).ToList() ?? [];
+        => (await GetTagViewCachedAsync(equipmentId))?.Assignments.Select(a => new StrategyTagAssignmentRow(a.AssignmentId, a.MaintenanceStrategyId, a.StrategyVersion, a.OverrideStatus, a.PlanCount)).ToList() ?? [];
 
     public async Task<List<StrategyTagPlanRow>> TagPlansAsync(int equipmentId)
-        => (await assignments.GetTagViewAsync(equipmentId))?.Plans.Select(p => new StrategyTagPlanRow(p.MaintenancePlanId, p.PlanNumber, p.Title, p.StrategyVersion, p.NextDueDate)).ToList() ?? [];
+        => (await GetTagViewCachedAsync(equipmentId))?.Plans.Select(p => new StrategyTagPlanRow(p.MaintenancePlanId, p.PlanNumber, p.Title, p.StrategyVersion, p.NextDueDate)).ToList() ?? [];
 
     public async Task<List<StrategyTagWorkOrderRow>> TagWorkOrdersAsync(int equipmentId)
-        => (await assignments.GetTagViewAsync(equipmentId))?.OpenWorkOrders.Select(w => new StrategyTagWorkOrderRow(w.WorkOrderId, w.WorkOrderNumber, w.Status, w.Priority)).ToList() ?? [];
+        => (await GetTagViewCachedAsync(equipmentId))?.OpenWorkOrders.Select(w => new StrategyTagWorkOrderRow(w.WorkOrderId, w.WorkOrderNumber, w.Status, w.Priority)).ToList() ?? [];
 
     public Task<List<FailureModeOptionDto>> FailureModesAsync(int? classId = null, string? q = null) => catalog.SearchAsync(classId, q, 50);
 
