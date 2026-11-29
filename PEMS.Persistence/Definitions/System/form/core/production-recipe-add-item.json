@@ -45,8 +45,7 @@
           "en": "Sequence",
           "fa": "ترتیب"
         },
-        "kind": "number",
-        "defaultValue": "10"
+        "kind": "number"
       },
       {
         "name": "componentCode",
@@ -116,7 +115,6 @@
           "fa": "واحد"
         },
         "kind": "text",
-        "defaultValue": "KG",
         "maxLength": 24
       },
       {
@@ -125,8 +123,7 @@
           "en": "Scrap allowance (%)",
           "fa": "درصد پرت مجاز"
         },
-        "kind": "number",
-        "defaultValue": "0"
+        "kind": "number"
       },
       {
         "name": "isCritical",
