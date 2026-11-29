@@ -206,7 +206,7 @@
           "component": "data-grid",
           "options": {
             "id": "letter-actions",
-            "url": "/d/letter-head?f.id={{params.id|url}}",
+            "url": "/d/letter-head-actions?f.id={{params.id|url}}",
             "idField": "id",
             "pageSize": 1,
             "height": 110,
@@ -228,6 +228,16 @@
                 "sortable": false,
                 "filterable": false,
                 "actions": [
+                  {
+                    "key": "edit",
+                    "url": "/f/letter-compose/{id}",
+                    "method": "get",
+                    "showWhen": "row.canEdit == true",
+                    "label": {
+                      "en": "Edit",
+                      "fa": "ویرایش"
+                    }
+                  },
                   {
                     "key": "submit",
                     "url": "/a/letter-submit-review",

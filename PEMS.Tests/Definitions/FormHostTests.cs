@@ -115,6 +115,20 @@ public sealed class FormHostTests : IDisposable
         };
     }
 
+    private ActionHostController ActionHost(Dictionary<string, string> post)
+    {
+        var http = new DefaultHttpContext { User = new ClaimsPrincipal(new ClaimsIdentity([new Claim(ClaimTypes.Role, "SystemAdmin")], "test")) };
+        http.Request.Method = "POST";
+        http.Request.ContentType = "application/x-www-form-urlencoded";
+        http.Request.Headers.Accept = "application/json";
+        http.Request.Form = new FormCollection(post.ToDictionary(p => p.Key, p => new StringValues(p.Value)));
+        return new ActionHostController(new ActionExecutor(_files, new Allow(true), [_handler]), new FakeCurrentUserService { UserName = "hamid" })
+        {
+            ControllerContext = new ControllerContext { HttpContext = http },
+            Url = new Urls()
+        };
+    }
+
     private sealed class NullTempData : ITempDataProvider
     {
         public IDictionary<string, object> LoadTempData(HttpContext context) => new Dictionary<string, object>();
@@ -193,6 +207,15 @@ public sealed class FormHostTests : IDisposable
         Assert.Equal(("ENG", "Engineering", "d", "false"), (seen["code"], seen["name"], seen["description"], seen["isSubDepartment"]));
         Assert.False(seen.ContainsKey("parentDepartmentId"));
         Assert.Equal(["SystemAdmin"], _handler.Seen.Roles);
+    }
+
+    [Fact]
+    public async Task A_json_action_response_keeps_the_declared_local_redirect()
+    {
+        var result = Assert.IsType<JsonResult>(await ActionHost(new() { ["id"] = "7" }).Run("department-create", null, CancellationToken.None));
+        var json = System.Text.Json.JsonSerializer.SerializeToNode(result.Value)!.AsObject();
+        Assert.True((bool?)json["ok"]);
+        Assert.Equal("/Department", (string?)json["redirect"]);
     }
 
     [Fact]

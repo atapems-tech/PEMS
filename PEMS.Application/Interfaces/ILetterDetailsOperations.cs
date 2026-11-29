@@ -2,7 +2,7 @@ namespace PEMS.Application.Interfaces;
 
 public sealed record LetterHeadRow(int Id, string Number, string Subject, string Type, string Status, string Priority, string Confidentiality, string? Project, string? Discipline, string? Sender, string? Receiver, DateTime Date, string? Reference, string? Category,
     bool ResponseRequired, DateTime? ResponseDue, bool ResponseAnswered, bool ResponseOverdue, string? SignedBy, DateTime? SignedDate, string Body, string? Tags,
-    bool CanSend, bool CanArchive, bool CanSubmit, bool CanApprove, bool CanIssue, bool CanClose, bool CanReplyRefer, bool CanSign, bool CanResponse, bool CanAudit);
+    bool CanEdit, bool CanSend, bool CanArchive, bool CanSubmit, bool CanApprove, bool CanIssue, bool CanClose, bool CanReplyRefer, bool CanSign, bool CanResponse, bool CanAudit);
 public sealed record LetterRecipientRow(int Id, string Type, string Name, string Read);
 public sealed record LetterReferralRow(int Id, string To, string? Instructions, DateTime? Due, string Status, string? ReferredBy, DateTime Referred, string? ResponseNote, bool Overdue, bool CanComplete);
 public sealed record LetterAttachmentRow(int Id, string File);
@@ -17,6 +17,9 @@ public interface ILetterDetailsOperations
 {
     [PEMS.Application.Common.PemsOperation("LetterDetail", "Head", "Correspondence.View")]
     Task<List<LetterHeadRow>> HeadAsync(int id);
+
+    [PEMS.Application.Common.PemsOperation("LetterDetail", "Actions", "Correspondence.View")]
+    Task<List<LetterHeadRow>> ActionsAsync(int id);
 
     [PEMS.Application.Common.PemsOperation("LetterDetail", "Recipients", "Correspondence.View")]
     Task<List<LetterRecipientRow>> RecipientsAsync(int id);

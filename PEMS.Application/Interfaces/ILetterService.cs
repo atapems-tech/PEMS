@@ -36,6 +36,9 @@ public interface ILetterService
     // باز کردن نامه‌ی ارسال‌شده در گزارش «چه کسی دیده» ثبت و گیرنده‌ی همان کاربر «خوانده‌شده» می‌شود.
     Task<LetterDetailAccessResult> GetDetailForViewerAsync(int letterId, LetterViewer viewer);
 
+    /// <summary>Authorized detail read for fragments and data sources. Applies the same BCC/tag filtering as the page open, but does not record another view.</summary>
+    Task<LetterDetailAccessResult> GetDetailForViewerReadOnlyAsync(int letterId, LetterViewer viewer);
+
     Task<bool> CanViewAsync(int letterId, LetterViewer viewer);
 
     Task<int> CreateAsync(string letterType, string letterNumber, DateTime letterDate, string? sender,

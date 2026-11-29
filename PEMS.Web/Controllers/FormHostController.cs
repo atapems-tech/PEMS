@@ -176,11 +176,12 @@ public sealed class ActionHostController(ActionExecutor actions, ICurrentUserSer
         if (result.Status == ActionStatus.Ok && result.Outcome?.File is { } produced) return File(produced.Bytes, produced.ContentType, produced.FileName);   // SCRUM-615: an export or a download
         if (Request.Headers.Accept.ToString().Contains("application/json", StringComparison.OrdinalIgnoreCase))
         {
-            // a grid row action asks for JSON: the outcome and the text to show, no redirect
+            // A grid row action asks for JSON. Preserve the action contract: the client follows a declared
+            // local redirect (refreshing sibling panels), and otherwise refreshes only its own grid.
             var text = (result.Status == ActionStatus.Ok ? result.Message : result.Outcome?.FormError ?? result.Outcome?.FieldErrors?.Values.FirstOrDefault())?.Resolve(CultureInfo.CurrentUICulture);
             return result.Status switch
             {
-                ActionStatus.Ok => Json(new { ok = true, message = text, result = result.Outcome?.Returned?.GetValueOrDefault("result") }),
+                ActionStatus.Ok => Json(new { ok = true, message = text, result = result.Outcome?.Returned?.GetValueOrDefault("result"), redirect = result.Redirect }),
                 ActionStatus.Refused => BadRequest(new { ok = false, error = text, errors = ErrorShape.FromOutcome(result.Outcome!, CultureInfo.CurrentUICulture.TwoLetterISOLanguageName) }),   // SCRUM-380: the same field-error shape as the API (error stays for the scripts that read it)
                 ActionStatus.StepUpRequired => StatusCode(428, new { ok = false, stepUp = true, options = result.StepUpOptionsJson, error = text }),   // SCRUM-595: run the security-key ceremony with these options, then post again with the answer
                 ActionStatus.Forbidden => StatusCode(403, new { ok = false, error = (string?)null }),

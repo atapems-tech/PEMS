@@ -80,6 +80,38 @@ public sealed class LetterDefinitionsTests
     }
 
     [Fact]
+    public void Details_restore_author_edit_and_registered_option_providers()
+    {
+        var actions = ReadPage("letter-details")["payload"]!["regions"]!["content"]!.AsArray()
+            .Select(x => x!.AsObject()).Single(x => (string?)x["id"] == "actions")["options"]!["columns"]![1]!["actions"]!.AsArray();
+        var edit = actions.Single(x => (string?)x!["key"] == "edit")!;
+        Assert.Equal("/f/letter-compose/{id}", (string?)edit["url"]);
+        Assert.Equal("row.canEdit == true", (string?)edit["showWhen"]);
+        var actionGrid = ReadPage("letter-details")["payload"]!["regions"]!["content"]!.AsArray()
+            .Select(x => x!.AsObject()).Single(x => (string?)x["id"] == "actions");
+        Assert.StartsWith("/d/letter-head-actions", (string?)actionGrid["options"]?["url"]);
+        Assert.Equal("Actions", (string?)ReadDefinition("data-source", "letter-head-actions")["payload"]?["parameters"]?["action"]);
+
+        foreach (var (form, field, source) in new[]
+        {
+            ("letter-add-recipient", "departmentId", "letter-departments-opts"),
+            ("letter-refer", "referredToDepartmentId", "letter-departments-opts"),
+            ("letter-attach-tag", "tagId", "letter-tag-options-opts"),
+            ("letter-reassign-approver", "newApproverUserId", "letter-approvers-opts")
+        })
+        {
+            var definition = ReadDefinition("form", form);
+            var optionSource = (string?)definition["payload"]!["fields"]!.AsArray().Single(x => (string?)x!["name"] == field)!["optionsFrom"];
+            Assert.Equal(source, optionSource);
+            var provider = ReadDefinition("data-source", source)["payload"]!.AsObject();
+            Assert.Equal("provider", (string?)provider["kind"]);
+            Assert.Equal("operation-options", (string?)provider["provider"]);
+            Assert.Equal("value", (string?)provider["parameters"]?["value"]);
+            Assert.Equal("label", (string?)provider["parameters"]?["label"]);
+        }
+    }
+
+    [Fact]
     public void Cartable_report_reuses_the_dashboard_kpis_and_chart_components()
     {
         var root = ReadPage("letter-cartable-report");

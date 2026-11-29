@@ -601,6 +601,12 @@ public class LetterService : ILetterService
     }
 
     public async Task<LetterDetailAccessResult> GetDetailForViewerAsync(int letterId, LetterViewer viewer)
+        => await GetDetailForViewerAsync(letterId, viewer, recordView: true);
+
+    public async Task<LetterDetailAccessResult> GetDetailForViewerReadOnlyAsync(int letterId, LetterViewer viewer)
+        => await GetDetailForViewerAsync(letterId, viewer, recordView: false);
+
+    private async Task<LetterDetailAccessResult> GetDetailForViewerAsync(int letterId, LetterViewer viewer, bool recordView)
     {
         var letter = await _context.Letters.AsNoTracking().FirstOrDefaultAsync(x => x.LetterId == letterId && x.IsActive);
         if (letter == null) return new LetterDetailAccessResult { Outcome = LetterAccessOutcome.NotFound };
@@ -623,7 +629,7 @@ public class LetterService : ILetterService
             .Select(x => new TagDto { TagId = x.Tag!.TagId, Name = x.Tag.Name, Color = x.Tag.Color })
             .ToListAsync();
 
-        await RecordViewAsync(letter, viewer);
+        if (recordView) await RecordViewAsync(letter, viewer);
         return new LetterDetailAccessResult { Outcome = LetterAccessOutcome.Ok, Detail = detail };
     }
 
