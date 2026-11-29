@@ -29,9 +29,10 @@ public sealed class FormHostController(DefinitionPipeline pipeline, ActionExecut
         var loaded = await LoadAsync(key, id, ct);
         if (loaded.Early is not null) return loaded.Early;
         var values = loaded.Form!.Fields.Where(f => !string.IsNullOrEmpty(f.Name)).ToDictionary(f => f.Name, f => (string?)null, StringComparer.Ordinal);
-        if (id is not null && loaded.Form.Load is null)      // a form with its own load (SCRUM-818) does not read an entity of the catalog
+        var routeId = Request.RouteValues.TryGetValue("id", out var rv) ? rv?.ToString() : null;
+        if (routeId is not null && loaded.Form.Load is null)      // a form with its own load (SCRUM-818) does not read an entity of the catalog
         {
-            var current = loaded.Form.ActionKey is null || records is null ? null : await records.LoadAsync(await actions.ParametersAsync(loaded.Form.ActionKey, "core", ct), id, loaded.Context.Roles, ct);
+            var current = loaded.Form.ActionKey is null || records is null ? null : await records.LoadAsync(await actions.ParametersAsync(loaded.Form.ActionKey, "core", ct), routeId, loaded.Context.Roles, ct);
             if (current is null) return NotFound();
             foreach (var (name, v) in current) if (values.ContainsKey(name)) values[name] = v;
         }

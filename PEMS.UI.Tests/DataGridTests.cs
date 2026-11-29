@@ -141,7 +141,7 @@ public sealed class DataGridTests
         Assert.DoesNotContain("createElement", js);
         Assert.DoesNotContain("innerHTML", js);
         Assert.DoesNotMatch("https?://", js);
-        foreach (var name in new[] { "dg-root", "dg-hcell", "dg-fcell", "dg-row", "dg-cell", "dg-check", "dg-menu-item", "dg-view-item", "dg-bulk-action", "dg-cell-actions", "dg-row-link", "dg-row-button", "dg-row-icon", "dg-row-more", "dg-page-size-option" })
+        foreach (var name in new[] { "dg-root", "dg-hcell", "dg-fcell", "dg-row", "dg-cell", "dg-check", "dg-menu-item", "dg-view-item", "dg-bulk-action", "dg-cell-actions", "dg-row-link", "dg-row-button", "dg-row-icon", "dg-row-more", "dg-view-option" })
         {
             Assert.Contains("'" + name + "'", js);
             Assert.Contains($"data-pems-template=\"{name}\"", Read("PEMS.UI", "Components", "PemsScriptTemplates.razor"));
