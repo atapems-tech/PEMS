@@ -11,7 +11,8 @@
     var route = new SidebarRouteContext(
         ViewContext.RouteData.Values["area"]?.ToString(),
         ViewContext.RouteData.Values["controller"]?.ToString() ?? "",
-        ViewContext.RouteData.Values["action"]?.ToString() ?? "");
+        ViewContext.RouteData.Values["action"]?.ToString() ?? "",
+        Context.Request.Path.Value);
 
     var nodes = await SidebarBuilder.BuildAsync(User, CurrentUserService.Roles, route,
         item => item.ExternalPath ?? (item.Controller == null ? null : Url.Action(item.Action ?? "Index", item.Controller, new { area = item.Area ?? "" })),
