@@ -1,0 +1,26 @@
+{
+  "kind": "data-source",
+  "key": "production-work-center-load",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Work-center capacity & load",
+    "fa": "ظرفیت و بار مراکز کار"
+  },
+  "description": {
+    "en": "Work-center utilization and overload profile over the selected planning horizon",
+    "fa": "درصد اشغال و پروفایل بار مراکز کار در افق برنامه‌ریزی"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "operation",
+    "parameters": {
+      "model": "Production",
+      "action": "WorkCenterLoad",
+      "args": {
+        "from": "param:from",
+        "to": "param:to"
+      }
+    }
+  }
+}

@@ -7,8 +7,8 @@ using PEMS.Persistence.Services;
 
 namespace PEMS.Web.Services;
 
-/// <summary>SCRUM-737, 738, 739, 564: the read side of Production screens and Recipe/BOM operations.</summary>
-public sealed class ProductionOperations(IProductionOrderService orders, IProductionRunService runs, IProductionRecipeService recipes, PEMSDbContext context) : IProductionOperations
+/// <summary>SCRUM-737, 738, 739, 564: the read side of Production screens, Recipe/BOM, and Planning/Capacity operations.</summary>
+public sealed class ProductionOperations(IProductionOrderService orders, IProductionRunService runs, IProductionRecipeService recipes, IProductionPlanningService planning, PEMSDbContext context) : IProductionOperations
 {
     private static ProductionOrderRow Row(ProductionOrderListDto o) => new(o.ProductionOrderId, o.OrderNumber, o.MaterialCode, o.MaterialDescription, o.PlannedQuantity, o.UomCode ?? "", o.Status, o.WorkCenterCode, o.PlannedStartDate, o.PlannedFinishDate, o.RunCount);
     private static ProductionLossRow Row(ProductionLossDto l) => new(l.ProductionLossId, l.Quantity, l.UomCode ?? "", l.LossCategory, l.EmployeeName ?? "", l.TransactionDate, l.Notes ?? "");
@@ -137,6 +137,19 @@ public sealed class ProductionOperations(IProductionOrderService orders, IProduc
 
         return rows;
     }
+
+    public Task<List<ProductionScheduleRowDto>> ScheduleAsync(DateTime? from = null, DateTime? to = null, int? workCenterId = null)
+        => planning.GetScheduleAsync(from, to, workCenterId);
+
+    public Task<List<WorkCenterLoadDto>> WorkCenterLoadAsync(DateTime? from = null, DateTime? to = null)
+    {
+        var start = (from ?? DateTime.UtcNow.Date).Date;
+        var end = (to ?? start.AddDays(13)).Date;
+        return planning.GetWorkCenterLoadAsync(start, end);
+    }
+
+    public async Task<List<OrderMaterialShortageRowDto>> OrderShortageCheckAsync(int id)
+        => (await planning.CheckOrderMaterialShortageAsync(id)).Lines;
 
     public async Task<(bool Success, string? Error, int? ProductionRecipeId)> CreateRecipeAsync(
         string code, string name, string? productCode, string? productName, int? versionNumber,

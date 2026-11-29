@@ -325,6 +325,42 @@
               }
             ]
           }
+        },
+        {
+          "id": "h-shortage",
+          "component": "content-blocks",
+          "options": {
+            "id": "h-shortage",
+            "blocks": [
+              {
+                "type": "heading",
+                "text": {
+                  "en": "Material availability & shortage check (ATP)",
+                  "fa": "کنترل موجودی و کمبود مواد (ATP)"
+                },
+                "level": 3
+              }
+            ]
+          }
+        },
+        {
+          "id": "shortage",
+          "component": "data-grid",
+          "options": {
+            "id": "order-shortage",
+            "url": "/d/production-order-shortage?f.id={{params.id|url}}",
+            "idField": "materialCode",
+            "columns": [
+              { "key": "materialCode", "header": { "en": "Material", "fa": "کد ماده" }, "width": 130 },
+              { "key": "materialName", "header": { "en": "Name", "fa": "نام ماده" }, "width": 200 },
+              { "key": "unit", "header": { "en": "Unit", "fa": "واحد" }, "width": 70 },
+              { "key": "requiredQuantity", "header": { "en": "Required", "fa": "مورد نیاز" }, "width": 110, "type": "number" },
+              { "key": "availableQuantity", "header": { "en": "Available", "fa": "موجود آزاد" }, "width": 110, "type": "number" },
+              { "key": "shortageQuantity", "header": { "en": "Shortage", "fa": "کسری" }, "width": 110, "type": "number" },
+              { "key": "isCritical", "header": { "en": "Critical", "fa": "بحرانی" }, "width": 80, "type": "boolean" },
+              { "key": "status", "header": { "en": "Status", "fa": "وضعیت" }, "width": 110 }
+            ]
+          }
         }
       ]
     },

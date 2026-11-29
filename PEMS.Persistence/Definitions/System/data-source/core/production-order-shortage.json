@@ -1,0 +1,25 @@
+{
+  "kind": "data-source",
+  "key": "production-order-shortage",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Pre-release material shortage check",
+    "fa": "کنترل کمبود مواد پیش از Release"
+  },
+  "description": {
+    "en": "Soft ATP/MRP shortage check comparing recipe BOM gross requirements with available inventory",
+    "fa": "کنترل نرم کمبود مواد (ATP/MRP) با مقایسه نیازمندی BOM و موجودی آزاد انبار"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "operation",
+    "parameters": {
+      "model": "Production",
+      "action": "OrderShortageCheck",
+      "args": {
+        "id": "param:id"
+      }
+    }
+  }
+}

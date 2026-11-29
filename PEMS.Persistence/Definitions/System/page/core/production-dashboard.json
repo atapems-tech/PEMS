@@ -189,6 +189,14 @@
                   "en": "Recipes & BOM",
                   "fa": "فرمول‌ها و BOM"
                 }
+              },
+              {
+                "type": "link",
+                "href": "/p/production-schedule",
+                "text": {
+                  "en": "Schedule & Capacity",
+                  "fa": "زمان‌بندی و ظرفیت"
+                }
               }
             ]
           }

@@ -1,0 +1,27 @@
+{
+  "kind": "data-source",
+  "key": "production-schedule",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Master production schedule",
+    "fa": "برنامه زمان‌بندی تولید (MPS)"
+  },
+  "description": {
+    "en": "Active production orders ordered by planned schedule",
+    "fa": "سفارش‌های تولید فعال به ترتیب برنامه زمان‌بندی"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "operation",
+    "parameters": {
+      "model": "Production",
+      "action": "Schedule",
+      "args": {
+        "from": "param:from",
+        "to": "param:to",
+        "workCenterId": "param:workCenterId"
+      }
+    }
+  }
+}
