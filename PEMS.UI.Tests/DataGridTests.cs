@@ -107,6 +107,7 @@ public sealed class DataGridTests
         Assert.Equal("ویرایش", (string?)((JsonArray)Config(RenderIn(withActions, "fa"))["columns"]!).Last()!["actions"]![0]!["label"]);
         var js = Read("PEMS.UI", "wwwroot", "pems-grid.js");
         foreach (var feature in new[] { "runRowAction", "application/json", "showWhen", "dg-row-button" }) Assert.Contains(feature, js);
+        Assert.Contains("window.location.assign(r.body.redirect)", js);
         Assert.Contains("actions: c.actions", js);                                  // the column keeps its actions when the script copies the columns
         Assert.True(new ComponentManifestCatalog(new PEMS.UI.Rendering.PemsComponentRegistry()).Validate("data-grid", System.Text.Json.JsonSerializer.Serialize(withActions, PEMS.UI.Abstractions.PemsJson.Options)).IsValid);
     }

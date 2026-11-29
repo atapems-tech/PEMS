@@ -356,7 +356,12 @@
             var go = function () {
                 fetch(url, { method: 'POST', credentials: 'same-origin', headers: { 'Accept': 'application/json', 'Content-Type': 'application/x-www-form-urlencoded', 'RequestVerificationToken': token() }, body: 'id=' + encodeURIComponent(id) })
                     .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, body: j }; }); })
-                    .then(function (r) { if (r.ok) { reload(); if (r.body && r.body.message) statusEl.textContent = r.body.message; } else statusEl.textContent = (r.body && r.body.error) || T.error; })
+                    .then(function (r) {
+                        if (!r.ok) { statusEl.textContent = (r.body && r.body.error) || T.error; return; }
+                        if (r.body && r.body.redirect) { window.location.assign(r.body.redirect); return; }
+                        reload();
+                        if (r.body && r.body.message) statusEl.textContent = r.body.message;
+                    })
                     .catch(function () { statusEl.textContent = T.error; });
             };
             if (a.confirm && window.PemsDialog && typeof window.PemsDialog.confirm === 'function') window.PemsDialog.confirm(a.confirm).then(function (ok) { if (ok) go(); });

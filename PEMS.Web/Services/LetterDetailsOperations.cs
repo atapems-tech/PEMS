@@ -19,18 +19,26 @@ public sealed class LetterDetailsOperations(ILetterService letters, ILetterCompo
         return new LetterViewer(userId, employeeId, currentUser.Roles.Contains("SystemAdmin") || await ReviewerAsync(), currentUser.UserName);
     }
 
-    private async Task<LetterDetailDto?> DetailAsync(int id)
+    private async Task<LetterDetailDto?> DetailAsync(int id, bool recordView = false)
     {
-        var access = await letters.GetDetailForViewerAsync(id, await ViewerAsync());
+        var viewer = await ViewerAsync();
+        var access = recordView
+            ? await letters.GetDetailForViewerAsync(id, viewer)
+            : await letters.GetDetailForViewerReadOnlyAsync(id, viewer);
         return access.Outcome == LetterAccessOutcome.Ok ? access.Detail : null;
     }
 
-    public async Task<List<LetterHeadRow>> HeadAsync(int id)
+    public async Task<List<LetterHeadRow>> HeadAsync(int id) => await HeadAsync(id, recordView: true);
+
+    public async Task<List<LetterHeadRow>> ActionsAsync(int id) => await HeadAsync(id, recordView: false);
+
+    private async Task<List<LetterHeadRow>> HeadAsync(int id, bool recordView)
     {
-        var d = await DetailAsync(id);
+        var d = await DetailAsync(id, recordView);
         if (d == null) return [];
         var l = d.Letter;
-        if (currentUser.UserId.HasValue) await notifications.MarkRelatedReadAsync(currentUser.UserId.Value, "Letter", id);
+        if (recordView && currentUser.UserId.HasValue)
+            await notifications.MarkRelatedReadAsync(currentUser.UserId.Value, "Letter", id);
         var review = await ReviewerAsync();
         var isAdmin = currentUser.Roles.Contains("SystemAdmin");
         var isAuthor = currentUser.UserId.HasValue && currentUser.UserId.Value == l.RegisteredById;
@@ -38,7 +46,7 @@ public sealed class LetterDetailsOperations(ILetterService letters, ILetterCompo
         var archiveStatus = l.Status is "Sent" or "Closed" or "Issued" or "Acknowledged" or "Registered";
         return [new LetterHeadRow(l.LetterId, l.LetterNumber, l.Subject, l.LetterType, l.Status, l.Priority, l.ConfidentialityLevel, l.ProjectName, l.DisciplineName, l.Sender, l.Receiver, l.LetterDate, l.ReferenceNumber, l.Category,
             l.ResponseRequired, l.ResponseDueDate, l.ResponseAnswered, l.ResponseOverdue, l.SignedByName, l.SignedDate, d.Body ?? "", l.Tags.Count == 0 ? null : string.Join(", ", l.Tags.Select(t => t.Name)),
-            l.Status == "Approved" && l.LetterType == "Internal" && isAuthor, (isAuthor || isAdmin || review) && archiveStatus, l.Status == "Draft" && isAuthor, l.Status == "PendingApproval" && (review || currentApprover),
+            isAuthor && (l.Status is "Draft" or "ReturnedForRevision"), l.Status == "Approved" && l.LetterType == "Internal" && isAuthor, (isAuthor || isAdmin || review) && archiveStatus, l.Status == "Draft" && isAuthor, l.Status == "PendingApproval" && (review || currentApprover),
             l.Status == "Approved" && review && l.LetterType != "Internal", l.Status == "Issued" && review, l.Status != "Draft" && l.Status != "PendingApproval" && l.Status != "Rejected", string.IsNullOrEmpty(l.SignedByName),
             (isAuthor || isAdmin || review) && !LetterResponseRules.FinishedStatuses.Contains(l.Status), isAuthor || isAdmin || review)];
     }

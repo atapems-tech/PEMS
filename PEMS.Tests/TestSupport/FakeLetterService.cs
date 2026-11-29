@@ -56,6 +56,8 @@ public class FakeLetterService : ILetterService
         => DetailProvider != null
             ? Task.FromResult(DetailProvider(letterId) is { } d ? new LetterDetailAccessResult { Outcome = LetterAccessOutcome.Ok, Detail = d } : new LetterDetailAccessResult { Outcome = LetterAccessOutcome.NotFound })
             : throw new NotSupportedException();
+    public Task<LetterDetailAccessResult> GetDetailForViewerReadOnlyAsync(int letterId, LetterViewer viewer)
+        => GetDetailForViewerAsync(letterId, viewer);
     public Task<bool> CanViewAsync(int letterId, LetterViewer viewer) => Task.FromResult(true);
     public Task<LetterDetailDto?> GetDetailAsync(int letterId)
         => DetailProvider != null ? Task.FromResult(DetailProvider(letterId)) : throw new NotSupportedException();

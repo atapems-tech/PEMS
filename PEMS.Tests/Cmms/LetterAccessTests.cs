@@ -212,6 +212,22 @@ public class LetterAccessTests
     }
 
     [Fact]
+    public async Task FragmentReads_KeepAuthorizationAndFiltering_WithoutRecordingAnotherView()
+    {
+        var (svc, ctx, l) = await Seed(nameof(FragmentReads_KeepAuthorizationAndFiltering_WithoutRecordingAnotherView));
+
+        var opened = await svc.GetDetailForViewerAsync(l.LetterId, Viewer(RecipientUser, RecipientEmp));
+        var fragment = await svc.GetDetailForViewerReadOnlyAsync(l.LetterId, Viewer(RecipientUser, RecipientEmp));
+        var forbidden = await svc.GetDetailForViewerReadOnlyAsync(l.LetterId, Viewer(StrangerUser, StrangerEmp));
+
+        Assert.Equal(LetterAccessOutcome.Ok, opened.Outcome);
+        Assert.Equal(LetterAccessOutcome.Ok, fragment.Outcome);
+        Assert.DoesNotContain(fragment.Detail!.Recipients, r => r.RecipientType == "Bcc");
+        Assert.Equal(LetterAccessOutcome.Forbidden, forbidden.Outcome);
+        Assert.Equal(1, ctx.LetterViewLogs.Single(x => x.LetterId == l.LetterId && x.UserId == RecipientUser).ViewCount);
+    }
+
+    [Fact]
     public async Task OpeningADraft_IsNotLogged_AndAForbiddenAttemptLeavesNoTrace()
     {
         var (svc, ctx, draft) = await Seed(nameof(OpeningADraft_IsNotLogged_AndAForbiddenAttemptLeavesNoTrace), "Draft");

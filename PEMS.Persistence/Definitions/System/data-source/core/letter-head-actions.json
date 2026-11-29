@@ -1,0 +1,25 @@
+{
+  "kind": "data-source",
+  "key": "letter-head-actions",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Letter actions",
+    "fa": "عملیات نامه"
+  },
+  "description": {
+    "en": "Authorized action state without recording another page view",
+    "fa": "وضعیت مجاز عملیات بدون ثبت دوباره بازدید صفحه"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "operation",
+    "parameters": {
+      "model": "LetterDetail",
+      "action": "Actions",
+      "args": {
+        "id": "param:id"
+      }
+    }
+  }
+}
