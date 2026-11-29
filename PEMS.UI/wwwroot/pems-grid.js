@@ -35,7 +35,7 @@
         var stateKey = 'PemsGrid.state.' + root.id;
         var viewsKey = cfg.viewsKey ? 'PemsGrid.views.' + cfg.viewsKey : null;
 
-        var cols = cfg.columns.map(function (c) { return { key: c.key, actions: c.actions || [], header: c.header, type: c.type || 'text', width: c.width || 140, sortable: c.sortable !== false, filterable: c.filterable !== false, visible: !c.hidden, pinned: c.pinned || null, align: c.align || null, href: c.href || null }; });
+        var cols = cfg.columns.map(function (c) { return { key: c.key, actions: c.actions || [], header: c.header, type: c.type || 'text', width: c.width || 140, sortable: c.sortable !== false, filterable: c.filterable !== false, visible: !c.hidden, pinned: c.pinned || (c.type === 'actions' && cfg.pageSize !== 1 ? 'end' : null), align: c.align || null, href: c.href || null }; });
         var state = { sort: [], filters: {}, search: '', density: cfg.density || 'comfortable' };
         var pages = {};                 // page number -> rows
         var inflight = {};
@@ -45,10 +45,27 @@
         var failed = false;
         var generation = 0;             // a late answer of an older query is ignored
 
-        var shell = tpl('dg-root', { search: { attrs: { placeholder: T.search, 'aria-label': T.search } }, columnsBtn: T.columns, densityBtn: T.density, viewsBtn: T.views, exportBtn: T.export, clearBtn: T.clearSelection });
+        var shell = tpl('dg-root', {
+            search: { attrs: { placeholder: T.search, 'aria-label': T.search } },
+            filtersBtn: { attrs: { title: T.filter, 'aria-label': T.filter } },
+            columnsBtn: { attrs: { title: T.columns, 'aria-label': T.columns } },
+            densityBtn: { attrs: { title: T.density, 'aria-label': T.density } },
+            viewsBtn: { attrs: { title: T.views, 'aria-label': T.views } },
+            exportBtn: { attrs: { title: T.export, 'aria-label': T.export } },
+            clearBtn: T.clearSelection
+        });
         root.appendChild(shell);
         var scroller = slot(shell, 'scroller'), head = slot(shell, 'head'), filterRow = slot(shell, 'filters'), spacer = slot(shell, 'spacer'), rowsBox = slot(shell, 'rows');
         var statusEl = slot(shell, 'status'), panel = slot(shell, 'panel'), bulk = slot(shell, 'bulk'), searchEl = slot(shell, 'search');
+        var chipsEl = slot(shell, 'chips'), filtersBtn = slot(shell, 'filtersBtn'), pageFiltersBtn = slot(shell, 'pageFiltersBtn'), pagerEl = slot(shell, 'pager'), pgInfo = slot(shell, 'pgInfo'), pgSize = slot(shell, 'pgSize'), prevBtn = slot(shell, 'prevBtn'), nextBtn = slot(shell, 'nextBtn');
+        var dockedPageFilters = null;
+        if (pgSize) {
+            if (!pgSize.querySelector('option[value="' + cfg.pageSize + '"]')) {
+                pgSize.appendChild(tpl('dg-view-option', { option: { text: String(cfg.pageSize), attrs: { value: String(cfg.pageSize) } } }));
+            }
+            pgSize.value = String(cfg.pageSize);
+            pgSize.addEventListener('change', function () { cfg.pageSize = parseInt(pgSize.value, 10) || 50; reload(true); });
+        }
         var singleRow = cfg.pageSize === 1;
         if (singleRow) {
             root.classList.add('pems-grid--single-row');
@@ -57,6 +74,65 @@
         } else {
             scroller.style.maxBlockSize = cfg.height + 'px';
             scroller.style.blockSize = cfg.height + 'px';
+            // Generic docking: adopt preceding page-filters into toolbar icon & single-row KPI strip into grid footer
+            var host = root.parentElement;
+            if (host) {
+                var pf = host.querySelector('.pems-page-filters:not([data-pems-docked])');
+                if (pf && pageFiltersBtn && (pf.compareDocumentPosition(root) & Node.DOCUMENT_POSITION_FOLLOWING)) {
+                    pf.setAttribute('data-pems-docked', '1');
+                    pf.hidden = true;
+                    dockedPageFilters = pf;
+                    var tb = shell.querySelector('.pems-grid__toolbar');
+                    if (tb && tb.nextSibling) shell.insertBefore(pf, tb.nextSibling);
+                    else shell.appendChild(pf);
+                    pageFiltersBtn.hidden = false;
+                    pageFiltersBtn.setAttribute('title', T.filter || 'Filters');
+                    pageFiltersBtn.setAttribute('aria-label', T.filter || 'Filters');
+                    var activePf = 0;
+                    pf.querySelectorAll('input:not([type="hidden"]):not([type="submit"]), select').forEach(function (inp) {
+                        if (String(inp.value || '').trim() !== '') activePf++;
+                    });
+                    if (activePf > 0) pageFiltersBtn.setAttribute('data-count', String(activePf));
+                }
+                var kpi = host.querySelector('.pems-grid--single-row:not([data-pems-docked])');
+                if (kpi && kpi !== root && !kpi.querySelector('.pems-grid__cell--actions') && (kpi.compareDocumentPosition(root) & Node.DOCUMENT_POSITION_FOLLOWING)) {
+                    kpi.setAttribute('data-pems-docked', '1');
+                    kpi.classList.add('pems-grid__summary-dock');
+                    shell.appendChild(kpi);
+                }
+                // Move list-page create button (a[href^="/f/"]) into top-right of grid toolbar and open in modal popup
+                var createLink = document.querySelector('main section > a.btn[href^="/f/"]:not([data-pems-modal-wired])');
+                if (createLink) {
+                    createLink.setAttribute('data-pems-modal-wired', '1');
+                    createLink.classList.add('btn-sm', 'pems-grid__create-btn');
+                    var toolsBox = shell.querySelector('.pems-grid__tools');
+                    if (toolsBox) toolsBox.appendChild(createLink);
+                    createLink.addEventListener('click', function (ev) {
+                        ev.preventDefault();
+                        var href = createLink.getAttribute('href');
+                        var modal = tpl('dg-modal', { title: createLink.textContent.trim() });
+                        var frame = slot(modal, 'frame');
+                        frame.setAttribute('src', href);
+                        var closeModal = function () { modal.remove(); reload(true); };
+                        slot(modal, 'close').addEventListener('click', closeModal);
+                        modal.addEventListener('click', function (me) { if (me.target === modal) closeModal(); });
+                        frame.addEventListener('load', function () {
+                            try {
+                                var loc = frame.contentWindow.location.pathname;
+                                if (loc && loc.indexOf('/f/') !== 0) { closeModal(); return; }
+                                var doc = frame.contentDocument;
+                                if (doc) {
+                                    doc.querySelectorAll('header, .pems-topbar, .pems-sidebar, aside.pems-sidebar, footer').forEach(function (el) { el.style.display = 'none'; });
+                                    var mainEl = doc.querySelector('main');
+                                    if (mainEl) { mainEl.style.margin = '0'; mainEl.style.padding = '1rem'; mainEl.style.maxWidth = '100%'; }
+                                    if (doc.body) { doc.body.style.paddingTop = '0'; }
+                                }
+                            } catch (e) { }
+                        });
+                        document.body.appendChild(modal);
+                    });
+                }
+            }
         }
         if (!cfg.exportUrl) slot(shell, 'exportBtn').remove();
         if (!viewsKey) slot(shell, 'viewsBtn').remove();
@@ -217,6 +293,39 @@
             }
             var shown = failed ? T.error : total === null ? T.loading : total === 0 ? T.empty : fmt(T.rows, total);
             statusEl.textContent = shown;
+            // Auto-height for small tables (<= 8 rows) so sub-tables do not leave blank white space
+            var isSmall = !singleRow && total !== null && total <= 8;
+            root.classList.toggle('pems-grid--auto-height', isSmall);
+            if (isSmall) { scroller.style.maxBlockSize = 'none'; scroller.style.blockSize = 'auto'; }
+            else if (!singleRow) { scroller.style.maxBlockSize = cfg.height + 'px'; scroller.style.blockSize = cfg.height + 'px'; }
+            // Minimalist pagination footer
+            if (pagerEl) {
+                var totalPages = total ? Math.max(1, Math.ceil(total / cfg.pageSize)) : 1;
+                var curPage = Math.min(totalPages, Math.floor(Math.max(0, first) / cfg.pageSize) + 1);
+                pagerEl.hidden = singleRow || !total || total <= cfg.pageSize;
+                if (!pagerEl.hidden) {
+                    var isFaPg = (document.documentElement.lang || '').toLowerCase().indexOf('fa') === 0;
+                    pgInfo.textContent = curPage.toLocaleString(isFaPg ? 'fa-IR' : 'en') + ' / ' + totalPages.toLocaleString(isFaPg ? 'fa-IR' : 'en');
+                    prevBtn.disabled = curPage <= 1;
+                    nextBtn.disabled = curPage >= totalPages;
+                    pagerEl.dataset.curPage = String(curPage);
+                    pagerEl.dataset.totalPages = String(totalPages);
+                }
+            }
+            // Active filter count badge + removable filter chips
+            if (chipsEl && filtersBtn) {
+                var activeKeys = Object.keys(state.filters).filter(function (k) { return String(state.filters[k] || '').trim() !== ''; });
+                if (activeKeys.length > 0) filtersBtn.setAttribute('data-count', String(activeKeys.length));
+                else filtersBtn.removeAttribute('data-count');
+                chipsEl.hidden = activeKeys.length === 0;
+                chipsEl.textContent = '';
+                activeKeys.forEach(function (k) {
+                    var col = cols.filter(function (c) { return c.key === k; })[0];
+                    var chip = tpl('dg-chip', { text: (col ? col.header : k) + ': ' + state.filters[k], remove: { attrs: { 'aria-label': T.delete } } });
+                    slot(chip, 'remove').addEventListener('click', function () { delete state.filters[k]; reload(); });
+                    chipsEl.appendChild(chip);
+                });
+            }
             updateBulk();
             var all = head.querySelector('[data-slot="check"]');
             if (all) { var n = Object.keys(selection).length; all.checked = allMatching || (n > 0 && n >= Math.min(total || 0, Object.keys(pages).length * cfg.pageSize)); all.indeterminate = !allMatching && n > 0 && !all.checked; }
@@ -258,34 +367,76 @@
         }
         function actionsCell(c, item) {
             var cell = tpl('dg-cell-actions'), box = slot(cell, 'actions');
-            function appendAction(a, container) {
+            function appendAction(a, container, mode) {
                 if (!holds(a.showWhen, item)) return;
                 var id = String(item[cfg.idField]), url = actionUrl(a, item);
                 var post = a.method === 'post', el = tpl(post ? 'dg-row-button' : 'dg-row-link'), node = slot(el, post ? 'button' : 'link');
                 var ic = iconOf(a);
-                if (ic) { node.appendChild(tpl('dg-row-icon', { icon: { attrs: { class: 'bi ' + ic, 'aria-hidden': 'true' } } })); node.setAttribute('title', a.label); node.setAttribute('aria-label', a.label); node.classList.add('pems-grid__icon-btn', 'text-' + (a.tone && a.tone !== 'secondary' ? a.tone : 'body-secondary')); }
-                else { node.textContent = a.label; node.classList.add('btn-outline-' + (a.tone || 'secondary')); }
+                if (mode === 'menu') {
+                    if (ic) node.appendChild(tpl('dg-row-icon', { icon: { attrs: { class: 'bi ' + ic + ' me-2', 'aria-hidden': 'true' } } }));
+                    node.appendChild(document.createTextNode(a.label));
+                    node.classList.add('pems-grid__menu-action');
+                    if (a.tone === 'danger') node.classList.add('text-danger');
+                } else if (mode === 'primary') {
+                    if (ic) node.appendChild(tpl('dg-row-icon', { icon: { attrs: { class: 'bi ' + ic + ' me-1', 'aria-hidden': 'true' } } }));
+                    node.appendChild(document.createTextNode(a.label));
+                    node.classList.add(a.tone === 'danger' ? 'btn-danger' : 'btn-primary');
+                } else if (ic) {
+                    node.appendChild(tpl('dg-row-icon', { icon: { attrs: { class: 'bi ' + ic, 'aria-hidden': 'true' } } }));
+                    node.setAttribute('title', a.label);
+                    node.setAttribute('aria-label', a.label);
+                    node.classList.add('pems-grid__icon-btn', 'text-' + (a.tone && a.tone !== 'secondary' ? a.tone : 'body-secondary'));
+                } else {
+                    node.textContent = a.label;
+                    node.classList.add('btn-outline-' + (a.tone || 'secondary'));
+                }
                 if (post) node.addEventListener('click', function () { runRowAction(a, url, id); }); else node.setAttribute('href', url);
                 container.appendChild(el);
             }
             if (item) {
                 var actions = (c.actions || []).filter(function (a) { return holds(a.showWhen, item); });
-                actions.slice(0, 2).forEach(function (a) { appendAction(a, box); });
-                if (actions.length > 2) {
-                    var more = tpl('dg-row-more', { toggle: { attrs: { title: T.more, 'aria-label': T.more } } });
-                    var menu = slot(more, 'menu');
-                    actions.slice(2).forEach(function (a) { appendAction(a, menu); });
-                    box.appendChild(more);
+                if (singleRow) {
+                    if (actions.length > 0) appendAction(actions[0], box, 'primary');
+                    if (actions.length > 1) {
+                        var more = tpl('dg-row-more', { toggle: { attrs: { title: T.more, 'aria-label': T.more } } });
+                        var tog = slot(more, 'toggle');
+                        tog.classList.remove('pems-grid__icon-btn');
+                        tog.classList.add('btn', 'btn-sm', 'btn-outline-secondary', 'pems-grid__more-btn');
+                        tog.appendChild(document.createTextNode(' ' + (T.more || 'Actions')));
+                        var menu = slot(more, 'menu');
+                        actions.slice(1).forEach(function (a) { appendAction(a, menu, 'menu'); });
+                        box.appendChild(more);
+                    }
+                } else {
+                    actions.slice(0, 1).forEach(function (a) { appendAction(a, box, 'icon'); });
+                    if (actions.length > 1) {
+                        var more2 = tpl('dg-row-more', { toggle: { attrs: { title: T.more, 'aria-label': T.more } } });
+                        var menu2 = slot(more2, 'menu');
+                        actions.slice(1).forEach(function (a) { appendAction(a, menu2, 'menu'); });
+                        box.appendChild(more2);
+                    }
                 }
             }
             cell.classList.add('is-align-start');
             pinCell(cell, c);
             return cell;
         }
+        function badgeTone(text) {
+            var s = text.toLowerCase();
+            if (/approved|issued|released|completed|closed|active|done|تایید|تأیید|صادر|تکمیل|بسته|فعال/.test(s)) return 'success';
+            if (/rejected|overdue|failed|cancel|critical|emergency|رد|معوق|عقب|ناموفق|لغو|بحرانی|اضطراری/.test(s)) return 'danger';
+            if (/pending|submitted|review|idc|hold|waiting|انتظار|بازبینی|تعلیق|معلق/.test(s)) return 'warning';
+            if (/draft|open|new|progress|assigned|پیش‌نویس|پیشنویس|باز|جدید|در حال/.test(s)) return 'info';
+            return '';
+        }
         function cellFor(c, item) {
             if (c.type === 'actions') return actionsCell(c, item);
             var v = item ? item[c.key] : null, cell;
-            if (item && c.type === 'badge' && v != null && v !== '') { cell = tpl('dg-cell-badge', { text: String(v) }); }
+            if (item && c.type === 'badge' && v != null && v !== '') {
+                cell = tpl('dg-cell-badge', { text: String(v) });
+                var tone = badgeTone(String(v));
+                if (tone) { var b = cell.querySelector('.badge'); if (b) b.classList.add('pems-grid__badge--' + tone); }
+            }
             else {
                 var isFa = (document.documentElement.lang || '').toLowerCase().indexOf('fa') === 0;
                 var text = '';
@@ -313,6 +464,7 @@
                 }
                 if (text) cell.setAttribute('title', text);
             }
+            if (singleRow && c.header) cell.setAttribute('data-label', c.header);
             cell.classList.add('is-align-' + alignOf(c));
             pinCell(cell, c);
             return cell;
@@ -444,11 +596,24 @@
             var act = e.target.closest('[data-act]');
             if (!act) return;
             var kind = act.getAttribute('data-act');
-            if (kind === 'columns' || kind === 'density' || kind === 'views') openPanel(kind);
+            if (kind === 'pageFilters' && dockedPageFilters) { dockedPageFilters.hidden = !dockedPageFilters.hidden; act.setAttribute('aria-pressed', dockedPageFilters.hidden ? 'false' : 'true'); act.classList.toggle('is-active', !dockedPageFilters.hidden); }
+            else if (kind === 'filters') { filterRow.hidden = !filterRow.hidden; act.setAttribute('aria-pressed', filterRow.hidden ? 'false' : 'true'); act.classList.toggle('is-active', !filterRow.hidden); }
+            else if (kind === 'columns' || kind === 'density' || kind === 'views') openPanel(kind);
             else if (kind === 'export') act.setAttribute('href', cfg.exportUrl + (cfg.exportUrl.indexOf('?') < 0 ? '?' : '&') + query(0).toString());
             else if (kind === 'clearSel') { clearSelection(); draw(); }
+            else if (kind === 'prevPage' || kind === 'nextPage') {
+                var ps = Math.max(1, cfg.pageSize || 50), rh = rowHeight();
+                var curPage = Math.max(1, Math.floor((scroller.scrollTop || 0) / (ps * rh)) + 1);
+                var totalPages = Math.max(1, Math.ceil((total || 0) / ps));
+                var nextP = kind === 'prevPage' ? Math.max(1, curPage - 1) : Math.min(totalPages, curPage + 1);
+                scroller.scrollTop = (nextP - 1) * ps * rh;
+                draw();
+            }
         });
-        document.addEventListener('click', function (e) { if (!panel.hidden && !shell.contains(e.target)) panel.hidden = true; });
+        document.addEventListener('click', function (e) {
+            if (!panel.hidden && !shell.contains(e.target)) panel.hidden = true;
+            shell.querySelectorAll('.pems-grid__more[open]').forEach(function (d) { if (!d.contains(e.target)) d.removeAttribute('open'); });
+        });
         var searchTimer;
         searchEl.value = state.search;
         searchEl.addEventListener('input', function () { clearTimeout(searchTimer); searchTimer = setTimeout(function () { state.search = searchEl.value.trim(); reload(); }, FILTER_DELAY); });
