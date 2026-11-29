@@ -236,6 +236,9 @@
 }
 
 /* Split Primary + Popover Action Menu (SAP Fiori / IFS Cloud / Linear standard) */
+.pems-grid__cell--actions {
+    overflow: visible !important;
+}
 .pems-grid__more-menu {
     z-index: 30;
     inset-block-start: calc(100% + 4px);
