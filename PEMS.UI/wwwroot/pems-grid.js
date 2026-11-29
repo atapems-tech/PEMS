@@ -49,8 +49,15 @@
         root.appendChild(shell);
         var scroller = slot(shell, 'scroller'), head = slot(shell, 'head'), filterRow = slot(shell, 'filters'), spacer = slot(shell, 'spacer'), rowsBox = slot(shell, 'rows');
         var statusEl = slot(shell, 'status'), panel = slot(shell, 'panel'), bulk = slot(shell, 'bulk'), searchEl = slot(shell, 'search');
-        scroller.style.maxBlockSize = cfg.height + 'px';
-        scroller.style.blockSize = cfg.height + 'px';
+        var singleRow = cfg.pageSize === 1;
+        if (singleRow) {
+            root.classList.add('pems-grid--single-row');
+            scroller.style.maxBlockSize = 'none';
+            scroller.style.blockSize = 'auto';
+        } else {
+            scroller.style.maxBlockSize = cfg.height + 'px';
+            scroller.style.blockSize = cfg.height + 'px';
+        }
         if (!cfg.exportUrl) slot(shell, 'exportBtn').remove();
         if (!viewsKey) slot(shell, 'viewsBtn').remove();
 
@@ -280,18 +287,29 @@
             var v = item ? item[c.key] : null, cell;
             if (item && c.type === 'badge' && v != null && v !== '') { cell = tpl('dg-cell-badge', { text: String(v) }); }
             else {
+                var isFa = (document.documentElement.lang || '').toLowerCase().indexOf('fa') === 0;
                 var text = '';
                 if (item && v != null) {
                     if (c.type === 'bool') text = v ? '✓' : '';
-                    else if (c.type === 'date') text = String(v).slice(0, 10);
+                    else if (c.type === 'date') {
+                        var iso = String(v).slice(0, 10);
+                        if (isFa && /^\d{4}-\d{2}-\d{2}$/.test(iso)) {
+                            try { text = new Intl.DateTimeFormat('fa-IR-u-ca-persian', { year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(iso + 'T12:00:00Z')); }
+                            catch (e) { text = iso; }
+                        } else text = iso;
+                    }
                     else if (c.type === 'datetime') text = String(v).slice(0, 16).replace('T', ' ');
-                    else if (c.type === 'number' && typeof v === 'number') text = v.toLocaleString('en');
+                    else if (c.type === 'number' && typeof v === 'number') text = v.toLocaleString(isFa ? 'fa-IR' : 'en');
                     else text = String(v);
                 }
                 cell = tpl('dg-cell', { text: text });
                 // SCRUM-835: a column with href shows its value as a link; {value} and {id} are replaced (a KPI count that opens the filtered list)
                 if (c.href && item && text) {
                     cell = tpl('dg-cell-link', { text: { text: text, attrs: { href: c.href.replace('{value}', encodeURIComponent(String(v))).replace('{id}', encodeURIComponent(String(item[cfg.idField]))) } } });
+                }
+                if (text && /^[A-Za-z0-9][A-Za-z0-9._\/\-() ]+$/.test(text) && /[-_/]/.test(text)) {
+                    cell.setAttribute('dir', 'ltr');
+                    cell.classList.add('is-code-bidi');
                 }
                 if (text) cell.setAttribute('title', text);
             }
