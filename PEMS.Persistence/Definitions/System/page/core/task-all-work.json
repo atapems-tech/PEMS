@@ -233,7 +233,7 @@
                 "actions": [
                   {
                     "key": "open",
-                    "url": "/Task/Details/{id}",
+                    "url": "/p/task-details?id={id}",
                     "method": "get",
                     "label": {
                       "en": "Open",
