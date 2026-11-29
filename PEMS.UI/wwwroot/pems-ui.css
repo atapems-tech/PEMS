@@ -758,6 +758,7 @@ select.form-select { -webkit-appearance: none !important; -moz-appearance: none 
     font-weight: 500;
     color: var(--bs-emphasis-color);
     font-variant-numeric: tabular-nums;
+    unicode-bidi: plaintext;
     margin-block-end: 0;
 }
 
