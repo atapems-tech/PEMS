@@ -76,6 +76,10 @@ public sealed record GridTexts
     public required TranslatableText Delete { get; init; }
     /// <summary>The label of the row action menu; optional so existing definition texts remain valid.</summary>
     public TranslatableText More { get; init; } = TranslatableText.Of(("en", "More actions"), ("fa", "عملیات بیشتر"));
+    public TranslatableText Previous { get; init; } = TranslatableText.Of(("en", "Previous page"), ("fa", "صفحه قبل"));
+    public TranslatableText Next { get; init; } = TranslatableText.Of(("en", "Next page"), ("fa", "صفحه بعد"));
+    public TranslatableText Page { get; init; } = TranslatableText.Of(("en", "Page {0} of {1}"), ("fa", "صفحه {0} از {1}"));
+    public TranslatableText PageSize { get; init; } = TranslatableText.Of(("en", "Rows per page"), ("fa", "تعداد ردیف در صفحه"));
 
     /// <summary>The scope choice "only me" of a saved view (SCRUM-793); optional, a page that writes no texts block or an older one keeps this default.</summary>
     public TranslatableText ViewScopeMe { get; init; } = TranslatableText.Of(("en", "Only me"), ("fa", "فقط من"));

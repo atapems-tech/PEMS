@@ -75,13 +75,19 @@
 .pems-grid__more > summary { list-style: none; cursor: pointer; }
 .pems-grid__more > summary::-webkit-details-marker { display: none; }
 .pems-grid__more-menu { position: absolute; z-index: 5; inset-inline-end: 0; display: flex; flex-direction: column; min-inline-size: 8rem; padding: .25rem; border: 1px solid var(--grid-border-strong); border-radius: .45rem; background: var(--pems-surface); box-shadow: 0 .5rem 1.5rem rgba(15, 23, 42, .14); }
+.pems-grid__more-menu.is-portal { position: fixed; z-index: 1080; inset: auto; }
 .pems-grid__more-menu .btn { justify-content: flex-start; text-align: start; }
 .pems-grid__row.is-clickable { cursor: pointer; }
 .pems-grid__cell.is-code-bidi { unicode-bidi: isolate; text-align: start; }
+.pems-grid__footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; padding-block-start: .65rem; }
+.pems-grid__pager, .pems-grid__page-size { display: flex; align-items: center; gap: .45rem; }
+.pems-grid__page-size { margin: 0; color: var(--grid-muted); font-size: .875rem; }
+.pems-grid__page-size .form-select { inline-size: auto; min-inline-size: 4.5rem; }
+.pems-grid__pager .btn { min-inline-size: 2.25rem; }
 /* SCRUM-856: single-row summary/action grids render as compact strips without toolbar, filter row or vertical clipping. */
 .pems-grid--single-row .pems-grid__toolbar,
 .pems-grid--single-row .pems-grid__filters,
-.pems-grid--single-row .pems-grid__status { display: none; }
+.pems-grid--single-row .pems-grid__footer { display: none; }
 .pems-grid--single-row .pems-grid__scroller { overflow-y: visible; }
 .pems-grid--single-row .pems-grid__spacer { block-size: auto !important; min-block-size: var(--grid-row-height); }
 .pems-grid--single-row .pems-grid__rows { position: relative; }

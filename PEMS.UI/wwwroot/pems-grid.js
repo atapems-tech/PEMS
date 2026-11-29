@@ -44,11 +44,20 @@
         var allMatching = false;
         var failed = false;
         var generation = 0;             // a late answer of an older query is ignored
+        var logicalPage = 1;            // SCRUM-868: the last short page cannot be derived reliably from clamped scrollTop
+        var activeMore = null;
 
         var shell = tpl('dg-root', { search: { attrs: { placeholder: T.search, 'aria-label': T.search } }, columnsBtn: T.columns, densityBtn: T.density, viewsBtn: T.views, exportBtn: T.export, clearBtn: T.clearSelection });
         root.appendChild(shell);
         var scroller = slot(shell, 'scroller'), head = slot(shell, 'head'), filterRow = slot(shell, 'filters'), spacer = slot(shell, 'spacer'), rowsBox = slot(shell, 'rows');
         var statusEl = slot(shell, 'status'), panel = slot(shell, 'panel'), bulk = slot(shell, 'bulk'), searchEl = slot(shell, 'search');
+        var pager = slot(shell, 'pager'), pageEl = slot(shell, 'page'), previousBtn = slot(shell, 'previous'), nextBtn = slot(shell, 'next'), pageSize = slot(shell, 'pageSize');
+        slot(shell, 'pageSizeLabel').textContent = T.pageSize;
+        previousBtn.setAttribute('aria-label', T.previous); previousBtn.setAttribute('title', T.previous);
+        nextBtn.setAttribute('aria-label', T.next); nextBtn.setAttribute('title', T.next);
+        [20, 50, 100].concat([cfg.pageSize]).filter(function (n, i, all) { return n > 1 && all.indexOf(n) === i; }).sort(function (a, b) { return a - b; }).forEach(function (n) {
+            var option = tpl('dg-page-size-option', { option: { text: String(n), attrs: { value: String(n) } } }); option.selected = n === cfg.pageSize; pageSize.appendChild(option);
+        });
         var singleRow = cfg.pageSize === 1;
         if (singleRow) {
             root.classList.add('pems-grid--single-row');
@@ -180,6 +189,7 @@
         }
         function reload(keepSelection) {
             generation++; pages = {}; inflight = {}; total = null; failed = false;
+            logicalPage = 1;
             if (!keepSelection) clearSelection();
             scroller.scrollTop = 0;
             offsets = layoutColumns(); buildHeader(); remember();
@@ -191,6 +201,7 @@
         function rowAt(i) { var n = Math.floor(i / cfg.pageSize) + 1, page = pages[n]; if (!page) { fetchPage(n); return null; } return page[i % cfg.pageSize] || null; }
         function draw() {
             var rh = rowHeight(), count = total === null ? 0 : total;
+            closeMoreMenu();
             spacer.style.blockSize = (count * rh) + 'px';
             var first = Math.max(0, Math.floor(scroller.scrollTop / rh) - OVERSCAN);
             var last = Math.min(count - 1, Math.ceil((scroller.scrollTop + scroller.clientHeight) / rh) + OVERSCAN);
@@ -212,11 +223,12 @@
                 }
                 vc.forEach(function (c) { row.appendChild(cellFor(c, item)); });
                 var target = rowTarget(item);
-                if (target) { row.classList.add('is-clickable'); row.addEventListener('click', (function (u) { return function (e) { if (e.target.closest('a, button, input, select, label')) return; window.location.href = u; }; })(target)); }
+                if (target) { row.classList.add('is-clickable'); row.addEventListener('click', (function (u) { return function (e) { if (e.target.closest('a, button, input, select, label, summary, details, [role="menu"]')) return; window.location.href = u; }; })(target)); }
                 rowsBox.appendChild(row);
             }
             var shown = failed ? T.error : total === null ? T.loading : total === 0 ? T.empty : fmt(T.rows, total);
             statusEl.textContent = shown;
+            updatePager();
             updateBulk();
             var all = head.querySelector('[data-slot="check"]');
             if (all) { var n = Object.keys(selection).length; all.checked = allMatching || (n > 0 && n >= Math.min(total || 0, Object.keys(pages).length * cfg.pageSize)); all.indeterminate = !allMatching && n > 0 && !all.checked; }
@@ -275,12 +287,37 @@
                     var more = tpl('dg-row-more', { toggle: { attrs: { title: T.more, 'aria-label': T.more } } });
                     var menu = slot(more, 'menu');
                     actions.slice(2).forEach(function (a) { appendAction(a, menu); });
+                    more.addEventListener('toggle', function () { if (more.open) openMoreMenu(more, menu); else if (activeMore && activeMore.details === more) closeMoreMenu(); });
+                    slot(more, 'toggle').addEventListener('click', function (e) { e.stopPropagation(); });
                     box.appendChild(more);
                 }
             }
             cell.classList.add('is-align-start');
             pinCell(cell, c);
             return cell;
+        }
+        // SCRUM-866: virtual rows and cells clip overflow, so the open action menu lives at viewport level until it closes.
+        function positionMoreMenu() {
+            if (!activeMore) return;
+            var anchor = slot(activeMore.details, 'toggle'), menu = activeMore.menu, rect = anchor.getBoundingClientRect();
+            var width = menu.offsetWidth, height = menu.offsetHeight, gap = 4;
+            var left = document.documentElement.dir === 'rtl' ? rect.left : rect.right - width;
+            left = Math.max(gap, Math.min(left, window.innerWidth - width - gap));
+            var top = rect.bottom + gap;
+            if (top + height > window.innerHeight - gap) top = Math.max(gap, rect.top - height - gap);
+            menu.style.left = left + 'px'; menu.style.top = top + 'px';
+        }
+        function openMoreMenu(details, menu) {
+            closeMoreMenu();
+            activeMore = { details: details, menu: menu };
+            menu.classList.add('is-portal'); document.body.appendChild(menu); positionMoreMenu();
+        }
+        function closeMoreMenu() {
+            if (!activeMore) return;
+            var details = activeMore.details, menu = activeMore.menu;
+            menu.classList.remove('is-portal'); menu.style.left = ''; menu.style.top = '';
+            if (details.isConnected) { details.appendChild(menu); details.open = false; } else menu.remove();
+            activeMore = null;
         }
         function cellFor(c, item) {
             if (c.type === 'actions') return actionsCell(c, item);
@@ -317,8 +354,32 @@
             pinCell(cell, c);
             return cell;
         }
+        function pageCount() { return total === null ? 1 : Math.max(1, Math.ceil(total / cfg.pageSize)); }
+        function updatePager() {
+            var count = pageCount(); logicalPage = Math.max(1, Math.min(logicalPage, count));
+            pageEl.textContent = String(T.page || '').split('{0}').join(String(logicalPage)).split('{1}').join(String(count));
+            previousBtn.disabled = total === null || logicalPage <= 1;
+            nextBtn.disabled = total === null || logicalPage >= count;
+            pager.hidden = singleRow;
+        }
+        function goToPage(n) {
+            var target = Math.max(1, Math.min(n, pageCount())); logicalPage = target; fetchPage(target);
+            var maxScroll = Math.max(0, scroller.scrollHeight - scroller.clientHeight);
+            scroller.scrollTop = Math.min((target - 1) * cfg.pageSize * rowHeight(), maxScroll);
+            draw();
+        }
+        previousBtn.addEventListener('click', function () { goToPage(logicalPage - 1); });
+        nextBtn.addEventListener('click', function () { goToPage(logicalPage + 1); });
+        pageSize.addEventListener('change', function () { cfg.pageSize = parseInt(pageSize.value, 10) || cfg.pageSize; reload(); });
         var raf = 0;
-        scroller.addEventListener('scroll', function () { if (!raf) raf = requestAnimationFrame(function () { raf = 0; draw(); }); });
+        scroller.addEventListener('scroll', function () { if (!raf) raf = requestAnimationFrame(function () {
+            raf = 0; closeMoreMenu();
+            var maxScroll = Math.max(0, scroller.scrollHeight - scroller.clientHeight);
+            if (total !== null && maxScroll > 0 && scroller.scrollTop >= maxScroll - 1) logicalPage = pageCount();
+            else logicalPage = Math.min(pageCount(), Math.floor(scroller.scrollTop / (cfg.pageSize * rowHeight())) + 1);
+            draw();
+        }); });
+        window.addEventListener('resize', positionMoreMenu);
 
         // ---- selection and bulk actions
         function setSelected(id, on) { if (on) selection[id] = true; else delete selection[id]; allMatching = false; draw(); }
@@ -448,7 +509,7 @@
             else if (kind === 'export') act.setAttribute('href', cfg.exportUrl + (cfg.exportUrl.indexOf('?') < 0 ? '?' : '&') + query(0).toString());
             else if (kind === 'clearSel') { clearSelection(); draw(); }
         });
-        document.addEventListener('click', function (e) { if (!panel.hidden && !shell.contains(e.target)) panel.hidden = true; });
+        document.addEventListener('click', function (e) { if (!panel.hidden && !shell.contains(e.target)) panel.hidden = true; if (activeMore && !activeMore.menu.contains(e.target) && !activeMore.details.contains(e.target)) closeMoreMenu(); });
         var searchTimer;
         searchEl.value = state.search;
         searchEl.addEventListener('input', function () { clearTimeout(searchTimer); searchTimer = setTimeout(function () { state.search = searchEl.value.trim(); reload(); }, FILTER_DELAY); });
