@@ -23,131 +23,45 @@
             "id": "equipment-record",
             "fields": [
               {
-                "key": "tagNumber",
+                "key": "pIDNumber",
                 "label": {
-                  "en": "Tag",
-                  "fa": "تگ"
-                }
-              },
-              {
-                "key": "name",
-                "label": {
-                  "en": "Name",
-                  "fa": "نام"
-                }
-              },
-              {
-                "key": "equipmentType",
-                "label": {
-                  "en": "Type",
-                  "fa": "نوع"
-                }
-              },
-              {
-                "key": "status",
-                "label": {
-                  "en": "Status",
-                  "fa": "وضعیت"
-                }
-              },
-              {
-                "key": "projectName",
-                "label": {
-                  "en": "Project",
-                  "fa": "پروژه"
-                }
-              },
-              {
-                "key": "disciplineName",
-                "label": {
-                  "en": "Discipline",
-                  "fa": "دیسیپلین"
-                }
+                  "en": "P&ID",
+                  "fa": "P&ID"
+                },
+                "mono": true,
+                "hrefTemplate": "/p/eng-doc-details?id={{pIDDocumentId}}"
               },
               {
                 "key": "manufacturer",
                 "label": {
-                  "en": "Manufacturer",
-                  "fa": "سازنده"
-                }
-              },
-              {
-                "key": "model",
-                "label": {
-                  "en": "Model",
-                  "fa": "مدل"
-                }
-              },
-              {
-                "key": "area",
-                "label": {
-                  "en": "Area",
-                  "fa": "ناحیه"
-                }
-              },
-              {
-                "key": "pidNumber",
-                "label": {
-                  "en": "P&ID",
-                  "fa": "P&ID"
-                }
-              },
-              {
-                "key": "criticalityClass",
-                "label": {
-                  "en": "Criticality",
-                  "fa": "بحرانی‌بودن"
-                }
+                  "en": "Manufacturer / Model",
+                  "fa": "سازنده / مدل"
+                },
+                "template": "{{manufacturer}} / {{model}}"
               },
               {
                 "key": "functionalLocationBreadcrumb",
                 "label": {
-                  "en": "Functional location",
+                  "en": "Functional Location",
                   "fa": "محل عملکردی"
                 }
               },
               {
                 "key": "parentEquipmentTagNumber",
                 "label": {
-                  "en": "Parent equipment",
+                  "en": "Parent Equipment",
                   "fa": "تجهیز والد"
-                }
+                },
+                "mono": true,
+                "hrefTemplate": "/p/equipment-passport?id={{parentEquipmentId}}"
               },
               {
                 "key": "installationDate",
                 "label": {
-                  "en": "Installation date",
+                  "en": "Installation Date",
                   "fa": "تاریخ نصب"
                 },
                 "type": "date"
-              },
-              {
-                "key": "childEquipmentCount",
-                "label": {
-                  "en": "Child equipment",
-                  "fa": "تجهیز فرزند"
-                }
-              },
-              {
-                "key": "documentsCount",
-                "label": {
-                  "en": "Documents",
-                  "fa": "مدارک"
-                }
-              },
-              {
-                "key": "vdrItemsCount",
-                "label": {
-                  "en": "VDR items",
-                  "fa": "اقلام VDR"
-                }
-              },
-              {
-                "key": "workOrdersCount",
-                "label": {
-                  "en": "Work orders",
-                  "fa": "دستور کار"
-                }
               },
               {
                 "key": "description",
@@ -156,80 +70,300 @@
                   "fa": "توضیحات"
                 },
                 "wide": true
+              },
+              {
+                "key": "childEquipmentsJson",
+                "label": {
+                  "en": "Child Equipment",
+                  "fa": "تجهیزات فرزند"
+                },
+                "type": "chips",
+                "itemLabelKey": "tagNumber",
+                "itemHrefTemplate": "/p/equipment-passport?id={{equipmentId}}",
+                "wide": true
+              }
+            ],
+            "hero": {
+              "titleKey": "tagNumber",
+              "subtitleKey": "name",
+              "metaTemplate": "{{equipmentType}} · {{projectName}} · {{disciplineName}} · {{area}}",
+              "badges": [
+                {
+                  "key": "status",
+                  "icon": "bi-check-circle",
+                  "tone": "success"
+                },
+                {
+                  "key": "criticalityClass",
+                  "icon": "bi-exclamation-diamond",
+                  "prefix": {
+                    "en": "Criticality",
+                    "fa": "بحرانیت"
+                  },
+                  "tone": "warning"
+                },
+                {
+                  "key": "calibrationStatus",
+                  "icon": "bi-speedometer2",
+                  "prefix": {
+                    "en": "Cal:",
+                    "fa": "کالیبراسیون:"
+                  },
+                  "tone": "info"
+                }
+              ],
+              "actions": [
+                {
+                  "label": {
+                    "en": "Relationships",
+                    "fa": "روابط تجهیز"
+                  },
+                  "href": "/p/relationship-explorer?q={{tagNumber}}",
+                  "icon": "bi-diagram-3"
+                },
+                {
+                  "label": {
+                    "en": "Location / Parent",
+                    "fa": "تعیین جایگاه تجهیز"
+                  },
+                  "href": "/f/equipment-assign-foundation?equipmentId={{equipmentId}}",
+                  "icon": "bi-pencil"
+                }
+              ]
+            }
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/equipment-head?f.id={{params.id|url}}",
+              "first": true
+            }
+          }
+        },
+        {
+          "id": "overview-chips",
+          "component": "record-view",
+          "tab": {
+            "key": "overview",
+            "label": {
+              "en": "Overview",
+              "fa": "نمای کلی"
+            },
+            "icon": "bi-info-circle",
+            "showCount": false
+          },
+          "options": {
+            "id": "equipment-overview-chips",
+            "fields": [],
+            "chips": [
+              {
+                "key": "documentsCount",
+                "label": {
+                  "en": "Documents",
+                  "fa": "مدارک مهندسی"
+                },
+                "icon": "bi-file-earmark-text",
+                "tab": "documents"
+              },
+              {
+                "key": "vDRItemsCount",
+                "label": {
+                  "en": "VDR",
+                  "fa": "VDR"
+                },
+                "icon": "bi-journal-check",
+                "tab": "documents"
+              },
+              {
+                "key": "mRCount",
+                "label": {
+                  "en": "MR",
+                  "fa": "MR"
+                },
+                "icon": "bi-cart-check",
+                "tab": "procurement"
+              },
+              {
+                "key": "workRequestsCount",
+                "label": {
+                  "en": "Work Requests",
+                  "fa": "درخواست‌های کار"
+                },
+                "icon": "bi-clipboard-plus",
+                "tab": "maintenance"
+              },
+              {
+                "key": "workOrdersCount",
+                "label": {
+                  "en": "Work Orders",
+                  "fa": "دستور کارها"
+                },
+                "icon": "bi-tools",
+                "tab": "maintenance"
+              },
+              {
+                "key": "nCRCount",
+                "label": {
+                  "en": "NCR",
+                  "fa": "NCR"
+                },
+                "tab": "quality"
+              },
+              {
+                "key": "mOCCount",
+                "label": {
+                  "en": "MOC",
+                  "fa": "MOC"
+                },
+                "tab": "quality"
+              },
+              {
+                "key": "tQCount",
+                "label": {
+                  "en": "TQ / TSR / RFI",
+                  "fa": "TQ / TSR / RFI"
+                },
+                "tab": "quality"
               }
             ]
           },
           "bindings": {
             "record": {
-              "source": "/d/equipment-head",
-              "idField": "equipmentId",
-              "id": "{{params.id}}"
+              "source": "/d/equipment-head?f.id={{params.id|url}}",
+              "first": true
             }
           }
         },
         {
-          "id": "actions",
-          "component": "content-blocks",
+          "id": "children",
+          "component": "def:related-table",
           "options": {
-            "id": "actions",
-            "blocks": [
+            "id": "children",
+            "title": {
+              "en": "Child equipment",
+              "fa": "تجهیزات فرزند"
+            },
+            "url": "/d/equipment-children?f.id={{params.id|url}}",
+            "idField": "equipmentId",
+            "columns": [
               {
-                "type": "link",
-                "href": "/f/equipment-assign-foundation?equipmentId={{params.id}}",
-                "text": {
-                  "en": "Place the equipment (location, parent, installation date)",
-                  "fa": "تعیین جایگاه تجهیز"
-                }
+                "key": "tagNumber",
+                "header": {
+                  "en": "Tag",
+                  "fa": "تگ"
+                },
+                "width": 140
               },
               {
-                "type": "link",
-                "href": "/f/barcode-generate?targetType=Equipment&targetId={{params.id}}",
-                "text": {
-                  "en": "Barcode",
-                  "fa": "بارکد"
-                }
-              },
-              {
-                "type": "link",
-                "href": "/p/reliability-equipment?id={{params.id}}",
-                "text": {
-                  "en": "Reliability",
-                  "fa": "قابلیت اطمینان"
-                }
-              },
-              {
-                "type": "link",
-                "href": "/p/reliability-equipment-profile?id={{params.id}}",
-                "text": {
-                  "en": "Intelligence profile",
-                  "fa": "پروفایل هوشمندی"
-                }
-              },
-              {
-                "type": "link",
-                "href": "/p/reliability-condition-monitoring?equipmentId={{params.id}}",
-                "text": {
-                  "en": "Condition monitoring",
-                  "fa": "پایش وضعیت"
-                }
-              },
-              {
-                "type": "link",
-                "href": "/p/instrument-passport",
-                "text": {
-                  "en": "Instrument passports",
-                  "fa": "شناسنامه ابزار دقیق"
-                }
-              },
-              {
-                "type": "link",
-                "href": "/p/equipments",
-                "text": {
-                  "en": "Back to the list",
-                  "fa": "بازگشت به فهرست"
-                }
+                "key": "name",
+                "header": {
+                  "en": "Name",
+                  "fa": "نام"
+                },
+                "width": 220
               }
             ]
+          },
+          "tab": {
+            "key": "overview",
+            "label": {
+              "en": "Overview",
+              "fa": "نمای کلی"
+            },
+            "icon": "bi-info-circle",
+            "showCount": false,
+            "countInTab": false
+          }
+        },
+        {
+          "id": "suggested",
+          "component": "def:related-table",
+          "options": {
+            "id": "suggested",
+            "title": {
+              "en": "Suggested links",
+              "fa": "پیوندهای پیشنهادی"
+            },
+            "url": "/d/equipment-suggested-links?f.id={{params.id|url}}",
+            "idField": "nodeId",
+            "columns": [
+              {
+                "key": "nodeType",
+                "header": {
+                  "en": "Type",
+                  "fa": "نوع"
+                },
+                "width": 100
+              },
+              {
+                "key": "label",
+                "header": {
+                  "en": "Label",
+                  "fa": "عنوان"
+                },
+                "width": 220
+              },
+              {
+                "key": "subLabel",
+                "header": {
+                  "en": "Detail",
+                  "fa": "جزئیات"
+                },
+                "width": 220
+              },
+              {
+                "key": "relationshipType",
+                "header": {
+                  "en": "Relationship",
+                  "fa": "رابطه"
+                },
+                "width": 130
+              },
+              {
+                "key": "isAIProposed",
+                "header": {
+                  "en": "AI proposed",
+                  "fa": "پیشنهاد هوشمند"
+                },
+                "width": 120,
+                "type": "bool"
+              },
+              {
+                "key": "isConfirmed",
+                "header": {
+                  "en": "Confirmed",
+                  "fa": "تأییدشده"
+                },
+                "width": 100,
+                "type": "bool"
+              },
+              {
+                "key": "plannedOrDueDate",
+                "header": {
+                  "en": "Due",
+                  "fa": "سررسید"
+                },
+                "width": 120,
+                "type": "date"
+              },
+              {
+                "key": "priority",
+                "header": {
+                  "en": "Priority",
+                  "fa": "اولویت"
+                },
+                "width": 100
+              }
+            ]
+          },
+          "tab": {
+            "key": "overview",
+            "label": {
+              "en": "Overview",
+              "fa": "نمای کلی"
+            },
+            "icon": "bi-info-circle",
+            "showCount": false,
+            "countInTab": false
           }
         },
         {
@@ -317,68 +451,43 @@
             ],
             "pageSize": 5,
             "height": 130
+          },
+          "tab": {
+            "key": "instrument",
+            "label": {
+              "en": "Instrument",
+              "fa": "ابزار دقیق"
+            },
+            "icon": "bi-speedometer2",
+            "hideWhenEmpty": true,
+            "showCount": false
           }
         },
         {
-          "id": "asset",
-          "component": "data-grid",
+          "id": "instrument-actions",
+          "component": "content-blocks",
           "options": {
-            "id": "asset",
-            "url": "/d/equipment-asset?f.id={{params.id|url}}",
-            "idField": "assetNumber",
-            "columns": [
+            "id": "instrument-actions",
+            "blocks": [
               {
-                "key": "assetNumber",
-                "header": {
-                  "en": "Asset",
-                  "fa": "دارایی"
-                },
-                "width": 130
-              },
-              {
-                "key": "functionalLocationBreadcrumb",
-                "header": {
-                  "en": "Functional location",
-                  "fa": "محل عملکردی"
-                },
-                "width": 260
-              },
-              {
-                "key": "maintenanceClass",
-                "header": {
-                  "en": "Maintenance class",
-                  "fa": "کلاس نگهداری"
-                },
-                "width": 140
-              },
-              {
-                "key": "commissioningDate",
-                "header": {
-                  "en": "Commissioned",
-                  "fa": "راه‌اندازی"
-                },
-                "width": 120,
-                "type": "date"
-              },
-              {
-                "key": "status",
-                "header": {
-                  "en": "Status",
-                  "fa": "وضعیت"
-                },
-                "width": 100
-              },
-              {
-                "key": "criticalityClass",
-                "header": {
-                  "en": "Criticality",
-                  "fa": "بحرانی‌بودن"
-                },
-                "width": 110
+                "type": "link",
+                "href": "/p/instrument-passport",
+                "text": {
+                  "en": "Instrument Passports",
+                  "fa": "شناسنامه ابزار دقیق"
+                }
               }
-            ],
-            "pageSize": 5,
-            "height": 130
+            ]
+          },
+          "tab": {
+            "key": "instrument",
+            "label": {
+              "en": "Instrument",
+              "fa": "ابزار دقیق"
+            },
+            "icon": "bi-speedometer2",
+            "hideWhenEmpty": true,
+            "showCount": false
           }
         },
         {
@@ -478,6 +587,16 @@
             ],
             "pageSize": 5,
             "height": 130
+          },
+          "tab": {
+            "key": "mechanical",
+            "label": {
+              "en": "Mechanical",
+              "fa": "مکانیکال"
+            },
+            "icon": "bi-gear-wide-connected",
+            "hideWhenEmpty": true,
+            "showCount": false
           }
         },
         {
@@ -527,6 +646,16 @@
             ],
             "pageSize": 5,
             "height": 130
+          },
+          "tab": {
+            "key": "cm",
+            "label": {
+              "en": "Condition Monitoring",
+              "fa": "پایش وضعیت"
+            },
+            "icon": "bi-activity",
+            "hideWhenEmpty": true,
+            "showCount": false
           }
         },
         {
@@ -606,37 +735,282 @@
                 ]
               }
             ]
+          },
+          "tab": {
+            "key": "cm",
+            "label": {
+              "en": "Condition Monitoring",
+              "fa": "پایش وضعیت"
+            },
+            "icon": "bi-activity",
+            "hideWhenEmpty": true,
+            "showCount": false
           }
         },
         {
-          "id": "children",
-          "component": "def:related-table",
+          "id": "cm-actions",
+          "component": "content-blocks",
           "options": {
-            "id": "children",
-            "title": {
-              "en": "Child equipment",
-              "fa": "تجهیزات فرزند"
+            "id": "cm-actions",
+            "blocks": [
+              {
+                "type": "link",
+                "href": "/p/findings?equipmentId={{params.id}}",
+                "text": {
+                  "en": "Findings",
+                  "fa": "یافته‌ها"
+                }
+              },
+              {
+                "type": "link",
+                "href": "/p/condition-monitoring?equipmentId={{params.id}}",
+                "text": {
+                  "en": "Condition Monitoring",
+                  "fa": "پایش وضعیت"
+                }
+              }
+            ]
+          },
+          "tab": {
+            "key": "cm",
+            "label": {
+              "en": "Condition Monitoring",
+              "fa": "پایش وضعیت"
             },
-            "url": "/d/equipment-children?f.id={{params.id|url}}",
-            "idField": "equipmentId",
+            "icon": "bi-activity",
+            "hideWhenEmpty": true,
+            "showCount": false
+          }
+        },
+        {
+          "id": "barcode-record",
+          "component": "record-view",
+          "tab": {
+            "key": "barcode",
+            "label": {
+              "en": "Barcode",
+              "fa": "بارکد"
+            },
+            "icon": "bi-upc-scan",
+            "showCount": false
+          },
+          "options": {
+            "id": "equipment-barcode-record",
+            "texts": {
+              "notFound": {
+                "en": "No active barcode for this record yet.",
+                "fa": "هنوز بارکد فعالی برای این رکورد صادر نشده است."
+              }
+            },
+            "hero": {
+              "titleKey": "code",
+              "badges": [
+                {
+                  "key": "status",
+                  "icon": "bi-check-circle",
+                  "tone": "success"
+                }
+              ],
+              "actions": [
+                {
+                  "label": {
+                    "en": "Print Label",
+                    "fa": "چاپ برچسب"
+                  },
+                  "href": "/f/barcode-print?id={{barcodeIdentityId}}",
+                  "icon": "bi-printer",
+                  "primary": true
+                },
+                {
+                  "label": {
+                    "en": "Disable",
+                    "fa": "غیرفعال‌سازی"
+                  },
+                  "href": "/f/barcode-disable?id={{barcodeIdentityId}}",
+                  "icon": "bi-pause-circle"
+                },
+                {
+                  "label": {
+                    "en": "Revoke",
+                    "fa": "ابطال"
+                  },
+                  "href": "/f/barcode-revoke?id={{barcodeIdentityId}}",
+                  "icon": "bi-x-circle"
+                },
+                {
+                  "label": {
+                    "en": "Replace",
+                    "fa": "جایگزینی"
+                  },
+                  "href": "/f/barcode-replace?id={{barcodeIdentityId}}",
+                  "icon": "bi-arrow-repeat"
+                }
+              ]
+            },
+            "fields": [
+              {
+                "key": "barcodeIdentityId",
+                "label": {
+                  "en": "Barcode / QR Preview",
+                  "fa": "پیش‌نمایش بارکد / QR"
+                },
+                "type": "image",
+                "template": "/x/barcode-svg?id={{barcodeIdentityId}}",
+                "wide": true
+              },
+              {
+                "key": "symbology",
+                "label": {
+                  "en": "Symbology",
+                  "fa": "نوع بارکد"
+                }
+              },
+              {
+                "key": "printCount",
+                "label": {
+                  "en": "Prints",
+                  "fa": "تعداد چاپ"
+                },
+                "type": "number"
+              },
+              {
+                "key": "createdDate",
+                "label": {
+                  "en": "Created",
+                  "fa": "تاریخ صدور"
+                },
+                "type": "date"
+              }
+            ]
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/barcode-active?f.targetType=Equipment&f.targetId={{params.id|url}}",
+              "first": true
+            }
+          }
+        },
+        {
+          "id": "barcode-tab",
+          "component": "content-blocks",
+          "options": {
+            "id": "barcode-tab",
+            "blocks": [
+              {
+                "type": "link",
+                "href": "/f/barcode-generate?targetType=Equipment&targetId={{params.id}}",
+                "text": {
+                  "en": "Generate / Print Barcode",
+                  "fa": "صدور و چاپ بارکد تجهیز"
+                }
+              }
+            ]
+          },
+          "tab": {
+            "key": "barcode",
+            "label": {
+              "en": "Barcode",
+              "fa": "بارکد"
+            },
+            "icon": "bi-upc-scan",
+            "showCount": false
+          }
+        },
+        {
+          "id": "asset",
+          "component": "data-grid",
+          "options": {
+            "id": "asset",
+            "url": "/d/equipment-asset?f.id={{params.id|url}}",
+            "idField": "assetNumber",
             "columns": [
               {
-                "key": "tagNumber",
+                "key": "assetNumber",
                 "header": {
-                  "en": "Tag",
-                  "fa": "تگ"
+                  "en": "Asset",
+                  "fa": "دارایی"
+                },
+                "width": 130
+              },
+              {
+                "key": "functionalLocationBreadcrumb",
+                "header": {
+                  "en": "Functional location",
+                  "fa": "محل عملکردی"
+                },
+                "width": 260
+              },
+              {
+                "key": "maintenanceClass",
+                "header": {
+                  "en": "Maintenance class",
+                  "fa": "کلاس نگهداری"
                 },
                 "width": 140
               },
               {
-                "key": "name",
+                "key": "commissioningDate",
                 "header": {
-                  "en": "Name",
-                  "fa": "نام"
+                  "en": "Commissioned",
+                  "fa": "راه‌اندازی"
                 },
-                "width": 220
+                "width": 120,
+                "type": "date"
+              },
+              {
+                "key": "status",
+                "header": {
+                  "en": "Status",
+                  "fa": "وضعیت"
+                },
+                "width": 100
+              },
+              {
+                "key": "criticalityClass",
+                "header": {
+                  "en": "Criticality",
+                  "fa": "بحرانی‌بودن"
+                },
+                "width": 110
+              }
+            ],
+            "pageSize": 5,
+            "height": 130
+          },
+          "tab": {
+            "key": "asset",
+            "label": {
+              "en": "Asset",
+              "fa": "دارایی"
+            },
+            "icon": "bi-diagram-2",
+            "showCount": false
+          }
+        },
+        {
+          "id": "asset-actions",
+          "component": "content-blocks",
+          "options": {
+            "id": "asset-actions",
+            "blocks": [
+              {
+                "type": "link",
+                "href": "/f/asset-create?equipmentId={{params.id}}",
+                "text": {
+                  "en": "Create Asset",
+                  "fa": "ثبت دارایی"
+                }
               }
             ]
+          },
+          "tab": {
+            "key": "asset",
+            "label": {
+              "en": "Asset",
+              "fa": "دارایی"
+            },
+            "icon": "bi-diagram-2",
+            "showCount": false
           }
         },
         {
@@ -692,6 +1066,15 @@
                 "width": 110
               }
             ]
+          },
+          "tab": {
+            "key": "documents",
+            "label": {
+              "en": "Documents",
+              "fa": "مدارک"
+            },
+            "icon": "bi-file-earmark-text",
+            "showCount": true
           }
         },
         {
@@ -766,6 +1149,15 @@
                 "type": "bool"
               }
             ]
+          },
+          "tab": {
+            "key": "documents",
+            "label": {
+              "en": "Documents",
+              "fa": "مدارک"
+            },
+            "icon": "bi-file-earmark-text",
+            "showCount": true
           }
         },
         {
@@ -823,6 +1215,15 @@
                 "type": "number"
               }
             ]
+          },
+          "tab": {
+            "key": "procurement",
+            "label": {
+              "en": "Procurement",
+              "fa": "تدارکات"
+            },
+            "icon": "bi-cart-check",
+            "showCount": true
           }
         },
         {
@@ -871,6 +1272,15 @@
                 "type": "date"
               }
             ]
+          },
+          "tab": {
+            "key": "maintenance",
+            "label": {
+              "en": "Maintenance",
+              "fa": "نگهداری و تعمیرات"
+            },
+            "icon": "bi-tools",
+            "showCount": true
           }
         },
         {
@@ -935,6 +1345,15 @@
                 "width": 140
               }
             ]
+          },
+          "tab": {
+            "key": "maintenance",
+            "label": {
+              "en": "Maintenance",
+              "fa": "نگهداری و تعمیرات"
+            },
+            "icon": "bi-tools",
+            "showCount": true
           }
         },
         {
@@ -991,6 +1410,16 @@
                 "width": 120
               }
             ]
+          },
+          "tab": {
+            "key": "maintenance",
+            "label": {
+              "en": "Maintenance",
+              "fa": "نگهداری و تعمیرات"
+            },
+            "icon": "bi-tools",
+            "showCount": true,
+            "countInTab": false
           }
         },
         {
@@ -1057,6 +1486,131 @@
                 "type": "date"
               }
             ]
+          },
+          "tab": {
+            "key": "maintenance",
+            "label": {
+              "en": "Maintenance",
+              "fa": "نگهداری و تعمیرات"
+            },
+            "icon": "bi-tools",
+            "showCount": true,
+            "countInTab": false
+          }
+        },
+        {
+          "id": "intelligence",
+          "component": "def:related-table",
+          "options": {
+            "id": "intelligence",
+            "title": {
+              "en": "Maintenance intelligence",
+              "fa": "هوشمندی نگهداری"
+            },
+            "url": "/d/equipment-maintenance-intelligence?f.id={{params.id|url}}",
+            "idField": "equipmentId",
+            "columns": [
+              {
+                "key": "tagNumber",
+                "header": {
+                  "en": "Tag",
+                  "fa": "تگ"
+                },
+                "width": 120
+              },
+              {
+                "key": "equipmentType",
+                "header": {
+                  "en": "Type",
+                  "fa": "نوع"
+                },
+                "width": 120
+              },
+              {
+                "key": "equipmentClassName",
+                "header": {
+                  "en": "Class",
+                  "fa": "کلاس"
+                },
+                "width": 180
+              },
+              {
+                "key": "classificationConfidence",
+                "header": {
+                  "en": "Confidence",
+                  "fa": "اطمینان"
+                },
+                "width": 100
+              },
+              {
+                "key": "classificationSource",
+                "header": {
+                  "en": "Source",
+                  "fa": "منبع"
+                },
+                "width": 100
+              }
+            ]
+          },
+          "tab": {
+            "key": "maintenance",
+            "label": {
+              "en": "Maintenance",
+              "fa": "نگهداری و تعمیرات"
+            },
+            "icon": "bi-tools",
+            "showCount": true,
+            "countInTab": false
+          }
+        },
+        {
+          "id": "maintenance-actions",
+          "component": "content-blocks",
+          "options": {
+            "id": "maintenance-actions",
+            "blocks": [
+              {
+                "type": "link",
+                "href": "/f/work-request-create?equipmentId={{params.id}}",
+                "text": {
+                  "en": "New Work Request",
+                  "fa": "ثبت درخواست کار"
+                }
+              },
+              {
+                "type": "link",
+                "href": "/p/reliability-equipment-profile?id={{params.id}}",
+                "text": {
+                  "en": "Reliability Profile",
+                  "fa": "هوشمندی تجهیز"
+                }
+              },
+              {
+                "type": "link",
+                "href": "/p/maintenance-strategies?equipmentId={{params.id}}",
+                "text": {
+                  "en": "Strategies",
+                  "fa": "استراتژی‌ها"
+                }
+              },
+              {
+                "type": "link",
+                "href": "/p/maintenance-plans",
+                "text": {
+                  "en": "PM Plans",
+                  "fa": "برنامه‌های PM"
+                }
+              }
+            ]
+          },
+          "tab": {
+            "key": "maintenance",
+            "label": {
+              "en": "Maintenance",
+              "fa": "نگهداری و تعمیرات"
+            },
+            "icon": "bi-tools",
+            "showCount": true
           }
         },
         {
@@ -1147,6 +1701,15 @@
                 "width": 220
               }
             ]
+          },
+          "tab": {
+            "key": "inspection",
+            "label": {
+              "en": "Inspections",
+              "fa": "بازرسی‌ها"
+            },
+            "icon": "bi-clipboard-pulse",
+            "showCount": false
           }
         },
         {
@@ -1229,6 +1792,15 @@
                 "width": 100
               }
             ]
+          },
+          "tab": {
+            "key": "quality",
+            "label": {
+              "en": "Quality & Change",
+              "fa": "کیفیت و تغییر"
+            },
+            "icon": "bi-shield-exclamation",
+            "showCount": false
           }
         },
         {
@@ -1311,6 +1883,15 @@
                 "width": 100
               }
             ]
+          },
+          "tab": {
+            "key": "quality",
+            "label": {
+              "en": "Quality & Change",
+              "fa": "کیفیت و تغییر"
+            },
+            "icon": "bi-shield-exclamation",
+            "showCount": false
           }
         },
         {
@@ -1393,88 +1974,15 @@
                 "width": 100
               }
             ]
-          }
-        },
-        {
-          "id": "suggested",
-          "component": "def:related-table",
-          "options": {
-            "id": "suggested",
-            "title": {
-              "en": "Suggested links",
-              "fa": "پیوندهای پیشنهادی"
+          },
+          "tab": {
+            "key": "quality",
+            "label": {
+              "en": "Quality & Change",
+              "fa": "کیفیت و تغییر"
             },
-            "url": "/d/equipment-suggested-links?f.id={{params.id|url}}",
-            "idField": "nodeId",
-            "columns": [
-              {
-                "key": "nodeType",
-                "header": {
-                  "en": "Type",
-                  "fa": "نوع"
-                },
-                "width": 100
-              },
-              {
-                "key": "label",
-                "header": {
-                  "en": "Label",
-                  "fa": "عنوان"
-                },
-                "width": 220
-              },
-              {
-                "key": "subLabel",
-                "header": {
-                  "en": "Detail",
-                  "fa": "جزئیات"
-                },
-                "width": 220
-              },
-              {
-                "key": "relationshipType",
-                "header": {
-                  "en": "Relationship",
-                  "fa": "رابطه"
-                },
-                "width": 130
-              },
-              {
-                "key": "isAIProposed",
-                "header": {
-                  "en": "AI proposed",
-                  "fa": "پیشنهاد هوشمند"
-                },
-                "width": 120,
-                "type": "bool"
-              },
-              {
-                "key": "isConfirmed",
-                "header": {
-                  "en": "Confirmed",
-                  "fa": "تأییدشده"
-                },
-                "width": 100,
-                "type": "bool"
-              },
-              {
-                "key": "plannedOrDueDate",
-                "header": {
-                  "en": "Due",
-                  "fa": "سررسید"
-                },
-                "width": 120,
-                "type": "date"
-              },
-              {
-                "key": "priority",
-                "header": {
-                  "en": "Priority",
-                  "fa": "اولویت"
-                },
-                "width": 100
-              }
-            ]
+            "icon": "bi-shield-exclamation",
+            "showCount": false
           }
         },
         {
@@ -1573,6 +2081,15 @@
                 ]
               }
             ]
+          },
+          "tab": {
+            "key": "classification",
+            "label": {
+              "en": "Classification",
+              "fa": "طبقه‌بندی"
+            },
+            "icon": "bi-diagram-3-fill",
+            "showCount": false
           }
         },
         {
@@ -1620,61 +2137,42 @@
                 "width": 120
               }
             ]
+          },
+          "tab": {
+            "key": "classification",
+            "label": {
+              "en": "Classification",
+              "fa": "طبقه‌بندی"
+            },
+            "icon": "bi-diagram-3-fill",
+            "showCount": false,
+            "countInTab": false
           }
         },
         {
-          "id": "intelligence",
-          "component": "def:related-table",
+          "id": "classification-actions",
+          "component": "content-blocks",
           "options": {
-            "id": "intelligence",
-            "title": {
-              "en": "Maintenance intelligence",
-              "fa": "هوشمندی نگهداری"
-            },
-            "url": "/d/equipment-maintenance-intelligence?f.id={{params.id|url}}",
-            "idField": "equipmentId",
-            "columns": [
+            "id": "classification-actions",
+            "blocks": [
               {
-                "key": "tagNumber",
-                "header": {
-                  "en": "Tag",
-                  "fa": "تگ"
-                },
-                "width": 120
-              },
-              {
-                "key": "equipmentType",
-                "header": {
-                  "en": "Type",
-                  "fa": "نوع"
-                },
-                "width": 120
-              },
-              {
-                "key": "equipmentClassName",
-                "header": {
-                  "en": "Class",
-                  "fa": "کلاس"
-                },
-                "width": 180
-              },
-              {
-                "key": "classificationConfidence",
-                "header": {
-                  "en": "Confidence",
-                  "fa": "اطمینان"
-                },
-                "width": 100
-              },
-              {
-                "key": "classificationSource",
-                "header": {
-                  "en": "Source",
-                  "fa": "منبع"
-                },
-                "width": 100
+                "type": "link",
+                "href": "/p/equipment-import-review",
+                "text": {
+                  "en": "Review Queue",
+                  "fa": "صف بازبینی طبقه‌بندی"
+                }
               }
             ]
+          },
+          "tab": {
+            "key": "classification",
+            "label": {
+              "en": "Classification",
+              "fa": "طبقه‌بندی"
+            },
+            "icon": "bi-diagram-3-fill",
+            "showCount": false
           }
         }
       ]

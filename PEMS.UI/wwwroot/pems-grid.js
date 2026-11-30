@@ -241,7 +241,7 @@
                 var facetData = [];
                 function renderFacets() {
                     if (!facetData.length) return;
-                    facetsBox.innerHTML = '';
+                    facetsBox.textContent = '';
                     var activeVal = (state.filters['disciplineName'] && state.filters['disciplineName'].value) || '';
                     var totalAll = facetData.reduce(function (s, x) { return s + (x.count || 0); }, 0);
                     var items = [{ disciplineName: '', label: (document.documentElement.lang === 'fa' ? 'همه' : 'All'), count: totalAll }]
@@ -489,11 +489,30 @@
                     chipsEl.appendChild(chip);
                 });
             }
-            // Live tab counter badge for grids inside a pems-tabs panel
+            // Live tab counter badge (sum of counted grids in the tab) + conditional hideWhenEmpty
             var tabPanel = root.closest('.pems-tabs__panel[id]');
             if (tabPanel && total !== null) {
+                root.setAttribute('data-pems-grid-total', String(total));
+                var allGrids = Array.prototype.slice.call(tabPanel.querySelectorAll('[data-pems-grid]'));
+                var countedGrids = allGrids.filter(function (g) { return !g.closest('[data-skip-tab-count="1"]'); });
+                var allLoaded = allGrids.every(function (g) { return g.hasAttribute('data-pems-grid-total'); });
+                var allSum = allGrids.reduce(function (s, g) { return s + (parseInt(g.getAttribute('data-pems-grid-total'), 10) || 0); }, 0);
+                var countSum = countedGrids.reduce(function (s, g) { return s + (parseInt(g.getAttribute('data-pems-grid-total'), 10) || 0); }, 0);
                 var tabBtn = document.querySelector('.pems-tabs__tab[aria-controls="' + tabPanel.id + '"]');
-                if (tabBtn) tabBtn.setAttribute('data-count', String(total));
+                if (tabBtn) {
+                    if (tabBtn.getAttribute('data-hide-count') !== '1' && countedGrids.length > 0) {
+                        tabBtn.setAttribute('data-count', String(countSum));
+                    }
+                    if (allLoaded && tabBtn.getAttribute('data-hide-empty') === '1') {
+                        var shouldHide = allSum === 0;
+                        tabBtn.hidden = shouldHide;
+                        if (shouldHide && tabBtn.getAttribute('aria-selected') === 'true') {
+                            var group = tabBtn.closest('[data-pems-tabs]');
+                            var nextVisible = group && group.querySelector('.pems-tabs__tab:not([hidden])');
+                            if (nextVisible) nextVisible.click();
+                        }
+                    }
+                }
             }
             updateBulk();
             var all = head.querySelector('[data-slot="check"]');
@@ -865,6 +884,18 @@
         if (document.body.dataset.pemsFormModalWired) return;
         document.body.dataset.pemsFormModalWired = '1';
         document.addEventListener('click', function (ev) {
+            var gotoBtn = ev.target.closest('[data-goto-tab]');
+            if (gotoBtn) {
+                var tKey = gotoBtn.getAttribute('data-goto-tab');
+                var tabBtn = tKey && document.querySelector('.pems-tabs__tab[data-tab-key="' + tKey + '"]');
+                if (tabBtn) {
+                    ev.preventDefault();
+                    tabBtn.hidden = false;
+                    tabBtn.click();
+                    tabBtn.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                    return;
+                }
+            }
             var a = ev.target.closest('a[href^="/f/"]');
             if (!a || ev.metaKey || ev.ctrlKey || ev.shiftKey || a.target === '_blank' || a.hasAttribute('data-pems-modal-wired')) return;
             ev.preventDefault();

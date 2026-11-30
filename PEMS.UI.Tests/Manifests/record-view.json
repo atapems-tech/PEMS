@@ -45,6 +45,24 @@
                 "string",
                 "null"
               ]
+            },
+            "hrefTemplate": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "itemLabelKey": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "itemHrefTemplate": {
+              "type": [
+                "string",
+                "null"
+              ]
             }
           },
           "required": [
@@ -136,6 +154,170 @@
           "string",
           "null"
         ]
+      },
+      "hero": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "titleKey": {
+            "type": "string"
+          },
+          "subtitleKey": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "metaTemplate": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "badges": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string"
+                },
+                "icon": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "prefix": {
+                  "oneOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "object",
+                      "minProperties": 1,
+                      "additionalProperties": {
+                        "type": "string"
+                      }
+                    }
+                  ]
+                },
+                "tone": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "key"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "actions": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "oneOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "object",
+                      "minProperties": 1,
+                      "additionalProperties": {
+                        "type": "string"
+                      }
+                    }
+                  ]
+                },
+                "href": {
+                  "type": "string"
+                },
+                "icon": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "primary": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "label",
+                "href"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "chips": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string"
+                },
+                "label": {
+                  "oneOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "object",
+                      "minProperties": 1,
+                      "additionalProperties": {
+                        "type": "string"
+                      }
+                    }
+                  ]
+                },
+                "icon": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "tab": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "key",
+                "label"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "titleKey"
+        ],
+        "additionalProperties": false
+      },
+      "chips": {
+        "type": [
+          "array",
+          "null"
+        ],
+        "items": {
+          "$ref": "#/properties/hero/properties/chips/items"
+        }
       },
       "pageClass": {
         "type": [

@@ -24,6 +24,11 @@ public sealed class BarcodeOperations(IBarcodeService barcodes, IBarcodeRenderin
         => (await context.BarcodeIdentities.AsNoTracking().OrderByDescending(x => x.CreatedDate).Take(50).Select(x => new { x.BarcodeIdentityId, x.Code, x.Symbology, x.TargetType, x.TargetId, x.Status, x.CreatedDate, x.PrintCount }).ToListAsync())
             .Select(x => new BarcodeRow(x.BarcodeIdentityId, x.Code, x.Symbology, x.TargetType, x.TargetId, "", x.Status, x.CreatedDate, x.PrintCount)).ToList();
 
+    public async Task<BarcodeRow?> ActiveAsync(string targetType, int targetId)
+        => await barcodes.GetActiveByTargetAsync(targetType, targetId) is { } b
+            ? new BarcodeRow(b.BarcodeIdentityId, b.Code, b.Symbology, b.TargetType, b.TargetId, b.TargetDisplayLabel ?? "", b.Status, b.CreatedDate, b.PrintCount)
+            : null;
+
     public async Task<List<BarcodeResolutionRow>> ResolveAsync(string code, string? expectedTargetType = null, int? expectedTargetId = null)
     {
         var r = await barcodes.ResolveAsync(code);

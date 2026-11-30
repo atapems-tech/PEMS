@@ -1,0 +1,26 @@
+{
+  "kind": "data-source",
+  "key": "barcode-active",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Active barcode for a record",
+    "fa": "بارکد فعال رکورد"
+  },
+  "description": {
+    "en": "Returns the active barcode identity for a target type and record id.",
+    "fa": "بارکد فعال برای نوع هدف و شناسه رکورد."
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "operation",
+    "parameters": {
+      "model": "Barcode",
+      "action": "Active",
+      "args": {
+        "targetType": "param:targetType",
+        "targetId": "param:targetId"
+      }
+    }
+  }
+}
