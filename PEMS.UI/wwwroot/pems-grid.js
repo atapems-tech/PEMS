@@ -72,6 +72,9 @@
         var singleRow = cfg.pageSize === 1;
         if (singleRow) {
             root.classList.add('pems-grid--single-row');
+            if (cols.some(function (c) { return c.type === 'actions'; })) {
+                root.classList.add('pems-grid--action-bar');
+            }
             scroller.style.maxBlockSize = 'none';
             scroller.style.blockSize = 'auto';
         } else {

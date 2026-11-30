@@ -17,6 +17,7 @@ public sealed record ProductionRecipeRow(int ProductionRecipeId, string Code, st
 public sealed record ProductionRecipeHeadRow(int ProductionRecipeId, string Code, string Name, string ProductCode, string ProductName, int VersionNumber, string ManufacturingMode, decimal BaseOutputQuantity, string BaseOutputUnit, string Status, string Notes, bool IsActive, DateTime CreatedDate);
 public sealed record ProductionRecipeItemRow(int ProductionRecipeItemId, int ProductionRecipeId, int Sequence, string ComponentCode, string ComponentName, string ItemType, decimal QuantityPerBaseOutput, string Unit, decimal ScrapAllowancePercent, bool IsCritical, string Notes);
 public sealed record ProductionRunVarianceRow(string MaterialCode, string MaterialName, string Unit, decimal PlannedGrossQuantity, decimal ActualInputQuantity, decimal VarianceQuantity, decimal? VariancePercent, string Status);
+public sealed record ProductionWorkCenterRow(int ProductionWorkCenterId, string Code, string Name, string FunctionalLocation, string Equipment, string Description, bool IsActive, DateTime CreatedDate);
 
 /// <summary>
 /// The production screens (SCRUM-737, 738, 739) as read operations: the dashboard (counts, active orders, recent batches and losses), the order list and details with its runs, the run details (inputs, outputs, losses, events,
@@ -120,6 +121,16 @@ public interface IProductionOperations
     [PEMS.Application.Common.PemsOperation("ProductionProduct", "Create", "Production.Create")]
     Task<(bool Success, string? Error, int? ProductionProductId)> CreateProductAsync(
         string code, string name, string? grade, string? category, string? defaultUnit, string? notes);
+
+    [PEMS.Application.Common.PemsOperation("Production", "WorkCenters", "Production.View")]
+    Task<List<ProductionWorkCenterRow>> WorkCentersAsync(string? search = null);
+
+    [PEMS.Application.Common.PemsOperation("Production", "FunctionalLocationChoices", "Production.View")]
+    Task<List<ReportChoiceRow>> FunctionalLocationChoicesAsync();
+
+    [PEMS.Application.Common.PemsOperation("ProductionWorkCenter", "Create", "Production.Create")]
+    Task<(bool Success, string? Error, int? ProductionWorkCenterId)> CreateWorkCenterAsync(
+        string code, string name, int functionalLocationId, int? equipmentId, string? description);
 
     [PEMS.Application.Common.PemsOperation("ProductionRecipe", "Create", "Production.Create")]
     Task<(bool Success, string? Error, int? ProductionRecipeId)> CreateRecipeAsync(

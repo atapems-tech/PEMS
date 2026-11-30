@@ -1,0 +1,24 @@
+{
+  "kind": "data-source",
+  "key": "production-functional-locations",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Functional locations",
+    "fa": "موقعیت‌های عملیاتی (FL)"
+  },
+  "description": {
+    "en": "Dropdown choices of functional locations for work center assignment",
+    "fa": "لیست انتخاب موقعیت‌های عملیاتی برای اتصال به مرکز کار"
+  },
+  "payload": {
+    "kind": "provider",
+    "provider": "operation-options",
+    "parameters": {
+      "model": "Production",
+      "action": "FunctionalLocationChoices",
+      "value": "value",
+      "label": "label"
+    }
+  }
+}

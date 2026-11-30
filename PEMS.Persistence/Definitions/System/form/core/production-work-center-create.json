@@ -1,0 +1,71 @@
+{
+  "kind": "form",
+  "key": "production-work-center-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "New production work center",
+    "fa": "مرکز کار تولیدی جدید"
+  },
+  "description": {
+    "en": "Define a production line, process unit, or workstation linked to a Functional Location",
+    "fa": "تعریف خط تولید، واحد فرآیندی یا ایستگاه کاری متصل به موقعیت عملیاتی"
+  },
+  "payload": {
+    "id": "production-work-center-create",
+    "title": {
+      "en": "New production work center",
+      "fa": "مرکز کار تولیدی جدید"
+    },
+    "submitLabel": {
+      "en": "Create",
+      "fa": "ایجاد"
+    },
+    "actionKey": "production-work-center-create",
+    "columns": 2,
+    "fields": [
+      {
+        "name": "code",
+        "label": { "en": "Work center code (e.g. LINE-01)", "fa": "کد مرکز کار (مثلاً LINE-01)" },
+        "kind": "text",
+        "required": true,
+        "maxLength": 64,
+        "messages": {
+          "required": { "en": "This field is required.", "fa": "این فیلد الزامی است." }
+        }
+      },
+      {
+        "name": "name",
+        "label": { "en": "Work center name", "fa": "نام مرکز کار (خط تولید / واحد)" },
+        "kind": "text",
+        "required": true,
+        "maxLength": 200,
+        "messages": {
+          "required": { "en": "This field is required.", "fa": "این فیلد الزامی است." }
+        }
+      },
+      {
+        "name": "functionalLocationId",
+        "label": { "en": "Functional location (plant / unit)", "fa": "موقعیت عملیاتی (واحد / سالن)" },
+        "kind": "select",
+        "required": true,
+        "optionsFrom": "production-functional-locations",
+        "messages": {
+          "required": { "en": "This field is required.", "fa": "این فیلد الزامی است." }
+        }
+      },
+      {
+        "name": "equipmentId",
+        "label": { "en": "Primary equipment (optional)", "fa": "تجهیز اصلی (اختیاری)" },
+        "kind": "select",
+        "optionsFrom": "production-equipment"
+      },
+      {
+        "name": "description",
+        "label": { "en": "Description & capacity notes", "fa": "توضیحات و مشخصات ظرفیت" },
+        "kind": "text",
+        "maxLength": 1000
+      }
+    ]
+  }
+}

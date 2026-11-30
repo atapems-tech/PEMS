@@ -176,6 +176,14 @@
               },
               {
                 "type": "link",
+                "href": "/p/production-work-centers",
+                "text": {
+                  "en": "Work centers",
+                  "fa": "مراکز کار"
+                }
+              },
+              {
+                "type": "link",
                 "href": "/p/production-orders",
                 "text": {
                   "en": "Production orders",

@@ -1,0 +1,25 @@
+{
+  "kind": "data-source",
+  "key": "production-work-centers-list",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Production work centers",
+    "fa": "مراکز کار تولید"
+  },
+  "description": {
+    "en": "List of production work centers (lines / process units)",
+    "fa": "فهرست مراکز کار تولید (خطوط تولید / واحدهای فرآیندی)"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "operation",
+    "parameters": {
+      "model": "Production",
+      "action": "WorkCenters",
+      "args": {
+        "search": "param:search"
+      }
+    }
+  }
+}

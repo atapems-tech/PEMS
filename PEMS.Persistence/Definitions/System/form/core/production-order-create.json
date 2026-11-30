@@ -99,15 +99,6 @@
         "kind": "date"
       },
       {
-        "name": "equipmentId",
-        "label": {
-          "en": "Equipment",
-          "fa": "تجهیز"
-        },
-        "kind": "select",
-        "optionsFrom": "production-equipment"
-      },
-      {
         "name": "responsibleEmployeeId",
         "label": {
           "en": "Responsible",
