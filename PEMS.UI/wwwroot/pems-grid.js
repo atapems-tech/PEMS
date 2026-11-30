@@ -274,11 +274,11 @@
                     }).catch(function () { });
             }
         }
-        // Dock preceding #actions links into grid footer as compact icon buttons
+        // Dock preceding #actions links into grid header toolbar as compact icon buttons
         if (!singleRow) {
             var actionsBar = document.querySelector('#actions:not([data-pems-docked])');
-            var footerEl = shell.querySelector('.pems-grid__footer');
-            if (actionsBar && footerEl && (actionsBar.compareDocumentPosition(root) & Node.DOCUMENT_POSITION_FOLLOWING)) {
+            var toolsBox = shell.querySelector('.pems-grid__tools');
+            if (actionsBar && toolsBox && (actionsBar.compareDocumentPosition(root) & Node.DOCUMENT_POSITION_FOLLOWING)) {
                 var links = Array.prototype.slice.call(actionsBar.querySelectorAll('a'));
                 if (links.length > 0 && links.length <= 5) {
                     actionsBar.setAttribute('data-pems-docked', '1');
@@ -296,7 +296,7 @@
                         a.setAttribute('aria-label', label);
                         a.textContent = '';
                     });
-                    footerEl.appendChild(actionsBar);
+                    toolsBox.appendChild(actionsBar);
                 }
             }
         }
