@@ -865,6 +865,18 @@
         if (document.body.dataset.pemsFormModalWired) return;
         document.body.dataset.pemsFormModalWired = '1';
         document.addEventListener('click', function (ev) {
+            var gotoBtn = ev.target.closest('[data-goto-tab]');
+            if (gotoBtn) {
+                var tKey = gotoBtn.getAttribute('data-goto-tab');
+                var tabBtn = tKey && document.querySelector('.pems-tabs__tab[data-tab-key="' + tKey + '"]');
+                if (tabBtn) {
+                    ev.preventDefault();
+                    tabBtn.hidden = false;
+                    tabBtn.click();
+                    tabBtn.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                    return;
+                }
+            }
             var a = ev.target.closest('a[href^="/f/"]');
             if (!a || ev.metaKey || ev.ctrlKey || ev.shiftKey || a.target === '_blank' || a.hasAttribute('data-pems-modal-wired')) return;
             ev.preventDefault();

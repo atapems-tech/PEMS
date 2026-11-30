@@ -45,6 +45,12 @@
                 "string",
                 "null"
               ]
+            },
+            "hrefTemplate": {
+              "type": [
+                "string",
+                "null"
+              ]
             }
           },
           "required": [
@@ -134,6 +140,12 @@
       "css": {
         "type": [
           "string",
+          "null"
+        ]
+      },
+      "hero": {
+        "type": [
+          "object",
           "null"
         ]
       },

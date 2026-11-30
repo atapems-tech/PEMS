@@ -82,6 +82,8 @@ public sealed class PageRenderer(IPemsComponentRenderer renderer, ComponentManif
     {
         var tabOrder = new List<string>();
         var tabLabels = new Dictionary<string, string>(StringComparer.Ordinal);
+        var tabIcons = new Dictionary<string, string?>(StringComparer.Ordinal);
+        var tabHideEmpty = new Dictionary<string, bool>(StringComparer.Ordinal);
         var tabItems = new Dictionary<string, List<JsonObject>>(StringComparer.Ordinal);
 
         foreach (var instance in instances.OfType<JsonObject>())
@@ -95,6 +97,8 @@ public sealed class PageRenderer(IPemsComponentRenderer renderer, ComponentManif
                     list = [];
                     tabItems[key] = list;
                     tabLabels[key] = ResolveTabLabel(tabObj["label"], key, culture);
+                    tabIcons[key] = tabObj["icon"] is JsonValue iv && iv.GetValueKind() == JsonValueKind.String ? (string?)iv : null;
+                    tabHideEmpty[key] = tabObj["hideWhenEmpty"] is JsonValue hv && hv.GetValueKind() == JsonValueKind.True;
                 }
                 list.Add(instance);
             }
@@ -115,10 +119,15 @@ public sealed class PageRenderer(IPemsComponentRenderer renderer, ComponentManif
             var encKey = WebUtility.HtmlEncode(key);
             var active = i == 0;
             html.Append("<button type=\"button\" role=\"tab\" id=\"").Append(groupId).Append("-tab-").Append(encKey)
-                .Append("\" class=\"pems-tabs__tab\" aria-controls=\"").Append(groupId).Append("-panel-").Append(encKey)
+                .Append("\" class=\"pems-tabs__tab\" data-tab-key=\"").Append(encKey)
+                .Append("\" aria-controls=\"").Append(groupId).Append("-panel-").Append(encKey)
                 .Append("\" aria-selected=\"").Append(active ? "true" : "false")
-                .Append("\" tabindex=\"").Append(active ? "0" : "-1").Append("\">")
-                .Append(WebUtility.HtmlEncode(tabLabels[key])).Append("</button>");
+                .Append("\" tabindex=\"").Append(active ? "0" : "-1").Append('"');
+            if (tabHideEmpty.GetValueOrDefault(key)) html.Append(" data-hide-empty=\"1\"");
+            html.Append('>');
+            if (!string.IsNullOrWhiteSpace(tabIcons.GetValueOrDefault(key)))
+                html.Append("<i class=\"bi ").Append(WebUtility.HtmlEncode(tabIcons[key]!)).Append(" me-1\" aria-hidden=\"true\"></i>");
+            html.Append(WebUtility.HtmlEncode(tabLabels[key])).Append("</button>");
         }
         html.Append("</div>");
         for (var i = 0; i < tabOrder.Count; i++)

@@ -19,6 +19,43 @@ public sealed record RecordField
     public bool Mono { get; init; }
     /// <summary>A text with merge fields, <c>Dear {{name}}, your order {{code}} is ready</c>: each {{key}} is replaced by that property of the record (as text, never markup); the field's own key is ignored (SCRUM-624).</summary>
     public string? Template { get; init; }
+    /// <summary>Optional link template (e.g. <c>/p/equipment-passport?id={{parentEquipmentId}}</c>); when its merged value is non-empty, renders the field value as a link.</summary>
+    public string? HrefTemplate { get; init; }
+}
+
+public sealed record RecordHeroBadge
+{
+    public required string Key { get; init; }
+    public string? Icon { get; init; }
+    public TranslatableText? Prefix { get; init; }
+    /// <summary>success, warning, danger, info, or neutral (default).</summary>
+    public string Tone { get; init; } = "neutral";
+}
+
+public sealed record RecordHeroAction
+{
+    public required TranslatableText Label { get; init; }
+    public required string Href { get; init; }
+    public string? Icon { get; init; }
+    public bool Primary { get; init; }
+}
+
+public sealed record RecordHeroChip
+{
+    public required string Key { get; init; }
+    public required TranslatableText Label { get; init; }
+    public string? Icon { get; init; }
+    public string? Tab { get; init; }
+}
+
+public sealed record RecordHeroOptions
+{
+    public required string TitleKey { get; init; }
+    public string? SubtitleKey { get; init; }
+    public string? MetaTemplate { get; init; }
+    public IReadOnlyList<RecordHeroBadge>? Badges { get; init; }
+    public IReadOnlyList<RecordHeroAction>? Actions { get; init; }
+    public IReadOnlyList<RecordHeroChip>? Chips { get; init; }
 }
 
 /// <summary>The texts of the record view: the yes and no of a bool, the text of an empty value and of a record that is not found.</summary>
@@ -40,4 +77,6 @@ public sealed record RecordViewOptions : FrameOptions
     /// <summary>The id of the element (the page host sets it from the instance id).</summary>
     public string? Id { get; init; }
     public string? Css { get; init; }
+    /// <summary>Optional workspace hero header rendered above the info grid (matching .vs-section / .vs-doc-head).</summary>
+    public RecordHeroOptions? Hero { get; init; }
 }

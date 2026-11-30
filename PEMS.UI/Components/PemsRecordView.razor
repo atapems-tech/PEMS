@@ -8,15 +8,92 @@
 }
 else
 {
-    <dl class="@Join("pems-info", Options.Css, Options.PageClass)" id="@Options.Id" @attributes="Options.Attributes">
-        @foreach (var f in Options.Fields)
-        {
-            <div class="@(f.Wide ? "pems-info__item pems-info__item--wide" : "pems-info__item")">
-                <dt class="pems-info__label">@Locale.Text(f.Label)</dt>
-                <dd class="@(f.Mono ? "pems-info__value pems-info__value--mono" : "pems-info__value")">@Show(f, f.Template is null ? Options.Values.GetValueOrDefault(f.Key) : Merge(f.Template))</dd>
+    @if (Options.Hero is { } hero)
+    {
+        <div class="@Join("pems-workspace-head", Options.Css, Options.PageClass)" id="@Options.Id" @attributes="Options.Attributes">
+            <div class="pems-ws-head">
+                <div class="pems-ws-identity">
+                    <div class="pems-ws-title-row">
+                        <h2 class="pems-ws-number" dir="ltr">@(Options.Values.GetValueOrDefault(hero.TitleKey) ?? Locale.Text(Options.Texts.Empty))</h2>
+                        @if (hero.Badges is not null)
+                        {
+                            @foreach (var bg in hero.Badges)
+                            {
+                                var bval = Options.Values.GetValueOrDefault(bg.Key);
+                                if (!string.IsNullOrWhiteSpace(bval))
+                                {
+                                    <span class="pems-ws-pill pems-ws-pill--@bg.Tone">
+                                        @if (!string.IsNullOrWhiteSpace(bg.Icon)) { <i class="bi @bg.Icon" aria-hidden="true"></i> }
+                                        @if (bg.Prefix is not null) { <span>@Locale.Text(bg.Prefix) </span> }
+                                        @bval
+                                    </span>
+                                }
+                            }
+                        }
+                    </div>
+                    @if (!string.IsNullOrWhiteSpace(hero.SubtitleKey) && !string.IsNullOrWhiteSpace(Options.Values.GetValueOrDefault(hero.SubtitleKey)))
+                    {
+                        <div class="pems-ws-subtitle">@Options.Values.GetValueOrDefault(hero.SubtitleKey)</div>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(hero.MetaTemplate))
+                    {
+                        var meta = Merge(hero.MetaTemplate).Trim(' ', '·', '-');
+                        if (!string.IsNullOrWhiteSpace(meta))
+                        {
+                            <div class="pems-ws-meta">@meta</div>
+                        }
+                    }
+                </div>
+                @if (hero.Actions is { Count: > 0 })
+                {
+                    <div class="pems-ws-actions">
+                        @foreach (var act in hero.Actions)
+                        {
+                            <a href="@Merge(act.Href)" class="@(act.Primary ? "pems-ws-btn pems-ws-btn--primary" : "pems-ws-btn")">
+                                @if (!string.IsNullOrWhiteSpace(act.Icon)) { <i class="bi @act.Icon" aria-hidden="true"></i> }
+                                @Locale.Text(act.Label)
+                            </a>
+                        }
+                    </div>
+                }
             </div>
-        }
-    </dl>
+            <dl class="pems-info">
+                @foreach (var f in Options.Fields)
+                {
+                    <div class="@(f.Wide ? "pems-info__item pems-info__item--wide" : "pems-info__item")">
+                        <dt class="pems-info__label">@Locale.Text(f.Label)</dt>
+                        <dd class="@(f.Mono ? "pems-info__value pems-info__value--mono" : "pems-info__value")">@ShowField(f)</dd>
+                    </div>
+                }
+            </dl>
+            @if (hero.Chips is { Count: > 0 })
+            {
+                <div class="pems-ws-chips">
+                    @foreach (var ch in hero.Chips)
+                    {
+                        var cv = Options.Values.GetValueOrDefault(ch.Key) ?? "0";
+                        <button type="button" class="pems-ws-chip" data-goto-tab="@ch.Tab">
+                            @if (!string.IsNullOrWhiteSpace(ch.Icon)) { <i class="bi @ch.Icon" aria-hidden="true"></i> }
+                            <span>@Locale.Text(ch.Label)</span>
+                            <strong>@cv</strong>
+                        </button>
+                    }
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <dl class="@Join("pems-info", Options.Css, Options.PageClass)" id="@Options.Id" @attributes="Options.Attributes">
+            @foreach (var f in Options.Fields)
+            {
+                <div class="@(f.Wide ? "pems-info__item pems-info__item--wide" : "pems-info__item")">
+                    <dt class="pems-info__label">@Locale.Text(f.Label)</dt>
+                    <dd class="@(f.Mono ? "pems-info__value pems-info__value--mono" : "pems-info__value")">@ShowField(f)</dd>
+                </div>
+            }
+        </dl>
+    }
 }
 @code {
     [Parameter, EditorRequired] public RecordViewOptions Options { get; set; } = default!;
@@ -27,6 +104,25 @@ else
 
     /// <summary>The template with every {{key}} replaced by the record's property (empty when the record has none).</summary>
     private string Merge(string template) => MergeToken.Replace(template, m => Options.Values?.GetValueOrDefault(m.Groups[1].Value) ?? "");
+
+    private RenderFragment ShowField(RecordField f) => b =>
+    {
+        var raw = f.Template is null ? Options.Values?.GetValueOrDefault(f.Key) : Merge(f.Template);
+        if (!string.IsNullOrWhiteSpace(f.HrefTemplate) && !string.IsNullOrWhiteSpace(raw))
+        {
+            var href = Merge(f.HrefTemplate);
+            if (!string.IsNullOrWhiteSpace(href) && !href.EndsWith("=", StringComparison.Ordinal))
+            {
+                b.OpenElement(0, "a");
+                b.AddAttribute(1, "href", href);
+                b.AddAttribute(2, "class", "pems-ws-link");
+                b.AddContent(3, Show(f, raw));
+                b.CloseElement();
+                return;
+            }
+        }
+        b.AddContent(0, Show(f, raw));
+    };
 
     private RenderFragment Show(RecordField f, string? raw) => b =>
     {
