@@ -489,11 +489,20 @@
                     chipsEl.appendChild(chip);
                 });
             }
-            // Live tab counter badge for grids inside a pems-tabs panel
+            // Live tab counter badge (sum of all grids in the tab) + conditional hideWhenEmpty
             var tabPanel = root.closest('.pems-tabs__panel[id]');
             if (tabPanel && total !== null) {
+                root.setAttribute('data-pems-grid-total', String(total));
+                var panelGrids = Array.prototype.slice.call(tabPanel.querySelectorAll('[data-pems-grid]'));
+                var allLoaded = panelGrids.every(function (g) { return g.hasAttribute('data-pems-grid-total'); });
+                var sumTotal = panelGrids.reduce(function (s, g) { return s + (parseInt(g.getAttribute('data-pems-grid-total'), 10) || 0); }, 0);
                 var tabBtn = document.querySelector('.pems-tabs__tab[aria-controls="' + tabPanel.id + '"]');
-                if (tabBtn) tabBtn.setAttribute('data-count', String(total));
+                if (tabBtn) {
+                    tabBtn.setAttribute('data-count', String(sumTotal));
+                    if (allLoaded && tabBtn.getAttribute('data-hide-empty') === '1') {
+                        tabBtn.hidden = sumTotal === 0;
+                    }
+                }
             }
             updateBulk();
             var all = head.querySelector('[data-slot="check"]');
