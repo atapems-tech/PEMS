@@ -294,6 +294,7 @@
                         a.setAttribute('data-icon', icon);
                         a.setAttribute('title', label);
                         a.setAttribute('aria-label', label);
+                        a.textContent = '';
                     });
                     footerEl.appendChild(actionsBar);
                 }

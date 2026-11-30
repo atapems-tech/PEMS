@@ -634,3 +634,13 @@
     color: var(--pems-primary);
     background: color-mix(in srgb, var(--pems-primary) 8%, var(--pems-surface));
 }
+.pems-grid__summary-dock .pems-grid__cell {
+    cursor: pointer;
+    border-radius: .35rem;
+    padding-inline: .45rem;
+    transition: background-color 140ms ease, color 140ms ease;
+}
+.pems-grid__summary-dock .pems-grid__cell:hover {
+    background: color-mix(in srgb, var(--pems-primary) 10%, transparent);
+    color: var(--pems-primary);
+}
