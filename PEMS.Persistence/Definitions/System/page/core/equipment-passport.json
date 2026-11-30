@@ -317,6 +317,13 @@
             ],
             "pageSize": 5,
             "height": 130
+          },
+          "tab": {
+            "key": "instrument",
+            "label": {
+              "en": "Instrument",
+              "fa": "ابزار دقیق"
+            }
           }
         },
         {
@@ -379,6 +386,13 @@
             ],
             "pageSize": 5,
             "height": 130
+          },
+          "tab": {
+            "key": "asset",
+            "label": {
+              "en": "Asset",
+              "fa": "دارایی"
+            }
           }
         },
         {
@@ -478,6 +492,13 @@
             ],
             "pageSize": 5,
             "height": 130
+          },
+          "tab": {
+            "key": "mechanical",
+            "label": {
+              "en": "Mechanical",
+              "fa": "مکانیکی"
+            }
           }
         },
         {
@@ -527,6 +548,13 @@
             ],
             "pageSize": 5,
             "height": 130
+          },
+          "tab": {
+            "key": "cm",
+            "label": {
+              "en": "Condition Monitoring",
+              "fa": "پایش وضعیت"
+            }
           }
         },
         {
@@ -606,6 +634,13 @@
                 ]
               }
             ]
+          },
+          "tab": {
+            "key": "cm",
+            "label": {
+              "en": "Condition Monitoring",
+              "fa": "پایش وضعیت"
+            }
           }
         },
         {
@@ -637,6 +672,13 @@
                 "width": 220
               }
             ]
+          },
+          "tab": {
+            "key": "overview",
+            "label": {
+              "en": "Overview",
+              "fa": "نمای کلی"
+            }
           }
         },
         {
@@ -692,6 +734,13 @@
                 "width": 110
               }
             ]
+          },
+          "tab": {
+            "key": "documents",
+            "label": {
+              "en": "Documents",
+              "fa": "مدارک"
+            }
           }
         },
         {
@@ -766,6 +815,13 @@
                 "type": "bool"
               }
             ]
+          },
+          "tab": {
+            "key": "documents",
+            "label": {
+              "en": "Documents",
+              "fa": "مدارک"
+            }
           }
         },
         {
@@ -823,6 +879,13 @@
                 "type": "number"
               }
             ]
+          },
+          "tab": {
+            "key": "procurement",
+            "label": {
+              "en": "Procurement",
+              "fa": "تدارکات"
+            }
           }
         },
         {
@@ -871,6 +934,13 @@
                 "type": "date"
               }
             ]
+          },
+          "tab": {
+            "key": "maintenance",
+            "label": {
+              "en": "Maintenance",
+              "fa": "نگهداری و تعمیرات"
+            }
           }
         },
         {
@@ -935,6 +1005,13 @@
                 "width": 140
               }
             ]
+          },
+          "tab": {
+            "key": "maintenance",
+            "label": {
+              "en": "Maintenance",
+              "fa": "نگهداری و تعمیرات"
+            }
           }
         },
         {
@@ -991,6 +1068,13 @@
                 "width": 120
               }
             ]
+          },
+          "tab": {
+            "key": "maintenance",
+            "label": {
+              "en": "Maintenance",
+              "fa": "نگهداری و تعمیرات"
+            }
           }
         },
         {
@@ -1057,6 +1141,13 @@
                 "type": "date"
               }
             ]
+          },
+          "tab": {
+            "key": "maintenance",
+            "label": {
+              "en": "Maintenance",
+              "fa": "نگهداری و تعمیرات"
+            }
           }
         },
         {
@@ -1147,6 +1238,13 @@
                 "width": 220
               }
             ]
+          },
+          "tab": {
+            "key": "inspection",
+            "label": {
+              "en": "Inspection",
+              "fa": "بازرسی"
+            }
           }
         },
         {
@@ -1229,6 +1327,13 @@
                 "width": 100
               }
             ]
+          },
+          "tab": {
+            "key": "quality",
+            "label": {
+              "en": "Quality",
+              "fa": "کیفیت"
+            }
           }
         },
         {
@@ -1311,6 +1416,13 @@
                 "width": 100
               }
             ]
+          },
+          "tab": {
+            "key": "quality",
+            "label": {
+              "en": "Quality",
+              "fa": "کیفیت"
+            }
           }
         },
         {
@@ -1393,6 +1505,13 @@
                 "width": 100
               }
             ]
+          },
+          "tab": {
+            "key": "quality",
+            "label": {
+              "en": "Quality",
+              "fa": "کیفیت"
+            }
           }
         },
         {
@@ -1475,6 +1594,13 @@
                 "width": 100
               }
             ]
+          },
+          "tab": {
+            "key": "overview",
+            "label": {
+              "en": "Overview",
+              "fa": "نمای کلی"
+            }
           }
         },
         {
@@ -1573,6 +1699,13 @@
                 ]
               }
             ]
+          },
+          "tab": {
+            "key": "classification",
+            "label": {
+              "en": "Classification",
+              "fa": "طبقه‌بندی"
+            }
           }
         },
         {
@@ -1620,6 +1753,13 @@
                 "width": 120
               }
             ]
+          },
+          "tab": {
+            "key": "classification",
+            "label": {
+              "en": "Classification",
+              "fa": "طبقه‌بندی"
+            }
           }
         },
         {
@@ -1675,6 +1815,13 @@
                 "width": 100
               }
             ]
+          },
+          "tab": {
+            "key": "maintenance",
+            "label": {
+              "en": "Maintenance",
+              "fa": "نگهداری و تعمیرات"
+            }
           }
         }
       ]
