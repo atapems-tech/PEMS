@@ -18,6 +18,7 @@
       "model": "ProductionOrder",
       "action": "Create",
       "args": {
+        "productionProductId": "field:productionProductId",
         "materialItemId": "field:materialItemId",
         "plannedQuantity": "field:plannedQuantity",
         "uomId": "field:uomId",

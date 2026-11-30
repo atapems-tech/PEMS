@@ -3,7 +3,7 @@ namespace PEMS.Application.Interfaces;
 public sealed record ProductionSummaryRow(int ActiveOrderCount, int ReleasedOrderCount, int ActiveRunCount, int HeldRunCount, decimal TodaysOutputQuantity, decimal TodaysLossQuantity, int UnresolvedReconciliationIssueCount);
 public sealed record ProductionOrderRow(int ProductionOrderId, string OrderNumber, string MaterialCode, string MaterialDescription, decimal PlannedQuantity, string Uom, string Status, string WorkCenter, DateTime? PlannedStartDate, DateTime? PlannedFinishDate, int RunCount);
 public sealed record ProductionOrderHeadRow(int ProductionOrderId, string OrderNumber, string Material, decimal PlannedQuantity, string Uom, string Status, string WorkCenter, string Equipment, string Responsible, DateTime? PlannedStartDate, DateTime? PlannedFinishDate,
-    DateTime? ActualStartDate, DateTime? ActualFinishDate, string Notes, string HoldReason, string CancellationReason, string CreatedBy, DateTime CreatedDate);
+    DateTime? ActualStartDate, DateTime? ActualFinishDate, string Notes, string HoldReason, string CancellationReason, string CreatedBy, DateTime CreatedDate, string? CatalogProduct = null);
 public sealed record ProductionRunRow(int ProductionRunId, string OrderNumber, string RunNumber, string Status, DateTime? StartDate, DateTime? EndDate, decimal TotalOutputQuantity, decimal TotalLossQuantity);
 public sealed record ProductionRunHeadRow(int ProductionRunId, int ProductionOrderId, string OrderNumber, string Material, string RunNumber, string Status, DateTime? StartDate, DateTime? EndDate, string WorkCenter, string Equipment, string Operator, string Shift, string Notes, string HoldReason,
     bool IsComparable, string ReconciliationNote, decimal TotalInput, decimal TotalOutput, decimal TotalLoss, decimal? Difference);
@@ -14,7 +14,7 @@ public sealed record ProductionEventRow(int Id, string EventType, DateTime Event
 public sealed record ProductionBatchRow(int ProductionBatchId, string BatchNumber, int ProductionOrderId, string OrderNumber, int ProductionRunId, string RunNumber, string Material, decimal Quantity, string Uom, DateTime ProducedDate, string QualityStatus,
     string QualityStatusReason, DateTime? QualityStatusChangedDate, string QualityStatusChangedBy, string Notes);
 public sealed record ProductionRecipeRow(int ProductionRecipeId, string Code, string Name, string ProductCode, string ProductName, int VersionNumber, string ManufacturingMode, decimal BaseOutputQuantity, string BaseOutputUnit, string Status, int ItemCount, bool IsActive);
-public sealed record ProductionRecipeHeadRow(int ProductionRecipeId, string Code, string Name, string ProductCode, string ProductName, int VersionNumber, string ManufacturingMode, decimal BaseOutputQuantity, string BaseOutputUnit, string Status, string Notes, bool IsActive, DateTime CreatedDate);
+public sealed record ProductionRecipeHeadRow(int ProductionRecipeId, string Code, string Name, string ProductCode, string ProductName, int VersionNumber, string ManufacturingMode, decimal BaseOutputQuantity, string BaseOutputUnit, string Status, string Notes, bool IsActive, DateTime CreatedDate, string? CatalogProduct = null);
 public sealed record ProductionRecipeItemRow(int ProductionRecipeItemId, int ProductionRecipeId, int Sequence, string ComponentCode, string ComponentName, string ItemType, decimal QuantityPerBaseOutput, string Unit, decimal ScrapAllowancePercent, bool IsCritical, string Notes);
 public sealed record ProductionRunVarianceRow(string MaterialCode, string MaterialName, string Unit, decimal PlannedGrossQuantity, decimal ActualInputQuantity, decimal VarianceQuantity, decimal? VariancePercent, string Status);
 
@@ -124,7 +124,7 @@ public interface IProductionOperations
     [PEMS.Application.Common.PemsOperation("ProductionRecipe", "Create", "Production.Create")]
     Task<(bool Success, string? Error, int? ProductionRecipeId)> CreateRecipeAsync(
         string code, string name, string? productCode, string? productName, int? versionNumber,
-        string? manufacturingMode, decimal baseOutputQuantity, string? baseOutputUnit, string? notes);
+        string? manufacturingMode, decimal baseOutputQuantity, string? baseOutputUnit, string? notes, int? productionProductId = null);
 
     [PEMS.Application.Common.PemsOperation("ProductionRecipe", "AddItem", "Production.Edit")]
     Task<(bool Success, string? Error, int? ProductionRecipeItemId)> AddRecipeItemAsync(

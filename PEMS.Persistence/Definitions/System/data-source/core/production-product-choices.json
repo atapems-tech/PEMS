@@ -12,11 +12,13 @@
     "fa": "لیست انتخاب محصولات تولیدی فعال بهره‌برداری"
   },
   "payload": {
-    "kind": "choices",
-    "provider": "operation",
+    "kind": "provider",
+    "provider": "operation-options",
     "parameters": {
       "model": "Production",
-      "action": "ProductChoices"
+      "action": "ProductChoices",
+      "value": "value",
+      "label": "label"
     }
   }
 }
