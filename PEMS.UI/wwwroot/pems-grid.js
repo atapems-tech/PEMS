@@ -189,7 +189,7 @@
                     var scale = targetFlex / flexSum;
                     effWidths = vc.map(function (c, idx) {
                         if (c.type === 'actions' || c.pinned) return rawWidths[idx];
-                        var minW = (c.type === 'number' || c.type === 'boolean') ? 68 : 96;
+                        var minW = (c.type === 'number' || c.type === 'boolean') ? 56 : 78;
                         return Math.max(minW, Math.round(rawWidths[idx] * scale));
                     });
                 }
@@ -406,7 +406,7 @@
             var isSmall = !singleRow && total !== null && total <= 8;
             root.classList.toggle('pems-grid--auto-height', isSmall);
             if (isSmall) { scroller.style.maxBlockSize = 'none'; scroller.style.blockSize = 'auto'; }
-            else if (!singleRow) { scroller.style.maxBlockSize = cfg.height + 'px'; scroller.style.blockSize = cfg.height + 'px'; }
+            else if (!singleRow) { fitViewportHeight(); }
             // Minimalist pagination footer
             if (pagerEl) {
                 var totalPages = total ? Math.max(1, Math.ceil(total / cfg.pageSize)) : 1;
