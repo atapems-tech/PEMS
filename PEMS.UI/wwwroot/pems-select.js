@@ -13,7 +13,7 @@
 (function () {
     'use strict';
 
-    var MIN_OPTIONS = 8;
+    var MIN_OPTIONS = 2;
     var PAGE_SIZE = 20;
     var body = document.body;
 
@@ -21,6 +21,7 @@
 
     function wanted(select) {
         if (select.tomselect || typeof window.TomSelect !== 'function') return false;
+        if (select.classList.contains('pems-grid__pg-size')) return false;
         var flag = select.getAttribute('data-pems-select');
         if (flag === 'off') return false;
         if (flag !== null || isRemote(select)) return true;
