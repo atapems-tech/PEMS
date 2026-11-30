@@ -274,12 +274,12 @@
                     }).catch(function () { });
             }
         }
-        // Dock preceding #actions / #export links into top #nav bar (or grid toolbar for standalone export)
+        // Dock preceding #actions / #export / #exports links into top #nav bar (or grid toolbar for standalone export)
         if (!singleRow) {
-            var actionsBar = document.querySelector('#actions:not([data-pems-docked]), #export:not([data-pems-docked])');
+            var actionsBar = document.querySelector('#actions:not([data-pems-docked]), #export:not([data-pems-docked]), #exports:not([data-pems-docked])');
             var navBar = document.querySelector('#nav');
             var toolsBox = shell.querySelector('.pems-grid__tools');
-            var isExportOnly = actionsBar && actionsBar.id === 'export';
+            var isExportOnly = actionsBar && (actionsBar.id === 'export' || actionsBar.id === 'exports');
             var targetBox = (!isExportOnly && navBar) ? navBar : toolsBox;
             if (actionsBar && targetBox && (actionsBar.compareDocumentPosition(root) & Node.DOCUMENT_POSITION_FOLLOWING)) {
                 var links = Array.prototype.slice.call(actionsBar.querySelectorAll('a'));
