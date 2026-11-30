@@ -165,18 +165,74 @@
         function rowHeight() { return state.density === 'compact' ? Math.round(cfg.rowHeight * 0.72) : cfg.rowHeight; }
         function visibleCols() { return cols.filter(function (c) { return c.visible; }); }
 
-        // ---- the column template and the pinned offsets
+        // ---- the column template and the pinned offsets (with global horizontal auto-fit)
         function layoutColumns() {
             var vc = visibleCols(), parts = [], offsets = {}, startOffset = 0, endOffset = 0, i;
             root.style.setProperty('--grid-row-height', rowHeight() + 'px');
+            var selW = cfg.selectable ? 44 : 0;
             if (cfg.selectable) { parts.push('44px'); startOffset = 44; }
-            vc.forEach(function (c) { parts.push(c.width + 'px'); });
-            vc.forEach(function (c) { if (c.pinned === 'start') { offsets[c.key] = startOffset; startOffset += c.width; } });
-            for (i = vc.length - 1; i >= 0; i--) if (vc[i].pinned === 'end') { offsets[vc[i].key] = endOffset; endOffset += vc[i].width; }
+
+            var avail = !singleRow ? scroller.clientWidth : 0;
+            var rawWidths = vc.map(function (c) { return c.width || 140; });
+            var effWidths = rawWidths.slice();
+
+            if (avail > 0 && vc.length > 0) {
+                var fixedSum = selW, flexSum = 0;
+                vc.forEach(function (c, idx) {
+                    if (c.type === 'actions' || c.pinned) fixedSum += rawWidths[idx];
+                    else flexSum += rawWidths[idx];
+                });
+                var totalRaw = fixedSum + flexSum;
+                var targetFlex = Math.max(0, avail - fixedSum);
+
+                if (flexSum > 0 && totalRaw !== avail) {
+                    var scale = targetFlex / flexSum;
+                    effWidths = vc.map(function (c, idx) {
+                        if (c.type === 'actions' || c.pinned) return rawWidths[idx];
+                        var minW = (c.type === 'number' || c.type === 'boolean') ? 68 : 96;
+                        return Math.max(minW, Math.round(rawWidths[idx] * scale));
+                    });
+                }
+            }
+
+            vc.forEach(function (c, idx) { parts.push(effWidths[idx] + 'px'); });
+            vc.forEach(function (c, idx) { if (c.pinned === 'start') { offsets[c.key] = startOffset; startOffset += effWidths[idx]; } });
+            for (i = vc.length - 1; i >= 0; i--) if (vc[i].pinned === 'end') { offsets[vc[i].key] = endOffset; endOffset += effWidths[i]; }
             var width = parts.reduce(function (s, p) { return s + parseInt(p, 10); }, 0);
             [head, filterRow, rowsBox].forEach(function (el) { el.style.setProperty('--dg-cols', parts.join(' ')); el.style.inlineSize = width + 'px'; });
             scroller.classList.toggle('is-compact', state.density === 'compact');
             return offsets;
+        }
+        function fitViewportHeight() {
+            if (singleRow) return;
+            if (root.closest('.tab-pane') && !root.closest('.tab-pane.active')) return;
+            var rect = scroller.getBoundingClientRect();
+            if (rect.width <= 0) return;
+            var footer = shell.querySelector('.pems-grid__footer');
+            var footerH = footer ? footer.offsetHeight : 44;
+            var kpiDock = shell.querySelector('.pems-grid__summary-dock');
+            var kpiH = kpiDock ? kpiDock.offsetHeight : 0;
+            var target = Math.max(320, Math.floor(window.innerHeight - rect.top - footerH - kpiH - 20));
+            scroller.style.blockSize = target + 'px';
+            scroller.style.maxBlockSize = target + 'px';
+        }
+        var fitRaf = 0;
+        function scheduleAutoFit() {
+            if (fitRaf) return;
+            fitRaf = requestAnimationFrame(function () {
+                fitRaf = 0;
+                fitViewportHeight();
+                offsets = layoutColumns();
+                buildHeader();
+                draw();
+            });
+        }
+        if (!singleRow) {
+            window.addEventListener('resize', scheduleAutoFit);
+            if (typeof ResizeObserver !== 'undefined') {
+                new ResizeObserver(scheduleAutoFit).observe(root);
+            }
+            requestAnimationFrame(scheduleAutoFit);
         }
         var offsets = {};
         function pinCell(el, col, extra) {
