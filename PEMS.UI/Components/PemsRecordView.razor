@@ -1,6 +1,7 @@
 @namespace PEMS.UI.Components
 @attribute [PEMS.UI.Rendering.PemsComponent("record-view", Category = "display", Icon = "bi-card-text")]
 @using System.Globalization
+@using System.Text.Json
 @inject IPemsLocale Locale
 @if (Options.Values is null)
 {
@@ -57,19 +58,48 @@ else
                     </div>
                 }
             </div>
-            <dl class="pems-info">
-                @foreach (var f in Options.Fields)
-                {
-                    <div class="@(f.Wide ? "pems-info__item pems-info__item--wide" : "pems-info__item")">
-                        <dt class="pems-info__label">@Locale.Text(f.Label)</dt>
-                        <dd class="@(f.Mono ? "pems-info__value pems-info__value--mono" : "pems-info__value")">@ShowField(f)</dd>
-                    </div>
-                }
-            </dl>
-            @if (hero.Chips is { Count: > 0 })
+            @if (Options.Fields.Count > 0)
+            {
+                <dl class="pems-info">
+                    @foreach (var f in Options.Fields)
+                    {
+                        if (string.Equals(f.Type, "chips", StringComparison.OrdinalIgnoreCase))
+                        {
+                            var chipItems = ParseChipItems(Options.Values.GetValueOrDefault(f.Key));
+                            if (chipItems.Count == 0) continue;
+                            <div class="@(f.Wide ? "pems-info__item pems-info__item--wide" : "pems-info__item")">
+                                <dt class="pems-info__label">@Locale.Text(f.Label) (@chipItems.Count)</dt>
+                                <dd class="pems-info__value">
+                                    <div class="pems-ws-chips pems-ws-chips--inline">
+                                        @foreach (var item in chipItems)
+                                        {
+                                            var label = item.GetValueOrDefault(f.ItemLabelKey ?? "name") ?? "";
+                                            var href = string.IsNullOrWhiteSpace(f.ItemHrefTemplate) ? null : MergeFrom(f.ItemHrefTemplate, item);
+                                            if (!string.IsNullOrWhiteSpace(href) && !href.EndsWith("=", StringComparison.Ordinal))
+                                            {
+                                                <a href="@href" class="pems-ws-chip pems-ws-chip--link" dir="ltr">@label</a>
+                                            }
+                                            else
+                                            {
+                                                <span class="pems-ws-chip pems-ws-chip--link" dir="ltr">@label</span>
+                                            }
+                                        }
+                                    </div>
+                                </dd>
+                            </div>
+                            continue;
+                        }
+                        <div class="@(f.Wide ? "pems-info__item pems-info__item--wide" : "pems-info__item")">
+                            <dt class="pems-info__label">@Locale.Text(f.Label)</dt>
+                            <dd class="@(f.Mono ? "pems-info__value pems-info__value--mono" : "pems-info__value")">@ShowField(f)</dd>
+                        </div>
+                    }
+                </dl>
+            }
+            @if ((hero.Chips ?? Options.Chips) is { Count: > 0 } heroChips)
             {
                 <div class="pems-ws-chips">
-                    @foreach (var ch in hero.Chips)
+                    @foreach (var ch in heroChips)
                     {
                         var cv = Options.Values.GetValueOrDefault(ch.Key) ?? "0";
                         <button type="button" class="pems-ws-chip" data-goto-tab="@ch.Tab">
@@ -79,6 +109,20 @@ else
                         </button>
                     }
                 </div>
+            }
+        </div>
+    }
+    else if (Options.Fields.Count == 0 && Options.Chips is { Count: > 0 } standaloneChips)
+    {
+        <div class="@Join("pems-ws-chips pems-ws-chips--standalone", Options.Css, Options.PageClass)" id="@Options.Id" @attributes="Options.Attributes">
+            @foreach (var ch in standaloneChips)
+            {
+                var cv = Options.Values.GetValueOrDefault(ch.Key) ?? "0";
+                <button type="button" class="pems-ws-chip" data-goto-tab="@ch.Tab">
+                    @if (!string.IsNullOrWhiteSpace(ch.Icon)) { <i class="bi @ch.Icon" aria-hidden="true"></i> }
+                    <span>@Locale.Text(ch.Label)</span>
+                    <strong>@cv</strong>
+                </button>
             }
         </div>
     }
@@ -93,6 +137,20 @@ else
                 </div>
             }
         </dl>
+        @if (Options.Chips is { Count: > 0 } extraChips)
+        {
+            <div class="pems-ws-chips mt-3">
+                @foreach (var ch in extraChips)
+                {
+                    var cv = Options.Values.GetValueOrDefault(ch.Key) ?? "0";
+                    <button type="button" class="pems-ws-chip" data-goto-tab="@ch.Tab">
+                        @if (!string.IsNullOrWhiteSpace(ch.Icon)) { <i class="bi @ch.Icon" aria-hidden="true"></i> }
+                        <span>@Locale.Text(ch.Label)</span>
+                        <strong>@cv</strong>
+                    </button>
+                }
+            </div>
+        }
     }
 }
 @code {
@@ -105,9 +163,40 @@ else
     /// <summary>The template with every {{key}} replaced by the record's property (empty when the record has none).</summary>
     private string Merge(string template) => MergeToken.Replace(template, m => Options.Values?.GetValueOrDefault(m.Groups[1].Value) ?? "");
 
+    private static string MergeFrom(string template, IReadOnlyDictionary<string, string?> dict)
+        => MergeToken.Replace(template, m => dict.GetValueOrDefault(m.Groups[1].Value) ?? "");
+
+    private static List<Dictionary<string, string?>> ParseChipItems(string? json)
+    {
+        var list = new List<Dictionary<string, string?>>();
+        if (string.IsNullOrWhiteSpace(json) || !json.TrimStart().StartsWith('[')) return list;
+        try
+        {
+            using var doc = JsonDocument.Parse(json);
+            if (doc.RootElement.ValueKind != JsonValueKind.Array) return list;
+            foreach (var el in doc.RootElement.EnumerateArray())
+            {
+                if (el.ValueKind != JsonValueKind.Object) continue;
+                var d = new Dictionary<string, string?>(StringComparer.OrdinalIgnoreCase);
+                foreach (var prop in el.EnumerateObject())
+                    d[prop.Name] = prop.Value.ValueKind == JsonValueKind.String ? prop.Value.GetString() : prop.Value.ToString();
+                list.Add(d);
+            }
+        }
+        catch (JsonException) { }
+        return list;
+    }
+
     private RenderFragment ShowField(RecordField f) => b =>
     {
         var raw = f.Template is null ? Options.Values?.GetValueOrDefault(f.Key) : Merge(f.Template);
+        if (f.Template is not null && raw is not null)
+        {
+            raw = raw.Trim();
+            if (raw == "/") raw = "";
+            else if (raw.EndsWith("/", StringComparison.Ordinal)) raw = raw + " " + Locale.Text(Options.Texts.Empty);
+            else if (raw.StartsWith("/", StringComparison.Ordinal)) raw = Locale.Text(Options.Texts.Empty) + " " + raw;
+        }
         if (!string.IsNullOrWhiteSpace(f.HrefTemplate) && !string.IsNullOrWhiteSpace(raw))
         {
             var href = Merge(f.HrefTemplate);

@@ -273,3 +273,27 @@
     font-weight: 600;
 }
 .pems-ws-link:hover { text-decoration: underline; }
+.pems-ws-chips--standalone {
+    margin-block-start: 0;
+    margin-block-end: 1rem;
+    padding-block-start: 0;
+    border-block-start: 0;
+}
+.pems-ws-chips--inline {
+    margin-block-start: .2rem;
+    padding-block-start: 0;
+    border-block-start: 0;
+    gap: .4rem;
+}
+.pems-ws-chip--link {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: .78rem;
+    font-weight: 600;
+    color: var(--pems-primary);
+    text-decoration: none;
+    padding: .18rem .6rem;
+}
+.pems-ws-chip--link:hover { text-decoration: none; }
+/* Full-width detail page when the optional side/history aside region is empty */
+.vs-page > .row > aside:empty { display: none; }
+.vs-page > .row:has(> aside:empty) > main { flex: 0 0 100%; max-width: 100%; }

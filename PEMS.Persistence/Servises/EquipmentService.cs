@@ -670,6 +670,20 @@ public class EquipmentService : IEquipmentService
             };
         }
 
+        passport.Equipment.PIDDocumentId = passport.PIDDocument?.DocumentId;
+        passport.Equipment.CalibrationStatus = passport.Instrument?.CalibrationStatus;
+        passport.Equipment.ChildEquipmentsJson = children.Count > 0
+            ? System.Text.Json.JsonSerializer.Serialize(children, new System.Text.Json.JsonSerializerOptions { PropertyNamingPolicy = System.Text.Json.JsonNamingPolicy.CamelCase })
+            : null;
+        passport.Equipment.DocumentsCount = passport.Documents.Count;
+        passport.Equipment.VDRItemsCount = passport.VDRItems.Count;
+        passport.Equipment.MRCount = passport.RelatedMRs.Count;
+        passport.Equipment.WorkRequestsCount = passport.WorkRequests.Count;
+        passport.Equipment.WorkOrdersCount = passport.WorkOrders.Count;
+        passport.Equipment.NCRCount = passport.NonConformanceReports.Count;
+        passport.Equipment.MOCCount = passport.MOCs.Count;
+        passport.Equipment.TQCount = passport.TechnicalQueries.Count;
+
         return passport;
     }
 

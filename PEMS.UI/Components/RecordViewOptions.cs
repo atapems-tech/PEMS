@@ -21,6 +21,10 @@ public sealed record RecordField
     public string? Template { get; init; }
     /// <summary>Optional link template (e.g. <c>/p/equipment-passport?id={{parentEquipmentId}}</c>); when its merged value is non-empty, renders the field value as a link.</summary>
     public string? HrefTemplate { get; init; }
+    /// <summary>For <c>type: "chips"</c> (JSON array value): property name used as chip text (e.g. <c>tagNumber</c>).</summary>
+    public string? ItemLabelKey { get; init; }
+    /// <summary>For <c>type: "chips"</c>: optional link template per item (e.g. <c>/p/equipment-passport?id={{equipmentId}}</c>).</summary>
+    public string? ItemHrefTemplate { get; init; }
 }
 
 public sealed record RecordHeroBadge
@@ -79,4 +83,6 @@ public sealed record RecordViewOptions : FrameOptions
     public string? Css { get; init; }
     /// <summary>Optional workspace hero header rendered above the info grid (matching .vs-section / .vs-doc-head).</summary>
     public RecordHeroOptions? Hero { get; init; }
+    /// <summary>Optional standalone KPI / tab-jump chips rendered below the fields (or standalone when Fields is empty).</summary>
+    public IReadOnlyList<RecordHeroChip>? Chips { get; init; }
 }

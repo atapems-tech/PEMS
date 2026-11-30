@@ -84,6 +84,7 @@ public sealed class PageRenderer(IPemsComponentRenderer renderer, ComponentManif
         var tabLabels = new Dictionary<string, string>(StringComparer.Ordinal);
         var tabIcons = new Dictionary<string, string?>(StringComparer.Ordinal);
         var tabHideEmpty = new Dictionary<string, bool>(StringComparer.Ordinal);
+        var tabHideCount = new Dictionary<string, bool>(StringComparer.Ordinal);
         var tabItems = new Dictionary<string, List<JsonObject>>(StringComparer.Ordinal);
 
         foreach (var instance in instances.OfType<JsonObject>())
@@ -99,6 +100,7 @@ public sealed class PageRenderer(IPemsComponentRenderer renderer, ComponentManif
                     tabLabels[key] = ResolveTabLabel(tabObj["label"], key, culture);
                     tabIcons[key] = tabObj["icon"] is JsonValue iv && iv.GetValueKind() == JsonValueKind.String ? (string?)iv : null;
                     tabHideEmpty[key] = tabObj["hideWhenEmpty"] is JsonValue hv && hv.GetValueKind() == JsonValueKind.True;
+                    tabHideCount[key] = tabObj["showCount"] is JsonValue scv && scv.GetValueKind() == JsonValueKind.False;
                 }
                 list.Add(instance);
             }
@@ -124,6 +126,7 @@ public sealed class PageRenderer(IPemsComponentRenderer renderer, ComponentManif
                 .Append("\" aria-selected=\"").Append(active ? "true" : "false")
                 .Append("\" tabindex=\"").Append(active ? "0" : "-1").Append('"');
             if (tabHideEmpty.GetValueOrDefault(key)) html.Append(" data-hide-empty=\"1\"");
+            if (tabHideCount.GetValueOrDefault(key)) html.Append(" data-hide-count=\"1\"");
             html.Append('>');
             if (!string.IsNullOrWhiteSpace(tabIcons.GetValueOrDefault(key)))
                 html.Append("<i class=\"bi ").Append(WebUtility.HtmlEncode(tabIcons[key]!)).Append(" me-1\" aria-hidden=\"true\"></i>");
@@ -140,7 +143,12 @@ public sealed class PageRenderer(IPemsComponentRenderer renderer, ComponentManif
             if (!active) html.Append(" hidden");
             html.Append('>');
             foreach (var inst in tabItems[key])
+            {
+                var skipCount = inst["tab"] is JsonObject instTab && instTab["countInTab"] is JsonValue cv && cv.GetValueKind() == JsonValueKind.False;
+                if (skipCount) html.Append("<div data-skip-tab-count=\"1\">");
                 await WriteInstanceAsync(inst, ctx, culture, html, problems, appKey, request, 0, ct);
+                if (skipCount) html.Append("</div>");
+            }
             html.Append("</div>");
         }
         html.Append("</div>");
