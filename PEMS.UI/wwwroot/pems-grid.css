@@ -608,20 +608,12 @@
     background: transparent !important;
 }
 .pems-grid__footer-icon {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-inline-size: 2.35rem;
-    min-block-size: 2.35rem;
+    inline-size: 2.15rem;
+    block-size: 2.15rem;
+    min-block-size: 2.15rem;
     padding: 0;
-    border: 1px solid var(--grid-border);
-    border-radius: .55rem;
-    background: var(--pems-surface);
-    color: var(--grid-muted);
-    text-decoration: none;
+    border-radius: .5rem;
     font-size: 0;
-    box-shadow: none;
-    transition: border-color 140ms ease, color 140ms ease, background-color 140ms ease;
 }
 .pems-grid__footer-icon::before {
     font-family: "bootstrap-icons";

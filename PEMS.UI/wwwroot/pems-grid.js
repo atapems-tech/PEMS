@@ -282,7 +282,6 @@
                 var links = Array.prototype.slice.call(actionsBar.querySelectorAll('a'));
                 if (links.length > 0 && links.length <= 5) {
                     actionsBar.setAttribute('data-pems-docked', '1');
-                    actionsBar.classList.add('pems-grid__footer-actions');
                     links.forEach(function (a) {
                         var label = (a.textContent || '').trim();
                         var href = (a.getAttribute('href') || '').toLowerCase();
@@ -290,13 +289,14 @@
                         if (href.indexOf('create') >= 0 || label.indexOf('جدید') >= 0 || label.toLowerCase().indexOf('new') >= 0) icon = 'plus';
                         else if (href.indexOf('export') >= 0 || href.indexOf('excel') >= 0 || label.toLowerCase().indexOf('excel') >= 0) icon = 'excel';
                         else if (href.indexOf('import') >= 0 || label.indexOf('ورود') >= 0) icon = 'upload';
-                        a.className = 'pems-grid__footer-icon';
+                        a.className = 'btn btn-sm btn-outline-secondary pems-grid__tool-icon pems-grid__footer-icon';
                         a.setAttribute('data-icon', icon);
                         a.setAttribute('title', label);
                         a.setAttribute('aria-label', label);
                         a.textContent = '';
+                        toolsBox.appendChild(a);
                     });
-                    toolsBox.appendChild(actionsBar);
+                    actionsBar.hidden = true;
                 }
             }
         }
