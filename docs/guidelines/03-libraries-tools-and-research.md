@@ -17,6 +17,8 @@ Selection checklist (record the answers in the Jira plan comment):
 
 Rules: wrap third-party libraries behind an interface in `PEMS.Application`/`PEMS.Infrastructure` when more than one place would call them; pin versions; vendor front-end libraries into `wwwroot` (no CDN); an unsuitable library is replaced, not tolerated. Custom code only with a stated reason.
 
+**Baseline-library recovery (owner decision 2026-11-30).** A rebaselining audit inventories the external libraries used by the reference and checks whether the refactor replaced any of them with custom code. This check has priority over visual polish and ordinary component gaps. When the reference library still passes the offline, licence, maintenance, security, RTL/Persian and fit checks above, do not rebuild its capability: remove/revert the custom substitute and use the library unmodified behind one PEMS-owned interface or registered wrapper component. Product definitions and pages call our wrapper; the external library is an internal implementation detail and never a parallel public component system. If the reference library no longer passes the checks, stop at the owner solution gate with replacement candidates; do not silently keep either the custom rebuild or the unsuitable library.
+
 ## 2. Tools and utilities that exist (use them)
 
 | Need | Use |

@@ -20,6 +20,8 @@ Read for any view, page, CSS, JS, form, table, modal, dashboard. Detailed standa
 
 There is no page-local or hand-written fallback. If the capability is not necessary, do not add it; if it is necessary, reuse, extend or create it in the registered library in that order.
 
+**New or apparently specific conditions are inputs, not forks (owner decision 2026-11-30).** When an existing component needs a new type, state, layout or situation that first appears on one screen, add a named, reusable input/option/variant to the closest component and make that component handle the condition internally. The default must preserve every existing caller; the new behavior is enabled only by the input and is covered in the manifest, sample and tests. Do not encode the screen key, route, controller, consumer name or one-off CSS/JavaScript condition, and do not create a specialized component merely because the first caller is specific. Create a new registered component only when the responsibility truly has no coherent home after this input-based extension has been considered.
+
 **Library-first protocol for agents (owner decision 2026-11-02; no exceptions, no "just this once").** Hand-written Bootstrap markup is never an acceptable answer to a UI task. Before you write any `<input>`, `<select>`, `<textarea>`, `<button>`, `class="btn`, `badge`, `alert`, `card`, `modal`, `nav-tabs`, `progress`, `accordion`, `list-group`, `spinner`, `<table>` or a status/KPI block:
 
 1. **Search the library first**: the registry table below, `PEMS.UI/TagHelpers/*.cs` (`grep -rn "HtmlTargetElement" PEMS.UI/TagHelpers`), `PEMS.UI/Components/*.razor`, then `PEMS.Web/Views/Shared`. If a `pems-*` tag helper or component covers the block, call it.
