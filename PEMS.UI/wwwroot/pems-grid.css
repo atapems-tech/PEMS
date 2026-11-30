@@ -565,3 +565,72 @@
     background: var(--pems-primary);
     color: var(--pems-surface);
 }
+
+/* Minimal compact navigation strip (#nav) */
+#nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .25rem;
+    margin-block-end: .4rem;
+    padding-block-end: .3rem;
+    border-block-end: 1px solid var(--grid-border);
+}
+#nav a, #nav .btn {
+    padding: .2rem .55rem;
+    font-size: .8rem;
+    line-height: 1.35;
+    border: 0;
+    border-radius: .35rem;
+    background: transparent;
+    color: var(--pems-text-muted);
+    box-shadow: none;
+    text-decoration: none;
+}
+#nav a:hover, #nav .btn:hover {
+    background: var(--pems-hover, rgba(127, 127, 127, .08));
+    color: var(--pems-primary);
+}
+#nav a[aria-current="page"], #nav .active {
+    background: color-mix(in srgb, var(--pems-primary) 12%, transparent);
+    color: var(--pems-primary);
+    font-weight: 600;
+}
+
+/* Footer icon actions docked from #actions */
+.pems-grid__footer-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: .3rem;
+    margin-inline-start: .5rem;
+}
+.pems-grid__footer-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 1.9rem;
+    block-size: 1.9rem;
+    padding: 0;
+    border: 1px solid var(--grid-border);
+    border-radius: .45rem;
+    background: var(--pems-surface);
+    color: var(--pems-text-muted);
+    text-decoration: none;
+    font-size: 0;
+    transition: border-color 140ms ease, color 140ms ease, background-color 140ms ease;
+}
+.pems-grid__footer-icon::before {
+    font-family: "bootstrap-icons";
+    font-size: .95rem;
+    line-height: 1;
+    content: "\F470";
+}
+.pems-grid__footer-icon[data-icon="plus"]::before { content: "\F4FE"; }
+.pems-grid__footer-icon[data-icon="excel"]::before { content: "\F36F"; }
+.pems-grid__footer-icon[data-icon="upload"]::before { content: "\F603"; }
+.pems-grid__footer-icon:hover,
+.pems-grid__footer-icon:focus-visible {
+    border-color: var(--pems-primary);
+    color: var(--pems-primary);
+    background: color-mix(in srgb, var(--pems-primary) 8%, var(--pems-surface));
+}
