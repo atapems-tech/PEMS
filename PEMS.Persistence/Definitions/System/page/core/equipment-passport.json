@@ -783,6 +783,114 @@
           }
         },
         {
+          "id": "barcode-record",
+          "component": "record-view",
+          "tab": {
+            "key": "barcode",
+            "label": {
+              "en": "Barcode",
+              "fa": "بارکد"
+            },
+            "icon": "bi-upc-scan",
+            "showCount": false
+          },
+          "options": {
+            "id": "equipment-barcode-record",
+            "texts": {
+              "notFound": {
+                "en": "No active barcode for this record yet.",
+                "fa": "هنوز بارکد فعالی برای این رکورد صادر نشده است."
+              }
+            },
+            "hero": {
+              "titleKey": "code",
+              "badges": [
+                {
+                  "key": "status",
+                  "icon": "bi-check-circle",
+                  "tone": "success"
+                }
+              ],
+              "actions": [
+                {
+                  "label": {
+                    "en": "Print Label",
+                    "fa": "چاپ برچسب"
+                  },
+                  "href": "/f/barcode-print?id={{barcodeIdentityId}}",
+                  "icon": "bi-printer",
+                  "primary": true
+                },
+                {
+                  "label": {
+                    "en": "Disable",
+                    "fa": "غیرفعال‌سازی"
+                  },
+                  "href": "/f/barcode-disable?id={{barcodeIdentityId}}",
+                  "icon": "bi-pause-circle"
+                },
+                {
+                  "label": {
+                    "en": "Revoke",
+                    "fa": "ابطال"
+                  },
+                  "href": "/f/barcode-revoke?id={{barcodeIdentityId}}",
+                  "icon": "bi-x-circle"
+                },
+                {
+                  "label": {
+                    "en": "Replace",
+                    "fa": "جایگزینی"
+                  },
+                  "href": "/f/barcode-replace?id={{barcodeIdentityId}}",
+                  "icon": "bi-arrow-repeat"
+                }
+              ]
+            },
+            "fields": [
+              {
+                "key": "barcodeIdentityId",
+                "label": {
+                  "en": "Barcode / QR Preview",
+                  "fa": "پیش‌نمایش بارکد / QR"
+                },
+                "type": "image",
+                "template": "/x/barcode-svg?id={{barcodeIdentityId}}",
+                "wide": true
+              },
+              {
+                "key": "symbology",
+                "label": {
+                  "en": "Symbology",
+                  "fa": "نوع بارکد"
+                }
+              },
+              {
+                "key": "printCount",
+                "label": {
+                  "en": "Prints",
+                  "fa": "تعداد چاپ"
+                },
+                "type": "number"
+              },
+              {
+                "key": "createdDate",
+                "label": {
+                  "en": "Created",
+                  "fa": "تاریخ صدور"
+                },
+                "type": "date"
+              }
+            ]
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/barcode-active?f.targetType=Equipment&f.targetId={{params.id|url}}",
+              "first": true
+            }
+          }
+        },
+        {
           "id": "barcode-tab",
           "component": "content-blocks",
           "options": {

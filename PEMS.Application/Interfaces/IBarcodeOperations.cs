@@ -28,6 +28,10 @@ public interface IBarcodeOperations
     [PEMS.Application.Common.PemsOperation("Barcode", "Recent", "Barcode.View")]
     Task<List<BarcodeRow>> RecentAsync();
 
+    /// <summary>The active barcode for a target record (e.g. Equipment + id), or null when none is active.</summary>
+    [PEMS.Application.Common.PemsOperation("Barcode", "Active", "Barcode.View")]
+    Task<BarcodeRow?> ActiveAsync(string targetType, int targetId);
+
     [PEMS.Application.Common.PemsOperation("Barcode", "Resolve", "Barcode.View")]
     Task<List<BarcodeResolutionRow>> ResolveAsync(string code, string? expectedTargetType = null, int? expectedTargetId = null);
 

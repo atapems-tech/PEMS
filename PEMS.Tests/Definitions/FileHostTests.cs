@@ -15,6 +15,7 @@ public class FileHostTests
     private sealed class Service : IBarcodeOperations
     {
         public Task<List<BarcodeRow>> RecentAsync() => Task.FromResult(new List<BarcodeRow>());
+        public Task<BarcodeRow?> ActiveAsync(string targetType, int targetId) => Task.FromResult<BarcodeRow?>(null);
         public Task<List<BarcodeResolutionRow>> ResolveAsync(string code, string? t = null, int? i = null) => Task.FromResult(new List<BarcodeResolutionRow>());
         public Task<object> ResolveJsonAsync(string code) => Task.FromResult<object>(new { success = true, code });
         public Task<BarcodeFileResult> SvgAsync(int id) => Task.FromResult(new BarcodeFileResult(true, null, [1, 2, 3], "x.svg", "image/svg+xml"));

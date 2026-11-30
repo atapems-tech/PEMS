@@ -190,12 +190,12 @@ else
     private RenderFragment ShowField(RecordField f) => b =>
     {
         var raw = f.Template is null ? Options.Values?.GetValueOrDefault(f.Key) : Merge(f.Template);
-        if (f.Template is not null && raw is not null)
+        if (f.Template is not null && raw is not null && !string.Equals(f.Type, "image", StringComparison.OrdinalIgnoreCase))
         {
             raw = raw.Trim();
             if (raw == "/") raw = "";
-            else if (raw.EndsWith("/", StringComparison.Ordinal)) raw = raw + " " + Locale.Text(Options.Texts.Empty);
-            else if (raw.StartsWith("/", StringComparison.Ordinal)) raw = Locale.Text(Options.Texts.Empty) + " " + raw;
+            else if (raw.EndsWith(" /", StringComparison.Ordinal)) raw = raw + " " + Locale.Text(Options.Texts.Empty);
+            else if (raw.StartsWith("/ ", StringComparison.Ordinal)) raw = Locale.Text(Options.Texts.Empty) + " " + raw;
         }
         if (!string.IsNullOrWhiteSpace(f.HrefTemplate) && !string.IsNullOrWhiteSpace(raw))
         {
@@ -238,6 +238,13 @@ else
                 break;
             case "html":   // SCRUM-830: markup the operation has already sanitized or encoded (a template body with its values put in)
                 b.AddMarkupContent(12, raw);
+                break;
+            case "image" when raw.StartsWith("/", StringComparison.Ordinal) && !raw.StartsWith("//", StringComparison.Ordinal):
+                b.OpenElement(13, "img");
+                b.AddAttribute(14, "class", "pems-ws-preview-img");
+                b.AddAttribute(15, "src", raw);
+                b.AddAttribute(16, "alt", Locale.Text(f.Label));
+                b.CloseElement();
                 break;
             default:
                 b.AddContent(11, raw);

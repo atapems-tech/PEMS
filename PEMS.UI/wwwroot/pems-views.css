@@ -297,3 +297,14 @@
 /* Full-width detail page when the optional side/history aside region is empty */
 .vs-page > .row > aside:empty { display: none; }
 .vs-page > .row:has(> aside:empty) > main { flex: 0 0 100%; max-width: 100%; }
+.pems-ws-preview-img {
+    display: block;
+    max-inline-size: 260px;
+    max-block-size: 160px;
+    inline-size: auto;
+    block-size: auto;
+    padding: .5rem;
+    background: var(--pems-surface);
+    border: 1px solid var(--pems-surface-border);
+    border-radius: 6px;
+}
