@@ -596,6 +596,22 @@
     color: var(--pems-primary);
     font-weight: 600;
 }
+#nav .pems-nav-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    margin: 0 !important;
+    margin-inline-start: auto !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+}
+#nav .pems-nav-actions .pems-grid__footer-icon {
+    border: 1px solid var(--grid-border);
+    background: var(--pems-surface);
+    color: var(--grid-muted);
+    padding: 0;
+}
 
 /* Toolbar icon actions docked from #actions */
 .pems-grid__footer-actions {
