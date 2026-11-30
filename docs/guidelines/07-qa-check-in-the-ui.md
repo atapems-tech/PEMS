@@ -148,9 +148,21 @@ numbers and names are consistent between documents. Record it in the same templa
 
 The procedure below becomes a blocking implementation procedure only for an issue whose description contains `## Rebaselining baseline`; it does not add baseline work to ordinary issues. Read `.claude/skills/pems-rebaselining/SKILL.md`. The description owns the specific reference hash/environment, screen and state scope, allowed improvements and evidence matrix. Rebaselining is a specialized recovery skill for the current large refactor (and another project after a comparable refactor); the permanent development method is **robust flexibility** (chapter 04 section 7). Translate the reference through reusable engines, registered components and their controlled inputs/settings, but do not restore the old implementation or add a screen exception. The target is complete functional parity and the smallest practicable material layout/visual distance. A materially different result is an improvement only when every old capability and information relationship remains and the owner approves it.
 
-### Re-audit and two owner gates before implementation (owner decision 2026-11-30)
+### Capability foundations before screen integration (owner decision 2026-11-30)
 
-A portfolio audit may identify and create rebaselining Tasks, after the normal duplicate search, but the Tasks are **never batched, claimed together or implemented concurrently**. Each Task owns one coherent screen/workflow scope, carries its own `## Rebaselining baseline`, and starts only after the previous rebaselining Task reaches its accepted stopping point. At the start of every Task, pull `main` and re-audit the declared scope against the reference; do not implement from a stale portfolio audit.
+Rebaselining uses a two-layer dependency backlog. The first layer is organized by reusable capability, not by screen:
+
+1. A read-only portfolio audit creates a **capability matrix** before further screen implementation. Every baseline region, control, action, state, layout relationship, responsive behavior and external-library use maps to its closest registered component, engine, interface, input or setting. The matrix records every consuming screen/workflow, current capability, gap, proposed owner, dependency, collision surface and evidence ID.
+2. A missing or inadequate shared capability becomes one **foundation issue** for the component, engine, interface or external-library wrapper that owns it. The issue covers all known consumers and exposes backward-compatible inputs/settings; it is not named or scoped as a single-screen repair. Search for and extend an existing foundation issue before creating another.
+3. Foundation issues are implemented and merged in dependency order before screen integration starts. Issues that touch the same engine, registry, schema, shared component, definition contract or generated manifest must not run concurrently. Their Jira `blocks` links and plan dependencies are real scheduling gates, not description-only notes.
+4. A **screen/workflow rebaselining issue** depends on every foundation capability its matrix rows require. It stays To Do or explicitly Blocked until those foundations are merged and their shared acceptance checks pass. Screen work then configures definitions, inputs and settings and proves integrated parity; it does not privately redesign shared infrastructure.
+5. If screen integration exposes a new shared gap, stop that screen, return the finding to the owner gates, create or extend a foundation issue, add the blocking link, finish the foundation forward from current `main`, and only then resume the screen. Never hide the gap in a route, key, consumer, stylesheet or screen-specific engine branch.
+
+Existing valid generic work is preserved: classify it in the capability matrix and test it as a foundation candidate. Do not roll it back merely because it was originally delivered under a screen issue.
+
+A portfolio audit may identify and create both foundation and screen rebaselining Tasks after the normal duplicate search. Audit work may cover the portfolio together, but implementation does not: foundation issues follow their dependency/collision order, and screen issues are **never batched, claimed together or implemented concurrently**. At the start of every issue, pull `main` and re-audit its declared capability or screen scope against the reference; do not implement from a stale portfolio audit.
+
+### Two owner gates before implementation
 
 Before code, create a parity manifest with one row per reference region/control/action/state and stable difference IDs. The proposal and approval are two ordered gates:
 
