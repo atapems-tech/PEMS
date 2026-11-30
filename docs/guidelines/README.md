@@ -1,6 +1,6 @@
 # PEMS Development Guideline
 
-Status: **v1.3 - 2026-11-30.** Owner: PM. Applies to every developer and every AI agent working in this repository.
+Status: **v1.4 - 2026-11-30.** Owner: PM. Applies to every developer and every AI agent working in this repository.
 
 ## 1. Purpose
 

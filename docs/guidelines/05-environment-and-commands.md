@@ -10,6 +10,10 @@ dotnet run --project PEMS.Web                            # http://localhost:5089
 ```
 First start on an empty database creates it, installs the schema and runs seeders (a few minutes). `PEMS_ENV` selects `local|docker|demo|uat|production-<customer>`; real environment variables override files.
 
+### Private remote rebaselining audit
+
+For a reference-versus-current browser comparison by a colleague on another network, use `npm run rebaseline:start` and `npm run rebaseline:stop` from the repository root. The documented procedure and auditor checklist are in [`tools/rebaseline`](../../tools/rebaseline/README.md). The launcher binds to the host's private Tailscale address, uses `PEMS_AUDIT_OLD` and `PEMS_AUDIT_REBASE`, and disables database creation and migration. Never replace it with a public port-forward or anonymous tunnel, never share `localhost` as a remote URL, and never point either process at a development or production database. Tailscale is an audit transport on developer machines, not a runtime or product dependency (BSD-3-Clause; owner procedure 2026-11-30).
+
 ## Build / test / migrate
 ```bash
 dotnet build PEMS.slnx -c Release

@@ -1,0 +1,8 @@
+{
+  "name": "pems-developer-commands",
+  "private": true,
+  "scripts": {
+    "rebaseline:start": "powershell -NoProfile -ExecutionPolicy Bypass -File ./tools/rebaseline/start-audit.ps1",
+    "rebaseline:stop": "powershell -NoProfile -ExecutionPolicy Bypass -File ./tools/rebaseline/stop-audit.ps1"
+  }
+}
