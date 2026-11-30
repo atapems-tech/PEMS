@@ -597,26 +597,30 @@
     font-weight: 600;
 }
 
-/* Footer icon actions docked from #actions */
+/* Toolbar icon actions docked from #actions */
 .pems-grid__footer-actions {
     display: inline-flex;
     align-items: center;
-    gap: .3rem;
-    margin-inline-start: .5rem;
+    gap: .4rem;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
 }
 .pems-grid__footer-icon {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    inline-size: 1.9rem;
-    block-size: 1.9rem;
+    min-inline-size: 2.35rem;
+    min-block-size: 2.35rem;
     padding: 0;
     border: 1px solid var(--grid-border);
-    border-radius: .45rem;
+    border-radius: .55rem;
     background: var(--pems-surface);
-    color: var(--pems-text-muted);
+    color: var(--grid-muted);
     text-decoration: none;
     font-size: 0;
+    box-shadow: none;
     transition: border-color 140ms ease, color 140ms ease, background-color 140ms ease;
 }
 .pems-grid__footer-icon::before {
