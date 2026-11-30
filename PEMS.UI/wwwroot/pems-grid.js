@@ -189,7 +189,7 @@
                     var scale = targetFlex / flexSum;
                     effWidths = vc.map(function (c, idx) {
                         if (c.type === 'actions' || c.pinned) return rawWidths[idx];
-                        var minW = (c.type === 'number' || c.type === 'boolean') ? 68 : 96;
+                        var minW = (c.type === 'number' || c.type === 'boolean') ? 56 : 78;
                         return Math.max(minW, Math.round(rawWidths[idx] * scale));
                     });
                 }
@@ -233,6 +233,93 @@
                 new ResizeObserver(scheduleAutoFit).observe(root);
             }
             requestAnimationFrame(scheduleAutoFit);
+        }
+        // Equipment table: clickable discipline count facets in footer
+        if (root.id === 'equipments' || cfg.viewsKey === 'equipments') {
+            var facetsBox = slot(shell, 'facets');
+            if (facetsBox) {
+                var facetData = [];
+                function renderFacets() {
+                    if (!facetData.length) return;
+                    facetsBox.innerHTML = '';
+                    var activeVal = (state.filters['disciplineName'] && state.filters['disciplineName'].value) || '';
+                    var totalAll = facetData.reduce(function (s, x) { return s + (x.count || 0); }, 0);
+                    var items = [{ disciplineName: '', label: (document.documentElement.lang === 'fa' ? 'همه' : 'All'), count: totalAll }]
+                        .concat(facetData.map(function (x) { return { disciplineName: x.disciplineName, label: x.disciplineName, count: x.count }; }));
+                    items.forEach(function (it) {
+                        var node = tpl('dg-facet-chip', { label: it.label, count: String(it.count) });
+                        var btn = slot(node, 'btn');
+                        var isOn = (it.disciplineName === '' && !activeVal) || (it.disciplineName !== '' && activeVal === it.disciplineName);
+                        btn.classList.toggle('is-active', isOn);
+                        btn.addEventListener('click', function () {
+                            if (!it.disciplineName || activeVal === it.disciplineName) {
+                                delete state.filters['disciplineName'];
+                            } else {
+                                state.filters['disciplineName'] = { op: 'eq', value: it.disciplineName };
+                            }
+                            renderFacets();
+                            reload(true);
+                        });
+                        facetsBox.appendChild(node);
+                    });
+                    facetsBox.hidden = false;
+                }
+                fetch('/d/equipment-discipline-counts?page=1&pageSize=100', { headers: { 'Accept': 'application/json' } })
+                    .then(function (r) { return r.ok ? r.json() : null; })
+                    .then(function (d) {
+                        if (d && Array.isArray(d.items) && d.items.length) {
+                            facetData = d.items;
+                            renderFacets();
+                        }
+                    }).catch(function () { });
+            }
+        }
+        // Dock preceding #actions / #export / #exports links into top #nav bar (or grid toolbar for standalone export)
+        if (!singleRow) {
+            var actionsBar = document.querySelector('#actions:not([data-pems-docked]), #export:not([data-pems-docked]), #exports:not([data-pems-docked])');
+            var navBar = document.querySelector('#nav');
+            var toolsBox = shell.querySelector('.pems-grid__tools');
+            var isExportOnly = actionsBar && (actionsBar.id === 'export' || actionsBar.id === 'exports');
+            var targetBox = (!isExportOnly && navBar) ? navBar : toolsBox;
+            if (actionsBar && targetBox && (actionsBar.compareDocumentPosition(root) & Node.DOCUMENT_POSITION_FOLLOWING)) {
+                var links = Array.prototype.slice.call(actionsBar.querySelectorAll('a'));
+                if (links.length > 0 && links.length <= 5) {
+                    actionsBar.setAttribute('data-pems-docked', '1');
+                    if (targetBox === navBar) {
+                        actionsBar.className = 'pems-nav-actions';
+                        links.forEach(function (a) {
+                            var label = (a.textContent || '').trim();
+                            var href = (a.getAttribute('href') || '').toLowerCase();
+                            var icon = 'link';
+                            if (href.indexOf('create') >= 0 || label.indexOf('جدید') >= 0 || label.toLowerCase().indexOf('new') >= 0) icon = 'plus';
+                            else if (href.indexOf('export') >= 0 || href.indexOf('excel') >= 0 || href.indexOf('/x/') === 0 || label.toLowerCase().indexOf('excel') >= 0) icon = 'excel';
+                            else if (href.indexOf('import') >= 0 || label.indexOf('ورود') >= 0) icon = 'upload';
+                            a.className = 'btn btn-sm btn-outline-secondary pems-grid__tool-icon pems-grid__footer-icon';
+                            a.setAttribute('data-icon', icon);
+                            a.setAttribute('title', label);
+                            a.setAttribute('aria-label', label);
+                            a.textContent = '';
+                        });
+                        navBar.appendChild(actionsBar);
+                    } else {
+                        links.forEach(function (a) {
+                            var label = (a.textContent || '').trim();
+                            var href = (a.getAttribute('href') || '').toLowerCase();
+                            var icon = 'link';
+                            if (href.indexOf('create') >= 0 || label.indexOf('جدید') >= 0 || label.toLowerCase().indexOf('new') >= 0) icon = 'plus';
+                            else if (href.indexOf('export') >= 0 || href.indexOf('excel') >= 0 || href.indexOf('/x/') === 0 || label.toLowerCase().indexOf('excel') >= 0) icon = 'excel';
+                            else if (href.indexOf('import') >= 0 || label.indexOf('ورود') >= 0) icon = 'upload';
+                            a.className = 'btn btn-sm btn-outline-secondary pems-grid__tool-icon pems-grid__footer-icon';
+                            a.setAttribute('data-icon', icon);
+                            a.setAttribute('title', label);
+                            a.setAttribute('aria-label', label);
+                            a.textContent = '';
+                            toolsBox.appendChild(a);
+                        });
+                        actionsBar.hidden = true;
+                    }
+                }
+            }
         }
         var offsets = {};
         function pinCell(el, col, extra) {
@@ -366,7 +453,7 @@
             var isSmall = !singleRow && total !== null && total <= 8;
             root.classList.toggle('pems-grid--auto-height', isSmall);
             if (isSmall) { scroller.style.maxBlockSize = 'none'; scroller.style.blockSize = 'auto'; }
-            else if (!singleRow) { scroller.style.maxBlockSize = cfg.height + 'px'; scroller.style.blockSize = cfg.height + 'px'; }
+            else if (!singleRow) { fitViewportHeight(); }
             // Minimalist pagination footer
             if (pagerEl) {
                 var totalPages = total ? Math.max(1, Math.ceil(total / cfg.pageSize)) : 1;

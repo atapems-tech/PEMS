@@ -518,3 +518,158 @@
     background: transparent;
 }
 .pems-grid--action-bar .pems-grid__cell:empty { display: none; }
+
+/* Clickable footer facet counts (e.g. Equipment counts by discipline) */
+.pems-grid__facets {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .35rem;
+    flex: 1 1 auto;
+    margin-inline: .5rem;
+}
+.pems-grid__facets[hidden] { display: none; }
+.pems-grid__facet-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    padding: .18rem .55rem;
+    border: 1px solid var(--grid-border);
+    border-radius: 999px;
+    background: var(--pems-surface);
+    color: var(--pems-text);
+    font-size: .78rem;
+    line-height: 1.3;
+    cursor: pointer;
+    transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease;
+}
+.pems-grid__facet-chip:hover,
+.pems-grid__facet-chip:focus-visible {
+    border-color: var(--pems-primary);
+    color: var(--pems-primary);
+}
+.pems-grid__facet-chip.is-active {
+    border-color: var(--pems-primary);
+    background: color-mix(in srgb, var(--pems-primary) 14%, var(--pems-surface));
+    color: var(--pems-primary);
+    font-weight: 600;
+}
+.pems-grid__facet-count {
+    font-variant-numeric: tabular-nums;
+    font-weight: 650;
+    padding: 0 .35rem;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--pems-text-muted) 14%, transparent);
+}
+.pems-grid__facet-chip.is-active .pems-grid__facet-count {
+    background: var(--pems-primary);
+    color: var(--pems-surface);
+}
+
+/* Minimal compact navigation strip (#nav) */
+#nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .25rem;
+    margin-block-end: .4rem;
+    padding-block-end: .3rem;
+    border-block-end: 1px solid var(--grid-border);
+}
+#nav a, #nav .btn {
+    padding: .2rem .55rem;
+    font-size: .8rem;
+    line-height: 1.35;
+    border: 0;
+    border-radius: .35rem;
+    background: transparent;
+    color: var(--pems-text-muted);
+    box-shadow: none;
+    text-decoration: none;
+}
+#nav a:hover, #nav .btn:hover {
+    background: var(--pems-hover, rgba(127, 127, 127, .08));
+    color: var(--pems-primary);
+}
+#nav a[aria-current="page"], #nav .active {
+    background: color-mix(in srgb, var(--pems-primary) 12%, transparent);
+    color: var(--pems-primary);
+    font-weight: 600;
+}
+#nav .pems-nav-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    margin: 0 !important;
+    margin-inline-start: auto !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+}
+#nav .pems-nav-actions .pems-grid__footer-icon {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    inline-size: 2.15rem;
+    block-size: 2.15rem;
+    min-inline-size: 2.15rem;
+    min-block-size: 2.15rem;
+    padding: 0 !important;
+    margin: 0;
+    border: 1px solid var(--grid-border);
+    border-radius: .5rem;
+    background: var(--pems-surface);
+    color: var(--grid-muted);
+    line-height: 1;
+    text-align: center;
+}
+
+/* Toolbar icon actions docked from #actions */
+.pems-grid__footer-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+}
+.pems-grid__footer-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 2.15rem;
+    block-size: 2.15rem;
+    min-block-size: 2.15rem;
+    padding: 0;
+    border-radius: .5rem;
+    font-size: 0;
+    line-height: 1;
+}
+.pems-grid__footer-icon::before {
+    font-family: "bootstrap-icons";
+    font-size: .95rem;
+    line-height: 1;
+    display: block;
+    margin: 0;
+    content: "\F470";
+}
+.pems-grid__footer-icon[data-icon="plus"]::before { content: "\F4FE"; }
+.pems-grid__footer-icon[data-icon="excel"]::before { content: "\F37E"; }
+.pems-grid__footer-icon[data-icon="upload"]::before { content: "\F603"; }
+.pems-grid__footer-icon:hover,
+.pems-grid__footer-icon:focus-visible {
+    border-color: var(--pems-primary);
+    color: var(--pems-primary);
+    background: color-mix(in srgb, var(--pems-primary) 8%, var(--pems-surface));
+}
+.pems-grid__summary-dock .pems-grid__cell {
+    cursor: pointer;
+    border-radius: .35rem;
+    padding-inline: .45rem;
+    transition: background-color 140ms ease, color 140ms ease;
+}
+.pems-grid__summary-dock .pems-grid__cell:hover {
+    background: color-mix(in srgb, var(--pems-primary) 10%, transparent);
+    color: var(--pems-primary);
+}
