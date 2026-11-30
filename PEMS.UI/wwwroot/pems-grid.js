@@ -234,6 +234,46 @@
             }
             requestAnimationFrame(scheduleAutoFit);
         }
+        // Equipment table: clickable discipline count facets in footer
+        if (cfg.id === 'equipments') {
+            var facetsBox = slot(shell, 'facets');
+            if (facetsBox) {
+                var facetData = [];
+                function renderFacets() {
+                    if (!facetData.length) return;
+                    facetsBox.innerHTML = '';
+                    var activeVal = (state.filters['disciplineName'] && state.filters['disciplineName'].value) || '';
+                    var totalAll = facetData.reduce(function (s, x) { return s + (x.count || 0); }, 0);
+                    var items = [{ disciplineName: '', label: (document.documentElement.lang === 'fa' ? 'همه' : 'All'), count: totalAll }]
+                        .concat(facetData.map(function (x) { return { disciplineName: x.disciplineName, label: x.disciplineName, count: x.count }; }));
+                    items.forEach(function (it) {
+                        var node = tpl('dg-facet-chip', { label: it.label, count: String(it.count) });
+                        var btn = slot(node, 'btn');
+                        var isOn = (it.disciplineName === '' && !activeVal) || (it.disciplineName !== '' && activeVal === it.disciplineName);
+                        btn.classList.toggle('is-active', isOn);
+                        btn.addEventListener('click', function () {
+                            if (!it.disciplineName || activeVal === it.disciplineName) {
+                                delete state.filters['disciplineName'];
+                            } else {
+                                state.filters['disciplineName'] = { op: 'eq', value: it.disciplineName };
+                            }
+                            renderFacets();
+                            reload(true);
+                        });
+                        facetsBox.appendChild(node);
+                    });
+                    facetsBox.hidden = false;
+                }
+                fetch('/d/equipment-discipline-counts?page=1&pageSize=100', { headers: { 'Accept': 'application/json' } })
+                    .then(function (r) { return r.ok ? r.json() : null; })
+                    .then(function (d) {
+                        if (d && Array.isArray(d.items) && d.items.length) {
+                            facetData = d.items;
+                            renderFacets();
+                        }
+                    }).catch(function () { });
+            }
+        }
         var offsets = {};
         function pinCell(el, col, extra) {
             if (col && col.pinned) {

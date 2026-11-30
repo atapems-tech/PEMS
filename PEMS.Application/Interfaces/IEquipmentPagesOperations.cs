@@ -3,6 +3,7 @@ using PEMS.Application.DTOs;
 namespace PEMS.Application.Interfaces;
 
 public sealed record EquipmentChoice(string Value, string Label);
+public sealed record EquipmentDisciplineCountRow(string DisciplineName, int Count);
 
 /// <summary>
 /// The equipment list and the digital equipment passport as operations (SCRUM-692): the list (the service page of all equipment, the grid pages it in the browser), the passport (the service answer; the data sources reach its parts with their
@@ -35,4 +36,7 @@ public interface IEquipmentPagesOperations
 
     [PEMS.Application.Common.PemsOperation("EquipmentPage", "DisciplineOptions")]
     Task<List<EquipmentChoice>> DisciplineOptionsAsync();
+
+    [PEMS.Application.Common.PemsOperation("EquipmentPage", "DisciplineCounts")]
+    Task<List<EquipmentDisciplineCountRow>> DisciplineCountsAsync();
 }

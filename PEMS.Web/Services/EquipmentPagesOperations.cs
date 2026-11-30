@@ -22,4 +22,21 @@ public sealed class EquipmentPagesOperations(PEMSDbContext context, IEquipmentSe
 
     public async Task<List<EquipmentChoice>> DisciplineOptionsAsync()
         => await context.Disciplines.AsNoTracking().Where(x => x.IsActive).OrderBy(x => x.Name).Select(x => new EquipmentChoice(x.DisciplineId.ToString(), x.Name)).ToListAsync();
+
+    public async Task<List<EquipmentDisciplineCountRow>> DisciplineCountsAsync()
+    {
+        var rows = await context.Equipments
+            .AsNoTracking()
+            .Where(e => e.IsActive)
+            .GroupBy(e => e.Discipline != null ? e.Discipline.Name : "")
+            .Select(g => new { Name = g.Key, Count = g.Count() })
+            .OrderByDescending(x => x.Count)
+            .ThenBy(x => x.Name)
+            .ToListAsync();
+
+        return rows
+            .Where(r => !string.IsNullOrWhiteSpace(r.Name))
+            .Select(r => new EquipmentDisciplineCountRow(r.Name, r.Count))
+            .ToList();
+    }
 }
