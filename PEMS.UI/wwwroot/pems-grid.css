@@ -491,3 +491,30 @@
     border: 0;
     background: var(--pems-surface);
 }
+
+/* Frameless inline action bar for single-row action strips (no outer box or table header) */
+.pems-grid--action-bar { margin-block-end: .35rem; }
+.pems-grid--action-bar .pems-grid__scroller {
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    overflow: visible !important;
+}
+.pems-grid--action-bar .pems-grid__head { display: none; }
+.pems-grid--action-bar .pems-grid__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem;
+    min-inline-size: 0;
+    background: transparent;
+    border: 0;
+}
+.pems-grid--action-bar .pems-grid__row:hover { background: transparent; }
+.pems-grid--action-bar .pems-grid__cell {
+    padding: .15rem 0;
+    border: 0;
+    background: transparent;
+}
+.pems-grid--action-bar .pems-grid__cell:empty { display: none; }
