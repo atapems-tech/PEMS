@@ -65,27 +65,6 @@
                 }
               },
               {
-                "key": "manufacturer",
-                "label": {
-                  "en": "Manufacturer",
-                  "fa": "سازنده"
-                }
-              },
-              {
-                "key": "model",
-                "label": {
-                  "en": "Model",
-                  "fa": "مدل"
-                }
-              },
-              {
-                "key": "area",
-                "label": {
-                  "en": "Area",
-                  "fa": "ناحیه"
-                }
-              },
-              {
                 "key": "pidNumber",
                 "label": {
                   "en": "P&ID",
@@ -93,39 +72,10 @@
                 }
               },
               {
-                "key": "criticalityClass",
-                "label": {
-                  "en": "Criticality",
-                  "fa": "بحرانی‌بودن"
-                }
-              },
-              {
                 "key": "functionalLocationBreadcrumb",
                 "label": {
                   "en": "Functional location",
                   "fa": "محل عملکردی"
-                }
-              },
-              {
-                "key": "parentEquipmentTagNumber",
-                "label": {
-                  "en": "Parent equipment",
-                  "fa": "تجهیز والد"
-                }
-              },
-              {
-                "key": "installationDate",
-                "label": {
-                  "en": "Installation date",
-                  "fa": "تاریخ نصب"
-                },
-                "type": "date"
-              },
-              {
-                "key": "childEquipmentCount",
-                "label": {
-                  "en": "Child equipment",
-                  "fa": "تجهیز فرزند"
                 }
               },
               {
@@ -148,14 +98,6 @@
                   "en": "Work orders",
                   "fa": "دستور کار"
                 }
-              },
-              {
-                "key": "description",
-                "label": {
-                  "en": "Description",
-                  "fa": "توضیحات"
-                },
-                "wide": true
               }
             ]
           },
@@ -230,6 +172,87 @@
                 }
               }
             ]
+          }
+        },
+        {
+          "id": "overview-specs",
+          "component": "record-view",
+          "options": {
+            "id": "equipment-overview-specs",
+            "fields": [
+              {
+                "key": "manufacturer",
+                "label": {
+                  "en": "Manufacturer",
+                  "fa": "سازنده"
+                }
+              },
+              {
+                "key": "model",
+                "label": {
+                  "en": "Model",
+                  "fa": "مدل"
+                }
+              },
+              {
+                "key": "area",
+                "label": {
+                  "en": "Area",
+                  "fa": "ناحیه"
+                }
+              },
+              {
+                "key": "criticalityClass",
+                "label": {
+                  "en": "Criticality",
+                  "fa": "بحرانی‌بودن"
+                }
+              },
+              {
+                "key": "parentEquipmentTagNumber",
+                "label": {
+                  "en": "Parent equipment",
+                  "fa": "تجهیز والد"
+                }
+              },
+              {
+                "key": "installationDate",
+                "label": {
+                  "en": "Installation date",
+                  "fa": "تاریخ نصب"
+                },
+                "type": "date"
+              },
+              {
+                "key": "childEquipmentCount",
+                "label": {
+                  "en": "Child equipment",
+                  "fa": "تجهیز فرزند"
+                }
+              },
+              {
+                "key": "description",
+                "label": {
+                  "en": "Description",
+                  "fa": "توضیحات"
+                },
+                "wide": true
+              }
+            ]
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/equipment-head",
+              "idField": "equipmentId",
+              "id": "{{params.id}}"
+            }
+          },
+          "tab": {
+            "key": "overview",
+            "label": {
+              "en": "Overview",
+              "fa": "نمای کلی"
+            }
           }
         },
         {
@@ -1821,6 +1844,110 @@
             "label": {
               "en": "Maintenance",
               "fa": "نگهداری و تعمیرات"
+            }
+          }
+        },
+        {
+          "id": "cm-actions",
+          "component": "content-blocks",
+          "options": {
+            "id": "cm-actions",
+            "blocks": [
+              {
+                "type": "link",
+                "href": "/p/findings?equipmentId={{params.id}}",
+                "text": {
+                  "en": "Findings",
+                  "fa": "یافته‌ها"
+                }
+              },
+              {
+                "type": "link",
+                "href": "/p/condition-monitoring?equipmentId={{params.id}}",
+                "text": {
+                  "en": "Condition Monitoring",
+                  "fa": "پایش وضعیت"
+                }
+              }
+            ]
+          },
+          "tab": {
+            "key": "cm",
+            "label": {
+              "en": "Condition Monitoring",
+              "fa": "پایش وضعیت"
+            }
+          }
+        },
+        {
+          "id": "maintenance-actions",
+          "component": "content-blocks",
+          "options": {
+            "id": "maintenance-actions",
+            "blocks": [
+              {
+                "type": "link",
+                "href": "/f/work-request-create?equipmentId={{params.id}}",
+                "text": {
+                  "en": "New Work Request",
+                  "fa": "ثبت درخواست کار"
+                }
+              },
+              {
+                "type": "link",
+                "href": "/p/reliability-equipment-profile?id={{params.id}}",
+                "text": {
+                  "en": "Reliability Profile",
+                  "fa": "هوشمندی تجهیز"
+                }
+              },
+              {
+                "type": "link",
+                "href": "/p/maintenance-strategies?equipmentId={{params.id}}",
+                "text": {
+                  "en": "Strategies",
+                  "fa": "استراتژی‌ها"
+                }
+              },
+              {
+                "type": "link",
+                "href": "/p/maintenance-plans",
+                "text": {
+                  "en": "PM Plans",
+                  "fa": "برنامه‌های PM"
+                }
+              }
+            ]
+          },
+          "tab": {
+            "key": "maintenance",
+            "label": {
+              "en": "Maintenance",
+              "fa": "نگهداری و تعمیرات"
+            }
+          }
+        },
+        {
+          "id": "classification-actions",
+          "component": "content-blocks",
+          "options": {
+            "id": "classification-actions",
+            "blocks": [
+              {
+                "type": "link",
+                "href": "/p/equipment-import-review",
+                "text": {
+                  "en": "Review Queue",
+                  "fa": "صف بازبینی طبقه‌بندی"
+                }
+              }
+            ]
+          },
+          "tab": {
+            "key": "classification",
+            "label": {
+              "en": "Classification",
+              "fa": "طبقه‌بندی"
             }
           }
         }

@@ -126,3 +126,39 @@
 .pems-view__bar-handle[data-edge="end"] { inset-inline-end: 0; border-start-end-radius: .25rem; border-end-end-radius: .25rem; }
 .pems-view__bar-handle:hover { opacity: .8; }
 .pems-view__tl-day.is-over { outline: 2px dashed var(--pems-primary); outline-offset: -2px; }
+
+/* Hero Passport Card polish for Equipment & Detail Pages */
+#equipment-record {
+    padding: 1rem 1.25rem;
+    border: 1px solid var(--pems-surface-border);
+    border-radius: .75rem;
+    background: var(--pems-surface);
+    box-shadow: 0 1px 3px rgba(15, 23, 42, .05);
+    margin-block-end: .75rem;
+}
+#equipment-record dl {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: .65rem 1.25rem;
+    margin: 0;
+}
+#equipment-record dt {
+    font-size: .74rem;
+    font-weight: 600;
+    color: var(--pems-text-muted);
+    margin-block-end: .15rem;
+}
+#equipment-record dd {
+    font-size: .92rem;
+    font-weight: 600;
+    color: var(--pems-text);
+    margin: 0;
+}
+#equipment-record dd:first-of-type {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 1.05rem;
+    color: var(--pems-primary);
+    direction: ltr;
+    unicode-bidi: isolate;
+    text-align: start;
+}
