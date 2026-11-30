@@ -117,57 +117,25 @@
             "blocks": [
               {
                 "type": "link",
+                "href": "/p/relationship-equipment?id={{params.id}}",
+                "text": {
+                  "en": "Relationships",
+                  "fa": "روابط تجهیز"
+                }
+              },
+              {
+                "type": "link",
                 "href": "/f/equipment-assign-foundation?equipmentId={{params.id}}",
                 "text": {
-                  "en": "Place the equipment (location, parent, installation date)",
+                  "en": "Assign Location",
                   "fa": "تعیین جایگاه تجهیز"
-                }
-              },
-              {
-                "type": "link",
-                "href": "/f/barcode-generate?targetType=Equipment&targetId={{params.id}}",
-                "text": {
-                  "en": "Barcode",
-                  "fa": "بارکد"
-                }
-              },
-              {
-                "type": "link",
-                "href": "/p/reliability-equipment?id={{params.id}}",
-                "text": {
-                  "en": "Reliability",
-                  "fa": "قابلیت اطمینان"
-                }
-              },
-              {
-                "type": "link",
-                "href": "/p/reliability-equipment-profile?id={{params.id}}",
-                "text": {
-                  "en": "Intelligence profile",
-                  "fa": "پروفایل هوشمندی"
-                }
-              },
-              {
-                "type": "link",
-                "href": "/p/reliability-condition-monitoring?equipmentId={{params.id}}",
-                "text": {
-                  "en": "Condition monitoring",
-                  "fa": "پایش وضعیت"
-                }
-              },
-              {
-                "type": "link",
-                "href": "/p/instrument-passport",
-                "text": {
-                  "en": "Instrument passports",
-                  "fa": "شناسنامه ابزار دقیق"
                 }
               },
               {
                 "type": "link",
                 "href": "/p/equipments",
                 "text": {
-                  "en": "Back to the list",
+                  "en": "Back to list",
                   "fa": "بازگشت به فهرست"
                 }
               }
@@ -1948,6 +1916,78 @@
             "label": {
               "en": "Classification",
               "fa": "طبقه‌بندی"
+            }
+          }
+        },
+        {
+          "id": "barcode-tab",
+          "component": "content-blocks",
+          "options": {
+            "id": "barcode-tab",
+            "blocks": [
+              {
+                "type": "link",
+                "href": "/f/barcode-generate?targetType=Equipment&targetId={{params.id}}",
+                "text": {
+                  "en": "Generate / Print Barcode",
+                  "fa": "صدور و چاپ بارکد تجهیز"
+                }
+              }
+            ]
+          },
+          "tab": {
+            "key": "barcode",
+            "label": {
+              "en": "Barcode",
+              "fa": "بارکد"
+            }
+          }
+        },
+        {
+          "id": "instrument-actions",
+          "component": "content-blocks",
+          "options": {
+            "id": "instrument-actions",
+            "blocks": [
+              {
+                "type": "link",
+                "href": "/p/instrument-passport",
+                "text": {
+                  "en": "Instrument Passports",
+                  "fa": "شناسنامه ابزار دقیق"
+                }
+              }
+            ]
+          },
+          "tab": {
+            "key": "instrument",
+            "label": {
+              "en": "Instrument",
+              "fa": "ابزار دقیق"
+            }
+          }
+        },
+        {
+          "id": "asset-actions",
+          "component": "content-blocks",
+          "options": {
+            "id": "asset-actions",
+            "blocks": [
+              {
+                "type": "link",
+                "href": "/f/asset-create?equipmentId={{params.id}}",
+                "text": {
+                  "en": "Create Asset",
+                  "fa": "ثبت دارایی"
+                }
+              }
+            ]
+          },
+          "tab": {
+            "key": "asset",
+            "label": {
+              "en": "Asset",
+              "fa": "دارایی"
             }
           }
         }
