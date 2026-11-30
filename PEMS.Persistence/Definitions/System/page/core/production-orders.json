@@ -134,6 +134,14 @@
               },
               {
                 "type": "link",
+                "href": "/p/production-work-centers",
+                "text": {
+                  "en": "Work centers",
+                  "fa": "مراکز کار"
+                }
+              },
+              {
+                "type": "link",
                 "href": "/p/production-recipes",
                 "text": {
                   "en": "Recipes & BOM",

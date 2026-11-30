@@ -1,0 +1,34 @@
+{
+  "kind": "action",
+  "key": "production-work-center-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "New work center",
+    "fa": "مرکز کار جدید"
+  },
+  "description": {
+    "en": "Create a new production work center",
+    "fa": "تعریف مرکز کار تولیدی جدید"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "operation.invoke",
+    "parameters": {
+      "model": "ProductionWorkCenter",
+      "action": "Create",
+      "args": {
+        "code": "field:code",
+        "name": "field:name",
+        "functionalLocationId": "field:functionalLocationId",
+        "equipmentId": "field:equipmentId",
+        "description": "field:description"
+      }
+    },
+    "success": {
+      "en": "The work center was created.",
+      "fa": "مرکز کار با موفقیت ایجاد شد."
+    },
+    "redirect": "/p/production-work-centers"
+  }
+}

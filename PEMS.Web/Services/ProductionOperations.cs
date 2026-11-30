@@ -178,6 +178,72 @@ public sealed class ProductionOperations(IProductionOrderService orders, IProduc
         return (true, null, created.ProductionProductId);
     }
 
+    public async Task<List<ProductionWorkCenterRow>> WorkCentersAsync(string? search = null)
+    {
+        var q = context.ProductionWorkCenters
+            .AsNoTracking()
+            .Include(w => w.FunctionalLocation)
+            .Include(w => w.Equipment)
+            .AsQueryable();
+
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            var term = search.Trim();
+            q = q.Where(w => w.Code.Contains(term) || w.Name.Contains(term) || (w.Description != null && w.Description.Contains(term)));
+        }
+
+        return await q
+            .OrderBy(w => w.Code)
+            .Select(w => new ProductionWorkCenterRow(
+                w.ProductionWorkCenterId,
+                w.Code,
+                w.Name,
+                w.FunctionalLocation != null ? w.FunctionalLocation.Code + " - " + w.FunctionalLocation.Name : "",
+                w.Equipment != null ? w.Equipment.TagNumber + " - " + w.Equipment.Name : "",
+                w.Description ?? "",
+                w.IsActive,
+                w.CreatedDate))
+            .ToListAsync();
+    }
+
+    public async Task<List<ReportChoiceRow>> FunctionalLocationChoicesAsync()
+        => (await context.FunctionalLocations
+            .AsNoTracking()
+            .OrderBy(x => x.Code)
+            .Select(x => new { x.FunctionalLocationId, x.Code, x.Name })
+            .ToListAsync())
+            .Select(x => new ReportChoiceRow(S(x.FunctionalLocationId), x.Code + " - " + x.Name))
+            .ToList();
+
+    public async Task<(bool Success, string? Error, int? ProductionWorkCenterId)> CreateWorkCenterAsync(
+        string code, string name, int functionalLocationId, int? equipmentId, string? description)
+    {
+        var cleanCode = (code ?? "").Trim();
+        var cleanName = (name ?? "").Trim();
+        if (string.IsNullOrEmpty(cleanCode) || string.IsNullOrEmpty(cleanName))
+            return (false, "Code and name are required.", null);
+        if (functionalLocationId <= 0)
+            return (false, "Functional location is required.", null);
+
+        var exists = await context.ProductionWorkCenters.AnyAsync(w => w.Code == cleanCode);
+        if (exists)
+            return (false, $"Work center '{cleanCode}' already exists.", null);
+
+        var entity = new PEMS.Domain.Entities.ProductionWorkCenter
+        {
+            Code = cleanCode,
+            Name = cleanName,
+            FunctionalLocationId = functionalLocationId,
+            EquipmentId = equipmentId > 0 ? equipmentId : null,
+            Description = description?.Trim(),
+            IsActive = true,
+            CreatedDate = DateTime.UtcNow
+        };
+        context.ProductionWorkCenters.Add(entity);
+        await context.SaveChangesAsync();
+        return (true, null, entity.ProductionWorkCenterId);
+    }
+
     public async Task<(bool Success, string? Error, int? ProductionRecipeId)> CreateRecipeAsync(
         string code, string name, string? productCode, string? productName, int? versionNumber,
         string? manufacturingMode, decimal baseOutputQuantity, string? baseOutputUnit, string? notes, int? productionProductId = null)
