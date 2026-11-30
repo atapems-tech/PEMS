@@ -235,7 +235,7 @@
             requestAnimationFrame(scheduleAutoFit);
         }
         // Equipment table: clickable discipline count facets in footer
-        if (cfg.id === 'equipments') {
+        if (root.id === 'equipments' || cfg.viewsKey === 'equipments') {
             var facetsBox = slot(shell, 'facets');
             if (facetsBox) {
                 var facetData = [];
