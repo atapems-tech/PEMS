@@ -1,0 +1,87 @@
+{
+  "kind": "page",
+  "key": "production-work-center-help",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Work Center Guide",
+    "fa": "راهنمای کامل مرکز کار (Work Center)"
+  },
+  "description": {
+    "en": "Complete guide to Production Work Centers, their role in PPC/OEE, and field definitions",
+    "fa": "راهنمای جامع مراکز کار تولید، کاربرد آن‌ها در برنامه‌ریزی تولید و OEE، و توضیح کامل فیلدها"
+  },
+  "payload": {
+    "layout": "detail-page",
+    "route": "production-work-center-help",
+    "regions": {
+      "content": [
+        {
+          "id": "guide",
+          "component": "content-blocks",
+          "options": {
+            "id": "work-center-guide",
+            "blocks": [
+              {
+                "type": "heading",
+                "level": 3,
+                "text": {
+                  "en": "What is a Production Work Center?",
+                  "fa": "مرکز کار (Work Center) چیست؟"
+                }
+              },
+              {
+                "type": "paragraph",
+                "text": {
+                  "en": "A Work Center represents a physical or logical production capability—such as a production line, process unit, reactor train, or assembly station. It bridges Production Operations to CMMS assets via Functional Location (mandatory) and optional primary Equipment.",
+                  "fa": "مرکز کار نماینده یک واحد یا قابلیت تولیدی در کارخانه است (مانند خط تولید، واحد فرآیندی، رآکتور یا ایستگاه مونتاژ). مرکز کار پل ارتباطی بین بهره‌برداری و ساختار دارایی‌های CMMS (موقعیت عملیاتی و تجهیز) است."
+                }
+              },
+              {
+                "type": "heading",
+                "level": 3,
+                "text": {
+                  "en": "Where is it used across PEMS?",
+                  "fa": "در کدام بخش‌های سیستم استفاده می‌شود؟"
+                }
+              },
+              {
+                "type": "paragraph",
+                "text": {
+                  "en": "1. Production Orders: Defines which line/unit executes the order. 2. Production Runs: Records execution per shift/batch on that line. 3. Production Downtime: Attributes stoppages to the line and links to CMMS Work Orders. 4. Production Targets: Sets daily/shift targets per line. 5. Capacity & MPS (/p/production-schedule): Computes scheduled hours vs. available capacity and overload alerts. 6. ISO 22400 OEE (/p/production-oee): Computes Availability, Performance, Quality, and OEE per work center.",
+                  "fa": "۱. سفارش‌های تولید: تعیین خط/واحد مجری سفارش. ۲. اجراهای تولید: ثبت تولید هر شیفت یا بچ روی آن خط. ۳. توقفات تولید: ثبت توقف خط و اتصال به دستور کار تعمیراتی CMMS. ۴. اهداف تولید: تعریف تارگت روزانه/شیفتی به تفکیک خط. ۵. ظرفیت و زمان‌بندی (/p/production-schedule): محاسبه درصد اشغال و هشدار بار اضافه هر خط. ۶. تحلیل OEE (/p/production-oee): محاسبه دسترس‌پذیری، عملکرد، کیفیت و OEE به تفکیک مرکز کار."
+                }
+              },
+              {
+                "type": "heading",
+                "level": 3,
+                "text": {
+                  "en": "Field Definitions",
+                  "fa": "توضیح فیلدهای تعریف مرکز کار"
+                }
+              },
+              {
+                "type": "paragraph",
+                "text": {
+                  "en": "• Code (required, unique): Short identifier such as LINE-01 or UNIT-A. • Name (required): Clear operational name. • Functional Location (required): Links the work center to the plant hierarchy. • Primary Equipment (optional): Links to a specific main machine/asset in CMMS. • Description: Capacity notes, shift pattern, or operating envelope.",
+                  "fa": "• کد مرکز کار (الزامی و یکتا): شناسه کوتاه مثل LINE-01 یا UNIT-A. • نام مرکز کار (الزامی): نام گویای خط تولید یا واحد. • موقعیت عملیاتی (الزامی): اتصال مرکز کار به درخت مکان‌های کارخانه (Functional Location). • تجهیز اصلی (اختیاری): اتصال به تجهیز کلیدی در CMMS. • توضیحات: مشخصات ظرفیت اسمی، الگوی شیفت یا محدوده کاری."
+                }
+              },
+              {
+                "type": "link",
+                "href": "/p/production-work-centers",
+                "text": { "en": "Back to Work Centers", "fa": "بازگشت به مراکز کار" }
+              },
+              {
+                "type": "link",
+                "href": "/f/production-work-center-create",
+                "text": { "en": "Create New Work Center", "fa": "تعریف مرکز کار جدید" }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "permission": "Production.View"
+  }
+}

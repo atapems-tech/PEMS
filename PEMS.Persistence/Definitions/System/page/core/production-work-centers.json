@@ -1,0 +1,87 @@
+{
+  "kind": "page",
+  "key": "production-work-centers",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Production Work Centers",
+    "fa": "مراکز کار تولید (Work Centers)"
+  },
+  "description": {
+    "en": "Manage production lines, process units, and workstations (page definition)",
+    "fa": "مدیریت خطوط تولید، واحدهای فرآیندی و ایستگاه‌های کاری (تعریف صفحه)"
+  },
+  "payload": {
+    "layout": "detail-page",
+    "route": "production-work-centers",
+    "regions": {
+      "content": [
+        {
+          "id": "filters",
+          "component": "page-filters",
+          "options": {
+            "id": "production-work-center-filters",
+            "resetUrl": "/p/production-work-centers",
+            "fields": [
+              {
+                "name": "search",
+                "label": { "en": "Search", "fa": "جستجو" },
+                "kind": "text",
+                "value": "{{params.search}}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "actions",
+          "component": "content-blocks",
+          "options": {
+            "id": "actions",
+            "blocks": [
+              {
+                "type": "link",
+                "href": "/f/production-work-center-create",
+                "text": { "en": "New work center", "fa": "مرکز کار جدید" }
+              },
+              {
+                "type": "link",
+                "href": "/p/production-work-center-help",
+                "text": { "en": "Work Center Guide (Help)", "fa": "راهنمای کامل مرکز کار (Help)" }
+              },
+              {
+                "type": "link",
+                "href": "/p/production-orders",
+                "text": { "en": "Production orders", "fa": "سفارش‌های تولید" }
+              },
+              {
+                "type": "link",
+                "href": "/p/production-dashboard",
+                "text": { "en": "Dashboard", "fa": "داشبورد" }
+              }
+            ]
+          }
+        },
+        {
+          "id": "work-centers",
+          "component": "data-grid",
+          "options": {
+            "id": "work-centers",
+            "url": "/d/production-work-centers-list?f.search={{params.search|url}}",
+            "idField": "productionWorkCenterId",
+            "columns": [
+              { "key": "code", "header": { "en": "Code", "fa": "کد" }, "width": 130 },
+              { "key": "name", "header": { "en": "Work center", "fa": "نام مرکز کار" }, "width": 220 },
+              { "key": "functionalLocation", "header": { "en": "Functional location", "fa": "موقعیت عملیاتی" }, "width": 220 },
+              { "key": "equipment", "header": { "en": "Equipment", "fa": "تجهیز اصلی" }, "width": 180 },
+              { "key": "description", "header": { "en": "Description", "fa": "توضیحات" }, "width": 240 },
+              { "key": "createdDate", "header": { "en": "Created", "fa": "تاریخ ایجاد" }, "width": 120, "type": "date" }
+            ],
+            "pageSize": 25,
+            "height": 540
+          }
+        }
+      ]
+    },
+    "permission": "Production.View"
+  }
+}
