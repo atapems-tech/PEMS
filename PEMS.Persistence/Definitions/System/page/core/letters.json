@@ -462,6 +462,7 @@
               "delete": { "en": "Delete", "fa": "حذف" }
             },
             "columns": [
+              { "key": "starred", "width": 64, "type": "bool", "header": { "en": "Starred", "fa": "ستاره" } },
               {
                 "key": "subject",
                 "width": 360,
@@ -471,6 +472,8 @@
                   "fa": "موضوع"
                 }
               },
+              { "key": "snippet", "width": 260, "header": { "en": "Excerpt", "fa": "خلاصه" } },
+              { "key": "unread", "width": 70, "type": "bool", "header": { "en": "Unread", "fa": "خوانده‌نشده" } },
               {
                 "key": "number",
                 "width": 130,
@@ -497,6 +500,7 @@
               },
               {
                 "key": "status",
+                "type": "badge",
                 "width": 110,
                 "header": {
                   "en": "Status",
@@ -505,6 +509,7 @@
               },
               {
                 "key": "priority",
+                "type": "badge",
                 "width": 90,
                 "header": {
                   "en": "Priority",
@@ -520,6 +525,7 @@
                   "fa": "مهلت پاسخ"
                 }
               },
+              { "key": "attachments", "width": 80, "type": "number", "header": { "en": "Attachments", "fa": "پیوست‌ها" } },
               {
                 "key": "date",
                 "width": 100,
