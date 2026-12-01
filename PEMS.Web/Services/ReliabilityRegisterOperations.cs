@@ -37,6 +37,15 @@ public sealed class ReliabilityRegisterOperations(PEMSDbContext context, IEquipm
     public Task<(bool Success, string? Error)> AssignFoundationAsync(int equipmentId, int? functionalLocationId = null, int? parentEquipmentId = null, DateTime? installationDate = null)
         => equipment.AssignFoundationAsync(equipmentId, functionalLocationId, parentEquipmentId, installationDate, currentUser.UserName);
 
+    public Task<(bool Success, string? Error)> UpdateDetailsAsync(
+        int equipmentId, string tagNumber, string name, string equipmentType, int projectId, int disciplineId,
+        string? manufacturer = null, string? model = null, string? status = null, string? area = null, string? pidNumber = null,
+        int? functionalLocationId = null, int? parentEquipmentId = null, DateTime? installationDate = null, string? description = null)
+        => equipment.UpdateDetailsAsync(
+            equipmentId, tagNumber, name, equipmentType, projectId, disciplineId,
+            manufacturer, model, status, area, pidNumber,
+            functionalLocationId, parentEquipmentId, installationDate, description, currentUser.UserName);
+
     public async Task<(bool Success, string? Error)> ConfirmSuggestedLinkAsync(int equipmentId, string targetType, int targetId, bool force = false)
     {
         try

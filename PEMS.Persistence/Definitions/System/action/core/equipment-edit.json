@@ -1,0 +1,44 @@
+{
+  "kind": "action",
+  "key": "equipment-edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Edit equipment details",
+    "fa": "ویرایش جزئیات تجهیز"
+  },
+  "description": {
+    "en": "Updates all details of an equipment record.",
+    "fa": "به‌روزرسانی کامل مشخصات تجهیز."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "operation.invoke",
+    "parameters": {
+      "model": "Equipment",
+      "action": "UpdateDetails",
+      "args": {
+        "equipmentId": "field:equipmentId",
+        "tagNumber": "field:tagNumber",
+        "name": "field:name",
+        "equipmentType": "field:equipmentType",
+        "projectId": "field:projectId",
+        "disciplineId": "field:disciplineId",
+        "manufacturer": "field:manufacturer",
+        "model": "field:model",
+        "status": "field:status",
+        "area": "field:area",
+        "pidNumber": "field:pidNumber",
+        "functionalLocationId": "field:functionalLocationId",
+        "parentEquipmentId": "field:parentEquipmentId",
+        "installationDate": "field:installationDate",
+        "description": "field:description"
+      }
+    },
+    "success": {
+      "en": "Equipment details updated.",
+      "fa": "مشخصات تجهیز به‌روزرسانی شد."
+    },
+    "redirect": "/p/equipment-passport?id={equipmentId}"
+  }
+}

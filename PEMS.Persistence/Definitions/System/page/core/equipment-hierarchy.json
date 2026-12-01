@@ -1,0 +1,56 @@
+{
+  "kind": "page",
+  "key": "equipment-hierarchy",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Equipment hierarchy",
+    "fa": "ساختار درختی تجهیزات"
+  },
+  "description": {
+    "en": "Hierarchical parent-child tree of equipments.",
+    "fa": "نمایش درختی والد و فرزندان تجهیزات."
+  },
+  "payload": {
+    "layout": "detail-page",
+    "route": "equipment-hierarchy",
+    "regions": {
+      "content": [
+        {
+          "id": "hierarchy-tree",
+          "component": "data-view",
+          "options": {
+            "id": "equipment-hierarchy-tree",
+            "url": "/d/equipment-hierarchy?f.id={{params.id|url}}",
+            "view": "tree",
+            "itemUrl": "/p/equipment-passport?id={id}",
+            "pageSize": 500,
+            "height": 480,
+            "fields": {
+              "id": "equipmentId",
+              "parent": "parentEquipmentId",
+              "title": "label",
+              "subtitle": "equipmentType",
+              "badge": "status"
+            },
+            "texts": {
+              "loading": { "en": "Loading hierarchy...", "fa": "در حال بارگذاری ساختار درختی..." },
+              "empty": { "en": "No equipment hierarchy found.", "fa": "ساختار درختی برای این تجهیز یافت نشد." },
+              "error": { "en": "Could not load equipment hierarchy.", "fa": "بارگذاری ساختار درختی با خطا مواجه شد." },
+              "more": { "en": "Load more", "fa": "بارگذاری بیشتر" },
+              "today": { "en": "Today", "fa": "امروز" },
+              "previous": { "en": "Previous", "fa": "قبلی" },
+              "next": { "en": "Next", "fa": "بعدی" },
+              "jalali": { "en": "Jalali", "fa": "شمسی" },
+              "gregorian": { "en": "Gregorian", "fa": "میلادی" },
+              "uncategorized": { "en": "Uncategorized", "fa": "دسته‌بندی نشده" },
+              "moreItems": { "en": "and {0} more", "fa": "و {0} مورد دیگر" },
+              "collapse": { "en": "Collapse", "fa": "بستن" },
+              "expand": { "en": "Expand", "fa": "باز کردن" }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

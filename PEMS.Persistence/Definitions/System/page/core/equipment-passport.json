@@ -44,7 +44,9 @@
                 "label": {
                   "en": "Functional Location",
                   "fa": "محل عملکردی"
-                }
+                },
+                "hrefTemplate": "/p/location-equipments?functionalLocationId={{functionalLocationId}}",
+                "modal": true
               },
               {
                 "key": "parentEquipmentTagNumber",
@@ -64,22 +66,21 @@
                 "type": "date"
               },
               {
+                "key": "childEquipmentCount",
+                "label": {
+                  "en": "Equipment Hierarchy",
+                  "fa": "ساختار درختی تجهیزات"
+                },
+                "template": "{{childEquipmentCount}} child(ren) — View Tree",
+                "hrefTemplate": "/p/equipment-hierarchy?id={{equipmentId}}",
+                "modal": true
+              },
+              {
                 "key": "description",
                 "label": {
                   "en": "Description",
                   "fa": "توضیحات"
                 },
-                "wide": true
-              },
-              {
-                "key": "childEquipmentsJson",
-                "label": {
-                  "en": "Child Equipment",
-                  "fa": "تجهیزات فرزند"
-                },
-                "type": "chips",
-                "itemLabelKey": "tagNumber",
-                "itemHrefTemplate": "/p/equipment-passport?id={{equipmentId}}",
                 "wide": true
               }
             ],
@@ -115,6 +116,15 @@
               "actions": [
                 {
                   "label": {
+                    "en": "Hierarchy",
+                    "fa": "ساختار درختی"
+                  },
+                  "href": "/p/equipment-hierarchy?id={{equipmentId}}",
+                  "icon": "bi-diagram-3-fill",
+                  "modal": true
+                },
+                {
+                  "label": {
                     "en": "Relationships",
                     "fa": "روابط تجهیز"
                   },
@@ -123,10 +133,10 @@
                 },
                 {
                   "label": {
-                    "en": "Location / Parent",
-                    "fa": "تعیین جایگاه تجهیز"
+                    "en": "Edit Equipment",
+                    "fa": "ویرایش تجهیز"
                   },
-                  "href": "/f/equipment-assign-foundation?equipmentId={{equipmentId}}",
+                  "href": "/f/equipment-edit/{{equipmentId}}",
                   "icon": "bi-pencil"
                 }
               ]

@@ -855,6 +855,7 @@
     }
 
     function openFormModal(href, title, opener, onDone) {
+        var isFormModal = href && href.indexOf('/f/') === 0;
         var modal = tpl('dg-modal', { title: title || '' });
         var frame = slot(modal, 'frame');
         var closeBtn = slot(modal, 'close');
@@ -867,7 +868,7 @@
         frame.addEventListener('load', function () {
             try {
                 var loc = frame.contentWindow.location.pathname;
-                if (loc && loc.indexOf('/f/') !== 0) { closeModal(); return; }
+                if (isFormModal && loc && loc.indexOf('/f/') !== 0) { closeModal(); return; }
                 var doc = frame.contentDocument;
                 if (doc) {
                     doc.querySelectorAll('header, .pems-topbar, .pems-sidebar, aside.pems-sidebar, footer').forEach(function (el) { el.style.display = 'none'; });
@@ -896,10 +897,23 @@
                     return;
                 }
             }
-            var a = ev.target.closest('a[href^="/f/"]');
-            if (!a || ev.metaKey || ev.ctrlKey || ev.shiftKey || a.target === '_blank' || a.hasAttribute('data-pems-modal-wired')) return;
-            ev.preventDefault();
-            openFormModal(a.getAttribute('href'), a.textContent.trim(), a, function () { window.location.reload(); });
+            var a = ev.target.closest('a[href^="/f/"], a[data-pems-modal="1"]');
+            if (a && !ev.metaKey && !ev.ctrlKey && !ev.shiftKey && a.target !== '_blank' && !a.hasAttribute('data-pems-modal-wired')) {
+                ev.preventDefault();
+                var href = a.getAttribute('href');
+                var isForm = href && href.indexOf('/f/') === 0;
+                openFormModal(href, a.textContent.trim(), a, isForm ? function () { window.location.reload(); } : null);
+                return;
+            }
+            // Inside an embedded modal iframe, navigating to a full /p/ page breaks out to the top window
+            if (window.self !== window.top) {
+                var navLink = ev.target.closest('a[href^="/p/"]');
+                if (navLink && !ev.metaKey && !ev.ctrlKey && !ev.shiftKey && !navLink.hasAttribute('data-pems-modal')) {
+                    ev.preventDefault();
+                    window.top.location.assign(navLink.getAttribute('href'));
+                    return;
+                }
+            }
         });
         var firstDd = document.querySelector('#eng-doc-op-summary dd');
         if (firstDd && !firstDd.dataset.pemsCopyWired) {

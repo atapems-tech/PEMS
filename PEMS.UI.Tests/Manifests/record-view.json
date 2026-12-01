@@ -52,6 +52,9 @@
                 "null"
               ]
             },
+            "modal": {
+              "type": "boolean"
+            },
             "itemLabelKey": {
               "type": [
                 "string",
@@ -249,6 +252,9 @@
                   ]
                 },
                 "primary": {
+                  "type": "boolean"
+                },
+                "modal": {
                   "type": "boolean"
                 }
               },

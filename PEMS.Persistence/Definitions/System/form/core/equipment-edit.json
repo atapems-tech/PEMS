@@ -1,0 +1,152 @@
+{
+  "kind": "form",
+  "key": "equipment-edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Edit equipment",
+    "fa": "ویرایش تجهیز"
+  },
+  "description": {
+    "en": "Edit all details of an equipment record.",
+    "fa": "ویرایش کامل مشخصات تجهیز."
+  },
+  "payload": {
+    "id": "equipment-edit",
+    "title": {
+      "en": "Edit equipment",
+      "fa": "ویرایش تجهیز"
+    },
+    "submitLabel": {
+      "en": "Save changes",
+      "fa": "ذخیره تغییرات"
+    },
+    "actionKey": "equipment-edit",
+    "columns": 2,
+    "warnOnLeave": true,
+    "load": {
+      "model": "EquipmentPage",
+      "action": "GetForEdit",
+      "args": {
+        "id": "param:id"
+      }
+    },
+    "fields": [
+      {
+        "name": "equipmentId",
+        "label": { "en": "Equipment ID", "fa": "شناسه تجهیز" },
+        "kind": "number",
+        "required": true
+      },
+      {
+        "name": "tagNumber",
+        "label": { "en": "Tag number", "fa": "شماره تگ" },
+        "kind": "text",
+        "required": true,
+        "maxLength": 100,
+        "messages": {
+          "required": { "en": "Tag number is required.", "fa": "شماره تگ الزامی است." }
+        }
+      },
+      {
+        "name": "name",
+        "label": { "en": "Name", "fa": "نام تجهیز" },
+        "kind": "text",
+        "required": true,
+        "maxLength": 200,
+        "messages": {
+          "required": { "en": "Name is required.", "fa": "نام تجهیز الزامی است." }
+        }
+      },
+      {
+        "name": "equipmentType",
+        "label": { "en": "Equipment type", "fa": "نوع تجهیز" },
+        "kind": "text",
+        "required": true,
+        "maxLength": 100,
+        "messages": {
+          "required": { "en": "Equipment type is required.", "fa": "نوع تجهیز الزامی است." }
+        }
+      },
+      {
+        "name": "status",
+        "label": { "en": "Status", "fa": "وضعیت" },
+        "kind": "select",
+        "options": [
+          { "value": "Active", "label": { "en": "Active", "fa": "فعال" } },
+          { "value": "Inactive", "label": { "en": "Inactive", "fa": "غیرفعال" } },
+          { "value": "Decommissioned", "label": { "en": "Decommissioned", "fa": "از رده خارج" } },
+          { "value": "UnderMaintenance", "label": { "en": "Under Maintenance", "fa": "در حال تعمیر" } }
+        ]
+      },
+      {
+        "name": "projectId",
+        "label": { "en": "Project", "fa": "پروژه" },
+        "kind": "select",
+        "required": true,
+        "optionsFrom": "equipment-project-options",
+        "messages": {
+          "required": { "en": "Project is required.", "fa": "پروژه الزامی است." }
+        }
+      },
+      {
+        "name": "disciplineId",
+        "label": { "en": "Discipline", "fa": "دیسیپلین" },
+        "kind": "select",
+        "required": true,
+        "optionsFrom": "equipment-discipline-options",
+        "messages": {
+          "required": { "en": "Discipline is required.", "fa": "دیسیپلین الزامی است." }
+        }
+      },
+      {
+        "name": "manufacturer",
+        "label": { "en": "Manufacturer", "fa": "سازنده" },
+        "kind": "text",
+        "maxLength": 200
+      },
+      {
+        "name": "model",
+        "label": { "en": "Model", "fa": "مدل" },
+        "kind": "text",
+        "maxLength": 200
+      },
+      {
+        "name": "area",
+        "label": { "en": "Area / Unit", "fa": "ناحیه / واحد" },
+        "kind": "text",
+        "maxLength": 100
+      },
+      {
+        "name": "pidNumber",
+        "label": { "en": "P&ID number", "fa": "شماره P&ID" },
+        "kind": "text",
+        "maxLength": 100
+      },
+      {
+        "name": "functionalLocationId",
+        "label": { "en": "Functional location", "fa": "محل عملکردی" },
+        "kind": "select",
+        "optionsFrom": "asset-location-options"
+      },
+      {
+        "name": "parentEquipmentId",
+        "label": { "en": "Parent equipment", "fa": "تجهیز والد" },
+        "kind": "select",
+        "optionsFrom": "equipment-options"
+      },
+      {
+        "name": "installationDate",
+        "label": { "en": "Installation date", "fa": "تاریخ نصب" },
+        "kind": "date"
+      },
+      {
+        "name": "description",
+        "label": { "en": "Description", "fa": "توضیحات" },
+        "kind": "textArea",
+        "maxLength": 2000,
+        "span": 2
+      }
+    ]
+  }
+}
