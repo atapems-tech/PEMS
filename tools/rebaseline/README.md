@@ -41,6 +41,19 @@ The reference is `wt-old` at commit `1cb3670a8d9f48ef40f68bbd988eaf87aa20f510`. 
 
 Logs and the temporary process record are under `%TEMP%\pems-rebaseline`. If Windows Firewall prompts, allow `dotnet` only on **Private networks**. Do not add a public port-forward, anonymous tunnel, or public firewall rule.
 
+## Local audit for an agent or developer (no Tailscale)
+
+`npm run rebaseline:local` (or `powershell -NoProfile -ExecutionPolicy Bypass -File .	oolsebaseline\start-audit.ps1 -Local -Seed`) runs the same two sites bound to `127.0.0.1` (reference `http://127.0.0.1:5102`, current `http://127.0.0.1:5103`) after applying the shared fixture to both audit databases. Pass `-SecretsFile <path>` when the worktree has no `env/local.secrets.env` (for example a task worktree using the primary checkout's file). Stop with `npm run rebaseline:stop`.
+
+## Shared fixture (the same records on both sides)
+
+`tools/rebaseline/fixture/fixture.json` holds one fixture for every rebaselining scope: employees (the `admin` audit user is linked to employee 9001), vendors, functional locations, equipment, instruments, purchase orders, a contract, a material requisition, engineering documents with revisions and comments, VDR items with submissions, transmittals with recipients, an MDB, correspondent parties, letters of every type and status with recipients and referrals, a maintenance strategy and plan, work requests, work orders and tasks. Fixture ids start at 9001 (codes `RB-...`) and never collide with seeded rows.
+
+- `npm run rebaseline:seed` applies it to `PEMS_AUDIT_OLD` and `PEMS_AUDIT_REBASE`; `python tools/rebaseline/seed-fixture.py --database <name> --dry-run` prints the SQL.
+- Only columns that exist in each schema are written, so the reference schema (commit `1cb3670a`) and the current schema get equal data. Re-running is safe (existing keys are skipped). The version is stored as the database extended property `RebaselineFixture`; record it in the environment ledger.
+- A scope that needs more data adds rows to the fixture (new ids, `RB-` codes) in its own slice, then re-runs the seed; never edit a fixture row another task relies on, add a new one.
+- The tool refuses any other database unless `--any-database` is given.
+
 ## What the two environments mean
 
 | Environment | Source/build | Database | Default route |
