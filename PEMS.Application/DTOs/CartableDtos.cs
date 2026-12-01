@@ -122,6 +122,8 @@ public class LetterContactGroupDto
     public bool IsPersonal { get; set; }
     public bool CanEdit { get; set; }
     public List<LetterContactMemberDto> Members { get; set; } = new();
+    /// <summary>SCRUM-845: the member names as one text, for the group list (a grid shows simple values only).</summary>
+    public string MemberNames => string.Join(", ", Members.Select(m => m.Name));
 }
 
 public class LetterContactMemberDto

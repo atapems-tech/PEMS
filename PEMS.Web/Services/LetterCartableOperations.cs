@@ -98,5 +98,11 @@ public sealed class LetterCartableOperations(ILetterTagTreeService tags, ILetter
 
     public async Task<List<LetterContactGroupDto>> GroupsAsync() => await contacts.GetGroupsAsync(UserId, await CanApproveAsync());
 
+    public async Task<List<CartableGroupRow>> GroupAsync(int id)
+        => (await GroupsAsync()).Where(g => g.LetterContactGroupId == id && g.CanEdit)
+            .Select(g => new CartableGroupRow(g.LetterContactGroupId, g.LetterContactGroupId, g.Name, g.IsPersonal,
+                string.Join(",", g.Members.Where(m => m.EmployeeId.HasValue).Select(m => m.EmployeeId!.Value)),
+                string.Join(",", g.Members.Where(m => m.CorrespondentPartyId.HasValue).Select(m => m.CorrespondentPartyId!.Value)))).ToList();
+
     public Task<List<LetterReminderDto>> RemindersAsync(bool includeDone = false) => reminders.GetAsync(UserId, includeDone);
 }

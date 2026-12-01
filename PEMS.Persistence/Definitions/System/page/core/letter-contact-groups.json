@@ -117,10 +117,18 @@
             "columns": [
               {
                 "key": "name",
-                "width": 260,
+                "width": 220,
                 "header": {
                   "en": "Group",
                   "fa": "گروه"
+                }
+              },
+              {
+                "key": "memberNames",
+                "width": 360,
+                "header": {
+                  "en": "Members",
+                  "fa": "اعضا"
                 }
               },
               {
@@ -143,6 +151,17 @@
                   "fa": "عملیات"
                 },
                 "actions": [
+                  {
+                    "key": "edit",
+                    "url": "/f/cartable-group-create/{id}",
+                    "method": "get",
+                    "icon": "bi-pencil",
+                    "label": {
+                      "en": "Edit",
+                      "fa": "ویرایش"
+                    },
+                    "showWhen": "row.canEdit == true"
+                  },
                   {
                     "key": "delete",
                     "url": "/a/cartable-group-delete",

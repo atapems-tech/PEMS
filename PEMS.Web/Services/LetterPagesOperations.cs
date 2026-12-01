@@ -29,8 +29,11 @@ public sealed class LetterPagesOperations(ILetterService letters, ILetterReferra
             ThreadRootsOnly = string.Equals(view, "thread", StringComparison.OrdinalIgnoreCase), SortDescending = true
         };
 
-    private static LetterListRow Row(LetterDto l) => new(l.LetterId, l.LetterNumber, l.Subject, l.LetterType, string.Equals(l.LetterType, "Outgoing", StringComparison.OrdinalIgnoreCase) ? l.Receiver : l.Sender, l.Status, l.Priority, l.IsStarred, l.IsUnread,
-        l.ResponseDueDate ?? l.NextResponseDue, l.ResponseOverdue, l.LetterDate, l.DisciplineName, l.AttachmentsCount, l.LastActivityDate, l.Snippet);
+    // SCRUM-845: as the baseline list, a letter I received (incoming, or I am a To/Cc recipient) shows its sender, any other its receiver; MyRole is my To/Cc chip
+    private static LetterListRow Row(LetterDto l) => new(l.LetterId, l.LetterNumber, l.Subject, l.LetterType,
+        string.Equals(l.LetterType, "Incoming", StringComparison.OrdinalIgnoreCase) || !string.IsNullOrEmpty(l.MyRecipientType) ? (l.SenderName ?? l.Sender) : l.Receiver,
+        l.Status, l.Priority, l.IsStarred, l.IsUnread, l.ResponseDueDate ?? l.NextResponseDue, l.ResponseOverdue, l.LetterDate, l.DisciplineName, l.AttachmentsCount, l.LastActivityDate, l.Snippet,
+        string.IsNullOrEmpty(l.MyRecipientType) ? null : l.MyRecipientType == "To" ? "To" : "Cc");
 
     public async Task<List<LetterListRow>> ListAsync(string? letterType = null, string? letterNumber = null, string? subject = null, string? sender = null, string? receiver = null, string? projectId = null, string? disciplineId = null, string? status = null,
         string? fromDate = null, string? toDate = null, string? starred = null, string? priority = null, string? hasAttachments = null, string? hasReferrals = null, string? overdueReferral = null, string? overdueResponse = null, string? unread = null,

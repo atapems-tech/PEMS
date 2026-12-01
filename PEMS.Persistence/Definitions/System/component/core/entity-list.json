@@ -163,6 +163,10 @@
       "emphasisField": {
         "type": "string",
         "description": "A row property; rows where it is true are drawn with emphasis (bold), e.g. unread"
+      },
+      "keys": {
+        "type": "array",
+        "description": "Keyboard shortcuts (key, label, and one of action: a row action key, href: a path, command: next, prev, select, open, search, density, clear, help)"
       }
     },
     "regions": {
@@ -194,7 +198,8 @@
             "rowHeight": "${rowHeight}",
             "height": "${height}",
             "bulkActions": "${bulkActions}",
-            "emphasisField": "${emphasisField}"
+            "emphasisField": "${emphasisField}",
+            "keys": "${keys}"
           }
         }
       ],

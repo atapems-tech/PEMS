@@ -242,6 +242,10 @@ public sealed class PageRenderer(IPemsComponentRenderer renderer, ComponentManif
             {
                 if (!await ApplyStepsAsync(stepSource, options, request, appKey, id, problems, ct)) return;   // not allowed or invalid: the part is hidden
             }
+            if (instance["bindings"] is JsonObject navBindings && navBindings["navItems"] is JsonObject navSource)
+            {
+                if (!await ApplyNavItemsAsync(navSource, options, request, appKey, id, problems, ct)) return;   // not allowed or invalid: the part is hidden
+            }
             if (instance["bindings"] is JsonObject matrixBindings && matrixBindings["matrix"] is JsonObject matrix)
             {
                 if (!await ApplyMatrixAsync(matrix, options, request, appKey, id, problems, ct)) return;   // not allowed or invalid: the part is hidden
@@ -340,6 +344,47 @@ public sealed class PageRenderer(IPemsComponentRenderer renderer, ComponentManif
             list.Add(new JsonObject { ["label"] = new JsonObject { ["en"] = label, ["fa"] = label }, ["state"] = state });
         }
         options["steps"] = list;
+        return true;
+    }
+
+    /// <summary>
+    /// SCRUM-845: the items of a nav rail from the rows of a grid data source: <c>{ "source": "/d/key", "labelField": "name", "href": "/p/letters?tagId={tagId}", "countField": "letterCount", "keyField": "tagId" }</c>;
+    /// at most 100 rows are read through the same resolve and authorize steps as the grid. <c>{field}</c> in href is replaced by the url-encoded value of the row.
+    /// </summary>
+    private async Task<bool> ApplyNavItemsAsync(JsonObject nav, JsonObject options, PipelineRequest request, string appKey, string id, List<string> problems, CancellationToken ct)
+    {
+        if (data is null) { problems.Add($"Instance \"{id}\": the nav items cannot be read here."); return false; }
+        var source = RuntimeValues.Substitute(nav["source"]?.DeepClone(), request) is JsonValue sv0 && sv0.GetValueKind() == JsonValueKind.String ? (string?)sv0 : null;
+        var sourceQuery = "";
+        if (source is not null && source.IndexOf('?') is var qi and >= 0) { sourceQuery = source[(qi + 1)..]; source = source[..qi]; }
+        var key = source is not null && System.Text.RegularExpressions.Regex.Match(source, "^/d/([a-z0-9][a-z0-9._-]*)$") is { Success: true } m ? m.Groups[1].Value : null;
+        var labelField = (string?)nav["labelField"];
+        var href = (string?)nav["href"];
+        if (key is null || string.IsNullOrWhiteSpace(labelField) || string.IsNullOrWhiteSpace(href)) { problems.Add($"Instance \"{id}\": the navItems binding needs a /d/ source, a labelField and an href."); return false; }
+        var countField = (string?)nav["countField"];
+        var keyField = (string?)nav["keyField"];
+        var query = new List<KeyValuePair<string, string?>> { new("page", "1"), new("pageSize", "100") };
+        var extra = System.Web.HttpUtility.ParseQueryString(sourceQuery);
+        foreach (var name in extra.AllKeys.Where(n => n is not null && n.StartsWith("f.", StringComparison.Ordinal))) if (!string.IsNullOrEmpty(extra[name])) query.Add(new(name!, extra[name]));
+        var result = await data.QueryAsync(key, query, request.Culture, request.Roles, request.UserName, appKey, ct);
+        switch (result.Status)
+        {
+            case DataStatus.Forbidden: problems.Add($"Instance \"{id}\": the nav items are not allowed for this user."); return false;
+            case DataStatus.NotFound: problems.Add($"Instance \"{id}\": the nav items source \"{key}\" does not exist."); return false;
+            case DataStatus.Invalid: problems.Add($"Instance \"{id}\": the nav items request is invalid: {result.Error}"); return false;
+        }
+        string Cell(JsonObject row, string field) => row[field] is JsonValue v ? (v.GetValueKind() == JsonValueKind.String ? (string?)v ?? "" : v.ToJsonString().Trim('"')) : "";
+        var list = new JsonArray();
+        foreach (var row in (result.Items ?? []).Select(i => JsonSerializer.SerializeToNode(i) as JsonObject).Where(r => r is not null).Cast<JsonObject>())
+        {
+            var label = Cell(row, labelField);
+            var link = System.Text.RegularExpressions.Regex.Replace(href, @"\{([A-Za-z_][A-Za-z0-9_]*)\}", mm => Uri.EscapeDataString(Cell(row, mm.Groups[1].Value)));
+            var item = new JsonObject { ["label"] = new JsonObject { ["en"] = label, ["fa"] = label }, ["href"] = link };
+            if (!string.IsNullOrWhiteSpace(countField) && int.TryParse(Cell(row, countField), NumberStyles.Integer, CultureInfo.InvariantCulture, out var count)) item["count"] = count;
+            if (!string.IsNullOrWhiteSpace(keyField)) item["key"] = Cell(row, keyField);
+            list.Add(item);
+        }
+        options["items"] = list;
         return true;
     }
 

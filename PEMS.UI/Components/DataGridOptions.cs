@@ -57,6 +57,21 @@ public sealed record GridBulkAction
     public string Tone { get; init; } = "primary";
 }
 
+/// <summary>
+/// SCRUM-845: a keyboard shortcut of the grid (the baseline letters list keys). <see cref="Key"/> is the key as the browser names it (<c>j</c>, <c>/</c>, <c>#</c>, <c>Enter</c>, <c>Escape</c>; letters ignore case).
+/// It runs one of: <see cref="Action"/>, the key of a row action of the actions column, on the cursor row (its showWhen and confirm apply); <see cref="Href"/>, a path of this site;
+/// or <see cref="Command"/>: next, prev (move the cursor row), select (toggle its check box), open (its view/details/open action), search (focus the quick search), density, clear (selection and cursor), help (the list of keys).
+/// Keys are ignored while the user types in a field or a dialog is open.
+/// </summary>
+public sealed record GridKey
+{
+    public required string Key { get; init; }
+    public required TranslatableText Label { get; init; }
+    public string? Command { get; init; }
+    public string? Action { get; init; }
+    public string? Href { get; init; }
+}
+
 /// <summary>Every text of the grid is an input of the page (ADR-0008). <c>{0}</c> is replaced by a number.</summary>
 public sealed record GridTexts
 {
@@ -135,4 +150,6 @@ public sealed record DataGridOptions : FrameOptions
     public string? Css { get; init; }
     /// <summary>SCRUM-845: a row property; a row whose value is true is drawn with emphasis (bold), e.g. an unread letter. Null draws every row the same.</summary>
     public string? EmphasisField { get; init; }
+    /// <summary>SCRUM-845: keyboard shortcuts of the grid (see <see cref="GridKey"/>); none by default.</summary>
+    public IReadOnlyList<GridKey> Keys { get; init; } = [];
 }
