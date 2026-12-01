@@ -1,0 +1,32 @@
+{
+  "kind": "action",
+  "key": "letter-row-trash",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Move a letter to my trash",
+    "fa": "انتقال نامه به سطل زباله‌ی من"
+  },
+  "description": {
+    "en": "Move a letter to my trash",
+    "fa": "انتقال نامه به سطل زباله‌ی من"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "operation.invoke",
+    "parameters": {
+      "model": "Letter",
+      "action": "Bulk",
+      "args": {
+        "op": "literal:trash",
+        "ids": "field:id"
+      }
+    },
+    "success": {
+      "en": "Done.",
+      "fa": "انجام شد."
+    },
+    "redirect": "/p/letters",
+    "redirectBack": true
+  }
+}

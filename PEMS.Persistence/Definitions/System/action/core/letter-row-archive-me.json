@@ -1,0 +1,32 @@
+{
+  "kind": "action",
+  "key": "letter-row-archive-me",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Archive a letter for me",
+    "fa": "بایگانی نامه برای من"
+  },
+  "description": {
+    "en": "Archive a letter for me",
+    "fa": "بایگانی نامه برای من"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "operation.invoke",
+    "parameters": {
+      "model": "Letter",
+      "action": "Bulk",
+      "args": {
+        "op": "literal:archiveme",
+        "ids": "field:id"
+      }
+    },
+    "success": {
+      "en": "Done.",
+      "fa": "انجام شد."
+    },
+    "redirect": "/p/letters",
+    "redirectBack": true
+  }
+}

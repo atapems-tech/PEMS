@@ -508,6 +508,16 @@
             "viewsKey": "letters",
             "selectable": true,
             "bulkActions": [
+              { "key": "read", "label": { "en": "Mark as read", "fa": "علامت خوانده‌شده" }, "url": "/a/letter-bulk" },
+              { "key": "unread", "label": { "en": "Mark as unread", "fa": "علامت خوانده‌نشده" }, "url": "/a/letter-bulk" },
+              { "key": "star", "label": { "en": "Star", "fa": "ستاره" }, "url": "/a/letter-bulk" },
+              { "key": "unstar", "label": { "en": "Unstar", "fa": "حذف ستاره" }, "url": "/a/letter-bulk" },
+              { "key": "archiveme", "label": { "en": "Archive for me", "fa": "بایگانی برای من" }, "url": "/a/letter-bulk" },
+              { "key": "unarchiveme", "label": { "en": "Back to inbox", "fa": "بازگشت به صندوق" }, "url": "/a/letter-bulk" },
+              { "key": "submit", "label": { "en": "Submit for review", "fa": "ارسال برای بازبینی" }, "url": "/a/letter-bulk", "confirm": { "en": "Submit the selected drafts for review?", "fa": "پیش‌نویس‌های انتخاب‌شده برای بازبینی ارسال شوند؟" } },
+              { "key": "trash", "label": { "en": "Move to trash", "fa": "انتقال به سطل زباله" }, "url": "/a/letter-bulk", "tone": "danger", "confirm": { "en": "Move the selected letters to your trash?", "fa": "نامه‌های انتخاب‌شده به سطل زباله‌ی شما منتقل شوند؟" } },
+              { "key": "restore", "label": { "en": "Restore", "fa": "بازیابی" }, "url": "/a/letter-bulk" },
+              { "key": "purge", "label": { "en": "Delete from my trash for good", "fa": "حذف دائمی از سطل زباله‌ی من" }, "url": "/a/letter-bulk", "tone": "danger", "confirm": { "en": "Remove the selected letters from your trash for good?", "fa": "نامه‌های انتخاب‌شده برای همیشه از سطل زباله‌ی شما حذف شوند؟" } },
               {
                 "key": "archive",
                 "label": { "en": "Archive", "fa": "آرشیو" },
@@ -607,7 +617,7 @@
               {
                 "key": "_actions",
                 "type": "actions",
-                "width": 120,
+                "width": 200,
                 "sortable": false,
                 "filterable": false,
                 "actions": [
@@ -620,15 +630,11 @@
                       "fa": "باز کردن"
                     }
                   },
-                  {
-                    "key": "star",
-                    "url": "/a/letter-toggle-star",
-                    "method": "post",
-                    "label": {
-                      "en": "Star",
-                      "fa": "ستاره"
-                    }
-                  }
+                  { "key": "reply", "url": "/f/letter-compose?replyTo={id}", "method": "get", "icon": "bi-reply", "label": { "en": "Reply", "fa": "پاسخ" } },
+                  { "key": "refer", "url": "/f/letter-refer?letterId={id}", "method": "get", "icon": "bi-forward", "label": { "en": "Refer", "fa": "ارجاع" } },
+                  { "key": "star", "url": "/a/letter-row-star", "method": "post", "icon": "bi-star", "label": { "en": "Star", "fa": "ستاره" } },
+                  { "key": "archiveme", "url": "/a/letter-row-archive-me", "method": "post", "icon": "bi-archive", "label": { "en": "Archive for me", "fa": "بایگانی برای من" } },
+                  { "key": "trash", "url": "/a/letter-row-trash", "method": "post", "icon": "bi-trash", "tone": "danger", "label": { "en": "Move to trash", "fa": "انتقال به سطل زباله" }, "confirm": { "en": "Move this letter to your trash?", "fa": "این نامه به سطل زباله‌ی شما منتقل شود؟" } }
                 ],
                 "header": {
                   "en": "Actions",

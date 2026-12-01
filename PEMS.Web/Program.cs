@@ -1449,6 +1449,8 @@ app.UseRequestLocalization(localizationOptions);
 // are migrated to explicit Localizer calls.
 app.UseMiddleware<PEMS.Web.Localization.LegacyHtmlLocalizationMiddleware>();
 
+// SCRUM-845: page scripts send the token as RequestVerificationToken; the antiforgery service reads X-CSRF-TOKEN
+PEMS.Web.Security.AntiforgeryHeaderAlias.UseAntiforgeryHeaderAlias(app);
 
 app.UseRouting();
 
