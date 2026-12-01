@@ -4,7 +4,11 @@ param(
     [string]$BaselineRoot,
     [int]$BaselinePort = 5102,
     [int]$CurrentPort = 5103,
-    [switch]$SkipBuild
+    [switch]$SkipBuild,
+    # Bind to 127.0.0.1 for a local agent or developer audit (no Tailscale); the private Tailscale address stays the default for a remote auditor.
+    [switch]$Local,
+    # Apply the shared fixture (tools/rebaseline/fixture) to both audit databases before starting; safe to repeat.
+    [switch]$Seed
 )
 
 $ErrorActionPreference = "Stop"
@@ -130,14 +134,25 @@ try {
         throw "An audit state file already exists at $stateFile. Run npm run rebaseline:stop first."
     }
 
-    $tailscale = Get-Command "tailscale" -ErrorAction SilentlyContinue
-    if ($null -eq $tailscale) {
-        throw "Tailscale is not installed or is not on PATH. Install it from https://tailscale.com/download/windows and sign in to the audit tailnet."
+    if ($Local) {
+        $tailscaleIp = "127.0.0.1"
+    } else {
+        $tailscale = Get-Command "tailscale" -ErrorAction SilentlyContinue
+        if ($null -eq $tailscale) {
+            throw "Tailscale is not installed or is not on PATH. Install it from https://tailscale.com/download/windows and sign in to the audit tailnet, or use -Local for an audit on this machine."
+        }
+        $tailscaleIp = (& $tailscale.Source ip -4 | Select-Object -First 1).Trim()
+        $parsedIp = $null
+        if (-not [System.Net.IPAddress]::TryParse($tailscaleIp, [ref]$parsedIp)) {
+            throw "Tailscale is not connected. Sign in, confirm tailscale status, and retry."
+        }
     }
-    $tailscaleIp = (& $tailscale.Source ip -4 | Select-Object -First 1).Trim()
-    $parsedIp = $null
-    if (-not [System.Net.IPAddress]::TryParse($tailscaleIp, [ref]$parsedIp)) {
-        throw "Tailscale is not connected. Sign in, confirm tailscale status, and retry."
+
+    if ($Seed) {
+        foreach ($database in @("PEMS_AUDIT_OLD", "PEMS_AUDIT_REBASE")) {
+            & python (Join-Path $PSScriptRoot "seed-fixture.py") --database $database
+            if ($LASTEXITCODE -ne 0) { throw "Seeding the fixture into $database failed." }
+        }
     }
 
     Assert-PortAvailable -Port $BaselinePort
@@ -158,7 +173,10 @@ try {
 
     if (-not $SkipBuild) {
         Write-Host "Building the current PEMS.Web project..."
-        & dotnet build $currentProject --no-restore --nologo -v:q -m:2 -nodeReuse:false
+        # a fresh worktree has no restore output yet: restore once, later builds skip it
+        $buildArguments = @("build", $currentProject, "--nologo", "-v:q", "-m:2", "-nodeReuse:false")
+        if (Test-Path -LiteralPath (Join-Path (Split-Path $currentProject -Parent) "obj/project.assets.json")) { $buildArguments += "--no-restore" }
+        & dotnet @buildArguments
         if ($LASTEXITCODE -ne 0) { throw "Current PEMS.Web build failed with exit code $LASTEXITCODE." }
     }
     if (-not (Test-Path -LiteralPath $currentDll -PathType Leaf)) {
