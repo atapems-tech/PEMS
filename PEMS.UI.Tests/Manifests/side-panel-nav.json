@@ -55,6 +55,12 @@
             },
             "active": {
               "type": "boolean"
+            },
+            "key": {
+              "type": [
+                "string",
+                "null"
+              ]
             }
           },
           "required": [
@@ -66,6 +72,12 @@
       },
       "hideZero": {
         "type": "boolean"
+      },
+      "current": {
+        "type": [
+          "string",
+          "null"
+        ]
       }
     },
     "required": [
