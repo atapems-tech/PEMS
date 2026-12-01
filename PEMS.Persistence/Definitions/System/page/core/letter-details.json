@@ -175,6 +175,38 @@
                 "type": "date"
               },
               {
+                "key": "returnReason",
+                "label": {
+                  "en": "Returned for revision",
+                  "fa": "برگشت برای اصلاح"
+                },
+                "wide": true
+              },
+              {
+                "key": "rejectReason",
+                "label": {
+                  "en": "Rejected",
+                  "fa": "رد شده"
+                },
+                "wide": true
+              },
+              {
+                "key": "relatedDocument",
+                "label": {
+                  "en": "Related document",
+                  "fa": "سند مرتبط"
+                },
+                "hrefTemplate": "/x/document-open?id={{relatedDocumentId}}"
+              },
+              {
+                "key": "relatedMr",
+                "label": {
+                  "en": "Related requisition",
+                  "fa": "درخواست خرید مرتبط"
+                },
+                "hrefTemplate": "/p/mr-details?id={{relatedMrId}}"
+              },
+              {
                 "key": "tags",
                 "label": {
                   "en": "Tags",
@@ -424,6 +456,49 @@
           }
         },
         {
+          "id": "h-conversation",
+          "component": "content-blocks",
+          "options": {
+            "id": "h-conversation",
+            "blocks": [
+              {
+                "type": "heading",
+                "level": 6,
+                "text": {
+                  "en": "Conversation",
+                  "fa": "گفت‌وگو"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "conversation",
+          "component": "comments-thread",
+          "options": {
+            "id": "letter-conversation",
+            "empty": {
+              "en": "This letter has no replies or referrals yet.",
+              "fa": "این نامه هنوز پاسخ یا ارجاعی ندارد."
+            }
+          },
+          "bindings": {
+            "threadItems": {
+              "source": "/d/letter-conversation?f.id={{params.id|url}}",
+              "authorField": "sender",
+              "textField": "text",
+              "whenField": "date",
+              "statusField": "kind",
+              "toneField": "tone",
+              "href": "/p/letter-details?id={id}",
+              "actionLabel": {
+                "en": "Open",
+                "fa": "باز کردن"
+              }
+            }
+          }
+        },
+        {
           "id": "h-recipients",
           "component": "content-blocks",
           "options": {
@@ -470,6 +545,34 @@
                 "header": {
                   "en": "Read",
                   "fa": "خوانده‌شده"
+                }
+              },
+              {
+                "key": "_actions",
+                "type": "actions",
+                "width": 140,
+                "sortable": false,
+                "filterable": false,
+                "actions": [
+                  {
+                    "key": "mark-read",
+                    "url": "/a/letter-mark-recipient-read",
+                    "method": "post",
+                    "showWhen": "row.isRead == false",
+                    "values": {
+                      "letterId": "{raw.letterId}",
+                      "letterRecipientId": "{id}"
+                    },
+                    "icon": "bi-check2-all",
+                    "label": {
+                      "en": "Mark read",
+                      "fa": "علامت خوانده‌شده"
+                    }
+                  }
+                ],
+                "header": {
+                  "en": "Actions",
+                  "fa": "عملیات"
                 }
               }
             ]
@@ -568,6 +671,15 @@
                 }
               },
               {
+                "key": "isRead",
+                "width": 80,
+                "type": "bool",
+                "header": {
+                  "en": "Read",
+                  "fa": "خوانده‌شده"
+                }
+              },
+              {
                 "key": "_actions",
                 "type": "actions",
                 "width": 200,
@@ -582,6 +694,21 @@
                     "label": {
                       "en": "Complete",
                       "fa": "تکمیل"
+                    }
+                  },
+                  {
+                    "key": "mark-read",
+                    "url": "/a/letter-mark-referral-read",
+                    "method": "post",
+                    "showWhen": "row.isRead == false",
+                    "values": {
+                      "letterId": "{raw.letterId}",
+                      "referralId": "{id}"
+                    },
+                    "icon": "bi-check2-all",
+                    "label": {
+                      "en": "Mark read",
+                      "fa": "علامت خوانده‌شده"
                     }
                   }
                 ],
@@ -891,11 +1018,87 @@
           }
         },
         {
+          "id": "timeline-filters",
+          "component": "page-filters",
+          "options": {
+            "id": "letter-timeline-filters",
+            "resetUrl": "/p/letter-details?id={{params.id|url}}",
+            "fields": [
+              {
+                "name": "id",
+                "label": {
+                  "en": "Letter",
+                  "fa": "نامه"
+                },
+                "kind": "hidden",
+                "value": "{{params.id}}"
+              },
+              {
+                "name": "historyOrder",
+                "label": {
+                  "en": "Order",
+                  "fa": "ترتیب"
+                },
+                "kind": "select",
+                "value": "{{params.historyOrder}}",
+                "options": [
+                  {
+                    "value": "asc",
+                    "label": {
+                      "en": "Oldest first",
+                      "fa": "قدیمی‌ترین اول"
+                    }
+                  },
+                  {
+                    "value": "desc",
+                    "label": {
+                      "en": "Newest first",
+                      "fa": "جدیدترین اول"
+                    }
+                  }
+                ]
+              },
+              {
+                "name": "historyRole",
+                "label": {
+                  "en": "Who",
+                  "fa": "چه کسی"
+                },
+                "kind": "select",
+                "value": "{{params.historyRole}}",
+                "options": [
+                  {
+                    "value": "me",
+                    "label": {
+                      "en": "Me",
+                      "fa": "من"
+                    }
+                  },
+                  {
+                    "value": "manager",
+                    "label": {
+                      "en": "My manager",
+                      "fa": "مدیر من"
+                    }
+                  },
+                  {
+                    "value": "subordinates",
+                    "label": {
+                      "en": "My subordinates",
+                      "fa": "زیردستان من"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
           "id": "timeline",
           "component": "def:related-table",
           "options": {
             "id": "timeline",
-            "url": "/d/letter-timeline?f.id={{params.id|url}}",
+            "url": "/d/letter-timeline?f.id={{params.id|url}}&f.role={{params.historyRole|url}}&f.order={{params.historyOrder|url}}",
             "idField": "id",
             "columns": [
               {

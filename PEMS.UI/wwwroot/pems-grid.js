@@ -526,9 +526,22 @@
             if (!expr || !window.PemsExpr) return true;
             try { return window.PemsExpr.compile(expr, ['row']).condition({ row: item }); } catch (e) { return true; }
         }
-        function runRowAction(a, url, id) {
+        // SCRUM-845: the values an action posts besides the id; {id} and {raw.field} are plain values of the row (a text, a number or a bool)
+        function postedValues(a, id, item) {
+            var body = 'id=' + encodeURIComponent(id);
+            if (!a.values || !item) return body;
+            Object.keys(a.values).forEach(function (name) {
+                var v = String(a.values[name]).split('{id}').join(id).replace(/\{raw\.([A-Za-z_][A-Za-z0-9_]*)\}/g, function (m, p) {
+                    var x = item[p];
+                    return x === null || x === undefined || typeof x === 'object' ? '' : String(x);
+                });
+                body += '&' + encodeURIComponent(name) + '=' + encodeURIComponent(v);
+            });
+            return body;
+        }
+        function runRowAction(a, url, id, item) {
             var go = function () {
-                fetch(url, { method: 'POST', credentials: 'same-origin', headers: { 'Accept': 'application/json', 'Content-Type': 'application/x-www-form-urlencoded', 'RequestVerificationToken': token() }, body: 'id=' + encodeURIComponent(id) })
+                fetch(url, { method: 'POST', credentials: 'same-origin', headers: { 'Accept': 'application/json', 'Content-Type': 'application/x-www-form-urlencoded', 'RequestVerificationToken': token() }, body: postedValues(a, id, item) })
                     .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, body: j }; }); })
                     .then(function (r) {
                         if (!r.ok) { statusEl.textContent = (r.body && r.body.error) || T.error; return; }
@@ -586,7 +599,7 @@
                     node.textContent = a.label;
                     node.classList.add('btn-outline-' + (a.tone || 'secondary'));
                 }
-                if (post) node.addEventListener('click', function () { runRowAction(a, url, id); }); else node.setAttribute('href', url);
+                if (post) node.addEventListener('click', function () { runRowAction(a, url, id, item); }); else node.setAttribute('href', url);
                 container.appendChild(el);
             }
             if (item) {
@@ -903,7 +916,7 @@
                     var a = findAction(k.action);
                     if (!a || !item || !holds(a.showWhen, item)) return;
                     var url = actionUrl(a, item);
-                    if (a.method === 'post') runRowAction(a, url, String(item[cfg.idField])); else window.location.href = url;
+                    if (a.method === 'post') runRowAction(a, url, String(item[cfg.idField]), item); else window.location.href = url;
                 }
                 else return;
                 e.preventDefault();

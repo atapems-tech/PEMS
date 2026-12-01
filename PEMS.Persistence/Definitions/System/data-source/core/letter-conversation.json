@@ -1,0 +1,25 @@
+{
+  "kind": "data-source",
+  "key": "letter-conversation",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Conversation of a letter",
+    "fa": "گفت‌وگوی نامه"
+  },
+  "description": {
+    "en": "The original letter, its replies and referrals that the user may see (SCRUM-845)",
+    "fa": "نامه‌ی اصلی، پاسخ‌ها و ارجاع‌هایی که کاربر اجازه‌ی دیدنشان را دارد"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "operation",
+    "parameters": {
+      "model": "LetterDetail",
+      "action": "Conversation",
+      "args": {
+        "id": "param:id"
+      }
+    }
+  }
+}

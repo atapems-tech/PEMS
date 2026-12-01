@@ -133,6 +133,12 @@
                       "string",
                       "null"
                     ]
+                  },
+                  "values": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "string"
+                    }
                   }
                 },
                 "required": [
