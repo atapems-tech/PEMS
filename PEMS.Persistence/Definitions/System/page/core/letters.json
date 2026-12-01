@@ -30,6 +30,7 @@
           "component": "side-panel-nav",
           "options": {
             "label": { "en": "Folders", "fa": "پوشه‌ها" },
+            "hideZero": true,
             "items": [
               { "label": { "en": "Inbox", "fa": "صندوق ورودی" }, "href": "/p/letters?folder=Inbox" },
               { "label": { "en": "Shared", "fa": "اشتراکی" }, "href": "/p/letters?folder=Shared" },
@@ -39,6 +40,26 @@
               { "label": { "en": "Archive", "fa": "آرشیو" }, "href": "/p/letters?folder=Archive" },
               { "label": { "en": "Trash", "fa": "سطل زباله" }, "href": "/p/letters?folder=Trash" },
               { "label": { "en": "All", "fa": "همه" }, "href": "/p/letters?folder=All" }
+            ]
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/letter-counts",
+              "first": true,
+              "map": { "items.0.count": "inboxUnread", "items.1.count": "shared", "items.3.count": "drafts" }
+            }
+          }
+        },
+        {
+          "id": "workflow",
+          "component": "side-panel-nav",
+          "options": {
+            "label": { "en": "Workflow", "fa": "گردش کار" },
+            "items": [
+              { "label": { "en": "Under review", "fa": "در حال بازبینی" }, "href": "/p/letters?folder=All&status=PendingApproval" },
+              { "label": { "en": "Returned", "fa": "برگشت‌خورده" }, "href": "/p/letters?folder=All&status=ReturnedForRevision" },
+              { "label": { "en": "Approved", "fa": "تأییدشده" }, "href": "/p/letters?folder=All&status=Approved" },
+              { "label": { "en": "Referred to me", "fa": "ارجاع‌شده به من" }, "href": "/p/letter-my-referrals" }
             ]
           }
         }
@@ -118,113 +139,7 @@
           }
         }
       ],
-      "kpis": [
-        {
-          "id": "letter-counts",
-          "component": "data-grid",
-          "options": {
-            "id": "letter-counts",
-            "url": "/d/letter-counts",
-            "idField": "id",
-            "pageSize": 1,
-            "height": 90,
-            "columns": [
-              {
-                "key": "inbox",
-                "width": 90,
-                "type": "number",
-                "href": "/p/letters?folder=Inbox",
-                "header": {
-                  "en": "Inbox",
-                  "fa": "دریافتی"
-                }
-              },
-              {
-                "key": "inboxUnread",
-                "width": 110,
-                "type": "number",
-                "href": "/p/letters?folder=Inbox&unread=true",
-                "header": {
-                  "en": "Unread in the inbox",
-                  "fa": "خوانده‌نشده‌ی دریافتی"
-                }
-              },
-              {
-                "key": "shared",
-                "width": 90,
-                "type": "number",
-                "header": {
-                  "en": "Shared",
-                  "fa": "اشتراکی"
-                }
-              },
-              {
-                "key": "sent",
-                "width": 90,
-                "type": "number",
-                "header": {
-                  "en": "Sent",
-                  "fa": "ارسال‌شده"
-                }
-              },
-              {
-                "key": "drafts",
-                "width": 90,
-                "type": "number",
-                "header": {
-                  "en": "Drafts",
-                  "fa": "پیش‌نویس‌ها"
-                }
-              },
-              {
-                "key": "starred",
-                "width": 90,
-                "type": "number",
-                "header": {
-                  "en": "Starred",
-                  "fa": "ستاره‌دار"
-                }
-              },
-              {
-                "key": "archive",
-                "width": 90,
-                "type": "number",
-                "header": {
-                  "en": "Archive",
-                  "fa": "بایگانی"
-                }
-              },
-              {
-                "key": "trash",
-                "width": 90,
-                "type": "number",
-                "header": {
-                  "en": "Trash",
-                  "fa": "سطل زباله"
-                }
-              },
-              {
-                "key": "all",
-                "width": 90,
-                "type": "number",
-                "header": {
-                  "en": "All",
-                  "fa": "همه"
-                }
-              },
-              {
-                "key": "delegated",
-                "width": 100,
-                "type": "number",
-                "header": {
-                  "en": "Delegated",
-                  "fa": "واگذارشده"
-                }
-              }
-            ]
-          }
-        }
-      ],
+      "kpis": [],
       "filters": [
         {
           "id": "letters-filters",

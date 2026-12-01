@@ -223,7 +223,7 @@ public sealed class PageRenderer(IPemsComponentRenderer renderer, ComponentManif
                     if (record["map"] is JsonObject map)
                     {
                         foreach (var (option, property) in map)
-                            if (property is JsonValue pv && pv.GetValueKind() == JsonValueKind.String && values[(string)pv!] is { } cell) options[option] = cell.DeepClone();
+                            if (property is JsonValue pv && pv.GetValueKind() == JsonValueKind.String && values[(string)pv!] is { } cell) SetOption(options, option, cell.DeepClone());
                     }
                     else options["values"] = values;
                 }
@@ -429,6 +429,24 @@ public sealed class PageRenderer(IPemsComponentRenderer renderer, ComponentManif
             if (fields.OfType<JsonObject>().FirstOrDefault(f => (string?)f["name"] == field) is { } target) target["options"] = choices;
         }
         return true;
+    }
+
+    /// <summary>
+    /// SCRUM-845: a `map` key of a record binding names the option it feeds. A plain name sets that option (as before); a dot path sets a nested
+    /// option, an array index included, so one row can feed several parts of one option ("items.0.count" is the count of the first folder of a
+    /// rail). A path that does not exist in the options is left alone: the binding never creates items the definition did not declare.
+    /// </summary>
+    public static void SetOption(JsonObject options, string path, JsonNode value)
+    {
+        if (!path.Contains('.')) { options[path] = value; return; }
+        var parts = path.Split('.');
+        JsonNode? node = options;
+        for (var i = 0; i < parts.Length - 1 && node is not null; i++)
+            node = node is JsonArray array ? (int.TryParse(parts[i], out var index) && index >= 0 && index < array.Count ? array[index] : null)
+                 : node is JsonObject obj ? obj[parts[i]] : null;
+        var last = parts[^1];
+        if (node is JsonObject target) target[last] = value;
+        else if (node is JsonArray list && int.TryParse(last, out var at) && at >= 0 && at < list.Count) list[at] = value;
     }
 
     private async Task<JsonObject?> ReadRecordAsync(JsonObject record, PipelineRequest request, string appKey, string id, List<string> problems, CancellationToken ct)

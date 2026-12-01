@@ -8,7 +8,7 @@
             <li>
                 <a class="@(item.Active ? "pems-sidenav__item pems-sidenav__item--active" : "pems-sidenav__item")" href="@item.Href" aria-current="@(item.Active ? "page" : null)">
                     <span>@Locale.Text(item.Label)</span>
-                    @if (item.Count is { } n)
+                    @if (item.Count is { } n && !(Options.HideZero && n == 0))
                     {
                         <span class="pems-sidenav__count">@Locale.Format(n)</span>
                     }
