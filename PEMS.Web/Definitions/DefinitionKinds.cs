@@ -207,6 +207,18 @@ public sealed class PageDefinitionKind : IDefinitionKind
                                 foreach (var extra in ni.Select(x => x.Key).Where(k => k is not ("source" or "labelField" or "href" or "countField" or "keyField"))) errors.Add(new(at + "/bindings/navItems/" + extra, "unknown-property", "Def_Err_UnknownProperty", $"'{extra}' is not a property of a navItems binding."));
                                 continue;
                             }
+                            if (bname == "threadItems")
+                            {
+                                // SCRUM-845: the comments of a comments-thread from the rows of a grid data source (the conversation of a letter)
+                                if (bnode is not JsonObject ti) { errors.Add(new(at + "/bindings/threadItems", "wrong-type", "Def_Err_Type", "threadItems is an object (source, authorField, textField, whenField, statusField, toneField, href, actionLabel).")); continue; }
+                                var tsrc = ti["source"] is JsonValue ts && ts.GetValueKind() == JsonValueKind.String ? (string?)ts : null;
+                                if (tsrc is null || !System.Text.RegularExpressions.Regex.IsMatch(tsrc, "^/d/[a-z0-9][a-z0-9._-]*([?].*)?$")) errors.Add(new(at + "/bindings/threadItems/source", "invalid", "Def_Err_Binding", "source is /d/{key} of a grid data source."));
+                                foreach (var need in new[] { "authorField", "textField", "whenField" })
+                                    if (!(ti[need] is JsonValue tnv && tnv.GetValueKind() == JsonValueKind.String && !string.IsNullOrWhiteSpace((string?)tnv))) errors.Add(new(at + "/bindings/threadItems/" + need, "required", "Def_Err_Required", need + " names a row property."));
+                                if (ti["href"] is { } th && !(th is JsonValue thv && thv.GetValueKind() == JsonValueKind.String && ((string?)thv)!.StartsWith('/') && !((string?)thv)!.StartsWith("//", StringComparison.Ordinal))) errors.Add(new(at + "/bindings/threadItems/href", "invalid", "Def_Err_Binding", "href is a path of this site; {field} is replaced by the value of the row."));
+                                foreach (var extra in ti.Select(x => x.Key).Where(k => k is not ("source" or "authorField" or "textField" or "whenField" or "statusField" or "toneField" or "href" or "actionLabel"))) errors.Add(new(at + "/bindings/threadItems/" + extra, "unknown-property", "Def_Err_UnknownProperty", $"'{extra}' is not a property of a threadItems binding."));
+                                continue;
+                            }
                             if (bname == "filterOptions")
                             {
                                 if (bnode is not JsonArray fltList || fltList.Count == 0 || fltList.Count > 10) { errors.Add(new(at + "/bindings/filterOptions", "wrong-type", "Def_Err_Type", "filterOptions is a list of 1 to 10 { field, source, valueField, labelField }.")); continue; }
@@ -230,7 +242,7 @@ public sealed class PageDefinitionKind : IDefinitionKind
                                 if (ch["series"] is not JsonArray sa || sa.Count == 0 || sa.Any(x => !(x is JsonObject xo && xo["field"] is JsonValue xf && xf.GetValueKind() == JsonValueKind.String))) errors.Add(new(at + "/bindings/chart/series", "required", "Def_Err_Required", "series is a list of { field, name, color }."));
                                 continue;
                             }
-                            if (bname != "record") { errors.Add(new(at + "/bindings/" + bname, "unknown-property", "Def_Err_UnknownProperty", $"'{bname}' is not a binding (record, chart, matrix, steps, filterOptions, navItems)." )); continue; }
+                            if (bname != "record") { errors.Add(new(at + "/bindings/" + bname, "unknown-property", "Def_Err_UnknownProperty", $"'{bname}' is not a binding (record, chart, matrix, steps, filterOptions, navItems, threadItems)." )); continue; }
                             if (bnode is not JsonObject rec) { errors.Add(new(at + "/bindings/record", "wrong-type", "Def_Err_Type", "record is an object (source, idField, id).")); continue; }
                             var src = rec["source"] is JsonValue sv && sv.GetValueKind() == JsonValueKind.String ? (string?)sv : null;
                             if (src is null || !System.Text.RegularExpressions.Regex.IsMatch(src, "^/d/[a-z0-9][a-z0-9._-]*([?].*)?$")) errors.Add(new(at + "/bindings/record/source", "invalid", "Def_Err_Binding", "source is /d/{key} of a grid data source."));
@@ -244,7 +256,7 @@ public sealed class PageDefinitionKind : IDefinitionKind
 
                 var options = inst["options"] ?? new JsonObject();
                 if (options is not JsonObject) { errors.Add(new(at + "/options", "wrong-type", "Def_Err_Type", "The options are an object.")); continue; }
-                var supplied = new List<string>(); if (inst["bindings"] is JsonObject bnds) { if (bnds.ContainsKey("steps")) supplied.Add("steps"); if (bnds.ContainsKey("navItems")) supplied.Add("items"); if (bnds.ContainsKey("matrix")) { supplied.Add("rows"); supplied.Add("columns"); } }
+                var supplied = new List<string>(); if (inst["bindings"] is JsonObject bnds) { if (bnds.ContainsKey("steps")) supplied.Add("steps"); if (bnds.ContainsKey("navItems")) supplied.Add("items"); if (bnds.ContainsKey("threadItems")) supplied.Add("comments"); if (bnds.ContainsKey("matrix")) { supplied.Add("rows"); supplied.Add("columns"); } }
                 foreach (var e in _catalog.Validate(component, options.ToJsonString(), supplied).Errors)
                     errors.Add(new(at + "/options" + e.Pointer, e.Code, e.MessageKey, e.Message));
             }

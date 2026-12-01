@@ -44,6 +44,8 @@ public sealed record GridRowAction
     public string? ShowWhen { get; init; }
     /// <summary>A Bootstrap icon class (<c>bi-pencil</c>): the action is drawn as a compact icon button with the label as its tooltip. Empty: the icon of the action key (edit, view, delete, ...), or the text.</summary>
     public string? Icon { get; init; }
+    /// <summary>SCRUM-845: more values a <c>post</c> action sends with the id, by field name (e.g. <c>{ "letterId": "{raw.letterId}", "letterRecipientId": "{id}" }</c>); <c>{id}</c> and <c>{raw.field}</c> are values of the row.</summary>
+    public IReadOnlyDictionary<string, string> Values { get; init; } = new Dictionary<string, string>();
 }
 
 public sealed record GridBulkAction

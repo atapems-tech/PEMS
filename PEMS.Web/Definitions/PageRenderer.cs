@@ -246,6 +246,10 @@ public sealed class PageRenderer(IPemsComponentRenderer renderer, ComponentManif
             {
                 if (!await ApplyNavItemsAsync(navSource, options, request, appKey, id, problems, ct)) return;   // not allowed or invalid: the part is hidden
             }
+            if (instance["bindings"] is JsonObject threadBindings && threadBindings["threadItems"] is JsonObject threadSource)
+            {
+                if (!await ApplyThreadItemsAsync(threadSource, options, request, appKey, id, problems, ct)) return;   // not allowed or invalid: the part is hidden
+            }
             if (instance["bindings"] is JsonObject matrixBindings && matrixBindings["matrix"] is JsonObject matrix)
             {
                 if (!await ApplyMatrixAsync(matrix, options, request, appKey, id, problems, ct)) return;   // not allowed or invalid: the part is hidden
@@ -385,6 +389,60 @@ public sealed class PageRenderer(IPemsComponentRenderer renderer, ComponentManif
             list.Add(item);
         }
         options["items"] = list;
+        return true;
+    }
+
+    /// <summary>
+    /// SCRUM-845: the comments of a thread (comments-thread) from the rows of a grid data source:
+    /// <c>{ "source": "/d/key?f.id={{params.id|url}}", "authorField": "sender", "textField": "text", "whenField": "date", "statusField": "kind", "toneField": "tone", "href": "/p/x?id={id}", "actionLabel": { "en": "Open", "fa": "باز کردن" } }</c>;
+    /// at most 100 rows through the same resolve and authorize steps as the grid; the text is shown as plain text. <c>{field}</c> in href is replaced by the url-encoded value of the row.
+    /// </summary>
+    private async Task<bool> ApplyThreadItemsAsync(JsonObject thread, JsonObject options, PipelineRequest request, string appKey, string id, List<string> problems, CancellationToken ct)
+    {
+        if (data is null) { problems.Add($"Instance \"{id}\": the thread cannot be read here."); return false; }
+        var source = RuntimeValues.Substitute(thread["source"]?.DeepClone(), request) is JsonValue sv0 && sv0.GetValueKind() == JsonValueKind.String ? (string?)sv0 : null;
+        var sourceQuery = "";
+        if (source is not null && source.IndexOf('?') is var qi and >= 0) { sourceQuery = source[(qi + 1)..]; source = source[..qi]; }
+        var key = source is not null && System.Text.RegularExpressions.Regex.Match(source, "^/d/([a-z0-9][a-z0-9._-]*)$") is { Success: true } m ? m.Groups[1].Value : null;
+        var authorField = (string?)thread["authorField"];
+        var textField = (string?)thread["textField"];
+        var whenField = (string?)thread["whenField"];
+        if (key is null || string.IsNullOrWhiteSpace(authorField) || string.IsNullOrWhiteSpace(textField) || string.IsNullOrWhiteSpace(whenField)) { problems.Add($"Instance \"{id}\": the threadItems binding needs a /d/ source, an authorField, a textField and a whenField."); return false; }
+        var statusField = (string?)thread["statusField"];
+        var toneField = (string?)thread["toneField"];
+        var href = (string?)thread["href"];
+        var actionLabel = thread["actionLabel"] switch
+        {
+            JsonObject t => (string?)t[request.Culture] ?? (string?)t["en"],
+            JsonValue t when t.GetValueKind() == JsonValueKind.String => (string?)t,
+            _ => null
+        };
+        var query = new List<KeyValuePair<string, string?>> { new("page", "1"), new("pageSize", "100") };
+        var extra = System.Web.HttpUtility.ParseQueryString(sourceQuery);
+        foreach (var name in extra.AllKeys.Where(n => n is not null && n.StartsWith("f.", StringComparison.Ordinal))) if (!string.IsNullOrEmpty(extra[name])) query.Add(new(name!, extra[name]));
+        var result = await data.QueryAsync(key, query, request.Culture, request.Roles, request.UserName, appKey, ct);
+        switch (result.Status)
+        {
+            case DataStatus.Forbidden: problems.Add($"Instance \"{id}\": the thread is not allowed for this user."); return false;
+            case DataStatus.NotFound: problems.Add($"Instance \"{id}\": the thread source \"{key}\" does not exist."); return false;
+            case DataStatus.Invalid: problems.Add($"Instance \"{id}\": the thread request is invalid: {result.Error}"); return false;
+        }
+        string Cell(JsonObject row, string field) => row[field] is JsonValue v ? (v.GetValueKind() == JsonValueKind.String ? (string?)v ?? "" : v.ToJsonString().Trim('"')) : "";
+        var list = new JsonArray();
+        foreach (var row in (result.Items ?? []).Select(i => JsonSerializer.SerializeToNode(i) as JsonObject).Where(r => r is not null).Cast<JsonObject>())
+        {
+            var comment = new JsonObject { ["author"] = Cell(row, authorField), ["text"] = Cell(row, textField) };
+            if (DateTime.TryParse(Cell(row, whenField), CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out var when)) comment["when"] = when.ToString("yyyy-MM-dd'T'HH:mm:ss", CultureInfo.InvariantCulture) + "Z";   // the manifest wants a date-time with a zone; the clock value is kept as it is (the thread shows it unchanged)
+            if (!string.IsNullOrWhiteSpace(statusField) && Cell(row, statusField) is { Length: > 0 } status) comment["status"] = status;
+            if (!string.IsNullOrWhiteSpace(toneField) && Cell(row, toneField) is "success" or "danger" or "warning" or "info" or "neutral") comment["statusTone"] = Cell(row, toneField);
+            if (!string.IsNullOrWhiteSpace(href) && !string.IsNullOrWhiteSpace(actionLabel))
+            {
+                comment["actionUrl"] = System.Text.RegularExpressions.Regex.Replace(href, @"\{([A-Za-z_][A-Za-z0-9_]*)\}", mm => Uri.EscapeDataString(Cell(row, mm.Groups[1].Value)));
+                comment["actionLabel"] = actionLabel;
+            }
+            list.Add(comment);
+        }
+        options["comments"] = list;
         return true;
     }
 

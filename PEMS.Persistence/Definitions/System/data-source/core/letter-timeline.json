@@ -18,7 +18,9 @@
       "model": "LetterDetail",
       "action": "Timeline",
       "args": {
-        "id": "param:id"
+        "id": "param:id",
+        "role": "param:role",
+        "order": "param:order"
       }
     }
   }
