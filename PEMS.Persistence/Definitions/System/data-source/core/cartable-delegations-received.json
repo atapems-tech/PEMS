@@ -1,0 +1,23 @@
+{
+  "kind": "data-source",
+  "key": "cartable-delegations-received",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Delegations to me",
+    "fa": "تفویض‌های دریافتی"
+  },
+  "description": {
+    "en": "Delegations to me (SCRUM-845)",
+    "fa": "تفویض‌های دریافتی"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "operation",
+    "parameters": {
+      "model": "Cartable",
+      "action": "Delegations",
+      "path": "Received"
+    }
+  }
+}

@@ -28,6 +28,7 @@
     "success": {
       "en": "Saved.",
       "fa": "ذخیره شد."
-    }
+    },
+    "redirect": "/p/letter-contact-groups"
   }
 }

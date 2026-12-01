@@ -1,0 +1,218 @@
+{
+  "kind": "form",
+  "key": "cartable-rule-edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Routing rule",
+    "fa": "قانون مسیریابی"
+  },
+  "description": {
+    "en": "Add or edit a routing rule of my cartable (SCRUM-845)",
+    "fa": "افزودن یا ویرایش قانون مسیریابی کارتابل"
+  },
+  "payload": {
+    "id": "cartable-rule-edit",
+    "title": {
+      "en": "Routing rule",
+      "fa": "قانون مسیریابی"
+    },
+    "submitLabel": {
+      "en": "Save",
+      "fa": "ذخیره"
+    },
+    "actionKey": "cartable-rule-save",
+    "columns": 2,
+    "permission": "Correspondence.View",
+    "load": {
+      "model": "Cartable",
+      "action": "Rule"
+    },
+    "fields": [
+      {
+        "name": "letterRoutingRuleId",
+        "label": {
+          "en": "Rule",
+          "fa": "قانون"
+        },
+        "kind": "number",
+        "hidden": true
+      },
+      {
+        "name": "name",
+        "label": {
+          "en": "Rule name",
+          "fa": "نام قانون"
+        },
+        "kind": "text",
+        "required": true,
+        "messages": {
+          "required": {
+            "en": "This field is required.",
+            "fa": "این فیلد الزامی است."
+          }
+        },
+        "maxLength": 120
+      },
+      {
+        "name": "sortOrder",
+        "label": {
+          "en": "Order",
+          "fa": "ترتیب"
+        },
+        "kind": "number",
+        "default": "0"
+      },
+      {
+        "name": "isActive",
+        "label": {
+          "en": "Active",
+          "fa": "فعال"
+        },
+        "kind": "switch",
+        "default": "true"
+      },
+      {
+        "name": "matchLetterType",
+        "label": {
+          "en": "When the letter type is",
+          "fa": "اگر نوع نامه"
+        },
+        "kind": "select",
+        "options": [
+          {
+            "value": "Incoming",
+            "label": {
+              "en": "Incoming",
+              "fa": "وارده"
+            }
+          },
+          {
+            "value": "Outgoing",
+            "label": {
+              "en": "Outgoing",
+              "fa": "صادره"
+            }
+          },
+          {
+            "value": "Internal",
+            "label": {
+              "en": "Internal",
+              "fa": "داخلی"
+            }
+          }
+        ]
+      },
+      {
+        "name": "matchPriority",
+        "label": {
+          "en": "When the priority is",
+          "fa": "اگر اولویت"
+        },
+        "kind": "select",
+        "options": [
+          {
+            "value": "Urgent",
+            "label": {
+              "en": "Urgent",
+              "fa": "فوری"
+            }
+          },
+          {
+            "value": "High",
+            "label": {
+              "en": "High",
+              "fa": "بالا"
+            }
+          },
+          {
+            "value": "Normal",
+            "label": {
+              "en": "Normal",
+              "fa": "عادی"
+            }
+          },
+          {
+            "value": "Low",
+            "label": {
+              "en": "Low",
+              "fa": "پایین"
+            }
+          }
+        ]
+      },
+      {
+        "name": "matchProjectId",
+        "label": {
+          "en": "When the project is",
+          "fa": "اگر پروژه"
+        },
+        "kind": "select",
+        "optionsFrom": "letter-compose-projects-opts"
+      },
+      {
+        "name": "matchDisciplineId",
+        "label": {
+          "en": "When the discipline is",
+          "fa": "اگر دیسیپلین"
+        },
+        "kind": "select",
+        "optionsFrom": "letter-compose-disciplines-opts"
+      },
+      {
+        "name": "matchSenderContains",
+        "label": {
+          "en": "When the sender contains",
+          "fa": "اگر فرستنده شامل"
+        },
+        "kind": "text",
+        "maxLength": 120
+      },
+      {
+        "name": "matchSubjectContains",
+        "label": {
+          "en": "When the subject contains",
+          "fa": "اگر موضوع شامل"
+        },
+        "kind": "text",
+        "maxLength": 120
+      },
+      {
+        "name": "applyTagId",
+        "label": {
+          "en": "Then add the tag",
+          "fa": "آنگاه برچسب بزن"
+        },
+        "kind": "select",
+        "optionsFrom": "cartable-tag-options"
+      },
+      {
+        "name": "starLetter",
+        "label": {
+          "en": "Then star the letter",
+          "fa": "آنگاه ستاره بزن"
+        },
+        "kind": "switch"
+      },
+      {
+        "name": "referToEmployeeId",
+        "label": {
+          "en": "Then refer to (my subordinates only)",
+          "fa": "آنگاه ارجاع به (فقط زیردستان)"
+        },
+        "kind": "select",
+        "optionsFrom": "letter-compose-employees-opts"
+      },
+      {
+        "name": "referInstruction",
+        "label": {
+          "en": "Referral instruction",
+          "fa": "دستور ارجاع"
+        },
+        "kind": "textArea",
+        "span": 2,
+        "maxLength": 500
+      }
+    ]
+  }
+}

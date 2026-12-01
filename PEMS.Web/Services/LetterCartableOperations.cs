@@ -91,6 +91,9 @@ public sealed class LetterCartableOperations(ILetterTagTreeService tags, ILetter
         return new CartableRulesAnswer(await rules.GetAsync(UserId), new CartableRuleLookups(projects, disciplines));
     }
 
+    public async Task<List<LetterRoutingRuleDto>> RuleAsync(int id)
+        => (await rules.GetAsync(UserId)).Where(r => r.LetterRoutingRuleId == id).ToList();
+
     public Task<List<LetterContactDto>> ContactsAsync(string? q = null) => contacts.SearchAsync(q);
 
     public async Task<List<LetterContactGroupDto>> GroupsAsync() => await contacts.GetGroupsAsync(UserId, await CanApproveAsync());

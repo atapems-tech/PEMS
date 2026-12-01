@@ -1,0 +1,75 @@
+{
+  "kind": "form",
+  "key": "cartable-group-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Contact group",
+    "fa": "گروه مخاطبین"
+  },
+  "description": {
+    "en": "Add a contact group for addressing letters (SCRUM-845)",
+    "fa": "افزودن گروه مخاطبین برای نشانی‌دهی نامه"
+  },
+  "payload": {
+    "id": "cartable-group-create",
+    "title": {
+      "en": "Contact group",
+      "fa": "گروه مخاطبین"
+    },
+    "submitLabel": {
+      "en": "Save",
+      "fa": "ذخیره"
+    },
+    "actionKey": "cartable-group-save",
+    "columns": 2,
+    "permission": "Correspondence.View",
+    "fields": [
+      {
+        "name": "name",
+        "label": {
+          "en": "Group name",
+          "fa": "نام گروه"
+        },
+        "kind": "text",
+        "required": true,
+        "messages": {
+          "required": {
+            "en": "This field is required.",
+            "fa": "این فیلد الزامی است."
+          }
+        },
+        "maxLength": 120
+      },
+      {
+        "name": "personal",
+        "label": {
+          "en": "Personal group (only for me); off: organizational, needs the approve permission",
+          "fa": "گروه شخصی (فقط برای من)؛ خاموش: سازمانی، نیازمند مجوز تأیید"
+        },
+        "kind": "switch",
+        "default": "true"
+      },
+      {
+        "name": "employeeIds",
+        "label": {
+          "en": "Employees",
+          "fa": "کارکنان"
+        },
+        "kind": "multiSelect",
+        "optionsFrom": "letter-compose-employees-opts",
+        "span": 2
+      },
+      {
+        "name": "partyIds",
+        "label": {
+          "en": "External parties",
+          "fa": "طرف‌های خارجی"
+        },
+        "kind": "multiSelect",
+        "optionsFrom": "letter-compose-parties-opts",
+        "span": 2
+      }
+    ]
+  }
+}

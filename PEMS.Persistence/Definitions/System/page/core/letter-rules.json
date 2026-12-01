@@ -1,0 +1,286 @@
+{
+  "kind": "page",
+  "key": "letter-rules",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Routing rules",
+    "fa": "قوانین مسیریابی"
+  },
+  "description": {
+    "en": "Rules that tag, star or refer the letters arriving in my cartable (SCRUM-845)",
+    "fa": "قوانینی که نامه‌های رسیده را برچسب، ستاره یا ارجاع می‌دهند"
+  },
+  "payload": {
+    "layout": "mailbox-page",
+    "route": "letter-rules",
+    "regions": {
+      "side": [
+        {
+          "id": "back",
+          "component": "content-blocks",
+          "options": {
+            "id": "back",
+            "blocks": [
+              {
+                "type": "link",
+                "href": "/p/letters",
+                "text": {
+                  "en": "Back to correspondence",
+                  "fa": "بازگشت به مکاتبات"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "settings",
+          "component": "side-panel-nav",
+          "options": {
+            "label": {
+              "en": "Cartable settings",
+              "fa": "تنظیمات کارتابل"
+            },
+            "current": "rules",
+            "items": [
+              {
+                "label": {
+                  "en": "Tags",
+                  "fa": "برچسب‌ها"
+                },
+                "href": "/p/letter-tags",
+                "key": "tags"
+              },
+              {
+                "label": {
+                  "en": "Delegation",
+                  "fa": "تفویض"
+                },
+                "href": "/p/letter-delegations",
+                "key": "delegation"
+              },
+              {
+                "label": {
+                  "en": "Routing rules",
+                  "fa": "قوانین مسیریابی"
+                },
+                "href": "/p/letter-rules",
+                "key": "rules"
+              },
+              {
+                "label": {
+                  "en": "Contact groups",
+                  "fa": "گروه‌های مخاطبین"
+                },
+                "href": "/p/letter-contact-groups",
+                "key": "contacts"
+              },
+              {
+                "label": {
+                  "en": "Reminders",
+                  "fa": "یادآورها"
+                },
+                "href": "/p/letter-reminders",
+                "key": "reminders"
+              }
+            ]
+          }
+        }
+      ],
+      "content": [
+        {
+          "id": "new",
+          "component": "content-blocks",
+          "options": {
+            "id": "new",
+            "blocks": [
+              {
+                "type": "link",
+                "href": "/f/cartable-rule-edit",
+                "text": {
+                  "en": "New rule",
+                  "fa": "قانون جدید"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "rules",
+          "component": "data-grid",
+          "options": {
+            "id": "rules",
+            "url": "/d/cartable-rule-list",
+            "idField": "letterRoutingRuleId",
+            "pageSize": 100,
+            "height": 520,
+            "columns": [
+              {
+                "key": "name",
+                "width": 180,
+                "header": {
+                  "en": "Rule",
+                  "fa": "قانون"
+                }
+              },
+              {
+                "key": "isActive",
+                "width": 70,
+                "header": {
+                  "en": "Active",
+                  "fa": "فعال"
+                },
+                "type": "bool"
+              },
+              {
+                "key": "sortOrder",
+                "width": 70,
+                "header": {
+                  "en": "Order",
+                  "fa": "ترتیب"
+                },
+                "type": "number"
+              },
+              {
+                "key": "matchLetterType",
+                "width": 90,
+                "header": {
+                  "en": "Type",
+                  "fa": "نوع"
+                }
+              },
+              {
+                "key": "matchPriority",
+                "width": 90,
+                "header": {
+                  "en": "Priority",
+                  "fa": "اولویت"
+                }
+              },
+              {
+                "key": "matchSenderContains",
+                "width": 140,
+                "header": {
+                  "en": "Sender contains",
+                  "fa": "فرستنده شامل"
+                }
+              },
+              {
+                "key": "matchSubjectContains",
+                "width": 140,
+                "header": {
+                  "en": "Subject contains",
+                  "fa": "موضوع شامل"
+                }
+              },
+              {
+                "key": "applyTagName",
+                "width": 110,
+                "header": {
+                  "en": "Tag",
+                  "fa": "برچسب"
+                }
+              },
+              {
+                "key": "starLetter",
+                "width": 60,
+                "header": {
+                  "en": "Star",
+                  "fa": "ستاره"
+                },
+                "type": "bool"
+              },
+              {
+                "key": "referToName",
+                "width": 140,
+                "header": {
+                  "en": "Refer to",
+                  "fa": "ارجاع به"
+                }
+              },
+              {
+                "key": "matchCount",
+                "width": 80,
+                "header": {
+                  "en": "Matches",
+                  "fa": "تطبیق"
+                },
+                "type": "number"
+              },
+              {
+                "key": "lastMatchedDate",
+                "width": 140,
+                "header": {
+                  "en": "Last match",
+                  "fa": "آخرین تطبیق"
+                },
+                "type": "datetime"
+              },
+              {
+                "key": "_actions",
+                "type": "actions",
+                "width": 200,
+                "sortable": false,
+                "filterable": false,
+                "header": {
+                  "en": "Actions",
+                  "fa": "عملیات"
+                },
+                "actions": [
+                  {
+                    "key": "edit",
+                    "url": "/f/cartable-rule-edit/{id}",
+                    "method": "get",
+                    "icon": "bi-pencil",
+                    "label": {
+                      "en": "Edit",
+                      "fa": "ویرایش"
+                    }
+                  },
+                  {
+                    "key": "enable",
+                    "url": "/a/cartable-rule-enable",
+                    "method": "post",
+                    "icon": "bi-toggle-off",
+                    "label": {
+                      "en": "Switch on",
+                      "fa": "فعال کن"
+                    },
+                    "showWhen": "row.isActive == false"
+                  },
+                  {
+                    "key": "disable",
+                    "url": "/a/cartable-rule-disable",
+                    "method": "post",
+                    "icon": "bi-toggle-on",
+                    "label": {
+                      "en": "Switch off",
+                      "fa": "غیرفعال کن"
+                    },
+                    "showWhen": "row.isActive == true"
+                  },
+                  {
+                    "key": "delete",
+                    "url": "/a/cartable-rule-delete",
+                    "method": "post",
+                    "icon": "bi-trash",
+                    "label": {
+                      "en": "Delete",
+                      "fa": "حذف"
+                    },
+                    "tone": "danger",
+                    "confirm": {
+                      "en": "Delete this rule?",
+                      "fa": "این قانون حذف شود؟"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "permission": "Correspondence.View"
+  }
+}

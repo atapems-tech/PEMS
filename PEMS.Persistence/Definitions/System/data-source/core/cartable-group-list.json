@@ -1,0 +1,22 @@
+{
+  "kind": "data-source",
+  "key": "cartable-group-list",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Contact groups",
+    "fa": "گروه‌های مخاطبین"
+  },
+  "description": {
+    "en": "Contact groups (SCRUM-845)",
+    "fa": "گروه‌های مخاطبین"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "operation",
+    "parameters": {
+      "model": "Cartable",
+      "action": "Groups"
+    }
+  }
+}

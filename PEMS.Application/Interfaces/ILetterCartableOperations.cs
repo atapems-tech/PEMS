@@ -73,6 +73,10 @@ public interface ILetterCartableOperations
     [PEMS.Application.Common.PemsOperation("Cartable", "Rules")]
     Task<CartableRulesAnswer> RulesAsync();
 
+    /// <summary>SCRUM-845: one routing rule of the signed-in user, for the rule form (field names of the save action); none when it is not the user's.</summary>
+    [PEMS.Application.Common.PemsOperation("Cartable", "Rule")]
+    Task<List<LetterRoutingRuleDto>> RuleAsync(int id);
+
     [PEMS.Application.Common.PemsOperation("Cartable", "Contacts")]
     Task<List<LetterContactDto>> ContactsAsync(string? q = null);
 

@@ -1,0 +1,23 @@
+{
+  "kind": "data-source",
+  "key": "cartable-delegations-given",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Delegations I gave",
+    "fa": "تفویض‌های من"
+  },
+  "description": {
+    "en": "Delegations I gave (SCRUM-845)",
+    "fa": "تفویض‌های من"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "operation",
+    "parameters": {
+      "model": "Cartable",
+      "action": "Delegations",
+      "path": "Given"
+    }
+  }
+}
