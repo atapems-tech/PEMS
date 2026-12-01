@@ -13,6 +13,12 @@ public interface IReliabilityRegisterOperations
     [PEMS.Application.Common.PemsOperation("Equipment", "AssignFoundation", "Equipment.Edit")]
     Task<(bool Success, string? Error)> AssignFoundationAsync(int equipmentId, int? functionalLocationId = null, int? parentEquipmentId = null, DateTime? installationDate = null);
 
+    [PEMS.Application.Common.PemsOperation("Equipment", "UpdateDetails", "Equipment.Edit")]
+    Task<(bool Success, string? Error)> UpdateDetailsAsync(
+        int equipmentId, string tagNumber, string name, string equipmentType, int projectId, int disciplineId,
+        string? manufacturer = null, string? model = null, string? status = null, string? area = null, string? pidNumber = null,
+        int? functionalLocationId = null, int? parentEquipmentId = null, DateTime? installationDate = null, string? description = null);
+
     [PEMS.Application.Common.PemsOperation("Relationship", "ConfirmSuggestedLink", "Relationship.Approve")]
     Task<(bool Success, string? Error)> ConfirmSuggestedLinkAsync(int equipmentId, string targetType, int targetId, bool force = false);
 }

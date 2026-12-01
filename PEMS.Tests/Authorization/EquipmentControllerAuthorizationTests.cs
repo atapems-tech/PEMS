@@ -48,6 +48,12 @@ public class EquipmentControllerAuthorizationTests
             AssignFoundationCalled = true;
             return Task.FromResult<(bool, string?)>((true, null));
         }
+
+        public Task<(bool Success, string? Error)> UpdateDetailsAsync(
+            int equipmentId, string tagNumber, string name, string equipmentType, int projectId, int disciplineId,
+            string? manufacturer, string? model, string? status, string? area, string? pidNumber,
+            int? functionalLocationId, int? parentEquipmentId, DateTime? installationDate, string? description, string? currentUserName)
+            => Task.FromResult<(bool, string?)>((true, null));
     }
 
 

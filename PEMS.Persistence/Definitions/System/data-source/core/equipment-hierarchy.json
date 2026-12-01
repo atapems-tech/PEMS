@@ -1,0 +1,25 @@
+{
+  "kind": "data-source",
+  "key": "equipment-hierarchy",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Equipment hierarchy tree",
+    "fa": "ساختار درختی تجهیزات"
+  },
+  "description": {
+    "en": "Returns the full parent-child equipment hierarchy tree containing the given equipment.",
+    "fa": "نمایش درخت کامل والد و فرزندان تجهیز."
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "operation",
+    "parameters": {
+      "model": "EquipmentPage",
+      "action": "Hierarchy",
+      "args": {
+        "id": "param:id"
+      }
+    }
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "kind": "data-source",
+  "key": "equipment-by-location",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Equipments in functional location",
+    "fa": "تجهیزات محل عملکردی"
+  },
+  "description": {
+    "en": "Lists all active equipments assigned to a functional location.",
+    "fa": "فهرست همه تجهیزات فعال در یک محل عملکردی."
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "operation",
+    "parameters": {
+      "model": "EquipmentPage",
+      "action": "ByFunctionalLocation",
+      "args": {
+        "functionalLocationId": "param:functionalLocationId"
+      }
+    }
+  }
+}

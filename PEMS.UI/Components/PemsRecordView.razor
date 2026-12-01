@@ -50,7 +50,7 @@ else
                     <div class="pems-ws-actions">
                         @foreach (var act in hero.Actions)
                         {
-                            <a href="@Merge(act.Href)" class="@(act.Primary ? "pems-ws-btn pems-ws-btn--primary" : "pems-ws-btn")">
+                            <a href="@Merge(act.Href)" class="@(act.Primary ? "pems-ws-btn pems-ws-btn--primary" : "pems-ws-btn")" data-pems-modal="@(act.Modal ? "1" : null)">
                                 @if (!string.IsNullOrWhiteSpace(act.Icon)) { <i class="bi @act.Icon" aria-hidden="true"></i> }
                                 @Locale.Text(act.Label)
                             </a>
@@ -205,7 +205,8 @@ else
                 b.OpenElement(0, "a");
                 b.AddAttribute(1, "href", href);
                 b.AddAttribute(2, "class", "pems-ws-link");
-                b.AddContent(3, Show(f, raw));
+                if (f.Modal) b.AddAttribute(3, "data-pems-modal", "1");
+                b.AddContent(4, Show(f, raw));
                 b.CloseElement();
                 return;
             }

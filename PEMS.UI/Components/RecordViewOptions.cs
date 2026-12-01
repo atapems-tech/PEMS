@@ -21,6 +21,8 @@ public sealed record RecordField
     public string? Template { get; init; }
     /// <summary>Optional link template (e.g. <c>/p/equipment-passport?id={{parentEquipmentId}}</c>); when its merged value is non-empty, renders the field value as a link.</summary>
     public string? HrefTemplate { get; init; }
+    /// <summary>When true and <see cref="HrefTemplate"/> is set, opens the link inside the shared modal dialog instead of full-page navigation.</summary>
+    public bool Modal { get; init; }
     /// <summary>For <c>type: "chips"</c> (JSON array value): property name used as chip text (e.g. <c>tagNumber</c>).</summary>
     public string? ItemLabelKey { get; init; }
     /// <summary>For <c>type: "chips"</c>: optional link template per item (e.g. <c>/p/equipment-passport?id={{equipmentId}}</c>).</summary>
@@ -42,6 +44,7 @@ public sealed record RecordHeroAction
     public required string Href { get; init; }
     public string? Icon { get; init; }
     public bool Primary { get; init; }
+    public bool Modal { get; init; }
 }
 
 public sealed record RecordHeroChip
