@@ -63,6 +63,9 @@
           ],
           "additionalProperties": false
         }
+      },
+      "hideZero": {
+        "type": "boolean"
       }
     },
     "required": [

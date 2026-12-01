@@ -166,4 +166,6 @@ public sealed record SidePanelNavOptions
 {
     public required TranslatableText Label { get; init; }
     public required IReadOnlyList<NavItem> Items { get; init; }
+    /// <summary>SCRUM-845: a count of 0 is not shown (a mailbox shows only the folders that hold something); default false keeps every count.</summary>
+    public bool HideZero { get; init; }
 }
