@@ -115,6 +115,14 @@
               },
               {
                 "type": "link",
+                "href": "/p/letter-tags",
+                "text": {
+                  "en": "Manage tags",
+                  "fa": "مدیریت برچسب‌ها"
+                }
+              },
+              {
+                "type": "link",
                 "href": "/p/letter-templates",
                 "text": {
                   "en": "Templates",
@@ -306,6 +314,15 @@
                 ]
               },
               {
+                "name": "tagId",
+                "label": {
+                  "en": "Tag",
+                  "fa": "برچسب"
+                },
+                "kind": "select",
+                "value": "{{params.tagId}}"
+              },
+              {
                 "name": "projectId",
                 "label": {
                   "en": "Project",
@@ -381,6 +398,12 @@
           },
           "bindings": {
             "filterOptions": [
+              {
+                "field": "tagId",
+                "source": "/d/cartable-tag-list",
+                "valueField": "tagId",
+                "labelField": "name"
+              },
               {
                 "field": "projectId",
                 "source": "/d/letter-projects",

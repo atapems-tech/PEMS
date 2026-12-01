@@ -1,0 +1,24 @@
+{
+  "kind": "data-source",
+  "key": "cartable-tag-options",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Parent tag options",
+    "fa": "گزینه‌های برچسب والد"
+  },
+  "description": {
+    "en": "Tags the user can see, as options for a parent tag (SCRUM-845)",
+    "fa": "برچسب‌های قابل‌دیدن، به‌عنوان گزینه‌ی برچسب والد"
+  },
+  "payload": {
+    "kind": "provider",
+    "provider": "operation-options",
+    "parameters": {
+      "model": "Cartable",
+      "action": "Tags",
+      "value": "tagId",
+      "label": "name"
+    }
+  }
+}

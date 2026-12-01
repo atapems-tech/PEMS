@@ -18,7 +18,7 @@
       "model": "Cartable",
       "action": "SaveTag",
       "args": {
-        "tagId": "field:tagId",
+        "tagId": "field:id",
         "name": "field:name",
         "color": "field:color",
         "parentTagId": "field:parentTagId",
@@ -29,6 +29,7 @@
     "success": {
       "en": "Saved.",
       "fa": "ذخیره شد."
-    }
+    },
+    "redirect": "/p/letter-tags"
   }
 }

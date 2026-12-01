@@ -1,0 +1,144 @@
+{
+  "kind": "form",
+  "key": "cartable-tag-edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Tag",
+    "fa": "برچسب"
+  },
+  "description": {
+    "en": "Add or edit a correspondence tag (SCRUM-845)",
+    "fa": "افزودن یا ویرایش برچسب مکاتبات"
+  },
+  "payload": {
+    "id": "cartable-tag-edit",
+    "title": {
+      "en": "Tag",
+      "fa": "برچسب"
+    },
+    "submitLabel": {
+      "en": "Save",
+      "fa": "ذخیره"
+    },
+    "actionKey": "cartable-tag-save",
+    "columns": 2,
+    "permission": "Correspondence.View",
+    "load": {
+      "model": "Cartable",
+      "action": "Tag"
+    },
+    "fields": [
+      {
+        "name": "name",
+        "label": {
+          "en": "Tag name",
+          "fa": "نام برچسب"
+        },
+        "kind": "text",
+        "required": true,
+        "messages": {
+          "required": {
+            "en": "This field is required.",
+            "fa": "این فیلد الزامی است."
+          }
+        },
+        "maxLength": 100
+      },
+      {
+        "name": "parentTagId",
+        "label": {
+          "en": "Parent tag",
+          "fa": "برچسب والد"
+        },
+        "kind": "select",
+        "optionsFrom": "cartable-tag-options"
+      },
+      {
+        "name": "color",
+        "label": {
+          "en": "Colour",
+          "fa": "رنگ"
+        },
+        "kind": "select",
+        "required": true,
+        "messages": {
+          "required": {
+            "en": "This field is required.",
+            "fa": "این فیلد الزامی است."
+          }
+        },
+        "default": "secondary",
+        "options": [
+          {
+            "value": "primary",
+            "label": {
+              "en": "Blue",
+              "fa": "آبی"
+            }
+          },
+          {
+            "value": "secondary",
+            "label": {
+              "en": "Grey",
+              "fa": "خاکستری"
+            }
+          },
+          {
+            "value": "success",
+            "label": {
+              "en": "Green",
+              "fa": "سبز"
+            }
+          },
+          {
+            "value": "danger",
+            "label": {
+              "en": "Red",
+              "fa": "قرمز"
+            }
+          },
+          {
+            "value": "warning",
+            "label": {
+              "en": "Yellow",
+              "fa": "زرد"
+            }
+          },
+          {
+            "value": "info",
+            "label": {
+              "en": "Cyan",
+              "fa": "فیروزه‌ای"
+            }
+          },
+          {
+            "value": "dark",
+            "label": {
+              "en": "Black",
+              "fa": "مشکی"
+            }
+          }
+        ]
+      },
+      {
+        "name": "sortOrder",
+        "label": {
+          "en": "Order",
+          "fa": "ترتیب"
+        },
+        "kind": "number",
+        "default": "0"
+      },
+      {
+        "name": "personal",
+        "label": {
+          "en": "Personal tag (only for me); off: organizational, needs the approve permission",
+          "fa": "برچسب شخصی (فقط برای من)؛ خاموش: سازمانی، نیازمند مجوز تأیید"
+        },
+        "kind": "switch",
+        "default": "true"
+      }
+    ]
+  }
+}

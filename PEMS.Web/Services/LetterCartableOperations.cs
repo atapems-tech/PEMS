@@ -69,6 +69,9 @@ public sealed class LetterCartableOperations(ILetterTagTreeService tags, ILetter
 
     public Task<PEMS.Application.Common.LetterUserSettingsRules.Settings> SettingsAsync() => settings.GetAsync(UserId);
 
+    public async Task<List<CartableTagRow>> TagAsync(int id)
+        => (await TagsAsync()).Where(t => t.TagId == id && t.CanEdit).Select(t => new CartableTagRow(t.TagId, t.TagId, t.Name, t.Color, t.ParentTagId, t.IsPersonal, t.SortOrder)).ToList();
+
     public async Task<List<LetterTagNodeDto>> TagsAsync()
     {
         var approve = await CanApproveAsync();
