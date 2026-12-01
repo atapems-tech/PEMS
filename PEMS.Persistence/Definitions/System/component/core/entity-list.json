@@ -159,6 +159,10 @@
       "filtersResetUrl": {
         "type": "string",
         "description": "The page without a query, for the reset button of the filter bar"
+      },
+      "emphasisField": {
+        "type": "string",
+        "description": "A row property; rows where it is true are drawn with emphasis (bold), e.g. unread"
       }
     },
     "regions": {
@@ -189,7 +193,8 @@
             "pageSize": "${pageSize}",
             "rowHeight": "${rowHeight}",
             "height": "${height}",
-            "bulkActions": "${bulkActions}"
+            "bulkActions": "${bulkActions}",
+            "emphasisField": "${emphasisField}"
           }
         }
       ],

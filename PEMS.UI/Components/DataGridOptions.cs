@@ -5,7 +5,7 @@ namespace PEMS.UI.Components;
 // SCRUM-54 (#32): the enterprise data grid. The page (or a page definition) says which columns, which endpoint and which texts; the grid reads the rows from the endpoint one page at a
 // time, shows only the rows in view (100,000 rows stay smooth), and offers sort, column filters, a column picker, pinning, density, selection with bulk actions, export and saved views.
 
-/// <summary>One column of the grid. <see cref="Type"/> is text, number, date, datetime, bool or badge; <see cref="Pinned"/> is start or end (the side follows the reading direction).</summary>
+/// <summary>One column of the grid. <see cref="Type"/> is text, number, date, datetime, bool, badge or icon; <see cref="Pinned"/> is start or end (the side follows the reading direction).</summary>
 public sealed record GridColumn
 {
     public required string Key { get; init; }
@@ -22,6 +22,10 @@ public sealed record GridColumn
     public string? Href { get; init; }
     /// <summary>For a column of type <c>actions</c>: the buttons of every row.</summary>
     public IReadOnlyList<GridRowAction> Actions { get; init; } = [];
+    /// <summary>SCRUM-845: for a column of type <c>icon</c>: the Bootstrap icon class shown when the value is true (a star for a starred letter); the header is its tooltip.</summary>
+    public string? Icon { get; init; }
+    /// <summary>For a column of type <c>icon</c>: the icon shown when the value is false; empty shows nothing.</summary>
+    public string? IconOff { get; init; }
 }
 
 /// <summary>A button of the bulk bar: it posts the selected ids (or "all matching" with the query) as JSON to <see cref="Url"/>.</summary>
@@ -129,4 +133,6 @@ public sealed record DataGridOptions : FrameOptions
     /// <summary>Saved views are kept per user in the browser under this key; null turns saved views off.</summary>
     public string? ViewsKey { get; init; }
     public string? Css { get; init; }
+    /// <summary>SCRUM-845: a row property; a row whose value is true is drawn with emphasis (bold), e.g. an unread letter. Null draws every row the same.</summary>
+    public string? EmphasisField { get; init; }
 }

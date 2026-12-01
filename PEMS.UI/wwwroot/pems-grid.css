@@ -53,6 +53,9 @@
 .pems-grid__resize:hover { background: var(--pems-primary); opacity: .4; }
 .pems-grid__row { align-items: center; min-block-size: var(--grid-row-height); border-block-end: 1px solid var(--grid-border); background: var(--pems-surface); transition: background-color .14s ease, box-shadow .14s ease; }
 .pems-grid__row:hover { background: color-mix(in srgb, var(--pems-primary) 3%, var(--pems-surface)); }
+.pems-grid__row.is-emphasis .pems-grid__cell { font-weight: 600; }
+.pems-grid__icon-on { color: var(--pems-warning, #d39e00); }
+.pems-grid__icon-off { color: var(--pems-muted, #adb5bd); }
 .pems-grid__row.is-selected { background: color-mix(in srgb, var(--pems-primary) 8%, var(--pems-surface)); box-shadow: inset 3px 0 0 var(--pems-primary); }
 .pems-grid__row.is-loading .pems-grid__cell { background: linear-gradient(90deg, transparent, var(--pems-hover, rgba(127, 127, 127, .15)), transparent); background-size: 200% 100%; animation: pems-grid-shimmer 1.2s linear infinite; }
 @keyframes pems-grid-shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }

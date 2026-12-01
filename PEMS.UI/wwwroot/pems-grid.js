@@ -35,7 +35,7 @@
         var stateKey = 'PemsGrid.state.' + root.id;
         var viewsKey = cfg.viewsKey ? 'PemsGrid.views.' + cfg.viewsKey : null;
 
-        var cols = cfg.columns.map(function (c) { return { key: c.key, actions: c.actions || [], header: c.header, type: c.type || 'text', width: c.width || 140, sortable: c.sortable !== false, filterable: c.filterable !== false, visible: !c.hidden, pinned: c.pinned || (c.type === 'actions' && cfg.pageSize !== 1 && (c.width || 140) <= 220 ? 'end' : null), align: c.align || null, href: c.href || null }; });
+        var cols = cfg.columns.map(function (c) { return { key: c.key, actions: c.actions || [], header: c.header, type: c.type || 'text', width: c.width || 140, sortable: c.sortable !== false, filterable: c.filterable !== false, visible: !c.hidden, pinned: c.pinned || (c.type === 'actions' && cfg.pageSize !== 1 && (c.width || 140) <= 220 ? 'end' : null), align: c.align || null, href: c.href || null, icon: c.icon || null, iconOff: c.iconOff || null }; });
         var state = { sort: [], filters: {}, search: '', density: cfg.density || 'comfortable' };
         var pages = {};                 // page number -> rows
         var inflight = {};
@@ -436,6 +436,7 @@
                 row.setAttribute('aria-rowindex', String(i + 2));
                 if (!item) row.classList.add('is-loading');
                 if (id !== null && selection[id]) { row.classList.add('is-selected'); row.setAttribute('aria-selected', 'true'); }
+                if (item && cfg.emphasisField && item[cfg.emphasisField]) row.classList.add('is-emphasis');   // SCRUM-845: e.g. an unread letter
                 if (cfg.selectable) {
                     var box = tpl('dg-check');
                     var cb = slot(box, 'check');
@@ -641,6 +642,15 @@
         function cellFor(c, item) {
             if (c.type === 'actions') return actionsCell(c, item);
             var v = item ? item[c.key] : null, cell;
+            if (c.type === 'icon') {
+                // SCRUM-845: an icon for a true value (icon) or a false one (iconOff), the header as its accessible name
+                cell = tpl('dg-cell', { text: '' });
+                var cls = item ? (v ? c.icon : c.iconOff) : null;
+                if (cls) cell.appendChild(tpl('dg-row-icon', { icon: { attrs: { class: 'bi ' + cls + (v ? ' pems-grid__icon-on' : ' pems-grid__icon-off'), role: 'img', 'aria-label': c.header || '', title: c.header || '' } } }));
+                cell.classList.add('is-align-center');
+                pinCell(cell, c);
+                return cell;
+            }
             if (item && c.type === 'badge' && v != null && v !== '') {
                 cell = tpl('dg-cell-badge', { text: String(v) });
                 var tone = badgeTone(String(v));

@@ -44,7 +44,12 @@ public sealed class LetterPagesOperations(ILetterService letters, ILetterReferra
     public async Task<List<LetterCountsRow>> CountsAsync()
     {
         var c = currentUser.UserId.HasValue ? await cartable.GetCountsAsync(currentUser.UserId.Value, await ConfidentialAsync()) : new CartableCountsDto();
-        return [new LetterCountsRow(1, c.Inbox, c.InboxUnread, c.Shared, c.Sent, c.Drafts, c.Starred, c.Archive, c.Trash, c.All, c.Delegated)];
+        // SCRUM-845: the workflow shortcuts carry the counts of the baseline list (visible letters per review state, my open referrals)
+        var review = await ConfidentialAsync();
+        var states = await letters.GetFolderCountsAsync(review, currentUser.UserId);
+        var dash = await letters.GetWorkspaceDashboardAsync(review, currentUser.UserId, review);
+        return [new LetterCountsRow(1, c.Inbox, c.InboxUnread, c.Shared, c.Sent, c.Drafts, c.Starred, c.Archive, c.Trash, c.All, c.Delegated,
+            states.PendingApproval, states.ReturnedForRevision, states.Approved, dash.MyOpenReferrals)];
     }
 
     public async Task<LetterFileResult> ExportAsync(string? format = null, string? letterType = null, string? letterNumber = null, string? subject = null, string? sender = null, string? receiver = null, string? projectId = null, string? disciplineId = null, string? status = null,

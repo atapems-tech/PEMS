@@ -159,6 +159,8 @@ public sealed record NavItem
     public required string Href { get; init; }
     public int? Count { get; init; }
     public bool Active { get; init; }
+    /// <summary>SCRUM-845: the value that makes this item the current one (compared with <c>SidePanelNavOptions.Current</c>, ignoring case).</summary>
+    public string? Key { get; init; }
 }
 
 /// <summary>Inputs of <see cref="PemsSidePanelNav"/>: a folder or shortcut rail with counts next to a list (mailbox layout).</summary>
@@ -168,4 +170,6 @@ public sealed record SidePanelNavOptions
     public required IReadOnlyList<NavItem> Items { get; init; }
     /// <summary>SCRUM-845: a count of 0 is not shown (a mailbox shows only the folders that hold something); default false keeps every count.</summary>
     public bool HideZero { get; init; }
+    /// <summary>SCRUM-845: the current value (for example <c>{{params.folder}}</c> of the page); the item with the same <c>Key</c> is shown as active. Null or empty: only <c>Active</c> counts.</summary>
+    public string? Current { get; init; }
 }
