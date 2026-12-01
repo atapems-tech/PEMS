@@ -45,6 +45,7 @@
         var failed = false;
         var generation = 0;             // a late answer of an older query is ignored
         var logicalPage = 1;            // SCRUM-868: a short last page cannot be derived from clamped scrollTop
+        var cursor = -1;                // SCRUM-845: the row index the keyboard shortcuts act on (-1: none)
 
         var shell = tpl('dg-root', {
             search: { attrs: { placeholder: T.search, 'aria-label': T.search } },
@@ -437,6 +438,7 @@
                 if (!item) row.classList.add('is-loading');
                 if (id !== null && selection[id]) { row.classList.add('is-selected'); row.setAttribute('aria-selected', 'true'); }
                 if (item && cfg.emphasisField && item[cfg.emphasisField]) row.classList.add('is-emphasis');   // SCRUM-845: e.g. an unread letter
+                if (i === cursor) row.classList.add('is-cursor');   // SCRUM-845: the row the keyboard shortcuts act on
                 if (cfg.selectable) {
                     var box = tpl('dg-check');
                     var cb = slot(box, 'check');
@@ -769,6 +771,10 @@
                 item.addEventListener('click', function () { state.density = d; panel.hidden = true; offsets = layoutColumns(); draw(); remember(); });
                 panel.appendChild(item);
             });
+            if (kind === 'keys') (cfg.keys || []).forEach(function (k) {
+                var item = tpl('dg-key-item', { key: k.key === ' ' ? 'Space' : k.key, text: k.label });
+                panel.appendChild(item);
+            });
             if (kind === 'views') { drawViews(); if (!server.loaded) loadServerViews(function () { if (!panel.hidden && panel.getAttribute('data-kind') === 'views') drawViews(); }); }
         }
         // ---- saved views: the ones of this browser, and (SCRUM-793) the ones kept on the server per user and per role, which follow the user to another device; a view saved for a role is shared by its members
@@ -855,6 +861,54 @@
         var searchTimer;
         searchEl.value = state.search;
         searchEl.addEventListener('input', function () { clearTimeout(searchTimer); searchTimer = setTimeout(function () { state.search = searchEl.value.trim(); reload(); }, FILTER_DELAY); });
+
+        // ---- SCRUM-845: keyboard shortcuts (cfg.keys): a row action of the cursor row, a link, or a command; the first grid of a page with keys owns the keyboard
+        if (cfg.keys && cfg.keys.length && !document.documentElement.hasAttribute('data-pems-grid-keys')) {
+            document.documentElement.setAttribute('data-pems-grid-keys', root.id || '');
+            var findAction = function (key) {
+                var found = null;
+                cfg.columns.forEach(function (c) { (c.actions || []).forEach(function (a) { if (!found && a.key === key) found = a; }); });
+                return found;
+            };
+            var moveCursor = function (step) {
+                var count = total || 0;
+                if (!count) return;
+                cursor = Math.max(0, Math.min(count - 1, cursor < 0 ? 0 : cursor + step));
+                var rh = rowHeight(), top = cursor * rh;
+                if (top < scroller.scrollTop) scroller.scrollTop = top;
+                else if (top + rh > scroller.scrollTop + scroller.clientHeight) scroller.scrollTop = top + rh - scroller.clientHeight;
+                draw();
+            };
+            var cursorItem = function () { return cursor >= 0 ? rowAt(cursor) : null; };
+            document.addEventListener('keydown', function (e) {
+                if (e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented) return;
+                var t = e.target;
+                if (t && (t.closest('input, textarea, select, [contenteditable=""], [contenteditable="true"]') || t.isContentEditable)) return;
+                var openDialog = Array.prototype.some.call(document.querySelectorAll('dialog[open], .modal.show, [role="dialog"], [aria-modal="true"]'), function (d) { return d.offsetParent !== null || d.getClientRects().length > 0; });
+                if (openDialog) return;
+                var k = null;
+                cfg.keys.forEach(function (x) { if (!k && (x.key === e.key || (x.key.length === 1 && e.key.length === 1 && x.key.toLowerCase() === e.key.toLowerCase()))) k = x; });
+                if (!k) return;
+                var item = cursorItem();
+                if (k.command === 'next') moveCursor(1);
+                else if (k.command === 'prev') moveCursor(-1);
+                else if (k.command === 'select') { if (!item || !cfg.selectable) return; var sid = String(item[cfg.idField]); setSelected(sid, !selection[sid]); draw(); }
+                else if (k.command === 'open') { var target = rowTarget(item); if (!target) return; window.location.href = target; }
+                else if (k.command === 'search') searchEl.focus();
+                else if (k.command === 'density') { state.density = state.density === 'compact' ? 'comfortable' : 'compact'; offsets = layoutColumns(); draw(); remember(); }
+                else if (k.command === 'clear') { panel.hidden = true; clearSelection(); cursor = -1; draw(); }
+                else if (k.command === 'help') openPanel('keys');
+                else if (k.href) window.location.href = k.href;
+                else if (k.action) {
+                    var a = findAction(k.action);
+                    if (!a || !item || !holds(a.showWhen, item)) return;
+                    var url = actionUrl(a, item);
+                    if (a.method === 'post') runRowAction(a, url, String(item[cfg.idField])); else window.location.href = url;
+                }
+                else return;
+                e.preventDefault();
+            });
+        }
 
         offsets = layoutColumns();
         buildHeader();

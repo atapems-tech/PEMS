@@ -24,7 +24,20 @@
     "actionKey": "cartable-group-save",
     "columns": 2,
     "permission": "Correspondence.View",
+    "load": {
+      "model": "Cartable",
+      "action": "Group"
+    },
     "fields": [
+      {
+        "name": "groupId",
+        "label": {
+          "en": "Group",
+          "fa": "گروه"
+        },
+        "kind": "number",
+        "hidden": true
+      },
       {
         "name": "name",
         "label": {

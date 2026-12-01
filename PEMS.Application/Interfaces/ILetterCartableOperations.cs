@@ -10,6 +10,7 @@ namespace PEMS.Application.Interfaces;
 public sealed record CartableDelegationsAnswer(List<LetterDelegationDto> Given, List<LetterDelegationDto> Received, List<DelegateCandidateDto> Candidates);
 public sealed record CartableLookup(int Id, string Name);
 public sealed record CartableTagRow(int Id, int TagId, string Name, string Color, int? ParentTagId, bool Personal, int SortOrder);
+public sealed record CartableGroupRow(int Id, int GroupId, string Name, bool Personal, string EmployeeIds, string PartyIds);
 public sealed record CartableRulesAnswer(List<LetterRoutingRuleDto> Rules, CartableRuleLookups Lookups);
 public sealed record CartableRuleLookups(List<CartableLookup> Projects, List<CartableLookup> Disciplines);
 
@@ -82,6 +83,10 @@ public interface ILetterCartableOperations
 
     [PEMS.Application.Common.PemsOperation("Cartable", "Groups")]
     Task<List<LetterContactGroupDto>> GroupsAsync();
+
+    /// <summary>SCRUM-845: one contact group the user may edit, for the group form (members as comma separated ids); none when it is not editable.</summary>
+    [PEMS.Application.Common.PemsOperation("Cartable", "Group")]
+    Task<List<CartableGroupRow>> GroupAsync(int id);
 
     [PEMS.Application.Common.PemsOperation("Cartable", "Reminders")]
     Task<List<LetterReminderDto>> RemindersAsync(bool includeDone = false);
