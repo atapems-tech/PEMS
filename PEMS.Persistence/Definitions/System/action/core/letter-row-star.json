@@ -1,0 +1,31 @@
+{
+  "kind": "action",
+  "key": "letter-row-star",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Star or unstar a letter of the list",
+    "fa": "ستاره‌دار کردن نامه‌ی فهرست"
+  },
+  "description": {
+    "en": "Star or unstar a letter of the list",
+    "fa": "ستاره‌دار کردن نامه‌ی فهرست"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "operation.invoke",
+    "parameters": {
+      "model": "Letter",
+      "action": "ToggleStar",
+      "args": {
+        "letterId": "field:id"
+      }
+    },
+    "success": {
+      "en": "Done.",
+      "fa": "انجام شد."
+    },
+    "redirect": "/p/letters",
+    "redirectBack": true
+  }
+}

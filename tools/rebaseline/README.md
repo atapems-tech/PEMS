@@ -43,7 +43,14 @@ Logs and the temporary process record are under `%TEMP%\pems-rebaseline`. If Win
 
 ## Local audit for an agent or developer (no Tailscale)
 
-`npm run rebaseline:local` (or `powershell -NoProfile -ExecutionPolicy Bypass -File .	oolsebaseline\start-audit.ps1 -Local -Seed`) runs the same two sites bound to `127.0.0.1` (reference `http://127.0.0.1:5102`, current `http://127.0.0.1:5103`) after applying the shared fixture to both audit databases. Pass `-SecretsFile <path>` when the worktree has no `env/local.secrets.env` (for example a task worktree using the primary checkout's file). Stop with `npm run rebaseline:stop`.
+`npm run rebaseline:local` (or `powershell -NoProfile -ExecutionPolicy Bypass -File .	ools
+ebaseline\start-audit.ps1 -Local -Seed`) runs the same two sites bound to `127.0.0.1` (reference `http://127.0.0.1:5102`, current `http://127.0.0.1:5103`) after applying the shared fixture to both audit databases. Pass `-SecretsFile <path>` when the worktree has no `env/local.secrets.env` (for example a task worktree using the primary checkout's file). Stop with `npm run rebaseline:stop`.
+
+- **Sign in on two different host names.** A browser keeps one cookie per host, not per port: signed in on `127.0.0.1:5102` and `127.0.0.1:5103`, the second sign-in replaces the first. Open the reference as `http://localhost:5102` and the current site as `http://127.0.0.1:5103`.
+- **The audit admin** of both databases signs in as `admin` with `Rebaseline__AuditPassword` of `env/local.secrets.env` (the seed applies it as an Identity v3 hash, only when it changed, so re-seeding keeps the sessions; it also clears the forced password change of the current schema). Never commit or paste it.
+- **Run the launcher without a pipe** (`... start-audit.ps1 -Local > start.log 2>&1`): the two site processes inherit its output handles, so `| tail` or `| Select-Object` waits until the sites stop.
+- **A definition change needs a restart of the current site** (`npm run rebaseline:stop`, then start with `-SkipBuild`): the site loads its definitions into its database at start.
+- **Baseline defect, not a parity target:** the reference letters list crashes on a letter whose confidentiality is neither Public nor Internal (its badge tone `ct-chip ct-chip--vconf` is not a valid tone), so the fixture keeps letters Public or Internal.
 
 ## Shared fixture (the same records on both sides)
 

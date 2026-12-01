@@ -14,11 +14,14 @@ Usage:
     python tools/rebaseline/seed-fixture.py --database PEMS_AUDIT_REBASE
 """
 import argparse
+import base64
+import hashlib
 import json
 import os
 import subprocess
 import sys
 import tempfile
+import uuid
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 COLUMNS_QUERY = (
@@ -78,7 +81,27 @@ def neutral(column, meta):
     raise SystemExit(f"no neutral value for required column {column} of type {t}")
 
 
-def build(fixture, tables):
+def identity_hash(password):
+    """ASP.NET Core Identity v3 password hash: format 0x01, PBKDF2 HMAC-SHA512, 100000 iterations, 16-byte salt, 32-byte subkey."""
+    salt = os.urandom(16)
+    iterations = 100000
+    subkey = hashlib.pbkdf2_hmac("sha512", password.encode("utf-8"), salt, iterations, 32)
+    blob = bytes([1]) + (2).to_bytes(4, "big") + iterations.to_bytes(4, "big") + (16).to_bytes(4, "big") + salt + subkey
+    return base64.b64encode(blob).decode("ascii")
+
+
+def read_secret(path, key):
+    if not path or not os.path.exists(path):
+        return None
+    for line in open(path, encoding="utf-8"):
+        line = line.strip()
+        if line.startswith(key + "="):
+            value = line[len(key) + 1:].strip()
+            return value or None
+    return None
+
+
+def build(fixture, tables, audit_password=None):
     out = ["SET NOCOUNT ON;", "SET XACT_ABORT ON;", "BEGIN TRANSACTION;"]
     warnings = []
     for step in fixture["steps"]:
@@ -120,6 +143,18 @@ def build(fixture, tables):
                        f"INSERT INTO [{table}] ({', '.join(names)}) VALUES ({', '.join(values)});")
         if identity:
             out.append(f"SET IDENTITY_INSERT [{table}] OFF;")
+    if audit_password:
+        # the audit admin signs in with the password of env/local.secrets.env (Rebaseline__AuditPassword); audit databases only
+        # applied only when the password changed (its fingerprint is kept as the extended property RebaselineAuditPassword),
+        # so re-seeding does not rotate the security stamp and sign the audit sessions out
+        fingerprint = literal(hashlib.sha256(("pems-rebaseline:" + audit_password).encode("utf-8")).hexdigest()[:32])
+        out.append("IF NOT EXISTS (SELECT 1 FROM sys.extended_properties WHERE class = 0 AND name = 'RebaselineAuditPassword' "
+                   f"AND CAST(value AS nvarchar(64)) = {fingerprint}) BEGIN "
+                   f"UPDATE [AspNetUsers] SET [PasswordHash] = {literal(identity_hash(audit_password))}, [SecurityStamp] = {literal(uuid.uuid4().hex.upper())}, "
+                   "[AccessFailedCount] = 0, [LockoutEnd] = NULL WHERE [UserName] = 'admin'; "
+                   "IF EXISTS (SELECT 1 FROM sys.extended_properties WHERE class = 0 AND name = 'RebaselineAuditPassword') "
+                   f"EXEC sp_updateextendedproperty @name = N'RebaselineAuditPassword', @value = {fingerprint}; "
+                   f"ELSE EXEC sp_addextendedproperty @name = N'RebaselineAuditPassword', @value = {fingerprint}; END")
     version = literal(fixture["version"])
     out.append("IF EXISTS (SELECT 1 FROM sys.extended_properties WHERE class = 0 AND name = 'RebaselineFixture') "
                f"EXEC sp_updateextendedproperty @name = N'RebaselineFixture', @value = {version}; "
@@ -135,15 +170,20 @@ def main():
     parser.add_argument("--fixture", default=os.path.join(HERE, "fixture", "fixture.json"))
     parser.add_argument("--dry-run", action="store_true", help="print the SQL instead of running it")
     parser.add_argument("--any-database", action="store_true", help="allow a database other than the two audit databases")
+    parser.add_argument("--secrets", default=os.path.join(HERE, "..", "..", "env", "local.secrets.env"),
+                        help="secrets file with Rebaseline__AuditPassword (the password of the audit admin); never printed")
     a = parser.parse_args()
     if a.database not in SAFE_DATABASES and not a.any_database:
         raise SystemExit(f"refusing to seed {a.database}: only {', '.join(SAFE_DATABASES)} (use --any-database for another audit copy)")
     fixture = json.load(open(a.fixture, encoding="utf-8"))
-    sql, warnings = build(fixture, load_columns(a.server, a.database))
+    audit_password = os.environ.get("Rebaseline__AuditPassword") or read_secret(a.secrets, "Rebaseline__AuditPassword")
+    sql, warnings = build(fixture, load_columns(a.server, a.database), audit_password)
+    if not audit_password:
+        print("note: no Rebaseline__AuditPassword in the secrets file; the admin password is left as it is", file=sys.stderr)
     for w in warnings:
         print("warning:", w, file=sys.stderr)
     if a.dry_run:
-        print(sql)
+        print("\n".join(l for l in sql.splitlines() if "PasswordHash" not in l))
         return
     with tempfile.NamedTemporaryFile("w", suffix=".sql", delete=False, encoding="utf-8-sig") as f:
         f.write(sql)

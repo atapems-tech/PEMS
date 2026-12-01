@@ -1,5 +1,5 @@
 {
-  "version": "rb-fixture-1",
+  "version": "rb-fixture-3",
   "note": "One shared fixture for the reference (PEMS_AUDIT_OLD) and current (PEMS_AUDIT_REBASE) audit databases, so both sides show the same records. Ids from 9001 stay clear of seeded rows. Only columns that exist in the target database are written; a required column the row does not name gets a neutral default. Re-running is safe: a row whose key exists is skipped.",
   "steps": [
     { "table": "Employees", "key": "EmployeeId", "rows": [
@@ -11,6 +11,7 @@
       { "EmployeeId": 9006, "FirstName": "Kian", "LastName": "Jafari", "PersonnelCode": "RB-9006", "DepartmentId": 1, "DisciplineId": 1, "IsActive": true }
     ] },
     { "update": "AspNetUsers", "set": { "EmployeeId": 9001 }, "where": "UserName = 'admin' AND EmployeeId IS NULL" },
+    { "update": "AspNetUsers", "set": { "MustChangePassword": false }, "where": "UserName = 'admin'" },
     { "table": "Vendors", "key": "VendorId", "rows": [
       { "VendorId": 9001, "Name": "Pars Pump Co", "RiskLevel": "Low", "IsActive": true },
       { "VendorId": 9002, "Name": "Kavir Valves", "RiskLevel": "Medium", "IsActive": true },
@@ -102,9 +103,10 @@
       { "LetterId": 9002, "LetterType": "Internal", "LetterNumber": "RB-INT-002", "Subject": "Fixture internal sent", "Body": "<p>Please review the pump datasheet.</p>", "Priority": "High", "ConfidentialityLevel": "Internal", "Status": "Sent", "RegisteredById": 1, "IsActive": true },
       { "LetterId": 9003, "LetterType": "Outgoing", "LetterNumber": "RB-OUT-003", "Subject": "Fixture outgoing to client", "Body": "<p>Transmittal of documents.</p>", "Priority": "Normal", "ConfidentialityLevel": "Internal", "Status": "Issued", "CorrespondentPartyId": 9001, "RegisteredById": 1, "ResponseRequired": true, "IsActive": true },
       { "LetterId": 9004, "LetterType": "Incoming", "LetterNumber": "RB-IN-004", "Subject": "Fixture incoming from client", "Body": "<p>Client comments attached.</p>", "Priority": "Urgent", "ConfidentialityLevel": "Internal", "Status": "Registered", "CorrespondentPartyId": 9001, "RegisteredById": 1, "IsActive": true },
-      { "LetterId": 9005, "LetterType": "Incoming", "LetterNumber": "RB-IN-005", "Subject": "Fixture restricted letter", "Body": "<p>Restricted.</p>", "Priority": "Normal", "ConfidentialityLevel": "Restricted", "Status": "Registered", "CorrespondentPartyId": 9002, "RegisteredById": 1, "IsActive": true },
+      { "LetterId": 9005, "LetterType": "Incoming", "LetterNumber": "RB-IN-005", "Subject": "Fixture public letter", "Body": "<p>Public.</p>", "Priority": "Normal", "ConfidentialityLevel": "Public", "Status": "Registered", "CorrespondentPartyId": 9002, "RegisteredById": 1, "IsActive": true },
       { "LetterId": 9006, "LetterType": "Internal", "LetterNumber": "RB-INT-006", "Subject": "Fixture returned for revision", "Body": "<p>Returned.</p>", "Priority": "Low", "ConfidentialityLevel": "Internal", "Status": "Returned", "RegisteredById": 1, "IsActive": true }
     ] },
+    { "update": "Letters", "set": { "Subject": "Fixture public letter", "Body": "<p>Public.</p>", "ConfidentialityLevel": "Public" }, "where": "LetterId = 9005" },
     { "table": "LetterRecipients", "key": "LetterRecipientId", "rows": [
       { "LetterRecipientId": 9001, "LetterId": 9002, "RecipientType": "To", "EmployeeId": 9002, "IsRead": false },
       { "LetterRecipientId": 9002, "LetterId": 9002, "RecipientType": "Cc", "EmployeeId": 9003, "IsRead": true },
