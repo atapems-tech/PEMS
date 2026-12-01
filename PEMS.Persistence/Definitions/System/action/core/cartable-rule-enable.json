@@ -1,0 +1,30 @@
+{
+  "kind": "action",
+  "key": "cartable-rule-enable",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Switch a routing rule on",
+    "fa": "فعال کردن قانون مسیریابی"
+  },
+  "description": {
+    "en": "Switch a routing rule on",
+    "fa": "فعال کردن قانون مسیریابی"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "operation.invoke",
+    "parameters": {
+      "model": "Cartable",
+      "action": "ToggleRule",
+      "args": {
+        "id": "field:id",
+        "active": "literal:true"
+      }
+    },
+    "success": {
+      "en": "Saved.",
+      "fa": "ذخیره شد."
+    }
+  }
+}

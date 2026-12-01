@@ -1,0 +1,22 @@
+{
+  "kind": "data-source",
+  "key": "cartable-reminder-list",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Reminders",
+    "fa": "یادآورها"
+  },
+  "description": {
+    "en": "Reminders (SCRUM-845)",
+    "fa": "یادآورها"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "operation",
+    "parameters": {
+      "model": "Cartable",
+      "action": "Reminders"
+    }
+  }
+}

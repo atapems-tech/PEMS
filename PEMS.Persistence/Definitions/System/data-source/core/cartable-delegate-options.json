@@ -1,0 +1,25 @@
+{
+  "kind": "data-source",
+  "key": "cartable-delegate-options",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Delegate candidates",
+    "fa": "گزینه‌های جانشین"
+  },
+  "description": {
+    "en": "Colleagues the cartable can be delegated to (SCRUM-845)",
+    "fa": "همکارانی که کارتابل به آنان تفویض می‌شود"
+  },
+  "payload": {
+    "kind": "provider",
+    "provider": "operation-options",
+    "parameters": {
+      "model": "Cartable",
+      "action": "Delegations",
+      "path": "Candidates",
+      "value": "userId",
+      "label": "name"
+    }
+  }
+}

@@ -123,6 +123,14 @@
               },
               {
                 "type": "link",
+                "href": "/p/letter-delegations",
+                "text": {
+                  "en": "Cartable settings",
+                  "fa": "تنظیمات کارتابل"
+                }
+              },
+              {
+                "type": "link",
                 "href": "/p/letter-templates",
                 "text": {
                   "en": "Templates",
@@ -588,6 +596,7 @@
                   { "key": "reply", "url": "/f/letter-compose?replyTo={id}", "method": "get", "icon": "bi-reply", "label": { "en": "Reply", "fa": "پاسخ" } },
                   { "key": "refer", "url": "/f/letter-refer?letterId={id}", "method": "get", "icon": "bi-forward", "label": { "en": "Refer", "fa": "ارجاع" } },
                   { "key": "star", "url": "/a/letter-row-star", "method": "post", "icon": "bi-star", "label": { "en": "Star", "fa": "ستاره" } },
+                  { "key": "remind", "url": "/f/cartable-reminder-add?letterId={id}", "method": "get", "icon": "bi-bell", "label": { "en": "Remind me", "fa": "یادآوری" } },
                   { "key": "archiveme", "url": "/a/letter-row-archive-me", "method": "post", "icon": "bi-archive", "label": { "en": "Archive for me", "fa": "بایگانی برای من" } },
                   { "key": "trash", "url": "/a/letter-row-trash", "method": "post", "icon": "bi-trash", "tone": "danger", "label": { "en": "Move to trash", "fa": "انتقال به سطل زباله" }, "confirm": { "en": "Move this letter to your trash?", "fa": "این نامه به سطل زباله‌ی شما منتقل شود؟" } }
                 ],

@@ -1,0 +1,87 @@
+{
+  "kind": "form",
+  "key": "cartable-delegation-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Delegate my cartable",
+    "fa": "تفویض کارتابل"
+  },
+  "description": {
+    "en": "Give my cartable to a colleague for a period (SCRUM-845)",
+    "fa": "سپردن کارتابل به همکار برای یک بازه"
+  },
+  "payload": {
+    "id": "cartable-delegation-create",
+    "title": {
+      "en": "Delegate my cartable",
+      "fa": "تفویض کارتابل"
+    },
+    "submitLabel": {
+      "en": "Save",
+      "fa": "ذخیره"
+    },
+    "actionKey": "cartable-delegation-create",
+    "columns": 2,
+    "permission": "Correspondence.View",
+    "fields": [
+      {
+        "name": "delegateUserId",
+        "label": {
+          "en": "Delegate to",
+          "fa": "تفویض به"
+        },
+        "kind": "select",
+        "required": true,
+        "messages": {
+          "required": {
+            "en": "This field is required.",
+            "fa": "این فیلد الزامی است."
+          }
+        },
+        "optionsFrom": "cartable-delegate-options",
+        "span": 2
+      },
+      {
+        "name": "fromDate",
+        "label": {
+          "en": "From",
+          "fa": "از تاریخ"
+        },
+        "kind": "date",
+        "required": true,
+        "messages": {
+          "required": {
+            "en": "This field is required.",
+            "fa": "این فیلد الزامی است."
+          }
+        }
+      },
+      {
+        "name": "toDate",
+        "label": {
+          "en": "To",
+          "fa": "تا تاریخ"
+        },
+        "kind": "date",
+        "required": true,
+        "messages": {
+          "required": {
+            "en": "This field is required.",
+            "fa": "این فیلد الزامی است."
+          }
+        }
+      },
+      {
+        "name": "note",
+        "label": {
+          "en": "Note",
+          "fa": "یادداشت"
+        },
+        "kind": "textArea",
+        "span": 2,
+        "maxLength": 300
+      }
+    ]
+  }
+}

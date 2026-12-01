@@ -12,9 +12,81 @@
     "fa": "مدیریت برچسب‌های کارتابل مکاتبات"
   },
   "payload": {
-    "layout": "detail-page",
+    "layout": "mailbox-page",
     "route": "letter-tags",
     "regions": {
+      "side": [
+        {
+          "id": "back",
+          "component": "content-blocks",
+          "options": {
+            "id": "back",
+            "blocks": [
+              {
+                "type": "link",
+                "href": "/p/letters",
+                "text": {
+                  "en": "Back to correspondence",
+                  "fa": "بازگشت به مکاتبات"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "settings",
+          "component": "side-panel-nav",
+          "options": {
+            "label": {
+              "en": "Cartable settings",
+              "fa": "تنظیمات کارتابل"
+            },
+            "current": "tags",
+            "items": [
+              {
+                "label": {
+                  "en": "Tags",
+                  "fa": "برچسب‌ها"
+                },
+                "href": "/p/letter-tags",
+                "key": "tags"
+              },
+              {
+                "label": {
+                  "en": "Delegation",
+                  "fa": "تفویض"
+                },
+                "href": "/p/letter-delegations",
+                "key": "delegation"
+              },
+              {
+                "label": {
+                  "en": "Routing rules",
+                  "fa": "قوانین مسیریابی"
+                },
+                "href": "/p/letter-rules",
+                "key": "rules"
+              },
+              {
+                "label": {
+                  "en": "Contact groups",
+                  "fa": "گروه‌های مخاطبین"
+                },
+                "href": "/p/letter-contact-groups",
+                "key": "contacts"
+              },
+              {
+                "label": {
+                  "en": "Reminders",
+                  "fa": "یادآورها"
+                },
+                "href": "/p/letter-reminders",
+                "key": "reminders"
+              }
+            ]
+          }
+        }
+      ],
       "content": [
         {
           "id": "new",
@@ -28,14 +100,6 @@
                 "text": {
                   "en": "New tag",
                   "fa": "برچسب جدید"
-                }
-              },
-              {
-                "type": "link",
-                "href": "/p/letters",
-                "text": {
-                  "en": "Correspondence",
-                  "fa": "مکاتبات"
                 }
               }
             ]

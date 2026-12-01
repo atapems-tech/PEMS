@@ -1,0 +1,70 @@
+{
+  "kind": "form",
+  "key": "cartable-reminder-add",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Add a reminder",
+    "fa": "افزودن یادآور"
+  },
+  "description": {
+    "en": "A personal reminder for one letter (SCRUM-845)",
+    "fa": "یادآور شخصی برای یک نامه"
+  },
+  "payload": {
+    "id": "cartable-reminder-add",
+    "title": {
+      "en": "Add a reminder",
+      "fa": "افزودن یادآور"
+    },
+    "submitLabel": {
+      "en": "Save",
+      "fa": "ذخیره"
+    },
+    "actionKey": "cartable-reminder-add",
+    "columns": 1,
+    "permission": "Correspondence.View",
+    "fields": [
+      {
+        "name": "letterId",
+        "label": {
+          "en": "Letter",
+          "fa": "نامه"
+        },
+        "kind": "number",
+        "required": true,
+        "messages": {
+          "required": {
+            "en": "This field is required.",
+            "fa": "این فیلد الزامی است."
+          }
+        },
+        "hidden": true
+      },
+      {
+        "name": "remindAt",
+        "label": {
+          "en": "Remind me at",
+          "fa": "زمان یادآوری"
+        },
+        "kind": "dateTime",
+        "required": true,
+        "messages": {
+          "required": {
+            "en": "This field is required.",
+            "fa": "این فیلد الزامی است."
+          }
+        }
+      },
+      {
+        "name": "note",
+        "label": {
+          "en": "Note",
+          "fa": "یادداشت"
+        },
+        "kind": "text",
+        "maxLength": 300
+      }
+    ]
+  }
+}

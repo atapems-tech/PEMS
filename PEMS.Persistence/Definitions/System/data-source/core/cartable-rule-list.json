@@ -1,0 +1,23 @@
+{
+  "kind": "data-source",
+  "key": "cartable-rule-list",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Routing rules",
+    "fa": "قوانین مسیریابی"
+  },
+  "description": {
+    "en": "Routing rules (SCRUM-845)",
+    "fa": "قوانین مسیریابی"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "operation",
+    "parameters": {
+      "model": "Cartable",
+      "action": "Rules",
+      "path": "Rules"
+    }
+  }
+}
