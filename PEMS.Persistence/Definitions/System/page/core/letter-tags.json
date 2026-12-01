@@ -1,0 +1,155 @@
+{
+  "kind": "page",
+  "key": "letter-tags",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Correspondence tags",
+    "fa": "برچسب‌های مکاتبات"
+  },
+  "description": {
+    "en": "Manage the tags of the correspondence cartable (SCRUM-845)",
+    "fa": "مدیریت برچسب‌های کارتابل مکاتبات"
+  },
+  "payload": {
+    "layout": "detail-page",
+    "route": "letter-tags",
+    "regions": {
+      "content": [
+        {
+          "id": "new",
+          "component": "content-blocks",
+          "options": {
+            "id": "new",
+            "blocks": [
+              {
+                "type": "link",
+                "href": "/f/cartable-tag-edit",
+                "text": {
+                  "en": "New tag",
+                  "fa": "برچسب جدید"
+                }
+              },
+              {
+                "type": "link",
+                "href": "/p/letters",
+                "text": {
+                  "en": "Correspondence",
+                  "fa": "مکاتبات"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "tags",
+          "component": "data-grid",
+          "options": {
+            "id": "tags",
+            "url": "/d/cartable-tag-list",
+            "idField": "tagId",
+            "pageSize": 100,
+            "height": 520,
+            "columns": [
+              {
+                "key": "name",
+                "width": 240,
+                "header": {
+                  "en": "Tag",
+                  "fa": "برچسب"
+                }
+              },
+              {
+                "key": "color",
+                "width": 110,
+                "header": {
+                  "en": "Colour",
+                  "fa": "رنگ"
+                },
+                "type": "badge"
+              },
+              {
+                "key": "isPersonal",
+                "width": 90,
+                "header": {
+                  "en": "Personal",
+                  "fa": "شخصی"
+                },
+                "type": "bool"
+              },
+              {
+                "key": "letterCount",
+                "width": 90,
+                "header": {
+                  "en": "Letters",
+                  "fa": "نامه‌ها"
+                },
+                "type": "number"
+              },
+              {
+                "key": "sortOrder",
+                "width": 80,
+                "header": {
+                  "en": "Order",
+                  "fa": "ترتیب"
+                },
+                "type": "number"
+              },
+              {
+                "key": "_actions",
+                "type": "actions",
+                "width": 220,
+                "sortable": false,
+                "filterable": false,
+                "header": {
+                  "en": "Actions",
+                  "fa": "عملیات"
+                },
+                "actions": [
+                  {
+                    "key": "letters",
+                    "url": "/p/letters?folder=All&tagId={id}",
+                    "method": "get",
+                    "icon": "bi-envelope",
+                    "label": {
+                      "en": "Letters with this tag",
+                      "fa": "نامه‌های این برچسب"
+                    }
+                  },
+                  {
+                    "key": "edit",
+                    "url": "/f/cartable-tag-edit/{id}",
+                    "method": "get",
+                    "icon": "bi-pencil",
+                    "label": {
+                      "en": "Edit",
+                      "fa": "ویرایش"
+                    },
+                    "showWhen": "row.canEdit == true"
+                  },
+                  {
+                    "key": "delete",
+                    "url": "/a/cartable-tag-delete",
+                    "method": "post",
+                    "icon": "bi-trash",
+                    "tone": "danger",
+                    "label": {
+                      "en": "Delete",
+                      "fa": "حذف"
+                    },
+                    "showWhen": "row.canEdit == true",
+                    "confirm": {
+                      "en": "Delete this tag? Letters keep their other tags.",
+                      "fa": "این برچسب حذف شود؟ نامه‌ها برچسب‌های دیگرشان را نگه می‌دارند."
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "permission": "Correspondence.View"
+  }
+}

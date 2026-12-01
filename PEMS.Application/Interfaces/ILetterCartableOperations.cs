@@ -9,6 +9,7 @@ namespace PEMS.Application.Interfaces;
 /// </summary>
 public sealed record CartableDelegationsAnswer(List<LetterDelegationDto> Given, List<LetterDelegationDto> Received, List<DelegateCandidateDto> Candidates);
 public sealed record CartableLookup(int Id, string Name);
+public sealed record CartableTagRow(int Id, int TagId, string Name, string Color, int? ParentTagId, bool Personal, int SortOrder);
 public sealed record CartableRulesAnswer(List<LetterRoutingRuleDto> Rules, CartableRuleLookups Lookups);
 public sealed record CartableRuleLookups(List<CartableLookup> Projects, List<CartableLookup> Disciplines);
 
@@ -61,6 +62,10 @@ public interface ILetterCartableOperations
     /// <summary>The tag tree with counts; the organizational tags and the confidential counts need the Correspondence Approve permission.</summary>
     [PEMS.Application.Common.PemsOperation("Cartable", "Tags")]
     Task<List<LetterTagNodeDto>> TagsAsync();
+
+    /// <summary>SCRUM-845: one tag the user may edit, for the tag form (field names of the save action); none when it is not visible or not editable.</summary>
+    [PEMS.Application.Common.PemsOperation("Cartable", "Tag")]
+    Task<List<CartableTagRow>> TagAsync(int id);
 
     [PEMS.Application.Common.PemsOperation("Cartable", "Delegations")]
     Task<CartableDelegationsAnswer> DelegationsAsync();

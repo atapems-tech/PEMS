@@ -1,0 +1,22 @@
+{
+  "kind": "data-source",
+  "key": "cartable-tag-list",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Correspondence tags",
+    "fa": "برچسب‌های مکاتبات"
+  },
+  "description": {
+    "en": "The tag tree of the signed-in user with letter counts (SCRUM-845)",
+    "fa": "درخت برچسب‌های کاربر با تعداد نامه‌ها"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "operation",
+    "parameters": {
+      "model": "Cartable",
+      "action": "Tags"
+    }
+  }
+}
