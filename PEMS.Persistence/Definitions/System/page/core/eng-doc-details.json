@@ -35,14 +35,6 @@
             "id": "eng-doc-head",
             "fields": [
               {
-                "key": "frozenNote",
-                "label": {
-                  "en": "Frozen note",
-                  "fa": "یادداشت انجماد"
-                },
-                "wide": true
-              },
-              {
                 "key": "pidOf",
                 "label": {
                   "en": "This is the P&ID of",
@@ -1497,13 +1489,6 @@
             "id": "eng-doc-op-summary",
             "fields": [
               {
-                "key": "nextStep",
-                "label": {
-                  "en": "Next step",
-                  "fa": "اقدام بعدی"
-                }
-              },
-              {
                 "key": "waiting",
                 "label": {
                   "en": "Responsible / Waiting",
@@ -1559,6 +1544,38 @@
                   "prefix": {
                     "en": "Rev",
                     "fa": "ویرایش"
+                  }
+                }
+              ],
+              "notices": [
+                {
+                  "key": "frozenNote",
+                  "tone": "info",
+                  "icon": "bi-snow",
+                  "prefix": {
+                    "en": "Frozen:",
+                    "fa": "منجمد:"
+                  },
+                  "actions": [
+                    {
+                      "label": {
+                        "en": "Unfreeze",
+                        "fa": "رفع انجماد"
+                      },
+                      "href": "/f/eng-doc-unfreeze?id={{id}}",
+                      "icon": "bi-snow2",
+                      "modal": true,
+                      "when": "canUnfreeze"
+                    }
+                  ]
+                },
+                {
+                  "key": "nextStep",
+                  "tone": "info",
+                  "icon": "bi-arrow-right-short",
+                  "prefix": {
+                    "en": "Next step:",
+                    "fa": "اقدام بعدی:"
                   }
                 }
               ]

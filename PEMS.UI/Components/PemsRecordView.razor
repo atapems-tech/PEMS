@@ -37,10 +37,10 @@ else
                         <div class="pems-ws-meta">@meta</div>
                     }
                 </div>
-                @if (hero.Actions is { Count: > 0 })
+                @if (Visible(hero.Actions).Any())
                 {
                     <div class="pems-ws-actions">
-                        @foreach (var act in hero.Actions)
+                        @foreach (var act in Visible(hero.Actions))
                         {
                             <a href="@Merge(act.Href)" class="@(act.Primary ? "pems-ws-btn pems-ws-btn--primary" : "pems-ws-btn")" data-pems-modal="@(act.Modal ? "1" : null)">
                                 @if (!string.IsNullOrWhiteSpace(act.Icon)) { <i class="bi @act.Icon" aria-hidden="true"></i> }
@@ -50,6 +50,23 @@ else
                     </div>
                 }
             </div>
+            @foreach (var (notice, text) in HeroNotices(hero))
+            {
+                <div class="pems-ws-notice pems-ws-notice--@notice.Tone" role="status">
+                    @if (!string.IsNullOrWhiteSpace(notice.Icon)) { <i class="bi @notice.Icon" aria-hidden="true"></i> }
+                    <span class="pems-ws-notice__text">
+                        @if (notice.Prefix is not null) { <strong>@Locale.Text(notice.Prefix) </strong> }
+                        @text
+                    </span>
+                    @foreach (var act in Visible(notice.Actions))
+                    {
+                        <a href="@Merge(act.Href)" class="pems-ws-btn" data-pems-modal="@(act.Modal ? "1" : null)">
+                            @if (!string.IsNullOrWhiteSpace(act.Icon)) { <i class="bi @act.Icon" aria-hidden="true"></i> }
+                            @Locale.Text(act.Label)
+                        </a>
+                    }
+                </div>
+            }
             @if (Options.Fields.Count > 0)
             {
                 <dl class="pems-info">
@@ -136,6 +153,14 @@ else
     /// <summary>The badges of the hero that have a value in the record, with that value.</summary>
     private IEnumerable<(RecordHeroBadge Badge, string Value)> HeroBadges(RecordHeroOptions hero)
         => (hero.Badges ?? []).Select(b => (Badge: b, Value: Options.Values?.GetValueOrDefault(b.Key))).Where(x => !string.IsNullOrWhiteSpace(x.Value)).Select(x => (x.Badge, x.Value!));
+
+    /// <summary>The notices of the hero whose record property has a value, with that value.</summary>
+    private IEnumerable<(RecordNotice Notice, string Text)> HeroNotices(RecordHeroOptions hero)
+        => (hero.Notices ?? []).Select(n => (Notice: n, Text: Options.Values?.GetValueOrDefault(n.Key))).Where(x => !string.IsNullOrWhiteSpace(x.Text)).Select(x => (x.Notice, x.Text!));
+
+    /// <summary>The actions that show for this record: those without a When property, and those whose When property is true.</summary>
+    private IEnumerable<RecordHeroAction> Visible(IReadOnlyList<RecordHeroAction>? actions)
+        => (actions ?? []).Where(a => string.IsNullOrWhiteSpace(a.When) || string.Equals(Options.Values?.GetValueOrDefault(a.When), "true", StringComparison.OrdinalIgnoreCase));
 
     /// <summary>The tone of a badge for its value: the entry of its Tones map, else its own Tone.</summary>
     private static string BadgeTone(RecordHeroBadge badge, string value) => badge.Tones is not null && badge.Tones.TryGetValue(value, out var tone) ? tone : badge.Tone;

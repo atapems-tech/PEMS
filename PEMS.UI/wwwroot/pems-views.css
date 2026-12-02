@@ -308,3 +308,11 @@
     border: 1px solid var(--pems-surface-border);
     border-radius: 6px;
 }
+/* SCRUM-889: a message of the record header (frozen note, next step): a tinted strip with its icon, text and actions */
+.pems-ws-notice { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin-block-start: .75rem; padding: .55rem .85rem; border-radius: 6px; border: 1px solid var(--pems-surface-border); background: color-mix(in srgb, var(--pems-primary) 8%, var(--pems-surface)); font-size: .85rem; }
+.pems-ws-notice__text { flex: 1 1 14rem; }
+.pems-ws-notice__text strong { margin-inline-end: .35em; }
+.pems-ws-notice--warning { background: color-mix(in srgb, var(--bs-warning) 14%, var(--pems-surface)); border-color: color-mix(in srgb, var(--bs-warning) 40%, transparent); }
+.pems-ws-notice--danger { background: color-mix(in srgb, var(--bs-danger) 10%, var(--pems-surface)); border-color: color-mix(in srgb, var(--bs-danger) 35%, transparent); }
+.pems-ws-notice--success { background: color-mix(in srgb, var(--bs-success) 10%, var(--pems-surface)); border-color: color-mix(in srgb, var(--bs-success) 35%, transparent); }
+.pems-ws-notice--neutral { background: var(--pems-surface); }
