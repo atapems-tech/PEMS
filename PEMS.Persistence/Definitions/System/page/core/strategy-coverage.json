@@ -18,6 +18,22 @@
     "regions": {
       "content": [
         {
+          "id": "intro",
+          "component": "content-blocks",
+          "options": {
+            "id": "intro",
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "Coverage is based on assignments: equipment counts as covered when it has an active assignment to an approved or active strategy.",
+                  "fa": "پوشش بر اساس تخصیص‌ها محاسبه می‌شود: تجهیز زمانی پوشش‌داده‌شده است که تخصیص فعال به یک استراتژی تاییدشده یا فعال داشته باشد."
+                }
+              }
+            ]
+          }
+        },
+        {
           "id": "links",
           "component": "content-blocks",
           "options": {
@@ -25,7 +41,7 @@
             "blocks": [
               {
                 "type": "link",
-                "href": "/MaintenanceStrategy",
+                "href": "/p/strategy-list",
                 "text": {
                   "en": "Back to the strategies",
                   "fa": "بازگشت به استراتژی‌ها"
@@ -120,8 +136,8 @@
                 "key": "key",
                 "width": 160,
                 "header": {
-                  "en": "Key",
-                  "fa": "کلید"
+                  "en": "Criticality",
+                  "fa": "بحرانیت"
                 }
               },
               {
@@ -175,8 +191,8 @@
                 "key": "key",
                 "width": 220,
                 "header": {
-                  "en": "Key",
-                  "fa": "کلید"
+                  "en": "Equipment class (ISO 14224)",
+                  "fa": "کلاس تجهیز (ISO 14224)"
                 }
               },
               {

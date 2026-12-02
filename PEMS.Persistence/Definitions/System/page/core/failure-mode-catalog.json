@@ -18,6 +18,22 @@
     "regions": {
       "content": [
         {
+          "id": "intro",
+          "component": "content-blocks",
+          "options": {
+            "id": "intro",
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "Controlled ISO 14224 catalogue (failure mode → causes) per equipment class. The same list feeds strategies and work order completion.",
+                  "fa": "کاتالوگ کنترل‌شده‌ی ISO 14224 (حالت خرابی ← علل) به‌ازای کلاس تجهیز. همین فهرست برای استراتژی‌ها و تکمیل دستور کار استفاده می‌شود."
+                }
+              }
+            ]
+          }
+        },
+        {
           "id": "filters",
           "component": "page-filters",
           "options": {

@@ -26,6 +26,6 @@
       "en": "The strategy was retired.",
       "fa": "استراتژی بایگانی شد."
     },
-    "redirect": "/MaintenanceStrategy/Details/{id}"
+    "redirect": "/p/strategy-details?id={id}"
   }
 }

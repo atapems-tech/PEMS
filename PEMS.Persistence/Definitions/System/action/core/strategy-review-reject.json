@@ -27,6 +27,6 @@
       "en": "The review was recorded.",
       "fa": "نتیجه‌ی بازبینی ثبت شد."
     },
-    "redirect": "/MaintenanceStrategy/Details/{id}"
+    "redirect": "/p/strategy-details?id={id}"
   }
 }

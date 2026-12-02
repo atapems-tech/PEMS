@@ -35,6 +35,6 @@
       "en": "FMEA item added.",
       "fa": "ردیف FMEA اضافه شد."
     },
-    "redirect": "/RcmFmea/ClassDetail/{equipmentClassId}"
+    "redirect": "/p/rcm-fmea-class?id={equipmentClassId}"
   }
 }

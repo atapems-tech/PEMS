@@ -26,6 +26,6 @@
       "en": "The tag was removed.",
       "fa": "تگ حذف شد."
     },
-    "redirect": "/MaintenanceStrategy/Details/{strategyId}"
+    "redirect": "/p/strategy-details?id={strategyId}"
   }
 }

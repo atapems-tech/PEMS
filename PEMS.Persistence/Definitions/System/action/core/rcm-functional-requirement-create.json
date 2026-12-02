@@ -29,6 +29,6 @@
       "en": "Functional requirement created.",
       "fa": "Functional Requirement ساخته شد."
     },
-    "redirect": "/RcmFmea/ClassDetail/{equipmentClassId}"
+    "redirect": "/p/rcm-fmea-class?id={equipmentClassId}"
   }
 }

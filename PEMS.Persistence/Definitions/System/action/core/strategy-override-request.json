@@ -28,6 +28,6 @@
       "en": "The override was requested.",
       "fa": "درخواست Override ثبت شد."
     },
-    "redirect": "/MaintenanceStrategy/Details/{strategyId}"
+    "redirect": "/p/strategy-details?id={strategyId}"
   }
 }
