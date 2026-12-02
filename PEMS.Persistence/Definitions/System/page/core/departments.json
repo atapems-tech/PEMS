@@ -52,7 +52,8 @@
             "fa": "کارکنان فعال"
           },
           "width": 140,
-          "type": "number"
+          "type": "number",
+          "href": "/p/employees?departmentId={id}"
         },
         {
           "key": "isActive",
