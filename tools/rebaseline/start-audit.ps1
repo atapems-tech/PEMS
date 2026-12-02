@@ -216,8 +216,11 @@ try {
     Wait-ForApp -Process $currentProcess -Url "http://${tailscaleIp}:$CurrentPort/" -Name "Current"
 
     $currentCommit = (& git -c "safe.directory=$repositoryRoot" -C $repositoryRoot rev-parse HEAD).Trim()
-    $currentBranch = (& git -c "safe.directory=$repositoryRoot" -C $repositoryRoot branch --show-current).Trim()
-    if ([string]::IsNullOrWhiteSpace($currentBranch)) { $currentBranch = "detached HEAD" }
+    # SCRUM-925: on a detached HEAD git prints nothing; "$(...)" turns that into an empty string instead of null
+    $currentBranch = "$(& git -c "safe.directory=$repositoryRoot" -C $repositoryRoot branch --show-current)".Trim()
+    if ([string]::IsNullOrWhiteSpace($currentBranch)) {
+        $currentBranch = "detached HEAD at $("$(& git -c "safe.directory=$repositoryRoot" -C $repositoryRoot rev-parse --short HEAD)".Trim())"
+    }
 
     $state = @{
         startedAtUtc = [DateTime]::UtcNow.ToString("o")
