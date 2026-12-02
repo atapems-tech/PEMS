@@ -75,4 +75,18 @@ Owner decision 2026-12-02. The approach is called **Typed Baseline** (guideline 
 
 ## Follow-up issues
 
-The foundation Tasks are created in Jira under the rebaselining epic, one per family: the `type`/`size` rename (SCRUM-934, reopened), the data grid (G-01..G-13, G-16), surfaces/tabs/stepper (S-01, S-03..S-05, F-03) and forms/select/dialogs (F-01, F-02). The screen Tasks (845, 889-893) are re-audited against this list when their turn comes.
+The foundation Tasks are in Jira under the rebaselining epic, one per family:
+
+| Task | Family | Audit rows |
+|---|---|---|
+| SCRUM-934 | The `type`/`size` rename | Merged in PR 709 |
+| SCRUM-937 | Data grid | G-01..G-09, G-13, G-16 |
+| SCRUM-938 | Surfaces, tabs and stepper | S-01, S-03..S-05, F-03 |
+| SCRUM-939 | Forms, select and dialogs | F-01, F-02 |
+
+The screen Tasks are:
+
+* SCRUM-845 and SCRUM-889..893, re-audited.
+* New: SCRUM-940..947, from `screen-drift-audit.md`.
+
+The order is in `typed-baseline-batch-plan.md`.
