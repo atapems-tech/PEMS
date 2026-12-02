@@ -17,12 +17,62 @@
       "en": "New engineering document",
       "fa": "مدرک مهندسی جدید"
     },
-    "submitLabel": {
-      "en": "New engineering document",
-      "fa": "مدرک مهندسی جدید"
-    },
     "actionKey": "eng-doc-create",
     "columns": 2,
+    "submitLabel": {
+      "en": "Save",
+      "fa": "ذخیره"
+    },
+    "cancelUrl": "/p/eng-docs",
+    "cancelLabel": {
+      "en": "Cancel",
+      "fa": "انصراف"
+    },
+    "sections": [
+      {
+        "key": "identification",
+        "title": {
+          "en": "Identification",
+          "fa": "شناسایی"
+        },
+        "columns": 2,
+        "presentation": "card",
+        "fields": [
+          "documentNo",
+          "useManualNumber",
+          "title",
+          "description"
+        ]
+      },
+      {
+        "key": "classification",
+        "title": {
+          "en": "Classification",
+          "fa": "طبقه‌بندی"
+        },
+        "columns": 2,
+        "presentation": "card",
+        "fields": [
+          "documentType",
+          "projectId",
+          "disciplineId",
+          "area"
+        ]
+      },
+      {
+        "key": "traceability",
+        "title": {
+          "en": "Traceability",
+          "fa": "ردیابی"
+        },
+        "columns": 2,
+        "presentation": "card",
+        "fields": [
+          "equipmentId",
+          "contractId"
+        ]
+      }
+    ],
     "fields": [
       {
         "name": "documentNo",
