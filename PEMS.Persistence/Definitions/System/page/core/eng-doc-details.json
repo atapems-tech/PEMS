@@ -156,9 +156,10 @@
           "tab": {
             "key": "summary",
             "label": {
-              "en": "Summary",
-              "fa": "خلاصه"
-            }
+              "en": "Overview",
+              "fa": "نمای کلی"
+            },
+            "icon": "bi-card-text"
           }
         },
         {
@@ -188,9 +189,10 @@
           "tab": {
             "key": "summary",
             "label": {
-              "en": "Summary",
-              "fa": "خلاصه"
-            }
+              "en": "Overview",
+              "fa": "نمای کلی"
+            },
+            "icon": "bi-card-text"
           }
         },
         {
@@ -214,7 +216,8 @@
             "label": {
               "en": "Files",
               "fa": "فایل‌ها"
-            }
+            },
+            "icon": "bi-paperclip"
           }
         },
         {
@@ -234,7 +237,8 @@
             "label": {
               "en": "Files",
               "fa": "فایل‌ها"
-            }
+            },
+            "icon": "bi-paperclip"
           }
         },
         {
@@ -258,7 +262,8 @@
             "label": {
               "en": "Files",
               "fa": "فایل‌ها"
-            }
+            },
+            "icon": "bi-paperclip"
           }
         },
         {
@@ -403,90 +408,8 @@
             "label": {
               "en": "Files",
               "fa": "فایل‌ها"
-            }
-          }
-        },
-        {
-          "id": "h-idc",
-          "component": "content-blocks",
-          "options": {
-            "id": "h-idc",
-            "blocks": [
-              {
-                "type": "heading",
-                "level": 6,
-                "text": {
-                  "en": "Inter-discipline check (IDC)",
-                  "fa": "بازبینی بین‌دیسیپلینی (IDC)"
-                }
-              }
-            ]
-          },
-          "tab": {
-            "key": "idc",
-            "label": {
-              "en": "IDC Review",
-              "fa": "بازبینی IDC"
-            }
-          }
-        },
-        {
-          "id": "idc",
-          "component": "def:related-table",
-          "options": {
-            "id": "idc",
-            "url": "/d/eng-doc-idc?f.id={{params.id|url}}",
-            "idField": "id",
-            "columns": [
-              {
-                "key": "discipline",
-                "width": 200,
-                "header": {
-                  "en": "Discipline",
-                  "fa": "دیسیپلین"
-                }
-              },
-              {
-                "key": "status",
-                "width": 120,
-                "header": {
-                  "en": "Status",
-                  "fa": "وضعیت"
-                }
-              },
-              {
-                "key": "comment",
-                "width": 320,
-                "header": {
-                  "en": "Comment",
-                  "fa": "نظر"
-                }
-              },
-              {
-                "key": "respondedBy",
-                "width": 160,
-                "header": {
-                  "en": "Responded By",
-                  "fa": "پاسخ‌دهنده"
-                }
-              },
-              {
-                "key": "responded",
-                "width": 140,
-                "type": "date",
-                "header": {
-                  "en": "Responded",
-                  "fa": "پاسخ‌داده‌شده"
-                }
-              }
-            ]
-          },
-          "tab": {
-            "key": "idc",
-            "label": {
-              "en": "IDC Review",
-              "fa": "بازبینی IDC"
-            }
+            },
+            "icon": "bi-paperclip"
           }
         },
         {
@@ -510,7 +433,8 @@
             "label": {
               "en": "Revisions",
               "fa": "ویرایش‌ها"
-            }
+            },
+            "icon": "bi-clock-history"
           }
         },
         {
@@ -635,206 +559,8 @@
             "label": {
               "en": "Revisions",
               "fa": "ویرایش‌ها"
-            }
-          }
-        },
-        {
-          "id": "h-history",
-          "component": "content-blocks",
-          "options": {
-            "id": "h-history",
-            "blocks": [
-              {
-                "type": "heading",
-                "level": 6,
-                "text": {
-                  "en": "Workflow history",
-                  "fa": "تاریخچه گردش"
-                }
-              }
-            ]
-          },
-          "tab": {
-            "key": "workflow",
-            "label": {
-              "en": "Workflow",
-              "fa": "گردش کار"
-            }
-          }
-        },
-        {
-          "id": "history",
-          "component": "def:related-table",
-          "options": {
-            "id": "history",
-            "url": "/d/eng-doc-history?f.id={{params.id|url}}",
-            "idField": "id",
-            "columns": [
-              {
-                "key": "when",
-                "width": 160,
-                "type": "datetime",
-                "header": {
-                  "en": "When",
-                  "fa": "زمان"
-                }
-              },
-              {
-                "key": "action",
-                "width": 140,
-                "header": {
-                  "en": "Action",
-                  "fa": "اقدام"
-                }
-              },
-              {
-                "key": "from",
-                "width": 140,
-                "header": {
-                  "en": "From",
-                  "fa": "از"
-                }
-              },
-              {
-                "key": "to",
-                "width": 140,
-                "header": {
-                  "en": "To",
-                  "fa": "به"
-                }
-              },
-              {
-                "key": "decision",
-                "width": 110,
-                "header": {
-                  "en": "Decision",
-                  "fa": "تصمیم"
-                }
-              },
-              {
-                "key": "by",
-                "width": 160,
-                "header": {
-                  "en": "By",
-                  "fa": "توسط"
-                }
-              },
-              {
-                "key": "comment",
-                "width": 300,
-                "header": {
-                  "en": "Comment",
-                  "fa": "نظر"
-                }
-              }
-            ]
-          },
-          "tab": {
-            "key": "workflow",
-            "label": {
-              "en": "Workflow",
-              "fa": "گردش کار"
-            }
-          }
-        },
-        {
-          "id": "h-holds",
-          "component": "content-blocks",
-          "options": {
-            "id": "h-holds",
-            "blocks": [
-              {
-                "type": "heading",
-                "level": 6,
-                "text": {
-                  "en": "Hold history",
-                  "fa": "تاریخچه نگه‌داشتن"
-                }
-              }
-            ]
-          },
-          "tab": {
-            "key": "workflow",
-            "label": {
-              "en": "Workflow",
-              "fa": "گردش کار"
-            }
-          }
-        },
-        {
-          "id": "holds",
-          "component": "def:related-table",
-          "options": {
-            "id": "holds",
-            "url": "/d/eng-doc-holds?f.id={{params.id|url}}",
-            "idField": "id",
-            "columns": [
-              {
-                "key": "reason",
-                "width": 240,
-                "header": {
-                  "en": "Reason",
-                  "fa": "دلیل"
-                }
-              },
-              {
-                "key": "held",
-                "width": 130,
-                "type": "datetime",
-                "header": {
-                  "en": "Held",
-                  "fa": "نگه‌داشته"
-                }
-              },
-              {
-                "key": "by",
-                "width": 140,
-                "header": {
-                  "en": "By",
-                  "fa": "توسط"
-                }
-              },
-              {
-                "key": "discipline",
-                "width": 140,
-                "header": {
-                  "en": "Discipline",
-                  "fa": "دیسیپلین"
-                }
-              },
-              {
-                "key": "released",
-                "width": 130,
-                "type": "datetime",
-                "header": {
-                  "en": "Released",
-                  "fa": "آزادشده"
-                }
-              },
-              {
-                "key": "releasedBy",
-                "width": 140,
-                "header": {
-                  "en": "Released By",
-                  "fa": "آزادکننده"
-                }
-              },
-              {
-                "key": "releaseReason",
-                "width": 240,
-                "header": {
-                  "en": "Release Reason",
-                  "fa": "دلیل آزادسازی"
-                }
-              }
-            ]
-          },
-          "tab": {
-            "key": "workflow",
-            "label": {
-              "en": "Workflow",
-              "fa": "گردش کار"
-            }
+            },
+            "icon": "bi-clock-history"
           }
         },
         {
@@ -856,9 +582,10 @@
           "tab": {
             "key": "transmittals",
             "label": {
-              "en": "Transmittals & Letters",
-              "fa": "ترنسمیتال‌ها و مکاتبات"
-            }
+              "en": "Transmittals",
+              "fa": "ترنسمیتال‌ها"
+            },
+            "icon": "bi-truck"
           }
         },
         {
@@ -925,114 +652,10 @@
           "tab": {
             "key": "transmittals",
             "label": {
-              "en": "Transmittals & Letters",
-              "fa": "ترنسمیتال‌ها و مکاتبات"
-            }
-          }
-        },
-        {
-          "id": "h-letters",
-          "component": "content-blocks",
-          "options": {
-            "id": "h-letters",
-            "blocks": [
-              {
-                "type": "heading",
-                "level": 6,
-                "text": {
-                  "en": "Correspondence",
-                  "fa": "مکاتبات"
-                }
-              }
-            ]
-          },
-          "tab": {
-            "key": "transmittals",
-            "label": {
-              "en": "Transmittals & Letters",
-              "fa": "ترنسمیتال‌ها و مکاتبات"
-            }
-          }
-        },
-        {
-          "id": "letters",
-          "component": "def:related-table",
-          "options": {
-            "id": "letters",
-            "url": "/d/eng-doc-letters?f.id={{params.id|url}}",
-            "idField": "id",
-            "columns": [
-              {
-                "key": "type",
-                "width": 100,
-                "header": {
-                  "en": "Type",
-                  "fa": "نوع"
-                }
-              },
-              {
-                "key": "number",
-                "width": 150,
-                "header": {
-                  "en": "Number",
-                  "fa": "شماره"
-                }
-              },
-              {
-                "key": "subject",
-                "width": 320,
-                "header": {
-                  "en": "Subject",
-                  "fa": "موضوع"
-                }
-              },
-              {
-                "key": "date",
-                "width": 110,
-                "type": "date",
-                "header": {
-                  "en": "Date",
-                  "fa": "تاریخ"
-                }
-              },
-              {
-                "key": "status",
-                "width": 110,
-                "header": {
-                  "en": "Status",
-                  "fa": "وضعیت"
-                }
-              },
-              {
-                "key": "_actions",
-                "type": "actions",
-                "width": 100,
-                "sortable": false,
-                "filterable": false,
-                "actions": [
-                  {
-                    "key": "open",
-                    "url": "/Letter/Details/{id}",
-                    "method": "get",
-                    "label": {
-                      "en": "Open",
-                      "fa": "باز کردن"
-                    }
-                  }
-                ],
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                }
-              }
-            ]
-          },
-          "tab": {
-            "key": "transmittals",
-            "label": {
-              "en": "Transmittals & Letters",
-              "fa": "ترنسمیتال‌ها و مکاتبات"
-            }
+              "en": "Transmittals",
+              "fa": "ترنسمیتال‌ها"
+            },
+            "icon": "bi-truck"
           }
         },
         {
@@ -1056,7 +679,8 @@
             "label": {
               "en": "Comments",
               "fa": "کامنت‌ها"
-            }
+            },
+            "icon": "bi-chat-square-text"
           }
         },
         {
@@ -1216,7 +840,405 @@
             "label": {
               "en": "Comments",
               "fa": "کامنت‌ها"
-            }
+            },
+            "icon": "bi-chat-square-text"
+          }
+        },
+        {
+          "id": "h-history",
+          "component": "content-blocks",
+          "options": {
+            "id": "h-history",
+            "blocks": [
+              {
+                "type": "heading",
+                "level": 6,
+                "text": {
+                  "en": "Workflow history",
+                  "fa": "تاریخچه گردش"
+                }
+              }
+            ]
+          },
+          "tab": {
+            "key": "workflow",
+            "label": {
+              "en": "Workflow",
+              "fa": "گردش کار"
+            },
+            "icon": "bi-diagram-3"
+          }
+        },
+        {
+          "id": "history",
+          "component": "def:related-table",
+          "options": {
+            "id": "history",
+            "url": "/d/eng-doc-history?f.id={{params.id|url}}",
+            "idField": "id",
+            "columns": [
+              {
+                "key": "when",
+                "width": 160,
+                "type": "datetime",
+                "header": {
+                  "en": "When",
+                  "fa": "زمان"
+                }
+              },
+              {
+                "key": "action",
+                "width": 140,
+                "header": {
+                  "en": "Action",
+                  "fa": "اقدام"
+                }
+              },
+              {
+                "key": "from",
+                "width": 140,
+                "header": {
+                  "en": "From",
+                  "fa": "از"
+                }
+              },
+              {
+                "key": "to",
+                "width": 140,
+                "header": {
+                  "en": "To",
+                  "fa": "به"
+                }
+              },
+              {
+                "key": "decision",
+                "width": 110,
+                "header": {
+                  "en": "Decision",
+                  "fa": "تصمیم"
+                }
+              },
+              {
+                "key": "by",
+                "width": 160,
+                "header": {
+                  "en": "By",
+                  "fa": "توسط"
+                }
+              },
+              {
+                "key": "comment",
+                "width": 300,
+                "header": {
+                  "en": "Comment",
+                  "fa": "نظر"
+                }
+              }
+            ]
+          },
+          "tab": {
+            "key": "workflow",
+            "label": {
+              "en": "Workflow",
+              "fa": "گردش کار"
+            },
+            "icon": "bi-diagram-3"
+          }
+        },
+        {
+          "id": "h-holds",
+          "component": "content-blocks",
+          "options": {
+            "id": "h-holds",
+            "blocks": [
+              {
+                "type": "heading",
+                "level": 6,
+                "text": {
+                  "en": "Hold history",
+                  "fa": "تاریخچه نگه‌داشتن"
+                }
+              }
+            ]
+          },
+          "tab": {
+            "key": "workflow",
+            "label": {
+              "en": "Workflow",
+              "fa": "گردش کار"
+            },
+            "icon": "bi-diagram-3"
+          }
+        },
+        {
+          "id": "holds",
+          "component": "def:related-table",
+          "options": {
+            "id": "holds",
+            "url": "/d/eng-doc-holds?f.id={{params.id|url}}",
+            "idField": "id",
+            "columns": [
+              {
+                "key": "reason",
+                "width": 240,
+                "header": {
+                  "en": "Reason",
+                  "fa": "دلیل"
+                }
+              },
+              {
+                "key": "held",
+                "width": 130,
+                "type": "datetime",
+                "header": {
+                  "en": "Held",
+                  "fa": "نگه‌داشته"
+                }
+              },
+              {
+                "key": "by",
+                "width": 140,
+                "header": {
+                  "en": "By",
+                  "fa": "توسط"
+                }
+              },
+              {
+                "key": "discipline",
+                "width": 140,
+                "header": {
+                  "en": "Discipline",
+                  "fa": "دیسیپلین"
+                }
+              },
+              {
+                "key": "released",
+                "width": 130,
+                "type": "datetime",
+                "header": {
+                  "en": "Released",
+                  "fa": "آزادشده"
+                }
+              },
+              {
+                "key": "releasedBy",
+                "width": 140,
+                "header": {
+                  "en": "Released By",
+                  "fa": "آزادکننده"
+                }
+              },
+              {
+                "key": "releaseReason",
+                "width": 240,
+                "header": {
+                  "en": "Release Reason",
+                  "fa": "دلیل آزادسازی"
+                }
+              }
+            ]
+          },
+          "tab": {
+            "key": "workflow",
+            "label": {
+              "en": "Workflow",
+              "fa": "گردش کار"
+            },
+            "icon": "bi-diagram-3"
+          }
+        },
+        {
+          "id": "h-idc",
+          "component": "content-blocks",
+          "options": {
+            "id": "h-idc",
+            "blocks": [
+              {
+                "type": "heading",
+                "level": 6,
+                "text": {
+                  "en": "Inter-discipline check (IDC)",
+                  "fa": "بازبینی بین‌دیسیپلینی (IDC)"
+                }
+              }
+            ]
+          },
+          "tab": {
+            "key": "idc",
+            "label": {
+              "en": "IDC Review",
+              "fa": "بازبینی IDC"
+            },
+            "icon": "bi-people",
+            "hideWhenEmpty": true
+          }
+        },
+        {
+          "id": "idc",
+          "component": "def:related-table",
+          "options": {
+            "id": "idc",
+            "url": "/d/eng-doc-idc?f.id={{params.id|url}}",
+            "idField": "id",
+            "columns": [
+              {
+                "key": "discipline",
+                "width": 200,
+                "header": {
+                  "en": "Discipline",
+                  "fa": "دیسیپلین"
+                }
+              },
+              {
+                "key": "status",
+                "width": 120,
+                "header": {
+                  "en": "Status",
+                  "fa": "وضعیت"
+                }
+              },
+              {
+                "key": "comment",
+                "width": 320,
+                "header": {
+                  "en": "Comment",
+                  "fa": "نظر"
+                }
+              },
+              {
+                "key": "respondedBy",
+                "width": 160,
+                "header": {
+                  "en": "Responded By",
+                  "fa": "پاسخ‌دهنده"
+                }
+              },
+              {
+                "key": "responded",
+                "width": 140,
+                "type": "date",
+                "header": {
+                  "en": "Responded",
+                  "fa": "پاسخ‌داده‌شده"
+                }
+              }
+            ]
+          },
+          "tab": {
+            "key": "idc",
+            "label": {
+              "en": "IDC Review",
+              "fa": "بازبینی IDC"
+            },
+            "icon": "bi-people",
+            "hideWhenEmpty": true
+          }
+        },
+        {
+          "id": "h-letters",
+          "component": "content-blocks",
+          "options": {
+            "id": "h-letters",
+            "blocks": [
+              {
+                "type": "heading",
+                "level": 6,
+                "text": {
+                  "en": "Correspondence",
+                  "fa": "مکاتبات"
+                }
+              }
+            ]
+          },
+          "tab": {
+            "key": "correspondence",
+            "label": {
+              "en": "Correspondence & Transmittals",
+              "fa": "مکاتبات و ترنسمیتال‌ها"
+            },
+            "icon": "bi-envelope"
+          }
+        },
+        {
+          "id": "letters",
+          "component": "def:related-table",
+          "options": {
+            "id": "letters",
+            "url": "/d/eng-doc-letters?f.id={{params.id|url}}",
+            "idField": "id",
+            "columns": [
+              {
+                "key": "type",
+                "width": 100,
+                "header": {
+                  "en": "Type",
+                  "fa": "نوع"
+                }
+              },
+              {
+                "key": "number",
+                "width": 150,
+                "header": {
+                  "en": "Number",
+                  "fa": "شماره"
+                }
+              },
+              {
+                "key": "subject",
+                "width": 320,
+                "header": {
+                  "en": "Subject",
+                  "fa": "موضوع"
+                }
+              },
+              {
+                "key": "date",
+                "width": 110,
+                "type": "date",
+                "header": {
+                  "en": "Date",
+                  "fa": "تاریخ"
+                }
+              },
+              {
+                "key": "status",
+                "width": 110,
+                "header": {
+                  "en": "Status",
+                  "fa": "وضعیت"
+                }
+              },
+              {
+                "key": "_actions",
+                "type": "actions",
+                "width": 100,
+                "sortable": false,
+                "filterable": false,
+                "actions": [
+                  {
+                    "key": "open",
+                    "url": "/Letter/Details/{id}",
+                    "method": "get",
+                    "label": {
+                      "en": "Open",
+                      "fa": "باز کردن"
+                    }
+                  }
+                ],
+                "header": {
+                  "en": "Actions",
+                  "fa": "عملیات"
+                }
+              }
+            ]
+          },
+          "tab": {
+            "key": "correspondence",
+            "label": {
+              "en": "Correspondence & Transmittals",
+              "fa": "مکاتبات و ترنسمیتال‌ها"
+            },
+            "icon": "bi-envelope"
           }
         }
       ],
