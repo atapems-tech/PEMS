@@ -840,7 +840,13 @@
             ],
             "additionalProperties": false
           },
-          "mode": {
+          "type": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "size": {
             "type": [
               "string",
               "null"

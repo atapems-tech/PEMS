@@ -140,25 +140,24 @@ public sealed record StepperOptions
 {
     public required TranslatableText Label { get; init; }
     public required IReadOnlyList<Step> Steps { get; init; }
-    /// <summary>Screen mode (owner decision 2026-12-02): the look one screen chooses (see <see cref="StepperModes"/>). Null keeps the plain stepper.</summary>
-    public string? Mode { get; init; }
+    /// <summary>Typed Baseline (owner decision 2026-12-02): the general look a screen chooses (see <see cref="StepperTypes"/>). Null keeps the baseline stepper.</summary>
+    public string? Type { get; init; }
 }
 
-/// <summary>The screen modes of <see cref="PemsStepper"/> (owner decision 2026-12-02): each mode is named after the screen that needs its look; a mode not listed keeps the plain look.</summary>
-public static class StepperModes
+/// <summary>The types of <see cref="PemsStepper"/> (Typed Baseline, owner decision 2026-12-02): general look names; a type not listed keeps the baseline look.</summary>
+public static class StepperTypes
 {
-    /// <summary>The settings of a mode. <c>Marks</c>: a check, an arrow or a cross in each stage mark, the stage name with its detail in a column under it, one row of equal stages (SCRUM-889, the baseline stage tracker).</summary>
+    /// <summary>The settings of a type. <c>Marks</c>: a check, an arrow or a cross in each stage mark, the stage name with its detail in a column under it, one row of equal stages (SCRUM-889, the baseline stage tracker).</summary>
     public sealed record Look(bool Marks);
 
     public static readonly IReadOnlyDictionary<string, Look> All = new Dictionary<string, Look>(StringComparer.Ordinal)
     {
-        ["eng-doc-details"] = new(Marks: true),
-        ["vdr-details"] = new(Marks: true),
+        ["icons"] = new(Marks: true),
     };
 
     private static readonly Look Plain = new(Marks: false);
 
-    public static Look Of(string? mode) => mode is not null && All.TryGetValue(mode, out var look) ? look : Plain;
+    public static Look Of(string? type) => type is not null && All.TryGetValue(type, out var look) ? look : Plain;
 }
 
 public sealed record MenuItem

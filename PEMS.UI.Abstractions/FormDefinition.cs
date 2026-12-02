@@ -41,8 +41,10 @@ public sealed record FormDefinition
     public IReadOnlyList<FormLink>? Links { get; init; }
     /// <summary>SCRUM-845: saves the form in the background while it has unsaved changes (a draft), through one of its <see cref="SubmitActions"/>; the answer's hidden values (the new id, the version) replace the page's.</summary>
     public FormAutoSave? AutoSave { get; init; }
-    /// <summary>SCRUM-934, screen mode (owner decision 2026-12-02): the look this form chooses, named after the form key unless the look is general; the form root carries it as <c>data-mode</c> so CSS is scoped by <c>[data-mode]</c>. Null keeps the plain form, byte for byte.</summary>
-    public string? Mode { get; init; }
+    /// <summary>SCRUM-934, Typed Baseline (owner decision 2026-12-02): the general look this form chooses (<c>compact</c>, <c>card</c>, never a form key); the form root carries it as <c>data-pems-type</c>. Null keeps the baseline form, byte for byte.</summary>
+    public string? Type { get; init; }
+    /// <summary>SCRUM-934, Typed Baseline: the scale of this form (<c>sm</c>, <c>md</c>, <c>lg</c>), carried as <c>data-pems-size</c>. Null keeps the baseline form.</summary>
+    public string? Size { get; init; }
 }
 
 /// <summary>A background save of a form: every <see cref="Seconds"/> while a value changed, the form is posted with the submit action <see cref="Submit"/> (files are not sent); <see cref="Flag"/> names a hidden field that is "true" in that post only.</summary>

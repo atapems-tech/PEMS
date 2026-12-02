@@ -11,7 +11,7 @@
     var CELL_OPS = { '>=': 'gte', '<=': 'lte', '>': 'gt', '<': 'lt', '!=': 'ne', '=': 'eq' };
     // Screen modes (owner decision 2026-12-02): the settings each mode turns on; a grid without a mode, or with a mode not listed, keeps the plain behaviour.
     // summaryToggle: the one-row strip of this mode, docked under the next grid, starts hidden behind the "Summary counts" toolbar button (SCRUM-889, the engineering documents list).
-    var MODES = { 'eng-docs': { summaryToggle: true } };
+    var TYPES = { collapsible: { summaryToggle: true }, toolbar: {} };
 
     function tpl(name, values) { return window.PemsTemplate.fill(window.PemsTemplate.clone(name), values || {}); }
     // SCRUM-904: a docked toolbar link keeps no text (only its icon); its label is in aria-label / title
@@ -111,13 +111,13 @@
                 // SCRUM-889: a one-row grid with an actions column is an action bar, never a summary strip (its rows may not be loaded yet, so read its configuration)
                 var isActionStrip = function (g) { if (g.classList.contains('pems-grid--action-bar') || g.querySelector('.pems-grid__cell--actions')) return true; try { return (JSON.parse(g.getAttribute('data-config') || '{}').columns || []).some(function (c) { return c.type === 'actions'; }); } catch (e) { return false; } };
                 var kpi = host.querySelector('.pems-grid--single-row:not([data-pems-docked])');
-                var kpiMode = kpi ? (MODES[kpi.getAttribute('data-mode') || ''] || {}) : {};
+                var kpiType = kpi ? (TYPES[kpi.getAttribute('data-pems-type') || ''] || {}) : {};
                 if (kpi && kpi !== root && !isActionStrip(kpi) && (kpi.compareDocumentPosition(root) & Node.DOCUMENT_POSITION_FOLLOWING)) {
                     kpi.setAttribute('data-pems-docked', '1');
                     kpi.classList.add('pems-grid__summary-dock');
                     shell.appendChild(kpi);
                     // SCRUM-889: in a mode with summaryToggle the strip stays hidden until the toolbar button shows it (the baseline's "Summary counts")
-                    if (summaryBtn && kpiMode.summaryToggle) {
+                    if (summaryBtn && kpiType.summaryToggle) {
                         kpi.hidden = true;
                         dockedSummary = kpi;
                         summaryBtn.hidden = false;

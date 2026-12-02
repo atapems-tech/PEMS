@@ -146,14 +146,14 @@ public sealed class DataGridTests
     }
 
     [Fact]
-    public void A_grid_writes_its_screen_mode_only_when_it_has_one()
+    public void A_grid_writes_its_type_only_when_it_has_one()
     {
         var plain = Render(Sample());
-        Assert.DoesNotContain("data-mode", plain);
-        Assert.Null(Config(plain)["mode"]);
-        var moded = Render(Sample() with { Mode = "eng-docs" });
-        Assert.Contains("data-mode=\"eng-docs\"", moded);
-        Assert.Equal("eng-docs", (string?)Config(moded)["mode"]);
+        Assert.DoesNotContain("data-pems-type", plain);
+        Assert.Null(Config(plain)["type"]);
+        var moded = Render(Sample() with { Type = "collapsible" });
+        Assert.Contains("data-pems-type=\"collapsible\"", moded);
+        Assert.Equal("collapsible", (string?)Config(moded)["type"]);
     }
 
     [Fact]
@@ -166,8 +166,8 @@ public sealed class DataGridTests
         Assert.Equal("خلاصه آمار", (string?)Config(fa)["texts"]!["summary"]);
         var js = Read("PEMS.UI", "wwwroot", "pems-grid.js");
         Assert.Contains("kpi.hidden = true", js);
-        Assert.Contains("summaryBtn && kpiMode.summaryToggle", js);   // owner decision 2026-12-02: only a strip whose screen mode asks for it starts hidden
-        Assert.Contains("var MODES = { 'eng-docs': { summaryToggle: true } };", js);
+        Assert.Contains("summaryBtn && kpiType.summaryToggle", js);   // Typed Baseline 2026-12-02: only a strip of type collapsible starts hidden
+        Assert.Contains("var TYPES = { collapsible: { summaryToggle: true }, toolbar: {} };", js);
         Assert.Contains("kind === 'summary'", js);
         Assert.Contains("!isActionStrip(kpi)", js);   // an action bar is never docked as the summary strip
         Assert.Contains("c.type === 'actions'", js);
