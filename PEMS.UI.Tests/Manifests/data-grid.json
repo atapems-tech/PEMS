@@ -160,6 +160,12 @@
                 "string",
                 "null"
               ]
+            },
+            "subtitleKey": {
+              "type": [
+                "string",
+                "null"
+              ]
             }
           },
           "required": [

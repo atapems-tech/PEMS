@@ -35,7 +35,7 @@
         var stateKey = 'PemsGrid.state.' + root.id;
         var viewsKey = cfg.viewsKey ? 'PemsGrid.views.' + cfg.viewsKey : null;
 
-        var cols = cfg.columns.map(function (c) { return { key: c.key, actions: c.actions || [], header: c.header, type: c.type || 'text', width: c.width || 140, sortable: c.sortable !== false, filterable: c.filterable !== false, visible: !c.hidden, pinned: c.pinned || (c.type === 'actions' && cfg.pageSize !== 1 && (c.width || 140) <= 220 ? 'end' : null), align: c.align || null, href: c.href || null, icon: c.icon || null, iconOff: c.iconOff || null }; });
+        var cols = cfg.columns.map(function (c) { return { key: c.key, actions: c.actions || [], header: c.header, type: c.type || 'text', width: c.width || 140, sortable: c.sortable !== false, filterable: c.filterable !== false, visible: !c.hidden, pinned: c.pinned || (c.type === 'actions' && cfg.pageSize !== 1 && (c.width || 140) <= 220 ? 'end' : null), align: c.align || null, href: c.href || null, icon: c.icon || null, iconOff: c.iconOff || null, subtitleKey: c.subtitleKey || null }; });
         var state = { sort: [], filters: {}, search: '', density: cfg.density || 'comfortable' };
         var pages = {};                 // page number -> rows
         var inflight = {};
@@ -697,6 +697,10 @@
                     cell.classList.add('is-code-bidi');
                 }
                 if (text) cell.setAttribute('title', text);
+                // SCRUM-889: a smaller second line under the value (the project under a document title)
+                if (item && c.subtitleKey && item[c.subtitleKey] != null && item[c.subtitleKey] !== '') {
+                    cell.appendChild(tpl('dg-subtitle', { text: String(item[c.subtitleKey]) }));
+                }
             }
             if (singleRow && c.header) cell.setAttribute('data-label', c.header);
             cell.classList.add('is-align-' + alignOf(c));

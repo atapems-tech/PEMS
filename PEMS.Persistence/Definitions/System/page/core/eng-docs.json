@@ -220,6 +220,7 @@
               },
               {
                 "key": "title",
+                "subtitleKey": "project",
                 "width": 340,
                 "header": {
                   "en": "Title",
@@ -228,6 +229,7 @@
               },
               {
                 "key": "project",
+                "hidden": true,
                 "width": 150,
                 "header": {
                   "en": "Project",
@@ -236,6 +238,7 @@
               },
               {
                 "key": "area",
+                "hidden": true,
                 "width": 110,
                 "header": {
                   "en": "Area",
@@ -262,7 +265,7 @@
                 "key": "revision",
                 "width": 70,
                 "header": {
-                  "en": "Revision",
+                  "en": "Rev",
                   "fa": "ویرایش"
                 }
               },
@@ -277,6 +280,7 @@
               },
               {
                 "key": "frozen",
+                "hidden": true,
                 "width": 80,
                 "type": "bool",
                 "header": {
@@ -305,7 +309,7 @@
               {
                 "key": "_actions",
                 "type": "actions",
-                "width": 260,
+                "width": 120,
                 "sortable": false,
                 "filterable": false,
                 "actions": [
