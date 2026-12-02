@@ -18,17 +18,13 @@ else
                         <h2 class="pems-ws-number" dir="ltr">@(Options.Values.GetValueOrDefault(hero.TitleKey) ?? Locale.Text(Options.Texts.Empty))</h2>
                         @if (hero.Badges is not null)
                         {
-                            @foreach (var bg in hero.Badges)
+                            @foreach (var (bg, bval) in HeroBadges(hero))
                             {
-                                var bval = Options.Values.GetValueOrDefault(bg.Key);
-                                if (!string.IsNullOrWhiteSpace(bval))
-                                {
-                                    <span class="pems-ws-pill pems-ws-pill--@bg.Tone">
-                                        @if (!string.IsNullOrWhiteSpace(bg.Icon)) { <i class="bi @bg.Icon" aria-hidden="true"></i> }
-                                        @if (bg.Prefix is not null) { <span>@Locale.Text(bg.Prefix) </span> }
-                                        @bval
-                                    </span>
-                                }
+                                <span class="pems-ws-pill pems-ws-pill--@BadgeTone(bg, bval)">
+                                    @if (!string.IsNullOrWhiteSpace(bg.Icon)) { <i class="bi @bg.Icon" aria-hidden="true"></i> }
+                                    @if (bg.Prefix is not null) { <span>@Locale.Text(bg.Prefix) </span> }
+                                    @bval
+                                </span>
                             }
                         }
                     </div>
@@ -36,13 +32,9 @@ else
                     {
                         <div class="pems-ws-subtitle">@Options.Values.GetValueOrDefault(hero.SubtitleKey)</div>
                     }
-                    @if (!string.IsNullOrWhiteSpace(hero.MetaTemplate))
+                    @if (HeroMeta(hero) is { } meta)
                     {
-                        var meta = Merge(hero.MetaTemplate).Trim(' ', '·', '-');
-                        if (!string.IsNullOrWhiteSpace(meta))
-                        {
-                            <div class="pems-ws-meta">@meta</div>
-                        }
+                        <div class="pems-ws-meta">@meta</div>
                     }
                 </div>
                 @if (hero.Actions is { Count: > 0 })
@@ -63,36 +55,17 @@ else
                 <dl class="pems-info">
                     @foreach (var f in Options.Fields)
                     {
-                        if (string.Equals(f.Type, "chips", StringComparison.OrdinalIgnoreCase))
+                        @if (string.Equals(f.Type, "chips", StringComparison.OrdinalIgnoreCase))
                         {
-                            var chipItems = ParseChipItems(Options.Values.GetValueOrDefault(f.Key));
-                            if (chipItems.Count == 0) continue;
-                            <div class="@(f.Wide ? "pems-info__item pems-info__item--wide" : "pems-info__item")">
-                                <dt class="pems-info__label">@Locale.Text(f.Label) (@chipItems.Count)</dt>
-                                <dd class="pems-info__value">
-                                    <div class="pems-ws-chips pems-ws-chips--inline">
-                                        @foreach (var item in chipItems)
-                                        {
-                                            var label = item.GetValueOrDefault(f.ItemLabelKey ?? "name") ?? "";
-                                            var href = string.IsNullOrWhiteSpace(f.ItemHrefTemplate) ? null : MergeFrom(f.ItemHrefTemplate, item);
-                                            if (!string.IsNullOrWhiteSpace(href) && !href.EndsWith("=", StringComparison.Ordinal))
-                                            {
-                                                <a href="@href" class="pems-ws-chip pems-ws-chip--link" dir="ltr">@label</a>
-                                            }
-                                            else
-                                            {
-                                                <span class="pems-ws-chip pems-ws-chip--link" dir="ltr">@label</span>
-                                            }
-                                        }
-                                    </div>
-                                </dd>
-                            </div>
-                            continue;
+                            @ChipsField(f)
                         }
-                        <div class="@(f.Wide ? "pems-info__item pems-info__item--wide" : "pems-info__item")">
-                            <dt class="pems-info__label">@Locale.Text(f.Label)</dt>
-                            <dd class="@(f.Mono ? "pems-info__value pems-info__value--mono" : "pems-info__value")">@ShowField(f)</dd>
-                        </div>
+                        else
+                        {
+                            <div class="@(f.Wide ? "pems-info__item pems-info__item--wide" : "pems-info__item")">
+                                <dt class="pems-info__label">@Locale.Text(f.Label)</dt>
+                                <dd class="@(f.Mono ? "pems-info__value pems-info__value--mono" : "pems-info__value")">@ShowField(f)</dd>
+                            </div>
+                        }
                     }
                 </dl>
             }
@@ -101,11 +74,10 @@ else
                 <div class="pems-ws-chips">
                     @foreach (var ch in heroChips)
                     {
-                        var cv = Options.Values.GetValueOrDefault(ch.Key) ?? "0";
                         <button type="button" class="pems-ws-chip" data-goto-tab="@ch.Tab">
                             @if (!string.IsNullOrWhiteSpace(ch.Icon)) { <i class="bi @ch.Icon" aria-hidden="true"></i> }
                             <span>@Locale.Text(ch.Label)</span>
-                            <strong>@cv</strong>
+                            <strong>@ChipValue(ch)</strong>
                         </button>
                     }
                 </div>
@@ -117,11 +89,10 @@ else
         <div class="@Join("pems-ws-chips pems-ws-chips--standalone", Options.Css, Options.PageClass)" id="@Options.Id" @attributes="Options.Attributes">
             @foreach (var ch in standaloneChips)
             {
-                var cv = Options.Values.GetValueOrDefault(ch.Key) ?? "0";
                 <button type="button" class="pems-ws-chip" data-goto-tab="@ch.Tab">
                     @if (!string.IsNullOrWhiteSpace(ch.Icon)) { <i class="bi @ch.Icon" aria-hidden="true"></i> }
                     <span>@Locale.Text(ch.Label)</span>
-                    <strong>@cv</strong>
+                    <strong>@ChipValue(ch)</strong>
                 </button>
             }
         </div>
@@ -142,11 +113,10 @@ else
             <div class="pems-ws-chips mt-3">
                 @foreach (var ch in extraChips)
                 {
-                    var cv = Options.Values.GetValueOrDefault(ch.Key) ?? "0";
                     <button type="button" class="pems-ws-chip" data-goto-tab="@ch.Tab">
                         @if (!string.IsNullOrWhiteSpace(ch.Icon)) { <i class="bi @ch.Icon" aria-hidden="true"></i> }
                         <span>@Locale.Text(ch.Label)</span>
-                        <strong>@cv</strong>
+                        <strong>@ChipValue(ch)</strong>
                     </button>
                 }
             </div>
@@ -163,8 +133,52 @@ else
     /// <summary>The template with every {{key}} replaced by the record's property (empty when the record has none).</summary>
     private string Merge(string template) => MergeToken.Replace(template, m => Options.Values?.GetValueOrDefault(m.Groups[1].Value) ?? "");
 
+    /// <summary>The badges of the hero that have a value in the record, with that value.</summary>
+    private IEnumerable<(RecordHeroBadge Badge, string Value)> HeroBadges(RecordHeroOptions hero)
+        => (hero.Badges ?? []).Select(b => (Badge: b, Value: Options.Values?.GetValueOrDefault(b.Key))).Where(x => !string.IsNullOrWhiteSpace(x.Value)).Select(x => (x.Badge, x.Value!));
+
+    /// <summary>The tone of a badge for its value: the entry of its Tones map, else its own Tone.</summary>
+    private static string BadgeTone(RecordHeroBadge badge, string value) => badge.Tones is not null && badge.Tones.TryGetValue(value, out var tone) ? tone : badge.Tone;
+
+    /// <summary>The meta line of the hero (its template merged and trimmed), or null when it is empty.</summary>
+    private string? HeroMeta(RecordHeroOptions hero)
+    {
+        if (string.IsNullOrWhiteSpace(hero.MetaTemplate)) return null;
+        var meta = Merge(hero.MetaTemplate).Trim(' ', '·', '-');
+        return string.IsNullOrWhiteSpace(meta) ? null : meta;
+    }
+
     private static string MergeFrom(string template, IReadOnlyDictionary<string, string?> dict)
         => MergeToken.Replace(template, m => dict.GetValueOrDefault(m.Groups[1].Value) ?? "");
+
+    private string ChipValue(RecordHeroChip chip) => Options.Values?.GetValueOrDefault(chip.Key) ?? "0";
+
+    /// <summary>A field of type chips: the items of its JSON array as chips (links when the field has an item link template); nothing when the array is empty.</summary>
+    private RenderFragment ChipsField(RecordField f) => __builder =>
+    {
+        var chipItems = ParseChipItems(Options.Values?.GetValueOrDefault(f.Key));
+        if (chipItems.Count == 0) return;
+        <div class="@(f.Wide ? "pems-info__item pems-info__item--wide" : "pems-info__item")">
+            <dt class="pems-info__label">@Locale.Text(f.Label) (@chipItems.Count)</dt>
+            <dd class="pems-info__value">
+                <div class="pems-ws-chips pems-ws-chips--inline">
+                    @foreach (var item in chipItems)
+                    {
+                        var label = item.GetValueOrDefault(f.ItemLabelKey ?? "name") ?? "";
+                        var href = string.IsNullOrWhiteSpace(f.ItemHrefTemplate) ? null : MergeFrom(f.ItemHrefTemplate, item);
+                        if (!string.IsNullOrWhiteSpace(href) && !href.EndsWith("=", StringComparison.Ordinal))
+                        {
+                            <a href="@href" class="pems-ws-chip pems-ws-chip--link" dir="ltr">@label</a>
+                        }
+                        else
+                        {
+                            <span class="pems-ws-chip pems-ws-chip--link" dir="ltr">@label</span>
+                        }
+                    }
+                </div>
+            </dd>
+        </div>
+    };
 
     private static List<Dictionary<string, string?>> ParseChipItems(string? json)
     {

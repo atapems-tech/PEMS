@@ -212,6 +212,15 @@
                 },
                 "tone": {
                   "type": "string"
+                },
+                "tones": {
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "additionalProperties": {
+                    "type": "string"
+                  }
                 }
               },
               "required": [
