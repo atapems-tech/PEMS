@@ -97,6 +97,18 @@
                 }
               },
               {
+                "key": "equipmentClass",
+                "label": { "en": "Equipment class (ISO 14224)", "fa": "کلاس تجهیز (ISO 14224)" }
+              },
+              {
+                "key": "areaUnit",
+                "label": { "en": "Area / Unit", "fa": "ناحیه / واحد" }
+              },
+              {
+                "key": "criticality",
+                "label": { "en": "Criticality", "fa": "بحرانی‌بودن" }
+              },
+              {
                 "key": "assigned",
                 "label": {
                   "en": "Assigned",

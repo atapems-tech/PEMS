@@ -13,7 +13,7 @@ namespace PEMS.Web.Services;
 
 /// <summary>SCRUM-831: the read side of the work order details page in sections (see <see cref="IWorkOrderDetailsOperations"/>); the same rules and the same services as WorkOrderController.Details.</summary>
 public sealed class WorkOrderDetailsOperations(PEMSDbContext context, ICurrentUserService currentUser, IPermissionService permissions, IWorkOrderLifecycleService lifecycle, IWorkOrderReviewService review,
-    IWorkOrderLaborService labor, IWorkOrderSectionGuard sectionGuard, IWarehouseIntakeService warehouseIntake, IStringLocalizer<SharedResource> localizer) : IWorkOrderDetailsOperations
+    IWorkOrderLaborService labor, IWorkOrderSectionGuard sectionGuard, IWarehouseIntakeService warehouseIntake, IStrategyAssignmentService strategyAssignments, IStringLocalizer<SharedResource> localizer) : IWorkOrderDetailsOperations
 {
     private static readonly string[] StatusFlow = { "Open", "Assigned", "InProgress", "Completed", "Closed" };
 
@@ -59,6 +59,9 @@ public sealed class WorkOrderDetailsOperations(PEMSDbContext context, ICurrentUs
         if (assigned.Length == 0) assigned = wo.AssignedTo ?? "";
         var failure = string.IsNullOrWhiteSpace(wo.FailureModeCode) && string.IsNullOrWhiteSpace(wo.RootCause) ? null
             : $"{wo.FailureModeCode} / {wo.FailureCauseCode}" + (wo.DowntimeHours.HasValue ? $" - Downtime: {wo.DowntimeHours}" : "") + (string.IsNullOrWhiteSpace(wo.RootCause) ? "" : " - Root Cause: " + wo.RootCause);
+        // the same read-only identity of the equipment as the strategy, plan and tag pages: class, area / unit, criticality (SCRUM-890 baseline parity)
+        var identity = await strategyAssignments.GetEquipmentIdentityAsync(wo.EquipmentId);
+        var areaUnit = identity == null ? null : string.Join(" / ", new[] { identity.Area, identity.Unit }.Where(x => !string.IsNullOrWhiteSpace(x)));
         var laborCost = await labor.GetTotalLaborCostAsync(id);
         var spareCost = (await context.MaintenanceSpareUsages.AsNoTracking().Where(x => x.WorkOrderId == id && x.IsActive).ToListAsync()).Sum(x => x.TotalCost ?? 0);
         var planned = wo.PlannedStart.HasValue && wo.PlannedFinish.HasValue ? wo.PlannedStart.Value.ToString("yyyy-MM-dd HH:mm") + " -> " + wo.PlannedFinish.Value.ToString("yyyy-MM-dd HH:mm") : null;
@@ -70,7 +73,8 @@ public sealed class WorkOrderDetailsOperations(PEMSDbContext context, ICurrentUs
             page?.CanReopen ?? false, Ctl(WoSection.ResponsibleDiscipline), Ctl(WoSection.ExecutorAssignment), Ctl(WoSection.Schedule), Ctl(WoSection.RequiredSkills), Ctl(WoSection.RequiredMaterials), Ctl(WoSection.Crew),
             Ctl(WoSection.Labor), Ctl(WoSection.SpareParts), Ctl(WoSection.DisciplineReview), Ctl(WoSection.JobPlanTasks),
             legacy && next != null && canEdit ? (next == "Completed" ? (wo.WorkOrderType is "Corrective" or "Emergency" ? "work-order-advance-complete-failure" : "work-order-advance-complete") : next == "Assigned" ? "work-order-advance-assign" : "work-order-advance") : null,
-            wo.ResponsibleDisciplineId, wo.PlannedStart?.ToString("yyyy-MM-ddTHH:mm"), wo.PlannedFinish?.ToString("yyyy-MM-ddTHH:mm"), laborCost + spareCost)];
+            wo.ResponsibleDisciplineId, wo.PlannedStart?.ToString("yyyy-MM-ddTHH:mm"), wo.PlannedFinish?.ToString("yyyy-MM-ddTHH:mm"), laborCost + spareCost,
+            identity?.EquipmentClassName ?? "-", string.IsNullOrEmpty(areaUnit) ? "-" : areaUnit, T("Rcm_Criticality_" + (identity?.CriticalityClass ?? "Unrated")))];
     }
 
     public async Task<List<WorkOrderStageRow>> StagesAsync(int id)
