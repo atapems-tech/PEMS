@@ -219,20 +219,50 @@
             "id": "summary-quick-actions",
             "blocks": [
               {
-                "type": "link",
-                "href": "/f/eng-doc-comment-add?id={{params.id|url}}",
-                "text": {
-                  "en": "+ Add Comment",
-                  "fa": "+ افزودن نظر"
-                }
-              },
-              {
-                "type": "link",
-                "href": "/f/eng-doc-upload-attachment?id={{params.id|url}}",
-                "text": {
-                  "en": "Upload file",
-                  "fa": "بارگذاری فایل"
-                }
+                "type": "cards",
+                "columns": 2,
+                "cards": [
+                  {
+                    "icon": "bi-chat-square-text",
+                    "title": {
+                      "en": "Comments",
+                      "fa": "نظرات"
+                    },
+                    "text": {
+                      "en": "Review comments on this document; the Comments tab holds the register.",
+                      "fa": "نظرات بازبینی این مدرک؛ فهرست کامل در زبانه نظرات است."
+                    },
+                    "links": [
+                      {
+                        "href": "/f/eng-doc-comment-add?documentId={{params.id|url}}",
+                        "label": {
+                          "en": "+ Add Comment",
+                          "fa": "+ افزودن نظر"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "icon": "bi-paperclip",
+                    "title": {
+                      "en": "Files",
+                      "fa": "فایل‌ها"
+                    },
+                    "text": {
+                      "en": "Files attached to this document or to one of its revisions.",
+                      "fa": "فایل‌های پیوست این مدرک یا یکی از ویرایش‌های آن."
+                    },
+                    "links": [
+                      {
+                        "href": "/f/eng-doc-upload-attachment?documentId={{params.id|url}}",
+                        "label": {
+                          "en": "Upload file",
+                          "fa": "بارگذاری فایل"
+                        }
+                      }
+                    ]
+                  }
+                ]
               }
             ]
           },
