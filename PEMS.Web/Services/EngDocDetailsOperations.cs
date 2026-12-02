@@ -71,7 +71,7 @@ public sealed class EngDocDetailsOperations(IEngineeringDocumentService document
         var rejected = status is "Rejected" or "Revise & Resubmit";
         var current = Array.IndexOf(StageOrder, status);
         if (current < 0) current = rejected ? 0 : StageOrder.Length - 1;
-        return StageOrder.Select((key, i) => new EngDocStageRow(key, rejected && i > current ? "rejected" : i < current ? "done" : i == current ? "current" : "upcoming", $"{StageLabel[key]} - {StageRole[key]}")).ToList();
+        return StageOrder.Select((key, i) => new EngDocStageRow(key, rejected && i > current ? "rejected" : i < current ? "done" : i == current ? "current" : "upcoming", $"{StageLabel[key]} - {StageRole[key]}", StageLabel[key], StageRole[key])).ToList();
     }
 
     public async Task<List<EngDocFileRow>> FilesAsync(int id)

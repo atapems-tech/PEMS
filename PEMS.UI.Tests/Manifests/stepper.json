@@ -42,6 +42,20 @@
                 }
               ]
             },
+            "detail": {
+              "oneOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "object",
+                  "minProperties": 1,
+                  "additionalProperties": {
+                    "type": "string"
+                  }
+                }
+              ]
+            },
             "state": {
               "enum": [
                 "done",

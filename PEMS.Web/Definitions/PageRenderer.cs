@@ -328,6 +328,7 @@ public sealed class PageRenderer(IPemsComponentRenderer renderer, ComponentManif
         var key = source is not null && System.Text.RegularExpressions.Regex.Match(source, "^/d/([a-z0-9][a-z0-9._-]*)$") is { Success: true } m ? m.Groups[1].Value : null;
         var labelField = (string?)steps["labelField"];
         var stateField = (string?)steps["stateField"];
+        var detailField = steps["detailField"] is JsonValue dfv && dfv.GetValueKind() == JsonValueKind.String ? (string?)dfv : null;
         if (key is null || string.IsNullOrWhiteSpace(labelField) || string.IsNullOrWhiteSpace(stateField)) { problems.Add($"Instance \"{id}\": the steps binding needs a /d/ source, a labelField and a stateField."); return false; }
         var query = new List<KeyValuePair<string, string?>> { new("page", "1"), new("pageSize", "50") };
         var extra = System.Web.HttpUtility.ParseQueryString(sourceQuery);
@@ -345,7 +346,9 @@ public sealed class PageRenderer(IPemsComponentRenderer renderer, ComponentManif
         {
             var label = Cell(row, labelField);
             var state = Cell(row, stateField).ToLowerInvariant() is "done" or "current" or "rejected" ? Cell(row, stateField).ToLowerInvariant() : "upcoming";
-            list.Add(new JsonObject { ["label"] = new JsonObject { ["en"] = label, ["fa"] = label }, ["state"] = state });
+            var step = new JsonObject { ["label"] = new JsonObject { ["en"] = label, ["fa"] = label }, ["state"] = state };
+            if (detailField is not null && Cell(row, detailField) is { Length: > 0 } detail) step["detail"] = new JsonObject { ["en"] = detail, ["fa"] = detail };
+            list.Add(step);
         }
         options["steps"] = list;
         return true;
