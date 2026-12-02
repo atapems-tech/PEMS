@@ -10,9 +10,8 @@
 else
 {
     <div class="@Join("pems-content-blocks", Options.Css, Options.PageClass)" id="@Options.Id" @attributes="Options.Attributes">
-        @for (var bi = 0; bi < Options.Blocks.Count; bi++)
+        @foreach (var (block, bi) in Indexed())
         {
-            var block = Options.Blocks[bi];
             @switch (block.Type)
             {
                 case "heading":
@@ -48,11 +47,8 @@ else
                     @if (IsRunStart(bi))
                     {
                         <nav class="nav nav-tabs mb-3 pems-content-blocks__tabs" aria-label="@Locale.Text(Options.Blocks[bi].Text)">
-                            @foreach (var tab in RunFrom(bi))
+                            @foreach (var (tab, tabHref, active) in TabsFrom(bi))
                             {
-                                var tabHref = SafeHref(tab.Href);
-                                if (tabHref is null) continue;
-                                var active = string.Equals(tabHref.Split('?')[0].TrimEnd('/'), CurrentPath, StringComparison.OrdinalIgnoreCase);
                                 <a class="@Join("nav-link", active ? "active" : null, tab.Css)" href="@tabHref" aria-current="@(active ? "page" : null)">@Locale.Text(tab.Text)</a>
                             }
                         </nav>
@@ -110,6 +106,11 @@ else
     private bool IsTabRun(int i) => IsLink(i) && (IsLink(i - 1) || IsLink(i + 1));
     private bool IsRunStart(int i) => IsTabRun(i) && !IsLink(i - 1);
     private IEnumerable<ContentBlock> RunFrom(int i) { for (var j = i; IsLink(j); j++) yield return Options.Blocks[j]; }
+    private IEnumerable<(ContentBlock Block, int Index)> Indexed() => Options.Blocks.Select((x, i) => (x, i));
+    /// <summary>The links of a run as tabs: the block, its safe path and whether it is the current page; a link without a safe path is left out.</summary>
+    private IEnumerable<(ContentBlock Tab, string Href, bool Active)> TabsFrom(int i)
+        => RunFrom(i).Select(t => (Tab: t, Href: SafeHref(t.Href))).Where(t => t.Href is not null)
+            .Select(t => (t.Tab, t.Href!, string.Equals(t.Href!.Split('?')[0].TrimEnd('/'), CurrentPath, StringComparison.OrdinalIgnoreCase)));
 
     private static string Join(params string?[] parts) => string.Join(" ", parts.Where(p => !string.IsNullOrWhiteSpace(p)).Select(p => p!.Trim()));
 
