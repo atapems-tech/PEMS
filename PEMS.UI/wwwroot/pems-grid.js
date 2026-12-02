@@ -130,15 +130,16 @@
                         var frame = slot(modal, 'frame');
                         var closeBtn = slot(modal, 'close');
                         frame.setAttribute('src', href);
-                        var onKey = function (ke) { if (ke.key === 'Escape') closeModal(); };
+                        var onKey = function (ke) { if (ke.key === 'Escape' && !ke.defaultPrevented && !document.querySelector('dialog[open]')) dismiss(); };
                         var closeModal = function () { document.removeEventListener('keydown', onKey); modal.remove(); if (opener && opener.focus) opener.focus(); reload(true); };
+                        var asking = false; var dismiss = function () { if (asking) return; asking = true; askDiscard(frame).then(function (ok) { asking = false; if (ok) closeModal(); }); };
                         document.addEventListener('keydown', onKey);
-                        closeBtn.addEventListener('click', closeModal);
-                        modal.addEventListener('click', function (me) { if (me.target === modal) closeModal(); });
+                        closeBtn.addEventListener('click', dismiss);
+                        modal.addEventListener('click', function (me) { if (me.target === modal) dismiss(); });
                         frame.addEventListener('load', function () {
                             try {
                                 var loc = frame.contentWindow.location.pathname;
-                                if (loc && loc.indexOf('/f/') !== 0) { closeModal(); return; }
+                                if (loc && loc.indexOf('/f/') !== 0) { if (!followRedirect(frame)) closeModal(); return; }
                                 var doc = frame.contentDocument;
                                 if (doc) {
                                     doc.querySelectorAll('header, .pems-topbar, .pems-sidebar, aside.pems-sidebar, footer').forEach(function (el) { el.style.display = 'none'; });
@@ -248,10 +249,20 @@
             var facetsBox = slot(shell, 'facets');
             if (facetsBox) {
                 var facetData = [];
+                var shownActive = null;
+                // SCRUM-903: the pill writes the discipline as the same plain text a typed column filter writes, so the query, the
+                // filter input and the chip all show it; the pills follow the filter when it is cleared or changed elsewhere
+                function activeDiscipline() {
+                    var v = state.filters['disciplineName'];
+                    if (v && typeof v === 'object') v = v.value;   // a saved view from before this fix
+                    return String(v || '').trim();
+                }
                 function renderFacets() {
                     if (!facetData.length) return;
+                    var activeVal = activeDiscipline();
+                    if (shownActive === activeVal && facetsBox.childElementCount) return;
+                    shownActive = activeVal;
                     facetsBox.textContent = '';
-                    var activeVal = (state.filters['disciplineName'] && state.filters['disciplineName'].value) || '';
                     var totalAll = facetData.reduce(function (s, x) { return s + (x.count || 0); }, 0);
                     var items = [{ disciplineName: '', label: (document.documentElement.lang === 'fa' ? 'همه' : 'All'), count: totalAll }]
                         .concat(facetData.map(function (x) { return { disciplineName: x.disciplineName, label: x.disciplineName, count: x.count }; }));
@@ -264,8 +275,10 @@
                             if (!it.disciplineName || activeVal === it.disciplineName) {
                                 delete state.filters['disciplineName'];
                             } else {
-                                state.filters['disciplineName'] = { op: 'eq', value: it.disciplineName };
+                                state.filters['disciplineName'] = it.disciplineName;
                             }
+                            var typed = root.querySelector('input[data-key="disciplineName"]');
+                            if (typed) typed.value = state.filters['disciplineName'] || '';
                             renderFacets();
                             reload(true);
                         });
@@ -273,6 +286,7 @@
                     });
                     facetsBox.hidden = false;
                 }
+                root.pemsRefreshFacets = renderFacets;
                 fetch('/d/equipment-discipline-counts?page=1&pageSize=100', { headers: { 'Accept': 'application/json' } })
                     .then(function (r) { return r.ok ? r.json() : null; })
                     .then(function (d) {
@@ -496,10 +510,16 @@
                 activeKeys.forEach(function (k) {
                     var col = cols.filter(function (c) { return c.key === k; })[0];
                     var chip = tpl('dg-chip', { text: (col ? col.header : k) + ': ' + state.filters[k], remove: { attrs: { 'aria-label': T.delete } } });
-                    slot(chip, 'remove').addEventListener('click', function () { delete state.filters[k]; reload(); });
+                    slot(chip, 'remove').addEventListener('click', function () {
+                        delete state.filters[k];
+                        var typed = root.querySelector('input[data-key="' + k + '"]');   // the column filter input shows the same filter
+                        if (typed) typed.value = '';
+                        reload();
+                    });
                     chipsEl.appendChild(chip);
                 });
             }
+            if (root.pemsRefreshFacets) root.pemsRefreshFacets();
             // Live tab counter badge (sum of counted grids in the tab) + conditional hideWhenEmpty
             var tabPanel = root.closest('.pems-tabs__panel[id]');
             if (tabPanel && total !== null) {
@@ -944,21 +964,42 @@
         root.pemsGrid = { reload: function () { reload(); }, selected: function () { return Object.keys(selection); }, state: snapshot };
     }
 
+    // SCRUM-895: closing the dialog (button, backdrop, Escape) asks first when the embedded form has unsaved changes
+    function askDiscard(frame) {
+        var dirty = false;
+        try { var w = frame.contentWindow; dirty = !!(w && w.PemsForm && w.PemsForm.isDirty && w.PemsForm.isDirty()); } catch (e) { }
+        if (!dirty) return Promise.resolve(true);
+        var text = document.body.getAttribute('data-pems-confirm-discard') || '';
+        if (window.PemsDialog && window.PemsDialog.confirm) return window.PemsDialog.confirm(text, { tone: 'danger' });
+        return Promise.resolve(window.confirm(text));
+    }
+    // SCRUM-896: a form that answers with another page (a new record, an import review of the new batch) takes the whole window
+    // there; an answer on the page that opened the dialog only closes it and refreshes
+    function followRedirect(frame) {
+        try {
+            var target = frame.contentWindow.location;
+            if (target.origin !== window.location.origin) return false;
+            if (target.pathname === window.location.pathname) return false;
+            window.location.assign(target.pathname + target.search + target.hash);
+            return true;
+        } catch (e) { return false; }
+    }
     function openFormModal(href, title, opener, onDone) {
         var isFormModal = href && href.indexOf('/f/') === 0;
         var modal = tpl('dg-modal', { title: title || '' });
         var frame = slot(modal, 'frame');
         var closeBtn = slot(modal, 'close');
         frame.setAttribute('src', href);
-        var onKey = function (ke) { if (ke.key === 'Escape') closeModal(); };
+        var onKey = function (ke) { if (ke.key === 'Escape' && !ke.defaultPrevented && !document.querySelector('dialog[open]')) dismiss(); };
         var closeModal = function () { document.removeEventListener('keydown', onKey); modal.remove(); if (opener && opener.focus) opener.focus(); if (onDone) onDone(); };
+        var asking = false; var dismiss = function () { if (asking) return; asking = true; askDiscard(frame).then(function (ok) { asking = false; if (ok) closeModal(); }); };
         document.addEventListener('keydown', onKey);
-        closeBtn.addEventListener('click', closeModal);
-        modal.addEventListener('click', function (me) { if (me.target === modal) closeModal(); });
+        closeBtn.addEventListener('click', dismiss);
+        modal.addEventListener('click', function (me) { if (me.target === modal) dismiss(); });
         frame.addEventListener('load', function () {
             try {
                 var loc = frame.contentWindow.location.pathname;
-                if (isFormModal && loc && loc.indexOf('/f/') !== 0) { closeModal(); return; }
+                if (isFormModal && loc && loc.indexOf('/f/') !== 0) { if (!followRedirect(frame)) closeModal(); return; }
                 var doc = frame.contentDocument;
                 if (doc) {
                     doc.querySelectorAll('header, .pems-topbar, .pems-sidebar, aside.pems-sidebar, footer').forEach(function (el) { el.style.display = 'none'; });
