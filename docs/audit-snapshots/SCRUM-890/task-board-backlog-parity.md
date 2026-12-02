@@ -14,3 +14,7 @@ Audit of 2026-12-02. The comparison sites were down, so the reference was read f
 | TB-08 | Task admin and space admin (spaces, members, statuses, transitions, types) | data sources `task-admin-*`, pages `task-admin`, `task-admin-space` | entity-list + forms | Not compared field by field yet |
 
 No code change in this slice. Open QA lines (browser, current site on the merged build): `/p/task-board?key=MNT` drag or move a card; `/p/task-backlog?key=MNT` start and complete a sprint; select two rows and run a bulk action; open `/p/task-details?id=...` and use watch and comment.
+
+## Update 2026-12-02 (slice 8)
+
+- TB-08: task administration (`task-admin`: spaces list with department, members, open items, active, Open, Create space `/f/tm-create-space`) and space administration (`task-admin-space`: edit space, members with role change and add, types with active toggle and add, statuses with edit and add, transitions matrix) compared with `TaskManager/Admin.cshtml` and `AdminSpace.cshtml`: **Equivalent**.
