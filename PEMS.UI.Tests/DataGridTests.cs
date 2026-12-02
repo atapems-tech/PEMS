@@ -136,6 +136,33 @@ public sealed class DataGridTests
     }
 
     [Fact]
+    public void A_column_names_the_row_property_of_its_second_line_and_a_column_without_one_stays_as_it_was()
+    {
+        var header = PEMS.UI.Abstractions.TranslatableText.Of(("en", "Title"));
+        var options = Sample() with { Columns = [new GridColumn { Key = "title", Header = header, SubtitleKey = "project" }, new GridColumn { Key = "no", Header = header }] };
+        var columns = (JsonArray)Config(Render(options))["columns"]!;
+        Assert.Equal("project", (string?)columns[0]!["subtitleKey"]);
+        Assert.Null((string?)columns[1]!["subtitleKey"]);
+    }
+
+    [Fact]
+    public void The_summary_button_has_a_text_in_each_language_and_the_script_shows_a_docked_strip_only_through_it()
+    {
+        var options = Sample();
+        var fa = UiTestRenderer.Instance.RenderAsync("data-grid", new Dictionary<string, object?> { ["Options"] = options }, new System.Globalization.CultureInfo("fa")).GetAwaiter().GetResult();
+        var en = UiTestRenderer.Instance.RenderAsync("data-grid", new Dictionary<string, object?> { ["Options"] = options }, new System.Globalization.CultureInfo("en")).GetAwaiter().GetResult();
+        Assert.Equal("Summary counts", (string?)Config(en)["texts"]!["summary"]);
+        Assert.Equal("خلاصه آمار", (string?)Config(fa)["texts"]!["summary"]);
+        var js = Read("PEMS.UI", "wwwroot", "pems-grid.js");
+        Assert.Contains("kpi.hidden = true", js);
+        Assert.Contains("kind === 'summary'", js);
+        var templates = Read("PEMS.UI", "Components", "PemsScriptTemplates.razor");
+        Assert.Contains("data-act=\"summary\"", templates);
+        Assert.Contains("data-pems-template=\"dg-subtitle\"", templates);
+        Assert.Contains("'dg-subtitle'", js);
+    }
+
+    [Fact]
     public void The_script_builds_markup_only_from_registered_templates_and_the_sheet_uses_logical_properties()
     {
         var js = Read("PEMS.UI", "wwwroot", "pems-grid.js");
