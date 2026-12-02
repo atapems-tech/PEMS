@@ -99,6 +99,8 @@ public sealed record GridTexts
     public required TranslatableText Delete { get; init; }
     /// <summary>The label of the row action menu; optional so existing definition texts remain valid.</summary>
     public TranslatableText More { get; init; } = TranslatableText.Of(("en", "More actions"), ("fa", "عملیات بیشتر"));
+    /// <summary>SCRUM-889: the tooltip of the toolbar button that shows or hides a docked summary strip (the counts under a list).</summary>
+    public TranslatableText Summary { get; init; } = TranslatableText.Of(("en", "Summary counts"), ("fa", "خلاصه آمار"));
     public TranslatableText Previous { get; init; } = TranslatableText.Of(("en", "Previous page"), ("fa", "صفحه قبل"));
     public TranslatableText Next { get; init; } = TranslatableText.Of(("en", "Next page"), ("fa", "صفحه بعد"));
     public TranslatableText Page { get; init; } = TranslatableText.Of(("en", "Page {0} of {1}"), ("fa", "صفحه {0} از {1}"));

@@ -391,6 +391,7 @@
     background: var(--bs-tertiary-bg);
 }
 .pems-grid__shell > .pems-page-filters[hidden] { display: none; }
+.pems-grid__summary-dock[hidden] { display: none; }
 .pems-grid__summary-dock {
     margin: 0 !important;
     border-block-start: 1px solid var(--pems-border);

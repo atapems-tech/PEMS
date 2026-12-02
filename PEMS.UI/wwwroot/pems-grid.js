@@ -59,10 +59,10 @@
         root.appendChild(shell);
         var scroller = slot(shell, 'scroller'), head = slot(shell, 'head'), filterRow = slot(shell, 'filters'), spacer = slot(shell, 'spacer'), rowsBox = slot(shell, 'rows');
         var statusEl = slot(shell, 'status'), panel = slot(shell, 'panel'), bulk = slot(shell, 'bulk'), searchEl = slot(shell, 'search');
-        var chipsEl = slot(shell, 'chips'), filtersBtn = slot(shell, 'filtersBtn'), pageFiltersBtn = slot(shell, 'pageFiltersBtn'), pagerEl = slot(shell, 'pager'), pgInfo = slot(shell, 'pgInfo'), pgSize = slot(shell, 'pgSize'), prevBtn = slot(shell, 'prevBtn'), nextBtn = slot(shell, 'nextBtn');
+        var chipsEl = slot(shell, 'chips'), filtersBtn = slot(shell, 'filtersBtn'), pageFiltersBtn = slot(shell, 'pageFiltersBtn'), summaryBtn = slot(shell, 'summaryBtn'), pagerEl = slot(shell, 'pager'), pgInfo = slot(shell, 'pgInfo'), pgSize = slot(shell, 'pgSize'), prevBtn = slot(shell, 'prevBtn'), nextBtn = slot(shell, 'nextBtn');
         if (prevBtn) { prevBtn.setAttribute('aria-label', T.previous || 'Previous page'); prevBtn.setAttribute('title', T.previous || 'Previous page'); }
         if (nextBtn) { nextBtn.setAttribute('aria-label', T.next || 'Next page'); nextBtn.setAttribute('title', T.next || 'Next page'); }
-        var dockedPageFilters = null;
+        var dockedPageFilters = null, dockedSummary = null;
         if (pgSize) {
             if (!pgSize.querySelector('option[value="' + cfg.pageSize + '"]')) {
                 pgSize.appendChild(tpl('dg-view-option', { option: { text: String(cfg.pageSize), attrs: { value: String(cfg.pageSize) } } }));
@@ -106,6 +106,14 @@
                     kpi.setAttribute('data-pems-docked', '1');
                     kpi.classList.add('pems-grid__summary-dock');
                     shell.appendChild(kpi);
+                    // SCRUM-889: the strip stays hidden until the toolbar button shows it (the baseline's "Summary counts")
+                    if (summaryBtn) {
+                        kpi.hidden = true;
+                        dockedSummary = kpi;
+                        summaryBtn.hidden = false;
+                        summaryBtn.setAttribute('title', T.summary || 'Summary counts');
+                        summaryBtn.setAttribute('aria-label', T.summary || 'Summary counts');
+                    }
                 }
                 // Move list-page create button (a[href^="/f/"]) into top-right of grid toolbar and open in modal popup
                 var createLink = document.querySelector('main section > a.btn[href^="/f/"]:not([data-pems-modal-wired])');
@@ -857,6 +865,7 @@
             if (!act) return;
             var kind = act.getAttribute('data-act');
             if (kind === 'pageFilters' && dockedPageFilters) { dockedPageFilters.hidden = !dockedPageFilters.hidden; act.setAttribute('aria-pressed', dockedPageFilters.hidden ? 'false' : 'true'); act.classList.toggle('is-active', !dockedPageFilters.hidden); }
+            else if (kind === 'summary' && dockedSummary) { dockedSummary.hidden = !dockedSummary.hidden; act.setAttribute('aria-pressed', dockedSummary.hidden ? 'false' : 'true'); act.classList.toggle('is-active', !dockedSummary.hidden); }
             else if (kind === 'filters') { filterRow.hidden = !filterRow.hidden; act.setAttribute('aria-pressed', filterRow.hidden ? 'false' : 'true'); act.classList.toggle('is-active', !filterRow.hidden); }
             else if (kind === 'columns' || kind === 'density' || kind === 'views') openPanel(kind);
             else if (kind === 'export') act.setAttribute('href', cfg.exportUrl + (cfg.exportUrl.indexOf('?') < 0 ? '?' : '&') + query(0).toString());
