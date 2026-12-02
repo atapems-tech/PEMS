@@ -71,7 +71,7 @@
           "additionalProperties": false
         }
       },
-      "mode": {
+      "type": {
         "type": [
           "string",
           "null"

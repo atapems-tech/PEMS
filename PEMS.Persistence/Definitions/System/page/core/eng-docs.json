@@ -122,7 +122,7 @@
           "component": "data-grid",
           "options": {
             "id": "eng-docs-counts",
-            "mode": "eng-docs",
+            "type": "collapsible",
             "url": "/d/eng-docs-counts",
             "idField": "id",
             "pageSize": 1,

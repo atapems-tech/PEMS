@@ -578,7 +578,7 @@
       "density": {
         "type": "string"
       },
-      "mode": {
+      "type": {
         "type": [
           "string",
           "null"

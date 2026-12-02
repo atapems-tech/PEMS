@@ -258,8 +258,11 @@ public sealed class PageRenderer(IPemsComponentRenderer renderer, ComponentManif
                 if (!await ApplyMatrixAsync(matrix, options, request, appKey, id, problems, ct)) return;   // not allowed or invalid: the part is hidden
             }
             var parameters = catalog.ToParameters(component, options.ToJsonString());
-            // SCRUM-934: the screen mode of the instance goes on the component's root (a component with its own mode writes it itself)
-            html.Append(ScreenMode.Stamp(await renderer.RenderAsync(component, parameters, culture), ScreenMode.Of(options)));
+            // SCRUM-934, Typed Baseline: the type and size of the instance go on the component's root (a component that declares them handles them itself)
+            var manifest = catalog.Get(component);
+            html.Append(ComponentLook.Stamp(await renderer.RenderAsync(component, parameters, culture),
+                ComponentManifestCatalog.Declares(manifest, ComponentLook.Type) ? null : ComponentLook.Of(options, ComponentLook.Type),
+                ComponentManifestCatalog.Declares(manifest, ComponentLook.Size) ? null : ComponentLook.Of(options, ComponentLook.Size)));
         }
         catch (ExpressionException ex) { problems.Add($"Instance \"{id}\": {ex.Code}: {ex.Message}"); }
         catch (ComponentTemplateException ex) { problems.Add($"Instance \"{id}\": {ex.Message}"); }

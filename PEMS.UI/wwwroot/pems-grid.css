@@ -512,8 +512,8 @@
 }
 .pems-grid--action-bar .pems-grid__head { display: none; }
 /* SCRUM-889, screen modes (owner decision 2026-12-02): on the engineering document, VDR and transmittal details the action bar fits its container (the column widths of its one row never widen the page) and its menus open over the content below */
-.pems-grid--action-bar:is([data-mode="eng-doc-details"], [data-mode="vdr-details"], [data-mode="transmittal-details"]) .pems-grid__rows { inline-size: auto !important; max-inline-size: 100%; }
-.pems-grid--action-bar:is([data-mode="eng-doc-details"], [data-mode="vdr-details"], [data-mode="transmittal-details"]) { position: relative; z-index: 20; }
+.pems-grid--action-bar[data-pems-type="toolbar"] .pems-grid__rows { inline-size: auto !important; max-inline-size: 100%; }
+.pems-grid--action-bar[data-pems-type="toolbar"] { position: relative; z-index: 20; }
 .pems-grid--action-bar .pems-grid__row {
     display: flex;
     flex-wrap: wrap;

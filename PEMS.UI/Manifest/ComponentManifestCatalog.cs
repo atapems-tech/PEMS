@@ -52,13 +52,14 @@ public sealed class ComponentManifestCatalog(IPemsComponentRegistry registry)
         if (instance is null) return new OptionsValidationResult(false, [new OptionsError("", "type", "validation.type", "The options must be a JSON object.")]);
 
         var (manifest, validator, _) = Entry(key);
-        // SCRUM-934: every component takes a screen mode; one whose options do not declare it gets it checked here and stamped by the page engine
+        // SCRUM-934, Typed Baseline: every component takes a type and a size; one whose options do not declare them gets them checked here and stamped by the page engine
         var errors = new List<OptionsError>();
-        if (instance is JsonObject withMode && withMode.ContainsKey(ScreenMode.Option) && !DeclaresMode(manifest))
+        if (instance is JsonObject withLook)
         {
-            if (!ScreenMode.IsValid(ScreenMode.Of(withMode)))
-                errors.Add(new OptionsError("/" + ScreenMode.Option, "pattern", "validation.pattern", "A mode is lower case letters, digits and hyphens (a page or form key, or a general word)."));
-            optionsJson = WithoutMode(withMode);
+            foreach (var option in ComponentLook.Options)
+                if (withLook.ContainsKey(option) && !Declares(manifest, option) && !ComponentLook.IsValid(ComponentLook.Of(withLook, option)))
+                    errors.Add(new OptionsError("/" + option, "pattern", "validation.pattern", "A " + option + " is a general look name in lower case letters, digits and hyphens (minimal, outline, toolbar, sm, lg), never a screen name."));
+            optionsJson = WithoutLook(manifest, withLook);
         }
         if (suppliedByBindings is { Count: > 0 }) validator = Relaxed(key, manifest, suppliedByBindings);
         var result = validator.Validate(optionsJson, new JsonSchemaOptions { OutputFormat = OutputFormat.List, GenerateErrorMessages = true });
@@ -84,7 +85,7 @@ public sealed class ComponentManifestCatalog(IPemsComponentRegistry registry)
         var check = Validate(key, optionsJson);
         if (!check.IsValid) throw new ArgumentException("The options are not valid for '" + key + "': " + string.Join("; ", check.Errors.Select(e => e.Pointer + " " + e.Code)), nameof(optionsJson));
         var (manifest, _, type) = Entry(key);
-        if (!DeclaresMode(manifest) && JsonNode.Parse(optionsJson) is JsonObject withMode && withMode.ContainsKey(ScreenMode.Option)) optionsJson = WithoutMode(withMode);   // SCRUM-934: stamped by the page engine, not a parameter
+        if (JsonNode.Parse(optionsJson) is JsonObject withLook) optionsJson = WithoutLook(manifest, withLook);   // SCRUM-934: an undeclared type or size is stamped by the page engine, not a parameter
         var result = new Dictionary<string, object?>();
         var parameters = ComponentManifestGenerator.ParametersOf(type);
         if (manifest.OptionsParameter is { } name)
@@ -100,13 +101,15 @@ public sealed class ComponentManifestCatalog(IPemsComponentRegistry registry)
         return result;
     }
 
-    /// <summary>Whether the component's own options declare a <c>mode</c> (it maps the mode in its own mode table).</summary>
-    public static bool DeclaresMode(ComponentManifest manifest) => manifest.Options["properties"] is JsonObject properties && properties.ContainsKey(ScreenMode.Option);
+    /// <summary>Whether the component's own options declare the look option (<c>type</c> or <c>size</c>): it then maps it itself (its type table, or its own meaning such as a button's HTML type).</summary>
+    public static bool Declares(ComponentManifest manifest, string option) => manifest.Options["properties"] is JsonObject properties && properties.ContainsKey(option);
 
-    private static string WithoutMode(JsonObject options)
+    private static string WithoutLook(ComponentManifest manifest, JsonObject options)
     {
+        var undeclared = ComponentLook.Options.Where(o => options.ContainsKey(o) && !Declares(manifest, o)).ToList();
+        if (undeclared.Count == 0) return options.ToJsonString();
         var copy = (JsonObject)options.DeepClone();
-        copy.Remove(ScreenMode.Option);
+        foreach (var o in undeclared) copy.Remove(o);
         return copy.ToJsonString();
     }
 
