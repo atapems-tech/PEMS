@@ -51,6 +51,26 @@
           "filterable": false
         },
         {
+          "key": "visibilityRule",
+          "header": {
+            "en": "Visibility rule",
+            "fa": "قاعده‌ی نمایش"
+          },
+          "width": 220,
+          "sortable": false,
+          "filterable": false
+        },
+        {
+          "key": "badge",
+          "header": {
+            "en": "Badge",
+            "fa": "شمارنده"
+          },
+          "width": 160,
+          "sortable": false,
+          "filterable": false
+        },
+        {
           "key": "isActive",
           "header": {
             "en": "Active",

@@ -138,6 +138,22 @@
         "en": "New spare part",
         "fa": "قطعه‌ی یدکی جدید"
       }
+    },
+    "regions": {
+      "toolbar": [
+        {
+          "id": "low-stock",
+          "component": "button",
+          "options": {
+            "label": {
+              "en": "Low stock parts",
+              "fa": "قطعات کم‌موجودی"
+            },
+            "tone": "neutral",
+            "href": "/p/spare-parts-low-stock"
+          }
+        }
+      ]
     }
   }
 }
