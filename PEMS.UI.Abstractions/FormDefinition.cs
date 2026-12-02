@@ -39,6 +39,20 @@ public sealed record FormDefinition
     public TranslatableText? SubmitConfirm { get; init; }
     /// <summary>SCRUM-845: safe local links beside the actions (view the original, switch to another mode of the form), each shown only while its condition holds and every <c>{field}</c> of its address has a value.</summary>
     public IReadOnlyList<FormLink>? Links { get; init; }
+    /// <summary>SCRUM-845: saves the form in the background while it has unsaved changes (a draft), through one of its <see cref="SubmitActions"/>; the answer's hidden values (the new id, the version) replace the page's.</summary>
+    public FormAutoSave? AutoSave { get; init; }
+}
+
+/// <summary>A background save of a form: every <see cref="Seconds"/> while a value changed, the form is posted with the submit action <see cref="Submit"/> (files are not sent); <see cref="Flag"/> names a hidden field that is "true" in that post only.</summary>
+public sealed record FormAutoSave
+{
+    public required string Submit { get; init; }
+    public int Seconds { get; init; } = 30;
+    public string? Flag { get; init; }
+    /// <summary>Shown after a background save; <c>{0}</c> is the time.</summary>
+    public required TranslatableText Saved { get; init; }
+    /// <summary>Shown when a background save did not go through (the form keeps its changes).</summary>
+    public required TranslatableText Failed { get; init; }
 }
 
 /// <summary>A link of a form: <see cref="Href"/> is a local address whose <c>{field}</c> placeholders take the current values (encoded); <see cref="Visible"/> is a condition over the values, like a field's.</summary>
