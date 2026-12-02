@@ -156,6 +156,8 @@ public sealed class DataGridTests
         var js = Read("PEMS.UI", "wwwroot", "pems-grid.js");
         Assert.Contains("kpi.hidden = true", js);
         Assert.Contains("kind === 'summary'", js);
+        Assert.Contains("!isActionStrip(kpi)", js);   // an action bar is never docked as the summary strip
+        Assert.Contains("c.type === 'actions'", js);
         var templates = Read("PEMS.UI", "Components", "PemsScriptTemplates.razor");
         Assert.Contains("data-act=\"summary\"", templates);
         Assert.Contains("data-pems-template=\"dg-subtitle\"", templates);
