@@ -86,6 +86,7 @@ public sealed class PageRenderer(IPemsComponentRenderer renderer, ComponentManif
         var tabHideEmpty = new Dictionary<string, bool>(StringComparer.Ordinal);
         var tabHideCount = new Dictionary<string, bool>(StringComparer.Ordinal);
         var tabItems = new Dictionary<string, List<JsonObject>>(StringComparer.Ordinal);
+        string? openTab = null;   // SCRUM-889: the tab with "default": true opens first; none = the first tab
 
         foreach (var instance in instances.OfType<JsonObject>())
         {
@@ -101,6 +102,7 @@ public sealed class PageRenderer(IPemsComponentRenderer renderer, ComponentManif
                     tabIcons[key] = tabObj["icon"] is JsonValue iv && iv.GetValueKind() == JsonValueKind.String ? (string?)iv : null;
                     tabHideEmpty[key] = tabObj["hideWhenEmpty"] is JsonValue hv && hv.GetValueKind() == JsonValueKind.True;
                     tabHideCount[key] = tabObj["showCount"] is JsonValue scv && scv.GetValueKind() == JsonValueKind.False;
+                    if (openTab is null && tabObj["default"] is JsonValue dv && dv.GetValueKind() == JsonValueKind.True) openTab = key;
                 }
                 list.Add(instance);
             }
@@ -111,6 +113,7 @@ public sealed class PageRenderer(IPemsComponentRenderer renderer, ComponentManif
         }
 
         if (tabOrder.Count == 0) return;
+        openTab ??= tabOrder[0];
 
         var groupId = WebUtility.HtmlEncode("region-tabs-" + regionName);
         html.Append("<div class=\"pems-tabs mt-3\" id=\"").Append(groupId).Append("\" data-pems-tabs>");
@@ -119,7 +122,7 @@ public sealed class PageRenderer(IPemsComponentRenderer renderer, ComponentManif
         {
             var key = tabOrder[i];
             var encKey = WebUtility.HtmlEncode(key);
-            var active = i == 0;
+            var active = key == openTab;
             html.Append("<button type=\"button\" role=\"tab\" id=\"").Append(groupId).Append("-tab-").Append(encKey)
                 .Append("\" class=\"pems-tabs__tab\" data-tab-key=\"").Append(encKey)
                 .Append("\" aria-controls=\"").Append(groupId).Append("-panel-").Append(encKey)
@@ -137,7 +140,7 @@ public sealed class PageRenderer(IPemsComponentRenderer renderer, ComponentManif
         {
             var key = tabOrder[i];
             var encKey = WebUtility.HtmlEncode(key);
-            var active = i == 0;
+            var active = key == openTab;
             html.Append("<div role=\"tabpanel\" id=\"").Append(groupId).Append("-panel-").Append(encKey)
                 .Append("\" class=\"pems-tabs__panel\" aria-labelledby=\"").Append(groupId).Append("-tab-").Append(encKey).Append('"');
             if (!active) html.Append(" hidden");
