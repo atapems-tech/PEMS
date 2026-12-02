@@ -130,6 +130,8 @@ public enum StepState { Done, Current, Upcoming, Rejected }
 public sealed record Step
 {
     public required TranslatableText Label { get; init; }
+    /// <summary>SCRUM-889: a smaller second line under the label (the role that acts in the stage); null draws the label alone.</summary>
+    public TranslatableText? Detail { get; init; }
     public StepState State { get; init; } = StepState.Upcoming;
 }
 

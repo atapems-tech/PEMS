@@ -947,3 +947,12 @@ aside .pems-grid--single-row .pems-grid__cell {
 aside .pems-grid--single-row .pems-grid__cell:empty {
     display: none;
 }
+/* SCRUM-889: the stepper as one row of icon marks; each stage shows its name with the acting role under it, the stages share the width and are joined by a line */
+.pems-stepper__list { flex-wrap: nowrap; gap: 0; }
+.pems-stepper__step { flex: 1 1 0; min-inline-size: 5.5rem; flex-direction: column; align-items: center; gap: .35rem; text-align: center; position: relative; white-space: normal; }
+.pems-stepper__step:not(:last-child)::after { position: absolute; inset-block-start: 1.25rem; inset-inline-start: calc(50% + 1.5rem); inline-size: calc(100% - 3rem); margin: 0; }
+.pems-stepper__mark { display: inline-flex; align-items: center; justify-content: center; border: 2px solid var(--pems-surface-border); }
+.pems-stepper__mark .bi { font-size: 1.1rem; line-height: 1; }
+.pems-stepper__text { display: flex; flex-direction: column; align-items: center; }
+.pems-stepper__label { font-weight: 600; }
+.pems-stepper__detail { font-size: .72rem; color: var(--pems-text-muted); font-weight: 400; }

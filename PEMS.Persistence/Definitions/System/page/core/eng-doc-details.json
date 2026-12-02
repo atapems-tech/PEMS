@@ -1584,7 +1584,8 @@
           "bindings": {
             "steps": {
               "source": "/d/eng-doc-stages?f.id={{params.id|url}}",
-              "labelField": "stepLabel",
+              "labelField": "stepName",
+              "detailField": "stepRole",
               "stateField": "step"
             }
           }
