@@ -27,3 +27,8 @@ Evidence: reference page text and form inventory read over HTTP; current page re
 
 - Page `work-orders`: filter bar region before the counts. JSON only, no component or engine change.
 - **Not built, not tested yet** (owner rule 2026-11-20). QA lines: restart the current site; open `/p/work-orders`, choose Status "In progress" and Show, expect one row (RB-WO-002); choose equipment RB-P-101A, expect RB-WO-001; Reset returns all three; check Persian labels.
+
+## Update 2026-12-02 (slice 8)
+
+- WO-06 Reset columns: the shared `data-grid` keeps each user's layout and has no reset; the baseline had Reset columns on every list. **Loss, waits for the foundation SCRUM-929.** Summary counts: the current page always shows the counts grid, so the baseline toggle has nothing to hide: **Equivalent**.
+- KC-06 calendar Day and Week views (`kpi-calendar-parity.md`) waits for the foundation **SCRUM-927**.
