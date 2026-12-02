@@ -3,7 +3,7 @@
 //  - A form with data-pems-dirty-guard is guarded once a value was changed; submitting or resetting it clears that.
 //  - A page whose state is not a plain form (letter editor, register screen) calls PemsForm.guard(function () { return unsavedAndNotSubmitting; }).
 //  - SCRUM-845: a form with data-pems-autosave="{submit key}" is posted in the background every data-pems-autosave-seconds while it has unsaved
-//    changes (files are not sent; data-pems-autosave-flag names a field set to "true" for that post). The answer's hidden values (a new record id,
+//    changes (files are not sent, so a chosen file keeps the form unsaved and the leave warning on until the user saves; data-pems-autosave-flag names a field set to "true" for that post). The answer's hidden values (a new record id,
 //    a row version) and its address replace the page's, so the next save or submit continues the same record. Texts are inputs on the form.
 (function () {
     'use strict';
@@ -62,12 +62,19 @@
         }
 
         function save() {
-            if (state.busy || !dirty(state)) return Promise.resolve();
+            // SCRUM-935: nothing changed since the last background save (a chosen file keeps the form dirty, it is not posted again and again)
+            if (state.busy || !dirty(state) || state.changes === state.autoSaved) return Promise.resolve();
             state.busy = true;
             var at = state.changes;
             var data = new FormData(form);
             var files = [];
-            data.forEach(function (v, k) { if (typeof File !== 'undefined' && v instanceof File && files.indexOf(k) < 0) files.push(k); });
+            var unsentFile = false;
+            data.forEach(function (v, k) {
+                if (typeof File !== 'undefined' && v instanceof File) {
+                    if (files.indexOf(k) < 0) files.push(k);
+                    if (v.size > 0 || v.name) unsentFile = true;
+                }
+            });
             files.forEach(function (k) { data.delete(k); });
             data.set('__submit', key);
             if (flag) data.set(flag, 'true');
@@ -79,7 +86,9 @@
                     var refused = !a.ok || !answer || answer.querySelector('.pems-form__errors, [aria-invalid="true"]');
                     if (refused) { show(form.getAttribute('data-pems-autosave-failed')); return; }
                     adopt(answer, a.url);
-                    state.saved = at;
+                    state.autoSaved = at;
+                    // SCRUM-935: a chosen file is not in the background post, so the form stays unsaved (the leave warning stays) until the user saves it
+                    if (!unsentFile) state.saved = at;
                     var now = new Date();
                     show((form.getAttribute('data-pems-autosave-saved') || '').replace('{0}', pad(now.getHours()) + ':' + pad(now.getMinutes())));
                 })

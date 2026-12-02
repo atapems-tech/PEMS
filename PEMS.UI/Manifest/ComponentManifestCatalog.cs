@@ -54,11 +54,12 @@ public sealed class ComponentManifestCatalog(IPemsComponentRegistry registry)
         var (manifest, validator, _) = Entry(key);
         // SCRUM-934: every component takes a screen mode; one whose options do not declare it gets it checked here and stamped by the page engine
         var errors = new List<OptionsError>();
-        if (instance is JsonObject withMode && withMode.ContainsKey(ScreenMode.Option) && !DeclaresMode(manifest))
+        if (instance is JsonObject withMode && withMode.ContainsKey(ScreenMode.Option))
         {
-            if (!ScreenMode.IsValid(ScreenMode.Of(withMode)))
-                errors.Add(new OptionsError("/" + ScreenMode.Option, "pattern", "validation.pattern", "A mode is lower case letters, digits and hyphens (a page or form key, or a general word)."));
-            optionsJson = WithoutMode(withMode);
+            // SCRUM-936: one name check for every component, also those with their own Mode (data grid, stepper); null means no mode
+            if (withMode[ScreenMode.Option] is not null && !ScreenMode.IsValid(ScreenMode.Of(withMode)))
+                errors.Add(new OptionsError("/" + ScreenMode.Option, "pattern", "validation.pattern", ScreenMode.NameRule));
+            if (!DeclaresMode(manifest)) optionsJson = WithoutMode(withMode);
         }
         if (suppliedByBindings is { Count: > 0 }) validator = Relaxed(key, manifest, suppliedByBindings);
         var result = validator.Validate(optionsJson, new JsonSchemaOptions { OutputFormat = OutputFormat.List, GenerateErrorMessages = true });

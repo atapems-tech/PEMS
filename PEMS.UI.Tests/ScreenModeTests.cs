@@ -45,6 +45,16 @@ public sealed class ScreenModeTests
         Assert.Contains(Catalog.Validate("badge", """{"mode":"x"}""").Errors, e => e.Code == "required");   // the other checks still run
     }
 
+    [Theory]
+    [InlineData("stepper", """{"label":"Stages","steps":[],"mode":"Strategy List"}""")]
+    [InlineData("badge", """{"label":"Active","mode":"Strategy List"}""")]
+    [InlineData("badge", """{"label":"Active","mode":7}""")]
+    public void A_component_with_its_own_mode_takes_the_same_name_check(string key, string options)   // SCRUM-936
+    {
+        Assert.Contains(Catalog.Validate(key, options).Errors, e => e.Pointer == "/mode" && e.Code == "pattern");
+        Assert.True(Catalog.Validate(key, options.Replace("\"Strategy List\"", "\"vdr-details\"").Replace(":7}", ":\"vdr-details\"}")).IsValid);
+    }
+
     [Fact]
     public void The_mode_is_not_a_parameter_of_a_component_that_does_not_declare_it_and_stays_one_where_it_does()
     {
