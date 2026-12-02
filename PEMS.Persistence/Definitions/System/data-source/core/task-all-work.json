@@ -23,7 +23,8 @@
         "assignee": "param:assignee",
         "statusCategory": "param:statusCategory",
         "priority": "param:priority",
-        "includeArchived": "param:includeArchived"
+        "includeArchived": "param:includeArchived",
+        "typeId": "param:typeId"
       }
     }
   }
