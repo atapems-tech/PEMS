@@ -48,6 +48,16 @@ public sealed class ComponentLookTests
         Assert.False(Catalog.Validate("badge", """{"label":"Active","mode":"x"}""").IsValid);   // the old screen mode is gone
     }
 
+    [Theory]
+    [InlineData("stepper", """{"label":"Stages","steps":[],"type":"Strategy List"}""")]
+    [InlineData("data-grid", """{"id":"g","url":"/d/x","columns":[],"type":"Strategy List"}""")]
+    [InlineData("badge", """{"label":"Active","type":"Strategy List"}""")]
+    [InlineData("badge", """{"label":"Active","type":7}""")]
+    public void A_component_with_its_own_type_takes_the_same_name_check(string key, string options)   // SCRUM-936
+    {
+        Assert.Contains(Catalog.Validate(key, options).Errors, e => e.Pointer == "/type" && e.Code == "pattern");
+    }
+
     [Fact]
     public void An_undeclared_type_is_not_a_parameter_and_a_declared_one_keeps_its_meaning()
     {

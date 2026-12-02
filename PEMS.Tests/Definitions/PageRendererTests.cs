@@ -201,4 +201,16 @@ public sealed class PageRendererTests : IDisposable
         anonymous.ControllerContext = new Microsoft.AspNetCore.Mvc.ControllerContext { HttpContext = new Microsoft.AspNetCore.Http.DefaultHttpContext() };
         Assert.IsType<Microsoft.AspNetCore.Mvc.ChallengeResult>(await anonymous.Index("demo", CancellationToken.None));
     }
+
+    [Fact]
+    public async Task An_instance_without_a_type_renders_as_before_and_a_type_only_adds_data_pems_type_on_its_root()   // SCRUM-936
+    {
+        var plain = await _renderer.RenderAsync(Page("{\"content\":[" + Alert("a", "Hello", "x") + "]}"), Request(), En);
+        var moded = await _renderer.RenderAsync(Page("{\"content\":[" + Alert("a", "Hello", "x", extra: ",\"type\":\"outline\"") + "]}"), Request(), En);
+        Assert.Empty(plain.Problems);
+        Assert.Empty(moded.Problems);
+        Assert.DoesNotContain("data-pems-type", plain.Html);
+        Assert.Single(System.Text.RegularExpressions.Regex.Matches(moded.Html, "data-pems-type=\"outline\""));
+        Assert.Equal(plain.Html, moded.Html.Replace(" data-pems-type=\"outline\"", ""));
+    }
 }

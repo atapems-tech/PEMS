@@ -26,6 +26,9 @@ public static partial class ComponentLook
     [GeneratedRegex("^[a-z0-9][a-z0-9-]{0,63}$", RegexOptions.CultureInvariant)]
     private static partial Regex NamePattern();
 
+    /// <summary>The message of a refused name, the same for components and forms (SCRUM-936).</summary>
+    public const string NameRule = "A type or size is a general look name in lower case letters, digits and hyphens (minimal, outline, toolbar, icons; sm, md, lg), never a screen name.";
+
     public static bool IsValid(string? name) => name is not null && NamePattern().IsMatch(name);
 
     /// <summary>The value of a look option when it is text; anything else is null.</summary>

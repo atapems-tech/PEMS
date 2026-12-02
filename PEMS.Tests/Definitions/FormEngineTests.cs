@@ -280,4 +280,14 @@ public sealed class FormEngineTests
         Assert.Equal(FormSectionPresentation.Card, form.Sections[0].Presentation);
         Assert.Equal(12, form.Layout!.Regions[0].Span);
     }
+
+    [Fact]
+    public void A_form_type_takes_the_same_name_check_as_a_component_type()   // SCRUM-936
+    {
+        var kind = new FormDefinitionKind();
+        string With(string? type) => JsonSerializer.Serialize(Form(F("a")) with { ActionKey = "generate", Type = type }, PemsJson.Options);
+        Assert.Empty(kind.Validate(With("compact"), new DefinitionLimits()));
+        Assert.Empty(kind.Validate(With(null), new DefinitionLimits()));
+        Assert.Contains(kind.Validate(With("Strategy Edit"), new DefinitionLimits()), e => e.Pointer == "/type" && e.Code == "pattern");
+    }
 }

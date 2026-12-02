@@ -56,9 +56,11 @@ public sealed class ComponentManifestCatalog(IPemsComponentRegistry registry)
         var errors = new List<OptionsError>();
         if (instance is JsonObject withLook)
         {
+            // SCRUM-936: one name check for every component, also those that declare the option as their own look (data grid, stepper); null means none.
+            // A declared option with its own fixed values (a size enum, a button's HTML type) is left to the component's schema.
             foreach (var option in ComponentLook.Options)
-                if (withLook.ContainsKey(option) && !Declares(manifest, option) && !ComponentLook.IsValid(ComponentLook.Of(withLook, option)))
-                    errors.Add(new OptionsError("/" + option, "pattern", "validation.pattern", "A " + option + " is a general look name in lower case letters, digits and hyphens (minimal, outline, toolbar, sm, lg), never a screen name."));
+                if (withLook[option] is not null && (!Declares(manifest, option) || IsFreeText(manifest, option)) && !ComponentLook.IsValid(ComponentLook.Of(withLook, option)))
+                    errors.Add(new OptionsError("/" + option, "pattern", "validation.pattern", ComponentLook.NameRule));
             optionsJson = WithoutLook(manifest, withLook);
         }
         if (suppliedByBindings is { Count: > 0 }) validator = Relaxed(key, manifest, suppliedByBindings);
@@ -103,6 +105,10 @@ public sealed class ComponentManifestCatalog(IPemsComponentRegistry registry)
 
     /// <summary>Whether the component's own options declare the look option (<c>type</c> or <c>size</c>): it then maps it itself (its type table, or its own meaning such as a button's HTML type).</summary>
     public static bool Declares(ComponentManifest manifest, string option) => manifest.Options["properties"] is JsonObject properties && properties.ContainsKey(option);
+
+    /// <summary>Whether a declared look option is free text (no enum): its value then takes the look-name check.</summary>
+    private static bool IsFreeText(ComponentManifest manifest, string option) =>
+        manifest.Options["properties"] is JsonObject properties && properties[option] is JsonObject schema && schema["enum"] is null && option == ComponentLook.Type;
 
     private static string WithoutLook(ComponentManifest manifest, JsonObject options)
     {
