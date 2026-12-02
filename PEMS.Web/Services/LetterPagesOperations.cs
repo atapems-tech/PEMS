@@ -101,7 +101,9 @@ public sealed class LetterPagesOperations(ILetterService letters, ILetterReferra
     public async Task<List<LetterReportRow>> ReportAsync(string? from = null, string? to = null)
     {
         var r = await ReportDtoAsync(from, to);
-        return [new LetterReportRow(1, r.Received, r.Unread, r.Sent, r.OpenReferrals, r.OverdueReferrals, r.CompletedReferrals, Days(r.AvgReferralDays), r.ResponseRequired, Days(r.AvgResponseDays), (int)Math.Round(r.OnTimePercent), r.AnsweredOnTime, r.AnsweredLate, r.OpenOverdue, r.OpenWithinSla)];
+        return [new LetterReportRow(1, r.Received, r.Unread, r.Sent, r.OpenReferrals, r.OverdueReferrals, r.CompletedReferrals, Days(r.AvgReferralDays), r.ResponseRequired, Days(r.AvgResponseDays),
+            // SCRUM-845: like the baseline gauge, no rate while no letter asked for a response
+            r.ResponseRequired == 0 ? "-" : ((int)Math.Round(r.OnTimePercent)).ToString(System.Globalization.CultureInfo.InvariantCulture), r.AnsweredOnTime, r.AnsweredLate, r.OpenOverdue, r.OpenWithinSla)];
     }
 
     public async Task<List<LetterBucketRow>> ReportMonthsAsync(string? from = null, string? to = null) => (await ReportDtoAsync(from, to)).ByMonth.Select(b => new LetterBucketRow(b.Label, b.Count)).ToList();

@@ -21,40 +21,95 @@
       "tiles": [
         {
           "key": "received",
-          "label": { "en": "Received", "fa": "دریافت‌شده" },
+          "label": {
+            "en": "Received",
+            "fa": "دریافت‌شده"
+          },
           "icon": "bi-inbox"
         },
         {
           "key": "unread",
-          "label": { "en": "Unread", "fa": "خوانده‌نشده" },
+          "label": {
+            "en": "Unread",
+            "fa": "خوانده‌نشده"
+          },
           "icon": "bi-envelope"
         },
         {
           "key": "sent",
-          "label": { "en": "Sent", "fa": "ارسال‌شده" },
+          "label": {
+            "en": "Sent",
+            "fa": "ارسال‌شده"
+          },
           "icon": "bi-send"
         },
         {
           "key": "openReferrals",
-          "label": { "en": "Open referrals", "fa": "ارجاع‌های باز" },
+          "label": {
+            "en": "Open referrals",
+            "fa": "ارجاع‌های باز"
+          },
           "icon": "bi-arrow-return-right"
         },
         {
           "key": "overdueReferrals",
-          "label": { "en": "Overdue referrals", "fa": "ارجاع‌های عقب‌افتاده" },
+          "label": {
+            "en": "Overdue referrals",
+            "fa": "ارجاع‌های عقب‌افتاده"
+          },
           "icon": "bi-exclamation-triangle",
           "tone": "danger"
         },
         {
           "key": "completedReferrals",
-          "label": { "en": "Completed referrals", "fa": "ارجاع‌های انجام‌شده" },
+          "label": {
+            "en": "Completed referrals",
+            "fa": "ارجاع‌های انجام‌شده"
+          },
           "icon": "bi-check-circle",
           "tone": "success"
         },
         {
           "key": "avgReferralDays",
-          "label": { "en": "Average referral time (days)", "fa": "میانگین زمان ارجاع (روز)" },
+          "label": {
+            "en": "Average referral time (days)",
+            "fa": "میانگین زمان ارجاع (روز)"
+          },
           "icon": "bi-clock"
+        },
+        {
+          "key": "responseRequired",
+          "label": {
+            "en": "Response required",
+            "fa": "نیازمند پاسخ"
+          },
+          "icon": "bi-reply"
+        },
+        {
+          "key": "avgResponseDays",
+          "label": {
+            "en": "Average response time (days)",
+            "fa": "میانگین زمان پاسخ (روز)"
+          },
+          "icon": "bi-hourglass-split"
+        },
+        {
+          "key": "openOverdue",
+          "label": {
+            "en": "Open and overdue",
+            "fa": "بی‌پاسخ و معوق"
+          },
+          "icon": "bi-alarm",
+          "tone": "danger"
+        },
+        {
+          "key": "onTimePercent",
+          "label": {
+            "en": "On-time rate (%)",
+            "fa": "درصد به‌موقع"
+          },
+          "icon": "bi-speedometer2",
+          "tone": "success"
         }
       ]
     },
@@ -116,6 +171,13 @@
                   "en": "Response SLA",
                   "fa": "SLA پاسخ"
                 }
+              },
+              {
+                "type": "text",
+                "text": {
+                  "en": "Letters that asked for a response: answered on time, answered late, still open past the due date, still open within the deadline.",
+                  "fa": "نامه‌هایی که پاسخ خواسته‌اند: پاسخ به‌موقع، پاسخ دیرهنگام، بی‌پاسخ و سررسیده‌گذشته، بی‌پاسخ ولی در مهلت."
+                }
               }
             ]
           }
@@ -129,7 +191,10 @@
             "series": [
               {
                 "field": "count",
-                "name": { "en": "Letters", "fa": "نامه‌ها" },
+                "name": {
+                  "en": "Letters",
+                  "fa": "نامه‌ها"
+                },
                 "color": "#2563eb"
               }
             ],
@@ -172,7 +237,10 @@
             "series": [
               {
                 "field": "count",
-                "name": { "en": "Received", "fa": "دریافت‌شده" },
+                "name": {
+                  "en": "Received",
+                  "fa": "دریافت‌شده"
+                },
                 "color": "#2563eb"
               }
             ],
@@ -215,7 +283,10 @@
             "series": [
               {
                 "field": "count",
-                "name": { "en": "Received", "fa": "دریافت‌شده" },
+                "name": {
+                  "en": "Received",
+                  "fa": "دریافت‌شده"
+                },
                 "color": "#0f766e"
               }
             ],
@@ -244,6 +315,13 @@
                 "text": {
                   "en": "Subordinates",
                   "fa": "زیردستان"
+                }
+              },
+              {
+                "type": "text",
+                "text": {
+                  "en": "From the organization chart (direct and indirect reports). Counts only; letters you may not see are not counted.",
+                  "fa": "بر پایه‌ی چارت سازمانی (زیردستان مستقیم و غیرمستقیم). فقط شمارش است؛ نامه‌هایی که اجازه‌ی دیدنشان را ندارید شمرده نمی‌شوند."
                 }
               }
             ]
