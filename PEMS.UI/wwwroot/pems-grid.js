@@ -11,6 +11,10 @@
     var CELL_OPS = { '>=': 'gte', '<=': 'lte', '>': 'gt', '<': 'lt', '!=': 'ne', '=': 'eq' };
 
     function tpl(name, values) { return window.PemsTemplate.fill(window.PemsTemplate.clone(name), values || {}); }
+    // SCRUM-904: a docked toolbar link keeps no text (only its icon); its label is in aria-label / title
+    function linkLabel(a) { return a ? ((a.textContent || '').trim() || a.getAttribute('aria-label') || a.getAttribute('title') || '') : ''; }
+    // the dialog is named by its heading, so assistive technology announces what it opens
+    function formDialog(title) { var m = tpl('dg-modal', { title: title || '' }); if (title) m.setAttribute('aria-label', title); return m; }
     function slot(el, name) { return el.matches('[data-slot="' + name + '"]') ? el : el.querySelector('[data-slot="' + name + '"]'); }
     function fmt(text, n) { return String(text || '').split('{0}').join(String(n)); }
     function store(key, value) {
@@ -128,7 +132,7 @@
                         ev.preventDefault();
                         var opener = document.activeElement;
                         var href = createLink.getAttribute('href');
-                        var modal = tpl('dg-modal', { title: createLink.textContent.trim() });
+                        var modal = formDialog(linkLabel(createLink));
                         var frame = slot(modal, 'frame');
                         var closeBtn = slot(modal, 'close');
                         frame.setAttribute('src', href);
@@ -988,7 +992,7 @@
     }
     function openFormModal(href, title, opener, onDone) {
         var isFormModal = href && href.indexOf('/f/') === 0;
-        var modal = tpl('dg-modal', { title: title || '' });
+        var modal = formDialog(title);
         var frame = slot(modal, 'frame');
         var closeBtn = slot(modal, 'close');
         frame.setAttribute('src', href);
@@ -1035,7 +1039,7 @@
                 ev.preventDefault();
                 var href = a.getAttribute('href');
                 var isForm = href && href.indexOf('/f/') === 0;
-                openFormModal(href, a.textContent.trim(), a, isForm ? function () { window.location.reload(); } : null);
+                openFormModal(href, linkLabel(a), a, isForm ? function () { window.location.reload(); } : null);
                 return;
             }
             // Inside an embedded modal iframe, navigating to a full /p/ page breaks out to the top window
