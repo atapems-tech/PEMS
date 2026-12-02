@@ -170,7 +170,7 @@
                 "key": "documentType",
                 "width": 120,
                 "header": {
-                  "en": "Document Type",
+                  "en": "Type",
                   "fa": "نوع مدرک"
                 }
               },
@@ -202,7 +202,7 @@
                 "key": "revision",
                 "width": 80,
                 "header": {
-                  "en": "Revision",
+                  "en": "Rev",
                   "fa": "ویرایش"
                 }
               },
@@ -216,6 +216,7 @@
               },
               {
                 "key": "frozen",
+                "hidden": true,
                 "width": 80,
                 "type": "bool",
                 "header": {
