@@ -116,5 +116,7 @@
 
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { init(); });
     else init();
-    window.PemsForm = { init: init, guard: guard };
+    // SCRUM-895: an embedding page (the shared form dialog) asks before it discards a dirty form
+    function isDirty() { for (var i = 0; i < guards.length; i++) { if (guards[i]()) return true; } return false; }
+    window.PemsForm = { init: init, guard: guard, isDirty: isDirty };
 })();

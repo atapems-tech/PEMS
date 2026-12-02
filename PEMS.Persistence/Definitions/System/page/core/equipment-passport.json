@@ -128,7 +128,7 @@
                     "en": "Relationships",
                     "fa": "روابط تجهیز"
                   },
-                  "href": "/p/relationship-explorer?q={{tagNumber}}",
+                  "href": "/p/relationship-explorer?kind=equipment&id={{equipmentId}}",
                   "icon": "bi-diagram-3"
                 },
                 {
@@ -382,7 +382,7 @@
           "options": {
             "id": "instrument",
             "url": "/d/equipment-instrument?f.id={{params.id|url}}",
-            "idField": "instrumentType",
+            "idField": "instrumentId",
             "columns": [
               {
                 "key": "instrumentType",
@@ -457,37 +457,33 @@
                   "fa": "وضعیت"
                 },
                 "width": 100
+              },
+              {
+                "key": "_actions",
+                "type": "actions",
+                "width": 140,
+                "sortable": false,
+                "filterable": false,
+                "header": {
+                  "en": "Actions",
+                  "fa": "عملیات"
+                },
+                "actions": [
+                  {
+                    "key": "passport",
+                    "url": "/p/instrument-passport?id={id}",
+                    "method": "get",
+                    "icon": "bi-card-text",
+                    "label": {
+                      "en": "Instrument passport",
+                      "fa": "شناسنامه ابزار دقیق"
+                    }
+                  }
+                ]
               }
             ],
             "pageSize": 5,
             "height": 130
-          },
-          "tab": {
-            "key": "instrument",
-            "label": {
-              "en": "Instrument",
-              "fa": "ابزار دقیق"
-            },
-            "icon": "bi-speedometer2",
-            "hideWhenEmpty": true,
-            "showCount": false
-          }
-        },
-        {
-          "id": "instrument-actions",
-          "component": "content-blocks",
-          "options": {
-            "id": "instrument-actions",
-            "blocks": [
-              {
-                "type": "link",
-                "href": "/p/instrument-passport",
-                "text": {
-                  "en": "Instrument Passports",
-                  "fa": "شناسنامه ابزار دقیق"
-                }
-              }
-            ]
           },
           "tab": {
             "key": "instrument",
@@ -773,7 +769,7 @@
               },
               {
                 "type": "link",
-                "href": "/p/condition-monitoring?equipmentId={{params.id}}",
+                "href": "/p/reliability-condition-monitoring?equipmentId={{params.id|url}}",
                 "text": {
                   "en": "Condition Monitoring",
                   "fa": "پایش وضعیت"
@@ -1597,7 +1593,7 @@
               },
               {
                 "type": "link",
-                "href": "/p/maintenance-strategies?equipmentId={{params.id}}",
+                "href": "/p/strategy-tag?equipmentId={{params.id|url}}",
                 "text": {
                   "en": "Strategies",
                   "fa": "استراتژی‌ها"
@@ -2167,7 +2163,7 @@
             "blocks": [
               {
                 "type": "link",
-                "href": "/p/equipment-import-review",
+                "href": "/p/classification-review-queue",
                 "text": {
                   "en": "Review Queue",
                   "fa": "صف بازبینی طبقه‌بندی"
