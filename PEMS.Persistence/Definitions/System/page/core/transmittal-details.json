@@ -15,6 +15,42 @@
     "layout": "detail-page",
     "route": "transmittal-details",
     "regions": {
+      "summary": [
+        {
+          "id": "hero",
+          "component": "record-view",
+          "options": {
+            "id": "transmittal-hero",
+            "fields": [],
+            "hero": {
+              "titleKey": "no",
+              "metaTemplate": "{{project}} · {{from}} → {{to}} · {{purpose}}",
+              "badges": [
+                {
+                  "key": "status",
+                  "tone": "info",
+                  "tones": {
+                    "Draft": "neutral",
+                    "Sent": "success",
+                    "Acknowledged": "success",
+                    "Responded": "success",
+                    "Closed": "success",
+                    "Cancelled": "danger",
+                    "Overdue": "danger"
+                  }
+                }
+              ]
+            }
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/transmittal-head",
+              "idField": "id",
+              "id": "{{params.id}}"
+            }
+          }
+        }
+      ],
       "content": [
         {
           "id": "back",
@@ -29,25 +65,89 @@
           }
         },
         {
+          "id": "actions",
+          "component": "data-grid",
+          "options": {
+            "id": "transmittal-actions",
+            "url": "/d/transmittal-head?f.id={{params.id|url}}",
+            "idField": "id",
+            "pageSize": 1,
+            "height": 110,
+            "columns": [
+              {
+                "key": "status",
+                "width": 120,
+                "sortable": false,
+                "filterable": false,
+                "header": {
+                  "en": "Status",
+                  "fa": "وضعیت"
+                },
+                "hidden": true
+              },
+              {
+                "key": "_actions",
+                "type": "actions",
+                "width": 900,
+                "sortable": false,
+                "filterable": false,
+                "actions": [
+                  {
+                    "key": "mark-sent",
+                    "url": "/f/transmittal-mark-sent?id={id}",
+                    "method": "get",
+                    "showWhen": "row.canSend == true",
+                    "label": {
+                      "en": "Mark as sent",
+                      "fa": "علامت ارسال"
+                    }
+                  },
+                  {
+                    "key": "cancel",
+                    "url": "/f/transmittal-cancel?id={id}",
+                    "method": "get",
+                    "showWhen": "row.canCancel == true",
+                    "tone": "danger",
+                    "label": {
+                      "en": "Cancel",
+                      "fa": "لغو"
+                    }
+                  },
+                  {
+                    "key": "record-response",
+                    "url": "/f/transmittal-record-response?id={id}",
+                    "method": "get",
+                    "showWhen": "row.canRecordResponse == true",
+                    "label": {
+                      "en": "Record the response",
+                      "fa": "ثبت پاسخ"
+                    }
+                  },
+                  {
+                    "key": "reissue",
+                    "url": "/a/transmittal-reissue",
+                    "method": "post",
+                    "showWhen": "row.canReissue == true",
+                    "label": {
+                      "en": "Reissue",
+                      "fa": "صدور مجدد"
+                    }
+                  }
+                ],
+                "header": {
+                  "en": "Actions",
+                  "fa": "عملیات"
+                }
+              }
+            ]
+          }
+        },
+        {
           "id": "head",
           "component": "record-view",
           "options": {
             "id": "transmittal-head",
             "fields": [
-              {
-                "key": "no",
-                "label": {
-                  "en": "Transmittal",
-                  "fa": "ترنسمیتال"
-                }
-              },
-              {
-                "key": "status",
-                "label": {
-                  "en": "Status",
-                  "fa": "وضعیت"
-                }
-              },
               {
                 "key": "project",
                 "label": {
@@ -162,83 +262,6 @@
               "idField": "id",
               "id": "{{params.id}}"
             }
-          }
-        },
-        {
-          "id": "actions",
-          "component": "data-grid",
-          "options": {
-            "id": "transmittal-actions",
-            "url": "/d/transmittal-head?f.id={{params.id|url}}",
-            "idField": "id",
-            "pageSize": 1,
-            "height": 110,
-            "columns": [
-              {
-                "key": "status",
-                "width": 120,
-                "sortable": false,
-                "filterable": false,
-                "header": {
-                  "en": "Status",
-                  "fa": "وضعیت"
-                }
-              },
-              {
-                "key": "_actions",
-                "type": "actions",
-                "width": 900,
-                "sortable": false,
-                "filterable": false,
-                "actions": [
-                  {
-                    "key": "mark-sent",
-                    "url": "/f/transmittal-mark-sent?id={id}",
-                    "method": "get",
-                    "showWhen": "row.canSend == true",
-                    "label": {
-                      "en": "Mark as sent",
-                      "fa": "علامت ارسال"
-                    }
-                  },
-                  {
-                    "key": "cancel",
-                    "url": "/f/transmittal-cancel?id={id}",
-                    "method": "get",
-                    "showWhen": "row.canCancel == true",
-                    "tone": "danger",
-                    "label": {
-                      "en": "Cancel",
-                      "fa": "لغو"
-                    }
-                  },
-                  {
-                    "key": "record-response",
-                    "url": "/f/transmittal-record-response?id={id}",
-                    "method": "get",
-                    "showWhen": "row.canRecordResponse == true",
-                    "label": {
-                      "en": "Record the response",
-                      "fa": "ثبت پاسخ"
-                    }
-                  },
-                  {
-                    "key": "reissue",
-                    "url": "/a/transmittal-reissue",
-                    "method": "post",
-                    "showWhen": "row.canReissue == true",
-                    "label": {
-                      "en": "Reissue",
-                      "fa": "صدور مجدد"
-                    }
-                  }
-                ],
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                }
-              }
-            ]
           }
         },
         {

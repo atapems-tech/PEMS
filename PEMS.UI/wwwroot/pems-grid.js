@@ -101,8 +101,10 @@
                     });
                     if (activePf > 0) pageFiltersBtn.setAttribute('data-count', String(activePf));
                 }
+                // SCRUM-889: a one-row grid with an actions column is an action bar, never a summary strip (its rows may not be loaded yet, so read its configuration)
+                var isActionStrip = function (g) { if (g.classList.contains('pems-grid--action-bar') || g.querySelector('.pems-grid__cell--actions')) return true; try { return (JSON.parse(g.getAttribute('data-config') || '{}').columns || []).some(function (c) { return c.type === 'actions'; }); } catch (e) { return false; } };
                 var kpi = host.querySelector('.pems-grid--single-row:not([data-pems-docked])');
-                if (kpi && kpi !== root && !kpi.querySelector('.pems-grid__cell--actions') && (kpi.compareDocumentPosition(root) & Node.DOCUMENT_POSITION_FOLLOWING)) {
+                if (kpi && kpi !== root && !isActionStrip(kpi) && (kpi.compareDocumentPosition(root) & Node.DOCUMENT_POSITION_FOLLOWING)) {
                     kpi.setAttribute('data-pems-docked', '1');
                     kpi.classList.add('pems-grid__summary-dock');
                     shell.appendChild(kpi);
