@@ -18,6 +18,40 @@
     "regions": {
       "content": [
         {
+          "id": "filters",
+          "component": "page-filters",
+          "options": {
+            "id": "work-orders-filters",
+            "resetUrl": "/p/work-orders",
+            "fields": [
+              {
+                "name": "equipmentId",
+                "kind": "select",
+                "label": { "en": "Equipment", "fa": "تجهیز" },
+                "value": "{{params.equipmentId}}"
+              },
+              {
+                "name": "status",
+                "kind": "select",
+                "label": { "en": "Status", "fa": "وضعیت" },
+                "value": "{{params.status}}",
+                "options": [
+                  { "value": "Open", "label": { "en": "Open", "fa": "باز" } },
+                  { "value": "Assigned", "label": { "en": "Assigned", "fa": "تخصیص‌یافته" } },
+                  { "value": "InProgress", "label": { "en": "In progress", "fa": "در حال انجام" } },
+                  { "value": "Completed", "label": { "en": "Completed", "fa": "تکمیل‌شده" } },
+                  { "value": "Closed", "label": { "en": "Closed", "fa": "بسته‌شده" } }
+                ]
+              }
+            ]
+          },
+          "bindings": {
+            "filterOptions": [
+              { "field": "equipmentId", "source": "/d/equipment-options", "valueField": "value", "labelField": "label" }
+            ]
+          }
+        },
+        {
           "id": "counts",
           "component": "data-grid",
           "options": {
