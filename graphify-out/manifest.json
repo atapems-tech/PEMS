@@ -12966,9 +12966,9 @@
     "semantic_hash": ""
   },
   "PEMS.UI.Abstractions/FormDefinition.cs": {
-    "mtime": 1796202414.6061604,
-    "seen": 1796204265.1113482,
-    "ast_hash": "4e3ca514d183fe7d42cf6a6feca9614b",
+    "mtime": 1796233611.9230373,
+    "seen": 1796233915.6713357,
+    "ast_hash": "0f74be38cb467e7e70a6a78d6bdba0f5",
     "semantic_hash": ""
   },
   "PEMS.UI.Abstractions/IPemsLocale.cs": {
@@ -13308,9 +13308,9 @@
     "semantic_hash": ""
   },
   "PEMS.UI/Components/OverlayOptions.cs": {
-    "mtime": 1796204494.4888427,
-    "seen": 1796205689.0493264,
-    "ast_hash": "2b9c3302f1b8a9dc9784004c6e844ff5",
+    "mtime": 1796233336.5998504,
+    "seen": 1796233915.6923647,
+    "ast_hash": "33726ed1540f6144ab188dc0f262d53b",
     "semantic_hash": ""
   },
   "PEMS.UI/Components/PemsAccordion.razor": {
@@ -13398,9 +13398,9 @@
     "semantic_hash": ""
   },
   "PEMS.UI/Components/PemsForm.razor": {
-    "mtime": 1796202415.2801597,
-    "seen": 1796204265.2689912,
-    "ast_hash": "9426ea2bd43d2672b8591425e92f9a81",
+    "mtime": 1796233611.9240415,
+    "seen": 1796233915.700365,
+    "ast_hash": "81440a93ae637161807fd4a4a8f11c9d",
     "semantic_hash": ""
   },
   "PEMS.UI/Components/PemsFormSection.razor": {
@@ -13458,9 +13458,9 @@
     "semantic_hash": ""
   },
   "PEMS.UI/Components/PemsStepper.razor": {
-    "mtime": 1796204494.4908562,
-    "seen": 1796205689.076326,
-    "ast_hash": "177ed83cbb60010a68551f0422ae28c3",
+    "mtime": 1796233336.6049504,
+    "seen": 1796233915.717361,
+    "ast_hash": "d693c8f33afdf4f7601ff8f3ec7a2044",
     "semantic_hash": ""
   },
   "PEMS.UI/Components/PemsTable.razor": {
@@ -13506,9 +13506,9 @@
     "semantic_hash": ""
   },
   "PEMS.UI/Manifest/ComponentManifestCatalog.cs": {
-    "mtime": 1796130406.812881,
-    "seen": 1796159983.7105856,
-    "ast_hash": "7711328b68340c208dfac2f0def0342e",
+    "mtime": 1796233689.7680593,
+    "seen": 1796233915.725376,
+    "ast_hash": "bfd3f28d3ace793c2704afe028af2dd1",
     "semantic_hash": ""
   },
   "PEMS.UI/Manifest/ComponentManifestGenerator.cs": {
@@ -18066,9 +18066,9 @@
     "semantic_hash": ""
   },
   "PEMS.UI.Tests/DataGridTests.cs": {
-    "mtime": 1796217756.7399273,
-    "seen": 1796221849.1730728,
-    "ast_hash": "3d22ddae68249c06164caf49d2b26d15",
+    "mtime": 1796233336.5885234,
+    "seen": 1796233915.6773362,
+    "ast_hash": "ef020d868076b493daeb6c0c0a04f333",
     "semantic_hash": ""
   },
   "PEMS.UI.Tests/DataTableTests.cs": {
@@ -18192,9 +18192,9 @@
     "semantic_hash": ""
   },
   "PEMS.UI/Components/DataGridOptions.cs": {
-    "mtime": 1796196558.2567534,
-    "seen": 1796200533.7621872,
-    "ast_hash": "7358d71ba30a6f62ec9a0132a26bd5f1",
+    "mtime": 1796233336.5978513,
+    "seen": 1796233915.6893716,
+    "ast_hash": "1d6322f1fb14500a95f4e2adb78a516f",
     "semantic_hash": ""
   },
   "PEMS.UI/Components/DataTableOptions.cs": {
@@ -18300,9 +18300,9 @@
     "semantic_hash": ""
   },
   "PEMS.UI/Components/PemsDataGrid.razor": {
-    "mtime": 1796196558.2652805,
-    "seen": 1796200533.782222,
-    "ast_hash": "4737599e37e0852b96cf84d0ba408ab1",
+    "mtime": 1796233336.6018517,
+    "seen": 1796233915.697366,
+    "ast_hash": "e46199467f3eac14726aca998a62d5e5",
     "semantic_hash": ""
   },
   "PEMS.UI/Components/PemsDataTable.razor": {
@@ -18684,9 +18684,9 @@
     "semantic_hash": ""
   },
   "PEMS.UI/wwwroot/pems-grid.js": {
-    "mtime": 1796220964.9851625,
-    "seen": 1796221849.31744,
-    "ast_hash": "0a7bae93f2c56725f2945a4c5d1f603e",
+    "mtime": 1796233336.6105585,
+    "seen": 1796233915.7373621,
+    "ast_hash": "8f99711ebbdc89900256312d425c056b",
     "semantic_hash": ""
   },
   "PEMS.UI/wwwroot/pems-mask.js": {
@@ -18918,9 +18918,9 @@
     "semantic_hash": ""
   },
   "PEMS.Web/Definitions/PageRenderer.cs": {
-    "mtime": 1796217756.745021,
-    "seen": 1796221849.3554528,
-    "ast_hash": "9ac3e88e18b19cd908c6f67ef6182c90",
+    "mtime": 1796233696.3309777,
+    "seen": 1796233915.757379,
+    "ast_hash": "727b324cdaf438bf415b7d6ee5bd7e8b",
     "semantic_hash": ""
   },
   "PEMS.Web/Definitions/PdfLayoutRenderer.cs": {
@@ -19920,9 +19920,9 @@
     "semantic_hash": ""
   },
   "tools/rebaseline/start-audit.ps1": {
-    "mtime": 1796220964.9881601,
-    "seen": 1796221849.6412568,
-    "ast_hash": "ddbbddb2c2250b505d46d21c68ae21fb",
+    "mtime": 1796221928.881045,
+    "seen": 1796233915.9098778,
+    "ast_hash": "5f1b54b3721286175de3d3f8aff335e7",
     "semantic_hash": ""
   },
   "tools/rebaseline/stop-audit.ps1": {
@@ -20112,9 +20112,9 @@
     "semantic_hash": ""
   },
   "PEMS.UI.Tests/RebaseliningOptionsTests.cs": {
-    "mtime": 1796214156.767007,
-    "seen": 1796215432.667698,
-    "ast_hash": "bf6fc80970cd50afc3fb37db30943ca0",
+    "mtime": 1796233336.594511,
+    "seen": 1796233915.6818938,
+    "ast_hash": "4d9f7d82dc3b05129c4be4e3285b1ef6",
     "semantic_hash": ""
   },
   "tools/js-tests/pems-overlay-tabs.test.js": {
@@ -20124,9 +20124,21 @@
     "semantic_hash": ""
   },
   "tools/js-tests/pems-grid-dialog-heading.test.js": {
-    "mtime": 1796220980.3521385,
-    "seen": 1796221849.6381974,
-    "ast_hash": "6730e797b659a5e8c657aaa59204e0cd",
+    "mtime": 1796221928.3291726,
+    "seen": 1796233915.9068673,
+    "ast_hash": "2330c3a18bf343b0aff85610db55a9f1",
+    "semantic_hash": ""
+  },
+  "PEMS.UI.Tests/ScreenModeTests.cs": {
+    "mtime": 1796233716.2255154,
+    "seen": 1796233915.6822395,
+    "ast_hash": "d16963f699885682b6e003a4d4e7bb86",
+    "semantic_hash": ""
+  },
+  "PEMS.UI/Rendering/ScreenMode.cs": {
+    "mtime": 1796233673.8540397,
+    "seen": 1796233915.7283626,
+    "ast_hash": "55715dfb9d585b862f91b6e093a83505",
     "semantic_hash": ""
   },
   "frontend/dashboards/package-lock.json": {

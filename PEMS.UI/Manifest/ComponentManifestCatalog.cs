@@ -52,11 +52,18 @@ public sealed class ComponentManifestCatalog(IPemsComponentRegistry registry)
         if (instance is null) return new OptionsValidationResult(false, [new OptionsError("", "type", "validation.type", "The options must be a JSON object.")]);
 
         var (manifest, validator, _) = Entry(key);
+        // SCRUM-934: every component takes a screen mode; one whose options do not declare it gets it checked here and stamped by the page engine
+        var errors = new List<OptionsError>();
+        if (instance is JsonObject withMode && withMode.ContainsKey(ScreenMode.Option) && !DeclaresMode(manifest))
+        {
+            if (!ScreenMode.IsValid(ScreenMode.Of(withMode)))
+                errors.Add(new OptionsError("/" + ScreenMode.Option, "pattern", "validation.pattern", "A mode is lower case letters, digits and hyphens (a page or form key, or a general word)."));
+            optionsJson = WithoutMode(withMode);
+        }
         if (suppliedByBindings is { Count: > 0 }) validator = Relaxed(key, manifest, suppliedByBindings);
         var result = validator.Validate(optionsJson, new JsonSchemaOptions { OutputFormat = OutputFormat.List, GenerateErrorMessages = true });
-        if (result.IsValid) return OptionsValidationResult.Ok;
+        if (result.IsValid) return errors.Count == 0 ? OptionsValidationResult.Ok : new OptionsValidationResult(false, errors);
 
-        var errors = new List<OptionsError>();
         foreach (var e in result.ValidationErrors)
         {
             var pointer = e.InstanceLocation.ToString();
@@ -77,6 +84,7 @@ public sealed class ComponentManifestCatalog(IPemsComponentRegistry registry)
         var check = Validate(key, optionsJson);
         if (!check.IsValid) throw new ArgumentException("The options are not valid for '" + key + "': " + string.Join("; ", check.Errors.Select(e => e.Pointer + " " + e.Code)), nameof(optionsJson));
         var (manifest, _, type) = Entry(key);
+        if (!DeclaresMode(manifest) && JsonNode.Parse(optionsJson) is JsonObject withMode && withMode.ContainsKey(ScreenMode.Option)) optionsJson = WithoutMode(withMode);   // SCRUM-934: stamped by the page engine, not a parameter
         var result = new Dictionary<string, object?>();
         var parameters = ComponentManifestGenerator.ParametersOf(type);
         if (manifest.OptionsParameter is { } name)
@@ -90,6 +98,16 @@ public sealed class ComponentManifestCatalog(IPemsComponentRegistry registry)
             if (obj.TryGetPropertyValue(ComponentManifestGenerator.CamelCase(p.Name), out var v) && v is not null)
                 result[p.Name] = JsonSerializer.Deserialize(v.ToJsonString(), p.PropertyType, PemsJson.Options);
         return result;
+    }
+
+    /// <summary>Whether the component's own options declare a <c>mode</c> (it maps the mode in its own mode table).</summary>
+    public static bool DeclaresMode(ComponentManifest manifest) => manifest.Options["properties"] is JsonObject properties && properties.ContainsKey(ScreenMode.Option);
+
+    private static string WithoutMode(JsonObject options)
+    {
+        var copy = (JsonObject)options.DeepClone();
+        copy.Remove(ScreenMode.Option);
+        return copy.ToJsonString();
     }
 
     private static OptionsError Make(string pointer, string code, string? detail) => new(pointer, code, "validation." + code, detail ?? "");
