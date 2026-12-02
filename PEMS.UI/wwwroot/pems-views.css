@@ -316,3 +316,7 @@
 .pems-ws-notice--danger { background: color-mix(in srgb, var(--bs-danger) 10%, var(--pems-surface)); border-color: color-mix(in srgb, var(--bs-danger) 35%, transparent); }
 .pems-ws-notice--success { background: color-mix(in srgb, var(--bs-success) 10%, var(--pems-surface)); border-color: color-mix(in srgb, var(--bs-success) 35%, transparent); }
 .pems-ws-notice--neutral { background: var(--pems-surface); }
+/* SCRUM-889: a record shown as titled groups of fields (Identification, Engineering and approval) */
+.pems-info-section { margin-block-end: 1.1rem; }
+.pems-info-section__title { display: flex; align-items: center; gap: .45rem; margin: 0 0 .55rem; font-size: .95rem; font-weight: 700; color: var(--pems-text); }
+.pems-info-section__title .bi { color: var(--pems-primary); }

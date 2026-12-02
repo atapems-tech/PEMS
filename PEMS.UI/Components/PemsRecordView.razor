@@ -114,6 +114,32 @@ else
             }
         </div>
     }
+    else if (Options.Fields.Any(f => f.Section is not null))
+    {
+        <div class="@Join("pems-info-sections", Options.Css, Options.PageClass)" id="@Options.Id" @attributes="Options.Attributes">
+            @foreach (var group in FieldSections())
+            {
+                <section class="pems-info-section">
+                    @if (group.Title is not null)
+                    {
+                        <h3 class="pems-info-section__title">
+                            @if (!string.IsNullOrWhiteSpace(group.Icon)) { <i class="bi @group.Icon" aria-hidden="true"></i> }
+                            @Locale.Text(group.Title)
+                        </h3>
+                    }
+                    <dl class="pems-info">
+                        @foreach (var f in group.Fields)
+                        {
+                            <div class="@(f.Wide ? "pems-info__item pems-info__item--wide" : "pems-info__item")">
+                                <dt class="pems-info__label">@Locale.Text(f.Label)</dt>
+                                <dd class="@(f.Mono ? "pems-info__value pems-info__value--mono" : "pems-info__value")">@ShowField(f)</dd>
+                            </div>
+                        }
+                    </dl>
+                </section>
+            }
+        </div>
+    }
     else
     {
         <dl class="@Join("pems-info", Options.Css, Options.PageClass)" id="@Options.Id" @attributes="Options.Attributes">
@@ -153,6 +179,19 @@ else
     /// <summary>The badges of the hero that have a value in the record, with that value.</summary>
     private IEnumerable<(RecordHeroBadge Badge, string Value)> HeroBadges(RecordHeroOptions hero)
         => (hero.Badges ?? []).Select(b => (Badge: b, Value: Options.Values?.GetValueOrDefault(b.Key))).Where(x => !string.IsNullOrWhiteSpace(x.Value)).Select(x => (x.Badge, x.Value!));
+
+    /// <summary>The fields in the order given, split where the Section changes; a field without a Section joins the group before it.</summary>
+    private IEnumerable<(TranslatableText? Title, string? Icon, List<RecordField> Fields)> FieldSections()
+    {
+        var groups = new List<(TranslatableText? Title, string? Icon, List<RecordField> Fields)>();
+        foreach (var f in Options.Fields)
+        {
+            var current = groups.Count > 0 ? groups[^1] : default;
+            if (groups.Count == 0 || (f.Section is not null && Locale.Text(f.Section) != (current.Title is null ? null : Locale.Text(current.Title)))) groups.Add((f.Section, f.SectionIcon, [f]));
+            else current.Fields.Add(f);
+        }
+        return groups;
+    }
 
     /// <summary>The notices of the hero whose record property has a value, with that value.</summary>
     private IEnumerable<(RecordNotice Notice, string Text)> HeroNotices(RecordHeroOptions hero)
