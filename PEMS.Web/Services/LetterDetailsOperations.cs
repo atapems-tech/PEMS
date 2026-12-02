@@ -62,7 +62,11 @@ public sealed class LetterDetailsOperations(ILetterService letters, ILetterCompo
         => await DetailAsync(id) is { } d ? d.Referrals.Select(r => new LetterReferralRow(r.LetterReferralId, r.ReferredToEmployeeName ?? r.ReferredToDepartmentName ?? "", r.Instructions, r.DueDate, r.Status, r.ReferredByName, r.ReferredDate, r.ResponseNote, r.IsOverdue, r.Status != "Completed", d.Letter.LetterId, r.IsRead)).ToList() : [];
 
     public async Task<List<LetterAttachmentRow>> AttachmentsAsync(int id)
-        => await DetailAsync(id) is { } d ? d.Attachments.Select(a => new LetterAttachmentRow(a.AttachmentId, a.FileName)).ToList() : [];
+    {
+        if (await DetailAsync(id) is not { } d) return [];
+        var editable = currentUser.UserId.HasValue && currentUser.UserId.Value == d.Letter.RegisteredById && d.Letter.Status is "Draft" or "ReturnedForRevision";
+        return d.Attachments.Select(a => new LetterAttachmentRow(a.AttachmentId, a.FileName, id, editable)).ToList();
+    }
 
     public async Task<List<LetterStepRow>> StepsAsync(int id)
     {

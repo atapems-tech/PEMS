@@ -1,0 +1,31 @@
+{
+  "kind": "action",
+  "key": "letter-remove-attachment",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Remove a file from the letter",
+    "fa": "حذف پیوست نامه"
+  },
+  "description": {
+    "en": "Remove a file from a letter that is still being written",
+    "fa": "حذف پیوست از نامه‌ای که هنوز در حال نگارش است"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "operation.invoke",
+    "parameters": {
+      "model": "Letter",
+      "action": "RemoveAttachment",
+      "args": {
+        "letterId": "field:letterId",
+        "attachmentId": "field:attachmentId"
+      }
+    },
+    "success": {
+      "en": "The file was removed.",
+      "fa": "پیوست حذف شد."
+    },
+    "redirect": "/p/letter-details?id={letterId}"
+  }
+}

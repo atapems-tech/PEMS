@@ -96,6 +96,10 @@ public interface ILetterOperations
     [PEMS.Application.Common.PemsOperation("Letter", "DiscardDraft")]
     Task<(bool Success, string? Error)> DiscardDraftAsync(int letterId);
 
+    /// <summary>SCRUM-845: removes a file from a letter its author may still edit (draft or returned), as the baseline composer did; soft: the stored file stays.</summary>
+    [PEMS.Application.Common.PemsOperation("Letter", "RemoveAttachment", "Correspondence.Create")]
+    Task<(bool Success, string? Error)> RemoveAttachmentAsync(int letterId, int attachmentId);
+
     /// <summary>SCRUM-8c: the active employees of the recipient picker (served at /x/letter-employee-picker).</summary>
     [PEMS.Application.Common.PemsOperation("Letter", "EmployeePicker")]
     Task<List<LetterEmployeeChoice>> EmployeePickerAsync();

@@ -225,6 +225,19 @@ public sealed class LetterOperations(PEMSDbContext context, ILetterService lette
         return await compose.DiscardDraftAsync(letterId, new LetterComposeActor(userId, currentUser.UserName, await EmployeeIdAsync(), manual, IsAdmin));
     }
 
+    public async Task<(bool Success, string? Error)> RemoveAttachmentAsync(int letterId, int attachmentId)
+    {
+        var userId = UserIdOrDeny();
+        var manual = await permissions.HasPermissionAsync(currentUser.Roles, "Correspondence", "ManualNumber");
+        if (await compose.LoadForEditAsync(letterId, new LetterComposeActor(userId, currentUser.UserName, await EmployeeIdAsync(), manual, IsAdmin)) is null)
+            throw new UnauthorizedAccessException();
+        var attachment = await context.DocumentAttachments.FirstOrDefaultAsync(a => a.AttachmentId == attachmentId && a.LetterId == letterId && a.IsActive);
+        if (attachment is null) return (false, "The attachment was not found.");
+        attachment.IsActive = false;
+        await context.SaveChangesAsync();
+        return Ok();
+    }
+
     public async Task<List<LetterEmployeeChoice>> EmployeePickerAsync()
         => await context.Employees.Where(x => x.IsActive).OrderBy(x => x.FirstName).ThenBy(x => x.LastName).Select(x => new LetterEmployeeChoice(x.EmployeeId, x.FirstName + " " + x.LastName)).ToListAsync();
 

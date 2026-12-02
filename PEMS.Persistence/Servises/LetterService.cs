@@ -720,7 +720,7 @@ public class LetterService : ILetterService
             .ToListAsync();
 
         var attachments = await _context.DocumentAttachments
-            .Where(x => x.LetterId == letterId)
+            .Where(x => x.LetterId == letterId && x.IsActive)   // SCRUM-845: a file removed from a draft (soft) is no longer part of the letter
             .ToListAsync();
 
         var recipients = await _context.LetterRecipients

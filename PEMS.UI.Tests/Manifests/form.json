@@ -452,6 +452,9 @@
                     "null"
                   ]
                 },
+                "ordered": {
+                  "type": "boolean"
+                },
                 "multiple": {
                   "type": "boolean"
                 },
