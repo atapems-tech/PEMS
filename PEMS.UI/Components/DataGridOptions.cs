@@ -148,6 +148,8 @@ public sealed record DataGridOptions : FrameOptions
     /// <summary>Height of the scroll area in pixels.</summary>
     public int Height { get; init; } = 480;
     public string Density { get; init; } = "comfortable";
+    /// <summary>Screen mode (owner decision 2026-12-02): the look one screen chooses, named after the screen unless general; the script maps it to its settings in <c>MODES</c> and the CSS scopes by <c>[data-mode]</c>. Null keeps the plain grid.</summary>
+    public string? Mode { get; init; }
     public bool Selectable { get; init; }
     public IReadOnlyList<GridBulkAction> BulkActions { get; init; } = [];
     public string? ExportUrl { get; init; }

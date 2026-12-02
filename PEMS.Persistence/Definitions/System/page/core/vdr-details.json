@@ -75,6 +75,7 @@
           "id": "stepper",
           "component": "stepper",
           "options": {
+            "mode": "vdr-details",
             "label": {
               "en": "Review stages",
               "fa": "مراحل بازبینی"
@@ -215,6 +216,7 @@
           "component": "data-grid",
           "options": {
             "id": "vdr-actions",
+            "mode": "vdr-details",
             "url": "/d/vdr-head?f.id={{params.id|url}}",
             "idField": "id",
             "pageSize": 1,

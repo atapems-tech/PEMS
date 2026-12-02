@@ -578,6 +578,12 @@
       "density": {
         "type": "string"
       },
+      "mode": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
       "selectable": {
         "type": "boolean"
       },
