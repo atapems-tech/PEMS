@@ -1,0 +1,70 @@
+using System.Globalization;
+using PEMS.UI.Abstractions;
+using PEMS.UI.Components;
+
+namespace PEMS.UI.Tests;
+
+/// <summary>SCRUM-889: the reusable options that bring baseline screens back: the tone of a hero badge by value, the second line and the marks of a stepper stage.</summary>
+public sealed class RebaseliningOptionsTests
+{
+    private static Task<string> Render(string key, object options) =>
+        UiTestRenderer.Instance.RenderAsync(key, new Dictionary<string, object?> { ["Options"] = options }, new CultureInfo("en"));
+
+    private static RecordViewOptions Record(string status, IReadOnlyDictionary<string, string>? tones) => new()
+    {
+        Fields = [],
+        Values = new Dictionary<string, string?> { ["documentNo"] = "DOC-1", ["status"] = status },
+        Hero = new RecordHeroOptions
+        {
+            TitleKey = "documentNo",
+            Badges = [new RecordHeroBadge { Key = "status", Tones = tones }]
+        }
+    };
+
+    [Theory]
+    [InlineData("Approved", "pems-ws-pill--success")]
+    [InlineData("Rejected", "pems-ws-pill--danger")]
+    [InlineData("Draft", "pems-ws-pill--neutral")]
+    public async Task A_hero_badge_takes_its_tone_from_the_map_by_value_and_the_default_tone_otherwise(string status, string expected)
+    {
+        var html = await Render("record-view", Record(status, new Dictionary<string, string> { ["Approved"] = "success", ["Rejected"] = "danger" }));
+        Assert.Contains(expected, html);
+    }
+
+    [Fact]
+    public async Task A_hero_badge_without_a_map_keeps_its_one_tone()
+    {
+        var html = await Render("record-view", Record("Approved", null));
+        Assert.Contains("pems-ws-pill--neutral", html);
+        Assert.DoesNotContain("pems-ws-pill--success", html);
+    }
+
+    [Fact]
+    public async Task A_hero_badge_with_no_value_is_not_drawn()
+    {
+        var html = await Render("record-view", Record("", new Dictionary<string, string> { [""] = "success" }));
+        Assert.DoesNotContain("pems-ws-pill", html);
+    }
+
+    [Fact]
+    public async Task A_stepper_stage_shows_its_detail_under_the_label_and_a_mark_by_state()
+    {
+        var o = new StepperOptions
+        {
+            Label = TranslatableText.Of(("en", "Stages")),
+            Steps =
+            [
+                new Step { Label = TranslatableText.Of(("en", "Draft")), Detail = TranslatableText.Of(("en", "Engineer")), State = StepState.Done },
+                new Step { Label = TranslatableText.Of(("en", "Check")), State = StepState.Current },
+                new Step { Label = TranslatableText.Of(("en", "Approve")), State = StepState.Rejected },
+                new Step { Label = TranslatableText.Of(("en", "Issue")) }
+            ]
+        };
+        var html = await Render("stepper", o);
+        Assert.Contains("<span class=\"pems-stepper__detail\">Engineer</span>", html);
+        Assert.Equal(1, System.Text.RegularExpressions.Regex.Matches(html, "pems-stepper__detail").Count);
+        Assert.Contains("bi-check-lg", html);
+        Assert.Contains("bi-arrow-right-short", html);
+        Assert.Contains("bi-x-lg", html);
+    }
+}
