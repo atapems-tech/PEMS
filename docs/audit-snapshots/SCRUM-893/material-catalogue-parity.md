@@ -15,6 +15,14 @@ Method for the lists that were already definitions at the baseline: every column
 
 | AD-09 | Permission matrix: per role, configured-module count, module search, configured filter, whole-row and whole-column toggles, expand and collapse all, save | `permission-matrix` role list, then the `permission-matrix-edit` form with a `checkboxMatrix` field (plain checkboxes; saving works) | needs optional row and column toggles and a row filter on the shared `checkboxMatrix` field, and a count column: foundation SCRUM-932 | Loss (waits for SCRUM-932) | open |
 
+## Update 2026-12-02 (slice 4): other administration pages, users, print outputs
+
+| ID | Baseline item | Current evidence | Translation | Verdict | Slice |
+|---|---|---|---|---|---|
+| AD-10 | User details, Access tab: Effective (editable through the role grants), Matrix rows of the user's roles with "Open full matrix", Simulator for this user, SoD, Navigation | `users-details`: effective grid (read only), assignments, navigation, SoD, audit. Slice 4 adds links to the full permission matrix and the access simulator | links: `content-blocks`. The role-scoped matrix, in-page simulator and editing need a data source and actions: SCRUM-933 | Partly restored (links); rest waits for SCRUM-933 | slice 4, open |
+| AD-11 | Admin pages: audit log, routing rules and confidence, security events, SoD policies, storage providers (create, edit, delete, default, enable, test), storage routing, numbering (save, preview, VDR), contract approval authority, PO authority, authorization audit, license (request, upload), database update (apply), navigation visibility, organization (chart, positions, assign, end, hierarchy, import), help admin, workflow management | each has a current page, and every baseline controller action has a current action or form of the same name | pages, actions, forms | Equivalent at the action level (column-by-column browser comparison open) | - |
+| PR-01 | PDF and print: part catalogue request PDF, barcode label PDF and print (counts the print), bulk barcode label sheet, letter PDF | data sources `pc-request-pdf`, `barcode-label-pdf`, `barcode-label-sheet`, `letter-pdf`, linked from `pc-request-details`, `barcodes` and `barcode-print`, `barcode-bulk-generate`, `letter-details` | data sources of kind file | Equivalent (file content comparison open) | - |
+
 QA lines (open): on the current site after restart, open `/p/material-item-details?id=<a fixture material>`:
 - with no barcode, the barcode area shows "No active barcode" and a Generate link that opens the generate form with target type MaterialItem;
 - after generating, it shows the image and Print label, Disable, Revoke and Replace;
