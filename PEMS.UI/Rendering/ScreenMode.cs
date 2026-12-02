@@ -21,6 +21,9 @@ public static partial class ScreenMode
 
     public static bool IsValid(string? mode) => mode is not null && NamePattern().IsMatch(mode);
 
+    /// <summary>The message of a refused name, the same for components and forms (SCRUM-936).</summary>
+    public const string NameRule = "A mode is lower case letters, digits and hyphens (a page or form key, or a general word).";
+
     /// <summary>The mode an instance's options set, when it is text; anything else is null.</summary>
     public static string? Of(JsonObject? options) =>
         options is not null && options[Option] is JsonValue v && v.GetValueKind() == JsonValueKind.String ? (string?)v : null;
