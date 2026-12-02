@@ -18,6 +18,31 @@
     "regions": {
       "content": [
         {
+          "id": "links",
+          "component": "content-blocks",
+          "options": {
+            "id": "kpi-links",
+            "blocks": [
+              {
+                "type": "link",
+                "href": "/p/kpi-executive",
+                "text": {
+                  "en": "Executive KPI dashboard",
+                  "fa": "داشبورد KPI مدیریتی"
+                }
+              },
+              {
+                "type": "link",
+                "href": "/p/reliability",
+                "text": {
+                  "en": "Full reliability details (MTBF/MTTR per equipment)",
+                  "fa": "جزئیات کامل Reliability (MTBF/MTTR در سطح تجهیز)"
+                }
+              }
+            ]
+          }
+        },
+        {
           "id": "filters",
           "component": "page-filters",
           "options": {
