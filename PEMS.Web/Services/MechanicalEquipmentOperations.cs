@@ -23,7 +23,7 @@ public sealed class MechanicalEquipmentOperations(PEMSDbContext context) : IMech
         var rotating = await context.RotatingEquipments.AnyAsync(x => x.MechanicalEquipmentId == id && x.IsActive);
         var isStatic = await context.StaticEquipments.AnyAsync(x => x.MechanicalEquipmentId == id && x.IsActive);
         return [new(m.MechanicalEquipmentId, m.TagNumber, m.EquipmentType, m.Equipment?.TagNumber ?? "", m.Manufacturer ?? "", m.Model ?? "", m.Material ?? "", m.DesignPressure?.ToString() ?? "", m.DesignTemperature?.ToString() ?? "",
-            m.OperatingPressure?.ToString() ?? "", m.OperatingTemperature?.ToString() ?? "", m.Description ?? "", m.IsActive, rotating ? "Rotating" : isStatic ? "Static" : "Unclassified")];
+            m.OperatingPressure?.ToString() ?? "", m.OperatingTemperature?.ToString() ?? "", m.Description ?? "", m.IsActive, rotating ? "Rotating" : isStatic ? "Static" : "Unclassified", m.EquipmentId)];
     }
 
     public async Task<List<RotatingEquipmentRow>> RotatingAsync(int id)

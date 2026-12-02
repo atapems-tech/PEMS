@@ -125,6 +125,15 @@
                 },
                 {
                   "label": {
+                    "en": "Assign functional location / parent",
+                    "fa": "تخصیص مکان عملیاتی / تجهیز والد"
+                  },
+                  "href": "/f/equipment-assign-foundation?equipmentId={{equipmentId}}",
+                  "icon": "bi-diagram-2",
+                  "modal": true
+                },
+                {
+                  "label": {
                     "en": "Relationships",
                     "fa": "روابط تجهیز"
                   },
@@ -1705,6 +1714,32 @@
                   "fa": "توصیه"
                 },
                 "width": 220
+              },
+              {
+                "key": "_actions",
+                "type": "actions",
+                "width": 170,
+                "sortable": false,
+                "filterable": false,
+                "header": {
+                  "en": "Actions",
+                  "fa": "عملیات"
+                },
+                "actions": [
+                  {
+                    "key": "raise",
+                    "url": "/a/inspection-raise-work-request",
+                    "method": "post",
+                    "showWhen": "row.conditionStatus == 'Alert'",
+                    "values": {
+                      "inspectionRecordId": "{id}"
+                    },
+                    "label": {
+                      "en": "Raise a work request",
+                      "fa": "ثبت درخواست کار"
+                    }
+                  }
+                ]
               }
             ]
           },
@@ -1716,6 +1751,32 @@
             },
             "icon": "bi-clipboard-pulse",
             "showCount": false
+          }
+        },
+        {
+          "id": "inspection-actions",
+          "component": "content-blocks",
+          "tab": {
+            "key": "inspection",
+            "label": {
+              "en": "Inspections",
+              "fa": "بازرسی‌ها"
+            },
+            "icon": "bi-clipboard-pulse",
+            "showCount": false
+          },
+          "options": {
+            "id": "inspection-actions",
+            "blocks": [
+              {
+                "type": "link",
+                "href": "/f/inspection-create?equipmentId={{params.id}}",
+                "text": {
+                  "en": "New inspection",
+                  "fa": "بازرسی جدید"
+                }
+              }
+            ]
           }
         },
         {

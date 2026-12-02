@@ -48,7 +48,8 @@
         "cableNumber": "CableNumber",
         "barrierRelay": "BarrierRelay",
         "ioCardChannel": "IOCardChannel",
-        "systemCabinet": "SystemCabinet"
+        "systemCabinet": "SystemCabinet",
+        "currentStatus": "CurrentStatus"
       },
       "required": [
         "InstrumentType"
@@ -59,6 +60,6 @@
       "en": "Instrument updated.",
       "fa": "ابزار به‌روزرسانی شد."
     },
-    "redirect": "/p/instruments"
+    "redirect": "/p/instrument-passport?id={id}"
   }
 }

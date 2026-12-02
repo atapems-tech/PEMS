@@ -75,7 +75,7 @@
               {
                 "key": "equipment",
                 "width": 140,
-                "href": "/MDB/Details/{id}",
+                "href": "/p/mdb-details?id={id}",
                 "header": {
                   "en": "Equipment",
                   "fa": "تجهیز"
@@ -93,7 +93,7 @@
                 "key": "po",
                 "width": 110,
                 "header": {
-                  "en": "Po",
+                  "en": "PO",
                   "fa": "سفارش خرید"
                 }
               },
@@ -110,7 +110,7 @@
                 "width": 140,
                 "type": "date",
                 "header": {
-                  "en": "Planned Issue",
+                  "en": "Planned final issue",
                   "fa": "صدور برنامه‌ریزی‌شده"
                 }
               },
@@ -119,7 +119,7 @@
                 "width": 150,
                 "type": "date",
                 "header": {
-                  "en": "Index Due",
+                  "en": "Index due",
                   "fa": "سررسید اندیس"
                 }
               },
@@ -128,7 +128,7 @@
                 "width": 110,
                 "type": "bool",
                 "header": {
-                  "en": "Index Overdue",
+                  "en": "Index overdue",
                   "fa": "اندیس عقب‌افتاده"
                 }
               },
@@ -144,7 +144,7 @@
                 "key": "hardCopy",
                 "width": 100,
                 "header": {
-                  "en": "Hard Copy",
+                  "en": "Hard copy",
                   "fa": "نسخه‌ی کاغذی"
                 }
               },
@@ -152,7 +152,7 @@
                 "key": "softCopy",
                 "width": 100,
                 "header": {
-                  "en": "Soft Copy",
+                  "en": "Soft copy",
                   "fa": "نسخه‌ی نرم"
                 }
               },
@@ -165,7 +165,7 @@
                 "actions": [
                   {
                     "key": "open",
-                    "url": "/MDB/Details/{id}",
+                    "url": "/p/mdb-details?id={id}",
                     "method": "get",
                     "label": {
                       "en": "Open",

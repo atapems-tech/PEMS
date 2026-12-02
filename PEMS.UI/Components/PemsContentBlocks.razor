@@ -60,6 +60,9 @@ else
                         <p class="mb-3"><a class="@Join("link-primary", block.Css)" href="@href">@Locale.Text(block.Text)</a></p>
                     }
                     break;
+                case "command" when block.Command is "print" or "back":
+                    <p class="mb-3"><button type="button" class="@Join("btn btn-outline-secondary btn-sm d-print-none", block.Css)" data-pems-click="@block.Command">@Locale.Text(block.Text)</button></p>
+                    break;
                 case "cards":
                     <div class="@Join("row", "g-3", "mb-3", block.Css)">
                         @foreach (var card in block.Cards)

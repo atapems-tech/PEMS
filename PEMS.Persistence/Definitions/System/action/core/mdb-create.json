@@ -29,6 +29,6 @@
       "en": "MDB created successfully",
       "fa": "MDB با موفقیت ایجاد شد."
     },
-    "redirect": "/MDB/Details/{result}"
+    "redirect": "/p/mdb-details?id={result}"
   }
 }

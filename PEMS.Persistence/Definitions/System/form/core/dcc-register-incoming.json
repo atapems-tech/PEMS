@@ -103,6 +103,15 @@
         "optionsFrom": "dcc-incoming-projects-opts"
       },
       {
+        "name": "contractId",
+        "label": {
+          "en": "Contract",
+          "fa": "قرارداد"
+        },
+        "kind": "select",
+        "searchSource": "Contract"
+      },
+      {
         "name": "senderReference",
         "label": {
           "en": "Sender reference number",
@@ -283,7 +292,12 @@
           "en": "In reply to (letter id)",
           "fa": "در پاسخ به (شناسه نامه)"
         },
-        "kind": "number"
+        "kind": "select",
+        "searchSource": "Letter",
+        "helpText": {
+          "en": "Search the letter this one answers.",
+          "fa": "نامه‌ای که این نامه پاسخ آن است را جستجو کنید."
+        }
       },
       {
         "name": "summary",
@@ -351,13 +365,44 @@
         "span": 2
       },
       {
-        "name": "links",
+        "name": "linkDocumentIds",
         "label": {
-          "en": "Links (JSON list of {linkType, targetId})",
-          "fa": "پیوندها (فهرست JSON از {linkType, targetId})"
+          "en": "Engineering documents",
+          "fa": "مدارک مهندسی"
         },
-        "kind": "text",
-        "span": 2
+        "kind": "multiSelect",
+        "span": 2,
+        "searchSource": "EngineeringDocument"
+      },
+      {
+        "name": "linkVdrItemIds",
+        "label": {
+          "en": "VDR items",
+          "fa": "اقلام VDR"
+        },
+        "kind": "multiSelect",
+        "span": 2,
+        "searchSource": "VDRItem"
+      },
+      {
+        "name": "linkRequisitionIds",
+        "label": {
+          "en": "Material requisitions",
+          "fa": "درخواست‌های خرید"
+        },
+        "kind": "multiSelect",
+        "span": 2,
+        "searchSource": "MaterialRequisition"
+      },
+      {
+        "name": "linkTransmittalIds",
+        "label": {
+          "en": "Transmittals",
+          "fa": "ترنسمیتال‌ها"
+        },
+        "kind": "multiSelect",
+        "span": 2,
+        "optionsFrom": "dcc-incoming-transmittals-opts"
       },
       {
         "name": "confirmDuplicate",
@@ -367,6 +412,95 @@
         },
         "kind": "checkbox",
         "span": 2
+      }
+    ],
+    "sections": [
+      {
+        "key": "sender",
+        "title": {
+          "en": "1. Sender",
+          "fa": "۱. فرستنده"
+        },
+        "presentation": "card",
+        "fields": [
+          "correspondentPartyId",
+          "newPartyName",
+          "newPartyType",
+          "projectId",
+          "contractId",
+          "senderReference",
+          "receiptChannel"
+        ]
+      },
+      {
+        "key": "letter",
+        "title": {
+          "en": "2. Letter",
+          "fa": "۲. نامه"
+        },
+        "presentation": "card",
+        "fields": [
+          "subject",
+          "documentDate",
+          "receivedDate",
+          "priority",
+          "category",
+          "confidentialityLevel",
+          "disciplineId",
+          "parentLetterId",
+          "summary"
+        ]
+      },
+      {
+        "key": "action",
+        "title": {
+          "en": "3. Action",
+          "fa": "۳. اقدام"
+        },
+        "presentation": "card",
+        "fields": [
+          "responseRequired",
+          "responseDueDate",
+          "ownerEmployeeId",
+          "ccEmployeeIds",
+          "instruction"
+        ]
+      },
+      {
+        "key": "files",
+        "title": {
+          "en": "4. Files",
+          "fa": "۴. فایل‌ها"
+        },
+        "presentation": "card",
+        "fields": [
+          "files"
+        ]
+      },
+      {
+        "key": "links",
+        "title": {
+          "en": "5. Links (optional)",
+          "fa": "۵. پیوندها (اختیاری)"
+        },
+        "presentation": "card",
+        "fields": [
+          "linkDocumentIds",
+          "linkVdrItemIds",
+          "linkRequisitionIds",
+          "linkTransmittalIds"
+        ]
+      },
+      {
+        "key": "confirm",
+        "title": {
+          "en": "Duplicate check",
+          "fa": "بررسی تکراری"
+        },
+        "presentation": "card",
+        "fields": [
+          "confirmDuplicate"
+        ]
       }
     ]
   }

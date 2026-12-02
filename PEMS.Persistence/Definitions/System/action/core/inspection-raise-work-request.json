@@ -26,6 +26,6 @@
       "en": "The work request was created.",
       "fa": "Work Request ساخته شد."
     },
-    "redirect": "/Equipment/Details/{equipmentId}"
+    "redirect": "/p/equipments"
   }
 }

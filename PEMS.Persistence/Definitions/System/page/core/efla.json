@@ -23,11 +23,26 @@
             "id": "new",
             "blocks": [
               {
+                "type": "text",
+                "text": {
+                  "en": "Excel batches that assign equipment to functional locations; nothing changes until a batch is reviewed and committed. The file has Equipment Tag and Functional Location Code columns; optional Plant / Area / Unit columns only cross-check the resolved location. Only exact tag / code matches are resolved. Equipment that already has a different functional location is never overwritten silently: replacing an assignment needs a separate confirmation on the review page.",
+                  "fa": "دسته‌های اکسل که تجهیزات را به مکان‌های عملیاتی تخصیص می‌دهند؛ تا دسته بازبینی و ثبت نشود چیزی تغییر نمی‌کند. فایل ستون‌های تگ تجهیز و کد مکان عملیاتی دارد؛ ستون‌های اختیاری Plant / Area / Unit فقط برای کنترل مکان یافته‌شده است. فقط تطابق دقیق تگ / کد پذیرفته می‌شود. تجهیزی که مکان عملیاتی دیگری دارد هرگز بی‌صدا بازنویسی نمی‌شود: جایگزینی به تأیید جداگانه در صفحه‌ی بازبینی نیاز دارد."
+                }
+              },
+              {
                 "type": "link",
                 "href": "/f/efla-upload",
                 "text": {
                   "en": "Upload a workbook",
                   "fa": "بارگذاری فایل"
+                }
+              },
+              {
+                "type": "link",
+                "href": "/p/equipments",
+                "text": {
+                  "en": "Equipment list",
+                  "fa": "فهرست تجهیزات"
                 }
               }
             ]

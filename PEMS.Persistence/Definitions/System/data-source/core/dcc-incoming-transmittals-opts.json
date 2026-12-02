@@ -1,0 +1,24 @@
+{
+  "kind": "data-source",
+  "key": "dcc-incoming-transmittals-opts",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Transmittals (incoming registration)",
+    "fa": "ترنسمیتال‌ها (ثبت وارده)"
+  },
+  "description": {
+    "en": "Transmittals to link an incoming letter to",
+    "fa": "ترنسمیتال‌ها برای پیوند نامه‌ی وارده"
+  },
+  "payload": {
+    "kind": "provider",
+    "provider": "operation-options",
+    "parameters": {
+      "model": "DocumentPage",
+      "action": "TransmittalList",
+      "value": "id",
+      "label": "no"
+    }
+  }
+}

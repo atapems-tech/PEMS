@@ -35,6 +35,8 @@ public sealed record ContentBlock
     public IReadOnlyList<ContentCard> Cards { get; init; } = [];
     public int Columns { get; init; } = 3;
     public string? Css { get; init; }
+    /// <summary>SCRUM-891: a "command" block is a button that runs a page command of pems-actions.js: <c>print</c> or <c>back</c> only.</summary>
+    public string? Command { get; init; }
 }
 
 /// <summary>Inputs of <see cref="PemsContentBlocks"/>.</summary>

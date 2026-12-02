@@ -69,6 +69,51 @@
         "maxLength": 200
       },
       {
+        "name": "currentStatus",
+        "label": {
+          "en": "Current status",
+          "fa": "وضعیت فعلی"
+        },
+        "kind": "select",
+        "options": [
+          {
+            "value": "InService",
+            "label": {
+              "en": "In service",
+              "fa": "در سرویس"
+            }
+          },
+          {
+            "value": "OutOfService",
+            "label": {
+              "en": "Out of service",
+              "fa": "خارج از سرویس"
+            }
+          },
+          {
+            "value": "UnderCalibration",
+            "label": {
+              "en": "Under calibration",
+              "fa": "در حال کالیبراسیون"
+            }
+          },
+          {
+            "value": "UnderMaintenance",
+            "label": {
+              "en": "Under maintenance",
+              "fa": "در حال تعمیر"
+            }
+          },
+          {
+            "value": "Decommissioned",
+            "label": {
+              "en": "Decommissioned",
+              "fa": "از رده خارج"
+            }
+          }
+        ]
+      },
+      {
         "name": "unit",
         "label": {
           "en": "Unit",
@@ -314,6 +359,86 @@
           "fa": "فاصله کالیبراسیون (روز)"
         },
         "kind": "number"
+      }
+    ],
+    "sections": [
+      {
+        "key": "general",
+        "title": {
+          "en": "General",
+          "fa": "عمومی"
+        },
+        "fields": [
+          "instrumentType",
+          "loopNumber",
+          "system",
+          "signalClass",
+          "currentStatus"
+        ]
+      },
+      {
+        "key": "process",
+        "title": {
+          "en": "Process / signal",
+          "fa": "فرآیند / سیگنال"
+        },
+        "fields": [
+          "processVariable",
+          "accuracy",
+          "rangeMin",
+          "rangeMax",
+          "unit",
+          "signalType",
+          "outputSignal",
+          "powerSupply",
+          "communication",
+          "ipRating",
+          "processConnection",
+          "electricalConnection",
+          "alarmSetpoint",
+          "tripSetpoint"
+        ]
+      },
+      {
+        "key": "hazardous",
+        "title": {
+          "en": "Hazardous area / safety",
+          "fa": "منطقه خطرناک / ایمنی"
+        },
+        "fields": [
+          "hazardousArea",
+          "exProtection",
+          "zone",
+          "gasGroup",
+          "tempClass",
+          "failAction",
+          "sil"
+        ]
+      },
+      {
+        "key": "wiring",
+        "title": {
+          "en": "Wiring / location",
+          "fa": "سیم‌کشی / محل"
+        },
+        "fields": [
+          "junctionBox",
+          "marshallingCabinet",
+          "cableNumber",
+          "barrierRelay",
+          "ioCardChannel",
+          "systemCabinet"
+        ]
+      },
+      {
+        "key": "calibration",
+        "title": {
+          "en": "Calibration",
+          "fa": "کالیبراسیون"
+        },
+        "fields": [
+          "calibrationInterval"
+        ]
       }
     ]
   }

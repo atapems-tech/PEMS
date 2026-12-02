@@ -45,7 +45,9 @@ public sealed class InstrumentOperations(PEMSDbContext context, IInstrumentServi
         var maintenance = await context.MaintenanceHistories.AsNoTracking().Where(x => x.EquipmentId == i.EquipmentId).OrderByDescending(x => x.ExecutionDate).FirstOrDefaultAsync();
         var range = i.RangeMin.HasValue || i.RangeMax.HasValue ? $"{i.RangeMin} - {i.RangeMax}" : "";
         return [new(i.InstrumentId, i.Equipment?.TagNumber ?? "", i.InstrumentType, i.LoopNumber ?? "", i.System ?? "", i.SignalClass ?? "", i.ProcessVariable ?? "", range, i.Unit ?? "", i.SignalType ?? "", i.Accuracy ?? "",
-            i.CurrentStatus, CalibrationStatus(i.NextCalibrationDue), i.CalibrationInterval, i.LastCalibrationDate, i.NextCalibrationDue, i.IsActive, maintenance?.ExecutionDate, maintenance?.ActionTaken ?? maintenance?.Description ?? "")];
+            i.CurrentStatus, CalibrationStatus(i.NextCalibrationDue), i.CalibrationInterval, i.LastCalibrationDate, i.NextCalibrationDue, i.IsActive, maintenance?.ExecutionDate, maintenance?.ActionTaken ?? maintenance?.Description ?? "",
+            i.EquipmentId, i.Equipment?.Name ?? "", i.Equipment?.Manufacturer ?? "", i.Equipment?.Model ?? "", i.Equipment?.Description ?? "", i.OutputSignal ?? "", i.PowerSupply ?? "", i.Communication ?? "", i.IPRating ?? "", i.ProcessConnection ?? "", i.ElectricalConnection ?? "", i.HazardousArea ?? "", i.ExProtection ?? "", i.Zone ?? "", i.GasGroup ?? "", i.TempClass ?? "", i.FailAction ?? "", i.SIL ?? "", i.JunctionBox ?? "", i.MarshallingCabinet ?? "", i.CableNumber ?? "", i.BarrierRelay ?? "", i.IOCardChannel ?? "", i.SystemCabinet ?? "",
+            i.AlarmSetpoint.HasValue || i.TripSetpoint.HasValue ? $"{i.AlarmSetpoint} / {i.TripSetpoint}" : "")];
     }
 
     public async Task<List<InstrumentCalibrationRow>> CalibrationsAsync(int id)

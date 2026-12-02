@@ -36,6 +36,6 @@
       "en": "Mechanical equipment updated.",
       "fa": "Mechanical Equipment به‌روزرسانی شد."
     },
-    "redirect": "/p/mechanical-equipments"
+    "redirect": "/p/mechanical-equipment-passport?id={id}"
   }
 }
