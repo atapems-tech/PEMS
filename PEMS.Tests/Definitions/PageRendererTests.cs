@@ -121,6 +121,21 @@ public sealed class PageRendererTests : IDisposable
     }
 
     [Fact]
+    public async Task A_tab_marked_default_opens_first_and_without_one_the_first_tab_opens()
+    {
+        string Tabs(string extra) => "{\"content\":["
+            + "{\"id\":\"t1\",\"component\":\"alert\",\"tab\":{\"key\":\"overview\",\"label\":{\"en\":\"Overview\",\"fa\":\"o\"}},\"options\":{\"message\":{\"en\":\"A\",\"fa\":\"A\"}}},"
+            + "{\"id\":\"t2\",\"component\":\"alert\",\"tab\":{\"key\":\"workflow\",\"label\":{\"en\":\"Workflow\",\"fa\":\"w\"}" + extra + "},\"options\":{\"message\":{\"en\":\"B\",\"fa\":\"B\"}}}"
+            + "]}";
+        var marked = await _renderer.RenderAsync(Page(Tabs(",\"default\":true")), Request(), En);
+        Assert.Empty(marked.Problems);
+        Assert.Matches("data-tab-key=\"workflow\" aria-controls=\"[^\"]+\" aria-selected=\"true\"", marked.Html);
+        Assert.Matches("data-tab-key=\"overview\" aria-controls=\"[^\"]+\" aria-selected=\"false\"", marked.Html);
+        var plain = await _renderer.RenderAsync(Page(Tabs("")), Request(), En);
+        Assert.Matches("data-tab-key=\"overview\" aria-controls=\"[^\"]+\" aria-selected=\"true\"", plain.Html);
+    }
+
+    [Fact]
     public async Task Tabbed_instances_in_a_region_render_as_a_pems_tabs_group()
     {
         var page = Page("{\"content\":["

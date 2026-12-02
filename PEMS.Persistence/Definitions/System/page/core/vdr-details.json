@@ -409,7 +409,8 @@
               "en": "Workflow",
               "fa": "گردش کار"
             },
-            "icon": "bi-diagram-3"
+            "icon": "bi-diagram-3",
+            "default": true
           }
         },
         {

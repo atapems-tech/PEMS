@@ -47,6 +47,10 @@
         "type": "number",
         "default": 260,
         "description": "Height of the scroll area in pixels"
+      },
+      "density": {
+        "type": "string",
+        "description": "compact or comfortable (the user can change it and the choice is remembered)"
       }
     },
     "instances": [
@@ -74,7 +78,8 @@
           "idField": "${idField}",
           "columns": "${columns}",
           "pageSize": "${pageSize}",
-          "height": "${height}"
+          "height": "${height}",
+          "density": "${density}"
         }
       }
     ]
