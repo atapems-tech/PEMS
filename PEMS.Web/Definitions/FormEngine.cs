@@ -81,6 +81,30 @@ public static class FormEngine
         return result;
     }
 
+    private static readonly Regex LocalHref = new(@"^/(?![/\\])[A-Za-z0-9\-._~/?&=%{}]*$", RegexOptions.Compiled);
+    private static readonly Regex Placeholder = new(@"\{([A-Za-z][A-Za-z0-9]*)\}", RegexOptions.Compiled);
+
+    /// <summary>SCRUM-845: the links of the form for these values: a link whose condition is false, or whose address names a field without a value, is left out; the others get the values (encoded) in their address.</summary>
+    public static FormDefinition WithLinks(FormDefinition form, IReadOnlyDictionary<string, string?> raw, FormRequestContext request)
+    {
+        if (form.Links is not { Count: > 0 }) return form;
+        var ctx = Context(form, raw, request);
+        var shown = new List<FormLink>();
+        foreach (var link in form.Links)
+        {
+            if (!string.IsNullOrWhiteSpace(link.Visible) && !Holds(link.Visible, ctx)) continue;
+            var missing = false;
+            var href = Placeholder.Replace(link.Href, m =>
+            {
+                var v = raw.TryGetValue(m.Groups[1].Value, out var x) ? x : null;
+                if (string.IsNullOrWhiteSpace(v)) { missing = true; return ""; }
+                return Uri.EscapeDataString(v.Trim());
+            });
+            if (!missing) shown.Add(link with { Href = href });
+        }
+        return form with { Links = shown };
+    }
+
     /// <summary>The form as it is shown for these values: the required and read only flags the conditions gave, and the options the data sources resolved for this request.</summary>
     public static FormDefinition Effective(FormDefinition form, IReadOnlyDictionary<string, FieldCondition> conditions, IReadOnlyDictionary<string, IReadOnlyList<FieldOption>> options)
         => form with
@@ -225,6 +249,17 @@ public static class FormEngine
             }
         }
 
+        Text(form.SubmitConfirm, "/submitConfirm");
+        for (var i = 0; i < (form.Links?.Count ?? 0); i++)
+        {
+            var link = form.Links![i];
+            Text(link.Label, $"/links/{i}/label");
+            Expr(link.Visible, $"/links/{i}/visible");
+            if (!LocalHref.IsMatch(link.Href ?? "")) errors.Add(new($"/links/{i}/href", "pattern", "Def_Err_Pattern", "A form link is a local address (/...) and its placeholders are {field}."));
+            else foreach (Match m in Placeholder.Matches(link.Href!))
+                if (!names.Contains(m.Groups[1].Value)) errors.Add(new($"/links/{i}/href", "unknown-field", "Def_Err_UnknownField", $"The form has no field '{m.Groups[1].Value}'."));
+        }
+
         for (var i = 0; i < form.Fields.Count; i++)
         {
             var f = form.Fields[i];
@@ -246,8 +281,9 @@ public static class FormEngine
                 foreach (var (argument, requestName) in optionsArgs)
                     if (!Regex.IsMatch(argument, "^[A-Za-z][A-Za-z0-9]{0,40}$") || !Regex.IsMatch(requestName ?? "", "^[A-Za-z][A-Za-z0-9]{0,40}$")) errors.Add(new($"{at}/optionsArgs/{argument}", "pattern", "Def_Err_Pattern", "An argument and a request value are names of letters and digits."));
             }
-            if (!string.IsNullOrEmpty(f.SearchSource) && (f.Kind is not (FieldKind.Select or FieldKind.MultiSelect) || !string.IsNullOrEmpty(f.OptionsFrom) || f.Options is { Count: > 0 }))
-                errors.Add(new(at + "/searchSource", "overlap", "Def_Err_Overlap", "searchSource belongs to a select or multiSelect field and replaces options and optionsFrom."));
+            // SCRUM-845: a searched multiSelect may name optionsFrom: the known choices that label the chosen values (a prefilled recipient shows its name) and check the post
+            if (!string.IsNullOrEmpty(f.SearchSource) && (f.Kind is not (FieldKind.Select or FieldKind.MultiSelect) || (f.Kind == FieldKind.Select && !string.IsNullOrEmpty(f.OptionsFrom)) || f.Options is { Count: > 0 }))
+                errors.Add(new(at + "/searchSource", "overlap", "Def_Err_Overlap", "searchSource belongs to a select or multiSelect field and replaces options (a multiSelect may name optionsFrom for the labels of its chosen values)."));
             if (!string.IsNullOrEmpty(f.DependsOn) || !string.IsNullOrEmpty(f.DependsSource) || !string.IsNullOrEmpty(f.DependsArg))
             {
                 if (f.Kind != FieldKind.Select || string.IsNullOrEmpty(f.DependsOn) || string.IsNullOrEmpty(f.DependsSource) || string.IsNullOrEmpty(f.DependsArg)) errors.Add(new(at + "/dependsOn", "field-not-allowed", "Def_Err_Type", "dependsOn, dependsSource and dependsArg belong together on a select field."));

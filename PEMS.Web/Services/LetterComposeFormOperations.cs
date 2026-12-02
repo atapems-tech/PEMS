@@ -13,7 +13,7 @@ namespace PEMS.Web.Services;
 
 /// <summary>SCRUM-840: what LetterComposeController did (see <see cref="ILetterComposeFormOperations"/>): the same services, the same rules and the same refusals; the page is the form definition <c>letter-compose</c>.</summary>
 public sealed class LetterComposeFormOperations(ILetterComposeService compose, ILetterService letters, ILetterComplianceService compliance, IPermissionService permissions, ICurrentUserService currentUser,
-    PEMSDbContext context, IStringLocalizer<SharedResource> localizer, ILetterNumberingService numbering, PEMS.Application.Uploads.IProtectedImageStore images, ILetterTemplateService? templates = null, IFileStorageService? storage = null) : ILetterComposeFormOperations
+    PEMSDbContext context, IStringLocalizer<SharedResource> localizer, ILetterNumberingService numbering, PEMS.Application.Uploads.IProtectedImageStore images, ILetterTemplateService? templates = null, IFileStorageService? storage = null, ILetterCartableOperations? cartableOperations = null) : ILetterComposeFormOperations
 {
     private bool IsAdmin => currentUser.Roles.Contains("SystemAdmin");
     private async Task<bool> CanSeeAllAsync() => IsAdmin || await permissions.HasPermissionAsync(currentUser.Roles, "Correspondence", "Approve");
@@ -90,6 +90,7 @@ public sealed class LetterComposeFormOperations(ILetterComposeService compose, I
 
         var sender = await compose.GetSenderBlockAsync(actor.UserId);
         if (!id.HasValue) input.SenderDepartmentId ??= sender.DepartmentId;
+        var head = id.HasValue ? await context.Letters.AsNoTracking().Where(l => l.LetterId == id.Value).Select(l => new { l.LetterNumber, l.Status }).FirstOrDefaultAsync() : null;
 
         if (templateId.HasValue && !id.HasValue && templates is not null && await templates.GetAsync(templateId.Value) is { IsActive: true } template && (template.LetterType == null || template.LetterType == input.LetterType))
         {
@@ -115,7 +116,8 @@ public sealed class LetterComposeFormOperations(ILetterComposeService compose, I
         return [new LetterComposeFormRow(input.LetterId, input.RowVersion is null ? "" : Convert.ToBase64String(input.RowVersion), input.ParentLetterId, input.IsReferral ? "true" : "false", input.LetterType, input.Category ?? "", input.Subject, input.Body ?? "",
             input.Priority, input.ConfidentialityLevel, input.LetterDate, input.ReferenceNumber ?? "", input.ProjectId, input.DisciplineId, input.RelatedDepartmentId, input.SenderDepartmentId, Join(input.ToEmployeeIds), Join(input.CcEmployeeIds),
             Join(input.BccEmployeeIds), input.ExternalReceiver ?? "", input.CorrespondentPartyId, input.ResponseRequired ? "true" : "false", input.ResponseDueDate, input.ApprovalRequired ? "true" : "false", Join(input.ApproverUserIds), input.ManualNumber ?? "",
-            sender.FullName, sender.Title ?? "", sender.DepartmentName ?? "", sender.Email ?? "", sender.Phone ?? "", await ParentReferenceAsync(input.ParentLetterId), actor.CanManualNumber ? "true" : "false")];
+            sender.FullName, sender.Title ?? "", sender.DepartmentName ?? "", sender.Email ?? "", sender.Phone ?? "", await ParentReferenceAsync(input.ParentLetterId), actor.CanManualNumber ? "true" : "false",
+            head?.LetterNumber ?? "", head?.Status ?? "")];
     }
 
     // SCRUM-845: "replying to / referring: number - subject" of the baseline composer
@@ -136,6 +138,31 @@ public sealed class LetterComposeFormOperations(ILetterComposeService compose, I
                 return (text.ResourceNotFound ? code : text.Value) + " (" + Path.GetFileName(file.FileName) + ")";
             }
         return null;
+    }
+
+    // SCRUM-845 slice 2: the baseline composer added the members of a contact group and the people of an imported list (CSV or text: names, e-mails, codes) to To
+    private async Task<(string? To, string? Error)> WithExtraRecipientsAsync(string? to, int? contactGroupId, OperationFile? recipientList)
+    {
+        var ids = Ids(to);
+        if (contactGroupId.HasValue)
+        {
+            if (cartableOperations is null) throw new InvalidOperationException("The contact groups are not available.");
+            var group = (await cartableOperations.GroupsAsync()).FirstOrDefault(g => g.LetterContactGroupId == contactGroupId.Value);
+            if (group is null) return (null, "The contact group was not found.");
+            ids.AddRange(group.Members.Where(m => m.EmployeeId.HasValue).Select(m => m.EmployeeId!.Value));
+        }
+        if (recipientList is { Bytes.Length: > 0 })
+        {
+            var resolved = await compose.ResolveRecipientsAsync(Encoding.UTF8.GetString(recipientList.Bytes).TrimStart('﻿'));
+            if (resolved.Unmatched.Count > 0)
+            {
+                var text = localizer["Lc_UnmatchedLines"];
+                var head = (text.ResourceNotFound ? "{0} line(s) could not be matched" : text.Value).Replace("{0}", resolved.Unmatched.Count.ToString(CultureInfo.InvariantCulture));
+                return (null, head + ": " + string.Join(", ", resolved.Unmatched.Take(20)));
+            }
+            ids.AddRange(resolved.Matched.Select(m => m.EmployeeId));
+        }
+        return (Join(ids.Distinct()), null);
     }
 
     private async Task StoreAttachmentsAsync(int letterId, IReadOnlyList<OperationFile>? files)
@@ -182,10 +209,13 @@ public sealed class LetterComposeFormOperations(ILetterComposeService compose, I
     public async Task<LetterComposeCommandResult> SaveAsync(int? letterId, string? rowVersion, int? parentLetterId, string? isReferral, string? letterType, string? category, string? subject, string? body, string? priority,
         string? confidentialityLevel, DateTime? letterDate, string? referenceNumber, int? projectId, int? disciplineId, int? relatedDepartmentId, int? senderDepartmentId, string? toEmployeeIds, string? ccEmployeeIds,
         string? bccEmployeeIds, string? externalReceiver, int? correspondentPartyId, string? responseRequired, DateTime? responseDueDate, string? approvalRequired, string? approverUserIds, string? manualNumber,
-        IReadOnlyList<OperationFile>? attachments = null)
+        IReadOnlyList<OperationFile>? attachments = null, int? contactGroupId = null, OperationFile? recipientList = null)
     {
         if (await ActorAsync() is not { } actor) return new(false, "Sign in first.", 0);
         if (AttachmentProblem(attachments) is { } problem) return new(false, problem, letterId ?? 0);
+        var (to, toError) = await WithExtraRecipientsAsync(toEmployeeIds, contactGroupId, recipientList);
+        if (toError is not null) return new(false, toError, letterId ?? 0);
+        toEmployeeIds = to;
         var result = await compose.SaveDraftAsync(InputOf(letterId, rowVersion, parentLetterId, isReferral, letterType, category, subject, body, priority, confidentialityLevel, letterDate, referenceNumber, projectId, disciplineId,
             relatedDepartmentId, senderDepartmentId, toEmployeeIds, ccEmployeeIds, bccEmployeeIds, externalReceiver, correspondentPartyId, responseRequired, responseDueDate, approvalRequired, approverUserIds, manualNumber), actor, autoSave: false);
         if (!result.Success) return Refused(result);
@@ -196,10 +226,13 @@ public sealed class LetterComposeFormOperations(ILetterComposeService compose, I
     public async Task<LetterComposeCommandResult> SubmitAsync(int? letterId, string? rowVersion, int? parentLetterId, string? isReferral, string? letterType, string? category, string? subject, string? body, string? priority,
         string? confidentialityLevel, DateTime? letterDate, string? referenceNumber, int? projectId, int? disciplineId, int? relatedDepartmentId, int? senderDepartmentId, string? toEmployeeIds, string? ccEmployeeIds,
         string? bccEmployeeIds, string? externalReceiver, int? correspondentPartyId, string? responseRequired, DateTime? responseDueDate, string? approvalRequired, string? approverUserIds, string? manualNumber,
-        IReadOnlyList<OperationFile>? attachments = null)
+        IReadOnlyList<OperationFile>? attachments = null, int? contactGroupId = null, OperationFile? recipientList = null)
     {
         if (await ActorAsync() is not { } actor) return new(false, "Sign in first.", 0);
         if (AttachmentProblem(attachments) is { } problem) return new(false, problem, letterId ?? 0);
+        var (to, toError) = await WithExtraRecipientsAsync(toEmployeeIds, contactGroupId, recipientList);
+        if (toError is not null) return new(false, toError, letterId ?? 0);
+        toEmployeeIds = to;
         var input = InputOf(letterId, rowVersion, parentLetterId, isReferral, letterType, category, subject, body, priority, confidentialityLevel, letterDate, referenceNumber, projectId, disciplineId,
             relatedDepartmentId, senderDepartmentId, toEmployeeIds, ccEmployeeIds, bccEmployeeIds, externalReceiver, correspondentPartyId, responseRequired, responseDueDate, approvalRequired, approverUserIds, manualNumber);
         var saved = await compose.SaveDraftAsync(input, actor, autoSave: false);

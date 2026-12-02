@@ -1,0 +1,24 @@
+{
+  "kind": "data-source",
+  "key": "letter-compose-groups-opts",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Contact groups (letter compose)",
+    "fa": "گروه‌های مخاطبین (نگارش نامه)"
+  },
+  "description": {
+    "en": "Contact groups (letter compose)",
+    "fa": "گروه‌های مخاطبین (نگارش نامه)"
+  },
+  "payload": {
+    "kind": "provider",
+    "provider": "operation-options",
+    "parameters": {
+      "model": "Cartable",
+      "action": "Groups",
+      "value": "letterContactGroupId",
+      "label": "name"
+    }
+  }
+}

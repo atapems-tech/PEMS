@@ -44,7 +44,9 @@
         "approvalRequired": "field:approvalRequired",
         "approverUserIds": "field:approverUserIds",
         "manualNumber": "field:manualNumber",
-        "attachments": "file:attachments"
+        "attachments": "file:attachments",
+        "contactGroupId": "field:contactGroupId",
+        "recipientList": "file:recipientList"
       },
       "upload": {
         "profile": "attachment",

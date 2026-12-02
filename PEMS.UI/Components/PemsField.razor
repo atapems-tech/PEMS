@@ -66,9 +66,10 @@ else
                     {
                         <option value="@selected" selected>@selected</option>
                     }
-                    @foreach (var o in Descriptor.Options ?? [])
+                    @* SCRUM-845: known choices (optionsFrom) only label the chosen values; the rest come from the search *@
+                    @foreach (var o in (Descriptor.Options ?? []).Where(o => IsChosen(o.Value)))
                     {
-                        <option value="@o.Value" selected="@IsChosen(o.Value)">@Locale.Text(o.Label)</option>
+                        <option value="@o.Value" selected>@Locale.Text(o.Label)</option>
                     }
                 </select>
             }

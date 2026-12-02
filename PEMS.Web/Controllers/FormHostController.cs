@@ -138,7 +138,7 @@ public sealed class FormHostController(DefinitionPipeline pipeline, ActionExecut
     private async Task<IActionResult> Show(string key, Loaded loaded, IReadOnlyDictionary<string, string?> values, IReadOnlyDictionary<string, TranslatableText> errors, IReadOnlyList<TranslatableText> formErrors, bool stepUp = false)
     {
         var conditions = FormEngine.Evaluate(loaded.Form!, values, loaded.Context);
-        var shown = FormEngine.Effective(loaded.Form!, conditions, loaded.Options);
+        var shown = FormEngine.WithLinks(FormEngine.Effective(loaded.Form!, conditions, loaded.Options), values, loaded.Context);   // SCRUM-845: links get the current values
         var tokens = antiforgery.GetAndStoreTokens(HttpContext);
         var hidden = conditions.Where(c => !c.Value.Visible).Select(c => c.Key).ToList();
         var rules = JsonSerializer.Serialize(new

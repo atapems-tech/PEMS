@@ -35,6 +35,18 @@ public sealed record FormDefinition
     /// <summary>An optional safe local link beside submit actions (for example, back to a list).</summary>
     public string? CancelUrl { get; init; }
     public TranslatableText? CancelLabel { get; init; }
+    /// <summary>SCRUM-845: the question the main submit button asks first (send a letter); the other submit buttons do not ask.</summary>
+    public TranslatableText? SubmitConfirm { get; init; }
+    /// <summary>SCRUM-845: safe local links beside the actions (view the original, switch to another mode of the form), each shown only while its condition holds and every <c>{field}</c> of its address has a value.</summary>
+    public IReadOnlyList<FormLink>? Links { get; init; }
+}
+
+/// <summary>A link of a form: <see cref="Href"/> is a local address whose <c>{field}</c> placeholders take the current values (encoded); <see cref="Visible"/> is a condition over the values, like a field's.</summary>
+public sealed record FormLink
+{
+    public required TranslatableText Label { get; init; }
+    public required string Href { get; init; }
+    public string? Visible { get; init; }
 }
 
 public sealed record FormSectionDefinition

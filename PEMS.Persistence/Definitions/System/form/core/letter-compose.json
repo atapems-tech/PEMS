@@ -93,6 +93,8 @@
           "toEmployeeIds",
           "ccEmployeeIds",
           "bccEmployeeIds",
+          "contactGroupId",
+          "recipientList",
           "externalReceiver",
           "correspondentPartyId"
         ]
@@ -135,6 +137,8 @@
         "columns": 2,
         "presentation": "card",
         "fields": [
+          "letterNumber",
+          "status",
           "letterType",
           "category",
           "priority",
@@ -234,6 +238,26 @@
         },
         "kind": "text",
         "hidden": true
+      },
+      {
+        "name": "letterNumber",
+        "label": {
+          "en": "Number",
+          "fa": "شماره"
+        },
+        "kind": "text",
+        "readOnly": true,
+        "visible": "isEmpty(values.letterNumber) == false"
+      },
+      {
+        "name": "status",
+        "label": {
+          "en": "Status",
+          "fa": "وضعیت"
+        },
+        "kind": "text",
+        "readOnly": true,
+        "visible": "isEmpty(values.status) == false"
       },
       {
         "name": "senderName",
@@ -391,7 +415,7 @@
         "kind": "text",
         "readOnly": true,
         "span": 2,
-        "visible": "values.parentReference != ''",
+        "visible": "isEmpty(values.parentReference) == false",
         "helpText": {
           "en": "The letter this reply or referral answers; it opens from its own page.",
           "fa": "نامه‌ای که این پاسخ یا ارجاع به آن است؛ از صفحه‌ی خودش باز می‌شود."
@@ -405,7 +429,8 @@
         },
         "kind": "multiSelect",
         "searchSource": "Employee",
-        "span": 2
+        "span": 2,
+        "optionsFrom": "letter-compose-employees-opts"
       },
       {
         "name": "ccEmployeeIds",
@@ -415,7 +440,8 @@
         },
         "kind": "multiSelect",
         "searchSource": "Employee",
-        "span": 2
+        "span": 2,
+        "optionsFrom": "letter-compose-employees-opts"
       },
       {
         "name": "bccEmployeeIds",
@@ -425,7 +451,36 @@
         },
         "kind": "multiSelect",
         "searchSource": "Employee",
-        "span": 2
+        "span": 2,
+        "optionsFrom": "letter-compose-employees-opts"
+      },
+      {
+        "name": "contactGroupId",
+        "label": {
+          "en": "Add a contact group to To",
+          "fa": "افزودن گروه مخاطبین به گیرندگان"
+        },
+        "kind": "select",
+        "span": 2,
+        "optionsFrom": "letter-compose-groups-opts",
+        "helpText": {
+          "en": "Its members are added to To when the letter is saved.",
+          "fa": "اعضای گروه هنگام ذخیره به گیرندگان اضافه می‌شوند."
+        }
+      },
+      {
+        "name": "recipientList",
+        "label": {
+          "en": "Import a recipient list",
+          "fa": "وارد کردن فهرست گیرندگان"
+        },
+        "kind": "file",
+        "span": 2,
+        "accept": ".csv,.txt",
+        "helpText": {
+          "en": "A CSV or text file with one name, e-mail or personnel code a line; the people are added to To when the letter is saved.",
+          "fa": "فایل CSV یا متنی، در هر خط یک نام، ایمیل یا کد پرسنلی؛ افراد هنگام ذخیره به گیرندگان اضافه می‌شوند."
+        }
       },
       {
         "name": "externalReceiver",
@@ -732,6 +787,35 @@
           "en": "Up to 25 MB a file. The files are kept with the draft; the files already attached are on the letter page, where the author can remove them.",
           "fa": "حداکثر ۲۵ مگابایت برای هر فایل. فایل‌ها با پیش‌نویس ذخیره می‌شوند؛ پیوست‌های قبلی در صفحه‌ی نامه است و نویسنده می‌تواند آن‌ها را حذف کند."
         }
+      }
+    ],
+    "submitConfirm": {
+      "en": "Submit this letter? It is sent, or sent for approval when approval is required. Check the recipients first, above all people outside the organisation.",
+      "fa": "این نامه ارسال شود؟ نامه ارسال می‌شود، یا اگر تایید لازم باشد برای تایید فرستاده می‌شود. پیش از آن گیرندگان، به‌ویژه گیرندگان بیرون از سازمان، را بررسی کنید."
+    },
+    "links": [
+      {
+        "label": {
+          "en": "View the original",
+          "fa": "مشاهده‌ی نامه‌ی اصلی"
+        },
+        "href": "/p/letter-details?id={parentLetterId}"
+      },
+      {
+        "label": {
+          "en": "Switch to a referral",
+          "fa": "تبدیل به ارجاع"
+        },
+        "href": "/f/letter-compose?referTo={parentLetterId}",
+        "visible": "values.isReferral != 'true' && isEmpty(values.letterId) && values.letterType == 'Internal'"
+      },
+      {
+        "label": {
+          "en": "Switch to a reply",
+          "fa": "تبدیل به پاسخ"
+        },
+        "href": "/f/letter-compose?replyTo={parentLetterId}",
+        "visible": "values.isReferral == 'true' && isEmpty(values.letterId)"
       }
     ]
   }
