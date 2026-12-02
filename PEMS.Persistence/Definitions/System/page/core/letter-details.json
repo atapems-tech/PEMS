@@ -281,6 +281,24 @@
                     }
                   },
                   {
+                    "key": "discard",
+                    "url": "/a/letter-discard",
+                    "method": "post",
+                    "showWhen": "row.canSubmit == true",
+                    "tone": "danger",
+                    "values": {
+                      "letterId": "{id}"
+                    },
+                    "confirm": {
+                      "en": "Discard this draft?",
+                      "fa": "این پیش‌نویس حذف شود؟"
+                    },
+                    "label": {
+                      "en": "Discard",
+                      "fa": "حذف پیش‌نویس"
+                    }
+                  },
+                  {
                     "key": "approve",
                     "url": "/a/letter-approve",
                     "method": "post",
@@ -767,6 +785,25 @@
                     "label": {
                       "en": "Download",
                       "fa": "دانلود"
+                    }
+                  },
+                  {
+                    "key": "remove",
+                    "url": "/a/letter-remove-attachment",
+                    "method": "post",
+                    "showWhen": "row.canRemove == true",
+                    "tone": "danger",
+                    "values": {
+                      "letterId": "{raw.letterId}",
+                      "attachmentId": "{id}"
+                    },
+                    "confirm": {
+                      "en": "Remove this file from the letter?",
+                      "fa": "این فایل از نامه حذف شود؟"
+                    },
+                    "label": {
+                      "en": "Remove",
+                      "fa": "حذف"
                     }
                   }
                 ],

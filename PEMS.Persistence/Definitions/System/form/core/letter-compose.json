@@ -75,7 +75,9 @@
         "fields": [
           "senderName",
           "senderTitle",
-          "senderDepartment"
+          "senderDepartment",
+          "senderEmail",
+          "senderPhone"
         ]
       },
       {
@@ -105,8 +107,22 @@
         "columns": 1,
         "presentation": "card",
         "fields": [
+          "parentReference",
           "subject",
           "body"
+        ]
+      },
+      {
+        "key": "attachments",
+        "title": {
+          "en": "Attachments",
+          "fa": "پیوست‌ها"
+        },
+        "region": "main",
+        "columns": 1,
+        "presentation": "card",
+        "fields": [
+          "attachments"
         ]
       },
       {
@@ -211,6 +227,15 @@
         "hidden": true
       },
       {
+        "name": "canManualNumber",
+        "label": {
+          "en": "May set the number",
+          "fa": "مجاز به شماره‌ی دستی"
+        },
+        "kind": "text",
+        "hidden": true
+      },
+      {
         "name": "senderName",
         "label": {
           "en": "Name",
@@ -234,6 +259,24 @@
         "label": {
           "en": "Department",
           "fa": "واحد سازمانی"
+        },
+        "kind": "text",
+        "readOnly": true
+      },
+      {
+        "name": "senderEmail",
+        "label": {
+          "en": "E-mail",
+          "fa": "ایمیل"
+        },
+        "kind": "text",
+        "readOnly": true
+      },
+      {
+        "name": "senderPhone",
+        "label": {
+          "en": "Phone",
+          "fa": "تلفن"
         },
         "kind": "text",
         "readOnly": true
@@ -340,6 +383,21 @@
         ]
       },
       {
+        "name": "parentReference",
+        "label": {
+          "en": "In answer to",
+          "fa": "در پاسخ به"
+        },
+        "kind": "text",
+        "readOnly": true,
+        "span": 2,
+        "visible": "values.parentReference != ''",
+        "helpText": {
+          "en": "The letter this reply or referral answers; it opens from its own page.",
+          "fa": "نامه‌ای که این پاسخ یا ارجاع به آن است؛ از صفحه‌ی خودش باز می‌شود."
+        }
+      },
+      {
         "name": "toEmployeeIds",
         "label": {
           "en": "To",
@@ -387,7 +445,11 @@
         },
         "kind": "select",
         "optionsFrom": "letter-compose-parties-opts",
-        "visible": "values.letterType == 'Outgoing'"
+        "visible": "values.letterType == 'Outgoing'",
+        "helpText": {
+          "en": "Choose a registered party to keep its correspondence together.",
+          "fa": "یک طرف مکاتبه‌ی ثبت‌شده انتخاب کنید تا مکاتبات آن یک‌جا بماند."
+        }
       },
       {
         "name": "subject",
@@ -404,7 +466,12 @@
           }
         },
         "maxLength": 500,
-        "span": 2
+        "span": 2,
+        "readOnlyWhen": "values.isReferral == 'true'",
+        "helpText": {
+          "en": "A referral keeps the subject of the original letter.",
+          "fa": "ارجاع موضوع نامه‌ی اصلی را نگه می‌دارد."
+        }
       },
       {
         "name": "body",
@@ -414,7 +481,11 @@
         },
         "kind": "richText",
         "span": 2,
-        "uploadUrl": "/a/letter-editor-image"
+        "uploadUrl": "/a/letter-editor-image",
+        "helpText": {
+          "en": "For a referral, write the instruction to the recipients here.",
+          "fa": "در ارجاع، دستور ارجاع را برای گیرندگان این‌جا بنویسید."
+        }
       },
       {
         "name": "priority",
@@ -513,7 +584,11 @@
               "fa": "بسیار محرمانه"
             }
           }
-        ]
+        ],
+        "helpText": {
+          "en": "A reply cannot be less confidential than the original letter.",
+          "fa": "سطح محرمانگی پاسخ نمی‌تواند کمتر از نامه‌ی اصلی باشد."
+        }
       },
       {
         "name": "letterDate",
@@ -532,7 +607,11 @@
         },
         "kind": "text",
         "maxLength": 100,
-        "span": 2
+        "span": 2,
+        "helpText": {
+          "en": "The number of the counterparty letter, if any.",
+          "fa": "شماره‌ی نامه‌ی طرف مقابل، در صورت وجود."
+        }
       },
       {
         "name": "relatedDepartmentId",
@@ -582,7 +661,12 @@
         },
         "kind": "text",
         "maxLength": 100,
-        "span": 2
+        "span": 2,
+        "visible": "values.canManualNumber == 'true'",
+        "helpText": {
+          "en": "Leave empty to number the letter automatically.",
+          "fa": "برای شماره‌گذاری خودکار خالی بگذارید."
+        }
       },
       {
         "name": "responseRequired",
@@ -590,7 +674,11 @@
           "en": "A response is required",
           "fa": "پاسخ لازم است"
         },
-        "kind": "switch"
+        "kind": "switch",
+        "helpText": {
+          "en": "For a referral this is the deadline of the referral.",
+          "fa": "در ارجاع، این مهلت ارجاع است."
+        }
       },
       {
         "name": "responseDueDate",
@@ -607,7 +695,12 @@
           "en": "Approval is required",
           "fa": "تایید لازم است"
         },
-        "kind": "switch"
+        "kind": "switch",
+        "visible": "values.isReferral != 'true'",
+        "helpText": {
+          "en": "An outgoing letter always goes through approval.",
+          "fa": "نامه‌ی صادره همیشه تایید می‌شود."
+        }
       },
       {
         "name": "approverUserIds",
@@ -618,7 +711,27 @@
         "kind": "multiSelect",
         "optionsFrom": "letter-compose-approvers-opts",
         "span": 2,
-        "visible": "values.approvalRequired == 'true' || values.letterType == 'Outgoing'"
+        "visible": "values.isReferral != 'true' && (values.approvalRequired == 'true' || values.letterType == 'Outgoing')",
+        "ordered": true,
+        "helpText": {
+          "en": "The approvers sign in the order they are chosen; remove and choose again to change the order.",
+          "fa": "تاییدکنندگان به ترتیب انتخاب امضا می‌کنند؛ برای تغییر ترتیب حذف و دوباره انتخاب کنید."
+        }
+      },
+      {
+        "name": "attachments",
+        "label": {
+          "en": "Attachments",
+          "fa": "پیوست‌ها"
+        },
+        "kind": "file",
+        "multiple": true,
+        "span": 2,
+        "accept": ".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.png,.jpg,.jpeg,.gif,.webp,.zip,.dwg,.dxf",
+        "helpText": {
+          "en": "Up to 25 MB a file. The files are kept with the draft; the files already attached are on the letter page, where the author can remove them.",
+          "fa": "حداکثر ۲۵ مگابایت برای هر فایل. فایل‌ها با پیش‌نویس ذخیره می‌شوند؛ پیوست‌های قبلی در صفحه‌ی نامه است و نویسنده می‌تواند آن‌ها را حذف کند."
+        }
       }
     ]
   }

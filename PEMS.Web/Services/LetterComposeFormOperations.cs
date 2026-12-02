@@ -13,7 +13,7 @@ namespace PEMS.Web.Services;
 
 /// <summary>SCRUM-840: what LetterComposeController did (see <see cref="ILetterComposeFormOperations"/>): the same services, the same rules and the same refusals; the page is the form definition <c>letter-compose</c>.</summary>
 public sealed class LetterComposeFormOperations(ILetterComposeService compose, ILetterService letters, ILetterComplianceService compliance, IPermissionService permissions, ICurrentUserService currentUser,
-    PEMSDbContext context, IStringLocalizer<SharedResource> localizer, ILetterNumberingService numbering, PEMS.Application.Uploads.IProtectedImageStore images, ILetterTemplateService? templates = null) : ILetterComposeFormOperations
+    PEMSDbContext context, IStringLocalizer<SharedResource> localizer, ILetterNumberingService numbering, PEMS.Application.Uploads.IProtectedImageStore images, ILetterTemplateService? templates = null, IFileStorageService? storage = null) : ILetterComposeFormOperations
 {
     private bool IsAdmin => currentUser.Roles.Contains("SystemAdmin");
     private async Task<bool> CanSeeAllAsync() => IsAdmin || await permissions.HasPermissionAsync(currentUser.Roles, "Correspondence", "Approve");
@@ -115,7 +115,45 @@ public sealed class LetterComposeFormOperations(ILetterComposeService compose, I
         return [new LetterComposeFormRow(input.LetterId, input.RowVersion is null ? "" : Convert.ToBase64String(input.RowVersion), input.ParentLetterId, input.IsReferral ? "true" : "false", input.LetterType, input.Category ?? "", input.Subject, input.Body ?? "",
             input.Priority, input.ConfidentialityLevel, input.LetterDate, input.ReferenceNumber ?? "", input.ProjectId, input.DisciplineId, input.RelatedDepartmentId, input.SenderDepartmentId, Join(input.ToEmployeeIds), Join(input.CcEmployeeIds),
             Join(input.BccEmployeeIds), input.ExternalReceiver ?? "", input.CorrespondentPartyId, input.ResponseRequired ? "true" : "false", input.ResponseDueDate, input.ApprovalRequired ? "true" : "false", Join(input.ApproverUserIds), input.ManualNumber ?? "",
-            sender.FullName, sender.Title ?? "", sender.DepartmentName ?? "")];
+            sender.FullName, sender.Title ?? "", sender.DepartmentName ?? "", sender.Email ?? "", sender.Phone ?? "", await ParentReferenceAsync(input.ParentLetterId), actor.CanManualNumber ? "true" : "false")];
+    }
+
+    // SCRUM-845: "replying to / referring: number - subject" of the baseline composer
+    private async Task<string> ParentReferenceAsync(int? parentId)
+    {
+        if (!parentId.HasValue) return "";
+        var parent = await context.Letters.AsNoTracking().Where(l => l.LetterId == parentId.Value).Select(l => new { l.LetterNumber, l.Subject }).FirstOrDefaultAsync();
+        return parent is null ? "" : $"{parent.LetterNumber} - {parent.Subject}";
+    }
+
+    // SCRUM-845: the files of the composer go to the saved draft with the baseline rules (type and size); a refused file stops the command before anything is saved
+    private string? AttachmentProblem(IReadOnlyList<OperationFile>? files)
+    {
+        foreach (var file in files ?? [])
+            if (LetterComposeRules.ValidateAttachment(file.FileName, file.Bytes.LongLength) is { } code)
+            {
+                var text = localizer["Lc_Err_" + code];
+                return (text.ResourceNotFound ? code : text.Value) + " (" + Path.GetFileName(file.FileName) + ")";
+            }
+        return null;
+    }
+
+    private async Task StoreAttachmentsAsync(int letterId, IReadOnlyList<OperationFile>? files)
+    {
+        if (files is not { Count: > 0 }) return;
+        if (storage is null) throw new InvalidOperationException("The file storage is not available.");
+        foreach (var file in files)
+        {
+            var name = Path.GetFileName(file.FileName);
+            string key;
+            await using (var stream = new MemoryStream(file.Bytes)) key = await storage.SaveAsync("letters", name, stream);
+            await context.DocumentAttachments.AddAsync(new PEMS.Domain.Entities.DocumentAttachment
+            {
+                LetterId = letterId, FileName = name, FileExtension = Path.GetExtension(name), FilePath = key, FileSize = file.Bytes.LongLength, MimeType = file.ContentType,
+                UploadDate = DateTime.Now, IsActive = true, AIStatus = "NotApplicable"
+            });
+        }
+        await context.SaveChangesAsync();
     }
 
     private static LetterComposeInput InputOf(int? letterId, string? rowVersion, int? parentLetterId, string? isReferral, string? letterType, string? category, string? subject, string? body, string? priority,
@@ -143,23 +181,30 @@ public sealed class LetterComposeFormOperations(ILetterComposeService compose, I
 
     public async Task<LetterComposeCommandResult> SaveAsync(int? letterId, string? rowVersion, int? parentLetterId, string? isReferral, string? letterType, string? category, string? subject, string? body, string? priority,
         string? confidentialityLevel, DateTime? letterDate, string? referenceNumber, int? projectId, int? disciplineId, int? relatedDepartmentId, int? senderDepartmentId, string? toEmployeeIds, string? ccEmployeeIds,
-        string? bccEmployeeIds, string? externalReceiver, int? correspondentPartyId, string? responseRequired, DateTime? responseDueDate, string? approvalRequired, string? approverUserIds, string? manualNumber)
+        string? bccEmployeeIds, string? externalReceiver, int? correspondentPartyId, string? responseRequired, DateTime? responseDueDate, string? approvalRequired, string? approverUserIds, string? manualNumber,
+        IReadOnlyList<OperationFile>? attachments = null)
     {
         if (await ActorAsync() is not { } actor) return new(false, "Sign in first.", 0);
+        if (AttachmentProblem(attachments) is { } problem) return new(false, problem, letterId ?? 0);
         var result = await compose.SaveDraftAsync(InputOf(letterId, rowVersion, parentLetterId, isReferral, letterType, category, subject, body, priority, confidentialityLevel, letterDate, referenceNumber, projectId, disciplineId,
             relatedDepartmentId, senderDepartmentId, toEmployeeIds, ccEmployeeIds, bccEmployeeIds, externalReceiver, correspondentPartyId, responseRequired, responseDueDate, approvalRequired, approverUserIds, manualNumber), actor, autoSave: false);
-        return result.Success ? new(true, null, result.LetterId) : Refused(result);
+        if (!result.Success) return Refused(result);
+        await StoreAttachmentsAsync(result.LetterId, attachments);
+        return new(true, null, result.LetterId);
     }
 
     public async Task<LetterComposeCommandResult> SubmitAsync(int? letterId, string? rowVersion, int? parentLetterId, string? isReferral, string? letterType, string? category, string? subject, string? body, string? priority,
         string? confidentialityLevel, DateTime? letterDate, string? referenceNumber, int? projectId, int? disciplineId, int? relatedDepartmentId, int? senderDepartmentId, string? toEmployeeIds, string? ccEmployeeIds,
-        string? bccEmployeeIds, string? externalReceiver, int? correspondentPartyId, string? responseRequired, DateTime? responseDueDate, string? approvalRequired, string? approverUserIds, string? manualNumber)
+        string? bccEmployeeIds, string? externalReceiver, int? correspondentPartyId, string? responseRequired, DateTime? responseDueDate, string? approvalRequired, string? approverUserIds, string? manualNumber,
+        IReadOnlyList<OperationFile>? attachments = null)
     {
         if (await ActorAsync() is not { } actor) return new(false, "Sign in first.", 0);
+        if (AttachmentProblem(attachments) is { } problem) return new(false, problem, letterId ?? 0);
         var input = InputOf(letterId, rowVersion, parentLetterId, isReferral, letterType, category, subject, body, priority, confidentialityLevel, letterDate, referenceNumber, projectId, disciplineId,
             relatedDepartmentId, senderDepartmentId, toEmployeeIds, ccEmployeeIds, bccEmployeeIds, externalReceiver, correspondentPartyId, responseRequired, responseDueDate, approvalRequired, approverUserIds, manualNumber);
         var saved = await compose.SaveDraftAsync(input, actor, autoSave: false);
         if (!saved.Success) return Refused(saved);
+        await StoreAttachmentsAsync(saved.LetterId, attachments);   // before the check: the sent letter carries its files
 
         var check = await compose.ValidateForSubmitAsync(saved.LetterId, actor);   // the full check on the saved version
         if (!check.Success) return new(false, string.Join("\n", check.Errors.Select(e => Translate(e, false))), saved.LetterId);

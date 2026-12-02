@@ -43,7 +43,12 @@
         "responseDueDate": "field:responseDueDate",
         "approvalRequired": "field:approvalRequired",
         "approverUserIds": "field:approverUserIds",
-        "manualNumber": "field:manualNumber"
+        "manualNumber": "field:manualNumber",
+        "attachments": "file:attachments"
+      },
+      "upload": {
+        "profile": "attachment",
+        "maxFileMb": 25
       }
     },
     "success": {
