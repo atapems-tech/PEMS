@@ -1475,34 +1475,6 @@
             "id": "eng-doc-op-summary",
             "fields": [
               {
-                "key": "documentNo",
-                "label": {
-                  "en": "Document no.",
-                  "fa": "شماره مدرک"
-                }
-              },
-              {
-                "key": "title",
-                "label": {
-                  "en": "Title",
-                  "fa": "عنوان"
-                }
-              },
-              {
-                "key": "status",
-                "label": {
-                  "en": "Status",
-                  "fa": "وضعیت"
-                }
-              },
-              {
-                "key": "revision",
-                "label": {
-                  "en": "Revision",
-                  "fa": "ویرایش"
-                }
-              },
-              {
                 "key": "nextStep",
                 "label": {
                   "en": "Next step",
@@ -1539,7 +1511,36 @@
                   "fa": "وضعیت نظرات"
                 }
               }
-            ]
+            ],
+            "hero": {
+              "titleKey": "documentNo",
+              "subtitleKey": "title",
+              "metaTemplate": "{{project}} · {{discipline}}",
+              "badges": [
+                {
+                  "key": "status",
+                  "tone": "neutral",
+                  "tones": {
+                    "Approved": "success",
+                    "Issued": "success",
+                    "Client Approved": "success",
+                    "Rejected": "danger",
+                    "Revise & resubmit": "danger",
+                    "Submitted": "warning",
+                    "IDC Review": "warning",
+                    "Checked": "info"
+                  }
+                },
+                {
+                  "key": "revision",
+                  "tone": "neutral",
+                  "prefix": {
+                    "en": "Rev",
+                    "fa": "ویرایش"
+                  }
+                }
+              ]
+            }
           },
           "bindings": {
             "record": {

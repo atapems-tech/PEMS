@@ -36,6 +36,8 @@ public sealed record RecordHeroBadge
     public TranslatableText? Prefix { get; init; }
     /// <summary>success, warning, danger, info, or neutral (default).</summary>
     public string Tone { get; init; } = "neutral";
+    /// <summary>SCRUM-889: the tone by value (<c>Approved</c> to success, <c>Rejected</c> to danger); a value without an entry uses <see cref="Tone"/>.</summary>
+    public IReadOnlyDictionary<string, string>? Tones { get; init; }
 }
 
 public sealed record RecordHeroAction
