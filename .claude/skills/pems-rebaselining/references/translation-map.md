@@ -43,6 +43,7 @@ Open the baseline source in `../wt-old` (or `git show 1cb3670a:<path>`) beside t
 | Charts | Registered chart component over a data source | |
 | Inline script that builds markup | Registered component or script template (`pems-*` scripts, `Tpl.fill`) | |
 | Modal with a form | Shared form dialog (`/f/<key>` in a dialog) | SCRUM-895, 896 are open losses of the dialog. |
+| Screen-specific layout or look (CSS in the view, a different stepper, a strip that starts hidden, a wider column) | The component's `mode` input set to the screen key (or a general name) in the definition; the component's mode table and `[data-mode=...]` CSS hold the look | Owner decision 2026-12-02. Never change the component's default; check the other consumers after the slice. |
 | Localized text in the view (`@Localizer["Key"]`) | `TranslatableText` `{en, fa}` in the definition | |
 
 ## 3. When no row fits
