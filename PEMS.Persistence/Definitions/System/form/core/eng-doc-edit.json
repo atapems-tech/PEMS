@@ -30,6 +30,60 @@
         "id": "param:id"
       }
     },
+    "cancelUrl": "/p/eng-docs",
+    "cancelLabel": {
+      "en": "Cancel",
+      "fa": "انصراف"
+    },
+    "sections": [
+      {
+        "key": "basic",
+        "title": {
+          "en": "Basic Information",
+          "fa": "اطلاعات پایه"
+        },
+        "columns": 2,
+        "presentation": "card",
+        "fields": [
+          "documentNo",
+          "title",
+          "description",
+          "documentType",
+          "projectId",
+          "disciplineId",
+          "area"
+        ]
+      },
+      {
+        "key": "engineering",
+        "title": {
+          "en": "Engineering Information",
+          "fa": "اطلاعات مهندسی"
+        },
+        "columns": 2,
+        "presentation": "card",
+        "fields": [
+          "issuePurpose",
+          "preparedBy",
+          "checkedBy",
+          "approvedBy"
+        ]
+      },
+      {
+        "key": "traceability",
+        "title": {
+          "en": "Traceability",
+          "fa": "ردیابی"
+        },
+        "columns": 2,
+        "presentation": "card",
+        "fields": [
+          "equipmentId",
+          "contractId",
+          "relatedMRId"
+        ]
+      }
+    ],
     "fields": [
       {
         "name": "id",
