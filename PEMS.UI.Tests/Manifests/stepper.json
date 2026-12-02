@@ -70,6 +70,12 @@
           ],
           "additionalProperties": false
         }
+      },
+      "mode": {
+        "type": [
+          "string",
+          "null"
+        ]
       }
     },
     "required": [

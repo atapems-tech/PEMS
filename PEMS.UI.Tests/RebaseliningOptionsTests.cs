@@ -46,11 +46,37 @@ public sealed class RebaseliningOptionsTests
         Assert.DoesNotContain("pems-ws-pill", html);
     }
 
+    private static StepperOptions Stages(string? mode) => new()
+    {
+        Mode = mode,
+        Label = TranslatableText.Of(("en", "Stages")),
+        Steps =
+        [
+            new Step { Label = TranslatableText.Of(("en", "Draft")), State = StepState.Done },
+            new Step { Label = TranslatableText.Of(("en", "Check")), State = StepState.Current }
+        ]
+    };
+
+    [Fact]
+    public async Task A_stepper_without_a_mode_keeps_its_plain_markup()
+    {
+        // owner decision 2026-12-02: a screen's look is behind its mode, so every other stepper (work order details) is unchanged
+        var html = await Render("stepper", Stages(null));
+        Assert.Contains("<span class=\"pems-stepper__mark\" aria-hidden=\"true\"></span>", html);
+        Assert.DoesNotContain("pems-stepper__text", html);
+        Assert.DoesNotContain("bi-check-lg", html);
+        Assert.DoesNotContain("data-mode", html);
+        var unknown = await Render("stepper", Stages("work-order-details"));
+        Assert.DoesNotContain("bi-check-lg", unknown);
+        Assert.Contains("data-mode=\"work-order-details\"", unknown);
+    }
+
     [Fact]
     public async Task A_stepper_stage_shows_its_detail_under_the_label_and_a_mark_by_state()
     {
         var o = new StepperOptions
         {
+            Mode = "eng-doc-details",
             Label = TranslatableText.Of(("en", "Stages")),
             Steps =
             [
@@ -66,6 +92,27 @@ public sealed class RebaseliningOptionsTests
         Assert.Contains("bi-check-lg", html);
         Assert.Contains("bi-arrow-right-short", html);
         Assert.Contains("bi-x-lg", html);
+        Assert.Contains("data-mode=\"eng-doc-details\"", html);
+        Assert.True(StepperModes.Of("vdr-details").Marks);
+        Assert.False(StepperModes.Of(null).Marks);
+    }
+
+    [Fact]
+    public void The_stepper_marks_style_is_scoped_to_the_screen_modes()
+    {
+        var css = File.ReadAllText(Path.Combine(Root(), "PEMS.UI", "wwwroot", "pems-ui.css"));
+        Assert.DoesNotContain("\n.pems-stepper__list { flex-wrap: nowrap", css.Replace("\r\n", "\n"));
+        Assert.Contains(".pems-stepper:is([data-mode=\"eng-doc-details\"], [data-mode=\"vdr-details\"]) .pems-stepper__list", css);
+        var grid = File.ReadAllText(Path.Combine(Root(), "PEMS.UI", "wwwroot", "pems-grid.css"));
+        Assert.DoesNotContain("\n.pems-grid--action-bar { position: relative; z-index: 20; }", grid.Replace("\r\n", "\n"));
+        Assert.Contains(".pems-grid--action-bar:is([data-mode=\"eng-doc-details\"], [data-mode=\"vdr-details\"], [data-mode=\"transmittal-details\"])", grid);
+    }
+
+    private static string Root()
+    {
+        var dir = new DirectoryInfo(AppContext.BaseDirectory);
+        while (dir is not null && !File.Exists(Path.Combine(dir.FullName, "PEMS.UI", "PEMS.UI.csproj"))) dir = dir.Parent;
+        return dir?.FullName ?? throw new InvalidOperationException("The repository root was not found.");
     }
 
     private static RecordViewOptions WithNotice(string? note, string canUnfreeze) => new()

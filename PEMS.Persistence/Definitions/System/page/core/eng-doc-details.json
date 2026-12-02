@@ -1328,6 +1328,7 @@
           "component": "data-grid",
           "options": {
             "id": "eng-doc-actions",
+            "mode": "eng-doc-details",
             "url": "/d/eng-doc-head?f.id={{params.id|url}}",
             "idField": "id",
             "pageSize": 1,
@@ -1681,6 +1682,7 @@
           "id": "stepper",
           "component": "stepper",
           "options": {
+            "mode": "eng-doc-details",
             "label": {
               "en": "Approval workflow",
               "fa": "گردش تأیید"

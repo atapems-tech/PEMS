@@ -69,6 +69,7 @@
           "component": "data-grid",
           "options": {
             "id": "transmittal-actions",
+            "mode": "transmittal-details",
             "url": "/d/transmittal-head?f.id={{params.id|url}}",
             "idField": "id",
             "pageSize": 1,
