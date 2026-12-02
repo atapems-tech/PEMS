@@ -141,6 +141,31 @@
           }
         },
         {
+          "id": "access-links",
+          "component": "content-blocks",
+          "options": {
+            "id": "access-links",
+            "blocks": [
+              {
+                "type": "link",
+                "href": "/p/permission-matrix",
+                "text": {
+                  "en": "Open full permission matrix",
+                  "fa": "باز کردن ماتریس کامل مجوزها"
+                }
+              },
+              {
+                "type": "link",
+                "href": "/p/authorization-simulate",
+                "text": {
+                  "en": "Access simulator",
+                  "fa": "شبیه‌ساز دسترسی"
+                }
+              }
+            ]
+          }
+        },
+        {
           "id": "effective-permissions",
           "component": "data-grid",
           "options": {
