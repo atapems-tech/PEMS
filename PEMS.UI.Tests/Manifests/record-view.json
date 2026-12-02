@@ -66,6 +66,26 @@
                 "string",
                 "null"
               ]
+            },
+            "section": {
+              "oneOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "object",
+                  "minProperties": 1,
+                  "additionalProperties": {
+                    "type": "string"
+                  }
+                }
+              ]
+            },
+            "sectionIcon": {
+              "type": [
+                "string",
+                "null"
+              ]
             }
           },
           "required": [

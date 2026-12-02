@@ -27,6 +27,10 @@ public sealed record RecordField
     public string? ItemLabelKey { get; init; }
     /// <summary>For <c>type: "chips"</c>: optional link template per item (e.g. <c>/p/equipment-passport?id={{equipmentId}}</c>).</summary>
     public string? ItemHrefTemplate { get; init; }
+    /// <summary>SCRUM-889: the heading of the group this field belongs to; consecutive fields with the same Section are drawn together under that heading. Null on every field keeps the plain list.</summary>
+    public TranslatableText? Section { get; init; }
+    /// <summary>A Bootstrap icon class shown before the heading of <see cref="Section"/> (the first field of the group sets it).</summary>
+    public string? SectionIcon { get; init; }
 }
 
 public sealed record RecordHeroBadge

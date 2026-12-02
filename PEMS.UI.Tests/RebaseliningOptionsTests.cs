@@ -107,4 +107,32 @@ public sealed class RebaseliningOptionsTests
         Assert.Contains("pems-ws-notice", html);
         Assert.DoesNotContain("/f/unfreeze", html);
     }
+
+    private static RecordField Field(string key, string label, string? section = null, string? icon = null) =>
+        new() { Key = key, Label = TranslatableText.Of(("en", label)), Section = section is null ? null : TranslatableText.Of(("en", section)), SectionIcon = icon };
+
+    [Fact]
+    public async Task Fields_with_a_section_are_drawn_in_groups_under_their_heading_with_the_icon_of_the_first()
+    {
+        var o = new RecordViewOptions
+        {
+            Fields = [Field("a", "A", "Identification", "bi-card-list"), Field("b", "B", "Identification"), Field("c", "C", "Approval"), Field("d", "D")],
+            Values = new Dictionary<string, string?> { ["a"] = "1", ["b"] = "2", ["c"] = "3", ["d"] = "4" }
+        };
+        var html = await Render("record-view", o);
+        Assert.Equal(2, System.Text.RegularExpressions.Regex.Matches(html, "<section class=\"pems-info-section\"").Count);
+        Assert.Contains("bi-card-list", html);
+        Assert.Contains("Identification", html);
+        Assert.Contains("Approval", html);
+        Assert.Equal(4, System.Text.RegularExpressions.Regex.Matches(html, "pems-info__label").Count);
+    }
+
+    [Fact]
+    public async Task Fields_without_a_section_keep_the_plain_list()
+    {
+        var o = new RecordViewOptions { Fields = [Field("a", "A"), Field("b", "B")], Values = new Dictionary<string, string?> { ["a"] = "1", ["b"] = "2" } };
+        var html = await Render("record-view", o);
+        Assert.DoesNotContain("pems-info-section", html);
+        Assert.StartsWith("<dl class=\"pems-info", html);
+    }
 }
