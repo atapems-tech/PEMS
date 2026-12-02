@@ -25,7 +25,7 @@
             "blocks": [
               {
                 "type": "link",
-                "href": "/MaintenanceStrategy?equipmentId={{params.equipmentId|url}}",
+                "href": "/p/strategy-list",
                 "text": {
                   "en": "Back to the strategies",
                   "fa": "بازگشت به استراتژی‌ها"
@@ -106,8 +106,8 @@
                 "width": 110,
                 "type": "number",
                 "header": {
-                  "en": "Maintenance Strategy Id",
-                  "fa": "شناسه‌ی استراتژی نگهداری"
+                  "en": "Strategy",
+                  "fa": "استراتژی"
                 }
               },
               {
@@ -145,7 +145,7 @@
                 "actions": [
                   {
                     "key": "open",
-                    "url": "/MaintenanceStrategy/Details/{raw.maintenanceStrategyId}",
+                    "url": "/p/strategy-details?id={raw.maintenanceStrategyId}",
                     "method": "get",
                     "label": {
                       "en": "Open",
@@ -256,7 +256,7 @@
                 "actions": [
                   {
                     "key": "open",
-                    "url": "/WorkOrder/Details/{id}",
+                    "url": "/p/work-order-details?id={id}",
                     "method": "get",
                     "label": {
                       "en": "Open",

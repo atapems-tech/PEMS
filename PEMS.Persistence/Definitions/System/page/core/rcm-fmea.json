@@ -18,6 +18,22 @@
     "regions": {
       "content": [
         {
+          "id": "intro",
+          "component": "content-blocks",
+          "options": {
+            "id": "intro",
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "The analysis scope is the equipment class, never one analysis per equipment (Class first). A class is not called ready only because it exists or has an analysis that is not approved.",
+                  "fa": "دامنه‌ی تحلیل عمداً کلاس تجهیز است، نه تک‌تک تجهیزات (طبق «Class First»). آماده‌بودن صرفاً به دلیل وجود کلاس یا وجود یک تحلیل تأییدنشده اعلام نمی‌شود."
+                }
+              }
+            ]
+          }
+        },
+        {
           "id": "figures",
           "component": "data-grid",
           "options": {

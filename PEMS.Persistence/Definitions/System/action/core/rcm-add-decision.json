@@ -31,6 +31,6 @@
       "en": "RCM decision added.",
       "fa": "تصمیم RCM اضافه شد."
     },
-    "redirect": "/RcmFmea/ClassDetail/{equipmentClassId}"
+    "redirect": "/p/rcm-fmea-class?id={equipmentClassId}"
   }
 }

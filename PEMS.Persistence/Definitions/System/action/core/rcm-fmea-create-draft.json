@@ -27,6 +27,6 @@
       "en": "FMEA draft created.",
       "fa": "پیش‌نویس FMEA ساخته شد."
     },
-    "redirect": "/RcmFmea/ClassDetail/{equipmentClassId}"
+    "redirect": "/p/rcm-fmea-class?id={equipmentClassId}"
   }
 }

@@ -28,6 +28,6 @@
       "en": "Functional failure created.",
       "fa": "Functional Failure ساخته شد."
     },
-    "redirect": "/RcmFmea/ClassDetail/{equipmentClassId}"
+    "redirect": "/p/rcm-fmea-class?id={equipmentClassId}"
   }
 }

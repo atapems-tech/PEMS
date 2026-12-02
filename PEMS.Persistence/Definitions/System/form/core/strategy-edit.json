@@ -578,6 +578,57 @@
         "kind": "textArea",
         "span": 2
       }
+    ],
+    "sections": [
+      {
+        "key": "strategy",
+        "title": {
+          "en": "Edit strategy",
+          "fa": "ویرایش استراتژی"
+        },
+        "description": {
+          "en": "Select the equipment class, then the failure mode from the controlled ISO 14224 catalogue. Run-to-failure and corrective strategies are not permitted for safety, environmental or hidden-failure consequences.",
+          "fa": "کلاس تجهیز را انتخاب کنید و سپس حالت خرابی را از کاتالوگ کنترل‌شده‌ی ISO 14224 برگزینید. برای پیامدهای ایمنی، زیست‌محیطی یا خرابی پنهان، استراتژی اجرا تا خرابی و اصلاحی مجاز نیست."
+        },
+        "fields": [
+          "equipmentClassId",
+          "title",
+          "failureModeId",
+          "failureCauseId",
+          "functionalFailure",
+          "failureEffect",
+          "consequenceCategory",
+          "isHiddenFailure",
+          "strategyType",
+          "source",
+          "taskType",
+          "ownerDisciplineId",
+          "frequency",
+          "defaultIntervalDays",
+          "recommendedTriggerType",
+          "requiredSkills",
+          "estimatedDurationHours",
+          "reviewDate",
+          "startDate",
+          "justification",
+          "description"
+        ]
+      },
+      {
+        "key": "cbm",
+        "title": {
+          "en": "Condition monitoring / P-F parameters",
+          "fa": "پارامترهای پایش وضعیت / فاصله‌ی P-F"
+        },
+        "fields": [
+          "cbmParameter",
+          "thresholdUnit",
+          "alarmThreshold",
+          "tripThreshold",
+          "pfIntervalDays",
+          "inspectionIntervalDays"
+        ]
+      }
     ]
   }
 }

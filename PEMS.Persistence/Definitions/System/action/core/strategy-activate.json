@@ -26,6 +26,6 @@
       "en": "The strategy was activated.",
       "fa": "استراتژی فعال شد."
     },
-    "redirect": "/MaintenanceStrategy/Details/{id}"
+    "redirect": "/p/strategy-details?id={id}"
   }
 }

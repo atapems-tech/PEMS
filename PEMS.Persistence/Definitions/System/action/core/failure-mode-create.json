@@ -31,7 +31,7 @@
       "en": "Catalogue saved.",
       "fa": "کاتالوگ ذخیره شد."
     },
-    "redirect": "/FailureModeCatalog/Index",
+    "redirect": "/p/failure-mode-catalog",
     "redirectBack": false
   }
 }

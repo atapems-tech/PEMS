@@ -18,6 +18,22 @@
     "regions": {
       "content": [
         {
+          "id": "intro",
+          "component": "content-blocks",
+          "options": {
+            "id": "intro",
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "Each strategy is a template defined per equipment class and failure mode (SAE JA1011). It is assigned to tags only after review and approval.",
+                  "fa": "هر استراتژی یک الگو بر اساس کلاس تجهیز و حالت خرابی است (SAE JA1011) و فقط پس از بازبینی و تایید به تگ‌ها تخصیص داده می‌شود."
+                }
+              }
+            ]
+          }
+        },
+        {
           "id": "links",
           "component": "content-blocks",
           "options": {
@@ -41,7 +57,7 @@
               },
               {
                 "type": "link",
-                "href": "/MaintenanceStrategy/BulkCreate",
+                "href": "/p/strategy-bulk-assign",
                 "text": {
                   "en": "Bulk assignment",
                   "fa": "تخصیص دسته‌جمعی"
@@ -168,7 +184,7 @@
                   },
                   {
                     "key": "edit",
-                    "url": "/MaintenanceStrategy/Edit/{id}",
+                    "url": "/f/strategy-edit/{id}",
                     "method": "get",
                     "showWhen": "row.status != 'Retired'",
                     "label": {
@@ -183,7 +199,7 @@
                 }
               }
             ],
-            "newUrl": "/MaintenanceStrategy/Create",
+            "newUrl": "/f/strategy-create",
             "newLabel": {
               "en": "New strategy",
               "fa": "استراتژی جدید"

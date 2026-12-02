@@ -27,6 +27,6 @@
       "en": "The override decision was recorded.",
       "fa": "تصمیم درباره‌ی Override ثبت شد."
     },
-    "redirect": "/MaintenanceStrategy/Details/{strategyId}"
+    "redirect": "/p/strategy-details?id={strategyId}"
   }
 }
