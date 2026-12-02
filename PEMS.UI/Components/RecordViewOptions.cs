@@ -47,6 +47,19 @@ public sealed record RecordHeroAction
     public string? Icon { get; init; }
     public bool Primary { get; init; }
     public bool Modal { get; init; }
+    /// <summary>SCRUM-889: a record property that must be true for the action to show (the record says whether the user may do it); empty shows it always.</summary>
+    public string? When { get; init; }
+}
+
+/// <summary>SCRUM-889: a message of the hero taken from a record property (a frozen note, the next step): shown only while the property has a value, with an optional prefix, an icon and actions.</summary>
+public sealed record RecordNotice
+{
+    public required string Key { get; init; }
+    /// <summary>success, warning, danger, info (default) or neutral.</summary>
+    public string Tone { get; init; } = "info";
+    public string? Icon { get; init; }
+    public TranslatableText? Prefix { get; init; }
+    public IReadOnlyList<RecordHeroAction>? Actions { get; init; }
 }
 
 public sealed record RecordHeroChip
@@ -65,6 +78,7 @@ public sealed record RecordHeroOptions
     public IReadOnlyList<RecordHeroBadge>? Badges { get; init; }
     public IReadOnlyList<RecordHeroAction>? Actions { get; init; }
     public IReadOnlyList<RecordHeroChip>? Chips { get; init; }
+    public IReadOnlyList<RecordNotice>? Notices { get; init; }
 }
 
 /// <summary>The texts of the record view: the yes and no of a bool, the text of an empty value and of a record that is not found.</summary>

@@ -67,4 +67,44 @@ public sealed class RebaseliningOptionsTests
         Assert.Contains("bi-arrow-right-short", html);
         Assert.Contains("bi-x-lg", html);
     }
+
+    private static RecordViewOptions WithNotice(string? note, string canUnfreeze) => new()
+    {
+        Fields = [],
+        Values = new Dictionary<string, string?> { ["documentNo"] = "DOC-1", ["id"] = "7", ["frozenNote"] = note, ["canUnfreeze"] = canUnfreeze },
+        Hero = new RecordHeroOptions
+        {
+            TitleKey = "documentNo",
+            Notices =
+            [
+                new RecordNotice
+                {
+                    Key = "frozenNote",
+                    Tone = "warning",
+                    Prefix = TranslatableText.Of(("en", "Frozen:")),
+                    Actions = [new RecordHeroAction { Label = TranslatableText.Of(("en", "Unfreeze")), Href = "/f/unfreeze?id={{id}}", Modal = true, When = "canUnfreeze" }]
+                }
+            ]
+        }
+    };
+
+    [Fact]
+    public async Task A_hero_notice_shows_the_text_of_its_record_property_with_its_prefix_tone_and_action()
+    {
+        var html = await Render("record-view", WithNotice("Revision 03 is frozen", "true"));
+        Assert.Contains("pems-ws-notice pems-ws-notice--warning", html);
+        Assert.Matches(@"<strong>Frozen:\s*</strong>", html);
+        Assert.Contains("Revision 03 is frozen", html);
+        Assert.Contains("href=\"/f/unfreeze?id=7\"", html);
+        Assert.Contains("data-pems-modal=\"1\"", html);
+    }
+
+    [Fact]
+    public async Task A_hero_notice_with_no_value_is_not_drawn_and_an_action_whose_when_property_is_not_true_is_left_out()
+    {
+        Assert.DoesNotContain("pems-ws-notice", await Render("record-view", WithNotice(null, "true")));
+        var html = await Render("record-view", WithNotice("Frozen", "false"));
+        Assert.Contains("pems-ws-notice", html);
+        Assert.DoesNotContain("/f/unfreeze", html);
+    }
 }

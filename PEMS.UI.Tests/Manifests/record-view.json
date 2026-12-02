@@ -265,6 +265,12 @@
                 },
                 "modal": {
                   "type": "boolean"
+                },
+                "when": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
                 }
               },
               "required": [
@@ -315,6 +321,56 @@
               "required": [
                 "key",
                 "label"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "notices": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string"
+                },
+                "tone": {
+                  "type": "string"
+                },
+                "icon": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "prefix": {
+                  "oneOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "object",
+                      "minProperties": 1,
+                      "additionalProperties": {
+                        "type": "string"
+                      }
+                    }
+                  ]
+                },
+                "actions": {
+                  "type": [
+                    "array",
+                    "null"
+                  ],
+                  "items": {
+                    "$ref": "#/properties/hero/properties/actions/items"
+                  }
+                }
+              },
+              "required": [
+                "key"
               ],
               "additionalProperties": false
             }
