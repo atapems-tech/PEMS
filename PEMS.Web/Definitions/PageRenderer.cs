@@ -258,7 +258,8 @@ public sealed class PageRenderer(IPemsComponentRenderer renderer, ComponentManif
                 if (!await ApplyMatrixAsync(matrix, options, request, appKey, id, problems, ct)) return;   // not allowed or invalid: the part is hidden
             }
             var parameters = catalog.ToParameters(component, options.ToJsonString());
-            html.Append(await renderer.RenderAsync(component, parameters, culture));
+            // SCRUM-934: the screen mode of the instance goes on the component's root (a component with its own mode writes it itself)
+            html.Append(ScreenMode.Stamp(await renderer.RenderAsync(component, parameters, culture), ScreenMode.Of(options)));
         }
         catch (ExpressionException ex) { problems.Add($"Instance \"{id}\": {ex.Code}: {ex.Message}"); }
         catch (ComponentTemplateException ex) { problems.Add($"Instance \"{id}\": {ex.Message}"); }
