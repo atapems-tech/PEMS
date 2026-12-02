@@ -8,7 +8,9 @@ param(
     # Bind to 127.0.0.1 for a local agent or developer audit (no Tailscale); the private Tailscale address stays the default for a remote auditor.
     [switch]$Local,
     # Apply the shared fixture (tools/rebaseline/fixture) to both audit databases before starting; safe to repeat.
-    [switch]$Seed
+    [switch]$Seed,
+    # How long each site may take to answer after it starts (a busy machine needs more than the default).
+    [int]$StartTimeoutSeconds = 30
 )
 
 $ErrorActionPreference = "Stop"
@@ -114,7 +116,8 @@ function Wait-ForApp {
         [Parameter(Mandatory = $true)][string]$Name
     )
 
-    for ($attempt = 0; $attempt -lt 30; $attempt++) {
+    $deadline = (Get-Date).AddSeconds([Math]::Max(10, $StartTimeoutSeconds))
+    while ((Get-Date) -lt $deadline) {
         if ($Process.HasExited) {
             throw "$Name exited during startup. Read $stateDirectory/$($Name.ToLower()).stderr.log."
         }
@@ -126,7 +129,7 @@ function Wait-ForApp {
             Start-Sleep -Seconds 1
         }
     }
-    throw "$Name did not answer within 30 seconds. Read the logs in $stateDirectory."
+    throw "$Name did not answer within $StartTimeoutSeconds seconds (try -StartTimeoutSeconds 120). Read the logs in $stateDirectory."
 }
 
 try {

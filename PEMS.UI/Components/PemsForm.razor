@@ -1,7 +1,9 @@
 @namespace PEMS.UI.Components
 @attribute [PEMS.UI.Rendering.PemsComponent("form", Category = "forms", Icon = "bi-ui-checks")]
 @inject IPemsLocale Locale
-<form method="post" action="@Definition.Action" enctype="multipart/form-data" id="@Definition.Id" class="pems-form" data-pems-dirty-guard="@(Definition.WarnOnLeave ? "" : null)" data-pems-rules="@RulesJson">
+<form method="post" action="@Definition.Action" enctype="multipart/form-data" id="@Definition.Id" class="pems-form" data-pems-dirty-guard="@(Definition.WarnOnLeave ? "" : null)" data-pems-rules="@RulesJson"
+      data-pems-autosave="@Definition.AutoSave?.Submit" data-pems-autosave-seconds="@Definition.AutoSave?.Seconds" data-pems-autosave-flag="@Definition.AutoSave?.Flag"
+      data-pems-autosave-saved="@(Definition.AutoSave is { } a1 ? Locale.Text(a1.Saved) : null)" data-pems-autosave-failed="@(Definition.AutoSave is { } a2 ? Locale.Text(a2.Failed) : null)">
     @if (RequestToken is not null)
     {
         <input type="hidden" name="@RequestTokenName" value="@RequestToken" />
@@ -58,6 +60,10 @@
             <PemsButton Options="@(new ButtonOptions { Label = other.Label, Type = "submit", Name = "__submit", Value = other.Key, Outline = true })" />
         }
         <PemsButton Options="@(new ButtonOptions { Label = Definition.SubmitLabel, Type = "submit", Confirm = Definition.SubmitConfirm })" />
+        @if (Definition.AutoSave is not null)
+        {
+            <span class="pems-form__autosave" role="status" aria-live="polite" data-pems-autosave-status></span>
+        }
         </div>
     }
     else

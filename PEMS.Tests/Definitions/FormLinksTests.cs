@@ -55,6 +55,20 @@ public sealed class FormLinksTests
     }
 
     [Fact]
+    public void AutoSave_names_a_submit_action_a_field_and_a_sane_interval()
+    {
+        var draft = new FormSubmitAction { Key = "draft", Label = T("Draft", "پیش‌نویس"), ActionKey = "save" };
+        var auto = new FormAutoSave { Submit = "draft", Flag = "auto", Saved = T("Saved {0}", "ذخیره {0}"), Failed = T("Not saved", "ذخیره نشد") };
+        var ok = Form([], F("auto")) with { SubmitActions = [draft], AutoSave = auto };
+        Assert.Empty(FormEngine.CheckDefinition(ok).Where(e => e.Pointer.StartsWith("/autoSave", StringComparison.Ordinal)));
+        var wrong = ok with { SubmitActions = [], AutoSave = auto with { Seconds = 5, Flag = "nope" } };
+        var pointers = FormEngine.CheckDefinition(wrong).Select(e => e.Pointer).ToList();
+        Assert.Contains("/autoSave/submit", pointers);
+        Assert.Contains("/autoSave/seconds", pointers);
+        Assert.Contains("/autoSave/flag", pointers);
+    }
+
+    [Fact]
     public void Ordered_belongs_to_a_multiSelect_with_options()
     {
         var ok = F("chain", FieldKind.MultiSelect) with { Ordered = true, OptionsFrom = "approvers" };

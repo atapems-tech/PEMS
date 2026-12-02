@@ -209,15 +209,16 @@ public sealed class LetterComposeFormOperations(ILetterComposeService compose, I
     public async Task<LetterComposeCommandResult> SaveAsync(int? letterId, string? rowVersion, int? parentLetterId, string? isReferral, string? letterType, string? category, string? subject, string? body, string? priority,
         string? confidentialityLevel, DateTime? letterDate, string? referenceNumber, int? projectId, int? disciplineId, int? relatedDepartmentId, int? senderDepartmentId, string? toEmployeeIds, string? ccEmployeeIds,
         string? bccEmployeeIds, string? externalReceiver, int? correspondentPartyId, string? responseRequired, DateTime? responseDueDate, string? approvalRequired, string? approverUserIds, string? manualNumber,
-        IReadOnlyList<OperationFile>? attachments = null, int? contactGroupId = null, OperationFile? recipientList = null)
+        IReadOnlyList<OperationFile>? attachments = null, int? contactGroupId = null, OperationFile? recipientList = null, string? autoSave = null)
     {
         if (await ActorAsync() is not { } actor) return new(false, "Sign in first.", 0);
         if (AttachmentProblem(attachments) is { } problem) return new(false, problem, letterId ?? 0);
         var (to, toError) = await WithExtraRecipientsAsync(toEmployeeIds, contactGroupId, recipientList);
         if (toError is not null) return new(false, toError, letterId ?? 0);
         toEmployeeIds = to;
+        var automatic = Flag(autoSave);   // SCRUM-845: the background save of the composer keeps its version reason (AutoSave) as the baseline did
         var result = await compose.SaveDraftAsync(InputOf(letterId, rowVersion, parentLetterId, isReferral, letterType, category, subject, body, priority, confidentialityLevel, letterDate, referenceNumber, projectId, disciplineId,
-            relatedDepartmentId, senderDepartmentId, toEmployeeIds, ccEmployeeIds, bccEmployeeIds, externalReceiver, correspondentPartyId, responseRequired, responseDueDate, approvalRequired, approverUserIds, manualNumber), actor, autoSave: false);
+            relatedDepartmentId, senderDepartmentId, toEmployeeIds, ccEmployeeIds, bccEmployeeIds, externalReceiver, correspondentPartyId, responseRequired, responseDueDate, approvalRequired, approverUserIds, manualNumber), actor, autoSave: automatic);
         if (!result.Success) return Refused(result);
         await StoreAttachmentsAsync(result.LetterId, attachments);
         return new(true, null, result.LetterId);

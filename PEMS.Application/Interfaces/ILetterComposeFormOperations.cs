@@ -38,7 +38,7 @@ public interface ILetterComposeFormOperations
     Task<LetterComposeCommandResult> SaveAsync(int? letterId, string? rowVersion, int? parentLetterId, string? isReferral, string? letterType, string? category, string? subject, string? body, string? priority,
         string? confidentialityLevel, DateTime? letterDate, string? referenceNumber, int? projectId, int? disciplineId, int? relatedDepartmentId, int? senderDepartmentId, string? toEmployeeIds, string? ccEmployeeIds,
         string? bccEmployeeIds, string? externalReceiver, int? correspondentPartyId, string? responseRequired, DateTime? responseDueDate, string? approvalRequired, string? approverUserIds, string? manualNumber,
-        IReadOnlyList<PEMS.Application.Common.OperationFile>? attachments = null, int? contactGroupId = null, PEMS.Application.Common.OperationFile? recipientList = null);
+        IReadOnlyList<PEMS.Application.Common.OperationFile>? attachments = null, int? contactGroupId = null, PEMS.Application.Common.OperationFile? recipientList = null, string? autoSave = null);
 
     [PEMS.Application.Common.PemsOperation("LetterCompose", "Submit", "Correspondence.Create")]
     Task<LetterComposeCommandResult> SubmitAsync(int? letterId, string? rowVersion, int? parentLetterId, string? isReferral, string? letterType, string? category, string? subject, string? body, string? priority,

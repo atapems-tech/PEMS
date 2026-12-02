@@ -231,6 +231,15 @@
         "hidden": true
       },
       {
+        "name": "autoSave",
+        "label": {
+          "en": "Saved automatically",
+          "fa": "ذخیره‌ی خودکار"
+        },
+        "kind": "text",
+        "hidden": true
+      },
+      {
         "name": "canManualNumber",
         "label": {
           "en": "May set the number",
@@ -817,6 +826,19 @@
         "href": "/f/letter-compose?replyTo={parentLetterId}",
         "visible": "values.isReferral == 'true' && isEmpty(values.letterId)"
       }
-    ]
+    ],
+    "autoSave": {
+      "submit": "draft",
+      "seconds": 30,
+      "flag": "autoSave",
+      "saved": {
+        "en": "Draft saved at {0}",
+        "fa": "پیش‌نویس در {0} ذخیره شد"
+      },
+      "failed": {
+        "en": "The draft could not be saved automatically; save it yourself.",
+        "fa": "پیش‌نویس به‌طور خودکار ذخیره نشد؛ خودتان ذخیره کنید."
+      }
+    }
   }
 }

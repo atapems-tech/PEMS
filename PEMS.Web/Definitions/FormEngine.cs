@@ -250,6 +250,13 @@ public static class FormEngine
         }
 
         Text(form.SubmitConfirm, "/submitConfirm");
+        if (form.AutoSave is { } auto)
+        {
+            Text(auto.Saved, "/autoSave/saved"); Text(auto.Failed, "/autoSave/failed");
+            if (form.SubmitActions?.Any(a => a.Key == auto.Submit) != true) errors.Add(new("/autoSave/submit", "unknown-field", "Def_Err_UnknownField", $"autoSave.submit names a submit action of the form; '{auto.Submit}' is not one."));
+            if (auto.Seconds is < 10 or > 600) errors.Add(new("/autoSave/seconds", "range", "Def_Err_Range", "autoSave.seconds is between 10 and 600."));
+            if (auto.Flag is { } flagName && !names.Contains(flagName)) errors.Add(new("/autoSave/flag", "unknown-field", "Def_Err_UnknownField", $"The form has no field '{flagName}'."));
+        }
         for (var i = 0; i < (form.Links?.Count ?? 0); i++)
         {
             var link = form.Links![i];
