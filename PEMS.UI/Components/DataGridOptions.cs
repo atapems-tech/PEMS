@@ -26,6 +26,8 @@ public sealed record GridColumn
     public string? Icon { get; init; }
     /// <summary>For a column of type <c>icon</c>: the icon shown when the value is false; empty shows nothing.</summary>
     public string? IconOff { get; init; }
+    /// <summary>SCRUM-889: a row property shown under the value as a smaller second line (the project under a document title); empty draws the value alone.</summary>
+    public string? SubtitleKey { get; init; }
 }
 
 /// <summary>A button of the bulk bar: it posts the selected ids (or "all matching" with the query) as JSON to <see cref="Url"/>.</summary>
