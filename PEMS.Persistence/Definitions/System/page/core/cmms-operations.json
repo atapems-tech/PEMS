@@ -18,6 +18,47 @@
     "regions": {
       "content": [
         {
+          "id": "links",
+          "component": "content-blocks",
+          "options": {
+            "id": "cmms-operations-links",
+            "blocks": [
+              {
+                "type": "link",
+                "href": "/p/maintenance-backlog",
+                "text": {
+                  "en": "Maintenance Backlog",
+                  "fa": "بک‌لاگ نگهداری"
+                }
+              },
+              {
+                "type": "link",
+                "href": "/p/work-requests",
+                "text": {
+                  "en": "Work Requests",
+                  "fa": "درخواست‌های کار"
+                }
+              },
+              {
+                "type": "link",
+                "href": "/p/work-orders",
+                "text": {
+                  "en": "Work Orders",
+                  "fa": "دستورکارها"
+                }
+              },
+              {
+                "type": "link",
+                "href": "/p/reliability-intelligence",
+                "text": {
+                  "en": "Maintenance Intelligence",
+                  "fa": "هوش نگهداری"
+                }
+              }
+            ]
+          }
+        },
+        {
           "id": "wr-total",
           "component": "kpi-tile",
           "options": {
