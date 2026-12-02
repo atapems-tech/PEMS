@@ -1,17 +1,17 @@
 # Graph Report - PEMS-wt-rebase  (2026-12-02)
 
 ## Corpus Check
-- 2982 files · ~3,593,576 words
+- 2984 files · ~3,596,220 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 78 file(s) not represented in the graph (top: .css 43, (none) 10, .example 7)
 
 ## Summary
-- 45472 nodes · 119792 edges · 1321 communities (928 shown, 393 thin omitted)
-- Extraction: 90% EXTRACTED · 10% INFERRED · 0% AMBIGUOUS · INFERRED: 11629 edges (avg confidence: 0.84)
+- 45545 nodes · 119923 edges · 1339 communities (942 shown, 397 thin omitted)
+- Extraction: 90% EXTRACTED · 10% INFERRED · 0% AMBIGUOUS · INFERRED: 11643 edges (avg confidence: 0.84)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `bad9f7f7`
+- Built from commit: `2a461d61`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -22,31 +22,31 @@
 - microsoft_aspnetcore_mvc
 - microsoft_extensions_dependencyinjection
 - DocumentHoldDto
-- ContractCreationAtomicitySqlTests
+- ReliabilityPagesOperations
 - HelpService
-- PcFormOperations
+- PartCatalogueRequestOperations
 - Task
 - MaintenanceActivity
 - ProductionOperations
 - Tender
 - DisciplineWorkspaceDto
-- FakeCurrentUserService
+- LetterService
 - .SeedFullBaselineAsync
 - WorkOrderGovernanceSeeder.SeedAsync
 - PublishedDefinition
 - List<
 - 20260914140235_AddBarcodeIdentity.cs
 - DefinitionTestWorld.NewService
-- WorkflowDesignerModel
+- WorkflowDefinitionRow
 - LicenseStatus
 - TagHelperOutput
 - SparePart
 - EquipmentIdentityDto
-- PemsDbContextFactory.CreateInMemory
+- StorageProviderUpsertRequest
 - MaterialItem
 - ReplenishmentRecommendation
 - Equipment
-- IPemsComponentRenderer.RenderAsync
+- JsonDescriptorRenderTests
 - ThreadMessageDto
 - WorkflowRuntimeViewModel
 - ActorResolutionResult
@@ -54,7 +54,7 @@
 - EmployeeOperations
 - PermissionService
 - PcActor
-- FormEngineRenderTests
+- TranslatableText
 - PEMS.Application.Definitions
 - MrsImportRow
 - FakeDisciplineService
@@ -65,7 +65,7 @@
 - PcLookupItem
 - FrameOptions
 - IncomingRegistrationInput
-- DefinitionDesigner
+- JsonNode
 - TreeItemOptions
 - TransmittalDto
 - VDRItemDto
@@ -89,46 +89,46 @@
 - MaterialRequisition
 - StoreRequisitionLifecycleServiceTests.NewAsync
 - FileActionsTests
-- UserForm
+- UserAdminPageService
 - SimopsConflict
-- WorkOrderTaskOperations
-- RcmStrategyDtos.cs
+- FakeWorkflowRuntime
+- SearchAccessRule
 - ExecutiveKpiTests
 - SignedFileCodec.Parse
 - ReliabilityIntelligenceService
 - AdminRecoveryCodeService.RedeemAsync
 - PartCatalogueListItemDto
-- LetterDelegationDto
-- IInstallSigner
-- INumberingService
+- PcFormOperations
+- LicensingExtensions.AddPemsLicensing
+- DisciplineMatcher.Match
 - Employee
 - FakeWorkflowRuntime
 - PermitApprovalAuditRecord
 - HelpStandardReferenceAdminEditDto
-- DataViewTests
+- ContractCreationAtomicitySqlTests
 - .CreateService
 - WarehouseIntakeServiceTests.NewAsync
 - WorkRequestWorkflowTests
 - ReportChoiceRow
-- .Calc
+- NetDemandResult
 - LetterReferralDto
 - OrganizationPageService
-- CartableDtos.cs
+- TaskManagerService
 - VDRCommentDto
 - TechnicalClassMatcherTests
 - GasTest
-- NavigationVisibilityRowDto
+- EffectivePermissionRowDto
 - UploadGuardTests
 - TableExtractionRow
 - WorkflowStage
 - ManualContractCreationSqlTests
 - DocumentRegisterFilter
 - OllamaRequest
-- DisciplineSeeder.SeedAsync
+- Discipline
 - EmployeeCertification
 - OrganizationHierarchyService
 - WorkItemListItemDto
-- RcmFmeaOperations
+- SpikeTests
 - PemsDateTagHelper
 - BarcodeIdentity
 - PEMS.Tests
@@ -139,12 +139,12 @@
 - ListRender.Page
 - EquipmentClassCoverageDto
 - WorkflowDefinition
-- CancellationToken
+- IReadOnlyList
 - DefinitionService
 - FMEAItemDto
 - StepActionsTests
-- DefinitionApiModels.cs
-- Tag
+- ShellAccessibilityTests
+- AuthorizationAuditLog
 - MDRImportService
 - WorkOrderGovernanceTestBase
 - AIExtractedTag
@@ -152,7 +152,7 @@
 - VDRSubmissionDto
 - LetterCartableService
 - ListPageComponentTests.Run
-- TranslatableText.Of
+- FieldDescriptor
 - FailureMode
 - RamAnalysisDto
 - time-series-chart-shell.tsx
@@ -160,7 +160,7 @@
 - ShippedStage
 - core.py
 - WorkOrderConcurrencyGateTests
-- ClassIntelligenceProfileDto
+- NetDemandCalculatorTests.Calc
 - InstrumentOperations
 - DocumentHold
 - JobPlanDetailDto
@@ -170,22 +170,22 @@
 - ProductionOrderDto
 - ReliabilityDataQualityDto
 - CriticalityAssessmentService
-- PermitDetailDto
+- DefinitionApiModels.cs
 - FtpUploadService.UploadAsync
-- PartCatalogueListItemDto
+- EquipmentClassRcmFmeaReadinessDto
 - NotificationLifecycleTests
 - BarcodeIdentityDto
 - AssetDetailDto
 - MrsImportRowDto
-- UserAdminPageService
+- UserSummaryRowDto
 - MaintenanceStrategy
 - IsolationPoint
 - RoleCatalogSeeder.SeedAsync
 - ComponentManifestCatalog
 - OverlayComponentsTests
-- IrnReceiptOperations
+- LetterReminder
 - useChartStable
-- ThemeContrastTests
+- WorkflowStageEditModel
 - FMEAItem
 - .NewAsync
 - InspectionListItemDto
@@ -193,7 +193,7 @@
 - Charts.tsx
 - TranslatableText.Of
 - NetDemandCollectorTests
-- ProcurementPackage
+- ProcurementCommunication
 - PartCatalogueReportService.GetReportAsync
 - .SeedAsync
 - EngineeringDocumentPagedListTests.CreateRepo
@@ -202,7 +202,7 @@
 - StorageProvider
 - IActionResult
 - RepresentativeDataFiller
-- LetterTemplateDto
+- ExpressionException
 - .CreateAsync
 - SimopsService
 - DocumentComment
@@ -212,13 +212,13 @@
 - PartCatalogueDetailsDto
 - EquipmentIntelligenceProfileDto
 - FunctionalLocation
-- MaintenanceEffectivenessDto
+- FakeCurrentUserService
 - pems-baseline.js
 - WarehouseIntakeService
-- NetDemandScope
+- GateHost.InitAsync
 - ContractService
-- Letter
-- CommandLineMalwareScanner
+- ConditionMonitoringPoint
+- ThemeContrastTests
 - CmmsEndpointSecurityTests
 - MaterialStockService
 - PartCatalogueRulesAndRoutingTests
@@ -226,7 +226,7 @@
 - ReplenishmentRecommendationService
 - InspectionRecord
 - plan_sync.py
-- ExecutiveDashboardRequest
+- ExecutiveDashboardDto
 - AccessControlRequest
 - CmmsOperationsDashboardDto
 - FormDefinition
@@ -242,23 +242,23 @@
 - PartCatalogueReportServiceTests
 - PemsWorkflowReferenceCatalog
 - EngineeringDocumentRepository
-- TaskManagerService
+- CmmsOperationsDashboardDto
 - EquipmentFunctionalLocationAssignmentBatchSummaryDto
 - VDRService
 - RcmReviewRecommendationDto
 - CorrespondenceReportDto
 - RelationshipExplorationDto
-- EngineeringDocument
+- EngineeringDocumentService
 - TaskManagerSqlTests.SeedAsync
 - SimopsConflictListDto
 - design_system.py
 - Task
 - DashboardViewModel
-- PurchaseOrderLine
+- WorkImportOperations
 - InstrumentPassportSummaryDto
 - 20260814123417_CrewAndCrewMember.cs
 - DocumentIntelligenceDetailDto
-- PurchaseOrderApprovalServiceTests.NewAsync
+- PagedResult
 - Letter
 - TaskActor
 - PredictiveMaintenanceResult
@@ -271,11 +271,11 @@
 - RelationshipGapItemDto
 - MaterialStock
 - EngineeringReportDto
-- PredictiveMaintenanceModelDto
-- BarcodeLabelContent
+- ManufacturerDataBook
+- WorkflowDesignerModel
 - EquipmentClassificationAndFailureTaxonomyTests.SeedFullBaselineAsync
-- EngineeringDocumentService
-- ExpressionException
+- PurchaseOrderApprovalServiceTests.NewAsync
+- EngineeringDocument
 - PEMS.Licensing.Formats
 - Employee
 - Task
@@ -286,20 +286,20 @@
 - HelpArticle
 - EnterpriseFileStorageService
 - PagedResult
-- CorrespondentParty
-- MaterialUOM
+- ApiProblem.Build
+- ProcurementDemand
 - MaintenanceKpiDto
 - LetterContactGroupMember
-- LetterComposeInput
+- WorkOrderTaskOperations
 - BarcodeService
 - ProductionInventoryQualityGateTests.SeedRunWithOutputAsync
 - DynamicSidebarTests
 - .BuildDraftAsync
-- Letter
+- LetterNumberSequence
 - DelayRootCauseAnalysisDto
 - ReplenishmentOperations
-- RolePermissionAdminServiceTests.SeedAsync
-- WorkItemQuery
+- AccessControlSeeder.SeedFromLegacyAsync
+- ExecutiveDashboardRequest
 - OperationsReportServiceTests.SeedRunningRunAsync
 - VDRReportDto
 - TenderAwardHardeningTests.ClosedTenderWithBidAsync
@@ -310,45 +310,45 @@
 - ShippedKinds.Build
 - LetterComposeFormOperations
 - StoreRequisitionReservationConcurrencyTests.SeedReservedAsync
-- InFlightHolder
-- LetterRoutingRule
+- PemsUserManager
+- TaskManagerController
 - LetterTestWorld.Services
 - MaintenanceHistoryImportRowDto
 - EngineeringWorkflowTestBase.CreateDraftDocument
-- TenderContractCreatorEventTests.AwardedAsync
+- FilesController
 - GasTestListDto
-- FunctionalLocationService
-- WorkflowAdminActor
-- TenderService
+- PEMSDbContext.OnModelCreating
+- WorkflowAdminResult
+- DisposableSqlDatabase
 - PurchaseOrderDto
 - WorkflowManagementController
 - MrsImportDescriptionLengthTests.Seed
-- PEMS.Domain.Entities
+- microsoft_entityframeworkcore
 - StrategyInputDto
 - ButtonOptions
 - AIReliabilityInsightDto
 - NonConformanceReport
 - IncomingCorrespondenceService
 - PredictiveMaintenanceModelDto
-- AccessControlSeeder.SeedFromLegacyAsync
+- SoDPolicy
 - gates.py
 - EngDocDetailsOperations
 - PartCatalogueDuplicateDetectionTests
 - HelpVisualDefinition
-- ContractApprovalAuthorityRule
+- TenderContractCreatorEventTests.AwardedAsync
 - CredentialProtector
 - ConditionMonitoringService
 - EngineeringRelationship
 - NavigationMenuItemDto
-- IAccessControlService.AuthorizeForRolesAsync
+- TaskManagerViewRenderTests.cs
 - MaintenanceHistoryImportService
 - PartCatalogueDtos.cs
 - SecurityEvent
 - ExtractedTableRow
-- PMTemplate
+- HelpVisualRenderDto
 - NetDemandIncomingSupplyTests.RunAsync
 - CustomerInstall
-- BidNegotiation
+- InFlightHolder
 - DocumentAttachmentDto
 - ProductionOrder
 - FakeSignals
@@ -363,7 +363,7 @@
 - VDRListItemDto
 - AssetService
 - WorkOrderTask
-- IntakeDetailDto
+- LicenceStatusRowDto
 - LetterPagesOperations
 - WorkflowActor
 - VDRSubmission
@@ -371,7 +371,7 @@
 - StorageProviderDto
 - CartableReportDto
 - AIDocumentClassification
-- CrewMember
+- JobPlanOperations
 - VendorQualificationService
 - LetterPhase3Tests
 - EvaluationProfile
@@ -379,33 +379,33 @@
 - IEnumerable
 - pems-docker.sh
 - cn
-- PcReportActivityRow
-- TesseractOcrService
+- Project
+- ITextExtractor
 - VDRImportRowPayload
-- LetterComplianceTests
+- ScriptTemplateSet
 - MaintenancePlanServiceTests.NewPlan
 - PemsWorkflowContractTests
 - PemsDataTableTagHelper
 - HelpKnowledgeSeederTests.SeedAllAsync
 - StorageRoute
 - MaterialReservation
-- IWorkflowRuntime.GetInstanceAsync
+- PermitDetailDto
 - HelpPageService
-- FeedPlanner.Plan
+- pems-overlay-tabs.test.js
 - InspectionTestPlan
 - JobPlan
-- VDRImportService
+- GlobalSearchResponseDto
 - InstrumentPassportSummaryDto
-- ProcurementCommunication
+- RolePermissionAdminService.ApplyAsync
 - PartCatalogueRequest
 - ExecutionGateResultDto
 - StoreRequisitionClosureGateTests.NewAsync
-- DisposableSqlDatabase
+- IntakeDetailDto
 - EquipmentCriticality
 - VDRImportServiceVendorResolutionTests
 - IncomingCorrespondenceRulesTests
 - LetterStar
-- RegisterPagesOperations
+- LicenseEventEntry
 - PemsNumericModelBinder
 - LetterTestNotifications
 - FunctionalLocationImportBatch
@@ -414,7 +414,7 @@
 - Task
 - MOC
 - ManualContractCreationTests.BuildAsync
-- FailureModeCatalogOperations
+- PemsTreeSelectTagHelper
 - PersianMessagesAndTitlesTests
 - JalaliDateTests
 - SetupStepDto
@@ -422,7 +422,7 @@
 - IFileStorageService.SaveAsync
 - IrnDispositionServiceTests.Seed
 - MaterialRequisitionService.CreateAsync
-- ApiPipelineBaselineTests
+- IAsyncLifetime
 - HelpStandardReferenceServiceTests.CreateService
 - pattern-audit.py
 - QcOperations
@@ -431,14 +431,14 @@
 - WorkOrderDisciplineFinding
 - MrsImportMetadataTests.Seed
 - MrsImportOperations
-- PackageFeedApplierTests
+- ExecutiveDashboardControllerTests
 - StoreRequisitionLifecycleService
 - Transmittal
 - Services
-- WorkItemUpdateInput
-- InspectionRecord
-- RecoveryAttempt
-- HydrationCache
+- OrganizationImportService
+- MaintenancePlanServiceTests.NewPlan
+- TesseractOcrService
+- IncomingRegistrationResult
 - DatabaseInitializationOptions
 - ContractResubmitAndApprovalTests.CreateAsync
 - WorkflowConfigAudit
@@ -447,10 +447,10 @@
 - VdrDetailsOperations
 - WorkOrderLabor
 - OrganizationStructureService
-- LicenseEventEntry
+- LetterContactGroupDto
 - PemsOperation
 - IPermissionService.HasPermissionAsync
-- IServiceProvider
+- IShiftHandoverService
 - Dictionary
 - Vendor
 - CartableWebTests
@@ -458,10 +458,10 @@
 - Code
 - sparkline.tsx
 - OrganizationTeamNodeDto
-- IPermissionService
+- RcmFmeaAuthorizationTests.CreateInfra
 - .StageFromExcelAsync
 - DbContextOptionsBuilder
-- KpiCatalog.cs
+- HelpArticleAdminEditDto
 - TagHelper
 - ComponentManifest
 - MigrationPackageTests
@@ -472,7 +472,7 @@
 - RcmReviewRecommendation
 - PermitDetailsOperations
 - chart-tooltip.tsx
-- ThemeController
+- FailureModeCatalogOperations
 - WebAuthnCredential
 - DccOperations
 - IncomingRegisterRequest
@@ -484,46 +484,46 @@
 - NavigationMenuPageService
 - IrnReceiptStatusHistory
 - LetterReferral
-- ReplenishmentRules.Evaluate
-- UserDashboardWidgetDto
+- ClassIntelligenceProfileDto
+- HomeOperations
 - StoreRequisitionOperations
 - EquipmentImportBatchDto
 - PEMS.Web.Services
 - FunctionalLocationImportRow
 - IOPoint
-- HelpVisualRenderDto
+- WorkflowModuleContract
 - OrganizationPositionRow
-- TenderInvitationTests.EnvAsync
+- EmailOptions
 - UiRegistryDriftTests
-- ContractWorkflowService
-- LetterRoutingRuleDto
-- InventoryOperations
+- PEMSDbContext.SaveChangesAsync
+- GridViewSaveAction.ExecuteAsync
+- MaterialUOM
 - ApiListQuery
 - NavigationMenuItemDefinition
 - MechanicalEquipmentListDto
 - NetDemandIssueCode
-- TeamObjectScopeAuthorizationTests.BuildAsync
+- LetterRoutingRule
 - EquipmentFunctionalLocationAssignmentRow
 - EquipmentFunctionalLocationAssignmentRowDto
-- TenderOperationP0Tests.CreateAsync
+- ProcurementPackage
 - ExecutionGateDecision
 - DataViewOptions
-- EquipmentFunctionalLocationAssignmentOperations
+- NotificationOperations
 - WorkOrder
 - EquipmentImportBatch
-- ContractRevision
+- EquipmentImportOperations
 - band.tsx
 - RevisionScopedClientReviewTests.CreateIssuedDocumentWithRevision00
-- StrategyCoverageDto
+- RcmStrategyDtos.cs
 - OrganizationChartNodeDto
 - PipingLine
-- MechanicalEquipmentOperations
-- PackageBuilder
+- EquipmentImportService
+- OverlayOptions.cs
 - DatabaseUpdateService
 - TrackerTests
 - OrgChartTexts
 - ChatAssistantService
-- HelpStandardReference
+- Action
 - CatalogRefreshTest
 - ApplicationRole
 - MRDto
@@ -534,33 +534,33 @@
 - InvalidOperationException
 - DocumentSearchRequest
 - IrnReceiptLine
-- KpiTileComponentTests
-- EnterpriseFileStorageServiceTests.CreateService
+- ImportCenterOperations
+- ExecutionGateDecisionDto
 - EngineeringDocumentFormOperations
 - InspectionGridPaginationTests.CreateService
 - PMGenerationResultDto
-- WorkImportOperations
+- NavigationBadgeService.GetCountsAsync
 - ProductionRunService
 - pems-date.js
 - StageDiagramItem
 - IEquipmentImportService
 - AIReliabilityInsight
-- PoLineSupply.Compute
-- LetterReferral
+- FunctionalLocationImportOperations
+- LetterComplianceReportDto
 - LetterTemplate
 - HelpAiExplainerServiceTests.CreateService
 - ExtractedTableDocumentInfo
 - ProcurementPackageService
-- JobPlanGridPaginationTests.CreateService
+- EquipmentSearchProvider
 - BreakGlassOptions
-- TransmittalItemDto
+- MaintenanceStrategyServiceTests.CreateService
 - DisciplinesApiController.Create
-- WorkOrderController
-- NavigationModuleNode
+- AlertOptions
+- NavigationUserModuleNode
 - PEMS.UI.Components
 - PartyThreadItemDto
 - init
-- EquipmentFunctionalLocationAssignmentService
+- MaintenanceHistoryImportService.Resolve
 - RelationshipService
 - DisciplineTask
 - SparePartListDto
@@ -571,16 +571,16 @@
 - WoSection
 - UnitTest1.cs
 - ExistingFlSnapshot
-- LetterRoutingRuleDto
+- CartableSettingsServicesTests
 - DocumentWorkflowDto
-- TranslatableText
+- JsonObject
 - EmployeeListItemDto
 - LetterTagTreeService
 - StorageHealthResultDto
 - LicenseIssuer.Issue
 - AdminUsersGridPaginationTests.RunPagedQuery
 - IrnReceiptListDto
-- PartCatalogueValidationContext
+- NumberingContext
 - LicenseDates
 - HelpArticleFormRowDto
 - CheckTests
@@ -594,20 +594,20 @@
 - NavigationMenuItem
 - HashingStream
 - pems-template.js
-- PartCatalogueSettingsServiceTests.New
+- IRoleModuleActionService
 - MaintenanceHistoryImportRow
 - Cable
 - MaterialRequisitionServiceTests.CreateService
-- ManufacturerDataBook
+- AccountController
 - StoreRequisitionListDto
 - webauthn.js
 - UploaderOptions
 - TransmittalRecipient
 - PositionManagementUiTests
-- DocumentAIIngestionService
-- Bid
-- IPermissionService
-- PemsButtonTagHelper
+- IDocumentAIIngestionService
+- LocalFileStorageProvider
+- PermissionMatrixPageService
+- IsolationStatusHistory
 - ProductionTargetDto
 - WorkItemCreateInput
 - RoutingRuleService
@@ -619,179 +619,180 @@
 - PEMS.Web.DATA
 - AiExtractionOperations
 - AIExtractedSpecification
-- FunctionalLocationImportOperations
+- NavigationVisibilityTests.SeedAsync
 - StoreRequisitionStatuses
 - SignalClass
-- TenderContractCreatorEventControllerTests.CreateAsync
+- TenderService
 - PemsButtonTagHelper
-- ApiPolicyGateTests.Actions
-- LetterTag
+- StrategyImportOperations
+- IrnReceiptService
 - Equipment
 - Env
 - WorkRequestConversionTests.CreateService
 - ContentBlock
 - ExtractedDocumentInfo
+- LetterRoutingRuleDto
 - AuditTrailOptions
 - init
-- JsonObject
+- IServiceProvider
 - Vendor
 - seed-fixture.py
 - IntakeDetailDto
 - EngineeringDocumentFreezeTests.SeedAsync
-- ValidationReport
-- ProductionPostingIdempotencyTests.SeedReleasedOutputAsync
+- StoreRequisitionLine
+- PartCatalogueValidationContext
 - ui:button-frame
-- LetterReminderBackgroundService.ExecuteAsync
-- NavigationMenuItemEditInput
-- ConversationMessageDto
-- IEntityTypeConfiguration
-- StateComponentsTests
-- LetterReview
-- TaskItem
-- ProcurementP0ReadAndSodDecisionTests
-- EquipmentPdfScanService
-- WorkOrderChangeLog
+- TaskGridPaginationTests.CreateService
+- NavigationMenuService
 - ReferralWebTests
-- FieldKindsTests
-- ReferenceDataApplier.ApplyAsync
+- BaseEntity
+- INumberingService
+- MDRRevisionBlock
+- TaskItem
+- HelpStandardReference
+- ShippedStage
+- WorkOrderChangeLog
+- KpiTileComponentTests
+- TreeSelectOptions
+- IReadOnlyDictionary
 - TableExtractionPagesOperations
 - ContractApprovalAuthorityRuleServiceTests.Create
-- EquipmentPagesOperations
+- PagedResult
 - TenderDetailsOperations
 - Fx.Position
-- MaintenanceGroup
-- FieldDescriptor
+- Discipline
+- InventoryOperations
 - start
 - ShiftHandoverDetailDto
-- MOCService
+- IOrganizationSubordinateResolver.GetSubordinatesAsync
 - PermitStatusHistory
 - IPermissionService
 - WorkOrderSectionGuard.AuthorizeAsync
 - IStringLocalizer
-- MyWorkOperations.ApprovalsAsync
-- SavedFilter
-- LetterApprovalChainTests
-- TenderOperations
-- ConditionMonitoringPointDto
-- EquipmentReadinessServiceTests.SeedClassAsync
+- MaintenancePlanOperationAuthorizationTests.CreateController
+- SavedFilterDto
+- HelpStandardReferenceMatrixRowDto
+- HelpKnowledgeSeeder.SeedAsync
+- WorkOrderSectionPolicyTests
+- PcReportPipelineDto
 - StrategyPagesOperations
-- LetterApprovalStepDto
-- NumberingPreviewRowDto
+- LetterUserSetting
+- SecurityEvent
 - .SeedAsync
-- WorkRequestCreateRequest
+- NavigationMenuRowDto
 - SimopsConflictStatusHistory
 - pems-select.js
 - ApiProblem.Validation
 - LocalizedIdentityErrorDescriber
 - PcReportEquipmentPartRow
-- ICurrentUserService
-- EvaluationProfile
-- AuditLog
-- NumberingSchemeService
+- LetterDetailsOperations
+- WfVersionRowDto
+- EquipmentNozzle
+- RecoveryTestWorld
 - DocumentWorkflow
-- AntiforgeryHeaderAlias.Apply
+- parse
 - TenderInvitationService
 - Permit
-- _DynamicSidebarMenu.cshtml
+- ComponentSamples.Get
 - DocumentRevisionDto
 - ReliabilityAuthorizationTests.RunOperation
-- LetterAccessTests.Seed
+- LiteralTextGateTests
 - MatrixOptions
 - 20260919230148_WorkflowPlatformPhase1Hardening.cs
 - BarcodeOperations
-- FirstPassApprovalPrototypeTests.SeedAndRunToIssuedAsync
+- NavigationModuleNode
 - StorageException
 - LetterAdvancedFilter
-- ViewTexts
+- BarcodeLabelContent
 - IWorkRequestService
 - chatassistant-index.js
-- DefinitionPolicyTableTests
-- IMDRImportService
+- VendorOperations
+- DataGridTests
 - Valve
 - ShiftHandover
 - EquipmentClassificationAuthorizationTests.MayAsync
 - PayloadDiff.Compare
 - ChatPanelOptions
-- EquipmentClass
-- NavigationItemOverrideOpensModuleTests.SeedAsync
+- LetterDelegationDto
+- ConversationMessageDto
 - DatabaseSetupClassifier.Classify
-- IBarcodeService
-- IConditionMonitoringService
+- CriticalityAssessmentListDto
+- DatabaseUpdateRunDto
 - check_commit_keys.py
 - Panel
 - GridTexts
 - PipeSpecification
-- SimopsInteractionRule
-- LetterVersion
-- IStorageProviderClient
+- PEMS.Domain.Common
+- LetterAccessTests.Seed
+- WfDefinitionRecordDto
 - Finding
 - PipingComponent
-- PageFiltersOptions
-- IActionResult
-- CbmDashboardPointRowDto
+- DefinitionPolicyTableTests
+- WorkOrderController
+- Exception
 - SidebarNode
-- MaintenanceStrategyHistory
+- MaintenancePlan
 - StrategyFormViewModel
 - HelpVisualServiceTests.CreateService
 - ColumnDescriptor
-- Attribute
+- MDRImportRow
 - User
 - VDRImportBatch
 - FileSecurityHttpTests
-- TechnicalQueryService
+- MyWorkInboxTests
 - VdrWorkflowService
-- SectionAccess
-- HelpNodeTreeItem
+- ConfirmDialogOptions
+- KnowledgeBaseService
 - AssetListDto
 - PlanFormContextDto
-- FunctionalLocationImportControllerAuthorizationTests.MayAsync
-- TenderInvitedVendor
-- WorkOrderTaskActionsAuthorizationTests
-- DefinitionRatchetTests
+- WfTransitionRowDto
+- LetterUserState
+- MaterialCategory
+- NavigationVisibilityOverride
 - PermitPendingApprovalOperationTests.Build
 - HelpVisual
 - TransmittalHistoricalIntegrityTests.SeedDocumentWithRevisionAAsync
 - NotificationListTexts
-- EngineeringRevisionQualityDto
-- microsoft_extensions_configuration
-- FakeSender
+- NumberingScheme
+- EquipmentReadinessServiceTests.SeedClassAsync
+- FunctionalLocationDescendantResolutionTests.CreateService
 - x-axis.tsx
 - NullTempDataProvider
-- TeamMember
+- TeamService
 - EngineeringRevisionQualityTests.SetupAsync
 - DisciplineOpResult
 - WorkRequest
 - PurchaseOrderReceivingService
 - WorkOrderTask
-- DashboardDefinitionsTests.Rejected_returned_with_comments_and_pending_are_disjoint_and_defined_once
-- ActionProbe
+- TransmittalRelatedDocumentQueryTests.SeedAsync
+- SetupServiceTests.CreateService
 - PEMS.Infrastructure
-- FailureCauseMechanismSeeder.SeedAsync
+- TenderInvitationTests
 - BM25
-- LetterAccessRules.CanView
+- DashboardProcurementDto
 - 20260909222047_AddMaintenanceIntelligenceAndRcmFeedback.cs
 - 20260917221923_AddBilingualHelpKnowledgeSystem.cs
 - GasParameterLimit
 - LetterWorkspaceDashboardDto
-- EngineeringDocumentSummaryCountsDto
-- ISealStore
+- AdminRecoveryCode
+- MemorySealStore
 - 20260929064419_AddNavigationVisibilityOverride.cs
 - PEMS.Persistence.csproj
 - RecordViewOptions
 - 20261007201434_EnterpriseActorResolution.cs
 - 20261012230433_WorkRequestRiskFailureCapture.cs
-- NavigationUserModuleNode
+- LetterTag
 - 20261024184207_SecurityEventsRecoveryAudit.cs
 - GasReading
 - Meeting
-- KnowledgeBaseEntry
+- RecordHeroOptions
 - EmployeeAreaScope
 - Notification
 - PEMS.AI
 - ShiftHandoverService
 - StatGridAndModalTextsTests
 - TenderInvitationDispatch
-- ShiftHandoverStatusHistory
+- EmployeeSkillService.AddOrReactivateAsync
 - .NewItem
 - PurchaseOrderLine
 - TestMetricMath
@@ -800,51 +801,51 @@
 - AddContractApprovalRulePriority
 - PEMS.Web
 - init
-- Warehouse
-- MaintenanceBacklogItemDto
+- ViewDescriptor
+- CmmsOperationsReads
 - ReferralAsLetter
 - PermissionMatrixEditorTests.SeedAsync
 - DocumentAttachment
-- Part
+- KpiTarget
 - DisciplineRowVersion
 - ConditionMonitoringServiceTests.CreateServiceAsync
 - DocumentCommentServiceTests.Seed
-- IOrganizationSubordinateResolver.GetSubordinatesAsync
+- NavItem
 - CalibrationHistory
-- PemsUiOptions
+- BarcodeResolutionResultDto
 - UsableStockService
 - InstrumentServiceTests.CreateService
 - OrganizationChartTests
 - init
 - microsoft_extensions_configuration
-- RecordingProxy
+- RecordField
 - PlanFilesTests
 - TestFixtureValidation
 - IWorkflowRuntime.ExecuteActionAsync
-- ApiConformanceHost
+- IMDRImportService
 - PemsException
 - EquipmentClassificationSuggestion
 - NumberingSequence
-- MaterialRequisitionItem
+- NavigationMenuCustomLinkInput
 - PurchaseOrderReceivingServiceTests.NewAsync
-- WorkOrderSectionPolicy.Decide
-- LetterReminderDto
+- WoSectionAction
+- EmployeeSkill
 - ProcurementReportDto
-- ShiftHandoverListDto
-- WorkingDayCalculator.AddWorkingDays
-- Qualification
+- StorageLocation
+- pems-select-paging.test.js
+- FakeSender
 - ClassActivationBacklogItemDto
 - DataEntryUnaffectedTests
 - StrategyInputDto
 - Theory
-- Skill
+- DrawerOptions
 - WindowsSignalSource
-- ShiftHandoverItem
-- EffectiveUserVm
+- IMrsImportService
+- EffectivePermissionRowVm
 - WorkOrderActor
-- LetterUserSetting
+- CauseEffect
 - StorageRouteUpsertRequest
-- ViewFields
+- RequiredSkill
 - MeetingDto
 - TypedModel
 - ContractNTP
@@ -853,134 +854,168 @@
 - TechnicalQuery
 - NavigationMenuItemFormRowDto
 - LicenseFailure
-- PemsLocale
-- ScriptIslandOptions
+- DocumentFlowOperationsTests
+- RawRow
 - pems-cartable-settings.js
 - AlertTagHelperTests.Run
 - make_entity_pages.py
 - MechanicalEquipmentPassportSummaryDto
-- PEMS.Web.Configuration
-- KpiTargetDto
-- MyProfileOperations
+- FunctionalLocationLookupEntry
+- EngineeringDocumentsPermissionSeedIntegrityTests.CreateService
+- DataGridPageSizeTests
 - WoCaller
-- ChangeManifestCoverageTests
+- VdrFiles.From
 - PreProcurementService
 - Home/Privacy.cshtml
-- ProductionBatch
-- NumberingScheme
-- ChatPanelTests
+- InventoryTransaction
+- NavigationVisibilityTreeBuilder.BuildTree
+- RelationshipNodeDto
 - PartCataloguePrintModel
 - audit.mjs
-- PaginationTexts
-- VendorTokenStatus
+- DocumentTypeCode
+- HelpArticleTranslation
 - ICurrentUserService
 - DocumentHoldTests.SeedAsync
 - detect_domain
-- EquipmentFunctionalLocationAssignmentService.CommitBatchAsync
+- ShiftHandoverStatusHistory
 - sys
 - LoadTestRow
 - WorkRequestRiskAssessor
 - FunctionalLocationImportBatchDto
-- VDRService.UpdateDetailsAsync
+- ContentBlocksOptions
 - GridBulkAction
-- LocalFileStorageProvider
+- ApplyRcmDecisionResultDto
 - IrnDispositionRecord
-- Exception
+- AntiforgeryHeaderAlias.Apply
 - ProductionOrderDto
 - CmmsReportDto
 - .Create
 - InventoryTransactionRowDto
-- StoreRequisitionStatusHistory
-- HelpContentSeeder.SeedAsync
+- RoutingRuleDto
+- ShiftHandoverListDto
 - GuidelineRegistryTests
-- RichTextFieldRenderTests.RenderAsync
+- TransmittalItemDto
 - MDRImportBatch
 - BreakGlassController.Index
-- StrategyIndexViewModel
+- OrgReadinessRowDto
 - FunctionalLocationGridPaginationTests.CreateService
-- IHelpWorkflowDiagramService.GetAvailableWorkflowSourcesAsync
-- DataViewOptions.cs
-- ILetterReferralService
+- JobPlanRequiredSkill
+- ShiftHandoverItem
+- EffectiveUserVm
 - init
-- LicenseState
-- ShiftHandoverStatusHistoryDto
+- FtpStorageProviderClient
+- ChatPanelTexts
 - ICmmsReadinessReads.ClassBacklogAsync
-- SqlSchemaSnapshot.ReadAsync
+- SimulateFormVm
 - ConditionReadingImportBatchSummaryDto
-- ValueKind
+- IPemsComponentRenderer.RenderAsync
 - WorkflowValidationText
-- AdminRecoveryCode
+- pems-definition-client.test.js
 - PemsProgress.razor
 - WorkOrderListDto
 - MrsImportService
 - EquipmentDto
 - AppliedPackage
 - HelpWorkflowDiagramService
-- PackageAction
+- TenderInvitationTests.EnvAsync
 - OrgSeed.ChainAsync
-- ReferenceDataOwnerTableTests
+- LetterTimelineEventDto
 - RamWeibullServiceTests.CreateServiceAsync
-- PemsAlert.razor
-- ManualTime
-- NumberingSchemeSqlTests.Purchase_orders_skip_existing_numbers_count_per_project_and_ignore_a_typed_number_unless_allowed
-- TopbarPhoneWidthTests
-- LoginViewModel
+- ChangeManifestCoverageTests
+- LetterDefinitionsTests
+- ClassificationClosureTests
+- MemoryCacheService
+- VendorTokenStatus
+- EngineeringWorkflowTestBase
 - MDRImportRowPayload
 - .NewAsync
-- AccountRecovery/Index.cshtml
-- _AuthLayout.cshtml
+- RelatedTransmittalDto
+- NavigationVisibilityUserVm
+- TransmittalRecipientDto
 - IrnReceipt
+- AccessSimulationRowDto
+- IStorageProviderClient
 - HelpVisualSeederTests.SeedAllAsync
 - NumberingService
 - MrsImportCommitTrackingTests.Commit_KeepsTheTrackedEntityCountBoundedByTheChunk_NotTheWholeBatch
 - PemsTablePartTagHelpers.cs
 - init
+- JobPlanService.CreateAsync
+- RecordHeroAction
 - JobPlanListDto
 - ProductionRun
 - notifications-hub.js
-- PermitExecutionRequirement
+- PemsConfigurationExtensions
+- NavigationVisibilityRowDescription
+- NumberingBackfillSeeder.SeedAsync
+- IHelpWorkflowDiagramService.GetAvailableWorkflowSourcesAsync
 - CancellationToken
+- CartableSqlTranslationTests.EveryFolderSortAndThreadRootQuery_TranslatesToSqlServerSql
 - MaintenanceStrategyAssignment
+- ResolveResult
+- BarcodePanelViewModel
 - WorkOrderSchedulingTests
+- PurchaseOrderCreationPathTests
 - PasswordHistoryTests.Create
+- LetterPhase2ViewTests
 - LoadTestSeed.csproj
 - PEMS.slnx
+- ProtectedActionOutcome
+- ContentCard
 - DashboardEngineeringDto
+- RebaseliningOptionsTests.Record
+- ShiftHandoverStatusHistoryDto
+- NumberingPreviewRowDto
 - IPemsLocale
 - AdminResetResult
+- SqlSchemaSnapshot.ReadAsync
 - PEMS.WorkflowPlatform
-- FakePermissionService
+- DashboardDefinitionsTests.Rejected_returned_with_comments_and_pending_are_disjoint_and_defined_once
+- OrgChartOptions
+- CommandPaletteAccessTests
 - ICriticalityAssessmentService
-- LetterUserState
-- PartCatalogueAdminOperations
+- PemsList
+- PasswordHistoryBypass
+- SpyMyWork
+- PcMessages.FormatAll
 - PemsDataTable.razor
-- BatchInventoryBalanceRowDto
+- ShiftHandoverItemDto
+- TransmittalDto.cs
+- SealStatus
 - AIWorkflowStageAuthorityBoundaryTests.SeedAsync
-- DashboardProcurementDto
+- WorkOrderReopenPermissionSeeder.EnsureGrantAsync
+- NumberingSchemeSqlTests.Purchase_orders_skip_existing_numbers_count_per_project_and_ignore_a_typed_number_unless_allowed
 - HelpVisualAdminEditDto
+- MatrixTexts
 - pems-form-rules.js
 - PaginationModel
+- ExcelExportHelper
 - Definition
 - EquipmentCriticalityListDto
-- EffectivePermissionRowDto
+- LetterheadSettings
+- TenderOperations
 - VendorRiskService
 - PemsDbContextFactory.CreateSqlServerOrThrow
+- PEMSDbContext.PrepareAuditEntries
+- ApiExceptionFilter
 - ConditionMonitoringPointDto
 - EngineeringDocumentDto
+- FakeNumberingService
 - create
 - init
-- AdminAccountServiceTests
+- Login.cshtml
+- MemoryCacheService.cs
 - JobPlanFormRowDto
+- EquipmentLookupEntry
 - ResourceHeaderViewModel
-- EmailOptions
-- PEMSDbContext.SaveChanges
+- NullScope
+- AssetServiceGridTests.CreateService
+- Skill
 - RawRow
 - .CreateService
 - pems-org-chart-logic.js
 - IWebAuthnService
-- LetterPersonalReminderBackgroundService
 - FullTextSearch
-- AiInsightsOperations
 - WorkOrderPagesOperations
 - WoPhase
 - ImportCenterNavigationTests
@@ -997,7 +1032,7 @@
 - ResolveResult
 - OpenApiDocumentTests
 - RotatingEquipment
-- WorkflowVersionValidator
+- WorkflowActionRegistry
 - AccountSafetyOfMigrationsAndPipelinesTests
 - TableExtractionBatch
 - y-axis.tsx
@@ -1048,7 +1083,6 @@
 - MaintenanceHistory
 - 20260918041641_AddHelpStandardReferences.cs
 - 20260922210036_AddIrnReceiving.cs
-- GateHost
 - SupportedReleases
 - pems-errors.js
 - 20260922223334_AddIrnDisposition.cs
@@ -1056,7 +1090,7 @@
 - Task
 - 20260923135952_AddContractCompletionLifecycle.cs
 - 20260923140700_AddProcurementClarificationHardening.cs
-- ApiConformanceTests
+- GateHost
 - 20260926105757_AddDynamicMaintenanceOrganization.cs
 - 20260928140855_AddWorkOrderScheduling.cs
 - rest_inventory.py
@@ -1094,8 +1128,7 @@
 - InstrumentInheritFromEquipment
 - MaintenanceGroupAndSkills
 - QualificationCertificationDiscipline
-- BidEvaluation
-- AssetPagesOperations
+- FunctionalLocationService
 - MaintenanceSpareUsageReturnedQuantity
 - MrsImportBatch
 - ManufacturerDataBookDto
@@ -1125,11 +1158,9 @@
 - pems-org-position-chart.js
 - use-delayed-tooltip-data.ts
 - attach
-- PEMS.Web.Services
-- DataGridTests
+- PEMS.Web/Program.cs
 - DepartmentSeeder.SeedAsync
 - OperationsOrganizationSeeder.SeedAsync
-- BulkAssignViewModel
 - PemsConfirmDialog.razor
 - init
 - PemsEmptyState.razor
@@ -1141,32 +1172,22 @@
 - pems-notification-list.js
 - TemporaryPasswordGenerator.Generate
 - PEMS.Web.Definitions.RenderedPage
-- CauseEffect
 - init
 - User
-- NumberingContext
-- ui:script-templates
-- StatusPanelOptions
+- NumberingSchemeService
 - GridColumn
-- FilePreviewTexts
 - pems-rte.js
 - DefinitionEntities.cs
 - TechnicalQueryListItemDto
-- _HelpNodeTree.cshtml
 - PemsTableViewComponent.cs
-- RelatedTransmittalDto
-- TransmittalRecipientDto
 - DefinitionReference
-- TableExtractionImportService
 - GridRowAction
 - DefinitionStamp
-- PemsIconTagHelper.ProcessAsync
 - StrategyDetailsViewModel
-- GateHost.InitAsync
+- HttpContextCurrentUser
 - DataGridOptions.cs
 - CultureController.SetCulture
 - AIJsonExtractor
-- TransmittalDto.cs
 - 20260815012110_EquipmentAssetFoundation.cs
 - 20260815022300_WorkRequestAndWorkOrderLifecycle.cs
 - RolePermission
@@ -1189,7 +1210,6 @@
 - pems-ui.js
 - pems-tree.js
 - DatabaseUpgradePathSqlTests.Database_of_a_supported_release_upgrades_to_the_fresh_install_schema_and_keeps_its_data
-- ResolveResult
 - LicenseEventRecord
 - SimulateFormVm
 - MOCListItemDto
@@ -1199,16 +1219,16 @@
 - initLookup
 - FunctionalLocationImportRowDto
 - LoginPageLocalizationTests
-- BarcodeResolutionResultDto
+- IBarcodeService
 - pems-jalali.js
 - Fact
 - EngineeringDocumentsUiTests
 - ThemeSystemTests
-- LetterComplianceReportDto
+- LetterComplianceTests
 - DatabaseUpdateRun
 - BkChartSpec
 - CriticalityDashboardDto
-- EmployeeSkill
+- CrewMember
 - pems-maintenance-calendar.js
 - init
 - deploy.ps1
@@ -1225,12 +1245,10 @@
 - ConditionMonitoringPointDto
 - ApiOpenApi.DescribeStandardParts
 - DefinitionVersion
-- LetterReminderResult
 - pems-confirm.js
 - PartCatalogueServiceTests.NewEnvAsync
 - pems-overlay.js
 - Ledger.cshtml
-- ReferralAsLetterTests
 - smoke-test.sh
 - test-migration-chain.sh
 - backup-database.sh
@@ -1246,125 +1264,124 @@
 - PEMS.UI.Tests.Host.SpikeModel
 - DescriptorForm.cshtml
 - DescriptorTable.cshtml
-- pems-form.js
 - lint.sh
 
 ## God Nodes (most connected - your core abstractions)
-1. `List<` - 2844 edges
-2. `PEMSDbContext` - 1648 edges
-3. `PEMS.Domain.Entities` - 904 edges
+1. `List<` - 2858 edges
+2. `PEMSDbContext` - 1643 edges
+3. `PEMS.Domain.Entities` - 901 edges
 4. `PEMS.Application.Interfaces` - 829 edges
-5. `PEMS.Application.DTOs` - 702 edges
-6. `PEMS.Persistence.Context` - 575 edges
-7. `PEMS.Persistence.Services` - 515 edges
-8. `PEMS.Tests.TestSupport` - 371 edges
+5. `PEMS.Application.DTOs` - 695 edges
+6. `PEMS.Persistence.Context` - 571 edges
+7. `PEMS.Persistence.Services` - 514 edges
+8. `PEMS.Tests.TestSupport` - 370 edges
 9. `PEMS.Persistence.Seed` - 180 edges
 10. `BaseEntity` - 178 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `PaginationViewModel` --inherits--> `PaginationModel`  [EXTRACTED]
-  PEMS.Web/ViewModels/PaginationViewModel.cs → PEMS.UI.Abstractions/PaginationModel.cs
+- `WorkRequestWorkflowTests` --calls--> `PemsWorkflowReferenceCatalog`  [INFERRED]
+  PEMS.Tests/Cmms/WorkRequestWorkflowTests.cs → PEMS.Persistence/Workflow/WorkflowPlatformAdapters.cs
 - `WorkRequestWorkflowTests` --calls--> `WorkflowActionRegistry`  [INFERRED]
   PEMS.Tests/Cmms/WorkRequestWorkflowTests.cs → PEMS.WorkflowPlatform/Services/WorkflowActionRegistry.cs
 - `WorkOrderGovernanceTestBase` --calls--> `Project`  [INFERRED]
   PEMS.Tests/Cmms/WorkOrderGovernanceTestBase.cs → PEMS.Domain/Entities/Project.cs
 - `WorkOrderGovernanceTestBase` --calls--> `WorkOrderReleaseGateService`  [INFERRED]
   PEMS.Tests/Cmms/WorkOrderGovernanceTestBase.cs → PEMS.Persistence/Servises/WorkOrderReleaseGateService.cs
-- `EquipmentClassificationService` --references--> `EquipmentClassCode`  [EXTRACTED]
-  PEMS.Persistence/Servises/EquipmentClassificationService.cs → PEMS.Application/DTOs/EquipmentMaintenanceIntelligenceDto.cs
+- `WorkRequestWorkflowTests` --calls--> `WorkflowConditionEvaluator`  [INFERRED]
+  PEMS.Tests/Cmms/WorkRequestWorkflowTests.cs → PEMS.WorkflowPlatform/Services/WorkflowConditionEvaluator.cs
 
 ## Import Cycles
 - None detected.
 
-## Communities (1321 total, 393 thin omitted)
+## Communities (1339 total, 397 thin omitted)
 
 ### Community 0 - "PEMSDbContext"
 Cohesion: 0.00
-Nodes (353): PEMSDbContext, AdminRecoveryCodes, AIDocumentClassifications, AIExtractedSpecifications, AIExtractedTags, AIReliabilityInsights, Alarms, AppliedPackages (+345 more)
+Nodes (347): PEMSDbContext, AdminRecoveryCodes, AIDocumentClassifications, AIExtractedSpecifications, AIExtractedTags, AIReliabilityInsights, Alarms, AppliedPackages (+339 more)
+
+### Community 1 - "LetterControlledLifecycleTests.CreateService"
+Cohesion: 0.14
+Nodes (13): LetterReview, Comment, CreatedDate, Decision, IsActive, Letter, LetterId, LetterReviewId (+5 more)
 
 ### Community 2 - "PEMS.Domain.Entities"
 Cohesion: 0.02
-Nodes (12): PEMS.Tests.PartCatalogue, PEMS.Application.Inventory, PEMS.Tests.Cmms, PEMS.Tests.TestSupport, PEMS.Tests.Inventory, PEMS.Application.PartCatalogue, PEMS.Persistence.Repositories, PEMS.Persistence.Initialization (+4 more)
+Nodes (24): PEMS.Tests.TaskManager, PEMS.Tests.Procurement, PEMS.Tests.PartCatalogue, PEMS.Tests.Setup, PEMS.Web.BackgroundJobs, PEMS.Application.Inventory, PEMS.Persistence.Services, PEMS.Application.Organization (+16 more)
 
 ### Community 3 - "microsoft_aspnetcore_mvc"
 Cohesion: 0.02
-Nodes (29): PEMS.Web.Api, PEMS.Web.Resources, PEMS.Web.Controllers, PEMS.Tests.Api, PEMS.Tests.Notifications, PEMS.Tests.MyWork, PEMS.Web.Api.V1, PEMS.Tests.Web (+21 more)
+Nodes (33): PEMS.Tests.Search, PEMS.Web.Api, PEMS.Tests.Cartable, PEMS.Web.Resources, PEMS.Web.Navigation, PEMS.Web.Controllers, PEMS.Web.Helpers, PEMS.Tests.Api (+25 more)
 
 ### Community 4 - "microsoft_extensions_dependencyinjection"
 Cohesion: 0.03
-Nodes (15): PEMS.Tests.Procurement, PEMS.Persistence.Identity, PEMS.WorkflowPlatform.Configurations, PEMS.Tests.Workflow, PEMS.Persistence.Seed, PEMS.Persistence.Workflow, PEMS.WorkflowPlatform.Dtos, PEMS.Tests.Help (+7 more)
+Nodes (13): PEMS.Persistence.Identity, PEMS.Tests.Workflow, PEMS.Persistence.Seed, PEMS.Tests.MyWork, PEMS.Persistence.Workflow, PEMS.WorkflowPlatform.Dtos, PEMS.Application.PartCatalogue, PEMS.WorkflowPlatform.Services (+5 more)
 
 ### Community 5 - "DocumentHoldDto"
 Cohesion: 0.17
 Nodes (10): DocumentHoldDto, DocumentHoldId, HoldByName, HoldDate, IsOpen, Reason, ReleaseByName, ReleaseDate (+2 more)
 
-### Community 6 - "ContractCreationAtomicitySqlTests"
-Cohesion: 0.11
-Nodes (8): ContractCreationAtomicitySqlTests, CommitFaultInterceptor, CommitProbe, FirstReaderAfterCommitFailureHook, NoRetryStrategy, NthSaveFaultInterceptor, ReadFaultInterceptor, TestRetryingStrategy
-
 ### Community 7 - "HelpService"
-Cohesion: 0.05
-Nodes (46): HelpArticleAdminEditDto, ArticleType, Code, ContentEn, ContentFa, DisplayOrder, HelpArticleId, HelpCategoryId (+38 more)
+Cohesion: 0.07
+Nodes (22): HelpArticleDetailDto, Content, LanguageCode, ModifiedDate, RelatedArticles, SearchKeywords, HelpArticleSummaryDto, ArticleType (+14 more)
 
-### Community 8 - "PcFormOperations"
-Cohesion: 0.04
-Nodes (19): PcFileResult, IPartCatalogueRequestOperations, PcPrintRow, PcRequestApprovalRow, PcRequestAttachmentRow, PcRequestAttributeRow, PcRequestEquipmentRow, PcRequestHeadRow (+11 more)
+### Community 8 - "PartCatalogueRequestOperations"
+Cohesion: 0.08
+Nodes (13): PcFileResult, IPartCatalogueRequestOperations, PcPrintRow, PcRequestApprovalRow, PcRequestAttachmentRow, PcRequestAttributeRow, PcRequestEquipmentRow, PcRequestHeadRow (+5 more)
 
 ### Community 9 - "Task"
 Cohesion: 0.01
-Nodes (69): LetterResponseRules, IAssetRegisterOperations, EquipmentImportBatchRow, EquipmentImportChoice, EquipmentImportRowItem, IEquipmentImportOperations, EquipmentDashboardDto, ActiveCount (+61 more)
+Nodes (77): BarcodeRow, IDefinitionDesigner, FindingRow, IFindingOperations, ILetterOperations, LetterEmployeeChoice, LetterThreadMemberRow, ILetterService (+69 more)
 
 ### Community 10 - "MaintenanceActivity"
-Cohesion: 0.05
-Nodes (41): StandardReference, MaintenanceActivity, MaintenanceActivity, ApplicableEquipmentClasses, ApplicableStandardReferences, ApplicableStrategyTypes, Code, CreatedDate (+33 more)
+Cohesion: 0.03
+Nodes (67): StandardReference, MaintenanceActivity, MaintenanceActivity, ApplicableEquipmentClasses, ApplicableStandardReferences, ApplicableStrategyTypes, Code, CreatedDate (+59 more)
 
 ### Community 11 - "ProductionOperations"
 Cohesion: 0.03
-Nodes (36): IProductionOperations, ProductionBatchRow, ProductionEventRow, ProductionInputRow, ProductionLossRow, ProductionOrderHeadRow, ProductionOrderRow, ProductionOutputRow (+28 more)
+Nodes (33): IProductionOperations, ProductionBatchRow, ProductionEventRow, ProductionInputRow, ProductionLossRow, ProductionOrderHeadRow, ProductionOrderRow, ProductionOutputRow (+25 more)
 
 ### Community 12 - "Tender"
-Cohesion: 0.08
-Nodes (24): Tender, AwardedBid, AwardedBidId, AwardedBy, AwardedById, AwardedDate, Bids, CommercialRequirements (+16 more)
+Cohesion: 0.02
+Nodes (85): Bid, BidId, BidNumber, CommercialSubmissionReference, Currency, Evaluations, FinalValue, IsActive (+77 more)
 
 ### Community 13 - "DisciplineWorkspaceDto"
 Cohesion: 0.07
 Nodes (29): DisciplineSummaryDto, Code, DisciplineId, DocumentsCount, EquipmentCount, Name, OpenTasksCount, OverdueTasksCount (+21 more)
 
-### Community 14 - "FakeCurrentUserService"
-Cohesion: 0.10
-Nodes (11): CriticalityAssessmentControllerAuthorizationTests, KeyLocalizer, TaskControllerAuthorizationTests, EquipmentCriticalityGridPaginationTests, FakeCurrentUserService, FullName, IsAuthenticated, Roles (+3 more)
+### Community 14 - "LetterService"
+Cohesion: 0.05
+Nodes (15): LetterAccessFacts, LetterAccessRules, LetterResponseRules, LetterBulkFailure, LetterId, LetterNumber, Reason, TagDto (+7 more)
 
 ### Community 15 - ".SeedFullBaselineAsync"
-Cohesion: 0.12
-Nodes (13): ApplyRcmDecisionResultDto, Error, MaintenancePlanId, MaintenancePlanWasReused, MaintenanceStrategyId, MaintenanceStrategyWasReused, Success, IRcmOperationalBridgeService (+5 more)
+Cohesion: 0.11
+Nodes (13): PermitExecutionRequirement, CreatedDate, IsActive, PermitExecutionRequirementId, PermitType, RequireIsolationVerified, RequireValidGasTest, ExecutionGateSeeder (+5 more)
 
 ### Community 16 - "WorkOrderGovernanceSeeder.SeedAsync"
-Cohesion: 0.13
-Nodes (4): Role, WorkflowManagementSeeder, WorkOrderGovernanceSeeder, WorkflowAdministrationConcurrencyTests
+Cohesion: 0.10
+Nodes (11): Role, RolePermissionGrant, CreatedDate, IsActive, Permission, PermissionId, RoleId, RolePermissionGrantId (+3 more)
 
 ### Community 17 - "PublishedDefinition"
-Cohesion: 0.03
-Nodes (67): IDefinitionStore, PublishedDefinition, DefinitionOwner, Database, Files, Generated, Native, None (+59 more)
+Cohesion: 0.02
+Nodes (96): Entry, HydrationCache, HitRate, Hits, Misses, RenderPlan, RenderPlanCache, Compiles (+88 more)
 
 ### Community 18 - "List<"
 Cohesion: 0.01
-Nodes (64): AiSearchChoice, AiSearchRow, IAiSearchOperations, IImportCenterOperations, ImportCenterResult, ImportCenterRow, IMaintenancePlanOperations, MaintenancePlanAssignmentRow (+56 more)
+Nodes (66): AiSearchChoice, AiSearchRow, IAiSearchOperations, DocImportBatchRow, DocImportChoice, DocImportHeadRow, IDocImportPagesOperations, MdrImportRow (+58 more)
 
 ### Community 20 - "DefinitionTestWorld.NewService"
 Cohesion: 0.08
-Nodes (7): CreateDefinition, DefinitionPublishGuardTests, ForcedSmoke, DefinitionServiceTests, DefinitionTestWorld, Limits, DesignerEditorsTests
+Nodes (6): CreateDefinition, DefinitionPublishGuardTests, DefinitionServiceTests, DefinitionTestWorld, Limits, DesignerEditorsTests
 
-### Community 21 - "WorkflowDesignerModel"
-Cohesion: 0.02
-Nodes (125): WorkflowAuditRow, Action, Actor, Current, Details, Previous, Timestamp, VersionNumber (+117 more)
+### Community 21 - "WorkflowDefinitionRow"
+Cohesion: 0.03
+Nodes (72): WorkflowAuditRow, Action, Actor, Current, Details, Previous, Timestamp, VersionNumber (+64 more)
 
 ### Community 22 - "LicenseStatus"
 Cohesion: 0.08
-Nodes (10): LicensingSettings, ClockTolerance, Heartbeat, RestoreGrace, LicensingWiringTests, LicensePeriodicJob, LicenseStartupService, LicenseStateHolder (+2 more)
+Nodes (16): LicenseReasons, LicenseState, ActivationRequired, Active, ActiveWarning, NotEnforced, Restricted, LicenseStatus (+8 more)
 
 ### Community 23 - "TagHelperOutput"
 Cohesion: 0.02
-Nodes (120): ListBulkOptions, Attributes, CountText, CssClass, Name, ListChipOptions, Label, RemoveHref (+112 more)
+Nodes (115): ListBulkOptions, Attributes, CountText, CssClass, Name, ListChipOptions, Label, RemoveHref (+107 more)
 
 ### Community 24 - "SparePart"
 Cohesion: 0.13
@@ -1372,15 +1389,15 @@ Nodes (16): SparePart, CreatedDate, Description, IsActive, IsLowStock, Manufactu
 
 ### Community 25 - "EquipmentIdentityDto"
 Cohesion: 0.04
-Nodes (63): AssignmentChoiceDto, AssignmentId, EquipmentClassName, FailureModeName, FailureModeNameFa, Label, StrategyType, StrategyVersion (+55 more)
+Nodes (53): AssignmentChoiceDto, AssignmentId, EquipmentClassName, FailureModeName, FailureModeNameFa, Label, StrategyType, StrategyVersion (+45 more)
 
-### Community 26 - "PemsDbContextFactory.CreateInMemory"
-Cohesion: 0.16
-Nodes (4): GlobalGridHardeningWaveC1Tests, ReverseTraceabilityTests, StorageProviderServiceTests, SecurityAuditLogTests
+### Community 26 - "StorageProviderUpsertRequest"
+Cohesion: 0.13
+Nodes (17): StorageProviderUpsertRequest, AllowDelete, AllowRead, AllowWrite, BaseUrl, Code, Host, IsEnabled (+9 more)
 
 ### Community 27 - "MaterialItem"
-Cohesion: 0.05
-Nodes (37): MaterialCategory, Children, Code, CreatedDate, Description, IsActive, MaterialCategoryId, Name (+29 more)
+Cohesion: 0.07
+Nodes (26): MaterialItem, Category, CategoryId, CreatedDate, Description, Discipline, DisciplineId, IsActive (+18 more)
 
 ### Community 28 - "ReplenishmentRecommendation"
 Cohesion: 0.02
@@ -1390,24 +1407,20 @@ Nodes (90): NetDemandRun, AutoReopened, CalculatorVersion, Closed, CompletedAt, 
 Cohesion: 0.06
 Nodes (33): Equipment, Area, ChildEquipments, ClassificationConfidence, ClassificationSource, CreatedDate, Description, Discipline (+25 more)
 
-### Community 30 - "IPemsComponentRenderer.RenderAsync"
-Cohesion: 0.10
-Nodes (11): ViewDescriptor, Columns, EmptyText, Id, Title, PemsComponentRenderer, PemsTableModel, SpikeData (+3 more)
-
 ### Community 31 - "ThreadMessageDto"
 Cohesion: 0.20
 Nodes (8): ThreadMessageDto, Body, LetterDate, LetterId, LetterNumber, RecipientsSummary, SenderOrRegisteredByName, Subject
 
 ### Community 32 - "WorkflowRuntimeViewModel"
 Cohesion: 0.03
-Nodes (61): WorkflowAvailableAction, ActionType, DeniedReason, IsAllowed, Label, LabelFa, ToStageId, ToStageName (+53 more)
+Nodes (63): WorkflowAvailableAction, ActionType, DeniedReason, IsAllowed, Label, LabelFa, ToStageId, ToStageName (+55 more)
 
 ### Community 33 - "ActorResolutionResult"
-Cohesion: 0.04
-Nodes (52): ActorCandidate, ActorContextKeys, ActorDataQualityFinding, ActorExclusion, ActorResolutionRequest, ActorResolutionResult, Candidates, Detail (+44 more)
+Cohesion: 0.06
+Nodes (28): ActorCandidate, ActorContextKeys, ActorDataQualityFinding, ActorExclusion, ActorResolutionRequest, ActorResolutionResult, Candidates, Detail (+20 more)
 
 ### Community 34 - "RcmRulesTests"
-Cohesion: 0.05
+Cohesion: 0.06
 Nodes (36): PlanRuleInput, AllowPastDueDate, AssignmentActive, IntervalDays, JobPlanId, MeterInterval, MeterType, NextDueDate (+28 more)
 
 ### Community 35 - "EmployeeOperations"
@@ -1415,56 +1428,64 @@ Cohesion: 0.06
 Nodes (12): EmployeeCertificationRow, EmployeeChoiceRow, EmployeeExportResult, EmployeeLaborRateRow, EmployeeProfileRow, EmployeeQualificationRow, EmployeeResult, EmployeeRow (+4 more)
 
 ### Community 36 - "PermissionService"
-Cohesion: 0.04
-Nodes (29): AccessDecision, Allowed, Detail, MatchedRoleName, MatchedScopeType, MatchedScopeValue, Reason, AccessDecisionReason (+21 more)
+Cohesion: 0.06
+Nodes (25): AccessDecision, Allowed, Detail, MatchedRoleName, MatchedScopeType, MatchedScopeValue, Reason, AccessDecisionReason (+17 more)
 
 ### Community 37 - "PcActor"
-Cohesion: 0.05
-Nodes (28): PartCatalogueAttributeDto, Name, Value, PcImportResult, Added, ElapsedMs, Errors, Kind (+20 more)
+Cohesion: 0.04
+Nodes (29): PartCatalogueAttributeDto, Name, Value, PcImportResult, Added, ElapsedMs, Errors, Kind (+21 more)
+
+### Community 38 - "TranslatableText"
+Cohesion: 0.02
+Nodes (77): FormState, Empty, Errors, FormErrors, Hidden, Values, PageHeaderModel, Section (+69 more)
 
 ### Community 39 - "PEMS.Application.Definitions"
 Cohesion: 0.03
-Nodes (14): PEMS.Tests.Definitions, PEMS.Application.Uploads, PEMS.Tests.Deployment, PEMS.Application.Grids, PEMS.Application.Migration, PEMS.Application.Validation, PEMS.Application.Definitions, PEMS.Web.Definitions (+6 more)
+Nodes (18): PEMS.UI.Manifest, PEMS.Tests.Definitions, PEMS.Application.Uploads, PEMS.Tests.Deployment, PEMS.Application.Grids, PEMS.Persistence.DataMigrations, PEMS.Application.Migration, PEMS.Application.Validation (+10 more)
 
 ### Community 40 - "MrsImportRow"
 Cohesion: 0.03
 Nodes (53): MrsImportBatch, MrsImportRow, Batch, CreatedDate, ErrorMessage, MatchedMaterialItem, MatchedMaterialItemId, MatchStatus (+45 more)
 
 ### Community 41 - "FakeDisciplineService"
-Cohesion: 0.10
-Nodes (11): AllowAllAuthorization, Allow, ApiTestHost, FakeDisciplineService, DeleteInUse, Rows, ThrowOnQuery, KeyLocalizer (+3 more)
+Cohesion: 0.12
+Nodes (10): AllowAllAuthorization, Allow, ApiTestHost, FakeDisciplineService, DeleteInUse, Rows, ThrowOnQuery, DisciplinesApiControllerTests (+2 more)
 
 ### Community 42 - "BlockComponentsTests.Run"
-Cohesion: 0.03
-Nodes (57): AccordionItemOptions, BodyCssClass, ButtonCssClass, ParentId, Target, ProgressOptions, CssClass, Height (+49 more)
+Cohesion: 0.05
+Nodes (48): ProgressOptions, CssClass, Height, Label, Max, Segments, Style, Title (+40 more)
 
 ### Community 43 - "WorkSpace"
 Cohesion: 0.02
 Nodes (101): Sprint, WorkItemStatus, WorkItemType, WorkSpace, Sprint, CompletedDate, CreatedDate, EndDate (+93 more)
 
 ### Community 44 - "ConversationMessageDto"
-Cohesion: 0.11
-Nodes (15): LetterThreadInfo, LetterThreadMemberDto, Depth, IsCurrent, LetterDate, LetterId, LetterNumber, LetterType (+7 more)
+Cohesion: 0.12
+Nodes (14): LetterThreadMemberDto, Depth, IsCurrent, LetterDate, LetterId, LetterNumber, LetterType, ParentLetterId (+6 more)
 
 ### Community 45 - "RoleModuleActionService"
-Cohesion: 0.16
-Nodes (7): RoleModuleAction, Action, CreatedDate, Module, RoleModuleActionId, RoleName, RoleModuleActionService
+Cohesion: 0.12
+Nodes (8): RoleModuleAction, Action, CreatedDate, Module, RoleModuleActionId, RoleName, RoleModuleActionService, AccessControlParityTests
 
 ### Community 46 - "PcLookupItem"
-Cohesion: 0.09
+Cohesion: 0.10
 Nodes (12): PcLookupItem, Code, Extra, Id, Text, PcTechnicalClassResolution, Candidates, Reason (+4 more)
 
 ### Community 47 - "FrameOptions"
-Cohesion: 0.01
-Nodes (176): ImageOptions, Alt, Css, Empty, Size, Src, CheckRowOptions, Css (+168 more)
+Cohesion: 0.02
+Nodes (133): ImageOptions, Alt, Css, Empty, Size, Src, CheckRowOptions, Css (+125 more)
 
 ### Community 48 - "IncomingRegistrationInput"
-Cohesion: 0.04
-Nodes (49): IncomingFileInput, Content, ContentType, FileName, Length, Role, IncomingLinkInput, IncomingRegistrationInput (+41 more)
+Cohesion: 0.07
+Nodes (26): IncomingCorrespondenceRules, IncomingRegistrationInput, Category, CcEmployeeIds, ConfidentialityLevel, ConfirmDuplicate, ContractId, CorrespondentPartyId (+18 more)
+
+### Community 49 - "JsonNode"
+Cohesion: 0.05
+Nodes (13): FormOwnership, OwnershipConflict, OwnershipMerge, Ok, DefinitionDesigner, PdfLayoutRendererTests, ComponentTemplate, ComponentTemplateException (+5 more)
 
 ### Community 50 - "TreeItemOptions"
 Cohesion: 0.02
-Nodes (91): AntiforgeryField, RelatedActOptions, Form, Icon, Label, Tone, RelatedAddOptions, Action (+83 more)
+Nodes (92): RelatedListComponentTests, AntiforgeryField, RelatedActOptions, Form, Icon, Label, Tone, RelatedAddOptions (+84 more)
 
 ### Community 51 - "TransmittalDto"
 Cohesion: 0.07
@@ -1475,12 +1496,12 @@ Cohesion: 0.06
 Nodes (35): VDRItemDto, DelayDays, DisciplineCodeRaw, DocumentClass, DocumentDescription, DocumentNumber, DocumentTypeCode, EquipmentId (+27 more)
 
 ### Community 53 - "StrategyImportController"
-Cohesion: 0.07
+Cohesion: 0.06
 Nodes (19): LegacyMaps, ConsequenceMap, FrequencyMap, StrategyTypeMap, StrategyImportResultDto, Rows, RowsAccepted, RowsRead (+11 more)
 
 ### Community 54 - "AIReliabilityInsightDto"
-Cohesion: 0.04
-Nodes (40): AIReliabilityInsightDto, AIReliabilityInsightId, Confidence, EquipmentClassId, EquipmentClassName, EquipmentId, EquipmentTagNumber, GeneratedDate (+32 more)
+Cohesion: 0.03
+Nodes (60): AIReliabilityInsightDto, AIReliabilityInsightId, Confidence, EquipmentClassId, EquipmentClassName, EquipmentId, EquipmentTagNumber, GeneratedDate (+52 more)
 
 ### Community 55 - "MaintenanceSpareUsage"
 Cohesion: 0.11
@@ -1491,40 +1512,36 @@ Cohesion: 0.07
 Nodes (25): FailureCauseOptionDto, Code, FailureCauseId, Name, NameFa, FailureModeEditDto, CauseIds, Code (+17 more)
 
 ### Community 57 - "CriticalityAssessment"
-Cohesion: 0.06
-Nodes (35): CriticalityAssessment, ApprovedAt, ApprovedBy, AssessmentDate, CalculatedMaxScore, CreatedDate, CriticalityAssessmentId, EnvironmentScore (+27 more)
-
-### Community 58 - "PagedResult"
-Cohesion: 0.15
-Nodes (11): EngineeringDocumentListFilter, Area, DisciplineId, MinRevisionCount, Page, PageSize, ProjectId, Search (+3 more)
+Cohesion: 0.05
+Nodes (36): CriticalityAssessment, ApprovedAt, ApprovedBy, AssessmentDate, CalculatedMaxScore, CreatedDate, CriticalityAssessmentId, EnvironmentScore (+28 more)
 
 ### Community 59 - "VDRItem"
 Cohesion: 0.06
 Nodes (32): VDRSubmission, VDRItem, CommercialExpeditorName, DisciplineCodeRaw, DocumentClass, DocumentClassRaw, DocumentDescription, DocumentNumber (+24 more)
 
 ### Community 60 - ".Actor"
-Cohesion: 0.18
+Cohesion: 0.17
 Nodes (5): FailingContext, FailNextSave, RcmAssignmentTests, RcmStrategyLifecycleTests, RcmTestFactory
 
 ### Community 61 - "ProjectIntelligenceModule"
-Cohesion: 0.03
-Nodes (15): NullTempDataProvider, RazorViewRenderer, TestEnv, ApplicationName, ContentRootFileProvider, ContentRootPath, EnvironmentName, WebRootFileProvider (+7 more)
+Cohesion: 0.09
+Nodes (9): NullTempDataProvider, RazorViewRenderer, TestEnv, ApplicationName, ContentRootFileProvider, ContentRootPath, EnvironmentName, WebRootFileProvider (+1 more)
 
 ### Community 62 - "WorkRequestDetailDto"
 Cohesion: 0.04
 Nodes (58): WorkRequestDetailDto, ApprovedByName, ApprovedDate, AssetId, AssetNumber, CanConvert, Description, EquipmentCriticalityClass (+50 more)
 
 ### Community 63 - "CartableServicesTests.List"
-Cohesion: 0.05
-Nodes (36): ICurrentUserContext, EmployeeId, Roles, UserId, IKnowledgeBaseService, AttachmentSearchProvider, Access, DisplayName (+28 more)
+Cohesion: 0.11
+Nodes (16): IKnowledgeBaseService, EngineeringDocumentDisciplineScope, EngineeringDocumentSearchProvider, Access, DisplayName, EntityType, LetterSearchProvider, Access (+8 more)
 
 ### Community 64 - "TaskManagerDtos.cs"
-Cohesion: 0.03
-Nodes (80): From, AssigneeResolutionDto, Candidates, State, BacklogDto, BacklogItems, SprintPanels, View (+72 more)
+Cohesion: 0.04
+Nodes (49): From, WorkItemStatusDto, Category, Id, IsActive, Name, NameFa, SortOrder (+41 more)
 
 ### Community 65 - "WorkflowRuntimeService.ExecuteActionAsync"
-Cohesion: 0.06
-Nodes (25): ActorResolutionWorkflowHook, PartCatalogueWorkflowContextProvider, SupportedFields, B, FakeFacts, NeedsExtra, SupportedFields, FakeHook (+17 more)
+Cohesion: 0.08
+Nodes (21): ActorResolutionWorkflowHook, SeatHook, FakeFacts, NeedsExtra, SupportedFields, FakeHook, Calls, Fn (+13 more)
 
 ### Community 66 - "StoreRequisitionLifecycleServiceTests.A"
 Cohesion: 0.22
@@ -1540,71 +1557,71 @@ Nodes (5): BarrierInterceptor, FakeNumbering, Outcome, Snapshot, WorkRequestConc
 
 ### Community 69 - "IDefinitionAccess"
 Cohesion: 0.02
-Nodes (55): IRoutingRuleService, BarcodeOperationsAuthorizationTests, DenyAccess, Permission, Access, EntityImportTests, Guard, Guard (+47 more)
+Nodes (56): IDefinitionAccess, IBuildEntitlementService, IDatabaseUpdateService, IRoutingRuleService, BarcodeOperationsAuthorizationTests, DenyAccess, Access, AuthorizationReportDefinitionsTests (+48 more)
 
 ### Community 70 - "MaterialRequisition"
 Cohesion: 0.04
-Nodes (45): ProcurementPackage, MaterialRequisition, CreatedDate, Description, Discipline, DisciplineId, EngineeringDocuments, EquipmentTagNumber (+37 more)
+Nodes (42): MaterialRequisition, CreatedDate, Description, Discipline, DisciplineId, EngineeringDocuments, EquipmentTagNumber, IsActive (+34 more)
 
 ### Community 71 - "StoreRequisitionLifecycleServiceTests.NewAsync"
-Cohesion: 0.15
+Cohesion: 0.18
 Nodes (5): Fx, Actions, Db, Svc, StoreRequisitionLifecycleServiceTests
 
 ### Community 72 - "FileActionsTests"
 Cohesion: 0.04
-Nodes (52): IMalwareScanner, Enabled, IUploadGuard, MalwareScanModes, MalwareScanVerdict, Clean, Failed, Infected (+44 more)
+Nodes (51): IMalwareScanner, Enabled, IUploadGuard, MalwareScanModes, MalwareScanVerdict, Clean, Failed, Infected (+43 more)
 
-### Community 73 - "UserForm"
-Cohesion: 0.09
-Nodes (18): IUserRoleAssignmentSynchronizer, UserRoleAssignmentSynchronizer, EmployeeRoleDisciplineManagementTests, UserForm, DepartmentId, DisciplineId, Email, ExistingEmployeeId (+10 more)
+### Community 73 - "UserAdminPageService"
+Cohesion: 0.03
+Nodes (65): RecoveryAttempt, UserAuditRowDto, ActionName, Decision, Reason, ResourceId, ResourceName, Timestamp (+57 more)
 
 ### Community 74 - "SimopsConflict"
 Cohesion: 0.08
 Nodes (24): SimopsConflict, AcceptanceJustification, AcceptedByEmployee, AcceptedByEmployeeId, AcceptedDate, AssessedByEmployee, AssessedByEmployeeId, AssessedDate (+16 more)
 
-### Community 75 - "WorkOrderTaskOperations"
+### Community 75 - "FakeWorkflowRuntime"
 Cohesion: 0.06
-Nodes (8): IWarehouseIntakeOperations, WarehouseIntakeHeaderRow, WarehouseIntakeLineRow, IWorkOrderChildService, IWorkOrderTaskOperations, WorkOrderChildService, WarehouseIntakeOperations, WorkOrderTaskOperations
+Nodes (16): Access, GridAndWorkflowActionTests, ReadModel, Rows, AllowedRoles, Key, Runtime, Store (+8 more)
 
-### Community 76 - "RcmStrategyDtos.cs"
+### Community 76 - "SearchAccessRule"
 Cohesion: 0.03
-Nodes (74): BulkAssignConflict, PlanInputDto, AllowPastDueDate, Description, IntervalDays, JobPlanId, MaintenanceStrategyAssignmentId, MeterInterval (+66 more)
+Nodes (76): SearchAccessKind, AnyUser, Permission, Roles, SearchAccessRule, Action, AnyOfRoles, Kind (+68 more)
 
 ### Community 77 - "ExecutiveKpiTests"
-Cohesion: 0.15
-Nodes (3): KpiStatusCalculator, KpiTargetService, ExecutiveKpiTests
+Cohesion: 0.08
+Nodes (7): KpiStatusCalculator, KpiTargetService, ExecutiveKpiTests, GlobalGridHardeningWaveC1Tests, ReverseTraceabilityTests, EnterpriseFileStorageServiceTests, SecurityAuditLogTests
 
 ### Community 78 - "SignedFileCodec.Parse"
-Cohesion: 0.15
-Nodes (7): InstallKeyVerifier, Base64Url, FileFormats, ParsedFile, SignatureBlock, SignedFile, SignedFileCodec
+Cohesion: 0.28
+Nodes (5): FileFormats, ParsedFile, SignatureBlock, SignedFile, SignedFileCodec
 
 ### Community 79 - "ReliabilityIntelligenceService"
-Cohesion: 0.13
-Nodes (5): DueDate, CompletionDate, RcmFeedbackService, ReliabilityIntelligenceService, Phase7IntelligenceTests
+Cohesion: 0.11
+Nodes (6): DueDate, CompletionDate, RcmFeedbackService, ReliabilityIntelligenceService, Phase7IntelligenceTests, Phase9IntelligenceExtensionTests
 
 ### Community 80 - "AdminRecoveryCodeService.RedeemAsync"
-Cohesion: 0.04
-Nodes (27): RecoveryCodeRules, Controller, RecoveryCodeRedeemRequest, RecoveryCodeRedeemResult, PasswordErrors, RemainingCodes, Status, Succeeded (+19 more)
+Cohesion: 0.05
+Nodes (26): RecoveryCodeRules, Controller, RecoveryCodeRedeemRequest, RecoveryCodeRedeemResult, PasswordErrors, RemainingCodes, Status, Succeeded (+18 more)
 
 ### Community 81 - "PartCatalogueListItemDto"
 Cohesion: 0.02
-Nodes (34): DccCountsRow, DccLetterRow, DccPendingDocRow, DocChoice, DocFileResult, DocRegisterRow, EngDocCountsRow, EngDocRow (+26 more)
+Nodes (33): DccCountsRow, DccLetterRow, DccPendingDocRow, DocChoice, DocFileResult, DocRegisterRow, EngDocCountsRow, EngDocRow (+25 more)
 
-### Community 82 - "LetterDelegationDto"
-Cohesion: 0.13
-Nodes (13): Received, LetterDelegationDto, DelegateName, DelegatePosition, DelegateUserId, DelegatorName, DelegatorUserId, FromDate (+5 more)
+### Community 82 - "PcFormOperations"
+Cohesion: 0.10
+Nodes (6): IPcFormOperations, PcFormAnswer, PcFormChoice, PcFormRow, PcFormOperations, Actor
 
-### Community 83 - "IInstallSigner"
-Cohesion: 0.18
-Nodes (9): CngInstallKeyStore, EcdsaSigner, KeyProtection, PublicKey, FileInstallKeyStore, IInstallKeyStore, IInstallSigner, KeyProtection (+1 more)
+### Community 83 - "LicensingExtensions.AddPemsLicensing"
+Cohesion: 0.07
+Nodes (16): CngInstallKeyStore, EcdsaSigner, KeyProtection, PublicKey, FileInstallKeyStore, IInstallKeyStore, IInstallSigner, KeyProtection (+8 more)
 
-### Community 84 - "INumberingService"
-Cohesion: 0.04
-Nodes (24): IDocumentNumberingService, INumberingService, ITransmittalNumberingService, IVdrDocumentNumberingService, DocumentTypeCode, Code, CreatedDate, DocumentTypeCodeId (+16 more)
+### Community 84 - "DisciplineMatcher.Match"
+Cohesion: 0.10
+Nodes (11): IVdrDocumentNumberingService, VendorDocumentTypologyCode, Category, Code, CreatedDate, Description, IsActive, VendorDocumentTypologyCodeId (+3 more)
 
 ### Community 85 - "Employee"
-Cohesion: 0.03
-Nodes (57): Position, Department, Code, CreatedDate, DepartmentId, Description, IsActive, Name (+49 more)
+Cohesion: 0.05
+Nodes (38): Position, Department, Code, CreatedDate, DepartmentId, Description, IsActive, Name (+30 more)
 
 ### Community 86 - "FakeWorkflowRuntime"
 Cohesion: 0.05
@@ -1615,8 +1632,12 @@ Cohesion: 0.09
 Nodes (20): PermitApprovalAuditRecord, Action, ApprovalStage, AreaScope, AuditCorrelationId, AuthenticationMethod, AuthorizationDecision, BlockingReasonsSummary (+12 more)
 
 ### Community 88 - "HelpStandardReferenceAdminEditDto"
-Cohesion: 0.05
-Nodes (45): HelpStandardReferenceAdminEditDto, ApplicabilityStatus, Code, ContentEn, ContentFa, DisplayOrder, EditionOrYear, EvidencePath (+37 more)
+Cohesion: 0.07
+Nodes (28): HelpStandardReferenceAdminEditDto, ApplicabilityStatus, Code, ContentEn, ContentFa, DisplayOrder, EditionOrYear, EvidencePath (+20 more)
+
+### Community 89 - "ContractCreationAtomicitySqlTests"
+Cohesion: 0.11
+Nodes (3): ContractCreationAtomicitySqlTests, Rig, TestRetryingStrategy
 
 ### Community 91 - "WarehouseIntakeServiceTests.NewAsync"
 Cohesion: 0.13
@@ -1627,44 +1648,40 @@ Cohesion: 0.06
 Nodes (19): WorkflowActionRules, Persian, WorkRequestActor, WorkRequest, WorkRequestStatusHistory, ChangedBy, ChangedById, ChangedDate (+11 more)
 
 ### Community 93 - "ReportChoiceRow"
-Cohesion: 0.01
-Nodes (42): FunctionalLocationPickerItemDto, Code, FunctionalLocationId, PathBreadcrumb, IIntakeOperations, IntakeDetailRow, IntakeQueueRow, IJobPlanOperations (+34 more)
+Cohesion: 0.02
+Nodes (49): IIntakeOperations, IntakeDetailRow, IntakeQueueRow, IIrnReceiptOperations, IrnDispositionRow, IrnOsdRow, IrnReceiptDetailRow, IrnReceiptHistoryRow (+41 more)
 
-### Community 94 - ".Calc"
-Cohesion: 0.08
-Nodes (38): NetDemandCalculator, DemandContribution, DemandLine, DemandOrigin, DemandUnitStatus, Compatible, Incompatible, Unknown (+30 more)
+### Community 94 - "NetDemandResult"
+Cohesion: 0.05
+Nodes (27): DemandCollection, INetDemandCollector, INetDemandService, IUsableStockService, NetDemandCaller, NetDemandReport, NetDemandScope, IncomingSupplyStatus (+19 more)
 
 ### Community 95 - "LetterReferralDto"
 Cohesion: 0.03
-Nodes (69): LetterAttachmentDto, AttachmentId, FileName, FilePath, LetterBulkFailure, LetterId, LetterNumber, Reason (+61 more)
+Nodes (80): LetterAccessOutcome, Forbidden, NotFound, Ok, LetterApprovalStepDto, ApproverName, ApproverUserId, Comment (+72 more)
 
 ### Community 96 - "OrganizationPageService"
 Cohesion: 0.06
-Nodes (28): IOrganizationPageService, OrgAssignmentFormRowDto, EndDate, IsPrimary, StartDate, OrgHierarchyFormRowDto, ParentPositionId, PositionCode (+20 more)
-
-### Community 97 - "CartableDtos.cs"
-Cohesion: 0.06
-Nodes (35): DelegateCandidateDto, Department, EmployeeId, Name, Position, Relation, UserId, LetterContactDto (+27 more)
+Nodes (17): IOrganizationPageService, OrgAssignmentFormRowDto, EndDate, IsPrimary, StartDate, OrgHierarchyFormRowDto, ParentPositionId, PositionCode (+9 more)
 
 ### Community 98 - "VDRCommentDto"
 Cohesion: 0.06
 Nodes (32): VDRCommentDto, ActionStatus, AttachmentFileName, AttachmentFilePath, AttachmentId, Category, ClosedByName, ClosedDate (+24 more)
 
 ### Community 99 - "TechnicalClassMatcherTests"
-Cohesion: 0.13
-Nodes (12): Entry, TechnicalClassMatcher, TechnicalClassRef, TechnicalClassResolution, Candidates, Reason, Resolved, Status (+4 more)
+Cohesion: 0.07
+Nodes (14): Entry, TechnicalClassMatcher, TechnicalClassRef, TechnicalClassResolution, Candidates, Reason, Resolved, Status (+6 more)
 
 ### Community 100 - "GasTest"
 Cohesion: 0.09
 Nodes (20): GasTest, CreatedDate, Equipment, EquipmentId, FunctionalLocation, FunctionalLocationId, GasTestId, InstrumentCalibrationDueDate (+12 more)
 
-### Community 101 - "NavigationVisibilityRowDto"
-Cohesion: 0.09
-Nodes (18): INavigationVisibilityPageService, NavigationNodeRowDto, Label, Node, NavigationOverridesRowDto, Cells, RoleName, NavigationSaveResult (+10 more)
+### Community 101 - "EffectivePermissionRowDto"
+Cohesion: 0.05
+Nodes (38): EffectivePermissionRowDto, ActionName, Allowed, Detail, IsDestructive, ResourceName, RoleName, UserId (+30 more)
 
 ### Community 102 - "UploadGuardTests"
-Cohesion: 0.06
-Nodes (12): FakeScanner, Calls, Enabled, Throws, Verdict, TempDataFactory, Last, UploadGuardTests (+4 more)
+Cohesion: 0.04
+Nodes (21): CommandLineMalwareScanner, Enabled, DefinitionRatchetTests, BaselinePath, Root, Snapshot, RecordingProxy, Calls (+13 more)
 
 ### Community 103 - "TableExtractionRow"
 Cohesion: 0.06
@@ -1672,23 +1689,23 @@ Nodes (33): TableExtractionRow, Batch, CableNo, CreatedDate, DcsTagNo, Descripti
 
 ### Community 104 - "WorkflowStage"
 Cohesion: 0.02
-Nodes (111): EngineeringDocumentWorkflowBackfillService, WorkflowHistoryConfiguration, WorkflowInstanceConfiguration, WorkflowInstanceStageCandidateConfiguration, WorkflowInstanceStageConfiguration, WorkflowStageConfiguration, WorkflowHistory, ActionDate (+103 more)
+Nodes (113): EngineeringDocumentWorkflowBackfillService, WorkflowBindingConfiguration, WorkflowHistoryConfiguration, WorkflowInstanceConfiguration, WorkflowInstanceStageCandidateConfiguration, WorkflowInstanceStageConfiguration, WorkflowStageConfiguration, WorkflowHistory (+105 more)
 
 ### Community 105 - "ManualContractCreationSqlTests"
 Cohesion: 0.10
-Nodes (3): ManualContractCreationSqlTests, MasterConnection, Seed
+Nodes (9): ManualContractCreationSqlTests, MasterConnection, Seed, CommitFaultInterceptor, CommitProbe, FirstReaderAfterCommitFailureHook, KillSessionAtCommitInterceptor, NoRetryStrategy (+1 more)
 
 ### Community 106 - "DocumentRegisterFilter"
 Cohesion: 0.23
 Nodes (8): DocumentRegisterFilter, Disciplines, Page, PageSize, ProjectName, Search, Status, DocumentRegisterQueryTests
 
 ### Community 107 - "OllamaRequest"
-Cohesion: 0.07
-Nodes (24): IOllamaService, OllamaEmbeddingRequest, Model, Prompt, OllamaEmbeddingResponse, Embedding, OllamaRequest, Format (+16 more)
+Cohesion: 0.10
+Nodes (17): OllamaEmbeddingRequest, Model, Prompt, OllamaEmbeddingResponse, Embedding, OllamaRequest, Format, Model (+9 more)
 
-### Community 108 - "DisciplineSeeder.SeedAsync"
-Cohesion: 0.09
-Nodes (13): Description, Discipline, Code, CreatedDate, Description, DisciplineId, ImportAliases, IsActive (+5 more)
+### Community 108 - "Discipline"
+Cohesion: 0.18
+Nodes (9): Discipline, Code, CreatedDate, Description, DisciplineId, IsActive, Name, RowVersion (+1 more)
 
 ### Community 109 - "EmployeeCertification"
 Cohesion: 0.04
@@ -1696,19 +1713,19 @@ Nodes (45): Certification, CertificationId, CreatedDate, Description, Discipline
 
 ### Community 110 - "OrganizationHierarchyService"
 Cohesion: 0.10
-Nodes (7): Label, DirectManagerInfo, IOrganizationHierarchyService, OrganizationAssignmentRequest, OrganizationReadiness, OrgOpResult, OrganizationHierarchyService
+Nodes (12): Label, DirectManagerInfo, IOrganizationHierarchyService, OrganizationAssignmentRequest, OrganizationChartDto, Nodes, RootCount, Warnings (+4 more)
 
 ### Community 111 - "WorkItemListItemDto"
-Cohesion: 0.06
-Nodes (34): WorkItemListItemDto, AssignedByUserId, AssigneeEmployeeId, AssigneeName, CanTransition, CreatedDate, DueDate, Id (+26 more)
+Cohesion: 0.05
+Nodes (38): BacklogDto, BacklogItems, SprintPanels, View, WorkItemListItemDto, AssignedByUserId, AssigneeEmployeeId, AssigneeName (+30 more)
 
-### Community 112 - "RcmFmeaOperations"
-Cohesion: 0.04
-Nodes (31): RCMAnalysisDto, ApprovedAt, ApprovedBy, Decisions, EquipmentClassId, EquipmentClassName, FMEAAnalysisId, PreparedBy (+23 more)
+### Community 112 - "SpikeTests"
+Cohesion: 0.05
+Nodes (21): FieldState, ErrorId, HelpId, IPemsComponentRenderer, PemsAccordionTagHelper, Css, Id, PemsListGroupTagHelper (+13 more)
 
 ### Community 113 - "PemsDateTagHelper"
-Cohesion: 0.09
-Nodes (14): PemsDateTagHelper, Calendar, Css, Disabled, For, Max, Min, Name (+6 more)
+Cohesion: 0.06
+Nodes (24): DateHidden, Disabled, Form, Id, Name, Value, DateOptions, Attributes (+16 more)
 
 ### Community 114 - "BarcodeIdentity"
 Cohesion: 0.08
@@ -1719,24 +1736,20 @@ Cohesion: 0.15
 Nodes (13): coverlet.collector (10.0.1), Microsoft.AspNetCore.Mvc.Testing (10.0.10), Microsoft.EntityFrameworkCore.InMemory (10.0.10), PEMS.Migrations, net10.0, Microsoft.EntityFrameworkCore.Design (10.0.10), Microsoft.NET.Sdk, PEMS.Tests (+5 more)
 
 ### Community 116 - "PartCatalogueFormDto"
-Cohesion: 0.05
-Nodes (41): PartCatalogueFormDto, AssetType, Attributes, ChangesMatchInventory, CommodityGroup1Id, CommodityGroup2Id, CurrencyId, DocumentNo (+33 more)
+Cohesion: 0.02
+Nodes (81): PartCatalogueFormDto, AssetType, Attributes, ChangesMatchInventory, CommodityGroup1Id, CommodityGroup2Id, CurrencyId, DocumentNo (+73 more)
 
 ### Community 117 - "Contract"
-Cohesion: 0.05
-Nodes (33): EngineeringDocumentDefinitions, Contract, ApprovedBy, ApprovedById, ApprovedDate, CompletedDate, ContractNo, ContractValue (+25 more)
+Cohesion: 0.03
+Nodes (52): EngineeringDocumentDefinitions, Contract, ApprovedBy, ApprovedById, ApprovedDate, CompletedDate, ContractNo, ContractValue (+44 more)
 
 ### Community 118 - "ProductionDowntimeServiceTests.SeedBaselineAsync"
 Cohesion: 0.09
 Nodes (19): ProductionDowntimeEventDto, CauseCategory, Description, DurationMinutes, EndTime, EquipmentId, EquipmentTagNumber, ProductionDowntimeEventId (+11 more)
 
 ### Community 119 - "MaterialItemService"
-Cohesion: 0.14
-Nodes (4): MaterialItemId, IMaterialItemService, MaterialItemService, MaterialItemLowStockPaginationLiveDbTests
-
-### Community 120 - "ListRender.Page"
-Cohesion: 0.03
-Nodes (14): DateHidden, Disabled, Form, Id, Name, Value, DateOptions, Attributes (+6 more)
+Cohesion: 0.15
+Nodes (3): IMaterialItemService, MaterialItemService, MaterialItemLowStockPaginationLiveDbTests
 
 ### Community 121 - "EquipmentClassCoverageDto"
 Cohesion: 0.06
@@ -1744,67 +1757,63 @@ Nodes (33): EquipmentClassCoverageDto, Code, DirectActivityCount, DirectFailureM
 
 ### Community 122 - "WorkflowDefinition"
 Cohesion: 0.02
-Nodes (70): ContractWorkflowSeeder, EngineeringDocumentWorkflowSeeder, MOCWorkflowSeeder, PermitApprovalWorkflowSeeder, TechnicalQueryWorkflowSeeder, VdrWorkflowSeeder, WorkOrderReviewWorkflowSeeder, WorkflowBindingConfiguration (+62 more)
+Nodes (81): ContractWorkflowSeeder, EngineeringDocumentWorkflowSeeder, MOCWorkflowSeeder, NcrApprovalWorkflowSeeder, PermitApprovalWorkflowSeeder, TechnicalQueryWorkflowSeeder, VdrWorkflowSeeder, WorkOrderReviewWorkflowSeeder (+73 more)
 
-### Community 123 - "CancellationToken"
+### Community 123 - "IReadOnlyList"
 Cohesion: 0.02
-Nodes (111): DefinitionListQuery, DefinitionGrantRecord, DefinitionGrantRules, IDefinitionGrantStore, IDefinitionAccess, IBuildEntitlementService, IDatabaseUpdateService, ILicencePageService (+103 more)
+Nodes (126): DefinitionListQuery, DefinitionGrantRecord, DefinitionGrantRules, IDefinitionGrantStore, EfDefinitionGrantStore, PermissionDefinitionAccess, NavigationCountService, ComponentCatalogProviderTests (+118 more)
 
 ### Community 124 - "DefinitionService"
 Cohesion: 0.04
-Nodes (43): DefinitionDetail, DefinitionDiffEntry, DefinitionFailure, Concurrency, Conflict, Invalid, None, NotFound (+35 more)
+Nodes (41): DefinitionDetail, DefinitionDiffEntry, DefinitionFailure, Concurrency, Conflict, Invalid, None, NotFound (+33 more)
 
 ### Community 125 - "FMEAItemDto"
-Cohesion: 0.03
-Nodes (80): EquipmentClassRcmFmeaReadinessDto, ApprovedFMEACount, ApprovedRCMCount, Code, DraftFMEACount, DraftRCMCount, EquipmentClassId, EquipmentCount (+72 more)
+Cohesion: 0.02
+Nodes (86): FMEAAnalysisDto, AnalysisDate, ApprovedAt, ApprovedBy, Description, EquipmentClassId, EquipmentClassName, FMEAAnalysisId (+78 more)
 
 ### Community 126 - "StepActionsTests"
 Cohesion: 0.06
-Nodes (42): KeyedAction, AllowedRoles, Key, AllowAll, FakeTransaction, Log, OneAction, Recorder (+34 more)
+Nodes (40): KeyedAction, AllowedRoles, Key, AllowAll, FakeTransaction, Log, OneAction, Recorder (+32 more)
 
-### Community 127 - "DefinitionApiModels.cs"
-Cohesion: 0.12
-Nodes (8): ActionJsonValuesTests, DefinitionsApiControllerTests, ApiControllerBase, DefinitionCreateInput, DefinitionEnvelopeInput, DefinitionResource, DefinitionVersionResource, ActionValues
+### Community 127 - "ShellAccessibilityTests"
+Cohesion: 0.20
+Nodes (3): ActionJsonValuesTests, ShellAccessibilityTests, ActionValues
 
-### Community 128 - "Tag"
-Cohesion: 0.04
-Nodes (39): MaintenanceStrategyType, Code, CreatedDate, Description, DisplayOrder, IsActive, IsSystemDefault, MaintenanceStrategyTypeId (+31 more)
-
-### Community 129 - "MDRImportService"
-Cohesion: 0.10
-Nodes (3): DisciplineMatcher, MDRImportService, ValidationResult
+### Community 128 - "AuthorizationAuditLog"
+Cohesion: 0.11
+Nodes (14): AuthorizationAuditLog, ActionName, AuthorizationAuditLogId, CorrelationId, Decision, IpAddress, Reason, ResourceId (+6 more)
 
 ### Community 130 - "WorkOrderGovernanceTestBase"
 Cohesion: 0.04
-Nodes (18): Labor, IWorkOrderLaborService, IWorkOrderReviewService, CrewId, OvertimeRate, CrewService, WorkOrderLaborService, WorkOrderReviewService (+10 more)
+Nodes (15): IWorkOrderLaborService, CrewId, OvertimeRate, CrewService, WorkOrderLaborService, Phase8AuthorizationGapTests, WorkOrderAuditFixTests, WorkOrderDisciplineScopeTests (+7 more)
 
 ### Community 131 - "AIExtractedTag"
 Cohesion: 0.06
 Nodes (28): AIExtractedTag, Area, Attachment, AttachmentId, Confidence, CreatedDate, CreatedTag, CreatedTagId (+20 more)
 
 ### Community 132 - "TrustedKeySet"
-Cohesion: 0.09
-Nodes (11): Ed25519, TrustedKey, TrustedKeyFile, TrustedKeySet, Keys, KeyFile, VendorKeyInfo, VendorKeyStore (+3 more)
+Cohesion: 0.10
+Nodes (10): TrustedKey, TrustedKeyFile, TrustedKeySet, Keys, KeyFile, VendorKeyInfo, VendorKeyStore, VendorSigner (+2 more)
 
 ### Community 133 - "VDRSubmissionDto"
-Cohesion: 0.06
-Nodes (31): VDRSubmissionDto, AttachmentId, ClientCommentDate, ClientCommentSheetNo, ClientTransmittalId, ClientTransmittalNo, CommentSheetAttachmentId, CommentSheetFileName (+23 more)
+Cohesion: 0.07
+Nodes (28): VDRSubmissionDto, AttachmentId, ClientCommentDate, ClientCommentSheetNo, ClientTransmittalId, ClientTransmittalNo, CommentSheetAttachmentId, CommentSheetFileName (+20 more)
 
 ### Community 135 - "ListPageComponentTests.Run"
-Cohesion: 0.03
-Nodes (77): ListPageComponentTests, IPemsComponentRenderer, PemsListBulkTagHelper, CountText, Name, PemsListChipsTagHelper, ResetHref, PemsListChipTagHelper (+69 more)
+Cohesion: 0.02
+Nodes (83): ListPageComponentTests, PemsListIconTool, PemsListIconTool, Choice, PemsListIconTool, PemsListIconTool, PemsListIconTool, PemsListIconTool (+75 more)
 
-### Community 136 - "TranslatableText.Of"
-Cohesion: 0.03
-Nodes (43): Access, DefinitionActionsTests, GuardedProvider, AllowedRoles, Key, Provider, AllowedRoles, Key (+35 more)
+### Community 136 - "FieldDescriptor"
+Cohesion: 0.04
+Nodes (52): FieldDescriptor, Accept, Columns, Default, DependsArg, DependsOn, DependsSource, HelpText (+44 more)
 
 ### Community 137 - "FailureMode"
-Cohesion: 0.03
-Nodes (82): FailureCause, FailureEffect, FailureMode, FailureCause, Code, CreatedDate, Description, DisplayOrder (+74 more)
+Cohesion: 0.02
+Nodes (84): FailureCause, FailureEffect, FailureMode, FailureCause, Code, CreatedDate, Description, DisplayOrder (+76 more)
 
 ### Community 138 - "RamAnalysisDto"
 Cohesion: 0.04
-Nodes (50): RamAnalysisDto, CalendarWindowHoursConsidered, EquipmentId, FailureRateLambdaPerHour, FailureSampleSize, InherentAvailabilityDataStatus, InherentAvailabilityPercent, MaintainabilityDataStatus (+42 more)
+Nodes (49): RamAnalysisDto, CalendarWindowHoursConsidered, EquipmentId, FailureRateLambdaPerHour, FailureSampleSize, InherentAvailabilityDataStatus, InherentAvailabilityPercent, MaintainabilityDataStatus (+41 more)
 
 ### Community 139 - "time-series-chart-shell.tsx"
 Cohesion: 0.04
@@ -1815,8 +1824,8 @@ Cohesion: 0.07
 Nodes (28): MaterialItemDetailDto, CategoryId, CategoryName, Description, DisciplineId, DisciplineName, IsActive, IsBatchControlled (+20 more)
 
 ### Community 141 - "ShippedStage"
-Cohesion: 0.04
-Nodes (49): ShippedWorkflowCatalog, ShipOutcome, Created, DraftOpen, Unchanged, UpstreamStored, ShippedStage, ApprovalStrategy (+41 more)
+Cohesion: 0.05
+Nodes (30): ShippedWorkflowCatalog, ShipOutcome, Created, DraftOpen, Unchanged, UpstreamStored, ShippedTransition, Action (+22 more)
 
 ### Community 142 - "core.py"
 Cohesion: 0.03
@@ -1826,73 +1835,73 @@ Nodes (36): _contains_phrase(), _domain_keywords(), _exact_match_diagnostic(), _
 Cohesion: 0.11
 Nodes (13): WorkOrderCreateRequest, Description, DueDate, EquipmentId, MaintenancePlanId, Priority, WorkOrderNumber, WorkOrderType (+5 more)
 
-### Community 144 - "ClassIntelligenceProfileDto"
-Cohesion: 0.05
-Nodes (38): ClassIntelligenceProfileDto, ApprovedFMEACount, ApprovedRCMCount, AverageAvailabilityPercent, AverageMTBFHours, AverageMTTRHours, BadActorCount, ClassifiedDirectlyCount (+30 more)
+### Community 144 - "NetDemandCalculatorTests.Calc"
+Cohesion: 0.11
+Nodes (26): DemandContribution, DemandLine, DemandOrigin, DemandSourceType, StoreRequisitionLine, WorkOrderMaterial, DemandUnitStatus, Compatible (+18 more)
 
 ### Community 145 - "InstrumentOperations"
 Cohesion: 0.08
 Nodes (10): IInstrumentOperations, InstrumentAlarmRow, InstrumentCalibrationRow, InstrumentCauseEffectRow, InstrumentControlLoopRow, InstrumentCountsRow, InstrumentHeadRow, InstrumentIoPointRow (+2 more)
 
 ### Community 146 - "DocumentHold"
-Cohesion: 0.06
-Nodes (27): Document, ContractDocument, ClauseReference, Contract, ContractId, DocumentHold, Document, DocumentHoldId (+19 more)
+Cohesion: 0.04
+Nodes (47): Document, ContractDocument, ClauseReference, Contract, ContractId, DocumentRevision, DocumentHold, Document (+39 more)
 
 ### Community 147 - "JobPlanDetailDto"
-Cohesion: 0.07
-Nodes (32): JobPlanDetailDto, EquipmentClassId, EquipmentClassName, EstimatedDurationHours, IsActive, JobPlanId, JobPlanNumber, LOTORequired (+24 more)
+Cohesion: 0.06
+Nodes (33): JobPlanDetailDto, EquipmentClassId, EquipmentClassName, EstimatedDurationHours, IsActive, JobPlanId, JobPlanNumber, LOTORequired (+25 more)
 
 ### Community 148 - "IsolationPointListDto"
-Cohesion: 0.05
-Nodes (36): IsolationPointListDto, DeisolatedByName, DeisolatedDate, EnergyType, EquipmentTagNumber, IsolatedByName, IsolatedDate, IsolationMethod (+28 more)
+Cohesion: 0.08
+Nodes (25): IsolationPointListDto, DeisolatedByName, DeisolatedDate, EnergyType, EquipmentTagNumber, IsolatedByName, IsolatedDate, IsolationMethod (+17 more)
 
 ### Community 149 - "ExecutiveKpiDashboardDto"
-Cohesion: 0.10
-Nodes (22): ExecutiveKpiDashboardDto, EquipmentByStatus, GeneratedAt, Tiles, To, TopEquipmentByCost, KpiNamedCountDto, Count (+14 more)
+Cohesion: 0.07
+Nodes (32): ExecutiveKpiDashboardDto, EquipmentByStatus, GeneratedAt, Tiles, To, TopEquipmentByCost, KpiNamedCountDto, Count (+24 more)
 
 ### Community 151 - "ProductionOrderDto"
-Cohesion: 0.05
-Nodes (37): ProductionOrderDto, ActualFinishDate, ActualStartDate, CancellationReason, CreatedBy, CreatedDate, EquipmentId, EquipmentTagNumber (+29 more)
+Cohesion: 0.07
+Nodes (27): ProductionOrderDto, ActualFinishDate, ActualStartDate, CancellationReason, CreatedBy, CreatedDate, EquipmentId, EquipmentTagNumber (+19 more)
 
 ### Community 152 - "ReliabilityDataQualityDto"
 Cohesion: 0.07
 Nodes (26): ReliabilityDataQualityDto, CompletedOrClosedWorkOrders, CriticalityCoveragePercent, EquipmentReliabilityCoveragePercent, EquipmentWithCriticality, EquipmentWithFailureHistory, EquipmentWithMaintenancePlan, EquipmentWithMaintenanceStrategy (+18 more)
 
-### Community 154 - "PermitDetailDto"
-Cohesion: 0.06
-Nodes (32): PermitDetailDto, CancellationReason, ClosedDate, CreatedDate, Description, EquipmentId, EquipmentTagNumber, FunctionalLocationBreadcrumb (+24 more)
+### Community 154 - "DefinitionApiModels.cs"
+Cohesion: 0.10
+Nodes (20): DefinitionsApiControllerTests, CreateDraftInput, DefinitionCreateInput, DefinitionDiffEntryResource, DefinitionDraftInput, DefinitionEnvelopeInput, DefinitionImportResource, DefinitionPackageItemResource (+12 more)
 
 ### Community 155 - "FtpUploadService.UploadAsync"
 Cohesion: 0.18
 Nodes (4): IFtpUploadService, IsConfigured, FtpUploadService, IsConfigured
 
-### Community 156 - "PartCatalogueListItemDto"
+### Community 156 - "EquipmentClassRcmFmeaReadinessDto"
 Cohesion: 0.05
-Nodes (40): PartCatalogueListFilter, FromDate, Page, PageSize, RequestType, Search, SectionId, Status (+32 more)
+Nodes (36): EquipmentClassRcmFmeaReadinessDto, ApprovedFMEACount, ApprovedRCMCount, Code, DraftFMEACount, DraftRCMCount, EquipmentClassId, EquipmentCount (+28 more)
 
 ### Community 157 - "NotificationLifecycleTests"
 Cohesion: 0.04
-Nodes (23): IShellOperations, ShellRedirect, FakeCaller, ConnectionAborted, ConnectionId, Features, Items, User (+15 more)
+Nodes (21): IShellOperations, ShellRedirect, FakeCaller, ConnectionAborted, ConnectionId, Features, Items, User (+13 more)
 
 ### Community 158 - "BarcodeIdentityDto"
 Cohesion: 0.09
-Nodes (21): BarcodeIdentityDto, BarcodeIdentityId, Code, CreatedByName, CreatedDate, DisableReason, LastPrintedDate, PrintCount (+13 more)
+Nodes (16): BarcodeIdentityDto, BarcodeIdentityId, Code, CreatedByName, CreatedDate, DisableReason, LastPrintedDate, PrintCount (+8 more)
 
 ### Community 159 - "AssetDetailDto"
-Cohesion: 0.04
-Nodes (50): AssetDetailDto, AssetNumber, CommissioningDate, CriticalityClass, Description, EquipmentId, EquipmentName, EquipmentTagNumber (+42 more)
+Cohesion: 0.05
+Nodes (41): AssetDetailDto, AssetNumber, CommissioningDate, CriticalityClass, Description, EquipmentId, EquipmentName, EquipmentTagNumber (+33 more)
 
 ### Community 160 - "MrsImportRowDto"
 Cohesion: 0.04
 Nodes (47): MrsImportBatchDetailDto, Batch, Rows, MrsImportBatchSummaryDto, ApprovedCount, DuplicateCount, ImportDate, InvalidCount (+39 more)
 
-### Community 161 - "UserAdminPageService"
-Cohesion: 0.04
-Nodes (51): IUserAdminPageService, UserAuditRowDto, ActionName, Decision, Reason, ResourceId, ResourceName, Timestamp (+43 more)
+### Community 161 - "UserSummaryRowDto"
+Cohesion: 0.08
+Nodes (23): UserRowDto, Email, FullName, Id, IsActive, IsAdmin, LastLoginDate, LockedOut (+15 more)
 
 ### Community 162 - "MaintenanceStrategy"
-Cohesion: 0.03
-Nodes (56): EquipmentClass, MaintenanceStrategy, AlarmThreshold, ApprovedAt, ApprovedBy, ApprovedByEmployeeId, Assignments, AuthorEmployeeId (+48 more)
+Cohesion: 0.04
+Nodes (53): MaintenanceStrategy, AlarmThreshold, ApprovedAt, ApprovedBy, ApprovedByEmployeeId, Assignments, AuthorEmployeeId, CbmParameter (+45 more)
 
 ### Community 163 - "IsolationPoint"
 Cohesion: 0.06
@@ -1904,23 +1913,27 @@ Nodes (10): Categories, Domains, ModuleGrant, RoleCatalog, RoleDefinition, Resou
 
 ### Community 166 - "ComponentManifestCatalog"
 Cohesion: 0.03
-Nodes (54): DynamicComponent, ActionButtonOptions, Action, Antiforgery, Confirm, Css, Icon, Label (+46 more)
+Nodes (47): DynamicComponent, ActionButtonOptions, Action, Antiforgery, Confirm, Css, Icon, Label (+39 more)
 
-### Community 167 - "OverlayComponentsTests"
-Cohesion: 0.03
-Nodes (111): AlertOptions, Attributes, CopyLabel, CssClass, DismissLabel, Message, Skin, Title (+103 more)
-
-### Community 168 - "IrnReceiptOperations"
-Cohesion: 0.09
-Nodes (8): IIrnReceiptOperations, IrnDispositionRow, IrnOsdRow, IrnReceiptDetailRow, IrnReceiptHistoryRow, IrnReceiptLineRow, IrnReceiptRow, IrnReceiptOperations
+### Community 168 - "LetterReminder"
+Cohesion: 0.06
+Nodes (24): LetterReminderDto, IsDone, IsDue, LetterId, LetterNumber, LetterReminderId, Note, RemindAt (+16 more)
 
 ### Community 169 - "useChartStable"
 Cohesion: 0.06
 Nodes (70): Area(), AreaProps, AreaGradientDefs(), AreaGradientDefsProps, useAreaLoadingPulseState(), AreaLabelBox, evenlySpacedLabelIndices(), layoutAreaValueLabels() (+62 more)
 
+### Community 170 - "WorkflowStageEditModel"
+Cohesion: 0.14
+Nodes (15): WorkflowStageEditModel, ApprovalStrategy, BusinessStatus, Description, IsMandatory, MinimumApprovalCount, Name, NameFa (+7 more)
+
 ### Community 171 - "FMEAItem"
 Cohesion: 0.02
-Nodes (112): MaintenanceStrategyType, FunctionalFailure, FMEAAnalysis, AnalysisDate, ApprovedAt, ApprovedBy, CreatedDate, Description (+104 more)
+Nodes (114): EquipmentClass, MaintenanceStrategyType, FunctionalFailure, FMEAAnalysis, AnalysisDate, ApprovedAt, ApprovedBy, CreatedDate (+106 more)
+
+### Community 172 - ".NewAsync"
+Cohesion: 0.11
+Nodes (15): NetDemandCalculator, ExcludedDemand, NetDemandInput, NetDemandIssue, IsBlocking, Perms, Svc, Env (+7 more)
 
 ### Community 173 - "InspectionListItemDto"
 Cohesion: 0.05
@@ -1932,47 +1945,51 @@ Nodes (88): fetchDashboard(), App(), BUCKET_COLOR, C, CATEGORICAL, SEVERITY_COLO
 
 ### Community 176 - "TranslatableText.Of"
 Cohesion: 0.05
-Nodes (46): ConstraintCodes, FieldConstraints, Advisory, Max, MaxDate, MaxItems, MaxLength, Min (+38 more)
+Nodes (47): ConstraintCodes, FieldConstraints, Advisory, Max, MaxDate, MaxItems, MaxLength, Min (+39 more)
 
 ### Community 177 - "NetDemandCollectorTests"
-Cohesion: 0.19
-Nodes (3): Env, Collector, NetDemandCollectorTests
+Cohesion: 0.18
+Nodes (4): Env, Collector, Db, NetDemandCollectorTests
 
-### Community 178 - "ProcurementPackage"
-Cohesion: 0.06
-Nodes (31): ProcurementApproval, ApprovalDate, ApproverName, Comment, Decision, ProcurementApprovalId, ProcurementPackage, ProcurementPackageId (+23 more)
+### Community 178 - "ProcurementCommunication"
+Cohesion: 0.03
+Nodes (57): ProcurementPackage, MaterialRequisitionItem, IsCatalogued, ItemDescription, MaterialItem, MaterialItemId, MR, MRId (+49 more)
 
 ### Community 179 - "PartCatalogueReportService.GetReportAsync"
 Cohesion: 0.03
-Nodes (62): PartCatalogueReportDto, Activity, Employees, Equipment, EquipmentOptions, Filter, PeriodEnd, PeriodStart (+54 more)
+Nodes (66): PartCatalogueReportDto, Activity, Employees, Equipment, EquipmentOptions, Filter, PeriodEnd, PeriodStart (+58 more)
 
 ### Community 180 - ".SeedAsync"
-Cohesion: 0.15
+Cohesion: 0.13
 Nodes (10): RcmPlanAndSchedulingTests, Seed, RcmEnv, Assignments, Commands, Ctx, Permissions, Queries (+2 more)
 
 ### Community 182 - "LicenseManager"
-Cohesion: 0.06
-Nodes (25): LicenceArchive, EvaluationInput, EvaluationSettings, LicenseEvaluator, LicenseStatus, NotEnforced, WritesAllowed, LicenseVerifier (+17 more)
+Cohesion: 0.07
+Nodes (21): LicenceArchive, EvaluationInput, EvaluationSettings, LicenseEvaluator, VerificationContext, FingerprintCollector, CheckReason, OnDemand (+13 more)
 
 ### Community 183 - "GasTestStatusHistory"
-Cohesion: 0.10
-Nodes (12): IGasTestService, GasTestStatusHistory, ChangedBy, ChangedById, ChangedDate, FromStatus, GasTest, GasTestId (+4 more)
+Cohesion: 0.11
+Nodes (11): GasTestStatusHistory, ChangedBy, ChangedById, ChangedDate, FromStatus, GasTest, GasTestId, GasTestStatusHistoryId (+3 more)
 
 ### Community 184 - "StorageProvider"
 Cohesion: 0.07
 Nodes (25): StorageProvider, AllowDelete, AllowRead, AllowWrite, BaseUrl, Code, CreatedDate, EncryptedPassword (+17 more)
 
 ### Community 185 - "IActionResult"
-Cohesion: 0.11
-Nodes (17): CreateDraftInput, DefinitionDiffEntryResource, DefinitionDraftInput, DefinitionImportResource, DefinitionPackageItemResource, DefinitionPackageResource, DefinitionReferencesResource, DefinitionTargetResource (+9 more)
+Cohesion: 0.09
+Nodes (12): ProbeController, SpikeController, RowCount, SpikeModel, Active, Attachment, Due, Name (+4 more)
 
 ### Community 186 - "RepresentativeDataFiller"
 Cohesion: 0.21
 Nodes (4): Column, ForeignKey, RepresentativeDataFiller, Result
 
-### Community 187 - "LetterTemplateDto"
-Cohesion: 0.09
-Nodes (13): LetterTemplatePlaceholders, All, LetterTemplateDto, Body, ConfidentialityLevel, IsActive, LetterTemplateId, LetterType (+5 more)
+### Community 187 - "ExpressionException"
+Cohesion: 0.06
+Nodes (36): ArrayLit, Binary, Call, CompiledExpression, Roots, Source, Eval, ExpressionCompiler (+28 more)
+
+### Community 188 - ".CreateAsync"
+Cohesion: 0.11
+Nodes (12): ContractApprovalAuthorityRule, ContractApprovalAuthorityRuleId, CreatedDate, CriticalityClass, Description, IsActive, MaxValue, MinValue (+4 more)
 
 ### Community 190 - "DocumentComment"
 Cohesion: 0.06
@@ -1983,112 +2000,108 @@ Cohesion: 0.07
 Nodes (24): ConditionReadingImportBatch, ConditionReadingImportBatchId, FileName, ImportDate, ImportedBy, ImportedById, Rows, Status (+16 more)
 
 ### Community 192 - "DateTime"
-Cohesion: 0.01
-Nodes (40): CalendarWorkRow, ICalendarOperations, ContractCreateStep, ContractDocumentRow, ContractHeadRow, ContractItpRow, ContractMeetingRow, ContractNtpRow (+32 more)
+Cohesion: 0.02
+Nodes (39): CalendarWorkRow, ICalendarOperations, ContractCreateStep, ContractDocumentRow, ContractHeadRow, ContractItpRow, ContractMeetingRow, ContractNtpRow (+31 more)
 
 ### Community 193 - "Project"
 Cohesion: 0.06
-Nodes (20): IProjectService, Project, ClientName, CreatedDate, EndDate, IsActive, JobNumber, Location (+12 more)
+Nodes (21): IProjectService, VdrItemEditInput, Project, ClientName, CreatedDate, EndDate, IsActive, JobNumber (+13 more)
 
 ### Community 194 - "PartCatalogueDetailsDto"
 Cohesion: 0.02
-Nodes (105): IPartCatalogueReportService, PartCatalogueApprovalView, Action, ActionDate, ActorName, Comment, StepKey, ToStatus (+97 more)
+Nodes (109): IPartCatalogueReportService, PartCatalogueApprovalView, Action, ActionDate, ActorName, Comment, StepKey, ToStatus (+101 more)
 
 ### Community 195 - "EquipmentIntelligenceProfileDto"
-Cohesion: 0.05
-Nodes (36): EquipmentIntelligenceProfileDto, ActiveMaintenancePlanCount, ActiveStrategyCount, AnyLinkedJobPlanRequiresLOTO, AnyLinkedJobPlanRequiresPermit, AvailabilityPercent, ConditionMonitoringStatus, CorrectiveWorkOrderCount (+28 more)
+Cohesion: 0.03
+Nodes (55): EquipmentIntelligenceProfileDto, ActiveMaintenancePlanCount, ActiveStrategyCount, AnyLinkedJobPlanRequiresLOTO, AnyLinkedJobPlanRequiresPermit, AvailabilityPercent, ConditionMonitoringStatus, CorrectiveWorkOrderCount (+47 more)
 
 ### Community 196 - "FunctionalLocation"
 Cohesion: 0.12
 Nodes (13): FunctionalLocation, Area, Children, Code, CreatedDate, Description, FunctionalLocationId, IsActive (+5 more)
 
-### Community 197 - "MaintenanceEffectivenessDto"
-Cohesion: 0.03
-Nodes (62): CriticalityFailureMaintenanceRowDto, CriticalityClass, DistinctEquipmentClassCount, EquipmentClassesWithApprovedRcmCount, EquipmentCount, FailureCount, Findings, PmCompliancePercent (+54 more)
+### Community 197 - "FakeCurrentUserService"
+Cohesion: 0.11
+Nodes (10): CriticalityAssessmentControllerAuthorizationTests, KeyLocalizer, TaskControllerAuthorizationTests, EquipmentCriticalityGridPaginationTests, FakeCurrentUserService, FullName, IsAuthenticated, Roles (+2 more)
 
 ### Community 198 - "pems-baseline.js"
 Cohesion: 0.08
 Nodes (28): apiErrorRate, ensureLogin(), loginFailures, options, tokenOf(), VUS, ADMIN_VUS, auditLogSession() (+20 more)
 
 ### Community 199 - "WarehouseIntakeService"
-Cohesion: 0.12
-Nodes (10): DirectPurchaseDemandDto, IWarehouseIntakeService, WarehouseIntakeActor, WarehouseIntakeDto, IsOpen, WarehouseIntakeLineDto, WarehouseIntakeRequisitionRef, WarehouseIntakeResult (+2 more)
+Cohesion: 0.15
+Nodes (9): DirectPurchaseDemandDto, IWarehouseIntakeService, WarehouseIntakeActor, WarehouseIntakeDto, IsOpen, WarehouseIntakeLineDto, WarehouseIntakeRequisitionRef, WarehouseIntakeResult (+1 more)
 
-### Community 200 - "NetDemandScope"
-Cohesion: 0.06
-Nodes (18): DemandCollection, INetDemandCollector, INetDemandService, IUsableStockService, NetDemandCaller, NetDemandReport, NetDemandScope, MaterialRow (+10 more)
+### Community 200 - "GateHost.InitAsync"
+Cohesion: 0.12
+Nodes (6): MaterialInfo, StockRow, UsableStockService, WarehouseInfo, HeaderAuthHandler, HeaderAuthHandler
 
 ### Community 201 - "ContractService"
-Cohesion: 0.07
-Nodes (18): ContractCreateResult, ContractCreatorEventStatus, AlreadyRecorded, ContractNotFound, CreatorUnidentified, NotApplicable, NotRecorded, OutcomeUnknown (+10 more)
+Cohesion: 0.06
+Nodes (20): ContractCreateResult, ContractCreatorEventStatus, AlreadyRecorded, ContractNotFound, CreatorUnidentified, NotApplicable, NotRecorded, OutcomeUnknown (+12 more)
 
-### Community 202 - "Letter"
-Cohesion: 0.11
-Nodes (11): Letter, LetterStar, ApplicationUserId, CreatedDate, Letter, LetterId, LetterStarId, LetterConfiguration (+3 more)
+### Community 202 - "ConditionMonitoringPoint"
+Cohesion: 0.06
+Nodes (30): ConditionMonitoringPoint, AlarmThresholdHigh, AlarmThresholdLow, ConditionMonitoringPointId, CreatedDate, Description, Equipment, EquipmentId (+22 more)
 
 ### Community 205 - "MaterialStockService"
-Cohesion: 0.09
-Nodes (8): IMaterialStockService, InventoryTransactionService, MaterialStockService, StockRowLookup, IsAmbiguous, StockRowResolver, FakeNumberingService, InventoryBatchTraceabilityTests
+Cohesion: 0.07
+Nodes (20): BatchInventoryBalanceRowDto, Balance, BatchNumber, MaterialCode, MaterialItemId, ProductionBatchId, QualityStatus, StorageLocationCode (+12 more)
 
 ### Community 206 - "PartCatalogueRulesAndRoutingTests"
-Cohesion: 0.05
-Nodes (13): PEMS.Web.Routing, PartCatalogueRoutingPlanner, PlannedStep, RoutingContext, RoutingResult, Errors, IsValid, Steps (+5 more)
+Cohesion: 0.04
+Nodes (16): PEMS.Web.Routing, PartCatalogueRoutingPlanner, PlannedStep, RoutingContext, RoutingResult, Errors, IsValid, Steps (+8 more)
 
 ### Community 207 - "LetterTestWorld.NewContext"
 Cohesion: 0.16
 Nodes (3): ILetterNumberingService, LetterNumberingService, LetterNumberingTests
 
 ### Community 208 - "ReplenishmentRecommendationService"
-Cohesion: 0.04
-Nodes (66): IReplenishmentRecommendationService, ReplenishmentActor, ReplenishmentCommandResult, ReplenishmentDetails, BlockingIssueCodes, ClosedReason, CoveredByReservations, DemandLastChangedAt (+58 more)
+Cohesion: 0.03
+Nodes (68): IReplenishmentRecommendationService, ReplenishmentActor, ReplenishmentCommandResult, ReplenishmentDetails, BlockingIssueCodes, ClosedReason, CoveredByReservations, DemandLastChangedAt (+60 more)
 
 ### Community 209 - "InspectionRecord"
-Cohesion: 0.09
-Nodes (20): ITPLineItem, AcceptanceCriteria, Activity, CreatedDate, InspectionCategory, InspectionTestPlan, InspectionTestPlanId, IsActive (+12 more)
+Cohesion: 0.04
+Nodes (42): InspectionRecord, Condition, CreatedDate, Description, Equipment, EquipmentId, InspectionDate, InspectionRecordId (+34 more)
 
 ### Community 210 - "plan_sync.py"
 Cohesion: 0.08
 Nodes (40): check(), clean(), cmd_new(), cmd_pull(), cmd_push(), cmd_reconcile(), cmd_report(), cmd_set() (+32 more)
 
-### Community 211 - "ExecutiveDashboardRequest"
-Cohesion: 0.05
-Nodes (47): DashboardAttentionDto, Count, Key, Module, Severity, DashboardCountDto, Label, Value (+39 more)
+### Community 211 - "ExecutiveDashboardDto"
+Cohesion: 0.06
+Nodes (31): DashboardAttentionDto, Count, Key, Module, Severity, DashboardProjectOptionDto, Code, Documents (+23 more)
 
 ### Community 212 - "AccessControlRequest"
 Cohesion: 0.09
-Nodes (23): AccessControlRequest, ActionName, Context, IpAddress, ResourceId, ResourceName, UserId, RoleAssignment (+15 more)
+Nodes (24): AccessControlRequest, ActionName, Context, IpAddress, ResourceId, ResourceName, UserId, RoleAssignment (+16 more)
 
 ### Community 213 - "CmmsOperationsDashboardDto"
-Cohesion: 0.05
-Nodes (36): CmmsOperationsDashboardDto, GeneratedAt, MaintenanceTypeBreakdown, PmCompliance, WorkOrderAssigned, WorkOrderCancelled, WorkOrderClosed, WorkOrderCompleted (+28 more)
+Cohesion: 0.03
+Nodes (64): CriticalityFailureMaintenanceRowDto, CriticalityClass, DistinctEquipmentClassCount, EquipmentClassesWithApprovedRcmCount, EquipmentCount, FailureCount, Findings, PmCompliancePercent (+56 more)
 
 ### Community 214 - "FormDefinition"
 Cohesion: 0.03
-Nodes (79): PipelineBudgets, AuthorizeMs, EvaluateMs, HydrateMs, RenderMs, ResolveMs, PipelineDiagnostics, FormEngineTests (+71 more)
+Nodes (70): FormEngineTests, FormLinksTests, Rules, FieldRule, Expression, Field, Message, FormAutoSave (+62 more)
 
 ### Community 215 - "EquipmentMaintenanceIntelligenceDto"
 Cohesion: 0.06
 Nodes (39): EquipmentMaintenanceIntelligenceDto, ApplicableActivities, ApplicableFailureModes, ApplicableStandardReferences, CandidateJobPlans, CandidatePMTemplates, ClassificationConfidence, ClassificationSource (+31 more)
 
-### Community 216 - "PemsInputBindingTests.PostTypedAsync"
-Cohesion: 0.18
-Nodes (4): SpikeHost, Client, Services, PemsInputBindingTests
-
 ### Community 217 - "StateComponentsTests"
-Cohesion: 0.14
-Nodes (16): EmptyStateOptions, Action, Description, Icon, Title, ErrorStateOptions, Action, Description (+8 more)
+Cohesion: 0.13
+Nodes (17): EmptyStateOptions, Action, Description, Icon, Title, ErrorStateOptions, Action, Description (+9 more)
 
 ### Community 218 - "NetDemandServiceTests.NewAsync"
-Cohesion: 0.19
-Nodes (6): Env, Db, Svc, FakePermissions, Grants, NetDemandServiceTests
+Cohesion: 0.20
+Nodes (5): Env, Db, FakePermissions, Grants, NetDemandServiceTests
 
 ### Community 219 - "pems-expr.js"
-Cohesion: 0.05
-Nodes (69): collect(), compile(), equal(), evaluate(), bin(), call(), ev(), step() (+61 more)
+Cohesion: 0.19
+Nodes (27): collect(), compile(), equal(), evaluate(), bin(), call(), ev(), step() (+19 more)
 
 ### Community 220 - "FailureRecord"
 Cohesion: 0.08
-Nodes (25): IReliabilityService, FailureRecord, CorrectiveAction, CreatedDate, Description, DowntimeHours, Equipment, EquipmentId (+17 more)
+Nodes (24): FailureRecord, CorrectiveAction, CreatedDate, Description, DowntimeHours, Equipment, EquipmentId, FailureCauseId (+16 more)
 
 ### Community 221 - "PcExistingPartHit"
 Cohesion: 0.09
@@ -2099,31 +2112,35 @@ Cohesion: 0.06
 Nodes (48): FunnelChart(), FunnelChartProps, FunnelGradientStop, FunnelStage, HSegment(), hSegmentPath(), SegmentLabel(), VSegment() (+40 more)
 
 ### Community 223 - "Ledger"
-Cohesion: 0.12
-Nodes (7): AuditRow, CustomerRow, Ledger, LedgerRow, Witness, LicenseIssuer, RequestValidator
+Cohesion: 0.10
+Nodes (11): Ok, LicenseTypes, Q, AuditRow, CustomerRow, Ledger, LedgerRow, Witness (+3 more)
 
 ### Community 224 - "PartCatalogueReportServiceTests"
 Cohesion: 0.17
 Nodes (6): Env, Db, Svc, FakeActions, KeyLocalizer, PartCatalogueReportServiceTests
 
 ### Community 225 - "PemsWorkflowReferenceCatalog"
-Cohesion: 0.07
-Nodes (16): AccessControlWorkflowAuthorizationHook, WorkOrderAuthorizationHook, FakeAuthHook, Calls, GrantedPermissions, FakeCatalog, Employees, Permissions (+8 more)
+Cohesion: 0.04
+Nodes (31): EffectivePermissionDto, ActionName, Allowed, Detail, IsDestructive, PermissionName, ResourceName, SoDExposureDto (+23 more)
 
 ### Community 226 - "EngineeringDocumentRepository"
-Cohesion: 0.09
-Nodes (4): DataGridPageSize, EngineeringDocumentRepository, DataGridPageSizeTests, EngineeringRevisionQualityPerformanceTests
+Cohesion: 0.06
+Nodes (21): EngineeringDocumentListFilter, Area, DisciplineId, MinRevisionCount, Page, PageSize, ProjectId, Search (+13 more)
 
-### Community 227 - "TaskManagerService"
-Cohesion: 0.11
-Nodes (3): TaskManagerService, TaskManagerViewRenderTests, World
+### Community 227 - "CmmsOperationsDashboardDto"
+Cohesion: 0.05
+Nodes (36): CmmsOperationsDashboardDto, GeneratedAt, MaintenanceTypeBreakdown, PmCompliance, WorkOrderAssigned, WorkOrderCancelled, WorkOrderClosed, WorkOrderCompleted (+28 more)
 
 ### Community 228 - "EquipmentFunctionalLocationAssignmentBatchSummaryDto"
+Cohesion: 0.07
+Nodes (22): EquipmentFunctionalLocationAssignmentBatchDto, Rows, EquipmentFunctionalLocationAssignmentBatchSummaryDto, AlreadyAssignedCount, ConflictCount, EquipmentFunctionalLocationAssignmentBatchId, ExactCount, FileName (+14 more)
+
+### Community 229 - "VDRService"
 Cohesion: 0.09
-Nodes (14): EquipmentFunctionalLocationAssignmentBatchSummaryDto, AlreadyAssignedCount, ConflictCount, EquipmentFunctionalLocationAssignmentBatchId, ExactCount, FileName, ImportDate, ImportedByName (+6 more)
+Nodes (10): VdrActionResult, VDRService, VDRPagedListTests, FakeUser, FullName, IsAuthenticated, Roles, UserId (+2 more)
 
 ### Community 230 - "RcmReviewRecommendationDto"
-Cohesion: 0.07
+Cohesion: 0.06
 Nodes (25): GenerateEvidenceResultDto, GeneratedForTagNumbers, RecommendationsGenerated, StrategiesEvaluated, StrategiesSkippedAlreadyPending, RcmReviewRecommendationDto, EquipmentId, EquipmentTagNumber (+17 more)
 
 ### Community 231 - "CorrespondenceReportDto"
@@ -2132,11 +2149,15 @@ Nodes (21): CorrespondenceReportDto, AvgReferralCompletionDays, ByDiscipline, By
 
 ### Community 232 - "RelationshipExplorationDto"
 Cohesion: 0.07
-Nodes (28): TargetId, RelationshipExplorationDto, Bids, ContractNTPs, Contracts, Documents, Equipment, InspectionTestPlans (+20 more)
+Nodes (28): TargetType, RelationshipExplorationDto, Bids, ContractNTPs, Contracts, Documents, Equipment, InspectionTestPlans (+20 more)
 
-### Community 233 - "EngineeringDocument"
-Cohesion: 0.06
-Nodes (32): EngineeringDocument, ApprovedBy, ApprovedByEmployee, ApprovedById, ApprovedDate, Attachments, CheckedBy, CheckedByEmployee (+24 more)
+### Community 233 - "EngineeringDocumentService"
+Cohesion: 0.07
+Nodes (15): DocumentRegisterFilterOptionsDto, Disciplines, Projects, Statuses, EngineeringDocumentSummaryCountsDto, Approved, Frozen, Overdue (+7 more)
+
+### Community 234 - "TaskManagerSqlTests.SeedAsync"
+Cohesion: 0.10
+Nodes (18): WorkItemUpdateInput, Description, DueDate, Id, ParentId, Priority, RowVersion, StartDate (+10 more)
 
 ### Community 235 - "SimopsConflictListDto"
 Cohesion: 0.11
@@ -2147,28 +2168,28 @@ Cohesion: 0.04
 Nodes (29): ansi_ljust(), _contrast_ratio(), _derive_dark_palette(), _detect_page_type(), _filter_anti_patterns_for_mode(), format_ascii_box(), format_markdown(), format_master_md() (+21 more)
 
 ### Community 237 - "Task"
-Cohesion: 0.13
-Nodes (6): WorkRequestPolicyOptions, EnforceSegregationOfDuties, FakeNumbering, RecordingNotifications, Sent, WorkRequestAuditFixTests
+Cohesion: 0.07
+Nodes (23): WorkRequestPolicyOptions, EnforceSegregationOfDuties, WorkRequestCreateRequest, AssetId, Description, EquipmentId, FailureEffect, FailureModeId (+15 more)
 
 ### Community 238 - "DashboardViewModel"
 Cohesion: 0.06
 Nodes (29): DashboardViewModel, ActiveContractsCount, AIAlertsCount, DocumentsByStatus, DocumentsCount, EquipmentCount, KpiCards, ModulesPending (+21 more)
 
-### Community 239 - "PurchaseOrderLine"
-Cohesion: 0.06
-Nodes (33): PurchaseOrder, PurchaseOrderLine, BidId, CommodityGroup, CommodityGroupId, Description, FreeTextReason, InspectionReleasedAt (+25 more)
+### Community 239 - "WorkImportOperations"
+Cohesion: 0.10
+Nodes (5): ConditionReadingImportRowItem, IWorkImportOperations, MaintenanceHistoryImportRowItem, WorkImportBatchRow, WorkImportOperations
 
 ### Community 240 - "InstrumentPassportSummaryDto"
-Cohesion: 0.07
-Nodes (26): Asset, AssetId, AssetNumber, CommissioningDate, CreatedDate, Description, Equipment, EquipmentId (+18 more)
+Cohesion: 0.06
+Nodes (28): Equipment, Asset, AssetId, AssetNumber, CommissioningDate, CreatedDate, Description, Equipment (+20 more)
 
 ### Community 242 - "DocumentIntelligenceDetailDto"
 Cohesion: 0.05
 Nodes (44): AIDocumentClassificationDto, AIDocumentClassificationId, AttachmentId, ConfidenceScore, DocumentId, PredictedDisciplineCode, PredictedDocumentType, PredictedIssuePurpose (+36 more)
 
-### Community 243 - "PurchaseOrderApprovalServiceTests.NewAsync"
-Cohesion: 0.15
-Nodes (9): PoAuthorityRuleInput, PoLineInput, Env, Db, Orders, Perms, Runtime, Service (+1 more)
+### Community 243 - "PagedResult"
+Cohesion: 0.07
+Nodes (21): MaintenanceBacklogItemDto, AgeDays, AssignedEmployeeName, AssignedTeamName, CreatedDate, DueDate, EquipmentDescription, EquipmentTagNumber (+13 more)
 
 ### Community 244 - "Letter"
 Cohesion: 0.03
@@ -2183,80 +2204,80 @@ Cohesion: 0.08
 Nodes (25): PredictiveMaintenanceModel, Algorithm, CreatedDate, Description, IsActive, PredictiveMaintenanceModelId, Results, TargetName (+17 more)
 
 ### Community 247 - "CriticalityAssessmentOperations"
-Cohesion: 0.16
+Cohesion: 0.10
 Nodes (6): CriticalityAssessmentDashboardRow, CriticalityAssessmentEvidenceRow, CriticalityAssessmentHeadRow, CriticalityAssessmentQueueRow, ICriticalityAssessmentOperations, CriticalityAssessmentOperations
 
 ### Community 248 - "OperationFile"
-Cohesion: 0.05
-Nodes (17): OperationFile, DocImportBatchRow, DocImportChoice, DocImportHeadRow, IDocImportPagesOperations, MdrImportRow, VdrImportRow, IDocumentFileOperations (+9 more)
-
-### Community 249 - "WorkflowConditionEvaluator"
-Cohesion: 0.13
-Nodes (4): WorkflowConditionEvaluatorTests, Clause, WorkflowConditionEvaluator, SupportedFields
+Cohesion: 0.04
+Nodes (22): OperationFile, DccChoice, DccIncomingAnswer, IDccIncomingOperations, IDocumentCommentService, IDocumentFileOperations, IDocumentUploadOperations, IEquipmentTagScanOperations (+14 more)
 
 ### Community 250 - "WorkOrderDetailsOperations"
-Cohesion: 0.06
-Nodes (18): IWorkOrderDetailsOperations, WorkOrderActionRow, WorkOrderChoiceRow, WorkOrderCrewRow, WorkOrderFindingRow, WorkOrderHeadRow, WorkOrderIntakeRow, WorkOrderLaborRow (+10 more)
+Cohesion: 0.05
+Nodes (21): ILetterPdfOperations, LetterPdfRow, IWorkOrderDetailsOperations, WorkOrderActionRow, WorkOrderChoiceRow, WorkOrderCrewRow, WorkOrderFindingRow, WorkOrderHeadRow (+13 more)
 
 ### Community 251 - "OrganizationResolver"
-Cohesion: 0.15
-Nodes (6): OrganizationConsistencyService, OrganizationManagerChain, OrganizationResolver, OrganizationResolverFacadeTests, World, Db
+Cohesion: 0.22
+Nodes (4): OrganizationResolver, OrganizationResolverFacadeTests, World, Db
+
+### Community 252 - "RichTextFieldTests"
+Cohesion: 0.13
+Nodes (3): RichTextSanitizerService, RichTextFieldTests, FormValueSanitizer
 
 ### Community 253 - "RelationshipGapItemDto"
 Cohesion: 0.09
 Nodes (23): BulkSuggestedLinkItemDto, EquipmentId, EquipmentTagNumber, MatchedOnRawValue, TargetId, TargetLabel, TargetType, RelationshipGapItemDto (+15 more)
 
 ### Community 254 - "MaterialStock"
-Cohesion: 0.09
-Nodes (24): MaterialStock, AvailableQuantity, CreatedDate, IsActive, IsLowStock, IsOutOfStock, LastUpdated, MaterialItem (+16 more)
+Cohesion: 0.10
+Nodes (23): MaterialStock, AvailableQuantity, CreatedDate, IsActive, IsLowStock, IsOutOfStock, LastUpdated, MaterialItem (+15 more)
 
 ### Community 255 - "EngineeringReportDto"
 Cohesion: 0.09
 Nodes (15): EngineeringReportDto, ApprovedCount, AvgDaysToApprove, ByDiscipline, ByProject, ByStatus, IssuedCount, OverdueCount (+7 more)
 
-### Community 256 - "PredictiveMaintenanceModelDto"
-Cohesion: 0.08
-Nodes (20): PredictiveMaintenanceModelDto, Algorithm, Description, PredictiveMaintenanceModelId, ResultCount, TargetName, TrainingDataStatus, ValidationStatus (+12 more)
+### Community 256 - "ManufacturerDataBook"
+Cohesion: 0.05
+Nodes (34): ManufacturerDataBook, CreatedDate, Documents, Equipment, EquipmentId, HardCopyCount, HardCopyShippedDate, IndexOfContentsDueDate (+26 more)
 
-### Community 257 - "BarcodeLabelContent"
-Cohesion: 0.15
-Nodes (9): BarcodeLabelContent, Code, MetaLine, SubtitleLine, Symbology, TitleLine, IBarcodeRenderingService, BarcodeRenderingService (+1 more)
+### Community 257 - "WorkflowDesignerModel"
+Cohesion: 0.03
+Nodes (64): WorkflowDesignerModel, ActionTypes, Audit, CanEditStructure, ChangeSummary, DefinitionEditable, DefinitionEditableReason, DefinitionId (+56 more)
 
 ### Community 258 - "EquipmentClassificationAndFailureTaxonomyTests.SeedFullBaselineAsync"
-Cohesion: 0.10
+Cohesion: 0.11
 Nodes (5): IMaintenanceIntelligenceService, EquipmentClassCoverageService, EquipmentClassificationService, MaintenanceIntelligenceService, EquipmentClassificationAndFailureTaxonomyTests
 
-### Community 259 - "EngineeringDocumentService"
-Cohesion: 0.08
-Nodes (7): DocumentRegisterFilterOptionsDto, Disciplines, Projects, Statuses, TotalMatching, IEngineeringDocumentRepository, EngineeringDocumentService
+### Community 259 - "PurchaseOrderApprovalServiceTests.NewAsync"
+Cohesion: 0.15
+Nodes (9): PoAuthorityRuleInput, PoLineInput, Env, Db, Orders, Perms, Runtime, Service (+1 more)
 
-### Community 260 - "ExpressionException"
+### Community 260 - "EngineeringDocument"
 Cohesion: 0.06
-Nodes (34): ArrayLit, Binary, Call, CompiledExpression, Roots, Source, Eval, ExpressionCompiler (+26 more)
+Nodes (32): EngineeringDocument, ApprovedBy, ApprovedByEmployee, ApprovedById, ApprovedDate, Attachments, CheckedBy, CheckedByEmployee (+24 more)
 
 ### Community 261 - "PEMS.Licensing.Formats"
-Cohesion: 0.07
-Nodes (22): PEMS.Web.Licensing, PEMS.Licensing, PEMS.Licensing.Seal, PEMS.Persistence.Licensing, PEMS.Licensing.Evaluation, PEMS.Licensing.Formats, PEMS.Tests.Licensing, PEMS.Licensing.Fingerprint (+14 more)
+Cohesion: 0.05
+Nodes (29): PEMS.Web.Licensing, PEMS.Licensing, PEMS.Licensing.Seal, PEMS.Persistence.Licensing, PEMS.Licensing.Evaluation, PEMS.Licensing.Formats, PEMS.Tests.Licensing, PemsVendorTool.Core (+21 more)
 
 ### Community 262 - "Employee"
-Cohesion: 0.04
-Nodes (53): ApproverOptionDto, Department, FullName, Group, ManagerLevel, Position, UserId, EmployeeDirectoryItem (+45 more)
+Cohesion: 0.03
+Nodes (83): LetterComposeRules, ApproverOptionDto, Department, FullName, Group, ManagerLevel, Position, UserId (+75 more)
 
 ### Community 263 - "Task"
-Cohesion: 0.06
-Nodes (27): MyApprovalItemDto, AssignedDate, BusinessObjectId, BusinessObjectType, DueDate, IsOverdue, IsPersonal, Module (+19 more)
+Cohesion: 0.07
+Nodes (24): MyApprovalItemDto, AssignedDate, BusinessObjectId, BusinessObjectType, DueDate, IsOverdue, IsPersonal, Module (+16 more)
 
 ### Community 264 - "GlobalSearchResultItemDto"
-Cohesion: 0.02
-Nodes (78): Items, GlobalSearchResultItemDto, EntityType, HighlightedLabel, Id, Label, Score, SubLabel (+70 more)
+Cohesion: 0.04
+Nodes (27): Items, GlobalSearchResultItemDto, EntityType, HighlightedLabel, Id, Label, Score, SubLabel (+19 more)
 
 ### Community 265 - "ProductionOrderService"
-Cohesion: 0.16
-Nodes (3): ProductionOrderService, FakeNumberingService, ProductionOrderServiceTests
+Cohesion: 0.11
+Nodes (5): ProductionOrderService, FakeNumberingService, ProductionOrderServiceTests, Numbering, ProductionPostingIdempotencyTests
 
 ### Community 266 - "MDRImportBatchDto"
-Cohesion: 0.05
-Nodes (40): MDRImportBatchDto, FileName, HeaderWarnings, ImportDate, MDRImportBatchId, ProjectId, ProjectName, Rows (+32 more)
+Cohesion: 0.08
+Nodes (24): MDRImportBatchDto, FileName, HeaderWarnings, ImportDate, MDRImportBatchId, ProjectId, ProjectName, Rows (+16 more)
 
 ### Community 267 - "PemsSearchBox"
 Cohesion: 0.28
@@ -2264,63 +2285,67 @@ Nodes (3): debounce(), initAll(), PemsSearchBox
 
 ### Community 268 - "HelpArticle"
 Cohesion: 0.05
-Nodes (36): HelpArticle, ArticleType, Category, Code, CreatedDate, DisplayOrder, HelpArticleId, HelpCategoryId (+28 more)
+Nodes (33): HelpArticle, ArticleType, Category, Code, CreatedDate, DisplayOrder, HelpArticleId, HelpCategoryId (+25 more)
 
 ### Community 269 - "EnterpriseFileStorageService"
-Cohesion: 0.14
-Nodes (10): EnterpriseStorageResultDto, FileSizeBytes, RelativePath, SavedAt, Sha256, StorageProviderCode, StorageProviderId, IEnterpriseFileStorageService (+2 more)
+Cohesion: 0.18
+Nodes (4): IEnterpriseFileStorageService, IStorageProviderClientFactory, IStorageRouteResolver, EnterpriseFileStorageService
 
 ### Community 270 - "PagedResult"
-Cohesion: 0.06
-Nodes (28): PagedResult, Items, Page, PageSize, TotalCount, TotalPages, TaskItemDto, AssignedByName (+20 more)
+Cohesion: 0.05
+Nodes (23): TaskItemDto, AssignedByName, AssignedToEmployeeName, CompletedDate, CompletionNote, CreatedDate, Description, DueDate (+15 more)
 
-### Community 271 - "CorrespondentParty"
+### Community 271 - "ApiProblem.Build"
+Cohesion: 0.10
+Nodes (11): ApiListQuery, Filters, Page, PageSize, Sort, ApiPage, ApiFieldError, ApiProblem (+3 more)
+
+### Community 272 - "ProcurementDemand"
 Cohesion: 0.08
-Nodes (20): CorrespondentParty, Code, CorrespondentPartyId, CreatedDate, IsActive, IsProvisional, Name, PartyType (+12 more)
-
-### Community 272 - "MaterialUOM"
-Cohesion: 0.03
-Nodes (70): MaterialItem, JobPlanRequiredMaterial, CreatedDate, JobPlan, JobPlanId, JobPlanRequiredMaterialId, MaterialItem, MaterialItemId (+62 more)
+Nodes (24): ProcurementDemand, DecidedAt, DecidedByEmployeeId, DecidedByUserName, DecisionReason, Description, MaterialItem, MaterialItemId (+16 more)
 
 ### Community 273 - "MaintenanceKpiDto"
 Cohesion: 0.05
 Nodes (39): CostByEquipmentItem, Cost, EquipmentId, TagNumber, CostByGroupItem, Cost, GroupName, CostKpiDto (+31 more)
 
 ### Community 274 - "LetterContactGroupMember"
-Cohesion: 0.04
-Nodes (40): LetterContactGroup, CreatedDate, IsActive, LetterContactGroupId, Members, Name, OwnerUserId, LetterContactGroupMember (+32 more)
+Cohesion: 0.06
+Nodes (29): LetterContactGroup, CreatedDate, IsActive, LetterContactGroupId, Members, Name, OwnerUserId, LetterContactGroupMember (+21 more)
 
-### Community 275 - "LetterComposeInput"
-Cohesion: 0.07
-Nodes (29): LetterComposeRules, LetterComposeInput, ApprovalRequired, ApproverUserIds, BccEmployeeIds, Body, Category, CcEmployeeIds (+21 more)
+### Community 275 - "WorkOrderTaskOperations"
+Cohesion: 0.10
+Nodes (6): IWarehouseIntakeOperations, WarehouseIntakeHeaderRow, WarehouseIntakeLineRow, IWorkOrderTaskOperations, WarehouseIntakeOperations, WorkOrderTaskOperations
+
+### Community 277 - "ProductionInventoryQualityGateTests.SeedRunWithOutputAsync"
+Cohesion: 0.09
+Nodes (16): MaterialItem, WorkOrderMaterial, CreatedDate, MaterialItem, MaterialItemId, RequiredQuantity, SupplyCode, Uom (+8 more)
 
 ### Community 278 - "DynamicSidebarTests"
-Cohesion: 0.07
-Nodes (10): Definition, DynamicSidebarTests, Env, LegacyLink, Repl, IsEnabled, NavigationBadgeController, Definition (+2 more)
+Cohesion: 0.11
+Nodes (6): DynamicSidebarTests, Env, LegacyLink, Repl, IsEnabled, NavigationRuleEvaluator
 
 ### Community 279 - ".BuildDraftAsync"
 Cohesion: 0.08
 Nodes (12): ThrowingSink, WorkflowBindingTests, WorkflowConfigAuditTests, WorkflowReadModelTests, WorkflowRuntimeHardeningTests, WorkflowLifecycleTests, WorkflowValidatorTests, Built (+4 more)
 
-### Community 280 - "Letter"
-Cohesion: 0.06
-Nodes (28): LetterApprovalStep, ApproverUserId, Comment, CreatedDate, DecidedDate, Letter, LetterApprovalStepId, LetterId (+20 more)
+### Community 280 - "LetterNumberSequence"
+Cohesion: 0.25
+Nodes (7): LetterNumberSequence, LastValue, LetterNumberSequenceId, RowVersion, Scope, Year, LetterNumberSequenceConfiguration
 
 ### Community 281 - "DelayRootCauseAnalysisDto"
 Cohesion: 0.10
-Nodes (18): DelayRootCauseAnalysisDto, AverageDelayDays, ByDiscipline, ByStage, ByVendor, NarrativeSummary, TotalDelayedDocuments, RecurringNcrPatternDto (+10 more)
+Nodes (17): DelayRootCauseAnalysisDto, AverageDelayDays, ByDiscipline, ByStage, ByVendor, NarrativeSummary, TotalDelayedDocuments, RecurringNcrPatternDto (+9 more)
 
 ### Community 282 - "ReplenishmentOperations"
 Cohesion: 0.14
 Nodes (8): IReplenishmentOperations, ReplenishmentDetailRow, ReplenishmentHistoryRow, ReplenishmentNoteRow, ReplenishmentRow, ReplenishmentRunRow, ReplenishmentSourceRow, ReplenishmentOperations
 
-### Community 283 - "RolePermissionAdminServiceTests.SeedAsync"
-Cohesion: 0.26
-Nodes (4): PermissionToggleRequest, Enable, PermissionName, RolePermissionAdminServiceTests
+### Community 283 - "AccessControlSeeder.SeedFromLegacyAsync"
+Cohesion: 0.13
+Nodes (12): Permission, ActionName, CreatedDate, Description, IsActive, IsDestructive, Name, PermissionId (+4 more)
 
-### Community 284 - "WorkItemQuery"
-Cohesion: 0.15
-Nodes (13): WorkItemQuery, Assignee, Descending, IncludeArchived, Page, PageSize, Priority, Sort (+5 more)
+### Community 284 - "ExecutiveDashboardRequest"
+Cohesion: 0.09
+Nodes (21): DashboardCountDto, Label, Value, DashboardOperationsDto, AvgCompletionDays, ByPriority, CriticalWorkOrders, Equipment (+13 more)
 
 ### Community 285 - "OperationsReportServiceTests.SeedRunningRunAsync"
 Cohesion: 0.09
@@ -2328,99 +2353,91 @@ Nodes (15): OperationsReportSummaryDto, AcceptedQuantity, BlockedQuantity, Pendi
 
 ### Community 286 - "VDRReportDto"
 Cohesion: 0.10
-Nodes (13): VDRReportDto, ByReviewCategory, ByVendor, ByWorkflowStatus, ClosedCount, OverdueCount, PendingResubmissionCount, SubmissionsByMonth (+5 more)
+Nodes (15): PcReportMonth, Completed, Created, Month, VDRReportDto, ByReviewCategory, ByVendor, ByWorkflowStatus (+7 more)
 
 ### Community 287 - "TenderAwardHardeningTests.ClosedTenderWithBidAsync"
 Cohesion: 0.18
 Nodes (3): Arrange, FailOnNthSave, TenderAwardHardeningTests
 
 ### Community 288 - "ScriptTemplateSet"
-Cohesion: 0.02
-Nodes (68): AccordionOptions, CssClass, Id, CardOptions, CssClass, InfoGridOptions, Attributes, CssClass (+60 more)
+Cohesion: 0.03
+Nodes (67): AccordionItemOptions, BodyCssClass, ButtonCssClass, ParentId, Target, AccordionOptions, CssClass, Id (+59 more)
 
 ### Community 289 - "WorkflowManagementPageService"
-Cohesion: 0.03
-Nodes (83): IWorkflowManagementPageService, WfAuditRowDto, Action, Actor, Current, DefinitionId, Details, Previous (+75 more)
+Cohesion: 0.11
+Nodes (3): IWorkflowManagementPageService, WfResultDto, WorkflowManagementPageService
 
 ### Community 290 - "ManagerChainResult"
-Cohesion: 0.10
-Nodes (16): DepartmentConsistencyStatuses, EmployeeDepartmentConsistencyRow, IOrganizationConsistencyService, IOrganizationResolver, LegacyPositionRow, LegacyPositionStatuses, ManagerChainResult, Detail (+8 more)
+Cohesion: 0.08
+Nodes (18): DepartmentConsistencyStatuses, EmployeeDepartmentConsistencyRow, IOrganizationConsistencyService, IOrganizationResolver, LegacyPositionRow, LegacyPositionStatuses, ManagerChainResult, Detail (+10 more)
 
 ### Community 291 - "SurfaceAndPackageTests"
 Cohesion: 0.07
 Nodes (6): SurfaceAndPackageTests, CapturingSink, Events, TraceIdTests, PemsTrace, ProblemTraceIdFilter
 
 ### Community 292 - "ShippedKinds.Build"
-Cohesion: 0.03
-Nodes (54): DefinitionFieldError, DefinitionLimits, MaxInstancesPerPage, MaxJsonDepth, MaxPayloadBytes, DefinitionRef, IDefinitionKind, Key (+46 more)
+Cohesion: 0.04
+Nodes (39): DefinitionLimits, MaxInstancesPerPage, MaxJsonDepth, MaxPayloadBytes, DefinitionRef, IDefinitionKind, Key, SystemDefinitionSeeder (+31 more)
 
 ### Community 293 - "LetterComposeFormOperations"
-Cohesion: 0.06
-Nodes (11): ILetterComposeFormOperations, LetterAuditRow, LetterComposeCommandResult, LetterComposeFormRow, LetterEditorImageResult, LetterHistoryHeadRow, LetterIncomingFormRow, LetterVersionRow (+3 more)
+Cohesion: 0.04
+Nodes (16): ILetterComplianceService, ILetterComposeFormOperations, LetterAuditRow, LetterComposeCommandResult, LetterComposeFormRow, LetterEditorImageResult, LetterHistoryHeadRow, LetterIncomingFormRow (+8 more)
 
 ### Community 294 - "StoreRequisitionReservationConcurrencyTests.SeedReservedAsync"
 Cohesion: 0.18
 Nodes (5): MapActions, Grants, Seeded, StoreRequisitionReservationConcurrencyTests, StoreRequisitionRetryStrategyTests
 
-### Community 295 - "InFlightHolder"
-Cohesion: 0.11
-Nodes (5): InFlightHolder, Spid, InjectedTransientException, KillSessionAtCommitInterceptor, SessionKiller
+### Community 295 - "PemsUserManager"
+Cohesion: 0.08
+Nodes (10): PasswordHistoryEntry, PasswordHash, PasswordHistoryEntryId, ReplacedAtUtc, UserId, PasswordHistoryEntryConfiguration, PasswordHistoryOptions, Count (+2 more)
 
-### Community 296 - "LetterRoutingRule"
-Cohesion: 0.09
-Nodes (21): LetterRoutingRule, ApplyTagId, CreatedDate, IsActive, LastMatchedDate, LetterRoutingRuleId, MatchCategory, MatchCount (+13 more)
+### Community 296 - "TaskManagerController"
+Cohesion: 0.11
+Nodes (8): ITaskItemOperations, ITaskPagesOperations, TaskChoice, TaskListRow, TaskManagerController, WantsJson, TaskItemOperations, TaskPagesOperations
 
 ### Community 297 - "LetterTestWorld.Services"
-Cohesion: 0.16
-Nodes (3): LetterComposePartyTests, LetterReplyComposeTests, LetterTestWorld
+Cohesion: 0.10
+Nodes (5): LetterReferralRules, ReferralAsLetterTests, LetterComposePartyTests, LetterReplyComposeTests, LetterTestWorld
 
 ### Community 298 - "MaintenanceHistoryImportRowDto"
 Cohesion: 0.04
-Nodes (46): MaintenanceHistoryImportBatchDto, Rows, MaintenanceHistoryImportBatchSummaryDto, ConflictCount, DuplicateCount, FileName, ImportDate, ImportedByName (+38 more)
+Nodes (47): MaintenanceHistoryImportBatchDto, Rows, MaintenanceHistoryImportBatchSummaryDto, ConflictCount, DuplicateCount, FileName, ImportDate, ImportedByName (+39 more)
 
-### Community 300 - "TenderContractCreatorEventTests.AwardedAsync"
-Cohesion: 0.21
-Nodes (3): Arrange, FailOnNthSave, TenderContractCreatorEventTests
+### Community 300 - "FilesController"
+Cohesion: 0.18
+Nodes (6): Reason, MOC, TechnicalQuery, MOCConfiguration, TechnicalQueryConfiguration, FilesController
 
 ### Community 301 - "GasTestListDto"
 Cohesion: 0.07
 Nodes (30): GasReadingDto, Parameter, Result, Unit, Value, GasReadingInputDto, Parameter, Unit (+22 more)
 
-### Community 302 - "FunctionalLocationService"
+### Community 303 - "WorkflowAdminResult"
+Cohesion: 0.11
+Nodes (11): WorkflowAdminActor, WorkflowAdminResult, Error, Id, IsConflict, IsForbidden, RowVersion, Success (+3 more)
+
+### Community 304 - "DisposableSqlDatabase"
 Cohesion: 0.09
-Nodes (17): FunctionalLocationListDto, Area, AssetCount, Code, EquipmentCount, FunctionalLocationId, IsActive, Name (+9 more)
-
-### Community 303 - "WorkflowAdminActor"
-Cohesion: 0.06
-Nodes (38): WorkflowAdminActor, WorkflowAdminResult, Error, Id, IsConflict, IsForbidden, RowVersion, Success (+30 more)
-
-### Community 304 - "TenderService"
-Cohesion: 0.07
-Nodes (5): ITenderService, ContractCreationLocks, TenderService, ContractCreationScopeTests, FailOnNthSave
+Nodes (7): WorkRequestNumberingSqlTests, FailOnNthSave, DisposableSqlDatabase, ConnectionString, Name, ServerName, NthSaveFaultInterceptor
 
 ### Community 305 - "PurchaseOrderDto"
-Cohesion: 0.10
-Nodes (15): PurchaseOrderDto, ContractId, ContractNo, Description, PoId, PoNumber, ProjectId, ProjectName (+7 more)
+Cohesion: 0.12
+Nodes (14): PurchaseOrderDto, ContractId, ContractNo, Description, PoId, PoNumber, ProjectId, ProjectName (+6 more)
 
 ### Community 306 - "WorkflowManagementController"
 Cohesion: 0.06
 Nodes (12): DesignSystemGenerator, apply_decision_rules(), _object_without_duplicates(), parse_decision_rules(), _validate_action(), TestReasoningMatch, read_rows(), split_values() (+4 more)
-
-### Community 308 - "PEMS.Domain.Entities"
-Cohesion: 0.02
-Nodes (30): PEMS.Persistence.DataMigrations, PEMS.Persistence.Configurations, PEMS.Tests.Rcm, PEMS.Domain.Entities, PEMS.Domain.Common, OrganizationDomains, AIConfidenceSettings, AIConfidenceSettingsId (+22 more)
 
 ### Community 309 - "StrategyInputDto"
 Cohesion: 0.07
 Nodes (30): StrategyInputDto, AlarmThreshold, CbmParameter, ConditionMonitoringPointId, ConsequenceCategory, DefaultIntervalDays, Description, EquipmentClassId (+22 more)
 
 ### Community 310 - "ButtonOptions"
-Cohesion: 0.06
-Nodes (34): SpinnerOptions, Attributes, CssClass, Grow, Tone, ButtonOptions, Confirm, CssClass (+26 more)
+Cohesion: 0.09
+Nodes (21): ButtonOptions, Confirm, CssClass, Disabled, Href, Label, Name, Opens (+13 more)
 
 ### Community 311 - "AIReliabilityInsightDto"
-Cohesion: 0.05
-Nodes (27): NavigationVisibilityOverrideDto, IsVisible, ItemKey, ModifiedBy, ModifiedDate, ModuleKey, NavigationVisibilityOverrideId, Reason (+19 more)
+Cohesion: 0.08
+Nodes (14): NavigationVisibilityOverrideDto, IsVisible, ItemKey, ModifiedBy, ModifiedDate, ModuleKey, NavigationVisibilityOverrideId, Reason (+6 more)
 
 ### Community 312 - "NonConformanceReport"
 Cohesion: 0.07
@@ -2431,20 +2448,20 @@ Cohesion: 0.08
 Nodes (13): LinkSearchItemDto, LinkType, Number, TargetId, Title, PersonSearchItemDto, Department, EmployeeId (+5 more)
 
 ### Community 314 - "PredictiveMaintenanceModelDto"
-Cohesion: 0.07
-Nodes (9): CartableDelegationsAnswer, CartableGroupRow, CartableLookup, CartableRuleLookups, CartableRulesAnswer, CartableTagRow, ILetterCartableOperations, LetterCartableOperations (+1 more)
+Cohesion: 0.06
+Nodes (10): CartableDelegationsAnswer, CartableGroupRow, CartableLookup, CartableRuleLookups, CartableRulesAnswer, CartableTagRow, ILetterCartableOperations, RenderOptions (+2 more)
 
-### Community 315 - "AccessControlSeeder.SeedFromLegacyAsync"
-Cohesion: 0.04
-Nodes (45): AuthorizationAuditLog, ActionName, AuthorizationAuditLogId, CorrelationId, Decision, IpAddress, Reason, ResourceId (+37 more)
+### Community 315 - "SoDPolicy"
+Cohesion: 0.15
+Nodes (11): SoDPolicy, CreatedDate, Description, IsActive, PermissionA, PermissionAId, PermissionB, PermissionBId (+3 more)
 
 ### Community 316 - "gates.py"
 Cohesion: 0.19
 Nodes (11): changed_files(), filter_for(), git(), green_path(), main(), names_for(), plan(), read_green() (+3 more)
 
 ### Community 317 - "EngDocDetailsOperations"
-Cohesion: 0.08
-Nodes (16): EngDocCommentRow, EngDocFileRow, EngDocHeadRow, EngDocHistoryRow, EngDocHoldRow, EngDocIdcRow, EngDocLetterRow, EngDocOption (+8 more)
+Cohesion: 0.03
+Nodes (28): AiDelayGroupRow, AiDelaySummaryRow, AiNcrPatternRow, IAiInsightsOperations, IDocumentHoldService, IDocumentWorkflowService, EngDocCommentRow, EngDocFileRow (+20 more)
 
 ### Community 318 - "PartCatalogueDuplicateDetectionTests"
 Cohesion: 0.16
@@ -2454,45 +2471,45 @@ Nodes (10): PcDuplicateProbe, ExcludeRequestId, ManufacturerId, ManufacturerPart
 Cohesion: 0.12
 Nodes (18): HelpVisualDefinition, Edges, Nodes, HelpVisualEdgeDto, FromNodeId, Kind, LabelEn, LabelFa (+10 more)
 
-### Community 320 - "ContractApprovalAuthorityRule"
-Cohesion: 0.07
-Nodes (24): ContractApprovalAuthorityRule, ContractApprovalAuthorityRuleId, CreatedDate, CriticalityClass, Description, IsActive, MaxValue, MinValue (+16 more)
+### Community 320 - "TenderContractCreatorEventTests.AwardedAsync"
+Cohesion: 0.21
+Nodes (3): Arrange, FailOnNthSave, TenderContractCreatorEventTests
 
 ### Community 321 - "CredentialProtector"
-Cohesion: 0.25
-Nodes (3): ICredentialProtector, CredentialProtector, CredentialProtectorTests
+Cohesion: 0.15
+Nodes (6): ICredentialProtector, Type, CredentialProtector, StorageProviderClientFactory, CredentialProtectorTests, StorageProviderClientFactoryTests
+
+### Community 322 - "ConditionMonitoringService"
+Cohesion: 0.11
+Nodes (11): ConditionMonitoringFoundationStatusDto, FoundationStatus, LiveTelemetryStatus, MonitoringPointCount, ReadingCount, SupportedVariableTypes, IConditionMonitoringService, ConditionMonitoringService (+3 more)
 
 ### Community 323 - "EngineeringRelationship"
 Cohesion: 0.15
 Nodes (11): EngineeringRelationship, Confidence, CreatedDate, EngineeringRelationshipId, IsAIProposed, RelationshipType, ReviewStatus, SourceId (+3 more)
 
 ### Community 324 - "NavigationMenuItemDto"
-Cohesion: 0.08
+Cohesion: 0.09
 Nodes (24): NavigationMenuItemDto, Action, ActiveArea, Area, BadgeKey, ExternalPath, ExtraActiveControllers, Icon (+16 more)
 
-### Community 325 - "IAccessControlService.AuthorizeForRolesAsync"
-Cohesion: 0.10
-Nodes (15): EffectivePermissionDto, ActionName, Allowed, Detail, IsDestructive, PermissionName, ResourceName, SoDExposureDto (+7 more)
-
-### Community 326 - "MaintenanceHistoryImportService"
-Cohesion: 0.17
-Nodes (5): EquipmentLookupEntry, Description, EquipmentId, MaintenanceHistoryImportService, MaintenanceHistoryImportServiceTests
+### Community 325 - "TaskManagerViewRenderTests.cs"
+Cohesion: 0.12
+Nodes (4): Microsoft.Extensions.Localization, SharedResource, PEMS.Web.Areas.Admin.Models.UserFormViewModel, PEMS.Web.Security
 
 ### Community 327 - "PartCatalogueDtos.cs"
 Cohesion: 0.03
-Nodes (78): PartCatalogueActionState, ActiveStepKey, CanApprove, CanCancel, CanEdit, CanGenerateNumber, CanRetryRouting, CanReturn (+70 more)
+Nodes (75): PartCatalogueActionState, ActiveStepKey, CanApprove, CanCancel, CanEdit, CanGenerateNumber, CanRetryRouting, CanReturn (+67 more)
 
 ### Community 328 - "SecurityEvent"
-Cohesion: 0.05
-Nodes (35): RecoveryEventRules, RecoveryEventTypes, RecoveryFailureReasons, RecoveryMethods, RecoveryResults, RecoveryOutcome, AdminsNotified, SecurityEventId (+27 more)
+Cohesion: 0.06
+Nodes (21): RecoveryEventRules, RecoveryEventTypes, RecoveryFailureReasons, RecoveryMethods, RecoveryResults, RecoveryOutcome, AdminsNotified, SecurityEventId (+13 more)
 
 ### Community 329 - "ExtractedTableRow"
 Cohesion: 0.06
 Nodes (26): ExtractedTableData, ExtractedTableRow, CableNo, DcsTagNo, Description, InstrumentType, IoAddress, IoCard (+18 more)
 
-### Community 330 - "PMTemplate"
-Cohesion: 0.06
-Nodes (26): PMTemplate, ApplicableCriticalityClasses, Code, CreatedDate, Description, DisplayOrder, EquipmentClass, EquipmentClassId (+18 more)
+### Community 330 - "HelpVisualRenderDto"
+Cohesion: 0.07
+Nodes (28): HelpVisualRenderDto, AccessibilityDescription, Caption, Edges, HelpVisualId, LanguageCode, Legend, Nodes (+20 more)
 
 ### Community 331 - "NetDemandIncomingSupplyTests.RunAsync"
 Cohesion: 0.14
@@ -2500,11 +2517,11 @@ Nodes (5): IIncomingSupplyProvider, IncomingSupplySnapshot, AllowAll, FixedIncom
 
 ### Community 332 - "CustomerInstall"
 Cohesion: 0.07
-Nodes (21): ActivationFlowTests, CustomerInstall, Db, Dir, Events, File, Manager, Seal (+13 more)
+Nodes (22): ActivationFlowTests, CustomerInstall, Db, Dir, Events, File, Manager, Seal (+14 more)
 
-### Community 333 - "BidNegotiation"
-Cohesion: 0.10
-Nodes (19): BidNegotiation, ApprovedBy, ApprovedById, ApprovedDate, Bid, BidId, BidNegotiationId, CommercialChanges (+11 more)
+### Community 333 - "InFlightHolder"
+Cohesion: 0.12
+Nodes (4): InFlightHolder, Spid, InjectedTransientException, SessionKiller
 
 ### Community 334 - "DocumentAttachmentDto"
 Cohesion: 0.10
@@ -2516,27 +2533,27 @@ Nodes (69): ProductionOrder, ActualFinishDate, ActualStartDate, CancellationReas
 
 ### Community 336 - "FakeSignals"
 Cohesion: 0.08
-Nodes (17): FingerprintCollector, ISignalSource, Platform, Virtualization, RawSignal, FingerprintComparer, LinuxSignalSource, Platform (+9 more)
+Nodes (14): ISignalSource, Platform, Virtualization, RawSignal, FingerprintComparer, LinuxSignalSource, Platform, Virtualization (+6 more)
 
 ### Community 337 - "VDRDashboardDto"
-Cohesion: 0.08
-Nodes (23): VDRDashboardDto, ByReviewCategory, ByWorkflowStatus, ClosedItems, OnTimePercentage, OverdueItems, PendingResubmissionItems, SlaOverdueItems (+15 more)
+Cohesion: 0.12
+Nodes (16): VDRDashboardDto, ByReviewCategory, ByWorkflowStatus, ClosedItems, OnTimePercentage, OverdueItems, PendingResubmissionItems, SlaOverdueItems (+8 more)
 
 ### Community 338 - "Migration"
 Cohesion: 0.08
 Nodes (6): AddWorkOrderContractorCost, AddTransmittalNoUniqueIndex, AddTenderContractLink, Phase4_MaintenanceStrategy_CBM_ConditionMonitoringLink, StoreRequisitionTraceabilityIdempotency, LicensingSeal
 
 ### Community 339 - "CrewOperations"
-Cohesion: 0.08
-Nodes (11): CrewMemberRow, CrewRow, ICrewOperations, ICrewService, FakeCrewService, ProtectedActionGuard, ProtectedActionOutcome, Allowed (+3 more)
+Cohesion: 0.09
+Nodes (6): CrewMemberRow, CrewRow, ICrewOperations, ICrewService, FakeCrewService, CrewOperations
 
 ### Community 340 - "DataGridOptions"
-Cohesion: 0.11
+Cohesion: 0.12
 Nodes (17): DataGridOptions, BulkActions, Columns, Css, Density, EmphasisField, ExportUrl, Height (+9 more)
 
 ### Community 341 - "RcmFmeaTests.SeedFullBaselineAsync"
 Cohesion: 0.07
-Nodes (27): FMEAAnalysisDto, AnalysisDate, ApprovedAt, ApprovedBy, Description, EquipmentClassId, EquipmentClassName, FMEAAnalysisId (+19 more)
+Nodes (15): IFMEAService, IRCMService, FMEAService, AnalysisStats, Approved, Draft, FailureModeProjection, EquipmentClassId (+7 more)
 
 ### Community 342 - "OrganizationImportPageService"
 Cohesion: 0.12
@@ -2555,24 +2572,24 @@ Cohesion: 0.12
 Nodes (13): VDRListItemDto, DisciplineName, DocumentDescription, DocumentNumber, DocumentTypeCode, IsOverdue, LatestReviewCategory, LatestRevisionNo (+5 more)
 
 ### Community 346 - "AssetService"
-Cohesion: 0.12
-Nodes (4): AssetId, IAssetService, AssetService, AssetServiceGridLiveDbTests
+Cohesion: 0.09
+Nodes (13): AssetId, AssetSummaryDto, AssetId, AssetNumber, CommissioningDate, CriticalityClass, FunctionalLocation, FunctionalLocationBreadcrumb (+5 more)
 
 ### Community 347 - "WorkOrderTask"
-Cohesion: 0.21
+Cohesion: 0.24
 Nodes (3): FakeAccessControlService, FilesControllerAccessTests, LocalFileStorageProviderTestable
 
-### Community 348 - "IntakeDetailDto"
-Cohesion: 0.05
-Nodes (38): AIConfidenceSettingsDto, HighThreshold, MediumThreshold, IntakeDetailDto, AIError, AIStatus, AttachmentId, ClassificationId (+30 more)
+### Community 348 - "LicenceStatusRowDto"
+Cohesion: 0.10
+Nodes (20): ILicencePageService, LicenceApplyResult, LicenceFileResult, Bytes, FileName, LicenceStatusRowDto, DaysLeft, Edition (+12 more)
 
 ### Community 349 - "LetterPagesOperations"
-Cohesion: 0.08
+Cohesion: 0.07
 Nodes (12): ILetterPagesOperations, LetterAttentionRow, LetterBreakdownRow, LetterBucketRow, LetterChoice, LetterCountsRow, LetterDashboardRow, LetterFileResult (+4 more)
 
 ### Community 350 - "WorkflowActor"
 Cohesion: 0.03
-Nodes (56): IrnDispositionWorkflowSeeder, IrnHoldResolutionWorkflowSeeder, MaintenanceStrategyWorkflowSeeder, PartCatalogueWorkflowSeeder, PreProcurementWorkflowSeeder, PurchaseOrderApprovalWorkflowSeeder, WarehouseIntakeWorkflowSeeder, WorkflowBindingBackfillSeeder (+48 more)
+Nodes (59): IrnDispositionWorkflowSeeder, IrnHoldResolutionWorkflowSeeder, MaintenanceStrategyWorkflowSeeder, PartCatalogueWorkflowSeeder, PreProcurementWorkflowSeeder, PurchaseOrderApprovalWorkflowSeeder, WarehouseIntakeWorkflowSeeder, WorkflowBindingBackfillSeeder (+51 more)
 
 ### Community 351 - "VDRSubmission"
 Cohesion: 0.06
@@ -2583,40 +2600,40 @@ Cohesion: 0.07
 Nodes (44): read_rows(), TestAccessibilityGuidance, TestChartsTypographyAndIcons, TestCurrentReactGuidance, TestSemanticColors, TestGeneratedCatalogContract, _catalog_date(), _check_app_interface_contract() (+36 more)
 
 ### Community 353 - "StorageProviderDto"
-Cohesion: 0.05
-Nodes (40): StorageProviderDto, ActiveRouteCount, AllowDelete, AllowRead, AllowWrite, BaseUrl, Code, HasPassword (+32 more)
+Cohesion: 0.08
+Nodes (23): StorageProviderDto, ActiveRouteCount, AllowDelete, AllowRead, AllowWrite, BaseUrl, Code, HasPassword (+15 more)
 
 ### Community 354 - "CartableReportDto"
-Cohesion: 0.06
-Nodes (32): CartableBucketDto, CartableReportDto, AnsweredLate, AnsweredOnTime, AvgReferralDays, AvgResponseDays, ByDiscipline, ByMonth (+24 more)
+Cohesion: 0.03
+Nodes (60): CartableBucketDto, CartableCountsDto, All, Archive, Delegated, Drafts, Inbox, InboxUnread (+52 more)
 
 ### Community 355 - "AIDocumentClassification"
 Cohesion: 0.07
 Nodes (25): AIDocumentClassification, AIDocumentClassificationId, Attachment, AttachmentId, ConfidenceLevel, ConfidenceScore, CreatedDate, DocumentId (+17 more)
 
-### Community 356 - "CrewMember"
-Cohesion: 0.08
-Nodes (21): Crew, Code, CreatedDate, IsActive, Members, Name, WorkOrderId, CrewMember (+13 more)
+### Community 356 - "JobPlanOperations"
+Cohesion: 0.07
+Nodes (9): IJobPlanOperations, JobPlanHeadRow, JobPlanMaterialRow, JobPlanRow, JobPlanSkillRow, JobPlanTaskRow, IJobPlanService, JobPlanService (+1 more)
 
 ### Community 357 - "VendorQualificationService"
-Cohesion: 0.31
-Nodes (3): VendorQualificationService, ValidStatuses, ProcurementDecisionPagesTests
+Cohesion: 0.22
+Nodes (6): IVendorQualificationService, VendorQualificationHistoryRow, VendorQualificationView, VendorQualificationService, ValidStatuses, ProcurementDecisionPagesTests
 
 ### Community 358 - "LetterPhase3Tests"
-Cohesion: 0.08
-Nodes (10): ExplodingScopeFactory, Created, LetterPhase3Tests, PersistingNotifications, FailFor, LetterReminderBackgroundService, LetterReminderOptions, AutoArchiveAfterYears (+2 more)
+Cohesion: 0.05
+Nodes (14): LetterResponseHistory, LetterTemplatePlaceholders, All, ExplodingScopeFactory, Created, LetterPhase3Tests, PersistingNotifications, FailFor (+6 more)
 
 ### Community 359 - "EvaluationProfile"
-Cohesion: 0.12
-Nodes (14): EvaluationProfile, EvaluationLimit, CreatedDate, EvaluationLimitId, EvaluationProfile, EvaluationProfileId, HighInclusive, HighValue (+6 more)
+Cohesion: 0.06
+Nodes (31): EvaluationProfile, EvaluationLimit, CreatedDate, EvaluationLimitId, EvaluationProfile, EvaluationProfileId, HighInclusive, HighValue (+23 more)
 
 ### Community 360 - "DisciplineWorkspaceOperations"
 Cohesion: 0.09
 Nodes (11): DisciplineChoiceRow, DisciplineDocumentRow, DisciplineEquipmentRow, DisciplineMrRow, DisciplineTaskRow, DisciplineVdrRow, DisciplineWorkspaceSummaryRow, IDisciplineWorkspaceOperations (+3 more)
 
 ### Community 361 - "IEnumerable"
-Cohesion: 0.03
-Nodes (38): Access, GridAndWorkflowActionTests, ReadModel, Rows, AllowedRoles, Key, Runtime, Store (+30 more)
+Cohesion: 0.04
+Nodes (31): OfflineAssetsTests, FixedAccessControl, ThrowingAccessControl, OnlyTheseControllers, FakeAccess, WorkflowComponentsTests, DataColumns, DataRows (+23 more)
 
 ### Community 362 - "pems-docker.sh"
 Cohesion: 0.26
@@ -2626,101 +2643,101 @@ Nodes (29): caddy_ok(), cmd_adopt_env(), cmd_boot_check(), cmd_build(), cmd_db_a
 Cohesion: 0.09
 Nodes (41): ComposedChart(), LegendContext, LegendContextValue, legendCssVars, LegendItemContext, LegendItemContextValue, LegendItemData, LegendItemProvider() (+33 more)
 
-### Community 364 - "PcReportActivityRow"
-Cohesion: 0.08
-Nodes (26): PcReportActivityDto, People, Rows, PcReportActivityRow, Action, AssignedPartNumber, Date, EmployeeId (+18 more)
+### Community 364 - "Project"
+Cohesion: 0.11
+Nodes (16): Project, DisciplineTask, CompletedDate, CreatedDate, Description, Discipline, DisciplineId, DisciplineTaskId (+8 more)
 
-### Community 365 - "TesseractOcrService"
-Cohesion: 0.05
-Nodes (17): IOcrService, OcrOptions, Languages, TessDataPath, TesseractOcrService, DocumentTextExtractorFactory, IDocumentTextExtractorFactory, ExcelTextExtractor (+9 more)
+### Community 365 - "ITextExtractor"
+Cohesion: 0.07
+Nodes (12): DocumentTextExtractorFactory, IDocumentTextExtractorFactory, ExcelTextExtractor, ExtractedDocumentText, FullText, HasContent, PageCount, UsedOcr (+4 more)
 
 ### Community 366 - "VDRImportRowPayload"
-Cohesion: 0.04
-Nodes (52): VDRImportBatchDto, FileName, ImportDate, ProjectId, ProjectName, Rows, RowsDuplicate, RowsError (+44 more)
+Cohesion: 0.03
+Nodes (55): VDRImportBatchDto, FileName, ImportDate, ProjectId, ProjectName, Rows, RowsDuplicate, RowsError (+47 more)
 
-### Community 367 - "LetterComplianceTests"
-Cohesion: 0.20
-Nodes (5): LetterViewer, LetterComplianceService, ExplodingScopeFactory, Created, LetterComplianceTests
+### Community 367 - "ScriptTemplateSet"
+Cohesion: 0.08
+Nodes (23): ScriptTemplateSet, AccountLogin, CartableSettings, ChatAssistant, DccRegister, GlobalSearch, HelpArticle, HelpDrawer (+15 more)
 
 ### Community 368 - "MaintenancePlanServiceTests.NewPlan"
 Cohesion: 0.06
-Nodes (29): MaintenancePlanListDto, CriticalityClass, EquipmentClassName, EquipmentId, EquipmentName, EquipmentTagNumber, FailureModeName, FailureModeNameFa (+21 more)
-
-### Community 369 - "PemsWorkflowContractTests"
-Cohesion: 0.09
-Nodes (7): PemsWorkflowContracts, PemsWorkflowContractTests, IWorkflowModuleContractRegistry, WorkflowModuleContract, WorkflowStageRequirement, WorkflowTransitionRequirement, WorkflowModuleContractRegistry
+Nodes (28): MaintenancePlanListDto, CriticalityClass, EquipmentClassName, EquipmentId, EquipmentName, EquipmentTagNumber, FailureModeName, FailureModeNameFa (+20 more)
 
 ### Community 370 - "PemsDataTableTagHelper"
 Cohesion: 0.05
 Nodes (45): CellBadge, CellButton, CellCode, CellElement, CellGroup, CellIcon, CellLink, CellNode (+37 more)
 
 ### Community 372 - "StorageRoute"
-Cohesion: 0.11
-Nodes (16): IStorageRouteResolver, StorageRoute, CreatedDate, DocumentType, IsActive, IsDefault, IsEnabled, Module (+8 more)
+Cohesion: 0.14
+Nodes (15): StorageRoute, CreatedDate, DocumentType, IsActive, IsDefault, IsEnabled, Module, Priority (+7 more)
 
 ### Community 373 - "MaterialReservation"
-Cohesion: 0.10
-Nodes (18): StoreRequisition, ApprovedBy, ApprovedById, ApprovedDate, CreatedDate, IsActive, Lines, Purpose (+10 more)
+Cohesion: 0.09
+Nodes (20): StoreRequisitionLine, StoreRequisition, ApprovedBy, ApprovedById, ApprovedDate, CreatedDate, IsActive, Lines (+12 more)
 
-### Community 374 - "IWorkflowRuntime.GetInstanceAsync"
-Cohesion: 0.10
-Nodes (15): PermitListDto, CreatedDate, EquipmentTagNumber, IssuerName, PermitId, PermitNumber, PermitType, Priority (+7 more)
+### Community 374 - "PermitDetailDto"
+Cohesion: 0.04
+Nodes (47): PermitDetailDto, CancellationReason, ClosedDate, CreatedDate, Description, EquipmentId, EquipmentTagNumber, FunctionalLocationBreadcrumb (+39 more)
 
 ### Community 375 - "HelpPageService"
 Cohesion: 0.04
 Nodes (25): HelpArticleRow, HelpCategoryRow, IHelpOperations, HelpHistoryRowDto, Action, ArticleId, ChangedFieldsSummary, EntityName (+17 more)
 
-### Community 376 - "FeedPlanner.Plan"
-Cohesion: 0.16
-Nodes (10): FeedPlan, HasRefusals, FeedPlanner, FeedRowAction, Add, Change, Refuse, Skip (+2 more)
+### Community 376 - "pems-overlay-tabs.test.js"
+Cohesion: 0.08
+Nodes (18): fs, path, root, summary, assert, fixture, fs, ADR-0015 (+10 more)
 
 ### Community 377 - "InspectionTestPlan"
 Cohesion: 0.08
 Nodes (22): InspectionTestPlan, ApprovedById, ApprovedDate, Contract, ContractId, CreatedDate, Description, Equipment (+14 more)
 
 ### Community 378 - "JobPlan"
-Cohesion: 0.04
-Nodes (49): JobPlan, CreatedDate, EquipmentClass, EquipmentClassId, EstimatedDurationHours, IsActive, JobPlanId, JobPlanNumber (+41 more)
+Cohesion: 0.07
+Nodes (28): JobPlan, CreatedDate, EquipmentClass, EquipmentClassId, EstimatedDurationHours, IsActive, JobPlanId, JobPlanNumber (+20 more)
+
+### Community 379 - "GlobalSearchResponseDto"
+Cohesion: 0.10
+Nodes (16): GlobalSearchGroupDto, EntityType, Items, TotalCount, GlobalSearchResponseDto, EntityType, HasMore, Items (+8 more)
 
 ### Community 380 - "InstrumentPassportSummaryDto"
 Cohesion: 0.08
 Nodes (26): InstrumentPassportSummaryDto, CableNumber, CalibrationInterval, CalibrationStatus, CurrentStatus, ExProtection, HazardousArea, InstrumentId (+18 more)
 
-### Community 381 - "ProcurementCommunication"
-Cohesion: 0.06
-Nodes (30): ProcurementCommunication, ActionStatus, Attachment, AttachmentId, Body, ProcurementCommunicationId, ProcurementPackage, ProcurementPackageId (+22 more)
+### Community 381 - "RolePermissionAdminService.ApplyAsync"
+Cohesion: 0.09
+Nodes (15): PermissionChangeReasons, PermissionToggleRequest, Enable, PermissionName, PermissionToggleResult, Applied, PermissionName, Reason (+7 more)
 
 ### Community 382 - "PartCatalogueRequest"
 Cohesion: 0.01
 Nodes (141): PartCatalogueActions, PartCatalogueAssetTypes, PartCatalogueRequest, Approvals, AssetType, AssignedPartNumber, Attachments, Attributes (+133 more)
 
-### Community 383 - "ExecutionGateResultDto"
-Cohesion: 0.12
-Nodes (11): ExecutionGateCheckDto, Category, Detail, Name, Passed, ExecutionGateResultDto, AdvisoryNotes, Checks (+3 more)
-
 ### Community 384 - "StoreRequisitionClosureGateTests.NewAsync"
 Cohesion: 0.29
 Nodes (4): Fx, Db, Svc, StoreRequisitionClosureGateTests
 
-### Community 385 - "DisposableSqlDatabase"
-Cohesion: 0.14
-Nodes (5): WorkRequestNumberingSqlTests, DisposableSqlDatabase, ConnectionString, Name, ServerName
+### Community 385 - "IntakeDetailDto"
+Cohesion: 0.07
+Nodes (28): IntakeDetailDto, AIError, AIStatus, AttachmentId, ClassificationId, ConfidenceLevel, ConfidenceScore, FileName (+20 more)
 
 ### Community 386 - "EquipmentCriticality"
 Cohesion: 0.12
 Nodes (14): EquipmentCriticality, CreatedDate, CriticalityClass, Description, EnvironmentImpact, Equipment, EquipmentCriticalityId, EquipmentId (+6 more)
 
-### Community 390 - "RegisterPagesOperations"
+### Community 389 - "LetterStar"
 Cohesion: 0.15
-Nodes (9): ClassCoverageRow, ClassificationBreakdownRow, ClassificationSuggestionRow, ClassificationSummaryRow, CoverageSummaryRow, CriticalityCountsRow, CriticalityRow, IRegisterPagesOperations (+1 more)
+Nodes (8): LetterStar, ApplicationUserId, CreatedDate, Letter, LetterId, LetterStarId, LetterStarConfiguration, LetterGridPaginationTests
+
+### Community 390 - "LicenseEventEntry"
+Cohesion: 0.13
+Nodes (6): InstallKeyVerifier, Base64Url, EventChain, FileEventSink, ILicenseEventSink, LicenseEventEntry
 
 ### Community 391 - "PemsNumericModelBinder"
-Cohesion: 0.12
-Nodes (4): MvcOptionsExtensions, PemsDigits, PemsNumericModelBinder, PemsNumericModelBinderProvider
+Cohesion: 0.11
+Nodes (5): PEMS.UI.Binding, MvcOptionsExtensions, PemsDigits, PemsNumericModelBinder, PemsNumericModelBinderProvider
 
 ### Community 392 - "LetterTestNotifications"
-Cohesion: 0.07
-Nodes (14): NotificationDto, CreatedDate, DismissedDate, IsRead, LinkUrl, Message, NotificationId, RelatedId (+6 more)
+Cohesion: 0.12
+Nodes (4): LetterTestNotifications, Sent, Throw, NoCache
 
 ### Community 393 - "FunctionalLocationImportBatch"
 Cohesion: 0.09
@@ -2743,20 +2760,24 @@ Cohesion: 0.05
 Nodes (38): MOC, ApprovedById, ApprovedDate, Attachments, ChangeType, ClosedById, ClosedDate, CreatedDate (+30 more)
 
 ### Community 398 - "ManualContractCreationTests.BuildAsync"
-Cohesion: 0.07
-Nodes (9): IExecutiveDashboardOperations, FakeAccess, FixedAccessControl, ManualContractCreationTests, ThrowingAccessControl, ExecutiveDashboardControllerTests, FakeAccess, Rig (+1 more)
+Cohesion: 0.08
+Nodes (5): ProcurementReadViewSeeder, Env, ManualContractCreationTests, Rig, ProcurementP0ReadAndSodDecisionTests
 
-### Community 399 - "FailureModeCatalogOperations"
-Cohesion: 0.14
-Nodes (7): IFailureModeCatalogOperations, FailureModeCatalogRow, FailureModeChoice, FailureModeFormRow, IFailureModeCatalogPagesOperations, FailureModeCatalogOperations, FailureModeCatalogPagesOperations
+### Community 399 - "PemsTreeSelectTagHelper"
+Cohesion: 0.11
+Nodes (16): PemsTreeSelectTagHelper, ClearText, Css, Disabled, Id, LoadingText, MoreText, Name (+8 more)
+
+### Community 400 - "PersianMessagesAndTitlesTests"
+Cohesion: 0.15
+Nodes (3): PersianMessagesAndTitlesTests, SelectiveLocalizer, ValidationMessageKeys
 
 ### Community 402 - "SetupStepDto"
 Cohesion: 0.07
 Nodes (24): SetupStatusDto, CompletedCount, IsFullyComplete, PercentComplete, Steps, TotalCount, SetupStepDto, ActionAction (+16 more)
 
 ### Community 404 - "IFileStorageService.SaveAsync"
-Cohesion: 0.09
-Nodes (10): Reason, IFileStorageService, ContentType, IProtectedImageStore, ProtectedImageStore, MOC, TechnicalQuery, MOCConfiguration (+2 more)
+Cohesion: 0.16
+Nodes (4): IFileStorageService, ContentType, IProtectedImageStore, ProtectedImageStore
 
 ### Community 406 - "MaterialRequisitionService.CreateAsync"
 Cohesion: 0.09
@@ -2771,8 +2792,8 @@ Cohesion: 0.05
 Nodes (13): IMdbOptionsOperations, IQcOperations, QcItpHeadRow, QcItpRow, QcKpiGroupRow, QcKpiRow, QcLineItemRow, QcNcrHeadRow (+5 more)
 
 ### Community 411 - "CartableOpResult"
-Cohesion: 0.09
-Nodes (12): CartableOpResult, Affected, ErrorKey, Id, Success, ILetterCartableService, ILetterDelegationService, ILetterPersonalReminderService (+4 more)
+Cohesion: 0.08
+Nodes (11): CartableOpResult, Affected, ErrorKey, Id, Success, ILetterCartableService, ILetterDelegationService, ILetterRoutingRuleService (+3 more)
 
 ### Community 412 - "EquipmentPassportDto"
 Cohesion: 0.04
@@ -2783,40 +2804,44 @@ Cohesion: 0.07
 Nodes (24): WorkOrderDisciplineFinding, CycleNumber, Decision, Discipline, DisciplineId, FailureCauseCode, FailureModeCode, Findings (+16 more)
 
 ### Community 415 - "MrsImportOperations"
-Cohesion: 0.14
+Cohesion: 0.16
 Nodes (5): IMrsImportOperations, MrsImportBatchRow, MrsImportRowItem, MrsImportUploadResult, MrsImportOperations
 
-### Community 416 - "PackageFeedApplierTests"
-Cohesion: 0.21
-Nodes (6): PackageDataSet, PackageManifest, Allow, PackageFeedApplierTests, PackageFeedApplier, FeedRows
+### Community 416 - "ExecutiveDashboardControllerTests"
+Cohesion: 0.16
+Nodes (4): IExecutiveDashboardOperations, ExecutiveDashboardControllerTests, Rig, ExecutiveDashboardOperations
 
 ### Community 417 - "StoreRequisitionLifecycleService"
-Cohesion: 0.17
-Nodes (7): Error, Success, IStoreRequisitionLifecycleService, StoreRequisitionActions, StoreRequisitionActor, StoreRequisition, StoreRequisitionLifecycleService
+Cohesion: 0.16
+Nodes (8): Error, Success, IStoreRequisitionLifecycleService, StoreRequisitionActions, StoreRequisitionActor, StoreRequisition, StoreRequisitionConfiguration, StoreRequisitionLifecycleService
 
 ### Community 418 - "Transmittal"
-Cohesion: 0.04
-Nodes (49): Transmittal, CancelledBy, CancelledById, CancelledDate, CancelledReason, CreatedDate, Description, From (+41 more)
+Cohesion: 0.06
+Nodes (32): Transmittal, CancelledBy, CancelledById, CancelledDate, CancelledReason, CreatedDate, Description, From (+24 more)
 
-### Community 420 - "WorkItemUpdateInput"
-Cohesion: 0.08
-Nodes (23): WorkItemCommentDto, AuthorName, Body, CanDelete, CreatedDate, Id, IsDeleted, WorkItemHistoryEntryDto (+15 more)
+### Community 419 - "Services"
+Cohesion: 0.15
+Nodes (3): LetterApprovalChainTests, LetterComposeServiceTests, Services
 
-### Community 421 - "InspectionRecord"
-Cohesion: 0.08
-Nodes (22): InspectionRecord, Condition, CreatedDate, Description, Equipment, EquipmentId, InspectionDate, InspectionRecordId (+14 more)
+### Community 420 - "OrganizationImportService"
+Cohesion: 0.13
+Nodes (13): OrganizationImportResult, AssignmentsCreated, AssignmentsUpdated, Committed, Errors, PositionsCreated, PositionsUpdated, Unchanged (+5 more)
 
-### Community 423 - "HydrationCache"
+### Community 422 - "TesseractOcrService"
+Cohesion: 0.11
+Nodes (7): IOcrService, OcrOptions, Languages, TessDataPath, TesseractOcrService, ImageTextExtractor, PdfTextExtractor
+
+### Community 423 - "IncomingRegistrationResult"
 Cohesion: 0.08
-Nodes (19): Entry, HydrationCache, HitRate, Hits, Misses, RenderPlan, RenderPlanCache, Compiles (+11 more)
+Nodes (24): IncomingFileInput, Content, ContentType, FileName, Length, Role, IncomingLinkInput, IncomingRegistrationResult (+16 more)
 
 ### Community 424 - "DatabaseInitializationOptions"
-Cohesion: 0.17
+Cohesion: 0.18
 Nodes (5): DatabaseInitializationOptions, CreateIfMissing, MigrateOnStartup, DatabaseInitializer, DatabaseUpdateServiceSqlTests
 
 ### Community 425 - "ContractResubmitAndApprovalTests.CreateAsync"
-Cohesion: 0.15
-Nodes (5): ContractId, ProcurementPackageInspectionGateTests, ProcurementReportServiceTests, ContractResubmitAndApprovalTests, Ctx
+Cohesion: 0.35
+Nodes (3): ContractId, ContractResubmitAndApprovalTests, Ctx
 
 ### Community 426 - "WorkflowConfigAudit"
 Cohesion: 0.11
@@ -2827,56 +2852,56 @@ Cohesion: 0.17
 Nodes (10): OCRProcessingAttachmentListDto, AIError, AIStatus, AISummary, AttachmentId, DocumentNo, FileExtension, FileName (+2 more)
 
 ### Community 428 - "AIAnalysisResult"
-Cohesion: 0.06
-Nodes (22): PEMS.Application.AI.Prompt, IDocumentAIService, AIAnalysisResult, Confidence, DocumentTypePrediction, ErrorMessage, ExtractedData, ExtractedTags (+14 more)
+Cohesion: 0.07
+Nodes (20): PEMS.Application.AI.Prompt, IDocumentAIService, AIAnalysisResult, Confidence, DocumentTypePrediction, ErrorMessage, ExtractedData, ExtractedTags (+12 more)
 
 ### Community 429 - "VdrDetailsOperations"
-Cohesion: 0.06
-Nodes (18): IVdrDetailsOperations, VdrChoice, VdrCommentRow, VdrDisciplineReviewRow, VdrFileRow, VdrHeadRow, VdrHistoryRow, VdrLetterRow (+10 more)
+Cohesion: 0.09
+Nodes (14): IVdrDetailsOperations, VdrChoice, VdrCommentRow, VdrDisciplineReviewRow, VdrFileRow, VdrHeadRow, VdrHistoryRow, VdrLetterRow (+6 more)
 
 ### Community 430 - "WorkOrderLabor"
-Cohesion: 0.03
-Nodes (48): IEmployeeLaborRateService, EmployeeLaborRate, CreatedDate, Currency, EffectiveFrom, EffectiveTo, Employee, EmployeeId (+40 more)
+Cohesion: 0.02
+Nodes (80): IEmployeeLaborRateService, EmployeeLaborRate, CreatedDate, Currency, EffectiveFrom, EffectiveTo, Employee, EmployeeId (+72 more)
 
 ### Community 431 - "OrganizationStructureService"
 Cohesion: 0.05
 Nodes (51): EmployeeAssignmentDto, EmployeeAssignmentId, EmployeeId, EmployeeName, EndDate, IsActive, Notes, PositionId (+43 more)
 
-### Community 432 - "LicenseEventEntry"
-Cohesion: 0.20
-Nodes (4): EventChain, FileEventSink, ILicenseEventSink, LicenseEventEntry
+### Community 432 - "LetterContactGroupDto"
+Cohesion: 0.10
+Nodes (19): LetterContactDto, Id, Kind, Name, Subtitle, LetterContactGroupDto, CanEdit, IsPersonal (+11 more)
 
 ### Community 433 - "PemsOperation"
-Cohesion: 0.02
-Nodes (29): IContractWorkflowService, IDefinitionWorkbench, IDocumentWorkflowService, IEngineeringDocumentOperations, ILetterOperations, LetterEmployeeChoice, LetterThreadMemberRow, IMOCService (+21 more)
+Cohesion: 0.01
+Nodes (32): IContractWorkflowService, IDefinitionWorkbench, EquipmentFunctionalLocationAssignmentBatchRow, EquipmentFunctionalLocationAssignmentRowItem, IEquipmentFunctionalLocationAssignmentOperations, IMechanicalEquipmentOperations, MechanicalCountsRow, MechanicalEquipmentHeadRow (+24 more)
 
 ### Community 435 - "IPermissionService.HasPermissionAsync"
-Cohesion: 0.06
-Nodes (17): IPurchaseOrderApprovalService, PoActor, PoApprovalView, ResponsibleNotSet, PoAuthorityRuleView, PoLineView, PoResult, ProcurementOptions (+9 more)
+Cohesion: 0.11
+Nodes (10): IPurchaseOrderApprovalService, PoActor, PoApprovalView, ResponsibleNotSet, PoAuthorityRuleView, PoLineView, PoResult, ProcurementOptions (+2 more)
 
-### Community 436 - "IServiceProvider"
-Cohesion: 0.04
-Nodes (35): DefinitionFileOptions, FailOnInvalid, Folder, Watch, DefinitionFileProblem, IDefinitionFiles, All, Generation (+27 more)
+### Community 436 - "IShiftHandoverService"
+Cohesion: 0.13
+Nodes (7): IShiftHandoverOperations, ShiftHandoverHeadRow, ShiftHandoverHistoryRow, ShiftHandoverItemRow, ShiftHandoverRow, IShiftHandoverService, ShiftHandoverOperations
 
 ### Community 437 - "Dictionary"
-Cohesion: 0.05
-Nodes (24): Field, GridCsv, GridFields, DefaultSort, SearchFields, GridFilter, GridPage, GridQueryException (+16 more)
+Cohesion: 0.06
+Nodes (21): Functions, Field, GridCsv, GridFields, DefaultSort, SearchFields, GridFilter, GridPage (+13 more)
 
 ### Community 438 - "Vendor"
 Cohesion: 0.05
 Nodes (41): Vendor, ContactEmail, ContactName, ContactPhone, Contracts, Country, CreatedDate, EngineeringDocuments (+33 more)
 
 ### Community 439 - "CartableWebTests"
-Cohesion: 0.08
-Nodes (20): CartableCountsDto, All, Archive, Delegated, Drafts, Inbox, InboxUnread, Sent (+12 more)
+Cohesion: 0.16
+Nodes (7): CartableWebTests, FakeUser, FullName, IsAuthenticated, Roles, UserId, UserName
 
 ### Community 440 - "ControlTagHelperTests"
 Cohesion: 0.05
-Nodes (28): Size, ControlKind, Check, Select, Text, ControlOptions, CssClass, Kind (+20 more)
+Nodes (29): Size, ControlKind, Check, Select, Text, ControlOptions, CssClass, Kind (+21 more)
 
 ### Community 441 - "Code"
-Cohesion: 0.05
-Nodes (22): Code, Name, NameFa, IntervalDays, TriggerType, EquipmentClassSeeder, FailureCauseSeeder, FailureConsequenceSeeder (+14 more)
+Cohesion: 0.03
+Nodes (33): Description, Code, Name, ImportAliases, EquipmentClass, ChildEquipmentClasses, Code, CreatedDate (+25 more)
 
 ### Community 442 - "sparkline.tsx"
 Cohesion: 0.06
@@ -2884,31 +2909,31 @@ Nodes (54): AnimatedNumber, AreaSparklineProps, BarPaths(), BarSparkline, BarSpa
 
 ### Community 443 - "OrganizationTeamNodeDto"
 Cohesion: 0.07
-Nodes (13): ITeamOperations, TeamAssignmentRow, TeamChartChoice, TeamChoiceRow, TeamMemberChoice, TeamMemberRow, TeamNodeRow, TeamPositionRow (+5 more)
+Nodes (12): ITeamOperations, TeamAssignmentRow, TeamChartChoice, TeamChoiceRow, TeamMemberChoice, TeamMemberRow, TeamNodeRow, TeamPositionRow (+4 more)
 
-### Community 444 - "IPermissionService"
-Cohesion: 0.13
-Nodes (4): RCMService, OpsHost, Outcome, RcmFmeaAuthorizationTests
+### Community 444 - "RcmFmeaAuthorizationTests.CreateInfra"
+Cohesion: 0.19
+Nodes (3): OpsHost, Outcome, RcmFmeaAuthorizationTests
 
 ### Community 446 - "DbContextOptionsBuilder"
 Cohesion: 0.10
 Nodes (4): OrganizationImportSqlServerTests, CapturingInterceptor, Commands, PartCatalogueSchemaContractTests
 
-### Community 447 - "KpiCatalog.cs"
-Cohesion: 0.28
-Nodes (4): KpiCatalog, KpiDefinition, KpiDirections, KpiSections
+### Community 447 - "HelpArticleAdminEditDto"
+Cohesion: 0.08
+Nodes (24): HelpArticleAdminEditDto, ArticleType, Code, ContentEn, ContentFa, DisplayOrder, HelpArticleId, HelpCategoryId (+16 more)
 
 ### Community 448 - "TagHelper"
 Cohesion: 0.01
-Nodes (175): PemsButton, PemsIcon, Join, PemsLabelTagHelper, As, Css, PemsTextAreaTagHelper, Css (+167 more)
+Nodes (163): PemsButton, Join, PemsLabelTagHelper, As, Css, PemsSelectTagHelper, Css, Disabled (+155 more)
 
 ### Community 449 - "ComponentManifest"
 Cohesion: 0.14
 Nodes (12): ComponentManifest, Category, Component, Icon, Key, ManifestVersion, NameKey, Options (+4 more)
 
 ### Community 450 - "MigrationPackageTests"
-Cohesion: 0.09
-Nodes (17): IMigratorCenter, MigratorResult, DatabaseState, MigrationPackage, MigrationPackageBuilder, PackageKind, Feed, Install (+9 more)
+Cohesion: 0.05
+Nodes (36): IMigratorCenter, MigratorResult, PackageFileResult, Bytes, ContentType, Error, FileName, Success (+28 more)
 
 ### Community 451 - "ReviewQueueItemDto"
 Cohesion: 0.04
@@ -2919,28 +2944,32 @@ Cohesion: 0.07
 Nodes (25): TableExtractionAttachmentListDto, AIStatus, AttachmentId, FileExtension, FileName, UploadDate, TableExtractionRowInput, CableNo (+17 more)
 
 ### Community 453 - "MaterialReservation"
-Cohesion: 0.06
-Nodes (28): MaterialReservation, StoreRequisitionLine, MaterialReservation, CreatedDate, IsActive, IssuedQuantity, MaintenancePlan, MaintenancePlanId (+20 more)
+Cohesion: 0.05
+Nodes (34): StorageLocation, Warehouse, MaterialReservation, CreatedDate, IsActive, IssuedQuantity, MaintenancePlan, MaintenancePlanId (+26 more)
 
 ### Community 455 - "RcmReviewRecommendation"
 Cohesion: 0.08
 Nodes (22): RcmReviewRecommendation, CreatedDate, Equipment, EquipmentId, Evidence, FailureCountInWindow, GeneratedDate, IsActive (+14 more)
 
 ### Community 456 - "PermitDetailsOperations"
-Cohesion: 0.04
-Nodes (22): IIsolationService, IPermitDetailsOperations, PermitApprovalHistoryRow, PermitApprovalRow, PermitCandidateWorkOrderRow, PermitGasTestRow, PermitGateCheckRow, PermitGateDecisionRow (+14 more)
+Cohesion: 0.03
+Nodes (23): IExecutionGateService, IGasTestService, IIsolationService, IPermitDetailsOperations, PermitApprovalHistoryRow, PermitApprovalRow, PermitCandidateWorkOrderRow, PermitGasTestRow (+15 more)
 
 ### Community 457 - "chart-tooltip.tsx"
 Cohesion: 0.07
 Nodes (54): ChartConfigContext, ChartConfigProviderProps, ChartConfigValue, DEFAULT_CHART_CONFIG, resolveTooltipBoxMotion(), SpringConfig, useChartConfig(), formatBandRange() (+46 more)
+
+### Community 458 - "FailureModeCatalogOperations"
+Cohesion: 0.14
+Nodes (7): IFailureModeCatalogOperations, FailureModeCatalogRow, FailureModeChoice, FailureModeFormRow, IFailureModeCatalogPagesOperations, FailureModeCatalogOperations, FailureModeCatalogPagesOperations
 
 ### Community 459 - "WebAuthnCredential"
 Cohesion: 0.10
 Nodes (12): WebAuthnCredential, AAGUID, CreatedDate, CredentialId, IsActive, LastUsedDate, Nickname, PublicKey (+4 more)
 
 ### Community 460 - "DccOperations"
-Cohesion: 0.07
-Nodes (11): DccChoice, DccIncomingAnswer, IDccIncomingOperations, DccDuplicate, DccNumber, IDccOperations, DccIncomingOperations, LinkJson (+3 more)
+Cohesion: 0.14
+Nodes (4): DccDuplicate, DccNumber, IDccOperations, DccOperations
 
 ### Community 461 - "IncomingRegisterRequest"
 Cohesion: 0.07
@@ -2952,43 +2981,47 @@ Nodes (73): clipRevealTransition(), DEFAULT_ANIMATION_DURATION_MS, DEFAULT_CHART
 
 ### Community 463 - "PEMS.Application.DTOs"
 Cohesion: 0.01
-Nodes (18): PEMS.Tests.TaskManager, PEMS.Tests.Cartable, PEMS.Application.Interfaces, PEMS.Application.DTOs, PEMS.Persistence.Services.SearchProviders, PEMS.Persistence.Services.TaskManager, PEMS.Persistence.Services, PEMS.Application.Organization (+10 more)
+Nodes (19): PEMS.Web.Services, PEMS.Application.Interfaces, PEMS.Application.DTOs, PEMS.Persistence.Services.SearchProviders, PEMS.Persistence.Services.TaskManager, PEMS.Persistence.Context, PEMS.Application.Common, PEMS.Shared.Search (+11 more)
 
 ### Community 465 - "pems-data-grid.js"
 Cohesion: 0.42
 Nodes (9): applyStoredWidths(), initColumnResize(), onPointerDown(), onPointerMove(), onPointerUp(), loadWidths(), resetColumns(), saveWidths() (+1 more)
 
 ### Community 466 - "INotificationService"
-Cohesion: 0.10
-Nodes (8): INotificationOperations, NotificationActionResult, NotificationCountAnswer, NotificationItemRow, NotificationRow, INotificationService, LetterReferralService, NotificationOperations
+Cohesion: 0.09
+Nodes (10): ILetterReminderService, LetterReminderResult, Failed, ReferralReminders, ResponseReminders, SkippedDuplicates, Total, INotificationService (+2 more)
 
 ### Community 467 - "NavigationMenuPageService"
-Cohesion: 0.07
-Nodes (21): INavigationMenuPageService, NavigationMenuRowDto, Depth, IsActive, IsFirst, IsLast, IsSystem, Key (+13 more)
+Cohesion: 0.14
+Nodes (5): Descriptors, ActionDescriptors, Flag, IsEnabled, NavigationMenuPageService
 
 ### Community 468 - "IrnReceiptStatusHistory"
-Cohesion: 0.07
-Nodes (12): IIrnReceiptService, WfUsageRowDto, Cancelled, Completed, DefinitionId, Rejected, Running, VersionNumber (+4 more)
+Cohesion: 0.08
+Nodes (13): IrnReceiptId, IrnReceiptStatusHistory, ChangedBy, ChangedById, ChangedDate, FromStatus, IrnReceipt, IrnReceiptId (+5 more)
 
-### Community 470 - "ReplenishmentRules.Evaluate"
+### Community 469 - "LetterReferral"
 Cohesion: 0.11
-Nodes (7): DemandSourceType, StoreRequisitionLine, WorkOrderMaterial, Evaluation, ReplenishmentRules, ReplenishmentRulesTests, PartCataloguePrintExport
+Nodes (20): LetterReferral, CompletedDate, DueDate, Instructions, IsRead, Letter, LetterId, LetterReferralId (+12 more)
 
-### Community 471 - "UserDashboardWidgetDto"
-Cohesion: 0.09
-Nodes (15): UserDashboardWidgetDto, DisplayName, DisplayOrder, IsVisible, Size, WidgetKey, ChatRow, DashboardWidgetRow (+7 more)
+### Community 470 - "ClassIntelligenceProfileDto"
+Cohesion: 0.08
+Nodes (22): ClassIntelligenceProfileDto, ApprovedFMEACount, ApprovedRCMCount, AverageAvailabilityPercent, AverageMTBFHours, AverageMTTRHours, BadActorCount, ClassifiedDirectlyCount (+14 more)
+
+### Community 471 - "HomeOperations"
+Cohesion: 0.06
+Nodes (22): UserDashboardWidgetDto, DisplayName, DisplayOrder, IsVisible, Size, WidgetKey, ChatRow, DashboardWidgetRow (+14 more)
 
 ### Community 472 - "StoreRequisitionOperations"
-Cohesion: 0.08
+Cohesion: 0.09
 Nodes (8): IStoreRequisitionOperations, StoreRequisitionDetailRow, StoreRequisitionHistoryRow, StoreRequisitionLineRow, StoreRequisitionRow, FakeNumberingService, FakeNumbering, StoreRequisitionOperations
 
 ### Community 473 - "EquipmentImportBatchDto"
-Cohesion: 0.06
-Nodes (31): EquipmentImportBatchDto, EquipmentImportBatchId, FileName, ImportDate, ProjectId, ProjectName, Rows, Status (+23 more)
+Cohesion: 0.07
+Nodes (30): EquipmentImportBatchDto, EquipmentImportBatchId, FileName, ImportDate, ProjectId, ProjectName, Rows, Status (+22 more)
 
 ### Community 474 - "PEMS.Web.Services"
-Cohesion: 0.11
-Nodes (52): boot(), fmt(), init(), actionsCell(), appendAction(), actionUrl(), alignOf(), applyView() (+44 more)
+Cohesion: 0.10
+Nodes (55): askDiscard(), boot(), fmt(), followRedirect(), init(), actionsCell(), appendAction(), actionUrl() (+47 more)
 
 ### Community 475 - "FunctionalLocationImportRow"
 Cohesion: 0.13
@@ -2998,33 +3031,37 @@ Nodes (14): FunctionalLocationImportRow, Action, Batch, CreatedFunctionalLocatio
 Cohesion: 0.12
 Nodes (15): IOPoint, Address, Channel, CreatedDate, Description, Instrument, InstrumentId, IOPointId (+7 more)
 
-### Community 477 - "HelpVisualRenderDto"
-Cohesion: 0.09
-Nodes (22): HelpVisualRenderDto, AccessibilityDescription, Caption, Edges, HelpVisualId, LanguageCode, Legend, Nodes (+14 more)
+### Community 477 - "WorkflowModuleContract"
+Cohesion: 0.16
+Nodes (6): PemsWorkflowContracts, IWorkflowModuleContractRegistry, WorkflowModuleContract, WorkflowStageRequirement, WorkflowTransitionRequirement, WorkflowModuleContractRegistry
 
 ### Community 478 - "OrganizationPositionRow"
 Cohesion: 0.10
 Nodes (20): OrganizationPositionRow, AssignmentId, ChildCount, DepartmentId, DepartmentName, Description, EndDate, HolderEmployeeId (+12 more)
 
-### Community 479 - "TenderInvitationTests.EnvAsync"
-Cohesion: 0.14
-Nodes (3): TenderInvitationTemplate, TenderId, TenderInvitationTests
+### Community 479 - "EmailOptions"
+Cohesion: 0.12
+Nodes (13): EmailOptions, Enabled, FromAddress, FromName, Host, IsUsable, Password, Port (+5 more)
 
 ### Community 480 - "UiRegistryDriftTests"
-Cohesion: 0.16
-Nodes (7): FacadeKind, Component, Part, PemsFacadeAttribute, Key, Kind, UiRegistryDriftTests
+Cohesion: 0.06
+Nodes (16): PemsComponentAttribute, Category, Icon, Key, FacadeKind, Component, Part, PemsFacadeAttribute (+8 more)
 
-### Community 482 - "LetterRoutingRuleDto"
-Cohesion: 0.10
-Nodes (20): LetterRoutingRuleDto, ApplyTagId, ApplyTagName, IsActive, LastMatchedDate, LetterRoutingRuleId, MatchCategory, MatchCount (+12 more)
+### Community 481 - "PEMSDbContext.SaveChangesAsync"
+Cohesion: 0.06
+Nodes (8): ContractEditorEvents, ContractWorkflowService, DocumentAIIngestionService, DocumentCommentService, ProcurementPackageService, TableExtractionImportService, TeamService, WorkOrderTaskActionsAuthorizationTests
 
-### Community 483 - "InventoryOperations"
-Cohesion: 0.17
-Nodes (5): IInventoryOperations, InventoryLowStockRow, InventorySummaryRow, InventoryTransactionRow, InventoryOperations
+### Community 482 - "GridViewSaveAction.ExecuteAsync"
+Cohesion: 0.21
+Nodes (8): GridViewsTests, GridViewDeleteAction, AllowedRoles, Key, GridViewSaveAction, AllowedRoles, Key, ViewScopes
+
+### Community 483 - "MaterialUOM"
+Cohesion: 0.09
+Nodes (19): JobPlanRequiredMaterial, CreatedDate, JobPlan, JobPlanId, JobPlanRequiredMaterialId, MaterialItem, MaterialItemId, RequiredQuantity (+11 more)
 
 ### Community 484 - "ApiListQuery"
 Cohesion: 0.05
-Nodes (18): ApiPlumbingTests, ApiETag, Check, Matches, Missing, Stale, ApiListQuery, Filters (+10 more)
+Nodes (12): ApiPlumbingTests, ApiPolicyGateTests, ApiETag, Check, Matches, Missing, Stale, PermissionPolicyProvider (+4 more)
 
 ### Community 485 - "NavigationMenuItemDefinition"
 Cohesion: 0.44
@@ -3038,29 +3075,33 @@ Nodes (15): MechanicalEquipmentDashboardDto, RotatingCount, StaticCount, TotalCo
 Cohesion: 0.06
 Nodes (31): NetDemandIssueCode, AmbiguousOverlapWithStoreRequisition, AmbiguousReservationAttribution, CancelledOrIneligibleLifecycle, ConflictingDuplicateSourceLine, DirectPurchaseNotStockDemand, DuplicateSourceLineIgnored, InactiveMaterial (+23 more)
 
+### Community 488 - "LetterRoutingRule"
+Cohesion: 0.09
+Nodes (21): LetterRoutingRule, ApplyTagId, CreatedDate, IsActive, LastMatchedDate, LetterRoutingRuleId, MatchCategory, MatchCount (+13 more)
+
 ### Community 489 - "EquipmentFunctionalLocationAssignmentRow"
 Cohesion: 0.07
 Nodes (24): EquipmentFunctionalLocationAssignmentBatch, EquipmentFunctionalLocationAssignmentBatchId, FileName, ImportDate, ImportedBy, ImportedById, Rows, Status (+16 more)
 
 ### Community 490 - "EquipmentFunctionalLocationAssignmentRowDto"
-Cohesion: 0.08
-Nodes (25): EquipmentFunctionalLocationAssignmentBatchDto, Rows, EquipmentFunctionalLocationAssignmentRowDto, CommittedAssignment, CurrentFunctionalLocationBreadcrumb, EquipmentDescription, EquipmentFunctionalLocationAssignmentRowId, EquipmentTag (+17 more)
+Cohesion: 0.12
+Nodes (17): EquipmentFunctionalLocationAssignmentRowDto, CommittedAssignment, CurrentFunctionalLocationBreadcrumb, EquipmentDescription, EquipmentFunctionalLocationAssignmentRowId, EquipmentTag, FunctionalLocationCode, IncludeInCommit (+9 more)
 
-### Community 491 - "TenderOperationP0Tests.CreateAsync"
-Cohesion: 0.19
-Nodes (5): Rig, Env, Rig, Arrange, TenderOperationP0Tests
+### Community 491 - "ProcurementPackage"
+Cohesion: 0.08
+Nodes (22): ProcurementPackage, Approvals, ClosedDate, Communications, CreatedDate, CriticalityClass, Description, Discipline (+14 more)
 
 ### Community 492 - "ExecutionGateDecision"
-Cohesion: 0.07
-Nodes (23): ExecutionGateDecisionDto, ActorName, BlockingReasonsSummary, DecisionDate, EmergencyReason, FromStatus, IsEmergencyOverride, Result (+15 more)
+Cohesion: 0.12
+Nodes (13): ExecutionGateDecision, ActorEmployee, ActorEmployeeId, BlockingReasonsSummary, DecisionDate, EmergencyReason, ExecutionGateDecisionId, FromStatus (+5 more)
 
 ### Community 493 - "DataViewOptions"
-Cohesion: 0.12
-Nodes (17): DataViewOptions, AllowedField, Calendar, Css, Fields, Groups, GroupsUrl, Height (+9 more)
+Cohesion: 0.04
+Nodes (46): DataViewOptions, AllowedField, Calendar, Css, Fields, Groups, GroupsUrl, Height (+38 more)
 
-### Community 494 - "EquipmentFunctionalLocationAssignmentOperations"
-Cohesion: 0.16
-Nodes (4): EquipmentFunctionalLocationAssignmentBatchRow, EquipmentFunctionalLocationAssignmentRowItem, IEquipmentFunctionalLocationAssignmentOperations, EquipmentFunctionalLocationAssignmentOperations
+### Community 494 - "NotificationOperations"
+Cohesion: 0.20
+Nodes (6): INotificationOperations, NotificationActionResult, NotificationCountAnswer, NotificationItemRow, NotificationRow, NotificationOperations
 
 ### Community 495 - "WorkOrder"
 Cohesion: 0.04
@@ -3070,37 +3111,29 @@ Nodes (45): WorkOrder, AssignedEmployee, AssignedEmployeeId, AssignedTeam, Assig
 Cohesion: 0.08
 Nodes (21): EquipmentImportBatch, EquipmentImportBatchId, FileName, ImportDate, ImportedBy, ImportedById, Project, ProjectId (+13 more)
 
-### Community 497 - "ContractRevision"
-Cohesion: 0.10
-Nodes (19): ContractRevision, ApprovedBy, ApprovedById, ApprovedDate, ChangeDescription, ChangeType, Contract, ContractId (+11 more)
+### Community 497 - "EquipmentImportOperations"
+Cohesion: 0.16
+Nodes (5): EquipmentImportBatchRow, EquipmentImportChoice, EquipmentImportRowItem, IEquipmentImportOperations, EquipmentImportOperations
 
 ### Community 498 - "band.tsx"
 Cohesion: 0.08
 Nodes (43): Band(), BandFillType, BandProps, BandStrokeProps, bandAreaPath(), bandDataSignature(), bandEdgePath(), BandEdgePolylines (+35 more)
 
-### Community 500 - "RevisionScopedClientReviewTests.CreateIssuedDocumentWithRevision00"
-Cohesion: 0.17
-Nodes (7): RevisionScopedClientReviewTests, EngineeringWorkflowTestBase, DisciplineElec, DisciplineMech, Letters, TestProject, WorkflowService
-
-### Community 501 - "StrategyCoverageDto"
-Cohesion: 0.11
-Nodes (19): CoverageRowDto, CoveragePercent, Key, TotalEquipment, WithApprovedStrategy, WithoutStrategy, StrategyCoverageDto, ByClass (+11 more)
+### Community 501 - "RcmStrategyDtos.cs"
+Cohesion: 0.02
+Nodes (101): BulkAssignConflict, CoverageRowDto, CoveragePercent, Key, TotalEquipment, WithApprovedStrategy, WithoutStrategy, PlanInputDto (+93 more)
 
 ### Community 502 - "OrganizationChartNodeDto"
-Cohesion: 0.08
-Nodes (23): OrganizationChartDto, Nodes, RootCount, Warnings, OrganizationChartNodeDto, AssignmentFrom, AssignmentTo, ChildCount (+15 more)
+Cohesion: 0.11
+Nodes (18): OrganizationChartNodeDto, AssignmentFrom, AssignmentTo, ChildCount, DepartmentName, EmployeeId, EmployeeName, HolderIsPrimary (+10 more)
 
 ### Community 503 - "PipingLine"
 Cohesion: 0.12
 Nodes (14): PipingLine, CreatedDate, Description, DesignPressure, DesignTemperature, Fluid, FromEquipment, IsActive (+6 more)
 
-### Community 504 - "MechanicalEquipmentOperations"
-Cohesion: 0.17
-Nodes (6): IMechanicalEquipmentOperations, MechanicalCountsRow, MechanicalEquipmentHeadRow, RotatingEquipmentRow, StaticEquipmentRow, MechanicalEquipmentOperations
-
-### Community 505 - "PackageBuilder"
-Cohesion: 0.20
-Nodes (8): IPackageBuilder, PackageFileResult, Bytes, ContentType, Error, FileName, Success, PackageBuilder
+### Community 505 - "OverlayOptions.cs"
+Cohesion: 0.04
+Nodes (54): BreadcrumbOptions, Items, Label, Skin, ComponentSkin, Bootstrap, Pems, Crumb (+46 more)
 
 ### Community 507 - "TrackerTests"
 Cohesion: 0.11
@@ -3108,19 +3141,19 @@ Nodes (4): EditCommandTests, FakeJira, issue(), TrackerTests
 
 ### Community 508 - "OrgChartTexts"
 Cohesion: 0.05
-Nodes (44): OrgChartOptions, BackUrl, DetailsUrl, DisciplinesUrl, Id, Texts, TreeUrl, OrgChartTexts (+36 more)
+Nodes (37): OrgChartTexts, All, AllDisciplines, Back, ChartLabel, CollapseAll, Discipline, Empty (+29 more)
 
 ### Community 509 - "ChatAssistantService"
 Cohesion: 0.12
 Nodes (11): ChatMessageDto, Content, CreatedDate, Role, IChatAssistantService, ChatMessage, ChatMessageId, Content (+3 more)
 
-### Community 510 - "HelpStandardReference"
-Cohesion: 0.11
-Nodes (17): HelpStandardReference, ApplicabilityStatus, Article, CreatedDate, EditionOrYear, EvidencePath, HelpArticleId, HelpStandardReferenceId (+9 more)
+### Community 510 - "Action"
+Cohesion: 0.06
+Nodes (5): AdminBaseDataListPagesTests, CmmsListPagesTests, DocumentControlListPagesTests, ProcurementWarehouseListPagesTests, EntityBuilder
 
 ### Community 512 - "ApplicationRole"
 Cohesion: 0.13
-Nodes (9): ApplicationRole, Category, Description, DisplayName, Domain, IsSystemRole, SortOrder, AccessControlParityTests (+1 more)
+Nodes (9): ApplicationRole, Category, Description, DisplayName, Domain, IsSystemRole, SortOrder, AuthorizationArchitectureCompletionTests (+1 more)
 
 ### Community 513 - "MRDto"
 Cohesion: 0.05
@@ -3131,16 +3164,16 @@ Cohesion: 0.08
 Nodes (15): AssignmentStatus, Consequence, Criticality, Frequency, HistoryAction, MeterType, OverrideStatus, Priority (+7 more)
 
 ### Community 516 - "HttpContext"
-Cohesion: 0.15
-Nodes (4): Tokens, Tokens, Tokens, MemoryTempDataProvider
+Cohesion: 0.07
+Nodes (12): Tokens, Allow, FormHostTests, NullTempData, Tokens, Allow, FormLoadTests, InlineStore (+4 more)
 
 ### Community 517 - "gauge.tsx"
 Cohesion: 0.05
 Nodes (64): chartCenterContainerClassName, chartCenterLabelClassName, chartCenterValueClassName, ChartStatFlow(), ChartStatFlowFormat, ChartStatFlowProps, defaultChartStatFlowFormat, formatStatValue() (+56 more)
 
 ### Community 518 - "InvalidOperationException"
-Cohesion: 0.13
-Nodes (4): ProcurementPackageCloseoutSafetyTests, TransmittalGovernanceTests, IdentifierValidationTests, WorkflowConcurrencyConflictException
+Cohesion: 0.09
+Nodes (5): ProcurementApprovalBreakGlassTests, ProcurementPackageCloseoutSafetyTests, TransmittalGovernanceTests, IdentifierValidationTests, WorkflowConcurrencyConflictException
 
 ### Community 519 - "DocumentSearchRequest"
 Cohesion: 0.10
@@ -3150,153 +3183,161 @@ Nodes (17): PEMS.Application.AI.Search.Interfaces, PEMS.Application.AI.Search.Se
 Cohesion: 0.08
 Nodes (29): IrnReceiptLine, AcceptedQuantity, CreatedDate, HasOpenHold, HoldAcceptedQuantity, HoldQuantity, HoldRejectedQuantity, HoldResolutionNotes (+21 more)
 
-### Community 521 - "KpiTileComponentTests"
-Cohesion: 0.15
-Nodes (9): KpiTileComponentTests, KpiCardViewModel, ColorClass, Count, DisplayCount, Hint, IconClass, Title (+1 more)
+### Community 521 - "ImportCenterOperations"
+Cohesion: 0.28
+Nodes (4): IImportCenterOperations, ImportCenterResult, ImportCenterRow, ImportCenterOperations
+
+### Community 522 - "ExecutionGateDecisionDto"
+Cohesion: 0.11
+Nodes (18): ExecutionGateCheckDto, Category, Detail, Name, Passed, ExecutionGateDecisionDto, ActorName, BlockingReasonsSummary (+10 more)
 
 ### Community 523 - "EngineeringDocumentFormOperations"
-Cohesion: 0.06
-Nodes (16): EngineeringAttentionRow, EngineeringDisciplineRow, EngineeringQualityRow, EngineeringSummaryRow, IEngineeringDashboardOperations, EngDocChoice, EngDocEditRow, EngDocSaveAnswer (+8 more)
+Cohesion: 0.05
+Nodes (15): EngineeringAttentionRow, EngineeringDisciplineRow, EngineeringQualityRow, EngineeringSummaryRow, IEngineeringDashboardOperations, EngDocChoice, EngDocEditRow, EngDocSaveAnswer (+7 more)
 
 ### Community 525 - "PMGenerationResultDto"
 Cohesion: 0.24
 Nodes (5): PMGenerationResultDto, GeneratedWorkOrderNumbers, PlansSkippedAlreadyHasOpenWorkOrder, WorkOrdersGenerated, IPMGenerationService
 
-### Community 526 - "WorkImportOperations"
-Cohesion: 0.06
-Nodes (12): ConditionReadingImportCommitResultDto, Conflicts, Created, Unresolved, ValidationErrors, IConditionReadingImportService, IMaintenanceHistoryImportService, ConditionReadingImportRowItem (+4 more)
+### Community 526 - "NavigationBadgeService.GetCountsAsync"
+Cohesion: 0.15
+Nodes (5): Definition, NavigationBadgeController, Definition, NavigationBadges, NavigationBadgeService
 
 ### Community 527 - "ProductionRunService"
-Cohesion: 0.09
-Nodes (4): IProductionRunService, PostingScope, Error, ProductionRunService
+Cohesion: 0.15
+Nodes (3): PostingScope, Error, ProductionRunService
 
 ### Community 528 - "pems-date.js"
 Cohesion: 0.26
 Nodes (19): doy(), fallback(), hiddenOf(), isoToJalaliText(), isTime(), jalaliToIso(), latinDigits(), message() (+11 more)
 
 ### Community 529 - "StageDiagramItem"
-Cohesion: 0.09
-Nodes (23): StageDiagramOptions, Steps, Variant, StageState, Current, Done, Pending, Rejected (+15 more)
+Cohesion: 0.05
+Nodes (46): BulletListOptions, Css, Ordered, BulletOptions, Css, DividerOptions, Css, HeadingOptions (+38 more)
 
 ### Community 531 - "AIReliabilityInsight"
 Cohesion: 0.09
 Nodes (22): AIReliabilityInsight, AIReliabilityInsightId, Confidence, CreatedDate, EquipmentClassId, EquipmentId, GeneratedDate, InsightType (+14 more)
 
-### Community 532 - "PoLineSupply.Compute"
-Cohesion: 0.27
-Nodes (5): PoLineReceipt, PoLineSupply, PoLineSupplyBuckets, Incoming, PoLineSupplyTests
+### Community 532 - "FunctionalLocationImportOperations"
+Cohesion: 0.16
+Nodes (4): FunctionalLocationImportBatchRow, FunctionalLocationImportRowItem, IFunctionalLocationImportOperations, FunctionalLocationImportOperations
 
-### Community 533 - "LetterReferral"
+### Community 533 - "LetterComplianceReportDto"
 Cohesion: 0.10
-Nodes (19): LetterReferral, CompletedDate, DueDate, Instructions, IsRead, Letter, LetterId, LetterReferralId (+11 more)
+Nodes (20): LetterComplianceReportDto, ConfidentialityLevel, GeneratedAt, LetterId, LetterNumber, Rows, Status, Subject (+12 more)
 
 ### Community 534 - "LetterTemplate"
-Cohesion: 0.10
-Nodes (13): LetterTemplate, Body, ConfidentialityLevel, CreatedDate, IsActive, LetterTemplateId, LetterType, Name (+5 more)
+Cohesion: 0.05
+Nodes (24): LetterTemplateDto, Body, ConfidentialityLevel, IsActive, LetterTemplateId, LetterType, Name, Priority (+16 more)
+
+### Community 535 - "HelpAiExplainerServiceTests.CreateService"
+Cohesion: 0.18
+Nodes (3): IHelpAiExplainerService, HelpAiExplainerService, HelpAiExplainerServiceTests
 
 ### Community 536 - "ExtractedTableDocumentInfo"
-Cohesion: 0.11
-Nodes (17): PEMS.Application.AI.Models, ExtractedTableData, DocumentInfo, RowCount, Rows, Summary, Warnings, ExtractedTableDocumentInfo (+9 more)
+Cohesion: 0.12
+Nodes (16): ExtractedTableData, DocumentInfo, RowCount, Rows, Summary, Warnings, ExtractedTableDocumentInfo, Area (+8 more)
 
 ### Community 537 - "ProcurementPackageService"
-Cohesion: 0.05
-Nodes (38): ProcurementApprovalDto, ApprovalDate, ApproverName, Comment, Decision, ProcurementApprovalId, ProcurementCommunicationDto, ActionStatus (+30 more)
+Cohesion: 0.06
+Nodes (37): ProcurementApprovalDto, ApprovalDate, ApproverName, Comment, Decision, ProcurementApprovalId, ProcurementCommunicationDto, ActionStatus (+29 more)
+
+### Community 538 - "EquipmentSearchProvider"
+Cohesion: 0.23
+Nodes (4): EquipmentSearchProvider, Access, DisplayName, EntityType
 
 ### Community 539 - "BreakGlassOptions"
-Cohesion: 0.07
-Nodes (14): BreakGlassOptions, MachineFingerprint, ManagementNetworks, RequestFolder, VendorPublicKey, VendorRecoveryEnabled, WindowMinutes, BreakGlassRules (+6 more)
-
-### Community 540 - "TransmittalItemDto"
-Cohesion: 0.18
-Nodes (11): TransmittalItemDto, DocumentId, DocumentNo, DocumentRevisionId, DocumentTitle, Remarks, RevisionNo, SnapshotFileHash (+3 more)
+Cohesion: 0.08
+Nodes (12): BreakGlassOptions, MachineFingerprint, ManagementNetworks, RequestFolder, VendorPublicKey, VendorRecoveryEnabled, WindowMinutes, BreakGlassRules (+4 more)
 
 ### Community 541 - "DisciplinesApiController.Create"
-Cohesion: 0.07
-Nodes (6): ApiFields, ApiIdempotencyStore, IdempotentResponse, ApiFieldError, DisciplineMergePatch, DisciplinesApiController
-
-### Community 542 - "WorkOrderController"
-Cohesion: 0.15
-Nodes (3): Registration, WorkOrderChildActionShims, WorkOrderController
-
-### Community 543 - "NavigationModuleNode"
 Cohesion: 0.08
-Nodes (33): NavigationVisibilityRowDescription, DefaultSource, DefaultVisible, EffectiveVisible, HasOverride, ItemKey, ModuleKey, OverrideVisible (+25 more)
+Nodes (5): ApiControllerBase, ApiFields, ApiIdempotencyStore, IdempotentResponse, DisciplinesApiController
+
+### Community 542 - "AlertOptions"
+Cohesion: 0.10
+Nodes (20): AlertOptions, Attributes, CopyLabel, CssClass, DismissLabel, Message, Skin, Title (+12 more)
+
+### Community 543 - "NavigationUserModuleNode"
+Cohesion: 0.11
+Nodes (17): NavigationVisibilitySnapshot, NavigationUserItemNode, Capability, DisplayLocalizationKey, ItemKey, Visible, NavigationUserModuleNode, DisplayLocalizationKey (+9 more)
 
 ### Community 544 - "PEMS.UI.Components"
 Cohesion: 0.02
-Nodes (45): PEMS.Web.Models, PEMS.UI.Manifest, PEMS.UI.Abstractions, PEMS.UI, PEMS.Tests.Ui, PEMS.UI.Rendering, PEMS.UI.Tests.Host, PEMS.UI.TagHelpers (+37 more)
+Nodes (42): PEMS.Web.Models, PEMS.Web.ViewModels, PEMS.Infrastructure.Email, PEMS.UI.Abstractions, PEMS.UI, PEMS.Tests.Ui, PEMS.UI.Rendering, PEMS.UI.Tests.Host (+34 more)
 
 ### Community 545 - "PartyThreadItemDto"
 Cohesion: 0.07
 Nodes (28): OpenOutgoingDto, AwaitingReply, Date, LetterId, LetterNumber, ResponseDueDate, Subject, PartyThreadDto (+20 more)
 
 ### Community 546 - "init"
-Cohesion: 0.10
-Nodes (44): debounce(), fileKind(), formatBytes(), init(), addFiles(), buildFormData(), channelValue(), clearErrors() (+36 more)
+Cohesion: 0.08
+Nodes (53): autosave(), adopt(), save(), show(), dirty(), guard(), init(), pad() (+45 more)
 
-### Community 547 - "EquipmentFunctionalLocationAssignmentService"
+### Community 547 - "MaintenanceHistoryImportService.Resolve"
 Cohesion: 0.09
-Nodes (18): EquipmentFunctionalLocationAssignmentService, EquipmentLookupEntry, Description, EquipmentId, FunctionalLocationId, FunctionalLocationLookupEntry, Area, FunctionalLocationId (+10 more)
+Nodes (17): EquipmentFunctionalLocationAssignmentRowPayload, AreaRaw, EquipmentTagRaw, FunctionalLocationCodeRaw, PlantRaw, UnitRaw, ResolveResult, EquipmentId (+9 more)
 
 ### Community 548 - "RelationshipService"
-Cohesion: 0.08
-Nodes (16): RelationshipNodeDto, DelayDays, IsAIProposed, IsConfirmed, Label, NodeId, NodeType, PlannedOrDueDate (+8 more)
+Cohesion: 0.11
+Nodes (3): RelationshipService, RelationshipServiceOwnershipTests, EquipmentServiceGridLiveDbTests
 
 ### Community 549 - "DisciplineTask"
-Cohesion: 0.05
-Nodes (34): DisciplineTask, CompletedDate, CreatedDate, Description, Discipline, DisciplineId, DisciplineTaskId, DueDate (+26 more)
+Cohesion: 0.07
+Nodes (20): Title, Category, StandardReference, Category, Code, CreatedDate, Description, Edition (+12 more)
 
 ### Community 550 - "SparePartListDto"
 Cohesion: 0.10
 Nodes (16): SparePartListDto, Description, IsLowStock, Manufacturer, MinStockLevel, Model, PartName, PartNumber (+8 more)
 
 ### Community 551 - "CbmDashboardDto"
-Cohesion: 0.08
-Nodes (24): CbmDashboardDto, AlarmCount, AttentionPoints, AttentionPointsTruncated, CriticalCount, DueSoonCbmPlanCount, LinkedFindingCount, OpenFindingCount (+16 more)
+Cohesion: 0.06
+Nodes (32): CbmDashboardDto, AlarmCount, AttentionPoints, AttentionPointsTruncated, CriticalCount, DueSoonCbmPlanCount, LinkedFindingCount, OpenFindingCount (+24 more)
 
 ### Community 554 - "NumberingPageService"
-Cohesion: 0.10
+Cohesion: 0.08
 Nodes (18): INumberingPageService, NumberingActionResult, NumberingSchemeFormRowDto, AllowManualEntry, Calendar, DocumentType, IsActive, PadWidth (+10 more)
 
 ### Community 555 - "DocumentRevision"
-Cohesion: 0.05
-Nodes (36): DocumentRevision, AIRevisionSummary, ApprovedBy, ApprovedById, Attachments, ChangeDescription, CheckedBy, CheckedById (+28 more)
+Cohesion: 0.02
+Nodes (72): Letter, DocumentRevision, AIRevisionSummary, ApprovedBy, ApprovedById, Attachments, ChangeDescription, CheckedBy (+64 more)
 
 ### Community 556 - "WoSection"
-Cohesion: 0.14
-Nodes (11): WoSection, Crew, DisciplineReview, ExecutorAssignment, JobPlanTasks, RequiredMaterials, RequiredSkills, ResponsibleDiscipline (+3 more)
+Cohesion: 0.12
+Nodes (17): SectionAccess, Correctable, Editable, Hidden, ReadOnly, WoSection, Crew, DisciplineReview (+9 more)
 
 ### Community 558 - "ExistingFlSnapshot"
 Cohesion: 0.50
 Nodes (4): ExistingFlSnapshot, Area, Code, Name
 
-### Community 559 - "LetterRoutingRuleDto"
-Cohesion: 0.14
-Nodes (5): LetterDelegationService, LetterPersonalReminderService, LetterReportService, CartableSettingsServicesTests, RecordingReferrals
+### Community 559 - "CartableSettingsServicesTests"
+Cohesion: 0.16
+Nodes (4): ILetterReferralService, LetterReportService, CartableSettingsServicesTests, RecordingReferrals
 
 ### Community 560 - "DocumentWorkflowDto"
 Cohesion: 0.11
 Nodes (17): DocumentWorkflowDto, ActionBy, ActionDate, ActionType, Comment, DocumentNo, FromStatus, ToStatus (+9 more)
 
-### Community 561 - "TranslatableText"
-Cohesion: 0.02
-Nodes (83): Access, AdminAuditDefinitionsTests, Access, ContractApprovalAuthorityDefinitionsTests, Access, DatabaseViewEntityTests, Handler, AllowedRoles (+75 more)
+### Community 561 - "JsonObject"
+Cohesion: 0.03
+Nodes (67): DefinitionFieldError, Access, AdminAuditDefinitionsTests, Access, ContractApprovalAuthorityDefinitionsTests, Access, DatabaseViewEntityTests, Access (+59 more)
 
 ### Community 562 - "EmployeeListItemDto"
 Cohesion: 0.09
 Nodes (20): EmployeeListItemDto, DepartmentId, DepartmentName, DisciplineId, DisciplineName, Email, EmployeeId, FirstName (+12 more)
 
 ### Community 563 - "LetterTagTreeService"
-Cohesion: 0.10
+Cohesion: 0.11
 Nodes (16): LetterTagNodeDto, CanEdit, Color, Depth, IsPersonal, LetterCount, Name, ParentTagId (+8 more)
 
 ### Community 564 - "StorageHealthResultDto"
-Cohesion: 0.11
-Nodes (18): StorageHealthResultDto, Message, OverallStatus, Steps, StorageHealthStepResultDto, Detail, Pass, Step (+10 more)
+Cohesion: 0.12
+Nodes (15): EnterpriseStorageResultDto, FileSizeBytes, RelativePath, SavedAt, Sha256, StorageProviderCode, StorageProviderId, StorageHealthResultDto (+7 more)
 
 ### Community 565 - "LicenseIssuer.Issue"
-Cohesion: 0.11
-Nodes (20): BindingInfo, CustomerInfo, DeploymentInfo, EulaInfo, GrantInfo, InstallInfo, LicenceCustomer, LicenseJson (+12 more)
+Cohesion: 0.09
+Nodes (23): Ed25519, LicenseVerifier, VerifiedLicence, BindingInfo, CustomerInfo, DeploymentInfo, EulaInfo, FingerprintInfo (+15 more)
 
 ### Community 566 - "AdminUsersGridPaginationTests.RunPagedQuery"
 Cohesion: 0.17
@@ -3306,53 +3347,53 @@ Nodes (10): Settings, ConfirmTrash, Density, FrozenColumns, HiddenColumns, MarkR
 Cohesion: 0.18
 Nodes (9): IrnReceiptListDto, IrnNumber, IrnReceiptId, LineCount, ReceivedByName, ReceivingDate, Status, VendorName (+1 more)
 
-### Community 568 - "PartCatalogueValidationContext"
-Cohesion: 0.10
-Nodes (18): PartCatalogueValidationContext, AllowedGroup1Ids, AllowedGroup2Ids, CurrencyCode, DrawingOrDocumentAttachmentCount, EquipmentLineCount, ExistingManufacturers, ExistingPartResolved (+10 more)
+### Community 568 - "NumberingContext"
+Cohesion: 0.21
+Nodes (3): NumberingContext, NumberingPattern, NumberingSchemeTests
 
 ### Community 570 - "HelpArticleFormRowDto"
 Cohesion: 0.11
 Nodes (18): HelpArticleFormRowDto, ArticleType, Code, ContentEn, ContentFa, DisplayOrder, HelpArticleId, HelpCategoryId (+10 more)
 
 ### Community 572 - "DatabaseSetupState"
-Cohesion: 0.05
-Nodes (39): DatabaseSetupClassifier, DatabaseSetupState, DatabaseNewerThanApplication, FirstRun, UnmanagedSchema, Unreachable, UpdateAvailable, UpToDate (+31 more)
+Cohesion: 0.08
+Nodes (27): DatabaseSetupClassifier, DatabaseSetupState, DatabaseNewerThanApplication, FirstRun, UnmanagedSchema, Unreachable, UpdateAvailable, UpToDate (+19 more)
 
 ### Community 573 - "XLWorkbook"
-Cohesion: 0.20
+Cohesion: 0.19
 Nodes (7): PartCatalogueReportTexts, RightToLeft, PcReportViewModel, IsPersian, Report, Sections, PartCatalogueReportExport
 
 ### Community 574 - "Task"
-Cohesion: 0.10
-Nodes (5): RichTextSanitizerService, LetterPhase2Tests, RecordingNotifications, Sent, Throw
+Cohesion: 0.11
+Nodes (4): LetterPhase2Tests, RecordingNotifications, Sent, Throw
 
 ### Community 575 - "FunctionalLocationImportService.CommitBatchAsync"
 Cohesion: 0.15
 Nodes (6): FunctionalLocationImportCommitResultDto, Conflicts, Created, Rejected, Skipped, Updated
 
 ### Community 576 - "WorkItemDetailDto"
-Cohesion: 0.05
-Nodes (44): WorkItemDetailDto, AllowedTransitions, AssignedByName, CanArchive, CanAssign, CanComment, CanEdit, CanLink (+36 more)
-
-### Community 577 - "DocumentHoldService"
-Cohesion: 0.25
-Nodes (3): IDocumentHoldService, DocumentHoldService, HoldBlocksWorkflowTests
+Cohesion: 0.02
+Nodes (96): AssigneeResolutionDto, Candidates, State, BoardColumnDto, Items, Status, BoardDto, ActiveSprint (+88 more)
 
 ### Community 578 - "ProductionDowntimeEvent"
-Cohesion: 0.11
-Nodes (17): ProductionDowntimeEvent, CauseCategory, CreatedDate, Description, EndTime, Equipment, EquipmentId, ProductionDowntimeEventId (+9 more)
+Cohesion: 0.05
+Nodes (34): ProductionDowntimeEvent, CauseCategory, CreatedDate, Description, EndTime, Equipment, EquipmentId, ProductionDowntimeEventId (+26 more)
 
 ### Community 579 - "NavigationMenuItem"
-Cohesion: 0.08
-Nodes (24): NavigationMenuItem, Action, ActiveArea, Area, BadgeKey, Controller, CreatedDate, ExternalPath (+16 more)
+Cohesion: 0.05
+Nodes (28): Kind, Source, NavigationMenuItem, Action, ActiveArea, Area, BadgeKey, Controller (+20 more)
 
 ### Community 580 - "HashingStream"
-Cohesion: 0.12
+Cohesion: 0.11
 Nodes (7): HashingStream, BytesRead, CanRead, CanSeek, CanWrite, Length, Position
 
 ### Community 581 - "pems-template.js"
 Cohesion: 0.28
 Nodes (4): ADR-0013, clone(), find(), fragment()
+
+### Community 582 - "IRoleModuleActionService"
+Cohesion: 0.08
+Nodes (16): IPartCatalogueSettingsService, PartCatalogueSettingsDto, IsPersisted, ModifiedBy, ModifiedDate, PartNoFormat, PartNoGenerationMethod, RowVersion (+8 more)
 
 ### Community 583 - "MaintenanceHistoryImportRow"
 Cohesion: 0.07
@@ -3362,9 +3403,9 @@ Nodes (23): MaintenanceHistoryImportBatch, FileName, ImportDate, ImportedBy, Imp
 Cohesion: 0.06
 Nodes (27): Cable, CableId, CableNumber, CableTray, CableType, CoreNumber, CreatedDate, Description (+19 more)
 
-### Community 586 - "ManufacturerDataBook"
-Cohesion: 0.05
-Nodes (34): ManufacturerDataBook, CreatedDate, Documents, Equipment, EquipmentId, HardCopyCount, HardCopyShippedDate, IndexOfContentsDueDate (+26 more)
+### Community 586 - "AccountController"
+Cohesion: 0.15
+Nodes (5): AccountController, ChangePasswordViewModel, ConfirmPassword, CurrentPassword, NewPassword
 
 ### Community 587 - "StoreRequisitionListDto"
 Cohesion: 0.20
@@ -3375,36 +3416,36 @@ Cohesion: 0.67
 Nodes (5): base64urlToBuffer(), bufferToBase64url(), pemsPerformStepUp(), pemsRegisterPasskey(), pemsSubmitWithStepUp()
 
 ### Community 589 - "UploaderOptions"
-Cohesion: 0.07
-Nodes (28): UploaderOptions, Accept, Css, Id, MaxMb, Multiple, Name, Required (+20 more)
+Cohesion: 0.10
+Nodes (18): UploaderOptions, Accept, Css, Id, MaxMb, Multiple, Name, Required (+10 more)
 
 ### Community 590 - "TransmittalRecipient"
 Cohesion: 0.12
 Nodes (15): TransmittalRecipient, AcknowledgedAt, AcknowledgedBy, AcknowledgedById, AcknowledgementNote, CreatedDate, IsActive, Name (+7 more)
 
-### Community 593 - "Bid"
-Cohesion: 0.12
-Nodes (14): Bid, BidNumber, CommercialSubmissionReference, Currency, Evaluations, FinalValue, IsActive, NegotiatedValue (+6 more)
+### Community 593 - "LocalFileStorageProvider"
+Cohesion: 0.16
+Nodes (3): LocalFileStorageProvider, DisciplineDedupeSqlTests, WorkOrderPostClosureReportSqlTests
 
-### Community 594 - "IPermissionService"
-Cohesion: 0.05
-Nodes (22): HomeAttentionRow, HomeDisciplineRow, HomeKpiRow, HomeStatusRow, HomeWidgetRow, IHomeOperations, IPermissionMatrixPageService, MatrixCellsRowDto (+14 more)
+### Community 594 - "PermissionMatrixPageService"
+Cohesion: 0.22
+Nodes (8): IPermissionMatrixPageService, MatrixCellsRowDto, Cells, RoleName, MatrixModuleRowDto, Module, MatrixSaveResult, PermissionMatrixPageService
 
-### Community 595 - "PemsButtonTagHelper"
-Cohesion: 0.18
-Nodes (11): PemsButtonTagHelper, As, Css, Disabled, HasRouting, Outline, Plain, Size (+3 more)
+### Community 595 - "IsolationStatusHistory"
+Cohesion: 0.11
+Nodes (11): IsolationStatusHistory, ChangedBy, ChangedById, ChangedDate, FromStatus, IsolationPoint, IsolationPointId, IsolationStatusHistoryId (+3 more)
 
 ### Community 596 - "ProductionTargetDto"
-Cohesion: 0.09
-Nodes (17): ProductionTargetDto, IsActive, MaterialCode, MaterialItemId, OrderNumber, ProductionOrderId, ProductionTargetId, ProductionWorkCenterId (+9 more)
+Cohesion: 0.08
+Nodes (19): ProductionTargetDto, IsActive, MaterialCode, MaterialItemId, OrderNumber, ProductionOrderId, ProductionTargetId, ProductionWorkCenterId (+11 more)
 
 ### Community 597 - "WorkItemCreateInput"
-Cohesion: 0.10
-Nodes (29): WorkItemCreateInput, AssigneeEmployeeId, Description, DueDate, ParentId, Priority, SprintId, StartDate (+21 more)
+Cohesion: 0.11
+Nodes (24): WorkItemCreateInput, AssigneeEmployeeId, Description, DueDate, ParentId, Priority, SprintId, StartDate (+16 more)
 
 ### Community 598 - "RoutingRuleService"
-Cohesion: 0.05
-Nodes (13): ICacheService, RoutingRule, AllowAutoRouting, CreatedDate, Description, DocumentCategory, IsActive, RoutingRuleId (+5 more)
+Cohesion: 0.06
+Nodes (12): ICacheService, RoutingRule, AllowAutoRouting, CreatedDate, Description, DocumentCategory, IsActive, RoutingRuleId (+4 more)
 
 ### Community 599 - "ConditionPriorityMapping"
 Cohesion: 0.13
@@ -3427,60 +3468,60 @@ Cohesion: 0.40
 Nodes (3): PEMS.Web.DATA, ApplicationDbContext, SeedData
 
 ### Community 605 - "AiExtractionOperations"
-Cohesion: 0.06
-Nodes (14): AiExtractedSpecRow, AiExtractedTagRow, AiExtractionFileRow, AiExtractionReviewRow, IAiExtractionOperations, IDocumentAIIngestionService, DocumentRevisionRow, IDocumentFlowOperations (+6 more)
+Cohesion: 0.07
+Nodes (13): AiExtractedSpecRow, AiExtractedTagRow, AiExtractionFileRow, AiExtractionReviewRow, IAiExtractionOperations, DocumentRevisionRow, IDocumentFlowOperations, OcrAttachmentRow (+5 more)
 
 ### Community 606 - "AIExtractedSpecification"
 Cohesion: 0.12
 Nodes (15): AIExtractedSpecification, Attachment, AttachmentId, Confidence, CreatedDate, ExtractedSpecificationId, FieldName, FieldValue (+7 more)
 
-### Community 607 - "FunctionalLocationImportOperations"
-Cohesion: 0.16
-Nodes (4): FunctionalLocationImportBatchRow, FunctionalLocationImportRowItem, IFunctionalLocationImportOperations, FunctionalLocationImportOperations
-
 ### Community 609 - "SignalClass"
 Cohesion: 0.32
 Nodes (6): SignalCatalog, SignalClass, S1, S2, S3, SignalSpec
 
-### Community 610 - "TenderContractCreatorEventControllerTests.CreateAsync"
-Cohesion: 0.26
-Nodes (4): Actor, Arrange, FailOnNthSave, TenderContractCreatorEventControllerTests
+### Community 610 - "TenderService"
+Cohesion: 0.12
+Nodes (7): TenderService, Actor, Arrange, FailOnNthSave, TenderContractCreatorEventControllerTests, Arrange, TenderOperationP0Tests
 
 ### Community 611 - "PemsButtonTagHelper"
 Cohesion: 0.04
-Nodes (30): InfoGridComponentTests, PemsFilePreviewTagHelper, AnnotationsUrl, DeleteUrl, EmptyText, FileId, SaveUrl, Src (+22 more)
+Nodes (39): InfoGridComponentTests, PemsButtonTagHelper, As, Css, Disabled, HasRouting, Outline, Plain (+31 more)
 
-### Community 613 - "LetterTag"
+### Community 612 - "StrategyImportOperations"
 Cohesion: 0.18
-Nodes (8): LetterTag, CreatedDate, Letter, LetterId, LetterTagId, Tag, TagId, LetterTagConfiguration
+Nodes (4): AssignmentTemplateRow, IStrategyImportOperations, StrategyTemplateRow, StrategyImportOperations
 
 ### Community 614 - "Equipment"
-Cohesion: 0.06
-Nodes (27): Equipment, EquipmentNozzle, CreatedDate, Description, Equipment, EquipmentId, EquipmentNozzleId, IsActive (+19 more)
+Cohesion: 0.14
+Nodes (12): EquipmentTag, Area, CreatedDate, Description, Equipment, EquipmentId, IsActive, LoopNumber (+4 more)
 
 ### Community 615 - "Env"
 Cohesion: 0.20
 Nodes (7): Env, Db, Perms, Replenishment, Runtime, Service, PreProcurementServiceTests
 
 ### Community 617 - "ContentBlock"
-Cohesion: 0.09
-Nodes (26): ContentBlock, Cards, Columns, Css, Href, Items, Level, Ordered (+18 more)
+Cohesion: 0.17
+Nodes (12): ContentBlock, Cards, Columns, Css, Href, Items, Level, Ordered (+4 more)
 
 ### Community 618 - "ExtractedDocumentInfo"
-Cohesion: 0.07
-Nodes (30): ExtractedDocumentInfo, Area, Category, Discipline, DocumentNo, DocumentType, IssuePurpose, ProjectHint (+22 more)
+Cohesion: 0.06
+Nodes (31): PEMS.Application.AI.Models, ExtractedDocumentInfo, Area, Category, Discipline, DocumentNo, DocumentType, IssuePurpose (+23 more)
+
+### Community 619 - "LetterRoutingRuleDto"
+Cohesion: 0.10
+Nodes (20): LetterRoutingRuleDto, ApplyTagId, ApplyTagName, IsActive, LastMatchedDate, LetterRoutingRuleId, MatchCategory, MatchCount (+12 more)
 
 ### Community 620 - "AuditTrailOptions"
-Cohesion: 0.07
-Nodes (32): AuditEntry, Actor, Field, New, Old, When, AuditTrailOptions, Css (+24 more)
+Cohesion: 0.10
+Nodes (20): AuditEntry, Actor, Field, New, Old, When, AuditTrailOptions, Css (+12 more)
 
 ### Community 621 - "init"
 Cohesion: 0.14
 Nodes (45): addDays(), boot(), dateKey(), fmt(), init(), cardFor(), chipFor(), counts() (+37 more)
 
-### Community 622 - "JsonObject"
+### Community 622 - "IServiceProvider"
 Cohesion: 0.03
-Nodes (31): PipelineRequest, ExpressionContext, Now, Roots, RcmDataMigrationSql, UpStatements, ClassificationClosureTests, TablePath (+23 more)
+Nodes (43): DefinitionFileOptions, FailOnInvalid, Folder, Watch, DefinitionFileProblem, IDefinitionFiles, All, Generation (+35 more)
 
 ### Community 623 - "Vendor"
 Cohesion: 0.09
@@ -3491,60 +3532,80 @@ Cohesion: 0.29
 Nodes (8): build(), identity_hash(), literal(), load_columns(), main(), neutral(), read_secret(), sqlcmd()
 
 ### Community 625 - "IntakeDetailDto"
-Cohesion: 0.09
+Cohesion: 0.08
 Nodes (13): IntakeQueueItemDto, AIConfidence, AIStatus, AttachmentId, FileName, IntakeStage, PredictedCategory, ProjectName (+5 more)
 
-### Community 627 - "ValidationReport"
-Cohesion: 0.12
-Nodes (12): PemsVendorTool.Core, PemsVendorTool, IssueResult, CheckItem, CheckStatus, Fail, Pass, Warn (+4 more)
+### Community 627 - "StoreRequisitionLine"
+Cohesion: 0.06
+Nodes (30): MaterialReservation, StoreRequisitionLine, ApprovedQuantity, CreatedDate, IsActive, IssuedQuantity, MaterialItem, MaterialItemId (+22 more)
+
+### Community 628 - "PartCatalogueValidationContext"
+Cohesion: 0.10
+Nodes (18): PartCatalogueValidationContext, AllowedGroup1Ids, AllowedGroup2Ids, CurrencyCode, DrawingOrDocumentAttachmentCount, EquipmentLineCount, ExistingManufacturers, ExistingPartResolved (+10 more)
 
 ### Community 629 - "ui:button-frame"
 Cohesion: 0.03
-Nodes (53): ErrorViewModel, IEnumerable<string>, PEMS.Application.DTOs.BreakGlassResetResult, PEMS.Application.DTOs.EquipmentIdentityDto, PEMS.Application.DTOs.HelpStandardReferenceMatrixRowDto, PEMS.Application.DTOs.RecoveryCodeRedeemResult, PEMS.Application.DTOs.RecoveryCodeSetResult, BootstrapColor (+45 more)
+Nodes (48): ErrorViewModel, IEnumerable<string>, PEMS.Application.DTOs.BreakGlassResetResult, PEMS.Application.DTOs.EquipmentIdentityDto, PEMS.Application.DTOs.HelpStandardReferenceMatrixRowDto, PEMS.Application.DTOs.RecoveryCodeRedeemResult, PEMS.Application.DTOs.RecoveryCodeSetResult, BootstrapClass (+40 more)
 
-### Community 631 - "NavigationMenuItemEditInput"
-Cohesion: 0.08
-Nodes (21): NavigationMenuCustomLinkInput, Action, Area, Controller, Icon, ParentKey, RequiredPermission, TitleEn (+13 more)
+### Community 631 - "NavigationMenuService"
+Cohesion: 0.17
+Nodes (3): NavigationMenuResult, NavigationMenuService, DynamicSidebarSqlTests
 
-### Community 632 - "ConversationMessageDto"
-Cohesion: 0.11
-Nodes (17): ConversationMessageDto, AttachmentsCount, Body, CcSummary, CreatedDate, IsCurrent, Kind, LetterDate (+9 more)
+### Community 632 - "ReferralWebTests"
+Cohesion: 0.18
+Nodes (7): ReferralWebTests, User, FullName, IsAuthenticated, Roles, UserId, UserName
 
-### Community 633 - "IEntityTypeConfiguration"
+### Community 633 - "BaseEntity"
 Cohesion: 0.01
-Nodes (182): BaseEntity, CreatedBy, ModifiedBy, RowVersion, TenantId, Kind, ConditionMonitoringPoint, AlarmThresholdHigh (+174 more)
+Nodes (194): BaseEntity, CreatedBy, ModifiedBy, RowVersion, TenantId, ContractDisciplineReview, Comment, Contract (+186 more)
 
-### Community 635 - "LetterReview"
-Cohesion: 0.15
-Nodes (12): LetterReview, Comment, CreatedDate, Decision, IsActive, Letter, LetterId, LetterReviewId (+4 more)
+### Community 634 - "INumberingService"
+Cohesion: 0.13
+Nodes (5): IDocumentNumberingService, INumberingService, ITransmittalNumberingService, DocumentNumberingService, TransmittalNumberingService
+
+### Community 635 - "MDRRevisionBlock"
+Cohesion: 0.12
+Nodes (16): MDRRevisionBlock, CommentDate, CommentDelayDays, CommentNo, CommentStatus, CommentStatusRevisionNo, DrawingSheetNo, DrawingSize (+8 more)
 
 ### Community 636 - "TaskItem"
 Cohesion: 0.05
 Nodes (40): TaskItem, AssignedByApplicationUserId, AssignedByName, AssignedToEmployee, AssignedToEmployeeId, CompletedDate, CompletionNote, CreatedDate (+32 more)
 
+### Community 637 - "HelpStandardReference"
+Cohesion: 0.11
+Nodes (17): HelpStandardReference, ApplicabilityStatus, Article, CreatedDate, EditionOrYear, EvidencePath, HelpArticleId, HelpStandardReferenceId (+9 more)
+
+### Community 638 - "ShippedStage"
+Cohesion: 0.10
+Nodes (20): ShippedStage, ApprovalStrategy, BusinessStatus, Description, EntryCondition, EscalationRole, IsDelegatable, IsEscalatable (+12 more)
+
 ### Community 639 - "WorkOrderChangeLog"
 Cohesion: 0.09
 Nodes (20): WorkOrderChangeLog, Action, AfterValue, BeforeValue, ChangedByEmployeeId, ChangedByUserId, ChangedByUserName, ChangedDate (+12 more)
 
-### Community 640 - "ReferralWebTests"
-Cohesion: 0.17
-Nodes (7): ReferralWebTests, User, FullName, IsAuthenticated, Roles, UserId, UserName
+### Community 640 - "KpiTileComponentTests"
+Cohesion: 0.15
+Nodes (9): KpiTileComponentTests, KpiCardViewModel, ColorClass, Count, DisplayCount, Hint, IconClass, Title (+1 more)
 
-### Community 642 - "ReferenceDataApplier.ApplyAsync"
-Cohesion: 0.08
-Nodes (25): ReferenceDataSync, RowAction, Insert, Retire, Unchanged, Update, UpstreamChanged, RowPlan (+17 more)
+### Community 641 - "TreeSelectOptions"
+Cohesion: 0.06
+Nodes (29): SignaturePadOptions, Action, ClearLabel, CurrentLabel, CurrentUrl, EmptyText, ErrorText, Field (+21 more)
+
+### Community 642 - "IReadOnlyDictionary"
+Cohesion: 0.04
+Nodes (50): DataOwners, ReferenceDataKind, Key, ReferenceDataSync, RowAction, Insert, Retire, Unchanged (+42 more)
 
 ### Community 643 - "TableExtractionPagesOperations"
 Cohesion: 0.07
 Nodes (12): Errors, ITableExtractionImportService, ITableExtractionOperations, ITableExtractionPagesOperations, TableAnalysisHead, TableAnalysisRow, TableAnalysisWarning, TableAttachmentRow (+4 more)
 
 ### Community 644 - "ContractApprovalAuthorityRuleServiceTests.Create"
-Cohesion: 0.19
+Cohesion: 0.17
 Nodes (3): IContractApprovalAuthorityRuleService, ContractApprovalAuthorityRuleService, ContractApprovalAuthorityRuleServiceTests
 
-### Community 645 - "EquipmentPagesOperations"
-Cohesion: 0.05
-Nodes (15): EquipmentChoice, EquipmentDisciplineCountRow, EquipmentEditRow, EquipmentHierarchyNodeRow, IEquipmentPagesOperations, IInspectionService, IMeetingInspectionOperations, InspectionRow (+7 more)
+### Community 645 - "PagedResult"
+Cohesion: 0.02
+Nodes (37): EquipmentChoice, EquipmentDisciplineCountRow, EquipmentEditRow, EquipmentHierarchyNodeRow, IEquipmentPagesOperations, EquipmentDashboardDto, ActiveCount, ByDiscipline (+29 more)
 
 ### Community 646 - "TenderDetailsOperations"
 Cohesion: 0.15
@@ -3554,21 +3615,25 @@ Nodes (8): ITenderDetailsOperations, TenderBidRow, TenderClarificationRow, Tende
 Cohesion: 0.24
 Nodes (3): OrganizationValidationService, OrganizationMasterDataReadinessTests, PositionAssignmentSqlTests
 
-### Community 648 - "MaintenanceGroup"
-Cohesion: 0.12
-Nodes (13): MaintenanceGroup, Children, Code, CreatedDate, Description, Discipline, DisciplineId, IsActive (+5 more)
+### Community 648 - "Discipline"
+Cohesion: 0.05
+Nodes (30): Discipline, MaintenanceGroup, Children, Code, CreatedDate, Description, Discipline, DisciplineId (+22 more)
 
-### Community 649 - "FieldDescriptor"
-Cohesion: 0.03
-Nodes (64): FieldDescriptor, Accept, Columns, Default, DependsArg, DependsOn, DependsSource, HelpText (+56 more)
+### Community 649 - "InventoryOperations"
+Cohesion: 0.19
+Nodes (5): IInventoryOperations, InventoryLowStockRow, InventorySummaryRow, InventoryTransactionRow, InventoryOperations
 
 ### Community 650 - "start"
 Cohesion: 0.17
 Nodes (30): start(), addOption(), applyZoom(), buildGroupNode(), buildPositionNode(), buildTeamNode(), buildToggle(), clearSelection() (+22 more)
 
 ### Community 651 - "ShiftHandoverDetailDto"
-Cohesion: 0.10
-Nodes (20): ShiftHandoverDetailDto, AcknowledgedDate, CompletedDate, HandoverDate, IncomingEmployeeId, IncomingName, Items, Notes (+12 more)
+Cohesion: 0.13
+Nodes (15): ShiftHandoverDetailDto, AcknowledgedDate, CompletedDate, HandoverDate, IncomingEmployeeId, IncomingName, Items, Notes (+7 more)
+
+### Community 652 - "IOrganizationSubordinateResolver.GetSubordinatesAsync"
+Cohesion: 0.19
+Nodes (5): IOrganizationSubordinateResolver, OrgRelations, Empty, SubordinateIds, SubordinateInfo
 
 ### Community 653 - "PermitStatusHistory"
 Cohesion: 0.15
@@ -3576,47 +3641,47 @@ Nodes (11): Permit, PermitStatusHistory, ChangedBy, ChangedById, ChangedDate, Fr
 
 ### Community 654 - "IPermissionService"
 Cohesion: 0.05
-Nodes (35): ModulePermissionInput, CanApprove, CanCreate, CanDelete, CanEdit, CanFreeze, CanHold, CanManualNumber (+27 more)
-
-### Community 655 - "WorkOrderSectionGuard.AuthorizeAsync"
-Cohesion: 0.27
-Nodes (6): WoSectionAction, Add, Edit, Remove, StageName, WorkOrderSectionGuard
+Nodes (29): ModulePermissionInput, CanApprove, CanCreate, CanDelete, CanEdit, CanFreeze, CanHold, CanManualNumber (+21 more)
 
 ### Community 656 - "IStringLocalizer"
-Cohesion: 0.05
-Nodes (31): KeyLocalizer, TaskController, ResxLocalizer, KeyLocalizer, SelectiveLocalizer, SearchApiController, RichTextEditorTexts, StoreRequisitionUi (+23 more)
+Cohesion: 0.02
+Nodes (57): AccountController, KeyLocalizer, TaskController, TestHostController, ViewRenderHost, ResxLocalizer, KeyLocalizer, HomeController (+49 more)
 
-### Community 657 - "MyWorkOperations.ApprovalsAsync"
-Cohesion: 0.15
-Nodes (5): IMyWorkOperations, MyWorkRow, SpyMyWork, WorkflowStageLabels, MyWorkOperations
+### Community 657 - "MaintenancePlanOperationAuthorizationTests.CreateController"
+Cohesion: 0.20
+Nodes (3): FakeNumberingService, FakePMGenerationService, MaintenancePlanOperationAuthorizationTests
 
-### Community 658 - "SavedFilter"
-Cohesion: 0.09
-Nodes (16): SavedFilterDto, IsDefault, Name, QueryString, SavedFilterId, ISavedFilterService, SavedFilter, ApplicationUserId (+8 more)
+### Community 658 - "SavedFilterDto"
+Cohesion: 0.18
+Nodes (7): SavedFilterDto, IsDefault, Name, QueryString, SavedFilterId, ISavedFilterService, SavedFilterService
 
-### Community 661 - "TenderOperations"
-Cohesion: 0.26
-Nodes (3): ITenderOperations, TenderStep, TenderOperations
+### Community 660 - "HelpStandardReferenceMatrixRowDto"
+Cohesion: 0.11
+Nodes (17): HelpStandardReferenceMatrixRowDto, ApplicabilityStatus, ArticleCode, EditionOrYear, EvidencePath, HelpArticleId, HelpStandardReferenceId, Identifier (+9 more)
 
-### Community 662 - "ConditionMonitoringPointDto"
-Cohesion: 0.12
-Nodes (17): ConditionMonitoringPointDto, AlarmThresholdHigh, AlarmThresholdLow, ConditionMonitoringPointId, EquipmentId, EquipmentTagNumber, EvaluationProfileCode, EvaluationProfileId (+9 more)
+### Community 661 - "HelpKnowledgeSeeder.SeedAsync"
+Cohesion: 0.17
+Nodes (7): Art, Cat, HelpContentSeeder, Art, Cat, HelpKnowledgeSeeder, Std
+
+### Community 663 - "PcReportPipelineDto"
+Cohesion: 0.11
+Nodes (18): PcReportCount, Count, Key, Label, LabelFa, PcReportPipelineDto, Add, AverageDaysToComplete (+10 more)
 
 ### Community 664 - "StrategyPagesOperations"
 Cohesion: 0.03
 Nodes (24): IMaintenanceStrategyOperations, IStrategyFormOperations, StrategyAnswer, StrategyCandidateRow, StrategyChoice, StrategyFormRow, IStrategyPagesOperations, StrategyAssignmentRow (+16 more)
 
-### Community 665 - "LetterApprovalStepDto"
-Cohesion: 0.12
-Nodes (15): LetterAccessOutcome, Forbidden, NotFound, Ok, LetterApprovalStepDto, ApproverName, ApproverUserId, Comment (+7 more)
+### Community 665 - "LetterUserSetting"
+Cohesion: 0.15
+Nodes (8): ILetterUserSettingsService, LetterUserSetting, ApplicationUserId, LetterUserSettingId, SettingsJson, UpdatedDate, LetterUserSettingConfiguration, LetterUserSettingsService
 
-### Community 666 - "NumberingPreviewRowDto"
-Cohesion: 0.18
-Nodes (9): NumberingPreviewRowDto, Calendar, DocumentType, Error, Number, PadWidth, Pattern, ResetPeriod (+1 more)
-
-### Community 668 - "WorkRequestCreateRequest"
+### Community 666 - "SecurityEvent"
 Cohesion: 0.12
-Nodes (17): WorkRequestCreateRequest, AssetId, Description, EquipmentId, FailureEffect, FailureModeId, FunctionalLocationId, IsEmergency (+9 more)
+Nodes (14): SecurityEvent, ActorUserId, ActorUserName, EventType, FailureReason, ForwardedToSiemAt, IpAddress, Method (+6 more)
+
+### Community 668 - "NavigationMenuRowDto"
+Cohesion: 0.14
+Nodes (14): NavigationMenuRowDto, Badge, Depth, IsActive, IsFirst, IsLast, IsSystem, Key (+6 more)
 
 ### Community 669 - "SimopsConflictStatusHistory"
 Cohesion: 0.17
@@ -3626,81 +3691,85 @@ Nodes (10): SimopsConflictStatusHistory, ChangedBy, ChangedById, ChangedDate, Fr
 Cohesion: 0.23
 Nodes (13): boot(), init(), refresh(), signature(), inlineHost(), isRemote(), messageDiv(), pagedOptions() (+5 more)
 
-### Community 671 - "ApiProblem.Validation"
-Cohesion: 0.08
-Nodes (5): ApiProblem, ApiProblemDetails, Errors, ApiProblemDetailsFactory, ApiServiceCollectionExtensions
-
 ### Community 673 - "PcReportEquipmentPartRow"
 Cohesion: 0.08
 Nodes (24): PcReportEquipmentPartRow, AssignedPartNumber, Attributes, CommodityGroup, CompletedDate, CreatedDate, EquipmentKey, EquipmentName (+16 more)
 
-### Community 674 - "ICurrentUserService"
-Cohesion: 0.02
-Nodes (49): IEquipmentTagScanOperations, TagScanOption, TagScanResult, ILetterDetailsOperations, LetterAttachmentRow, LetterConversationRow, LetterHeadRow, LetterOption (+41 more)
+### Community 674 - "LetterDetailsOperations"
+Cohesion: 0.10
+Nodes (13): ILetterDetailsOperations, LetterAttachmentRow, LetterConversationRow, LetterHeadRow, LetterOption, LetterRecipientRow, LetterReferralRow, LetterReviewRow (+5 more)
 
-### Community 675 - "EvaluationProfile"
+### Community 675 - "WfVersionRowDto"
+Cohesion: 0.14
+Nodes (14): WfVersionRowDto, ChangeSummary, ClonedFromVersion, DefinitionId, IsBound, PublishedDate, RetiredDate, RunningInstances (+6 more)
+
+### Community 676 - "EquipmentNozzle"
+Cohesion: 0.13
+Nodes (13): EquipmentNozzle, CreatedDate, Description, Equipment, EquipmentId, EquipmentNozzleId, IsActive, NozzleTag (+5 more)
+
+### Community 677 - "RecoveryTestWorld"
 Cohesion: 0.12
-Nodes (17): EvaluationProfile, Code, CreatedDate, EffectiveFrom, EffectiveTo, EquipmentClass, EquipmentClassId, EvaluationProfileId (+9 more)
-
-### Community 676 - "AuditLog"
-Cohesion: 0.14
-Nodes (11): AuditLog, Action, AuditLogId, ChangedFieldsSummary, EntityKeyValue, EntityName, IsAIAssisted, Timestamp (+3 more)
-
-### Community 677 - "NumberingSchemeService"
-Cohesion: 0.14
-Nodes (8): DocumentNumberField, INumberingSchemeService, DocumentTypes, NumberingSchemeInput, NumberingSchemeView, NumberingSchemeSeeder, NumberingSchemeService, DocumentTypes
+Nodes (9): PassThroughLocalizer, RecoveryTestWorld, Clock, Ctx, DbName, Events, Notes, Sp (+1 more)
 
 ### Community 678 - "DocumentWorkflow"
-Cohesion: 0.06
-Nodes (18): DocumentWorkflow, ActionBy, ActionById, ActionDate, ActionType, Browser, Comment, Document (+10 more)
+Cohesion: 0.09
+Nodes (16): DocumentWorkflow, ActionBy, ActionById, ActionDate, ActionType, Browser, Comment, Document (+8 more)
+
+### Community 679 - "parse"
+Cohesion: 0.47
+Nodes (18): parse(), add(), and(), compare(), count(), expect(), isPunct(), isWord() (+10 more)
 
 ### Community 680 - "TenderInvitationService"
-Cohesion: 0.12
+Cohesion: 0.13
 Nodes (6): ITenderInvitationService, EmailEnabled, TenderInvitationDispatchDto, TenderInvitationQueueResult, TenderInvitationService, EmailEnabled
 
 ### Community 681 - "Permit"
 Cohesion: 0.07
 Nodes (27): Permit, CancellationReason, ClosedDate, CreatedDate, Description, Equipment, EquipmentId, FunctionalLocation (+19 more)
 
-### Community 682 - "_DynamicSidebarMenu.cshtml"
-Cohesion: 0.33
-Nodes (3): Microsoft.Extensions.Localization, PEMS.Web.Resources, SharedResource
+### Community 682 - "ComponentSamples.Get"
+Cohesion: 0.05
+Nodes (30): PageFiltersOptions, All, Css, Fields, Id, Reset, ResetUrl, Submit (+22 more)
 
 ### Community 683 - "DocumentRevisionDto"
 Cohesion: 0.07
 Nodes (26): DocumentRevisionDto, AIRevisionSummary, ApprovedBy, ChangeDescription, CheckedBy, ClientReviewComment, ClientReviewDate, ClientReviewStatus (+18 more)
 
 ### Community 686 - "MatrixOptions"
-Cohesion: 0.09
-Nodes (25): MatrixAxis, Key, Label, MatrixCell, Id, Value, MatrixChoice, Label (+17 more)
+Cohesion: 0.11
+Nodes (19): MatrixAxis, Key, Label, MatrixCell, Id, Value, MatrixChoice, Label (+11 more)
 
 ### Community 688 - "BarcodeOperations"
-Cohesion: 0.05
-Nodes (11): BarcodeCandidateRow, BarcodeCommandResult, BarcodeFileResult, BarcodeLabelRow, BarcodeResolutionRow, BarcodeRow, IBarcodeOperations, Access (+3 more)
+Cohesion: 0.08
+Nodes (8): BarcodeCandidateRow, BarcodeCommandResult, BarcodeFileResult, BarcodeLabelRow, BarcodeResolutionRow, IBarcodeOperations, Service, BarcodeOperations
+
+### Community 689 - "NavigationModuleNode"
+Cohesion: 0.13
+Nodes (17): NavigationItemNode, AnyRoleVisible, Capability, DisplayLocalizationKey, ItemKey, RoleAccess, NavigationModuleNode, DisplayLocalizationKey (+9 more)
 
 ### Community 690 - "StorageException"
-Cohesion: 0.11
-Nodes (9): StorageErrorCodes, StorageException, Code, Type, FtpStorageProviderClient, SftpStorageProviderClient, StorageProviderClientFactory, RemoteStorageProviderClientTests (+1 more)
+Cohesion: 0.22
+Nodes (5): StorageErrorCodes, StorageException, Code, SftpStorageProviderClient, RemoteStorageProviderClientTests
 
 ### Community 691 - "LetterAdvancedFilter"
 Cohesion: 0.16
 Nodes (16): LetterAdvancedFilter, Confidentiality, Folder, HasAttachments, HasReferrals, IsEmpty, OverdueReferralOnly, OverdueResponseOnly (+8 more)
 
-### Community 692 - "ViewTexts"
-Cohesion: 0.13
-Nodes (15): ViewTexts, Collapse, Empty, Error, Expand, Gregorian, InvalidMove, Jalali (+7 more)
+### Community 692 - "BarcodeLabelContent"
+Cohesion: 0.15
+Nodes (9): BarcodeLabelContent, Code, MetaLine, SubtitleLine, Symbology, TitleLine, IBarcodeRenderingService, BarcodeRenderingService (+1 more)
 
 ### Community 693 - "IWorkRequestService"
-Cohesion: 0.05
-Nodes (15): FindingRow, IFindingOperations, IWorkRequestDetailsOperations, WorkRequestHeadRow, WorkRequestStageRow, WorkRequestStatusHistoryRow, WorkRequestWorkflowActionRow, WorkRequestWorkflowHistoryRow (+7 more)
+Cohesion: 0.06
+Nodes (12): IWorkRequestDetailsOperations, WorkRequestHeadRow, WorkRequestStageRow, WorkRequestStatusHistoryRow, WorkRequestWorkflowActionRow, WorkRequestWorkflowHistoryRow, IWorkRequestOperations, WorkRequestRow (+4 more)
 
 ### Community 694 - "chatassistant-index.js"
 Cohesion: 0.40
 Nodes (3): chatWindow, form, input
 
-### Community 695 - "DefinitionPolicyTableTests"
-Cohesion: 0.15
-Nodes (6): PemsOperationAttribute, Action, Model, Permission, Roles, DefinitionPolicyTableTests
+### Community 695 - "VendorOperations"
+Cohesion: 0.27
+Nodes (5): IVendorOperations, VendorDetailRow, VendorQualificationHistoryItem, VendorRow, VendorOperations
 
 ### Community 697 - "Valve"
 Cohesion: 0.12
@@ -3715,12 +3784,24 @@ Cohesion: 0.38
 Nodes (3): DefinitionHistoryTests, PayloadDiff, PayloadDifference
 
 ### Community 704 - "ChatPanelOptions"
-Cohesion: 0.08
-Nodes (26): ChatFields, Content, Role, Time, ChatPanelOptions, AskAction, AskField, ClearAction (+18 more)
-
-### Community 705 - "EquipmentClass"
 Cohesion: 0.13
-Nodes (12): EquipmentClass, ChildEquipmentClasses, Code, CreatedDate, Description, DisplayOrder, EquipmentClassId, IsActive (+4 more)
+Nodes (15): ChatFields, Content, Role, Time, ChatPanelOptions, AskAction, AskField, ClearAction (+7 more)
+
+### Community 705 - "LetterDelegationDto"
+Cohesion: 0.13
+Nodes (13): Received, LetterDelegationDto, DelegateName, DelegatePosition, DelegateUserId, DelegatorName, DelegatorUserId, FromDate (+5 more)
+
+### Community 706 - "ConversationMessageDto"
+Cohesion: 0.12
+Nodes (17): ConversationMessageDto, AttachmentsCount, Body, CcSummary, CreatedDate, IsCurrent, Kind, LetterDate (+9 more)
+
+### Community 708 - "CriticalityAssessmentListDto"
+Cohesion: 0.17
+Nodes (11): CriticalityAssessmentListDto, ApprovedBy, CreatedDate, CriticalityAssessmentId, EquipmentClassName, EquipmentId, EquipmentTagNumber, FrameworkVersion (+3 more)
+
+### Community 709 - "DatabaseUpdateRunDto"
+Cohesion: 0.15
+Nodes (12): DatabaseUpdateRunDto, BackupFile, DurationSeconds, Error, FromMigration, MigrationsApplied, Mode, PerformedBy (+4 more)
 
 ### Community 711 - "check_commit_keys.py"
 Cohesion: 0.38
@@ -3738,13 +3819,13 @@ Nodes (27): GridTexts, ClearSelection, Columns, Comfortable, Compact, Default, D
 Cohesion: 0.15
 Nodes (11): PipeSpecification, CreatedDate, Description, DesignPressure, DesignTemperature, IsActive, Material, PipeSpecificationId (+3 more)
 
-### Community 722 - "SimopsInteractionRule"
-Cohesion: 0.15
-Nodes (8): SimopsInteractionRule, CreatedDate, IsActive, PermitTypeA, PermitTypeB, Severity, SimopsInteractionRuleId, SimopsSeeder
+### Community 722 - "PEMS.Domain.Common"
+Cohesion: 0.02
+Nodes (46): PEMS.Domain.Common, PEMS.Web.Configuration, OrganizationDomains, WorkingDayCalculator, AIConfidenceSettings, AIConfidenceSettingsId, HighThreshold, MediumThreshold (+38 more)
 
-### Community 723 - "LetterVersion"
-Cohesion: 0.15
-Nodes (11): LetterVersion, Body, Letter, LetterId, LetterVersionId, Reason, SavedByUserId, SavedDate (+3 more)
+### Community 730 - "WfDefinitionRecordDto"
+Cohesion: 0.03
+Nodes (61): WfAuditRowDto, Action, Actor, Current, DefinitionId, Details, Previous, Timestamp (+53 more)
 
 ### Community 731 - "Finding"
 Cohesion: 0.09
@@ -3754,37 +3835,37 @@ Nodes (20): Finding, Condition, ConditionReading, ConditionReadingId, CreatedDat
 Cohesion: 0.14
 Nodes (12): PipingComponent, ComponentType, CreatedDate, Description, IsActive, LineNumber, Material, PipingComponentId (+4 more)
 
-### Community 742 - "PageFiltersOptions"
-Cohesion: 0.11
-Nodes (18): PageFilterField, Kind, Label, Name, Options, Value, PageFilterOption, Label (+10 more)
+### Community 742 - "DefinitionPolicyTableTests"
+Cohesion: 0.15
+Nodes (6): PemsOperationAttribute, Action, Model, Permission, Roles, DefinitionPolicyTableTests
 
-### Community 743 - "IActionResult"
-Cohesion: 0.06
-Nodes (20): AccountController, ProbeController, TestHostController, ViewRenderHost, SpikeController, RowCount, SpikeModel, Active (+12 more)
+### Community 743 - "WorkOrderController"
+Cohesion: 0.15
+Nodes (3): Registration, WorkOrderChildActionShims, WorkOrderController
 
-### Community 750 - "CbmDashboardPointRowDto"
-Cohesion: 0.25
-Nodes (8): CbmDashboardPointRowDto, ConditionMonitoringPointId, EquipmentId, EquipmentTagNumber, EvaluationStatus, LastReadingDate, Tag, VariableType
+### Community 750 - "Exception"
+Cohesion: 0.14
+Nodes (5): LaborRateMissingException, EmployeeId, RateType, ContractLockBusyException, RetryAnySqlExceptionStrategy
 
 ### Community 754 - "SidebarNode"
 Cohesion: 0.14
 Nodes (13): SidebarNode, BadgeKey, BadgeTone, Children, Href, Icon, IsActive, IsSection (+5 more)
 
-### Community 755 - "MaintenanceStrategyHistory"
-Cohesion: 0.10
-Nodes (17): MaintenanceStrategyAssignment, MaintenanceStrategyHistory, Action, ActorEmployeeId, ActorName, ChangesSummary, Comment, FromStatus (+9 more)
+### Community 755 - "MaintenancePlan"
+Cohesion: 0.05
+Nodes (39): MaintenancePlan, CreatedDate, Description, Equipment, EquipmentId, IsActive, JobPlan, JobPlanId (+31 more)
 
 ### Community 756 - "StrategyFormViewModel"
-Cohesion: 0.15
-Nodes (11): StrategyFormViewModel, Classes, Disciplines, Errors, Input, MaintenanceStrategyId, SelectedFailureModeLabel, StartedFromEquipment (+3 more)
+Cohesion: 0.06
+Nodes (27): BulkAssignViewModel, Candidates, StrategyId, UsableStrategies, LookupItem, Code, Id, Text (+19 more)
 
 ### Community 758 - "ColumnDescriptor"
 Cohesion: 0.17
 Nodes (12): ColumnAlignment, Center, End, Start, ColumnDescriptor, Alignment, FalseText, Header (+4 more)
 
-### Community 759 - "Attribute"
-Cohesion: 0.10
-Nodes (8): PemsComponentAttribute, Category, Icon, Key, PemsHostSetAttribute, PasswordChangeGateFilter, RequireReplenishmentAvailableAttribute, RequirePermissionAttribute
+### Community 759 - "MDRImportRow"
+Cohesion: 0.14
+Nodes (13): MDRImportRow, Batch, CreatedDocumentId, DocumentNumber, IncludeInCommit, IsDuplicate, MDRImportBatchId, MDRImportRowId (+5 more)
 
 ### Community 760 - "User"
 Cohesion: 0.17
@@ -3795,16 +3876,16 @@ Cohesion: 0.06
 Nodes (29): VDRImportBatch, CommittedDate, FileName, ImportDate, ImportedById, Project, ProjectId, Rows (+21 more)
 
 ### Community 764 - "VdrWorkflowService"
-Cohesion: 0.12
-Nodes (7): IVdrWorkflowService, VdrReviewStatusItemDto, DisciplineId, DisciplineName, Status, VdrWorkflowService, VdrMoreActionsTests
+Cohesion: 0.14
+Nodes (6): VdrReviewStatusItemDto, DisciplineId, DisciplineName, Status, VdrWorkflowService, WorkOrderReviewService
 
-### Community 765 - "SectionAccess"
+### Community 765 - "ConfirmDialogOptions"
+Cohesion: 0.14
+Nodes (13): ConfirmDialogOptions, Action, CancelLabel, ConfirmLabel, Id, Message, ReasonLabel, ReasonName (+5 more)
+
+### Community 766 - "KnowledgeBaseService"
 Cohesion: 0.17
-Nodes (8): SectionAccess, Correctable, Editable, Hidden, ReadOnly, WoSectionDecision, Ok, WoSectionPage
-
-### Community 766 - "HelpNodeTreeItem"
-Cohesion: 0.25
-Nodes (6): HelpVisualTreeBuilder, HelpNodeTreeItem, Children, IconCssClass, IncomingEdgeLabel, IsRoot
+Nodes (7): IOllamaService, KnowledgeBaseSearchResultDto, Content, SimilarityScore, SourceId, SourceType, KnowledgeBaseService
 
 ### Community 767 - "AssetListDto"
 Cohesion: 0.15
@@ -3814,13 +3895,21 @@ Nodes (13): AssetListDto, AssetId, AssetNumber, CommissioningDate, CriticalityCl
 Cohesion: 0.15
 Nodes (13): PlanFormContextDto, AssignmentId, ConsequenceCategory, Equipment, FailureModeName, FailureModeNameFa, InspectionIntervalDays, RecommendedTriggerType (+5 more)
 
-### Community 770 - "TenderInvitedVendor"
-Cohesion: 0.13
-Nodes (13): Tender, TenderInvitedVendor, InvitedDate, IsActive, QualificationConfirmed, Tender, TenderId, TenderInvitedVendorId (+5 more)
+### Community 769 - "WfTransitionRowDto"
+Cohesion: 0.17
+Nodes (12): WfTransitionRowDto, ActionType, ConditionExpression, ForbidInitiator, FromStageId, Key, Label, Priority (+4 more)
 
-### Community 772 - "DefinitionRatchetTests"
-Cohesion: 0.27
-Nodes (4): DefinitionRatchetTests, BaselinePath, Root, Snapshot
+### Community 770 - "LetterUserState"
+Cohesion: 0.13
+Nodes (13): LetterUserState, ApplicationUserId, ArchivedDate, IsArchived, IsPurged, IsTrashed, Letter, LetterId (+5 more)
+
+### Community 771 - "MaterialCategory"
+Cohesion: 0.13
+Nodes (11): MaterialCategory, Children, Code, CreatedDate, Description, IsActive, MaterialCategoryId, Name (+3 more)
+
+### Community 772 - "NavigationVisibilityOverride"
+Cohesion: 0.13
+Nodes (12): NavigationVisibilityOverride, CreatedBy, CreatedDate, IsVisible, ItemKey, ModifiedBy, ModifiedDate, ModuleKey (+4 more)
 
 ### Community 774 - "HelpVisual"
 Cohesion: 0.09
@@ -3830,25 +3919,13 @@ Nodes (20): HelpVisual, AccessibilityDescriptionEn, AccessibilityDescriptionFa, 
 Cohesion: 0.17
 Nodes (12): NotificationListOptions, Source, Texts, ViewAllUrl, NotificationListTexts, Dismiss, Error, Loading (+4 more)
 
-### Community 777 - "EngineeringRevisionQualityDto"
-Cohesion: 0.18
-Nodes (10): EngineeringRevisionQualityDto, DisciplineName, DocumentId, DocumentNo, FirstPassApproved, RejectionCount, RevisionCount, Status (+2 more)
-
-### Community 778 - "microsoft_extensions_configuration"
-Cohesion: 0.18
-Nodes (3): PEMS.AI.Services, PEMS.Tests.Setup, PublishStages
-
-### Community 779 - "FakeSender"
-Cohesion: 0.19
-Nodes (7): EmailMessage, IEmailSender, IsEnabled, FakeSender, FailNext, IsEnabled, Sent
+### Community 777 - "NumberingScheme"
+Cohesion: 0.13
+Nodes (13): NumberingScheme, AllowManualEntry, Calendar, CreatedDate, DocumentType, IsActive, ModifiedDate, NumberingSchemeId (+5 more)
 
 ### Community 780 - "x-axis.tsx"
 Cohesion: 0.11
 Nodes (29): BarXAxis(), BarXAxisInner, BarXAxisLabel(), BarXAxisLabelProps, BarXAxisProps, ChartLabelCount, resolveResponsiveChartLabelCount(), ResponsiveChartLabelCount (+21 more)
-
-### Community 782 - "TeamMember"
-Cohesion: 0.06
-Nodes (26): MaintenanceRole, CreatedDate, Discipline, DisciplineId, IsActive, IsCrewLeadRole, Level, MaintenanceRoleId (+18 more)
 
 ### Community 784 - "DisciplineOpResult"
 Cohesion: 0.11
@@ -3859,16 +3936,12 @@ Cohesion: 0.04
 Nodes (46): WorkRequest, ApprovedBy, ApprovedById, ApprovedDate, Asset, AssetId, CreatedDate, Description (+38 more)
 
 ### Community 786 - "PurchaseOrderReceivingService"
-Cohesion: 0.14
-Nodes (9): IPurchaseOrderReceivingService, OsdLine, OsdReport, HasDiscrepancy, PoLineReceivingView, CanReceive, PoReceivingActor, PoReceivingResult (+1 more)
+Cohesion: 0.10
+Nodes (14): IPurchaseOrderReceivingService, OsdLine, OsdReport, HasDiscrepancy, PoLineReceivingView, CanReceive, PoReceivingActor, PoReceivingResult (+6 more)
 
 ### Community 787 - "WorkOrderTask"
 Cohesion: 0.15
 Nodes (11): WorkOrderTask, CompletedBy, CompletedDate, CreatedDate, Description, IsCompleted, TaskNumber, Title (+3 more)
-
-### Community 788 - "DashboardDefinitionsTests.Rejected_returned_with_comments_and_pending_are_disjoint_and_defined_once"
-Cohesion: 0.33
-Nodes (3): DashboardDefinitionsTests, DisciplinePerformanceRow, ApprovedPercent
 
 ### Community 790 - "PEMS.Infrastructure"
 Cohesion: 0.17
@@ -3878,33 +3951,37 @@ Nodes (11): MailKit (4.18.2), Microsoft.Extensions.Caching.Memory (10.0.10), Mic
 Cohesion: 0.13
 Nodes (5): BM25, _suggest_identities(), TestBm25CoreBehavior, TestTokenizer, LogAndMainTests
 
+### Community 793 - "DashboardProcurementDto"
+Cohesion: 0.13
+Nodes (15): DashboardCurrencyValueDto, Count, Currency, Value, DashboardProcurementDto, Bids, Contracts, MaterialRequisitions (+7 more)
+
 ### Community 796 - "GasParameterLimit"
-Cohesion: 0.09
-Nodes (16): GasParameterLimit, CreatedDate, GasParameterLimitId, IsActive, MaxValue, MinValue, Parameter, PermitType (+8 more)
+Cohesion: 0.06
+Nodes (24): GasParameterLimit, CreatedDate, GasParameterLimitId, IsActive, MaxValue, MinValue, Parameter, PermitType (+16 more)
 
 ### Community 797 - "LetterWorkspaceDashboardDto"
 Cohesion: 0.07
 Nodes (27): LetterAgingBucketDto, Count, Key, LetterAttentionItemDto, DaysOverdue, DueDate, LetterId, LetterNumber (+19 more)
 
-### Community 798 - "EngineeringDocumentSummaryCountsDto"
-Cohesion: 0.21
-Nodes (7): EngineeringDocumentSummaryCountsDto, Approved, Frozen, Overdue, Pending, Rejected, Total
+### Community 798 - "AdminRecoveryCode"
+Cohesion: 0.14
+Nodes (10): AdminRecoveryCode, AdminRecoveryCodeId, BatchId, CodeHash, CreatedAtUtc, RevokedAtUtc, Salt, UsedAtUtc (+2 more)
 
-### Community 799 - "ISealStore"
-Cohesion: 0.12
-Nodes (8): FileSealStore, Name, ISealStore, Name, MemorySealStore, Content, Name, Unavailable
+### Community 799 - "MemorySealStore"
+Cohesion: 0.32
+Nodes (4): MemorySealStore, Content, Name, Unavailable
 
 ### Community 801 - "PEMS.Persistence.csproj"
 Cohesion: 0.15
 Nodes (12): net10.0, Fido2.AspNet (4.0.1), FluentFTP (54.2.0), HtmlSanitizer (9.1.973), Microsoft.AspNetCore.Identity.EntityFrameworkCore (10.0.10), Microsoft.EntityFrameworkCore.SqlServer (10.0.10), Microsoft.EntityFrameworkCore.Tools (10.0.10), Microsoft.Extensions.Configuration.FileExtensions (10.0.10) (+4 more)
 
 ### Community 802 - "RecordViewOptions"
-Cohesion: 0.05
-Nodes (47): RecordField, HrefTemplate, ItemHrefTemplate, ItemLabelKey, Key, Label, Modal, Mono (+39 more)
+Cohesion: 0.14
+Nodes (13): RecordViewOptions, Chips, Css, Fields, Hero, Id, Texts, Values (+5 more)
 
-### Community 805 - "NavigationUserModuleNode"
-Cohesion: 0.09
-Nodes (18): NavigationRuleEvaluator, NavigationVisibilitySnapshot, NavigationUserItemNode, Capability, DisplayLocalizationKey, ItemKey, Visible, NavigationUserModuleNode (+10 more)
+### Community 805 - "LetterTag"
+Cohesion: 0.15
+Nodes (10): Tag, LetterTag, CreatedDate, Letter, LetterId, LetterTagId, Tag, TagId (+2 more)
 
 ### Community 807 - "GasReading"
 Cohesion: 0.17
@@ -3914,17 +3991,17 @@ Nodes (10): GasReading, CreatedDate, GasReadingId, GasTest, GasTestId, IsActive,
 Cohesion: 0.06
 Nodes (30): Meeting, Agenda, Attendees, Contract, ContractId, CreatedDate, IsActive, Location (+22 more)
 
-### Community 809 - "KnowledgeBaseEntry"
-Cohesion: 0.18
-Nodes (9): KnowledgeBaseEntry, Content, CreatedDate, EmbeddingJson, KnowledgeBaseEntryId, SourceId, SourceType, UpdatedDate (+1 more)
+### Community 809 - "RecordHeroOptions"
+Cohesion: 0.11
+Nodes (18): RecordHeroBadge, Icon, Key, Prefix, Tone, Tones, RecordHeroChip, Icon (+10 more)
 
 ### Community 810 - "EmployeeAreaScope"
 Cohesion: 0.18
 Nodes (9): EmployeeAreaScope, Area, CreatedDate, Employee, EmployeeAreaScopeId, EmployeeId, IsActive, Plant (+1 more)
 
 ### Community 811 - "Notification"
-Cohesion: 0.11
-Nodes (15): INotificationBroadcaster, Notification, CreatedDate, DismissedDate, IsRead, LinkUrl, Message, NotificationId (+7 more)
+Cohesion: 0.07
+Nodes (25): NotificationDto, CreatedDate, DismissedDate, IsRead, LinkUrl, Message, NotificationId, RelatedId (+17 more)
 
 ### Community 812 - "PEMS.AI"
 Cohesion: 0.13
@@ -3934,17 +4011,13 @@ Nodes (13): ClosedXML (0.104.1), DocumentFormat.OpenXml (3.5.1), Microsoft.Exten
 Cohesion: 0.11
 Nodes (17): TenderInvitationDispatch, Attempts, Body, LastError, QueuedAt, QueuedByUserName, SentAt, Status (+9 more)
 
-### Community 816 - "ShiftHandoverStatusHistory"
-Cohesion: 0.17
-Nodes (10): ShiftHandoverStatusHistory, ChangedBy, ChangedById, ChangedDate, FromStatus, Reason, ShiftHandover, ShiftHandoverId (+2 more)
-
 ### Community 819 - "PurchaseOrderLine"
-Cohesion: 0.05
-Nodes (40): PurchaseOrderLine, PurchaseOrder, ApprovedAt, ApprovedByUserName, ApproverRole, AuthorityRule, AuthorityRuleId, Contract (+32 more)
+Cohesion: 0.03
+Nodes (73): PurchaseOrder, PurchaseOrderLine, PurchaseOrder, ApprovedAt, ApprovedByUserName, ApproverRole, AuthorityRule, AuthorityRuleId (+65 more)
 
 ### Community 822 - "MaintenanceStrategyListDto"
-Cohesion: 0.06
-Nodes (35): MaintenanceStrategyListDto, AssignedTagCount, ConsequenceCategory, EquipmentClassCode, EquipmentClassId, EquipmentClassName, EquipmentId, EquipmentTagNumber (+27 more)
+Cohesion: 0.05
+Nodes (34): MaintenanceStrategyListDto, AssignedTagCount, ConsequenceCategory, EquipmentClassCode, EquipmentClassId, EquipmentClassName, EquipmentId, EquipmentTagNumber (+26 more)
 
 ### Community 824 - "PEMS.Web"
 Cohesion: 0.20
@@ -3954,41 +4027,33 @@ Nodes (10): Hangfire.AspNetCore (1.8.14), Hangfire.SqlServer (1.8.14), Microsoft
 Cohesion: 0.25
 Nodes (19): boot(), clamp(), init(), addAt(), close(), draw(), edit(), leave() (+11 more)
 
-### Community 826 - "Warehouse"
-Cohesion: 0.15
-Nodes (10): StorageLocation, Warehouse, Code, CreatedDate, Description, IsActive, Locations, Name (+2 more)
+### Community 826 - "ViewDescriptor"
+Cohesion: 0.16
+Nodes (9): ViewDescriptor, Columns, EmptyText, Id, Title, PemsTableModel, SpikeData, Form (+1 more)
 
-### Community 827 - "MaintenanceBacklogItemDto"
-Cohesion: 0.06
-Nodes (23): MaintenanceBacklogItemDto, AgeDays, AssignedEmployeeName, AssignedTeamName, CreatedDate, DueDate, EquipmentDescription, EquipmentTagNumber (+15 more)
-
-### Community 829 - "PermissionMatrixEditorTests.SeedAsync"
-Cohesion: 0.09
-Nodes (15): PermissionCellChange, Action, Enabled, ModuleName, PermissionMatrixEditResult, ConfiguredModules, Error, Modules (+7 more)
+### Community 827 - "CmmsOperationsReads"
+Cohesion: 0.17
+Nodes (6): CmmsCountRow, CmmsPmComplianceRow, CmmsTotalsRow, CmmsTypeSummaryRow, ICmmsOperationsReads, CmmsOperationsReads
 
 ### Community 830 - "DocumentAttachment"
 Cohesion: 0.05
-Nodes (40): DocumentAttachment, AIConfidence, AIError, AIKeywords, AIProcessedDate, AIStatus, AISummary, AITags (+32 more)
+Nodes (37): DocumentAttachment, AIConfidence, AIError, AIKeywords, AIProcessedDate, AIStatus, AISummary, AITags (+29 more)
 
-### Community 831 - "Part"
-Cohesion: 0.29
-Nodes (7): Part, Code, Factor, Name, Note, Qty, When
+### Community 831 - "KpiTarget"
+Cohesion: 0.10
+Nodes (13): KpiCatalog, KpiDefinition, KpiDirections, KpiSections, KpiTarget, CreatedDate, IsActive, KpiKey (+5 more)
 
-### Community 834 - "DocumentCommentServiceTests.Seed"
-Cohesion: 0.15
-Nodes (3): IDocumentCommentService, DocumentCommentService, DocumentCommentServiceTests
-
-### Community 835 - "IOrganizationSubordinateResolver.GetSubordinatesAsync"
-Cohesion: 0.19
-Nodes (5): IOrganizationSubordinateResolver, OrgRelations, Empty, SubordinateIds, SubordinateInfo
+### Community 835 - "NavItem"
+Cohesion: 0.18
+Nodes (11): NavItem, Active, Count, Href, Key, Label, SidePanelNavOptions, Current (+3 more)
 
 ### Community 836 - "CalibrationHistory"
 Cohesion: 0.10
 Nodes (17): CalibrationHistory, AsFound, AsLeft, CalibrationDate, CalibrationHistoryId, CalibrationType, CertificateNo, CreatedDate (+9 more)
 
-### Community 837 - "PemsUiOptions"
-Cohesion: 0.20
-Nodes (9): Action, CalendarMode, Auto, Gregorian, Persian, PemsUiOptions, Calendar, DefaultLanguage (+1 more)
+### Community 837 - "BarcodeResolutionResultDto"
+Cohesion: 0.14
+Nodes (13): BarcodeResolutionResultDto, BarcodeIdentityId, ErrorCode, ErrorMessage, Status, Success, TargetId, BulkGenerateResultDto (+5 more)
 
 ### Community 838 - "UsableStockService"
 Cohesion: 0.36
@@ -3999,20 +4064,16 @@ Cohesion: 0.20
 Nodes (17): boot(), init(), close(), expand(), fill(), focusItem(), items(), loadRoots() (+9 more)
 
 ### Community 843 - "microsoft_extensions_configuration"
-Cohesion: 0.06
-Nodes (7): PEMS.Infrastructure.Email, PEMS.Web.BackgroundJobs, PEMS.Infrastructure.FileStorage, PEMS.Application.AI.OCR, PEMS.Application.Exceptions, PEMS.Application.AI.Parser, PEMS.Tests.FileStorage
+Cohesion: 0.07
+Nodes (8): PEMS.AI.Services, PEMS.Infrastructure.FileStorage, PEMS.Application.AI.OCR, PEMS.Application.Exceptions, PEMS.Application.AI.Parser, PEMS.Tests.FileStorage, PEMS.AI.Models, PEMS.AI.Interfaces
 
-### Community 844 - "RecordingProxy"
-Cohesion: 0.14
-Nodes (5): RecordingProxy, Calls, Target, Stub, On
+### Community 844 - "RecordField"
+Cohesion: 0.18
+Nodes (11): RecordField, HrefTemplate, ItemHrefTemplate, ItemLabelKey, Key, Label, Modal, Mono (+3 more)
 
 ### Community 847 - "IWorkflowRuntime.ExecuteActionAsync"
-Cohesion: 0.20
-Nodes (3): DocumentWorkflowService, EngineeringWorkflowHistorySqlServerDiagnosticTests, IWorkflowRuntime
-
-### Community 848 - "ApiConformanceHost"
-Cohesion: 0.12
-Nodes (4): ApiConformanceHost, Client, Disciplines, Permissions
+Cohesion: 0.08
+Nodes (6): DocumentWorkflowService, MOCService, TechnicalQueryService, EngineeringWorkflowHistorySqlServerDiagnosticTests, FirstPassApprovalPrototypeTests, IWorkflowRuntime
 
 ### Community 849 - "PemsException"
 Cohesion: 0.07
@@ -4023,36 +4084,44 @@ Cohesion: 0.11
 Nodes (15): EquipmentClassificationSuggestion, Confidence, CreatedDate, Equipment, EquipmentClassificationSuggestionId, EquipmentId, Reason, ReviewComment (+7 more)
 
 ### Community 852 - "NumberingSequence"
-Cohesion: 0.11
-Nodes (11): NumberingSequence, CreatedDate, CurrentValue, DocumentType, IncludeScopeInFormat, NumberingSequenceId, PadWidth, Prefix (+3 more)
+Cohesion: 0.04
+Nodes (39): AuditLog, Action, AuditLogId, ChangedFieldsSummary, EntityKeyValue, EntityName, IsAIAssisted, Timestamp (+31 more)
 
-### Community 853 - "MaterialRequisitionItem"
-Cohesion: 0.12
-Nodes (15): MaterialRequisitionItem, IsCatalogued, ItemDescription, MaterialItem, MaterialItemId, MR, MRId, MRItemId (+7 more)
+### Community 853 - "NavigationMenuCustomLinkInput"
+Cohesion: 0.11
+Nodes (18): NavigationMenuCustomLinkInput, Action, Area, Controller, Icon, ParentKey, RequiredPermission, TitleEn (+10 more)
 
 ### Community 854 - "PurchaseOrderReceivingServiceTests.NewAsync"
 Cohesion: 0.21
 Nodes (9): IrnPoLineInput, StockKey, Env, Db, Irn, Perms, Runtime, Service (+1 more)
 
-### Community 856 - "LetterReminderDto"
-Cohesion: 0.20
-Nodes (9): LetterReminderDto, IsDone, IsDue, LetterId, LetterNumber, LetterReminderId, Note, RemindAt (+1 more)
+### Community 855 - "WoSectionAction"
+Cohesion: 0.25
+Nodes (6): WoSectionAction, Add, Edit, Remove, WoSectionDecision, Ok
+
+### Community 856 - "EmployeeSkill"
+Cohesion: 0.15
+Nodes (10): EmployeeSkill, CertifiedDate, CreatedDate, Employee, EmployeeId, EmployeeSkillId, IsActive, ProficiencyLevel (+2 more)
 
 ### Community 857 - "ProcurementReportDto"
 Cohesion: 0.06
 Nodes (32): ProcurementPipelineRowDto, BidStatus, CommercialEvaluationStatus, ContractNo, ContractStatus, ContractValue, KickoffStatus, NtpStatus (+24 more)
 
-### Community 858 - "ShiftHandoverListDto"
-Cohesion: 0.18
-Nodes (11): ShiftHandoverListDto, AcknowledgedDate, CompletedDate, HandoverDate, IncomingName, ItemCount, OutgoingName, PreparedDate (+3 more)
+### Community 858 - "StorageLocation"
+Cohesion: 0.14
+Nodes (11): StorageLocation, Children, Code, CreatedDate, IsActive, Name, Parent, ParentLocationId (+3 more)
 
-### Community 860 - "Qualification"
-Cohesion: 0.20
-Nodes (8): Qualification, CreatedDate, Description, Discipline, DisciplineId, IsActive, Name, QualificationId
+### Community 859 - "pems-select-paging.test.js"
+Cohesion: 0.14
+Nodes (9): assert, body, calls, captured, context, fs, path, source (+1 more)
+
+### Community 860 - "FakeSender"
+Cohesion: 0.19
+Nodes (7): EmailMessage, IEmailSender, IsEnabled, FakeSender, FailNext, IsEnabled, Sent
 
 ### Community 861 - "ClassActivationBacklogItemDto"
-Cohesion: 0.05
-Nodes (42): ClassActivationBacklogItemDto, ClassifiedIntoThisClassCount, Code, CriticalityReadyCount, EquipmentClassId, EquipmentCount, ExecutionReadyCount, HasDefensibleBasis (+34 more)
+Cohesion: 0.04
+Nodes (43): ClassActivationBacklogItemDto, ClassifiedIntoThisClassCount, Code, CriticalityReadyCount, EquipmentClassId, EquipmentCount, ExecutionReadyCount, HasDefensibleBasis (+35 more)
 
 ### Community 862 - "DataEntryUnaffectedTests"
 Cohesion: 0.10
@@ -4064,51 +4133,47 @@ Nodes (16): RuleError, OpResult, Errors, Id, InfoCode, Success, StrategyActor, I
 
 ### Community 864 - "Theory"
 Cohesion: 0.02
-Nodes (19): TwoPersonPublish, SmallDocumentOperationsTests, DisciplineDefinitionsTests, EntityConstraintsResult, EntityConstraintsTests, FieldMaskTests, FileDownloadTests, FormLoadDefinitionsTests (+11 more)
+Nodes (26): SmallDocumentOperationsTests, DefinitionPreviewTests, DisciplineDefinitionsTests, EntityConstraintsResult, EntityConstraintsTests, Part, Code, Factor (+18 more)
 
-### Community 865 - "Skill"
-Cohesion: 0.20
-Nodes (8): Skill, CreatedDate, Description, Discipline, DisciplineId, IsActive, Name, SkillId
+### Community 865 - "DrawerOptions"
+Cohesion: 0.14
+Nodes (13): DrawerOptions, Attributes, Body, CloseLabel, CssClass, Frame, Id, Side (+5 more)
 
 ### Community 866 - "WindowsSignalSource"
 Cohesion: 0.16
 Nodes (3): WindowsSignalSource, Platform, Virtualization
 
-### Community 867 - "ShiftHandoverItem"
-Cohesion: 0.18
-Nodes (9): ShiftHandoverItem, CreatedDate, Description, ItemType, ReferenceId, ReferenceType, ShiftHandover, ShiftHandoverId (+1 more)
-
-### Community 868 - "EffectiveUserVm"
-Cohesion: 0.04
-Nodes (50): PEMS.Web.Areas.Admin.Models, EffectivePermissionRowVm, ActionName, Allowed, Detail, IsDestructive, PermissionName, ResourceName (+42 more)
+### Community 868 - "EffectivePermissionRowVm"
+Cohesion: 0.12
+Nodes (15): PEMS.Web.Areas.Admin.Models, EffectivePermissionRowVm, ActionName, Allowed, Detail, IsDestructive, PermissionName, ResourceName (+7 more)
 
 ### Community 869 - "WorkOrderActor"
 Cohesion: 0.05
 Nodes (34): WorkOrderActor, WorkOrderCompletionData, ContractorCost, ContractorName, CorrectiveAction, DowntimeHours, FailureCauseCode, FailureEffect (+26 more)
 
-### Community 870 - "LetterUserSetting"
+### Community 870 - "CauseEffect"
 Cohesion: 0.15
-Nodes (8): ILetterUserSettingsService, LetterUserSetting, ApplicationUserId, LetterUserSettingId, SettingsJson, UpdatedDate, LetterUserSettingConfiguration, LetterUserSettingsService
+Nodes (11): CauseEffect, ActionType, Alarm, AlarmId, Cause, CauseEffectId, CreatedDate, Description (+3 more)
 
 ### Community 871 - "StorageRouteUpsertRequest"
-Cohesion: 0.14
-Nodes (11): StorageRouteUpsertRequest, DocumentType, IsDefault, IsEnabled, Module, Priority, RelativeRootPath, StorageProviderId (+3 more)
+Cohesion: 0.10
+Nodes (21): StorageRouteDto, DocumentType, IsDefault, IsEnabled, Module, Priority, RelativeRootPath, StorageProviderId (+13 more)
 
-### Community 872 - "ViewFields"
-Cohesion: 0.20
-Nodes (10): ViewFields, Badge, Date, End, Group, Id, Image, Parent (+2 more)
+### Community 872 - "RequiredSkill"
+Cohesion: 0.17
+Nodes (10): RequiredSkill, CreatedDate, MinimumProficiencyLevel, PlannedHours, RequiredSkillId, Skill, SkillId, WorkOrder (+2 more)
 
 ### Community 873 - "MeetingDto"
-Cohesion: 0.07
-Nodes (23): MeetingAttendeeDto, Attended, DisplayName, IsRequired, MeetingAttendeeId, MeetingDetailDto, ActionItems, Agenda (+15 more)
+Cohesion: 0.08
+Nodes (22): MeetingAttendeeDto, Attended, DisplayName, IsRequired, MeetingAttendeeId, MeetingDetailDto, ActionItems, Agenda (+14 more)
 
 ### Community 874 - "TypedModel"
 Cohesion: 0.20
 Nodes (10): TypedModel, Big, Day, Due, OptionalCount, OptionalPrice, OptionalRatio, Price (+2 more)
 
 ### Community 875 - "ContractNTP"
-Cohesion: 0.12
-Nodes (15): ContractNTP, Attachment, AttachmentId, Contract, ContractId, ContractNTPId, EffectiveStartDate, IsActive (+7 more)
+Cohesion: 0.09
+Nodes (18): Service, ContractNTP, Attachment, AttachmentId, Contract, ContractId, ContractNTPId, EffectiveStartDate (+10 more)
 
 ### Community 877 - "EmployeeAssignment"
 Cohesion: 0.12
@@ -4124,15 +4189,11 @@ Nodes (9): NavigationMenuItemFormRowDto, BadgeKey, Icon, IsActive, Key, ParentKe
 
 ### Community 880 - "LicenseFailure"
 Cohesion: 0.07
-Nodes (28): LicenseFailure, BadEncoding, BadSignature, DeploymentNotAllowed, Expired, FingerprintInvalid, InstallMismatch, KeyRetired (+20 more)
+Nodes (27): LicenseFailure, BadEncoding, BadSignature, DeploymentNotAllowed, Expired, FingerprintInvalid, InstallMismatch, KeyRetired (+19 more)
 
-### Community 881 - "PemsLocale"
+### Community 882 - "RawRow"
 Cohesion: 0.22
-Nodes (5): DateTime, PemsLocale, Culture, DefaultLanguage, IsRightToLeft
-
-### Community 882 - "ScriptIslandOptions"
-Cohesion: 0.18
-Nodes (10): ScriptIslandOptions, BootId, Css, I18n, Id, Links, Module, Note (+2 more)
+Nodes (9): RawRow, DateRaw, EquipmentTagRaw, NotesRaw, ParsedDate, PointTagRaw, SourceRaw, SourceRowNumber (+1 more)
 
 ### Community 883 - "pems-cartable-settings.js"
 Cohesion: 0.19
@@ -4150,21 +4211,17 @@ Nodes (12): action(), camel(), envelope(), form_fields(), kebab(), make(), maste
 Cohesion: 0.10
 Nodes (20): MechanicalEquipmentPassportSummaryDto, CodeStandard, DesignPressure, DesignTemperature, DriverType, EquipmentType, FlowRate, Head (+12 more)
 
-### Community 887 - "PEMS.Web.Configuration"
-Cohesion: 0.25
-Nodes (4): PEMS.Web.Configuration, IUploadLimits, MaxFileSizeMb, UploadLimits
-
-### Community 888 - "KpiTargetDto"
-Cohesion: 0.20
-Nodes (8): KpiTargetDto, Direction, IsCustom, Key, Section, Target, Unit, Warn
-
-### Community 889 - "MyProfileOperations"
-Cohesion: 0.29
-Nodes (4): IMyProfileOperations, MyProfileResult, MyProfileRow, MyProfileOperations
+### Community 887 - "FunctionalLocationLookupEntry"
+Cohesion: 0.40
+Nodes (5): FunctionalLocationLookupEntry, Area, FunctionalLocationId, Plant, Unit
 
 ### Community 890 - "WoCaller"
 Cohesion: 0.33
 Nodes (3): IWorkOrderSectionGuard, WoCaller, WoGuardResult
+
+### Community 891 - "VdrFiles.From"
+Cohesion: 0.26
+Nodes (3): VdrNumberingAndFilesTests, VdrFile, VdrFiles
 
 ### Community 892 - "PreProcurementService"
 Cohesion: 0.11
@@ -4174,33 +4231,37 @@ Nodes (13): IPreProcurementService, IProcurementPipeline, NewRequisitionInput, P
 Cohesion: 0.13
 Nodes (12): DocumentIdcReferral, Comment, CreatedById, CreatedDate, Discipline, DisciplineId, DocumentId, DocumentIdcReferralId (+4 more)
 
-### Community 894 - "ProductionBatch"
-Cohesion: 0.02
-Nodes (80): InventoryTransaction, Employee, EmployeeId, InventoryTransactionId, MaterialReservationId, ProductionBatch, ProductionBatchId, Quantity (+72 more)
+### Community 894 - "InventoryTransaction"
+Cohesion: 0.09
+Nodes (19): InventoryTransaction, Employee, EmployeeId, InventoryTransactionId, MaterialReservationId, ProductionBatchId, Quantity, Reason (+11 more)
 
-### Community 895 - "NumberingScheme"
-Cohesion: 0.13
-Nodes (13): NumberingScheme, AllowManualEntry, Calendar, CreatedDate, DocumentType, IsActive, ModifiedDate, NumberingSchemeId (+5 more)
+### Community 895 - "NavigationVisibilityTreeBuilder.BuildTree"
+Cohesion: 0.31
+Nodes (8): NavigationRoleAccess, DefaultVisible, EffectiveVisible, HasOverride, OverrideVisible, RoleId, RoleName, NavigationVisibilityTreeBuilder
+
+### Community 896 - "RelationshipNodeDto"
+Cohesion: 0.17
+Nodes (11): RelationshipNodeDto, DelayDays, IsAIProposed, IsConfirmed, Label, NodeId, NodeType, PlannedOrDueDate (+3 more)
 
 ### Community 898 - "audit.mjs"
 Cohesion: 0.10
 Nodes (23): add(), auditUser(), byKind, creds, findings, ONLY, popupChecks(), sleep() (+15 more)
 
-### Community 899 - "PaginationTexts"
-Cohesion: 0.22
-Nodes (9): PaginationTexts, FirstPage, LastPage, NextPage, NoResults, PreviousPage, RowsPerPage, ShowingRecords (+1 more)
+### Community 899 - "DocumentTypeCode"
+Cohesion: 0.17
+Nodes (8): DocumentTypeCode, Code, CreatedDate, DocumentTypeCodeId, ImportAliases, IsActive, Name, DocumentTypeMatcher
 
-### Community 900 - "VendorTokenStatus"
-Cohesion: 0.22
-Nodes (9): VendorTokenStatus, BadSignature, Disabled, Expired, LifetimeTooLong, Malformed, NotYetValid, Valid (+1 more)
+### Community 900 - "HelpArticleTranslation"
+Cohesion: 0.18
+Nodes (10): HelpArticleTranslation, Article, Content, HelpArticleId, HelpArticleTranslationId, LanguageCode, SearchKeywords, Summary (+2 more)
 
 ### Community 901 - "ICurrentUserService"
 Cohesion: 0.06
 Nodes (24): FakeCurrentUserService, FullName, IsAuthenticated, Roles, UserId, UserName, CurrentUserContext, EmployeeId (+16 more)
 
-### Community 904 - "EquipmentFunctionalLocationAssignmentService.CommitBatchAsync"
-Cohesion: 0.28
-Nodes (6): EquipmentFunctionalLocationAssignmentCommitResultDto, Assigned, Conflicts, Skipped, Unresolved, ValidationErrors
+### Community 904 - "ShiftHandoverStatusHistory"
+Cohesion: 0.17
+Nodes (10): ShiftHandoverStatusHistory, ChangedBy, ChangedById, ChangedDate, FromStatus, Reason, ShiftHandover, ShiftHandoverId (+2 more)
 
 ### Community 905 - "sys"
 Cohesion: 0.05
@@ -4214,85 +4275,101 @@ Nodes (3): FormLoadTestService, IFormLoadTestService, LoadTestRow
 Cohesion: 0.10
 Nodes (14): FunctionalLocationImportBatchDto, ConflictCount, ExistingCount, ExpandedLocationCount, FileName, FunctionalLocationImportBatchId, ImportDate, ImportedByName (+6 more)
 
+### Community 909 - "ContentBlocksOptions"
+Cohesion: 0.30
+Nodes (6): ContentBlocksOptions, Blocks, Css, Empty, Id, ContentBlocksTests
+
 ### Community 910 - "GridBulkAction"
 Cohesion: 0.29
 Nodes (7): GridBulkAction, Confirm, FormUrl, Key, Label, Tone, Url
 
-### Community 912 - "IrnDispositionRecord"
-Cohesion: 0.07
-Nodes (27): IrnDispositionRecord, CreatedDate, DispositionedBy, DispositionedById, DispositionedDate, IrnDispositionRecordId, IrnReceipt, IsActive (+19 more)
+### Community 911 - "ApplyRcmDecisionResultDto"
+Cohesion: 0.18
+Nodes (8): ApplyRcmDecisionResultDto, Error, MaintenancePlanId, MaintenancePlanWasReused, MaintenanceStrategyId, MaintenanceStrategyWasReused, Success, IRcmOperationalBridgeService
 
-### Community 913 - "Exception"
-Cohesion: 0.14
-Nodes (5): LaborRateMissingException, EmployeeId, RateType, ContractLockBusyException, RetryAnySqlExceptionStrategy
+### Community 912 - "IrnDispositionRecord"
+Cohesion: 0.11
+Nodes (16): IrnDispositionRecord, CreatedDate, DispositionedBy, DispositionedById, DispositionedDate, IrnDispositionRecordId, IrnReceipt, IsActive (+8 more)
+
+### Community 913 - "AntiforgeryHeaderAlias.Apply"
+Cohesion: 0.24
+Nodes (3): AntiforgeryHeaderAliasTests, RouteTableExtensions, AntiforgeryHeaderAlias
 
 ### Community 914 - "ProductionOrderDto"
 Cohesion: 0.02
-Nodes (108): ProductionBatchDto, BatchNumber, MaterialCode, MaterialDescription, MaterialItemId, Notes, OrderNumber, ProducedDate (+100 more)
+Nodes (118): ProductionBatchDto, BatchNumber, MaterialCode, MaterialDescription, MaterialItemId, Notes, OrderNumber, ProducedDate (+110 more)
 
 ### Community 915 - "CmmsReportDto"
 Cohesion: 0.10
 Nodes (15): Priority, CmmsReportDto, AvgCompletionDays, ByPriority, ByType, CompletedCount, CriticalCount, InProgressCount (+7 more)
 
 ### Community 916 - ".Create"
-Cohesion: 0.08
-Nodes (13): AdminRecoveryCodeServiceTests, PassThroughLocalizer, RecoveryTestWorld, Clock, Ctx, DbName, Events, Notes (+5 more)
+Cohesion: 0.20
+Nodes (4): AdminRecoveryCodeServiceTests, RecoveryCodesViewModel, CurrentPassword, Remaining
 
 ### Community 917 - "InventoryTransactionRowDto"
 Cohesion: 0.10
 Nodes (19): InventoryTransactionRowDto, EmployeeName, InventoryTransactionId, MaterialCode, MaterialDescription, Quantity, Reason, ReferenceId (+11 more)
 
-### Community 918 - "StoreRequisitionStatusHistory"
-Cohesion: 0.14
-Nodes (12): StoreRequisitionStatusHistory, ChangedBy, ChangedById, ChangedDate, FromStatus, Reason, RequestKey, StoreRequisition (+4 more)
+### Community 918 - "RoutingRuleDto"
+Cohesion: 0.18
+Nodes (10): AIConfidenceSettingsDto, HighThreshold, MediumThreshold, RoutingRuleDto, AllowAutoRouting, Description, DocumentCategory, IsActive (+2 more)
 
-### Community 919 - "HelpContentSeeder.SeedAsync"
-Cohesion: 0.16
-Nodes (10): HelpRelatedArticle, Article, HelpArticleId, HelpRelatedArticleId, RelatedArticle, RelatedHelpArticleId, HelpRelatedArticleConfiguration, Art (+2 more)
+### Community 919 - "ShiftHandoverListDto"
+Cohesion: 0.18
+Nodes (11): ShiftHandoverListDto, AcknowledgedDate, CompletedDate, HandoverDate, IncomingName, ItemCount, OutgoingName, PreparedDate (+3 more)
+
+### Community 921 - "TransmittalItemDto"
+Cohesion: 0.18
+Nodes (11): TransmittalItemDto, DocumentId, DocumentNo, DocumentRevisionId, DocumentTitle, Remarks, RevisionNo, SnapshotFileHash (+3 more)
 
 ### Community 922 - "MDRImportBatch"
-Cohesion: 0.06
-Nodes (29): MDRImportBatch, CommittedDate, FileName, HeaderWarningsJson, ImportDate, ImportedById, MDRImportBatchId, Project (+21 more)
+Cohesion: 0.11
+Nodes (16): MDRImportBatch, CommittedDate, FileName, HeaderWarningsJson, ImportDate, ImportedById, MDRImportBatchId, Project (+8 more)
 
 ### Community 923 - "BreakGlassController.Index"
-Cohesion: 0.05
-Nodes (34): BreakGlassAdminDto, FullName, UserId, UserName, BreakGlassResetResult, ExpiresAtUtc, Status, Succeeded (+26 more)
+Cohesion: 0.04
+Nodes (36): VendorRecoveryTokenRules, VendorTokenPayload, BreakGlassAdminDto, FullName, UserId, UserName, BreakGlassResetResult, ExpiresAtUtc (+28 more)
 
-### Community 924 - "StrategyIndexViewModel"
-Cohesion: 0.22
-Nodes (8): StrategyIndexViewModel, CanApprove, CanCreate, CanEdit, Classes, Filter, Page, SelectedEquipmentLabel
+### Community 924 - "OrgReadinessRowDto"
+Cohesion: 0.18
+Nodes (11): OrgReadinessRowDto, ActiveEmployees, ActiveEmployeesWithoutPersonnelCode, ActiveEmployeesWithPrimaryPosition, ActivePositions, ActivePositionsWithoutDepartment, ActiveUsersWithoutPrimaryPosition, Id (+3 more)
 
-### Community 927 - "DataViewOptions.cs"
-Cohesion: 0.40
-Nodes (4): ViewGroup, Label, Tone, Value
+### Community 926 - "JobPlanRequiredSkill"
+Cohesion: 0.18
+Nodes (9): JobPlanRequiredSkill, CreatedDate, JobPlan, JobPlanId, JobPlanRequiredSkillId, MinimumProficiencyLevel, PlannedHours, Skill (+1 more)
+
+### Community 927 - "ShiftHandoverItem"
+Cohesion: 0.18
+Nodes (9): ShiftHandoverItem, CreatedDate, Description, ItemType, ReferenceId, ReferenceType, ShiftHandover, ShiftHandoverId (+1 more)
+
+### Community 928 - "EffectiveUserVm"
+Cohesion: 0.12
+Nodes (14): EffectiveUserVm, AllowedCount, AllUsers, Assignments, RoleNames, Rows, SelectedUserId, RoleAssignmentRowVm (+6 more)
 
 ### Community 929 - "init"
 Cohesion: 0.28
 Nodes (13): boot(), init(), bubble(), isUser(), load(), say(), show(), stamp() (+5 more)
 
-### Community 930 - "LicenseState"
-Cohesion: 0.25
-Nodes (7): LicenseReasons, LicenseState, ActivationRequired, Active, ActiveWarning, NotEnforced, Restricted
-
-### Community 931 - "ShiftHandoverStatusHistoryDto"
-Cohesion: 0.29
-Nodes (6): ShiftHandoverStatusHistoryDto, ChangedByName, ChangedDate, FromStatus, Reason, ToStatus
+### Community 931 - "ChatPanelTexts"
+Cohesion: 0.18
+Nodes (11): ChatPanelTexts, Assistant, Clear, Empty, Error, Label, Loading, Placeholder (+3 more)
 
 ### Community 932 - "ICmmsReadinessReads.ClassBacklogAsync"
-Cohesion: 0.26
+Cohesion: 0.27
 Nodes (5): CmmsClassBacklogRow, CmmsEquipmentReadinessRow, CmmsReadinessTotalsRow, ICmmsReadinessReads, CmmsReadinessReads
 
+### Community 933 - "SimulateFormVm"
+Cohesion: 0.13
+Nodes (15): SimulateFormVm, ActionName, AllPermissionNames, AllUsers, ResourceId, ResourceName, Result, UserId (+7 more)
+
 ### Community 934 - "ConditionReadingImportBatchSummaryDto"
-Cohesion: 0.06
-Nodes (37): ConditionReadingImportBatchDto, Rows, ConditionReadingImportBatchSummaryDto, ConditionReadingImportBatchId, ConflictCount, DuplicateCount, FileName, ImportDate (+29 more)
+Cohesion: 0.05
+Nodes (43): ConditionReadingImportBatchDto, Rows, ConditionReadingImportBatchSummaryDto, ConditionReadingImportBatchId, ConflictCount, DuplicateCount, FileName, ImportDate (+35 more)
 
-### Community 935 - "ValueKind"
-Cohesion: 0.29
-Nodes (6): ValueKind, Auto, Date, DateTime, Number, Text
-
-### Community 937 - "AdminRecoveryCode"
-Cohesion: 0.14
-Nodes (10): AdminRecoveryCode, AdminRecoveryCodeId, BatchId, CodeHash, CreatedAtUtc, RevokedAtUtc, Salt, UsedAtUtc (+2 more)
+### Community 937 - "pems-definition-client.test.js"
+Cohesion: 0.18
+Nodes (6): assert, fs, path, setup(), source, vm
 
 ### Community 938 - "PemsProgress.razor"
 Cohesion: 0.29
@@ -4303,8 +4380,8 @@ Cohesion: 0.11
 Nodes (17): WorkOrderDashboardDto, CompletedCount, CriticalOpenCount, InProgressCount, OpenCount, WorkOrderListDto, AssignedEmployeeName, AssignedTeamName (+9 more)
 
 ### Community 940 - "MrsImportService"
-Cohesion: 0.09
-Nodes (8): Skipped, Count, Committed, IMrsImportService, MrsImportRowMetadata, MrsImportService, MrsImportCommitConcurrencyTests, MrsImportDescriptionLengthRealSqlTests
+Cohesion: 0.12
+Nodes (7): Skipped, Count, Committed, MrsImportRowMetadata, MrsImportService, MrsImportCommitConcurrencyTests, MrsImportDescriptionLengthRealSqlTests
 
 ### Community 941 - "EquipmentDto"
 Cohesion: 0.06
@@ -4314,17 +4391,25 @@ Nodes (34): EquipmentDto, Area, CalibrationStatus, ChildEquipmentCount, ChildEqu
 Cohesion: 0.04
 Nodes (47): AppliedPackage, AppliedAtUtc, AppliedBy, AppliedPackageId, BackupPoint, Kind, PackageHash, Succeeded (+39 more)
 
-### Community 944 - "PackageAction"
-Cohesion: 0.33
-Nodes (6): PackageAction, Feed, Install, Refeed, Refused, Update
-
 ### Community 945 - "OrgSeed.ChainAsync"
-Cohesion: 0.12
-Nodes (7): Row, Emp, OrganizationImportService, Row, NoActions, OrganizationHierarchyTests, OrgSeed
+Cohesion: 0.19
+Nodes (3): NoActions, OrganizationHierarchyTests, OrgSeed
 
-### Community 953 - "LoginViewModel"
-Cohesion: 0.33
-Nodes (5): LoginViewModel, Password, RememberMe, ReturnUrl, UserName
+### Community 946 - "LetterTimelineEventDto"
+Cohesion: 0.20
+Nodes (8): LetterTimelineEventDto, ActorEmployeeId, ActorName, Color, Description, EventDate, EventType, Icon
+
+### Community 951 - "ClassificationClosureTests"
+Cohesion: 0.47
+Nodes (3): ClassificationClosureTests, TablePath, Found
+
+### Community 953 - "VendorTokenStatus"
+Cohesion: 0.22
+Nodes (9): VendorTokenStatus, BadSignature, Disabled, Expired, LifetimeTooLong, Malformed, NotYetValid, Valid (+1 more)
+
+### Community 954 - "EngineeringWorkflowTestBase"
+Cohesion: 0.29
+Nodes (6): EngineeringWorkflowTestBase, DisciplineElec, DisciplineMech, Letters, TestProject, WorkflowService
 
 ### Community 955 - "MDRImportRowPayload"
 Cohesion: 0.10
@@ -4334,17 +4419,25 @@ Nodes (20): MDRImportRowPayload, Area, DisciplineCodeRaw, DocumentNumber, Docume
 Cohesion: 0.27
 Nodes (4): Env, Db, Svc, StockRowIntegrityTests
 
-### Community 957 - "AccountRecovery/Index.cshtml"
-Cohesion: 0.50
-Nodes (3): Microsoft.Extensions.Localization, PEMS.Web.Resources, SharedResource
+### Community 957 - "RelatedTransmittalDto"
+Cohesion: 0.22
+Nodes (8): RelatedTransmittalDto, Purpose, RevisionNoAtTransmittal, SentDate, Status, TransmittalDate, TransmittalId, TransmittalNo
 
-### Community 958 - "_AuthLayout.cshtml"
-Cohesion: 0.50
-Nodes (3): PEMS.Web.Resources, SharedResource, System.Globalization
+### Community 958 - "NavigationVisibilityUserVm"
+Cohesion: 0.29
+Nodes (6): NavigationVisibilityUserVm, AllUsers, RoleNames, SelectedUserId, Tree, Id
+
+### Community 959 - "TransmittalRecipientDto"
+Cohesion: 0.22
+Nodes (9): TransmittalRecipientDto, AcknowledgedAt, AcknowledgedByName, AcknowledgementNote, Name, Organization, RecipientType, ResponseRequired (+1 more)
 
 ### Community 960 - "IrnReceipt"
-Cohesion: 0.06
-Nodes (30): Warehouse, IrnReceipt, CreatedDate, IrnNumber, IrnReceiptId, IsActive, Lines, MrsImportBatchId (+22 more)
+Cohesion: 0.10
+Nodes (17): IrnReceipt, CreatedDate, IrnNumber, IrnReceiptId, IsActive, Lines, MrsImportBatchId, Notes (+9 more)
+
+### Community 961 - "AccessSimulationRowDto"
+Cohesion: 0.22
+Nodes (9): AccessSimulationRowDto, ActionName, Allowed, Detail, MatchedRoleName, MatchedScopeType, MatchedScopeValue, ResourceName (+1 more)
 
 ### Community 964 - "NumberingService"
 Cohesion: 0.17
@@ -4358,29 +4451,41 @@ Nodes (9): PemsTableBodyTagHelper, PemsTableCaptionTagHelper, PemsTableCellTagHe
 Cohesion: 0.33
 Nodes (12): allowed(), boot(), fmt(), init(), drop(), problems(), render(), replace() (+4 more)
 
+### Community 970 - "RecordHeroAction"
+Cohesion: 0.33
+Nodes (6): RecordHeroAction, Href, Icon, Label, Modal, Primary
+
 ### Community 972 - "JobPlanListDto"
 Cohesion: 0.17
 Nodes (12): JobPlanListDto, EquipmentClassId, EquipmentClassName, EstimatedDurationHours, IsActive, JobPlanId, JobPlanNumber, LOTORequired (+4 more)
 
 ### Community 973 - "ProductionRun"
-Cohesion: 0.03
-Nodes (72): ProductionOrder, ProductionWorkCenter, ProductionEvent, Details, Employee, EmployeeId, EventDate, EventType (+64 more)
+Cohesion: 0.02
+Nodes (114): ProductionBatch, ProductionBatch, BatchNumber, ConsumedAsSourceIn, CreatedDate, MaterialItem, MaterialItemId, Notes (+106 more)
 
 ### Community 975 - "notifications-hub.js"
 Cohesion: 0.60
 Nodes (4): post(), refreshCount(), setBadge(), token()
 
-### Community 981 - "PermitExecutionRequirement"
-Cohesion: 0.15
-Nodes (8): PermitExecutionRequirement, CreatedDate, IsActive, PermitExecutionRequirementId, PermitType, RequireIsolationVerified, RequireValidGasTest, ExecutionGateSeeder
+### Community 979 - "NavigationVisibilityRowDescription"
+Cohesion: 0.22
+Nodes (8): NavigationVisibilityRowDescription, DefaultSource, DefaultVisible, EffectiveVisible, HasOverride, ItemKey, ModuleKey, OverrideVisible
 
 ### Community 985 - "MaintenanceStrategyAssignment"
 Cohesion: 0.11
 Nodes (18): MaintenanceStrategyAssignment, AssignedByEmployeeId, AssignedDate, CreatedDate, Equipment, EquipmentId, IsActive, MaintenanceStrategy (+10 more)
 
+### Community 986 - "ResolveResult"
+Cohesion: 0.25
+Nodes (8): ResolveResult, DuplicateOfId, EquipmentId, IncludeInCommit, Message, Status, ValidationStatus, WorkOrderId
+
+### Community 987 - "BarcodePanelViewModel"
+Cohesion: 0.40
+Nodes (5): BarcodePanelViewModel, ActiveBarcode, CanManage, TargetId, TargetType
+
 ### Community 990 - "PasswordHistoryTests.Create"
-Cohesion: 0.15
-Nodes (8): Keys, PasswordHistoryTests, World, Ctx, Users, PasswordHistoryBypass, IsActive, Scope
+Cohesion: 0.21
+Nodes (5): Keys, PasswordHistoryTests, World, Ctx, Users
 
 ### Community 992 - "LoadTestSeed.csproj"
 Cohesion: 0.22
@@ -4390,57 +4495,89 @@ Nodes (7): net10.0, Microsoft.NET.Sdk, net10.0, Microsoft.AspNetCore.DataProtect
 Cohesion: 0.14
 Nodes (17): LateApexEarlySpeed.Json.Schema (4.2.2), Microsoft.AspNetCore.TestHost (10.0.10), PEMS.UI.Abstractions, net10.0, Microsoft.NET.Sdk, PEMS.UI, net10.0, Microsoft.NET.Sdk.Razor (+9 more)
 
+### Community 994 - "ProtectedActionOutcome"
+Cohesion: 0.50
+Nodes (4): ProtectedActionOutcome, Allowed, Denied, DeniedBySoD
+
+### Community 995 - "ContentCard"
+Cohesion: 0.25
+Nodes (8): ContentCard, Icon, Links, Text, Title, ContentLink, Href, Label
+
 ### Community 996 - "DashboardEngineeringDto"
-Cohesion: 0.03
-Nodes (64): DashboardBucketDto, Key, Value, DashboardCompletenessDto, WithClientResponsePercent, WithDisciplinePercent, WithIssuedRevisionPercent, WithPlannedDatePercent (+56 more)
+Cohesion: 0.04
+Nodes (59): DashboardBucketDto, Key, Value, DashboardCompletenessDto, WithClientResponsePercent, WithDisciplinePercent, WithIssuedRevisionPercent, WithPlannedDatePercent (+51 more)
+
+### Community 998 - "ShiftHandoverStatusHistoryDto"
+Cohesion: 0.29
+Nodes (6): ShiftHandoverStatusHistoryDto, ChangedByName, ChangedDate, FromStatus, Reason, ToStatus
+
+### Community 999 - "NumberingPreviewRowDto"
+Cohesion: 0.29
+Nodes (7): NumberingPreviewRowDto, Calendar, DocumentType, Error, PadWidth, Pattern, ResetPeriod
 
 ### Community 1000 - "IPemsLocale"
-Cohesion: 0.14
-Nodes (7): IPemsLocale, Culture, DefaultLanguage, IsRightToLeft, PEMS.UI.Abstractions.PaginationView, PEMS.UI.Rendering.PemsTableModel, PEMS.UI.Abstractions.PageHeaderModel
+Cohesion: 0.05
+Nodes (28): DateTime, Action, IPemsLocale, Culture, DefaultLanguage, IsRightToLeft, PEMS.UI.Abstractions.PaginationView, ValueKind (+20 more)
 
 ### Community 1001 - "AdminResetResult"
-Cohesion: 0.08
-Nodes (17): AdminAccountRules, AdminResetResult, ExpiresAtUtc, Status, Succeeded, TargetUserName, TemporaryPassword, AdminResetStatus (+9 more)
+Cohesion: 0.07
+Nodes (18): AdminAccountRules, AdminResetResult, ExpiresAtUtc, Status, Succeeded, TargetUserName, TemporaryPassword, AdminResetStatus (+10 more)
 
 ### Community 1003 - "PEMS.WorkflowPlatform"
 Cohesion: 0.40
 Nodes (4): Microsoft.EntityFrameworkCore.Relational (10.0.10), net10.0, Microsoft.EntityFrameworkCore (10.0.10), Microsoft.NET.Sdk
 
-### Community 1006 - "FakePermissionService"
-Cohesion: 0.04
-Nodes (45): GlobalSearchGroupDto, EntityType, Items, TotalCount, GlobalSearchResponseDto, EntityType, HasMore, Items (+37 more)
+### Community 1004 - "DashboardDefinitionsTests.Rejected_returned_with_comments_and_pending_are_disjoint_and_defined_once"
+Cohesion: 0.33
+Nodes (3): DashboardDefinitionsTests, DisciplinePerformanceRow, ApprovedPercent
 
-### Community 1010 - "LetterUserState"
-Cohesion: 0.13
-Nodes (13): LetterUserState, ApplicationUserId, ArchivedDate, IsArchived, IsPurged, IsTrashed, Letter, LetterId (+5 more)
+### Community 1005 - "OrgChartOptions"
+Cohesion: 0.29
+Nodes (7): OrgChartOptions, BackUrl, DetailsUrl, DisciplinesUrl, Id, Texts, TreeUrl
 
-### Community 1011 - "PartCatalogueAdminOperations"
-Cohesion: 0.07
-Nodes (17): IPartCatalogueSettingsService, PartCatalogueSettingsDto, IsPersisted, ModifiedBy, ModifiedDate, PartNoFormat, PartNoGenerationMethod, RowVersion (+9 more)
+### Community 1006 - "CommandPaletteAccessTests"
+Cohesion: 0.08
+Nodes (17): GlobalSearchService, CommandPaletteAccessTests, KeyLocalizer, SpyProvider, Access, Calls, DisplayName, EntityType (+9 more)
+
+### Community 1009 - "PasswordHistoryBypass"
+Cohesion: 0.38
+Nodes (3): PasswordHistoryBypass, IsActive, Scope
+
+### Community 1011 - "PcMessages.FormatAll"
+Cohesion: 0.16
+Nodes (3): KeyLocalizer, PcMessages, SharedResource
 
 ### Community 1012 - "PemsDataTable.razor"
 Cohesion: 0.05
 Nodes (31): CellNode, Tone, BadgeOptions, Attributes, CssClass, Label, Skin, Tone (+23 more)
 
-### Community 1013 - "BatchInventoryBalanceRowDto"
-Cohesion: 0.12
-Nodes (13): BatchInventoryBalanceRowDto, Balance, BatchNumber, MaterialCode, MaterialItemId, ProductionBatchId, QualityStatus, StorageLocationCode (+5 more)
+### Community 1013 - "ShiftHandoverItemDto"
+Cohesion: 0.33
+Nodes (5): ShiftHandoverItemDto, Description, ItemType, ReferenceId, ReferenceType
 
-### Community 1018 - "DashboardProcurementDto"
-Cohesion: 0.13
-Nodes (15): DashboardCurrencyValueDto, Count, Currency, Value, DashboardProcurementDto, Bids, Contracts, MaterialRequisitions (+7 more)
+### Community 1014 - "TransmittalDto.cs"
+Cohesion: 0.33
+Nodes (5): TransmittalRecipientInput, Name, Organization, RecipientType, ResponseRequired
+
+### Community 1015 - "SealStatus"
+Cohesion: 0.33
+Nodes (6): SealStatus, Invalid, NoSeal, Ok, Repaired, RestoreSuspected
 
 ### Community 1019 - "HelpVisualAdminEditDto"
 Cohesion: 0.09
 Nodes (18): HelpVisualAdminEditDto, AccessibilityDescriptionEn, AccessibilityDescriptionFa, CaptionEn, CaptionFa, DisplayOrder, HelpArticleId, HelpVisualId (+10 more)
+
+### Community 1020 - "MatrixTexts"
+Cohesion: 0.33
+Nodes (6): MatrixTexts, Corner, Empty, Error, Saved, Saving
 
 ### Community 1021 - "pems-form-rules.js"
 Cohesion: 0.33
 Nodes (10): boot(), compile(), init(), apply(), controls(), holds(), ADR-0015, number() (+2 more)
 
 ### Community 1022 - "PaginationModel"
-Cohesion: 0.18
-Nodes (9): PaginationModel, AllowedPageSizes, BaseUrl, ExistingQueryString, GridKey, Page, PageSize, TotalCount (+1 more)
+Cohesion: 0.10
+Nodes (19): PaginationModel, AllowedPageSizes, BaseUrl, ExistingQueryString, GridKey, Page, PageSize, TotalCount (+11 more)
 
 ### Community 1024 - "Definition"
 Cohesion: 0.11
@@ -4450,13 +4587,17 @@ Nodes (16): Definition, AppKey, CreatedAtUtc, CreatedBy, DefinitionId, Descripti
 Cohesion: 0.20
 Nodes (9): EquipmentCriticalityListDto, CriticalityClass, EnvironmentImpact, EquipmentCriticalityId, EquipmentId, EquipmentTagNumber, ProductionImpact, RiskLevel (+1 more)
 
-### Community 1027 - "EffectivePermissionRowDto"
-Cohesion: 0.07
-Nodes (26): AccessSimulationRowDto, ActionName, Allowed, Detail, MatchedRoleName, MatchedScopeType, MatchedScopeValue, ResourceName (+18 more)
+### Community 1026 - "LetterheadSettings"
+Cohesion: 0.33
+Nodes (5): LetterheadSettings, Address, CompanyName, Phone, Website
+
+### Community 1027 - "TenderOperations"
+Cohesion: 0.06
+Nodes (11): IPurchaseOrderOperations, PurchaseOrderDetailRow, PurchaseOrderLineRow, PurchaseOrderReceivingRow, PurchaseOrderRow, IPurchaseOrderService, ITenderOperations, TenderRow (+3 more)
 
 ### Community 1029 - "PemsDbContextFactory.CreateSqlServerOrThrow"
-Cohesion: 0.07
-Nodes (10): Discipline, Project, GlobalGridHardeningWaveC1LiveDbTests, JobPlanGridLiveDbTests, AuditTemporaryKeySqlTests, DocumentNumberUniquenessTests, TechnicalQueryAndMOCPagedListTests, RcmRealSqlTests (+2 more)
+Cohesion: 0.08
+Nodes (8): GlobalGridHardeningWaveC1LiveDbTests, JobPlanGridLiveDbTests, AuditTemporaryKeySqlTests, DocumentNumberUniquenessTests, RcmRealSqlTests, PemsDbContextFactory, ConnectionString, RegressionBaselineData
 
 ### Community 1033 - "ConditionMonitoringPointDto"
 Cohesion: 0.11
@@ -4464,7 +4605,7 @@ Nodes (16): ElectricalEquipment, CreatedDate, Description, ElectricalEquipmentId
 
 ### Community 1035 - "EngineeringDocumentDto"
 Cohesion: 0.04
-Nodes (46): EngineeringDocumentDto, ActualDate, ApprovedBy, ApprovedBySignaturePath, ApprovedDate, Area, Attachments, CheckedBy (+38 more)
+Nodes (44): EngineeringDocumentDto, ActualDate, ApprovedBy, ApprovedBySignaturePath, ApprovedDate, Area, Attachments, CheckedBy (+36 more)
 
 ### Community 1037 - "create"
 Cohesion: 0.31
@@ -4474,29 +4615,25 @@ Nodes (7): create(), autosave(), call(), emit(), mapProblem(), newKey(), token()
 Cohesion: 0.29
 Nodes (6): boot(), init(), move(), pos(), start(), token()
 
-### Community 1041 - "AdminAccountServiceTests"
-Cohesion: 0.07
-Nodes (22): Env, Ctx, Roles, Sp, Users, AdminAccountServiceTests, Env, Admins (+14 more)
+### Community 1039 - "Login.cshtml"
+Cohesion: 0.40
+Nodes (4): Microsoft.Extensions.Localization, PEMS.Web.Resources, SharedResource, System.Globalization
 
 ### Community 1042 - "JobPlanFormRowDto"
 Cohesion: 0.22
 Nodes (9): JobPlanFormRowDto, EquipmentClassId, EstimatedDurationHours, JobPlanId, LotoRequired, PermitRequired, SafetyRequirements, Scope (+1 more)
 
+### Community 1043 - "EquipmentLookupEntry"
+Cohesion: 0.50
+Nodes (4): EquipmentLookupEntry, Description, EquipmentId, FunctionalLocationId
+
 ### Community 1044 - "ResourceHeaderViewModel"
 Cohesion: 0.14
 Nodes (16): ResourceHeaderBadge, Text, Tone, ResourceHeaderTone, Danger, Info, Neutral, Success (+8 more)
 
-### Community 1045 - "EmailOptions"
-Cohesion: 0.12
-Nodes (13): EmailOptions, Enabled, FromAddress, FromName, Host, IsUsable, Password, Port (+5 more)
-
-### Community 1046 - "PEMSDbContext.SaveChanges"
-Cohesion: 0.11
-Nodes (4): PendingAudit, ContractOperationAuthorizationTests, AssetServiceGridTests, RegressionBaselineData
-
 ### Community 1048 - "RawRow"
-Cohesion: 0.09
-Nodes (21): RawRow, DateRaw, EquipmentTagRaw, NotesRaw, ParsedDate, PointTagRaw, SourceRaw, SourceRowNumber (+13 more)
+Cohesion: 0.17
+Nodes (12): RawRow, ActionTakenRaw, CostRaw, DateRaw, DescriptionRaw, DurationHoursRaw, FindingRaw, ParsedDate (+4 more)
 
 ### Community 1054 - "pems-org-chart-logic.js"
 Cohesion: 0.36
@@ -4506,17 +4643,13 @@ Nodes (8): filterOptions(), filterTree(), normalize(), pruneGroup(), pruneTeam()
 Cohesion: 0.14
 Nodes (3): Id, IWebAuthnService, WebAuthnController
 
-### Community 1059 - "AiInsightsOperations"
-Cohesion: 0.23
-Nodes (5): AiDelayGroupRow, AiDelaySummaryRow, AiNcrPatternRow, IAiInsightsOperations, AiInsightsOperations
-
 ### Community 1062 - "WorkOrderPagesOperations"
-Cohesion: 0.04
-Nodes (22): IMocOperations, MocAttachmentRow, MocCountRow, MocHeadRow, MocRow, ITechnicalQueryOperations, TechnicalQueryAttachmentRow, TechnicalQueryCountRow (+14 more)
+Cohesion: 0.09
+Nodes (9): IWorkOrderPagesOperations, WorkOrderCalendarRow, WorkOrderChoice, WorkOrderCountsRow, WorkOrderCreateAnswer, WorkOrderListRow, WorkOrderUnscheduledRow, WorkOrderPagesOperations (+1 more)
 
 ### Community 1063 - "WoPhase"
-Cohesion: 0.11
-Nodes (14): WoPhase, Cancelled, Closed, Completion, Created, Execution, FinalApproval, OnHold (+6 more)
+Cohesion: 0.13
+Nodes (15): WoPhase, Cancelled, Closed, Completion, Created, Execution, FinalApproval, OnHold (+7 more)
 
 ### Community 1066 - "ImportCenterNavigationTests"
 Cohesion: 0.09
@@ -4542,10 +4675,6 @@ Nodes (14): LetterRecipient, CreatedDate, Department, DepartmentId, Employee, Em
 Cohesion: 0.05
 Nodes (8): SkillsAndRequiredSkills, PermitAuthenticationAuthorityCompetency, AddTransmittalNumberingSupport, AddAccessControlCoreModel, AddContractApprovalMatrix, Phase1_MechanicalPassport_CM_EvaluationProfile_Finding, TaskManagerCore, IncomingCorrespondenceRegistry
 
-### Community 1081 - "ConditionReadingImportService"
-Cohesion: 0.14
-Nodes (5): ConditionReadingImportService, PointLookupEntry, PointId, VariableType, ConditionReadingImportServiceTests
-
 ### Community 1084 - "ResolveResult"
 Cohesion: 0.29
 Nodes (7): ResolveResult, DuplicateOfId, IncludeInCommit, Message, PointId, Status, ValidationStatus
@@ -4554,9 +4683,9 @@ Nodes (7): ResolveResult, DuplicateOfId, IncludeInCommit, Message, PointId, Stat
 Cohesion: 0.12
 Nodes (15): RotatingEquipment, BearingType, CreatedDate, Description, DriverType, EquipmentType, FlowRate, Head (+7 more)
 
-### Community 1089 - "WorkflowVersionValidator"
-Cohesion: 0.06
-Nodes (22): NcrApprovalWorkflowSeeder, Perm, WorkOrderWorkflow, WorkOrderWorkflowStructureTests, WorkflowLegacyCompatibilityTests, IWorkflowActionRegistry, WorkflowActionDescriptor, WorkflowActionKind (+14 more)
+### Community 1089 - "WorkflowActionRegistry"
+Cohesion: 0.17
+Nodes (8): Perm, WorkOrderWorkflow, IWorkflowActionRegistry, WorkflowActionDescriptor, WorkflowActionKind, Outcome, SideEffect, WorkflowActionRegistry
 
 ### Community 1092 - "TableExtractionBatch"
 Cohesion: 0.12
@@ -4567,8 +4696,12 @@ Cohesion: 0.07
 Nodes (42): ChartLoadingLabelProps, Grid(), GridProps, hideEdgeTicks(), resolveRowTickValues(), LINE_LOADING_LOOP_PAUSE_MS, LINE_LOADING_PULSE_CYCLE_S, LINE_LOADING_PULSE_EASE (+34 more)
 
 ### Community 1099 - "CriticalityAssessmentDetailDto"
-Cohesion: 0.05
-Nodes (41): CriticalityAssessmentDetailDto, ApprovedAt, ApprovedBy, AssessmentDate, CalculatedMaxScore, CriticalityAssessmentId, EnvironmentScore, EquipmentClassName (+33 more)
+Cohesion: 0.07
+Nodes (30): CriticalityAssessmentDetailDto, ApprovedAt, ApprovedBy, AssessmentDate, CalculatedMaxScore, CriticalityAssessmentId, EnvironmentScore, EquipmentClassName (+22 more)
+
+### Community 1109 - "ExecutiveDashboardServiceTests"
+Cohesion: 0.27
+Nodes (4): IVDRReportService, VDRReportService, ExecutiveDashboardServiceTests, ThrowingVdr
 
 ### Community 1133 - "microsoft_entityframeworkcore_migrations"
 Cohesion: 0.07
@@ -4579,8 +4712,8 @@ Cohesion: 0.04
 Nodes (43): Instrument, Accuracy, AlarmSetpoint, BarrierRelay, CableNumber, CalibrationInterval, Communication, CreatedDate (+35 more)
 
 ### Community 1138 - "PemsTreeItemTagHelper"
-Cohesion: 0.09
-Nodes (18): PemsTreeContext, ToggleLabel, PemsTreeItemContext, HasChildren, LabelHtml, PemsTreeItemTagHelper, Count, Current (+10 more)
+Cohesion: 0.10
+Nodes (16): PemsTreeItemContext, HasChildren, LabelHtml, PemsTreeItemTagHelper, Count, Current, Expanded, Href (+8 more)
 
 ### Community 1144 - "InstrumentListDto"
 Cohesion: 0.08
@@ -4594,10 +4727,6 @@ Nodes (6): FakeFiles, Deleted, FailOnCall, Saved, IncomingCorrespondenceServiceT
 Cohesion: 0.12
 Nodes (15): MaintenanceHistory, ActionTaken, Cost, CreatedDate, Description, DurationHours, Equipment, EquipmentId (+7 more)
 
-### Community 1154 - "GateHost"
-Cohesion: 0.14
-Nodes (6): Counters, GateHost, Client, Ctx, ServiceCalls, QueryCounter
-
 ### Community 1155 - "SupportedReleases"
 Cohesion: 0.17
 Nodes (3): MigrationCompatibilityRulesTests, Release, SupportedReleases
@@ -4607,12 +4736,12 @@ Cohesion: 0.22
 Nodes (17): RFC-9457, antiforgery(), area(), copy(), done(), isUnsafe(), json(), messageFor() (+9 more)
 
 ### Community 1159 - "Task"
-Cohesion: 0.07
-Nodes (28): CommodityGroupResponsible, CommodityGroup, CommodityGroupId, CommodityGroupResponsibleId, CreatedDate, EmployeeId, IsActive, Notes (+20 more)
+Cohesion: 0.04
+Nodes (60): ActorResponsibilityKinds, ActorResponsibilityScopes, ActorSelectionStrategies, CommodityGroupResponsible, CommodityGroup, CommodityGroupId, CommodityGroupResponsibleId, CreatedDate (+52 more)
 
-### Community 1163 - "ApiConformanceTests"
-Cohesion: 0.22
-Nodes (3): ApiConformanceTests, Operation, Url
+### Community 1163 - "GateHost"
+Cohesion: 0.06
+Nodes (14): ApiConformanceHost, Client, Disciplines, Permissions, ApiConformanceTests, Operation, Url, ActionProbe (+6 more)
 
 ### Community 1167 - "rest_inventory.py"
 Cohesion: 0.28
@@ -4635,8 +4764,8 @@ Cohesion: 0.09
 Nodes (9): PEMS.Persistence.Migrations, Scrum547IrnDefaultGrants, Scrum559VdrHoldGrants, Scrum591DefinitionGrants, Scrum807PackagesAndViews, Scrum803ReferenceDataRowStates, Scrum806DefinitionGrantSummaryView, AddProductionRecipesAndBomItems (+1 more)
 
 ### Community 1203 - "EnvironmentFilesTests"
-Cohesion: 0.08
-Nodes (6): PEMSDbContextFactory, EnvFiles, EnvFileSet, WorkOrderPostClosureReportSqlTests, EnvironmentFilesTests, PemsConfigurationExtensions
+Cohesion: 0.12
+Nodes (4): PEMSDbContextFactory, EnvFiles, EnvFileSet, EnvironmentFilesTests
 
 ### Community 1213 - "pems-mask.js"
 Cohesion: 0.60
@@ -4654,13 +4783,9 @@ Nodes (4): DynamicSidebarAvailability, IsEnabled, IDynamicSidebarAvailability, I
 Cohesion: 0.12
 Nodes (15): DocumentWorkflowHistoryItemDto, ActionDate, ActionType, ActorName, Comment, Decision, FromStageName, ToStageName (+7 more)
 
-### Community 1223 - "BidEvaluation"
-Cohesion: 0.14
-Nodes (13): BidEvaluation, Bid, BidEvaluationId, BidId, Comment, Decision, DisciplineRole, EvaluationDate (+5 more)
-
-### Community 1224 - "AssetPagesOperations"
-Cohesion: 0.13
-Nodes (11): AssetFailureRow, AssetHeadRow, AssetInspectionRow, AssetListRow, AssetWorkOrderRow, IAssetPagesOperations, LocationRow, PickerOption (+3 more)
+### Community 1224 - "FunctionalLocationService"
+Cohesion: 0.03
+Nodes (43): FunctionalLocationListDto, Area, AssetCount, Code, EquipmentCount, FunctionalLocationId, IsActive, Name (+35 more)
 
 ### Community 1226 - "MrsImportBatch"
 Cohesion: 0.13
@@ -4691,8 +4816,8 @@ Cohesion: 0.14
 Nodes (12): Instrument, ControlLoop, ControllerSystem, ControllerType, CreatedDate, Description, Instrument, InstrumentId (+4 more)
 
 ### Community 1261 - "EquipmentReliabilityDto"
-Cohesion: 0.06
-Nodes (33): EquipmentReliabilityDto, AvailabilityPercent, EquipmentId, EquipmentType, FailureCount, FailureHistory, FirstFailureDate, LastFailureDate (+25 more)
+Cohesion: 0.07
+Nodes (29): EquipmentReliabilityDto, AvailabilityPercent, EquipmentId, EquipmentType, FailureCount, FailureHistory, FirstFailureDate, LastFailureDate (+21 more)
 
 ### Community 1263 - "pems-org-position-chart.js"
 Cohesion: 0.20
@@ -4702,33 +4827,21 @@ Nodes (10): build(), hideState(), nodeHtml(), select(), showDetails(), row(), sh
 Cohesion: 0.60
 Nodes (3): attach(), scan(), token()
 
-### Community 1270 - "PEMS.Web.Services"
-Cohesion: 0.02
-Nodes (17): PEMS.Tests.Search, PEMS.Web.Services, PEMS.Web.Navigation, PEMS.Web.Helpers, PEMS.Web.Security, PEMS.Web.Areas.Warehouse.Models, PEMS.Web.Localization, ExcelExportHelper (+9 more)
-
-### Community 1278 - "BulkAssignViewModel"
-Cohesion: 0.17
-Nodes (10): PEMS.Web.ViewModels, PaginationViewModel, BulkAssignViewModel, Candidates, StrategyId, UsableStrategies, LookupItem, Code (+2 more)
-
 ### Community 1282 - "init"
 Cohesion: 0.31
 Nodes (4): init(), note(), render(), tpl()
 
 ### Community 1292 - "LetterDto"
 Cohesion: 0.03
-Nodes (68): LetterDto, ApprovalRequired, ApprovedByName, ApprovedDate, ArchivedDate, AttachmentsCount, Category, ClosedDate (+60 more)
+Nodes (63): LetterDto, ApprovalRequired, ApprovedByName, ApprovedDate, ArchivedDate, AttachmentsCount, Category, ClosedDate (+55 more)
 
 ### Community 1295 - "IPemsLocale"
 Cohesion: 0.02
-Nodes (56): ContentBlock, Join, Join, Config, Join, System.Text.Json, Comment, Join (+48 more)
+Nodes (57): ContentBlock, Join, Join, Config, Join, System.Text.Json, Comment, Join (+49 more)
 
 ### Community 1312 - "TemporaryPasswordGenerator.Generate"
 Cohesion: 0.29
 Nodes (3): PEMS.Shared.Security, TemporaryPasswordGenerator, TemporaryPasswordGeneratorTests
-
-### Community 1321 - "CauseEffect"
-Cohesion: 0.15
-Nodes (11): CauseEffect, ActionType, Alarm, AlarmId, Cause, CauseEffectId, CreatedDate, Description (+3 more)
 
 ### Community 1322 - "init"
 Cohesion: 0.21
@@ -4738,21 +4851,13 @@ Nodes (14): actionFor(), clampIndex(), init(), archiveRow(), checkbox(), clearSe
 Cohesion: 0.15
 Nodes (11): User, CreatedDate, Email, EmployeeNo, FirstName, IsActive, LastName, Mobile (+3 more)
 
-### Community 1329 - "ui:script-templates"
-Cohesion: 0.10
-Nodes (10): Microsoft.Extensions.Localization, PEMS.Web.Resources, SharedResource, System.Globalization, System.Globalization, Microsoft.Extensions.Localization, PEMS.Web.Resources, SharedResource (+2 more)
-
-### Community 1330 - "StatusPanelOptions"
-Cohesion: 0.15
-Nodes (13): StatusPanelOptions, BackLabel, CodeLabel, Fallback, HomeLabel, HomeUrl, RequestIdLabel, Variants (+5 more)
+### Community 1325 - "NumberingSchemeService"
+Cohesion: 0.11
+Nodes (9): Number, DocumentNumberField, INumberingSchemeService, DocumentTypes, NumberingSchemeInput, NumberingSchemeView, NumberingSchemeSeeder, NumberingSchemeService (+1 more)
 
 ### Community 1338 - "GridColumn"
 Cohesion: 0.13
 Nodes (15): GridColumn, Actions, Align, Filterable, Header, Hidden, Href, Icon (+7 more)
-
-### Community 1339 - "FilePreviewTexts"
-Cohesion: 0.15
-Nodes (12): FilePreviewTexts, Annotate, Cancel, Error, Loading, Next, Note, Page (+4 more)
 
 ### Community 1348 - "pems-rte.js"
 Cohesion: 0.22
@@ -4766,21 +4871,9 @@ Nodes (9): PEMS.Domain.Entities.Definitions, DefinitionOrigin, Customer, System,
 Cohesion: 0.17
 Nodes (10): TechnicalQueryListItemDto, DisciplineName, IsOverdue, Priority, QueryNumber, QueryType, RequiredResponseDate, Status (+2 more)
 
-### Community 1360 - "_HelpNodeTree.cshtml"
-Cohesion: 0.20
-Nodes (5): Link, Microsoft.Extensions.Localization, PEMS.Application.DTOs.HelpVisualRenderDto, PEMS.Web.Resources, SharedResource
-
 ### Community 1362 - "PemsTableViewComponent.cs"
-Cohesion: 0.22
-Nodes (4): PEMS.Web.ViewComponents, PemsTableViewComponent, DocumentNumberFieldModel, DocumentNumberFieldViewComponent
-
-### Community 1367 - "RelatedTransmittalDto"
-Cohesion: 0.22
-Nodes (8): RelatedTransmittalDto, Purpose, RevisionNoAtTransmittal, SentDate, Status, TransmittalDate, TransmittalId, TransmittalNo
-
-### Community 1368 - "TransmittalRecipientDto"
-Cohesion: 0.22
-Nodes (9): TransmittalRecipientDto, AcknowledgedAt, AcknowledgedByName, AcknowledgementNote, Name, Organization, RecipientType, ResponseRequired (+1 more)
+Cohesion: 0.25
+Nodes (3): PEMS.Web.ViewComponents, DocumentNumberFieldModel, DocumentNumberFieldViewComponent
 
 ### Community 1369 - "DefinitionReference"
 Cohesion: 0.25
@@ -4794,37 +4887,29 @@ Nodes (10): GridRowAction, Confirm, Icon, Key, Label, Method, ShowWhen, Tone (+2
 Cohesion: 0.29
 Nodes (5): DefinitionStamp, Kind, Value, DefinitionConfiguration, DefinitionStampConfiguration
 
-### Community 1380 - "PemsIconTagHelper.ProcessAsync"
-Cohesion: 0.18
-Nodes (6): IconOptions, Css, Name, PemsIconTagHelper, Css, Name
-
 ### Community 1385 - "StrategyDetailsViewModel"
 Cohesion: 0.25
 Nodes (7): StrategyDetailsViewModel, AssignReport, CanApprove, CanEdit, Errors, IsAuthorOrSubmitter, Strategy
 
-### Community 1387 - "GateHost.InitAsync"
-Cohesion: 0.08
-Nodes (13): MaterialInfo, StockRow, UsableStockService, WarehouseInfo, HeaderAuthHandler, HeaderAuthHandler, HttpContextCurrentUser, FullName (+5 more)
+### Community 1387 - "HttpContextCurrentUser"
+Cohesion: 0.16
+Nodes (10): GlobalSearchRow, IGlobalSearchOperations, HttpContextCurrentUser, FullName, IsAuthenticated, Roles, User, UserId (+2 more)
 
 ### Community 1389 - "DataGridOptions.cs"
-Cohesion: 0.29
+Cohesion: 0.33
 Nodes (6): GridKey, Action, Command, Href, Key, Label
 
-### Community 1398 - "TransmittalDto.cs"
-Cohesion: 0.33
-Nodes (5): TransmittalRecipientInput, Name, Organization, RecipientType, ResponseRequired
-
 ### Community 1404 - "RolePermission"
-Cohesion: 0.05
-Nodes (28): PermissionChangeReasons, PermissionToggleResult, Applied, PermissionName, Reason, RolePermissionChangeResult, AffectedRoles, AppliedCount (+20 more)
+Cohesion: 0.06
+Nodes (29): PermissionCellChange, Action, Enabled, ModuleName, PermissionMatrixEditResult, ConfiguredModules, Error, Modules (+21 more)
 
 ### Community 1407 - "init"
 Cohesion: 0.26
 Nodes (15): filterLocal(), format(), init(), addGroup(), close(), go(), loadActions(), open() (+7 more)
 
 ### Community 1411 - "OrganizationValidationService.ValidateAllAsync"
-Cohesion: 0.10
-Nodes (14): IOrganizationImportService, IOrganizationValidationService, OrganizationImportResult, AssignmentsCreated, AssignmentsUpdated, Committed, Errors, PositionsCreated (+6 more)
+Cohesion: 0.15
+Nodes (5): IOrganizationImportService, IOrganizationValidationService, OrganizationImportRowResult, OrganizationIssue, OrganizationIssueCodes
 
 ### Community 1417 - "pems-form-depends.js"
 Cohesion: 0.53
@@ -4841,10 +4926,6 @@ Nodes (12): focusItem(), group(), init(), remember(), initAll(), isOpen(), linkO
 ### Community 1473 - "DatabaseUpgradePathSqlTests.Database_of_a_supported_release_upgrades_to_the_fresh_install_schema_and_keeps_its_data"
 Cohesion: 0.12
 Nodes (6): DatabaseUpgradePathSqlTests, FreshInstall, Master, Name, Schema, ThrowawaySqlServer
-
-### Community 1477 - "ResolveResult"
-Cohesion: 0.25
-Nodes (8): ResolveResult, DuplicateOfId, EquipmentId, IncludeInCommit, Message, Status, ValidationStatus, WorkOrderId
 
 ### Community 1481 - "LicenseEventRecord"
 Cohesion: 0.11
@@ -4874,25 +4955,21 @@ Nodes (17): applyLocal(), applyNew(), debounce(), fire(), getJson(), initLookup(
 Cohesion: 0.14
 Nodes (14): FunctionalLocationImportRowDto, Action, Code, FunctionalLocationImportRowId, IncludeInCommit, IsUpdate, Name, ParentAreaName (+6 more)
 
-### Community 1529 - "BarcodeResolutionResultDto"
-Cohesion: 0.12
-Nodes (13): BarcodeResolutionResultDto, BarcodeIdentityId, ErrorCode, ErrorMessage, Status, Success, TargetType, BulkGenerateResultDto (+5 more)
-
 ### Community 1533 - "pems-jalali.js"
 Cohesion: 0.25
 Nodes (15): addDaysIso(), daysInMonth(), div(), formatIso(), formatJalali(), isLeap(), isoToJalali(), jalaliToIso() (+7 more)
 
 ### Community 1534 - "Fact"
-Cohesion: 0.02
-Nodes (23): MaintenanceTypeSeeder, EquipmentFunctionalLocationAssignmentControllerAuthorizationTests, HelpAdminAuthorizationTests, EnterpriseMaintenanceMasterDataTests, FunctionalLocationTreeNodesTests, DefinitionGuardTests, DefinitionKindHarnessTests, DefinitionStorageHealthTests (+15 more)
+Cohesion: 0.03
+Nodes (21): MaintenanceTypeSeeder, EquipmentFunctionalLocationAssignmentControllerAuthorizationTests, FunctionalLocationImportControllerAuthorizationTests, HelpAdminAuthorizationTests, Fixture, TeamObjectScopeAuthorizationTests, EnterpriseMaintenanceMasterDataTests, FunctionalLocationTreeNodesTests (+13 more)
 
 ### Community 1568 - "ThemeSystemTests"
 Cohesion: 0.06
 Nodes (9): SourceTree, GlobalPageHeaderTests, LanguagePurityTests, LocalizationKeyCoverageTests, NoBrowserPopupScriptTests, NoNativeDateTimeInputTests, SiteWideUiSystemTests, ThemeSystemTests (+1 more)
 
-### Community 1591 - "LetterComplianceReportDto"
-Cohesion: 0.09
-Nodes (21): ILetterComplianceService, LetterComplianceReportDto, ConfidentialityLevel, GeneratedAt, LetterId, LetterNumber, Rows, Status (+13 more)
+### Community 1591 - "LetterComplianceTests"
+Cohesion: 0.20
+Nodes (5): LetterViewer, LetterComplianceService, ExplodingScopeFactory, Created, LetterComplianceTests
 
 ### Community 1592 - "DatabaseUpdateRun"
 Cohesion: 0.12
@@ -4903,12 +4980,12 @@ Cohesion: 0.06
 Nodes (21): BkChartPagesTests, ChartComponentTests, BkChartSpec, AriaLabel, CenterLabel, Colors, Decimals, EmptyText (+13 more)
 
 ### Community 1604 - "CriticalityDashboardDto"
-Cohesion: 0.15
+Cohesion: 0.14
 Nodes (13): CriticalityDashboardDto, Approved, Assessed, Draft, FrameworkVersion, PublishedCriticalityA, PublishedCriticalityB, PublishedCriticalityC (+5 more)
 
-### Community 1648 - "EmployeeSkill"
+### Community 1648 - "CrewMember"
 Cohesion: 0.05
-Nodes (33): IEmployeeSkillService, EmployeeSkill, CertifiedDate, CreatedDate, Employee, EmployeeId, EmployeeSkillId, IsActive (+25 more)
+Nodes (33): Crew, Code, CreatedDate, IsActive, Members, Name, WorkOrderId, CrewMember (+25 more)
 
 ### Community 1660 - "pems-maintenance-calendar.js"
 Cohesion: 0.60
@@ -4931,16 +5008,16 @@ Cohesion: 0.50
 Nodes (3): net10.0, Tesseract (5.2.0), Microsoft.NET.Sdk
 
 ### Community 1824 - "CartableRulesTests"
-Cohesion: 0.05
-Nodes (21): LetterDelegationRules, LetterFolders, LetterHistoryFilter, LetterRoutingCondition, IsEmpty, LetterRoutingFacts, LetterRoutingRuleEvaluator, LetterUserSettingsRules (+13 more)
+Cohesion: 0.06
+Nodes (13): LetterDelegationRules, LetterFolders, LetterHistoryFilter, LetterRoutingCondition, IsEmpty, LetterRoutingFacts, LetterRoutingRuleEvaluator, LetterUserSettingsRules (+5 more)
 
 ### Community 1846 - "TenderApprovalSeparation"
 Cohesion: 0.29
 Nodes (6): TenderApprovalSeparation, Allowed, AllowedBySystemAdminExemption, DeniedCreator, DeniedUnverifiable, NotFound
 
 ### Community 1848 - "ApplicationUser"
-Cohesion: 0.03
-Nodes (31): PasswordHistoryEntry, PasswordHash, PasswordHistoryEntryId, ReplacedAtUtc, UserId, PasswordHistoryEntryConfiguration, ApplicationUser, CreatedDate (+23 more)
+Cohesion: 0.06
+Nodes (20): ApplicationUser, CreatedDate, DisciplineId, EmployeeId, FullName, IsActive, LastLoginDate, MfaEnrollmentRequired (+12 more)
 
 ### Community 1866 - "pems-list.js"
 Cohesion: 0.27
@@ -4955,16 +5032,12 @@ Cohesion: 0.20
 Nodes (8): Microsoft.Data.Sqlite (10.0.12), System.Management (10.0.12), net10.0, BouncyCastle.Cryptography (2.6.2), Microsoft.NET.Sdk, net10.0, BouncyCastle.Cryptography (2.6.2), Microsoft.NET.Sdk.Web
 
 ### Community 1887 - "ConditionMonitoringPointDto"
-Cohesion: 0.08
-Nodes (27): ConditionMonitoringFoundationStatusDto, FoundationStatus, LiveTelemetryStatus, MonitoringPointCount, ReadingCount, SupportedVariableTypes, ConditionMonitoringPassportSummaryDto, HasCbmStrategy (+19 more)
+Cohesion: 0.06
+Nodes (38): ConditionMonitoringPassportSummaryDto, HasCbmStrategy, NextDueDate, OpenFindingCount, PointCount, Points, ConditionMonitoringPointDto, AlarmThresholdHigh (+30 more)
 
 ### Community 1903 - "DefinitionVersion"
 Cohesion: 0.10
 Nodes (21): DefinitionVersion, ChangeSummary, ClonedFromVersionId, ContentHash, CreatedAtUtc, CreatedBy, Definition, DefinitionId (+13 more)
-
-### Community 1905 - "LetterReminderResult"
-Cohesion: 0.15
-Nodes (8): ILetterReminderService, LetterReminderResult, Failed, ReferralReminders, ResponseReminders, SkippedDuplicates, Total, LetterReminderService
 
 ### Community 1906 - "pems-confirm.js"
 Cohesion: 0.28
@@ -4975,7 +5048,7 @@ Cohesion: 0.08
 Nodes (10): Env, Actions, Db, Notes, Svc, FakeActions, Allowed, FakeAuthHook (+2 more)
 
 ### Community 1936 - "pems-overlay.js"
-Cohesion: 0.43
+Cohesion: 0.36
 Nodes (4): init(), initDialog(), initMenu(), initTabs()
 
 ### Community 2094 - "smoke-test.sh"
@@ -4991,24 +5064,24 @@ Cohesion: 0.67
 Nodes (3): field(), backup-database.sh script, SQLCMDPASSWORD
 
 ## Knowledge Gaps
-- **13697 isolated node(s):** `Id`, `Title`, `ActionKey`, `Permission`, `Columns` (+13692 more)
-  These have ≤1 connection - possible missing edges. (Counts symbols only; 17974 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **393 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **13702 isolated node(s):** `Bootstrap`, `Pems`, `Info`, `Success`, `Warning` (+13697 more)
+  These have ≤1 connection - possible missing edges. (Counts symbols only; 18007 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **397 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `List<` connect `List<` to `ContractCreationAtomicitySqlTests`, `HelpService`, `PcFormOperations`, `Task`, `ProductionOperations`, `DisciplineWorkspaceDto`, `FakeCurrentUserService`, `PublishedDefinition`, `WorkflowDesignerModel`, `LicenseStatus`, `EquipmentIdentityDto`, `WorkflowRuntimeViewModel`, `ActorResolutionResult`, `RcmRulesTests`, `EmployeeOperations`, `PermissionService`, `PcActor`, `FakeDisciplineService`, `BlockComponentsTests.Run`, `ConversationMessageDto`, `PcLookupItem`, `IncomingRegistrationInput`, `TransmittalDto`, `VDRItemDto`, `StrategyImportController`, `AIReliabilityInsightDto`, `FailureModeEditDto`, `ProjectIntelligenceModule`, `WorkRequestDetailDto`, `CartableServicesTests.List`, `TaskManagerDtos.cs`, `WorkflowRuntimeService.ExecuteActionAsync`, `IDefinitionAccess`, `FileActionsTests`, `UserForm`, `WorkOrderTaskOperations`, `RcmStrategyDtos.cs`, `ReliabilityIntelligenceService`, `AdminRecoveryCodeService.RedeemAsync`, `PartCatalogueListItemDto`, `LetterDelegationDto`, `FakeWorkflowRuntime`, `HelpStandardReferenceAdminEditDto`, `WarehouseIntakeServiceTests.NewAsync`, `WorkRequestWorkflowTests`, `ReportChoiceRow`, `LetterReferralDto`, `OrganizationPageService`, `CartableDtos.cs`, `TechnicalClassMatcherTests`, `GasTest`, `NavigationVisibilityRowDto`, `WorkflowStage`, `ManualContractCreationSqlTests`, `DocumentRegisterFilter`, `OllamaRequest`, `DisciplineSeeder.SeedAsync`, `OrganizationHierarchyService`, `RcmFmeaOperations`, `PartCatalogueFormDto`, `ProductionDowntimeServiceTests.SeedBaselineAsync`, `EquipmentClassCoverageDto`, `WorkflowDefinition`, `CancellationToken`, `DefinitionService`, `FMEAItemDto`, `StepActionsTests`, `MDRImportService`, `WorkOrderGovernanceTestBase`, `TrustedKeySet`, `VDRSubmissionDto`, `FailureMode`, `RamAnalysisDto`, `MaterialItemDetailDto`, `ShippedStage`, `ClassIntelligenceProfileDto`, `InstrumentOperations`, `JobPlanDetailDto`, `IsolationPointListDto`, `ExecutiveKpiDashboardDto`, `ProductionOrderDto`, `PermitDetailDto`, `PartCatalogueListItemDto`, `NotificationLifecycleTests`, `AssetDetailDto`, `MrsImportRowDto`, `UserAdminPageService`, `RoleCatalogSeeder.SeedAsync`, `ComponentManifestCatalog`, `IrnReceiptOperations`, `ThemeContrastTests`, `InspectionListItemDto`, `PartCatalogueReportService.GetReportAsync`, `LicenseManager`, `GasTestStatusHistory`, `IActionResult`, `RepresentativeDataFiller`, `LetterTemplateDto`, `SimopsService`, `DateTime`, `PartCatalogueDetailsDto`, `EquipmentIntelligenceProfileDto`, `MaintenanceEffectivenessDto`, `NetDemandScope`, `ContractService`, `MaterialStockService`, `PartCatalogueRulesAndRoutingTests`, `ReplenishmentRecommendationService`, `ExecutiveDashboardRequest`, `EquipmentMaintenanceIntelligenceDto`, `NetDemandServiceTests.NewAsync`, `FailureRecord`, `PcExistingPartHit`, `Ledger`, `PemsWorkflowReferenceCatalog`, `EngineeringDocumentRepository`, `TaskManagerService`, `EquipmentFunctionalLocationAssignmentBatchSummaryDto`, `VDRService`, `RcmReviewRecommendationDto`, `CorrespondenceReportDto`, `RelationshipExplorationDto`, `SimopsConflictListDto`, `Task`, `DashboardViewModel`, `DocumentIntelligenceDetailDto`, `TaskActor`, `CriticalityAssessmentOperations`, `OperationFile`, `WorkflowConditionEvaluator`, `WorkOrderDetailsOperations`, `RelationshipGapItemDto`, `MaterialStock`, `EngineeringReportDto`, `PredictiveMaintenanceModelDto`, `EngineeringDocumentService`, `ExpressionException`, `Employee`, `GlobalSearchResultItemDto`, `MDRImportBatchDto`, `PagedResult`, `MaintenanceKpiDto`, `LetterComposeInput`, `DynamicSidebarTests`, `DelayRootCauseAnalysisDto`, `ReplenishmentOperations`, `VDRReportDto`, `WorkflowManagementPageService`, `ManagerChainResult`, `SurfaceAndPackageTests`, `ShippedKinds.Build`, `LetterComposeFormOperations`, `LetterTestWorld.Services`, `TenderContractCreatorEventTests.AwardedAsync`, `GasTestListDto`, `FunctionalLocationService`, `WorkflowAdminActor`, `PurchaseOrderDto`, `AIReliabilityInsightDto`, `IncomingCorrespondenceService`, `PredictiveMaintenanceModelDto`, `EngDocDetailsOperations`, `HelpVisualDefinition`, `ConditionMonitoringService`, `NavigationMenuItemDto`, `IAccessControlService.AuthorizeForRolesAsync`, `MaintenanceHistoryImportService`, `PartCatalogueDtos.cs`, `ExtractedTableRow`, `NetDemandIncomingSupplyTests.RunAsync`, `FakeSignals`, `VDRDashboardDto`, `CrewOperations`, `RcmFmeaTests.SeedFullBaselineAsync`, `OrganizationImportPageService`, `WorkOrderCalendarItemDto`, `LetterPagesOperations`, `StorageProviderDto`, `CartableReportDto`, `LetterPhase3Tests`, `DisciplineWorkspaceOperations`, `PcReportActivityRow`, `VDRImportRowPayload`, `PemsDataTableTagHelper`, `IWorkflowRuntime.GetInstanceAsync`, `HelpPageService`, `FeedPlanner.Plan`, `VDRImportService`, `ExecutionGateResultDto`, `StoreRequisitionClosureGateTests.NewAsync`, `IncomingCorrespondenceRulesTests`, `RegisterPagesOperations`, `LetterTestNotifications`, `ContractDto`, `Task`, `ManualContractCreationTests.BuildAsync`, `FailureModeCatalogOperations`, `SetupStepDto`, `MaterialRequisitionService.CreateAsync`, `QcOperations`, `CartableOpResult`, `EquipmentPassportDto`, `MrsImportOperations`, `PackageFeedApplierTests`, `HydrationCache`, `AIAnalysisResult`, `VdrDetailsOperations`, `WorkOrderLabor`, `OrganizationStructureService`, `PemsOperation`, `IPermissionService.HasPermissionAsync`, `IServiceProvider`, `Dictionary`, `CartableWebTests`, `Code`, `OrganizationTeamNodeDto`, `DbContextOptionsBuilder`, `ReviewQueueItemDto`, `PermitDetailsOperations`, `WebAuthnCredential`, `DccOperations`, `IncomingRegisterRequest`, `INotificationService`, `NavigationMenuPageService`, `UserDashboardWidgetDto`, `StoreRequisitionOperations`, `EquipmentImportBatchDto`, `HelpVisualRenderDto`, `OrganizationPositionRow`, `UiRegistryDriftTests`, `InventoryOperations`, `ApiListQuery`, `NavigationMenuItemDefinition`, `TeamObjectScopeAuthorizationTests.BuildAsync`, `ExecutionGateDecision`, `EquipmentFunctionalLocationAssignmentOperations`, `StrategyCoverageDto`, `OrganizationChartNodeDto`, `MechanicalEquipmentOperations`, `PackageBuilder`, `DatabaseUpdateService`, `ChatAssistantService`, `MRDto`, `InvalidOperationException`, `DocumentSearchRequest`, `EngineeringDocumentFormOperations`, `PMGenerationResultDto`, `WorkImportOperations`, `StageDiagramItem`, `IEquipmentImportService`, `ExtractedTableDocumentInfo`, `ProcurementPackageService`, `DisciplinesApiController.Create`, `NavigationModuleNode`, `PartyThreadItemDto`, `EquipmentFunctionalLocationAssignmentService`, `RelationshipService`, `CbmDashboardDto`, `NumberingPageService`, `LetterRoutingRuleDto`, `TranslatableText`, `LetterTagTreeService`, `StorageHealthResultDto`, `LicenseIssuer.Issue`, `AdminUsersGridPaginationTests.RunPagedQuery`, `PartCatalogueValidationContext`, `DatabaseSetupState`, `XLWorkbook`, `Task`, `WorkItemDetailDto`, `DocumentHoldService`, `IPermissionService`, `ProductionTargetDto`, `RoutingRuleService`, `AiExtractionOperations`, `FunctionalLocationImportOperations`, `TenderContractCreatorEventControllerTests.CreateAsync`, `ExtractedDocumentInfo`, `Task`, `JsonObject`, `Vendor`, `ui:button-frame`, `ConversationMessageDto`, `EquipmentPdfScanService`, `ReferralWebTests`, `TableExtractionPagesOperations`, `EquipmentPagesOperations`, `TenderDetailsOperations`, `Fx.Position`, `ShiftHandoverDetailDto`, `IPermissionService`, `MyWorkOperations.ApprovalsAsync`, `SavedFilter`, `MaintenanceHistoryImportService.BuildSummary`, `LetterApprovalChainTests`, `StrategyPagesOperations`, `NumberingPreviewRowDto`, `ICurrentUserService`, `EvaluationProfile`, `DocumentWorkflow`, `TenderInvitationService`, `BarcodeOperations`, `IWorkRequestService`, `IMDRImportService`, `ShiftHandover`, `PayloadDiff.Compare`, `IBarcodeService`, `IConditionMonitoringService`, `SidebarNode`, `StrategyFormViewModel`, `HelpNodeTreeItem`, `TransmittalHistoricalIntegrityTests.SeedDocumentWithRevisionAAsync`, `FakeSender`, `DisciplineOpResult`, `PurchaseOrderReceivingService`, `LetterWorkspaceDashboardDto`, `NavigationUserModuleNode`, `Notification`, `ShiftHandoverService`, `MaintenanceStrategyListDto`, `MaintenanceBacklogItemDto`, `PermissionMatrixEditorTests.SeedAsync`, `DocumentCommentServiceTests.Seed`, `RecordingProxy`, `LetterReminderDto`, `ProcurementReportDto`, `ClassActivationBacklogItemDto`, `StrategyInputDto`, `Theory`, `EffectiveUserVm`, `WorkOrderActor`, `StorageRouteUpsertRequest`, `MeetingDto`, `KpiTargetDto`, `MyProfileOperations`, `ChangeManifestCoverageTests`, `PreProcurementService`, `FunctionalLocationImportBatchDto`, `ProductionOrderDto`, `CmmsReportDto`, `HelpContentSeeder.SeedAsync`, `StrategyIndexViewModel`, `ILetterReferralService`, `ICmmsReadinessReads.ClassBacklogAsync`, `MrsImportService`, `EquipmentDto`, `OrgSeed.ChainAsync`, `ReferenceDataOwnerTableTests`, `MDRImportRowPayload`, `DashboardEngineeringDto`, `AdminResetResult`, `FakePermissionService`, `PartCatalogueAdminOperations`, `BatchInventoryBalanceRowDto`, `DashboardProcurementDto`, `EffectivePermissionRowDto`, `EngineeringDocumentDto`, `ResourceHeaderViewModel`, `PEMSDbContext.SaveChanges`, `RawRow`, `IWebAuthnService`, `AiInsightsOperations`, `WorkOrderPagesOperations`, `ConditionReadingImportService`, `WorkflowVersionValidator`, `CriticalityAssessmentDetailDto`, `IncomingCorrespondenceServiceTests`, `GateHost`, `ApiConformanceTests`, `AssetPagesOperations`, `ManufacturerDataBookDto`, `EquipmentReliabilityDto`, `BulkAssignViewModel`, `LetterDto`, `TableExtractionImportService`, `StrategyDetailsViewModel`, `GateHost.InitAsync`, `RolePermission`, `OrganizationValidationService.ValidateAllAsync`, `LoginPageLocalizationTests`, `BarcodeResolutionResultDto`, `Fact`, `LetterComplianceReportDto`, `BkChartSpec`, `CartableRulesTests`, `ConditionMonitoringPointDto`?**
-  _High betweenness centrality (0.277) - this node is a cross-community bridge._
+- **Why does `List<` connect `List<` to `ReliabilityPagesOperations`, `HelpService`, `PartCatalogueRequestOperations`, `Task`, `ProductionOperations`, `DisciplineWorkspaceDto`, `LetterService`, `PublishedDefinition`, `WorkflowDefinitionRow`, `EquipmentIdentityDto`, `WorkflowRuntimeViewModel`, `ActorResolutionResult`, `RcmRulesTests`, `EmployeeOperations`, `PermissionService`, `PcActor`, `FakeDisciplineService`, `BlockComponentsTests.Run`, `ConversationMessageDto`, `PcLookupItem`, `IncomingRegistrationInput`, `JsonNode`, `TransmittalDto`, `VDRItemDto`, `StrategyImportController`, `AIReliabilityInsightDto`, `FailureModeEditDto`, `WorkRequestDetailDto`, `CartableServicesTests.List`, `TaskManagerDtos.cs`, `WorkflowRuntimeService.ExecuteActionAsync`, `IDefinitionAccess`, `FileActionsTests`, `UserAdminPageService`, `ReliabilityIntelligenceService`, `AdminRecoveryCodeService.RedeemAsync`, `PartCatalogueListItemDto`, `PcFormOperations`, `FakeWorkflowRuntime`, `HelpStandardReferenceAdminEditDto`, `ContractCreationAtomicitySqlTests`, `WarehouseIntakeServiceTests.NewAsync`, `WorkRequestWorkflowTests`, `ReportChoiceRow`, `NetDemandResult`, `LetterReferralDto`, `OrganizationPageService`, `TaskManagerService`, `TechnicalClassMatcherTests`, `GasTest`, `EffectivePermissionRowDto`, `UploadGuardTests`, `WorkflowStage`, `ManualContractCreationSqlTests`, `DocumentRegisterFilter`, `OrganizationHierarchyService`, `WorkItemListItemDto`, `PartCatalogueFormDto`, `ProductionDowntimeServiceTests.SeedBaselineAsync`, `EquipmentClassCoverageDto`, `WorkflowDefinition`, `IReadOnlyList`, `DefinitionService`, `FMEAItemDto`, `StepActionsTests`, `MDRImportService`, `WorkOrderGovernanceTestBase`, `TrustedKeySet`, `FailureMode`, `RamAnalysisDto`, `MaterialItemDetailDto`, `ShippedStage`, `InstrumentOperations`, `JobPlanDetailDto`, `IsolationPointListDto`, `ExecutiveKpiDashboardDto`, `ProductionOrderDto`, `EquipmentClassRcmFmeaReadinessDto`, `NotificationLifecycleTests`, `BarcodeIdentityDto`, `AssetDetailDto`, `MrsImportRowDto`, `RoleCatalogSeeder.SeedAsync`, `ComponentManifestCatalog`, `LetterReminder`, `PartCatalogueReportService.GetReportAsync`, `LicenseManager`, `GasTestStatusHistory`, `IActionResult`, `RepresentativeDataFiller`, `ExpressionException`, `SimopsService`, `DateTime`, `Project`, `PartCatalogueDetailsDto`, `EquipmentIntelligenceProfileDto`, `FakeCurrentUserService`, `GateHost.InitAsync`, `ContractService`, `ThemeContrastTests`, `MaterialStockService`, `PartCatalogueRulesAndRoutingTests`, `ReplenishmentRecommendationService`, `ExecutiveDashboardDto`, `CmmsOperationsDashboardDto`, `EquipmentMaintenanceIntelligenceDto`, `NetDemandServiceTests.NewAsync`, `FailureRecord`, `PcExistingPartHit`, `Ledger`, `PemsWorkflowReferenceCatalog`, `EngineeringDocumentRepository`, `EquipmentFunctionalLocationAssignmentBatchSummaryDto`, `VDRService`, `RcmReviewRecommendationDto`, `CorrespondenceReportDto`, `RelationshipExplorationDto`, `EngineeringDocumentService`, `SimopsConflictListDto`, `Task`, `DashboardViewModel`, `WorkImportOperations`, `DocumentIntelligenceDetailDto`, `PagedResult`, `TaskActor`, `CriticalityAssessmentOperations`, `OperationFile`, `WorkflowConditionEvaluator`, `WorkOrderDetailsOperations`, `RelationshipGapItemDto`, `MaterialStock`, `EngineeringReportDto`, `WorkflowDesignerModel`, `Employee`, `GlobalSearchResultItemDto`, `MDRImportBatchDto`, `PagedResult`, `ApiProblem.Build`, `MaintenanceKpiDto`, `WorkOrderTaskOperations`, `BarcodeService`, `DynamicSidebarTests`, `DelayRootCauseAnalysisDto`, `ReplenishmentOperations`, `ExecutiveDashboardRequest`, `VDRReportDto`, `WorkflowManagementPageService`, `ManagerChainResult`, `SurfaceAndPackageTests`, `ShippedKinds.Build`, `LetterComposeFormOperations`, `TaskManagerController`, `LetterTestWorld.Services`, `MaintenanceHistoryImportRowDto`, `GasTestListDto`, `WorkflowAdminResult`, `PurchaseOrderDto`, `AIReliabilityInsightDto`, `IncomingCorrespondenceService`, `PredictiveMaintenanceModelDto`, `EngDocDetailsOperations`, `HelpVisualDefinition`, `TenderContractCreatorEventTests.AwardedAsync`, `ConditionMonitoringService`, `NavigationMenuItemDto`, `MaintenanceHistoryImportService`, `PartCatalogueDtos.cs`, `ExtractedTableRow`, `HelpVisualRenderDto`, `NetDemandIncomingSupplyTests.RunAsync`, `VDRDashboardDto`, `CrewOperations`, `RcmFmeaTests.SeedFullBaselineAsync`, `OrganizationImportPageService`, `WorkOrderCalendarItemDto`, `LetterPagesOperations`, `StorageProviderDto`, `CartableReportDto`, `JobPlanOperations`, `LetterPhase3Tests`, `EvaluationProfile`, `DisciplineWorkspaceOperations`, `ITextExtractor`, `VDRImportRowPayload`, `PemsDataTableTagHelper`, `PermitDetailDto`, `HelpPageService`, `GlobalSearchResponseDto`, `RolePermissionAdminService.ApplyAsync`, `StoreRequisitionClosureGateTests.NewAsync`, `IncomingCorrespondenceRulesTests`, `LetterTestNotifications`, `ContractDto`, `Task`, `ManualContractCreationTests.BuildAsync`, `SetupStepDto`, `MaterialRequisitionService.CreateAsync`, `QcOperations`, `CartableOpResult`, `EquipmentPassportDto`, `MrsImportOperations`, `Services`, `OrganizationImportService`, `IncomingRegistrationResult`, `AIAnalysisResult`, `VdrDetailsOperations`, `OrganizationStructureService`, `LetterContactGroupDto`, `PemsOperation`, `IPermissionService.HasPermissionAsync`, `IShiftHandoverService`, `Dictionary`, `Code`, `OrganizationTeamNodeDto`, `.StageFromExcelAsync`, `DbContextOptionsBuilder`, `HelpArticleAdminEditDto`, `MigrationPackageTests`, `ReviewQueueItemDto`, `PermitDetailsOperations`, `FailureModeCatalogOperations`, `WebAuthnCredential`, `DccOperations`, `IncomingRegisterRequest`, `INotificationService`, `NavigationMenuPageService`, `ClassIntelligenceProfileDto`, `HomeOperations`, `StoreRequisitionOperations`, `EquipmentImportBatchDto`, `WorkflowModuleContract`, `UiRegistryDriftTests`, `PEMSDbContext.SaveChangesAsync`, `GridViewSaveAction.ExecuteAsync`, `NavigationMenuItemDefinition`, `ExecutionGateDecision`, `NotificationOperations`, `EquipmentImportOperations`, `RcmStrategyDtos.cs`, `EquipmentImportService`, `DatabaseUpdateService`, `ChatAssistantService`, `Action`, `ApplicationRole`, `MRDto`, `InvalidOperationException`, `ImportCenterOperations`, `ExecutionGateDecisionDto`, `EngineeringDocumentFormOperations`, `PMGenerationResultDto`, `StageDiagramItem`, `IEquipmentImportService`, `FunctionalLocationImportOperations`, `LetterComplianceReportDto`, `LetterTemplate`, `ExtractedTableDocumentInfo`, `ProcurementPackageService`, `EquipmentSearchProvider`, `DisciplinesApiController.Create`, `NavigationUserModuleNode`, `PartyThreadItemDto`, `MaintenanceHistoryImportService.Resolve`, `RelationshipService`, `CbmDashboardDto`, `NumberingPageService`, `CartableSettingsServicesTests`, `JsonObject`, `LetterTagTreeService`, `StorageHealthResultDto`, `LicenseIssuer.Issue`, `AdminUsersGridPaginationTests.RunPagedQuery`, `DatabaseSetupState`, `XLWorkbook`, `Task`, `WorkItemDetailDto`, `DocumentHoldService`, `IRoleModuleActionService`, `LocalFileStorageProvider`, `PermissionMatrixPageService`, `IsolationStatusHistory`, `ProductionTargetDto`, `RoutingRuleService`, `AiExtractionOperations`, `TenderService`, `StrategyImportOperations`, `ExtractedDocumentInfo`, `IServiceProvider`, `Vendor`, `PartCatalogueValidationContext`, `ui:button-frame`, `ReferralWebTests`, `TableExtractionPagesOperations`, `ContractApprovalAuthorityRuleServiceTests.Create`, `PagedResult`, `TenderDetailsOperations`, `Fx.Position`, `InventoryOperations`, `ShiftHandoverDetailDto`, `IPermissionService`, `IStringLocalizer`, `SavedFilterDto`, `MaintenanceHistoryImportService.BuildSummary`, `HelpKnowledgeSeeder.SeedAsync`, `PcReportPipelineDto`, `StrategyPagesOperations`, `LetterDetailsOperations`, `DocumentWorkflow`, `TenderInvitationService`, `BarcodeOperations`, `NavigationModuleNode`, `IWorkRequestService`, `VendorOperations`, `ShiftHandover`, `PayloadDiff.Compare`, `LetterDelegationDto`, `SidebarNode`, `StrategyFormViewModel`, `VdrWorkflowService`, `KnowledgeBaseService`, `TransmittalHistoricalIntegrityTests.SeedDocumentWithRevisionAAsync`, `DisciplineOpResult`, `PurchaseOrderReceivingService`, `DashboardProcurementDto`, `LetterWorkspaceDashboardDto`, `Notification`, `ShiftHandoverService`, `MaintenanceStrategyListDto`, `CmmsOperationsReads`, `BarcodeResolutionResultDto`, `IMDRImportService`, `ProcurementReportDto`, `FakeSender`, `ClassActivationBacklogItemDto`, `StrategyInputDto`, `Theory`, `IMrsImportService`, `EffectivePermissionRowVm`, `WorkOrderActor`, `StorageRouteUpsertRequest`, `MeetingDto`, `VdrFiles.From`, `PreProcurementService`, `NavigationVisibilityTreeBuilder.BuildTree`, `FunctionalLocationImportBatchDto`, `ProductionOrderDto`, `CmmsReportDto`, `EffectiveUserVm`, `ICmmsReadinessReads.ClassBacklogAsync`, `SimulateFormVm`, `ConditionReadingImportBatchSummaryDto`, `MrsImportService`, `EquipmentDto`, `OrgSeed.ChainAsync`, `ChangeManifestCoverageTests`, `ClassificationClosureTests`, `MDRImportRowPayload`, `NavigationVisibilityUserVm`, `PurchaseOrderCreationPathTests`, `DashboardEngineeringDto`, `AdminResetResult`, `CommandPaletteAccessTests`, `PemsDataTable.razor`, `TenderOperations`, `PEMSDbContext.PrepareAuditEntries`, `EngineeringDocumentDto`, `ResourceHeaderViewModel`, `IWebAuthnService`, `WorkOrderPagesOperations`, `ConditionReadingImportService`, `CriticalityAssessmentDetailDto`, `IncomingCorrespondenceServiceTests`, `GateHost`, `FunctionalLocationService`, `ManufacturerDataBookDto`, `EquipmentReliabilityDto`, `LetterDto`, `StrategyDetailsViewModel`, `HttpContextCurrentUser`, `RolePermission`, `LoginPageLocalizationTests`, `IBarcodeService`, `Fact`, `BkChartSpec`, `CartableRulesTests`, `ConditionMonitoringPointDto`?**
+  _High betweenness centrality (0.280) - this node is a cross-community bridge._
 - **Are the 7 inferred relationships involving `PEMSDbContext` (e.g. with `DatabaseInitializerTests.Plain_UseSqlServer_finds_the_migrations_in_the_separate_migrations_assembly()` and `EngineeringDocumentDetailQueryTests.GetByIdAsync_UsesAsSplitQuery_IssuesMultipleRoundTrips_NotOneCartesianJoin()`) actually correct?**
   _`PEMSDbContext` has 7 INFERRED edges - model-reasoned connections that need verification._
-- **What connects `Id`, `Title`, `ActionKey` to the rest of the system?**
-  _13697 weakly-connected nodes found - possible missing edges._
+- **What connects `Bootstrap`, `Pems`, `Info` to the rest of the system?**
+  _13702 weakly-connected nodes found - possible missing edges._
 - **Should `PEMSDbContext` be split into smaller, more focused modules?**
-  _Cohesion score 0.003451489479279355 - nodes in this community are weakly interconnected._
-- **Why does `PEMSDbContext` connect `PEMSDbContext` to `LetterControlledLifecycleTests.CreateService`, `microsoft_extensions_dependencyinjection`, `ContractCreationAtomicitySqlTests`, `HelpService`, `Task`, `MaintenanceActivity`, `ProductionOperations`, `DisciplineWorkspaceDto`, `FakeCurrentUserService`, `.SeedFullBaselineAsync`, `WorkOrderGovernanceSeeder.SeedAsync`, `PublishedDefinition`, `List<`, `DefinitionTestWorld.NewService`, `SparePart`, `EquipmentIdentityDto`, `PemsDbContextFactory.CreateInMemory`, `ActorResolutionResult`, `EmployeeOperations`, `PermissionService`, `PcActor`, `ConversationMessageDto`, `RoleModuleActionService`, `PcLookupItem`, `StrategyImportController`, `AIReliabilityInsightDto`, `MaintenanceSpareUsage`, `FailureModeEditDto`, `PagedResult`, `.Actor`, `CartableServicesTests.List`, `WorkflowRuntimeService.ExecuteActionAsync`, `StoreRequisitionLifecycleServiceTests.A`, `WorkRequestConcurrencyGateTests`, `IDefinitionAccess`, `MaterialRequisition`, `StoreRequisitionLifecycleServiceTests.NewAsync`, `FileActionsTests`, `UserForm`, `WorkOrderTaskOperations`, `ExecutiveKpiTests`, `ReliabilityIntelligenceService`, `AdminRecoveryCodeService.RedeemAsync`, `PartCatalogueListItemDto`, `INumberingService`, `HelpStandardReferenceAdminEditDto`, `.CreateService`, `WarehouseIntakeServiceTests.NewAsync`, `WorkRequestWorkflowTests`, `ReportChoiceRow`, `CartableDtos.cs`, `WorkflowStage`, `ManualContractCreationSqlTests`, `DocumentRegisterFilter`, `OllamaRequest`, `DisciplineSeeder.SeedAsync`, `OrganizationHierarchyService`, `RcmFmeaOperations`, `ProductionDowntimeServiceTests.SeedBaselineAsync`, `MaterialItemService`, `WorkflowDefinition`, `CancellationToken`, `DefinitionService`, `StepActionsTests`, `MDRImportService`, `WorkOrderGovernanceTestBase`, `LetterCartableService`, `TranslatableText.Of`, `RamAnalysisDto`, `ShippedStage`, `WorkOrderConcurrencyGateTests`, `ClassIntelligenceProfileDto`, `InstrumentOperations`, `IsolationPointListDto`, `ExecutiveKpiDashboardDto`, `FunctionalLocationImportService`, `CriticalityAssessmentService`, `NotificationLifecycleTests`, `UserAdminPageService`, `RoleCatalogSeeder.SeedAsync`, `IrnReceiptOperations`, `.NewAsync`, `InspectionListItemDto`, `NetDemandCollectorTests`, `PartCatalogueReportService.GetReportAsync`, `.SeedAsync`, `EngineeringDocumentPagedListTests.CreateRepo`, `GasTestStatusHistory`, `LetterTemplateDto`, `.CreateAsync`, `SimopsService`, `DateTime`, `Project`, `WarehouseIntakeService`, `NetDemandScope`, `ContractService`, `Letter`, `MaterialStockService`, `LetterTestWorld.NewContext`, `ReplenishmentRecommendationService`, `ExecutiveDashboardRequest`, `AccessControlRequest`, `NetDemandServiceTests.NewAsync`, `FailureRecord`, `PcExistingPartHit`, `PartCatalogueReportServiceTests`, `PemsWorkflowReferenceCatalog`, `EngineeringDocumentRepository`, `TaskManagerService`, `VDRService`, `CorrespondenceReportDto`, `TaskManagerSqlTests.SeedAsync`, `Task`, `DocumentIntelligenceDetailDto`, `PurchaseOrderApprovalServiceTests.NewAsync`, `TaskActor`, `OperationFile`, `WorkOrderDetailsOperations`, `OrganizationResolver`, `MaterialStock`, `EngineeringReportDto`, `PredictiveMaintenanceModelDto`, `EquipmentClassificationAndFailureTaxonomyTests.SeedFullBaselineAsync`, `Employee`, `GlobalSearchResultItemDto`, `ProductionOrderService`, `EnterpriseFileStorageService`, `PagedResult`, `MaintenanceKpiDto`, `BarcodeService`, `ProductionInventoryQualityGateTests.SeedRunWithOutputAsync`, `DynamicSidebarTests`, `.BuildDraftAsync`, `DelayRootCauseAnalysisDto`, `ReplenishmentOperations`, `RolePermissionAdminServiceTests.SeedAsync`, `OperationsReportServiceTests.SeedRunningRunAsync`, `VDRReportDto`, `TenderAwardHardeningTests.ClosedTenderWithBidAsync`, `ShippedKinds.Build`, `StoreRequisitionReservationConcurrencyTests.SeedReservedAsync`, `InFlightHolder`, `LetterTestWorld.Services`, `TenderContractCreatorEventTests.AwardedAsync`, `FunctionalLocationService`, `WorkflowAdminActor`, `TenderService`, `PurchaseOrderDto`, `MrsImportDescriptionLengthTests.Seed`, `AIReliabilityInsightDto`, `IncomingCorrespondenceService`, `PredictiveMaintenanceModelDto`, `AccessControlSeeder.SeedFromLegacyAsync`, `EngDocDetailsOperations`, `PartCatalogueDuplicateDetectionTests`, `HelpVisualDefinition`, `ConditionMonitoringService`, `IAccessControlService.AuthorizeForRolesAsync`, `MaintenanceHistoryImportService`, `SecurityEvent`, `PMTemplate`, `NetDemandIncomingSupplyTests.RunAsync`, `ProductionOrder`, `VDRDashboardDto`, `CrewOperations`, `RcmFmeaTests.SeedFullBaselineAsync`, `WorkOrderCalendarItemDto`, `AssetService`, `WorkOrderTask`, `LetterPagesOperations`, `WorkflowActor`, `StorageProviderDto`, `VendorQualificationService`, `LetterPhase3Tests`, `DisciplineWorkspaceOperations`, `IEnumerable`, `LetterComplianceTests`, `MaintenancePlanServiceTests.NewPlan`, `PemsWorkflowContractTests`, `HelpKnowledgeSeederTests.SeedAllAsync`, `StorageRoute`, `IWorkflowRuntime.GetInstanceAsync`, `HelpPageService`, `FeedPlanner.Plan`, `VDRImportService`, `ExecutionGateResultDto`, `StoreRequisitionClosureGateTests.NewAsync`, `DisposableSqlDatabase`, `EquipmentCriticality`, `VDRImportServiceVendorResolutionTests`, `IncomingCorrespondenceRulesTests`, `LetterStar`, `RegisterPagesOperations`, `Task`, `ManualContractCreationTests.BuildAsync`, `FailureModeCatalogOperations`, `SetupStepDto`, `.SeedBaselineAsync`, `IFileStorageService.SaveAsync`, `IrnDispositionServiceTests.Seed`, `MaterialRequisitionService.CreateAsync`, `HelpStandardReferenceServiceTests.CreateService`, `QcOperations`, `CartableOpResult`, `MrsImportMetadataTests.Seed`, `MrsImportOperations`, `PackageFeedApplierTests`, `StoreRequisitionLifecycleService`, `Transmittal`, `RecoveryAttempt`, `DatabaseInitializationOptions`, `ContractResubmitAndApprovalTests.CreateAsync`, `AIAnalysisResult`, `VdrDetailsOperations`, `WorkOrderLabor`, `OrganizationStructureService`, `PemsOperation`, `IPermissionService.HasPermissionAsync`, `IServiceProvider`, `Dictionary`, `CartableWebTests`, `Code`, `OrganizationTeamNodeDto`, `IPermissionService`, `.StageFromExcelAsync`, `DbContextOptionsBuilder`, `MigrationPackageTests`, `PermitDetailsOperations`, `WebAuthnCredential`, `DccOperations`, `MrsImportBatchCapacityTests.Seed`, `INotificationService`, `IrnReceiptStatusHistory`, `LetterReferral`, `UserDashboardWidgetDto`, `StoreRequisitionOperations`, `EquipmentImportBatchDto`, `TenderInvitationTests.EnvAsync`, `ContractWorkflowService`, `InventoryOperations`, `MechanicalEquipmentListDto`, `TeamObjectScopeAuthorizationTests.BuildAsync`, `TenderOperationP0Tests.CreateAsync`, `ExecutionGateDecision`, `RevisionScopedClientReviewTests.CreateIssuedDocumentWithRevision00`, `StrategyCoverageDto`, `MechanicalEquipmentOperations`, `DatabaseUpdateService`, `ChatAssistantService`, `ApplicationRole`, `InvalidOperationException`, `IrnReceiptLine`, `EnterpriseFileStorageServiceTests.CreateService`, `EngineeringDocumentFormOperations`, `InspectionGridPaginationTests.CreateService`, `ProductionRunService`, `AIReliabilityInsight`, `LetterTemplate`, `HelpAiExplainerServiceTests.CreateService`, `ProcurementPackageService`, `JobPlanGridPaginationTests.CreateService`, `WorkOrderController`, `EquipmentFunctionalLocationAssignmentService`, `RelationshipService`, `SparePartListDto`, `IntakeGridPaginationTests.CreateService`, `NumberingPageService`, `LetterRoutingRuleDto`, `TranslatableText`, `LetterTagTreeService`, `AdminUsersGridPaginationTests.RunPagedQuery`, `Task`, `DocumentHoldService`, `PartCatalogueSettingsServiceTests.New`, `MaterialRequisitionServiceTests.CreateService`, `PositionManagementUiTests`, `DocumentAIIngestionService`, `IPermissionService`, `ProductionTargetDto`, `WorkItemCreateInput`, `RoutingRuleService`, `ConditionPriorityMapping`, `AiExtractionOperations`, `TenderContractCreatorEventControllerTests.CreateAsync`, `Env`, `WorkRequestConversionTests.CreateService`, `Vendor`, `IntakeDetailDto`, `EngineeringDocumentFreezeTests.SeedAsync`, `ProductionPostingIdempotencyTests.SeedReleasedOutputAsync`, `NavigationMenuItemEditInput`, `IEntityTypeConfiguration`, `TaskItem`, `ProcurementP0ReadAndSodDecisionTests`, `ReferralWebTests`, `ReferenceDataApplier.ApplyAsync`, `TableExtractionPagesOperations`, `ContractApprovalAuthorityRuleServiceTests.Create`, `EquipmentPagesOperations`, `TenderDetailsOperations`, `Fx.Position`, `MOCService`, `IPermissionService`, `WorkOrderSectionGuard.AuthorizeAsync`, `IStringLocalizer`, `SavedFilter`, `MaintenanceHistoryImportService.BuildSummary`, `LetterApprovalChainTests`, `TenderOperations`, `EquipmentReadinessServiceTests.SeedClassAsync`, `StrategyPagesOperations`, `.SeedAsync`, `ICurrentUserService`, `NumberingSchemeService`, `DocumentWorkflow`, `TenderInvitationService`, `ReliabilityAuthorizationTests.RunOperation`, `LetterAccessTests.Seed`, `BarcodeOperations`, `FirstPassApprovalPrototypeTests.SeedAndRunToIssuedAsync`, `LetterAdvancedFilter`, `IWorkRequestService`, `NavigationItemOverrideOpensModuleTests.SeedAsync`, `DatabaseSetupClassifier.Classify`, `SimopsInteractionRule`, `HelpVisualServiceTests.CreateService`, `VDRImportBatch`, `TechnicalQueryService`, `VdrWorkflowService`, `WorkOrderTaskActionsAuthorizationTests`, `PermitPendingApprovalOperationTests.Build`, `TransmittalHistoricalIntegrityTests.SeedDocumentWithRevisionAAsync`, `TeamMember`, `EngineeringRevisionQualityTests.SetupAsync`, `DisciplineOpResult`, `PurchaseOrderReceivingService`, `FailureCauseMechanismSeeder.SeedAsync`, `GasParameterLimit`, `Notification`, `ShiftHandoverService`, `.NewItem`, `MaintenanceStrategyListDto`, `MaintenanceBacklogItemDto`, `PermissionMatrixEditorTests.SeedAsync`, `ConditionMonitoringServiceTests.CreateServiceAsync`, `DocumentCommentServiceTests.Seed`, `UsableStockService`, `InstrumentServiceTests.CreateService`, `OrganizationChartTests`, `IWorkflowRuntime.ExecuteActionAsync`, `NumberingSequence`, `PurchaseOrderReceivingServiceTests.NewAsync`, `ProcurementReportDto`, `ClassActivationBacklogItemDto`, `StrategyInputDto`, `Theory`, `WorkOrderActor`, `LetterUserSetting`, `StorageRouteUpsertRequest`, `MeetingDto`, `RevisionFileBindingTests.SeedDocumentWithTwoRevisions`, `MyProfileOperations`, `PreProcurementService`, `PartCataloguePrintModel`, `ICurrentUserService`, `DocumentHoldTests.SeedAsync`, `CmmsReportDto`, `.Create`, `HelpContentSeeder.SeedAsync`, `BreakGlassController.Index`, `FunctionalLocationGridPaginationTests.CreateService`, `MrsImportService`, `AppliedPackage`, `HelpWorkflowDiagramService`, `OrgSeed.ChainAsync`, `RamWeibullServiceTests.CreateServiceAsync`, `NumberingSchemeSqlTests.Purchase_orders_skip_existing_numbers_count_per_project_and_ignore_a_typed_number_unless_allowed`, `.NewAsync`, `HelpVisualSeederTests.SeedAllAsync`, `NumberingService`, `MrsImportCommitTrackingTests.Commit_KeepsTheTrackedEntityCountBoundedByTheChunk_NotTheWholeBatch`, `PermitExecutionRequirement`, `PasswordHistoryTests.Create`, `AdminResetResult`, `FakePermissionService`, `PartCatalogueAdminOperations`, `AIWorkflowStageAuthorityBoundaryTests.SeedAsync`, `HelpVisualAdminEditDto`, `EffectivePermissionRowDto`, `VendorRiskService`, `PemsDbContextFactory.CreateSqlServerOrThrow`, `AdminAccountServiceTests`, `PEMSDbContext.SaveChanges`, `.CreateService`, `WorkOrderPagesOperations`, `ConditionReadingImportService`, `WorkflowVersionValidator`, `ConditionMonitoringEvaluationTests.CreateService`, `ExecutiveDashboardServiceTests`, `InstrumentListDto`, `IncomingCorrespondenceServiceTests`, `GateHost`, `Task`, `HelpServiceTests.CreateService`, `EnvironmentFilesTests`, `PemsDbContextFactory.CreateIsolatedSqlServerOrThrow`, `AssetPagesOperations`, `InventoryTransactionGridPaginationTests.CreateService`, `DepartmentSeeder.SeedAsync`, `OperationsOrganizationSeeder.SeedAsync`, `TableExtractionImportService`, `GateHost.InitAsync`, `RolePermission`, `DatabaseUpgradePathSqlTests.Database_of_a_supported_release_upgrades_to_the_fresh_install_schema_and_keeps_its_data`, `LicenseEventRecord`, `Fact`, `EmployeeSkill`, `EquipmentServiceGridTests.CreateService`, `ApplicationUser`, `LetterReminderResult`, `PartCatalogueServiceTests.NewEnvAsync`, `ReferralAsLetterTests`?**
-  _High betweenness centrality (0.141) - this node is a cross-community bridge._
-- **Should `PEMS.Domain.Entities` be split into smaller, more focused modules?**
-  _Cohesion score 0.02127288578901482 - nodes in this community are weakly interconnected._
-- **Why does `PEMS.Application.DTOs` connect `PEMS.Application.DTOs` to `EquipmentCriticalityListDto`, `MRDto`, `PEMS.Domain.Entities`, `microsoft_extensions_dependencyinjection`, `DocumentHoldDto`, `microsoft_aspnetcore_mvc`, `HelpService`, `PcFormOperations`, `EngineeringDocumentDto`, `DisciplineWorkspaceDto`, `PMGenerationResultDto`, `.SeedFullBaselineAsync`, `List<`, `WorkflowDesignerModel`, `ProcurementPackageService`, `ThreadMessageDto`, `PEMS.UI.Components`, `PermissionService`, `SparePartListDto`, `PEMS.Application.Definitions`, `DocumentWorkflowDto`, `IncomingRegistrationInput`, `EmployeeListItemDto`, `StorageHealthResultDto`, `AIReliabilityInsightDto`, `IrnReceiptListDto`, `PagedResult`, `DatabaseSetupState`, `WorkRequestDetailDto`, `TaskManagerDtos.cs`, `CriticalityAssessmentDetailDto`, `RcmStrategyDtos.cs`, `StoreRequisitionListDto`, `AdminRecoveryCodeService.RedeemAsync`, `HelpStandardReferenceAdminEditDto`, `SimopsCandidateDto`, `LetterReferralDto`, `CartableDtos.cs`, `VDRCommentDto`, `DocumentRegisterFilter`, `OllamaRequest`, `Vendor`, `NavigationMenuItemEditInput`, `InstrumentListDto`, `EquipmentClassCoverageDto`, `FMEAItemDto`, `RamAnalysisDto`, `ShiftHandoverDetailDto`, `IPermissionService`, `ClassIntelligenceProfileDto`, `SavedFilter`, `JobPlanDetailDto`, `IsolationPointListDto`, `ExecutiveKpiDashboardDto`, `StrategyPagesOperations`, `LetterApprovalStepDto`, `PermitDetailDto`, `AssetDetailDto`, `MrsImportRowDto`, `DocumentRevisionDto`, `InspectionListItemDto`, `PartCatalogueReportService.GetReportAsync`, `PartCatalogueDetailsDto`, `EquipmentIntelligenceProfileDto`, `MaintenanceEffectivenessDto`, `ContractService`, `ManufacturerDataBookDto`, `CmmsOperationsDashboardDto`, `EquipmentMaintenanceIntelligenceDto`, `ProjectDto`, `RcmReviewRecommendationDto`, `CorrespondenceReportDto`, `EquipmentReliabilityDto`, `DocumentIntelligenceDetailDto`, `TaskActor`, `PEMS.Web.Services`, `RelationshipGapItemDto`, `BulkAssignViewModel`, `EngineeringReportDto`, `PredictiveMaintenanceModelDto`, `EngineeringDocumentService`, `Employee`, `Task`, `GlobalSearchResultItemDto`, `EngineeringRevisionQualityDto`, `MDRImportBatchDto`, `microsoft_extensions_configuration`, `LetterDto`, `PagedResult`, `MaintenanceKpiDto`, `DelayRootCauseAnalysisDto`, `LetterWorkspaceDashboardDto`, `EngineeringDocumentSummaryCountsDto`, `VDRReportDto`, `CartableRulesTests`, `WorkflowManagementPageService`, `MaintenanceHistoryImportRowDto`, `GasTestListDto`, `FunctionalLocationService`, `PurchaseOrderDto`, `PEMS.Domain.Entities`, `MaintenanceStrategyListDto`, `AIReliabilityInsightDto`, `TenderApprovalSeparation`, `PredictiveMaintenanceModelDto`, `MaintenanceBacklogItemDto`, `PermissionMatrixEditorTests.SeedAsync`, `HelpVisualDefinition`, `IAccessControlService.AuthorizeForRolesAsync`, `PartCatalogueDtos.cs`, `SecurityEvent`, `TechnicalQueryListItemDto`, `microsoft_extensions_configuration`, `DocumentAttachmentDto`, `VDRDashboardDto`, `WorkOrderCalendarItemDto`, `ProcurementReportDto`, `VDRListItemDto`, `IntakeDetailDto`, `ClassActivationBacklogItemDto`, `ConditionMonitoringPointDto`, `StrategyInputDto`, `WorkOrderActor`, `MeetingDto`, `VDRImportRowPayload`, `MaintenancePlanServiceTests.NewPlan`, `TransmittalDto.cs`, `HelpPageService`, `RolePermission`, `ExecutionGateResultDto`, `FunctionalLocationImportBatch`, `ContractDto`, `ProductionOrderDto`, `CmmsReportDto`, `SetupStepDto`, `InventoryTransactionRowDto`, `BreakGlassController.Index`, `EquipmentPassportDto`, `CartableOpResult`, `ConditionReadingImportBatchSummaryDto`, `OCRProcessingAttachmentListDto`, `WorkOrderListDto`, `OrganizationStructureService`, `PemsOperation`, `ReviewQueueItemDto`, `TableExtractionRowInput`, `MOCListItemDto`, `DccOperations`, `CancellationToken`, `UserDashboardWidgetDto`, `EquipmentImportBatchDto`, `DashboardEngineeringDto`, `MechanicalEquipmentListDto`, `AdminResetResult`, `EquipmentFunctionalLocationAssignmentRowDto`, `FakePermissionService`, `BatchInventoryBalanceRowDto`, `BarcodeResolutionResultDto`, `ChatAssistantService`?**
-  _High betweenness centrality (0.054) - this node is a cross-community bridge._
+  _Cohesion score 0.0035335689045936395 - nodes in this community are weakly interconnected._
+- **Why does `PEMSDbContext` connect `PEMSDbContext` to `LetterControlledLifecycleTests.CreateService`, `microsoft_extensions_dependencyinjection`, `HelpService`, `Task`, `MaintenanceActivity`, `ProductionOperations`, `DisciplineWorkspaceDto`, `LetterService`, `.SeedFullBaselineAsync`, `WorkOrderGovernanceSeeder.SeedAsync`, `PublishedDefinition`, `List<`, `DefinitionTestWorld.NewService`, `SparePart`, `EquipmentIdentityDto`, `StorageProviderUpsertRequest`, `ActorResolutionResult`, `EmployeeOperations`, `PermissionService`, `PcActor`, `ConversationMessageDto`, `RoleModuleActionService`, `PcLookupItem`, `StrategyImportController`, `AIReliabilityInsightDto`, `MaintenanceSpareUsage`, `FailureModeEditDto`, `PagedResult`, `.Actor`, `CartableServicesTests.List`, `StoreRequisitionLifecycleServiceTests.A`, `WorkRequestConcurrencyGateTests`, `IDefinitionAccess`, `MaterialRequisition`, `StoreRequisitionLifecycleServiceTests.NewAsync`, `UserAdminPageService`, `FakeWorkflowRuntime`, `SearchAccessRule`, `ExecutiveKpiTests`, `ReliabilityIntelligenceService`, `AdminRecoveryCodeService.RedeemAsync`, `PartCatalogueListItemDto`, `DisciplineMatcher.Match`, `HelpStandardReferenceAdminEditDto`, `ContractCreationAtomicitySqlTests`, `.CreateService`, `WarehouseIntakeServiceTests.NewAsync`, `WorkRequestWorkflowTests`, `ReportChoiceRow`, `NetDemandResult`, `TaskManagerService`, `EffectivePermissionRowDto`, `WorkflowStage`, `ManualContractCreationSqlTests`, `DocumentRegisterFilter`, `OrganizationHierarchyService`, `ProductionDowntimeServiceTests.SeedBaselineAsync`, `MaterialItemService`, `WorkflowDefinition`, `IReadOnlyList`, `DefinitionService`, `StepActionsTests`, `MDRImportService`, `WorkOrderGovernanceTestBase`, `LetterCartableService`, `FailureMode`, `RamAnalysisDto`, `ShippedStage`, `WorkOrderConcurrencyGateTests`, `InstrumentOperations`, `DocumentHold`, `ExecutiveKpiDashboardDto`, `FunctionalLocationImportService`, `CriticalityAssessmentService`, `NotificationLifecycleTests`, `RoleCatalogSeeder.SeedAsync`, `LetterReminder`, `WorkflowStageEditModel`, `.NewAsync`, `InspectionListItemDto`, `NetDemandCollectorTests`, `PartCatalogueReportService.GetReportAsync`, `.SeedAsync`, `EngineeringDocumentPagedListTests.CreateRepo`, `GasTestStatusHistory`, `.CreateAsync`, `SimopsService`, `DateTime`, `Project`, `EquipmentIntelligenceProfileDto`, `FakeCurrentUserService`, `WarehouseIntakeService`, `GateHost.InitAsync`, `ContractService`, `MaterialStockService`, `PartCatalogueRulesAndRoutingTests`, `LetterTestWorld.NewContext`, `ReplenishmentRecommendationService`, `AccessControlRequest`, `CmmsOperationsDashboardDto`, `NetDemandServiceTests.NewAsync`, `FailureRecord`, `PcExistingPartHit`, `PartCatalogueReportServiceTests`, `PemsWorkflowReferenceCatalog`, `EngineeringDocumentRepository`, `VDRService`, `CorrespondenceReportDto`, `TaskManagerSqlTests.SeedAsync`, `Task`, `DocumentIntelligenceDetailDto`, `TaskActor`, `OperationFile`, `OrganizationResolver`, `MaterialStock`, `EngineeringReportDto`, `EquipmentClassificationAndFailureTaxonomyTests.SeedFullBaselineAsync`, `PurchaseOrderApprovalServiceTests.NewAsync`, `Employee`, `GlobalSearchResultItemDto`, `ProductionOrderService`, `EnterpriseFileStorageService`, `PagedResult`, `MaintenanceKpiDto`, `WorkOrderTaskOperations`, `BarcodeService`, `ProductionInventoryQualityGateTests.SeedRunWithOutputAsync`, `DynamicSidebarTests`, `.BuildDraftAsync`, `DelayRootCauseAnalysisDto`, `ReplenishmentOperations`, `AccessControlSeeder.SeedFromLegacyAsync`, `ExecutiveDashboardRequest`, `OperationsReportServiceTests.SeedRunningRunAsync`, `TenderAwardHardeningTests.ClosedTenderWithBidAsync`, `ManagerChainResult`, `ShippedKinds.Build`, `LetterComposeFormOperations`, `StoreRequisitionReservationConcurrencyTests.SeedReservedAsync`, `PemsUserManager`, `LetterTestWorld.Services`, `FilesController`, `PEMSDbContext.OnModelCreating`, `WorkflowAdminResult`, `DisposableSqlDatabase`, `PurchaseOrderDto`, `MrsImportDescriptionLengthTests.Seed`, `AIReliabilityInsightDto`, `IncomingCorrespondenceService`, `PredictiveMaintenanceModelDto`, `SoDPolicy`, `EngDocDetailsOperations`, `PartCatalogueDuplicateDetectionTests`, `HelpVisualDefinition`, `TenderContractCreatorEventTests.AwardedAsync`, `ConditionMonitoringService`, `MaintenanceHistoryImportService`, `SecurityEvent`, `NetDemandIncomingSupplyTests.RunAsync`, `InFlightHolder`, `ProductionOrder`, `CrewOperations`, `RcmFmeaTests.SeedFullBaselineAsync`, `WorkOrderCalendarItemDto`, `AssetService`, `WorkOrderTask`, `WorkflowActor`, `StorageProviderDto`, `JobPlanOperations`, `VendorQualificationService`, `LetterPhase3Tests`, `DisciplineWorkspaceOperations`, `Project`, `VDRImportRowPayload`, `MaintenancePlanServiceTests.NewPlan`, `PemsWorkflowContractTests`, `HelpKnowledgeSeederTests.SeedAllAsync`, `StorageRoute`, `PermitDetailDto`, `HelpPageService`, `JobPlan`, `RolePermissionAdminService.ApplyAsync`, `ExecutionGateResultDto`, `StoreRequisitionClosureGateTests.NewAsync`, `EquipmentCriticality`, `VDRImportServiceVendorResolutionTests`, `IncomingCorrespondenceRulesTests`, `LetterStar`, `Task`, `ManualContractCreationTests.BuildAsync`, `SetupStepDto`, `.SeedBaselineAsync`, `IrnDispositionServiceTests.Seed`, `MaterialRequisitionService.CreateAsync`, `IAsyncLifetime`, `HelpStandardReferenceServiceTests.CreateService`, `QcOperations`, `CartableOpResult`, `MrsImportMetadataTests.Seed`, `MrsImportOperations`, `ExecutiveDashboardControllerTests`, `StoreRequisitionLifecycleService`, `Services`, `OrganizationImportService`, `MaintenancePlanServiceTests.NewPlan`, `DatabaseInitializationOptions`, `ContractResubmitAndApprovalTests.CreateAsync`, `VdrDetailsOperations`, `WorkOrderLabor`, `OrganizationStructureService`, `LetterContactGroupDto`, `PemsOperation`, `IPermissionService.HasPermissionAsync`, `IShiftHandoverService`, `Dictionary`, `CartableWebTests`, `Code`, `OrganizationTeamNodeDto`, `RcmFmeaAuthorizationTests.CreateInfra`, `.StageFromExcelAsync`, `DbContextOptionsBuilder`, `MigrationPackageTests`, `PermitDetailsOperations`, `FailureModeCatalogOperations`, `WebAuthnCredential`, `PEMS.Application.DTOs`, `MrsImportBatchCapacityTests.Seed`, `INotificationService`, `LetterReferral`, `HomeOperations`, `StoreRequisitionOperations`, `PEMSDbContext.SaveChangesAsync`, `GridViewSaveAction.ExecuteAsync`, `MechanicalEquipmentListDto`, `ExecutionGateDecision`, `NotificationOperations`, `EquipmentImportOperations`, `EquipmentImportService`, `DatabaseUpdateService`, `ChatAssistantService`, `ApplicationRole`, `InvalidOperationException`, `IrnReceiptLine`, `ImportCenterOperations`, `EngineeringDocumentFormOperations`, `InspectionGridPaginationTests.CreateService`, `ProductionRunService`, `AIReliabilityInsight`, `LetterTemplate`, `HelpAiExplainerServiceTests.CreateService`, `EquipmentSearchProvider`, `MaintenanceStrategyServiceTests.CreateService`, `RelationshipService`, `DisciplineTask`, `SparePartListDto`, `IntakeGridPaginationTests.CreateService`, `NumberingPageService`, `DocumentRevision`, `CartableSettingsServicesTests`, `JsonObject`, `LetterTagTreeService`, `AdminUsersGridPaginationTests.RunPagedQuery`, `Task`, `DocumentHoldService`, `IRoleModuleActionService`, `MaterialRequisitionServiceTests.CreateService`, `PositionManagementUiTests`, `IsolationStatusHistory`, `ProductionTargetDto`, `RoutingRuleService`, `ConditionPriorityMapping`, `AiExtractionOperations`, `NavigationVisibilityTests.SeedAsync`, `TenderService`, `StrategyImportOperations`, `IrnReceiptService`, `Env`, `WorkRequestConversionTests.CreateService`, `IServiceProvider`, `Vendor`, `IntakeDetailDto`, `EngineeringDocumentFreezeTests.SeedAsync`, `TaskGridPaginationTests.CreateService`, `NavigationMenuService`, `ReferralWebTests`, `INumberingService`, `TaskItem`, `IReadOnlyDictionary`, `TableExtractionPagesOperations`, `ContractApprovalAuthorityRuleServiceTests.Create`, `PagedResult`, `TenderDetailsOperations`, `Fx.Position`, `InventoryOperations`, `WorkOrderSectionGuard.AuthorizeAsync`, `MaintenancePlanOperationAuthorizationTests.CreateController`, `SavedFilterDto`, `MaintenanceHistoryImportService.BuildSummary`, `HelpKnowledgeSeeder.SeedAsync`, `StrategyPagesOperations`, `LetterUserSetting`, `.SeedAsync`, `RecoveryTestWorld`, `DocumentWorkflow`, `TenderInvitationService`, `ReliabilityAuthorizationTests.RunOperation`, `BarcodeOperations`, `LetterAdvancedFilter`, `IWorkRequestService`, `DatabaseSetupClassifier.Classify`, `PEMS.Domain.Common`, `LetterAccessTests.Seed`, `WorkOrderController`, `HelpVisualServiceTests.CreateService`, `VDRImportBatch`, `VdrWorkflowService`, `KnowledgeBaseService`, `PermitPendingApprovalOperationTests.Build`, `TransmittalHistoricalIntegrityTests.SeedDocumentWithRevisionAAsync`, `EquipmentReadinessServiceTests.SeedClassAsync`, `FunctionalLocationDescendantResolutionTests.CreateService`, `EngineeringRevisionQualityTests.SetupAsync`, `DisciplineOpResult`, `PurchaseOrderReceivingService`, `TransmittalRelatedDocumentQueryTests.SeedAsync`, `SetupServiceTests.CreateService`, `GasParameterLimit`, `Notification`, `ShiftHandoverService`, `EmployeeSkillService.AddOrReactivateAsync`, `.NewItem`, `MaintenanceStrategyListDto`, `PermissionMatrixEditorTests.SeedAsync`, `ConditionMonitoringServiceTests.CreateServiceAsync`, `DocumentCommentServiceTests.Seed`, `UsableStockService`, `InstrumentServiceTests.CreateService`, `OrganizationChartTests`, `IWorkflowRuntime.ExecuteActionAsync`, `PurchaseOrderReceivingServiceTests.NewAsync`, `ProcurementReportDto`, `ClassActivationBacklogItemDto`, `StrategyInputDto`, `Theory`, `WorkOrderActor`, `StorageRouteUpsertRequest`, `MeetingDto`, `ContractNTP`, `RevisionFileBindingTests.SeedDocumentWithTwoRevisions`, `DocumentFlowOperationsTests`, `EngineeringDocumentsPermissionSeedIntegrityTests.CreateService`, `PreProcurementService`, `PartCataloguePrintModel`, `ICurrentUserService`, `DocumentHoldTests.SeedAsync`, `CmmsReportDto`, `.Create`, `BreakGlassController.Index`, `FunctionalLocationGridPaginationTests.CreateService`, `MrsImportService`, `AppliedPackage`, `HelpWorkflowDiagramService`, `TenderInvitationTests.EnvAsync`, `OrgSeed.ChainAsync`, `RamWeibullServiceTests.CreateServiceAsync`, `EngineeringWorkflowTestBase`, `.NewAsync`, `HelpVisualSeederTests.SeedAllAsync`, `NumberingService`, `MrsImportCommitTrackingTests.Commit_KeepsTheTrackedEntityCountBoundedByTheChunk_NotTheWholeBatch`, `NumberingBackfillSeeder.SeedAsync`, `CartableSqlTranslationTests.EveryFolderSortAndThreadRootQuery_TranslatesToSqlServerSql`, `PasswordHistoryTests.Create`, `AdminResetResult`, `CommandPaletteAccessTests`, `AIWorkflowStageAuthorityBoundaryTests.SeedAsync`, `WorkOrderReopenPermissionSeeder.EnsureGrantAsync`, `NumberingSchemeSqlTests.Purchase_orders_skip_existing_numbers_count_per_project_and_ignore_a_typed_number_unless_allowed`, `HelpVisualAdminEditDto`, `TenderOperations`, `VendorRiskService`, `PemsDbContextFactory.CreateSqlServerOrThrow`, `PEMSDbContext.PrepareAuditEntries`, `AssetServiceGridTests.CreateService`, `.CreateService`, `WorkOrderPagesOperations`, `ConditionReadingImportService`, `ConditionMonitoringEvaluationTests.CreateService`, `ExecutiveDashboardServiceTests`, `InstrumentListDto`, `IncomingCorrespondenceServiceTests`, `Task`, `GateHost`, `HelpServiceTests.CreateService`, `EnvironmentFilesTests`, `PemsDbContextFactory.CreateIsolatedSqlServerOrThrow`, `FunctionalLocationService`, `InventoryTransactionGridPaginationTests.CreateService`, `DepartmentSeeder.SeedAsync`, `OperationsOrganizationSeeder.SeedAsync`, `NumberingSchemeService`, `RolePermission`, `DatabaseUpgradePathSqlTests.Database_of_a_supported_release_upgrades_to_the_fresh_install_schema_and_keeps_its_data`, `LicenseEventRecord`, `Fact`, `LetterComplianceTests`, `CrewMember`, `EquipmentServiceGridTests.CreateService`, `ApplicationUser`, `PartCatalogueServiceTests.NewEnvAsync`?**
+  _High betweenness centrality (0.160) - this node is a cross-community bridge._
+- **Should `LetterControlledLifecycleTests.CreateService` be split into smaller, more focused modules?**
+  _Cohesion score 0.13829787234042554 - nodes in this community are weakly interconnected._
+- **Why does `PEMS.Domain.Entities` connect `PEMS.Domain.Entities` to `microsoft_aspnetcore_mvc`, `microsoft_extensions_dependencyinjection`, `ConditionMonitoringPointDto`, `MaintenanceActivity`, `.SeedFullBaselineAsync`, `WorkOrderGovernanceSeeder.SeedAsync`, `MaterialItem`, `ReplenishmentRecommendation`, `PEMS.UI.Components`, `DisciplineTask`, `PEMS.Application.Definitions`, `MrsImportRow`, `DocumentRevision`, `WorkSpace`, `RoleModuleActionService`, `EquipmentDatasheet`, `MechanicalEquipment`, `DatabaseUpdateRun`, `CriticalityAssessment`, `VDRItem`, `RotatingEquipment`, `ProductionDowntimeEvent`, `TableExtractionBatch`, `MaterialRequisition`, `MaintenanceHistoryImportRow`, `Cable`, `SimopsConflict`, `TransmittalRecipient`, `IsolationStatusHistory`, `DisciplineMatcher.Match`, `Employee`, `RoutingRuleService`, `ConditionPriorityMapping`, `PermitApprovalAuditRecord`, `WorkRequestWorkflowTests`, `AIExtractedSpecification`, `StoreRequisitionStatuses`, `GasTest`, `Equipment`, `TableExtractionRow`, `Discipline`, `EmployeeCertification`, `CrewMember`, `Instrument`, `BarcodeIdentity`, `StoreRequisitionLine`, `BaseEntity`, `HelpStandardReference`, `MaintenanceHistory`, `WorkOrderChangeLog`, `AuthorizationAuditLog`, `AIExtractedTag`, `Task`, `Discipline`, `FailureMode`, `PermitStatusHistory`, `DocumentHold`, `LetterUserSetting`, `SecurityEvent`, `SimopsConflictStatusHistory`, `IsolationPoint`, `EquipmentNozzle`, `DocumentWorkflow`, `LetterReminder`, `Permit`, `FMEAItem`, `InspectionListItemDto`, `ProcurementCommunication`, `GasTestStatusHistory`, `Valve`, `ShiftHandover`, `DocumentComment`, `ConditionReadingImportRow`, `Project`, `FunctionalLocation`, `MrsImportBatch`, `Panel`, `InspectionRecord`, `PEMS.Domain.Common`, `PipeSpecification`, `AccessControlRequest`, `Finding`, `PipingComponent`, `Alarm`, `ControlLoop`, `InstrumentPassportSummaryDto`, `MaintenancePlan`, `PEMS.Web/Program.cs`, `MDRImportRow`, `VDRImportBatch`, `LetterUserState`, `MaterialCategory`, `EngineeringDocument`, `NavigationVisibilityOverride`, `HelpVisual`, `HelpArticle`, `WorkRequest`, `PurchaseOrderReceivingService`, `LetterContactGroupMember`, `WorkOrderTask`, `ProductionInventoryQualityGateTests.SeedRunWithOutputAsync`, `LetterNumberSequence`, `AccessControlSeeder.SeedFromLegacyAsync`, `GasParameterLimit`, `AdminRecoveryCode`, `LetterTag`, `GasReading`, `Meeting`, `PemsUserManager`, `EmployeeAreaScope`, `User`, `microsoft_entityframeworkcore`, `NonConformanceReport`, `SoDPolicy`, `DocumentAttachment`, `KpiTarget`, `EngineeringRelationship`, `CalibrationHistory`, `microsoft_extensions_configuration`, `EquipmentClassificationSuggestion`, `NumberingSequence`, `EmployeeSkill`, `StorageLocation`, `AIDocumentClassification`, `WorkOrderActor`, `CauseEffect`, `EvaluationProfile`, `RequiredSkill`, `Project`, `TechnicalQuery`, `MaterialReservation`, `InspectionTestPlan`, `JobPlan`, `RolePermission`, `Home/Privacy.cshtml`, `InventoryTransaction`, `PartCatalogueRequest`, `DocumentTypeCode`, `HelpArticleTranslation`, `LetterStar`, `ShiftHandoverStatusHistory`, `FunctionalLocationImportBatch`, `MOC`, `IrnDispositionRecord`, `MDRImportBatch`, `WorkOrderDisciplineFinding`, `JobPlanRequiredSkill`, `ShiftHandoverItem`, `AppliedPackage`, `WorkOrderLabor`, `Code`, `IrnReceipt`, `MaterialReservation`, `RcmReviewRecommendation`, `LicenseEventRecord`, `WebAuthnCredential`, `ProductionRun`, `PEMS.Application.DTOs`, `IrnReceiptStatusHistory`, `FunctionalLocationImportRow`, `IOPoint`, `MaterialUOM`, `LetterRoutingRule`, `EquipmentFunctionalLocationAssignmentRow`, `ExecutionGateDecision`, `EquipmentImportBatch`, `PipingLine`, `ChatAssistantService`?**
+  _High betweenness centrality (0.047) - this node is a cross-community bridge._

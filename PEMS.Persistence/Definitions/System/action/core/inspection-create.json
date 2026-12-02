@@ -36,6 +36,6 @@
       "en": "The inspection was recorded.",
       "fa": "بازرسی ثبت شد."
     },
-    "redirect": "/Equipment/Details/{equipmentId}"
+    "redirect": "/p/equipment-passport?id={equipmentId}"
   }
 }

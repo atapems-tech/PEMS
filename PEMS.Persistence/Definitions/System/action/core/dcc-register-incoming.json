@@ -43,7 +43,11 @@
         "confirmDuplicate": "field:confirmDuplicate",
         "files": "file:files",
         "employeeId": "context:employeeId",
-        "culture": "context:culture"
+        "culture": "context:culture",
+        "linkDocumentIds": "field:linkDocumentIds",
+        "linkVdrItemIds": "field:linkVdrItemIds",
+        "linkRequisitionIds": "field:linkRequisitionIds",
+        "linkTransmittalIds": "field:linkTransmittalIds"
       },
       "upload": {
         "profile": "attachment",
@@ -54,6 +58,6 @@
       "en": "Registered.",
       "fa": "ثبت شد."
     },
-    "redirect": "/Letter/Details/{result}"
+    "redirect": "/p/letter-details?id={result}"
   }
 }

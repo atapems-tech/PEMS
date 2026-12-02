@@ -154,7 +154,7 @@
               {
                 "key": "number",
                 "width": 160,
-                "href": "/Letter/Details/{id}",
+                "href": "/p/letter-details?id={id}",
                 "header": {
                   "en": "Number",
                   "fa": "شماره"
@@ -216,7 +216,7 @@
               {
                 "key": "number",
                 "width": 160,
-                "href": "/Letter/Details/{id}",
+                "href": "/p/letter-details?id={id}",
                 "header": {
                   "en": "Number",
                   "fa": "شماره"

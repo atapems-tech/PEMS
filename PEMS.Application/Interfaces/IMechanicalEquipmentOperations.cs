@@ -3,7 +3,7 @@ namespace PEMS.Application.Interfaces;
 public sealed record MechanicalCountsRow(int Total, int Rotating, int Static, int Unclassified);
 
 public sealed record MechanicalEquipmentHeadRow(int Id, string TagNumber, string EquipmentType, string EquipmentTag, string Manufacturer, string Model, string Material, string DesignPressure, string DesignTemperature,
-    string OperatingPressure, string OperatingTemperature, string Description, bool IsActive, string SubType);
+    string OperatingPressure, string OperatingTemperature, string Description, bool IsActive, string SubType, int? EquipmentId = null);   // SCRUM-891: the equipment record links to its passport
 
 public sealed record RotatingEquipmentRow(int Id, string EquipmentType, string FlowRate, string Head, string SpeedRPM, string PowerKW, string DriverType, string BearingType, string LubricationType, string Description);
 

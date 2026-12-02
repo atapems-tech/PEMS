@@ -148,7 +148,18 @@
               }
             ],
             "pageSize": 50,
-            "height": 480
+            "height": 480,
+            "selectable": true,
+            "bulkActions": [
+              {
+                "key": "generate",
+                "label": {
+                  "en": "Generate barcodes for the selected",
+                  "fa": "ساخت بارکد برای انتخاب‌شده‌ها"
+                },
+                "formUrl": "/f/barcode-bulk-generate"
+              }
+            ]
           }
         }
       ]

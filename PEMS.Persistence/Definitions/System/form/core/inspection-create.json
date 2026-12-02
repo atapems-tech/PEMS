@@ -1,0 +1,148 @@
+{
+  "kind": "form",
+  "key": "inspection-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "New inspection",
+    "fa": "بازرسی جدید"
+  },
+  "description": {
+    "en": "Record a condition monitoring inspection of an equipment",
+    "fa": "ثبت بازرسی پایش وضعیت یک تجهیز"
+  },
+  "payload": {
+    "id": "inspection-create",
+    "title": {
+      "en": "New inspection",
+      "fa": "بازرسی جدید"
+    },
+    "submitLabel": {
+      "en": "Save",
+      "fa": "ذخیره"
+    },
+    "actionKey": "inspection-create",
+    "columns": 2,
+    "fields": [
+      {
+        "name": "equipmentId",
+        "label": {
+          "en": "Equipment",
+          "fa": "تجهیز"
+        },
+        "kind": "number",
+        "hidden": true,
+        "required": true
+      },
+      {
+        "name": "inspectionType",
+        "label": {
+          "en": "Inspection type",
+          "fa": "نوع بازرسی"
+        },
+        "kind": "text",
+        "required": true,
+        "messages": {
+          "required": {
+            "en": "This field is required.",
+            "fa": "این فیلد الزامی است."
+          }
+        },
+        "span": 2,
+        "placeholder": {
+          "en": "Vibration, Thickness, Visual...",
+          "fa": "ارتعاش، ضخامت، چشمی..."
+        }
+      },
+      {
+        "name": "inspectionDate",
+        "label": {
+          "en": "Inspection date",
+          "fa": "تاریخ بازرسی"
+        },
+        "kind": "date",
+        "required": true,
+        "messages": {
+          "required": {
+            "en": "This field is required.",
+            "fa": "این فیلد الزامی است."
+          }
+        }
+      },
+      {
+        "name": "inspector",
+        "label": {
+          "en": "Inspector",
+          "fa": "بازرس"
+        },
+        "kind": "text"
+      },
+      {
+        "name": "measurementValue",
+        "label": {
+          "en": "Measurement value",
+          "fa": "مقدار اندازه‌گیری"
+        },
+        "kind": "number",
+        "step": "0.01"
+      },
+      {
+        "name": "measurementUnit",
+        "label": {
+          "en": "Unit",
+          "fa": "واحد"
+        },
+        "kind": "text",
+        "placeholder": {
+          "en": "mm/s, mm, °C...",
+          "fa": "mm/s، mm، °C..."
+        }
+      },
+      {
+        "name": "lowerLimit",
+        "label": {
+          "en": "Lower limit",
+          "fa": "حد پایین"
+        },
+        "kind": "number",
+        "step": "0.01"
+      },
+      {
+        "name": "upperLimit",
+        "label": {
+          "en": "Upper limit",
+          "fa": "حد بالا"
+        },
+        "kind": "number",
+        "step": "0.01"
+      },
+      {
+        "name": "nextInspectionDate",
+        "label": {
+          "en": "Next inspection date",
+          "fa": "تاریخ بازرسی بعدی"
+        },
+        "kind": "date"
+      },
+      {
+        "name": "recommendation",
+        "label": {
+          "en": "Recommendation",
+          "fa": "توصیه"
+        },
+        "kind": "textArea",
+        "span": 2
+      },
+      {
+        "name": "description",
+        "label": {
+          "en": "Description",
+          "fa": "توضیحات"
+        },
+        "kind": "textArea",
+        "span": 2
+      }
+    ],
+    "warnOnLeave": true
+  }
+}

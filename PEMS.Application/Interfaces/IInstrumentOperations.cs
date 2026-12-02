@@ -5,7 +5,9 @@ public sealed record InstrumentListRow(int Id, string EquipmentTag, string Manuf
 public sealed record InstrumentCountsRow(int Total, int Overdue, int DueSoon, int Ok, int Unknown);
 
 public sealed record InstrumentHeadRow(int Id, string EquipmentTag, string InstrumentType, string LoopNumber, string System, string SignalClass, string ProcessVariable, string Range, string Unit, string SignalType, string Accuracy,
-    string CurrentStatus, string CalibrationStatus, int? CalibrationInterval, DateTime? LastCalibrationDate, DateTime? NextCalibrationDue, bool IsActive, DateTime? LatestMaintenanceDate, string LatestMaintenance);
+    string CurrentStatus, string CalibrationStatus, int? CalibrationInterval, DateTime? LastCalibrationDate, DateTime? NextCalibrationDue, bool IsActive, DateTime? LatestMaintenanceDate, string LatestMaintenance,
+    // SCRUM-891: the baseline passport header also showed the equipment, the electrical, hazardous-area and wiring data and the setpoints
+    int EquipmentId = 0, string EquipmentName = "", string Manufacturer = "", string Model = "", string Description = "", string OutputSignal = "", string PowerSupply = "", string Communication = "", string IpRating = "", string ProcessConnection = "", string ElectricalConnection = "", string HazardousArea = "", string ExProtection = "", string Zone = "", string GasGroup = "", string TempClass = "", string FailAction = "", string Sil = "", string JunctionBox = "", string MarshallingCabinet = "", string CableNumber = "", string BarrierRelay = "", string IoCardChannel = "", string SystemCabinet = "", string Setpoints = "");
 
 public sealed record InstrumentCalibrationRow(int Id, DateTime CalibrationDate, string CalibrationType, string StandardReference, string AsFound, string AsLeft, string Result, string Technician, string CertificateNo, DateTime? NextDue, string Remarks);
 

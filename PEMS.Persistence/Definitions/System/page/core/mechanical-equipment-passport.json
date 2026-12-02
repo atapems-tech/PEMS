@@ -48,7 +48,8 @@
                 "label": {
                   "en": "Equipment record",
                   "fa": "رکورد تجهیز"
-                }
+                },
+                "hrefTemplate": "/p/equipment-passport?id={{equipmentId}}"
               },
               {
                 "key": "isActive",
@@ -131,6 +132,14 @@
           "options": {
             "id": "actions",
             "blocks": [
+              {
+                "type": "command",
+                "command": "print",
+                "text": {
+                  "en": "Print",
+                  "fa": "چاپ"
+                }
+              },
               {
                 "type": "link",
                 "href": "/f/mechanical-equipment-edit/{{params.id}}",

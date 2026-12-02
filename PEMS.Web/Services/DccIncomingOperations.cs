@@ -26,7 +26,8 @@ public sealed class DccIncomingOperations(IIncomingCorrespondenceService incomin
 
     public async Task<DccIncomingAnswer> RegisterAsync(int? correspondentPartyId, string? newPartyName, string? newPartyType, int? projectId, int? contractId, string? senderReference, string? documentDate, string? receivedDate, string? receiptChannel, string subject, string? summary,
         string? priority, string? category, string? confidentialityLevel, int? disciplineId, int? parentLetterId, bool responseRequired, string? responseDueDate, int? ownerEmployeeId, List<int>? ccEmployeeIds, string? instruction, string? links, bool confirmDuplicate,
-        IReadOnlyList<OperationFile>? files, int? employeeId, string culture)
+        IReadOnlyList<OperationFile>? files, int? employeeId, string culture,
+        List<int>? linkDocumentIds = null, List<int>? linkVdrItemIds = null, List<int>? linkRequisitionIds = null, List<int>? linkTransmittalIds = null)
     {
         var errors = new List<LetterComposeIssue>();
         DateTime? Date(string? text, string field) { if (string.IsNullOrWhiteSpace(text)) return null; var p = Iso(text); if (p == null) errors.Add(new LetterComposeIssue("DateInvalid", field)); return p; }
@@ -36,6 +37,8 @@ public sealed class DccIncomingOperations(IIncomingCorrespondenceService incomin
             try { linkList = (JsonSerializer.Deserialize<List<LinkJson>>(links, new JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? new()).Select(l => new IncomingLinkInput(l.LinkType ?? "", l.TargetId)).ToList(); }
             catch (JsonException) { errors.Add(new LetterComposeIssue("LinkInvalid", "links")); }
         }
+        void AddLinks(string type, List<int>? ids) { foreach (var id in ids ?? []) if (!linkList.Any(l => l.LinkType == type && l.TargetId == id)) linkList.Add(new IncomingLinkInput(type, id)); }
+        AddLinks("EngineeringDocument", linkDocumentIds); AddLinks("VdrItem", linkVdrItemIds); AddLinks("MaterialRequisition", linkRequisitionIds); AddLinks("Transmittal", linkTransmittalIds);
         var input = new IncomingRegistrationInput
         {
             ProjectId = projectId, ContractId = contractId, CorrespondentPartyId = correspondentPartyId, NewPartyName = newPartyName, NewPartyType = newPartyType, SenderReference = senderReference,
@@ -55,7 +58,7 @@ public sealed class DccIncomingOperations(IIncomingCorrespondenceService incomin
             var result = errors.Count > 0 ? new IncomingRegistrationResult { Issues = errors } : await incoming.RegisterAsync(input, currentUser.UserId, employeeId);
             if (result.Success) return new(true, null, result.LetterId ?? 0);
             var message = string.Join(" | ", result.Issues.Select(Translate));
-            if (result.DuplicateLetterId.HasValue) message += $" ({result.DuplicateLetterNumber}: /Letter/Details/{result.DuplicateLetterId}; tick the confirmation to register anyway)";
+            if (result.DuplicateLetterId.HasValue) message += $" ({result.DuplicateLetterNumber}: /p/letter-details?id={result.DuplicateLetterId}; tick the confirmation to register anyway)";
             return new(false, message, 0);
         }
         finally { foreach (var s in streams) await s.DisposeAsync(); }

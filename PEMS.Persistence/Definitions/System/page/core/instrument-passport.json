@@ -27,7 +27,8 @@
                 "label": {
                   "en": "Equipment",
                   "fa": "تجهیز"
-                }
+                },
+                "hrefTemplate": "/p/equipment-passport?id={{equipmentId}}"
               },
               {
                 "key": "instrumentType",
@@ -152,6 +153,174 @@
                   "fa": "آخرین کار نگهداری"
                 },
                 "wide": true
+              },
+              {
+                "key": "equipmentName",
+                "label": {
+                  "en": "Equipment name",
+                  "fa": "نام تجهیز"
+                }
+              },
+              {
+                "key": "manufacturer",
+                "label": {
+                  "en": "Manufacturer",
+                  "fa": "سازنده"
+                }
+              },
+              {
+                "key": "model",
+                "label": {
+                  "en": "Model",
+                  "fa": "مدل"
+                }
+              },
+              {
+                "key": "outputSignal",
+                "label": {
+                  "en": "Output signal",
+                  "fa": "سیگنال خروجی"
+                }
+              },
+              {
+                "key": "powerSupply",
+                "label": {
+                  "en": "Power supply",
+                  "fa": "تغذیه"
+                }
+              },
+              {
+                "key": "communication",
+                "label": {
+                  "en": "Communication",
+                  "fa": "ارتباط"
+                }
+              },
+              {
+                "key": "ipRating",
+                "label": {
+                  "en": "IP rating",
+                  "fa": "درجه IP"
+                }
+              },
+              {
+                "key": "processConnection",
+                "label": {
+                  "en": "Process connection",
+                  "fa": "اتصال فرآیندی"
+                }
+              },
+              {
+                "key": "electricalConnection",
+                "label": {
+                  "en": "Electrical connection",
+                  "fa": "اتصال الکتریکی"
+                }
+              },
+              {
+                "key": "hazardousArea",
+                "label": {
+                  "en": "Hazardous area",
+                  "fa": "منطقه خطرناک"
+                }
+              },
+              {
+                "key": "exProtection",
+                "label": {
+                  "en": "Ex protection",
+                  "fa": "حفاظت Ex"
+                }
+              },
+              {
+                "key": "zone",
+                "label": {
+                  "en": "Zone",
+                  "fa": "زون"
+                }
+              },
+              {
+                "key": "gasGroup",
+                "label": {
+                  "en": "Gas group",
+                  "fa": "گروه گاز"
+                }
+              },
+              {
+                "key": "tempClass",
+                "label": {
+                  "en": "Temperature class",
+                  "fa": "کلاس دما"
+                }
+              },
+              {
+                "key": "failAction",
+                "label": {
+                  "en": "Fail action",
+                  "fa": "عملکرد در خرابی"
+                }
+              },
+              {
+                "key": "sil",
+                "label": {
+                  "en": "SIL",
+                  "fa": "SIL"
+                }
+              },
+              {
+                "key": "setpoints",
+                "label": {
+                  "en": "Alarm / trip setpoint",
+                  "fa": "نقطه تنظیم هشدار / تریپ"
+                }
+              },
+              {
+                "key": "junctionBox",
+                "label": {
+                  "en": "Junction box",
+                  "fa": "جعبه تقسیم"
+                }
+              },
+              {
+                "key": "marshallingCabinet",
+                "label": {
+                  "en": "Marshalling cabinet",
+                  "fa": "تابلو مارشالینگ"
+                }
+              },
+              {
+                "key": "cableNumber",
+                "label": {
+                  "en": "Cable number",
+                  "fa": "شماره کابل"
+                }
+              },
+              {
+                "key": "barrierRelay",
+                "label": {
+                  "en": "Barrier / relay",
+                  "fa": "بریر / رله"
+                }
+              },
+              {
+                "key": "ioCardChannel",
+                "label": {
+                  "en": "I/O card / channel",
+                  "fa": "کارت / کانال I/O"
+                }
+              },
+              {
+                "key": "systemCabinet",
+                "label": {
+                  "en": "System cabinet",
+                  "fa": "تابلو سیستم"
+                }
+              },
+              {
+                "key": "description",
+                "label": {
+                  "en": "Description",
+                  "fa": "توضیحات"
+                }
               }
             ]
           },
@@ -169,6 +338,14 @@
           "options": {
             "id": "actions",
             "blocks": [
+              {
+                "type": "command",
+                "command": "print",
+                "text": {
+                  "en": "Print",
+                  "fa": "چاپ"
+                }
+              },
               {
                 "type": "link",
                 "href": "/f/instrument-edit/{{params.id}}",
@@ -191,14 +368,6 @@
                 "text": {
                   "en": "Add an alarm",
                   "fa": "ثبت آلارم"
-                }
-              },
-              {
-                "type": "link",
-                "href": "/f/instrument-add-cause-effect",
-                "text": {
-                  "en": "Add a cause and effect",
-                  "fa": "ثبت علت و معلول"
                 }
               },
               {
@@ -401,6 +570,28 @@
                   "fa": "توضیحات"
                 },
                 "width": 240
+              },
+              {
+                "key": "_actions",
+                "type": "actions",
+                "width": 160,
+                "sortable": false,
+                "filterable": false,
+                "header": {
+                  "en": "Actions",
+                  "fa": "عملیات"
+                },
+                "actions": [
+                  {
+                    "key": "cause-effect",
+                    "url": "/f/instrument-add-cause-effect?alarmId={id}",
+                    "method": "get",
+                    "label": {
+                      "en": "Add a cause and effect",
+                      "fa": "افزودن علت و معلول"
+                    }
+                  }
+                ]
               }
             ]
           }

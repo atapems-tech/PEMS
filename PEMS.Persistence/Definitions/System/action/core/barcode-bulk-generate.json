@@ -18,7 +18,7 @@
       "model": "Barcode",
       "action": "BulkGenerate",
       "args": {
-        "equipmentIds": "field:equipmentIds",
+        "equipmentIds": "field:ids",
         "symbology": "field:symbology",
         "employeeId": "context:employeeId"
       }

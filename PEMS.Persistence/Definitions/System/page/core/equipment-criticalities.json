@@ -65,6 +65,13 @@
             "id": "links",
             "blocks": [
               {
+                "type": "text",
+                "text": {
+                  "en": "Equipment criticality classes (A = critical, B = important, C = normal) set the maintenance priority, following ISO 55000 / RCM.",
+                  "fa": "کلاس‌های بحرانی بودن تجهیز (A = بحرانی، B = مهم، C = عادی) اولویت نگهداری را بر پایه‌ی ISO 55000 / RCM تعیین می‌کنند."
+                }
+              },
+              {
                 "type": "link",
                 "href": "/f/equipment-criticality-assess",
                 "text": {
