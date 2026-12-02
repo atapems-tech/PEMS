@@ -15,6 +15,49 @@
     "layout": "detail-page",
     "route": "vdr-details",
     "regions": {
+      "summary": [
+        {
+          "id": "hero",
+          "component": "record-view",
+          "options": {
+            "id": "vdr-hero",
+            "fields": [],
+            "hero": {
+              "titleKey": "documentNumber",
+              "metaTemplate": "{{vendor}} · {{project}} · {{discipline}}",
+              "badges": [
+                {
+                  "key": "status",
+                  "tone": "info",
+                  "tones": {
+                    "Approved": "success",
+                    "Approved with comments": "success",
+                    "Closed": "success",
+                    "Rejected": "danger",
+                    "Returned": "warning",
+                    "Overdue": "danger"
+                  }
+                },
+                {
+                  "key": "revision",
+                  "tone": "neutral",
+                  "prefix": {
+                    "en": "Rev",
+                    "fa": "ویرایش"
+                  }
+                }
+              ]
+            }
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/vdr-head",
+              "idField": "id",
+              "id": "{{params.id}}"
+            }
+          }
+        }
+      ],
       "content": [
         {
           "id": "back",
@@ -40,7 +83,8 @@
           "bindings": {
             "steps": {
               "source": "/d/vdr-stages?f.id={{params.id|url}}",
-              "labelField": "stepLabel",
+              "labelField": "stepName",
+              "detailField": "stepRole",
               "stateField": "step"
             }
           }
@@ -52,34 +96,12 @@
             "id": "vdr-head",
             "fields": [
               {
-                "key": "documentNumber",
-                "label": {
-                  "en": "Document no.",
-                  "fa": "شماره مدرک"
-                }
-              },
-              {
-                "key": "status",
-                "label": {
-                  "en": "Status",
-                  "fa": "وضعیت"
-                }
-              },
-              {
                 "key": "overdue",
                 "label": {
                   "en": "Overdue",
                   "fa": "دیرکرد"
                 },
                 "type": "bool"
-              },
-              {
-                "key": "revision",
-                "label": {
-                  "en": "Revision",
-                  "fa": "ویرایش"
-                },
-                "type": "number"
               },
               {
                 "key": "vendor",
@@ -182,9 +204,10 @@
           "tab": {
             "key": "summary",
             "label": {
-              "en": "Summary",
-              "fa": "خلاصه"
-            }
+              "en": "Overview",
+              "fa": "نمای کلی"
+            },
+            "icon": "bi-card-text"
           }
         },
         {
@@ -385,7 +408,8 @@
             "label": {
               "en": "Workflow",
               "fa": "گردش کار"
-            }
+            },
+            "icon": "bi-diagram-3"
           }
         },
         {
@@ -419,7 +443,8 @@
             "label": {
               "en": "Workflow",
               "fa": "گردش کار"
-            }
+            },
+            "icon": "bi-diagram-3"
           }
         },
         {
@@ -443,7 +468,8 @@
             "label": {
               "en": "Submissions",
               "fa": "ارسال‌ها"
-            }
+            },
+            "icon": "bi-send"
           }
         },
         {
@@ -606,7 +632,8 @@
             "label": {
               "en": "Submissions",
               "fa": "ارسال‌ها"
-            }
+            },
+            "icon": "bi-send"
           }
         },
         {
@@ -630,7 +657,8 @@
             "label": {
               "en": "Files",
               "fa": "فایل‌ها"
-            }
+            },
+            "icon": "bi-paperclip"
           }
         },
         {
@@ -705,7 +733,8 @@
             "label": {
               "en": "Files",
               "fa": "فایل‌ها"
-            }
+            },
+            "icon": "bi-paperclip"
           }
         },
         {
@@ -729,7 +758,8 @@
             "label": {
               "en": "Files",
               "fa": "فایل‌ها"
-            }
+            },
+            "icon": "bi-paperclip"
           }
         },
         {
@@ -749,7 +779,8 @@
             "label": {
               "en": "Files",
               "fa": "فایل‌ها"
-            }
+            },
+            "icon": "bi-paperclip"
           }
         },
         {
@@ -773,7 +804,8 @@
             "label": {
               "en": "Comments",
               "fa": "کامنت‌ها"
-            }
+            },
+            "icon": "bi-chat-square-text"
           }
         },
         {
@@ -933,7 +965,8 @@
             "label": {
               "en": "Comments",
               "fa": "کامنت‌ها"
-            }
+            },
+            "icon": "bi-chat-square-text"
           }
         },
         {
@@ -957,7 +990,8 @@
             "label": {
               "en": "Workflow",
               "fa": "گردش کار"
-            }
+            },
+            "icon": "bi-diagram-3"
           }
         },
         {
@@ -1024,7 +1058,8 @@
             "label": {
               "en": "Workflow",
               "fa": "گردش کار"
-            }
+            },
+            "icon": "bi-diagram-3"
           }
         },
         {
@@ -1046,9 +1081,10 @@
           "tab": {
             "key": "letters",
             "label": {
-              "en": "Letters",
+              "en": "Correspondence",
               "fa": "مکاتبات"
-            }
+            },
+            "icon": "bi-envelope"
           }
         },
         {
@@ -1127,9 +1163,10 @@
           "tab": {
             "key": "letters",
             "label": {
-              "en": "Letters",
+              "en": "Correspondence",
               "fa": "مکاتبات"
-            }
+            },
+            "icon": "bi-envelope"
           }
         }
       ]

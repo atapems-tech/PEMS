@@ -511,6 +511,9 @@
     overflow: visible !important;
 }
 .pems-grid--action-bar .pems-grid__head { display: none; }
+/* SCRUM-889: an action bar fits its container; the column widths of its one row never widen the page */
+.pems-grid--action-bar .pems-grid__rows { inline-size: auto !important; max-inline-size: 100%; }
+.pems-grid--action-bar { position: relative; z-index: 20; }
 .pems-grid--action-bar .pems-grid__row {
     display: flex;
     flex-wrap: wrap;

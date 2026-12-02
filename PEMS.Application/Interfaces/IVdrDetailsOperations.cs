@@ -3,7 +3,7 @@ namespace PEMS.Application.Interfaces;
 public sealed record VdrHeadRow(int Id, string DocumentNumber, string Status, bool Overdue, int Revision, string Vendor, int VendorId, string Project, string? Type, string? Po, string? Equipment, int? EquipmentId, string? Discipline, int? Class, DateTime? PlannedFirstIssue,
     string? VendorFormatNo, string? Description, bool OnHold, string? HoldReason, string? Stage, bool CanEdit, bool CanHold, bool CanRelease, bool CanDeactivate, bool CanStart, bool CanRespond, string? Waiting, bool CanLead, bool CanReturn, int NextRevision,
     bool CanAddComment, string PlannedIso, string EditDescription, string EditClass, string EditEquipment, string EditDiscipline);
-public sealed record VdrStageRow(string Stage, string Step, string StepLabel);
+public sealed record VdrStageRow(string Stage, string Step, string StepLabel, string StepName = "", string StepRole = "");
 public sealed record VdrDisciplineReviewRow(int Id, string Discipline, string Status);
 public sealed record VdrSubmissionRow(int Id, int Revision, string? VendorTransmittal, string? ClientTransmittal, DateTime? VendorIssued, string? Purpose, string? Due, string? Ftp, string? CommentSheetNo, DateTime? CommentDate, string? Category, bool Resubmission, bool CanCommentSheet, bool CanReplySheet,
     int? CommentSheetFile, int? ReplySheetFile);

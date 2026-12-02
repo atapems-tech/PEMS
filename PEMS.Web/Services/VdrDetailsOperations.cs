@@ -67,7 +67,7 @@ public sealed class VdrDetailsOperations(IVDRService vdr, IDocumentCommentServic
             var branched = pending && i >= current && key != "Planned" && key != "Check";
             var step = branched ? (i == current ? "rejected" : "upcoming") : i < current ? "done" : i == current ? "current" : "upcoming";
             var role = StageRole.TryGetValue(key, out var r) ? localizer[r].Value : "—";
-            return new VdrStageRow(key, step, localizer["Vd_Stage_" + key].Value + " - " + role);
+            return new VdrStageRow(key, step, localizer["Vd_Stage_" + key].Value + " - " + role, localizer["Vd_Stage_" + key].Value, role);
         }).ToList();
     }
 
