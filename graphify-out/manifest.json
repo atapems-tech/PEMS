@@ -17682,9 +17682,9 @@
     "semantic_hash": ""
   },
   "PEMS.Tests/Definitions/PageRendererTests.cs": {
-    "mtime": 1796130405.6892529,
-    "seen": 1796159983.7095828,
-    "ast_hash": "11766d443e8c9c93d8d84848b0a07725",
+    "mtime": 1796217756.737491,
+    "seen": 1796221849.0099068,
+    "ast_hash": "6479fe88ec8dcabf0dcc36b41a0539d4",
     "semantic_hash": ""
   },
   "PEMS.Tests/Definitions/PdfLayoutRendererTests.cs": {
@@ -18066,9 +18066,9 @@
     "semantic_hash": ""
   },
   "PEMS.UI.Tests/DataGridTests.cs": {
-    "mtime": 1796204494.480861,
-    "seen": 1796205689.0322733,
-    "ast_hash": "7e51e9668bdb7c132507e25102ab1db0",
+    "mtime": 1796217756.7399273,
+    "seen": 1796221849.1730728,
+    "ast_hash": "3d22ddae68249c06164caf49d2b26d15",
     "semantic_hash": ""
   },
   "PEMS.UI.Tests/DataTableTests.cs": {
@@ -18684,9 +18684,9 @@
     "semantic_hash": ""
   },
   "PEMS.UI/wwwroot/pems-grid.js": {
-    "mtime": 1796205414.4402864,
-    "seen": 1796205689.1000516,
-    "ast_hash": "91d02731bbea58018385a693d1d10bed",
+    "mtime": 1796220964.9851625,
+    "seen": 1796221849.31744,
+    "ast_hash": "0a7bae93f2c56725f2945a4c5d1f603e",
     "semantic_hash": ""
   },
   "PEMS.UI/wwwroot/pems-mask.js": {
@@ -18918,9 +18918,9 @@
     "semantic_hash": ""
   },
   "PEMS.Web/Definitions/PageRenderer.cs": {
-    "mtime": 1796204494.4988587,
-    "seen": 1796205689.120752,
-    "ast_hash": "71d9fe49057b488cd6a6b71d53f73f02",
+    "mtime": 1796217756.745021,
+    "seen": 1796221849.3554528,
+    "ast_hash": "9ac3e88e18b19cd908c6f67ef6182c90",
     "semantic_hash": ""
   },
   "PEMS.Web/Definitions/PdfLayoutRenderer.cs": {
@@ -19920,9 +19920,9 @@
     "semantic_hash": ""
   },
   "tools/rebaseline/start-audit.ps1": {
-    "mtime": 1796203113.5193858,
-    "seen": 1796204266.5868592,
-    "ast_hash": "50a955c8f827e5c18ce2f860bb5d0930",
+    "mtime": 1796220964.9881601,
+    "seen": 1796221849.6412568,
+    "ast_hash": "ddbbddb2c2250b505d46d21c68ae21fb",
     "semantic_hash": ""
   },
   "tools/rebaseline/stop-audit.ps1": {
@@ -20121,6 +20121,12 @@
     "mtime": 1796205543.85926,
     "seen": 1796205689.260486,
     "ast_hash": "c1ad1515dab3e4920cee3f2bccc38436",
+    "semantic_hash": ""
+  },
+  "tools/js-tests/pems-grid-dialog-heading.test.js": {
+    "mtime": 1796220980.3521385,
+    "seen": 1796221849.6381974,
+    "ast_hash": "6730e797b659a5e8c657aaa59204e0cd",
     "semantic_hash": ""
   },
   "frontend/dashboards/package-lock.json": {
