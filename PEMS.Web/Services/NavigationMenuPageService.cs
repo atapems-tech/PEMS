@@ -31,7 +31,7 @@ public sealed class NavigationMenuPageService(INavigationMenuService menu, IDyna
                 var i = siblings[n];
                 rows.Add(new NavigationMenuRowDto
                 {
-                    Key = i.Key, ParentKey = i.ParentKey, Depth = depth, Title = string.Concat(Enumerable.Repeat("— ", depth)) + TitleOf(i, culture), Kind = i.Kind, IsActive = i.IsActive, IsSystem = i.IsSystem, IsFirst = n == 0, IsLast = n == siblings.Count - 1,
+                    Key = i.Key, ParentKey = i.ParentKey, Depth = depth, Title = string.Concat(Enumerable.Repeat("— ", depth)) + TitleOf(i, culture), Kind = i.Kind, IsActive = i.IsActive, IsSystem = i.IsSystem, VisibilityRule = i.VisibilityRule, Badge = BadgeTitle(i.BadgeKey), IsFirst = n == 0, IsLast = n == siblings.Count - 1,
                     Route = i.ExternalPath ?? (i.Controller == null ? null : $"{(string.IsNullOrEmpty(i.Area) ? "" : i.Area + "/")}{i.Controller}/{i.Action}"),
                     NoPermissionSignal = i.Kind == NavigationMenuItemKinds.Link && !HasPermissionSignal(i.VisibilityRule)
                 });
@@ -41,9 +41,11 @@ public sealed class NavigationMenuPageService(INavigationMenuService menu, IDyna
         Add("", 0);
         // items whose parent no longer exists stay visible (they can be moved to a valid parent)
         var shown = rows.Select(r => r.Key).ToHashSet();
-        rows.AddRange(all.Where(i => !shown.Contains(i.Key)).Select(i => new NavigationMenuRowDto { Key = i.Key, ParentKey = i.ParentKey, Title = TitleOf(i, culture), Kind = i.Kind, IsActive = i.IsActive, IsSystem = i.IsSystem, IsFirst = true, IsLast = true }));
+        rows.AddRange(all.Where(i => !shown.Contains(i.Key)).Select(i => new NavigationMenuRowDto { Key = i.Key, ParentKey = i.ParentKey, Title = TitleOf(i, culture), Kind = i.Kind, IsActive = i.IsActive, IsSystem = i.IsSystem, VisibilityRule = i.VisibilityRule, Badge = BadgeTitle(i.BadgeKey), IsFirst = true, IsLast = true }));
         return rows;
     }
+
+    private string? BadgeTitle(string? key) => string.IsNullOrEmpty(key) ? null : NavigationBadges.Find(key) is { } b ? l[b.TitleKey].Value : key;
 
     public async Task<List<NavigationOptionRowDto>> ParentOptionsAsync(string? culture)
     {
