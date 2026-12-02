@@ -90,6 +90,10 @@ public class TaskManagerViewRenderTests
         var ops2 = new PEMS.Web.Services.TaskManagerPagesOperations(new TaskManagerService(w.Ctx, new FakePermissionService(), new FakeNumberingService()), new WorkSpaceService(w.Ctx, new FakePermissionService()), member2, new Microsoft.Extensions.DependencyInjection.ServiceCollection().AddLogging().AddLocalization().BuildServiceProvider().GetRequiredService<Microsoft.Extensions.Localization.IStringLocalizer<PEMS.Web.Resources.SharedResource>>());
         var all = await ops2.AllWorkAsync("MNT");
         Assert.Contains(all, x => x.Key == "MNT-2");
+        // SCRUM-890: the Type filter of the baseline (the options list the types of every space; an unknown type id leaves nothing)
+        var types = await ops2.AllWorkTypeOptionsAsync();
+        Assert.True(types.Count >= 1 && types[0].Value == "");
+        Assert.Empty(await ops2.AllWorkAsync("MNT", typeId: "-1"));
     }
 
     [Fact]

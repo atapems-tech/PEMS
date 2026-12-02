@@ -86,7 +86,11 @@ public interface ITaskManagerPagesOperations
 
     /// <summary>All work the user may see (AllWork): every filter of the old page is an optional text argument (<c>spaceKey</c>, <c>text</c>, <c>assignee</c> me, unassigned or an employee id, <c>statusCategory</c>, <c>priority</c>, <c>includeArchived</c> true); at most 500 tasks, newest changes first.</summary>
     [PEMS.Application.Common.PemsOperation("TaskManagerPage", "AllWork", "Task.View")]
-    Task<List<TaskWorkRow>> AllWorkAsync(string? spaceKey = null, string? text = null, string? assignee = null, string? statusCategory = null, string? priority = null, string? includeArchived = null);
+    Task<List<TaskWorkRow>> AllWorkAsync(string? spaceKey = null, string? text = null, string? assignee = null, string? statusCategory = null, string? priority = null, string? includeArchived = null, string? typeId = null);
+
+    /// <summary>The Type filter of AllWork: the active item types of every space the user may see, labelled with the space key (the baseline filtered by one type id).</summary>
+    [PEMS.Application.Common.PemsOperation("TaskManagerPage", "AllWorkTypeOptions", "Task.View")]
+    Task<List<TaskChoice>> AllWorkTypeOptionsAsync();
 
     [PEMS.Application.Common.PemsOperation("TaskManagerPage", "SpaceOptions", "Task.View")]
     Task<List<TaskChoice>> SpaceOptionsAsync();

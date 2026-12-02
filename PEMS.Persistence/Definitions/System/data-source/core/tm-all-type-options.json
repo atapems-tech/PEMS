@@ -1,0 +1,22 @@
+{
+  "kind": "data-source",
+  "key": "tm-all-type-options",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Item types of all spaces",
+    "fa": "انواع کار در همه‌ی فضاها"
+  },
+  "description": {
+    "en": "Item types of all spaces",
+    "fa": "انواع کار در همه‌ی فضاها"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "operation",
+    "parameters": {
+      "model": "TaskManagerPage",
+      "action": "AllWorkTypeOptions"
+    }
+  }
+}

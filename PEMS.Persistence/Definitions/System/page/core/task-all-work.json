@@ -87,6 +87,15 @@
                 "value": "{{params.priority}}"
               },
               {
+                "name": "typeId",
+                "label": {
+                  "en": "Type",
+                  "fa": "نوع"
+                },
+                "kind": "select",
+                "value": "{{params.typeId}}"
+              },
+              {
                 "name": "includeArchived",
                 "label": {
                   "en": "Include archived",
@@ -118,6 +127,11 @@
                 "field": "priority",
                 "source": "/d/tm-priority-options",
                 "valueField": "value"
+              },
+              {
+                "field": "typeId",
+                "source": "/d/tm-all-type-options",
+                "valueField": "value"
               }
             ]
           }
@@ -127,7 +141,7 @@
           "component": "data-grid",
           "options": {
             "id": "task-all-work",
-            "url": "/d/task-all-work?f.spaceKey={{params.spaceKey|url}}&f.text={{params.text|url}}&f.assignee={{params.assignee|url}}&f.statusCategory={{params.statusCategory|url}}&f.priority={{params.priority|url}}&f.includeArchived={{params.includeArchived|url}}",
+            "url": "/d/task-all-work?f.spaceKey={{params.spaceKey|url}}&f.text={{params.text|url}}&f.assignee={{params.assignee|url}}&f.statusCategory={{params.statusCategory|url}}&f.priority={{params.priority|url}}&f.includeArchived={{params.includeArchived|url}}&f.typeId={{params.typeId|url}}",
             "idField": "id",
             "viewsKey": "task-all-work",
             "selectable": true,
