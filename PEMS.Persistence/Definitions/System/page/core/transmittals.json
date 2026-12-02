@@ -68,7 +68,7 @@
                 "width": 140,
                 "href": "/Transmittal/Details/{id}",
                 "header": {
-                  "en": "No",
+                  "en": "Transmittal No.",
                   "fa": "شماره"
                 }
               },
@@ -123,6 +123,7 @@
               },
               {
                 "key": "responseOverdue",
+                "hidden": true,
                 "width": 130,
                 "type": "bool",
                 "header": {
@@ -151,8 +152,8 @@
                     "url": "/Transmittal/Details/{id}",
                     "method": "get",
                     "label": {
-                      "en": "Open",
-                      "fa": "باز کردن"
+                      "en": "View",
+                      "fa": "مشاهده"
                     }
                   }
                 ],

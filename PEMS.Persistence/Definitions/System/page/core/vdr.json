@@ -227,7 +227,7 @@
                 "width": 170,
                 "href": "/p/vdr-details?id={id}",
                 "header": {
-                  "en": "Document number",
+                  "en": "Doc No.",
                   "fa": "شماره مدرک"
                 }
               },
@@ -276,7 +276,7 @@
                 "width": 70,
                 "type": "number",
                 "header": {
-                  "en": "Revision",
+                  "en": "Rev",
                   "fa": "ویرایش"
                 }
               },
@@ -298,6 +298,7 @@
               },
               {
                 "key": "overdue",
+                "hidden": true,
                 "width": 90,
                 "type": "bool",
                 "header": {
@@ -317,8 +318,8 @@
                     "url": "/p/vdr-details?id={id}",
                     "method": "get",
                     "label": {
-                      "en": "Open",
-                      "fa": "باز کردن"
+                      "en": "View",
+                      "fa": "مشاهده"
                     }
                   }
                 ],
