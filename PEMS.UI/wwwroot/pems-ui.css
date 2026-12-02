@@ -58,7 +58,7 @@
 .pems-field__group { margin-block-end: 1rem; padding: 0; border: 0; }
 .pems-field__check { display: flex; align-items: center; gap: .5rem; }
 .pems-actionbar { display: flex; flex-wrap: wrap; gap: .5rem; padding-block: .75rem; }
-.pems-actionbar--sticky { position: sticky; inset-block-end: 0; padding-inline: 1rem; border-block-start: 1px solid var(--pems-surface-border); background: var(--pems-surface); }
+.pems-actionbar--sticky { position: sticky; inset-block-end: 0; z-index: 20; padding-inline: 1rem; border-block-start: 1px solid var(--pems-surface-border); background: var(--pems-surface); }
 .pems-alert { position: relative; display: block; padding-block: .75rem; padding-inline: 1rem 2.5rem; border: 1px solid var(--pems-surface-border); border-inline-start-width: 4px; border-radius: .375rem; background: var(--pems-surface); color: var(--pems-text); }
 .pems-alert__title { margin: 0; font-weight: 600; }
 .pems-alert__text, .pems-alert__trace { margin-block: .25rem 0; color: var(--pems-text-muted); font-size: .9rem; }
