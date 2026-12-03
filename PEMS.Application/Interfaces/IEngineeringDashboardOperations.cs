@@ -31,9 +31,6 @@ public interface IEngineeringDashboardOperations
     [PEMS.Application.Common.PemsOperation("EngineeringDashboard", "DisciplineRisk")]
     Task<List<EngineeringDisciplineRow>> DisciplineRiskAsync(List<string> userRoles, string userName, int? projectId = null, int? disciplineId = null, int? minRevisionCount = null);
 
-    [PEMS.Application.Common.PemsOperation("EngineeringDashboard", "Projects")]
-    Task<List<ReportChoiceRow>> ProjectsAsync();
-
     [PEMS.Application.Common.PemsOperation("EngineeringDashboard", "Disciplines")]
     Task<List<ReportChoiceRow>> DisciplinesAsync();
 }
