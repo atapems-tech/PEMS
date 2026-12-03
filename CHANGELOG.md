@@ -3,6 +3,12 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-03 - SCRUM-845: personal settings of a list and a reading pane
+
+### Added
+
+- A `data-grid` may declare `settings`: a Settings button whose panel lets each user choose the reading pane (`off`, or `side`: a row opens beside the list, the page of `previewUrl` or the row's own view link, following the keyboard cursor), "mark as read when opened" (the post row action `markReadAction` runs quietly and the row loses its emphasis), "ask before deleting" (the confirmation of the row and bulk action `confirmAction`), page size (`pageSizes`), density, keyboard shortcuts on or off, and the chosen and frozen columns. The choices are kept per user in the browser and, with a `viewsKey`, in the saved views store on the server (`{viewsKey}.settings`), so they follow the user (the baseline letters settings). A grid without `settings` is unchanged.
+
 ## 2026-12-03 - SCRUM-890: data-view flags and a week of lanes
 
 ### Added

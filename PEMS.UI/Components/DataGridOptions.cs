@@ -160,6 +160,48 @@ public sealed record DataGridOptions : FrameOptions
     public GridFacets? Facets { get; init; }
     /// <summary>SCRUM-937 (G-05): the links of a page region docked into this grid's toolbar or a nav strip; null leaves them where the page puts them (the baseline).</summary>
     public GridDockLinks? DockLinks { get; init; }
+    /// <summary>SCRUM-845 (R2 F-e, the baseline cartable settings): the personal settings of this list (reading pane, mark read on open, confirm before a delete, page size, density,
+    /// shortcuts, chosen and frozen columns) behind a Settings button; null shows no button and the grid behaves as before.</summary>
+    public GridSettings? Settings { get; init; }
+}
+
+/// <summary>
+/// SCRUM-845 (R2 F-e, the baseline letters "settings": OpenPreviewPane, MarkReadOnOpen, ConfirmTrash, PageSize, Density, FrozenColumns, HiddenColumns): what each user may choose for a list.
+/// The definition gives the defaults and names what the choices act on; the user's choices are kept per user, in the browser and, when the grid has a
+/// <see cref="DataGridOptions.ViewsKey"/>, also in the saved views store of the server (list <c>{viewsKey}.settings</c>, view <c>settings</c>, scope user), so they follow the user to another device.
+/// </summary>
+public sealed record GridSettings
+{
+    /// <summary>The page the reading pane shows for a row, <c>{id}</c> and <c>{raw.field}</c> replaced as in a row action (a path of this site); empty: the row's own view, details or open link.</summary>
+    public string? PreviewUrl { get; init; }
+    /// <summary>The reading pane a user starts with: <c>off</c> (a row opens its page, as before) or <c>side</c> (a row opens beside the list).</summary>
+    public string Pane { get; init; } = "off";
+    /// <summary>The key of a <c>post</c> row action run quietly when a row is opened (in its page or in the pane), e.g. <c>read</c>; the row loses its emphasis. Empty: no such choice.</summary>
+    public string? MarkReadAction { get; init; }
+    /// <summary>The default of the "mark as read when opened" choice.</summary>
+    public bool MarkRead { get; init; } = true;
+    /// <summary>The key of the row and bulk action (e.g. <c>trash</c>) whose confirmation a user may turn off; its own confirm text is asked while the choice is on. Empty: no such choice.</summary>
+    public string? ConfirmAction { get; init; }
+    /// <summary>The default of the "ask before" choice.</summary>
+    public bool Confirm { get; init; } = true;
+    /// <summary>The page sizes a user may choose (the pager and the panel offer the same).</summary>
+    public IReadOnlyList<int> PageSizes { get; init; } = [20, 50, 100];
+    /// <summary>Null uses the default texts; a definition may write only the texts it changes.</summary>
+    public GridSettingsTexts? Texts { get; init; }
+}
+
+/// <summary>SCRUM-845: the texts of the settings panel and the reading pane (the density, page size and columns texts are those of <see cref="GridTexts"/>).</summary>
+public sealed record GridSettingsTexts
+{
+    public TranslatableText Settings { get; init; } = TranslatableText.Of(("en", "Settings"), ("fa", "تنظیمات"));
+    public TranslatableText ReadingPane { get; init; } = TranslatableText.Of(("en", "Reading pane"), ("fa", "پنل خواندن"));
+    public TranslatableText PaneOff { get; init; } = TranslatableText.Of(("en", "Off"), ("fa", "خاموش"));
+    public TranslatableText PaneSide { get; init; } = TranslatableText.Of(("en", "Beside the list"), ("fa", "کنار فهرست"));
+    public TranslatableText MarkRead { get; init; } = TranslatableText.Of(("en", "Mark as read when opened"), ("fa", "هنگام باز کردن، خوانده‌شده علامت بخورد"));
+    public TranslatableText Confirm { get; init; } = TranslatableText.Of(("en", "Ask before deleting"), ("fa", "پیش از حذف بپرس"));
+    public TranslatableText Shortcuts { get; init; } = TranslatableText.Of(("en", "Keyboard shortcuts"), ("fa", "میان‌برهای صفحه‌کلید"));
+    public TranslatableText OpenPage { get; init; } = TranslatableText.Of(("en", "Open in its page"), ("fa", "باز کردن در صفحه خودش"));
+    public TranslatableText Close { get; init; } = TranslatableText.Of(("en", "Close the reading pane"), ("fa", "بستن پنل خواندن"));
 }
 
 /// <summary>SCRUM-937: count pills over one column. <see cref="Source"/> is a local data source (<c>/d/{key}</c>) whose rows carry <see cref="Field"/> and <c>count</c>;
