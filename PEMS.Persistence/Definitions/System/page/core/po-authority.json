@@ -75,8 +75,8 @@
         {
           "key": "isActive",
           "header": {
-            "en": "Active",
-            "fa": "فعال"
+            "en": "Status",
+            "fa": "وضعیت"
           },
           "width": 100,
           "type": "bool"
@@ -100,14 +100,27 @@
               },
               "url": "/f/po-authority-edit/{id}",
               "method": "get"
+            },
+            {
+              "key": "toggle",
+              "label": {
+                "en": "Activate / deactivate",
+                "fa": "فعال / غیرفعال"
+              },
+              "url": "/a/po-authority-toggle",
+              "method": "post",
+              "confirm": {
+                "en": "Change the status?",
+                "fa": "وضعیت تغییر کند؟"
+              }
             }
           ]
         }
       ],
       "newUrl": "/f/po-authority-create",
       "newLabel": {
-        "en": "New authority level",
-        "fa": "سطح اختیار جدید"
+        "en": "New rule",
+        "fa": "قاعده‌ی جدید"
       }
     }
   }
