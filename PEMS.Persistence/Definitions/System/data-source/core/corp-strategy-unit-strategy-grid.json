@@ -19,6 +19,7 @@
       "fields": [
         "code",
         "unitCode",
+        "unitId",
         "strategyType",
         "internalFactorId",
         "externalFactorId",
@@ -41,6 +42,11 @@
         "code"
       ],
       "lookups": [
+        {
+          "name": "unitName",
+          "field": "unitId",
+          "label": "Name"
+        },
         {
           "name": "strategyTypeName",
           "field": "strategyType",

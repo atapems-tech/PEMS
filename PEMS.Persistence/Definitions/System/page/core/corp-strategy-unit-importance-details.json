@@ -37,6 +37,13 @@
                 }
               },
               {
+                "key": "unitName",
+                "label": {
+                  "fa": "واحد سازمانی",
+                  "en": "Organisation unit"
+                }
+              },
+              {
                 "key": "score",
                 "label": {
                   "fa": "امتیاز اهمیت (۱ تا ۵)",

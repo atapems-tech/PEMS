@@ -30,6 +30,13 @@
                 }
               },
               {
+                "key": "unitName",
+                "label": {
+                  "fa": "واحد سازمانی",
+                  "en": "Organisation unit"
+                }
+              },
+              {
                 "key": "vision",
                 "label": {
                   "fa": "چشم‌انداز (انگلیسی)",

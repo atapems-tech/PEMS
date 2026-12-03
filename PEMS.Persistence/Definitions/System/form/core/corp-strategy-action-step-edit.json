@@ -97,7 +97,8 @@
           "fa": "مجری",
           "en": "Doer"
         },
-        "kind": "text"
+        "kind": "select",
+        "optionsFrom": "corp-strategy-user-options"
       },
       {
         "name": "reportTo",
@@ -105,7 +106,8 @@
           "fa": "گزارش‌گیرنده",
           "en": "Report to"
         },
-        "kind": "text"
+        "kind": "select",
+        "optionsFrom": "corp-strategy-user-options"
       },
       {
         "name": "progress",

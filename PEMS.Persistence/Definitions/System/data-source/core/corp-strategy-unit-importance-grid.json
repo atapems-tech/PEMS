@@ -19,6 +19,7 @@
       "fields": [
         "objectiveId",
         "unitCode",
+        "unitId",
         "score",
         "isActive"
       ],
@@ -33,6 +34,11 @@
           "name": "objectiveName",
           "field": "objectiveId",
           "label": "title"
+        },
+        {
+          "name": "unitName",
+          "field": "unitId",
+          "label": "Name"
         }
       ]
     }

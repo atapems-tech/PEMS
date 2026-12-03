@@ -18,6 +18,7 @@
       "recordType": "corp-strategy-statement",
       "fields": [
         "unitCode",
+        "unitId",
         "vision",
         "visionFa",
         "mission",
@@ -33,6 +34,13 @@
       ],
       "sort": [
         "unitCode"
+      ],
+      "lookups": [
+        {
+          "name": "unitName",
+          "field": "unitId",
+          "label": "Name"
+        }
       ]
     }
   }

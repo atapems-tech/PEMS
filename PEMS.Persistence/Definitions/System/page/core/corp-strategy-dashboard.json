@@ -1,0 +1,199 @@
+{
+  "kind": "page",
+  "key": "corp-strategy-dashboard",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "داشبورد پایش استراتژی",
+    "en": "Strategy monitoring dashboard"
+  },
+  "description": {
+    "fa": "شمارش‌ها، تحقق شاخص‌ها، سهم وزن اهداف و ماتریس اعلام ریسک",
+    "en": "Counts, indicator achievement, objective weight shares and the risk notice matrix"
+  },
+  "payload": {
+    "layout": "dashboard-page",
+    "route": "corp-strategy-dashboard",
+    "regions": {
+      "kpis": [
+        {
+          "id": "objectives",
+          "component": "kpi-tile",
+          "options": {
+            "label": {
+              "fa": "اهداف راهبردی",
+              "en": "Strategic objectives"
+            },
+            "icon": "bi-bullseye"
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/corp-strategy-total-objectives",
+              "first": true,
+              "map": {
+                "value": "value"
+              }
+            }
+          }
+        },
+        {
+          "id": "corrective",
+          "component": "kpi-tile",
+          "options": {
+            "label": {
+              "fa": "اقدامات اصلاحی",
+              "en": "Corrective actions"
+            },
+            "icon": "bi-tools"
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/corp-strategy-total-corrective-actions",
+              "first": true,
+              "map": {
+                "value": "value"
+              }
+            }
+          }
+        },
+        {
+          "id": "mandatory",
+          "component": "kpi-tile",
+          "options": {
+            "label": {
+              "fa": "اعلام‌های الزامی به ریسک",
+              "en": "Mandatory risk notices"
+            },
+            "icon": "bi-exclamation-triangle"
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/corp-strategy-total-mandatory-notices",
+              "first": true,
+              "map": {
+                "value": "value"
+              }
+            }
+          }
+        }
+      ],
+      "main": [
+        {
+          "id": "achievement",
+          "component": "def:entity-chart",
+          "options": {
+            "url": "/d/corp-strategy-achievement-by-indicator",
+            "labelField": "indicatorCode",
+            "series": [
+              {
+                "field": "achievement",
+                "name": {
+                  "fa": "میانگین تحقق (درصد)",
+                  "en": "Average achievement (%)"
+                }
+              }
+            ],
+            "kind": "bar",
+            "ariaLabel": {
+              "fa": "میانگین درصد تحقق هر شاخص",
+              "en": "Average achievement of each indicator"
+            },
+            "emptyText": {
+              "fa": "هنوز داده‌ای نیست",
+              "en": "No data yet"
+            },
+            "sort": "indicatorCode"
+          }
+        }
+      ],
+      "middle": [
+        {
+          "id": "notice-matrix",
+          "component": "def:entity-matrix",
+          "options": {
+            "id": "corp-strategy-notice-matrix",
+            "url": "/d/corp-strategy-notice-matrix",
+            "rowField": "factor6",
+            "columnField": "factor7",
+            "valueField": "count",
+            "variant": "heatmap",
+            "bandBy": "product",
+            "rows": [
+              {
+                "key": "3",
+                "label": "3"
+              },
+              {
+                "key": "2",
+                "label": "2"
+              },
+              {
+                "key": "1",
+                "label": "1"
+              }
+            ],
+            "columns": [
+              {
+                "key": "1",
+                "label": "1"
+              },
+              {
+                "key": "2",
+                "label": "2"
+              },
+              {
+                "key": "3",
+                "label": "3"
+              }
+            ],
+            "bands": [
+              {
+                "from": 9,
+                "tone": "danger"
+              },
+              {
+                "from": 4,
+                "to": 8,
+                "tone": "warning"
+              },
+              {
+                "from": 1,
+                "to": 3,
+                "tone": "success"
+              }
+            ]
+          }
+        }
+      ],
+      "side": [
+        {
+          "id": "weight-share",
+          "component": "def:entity-chart",
+          "options": {
+            "url": "/d/corp-strategy-weight-by-objective",
+            "labelField": "code",
+            "series": [
+              {
+                "field": "share",
+                "name": {
+                  "fa": "سهم وزن (درصد)",
+                  "en": "Weight share (%)"
+                }
+              }
+            ],
+            "kind": "hbar",
+            "ariaLabel": {
+              "fa": "سهم وزن مصوب هر هدف از کل",
+              "en": "Share of each objective in the total approved weight"
+            },
+            "emptyText": {
+              "fa": "هنوز داده‌ای نیست",
+              "en": "No data yet"
+            },
+            "sort": "-share"
+          }
+        }
+      ]
+    }
+  }
+}

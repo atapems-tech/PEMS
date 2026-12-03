@@ -289,10 +289,22 @@
         "rule": "Perm:CorpStrategy.View"
       },
       {
-        "key": "corp-strategy-measurement-link",
+        "key": "corp-strategy-dashboard-link",
         "parent": "corp-strategy",
         "kind": "link",
         "order": 51,
+        "title": {
+          "fa": "داشبورد پایش",
+          "en": "Monitoring dashboard"
+        },
+        "page": "corp-strategy-dashboard",
+        "rule": "Perm:CorpStrategy.View"
+      },
+      {
+        "key": "corp-strategy-measurement-link",
+        "parent": "corp-strategy",
+        "kind": "link",
+        "order": 52,
         "title": {
           "fa": "مقدار شاخص",
           "en": "Indicator value"
@@ -304,7 +316,7 @@
         "key": "corp-strategy-corrective-action-link",
         "parent": "corp-strategy",
         "kind": "link",
-        "order": 52,
+        "order": 53,
         "title": {
           "fa": "اقدام اصلاحی",
           "en": "Corrective action"

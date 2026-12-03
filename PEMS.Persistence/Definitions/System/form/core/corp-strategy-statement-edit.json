@@ -36,6 +36,15 @@
         "maxLength": 30
       },
       {
+        "name": "unitId",
+        "label": {
+          "fa": "واحد سازمانی",
+          "en": "Organisation unit"
+        },
+        "kind": "select",
+        "optionsFrom": "corp-strategy-department-options"
+      },
+      {
         "name": "vision",
         "label": {
           "fa": "چشم‌انداز (انگلیسی)",
