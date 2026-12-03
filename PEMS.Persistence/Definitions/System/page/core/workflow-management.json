@@ -105,6 +105,49 @@
           "type": "bool"
         },
         {
+          "key": "openDraftVersion",
+          "header": {
+            "en": "Draft version",
+            "fa": "نسخه پیش‌نویس"
+          },
+          "width": 110,
+          "type": "number"
+        },
+        {
+          "key": "bindingSummary",
+          "header": {
+            "en": "Binding",
+            "fa": "اتصال"
+          },
+          "width": 200
+        },
+        {
+          "key": "lastModified",
+          "header": {
+            "en": "Last modified",
+            "fa": "آخرین تغییر"
+          },
+          "width": 150,
+          "type": "datetime"
+        },
+        {
+          "key": "lastPublished",
+          "header": {
+            "en": "Last published",
+            "fa": "آخرین انتشار"
+          },
+          "width": 150,
+          "type": "datetime"
+        },
+        {
+          "key": "createdBy",
+          "header": {
+            "en": "Created by",
+            "fa": "ایجادکننده"
+          },
+          "width": 130
+        },
+        {
           "key": "_actions",
           "header": {
             "en": "Actions",
@@ -151,7 +194,81 @@
             }
           ]
         }
-      ]
+      ],
+      "texts": {
+        "search": {
+          "en": "Search",
+          "fa": "جستجو"
+        },
+        "columns": {
+          "en": "Columns",
+          "fa": "ستون‌ها"
+        },
+        "density": {
+          "en": "Density",
+          "fa": "تراکم"
+        },
+        "compact": {
+          "en": "Compact",
+          "fa": "فشرده"
+        },
+        "comfortable": {
+          "en": "Comfortable",
+          "fa": "راحت"
+        },
+        "export": {
+          "en": "Export",
+          "fa": "خروجی"
+        },
+        "views": {
+          "en": "Views",
+          "fa": "نماها"
+        },
+        "saveView": {
+          "en": "Save view",
+          "fa": "ذخیره نما"
+        },
+        "viewName": {
+          "en": "View name",
+          "fa": "نام نما"
+        },
+        "loading": {
+          "en": "Loading",
+          "fa": "در حال بارگذاری"
+        },
+        "empty": {
+          "en": "No workflow definitions.",
+          "fa": "تعریف گردش کاری وجود ندارد."
+        },
+        "error": {
+          "en": "Could not load",
+          "fa": "بارگذاری نشد"
+        },
+        "rows": {
+          "en": "{0} rows",
+          "fa": "{0} ردیف"
+        },
+        "selected": {
+          "en": "{0} selected",
+          "fa": "{0} انتخاب شد"
+        },
+        "selectAllMatching": {
+          "en": "Select all {0}",
+          "fa": "انتخاب همه {0}"
+        },
+        "clearSelection": {
+          "en": "Clear",
+          "fa": "پاک کردن"
+        },
+        "filter": {
+          "en": "Filter",
+          "fa": "فیلتر"
+        },
+        "delete": {
+          "en": "Delete",
+          "fa": "حذف"
+        }
+      }
     }
   }
 }
