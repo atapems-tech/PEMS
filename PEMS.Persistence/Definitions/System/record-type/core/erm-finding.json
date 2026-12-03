@@ -1,0 +1,80 @@
+{
+  "kind": "record-type",
+  "key": "erm-finding",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "یافته‌های ممیزی",
+    "en": "Audit findings"
+  },
+  "description": {
+    "fa": "یافته‌های ممیزی با طبقه و مهلت؛ اقدام اصلاحی به NCR/CAPA می‌رود.",
+    "en": "Findings of an audit with class and deadline; corrective actions go to NCR/CAPA."
+  },
+  "payload": {
+    "titleField": "text",
+    "fields": [
+      {
+        "name": "auditId",
+        "type": "lookup",
+        "target": "erm-audit",
+        "title": {
+          "fa": "ممیزی",
+          "en": "Audit"
+        },
+        "required": true
+      },
+      {
+        "name": "findingClass",
+        "type": "choice",
+        "list": "erm-finding-class",
+        "title": {
+          "fa": "طبقه",
+          "en": "Class"
+        },
+        "required": true
+      },
+      {
+        "name": "text",
+        "type": "text",
+        "title": {
+          "fa": "یافته (انگلیسی)",
+          "en": "Finding (English)"
+        },
+        "maxLength": 1000
+      },
+      {
+        "name": "textFa",
+        "type": "text",
+        "title": {
+          "fa": "یافته (فارسی)",
+          "en": "Finding (Persian)"
+        },
+        "maxLength": 1000
+      },
+      {
+        "name": "dueOn",
+        "type": "date",
+        "title": {
+          "fa": "مهلت",
+          "en": "Deadline"
+        }
+      },
+      {
+        "name": "capaRef",
+        "type": "text",
+        "maxLength": 40,
+        "title": {
+          "fa": "شماره‌ی NCR/CAPA",
+          "en": "NCR/CAPA reference"
+        }
+      }
+    ],
+    "permissions": {
+      "read": "Erm.View",
+      "create": "Erm.Audit",
+      "edit": "Erm.Audit",
+      "delete": "Erm.Manage"
+    }
+  }
+}

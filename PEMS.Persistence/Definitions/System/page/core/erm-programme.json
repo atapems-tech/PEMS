@@ -1,0 +1,117 @@
+{
+  "kind": "page",
+  "key": "erm-programme",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "اعلام ریسک برنامه‌ها",
+    "en": "Programme risk declarations"
+  },
+  "description": {
+    "fa": "برنامه‌های اصلی اعلام‌شده از دفتر راهبرد و نتیجه‌ی ارزیابی ریسک آن‌ها.",
+    "en": "Main programmes declared by the strategy office and the result of their risk assessment."
+  },
+  "payload": {
+    "layout": "list-page",
+    "route": "erm-programme",
+    "template": "entity-list",
+    "args": {
+      "id": "erm-programme",
+      "url": "/d/erm-programme-grid",
+      "idField": "id",
+      "viewsKey": "erm-programme",
+      "columns": [
+        {
+          "key": "code",
+          "header": {
+            "fa": "کد",
+            "en": "Code"
+          },
+          "width": 140
+        },
+        {
+          "key": "title",
+          "header": {
+            "fa": "برنامه (انگلیسی)",
+            "en": "Programme (English)"
+          },
+          "width": 280
+        },
+        {
+          "key": "declarationResult",
+          "header": {
+            "fa": "نتیجه‌ی اعلام",
+            "en": "Declaration"
+          },
+          "width": 140
+        },
+        {
+          "key": "declaredOn",
+          "header": {
+            "fa": "تاریخ اعلام",
+            "en": "Declared on"
+          },
+          "width": 140,
+          "type": "date"
+        },
+        {
+          "key": "assessedOn",
+          "header": {
+            "fa": "تاریخ ارزیابی",
+            "en": "Assessed on"
+          },
+          "width": 140,
+          "type": "date"
+        },
+        {
+          "key": "highestLevel",
+          "header": {
+            "fa": "بالاترین سطح",
+            "en": "Highest level"
+          },
+          "width": 140
+        },
+        {
+          "key": "_actions",
+          "header": {
+            "fa": "عملیات",
+            "en": "Actions"
+          },
+          "type": "actions",
+          "width": 260,
+          "sortable": false,
+          "filterable": false,
+          "actions": [
+            {
+              "key": "edit",
+              "label": {
+                "fa": "ویرایش",
+                "en": "Edit"
+              },
+              "url": "/f/erm-programme-edit/{id}",
+              "method": "get"
+            },
+            {
+              "key": "toggle",
+              "label": {
+                "fa": "فعال / غیرفعال",
+                "en": "Activate / deactivate"
+              },
+              "url": "/a/erm-programme-toggle",
+              "method": "post",
+              "confirm": {
+                "fa": "وضعیت تغییر کند؟",
+                "en": "Change the status?"
+              }
+            }
+          ]
+        }
+      ],
+      "newUrl": "/f/erm-programme-create",
+      "newLabel": {
+        "fa": "جدید: اعلام ریسک برنامه‌ها",
+        "en": "New: Programme risk declarations"
+      }
+    }
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "kind": "record-type",
+  "key": "erm-objective",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ساختار شکست اهداف",
+    "en": "Objective breakdown structure"
+  },
+  "description": {
+    "fa": "اهدافی که ریسک‌ها به آن‌ها پیوند می‌خورند.",
+    "en": "Objectives that risks are linked to."
+  },
+  "payload": {
+    "titleField": "title",
+    "fields": [
+      {
+        "name": "code",
+        "type": "text",
+        "maxLength": 20,
+        "unique": true,
+        "title": {
+          "fa": "کد",
+          "en": "Code"
+        },
+        "required": true
+      },
+      {
+        "name": "title",
+        "type": "text",
+        "title": {
+          "fa": "عنوان (انگلیسی)",
+          "en": "Title (English)"
+        },
+        "maxLength": 200,
+        "required": true
+      },
+      {
+        "name": "titleFa",
+        "type": "text",
+        "title": {
+          "fa": "عنوان (فارسی)",
+          "en": "Title (Persian)"
+        },
+        "maxLength": 200,
+        "required": true
+      },
+      {
+        "name": "parentId",
+        "type": "lookup",
+        "target": "erm-objective",
+        "title": {
+          "fa": "والد",
+          "en": "Parent"
+        }
+      }
+    ],
+    "permissions": {
+      "read": "Erm.View",
+      "create": "Erm.Configure",
+      "edit": "Erm.Configure",
+      "delete": "Erm.Configure"
+    }
+  }
+}

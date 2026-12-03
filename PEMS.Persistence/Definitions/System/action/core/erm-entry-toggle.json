@@ -1,0 +1,26 @@
+{
+  "kind": "action",
+  "key": "erm-entry-toggle",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "فعال یا غیرفعال: ثبت ریسک‌ها و فرصت‌ها",
+    "en": "Activate or deactivate: Risk and opportunity register"
+  },
+  "description": {
+    "fa": "وضعیت فعال بودن را تغییر می‌دهد.",
+    "en": "Toggles a row."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.toggle",
+    "parameters": {
+      "recordType": "erm-entry"
+    },
+    "success": {
+      "fa": "وضعیت تغییر کرد.",
+      "en": "Status changed."
+    },
+    "redirect": "/p/erm-entry"
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "kind": "action",
+  "key": "erm-kri-value-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ثبت: مقادیر شاخص‌ها",
+    "en": "Create: KRI values"
+  },
+  "description": {
+    "fa": "یک ردیف ثبت می‌کند.",
+    "en": "Creates a row."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "action.steps",
+    "parameters": {
+      "steps": [
+        {
+          "handler": "record.create",
+          "as": "row",
+          "parameters": {
+            "recordType": "erm-kri-value",
+            "map": {
+              "kriId": "kriId",
+              "period": "period",
+              "value": "value",
+              "verified": "verified"
+            },
+            "required": [
+              "kriId",
+              "period",
+              "value"
+            ],
+            "unique": []
+          }
+        }
+      ]
+    },
+    "success": {
+      "fa": "ذخیره شد.",
+      "en": "Saved."
+    },
+    "redirect": "/p/erm-kri-value"
+  }
+}

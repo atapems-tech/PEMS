@@ -1,0 +1,39 @@
+{
+  "kind": "reference-data",
+  "key": "erm-direction",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "جهت شاخص",
+    "en": "Indicator direction"
+  },
+  "description": {
+    "fa": "مقادیر پیش‌فرض؛ مشتری می‌تواند اضافه، تغییر نام یا غیرفعال کند.",
+    "en": "Shipped values; a customer may add, rename or deactivate."
+  },
+  "payload": {
+    "list": "erm-direction",
+    "recordType": "erm-direction",
+    "owner": "platform",
+    "rows": [
+      {
+        "key": "UP_BAD",
+        "values": {
+          "code": "UP_BAD",
+          "title": "Increase is bad",
+          "titleFa": "افزایش نامطلوب",
+          "displayOrder": 10
+        }
+      },
+      {
+        "key": "UP_GOOD",
+        "values": {
+          "code": "UP_GOOD",
+          "title": "Increase is good",
+          "titleFa": "افزایش مطلوب",
+          "displayOrder": 20
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,155 @@
+{
+  "kind": "record-type",
+  "key": "erm-audit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ممیزی‌های ریسک",
+    "en": "Risk audits"
+  },
+  "description": {
+    "fa": "ممیزی‌های داخلی و بیرونی فرآیند ریسک با امتیاز و نتیجه.",
+    "en": "Internal and external audits of the risk process with score and result."
+  },
+  "payload": {
+    "titleField": "code",
+    "fields": [
+      {
+        "name": "code",
+        "type": "text",
+        "maxLength": 20,
+        "unique": true,
+        "title": {
+          "fa": "کد",
+          "en": "Code"
+        },
+        "numbering": "AUD-{jyyyy}-{seq:3}"
+      },
+      {
+        "name": "auditKind",
+        "type": "choice",
+        "list": "erm-audit-kind",
+        "title": {
+          "fa": "نوع",
+          "en": "Kind"
+        },
+        "required": true
+      },
+      {
+        "name": "unitId",
+        "type": "lookup",
+        "target": "erm-unit",
+        "title": {
+          "fa": "واحد ممیزی‌شونده",
+          "en": "Auditee unit"
+        }
+      },
+      {
+        "name": "auditor",
+        "type": "user",
+        "title": {
+          "fa": "ممیز",
+          "en": "Auditor"
+        }
+      },
+      {
+        "name": "auditedOn",
+        "type": "date",
+        "title": {
+          "fa": "تاریخ ممیزی",
+          "en": "Audit date"
+        }
+      },
+      {
+        "name": "criteria",
+        "type": "text",
+        "maxLength": 200,
+        "title": {
+          "fa": "معیار",
+          "en": "Criteria"
+        }
+      },
+      {
+        "name": "score",
+        "type": "decimal",
+        "precision": 18,
+        "scale": 2,
+        "title": {
+          "fa": "امتیاز (۰ تا ۱۰۰)",
+          "en": "Score (0-100)"
+        },
+        "min": 0,
+        "max": 100
+      },
+      {
+        "name": "result",
+        "type": "choice",
+        "list": "erm-audit-result",
+        "title": {
+          "fa": "نتیجه",
+          "en": "Result"
+        },
+        "compute": "values.score >= 90 ? 'VERY_GOOD' : (values.score >= 80 ? 'GOOD' : (values.score >= 70 ? 'ACCEPTABLE' : (values.score >= 60 ? 'WEAK' : 'INEFFECTIVE')))"
+      },
+      {
+        "name": "summary",
+        "type": "text",
+        "multiline": true,
+        "title": {
+          "fa": "خلاصه",
+          "en": "Summary"
+        }
+      },
+      {
+        "name": "strengths",
+        "type": "text",
+        "multiline": true,
+        "title": {
+          "fa": "نقاط قوت",
+          "en": "Strengths"
+        }
+      },
+      {
+        "name": "weaknesses",
+        "type": "text",
+        "multiline": true,
+        "title": {
+          "fa": "نقاط ضعف",
+          "en": "Weaknesses"
+        }
+      },
+      {
+        "name": "recommendations",
+        "type": "text",
+        "multiline": true,
+        "title": {
+          "fa": "توصیه‌ها",
+          "en": "Recommendations"
+        }
+      },
+      {
+        "name": "reportFile",
+        "type": "file",
+        "title": {
+          "fa": "گزارش",
+          "en": "Report"
+        }
+      },
+      {
+        "name": "status",
+        "type": "status",
+        "workflow": "erm-audit",
+        "title": {
+          "fa": "وضعیت",
+          "en": "Status"
+        }
+      }
+    ],
+    "permissions": {
+      "read": "Erm.View",
+      "create": "Erm.Audit",
+      "edit": "Erm.Audit",
+      "delete": "Erm.Manage"
+    }
+  }
+}

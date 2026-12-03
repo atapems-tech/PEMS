@@ -1,0 +1,108 @@
+{
+  "kind": "record-type",
+  "key": "erm-appetite",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "اشتهای ریسک",
+    "en": "Risk appetite"
+  },
+  "description": {
+    "fa": "بیانیه‌ی اشتها برای هر حوزه با سطح و شاخص پذیرش.",
+    "en": "Appetite statement per area with level and acceptance indicator."
+  },
+  "payload": {
+    "titleField": "area",
+    "fields": [
+      {
+        "name": "area",
+        "type": "text",
+        "title": {
+          "fa": "حوزه (انگلیسی)",
+          "en": "Area (English)"
+        },
+        "maxLength": 200,
+        "required": true
+      },
+      {
+        "name": "areaFa",
+        "type": "text",
+        "title": {
+          "fa": "حوزه (فارسی)",
+          "en": "Area (Persian)"
+        },
+        "maxLength": 200,
+        "required": true
+      },
+      {
+        "name": "level",
+        "type": "choice",
+        "list": "erm-appetite-level",
+        "title": {
+          "fa": "سطح اشتها",
+          "en": "Appetite level"
+        },
+        "required": true
+      },
+      {
+        "name": "statement",
+        "type": "text",
+        "title": {
+          "fa": "بیانیه (انگلیسی)",
+          "en": "Statement (English)"
+        },
+        "multiline": true
+      },
+      {
+        "name": "statementFa",
+        "type": "text",
+        "title": {
+          "fa": "بیانیه (فارسی)",
+          "en": "Statement (Persian)"
+        },
+        "multiline": true
+      },
+      {
+        "name": "indicator",
+        "type": "text",
+        "title": {
+          "fa": "شاخص پذیرش (انگلیسی)",
+          "en": "Acceptance indicator (English)"
+        },
+        "maxLength": 400
+      },
+      {
+        "name": "indicatorFa",
+        "type": "text",
+        "title": {
+          "fa": "شاخص پذیرش (فارسی)",
+          "en": "Acceptance indicator (Persian)"
+        },
+        "maxLength": 400
+      },
+      {
+        "name": "approvedOn",
+        "type": "date",
+        "title": {
+          "fa": "تاریخ تصویب",
+          "en": "Approved on"
+        }
+      },
+      {
+        "name": "status",
+        "type": "status",
+        "workflow": "erm-approval",
+        "title": {
+          "fa": "وضعیت",
+          "en": "Status"
+        }
+      }
+    ],
+    "permissions": {
+      "read": "Erm.View",
+      "create": "Erm.Configure",
+      "edit": "Erm.Configure",
+      "delete": "Erm.Configure"
+    }
+  }
+}

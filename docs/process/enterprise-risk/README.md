@@ -1,0 +1,86 @@
+# Enterprise risk management: reference procedures / مدیریت ریسک‌های سازمانی: روش‌های مرجع
+
+Status: 2026-12-03. These are the reference texts of the ERM process (SCRUM-953, 960, 962, 964, 971, 972, 973, 974). They are
+generic and neutral: no organization, site, person, document code prefix or real record. Every number (scales, thresholds,
+frequencies, deadlines) is a **setting** and only an example. The sample data in `fixtures/` is **synthetic**. The same texts ship
+in the app as Help articles (`help-article/core/erm-procedure-01..07`). The module itself is built as definitions only (ADR-0017):
+`PEMS.Persistence/Definitions/System/*/core/erm-*.json`.
+
+وضعیت: ۱۴۰۵/۰۹/۱۲. این‌ها متن‌های مرجع فرآیند مدیریت ریسک‌های سازمانی هستند. متن عمومی و بی‌نام است: نام سازمان، سایت، شخص، پیشوند کد سند
+یا داده‌ی واقعی ندارد. همه‌ی اعداد (مقیاس‌ها، آستانه‌ها، تناوب‌ها، مهلت‌ها) **تنظیمات** و فقط نمونه‌اند. داده‌های پوشه‌ی `fixtures/`
+**ساختگی** است. همین متن‌ها در برنامه به‌صورت مقاله‌های راهنما می‌آیند. خود ماژول فقط با تعریف ساخته شده است (ADR-0017).
+
+## Files / فایل‌ها
+
+| File | Content (en) | محتوا (fa) |
+|---|---|---|
+| [01-enterprise-risk-management.md](01-enterprise-risk-management.md) | Umbrella procedure: principles, roles, process, indicators | روش اجرایی اصلی: اصول، نقش‌ها، فرآیند، شاخص‌ها |
+| [02-framework-criteria-appetite.md](02-framework-criteria-appetite.md) | Context, risk sources, RBS, scales, appetite and tolerance | زمینه، منابع ریسک، RBS، مقیاس‌ها، اشتها و تحمل |
+| [03-identification-and-assessment.md](03-identification-and-assessment.md) | Identification form, analysis, RPN, prioritisation | فرم شناسایی، تحلیل، RPN، اولویت‌بندی |
+| [04-treatment.md](04-treatment.md) | Treatment strategies, action plan, residual risk | راهبردهای تیمار، برنامه‌ی اقدام، ریسک باقیمانده |
+| [05-monitoring-and-reporting.md](05-monitoring-and-reporting.md) | KRIs, events and losses, periodic and monthly report, profile | KRI، رخداد و زیان، گزارش دوره‌ای و ماهانه، پروفایل |
+| [06-governance-and-communication.md](06-governance-and-communication.md) | Risk committee charter, working groups, communication | منشور کمیته، کارگروه‌ها، ارتباطات |
+| [07-internal-audit-and-maturity.md](07-internal-audit-and-maturity.md) | Internal audit, scoring, findings, maturity model | ممیزی داخلی، امتیازدهی، یافته‌ها، مدل بلوغ |
+| [fixtures/sample-records.json](fixtures/sample-records.json) | Synthetic sample records, the source of the `erm-sample-*` demo rows | رکوردهای نمونه‌ی ساختگی، منبع ردیف‌های نمایشی |
+
+## Overlap with PEMS (main, 2026-12-03) / همپوشانی با PEMS
+
+Verdicts: **covered** (reuse, nothing new), **partial** (reuse plus an addition in the named issue), **new**, **other process**,
+**out of product**.
+
+| Source part | PEMS today | Verdict | Issue |
+|---|---|---|---|
+| Umbrella procedure, policy, appetite document, process card | Help Center | new: neutral reference text here and as Help articles | this folder, `erm-procedure-*` |
+| Work instructions and forms of the source process | - | rewritten as neutral fa/en procedures; forms became record types and forms; no logo, name, code prefix or real data | this folder |
+| Risk committee charter, working-group instructions | Documents fit document control (DCC) | covered (as documents) + reference text | #971 |
+| Committee and working-group meetings, minutes | `Meeting` (platform entity) | covered; the lookup from a governance body waits for SCRUM-1006 | #971 |
+| Domain risk (MOC, work request, vendor, asset criticality, RCM/FMEA) | Exists | covered (different subject, untouched) | - |
+| Units, categories, RBS/OBS, criteria, appetite | - | new, built as definitions | #953 |
+| Identification form, register, assessments, controls | - | new, built as definitions | #960 |
+| Treatment actions and follow-up | - | new, built as definitions; overdue reminders wait for #61 | #962 |
+| KRIs, events and losses | `KpiTarget` = fixed system KPIs only | new, built as definitions; periodic values of a shared indicator bank: SCRUM-956 | #964 |
+| Programme risk declaration, quarterly specialist report, report register | - | new, built as definitions | #971 |
+| Maturity model, initiatives, roadmap | - | other process: the generic maturity model SCRUM-954 | #972 consumes SCRUM-954 |
+| Internal audit and ISO 31000 audit | Findings fit NCR/CAPA (#232) | new (audit, findings) + partial (CAPA reference) | #972, #232 |
+| Monthly report, profile document, dashboards | KPI tiles, charts, export on main | partial: aggregate reads shipped; heat map waits for SCRUM-1008, snapshot for #59 | #973 |
+| Current workbook data (live register and actions) | - | **not transferred** (no real data); synthetic demo rows + a customer import path | #974 |
+| Master plan, work plan and status report of the unit | - | out of product | - |
+| Corporate governance regulation, top-management commitment statement | Organizational documents | out of product (summarised in 01 and 06) | - |
+
+## What is built / آنچه ساخته شد
+
+All files are `PEMS.Persistence/Definitions/System/{kind}/core/erm-*.json` (appKey `core`), every text in fa and en.
+
+| Part | Definitions |
+|---|---|
+| Permissions and roles | `permission-set/erm-access`: `Erm.View`, `Erm.Identify`, `Erm.Manage`, `Erm.Approve`, `Erm.Audit`, `Erm.Configure`; roles `Erm.RiskManager`, `Erm.RiskExpert`, `Erm.RiskOwner`, `Erm.Committee`, `Erm.Auditor` |
+| Value lists (15) | `erm-entry-type`, `-origin`, `-level`, `-strategy`, `-assessment-kind`, `-control-type`, `-action-state`, `-period`, `-direction`, `-appetite-level`, `-audit-kind`, `-audit-result`, `-finding-class`, `-report-validity`, `-declaration-result` (record type + rows + options) |
+| Records (18) | `erm-unit`, `-rbs`, `-objective`, `-criteria`, `-appetite`, `-entry`, `-assessment`, `-control`, `-action`, `-kri`, `-kri-value`, `-event`, `-body`, `-programme`, `-quarterly`, `-report`, `-audit`, `-finding`; each with a list read, options, create/edit forms and actions, activate/deactivate and a list page |
+| Computed and numbered | RPN = severity x probability; level from RPN (6 / 10); audit result class from the score; codes `RSK-`, `ACT-`, `EVT-`, `AUD-`, `RPT-` per Jalali year, `KRI-` |
+| Processes | `erm-identification`, `erm-approval` (the author cannot approve), `erm-audit`, `erm-event-review` |
+| Detail pages | `erm-entry-details` (assessments, controls, actions, KRIs, events), `erm-audit-details` (findings), `erm-kri-details` (values) |
+| Dashboard reads | `erm-by-level`, `-by-unit`, `-by-type`, `-by-strategy`, `-actions-by-state`, `-actions-by-unit`, `-events-by-risk` |
+| Menu, Help | `erm-menu`; `erm-procedure-01..07` |
+| Demo rows | `erm-sample-*` (`sample: true`), synthetic |
+
+## What waits / آنچه منتظر است
+
+| Need | Waits for |
+|---|---|
+| Thresholds of the level as settings (today 6 and 10 in the expression) | SCRUM-1007 |
+| 5 by 5 heat map from records | SCRUM-1008 |
+| Lookup to platform entities (org unit, person, Meeting) | SCRUM-1006 |
+| Overdue and due reminders, escalation | #61 |
+| Tree editing of RBS / OBS | SCRUM-783 |
+| Maturity model and assessments | SCRUM-954 |
+| Shared indicator bank | SCRUM-956 |
+| Monthly report snapshot | #59 |
+| Checklist rows of an audit from a template | SCRUM-1004 |
+| KRI status colour from the limits, audit result "immediate action" after a critical finding (values of other records) | generic request: compute over a parent or child record |
+
+## Rules for this folder / قواعد این پوشه
+
+- Roles are generic (risk manager, risk expert, risk owner, specialist owner, committee chair, committee secretary, auditor).
+  Replace them with the customer's titles at implementation. / نقش‌ها عمومی‌اند و هنگام استقرار با عنوان‌های مشتری جایگزین می‌شوند.
+- Numbers are settings and examples. / اعداد تنظیمات و نمونه‌اند.
+- Fixtures are synthetic. Never copy a customer's real records here. / داده‌ی نمونه ساختگی است؛ هرگز داده‌ی واقعی مشتری اینجا نیاید.

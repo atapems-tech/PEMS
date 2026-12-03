@@ -1,0 +1,61 @@
+{
+  "kind": "reference-data",
+  "key": "erm-sample-action",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ردیف‌های نمونه: اقدام‌های تیمار",
+    "en": "Demo rows: Treatment actions"
+  },
+  "description": {
+    "fa": "ردیف‌های نمونه‌ی ساختگی؛ فقط جایی که نمونه‌ها فعال است.",
+    "en": "Synthetic demo rows; applied only where samples are on."
+  },
+  "payload": {
+    "list": "erm-sample-action",
+    "recordType": "erm-action",
+    "owner": "application",
+    "sample": true,
+    "rows": [
+      {
+        "key": "ACT-DEMO-001",
+        "values": {
+          "code": "ACT-DEMO-001",
+          "entryId": "PRD-001",
+          "startOn": "2025-02-01",
+          "dueOn": "2025-08-01",
+          "progress": 100,
+          "actionState": "DONE",
+          "description": "Replace worn gearbox",
+          "descriptionFa": "تعویض گیربکس فرسوده"
+        }
+      },
+      {
+        "key": "ACT-DEMO-002",
+        "values": {
+          "code": "ACT-DEMO-002",
+          "entryId": "ITS-001",
+          "startOn": "2025-04-01",
+          "dueOn": "2025-07-01",
+          "progress": 40,
+          "actionState": "IN_PROGRESS",
+          "description": "Test restore every quarter",
+          "descriptionFa": "آزمون بازیابی هر فصل"
+        }
+      },
+      {
+        "key": "ACT-DEMO-003",
+        "values": {
+          "code": "ACT-DEMO-003",
+          "entryId": "FIN-001",
+          "startOn": "2025-03-01",
+          "dueOn": "2025-07-01",
+          "progress": 0,
+          "actionState": "PLANNED",
+          "description": "Credit insurance for large customers",
+          "descriptionFa": "بیمه‌ی اعتباری مشتریان بزرگ"
+        }
+      }
+    ]
+  }
+}

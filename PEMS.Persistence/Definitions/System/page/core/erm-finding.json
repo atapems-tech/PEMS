@@ -1,0 +1,100 @@
+{
+  "kind": "page",
+  "key": "erm-finding",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "یافته‌های ممیزی",
+    "en": "Audit findings"
+  },
+  "description": {
+    "fa": "یافته‌های ممیزی با طبقه و مهلت؛ اقدام اصلاحی به NCR/CAPA می‌رود.",
+    "en": "Findings of an audit with class and deadline; corrective actions go to NCR/CAPA."
+  },
+  "payload": {
+    "layout": "list-page",
+    "route": "erm-finding",
+    "template": "entity-list",
+    "args": {
+      "id": "erm-finding",
+      "url": "/d/erm-finding-grid",
+      "idField": "id",
+      "viewsKey": "erm-finding",
+      "columns": [
+        {
+          "key": "auditCode",
+          "header": {
+            "fa": "ممیزی",
+            "en": "Audit"
+          },
+          "width": 140
+        },
+        {
+          "key": "findingClass",
+          "header": {
+            "fa": "طبقه",
+            "en": "Class"
+          },
+          "width": 140
+        },
+        {
+          "key": "text",
+          "header": {
+            "fa": "یافته (انگلیسی)",
+            "en": "Finding (English)"
+          },
+          "width": 280
+        },
+        {
+          "key": "dueOn",
+          "header": {
+            "fa": "مهلت",
+            "en": "Deadline"
+          },
+          "width": 140,
+          "type": "date"
+        },
+        {
+          "key": "_actions",
+          "header": {
+            "fa": "عملیات",
+            "en": "Actions"
+          },
+          "type": "actions",
+          "width": 260,
+          "sortable": false,
+          "filterable": false,
+          "actions": [
+            {
+              "key": "edit",
+              "label": {
+                "fa": "ویرایش",
+                "en": "Edit"
+              },
+              "url": "/f/erm-finding-edit/{id}",
+              "method": "get"
+            },
+            {
+              "key": "toggle",
+              "label": {
+                "fa": "فعال / غیرفعال",
+                "en": "Activate / deactivate"
+              },
+              "url": "/a/erm-finding-toggle",
+              "method": "post",
+              "confirm": {
+                "fa": "وضعیت تغییر کند؟",
+                "en": "Change the status?"
+              }
+            }
+          ]
+        }
+      ],
+      "newUrl": "/f/erm-finding-create",
+      "newLabel": {
+        "fa": "جدید: یافته‌های ممیزی",
+        "en": "New: Audit findings"
+      }
+    }
+  }
+}

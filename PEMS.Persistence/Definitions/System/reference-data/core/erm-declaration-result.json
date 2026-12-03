@@ -1,0 +1,39 @@
+{
+  "kind": "reference-data",
+  "key": "erm-declaration-result",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "نتیجه‌ی اعلام برنامه",
+    "en": "Programme declaration result"
+  },
+  "description": {
+    "fa": "مقادیر پیش‌فرض؛ مشتری می‌تواند اضافه، تغییر نام یا غیرفعال کند.",
+    "en": "Shipped values; a customer may add, rename or deactivate."
+  },
+  "payload": {
+    "list": "erm-declaration-result",
+    "recordType": "erm-declaration-result",
+    "owner": "platform",
+    "rows": [
+      {
+        "key": "MANDATORY",
+        "values": {
+          "code": "MANDATORY",
+          "title": "Mandatory",
+          "titleFa": "اعلام الزامی",
+          "displayOrder": 10
+        }
+      },
+      {
+        "key": "WATCH",
+        "values": {
+          "code": "WATCH",
+          "title": "Watch",
+          "titleFa": "تحت نظر",
+          "displayOrder": 20
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "kind": "action",
+  "key": "erm-rbs-update",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ویرایش: ساختار شکست ریسک",
+    "en": "Edit: Risk breakdown structure"
+  },
+  "description": {
+    "fa": "یک ردیف را ویرایش می‌کند (شناسه‌ی ارسالی آن را مشخص می‌کند).",
+    "en": "Updates a row (the posted id names it)."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.update",
+    "parameters": {
+      "recordType": "erm-rbs",
+      "map": {
+        "code": "code",
+        "title": "title",
+        "titleFa": "titleFa",
+        "parentId": "parentId",
+        "level": "level"
+      },
+      "required": [
+        "code",
+        "title",
+        "titleFa"
+      ],
+      "unique": [
+        {
+          "fields": [
+            "code"
+          ],
+          "message": {
+            "fa": "این کد قبلا ثبت شده است.",
+            "en": "This code already exists."
+          }
+        }
+      ]
+    },
+    "success": {
+      "fa": "ذخیره شد.",
+      "en": "Saved."
+    },
+    "redirect": "/p/erm-rbs"
+  }
+}

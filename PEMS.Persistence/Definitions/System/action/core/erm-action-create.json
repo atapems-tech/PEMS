@@ -1,0 +1,75 @@
+{
+  "kind": "action",
+  "key": "erm-action-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ثبت: اقدام‌های تیمار",
+    "en": "Create: Treatment actions"
+  },
+  "description": {
+    "fa": "یک ردیف ثبت می‌کند.",
+    "en": "Creates a row."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "action.steps",
+    "parameters": {
+      "steps": [
+        {
+          "handler": "file.upload",
+          "as": "evidence",
+          "parameters": {
+            "field": "evidence",
+            "profile": "attachment",
+            "folder": "erm"
+          }
+        },
+        {
+          "handler": "record.create",
+          "as": "row",
+          "parameters": {
+            "recordType": "erm-action",
+            "map": {
+              "code": "code",
+              "entryId": "entryId",
+              "description": "description",
+              "descriptionFa": "descriptionFa",
+              "unitId": "unitId",
+              "doer": "doer",
+              "followUpOwner": "followUpOwner",
+              "startOn": "startOn",
+              "dueOn": "dueOn",
+              "progress": "progress",
+              "actionState": "actionState",
+              "evidenceKey": "evidence"
+            },
+            "required": [
+              "entryId",
+              "dueOn"
+            ],
+            "unique": [
+              {
+                "fields": [
+                  "code"
+                ],
+                "message": {
+                  "fa": "این کد قبلا ثبت شده است.",
+                  "en": "This code already exists."
+                }
+              }
+            ]
+          },
+          "values": {
+            "evidenceKey": "step:evidence.key"
+          }
+        }
+      ]
+    },
+    "success": {
+      "fa": "ذخیره شد.",
+      "en": "Saved."
+    },
+    "redirect": "/p/erm-action"
+  }
+}

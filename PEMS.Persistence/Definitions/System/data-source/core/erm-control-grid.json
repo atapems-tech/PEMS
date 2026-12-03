@@ -1,0 +1,45 @@
+{
+  "kind": "data-source",
+  "key": "erm-control-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "فهرست کنترل‌های موجود",
+    "en": "Existing controls list"
+  },
+  "description": {
+    "fa": "خواندن فهرست برای صفحه.",
+    "en": "List read for the page."
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "erm-control",
+      "fields": [
+        "entryId",
+        "description",
+        "descriptionFa",
+        "controlType",
+        "owner",
+        "effectiveness",
+        "assessedOn",
+        "isActive"
+      ],
+      "search": [
+        "description",
+        "descriptionFa"
+      ],
+      "sort": [
+        "entryId"
+      ],
+      "lookups": [
+        {
+          "name": "entryCode",
+          "field": "entryId",
+          "label": "code"
+        }
+      ]
+    }
+  }
+}

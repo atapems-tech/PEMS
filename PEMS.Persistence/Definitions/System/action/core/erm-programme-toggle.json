@@ -1,0 +1,26 @@
+{
+  "kind": "action",
+  "key": "erm-programme-toggle",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "فعال یا غیرفعال: اعلام ریسک برنامه‌ها",
+    "en": "Activate or deactivate: Programme risk declarations"
+  },
+  "description": {
+    "fa": "وضعیت فعال بودن را تغییر می‌دهد.",
+    "en": "Toggles a row."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.toggle",
+    "parameters": {
+      "recordType": "erm-programme"
+    },
+    "success": {
+      "fa": "وضعیت تغییر کرد.",
+      "en": "Status changed."
+    },
+    "redirect": "/p/erm-programme"
+  }
+}

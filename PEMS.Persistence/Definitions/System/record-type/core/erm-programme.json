@@ -1,0 +1,116 @@
+{
+  "kind": "record-type",
+  "key": "erm-programme",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "اعلام ریسک برنامه‌ها",
+    "en": "Programme risk declarations"
+  },
+  "description": {
+    "fa": "برنامه‌های اصلی اعلام‌شده از دفتر راهبرد و نتیجه‌ی ارزیابی ریسک آن‌ها.",
+    "en": "Main programmes declared by the strategy office and the result of their risk assessment."
+  },
+  "payload": {
+    "titleField": "title",
+    "fields": [
+      {
+        "name": "code",
+        "type": "text",
+        "maxLength": 20,
+        "unique": true,
+        "title": {
+          "fa": "کد",
+          "en": "Code"
+        },
+        "required": true
+      },
+      {
+        "name": "title",
+        "type": "text",
+        "title": {
+          "fa": "برنامه (انگلیسی)",
+          "en": "Programme (English)"
+        },
+        "maxLength": 300,
+        "required": true
+      },
+      {
+        "name": "titleFa",
+        "type": "text",
+        "title": {
+          "fa": "برنامه (فارسی)",
+          "en": "Programme (Persian)"
+        },
+        "maxLength": 300,
+        "required": true
+      },
+      {
+        "name": "perspective",
+        "type": "text",
+        "title": {
+          "fa": "منظر (انگلیسی)",
+          "en": "Perspective (English)"
+        },
+        "maxLength": 100
+      },
+      {
+        "name": "perspectiveFa",
+        "type": "text",
+        "title": {
+          "fa": "منظر (فارسی)",
+          "en": "Perspective (Persian)"
+        },
+        "maxLength": 100
+      },
+      {
+        "name": "declarationResult",
+        "type": "choice",
+        "list": "erm-declaration-result",
+        "title": {
+          "fa": "نتیجه‌ی اعلام",
+          "en": "Declaration"
+        }
+      },
+      {
+        "name": "declaredOn",
+        "type": "date",
+        "title": {
+          "fa": "تاریخ اعلام",
+          "en": "Declared on"
+        }
+      },
+      {
+        "name": "assessedOn",
+        "type": "date",
+        "title": {
+          "fa": "تاریخ ارزیابی",
+          "en": "Assessed on"
+        }
+      },
+      {
+        "name": "highestLevel",
+        "type": "choice",
+        "list": "erm-level",
+        "title": {
+          "fa": "بالاترین سطح",
+          "en": "Highest level"
+        }
+      },
+      {
+        "name": "owner",
+        "type": "user",
+        "title": {
+          "fa": "مالک ریسک",
+          "en": "Risk owner"
+        }
+      }
+    ],
+    "permissions": {
+      "read": "Erm.View",
+      "create": "Erm.Manage",
+      "edit": "Erm.Manage",
+      "delete": "Erm.Manage"
+    }
+  }
+}

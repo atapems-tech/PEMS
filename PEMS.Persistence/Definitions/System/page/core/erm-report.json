@@ -1,0 +1,100 @@
+{
+  "kind": "page",
+  "key": "erm-report",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "فهرست گزارش‌های ریسک",
+    "en": "Risk report register"
+  },
+  "description": {
+    "fa": "گزارش‌های ریسک و بحران با وضعیت اعتبار.",
+    "en": "Risk and crisis reports with validity status."
+  },
+  "payload": {
+    "layout": "list-page",
+    "route": "erm-report",
+    "template": "entity-list",
+    "args": {
+      "id": "erm-report",
+      "url": "/d/erm-report-grid",
+      "idField": "id",
+      "viewsKey": "erm-report",
+      "columns": [
+        {
+          "key": "code",
+          "header": {
+            "fa": "کد",
+            "en": "Code"
+          },
+          "width": 140
+        },
+        {
+          "key": "title",
+          "header": {
+            "fa": "عنوان (انگلیسی)",
+            "en": "Title (English)"
+          },
+          "width": 280
+        },
+        {
+          "key": "reportDate",
+          "header": {
+            "fa": "تاریخ",
+            "en": "Date"
+          },
+          "width": 140,
+          "type": "date"
+        },
+        {
+          "key": "validity",
+          "header": {
+            "fa": "اعتبار",
+            "en": "Validity"
+          },
+          "width": 140
+        },
+        {
+          "key": "_actions",
+          "header": {
+            "fa": "عملیات",
+            "en": "Actions"
+          },
+          "type": "actions",
+          "width": 260,
+          "sortable": false,
+          "filterable": false,
+          "actions": [
+            {
+              "key": "edit",
+              "label": {
+                "fa": "ویرایش",
+                "en": "Edit"
+              },
+              "url": "/f/erm-report-edit/{id}",
+              "method": "get"
+            },
+            {
+              "key": "toggle",
+              "label": {
+                "fa": "فعال / غیرفعال",
+                "en": "Activate / deactivate"
+              },
+              "url": "/a/erm-report-toggle",
+              "method": "post",
+              "confirm": {
+                "fa": "وضعیت تغییر کند؟",
+                "en": "Change the status?"
+              }
+            }
+          ]
+        }
+      ],
+      "newUrl": "/f/erm-report-create",
+      "newLabel": {
+        "fa": "جدید: فهرست گزارش‌های ریسک",
+        "en": "New: Risk report register"
+      }
+    }
+  }
+}

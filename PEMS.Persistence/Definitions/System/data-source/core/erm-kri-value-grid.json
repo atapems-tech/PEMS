@@ -1,0 +1,41 @@
+{
+  "kind": "data-source",
+  "key": "erm-kri-value-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "فهرست مقادیر شاخص‌ها",
+    "en": "KRI values list"
+  },
+  "description": {
+    "fa": "خواندن فهرست برای صفحه.",
+    "en": "List read for the page."
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "erm-kri-value",
+      "fields": [
+        "kriId",
+        "period",
+        "value",
+        "verified",
+        "isActive"
+      ],
+      "search": [
+        "period"
+      ],
+      "sort": [
+        "kriId"
+      ],
+      "lookups": [
+        {
+          "name": "kriCode",
+          "field": "kriId",
+          "label": "code"
+        }
+      ]
+    }
+  }
+}

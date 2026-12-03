@@ -1,0 +1,53 @@
+{
+  "kind": "help-article",
+  "key": "erm-procedure-02",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "چارچوب، معیارها و اشتهای ریسک",
+    "en": "Framework, criteria and risk appetite"
+  },
+  "description": {
+    "fa": "روش مرجع مدیریت ریسک‌های سازمانی (عمومی).",
+    "en": "Reference procedure of enterprise risk management (generic)."
+  },
+  "payload": {
+    "code": "ERM-PROC-02",
+    "category": "erm",
+    "categoryTitle": {
+      "fa": "ریسک سازمانی",
+      "en": "Enterprise risk"
+    },
+    "categoryIcon": "bi-shield-exclamation",
+    "type": "Workflow",
+    "order": 2,
+    "roles": [
+      "Erm.RiskManager",
+      "Erm.RiskExpert",
+      "Erm.RiskOwner",
+      "Erm.Committee",
+      "Erm.Auditor"
+    ],
+    "title": {
+      "fa": "چارچوب، معیارها و اشتهای ریسک",
+      "en": "Framework, criteria and risk appetite"
+    },
+    "summary": {
+      "fa": "زمینه. بیرونی: عوامل اجتماعی، فرهنگی، سیاسی، قانونی، مقرراتی، مالی، فناوری، اقتصادی و زیست‌محیطی؛ پیشران‌ها و روندهای کلیدی؛ نیازهای ذی‌نفعان بیرونی؛ قراردادها؛ پیچیدگی شبکه‌ها و وابستگی‌ها. درونی: چشم‌انداز، مأموریت و ارزش‌ها؛ حاکمیت و ساختار؛ راهبرد، اهداف و خط‌مشی‌ها؛ فرهنگ؛ استانداردهای پذیرفته؛",
+      "en": "Context. External: social, cultural, political, legal, regulatory, financial, technological, economic and environmental factors; key drivers and trends; external stakeholders' needs; contracts; network complexity and dependencies. Internal: vision, mission and values; governance and structure; strat"
+    },
+    "body": {
+      "fa": "<p><strong>زمینه.</strong> <em>بیرونی</em>: عوامل اجتماعی، فرهنگی، سیاسی، قانونی، مقرراتی، مالی، فناوری، اقتصادی و زیست‌محیطی؛ پیشران‌ها و روندهای کلیدی؛ نیازهای ذی‌نفعان بیرونی؛ قراردادها؛ پیچیدگی شبکه‌ها و وابستگی‌ها. <em>درونی</em>: چشم‌انداز، مأموریت و ارزش‌ها؛ حاکمیت و ساختار؛ راهبرد، اهداف و خط‌مشی‌ها؛ فرهنگ؛ استانداردهای پذیرفته؛ توانمندی‌ها (سرمایه، زمان، افراد، دانش، فرآیندها، سیستم‌ها)؛ داده و جریان اطلاعات؛ ذی‌نفعان درونی؛ قراردادها؛ وابستگی‌های متقابل.</p><p><strong>انواع ریسک.</strong> راهبردی، مالی (نرخ ارز، نسبت‌های ترازنامه، اعتباری، نقدینگی، قیمت)، فرآیندی (عملیاتی)، سرمایه‌ی انسانی، پروژه، مخاطرات شغلی، زیست‌محیطی، ایمنی.</p><p><strong>منابع ریسک (نمونه).</strong> فناوری، افراد، سازمان، ابزار، نیازمندی‌ها، برآورد، قوانین، فرآیند، محیط زیست، خطر، راهبرد، دانش.</p><p><strong>ساختار شکست ریسک (RBS).</strong> سطح ۱: تطبیق، مالی، عملیاتی، راهبردی. سطح ۲ و ۳: گروه‌ها و عنوان‌ها (مثلاً استانداردهای اخلاقی، رشوه، هزینه‌ها، دارایی‌ها، برند). هر گره کد، والد و عنوان دوزبانه دارد. ساختار شکست اهداف (OBS) اهدافی را که ریسک‌ها به آن‌ها پیوند می‌خورند فهرست می‌کند.</p><p><strong>مقیاس احتمال (نمونه).</strong></p><table><thead><tr><th>امتیاز</th><th>برچسب</th><th>تناوب</th></tr></thead><tbody><tr><td>۱</td><td>خیلی کم</td><td>تاکنون در سازمان رخ نداده</td></tr><tr><td>۲</td><td>کم</td><td>چند سال یک‌بار</td></tr><tr><td>۳</td><td>متوسط</td><td>حدود سالی یک‌بار</td></tr><tr><td>۴</td><td>زیاد</td><td>چند ماه یک‌بار</td></tr><tr><td>۵</td><td>خیلی زیاد</td><td>به‌طور مستمر</td></tr></tbody></table><p><strong>مقیاس شدت.</strong> امتیاز ۱ تا ۵ برای هر بُعد اثر: قوانین و الزامات، عملیات، منابع انسانی، شهرت، محیط زیست، فرآیند و ساختار مدیریتی، زمان اجرا، محصول، ایمنی و سلامت، مشتری، مالی (بازه‌های مبلغ قابل تنظیم). بیشترین امتیاز ابعاد، شدت است. فرصت‌ها مقیاس مثبت خود را دارند (بهره‌وری، رضایت، فرآیند، محصول، زمان، منفعت مالی).</p><p><strong>سطح.</strong> RPN = شدت × احتمال (۱ تا ۲۵). آستانه‌های نمونه: پایین کمتر از ۶، متوسط ۶ تا ۹، بالا ۱۰ و بیشتر. پاسخ بر حسب سطح: پایین = پذیرش و پایش؛ متوسط = برنامه‌ی تیمار، پیگیری فصلی، تصمیم کارگروه؛ بالا = تیمار فوری و گزارش به کمیته و مدیر ارشد. فرصت‌ها: کم‌اثر RPN ۱ تا ۵، بالا RPN ۱۰ تا ۲۵ = بهره‌برداری فوری. ریسک نزدیک ناحیه‌ی ALARP فقط وقتی پذیرفته می‌شود که کاهش بیشتر به‌طور معقول ممکن نباشد؛ الزامات قانونی و مشتری در هر حال باید کامل رعایت شود.</p><p><strong>اشتهای ریسک.</strong> <em>اشتها</em>: مقدار و نوع ریسکی که سازمان برای خلق ارزش می‌پذیرد. <em>تحمل</em>: حدود قابل‌اندازه‌گیری که فراتر از آن پذیرفتنی نیست. <em>ظرفیت</em>: بیشترین ریسکی که سازمان بدون تهدید بقا تحمل می‌کند. بیانیه‌ی اشتها برای هر حوزه با سطح (ریسک‌گریز، پایین، متوسط، بالا) و شاخص پذیرش تعیین می‌شود.</p><p><strong>سطح اشتها به تفکیک حوزه (نمونه).</strong></p><table><thead><tr><th>حوزه</th><th>اشتها</th><th>شاخص پذیرش (نمونه)</th></tr></thead><tbody><tr><td>سلامت، ایمنی و ایمنی فرآیند</td><td>بسیار پایین (ریسک‌گریز)</td><td>صفر حادثه‌ی منجر به فوت</td></tr><tr><td>عملیات</td><td>پایین</td><td>بدون توقف برنامه‌ریزی‌نشده‌ی تجهیز کلیدی بیش از ساعت تعیین‌شده</td></tr><tr><td>تطبیق و حقوقی</td><td>بسیار پایین</td><td>بدون نقض مقرراتی مهم</td></tr><tr><td>مالی</td><td>متوسط</td><td>نقدینگی بالاتر از ماه‌های هزینه‌ی تعیین‌شده</td></tr><tr><td>راهبردی و رشد</td><td>متوسط تا بالا</td><td>برنامه‌ها در سطح ریسک مصوب</td></tr><tr><td>شهرت و ذی‌نفعان</td><td>پایین</td><td>بدون شکایت جدی حل‌نشده</td></tr></tbody></table><p><strong>تعیین حدود تحمل.</strong> برای هر شاخص کلیدی ریسک: درخواست داده (مالک، منبع، دوره)، گردآوری مقادیر خام، محاسبه‌ی آمار مبنا (تعداد، میانگین، میانه، صدک ۹۰، بدترین مقدار)، پیشنهاد هدف، حد هشدار، حد تحمل و حد نقض با ضرایب قابل تنظیم (نمونه: هشدار ۱۰٪، تحمل ۲۵٪ فاصله از هدف) و تصویب پیش از استفاده.</p><p><strong>تصویب.</strong> معیارها، RBS و اشتها را واحد مدیریت ریسک پیشنهاد می‌کند، کمیته بررسی و مدیریت ارشد تصویب می‌کند؛ بازنگری دست‌کم سالانه.</p>",
+      "en": "<p><strong>Context.</strong> <em>External</em>: social, cultural, political, legal, regulatory, financial, technological, economic and environmental factors; key drivers and trends; external stakeholders' needs; contracts; network complexity and dependencies. <em>Internal</em>: vision, mission and values; governance and structure; strategy, objectives and policies; culture; adopted standards; capabilities (capital, time, people, knowledge, processes, systems); data and information flows; internal stakeholders; contracts; interdependencies.</p><p><strong>Risk types.</strong> Strategic, financial (exchange rate, balance-sheet ratios, credit, liquidity, price), process (operational), human capital, project, occupational hazard, environmental, safety.</p><p><strong>Risk sources (examples).</strong> Technology, people, organization, tools, requirements, estimation, legal, process, environment, hazard, strategy, knowledge.</p><p><strong>Risk breakdown structure (RBS).</strong> Level 1: compliance, financial, operational, strategic. Level 2 and 3: groups and titles under each (for example ethics standards, bribery, costs, assets, brand). Each node has a code, a parent and a title in both languages. An objective breakdown structure (OBS) lists the objectives that risks are linked to.</p><p><strong>Probability scale (example).</strong></p><table><thead><tr><th>Score</th><th>Label</th><th>Frequency</th></tr></thead><tbody><tr><td>1</td><td>very low</td><td>has not happened in the organization</td></tr><tr><td>2</td><td>low</td><td>once in several years</td></tr><tr><td>3</td><td>medium</td><td>about once a year</td></tr><tr><td>4</td><td>high</td><td>once in several months</td></tr><tr><td>5</td><td>very high</td><td>continuously</td></tr></tbody></table><p><strong>Severity scale.</strong> Score 1-5 per impact dimension: legal and requirements, operations, human resources, reputation, environment, process and management structure, schedule, product, health and safety, customer, financial (amount bands are settings). The highest dimension score is the severity. Opportunities have their own positive scale (efficiency, satisfaction, process, product, schedule, financial gain).</p><p><strong>Level.</strong> RPN = severity × probability (1-25). Example thresholds: low below 6, medium 6-9, high 10 or more. Responses by level: low = accept and monitor; medium = treatment plan, quarterly follow-up, working-group decision; high = immediate treatment and report to the committee and the chief executive. Opportunities: low-effect RPN 1-5, high RPN 10-25 = exploit at once. A risk near the ALARP zone is accepted only after reasonable further reduction is shown impractical; legal and customer requirements must still be met in full.</p><p><strong>Risk appetite.</strong> <em>Appetite</em>: the amount and type of risk the organization is willing to take for value. <em>Tolerance</em>: measurable limits beyond which performance is unacceptable. <em>Capacity</em>: the most risk the organization can bear without threat to survival. Appetite statements are set per area with a level (risk-averse, low, moderate, high) and an acceptance indicator.</p><p><strong>Appetite levels by area (example).</strong></p><table><thead><tr><th>Area</th><th>Appetite</th><th>Acceptance indicator (example)</th></tr></thead><tbody><tr><td>Health, safety and process safety</td><td>very low (risk-averse)</td><td>zero fatal incident</td></tr><tr><td>Operations</td><td>low</td><td>no unplanned stop of key equipment beyond the set hours</td></tr><tr><td>Compliance and legal</td><td>very low</td><td>no material regulatory breach</td></tr><tr><td>Financial</td><td>moderate</td><td>liquidity above the set months of cost</td></tr><tr><td>Strategic and growth</td><td>moderate to high</td><td>programmes within approved risk level</td></tr><tr><td>Reputation and stakeholders</td><td>low</td><td>no unresolved serious complaint</td></tr></tbody></table><p><strong>Setting tolerance limits.</strong> For each key risk indicator: request the data (owner, source, period), collect raw values, compute baseline statistics (count, mean, median, 90th percentile, worst value), propose target, warning, tolerance and breach limits with configurable factors (example: warning 10 %, tolerance 25 % away from the target), and get approval before use.</p><p><strong>Approval.</strong> Criteria, RBS and appetite are proposed by the risk management unit, reviewed by the committee and approved by top management; reviewed at least yearly.</p>"
+    },
+    "keywords": {
+      "fa": "ریسک، ریسک سازمانی، ISO 31000",
+      "en": "risk, enterprise risk, ISO 31000"
+    },
+    "related": [
+      "ERM-PROC-01",
+      "ERM-PROC-03",
+      "ERM-PROC-04"
+    ]
+  }
+}

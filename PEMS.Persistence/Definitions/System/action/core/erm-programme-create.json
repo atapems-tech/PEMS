@@ -1,0 +1,62 @@
+{
+  "kind": "action",
+  "key": "erm-programme-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ثبت: اعلام ریسک برنامه‌ها",
+    "en": "Create: Programme risk declarations"
+  },
+  "description": {
+    "fa": "یک ردیف ثبت می‌کند.",
+    "en": "Creates a row."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "action.steps",
+    "parameters": {
+      "steps": [
+        {
+          "handler": "record.create",
+          "as": "row",
+          "parameters": {
+            "recordType": "erm-programme",
+            "map": {
+              "code": "code",
+              "title": "title",
+              "titleFa": "titleFa",
+              "perspective": "perspective",
+              "perspectiveFa": "perspectiveFa",
+              "declarationResult": "declarationResult",
+              "declaredOn": "declaredOn",
+              "assessedOn": "assessedOn",
+              "highestLevel": "highestLevel",
+              "owner": "owner"
+            },
+            "required": [
+              "code",
+              "title",
+              "titleFa"
+            ],
+            "unique": [
+              {
+                "fields": [
+                  "code"
+                ],
+                "message": {
+                  "fa": "این کد قبلا ثبت شده است.",
+                  "en": "This code already exists."
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "success": {
+      "fa": "ذخیره شد.",
+      "en": "Saved."
+    },
+    "redirect": "/p/erm-programme"
+  }
+}

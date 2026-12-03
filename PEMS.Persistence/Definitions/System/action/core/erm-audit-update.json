@@ -1,0 +1,53 @@
+{
+  "kind": "action",
+  "key": "erm-audit-update",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ویرایش: ممیزی‌های ریسک",
+    "en": "Edit: Risk audits"
+  },
+  "description": {
+    "fa": "یک ردیف را ویرایش می‌کند (شناسه‌ی ارسالی آن را مشخص می‌کند).",
+    "en": "Updates a row (the posted id names it)."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.update",
+    "parameters": {
+      "recordType": "erm-audit",
+      "map": {
+        "code": "code",
+        "auditKind": "auditKind",
+        "unitId": "unitId",
+        "auditor": "auditor",
+        "auditedOn": "auditedOn",
+        "criteria": "criteria",
+        "score": "score",
+        "summary": "summary",
+        "strengths": "strengths",
+        "weaknesses": "weaknesses",
+        "recommendations": "recommendations"
+      },
+      "required": [
+        "auditKind"
+      ],
+      "unique": [
+        {
+          "fields": [
+            "code"
+          ],
+          "message": {
+            "fa": "این کد قبلا ثبت شده است.",
+            "en": "This code already exists."
+          }
+        }
+      ]
+    },
+    "success": {
+      "fa": "ذخیره شد.",
+      "en": "Saved."
+    },
+    "redirect": "/p/erm-audit"
+  }
+}

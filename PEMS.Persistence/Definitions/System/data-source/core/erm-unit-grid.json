@@ -1,0 +1,39 @@
+{
+  "kind": "data-source",
+  "key": "erm-unit-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "فهرست واحدهای ثبت‌کننده",
+    "en": "Registering units list"
+  },
+  "description": {
+    "fa": "خواندن فهرست برای صفحه.",
+    "en": "List read for the page."
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "erm-unit",
+      "fields": [
+        "code",
+        "title",
+        "titleFa",
+        "category",
+        "categoryFa",
+        "specialistOwner",
+        "isActive"
+      ],
+      "search": [
+        "code",
+        "title",
+        "category",
+        "titleFa"
+      ],
+      "sort": [
+        "code"
+      ]
+    }
+  }
+}

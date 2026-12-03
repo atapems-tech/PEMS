@@ -1,0 +1,23 @@
+{
+  "kind": "data-source",
+  "key": "erm-action-state-options",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "گزینه‌های وضعیت اقدام",
+    "en": "Action states options"
+  },
+  "description": {
+    "fa": "گزینه‌ها برای فیلدهای انتخابی.",
+    "en": "Options for choice fields."
+  },
+  "payload": {
+    "kind": "provider",
+    "provider": "record-options",
+    "parameters": {
+      "recordType": "erm-action-state",
+      "value": "code",
+      "label": "title"
+    }
+  }
+}

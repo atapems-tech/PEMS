@@ -1,0 +1,64 @@
+{
+  "kind": "record-type",
+  "key": "erm-audit-kind",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "نوع ممیزی",
+    "en": "Audit kinds"
+  },
+  "description": {
+    "fa": "فهرست مقادیر: نوع ممیزی.",
+    "en": "Value list: Audit kinds."
+  },
+  "payload": {
+    "titleField": "title",
+    "fields": [
+      {
+        "name": "code",
+        "type": "text",
+        "maxLength": 40,
+        "required": true,
+        "unique": true,
+        "title": {
+          "fa": "کد",
+          "en": "Code"
+        }
+      },
+      {
+        "name": "title",
+        "type": "text",
+        "maxLength": 200,
+        "required": true,
+        "title": {
+          "fa": "عنوان (انگلیسی)",
+          "en": "Title (English)"
+        }
+      },
+      {
+        "name": "titleFa",
+        "type": "text",
+        "maxLength": 200,
+        "required": true,
+        "title": {
+          "fa": "عنوان (فارسی)",
+          "en": "Title (Persian)"
+        }
+      },
+      {
+        "name": "displayOrder",
+        "type": "number",
+        "title": {
+          "fa": "ترتیب",
+          "en": "Order"
+        }
+      }
+    ],
+    "permissions": {
+      "read": "Erm.View",
+      "create": "Erm.Configure",
+      "edit": "Erm.Configure",
+      "delete": "Erm.Configure"
+    }
+  }
+}

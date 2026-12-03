@@ -1,0 +1,57 @@
+{
+  "kind": "action",
+  "key": "erm-quarterly-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ثبت: گزارش‌های فصلی تخصصی",
+    "en": "Create: Specialist quarterly reports"
+  },
+  "description": {
+    "fa": "یک ردیف ثبت می‌کند.",
+    "en": "Creates a row."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "action.steps",
+    "parameters": {
+      "steps": [
+        {
+          "handler": "record.create",
+          "as": "row",
+          "parameters": {
+            "recordType": "erm-quarterly",
+            "map": {
+              "quarter": "quarter",
+              "unitId": "unitId",
+              "reporter": "reporter",
+              "highRisks": "highRisks",
+              "openActions": "openActions",
+              "notes": "notes"
+            },
+            "required": [
+              "quarter",
+              "unitId"
+            ],
+            "unique": []
+          }
+        },
+        {
+          "handler": "workflow.start",
+          "values": {
+            "recordId": "step:row.id"
+          },
+          "parameters": {
+            "workflow": "erm-approval",
+            "recordType": "erm-quarterly"
+          }
+        }
+      ]
+    },
+    "success": {
+      "fa": "ذخیره شد.",
+      "en": "Saved."
+    },
+    "redirect": "/p/erm-quarterly"
+  }
+}

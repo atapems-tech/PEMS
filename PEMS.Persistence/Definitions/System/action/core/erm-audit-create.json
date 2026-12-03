@@ -1,0 +1,84 @@
+{
+  "kind": "action",
+  "key": "erm-audit-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ثبت: ممیزی‌های ریسک",
+    "en": "Create: Risk audits"
+  },
+  "description": {
+    "fa": "یک ردیف ثبت می‌کند.",
+    "en": "Creates a row."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "action.steps",
+    "parameters": {
+      "steps": [
+        {
+          "handler": "file.upload",
+          "as": "reportFile",
+          "parameters": {
+            "field": "reportFile",
+            "profile": "attachment",
+            "folder": "erm"
+          }
+        },
+        {
+          "handler": "record.create",
+          "as": "row",
+          "parameters": {
+            "recordType": "erm-audit",
+            "map": {
+              "code": "code",
+              "auditKind": "auditKind",
+              "unitId": "unitId",
+              "auditor": "auditor",
+              "auditedOn": "auditedOn",
+              "criteria": "criteria",
+              "score": "score",
+              "summary": "summary",
+              "strengths": "strengths",
+              "weaknesses": "weaknesses",
+              "recommendations": "recommendations",
+              "reportFileKey": "reportFile"
+            },
+            "required": [
+              "auditKind"
+            ],
+            "unique": [
+              {
+                "fields": [
+                  "code"
+                ],
+                "message": {
+                  "fa": "این کد قبلا ثبت شده است.",
+                  "en": "This code already exists."
+                }
+              }
+            ]
+          },
+          "values": {
+            "reportFileKey": "step:reportFile.key"
+          }
+        },
+        {
+          "handler": "workflow.start",
+          "values": {
+            "recordId": "step:row.id"
+          },
+          "parameters": {
+            "workflow": "erm-audit",
+            "recordType": "erm-audit"
+          }
+        }
+      ]
+    },
+    "success": {
+      "fa": "ذخیره شد.",
+      "en": "Saved."
+    },
+    "redirect": "/p/erm-audit"
+  }
+}

@@ -1,0 +1,78 @@
+{
+  "kind": "workflow",
+  "key": "erm-identification",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "بررسی شناسایی ریسک",
+    "en": "Risk identification review"
+  },
+  "description": {
+    "fa": "واحد ارسال می‌کند؛ کارشناس ریسک در ثبت می‌پذیرد یا برمی‌گرداند؛ ریسکی که دیگر موضوعیت ندارد بسته می‌شود.",
+    "en": "A unit submits; the risk expert accepts into the register or returns; the risk is closed when it no longer applies."
+  },
+  "payload": {
+    "module": "Erm",
+    "context": "Identification",
+    "name": "Risk identification review",
+    "stages": [
+      {
+        "key": "submitted",
+        "name": "Submitted",
+        "nameFa": "ارسال‌شده",
+        "order": 1,
+        "stageType": "Sequential",
+        "responsibleRole": "Erm.RiskExpert",
+        "approvalStrategy": "AnyApproval",
+        "isMandatory": true
+      },
+      {
+        "key": "active",
+        "name": "Active",
+        "nameFa": "فعال",
+        "order": 2,
+        "stageType": "Sequential",
+        "responsibleRole": "Erm.RiskOwner",
+        "approvalStrategy": "AnyApproval",
+        "isMandatory": true
+      }
+    ],
+    "transitions": [
+      {
+        "from": null,
+        "to": "submitted",
+        "action": "Start",
+        "priority": 0,
+        "label": "Submit",
+        "labelFa": "ارسال"
+      },
+      {
+        "from": "submitted",
+        "to": "active",
+        "action": "Approve",
+        "priority": 0,
+        "label": "Accept into the register",
+        "labelFa": "پذیرش در ثبت",
+        "permission": "Erm.Manage"
+      },
+      {
+        "from": "submitted",
+        "to": null,
+        "action": "Reject",
+        "priority": 0,
+        "label": "Return",
+        "labelFa": "بازگرداندن",
+        "permission": "Erm.Manage"
+      },
+      {
+        "from": "active",
+        "to": null,
+        "action": "Approve",
+        "priority": 0,
+        "label": "Close",
+        "labelFa": "بستن",
+        "permission": "Erm.Manage"
+      }
+    ]
+  }
+}

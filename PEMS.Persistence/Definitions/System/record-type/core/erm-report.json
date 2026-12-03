@@ -1,0 +1,107 @@
+{
+  "kind": "record-type",
+  "key": "erm-report",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "فهرست گزارش‌های ریسک",
+    "en": "Risk report register"
+  },
+  "description": {
+    "fa": "گزارش‌های ریسک و بحران با وضعیت اعتبار.",
+    "en": "Risk and crisis reports with validity status."
+  },
+  "payload": {
+    "titleField": "title",
+    "fields": [
+      {
+        "name": "code",
+        "type": "text",
+        "maxLength": 20,
+        "unique": true,
+        "title": {
+          "fa": "کد",
+          "en": "Code"
+        },
+        "numbering": "RPT-{jyyyy}-{seq:3}"
+      },
+      {
+        "name": "title",
+        "type": "text",
+        "title": {
+          "fa": "عنوان (انگلیسی)",
+          "en": "Title (English)"
+        },
+        "maxLength": 300,
+        "required": true
+      },
+      {
+        "name": "titleFa",
+        "type": "text",
+        "title": {
+          "fa": "عنوان (فارسی)",
+          "en": "Title (Persian)"
+        },
+        "maxLength": 300,
+        "required": true
+      },
+      {
+        "name": "reportDate",
+        "type": "date",
+        "title": {
+          "fa": "تاریخ",
+          "en": "Date"
+        }
+      },
+      {
+        "name": "author",
+        "type": "user",
+        "title": {
+          "fa": "تهیه‌کننده",
+          "en": "Author"
+        }
+      },
+      {
+        "name": "framework",
+        "type": "text",
+        "maxLength": 100,
+        "title": {
+          "fa": "چارچوب",
+          "en": "Framework"
+        }
+      },
+      {
+        "name": "file",
+        "type": "file",
+        "title": {
+          "fa": "فایل",
+          "en": "File"
+        }
+      },
+      {
+        "name": "validity",
+        "type": "choice",
+        "list": "erm-report-validity",
+        "title": {
+          "fa": "اعتبار",
+          "en": "Validity"
+        }
+      },
+      {
+        "name": "remark",
+        "type": "text",
+        "multiline": true,
+        "title": {
+          "fa": "ملاحظه",
+          "en": "Remark"
+        }
+      }
+    ],
+    "permissions": {
+      "read": "Erm.View",
+      "create": "Erm.Manage",
+      "edit": "Erm.Manage",
+      "delete": "Erm.Manage"
+    }
+  }
+}

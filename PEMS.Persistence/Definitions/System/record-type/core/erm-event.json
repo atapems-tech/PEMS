@@ -1,0 +1,135 @@
+{
+  "kind": "record-type",
+  "key": "erm-event",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "رخدادها و زیان‌ها",
+    "en": "Risk events and losses"
+  },
+  "description": {
+    "fa": "رخدادهای گزارش‌شده با پیامد، زیان و درس‌آموخته.",
+    "en": "Reported events with consequence, loss and lesson learned."
+  },
+  "payload": {
+    "titleField": "description",
+    "fields": [
+      {
+        "name": "code",
+        "type": "text",
+        "maxLength": 30,
+        "unique": true,
+        "title": {
+          "fa": "کد",
+          "en": "Code"
+        },
+        "numbering": "EVT-{jyyyy}-{seq:4}"
+      },
+      {
+        "name": "occurredOn",
+        "type": "date",
+        "title": {
+          "fa": "تاریخ رخداد",
+          "en": "Occurred on"
+        },
+        "required": true
+      },
+      {
+        "name": "entryId",
+        "type": "lookup",
+        "target": "erm-entry",
+        "title": {
+          "fa": "ریسک مرتبط",
+          "en": "Linked risk"
+        }
+      },
+      {
+        "name": "description",
+        "type": "text",
+        "title": {
+          "fa": "شرح (انگلیسی)",
+          "en": "Description (English)"
+        },
+        "maxLength": 500
+      },
+      {
+        "name": "descriptionFa",
+        "type": "text",
+        "title": {
+          "fa": "شرح (فارسی)",
+          "en": "Description (Persian)"
+        },
+        "maxLength": 500
+      },
+      {
+        "name": "consequence",
+        "type": "text",
+        "title": {
+          "fa": "پیامد (انگلیسی)",
+          "en": "Consequence (English)"
+        },
+        "multiline": true
+      },
+      {
+        "name": "consequenceFa",
+        "type": "text",
+        "title": {
+          "fa": "پیامد (فارسی)",
+          "en": "Consequence (Persian)"
+        },
+        "multiline": true
+      },
+      {
+        "name": "loss",
+        "type": "decimal",
+        "precision": 18,
+        "scale": 2,
+        "title": {
+          "fa": "مبلغ زیان",
+          "en": "Loss amount"
+        }
+      },
+      {
+        "name": "reporter",
+        "type": "user",
+        "title": {
+          "fa": "گزارش‌دهنده",
+          "en": "Reporter"
+        }
+      },
+      {
+        "name": "lesson",
+        "type": "text",
+        "title": {
+          "fa": "درس‌آموخته (انگلیسی)",
+          "en": "Lesson learned (English)"
+        },
+        "multiline": true
+      },
+      {
+        "name": "lessonFa",
+        "type": "text",
+        "title": {
+          "fa": "درس‌آموخته (فارسی)",
+          "en": "Lesson learned (Persian)"
+        },
+        "multiline": true
+      },
+      {
+        "name": "status",
+        "type": "status",
+        "workflow": "erm-event-review",
+        "title": {
+          "fa": "وضعیت",
+          "en": "Status"
+        }
+      }
+    ],
+    "permissions": {
+      "read": "Erm.View",
+      "create": "Erm.Identify",
+      "edit": "Erm.Identify",
+      "delete": "Erm.Manage"
+    }
+  }
+}

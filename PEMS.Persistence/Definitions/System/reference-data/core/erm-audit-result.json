@@ -1,0 +1,75 @@
+{
+  "kind": "reference-data",
+  "key": "erm-audit-result",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "طبقه‌ی نتیجه‌ی ممیزی",
+    "en": "Audit result classes"
+  },
+  "description": {
+    "fa": "مقادیر پیش‌فرض؛ مشتری می‌تواند اضافه، تغییر نام یا غیرفعال کند.",
+    "en": "Shipped values; a customer may add, rename or deactivate."
+  },
+  "payload": {
+    "list": "erm-audit-result",
+    "recordType": "erm-audit-result",
+    "owner": "platform",
+    "rows": [
+      {
+        "key": "VERY_GOOD",
+        "values": {
+          "code": "VERY_GOOD",
+          "title": "Very good (90-100)",
+          "titleFa": "بسیار خوب (۹۰ تا ۱۰۰)",
+          "displayOrder": 10
+        }
+      },
+      {
+        "key": "GOOD",
+        "values": {
+          "code": "GOOD",
+          "title": "Good (80-89)",
+          "titleFa": "خوب (۸۰ تا ۸۹)",
+          "displayOrder": 20
+        }
+      },
+      {
+        "key": "ACCEPTABLE",
+        "values": {
+          "code": "ACCEPTABLE",
+          "title": "Acceptable (70-79)",
+          "titleFa": "قابل قبول (۷۰ تا ۷۹)",
+          "displayOrder": 30
+        }
+      },
+      {
+        "key": "WEAK",
+        "values": {
+          "code": "WEAK",
+          "title": "Weak (60-69)",
+          "titleFa": "ضعیف (۶۰ تا ۶۹)",
+          "displayOrder": 40
+        }
+      },
+      {
+        "key": "INEFFECTIVE",
+        "values": {
+          "code": "INEFFECTIVE",
+          "title": "Ineffective (below 60)",
+          "titleFa": "غیراثربخش (کمتر از ۶۰)",
+          "displayOrder": 50
+        }
+      },
+      {
+        "key": "IMMEDIATE",
+        "values": {
+          "code": "IMMEDIATE",
+          "title": "Immediate action needed",
+          "titleFa": "نیازمند اقدام فوری",
+          "displayOrder": 60
+        }
+      }
+    ]
+  }
+}

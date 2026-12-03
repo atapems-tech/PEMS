@@ -1,0 +1,48 @@
+{
+  "kind": "reference-data",
+  "key": "erm-report-validity",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "اعتبار گزارش",
+    "en": "Report validity"
+  },
+  "description": {
+    "fa": "مقادیر پیش‌فرض؛ مشتری می‌تواند اضافه، تغییر نام یا غیرفعال کند.",
+    "en": "Shipped values; a customer may add, rename or deactivate."
+  },
+  "payload": {
+    "list": "erm-report-validity",
+    "recordType": "erm-report-validity",
+    "owner": "platform",
+    "rows": [
+      {
+        "key": "CURRENT",
+        "values": {
+          "code": "CURRENT",
+          "title": "Current",
+          "titleFa": "جاری",
+          "displayOrder": 10
+        }
+      },
+      {
+        "key": "NEEDS_REVIEW",
+        "values": {
+          "code": "NEEDS_REVIEW",
+          "title": "Needs review",
+          "titleFa": "نیازمند بازبینی",
+          "displayOrder": 20
+        }
+      },
+      {
+        "key": "SUPERSEDED",
+        "values": {
+          "code": "SUPERSEDED",
+          "title": "Superseded",
+          "titleFa": "جایگزین‌شده",
+          "displayOrder": 30
+        }
+      }
+    ]
+  }
+}

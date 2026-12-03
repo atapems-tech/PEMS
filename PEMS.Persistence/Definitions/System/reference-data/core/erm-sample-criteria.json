@@ -1,0 +1,31 @@
+{
+  "kind": "reference-data",
+  "key": "erm-sample-criteria",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ردیف‌های نمونه: معیارهای ریسک",
+    "en": "Demo rows: Risk criteria"
+  },
+  "description": {
+    "fa": "ردیف‌های نمونه‌ی ساختگی؛ فقط جایی که نمونه‌ها فعال است.",
+    "en": "Synthetic demo rows; applied only where samples are on."
+  },
+  "payload": {
+    "list": "erm-sample-criteria",
+    "recordType": "erm-criteria",
+    "owner": "application",
+    "sample": true,
+    "rows": [
+      {
+        "key": "CRIT-V1",
+        "values": {
+          "title": "Criteria version 1",
+          "titleFa": "معیارهای نسخه‌ی ۱",
+          "mediumFrom": 6,
+          "highFrom": 10
+        }
+      }
+    ]
+  }
+}

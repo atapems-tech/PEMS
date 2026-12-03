@@ -1,0 +1,79 @@
+{
+  "kind": "workflow",
+  "key": "erm-approval",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "تصویب کمیته",
+    "en": "Committee approval"
+  },
+  "description": {
+    "fa": "معیارها، اشتها و گزارش‌های فصلی برای تصویب به کمیته می‌روند؛ تهیه‌کننده نمی‌تواند مورد خود را تصویب کند.",
+    "en": "Criteria, appetite and quarterly reports go to the committee for approval; the author cannot approve their own item."
+  },
+  "payload": {
+    "module": "Erm",
+    "context": "Approval",
+    "name": "Committee approval",
+    "stages": [
+      {
+        "key": "draft",
+        "name": "Draft",
+        "nameFa": "پیش‌نویس",
+        "order": 1,
+        "stageType": "Sequential",
+        "responsibleRole": "Erm.RiskManager",
+        "approvalStrategy": "AnyApproval",
+        "isMandatory": true
+      },
+      {
+        "key": "review",
+        "name": "Committee review",
+        "nameFa": "بررسی کمیته",
+        "order": 2,
+        "stageType": "Sequential",
+        "responsibleRole": "Erm.Committee",
+        "approvalStrategy": "AnyApproval",
+        "isMandatory": true
+      }
+    ],
+    "transitions": [
+      {
+        "from": null,
+        "to": "draft",
+        "action": "Start",
+        "priority": 0,
+        "label": "Create",
+        "labelFa": "ایجاد"
+      },
+      {
+        "from": "draft",
+        "to": "review",
+        "action": "Approve",
+        "priority": 0,
+        "label": "Send to the committee",
+        "labelFa": "ارسال به کمیته",
+        "permission": "Erm.Manage"
+      },
+      {
+        "from": "review",
+        "to": null,
+        "action": "Approve",
+        "priority": 0,
+        "label": "Approve",
+        "labelFa": "تصویب",
+        "permission": "Erm.Approve",
+        "forbidInitiator": true
+      },
+      {
+        "from": "review",
+        "to": "draft",
+        "action": "Reject",
+        "priority": 0,
+        "label": "Return for changes",
+        "labelFa": "بازگشت برای اصلاح",
+        "permission": "Erm.Approve"
+      }
+    ]
+  }
+}

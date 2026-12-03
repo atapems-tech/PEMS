@@ -1,0 +1,79 @@
+{
+  "kind": "form",
+  "key": "erm-criteria-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "جدید: معیارهای ریسک",
+    "en": "New: Risk criteria"
+  },
+  "description": {
+    "fa": "فرم رکورد.",
+    "en": "Form of the record."
+  },
+  "payload": {
+    "id": "erm-criteria-create",
+    "openIn": "dialog",
+    "title": {
+      "fa": "جدید: معیارهای ریسک",
+      "en": "New: Risk criteria"
+    },
+    "submitLabel": {
+      "fa": "ذخیره",
+      "en": "Save"
+    },
+    "actionKey": "erm-criteria-create",
+    "columns": 2,
+    "warnOnLeave": true,
+    "fields": [
+      {
+        "name": "title",
+        "label": {
+          "fa": "عنوان نسخه (انگلیسی)",
+          "en": "Version title (English)"
+        },
+        "kind": "text",
+        "required": true,
+        "maxLength": 200
+      },
+      {
+        "name": "titleFa",
+        "label": {
+          "fa": "عنوان نسخه (فارسی)",
+          "en": "Version title (Persian)"
+        },
+        "kind": "text",
+        "required": true,
+        "maxLength": 200
+      },
+      {
+        "name": "mediumFrom",
+        "label": {
+          "fa": "متوسط از عدد اولویت",
+          "en": "Medium from RPN"
+        },
+        "kind": "number",
+        "min": 1,
+        "max": 25
+      },
+      {
+        "name": "highFrom",
+        "label": {
+          "fa": "بالا از عدد اولویت",
+          "en": "High from RPN"
+        },
+        "kind": "number",
+        "min": 1,
+        "max": 25
+      },
+      {
+        "name": "approvedOn",
+        "label": {
+          "fa": "تاریخ تصویب",
+          "en": "Approved on"
+        },
+        "kind": "date"
+      }
+    ]
+  }
+}

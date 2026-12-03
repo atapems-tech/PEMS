@@ -1,0 +1,75 @@
+{
+  "kind": "reference-data",
+  "key": "erm-strategy",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "راهبرد تیمار",
+    "en": "Treatment strategies"
+  },
+  "description": {
+    "fa": "مقادیر پیش‌فرض؛ مشتری می‌تواند اضافه، تغییر نام یا غیرفعال کند.",
+    "en": "Shipped values; a customer may add, rename or deactivate."
+  },
+  "payload": {
+    "list": "erm-strategy",
+    "recordType": "erm-strategy",
+    "owner": "platform",
+    "rows": [
+      {
+        "key": "ACCEPT",
+        "values": {
+          "code": "ACCEPT",
+          "title": "Accept",
+          "titleFa": "پذیرش",
+          "displayOrder": 10
+        }
+      },
+      {
+        "key": "TRANSFER",
+        "values": {
+          "code": "TRANSFER",
+          "title": "Transfer or share",
+          "titleFa": "انتقال یا مشارکت",
+          "displayOrder": 20
+        }
+      },
+      {
+        "key": "AVOID",
+        "values": {
+          "code": "AVOID",
+          "title": "Avoid or eliminate",
+          "titleFa": "اجتناب یا حذف",
+          "displayOrder": 30
+        }
+      },
+      {
+        "key": "REDUCE",
+        "values": {
+          "code": "REDUCE",
+          "title": "Reduce",
+          "titleFa": "کاهش",
+          "displayOrder": 40
+        }
+      },
+      {
+        "key": "EXPLOIT",
+        "values": {
+          "code": "EXPLOIT",
+          "title": "Exploit (opportunity)",
+          "titleFa": "بهره‌برداری (فرصت)",
+          "displayOrder": 50
+        }
+      },
+      {
+        "key": "ENHANCE",
+        "values": {
+          "code": "ENHANCE",
+          "title": "Enhance (opportunity)",
+          "titleFa": "افزایش (فرصت)",
+          "displayOrder": 60
+        }
+      }
+    ]
+  }
+}

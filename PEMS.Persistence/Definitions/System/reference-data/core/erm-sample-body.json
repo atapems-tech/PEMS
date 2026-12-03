@@ -1,0 +1,40 @@
+{
+  "kind": "reference-data",
+  "key": "erm-sample-body",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ردیف‌های نمونه: ارکان حاکمیتی",
+    "en": "Demo rows: Governance bodies"
+  },
+  "description": {
+    "fa": "ردیف‌های نمونه‌ی ساختگی؛ فقط جایی که نمونه‌ها فعال است.",
+    "en": "Synthetic demo rows; applied only where samples are on."
+  },
+  "payload": {
+    "list": "erm-sample-body",
+    "recordType": "erm-body",
+    "owner": "application",
+    "sample": true,
+    "rows": [
+      {
+        "key": "BD-01",
+        "values": {
+          "code": "BD-01",
+          "meetingsPerYear": 3,
+          "title": "Risk committee",
+          "titleFa": "کمیته‌ی ریسک"
+        }
+      },
+      {
+        "key": "BD-02",
+        "values": {
+          "code": "BD-02",
+          "meetingsPerYear": 6,
+          "title": "Strategic risk working group",
+          "titleFa": "کارگروه ریسک‌های راهبردی"
+        }
+      }
+    ]
+  }
+}

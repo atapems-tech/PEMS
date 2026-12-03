@@ -1,0 +1,21 @@
+{
+  "kind": "data-source",
+  "key": "erm-control-options",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "گزینه‌های کنترل‌های موجود",
+    "en": "Existing controls options"
+  },
+  "description": {
+    "fa": "گزینه‌ها برای فیلدهای انتخابی.",
+    "en": "Options for select fields."
+  },
+  "payload": {
+    "kind": "provider",
+    "provider": "record-options",
+    "parameters": {
+      "recordType": "erm-control"
+    }
+  }
+}

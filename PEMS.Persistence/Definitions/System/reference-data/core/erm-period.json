@@ -1,0 +1,57 @@
+{
+  "kind": "reference-data",
+  "key": "erm-period",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "دوره",
+    "en": "Periods"
+  },
+  "description": {
+    "fa": "مقادیر پیش‌فرض؛ مشتری می‌تواند اضافه، تغییر نام یا غیرفعال کند.",
+    "en": "Shipped values; a customer may add, rename or deactivate."
+  },
+  "payload": {
+    "list": "erm-period",
+    "recordType": "erm-period",
+    "owner": "platform",
+    "rows": [
+      {
+        "key": "MONTHLY",
+        "values": {
+          "code": "MONTHLY",
+          "title": "Monthly",
+          "titleFa": "ماهانه",
+          "displayOrder": 10
+        }
+      },
+      {
+        "key": "QUARTERLY",
+        "values": {
+          "code": "QUARTERLY",
+          "title": "Quarterly",
+          "titleFa": "فصلی",
+          "displayOrder": 20
+        }
+      },
+      {
+        "key": "YEARLY",
+        "values": {
+          "code": "YEARLY",
+          "title": "Yearly",
+          "titleFa": "سالانه",
+          "displayOrder": 30
+        }
+      },
+      {
+        "key": "EVENT",
+        "values": {
+          "code": "EVENT",
+          "title": "Event-driven",
+          "titleFa": "رخدادمحور",
+          "displayOrder": 40
+        }
+      }
+    ]
+  }
+}

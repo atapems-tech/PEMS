@@ -1,0 +1,82 @@
+{
+  "kind": "record-type",
+  "key": "erm-unit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "واحدهای ثبت‌کننده",
+    "en": "Registering units"
+  },
+  "description": {
+    "fa": "واحدهایی که ریسک را ثبت و مالکیت می‌کنند، با دسته‌ی تخصصی.",
+    "en": "Units that own and register risks, with their specialist category."
+  },
+  "payload": {
+    "titleField": "title",
+    "fields": [
+      {
+        "name": "code",
+        "type": "text",
+        "maxLength": 20,
+        "unique": true,
+        "title": {
+          "fa": "کد",
+          "en": "Code"
+        },
+        "required": true
+      },
+      {
+        "name": "title",
+        "type": "text",
+        "title": {
+          "fa": "عنوان (انگلیسی)",
+          "en": "Title (English)"
+        },
+        "maxLength": 200,
+        "required": true
+      },
+      {
+        "name": "titleFa",
+        "type": "text",
+        "title": {
+          "fa": "عنوان (فارسی)",
+          "en": "Title (Persian)"
+        },
+        "maxLength": 200,
+        "required": true
+      },
+      {
+        "name": "category",
+        "type": "text",
+        "title": {
+          "fa": "دسته‌ی تخصصی (انگلیسی)",
+          "en": "Specialist category (English)"
+        },
+        "maxLength": 200
+      },
+      {
+        "name": "categoryFa",
+        "type": "text",
+        "title": {
+          "fa": "دسته‌ی تخصصی (فارسی)",
+          "en": "Specialist category (Persian)"
+        },
+        "maxLength": 200
+      },
+      {
+        "name": "specialistOwner",
+        "type": "user",
+        "title": {
+          "fa": "مالک تخصصی",
+          "en": "Specialist owner"
+        }
+      }
+    ],
+    "permissions": {
+      "read": "Erm.View",
+      "create": "Erm.Configure",
+      "edit": "Erm.Configure",
+      "delete": "Erm.Configure"
+    }
+  }
+}

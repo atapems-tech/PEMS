@@ -1,0 +1,43 @@
+{
+  "kind": "data-source",
+  "key": "erm-objective-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "فهرست ساختار شکست اهداف",
+    "en": "Objective breakdown structure list"
+  },
+  "description": {
+    "fa": "خواندن فهرست برای صفحه.",
+    "en": "List read for the page."
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "erm-objective",
+      "fields": [
+        "code",
+        "title",
+        "titleFa",
+        "parentId",
+        "isActive"
+      ],
+      "search": [
+        "code",
+        "title",
+        "titleFa"
+      ],
+      "sort": [
+        "code"
+      ],
+      "lookups": [
+        {
+          "name": "parentName",
+          "field": "parentId",
+          "label": "title"
+        }
+      ]
+    }
+  }
+}

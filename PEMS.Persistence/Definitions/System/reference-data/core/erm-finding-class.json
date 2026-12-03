@@ -1,0 +1,57 @@
+{
+  "kind": "reference-data",
+  "key": "erm-finding-class",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "طبقه‌ی یافته",
+    "en": "Finding classes"
+  },
+  "description": {
+    "fa": "مقادیر پیش‌فرض؛ مشتری می‌تواند اضافه، تغییر نام یا غیرفعال کند.",
+    "en": "Shipped values; a customer may add, rename or deactivate."
+  },
+  "payload": {
+    "list": "erm-finding-class",
+    "recordType": "erm-finding-class",
+    "owner": "platform",
+    "rows": [
+      {
+        "key": "CRITICAL",
+        "values": {
+          "code": "CRITICAL",
+          "title": "Critical (7 days)",
+          "titleFa": "بحرانی (۷ روز)",
+          "displayOrder": 10
+        }
+      },
+      {
+        "key": "MAJOR",
+        "values": {
+          "code": "MAJOR",
+          "title": "Major (30 days)",
+          "titleFa": "عمده (۳۰ روز)",
+          "displayOrder": 20
+        }
+      },
+      {
+        "key": "MINOR",
+        "values": {
+          "code": "MINOR",
+          "title": "Minor (60 days)",
+          "titleFa": "جزئی (۶۰ روز)",
+          "displayOrder": 30
+        }
+      },
+      {
+        "key": "OFI",
+        "values": {
+          "code": "OFI",
+          "title": "Opportunity for improvement",
+          "titleFa": "فرصت بهبود",
+          "displayOrder": 40
+        }
+      }
+    ]
+  }
+}

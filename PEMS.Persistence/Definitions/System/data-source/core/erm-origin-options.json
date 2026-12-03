@@ -1,0 +1,23 @@
+{
+  "kind": "data-source",
+  "key": "erm-origin-options",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "گزینه‌های منشأ ریسک",
+    "en": "Risk origins options"
+  },
+  "description": {
+    "fa": "گزینه‌ها برای فیلدهای انتخابی.",
+    "en": "Options for choice fields."
+  },
+  "payload": {
+    "kind": "provider",
+    "provider": "record-options",
+    "parameters": {
+      "recordType": "erm-origin",
+      "value": "code",
+      "label": "title"
+    }
+  }
+}

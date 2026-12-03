@@ -1,0 +1,62 @@
+{
+  "kind": "data-source",
+  "key": "erm-entry-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "فهرست ثبت ریسک‌ها و فرصت‌ها",
+    "en": "Risk and opportunity register list"
+  },
+  "description": {
+    "fa": "خواندن فهرست برای صفحه.",
+    "en": "List read for the page."
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "erm-entry",
+      "fields": [
+        "code",
+        "unitId",
+        "entryType",
+        "origin",
+        "rbsId",
+        "objectiveId",
+        "identifiedOn",
+        "description",
+        "descriptionFa",
+        "cause",
+        "causeFa",
+        "consequence",
+        "consequenceFa",
+        "owner",
+        "severity",
+        "probability",
+        "rpn",
+        "level",
+        "strategy",
+        "targetLevel",
+        "sameAsId",
+        "status",
+        "isActive"
+      ],
+      "search": [
+        "code",
+        "description",
+        "cause",
+        "descriptionFa"
+      ],
+      "sort": [
+        "code"
+      ],
+      "lookups": [
+        {
+          "name": "unitName",
+          "field": "unitId",
+          "label": "title"
+        }
+      ]
+    }
+  }
+}

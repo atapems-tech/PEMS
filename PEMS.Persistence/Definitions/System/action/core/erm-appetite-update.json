@@ -1,0 +1,42 @@
+{
+  "kind": "action",
+  "key": "erm-appetite-update",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ویرایش: اشتهای ریسک",
+    "en": "Edit: Risk appetite"
+  },
+  "description": {
+    "fa": "یک ردیف را ویرایش می‌کند (شناسه‌ی ارسالی آن را مشخص می‌کند).",
+    "en": "Updates a row (the posted id names it)."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.update",
+    "parameters": {
+      "recordType": "erm-appetite",
+      "map": {
+        "area": "area",
+        "areaFa": "areaFa",
+        "level": "level",
+        "statement": "statement",
+        "statementFa": "statementFa",
+        "indicator": "indicator",
+        "indicatorFa": "indicatorFa",
+        "approvedOn": "approvedOn"
+      },
+      "required": [
+        "area",
+        "areaFa",
+        "level"
+      ],
+      "unique": []
+    },
+    "success": {
+      "fa": "ذخیره شد.",
+      "en": "Saved."
+    },
+    "redirect": "/p/erm-appetite"
+  }
+}

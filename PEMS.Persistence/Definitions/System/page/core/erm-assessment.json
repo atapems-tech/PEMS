@@ -1,0 +1,127 @@
+{
+  "kind": "page",
+  "key": "erm-assessment",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ارزیابی‌ها",
+    "en": "Assessments"
+  },
+  "description": {
+    "fa": "امتیازهای ذاتی و باقیمانده‌ی تاریخ‌دار یک ردیف.",
+    "en": "Dated inherent and residual scores of a register row."
+  },
+  "payload": {
+    "layout": "list-page",
+    "route": "erm-assessment",
+    "template": "entity-list",
+    "args": {
+      "id": "erm-assessment",
+      "url": "/d/erm-assessment-grid",
+      "idField": "id",
+      "viewsKey": "erm-assessment",
+      "columns": [
+        {
+          "key": "entryCode",
+          "header": {
+            "fa": "ریسک",
+            "en": "Risk"
+          },
+          "width": 140
+        },
+        {
+          "key": "assessedOn",
+          "header": {
+            "fa": "تاریخ ارزیابی",
+            "en": "Assessed on"
+          },
+          "width": 140,
+          "type": "date"
+        },
+        {
+          "key": "kind",
+          "header": {
+            "fa": "نوع",
+            "en": "Kind"
+          },
+          "width": 140
+        },
+        {
+          "key": "severity",
+          "header": {
+            "fa": "شدت",
+            "en": "Severity"
+          },
+          "width": 140,
+          "type": "number"
+        },
+        {
+          "key": "probability",
+          "header": {
+            "fa": "احتمال",
+            "en": "Probability"
+          },
+          "width": 140,
+          "type": "number"
+        },
+        {
+          "key": "rpn",
+          "header": {
+            "fa": "عدد اولویت (شدت در احتمال)",
+            "en": "RPN (severity x probability)"
+          },
+          "width": 140,
+          "type": "number"
+        },
+        {
+          "key": "level",
+          "header": {
+            "fa": "سطح",
+            "en": "Level"
+          },
+          "width": 140
+        },
+        {
+          "key": "_actions",
+          "header": {
+            "fa": "عملیات",
+            "en": "Actions"
+          },
+          "type": "actions",
+          "width": 260,
+          "sortable": false,
+          "filterable": false,
+          "actions": [
+            {
+              "key": "edit",
+              "label": {
+                "fa": "ویرایش",
+                "en": "Edit"
+              },
+              "url": "/f/erm-assessment-edit/{id}",
+              "method": "get"
+            },
+            {
+              "key": "toggle",
+              "label": {
+                "fa": "فعال / غیرفعال",
+                "en": "Activate / deactivate"
+              },
+              "url": "/a/erm-assessment-toggle",
+              "method": "post",
+              "confirm": {
+                "fa": "وضعیت تغییر کند؟",
+                "en": "Change the status?"
+              }
+            }
+          ]
+        }
+      ],
+      "newUrl": "/f/erm-assessment-create",
+      "newLabel": {
+        "fa": "جدید: ارزیابی‌ها",
+        "en": "New: Assessments"
+      }
+    }
+  }
+}

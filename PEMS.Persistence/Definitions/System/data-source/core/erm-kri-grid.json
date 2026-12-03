@@ -1,0 +1,57 @@
+{
+  "kind": "data-source",
+  "key": "erm-kri-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "فهرست شاخص‌های کلیدی ریسک",
+    "en": "Key risk indicators list"
+  },
+  "description": {
+    "fa": "خواندن فهرست برای صفحه.",
+    "en": "List read for the page."
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "erm-kri",
+      "fields": [
+        "code",
+        "title",
+        "titleFa",
+        "unitId",
+        "period",
+        "direction",
+        "target",
+        "warning",
+        "tolerance",
+        "breach",
+        "entryId",
+        "bankCode",
+        "isActive"
+      ],
+      "search": [
+        "code",
+        "title",
+        "bankCode",
+        "titleFa"
+      ],
+      "sort": [
+        "code"
+      ],
+      "lookups": [
+        {
+          "name": "unitName",
+          "field": "unitId",
+          "label": "title"
+        },
+        {
+          "name": "entryCode",
+          "field": "entryId",
+          "label": "code"
+        }
+      ]
+    }
+  }
+}

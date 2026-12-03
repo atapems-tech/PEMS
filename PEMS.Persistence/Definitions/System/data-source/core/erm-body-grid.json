@@ -1,0 +1,40 @@
+{
+  "kind": "data-source",
+  "key": "erm-body-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "فهرست ارکان حاکمیتی",
+    "en": "Governance bodies list"
+  },
+  "description": {
+    "fa": "خواندن فهرست برای صفحه.",
+    "en": "List read for the page."
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "erm-body",
+      "fields": [
+        "code",
+        "title",
+        "titleFa",
+        "chairRole",
+        "chairRoleFa",
+        "meetingsPerYear",
+        "documentRef",
+        "isActive"
+      ],
+      "search": [
+        "code",
+        "title",
+        "chairRole",
+        "titleFa"
+      ],
+      "sort": [
+        "code"
+      ]
+    }
+  }
+}

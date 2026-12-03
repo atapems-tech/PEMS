@@ -1,0 +1,21 @@
+{
+  "kind": "data-source",
+  "key": "erm-report-options",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "گزینه‌های فهرست گزارش‌های ریسک",
+    "en": "Risk report register options"
+  },
+  "description": {
+    "fa": "گزینه‌ها برای فیلدهای انتخابی.",
+    "en": "Options for select fields."
+  },
+  "payload": {
+    "kind": "provider",
+    "provider": "record-options",
+    "parameters": {
+      "recordType": "erm-report"
+    }
+  }
+}

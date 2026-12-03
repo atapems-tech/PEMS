@@ -1,0 +1,129 @@
+{
+  "kind": "form",
+  "key": "erm-action-edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ویرایش: اقدام‌های تیمار",
+    "en": "Edit: Treatment actions"
+  },
+  "description": {
+    "fa": "فرم رکورد.",
+    "en": "Form of the record."
+  },
+  "payload": {
+    "id": "erm-action-edit",
+    "openIn": "dialog",
+    "title": {
+      "fa": "ویرایش: اقدام‌های تیمار",
+      "en": "Edit: Treatment actions"
+    },
+    "submitLabel": {
+      "fa": "ذخیره",
+      "en": "Save"
+    },
+    "actionKey": "erm-action-update",
+    "columns": 2,
+    "warnOnLeave": true,
+    "fields": [
+      {
+        "name": "code",
+        "label": {
+          "fa": "کد",
+          "en": "Code"
+        },
+        "kind": "text",
+        "maxLength": 30
+      },
+      {
+        "name": "entryId",
+        "label": {
+          "fa": "ریسک",
+          "en": "Risk"
+        },
+        "kind": "select",
+        "required": true,
+        "optionsFrom": "erm-entry-options"
+      },
+      {
+        "name": "description",
+        "label": {
+          "fa": "شرح (انگلیسی)",
+          "en": "Description (English)"
+        },
+        "kind": "text",
+        "maxLength": 500
+      },
+      {
+        "name": "descriptionFa",
+        "label": {
+          "fa": "شرح (فارسی)",
+          "en": "Description (Persian)"
+        },
+        "kind": "text",
+        "maxLength": 500
+      },
+      {
+        "name": "unitId",
+        "label": {
+          "fa": "واحد مسئول",
+          "en": "Responsible unit"
+        },
+        "kind": "select",
+        "optionsFrom": "erm-unit-options"
+      },
+      {
+        "name": "doer",
+        "label": {
+          "fa": "انجام‌دهنده",
+          "en": "Doer"
+        },
+        "kind": "text"
+      },
+      {
+        "name": "followUpOwner",
+        "label": {
+          "fa": "مسئول پیگیری",
+          "en": "Follow-up owner"
+        },
+        "kind": "text"
+      },
+      {
+        "name": "startOn",
+        "label": {
+          "fa": "شروع",
+          "en": "Start"
+        },
+        "kind": "date"
+      },
+      {
+        "name": "dueOn",
+        "label": {
+          "fa": "سررسید",
+          "en": "Due"
+        },
+        "kind": "date",
+        "required": true
+      },
+      {
+        "name": "progress",
+        "label": {
+          "fa": "پیشرفت ٪",
+          "en": "Progress %"
+        },
+        "kind": "number",
+        "min": 0,
+        "max": 100
+      },
+      {
+        "name": "actionState",
+        "label": {
+          "fa": "وضعیت",
+          "en": "State"
+        },
+        "kind": "select",
+        "optionsFrom": "erm-action-state-options"
+      }
+    ]
+  }
+}

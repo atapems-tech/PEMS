@@ -1,0 +1,21 @@
+{
+  "kind": "data-source",
+  "key": "erm-entry-options",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "گزینه‌های ثبت ریسک‌ها و فرصت‌ها",
+    "en": "Risk and opportunity register options"
+  },
+  "description": {
+    "fa": "گزینه‌ها برای فیلدهای انتخابی.",
+    "en": "Options for select fields."
+  },
+  "payload": {
+    "kind": "provider",
+    "provider": "record-options",
+    "parameters": {
+      "recordType": "erm-entry"
+    }
+  }
+}

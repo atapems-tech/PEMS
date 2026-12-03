@@ -1,0 +1,135 @@
+{
+  "kind": "record-type",
+  "key": "erm-action",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "اقدام‌های تیمار",
+    "en": "Treatment actions"
+  },
+  "description": {
+    "fa": "اقدام‌های برنامه‌ی تیمار با انجام‌دهنده، مسئول پیگیری، سررسید و پیشرفت.",
+    "en": "Actions of a treatment plan with doer, follow-up owner, due date and progress."
+  },
+  "payload": {
+    "titleField": "description",
+    "fields": [
+      {
+        "name": "code",
+        "type": "text",
+        "maxLength": 30,
+        "unique": true,
+        "title": {
+          "fa": "کد",
+          "en": "Code"
+        },
+        "numbering": "ACT-{jyyyy}-{seq:4}"
+      },
+      {
+        "name": "entryId",
+        "type": "lookup",
+        "target": "erm-entry",
+        "title": {
+          "fa": "ریسک",
+          "en": "Risk"
+        },
+        "required": true
+      },
+      {
+        "name": "description",
+        "type": "text",
+        "title": {
+          "fa": "شرح (انگلیسی)",
+          "en": "Description (English)"
+        },
+        "maxLength": 500
+      },
+      {
+        "name": "descriptionFa",
+        "type": "text",
+        "title": {
+          "fa": "شرح (فارسی)",
+          "en": "Description (Persian)"
+        },
+        "maxLength": 500
+      },
+      {
+        "name": "unitId",
+        "type": "lookup",
+        "target": "erm-unit",
+        "title": {
+          "fa": "واحد مسئول",
+          "en": "Responsible unit"
+        }
+      },
+      {
+        "name": "doer",
+        "type": "user",
+        "title": {
+          "fa": "انجام‌دهنده",
+          "en": "Doer"
+        }
+      },
+      {
+        "name": "followUpOwner",
+        "type": "user",
+        "title": {
+          "fa": "مسئول پیگیری",
+          "en": "Follow-up owner"
+        }
+      },
+      {
+        "name": "startOn",
+        "type": "date",
+        "title": {
+          "fa": "شروع",
+          "en": "Start"
+        }
+      },
+      {
+        "name": "dueOn",
+        "type": "date",
+        "title": {
+          "fa": "سررسید",
+          "en": "Due"
+        },
+        "required": true
+      },
+      {
+        "name": "progress",
+        "type": "number",
+        "title": {
+          "fa": "پیشرفت ٪",
+          "en": "Progress %"
+        },
+        "min": 0,
+        "max": 100,
+        "default": 0
+      },
+      {
+        "name": "actionState",
+        "type": "choice",
+        "list": "erm-action-state",
+        "title": {
+          "fa": "وضعیت",
+          "en": "State"
+        },
+        "default": "PLANNED"
+      },
+      {
+        "name": "evidence",
+        "type": "file",
+        "title": {
+          "fa": "مستند",
+          "en": "Evidence"
+        }
+      }
+    ],
+    "permissions": {
+      "read": "Erm.View",
+      "create": "Erm.Manage",
+      "edit": "Erm.Manage",
+      "delete": "Erm.Manage"
+    }
+  }
+}

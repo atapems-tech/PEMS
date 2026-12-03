@@ -1,0 +1,33 @@
+{
+  "kind": "data-source",
+  "key": "erm-by-type",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ریسک‌ها و فرصت‌ها",
+    "en": "Risks and opportunities"
+  },
+  "description": {
+    "fa": "شمارش‌ها برای داشبورد ریسک سازمانی.",
+    "en": "Counts for the enterprise risk dashboard."
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record-aggregate",
+    "parameters": {
+      "recordType": "erm-entry",
+      "groupBy": "entryType",
+      "measures": [
+        {
+          "name": "count",
+          "fn": "count"
+        },
+        {
+          "name": "avgRpn",
+          "fn": "avg",
+          "field": "rpn"
+        }
+      ]
+    }
+  }
+}

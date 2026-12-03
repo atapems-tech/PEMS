@@ -1,0 +1,205 @@
+{
+  "kind": "page",
+  "key": "erm-kri-details",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "جزئیات شاخص‌های کلیدی ریسک",
+    "en": "Key risk indicators: details"
+  },
+  "description": {
+    "fa": "رکورد با جدول‌های زیرمجموعه.",
+    "en": "Record with its child tables."
+  },
+  "payload": {
+    "layout": "detail-page",
+    "route": "erm-kri-details",
+    "regions": {
+      "content": [
+        {
+          "id": "record",
+          "component": "record-view",
+          "options": {
+            "id": "erm-kri-record",
+            "fields": [
+              {
+                "key": "code",
+                "label": {
+                  "fa": "کد",
+                  "en": "Code"
+                }
+              },
+              {
+                "key": "unitName",
+                "label": {
+                  "fa": "واحد مالک",
+                  "en": "Owner unit"
+                }
+              },
+              {
+                "key": "entryCode",
+                "label": {
+                  "fa": "ریسک مرتبط",
+                  "en": "Linked risk"
+                }
+              },
+              {
+                "key": "title",
+                "label": {
+                  "fa": "عنوان (انگلیسی)",
+                  "en": "Title (English)"
+                }
+              },
+              {
+                "key": "titleFa",
+                "label": {
+                  "fa": "عنوان (فارسی)",
+                  "en": "Title (Persian)"
+                }
+              },
+              {
+                "key": "period",
+                "label": {
+                  "fa": "دوره",
+                  "en": "Period"
+                }
+              },
+              {
+                "key": "direction",
+                "label": {
+                  "fa": "جهت",
+                  "en": "Direction"
+                }
+              },
+              {
+                "key": "target",
+                "label": {
+                  "fa": "هدف",
+                  "en": "Target"
+                }
+              },
+              {
+                "key": "warning",
+                "label": {
+                  "fa": "حد هشدار",
+                  "en": "Warning limit"
+                }
+              },
+              {
+                "key": "tolerance",
+                "label": {
+                  "fa": "حد تحمل",
+                  "en": "Tolerance limit"
+                }
+              },
+              {
+                "key": "breach",
+                "label": {
+                  "fa": "حد نقض",
+                  "en": "Breach limit"
+                }
+              },
+              {
+                "key": "bankCode",
+                "label": {
+                  "fa": "کد در بانک شاخص",
+                  "en": "Indicator bank code"
+                }
+              }
+            ]
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/erm-kri-grid",
+              "idField": "id",
+              "id": "{{params.id}}"
+            }
+          }
+        },
+        {
+          "id": "actions",
+          "component": "content-blocks",
+          "options": {
+            "id": "actions",
+            "blocks": [
+              {
+                "type": "link",
+                "href": "/f/erm-kri-edit/{{params.id}}",
+                "text": {
+                  "fa": "ویرایش",
+                  "en": "Edit"
+                }
+              },
+              {
+                "type": "link",
+                "href": "/p/erm-kri",
+                "text": {
+                  "fa": "بازگشت به فهرست",
+                  "en": "Back to the list"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "kri-value",
+          "component": "def:related-table",
+          "options": {
+            "id": "erm-kri-kri-value",
+            "title": {
+              "fa": "مقادیر شاخص‌ها",
+              "en": "KRI values"
+            },
+            "url": "/d/erm-kri-value-grid?f.kriId={{params.id|url}}",
+            "idField": "id",
+            "columns": [
+              {
+                "key": "period",
+                "header": {
+                  "fa": "دوره (مثلا ۱۴۰۴-۰۱)",
+                  "en": "Period (e.g. 1404-01)"
+                },
+                "width": 140
+              },
+              {
+                "key": "value",
+                "header": {
+                  "fa": "مقدار",
+                  "en": "Value"
+                },
+                "width": 140,
+                "type": "number"
+              },
+              {
+                "key": "verified",
+                "header": {
+                  "fa": "تأییدشده",
+                  "en": "Verified"
+                },
+                "width": 140,
+                "type": "bool"
+              }
+            ]
+          }
+        },
+        {
+          "id": "kri-value-new",
+          "component": "content-blocks",
+          "options": {
+            "id": "kri-value-new",
+            "blocks": [
+              {
+                "type": "link",
+                "href": "/f/erm-kri-value-create?kriId={{params.id|url}}",
+                "text": {
+                  "fa": "جدید: مقادیر شاخص‌ها",
+                  "en": "New: KRI values"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

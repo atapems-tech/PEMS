@@ -1,0 +1,88 @@
+{
+  "kind": "record-type",
+  "key": "erm-control",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "کنترل‌های موجود",
+    "en": "Existing controls"
+  },
+  "description": {
+    "fa": "کنترل‌های یک ریسک با نوع، مالک و اثربخشی.",
+    "en": "Controls of a risk with type, owner and effectiveness."
+  },
+  "payload": {
+    "titleField": "description",
+    "fields": [
+      {
+        "name": "entryId",
+        "type": "lookup",
+        "target": "erm-entry",
+        "title": {
+          "fa": "ریسک",
+          "en": "Risk"
+        },
+        "required": true
+      },
+      {
+        "name": "description",
+        "type": "text",
+        "title": {
+          "fa": "شرح (انگلیسی)",
+          "en": "Description (English)"
+        },
+        "maxLength": 500
+      },
+      {
+        "name": "descriptionFa",
+        "type": "text",
+        "title": {
+          "fa": "شرح (فارسی)",
+          "en": "Description (Persian)"
+        },
+        "maxLength": 500
+      },
+      {
+        "name": "controlType",
+        "type": "choice",
+        "list": "erm-control-type",
+        "title": {
+          "fa": "نوع",
+          "en": "Type"
+        }
+      },
+      {
+        "name": "owner",
+        "type": "user",
+        "title": {
+          "fa": "مالک",
+          "en": "Owner"
+        }
+      },
+      {
+        "name": "effectiveness",
+        "type": "number",
+        "title": {
+          "fa": "اثربخشی (۰ تا ۴)",
+          "en": "Effectiveness (0-4)"
+        },
+        "min": 0,
+        "max": 4
+      },
+      {
+        "name": "assessedOn",
+        "type": "date",
+        "title": {
+          "fa": "تاریخ ارزیابی",
+          "en": "Assessed on"
+        }
+      }
+    ],
+    "permissions": {
+      "read": "Erm.View",
+      "create": "Erm.Manage",
+      "edit": "Erm.Manage",
+      "delete": "Erm.Manage"
+    }
+  }
+}

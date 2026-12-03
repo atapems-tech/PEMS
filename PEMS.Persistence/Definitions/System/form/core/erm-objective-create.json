@@ -1,0 +1,70 @@
+{
+  "kind": "form",
+  "key": "erm-objective-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "جدید: ساختار شکست اهداف",
+    "en": "New: Objective breakdown structure"
+  },
+  "description": {
+    "fa": "فرم رکورد.",
+    "en": "Form of the record."
+  },
+  "payload": {
+    "id": "erm-objective-create",
+    "openIn": "dialog",
+    "title": {
+      "fa": "جدید: ساختار شکست اهداف",
+      "en": "New: Objective breakdown structure"
+    },
+    "submitLabel": {
+      "fa": "ذخیره",
+      "en": "Save"
+    },
+    "actionKey": "erm-objective-create",
+    "columns": 2,
+    "warnOnLeave": true,
+    "fields": [
+      {
+        "name": "code",
+        "label": {
+          "fa": "کد",
+          "en": "Code"
+        },
+        "kind": "text",
+        "required": true,
+        "maxLength": 20
+      },
+      {
+        "name": "title",
+        "label": {
+          "fa": "عنوان (انگلیسی)",
+          "en": "Title (English)"
+        },
+        "kind": "text",
+        "required": true,
+        "maxLength": 200
+      },
+      {
+        "name": "titleFa",
+        "label": {
+          "fa": "عنوان (فارسی)",
+          "en": "Title (Persian)"
+        },
+        "kind": "text",
+        "required": true,
+        "maxLength": 200
+      },
+      {
+        "name": "parentId",
+        "label": {
+          "fa": "والد",
+          "en": "Parent"
+        },
+        "kind": "select",
+        "optionsFrom": "erm-objective-options"
+      }
+    ]
+  }
+}

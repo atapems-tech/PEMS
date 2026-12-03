@@ -1,0 +1,231 @@
+{
+  "kind": "record-type",
+  "key": "erm-entry",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ثبت ریسک‌ها و فرصت‌ها",
+    "en": "Risk and opportunity register"
+  },
+  "description": {
+    "fa": "یک ردیف برای هر ریسک یا فرصت با آخرین امتیاز.",
+    "en": "One row per risk or opportunity with its latest score."
+  },
+  "payload": {
+    "titleField": "description",
+    "fields": [
+      {
+        "name": "code",
+        "type": "text",
+        "maxLength": 30,
+        "unique": true,
+        "title": {
+          "fa": "کد",
+          "en": "Code"
+        },
+        "numbering": "RSK-{jyyyy}-{seq:4}"
+      },
+      {
+        "name": "unitId",
+        "type": "lookup",
+        "target": "erm-unit",
+        "title": {
+          "fa": "واحد",
+          "en": "Unit"
+        },
+        "required": true
+      },
+      {
+        "name": "entryType",
+        "type": "choice",
+        "list": "erm-entry-type",
+        "title": {
+          "fa": "نوع",
+          "en": "Type"
+        },
+        "required": true
+      },
+      {
+        "name": "origin",
+        "type": "choice",
+        "list": "erm-origin",
+        "title": {
+          "fa": "منشأ",
+          "en": "Origin"
+        }
+      },
+      {
+        "name": "rbsId",
+        "type": "lookup",
+        "target": "erm-rbs",
+        "title": {
+          "fa": "ساختار شکست ریسک",
+          "en": "RBS"
+        }
+      },
+      {
+        "name": "objectiveId",
+        "type": "lookup",
+        "target": "erm-objective",
+        "title": {
+          "fa": "هدف",
+          "en": "Objective"
+        }
+      },
+      {
+        "name": "identifiedOn",
+        "type": "date",
+        "title": {
+          "fa": "تاریخ شناسایی",
+          "en": "Identified on"
+        },
+        "required": true
+      },
+      {
+        "name": "description",
+        "type": "text",
+        "title": {
+          "fa": "شرح (انگلیسی)",
+          "en": "Description (English)"
+        },
+        "maxLength": 500
+      },
+      {
+        "name": "descriptionFa",
+        "type": "text",
+        "title": {
+          "fa": "شرح (فارسی)",
+          "en": "Description (Persian)"
+        },
+        "maxLength": 500
+      },
+      {
+        "name": "cause",
+        "type": "text",
+        "title": {
+          "fa": "علت (انگلیسی)",
+          "en": "Cause (English)"
+        },
+        "multiline": true
+      },
+      {
+        "name": "causeFa",
+        "type": "text",
+        "title": {
+          "fa": "علت (فارسی)",
+          "en": "Cause (Persian)"
+        },
+        "multiline": true
+      },
+      {
+        "name": "consequence",
+        "type": "text",
+        "title": {
+          "fa": "پیامد (انگلیسی)",
+          "en": "Consequence (English)"
+        },
+        "multiline": true
+      },
+      {
+        "name": "consequenceFa",
+        "type": "text",
+        "title": {
+          "fa": "پیامد (فارسی)",
+          "en": "Consequence (Persian)"
+        },
+        "multiline": true
+      },
+      {
+        "name": "owner",
+        "type": "user",
+        "title": {
+          "fa": "مالک ریسک",
+          "en": "Risk owner"
+        }
+      },
+      {
+        "name": "severity",
+        "type": "number",
+        "title": {
+          "fa": "شدت",
+          "en": "Severity"
+        },
+        "required": true,
+        "min": 1,
+        "max": 5
+      },
+      {
+        "name": "probability",
+        "type": "number",
+        "title": {
+          "fa": "احتمال",
+          "en": "Probability"
+        },
+        "required": true,
+        "min": 1,
+        "max": 5
+      },
+      {
+        "name": "rpn",
+        "type": "number",
+        "title": {
+          "fa": "عدد اولویت (شدت در احتمال)",
+          "en": "RPN (severity x probability)"
+        },
+        "compute": "values.severity * values.probability"
+      },
+      {
+        "name": "level",
+        "type": "choice",
+        "list": "erm-level",
+        "title": {
+          "fa": "سطح",
+          "en": "Level"
+        },
+        "compute": "values.rpn >= 10 ? 'HIGH' : (values.rpn >= 6 ? 'MEDIUM' : 'LOW')"
+      },
+      {
+        "name": "strategy",
+        "type": "choice",
+        "list": "erm-strategy",
+        "title": {
+          "fa": "راهبرد",
+          "en": "Strategy"
+        }
+      },
+      {
+        "name": "targetLevel",
+        "type": "choice",
+        "list": "erm-level",
+        "title": {
+          "fa": "سطح باقیمانده‌ی هدف",
+          "en": "Target residual level"
+        }
+      },
+      {
+        "name": "sameAsId",
+        "type": "lookup",
+        "target": "erm-entry",
+        "title": {
+          "fa": "همان ردیف",
+          "en": "Same as"
+        }
+      },
+      {
+        "name": "status",
+        "type": "status",
+        "workflow": "erm-identification",
+        "title": {
+          "fa": "وضعیت",
+          "en": "Status"
+        }
+      }
+    ],
+    "permissions": {
+      "read": "Erm.View",
+      "create": "Erm.Identify",
+      "edit": "Erm.Identify",
+      "delete": "Erm.Manage"
+    }
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "kind": "data-source",
+  "key": "erm-finding-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "فهرست یافته‌های ممیزی",
+    "en": "Audit findings list"
+  },
+  "description": {
+    "fa": "خواندن فهرست برای صفحه.",
+    "en": "List read for the page."
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "erm-finding",
+      "fields": [
+        "auditId",
+        "findingClass",
+        "text",
+        "textFa",
+        "dueOn",
+        "capaRef",
+        "isActive"
+      ],
+      "search": [
+        "text",
+        "capaRef",
+        "textFa"
+      ],
+      "sort": [
+        "auditId"
+      ],
+      "lookups": [
+        {
+          "name": "auditCode",
+          "field": "auditId",
+          "label": "code"
+        }
+      ]
+    }
+  }
+}

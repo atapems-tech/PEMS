@@ -1,0 +1,48 @@
+{
+  "kind": "reference-data",
+  "key": "erm-level",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "سطح ریسک",
+    "en": "Risk levels"
+  },
+  "description": {
+    "fa": "مقادیر پیش‌فرض؛ مشتری می‌تواند اضافه، تغییر نام یا غیرفعال کند.",
+    "en": "Shipped values; a customer may add, rename or deactivate."
+  },
+  "payload": {
+    "list": "erm-level",
+    "recordType": "erm-level",
+    "owner": "platform",
+    "rows": [
+      {
+        "key": "LOW",
+        "values": {
+          "code": "LOW",
+          "title": "Low",
+          "titleFa": "پایین",
+          "displayOrder": 10
+        }
+      },
+      {
+        "key": "MEDIUM",
+        "values": {
+          "code": "MEDIUM",
+          "title": "Medium",
+          "titleFa": "متوسط",
+          "displayOrder": 20
+        }
+      },
+      {
+        "key": "HIGH",
+        "values": {
+          "code": "HIGH",
+          "title": "High",
+          "titleFa": "بالا",
+          "displayOrder": 30
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "kind": "data-source",
+  "key": "erm-actions-by-state",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "اقدام‌های تیمار به تفکیک وضعیت",
+    "en": "Treatment actions by state"
+  },
+  "description": {
+    "fa": "شمارش‌ها برای داشبورد ریسک سازمانی.",
+    "en": "Counts for the enterprise risk dashboard."
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record-aggregate",
+    "parameters": {
+      "recordType": "erm-action",
+      "groupBy": "actionState",
+      "measures": [
+        {
+          "name": "count",
+          "fn": "count"
+        },
+        {
+          "name": "avgProgress",
+          "fn": "avg",
+          "field": "progress"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,141 @@
+{
+  "kind": "record-type",
+  "key": "erm-kri",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "شاخص‌های کلیدی ریسک",
+    "en": "Key risk indicators"
+  },
+  "description": {
+    "fa": "شاخص‌های ریسک‌های بالا با هدف و حدود.",
+    "en": "KRIs of high risks with target and limits."
+  },
+  "payload": {
+    "titleField": "title",
+    "fields": [
+      {
+        "name": "code",
+        "type": "text",
+        "maxLength": 20,
+        "unique": true,
+        "title": {
+          "fa": "کد",
+          "en": "Code"
+        },
+        "numbering": "KRI-{seq:3}"
+      },
+      {
+        "name": "title",
+        "type": "text",
+        "title": {
+          "fa": "عنوان (انگلیسی)",
+          "en": "Title (English)"
+        },
+        "maxLength": 200,
+        "required": true
+      },
+      {
+        "name": "titleFa",
+        "type": "text",
+        "title": {
+          "fa": "عنوان (فارسی)",
+          "en": "Title (Persian)"
+        },
+        "maxLength": 200,
+        "required": true
+      },
+      {
+        "name": "unitId",
+        "type": "lookup",
+        "target": "erm-unit",
+        "title": {
+          "fa": "واحد مالک",
+          "en": "Owner unit"
+        }
+      },
+      {
+        "name": "period",
+        "type": "choice",
+        "list": "erm-period",
+        "title": {
+          "fa": "دوره",
+          "en": "Period"
+        }
+      },
+      {
+        "name": "direction",
+        "type": "choice",
+        "list": "erm-direction",
+        "title": {
+          "fa": "جهت",
+          "en": "Direction"
+        }
+      },
+      {
+        "name": "target",
+        "type": "decimal",
+        "precision": 18,
+        "scale": 2,
+        "title": {
+          "fa": "هدف",
+          "en": "Target"
+        }
+      },
+      {
+        "name": "warning",
+        "type": "decimal",
+        "precision": 18,
+        "scale": 2,
+        "title": {
+          "fa": "حد هشدار",
+          "en": "Warning limit"
+        }
+      },
+      {
+        "name": "tolerance",
+        "type": "decimal",
+        "precision": 18,
+        "scale": 2,
+        "title": {
+          "fa": "حد تحمل",
+          "en": "Tolerance limit"
+        }
+      },
+      {
+        "name": "breach",
+        "type": "decimal",
+        "precision": 18,
+        "scale": 2,
+        "title": {
+          "fa": "حد نقض",
+          "en": "Breach limit"
+        }
+      },
+      {
+        "name": "entryId",
+        "type": "lookup",
+        "target": "erm-entry",
+        "title": {
+          "fa": "ریسک مرتبط",
+          "en": "Linked risk"
+        }
+      },
+      {
+        "name": "bankCode",
+        "type": "text",
+        "maxLength": 40,
+        "title": {
+          "fa": "کد در بانک شاخص",
+          "en": "Indicator bank code"
+        }
+      }
+    ],
+    "permissions": {
+      "read": "Erm.View",
+      "create": "Erm.Manage",
+      "edit": "Erm.Manage",
+      "delete": "Erm.Manage"
+    }
+  }
+}

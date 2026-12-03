@@ -1,0 +1,39 @@
+{
+  "kind": "action",
+  "key": "erm-control-update",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ویرایش: کنترل‌های موجود",
+    "en": "Edit: Existing controls"
+  },
+  "description": {
+    "fa": "یک ردیف را ویرایش می‌کند (شناسه‌ی ارسالی آن را مشخص می‌کند).",
+    "en": "Updates a row (the posted id names it)."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.update",
+    "parameters": {
+      "recordType": "erm-control",
+      "map": {
+        "entryId": "entryId",
+        "description": "description",
+        "descriptionFa": "descriptionFa",
+        "controlType": "controlType",
+        "owner": "owner",
+        "effectiveness": "effectiveness",
+        "assessedOn": "assessedOn"
+      },
+      "required": [
+        "entryId"
+      ],
+      "unique": []
+    },
+    "success": {
+      "fa": "ذخیره شد.",
+      "en": "Saved."
+    },
+    "redirect": "/p/erm-control"
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "kind": "data-source",
+  "key": "erm-criteria-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "فهرست معیارهای ریسک",
+    "en": "Risk criteria list"
+  },
+  "description": {
+    "fa": "خواندن فهرست برای صفحه.",
+    "en": "List read for the page."
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "erm-criteria",
+      "fields": [
+        "title",
+        "titleFa",
+        "mediumFrom",
+        "highFrom",
+        "approvedOn",
+        "status",
+        "isActive"
+      ],
+      "search": [
+        "title",
+        "titleFa"
+      ],
+      "sort": [
+        "title"
+      ]
+    }
+  }
+}

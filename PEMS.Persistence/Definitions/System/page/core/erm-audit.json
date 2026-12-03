@@ -1,0 +1,134 @@
+{
+  "kind": "page",
+  "key": "erm-audit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ممیزی‌های ریسک",
+    "en": "Risk audits"
+  },
+  "description": {
+    "fa": "ممیزی‌های داخلی و بیرونی فرآیند ریسک با امتیاز و نتیجه.",
+    "en": "Internal and external audits of the risk process with score and result."
+  },
+  "payload": {
+    "layout": "list-page",
+    "route": "erm-audit",
+    "template": "entity-list",
+    "args": {
+      "id": "erm-audit",
+      "url": "/d/erm-audit-grid",
+      "idField": "id",
+      "viewsKey": "erm-audit",
+      "columns": [
+        {
+          "key": "code",
+          "header": {
+            "fa": "کد",
+            "en": "Code"
+          },
+          "width": 140
+        },
+        {
+          "key": "auditKind",
+          "header": {
+            "fa": "نوع",
+            "en": "Kind"
+          },
+          "width": 140
+        },
+        {
+          "key": "unitName",
+          "header": {
+            "fa": "واحد",
+            "en": "Unit"
+          },
+          "width": 140
+        },
+        {
+          "key": "auditedOn",
+          "header": {
+            "fa": "تاریخ ممیزی",
+            "en": "Audit date"
+          },
+          "width": 140,
+          "type": "date"
+        },
+        {
+          "key": "score",
+          "header": {
+            "fa": "امتیاز (۰ تا ۱۰۰)",
+            "en": "Score (0-100)"
+          },
+          "width": 140,
+          "type": "number"
+        },
+        {
+          "key": "result",
+          "header": {
+            "fa": "نتیجه",
+            "en": "Result"
+          },
+          "width": 140
+        },
+        {
+          "key": "status",
+          "header": {
+            "fa": "وضعیت",
+            "en": "Status"
+          },
+          "width": 140
+        },
+        {
+          "key": "_actions",
+          "header": {
+            "fa": "عملیات",
+            "en": "Actions"
+          },
+          "type": "actions",
+          "width": 260,
+          "sortable": false,
+          "filterable": false,
+          "actions": [
+            {
+              "key": "open",
+              "label": {
+                "fa": "باز کردن",
+                "en": "Open"
+              },
+              "url": "/p/erm-audit-details?id={id}",
+              "method": "get"
+            },
+            {
+              "key": "edit",
+              "label": {
+                "fa": "ویرایش",
+                "en": "Edit"
+              },
+              "url": "/f/erm-audit-edit/{id}",
+              "method": "get"
+            },
+            {
+              "key": "toggle",
+              "label": {
+                "fa": "فعال / غیرفعال",
+                "en": "Activate / deactivate"
+              },
+              "url": "/a/erm-audit-toggle",
+              "method": "post",
+              "confirm": {
+                "fa": "وضعیت تغییر کند؟",
+                "en": "Change the status?"
+              }
+            }
+          ]
+        }
+      ],
+      "newUrl": "/f/erm-audit-create",
+      "newLabel": {
+        "fa": "جدید: ممیزی‌های ریسک",
+        "en": "New: Risk audits"
+      }
+    }
+  }
+}

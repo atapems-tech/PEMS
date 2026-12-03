@@ -1,0 +1,75 @@
+{
+  "kind": "record-type",
+  "key": "erm-rbs",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ساختار شکست ریسک",
+    "en": "Risk breakdown structure"
+  },
+  "description": {
+    "fa": "درخت RBS: دسته‌های سطح ۱ و گروه‌ها و عنوان‌های آن.",
+    "en": "RBS tree: level 1 categories and their groups and titles."
+  },
+  "payload": {
+    "titleField": "title",
+    "fields": [
+      {
+        "name": "code",
+        "type": "text",
+        "maxLength": 20,
+        "unique": true,
+        "title": {
+          "fa": "کد",
+          "en": "Code"
+        },
+        "required": true
+      },
+      {
+        "name": "title",
+        "type": "text",
+        "title": {
+          "fa": "عنوان (انگلیسی)",
+          "en": "Title (English)"
+        },
+        "maxLength": 200,
+        "required": true
+      },
+      {
+        "name": "titleFa",
+        "type": "text",
+        "title": {
+          "fa": "عنوان (فارسی)",
+          "en": "Title (Persian)"
+        },
+        "maxLength": 200,
+        "required": true
+      },
+      {
+        "name": "parentId",
+        "type": "lookup",
+        "target": "erm-rbs",
+        "title": {
+          "fa": "والد",
+          "en": "Parent"
+        }
+      },
+      {
+        "name": "level",
+        "type": "number",
+        "title": {
+          "fa": "سطح",
+          "en": "Level"
+        },
+        "min": 1,
+        "max": 3
+      }
+    ],
+    "permissions": {
+      "read": "Erm.View",
+      "create": "Erm.Configure",
+      "edit": "Erm.Configure",
+      "delete": "Erm.Configure"
+    }
+  }
+}

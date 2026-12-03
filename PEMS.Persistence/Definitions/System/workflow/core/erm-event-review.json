@@ -1,0 +1,59 @@
+{
+  "kind": "workflow",
+  "key": "erm-event-review",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "بررسی رخداد ریسکی",
+    "en": "Risk event review"
+  },
+  "description": {
+    "fa": "کارشناس ریسک رخداد گزارش‌شده را بررسی و در صورت نیاز ریسک را بازارزیابی می‌کند.",
+    "en": "The risk expert reviews a reported event and reassesses its risk when needed."
+  },
+  "payload": {
+    "module": "Erm",
+    "context": "EventReview",
+    "name": "Risk event review",
+    "stages": [
+      {
+        "key": "reported",
+        "name": "Reported",
+        "nameFa": "گزارش‌شده",
+        "order": 1,
+        "stageType": "Sequential",
+        "responsibleRole": "Erm.RiskExpert",
+        "approvalStrategy": "AnyApproval",
+        "isMandatory": true
+      }
+    ],
+    "transitions": [
+      {
+        "from": null,
+        "to": "reported",
+        "action": "Start",
+        "priority": 0,
+        "label": "Report",
+        "labelFa": "گزارش"
+      },
+      {
+        "from": "reported",
+        "to": null,
+        "action": "Approve",
+        "priority": 0,
+        "label": "Reviewed",
+        "labelFa": "بررسی شد",
+        "permission": "Erm.Manage"
+      },
+      {
+        "from": "reported",
+        "to": null,
+        "action": "Reject",
+        "priority": 0,
+        "label": "Not a risk event",
+        "labelFa": "رخداد ریسکی نیست",
+        "permission": "Erm.Manage"
+      }
+    ]
+  }
+}

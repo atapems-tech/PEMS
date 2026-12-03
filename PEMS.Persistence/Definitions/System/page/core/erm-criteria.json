@@ -1,0 +1,110 @@
+{
+  "kind": "page",
+  "key": "erm-criteria",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "معیارهای ریسک",
+    "en": "Risk criteria"
+  },
+  "description": {
+    "fa": "آستانه‌های امتیاز یک نسخه از معیارها؛ مقیاس‌ها در روش مرجع آمده است.",
+    "en": "Scoring thresholds of a criteria version; the scales are in the reference procedure."
+  },
+  "payload": {
+    "layout": "list-page",
+    "route": "erm-criteria",
+    "template": "entity-list",
+    "args": {
+      "id": "erm-criteria",
+      "url": "/d/erm-criteria-grid",
+      "idField": "id",
+      "viewsKey": "erm-criteria",
+      "columns": [
+        {
+          "key": "title",
+          "header": {
+            "fa": "عنوان نسخه (انگلیسی)",
+            "en": "Version title (English)"
+          },
+          "width": 280
+        },
+        {
+          "key": "mediumFrom",
+          "header": {
+            "fa": "متوسط از عدد اولویت",
+            "en": "Medium from RPN"
+          },
+          "width": 140,
+          "type": "number"
+        },
+        {
+          "key": "highFrom",
+          "header": {
+            "fa": "بالا از عدد اولویت",
+            "en": "High from RPN"
+          },
+          "width": 140,
+          "type": "number"
+        },
+        {
+          "key": "approvedOn",
+          "header": {
+            "fa": "تاریخ تصویب",
+            "en": "Approved on"
+          },
+          "width": 140,
+          "type": "date"
+        },
+        {
+          "key": "status",
+          "header": {
+            "fa": "وضعیت",
+            "en": "Status"
+          },
+          "width": 140
+        },
+        {
+          "key": "_actions",
+          "header": {
+            "fa": "عملیات",
+            "en": "Actions"
+          },
+          "type": "actions",
+          "width": 260,
+          "sortable": false,
+          "filterable": false,
+          "actions": [
+            {
+              "key": "edit",
+              "label": {
+                "fa": "ویرایش",
+                "en": "Edit"
+              },
+              "url": "/f/erm-criteria-edit/{id}",
+              "method": "get"
+            },
+            {
+              "key": "toggle",
+              "label": {
+                "fa": "فعال / غیرفعال",
+                "en": "Activate / deactivate"
+              },
+              "url": "/a/erm-criteria-toggle",
+              "method": "post",
+              "confirm": {
+                "fa": "وضعیت تغییر کند؟",
+                "en": "Change the status?"
+              }
+            }
+          ]
+        }
+      ],
+      "newUrl": "/f/erm-criteria-create",
+      "newLabel": {
+        "fa": "جدید: معیارهای ریسک",
+        "en": "New: Risk criteria"
+      }
+    }
+  }
+}

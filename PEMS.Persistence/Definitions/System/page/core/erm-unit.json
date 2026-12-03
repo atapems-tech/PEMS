@@ -1,0 +1,108 @@
+{
+  "kind": "page",
+  "key": "erm-unit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "واحدهای ثبت‌کننده",
+    "en": "Registering units"
+  },
+  "description": {
+    "fa": "واحدهایی که ریسک را ثبت و مالکیت می‌کنند، با دسته‌ی تخصصی.",
+    "en": "Units that own and register risks, with their specialist category."
+  },
+  "payload": {
+    "layout": "list-page",
+    "route": "erm-unit",
+    "template": "entity-list",
+    "args": {
+      "id": "erm-unit",
+      "url": "/d/erm-unit-grid",
+      "idField": "id",
+      "viewsKey": "erm-unit",
+      "columns": [
+        {
+          "key": "code",
+          "header": {
+            "fa": "کد",
+            "en": "Code"
+          },
+          "width": 140
+        },
+        {
+          "key": "title",
+          "header": {
+            "fa": "عنوان (انگلیسی)",
+            "en": "Title (English)"
+          },
+          "width": 280
+        },
+        {
+          "key": "category",
+          "header": {
+            "fa": "دسته‌ی تخصصی (انگلیسی)",
+            "en": "Specialist category (English)"
+          },
+          "width": 140
+        },
+        {
+          "key": "specialistOwner",
+          "header": {
+            "fa": "مالک تخصصی",
+            "en": "Specialist owner"
+          },
+          "width": 140
+        },
+        {
+          "key": "isActive",
+          "header": {
+            "fa": "فعال",
+            "en": "Active"
+          },
+          "width": 140,
+          "type": "bool"
+        },
+        {
+          "key": "_actions",
+          "header": {
+            "fa": "عملیات",
+            "en": "Actions"
+          },
+          "type": "actions",
+          "width": 260,
+          "sortable": false,
+          "filterable": false,
+          "actions": [
+            {
+              "key": "edit",
+              "label": {
+                "fa": "ویرایش",
+                "en": "Edit"
+              },
+              "url": "/f/erm-unit-edit/{id}",
+              "method": "get"
+            },
+            {
+              "key": "toggle",
+              "label": {
+                "fa": "فعال / غیرفعال",
+                "en": "Activate / deactivate"
+              },
+              "url": "/a/erm-unit-toggle",
+              "method": "post",
+              "confirm": {
+                "fa": "وضعیت تغییر کند؟",
+                "en": "Change the status?"
+              }
+            }
+          ]
+        }
+      ],
+      "newUrl": "/f/erm-unit-create",
+      "newLabel": {
+        "fa": "جدید: واحدهای ثبت‌کننده",
+        "en": "New: Registering units"
+      }
+    }
+  }
+}

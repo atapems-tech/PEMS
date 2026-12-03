@@ -1,0 +1,52 @@
+{
+  "kind": "data-source",
+  "key": "erm-audit-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "فهرست ممیزی‌های ریسک",
+    "en": "Risk audits list"
+  },
+  "description": {
+    "fa": "خواندن فهرست برای صفحه.",
+    "en": "List read for the page."
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "erm-audit",
+      "fields": [
+        "code",
+        "auditKind",
+        "unitId",
+        "auditor",
+        "auditedOn",
+        "criteria",
+        "score",
+        "result",
+        "summary",
+        "strengths",
+        "weaknesses",
+        "recommendations",
+        "status",
+        "isActive"
+      ],
+      "search": [
+        "code",
+        "criteria",
+        "summary"
+      ],
+      "sort": [
+        "code"
+      ],
+      "lookups": [
+        {
+          "name": "unitName",
+          "field": "unitId",
+          "label": "title"
+        }
+      ]
+    }
+  }
+}

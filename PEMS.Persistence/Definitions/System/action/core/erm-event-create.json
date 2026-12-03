@@ -1,0 +1,71 @@
+{
+  "kind": "action",
+  "key": "erm-event-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ثبت: رخدادها و زیان‌ها",
+    "en": "Create: Risk events and losses"
+  },
+  "description": {
+    "fa": "یک ردیف ثبت می‌کند.",
+    "en": "Creates a row."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "action.steps",
+    "parameters": {
+      "steps": [
+        {
+          "handler": "record.create",
+          "as": "row",
+          "parameters": {
+            "recordType": "erm-event",
+            "map": {
+              "code": "code",
+              "occurredOn": "occurredOn",
+              "entryId": "entryId",
+              "description": "description",
+              "descriptionFa": "descriptionFa",
+              "consequence": "consequence",
+              "consequenceFa": "consequenceFa",
+              "loss": "loss",
+              "reporter": "reporter",
+              "lesson": "lesson",
+              "lessonFa": "lessonFa"
+            },
+            "required": [
+              "occurredOn"
+            ],
+            "unique": [
+              {
+                "fields": [
+                  "code"
+                ],
+                "message": {
+                  "fa": "این کد قبلا ثبت شده است.",
+                  "en": "This code already exists."
+                }
+              }
+            ]
+          }
+        },
+        {
+          "handler": "workflow.start",
+          "values": {
+            "recordId": "step:row.id"
+          },
+          "parameters": {
+            "workflow": "erm-event-review",
+            "recordType": "erm-event"
+          }
+        }
+      ]
+    },
+    "success": {
+      "fa": "ذخیره شد.",
+      "en": "Saved."
+    },
+    "redirect": "/p/erm-event"
+  }
+}

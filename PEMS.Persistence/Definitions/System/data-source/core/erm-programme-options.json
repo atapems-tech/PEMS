@@ -1,0 +1,21 @@
+{
+  "kind": "data-source",
+  "key": "erm-programme-options",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "گزینه‌های اعلام ریسک برنامه‌ها",
+    "en": "Programme risk declarations options"
+  },
+  "description": {
+    "fa": "گزینه‌ها برای فیلدهای انتخابی.",
+    "en": "Options for select fields."
+  },
+  "payload": {
+    "kind": "provider",
+    "provider": "record-options",
+    "parameters": {
+      "recordType": "erm-programme"
+    }
+  }
+}

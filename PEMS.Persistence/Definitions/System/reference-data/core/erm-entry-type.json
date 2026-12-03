@@ -1,0 +1,39 @@
+{
+  "kind": "reference-data",
+  "key": "erm-entry-type",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "نوع ردیف",
+    "en": "Entry types"
+  },
+  "description": {
+    "fa": "مقادیر پیش‌فرض؛ مشتری می‌تواند اضافه، تغییر نام یا غیرفعال کند.",
+    "en": "Shipped values; a customer may add, rename or deactivate."
+  },
+  "payload": {
+    "list": "erm-entry-type",
+    "recordType": "erm-entry-type",
+    "owner": "platform",
+    "rows": [
+      {
+        "key": "RISK",
+        "values": {
+          "code": "RISK",
+          "title": "Risk",
+          "titleFa": "ریسک",
+          "displayOrder": 10
+        }
+      },
+      {
+        "key": "OPPORTUNITY",
+        "values": {
+          "code": "OPPORTUNITY",
+          "title": "Opportunity",
+          "titleFa": "فرصت",
+          "displayOrder": 20
+        }
+      }
+    ]
+  }
+}
