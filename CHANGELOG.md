@@ -3,6 +3,13 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-03 - SCRUM-890: data-view flags and a week of lanes
+
+### Added
+
+- A `data-view` may name `fields.flags` and list `flags` (`value`, `label`, `tone`, `dayCount`): a card or calendar chip whose row carries a flag (overdue, conflict) shows it as a mark in its tone, and each calendar day shows counts such as "2 Overdue" (the baseline maintenance calendar).
+- `lanes: true` shows the week and day calendar as lanes (the `group` field; order from `groups` or `groupsUrl`) across the days; dragging a chip to another cell, or Alt+arrows (left/right a day, up/down a lane), posts `{ id, date, to }` with the `moveFields`. The month grid is unchanged; without flags or lanes the configuration is unchanged.
+
 ## 2026-12-03 - SCRUM-845: a template picker that reopens the form
 
 ### Added

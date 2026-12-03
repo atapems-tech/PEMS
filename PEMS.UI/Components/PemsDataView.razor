@@ -19,6 +19,9 @@
             pageSize = Options.PageSize, height = Options.Height, locale = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName,
             groups = Options.Groups.Select(g => new { value = g.Value, label = T(g.Label), tone = g.Tone }),
             groupsUrl = Options.GroupsUrl, allowedField = Options.AllowedField, moveFields = Options.MoveFields,
+            // SCRUM-890: written only when used, so a view without flags or lanes keeps its configuration byte for byte
+            flags = Options.Flags.Count > 0 ? Options.Flags.Select(f => new { value = f.Value, label = T(f.Label), tone = f.Tone, dayCount = f.DayCount is { } dc ? T(dc) : null }) : null,
+            lanes = Options.Lanes ? true : (bool?)null,
             texts = new
             {
                 loading = T(t.Loading), empty = T(t.Empty), error = T(t.Error), more = T(t.More), today = T(t.Today), previous = T(t.Previous), next = T(t.Next),

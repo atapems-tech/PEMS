@@ -40,6 +40,29 @@
 .pems-view__cal-items { display: flex; flex-direction: column; gap: .15rem; }
 .pems-view__chip { display: block; padding: .05rem .35rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .8rem; color: var(--pems-text); text-decoration: none; background: var(--pems-hover, rgba(127, 127, 127, .15)); border-inline-start: 3px solid var(--pems-primary); border-radius: .25rem; }
 .pems-view__chip:hover { background: var(--pems-primary); color: var(--pems-surface); }
+/* SCRUM-890 (F-h): flags of a row as marks, per-day counts, and the week of lanes x days */
+.pems-view__flag { display: inline-block; margin-inline-start: .25rem; padding: 0 .3rem; border-radius: .25rem; font-size: .7rem; font-weight: 600; line-height: 1.4; color: var(--pems-surface); background: var(--bs-secondary, var(--pems-text-muted)); }
+.pems-view__flag.is-primary { background: var(--pems-primary); }
+.pems-view__flag.is-success { background: var(--bs-success, var(--pems-primary)); }
+.pems-view__flag.is-danger { background: var(--bs-danger, var(--pems-primary)); }
+.pems-view__flag.is-warning { background: var(--bs-warning, var(--pems-primary)); color: var(--pems-text); }
+.pems-view__flag.is-info { background: var(--bs-info, var(--pems-primary)); color: var(--pems-text); }
+.pems-view__chip.is-flagged.is-danger, .pems-view__card.is-flagged.is-danger { border-inline-start-color: var(--bs-danger, var(--pems-primary)); }
+.pems-view__chip.is-flagged.is-warning, .pems-view__card.is-flagged.is-warning { border-inline-start-color: var(--bs-warning, var(--pems-primary)); }
+.pems-view__day-counts { display: flex; flex-wrap: wrap; gap: .2rem; margin-block: .15rem; }
+.pems-view__day-count { font-size: .68rem; font-weight: 600; }
+.pems-view__lanes { display: grid; overflow: auto; border: 1px solid var(--pems-surface-border); border-radius: .35rem; }
+.pems-view__lane-row { display: grid; grid-template-columns: minmax(7rem, 12rem) repeat(var(--pems-lane-days, 7), minmax(7rem, 1fr)); }
+.pems-view__lane-row + .pems-view__lane-row { border-block-start: 1px solid var(--pems-surface-border); }
+.pems-view__lane-head { position: sticky; inset-inline-start: 0; z-index: 1; padding: .35rem .5rem; font-weight: 600; font-size: .85rem; background: var(--pems-surface); border-inline-end: 1px solid var(--pems-surface-border); border-inline-start: 3px solid var(--pems-surface-border); }
+.pems-view__lane-head.is-primary { border-inline-start-color: var(--pems-primary); }
+.pems-view__lane-head.is-success { border-inline-start-color: var(--bs-success, var(--pems-primary)); }
+.pems-view__lane-head.is-warning { border-inline-start-color: var(--bs-warning, var(--pems-primary)); }
+.pems-view__lane-head.is-danger { border-inline-start-color: var(--bs-danger, var(--pems-primary)); }
+.pems-view__lane-row .pems-view__cal-day { min-block-size: 4.5rem; border-block-end: 0; }
+.pems-view__lane-row .pems-view__cal-day:nth-child(7n) { border-inline-end: 1px solid var(--pems-surface-border); }
+.pems-view__lane-row .pems-view__cal-num:empty { display: none; }
+.pems-view__lane-row .pems-view__cal-wd.is-today { color: var(--pems-primary); font-weight: 700; }
 .pems-view__more-items { padding: 0 .35rem; font-size: .75rem; color: var(--pems-text-muted); background: transparent; border: 0; text-align: start; }
 
 .pems-view__timeline { display: flex; flex-direction: column; gap: 1rem; padding-inline-start: 1rem; border-inline-start: 2px solid var(--pems-surface-border); }
