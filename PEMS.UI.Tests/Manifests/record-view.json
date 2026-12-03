@@ -86,6 +86,40 @@
                 "string",
                 "null"
               ]
+            },
+            "emptyText": {
+              "oneOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "object",
+                  "minProperties": 1,
+                  "additionalProperties": {
+                    "type": "string"
+                  }
+                }
+              ]
+            },
+            "emptyHref": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "emptyLabel": {
+              "oneOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "object",
+                  "minProperties": 1,
+                  "additionalProperties": {
+                    "type": "string"
+                  }
+                }
+              ]
             }
           },
           "required": [
@@ -354,7 +388,30 @@
               "type": "object",
               "properties": {
                 "key": {
-                  "type": "string"
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "text": {
+                  "oneOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "object",
+                      "minProperties": 1,
+                      "additionalProperties": {
+                        "type": "string"
+                      }
+                    }
+                  ]
+                },
+                "when": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
                 },
                 "tone": {
                   "type": "string"
@@ -389,9 +446,6 @@
                   }
                 }
               },
-              "required": [
-                "key"
-              ],
               "additionalProperties": false
             }
           }
@@ -400,6 +454,15 @@
           "titleKey"
         ],
         "additionalProperties": false
+      },
+      "notices": {
+        "type": [
+          "array",
+          "null"
+        ],
+        "items": {
+          "$ref": "#/properties/hero/properties/notices/items"
+        }
       },
       "chips": {
         "type": [

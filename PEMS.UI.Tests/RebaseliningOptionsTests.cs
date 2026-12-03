@@ -239,4 +239,33 @@ aside .pems-grid--single-row .pems-grid__row", "
         Assert.DoesNotContain("pems-info-section", html);
         Assert.StartsWith("<dl class=\"pems-info", html);
     }
+    [Fact]
+    public async Task A_notice_with_a_fixed_text_shows_only_while_its_when_property_is_true_also_without_a_hero()
+    {
+        // R4 of the Typed Baseline: the baseline "Email is off" note of a settings record
+        RecordViewOptions Off(string emailOff) => new()
+        {
+            Fields = [new RecordField { Key = "name", Label = "Name" }],
+            Values = new Dictionary<string, string?> { ["name"] = "Hamid", ["emailOff"] = emailOff },
+            Notices = [new RecordNotice { Text = TranslatableText.Of(("en", "Email is off.")), When = "emailOff", Tone = "warning" }]
+        };
+        var on = await Render("record-view", Off("true"));
+        Assert.Contains("pems-ws-notice pems-ws-notice--warning", on); Assert.Contains("Email is off.", on);
+        Assert.DoesNotContain("pems-ws-notice", await Render("record-view", Off("false")));
+    }
+
+    [Fact]
+    public async Task An_empty_field_may_have_its_own_text_and_a_link_to_fill_it()
+    {
+        // R2 of the Typed Baseline: "No preview yet. Upload a file"
+        var options = new RecordViewOptions
+        {
+            Fields = [new RecordField { Key = "preview", Label = "Preview", Type = "image", EmptyText = TranslatableText.Of(("en", "No preview yet.")), EmptyHref = "/f/upload?id={{id}}", EmptyLabel = TranslatableText.Of(("en", "Upload a file")) }],
+            Values = new Dictionary<string, string?> { ["id"] = "7", ["preview"] = "" }
+        };
+        var html = await Render("record-view", options);
+        Assert.Contains("No preview yet.", html);
+        Assert.Contains("<a href=\"/f/upload?id=7\" class=\"pems-ws-link\">Upload a file</a>", html);
+        Assert.Contains("<img", await Render("record-view", options with { Values = new Dictionary<string, string?> { ["id"] = "7", ["preview"] = "/files/p.png" } }));
+    }
 }

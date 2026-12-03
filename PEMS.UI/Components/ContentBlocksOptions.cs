@@ -18,6 +18,8 @@ public sealed record ContentCard
 public sealed record ContentLink
 {
     public string? Href { get; init; }
+    /// <summary>R2 of the Typed Baseline (the baseline "View all" of a summary card): the key of a tab of this page; the link selects that tab (<c>data-goto-tab</c>) and needs no href.</summary>
+    public string? Tab { get; init; }
     public TranslatableText Label { get; init; } = TranslatableText.Of(("en", "Open"), ("fa", "باز کردن"));
 }
 
@@ -45,5 +47,7 @@ public sealed record ContentBlocksOptions : FrameOptions
     public string? Id { get; init; }
     public string? Css { get; init; }
     public IReadOnlyList<ContentBlock> Blocks { get; init; } = [];
+    /// <summary>Typed Baseline: null draws a run of two or more link blocks as tabs (the baseline module navigation); <c>buttons</c> draws it as a row of buttons (the baseline quick actions of a report).</summary>
+    public string? Type { get; init; }
     public TranslatableText Empty { get; init; } = TranslatableText.Of(("en", "Nothing to show"), ("fa", "موردی برای نمایش نیست"));
 }

@@ -43,6 +43,18 @@ else
                 case "code":
                     <pre class="@Join("pems-content-blocks__code", "mb-3", block.Css)"><code>@Locale.Text(block.Text)</code></pre>
                     break;
+                case "link" when IsTabRun(bi) && Options.Type == "buttons":
+                    @if (IsRunStart(bi))
+                    {
+                        @* Typed Baseline: the run as a row of buttons, the first one primary *@
+                        <div class="@Join("d-flex", "flex-wrap", "gap-2", "mb-3", "pems-content-blocks__buttons")" role="group" aria-label="@Locale.Text(Options.Blocks[bi].Text)">
+                            @foreach (var (run, n) in TabsFrom(bi).Select((t, n) => (t, n)))
+                            {
+                                <a class="@Join("btn", "btn-sm", n == 0 ? "btn-primary" : "btn-outline-secondary", run.Tab.Css)" href="@run.Href">@Locale.Text(run.Tab.Text)</a>
+                            }
+                        </div>
+                    }
+                    break;
                 case "link" when IsTabRun(bi):
                     @if (IsRunStart(bi))
                     {
@@ -81,7 +93,12 @@ else
                                     <div class="d-flex gap-2 flex-wrap">
                                         @foreach (var link in card.Links)
                                         {
-                                            @if (SafeHref(link.Href) is { } cardHref)
+                                            @if (SafeTab(link.Tab) is { } tabKey)
+                                            {
+                                                @* R2 of the Typed Baseline: "View all" selects a tab of this page (the page-wide data-goto-tab handler) *@
+                                                <a class="btn btn-sm btn-outline-primary" href="@(SafeHref(link.Href) ?? "#")" data-goto-tab="@tabKey">@Locale.Text(link.Label)</a>
+                                            }
+                                            else if (SafeHref(link.Href) is { } cardHref)
                                             {
                                                 <a class="btn btn-sm btn-outline-primary" href="@cardHref">@Locale.Text(link.Label)</a>
                                             }
@@ -122,6 +139,10 @@ else
     /// <summary>A link goes to a path of this site only: it starts with one "/" and has no scheme, no second "/" and no backslash.</summary>
     internal static string? SafeHref(string? href)
         => !string.IsNullOrWhiteSpace(href) && href.StartsWith('/') && !href.StartsWith("//", StringComparison.Ordinal) && !href.Contains('\\') ? href : null;
+
+    /// <summary>A tab key only (letters, digits, "-" and "_"): it goes into a selector of the page script.</summary>
+    internal static string? SafeTab(string? tab)
+        => !string.IsNullOrWhiteSpace(tab) && System.Text.RegularExpressions.Regex.IsMatch(tab, "^[A-Za-z0-9_-]{1,60}$") ? tab : null;
 
     /// <summary>A Bootstrap icon name only (bi-...): anything else draws no icon.</summary>
     internal static string? SafeIcon(string? icon)

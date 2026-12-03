@@ -31,6 +31,12 @@ public sealed record RecordField
     public TranslatableText? Section { get; init; }
     /// <summary>A Bootstrap icon class shown before the heading of <see cref="Section"/> (the first field of the group sets it).</summary>
     public string? SectionIcon { get; init; }
+    /// <summary>R2 of the Typed Baseline (the baseline "No preview yet"): the text shown when this field has no value; null uses <see cref="RecordViewTexts.Empty"/>.</summary>
+    public TranslatableText? EmptyText { get; init; }
+    /// <summary>A link shown after <see cref="EmptyText"/> while the field has no value (the baseline "Upload a file"): a path of this site, {{key}} merged from the record.</summary>
+    public string? EmptyHref { get; init; }
+    /// <summary>The text of <see cref="EmptyHref"/>.</summary>
+    public TranslatableText? EmptyLabel { get; init; }
 }
 
 public sealed record RecordHeroBadge
@@ -58,7 +64,12 @@ public sealed record RecordHeroAction
 /// <summary>SCRUM-889: a message of the hero taken from a record property (a frozen note, the next step): shown only while the property has a value, with an optional prefix, an icon and actions.</summary>
 public sealed record RecordNotice
 {
-    public required string Key { get; init; }
+    /// <summary>The record property whose value is the text of the notice; with <see cref="Text"/> it may be empty.</summary>
+    public string? Key { get; init; }
+    /// <summary>R4 of the Typed Baseline (the baseline "Email is off" note): a fixed text of the notice instead of the value of <see cref="Key"/>.</summary>
+    public TranslatableText? Text { get; init; }
+    /// <summary>A record property that must be true for the notice to show (as an action's When); empty: the notice shows while it has a text.</summary>
+    public string? When { get; init; }
     /// <summary>success, warning, danger, info (default) or neutral.</summary>
     public string Tone { get; init; } = "info";
     public string? Icon { get; init; }
@@ -106,6 +117,8 @@ public sealed record RecordViewOptions : FrameOptions
     public string? Css { get; init; }
     /// <summary>Optional workspace hero header rendered above the info grid (matching .vs-section / .vs-doc-head).</summary>
     public RecordHeroOptions? Hero { get; init; }
+    /// <summary>R4 of the Typed Baseline: notices above the fields of a record view without a hero (a hero has its own <see cref="RecordHeroOptions.Notices"/>).</summary>
+    public IReadOnlyList<RecordNotice>? Notices { get; init; }
     /// <summary>Optional standalone KPI / tab-jump chips rendered below the fields (or standalone when Fields is empty).</summary>
     public IReadOnlyList<RecordHeroChip>? Chips { get; init; }
 }

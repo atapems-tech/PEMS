@@ -50,23 +50,7 @@ else
                     </div>
                 }
             </div>
-            @foreach (var (notice, text) in HeroNotices(hero))
-            {
-                <div class="pems-ws-notice pems-ws-notice--@notice.Tone" role="status">
-                    @if (!string.IsNullOrWhiteSpace(notice.Icon)) { <i class="bi @notice.Icon" aria-hidden="true"></i> }
-                    <span class="pems-ws-notice__text">
-                        @if (notice.Prefix is not null) { <strong>@Locale.Text(notice.Prefix) </strong> }
-                        @text
-                    </span>
-                    @foreach (var act in Visible(notice.Actions))
-                    {
-                        <a href="@Merge(act.Href)" class="pems-ws-btn" data-pems-modal="@(act.Modal ? "1" : null)">
-                            @if (!string.IsNullOrWhiteSpace(act.Icon)) { <i class="bi @act.Icon" aria-hidden="true"></i> }
-                            @Locale.Text(act.Label)
-                        </a>
-                    }
-                </div>
-            }
+            @NoticeList(hero.Notices)
             @if (Options.Fields.Count > 0)
             {
                 <dl class="pems-info">
@@ -117,6 +101,7 @@ else
     else if (Options.Fields.Any(f => f.Section is not null))
     {
         <div class="@Join("pems-info-sections", Options.Css, Options.PageClass)" id="@Options.Id" @attributes="Options.Attributes">
+            @NoticeList(Options.Notices)
             @foreach (var group in FieldSections())
             {
                 <section class="pems-info-section">
@@ -142,6 +127,7 @@ else
     }
     else
     {
+        @NoticeList(Options.Notices)
         <dl class="@Join("pems-info", Options.Css, Options.PageClass)" id="@Options.Id" @attributes="Options.Attributes">
             @foreach (var f in Options.Fields)
             {
@@ -193,9 +179,33 @@ else
         return groups;
     }
 
-    /// <summary>The notices of the hero whose record property has a value, with that value.</summary>
-    private IEnumerable<(RecordNotice Notice, string Text)> HeroNotices(RecordHeroOptions hero)
-        => (hero.Notices ?? []).Select(n => (Notice: n, Text: Options.Values?.GetValueOrDefault(n.Key))).Where(x => !string.IsNullOrWhiteSpace(x.Text)).Select(x => (x.Notice, x.Text!));
+    /// <summary>The notices that show for this record, with their text: the fixed Text or the value of Key, only while it is not empty and the When property (if any) is true.</summary>
+    private IEnumerable<(RecordNotice Notice, string Text)> Notices(IReadOnlyList<RecordNotice>? notices)
+        => (notices ?? []).Where(n => string.IsNullOrWhiteSpace(n.When) || string.Equals(Options.Values?.GetValueOrDefault(n.When), "true", StringComparison.OrdinalIgnoreCase))
+            .Select(n => (Notice: n, Text: n.Text is not null ? Locale.Text(n.Text) : string.IsNullOrWhiteSpace(n.Key) ? null : Options.Values?.GetValueOrDefault(n.Key)))
+            .Where(x => !string.IsNullOrWhiteSpace(x.Text)).Select(x => (x.Notice, x.Text!));
+
+    /// <summary>The notices as the hero draws them (a tone, an icon, a prefix, the text and the actions that show).</summary>
+    private RenderFragment NoticeList(IReadOnlyList<RecordNotice>? notices) => __builder =>
+    {
+        foreach (var (notice, text) in Notices(notices))
+        {
+            <div class="pems-ws-notice pems-ws-notice--@notice.Tone" role="status">
+                @if (!string.IsNullOrWhiteSpace(notice.Icon)) { <i class="bi @notice.Icon" aria-hidden="true"></i> }
+                <span class="pems-ws-notice__text">
+                    @if (notice.Prefix is not null) { <strong>@Locale.Text(notice.Prefix) </strong> }
+                    @text
+                </span>
+                @foreach (var act in Visible(notice.Actions))
+                {
+                    <a href="@Merge(act.Href)" class="pems-ws-btn" data-pems-modal="@(act.Modal ? "1" : null)">
+                        @if (!string.IsNullOrWhiteSpace(act.Icon)) { <i class="bi @act.Icon" aria-hidden="true"></i> }
+                        @Locale.Text(act.Label)
+                    </a>
+                }
+            </div>
+        }
+    };
 
     /// <summary>The actions that show for this record: those without a When property, and those whose When property is true.</summary>
     private IEnumerable<RecordHeroAction> Visible(IReadOnlyList<RecordHeroAction>? actions)
@@ -294,7 +304,22 @@ else
 
     private RenderFragment Show(RecordField f, string? raw) => b =>
     {
-        if (string.IsNullOrWhiteSpace(raw)) { b.AddContent(0, Locale.Text(Options.Texts.Empty)); return; }
+        if (string.IsNullOrWhiteSpace(raw))
+        {
+            // R2 of the Typed Baseline: the field's own empty text, and a link to fill it (the baseline "No preview yet. Upload a file")
+            b.AddContent(0, Locale.Text(f.EmptyText ?? Options.Texts.Empty));
+            if (f.EmptyLabel is not null && !string.IsNullOrWhiteSpace(f.EmptyHref) && Merge(f.EmptyHref) is { Length: > 0 } emptyHref && emptyHref.StartsWith('/') && !emptyHref.StartsWith("//", StringComparison.Ordinal) && !emptyHref.EndsWith('='))
+            {
+                b.AddContent(17, " ");
+                b.OpenElement(18, "a");
+                b.AddAttribute(19, "href", emptyHref);
+                b.AddAttribute(20, "class", "pems-ws-link");
+                if (f.Modal) b.AddAttribute(21, "data-pems-modal", "1");
+                b.AddContent(22, Locale.Text(f.EmptyLabel));
+                b.CloseElement();
+            }
+            return;
+        }
         switch (f.Type)
         {
             case "bool":
