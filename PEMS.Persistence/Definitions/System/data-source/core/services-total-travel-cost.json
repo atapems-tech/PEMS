@@ -1,0 +1,32 @@
+{
+  "kind": "data-source",
+  "key": "services-total-travel-cost",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "هزینه‌ی ایاب‌وذهاب (کل)",
+    "en": "Travel cost (total)"
+  },
+  "description": {
+    "fa": "هزینه‌ی ایاب‌وذهاب (کل)",
+    "en": "Travel cost (total)"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record-aggregate",
+    "parameters": {
+      "recordType": "services-travel-cost-line",
+      "groupBy": "isActive",
+      "measures": [
+        {
+          "name": "value",
+          "fn": "sum",
+          "field": "amount"
+        }
+      ],
+      "where": {
+        "isActive": true
+      }
+    }
+  }
+}

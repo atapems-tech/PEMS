@@ -1,0 +1,57 @@
+{
+  "kind": "reference-data",
+  "key": "services-route-leg",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "مسیرهای رفت و برگشت",
+    "en": "Route legs"
+  },
+  "description": {
+    "fa": "مسیرهای رفت و برگشت",
+    "en": "Route legs"
+  },
+  "payload": {
+    "list": "services-route-leg",
+    "recordType": "services-route-leg",
+    "owner": "platform",
+    "rows": [
+      {
+        "key": "OUT1",
+        "values": {
+          "code": "OUT1",
+          "title": "Outbound 1",
+          "titleFa": "رفت ۱",
+          "displayOrder": 10
+        }
+      },
+      {
+        "key": "RET1",
+        "values": {
+          "code": "RET1",
+          "title": "Return 1",
+          "titleFa": "برگشت ۱",
+          "displayOrder": 20
+        }
+      },
+      {
+        "key": "OUT2",
+        "values": {
+          "code": "OUT2",
+          "title": "Outbound 2",
+          "titleFa": "رفت ۲",
+          "displayOrder": 30
+        }
+      },
+      {
+        "key": "RET2",
+        "values": {
+          "code": "RET2",
+          "title": "Return 2",
+          "titleFa": "برگشت ۲",
+          "displayOrder": 40
+        }
+      }
+    ]
+  }
+}

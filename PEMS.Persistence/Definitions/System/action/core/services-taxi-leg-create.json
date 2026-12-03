@@ -1,0 +1,42 @@
+{
+  "kind": "action",
+  "key": "services-taxi-leg-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "افزودن مسیر",
+    "en": "Add a route leg"
+  },
+  "description": {
+    "fa": "افزودن مسیر",
+    "en": "Add a route leg"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.create",
+    "parameters": {
+      "recordType": "services-taxi-leg",
+      "map": {
+        "taxiRequestId": "taxiRequestId",
+        "legId": "legId",
+        "origin": "origin",
+        "destination": "destination",
+        "timeFrom": "timeFrom",
+        "timeTo": "timeTo",
+        "note": "note"
+      },
+      "required": [
+        "taxiRequestId",
+        "legId",
+        "origin",
+        "destination"
+      ]
+    },
+    "success": {
+      "fa": "مسیر اضافه شد.",
+      "en": "Leg added."
+    },
+    "redirect": "/p/services-taxi-request",
+    "redirectBack": true
+  }
+}

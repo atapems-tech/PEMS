@@ -1,0 +1,31 @@
+{
+  "kind": "action",
+  "key": "services-taxi-leg-delete",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "حذف مسیر",
+    "en": "Delete a route leg"
+  },
+  "description": {
+    "fa": "حذف مسیر",
+    "en": "Delete a route leg"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.delete",
+    "parameters": {
+      "recordType": "services-taxi-leg"
+    },
+    "confirm": {
+      "fa": "این مسیر حذف شود؟",
+      "en": "Delete this leg?"
+    },
+    "success": {
+      "fa": "مسیر حذف شد.",
+      "en": "Leg deleted."
+    },
+    "redirect": "/p/services-taxi-request",
+    "redirectBack": true
+  }
+}

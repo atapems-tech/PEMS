@@ -1,0 +1,31 @@
+{
+  "kind": "data-source",
+  "key": "services-total-taxi-requests",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "درخواست‌های آژانس (کل)",
+    "en": "Taxi requests (total)"
+  },
+  "description": {
+    "fa": "درخواست‌های آژانس (کل)",
+    "en": "Taxi requests (total)"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record-aggregate",
+    "parameters": {
+      "recordType": "services-taxi-request",
+      "groupBy": "isActive",
+      "measures": [
+        {
+          "name": "value",
+          "fn": "count"
+        }
+      ],
+      "where": {
+        "isActive": true
+      }
+    }
+  }
+}

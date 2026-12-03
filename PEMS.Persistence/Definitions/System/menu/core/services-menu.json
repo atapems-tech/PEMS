@@ -153,6 +153,19 @@
         },
         "page": "services-kitchen-inspection",
         "rule": "Perm:Services.View"
+      },
+      {
+        "key": "services-travel-dashboard",
+        "parent": "services",
+        "kind": "link",
+        "order": 9,
+        "title": {
+          "fa": "داشبورد سفر و نقلیه",
+          "en": "Travel and vehicle dashboard"
+        },
+        "page": "services-travel-dashboard",
+        "icon": "bi-speedometer2",
+        "rule": "Perm:Services.View"
       }
     ]
   }
