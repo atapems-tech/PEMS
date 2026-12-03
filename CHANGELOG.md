@@ -3,6 +3,12 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-03 - SCRUM-948: generic import preview
+
+### Changed
+
+- The strategy, tag assignment and organization imports validate first and open the import preview page (rows read, accepted, rejected, the row messages); the valid rows are committed from the kept file by a token, as in the baseline. Other imports can join by registering one more preview kind.
+
 ## 2026-11-29 - SCRUM-845: definition-driven form regions and section surfaces
 
 ### Changed

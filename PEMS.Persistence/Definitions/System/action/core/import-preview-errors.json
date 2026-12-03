@@ -1,0 +1,25 @@
+{
+  "kind": "action",
+  "key": "import-preview-errors",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Download the error report",
+    "fa": "دریافت گزارش خطا"
+  },
+  "description": {
+    "en": "Download the error report",
+    "fa": "دریافت گزارش خطا"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "operation.invoke",
+    "parameters": {
+      "model": "ImportPreview",
+      "action": "Errors",
+      "args": {
+        "token": "field:token"
+      }
+    }
+  }
+}

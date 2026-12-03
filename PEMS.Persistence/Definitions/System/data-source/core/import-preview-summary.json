@@ -1,0 +1,25 @@
+{
+  "kind": "data-source",
+  "key": "import-preview-summary",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "import-preview-summary",
+    "fa": "import-preview-summary"
+  },
+  "description": {
+    "en": "import-preview-summary",
+    "fa": "import-preview-summary"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "operation",
+    "parameters": {
+      "model": "ImportPreview",
+      "action": "Summary",
+      "args": {
+        "token": "param:token"
+      }
+    }
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "kind": "form",
+  "key": "import-preview-errors",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Download the error report",
+    "fa": "دریافت گزارش خطا"
+  },
+  "description": {
+    "en": "Download the error report",
+    "fa": "دریافت گزارش خطا"
+  },
+  "payload": {
+    "id": "import-preview-errors",
+    "title": {
+      "en": "Download the error report",
+      "fa": "دریافت گزارش خطا"
+    },
+    "submitLabel": {
+      "en": "Download",
+      "fa": "دریافت"
+    },
+    "actionKey": "import-preview-errors",
+    "columns": 1,
+    "fields": [
+      {
+        "name": "token",
+        "label": {
+          "en": "Preview",
+          "fa": "پیش‌نمایش"
+        },
+        "kind": "text",
+        "required": true,
+        "messages": {
+          "required": {
+            "en": "This field is required.",
+            "fa": "این فیلد الزامی است."
+          }
+        }
+      }
+    ]
+  }
+}

@@ -15,21 +15,17 @@
     "kind": "handler",
     "handler": "operation.invoke",
     "parameters": {
-      "model": "StrategyImport",
-      "action": "ImportStrategies",
+      "model": "ImportPreview",
+      "action": "Validate",
       "args": {
-        "file": "file:file",
-        "commit": "field:commit"
+        "kind": "literal:strategies",
+        "file": "file:file"
       },
       "upload": {
         "profile": "spreadsheet",
         "maxFileMb": 5
       }
     },
-    "success": {
-      "en": "The workbook was imported (strategies are drafts and go through approval).",
-      "fa": "فایل ثبت شد (استراتژی‌ها پیش‌نویس‌اند و باید تأیید شوند)."
-    },
-    "redirect": "/p/strategy-import"
+    "redirect": "/p/import-preview?token={result}"
   }
 }

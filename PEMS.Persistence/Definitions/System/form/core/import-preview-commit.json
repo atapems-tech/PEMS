@@ -1,0 +1,53 @@
+{
+  "kind": "form",
+  "key": "import-preview-commit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Commit the valid rows",
+    "fa": "ثبت ردیف‌های معتبر"
+  },
+  "description": {
+    "en": "Commit the valid rows",
+    "fa": "ثبت ردیف‌های معتبر"
+  },
+  "payload": {
+    "id": "import-preview-commit",
+    "title": {
+      "en": "Commit the valid rows",
+      "fa": "ثبت ردیف‌های معتبر"
+    },
+    "submitLabel": {
+      "en": "Confirm and save",
+      "fa": "تأیید و ذخیره"
+    },
+    "actionKey": "import-preview-commit",
+    "columns": 1,
+    "warnOnLeave": true,
+    "fields": [
+      {
+        "name": "token",
+        "label": {
+          "en": "Preview",
+          "fa": "پیش‌نمایش"
+        },
+        "kind": "text",
+        "required": true,
+        "messages": {
+          "required": {
+            "en": "This field is required.",
+            "fa": "این فیلد الزامی است."
+          }
+        }
+      },
+      {
+        "name": "confirm",
+        "label": {
+          "en": "Save the valid rows of the validated file (rejected rows are skipped)",
+          "fa": "ردیف‌های معتبر فایل اعتبارسنجی‌شده ذخیره شوند (ردیف‌های ردشده ثبت نمی‌شوند)"
+        },
+        "kind": "switch"
+      }
+    ]
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "kind": "action",
+  "key": "import-preview-commit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Commit the valid rows",
+    "fa": "ثبت ردیف‌های معتبر"
+  },
+  "description": {
+    "en": "Commit the valid rows",
+    "fa": "ثبت ردیف‌های معتبر"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "operation.invoke",
+    "parameters": {
+      "model": "ImportPreview",
+      "action": "Commit",
+      "args": {
+        "token": "field:token"
+      },
+      "require": {
+        "confirm": {
+          "en": "Confirm the save first.",
+          "fa": "ابتدا ذخیره را تأیید کنید."
+        }
+      }
+    },
+    "success": {
+      "en": "The valid rows were saved.",
+      "fa": "ردیف‌های معتبر ذخیره شدند."
+    },
+    "redirect": "/p/import-preview?token={result}"
+  }
+}
