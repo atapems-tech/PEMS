@@ -46,11 +46,13 @@ else
                 case "link" when IsTabRun(bi) && Options.Type == "buttons":
                     @if (IsRunStart(bi))
                     {
-                        @* Typed Baseline: the run as a row of buttons, the first one primary *@
+                        @* Typed Baseline: the run as a row of buttons; the one of this page is primary (the baseline report switch), the first one when none is this page (quick actions) *@
+                        var buttonRun = TabsFrom(bi).ToList();
+                        var primaryAt = Math.Max(0, buttonRun.FindIndex(t => t.Active));
                         <div class="@Join("d-flex", "flex-wrap", "gap-2", "mb-3", "pems-content-blocks__buttons")" role="group" aria-label="@Locale.Text(Options.Blocks[bi].Text)">
-                            @foreach (var (run, n) in TabsFrom(bi).Select((t, n) => (t, n)))
+                            @foreach (var (run, n) in buttonRun.Select((t, n) => (t, n)))
                             {
-                                <a class="@Join("btn", "btn-sm", n == 0 ? "btn-primary" : "btn-outline-secondary", run.Tab.Css)" href="@run.Href">@Locale.Text(run.Tab.Text)</a>
+                                <a class="@Join("btn", "btn-sm", n == primaryAt ? "btn-primary" : "btn-outline-secondary", run.Tab.Css)" href="@run.Href" aria-current="@(run.Active ? "page" : null)">@Locale.Text(run.Tab.Text)</a>
                             }
                         </div>
                     }
