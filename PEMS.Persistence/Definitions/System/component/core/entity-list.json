@@ -167,6 +167,22 @@
       "keys": {
         "type": "array",
         "description": "Keyboard shortcuts (key, label, and one of action: a row action key, href: a path, command: next, prev, select, open, search, density, clear, help)"
+      },
+      "type": {
+        "type": "string",
+        "description": "Typed Baseline: the general look of the grid (minimal: the SCRUM-846 look with an icon toolbar, the filter row behind a button and the page filters docked); none keeps the baseline grid"
+      },
+      "fit": {
+        "type": "string",
+        "description": "viewport fits the grid to the window (height and column widths); none keeps the declared height and widths"
+      },
+      "facets": {
+        "type": "object",
+        "description": "Clickable count pills in the footer: field (the column they filter) and source (a /d/ data source whose rows carry that field and a count)"
+      },
+      "dockLinks": {
+        "type": "object",
+        "description": "Links of a page region docked into the grid: from (the region id), to (toolbar or nav), nav (the nav strip id), icons (one icon per link: plus, excel, upload, link)"
       }
     },
     "regions": {
@@ -199,7 +215,11 @@
             "height": "${height}",
             "bulkActions": "${bulkActions}",
             "emphasisField": "${emphasisField}",
-            "keys": "${keys}"
+            "keys": "${keys}",
+            "type": "${type}",
+            "fit": "${fit}",
+            "facets": "${facets}",
+            "dockLinks": "${dockLinks}"
           }
         }
       ],

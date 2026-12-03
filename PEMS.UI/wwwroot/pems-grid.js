@@ -9,9 +9,15 @@
     var OVERSCAN = 6;
     var FILTER_DELAY = 350;
     var CELL_OPS = { '>=': 'gte', '<=': 'lte', '>': 'gt', '<': 'lt', '!=': 'ne', '=': 'eq' };
-    // Screen modes (owner decision 2026-12-02): the settings each mode turns on; a grid without a mode, or with a mode not listed, keeps the plain behaviour.
-    // summaryToggle: the one-row strip of this mode, docked under the next grid, starts hidden behind the "Summary counts" toolbar button (SCRUM-889, the engineering documents list).
-    var TYPES = { collapsible: { summaryToggle: true }, toolbar: {} };
+    // Typed Baseline (owner decision 2026-12-02, SCRUM-937): a grid without a type is the baseline grid (1cb3670a): text toolbar buttons, the column
+    // filter row always shown, the plain search box, the page filters and the one-row count strip where the page puts them, the declared height and widths.
+    // The settings each general type turns on (a type not listed keeps the baseline):
+    // minimal: the SCRUM-846 look: icon-only toolbar (iconTools), the filter row behind the Filters button (filterToggle), the search icon (searchIcon),
+    //          the page filters, the one-row count strip and the create button docked into the grid (dock).
+    // collapsible (a one-row strip): docked under a minimal grid it starts hidden behind the "Summary counts" toolbar button (summaryToggle, SCRUM-889).
+    // toolbar (a one-row action bar): fits its container and its menus open over the content (CSS only).
+    // facets (a one-row strip): its counts look clickable (CSS only, SCRUM-846 #622).
+    var TYPES = { minimal: { iconTools: true, filterToggle: true, searchIcon: true, dock: true }, collapsible: { summaryToggle: true }, toolbar: {}, facets: {} };
 
     function tpl(name, values) { return window.PemsTemplate.fill(window.PemsTemplate.clone(name), values || {}); }
     // SCRUM-904: a docked toolbar link keeps no text (only its icon); its label is in aria-label / title
@@ -70,6 +76,22 @@
         if (prevBtn) { prevBtn.setAttribute('aria-label', T.previous || 'Previous page'); prevBtn.setAttribute('title', T.previous || 'Previous page'); }
         if (nextBtn) { nextBtn.setAttribute('aria-label', T.next || 'Next page'); nextBtn.setAttribute('title', T.next || 'Next page'); }
         var dockedPageFilters = null, dockedSummary = null;
+        var look = TYPES[cfg.type || ''] || {};
+        var fitViewport = cfg.fit === 'viewport';   // G-04: auto-fit to the window only when the screen asks for it
+        // G-01: the baseline toolbar has text buttons; minimal keeps the icons (the label stays the tooltip)
+        if (!look.iconTools) {
+            [['columnsBtn', T.columns], ['densityBtn', T.density], ['viewsBtn', T.views], ['exportBtn', T.export]].forEach(function (p) {
+                var b = slot(shell, p[0]);
+                if (b) { b.textContent = p[1]; b.classList.remove('pems-grid__tool-icon'); b.removeAttribute('title'); }
+            });
+        }
+        // G-02: the baseline shows the column filter row; minimal hides it behind the Filters button (the button still counts the active filters there)
+        if (!look.filterToggle) { filterRow.hidden = false; if (filtersBtn) filtersBtn.hidden = true; }
+        // G-03: the baseline search box has no icon wrapper
+        if (!look.searchIcon) {
+            var searchWrap = searchEl.parentElement;
+            if (searchWrap && searchWrap.classList.contains('pems-grid__search-wrap')) { searchWrap.parentElement.insertBefore(searchEl, searchWrap); searchWrap.remove(); }
+        }
         if (pgSize) {
             if (!pgSize.querySelector('option[value="' + cfg.pageSize + '"]')) {
                 pgSize.appendChild(tpl('dg-view-option', { option: { text: String(cfg.pageSize), attrs: { value: String(cfg.pageSize) } } }));
@@ -88,9 +110,10 @@
         } else {
             scroller.style.maxBlockSize = cfg.height + 'px';
             scroller.style.blockSize = cfg.height + 'px';
-            // Generic docking: adopt preceding page-filters into toolbar icon & single-row KPI strip into grid footer
+            // G-09, type minimal only: adopt the preceding page filters behind a toolbar button and the one-row count strip into the grid footer;
+            // the baseline leaves both where the page puts them (filters and counts above the list)
             var host = root.parentElement;
-            if (host) {
+            if (host && look.dock) {
                 var pf = host.querySelector('.pems-page-filters:not([data-pems-docked])');
                 if (pf && pageFiltersBtn && (pf.compareDocumentPosition(root) & Node.DOCUMENT_POSITION_FOLLOWING)) {
                     pf.setAttribute('data-pems-docked', '1');
@@ -125,43 +148,14 @@
                         summaryBtn.setAttribute('aria-label', T.summary || 'Summary counts');
                     }
                 }
-                // Move list-page create button (a[href^="/f/"]) into top-right of grid toolbar and open in modal popup
-                var createLink = document.querySelector('main section > a.btn[href^="/f/"]:not([data-pems-modal-wired])');
+                // type minimal: the list page's create button moves into the grid toolbar. How it opens is the form's own setting (G-12:
+                // openIn page, the default, or dialog), applied for every /f/ link by the click handler below, never here.
+                var createLink = document.querySelector('main section > a.btn[href^="/f/"]:not([data-pems-docked])');
                 if (createLink) {
-                    createLink.setAttribute('data-pems-modal-wired', '1');
+                    createLink.setAttribute('data-pems-docked', '1');
                     createLink.classList.add('btn-sm', 'pems-grid__create-btn');
                     var toolsBox = shell.querySelector('.pems-grid__tools');
                     if (toolsBox) toolsBox.appendChild(createLink);
-                    createLink.addEventListener('click', function (ev) {
-                        ev.preventDefault();
-                        var opener = document.activeElement;
-                        var href = createLink.getAttribute('href');
-                        var modal = formDialog(linkLabel(createLink));
-                        var frame = slot(modal, 'frame');
-                        var closeBtn = slot(modal, 'close');
-                        frame.setAttribute('src', href);
-                        var onKey = function (ke) { if (ke.key === 'Escape' && !ke.defaultPrevented && !document.querySelector('dialog[open]')) dismiss(); };
-                        var closeModal = function () { document.removeEventListener('keydown', onKey); modal.remove(); if (opener && opener.focus) opener.focus(); reload(true); };
-                        var asking = false; var dismiss = function () { if (asking) return; asking = true; askDiscard(frame).then(function (ok) { asking = false; if (ok) closeModal(); }); };
-                        document.addEventListener('keydown', onKey);
-                        closeBtn.addEventListener('click', dismiss);
-                        modal.addEventListener('click', function (me) { if (me.target === modal) dismiss(); });
-                        frame.addEventListener('load', function () {
-                            try {
-                                var loc = frame.contentWindow.location.pathname;
-                                if (loc && loc.indexOf('/f/') !== 0) { if (!followRedirect(frame)) closeModal(); return; }
-                                var doc = frame.contentDocument;
-                                if (doc) {
-                                    doc.querySelectorAll('header, .pems-topbar, .pems-sidebar, aside.pems-sidebar, footer').forEach(function (el) { el.style.display = 'none'; });
-                                    var mainEl = doc.querySelector('main');
-                                    if (mainEl) { mainEl.style.margin = '0'; mainEl.style.padding = '1rem'; mainEl.style.maxWidth = '100%'; }
-                                    if (doc.body) { doc.body.style.paddingTop = '0'; }
-                                }
-                            } catch (e) { }
-                        });
-                        document.body.appendChild(modal);
-                        if (closeBtn && closeBtn.focus) closeBtn.focus();
-                    });
                 }
             }
         }
@@ -192,7 +186,7 @@
             var selW = cfg.selectable ? 44 : 0;
             if (cfg.selectable) { parts.push('44px'); startOffset = 44; }
 
-            var avail = !singleRow ? scroller.clientWidth : 0;
+            var avail = !singleRow && fitViewport ? scroller.clientWidth : 0;   // G-04: without fit the declared widths stay as they are
             var rawWidths = vc.map(function (c) { return c.width || 140; });
             var effWidths = rawWidths.slice();
 
@@ -225,6 +219,7 @@
         }
         function fitViewportHeight() {
             if (singleRow) return;
+            if (!fitViewport) { scroller.style.blockSize = cfg.height + 'px'; scroller.style.maxBlockSize = cfg.height + 'px'; return; }
             if (root.closest('.tab-pane') && !root.closest('.tab-pane.active')) return;
             var rect = scroller.getBoundingClientRect();
             if (rect.width <= 0) return;
@@ -247,48 +242,52 @@
                 draw();
             });
         }
-        if (!singleRow) {
+        if (!singleRow && fitViewport) {
             window.addEventListener('resize', scheduleAutoFit);
             if (typeof ResizeObserver !== 'undefined') {
                 new ResizeObserver(scheduleAutoFit).observe(root);
             }
             requestAnimationFrame(scheduleAutoFit);
         }
-        // Equipment table: clickable discipline count facets in footer
-        if (root.id === 'equipments' || cfg.viewsKey === 'equipments') {
+        // G-07: clickable count facets in the footer, declared by the screen: facets { field: the column they filter, source: a /d/ data source
+        // whose rows carry that field and a count } (SCRUM-846 had this for the equipment list only, by its id)
+        var facetCfg = cfg.facets && cfg.facets.field && typeof cfg.facets.source === 'string' && cfg.facets.source.charAt(0) === '/' && cfg.facets.source.charAt(1) !== '/' ? cfg.facets : null;
+        if (facetCfg && !singleRow) {
             var facetsBox = slot(shell, 'facets');
+            var facetField = facetCfg.field;
             if (facetsBox) {
                 var facetData = [];
                 var shownActive = null;
-                // SCRUM-903: the pill writes the discipline as the same plain text a typed column filter writes, so the query, the
+                // SCRUM-903: the pill writes the value as the same plain text a typed column filter writes, so the query, the
                 // filter input and the chip all show it; the pills follow the filter when it is cleared or changed elsewhere
-                function activeDiscipline() {
-                    var v = state.filters['disciplineName'];
+                function activeFacet() {
+                    var v = state.filters[facetField];
                     if (v && typeof v === 'object') v = v.value;   // a saved view from before this fix
                     return String(v || '').trim();
                 }
                 function renderFacets() {
                     if (!facetData.length) return;
-                    var activeVal = activeDiscipline();
+                    var activeVal = activeFacet();
                     if (shownActive === activeVal && facetsBox.childElementCount) return;
                     shownActive = activeVal;
                     facetsBox.textContent = '';
                     var totalAll = facetData.reduce(function (s, x) { return s + (x.count || 0); }, 0);
-                    var items = [{ disciplineName: '', label: (document.documentElement.lang === 'fa' ? 'همه' : 'All'), count: totalAll }]
-                        .concat(facetData.map(function (x) { return { disciplineName: x.disciplineName, label: x.disciplineName, count: x.count }; }));
+                    var items = [{ value: '', label: T.all || 'All', count: totalAll }]
+                        .concat(facetData.map(function (x) { var v = x[facetField] === null || x[facetField] === undefined ? '' : String(x[facetField]); return { value: v, label: v, count: x.count }; }))
+                        .filter(function (it, i) { return i === 0 || it.value !== ''; });
                     items.forEach(function (it) {
                         var node = tpl('dg-facet-chip', { label: it.label, count: String(it.count) });
                         var btn = slot(node, 'btn');
-                        var isOn = (it.disciplineName === '' && !activeVal) || (it.disciplineName !== '' && activeVal === it.disciplineName);
+                        var isOn = (it.value === '' && !activeVal) || (it.value !== '' && activeVal === it.value);
                         btn.classList.toggle('is-active', isOn);
                         btn.addEventListener('click', function () {
-                            if (!it.disciplineName || activeVal === it.disciplineName) {
-                                delete state.filters['disciplineName'];
+                            if (!it.value || activeVal === it.value) {
+                                delete state.filters[facetField];
                             } else {
-                                state.filters['disciplineName'] = it.disciplineName;
+                                state.filters[facetField] = it.value;
                             }
-                            var typed = root.querySelector('input[data-key="disciplineName"]');
-                            if (typed) typed.value = state.filters['disciplineName'] || '';
+                            var typed = root.querySelector('input[data-key="' + facetField + '"]');
+                            if (typed) typed.value = state.filters[facetField] || '';
                             renderFacets();
                             reload(true);
                         });
@@ -297,7 +296,7 @@
                     facetsBox.hidden = false;
                 }
                 root.pemsRefreshFacets = renderFacets;
-                fetch('/d/equipment-discipline-counts?page=1&pageSize=100', { headers: { 'Accept': 'application/json' } })
+                fetch(facetCfg.source + (facetCfg.source.indexOf('?') < 0 ? '?' : '&') + 'page=1&pageSize=100', { headers: { 'Accept': 'application/json' } })
                     .then(function (r) { return r.ok ? r.json() : null; })
                     .then(function (d) {
                         if (d && Array.isArray(d.items) && d.items.length) {
@@ -307,50 +306,35 @@
                     }).catch(function () { });
             }
         }
-        // Dock preceding #actions / #export / #exports links into top #nav bar (or grid toolbar for standalone export)
-        if (!singleRow) {
-            var actionsBar = document.querySelector('#actions:not([data-pems-docked]), #export:not([data-pems-docked]), #exports:not([data-pems-docked])');
-            var navBar = document.querySelector('#nav');
+        // G-05: links of a region docked into the grid toolbar or a nav strip, declared by the screen: dockLinks { from: the id of the region
+        // with the links, to: "toolbar" (default) or "nav", nav: the id of the nav strip (default "nav"), icons: one Bootstrap icon name per link
+        // (plus, excel, upload, link) in link order }. A link without an icon keeps its text. SCRUM-846 docked #actions/#export/#exports into
+        // #nav on every list and guessed the icons from the text; the baseline leaves the links where the page puts them.
+        var dockCfg = cfg.dockLinks && cfg.dockLinks.from ? cfg.dockLinks : null;
+        if (!singleRow && dockCfg) {
+            var actionsBar = document.getElementById(dockCfg.from);
+            var navBar = dockCfg.to === 'nav' ? document.getElementById(dockCfg.nav || 'nav') : null;
             var toolsBox = shell.querySelector('.pems-grid__tools');
-            var isExportOnly = actionsBar && (actionsBar.id === 'export' || actionsBar.id === 'exports');
-            var targetBox = (!isExportOnly && navBar) ? navBar : toolsBox;
-            if (actionsBar && targetBox && (actionsBar.compareDocumentPosition(root) & Node.DOCUMENT_POSITION_FOLLOWING)) {
+            var targetBox = navBar || toolsBox;
+            if (actionsBar && !actionsBar.hasAttribute('data-pems-docked') && targetBox && (actionsBar.compareDocumentPosition(root) & Node.DOCUMENT_POSITION_FOLLOWING)) {
                 var links = Array.prototype.slice.call(actionsBar.querySelectorAll('a'));
-                if (links.length > 0 && links.length <= 5) {
+                var icons = Array.isArray(dockCfg.icons) ? dockCfg.icons : [];
+                if (links.length > 0) {
                     actionsBar.setAttribute('data-pems-docked', '1');
-                    if (targetBox === navBar) {
-                        actionsBar.className = 'pems-nav-actions';
-                        links.forEach(function (a) {
-                            var label = (a.textContent || '').trim();
-                            var href = (a.getAttribute('href') || '').toLowerCase();
-                            var icon = 'link';
-                            if (href.indexOf('create') >= 0 || label.indexOf('جدید') >= 0 || label.toLowerCase().indexOf('new') >= 0) icon = 'plus';
-                            else if (href.indexOf('export') >= 0 || href.indexOf('excel') >= 0 || href.indexOf('/x/') === 0 || label.toLowerCase().indexOf('excel') >= 0) icon = 'excel';
-                            else if (href.indexOf('import') >= 0 || label.indexOf('ورود') >= 0) icon = 'upload';
-                            a.className = 'btn btn-sm btn-outline-secondary pems-grid__tool-icon pems-grid__footer-icon';
-                            a.setAttribute('data-icon', icon);
+                    links.forEach(function (a, i) {
+                        var label = linkLabel(a);
+                        var icon = icons[i];
+                        a.classList.add('btn', 'btn-sm', 'btn-outline-secondary');
+                        if (icon) {
+                            a.classList.add('pems-grid__tool-icon', 'pems-grid__footer-icon');
+                            a.setAttribute('data-icon', String(icon));
                             a.setAttribute('title', label);
                             a.setAttribute('aria-label', label);
                             a.textContent = '';
-                        });
-                        navBar.appendChild(actionsBar);
-                    } else {
-                        links.forEach(function (a) {
-                            var label = (a.textContent || '').trim();
-                            var href = (a.getAttribute('href') || '').toLowerCase();
-                            var icon = 'link';
-                            if (href.indexOf('create') >= 0 || label.indexOf('جدید') >= 0 || label.toLowerCase().indexOf('new') >= 0) icon = 'plus';
-                            else if (href.indexOf('export') >= 0 || href.indexOf('excel') >= 0 || href.indexOf('/x/') === 0 || label.toLowerCase().indexOf('excel') >= 0) icon = 'excel';
-                            else if (href.indexOf('import') >= 0 || label.indexOf('ورود') >= 0) icon = 'upload';
-                            a.className = 'btn btn-sm btn-outline-secondary pems-grid__tool-icon pems-grid__footer-icon';
-                            a.setAttribute('data-icon', icon);
-                            a.setAttribute('title', label);
-                            a.setAttribute('aria-label', label);
-                            a.textContent = '';
-                            toolsBox.appendChild(a);
-                        });
-                        actionsBar.hidden = true;
-                    }
+                        }
+                    });
+                    if (navBar) { actionsBar.classList.add('pems-nav-actions'); navBar.appendChild(actionsBar); }
+                    else { links.forEach(function (a) { toolsBox.appendChild(a); }); actionsBar.hidden = true; }
                 }
             }
         }
@@ -1056,21 +1040,6 @@
                 }
             }
         });
-        var firstDd = document.querySelector('#eng-doc-op-summary dd');
-        if (firstDd && !firstDd.dataset.pemsCopyWired) {
-            firstDd.dataset.pemsCopyWired = '1';
-            firstDd.classList.add('pems-copyable');
-            firstDd.setAttribute('title', 'Click to copy');
-            firstDd.addEventListener('click', function () {
-                var val = firstDd.textContent.trim();
-                if (val && navigator.clipboard) {
-                    navigator.clipboard.writeText(val).then(function () {
-                        firstDd.classList.add('is-copied');
-                        setTimeout(function () { firstDd.classList.remove('is-copied'); }, 1200);
-                    }).catch(function () { });
-                }
-            });
-        }
     }
     function scan(scope) { (scope || document).querySelectorAll('[data-pems-grid]').forEach(init); }
     function boot() {

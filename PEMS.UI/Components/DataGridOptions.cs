@@ -108,6 +108,8 @@ public sealed record GridTexts
 
     /// <summary>The scope choice "only me" of a saved view (SCRUM-793); optional, a page that writes no texts block or an older one keeps this default.</summary>
     public TranslatableText ViewScopeMe { get; init; } = TranslatableText.Of(("en", "Only me"), ("fa", "فقط من"));
+    /// <summary>SCRUM-937: the first count pill of <see cref="DataGridOptions.Facets"/>, the one that clears the facet filter.</summary>
+    public TranslatableText All { get; init; } = TranslatableText.Of(("en", "All"), ("fa", "همه"));
 
     /// <summary>The grid texts a page gets when it writes none (SCRUM-743: a stored page needs no texts block); every text has both languages, the page may still replace any of them.</summary>
     public static GridTexts Default { get; } = new()
@@ -148,7 +150,7 @@ public sealed record DataGridOptions : FrameOptions
     /// <summary>Height of the scroll area in pixels.</summary>
     public int Height { get; init; } = 480;
     public string Density { get; init; } = "comfortable";
-    /// <summary>Typed Baseline (owner decision 2026-12-02): the general look a screen chooses for this grid; the script maps it in <c>TYPES</c> (<c>collapsible</c>: a docked one-row strip starts hidden behind the Summary button; <c>toolbar</c>: a one-row action bar fits its container and its menus open over the content) and the CSS scopes by <c>[data-pems-type]</c>. Null keeps the baseline grid.</summary>
+    /// <summary>Typed Baseline (owner decision 2026-12-02): the general look a screen chooses for this grid; the script maps it in <c>TYPES</c> (<c>minimal</c>: the SCRUM-846 look, icon toolbar, filter row behind a button, page filters and the count strip docked into the grid; <c>collapsible</c>: a docked one-row strip starts hidden behind the Summary button; <c>toolbar</c>: a one-row action bar fits its container and its menus open over the content; <c>facets</c>: a one-row strip whose counts look clickable) and the CSS scopes by <c>[data-pems-type]</c>. Null keeps the baseline grid (SCRUM-937).</summary>
     public string? Type { get; init; }
     public bool Selectable { get; init; }
     public IReadOnlyList<GridBulkAction> BulkActions { get; init; } = [];
@@ -160,4 +162,30 @@ public sealed record DataGridOptions : FrameOptions
     public string? EmphasisField { get; init; }
     /// <summary>SCRUM-845: keyboard shortcuts of the grid (see <see cref="GridKey"/>); none by default.</summary>
     public IReadOnlyList<GridKey> Keys { get; init; } = [];
+    /// <summary>SCRUM-937 (Typed Baseline, audit row G-04): <c>viewport</c> fits the grid to the window (height to the bottom of the window, columns scaled
+    /// to the width); null keeps the baseline: the declared <see cref="Height"/> and column widths.</summary>
+    public string? Fit { get; init; }
+    /// <summary>SCRUM-937 (G-07): clickable count pills in the footer that filter one column; null shows none.</summary>
+    public GridFacets? Facets { get; init; }
+    /// <summary>SCRUM-937 (G-05): the links of a page region docked into this grid's toolbar or a nav strip; null leaves them where the page puts them (the baseline).</summary>
+    public GridDockLinks? DockLinks { get; init; }
+}
+
+/// <summary>SCRUM-937: count pills over one column. <see cref="Source"/> is a local data source (<c>/d/{key}</c>) whose rows carry <see cref="Field"/> and <c>count</c>;
+/// a pill writes its value as the filter of that column (the same plain text a typed filter writes), the first pill (<see cref="GridTexts.All"/>) clears it.</summary>
+public sealed record GridFacets
+{
+    public required string Field { get; init; }
+    public required string Source { get; init; }
+}
+
+/// <summary>SCRUM-937: the links of the region <see cref="From"/> (its id) move into the grid toolbar (<see cref="To"/> <c>toolbar</c>) or into the nav strip
+/// <see cref="Nav"/> (<see cref="To"/> <c>nav</c>). <see cref="Icons"/> gives one icon name per link in link order (<c>plus</c>, <c>excel</c>, <c>upload</c>, <c>link</c>):
+/// a link with an icon shows only the icon, its text becomes the tooltip; a link without one keeps its text.</summary>
+public sealed record GridDockLinks
+{
+    public required string From { get; init; }
+    public string To { get; init; } = "toolbar";
+    public string Nav { get; init; } = "nav";
+    public IReadOnlyList<string> Icons { get; init; } = [];
 }

@@ -20,12 +20,15 @@
             columns = Options.Columns.Select(c => new { key = c.Key, header = T(c.Header), type = c.Type, width = c.Width, sortable = c.Sortable, filterable = c.Filterable, hidden = c.Hidden, pinned = c.Pinned, align = c.Align, href = c.Href, icon = c.Icon, iconOff = c.IconOff, subtitleKey = c.SubtitleKey, actions = c.Actions.Select(a => new { key = a.Key, label = T(a.Label), url = a.Url, method = a.Method, confirm = a.Confirm is null ? null : T(a.Confirm), tone = a.Tone, showWhen = a.ShowWhen, icon = a.Icon, values = a.Values.Count == 0 ? null : a.Values }) }),
             bulkActions = Options.BulkActions.Select(a => new { key = a.Key, label = T(a.Label), url = a.Url, formUrl = a.FormUrl, confirm = a.Confirm is null ? null : T(a.Confirm), tone = a.Tone }),
             keys = Options.Keys.Select(k => new { key = k.Key, label = T(k.Label), command = k.Command, action = k.Action, href = k.Href is { } h && h.StartsWith('/') && !h.StartsWith("//", StringComparison.Ordinal) ? h : null }),
+            fit = Options.Fit,
+            facets = Options.Facets is { } fc ? new { field = fc.Field, source = fc.Source } : null,
+            dockLinks = Options.DockLinks is { } dl ? new { from = dl.From, to = dl.To, nav = dl.Nav, icons = dl.Icons } : null,
             texts = new
             {
                 search = T(t.Search), columns = T(t.Columns), density = T(t.Density), compact = T(t.Compact), comfortable = T(t.Comfortable), export = T(t.Export), views = T(t.Views),
                 saveView = T(t.SaveView), viewName = T(t.ViewName), loading = T(t.Loading), empty = T(t.Empty), error = T(t.Error), rows = T(t.Rows), selected = T(t.Selected),
                 selectAllMatching = T(t.SelectAllMatching), clearSelection = T(t.ClearSelection), filter = T(t.Filter), delete = T(t.Delete), more = T(t.More), viewScopeMe = T(t.ViewScopeMe),
-                summary = T(t.Summary), previous = T(t.Previous), next = T(t.Next), page = T(t.Page), pageSize = T(t.PageSize)
+                summary = T(t.Summary), previous = T(t.Previous), next = T(t.Next), page = T(t.Page), pageSize = T(t.PageSize), all = T(t.All)
             }
         };
         return JsonSerializer.Serialize(config, new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase, DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull });
