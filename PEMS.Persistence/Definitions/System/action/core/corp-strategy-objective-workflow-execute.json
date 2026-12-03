@@ -1,0 +1,27 @@
+{
+  "kind": "action",
+  "key": "corp-strategy-objective-workflow-execute",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "اقدام گردش کار: هدف راهبردی",
+    "en": "Workflow action: Strategic objective"
+  },
+  "description": {
+    "fa": "تأیید یا رد در گردش کار رکورد",
+    "en": "Approve or reject in the record's workflow"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "workflow.execute",
+    "parameters": {
+      "objectTypes": [
+        "corp-strategy-objective"
+      ]
+    },
+    "success": {
+      "fa": "اقدام ثبت شد.",
+      "en": "Action recorded."
+    }
+  }
+}

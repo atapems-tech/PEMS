@@ -1,0 +1,22 @@
+{
+  "kind": "data-source",
+  "key": "corp-strategy-macro-strategy-workflow",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "گردش کار استراتژی کلان",
+    "en": "Macro strategy workflow"
+  },
+  "description": {
+    "fa": "مراحل، اقدام‌ها و تاریخچه‌ی گردش کار یک رکورد",
+    "en": "A record's workflow stages, actions and history"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record-workflow",
+    "parameters": {
+      "recordType": "corp-strategy-macro-strategy",
+      "workflow": "corp-strategy-macro-approval"
+    }
+  }
+}

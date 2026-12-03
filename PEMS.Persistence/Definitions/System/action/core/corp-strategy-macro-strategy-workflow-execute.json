@@ -1,0 +1,27 @@
+{
+  "kind": "action",
+  "key": "corp-strategy-macro-strategy-workflow-execute",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "اقدام گردش کار: استراتژی کلان",
+    "en": "Workflow action: Macro strategy"
+  },
+  "description": {
+    "fa": "تأیید یا رد در گردش کار رکورد",
+    "en": "Approve or reject in the record's workflow"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "workflow.execute",
+    "parameters": {
+      "objectTypes": [
+        "corp-strategy-macro-strategy"
+      ]
+    },
+    "success": {
+      "fa": "اقدام ثبت شد.",
+      "en": "Action recorded."
+    }
+  }
+}

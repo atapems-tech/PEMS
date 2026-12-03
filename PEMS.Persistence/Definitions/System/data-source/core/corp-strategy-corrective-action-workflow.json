@@ -1,0 +1,22 @@
+{
+  "kind": "data-source",
+  "key": "corp-strategy-corrective-action-workflow",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "گردش کار اقدام اصلاحی",
+    "en": "Corrective action workflow"
+  },
+  "description": {
+    "fa": "مراحل، اقدام‌ها و تاریخچه‌ی گردش کار یک رکورد",
+    "en": "A record's workflow stages, actions and history"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record-workflow",
+    "parameters": {
+      "recordType": "corp-strategy-corrective-action",
+      "workflow": "corp-strategy-corrective-action"
+    }
+  }
+}
