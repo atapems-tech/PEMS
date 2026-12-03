@@ -3,6 +3,13 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-04 - SCRUM-1129: Robust DEC B7, WorkOrder and MaintenanceSpareUsage registered for the generic entity provider (hamid)
+
+### Added
+
+- SCRUM-1129: `WorkOrder` and `MaintenanceSpareUsage` are registered for the generic entity provider, read only, with `WorkOrder.View` (the permission of the WorkOrderPage, WorkOrderDetail and CmmsOperations reads). Every scalar column of the domain is readable; the writes stay on the work order lifecycle service. No definition or table changes.
+- Plan row 1164: the engine gap of an `entity.update` step that exposes the row before the change to later steps (status history rows).
+
 ## 2026-12-04 - SCRUM-1133: document upload project choices on the generic entity provider (hamid)
 
 ### Changed
