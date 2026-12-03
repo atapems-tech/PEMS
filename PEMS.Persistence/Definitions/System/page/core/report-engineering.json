@@ -163,7 +163,12 @@
                 "value": "value"
               }
             }
-          }
+          },
+          "col": {
+            "sm": 6,
+            "md": 2
+          },
+          "row": "new"
         },
         {
           "id": "kpi-ApprovedCount",
@@ -185,6 +190,10 @@
                 "value": "value"
               }
             }
+          },
+          "col": {
+            "sm": 6,
+            "md": 2
           }
         },
         {
@@ -207,6 +216,10 @@
                 "value": "value"
               }
             }
+          },
+          "col": {
+            "sm": 6,
+            "md": 2
           }
         },
         {
@@ -229,6 +242,10 @@
                 "value": "value"
               }
             }
+          },
+          "col": {
+            "sm": 6,
+            "md": 2
           }
         },
         {
@@ -251,6 +268,10 @@
                 "value": "value"
               }
             }
+          },
+          "col": {
+            "sm": 6,
+            "md": 2
           }
         },
         {
@@ -273,23 +294,10 @@
                 "value": "value"
               }
             }
-          }
-        },
-        {
-          "id": "h-chart-volume-by-month",
-          "component": "content-blocks",
-          "options": {
-            "id": "h-chart-volume-by-month",
-            "blocks": [
-              {
-                "type": "heading",
-                "level": 6,
-                "text": {
-                  "en": "Document Volume (last 12 months)",
-                  "fa": "حجم مدارک (۱۲ ماه اخیر)"
-                }
-              }
-            ]
+          },
+          "col": {
+            "sm": 6,
+            "md": 2
           }
         },
         {
@@ -322,24 +330,18 @@
             "emptyText": {
               "en": "No data for this period",
               "fa": "برای این دوره داده‌ای نیست"
+            },
+            "monthly": true
+          },
+          "col": {
+            "lg": 8
+          },
+          "row": "new",
+          "card": {
+            "title": {
+              "en": "Document Volume (last 12 months)",
+              "fa": "حجم مدارک (۱۲ ماه اخیر)"
             }
-          }
-        },
-        {
-          "id": "h-chart-by-status",
-          "component": "content-blocks",
-          "options": {
-            "id": "h-chart-by-status",
-            "blocks": [
-              {
-                "type": "heading",
-                "level": 6,
-                "text": {
-                  "en": "By Status",
-                  "fa": "بر اساس وضعیت"
-                }
-              }
-            ]
           }
         },
         {
@@ -365,24 +367,20 @@
             "emptyText": {
               "en": "No data for this period",
               "fa": "برای این دوره داده‌ای نیست"
+            },
+            "centerLabel": {
+              "en": "Total",
+              "fa": "مجموع"
             }
-          }
-        },
-        {
-          "id": "h-chart-by-discipline",
-          "component": "content-blocks",
-          "options": {
-            "id": "h-chart-by-discipline",
-            "blocks": [
-              {
-                "type": "heading",
-                "level": 6,
-                "text": {
-                  "en": "By Discipline",
-                  "fa": "بر اساس رشته"
-                }
-              }
-            ]
+          },
+          "col": {
+            "lg": 4
+          },
+          "card": {
+            "title": {
+              "en": "By Status",
+              "fa": "بر اساس وضعیت"
+            }
           }
         },
         {
@@ -408,24 +406,21 @@
             "emptyText": {
               "en": "No data for this period",
               "fa": "برای این دوره داده‌ای نیست"
+            },
+            "othersLabel": {
+              "en": "Other",
+              "fa": "سایر"
+            },
+            "top": 10
+          },
+          "col": {
+            "lg": 6
+          },
+          "card": {
+            "title": {
+              "en": "By Discipline",
+              "fa": "بر اساس رشته"
             }
-          }
-        },
-        {
-          "id": "h-top-projects",
-          "component": "content-blocks",
-          "options": {
-            "id": "h-top-projects",
-            "blocks": [
-              {
-                "type": "heading",
-                "level": 6,
-                "text": {
-                  "en": "Top Projects",
-                  "fa": "پروژه‌های برتر"
-                }
-              }
-            ]
           }
         },
         {
@@ -456,6 +451,15 @@
             ],
             "pageSize": 10,
             "height": 360
+          },
+          "col": {
+            "lg": 6
+          },
+          "card": {
+            "title": {
+              "en": "Top Projects",
+              "fa": "پروژه‌های برتر"
+            }
           }
         }
       ]

@@ -319,7 +319,8 @@
               "first": true,
               "map": {
                 "value": "overdue"
-              }
+              },
+              "showWhen": "record.withSla > 0"
             }
           }
         },
