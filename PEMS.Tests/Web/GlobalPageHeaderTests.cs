@@ -5,7 +5,7 @@ namespace PEMS.Tests.Web;
 
 /// <summary>
 /// قانون سراسری هدر صفحه: هیچ مسیر/URL فنی یا زنجیره‌ی Breadcrumb «Dashboard / Section / Title» به‌عنوان هدر
-/// پیش‌فرض رندر نمی‌شود؛ یک ردیف فشرده (عنوان + برچسب ماژول) از یک منبع مشترک (_PageHeader).
+/// پیش‌فرض رندر نمی‌شود (B12, SCRUM-1165: the former _PageHeader partial is gone; pages use the page-hero component).
 /// </summary>
 public class GlobalPageHeaderTests
 {
@@ -23,13 +23,12 @@ public class GlobalPageHeaderTests
     }
 
     [Fact]
-    public void PageHeaderPartial_NeverRendersRouteOrPath()
+    public void ThePageHeaderPartials_AreGone_PagesUseThePageHeroComponent()
     {
-        var partial = SourceTree.Text(Path.Combine(Root(), "PEMS.Web", "Views", "Shared", "_PageHeader.cshtml"));
-        Assert.DoesNotContain("Request.Path", partial);
-        Assert.DoesNotContain("RouteData", partial);
-        Assert.DoesNotContain("asp-controller", partial);
-        Assert.Contains("HidePageTitle", partial);
+        // B12 (SCRUM-1165): the _PageHeader adapter and the PEMS.UI _PemsPageHeader partial had no caller left; a page that wants a title row
+        // uses the registered page-hero component
+        Assert.False(File.Exists(Path.Combine(Root(), "PEMS.Web", "Views", "Shared", "_PageHeader.cshtml")));
+        Assert.False(File.Exists(Path.Combine(Root(), "PEMS.UI", "Views", "Shared", "_PemsPageHeader.cshtml")));
     }
 
     [Fact]

@@ -86,33 +86,12 @@ public class TreeViewComponentTests
             Assert.Contains("_content/PEMS.UI/pems-tree.js", File.ReadAllText(Path.Combine(RepoRoot(), "PEMS.Web", "Views", "Shared", layout)));
     }
 
-    // ---- T2: the help node tree
+    // ---- T2: the help node tree (_HelpNodeTree) had no caller left once help articles became definitions; it and _HelpVisual are gone (B12, SCRUM-1165)
     [Fact]
-    public async Task WaveT2_HelpTree_IsARealNestedTree_WithEdgeLabels()
+    public void WaveT2_TheHelpTreePartials_AreGone()
     {
-        var visual = new PEMS.Application.DTOs.HelpVisualRenderDto
-        {
-            VisualType = "DecisionTree", Caption = "Approve or return",
-            Nodes =
-            {
-                new() { Id = "a", Label = "Submitted", IconCssClass = "bi-inbox" },
-                new() { Id = "b", Label = "Approved", IconCssClass = "bi-check" },
-                new() { Id = "c", Label = "Returned", IconCssClass = "bi-arrow-left" }
-            },
-            Edges = { new() { FromNodeId = "a", ToNodeId = "b", Label = "OK" }, new() { FromNodeId = "a", ToNodeId = "c", Label = "Comments" } }
-        };
-        var controller = PEMS.Tests.TestSupport.ControllerTempDataExtensions.WithTempData(new PEMS.Tests.TestSupport.TestHostController());
-        var result = new Microsoft.AspNetCore.Mvc.ViewResult { ViewData = new Microsoft.AspNetCore.Mvc.ViewFeatures.ViewDataDictionary(controller.ViewData) { Model = visual } };
-        var html = await PEMS.Tests.TestSupport.RazorViewRenderer.RenderAsync(controller, result, "~/Views/Shared/_HelpNodeTree.cshtml");
-
-        Assert.Contains("<ul class=\"pems-tree\" role=\"tree\" aria-label=\"Approve or return\"", html);
-        var root = Regex.Match(html, "<li class=\"pems-tree__item\" role=\"treeitem\" aria-expanded=\"true\">(.*)</li>", RegexOptions.Singleline).Groups[1].Value;
-        Assert.Contains("pems-tree__toggle", root);                              // Submitted has two children
-        Assert.Contains("<ul class=\"pems-tree__group\" role=\"group\">", root);
-        Assert.Equal(3, Regex.Matches(html, "role=\"treeitem\"").Count);
-        Assert.Contains("pems-help-tree-edge-label", html);
-        Assert.Contains("Comments", html);
-        Assert.False(File.Exists(Path.Combine(RepoRoot(), "PEMS.Web", "Views", "Shared", "_HelpNodeTreeItem.cshtml")));
+        foreach (var name in new[] { "_HelpNodeTree.cshtml", "_HelpNodeTreeItem.cshtml", "_HelpVisual.cshtml" })
+            Assert.False(File.Exists(Path.Combine(RepoRoot(), "PEMS.Web", "Views", "Shared", name)), name);
     }
 
     private static string RepoRoot()
