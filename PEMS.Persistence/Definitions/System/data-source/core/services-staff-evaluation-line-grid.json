@@ -20,6 +20,7 @@
         "evaluationId",
         "criterionId",
         "score",
+        "maxScore",
         "note"
       ],
       "sort": [

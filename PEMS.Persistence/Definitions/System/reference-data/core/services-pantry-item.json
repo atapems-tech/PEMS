@@ -22,7 +22,8 @@
           "code": "TEA",
           "title": "Prepare and serve tea",
           "titleFa": "تهیه و سرو چای",
-          "displayOrder": 10
+          "displayOrder": 10,
+          "frequencyId": "DAILY"
         }
       },
       {
@@ -31,7 +32,8 @@
           "code": "DISHES",
           "title": "Wash and sanitize dishes",
           "titleFa": "شستشو و ضدعفونی ظروف",
-          "displayOrder": 20
+          "displayOrder": 20,
+          "frequencyId": "DAILY"
         }
       },
       {
@@ -40,7 +42,8 @@
           "code": "FRIDGE",
           "title": "Clean the refrigerator",
           "titleFa": "نظافت یخچال",
-          "displayOrder": 30
+          "displayOrder": 30,
+          "frequencyId": "WEEKLY"
         }
       },
       {
@@ -49,7 +52,8 @@
           "code": "COUNTER",
           "title": "Clean counters and sink",
           "titleFa": "نظافت کابینت و سینک",
-          "displayOrder": 40
+          "displayOrder": 40,
+          "frequencyId": "DAILY"
         }
       },
       {
@@ -58,7 +62,8 @@
           "code": "SUPPLIES",
           "title": "Check supplies stock",
           "titleFa": "کنترل موجودی ملزومات",
-          "displayOrder": 50
+          "displayOrder": 50,
+          "frequencyId": "WEEKLY"
         }
       },
       {
@@ -67,7 +72,8 @@
           "code": "WATER",
           "title": "Check drinking water and dispenser",
           "titleFa": "کنترل آب آشامیدنی و آب‌سردکن",
-          "displayOrder": 60
+          "displayOrder": 60,
+          "frequencyId": "DAILY"
         }
       }
     ]

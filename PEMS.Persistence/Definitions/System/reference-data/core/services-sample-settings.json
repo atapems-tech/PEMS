@@ -1,0 +1,30 @@
+{
+  "kind": "reference-data",
+  "key": "services-sample-settings",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "تنظیمات نمونه‌ی خدمات (ساختگی)",
+    "en": "Sample services settings (synthetic)"
+  },
+  "description": {
+    "fa": "تنظیمات نمونه‌ی خدمات (ساختگی)",
+    "en": "Sample services settings (synthetic)"
+  },
+  "payload": {
+    "list": "services-sample-settings",
+    "recordType": "services-settings",
+    "owner": "application",
+    "sample": true,
+    "rows": [
+      {
+        "key": "DEMO-SETTINGS",
+        "values": {
+          "title": "Sample settings",
+          "titleFa": "تنظیمات نمونه",
+          "flightQuotaPerYear": 4
+        }
+      }
+    ]
+  }
+}

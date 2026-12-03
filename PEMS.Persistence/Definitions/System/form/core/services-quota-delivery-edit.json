@@ -66,6 +66,16 @@
         "required": true
       },
       {
+        "name": "receiver",
+        "label": {
+          "fa": "کاربر تحویل‌گیرنده (تأیید دریافت)",
+          "en": "Receiver user (confirms the receipt)"
+        },
+        "kind": "select",
+        "optionsFrom": "services-user-options",
+        "required": true
+      },
+      {
         "name": "note",
         "label": {
           "fa": "توضیح",
