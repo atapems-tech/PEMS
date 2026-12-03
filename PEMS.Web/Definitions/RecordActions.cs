@@ -63,7 +63,7 @@ public abstract class RecordWriteAction(IServiceScopeFactory scopes, string key)
         if (type is null || RecordSchemaApplier.Usage("action", p, new Dictionary<string, RecordType> { [type.Key] = type }).Any()) return NotSetUp();
         // a definition writes fields and isActive only: the id, the record key and the stamps are the engine's
         var targets = ((p["map"] as JsonObject)?.Select(m => EntityJson.Str(m.Value) ?? "") ?? []).Concat((p["defaults"] as JsonObject)?.Select(d => d.Key) ?? []);
-        if (targets.Any(t => type.Field(t) is null && t != "isActive")) return NotSetUp();
+        if (targets.Any(t => (type.Field(t) is null && t != "isActive") || type.Field(t)?.Rollup is not null)) return NotSetUp();   // SCRUM-35: the engine writes a rollup
         if (!await RecordAccess.CanWriteAsync(scope.ServiceProvider, type, PermissionOf(type), invocation.Roles, ct)) return ActionOutcome.Refused(Msg("You may not do this.", "اجازه‌ی انجام این کار را ندارید."));
         var db = scope.ServiceProvider.GetRequiredService<PEMSDbContext>();
         return await RunAsync(scope.ServiceProvider, db, type, p, invocation, ct);
@@ -182,6 +182,7 @@ public sealed class RecordCreateAction(IServiceScopeFactory scopes) : RecordWrit
         if (await RecordRules.CheckAsync(services, db, type, row, null, invocation.UserName, ct) is { } broken) return Refusal(p, broken);   // SCRUM-1007
         if (await CheckUniqueAsync(db, type, p, row, null, invocation.UserName, ct) is { } duplicate) return duplicate;
         await InsertAsync(db, type, row, invocation.UserName, ct);
+        await RecordRollups.RefreshAsync(services, db, type, [row], invocation.UserName, ct);   // SCRUM-35
         var returned = Shown(row).ToDictionary(r => r.Key, r => (string?)EntityJson.Show(r.Value), StringComparer.Ordinal);
         var redirect = EntityJson.Str(p["redirect"]);
         if (redirect is not null)
@@ -194,6 +195,8 @@ public sealed class RecordCreateAction(IServiceScopeFactory scopes) : RecordWrit
     {
         // SCRUM-35: a numbered field left empty gets the next number of its pattern inside the insert (one statement, update lock)
         var numbered = type.Fields.FirstOrDefault(f => f.Numbering is not null && row.GetValueOrDefault(f.Name) is null or "");
+        foreach (var f in type.Fields.Where(f => f.Rollup is { Measure: "count" or "sum" }))
+            row[f.Name] = f.Type == "decimal" ? 0m : 0;   // SCRUM-35: a new record has no children yet
         var writable = row.Where(r => r.Key != "id" && r.Key != numbered?.Name).ToList();
         var parameters = new List<object?> { userName };
         var columns = new List<string> { "[CreatedBy]" };
@@ -313,6 +316,7 @@ public sealed class RecordCreateFromAction(IServiceScopeFactory scopes) : Record
         if (rows.Count > limit) return ActionOutcome.Refused(Msg($"The template has more than {limit} rows.", $"الگو بیش از {limit} ردیف دارد."));
 
         await using var own = db.Database.CurrentTransaction is null ? await db.Database.BeginTransactionAsync(ct) : null;
+        var written = new List<IReadOnlyDictionary<string, object?>>();
         foreach (var source1 in rows)
         {
             var row = new Dictionary<string, object?>(StringComparer.Ordinal);
@@ -328,7 +332,9 @@ public sealed class RecordCreateFromAction(IServiceScopeFactory scopes) : Record
             if (await RecordRules.CheckAsync(services, db, type, row, null, invocation.UserName, ct) is { } broken) return Refusal(p, broken);   // SCRUM-1007
             if (await CheckUniqueAsync(db, type, p, row, null, invocation.UserName, ct) is { } duplicate) return duplicate;
             await RecordCreateAction.InsertAsync(db, type, row, invocation.UserName, ct);
+            written.Add(row);
         }
+        await RecordRollups.RefreshAsync(services, db, type, written, invocation.UserName, ct);   // SCRUM-35: once for all the rows, inside the transaction
         if (own is not null) await own.CommitAsync(ct);
         return ActionOutcome.Done(null, null, new Dictionary<string, string?> { ["count"] = rows.Count.ToString(CultureInfo.InvariantCulture) });
     }
@@ -361,6 +367,7 @@ public sealed class RecordUpdateAction(IServiceScopeFactory scopes) : RecordWrit
             sets.Add($"{RecordSql.Column(type, name)} = @p{(parameters.Count - 1).ToString(CultureInfo.InvariantCulture)}");
         }
         var count = await RecordDb.ExecuteAsync(db, $"UPDATE {RecordSql.Quoted(type.Key)} SET {string.Join(", ", sets)} WHERE [Id] = @p1;", parameters, ct);
+        if (count > 0) await RecordRollups.RefreshAsync(services, db, type, [current, merged], invocation.UserName, ct);   // SCRUM-35: the parent before and after
         return count == 0 ? NotFound() : ActionOutcome.Done(null, null, new Dictionary<string, string?> { ["id"] = id.ToString(CultureInfo.InvariantCulture) });
     }
 }
@@ -385,6 +392,7 @@ public sealed class RecordDeleteAction(IServiceScopeFactory scopes) : RecordWrit
         if (p["deactivate"] is JsonValue dv && dv.TryGetValue<bool>(out var deactivate) && deactivate)
         {
             await RecordDb.ExecuteAsync(db, $"UPDATE {RecordSql.Quoted(type.Key)} SET [IsActive] = 0, [UpdatedAtUtc] = SYSUTCDATETIME(), [UpdatedBy] = @p0 WHERE [Id] = @p1;", [invocation.UserName, id], ct);
+            await RecordRollups.RefreshAsync(services, db, type, [current], invocation.UserName, ct);   // SCRUM-35
             return ActionOutcome.Done();
         }
         // a row another record type points to (a lookup) is in use: there are no foreign keys between record tables, so the engine checks
@@ -394,6 +402,7 @@ public sealed class RecordDeleteAction(IServiceScopeFactory scopes) : RecordWrit
                     return ActionOutcome.Refused(Msg("This record is in use and cannot be deleted.", "این رکورد در حال استفاده است و حذف نمی‌شود."));
         try { await RecordDb.ExecuteAsync(db, $"DELETE FROM {RecordSql.Quoted(type.Key)} WHERE [Id] = @p0;", [id], ct); }
         catch (DbException) { return ActionOutcome.Refused(Msg("This record is in use and cannot be deleted.", "این رکورد در حال استفاده است و حذف نمی‌شود.")); }
+        await RecordRollups.RefreshAsync(services, db, type, [current], invocation.UserName, ct);   // SCRUM-35
         return ActionOutcome.Done();
     }
 }
@@ -419,6 +428,7 @@ public sealed class RecordToggleAction(IServiceScopeFactory scopes) : RecordWrit
         if (EntityJson.Denied(p["deny"], Shown(current), invocation.Values, invocation.UserName, invocation.Roles) is { } denied) return ActionOutcome.Refused(denied);
         var column = RecordSql.Column(type, name);
         await RecordDb.ExecuteAsync(db, $"UPDATE {RecordSql.Quoted(type.Key)} SET {column} = CASE WHEN {column} = 1 THEN 0 ELSE 1 END, [UpdatedAtUtc] = SYSUTCDATETIME(), [UpdatedBy] = @p0 WHERE [Id] = @p1;", [invocation.UserName, id], ct);
+        await RecordRollups.RefreshAsync(services, db, type, [current], invocation.UserName, ct);   // SCRUM-35: a where on the toggled field changes the total
         return ActionOutcome.Done();
     }
 }
