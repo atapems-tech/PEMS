@@ -353,6 +353,18 @@
                     },
                     "url": "/f/reliability-cm-profile-assign?pointId={id}",
                     "method": "get"
+                  },
+                  {
+                    "key": "finding",
+                    "label": {
+                      "en": "Raise Finding",
+                      "fa": "ثبت یافته"
+                    },
+                    "url": "/f/finding-create-from-reading?conditionReadingId={raw.lastReadingId}",
+                    "method": "get",
+                    "tone": "danger",
+                    "icon": "bi-flag",
+                    "showWhen": "row.lastReadingEvaluationStatus == 'Warning' || row.lastReadingEvaluationStatus == 'Alarm' || row.lastReadingEvaluationStatus == 'Critical'"
                   }
                 ]
               }

@@ -246,6 +246,16 @@
             ],
             "pageSize": 25,
             "height": 420
+          },
+          "tab": {
+            "key": "fleet",
+            "label": {
+              "en": "Fleet",
+              "fa": "ناوگان"
+            },
+            "icon": "bi-truck",
+            "default": true,
+            "showCount": false
           }
         },
         {
@@ -369,6 +379,15 @@
             ],
             "pageSize": 15,
             "height": 320
+          },
+          "tab": {
+            "key": "class",
+            "label": {
+              "en": "By Equipment Class",
+              "fa": "بر اساس کلاس تجهیز"
+            },
+            "icon": "bi-diagram-3",
+            "showCount": false
           }
         },
         {
@@ -417,6 +436,15 @@
             ],
             "pageSize": 20,
             "height": 320
+          },
+          "tab": {
+            "key": "pareto",
+            "label": {
+              "en": "Failure Pareto",
+              "fa": "پارتوی خرابی"
+            },
+            "icon": "bi-bar-chart-steps",
+            "showCount": false
           }
         },
         {
@@ -465,6 +493,15 @@
             ],
             "pageSize": 20,
             "height": 320
+          },
+          "tab": {
+            "key": "pareto",
+            "label": {
+              "en": "Failure Pareto",
+              "fa": "پارتوی خرابی"
+            },
+            "icon": "bi-bar-chart-steps",
+            "showCount": false
           }
         },
         {
@@ -572,6 +609,15 @@
             ],
             "pageSize": 20,
             "height": 320
+          },
+          "tab": {
+            "key": "bad-actors",
+            "label": {
+              "en": "Bad Actors",
+              "fa": "تجهیزات مشکل‌ساز"
+            },
+            "icon": "bi-exclamation-octagon",
+            "showCount": false
           }
         },
         {
@@ -620,6 +666,15 @@
             ],
             "pageSize": 24,
             "height": 320
+          },
+          "tab": {
+            "key": "trend",
+            "label": {
+              "en": "Trend",
+              "fa": "روند"
+            },
+            "icon": "bi-graph-up",
+            "showCount": false
           }
         }
       ]

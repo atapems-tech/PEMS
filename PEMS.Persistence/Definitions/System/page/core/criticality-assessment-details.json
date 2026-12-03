@@ -88,49 +88,6 @@
                 "type": "date"
               },
               {
-                "key": "safetyScore",
-                "label": {
-                  "en": "Safety",
-                  "fa": "ایمنی"
-                }
-              },
-              {
-                "key": "productionScore",
-                "label": {
-                  "en": "Production / availability",
-                  "fa": "تولید / دسترس‌پذیری"
-                }
-              },
-              {
-                "key": "environmentScore",
-                "label": {
-                  "en": "Environment",
-                  "fa": "محیط‌زیست"
-                }
-              },
-              {
-                "key": "calculatedMaxScore",
-                "label": {
-                  "en": "Calculated (max) score",
-                  "fa": "امتیاز محاسبه‌شده (بیشینه)"
-                }
-              },
-              {
-                "key": "proposedClass",
-                "label": {
-                  "en": "Proposed criticality class",
-                  "fa": "کلاس بحرانی‌بودن پیشنهادی"
-                }
-              },
-              {
-                "key": "rationale",
-                "label": {
-                  "en": "Rationale",
-                  "fa": "توجیه"
-                },
-                "wide": true
-              },
-              {
                 "key": "reasonForChange",
                 "label": {
                   "en": "Reason for change",
@@ -206,6 +163,75 @@
           }
         },
         {
+          "id": "scores",
+          "component": "record-view",
+          "options": {
+            "id": "criticality-assessment-scores",
+            "fields": [
+              {
+                "key": "safetyScore",
+                "label": {
+                  "en": "Safety",
+                  "fa": "ایمنی"
+                }
+              },
+              {
+                "key": "productionScore",
+                "label": {
+                  "en": "Production / availability",
+                  "fa": "تولید / دسترس‌پذیری"
+                }
+              },
+              {
+                "key": "environmentScore",
+                "label": {
+                  "en": "Environment",
+                  "fa": "محیط‌زیست"
+                }
+              },
+              {
+                "key": "calculatedMaxScore",
+                "label": {
+                  "en": "Calculated (max) score",
+                  "fa": "امتیاز محاسبه‌شده (بیشینه)"
+                }
+              },
+              {
+                "key": "proposedClass",
+                "label": {
+                  "en": "Proposed criticality class",
+                  "fa": "کلاس بحرانی‌بودن پیشنهادی"
+                }
+              },
+              {
+                "key": "rationale",
+                "label": {
+                  "en": "Rationale",
+                  "fa": "توجیه"
+                },
+                "wide": true
+              }
+            ]
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/criticality-assessment-head",
+              "idField": "id",
+              "id": "{{params.id}}"
+            }
+          },
+          "tab": {
+            "key": "scores",
+            "label": {
+              "en": "Dimension Scores",
+              "fa": "امتیاز ابعاد"
+            },
+            "icon": "bi-sliders",
+            "default": true,
+            "showCount": false
+          }
+        },
+        {
           "id": "evidence",
           "component": "def:related-table",
           "options": {
@@ -267,6 +293,14 @@
                 "type": "date"
               }
             ]
+          },
+          "tab": {
+            "key": "evidence",
+            "label": {
+              "en": "Evidence",
+              "fa": "شواهد"
+            },
+            "icon": "bi-paperclip"
           }
         },
         {
@@ -345,6 +379,14 @@
                 ]
               }
             ]
+          },
+          "tab": {
+            "key": "history",
+            "label": {
+              "en": "History",
+              "fa": "تاریخچه"
+            },
+            "icon": "bi-clock-history"
           }
         }
       ]
