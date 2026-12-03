@@ -30,7 +30,7 @@ public sealed class ProductionOperations(IProductionOrderService orders, IProduc
     {
         var o = await orders.GetByIdAsync(id);
         return o is null ? [] : [new ProductionOrderHeadRow(o.ProductionOrderId, o.OrderNumber, o.MaterialCode + " " + o.MaterialDescription, o.PlannedQuantity, o.UomCode ?? "", o.Status, o.WorkCenterCode + " " + o.WorkCenterName, o.EquipmentTagNumber ?? "",
-            o.ResponsibleEmployeeName ?? "", o.PlannedStartDate, o.PlannedFinishDate, o.ActualStartDate, o.ActualFinishDate, o.Notes ?? "", o.HoldReason ?? "", o.CancellationReason ?? "", o.CreatedBy ?? "", o.CreatedDate)];
+            o.ResponsibleEmployeeName ?? "", o.PlannedStartDate, o.PlannedFinishDate, o.ActualStartDate, o.ActualFinishDate, o.Notes ?? "", o.HoldReason ?? "", o.CancellationReason ?? "", o.CreatedBy ?? "", o.CreatedDate, o.CatalogProduct)];
     }
 
     public async Task<List<ProductionRunRow>> OrderRunsAsync(int id) => (await orders.GetByIdAsync(id))?.Runs.Select(r => new ProductionRunRow(r.ProductionRunId, r.OrderNumber, r.RunNumber, r.Status, r.StartDate, r.EndDate, r.TotalOutputQuantity, r.TotalLossQuantity)).ToList() ?? [];
@@ -81,7 +81,7 @@ public sealed class ProductionOperations(IProductionOrderService orders, IProduc
 
     public async Task<List<ProductionRecipeHeadRow>> RecipeHeadAsync(int id)
         => await recipes.GetByIdAsync(id) is { } r
-            ? [new ProductionRecipeHeadRow(r.ProductionRecipeId, r.Code, r.Name, r.ProductCode ?? "", r.ProductName ?? "", r.VersionNumber, r.ManufacturingMode, r.BaseOutputQuantity, r.BaseOutputUnit, r.IsActive ? "Active" : "Inactive", r.Notes ?? "", r.IsActive, DateTime.UtcNow)]
+            ? [new ProductionRecipeHeadRow(r.ProductionRecipeId, r.Code, r.Name, r.ProductCode ?? "", r.ProductName ?? "", r.VersionNumber, r.ManufacturingMode, r.BaseOutputQuantity, r.BaseOutputUnit, r.IsActive ? "Active" : "Inactive", r.Notes ?? "", r.IsActive, DateTime.UtcNow, r.CatalogProduct)]
             : [];
 
     public async Task<List<ProductionRecipeItemRow>> RecipeItemsAsync(int id)
@@ -246,12 +246,12 @@ public sealed class ProductionOperations(IProductionOrderService orders, IProduc
 
     public async Task<(bool Success, string? Error, int? ProductionRecipeId)> CreateRecipeAsync(
         string code, string name, string? productCode, string? productName, int? versionNumber,
-        string? manufacturingMode, decimal baseOutputQuantity, string? baseOutputUnit, string? notes)
+        string? manufacturingMode, decimal baseOutputQuantity, string? baseOutputUnit, string? notes, int? productionProductId = null)
     {
         var created = await recipes.CreateAsync(new CreateProductionRecipeInput(
             code, name, productCode, productName, versionNumber ?? 1,
             string.IsNullOrWhiteSpace(manufacturingMode) ? "Hybrid" : manufacturingMode,
-            baseOutputQuantity, string.IsNullOrWhiteSpace(baseOutputUnit) ? "EA" : baseOutputUnit, notes));
+            baseOutputQuantity, string.IsNullOrWhiteSpace(baseOutputUnit) ? "EA" : baseOutputUnit, notes, productionProductId));
         return (true, null, created.ProductionRecipeId);
     }
 

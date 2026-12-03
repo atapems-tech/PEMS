@@ -15,7 +15,8 @@ public sealed class ProductionRecipeService(PEMSDbContext context) : IProduction
             .Select(r => new ProductionRecipeDto(
                 r.ProductionRecipeId, r.Code, r.Name, r.ProductCode, r.ProductName,
                 r.VersionNumber, r.ManufacturingMode, r.BaseOutputQuantity, r.BaseOutputUnit,
-                r.IsActive, r.Notes, r.Items.Count))
+                r.IsActive, r.Notes, r.Items.Count, r.ProductionProductId,
+                r.ProductionProduct != null ? r.ProductionProduct.Code + " - " + r.ProductionProduct.Name : null))
             .ToListAsync(ct);
 
     public async Task<ProductionRecipeDto?> GetByIdAsync(int id, CancellationToken ct = default)
@@ -25,7 +26,8 @@ public sealed class ProductionRecipeService(PEMSDbContext context) : IProduction
             .Select(r => new ProductionRecipeDto(
                 r.ProductionRecipeId, r.Code, r.Name, r.ProductCode, r.ProductName,
                 r.VersionNumber, r.ManufacturingMode, r.BaseOutputQuantity, r.BaseOutputUnit,
-                r.IsActive, r.Notes, r.Items.Count))
+                r.IsActive, r.Notes, r.Items.Count, r.ProductionProductId,
+                r.ProductionProduct != null ? r.ProductionProduct.Code + " - " + r.ProductionProduct.Name : null))
             .FirstOrDefaultAsync(ct);
 
     public async Task<List<ProductionRecipeItemDto>> GetItemsAsync(int recipeId, CancellationToken ct = default)
@@ -53,10 +55,21 @@ public sealed class ProductionRecipeService(PEMSDbContext context) : IProduction
         if (exists)
             throw new ConflictException("production_recipe_duplicate", $"Production recipe '{code}' version {version} already exists.");
 
+        ProductionProduct? product = null;
+        if (input.ProductionProductId is int productId)
+        {
+            product = await context.ProductionProducts.AsNoTracking()
+                .SingleOrDefaultAsync(p => p.ProductionProductId == productId && p.IsActive, ct);
+            if (product is null)
+                throw new PemsValidationException("The selected production product is not active or valid.",
+                    [("productionProductId", "invalid")]);
+        }
+
         var entity = new ProductionRecipe
         {
             Code = code,
             Name = name,
+            ProductionProductId = input.ProductionProductId,
             ProductCode = input.ProductCode?.Trim(),
             ProductName = input.ProductName?.Trim(),
             VersionNumber = version,
@@ -71,7 +84,8 @@ public sealed class ProductionRecipeService(PEMSDbContext context) : IProduction
         return new ProductionRecipeDto(
             entity.ProductionRecipeId, entity.Code, entity.Name, entity.ProductCode, entity.ProductName,
             entity.VersionNumber, entity.ManufacturingMode, entity.BaseOutputQuantity, entity.BaseOutputUnit,
-            entity.IsActive, entity.Notes, 0);
+            entity.IsActive, entity.Notes, 0, entity.ProductionProductId,
+            product is null ? null : product.Code + " - " + product.Name);
     }
 
     public async Task<ProductionRecipeItemDto> AddItemAsync(AddProductionRecipeItemInput input, CancellationToken ct = default)
