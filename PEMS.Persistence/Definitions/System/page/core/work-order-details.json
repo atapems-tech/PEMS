@@ -98,15 +98,24 @@
               },
               {
                 "key": "equipmentClass",
-                "label": { "en": "Equipment class (ISO 14224)", "fa": "کلاس تجهیز (ISO 14224)" }
+                "label": {
+                  "en": "Equipment class (ISO 14224)",
+                  "fa": "کلاس تجهیز (ISO 14224)"
+                }
               },
               {
                 "key": "areaUnit",
-                "label": { "en": "Area / Unit", "fa": "ناحیه / واحد" }
+                "label": {
+                  "en": "Area / Unit",
+                  "fa": "ناحیه / واحد"
+                }
               },
               {
                 "key": "criticality",
-                "label": { "en": "Criticality", "fa": "بحرانی‌بودن" }
+                "label": {
+                  "en": "Criticality",
+                  "fa": "بحرانی‌بودن"
+                }
               },
               {
                 "key": "assigned",
@@ -223,6 +232,7 @@
           "component": "data-grid",
           "options": {
             "id": "work-order-actions",
+            "type": "toolbar",
             "url": "/d/work-order-head?f.id={{params.id|url}}",
             "idField": "id",
             "pageSize": 1,

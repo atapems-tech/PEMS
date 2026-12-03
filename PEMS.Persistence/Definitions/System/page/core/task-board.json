@@ -152,6 +152,22 @@
           }
         },
         {
+          "id": "board-hint",
+          "component": "content-blocks",
+          "options": {
+            "id": "board-hint",
+            "blocks": [
+              {
+                "type": "paragraph",
+                "text": {
+                  "en": "Drag a card to another column, or use its Move to control. Only allowed transitions are accepted.",
+                  "fa": "کارت را به ستون دیگر بکشید یا از کنترل «انتقال به» استفاده کنید. فقط گذارهای مجاز پذیرفته می‌شوند."
+                }
+              }
+            ]
+          }
+        },
+        {
           "id": "board",
           "component": "data-view",
           "options": {
