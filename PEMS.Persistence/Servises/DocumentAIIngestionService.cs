@@ -9,6 +9,8 @@ namespace PEMS.Persistence.Services;
 
 public class DocumentAIIngestionService : IDocumentAIIngestionService
 {
+    private static string T(string fa, string en) => System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "fa" ? fa : en;
+
     private readonly PEMSDbContext _context;
     private readonly IDocumentAIService _documentAIService;
     private readonly ILogger<DocumentAIIngestionService> _logger;
@@ -184,10 +186,10 @@ public class DocumentAIIngestionService : IDocumentAIIngestionService
     public async Task ApproveExtractedTagAsync(int extractedTagId, int equipmentId, int? reviewedById = null)
     {
         var extractedTag = await _context.AIExtractedTags.FirstOrDefaultAsync(x => x.ExtractedTagId == extractedTagId);
-        if (extractedTag == null) throw new Exception("رکورد استخراج‌شده یافت نشد");
+        if (extractedTag == null) throw new Exception(T("رکورد استخراج‌شده یافت نشد", "Extracted record not found"));
 
         var equipmentExists = await _context.Equipments.AnyAsync(x => x.EquipmentId == equipmentId);
-        if (!equipmentExists) throw new Exception("تجهیز انتخاب‌شده یافت نشد");
+        if (!equipmentExists) throw new Exception(T("تجهیز انتخاب‌شده یافت نشد", "Selected equipment not found"));
 
         var existingTag = await _context.EquipmentTags
             .FirstOrDefaultAsync(x => x.TagNumber == extractedTag.TagNumber && x.IsActive);
@@ -227,7 +229,7 @@ public class DocumentAIIngestionService : IDocumentAIIngestionService
     public async Task RejectExtractedTagAsync(int extractedTagId, string? comment = null, int? reviewedById = null)
     {
         var extractedTag = await _context.AIExtractedTags.FirstOrDefaultAsync(x => x.ExtractedTagId == extractedTagId);
-        if (extractedTag == null) throw new Exception("رکورد استخراج‌شده یافت نشد");
+        if (extractedTag == null) throw new Exception(T("رکورد استخراج‌شده یافت نشد", "Extracted record not found"));
 
         extractedTag.ReviewStatus = "Rejected";
         extractedTag.ReviewComment = comment;
@@ -241,7 +243,7 @@ public class DocumentAIIngestionService : IDocumentAIIngestionService
     {
         var spec = await _context.AIExtractedSpecifications
             .FirstOrDefaultAsync(x => x.ExtractedSpecificationId == extractedSpecificationId);
-        if (spec == null) throw new Exception("رکورد استخراج‌شده یافت نشد");
+        if (spec == null) throw new Exception(T("رکورد استخراج‌شده یافت نشد", "Extracted record not found"));
 
         spec.ReviewStatus = "Approved";
         spec.ReviewedById = reviewedById;
@@ -254,7 +256,7 @@ public class DocumentAIIngestionService : IDocumentAIIngestionService
     {
         var spec = await _context.AIExtractedSpecifications
             .FirstOrDefaultAsync(x => x.ExtractedSpecificationId == extractedSpecificationId);
-        if (spec == null) throw new Exception("رکورد استخراج‌شده یافت نشد");
+        if (spec == null) throw new Exception(T("رکورد استخراج‌شده یافت نشد", "Extracted record not found"));
 
         spec.ReviewStatus = "Rejected";
         spec.ReviewComment = comment;
