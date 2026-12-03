@@ -3,6 +3,12 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-04 - SCRUM-1099: G3 baseline lowered (hamid)
+
+### Changed
+
+- SCRUM-1099: `tools/module-guard/g3-baseline.json` is lowered with `g3_literals.py --update` on main. The help seeders that left code (`HelpContentSeeder`, `HelpVisualSeeder`) or kept only standard records (`HelpKnowledgeSeeder`) drop out, so the baseline goes from 2,587 to 1,645 Persian-only literals in 212 files. On a conflict in this file, take main's version and rerun `--update`.
+
 ## 2026-12-04 - SCRUM-1144: Robust DEC B6, maintenance master data on the generic entity providers and handlers (hamid)
 
 ### Changed
