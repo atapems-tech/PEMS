@@ -1,0 +1,40 @@
+{
+  "kind": "action",
+  "key": "services-menu-plan-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ثبت: برنامه‌ی غذایی",
+    "en": "Create: Menu plan"
+  },
+  "description": {
+    "fa": "ثبت: برنامه‌ی غذایی",
+    "en": "Create: Menu plan"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.create",
+    "parameters": {
+      "recordType": "services-menu-plan",
+      "map": {
+        "menuDate": "menuDate",
+        "mealId": "mealId",
+        "menu": "menu",
+        "note": "note"
+      },
+      "required": [
+        "menuDate",
+        "mealId",
+        "menu"
+      ],
+      "defaults": {
+        "preparedBy": "$user"
+      }
+    },
+    "success": {
+      "fa": "ثبت شد.",
+      "en": "Saved."
+    },
+    "redirect": "/p/services-menu-plan"
+  }
+}

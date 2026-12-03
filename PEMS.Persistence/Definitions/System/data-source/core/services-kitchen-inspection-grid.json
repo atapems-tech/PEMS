@@ -1,0 +1,40 @@
+{
+  "kind": "data-source",
+  "key": "services-kitchen-inspection-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "فهرست بازرسی آشپزخانه و سالن",
+    "en": "Kitchen and dining-hall inspection list"
+  },
+  "description": {
+    "fa": "فهرست بازرسی آشپزخانه و سالن",
+    "en": "Kitchen and dining-hall inspection list"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "services-kitchen-inspection",
+      "fields": [
+        "inspectionDate",
+        "mealId",
+        "inspector",
+        "note"
+      ],
+      "search": [
+        "note"
+      ],
+      "sort": [
+        "-inspectionDate"
+      ],
+      "lookups": [
+        {
+          "name": "mealName",
+          "field": "mealId",
+          "label": "title"
+        }
+      ]
+    }
+  }
+}

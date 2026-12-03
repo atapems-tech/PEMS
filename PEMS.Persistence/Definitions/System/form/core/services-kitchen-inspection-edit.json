@@ -1,0 +1,60 @@
+{
+  "kind": "form",
+  "key": "services-kitchen-inspection-edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ویرایش: بازرسی آشپزخانه و سالن",
+    "en": "Edit: Kitchen and dining-hall inspection"
+  },
+  "description": {
+    "fa": "ویرایش: بازرسی آشپزخانه و سالن",
+    "en": "Edit: Kitchen and dining-hall inspection"
+  },
+  "payload": {
+    "id": "services-kitchen-inspection-edit",
+    "openIn": "dialog",
+    "title": {
+      "fa": "ویرایش: بازرسی آشپزخانه و سالن",
+      "en": "Edit: Kitchen and dining-hall inspection"
+    },
+    "submitLabel": {
+      "fa": "ذخیره",
+      "en": "Save"
+    },
+    "actionKey": "services-kitchen-inspection-edit",
+    "columns": 2,
+    "warnOnLeave": true,
+    "fields": [
+      {
+        "name": "inspectionDate",
+        "label": {
+          "fa": "تاریخ",
+          "en": "Date"
+        },
+        "kind": "date",
+        "required": true
+      },
+      {
+        "name": "mealId",
+        "label": {
+          "fa": "وعده",
+          "en": "Meal"
+        },
+        "kind": "select",
+        "optionsFrom": "services-meal-options",
+        "required": true
+      },
+      {
+        "name": "note",
+        "label": {
+          "fa": "توضیح",
+          "en": "Note"
+        },
+        "kind": "text",
+        "maxLength": 400,
+        "span": 2
+      }
+    ]
+  }
+}

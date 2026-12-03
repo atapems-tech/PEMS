@@ -1,0 +1,30 @@
+{
+  "kind": "reference-data",
+  "key": "services-sample-kitchen-inspection-1-heads",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "بازرسی آشپزخانه‌ی نمونه (ساختگی)",
+    "en": "Sample kitchen inspections (synthetic)"
+  },
+  "description": {
+    "fa": "بازرسی آشپزخانه‌ی نمونه (ساختگی)",
+    "en": "Sample kitchen inspections (synthetic)"
+  },
+  "payload": {
+    "list": "services-sample-kitchen-inspection-1-heads",
+    "recordType": "services-kitchen-inspection",
+    "owner": "application",
+    "sample": true,
+    "rows": [
+      {
+        "key": "DEMO-KI-001",
+        "values": {
+          "inspectionDate": "2030-01-05",
+          "mealId": "LUNCH",
+          "inspector": "demo.user"
+        }
+      }
+    ]
+  }
+}

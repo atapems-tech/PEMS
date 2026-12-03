@@ -1,0 +1,67 @@
+{
+  "kind": "reference-data",
+  "key": "services-sample-meal-count-2-rows",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ردیف‌های آمار غذای نمونه (ساختگی)",
+    "en": "Sample meal count rows (synthetic)"
+  },
+  "description": {
+    "fa": "ردیف‌های آمار غذای نمونه (ساختگی)",
+    "en": "Sample meal count rows (synthetic)"
+  },
+  "payload": {
+    "list": "services-sample-meal-count-2-rows",
+    "recordType": "services-meal-count-line",
+    "owner": "application",
+    "sample": true,
+    "rows": [
+      {
+        "key": "DEMO-MCL-001",
+        "values": {
+          "countId": "DEMO-MC-001",
+          "unit": "U-01",
+          "headcount": 40,
+          "siteBreakfast": 12,
+          "siteLunch": 35,
+          "siteDinner": 8,
+          "siteNight": 4,
+          "accBreakfast": 10,
+          "accLunch": 0,
+          "accDinner": 9
+        }
+      },
+      {
+        "key": "DEMO-MCL-002",
+        "values": {
+          "countId": "DEMO-MC-001",
+          "unit": "U-02",
+          "headcount": 25,
+          "siteBreakfast": 6,
+          "siteLunch": 22,
+          "siteDinner": 3,
+          "siteNight": 2,
+          "accBreakfast": 5,
+          "accLunch": 0,
+          "accDinner": 5
+        }
+      },
+      {
+        "key": "DEMO-MCL-003",
+        "values": {
+          "countId": "DEMO-MC-001",
+          "unit": "U-03",
+          "headcount": 15,
+          "siteBreakfast": 4,
+          "siteLunch": 13,
+          "siteDinner": 2,
+          "siteNight": 0,
+          "accBreakfast": 2,
+          "accLunch": 0,
+          "accDinner": 2
+        }
+      }
+    ]
+  }
+}

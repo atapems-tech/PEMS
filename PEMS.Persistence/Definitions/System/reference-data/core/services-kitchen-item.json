@@ -1,0 +1,111 @@
+{
+  "kind": "reference-data",
+  "key": "services-kitchen-item",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "اقلام چک‌لیست آشپزخانه و سالن",
+    "en": "Kitchen and dining-hall checklist items"
+  },
+  "description": {
+    "fa": "اقلام چک‌لیست آشپزخانه و سالن",
+    "en": "Kitchen and dining-hall checklist items"
+  },
+  "payload": {
+    "list": "services-kitchen-item",
+    "recordType": "services-kitchen-item",
+    "owner": "platform",
+    "rows": [
+      {
+        "key": "STAFF_HYGIENE",
+        "values": {
+          "code": "STAFF_HYGIENE",
+          "title": "Staff personal hygiene",
+          "titleFa": "بهداشت فردی کارکنان",
+          "displayOrder": 10
+        }
+      },
+      {
+        "key": "KITCHEN_CLEAN",
+        "values": {
+          "code": "KITCHEN_CLEAN",
+          "title": "Kitchen and equipment cleanliness",
+          "titleFa": "نظافت آشپزخانه و تجهیزات",
+          "displayOrder": 20
+        }
+      },
+      {
+        "key": "STORAGE_TEMP",
+        "values": {
+          "code": "STORAGE_TEMP",
+          "title": "Raw-material storage temperature",
+          "titleFa": "دمای نگهداری مواد اولیه",
+          "displayOrder": 30
+        }
+      },
+      {
+        "key": "EXPIRY",
+        "values": {
+          "code": "EXPIRY",
+          "title": "Expiry and safety of materials",
+          "titleFa": "تاریخ مصرف و سلامت مواد",
+          "displayOrder": 40
+        }
+      },
+      {
+        "key": "AS_MENU",
+        "values": {
+          "code": "AS_MENU",
+          "title": "Meal as per menu",
+          "titleFa": "غذا مطابق منو",
+          "displayOrder": 50
+        }
+      },
+      {
+        "key": "QUANTITY",
+        "values": {
+          "code": "QUANTITY",
+          "title": "Quantity",
+          "titleFa": "مقدار غذا",
+          "displayOrder": 60
+        }
+      },
+      {
+        "key": "SERVING_TEMP",
+        "values": {
+          "code": "SERVING_TEMP",
+          "title": "Serving temperature",
+          "titleFa": "دمای سرو غذا",
+          "displayOrder": 70
+        }
+      },
+      {
+        "key": "HALL_HYGIENE",
+        "values": {
+          "code": "HALL_HYGIENE",
+          "title": "Dining-hall hygiene",
+          "titleFa": "بهداشت سالن غذاخوری",
+          "displayOrder": 80
+        }
+      },
+      {
+        "key": "DISH_HYGIENE",
+        "values": {
+          "code": "DISH_HYGIENE",
+          "title": "Dish hygiene",
+          "titleFa": "بهداشت ظروف",
+          "displayOrder": 90
+        }
+      },
+      {
+        "key": "WASTE",
+        "values": {
+          "code": "WASTE",
+          "title": "Waste disposal",
+          "titleFa": "دفع پسماند",
+          "displayOrder": 100
+        }
+      }
+    ]
+  }
+}

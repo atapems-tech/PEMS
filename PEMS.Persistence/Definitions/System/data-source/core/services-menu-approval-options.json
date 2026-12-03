@@ -1,0 +1,22 @@
+{
+  "kind": "data-source",
+  "key": "services-menu-approval-options",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "تأیید منو (گزینه‌ها)",
+    "en": "Menu approval (choices)"
+  },
+  "description": {
+    "fa": "تأیید منو (گزینه‌ها)",
+    "en": "Menu approval (choices)"
+  },
+  "payload": {
+    "kind": "provider",
+    "provider": "record-options",
+    "parameters": {
+      "recordType": "services-menu-approval",
+      "label": "title"
+    }
+  }
+}

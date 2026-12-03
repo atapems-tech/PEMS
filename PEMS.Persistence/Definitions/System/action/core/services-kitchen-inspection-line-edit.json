@@ -1,0 +1,36 @@
+{
+  "kind": "action",
+  "key": "services-kitchen-inspection-line-edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ویرایش ردیف: مورد بازرسی",
+    "en": "Edit a row: Inspection item"
+  },
+  "description": {
+    "fa": "ویرایش ردیف: مورد بازرسی",
+    "en": "Edit a row: Inspection item"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.update",
+    "parameters": {
+      "recordType": "services-kitchen-inspection-line",
+      "map": {
+        "itemId": "itemId",
+        "resultId": "resultId",
+        "note": "note"
+      },
+      "required": [
+        "itemId",
+        "resultId"
+      ]
+    },
+    "success": {
+      "fa": "ذخیره شد.",
+      "en": "Saved."
+    },
+    "redirect": "/p/services-kitchen-inspection",
+    "redirectBack": true
+  }
+}

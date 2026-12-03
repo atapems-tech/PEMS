@@ -1,0 +1,48 @@
+{
+  "kind": "data-source",
+  "key": "services-menu-plan-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "فهرست برنامه‌ی غذایی",
+    "en": "Menu plan list"
+  },
+  "description": {
+    "fa": "فهرست برنامه‌ی غذایی",
+    "en": "Menu plan list"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "services-menu-plan",
+      "fields": [
+        "menuDate",
+        "mealId",
+        "menu",
+        "approvalId",
+        "note",
+        "preparedBy"
+      ],
+      "search": [
+        "menu",
+        "note"
+      ],
+      "sort": [
+        "menuDate"
+      ],
+      "lookups": [
+        {
+          "name": "mealName",
+          "field": "mealId",
+          "label": "title"
+        },
+        {
+          "name": "approvalName",
+          "field": "approvalId",
+          "label": "title"
+        }
+      ]
+    }
+  }
+}

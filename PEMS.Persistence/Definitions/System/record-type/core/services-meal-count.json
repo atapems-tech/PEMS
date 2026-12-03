@@ -1,0 +1,53 @@
+{
+  "kind": "record-type",
+  "key": "services-meal-count",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "آمار روزانه‌ی غذا",
+    "en": "Daily meal count"
+  },
+  "description": {
+    "fa": "آمار روزانه‌ی غذا",
+    "en": "Daily meal count"
+  },
+  "payload": {
+    "titleField": "countDate",
+    "fields": [
+      {
+        "name": "countDate",
+        "title": {
+          "fa": "تاریخ",
+          "en": "Date"
+        },
+        "type": "date",
+        "unique": true,
+        "required": true
+      },
+      {
+        "name": "supervisor",
+        "title": {
+          "fa": "ناظر",
+          "en": "Supervisor"
+        },
+        "type": "user",
+        "default": "$user"
+      },
+      {
+        "name": "note",
+        "title": {
+          "fa": "توضیح",
+          "en": "Note"
+        },
+        "type": "text",
+        "maxLength": 400
+      }
+    ],
+    "permissions": {
+      "read": "Services.View",
+      "create": "Services.Catering",
+      "edit": "Services.Catering",
+      "delete": "Services.Manage"
+    }
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "kind": "data-source",
+  "key": "services-kitchen-item-options",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "اقلام چک‌لیست آشپزخانه و سالن (گزینه‌ها)",
+    "en": "Kitchen and dining-hall checklist items (choices)"
+  },
+  "description": {
+    "fa": "اقلام چک‌لیست آشپزخانه و سالن (گزینه‌ها)",
+    "en": "Kitchen and dining-hall checklist items (choices)"
+  },
+  "payload": {
+    "kind": "provider",
+    "provider": "record-options",
+    "parameters": {
+      "recordType": "services-kitchen-item",
+      "label": "title"
+    }
+  }
+}

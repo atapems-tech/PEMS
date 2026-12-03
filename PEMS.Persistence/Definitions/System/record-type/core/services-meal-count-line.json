@@ -1,0 +1,142 @@
+{
+  "kind": "record-type",
+  "key": "services-meal-count-line",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "آمار غذای واحد",
+    "en": "Meal count of a unit"
+  },
+  "description": {
+    "fa": "آمار غذای واحد",
+    "en": "Meal count of a unit"
+  },
+  "payload": {
+    "titleField": "unit",
+    "fields": [
+      {
+        "name": "countId",
+        "title": {
+          "fa": "آمار روزانه",
+          "en": "Daily meal count"
+        },
+        "type": "lookup",
+        "target": "services-meal-count",
+        "required": true
+      },
+      {
+        "name": "unit",
+        "title": {
+          "fa": "واحد",
+          "en": "Unit"
+        },
+        "type": "text",
+        "maxLength": 100,
+        "required": true
+      },
+      {
+        "name": "headcount",
+        "title": {
+          "fa": "تعداد نفرات",
+          "en": "Headcount"
+        },
+        "type": "number",
+        "min": 0
+      },
+      {
+        "name": "siteBreakfast",
+        "title": {
+          "fa": "صبحانه‌ی سایت",
+          "en": "Site breakfast"
+        },
+        "type": "number",
+        "min": 0,
+        "default": 0
+      },
+      {
+        "name": "siteLunch",
+        "title": {
+          "fa": "ناهار سایت",
+          "en": "Site lunch"
+        },
+        "type": "number",
+        "min": 0,
+        "default": 0
+      },
+      {
+        "name": "siteDinner",
+        "title": {
+          "fa": "شام سایت",
+          "en": "Site dinner"
+        },
+        "type": "number",
+        "min": 0,
+        "default": 0
+      },
+      {
+        "name": "siteNight",
+        "title": {
+          "fa": "وعده‌ی شب سایت",
+          "en": "Site night meal"
+        },
+        "type": "number",
+        "min": 0,
+        "default": 0
+      },
+      {
+        "name": "accBreakfast",
+        "title": {
+          "fa": "صبحانه‌ی اسکان",
+          "en": "Accommodation breakfast"
+        },
+        "type": "number",
+        "min": 0,
+        "default": 0
+      },
+      {
+        "name": "accLunch",
+        "title": {
+          "fa": "ناهار اسکان",
+          "en": "Accommodation lunch"
+        },
+        "type": "number",
+        "min": 0,
+        "default": 0
+      },
+      {
+        "name": "accDinner",
+        "title": {
+          "fa": "شام اسکان",
+          "en": "Accommodation dinner"
+        },
+        "type": "number",
+        "min": 0,
+        "default": 0
+      },
+      {
+        "name": "mealsTotal",
+        "title": {
+          "fa": "جمع وعده‌ها",
+          "en": "Meals in total"
+        },
+        "type": "number",
+        "compute": "coalesce(values.siteBreakfast, 0) + coalesce(values.siteLunch, 0) + coalesce(values.siteDinner, 0) + coalesce(values.siteNight, 0) + coalesce(values.accBreakfast, 0) + coalesce(values.accLunch, 0) + coalesce(values.accDinner, 0)"
+      },
+      {
+        "name": "note",
+        "title": {
+          "fa": "توضیح",
+          "en": "Note"
+        },
+        "type": "text",
+        "maxLength": 400
+      }
+    ],
+    "permissions": {
+      "read": "Services.View",
+      "create": "Services.Catering",
+      "edit": "Services.Catering",
+      "delete": "Services.Manage"
+    }
+  }
+}

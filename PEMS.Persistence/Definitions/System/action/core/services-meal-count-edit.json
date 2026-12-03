@@ -1,0 +1,33 @@
+{
+  "kind": "action",
+  "key": "services-meal-count-edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ویرایش: آمار روزانه‌ی غذا",
+    "en": "Edit: Daily meal count"
+  },
+  "description": {
+    "fa": "ویرایش: آمار روزانه‌ی غذا",
+    "en": "Edit: Daily meal count"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.update",
+    "parameters": {
+      "recordType": "services-meal-count",
+      "map": {
+        "countDate": "countDate",
+        "note": "note"
+      },
+      "required": [
+        "countDate"
+      ]
+    },
+    "success": {
+      "fa": "ذخیره شد.",
+      "en": "Saved."
+    },
+    "redirect": "/p/services-meal-count"
+  }
+}

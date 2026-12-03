@@ -1,0 +1,48 @@
+{
+  "kind": "reference-data",
+  "key": "services-conformity",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "نتیجه‌ی بازرسی",
+    "en": "Inspection results"
+  },
+  "description": {
+    "fa": "نتیجه‌ی بازرسی",
+    "en": "Inspection results"
+  },
+  "payload": {
+    "list": "services-conformity",
+    "recordType": "services-conformity",
+    "owner": "platform",
+    "rows": [
+      {
+        "key": "CONFORM",
+        "values": {
+          "code": "CONFORM",
+          "title": "Conform",
+          "titleFa": "منطبق",
+          "displayOrder": 10
+        }
+      },
+      {
+        "key": "NONCONFORM",
+        "values": {
+          "code": "NONCONFORM",
+          "title": "Nonconform",
+          "titleFa": "نامنطبق",
+          "displayOrder": 20
+        }
+      },
+      {
+        "key": "NA",
+        "values": {
+          "code": "NA",
+          "title": "Not applicable",
+          "titleFa": "موضوعیت ندارد",
+          "displayOrder": 30
+        }
+      }
+    ]
+  }
+}

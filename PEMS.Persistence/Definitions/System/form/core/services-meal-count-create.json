@@ -1,0 +1,50 @@
+{
+  "kind": "form",
+  "key": "services-meal-count-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "آمار روزانه‌ی جدید",
+    "en": "New daily meal count"
+  },
+  "description": {
+    "fa": "آمار روزانه‌ی جدید",
+    "en": "New daily meal count"
+  },
+  "payload": {
+    "id": "services-meal-count-create",
+    "openIn": "dialog",
+    "title": {
+      "fa": "آمار روزانه‌ی جدید",
+      "en": "New daily meal count"
+    },
+    "submitLabel": {
+      "fa": "ثبت",
+      "en": "Submit"
+    },
+    "actionKey": "services-meal-count-create",
+    "columns": 2,
+    "warnOnLeave": true,
+    "fields": [
+      {
+        "name": "countDate",
+        "label": {
+          "fa": "تاریخ",
+          "en": "Date"
+        },
+        "kind": "date",
+        "required": true
+      },
+      {
+        "name": "note",
+        "label": {
+          "fa": "توضیح",
+          "en": "Note"
+        },
+        "kind": "text",
+        "maxLength": 400,
+        "span": 2
+      }
+    ]
+  }
+}

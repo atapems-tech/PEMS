@@ -1,0 +1,71 @@
+{
+  "kind": "form",
+  "key": "services-menu-plan-edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ویرایش: برنامه‌ی غذایی",
+    "en": "Edit: Menu plan"
+  },
+  "description": {
+    "fa": "ویرایش: برنامه‌ی غذایی",
+    "en": "Edit: Menu plan"
+  },
+  "payload": {
+    "id": "services-menu-plan-edit",
+    "openIn": "dialog",
+    "title": {
+      "fa": "ویرایش: برنامه‌ی غذایی",
+      "en": "Edit: Menu plan"
+    },
+    "submitLabel": {
+      "fa": "ذخیره",
+      "en": "Save"
+    },
+    "actionKey": "services-menu-plan-edit",
+    "columns": 2,
+    "warnOnLeave": true,
+    "fields": [
+      {
+        "name": "menuDate",
+        "label": {
+          "fa": "تاریخ",
+          "en": "Date"
+        },
+        "kind": "date",
+        "required": true
+      },
+      {
+        "name": "mealId",
+        "label": {
+          "fa": "وعده",
+          "en": "Meal"
+        },
+        "kind": "select",
+        "optionsFrom": "services-meal-options",
+        "required": true
+      },
+      {
+        "name": "menu",
+        "label": {
+          "fa": "منو",
+          "en": "Menu"
+        },
+        "kind": "text",
+        "maxLength": 300,
+        "required": true,
+        "span": 2
+      },
+      {
+        "name": "note",
+        "label": {
+          "fa": "توضیح",
+          "en": "Note"
+        },
+        "kind": "text",
+        "maxLength": 400,
+        "span": 2
+      }
+    ]
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "kind": "reference-data",
+  "key": "services-sample-menu-plans",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "برنامه‌ی غذایی نمونه (ساختگی)",
+    "en": "Sample menu plan (synthetic)"
+  },
+  "description": {
+    "fa": "برنامه‌ی غذایی نمونه (ساختگی)",
+    "en": "Sample menu plan (synthetic)"
+  },
+  "payload": {
+    "list": "services-sample-menu-plans",
+    "recordType": "services-menu-plan",
+    "owner": "application",
+    "sample": true,
+    "rows": [
+      {
+        "key": "DEMO-MP-001",
+        "values": {
+          "menuDate": "2030-01-05",
+          "mealId": "LUNCH",
+          "menu": "MENU-A",
+          "approvalId": "APPROVED",
+          "preparedBy": "demo.user"
+        }
+      },
+      {
+        "key": "DEMO-MP-002",
+        "values": {
+          "menuDate": "2030-01-05",
+          "mealId": "DINNER",
+          "menu": "MENU-B",
+          "approvalId": "NEEDS_CHANGE",
+          "preparedBy": "demo.user"
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,104 @@
+{
+  "kind": "page",
+  "key": "services-menu-plan",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "برنامه‌ی غذایی",
+    "en": "Menu plan"
+  },
+  "description": {
+    "fa": "برنامه‌ی غذایی",
+    "en": "Menu plan"
+  },
+  "payload": {
+    "layout": "list-page",
+    "route": "services-menu-plan",
+    "template": "entity-list",
+    "args": {
+      "id": "services-menu-plan",
+      "url": "/d/services-menu-plan-grid",
+      "idField": "id",
+      "viewsKey": "services-menu-plan",
+      "columns": [
+        {
+          "key": "menuDate",
+          "header": {
+            "fa": "تاریخ",
+            "en": "Date"
+          },
+          "width": 120,
+          "type": "date"
+        },
+        {
+          "key": "mealName",
+          "header": {
+            "fa": "وعده",
+            "en": "Meal"
+          },
+          "width": 110
+        },
+        {
+          "key": "menu",
+          "header": {
+            "fa": "منو",
+            "en": "Menu"
+          },
+          "width": 300
+        },
+        {
+          "key": "approvalName",
+          "header": {
+            "fa": "تأیید",
+            "en": "Approval"
+          },
+          "width": 130
+        },
+        {
+          "key": "note",
+          "header": {
+            "fa": "توضیح",
+            "en": "Note"
+          },
+          "width": 200
+        },
+        {
+          "key": "_actions",
+          "header": {
+            "fa": "عملیات",
+            "en": "Actions"
+          },
+          "type": "actions",
+          "width": 220,
+          "sortable": false,
+          "filterable": false,
+          "actions": [
+            {
+              "key": "approve",
+              "label": {
+                "fa": "تأیید یا درخواست اصلاح",
+                "en": "Approve or ask for a change"
+              },
+              "url": "/f/services-menu-plan-approve/{id}",
+              "method": "get"
+            },
+            {
+              "key": "edit",
+              "label": {
+                "fa": "ویرایش",
+                "en": "Edit"
+              },
+              "url": "/f/services-menu-plan-edit/{id}",
+              "method": "get"
+            }
+          ]
+        }
+      ],
+      "newUrl": "/f/services-menu-plan-create",
+      "newLabel": {
+        "fa": "ردیف منوی جدید",
+        "en": "New menu row"
+      }
+    }
+  }
+}

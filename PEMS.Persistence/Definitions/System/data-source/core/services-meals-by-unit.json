@@ -1,0 +1,33 @@
+{
+  "kind": "data-source",
+  "key": "services-meals-by-unit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "وعده‌ها به تفکیک واحد",
+    "en": "Meals by unit"
+  },
+  "description": {
+    "fa": "وعده‌ها به تفکیک واحد",
+    "en": "Meals by unit"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record-aggregate",
+    "parameters": {
+      "recordType": "services-meal-count-line",
+      "groupBy": "unit",
+      "measures": [
+        {
+          "name": "days",
+          "fn": "count"
+        },
+        {
+          "name": "mealsTotal",
+          "fn": "sum",
+          "field": "mealsTotal"
+        }
+      ]
+    }
+  }
+}

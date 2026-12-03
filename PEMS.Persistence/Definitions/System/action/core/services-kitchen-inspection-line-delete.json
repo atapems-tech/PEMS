@@ -1,0 +1,31 @@
+{
+  "kind": "action",
+  "key": "services-kitchen-inspection-line-delete",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "حذف ردیف: مورد بازرسی",
+    "en": "Delete a row: Inspection item"
+  },
+  "description": {
+    "fa": "حذف ردیف: مورد بازرسی",
+    "en": "Delete a row: Inspection item"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.delete",
+    "parameters": {
+      "recordType": "services-kitchen-inspection-line"
+    },
+    "confirm": {
+      "fa": "این ردیف حذف شود؟",
+      "en": "Delete this row?"
+    },
+    "success": {
+      "fa": "ردیف حذف شد.",
+      "en": "Row deleted."
+    },
+    "redirect": "/p/services-kitchen-inspection",
+    "redirectBack": true
+  }
+}

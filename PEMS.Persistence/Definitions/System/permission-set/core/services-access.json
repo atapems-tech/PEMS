@@ -49,6 +49,13 @@
           "en": "Manage services and support"
         },
         "destructive": true
+      },
+      {
+        "name": "Services.Catering",
+        "title": {
+          "fa": "اداره‌ی تغذیه: منو، آمار غذا، بازرسی آشپزخانه",
+          "en": "Run catering: menu, meal count, kitchen inspection"
+        }
       }
     ],
     "roles": [
@@ -79,6 +86,20 @@
           "fa": "مسئول سفر",
           "en": "Travel officer"
         }
+      },
+      {
+        "name": "Services.CateringSupervisor",
+        "title": {
+          "fa": "ناظر رستوران",
+          "en": "Catering supervisor"
+        }
+      },
+      {
+        "name": "Services.NutritionOfficer",
+        "title": {
+          "fa": "کارشناس تغذیه و بهداشت",
+          "en": "Nutrition and hygiene officer"
+        }
       }
     ],
     "grants": [
@@ -88,7 +109,9 @@
           "Services.Manager",
           "Services.Analyst",
           "Services.VehicleOfficer",
-          "Services.TravelOfficer"
+          "Services.TravelOfficer",
+          "Services.CateringSupervisor",
+          "Services.NutritionOfficer"
         ]
       },
       {
@@ -97,7 +120,9 @@
           "Services.Manager",
           "Services.Analyst",
           "Services.VehicleOfficer",
-          "Services.TravelOfficer"
+          "Services.TravelOfficer",
+          "Services.CateringSupervisor",
+          "Services.NutritionOfficer"
         ]
       },
       {
@@ -118,6 +143,14 @@
         "permission": "Services.Manage",
         "roles": [
           "Services.Manager"
+        ]
+      },
+      {
+        "permission": "Services.Catering",
+        "roles": [
+          "Services.Manager",
+          "Services.CateringSupervisor",
+          "Services.NutritionOfficer"
         ]
       }
     ]

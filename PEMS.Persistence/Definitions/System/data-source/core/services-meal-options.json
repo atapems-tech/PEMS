@@ -1,0 +1,22 @@
+{
+  "kind": "data-source",
+  "key": "services-meal-options",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "وعده‌ها (گزینه‌ها)",
+    "en": "Meals (choices)"
+  },
+  "description": {
+    "fa": "وعده‌ها (گزینه‌ها)",
+    "en": "Meals (choices)"
+  },
+  "payload": {
+    "kind": "provider",
+    "provider": "record-options",
+    "parameters": {
+      "recordType": "services-meal",
+      "label": "title"
+    }
+  }
+}

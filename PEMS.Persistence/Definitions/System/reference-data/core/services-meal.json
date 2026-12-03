@@ -1,0 +1,57 @@
+{
+  "kind": "reference-data",
+  "key": "services-meal",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "وعده‌ها",
+    "en": "Meals"
+  },
+  "description": {
+    "fa": "وعده‌ها",
+    "en": "Meals"
+  },
+  "payload": {
+    "list": "services-meal",
+    "recordType": "services-meal",
+    "owner": "platform",
+    "rows": [
+      {
+        "key": "BREAKFAST",
+        "values": {
+          "code": "BREAKFAST",
+          "title": "Breakfast",
+          "titleFa": "صبحانه",
+          "displayOrder": 10
+        }
+      },
+      {
+        "key": "LUNCH",
+        "values": {
+          "code": "LUNCH",
+          "title": "Lunch",
+          "titleFa": "ناهار",
+          "displayOrder": 20
+        }
+      },
+      {
+        "key": "DINNER",
+        "values": {
+          "code": "DINNER",
+          "title": "Dinner",
+          "titleFa": "شام",
+          "displayOrder": 30
+        }
+      },
+      {
+        "key": "NIGHT",
+        "values": {
+          "code": "NIGHT",
+          "title": "Night meal",
+          "titleFa": "وعده‌ی شب",
+          "displayOrder": 40
+        }
+      }
+    ]
+  }
+}

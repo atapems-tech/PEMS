@@ -1,0 +1,71 @@
+{
+  "kind": "form",
+  "key": "services-menu-plan-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ردیف منوی جدید",
+    "en": "New menu row"
+  },
+  "description": {
+    "fa": "ردیف منوی جدید",
+    "en": "New menu row"
+  },
+  "payload": {
+    "id": "services-menu-plan-create",
+    "openIn": "dialog",
+    "title": {
+      "fa": "ردیف منوی جدید",
+      "en": "New menu row"
+    },
+    "submitLabel": {
+      "fa": "ثبت",
+      "en": "Submit"
+    },
+    "actionKey": "services-menu-plan-create",
+    "columns": 2,
+    "warnOnLeave": true,
+    "fields": [
+      {
+        "name": "menuDate",
+        "label": {
+          "fa": "تاریخ",
+          "en": "Date"
+        },
+        "kind": "date",
+        "required": true
+      },
+      {
+        "name": "mealId",
+        "label": {
+          "fa": "وعده",
+          "en": "Meal"
+        },
+        "kind": "select",
+        "optionsFrom": "services-meal-options",
+        "required": true
+      },
+      {
+        "name": "menu",
+        "label": {
+          "fa": "منو",
+          "en": "Menu"
+        },
+        "kind": "text",
+        "maxLength": 300,
+        "required": true,
+        "span": 2
+      },
+      {
+        "name": "note",
+        "label": {
+          "fa": "توضیح",
+          "en": "Note"
+        },
+        "kind": "text",
+        "maxLength": 400,
+        "span": 2
+      }
+    ]
+  }
+}

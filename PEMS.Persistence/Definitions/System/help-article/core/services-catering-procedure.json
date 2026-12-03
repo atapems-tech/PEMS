@@ -1,0 +1,49 @@
+{
+  "kind": "help-article",
+  "key": "services-catering-procedure",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "روش اجرایی تغذیه",
+    "en": "Catering procedure"
+  },
+  "description": {
+    "fa": "روش اجرایی تغذیه",
+    "en": "Catering procedure"
+  },
+  "payload": {
+    "code": "SS-PROC-03",
+    "category": "services",
+    "categoryTitle": {
+      "fa": "خدمات و پشتیبانی",
+      "en": "Services and support"
+    },
+    "categoryIcon": "bi-briefcase",
+    "type": "Workflow",
+    "order": 3,
+    "roles": [
+      "Services.Manager",
+      "Services.CateringSupervisor",
+      "Services.NutritionOfficer"
+    ],
+    "title": {
+      "fa": "روش اجرایی تغذیه",
+      "en": "Catering procedure"
+    },
+    "summary": {
+      "fa": "برنامه‌ی غذایی، آمار روزانه‌ی غذا و بازرسی آشپزخانه: نقش‌ها، گام‌ها و سوابق.",
+      "en": "Menu plan, daily meal count and kitchen inspection: who does what, steps and records."
+    },
+    "body": {
+      "fa": "<h2>هدف</h2><p>برنامه‌ریزی، آمار، نظارت و ارزیابی تغذیه تا کارکنان سایت و اسکان غذای سالم و متنوع دریافت کنند.</p><h2>نقش‌ها</h2><ul><li>مدیر خدمات: تأیید منو و تصمیم درباره‌ی عدم انطباق پیمانکار.</li><li>کارشناس تغذیه و بهداشت: تهیه‌ی منو و بازرسی.</li><li>ناظر رستوران: ثبت آمار روزانه‌ی غذا و نظارت بر سالن.</li></ul><h2>گام‌ها</h2><ol><li>ردیف‌های منو را بر اساس تاریخ و وعده ثبت کنید؛ مدیر خدمات هر ردیف را تأیید می‌کند یا اصلاح می‌خواهد.</li><li>آمار روز را باز کنید و برای هر واحد یک ردیف با وعده‌های سایت و اسکان اضافه کنید؛ جمع‌ها محاسبه می‌شوند.</li><li>آشپزخانه و سالن را در هر وعده بازرسی کنید: برای هر مورد چک‌لیست یک ردیف با منطبق یا نامنطبق اضافه کنید.</li><li>عدم انطباق پیمانکار از مسیر بازرسی تأمین‌کننده در فرآیند تأمین پیگیری می‌شود.</li><li>گزارش ماهانه میانگین وعده در روز، وعده‌ها به تفکیک واحد و درصد انطباق بازرسی را نشان می‌دهد.</li></ol>",
+      "en": "<h2>Purpose</h2><p>Plan, count, supervise and evaluate catering so staff on site and in accommodation receive healthy, varied meals.</p><h2>Roles</h2><ul><li>Services manager: approves the menu and decides on caterer nonconformities.</li><li>Nutrition and hygiene officer: prepares the menu and inspects.</li><li>Catering supervisor: records the daily meal count and supervises the dining hall.</li></ul><h2>Steps</h2><ol><li>Enter the menu rows by date and meal; the services manager approves each row or asks for a change.</li><li>Open the day's meal count and add one row per unit with its meals on site and in accommodation; totals are worked out.</li><li>Inspect the kitchen and dining hall at each meal: add one row per checklist item with conform or nonconform.</li><li>A caterer nonconformity is followed up through the supplier inspection of the procurement process.</li><li>The monthly report shows meals per day, meals by unit and inspection conformity.</li></ol>"
+    },
+    "keywords": {
+      "fa": "تغذیه، غذا، منو، آشپزخانه، بازرسی",
+      "en": "catering, meal, menu, kitchen, inspection"
+    },
+    "related": [
+      "SS-PROC-02"
+    ]
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "kind": "data-source",
+  "key": "services-conformity-options",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "نتیجه‌ی بازرسی (گزینه‌ها)",
+    "en": "Inspection results (choices)"
+  },
+  "description": {
+    "fa": "نتیجه‌ی بازرسی (گزینه‌ها)",
+    "en": "Inspection results (choices)"
+  },
+  "payload": {
+    "kind": "provider",
+    "provider": "record-options",
+    "parameters": {
+      "recordType": "services-conformity",
+      "label": "title"
+    }
+  }
+}

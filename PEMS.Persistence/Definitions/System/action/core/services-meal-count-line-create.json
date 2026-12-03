@@ -1,0 +1,44 @@
+{
+  "kind": "action",
+  "key": "services-meal-count-line-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "افزودن ردیف: آمار غذای واحد",
+    "en": "Add a row: Meal count of a unit"
+  },
+  "description": {
+    "fa": "افزودن ردیف: آمار غذای واحد",
+    "en": "Add a row: Meal count of a unit"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.create",
+    "parameters": {
+      "recordType": "services-meal-count-line",
+      "map": {
+        "countId": "countId",
+        "unit": "unit",
+        "headcount": "headcount",
+        "siteBreakfast": "siteBreakfast",
+        "siteLunch": "siteLunch",
+        "siteDinner": "siteDinner",
+        "siteNight": "siteNight",
+        "accBreakfast": "accBreakfast",
+        "accLunch": "accLunch",
+        "accDinner": "accDinner",
+        "note": "note"
+      },
+      "required": [
+        "countId",
+        "unit"
+      ]
+    },
+    "success": {
+      "fa": "ردیف اضافه شد.",
+      "en": "Row added."
+    },
+    "redirect": "/p/services-meal-count",
+    "redirectBack": true
+  }
+}

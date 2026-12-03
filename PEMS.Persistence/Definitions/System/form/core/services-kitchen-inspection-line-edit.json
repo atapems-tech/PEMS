@@ -1,0 +1,61 @@
+{
+  "kind": "form",
+  "key": "services-kitchen-inspection-line-edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ویرایش ردیف: مورد بازرسی",
+    "en": "Edit a row: Inspection item"
+  },
+  "description": {
+    "fa": "ویرایش ردیف: مورد بازرسی",
+    "en": "Edit a row: Inspection item"
+  },
+  "payload": {
+    "id": "services-kitchen-inspection-line-edit",
+    "openIn": "dialog",
+    "title": {
+      "fa": "ویرایش ردیف: مورد بازرسی",
+      "en": "Edit a row: Inspection item"
+    },
+    "submitLabel": {
+      "fa": "ذخیره",
+      "en": "Save"
+    },
+    "actionKey": "services-kitchen-inspection-line-edit",
+    "columns": 2,
+    "warnOnLeave": true,
+    "fields": [
+      {
+        "name": "itemId",
+        "label": {
+          "fa": "مورد",
+          "en": "Item"
+        },
+        "kind": "select",
+        "optionsFrom": "services-kitchen-item-options",
+        "required": true
+      },
+      {
+        "name": "resultId",
+        "label": {
+          "fa": "نتیجه",
+          "en": "Result"
+        },
+        "kind": "select",
+        "optionsFrom": "services-conformity-options",
+        "required": true
+      },
+      {
+        "name": "note",
+        "label": {
+          "fa": "توضیح",
+          "en": "Note"
+        },
+        "kind": "text",
+        "maxLength": 400,
+        "span": 2
+      }
+    ]
+  }
+}

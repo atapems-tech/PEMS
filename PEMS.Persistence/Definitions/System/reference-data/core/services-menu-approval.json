@@ -1,0 +1,48 @@
+{
+  "kind": "reference-data",
+  "key": "services-menu-approval",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "تأیید منو",
+    "en": "Menu approval"
+  },
+  "description": {
+    "fa": "تأیید منو",
+    "en": "Menu approval"
+  },
+  "payload": {
+    "list": "services-menu-approval",
+    "recordType": "services-menu-approval",
+    "owner": "platform",
+    "rows": [
+      {
+        "key": "PENDING",
+        "values": {
+          "code": "PENDING",
+          "title": "Pending",
+          "titleFa": "در انتظار",
+          "displayOrder": 10
+        }
+      },
+      {
+        "key": "APPROVED",
+        "values": {
+          "code": "APPROVED",
+          "title": "Approved",
+          "titleFa": "تأیید",
+          "displayOrder": 20
+        }
+      },
+      {
+        "key": "NEEDS_CHANGE",
+        "values": {
+          "code": "NEEDS_CHANGE",
+          "title": "Needs change",
+          "titleFa": "نیاز به اصلاح",
+          "displayOrder": 30
+        }
+      }
+    ]
+  }
+}

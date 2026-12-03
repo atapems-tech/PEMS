@@ -1,0 +1,47 @@
+{
+  "kind": "reference-data",
+  "key": "services-sample-kitchen-inspection-2-rows",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "موارد بازرسی نمونه (ساختگی)",
+    "en": "Sample inspection items (synthetic)"
+  },
+  "description": {
+    "fa": "موارد بازرسی نمونه (ساختگی)",
+    "en": "Sample inspection items (synthetic)"
+  },
+  "payload": {
+    "list": "services-sample-kitchen-inspection-2-rows",
+    "recordType": "services-kitchen-inspection-line",
+    "owner": "application",
+    "sample": true,
+    "rows": [
+      {
+        "key": "DEMO-KIL-001",
+        "values": {
+          "inspectionId": "DEMO-KI-001",
+          "itemId": "STAFF_HYGIENE",
+          "resultId": "CONFORM"
+        }
+      },
+      {
+        "key": "DEMO-KIL-002",
+        "values": {
+          "inspectionId": "DEMO-KI-001",
+          "itemId": "SERVING_TEMP",
+          "resultId": "NONCONFORM",
+          "note": "T-LOW"
+        }
+      },
+      {
+        "key": "DEMO-KIL-003",
+        "values": {
+          "inspectionId": "DEMO-KI-001",
+          "itemId": "WASTE",
+          "resultId": "CONFORM"
+        }
+      }
+    ]
+  }
+}

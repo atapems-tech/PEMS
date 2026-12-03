@@ -1,0 +1,50 @@
+{
+  "kind": "form",
+  "key": "services-meal-count-edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ویرایش: آمار روزانه‌ی غذا",
+    "en": "Edit: Daily meal count"
+  },
+  "description": {
+    "fa": "ویرایش: آمار روزانه‌ی غذا",
+    "en": "Edit: Daily meal count"
+  },
+  "payload": {
+    "id": "services-meal-count-edit",
+    "openIn": "dialog",
+    "title": {
+      "fa": "ویرایش: آمار روزانه‌ی غذا",
+      "en": "Edit: Daily meal count"
+    },
+    "submitLabel": {
+      "fa": "ذخیره",
+      "en": "Save"
+    },
+    "actionKey": "services-meal-count-edit",
+    "columns": 2,
+    "warnOnLeave": true,
+    "fields": [
+      {
+        "name": "countDate",
+        "label": {
+          "fa": "تاریخ",
+          "en": "Date"
+        },
+        "kind": "date",
+        "required": true
+      },
+      {
+        "name": "note",
+        "label": {
+          "fa": "توضیح",
+          "en": "Note"
+        },
+        "kind": "text",
+        "maxLength": 400,
+        "span": 2
+      }
+    ]
+  }
+}

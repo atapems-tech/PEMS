@@ -1,0 +1,34 @@
+{
+  "kind": "action",
+  "key": "services-menu-plan-approve",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "تأیید ردیف منو",
+    "en": "Approve a menu row"
+  },
+  "description": {
+    "fa": "تأیید ردیف منو",
+    "en": "Approve a menu row"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.update",
+    "permission": "Services.Manage",
+    "parameters": {
+      "recordType": "services-menu-plan",
+      "map": {
+        "approvalId": "approvalId",
+        "note": "note"
+      },
+      "required": [
+        "approvalId"
+      ]
+    },
+    "success": {
+      "fa": "ذخیره شد.",
+      "en": "Saved."
+    },
+    "redirect": "/p/services-menu-plan"
+  }
+}

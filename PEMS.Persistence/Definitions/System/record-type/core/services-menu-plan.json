@@ -1,0 +1,81 @@
+{
+  "kind": "record-type",
+  "key": "services-menu-plan",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "برنامه‌ی غذایی",
+    "en": "Menu plan"
+  },
+  "description": {
+    "fa": "برنامه‌ی غذایی",
+    "en": "Menu plan"
+  },
+  "payload": {
+    "titleField": "menu",
+    "fields": [
+      {
+        "name": "menuDate",
+        "title": {
+          "fa": "تاریخ",
+          "en": "Date"
+        },
+        "type": "date",
+        "required": true
+      },
+      {
+        "name": "mealId",
+        "title": {
+          "fa": "وعده",
+          "en": "Meal"
+        },
+        "type": "lookup",
+        "target": "services-meal",
+        "required": true
+      },
+      {
+        "name": "menu",
+        "title": {
+          "fa": "منو",
+          "en": "Menu"
+        },
+        "type": "text",
+        "maxLength": 300,
+        "required": true
+      },
+      {
+        "name": "approvalId",
+        "title": {
+          "fa": "تأیید",
+          "en": "Approval"
+        },
+        "type": "lookup",
+        "target": "services-menu-approval"
+      },
+      {
+        "name": "note",
+        "title": {
+          "fa": "توضیح",
+          "en": "Note"
+        },
+        "type": "text",
+        "maxLength": 400
+      },
+      {
+        "name": "preparedBy",
+        "title": {
+          "fa": "تهیه‌کننده",
+          "en": "Prepared by"
+        },
+        "type": "user",
+        "default": "$user"
+      }
+    ],
+    "permissions": {
+      "read": "Services.View",
+      "create": "Services.Catering",
+      "edit": "Services.Catering",
+      "delete": "Services.Manage"
+    }
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "kind": "action",
+  "key": "services-menu-plan-edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ویرایش: برنامه‌ی غذایی",
+    "en": "Edit: Menu plan"
+  },
+  "description": {
+    "fa": "ویرایش: برنامه‌ی غذایی",
+    "en": "Edit: Menu plan"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.update",
+    "parameters": {
+      "recordType": "services-menu-plan",
+      "map": {
+        "menuDate": "menuDate",
+        "mealId": "mealId",
+        "menu": "menu",
+        "note": "note"
+      },
+      "required": [
+        "menuDate",
+        "mealId",
+        "menu"
+      ]
+    },
+    "success": {
+      "fa": "ذخیره شد.",
+      "en": "Saved."
+    },
+    "redirect": "/p/services-menu-plan"
+  }
+}
