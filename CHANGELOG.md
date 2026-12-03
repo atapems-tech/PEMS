@@ -3,6 +3,12 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-03 - SCRUM-927: maintenance calendar Day, Week and Month
+
+### Changed
+
+- The maintenance calendar has Day, Week and Month links again, as at the baseline. The calendar shows the span of the address (`?span=day|week`); the default is the month. Day by day (the timeline) stays.
+
 ## 2026-12-03 - SCRUM-942, SCRUM-943: badge tones by value and kpi tile format
 
 ### Added
