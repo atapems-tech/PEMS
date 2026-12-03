@@ -5,12 +5,15 @@
 //  - SCRUM-845: a form with data-pems-autosave="{submit key}" is posted in the background every data-pems-autosave-seconds while it has unsaved
 //    changes (files are not sent, so a chosen file keeps the form unsaved and the leave warning on until the user saves; data-pems-autosave-flag names a field set to "true" for that post). The answer's hidden values (a new record id,
 //    a row version) and its address replace the page's, so the next save or submit continues the same record. Texts are inputs on the form.
+//  - SCRUM-893 (TB-05b): with data-pems-autosave-change the form is also saved 600 ms after each change (the baseline permission matrix saved each tick at once);
+//    a change made during a save is saved right after it.
 //  - SCRUM-845 (F-g): a field with data-pems-reload (a template picker) opens the form again with its value in the address (?name=value); the form's
 //    load and pre-fill read it. A form that had no other change leaves without the leave warning; one with changes gets the browser's own question.
 (function () {
     'use strict';
 
     var guards = [];
+    var CHANGE_DELAY_MS = 600;
     var listening = false;
 
     function guard(isDirty) {
@@ -49,6 +52,9 @@
         var status = form.querySelector('[data-pems-autosave-status]');
         var state = stateOf(form);
         var waitingSubmitter = null;
+        var onChange = form.hasAttribute('data-pems-autosave-change');
+        var changeTimer = null;
+        function soon() { clearTimeout(changeTimer); changeTimer = setTimeout(save, CHANGE_DELAY_MS); }
 
         function show(text) { if (status) status.textContent = text || ''; }
 
@@ -101,7 +107,9 @@
                         // a submit pressed during a background save goes on with the answer's id and version
                         var s = waitingSubmitter; waitingSubmitter = null;
                         if (form.requestSubmit) form.requestSubmit(s || undefined); else form.submit();
+                        return;
                     }
+                    if (onChange && state.changes !== at) soon();   // SCRUM-893: changed again while saving
                 });
         }
 
@@ -110,6 +118,7 @@
             state.saved = state.changes;
         });
         setInterval(save, seconds * 1000);
+        if (onChange) { form.addEventListener('change', soon); form.addEventListener('rte-change', soon); }
     }
 
     function init(scope) {

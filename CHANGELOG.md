@@ -3,6 +3,12 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-03 - SCRUM-893: a form that saves each change
+
+### Added
+
+- `autoSave.onChange: true` also saves a form shortly after each change, not only every `seconds` (the baseline permission matrix saved each tick at once); a change made during a save is saved right after it. Without it a form saves as before.
+
 ## 2026-12-03 - SCRUM-947: a suggestion and a check under a field
 
 ### Added
