@@ -386,7 +386,12 @@
               "fa": "انطباق PM (%)"
             },
             "icon": "bi-calendar-check",
-            "iconClass": "bg-icon-green"
+            "iconClass": "bg-icon-green",
+            "format": "percent",
+            "emptyText": {
+              "en": "No data for this period",
+              "fa": "برای این بازه داده‌ای نیست"
+            }
           },
           "bindings": {
             "record": {
@@ -452,7 +457,12 @@
               "fa": "نرخ تکمیل (%)"
             },
             "icon": "bi-check-circle",
-            "iconClass": "bg-icon-green"
+            "iconClass": "bg-icon-green",
+            "format": "percent",
+            "emptyText": {
+              "en": "No data for this period",
+              "fa": "برای این بازه داده‌ای نیست"
+            }
           },
           "bindings": {
             "record": {
@@ -666,7 +676,12 @@
               "fa": "میانگین دسترس‌پذیری (%)"
             },
             "icon": "bi-graph-up-arrow",
-            "iconClass": "bg-icon-green"
+            "iconClass": "bg-icon-green",
+            "format": "percent",
+            "emptyText": {
+              "en": "No data for this period",
+              "fa": "برای این بازه داده‌ای نیست"
+            }
           },
           "bindings": {
             "record": {
