@@ -342,7 +342,37 @@ public static class FormEngine
             }
             if (f.Min is { } lo && f.Max is { } hi && lo > hi) errors.Add(new(at + "/min", "range", "Def_Err_Range", "min is larger than max."));
             if (f.ItemRows is { } itemRows) ItemRows(f, itemRows, at + "/itemRows");
+            if (f.Suggest is { } suggest) Suggest(f, suggest, at + "/suggest");
+            if (f.Check is { } check) Check(f, check, at + "/check");
             if (f.Reload && (f.Kind != FieldKind.Select || !string.IsNullOrEmpty(f.DependsOn) || f.Hidden)) errors.Add(new(at + "/reload", "field-not-allowed", "Def_Err_Type", "reload belongs to a shown select field without dependsOn."));
+        }
+        // SCRUM-947: the source of a suggestion or a check is a data source of this host whose placeholders are {value} and fields of the form
+        void WatchSource(string? source, string at)
+        {
+            if (!PanelSource.IsMatch(source ?? "")) { errors.Add(new(at, "pattern", "Def_Err_Pattern", "A suggestion or check reads a data source of this host: /d/{key} with its query; {value} takes the field's value, {name} another field.")); return; }
+            foreach (Match m in Placeholder.Matches(source!))
+                if (m.Groups[1].Value != "value" && !names.Contains(m.Groups[1].Value)) errors.Add(new(at, "unknown-field", "Def_Err_UnknownField", $"The source names '{{{m.Groups[1].Value}}}', which is not a field of the form."));
+        }
+        void Suggest(FieldDescriptor f, FieldSuggest suggest, string at)
+        {
+            if (f.Kind != FieldKind.Text || f.Hidden) errors.Add(new(at, "field-not-allowed", "Def_Err_Type", "suggest belongs to a shown text field."));
+            WatchSource(suggest.Source, at + "/source");
+            if (suggest.Fill is not { Count: > 0 }) errors.Add(new(at + "/fill", "required", "Def_Err_Required", "suggest fills at least one field."));
+            foreach (var (target, itemValue) in suggest.Fill ?? new Dictionary<string, string>())
+                if (!names.Contains(target) || target == f.Name || !ItemName.IsMatch(itemValue ?? "")) errors.Add(new(at + "/fill", "unknown-field", "Def_Err_UnknownField", $"fill maps another field of the form ('{target}') to a value of the item."));
+            if (suggest.LabelField is not null && !ItemName.IsMatch(suggest.LabelField)) errors.Add(new(at + "/labelField", "pattern", "Def_Err_Pattern", "labelField names a value of an item (letters and digits)."));
+            Text(suggest.Ambiguous, at + "/ambiguous");
+        }
+        void Check(FieldDescriptor f, FieldCheck check, string at)
+        {
+            if (f.Hidden || f.Kind is not (FieldKind.Text or FieldKind.Number or FieldKind.Money or FieldKind.Date or FieldKind.Time or FieldKind.DateTime or FieldKind.Select)) errors.Add(new(at, "field-not-allowed", "Def_Err_Type", "check belongs to a shown text, number, date or select field."));
+            WatchSource(check.Source, at + "/source");
+            foreach (var (column, j) in (check.Columns ?? []).Select((x, j) => (x, j)))
+                if (!ItemName.IsMatch(column ?? "")) errors.Add(new($"{at}/columns/{j}", "pattern", "Def_Err_Pattern", "A column names a value of an item (letters and digits)."));
+            if (check.ToneField is not null && !ItemName.IsMatch(check.ToneField)) errors.Add(new(at + "/toneField", "pattern", "Def_Err_Pattern", "toneField names a value of an item (letters and digits)."));
+            if (check.Tones is not null && (check.ToneField is null || check.Tones.Values.Any(t => t is not ("success" or "danger" or "warning" or "info"))))
+                errors.Add(new(at + "/tones", "pattern", "Def_Err_Pattern", "tones map values of toneField to success, danger, warning or info."));
+            Text(check.Found, at + "/found"); Text(check.Empty, at + "/empty");
         }
         // SCRUM-996: the columns of an item-rows textarea
         void ItemRows(FieldDescriptor f, FieldItemRows rows, string at)
