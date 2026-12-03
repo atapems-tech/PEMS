@@ -14,92 +14,165 @@
   "payload": {
     "layout": "list-page",
     "route": "organization-chart",
-    "template": "entity-list",
-    "args": {
-      "id": "organization-chart",
-      "url": "/d/organization-chart-rows",
-      "idField": "id",
-      "columns": [
+    "regions": {
+      "content": [
         {
-          "key": "positionCode",
-          "header": {
-            "en": "Code",
-            "fa": "کد"
+          "id": "chart",
+          "component": "org-chart",
+          "options": {
+            "id": "organizationPositionChart",
+            "backUrl": "/p/organization-positions",
+            "rows": {
+              "url": "/d/organization-chart-rows",
+              "id": "id",
+              "parent": "parentId",
+              "title": "positionTitle",
+              "subtitle": "employeeName",
+              "badge": "lifecycle",
+              "kind": {
+                "en": "Position",
+                "fa": "سمت"
+              }
+            },
+            "texts": {
+              "chartLabel": {
+                "en": "Organization position chart",
+                "fa": "نمودار سمت‌های سازمان"
+              },
+              "empty": {
+                "en": "No positions have been defined yet.",
+                "fa": "هنوز سمتی تعریف نشده است."
+              },
+              "back": {
+                "en": "Back to the positions",
+                "fa": "بازگشت به سمت‌ها"
+              },
+              "loading": {
+                "en": "Loading the position chart...",
+                "fa": "در حال بارگذاری نمودار سمت‌ها..."
+              },
+              "error": {
+                "en": "Loading the position chart failed. Try again.",
+                "fa": "بارگذاری نمودار سمت‌ها با خطا مواجه شد. دوباره تلاش کنید."
+              },
+              "viewDetails": {
+                "en": "Open the positions",
+                "fa": "باز کردن سمت‌ها"
+              },
+              "group": {
+                "en": "Organization",
+                "fa": "سازمان"
+              }
+            }
           },
-          "width": 110
+          "tab": {
+            "key": "chart",
+            "label": {
+              "en": "Chart",
+              "fa": "نمودار"
+            },
+            "icon": "bi-diagram-3"
+          }
         },
         {
-          "key": "positionTitle",
-          "header": {
-            "en": "Position",
-            "fa": "سمت"
+          "id": "list",
+          "component": "def:entity-list",
+          "options": {
+            "id": "organization-chart",
+            "url": "/d/organization-chart-rows",
+            "idField": "id",
+            "columns": [
+              {
+                "key": "positionCode",
+                "header": {
+                  "en": "Code",
+                  "fa": "کد"
+                },
+                "width": 110
+              },
+              {
+                "key": "positionTitle",
+                "header": {
+                  "en": "Position",
+                  "fa": "سمت"
+                },
+                "width": 260
+              },
+              {
+                "key": "parentId",
+                "header": {
+                  "en": "Parent node",
+                  "fa": "گره مافوق"
+                },
+                "width": 160
+              },
+              {
+                "key": "employeeName",
+                "header": {
+                  "en": "Holder",
+                  "fa": "دارنده"
+                },
+                "width": 220
+              },
+              {
+                "key": "departmentName",
+                "header": {
+                  "en": "Department",
+                  "fa": "دپارتمان"
+                },
+                "width": 180
+              },
+              {
+                "key": "teamName",
+                "header": {
+                  "en": "Team",
+                  "fa": "تیم"
+                },
+                "width": 140
+              },
+              {
+                "key": "lifecycle",
+                "header": {
+                  "en": "State",
+                  "fa": "وضعیت"
+                },
+                "width": 110
+              },
+              {
+                "key": "childCount",
+                "header": {
+                  "en": "Children",
+                  "fa": "زیرمجموعه"
+                },
+                "width": 100,
+                "type": "number"
+              },
+              {
+                "key": "assignmentFrom",
+                "header": {
+                  "en": "From",
+                  "fa": "از"
+                },
+                "width": 120
+              },
+              {
+                "key": "assignmentTo",
+                "header": {
+                  "en": "To",
+                  "fa": "تا"
+                },
+                "width": 120
+              }
+            ]
           },
-          "width": 260
-        },
-        {
-          "key": "parentId",
-          "header": {
-            "en": "Parent node",
-            "fa": "گره مافوق"
-          },
-          "width": 160
-        },
-        {
-          "key": "employeeName",
-          "header": {
-            "en": "Holder",
-            "fa": "دارنده"
-          },
-          "width": 220
-        },
-        {
-          "key": "departmentName",
-          "header": {
-            "en": "Department",
-            "fa": "دپارتمان"
-          },
-          "width": 180
-        },
-        {
-          "key": "teamName",
-          "header": {
-            "en": "Team",
-            "fa": "تیم"
-          },
-          "width": 140
-        },
-        {
-          "key": "lifecycle",
-          "header": {
-            "en": "State",
-            "fa": "وضعیت"
-          },
-          "width": 110
-        },
-        {
-          "key": "childCount",
-          "header": {
-            "en": "Children",
-            "fa": "زیرمجموعه"
-          },
-          "width": 100,
-          "type": "number"
-        },
-        {
-          "key": "assignmentFrom",
-          "header": {
-            "en": "From",
-            "fa": "از"
-          },
-          "width": 120
-        },
-        {
-          "key": "assignmentTo",
-          "header": {
-            "en": "To",
-            "fa": "تا"
-          },
-          "width": 120
+          "tab": {
+            "key": "rows",
+            "label": {
+              "en": "Rows",
+              "fa": "ردیف‌ها"
+            },
+            "icon": "bi-list-ul"
+          }
         }
       ]
     }
