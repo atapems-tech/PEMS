@@ -1,0 +1,53 @@
+{
+  "kind": "data-source",
+  "key": "corp-strategy-swot-w",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "عوامل SWOT: نقاط ضعف",
+    "en": "SWOT factors: Weaknesses"
+  },
+  "description": {
+    "fa": "عوامل فعال از نوع نقاط ضعف",
+    "en": "Active factors of type weaknesses"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "corp-strategy-factor",
+      "fields": [
+        "code",
+        "swotType",
+        "perspective",
+        "title",
+        "titleFa",
+        "source",
+        "evidence",
+        "evidenceFa",
+        "confirmations",
+        "rating",
+        "isActive"
+      ],
+      "search": [
+        "code",
+        "title",
+        "titleFa"
+      ],
+      "sort": [
+        "code"
+      ],
+      "where": {
+        "isActive": true,
+        "swotType": "W"
+      },
+      "lookups": [
+        {
+          "name": "perspectiveName",
+          "field": "perspective",
+          "label": "title"
+        }
+      ]
+    }
+  }
+}

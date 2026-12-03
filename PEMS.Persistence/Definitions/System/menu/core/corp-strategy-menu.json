@@ -145,6 +145,18 @@
         "rule": "Perm:CorpStrategy.View"
       },
       {
+        "key": "corp-strategy-swot-link",
+        "parent": "corp-strategy",
+        "kind": "link",
+        "order": 25,
+        "title": {
+          "fa": "ماتریس SWOT",
+          "en": "SWOT matrix"
+        },
+        "page": "corp-strategy-swot",
+        "rule": "Perm:CorpStrategy.View"
+      },
+      {
         "key": "corp-strategy-scorecard",
         "parent": "corp-strategy",
         "kind": "subheading",
