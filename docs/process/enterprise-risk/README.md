@@ -66,6 +66,7 @@ All files are `PEMS.Persistence/Definitions/System/{kind}/core/erm-*.json` (appK
 | Indicators (on the shared bank) | `reference-data/risk-indicators`: ERM-01..07 as `indicators-indicator` rows, no targets (the key sorts after the `indicators-*` option lists it names); `erm-kri.indicatorId` links a KRI to a bank indicator |
 | Exports | `erm-entry-export`, `erm-action-export`: xlsx of the register and the treatment actions for the monthly report, buttons on the dashboard |
 | Heat maps | `erm-matrix` (risks) and `erm-matrix-opportunity`: count and share per severity and probability (SCRUM-1009); on `erm-dashboard` as `def:entity-matrix` heat maps (SCRUM-1008), bands by severity x probability (10 and above danger, 6 to 9 warning), a cell opens the register filtered by it |
+| Row access (SCRUM-1005) | `erm-entry.rowAccess`: SystemAdmin and the risk manager, risk expert, committee and auditor roles see every risk; a risk owner sees only own risks (`owner` = the user); any other role sees none. It also applies to lookups, options and dashboard reads of the register |
 | Pickers (SCRUM-1006) | every person field is a select from `erm-user-options` (`user-options`); `erm-unit.departmentId` links a risk unit to the platform Department (`entity:Department`, options `erm-department-options`; the name shows only to users who may read departments) |
 | Menu, Help | `erm-menu` (also links Maturity assessment, Maturity criteria, Indicators); `erm-procedure-01..07` |
 | Demo rows | `erm-sample-*` (`sample: true`), synthetic |
