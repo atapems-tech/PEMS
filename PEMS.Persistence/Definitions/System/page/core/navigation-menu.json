@@ -14,168 +14,192 @@
   "payload": {
     "layout": "list-page",
     "route": "navigation-menu",
-    "template": "entity-list",
-    "args": {
-      "id": "navigation-menu",
-      "url": "/d/navigation-menu-rows",
-      "idField": "key",
-      "columns": [
+    "regions": {
+      "content": [
         {
-          "key": "title",
-          "header": {
-            "en": "Title",
-            "fa": "عنوان"
-          },
-          "width": 320,
-          "sortable": false,
-          "filterable": false
+          "id": "rule-note",
+          "component": "content-blocks",
+          "options": {
+            "id": "nav-rule-note",
+            "blocks": [
+              {
+                "type": "alert",
+                "tone": "info",
+                "text": {
+                  "en": "The visibility rule of built-in items comes from the code and matches the permission the target page enforces. Hiding an item does not remove access to the page.",
+                  "fa": "قاعده‌ی نمایش آیتم‌های سیستمی از کد می‌آید و همان مجوزی است که صفحه‌ی مقصد اعمال می‌کند. پنهان کردن یک آیتم، دسترسی به صفحه را حذف نمی‌کند."
+                }
+              }
+            ]
+          }
         },
         {
-          "key": "kind",
-          "header": {
-            "en": "Kind",
-            "fa": "نوع"
-          },
-          "width": 120,
-          "sortable": false,
-          "filterable": false
-        },
-        {
-          "key": "route",
-          "header": {
-            "en": "Route",
-            "fa": "مسیر"
-          },
-          "width": 260,
-          "sortable": false,
-          "filterable": false
-        },
-        {
-          "key": "visibilityRule",
-          "header": {
-            "en": "Visibility rule",
-            "fa": "قاعده‌ی نمایش"
-          },
-          "width": 220,
-          "sortable": false,
-          "filterable": false
-        },
-        {
-          "key": "badge",
-          "header": {
-            "en": "Badge",
-            "fa": "شمارنده"
-          },
-          "width": 160,
-          "sortable": false,
-          "filterable": false
-        },
-        {
-          "key": "isActive",
-          "header": {
-            "en": "Active",
-            "fa": "فعال"
-          },
-          "width": 90,
-          "sortable": false,
-          "filterable": false,
-          "type": "bool"
-        },
-        {
-          "key": "isSystem",
-          "header": {
-            "en": "System",
-            "fa": "سیستمی"
-          },
-          "width": 90,
-          "sortable": false,
-          "filterable": false,
-          "type": "bool"
-        },
-        {
-          "key": "noPermissionSignal",
-          "header": {
-            "en": "No permission",
-            "fa": "بدون مجوز"
-          },
-          "width": 130,
-          "sortable": false,
-          "filterable": false,
-          "type": "bool"
-        },
-        {
-          "key": "_actions",
-          "header": {
-            "en": "Actions",
-            "fa": "عملیات"
-          },
-          "type": "actions",
-          "width": 420,
-          "sortable": false,
-          "filterable": false,
-          "actions": [
-            {
-              "key": "edit",
-              "label": {
-                "en": "Edit",
-                "fa": "ویرایش"
+          "id": "list",
+          "component": "def:entity-list",
+          "options": {
+            "id": "navigation-menu",
+            "url": "/d/navigation-menu-rows",
+            "idField": "key",
+            "columns": [
+              {
+                "key": "title",
+                "header": {
+                  "en": "Title",
+                  "fa": "عنوان"
+                },
+                "width": 320,
+                "sortable": false,
+                "filterable": false
               },
-              "url": "/f/navigation-menu-edit/{id}",
-              "method": "get"
-            },
-            {
-              "key": "up",
-              "label": {
-                "en": "Up",
-                "fa": "بالا"
+              {
+                "key": "kind",
+                "header": {
+                  "en": "Kind",
+                  "fa": "نوع"
+                },
+                "width": 120,
+                "sortable": false,
+                "filterable": false
               },
-              "url": "/a/navigation-menu-up",
-              "method": "post",
-              "showWhen": "row.isFirst == false"
-            },
-            {
-              "key": "down",
-              "label": {
-                "en": "Down",
-                "fa": "پایین"
+              {
+                "key": "route",
+                "header": {
+                  "en": "Route",
+                  "fa": "مسیر"
+                },
+                "width": 260,
+                "sortable": false,
+                "filterable": false
               },
-              "url": "/a/navigation-menu-down",
-              "method": "post",
-              "showWhen": "row.isLast == false"
-            },
-            {
-              "key": "child",
-              "label": {
-                "en": "Add a link here",
-                "fa": "افزودن پیوند در اینجا"
+              {
+                "key": "visibilityRule",
+                "header": {
+                  "en": "Visibility rule",
+                  "fa": "قاعده‌ی نمایش"
+                },
+                "width": 220,
+                "sortable": false,
+                "filterable": false
               },
-              "url": "/f/navigation-menu-create?parentKey={id}",
-              "method": "get",
-              "showWhen": "row.kind != 'Link'"
-            },
-            {
-              "key": "delete",
-              "label": {
-                "en": "Delete",
-                "fa": "حذف"
+              {
+                "key": "badge",
+                "header": {
+                  "en": "Badge",
+                  "fa": "شمارنده"
+                },
+                "width": 160,
+                "sortable": false,
+                "filterable": false
               },
-              "url": "/a/navigation-menu-delete",
-              "method": "post",
-              "tone": "danger",
-              "confirm": {
-                "en": "Delete this link?",
-                "fa": "این پیوند حذف شود؟"
+              {
+                "key": "isActive",
+                "header": {
+                  "en": "Active",
+                  "fa": "فعال"
+                },
+                "width": 90,
+                "sortable": false,
+                "filterable": false,
+                "type": "bool"
               },
-              "showWhen": "row.isSystem == false"
+              {
+                "key": "isSystem",
+                "header": {
+                  "en": "System",
+                  "fa": "سیستمی"
+                },
+                "width": 90,
+                "sortable": false,
+                "filterable": false,
+                "type": "bool"
+              },
+              {
+                "key": "noPermissionSignal",
+                "header": {
+                  "en": "No permission",
+                  "fa": "بدون مجوز"
+                },
+                "width": 130,
+                "sortable": false,
+                "filterable": false,
+                "type": "bool"
+              },
+              {
+                "key": "_actions",
+                "header": {
+                  "en": "Actions",
+                  "fa": "عملیات"
+                },
+                "type": "actions",
+                "width": 420,
+                "sortable": false,
+                "filterable": false,
+                "actions": [
+                  {
+                    "key": "edit",
+                    "label": {
+                      "en": "Edit",
+                      "fa": "ویرایش"
+                    },
+                    "url": "/f/navigation-menu-edit/{id}",
+                    "method": "get"
+                  },
+                  {
+                    "key": "up",
+                    "label": {
+                      "en": "Up",
+                      "fa": "بالا"
+                    },
+                    "url": "/a/navigation-menu-up",
+                    "method": "post",
+                    "showWhen": "row.isFirst == false"
+                  },
+                  {
+                    "key": "down",
+                    "label": {
+                      "en": "Down",
+                      "fa": "پایین"
+                    },
+                    "url": "/a/navigation-menu-down",
+                    "method": "post",
+                    "showWhen": "row.isLast == false"
+                  },
+                  {
+                    "key": "child",
+                    "label": {
+                      "en": "Add a link here",
+                      "fa": "افزودن پیوند در اینجا"
+                    },
+                    "url": "/f/navigation-menu-create?parentKey={id}",
+                    "method": "get",
+                    "showWhen": "row.kind != 'Link'"
+                  },
+                  {
+                    "key": "delete",
+                    "label": {
+                      "en": "Delete",
+                      "fa": "حذف"
+                    },
+                    "url": "/a/navigation-menu-delete",
+                    "method": "post",
+                    "tone": "danger",
+                    "confirm": {
+                      "en": "Delete this link?",
+                      "fa": "این پیوند حذف شود؟"
+                    },
+                    "showWhen": "row.isSystem == false"
+                  }
+                ]
+              }
+            ],
+            "newUrl": "/f/navigation-menu-create",
+            "newLabel": {
+              "en": "Add a custom link",
+              "fa": "افزودن پیوند سفارشی"
             }
-          ]
+          }
         }
-      ],
-      "newUrl": "/f/navigation-menu-create",
-      "newLabel": {
-        "en": "Add a custom link",
-        "fa": "افزودن پیوند سفارشی"
-      }
+      ]
     }
   }
 }

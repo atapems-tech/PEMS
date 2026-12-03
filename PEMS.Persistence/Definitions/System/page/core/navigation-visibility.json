@@ -14,65 +14,121 @@
   "payload": {
     "layout": "list-page",
     "route": "navigation-visibility",
-    "template": "entity-list",
-    "args": {
-      "id": "navigation-visibility",
-      "url": "/d/navigation-visibility-roles",
-      "idField": "name",
-      "columns": [
+    "regions": {
+      "content": [
         {
-          "key": "name",
-          "header": {
-            "en": "Role",
-            "fa": "نقش"
-          },
-          "width": 260
-        },
-        {
-          "key": "displayName",
-          "header": {
-            "en": "Display name",
-            "fa": "نام نمایشی"
-          },
-          "width": 240
-        },
-        {
-          "key": "domain",
-          "header": {
-            "en": "Domain",
-            "fa": "حوزه"
-          },
-          "width": 160
-        },
-        {
-          "key": "category",
-          "header": {
-            "en": "Category",
-            "fa": "دسته"
-          },
-          "width": 160
-        },
-        {
-          "key": "_actions",
-          "header": {
-            "en": "Actions",
-            "fa": "عملیات"
-          },
-          "type": "actions",
-          "width": 200,
-          "sortable": false,
-          "filterable": false,
-          "actions": [
-            {
-              "key": "edit",
-              "label": {
-                "en": "Edit overrides",
-                "fa": "ویرایش استثناها"
+          "id": "intro",
+          "component": "content-blocks",
+          "options": {
+            "id": "navvis-intro",
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "Choose which sidebar sections a Role sees. This never changes what a Role is allowed to do - only what it sees by default.",
+                  "fa": "انتخاب کنید کدام بخش‌های سایدبار برای یک نقش نمایان باشد. این هرگز کاری که نقش مجاز به انجام آن است را تغییر نمی‌دهد - فقط چیزی که به‌طور پیش‌فرض می‌بیند."
+                }
               },
-              "url": "/f/navigation-visibility-edit/{id}",
-              "method": "get"
-            }
-          ]
+              {
+                "type": "link",
+                "href": "/p/navigation-visibility",
+                "text": {
+                  "en": "By Role",
+                  "fa": "بر اساس نقش"
+                }
+              },
+              {
+                "type": "link",
+                "href": "/p/navigation-visibility-role",
+                "text": {
+                  "en": "Sidebar of a role",
+                  "fa": "سایدبار یک نقش"
+                }
+              },
+              {
+                "type": "link",
+                "href": "/p/navigation-visibility-user",
+                "text": {
+                  "en": "By User",
+                  "fa": "بر اساس کاربر"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "list",
+          "component": "def:entity-list",
+          "options": {
+            "id": "navigation-visibility",
+            "url": "/d/navigation-visibility-roles",
+            "idField": "name",
+            "columns": [
+              {
+                "key": "name",
+                "header": {
+                  "en": "Role",
+                  "fa": "نقش"
+                },
+                "width": 260
+              },
+              {
+                "key": "displayName",
+                "header": {
+                  "en": "Display name",
+                  "fa": "نام نمایشی"
+                },
+                "width": 240
+              },
+              {
+                "key": "domain",
+                "header": {
+                  "en": "Domain",
+                  "fa": "حوزه"
+                },
+                "width": 160
+              },
+              {
+                "key": "category",
+                "header": {
+                  "en": "Category",
+                  "fa": "دسته"
+                },
+                "width": 160
+              },
+              {
+                "key": "_actions",
+                "header": {
+                  "en": "Actions",
+                  "fa": "عملیات"
+                },
+                "type": "actions",
+                "width": 200,
+                "sortable": false,
+                "filterable": false,
+                "actions": [
+                  {
+                    "key": "edit",
+                    "label": {
+                      "en": "Edit overrides",
+                      "fa": "ویرایش استثناها"
+                    },
+                    "url": "/f/navigation-visibility-edit/{id}",
+                    "method": "get"
+                  },
+                  {
+                    "key": "preview",
+                    "label": {
+                      "en": "Sidebar of this role",
+                      "fa": "سایدبار این نقش"
+                    },
+                    "url": "/p/navigation-visibility-role?roleName={id}",
+                    "method": "get"
+                  }
+                ]
+              }
+            ]
+          }
         }
       ]
     }

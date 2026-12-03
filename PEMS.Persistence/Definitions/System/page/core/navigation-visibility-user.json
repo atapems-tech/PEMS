@@ -14,66 +14,150 @@
   "payload": {
     "layout": "list-page",
     "route": "navigation-visibility-user",
-    "template": "entity-list",
-    "args": {
-      "id": "navigation-visibility-user",
-      "url": "/d/navigation-visibility-user-rows",
-      "idField": "node",
-      "columns": [
+    "regions": {
+      "content": [
         {
-          "key": "userId",
-          "header": {
-            "en": "User id (type it)",
-            "fa": "شناسه‌ی کاربر"
-          },
-          "width": 200,
-          "type": "number"
+          "id": "intro",
+          "component": "content-blocks",
+          "options": {
+            "id": "navvis-user-intro",
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "See exactly what a specific user's sidebar looks like right now - a read-only preview, never a real sign-in as that user.",
+                  "fa": "دقیقاً ببینید سایدبار یک کاربر خاص همین الان چه شکلی است - فقط یک پیش‌نمایش فقط‌خواندنی، هرگز ورود واقعی به‌جای آن کاربر نیست."
+                }
+              },
+              {
+                "type": "alert",
+                "tone": "info",
+                "text": {
+                  "en": "This is a visualization only - it does not sign in as this user, and hidden items may still be reachable by direct URL if the user is actually authorized (Hidden is not the same as Unauthorized).",
+                  "fa": "این فقط یک نمایش بصری است - به‌جای این کاربر وارد نمی‌شود؛ آیتم‌های مخفی ممکن است همچنان از طریق URL مستقیم در دسترس باشند اگر کاربر واقعاً مجاز باشد (مخفی با غیرمجاز یکی نیست)."
+                }
+              },
+              {
+                "type": "link",
+                "href": "/p/navigation-visibility",
+                "text": {
+                  "en": "By Role",
+                  "fa": "بر اساس نقش"
+                }
+              },
+              {
+                "type": "link",
+                "href": "/p/navigation-visibility-role",
+                "text": {
+                  "en": "Sidebar of a role",
+                  "fa": "سایدبار یک نقش"
+                }
+              },
+              {
+                "type": "link",
+                "href": "/p/navigation-visibility-user",
+                "text": {
+                  "en": "By User",
+                  "fa": "بر اساس کاربر"
+                }
+              }
+            ]
+          }
         },
         {
-          "key": "node",
-          "header": {
-            "en": "Node",
-            "fa": "گره"
+          "id": "filters",
+          "component": "page-filters",
+          "options": {
+            "id": "navvis-user-filters",
+            "resetUrl": "/p/navigation-visibility-user",
+            "fields": [
+              {
+                "name": "userId",
+                "label": {
+                  "en": "User",
+                  "fa": "کاربر"
+                },
+                "kind": "select",
+                "value": "{{params.userId}}"
+              }
+            ]
           },
-          "width": 280
+          "bindings": {
+            "filterOptions": [
+              {
+                "field": "userId",
+                "source": "/d/users-grid",
+                "valueField": "id",
+                "labelField": "userName"
+              }
+            ]
+          }
         },
         {
-          "key": "defaultVisible",
-          "header": {
-            "en": "Default",
-            "fa": "پیش‌فرض"
-          },
-          "width": 110,
-          "type": "bool",
-          "filterable": false
-        },
-        {
-          "key": "override",
-          "header": {
-            "en": "Override",
-            "fa": "استثنا"
-          },
-          "width": 140,
-          "filterable": false
-        },
-        {
-          "key": "effectiveVisible",
-          "header": {
-            "en": "Effective",
-            "fa": "مؤثر"
-          },
-          "width": 110,
-          "type": "bool",
-          "filterable": false
-        },
-        {
-          "key": "source",
-          "header": {
-            "en": "Source",
-            "fa": "منبع"
-          },
-          "width": 300,
-          "filterable": false
+          "id": "list",
+          "component": "def:entity-list",
+          "options": {
+            "id": "navigation-visibility-user",
+            "url": "/d/navigation-visibility-user-rows?f.userId=eq:{{params.userId|url}}",
+            "idField": "node",
+            "columns": [
+              {
+                "key": "userId",
+                "header": {
+                  "en": "User",
+                  "fa": "کاربر"
+                },
+                "width": 200,
+                "type": "number"
+              },
+              {
+                "key": "node",
+                "header": {
+                  "en": "Node",
+                  "fa": "گره"
+                },
+                "width": 280
+              },
+              {
+                "key": "defaultVisible",
+                "header": {
+                  "en": "Default",
+                  "fa": "پیش‌فرض"
+                },
+                "width": 110,
+                "type": "bool",
+                "filterable": false
+              },
+              {
+                "key": "override",
+                "header": {
+                  "en": "Override",
+                  "fa": "استثنا"
+                },
+                "width": 140,
+                "filterable": false
+              },
+              {
+                "key": "effectiveVisible",
+                "header": {
+                  "en": "Effective",
+                  "fa": "مؤثر"
+                },
+                "width": 110,
+                "type": "bool",
+                "filterable": false
+              },
+              {
+                "key": "source",
+                "header": {
+                  "en": "Source",
+                  "fa": "منبع"
+                },
+                "width": 300,
+                "filterable": false
+              }
+            ]
+          }
         }
       ]
     }
