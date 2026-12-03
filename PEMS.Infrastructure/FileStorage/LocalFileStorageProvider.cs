@@ -16,6 +16,8 @@ namespace PEMS.Infrastructure.FileStorage;
 /// </summary>
 public class LocalFileStorageProvider : IFileStorageService
 {
+    private static string T(string fa, string en) => System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "fa" ? fa : en;
+
     private readonly string _rootPath;
 
     public LocalFileStorageProvider(string rootPath)
@@ -45,7 +47,7 @@ public class LocalFileStorageProvider : IFileStorageService
     {
         var physicalPath = ResolvePhysicalPath(key);
         if (!File.Exists(physicalPath))
-            throw new FileNotFoundException("فایل ذخیره‌شده یافت نشد.", key);
+            throw new FileNotFoundException(T("فایل ذخیره‌شده یافت نشد.", "The stored file was not found."), key);
 
         Stream stream = new FileStream(physicalPath, FileMode.Open, FileAccess.Read, FileShare.Read);
         return Task.FromResult(stream);
@@ -82,7 +84,7 @@ public class LocalFileStorageProvider : IFileStorageService
         var rootFull = Path.GetFullPath(_rootPath);
 
         if (!combined.StartsWith(rootFull, StringComparison.OrdinalIgnoreCase))
-            throw new UnauthorizedAccessException("مسیر فایل درخواستی خارج از محدوده‌ی مجاز ذخیره‌سازی است.");
+            throw new UnauthorizedAccessException(T("مسیر فایل درخواستی خارج از محدوده‌ی مجاز ذخیره‌سازی است.", "The requested file path is outside the allowed storage area."));
 
         return combined;
     }
