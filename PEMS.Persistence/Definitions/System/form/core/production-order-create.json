@@ -36,10 +36,17 @@
       {
         "name": "materialItemId",
         "label": {
-          "en": "Warehouse material (optional)",
-          "fa": "کد انبار (اختیاری)"
+          "en": "Warehouse material",
+          "fa": "کد انبار"
         },
         "kind": "select",
+        "required": true,
+        "messages": {
+          "required": {
+            "en": "This field is required.",
+            "fa": "این فیلد الزامی است."
+          }
+        },
         "optionsFrom": "production-materials"
       },
       {
@@ -97,6 +104,15 @@
           "fa": "پایان برنامه‌ریزی‌شده"
         },
         "kind": "date"
+      },
+      {
+        "name": "equipmentId",
+        "label": {
+          "en": "Equipment",
+          "fa": "تجهیز"
+        },
+        "kind": "select",
+        "optionsFrom": "production-equipment"
       },
       {
         "name": "responsibleEmployeeId",

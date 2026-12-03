@@ -12,7 +12,9 @@ public sealed record ProductionRecipeDto(
     string BaseOutputUnit,
     bool IsActive,
     string? Notes,
-    int ItemCount);
+    int ItemCount,
+    int? ProductionProductId = null,
+    string? CatalogProduct = null);
 
 public sealed record ProductionRecipeItemDto(
     int ProductionRecipeItemId,
@@ -45,7 +47,8 @@ public sealed record CreateProductionRecipeInput(
     string ManufacturingMode,
     decimal BaseOutputQuantity,
     string BaseOutputUnit,
-    string? Notes);
+    string? Notes,
+    int? ProductionProductId = null);
 
 public sealed record AddProductionRecipeItemInput(
     int ProductionRecipeId,

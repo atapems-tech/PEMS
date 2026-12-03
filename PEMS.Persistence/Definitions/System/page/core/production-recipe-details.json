@@ -27,6 +27,7 @@
               { "key": "versionNumber", "label": { "en": "Version", "fa": "نسخه" } },
               { "key": "status", "label": { "en": "Status", "fa": "وضعیت" } },
               { "key": "manufacturingMode", "label": { "en": "Mode", "fa": "حالت تولید" } },
+              { "key": "catalogProduct", "label": { "en": "Product (Operations catalog)", "fa": "محصول تولیدی (بهره‌برداری)" } },
               { "key": "productCode", "label": { "en": "Product code", "fa": "کد محصول" } },
               { "key": "productName", "label": { "en": "Product name", "fa": "نام محصول" } },
               { "key": "baseOutputQuantity", "label": { "en": "Base output", "fa": "خروجی پایه" } },
