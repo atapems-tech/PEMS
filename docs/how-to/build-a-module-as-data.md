@@ -223,6 +223,12 @@ Write a generic engine or component request (chapter 10 section 4), keep going w
 | Thresholds as settings; count against a setting | record-type `rules` with `settings` and `counts` | SCRUM-1007 |
 | Scoring grid, weekday matrix (editable) | `matrix` component (SCRUM-782, SCRUM-932) | on `main` |
 | 5 by 5 heat map, matrix from records | `matrix` with data binding and `type: "heatmap"` | SCRUM-1008 |
+| Lookup value of a shipped or sample row | the target row's `key` as plain text (`"categoryId": "HAND"`); the referenced list must sort before the referencing one | on `main` (SCRUM-1001) |
+| Labels in the reader's language in selects and grids | label field `title` with its twin `titleFa` | on `main` (SCRUM-1003) |
+| Band, capped percentage, status from thresholds on one record | `compute` with `if`, `?:`, `min`, `max`, `round` | on `main` (SCRUM-35 slice 1) |
+| Two group fields, share of total, weighted average (ratio of two sums), option order | `record-aggregate` `groupBy` list and measures `share`, `ratio`; `record-options` `order` | SCRUM-1009 |
+| Cause-and-effect map (boxes in layers with arrows) | layered diagram component fed by `record` data sources | SCRUM-1010 |
+| User picker for a `user` field; lookup to Department | entity lookup | SCRUM-1006 |
 | KPI strip, dashboard, monthly report page | `kpi-tile`, `stat-grid`, `chart` with `record-aggregate`; `file.export`, `pdf` | on `main` |
 | Indicator bank, maturity model, survey | SCRUM-956, SCRUM-954, SCRUM-984 | planned |
 | Hierarchy (RBS, OBS, knowledge tree) | record type with a `parentId` lookup to itself; tree editor input SCRUM-783 | on `main` / In Review |
