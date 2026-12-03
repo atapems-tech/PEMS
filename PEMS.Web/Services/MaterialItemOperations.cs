@@ -40,18 +40,9 @@ public sealed class MaterialItemOperations(IMaterialItemService items, PEMSDbCon
 
     private static ReportChoiceRow Choice(int id, string label) => new(id.ToString(CultureInfo.InvariantCulture), label);
 
-    public async Task<List<ReportChoiceRow>> CategoriesAsync()
-        => (await context.MaterialCategories.AsNoTracking().Where(x => x.IsActive).OrderBy(x => x.Name).Select(x => new { x.MaterialCategoryId, x.Name }).ToListAsync()).Select(x => Choice(x.MaterialCategoryId, x.Name)).ToList();
-
     public async Task<List<ReportChoiceRow>> DisciplinesAsync()
         => (await context.Disciplines.AsNoTracking().Where(x => x.IsActive).OrderBy(x => x.Name).Select(x => new { x.DisciplineId, x.Name }).ToListAsync()).Select(x => Choice(x.DisciplineId, x.Name)).ToList();
 
-    public async Task<List<ReportChoiceRow>> UomsAsync()
-        => (await context.MaterialUOMs.AsNoTracking().Where(x => x.IsActive).OrderBy(x => x.Code).Select(x => new { x.MaterialUOMId, x.Code }).ToListAsync()).Select(x => Choice(x.MaterialUOMId, x.Code)).ToList();
-
     public async Task<List<ReportChoiceRow>> VendorsAsync()
         => (await context.Vendors.AsNoTracking().OrderBy(x => x.Name).Select(x => new { x.VendorId, x.Name }).ToListAsync()).Select(x => Choice(x.VendorId, x.Name)).ToList();
-
-    public async Task<List<ReportChoiceRow>> WarehousesAsync()
-        => (await context.Warehouses.AsNoTracking().Where(x => x.IsActive).OrderBy(x => x.Code).Select(x => new { x.WarehouseId, x.Code }).ToListAsync()).Select(x => Choice(x.WarehouseId, x.Code)).ToList();
 }

@@ -13,12 +13,13 @@
   },
   "payload": {
     "kind": "provider",
-    "provider": "operation-options",
+    "provider": "entity-options",
     "parameters": {
-      "model": "MaterialItem",
-      "action": "Warehouses",
-      "value": "value",
-      "label": "label"
-    }
+      "entity": "Warehouse",
+      "value": "WarehouseId",
+      "label": "Code",
+      "active": "IsActive"
+    },
+    "permission": "MaterialItem.View"
   }
 }
