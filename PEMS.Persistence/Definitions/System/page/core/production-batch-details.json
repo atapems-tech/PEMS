@@ -34,14 +34,16 @@
                 "label": {
                   "en": "Order",
                   "fa": "سفارش"
-                }
+                },
+                "hrefTemplate": "/p/production-order-details?id={{productionOrderId}}"
               },
               {
                 "key": "runNumber",
                 "label": {
                   "en": "Run",
                   "fa": "اجرا"
-                }
+                },
+                "hrefTemplate": "/p/production-run-details?id={{productionRunId}}"
               },
               {
                 "key": "material",

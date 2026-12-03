@@ -31,6 +31,7 @@
               },
               {
                 "key": "orderNumber",
+                "hrefTemplate": "/p/production-order-details?id={{productionOrderId}}",
                 "label": {
                   "en": "Order",
                   "fa": "سفارش"
