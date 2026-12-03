@@ -1,0 +1,86 @@
+{
+  "kind": "reference-data",
+  "key": "numbering-scheme",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Numbering schemes",
+    "fa": "الگوهای شماره‌گذاری"
+  },
+  "description": {
+    "en": "The default numbering scheme of each procurement document type, added once when missing; the customer owns every scheme after that.",
+    "fa": "الگوی شماره‌گذاری پیش‌فرض هر نوع سند تدارکات؛ فقط اگر نباشد یک بار افزوده می‌شود و از آن پس متعلق به مشتری است."
+  },
+  "payload": {
+    "list": "numbering-scheme",
+    "owner": "application",
+    "rows": [
+      {
+        "key": "MaterialRequisition",
+        "values": {
+          "pattern": "MR-{YYYY}-{SEQ}",
+          "padWidth": 4,
+          "calendar": "Jalali",
+          "resetPeriod": "Yearly",
+          "isActive": true,
+          "allowManualEntry": false
+        }
+      },
+      {
+        "key": "ProcurementPackage",
+        "values": {
+          "pattern": "PP-{YYYY}-{SEQ}",
+          "padWidth": 4,
+          "calendar": "Jalali",
+          "resetPeriod": "Yearly",
+          "isActive": true,
+          "allowManualEntry": false
+        }
+      },
+      {
+        "key": "Tender",
+        "values": {
+          "pattern": "TND-{YYYY}-{SEQ}",
+          "padWidth": 4,
+          "calendar": "Jalali",
+          "resetPeriod": "Yearly",
+          "isActive": true,
+          "allowManualEntry": false
+        }
+      },
+      {
+        "key": "Bid",
+        "values": {
+          "pattern": "BID-{YYYY}-{SEQ}",
+          "padWidth": 4,
+          "calendar": "Jalali",
+          "resetPeriod": "Yearly",
+          "isActive": true,
+          "allowManualEntry": false
+        }
+      },
+      {
+        "key": "PurchaseOrder",
+        "values": {
+          "pattern": "PO-{YYYY}-{SEQ}",
+          "padWidth": 4,
+          "calendar": "Jalali",
+          "resetPeriod": "Yearly",
+          "isActive": true,
+          "allowManualEntry": false
+        }
+      },
+      {
+        "key": "Contract",
+        "values": {
+          "pattern": "CT-{YYYY}-{SEQ}",
+          "padWidth": 4,
+          "calendar": "Jalali",
+          "resetPeriod": "Yearly",
+          "isActive": true,
+          "allowManualEntry": false
+        }
+      }
+    ]
+  }
+}

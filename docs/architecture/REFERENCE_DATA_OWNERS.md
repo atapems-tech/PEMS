@@ -43,7 +43,7 @@ Owners:
 | `MaterialUOMSeeder` | Units of measure | extensible | Baseline plus customer units | moved: reference-data/core/material-uom.json (803) | confirmed 2026-11-25 |
 | `NcrApprovalWorkflowSeeder` | Workflow: ncr-critical-approval | platform | Shipped workflow document (SCRUM-517); a customised workflow keeps its version and shows the upstream diff | moved: Workflow/Shipped/ncr-critical-approval.workflow.json (804) | confirmed 2026-11-25 |
 | `NumberingBackfillSeeder` | Numbering sequences from existing work order numbers | application | Counter state of the customer, not a list; one-time backfill stays code | stays code | confirmed 2026-11-25 |
-| `NumberingSchemeSeeder` | Numbering scheme per procurement document type | application | The customer edits patterns; seed once when missing | not moved | confirmed 2026-11-25 |
+| `NumberingSchemeSeeder` | Numbering scheme per procurement document type | application | The customer edits patterns; seed once when missing | moved: reference-data/core/numbering-scheme.json (1136) | confirmed 2026-11-25 |
 | `OperationsOrganizationSeeder` | Operations departments | application | The organization belongs to the customer | not moved | confirmed 2026-11-25 |
 | `PMTemplateSeeder` | PM templates | application | Small example set; the customer owns its templates | not moved | confirmed 2026-11-25 |
 | `PartCatalogueSeeder` | Part catalogue commodity groups, sections, workflow steps (Excel) | extensible | Reference classification plus customer additions; Excel import | not moved | confirmed 2026-11-25 |

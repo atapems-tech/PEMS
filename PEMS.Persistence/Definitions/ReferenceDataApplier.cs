@@ -137,7 +137,7 @@ public sealed class ReferenceDataApplier(PEMSDbContext db)
 public static class ReferenceDataCatalog
 {
     public const string Folder = "reference-data";
-    private static readonly string[] Lists = ["material-uom", "maintenance-type", "qc-discipline", "failure-mechanism"];
+    private static readonly string[] Lists = ["material-uom", "maintenance-type", "qc-discipline", "failure-mechanism", "numbering-scheme"];
 
     public static IReadOnlyList<string> ListKeys => Lists;
 
@@ -160,6 +160,8 @@ public static class ReferenceDataCatalog
             "maintenance-type" => applier.ApplyAsync(payload, new ReferenceListBinding<MaintenanceType>(list, nameof(MaintenanceType.Code), nameof(MaintenanceType.IsActive), e => { e.IsSystemDefault = true; e.CreatedDate = DateTime.Now; }), ct),
             "qc-discipline" => applier.ApplyAsync(payload, new ReferenceListBinding<QCDiscipline>(list, nameof(QCDiscipline.Code), nameof(QCDiscipline.IsActive), e => e.CreatedDate = DateTime.Now), ct),
             "failure-mechanism" => applier.ApplyAsync(payload, new ReferenceListBinding<FailureMechanism>(list, nameof(FailureMechanism.Code), nameof(FailureMechanism.IsActive), e => { e.IsSystemDefault = true; e.CreatedDate = DateTime.Now; }), ct),
+            // SCRUM-1136: owner application; only a missing scheme is added, an edited or switched-off one is the customer's
+            "numbering-scheme" => applier.ApplyAsync(payload, new ReferenceListBinding<NumberingScheme>(list, nameof(NumberingScheme.DocumentType), nameof(NumberingScheme.IsActive), e => { e.CreatedBy = "system"; e.CreatedDate = DateTime.Now; }), ct),
             _ => throw new ArgumentException($"'{list}' is not a shipped reference data list.", nameof(list)),
         };
     }
