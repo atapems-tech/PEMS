@@ -169,6 +169,11 @@ internal static class EntityCatalogDefaults
             .Readable("EquipmentId", "ConditionReadingId", "InspectionRecordId", "ObservedAt", "Description", "RecommendedAction", "Condition", "FailureModeId", "FailureCauseId", "WorkRequestId", "Status", "IsActive", "CreatedDate")
             .Writable("Status"))   // only the close writes through the catalog; recording from a reading or an inspection stays on the Finding operations for now
         .Add<FailureCause>("FailureCauseId", e => e.Read("CMFinding.View").Readable("Code", "Name", "NameFa", "IsActive"))   // the cause choices of the finding forms
+        // Robust DEC B8 REL (SCRUM-1084): the condition reading import, with the permissions IWorkImportOperations checked (the row include toggle ConditionReadingImport.Create, the discard ConditionReadingImport.Delete);
+        // the lists, the upload and the commit stay on the operations (the importer name is an Employee read, SCRUM-1140; the rows are parsed from the staged workbook payload)
+        .Add<ConditionReadingImportBatch>("ConditionReadingImportBatchId", e => e.Read("ConditionReadingImport.View").Delete("ConditionReadingImport.Delete").Readable("FileName", "ImportDate", "Status"))   // the rows go with the batch (cascade)
+        .Add<ConditionReadingImportRow>("ConditionReadingImportRowId", e => e.Read("ConditionReadingImport.View").Edit("ConditionReadingImport.Create")
+            .Readable("ConditionReadingImportBatchId", "RowNumber", "IncludeInCommit", "ValidationStatus", "Status").Writable("IncludeInCommit"))
         // Robust DEC B7 MNT, shift handovers (SCRUM-1109): the carried items of a handover, read only, with the view permission of the ShiftHandoverPage operations (ShiftHandover.View);
         // the prepare command still writes them through the shift handover service
         .Add<ShiftHandoverItem>("ShiftHandoverItemId", e => e.Read("ShiftHandover.View").Readable("ShiftHandoverId", "ItemType", "ReferenceType", "ReferenceId", "Description", "CreatedDate"));
