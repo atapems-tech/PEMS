@@ -119,7 +119,15 @@
                   "en": "Status",
                   "fa": "وضعیت"
                 },
-                "width": 150
+                "width": 150,
+                "type": "badge",
+                "tones": {
+                  "Submitted": "warning",
+                  "PendingApproval": "info",
+                  "Closed": "success",
+                  "Cancelled": "danger",
+                  "Draft": "neutral"
+                }
               },
               {
                 "key": "vendor",

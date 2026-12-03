@@ -97,7 +97,16 @@
                   "fa": "وضعیت"
                 },
                 "width": 120,
-                "type": "badge"
+                "type": "badge",
+                "tones": {
+                  "Issued": "success",
+                  "Approved": "success",
+                  "Submitted": "warning",
+                  "Closed": "info",
+                  "Cancelled": "danger",
+                  "Draft": "neutral",
+                  "Rejected": "neutral"
+                }
               },
               {
                 "key": "vdrItems",

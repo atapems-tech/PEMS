@@ -97,7 +97,17 @@
                   "fa": "وضعیت"
                 },
                 "width": 160,
-                "type": "badge"
+                "type": "badge",
+                "tones": {
+                  "Evaluated": "success",
+                  "Approved": "success",
+                  "Closed": "success",
+                  "Sent": "info",
+                  "Submitted": "info",
+                  "Cancelled": "danger",
+                  "Rejected": "danger",
+                  "Draft": "neutral"
+                }
               },
               {
                 "key": "quotations",

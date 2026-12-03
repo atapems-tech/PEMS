@@ -74,7 +74,14 @@
                   "fa": "وضعیت"
                 },
                 "width": 110,
-                "type": "badge"
+                "type": "badge",
+                "tones": {
+                  "Awarded": "success",
+                  "Open": "info",
+                  "Closed": "warning",
+                  "Cancelled": "danger",
+                  "Draft": "neutral"
+                }
               },
               {
                 "key": "issueDate",

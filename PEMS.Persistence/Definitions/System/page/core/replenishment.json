@@ -412,7 +412,15 @@
                   "en": "Status",
                   "fa": "وضعیت"
                 },
-                "width": 120
+                "width": 120,
+                "type": "badge",
+                "tones": {
+                  "Open": "warning",
+                  "Dismissed": "neutral",
+                  "Closed": "success",
+                  "Converted": "success",
+                  "Superseded": "success"
+                }
               },
               {
                 "key": "definitive",
