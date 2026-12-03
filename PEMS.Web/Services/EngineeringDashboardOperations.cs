@@ -73,10 +73,6 @@ public sealed class EngineeringDashboardOperations(IEngineeringDocumentService s
                 Math.Clamp((int)Math.Round((double)g.Count(x => x.RejectionCount > 0) / Math.Max(g.Count(), 1) * 55d + (double)g.Sum(x => x.RevisionCount) / Math.Max(g.Count(), 1) * 10d), 0, 100)))
             .OrderByDescending(x => x.RiskScore).ThenByDescending(x => x.Documents).Take(8).ToList();
 
-    public async Task<List<ReportChoiceRow>> ProjectsAsync()
-        => (await context.Projects.AsNoTracking().Where(x => x.IsActive).OrderBy(x => x.ProjectName).Select(x => new { x.ProjectId, x.ProjectName }).ToListAsync())
-            .Select(x => new ReportChoiceRow(x.ProjectId.ToString(CultureInfo.InvariantCulture), x.ProjectName)).ToList();
-
     public async Task<List<ReportChoiceRow>> DisciplinesAsync()
         => (await context.Disciplines.AsNoTracking().Where(x => x.IsActive).OrderBy(x => x.Name).Select(x => new { x.DisciplineId, x.Name }).ToListAsync())
             .Select(x => new ReportChoiceRow(x.DisciplineId.ToString(CultureInfo.InvariantCulture), x.Name)).ToList();

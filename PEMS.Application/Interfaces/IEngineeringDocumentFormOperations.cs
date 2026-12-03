@@ -24,9 +24,6 @@ public interface IEngineeringDocumentFormOperations
     [PemsOperation("EngDocForm", "UploadAttachment", "EngineeringDocuments.Edit")]
     Task<EngDocSaveAnswer> UploadAttachmentAsync(int documentId, OperationFile? file, int? revisionId, string? fileRole);
 
-    [PemsOperation("EngDocForm", "Projects", "EngineeringDocuments.View")]
-    Task<List<EngDocChoice>> ProjectsAsync();
-
     [PemsOperation("EngDocForm", "Disciplines", "EngineeringDocuments.View")]
     Task<List<EngDocChoice>> DisciplinesAsync();
 

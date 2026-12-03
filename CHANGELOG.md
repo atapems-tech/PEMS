@@ -3,6 +3,15 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-04 - SCRUM-1135: engineering project choices on the generic entity provider (hamid)
+
+### Changed
+
+- SCRUM-1135 (Robust DEC B11, unit eng): the project choices of the engineering screens read `Project` through the generic providers.
+  - `eng-dash-projects` (the engineering dashboard filter) uses `entity`, active projects sorted by name. Its operation checked no permission, and neither does `Project`. The `engineering-dashboard` page filter reads `projectId`/`projectName`.
+  - `eng-doc-form-projects` uses `entity` and `eng-doc-form-projects-opts` (create and edit engineering document forms) uses `entity-options`. Both list all projects, as before, with the permission `EngineeringDocuments.View`.
+  - The unused `EngineeringDashboard.Projects` and `EngDocForm.Projects` are removed from their interfaces and services.
+
 ## 2026-12-04 - SCRUM-1156: Robust DEC B6, instrument passport lists and the active switch on the generic entity providers (hamid)
 
 ### Changed
