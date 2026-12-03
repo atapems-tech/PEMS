@@ -15,6 +15,8 @@ namespace PEMS.Persistence.Services;
 /// </summary>
 public class HelpService : IHelpService
 {
+    private static string T(string fa, string en) => System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "fa" ? fa : en;
+
     private readonly PEMSDbContext _context;
     private readonly IRichTextSanitizerService _sanitizer;
 
@@ -219,7 +221,7 @@ public class HelpService : IHelpService
 
         var duplicateCode = await _context.HelpArticles.AnyAsync(a => a.Code == dto.Code);
         if (duplicateCode)
-            throw new InvalidOperationException($"کد مقاله «{dto.Code}» قبلاً استفاده شده است.");
+            throw new InvalidOperationException(T($"کد مقاله «{dto.Code}» قبلاً استفاده شده است.", $"The article code «{dto.Code}» is already in use."));
 
         var article = new HelpArticle
         {
@@ -251,12 +253,12 @@ public class HelpService : IHelpService
             .Include(a => a.Translations)
             .FirstOrDefaultAsync(a => a.HelpArticleId == helpArticleId);
 
-        if (article == null) throw new InvalidOperationException("مقاله یافت نشد.");
+        if (article == null) throw new InvalidOperationException(T("مقاله یافت نشد.", "Article not found."));
 
         var duplicateCode = await _context.HelpArticles
             .AnyAsync(a => a.HelpArticleId != helpArticleId && a.Code == dto.Code);
         if (duplicateCode)
-            throw new InvalidOperationException($"کد مقاله «{dto.Code}» قبلاً برای مقاله‌ی دیگری استفاده شده است.");
+            throw new InvalidOperationException(T($"کد مقاله «{dto.Code}» قبلاً برای مقاله‌ی دیگری استفاده شده است.", $"The article code «{dto.Code}» is already used by another article."));
 
         article.Code = dto.Code.Trim();
         article.HelpCategoryId = dto.HelpCategoryId;
@@ -278,7 +280,7 @@ public class HelpService : IHelpService
     public async Task SetPublishedAsync(int helpArticleId, bool isPublished)
     {
         var article = await _context.HelpArticles.FirstOrDefaultAsync(a => a.HelpArticleId == helpArticleId);
-        if (article == null) throw new InvalidOperationException("مقاله یافت نشد.");
+        if (article == null) throw new InvalidOperationException(T("مقاله یافت نشد.", "Article not found."));
 
         article.IsPublished = isPublished;
         article.ModifiedDate = DateTime.Now;
@@ -313,11 +315,11 @@ public class HelpService : IHelpService
         // طبق بخش ۳ سند («NON-NEGOTIABLE»): یک مقاله نمی‌تواند فقط یک زبان داشته باشد - این
         // قانون همین‌جا، در لایه‌ی سرویس، اجرا می‌شود (نه فقط یک قرارداد مستندسازی)
         if (string.IsNullOrWhiteSpace(dto.Code))
-            throw new InvalidOperationException("کد مقاله الزامی است.");
+            throw new InvalidOperationException(T("کد مقاله الزامی است.", "The article code is required."));
         if (string.IsNullOrWhiteSpace(dto.TitleEn) || string.IsNullOrWhiteSpace(dto.SummaryEn) || string.IsNullOrWhiteSpace(dto.ContentEn))
-            throw new InvalidOperationException("نسخه‌ی انگلیسی (عنوان/خلاصه/متن) الزامی است - این سیستم راهنما دوزبانه است، نه انگلیسی با ترجمه‌ی بعدی.");
+            throw new InvalidOperationException(T("نسخه‌ی انگلیسی (عنوان/خلاصه/متن) الزامی است - این سیستم راهنما دوزبانه است، نه انگلیسی با ترجمه‌ی بعدی.", "The English version (title/summary/content) is required - this help system is bilingual, not English with a later translation."));
         if (string.IsNullOrWhiteSpace(dto.TitleFa) || string.IsNullOrWhiteSpace(dto.SummaryFa) || string.IsNullOrWhiteSpace(dto.ContentFa))
-            throw new InvalidOperationException("نسخه‌ی فارسی (عنوان/خلاصه/متن) الزامی است - این سیستم راهنما دوزبانه است، نه فارسی با ترجمه‌ی بعدی.");
+            throw new InvalidOperationException(T("نسخه‌ی فارسی (عنوان/خلاصه/متن) الزامی است - این سیستم راهنما دوزبانه است، نه فارسی با ترجمه‌ی بعدی.", "The Persian version (title/summary/content) is required - this help system is bilingual, not Persian with a later translation."));
     }
 
     private HelpArticleTranslation BuildTranslation(string lang, string title, string summary, string content, string? keywords) =>

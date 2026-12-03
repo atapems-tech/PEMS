@@ -18,6 +18,8 @@ namespace PEMS.Persistence.Services;
 /// </summary>
 public class HelpVisualService : IHelpVisualService
 {
+    private static string T(string fa, string en) => System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "fa" ? fa : en;
+
     private readonly PEMSDbContext _context;
     private readonly IHelpWorkflowDiagramService _workflowDiagramService;
 
@@ -159,7 +161,7 @@ public class HelpVisualService : IHelpVisualService
         Validate(dto);
 
         var visual = await _context.HelpVisuals.FirstOrDefaultAsync(x => x.HelpVisualId == helpVisualId);
-        if (visual == null) throw new InvalidOperationException("محتوای بصری یافت نشد.");
+        if (visual == null) throw new InvalidOperationException(T("محتوای بصری یافت نشد.", "Visual content not found."));
 
         visual.VisualType = dto.VisualType;
         visual.DisplayOrder = dto.DisplayOrder;
@@ -182,7 +184,7 @@ public class HelpVisualService : IHelpVisualService
     public async Task SetPublishedAsync(int helpVisualId, bool isPublished)
     {
         var visual = await _context.HelpVisuals.FirstOrDefaultAsync(x => x.HelpVisualId == helpVisualId);
-        if (visual == null) throw new InvalidOperationException("محتوای بصری یافت نشد.");
+        if (visual == null) throw new InvalidOperationException(T("محتوای بصری یافت نشد.", "Visual content not found."));
 
         visual.IsPublished = isPublished;
         visual.ModifiedDate = DateTime.Now;
@@ -203,23 +205,23 @@ public class HelpVisualService : IHelpVisualService
     private static void Validate(HelpVisualAdminEditDto dto)
     {
         if (!ValidVisualTypes.Contains(dto.VisualType))
-            throw new InvalidOperationException($"نوع محتوای بصری نامعتبر است: {dto.VisualType}");
+            throw new InvalidOperationException(T($"نوع محتوای بصری نامعتبر است: {dto.VisualType}", $"Invalid visual type: {dto.VisualType}"));
 
         if (string.IsNullOrWhiteSpace(dto.CaptionEn) || string.IsNullOrWhiteSpace(dto.CaptionFa))
-            throw new InvalidOperationException("عنوان کوتاه (Caption) به هر دو زبان الزامی است.");
+            throw new InvalidOperationException(T("عنوان کوتاه (Caption) به هر دو زبان الزامی است.", "The caption is required in both languages."));
 
         if (string.IsNullOrWhiteSpace(dto.AccessibilityDescriptionEn) || string.IsNullOrWhiteSpace(dto.AccessibilityDescriptionFa))
-            throw new InvalidOperationException("توضیح دسترس‌پذیری (Accessibility Description) به هر دو زبان الزامی است - این تنها راه فهمیدن نمودار برای صفحه‌خوان‌هاست.");
+            throw new InvalidOperationException(T("توضیح دسترس‌پذیری (Accessibility Description) به هر دو زبان الزامی است - این تنها راه فهمیدن نمودار برای صفحه‌خوان‌هاست.", "The accessibility description is required in both languages - it is the only way a screen reader can convey the diagram."));
 
         if (dto.VisualType == "WorkflowDiagram")
         {
             if (string.IsNullOrWhiteSpace(dto.SourceWorkflowModule) || string.IsNullOrWhiteSpace(dto.SourceWorkflowCategory))
-                throw new InvalidOperationException("برای Workflow Diagram، انتخاب Module/Category واقعی الزامی است.");
+                throw new InvalidOperationException(T("برای Workflow Diagram، انتخاب Module/Category واقعی الزامی است.", "A workflow diagram needs a real Module/Category."));
         }
         else
         {
             if (string.IsNullOrWhiteSpace(dto.ManualDefinitionText))
-                throw new InvalidOperationException("برای این نوع محتوای بصری، تعریف Node/Edge الزامی است.");
+                throw new InvalidOperationException(T("برای این نوع محتوای بصری، تعریف Node/Edge الزامی است.", "This visual type needs Node/Edge definitions."));
         }
     }
 
@@ -266,14 +268,14 @@ public class HelpVisualService : IHelpVisualService
         }
 
         if (def.Nodes.Count == 0)
-            throw new InvalidOperationException("حداقل یک خط NODE معتبر لازم است (فرمت: NODE|id|labelEn|labelFa).");
+            throw new InvalidOperationException(T("حداقل یک خط NODE معتبر لازم است (فرمت: NODE|id|labelEn|labelFa).", "At least one valid NODE line is needed (format: NODE|id|labelEn|labelFa)."));
 
         var nodeIds = def.Nodes.Select(n => n.Id).ToHashSet(StringComparer.OrdinalIgnoreCase);
         var invalidEdge = def.Edges.FirstOrDefault(e =>
             !nodeIds.Contains(e.FromNodeId) || (e.ToNodeId != null && !nodeIds.Contains(e.ToNodeId)));
 
         if (invalidEdge != null)
-            throw new InvalidOperationException($"یک خط EDGE به گره‌ی نامعتبری ارجاع می‌دهد: {invalidEdge.FromNodeId} -> {invalidEdge.ToNodeId}");
+            throw new InvalidOperationException(T($"یک خط EDGE به گره‌ی نامعتبری ارجاع می‌دهد: {invalidEdge.FromNodeId} -> {invalidEdge.ToNodeId}", $"An EDGE line refers to an invalid node: {invalidEdge.FromNodeId} -> {invalidEdge.ToNodeId}"));
 
         return JsonSerializer.Serialize(def);
     }
