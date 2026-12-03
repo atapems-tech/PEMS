@@ -27,8 +27,8 @@
               {
                 "key": "tagNumber",
                 "header": {
-                  "en": "Equipment",
-                  "fa": "تجهیز"
+                  "en": "Tag number",
+                  "fa": "شماره تگ"
                 },
                 "width": 140
               },
@@ -98,13 +98,14 @@
                   "en": "Condition",
                   "fa": "وضعیت"
                 },
-                "width": 110
+                "width": 110,
+                "type": "badge"
               },
               {
                 "key": "nextInspectionDate",
                 "header": {
-                  "en": "Next",
-                  "fa": "بعدی"
+                  "en": "Next due",
+                  "fa": "سررسید بعدی"
                 },
                 "width": 120,
                 "type": "date"
@@ -112,10 +113,11 @@
               {
                 "key": "dueStatus",
                 "header": {
-                  "en": "Due",
-                  "fa": "سررسید"
+                  "en": "Due status",
+                  "fa": "وضعیت سررسید"
                 },
-                "width": 100
+                "width": 100,
+                "type": "badge"
               },
               {
                 "key": "_actions",
@@ -124,7 +126,7 @@
                   "fa": "عملیات"
                 },
                 "type": "actions",
-                "width": 140,
+                "width": 190,
                 "sortable": false,
                 "filterable": false,
                 "actions": [
@@ -136,6 +138,21 @@
                     },
                     "url": "/Equipment/Details/{raw.equipmentId}",
                     "method": "get"
+                  },
+                  {
+                    "key": "raise",
+                    "label": {
+                      "en": "Raise Work Request",
+                      "fa": "ثبت درخواست کار"
+                    },
+                    "url": "/a/inspection-raise-work-request",
+                    "method": "post",
+                    "tone": "danger",
+                    "icon": "bi-exclamation-triangle",
+                    "showWhen": "row.conditionStatus == 'Alert'",
+                    "values": {
+                      "inspectionRecordId": "{id}"
+                    }
                   }
                 ]
               }

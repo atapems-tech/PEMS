@@ -25,7 +25,7 @@ public sealed class PermitOperations(IPermitService permits, IFunctionalLocation
         var matching = (await permits.GetActiveIdsMatchingAsync(pending.Keys.ToList(), status)).ToHashSet();
         var ordered = pending.Where(kv => matching.Contains(kv.Key)).OrderBy(kv => kv.Value.AssignedDate).ThenBy(kv => kv.Key).Select(kv => kv.Key).Take(500).ToList();
         var byId = (await permits.GetByIdsAsync(ordered)).ToDictionary(x => x.PermitId);
-        return ordered.Where(byId.ContainsKey).Select(id => Row(byId[id])).ToList();
+        return ordered.Where(byId.ContainsKey).Select(id => Row(byId[id]) with { CurrentStage = pending[id].StageName, WaitingSince = pending[id].AssignedDate }).ToList();
     }
 
     public Task<List<ReportChoiceRow>> TypeChoicesAsync() => Task.FromResult(PermitService.ValidPermitTypes.Select(x => new ReportChoiceRow(x, x)).ToList());

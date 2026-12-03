@@ -1,6 +1,7 @@
 namespace PEMS.Application.Interfaces;
 
-public sealed record PermitRow(int PermitId, string PermitNumber, string PermitType, string Title, string Status, string Priority, string Equipment, string WorkOrder, string Issuer, string Receiver, DateTime? ValidFrom, DateTime? ValidTo, DateTime CreatedDate);
+public sealed record PermitRow(int PermitId, string PermitNumber, string PermitType, string Title, string Status, string Priority, string Equipment, string WorkOrder, string Issuer, string Receiver, DateTime? ValidFrom, DateTime? ValidTo, DateTime CreatedDate,
+    string? CurrentStage = null, DateTime? WaitingSince = null);   // SCRUM-942: the baseline "waiting for my approval" columns (stage, since when)
 
 /// <summary>
 /// The permit to work (SCRUM-734) as operations: the list (a status filter, or only the permits waiting for the user's approval, longest waiting first), the choices of the create form, a new permit, the plain status steps
