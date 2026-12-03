@@ -8,10 +8,12 @@ namespace PEMS.Persistence.Services.SearchProviders;
 
 public class VendorSearchProvider : ISearchableEntityProvider
 {
+    private static string T(string fa, string en) => System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "fa" ? fa : en;
+
     private readonly PEMSDbContext _context;
 
     public string EntityType => "Vendor";
-    public string DisplayName => "وندورها";
+    public string DisplayName => T("وندورها", "Vendor records");
     // SCRUM-64 security contract: the rule of the page the results open.
     public SearchAccessRule Access => SearchAccessRule.Permission("Vendors");
 

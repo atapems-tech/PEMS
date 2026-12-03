@@ -13,6 +13,8 @@ namespace PEMS.Web.Controllers;
 [Authorize]
 public class WebAuthnController : Controller
 {
+    private static string T(string fa, string en) => System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "fa" ? fa : en;
+
     private readonly IWebAuthnService _webAuthnService;
     private readonly ICurrentUserService _currentUser;
 
@@ -51,7 +53,7 @@ public class WebAuthnController : Controller
         if (!_currentUser.UserId.HasValue) return Unauthorized();
 
         var optionsJson = await _webAuthnService.GetAssertionOptionsJsonAsync(_currentUser.UserId.Value);
-        if (optionsJson == null) return NotFound(new { error = "هیچ Passkey ای برای این حساب ثبت نشده." });
+        if (optionsJson == null) return NotFound(new { error = T("هیچ Passkey ای برای این حساب ثبت نشده.", "No passkey is registered for this account.") });
 
         return Content(optionsJson, "application/json");
     }

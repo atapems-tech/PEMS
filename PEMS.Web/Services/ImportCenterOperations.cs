@@ -13,6 +13,8 @@ namespace PEMS.Web.Services;
 /// <summary>SCRUM-706: the import center cards (the same visibility as before: role sets and the View permission of the module) and the employee and instrument imports moved out of their controllers unchanged.</summary>
 public sealed class ImportCenterOperations(PEMSDbContext context, IPermissionService permissions, IStringLocalizer<SharedResource> loc, LinkGenerator links) : IImportCenterOperations
 {
+    private static string T(string fa, string en) => System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "fa" ? fa : en;
+
     public async Task<List<ImportCenterRow>> EntriesAsync(List<string> userRoles)
     {
         var rows = new List<ImportCenterRow>();
@@ -48,23 +50,23 @@ public sealed class ImportCenterOperations(PEMSDbContext context, IPermissionSer
             var firstName = sheet.Cell(r, 2).GetString().Trim();
             var lastName = sheet.Cell(r, 3).GetString().Trim();
             if (string.IsNullOrWhiteSpace(firstName) && string.IsNullOrWhiteSpace(lastName)) continue;
-            if (string.IsNullOrWhiteSpace(firstName) || string.IsNullOrWhiteSpace(lastName)) { Reject(r, "نام/نام خانوادگی خالی"); continue; }
+            if (string.IsNullOrWhiteSpace(firstName) || string.IsNullOrWhiteSpace(lastName)) { Reject(r, T("نام/نام خانوادگی خالی", "First or last name empty")); continue; }
             if (code != "" && existingCodes.Contains(code)) { skippedDuplicate++; continue; }
 
             var deptName = sheet.Cell(r, 7).GetString().Trim();
             var discName = sheet.Cell(r, 8).GetString().Trim();
             var deptMatches = departments.Where(d => d.Name.Equals(deptName, StringComparison.OrdinalIgnoreCase)
                                                      || (!string.IsNullOrEmpty(d.Code) && d.Code.Equals(deptName, StringComparison.OrdinalIgnoreCase))).ToList();
-            if (deptMatches.Count == 0) { Reject(r, $"دپارتمان «{deptName}» یافت نشد/غیرفعال است"); continue; }
-            if (deptMatches.Count > 1) { Reject(r, $"دپارتمان «{deptName}» مبهم است"); continue; }
+            if (deptMatches.Count == 0) { Reject(r, T($"دپارتمان «{deptName}» یافت نشد/غیرفعال است", $"Department «{deptName}» not found or inactive")); continue; }
+            if (deptMatches.Count > 1) { Reject(r, T($"دپارتمان «{deptName}» مبهم است", $"Department «{deptName}» is ambiguous")); continue; }
 
             var discMatches = disciplines.Where(d => d.Name.Equals(discName, StringComparison.OrdinalIgnoreCase)
                                                      || d.Code.Equals(discName, StringComparison.OrdinalIgnoreCase)
                                                      || (!string.IsNullOrEmpty(d.ImportAliases) && d.ImportAliases.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
                                                          .Any(a => a.Equals(discName, StringComparison.OrdinalIgnoreCase)))).ToList();
-            if (discName == "") { Reject(r, "دیسیپلین الزامی است"); continue; }
-            if (discMatches.Count == 0) { Reject(r, $"دیسیپلین «{discName}» یافت نشد/غیرفعال است"); continue; }
-            if (discMatches.Count > 1) { Reject(r, $"دیسیپلین «{discName}» مبهم است (چند رکورد)"); continue; }
+            if (discName == "") { Reject(r, T("دیسیپلین الزامی است", "Discipline is required")); continue; }
+            if (discMatches.Count == 0) { Reject(r, T($"دیسیپلین «{discName}» یافت نشد/غیرفعال است", $"Discipline «{discName}» not found or inactive")); continue; }
+            if (discMatches.Count > 1) { Reject(r, T($"دیسیپلین «{discName}» مبهم است (چند رکورد)", $"Discipline «{discName}» is ambiguous (several records)")); continue; }
 
             await context.Employees.AddAsync(new Employee
             {
@@ -77,7 +79,7 @@ public sealed class ImportCenterOperations(PEMSDbContext context, IPermissionSer
         }
 
         await context.SaveChangesAsync();
-        return new(true, $"ایمپورت تمام شد: {added} اضافه شد، {skippedDuplicate} تکراری رد شد، {skippedInvalid} نامعتبر رد شد." + (reasons.Count > 0 ? " | " + string.Join(" ; ", reasons) : ""));
+        return new(true, T($"ایمپورت تمام شد: {added} اضافه شد، {skippedDuplicate} تکراری رد شد، {skippedInvalid} نامعتبر رد شد.", $"Import finished: {added} added, {skippedDuplicate} duplicates skipped, {skippedInvalid} invalid skipped.") + (reasons.Count > 0 ? " | " + string.Join(" ; ", reasons) : ""));
     }
 
     public async Task<ImportCenterResult> ImportInstrumentsAsync(byte[] file, List<string> userRoles)
@@ -129,8 +131,8 @@ public sealed class ImportCenterOperations(PEMSDbContext context, IPermissionSer
         }
 
         await context.SaveChangesAsync();
-        var text = $"{created} instrument ایجاد شد، {updated} به‌روزرسانی شد.";
-        if (skippedNoMatch > 0) text += $" | {skippedNoMatch} ردیف رد شد (تگ در Equipment پیدا نشد): " + string.Join(", ", notFoundTags.Take(10));
+        var text = T($"{created} instrument ایجاد شد، {updated} به‌روزرسانی شد.", $"{created} instruments created, {updated} updated.");
+        if (skippedNoMatch > 0) text += T($" | {skippedNoMatch} ردیف رد شد (تگ در Equipment پیدا نشد): ", $" | {skippedNoMatch} rows skipped (tag not found in Equipment): ") + string.Join(", ", notFoundTags.Take(10));
         return new(true, text);
     }
 }

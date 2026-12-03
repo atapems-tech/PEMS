@@ -20,10 +20,12 @@ namespace PEMS.Persistence.Services.SearchProviders;
 /// </summary>
 public class EquipmentSearchProvider : ISearchableEntityProvider
 {
+    private static string T(string fa, string en) => System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "fa" ? fa : en;
+
     private readonly PEMSDbContext _context;
 
     public string EntityType => "Equipment";
-    public string DisplayName => "تجهیزات";
+    public string DisplayName => T("تجهیزات", "Equipment records");
     // SCRUM-64 security contract: the rule of the page the results open.
     public SearchAccessRule Access => SearchAccessRule.AnyUser();
 
