@@ -76,6 +76,12 @@
           "string",
           "null"
         ]
+      },
+      "orientation": {
+        "type": [
+          "string",
+          "null"
+        ]
       }
     },
     "required": [

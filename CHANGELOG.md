@@ -3,6 +3,15 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-03 - SCRUM-937, SCRUM-938: Typed Baseline, components back to their baseline look
+
+### Changed
+
+- The data grid, region tabs, content blocks, page filters, record view, file preview, single-row grids and the stepper render as at the baseline (1cb3670a) when no type is set.
+- The SCRUM-846 restyle is the general type `minimal` (grid, tab group via `tab.type`, content blocks, page filters, record view, file preview, single-row KPI grid); `strip` on navigation content blocks, `toolbar` on single-row action grids and `icons` on the stepper keep the other looks.
+- New inputs replace id rules and placement rules: grid `fit`, `facets`, `dockLinks`; stepper `orientation` (`vertical`); live tab counters are opt-in with `tab.showCount: true`.
+- The screens that used these looks (equipments, eng-docs, engineering document, VDR and task details, equipment passport, maintenance master data) declare them in their definitions.
+
 ## 2026-11-29 - SCRUM-845: definition-driven form regions and section surfaces
 
 ### Changed

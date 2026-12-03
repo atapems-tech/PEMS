@@ -158,6 +158,30 @@ public sealed class PageRendererTests : IDisposable
         Assert.Contains(">ویرایش‌ها</button>", fa.Html);
     }
 
+    [Fact]
+    public async Task A_tab_group_has_the_baseline_look_and_no_counters_unless_a_tab_asks_for_them()
+    {
+        // SCRUM-938, Typed Baseline: the SCRUM-846 tab restyle is tab.type "minimal" and the live counter badge is tab.showCount true (F-03)
+        string Tabs(string first, string second) => "{\"content\":["
+            + "{\"id\":\"t1\",\"component\":\"alert\",\"tab\":{\"key\":\"files\",\"label\":\"Files\"" + first + "},\"options\":{\"message\":\"A\"}},"
+            + "{\"id\":\"t2\",\"component\":\"alert\",\"tab\":{\"key\":\"revs\",\"label\":\"Revisions\"" + second + "},\"options\":{\"message\":\"B\"}}"
+            + "]}";
+        var plain = await _renderer.RenderAsync(Page(Tabs("", "")), Request(), En);
+        Assert.Empty(plain.Problems);
+        Assert.Contains("id=\"region-tabs-content\" data-pems-tabs>", plain.Html);
+        Assert.DoesNotContain("data-show-count", plain.Html);
+        Assert.DoesNotContain("data-hide-count", plain.Html);
+
+        var typed = await _renderer.RenderAsync(Page(Tabs(",\"showCount\":true", ",\"type\":\"minimal\",\"showCount\":false")), Request(), En);
+        Assert.Empty(typed.Problems);
+        Assert.Contains("id=\"region-tabs-content\" data-pems-tabs data-pems-type=\"minimal\">", typed.Html);
+        Assert.Matches("data-tab-key=\"files\"[^>]* data-show-count=\"1\"", typed.Html);
+        Assert.DoesNotMatch("data-tab-key=\"revs\"[^>]* data-show-count", typed.Html);
+
+        var screenName = await _renderer.RenderAsync(Page(Tabs(",\"type\":\"Eng Doc Details\"", "")), Request(), En);
+        Assert.DoesNotContain("data-pems-type", screenName.Html);
+    }
+
     private sealed class OneDefinition(PublishedDefinition? d) : IDefinitionStore
     {
         public Task<PublishedDefinition?> GetPublishedAsync(string kind, string key, string appKey = "core", CancellationToken ct = default)

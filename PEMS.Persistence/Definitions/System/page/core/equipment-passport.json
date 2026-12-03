@@ -149,7 +149,8 @@
                   "icon": "bi-pencil"
                 }
               ]
-            }
+            },
+            "type": "minimal"
           },
           "bindings": {
             "record": {
@@ -168,7 +169,8 @@
               "fa": "نمای کلی"
             },
             "icon": "bi-info-circle",
-            "showCount": false
+            "showCount": false,
+            "type": "minimal"
           },
           "options": {
             "id": "equipment-overview-chips",
@@ -243,7 +245,8 @@
                 },
                 "tab": "quality"
               }
-            ]
+            ],
+            "type": "minimal"
           },
           "bindings": {
             "record": {
@@ -896,7 +899,8 @@
                 },
                 "type": "date"
               }
-            ]
+            ],
+            "type": "minimal"
           },
           "bindings": {
             "record": {
@@ -1302,7 +1306,8 @@
                   "fa": "تعداد خرابی"
                 }
               }
-            ]
+            ],
+            "type": "minimal"
           },
           "bindings": {
             "record": {

@@ -514,7 +514,7 @@
                 });
             }
             if (root.pemsRefreshFacets) root.pemsRefreshFacets();
-            // Live tab counter badge (sum of counted grids in the tab) + conditional hideWhenEmpty
+            // Live tab counter badge (sum of counted grids in the tab), only on a tab that asks for it (tab.showCount true, SCRUM-938 F-03), + conditional hideWhenEmpty
             var tabPanel = root.closest('.pems-tabs__panel[id]');
             if (tabPanel && total !== null) {
                 root.setAttribute('data-pems-grid-total', String(total));
@@ -525,7 +525,7 @@
                 var countSum = countedGrids.reduce(function (s, g) { return s + (parseInt(g.getAttribute('data-pems-grid-total'), 10) || 0); }, 0);
                 var tabBtn = document.querySelector('.pems-tabs__tab[aria-controls="' + tabPanel.id + '"]');
                 if (tabBtn) {
-                    if (tabBtn.getAttribute('data-hide-count') !== '1' && countedGrids.length > 0) {
+                    if (tabBtn.getAttribute('data-show-count') === '1' && countedGrids.length > 0) {
                         tabBtn.setAttribute('data-count', String(countSum));
                     }
                     if (allLoaded && tabBtn.getAttribute('data-hide-empty') === '1') {

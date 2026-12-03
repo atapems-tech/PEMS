@@ -101,7 +101,8 @@
                 "kind": "text",
                 "value": "{{params.area}}"
               }
-            ]
+            ],
+            "type": "minimal"
           },
           "bindings": {
             "filterOptions": [
