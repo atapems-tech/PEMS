@@ -289,6 +289,18 @@
         "rule": "Perm:CorpStrategy.View"
       },
       {
+        "key": "corp-strategy-settings-link",
+        "parent": "corp-strategy",
+        "kind": "link",
+        "order": 46,
+        "title": {
+          "fa": "تنظیمات استراتژی",
+          "en": "Strategy settings"
+        },
+        "page": "corp-strategy-settings",
+        "rule": "Perm:CorpStrategy.View"
+      },
+      {
         "key": "corp-strategy-monitoring",
         "parent": "corp-strategy",
         "kind": "subheading",

@@ -1,0 +1,31 @@
+{
+  "kind": "reference-data",
+  "key": "corp-strategy-settings-rows",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "تنظیمات پیش‌فرض استراتژی",
+    "en": "Default strategy settings"
+  },
+  "description": {
+    "fa": "آستانه‌های پیش‌فرض اعلام برنامه به ریسک؛ دفتر استراتژی آن‌ها را در تنظیمات استراتژی تغییر می‌دهد",
+    "en": "Default thresholds of the programme risk notice; the strategy office changes them in strategy settings"
+  },
+  "payload": {
+    "list": "corp-strategy-settings-rows",
+    "recordType": "corp-strategy-settings",
+    "owner": "platform",
+    "rows": [
+      {
+        "key": "DEFAULT",
+        "values": {
+          "title": "Default settings",
+          "titleFa": "تنظیمات پیش‌فرض",
+          "mandatoryTotal": 15,
+          "mandatoryShare": 15,
+          "watchTotal": 13
+        }
+      }
+    ]
+  }
+}

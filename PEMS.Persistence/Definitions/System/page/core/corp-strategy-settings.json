@@ -1,0 +1,128 @@
+{
+  "kind": "page",
+  "key": "corp-strategy-settings",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "تنظیمات استراتژی",
+    "en": "Strategy settings"
+  },
+  "description": {
+    "fa": "فهرست تنظیمات استراتژی (تعریف صفحه)",
+    "en": "Strategy settings list (page definition)"
+  },
+  "payload": {
+    "layout": "list-page",
+    "route": "corp-strategy-settings",
+    "template": "entity-list",
+    "args": {
+      "id": "corp-strategy-settings",
+      "url": "/d/corp-strategy-settings-grid",
+      "idField": "id",
+      "viewsKey": "corp-strategy-settings",
+      "columns": [
+        {
+          "key": "title",
+          "header": {
+            "fa": "عنوان (انگلیسی)",
+            "en": "Title (English)"
+          },
+          "width": 160
+        },
+        {
+          "key": "titleFa",
+          "header": {
+            "fa": "عنوان (فارسی)",
+            "en": "Title (Persian)"
+          },
+          "width": 160
+        },
+        {
+          "key": "mandatoryTotal",
+          "header": {
+            "fa": "آستانه‌ی جمع امتیاز برای اعلام الزامی",
+            "en": "Total score for a mandatory notice"
+          },
+          "width": 160,
+          "type": "number"
+        },
+        {
+          "key": "mandatoryShare",
+          "header": {
+            "fa": "آستانه‌ی سهم وزن کارت برای اعلام الزامی (درصد)",
+            "en": "Scorecard share for a mandatory notice (%)"
+          },
+          "width": 160,
+          "type": "number"
+        },
+        {
+          "key": "watchTotal",
+          "header": {
+            "fa": "آستانه‌ی جمع امتیاز برای تحت نظر",
+            "en": "Total score for watch"
+          },
+          "width": 160,
+          "type": "number"
+        },
+        {
+          "key": "isActive",
+          "header": {
+            "fa": "فعال",
+            "en": "Active"
+          },
+          "width": 90,
+          "type": "bool"
+        },
+        {
+          "key": "_actions",
+          "header": {
+            "fa": "عملیات",
+            "en": "Actions"
+          },
+          "type": "actions",
+          "width": 260,
+          "sortable": false,
+          "filterable": false,
+          "actions": [
+            {
+              "key": "open",
+              "label": {
+                "fa": "باز کردن",
+                "en": "Open"
+              },
+              "url": "/p/corp-strategy-settings-details?id={id}",
+              "method": "get"
+            },
+            {
+              "key": "edit",
+              "label": {
+                "fa": "ویرایش",
+                "en": "Edit"
+              },
+              "url": "/f/corp-strategy-settings-edit/{id}",
+              "method": "get"
+            },
+            {
+              "key": "toggle",
+              "label": {
+                "fa": "فعال / غیرفعال",
+                "en": "Activate / deactivate"
+              },
+              "url": "/a/corp-strategy-settings-toggle",
+              "method": "post",
+              "confirm": {
+                "fa": "وضعیت تغییر کند؟",
+                "en": "Change the status?"
+              }
+            }
+          ]
+        }
+      ],
+      "newUrl": "/f/corp-strategy-settings-create",
+      "newLabel": {
+        "fa": "تنظیمات استراتژی جدید",
+        "en": "New strategy settings"
+      }
+    }
+  }
+}
