@@ -199,6 +199,8 @@ Synthetic only. Applied where `Definitions__Samples__Apply=true` (demo, UAT, loc
 3. Pull request: title and branch with the Jira key; description with `definitions:` (the files), `migration: none`, `feed:` none or the package; no `engine-change:` (a module needs none).
 4. QA in the browser (chapter 7): the menu entry, list, form, approval, detail, dashboard tile, help article and demo rows, in fa and en.
 
+5. To switch the module off in an installation, add its key to `Definitions__Modules__Disabled` in that `env/*.env` file (chapter 10 section 5a); never delete its files.
+
 ## 4. When something is missing
 
 Write a generic engine or component request (chapter 10 section 4), keep going with the rest, and never add module code. Known open engine items are listed in ADR-0017 "Consequences".

@@ -119,14 +119,18 @@ builder.Services.AddSingleton(builder.Configuration.GetSection("Definitions:File
 builder.Services.AddSingleton<PEMS.Persistence.Definitions.FileDefinitionStore>();
 builder.Services.AddSingleton<PEMS.Application.Definitions.IDefinitionFiles>(sp => sp.GetRequiredService<PEMS.Persistence.Definitions.FileDefinitionStore>());
 builder.Services.AddSingleton(new PEMS.Application.Definitions.DefinitionOwnership(builder.Configuration.GetSection("Definitions:Ownership").Get<Dictionary<string, string>>()));
+// SCRUM-1023: modules switched off in this installation (Definitions__Modules__Disabled in env/*.env); their definitions are hidden from the runtime
+builder.Services.AddSingleton(new PEMS.Application.Definitions.ModuleSwitch(builder.Configuration[PEMS.Application.Definitions.ModuleSwitch.Setting]));
 // one owner per kind: the routed store serves each kind from its owner (files, database) and nothing for the others
-builder.Services.AddScoped<PEMS.Application.Definitions.IDefinitionStore>(sp => new PEMS.Application.Definitions.RoutedDefinitionStore(
-    sp.GetRequiredService<PEMS.Application.Definitions.DefinitionOwnership>(),
-    new Dictionary<PEMS.Application.Definitions.DefinitionOwner, PEMS.Application.Definitions.IDefinitionStore>
-    {
-        [PEMS.Application.Definitions.DefinitionOwner.Files] = sp.GetRequiredService<PEMS.Persistence.Definitions.FileDefinitionStore>(),
-        [PEMS.Application.Definitions.DefinitionOwner.Database] = sp.GetRequiredService<PEMS.Persistence.Services.DefinitionStore>()
-    }));
+builder.Services.AddScoped<PEMS.Application.Definitions.IDefinitionStore>(sp => new PEMS.Application.Definitions.ModuleSwitchDefinitionStore(
+    new PEMS.Application.Definitions.RoutedDefinitionStore(
+        sp.GetRequiredService<PEMS.Application.Definitions.DefinitionOwnership>(),
+        new Dictionary<PEMS.Application.Definitions.DefinitionOwner, PEMS.Application.Definitions.IDefinitionStore>
+        {
+            [PEMS.Application.Definitions.DefinitionOwner.Files] = sp.GetRequiredService<PEMS.Persistence.Definitions.FileDefinitionStore>(),
+            [PEMS.Application.Definitions.DefinitionOwner.Database] = sp.GetRequiredService<PEMS.Persistence.Services.DefinitionStore>()
+        }),
+    sp.GetRequiredService<PEMS.Application.Definitions.ModuleSwitch>()));
 builder.Services.AddScoped<PEMS.Application.Definitions.IDefinitionGrantStore, PEMS.Persistence.Definitions.EfDefinitionGrantStore>();   // SCRUM-591
 builder.Services.AddScoped<PEMS.Application.Definitions.IDefinitionAccess, PEMS.Persistence.Definitions.PermissionDefinitionAccess>();
 builder.Services.AddScoped<PEMS.Application.Definitions.DefinitionPipeline>();
