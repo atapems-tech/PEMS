@@ -4,25 +4,22 @@
   "appKey": "core",
   "version": 1,
   "title": {
-    "en": "ToggleCertificationActive",
-    "fa": "وضعیت گواهینامه به‌روزرسانی شد."
+    "en": "Activate or deactivate certification",
+    "fa": "فعال یا غیرفعال کردن گواهینامه"
   },
   "description": {
-    "en": "ToggleCertificationActive",
-    "fa": "وضعیت گواهینامه به‌روزرسانی شد."
+    "en": "Activate or deactivate certification",
+    "fa": "فعال یا غیرفعال کردن گواهینامه"
   },
   "payload": {
     "kind": "handler",
-    "handler": "operation.invoke",
+    "handler": "entity.toggle",
     "parameters": {
-      "model": "MaintenanceMasterData",
-      "action": "ToggleCertificationActive",
-      "args": {
-        "id": "field:id"
-      }
+      "entity": "Certification",
+      "property": "IsActive"
     },
     "success": {
-      "en": "وضعیت گواهینامه به‌روزرسانی شد.",
+      "en": "Certification status updated.",
       "fa": "وضعیت گواهینامه به‌روزرسانی شد."
     },
     "redirect": "/p/maintenance-master-data"

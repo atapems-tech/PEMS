@@ -13,10 +13,47 @@
   },
   "payload": {
     "kind": "grid",
-    "provider": "operation",
+    "provider": "entity",
     "parameters": {
-      "model": "MaintenanceMasterDataPage",
-      "action": "EvaluationProfiles"
+      "entity": "EvaluationProfile",
+      "fields": [
+        "Code",
+        "Name",
+        "VariableType",
+        "StandardReferenceId",
+        "EquipmentClassId",
+        "IsActive"
+      ],
+      "search": [
+        "Code",
+        "Name",
+        "VariableType"
+      ],
+      "sort": [
+        "VariableType",
+        "Code"
+      ],
+      "lookups": [
+        {
+          "name": "standardReference",
+          "entity": "StandardReference",
+          "foreignKey": "StandardReferenceId",
+          "label": "Code"
+        },
+        {
+          "name": "equipmentClass",
+          "entity": "EquipmentClass",
+          "foreignKey": "EquipmentClassId",
+          "label": "Name"
+        }
+      ],
+      "counts": [
+        {
+          "name": "limitCount",
+          "entity": "EvaluationLimit",
+          "foreignKey": "EvaluationProfileId"
+        }
+      ]
     }
   }
 }

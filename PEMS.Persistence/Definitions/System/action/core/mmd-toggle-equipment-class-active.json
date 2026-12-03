@@ -4,26 +4,23 @@
   "appKey": "core",
   "version": 1,
   "title": {
-    "en": "ToggleEquipmentClassActive",
-    "fa": "وضعیت Equipment Class به‌روزرسانی شد."
+    "en": "Activate or deactivate equipment class",
+    "fa": "فعال یا غیرفعال کردن کلاس تجهیز"
   },
   "description": {
-    "en": "ToggleEquipmentClassActive",
-    "fa": "وضعیت Equipment Class به‌روزرسانی شد."
+    "en": "Activate or deactivate equipment class",
+    "fa": "فعال یا غیرفعال کردن کلاس تجهیز"
   },
   "payload": {
     "kind": "handler",
-    "handler": "operation.invoke",
+    "handler": "entity.toggle",
     "parameters": {
-      "model": "MaintenanceMasterData",
-      "action": "ToggleEquipmentClassActive",
-      "args": {
-        "id": "field:id"
-      }
+      "entity": "EquipmentClass",
+      "property": "IsActive"
     },
     "success": {
-      "en": "وضعیت Equipment Class به‌روزرسانی شد.",
-      "fa": "وضعیت Equipment Class به‌روزرسانی شد."
+      "en": "Equipment class status updated.",
+      "fa": "وضعیت کلاس تجهیز به‌روزرسانی شد."
     },
     "redirect": "/p/maintenance-master-data"
   }

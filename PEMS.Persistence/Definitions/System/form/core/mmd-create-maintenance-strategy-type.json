@@ -4,18 +4,18 @@
   "appKey": "core",
   "version": 1,
   "title": {
-    "en": "CreateMaintenanceStrategyType",
-    "fa": "CreateMaintenanceStrategyType"
+    "en": "Create maintenance strategy type",
+    "fa": "ایجاد نوع استراتژی تعمیرات"
   },
   "description": {
-    "en": "CreateMaintenanceStrategyType",
-    "fa": "CreateMaintenanceStrategyType"
+    "en": "Create maintenance strategy type",
+    "fa": "ایجاد نوع استراتژی تعمیرات"
   },
   "payload": {
     "id": "mmd-create-maintenance-strategy-type",
     "title": {
-      "en": "CreateMaintenanceStrategyType",
-      "fa": "CreateMaintenanceStrategyType"
+      "en": "Create maintenance strategy type",
+      "fa": "ایجاد نوع استراتژی تعمیرات"
     },
     "openIn": "dialog",
     "submitLabel": {
@@ -29,7 +29,7 @@
         "name": "code",
         "label": {
           "en": "Code",
-          "fa": "code"
+          "fa": "کد"
         },
         "kind": "text",
         "required": true,
@@ -45,7 +45,7 @@
         "name": "name",
         "label": {
           "en": "Name",
-          "fa": "name"
+          "fa": "نام"
         },
         "kind": "text",
         "required": true,
@@ -60,8 +60,8 @@
       {
         "name": "nameFa",
         "label": {
-          "en": "Name fa",
-          "fa": "nameFa"
+          "en": "Persian name",
+          "fa": "نام فارسی"
         },
         "kind": "text",
         "maxLength": 500
@@ -70,7 +70,7 @@
         "name": "description",
         "label": {
           "en": "Description",
-          "fa": "description"
+          "fa": "شرح"
         },
         "kind": "text",
         "maxLength": 500

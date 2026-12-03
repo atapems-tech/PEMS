@@ -4,31 +4,62 @@
   "appKey": "core",
   "version": 1,
   "title": {
-    "en": "CreateStandardReference",
-    "fa": "Standard Reference ساخته شد."
+    "en": "Create standard reference",
+    "fa": "ایجاد استاندارد مرجع"
   },
   "description": {
-    "en": "CreateStandardReference",
-    "fa": "Standard Reference ساخته شد."
+    "en": "Create standard reference",
+    "fa": "ایجاد استاندارد مرجع"
   },
   "payload": {
     "kind": "handler",
-    "handler": "operation.invoke",
+    "handler": "entity.create",
     "parameters": {
-      "model": "MaintenanceMasterData",
-      "action": "CreateStandardReference",
-      "args": {
-        "code": "field:code",
-        "organization": "field:organization",
-        "standardNumber": "field:standardNumber",
-        "title": "field:title",
-        "category": "field:category",
-        "description": "field:description"
-      }
+      "entity": "StandardReference",
+      "map": {
+        "code": "Code",
+        "organization": "Organization",
+        "standardNumber": "StandardNumber",
+        "title": "Title",
+        "category": "Category",
+        "description": "Description"
+      },
+      "required": [
+        "Code",
+        "Organization",
+        "StandardNumber",
+        "Title"
+      ],
+      "defaults": {
+        "IsSystemDefault": false,
+        "IsActive": true,
+        "CreatedDate": "$now"
+      },
+      "unique": [
+        {
+          "fields": [
+            "Code"
+          ],
+          "message": {
+            "en": "This standard (its code, or its organization and number) is already registered.",
+            "fa": "این استاندارد (کد یا ترکیب سازمان/شماره) از قبل ثبت شده است."
+          }
+        },
+        {
+          "fields": [
+            "Organization",
+            "StandardNumber"
+          ],
+          "message": {
+            "en": "This standard (its code, or its organization and number) is already registered.",
+            "fa": "این استاندارد (کد یا ترکیب سازمان/شماره) از قبل ثبت شده است."
+          }
+        }
+      ]
     },
     "success": {
-      "en": "Standard Reference ساخته شد.",
-      "fa": "Standard Reference ساخته شد."
+      "en": "Standard reference created.",
+      "fa": "مرجع استاندارد ساخته شد."
     },
     "redirect": "/p/maintenance-master-data"
   }

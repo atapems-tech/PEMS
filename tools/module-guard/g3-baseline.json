@@ -186,7 +186,6 @@
  "PEMS.Web/Services/InstrumentOperations.cs": 5,
  "PEMS.Web/Services/IrnReceiptOperations.cs": 3,
  "PEMS.Web/Services/LetterDetailsOperations.cs": 3,
- "PEMS.Web/Services/MaintenanceMasterDataOperations.cs": 26,
  "PEMS.Web/Services/MaintenancePlanOperations.cs": 1,
  "PEMS.Web/Services/MechanicalEquipmentOperations.cs": 2,
  "PEMS.Web/Services/MeetingInspectionOperations.cs": 4,

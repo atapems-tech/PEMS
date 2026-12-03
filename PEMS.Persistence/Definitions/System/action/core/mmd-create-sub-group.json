@@ -4,12 +4,12 @@
   "appKey": "core",
   "version": 1,
   "title": {
-    "en": "CreateSubGroup",
-    "fa": "زیرگروه تعمیراتی ساخته شد."
+    "en": "Create maintenance sub-group",
+    "fa": "ایجاد زیرگروه تعمیراتی"
   },
   "description": {
-    "en": "CreateSubGroup",
-    "fa": "زیرگروه تعمیراتی ساخته شد."
+    "en": "Create maintenance sub-group",
+    "fa": "ایجاد زیرگروه تعمیراتی"
   },
   "payload": {
     "kind": "handler",
@@ -26,7 +26,7 @@
       }
     },
     "success": {
-      "en": "زیرگروه تعمیراتی ساخته شد.",
+      "en": "Maintenance sub-group created.",
       "fa": "زیرگروه تعمیراتی ساخته شد."
     },
     "redirect": "/p/maintenance-master-data"

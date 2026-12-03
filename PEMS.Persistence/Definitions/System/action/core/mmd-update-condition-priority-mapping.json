@@ -4,27 +4,28 @@
   "appKey": "core",
   "version": 1,
   "title": {
-    "en": "UpdateConditionPriorityMapping",
-    "fa": "نگاشت Condition→Priority به‌روزرسانی شد."
+    "en": "Update condition to priority mapping",
+    "fa": "ویرایش نگاشت وضعیت به اولویت"
   },
   "description": {
-    "en": "UpdateConditionPriorityMapping",
-    "fa": "نگاشت Condition→Priority به‌روزرسانی شد."
+    "en": "Update condition to priority mapping",
+    "fa": "ویرایش نگاشت وضعیت به اولویت"
   },
   "payload": {
     "kind": "handler",
-    "handler": "operation.invoke",
+    "handler": "entity.update",
     "parameters": {
-      "model": "MaintenanceMasterData",
-      "action": "UpdateConditionPriorityMapping",
-      "args": {
-        "id": "field:id",
-        "priority": "field:priority"
-      }
+      "entity": "ConditionPriorityMapping",
+      "map": {
+        "priority": "Priority"
+      },
+      "required": [
+        "Priority"
+      ]
     },
     "success": {
-      "en": "نگاشت Condition→Priority به‌روزرسانی شد.",
-      "fa": "نگاشت Condition→Priority به‌روزرسانی شد."
+      "en": "Condition to priority mapping updated.",
+      "fa": "نگاشت وضعیت به اولویت به‌روزرسانی شد."
     },
     "redirect": "/p/maintenance-master-data"
   }

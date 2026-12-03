@@ -4,18 +4,18 @@
   "appKey": "core",
   "version": 1,
   "title": {
-    "en": "UpdateConditionPriorityMapping",
-    "fa": "UpdateConditionPriorityMapping"
+    "en": "Update condition to priority mapping",
+    "fa": "ویرایش نگاشت وضعیت به اولویت"
   },
   "description": {
-    "en": "UpdateConditionPriorityMapping",
-    "fa": "UpdateConditionPriorityMapping"
+    "en": "Update condition to priority mapping",
+    "fa": "ویرایش نگاشت وضعیت به اولویت"
   },
   "payload": {
     "id": "mmd-update-condition-priority-mapping",
     "title": {
-      "en": "UpdateConditionPriorityMapping",
-      "fa": "UpdateConditionPriorityMapping"
+      "en": "Update condition to priority mapping",
+      "fa": "ویرایش نگاشت وضعیت به اولویت"
     },
     "submitLabel": {
       "en": "Submit",
@@ -27,8 +27,8 @@
       {
         "name": "id",
         "label": {
-          "en": "Id",
-          "fa": "id"
+          "en": "Record",
+          "fa": "رکورد"
         },
         "kind": "number",
         "required": true,
@@ -43,7 +43,7 @@
         "name": "priority",
         "label": {
           "en": "Priority",
-          "fa": "priority"
+          "fa": "اولویت"
         },
         "kind": "text",
         "required": true,

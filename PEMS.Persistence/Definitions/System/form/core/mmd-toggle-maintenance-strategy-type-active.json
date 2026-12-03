@@ -4,18 +4,18 @@
   "appKey": "core",
   "version": 1,
   "title": {
-    "en": "ToggleMaintenanceStrategyTypeActive",
-    "fa": "ToggleMaintenanceStrategyTypeActive"
+    "en": "Activate or deactivate maintenance strategy type",
+    "fa": "فعال یا غیرفعال کردن نوع استراتژی تعمیرات"
   },
   "description": {
-    "en": "ToggleMaintenanceStrategyTypeActive",
-    "fa": "ToggleMaintenanceStrategyTypeActive"
+    "en": "Activate or deactivate maintenance strategy type",
+    "fa": "فعال یا غیرفعال کردن نوع استراتژی تعمیرات"
   },
   "payload": {
     "id": "mmd-toggle-maintenance-strategy-type-active",
     "title": {
-      "en": "ToggleMaintenanceStrategyTypeActive",
-      "fa": "ToggleMaintenanceStrategyTypeActive"
+      "en": "Activate or deactivate maintenance strategy type",
+      "fa": "فعال یا غیرفعال کردن نوع استراتژی تعمیرات"
     },
     "submitLabel": {
       "en": "Submit",
@@ -27,8 +27,8 @@
       {
         "name": "id",
         "label": {
-          "en": "Id",
-          "fa": "id"
+          "en": "Record",
+          "fa": "رکورد"
         },
         "kind": "number",
         "required": true,

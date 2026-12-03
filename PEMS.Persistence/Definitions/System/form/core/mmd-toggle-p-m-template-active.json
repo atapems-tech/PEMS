@@ -4,18 +4,18 @@
   "appKey": "core",
   "version": 1,
   "title": {
-    "en": "TogglePMTemplateActive",
-    "fa": "TogglePMTemplateActive"
+    "en": "Activate or deactivate PM template",
+    "fa": "فعال یا غیرفعال کردن قالب نگهداری پیشگیرانه"
   },
   "description": {
-    "en": "TogglePMTemplateActive",
-    "fa": "TogglePMTemplateActive"
+    "en": "Activate or deactivate PM template",
+    "fa": "فعال یا غیرفعال کردن قالب نگهداری پیشگیرانه"
   },
   "payload": {
     "id": "mmd-toggle-p-m-template-active",
     "title": {
-      "en": "TogglePMTemplateActive",
-      "fa": "TogglePMTemplateActive"
+      "en": "Activate or deactivate PM template",
+      "fa": "فعال یا غیرفعال کردن قالب نگهداری پیشگیرانه"
     },
     "submitLabel": {
       "en": "Submit",
@@ -27,8 +27,8 @@
       {
         "name": "id",
         "label": {
-          "en": "Id",
-          "fa": "id"
+          "en": "Record",
+          "fa": "رکورد"
         },
         "kind": "number",
         "required": true,

@@ -4,27 +4,46 @@
   "appKey": "core",
   "version": 1,
   "title": {
-    "en": "CreateConditionPriorityMapping",
-    "fa": "نگاشت Condition→Priority ساخته شد."
+    "en": "Create condition to priority mapping",
+    "fa": "ایجاد نگاشت وضعیت به اولویت"
   },
   "description": {
-    "en": "CreateConditionPriorityMapping",
-    "fa": "نگاشت Condition→Priority ساخته شد."
+    "en": "Create condition to priority mapping",
+    "fa": "ایجاد نگاشت وضعیت به اولویت"
   },
   "payload": {
     "kind": "handler",
-    "handler": "operation.invoke",
+    "handler": "entity.create",
     "parameters": {
-      "model": "MaintenanceMasterData",
-      "action": "CreateConditionPriorityMapping",
-      "args": {
-        "condition": "field:condition",
-        "priority": "field:priority"
-      }
+      "entity": "ConditionPriorityMapping",
+      "map": {
+        "condition": "Condition",
+        "priority": "Priority"
+      },
+      "required": [
+        "Condition",
+        "Priority"
+      ],
+      "defaults": {
+        "IsSystemDefault": false,
+        "IsActive": true,
+        "CreatedDate": "$now"
+      },
+      "unique": [
+        {
+          "fields": [
+            "Condition"
+          ],
+          "message": {
+            "en": "A mapping for this condition already exists.",
+            "fa": "نگاشتی برای این وضعیت از قبل وجود دارد."
+          }
+        }
+      ]
     },
     "success": {
-      "en": "نگاشت Condition→Priority ساخته شد.",
-      "fa": "نگاشت Condition→Priority ساخته شد."
+      "en": "Condition to priority mapping created.",
+      "fa": "نگاشت وضعیت به اولویت ساخته شد."
     },
     "redirect": "/p/maintenance-master-data"
   }

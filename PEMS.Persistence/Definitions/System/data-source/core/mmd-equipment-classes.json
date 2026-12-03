@@ -13,10 +13,28 @@
   },
   "payload": {
     "kind": "grid",
-    "provider": "operation",
+    "provider": "entity",
     "parameters": {
-      "model": "MaintenanceMasterDataPage",
-      "action": "EquipmentClasses"
+      "entity": "EquipmentClass",
+      "fields": [
+        "Code",
+        "Name",
+        "NameFa",
+        "IsActive",
+        "DisplayOrder"
+      ],
+      "search": [
+        "Code",
+        "Name",
+        "NameFa"
+      ],
+      "sort": [
+        "DisplayOrder",
+        "Name"
+      ],
+      "where": {
+        "IsActive": true
+      }
     }
   }
 }

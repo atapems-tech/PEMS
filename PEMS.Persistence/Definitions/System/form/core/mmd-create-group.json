@@ -4,18 +4,18 @@
   "appKey": "core",
   "version": 1,
   "title": {
-    "en": "CreateGroup",
-    "fa": "CreateGroup"
+    "en": "Create maintenance group",
+    "fa": "ایجاد گروه تعمیراتی"
   },
   "description": {
-    "en": "CreateGroup",
-    "fa": "CreateGroup"
+    "en": "Create maintenance group",
+    "fa": "ایجاد گروه تعمیراتی"
   },
   "payload": {
     "id": "mmd-create-group",
     "title": {
-      "en": "CreateGroup",
-      "fa": "CreateGroup"
+      "en": "Create maintenance group",
+      "fa": "ایجاد گروه تعمیراتی"
     },
     "openIn": "dialog",
     "submitLabel": {
@@ -29,7 +29,7 @@
         "name": "code",
         "label": {
           "en": "Code",
-          "fa": "code"
+          "fa": "کد"
         },
         "kind": "text",
         "required": true,
@@ -45,7 +45,7 @@
         "name": "name",
         "label": {
           "en": "Name",
-          "fa": "name"
+          "fa": "نام"
         },
         "kind": "text",
         "required": true,
@@ -60,8 +60,8 @@
       {
         "name": "disciplineId",
         "label": {
-          "en": "Discipline id",
-          "fa": "disciplineId"
+          "en": "Discipline",
+          "fa": "دیسیپلین"
         },
         "kind": "select",
         "required": true,
@@ -77,7 +77,7 @@
         "name": "description",
         "label": {
           "en": "Description",
-          "fa": "description"
+          "fa": "شرح"
         },
         "kind": "text",
         "maxLength": 500

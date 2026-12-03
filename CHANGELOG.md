@@ -3,6 +3,17 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-04 - SCRUM-1144: Robust DEC B6, maintenance master data on the generic entity providers and handlers (hamid)
+
+### Changed
+
+- SCRUM-1144 (Robust DEC B6, unit mmd): the maintenance master data page reads and writes its reference tables through the generic engines instead of `MaintenanceMasterDataOperations`:
+  - Nine creates (group, skill, qualification, certification, maintenance type, strategy type, equipment class, standard reference, condition priority mapping) use `entity.create`. The required fields, defaults and duplicate rules are the same. The duplicate checks now ignore case.
+  - Fifteen toggles use `entity.toggle`, and the condition priority update uses `entity.update`.
+  - Nine grids use `entity` and five choice lists use `entity-options`. Joined columns are now separate lookup and field columns. Choice labels are a single property: groups show the name, standards and profiles show the code.
+  - All titles, labels and messages are fa+en.
+  - The unused methods are removed from the service and `IMaintenanceMasterDataOperations`. The remaining operations return resource keys (`Mmd_Err_*`) in fa and en.
+  - Kept on operations until the engines can do them: the lists that join a table under another permission, create sub-group, move group, create maintenance activity, create evaluation profile and add evaluation limit.
 ## 2026-12-04 - SCRUM-1093: discipline fields for the generic entity layer, isLetter in the expression language (hamid)
 
 ### Added

@@ -4,18 +4,18 @@
   "appKey": "core",
   "version": 1,
   "title": {
-    "en": "ToggleEquipmentClassActive",
-    "fa": "ToggleEquipmentClassActive"
+    "en": "Activate or deactivate equipment class",
+    "fa": "فعال یا غیرفعال کردن کلاس تجهیز"
   },
   "description": {
-    "en": "ToggleEquipmentClassActive",
-    "fa": "ToggleEquipmentClassActive"
+    "en": "Activate or deactivate equipment class",
+    "fa": "فعال یا غیرفعال کردن کلاس تجهیز"
   },
   "payload": {
     "id": "mmd-toggle-equipment-class-active",
     "title": {
-      "en": "ToggleEquipmentClassActive",
-      "fa": "ToggleEquipmentClassActive"
+      "en": "Activate or deactivate equipment class",
+      "fa": "فعال یا غیرفعال کردن کلاس تجهیز"
     },
     "submitLabel": {
       "en": "Submit",
@@ -27,8 +27,8 @@
       {
         "name": "id",
         "label": {
-          "en": "Id",
-          "fa": "id"
+          "en": "Record",
+          "fa": "رکورد"
         },
         "kind": "number",
         "required": true,

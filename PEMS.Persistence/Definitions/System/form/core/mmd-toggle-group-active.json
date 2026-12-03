@@ -4,18 +4,18 @@
   "appKey": "core",
   "version": 1,
   "title": {
-    "en": "ToggleGroupActive",
-    "fa": "ToggleGroupActive"
+    "en": "Activate or deactivate maintenance group",
+    "fa": "فعال یا غیرفعال کردن گروه تعمیراتی"
   },
   "description": {
-    "en": "ToggleGroupActive",
-    "fa": "ToggleGroupActive"
+    "en": "Activate or deactivate maintenance group",
+    "fa": "فعال یا غیرفعال کردن گروه تعمیراتی"
   },
   "payload": {
     "id": "mmd-toggle-group-active",
     "title": {
-      "en": "ToggleGroupActive",
-      "fa": "ToggleGroupActive"
+      "en": "Activate or deactivate maintenance group",
+      "fa": "فعال یا غیرفعال کردن گروه تعمیراتی"
     },
     "submitLabel": {
       "en": "Submit",
@@ -27,8 +27,8 @@
       {
         "name": "id",
         "label": {
-          "en": "Id",
-          "fa": "id"
+          "en": "Record",
+          "fa": "رکورد"
         },
         "kind": "number",
         "required": true,

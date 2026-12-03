@@ -13,10 +13,21 @@
   },
   "payload": {
     "kind": "grid",
-    "provider": "operation",
+    "provider": "entity",
     "parameters": {
-      "model": "MaintenanceMasterDataPage",
-      "action": "ConditionPriorities"
+      "entity": "ConditionPriorityMapping",
+      "fields": [
+        "Condition",
+        "Priority",
+        "IsActive"
+      ],
+      "search": [
+        "Condition",
+        "Priority"
+      ],
+      "sort": [
+        "Condition"
+      ]
     }
   }
 }

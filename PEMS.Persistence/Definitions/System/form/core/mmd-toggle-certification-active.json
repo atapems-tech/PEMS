@@ -4,18 +4,18 @@
   "appKey": "core",
   "version": 1,
   "title": {
-    "en": "ToggleCertificationActive",
-    "fa": "ToggleCertificationActive"
+    "en": "Activate or deactivate certification",
+    "fa": "فعال یا غیرفعال کردن گواهینامه"
   },
   "description": {
-    "en": "ToggleCertificationActive",
-    "fa": "ToggleCertificationActive"
+    "en": "Activate or deactivate certification",
+    "fa": "فعال یا غیرفعال کردن گواهینامه"
   },
   "payload": {
     "id": "mmd-toggle-certification-active",
     "title": {
-      "en": "ToggleCertificationActive",
-      "fa": "ToggleCertificationActive"
+      "en": "Activate or deactivate certification",
+      "fa": "فعال یا غیرفعال کردن گواهینامه"
     },
     "submitLabel": {
       "en": "Submit",
@@ -27,8 +27,8 @@
       {
         "name": "id",
         "label": {
-          "en": "Id",
-          "fa": "id"
+          "en": "Record",
+          "fa": "رکورد"
         },
         "kind": "number",
         "required": true,

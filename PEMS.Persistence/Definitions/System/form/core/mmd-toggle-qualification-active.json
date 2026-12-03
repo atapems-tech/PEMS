@@ -4,18 +4,18 @@
   "appKey": "core",
   "version": 1,
   "title": {
-    "en": "ToggleQualificationActive",
-    "fa": "ToggleQualificationActive"
+    "en": "Activate or deactivate qualification",
+    "fa": "فعال یا غیرفعال کردن صلاحیت"
   },
   "description": {
-    "en": "ToggleQualificationActive",
-    "fa": "ToggleQualificationActive"
+    "en": "Activate or deactivate qualification",
+    "fa": "فعال یا غیرفعال کردن صلاحیت"
   },
   "payload": {
     "id": "mmd-toggle-qualification-active",
     "title": {
-      "en": "ToggleQualificationActive",
-      "fa": "ToggleQualificationActive"
+      "en": "Activate or deactivate qualification",
+      "fa": "فعال یا غیرفعال کردن صلاحیت"
     },
     "submitLabel": {
       "en": "Submit",
@@ -27,8 +27,8 @@
       {
         "name": "id",
         "label": {
-          "en": "Id",
-          "fa": "id"
+          "en": "Record",
+          "fa": "رکورد"
         },
         "kind": "number",
         "required": true,

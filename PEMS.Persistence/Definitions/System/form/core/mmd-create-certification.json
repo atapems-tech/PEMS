@@ -4,18 +4,18 @@
   "appKey": "core",
   "version": 1,
   "title": {
-    "en": "CreateCertification",
-    "fa": "CreateCertification"
+    "en": "Create certification",
+    "fa": "ایجاد گواهینامه"
   },
   "description": {
-    "en": "CreateCertification",
-    "fa": "CreateCertification"
+    "en": "Create certification",
+    "fa": "ایجاد گواهینامه"
   },
   "payload": {
     "id": "mmd-create-certification",
     "title": {
-      "en": "CreateCertification",
-      "fa": "CreateCertification"
+      "en": "Create certification",
+      "fa": "ایجاد گواهینامه"
     },
     "openIn": "dialog",
     "submitLabel": {
@@ -29,7 +29,7 @@
         "name": "name",
         "label": {
           "en": "Name",
-          "fa": "name"
+          "fa": "نام"
         },
         "kind": "text",
         "required": true,
@@ -44,8 +44,8 @@
       {
         "name": "disciplineId",
         "label": {
-          "en": "Discipline id",
-          "fa": "disciplineId"
+          "en": "Discipline",
+          "fa": "دیسیپلین"
         },
         "kind": "select",
         "optionsFrom": "mmd-disciplines-choices"
@@ -54,7 +54,7 @@
         "name": "description",
         "label": {
           "en": "Description",
-          "fa": "description"
+          "fa": "شرح"
         },
         "kind": "text",
         "maxLength": 500

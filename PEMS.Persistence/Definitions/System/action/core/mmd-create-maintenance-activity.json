@@ -4,12 +4,12 @@
   "appKey": "core",
   "version": 1,
   "title": {
-    "en": "CreateMaintenanceActivity",
-    "fa": "Maintenance Activity ساخته شد."
+    "en": "Create maintenance activity",
+    "fa": "ایجاد فعالیت تعمیراتی"
   },
   "description": {
-    "en": "CreateMaintenanceActivity",
-    "fa": "Maintenance Activity ساخته شد."
+    "en": "Create maintenance activity",
+    "fa": "ایجاد فعالیت تعمیراتی"
   },
   "payload": {
     "kind": "handler",
@@ -27,8 +27,8 @@
       }
     },
     "success": {
-      "en": "Maintenance Activity ساخته شد.",
-      "fa": "Maintenance Activity ساخته شد."
+      "en": "Maintenance activity created.",
+      "fa": "فعالیت تعمیراتی ساخته شد."
     },
     "redirect": "/p/maintenance-master-data"
   }

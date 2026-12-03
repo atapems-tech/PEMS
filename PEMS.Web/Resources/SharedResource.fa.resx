@@ -1692,6 +1692,14 @@
   <data name="Rcm_Err_InspectionExceedsPf" xml:space="preserve"><value>فاصله‌ی بازرسی نمی‌تواند از فاصله‌ی P-F بیشتر باشد.</value></data>
   <data name="Rcm_Err_ClassRequired" xml:space="preserve"><value>کلاس تجهیز الزامی است.</value></data>
   <data name="Rcm_Err_ClassNotFound" xml:space="preserve"><value>کلاس تجهیز یافت نشد یا غیرفعال است.</value></data>
+  <data name="Mmd_Err_ActivityCodeNameRequired" xml:space="preserve"><value>کد و نام فعالیت تعمیراتی الزامی هستند.</value></data>
+  <data name="Mmd_Err_GroupNotActive" xml:space="preserve"><value>گروه تعمیراتی انتخاب‌شده معتبر یا فعال نیست.</value></data>
+  <data name="Mmd_Err_ActivityCodeDuplicate" xml:space="preserve"><value>فعالیت تعمیراتی با همین کد از قبل وجود دارد.</value></data>
+  <data name="Mmd_Err_ProfileRequired" xml:space="preserve"><value>کد، نام و نوع متغیر الزامی هستند.</value></data>
+  <data name="Mmd_Err_ProfileCodeDuplicate" xml:space="preserve"><value>پروفایل ارزیابی با همین کد از قبل وجود دارد.</value></data>
+  <data name="Mmd_Err_LimitStatusRequired" xml:space="preserve"><value>وضعیت الزامی است.</value></data>
+  <data name="Mmd_Err_LimitValueRequired" xml:space="preserve"><value>حداقل یکی از مقدار پایین یا بالا باید وارد شود؛ آستانه‌ی خالی یا فرضی ثبت نمی‌شود.</value></data>
+  <data name="Mmd_Err_ProfileNotFound" xml:space="preserve"><value>پروفایل ارزیابی معتبر نیست.</value></data>
   <data name="Rcm_Err_FailureModeNotFound" xml:space="preserve"><value>حالت خرابی در کاتالوگ یافت نشد یا غیرفعال است.</value></data>
   <data name="Rcm_Err_FailureModeClassMismatch" xml:space="preserve"><value>حالت خرابی متعلق به کلاس تجهیز انتخاب‌شده نیست.</value></data>
   <data name="Rcm_Err_FailureCauseNotFound" xml:space="preserve"><value>علت خرابی یافت نشد یا غیرفعال است.</value></data>

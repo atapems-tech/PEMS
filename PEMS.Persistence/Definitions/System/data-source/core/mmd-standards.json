@@ -13,10 +13,29 @@
   },
   "payload": {
     "kind": "grid",
-    "provider": "operation",
+    "provider": "entity",
     "parameters": {
-      "model": "MaintenanceMasterDataPage",
-      "action": "Standards"
+      "entity": "StandardReference",
+      "fields": [
+        "Code",
+        "Title",
+        "Organization",
+        "StandardNumber",
+        "IsActive"
+      ],
+      "search": [
+        "Code",
+        "Title",
+        "Organization",
+        "StandardNumber"
+      ],
+      "sort": [
+        "Organization",
+        "StandardNumber"
+      ],
+      "where": {
+        "IsActive": true
+      }
     }
   }
 }

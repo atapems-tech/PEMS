@@ -4,18 +4,18 @@
   "appKey": "core",
   "version": 1,
   "title": {
-    "en": "CreateConditionPriorityMapping",
-    "fa": "CreateConditionPriorityMapping"
+    "en": "Create condition to priority mapping",
+    "fa": "ایجاد نگاشت وضعیت به اولویت"
   },
   "description": {
-    "en": "CreateConditionPriorityMapping",
-    "fa": "CreateConditionPriorityMapping"
+    "en": "Create condition to priority mapping",
+    "fa": "ایجاد نگاشت وضعیت به اولویت"
   },
   "payload": {
     "id": "mmd-create-condition-priority-mapping",
     "title": {
-      "en": "CreateConditionPriorityMapping",
-      "fa": "CreateConditionPriorityMapping"
+      "en": "Create condition to priority mapping",
+      "fa": "ایجاد نگاشت وضعیت به اولویت"
     },
     "openIn": "dialog",
     "submitLabel": {
@@ -29,7 +29,7 @@
         "name": "condition",
         "label": {
           "en": "Condition",
-          "fa": "condition"
+          "fa": "وضعیت تجهیز"
         },
         "kind": "text",
         "required": true,
@@ -45,7 +45,7 @@
         "name": "priority",
         "label": {
           "en": "Priority",
-          "fa": "priority"
+          "fa": "اولویت"
         },
         "kind": "text",
         "required": true,

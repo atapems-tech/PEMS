@@ -4,25 +4,22 @@
   "appKey": "core",
   "version": 1,
   "title": {
-    "en": "ToggleGroupActive",
-    "fa": "وضعیت گروه تعمیراتی به‌روزرسانی شد."
+    "en": "Activate or deactivate maintenance group",
+    "fa": "فعال یا غیرفعال کردن گروه تعمیراتی"
   },
   "description": {
-    "en": "ToggleGroupActive",
-    "fa": "وضعیت گروه تعمیراتی به‌روزرسانی شد."
+    "en": "Activate or deactivate maintenance group",
+    "fa": "فعال یا غیرفعال کردن گروه تعمیراتی"
   },
   "payload": {
     "kind": "handler",
-    "handler": "operation.invoke",
+    "handler": "entity.toggle",
     "parameters": {
-      "model": "MaintenanceMasterData",
-      "action": "ToggleGroupActive",
-      "args": {
-        "id": "field:id"
-      }
+      "entity": "MaintenanceGroup",
+      "property": "IsActive"
     },
     "success": {
-      "en": "وضعیت گروه تعمیراتی به‌روزرسانی شد.",
+      "en": "Maintenance group status updated.",
       "fa": "وضعیت گروه تعمیراتی به‌روزرسانی شد."
     },
     "redirect": "/p/maintenance-master-data"

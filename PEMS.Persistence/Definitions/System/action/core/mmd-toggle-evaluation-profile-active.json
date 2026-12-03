@@ -4,26 +4,23 @@
   "appKey": "core",
   "version": 1,
   "title": {
-    "en": "ToggleEvaluationProfileActive",
-    "fa": "وضعیت Evaluation Profile به‌روزرسانی شد."
+    "en": "Activate or deactivate evaluation profile",
+    "fa": "فعال یا غیرفعال کردن پروفایل ارزیابی"
   },
   "description": {
-    "en": "ToggleEvaluationProfileActive",
-    "fa": "وضعیت Evaluation Profile به‌روزرسانی شد."
+    "en": "Activate or deactivate evaluation profile",
+    "fa": "فعال یا غیرفعال کردن پروفایل ارزیابی"
   },
   "payload": {
     "kind": "handler",
-    "handler": "operation.invoke",
+    "handler": "entity.toggle",
     "parameters": {
-      "model": "MaintenanceMasterData",
-      "action": "ToggleEvaluationProfileActive",
-      "args": {
-        "id": "field:id"
-      }
+      "entity": "EvaluationProfile",
+      "property": "IsActive"
     },
     "success": {
-      "en": "وضعیت Evaluation Profile به‌روزرسانی شد.",
-      "fa": "وضعیت Evaluation Profile به‌روزرسانی شد."
+      "en": "Evaluation profile status updated.",
+      "fa": "وضعیت پروفایل ارزیابی به‌روزرسانی شد."
     },
     "redirect": "/p/maintenance-master-data"
   }

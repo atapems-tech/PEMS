@@ -4,18 +4,18 @@
   "appKey": "core",
   "version": 1,
   "title": {
-    "en": "ToggleMaintenanceActivityActive",
-    "fa": "ToggleMaintenanceActivityActive"
+    "en": "Activate or deactivate maintenance activity",
+    "fa": "فعال یا غیرفعال کردن فعالیت تعمیراتی"
   },
   "description": {
-    "en": "ToggleMaintenanceActivityActive",
-    "fa": "ToggleMaintenanceActivityActive"
+    "en": "Activate or deactivate maintenance activity",
+    "fa": "فعال یا غیرفعال کردن فعالیت تعمیراتی"
   },
   "payload": {
     "id": "mmd-toggle-maintenance-activity-active",
     "title": {
-      "en": "ToggleMaintenanceActivityActive",
-      "fa": "ToggleMaintenanceActivityActive"
+      "en": "Activate or deactivate maintenance activity",
+      "fa": "فعال یا غیرفعال کردن فعالیت تعمیراتی"
     },
     "submitLabel": {
       "en": "Submit",
@@ -27,8 +27,8 @@
       {
         "name": "id",
         "label": {
-          "en": "Id",
-          "fa": "id"
+          "en": "Record",
+          "fa": "رکورد"
         },
         "kind": "number",
         "required": true,

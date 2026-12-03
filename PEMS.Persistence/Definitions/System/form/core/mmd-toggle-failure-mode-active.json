@@ -4,18 +4,18 @@
   "appKey": "core",
   "version": 1,
   "title": {
-    "en": "ToggleFailureModeActive",
-    "fa": "ToggleFailureModeActive"
+    "en": "Activate or deactivate failure mode",
+    "fa": "فعال یا غیرفعال کردن حالت خرابی"
   },
   "description": {
-    "en": "ToggleFailureModeActive",
-    "fa": "ToggleFailureModeActive"
+    "en": "Activate or deactivate failure mode",
+    "fa": "فعال یا غیرفعال کردن حالت خرابی"
   },
   "payload": {
     "id": "mmd-toggle-failure-mode-active",
     "title": {
-      "en": "ToggleFailureModeActive",
-      "fa": "ToggleFailureModeActive"
+      "en": "Activate or deactivate failure mode",
+      "fa": "فعال یا غیرفعال کردن حالت خرابی"
     },
     "submitLabel": {
       "en": "Submit",
@@ -27,8 +27,8 @@
       {
         "name": "id",
         "label": {
-          "en": "Id",
-          "fa": "id"
+          "en": "Record",
+          "fa": "رکورد"
         },
         "kind": "number",
         "required": true,

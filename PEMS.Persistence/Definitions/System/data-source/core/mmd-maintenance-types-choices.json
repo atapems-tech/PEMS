@@ -5,20 +5,20 @@
   "version": 1,
   "title": {
     "en": "MaintenanceTypes",
-    "fa": "MaintenanceTypes"
+    "fa": "انواع نگهداری"
   },
   "description": {
     "en": "MaintenanceTypes",
-    "fa": "MaintenanceTypes"
+    "fa": "انواع نگهداری"
   },
   "payload": {
     "kind": "provider",
-    "provider": "operation-options",
+    "provider": "entity-options",
     "parameters": {
-      "model": "MaintenanceMasterDataPage",
-      "action": "MaintenanceTypesChoices",
-      "value": "value",
-      "label": "label"
+      "entity": "MaintenanceType",
+      "value": "MaintenanceTypeId",
+      "label": "Name",
+      "active": "IsActive"
     }
   }
 }

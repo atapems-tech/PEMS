@@ -4,29 +4,48 @@
   "appKey": "core",
   "version": 1,
   "title": {
-    "en": "CreateMaintenanceType",
-    "fa": "Maintenance Type ساخته شد."
+    "en": "Create maintenance type",
+    "fa": "ایجاد نوع تعمیرات"
   },
   "description": {
-    "en": "CreateMaintenanceType",
-    "fa": "Maintenance Type ساخته شد."
+    "en": "Create maintenance type",
+    "fa": "ایجاد نوع تعمیرات"
   },
   "payload": {
     "kind": "handler",
-    "handler": "operation.invoke",
+    "handler": "entity.create",
     "parameters": {
-      "model": "MaintenanceMasterData",
-      "action": "CreateMaintenanceType",
-      "args": {
-        "code": "field:code",
-        "name": "field:name",
-        "nameFa": "field:nameFa",
-        "description": "field:description"
-      }
+      "entity": "MaintenanceType",
+      "map": {
+        "code": "Code",
+        "name": "Name",
+        "nameFa": "NameFa",
+        "description": "Description"
+      },
+      "required": [
+        "Code",
+        "Name"
+      ],
+      "defaults": {
+        "IsSystemDefault": false,
+        "IsActive": true,
+        "CreatedDate": "$now"
+      },
+      "unique": [
+        {
+          "fields": [
+            "Code"
+          ],
+          "message": {
+            "en": "A maintenance type with the same code already exists.",
+            "fa": "نوع نگهداری با همین کد از قبل وجود دارد."
+          }
+        }
+      ]
     },
     "success": {
-      "en": "Maintenance Type ساخته شد.",
-      "fa": "Maintenance Type ساخته شد."
+      "en": "Maintenance type created.",
+      "fa": "نوع نگهداری ساخته شد."
     },
     "redirect": "/p/maintenance-master-data"
   }

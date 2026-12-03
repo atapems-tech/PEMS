@@ -4,12 +4,12 @@
   "appKey": "core",
   "version": 1,
   "title": {
-    "en": "AddEvaluationLimit",
-    "fa": "آستانه‌ی ارزیابی اضافه شد."
+    "en": "Add evaluation limit",
+    "fa": "افزودن آستانه‌ی ارزیابی"
   },
   "description": {
-    "en": "AddEvaluationLimit",
-    "fa": "آستانه‌ی ارزیابی اضافه شد."
+    "en": "Add evaluation limit",
+    "fa": "افزودن آستانه‌ی ارزیابی"
   },
   "payload": {
     "kind": "handler",
@@ -27,7 +27,7 @@
       }
     },
     "success": {
-      "en": "آستانه‌ی ارزیابی اضافه شد.",
+      "en": "Evaluation limit added.",
       "fa": "آستانه‌ی ارزیابی اضافه شد."
     },
     "redirect": "/p/maintenance-master-data"
