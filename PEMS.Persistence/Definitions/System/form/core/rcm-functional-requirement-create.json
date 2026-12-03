@@ -13,6 +13,7 @@
   },
   "payload": {
     "id": "rcm-functional-requirement-create",
+    "openIn": "dialog",
     "title": {
       "en": "New functional requirement",
       "fa": "کارکرد الزامی جدید"

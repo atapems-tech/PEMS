@@ -13,6 +13,7 @@
   },
   "payload": {
     "id": "equipment-assign-foundation",
+    "openIn": "dialog",
     "title": {
       "en": "Place the equipment",
       "fa": "تعیین جایگاه تجهیز"

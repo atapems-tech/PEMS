@@ -13,6 +13,7 @@
   },
   "payload": {
     "id": "instrument-create",
+    "openIn": "dialog",
     "title": {
       "en": "New instrument",
       "fa": "ابزار جدید"

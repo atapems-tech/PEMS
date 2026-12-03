@@ -13,6 +13,7 @@
   },
   "payload": {
     "id": "team-position-update",
+    "openIn": "dialog",
     "title": {
       "en": "Edit a position",
       "fa": "ویرایش سمت"

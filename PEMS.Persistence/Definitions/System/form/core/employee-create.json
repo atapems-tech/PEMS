@@ -13,6 +13,7 @@
   },
   "payload": {
     "id": "employee-create",
+    "openIn": "dialog",
     "title": {
       "en": "Employee",
       "fa": "کارمند"

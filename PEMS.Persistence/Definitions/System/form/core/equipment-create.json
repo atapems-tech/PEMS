@@ -13,6 +13,7 @@
   },
   "payload": {
     "id": "equipment-create",
+    "openIn": "dialog",
     "title": {
       "en": "New equipment",
       "fa": "تجهیز جدید"

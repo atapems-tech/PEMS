@@ -13,6 +13,7 @@
   },
   "payload": {
     "id": "mechanical-equipment-classify-static",
+    "openIn": "dialog",
     "title": {
       "en": "Classify as static equipment",
       "fa": "ثبت زیررده Static"

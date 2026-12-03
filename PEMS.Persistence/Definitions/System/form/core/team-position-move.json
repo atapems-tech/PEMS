@@ -13,6 +13,7 @@
   },
   "payload": {
     "id": "team-position-move",
+    "openIn": "dialog",
     "title": {
       "en": "Move a position",
       "fa": "جابه‌جایی سمت"

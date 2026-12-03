@@ -13,6 +13,7 @@
   },
   "payload": {
     "id": "rcm-functional-failure-create",
+    "openIn": "dialog",
     "title": {
       "en": "New functional failure",
       "fa": "خرابی کارکردی جدید"

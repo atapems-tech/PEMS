@@ -13,6 +13,7 @@
   },
   "payload": {
     "id": "employee-labor-rate",
+    "openIn": "dialog",
     "title": {
       "en": "Labor rate",
       "fa": "نرخ دستمزد"

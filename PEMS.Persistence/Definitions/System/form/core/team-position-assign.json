@@ -13,6 +13,7 @@
   },
   "payload": {
     "id": "team-position-assign",
+    "openIn": "dialog",
     "title": {
       "en": "Assign an employee to a position",
       "fa": "تخصیص کارمند به سمت"
