@@ -196,5 +196,7 @@ internal static class EntityCatalogDefaults
             .Readable("MaterialItemId", "WarehouseId", "StorageLocationId", "OnHandQuantity", "ReservedQuantity", "MinimumQuantity", "MaximumQuantity", "ReorderPoint", "ReorderQuantity", "LastUpdated", "IsActive", "CreatedDate"))
         .Add<InventoryTransaction>("InventoryTransactionId", e => e.Read("MaterialItem.View")
             .Readable("MaterialItemId", "WarehouseId", "StorageLocationId", "TransactionType", "Quantity", "UomId", "ReferenceType", "ReferenceId", "WorkOrderId", "StoreRequisitionLineId",
-                "MaterialReservationId", "EmployeeId", "TransactionDate", "Reason", "ProductionBatchId"));
+                "MaterialReservationId", "EmployeeId", "TransactionDate", "Reason", "ProductionBatchId"))
+        // Robust DEC B7 MNT, crews (SCRUM-1107): the maintenance roles, read with Crew.View as CrewAdmin.RoleChoices checked; read only, the role master data stays where it is
+        .Add<MaintenanceRole>("MaintenanceRoleId", e => e.Read("Crew.View").Readable("Name", "DisciplineId", "Level", "IsCrewLeadRole", "IsActive", "CreatedDate"));
 }
