@@ -74,9 +74,14 @@
         root.appendChild(shell);
         var scroller = slot(shell, 'scroller'), head = slot(shell, 'head'), filterRow = slot(shell, 'filters'), spacer = slot(shell, 'spacer'), rowsBox = slot(shell, 'rows');
         var statusEl = slot(shell, 'status'), panel = slot(shell, 'panel'), bulk = slot(shell, 'bulk'), searchEl = slot(shell, 'search');
-        var chipsEl = slot(shell, 'chips'), filtersBtn = slot(shell, 'filtersBtn'), pageFiltersBtn = slot(shell, 'pageFiltersBtn'), summaryBtn = slot(shell, 'summaryBtn'), pagerEl = slot(shell, 'pager'), pgInfo = slot(shell, 'pgInfo'), pgSize = slot(shell, 'pgSize'), prevBtn = slot(shell, 'prevBtn'), nextBtn = slot(shell, 'nextBtn');
+        var chipsEl = slot(shell, 'chips'), filtersBtn = slot(shell, 'filtersBtn'), pageFiltersBtn = slot(shell, 'pageFiltersBtn'), summaryBtn = slot(shell, 'summaryBtn'), pagerEl = slot(shell, 'pager'), pgInfo = slot(shell, 'pgInfo'), pgSize = slot(shell, 'pgSize'), prevBtn = slot(shell, 'prevBtn'), nextBtn = slot(shell, 'nextBtn'), firstBtn = slot(shell, 'firstBtn'), lastBtn = slot(shell, 'lastBtn'), pgLabel = slot(shell, 'pgLabel');
         if (prevBtn) { prevBtn.setAttribute('aria-label', T.previous || 'Previous page'); prevBtn.setAttribute('title', T.previous || 'Previous page'); }
         if (nextBtn) { nextBtn.setAttribute('aria-label', T.next || 'Next page'); nextBtn.setAttribute('title', T.next || 'Next page'); }
+        // SCRUM-937 (re-audit): the baseline pager: First, Previous, Next, Last, the "Rows per page" label and "Showing 1-20 of 57 records"
+        if (firstBtn) { firstBtn.setAttribute('aria-label', T.first || 'First page'); firstBtn.setAttribute('title', T.first || 'First page'); }
+        if (lastBtn) { lastBtn.setAttribute('aria-label', T.last || 'Last page'); lastBtn.setAttribute('title', T.last || 'Last page'); }
+        if (pgLabel) pgLabel.textContent = T.pageSize || '';
+        if (pgSize && T.pageSize) pgSize.setAttribute('aria-label', T.pageSize);
         var dockedPageFilters = null, dockedSummary = null;
         var look = TYPES[cfg.type || ''] || {};
         var fitViewport = cfg.fit === 'viewport';   // G-04: auto-fit to the window only when the screen asks for it
@@ -496,10 +501,19 @@
                     pgInfo.hidden = !multiPage;
                     prevBtn.hidden = !multiPage;
                     nextBtn.hidden = !multiPage;
+                    if (firstBtn) firstBtn.hidden = !multiPage;
+                    if (lastBtn) lastBtn.hidden = !multiPage;
                     if (multiPage) {
-                        pgInfo.textContent = curPage.toLocaleString(isFaPg ? 'fa-IR' : 'en') + ' / ' + totalPages.toLocaleString(isFaPg ? 'fa-IR' : 'en');
+                        var num = function (n) { return n.toLocaleString(isFaPg ? 'fa-IR' : 'en'); };
+                        pgInfo.textContent = T.page ? T.page.split('{0}').join(num(curPage)).split('{1}').join(num(totalPages)) : num(curPage) + ' / ' + num(totalPages);
                         prevBtn.disabled = curPage <= 1;
                         nextBtn.disabled = curPage >= totalPages;
+                        if (firstBtn) firstBtn.disabled = curPage <= 1;
+                        if (lastBtn) lastBtn.disabled = curPage >= totalPages;
+                        if (!failed && T.showing) {
+                            var fromRow = (curPage - 1) * cfg.pageSize + 1, toRow = Math.min(total, curPage * cfg.pageSize);
+                            statusEl.textContent = T.showing.split('{0}').join(num(fromRow)).split('{1}').join(num(toRow)).split('{2}').join(num(total));
+                        }
                     }
                     pagerEl.dataset.curPage = String(curPage);
                     pagerEl.dataset.totalPages = String(totalPages);
@@ -903,10 +917,10 @@
             else if (kind === 'columns' || kind === 'density' || kind === 'views') openPanel(kind);
             else if (kind === 'export') act.setAttribute('href', cfg.exportUrl + (cfg.exportUrl.indexOf('?') < 0 ? '?' : '&') + query(0).toString());
             else if (kind === 'clearSel') { clearSelection(); draw(); }
-            else if (kind === 'prevPage' || kind === 'nextPage') {
+            else if (kind === 'prevPage' || kind === 'nextPage' || kind === 'firstPage' || kind === 'lastPage') {
                 var ps = Math.max(1, cfg.pageSize || 50), rh = rowHeight();
                 var totalPages = Math.max(1, Math.ceil((total || 0) / ps));
-                var nextP = kind === 'prevPage' ? Math.max(1, logicalPage - 1) : Math.min(totalPages, logicalPage + 1);
+                var nextP = kind === 'firstPage' ? 1 : kind === 'lastPage' ? totalPages : kind === 'prevPage' ? Math.max(1, logicalPage - 1) : Math.min(totalPages, logicalPage + 1);
                 logicalPage = nextP; fetchPage(nextP);
                 var maxScroll = Math.max(0, scroller.scrollHeight - scroller.clientHeight);
                 scroller.scrollTop = Math.min((nextP - 1) * ps * rh, maxScroll);
