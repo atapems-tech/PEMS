@@ -34,6 +34,4 @@ public interface IDocImportPagesOperations
     [PEMS.Application.Common.PemsOperation("DocImportPage", "MdrRows", "MDRImport.View")]
     Task<List<MdrImportRow>> MdrRowsAsync(int batchId);
 
-    [PEMS.Application.Common.PemsOperation("DocImportPage", "MdrProjectOptions", "MDRImport.View")]
-    Task<List<DocImportChoice>> MdrProjectOptionsAsync();
 }

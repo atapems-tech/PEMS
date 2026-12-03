@@ -3,6 +3,14 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-04 - SCRUM-1131: MDR import project choices on the generic entity provider (hamid)
+
+### Changed
+
+- SCRUM-1131 (Robust DEC B11, unit mdr): `mdr-import-project-options-opts` (the upload, rematch and fix-statuses forms) and `mdr-import-project-options` read the active `Project` rows, sorted by name, through `entity-options` and `entity`.
+  - Both keep the operation's permission `MDRImport.View`.
+  - `DocImportPage.MdrProjectOptions` is removed from `IDocImportPagesOperations` and `DocImportPagesOperations`.
+
 ## 2026-12-04 - SCRUM-1127: Robust DEC B7, the job plan tasks on the generic entity grid (hamid)
 
 ### Changed
