@@ -33,6 +33,9 @@ public static class RecordReferenceDataApplier
             if (type is null) { problems.Add($"reference-data {definition.Key}: the record type '{recordTypeKey}' does not exist."); continue; }
             var rows = ReferenceDataKind.Rows(definition.PayloadJson);
             if (rows.SelectMany(r => r.Values.Keys).FirstOrDefault(n => type.Field(n) is null && n != "isActive") is { } unknown) { problems.Add($"reference-data {definition.Key}: '{unknown}' is not a field of {type.Key}."); continue; }
+            // SCRUM-1003 (bilingual rule): a row that fills a text field with a Persian twin fills the twin too; a list that breaks it is not written
+            if (rows.SelectMany(r => r.Values.Where(v => !string.IsNullOrWhiteSpace(v.Value) && type.Twin(v.Key) is { } twin && string.IsNullOrWhiteSpace(r.Values.GetValueOrDefault(twin.Name))).Select(v => $"row {r.Key}: '{v.Key}' has no Persian '{v.Key}Fa'")).FirstOrDefault() is { } untranslated)
+            { problems.Add($"reference-data {definition.Key}: {untranslated} (fa and en are both required)."); continue; }
             try
             {
                 var shipped = new List<ShippedRow>();

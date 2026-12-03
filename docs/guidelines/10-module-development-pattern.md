@@ -48,7 +48,7 @@ A controller, a Razor view or page, a static script or style, a domain entity cl
 
 ## 6. Guardrails (SCRUM-998)
 
-- `python tools/module-guard/guard.py --base origin/main` runs on every pull request (`.github/workflows/module-guard.yml`): it fails on a new module-code file (section 3), asks for `engine-change: SCRUM-n` when engine or library code is added, and checks every definition (envelope, path = `kind/appKey/key.json`, known kind, both `fa` and `en` in every translatable text, no script, inline style or external address). Run it locally before you push; `--self-test` checks the guard itself.
+- `python tools/module-guard/guard.py --base origin/main` runs on every pull request (`.github/workflows/module-guard.yml`): it fails on a new module-code file (section 3), asks for `engine-change: SCRUM-n` when engine or library code is added, and checks every definition (envelope, path = `kind/appKey/key.json`, known kind, both `fa` and `en` in every translatable text and the bilingual rule of section 7a, no script, inline style or external address). Run it locally before you push; `--self-test` checks the guard itself.
 - The ratchet test (SCRUM-611) still fails a new view or controller action when the build runs.
 - Reviewers refuse a module pull request that changes anything outside `PEMS.Persistence/Definitions/System/*/core/{module}-*.json`, the plan, docs and tests.
 
@@ -57,6 +57,16 @@ A controller, a Razor view or page, a static script or style, a domain entity cl
 - Sample data is synthetic: invented names, codes and numbers; never data of a customer, partner or real person; no logo or organisation identity. Mark it `sample: true`.
 - Reference procedures are neutral and bilingual (fa and en); a source document is read only, never copied with its identity.
 - Texts live in the definition as `{ "fa": ..., "en": ... }`; never a resx key for a definition text.
+
+## 7a. Bilingual rule (owner 2026-12-03, SCRUM-1003)
+
+**Every text a module produces or accepts exists in Persian and English**: definition titles and labels, messages, validation and error texts, menus, process states and button labels, permission and role names, help and reference procedures, seed and sample data. A definition with a missing language **stops the application start** (with the pointer of the text) and is **refused by the module guard** in CI.
+
+- A text in a definition is `{ "fa": "...", "en": "..." }`, both filled; the envelope `title` is always such a text, never a plain string.
+- A text kept in a **record** (a value list's name, a record's title) is a **Persian twin**: an English text field `x` and a Persian text field `xFa` (as the platform lists already use `name`/`nameFa`). A `xFa` without `x` is refused; a shipped row (value list or sample) that fills one fills both. The record engines (`record`, `record-options`, grid lookups) show `xFa` to a Persian reader when it is not empty, so a list or a select shows `x` only and each reader sees their language.
+- A workflow stage has `name` and `nameFa`; a transition `label` comes with `labelFa`.
+- A permission set's permission and role titles, and a help article's title, summary and body, are fa/en texts.
+- Engine messages (refusals, errors) are written with both languages in the code (`TranslatableText.Of(("en", ...), ("fa", ...))`), never one.
 
 ## 8. Roles
 

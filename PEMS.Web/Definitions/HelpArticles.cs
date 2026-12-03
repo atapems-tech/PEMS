@@ -13,12 +13,12 @@ namespace PEMS.Web.Definitions;
 // "help-article", row key = article code): a new article is added; a product article nobody edited is updated; an article the customer edited or wrote is never overwritten (the difference is logged); an
 // article the product stopped shipping is unpublished, never deleted. The body is rich text and goes through the same sanitizer as an article written in the Help Center.
 
-/// <summary>The <c>help-article</c> definition kind: <c>{ "code": "TL-PROC-01", "category": "tool-loans", "categoryTitle": { fa, en }, "type": "Procedure", "helpKey": null, "order": 1, "roles": [],
+/// <summary>The <c>help-article</c> definition kind: <c>{ "code": "TL-PROC-01", "category": "tool-loans", "categoryTitle": { fa, en }, "type": "Workflow", "helpKey": null, "order": 1, "roles": [],
 /// "title": { fa, en }, "summary": { fa, en }, "body": { fa, en }, "keywords": { fa, en }, "related": ["TL-PROC-02"] }</c>.</summary>
 public sealed class HelpArticleKind : IDefinitionKind
 {
     public static readonly Regex Code = new("^[A-Za-z0-9]+([._-][A-Za-z0-9]+)*$", RegexOptions.Compiled);
-    public static readonly IReadOnlySet<string> Types = new HashSet<string>(StringComparer.Ordinal) { "Module", "Workflow", "Concept", "RoleGuide", "Procedure", "WorkInstruction", "Standard", "Faq" };
+    public static readonly IReadOnlySet<string> Types = new HashSet<string>(StringComparer.Ordinal) { "Module", "Page", "Field", "Action", "Workflow", "Faq", "Glossary", "Troubleshooting", "RoleGuide", "Concept", "DisciplineGuide", "StandardReference" };
     private static readonly HashSet<string> Allowed = new(StringComparer.Ordinal) { "$schema", "code", "category", "categoryTitle", "categoryIcon", "type", "helpKey", "order", "roles", "title", "summary", "body", "keywords", "related" };
 
     public string Key => "help-article";

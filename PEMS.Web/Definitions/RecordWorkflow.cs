@@ -38,12 +38,17 @@ public sealed class WorkflowDefinitionKind : IDefinitionKind
             if (stages[i] is not JsonObject s) continue;
             foreach (var p in s) if (!Stage.Contains(p.Key)) errors.Add(new($"/stages/{i}/{p.Key}", "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a property of a stage."));
             if (!StageKey.IsMatch(EntityJson.Str(s["key"]) ?? "")) errors.Add(new($"/stages/{i}/key", "invalid-key", "Def_Err_Key", "A stage key is small letters, digits and - (it becomes the record's status)."));
+            if (string.IsNullOrWhiteSpace(EntityJson.Str(s["name"]))) errors.Add(new($"/stages/{i}/name", "missing-translation", "Def_Err_Translation", "A stage has its English name (name) as well as nameFa."));
             if (string.IsNullOrWhiteSpace(EntityJson.Str(s["nameFa"]))) errors.Add(new($"/stages/{i}/nameFa", "missing-translation", "Def_Err_Translation", "A stage has its Persian name (nameFa) as well as name."));
         }
         var transitions = root["transitions"] as JsonArray ?? [];
         for (var i = 0; i < transitions.Count; i++)
             if (transitions[i] is JsonObject t)
+            {
                 foreach (var p in t) if (!Transition.Contains(p.Key)) errors.Add(new($"/transitions/{i}/{p.Key}", "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a property of a transition."));
+                // SCRUM-1003 (bilingual rule): a button label is given in both languages or not at all
+                if (string.IsNullOrWhiteSpace(EntityJson.Str(t["label"])) != string.IsNullOrWhiteSpace(EntityJson.Str(t["labelFa"]))) errors.Add(new($"/transitions/{i}/labelFa", "missing-translation", "Def_Err_Translation", "label (en) and labelFa (fa) are given together."));
+            }
         if (errors.Count > 0) return errors;
         var (_, problems) = ShippedWorkflow.Parse(payloadJson);
         errors.AddRange(problems.Select(p => new DefinitionFieldError("", "invalid-workflow", "Def_Err_Type", p)));

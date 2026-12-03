@@ -148,6 +148,13 @@ internal sealed class RecordFilter(RecordType type, List<object?> parameters)
 /// <summary>The fields and system columns of a record type by name, as field descriptions.</summary>
 internal static class RecordFields
 {
+    /// <summary>SCRUM-1003 (bilingual rule): the column of a field as a reader in <paramref name="culture"/> sees it: for a Persian reader the Persian twin (<c>{name}Fa</c>) when it is not empty, else the
+    /// field itself. Used for what is shown and sorted, never for what is written or filtered.</summary>
+    public static string Shown(RecordType type, string name, string? culture)
+        => culture is not null && culture.StartsWith("fa", StringComparison.OrdinalIgnoreCase) && type.Twin(name) is { } twin
+            ? $"COALESCE(NULLIF({RecordSql.Column(type, twin.Name)}, N''), {RecordSql.Column(type, name)})"
+            : RecordSql.Column(type, name);
+
     private static readonly Dictionary<string, RecordField> SystemFields = new(StringComparer.Ordinal)
     {
         ["id"] = new("id", "number", null, false, 18, 2, false, false, null, null, null, null, null, null),
@@ -237,14 +244,14 @@ public sealed class RecordGridProvider(IServiceScopeFactory scopes) : IGridDataP
         foreach (var s in sorts.Take(5))
         {
             var name = fields.FirstOrDefault(n => string.Equals(n, s.Field, StringComparison.OrdinalIgnoreCase)) ?? throw new GridQueryException($"'{s.Field}' cannot be sorted.");
-            order.Add(RecordSql.Column(type, name) + (s.Descending ? " DESC" : " ASC"));
+            order.Add(RecordFields.Shown(type, name, request.Culture) + (s.Descending ? " DESC" : " ASC"));
         }
         order.Add("[Id] ASC");   // deterministic paging: a page never repeats a row
 
         var from = $" FROM {RecordSql.Quoted(type.Key)}{filter.Sql}";
         var total = Convert.ToInt32(await RecordDb.ScalarAsync(db, "SELECT COUNT(*)" + from + ";", parameters, ct), CultureInfo.InvariantCulture);
         var paged = new List<object?>(parameters) { (request.Grid.Page - 1) * request.Grid.PageSize, request.Grid.PageSize };
-        var sql = $"SELECT {string.Join(", ", fields.Select(n => RecordSql.Column(type, n)))}{from} ORDER BY {string.Join(", ", order)} OFFSET @p{paged.Count - 2} ROWS FETCH NEXT @p{paged.Count - 1} ROWS ONLY;";
+        var sql = $"SELECT {string.Join(", ", fields.Select(n => RecordFields.Shown(type, n, request.Culture)))}{from} ORDER BY {string.Join(", ", order)} OFFSET @p{paged.Count - 2} ROWS FETCH NEXT @p{paged.Count - 1} ROWS ONLY;";
         var rows = await RecordDb.RowsAsync(db, sql, paged, fields, ct);
         foreach (var row in rows) foreach (var k in row.Keys.ToList()) row[k] = RecordValues.Shown(row[k]);
 
@@ -262,7 +269,7 @@ public sealed class RecordGridProvider(IServiceScopeFactory scopes) : IGridDataP
                 if (ids.Count > 0)
                 {
                     var p = ids.Cast<object?>().ToList();
-                    var found = await RecordDb.RowsAsync(db, $"SELECT [Id], {RecordSql.Column(target, label!)} FROM {RecordSql.Quoted(target.Key)} WHERE [Id] IN ({string.Join(", ", ids.Select((_, i) => "@p" + i.ToString(CultureInfo.InvariantCulture)))});", p, ["id", "label"], ct);
+                    var found = await RecordDb.RowsAsync(db, $"SELECT [Id], {RecordFields.Shown(target, label!, request.Culture)} FROM {RecordSql.Quoted(target.Key)} WHERE [Id] IN ({string.Join(", ", ids.Select((_, i) => "@p" + i.ToString(CultureInfo.InvariantCulture)))});", p, ["id", "label"], ct);
                     foreach (var f in found) labels[(int)f["id"]!] = RecordValues.Shown(f["label"]);
                 }
                 foreach (var row in rows) row[column] = row.GetValueOrDefault(source!.Name) is int id ? labels.GetValueOrDefault(id) : null;
@@ -303,7 +310,8 @@ public sealed class RecordOptionsProvider(IServiceScopeFactory scopes) : IDataSo
         if (request.Parameters.GetValueOrDefault("activeOnly") is not "false") filter.Add("[IsActive] = 1");
         filter.Fixed(JsonNode.Parse(request.Parameters.GetValueOrDefault("where") ?? "{}") as JsonObject, request.UserName);
         var db = scope.ServiceProvider.GetRequiredService<PEMSDbContext>();
-        var sql = $"SELECT TOP ({MaxOptions}) {RecordSql.Column(type, value)}, {RecordSql.Column(type, label)} FROM {RecordSql.Quoted(type.Key)}{filter.Sql} ORDER BY {RecordSql.Column(type, label)}, [Id];";
+        var shown = RecordFields.Shown(type, label, request.Culture);   // SCRUM-1003: the Persian twin of the label for a Persian reader
+        var sql = $"SELECT TOP ({MaxOptions}) {RecordSql.Column(type, value)}, {shown} FROM {RecordSql.Quoted(type.Key)}{filter.Sql} ORDER BY {shown}, [Id];";
         var rows = await RecordDb.RowsAsync(db, sql, parameters, ["value", "label"], ct);
         return rows.Select(r => new FieldOption { Value = EntityJson.Show(r["value"]), Label = TranslatableText.Literal(EntityJson.Show(r["label"])) }).ToList();
     }

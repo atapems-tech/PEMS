@@ -112,7 +112,7 @@ public sealed class FileDefinitionStore : IDefinitionStore, IDefinitionFiles, ID
         { Bad("", $"The path must be {kind}/{appKey}/{key}.json."); return null; }
         if (_ownership.OwnerOf(kind) != DefinitionOwner.Files) { Bad("/kind", $"\"{kind}\" is owned by {_ownership.OwnerOf(kind).ToString().ToLowerInvariant()}, not by the files (one owner per kind)."); return null; }
         if (!_kinds.TryGetValue(kind, out var handler)) { Bad("/kind", $"\"{kind}\" is not a registered definition kind."); return null; }
-        if (root["title"] is null) Bad("/title", "title is required (fa and en).");
+        if (root["title"] is not JsonObject) Bad("/title", "title is required as a text in fa and en ({ \"fa\": ..., \"en\": ... }).");   // SCRUM-1003: never a one-language string
         if (root["payload"] is not JsonObject payload) { Bad("/payload", "payload must be an object."); return null; }
         foreach (var unknown in root.Select(p => p.Key).Where(n => n is not ("kind" or "key" or "appKey" or "version" or "title" or "payload" or "description" or "$schema")))
             Bad("/" + unknown, $"\"{unknown}\" is not a property of the envelope.");

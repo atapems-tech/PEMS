@@ -24,6 +24,8 @@ For module builders (developers and agents). Rule: [guideline chapter 10](../gui
 
 The path must be `record-type/core/tool-loans-loan.json`. Unknown envelope properties are refused; every text has `fa` and `en`, not empty. No script, inline style or external address anywhere.
 
+**Bilingual rule (guideline 10 section 7a):** everything you ship is in fa and en, or the application does not start and the guard fails. Texts in a definition are `{ "fa", "en" }` (the `title` too, never a plain string); texts stored in records are twins `x` + `xFa` (a list row fills both); workflow stages have `name` + `nameFa` and a transition `label` comes with `labelFa`; help articles have title, summary and body in both.
+
 ## 2. Worked example: a tool loan register
 
 Requirement: staff borrow tools; a loan is requested, approved by the store keeper and closed on return; a list page, a form, a detail page, a dashboard tile, a menu entry, permissions, a help article and demo rows.
@@ -62,7 +64,7 @@ Every permission and role name starts with `module` and a dot. A set grants only
 }
 ```
 
-(`tool-loans-tool-category` is itself a small `record-type` with `code`, `title`, `titleFa`.) The row `key` becomes the record's `RecordKey`. `owner: platform` rows are updated by later releases while nobody edited them; an edited row, an `application` row and a row the customer added are never overwritten; a row the product stops shipping is made inactive, never deleted.
+(`tool-loans-tool-category` is itself a small `record-type` with `code`, `title`, `titleFa`: `titleFa` is the Persian twin of `title`, so each row fills both, and a select or list that shows `title` shows `titleFa` to a Persian reader.) The row `key` becomes the record's `RecordKey`. `owner: platform` rows are updated by later releases while nobody edited them; an edited row, an `application` row and a row the customer added are never overwritten; a row the product stops shipping is made inactive, never deleted.
 
 ### 2.3 The records - `record-type/core/tool-loans-loan.json` (payload)
 
@@ -170,14 +172,14 @@ A step's `values` add posted values for that step (`field:name`, `literal:text`,
 
 ```json
 { "code": "TL-PROC-01", "category": "tool-loans", "categoryTitle": { "fa": "امانت ابزار", "en": "Tool loans" }, "categoryIcon": "bi-tools",
-  "type": "Procedure", "order": 1, "roles": ["ToolLoans.StoreKeeper"],
+  "type": "Workflow", "order": 1, "roles": ["ToolLoans.StoreKeeper"],
   "title": { "fa": "روش اجرایی امانت ابزار", "en": "Tool loan procedure" },
   "summary": { "fa": "...", "en": "..." },
   "body": { "fa": "<h2>هدف</h2><p>...</p>", "en": "<h2>Purpose</h2><p>...</p>" },
   "keywords": { "fa": "امانت، ابزار", "en": "loan, tool" }, "related": ["TL-PROC-02"] }
 ```
 
-`code` is the stable key (letters, digits, `.`, `_`, `-`); `type` is one of `Module`, `Workflow`, `Concept`, `RoleGuide`, `Procedure`, `WorkInstruction`, `Standard`, `Faq`; `title`, `summary` and `body` are required in **both** fa and en (a missing language stops the start). The body is HTML and is sanitized like an article written in the Help Center. A missing category is created from `categoryTitle`/`categoryIcon`. `related` adds links to other article codes (never removes one). An article the administrator edited is kept; an article you stop shipping is unpublished, not deleted.
+`code` is the stable key (letters, digits, `.`, `_`, `-`); `type` is one of the Help Center types `Module`, `Page`, `Field`, `Action`, `Workflow` (a procedure or work instruction), `Faq`, `Glossary`, `Troubleshooting`, `RoleGuide`, `Concept`, `DisciplineGuide`, `StandardReference`; `title`, `summary` and `body` are required in **both** fa and en (a missing language stops the start). The body is HTML and is sanitized like an article written in the Help Center. A missing category is created from `categoryTitle`/`categoryIcon`. `related` adds links to other article codes (never removes one). An article the administrator edited is kept; an article you stop shipping is unpublished, not deleted.
 
 ### 2.10 Demo rows - `reference-data/core/tool-loans-sample-loans.json` (payload)
 

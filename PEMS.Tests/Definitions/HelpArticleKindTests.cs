@@ -8,7 +8,7 @@ namespace PEMS.Tests.Definitions;
 public sealed class HelpArticleKindTests
 {
     private const string Sample = """
-        { "code": "TL-PROC-01", "category": "tool-loans", "categoryTitle": { "fa": "امانت ابزار", "en": "Tool loans" }, "type": "Procedure", "order": 1, "roles": ["ToolLoans.StoreKeeper"],
+        { "code": "TL-PROC-01", "category": "tool-loans", "categoryTitle": { "fa": "امانت ابزار", "en": "Tool loans" }, "type": "Workflow", "order": 1, "roles": ["ToolLoans.StoreKeeper"],
           "title": { "fa": "روش اجرایی امانت ابزار", "en": "Tool loan procedure" },
           "summary": { "fa": "چگونه ابزار امانت گرفته و بازگردانده می‌شود.", "en": "How a tool is borrowed and returned." },
           "body": { "fa": "<h2>هدف</h2><p>...</p>", "en": "<h2>Purpose</h2><p>...</p>" },
@@ -29,7 +29,7 @@ public sealed class HelpArticleKindTests
     {
         Assert.Contains(Check(Sample.Replace("\"en\": \"Tool loan procedure\"", "\"en\": \"\"")), e => e.Pointer == "/title");
         Assert.Contains(Check(Sample.Replace(", \"en\": \"<h2>Purpose</h2><p>...</p>\"", "")), e => e.Pointer == "/body");
-        Assert.Contains(Check(Sample.Replace("\"Procedure\"", "\"Essay\"")), e => e.Pointer == "/type");
+        Assert.Contains(Check(Sample.Replace("\"Workflow\"", "\"Essay\"")), e => e.Pointer == "/type");
         Assert.Contains(Check(Sample.Replace("\"TL-PROC-01\"", "\"TL PROC 01\"")), e => e.Pointer == "/code");
         Assert.Contains(Check(Sample.Replace("\"order\": 1,", "\"order\": 1, \"logo\": \"x.png\",")), e => e.Pointer == "/logo");
     }
