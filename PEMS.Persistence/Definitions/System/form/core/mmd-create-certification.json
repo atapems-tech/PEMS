@@ -17,6 +17,7 @@
       "en": "CreateCertification",
       "fa": "CreateCertification"
     },
+    "openIn": "dialog",
     "submitLabel": {
       "en": "Submit",
       "fa": "ثبت"

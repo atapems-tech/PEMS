@@ -17,6 +17,7 @@
       "en": "CreateEquipmentClass",
       "fa": "CreateEquipmentClass"
     },
+    "openIn": "dialog",
     "submitLabel": {
       "en": "Submit",
       "fa": "ثبت"

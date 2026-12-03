@@ -17,6 +17,7 @@
       "en": "CreateEvaluationProfile",
       "fa": "CreateEvaluationProfile"
     },
+    "openIn": "dialog",
     "submitLabel": {
       "en": "Submit",
       "fa": "ثبت"

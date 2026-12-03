@@ -17,6 +17,7 @@
       "en": "CreateStandardReference",
       "fa": "CreateStandardReference"
     },
+    "openIn": "dialog",
     "submitLabel": {
       "en": "Submit",
       "fa": "ثبت"

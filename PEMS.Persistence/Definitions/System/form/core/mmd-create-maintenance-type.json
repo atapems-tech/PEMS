@@ -17,6 +17,7 @@
       "en": "CreateMaintenanceType",
       "fa": "CreateMaintenanceType"
     },
+    "openIn": "dialog",
     "submitLabel": {
       "en": "Submit",
       "fa": "ثبت"

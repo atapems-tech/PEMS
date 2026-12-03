@@ -17,6 +17,7 @@
       "en": "Import instruments (xlsx: tag, type, loop, system, ..., calibration interval)",
       "fa": "ایمپورت ابزار دقیق (xlsx: تگ، نوع، حلقه، سیستم، ...، بازه کالیبراسیون)"
     },
+    "openIn": "dialog",
     "submitLabel": {
       "en": "Import",
       "fa": "ایمپورت"

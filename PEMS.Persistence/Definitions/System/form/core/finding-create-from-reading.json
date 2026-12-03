@@ -17,6 +17,7 @@
       "en": "Raise a finding from a condition reading",
       "fa": "ثبت یافته از قرائت پایش وضعیت"
     },
+    "openIn": "dialog",
     "submitLabel": {
       "en": "Record",
       "fa": "ثبت"
