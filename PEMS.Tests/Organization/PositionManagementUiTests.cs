@@ -195,19 +195,18 @@ public class PositionManagementUiTests
     [Fact]
     public void Sidebar_HasOneEntryEach_ForDisciplineMasterData_Positions_OrganizationStructure()
     {
-        var dir = new DirectoryInfo(AppContext.BaseDirectory);
-        while (dir != null && !File.Exists(Path.Combine(dir.FullName, "PEMS.Web/Views/Shared/_SidebarMenu.cshtml"))) dir = dir.Parent;
-        var side = File.ReadAllText(Path.Combine(dir!.FullName, "PEMS.Web/Views/Shared/_SidebarMenu.cshtml"));
-        // Discipline Master Data: once in the full Administration section (admin) and once in the limited, permission-only section
-        Assert.Equal(2, System.Text.RegularExpressions.Regex.Matches(side, "href=\"/p/disciplines\"").Count);   // the discipline master data is a definition page
-        var limitedStart = side.IndexOf("sec-admin-org", StringComparison.Ordinal);
-        var limited = side.Substring(limitedStart, side.IndexOf("@if (canSeeAdminCore)", limitedStart, StringComparison.Ordinal) - limitedStart);
-        Assert.Contains("!canSeeAdminCore && canSeeDisciplineMaster", side);
-        Assert.DoesNotContain("Positions", limited);                 // Position management is never exposed through the limited section
-        Assert.DoesNotContain("asp-controller=\"Organization\"", limited);
-        Assert.Single(System.Text.RegularExpressions.Regex.Matches(side, "href=\"/p/organization-positions\""));
-        Assert.Single(System.Text.RegularExpressions.Regex.Matches(side, "href=\"/p/organization-chart\""));
-        Assert.Single(System.Text.RegularExpressions.Regex.Matches(side, "href=\"/p/employees\""));
+        // B12 (SCRUM-1142): the sidebar is the menu definition (the former sidebar view is gone). Discipline Master Data is one entry that an
+        // administrator sees and a holder of the discipline-master permission alone also sees (the former limited section is its rule)
+        var side = PEMS.Web.Navigation.NavigationMenuDefaults.All;
+        var discipline = Assert.Single(side, d => d.ExternalPath == "/p/disciplines");   // the discipline master data is a definition page
+        Assert.Contains("Flag:DisciplineMaster", discipline.VisibilityRule);
+        Assert.Contains("Flag:DisciplineMaster", side.Single(d => d.Key == "sec.admin").VisibilityRule);
+        foreach (var path in new[] { "/p/organization-positions", "/p/organization-chart", "/p/employees" })
+        {
+            var item = Assert.Single(side, d => d.ExternalPath == path);
+            Assert.DoesNotContain("Flag:DisciplineMaster", item.VisibilityRule);   // Position management is never exposed through the permission-only path
+        }
+        Assert.DoesNotContain(side, d => d.Controller == "Organization");
     }
 
     [Fact]

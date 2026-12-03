@@ -118,7 +118,7 @@ public class ReferralWebTests
     {
         Assert.DoesNotContain(NavigationMenuDefaults.All, d => d.Key == "proj.tags");
         Assert.Contains("proj.tags", NavigationMenuDefaults.RetiredKeys);
-        Assert.DoesNotContain("asp-controller=\"Tag\"", Web("Views", "Shared", "_SidebarMenu.cshtml"));
+        Assert.DoesNotContain(NavigationMenuDefaults.All, d => d.Controller == "Tag");   // B12 (SCRUM-1142): the former sidebar view is gone; the definition is the only sidebar
     }
 
     [Fact]

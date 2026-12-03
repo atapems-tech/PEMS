@@ -22,7 +22,8 @@
           "fa": "بلوغ فرآیند"
         },
         "icon": "bi-bar-chart-steps",
-        "rule": "Perm:Maturity.View"
+        "rule": "Perm:Maturity.View",
+        "hidden": true
       },
       {
         "key": "maturity-assessments",

@@ -22,7 +22,8 @@
           "fa": "بانک شاخص"
         },
         "icon": "bi-speedometer2",
-        "rule": "Perm:Indicators.View"
+        "rule": "Perm:Indicators.View",
+        "hidden": true
       },
       {
         "key": "indicators-dashboard",

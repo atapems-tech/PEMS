@@ -22,7 +22,8 @@
           "en": "Services and support"
         },
         "icon": "bi-briefcase",
-        "rule": "Perm:Services.View"
+        "rule": "Perm:Services.View",
+        "hidden": true
       },
       {
         "key": "services-travel",

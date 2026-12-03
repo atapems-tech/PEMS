@@ -1,0 +1,61 @@
+using System.Globalization;
+using System.Text.Json;
+using PEMS.UI.Abstractions;
+using PEMS.UI.Components;
+using PEMS.UI.Manifest;
+
+namespace PEMS.UI.Tests;
+
+/// <summary>B12 (SCRUM-1142, audit G10): the product sidebar is the registered sidebar component. It writes the markup of the former sidebar view
+/// (accordion sections, subheadings, links, icons, badges) so the look, the icon rail and the keyboard behaviour of pems-sidebar.js stay the same.</summary>
+public sealed class SidebarComponentTests
+{
+    private static string Render()
+    {
+        var options = JsonSerializer.Deserialize<SidebarOptions>(ComponentSamples.Get("sidebar")!.ToJsonString(), PemsJson.Options)!;
+        var html = UiTestRenderer.Instance.RenderAsync("sidebar", new Dictionary<string, object?> { ["Options"] = options }, new CultureInfo("en")).GetAwaiter().GetResult();
+        return System.Net.WebUtility.HtmlDecode(html);
+    }
+
+    [Fact]
+    public void The_sidebar_is_the_nav_the_layout_and_its_scripts_find()
+    {
+        var html = Render();
+        Assert.Contains("<nav class=\"pems-sidebar\" id=\"pemsSidebar\" data-dynamic-sidebar=\"true\"", html);
+        Assert.Contains("data-nav-key=\"home\"", html);
+        Assert.Contains("class=\"nav-link active\"", html);   // the current page
+        Assert.Contains("href=\"/p/home\"", html);
+        Assert.Contains("<span class=\"nav-label\">Dashboard</span>", html);
+    }
+
+    [Fact]
+    public void A_section_is_an_accordion_with_its_chevron_and_a_collapsible_body()
+    {
+        var html = Render();
+        Assert.Contains("class=\"nav-section-title\" data-bs-toggle=\"collapse\" data-bs-target=\"#sec-sec-cmms\" role=\"button\" tabindex=\"0\" aria-expanded=\"false\" data-nav-key=\"sec.cmms\"", html);
+        Assert.Contains("nav-section-icon", html);
+        Assert.Contains("nav-section-chevron", html);
+        Assert.Contains("<div class=\"collapse\" id=\"sec-sec-cmms\">", html);
+        Assert.Contains("<div class=\"nav-subheading\" data-nav-key=\"cmms.sub.planning\">Planning</div>", html);
+        Assert.Contains("nav-subitem", html);   // the link under a subheading is indented
+    }
+
+    [Fact]
+    public void A_badge_is_the_hidden_counter_sidebar_badges_fills()
+        => Assert.Contains("<span class=\"badge rounded-pill bg-danger ms-auto nav-badge d-none\" data-nav-badge=\"workorders.open\"></span>", Render());
+
+    [Fact]
+    public void The_section_id_keeps_letters_and_digits_only()
+        => Assert.Equal("sec-sec-proc-wh-2", SidebarOptions.SectionId("sec.proc wh/2"));
+
+    [Fact]
+    public void The_script_turns_the_chevron_opens_with_the_keyboard_and_titles_the_icon_rail()
+    {
+        var dir = new DirectoryInfo(AppContext.BaseDirectory);
+        while (dir is not null && !File.Exists(Path.Combine(dir.FullName, "PEMS.UI", "wwwroot", "pems-sidebar.js"))) dir = dir.Parent;
+        var js = File.ReadAllText(Path.Combine(dir!.FullName, "PEMS.UI", "wwwroot", "pems-sidebar.js"));
+        Assert.Contains("show.bs.collapse", js);
+        Assert.Contains("e.key === 'Enter' || e.key === ' '", js);
+        Assert.Contains("setAttribute('title'", js);
+    }
+}

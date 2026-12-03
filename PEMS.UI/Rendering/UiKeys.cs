@@ -72,6 +72,7 @@ public static class UiKeys
     public const string OrgChart = "pems-org-chart";
     public const string StatusPanel = "status-panel";
     public const string NotificationList = "notification-list";
+    public const string Sidebar = "sidebar";
     public const string Image = "image";
     public const string ScriptIsland = "script-island";
     public const string Date = "date";

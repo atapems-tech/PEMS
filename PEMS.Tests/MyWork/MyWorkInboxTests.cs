@@ -286,14 +286,15 @@ public class MyWorkInboxTests : WorkflowPlatformTestBase
     [Fact]
     public void Sidebar_HasMyWorkLink_RightAfterDashboard_AndNotInsideAnyVisibilityGate()
     {
-        var text = File.ReadAllText(Path.Combine(RepoRoot(), "PEMS.Web", "Views", "Shared", "_SidebarMenu.cshtml"));
-        var dash = text.IndexOf("asp-controller=\"Home\" asp-action=\"Index\"", StringComparison.Ordinal);
-        var mine = text.IndexOf("href=\"/p/my-work\"", StringComparison.Ordinal);   // and so is My Work (SCRUM-730)
+        // B12 (SCRUM-1142): the sidebar is the menu definition (the former sidebar view is gone)
+        var top = PEMS.Web.Navigation.NavigationMenuDefaults.All.Where(i => i.ParentKey == null).OrderBy(i => i.SortOrder).ToList();
+        var dash = top.FindIndex(i => i.Key == "home");
+        var mine = top.FindIndex(i => i.ExternalPath == "/p/my-work");   // My Work is a definition page (SCRUM-730)
 
         Assert.True(dash >= 0 && mine > dash, "My Work link must follow the Dashboard link");
-        var between = text.Substring(dash, mine - dash);
-        Assert.DoesNotContain("@if", between);                       // همان‌طور که Dashboard بدون شرط است؛ صفحه فقط کارهای خودِ کاربر را نشان می‌دهد
-        Assert.True(mine - dash < 600, "My Work link must sit directly under Dashboard");
+        Assert.Equal("Always", top[dash].VisibilityRule);
+        Assert.Equal("Always", top[mine].VisibilityRule);           // همان‌طور که Dashboard بدون شرط است؛ صفحه فقط کارهای خودِ کاربر را نشان می‌دهد
+        Assert.True(mine - dash <= 2, "My Work link must sit directly under the dashboards");
     }
 
     // ---------------------------------------------------------------- record links

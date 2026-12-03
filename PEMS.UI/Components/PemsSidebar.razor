@@ -1,0 +1,57 @@
+@namespace PEMS.UI.Components
+@attribute [PEMS.UI.Rendering.PemsComponent("sidebar", Category = "navigation", Icon = "bi-layout-sidebar-inset")]
+@* B12 (SCRUM-1142): the product sidebar; the markup of the former _DynamicSidebarMenu.cshtml. pems-sidebar.js turns the chevrons, opens a section with Enter or Space and gives every entry its title for the icon rail. *@
+<nav class="@Join("pems-sidebar", Options.PageClass)" id="@Options.Id" data-dynamic-sidebar="true" @attributes="Attributes">
+    @foreach (var node in Options.Items)
+    {
+        if (node.IsSection)
+        {
+            var id = SidebarOptions.SectionId(node.Key);
+            <div class="nav-section-title" data-bs-toggle="collapse" data-bs-target="#@id" role="button" tabindex="0" aria-expanded="@(node.Active ? "true" : "false")" data-nav-key="@node.Key">
+                <PemsIcon Options="@(new IconOptions { Css = Join(node.Icon, "nav-section-icon") })" />
+                <span>@node.Title</span>
+                <PemsIcon Options="@(new IconOptions { Name = "bi-chevron-down", Css = node.Active ? "nav-section-chevron rotated" : "nav-section-chevron" })" />
+            </div>
+            <div class="@(node.Active ? "collapse show" : "collapse")" id="@id">
+                @foreach (var child in node.Children)
+                {
+                    if (child.IsSubheading)
+                    {
+                        <div class="nav-subheading" data-nav-key="@child.Key">@child.Title</div>
+                        foreach (var sub in child.Children)
+                        {
+                            @Link(sub, true)
+                        }
+                    }
+                    else
+                    {
+                        @Link(child, false)
+                    }
+                }
+            </div>
+        }
+        else if (!node.IsSubheading)
+        {
+            @Link(node, false)
+        }
+    }
+</nav>
+@code {
+    [Parameter, EditorRequired] public SidebarOptions Options { get; set; } = default!;
+
+    private IReadOnlyDictionary<string, object>? Attributes => Options.Attributes?.Where(a => !string.Equals(a.Key, "id", StringComparison.OrdinalIgnoreCase)).ToDictionary(a => a.Key, a => a.Value);
+
+    private static string Join(params string?[] parts) => string.Join(" ", parts.Where(p => !string.IsNullOrWhiteSpace(p)).Select(p => p!.Trim()));
+
+    private RenderFragment Link(SidebarNodeOptions node, bool sub) => __builder =>
+    {
+        var attrs = new Dictionary<string, object>();
+        if (node.Href is not null) attrs["href"] = node.Href;
+        attrs["data-nav-key"] = node.Key;
+        if (node.NewTab) { attrs["target"] = "_blank"; attrs["rel"] = "noopener"; }
+        <PemsNavLink Options="@(new NavLinkOptions { Item = false, Sub = sub, Active = node.Active, Attributes = attrs })">
+            <PemsIcon Options="@(new IconOptions { Css = node.Icon })" /><span class="nav-label">@node.Title</span>@if (!string.IsNullOrEmpty(node.Badge))
+            {<span class="@($"badge rounded-pill bg-{node.BadgeTone} ms-auto nav-badge d-none")" data-nav-badge="@node.Badge"></span>}
+        </PemsNavLink>
+    };
+}

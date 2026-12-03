@@ -119,6 +119,7 @@ public sealed class PemsComponentRegistry : IPemsComponentRegistry
         Register(UiKeys.OrgChart, typeof(PemsOrgChart));
         Register(UiKeys.StatusPanel, typeof(PemsStatusPanel));
         Register(UiKeys.NotificationList, typeof(PemsNotificationList));
+        Register(UiKeys.Sidebar, typeof(PemsSidebar));
         Register(UiKeys.Image, typeof(PemsImage));
         Register(UiKeys.ScriptIsland, typeof(PemsScriptIsland));
         Register(UiKeys.WorkflowActionBar, typeof(PemsWorkflowActionBar));

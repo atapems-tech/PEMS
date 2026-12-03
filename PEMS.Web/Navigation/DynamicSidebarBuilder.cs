@@ -24,6 +24,13 @@ public sealed class SidebarNode
     public bool IsSection => Kind == NavigationMenuItemKinds.Section;
     public bool IsSubheading => Kind == NavigationMenuItemKinds.Subheading;
     public IEnumerable<SidebarNode> Descendants() => Children.SelectMany(c => new[] { c }.Concat(c.Descendants()));
+
+    /// <summary>B12 (SCRUM-1142): the inputs of the registered sidebar component (<c>&lt;pems-sidebar&gt;</c>) for this node and its children.</summary>
+    public PEMS.UI.Components.SidebarNodeOptions ToOptions() => new()
+    {
+        Key = Key, Kind = Kind, Title = Title, Icon = Icon, Href = Href, NewTab = OpenInNewTab, Active = IsActive,
+        Badge = BadgeKey, BadgeTone = BadgeTone, Children = Children.Select(c => c.ToOptions()).ToList()
+    };
 }
 
 /// <summary>درخواست جاری برای تعیین آیتم فعال.</summary>

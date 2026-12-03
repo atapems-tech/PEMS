@@ -173,15 +173,11 @@ public class ExecutiveDashboardControllerTests
     // ------------------------------------------------------------------ navigation + built assets
 
     [Fact]
-    public void Navigation_HasTheDashboardRightAfterHome_InCatalogAndLegacySidebar()
+    public void Navigation_HasTheDashboardRightAfterHome_InTheMenuDefinition()
     {
         var items = NavigationMenuDefaults.All.Where(i => i.ParentKey == null && i.Kind == NavigationMenuItemKinds.Link).OrderBy(i => i.SortOrder).Take(3).ToList();
         Assert.Equal(new[] { "home", "exec.dashboard", "mywork" }, items.Select(i => i.Key));
-        Assert.Equal("/p/executive-dashboard", items[1].ExternalPath);
-
-        var legacy = Read("PEMS.Web", "Views", "Shared", "_SidebarMenu.cshtml");
-        Assert.True(legacy.IndexOf("/p/executive-dashboard", StringComparison.Ordinal) > legacy.IndexOf("asp-controller=\"Home\"", StringComparison.Ordinal));
-        Assert.True(legacy.IndexOf("/p/executive-dashboard", StringComparison.Ordinal) < legacy.IndexOf("/p/my-work", StringComparison.Ordinal));
+        Assert.Equal("/p/executive-dashboard", items[1].ExternalPath);   // B12 (SCRUM-1142): the definition is the only sidebar (the former sidebar view is gone)
     }
 
     [Fact]

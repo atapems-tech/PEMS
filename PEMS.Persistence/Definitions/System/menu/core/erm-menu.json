@@ -22,7 +22,8 @@
           "en": "Enterprise risk"
         },
         "icon": "bi-shield-exclamation",
-        "rule": "Perm:Erm.View"
+        "rule": "Perm:Erm.View",
+        "hidden": true
       },
       {
         "key": "erm-dashboard-link",

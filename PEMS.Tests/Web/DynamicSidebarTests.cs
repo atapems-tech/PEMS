@@ -27,7 +27,7 @@ namespace PEMS.Tests.Web;
 
 /// <summary>
 /// سایدبار داده‌محور (تصمیم‌های مالک: Migration، فقط SystemAdmin، آیتم بدون سیگنال مجوز نمایان، شمارنده‌های شخصی و ماژولی).
-///  1) هم‌ارزی ساختاری کاتالوگ با سایدبار قدیمی (مسیر، آیکون، کلید عنوان، ترتیب) - خوانده‌شده از خود _SidebarMenu.cshtml؛
+///  1) parity with the former sidebar (target, icon, title key, order, rule), pinned in Snapshots/sidebar-menu.txt (B12, SCRUM-1142);
 ///  2) سلامت کاتالوگ (کلید یکتا، والد معتبر، قاعده‌ی معتبر، مسیر موجود، کلید بومی‌سازی در هر دو زبان)؛
 ///  3) رفتار نمایش برای نقش‌های نماینده، آیتم فعال، Override مدیر، سرکوب زیرتیتر خالی؛
 ///  4) سرویس مدیریت (همگام‌سازی افزایشی، اعتبارسنجی، کش)، شمارنده‌ها و کنترلر مدیریت.
@@ -46,70 +46,30 @@ public class DynamicSidebarTests
         return dir!.FullName;
     }
 
-    private sealed record LegacyLink(string Target, string Icon, string TitleKey);
-
-    /// <summary>هر &lt;a&gt; سایدبار قدیمی: مقصد (Area/Controller/Action یا href)، آیکون و کلید Localizer، به ترتیب فایل.</summary>
-    private static List<LegacyLink> LegacyLinks()
-    {
-        var src = File.ReadAllText(Path.Combine(Root(), "PEMS.Web", "Views", "Shared", "_SidebarMenu.cshtml"));
-        var nav = src[src.IndexOf("<nav class=\"pems-sidebar\"", StringComparison.Ordinal)..src.IndexOf("</nav>", StringComparison.Ordinal)];
-        var links = new List<LegacyLink>();
-        foreach (Match m in Regex.Matches(nav, @"<(?:a|pems-nav-link)\s(?<tag>[^>]*)>\s*(?:<i class=""bi (?<icon>bi-[a-z0-9-]+)""></i>|<pems-icon name=""(?<icon>bi-[a-z0-9-]+)"" />)\s*@Localizer\[""(?<title>[^""]+)""\]", RegexOptions.Singleline))
-        {
-            var tag = m.Groups["tag"].Value;
-            string target;
-            var c = Regex.Match(tag, @"asp-controller=""([^""]+)""");
-            if (c.Success)
-            {
-                var a = Regex.Match(tag, @"asp-action=""([^""]+)""");
-                var ar = Regex.Match(tag, @"asp-area=""([^""]*)""");
-                target = $"{(ar.Success ? ar.Groups[1].Value : "")}/{c.Groups[1].Value}/{(a.Success ? a.Groups[1].Value : "Index")}";
-            }
-            else
-            {
-                var cs = Regex.Match(tag, @"ComingSoon\(""([^""]+)"", ""([^""]+)""\)");
-                target = cs.Success ? "/ComingSoon?title=" + Uri.EscapeDataString(cs.Groups[1].Value) + "&section=" + Uri.EscapeDataString(cs.Groups[2].Value)
-                                    : Regex.Match(tag, @"href=""([^""]+)""").Groups[1].Value;
-            }
-            links.Add(new LegacyLink(target, m.Groups["icon"].Value, m.Groups["title"].Value));
-        }
-        // Disc Master دو بار در فایل قدیمی است (بخش جایگزین برای غیرادمین + Administration کامل)؛ همان یک پیوند منطقی، جای دوم ملاک ترتیب است
-        return links.Where((l, i) => links.FindLastIndex(x => x.Target == l.Target) == i).ToList();
-    }
-
-    private static List<NavigationMenuItemDefinition> CatalogLinksInOrder()
+    /// <summary>B12 (SCRUM-1142): the former sidebar view is gone; the parity it proved (every link with the same target, icon, title key and
+    /// order, plus the visibility rule) is pinned in Snapshots/sidebar-menu.txt, one line per item in the order the sidebar shows them.</summary>
+    private static List<string> CatalogLines()
     {
         var all = NavigationMenuDefaults.All;
-        var result = new List<NavigationMenuItemDefinition>();
-        void Walk(string? parent)
+        var lines = new List<string>();
+        void Walk(string? parent, int depth)
         {
             foreach (var d in all.Where(x => x.ParentKey == parent).OrderBy(x => x.SortOrder))
             {
-                if (d.Kind == NavigationMenuItemKinds.Link) result.Add(d);
-                else Walk(d.Key);
+                lines.Add(string.Join(" | ", new string(' ', depth * 2) + d.Key, d.Kind, d.ExternalPath ?? "", d.Icon ?? "", d.TitleKey, d.VisibilityRule));
+                if (d.Kind != NavigationMenuItemKinds.Link) Walk(d.Key, depth + 1);
             }
         }
-        Walk(null);
-        return result;
+        Walk(null, 0);
+        return lines;
     }
 
-    private static string Target(NavigationMenuItemDefinition d) => d.ExternalPath ?? $"{d.Area ?? ""}/{d.Controller}/{d.Action}";
-
-    /// <summary>تنها پیوند تازه‌ی کاتالوگ نسبت به سایدبار قدیمی: ورودی همین صفحه‌ی مدیریت منو.</summary>
-    private static readonly string[] IntentionalAdditions = { "admin.navmenu", "admin.license" };
-
     [Fact]
-    public void Catalog_ReproducesEveryLegacyLink_WithTheSameTargetIconTitleAndOrder()
+    public void Catalog_KeepsEveryLinkOfTheFormerSidebar_WithTheSameTargetIconTitleRuleAndOrder()
     {
-        var legacy = LegacyLinks();
-        var catalog = CatalogLinksInOrder().Where(d => !IntentionalAdditions.Contains(d.Key)).ToList();
-
-        Assert.True(legacy.Count > 90, $"parser found only {legacy.Count} legacy links");
-        Assert.Equal(legacy.Count, catalog.Count);
-        // a page that became a definition page (/p/...) has a new address in the catalog; the old sidebar file still names the controller, so only the other links are compared by target
-        Assert.Equal(legacy.Where((_, i) => catalog[i].ExternalPath is null).Select(l => l.Target), catalog.Where(d => d.ExternalPath is null).Select(Target));
-        Assert.Equal(legacy.Select(l => l.Icon), catalog.Select(d => d.Icon));
-        Assert.Equal(legacy.Select(l => l.TitleKey), catalog.Select(d => d.TitleKey));
+        var pinned = File.ReadAllLines(Path.Combine(Root(), "PEMS.Tests", "Web", "Snapshots", "sidebar-menu.txt")).Where(l => l.Length > 0).ToList();
+        Assert.Equal(122, pinned.Count);
+        Assert.Equal(pinned, CatalogLines());
     }
 
     // ==============================================================================
@@ -326,17 +286,18 @@ public class DynamicSidebarTests
     }
 
     [Fact]
-    public void ClassicSidebar_HasOneProcurementSection_AndTheEngineeringSectionNoLongerLinksPurchasing()
+    public void Sidebar_HasOneProcurementSection_AndTheEngineeringSectionNoLongerLinksPurchasing()
     {
-        var src = File.ReadAllText(Path.Combine(Root(), "PEMS.Web", "Views", "Shared", "_SidebarMenu.cshtml"));
-        Assert.Contains("id=\"sec-procurement\"", src);
-        Assert.DoesNotContain("sec-contract", src);
-        Assert.DoesNotContain("sec-inventory", src);
-        var eng = src[src.IndexOf("id=\"sec-eng\"", StringComparison.Ordinal)..src.IndexOf("IsModuleVisible(\"AIIntelligence\")", StringComparison.Ordinal)];
+        // B12 (SCRUM-1142): checked on the menu definition (the former sidebar view is gone)
+        var all = NavigationMenuDefaults.All;
+        List<NavigationMenuItemDefinition> Under(string key) => all.Where(d => d.ParentKey == key).SelectMany(d => new[] { d }.Concat(Under(d.Key))).ToList();
+        Assert.Single(all, d => d.Key == "sec.procurement" && d.ParentKey == null);
+        Assert.DoesNotContain(all, d => d.Key is "sec.contract" or "sec.inventory");
+        var eng = Under("sec.eng");
         foreach (var c in new[] { "ProcurementPackage", "Tender", "MaterialRequisition" })
-            Assert.DoesNotContain($"asp-controller=\"{c}\"", eng);
-        var proc = src[src.IndexOf("id=\"sec-procurement\"", StringComparison.Ordinal)..src.IndexOf("IsModuleVisible(\"ProjectControls\")", StringComparison.Ordinal)];
-        Assert.Contains("href=\"/p/tenders\"", proc);   // the tender list is a definition page (SCRUM-759)
+            Assert.DoesNotContain(eng, d => d.Controller == c);
+        Assert.DoesNotContain(eng, d => d.ExternalPath == "/p/tenders");
+        Assert.Contains(Under("sec.procurement"), d => d.ExternalPath == "/p/tenders");   // the tender list is a definition page (SCRUM-759)
     }
 
     [Fact]
@@ -624,8 +585,6 @@ public class DynamicSidebarTests
     // کنترلر مدیریت
     // ==============================================================================
 
-    private sealed class Flag : IDynamicSidebarAvailability { public bool IsEnabled { get; set; } }
-
     private sealed class Descriptors : IActionDescriptorCollectionProvider
     {
         public ActionDescriptorCollection ActionDescriptors { get; }
@@ -650,21 +609,10 @@ public class DynamicSidebarTests
     }
 
     [Fact]
-    public async Task AdminController_ReturnsNotFound_WhenTheFeatureFlagIsOff()
-    {
-        var env = await EnvAsync(nameof(AdminController_ReturnsNotFound_WhenTheFeatureFlagIsOff));
-        var c = new PEMS.Web.Services.NavigationMenuPageService(env.Menu, new Flag { IsEnabled = false }, new Descriptors(), new PassThroughLocalizer());
-
-        Assert.Empty(await c.RowsAsync("en"));
-        Assert.Empty(await c.ItemOfAsync("eng.vdr"));
-        Assert.False((await c.DeleteAsync("eng.vdr")).Success);
-    }
-
-    [Fact]
     public async Task AdminController_RouteCheck_AcceptsOnlyExistingGetActionsInTheRightArea()
     {
         var env = await EnvAsync(nameof(AdminController_RouteCheck_AcceptsOnlyExistingGetActionsInTheRightArea));
-        var c = new PEMS.Web.Services.NavigationMenuPageService(env.Menu, new Flag { IsEnabled = true },
+        var c = new PEMS.Web.Services.NavigationMenuPageService(env.Menu,
             new Descriptors(Action("WorkOrder", "Index"), Action("WorkOrder", "Delete", httpMethod: "POST"), Action("MaterialItem", "Index", "Warehouse")),
             new PassThroughLocalizer());
 
