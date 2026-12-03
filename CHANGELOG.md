@@ -3,6 +3,12 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-03 - SCRUM-947: row details in a list
+
+### Added
+
+- A data grid input `rowDetail` (`key`, `column`, `columns`, `toggleLabel`): each row with items in the array value `key` gets a count button that opens and closes a small table of those items under the row (the baseline MRS import review showed the original Excel headers this way). Without it a grid draws as before.
+
 ## 2026-12-03 - SCRUM-893: a form that saves each change
 
 ### Added
