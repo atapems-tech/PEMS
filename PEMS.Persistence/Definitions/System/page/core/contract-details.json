@@ -27,14 +27,13 @@
                 "label": {
                   "en": "Contract",
                   "fa": "قرارداد"
-                }
-              },
-              {
-                "key": "status",
-                "label": {
-                  "en": "Status",
-                  "fa": "وضعیت"
-                }
+                },
+                "mono": true,
+                "section": {
+                  "en": "Contract information",
+                  "fa": "اطلاعات قرارداد"
+                },
+                "sectionIcon": "bi-file-earmark-text"
               },
               {
                 "key": "project",
@@ -51,19 +50,12 @@
                 }
               },
               {
-                "key": "scopeOfWork",
-                "label": {
-                  "en": "Scope of work",
-                  "fa": "محدوده"
-                },
-                "wide": true
-              },
-              {
                 "key": "contractValue",
                 "label": {
                   "en": "Value",
                   "fa": "مبلغ"
-                }
+                },
+                "type": "number"
               },
               {
                 "key": "currency",
@@ -89,34 +81,224 @@
                 "type": "date"
               },
               {
-                "key": "purchaseOrdersCount",
+                "key": "status",
                 "label": {
-                  "en": "Purchase orders",
-                  "fa": "سفارش‌های خرید"
-                }
+                  "en": "Status",
+                  "fa": "وضعیت"
+                },
+                "type": "badge"
               },
               {
                 "key": "requiresInspection",
                 "label": {
                   "en": "Requires inspection",
                   "fa": "نیازمند بازرسی"
-                }
+                },
+                "type": "bool"
               },
               {
-                "key": "tenderNumber",
+                "key": "purchaseOrdersCount",
                 "label": {
-                  "en": "Originating tender",
-                  "fa": "مناقصه‌ی مبدأ"
-                }
+                  "en": "Purchase orders",
+                  "fa": "سفارش‌های خرید"
+                },
+                "type": "number"
+              },
+              {
+                "key": "scopeOfWork",
+                "label": {
+                  "en": "Scope of work",
+                  "fa": "محدوده"
+                },
+                "wide": true
               },
               {
                 "key": "packageNumber",
                 "label": {
                   "en": "Package",
                   "fa": "پکیج"
-                }
+                },
+                "section": {
+                  "en": "Procurement origin",
+                  "fa": "مبدأ تدارکات"
+                },
+                "sectionIcon": "bi-box-seam",
+                "hrefTemplate": "/p/procurement-package-details?id={{packageId}}"
+              },
+              {
+                "key": "tenderNumber",
+                "label": {
+                  "en": "Originating tender",
+                  "fa": "مناقصه‌ی مبدأ"
+                },
+                "hrefTemplate": "/p/tender-details?id={{tenderId}}"
               }
-            ]
+            ],
+            "hero": {
+              "titleKey": "contractNo",
+              "subtitleKey": "vendor",
+              "metaTemplate": "{{project}}",
+              "badges": [
+                {
+                  "key": "status",
+                  "tone": "neutral",
+                  "tones": {
+                    "Draft": "neutral",
+                    "UnderReview": "info",
+                    "Approved": "info",
+                    "Signed": "warning",
+                    "Effective": "success",
+                    "Completed": "neutral",
+                    "Terminated": "danger",
+                    "Rejected": "danger"
+                  }
+                }
+              ],
+              "actions": [
+                {
+                  "label": {
+                    "en": "Relationships",
+                    "fa": "روابط"
+                  },
+                  "href": "/p/relationship-explorer?kind=contract&id={{contractId}}",
+                  "icon": "bi-diagram-3"
+                },
+                {
+                  "label": {
+                    "en": "Submit for multi-discipline review",
+                    "fa": "ارسال برای بررسی چنددیسیپلینی"
+                  },
+                  "href": "/f/contract-submit-for-review?contractId={{contractId}}",
+                  "icon": "bi-send",
+                  "primary": true,
+                  "modal": true,
+                  "when": "canSubmit"
+                },
+                {
+                  "label": {
+                    "en": "Record a discipline review",
+                    "fa": "ثبت بررسی دیسیپلین"
+                  },
+                  "href": "/f/contract-record-discipline-review?contractId={{contractId}}",
+                  "icon": "bi-ui-checks",
+                  "modal": true,
+                  "when": "canDecide"
+                },
+                {
+                  "label": {
+                    "en": "Final approve",
+                    "fa": "تأیید نهایی"
+                  },
+                  "href": "/f/contract-approve?contractId={{contractId}}",
+                  "icon": "bi-check2-circle",
+                  "primary": true,
+                  "modal": true,
+                  "when": "canDecide"
+                },
+                {
+                  "label": {
+                    "en": "Reject (back to draft)",
+                    "fa": "رد (بازگشت به پیش‌نویس)"
+                  },
+                  "href": "/f/contract-reject?contractId={{contractId}}",
+                  "icon": "bi-x-circle",
+                  "modal": true,
+                  "when": "canDecide"
+                },
+                {
+                  "label": {
+                    "en": "Sign contract",
+                    "fa": "امضای قرارداد"
+                  },
+                  "href": "/f/contract-sign?contractId={{contractId}}",
+                  "icon": "bi-pen",
+                  "primary": true,
+                  "modal": true,
+                  "when": "canSign"
+                },
+                {
+                  "label": {
+                    "en": "Mark effective",
+                    "fa": "اجراپذیر کردن"
+                  },
+                  "href": "/f/contract-mark-effective?contractId={{contractId}}",
+                  "icon": "bi-play-circle",
+                  "primary": true,
+                  "modal": true,
+                  "when": "canMarkEffective"
+                },
+                {
+                  "label": {
+                    "en": "Complete contract",
+                    "fa": "تکمیل قرارداد"
+                  },
+                  "href": "/f/contract-complete?contractId={{contractId}}",
+                  "icon": "bi-flag",
+                  "primary": true,
+                  "modal": true,
+                  "when": "canComplete"
+                },
+                {
+                  "label": {
+                    "en": "Request a value change",
+                    "fa": "درخواست تغییر مبلغ"
+                  },
+                  "href": "/f/contract-request-revision?contractId={{contractId}}",
+                  "icon": "bi-arrow-left-right",
+                  "modal": true,
+                  "when": "canExecute"
+                },
+                {
+                  "label": {
+                    "en": "Issue NTP",
+                    "fa": "صدور NTP"
+                  },
+                  "href": "/f/contract-issue-ntp?contractId={{contractId}}",
+                  "icon": "bi-megaphone",
+                  "modal": true,
+                  "when": "canExecute"
+                },
+                {
+                  "label": {
+                    "en": "Schedule kick-off",
+                    "fa": "برنامه‌ریزی Kick-off"
+                  },
+                  "href": "/f/contract-schedule-kickoff?contractId={{contractId}}",
+                  "icon": "bi-calendar-event",
+                  "modal": true,
+                  "when": "canExecute"
+                },
+                {
+                  "label": {
+                    "en": "New ITP",
+                    "fa": "ITP جدید"
+                  },
+                  "href": "/f/qc-itp-create?contractId={{contractId}}",
+                  "icon": "bi-clipboard-check",
+                  "modal": true,
+                  "when": "requiresInspection"
+                },
+                {
+                  "label": {
+                    "en": "Add document",
+                    "fa": "افزودن سند"
+                  },
+                  "href": "/f/contract-add-document?contractId={{contractId}}",
+                  "icon": "bi-paperclip",
+                  "modal": true
+                },
+                {
+                  "label": {
+                    "en": "Terminate contract",
+                    "fa": "فسخ قرارداد"
+                  },
+                  "href": "/f/contract-terminate?contractId={{contractId}}",
+                  "icon": "bi-slash-circle",
+                  "modal": true,
+                  "when": "canTerminate"
+                }
+              ]
+            }
           },
           "bindings": {
             "record": {
@@ -124,119 +306,6 @@
               "idField": "contractId",
               "id": "{{params.id}}"
             }
-          }
-        },
-        {
-          "id": "actions",
-          "component": "content-blocks",
-          "options": {
-            "id": "actions",
-            "blocks": [
-              {
-                "type": "link",
-                "href": "/f/contract-submit-for-review?contractId={{params.id}}",
-                "text": {
-                  "en": "Submit for review",
-                  "fa": "ارسال برای بررسی"
-                }
-              },
-              {
-                "type": "link",
-                "href": "/f/contract-record-discipline-review?contractId={{params.id}}",
-                "text": {
-                  "en": "Record a discipline review",
-                  "fa": "ثبت بررسی دیسیپلین"
-                }
-              },
-              {
-                "type": "link",
-                "href": "/f/contract-approve?contractId={{params.id}}",
-                "text": {
-                  "en": "Approve",
-                  "fa": "تأیید"
-                }
-              },
-              {
-                "type": "link",
-                "href": "/f/contract-reject?contractId={{params.id}}",
-                "text": {
-                  "en": "Reject",
-                  "fa": "رد"
-                }
-              },
-              {
-                "type": "link",
-                "href": "/f/contract-sign?contractId={{params.id}}",
-                "text": {
-                  "en": "Sign",
-                  "fa": "امضا"
-                }
-              },
-              {
-                "type": "link",
-                "href": "/f/contract-mark-effective?contractId={{params.id}}",
-                "text": {
-                  "en": "Mark effective",
-                  "fa": "اجراپذیر کردن"
-                }
-              },
-              {
-                "type": "link",
-                "href": "/f/contract-request-revision?contractId={{params.id}}",
-                "text": {
-                  "en": "Request a revision",
-                  "fa": "درخواست بازنگری"
-                }
-              },
-              {
-                "type": "link",
-                "href": "/f/contract-complete?contractId={{params.id}}",
-                "text": {
-                  "en": "Complete",
-                  "fa": "تکمیل"
-                }
-              },
-              {
-                "type": "link",
-                "href": "/f/contract-terminate?contractId={{params.id}}",
-                "text": {
-                  "en": "Terminate",
-                  "fa": "فسخ"
-                }
-              },
-              {
-                "type": "link",
-                "href": "/f/contract-add-document?contractId={{params.id}}",
-                "text": {
-                  "en": "Add a document",
-                  "fa": "افزودن سند"
-                }
-              },
-              {
-                "type": "link",
-                "href": "/f/contract-issue-ntp?contractId={{params.id}}",
-                "text": {
-                  "en": "Issue the NTP",
-                  "fa": "صدور NTP"
-                }
-              },
-              {
-                "type": "link",
-                "href": "/f/contract-schedule-kickoff?contractId={{params.id}}",
-                "text": {
-                  "en": "Schedule the kick-off",
-                  "fa": "برنامه‌ریزی Kick-off"
-                }
-              },
-              {
-                "type": "link",
-                "href": "/p/contracts",
-                "text": {
-                  "en": "Back to the list",
-                  "fa": "بازگشت به فهرست"
-                }
-              }
-            ]
           }
         },
         {
