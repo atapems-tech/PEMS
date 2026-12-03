@@ -53,7 +53,7 @@ public class TenderOperationP0Tests
         services.AddSingleton(ctx);
         var provider = services.BuildServiceProvider();
         await AccessControlSeeder.SeedFromLegacyAsync(provider);
-        await AccessControlSeeder.SeedPhase5GovernanceAsync(provider);
+        await ShippedPermissionSets.ApplyAsync(ctx, ShippedPermissionSets.AccessControlPolicies);   // SCRUM-1150: was AccessControlSeeder phase 5
 
         var actorUserId = await CreateUserWithRoleAsync(ctx, actorRole);
         var user = new FakeCurrentUserService { UserId = actorUserId, Roles = new[] { actorRole } };

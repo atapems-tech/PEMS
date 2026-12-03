@@ -13,7 +13,9 @@ namespace PEMS.Web.Definitions;
 // administrator switched off stays off. A set may grant only its own permissions (it cannot widen access to anything else), to its own roles or to roles that already exist (Admin, a platform role).
 
 /// <summary>The <c>permission-set</c> definition kind: <c>{ "module": "ToolLoans", "permissions": [ { "name": "ToolLoans.View", "title": { fa, en }, "destructive": false } ],
-/// "roles": [ { "name": "ToolLoans.StoreKeeper", "title": { fa, en }, "description": { fa, en } } ], "grants": [ { "permission": "ToolLoans.View", "roles": ["ToolLoans.StoreKeeper"] } ] }</c>.</summary>
+/// "roles": [ { "name": "ToolLoans.StoreKeeper", "title": { fa, en }, "description": { fa, en } } ], "grants": [ { "permission": "ToolLoans.View", "roles": ["ToolLoans.StoreKeeper"] } ] }</c>. SCRUM-1150: a grant may say <c>"keepActive": true</c> (switched on again at
+/// start when an administrator switched it off), and <c>"separationOfDuties": [ { "first": "ToolLoans.Create", "second": "ToolLoans.Approve", "description": { fa, en } } ]</c> lists pairs of the set's
+/// own permissions that one person may not both use on the same record (an active policy is added when none exists for the pair in either order).</summary>
 public sealed class PermissionSetKind : IDefinitionKind
 {
     public static readonly Regex ModuleName = new("^[A-Z][A-Za-z0-9]{1,63}$", RegexOptions.Compiled);
@@ -26,7 +28,7 @@ public sealed class PermissionSetKind : IDefinitionKind
     {
         var errors = new List<DefinitionFieldError>();
         if (JsonNode.Parse(payloadJson) is not JsonObject root) return [new("", "wrong-type", "Def_Err_Type", "A permission set is an object.")];
-        foreach (var p in root) if (p.Key is not ("$schema" or "module" or "permissions" or "roles" or "grants")) errors.Add(new("/" + p.Key, "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a property of a permission set."));
+        foreach (var p in root) if (p.Key is not ("$schema" or "module" or "permissions" or "roles" or "grants" or "separationOfDuties")) errors.Add(new("/" + p.Key, "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a property of a permission set."));
         var module = EntityJson.Str(root["module"]);
         if (module is null || !ModuleName.IsMatch(module)) { errors.Add(new("/module", "required", "Def_Err_Required", "module is the module name in PascalCase (the first part of every permission and role name).")); return errors; }
 
@@ -69,10 +71,29 @@ public sealed class PermissionSetKind : IDefinitionKind
             {
                 var at = $"/grants/{i}";
                 if (grants[i] is not JsonObject grant) { errors.Add(new(at, "wrong-type", "Def_Err_Type", "A grant is an object { permission, roles }.")); continue; }
-                foreach (var x in grant) if (x.Key is not ("permission" or "roles")) errors.Add(new($"{at}/{x.Key}", "unknown-property", "Def_Err_UnknownProperty", $"'{x.Key}' is not a property of a grant."));
+                foreach (var x in grant) if (x.Key is not ("permission" or "roles" or "keepActive")) errors.Add(new($"{at}/{x.Key}", "unknown-property", "Def_Err_UnknownProperty", $"'{x.Key}' is not a property of a grant."));
+                if (grant["keepActive"] is { } k && !(k is JsonValue kv && kv.TryGetValue<bool>(out _))) errors.Add(new($"{at}/keepActive", "wrong-type", "Def_Err_Type", "keepActive is true or false."));
                 if (!declared.Contains(EntityJson.Str(grant["permission"]) ?? "")) errors.Add(new($"{at}/permission", "not-declared", "Def_Err_Unknown", "A set grants only the permissions it declares."));
                 var names = EntityJson.Names(grant["roles"]);
                 if (names.Count == 0 || names.Any(n => !RoleName.IsMatch(n))) errors.Add(new($"{at}/roles", "required", "Def_Err_Required", "A grant names one or more roles (of this set or existing ones)."));
+            }
+        }
+
+        // SCRUM-1150: separation of duties over the set's own permissions
+        if (root["separationOfDuties"] is { } sd)
+        {
+            if (sd is not JsonArray pairs) errors.Add(new("/separationOfDuties", "wrong-type", "Def_Err_Type", "separationOfDuties is a list."));
+            else for (var i = 0; i < pairs.Count; i++)
+            {
+                var at = $"/separationOfDuties/{i}";
+                if (pairs[i] is not JsonObject pair) { errors.Add(new(at, "wrong-type", "Def_Err_Type", "A separation of duties is an object { first, second, description }.")); continue; }
+                foreach (var x in pair) if (x.Key is not ("first" or "second" or "description")) errors.Add(new($"{at}/{x.Key}", "unknown-property", "Def_Err_UnknownProperty", $"'{x.Key}' is not a property of a separation of duties."));
+                var first = EntityJson.Str(pair["first"]);
+                var second = EntityJson.Str(pair["second"]);
+                if (!declared.Contains(first ?? "")) errors.Add(new($"{at}/first", "not-declared", "Def_Err_Unknown", "A separation of duties names permissions the set declares."));
+                if (!declared.Contains(second ?? "")) errors.Add(new($"{at}/second", "not-declared", "Def_Err_Unknown", "A separation of duties names permissions the set declares."));
+                else if (string.Equals(first, second, StringComparison.OrdinalIgnoreCase)) errors.Add(new($"{at}/second", "duplicate", "Def_Err_Duplicate", "A separation of duties names two different permissions."));
+                DataSourceDefinitionKind.CheckLabel(pair["description"], $"{at}/description", errors);
             }
         }
         return errors;
@@ -90,7 +111,7 @@ public static class PermissionSetApplier
         var store = services.GetRequiredService<IDefinitionStore>();
         var db = services.GetRequiredService<PEMSDbContext>();
         var problems = new List<string>();
-        int permissions = 0, roles = 0, grants = 0;
+        int permissions = 0, roles = 0, grants = 0, reactivated = 0, policies = 0;
         foreach (var set in await store.ListPublishedAsync("permission-set", "core", ct))
         {
             if (JsonNode.Parse(set.PayloadJson) is not JsonObject root) continue;
@@ -124,19 +145,40 @@ public static class PermissionSetApplier
                 if (permissionName is null || !declared.Contains(permissionName)) { problems.Add($"permission-set {set.Key}: '{permissionName}' is not declared by the set; not granted."); continue; }
                 var permissionId = await db.Permissions.Where(x => x.Name == permissionName).Select(x => (int?)x.PermissionId).FirstOrDefaultAsync(ct);
                 if (permissionId is null) continue;
+                var keepActive = g["keepActive"] is JsonValue ka && ka.TryGetValue<bool>(out var keep) && keep;
                 foreach (var roleName in EntityJson.Names(g["roles"]))
                 {
                     var roleId = await db.Roles.Where(x => x.Name == roleName).Select(x => (int?)x.Id).FirstOrDefaultAsync(ct);
                     if (roleId is null) { problems.Add($"permission-set {set.Key}: the role '{roleName}' does not exist; '{permissionName}' is not granted to it."); continue; }
-                    // any grant row, active or not: a grant an administrator switched off stays off
-                    if (await db.RolePermissionGrants.AnyAsync(x => x.RoleId == roleId && x.PermissionId == permissionId, ct)) continue;
+                    // any grant row, active or not: a grant an administrator switched off stays off, unless the set says keepActive (SCRUM-1150)
+                    var existing = await db.RolePermissionGrants.FirstOrDefaultAsync(x => x.RoleId == roleId && x.PermissionId == permissionId, ct);
+                    if (existing is not null)
+                    {
+                        if (keepActive && !existing.IsActive) { existing.IsActive = true; reactivated++; }
+                        continue;
+                    }
                     db.RolePermissionGrants.Add(new RolePermissionGrant { RoleId = roleId.Value, PermissionId = permissionId.Value, IsActive = true, CreatedDate = DateTime.Now });
                     grants++;
                 }
             }
             await db.SaveChangesAsync(ct);
+
+            // SCRUM-1150: separation of duties: an active policy is added when none is active for the pair in either order; none is changed or switched off
+            foreach (var pair in (root["separationOfDuties"] as JsonArray ?? []).OfType<JsonObject>())
+            {
+                var first = EntityJson.Str(pair["first"]);
+                var second = EntityJson.Str(pair["second"]);
+                if (first is null || second is null || !declared.Contains(first) || !declared.Contains(second)) { problems.Add($"permission-set {set.Key}: the separation of duties '{first}' / '{second}' names a permission the set does not declare; not added."); continue; }
+                var a = await db.Permissions.Where(x => x.Name == first).Select(x => (int?)x.PermissionId).FirstOrDefaultAsync(ct);
+                var b = await db.Permissions.Where(x => x.Name == second).Select(x => (int?)x.PermissionId).FirstOrDefaultAsync(ct);
+                if (a is null || b is null) continue;
+                if (await db.SoDPolicies.AnyAsync(x => x.IsActive && ((x.PermissionAId == a && x.PermissionBId == b) || (x.PermissionAId == b && x.PermissionBId == a)), ct)) continue;
+                db.SoDPolicies.Add(new SoDPolicy { PermissionAId = a.Value, PermissionBId = b.Value, Description = Text(pair["description"], "fa"), IsActive = true, CreatedDate = DateTime.Now });
+                await db.SaveChangesAsync(ct);   // one at a time, so a pair listed twice is added once
+                policies++;
+            }
         }
-        log?.LogInformation("Permission sets: {Permissions} permissions, {Roles} roles and {Grants} grants added.", permissions, roles, grants);
+        log?.LogInformation("Permission sets: {Permissions} permissions, {Roles} roles and {Grants} grants added, {Reactivated} grants switched on again, {Policies} separation-of-duties policies added.", permissions, roles, grants, reactivated, policies);
         foreach (var p in problems) log?.LogWarning("Permission set problem: {Problem}", p);
         return problems;
     }

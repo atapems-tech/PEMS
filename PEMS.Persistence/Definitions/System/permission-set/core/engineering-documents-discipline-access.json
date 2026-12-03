@@ -1,0 +1,53 @@
+{
+  "kind": "permission-set",
+  "key": "engineering-documents-discipline-access",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "مدارک مهندسی: دسترسی به همه‌ی دیسیپلین‌ها",
+    "en": "Engineering documents: access to all disciplines"
+  },
+  "description": {
+    "fa": "از AccessControlSeeder (فاز ۳) به تعریف منتقل شد.",
+    "en": "Moved from AccessControlSeeder (phase 3) to a definition."
+  },
+  "payload": {
+    "module": "EngineeringDocuments",
+    "permissions": [
+      {
+        "name": "EngineeringDocuments.ViewAllDisciplines",
+        "title": {
+          "fa": "مشاهده‌ی مدارک همه‌ی دیسیپلین‌ها",
+          "en": "View the documents of all disciplines"
+        },
+        "destructive": false
+      },
+      {
+        "name": "EngineeringDocuments.ApproveAllDisciplines",
+        "title": {
+          "fa": "تأیید مدارک هر دیسیپلین",
+          "en": "Approve the documents of any discipline"
+        },
+        "destructive": false
+      }
+    ],
+    "grants": [
+      {
+        "permission": "EngineeringDocuments.ViewAllDisciplines",
+        "roles": [
+          "EngineeringManager",
+          "EngineeringSupervisor",
+          "DocumentController"
+        ],
+        "keepActive": true
+      },
+      {
+        "permission": "EngineeringDocuments.ApproveAllDisciplines",
+        "roles": [
+          "EngineeringManager"
+        ],
+        "keepActive": true
+      }
+    ]
+  }
+}

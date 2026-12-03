@@ -1,0 +1,61 @@
+{
+  "kind": "permission-set",
+  "key": "production-governance",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "تولید: تفکیک وظایف",
+    "en": "Production: separation of duties"
+  },
+  "description": {
+    "fa": "از AccessControlSeeder (فاز ۵) به تعریف منتقل شد.",
+    "en": "Moved from AccessControlSeeder (phase 5) to a definition."
+  },
+  "payload": {
+    "module": "Production",
+    "permissions": [
+      {
+        "name": "Production.Create",
+        "title": {
+          "fa": "ایجاد سفارش و بچ تولید",
+          "en": "Create production orders and batches"
+        },
+        "destructive": false
+      },
+      {
+        "name": "Production.Approve",
+        "title": {
+          "fa": "Release، تکمیل و تأیید کیفیت تولید",
+          "en": "Release, complete and quality-approve production"
+        },
+        "destructive": true
+      },
+      {
+        "name": "Production.Edit",
+        "title": {
+          "fa": "ویرایش و برنامه‌ریزی سفارش تولید",
+          "en": "Edit and plan production orders"
+        },
+        "destructive": false
+      }
+    ],
+    "separationOfDuties": [
+      {
+        "first": "Production.Create",
+        "second": "Production.Approve",
+        "description": {
+          "fa": "کاربر نمی‌تواند سفارش/بچ تولیدی را که خودش ایجاد کرده، خودش Release/تایید کیفیت کند.",
+          "en": "A user cannot release or quality-approve a production order or batch they created."
+        }
+      },
+      {
+        "first": "Production.Edit",
+        "second": "Production.Approve",
+        "description": {
+          "fa": "کاربر نمی‌تواند سفارش تولیدی را که خودش برنامه‌ریزی (Plan) کرده، خودش Release/Close کند.",
+          "en": "A user cannot release or close a production order they planned."
+        }
+      }
+    ]
+  }
+}

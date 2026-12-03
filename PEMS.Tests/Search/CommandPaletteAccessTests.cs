@@ -237,7 +237,7 @@ public class CommandPaletteAccessTests
         await perms.SeedDefaultsAsync();
         var services = new ServiceCollection().AddSingleton(ctx).BuildServiceProvider();
         await AccessControlSeeder.SeedFromLegacyAsync(services);
-        await AccessControlSeeder.SeedPhase3PermissionsAsync(services);
+        await ShippedPermissionSets.ApplyAsync(ctx, ShippedPermissionSets.AccessControlGrants);   // SCRUM-1150: was AccessControlSeeder phase 3
         return (ctx, perms);
     }
 

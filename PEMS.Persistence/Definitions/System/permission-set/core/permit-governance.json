@@ -1,0 +1,45 @@
+{
+  "kind": "permission-set",
+  "key": "permit-governance",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "مجوز کار: تفکیک وظایف",
+    "en": "Permits to work: separation of duties"
+  },
+  "description": {
+    "fa": "از AccessControlSeeder (فاز ۵) به تعریف منتقل شد.",
+    "en": "Moved from AccessControlSeeder (phase 5) to a definition."
+  },
+  "payload": {
+    "module": "Permit",
+    "permissions": [
+      {
+        "name": "Permit.Create",
+        "title": {
+          "fa": "ایجاد مجوز کار",
+          "en": "Create permits to work"
+        },
+        "destructive": false
+      },
+      {
+        "name": "Permit.Issue",
+        "title": {
+          "fa": "صدور مجوز کار",
+          "en": "Issue permits to work"
+        },
+        "destructive": true
+      }
+    ],
+    "separationOfDuties": [
+      {
+        "first": "Permit.Create",
+        "second": "Permit.Issue",
+        "description": {
+          "fa": "نمی‌توان یک Permit را ایجاد و در همان لحظه صادر کرد.",
+          "en": "A permit cannot be created and issued at the same moment."
+        }
+      }
+    ]
+  }
+}

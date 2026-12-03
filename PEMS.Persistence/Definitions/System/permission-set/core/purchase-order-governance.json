@@ -1,0 +1,45 @@
+{
+  "kind": "permission-set",
+  "key": "purchase-order-governance",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "Purchase Order: تفکیک وظایف",
+    "en": "Purchase orders: separation of duties"
+  },
+  "description": {
+    "fa": "از AccessControlSeeder (فاز ۵) به تعریف منتقل شد.",
+    "en": "Moved from AccessControlSeeder (phase 5) to a definition."
+  },
+  "payload": {
+    "module": "PurchaseOrder",
+    "permissions": [
+      {
+        "name": "PurchaseOrder.Create",
+        "title": {
+          "fa": "ایجاد Purchase Order",
+          "en": "Create purchase orders"
+        },
+        "destructive": false
+      },
+      {
+        "name": "PurchaseOrder.Approve",
+        "title": {
+          "fa": "تأیید و صدور Purchase Order",
+          "en": "Approve and issue purchase orders"
+        },
+        "destructive": true
+      }
+    ],
+    "separationOfDuties": [
+      {
+        "first": "PurchaseOrder.Create",
+        "second": "PurchaseOrder.Approve",
+        "description": {
+          "fa": "کاربر نمی‌تواند Purchase Order ای را که خودش ایجاد کرده، خودش صادر (Issue) کند.",
+          "en": "A user cannot issue a purchase order they created."
+        }
+      }
+    ]
+  }
+}

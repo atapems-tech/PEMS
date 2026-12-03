@@ -1,4 +1,12 @@
+using System.Text.Json.Nodes;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using PEMS.Application.Definitions;
+using PEMS.Domain.Entities;
+using PEMS.Persistence.Context;
+using PEMS.Persistence.Definitions;
+using PEMS.Persistence.Identity;
+using PEMS.Tests.TestSupport;
 using PEMS.Web.Definitions;
 
 namespace PEMS.Tests.Definitions;
@@ -36,4 +44,114 @@ public sealed class PermissionSetTests
     [InlineData("""{ "module": "ToolLoans", "permissions": [ { "name": "ToolLoans.View", "title": { "fa": "ا", "en": "A" } } ], "users": [] }""", "/users", "unknown-property")]
     public void A_wrong_permission_set_is_refused_with_a_pointer(string payload, string pointer, string code)
         => Assert.Contains(Check(payload), e => e.Pointer == pointer && e.Code == code);
+
+    // SCRUM-1150: keepActive grants and separation of duties
+    private const string Governed = """
+        { "module": "ToolLoans",
+          "permissions": [
+            { "name": "ToolLoans.Create", "title": { "fa": "ثبت امانت", "en": "Request a loan" } },
+            { "name": "ToolLoans.Approve", "title": { "fa": "تأیید امانت", "en": "Approve a loan" }, "destructive": true } ],
+          "grants": [ { "permission": "ToolLoans.Approve", "roles": ["Admin"], "keepActive": true } ],
+          "separationOfDuties": [
+            { "first": "ToolLoans.Create", "second": "ToolLoans.Approve", "description": { "fa": "سازنده‌ی امانت آن را تأیید نمی‌کند.", "en": "The requester does not approve the loan." } } ] }
+        """;
+
+    [Fact]
+    public void A_set_with_keepActive_and_separation_of_duties_is_valid() => Assert.Empty(Check(Governed));
+
+    [Theory]
+    [InlineData("""{ "module": "ToolLoans", "permissions": [ { "name": "ToolLoans.View", "title": { "fa": "ا", "en": "A" } } ], "grants": [ { "permission": "ToolLoans.View", "roles": ["Admin"], "keepActive": "yes" } ] }""", "/grants/0/keepActive", "wrong-type")]
+    [InlineData("""{ "module": "ToolLoans", "permissions": [ { "name": "ToolLoans.View", "title": { "fa": "ا", "en": "A" } } ], "separationOfDuties": {} }""", "/separationOfDuties", "wrong-type")]
+    [InlineData("""{ "module": "ToolLoans", "permissions": [ { "name": "ToolLoans.View", "title": { "fa": "ا", "en": "A" } } ], "separationOfDuties": [ { "first": "Users.Create", "second": "ToolLoans.View", "description": { "fa": "ا", "en": "A" } } ] }""", "/separationOfDuties/0/first", "not-declared")]
+    [InlineData("""{ "module": "ToolLoans", "permissions": [ { "name": "ToolLoans.View", "title": { "fa": "ا", "en": "A" } } ], "separationOfDuties": [ { "first": "ToolLoans.View", "second": "ToolLoans.View", "description": { "fa": "ا", "en": "A" } } ] }""", "/separationOfDuties/0/second", "duplicate")]
+    [InlineData("""{ "module": "ToolLoans", "permissions": [ { "name": "ToolLoans.View", "title": { "fa": "ا", "en": "A" } }, { "name": "ToolLoans.Edit", "title": { "fa": "ا", "en": "A" } } ], "separationOfDuties": [ { "first": "ToolLoans.View", "second": "ToolLoans.Edit", "description": { "en": "A" } } ] }""", "/separationOfDuties/0/description", "missing-translation")]
+    [InlineData("""{ "module": "ToolLoans", "permissions": [ { "name": "ToolLoans.View", "title": { "fa": "ا", "en": "A" } }, { "name": "ToolLoans.Edit", "title": { "fa": "ا", "en": "A" } } ], "separationOfDuties": [ { "first": "ToolLoans.View", "second": "ToolLoans.Edit", "description": { "fa": "ا", "en": "A" }, "scope": "x" } ] }""", "/separationOfDuties/0/scope", "unknown-property")]
+    public void A_wrong_keepActive_or_separation_of_duties_is_refused(string payload, string pointer, string code)
+        => Assert.Contains(Check(payload), e => e.Pointer == pointer && e.Code == code);
+
+    private static async Task ApplyAsync(PEMSDbContext db, string payload)
+    {
+        var folder = Path.Combine(Path.GetTempPath(), "pems-permission-set-" + Guid.NewGuid().ToString("N"));
+        var target = Path.Combine(folder, "permission-set", "core");
+        Directory.CreateDirectory(target);
+        try
+        {
+            var envelope = new JsonObject
+            {
+                ["kind"] = "permission-set", ["key"] = "tool-loans-access", ["appKey"] = "core", ["version"] = 1,
+                ["title"] = new JsonObject { ["fa"] = "دسترسی امانت ابزار", ["en"] = "Tool loan access" },
+                ["payload"] = JsonNode.Parse(payload),
+            };
+            await File.WriteAllTextAsync(Path.Combine(target, "tool-loans-access.json"), envelope.ToJsonString());
+            IDefinitionKind[] kinds = [new PermissionSetKind()];
+            using var store = new FileDefinitionStore(kinds, new DefinitionLimits(),
+                new DefinitionFileOptions { Folder = folder, Watch = false, FailOnInvalid = false }, FilesOwnership.For(kinds));
+            var services = new ServiceCollection().AddSingleton(db).AddSingleton<IDefinitionStore>(store).BuildServiceProvider();
+            await PermissionSetApplier.ApplyAsync(services);
+        }
+        finally { Directory.Delete(folder, recursive: true); }
+    }
+
+    private static async Task<PEMSDbContext> WithAdminAsync(string name)
+    {
+        var db = PemsDbContextFactory.CreateInMemory(name);
+        db.Roles.Add(new ApplicationRole("Admin") { NormalizedName = "ADMIN" });
+        await db.SaveChangesAsync();
+        return db;
+    }
+
+    private static async Task SwitchOffAsync(PEMSDbContext db, string permission)
+    {
+        var permissionId = (await db.Permissions.SingleAsync(p => p.Name == permission)).PermissionId;
+        var grant = await db.RolePermissionGrants.SingleAsync(g => g.PermissionId == permissionId);
+        grant.IsActive = false;
+        await db.SaveChangesAsync();
+    }
+
+    [Fact]
+    public async Task Without_the_new_keys_a_switched_off_grant_stays_off_and_no_policy_is_added()
+    {
+        var db = await WithAdminAsync(nameof(Without_the_new_keys_a_switched_off_grant_stays_off_and_no_policy_is_added));
+        await ApplyAsync(db, Sample);
+        Assert.Equal(3, await db.RolePermissionGrants.CountAsync(g => g.IsActive));   // View to the store keeper and Admin, Delete to the store keeper
+        await SwitchOffAsync(db, "ToolLoans.Delete");
+
+        await ApplyAsync(db, Sample);
+
+        var delete = (await db.Permissions.SingleAsync(p => p.Name == "ToolLoans.Delete")).PermissionId;
+        Assert.False((await db.RolePermissionGrants.SingleAsync(g => g.PermissionId == delete)).IsActive);
+        Assert.Equal(2, await db.RolePermissionGrants.CountAsync(g => g.IsActive));
+        Assert.Empty(await db.SoDPolicies.ToListAsync());
+    }
+
+    [Fact]
+    public async Task A_keepActive_grant_is_switched_on_again_and_a_policy_is_added_once()
+    {
+        var db = await WithAdminAsync(nameof(A_keepActive_grant_is_switched_on_again_and_a_policy_is_added_once));
+        await ApplyAsync(db, Governed);
+        await SwitchOffAsync(db, "ToolLoans.Approve");
+
+        await ApplyAsync(db, Governed);
+
+        Assert.True((await db.RolePermissionGrants.SingleAsync()).IsActive);
+        var policy = Assert.Single(await db.SoDPolicies.ToListAsync());
+        Assert.True(policy.IsActive);
+        Assert.Equal("سازنده‌ی امانت آن را تأیید نمی‌کند.", policy.Description);
+    }
+
+    [Fact]
+    public async Task A_switched_off_policy_is_left_as_it_is_and_an_active_one_is_added_beside_it()
+    {
+        // the rule of AccessControlSeeder phase 5: only an active policy for the pair, in either order, counts as present
+        var db = await WithAdminAsync(nameof(A_switched_off_policy_is_left_as_it_is_and_an_active_one_is_added_beside_it));
+        await ApplyAsync(db, Governed);
+        var first = await db.SoDPolicies.SingleAsync();
+        first.IsActive = false;
+        await db.SaveChangesAsync();
+
+        await ApplyAsync(db, Governed);
+
+        Assert.False((await db.SoDPolicies.SingleAsync(x => x.SoDPolicyId == first.SoDPolicyId)).IsActive);
+        Assert.Equal(1, await db.SoDPolicies.CountAsync(x => x.IsActive));
+    }
 }
