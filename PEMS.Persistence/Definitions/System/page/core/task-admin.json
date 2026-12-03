@@ -30,6 +30,13 @@
                   "en": "Task manager",
                   "fa": "مدیریت وظایف"
                 }
+              },
+              {
+                "type": "paragraph",
+                "text": {
+                  "en": "Create spaces for organizational units, add members and leads, and configure statuses, transitions and types. Nothing is inferred: membership comes only from explicit members and the owner department.",
+                  "fa": "برای واحدهای سازمانی فضا بسازید، عضو و سرپرست اضافه کنید و وضعیت‌ها، گذارها و انواع را پیکربندی کنید. هیچ چیزی حدس زده نمی‌شود: عضویت فقط از اعضای صریح و واحد مالک است."
+                }
               }
             ]
           }

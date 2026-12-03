@@ -39,7 +39,11 @@
           }
         },
         "maxLength": 10,
-        "pattern": "^[A-Za-z][A-Za-z0-9]{1,9}$"
+        "pattern": "^[A-Za-z][A-Za-z0-9]{1,9}$",
+        "helpText": {
+          "en": "2–10 letters/digits, starting with a letter. Cannot be changed later.",
+          "fa": "۲ تا ۱۰ حرف یا رقم، با حرف شروع شود. بعداً قابل تغییر نیست."
+        }
       },
       {
         "name": "name",
@@ -74,7 +78,11 @@
         },
         "kind": "select",
         "optionsFrom": "tm-department-options-opts",
-        "optionsArgs": {}
+        "optionsArgs": {},
+        "helpText": {
+          "en": "Active employees of this department become members automatically.",
+          "fa": "کارمندان فعال این واحد به‌صورت خودکار عضو می‌شوند."
+        }
       },
       {
         "name": "description",

@@ -46,7 +46,11 @@
           "fa": "کلید"
         },
         "kind": "text",
-        "readOnly": true
+        "readOnly": true,
+        "helpText": {
+          "en": "The key is fixed because existing task keys depend on it.",
+          "fa": "کلید ثابت است چون کلید وظایف موجود به آن وابسته است."
+        }
       },
       {
         "name": "name",
@@ -81,7 +85,11 @@
         },
         "kind": "select",
         "optionsFrom": "tm-department-options-opts",
-        "optionsArgs": {}
+        "optionsArgs": {},
+        "helpText": {
+          "en": "Active employees of this department become members automatically.",
+          "fa": "کارمندان فعال این واحد به‌صورت خودکار عضو می‌شوند."
+        }
       },
       {
         "name": "description",
