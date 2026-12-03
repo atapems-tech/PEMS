@@ -16,11 +16,12 @@ A new PEMS module is **only definitions**: JSON files under `PEMS.Persistence/De
 | A list, detail, dashboard or text page | `page` (+ `layout`) | page templates are components (ListPage, DetailPage, DashboardPage, content blocks) |
 | A form | `form` | fields, validation, messages, conditions, steps |
 | A read (grid, options, aggregate) | `data-source` (`record`, `record-options`, `record-aggregate`) | rights of the user, paging, search, sort |
-| A write | `action` (`record.create`, `record.update`, `record.delete`, `action.steps`, `file.upload`, `file.export`, `pdf`) | `unique`, `deny`, `required`, `defaults` rules; one action for several writes |
+| A write | `action` (`record.create`, `record.update`, `record.delete`, `record.createFrom`, `action.steps`, `file.upload`, `file.export`, `pdf`) | `unique`, `deny`, `required`, `defaults` rules; one action for several writes; child rows from a template list with `record.createFrom` |
 | An address | `route` | `/p/{page}`, `/f/{form}`, `/a/{action}`, `/d/{data-source}` |
 | A menu entry | `menu` | visibility by the permission rule language |
 | A process (states, approvals) | `workflow` + steps `workflow.start` / `workflow.execute` | stages with keys, transitions, roles; the record's `status` field follows the stage |
 | Permissions and roles | `permission-set` | `Module.Action` permissions, roles, default grants; `DefinitionGrants` for per-definition access |
+| Which rows a role may see (confidentiality level, own rows) | record-type `rowAccess`: `[ { "roles": [...], "where": { field: value, "$user" or { "in": [...] } } } ]` | the engine applies it to every read and every write by id, so no data source or action can bypass it; a role with no rule sees nothing; a row the user may not see is "not found" |
 | Help and reference procedures | `help-article` | neutral text in fa and en, category, related articles, standard reference |
 | Reports and KPIs | `data-source` `record-aggregate` + dashboard `page`, `file.export`, `pdf` | no report code |
 | Attachments | `file.upload` step writing a `file` field | upload guard and storage provider are the engine's |
