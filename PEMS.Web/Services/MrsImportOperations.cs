@@ -21,7 +21,8 @@ public sealed class MrsImportOperations(IMrsImportService service, IFileStorageS
     public async Task<List<MrsImportRowItem>> RowsAsync(int batchId, string? matchStatus = null)
         => (await service.GetBatchDetailAsync(batchId, string.IsNullOrWhiteSpace(matchStatus) ? null : matchStatus, 1, RowLimit))?.Rows.Items
             .Select(r => new MrsImportRowItem(r.MrsImportRowId, r.RawMrsNo ?? "", r.RawItemCode ?? "", r.RawSupplier ?? "", r.RawPoNo ?? "", r.RawDescription ?? "", r.RawUom ?? "", r.RawQtyReceived, r.RawQtyIssued, r.RawInventory,
-                r.RawDateReceived, r.ResolvedWarehouseCode ?? "", r.MatchStatus, r.MatchedMaterialCode ?? "", r.ReviewStatus, r.ErrorMessage ?? "")).ToList() ?? [];
+                r.RawDateReceived, r.ResolvedWarehouseCode ?? "", r.MatchStatus, r.MatchedMaterialCode ?? "", r.ReviewStatus, r.ErrorMessage ?? "",
+                r.Metadata.Select(m => new MrsImportRowMetaItem(m.OriginalHeader, m.CanonicalField ?? "-", m.Value ?? "-")).ToList())).ToList() ?? [];
 
     public async Task<MrsImportUploadResult> UploadAsync(byte[] file, string? sheetName, int? employeeId)
     {
