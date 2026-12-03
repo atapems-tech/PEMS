@@ -23,20 +23,17 @@
             "id": "vendor-record",
             "fields": [
               {
-                "key": "name",
-                "label": {
-                  "en": "Name",
-                  "fa": "نام"
-                },
-                "wide": true
-              },
-              {
                 "key": "vendorCode",
                 "label": {
                   "en": "Code",
                   "fa": "کد"
                 },
-                "mono": true
+                "mono": true,
+                "section": {
+                  "en": "Vendor",
+                  "fa": "فروشنده"
+                },
+                "sectionIcon": "bi-building"
               },
               {
                 "key": "country",
@@ -44,6 +41,30 @@
                   "en": "Country",
                   "fa": "کشور"
                 }
+              },
+              {
+                "key": "contracts",
+                "label": {
+                  "en": "Contracts",
+                  "fa": "قراردادها"
+                },
+                "type": "number"
+              },
+              {
+                "key": "vdrItems",
+                "label": {
+                  "en": "VDR items",
+                  "fa": "اقلام VDR"
+                },
+                "type": "number"
+              },
+              {
+                "key": "overdueVdrItems",
+                "label": {
+                  "en": "Overdue VDR items",
+                  "fa": "اقلام VDR معوق"
+                },
+                "type": "number"
               },
               {
                 "key": "contactName",
@@ -69,8 +90,8 @@
               {
                 "key": "riskLevel",
                 "label": {
-                  "en": "Risk",
-                  "fa": "ریسک"
+                  "en": "Risk level",
+                  "fa": "سطح ریسک"
                 }
               },
               {
@@ -98,35 +119,17 @@
                 "type": "bool"
               },
               {
-                "key": "contracts",
-                "label": {
-                  "en": "Contracts",
-                  "fa": "قراردادها"
-                },
-                "type": "number"
-              },
-              {
-                "key": "vdrItems",
-                "label": {
-                  "en": "VDR items",
-                  "fa": "اقلام VDR"
-                },
-                "type": "number"
-              },
-              {
-                "key": "overdueVdrItems",
-                "label": {
-                  "en": "Overdue VDR items",
-                  "fa": "اقلام VDR معوق"
-                },
-                "type": "number"
-              },
-              {
                 "key": "qualificationStatus",
                 "label": {
                   "en": "Qualification",
                   "fa": "صلاحیت"
-                }
+                },
+                "section": {
+                  "en": "Qualification",
+                  "fa": "صلاحیت"
+                },
+                "sectionIcon": "bi-patch-check",
+                "type": "badge"
               },
               {
                 "key": "qualificationCategory",
@@ -167,7 +170,83 @@
                 },
                 "wide": true
               }
-            ]
+            ],
+            "hero": {
+              "titleKey": "name",
+              "subtitleKey": "vendorCode",
+              "metaTemplate": "{{country}}",
+              "badges": [
+                {
+                  "key": "riskLevel",
+                  "tone": "neutral",
+                  "prefix": {
+                    "en": "Risk",
+                    "fa": "ریسک"
+                  },
+                  "tones": {
+                    "Low": "success",
+                    "Medium": "warning",
+                    "High": "danger",
+                    "Critical": "danger"
+                  }
+                },
+                {
+                  "key": "qualificationStatus",
+                  "tone": "neutral",
+                  "tones": {
+                    "Qualified": "success",
+                    "Pending": "warning",
+                    "Suspended": "danger",
+                    "Expired": "danger"
+                  }
+                }
+              ],
+              "actions": [
+                {
+                  "label": {
+                    "en": "View VDR items",
+                    "fa": "مشاهده‌ی اقلام VDR"
+                  },
+                  "href": "/p/vdr?vendorId={{vendorId}}",
+                  "icon": "bi-list"
+                },
+                {
+                  "label": {
+                    "en": "Explore relationships",
+                    "fa": "کاوش روابط"
+                  },
+                  "href": "/p/relationship-explorer?kind=vendor&id={{vendorId}}",
+                  "icon": "bi-diagram-3"
+                },
+                {
+                  "label": {
+                    "en": "Recalculate risk",
+                    "fa": "محاسبه‌ی دوباره‌ی ریسک"
+                  },
+                  "href": "/f/vendor-recalculate-risk?id={{vendorId}}",
+                  "icon": "bi-arrow-repeat",
+                  "modal": true
+                },
+                {
+                  "label": {
+                    "en": "Set qualification",
+                    "fa": "تعیین صلاحیت"
+                  },
+                  "href": "/f/vendor-qualification?id={{vendorId}}",
+                  "icon": "bi-patch-check",
+                  "modal": true
+                },
+                {
+                  "label": {
+                    "en": "Edit vendor",
+                    "fa": "ویرایش فروشنده"
+                  },
+                  "href": "/f/vendor-edit/{{vendorId}}",
+                  "icon": "bi-pencil",
+                  "primary": true
+                }
+              ]
+            }
           },
           "bindings": {
             "record": {
@@ -175,47 +254,6 @@
               "idField": "vendorId",
               "id": "{{params.id}}"
             }
-          }
-        },
-        {
-          "id": "actions",
-          "component": "content-blocks",
-          "options": {
-            "id": "actions",
-            "blocks": [
-              {
-                "type": "link",
-                "href": "/f/vendor-edit/{{params.id}}",
-                "text": {
-                  "en": "Edit",
-                  "fa": "ویرایش"
-                }
-              },
-              {
-                "type": "link",
-                "href": "/f/vendor-qualification?id={{params.id}}",
-                "text": {
-                  "en": "Set the qualification",
-                  "fa": "ثبت صلاحیت"
-                }
-              },
-              {
-                "type": "link",
-                "href": "/f/vendor-recalculate-risk?id={{params.id}}",
-                "text": {
-                  "en": "Recalculate the risk",
-                  "fa": "محاسبه‌ی مجدد ریسک"
-                }
-              },
-              {
-                "type": "link",
-                "href": "/p/vendors",
-                "text": {
-                  "en": "Back to the list",
-                  "fa": "بازگشت به فهرست"
-                }
-              }
-            ]
           }
         },
         {
@@ -233,8 +271,8 @@
               {
                 "key": "date",
                 "header": {
-                  "en": "Date",
-                  "fa": "تاریخ"
+                  "en": "Changed at",
+                  "fa": "زمان تغییر"
                 },
                 "width": 150,
                 "type": "date"
@@ -300,8 +338,8 @@
               {
                 "key": "by",
                 "header": {
-                  "en": "By",
-                  "fa": "توسط"
+                  "en": "Changed by",
+                  "fa": "تغییردهنده"
                 },
                 "width": 150
               }
