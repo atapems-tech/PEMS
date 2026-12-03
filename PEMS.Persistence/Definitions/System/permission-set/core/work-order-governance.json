@@ -1,0 +1,61 @@
+{
+  "kind": "permission-set",
+  "key": "work-order-governance",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "دستور کار: تفکیک وظایف",
+    "en": "Work orders: separation of duties"
+  },
+  "description": {
+    "fa": "از AccessControlSeeder (فاز ۵) به تعریف منتقل شد.",
+    "en": "Moved from AccessControlSeeder (phase 5) to a definition."
+  },
+  "payload": {
+    "module": "WorkOrder",
+    "permissions": [
+      {
+        "name": "WorkOrder.Create",
+        "title": {
+          "fa": "ایجاد دستور کار",
+          "en": "Create work orders"
+        },
+        "destructive": false
+      },
+      {
+        "name": "WorkOrder.Close",
+        "title": {
+          "fa": "بستن دستور کار",
+          "en": "Close work orders"
+        },
+        "destructive": true
+      },
+      {
+        "name": "WorkOrder.Edit",
+        "title": {
+          "fa": "ویرایش دستور کار",
+          "en": "Edit work orders"
+        },
+        "destructive": false
+      }
+    ],
+    "separationOfDuties": [
+      {
+        "first": "WorkOrder.Create",
+        "second": "WorkOrder.Close",
+        "description": {
+          "fa": "ایجاد و بستن همان WorkOrder توسط یک نفر ممنوع است.",
+          "en": "The same person may not create and close the same work order."
+        }
+      },
+      {
+        "first": "WorkOrder.Edit",
+        "second": "WorkOrder.Close",
+        "description": {
+          "fa": "ویرایش و بستن همان WorkOrder توسط یک نفر ممنوع است.",
+          "en": "The same person may not edit and close the same work order."
+        }
+      }
+    ]
+  }
+}

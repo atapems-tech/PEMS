@@ -1,0 +1,45 @@
+{
+  "kind": "permission-set",
+  "key": "procurement-package-governance",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "Procurement Package: تفکیک وظایف",
+    "en": "Procurement packages: separation of duties"
+  },
+  "description": {
+    "fa": "از AccessControlSeeder (فاز ۵) به تعریف منتقل شد.",
+    "en": "Moved from AccessControlSeeder (phase 5) to a definition."
+  },
+  "payload": {
+    "module": "ProcurementPackage",
+    "permissions": [
+      {
+        "name": "ProcurementPackage.Create",
+        "title": {
+          "fa": "ایجاد Procurement Package",
+          "en": "Create procurement packages"
+        },
+        "destructive": false
+      },
+      {
+        "name": "ProcurementPackage.Approve",
+        "title": {
+          "fa": "تأیید Procurement Package",
+          "en": "Approve procurement packages"
+        },
+        "destructive": true
+      }
+    ],
+    "separationOfDuties": [
+      {
+        "first": "ProcurementPackage.Create",
+        "second": "ProcurementPackage.Approve",
+        "description": {
+          "fa": "کاربر نمی‌تواند Procurement Package ای را که خودش ایجاد کرده، خودش تایید کند.",
+          "en": "A user cannot approve a procurement package they created."
+        }
+      }
+    ]
+  }
+}

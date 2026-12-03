@@ -650,7 +650,7 @@ public sealed class ContractCreationAtomicitySqlTests : IAsyncLifetime
         services.AddSingleton(ctx);
         var provider = services.BuildServiceProvider();
         await AccessControlSeeder.SeedFromLegacyAsync(provider);
-        await AccessControlSeeder.SeedPhase5GovernanceAsync(provider);
+        await ShippedPermissionSets.ApplyAsync(ctx, ShippedPermissionSets.AccessControlPolicies);   // SCRUM-1150: was AccessControlSeeder phase 5
 
         async Task<int> AddManager(string name)
         {

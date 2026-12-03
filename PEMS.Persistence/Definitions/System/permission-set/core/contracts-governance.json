@@ -1,0 +1,61 @@
+{
+  "kind": "permission-set",
+  "key": "contracts-governance",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "قرارداد: تفکیک وظایف",
+    "en": "Contracts: separation of duties"
+  },
+  "description": {
+    "fa": "از AccessControlSeeder (فاز ۵) به تعریف منتقل شد.",
+    "en": "Moved from AccessControlSeeder (phase 5) to a definition."
+  },
+  "payload": {
+    "module": "Contracts",
+    "permissions": [
+      {
+        "name": "Contracts.Create",
+        "title": {
+          "fa": "ایجاد قرارداد",
+          "en": "Create contracts"
+        },
+        "destructive": false
+      },
+      {
+        "name": "Contracts.Approve",
+        "title": {
+          "fa": "تأیید قرارداد",
+          "en": "Approve contracts"
+        },
+        "destructive": true
+      },
+      {
+        "name": "Contracts.Edit",
+        "title": {
+          "fa": "ویرایش قرارداد",
+          "en": "Edit contracts"
+        },
+        "destructive": false
+      }
+    ],
+    "separationOfDuties": [
+      {
+        "first": "Contracts.Create",
+        "second": "Contracts.Approve",
+        "description": {
+          "fa": "کاربر نمی‌تواند قراردادی را که خودش ایجاد کرده، خودش تایید کند.",
+          "en": "A user cannot approve a contract they created."
+        }
+      },
+      {
+        "first": "Contracts.Edit",
+        "second": "Contracts.Approve",
+        "description": {
+          "fa": "کاربر نمی‌تواند قراردادی را که خودش ویرایش کرده، خودش تایید کند.",
+          "en": "A user cannot approve a contract they edited."
+        }
+      }
+    ]
+  }
+}

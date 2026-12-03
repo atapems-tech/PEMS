@@ -37,7 +37,7 @@ public class ContractWorkflowServiceTests
         var permissionService = new PermissionService(ctx, accessControl);
         await permissionService.SeedDefaultsAsync();
         await AccessControlSeeder.SeedFromLegacyAsync(provider);
-        await AccessControlSeeder.SeedPhase5GovernanceAsync(provider);
+        await ShippedPermissionSets.ApplyAsync(ctx, ShippedPermissionSets.AccessControlPolicies);   // SCRUM-1150: was AccessControlSeeder phase 5
 
         var project = new Project { ProjectCode = "P1", ProjectName = "Project One", IsActive = true };
         var vendor = new Vendor { Name = "Vendor A", IsActive = true };
