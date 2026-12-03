@@ -33,6 +33,37 @@ public sealed class ShippedStage
     public string? BusinessStatus { get; set; }
     public string? ResponsibilityKey { get; set; }
     public string? EntryCondition { get; set; }
+
+    /// <summary>SCRUM-1019: the owner of the stage as data; the applier turns it into <see cref="ResponsibilityKey"/> and a platform responsibility row (left out of the hash when absent).</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public ShippedResponsible? Responsible { get; set; }
+}
+
+/// <summary>
+/// SCRUM-1019: a stage owner a definition can declare: <c>{ "kind": "requester-manager", "level": 1 }</c> (the requester's manager, 1 = direct, up to 3) or <c>{ "kind": "record-field", "field": "receiver" }</c>
+/// (the user named in a user field of the record behind the workflow). Each shape has one stable platform key (<see cref="Key"/>), so every workflow that needs it shares one responsibility row.
+/// </summary>
+public sealed class ShippedResponsible
+{
+    public const string RequesterManager = "requester-manager";
+    public const string RecordField = "record-field";
+    public const string RecordFieldPrefix = "record-field.";
+    private static readonly System.Text.RegularExpressions.Regex FieldName = new("^[a-z][A-Za-z0-9]{0,63}$", System.Text.RegularExpressions.RegexOptions.Compiled);
+
+    public string Kind { get; set; } = "";
+    public int? Level { get; set; }
+    public string? Field { get; set; }
+
+    /// <summary>The stable responsibility key of this shape: requester-manager-{level} or record-field.{field}.</summary>
+    public string Key => Kind == RequesterManager ? $"requester-manager-{Level ?? 1}" : RecordFieldPrefix + Field;
+
+    /// <summary>What is wrong with the shape, or null.</summary>
+    public string? Problem() => Kind switch
+    {
+        RequesterManager => Level is null or (>= 1 and <= 3) && Field is null ? null : "A requester-manager owner has a level from 1 to 3 and no field.",
+        RecordField => Field is not null && FieldName.IsMatch(Field) && Level is null ? null : "A record-field owner names a field of the record (small letters and digits) and no level.",
+        _ => $"responsible.kind is {RequesterManager} or {RecordField}.",
+    };
 }
 
 public sealed class ShippedTransition
@@ -79,6 +110,12 @@ public sealed class ShippedWorkflow
         {
             if (string.IsNullOrWhiteSpace(s.Key) || string.IsNullOrWhiteSpace(s.Name)) problems.Add("Every stage has a key and a name.");
             else if (!keys.Add(s.Key)) problems.Add($"The stage key '{s.Key}' is used twice.");
+            // SCRUM-1019: the owner as data, or a key of a responsibility the customer configures, not both
+            if (s.Responsible is { } r)
+            {
+                if (r.Problem() is { } problem) problems.Add($"Stage '{s.Key}': {problem}");
+                if (!string.IsNullOrWhiteSpace(s.ResponsibilityKey)) problems.Add($"Stage '{s.Key}' has both responsible and responsibilityKey.");
+            }
         }
         foreach (var t in w.Transitions)
         {
