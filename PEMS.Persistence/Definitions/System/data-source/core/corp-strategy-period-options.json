@@ -16,7 +16,8 @@
     "provider": "record-options",
     "parameters": {
       "recordType": "corp-strategy-period",
-      "label": "title"
+      "label": "title",
+      "order": "displayOrder"
     }
   }
 }

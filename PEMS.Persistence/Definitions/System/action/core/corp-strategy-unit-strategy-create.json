@@ -24,6 +24,7 @@
             "map": {
               "code": "code",
               "unitCode": "unitCode",
+              "unitId": "unitId",
               "strategyType": "strategyType",
               "internalFactorId": "internalFactorId",
               "externalFactorId": "externalFactorId",

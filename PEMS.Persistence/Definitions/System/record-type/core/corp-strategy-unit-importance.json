@@ -34,6 +34,15 @@
         "maxLength": 30
       },
       {
+        "name": "unitId",
+        "type": "lookup",
+        "title": {
+          "fa": "واحد سازمانی",
+          "en": "Organisation unit"
+        },
+        "target": "entity:Department"
+      },
+      {
         "name": "score",
         "type": "number",
         "title": {

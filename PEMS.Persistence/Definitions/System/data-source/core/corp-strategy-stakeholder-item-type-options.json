@@ -16,7 +16,8 @@
     "provider": "record-options",
     "parameters": {
       "recordType": "corp-strategy-stakeholder-item-type",
-      "label": "title"
+      "label": "title",
+      "order": "displayOrder"
     }
   }
 }

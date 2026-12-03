@@ -23,6 +23,7 @@
             "recordType": "corp-strategy-statement",
             "map": {
               "unitCode": "unitCode",
+              "unitId": "unitId",
               "vision": "vision",
               "visionFa": "visionFa",
               "mission": "mission",

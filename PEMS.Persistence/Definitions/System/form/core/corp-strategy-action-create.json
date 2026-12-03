@@ -107,7 +107,8 @@
           "fa": "مسئول",
           "en": "Owner"
         },
-        "kind": "text"
+        "kind": "select",
+        "optionsFrom": "corp-strategy-user-options"
       },
       {
         "name": "coWorker",
@@ -115,7 +116,8 @@
           "fa": "همکار",
           "en": "Co-worker"
         },
-        "kind": "text"
+        "kind": "select",
+        "optionsFrom": "corp-strategy-user-options"
       },
       {
         "name": "reporter",
@@ -123,7 +125,8 @@
           "fa": "گزارش‌دهنده",
           "en": "Reporter"
         },
-        "kind": "text"
+        "kind": "select",
+        "optionsFrom": "corp-strategy-user-options"
       },
       {
         "name": "budget",

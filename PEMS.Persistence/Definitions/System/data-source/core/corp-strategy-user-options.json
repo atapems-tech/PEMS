@@ -1,0 +1,21 @@
+{
+  "kind": "data-source",
+  "key": "corp-strategy-user-options",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "کاربران فعال",
+    "en": "Active users"
+  },
+  "description": {
+    "fa": "گزینه‌های انتخاب کاربر برای فیلدهای کاربر",
+    "en": "User choices for the user fields"
+  },
+  "payload": {
+    "kind": "provider",
+    "provider": "user-options",
+    "parameters": {
+      "activeOnly": true
+    }
+  }
+}

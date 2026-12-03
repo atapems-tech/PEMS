@@ -112,7 +112,8 @@
           "fa": "ثبت‌کننده",
           "en": "Recorded by"
         },
-        "kind": "text"
+        "kind": "select",
+        "optionsFrom": "corp-strategy-user-options"
       }
     ]
   }

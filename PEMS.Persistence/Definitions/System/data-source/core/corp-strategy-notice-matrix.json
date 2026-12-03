@@ -1,0 +1,34 @@
+{
+  "kind": "data-source",
+  "key": "corp-strategy-notice-matrix",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ماتریس وابستگی بیرونی و پیامد شکست",
+    "en": "External dependency by consequence of failure"
+  },
+  "description": {
+    "fa": "خواندن تجمیعی برای داشبورد پایش",
+    "en": "Aggregate read for the monitoring dashboard"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record-aggregate",
+    "parameters": {
+      "recordType": "corp-strategy-risk-notice",
+      "measures": [
+        {
+          "name": "count",
+          "fn": "count"
+        }
+      ],
+      "where": {
+        "isActive": true
+      },
+      "groupBy": [
+        "factor6",
+        "factor7"
+      ]
+    }
+  }
+}

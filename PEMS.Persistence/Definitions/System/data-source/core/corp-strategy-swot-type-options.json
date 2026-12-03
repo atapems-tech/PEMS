@@ -16,7 +16,8 @@
     "provider": "record-options",
     "parameters": {
       "recordType": "corp-strategy-swot-type",
-      "label": "title"
+      "label": "title",
+      "order": "displayOrder"
     }
   }
 }

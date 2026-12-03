@@ -73,6 +73,15 @@
         "maxLength": 30
       },
       {
+        "name": "unitId",
+        "label": {
+          "fa": "واحد سازمانی",
+          "en": "Organisation unit"
+        },
+        "kind": "select",
+        "optionsFrom": "corp-strategy-department-options"
+      },
+      {
         "name": "periodYear",
         "label": {
           "fa": "سال",
@@ -158,7 +167,8 @@
           "fa": "مسئول",
           "en": "Owner"
         },
-        "kind": "text"
+        "kind": "select",
+        "optionsFrom": "corp-strategy-user-options"
       },
       {
         "name": "dueDate",

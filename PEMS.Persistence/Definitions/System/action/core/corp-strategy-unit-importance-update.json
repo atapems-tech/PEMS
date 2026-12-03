@@ -19,6 +19,7 @@
       "map": {
         "objectiveId": "objectiveId",
         "unitCode": "unitCode",
+        "unitId": "unitId",
         "score": "score"
       },
       "required": [

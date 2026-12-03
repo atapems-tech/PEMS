@@ -223,6 +223,14 @@
                 "width": 160
               },
               {
+                "key": "unitName",
+                "header": {
+                  "fa": "واحد سازمانی",
+                  "en": "Organisation unit"
+                },
+                "width": 160
+              },
+              {
                 "key": "score",
                 "header": {
                   "fa": "امتیاز اهمیت (۱ تا ۵)",

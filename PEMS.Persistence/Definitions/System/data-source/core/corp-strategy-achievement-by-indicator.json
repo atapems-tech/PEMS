@@ -1,0 +1,34 @@
+{
+  "kind": "data-source",
+  "key": "corp-strategy-achievement-by-indicator",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "میانگین تحقق به تفکیک شاخص",
+    "en": "Average achievement by indicator"
+  },
+  "description": {
+    "fa": "خواندن تجمیعی برای داشبورد پایش",
+    "en": "Aggregate read for the monitoring dashboard"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record-aggregate",
+    "parameters": {
+      "recordType": "corp-strategy-measurement",
+      "measures": [
+        {
+          "name": "achievement",
+          "fn": "avg",
+          "field": "achievement"
+        }
+      ],
+      "where": {
+        "isActive": true
+      },
+      "groupBy": [
+        "indicatorCode"
+      ]
+    }
+  }
+}
