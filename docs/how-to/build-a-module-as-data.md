@@ -203,7 +203,7 @@ Synthetic only. Applied where `Definitions__Samples__Apply=true` (demo, UAT, loc
 3. Pull request: title and branch with the Jira key; description with `definitions:` (the files), `migration: none`, `feed:` none or the package; no `engine-change:` (a module needs none).
 4. QA in the browser (chapter 7): the menu entry, list, form, approval, detail, dashboard tile, help article and demo rows, in fa and en.
 
-5. To switch the module off in an installation, add its key to `Definitions__Modules__Disabled` in that `env/*.env` file (chapter 10 section 5a); never delete its files.
+5. Ship the switch of the module: `module/core/{module}.json` with `"enabled": true` (SCRUM-1030). To switch the module off in an installation, publish its module definition with `"enabled": false` (chapter 10 section 5a); never delete its files and never use an env setting.
 
 ## 4. When something is missing
 

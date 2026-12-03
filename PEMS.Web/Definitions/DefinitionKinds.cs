@@ -38,6 +38,8 @@ public static class DefinitionKindExtensions
         services.AddSingleton<IDefinitionKind, WorkflowDefinitionKind>();
         // SCRUM-985 (ADR-0017): help and reference procedures of a module (Help Center articles in fa and en)
         services.AddSingleton<IDefinitionKind, HelpArticleKind>();
+        // SCRUM-1030: the on/off switch of a module (module/core/{module}.json)
+        services.AddSingleton<IDefinitionKind, ModuleDefinitionKind>();
         services.AddScoped<RouteTable>();
         // posted values of a stored form are cleaned before use: rich-text HTML sanitized, undeclared names dropped (SCRUM-59)
         services.AddScoped<FormValueSanitizer>();

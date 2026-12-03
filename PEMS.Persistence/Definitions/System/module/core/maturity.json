@@ -1,0 +1,17 @@
+{
+  "kind": "module",
+  "key": "maturity",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "بلوغ فرآیند",
+    "en": "Process maturity"
+  },
+  "description": {
+    "fa": "روشن یا خاموش بودن ماژول بلوغ فرآیند در این نصب. با enabled برابر false همه‌ی تعریف‌هایی که کلیدشان با «maturity-» شروع می‌شود پنهان می‌شوند و چیزی حذف نمی‌شود.",
+    "en": "Whether the Process maturity module is switched on in this installation. With enabled false every definition whose key starts with \"maturity-\" is hidden; nothing is deleted."
+  },
+  "payload": {
+    "enabled": true
+  }
+}

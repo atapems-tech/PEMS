@@ -1,0 +1,17 @@
+{
+  "kind": "module",
+  "key": "supply",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "تأمین و تدارکات",
+    "en": "Procurement and supply"
+  },
+  "description": {
+    "fa": "روشن یا خاموش بودن ماژول تأمین و تدارکات در این نصب. با enabled برابر false همه‌ی تعریف‌هایی که کلیدشان با «supply-» شروع می‌شود پنهان می‌شوند و چیزی حذف نمی‌شود.",
+    "en": "Whether the Procurement and supply module is switched on in this installation. With enabled false every definition whose key starts with \"supply-\" is hidden; nothing is deleted."
+  },
+  "payload": {
+    "enabled": false
+  }
+}

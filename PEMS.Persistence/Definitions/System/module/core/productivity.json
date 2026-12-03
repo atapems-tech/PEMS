@@ -1,0 +1,17 @@
+{
+  "kind": "module",
+  "key": "productivity",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "بهره‌وری و تحول",
+    "en": "Productivity and transformation"
+  },
+  "description": {
+    "fa": "روشن یا خاموش بودن ماژول بهره‌وری و تحول در این نصب. با enabled برابر false همه‌ی تعریف‌هایی که کلیدشان با «productivity-» شروع می‌شود پنهان می‌شوند و چیزی حذف نمی‌شود.",
+    "en": "Whether the Productivity and transformation module is switched on in this installation. With enabled false every definition whose key starts with \"productivity-\" is hidden; nothing is deleted."
+  },
+  "payload": {
+    "enabled": true
+  }
+}

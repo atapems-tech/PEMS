@@ -1,0 +1,17 @@
+{
+  "kind": "module",
+  "key": "indicators",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "بانک شاخص",
+    "en": "Indicator bank"
+  },
+  "description": {
+    "fa": "روشن یا خاموش بودن ماژول بانک شاخص در این نصب. با enabled برابر false همه‌ی تعریف‌هایی که کلیدشان با «indicators-» شروع می‌شود پنهان می‌شوند و چیزی حذف نمی‌شود.",
+    "en": "Whether the Indicator bank module is switched on in this installation. With enabled false every definition whose key starts with \"indicators-\" is hidden; nothing is deleted."
+  },
+  "payload": {
+    "enabled": true
+  }
+}

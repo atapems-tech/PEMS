@@ -1,8 +1,9 @@
 using PEMS.Application.Definitions;
+using PEMS.Web.Definitions;
 
 namespace PEMS.Tests.Definitions;
 
-/// <summary>SCRUM-1023: a module switched off per installation (Definitions:Modules:Disabled) is hidden by its key prefix; the other modules stay on.</summary>
+/// <summary>SCRUM-1023: a module switched off per installation is hidden by its key prefix; the other modules stay on. SCRUM-1030: the switch is the module definition (enabled), read from the store, not a setting.</summary>
 public sealed class ModuleSwitchTests
 {
     [Theory]
@@ -60,6 +61,77 @@ public sealed class ModuleSwitchTests
 
         Assert.NotNull(await store.GetPublishedAsync("menu", "supply-menu"));
         Assert.Equal(2, (await store.ListPublishedAsync("menu")).Count);
+    }
+
+    [Fact]
+    public void A_module_is_off_only_when_its_definition_says_enabled_false()
+    {
+        var defs = new[]
+        {
+            new PublishedDefinition("module", "supply", "core", 1, """{ "enabled": false }""", "h"),
+            new PublishedDefinition("module", "KM", "core", 1, """{ "enabled": false }""", "h"),
+            new PublishedDefinition("module", "services", "core", 1, """{ "enabled": true }""", "h"),
+            new PublishedDefinition("module", "erm", "core", 1, "{}", "h"),
+        };
+        Assert.Equal(new[] { "supply", "km" }, ModuleSwitch.DisabledOf(defs));
+    }
+
+    [Fact]
+    public async Task The_switch_is_read_from_the_module_definitions_and_a_module_definition_is_never_hidden()
+    {
+        var inner = new ModuleStore(new() { ["supply"] = false, ["services"] = true }, "supply-menu", "services-menu");
+        var modules = new ModuleSwitch();
+        var store = new ModuleSwitchDefinitionStore(inner, modules);
+
+        Assert.Null(await store.GetPublishedAsync("menu", "supply-menu"));
+        Assert.NotNull(await store.GetPublishedAsync("menu", "services-menu"));
+        Assert.Equal(new[] { "supply" }, modules.Disabled);
+        Assert.NotNull(await store.GetPublishedAsync("module", "supply"));   // so an administrator can switch it on again
+        Assert.Equal(2, (await store.ListPublishedAsync("module")).Count);
+
+        inner.Modules["supply"] = true;   // an administrator published enabled: true
+        Assert.Null(await store.GetPublishedAsync("menu", "supply-menu"));   // the read list is still fresh
+        modules.Changed();
+        Assert.NotNull(await store.GetPublishedAsync("menu", "supply-menu"));
+        Assert.False(modules.Any);
+        Assert.Equal(3, inner.ModuleReads);   // the first use, the list of module definitions itself, and after the change
+    }
+
+    [Theory]
+    [InlineData("""{ "enabled": true }""", true)]
+    [InlineData("""{ "enabled": false }""", true)]
+    [InlineData("""{}""", false)]
+    [InlineData("""{ "enabled": "no" }""", false)]
+    [InlineData("""{ "enabled": true, "color": "red" }""", false)]
+    public void A_module_definition_has_only_enabled(string payload, bool valid)
+        => Assert.Equal(valid, new ModuleDefinitionKind().Validate(payload, new DefinitionLimits()).Count == 0);
+
+    [Fact]
+    public async Task A_fixed_list_never_reads_the_store()
+    {
+        var inner = new ModuleStore(new() { ["services"] = false }, "services-menu");
+        var store = new ModuleSwitchDefinitionStore(inner, new ModuleSwitch("supply"));
+        Assert.NotNull(await store.GetPublishedAsync("menu", "services-menu"));
+        Assert.Equal(0, inner.ModuleReads);
+    }
+
+    private sealed class ModuleStore(Dictionary<string, bool> modules, params string[] keys) : IDefinitionStore
+    {
+        public Dictionary<string, bool> Modules { get; } = modules;
+        public int ModuleReads;
+        private static PublishedDefinition Make(string kind, string key, string payload = "{}") => new(kind, key, "core", 1, payload, "h");
+
+        public Task<PublishedDefinition?> GetPublishedAsync(string kind, string key, string appKey = "core", CancellationToken ct = default)
+            => Task.FromResult<PublishedDefinition?>(kind == ModuleSwitch.Kind
+                ? (Modules.TryGetValue(key, out var on) ? Make(kind, key, on ? """{ "enabled": true }""" : """{ "enabled": false }""") : null)
+                : keys.Contains(key) ? Make(kind, key) : null);
+
+        public Task<IReadOnlyList<PublishedDefinition>> ListPublishedAsync(string kind, string appKey = "core", CancellationToken ct = default)
+        {
+            if (kind != ModuleSwitch.Kind) return Task.FromResult<IReadOnlyList<PublishedDefinition>>(keys.Select(k => Make(kind, k)).ToList());
+            ModuleReads++;
+            return Task.FromResult<IReadOnlyList<PublishedDefinition>>(Modules.Select(m => Make(kind, m.Key, m.Value ? """{ "enabled": true }""" : """{ "enabled": false }""")).ToList());
+        }
     }
 
     private sealed class ListStore(params string[] keys) : IDefinitionStore

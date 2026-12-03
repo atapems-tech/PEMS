@@ -1,0 +1,17 @@
+{
+  "kind": "module",
+  "key": "corp-strategy",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "مدیریت استراتژیک",
+    "en": "Strategic management"
+  },
+  "description": {
+    "fa": "روشن یا خاموش بودن ماژول مدیریت استراتژیک در این نصب. با enabled برابر false همه‌ی تعریف‌هایی که کلیدشان با «corp-strategy-» شروع می‌شود پنهان می‌شوند و چیزی حذف نمی‌شود.",
+    "en": "Whether the Strategic management module is switched on in this installation. With enabled false every definition whose key starts with \"corp-strategy-\" is hidden; nothing is deleted."
+  },
+  "payload": {
+    "enabled": true
+  }
+}
