@@ -1,29 +1,30 @@
 {
   "kind": "reference-data",
-  "key": "erm-sample-criteria",
+  "key": "erm-sample-5-audit",
   "appKey": "core",
   "version": 1,
   "title": {
-    "fa": "ردیف‌های نمونه: معیارهای ریسک",
-    "en": "Demo rows: Risk criteria"
+    "fa": "ردیف‌های نمونه: ممیزی‌های ریسک",
+    "en": "Demo rows: Risk audits"
   },
   "description": {
     "fa": "ردیف‌های نمونه‌ی ساختگی؛ فقط جایی که نمونه‌ها فعال است.",
     "en": "Synthetic demo rows; applied only where samples are on."
   },
   "payload": {
-    "list": "erm-sample-criteria",
-    "recordType": "erm-criteria",
+    "list": "erm-sample-5-audit",
+    "recordType": "erm-audit",
     "owner": "application",
     "sample": true,
     "rows": [
       {
-        "key": "CRIT-V1",
+        "key": "AUD-001",
         "values": {
-          "title": "Criteria version 1",
-          "titleFa": "معیارهای نسخه‌ی ۱",
-          "mediumFrom": 6,
-          "highFrom": 10
+          "code": "AUD-001",
+          "auditKind": "UNIT",
+          "unitId": "PRD",
+          "criteria": "Risk process checklist (demo)",
+          "score": 75
         }
       }
     ]

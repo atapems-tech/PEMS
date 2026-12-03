@@ -1,6 +1,6 @@
 {
   "kind": "reference-data",
-  "key": "erm-sample-appetite",
+  "key": "erm-sample-1-appetite",
   "appKey": "core",
   "version": 1,
   "title": {
@@ -12,7 +12,7 @@
     "en": "Synthetic demo rows; applied only where samples are on."
   },
   "payload": {
-    "list": "erm-sample-appetite",
+    "list": "erm-sample-1-appetite",
     "recordType": "erm-appetite",
     "owner": "application",
     "sample": true,
