@@ -26,6 +26,11 @@
           "name": "doneDays",
           "fn": "sum",
           "field": "doneDays"
+        },
+        {
+          "name": "donePct",
+          "fn": "avg",
+          "field": "donePct"
         }
       ]
     }

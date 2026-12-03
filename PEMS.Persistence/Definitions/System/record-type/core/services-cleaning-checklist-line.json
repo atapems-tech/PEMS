@@ -107,6 +107,17 @@
         "compute": "if(values.sat == true, 1, 0) + if(values.sun == true, 1, 0) + if(values.mon == true, 1, 0) + if(values.tue == true, 1, 0) + if(values.wed == true, 1, 0) + if(values.thu == true, 1, 0) + if(values.fri == true, 1, 0)"
       },
       {
+        "name": "donePct",
+        "title": {
+          "fa": "درصد انجام",
+          "en": "Done %"
+        },
+        "type": "decimal",
+        "precision": 5,
+        "scale": 1,
+        "compute": "round((if(values.sat == true, 1, 0) + if(values.sun == true, 1, 0) + if(values.mon == true, 1, 0) + if(values.tue == true, 1, 0) + if(values.wed == true, 1, 0) + if(values.thu == true, 1, 0) + if(values.fri == true, 1, 0)) * 100 / 7, 1)"
+      },
+      {
         "name": "remarks",
         "title": {
           "fa": "ملاحظات",

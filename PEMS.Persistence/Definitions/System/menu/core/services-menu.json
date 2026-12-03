@@ -321,6 +321,19 @@
         "page": "services-sport-dashboard",
         "icon": "bi-speedometer2",
         "rule": "Perm:Services.View"
+      },
+      {
+        "key": "services-report",
+        "parent": "services",
+        "kind": "link",
+        "order": 8,
+        "title": {
+          "fa": "گزارش خدمات و پشتیبانی",
+          "en": "Services and support report"
+        },
+        "page": "services-report",
+        "icon": "bi-clipboard-data",
+        "rule": "Perm:Services.View"
       }
     ]
   }

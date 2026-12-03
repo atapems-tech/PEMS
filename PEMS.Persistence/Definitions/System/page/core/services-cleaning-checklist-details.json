@@ -71,6 +71,15 @@
                 },
                 "width": 140,
                 "type": "number"
+              },
+              {
+                "key": "donePct",
+                "header": {
+                  "fa": "درصد انجام",
+                  "en": "Done %"
+                },
+                "width": 100,
+                "type": "number"
               }
             ]
           }
@@ -163,6 +172,15 @@
                 "header": {
                   "fa": "روزهای انجام",
                   "en": "Days done"
+                },
+                "width": 100,
+                "type": "number"
+              },
+              {
+                "key": "donePct",
+                "header": {
+                  "fa": "درصد انجام",
+                  "en": "Done %"
                 },
                 "width": 100,
                 "type": "number"

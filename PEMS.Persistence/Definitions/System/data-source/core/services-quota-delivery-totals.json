@@ -26,6 +26,11 @@
           "name": "quantity",
           "fn": "sum",
           "field": "quantity"
+        },
+        {
+          "name": "share",
+          "fn": "share",
+          "of": "items"
         }
       ]
     }

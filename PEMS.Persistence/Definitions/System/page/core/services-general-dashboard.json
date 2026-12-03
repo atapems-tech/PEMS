@@ -18,6 +18,26 @@
     "regions": {
       "kpis": [
         {
+          "id": "cleaning-pct",
+          "component": "kpi-tile",
+          "options": {
+            "label": {
+              "fa": "درصد انجام نظافت",
+              "en": "Cleaning done %"
+            },
+            "icon": "bi-percent"
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/services-total-cleaning",
+              "first": true,
+              "map": {
+                "value": "donePct"
+              }
+            }
+          }
+        },
+        {
           "id": "cleaning-done",
           "component": "kpi-tile",
           "options": {
@@ -193,6 +213,15 @@
                 "header": {
                   "fa": "روز انجام",
                   "en": "Days done"
+                },
+                "width": 100,
+                "type": "number"
+              },
+              {
+                "key": "donePct",
+                "header": {
+                  "fa": "درصد انجام",
+                  "en": "Done %"
                 },
                 "width": 100,
                 "type": "number"
