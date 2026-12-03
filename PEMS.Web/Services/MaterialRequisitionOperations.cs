@@ -6,17 +6,21 @@ using PEMS.Persistence.Context;
 namespace PEMS.Web.Services;
 
 /// <summary>SCRUM-726: what MaterialRequisitionController showed and did, as operations over IMaterialRequisitionService.</summary>
-public sealed class MaterialRequisitionOperations(IMaterialRequisitionService service, IPartCatalogueDuplicateService parts, IPreProcurementService preProcurement, IPermissionService permissions, PEMSDbContext context) : IMaterialRequisitionOperations
+public sealed class MaterialRequisitionOperations(IMaterialRequisitionService service, IPartCatalogueDuplicateService parts, IPreProcurementService preProcurement, IPermissionService permissions, PEMSDbContext context, IPurchaseOrderApprovalService purchaseOrders, ILetterService letters) : IMaterialRequisitionOperations
 {
     private const int ListLimit = 2000;
 
     public async Task<List<MaterialRequisitionRow>> ListAsync()
         => (await service.GetAllAsync(1, ListLimit)).Items.Select(m => new MaterialRequisitionRow(m.MRId, m.MRNumber, m.ProjectName, m.DisciplineName, m.Description, m.RequiredDate, m.Status, m.CreatedDate, m.QuotationsCount)).ToList();
 
-    public async Task<List<MaterialRequisitionDetailRow>> DetailAsync(int id)
+    public async Task<List<MaterialRequisitionDetailRow>> DetailAsync(int id, List<string>? userRoles = null)
     {
         var m = await service.GetByIdAsync(id);
-        return m is null ? [] : [new MaterialRequisitionDetailRow(m.MRId, m.MRNumber, m.ProjectName, m.DisciplineName, m.EquipmentTagNumber ?? "", m.RequiredDate, m.ResponsibleEngineerName ?? "", m.Status, m.Description)];
+        if (m is null) return [];
+        // SCRUM-940: as the baseline controller did, "Create PO" shows when this MR may feed a purchase order and the user may create one
+        var canCreatePo = userRoles is not null && await permissions.HasPermissionAsync(userRoles, "PurchaseOrder", "Create")
+            && (await purchaseOrders.GetRequisitionsForPoAsync()).Any(r => r.Id == id);
+        return [new MaterialRequisitionDetailRow(m.MRId, m.MRNumber, m.ProjectName, m.DisciplineName, m.EquipmentTagNumber ?? "", m.RequiredDate, m.ResponsibleEngineerName ?? "", m.Status, m.Description, canCreatePo)];
     }
 
     public async Task<List<MaterialRequisitionItemRow>> ItemsAsync(int id)
@@ -26,6 +30,9 @@ public sealed class MaterialRequisitionOperations(IMaterialRequisitionService se
         => new(q.MRQId, q.MRQNumber, q.MRId, q.MRNumber, q.VendorName, q.InquiryDate, q.QuotedAmount, q.Currency ?? "", q.QuotationStatus, q.TechnicalEvaluation, q.CommercialEvaluation, q.ApprovalStatus, q.Notes ?? "");
 
     public async Task<List<MaterialRequisitionQuotationRow>> QuotationsAsync(int id) => (await service.GetByIdAsync(id))?.Quotations.Select(Row).ToList() ?? [];
+
+    public async Task<List<MaterialRequisitionLetterRow>> LettersAsync(int id)
+        => (await letters.GetRelatedToMRAsync(id)).Select(l => new MaterialRequisitionLetterRow(l.LetterId, l.LetterType, l.LetterNumber, l.Subject, l.LetterDate, l.Status)).ToList();
 
     public async Task<List<MaterialRequisitionQuotationRow>> AllQuotationsAsync()
         => (await context.MaterialRequisitionQuotations.AsNoTracking().OrderByDescending(x => x.CreatedDate).ThenByDescending(x => x.MRQId).Take(ListLimit)

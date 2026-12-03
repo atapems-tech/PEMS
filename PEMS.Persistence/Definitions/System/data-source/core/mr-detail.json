@@ -18,7 +18,8 @@
       "model": "MaterialRequisition",
       "action": "Detail",
       "args": {
-        "id": "param:id"
+        "id": "param:id",
+        "userRoles": "context:roles"
       }
     }
   }

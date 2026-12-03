@@ -4,13 +4,17 @@ namespace PEMS.Application.Interfaces;
 public sealed record MaterialRequisitionRow(int MRId, string MRNumber, string Project, string Discipline, string Description, DateTime? RequiredDate, string Status, DateTime CreatedDate, int Quotations);
 
 /// <summary>The head of one MR (one row).</summary>
-public sealed record MaterialRequisitionDetailRow(int MRId, string MRNumber, string Project, string Discipline, string EquipmentTag, DateTime? RequiredDate, string Responsible, string Status, string Description);
+/// <summary>CanCreatePo (SCRUM-940, baseline Details): the MR may feed a purchase order and the user may create one, so the page shows "Create PO".</summary>
+public sealed record MaterialRequisitionDetailRow(int MRId, string MRNumber, string Project, string Discipline, string EquipmentTag, DateTime? RequiredDate, string Responsible, string Status, string Description, bool CanCreatePo = false);
 
 /// <summary>One item line of an MR; InCatalogue tells whether the part number is registered.</summary>
 public sealed record MaterialRequisitionItemRow(int MRItemId, string Description, string PartNumber, double Quantity, string Unit, bool InCatalogue);
 
 /// <summary>One quotation (MRQ); the list of all quotations and the quotations of one MR share the row.</summary>
 public sealed record MaterialRequisitionQuotationRow(int MRQId, string MRQNumber, int MRId, string MRNumber, string Vendor, DateTime? InquiryDate, decimal? QuotedAmount, string Currency, string Status, string Technical, string Commercial, string Approval, string Notes);
+
+/// <summary>SCRUM-940: one letter related to an MR (the baseline "Related correspondence" table).</summary>
+public sealed record MaterialRequisitionLetterRow(int Id, string Type, string Number, string Subject, DateTime Date, string Status);
 
 /// <summary>A registered part found by the part-number lookup.</summary>
 public sealed record MaterialRequisitionPartRow(string PartNumber, string Text, string Description, string Unit);
@@ -25,13 +29,16 @@ public interface IMaterialRequisitionOperations
     Task<List<MaterialRequisitionRow>> ListAsync();
 
     [PEMS.Application.Common.PemsOperation("MaterialRequisition", "Detail", "MaterialRequisition.View")]
-    Task<List<MaterialRequisitionDetailRow>> DetailAsync(int id);
+    Task<List<MaterialRequisitionDetailRow>> DetailAsync(int id, List<string>? userRoles = null);
 
     [PEMS.Application.Common.PemsOperation("MaterialRequisition", "Items", "MaterialRequisition.View")]
     Task<List<MaterialRequisitionItemRow>> ItemsAsync(int id);
 
     [PEMS.Application.Common.PemsOperation("MaterialRequisition", "Quotations", "MaterialRequisition.View")]
     Task<List<MaterialRequisitionQuotationRow>> QuotationsAsync(int id);
+
+    [PEMS.Application.Common.PemsOperation("MaterialRequisition", "Letters", "MaterialRequisition.View")]
+    Task<List<MaterialRequisitionLetterRow>> LettersAsync(int id);
 
     [PEMS.Application.Common.PemsOperation("MaterialRequisition", "AllQuotations", "MaterialRequisition.View")]
     Task<List<MaterialRequisitionQuotationRow>> AllQuotationsAsync();
