@@ -351,6 +351,12 @@
         ],
         "pattern": "^-?(?:0|[1-9]\\d*)$"
       },
+      "span": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
       "itemUrl": {
         "type": [
           "string",

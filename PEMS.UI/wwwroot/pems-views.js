@@ -49,7 +49,8 @@
         if (!isCal) { slot(shell, 'toolbar').hidden = true; }
         var generation = 0;
         var sys = cfg.calendar === 'jalali' ? 'jalali' : 'gregorian';
-        var anchor = new Date();                       // the month shown (UTC date)
+        var anchor = new Date();                       // the month shown (UTC date); the week or the day shown for span week or day
+        var calSpan = cfg.span === 'week' || cfg.span === 'day' ? cfg.span : 'month';   // SCRUM-927: the baseline Day / Week / Month
         anchor = utc(anchor.getFullYear(), anchor.getMonth(), anchor.getDate());
 
         function href(item) { return cfg.itemUrl ? cfg.itemUrl.split('{id}').join(encodeURIComponent(String(item[F.id || 'id']))) : null; }
@@ -409,6 +410,21 @@
         }
 
         // ---- calendar
+        function dayNumber(d) { return sys === 'jalali' ? jparts(d).day : d.getUTCDate(); }
+        function always() { return true; }
+        // SCRUM-927: a week (from cfg.weekStart) or a single day around the anchor; the month grid otherwise
+        function spanGrid() {
+            if (calSpan === 'month') return monthGrid();
+            var loc = system(cfg, sys);
+            if (calSpan === 'day') {
+                titleEl.textContent = new Intl.DateTimeFormat(loc, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(anchor);
+                return { start: anchor, days: 1, within: always, dayLabel: dayNumber };
+            }
+            var start = addDays(anchor, -((anchor.getUTCDay() - cfg.weekStart + 7) % 7));
+            var f = new Intl.DateTimeFormat(loc, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+            titleEl.textContent = f.format(start) + ' – ' + f.format(addDays(start, 6));
+            return { start: start, days: 7, within: always, dayLabel: dayNumber };
+        }
         function monthGrid() {
             var start, first, inMonth, label;
             var fmtTitle = new Intl.DateTimeFormat(system(cfg, sys), { month: 'long', year: 'numeric', timeZone: 'UTC' });
@@ -434,7 +450,8 @@
         }
         function showCalendar() {
             var mine = ++generation; say(T.loading);
-            var g = monthGrid(), from = iso(g.start), to = iso(addDays(g.start, g.days));
+            var g = spanGrid(), from = iso(g.start), to = iso(addDays(g.start, g.days));
+            var perDay = calSpan === 'month' ? MAX_PER_DAY : Infinity;   // a week or a day has room for every item
             var q = { page: '1', pageSize: '500' };
             q['f.' + F.date] = 'range:' + from + '..' + to;
             request(q).then(function (data) {
@@ -442,8 +459,9 @@
                 var byDay = {};
                 (data.items || []).forEach(function (it) { var k = dateKey(it[F.date]); (byDay[k] = byDay[k] || []).push(it); });
                 var cal = tpl('dv-cal'), week = slot(cal, 'weekdays'), grid = slot(cal, 'grid');
+                cal.setAttribute('data-span', calSpan);
                 var names = new Intl.DateTimeFormat(system(cfg, sys), { weekday: 'short', timeZone: 'UTC' });
-                for (var i = 0; i < 7; i++) week.appendChild(tpl('dv-cal-wd', { text: names.format(addDays(g.start, i)) }));
+                for (var i = 0; i < Math.min(7, g.days); i++) week.appendChild(tpl('dv-cal-wd', { text: names.format(addDays(g.start, i)) }));
                 var todayKey = iso(new Date());
                 for (var d = 0; d < g.days; d++) {
                     var day = addDays(g.start, d), key = iso(day), items = byDay[key] || [];
@@ -453,13 +471,13 @@
                     cell.setAttribute('data-date', key);
                     if (cfg.moveUrl && F.date) wireDay(cell);
                     var list = slot(cell, 'items');
-                    items.slice(0, MAX_PER_DAY).forEach(function (it) { list.appendChild(chipFor(it)); });
-                    if (items.length > MAX_PER_DAY) {
+                    items.slice(0, perDay).forEach(function (it) { list.appendChild(chipFor(it)); });
+                    if (items.length > perDay) {
                         (function (rest, holder) {
                             var more = tpl('dv-more-items', { button: fmt(T.moreItems, rest.length) });
                             slot(more, 'button').addEventListener('click', function () { more.remove(); rest.forEach(function (it) { holder.appendChild(chipFor(it)); }); });
                             holder.appendChild(more);
-                        })(items.slice(MAX_PER_DAY), list);
+                        })(items.slice(perDay), list);
                     }
                     grid.appendChild(cell);
                 }
@@ -476,6 +494,7 @@
             return c;
         }
         function shift(n) {
+            if (calSpan === 'week' || calSpan === 'day') { anchor = addDays(anchor, n * (calSpan === 'week' ? 7 : 1)); showCalendar(); return; }
             if (sys === 'jalali') { var p = jparts(anchor), m = p.year * 12 + p.month - 1 + n; anchor = jFirst(Math.floor(m / 12), (m % 12) + 1); }
             else anchor = utc(anchor.getUTCFullYear(), anchor.getUTCMonth() + n, 1);
             showCalendar();
