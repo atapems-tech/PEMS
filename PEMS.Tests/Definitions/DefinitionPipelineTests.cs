@@ -29,6 +29,19 @@ public sealed class DefinitionPipelineTests
     }
 
     [Fact]
+    public void Every_kind_of_the_shipped_package_is_served_by_the_database()
+    {
+        // SCRUM-1029: a kind the system seeder ships must have an owner, or the runtime store answers nothing for it
+        var dir = new DirectoryInfo(AppContext.BaseDirectory);
+        while (dir != null && !Directory.Exists(Path.Combine(dir.FullName, "PEMS.Persistence", "Definitions", "System"))) dir = dir.Parent;
+        var kinds = Directory.GetDirectories(Path.Combine(dir!.FullName, "PEMS.Persistence", "Definitions", "System")).Select(Path.GetFileName).ToList();
+        Assert.Contains("record-type", kinds);
+        var o = new DefinitionOwnership();
+        Assert.All(kinds, k => Assert.Equal(DefinitionOwner.Database, o.OwnerOf(k!)));
+        foreach (var kind in new[] { "record-type", "reference-data", "permission-set", "workflow", "help-article", "theme" }) Assert.Equal(DefinitionOwner.Database, o.OwnerOf(kind));
+    }
+
+    [Fact]
     public void The_cutover_of_one_kind_is_one_setting_and_a_bad_value_stops_the_start()
     {
         var o = new DefinitionOwnership(new Dictionary<string, string> { ["form"] = "files" });   // SCRUM-579: the database owns the UI kinds by default; one kind can be set to files for development
