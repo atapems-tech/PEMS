@@ -33,6 +33,16 @@
       ],
       "sort": [
         "Name"
+      ],
+      "counts": [
+        {
+          "name": "activeRouteCount",
+          "entity": "StorageRoute",
+          "foreignKey": "StorageProviderId",
+          "where": {
+            "IsActive": true
+          }
+        }
       ]
     }
   }
