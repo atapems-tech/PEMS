@@ -23,6 +23,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 DEFS = "PEMS.Persistence/Definitions/System/"
 OP_PROVIDERS = {"operation", "operation-options", "operation-file"}
+NAME = re.compile(r"[A-Za-z_]\w*")   # an operation model or action name (a binding such as "field:model" is not one)
 
 # The Robust DEC sweep batches (coordination note 2026-12-03); a family not listed here is reported under "other".
 BATCHES = {
@@ -80,25 +81,36 @@ def family_of(key):
 
 
 def operation_refs(node, kinds):
-    """(model, action, how) for every operation a definition payload calls."""
-    found = []
+    """(model, action, how) for every operation a definition payload calls.
 
-    def walk(n, parent_key=None):
+    Besides the operation providers and handler, any object that names a string `model` and `action` is a call, wherever it is
+    nested: a form `load`, an entity action `validate`, an action step, an operation `precondition`, a dataset of the pdf provider
+    (`datasets.<name>`) or any other wrapper (SCRUM-1148: the pdf datasets were missed, so called operations were reported as
+    having no caller). A nested pair counts only when both are plain names; `args` such as { "model": "field:model" } are bindings."""
+    found = []
+    counted = set()   # the parameters already counted as a provider's or handler's call
+
+    def walk(n, path):
         if isinstance(n, dict):
             params = n.get("parameters") if isinstance(n.get("parameters"), dict) else None
             if n.get("provider") in OP_PROVIDERS and params and isinstance(params.get("model"), str):
                 found.append((params["model"], params.get("action"), "provider:" + n["provider"]))
+                counted.add(id(params))
             if n.get("handler") == "operation.invoke" and params and isinstance(params.get("model"), str):
                 found.append((params["model"], params.get("action"), "handler:operation.invoke"))
-            if parent_key in ("load", "validate", "operation") and isinstance(n.get("model"), str) and isinstance(n.get("action"), str):
-                found.append((n["model"], n["action"], parent_key))
+                counted.add(id(params))
+            if (id(n) not in counted and isinstance(n.get("model"), str) and isinstance(n.get("action"), str)
+                    and NAME.fullmatch(n["model"]) and NAME.fullmatch(n["action"])):
+                parent = path[-1] if path else ""
+                how = parent if parent in ("load", "validate", "operation") else "nested:" + ".".join(path[-2:])
+                found.append((n["model"], n["action"], how))
             for k, v in n.items():
-                walk(v, k)
+                walk(v, path + [k])
         elif isinstance(n, list):
             for v in n:
-                walk(v, parent_key)
+                walk(v, path)
 
-    walk(node)
+    walk(node, [])
     return found
 
 

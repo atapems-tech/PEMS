@@ -3,6 +3,12 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-04 - SCRUM-1148: the service inventory counts operation calls nested in wrappers (hamid)
+
+### Fixed
+
+- SCRUM-1148: `tools/definition-audit/service_inventory.py` now counts every object with a plain `model` and `action` name as an operation call, wherever it is nested. That covers the datasets of the pdf provider and an operation `precondition`; bindings such as `"field:model"` are not counted. `Barcode.LabelPdf`, `Barcode.LabelSheet`, `LetterPdf.Record`, `PartCatalogueRequest.PrintRecord` and `Licence.BuildEntitled` were wrongly listed as called by no definition. The snapshot in `docs/audit-snapshots/SCRUM-1097/` is regenerated on today's main: 1,788 of 5,286 definitions call one of 1,572 operations, and 19 operations are called by none.
+
 ## 2026-12-04 - SCRUM-1118: technical query project choices on the generic entity provider (hamid)
 
 ### Changed

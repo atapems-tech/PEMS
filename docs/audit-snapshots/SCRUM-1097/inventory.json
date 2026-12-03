@@ -545,7 +545,7 @@
     "page": 3,
     "route": 8
    },
-   "g1": 17,
+   "g1": 19,
    "operations": [
     {
      "model": "Barcode",
@@ -616,6 +616,26 @@
      "method": "GenerateAsync",
      "file": "PEMS.Application/Interfaces/IBarcodeOperations.cs",
      "permission": "Barcode.Create"
+    },
+    {
+     "model": "Barcode",
+     "action": "LabelPdf",
+     "known": true,
+     "uses": 1,
+     "owner": "IBarcodeOperations",
+     "method": "LabelPdfAsync",
+     "file": "PEMS.Application/Interfaces/IBarcodeOperations.cs",
+     "permission": "Barcode.View"
+    },
+    {
+     "model": "Barcode",
+     "action": "LabelSheet",
+     "known": true,
+     "uses": 1,
+     "owner": "IBarcodeOperations",
+     "method": "LabelSheetAsync",
+     "file": "PEMS.Application/Interfaces/IBarcodeOperations.cs",
+     "permission": "Barcode.View"
     },
     {
      "model": "Barcode",
@@ -757,6 +777,8 @@
     "barcode-disciplines",
     "barcode-equipment-types-filter",
     "barcode-equipment-types",
+    "barcode-label-pdf",
+    "barcode-label-sheet",
     "barcode-png",
     "barcode-recent",
     "barcode-resolution",
@@ -781,11 +803,11 @@
   },
   "cal": {
    "batch": "B7 MNT",
-   "definitions": 5,
+   "definitions": 2,
    "byKind": {
-    "data-source": 5
+    "data-source": 2
    },
-   "g1": 5,
+   "g1": 2,
    "operations": [
     {
      "model": "WorkOrderPage",
@@ -799,41 +821,11 @@
     },
     {
      "model": "WorkOrderPage",
-     "action": "CalendarPriorityOptions",
-     "known": true,
-     "uses": 1,
-     "owner": "IWorkOrderPagesOperations",
-     "method": "CalendarPriorityOptionsAsync",
-     "file": "PEMS.Application/Interfaces/IWorkOrderPagesOperations.cs",
-     "permission": "WorkOrder.View"
-    },
-    {
-     "model": "WorkOrderPage",
-     "action": "CalendarStatusOptions",
-     "known": true,
-     "uses": 1,
-     "owner": "IWorkOrderPagesOperations",
-     "method": "CalendarStatusOptionsAsync",
-     "file": "PEMS.Application/Interfaces/IWorkOrderPagesOperations.cs",
-     "permission": "WorkOrder.View"
-    },
-    {
-     "model": "WorkOrderPage",
      "action": "CalendarTeamOptions",
      "known": true,
      "uses": 1,
      "owner": "IWorkOrderPagesOperations",
      "method": "CalendarTeamOptionsAsync",
-     "file": "PEMS.Application/Interfaces/IWorkOrderPagesOperations.cs",
-     "permission": "WorkOrder.View"
-    },
-    {
-     "model": "WorkOrderPage",
-     "action": "CalendarTypeOptions",
-     "known": true,
-     "uses": 1,
-     "owner": "IWorkOrderPagesOperations",
-     "method": "CalendarTypeOptionsAsync",
      "file": "PEMS.Application/Interfaces/IWorkOrderPagesOperations.cs",
      "permission": "WorkOrder.View"
     }
@@ -855,12 +847,6 @@
    ],
    "seeders": [
     {
-     "file": "PEMS.Persistence/Seed/HelpContentSeeder.cs",
-     "dbSets": [
-      "Users"
-     ]
-    },
-    {
      "file": "PEMS.Persistence/Seed/NumberingBackfillSeeder.cs",
      "dbSets": [
       "WorkOrders"
@@ -875,10 +861,7 @@
    ],
    "callingKeys": [
     "cal-employee-options",
-    "cal-priority-options",
-    "cal-status-options",
-    "cal-team-options",
-    "cal-type-options"
+    "cal-team-options"
    ]
   },
   "calendar": {
@@ -1295,12 +1278,6 @@
     "Users"
    ],
    "seeders": [
-    {
-     "file": "PEMS.Persistence/Seed/HelpContentSeeder.cs",
-     "dbSets": [
-      "Users"
-     ]
-    },
     {
      "file": "PEMS.Web/Security/IdentitySeeder.cs",
      "dbSets": [
@@ -2287,12 +2264,6 @@
    ],
    "seeders": [
     {
-     "file": "PEMS.Persistence/Seed/HelpContentSeeder.cs",
-     "dbSets": [
-      "Users"
-     ]
-    },
-    {
      "file": "PEMS.Web/Security/IdentitySeeder.cs",
      "dbSets": [
       "Users"
@@ -2336,12 +2307,27 @@
      "method": "GetStatusAsync",
      "file": "PEMS.Application/Interfaces/IDatabaseUpdateService.cs",
      "permission": null
+    },
+    {
+     "model": "Licence",
+     "action": "BuildEntitled",
+     "known": true,
+     "uses": 1,
+     "owner": "IBuildEntitlementService",
+     "method": "CheckAsync",
+     "file": "PEMS.Application/Interfaces/IBuildEntitlementService.cs",
+     "permission": null
     }
    ],
    "owners": [
+    "IBuildEntitlementService",
     "IDatabaseUpdateService"
    ],
    "classes": [
+    {
+     "class": "BuildEntitlementService",
+     "file": "PEMS.Web/Services/BuildEntitlementService.cs"
+    },
     {
      "class": "DatabaseUpdateService",
      "file": "PEMS.Persistence/Servises/DatabaseUpdateService.cs"
@@ -2575,12 +2561,6 @@
      "file": "PEMS.Persistence/Seed/DisciplineSeeder.cs",
      "dbSets": [
       "Disciplines"
-     ]
-    },
-    {
-     "file": "PEMS.Persistence/Seed/HelpContentSeeder.cs",
-     "dbSets": [
-      "Users"
      ]
     },
     {
@@ -3429,12 +3409,6 @@
      ]
     },
     {
-     "file": "PEMS.Persistence/Seed/HelpContentSeeder.cs",
-     "dbSets": [
-      "Users"
-     ]
-    },
-    {
      "file": "PEMS.Persistence/Seed/MaintenanceGroupSeeder.cs",
      "dbSets": [
       "Disciplines"
@@ -4087,12 +4061,6 @@
      ]
     },
     {
-     "file": "PEMS.Persistence/Seed/HelpContentSeeder.cs",
-     "dbSets": [
-      "Users"
-     ]
-    },
-    {
      "file": "PEMS.Persistence/Seed/MaintenanceGroupSeeder.cs",
      "dbSets": [
       "Disciplines"
@@ -4230,12 +4198,6 @@
      "file": "PEMS.Persistence/Seed/DisciplineSeeder.cs",
      "dbSets": [
       "Disciplines"
-     ]
-    },
-    {
-     "file": "PEMS.Persistence/Seed/HelpContentSeeder.cs",
-     "dbSets": [
-      "Users"
      ]
     },
     {
@@ -5120,12 +5082,6 @@
      "dbSets": []
     },
     {
-     "file": "PEMS.Persistence/Seed/HelpContentSeeder.cs",
-     "dbSets": [
-      "Users"
-     ]
-    },
-    {
      "file": "PEMS.Persistence/Seed/MaintenanceGroupSeeder.cs",
      "dbSets": [
       "Disciplines"
@@ -5935,12 +5891,6 @@
    ],
    "seeders": [
     {
-     "file": "PEMS.Persistence/Seed/HelpContentSeeder.cs",
-     "dbSets": [
-      "Users"
-     ]
-    },
-    {
      "file": "PEMS.Web/Security/IdentitySeeder.cs",
      "dbSets": [
       "Users"
@@ -6574,11 +6524,12 @@
   },
   "help": {
    "batch": "other",
-   "definitions": 45,
+   "definitions": 135,
    "byKind": {
     "action": 16,
     "data-source": 11,
     "form": 7,
+    "help-article": 90,
     "page": 6,
     "route": 5
    },
@@ -6840,19 +6791,7 @@
    ],
    "seeders": [
     {
-     "file": "PEMS.Persistence/Seed/HelpContentSeeder.cs",
-     "dbSets": [
-      "HelpCategories"
-     ]
-    },
-    {
      "file": "PEMS.Persistence/Seed/HelpKnowledgeSeeder.cs",
-     "dbSets": [
-      "HelpCategories"
-     ]
-    },
-    {
-     "file": "PEMS.Persistence/Seed/HelpVisualSeeder.cs",
      "dbSets": []
     }
    ],
@@ -7081,12 +7020,6 @@
      "file": "PEMS.Persistence/Seed/DisciplineSeeder.cs",
      "dbSets": [
       "Disciplines"
-     ]
-    },
-    {
-     "file": "PEMS.Persistence/Seed/HelpContentSeeder.cs",
-     "dbSets": [
-      "Users"
      ]
     },
     {
@@ -7355,7 +7288,9 @@
    ],
    "dbSets": [
     "Equipments",
-    "InspectionRecords"
+    "InspectionRecords",
+    "MeetingAttendees",
+    "Meetings"
    ],
    "seeders": [],
    "callingKeys": [
@@ -7592,12 +7527,6 @@
      "file": "PEMS.Persistence/Seed/DisciplineSeeder.cs",
      "dbSets": [
       "Disciplines"
-     ]
-    },
-    {
-     "file": "PEMS.Persistence/Seed/HelpContentSeeder.cs",
-     "dbSets": [
-      "Users"
      ]
     },
     {
@@ -8689,7 +8618,7 @@
     "page": 12,
     "route": 15
    },
-   "g1": 94,
+   "g1": 95,
    "operations": [
     {
      "model": "Cartable",
@@ -9492,6 +9421,16 @@
      "permission": "Correspondence.View"
     },
     {
+     "model": "LetterPdf",
+     "action": "Record",
+     "known": true,
+     "uses": 1,
+     "owner": "ILetterPdfOperations",
+     "method": "RecordAsync",
+     "file": "PEMS.Application/Interfaces/ILetterPdfOperations.cs",
+     "permission": "Correspondence.View"
+    },
+    {
      "model": "LetterTemplatePage",
      "action": "List",
      "known": true,
@@ -9548,6 +9487,7 @@
     "ILetterDetailsOperations",
     "ILetterOperations",
     "ILetterPagesOperations",
+    "ILetterPdfOperations",
     "ILetterTemplateOperations"
    ],
    "classes": [
@@ -9570,6 +9510,10 @@
     {
      "class": "LetterPagesOperations",
      "file": "PEMS.Web/Services/LetterPagesOperations.cs"
+    },
+    {
+     "class": "LetterPdfOperations",
+     "file": "PEMS.Web/Services/LetterPdfOperations.cs"
     },
     {
      "class": "LetterTemplateOperations",
@@ -9601,12 +9545,6 @@
      "file": "PEMS.Persistence/Seed/DisciplineSeeder.cs",
      "dbSets": [
       "Disciplines"
-     ]
-    },
-    {
-     "file": "PEMS.Persistence/Seed/HelpContentSeeder.cs",
-     "dbSets": [
-      "Users"
      ]
     },
     {
@@ -9731,6 +9669,7 @@
     "letter-history-viewed",
     "letter-list",
     "letter-my-referrals",
+    "letter-pdf",
     "letter-projects",
     "letter-recipients",
     "letter-referrals",
@@ -10031,12 +9970,6 @@
     "WorkOrders"
    ],
    "seeders": [
-    {
-     "file": "PEMS.Persistence/Seed/HelpContentSeeder.cs",
-     "dbSets": [
-      "Users"
-     ]
-    },
     {
      "file": "PEMS.Persistence/Seed/MaintenanceActivitySeeder.cs",
      "dbSets": []
@@ -10568,12 +10501,6 @@
      ]
     },
     {
-     "file": "PEMS.Persistence/Seed/HelpContentSeeder.cs",
-     "dbSets": [
-      "Users"
-     ]
-    },
-    {
      "file": "PEMS.Persistence/Seed/MaintenanceGroupSeeder.cs",
      "dbSets": [
       "Disciplines"
@@ -10892,7 +10819,7 @@
     "page": 1,
     "route": 1
    },
-   "g1": 10,
+   "g1": 3,
    "operations": [
     {
      "model": "Meeting",
@@ -10916,16 +10843,6 @@
     },
     {
      "model": "Meeting",
-     "action": "AddAttendee",
-     "known": true,
-     "uses": 1,
-     "owner": "IMeetingService",
-     "method": "AddAttendeeAsync",
-     "file": "PEMS.Application/Interfaces/IMeetingService.cs",
-     "permission": null
-    },
-    {
-     "model": "Meeting",
      "action": "Attendees",
      "known": true,
      "uses": 1,
@@ -10933,90 +10850,27 @@
      "method": "MeetingAttendeesAsync",
      "file": "PEMS.Application/Interfaces/IMeetingInspectionOperations.cs",
      "permission": null
-    },
-    {
-     "model": "Meeting",
-     "action": "Create",
-     "known": true,
-     "uses": 1,
-     "owner": "IMeetingService",
-     "method": "CreateAsync",
-     "file": "PEMS.Application/Interfaces/IMeetingService.cs",
-     "permission": null
-    },
-    {
-     "model": "Meeting",
-     "action": "Head",
-     "known": true,
-     "uses": 2,
-     "owner": "IMeetingInspectionOperations",
-     "method": "MeetingHeadAsync",
-     "file": "PEMS.Application/Interfaces/IMeetingInspectionOperations.cs",
-     "permission": null
-    },
-    {
-     "model": "Meeting",
-     "action": "List",
-     "known": true,
-     "uses": 1,
-     "owner": "IMeetingInspectionOperations",
-     "method": "MeetingsAsync",
-     "file": "PEMS.Application/Interfaces/IMeetingInspectionOperations.cs",
-     "permission": null
-    },
-    {
-     "model": "Meeting",
-     "action": "MarkAttended",
-     "known": true,
-     "uses": 1,
-     "owner": "IMeetingService",
-     "method": "MarkAttendedAsync",
-     "file": "PEMS.Application/Interfaces/IMeetingService.cs",
-     "permission": null
-    },
-    {
-     "model": "Meeting",
-     "action": "UpdateMinutes",
-     "known": true,
-     "uses": 1,
-     "owner": "IMeetingService",
-     "method": "UpdateMinutesAsync",
-     "file": "PEMS.Application/Interfaces/IMeetingService.cs",
-     "permission": null
     }
    ],
    "owners": [
-    "IMeetingInspectionOperations",
-    "IMeetingService"
+    "IMeetingInspectionOperations"
    ],
    "classes": [
     {
      "class": "MeetingInspectionOperations",
      "file": "PEMS.Web/Services/MeetingInspectionOperations.cs"
-    },
-    {
-     "class": "MeetingService",
-     "file": "PEMS.Persistence/Servises/MeetingService.cs"
     }
    ],
    "dbSets": [
     "InspectionRecords",
     "MeetingAttendees",
-    "Meetings",
-    "TaskItems"
+    "Meetings"
    ],
    "seeders": [],
    "callingKeys": [
     "meeting-add-action-item",
-    "meeting-add-attendee",
-    "meeting-create",
-    "meeting-mark-attended",
-    "meeting-update-minutes",
     "meeting-action-items",
-    "meeting-attendees",
-    "meeting-head",
-    "meeting-list",
-    "meeting-update-minutes"
+    "meeting-attendees"
    ]
   },
   "meetings": {
@@ -12474,12 +12328,6 @@
    ],
    "seeders": [
     {
-     "file": "PEMS.Persistence/Seed/HelpContentSeeder.cs",
-     "dbSets": [
-      "Users"
-     ]
-    },
-    {
      "file": "PEMS.Web/Security/IdentitySeeder.cs",
      "dbSets": [
       "Users"
@@ -12777,12 +12625,6 @@
    ],
    "seeders": [
     {
-     "file": "PEMS.Persistence/Seed/HelpContentSeeder.cs",
-     "dbSets": [
-      "Users"
-     ]
-    },
-    {
      "file": "PEMS.Web/Security/IdentitySeeder.cs",
      "dbSets": [
       "Users"
@@ -12833,12 +12675,6 @@
     "Users"
    ],
    "seeders": [
-    {
-     "file": "PEMS.Persistence/Seed/HelpContentSeeder.cs",
-     "dbSets": [
-      "Users"
-     ]
-    },
     {
      "file": "PEMS.Web/Security/IdentitySeeder.cs",
      "dbSets": [
@@ -13339,12 +13175,6 @@
      ]
     },
     {
-     "file": "PEMS.Persistence/Seed/HelpContentSeeder.cs",
-     "dbSets": [
-      "Users"
-     ]
-    },
-    {
      "file": "PEMS.Persistence/Seed/OperationsOrganizationSeeder.cs",
      "dbSets": [
       "Departments"
@@ -13466,7 +13296,7 @@
     "page": 5,
     "route": 27
    },
-   "g1": 109,
+   "g1": 110,
    "operations": [
     {
      "model": "PartCatalogueAdmin",
@@ -14160,6 +13990,16 @@
     },
     {
      "model": "PartCatalogueRequest",
+     "action": "PrintRecord",
+     "known": true,
+     "uses": 1,
+     "owner": "IPartCatalogueRequestOperations",
+     "method": "PrintRecordAsync",
+     "file": "PEMS.Application/Interfaces/IPartCatalogueRequestOperations.cs",
+     "permission": null
+    },
+    {
+     "model": "PartCatalogueRequest",
      "action": "RetryRouting",
      "known": true,
      "uses": 1,
@@ -14433,12 +14273,6 @@
    ],
    "seeders": [
     {
-     "file": "PEMS.Persistence/Seed/HelpContentSeeder.cs",
-     "dbSets": [
-      "Users"
-     ]
-    },
-    {
      "file": "PEMS.Persistence/Seed/PartCatalogueSeeder.cs",
      "dbSets": [
       "PartCatalogueCommodityGroups"
@@ -14556,6 +14390,7 @@
     "pc-request-equipment",
     "pc-request-head",
     "pc-request-notes",
+    "pc-request-pdf",
     "pc-request-sections-filter",
     "pc-request-sections",
     "pc-request-steps",
@@ -14913,12 +14748,6 @@
    ],
    "seeders": [
     {
-     "file": "PEMS.Persistence/Seed/HelpContentSeeder.cs",
-     "dbSets": [
-      "Users"
-     ]
-    },
-    {
      "file": "PEMS.Persistence/Seed/PermitApprovalWorkflowSeeder.cs",
      "dbSets": []
     },
@@ -14981,7 +14810,7 @@
     "form": 13,
     "page": 2
    },
-   "g1": 18,
+   "g1": 17,
    "operations": [
     {
      "model": "PoAuthority",
@@ -15062,16 +14891,6 @@
      "method": "IssueAsync",
      "file": "PEMS.Application/Interfaces/IPurchaseOrderService.cs",
      "permission": "PurchaseOrder.Approve"
-    },
-    {
-     "model": "PurchaseOrder",
-     "action": "Projects",
-     "known": true,
-     "uses": 1,
-     "owner": "IPurchaseOrderOperations",
-     "method": "ProjectsAsync",
-     "file": "PEMS.Application/Interfaces/IPurchaseOrderOperations.cs",
-     "permission": "PurchaseOrder.Create"
     },
     {
      "model": "PurchaseOrder",
@@ -15229,7 +15048,6 @@
     "po-update-line",
     "po-authority-approver-role-options",
     "po-contracts",
-    "po-projects",
     "po-requisitions",
     "po-vendors"
    ]
@@ -16556,12 +16374,6 @@
    ],
    "seeders": [
     {
-     "file": "PEMS.Persistence/Seed/HelpContentSeeder.cs",
-     "dbSets": [
-      "Users"
-     ]
-    },
-    {
      "file": "PEMS.Web/Security/IdentitySeeder.cs",
      "dbSets": [
       "Users"
@@ -16965,12 +16777,6 @@
     "Users"
    ],
    "seeders": [
-    {
-     "file": "PEMS.Persistence/Seed/HelpContentSeeder.cs",
-     "dbSets": [
-      "Users"
-     ]
-    },
     {
      "file": "PEMS.Persistence/Seed/QCDisciplineSeeder.cs",
      "dbSets": []
@@ -18321,12 +18127,6 @@
    ],
    "seeders": [
     {
-     "file": "PEMS.Persistence/Seed/HelpContentSeeder.cs",
-     "dbSets": [
-      "Users"
-     ]
-    },
-    {
      "file": "PEMS.Web/Security/IdentitySeeder.cs",
      "dbSets": [
       "Users"
@@ -18865,6 +18665,20 @@
     "shift-handover-items",
     "shift-handover-list"
    ]
+  },
+  "sidebar": {
+   "batch": "other",
+   "definitions": 1,
+   "byKind": {
+    "menu": 1
+   },
+   "g1": 0,
+   "operations": [],
+   "owners": [],
+   "classes": [],
+   "dbSets": [],
+   "seeders": [],
+   "callingKeys": []
   },
   "simops": {
    "batch": "B7 MNT",
@@ -20808,12 +20622,6 @@
      ]
     },
     {
-     "file": "PEMS.Persistence/Seed/HelpContentSeeder.cs",
-     "dbSets": [
-      "Users"
-     ]
-    },
-    {
      "file": "PEMS.Persistence/Seed/MaintenanceActivitySeeder.cs",
      "dbSets": [
       "MaintenanceGroups"
@@ -20929,12 +20737,6 @@
      "file": "PEMS.Persistence/Seed/DisciplineSeeder.cs",
      "dbSets": [
       "Disciplines"
-     ]
-    },
-    {
-     "file": "PEMS.Persistence/Seed/HelpContentSeeder.cs",
-     "dbSets": [
-      "Users"
      ]
     },
     {
@@ -21312,12 +21114,6 @@
     "Vendors"
    ],
    "seeders": [
-    {
-     "file": "PEMS.Persistence/Seed/HelpContentSeeder.cs",
-     "dbSets": [
-      "Users"
-     ]
-    },
     {
      "file": "PEMS.Web/Security/IdentitySeeder.cs",
      "dbSets": [
@@ -22274,12 +22070,6 @@
      ]
     },
     {
-     "file": "PEMS.Persistence/Seed/HelpContentSeeder.cs",
-     "dbSets": [
-      "Users"
-     ]
-    },
-    {
      "file": "PEMS.Persistence/Seed/MaintenanceGroupSeeder.cs",
      "dbSets": [
       "Disciplines"
@@ -22509,12 +22299,6 @@
      "file": "PEMS.Persistence/Seed/DisciplineSeeder.cs",
      "dbSets": [
       "Disciplines"
-     ]
-    },
-    {
-     "file": "PEMS.Persistence/Seed/HelpContentSeeder.cs",
-     "dbSets": [
-      "Users"
      ]
     },
     {
@@ -23124,12 +22908,6 @@
      "file": "PEMS.Persistence/Seed/DisciplineSeeder.cs",
      "dbSets": [
       "Disciplines"
-     ]
-    },
-    {
-     "file": "PEMS.Persistence/Seed/HelpContentSeeder.cs",
-     "dbSets": [
-      "Users"
      ]
     },
     {
@@ -24237,12 +24015,6 @@
      ]
     },
     {
-     "file": "PEMS.Persistence/Seed/HelpContentSeeder.cs",
-     "dbSets": [
-      "Users"
-     ]
-    },
-    {
      "file": "PEMS.Persistence/Seed/MaintenanceActivitySeeder.cs",
      "dbSets": [
       "EquipmentClasses"
@@ -24330,10 +24102,6 @@
      ]
     },
     {
-     "file": "PEMS.Persistence/Seed/WorkflowManagementSeeder.cs",
-     "dbSets": []
-    },
-    {
      "file": "PEMS.Web/Security/IdentitySeeder.cs",
      "dbSets": [
       "Users"
@@ -24418,12 +24186,13 @@
   },
   "workflow": {
    "batch": "other",
-   "definitions": 38,
+   "definitions": 39,
    "byKind": {
     "action": 15,
     "data-source": 11,
     "form": 7,
-    "page": 5
+    "page": 5,
+    "permission-set": 1
    },
    "g1": 26,
    "operations": [
@@ -24724,10 +24493,6 @@
     {
      "file": "PEMS.Persistence/Seed/WorkflowBindingBackfillSeeder.cs",
      "dbSets": []
-    },
-    {
-     "file": "PEMS.Persistence/Seed/WorkflowManagementSeeder.cs",
-     "dbSets": []
     }
    ],
    "callingKeys": [
@@ -24778,24 +24543,6 @@
    "ownerKind": "interface",
    "method": "EditAssetAsync",
    "file": "PEMS.Application/Interfaces/IAssetRegisterOperations.cs"
-  },
-  {
-   "model": "Barcode",
-   "action": "LabelPdf",
-   "permission": "Barcode.View",
-   "owner": "IBarcodeOperations",
-   "ownerKind": "interface",
-   "method": "LabelPdfAsync",
-   "file": "PEMS.Application/Interfaces/IBarcodeOperations.cs"
-  },
-  {
-   "model": "Barcode",
-   "action": "LabelSheet",
-   "permission": "Barcode.View",
-   "owner": "IBarcodeOperations",
-   "ownerKind": "interface",
-   "method": "LabelSheetAsync",
-   "file": "PEMS.Application/Interfaces/IBarcodeOperations.cs"
   },
   {
    "model": "Designer",
@@ -24870,24 +24617,6 @@
    "file": "PEMS.Application/Interfaces/IJobPlanOperations.cs"
   },
   {
-   "model": "LetterPdf",
-   "action": "Record",
-   "permission": "Correspondence.View",
-   "owner": "ILetterPdfOperations",
-   "ownerKind": "interface",
-   "method": "RecordAsync",
-   "file": "PEMS.Application/Interfaces/ILetterPdfOperations.cs"
-  },
-  {
-   "model": "Licence",
-   "action": "BuildEntitled",
-   "permission": null,
-   "owner": "IBuildEntitlementService",
-   "ownerKind": "interface",
-   "method": "CheckAsync",
-   "file": "PEMS.Application/Interfaces/IBuildEntitlementService.cs"
-  },
-  {
    "model": "MaintenanceStrategy",
    "action": "Assign",
    "permission": "MaintenanceStrategy.Approve",
@@ -24924,15 +24653,6 @@
    "file": "PEMS.Application/Organization/IOrganizationImportPageService.cs"
   },
   {
-   "model": "PartCatalogueRequest",
-   "action": "PrintRecord",
-   "permission": null,
-   "owner": "IPartCatalogueRequestOperations",
-   "ownerKind": "interface",
-   "method": "PrintRecordAsync",
-   "file": "PEMS.Application/Interfaces/IPartCatalogueRequestOperations.cs"
-  },
-  {
    "model": "PcForm",
    "action": "AddNote",
    "permission": null,
@@ -24949,6 +24669,15 @@
    "ownerKind": "interface",
    "method": "GetRulesAsync",
    "file": "PEMS.Application/Interfaces/IPurchaseOrderApprovalService.cs"
+  },
+  {
+   "model": "PurchaseOrder",
+   "action": "Projects",
+   "permission": "PurchaseOrder.Create",
+   "owner": "IPurchaseOrderOperations",
+   "ownerKind": "interface",
+   "method": "ProjectsAsync",
+   "file": "PEMS.Application/Interfaces/IPurchaseOrderOperations.cs"
   },
   {
    "model": "StrategyImport",
@@ -24970,11 +24699,11 @@
   }
  ],
  "totals": {
-  "definitions": 5197,
-  "g1": 1795,
-  "operations": 1581,
-  "unusedOperations": 23,
-  "operationOwners": 180,
-  "seeders": 61
+  "definitions": 5286,
+  "g1": 1788,
+  "operations": 1572,
+  "unusedOperations": 19,
+  "operationOwners": 179,
+  "seeders": 58
  }
 }
