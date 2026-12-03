@@ -19,7 +19,8 @@ public sealed class TenderDetailsOperations(PEMSDbContext context, ITenderInvita
         var mayEdit = await permissions.HasPermissionAsync(currentUser.Roles, "Tender", "Edit");
         var awarded = t.AwardedBid is null ? "" : $"{t.AwardedBid.Vendor?.Name} — {t.AwardedBid.FinalValue?.ToString("N0", CultureInfo.InvariantCulture)} {t.AwardedBid.Currency}".Trim();
         return [new TenderHeadRow(t.TenderId, t.TenderId, t.TenderNumber, t.Title, t.ProcurementPackage?.PackageNumber ?? "", t.ProcurementPackageId, t.Status, t.ResponseDeadline, t.RequiresVendorQualification, awarded, t.ContractId,
-            t.Status == "Draft", t.Status == "Open", t.Status == "Awarded" && t.ContractId == null, mayEdit && invitations.EmailEnabled && t.Status is "Draft" or "Open")];
+            t.Status == "Draft", t.Status == "Open", t.Status == "Awarded" && t.ContractId == null, mayEdit && invitations.EmailEnabled && t.Status is "Draft" or "Open",
+            !invitations.EmailEnabled, mayEdit && t.Status is not ("Draft" or "Open"))];   // SCRUM-940: the baseline invitation hints (email off, status)
     }
 
     public async Task<List<TenderVendorRow>> VendorsAsync(int id) =>

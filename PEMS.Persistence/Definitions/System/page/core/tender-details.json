@@ -180,6 +180,26 @@
                   "icon": "bi-file-earmark-text",
                   "when": "hasContract"
                 }
+              ],
+              "notices": [
+                {
+                  "text": {
+                    "en": "Email is switched off on this server (Email__Enabled in the env file) or the mail server is not set. Ask the system administrator.",
+                    "fa": "ایمیل روی این سرور خاموش است (Email__Enabled در فایل env) یا سرور ایمیل تنظیم نشده است. با مدیر سامانه هماهنگ کنید."
+                  },
+                  "when": "emailOff",
+                  "tone": "neutral",
+                  "icon": "bi-info-circle"
+                },
+                {
+                  "text": {
+                    "en": "Invitations can be sent while the tender is Draft or Open.",
+                    "fa": "دعوت‌نامه فقط وقتی مناقصه در وضعیت پیش‌نویس یا باز است ارسال می‌شود."
+                  },
+                  "when": "inviteClosedHint",
+                  "tone": "info",
+                  "icon": "bi-info-circle"
+                }
               ]
             }
           },
