@@ -309,6 +309,7 @@ builder.Services.AddSingleton<PEMS.Web.Definitions.IActionHandler, PEMS.Web.Defi
 builder.Services.AddSingleton<PEMS.Web.Definitions.IActionHandler, PEMS.Web.Definitions.RecordUpdateAction>();
 builder.Services.AddSingleton<PEMS.Web.Definitions.IActionHandler, PEMS.Web.Definitions.RecordDeleteAction>();
 builder.Services.AddSingleton<PEMS.Web.Definitions.IActionHandler, PEMS.Web.Definitions.RecordToggleAction>();
+builder.Services.AddSingleton<PEMS.Web.Definitions.IActionHandler, PEMS.Web.Definitions.WorkflowStartAction>();   // SCRUM-999: start the workflow of a record
 // SCRUM-437: service operations: the interface methods marked [PemsOperation] are runnable from action definitions through the one handler operation.invoke
 builder.Services.AddSingleton(PEMS.Web.Definitions.OperationCatalog.Scan(typeof(PEMS.Application.Common.PemsOperationAttribute).Assembly));
 builder.Services.AddSingleton<PEMS.Web.Definitions.IActionHandler, PEMS.Web.Definitions.OperationInvokeAction>();
@@ -584,7 +585,8 @@ builder.Services.AddScoped<IWorkflowBusinessContextProvider, PEMS.Persistence.Wo
 builder.Services.AddSingleton<IWorkflowActionRegistry>(_ => PEMS.Persistence.Workflow.PemsWorkflowContracts.CreateActionRegistry());
 // فیلدهای Fact ماژول‌ها (مثلاً Part Catalogue) به گرامر شرط‌ها اضافه می‌شود
 builder.Services.AddSingleton<IWorkflowConditionEvaluator>(_ => new WorkflowConditionEvaluator(PEMS.Persistence.Workflow.PartCatalogueWorkflow.Fields));
-builder.Services.AddSingleton<IWorkflowEventSink, NoOpWorkflowEventSink>();
+// SCRUM-999 (ADR-0017): the sink keeps the status field of a module record in step with its workflow; other business objects are left to their modules (as with the no-op sink before)
+builder.Services.AddSingleton<IWorkflowEventSink, PEMS.Web.Definitions.RecordStatusEventSink>();
 builder.Services.AddScoped<IWorkflowReferenceCatalog, PemsWorkflowReferenceCatalog>();
 builder.Services.AddScoped<IWorkflowAuthorizationHook, AccessControlWorkflowAuthorizationHook>();
 // SCRUM-103: what each module's code needs from its definition; the validator rejects a version that breaks it
@@ -1135,6 +1137,8 @@ using (var scope = app.Services.CreateScope())
     await PEMS.Web.Definitions.RecordSchemaApplier.ApplyAsync(scope.ServiceProvider);
     // SCRUM-1000 (ADR-0017): the permission sets of the modules (permissions, roles, default grants), additive only; a grant an administrator switched off stays off
     await PEMS.Web.Definitions.PermissionSetApplier.ApplyAsync(scope.ServiceProvider);
+    // SCRUM-999 (ADR-0017): the workflow definitions of the modules, through the same shipper as the embedded workflow documents (new: published; changed: upstream draft for review)
+    await PEMS.Persistence.Workflow.WorkflowDefinitionApplier.ApplyAsync(scope.ServiceProvider);
 
     // طبق «PEMS Phase 6B Closure Validation» بند ۳: مکانیزم Development-only برای بازنشانی
     // رمز کاربر admin به مقدار پیش‌فرض مستندشده - فقط وقتی IsDevelopment() و

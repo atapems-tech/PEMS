@@ -1,0 +1,131 @@
+using System.Globalization;
+using System.Text.Json.Nodes;
+using System.Text.RegularExpressions;
+using Microsoft.EntityFrameworkCore;
+using PEMS.Application.Definitions;
+using PEMS.Persistence.Context;
+using PEMS.Persistence.Workflow;
+using PEMS.UI.Abstractions;
+using PEMS.WorkflowPlatform.Interfaces;
+
+namespace PEMS.Web.Definitions;
+
+// SCRUM-999 (ADR-0017): the process of a module as a definition. The `workflow` kind is the shipped workflow document (SCRUM-517) kept in the definition tables; WorkflowDefinitionApplier ships it at
+// start. `workflow.start` starts an instance for a record of a record type (usually a step after record.create); `workflow.execute` (existing) runs its actions; RecordStatusEventSink keeps the record's
+// `status` field equal to the business status of the current stage (the stage key unless the document names another), "completed" or "rejected" at the end.
+
+/// <summary>The <c>workflow</c> definition kind: <c>{ "module": "ToolLoans", "context": "LoanApproval", "name": "Tool loan approval", "stages": [ { "key": "requested", "name": "Requested", "nameFa": "...",
+/// "order": 1, "responsibleRole": "ToolLoans.StoreKeeper" } ], "transitions": [ { "from": null, "to": "requested", "action": "Start" } ] }</c>.</summary>
+public sealed class WorkflowDefinitionKind : IDefinitionKind
+{
+    private static readonly Regex StageKey = new("^[a-z][a-z0-9]*(-[a-z0-9]+)*$", RegexOptions.Compiled);
+    private static readonly HashSet<string> Root = new(StringComparer.Ordinal) { "$schema", "module", "context", "name", "description", "stages", "transitions" };
+    private static readonly HashSet<string> Stage = new(StringComparer.Ordinal) { "key", "name", "nameFa", "order", "stageType", "responsibleRole", "approvalStrategy", "minimumApprovalCount", "isMandatory", "isSkippable",
+        "isDelegatable", "isEscalatable", "timeoutHours", "escalationRole", "notificationKey", "description", "businessStatus", "responsibilityKey", "entryCondition" };
+    private static readonly HashSet<string> Transition = new(StringComparer.Ordinal) { "from", "to", "action", "condition", "priority", "permission", "forbidInitiator", "label", "labelFa" };
+
+    public string Key => "workflow";
+
+    public IReadOnlyList<DefinitionFieldError> Validate(string payloadJson, DefinitionLimits limits)
+    {
+        var errors = new List<DefinitionFieldError>();
+        if (JsonNode.Parse(payloadJson) is not JsonObject root) return [new("", "wrong-type", "Def_Err_Type", "A workflow is an object.")];
+        foreach (var p in root) if (!Root.Contains(p.Key)) errors.Add(new("/" + p.Key, "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a property of a workflow."));
+        if (!PermissionSetKind.ModuleName.IsMatch(EntityJson.Str(root["module"]) ?? "")) errors.Add(new("/module", "required", "Def_Err_Required", "module is the module name in PascalCase."));
+        var stages = root["stages"] as JsonArray ?? [];
+        for (var i = 0; i < stages.Count; i++)
+        {
+            if (stages[i] is not JsonObject s) continue;
+            foreach (var p in s) if (!Stage.Contains(p.Key)) errors.Add(new($"/stages/{i}/{p.Key}", "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a property of a stage."));
+            if (!StageKey.IsMatch(EntityJson.Str(s["key"]) ?? "")) errors.Add(new($"/stages/{i}/key", "invalid-key", "Def_Err_Key", "A stage key is small letters, digits and - (it becomes the record's status)."));
+            if (string.IsNullOrWhiteSpace(EntityJson.Str(s["nameFa"]))) errors.Add(new($"/stages/{i}/nameFa", "missing-translation", "Def_Err_Translation", "A stage has its Persian name (nameFa) as well as name."));
+        }
+        var transitions = root["transitions"] as JsonArray ?? [];
+        for (var i = 0; i < transitions.Count; i++)
+            if (transitions[i] is JsonObject t)
+                foreach (var p in t) if (!Transition.Contains(p.Key)) errors.Add(new($"/transitions/{i}/{p.Key}", "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a property of a transition."));
+        if (errors.Count > 0) return errors;
+        var (_, problems) = ShippedWorkflow.Parse(payloadJson);
+        errors.AddRange(problems.Select(p => new DefinitionFieldError("", "invalid-workflow", "Def_Err_Type", p)));
+        return errors;
+    }
+
+    public IReadOnlyList<DefinitionRef> References(string payloadJson) => [];
+
+    /// <summary>The module and context of a workflow definition (what the runtime resolves an instance by).</summary>
+    public static (string? Module, string? Context) Identity(string payloadJson)
+        => JsonNode.Parse(payloadJson) is JsonObject root ? (EntityJson.Str(root["module"]), EntityJson.Str(root["context"])) : (null, null);
+}
+
+/// <summary>
+/// <c>workflow.start</c>: starts the workflow of a record. Parameters: <c>workflow</c> (the key of a workflow definition), <c>recordType</c>. Values: <c>recordId</c> (or <c>id</c>), usually
+/// <c>step:{as}.id</c> of the record.create step before it. The user needs the create (or else edit) permission of the record type; the runtime applies its own rules. Returns <c>instanceId</c>.
+/// </summary>
+public sealed class WorkflowStartAction(IServiceScopeFactory scopes) : IActionHandler
+{
+    public string Key => "workflow.start";
+    public IReadOnlyCollection<string>? AllowedRoles => null;
+
+    private static TranslatableText Msg(string en, string fa) => TranslatableText.Of(("en", en), ("fa", fa));
+
+    public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
+    {
+        var errors = new List<DefinitionFieldError>();
+        RecordFields.CheckKey(parameters, errors);
+        if (EntityJson.Str(parameters?["workflow"]) is not { } key || !RecordSql.TypeKey.IsMatch(key)) errors.Add(new("/workflow", "required", "Def_Err_Required", "parameters.workflow is the key of a workflow definition."));
+        return errors;
+    }
+
+    public async Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)
+    {
+        var p = invocation.Parameters;
+        if (!int.TryParse(invocation.Values.GetValueOrDefault("recordId") ?? invocation.Values.GetValueOrDefault("id"), NumberStyles.None, CultureInfo.InvariantCulture, out var recordId))
+            return ActionOutcome.Refused(Msg("The record is missing.", "رکورد مشخص نیست."));
+        using var scope = ActionScope.Open(scopes);
+        var type = await scope.ServiceProvider.GetRequiredService<RecordTypeRegistry>().GetAsync(EntityJson.Str(p?["recordType"]), ct);
+        var workflow = await scope.ServiceProvider.GetRequiredService<IDefinitionStore>().GetPublishedAsync("workflow", EntityJson.Str(p?["workflow"]) ?? "", "core", ct);
+        var (module, context) = workflow is null ? (null, null) : WorkflowDefinitionKind.Identity(workflow.PayloadJson);
+        if (type is null || module is null || context is null) return ActionOutcome.Refused(Msg("The action is not set up.", "کنش درست تنظیم نشده است."));
+        if (!await RecordAccess.CanWriteAsync(scope.ServiceProvider, type, type.CreatePermission ?? type.EditPermission, invocation.Roles, ct)) return ActionOutcome.Refused(Msg("You may not do this.", "اجازه‌ی انجام این کار را ندارید."));
+        var db = scope.ServiceProvider.GetRequiredService<PEMSDbContext>();
+        if (await RecordFields.RowAsync(db, type, recordId, ct) is null) return ActionOutcome.Refused(Msg("The record no longer exists.", "رکورد دیگر وجود ندارد."));
+        var runtime = scope.ServiceProvider.GetRequiredService<IWorkflowRuntime>();
+        if (await runtime.GetInstanceAsync(type.Key, recordId) is { Status: "Running" }) return ActionOutcome.Refused(Msg("The workflow of this record is already running.", "گردش‌کار این رکورد در جریان است."));
+        var employeeId = invocation.UserName is null ? null : await db.Users.Where(u => u.UserName == invocation.UserName).Select(u => u.EmployeeId).FirstOrDefaultAsync(ct);
+        try
+        {
+            var instanceId = await runtime.StartInstanceAsync(module, type.Key, recordId, context, null, employeeId);
+            return ActionOutcome.Done(null, null, new Dictionary<string, string?> { ["instanceId"] = instanceId.ToString(CultureInfo.InvariantCulture) });
+        }
+        catch (InvalidOperationException ex) { return ActionOutcome.Refused(TranslatableText.Literal(ex.Message)); }
+    }
+}
+
+/// <summary>Keeps the <c>status</c> field of a record in step with its workflow (records only: a business object type that is not a record type key is left to its module).</summary>
+public sealed class RecordStatusEventSink(IServiceScopeFactory scopes) : IWorkflowEventSink
+{
+    public async Task OnEventAsync(WorkflowRuntimeEvent evt, CancellationToken ct = default)
+    {
+        if (!RecordSql.TypeKey.IsMatch(evt.BusinessObjectType) || evt.EventType is not ("StageEntered" or "InstanceCompleted" or "InstanceRejected")) return;
+        using var scope = ActionScope.Open(scopes);
+        var type = await scope.ServiceProvider.GetRequiredService<RecordTypeRegistry>().GetAsync(evt.BusinessObjectType, ct);
+        var candidates = type?.Fields.Where(f => f.Type == "status").ToList() ?? [];
+        if (candidates.Count == 0) return;
+        var field = candidates[0];
+        if (candidates.Count > 1)
+        {
+            var store = scope.ServiceProvider.GetRequiredService<IDefinitionStore>();
+            foreach (var c in candidates.Where(c => c.Workflow is not null))
+                if (await store.GetPublishedAsync("workflow", c.Workflow!, "core", ct) is { } w && WorkflowDefinitionKind.Identity(w.PayloadJson).Module == evt.Module) { field = c; break; }
+        }
+        var db = scope.ServiceProvider.GetRequiredService<PEMSDbContext>();
+        var status = evt.EventType switch
+        {
+            "InstanceCompleted" => "completed",
+            "InstanceRejected" => "rejected",
+            _ => await db.WorkflowStages.Where(s => s.WorkflowStageId == evt.StageId).Select(s => s.BusinessStatus ?? s.Name).FirstOrDefaultAsync(ct),
+        };
+        if (status is null) return;
+        await RecordDb.ExecuteAsync(db, $"UPDATE {RecordSql.Quoted(type!.Key)} SET {RecordSql.Column(type, field.Name)} = @p0, [UpdatedAtUtc] = SYSUTCDATETIME() WHERE [Id] = @p1;", [status.Length > 100 ? status[..100] : status, evt.BusinessObjectId], ct);
+    }
+}

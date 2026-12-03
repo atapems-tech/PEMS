@@ -6,7 +6,7 @@ For module builders (developers and agents). Rule: [guideline chapter 10](../gui
 
 1. Pick the **module key**: lowercase letters, digits and `-`, for example `tool-loans`. Every file of the module lives in `PEMS.Persistence/Definitions/System/{kind}/core/{module}-{name}.json`: `appKey` stays `core` (the hosts `/p`, `/f`, `/a`, `/d` resolve `core`) and every key starts with `{module}-`.
 2. Search Jira and `PEMS.Persistence/Definitions/System` for an existing module, list or page that already covers part of it (no overlap with what PEMS has).
-3. Check the kinds you need are on `main`: `record-type` with its providers and handlers (SCRUM-34/38) and `permission-set` (SCRUM-1000) are there; `workflow`, `help-article` and `reference-data` with `recordType`/`sample` arrive with SCRUM-999, 985 and 1001. Until a kind is on `main`, keep its files on your branch: an unknown kind stops the application start.
+3. Check the kinds you need are on `main`: `record-type` with its providers and handlers (SCRUM-34/38), `permission-set` (SCRUM-1000) and `workflow` with `workflow.start` (SCRUM-999) are there; `help-article` and `reference-data` with `recordType`/`sample` arrive with SCRUM-985 and 1001. Until a kind is on `main`, keep its files on your branch: an unknown kind stops the application start.
 
 ## 1. The envelope (every file)
 
@@ -104,6 +104,8 @@ The table `mod.tool_loans_loan` with the system columns (`Id`, `RecordKey`, `IsA
   ]
 }
 ```
+
+At start the workflow is shipped like the product's own workflow documents: created and published the first time; a later change is stored as a draft for an administrator to publish. Every stage needs `nameFa`; its `key` becomes the record's `status` value while the record is in that stage (`businessStatus` names another value), `completed` or `rejected` at the end. The record's `status` field follows by itself; no code writes it. Buttons that approve or reject use `workflow.execute` with `"objectTypes": ["tool-loans-loan"]` (the record type key is the business object type).
 
 ### 2.5 Reads - `data-source/core/tool-loans-grid.json` (payload)
 

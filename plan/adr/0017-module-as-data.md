@@ -28,7 +28,7 @@
 | Writes | `action` with `record.create`, `record.update`, `record.delete`, `action.steps`, `file.upload`, `file.export`, `pdf` | action engine | `record.*` on `main`, SCRUM-34 |
 | Address | `route` | route table | exists |
 | Menu | `menu` | sidebar sync | exists |
-| Process (states, approvals) | `workflow` (the shipped workflow document) + action steps `workflow.start` and `workflow.execute` | workflow engine (`WorkflowShipper`, runtime) | kind and `workflow.start` new, SCRUM-999 |
+| Process (states, approvals) | `workflow` (the shipped workflow document) + action steps `workflow.start` and `workflow.execute` | workflow engine (`WorkflowShipper`, runtime) | kind, `workflow.start` and status sync on `main`, SCRUM-999 |
 | Permissions and roles | `permission-set` (permissions, roles, default grants) + `DefinitionGrants` rows | permission-set applier | on `main`, SCRUM-1000 |
 | Help and reference procedures | `help-article` (category, code, type, fa/en title, summary and body, related articles, standard reference) | help applier | new, SCRUM-985 |
 | Reports and KPIs | `data-source` `record-aggregate`, dashboard pages, `file.export`, `pdf` | data, page, file and PDF engines | exists (on record types with SCRUM-34) |
