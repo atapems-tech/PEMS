@@ -109,6 +109,28 @@
         "columnToggles": true,
         "rowFilter": true
       }
-    ]
+    ],
+    "submitActions": [
+      {
+        "key": "save-now",
+        "label": {
+          "en": "Save now",
+          "fa": "ذخیره‌ی فوری"
+        },
+        "actionKey": "permission-matrix-edit"
+      }
+    ],
+    "autoSave": {
+      "submit": "save-now",
+      "onChange": true,
+      "saved": {
+        "en": "All changes saved",
+        "fa": "همه‌ی تغییرها ذخیره شد"
+      },
+      "failed": {
+        "en": "Could not save.",
+        "fa": "ذخیره ناموفق بود."
+      }
+    }
   }
 }
