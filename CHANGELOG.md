@@ -3,6 +3,12 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-03 - SCRUM-1025: two tests follow the `variant` rename (hamid)
+
+### Fixed
+
+- `FormEngineTests` sets `FormDefinition.Variant` and expects the error at `/variant`, so `PEMS.Tests` builds again; `DataGridTests` looks for `kpiVariant` and `VARIANTS` in the grid script.
+
 ## 2026-12-03 - SCRUM-1024: the component look input is `variant`, base variant `default` (hamid)
 
 ### Changed
