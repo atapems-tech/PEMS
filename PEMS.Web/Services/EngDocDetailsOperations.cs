@@ -60,7 +60,8 @@ public sealed class EngDocDetailsOperations(IEngineeringDocumentService document
             equipmentPid.Count == 0 ? null : string.Join(", ", equipmentPid), d.Status, rejected && stageIdx < 0 ? "Draft" : StageLabel.GetValueOrDefault(d.Status ?? "", d.Status ?? ""),
             d.Status is "Draft" or "Rejected" or "Revise & Resubmit", d.Status == "Submitted", d.Status is "Submitted" or "Checked", d.Status is "Submitted" or "Checked", d.Status == "IDC Review" && myPending,
             d.Status == "IDC Review" && !myPending ? "Waiting for the review of the other disciplines (IDC)" : null, d.Status == "Checked", d.Status == "Approved", d.Status == "Issued" && string.IsNullOrEmpty(d.ClientApprovalStatus), d.Status is "Approved" or "Issued",
-            !d.IsFrozen && await Can("Freeze"), d.IsFrozen && await Can("Unfreeze"), hold, d.IsOnHold && await Can("ReleaseHold"), !d.IsFrozen && d.Status != "Issued", d.Status is "Rejected" or "Revise & Resubmit" ? "Resubmit" : "Submit For Review")];
+            !d.IsFrozen && await Can("Freeze"), d.IsFrozen && await Can("Unfreeze"), hold, d.IsOnHold && await Can("ReleaseHold"), !d.IsFrozen && d.Status != "Issued", d.Status is "Rejected" or "Revise & Resubmit" ? "Resubmit" : "Submit For Review",
+            CheckedSignature: d.CheckedBySignaturePath, ApprovedSignature: d.ApprovedBySignaturePath)];
     }
 
     public async Task<List<EngDocStageRow>> StagesAsync(int id)
