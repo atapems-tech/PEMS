@@ -14,8 +14,8 @@
   "payload": {
     "id": "pc-admin-save-settings",
     "title": {
-      "en": "Save the part number settings",
-      "fa": "ذخیره‌ی تنظیمات شماره‌ی قطعه"
+      "en": "Part number generation",
+      "fa": "تولید شماره‌ی قطعه"
     },
     "submitLabel": {
       "en": "Submit",
@@ -27,10 +27,10 @@
       {
         "name": "partNoGenerationMethod",
         "label": {
-          "en": "Generation method (MANUAL or API)",
-          "fa": "روش تولید (MANUAL یا API)"
+          "en": "Generation method",
+          "fa": "روش تولید"
         },
-        "kind": "text",
+        "kind": "select",
         "required": true,
         "messages": {
           "required": {
@@ -38,16 +38,40 @@
             "fa": "این فیلد الزامی است."
           }
         },
-        "maxLength": 20
+        "maxLength": 20,
+        "options": [
+          {
+            "value": "MANUAL",
+            "label": {
+              "en": "Manual - the Part Cataloguer enters the IFS number",
+              "fa": "دستی - Part Cataloguer شماره‌ی IFS را وارد می‌کند"
+            }
+          },
+          {
+            "value": "API",
+            "label": {
+              "en": "Automatic via API",
+              "fa": "خودکار از طریق API"
+            }
+          }
+        ],
+        "helpText": {
+          "en": "This only saves the setting. Part numbers are still entered manually until automatic generation is available (Phase 2).",
+          "fa": "این‌جا فقط تنظیم ذخیره می‌شود. تا زمان آماده‌شدن تولید خودکار (فاز ۲)، شماره‌ی قطعه همچنان دستی وارد می‌شود."
+        }
       },
       {
         "name": "partNoFormat",
         "label": {
-          "en": "Format",
-          "fa": "قالب"
+          "en": "Part number format",
+          "fa": "قالب شماره‌ی قطعه"
         },
         "kind": "text",
-        "maxLength": 100
+        "maxLength": 100,
+        "helpText": {
+          "en": "YYYY = year, NNNN = sequence number (at least 3 N). Letters, digits and . _ / # - only. Required for API, optional for Manual.",
+          "fa": "YYYY = سال، NNNN = شماره‌ی ترتیبی (حداقل ۳ حرف N). فقط حروف، ارقام و . _ / # - . برای API الزامی و برای دستی اختیاری است."
+        }
       }
     ]
   }
