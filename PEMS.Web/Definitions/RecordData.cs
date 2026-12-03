@@ -203,6 +203,8 @@ internal static class RecordFields
 /// </summary>
 public sealed class RecordGridProvider(IServiceScopeFactory scopes) : IGridDataProvider
 {
+    /// <summary>A label of a lookup: a field of the target record type, or (SCRUM-1006) a readable property of a platform entity such as Name.</summary>
+    private static readonly System.Text.RegularExpressions.Regex LookupLabel = new("^[A-Za-z][A-Za-z0-9]{0,63}$", System.Text.RegularExpressions.RegexOptions.Compiled);
     public string Key => "record";
     public IReadOnlyCollection<string>? AllowedRoles => null;
 
@@ -221,8 +223,8 @@ public sealed class RecordGridProvider(IServiceScopeFactory scopes) : IGridDataP
         if (parameters?["where"] is { } w && w is not JsonObject) errors.Add(new("/where", "wrong-type", "Def_Err_Type", "where is an object: field to value."));
         if (parameters?["lookups"] is JsonArray lookups)
             for (var i = 0; i < lookups.Count; i++)
-                if (lookups[i] is not JsonObject l || string.IsNullOrWhiteSpace(EntityJson.Str(l["name"])) || !fields.Contains(EntityJson.Str(l["field"]) ?? "") || !RecordSql.FieldName.IsMatch(EntityJson.Str(l["label"]) ?? ""))
-                    errors.Add(new($"/lookups/{i}", "wrong-lookup", "Def_Err_Type", "A lookup is { name, field (a lookup field among the fields), label (a field of the target) }."));
+                if (lookups[i] is not JsonObject l || string.IsNullOrWhiteSpace(EntityJson.Str(l["name"])) || !fields.Contains(EntityJson.Str(l["field"]) ?? "") || !LookupLabel.IsMatch(EntityJson.Str(l["label"]) ?? ""))
+                    errors.Add(new($"/lookups/{i}", "wrong-lookup", "Def_Err_Type", "A lookup is { name, field (a lookup field among the fields), label (a field of the target, or a readable property of a platform entity) }."));
         return errors;
     }
 
@@ -263,6 +265,14 @@ public sealed class RecordGridProvider(IServiceScopeFactory scopes) : IGridDataP
             {
                 var column = EntityJson.Str(l["name"])!;
                 var source = type.Field(EntityJson.Str(l["field"]));
+                if (source?.Type == "lookup" && RecordEntityLookups.EntityName(source.Target) is { } entityName)
+                {
+                    // SCRUM-1006: the label of a platform entity, read through the catalog with the entity's own read rights
+                    var entityIds = rows.Select(r => r.GetValueOrDefault(source.Name)).OfType<int>().Distinct().Take(500).ToList();
+                    var entityLabels = await RecordEntityLookups.LabelsAsync(scope.ServiceProvider, entityName, EntityJson.Str(l["label"]) ?? "", entityIds, request.Roles, ct);
+                    foreach (var row in rows) row[column] = entityLabels is not null && row.GetValueOrDefault(source.Name) is int eid ? entityLabels.GetValueOrDefault(eid) : null;
+                    continue;
+                }
                 var target = source?.Type == "lookup" ? await scope.ServiceProvider.GetRequiredService<RecordTypeRegistry>().GetAsync(source.Target, ct) : null;
                 var label = EntityJson.Str(l["label"]);
                 if (target is null || RecordFields.Of(target, label) is null) throw new GridQueryException($"The lookup '{column}' is not set up.");
@@ -518,6 +528,12 @@ public static class RecordSchemaApplier
             catch (DbException ex) { problems.Add($"record-type {type.Key}: {ex.Message}"); }
         }
         problems.AddRange(await CheckUsagesAsync(services.GetRequiredService<IDefinitionStore>(), types, ct));
+        // SCRUM-1006: a lookup to a platform entity names an entity of the catalog with a whole-number key
+        if (services.GetService<EntityCatalog>() is { } catalog)
+            foreach (var t in types)
+                foreach (var f in t.Fields)
+                    if (f.Type == "lookup" && RecordEntityLookups.EntityName(f.Target) is { } entityName && RecordEntityLookups.Problem(catalog, entityName) is { } problem)
+                        problems.Add($"record-type {t.Key}: the field '{f.Name}': {problem}");
         log?.LogInformation("Record types: {Types} read, {Created} tables created, {Added} columns added.", types.Count, created, added);
         foreach (var p in problems) log?.LogError("Record type problem: {Problem}", p);
         return problems;

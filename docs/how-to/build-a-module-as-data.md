@@ -219,7 +219,7 @@ Write a generic engine or component request (chapter 10 section 4), keep going w
 | "My rows" filter | data-source `where` with `"$user"` | on `main` |
 | Row access by level or unit for every read and write | record-type `rowAccess` | SCRUM-1005 |
 | Checklist rows generated from a template list | step `record.createFrom` | SCRUM-1004 |
-| Lookup to a platform entity (Meeting, unit, employee) | `lookup` with `target: "entity:..."` | SCRUM-1006 |
+| Lookup to a platform entity (unit, employee, project, equipment ...) | `lookup` with `target: "entity:Department"` (an entity of the catalog with a whole-number key); a grid `lookups` label is a readable property such as `Name`, read with the entity's own read rights (empty when the user may not read it); a select uses `entity-options`. An entity that is not in the catalog (Meeting) is registered there first | on `main` (SCRUM-1006) |
 | Thresholds as settings; count against a setting | record-type `rules` with `settings` and `counts` | SCRUM-1007 |
 | Scoring grid, weekday matrix (editable) | `matrix` component (SCRUM-782, SCRUM-932) | on `main` |
 | 5 by 5 heat map, matrix from records | `matrix` with data binding and `type: "heatmap"` | SCRUM-1008 |
@@ -228,7 +228,7 @@ Write a generic engine or component request (chapter 10 section 4), keep going w
 | Band, capped percentage, status from thresholds on one record | `compute` with `if`, `?:`, `min`, `max`, `round` | on `main` (SCRUM-35 slice 1) |
 | Two group fields, share of total, weighted average (ratio of two sums), option order, totals without grouping, a dependent select from a grid | `record-aggregate` `groupBy` list (`["likelihood", "impact"]`) or none (one row of totals), measures `{ "fn": "share", "of": "n" }` and `{ "fn": "ratio", "of": "weighted", "by": "weights" }` (null on zero); `record-options` `order`; `record` grid `value` and `label` | on `main` (SCRUM-1009) |
 | Cause-and-effect map (boxes in layers with arrows) | layered diagram component fed by `record` data sources | SCRUM-1010 |
-| User picker for a `user` field; lookup to Department | entity lookup | SCRUM-1006 |
+| User picker for a `user` field; lookup to Department | a `user` field with options `{ "kind": "provider", "provider": "user-options", "parameters": { "activeOnly": true } }` (value the user name, label the full name); `entity:Department` lookup | on `main` (SCRUM-1006) |
 | KPI strip, dashboard, monthly report page | `kpi-tile`, `stat-grid`, `chart` with `record-aggregate`; `file.export`, `pdf` | on `main` |
 | Indicator bank, maturity model, survey | SCRUM-956, SCRUM-954, SCRUM-984 | planned |
 | Hierarchy (RBS, OBS, knowledge tree) | record type with a `parentId` lookup to itself; tree editor input SCRUM-783 | on `main` / In Review |
