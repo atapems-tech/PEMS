@@ -1,0 +1,42 @@
+{
+  "kind": "data-source",
+  "key": "km-interview-answer-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ردیف‌های پاسخ مصاحبه",
+    "en": "Interview answer rows"
+  },
+  "description": {
+    "fa": "ردیف‌های جدول پاسخ مصاحبه.",
+    "en": "Grid rows of interview answer."
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "km-interview-answer",
+      "fields": [
+        "interviewId",
+        "questionId",
+        "isActive"
+      ],
+      "search": [],
+      "sort": [
+        "interviewId"
+      ],
+      "lookups": [
+        {
+          "name": "interviewLabel",
+          "field": "interviewId",
+          "label": "code"
+        },
+        {
+          "name": "questionLabel",
+          "field": "questionId",
+          "label": "title"
+        }
+      ]
+    }
+  }
+}

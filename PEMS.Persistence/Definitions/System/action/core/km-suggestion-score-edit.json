@@ -1,0 +1,37 @@
+{
+  "kind": "action",
+  "key": "km-suggestion-score-edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ویرایش امتیاز پیشنهاد",
+    "en": "Edit suggestion score"
+  },
+  "description": {
+    "fa": "امتیاز پیشنهاد را ذخیره می‌کند.",
+    "en": "Saves a suggestion score."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.update",
+    "parameters": {
+      "recordType": "km-suggestion-score",
+      "map": {
+        "suggestionId": "suggestionId",
+        "criterionId": "criterionId",
+        "score": "score",
+        "comment": "comment"
+      },
+      "required": [
+        "suggestionId",
+        "criterionId",
+        "score"
+      ]
+    },
+    "success": {
+      "fa": "امتیاز پیشنهاد ذخیره شد.",
+      "en": "Suggestion score saved."
+    },
+    "redirect": "/p/km-suggestions"
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "kind": "help-article",
+  "key": "km-ref-03",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "انتقال دانش ضمنی و حفظ دانش کارکنان کلیدی (دستورالعمل مرجع)",
+    "en": "Tacit knowledge transfer and key employee knowledge retention (reference instruction)"
+  },
+  "description": {
+    "fa": "روش‌های انتقال، مصاحبه‌ی ساخت‌یافته، تأیید، برنامه‌ی انتقال به جانشین، تحویل دانش هنگام خروج و محرمانگی دانش کارکنان کلیدی.",
+    "en": "Transfer methods, structured interviews, approval, successor transfer plans, exit hand-over and confidentiality for the knowledge of key employees."
+  },
+  "payload": {
+    "code": "REF-KM-03",
+    "category": "process-references",
+    "categoryTitle": {
+      "fa": "مراجع فرآیندها",
+      "en": "Process references"
+    },
+    "categoryIcon": "bi-journal-text",
+    "type": "Workflow",
+    "helpKey": "process.knowledge-management.tacit-transfer",
+    "order": 4,
+    "roles": [
+      "Knowledge.Specialist",
+      "Knowledge.UnitManager",
+      "Knowledge.Hr"
+    ],
+    "title": {
+      "fa": "انتقال دانش ضمنی و حفظ دانش کارکنان کلیدی (دستورالعمل مرجع)",
+      "en": "Tacit knowledge transfer and key employee knowledge retention (reference instruction)"
+    },
+    "summary": {
+      "fa": "روش‌های انتقال، مصاحبه‌ی ساخت‌یافته، تأیید، برنامه‌ی انتقال به جانشین، تحویل دانش هنگام خروج و محرمانگی دانش کارکنان کلیدی.",
+      "en": "Transfer methods, structured interviews, approval, successor transfer plans, exit hand-over and confidentiality for the knowledge of key employees."
+    },
+    "body": {
+      "fa": "<h3>چه کسی و چه زمانی</h3><p>کارکنان کلیدی اولویت ۱ (کمتر از دو سال تا خروج) فوراً و اولویت ۲ در سال جاری وارد برنامه می‌شوند. هر برنامه‌ی انتقال دست‌کم دوازده ماه پیش از خروج مورد انتظار آغاز و پس از اعلام خروج تسریع می‌شود.</p><h3>روش‌ها</h3><table><tr><th>روش (مرحله‌ی SECI)</th><th>کاربرد</th><th>خروجی</th></tr><tr><td>مصاحبه‌ی ساخت‌یافته (برون‌سازی)</td><td>دانش تصمیم‌گیری و عیب‌یابی؛ دو تا چهار جلسه‌ی یک تا دو ساعته</td><td>گزارش مصاحبه، الگوها و استثناها</td></tr><tr><td>مشاهده‌ی میدانی و ضبط (برون‌سازی)</td><td>مهارت‌های عملی در محل</td><td>چک‌لیست، تصویر یا ویدیوی کوتاه با رضایت</td></tr><tr><td>کارگاه گروهی (ترکیب)</td><td>دانش نزد چند نفر؛ اجماع روی بهترین روش</td><td>پیش‌نویس دستورالعمل یا چک‌لیست برای مالک فرآیند</td></tr><tr><td>سایه‌زنی و مربی‌گری (اجتماعی‌سازی، درونی‌سازی)</td><td>مهارت‌هایی که با نوشتن منتقل نمی‌شود</td><td>پیشرفت جانشین در برنامه‌ی انتقال</td></tr><tr><td>مرور پس از اقدام</td><td>پس از توقف، راه‌اندازی یا رخداد</td><td>ثبت درس‌آموخته</td></tr></table><h3>مصاحبه</h3><p>کارشناس زمان و محل را با مدیر واحد هماهنگ می‌کند و توضیح می‌دهد که هدف انتقال دانش و قدردانی است نه ارزیابی عملکرد. پرسش‌های پایه: وظایف و تصمیم‌های کلیدی، نشانه‌های هشدار، مشکلات رایج و راه‌حل‌ها، استثناهایی که در روش‌ها نیست، ارتباط‌های غیررسمی لازم، و دانشی که باید مستند شود. ضبط صدا یا تصویر فقط با رضایت کارمند.</p><h3>تدوین و تأیید</h3><p>پیش‌نویس ظرف ده روز کاری آماده و برای تأیید فنی به کارمند کلیدی و مدیر واحد ارسال می‌شود. سپس مصاحبه با کد ثبت، محتوا به ثبت درس‌آموخته یا سند فنی تبدیل و در بانک دانش منتشر می‌شود. محتوایی که ماهیت دستورالعمل دارد برای تبدیل به سند کنترل‌شده به مالک فرآیند و کنترل مدارک داده می‌شود.</p><h3>برنامه‌ی انتقال به جانشین</h3><p>مدیر واحد جانشین یا جانشین‌ها را تعیین و با کارمند کلیدی و کارشناس برنامه را می‌نویسد: موضوع‌ها، روش، زمان و معیار اطمینان از یادگیری (انجام کار زیر نظر، بازگویی، آزمون عملی). پیشرفت هر فصل به‌روز می‌شود.</p><h3>خروج یا جابه‌جایی</h3><p>منابع انسانی هنگام مصاحبه‌ی خروج چک‌لیست تحویل دانش را از کارشناس می‌گیرد و پیش از تسویه‌ی نهایی تکمیل آن را (مستندات تحویل‌شده، جانشین، شواهد انتقال) تأیید می‌کند.</p><h3>نگهداشت و تقدیر</h3><p>راهکارهای نگهداشت (نقش مربی، تقدیر، قرارداد مشاوره پس از بازنشستگی) با منابع انسانی است؛ مدیریت دانش فهرست و نیاز دانشی را اعلام می‌کند.</p><h3>محرمانگی</h3><p>محتوای فنی حساس «محرمانه» طبقه‌بندی می‌شود. گزارش‌ها کارکنان کلیدی را فقط با کد و عنوان شغلی نشان می‌دهند.</p><h3>سوابق</h3><p>کارکنان کلیدی؛ مصاحبه‌های دانش ضمنی با پرسش و پاسخ؛ برنامه‌های انتقال با موضوع و پیشرفت؛ چک‌لیست تحویل دانش هنگام خروج.</p>",
+      "en": "<h3>Who and when</h3><p>Priority 1 key employees (less than two years to exit) enter the programme at once, priority 2 within the current year. Each transfer plan starts at least twelve months before the expected exit and is accelerated once an exit is announced.</p><h3>Methods</h3><table><tr><th>Method (SECI step)</th><th>Use</th><th>Output</th></tr><tr><td>Structured interview (externalisation)</td><td>Decision and troubleshooting knowledge; two to four sessions of one to two hours</td><td>Interview report, patterns and exceptions</td></tr><tr><td>Field observation and recording (externalisation)</td><td>Practical skills on site</td><td>Checklist, photo or short video with consent</td></tr><tr><td>Group workshop (combination)</td><td>Knowledge held by several people; agreement on a best practice</td><td>Draft instruction or checklist for the process owner</td></tr><tr><td>Shadowing and mentoring (socialisation, internalisation)</td><td>Skills that writing cannot carry</td><td>Successor progress in the transfer plan</td></tr><tr><td>After action review</td><td>After a shutdown, start-up or incident</td><td>Lesson record</td></tr></table><h3>Interview</h3><p>The specialist agrees time and place with the unit manager and explains that the aim is transfer and recognition, not appraisal. Core questions: key tasks and decisions, warning signs, common problems and fixes, exceptions not in procedures, informal contacts needed, and knowledge worth documenting. Audio or video only with the employee's consent.</p><h3>Drafting and approval</h3><p>A draft is ready within ten working days and goes to the key employee and the unit manager for technical approval. Then the interview is recorded with a code, its content becomes lesson records or technical documents, and it is published in the knowledge bank. Content that is really an instruction goes to the process owner and document control to become a controlled document.</p><h3>Successor transfer plan</h3><p>The unit manager names the successor(s) and, with the key employee and the specialist, writes the plan: topics, method, timing and the learning check (doing the task under supervision, explaining it back, practical test). Progress is updated every quarter.</p><h3>Exit or move</h3><p>At the exit interview HR receives the knowledge hand-over checklist from the specialist and confirms it (documents handed over, successor, evidence of transfer) before final clearance.</p><h3>Retention and recognition</h3><p>Retention measures (mentor role, recognition, post-retirement advisory contract) belong to HR; knowledge management states the list and the knowledge need.</p><h3>Confidentiality</h3><p>Sensitive technical content is classified Confidential. Reports show key employees by code and job title only.</p><h3>Records</h3><p>Key employees; tacit interviews with questions and answers; transfer plans with topics and progress; exit hand-over checklist.</p>"
+    },
+    "keywords": {
+      "fa": "دانش ضمنی، کارمند کلیدی، جانشین، مصاحبه، SECI، مربی‌گری، چک‌لیست خروج",
+      "en": "tacit knowledge, key employee, successor, interview, SECI, mentoring, exit checklist"
+    },
+    "related": [
+      "REF-KM-00"
+    ]
+  }
+}

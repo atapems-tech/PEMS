@@ -1,0 +1,26 @@
+{
+  "kind": "action",
+  "key": "km-lesson-score-toggle",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "فعال یا غیرفعال کردن امتیاز خبره",
+    "en": "Activate or deactivate expert score"
+  },
+  "description": {
+    "fa": "فعال‌بودن یک ردیف را تغییر می‌دهد.",
+    "en": "Switches the active flag of a row."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.toggle",
+    "parameters": {
+      "recordType": "km-lesson-score"
+    },
+    "success": {
+      "fa": "وضعیت تغییر کرد.",
+      "en": "Status changed."
+    },
+    "redirect": "/p/km-lesson-review"
+  }
+}

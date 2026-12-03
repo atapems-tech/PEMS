@@ -1,0 +1,75 @@
+{
+  "kind": "reference-data",
+  "key": "km-question",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "پرسش‌های مصاحبه",
+    "en": "Interview questions"
+  },
+  "description": {
+    "fa": "ردیف‌های پیش‌فرض پرسش‌های مصاحبه.",
+    "en": "Shipped rows of interview questions."
+  },
+  "payload": {
+    "list": "km-question",
+    "recordType": "km-question",
+    "owner": "platform",
+    "rows": [
+      {
+        "key": "IQ-1",
+        "values": {
+          "code": "IQ-1",
+          "title": "What are your key tasks and decisions?",
+          "titleFa": "وظایف و تصمیم‌های کلیدی شما چیست؟",
+          "displayOrder": 10
+        }
+      },
+      {
+        "key": "IQ-2",
+        "values": {
+          "code": "IQ-2",
+          "title": "Which warning signs do you watch for?",
+          "titleFa": "به چه نشانه‌های هشداری توجه می‌کنید؟",
+          "displayOrder": 20
+        }
+      },
+      {
+        "key": "IQ-3",
+        "values": {
+          "code": "IQ-3",
+          "title": "What are the most common problems and their fixes?",
+          "titleFa": "رایج‌ترین مشکلات و راه‌حل‌هایشان چیست؟",
+          "displayOrder": 30
+        }
+      },
+      {
+        "key": "IQ-4",
+        "values": {
+          "code": "IQ-4",
+          "title": "Which exceptions are not in the procedures?",
+          "titleFa": "چه استثناهایی در روش‌ها نیامده است؟",
+          "displayOrder": 40
+        }
+      },
+      {
+        "key": "IQ-5",
+        "values": {
+          "code": "IQ-5",
+          "title": "Which informal contacts are needed to get things done?",
+          "titleFa": "چه ارتباط‌های غیررسمی برای انجام کار لازم است؟",
+          "displayOrder": 50
+        }
+      },
+      {
+        "key": "IQ-6",
+        "values": {
+          "code": "IQ-6",
+          "title": "Which knowledge should be documented first?",
+          "titleFa": "کدام دانش باید زودتر مستند شود؟",
+          "displayOrder": 60
+        }
+      }
+    ]
+  }
+}

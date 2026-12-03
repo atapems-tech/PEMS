@@ -1,0 +1,186 @@
+{
+  "kind": "record-type",
+  "key": "km-critical-item",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "دانش حیاتی",
+    "en": "Critical knowledge item"
+  },
+  "description": {
+    "fa": "دانش حیاتی (مدیریت دانش، SCRUM-958).",
+    "en": "Critical knowledge item (knowledge management, SCRUM-958)."
+  },
+  "payload": {
+    "titleField": "title",
+    "fields": [
+      {
+        "name": "code",
+        "type": "text",
+        "title": {
+          "fa": "کد",
+          "en": "Code"
+        },
+        "maxLength": 30,
+        "unique": true,
+        "numbering": "KN-{seq:4}"
+      },
+      {
+        "name": "unit",
+        "type": "text",
+        "title": {
+          "fa": "واحد",
+          "en": "Unit"
+        },
+        "maxLength": 120,
+        "required": true
+      },
+      {
+        "name": "unitFa",
+        "type": "text",
+        "title": {
+          "fa": "واحد (فارسی)",
+          "en": "Unit (Persian)"
+        },
+        "maxLength": 120,
+        "required": true
+      },
+      {
+        "name": "categoryId",
+        "type": "lookup",
+        "title": {
+          "fa": "دسته‌ی دانش",
+          "en": "Knowledge category"
+        },
+        "required": true,
+        "target": "km-category"
+      },
+      {
+        "name": "title",
+        "type": "text",
+        "title": {
+          "fa": "عنوان دانش",
+          "en": "Knowledge title"
+        },
+        "maxLength": 200,
+        "required": true
+      },
+      {
+        "name": "titleFa",
+        "type": "text",
+        "title": {
+          "fa": "عنوان دانش (فارسی)",
+          "en": "Knowledge title (Persian)"
+        },
+        "maxLength": 200,
+        "required": true
+      },
+      {
+        "name": "description",
+        "type": "text",
+        "title": {
+          "fa": "شرح",
+          "en": "Description"
+        },
+        "multiline": true,
+        "required": true
+      },
+      {
+        "name": "descriptionFa",
+        "type": "text",
+        "title": {
+          "fa": "شرح (فارسی)",
+          "en": "Description (Persian)"
+        },
+        "multiline": true,
+        "required": true
+      },
+      {
+        "name": "knowledgeType",
+        "type": "text",
+        "title": {
+          "fa": "نوع دانش",
+          "en": "Knowledge type"
+        },
+        "required": true,
+        "maxLength": 40
+      },
+      {
+        "name": "knowledgeTypeFa",
+        "type": "text",
+        "maxLength": 60,
+        "title": {
+          "fa": "نوع دانش (فارسی)",
+          "en": "Knowledge type (Persian)"
+        },
+        "compute": "values.knowledgeType == 'Tacit' ? 'ضمنی' : (values.knowledgeType == 'Explicit' ? 'صریح' : (''))"
+      },
+      {
+        "name": "importance",
+        "type": "number",
+        "title": {
+          "fa": "اهمیت (۱ تا ۵)",
+          "en": "Importance (1-5)"
+        },
+        "required": true,
+        "min": 1,
+        "max": 5
+      },
+      {
+        "name": "lossProbability",
+        "type": "number",
+        "title": {
+          "fa": "احتمال خروج (۱ تا ۵)",
+          "en": "Loss probability (1-5)"
+        },
+        "required": true,
+        "min": 1,
+        "max": 5
+      },
+      {
+        "name": "lossRisk",
+        "type": "number",
+        "title": {
+          "fa": "ریسک خروج",
+          "en": "Loss risk"
+        },
+        "compute": "coalesce(values.importance, 0) * coalesce(values.lossProbability, 0)"
+      },
+      {
+        "name": "priority",
+        "type": "number",
+        "title": {
+          "fa": "اولویت (۱ بالاترین)",
+          "en": "Priority (1 highest)"
+        },
+        "compute": "values.lossRisk >= 15 ? 1 : (values.lossRisk >= 8 ? 2 : 3)"
+      },
+      {
+        "name": "mapStatus",
+        "type": "text",
+        "title": {
+          "fa": "وضعیت در نقشه",
+          "en": "Map status"
+        },
+        "required": true,
+        "maxLength": 40
+      },
+      {
+        "name": "mapStatusFa",
+        "type": "text",
+        "maxLength": 60,
+        "title": {
+          "fa": "وضعیت در نقشه (فارسی)",
+          "en": "Map status (Persian)"
+        },
+        "compute": "values.mapStatus == 'Identified' ? 'شناسایی‌شده' : (values.mapStatus == 'Documented' ? 'مستندشده' : (values.mapStatus == 'Transferred' ? 'منتقل‌شده' : (values.mapStatus == 'Retired' ? 'بازنشسته' : (''))))"
+      }
+    ],
+    "permissions": {
+      "read": "Knowledge.View",
+      "create": "Knowledge.Create",
+      "edit": "Knowledge.Edit",
+      "delete": "Knowledge.Admin"
+    }
+  }
+}

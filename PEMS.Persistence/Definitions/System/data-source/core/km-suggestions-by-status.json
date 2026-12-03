@@ -1,0 +1,36 @@
+{
+  "kind": "data-source",
+  "key": "km-suggestions-by-status",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "پیشنهادها به تفکیک وضعیت",
+    "en": "Suggestions by status"
+  },
+  "description": {
+    "fa": "پیشنهادها به تفکیک وضعیت (داشبورد).",
+    "en": "Suggestions by status (dashboard)."
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record-aggregate",
+    "parameters": {
+      "recordType": "km-suggestion",
+      "groupBy": "status",
+      "measures": [
+        {
+          "name": "suggestions",
+          "fn": "count"
+        },
+        {
+          "name": "adjustedSaving",
+          "fn": "sum",
+          "field": "adjustedSaving"
+        }
+      ],
+      "where": {
+        "isActive": true
+      }
+    }
+  }
+}

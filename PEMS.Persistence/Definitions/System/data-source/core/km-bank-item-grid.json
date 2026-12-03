@@ -1,0 +1,51 @@
+{
+  "kind": "data-source",
+  "key": "km-bank-item-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ردیف‌های قلم بانک دانش",
+    "en": "Knowledge bank item rows"
+  },
+  "description": {
+    "fa": "ردیف‌های جدول قلم بانک دانش.",
+    "en": "Grid rows of knowledge bank item."
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "km-bank-item",
+      "fields": [
+        "code",
+        "title",
+        "categoryId",
+        "itemKind",
+        "unit",
+        "itemDate",
+        "itemVersion",
+        "accessLevel",
+        "origin",
+        "keywords",
+        "nextReviewDate",
+        "itemStatus",
+        "isActive"
+      ],
+      "search": [
+        "code",
+        "title",
+        "unit"
+      ],
+      "sort": [
+        "-code"
+      ],
+      "lookups": [
+        {
+          "name": "categoryLabel",
+          "field": "categoryId",
+          "label": "title"
+        }
+      ]
+    }
+  }
+}

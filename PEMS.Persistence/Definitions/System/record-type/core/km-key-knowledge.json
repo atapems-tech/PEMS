@@ -1,0 +1,54 @@
+{
+  "kind": "record-type",
+  "key": "km-key-knowledge",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "دانش در اختیار",
+    "en": "Knowledge held"
+  },
+  "description": {
+    "fa": "دانش در اختیار (مدیریت دانش، SCRUM-959).",
+    "en": "Knowledge held (knowledge management, SCRUM-959)."
+  },
+  "payload": {
+    "titleField": "note",
+    "fields": [
+      {
+        "name": "keyEmployeeId",
+        "type": "lookup",
+        "title": {
+          "fa": "کارمند کلیدی",
+          "en": "Key employee"
+        },
+        "required": true,
+        "target": "km-key-employee"
+      },
+      {
+        "name": "criticalItemId",
+        "type": "lookup",
+        "title": {
+          "fa": "دانش حیاتی",
+          "en": "Critical knowledge"
+        },
+        "required": true,
+        "target": "km-critical-item"
+      },
+      {
+        "name": "note",
+        "type": "text",
+        "title": {
+          "fa": "یادداشت",
+          "en": "Note"
+        },
+        "maxLength": 300
+      }
+    ],
+    "permissions": {
+      "read": "Knowledge.View",
+      "create": "Knowledge.Edit",
+      "edit": "Knowledge.Edit",
+      "delete": "Knowledge.Admin"
+    }
+  }
+}

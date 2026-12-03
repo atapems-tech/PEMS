@@ -1,0 +1,36 @@
+{
+  "kind": "action",
+  "key": "km-interview-answer-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ثبت پاسخ مصاحبه",
+    "en": "New interview answer"
+  },
+  "description": {
+    "fa": "یک پاسخ مصاحبه ثبت می‌کند.",
+    "en": "Creates a interview answer."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.create",
+    "parameters": {
+      "recordType": "km-interview-answer",
+      "map": {
+        "interviewId": "interviewId",
+        "questionId": "questionId",
+        "answer": "answer"
+      },
+      "required": [
+        "interviewId",
+        "questionId",
+        "answer"
+      ]
+    },
+    "success": {
+      "fa": "پاسخ مصاحبه ثبت شد.",
+      "en": "Interview answer saved."
+    },
+    "redirect": "/p/km-interviews"
+  }
+}

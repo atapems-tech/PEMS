@@ -1,0 +1,63 @@
+{
+  "kind": "action",
+  "key": "km-bank-item-edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ویرایش قلم بانک دانش",
+    "en": "Edit knowledge bank item"
+  },
+  "description": {
+    "fa": "قلم بانک دانش را ذخیره می‌کند.",
+    "en": "Saves a knowledge bank item."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.update",
+    "parameters": {
+      "recordType": "km-bank-item",
+      "map": {
+        "title": "title",
+        "titleFa": "titleFa",
+        "categoryId": "categoryId",
+        "itemKind": "itemKind",
+        "unit": "unit",
+        "unitFa": "unitFa",
+        "itemDate": "itemDate",
+        "itemVersion": "itemVersion",
+        "accessLevel": "accessLevel",
+        "origin": "origin",
+        "keywords": "keywords",
+        "nextReviewDate": "nextReviewDate",
+        "itemStatus": "itemStatus"
+      },
+      "required": [
+        "title",
+        "titleFa",
+        "categoryId",
+        "itemKind",
+        "unit",
+        "unitFa",
+        "accessLevel",
+        "itemStatus"
+      ],
+      "unique": [
+        {
+          "fields": [
+            "code"
+          ],
+          "message": {
+            "fa": "این کد قبلاً ثبت شده است.",
+            "en": "This code already exists."
+          },
+          "ignoreEmpty": true
+        }
+      ]
+    },
+    "success": {
+      "fa": "قلم بانک دانش ذخیره شد.",
+      "en": "Knowledge bank item saved."
+    },
+    "redirect": "/p/km-bank"
+  }
+}

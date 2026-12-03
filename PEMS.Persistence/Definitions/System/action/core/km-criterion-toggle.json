@@ -1,0 +1,26 @@
+{
+  "kind": "action",
+  "key": "km-criterion-toggle",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "فعال یا غیرفعال کردن معیارهای امتیازدهی پیشنهاد",
+    "en": "Activate or deactivate suggestion scoring criteria"
+  },
+  "description": {
+    "fa": "فعال‌بودن یک ردیف را تغییر می‌دهد.",
+    "en": "Switches the active flag of a row."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.toggle",
+    "parameters": {
+      "recordType": "km-criterion"
+    },
+    "success": {
+      "fa": "وضعیت تغییر کرد.",
+      "en": "Status changed."
+    },
+    "redirect": "/p/km-criterion-list"
+  }
+}

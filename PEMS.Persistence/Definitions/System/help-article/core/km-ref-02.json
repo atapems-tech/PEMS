@@ -1,0 +1,50 @@
+{
+  "kind": "help-article",
+  "key": "km-ref-02",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ثبت دانش و درس‌آموخته (دستورالعمل مرجع)",
+    "en": "Recording knowledge and lessons learned (reference instruction)"
+  },
+  "description": {
+    "fa": "اینکه درس‌آموخته‌ی فردی و گروهی چه زمانی و چگونه ثبت، رتبه‌بندی، بدون نام توسط خبرگان ارزیابی، تأیید، منتشر و با اقدام‌ها پیگیری می‌شود.",
+    "en": "When and how individual and group lessons are recorded, ranked, reviewed anonymously by experts, approved, published and followed up with actions."
+  },
+  "payload": {
+    "code": "REF-KM-02",
+    "category": "process-references",
+    "categoryTitle": {
+      "fa": "مراجع فرآیندها",
+      "en": "Process references"
+    },
+    "categoryIcon": "bi-journal-text",
+    "type": "Workflow",
+    "helpKey": "process.knowledge-management.lessons-learned",
+    "order": 3,
+    "roles": [
+      "Knowledge.Contributor",
+      "Knowledge.UnitManager",
+      "Knowledge.Specialist"
+    ],
+    "title": {
+      "fa": "ثبت دانش و درس‌آموخته (دستورالعمل مرجع)",
+      "en": "Recording knowledge and lessons learned (reference instruction)"
+    },
+    "summary": {
+      "fa": "اینکه درس‌آموخته‌ی فردی و گروهی چه زمانی و چگونه ثبت، رتبه‌بندی، بدون نام توسط خبرگان ارزیابی، تأیید، منتشر و با اقدام‌ها پیگیری می‌شود.",
+      "en": "When and how individual and group lessons are recorded, ranked, reviewed anonymously by experts, approved, published and followed up with actions."
+    },
+    "body": {
+      "fa": "<h3>آگاهی‌بخشی</h3><p>کارشناس آموزش مفاهیم دانش و نحوه‌ی ثبت درس‌آموخته را تهیه می‌کند؛ منابع انسانی دوره را در تقویم قرار می‌دهد و سوابق را نگه می‌دارد. این موضوع بخشی از آشناسازی کارکنان جدید است.</p><h3>رویدادهای محرک</h3><p>پایان پروژه یا مرحله‌ی مهم؛ پس از توقف، راه‌اندازی یا تعمیرات اساسی؛ پس از رخداد یا شبه‌رخداد مهم (فقط خلاصه)؛ پس از ممیزی، بازدید یا همایش؛ پس از حل مسئله‌ی فنی یا بومی‌سازی قطعه؛ و هر زمان کارمند تجربه‌ای جدید، مهم، معتبر و کاربردی به دست آورد.</p><h3>ثبت فردی</h3><p>کارمند موضوع (پنج تا هفت کلمه)، تجربه (چند جمله)، درس‌آموخته و اقدام لازم را ثبت می‌کند. کارشناس ظرف پنج روز کاری کامل‌بودن را بررسی و کد پیاپی می‌دهد یا برای تکمیل بازمی‌گرداند. متن درس‌آموخته یک خلاصه‌ی یک‌جمله‌ای، اینکه چه زمانی لازم است و چه زمانی نیست، و یک فهرست‌چک برای اجرای درست دارد.</p><h3>ثبت گروهی</h3><p>همان ثبت، اعضای تیم، شرح کامل و اثرات بعدی را دارد. مدیران واحدها ثبت‌های گروهی را در جلسات ادواری (مثلاً ماهانه در سایت و فصلی در دفتر مرکزی) بررسی و تأیید می‌کنند.</p><h3>رتبه‌بندی</h3><table><tr><th>فیلد</th><th>مقادیر</th></tr><tr><td>اثر اجرانشدن درس</td><td>زیاد ۳، متوسط ۲، کم ۱، بی‌اثر ۰</td></tr><tr><td>تکرارپذیری</td><td>بالا ۳، متوسط ۲، کم ۱</td></tr><tr><td>رتبه</td><td>اثر × تکرارپذیری (۰ تا ۹)، محاسبه‌شده</td></tr><tr><td>نوع</td><td>بهترین روش یا مسئله</td></tr><tr><td>سرعت پیاده‌سازی</td><td>سریع، میان‌مدت، بلندمدت</td></tr><tr><td>مسئول پیگیری</td><td>عضو تیم یا واحد</td></tr></table><h3>ارزیابی و تأیید</h3><p>خبرگان ثابت (تعیین‌شده توسط متولی فرآیند) و خبرگان شناور (متخصصان موضوع) ثبت را بدون دیدن نام ثبت‌کننده امتیاز می‌دهند. ثبتی که امتیاز لازم را بگیرد «تأییدشده» می‌شود و در بانک دانش منتشر می‌شود؛ ثبت ردشده با دلیل به ثبت‌کننده بازمی‌گردد.</p><h3>اقدام‌ها</h3><p>هر اقدام مسئول دارد و پیگیری می‌شود؛ اقدامی که عدم‌انطباقی را رفع می‌کند به‌عنوان اقدام اصلاحی نیز ثبت می‌شود. وضعیت ثبت‌ها (ثبت‌شده، تأییدشده، در دست اقدام، بسته) هر فصل بررسی می‌شود.</p><h3>مرزها</h3><p>فرم‌های درس‌آموزی واحدهای دیگر (ایمنی، نگهداری) تغییر نمی‌کنند؛ فقط خلاصه‌ی درس‌های مهم این‌جا ثبت و در بانک نمایه می‌شود. تقدیر طبق قواعد موجود پاداش سازمان است؛ ثبتی که در واقع پیشنهاد است به نظام پیشنهادها می‌رود.</p><h3>وضعیت‌ها</h3><p>پیش‌نویس، ارسال‌شده، بازگشتی، در حال ارزیابی، تأییدشده، ردشده، منتشرشده، در دست اقدام، بسته.</p>",
+      "en": "<h3>Awareness</h3><p>The specialist prepares training on knowledge concepts and on how to record a lesson; HR schedules the course and keeps its records. The topic is part of onboarding.</p><h3>Triggers</h3><p>End of a project or major phase; after a shutdown, start-up or overhaul; after a significant incident or near miss (summary only); after an audit, visit or conference; after solving a technical problem or localising a part; and whenever an employee gains an experience that is new, important, valid and applicable.</p><h3>Individual record</h3><p>The employee records a subject (five to seven words), the experience (a few sentences), the lesson and the action needed. The specialist checks completeness within five working days, gives it a sequential code, or returns it for completion. The lesson text contains a one-sentence summary, when it is needed and when it is not, and a checklist that tells whether it was applied correctly.</p><h3>Group record</h3><p>The same record lists the team members, the full description and later effects. Unit managers review group records in periodic meetings (for example monthly on site and quarterly at head office) and approve them.</p><h3>Ranking</h3><table><tr><th>Field</th><th>Values</th></tr><tr><td>Impact if the lesson is not applied</td><td>High 3, Medium 2, Low 1, None 0</td></tr><tr><td>Repeatability</td><td>High 3, Medium 2, Low 1</td></tr><tr><td>Rank</td><td>Impact x repeatability (0 to 9), computed</td></tr><tr><td>Kind</td><td>Best practice or problem</td></tr><tr><td>Implementation speed</td><td>Quick, medium term, long term</td></tr><tr><td>Follow-up owner</td><td>Team member or unit</td></tr></table><h3>Review and approval</h3><p>Permanent experts (named by the process owner) and floating experts (subject specialists) score the record without seeing the author's name. A record that reaches the required score becomes Approved and is published in the knowledge bank; a rejected record goes back to the author with the reason.</p><h3>Actions</h3><p>Each action has an owner and is followed up; an action that corrects a nonconformity is also raised as a corrective action. Record states (recorded, approved, in action, closed) are reviewed each quarter.</p><h3>Boundaries</h3><p>Lesson forms owned by other units (HSE, maintenance) stay unchanged; only a summary of important lessons is recorded here and indexed in the bank. Recognition follows the organisation's existing reward rules; a record that is really a suggestion goes to the suggestion system.</p><h3>States</h3><p>Draft, Submitted, Returned, Under review, Approved, Rejected, Published, In action, Closed.</p>"
+    },
+    "keywords": {
+      "fa": "درس‌آموخته، بهترین روش، ثبت دانش، مرور پس از اقدام، رتبه‌بندی",
+      "en": "lessons learned, best practice, knowledge record, after action review, ranking"
+    },
+    "related": [
+      "REF-KM-00"
+    ]
+  }
+}

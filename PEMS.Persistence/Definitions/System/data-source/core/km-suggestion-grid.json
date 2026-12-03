@@ -1,0 +1,68 @@
+{
+  "kind": "data-source",
+  "key": "km-suggestion-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ردیف‌های پیشنهاد یا انتقاد",
+    "en": "Suggestion or critique rows"
+  },
+  "description": {
+    "fa": "ردیف‌های جدول پیشنهاد یا انتقاد.",
+    "en": "Grid rows of suggestion or critique."
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "km-suggestion",
+      "fields": [
+        "code",
+        "kind",
+        "channel",
+        "anonymous",
+        "externalName",
+        "unit",
+        "title",
+        "quantitative",
+        "costBefore",
+        "costAfter",
+        "yearlyQuantity",
+        "otherSaving",
+        "runningCost",
+        "investment",
+        "confidence",
+        "grossSaving",
+        "netSaving",
+        "adjustedSaving",
+        "paybackMonths",
+        "horizonSaving",
+        "savingScore",
+        "decision",
+        "rejectionReasonId",
+        "implementer",
+        "followUpMember",
+        "dueDate",
+        "realSaving",
+        "sentToHrOn",
+        "status",
+        "isActive"
+      ],
+      "search": [
+        "code",
+        "unit",
+        "title"
+      ],
+      "sort": [
+        "-code"
+      ],
+      "lookups": [
+        {
+          "name": "rejectionReasonLabel",
+          "field": "rejectionReasonId",
+          "label": "title"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "kind": "action",
+  "key": "km-exit-check-toggle",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "فعال یا غیرفعال کردن بندهای چک‌لیست خروج",
+    "en": "Activate or deactivate exit checklist items"
+  },
+  "description": {
+    "fa": "فعال‌بودن یک ردیف را تغییر می‌دهد.",
+    "en": "Switches the active flag of a row."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.toggle",
+    "parameters": {
+      "recordType": "km-exit-check"
+    },
+    "success": {
+      "fa": "وضعیت تغییر کرد.",
+      "en": "Status changed."
+    },
+    "redirect": "/p/km-exit-check-list"
+  }
+}

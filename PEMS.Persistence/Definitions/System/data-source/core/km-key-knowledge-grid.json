@@ -1,0 +1,43 @@
+{
+  "kind": "data-source",
+  "key": "km-key-knowledge-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ردیف‌های دانش در اختیار",
+    "en": "Knowledge held rows"
+  },
+  "description": {
+    "fa": "ردیف‌های جدول دانش در اختیار.",
+    "en": "Grid rows of knowledge held."
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "km-key-knowledge",
+      "fields": [
+        "keyEmployeeId",
+        "criticalItemId",
+        "note",
+        "isActive"
+      ],
+      "search": [],
+      "sort": [
+        "keyEmployeeId"
+      ],
+      "lookups": [
+        {
+          "name": "keyEmployeeLabel",
+          "field": "keyEmployeeId",
+          "label": "code"
+        },
+        {
+          "name": "criticalItemLabel",
+          "field": "criticalItemId",
+          "label": "title"
+        }
+      ]
+    }
+  }
+}

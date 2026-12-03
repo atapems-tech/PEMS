@@ -1,0 +1,89 @@
+{
+  "kind": "form",
+  "key": "km-suggestion-score-edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ویرایش امتیاز پیشنهاد",
+    "en": "Edit suggestion score"
+  },
+  "description": {
+    "fa": "فرم امتیاز پیشنهاد.",
+    "en": "Form of suggestion score."
+  },
+  "payload": {
+    "id": "km-suggestion-score-edit",
+    "openIn": "dialog",
+    "title": {
+      "fa": "ویرایش امتیاز پیشنهاد",
+      "en": "Edit suggestion score"
+    },
+    "submitLabel": {
+      "fa": "ذخیره",
+      "en": "Save"
+    },
+    "actionKey": "km-suggestion-score-edit",
+    "columns": 2,
+    "warnOnLeave": true,
+    "fields": [
+      {
+        "name": "suggestionId",
+        "label": {
+          "fa": "پیشنهاد",
+          "en": "Suggestion"
+        },
+        "kind": "select",
+        "optionsFrom": "km-suggestion-options",
+        "required": true,
+        "messages": {
+          "required": {
+            "fa": "این فیلد الزامی است.",
+            "en": "This field is required."
+          }
+        }
+      },
+      {
+        "name": "criterionId",
+        "label": {
+          "fa": "معیار",
+          "en": "Criterion"
+        },
+        "kind": "select",
+        "optionsFrom": "km-criterion-options",
+        "required": true,
+        "messages": {
+          "required": {
+            "fa": "این فیلد الزامی است.",
+            "en": "This field is required."
+          }
+        }
+      },
+      {
+        "name": "score",
+        "label": {
+          "fa": "امتیاز (در سقف معیار)",
+          "en": "Score (within the criterion maximum)"
+        },
+        "kind": "number",
+        "min": 0,
+        "max": 32,
+        "required": true,
+        "messages": {
+          "required": {
+            "fa": "این فیلد الزامی است.",
+            "en": "This field is required."
+          }
+        }
+      },
+      {
+        "name": "comment",
+        "label": {
+          "fa": "نظر",
+          "en": "Comment"
+        },
+        "kind": "text",
+        "maxLength": 500
+      }
+    ]
+  }
+}

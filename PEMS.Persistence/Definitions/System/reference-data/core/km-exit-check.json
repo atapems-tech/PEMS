@@ -1,0 +1,48 @@
+{
+  "kind": "reference-data",
+  "key": "km-exit-check",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "بندهای چک‌لیست خروج",
+    "en": "Exit checklist items"
+  },
+  "description": {
+    "fa": "ردیف‌های پیش‌فرض بندهای چک‌لیست خروج.",
+    "en": "Shipped rows of exit checklist items."
+  },
+  "payload": {
+    "list": "km-exit-check",
+    "recordType": "km-exit-check",
+    "owner": "platform",
+    "rows": [
+      {
+        "key": "KC-1",
+        "values": {
+          "code": "KC-1",
+          "title": "Knowledge documents handed over",
+          "titleFa": "مستندات دانش تحویل شده است",
+          "displayOrder": 10
+        }
+      },
+      {
+        "key": "KC-2",
+        "values": {
+          "code": "KC-2",
+          "title": "Successor named and briefed",
+          "titleFa": "جانشین تعیین و توجیه شده است",
+          "displayOrder": 20
+        }
+      },
+      {
+        "key": "KC-3",
+        "values": {
+          "code": "KC-3",
+          "title": "Evidence of transfer recorded",
+          "titleFa": "شواهد انتقال ثبت شده است",
+          "displayOrder": 30
+        }
+      }
+    ]
+  }
+}

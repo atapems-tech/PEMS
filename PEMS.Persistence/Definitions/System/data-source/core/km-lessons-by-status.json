@@ -1,0 +1,36 @@
+{
+  "kind": "data-source",
+  "key": "km-lessons-by-status",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "درس‌آموخته‌ها به تفکیک وضعیت",
+    "en": "Lessons by status"
+  },
+  "description": {
+    "fa": "درس‌آموخته‌ها به تفکیک وضعیت (داشبورد).",
+    "en": "Lessons by status (dashboard)."
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record-aggregate",
+    "parameters": {
+      "recordType": "km-lesson",
+      "groupBy": "status",
+      "measures": [
+        {
+          "name": "lessons",
+          "fn": "count"
+        },
+        {
+          "name": "averageRank",
+          "fn": "avg",
+          "field": "rank"
+        }
+      ],
+      "where": {
+        "isActive": true
+      }
+    }
+  }
+}

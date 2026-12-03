@@ -1,0 +1,65 @@
+{
+  "kind": "record-type",
+  "key": "km-suggestion-score",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "امتیاز پیشنهاد",
+    "en": "Suggestion score"
+  },
+  "description": {
+    "fa": "امتیاز پیشنهاد (مدیریت دانش، SCRUM-966).",
+    "en": "Suggestion score (knowledge management, SCRUM-966)."
+  },
+  "payload": {
+    "titleField": "comment",
+    "fields": [
+      {
+        "name": "suggestionId",
+        "type": "lookup",
+        "title": {
+          "fa": "پیشنهاد",
+          "en": "Suggestion"
+        },
+        "required": true,
+        "target": "km-suggestion"
+      },
+      {
+        "name": "criterionId",
+        "type": "lookup",
+        "title": {
+          "fa": "معیار",
+          "en": "Criterion"
+        },
+        "required": true,
+        "target": "km-criterion"
+      },
+      {
+        "name": "score",
+        "type": "number",
+        "title": {
+          "fa": "امتیاز (در سقف معیار)",
+          "en": "Score (within the criterion maximum)"
+        },
+        "required": true,
+        "min": 0,
+        "max": 32
+      },
+      {
+        "name": "comment",
+        "type": "text",
+        "title": {
+          "fa": "نظر",
+          "en": "Comment"
+        },
+        "maxLength": 500
+      }
+    ],
+    "permissions": {
+      "read": "Knowledge.SuggestionReview",
+      "create": "Knowledge.SuggestionReview",
+      "edit": "Knowledge.SuggestionReview",
+      "delete": "Knowledge.Admin"
+    }
+  }
+}

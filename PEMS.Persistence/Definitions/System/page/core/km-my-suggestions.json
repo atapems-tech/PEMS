@@ -1,0 +1,73 @@
+{
+  "kind": "page",
+  "key": "km-my-suggestions",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "پیشنهادهای من",
+    "en": "My suggestions"
+  },
+  "description": {
+    "fa": "پیشنهادها و انتقادهایی که ثبت کرده‌ام و وضعیت آن‌ها.",
+    "en": "The suggestions and critiques I submitted and their status."
+  },
+  "payload": {
+    "layout": "list-page",
+    "route": "km-my-suggestions",
+    "template": "entity-list",
+    "args": {
+      "id": "km-my-suggestions",
+      "url": "/d/km-my-suggestions-grid",
+      "idField": "id",
+      "viewsKey": "km-my-suggestions",
+      "newUrl": "/f/km-suggestion-create",
+      "newLabel": {
+        "fa": "پیشنهاد جدید",
+        "en": "New suggestion"
+      },
+      "columns": [
+        {
+          "key": "code",
+          "header": {
+            "fa": "کد",
+            "en": "Code"
+          },
+          "width": 140
+        },
+        {
+          "key": "kind",
+          "header": {
+            "fa": "نوع",
+            "en": "Kind"
+          },
+          "width": 120
+        },
+        {
+          "key": "title",
+          "header": {
+            "fa": "عنوان",
+            "en": "Title"
+          },
+          "width": 320
+        },
+        {
+          "key": "status",
+          "header": {
+            "fa": "وضعیت",
+            "en": "Status"
+          },
+          "width": 160
+        },
+        {
+          "key": "createdAtUtc",
+          "header": {
+            "fa": "تاریخ ثبت",
+            "en": "Submitted"
+          },
+          "width": 140,
+          "type": "date"
+        }
+      ]
+    }
+  }
+}

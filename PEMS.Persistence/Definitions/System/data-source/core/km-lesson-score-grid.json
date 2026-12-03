@@ -1,0 +1,38 @@
+{
+  "kind": "data-source",
+  "key": "km-lesson-score-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ردیف‌های امتیاز خبره",
+    "en": "Expert score rows"
+  },
+  "description": {
+    "fa": "ردیف‌های جدول امتیاز خبره.",
+    "en": "Grid rows of expert score."
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "km-lesson-score",
+      "fields": [
+        "lessonId",
+        "score",
+        "comment",
+        "isActive"
+      ],
+      "search": [],
+      "sort": [
+        "lessonId"
+      ],
+      "lookups": [
+        {
+          "name": "lessonLabel",
+          "field": "lessonId",
+          "label": "subject"
+        }
+      ]
+    }
+  }
+}

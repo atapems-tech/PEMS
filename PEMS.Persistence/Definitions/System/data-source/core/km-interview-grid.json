@@ -1,0 +1,49 @@
+{
+  "kind": "data-source",
+  "key": "km-interview-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ردیف‌های مصاحبه‌ی دانش ضمنی",
+    "en": "Tacit knowledge interview rows"
+  },
+  "description": {
+    "fa": "ردیف‌های جدول مصاحبه‌ی دانش ضمنی.",
+    "en": "Grid rows of tacit knowledge interview."
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "km-interview",
+      "fields": [
+        "code",
+        "keyEmployeeId",
+        "criticalItemId",
+        "interviewer",
+        "interviewDate",
+        "recordingConsent",
+        "status",
+        "isActive"
+      ],
+      "search": [
+        "code"
+      ],
+      "sort": [
+        "-code"
+      ],
+      "lookups": [
+        {
+          "name": "keyEmployeeLabel",
+          "field": "keyEmployeeId",
+          "label": "code"
+        },
+        {
+          "name": "criticalItemLabel",
+          "field": "criticalItemId",
+          "label": "title"
+        }
+      ]
+    }
+  }
+}

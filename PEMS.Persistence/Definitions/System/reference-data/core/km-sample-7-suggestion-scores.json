@@ -1,0 +1,78 @@
+{
+  "kind": "reference-data",
+  "key": "km-sample-7-suggestion-scores",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "نمونه‌ی امتیاز پیشنهادها",
+    "en": "Sample suggestion scores"
+  },
+  "description": {
+    "fa": "ردیف‌های نمایشی ساختگی.",
+    "en": "Synthetic demo rows."
+  },
+  "payload": {
+    "list": "km-sample-7-suggestion-scores",
+    "recordType": "km-suggestion-score",
+    "owner": "application",
+    "sample": true,
+    "rows": [
+      {
+        "key": "SG-DEMO-01-SC-1",
+        "values": {
+          "suggestionId": "SG-DEMO-01",
+          "criterionId": "SC-1",
+          "score": 8
+        }
+      },
+      {
+        "key": "SG-DEMO-01-SC-2",
+        "values": {
+          "suggestionId": "SG-DEMO-01",
+          "criterionId": "SC-2",
+          "score": 6
+        }
+      },
+      {
+        "key": "SG-DEMO-01-SC-3",
+        "values": {
+          "suggestionId": "SG-DEMO-01",
+          "criterionId": "SC-3",
+          "score": 10
+        }
+      },
+      {
+        "key": "SG-DEMO-01-SC-4",
+        "values": {
+          "suggestionId": "SG-DEMO-01",
+          "criterionId": "SC-4",
+          "score": 4
+        }
+      },
+      {
+        "key": "SG-DEMO-01-SC-5",
+        "values": {
+          "suggestionId": "SG-DEMO-01",
+          "criterionId": "SC-5",
+          "score": 4
+        }
+      },
+      {
+        "key": "SG-DEMO-01-SC-6",
+        "values": {
+          "suggestionId": "SG-DEMO-01",
+          "criterionId": "SC-6",
+          "score": 10
+        }
+      },
+      {
+        "key": "SG-DEMO-01-SC-7",
+        "values": {
+          "suggestionId": "SG-DEMO-01",
+          "criterionId": "SC-7",
+          "score": 6
+        }
+      }
+    ]
+  }
+}

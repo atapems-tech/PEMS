@@ -1,0 +1,55 @@
+{
+  "kind": "record-type",
+  "key": "km-lesson-score",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "امتیاز خبره",
+    "en": "Expert score"
+  },
+  "description": {
+    "fa": "امتیاز خبره (مدیریت دانش، SCRUM-961).",
+    "en": "Expert score (knowledge management, SCRUM-961)."
+  },
+  "payload": {
+    "titleField": "comment",
+    "fields": [
+      {
+        "name": "lessonId",
+        "type": "lookup",
+        "title": {
+          "fa": "درس‌آموخته",
+          "en": "Lesson learned"
+        },
+        "required": true,
+        "target": "km-lesson"
+      },
+      {
+        "name": "score",
+        "type": "number",
+        "title": {
+          "fa": "امتیاز (۰ تا ۱۰)",
+          "en": "Score (0-10)"
+        },
+        "required": true,
+        "min": 0,
+        "max": 10
+      },
+      {
+        "name": "comment",
+        "type": "text",
+        "title": {
+          "fa": "نظر",
+          "en": "Comment"
+        },
+        "maxLength": 500
+      }
+    ],
+    "permissions": {
+      "read": "Knowledge.Review",
+      "create": "Knowledge.Review",
+      "edit": "Knowledge.Review",
+      "delete": "Knowledge.Admin"
+    }
+  }
+}

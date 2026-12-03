@@ -1,0 +1,39 @@
+{
+  "kind": "data-source",
+  "key": "km-bank-review-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "بانک دانش به ترتیب بازنگری",
+    "en": "Knowledge bank by review date"
+  },
+  "description": {
+    "fa": "اقلام بانک دانش با نزدیک‌ترین تاریخ بازنگری در ابتدا.",
+    "en": "Bank items with the nearest review date first."
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "km-bank-item",
+      "fields": [
+        "code",
+        "title",
+        "titleFa",
+        "itemStatus",
+        "itemStatusFa",
+        "accessLevel",
+        "accessLevelFa",
+        "nextReviewDate",
+        "isActive"
+      ],
+      "search": [
+        "code",
+        "title"
+      ],
+      "sort": [
+        "nextReviewDate"
+      ]
+    }
+  }
+}

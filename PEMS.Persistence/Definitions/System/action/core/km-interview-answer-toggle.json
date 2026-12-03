@@ -1,0 +1,26 @@
+{
+  "kind": "action",
+  "key": "km-interview-answer-toggle",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "فعال یا غیرفعال کردن پاسخ مصاحبه",
+    "en": "Activate or deactivate interview answer"
+  },
+  "description": {
+    "fa": "فعال‌بودن یک ردیف را تغییر می‌دهد.",
+    "en": "Switches the active flag of a row."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.toggle",
+    "parameters": {
+      "recordType": "km-interview-answer"
+    },
+    "success": {
+      "fa": "وضعیت تغییر کرد.",
+      "en": "Status changed."
+    },
+    "redirect": "/p/km-interviews"
+  }
+}

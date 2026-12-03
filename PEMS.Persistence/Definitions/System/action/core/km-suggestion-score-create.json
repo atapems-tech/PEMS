@@ -1,0 +1,37 @@
+{
+  "kind": "action",
+  "key": "km-suggestion-score-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ثبت امتیاز پیشنهاد",
+    "en": "New suggestion score"
+  },
+  "description": {
+    "fa": "یک امتیاز پیشنهاد ثبت می‌کند.",
+    "en": "Creates a suggestion score."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.create",
+    "parameters": {
+      "recordType": "km-suggestion-score",
+      "map": {
+        "suggestionId": "suggestionId",
+        "criterionId": "criterionId",
+        "score": "score",
+        "comment": "comment"
+      },
+      "required": [
+        "suggestionId",
+        "criterionId",
+        "score"
+      ]
+    },
+    "success": {
+      "fa": "امتیاز پیشنهاد ثبت شد.",
+      "en": "Suggestion score saved."
+    },
+    "redirect": "/p/km-suggestions"
+  }
+}

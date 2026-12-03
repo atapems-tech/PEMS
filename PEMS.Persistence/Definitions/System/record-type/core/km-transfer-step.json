@@ -1,0 +1,113 @@
+{
+  "kind": "record-type",
+  "key": "km-transfer-step",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "گام انتقال",
+    "en": "Transfer step"
+  },
+  "description": {
+    "fa": "گام انتقال (مدیریت دانش، SCRUM-959).",
+    "en": "Transfer step (knowledge management, SCRUM-959)."
+  },
+  "payload": {
+    "titleField": "topic",
+    "fields": [
+      {
+        "name": "planId",
+        "type": "lookup",
+        "title": {
+          "fa": "برنامه‌ی انتقال",
+          "en": "Transfer plan"
+        },
+        "required": true,
+        "target": "km-transfer-plan"
+      },
+      {
+        "name": "topic",
+        "type": "text",
+        "title": {
+          "fa": "موضوع دانش",
+          "en": "Knowledge topic"
+        },
+        "maxLength": 200,
+        "required": true
+      },
+      {
+        "name": "method",
+        "type": "text",
+        "title": {
+          "fa": "روش",
+          "en": "Method"
+        },
+        "required": true,
+        "maxLength": 40
+      },
+      {
+        "name": "methodFa",
+        "type": "text",
+        "maxLength": 60,
+        "title": {
+          "fa": "روش (فارسی)",
+          "en": "Method (Persian)"
+        },
+        "compute": "values.method == 'Interview' ? 'مصاحبه‌ی ساخت‌یافته' : (values.method == 'Observation' ? 'مشاهده‌ی میدانی' : (values.method == 'Workshop' ? 'کارگاه' : (values.method == 'Shadowing' ? 'همراهی در کار' : (values.method == 'Mentoring' ? 'منتورینگ' : (values.method == 'AfterActionReview' ? 'بازبینی پس از اقدام' : (''))))))"
+      },
+      {
+        "name": "dueDate",
+        "type": "date",
+        "title": {
+          "fa": "سررسید",
+          "en": "Due date"
+        },
+        "required": true
+      },
+      {
+        "name": "learningCheck",
+        "type": "text",
+        "title": {
+          "fa": "سنجش یادگیری",
+          "en": "Learning check"
+        },
+        "maxLength": 40
+      },
+      {
+        "name": "learningCheckFa",
+        "type": "text",
+        "maxLength": 60,
+        "title": {
+          "fa": "سنجش یادگیری (فارسی)",
+          "en": "Learning check (Persian)"
+        },
+        "compute": "values.learningCheck == 'SupervisedTask' ? 'انجام کار زیر نظر' : (values.learningCheck == 'ExplainBack' ? 'بازگویی توسط فراگیر' : (values.learningCheck == 'PracticalTest' ? 'آزمون عملی' : ('')))"
+      },
+      {
+        "name": "progress",
+        "type": "number",
+        "title": {
+          "fa": "پیشرفت (درصد)",
+          "en": "Progress (%)"
+        },
+        "default": 0,
+        "min": 0,
+        "max": 100
+      },
+      {
+        "name": "evidenceNote",
+        "type": "text",
+        "title": {
+          "fa": "شواهد",
+          "en": "Evidence"
+        },
+        "maxLength": 300
+      }
+    ],
+    "permissions": {
+      "read": "Knowledge.View",
+      "create": "Knowledge.Edit",
+      "edit": "Knowledge.Edit",
+      "delete": "Knowledge.Admin"
+    }
+  }
+}

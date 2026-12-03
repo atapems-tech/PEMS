@@ -1,0 +1,66 @@
+{
+  "kind": "record-type",
+  "key": "km-category",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "دسته‌های دانش",
+    "en": "Knowledge categories"
+  },
+  "description": {
+    "fa": "فهرست مقادیر ماژول مدیریت دانش: دسته‌های دانش.",
+    "en": "Value list of the knowledge management module: knowledge categories."
+  },
+  "payload": {
+    "titleField": "title",
+    "fields": [
+      {
+        "name": "code",
+        "type": "text",
+        "title": {
+          "fa": "کد",
+          "en": "Code"
+        },
+        "maxLength": 30,
+        "required": true,
+        "unique": true
+      },
+      {
+        "name": "title",
+        "type": "text",
+        "title": {
+          "fa": "عنوان",
+          "en": "Title"
+        },
+        "maxLength": 200,
+        "required": true
+      },
+      {
+        "name": "titleFa",
+        "type": "text",
+        "title": {
+          "fa": "عنوان (فارسی)",
+          "en": "Title (Persian)"
+        },
+        "maxLength": 200,
+        "required": true
+      },
+      {
+        "name": "priority",
+        "type": "number",
+        "title": {
+          "fa": "اولویت (۱ بالاترین)",
+          "en": "Priority (1 highest)"
+        },
+        "min": 1,
+        "max": 3
+      }
+    ],
+    "permissions": {
+      "read": "Knowledge.View",
+      "create": "Knowledge.Admin",
+      "edit": "Knowledge.Admin",
+      "delete": "Knowledge.Admin"
+    }
+  }
+}

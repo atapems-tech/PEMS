@@ -1,0 +1,34 @@
+{
+  "kind": "data-source",
+  "key": "km-category-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ردیف‌های دسته‌های دانش",
+    "en": "Knowledge categories rows"
+  },
+  "description": {
+    "fa": "ردیف‌های جدول دسته‌های دانش.",
+    "en": "Grid rows of knowledge categories."
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "km-category",
+      "fields": [
+        "code",
+        "title",
+        "priority",
+        "isActive"
+      ],
+      "search": [
+        "code",
+        "title"
+      ],
+      "sort": [
+        "-code"
+      ]
+    }
+  }
+}

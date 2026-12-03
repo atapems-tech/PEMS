@@ -1,0 +1,79 @@
+{
+  "kind": "form",
+  "key": "km-rejection-reason-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ثبت دلایل رد پیشنهاد",
+    "en": "New suggestion rejection reasons"
+  },
+  "description": {
+    "fa": "فرم دلایل رد پیشنهاد.",
+    "en": "Form of suggestion rejection reasons."
+  },
+  "payload": {
+    "id": "km-rejection-reason-create",
+    "openIn": "dialog",
+    "title": {
+      "fa": "ثبت دلایل رد پیشنهاد",
+      "en": "New suggestion rejection reasons"
+    },
+    "submitLabel": {
+      "fa": "ذخیره",
+      "en": "Save"
+    },
+    "actionKey": "km-rejection-reason-create",
+    "columns": 2,
+    "warnOnLeave": true,
+    "fields": [
+      {
+        "name": "code",
+        "label": {
+          "fa": "کد",
+          "en": "Code"
+        },
+        "kind": "text",
+        "maxLength": 30,
+        "required": true,
+        "messages": {
+          "required": {
+            "fa": "این فیلد الزامی است.",
+            "en": "This field is required."
+          }
+        }
+      },
+      {
+        "name": "title",
+        "label": {
+          "fa": "عنوان",
+          "en": "Title"
+        },
+        "kind": "text",
+        "maxLength": 200,
+        "required": true,
+        "messages": {
+          "required": {
+            "fa": "این فیلد الزامی است.",
+            "en": "This field is required."
+          }
+        }
+      },
+      {
+        "name": "titleFa",
+        "label": {
+          "fa": "عنوان (فارسی)",
+          "en": "Title (Persian)"
+        },
+        "kind": "text",
+        "maxLength": 200,
+        "required": true,
+        "messages": {
+          "required": {
+            "fa": "این فیلد الزامی است.",
+            "en": "This field is required."
+          }
+        }
+      }
+    ]
+  }
+}

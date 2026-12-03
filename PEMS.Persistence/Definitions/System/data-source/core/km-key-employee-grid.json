@@ -1,0 +1,39 @@
+{
+  "kind": "data-source",
+  "key": "km-key-employee-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ردیف‌های کارمند کلیدی",
+    "en": "Key employee rows"
+  },
+  "description": {
+    "fa": "ردیف‌های جدول کارمند کلیدی.",
+    "en": "Grid rows of key employee."
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "km-key-employee",
+      "fields": [
+        "code",
+        "jobTitle",
+        "unit",
+        "exitYear",
+        "remainingYears",
+        "transferPriority",
+        "transferStatus",
+        "isActive"
+      ],
+      "search": [
+        "code",
+        "jobTitle",
+        "unit"
+      ],
+      "sort": [
+        "-code"
+      ]
+    }
+  }
+}

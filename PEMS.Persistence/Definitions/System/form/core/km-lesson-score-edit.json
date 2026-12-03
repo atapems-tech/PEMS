@@ -1,0 +1,73 @@
+{
+  "kind": "form",
+  "key": "km-lesson-score-edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ویرایش امتیاز خبره",
+    "en": "Edit expert score"
+  },
+  "description": {
+    "fa": "فرم امتیاز خبره.",
+    "en": "Form of expert score."
+  },
+  "payload": {
+    "id": "km-lesson-score-edit",
+    "openIn": "dialog",
+    "title": {
+      "fa": "ویرایش امتیاز خبره",
+      "en": "Edit expert score"
+    },
+    "submitLabel": {
+      "fa": "ذخیره",
+      "en": "Save"
+    },
+    "actionKey": "km-lesson-score-edit",
+    "columns": 2,
+    "warnOnLeave": true,
+    "fields": [
+      {
+        "name": "lessonId",
+        "label": {
+          "fa": "درس‌آموخته",
+          "en": "Lesson learned"
+        },
+        "kind": "select",
+        "optionsFrom": "km-lesson-options",
+        "required": true,
+        "messages": {
+          "required": {
+            "fa": "این فیلد الزامی است.",
+            "en": "This field is required."
+          }
+        }
+      },
+      {
+        "name": "score",
+        "label": {
+          "fa": "امتیاز (۰ تا ۱۰)",
+          "en": "Score (0-10)"
+        },
+        "kind": "number",
+        "min": 0,
+        "max": 10,
+        "required": true,
+        "messages": {
+          "required": {
+            "fa": "این فیلد الزامی است.",
+            "en": "This field is required."
+          }
+        }
+      },
+      {
+        "name": "comment",
+        "label": {
+          "fa": "نظر",
+          "en": "Comment"
+        },
+        "kind": "text",
+        "maxLength": 500
+      }
+    ]
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "kind": "reference-data",
+  "key": "km-rejection-reason",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "دلایل رد پیشنهاد",
+    "en": "Suggestion rejection reasons"
+  },
+  "description": {
+    "fa": "ردیف‌های پیش‌فرض دلایل رد پیشنهاد.",
+    "en": "Shipped rows of suggestion rejection reasons."
+  },
+  "payload": {
+    "list": "km-rejection-reason",
+    "recordType": "km-rejection-reason",
+    "owner": "platform",
+    "rows": [
+      {
+        "key": "duplicate",
+        "values": {
+          "code": "duplicate",
+          "title": "Duplicate or already in progress",
+          "titleFa": "تکراری یا در دست اجرا"
+        }
+      },
+      {
+        "key": "not-feasible",
+        "values": {
+          "code": "not-feasible",
+          "title": "Not feasible",
+          "titleFa": "غیرقابل‌اجرا"
+        }
+      },
+      {
+        "key": "no-economic-case",
+        "values": {
+          "code": "no-economic-case",
+          "title": "No economic justification",
+          "titleFa": "فاقد توجیه اقتصادی"
+        }
+      },
+      {
+        "key": "own-duty",
+        "values": {
+          "code": "own-duty",
+          "title": "Part of the author's own job",
+          "titleFa": "جزو وظیفه‌ی ارائه‌دهنده"
+        }
+      },
+      {
+        "key": "expired",
+        "values": {
+          "code": "expired",
+          "title": "More than three months after referral",
+          "titleFa": "بیش از سه ماه پس از ارجاع"
+        }
+      },
+      {
+        "key": "critique-only",
+        "values": {
+          "code": "critique-only",
+          "title": "Critique without a solution",
+          "titleFa": "صرفاً انتقادی بدون راه‌حل"
+        }
+      },
+      {
+        "key": "out-of-scope",
+        "values": {
+          "code": "out-of-scope",
+          "title": "Outside the organisation's field",
+          "titleFa": "خارج از حوزه‌ی کاری سازمان"
+        }
+      }
+    ]
+  }
+}

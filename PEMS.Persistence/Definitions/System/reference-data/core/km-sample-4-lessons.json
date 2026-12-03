@@ -1,0 +1,66 @@
+{
+  "kind": "reference-data",
+  "key": "km-sample-4-lessons",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "نمونه‌ی درس‌آموخته‌ها",
+    "en": "Sample lessons learned"
+  },
+  "description": {
+    "fa": "ردیف‌های نمایشی ساختگی.",
+    "en": "Synthetic demo rows."
+  },
+  "payload": {
+    "list": "km-sample-4-lessons",
+    "recordType": "km-lesson",
+    "owner": "application",
+    "sample": true,
+    "rows": [
+      {
+        "key": "LL-DEMO-01",
+        "values": {
+          "code": "LL-DEMO-01",
+          "subject": "Check spare seals before a planned stop",
+          "subjectFa": "بررسی آب‌بندهای یدکی پیش از توقف برنامه‌ریزی‌شده",
+          "experience": "During a sample planned stop the work waited two days for seals that were assumed to be in stock.",
+          "experienceFa": "در یک توقف برنامه‌ریزی‌شده‌ی نمونه، کار دو روز منتظر آب‌بندهایی ماند که گمان می‌شد در انبار است.",
+          "lesson": "Confirm critical spares physically one week before any planned stop.",
+          "lessonFa": "قطعات یدکی حیاتی را یک هفته پیش از هر توقف برنامه‌ریزی‌شده به‌صورت فیزیکی بررسی کنید.",
+          "kind": "Problem",
+          "kindFa": "مسئله",
+          "sourceKind": "Shutdown",
+          "sourceKindFa": "توقف برنامه‌ریزی‌شده",
+          "impact": 3,
+          "repeatability": 3,
+          "rank": 9,
+          "categoryId": "DK-02",
+          "unit": "Unit A",
+          "unitFa": "واحد الف"
+        }
+      },
+      {
+        "key": "LL-DEMO-02",
+        "values": {
+          "code": "LL-DEMO-02",
+          "subject": "Short daily handover note between shifts",
+          "subjectFa": "یادداشت کوتاه تحویل روزانه بین شیفت‌ها",
+          "experience": "A sample team used a five-line handover note and repeated questions between shifts dropped.",
+          "experienceFa": "یک تیم نمونه از یادداشت تحویل پنج‌خطی استفاده کرد و پرسش‌های تکراری بین شیفت‌ها کم شد.",
+          "lesson": "Use a fixed five-line handover template at every shift change.",
+          "lessonFa": "در هر تعویض شیفت از قالب ثابت پنج‌خطی تحویل استفاده کنید.",
+          "kind": "BestPractice",
+          "kindFa": "بهترین روش",
+          "sourceKind": "ProblemSolving",
+          "sourceKindFa": "حل مسئله",
+          "impact": 2,
+          "repeatability": 3,
+          "rank": 6,
+          "categoryId": "DK-01",
+          "unit": "Unit A",
+          "unitFa": "واحد الف"
+        }
+      }
+    ]
+  }
+}

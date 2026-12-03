@@ -1,0 +1,100 @@
+{
+  "kind": "action",
+  "key": "km-suggestion-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ثبت پیشنهاد یا انتقاد",
+    "en": "New suggestion or critique"
+  },
+  "description": {
+    "fa": "یک پیشنهاد یا انتقاد ثبت می‌کند.",
+    "en": "Creates a suggestion or critique."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "action.steps",
+    "parameters": {
+      "steps": [
+        {
+          "handler": "record.create",
+          "as": "row",
+          "parameters": {
+            "recordType": "km-suggestion",
+            "map": {
+              "code": "code",
+              "kind": "kind",
+              "channel": "channel",
+              "anonymous": "anonymous",
+              "externalName": "externalName",
+              "unit": "unit",
+              "unitFa": "unitFa",
+              "title": "title",
+              "titleFa": "titleFa",
+              "currentSituation": "currentSituation",
+              "currentSituationFa": "currentSituationFa",
+              "proposal": "proposal",
+              "proposalFa": "proposalFa",
+              "expectedBenefit": "expectedBenefit",
+              "quantitative": "quantitative",
+              "costBefore": "costBefore",
+              "costAfter": "costAfter",
+              "yearlyQuantity": "yearlyQuantity",
+              "otherSaving": "otherSaving",
+              "runningCost": "runningCost",
+              "investment": "investment",
+              "confidence": "confidence",
+              "decision": "decision",
+              "rejectionReasonId": "rejectionReasonId",
+              "implementer": "implementer",
+              "followUpMember": "followUpMember",
+              "dueDate": "dueDate",
+              "realSaving": "realSaving",
+              "sentToHrOn": "sentToHrOn",
+              "hrAnswer": "hrAnswer"
+            },
+            "required": [
+              "kind",
+              "channel",
+              "unit",
+              "unitFa",
+              "title",
+              "titleFa",
+              "currentSituation",
+              "currentSituationFa",
+              "proposal",
+              "proposalFa"
+            ],
+            "unique": [
+              {
+                "fields": [
+                  "code"
+                ],
+                "message": {
+                  "fa": "این کد قبلاً ثبت شده است.",
+                  "en": "This code already exists."
+                },
+                "ignoreEmpty": true
+              }
+            ]
+          }
+        },
+        {
+          "handler": "workflow.start",
+          "values": {
+            "recordId": "step:row.id"
+          },
+          "parameters": {
+            "workflow": "km-suggestion",
+            "recordType": "km-suggestion"
+          }
+        }
+      ]
+    },
+    "success": {
+      "fa": "پیشنهاد یا انتقاد ثبت شد.",
+      "en": "Suggestion or critique saved."
+    },
+    "redirect": "/p/km-suggestions"
+  }
+}

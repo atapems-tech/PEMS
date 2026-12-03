@@ -1,0 +1,101 @@
+{
+  "kind": "page",
+  "key": "km-exit-check-list",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "بندهای چک‌لیست خروج",
+    "en": "Exit checklist items"
+  },
+  "description": {
+    "fa": "بندهای چک‌لیست خروج (مدیریت دانش).",
+    "en": "Exit checklist items (knowledge management)."
+  },
+  "payload": {
+    "layout": "list-page",
+    "route": "km-exit-check-list",
+    "template": "entity-list",
+    "args": {
+      "id": "km-exit-check-list",
+      "url": "/d/km-exit-check-grid",
+      "idField": "id",
+      "viewsKey": "km-exit-check-list",
+      "columns": [
+        {
+          "key": "code",
+          "header": {
+            "fa": "کد",
+            "en": "Code"
+          },
+          "width": 150
+        },
+        {
+          "key": "title",
+          "header": {
+            "fa": "عنوان",
+            "en": "Title"
+          },
+          "width": 220
+        },
+        {
+          "key": "displayOrder",
+          "header": {
+            "fa": "ترتیب",
+            "en": "Order"
+          },
+          "width": 120,
+          "type": "number"
+        },
+        {
+          "key": "isActive",
+          "header": {
+            "fa": "فعال",
+            "en": "Active"
+          },
+          "width": 90,
+          "type": "bool"
+        },
+        {
+          "key": "_actions",
+          "header": {
+            "fa": "عملیات",
+            "en": "Actions"
+          },
+          "type": "actions",
+          "width": 260,
+          "sortable": false,
+          "filterable": false,
+          "actions": [
+            {
+              "key": "edit",
+              "label": {
+                "fa": "ویرایش",
+                "en": "Edit"
+              },
+              "url": "/f/km-exit-check-edit/{id}",
+              "method": "get"
+            },
+            {
+              "key": "toggle",
+              "label": {
+                "fa": "فعال / غیرفعال",
+                "en": "Activate / deactivate"
+              },
+              "url": "/a/km-exit-check-toggle",
+              "method": "post",
+              "confirm": {
+                "fa": "وضعیت تغییر کند؟",
+                "en": "Change the status?"
+              }
+            }
+          ]
+        }
+      ],
+      "newUrl": "/f/km-exit-check-create",
+      "newLabel": {
+        "fa": "جدید",
+        "en": "New"
+      }
+    }
+  }
+}

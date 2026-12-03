@@ -1,0 +1,90 @@
+{
+  "kind": "page",
+  "key": "km-bank-review",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "بازنگری بانک دانش",
+    "en": "Knowledge bank review"
+  },
+  "description": {
+    "fa": "اقلام بانک دانش به ترتیب تاریخ بازنگری بعدی.",
+    "en": "Bank items ordered by their next review date."
+  },
+  "payload": {
+    "layout": "list-page",
+    "route": "km-bank-review",
+    "template": "entity-list",
+    "args": {
+      "id": "km-bank-review",
+      "url": "/d/km-bank-review-grid",
+      "idField": "id",
+      "viewsKey": "km-bank-review",
+      "columns": [
+        {
+          "key": "code",
+          "header": {
+            "fa": "کد",
+            "en": "Code"
+          },
+          "width": 120
+        },
+        {
+          "key": "title",
+          "header": {
+            "fa": "عنوان",
+            "en": "Title"
+          },
+          "width": 320
+        },
+        {
+          "key": "itemStatus",
+          "header": {
+            "fa": "وضعیت",
+            "en": "Status"
+          },
+          "width": 140
+        },
+        {
+          "key": "accessLevel",
+          "header": {
+            "fa": "سطح دسترسی",
+            "en": "Access level"
+          },
+          "width": 140
+        },
+        {
+          "key": "nextReviewDate",
+          "header": {
+            "fa": "بازنگری بعدی",
+            "en": "Next review"
+          },
+          "width": 140,
+          "type": "date"
+        },
+        {
+          "key": "_actions",
+          "header": {
+            "fa": "عملیات",
+            "en": "Actions"
+          },
+          "type": "actions",
+          "width": 160,
+          "sortable": false,
+          "filterable": false,
+          "actions": [
+            {
+              "key": "edit",
+              "label": {
+                "fa": "ویرایش",
+                "en": "Edit"
+              },
+              "url": "/f/km-bank-item-edit/{id}",
+              "method": "get"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

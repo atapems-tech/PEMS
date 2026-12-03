@@ -1,0 +1,58 @@
+{
+  "kind": "action",
+  "key": "km-key-employee-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ثبت کارمند کلیدی",
+    "en": "New key employee"
+  },
+  "description": {
+    "fa": "یک کارمند کلیدی ثبت می‌کند.",
+    "en": "Creates a key employee."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.create",
+    "parameters": {
+      "recordType": "km-key-employee",
+      "map": {
+        "code": "code",
+        "person": "person",
+        "jobTitle": "jobTitle",
+        "jobTitleFa": "jobTitleFa",
+        "unit": "unit",
+        "unitFa": "unitFa",
+        "exitYear": "exitYear",
+        "successor": "successor",
+        "transferStatus": "transferStatus"
+      },
+      "required": [
+        "person",
+        "jobTitle",
+        "jobTitleFa",
+        "unit",
+        "unitFa",
+        "exitYear",
+        "transferStatus"
+      ],
+      "unique": [
+        {
+          "fields": [
+            "code"
+          ],
+          "message": {
+            "fa": "این کد قبلاً ثبت شده است.",
+            "en": "This code already exists."
+          },
+          "ignoreEmpty": true
+        }
+      ]
+    },
+    "success": {
+      "fa": "کارمند کلیدی ثبت شد.",
+      "en": "Key employee saved."
+    },
+    "redirect": "/p/km-key-employees"
+  }
+}

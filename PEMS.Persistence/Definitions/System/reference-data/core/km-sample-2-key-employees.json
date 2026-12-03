@@ -1,0 +1,39 @@
+{
+  "kind": "reference-data",
+  "key": "km-sample-2-key-employees",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "نمونه‌ی کارکنان کلیدی",
+    "en": "Sample key employees"
+  },
+  "description": {
+    "fa": "ردیف‌های نمایشی ساختگی.",
+    "en": "Synthetic demo rows."
+  },
+  "payload": {
+    "list": "km-sample-2-key-employees",
+    "recordType": "km-key-employee",
+    "owner": "application",
+    "sample": true,
+    "rows": [
+      {
+        "key": "KE-DEMO-01",
+        "values": {
+          "code": "KE-DEMO-01",
+          "person": "demo.keyemployee",
+          "jobTitle": "Senior shift supervisor (sample)",
+          "jobTitleFa": "سرپرست ارشد شیفت (نمونه)",
+          "unit": "Unit A",
+          "unitFa": "واحد الف",
+          "exitYear": 1406,
+          "remainingYears": 1,
+          "transferPriority": 1,
+          "successor": "demo.successor",
+          "transferStatus": "InProgress",
+          "transferStatusFa": "در جریان"
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,174 @@
+{
+  "kind": "page",
+  "key": "km-bank",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "بانک دانش",
+    "en": "Knowledge bank"
+  },
+  "description": {
+    "fa": "بانک دانش (مدیریت دانش).",
+    "en": "Knowledge bank (knowledge management)."
+  },
+  "payload": {
+    "layout": "list-page",
+    "route": "km-bank",
+    "template": "entity-list",
+    "args": {
+      "id": "km-bank",
+      "url": "/d/km-bank-item-grid",
+      "idField": "id",
+      "viewsKey": "km-bank",
+      "columns": [
+        {
+          "key": "code",
+          "header": {
+            "fa": "کد",
+            "en": "Code"
+          },
+          "width": 150
+        },
+        {
+          "key": "title",
+          "header": {
+            "fa": "عنوان",
+            "en": "Title"
+          },
+          "width": 220
+        },
+        {
+          "key": "categoryLabel",
+          "header": {
+            "fa": "دسته‌ی دانش",
+            "en": "Knowledge category"
+          },
+          "width": 200
+        },
+        {
+          "key": "itemKind",
+          "header": {
+            "fa": "نوع",
+            "en": "Kind"
+          },
+          "width": 150
+        },
+        {
+          "key": "unit",
+          "header": {
+            "fa": "واحد",
+            "en": "Unit"
+          },
+          "width": 150
+        },
+        {
+          "key": "itemDate",
+          "header": {
+            "fa": "تاریخ",
+            "en": "Date"
+          },
+          "width": 130,
+          "type": "date"
+        },
+        {
+          "key": "itemVersion",
+          "header": {
+            "fa": "ویرایش",
+            "en": "Version"
+          },
+          "width": 150
+        },
+        {
+          "key": "accessLevel",
+          "header": {
+            "fa": "سطح دسترسی",
+            "en": "Access level"
+          },
+          "width": 150
+        },
+        {
+          "key": "origin",
+          "header": {
+            "fa": "منشأ (کد درس‌آموخته، مصاحبه یا پیشنهاد)",
+            "en": "Origin (lesson, interview or suggestion code)"
+          },
+          "width": 150
+        },
+        {
+          "key": "keywords",
+          "header": {
+            "fa": "کلیدواژه‌ها",
+            "en": "Keywords"
+          },
+          "width": 150
+        },
+        {
+          "key": "nextReviewDate",
+          "header": {
+            "fa": "بازنگری بعدی",
+            "en": "Next review"
+          },
+          "width": 130,
+          "type": "date"
+        },
+        {
+          "key": "itemStatus",
+          "header": {
+            "fa": "وضعیت",
+            "en": "Status"
+          },
+          "width": 150
+        },
+        {
+          "key": "isActive",
+          "header": {
+            "fa": "فعال",
+            "en": "Active"
+          },
+          "width": 90,
+          "type": "bool"
+        },
+        {
+          "key": "_actions",
+          "header": {
+            "fa": "عملیات",
+            "en": "Actions"
+          },
+          "type": "actions",
+          "width": 260,
+          "sortable": false,
+          "filterable": false,
+          "actions": [
+            {
+              "key": "edit",
+              "label": {
+                "fa": "ویرایش",
+                "en": "Edit"
+              },
+              "url": "/f/km-bank-item-edit/{id}",
+              "method": "get"
+            },
+            {
+              "key": "toggle",
+              "label": {
+                "fa": "فعال / غیرفعال",
+                "en": "Activate / deactivate"
+              },
+              "url": "/a/km-bank-item-toggle",
+              "method": "post",
+              "confirm": {
+                "fa": "وضعیت تغییر کند؟",
+                "en": "Change the status?"
+              }
+            }
+          ]
+        }
+      ],
+      "newUrl": "/f/km-bank-item-create",
+      "newLabel": {
+        "fa": "جدید",
+        "en": "New"
+      }
+    }
+  }
+}

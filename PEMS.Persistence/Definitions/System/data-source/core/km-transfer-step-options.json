@@ -1,0 +1,22 @@
+{
+  "kind": "data-source",
+  "key": "km-transfer-step-options",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "گزینه‌ها: km-transfer-step",
+    "en": "Options: km-transfer-step"
+  },
+  "description": {
+    "fa": "گزینه‌های انتخاب یک فیلد ارجاعی.",
+    "en": "Select options of a lookup field."
+  },
+  "payload": {
+    "kind": "provider",
+    "provider": "record-options",
+    "parameters": {
+      "recordType": "km-transfer-step",
+      "label": "topic"
+    }
+  }
+}

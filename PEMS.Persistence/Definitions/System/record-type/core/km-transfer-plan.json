@@ -1,0 +1,84 @@
+{
+  "kind": "record-type",
+  "key": "km-transfer-plan",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "برنامه‌ی انتقال دانش",
+    "en": "Knowledge transfer plan"
+  },
+  "description": {
+    "fa": "برنامه‌ی انتقال دانش (مدیریت دانش، SCRUM-959).",
+    "en": "Knowledge transfer plan (knowledge management, SCRUM-959)."
+  },
+  "payload": {
+    "titleField": "code",
+    "fields": [
+      {
+        "name": "code",
+        "type": "text",
+        "title": {
+          "fa": "کد",
+          "en": "Code"
+        },
+        "maxLength": 30,
+        "unique": true,
+        "numbering": "KT-{seq:3}"
+      },
+      {
+        "name": "keyEmployeeId",
+        "type": "lookup",
+        "title": {
+          "fa": "کارمند کلیدی",
+          "en": "Key employee"
+        },
+        "required": true,
+        "target": "km-key-employee"
+      },
+      {
+        "name": "successor",
+        "type": "user",
+        "title": {
+          "fa": "جانشین (نام کاربری)",
+          "en": "Successor (user name)"
+        },
+        "required": true
+      },
+      {
+        "name": "startDate",
+        "type": "date",
+        "title": {
+          "fa": "تاریخ شروع",
+          "en": "Start date"
+        },
+        "required": true
+      },
+      {
+        "name": "planStatus",
+        "type": "text",
+        "title": {
+          "fa": "وضعیت برنامه",
+          "en": "Plan status"
+        },
+        "required": true,
+        "maxLength": 40
+      },
+      {
+        "name": "planStatusFa",
+        "type": "text",
+        "maxLength": 60,
+        "title": {
+          "fa": "وضعیت برنامه (فارسی)",
+          "en": "Plan status (Persian)"
+        },
+        "compute": "values.planStatus == 'NotStarted' ? 'شروع‌نشده' : (values.planStatus == 'InProgress' ? 'در جریان' : (values.planStatus == 'Completed' ? 'تکمیل‌شده' : ('')))"
+      }
+    ],
+    "permissions": {
+      "read": "Knowledge.View",
+      "create": "Knowledge.Edit",
+      "edit": "Knowledge.Edit",
+      "delete": "Knowledge.Admin"
+    }
+  }
+}

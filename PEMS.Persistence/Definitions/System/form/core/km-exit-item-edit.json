@@ -1,0 +1,88 @@
+{
+  "kind": "form",
+  "key": "km-exit-item-edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ویرایش بند چک‌لیست خروج",
+    "en": "Edit exit checklist item"
+  },
+  "description": {
+    "fa": "فرم بند چک‌لیست خروج.",
+    "en": "Form of exit checklist item."
+  },
+  "payload": {
+    "id": "km-exit-item-edit",
+    "openIn": "dialog",
+    "title": {
+      "fa": "ویرایش بند چک‌لیست خروج",
+      "en": "Edit exit checklist item"
+    },
+    "submitLabel": {
+      "fa": "ذخیره",
+      "en": "Save"
+    },
+    "actionKey": "km-exit-item-edit",
+    "columns": 2,
+    "warnOnLeave": true,
+    "fields": [
+      {
+        "name": "keyEmployeeId",
+        "label": {
+          "fa": "کارمند کلیدی",
+          "en": "Key employee"
+        },
+        "kind": "select",
+        "optionsFrom": "km-key-employee-options",
+        "required": true,
+        "messages": {
+          "required": {
+            "fa": "این فیلد الزامی است.",
+            "en": "This field is required."
+          }
+        }
+      },
+      {
+        "name": "checkId",
+        "label": {
+          "fa": "بند چک‌لیست",
+          "en": "Checklist item"
+        },
+        "kind": "select",
+        "optionsFrom": "km-exit-check-options",
+        "required": true,
+        "messages": {
+          "required": {
+            "fa": "این فیلد الزامی است.",
+            "en": "This field is required."
+          }
+        }
+      },
+      {
+        "name": "done",
+        "label": {
+          "fa": "انجام شد",
+          "en": "Done"
+        },
+        "kind": "switch"
+      },
+      {
+        "name": "confirmedBy",
+        "label": {
+          "fa": "تأییدکننده (نام کاربری)",
+          "en": "Confirmed by (user name)"
+        },
+        "kind": "text",
+        "maxLength": 256
+      },
+      {
+        "name": "confirmedOn",
+        "label": {
+          "fa": "تاریخ تأیید",
+          "en": "Confirmed on"
+        },
+        "kind": "date"
+      }
+    ]
+  }
+}

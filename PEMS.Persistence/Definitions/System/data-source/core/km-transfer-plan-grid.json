@@ -1,0 +1,42 @@
+{
+  "kind": "data-source",
+  "key": "km-transfer-plan-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ردیف‌های برنامه‌ی انتقال دانش",
+    "en": "Knowledge transfer plan rows"
+  },
+  "description": {
+    "fa": "ردیف‌های جدول برنامه‌ی انتقال دانش.",
+    "en": "Grid rows of knowledge transfer plan."
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "km-transfer-plan",
+      "fields": [
+        "code",
+        "keyEmployeeId",
+        "successor",
+        "startDate",
+        "planStatus",
+        "isActive"
+      ],
+      "search": [
+        "code"
+      ],
+      "sort": [
+        "-code"
+      ],
+      "lookups": [
+        {
+          "name": "keyEmployeeLabel",
+          "field": "keyEmployeeId",
+          "label": "code"
+        }
+      ]
+    }
+  }
+}

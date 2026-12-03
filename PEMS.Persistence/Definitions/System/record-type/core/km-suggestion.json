@@ -1,0 +1,421 @@
+{
+  "kind": "record-type",
+  "key": "km-suggestion",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "پیشنهاد یا انتقاد",
+    "en": "Suggestion or critique"
+  },
+  "description": {
+    "fa": "پیشنهاد یا انتقاد (مدیریت دانش، SCRUM-966).",
+    "en": "Suggestion or critique (knowledge management, SCRUM-966)."
+  },
+  "payload": {
+    "titleField": "title",
+    "fields": [
+      {
+        "name": "code",
+        "type": "text",
+        "title": {
+          "fa": "کد",
+          "en": "Code"
+        },
+        "maxLength": 30,
+        "unique": true,
+        "numbering": "SG-{jyyyy}-{seq:4}"
+      },
+      {
+        "name": "kind",
+        "type": "text",
+        "title": {
+          "fa": "نوع",
+          "en": "Kind"
+        },
+        "required": true,
+        "maxLength": 40
+      },
+      {
+        "name": "kindFa",
+        "type": "text",
+        "maxLength": 60,
+        "title": {
+          "fa": "نوع (فارسی)",
+          "en": "Kind (Persian)"
+        },
+        "compute": "values.kind == 'Suggestion' ? 'پیشنهاد' : (values.kind == 'Critique' ? 'انتقاد' : (''))"
+      },
+      {
+        "name": "channel",
+        "type": "text",
+        "title": {
+          "fa": "مجرا",
+          "en": "Channel"
+        },
+        "required": true,
+        "maxLength": 40
+      },
+      {
+        "name": "channelFa",
+        "type": "text",
+        "maxLength": 60,
+        "title": {
+          "fa": "مجرا (فارسی)",
+          "en": "Channel (Persian)"
+        },
+        "compute": "values.channel == 'Electronic' ? 'سامانه' : (values.channel == 'Box' ? 'صندوق' : (values.channel == 'Booklet' ? 'دفترچه' : (values.channel == 'VisitorForm' ? 'فرم بازدیدکننده' : (''))))"
+      },
+      {
+        "name": "anonymous",
+        "type": "bool",
+        "title": {
+          "fa": "بی‌نام",
+          "en": "Anonymous"
+        }
+      },
+      {
+        "name": "externalName",
+        "type": "text",
+        "title": {
+          "fa": "نام ارائه‌دهنده‌ی بیرونی",
+          "en": "External submitter name"
+        },
+        "maxLength": 150
+      },
+      {
+        "name": "unit",
+        "type": "text",
+        "title": {
+          "fa": "واحد",
+          "en": "Unit"
+        },
+        "maxLength": 120,
+        "required": true
+      },
+      {
+        "name": "unitFa",
+        "type": "text",
+        "title": {
+          "fa": "واحد (فارسی)",
+          "en": "Unit (Persian)"
+        },
+        "maxLength": 120,
+        "required": true
+      },
+      {
+        "name": "title",
+        "type": "text",
+        "title": {
+          "fa": "عنوان",
+          "en": "Title"
+        },
+        "maxLength": 200,
+        "required": true
+      },
+      {
+        "name": "titleFa",
+        "type": "text",
+        "title": {
+          "fa": "عنوان (فارسی)",
+          "en": "Title (Persian)"
+        },
+        "maxLength": 200,
+        "required": true
+      },
+      {
+        "name": "currentSituation",
+        "type": "text",
+        "title": {
+          "fa": "وضع موجود",
+          "en": "Current situation"
+        },
+        "multiline": true,
+        "required": true
+      },
+      {
+        "name": "currentSituationFa",
+        "type": "text",
+        "title": {
+          "fa": "وضع موجود (فارسی)",
+          "en": "Current situation (Persian)"
+        },
+        "multiline": true,
+        "required": true
+      },
+      {
+        "name": "proposal",
+        "type": "text",
+        "title": {
+          "fa": "پیشنهاد",
+          "en": "Proposal"
+        },
+        "multiline": true,
+        "required": true
+      },
+      {
+        "name": "proposalFa",
+        "type": "text",
+        "title": {
+          "fa": "پیشنهاد (فارسی)",
+          "en": "Proposal (Persian)"
+        },
+        "multiline": true,
+        "required": true
+      },
+      {
+        "name": "expectedBenefit",
+        "type": "text",
+        "title": {
+          "fa": "مزایای مورد انتظار",
+          "en": "Expected benefit"
+        },
+        "multiline": true
+      },
+      {
+        "name": "quantitative",
+        "type": "bool",
+        "title": {
+          "fa": "صرفه قابل سنجش است",
+          "en": "Saving can be measured"
+        }
+      },
+      {
+        "name": "costBefore",
+        "type": "decimal",
+        "title": {
+          "fa": "هزینه‌ی واحد پیش از اجرا (A)",
+          "en": "Unit cost before (A)"
+        },
+        "precision": 18,
+        "scale": 2,
+        "min": 0
+      },
+      {
+        "name": "costAfter",
+        "type": "decimal",
+        "title": {
+          "fa": "هزینه‌ی واحد پس از اجرا (B)",
+          "en": "Unit cost after (B)"
+        },
+        "precision": 18,
+        "scale": 2,
+        "min": 0
+      },
+      {
+        "name": "yearlyQuantity",
+        "type": "decimal",
+        "title": {
+          "fa": "مقدار سالانه (Q)",
+          "en": "Yearly quantity (Q)"
+        },
+        "precision": 18,
+        "scale": 2,
+        "min": 0
+      },
+      {
+        "name": "otherSaving",
+        "type": "decimal",
+        "title": {
+          "fa": "صرفه‌ی سالانه‌ی دیگر (R)",
+          "en": "Other yearly saving (R)"
+        },
+        "precision": 18,
+        "scale": 2,
+        "min": 0
+      },
+      {
+        "name": "runningCost",
+        "type": "decimal",
+        "title": {
+          "fa": "هزینه‌ی جاری سالانه (C)",
+          "en": "Yearly running cost (C)"
+        },
+        "precision": 18,
+        "scale": 2,
+        "min": 0
+      },
+      {
+        "name": "investment",
+        "type": "decimal",
+        "title": {
+          "fa": "سرمایه‌گذاری یک‌باره (I)",
+          "en": "One-off investment (I)"
+        },
+        "precision": 18,
+        "scale": 2,
+        "min": 0
+      },
+      {
+        "name": "confidence",
+        "type": "decimal",
+        "title": {
+          "fa": "ضریب اطمینان",
+          "en": "Confidence factor"
+        },
+        "precision": 4,
+        "scale": 2,
+        "min": 0,
+        "max": 1
+      },
+      {
+        "name": "grossSaving",
+        "type": "decimal",
+        "title": {
+          "fa": "صرفه‌ی ناخالص سالانه",
+          "en": "Gross yearly saving"
+        },
+        "precision": 18,
+        "scale": 2,
+        "compute": "(coalesce(values.costBefore, 0) - coalesce(values.costAfter, 0)) * coalesce(values.yearlyQuantity, 0) + coalesce(values.otherSaving, 0)"
+      },
+      {
+        "name": "netSaving",
+        "type": "decimal",
+        "title": {
+          "fa": "صرفه‌ی خالص سالانه",
+          "en": "Net yearly saving"
+        },
+        "precision": 18,
+        "scale": 2,
+        "compute": "values.grossSaving - coalesce(values.runningCost, 0)"
+      },
+      {
+        "name": "adjustedSaving",
+        "type": "decimal",
+        "title": {
+          "fa": "صرفه‌ی سالانه‌ی تعدیل‌شده",
+          "en": "Adjusted yearly saving"
+        },
+        "precision": 18,
+        "scale": 2,
+        "compute": "round(values.netSaving * coalesce(values.confidence, 1), 2)"
+      },
+      {
+        "name": "paybackMonths",
+        "type": "decimal",
+        "title": {
+          "fa": "دوره‌ی بازگشت (ماه)",
+          "en": "Payback (months)"
+        },
+        "precision": 10,
+        "scale": 1,
+        "compute": "values.adjustedSaving > 0 ? round(coalesce(values.investment, 0) / (values.adjustedSaving / 12), 1) : 0"
+      },
+      {
+        "name": "horizonSaving",
+        "type": "decimal",
+        "title": {
+          "fa": "صرفه‌ی سه‌ساله",
+          "en": "Saving over 3 years"
+        },
+        "precision": 18,
+        "scale": 2,
+        "compute": "values.adjustedSaving * 3 - coalesce(values.investment, 0)"
+      },
+      {
+        "name": "savingScore",
+        "type": "number",
+        "title": {
+          "fa": "امتیاز صرفه (SC-1)",
+          "en": "Saving score (SC-1)"
+        },
+        "compute": "values.adjustedSaving >= 50000 ? 32 : (values.adjustedSaving >= 20000 ? 24 : (values.adjustedSaving >= 5000 ? 16 : (values.adjustedSaving >= 1000 ? 8 : 0)))"
+      },
+      {
+        "name": "decision",
+        "type": "text",
+        "title": {
+          "fa": "تصمیم",
+          "en": "Decision"
+        },
+        "maxLength": 40
+      },
+      {
+        "name": "decisionFa",
+        "type": "text",
+        "maxLength": 60,
+        "title": {
+          "fa": "تصمیم (فارسی)",
+          "en": "Decision (Persian)"
+        },
+        "compute": "values.decision == 'Accepted' ? 'پذیرفته' : (values.decision == 'Rejected' ? 'مردود' : (values.decision == 'NeedsExpertReview' ? 'نیازمند کارشناسی' : ('')))"
+      },
+      {
+        "name": "rejectionReasonId",
+        "type": "lookup",
+        "title": {
+          "fa": "دلیل رد",
+          "en": "Rejection reason"
+        },
+        "target": "km-rejection-reason"
+      },
+      {
+        "name": "implementer",
+        "type": "user",
+        "title": {
+          "fa": "مجری (نام کاربری)",
+          "en": "Implementer (user name)"
+        }
+      },
+      {
+        "name": "followUpMember",
+        "type": "user",
+        "title": {
+          "fa": "عضو پیگیری (نام کاربری)",
+          "en": "Follow-up member (user name)"
+        }
+      },
+      {
+        "name": "dueDate",
+        "type": "date",
+        "title": {
+          "fa": "سررسید اجرا",
+          "en": "Implementation due"
+        }
+      },
+      {
+        "name": "realSaving",
+        "type": "decimal",
+        "title": {
+          "fa": "صرفه‌ی واقعی سالانه (پس از ۳ ماه)",
+          "en": "Real yearly saving (after 3 months)"
+        },
+        "precision": 18,
+        "scale": 2,
+        "min": 0
+      },
+      {
+        "name": "sentToHrOn",
+        "type": "date",
+        "title": {
+          "fa": "تاریخ ارسال به منابع انسانی",
+          "en": "Sent to HR on"
+        }
+      },
+      {
+        "name": "hrAnswer",
+        "type": "text",
+        "title": {
+          "fa": "پاسخ منابع انسانی (پاداش)",
+          "en": "HR answer (reward)"
+        },
+        "multiline": true
+      },
+      {
+        "name": "status",
+        "type": "status",
+        "title": {
+          "fa": "وضعیت",
+          "en": "Status"
+        },
+        "workflow": "km-suggestion"
+      }
+    ],
+    "permissions": {
+      "read": "Knowledge.SuggestionView",
+      "create": "Knowledge.SuggestionCreate",
+      "edit": "Knowledge.SuggestionReview",
+      "delete": "Knowledge.Admin"
+    }
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "kind": "action",
+  "key": "km-transfer-step-edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ویرایش گام انتقال",
+    "en": "Edit transfer step"
+  },
+  "description": {
+    "fa": "گام انتقال را ذخیره می‌کند.",
+    "en": "Saves a transfer step."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.update",
+    "parameters": {
+      "recordType": "km-transfer-step",
+      "map": {
+        "planId": "planId",
+        "topic": "topic",
+        "method": "method",
+        "dueDate": "dueDate",
+        "learningCheck": "learningCheck",
+        "progress": "progress",
+        "evidenceNote": "evidenceNote"
+      },
+      "required": [
+        "planId",
+        "topic",
+        "method",
+        "dueDate"
+      ]
+    },
+    "success": {
+      "fa": "گام انتقال ذخیره شد.",
+      "en": "Transfer step saved."
+    },
+    "redirect": "/p/km-transfer-plans"
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "kind": "help-article",
+  "key": "km-ref-04",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "بانک دانش، تسهیم و به‌کارگیری دانش (دستورالعمل مرجع)",
+    "en": "Knowledge bank, sharing and use of knowledge (reference instruction)"
+  },
+  "description": {
+    "fa": "ساختار، نمایه، سطح دسترسی، انتشار، بازنگری سالانه و بایگانی اقلام دانش؛ جلسات و کارگاه‌های اشتراک؛ آشناسازی؛ به‌کارگیری بانک در آغاز پروژه‌ها؛ سنجش استفاده.",
+    "en": "Structure, indexing, access levels, publication, yearly review and archiving of knowledge items; sharing sessions and workshops; onboarding; using the bank at the start of projects; measuring use."
+  },
+  "payload": {
+    "code": "REF-KM-04",
+    "category": "process-references",
+    "categoryTitle": {
+      "fa": "مراجع فرآیندها",
+      "en": "Process references"
+    },
+    "categoryIcon": "bi-journal-text",
+    "type": "Workflow",
+    "helpKey": "process.knowledge-management.knowledge-bank",
+    "order": 5,
+    "roles": [
+      "Knowledge.Specialist",
+      "Knowledge.UnitManager",
+      "Knowledge.Contributor"
+    ],
+    "title": {
+      "fa": "بانک دانش، تسهیم و به‌کارگیری دانش (دستورالعمل مرجع)",
+      "en": "Knowledge bank, sharing and use of knowledge (reference instruction)"
+    },
+    "summary": {
+      "fa": "ساختار، نمایه، سطح دسترسی، انتشار، بازنگری سالانه و بایگانی اقلام دانش؛ جلسات و کارگاه‌های اشتراک؛ آشناسازی؛ به‌کارگیری بانک در آغاز پروژه‌ها؛ سنجش استفاده.",
+      "en": "Structure, indexing, access levels, publication, yearly review and archiving of knowledge items; sharing sessions and workshops; onboarding; using the bank at the start of projects; measuring use."
+    },
+    "body": {
+      "fa": "<h3>ساختار</h3><p>بانک بر پایه‌ی دسته‌های دانش سازمان‌دهی می‌شود. هر قلم با ابرداده‌اش نمایه می‌شود و محتوای آن در انباره‌ی اسناد سازمان با نام «کد قلم + عنوان کوتاه» نگهداری می‌شود.</p><h3>ابرداده</h3><p>کد، عنوان، دسته، نوع (درس‌آموخته، مصاحبه، گزارش بازدید، مطالعه، ارائه، مرجع بیرونی)، واحد مالک، تاریخ، نسخه، سطح دسترسی، محل نگهداری و موعد بازنگری بعدی.</p><h3>سطح دسترسی</h3><table><tr><th>سطح</th><th>معنا</th><th>نمونه</th></tr><tr><td>عمومی</td><td>همه‌ی کارکنان</td><td>درس‌آموخته‌های عمومی، گزارش بازدیدها</td></tr><tr><td>داخلی</td><td>همه‌ی واحدها؛ بیرون منتشر نمی‌شود</td><td>بیشتر اقلام</td></tr><tr><td>محرمانه</td><td>فقط واحدهای مرتبط با تأیید مالک دانش و حراست</td><td>جزئیات حساس فرمولاسیون، بومی‌سازی یا تأمین</td></tr></table><h3>انتشار</h3><p>قلم پس از تأیید ارزیابی و تأیید فنی مالک دانش با سطح دسترسی تعیین‌شده منتشر می‌شود. محتوایی که باید سند کنترل‌شده شود به مالک فرآیند و کنترل مدارک ارجاع و از نمایه به آن پیوند داده می‌شود.</p><h3>بازنگری و بایگانی</h3><p>هر قلم دست‌کم سالی یک‌بار بازنگری می‌شود (دوره پارامتری است): ادامه‌ی اعتبار، به‌روزرسانی یا بایگانی. اقلام بایگانی‌شده با وضعیت «بایگانی» در نمایه می‌مانند و بدون تصمیم متولی فرآیند حذف نمی‌شوند.</p><h3>جلسات و کارگاه‌های اشتراک</h3><p>تقویم سالانه (مثلاً دست‌کم دو جلسه‌ی بین‌واحدی و دو کارگاه) از روی نقشه‌ی دانش و درس‌آموخته‌های رتبه‌بالا تهیه، در کمیته بررسی و ثبت می‌شود. برای هر جلسه موضوع، واحدهای مرتبط، ارائه‌دهنده، خلاصه‌ی دانش تسهیم‌شده و اقدام‌ها ثبت می‌شود.</p><h3>آشناسازی و آموزش</h3><p>کارکنان جدید روش جست‌وجوی بانک را می‌آموزند. محتوای آموزشی برگرفته از درس‌آموخته‌های مهم با منابع انسانی برنامه‌ریزی می‌شود.</p><h3>به‌کارگیری در تصمیم‌ها و پروژه‌ها</h3><p>در آغاز هر پروژه‌ی مهم، تعمیرات اساسی، راه‌اندازی یا تغییر محصول، مسئول پروژه بانک را برای درس‌آموخته‌ی مرتبط جست‌وجو و موارد مهم را در برنامه لحاظ می‌کند (بند «بررسی دانش موجود» در جلسه‌ی آغازین). پس از پایان، درس‌آموخته‌ی جدید ثبت می‌شود.</p><h3>سنجش استفاده</h3><p>اقلام تازه، اقلام ارجاع‌شده در پروژه‌ها و جلسات و بازخورد جلسات هر فصل ثبت و در شاخص‌ها گزارش می‌شود.</p><h3>سوابق</h3><p>اقلام بانک دانش؛ جلسات اشتراک با حاضران و اقدام‌ها؛ تقویم جلسات.</p>",
+      "en": "<h3>Structure</h3><p>The bank is organised by knowledge category. Each item is indexed with its metadata; its content is kept in the organisation's document store, named by item code and short title.</p><h3>Metadata</h3><p>Code, title, category, kind (lesson, interview, visit report, study, presentation, external reference), owner unit, date, version, access level, location and next review date.</p><h3>Access levels</h3><table><tr><th>Level</th><th>Meaning</th><th>Example</th></tr><tr><td>Public</td><td>All employees</td><td>General lessons, visit reports</td></tr><tr><td>Internal</td><td>All units; never published outside</td><td>Most items</td></tr><tr><td>Confidential</td><td>Related units only, with the knowledge owner's and security's approval</td><td>Sensitive formulation, localisation or supply details</td></tr></table><h3>Publication</h3><p>An item is published after its review approval and the knowledge owner's technical approval, with its access level. Content that must become a controlled document is sent to the process owner and document control and linked from the index.</p><h3>Review and archive</h3><p>Each item is reviewed at least once a year (period kept as a parameter): still valid, update, or archive. Archived items stay in the index with the Archived state; nothing is deleted without the process owner's decision.</p><h3>Sharing sessions and workshops</h3><p>A yearly calendar (for example at least two cross-unit sessions and two workshops) is built from the knowledge map and high-rank lessons, reviewed by the committee and recorded. Each session records topic, related units, presenter, summary of the knowledge shared and actions.</p><h3>Onboarding and training</h3><p>New employees learn how to search the bank. Training content built from important lessons is scheduled with HR.</p><h3>Use in decisions and projects</h3><p>At the start of every major project, overhaul, start-up or product change, the project lead searches the bank for related lessons and includes the important ones in the plan (a \"check existing knowledge\" item at the kick-off meeting). New lessons are recorded at the end.</p><h3>Measuring use</h3><p>New items, items cited in projects and sessions, and session feedback are recorded each quarter and feed the indicators.</p><h3>Records</h3><p>Knowledge bank items; sharing sessions with attendees and actions; session calendar.</p>"
+    },
+    "keywords": {
+      "fa": "بانک دانش، نمایه، سطح دسترسی، جلسه‌ی اشتراک، کارگاه، آشناسازی، بازنگری",
+      "en": "knowledge bank, index, access level, sharing session, workshop, onboarding, review"
+    },
+    "related": [
+      "REF-KM-00"
+    ]
+  }
+}

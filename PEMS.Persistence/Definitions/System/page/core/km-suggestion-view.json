@@ -1,0 +1,366 @@
+{
+  "kind": "page",
+  "key": "km-suggestion-view",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "پیشنهاد یا انتقاد",
+    "en": "Suggestion or critique"
+  },
+  "description": {
+    "fa": "جزئیات پیشنهاد یا انتقاد همراه با ردیف‌های آن.",
+    "en": "Details of a suggestion or critique with its rows."
+  },
+  "payload": {
+    "layout": "detail-page",
+    "route": "km-suggestion-view",
+    "regions": {
+      "content": [
+        {
+          "id": "record",
+          "component": "record-view",
+          "options": {
+            "id": "km-suggestion-record",
+            "fields": [
+              {
+                "key": "code",
+                "label": {
+                  "fa": "کد",
+                  "en": "Code"
+                }
+              },
+              {
+                "key": "kind",
+                "label": {
+                  "fa": "نوع",
+                  "en": "Kind"
+                }
+              },
+              {
+                "key": "channel",
+                "label": {
+                  "fa": "مجرا",
+                  "en": "Channel"
+                }
+              },
+              {
+                "key": "anonymous",
+                "label": {
+                  "fa": "بی‌نام",
+                  "en": "Anonymous"
+                },
+                "type": "bool"
+              },
+              {
+                "key": "externalName",
+                "label": {
+                  "fa": "نام ارائه‌دهنده‌ی بیرونی",
+                  "en": "External submitter name"
+                }
+              },
+              {
+                "key": "unit",
+                "label": {
+                  "fa": "واحد",
+                  "en": "Unit"
+                }
+              },
+              {
+                "key": "title",
+                "label": {
+                  "fa": "عنوان",
+                  "en": "Title"
+                }
+              },
+              {
+                "key": "currentSituation",
+                "label": {
+                  "fa": "وضع موجود",
+                  "en": "Current situation"
+                }
+              },
+              {
+                "key": "proposal",
+                "label": {
+                  "fa": "پیشنهاد",
+                  "en": "Proposal"
+                }
+              },
+              {
+                "key": "expectedBenefit",
+                "label": {
+                  "fa": "مزایای مورد انتظار",
+                  "en": "Expected benefit"
+                }
+              },
+              {
+                "key": "quantitative",
+                "label": {
+                  "fa": "صرفه قابل سنجش است",
+                  "en": "Saving can be measured"
+                },
+                "type": "bool"
+              },
+              {
+                "key": "costBefore",
+                "label": {
+                  "fa": "هزینه‌ی واحد پیش از اجرا (A)",
+                  "en": "Unit cost before (A)"
+                }
+              },
+              {
+                "key": "costAfter",
+                "label": {
+                  "fa": "هزینه‌ی واحد پس از اجرا (B)",
+                  "en": "Unit cost after (B)"
+                }
+              },
+              {
+                "key": "yearlyQuantity",
+                "label": {
+                  "fa": "مقدار سالانه (Q)",
+                  "en": "Yearly quantity (Q)"
+                }
+              },
+              {
+                "key": "otherSaving",
+                "label": {
+                  "fa": "صرفه‌ی سالانه‌ی دیگر (R)",
+                  "en": "Other yearly saving (R)"
+                }
+              },
+              {
+                "key": "runningCost",
+                "label": {
+                  "fa": "هزینه‌ی جاری سالانه (C)",
+                  "en": "Yearly running cost (C)"
+                }
+              },
+              {
+                "key": "investment",
+                "label": {
+                  "fa": "سرمایه‌گذاری یک‌باره (I)",
+                  "en": "One-off investment (I)"
+                }
+              },
+              {
+                "key": "confidence",
+                "label": {
+                  "fa": "ضریب اطمینان",
+                  "en": "Confidence factor"
+                }
+              },
+              {
+                "key": "grossSaving",
+                "label": {
+                  "fa": "صرفه‌ی ناخالص سالانه",
+                  "en": "Gross yearly saving"
+                }
+              },
+              {
+                "key": "netSaving",
+                "label": {
+                  "fa": "صرفه‌ی خالص سالانه",
+                  "en": "Net yearly saving"
+                }
+              },
+              {
+                "key": "adjustedSaving",
+                "label": {
+                  "fa": "صرفه‌ی سالانه‌ی تعدیل‌شده",
+                  "en": "Adjusted yearly saving"
+                }
+              },
+              {
+                "key": "paybackMonths",
+                "label": {
+                  "fa": "دوره‌ی بازگشت (ماه)",
+                  "en": "Payback (months)"
+                }
+              },
+              {
+                "key": "horizonSaving",
+                "label": {
+                  "fa": "صرفه‌ی سه‌ساله",
+                  "en": "Saving over 3 years"
+                }
+              },
+              {
+                "key": "savingScore",
+                "label": {
+                  "fa": "امتیاز صرفه (SC-1)",
+                  "en": "Saving score (SC-1)"
+                }
+              },
+              {
+                "key": "decision",
+                "label": {
+                  "fa": "تصمیم",
+                  "en": "Decision"
+                }
+              },
+              {
+                "key": "rejectionReasonLabel",
+                "label": {
+                  "fa": "دلیل رد",
+                  "en": "Rejection reason"
+                }
+              },
+              {
+                "key": "implementer",
+                "label": {
+                  "fa": "مجری (نام کاربری)",
+                  "en": "Implementer (user name)"
+                }
+              },
+              {
+                "key": "followUpMember",
+                "label": {
+                  "fa": "عضو پیگیری (نام کاربری)",
+                  "en": "Follow-up member (user name)"
+                }
+              },
+              {
+                "key": "dueDate",
+                "label": {
+                  "fa": "سررسید اجرا",
+                  "en": "Implementation due"
+                }
+              },
+              {
+                "key": "realSaving",
+                "label": {
+                  "fa": "صرفه‌ی واقعی سالانه (پس از ۳ ماه)",
+                  "en": "Real yearly saving (after 3 months)"
+                }
+              },
+              {
+                "key": "sentToHrOn",
+                "label": {
+                  "fa": "تاریخ ارسال به منابع انسانی",
+                  "en": "Sent to HR on"
+                }
+              },
+              {
+                "key": "hrAnswer",
+                "label": {
+                  "fa": "پاسخ منابع انسانی (پاداش)",
+                  "en": "HR answer (reward)"
+                }
+              },
+              {
+                "key": "status",
+                "label": {
+                  "fa": "وضعیت",
+                  "en": "Status"
+                }
+              }
+            ]
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/km-suggestion-grid",
+              "idField": "id",
+              "id": "{{params.id}}"
+            }
+          }
+        },
+        {
+          "id": "actions",
+          "component": "content-blocks",
+          "options": {
+            "id": "actions",
+            "blocks": [
+              {
+                "type": "link",
+                "href": "/f/km-suggestion-edit/{{params.id}}",
+                "text": {
+                  "fa": "ویرایش",
+                  "en": "Edit"
+                }
+              },
+              {
+                "type": "link",
+                "href": "/f/km-suggestion-score-create",
+                "text": {
+                  "fa": "افزودن امتیاز معیار",
+                  "en": "Add a criterion score"
+                }
+              },
+              {
+                "type": "link",
+                "href": "/p/km-suggestions",
+                "text": {
+                  "fa": "بازگشت به فهرست",
+                  "en": "Back to the list"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "km-suggestion-score",
+          "component": "def:related-table",
+          "options": {
+            "id": "km-suggestion-score",
+            "title": {
+              "fa": "امتیاز معیارها",
+              "en": "Criteria scores"
+            },
+            "url": "/d/km-suggestion-score-grid?f.suggestionId=eq:{{params.id|url}}",
+            "idField": "id",
+            "columns": [
+              {
+                "key": "criterionLabel",
+                "header": {
+                  "fa": "معیار",
+                  "en": "Criterion"
+                },
+                "width": 200
+              },
+              {
+                "key": "score",
+                "header": {
+                  "fa": "امتیاز (در سقف معیار)",
+                  "en": "Score (within the criterion maximum)"
+                },
+                "width": 120,
+                "type": "number"
+              },
+              {
+                "key": "comment",
+                "header": {
+                  "fa": "نظر",
+                  "en": "Comment"
+                },
+                "width": 150
+              },
+              {
+                "key": "_actions",
+                "header": {
+                  "fa": "عملیات",
+                  "en": "Actions"
+                },
+                "type": "actions",
+                "width": 140,
+                "sortable": false,
+                "filterable": false,
+                "actions": [
+                  {
+                    "key": "edit",
+                    "label": {
+                      "fa": "ویرایش",
+                      "en": "Edit"
+                    },
+                    "url": "/f/km-suggestion-score-edit/{id}",
+                    "method": "get"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

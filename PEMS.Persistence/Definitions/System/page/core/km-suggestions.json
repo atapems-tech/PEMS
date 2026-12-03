@@ -1,0 +1,335 @@
+{
+  "kind": "page",
+  "key": "km-suggestions",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "پیشنهادها و انتقادها",
+    "en": "Suggestions and critiques"
+  },
+  "description": {
+    "fa": "پیشنهادها و انتقادها (مدیریت دانش).",
+    "en": "Suggestions and critiques (knowledge management)."
+  },
+  "payload": {
+    "layout": "list-page",
+    "route": "km-suggestions",
+    "template": "entity-list",
+    "args": {
+      "id": "km-suggestions",
+      "url": "/d/km-suggestion-grid",
+      "idField": "id",
+      "viewsKey": "km-suggestions",
+      "columns": [
+        {
+          "key": "code",
+          "header": {
+            "fa": "کد",
+            "en": "Code"
+          },
+          "width": 150
+        },
+        {
+          "key": "kind",
+          "header": {
+            "fa": "نوع",
+            "en": "Kind"
+          },
+          "width": 150
+        },
+        {
+          "key": "channel",
+          "header": {
+            "fa": "مجرا",
+            "en": "Channel"
+          },
+          "width": 150
+        },
+        {
+          "key": "anonymous",
+          "header": {
+            "fa": "بی‌نام",
+            "en": "Anonymous"
+          },
+          "width": 110,
+          "type": "bool"
+        },
+        {
+          "key": "externalName",
+          "header": {
+            "fa": "نام ارائه‌دهنده‌ی بیرونی",
+            "en": "External submitter name"
+          },
+          "width": 150
+        },
+        {
+          "key": "unit",
+          "header": {
+            "fa": "واحد",
+            "en": "Unit"
+          },
+          "width": 150
+        },
+        {
+          "key": "title",
+          "header": {
+            "fa": "عنوان",
+            "en": "Title"
+          },
+          "width": 220
+        },
+        {
+          "key": "quantitative",
+          "header": {
+            "fa": "صرفه قابل سنجش است",
+            "en": "Saving can be measured"
+          },
+          "width": 110,
+          "type": "bool"
+        },
+        {
+          "key": "costBefore",
+          "header": {
+            "fa": "هزینه‌ی واحد پیش از اجرا (A)",
+            "en": "Unit cost before (A)"
+          },
+          "width": 120,
+          "type": "number"
+        },
+        {
+          "key": "costAfter",
+          "header": {
+            "fa": "هزینه‌ی واحد پس از اجرا (B)",
+            "en": "Unit cost after (B)"
+          },
+          "width": 120,
+          "type": "number"
+        },
+        {
+          "key": "yearlyQuantity",
+          "header": {
+            "fa": "مقدار سالانه (Q)",
+            "en": "Yearly quantity (Q)"
+          },
+          "width": 120,
+          "type": "number"
+        },
+        {
+          "key": "otherSaving",
+          "header": {
+            "fa": "صرفه‌ی سالانه‌ی دیگر (R)",
+            "en": "Other yearly saving (R)"
+          },
+          "width": 120,
+          "type": "number"
+        },
+        {
+          "key": "runningCost",
+          "header": {
+            "fa": "هزینه‌ی جاری سالانه (C)",
+            "en": "Yearly running cost (C)"
+          },
+          "width": 120,
+          "type": "number"
+        },
+        {
+          "key": "investment",
+          "header": {
+            "fa": "سرمایه‌گذاری یک‌باره (I)",
+            "en": "One-off investment (I)"
+          },
+          "width": 120,
+          "type": "number"
+        },
+        {
+          "key": "confidence",
+          "header": {
+            "fa": "ضریب اطمینان",
+            "en": "Confidence factor"
+          },
+          "width": 120,
+          "type": "number"
+        },
+        {
+          "key": "grossSaving",
+          "header": {
+            "fa": "صرفه‌ی ناخالص سالانه",
+            "en": "Gross yearly saving"
+          },
+          "width": 120,
+          "type": "number"
+        },
+        {
+          "key": "netSaving",
+          "header": {
+            "fa": "صرفه‌ی خالص سالانه",
+            "en": "Net yearly saving"
+          },
+          "width": 120,
+          "type": "number"
+        },
+        {
+          "key": "adjustedSaving",
+          "header": {
+            "fa": "صرفه‌ی سالانه‌ی تعدیل‌شده",
+            "en": "Adjusted yearly saving"
+          },
+          "width": 120,
+          "type": "number"
+        },
+        {
+          "key": "paybackMonths",
+          "header": {
+            "fa": "دوره‌ی بازگشت (ماه)",
+            "en": "Payback (months)"
+          },
+          "width": 120,
+          "type": "number"
+        },
+        {
+          "key": "horizonSaving",
+          "header": {
+            "fa": "صرفه‌ی سه‌ساله",
+            "en": "Saving over 3 years"
+          },
+          "width": 120,
+          "type": "number"
+        },
+        {
+          "key": "savingScore",
+          "header": {
+            "fa": "امتیاز صرفه (SC-1)",
+            "en": "Saving score (SC-1)"
+          },
+          "width": 120,
+          "type": "number"
+        },
+        {
+          "key": "decision",
+          "header": {
+            "fa": "تصمیم",
+            "en": "Decision"
+          },
+          "width": 150
+        },
+        {
+          "key": "rejectionReasonLabel",
+          "header": {
+            "fa": "دلیل رد",
+            "en": "Rejection reason"
+          },
+          "width": 200
+        },
+        {
+          "key": "implementer",
+          "header": {
+            "fa": "مجری (نام کاربری)",
+            "en": "Implementer (user name)"
+          },
+          "width": 150
+        },
+        {
+          "key": "followUpMember",
+          "header": {
+            "fa": "عضو پیگیری (نام کاربری)",
+            "en": "Follow-up member (user name)"
+          },
+          "width": 150
+        },
+        {
+          "key": "dueDate",
+          "header": {
+            "fa": "سررسید اجرا",
+            "en": "Implementation due"
+          },
+          "width": 130,
+          "type": "date"
+        },
+        {
+          "key": "realSaving",
+          "header": {
+            "fa": "صرفه‌ی واقعی سالانه (پس از ۳ ماه)",
+            "en": "Real yearly saving (after 3 months)"
+          },
+          "width": 120,
+          "type": "number"
+        },
+        {
+          "key": "sentToHrOn",
+          "header": {
+            "fa": "تاریخ ارسال به منابع انسانی",
+            "en": "Sent to HR on"
+          },
+          "width": 130,
+          "type": "date"
+        },
+        {
+          "key": "status",
+          "header": {
+            "fa": "وضعیت",
+            "en": "Status"
+          },
+          "width": 150
+        },
+        {
+          "key": "isActive",
+          "header": {
+            "fa": "فعال",
+            "en": "Active"
+          },
+          "width": 90,
+          "type": "bool"
+        },
+        {
+          "key": "_actions",
+          "header": {
+            "fa": "عملیات",
+            "en": "Actions"
+          },
+          "type": "actions",
+          "width": 260,
+          "sortable": false,
+          "filterable": false,
+          "actions": [
+            {
+              "key": "view",
+              "label": {
+                "fa": "باز کردن",
+                "en": "Open"
+              },
+              "url": "/p/km-suggestion-view?id={id}",
+              "method": "get"
+            },
+            {
+              "key": "edit",
+              "label": {
+                "fa": "ویرایش",
+                "en": "Edit"
+              },
+              "url": "/f/km-suggestion-edit/{id}",
+              "method": "get"
+            },
+            {
+              "key": "toggle",
+              "label": {
+                "fa": "فعال / غیرفعال",
+                "en": "Activate / deactivate"
+              },
+              "url": "/a/km-suggestion-toggle",
+              "method": "post",
+              "confirm": {
+                "fa": "وضعیت تغییر کند؟",
+                "en": "Change the status?"
+              }
+            }
+          ]
+        }
+      ],
+      "newUrl": "/f/km-suggestion-create",
+      "newLabel": {
+        "fa": "جدید",
+        "en": "New"
+      }
+    }
+  }
+}

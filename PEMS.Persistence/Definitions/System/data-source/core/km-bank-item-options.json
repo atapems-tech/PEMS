@@ -1,0 +1,22 @@
+{
+  "kind": "data-source",
+  "key": "km-bank-item-options",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "گزینه‌ها: km-bank-item",
+    "en": "Options: km-bank-item"
+  },
+  "description": {
+    "fa": "گزینه‌های انتخاب یک فیلد ارجاعی.",
+    "en": "Select options of a lookup field."
+  },
+  "payload": {
+    "kind": "provider",
+    "provider": "record-options",
+    "parameters": {
+      "recordType": "km-bank-item",
+      "label": "title"
+    }
+  }
+}

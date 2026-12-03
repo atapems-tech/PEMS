@@ -1,0 +1,89 @@
+{
+  "kind": "form",
+  "key": "km-category-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ثبت دسته‌های دانش",
+    "en": "New knowledge categories"
+  },
+  "description": {
+    "fa": "فرم دسته‌های دانش.",
+    "en": "Form of knowledge categories."
+  },
+  "payload": {
+    "id": "km-category-create",
+    "openIn": "dialog",
+    "title": {
+      "fa": "ثبت دسته‌های دانش",
+      "en": "New knowledge categories"
+    },
+    "submitLabel": {
+      "fa": "ذخیره",
+      "en": "Save"
+    },
+    "actionKey": "km-category-create",
+    "columns": 2,
+    "warnOnLeave": true,
+    "fields": [
+      {
+        "name": "code",
+        "label": {
+          "fa": "کد",
+          "en": "Code"
+        },
+        "kind": "text",
+        "maxLength": 30,
+        "required": true,
+        "messages": {
+          "required": {
+            "fa": "این فیلد الزامی است.",
+            "en": "This field is required."
+          }
+        }
+      },
+      {
+        "name": "title",
+        "label": {
+          "fa": "عنوان",
+          "en": "Title"
+        },
+        "kind": "text",
+        "maxLength": 200,
+        "required": true,
+        "messages": {
+          "required": {
+            "fa": "این فیلد الزامی است.",
+            "en": "This field is required."
+          }
+        }
+      },
+      {
+        "name": "titleFa",
+        "label": {
+          "fa": "عنوان (فارسی)",
+          "en": "Title (Persian)"
+        },
+        "kind": "text",
+        "maxLength": 200,
+        "required": true,
+        "messages": {
+          "required": {
+            "fa": "این فیلد الزامی است.",
+            "en": "This field is required."
+          }
+        }
+      },
+      {
+        "name": "priority",
+        "label": {
+          "fa": "اولویت (۱ بالاترین)",
+          "en": "Priority (1 highest)"
+        },
+        "kind": "number",
+        "min": 1,
+        "max": 3
+      }
+    ]
+  }
+}

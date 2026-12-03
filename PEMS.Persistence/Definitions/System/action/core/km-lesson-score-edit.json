@@ -1,0 +1,35 @@
+{
+  "kind": "action",
+  "key": "km-lesson-score-edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ویرایش امتیاز خبره",
+    "en": "Edit expert score"
+  },
+  "description": {
+    "fa": "امتیاز خبره را ذخیره می‌کند.",
+    "en": "Saves a expert score."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.update",
+    "parameters": {
+      "recordType": "km-lesson-score",
+      "map": {
+        "lessonId": "lessonId",
+        "score": "score",
+        "comment": "comment"
+      },
+      "required": [
+        "lessonId",
+        "score"
+      ]
+    },
+    "success": {
+      "fa": "امتیاز خبره ذخیره شد.",
+      "en": "Expert score saved."
+    },
+    "redirect": "/p/km-lesson-review"
+  }
+}

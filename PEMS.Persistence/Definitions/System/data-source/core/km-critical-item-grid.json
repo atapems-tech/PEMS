@@ -1,0 +1,49 @@
+{
+  "kind": "data-source",
+  "key": "km-critical-item-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ردیف‌های دانش حیاتی",
+    "en": "Critical knowledge item rows"
+  },
+  "description": {
+    "fa": "ردیف‌های جدول دانش حیاتی.",
+    "en": "Grid rows of critical knowledge item."
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "km-critical-item",
+      "fields": [
+        "code",
+        "unit",
+        "categoryId",
+        "title",
+        "knowledgeType",
+        "importance",
+        "lossProbability",
+        "lossRisk",
+        "priority",
+        "mapStatus",
+        "isActive"
+      ],
+      "search": [
+        "code",
+        "unit",
+        "title"
+      ],
+      "sort": [
+        "-code"
+      ],
+      "lookups": [
+        {
+          "name": "categoryLabel",
+          "field": "categoryId",
+          "label": "title"
+        }
+      ]
+    }
+  }
+}

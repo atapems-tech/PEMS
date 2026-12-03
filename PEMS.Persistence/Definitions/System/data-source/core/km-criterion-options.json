@@ -1,0 +1,22 @@
+{
+  "kind": "data-source",
+  "key": "km-criterion-options",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "گزینه‌ها: km-criterion",
+    "en": "Options: km-criterion"
+  },
+  "description": {
+    "fa": "گزینه‌های انتخاب یک فیلد ارجاعی.",
+    "en": "Select options of a lookup field."
+  },
+  "payload": {
+    "kind": "provider",
+    "provider": "record-options",
+    "parameters": {
+      "recordType": "km-criterion",
+      "label": "title"
+    }
+  }
+}

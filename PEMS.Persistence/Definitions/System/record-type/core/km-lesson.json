@@ -1,0 +1,241 @@
+{
+  "kind": "record-type",
+  "key": "km-lesson",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "درس‌آموخته",
+    "en": "Lesson learned"
+  },
+  "description": {
+    "fa": "درس‌آموخته (مدیریت دانش، SCRUM-961).",
+    "en": "Lesson learned (knowledge management, SCRUM-961)."
+  },
+  "payload": {
+    "titleField": "subject",
+    "fields": [
+      {
+        "name": "code",
+        "type": "text",
+        "title": {
+          "fa": "کد",
+          "en": "Code"
+        },
+        "maxLength": 30,
+        "unique": true,
+        "numbering": "LL-{seq:4}"
+      },
+      {
+        "name": "subject",
+        "type": "text",
+        "title": {
+          "fa": "موضوع (۵ تا ۷ کلمه)",
+          "en": "Subject (5 to 7 words)"
+        },
+        "maxLength": 120,
+        "required": true
+      },
+      {
+        "name": "subjectFa",
+        "type": "text",
+        "title": {
+          "fa": "موضوع (۵ تا ۷ کلمه) (فارسی)",
+          "en": "Subject (5 to 7 words) (Persian)"
+        },
+        "maxLength": 120,
+        "required": true
+      },
+      {
+        "name": "experience",
+        "type": "text",
+        "title": {
+          "fa": "تجربه",
+          "en": "Experience"
+        },
+        "multiline": true,
+        "required": true
+      },
+      {
+        "name": "experienceFa",
+        "type": "text",
+        "title": {
+          "fa": "تجربه (فارسی)",
+          "en": "Experience (Persian)"
+        },
+        "multiline": true,
+        "required": true
+      },
+      {
+        "name": "lesson",
+        "type": "text",
+        "title": {
+          "fa": "درس‌آموخته (کجا کاربرد دارد و چگونه به کار رود)",
+          "en": "Lesson (when it applies, how to apply it)"
+        },
+        "multiline": true,
+        "required": true
+      },
+      {
+        "name": "lessonFa",
+        "type": "text",
+        "title": {
+          "fa": "درس‌آموخته (کجا کاربرد دارد و چگونه به کار رود) (فارسی)",
+          "en": "Lesson (when it applies, how to apply it) (Persian)"
+        },
+        "multiline": true,
+        "required": true
+      },
+      {
+        "name": "kind",
+        "type": "text",
+        "title": {
+          "fa": "نوع",
+          "en": "Kind"
+        },
+        "required": true,
+        "maxLength": 40
+      },
+      {
+        "name": "kindFa",
+        "type": "text",
+        "maxLength": 60,
+        "title": {
+          "fa": "نوع (فارسی)",
+          "en": "Kind (Persian)"
+        },
+        "compute": "values.kind == 'BestPractice' ? 'بهترین روش' : (values.kind == 'Problem' ? 'مسئله' : (''))"
+      },
+      {
+        "name": "sourceKind",
+        "type": "text",
+        "title": {
+          "fa": "منبع",
+          "en": "Source"
+        },
+        "required": true,
+        "maxLength": 40
+      },
+      {
+        "name": "sourceKindFa",
+        "type": "text",
+        "maxLength": 60,
+        "title": {
+          "fa": "منبع (فارسی)",
+          "en": "Source (Persian)"
+        },
+        "compute": "values.sourceKind == 'Project' ? 'پروژه' : (values.sourceKind == 'Shutdown' ? 'توقف برنامه‌ریزی‌شده' : (values.sourceKind == 'StartUp' ? 'راه‌اندازی' : (values.sourceKind == 'Overhaul' ? 'تعمیرات اساسی' : (values.sourceKind == 'Incident' ? 'رویداد' : (values.sourceKind == 'Audit' ? 'ممیزی' : (values.sourceKind == 'Visit' ? 'بازدید' : (values.sourceKind == 'ProblemSolving' ? 'حل مسئله' : (values.sourceKind == 'Interview' ? 'مصاحبه' : (values.sourceKind == 'Session' ? 'جلسه‌ی اشتراک' : (''))))))))))"
+      },
+      {
+        "name": "isGroup",
+        "type": "bool",
+        "title": {
+          "fa": "ثبت گروهی",
+          "en": "Group record"
+        }
+      },
+      {
+        "name": "impact",
+        "type": "number",
+        "title": {
+          "fa": "تأثیر",
+          "en": "Impact"
+        },
+        "required": true,
+        "min": 0,
+        "max": 3
+      },
+      {
+        "name": "repeatability",
+        "type": "number",
+        "title": {
+          "fa": "تکرارپذیری",
+          "en": "Repeatability"
+        },
+        "required": true,
+        "min": 1,
+        "max": 3
+      },
+      {
+        "name": "rank",
+        "type": "number",
+        "title": {
+          "fa": "رتبه (۰ تا ۹)",
+          "en": "Rank (0-9)"
+        },
+        "compute": "coalesce(values.impact, 0) * coalesce(values.repeatability, 0)"
+      },
+      {
+        "name": "speed",
+        "type": "text",
+        "title": {
+          "fa": "سرعت پیاده‌سازی",
+          "en": "Implementation speed"
+        },
+        "maxLength": 40
+      },
+      {
+        "name": "speedFa",
+        "type": "text",
+        "maxLength": 60,
+        "title": {
+          "fa": "سرعت پیاده‌سازی (فارسی)",
+          "en": "Implementation speed (Persian)"
+        },
+        "compute": "values.speed == 'Quick' ? 'سریع' : (values.speed == 'Medium' ? 'متوسط' : (values.speed == 'Long' ? 'بلندمدت' : ('')))"
+      },
+      {
+        "name": "categoryId",
+        "type": "lookup",
+        "title": {
+          "fa": "دسته‌ی دانش",
+          "en": "Knowledge category"
+        },
+        "required": true,
+        "target": "km-category"
+      },
+      {
+        "name": "unit",
+        "type": "text",
+        "title": {
+          "fa": "واحد",
+          "en": "Unit"
+        },
+        "maxLength": 120,
+        "required": true
+      },
+      {
+        "name": "unitFa",
+        "type": "text",
+        "title": {
+          "fa": "واحد (فارسی)",
+          "en": "Unit (Persian)"
+        },
+        "maxLength": 120,
+        "required": true
+      },
+      {
+        "name": "followUpOwner",
+        "type": "user",
+        "title": {
+          "fa": "مسئول پیگیری (نام کاربری)",
+          "en": "Follow-up owner (user name)"
+        }
+      },
+      {
+        "name": "status",
+        "type": "status",
+        "title": {
+          "fa": "وضعیت",
+          "en": "Status"
+        },
+        "workflow": "km-lesson-review"
+      }
+    ],
+    "permissions": {
+      "read": "Knowledge.View",
+      "create": "Knowledge.Create",
+      "edit": "Knowledge.Edit",
+      "delete": "Knowledge.Admin"
+    }
+  }
+}

@@ -1,0 +1,90 @@
+{
+  "kind": "action",
+  "key": "km-lesson-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ثبت درس‌آموخته",
+    "en": "New lesson learned"
+  },
+  "description": {
+    "fa": "یک درس‌آموخته ثبت می‌کند.",
+    "en": "Creates a lesson learned."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "action.steps",
+    "parameters": {
+      "steps": [
+        {
+          "handler": "record.create",
+          "as": "row",
+          "parameters": {
+            "recordType": "km-lesson",
+            "map": {
+              "code": "code",
+              "subject": "subject",
+              "subjectFa": "subjectFa",
+              "experience": "experience",
+              "experienceFa": "experienceFa",
+              "lesson": "lesson",
+              "lessonFa": "lessonFa",
+              "kind": "kind",
+              "sourceKind": "sourceKind",
+              "isGroup": "isGroup",
+              "impact": "impact",
+              "repeatability": "repeatability",
+              "speed": "speed",
+              "categoryId": "categoryId",
+              "unit": "unit",
+              "unitFa": "unitFa",
+              "followUpOwner": "followUpOwner"
+            },
+            "required": [
+              "subject",
+              "subjectFa",
+              "experience",
+              "experienceFa",
+              "lesson",
+              "lessonFa",
+              "kind",
+              "sourceKind",
+              "impact",
+              "repeatability",
+              "categoryId",
+              "unit",
+              "unitFa"
+            ],
+            "unique": [
+              {
+                "fields": [
+                  "code"
+                ],
+                "message": {
+                  "fa": "این کد قبلاً ثبت شده است.",
+                  "en": "This code already exists."
+                },
+                "ignoreEmpty": true
+              }
+            ]
+          }
+        },
+        {
+          "handler": "workflow.start",
+          "values": {
+            "recordId": "step:row.id"
+          },
+          "parameters": {
+            "workflow": "km-lesson-review",
+            "recordType": "km-lesson"
+          }
+        }
+      ]
+    },
+    "success": {
+      "fa": "درس‌آموخته ثبت شد.",
+      "en": "Lesson learned saved."
+    },
+    "redirect": "/p/km-lessons"
+  }
+}

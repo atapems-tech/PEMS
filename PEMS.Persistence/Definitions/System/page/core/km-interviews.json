@@ -1,0 +1,143 @@
+{
+  "kind": "page",
+  "key": "km-interviews",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "مصاحبه‌های دانش ضمنی",
+    "en": "Tacit knowledge interviews"
+  },
+  "description": {
+    "fa": "مصاحبه‌های دانش ضمنی (مدیریت دانش).",
+    "en": "Tacit knowledge interviews (knowledge management)."
+  },
+  "payload": {
+    "layout": "list-page",
+    "route": "km-interviews",
+    "template": "entity-list",
+    "args": {
+      "id": "km-interviews",
+      "url": "/d/km-interview-grid",
+      "idField": "id",
+      "viewsKey": "km-interviews",
+      "columns": [
+        {
+          "key": "code",
+          "header": {
+            "fa": "کد",
+            "en": "Code"
+          },
+          "width": 150
+        },
+        {
+          "key": "keyEmployeeLabel",
+          "header": {
+            "fa": "مصاحبه‌شونده (کارمند کلیدی)",
+            "en": "Interviewee (key employee)"
+          },
+          "width": 200
+        },
+        {
+          "key": "criticalItemLabel",
+          "header": {
+            "fa": "دانش حیاتی",
+            "en": "Critical knowledge"
+          },
+          "width": 200
+        },
+        {
+          "key": "interviewer",
+          "header": {
+            "fa": "مصاحبه‌کننده (نام کاربری)",
+            "en": "Interviewer (user name)"
+          },
+          "width": 150
+        },
+        {
+          "key": "interviewDate",
+          "header": {
+            "fa": "تاریخ مصاحبه",
+            "en": "Interview date"
+          },
+          "width": 130,
+          "type": "date"
+        },
+        {
+          "key": "recordingConsent",
+          "header": {
+            "fa": "رضایت به ضبط",
+            "en": "Consent to record"
+          },
+          "width": 110,
+          "type": "bool"
+        },
+        {
+          "key": "status",
+          "header": {
+            "fa": "وضعیت",
+            "en": "Status"
+          },
+          "width": 150
+        },
+        {
+          "key": "isActive",
+          "header": {
+            "fa": "فعال",
+            "en": "Active"
+          },
+          "width": 90,
+          "type": "bool"
+        },
+        {
+          "key": "_actions",
+          "header": {
+            "fa": "عملیات",
+            "en": "Actions"
+          },
+          "type": "actions",
+          "width": 260,
+          "sortable": false,
+          "filterable": false,
+          "actions": [
+            {
+              "key": "view",
+              "label": {
+                "fa": "باز کردن",
+                "en": "Open"
+              },
+              "url": "/p/km-interview-view?id={id}",
+              "method": "get"
+            },
+            {
+              "key": "edit",
+              "label": {
+                "fa": "ویرایش",
+                "en": "Edit"
+              },
+              "url": "/f/km-interview-edit/{id}",
+              "method": "get"
+            },
+            {
+              "key": "toggle",
+              "label": {
+                "fa": "فعال / غیرفعال",
+                "en": "Activate / deactivate"
+              },
+              "url": "/a/km-interview-toggle",
+              "method": "post",
+              "confirm": {
+                "fa": "وضعیت تغییر کند؟",
+                "en": "Change the status?"
+              }
+            }
+          ]
+        }
+      ],
+      "newUrl": "/f/km-interview-create",
+      "newLabel": {
+        "fa": "جدید",
+        "en": "New"
+      }
+    }
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "kind": "action",
+  "key": "km-criterion-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ثبت معیارهای امتیازدهی پیشنهاد",
+    "en": "New suggestion scoring criteria"
+  },
+  "description": {
+    "fa": "یک معیارهای امتیازدهی پیشنهاد ثبت می‌کند.",
+    "en": "Creates a suggestion scoring criteria."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.create",
+    "parameters": {
+      "recordType": "km-criterion",
+      "map": {
+        "code": "code",
+        "title": "title",
+        "titleFa": "titleFa",
+        "maxScore": "maxScore"
+      },
+      "required": [
+        "code",
+        "title",
+        "titleFa"
+      ],
+      "unique": [
+        {
+          "fields": [
+            "code"
+          ],
+          "message": {
+            "fa": "این کد قبلاً ثبت شده است.",
+            "en": "This code already exists."
+          },
+          "ignoreEmpty": true
+        }
+      ]
+    },
+    "success": {
+      "fa": "معیارهای امتیازدهی پیشنهاد ثبت شد.",
+      "en": "Suggestion scoring criteria saved."
+    },
+    "redirect": "/p/km-criterion-list"
+  }
+}

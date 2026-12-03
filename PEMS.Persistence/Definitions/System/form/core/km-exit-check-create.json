@@ -1,0 +1,87 @@
+{
+  "kind": "form",
+  "key": "km-exit-check-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ثبت بندهای چک‌لیست خروج",
+    "en": "New exit checklist items"
+  },
+  "description": {
+    "fa": "فرم بندهای چک‌لیست خروج.",
+    "en": "Form of exit checklist items."
+  },
+  "payload": {
+    "id": "km-exit-check-create",
+    "openIn": "dialog",
+    "title": {
+      "fa": "ثبت بندهای چک‌لیست خروج",
+      "en": "New exit checklist items"
+    },
+    "submitLabel": {
+      "fa": "ذخیره",
+      "en": "Save"
+    },
+    "actionKey": "km-exit-check-create",
+    "columns": 2,
+    "warnOnLeave": true,
+    "fields": [
+      {
+        "name": "code",
+        "label": {
+          "fa": "کد",
+          "en": "Code"
+        },
+        "kind": "text",
+        "maxLength": 30,
+        "required": true,
+        "messages": {
+          "required": {
+            "fa": "این فیلد الزامی است.",
+            "en": "This field is required."
+          }
+        }
+      },
+      {
+        "name": "title",
+        "label": {
+          "fa": "عنوان",
+          "en": "Title"
+        },
+        "kind": "text",
+        "maxLength": 200,
+        "required": true,
+        "messages": {
+          "required": {
+            "fa": "این فیلد الزامی است.",
+            "en": "This field is required."
+          }
+        }
+      },
+      {
+        "name": "titleFa",
+        "label": {
+          "fa": "عنوان (فارسی)",
+          "en": "Title (Persian)"
+        },
+        "kind": "text",
+        "maxLength": 200,
+        "required": true,
+        "messages": {
+          "required": {
+            "fa": "این فیلد الزامی است.",
+            "en": "This field is required."
+          }
+        }
+      },
+      {
+        "name": "displayOrder",
+        "label": {
+          "fa": "ترتیب",
+          "en": "Order"
+        },
+        "kind": "number"
+      }
+    ]
+  }
+}

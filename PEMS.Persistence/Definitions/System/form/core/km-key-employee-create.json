@@ -1,0 +1,186 @@
+{
+  "kind": "form",
+  "key": "km-key-employee-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ثبت کارمند کلیدی",
+    "en": "New key employee"
+  },
+  "description": {
+    "fa": "فرم کارمند کلیدی.",
+    "en": "Form of key employee."
+  },
+  "payload": {
+    "id": "km-key-employee-create",
+    "openIn": "dialog",
+    "title": {
+      "fa": "ثبت کارمند کلیدی",
+      "en": "New key employee"
+    },
+    "submitLabel": {
+      "fa": "ذخیره",
+      "en": "Save"
+    },
+    "actionKey": "km-key-employee-create",
+    "columns": 2,
+    "warnOnLeave": true,
+    "fields": [
+      {
+        "name": "code",
+        "label": {
+          "fa": "کد",
+          "en": "Code"
+        },
+        "kind": "text",
+        "maxLength": 30
+      },
+      {
+        "name": "person",
+        "label": {
+          "fa": "کارمند (نام کاربری)",
+          "en": "Employee (user name)"
+        },
+        "kind": "text",
+        "maxLength": 256,
+        "required": true,
+        "messages": {
+          "required": {
+            "fa": "این فیلد الزامی است.",
+            "en": "This field is required."
+          }
+        },
+        "visible": "'Knowledge.Hr' in user.roles or 'Knowledge.Specialist' in user.roles or 'Knowledge.ProcessOwner' in user.roles or 'SystemAdmin' in user.roles"
+      },
+      {
+        "name": "jobTitle",
+        "label": {
+          "fa": "عنوان شغل",
+          "en": "Job title"
+        },
+        "kind": "text",
+        "maxLength": 150,
+        "required": true,
+        "messages": {
+          "required": {
+            "fa": "این فیلد الزامی است.",
+            "en": "This field is required."
+          }
+        }
+      },
+      {
+        "name": "jobTitleFa",
+        "label": {
+          "fa": "عنوان شغل (فارسی)",
+          "en": "Job title (Persian)"
+        },
+        "kind": "text",
+        "maxLength": 150,
+        "required": true,
+        "messages": {
+          "required": {
+            "fa": "این فیلد الزامی است.",
+            "en": "This field is required."
+          }
+        }
+      },
+      {
+        "name": "unit",
+        "label": {
+          "fa": "واحد",
+          "en": "Unit"
+        },
+        "kind": "text",
+        "maxLength": 120,
+        "required": true,
+        "messages": {
+          "required": {
+            "fa": "این فیلد الزامی است.",
+            "en": "This field is required."
+          }
+        }
+      },
+      {
+        "name": "unitFa",
+        "label": {
+          "fa": "واحد (فارسی)",
+          "en": "Unit (Persian)"
+        },
+        "kind": "text",
+        "maxLength": 120,
+        "required": true,
+        "messages": {
+          "required": {
+            "fa": "این فیلد الزامی است.",
+            "en": "This field is required."
+          }
+        }
+      },
+      {
+        "name": "exitYear",
+        "label": {
+          "fa": "سال خروج پیش‌بینی‌شده (شمسی)",
+          "en": "Expected exit year (Jalali)"
+        },
+        "kind": "number",
+        "min": 1300,
+        "max": 1600,
+        "required": true,
+        "messages": {
+          "required": {
+            "fa": "این فیلد الزامی است.",
+            "en": "This field is required."
+          }
+        }
+      },
+      {
+        "name": "successor",
+        "label": {
+          "fa": "جانشین (نام کاربری)",
+          "en": "Successor (user name)"
+        },
+        "kind": "text",
+        "maxLength": 256,
+        "visible": "'Knowledge.Hr' in user.roles or 'Knowledge.Specialist' in user.roles or 'Knowledge.ProcessOwner' in user.roles or 'SystemAdmin' in user.roles"
+      },
+      {
+        "name": "transferStatus",
+        "label": {
+          "fa": "وضعیت انتقال",
+          "en": "Transfer status"
+        },
+        "kind": "select",
+        "options": [
+          {
+            "value": "NotStarted",
+            "label": {
+              "fa": "شروع‌نشده",
+              "en": "Not started"
+            }
+          },
+          {
+            "value": "InProgress",
+            "label": {
+              "fa": "در جریان",
+              "en": "In progress"
+            }
+          },
+          {
+            "value": "Completed",
+            "label": {
+              "fa": "تکمیل‌شده",
+              "en": "Completed"
+            }
+          }
+        ],
+        "required": true,
+        "messages": {
+          "required": {
+            "fa": "این فیلد الزامی است.",
+            "en": "This field is required."
+          }
+        }
+      }
+    ]
+  }
+}

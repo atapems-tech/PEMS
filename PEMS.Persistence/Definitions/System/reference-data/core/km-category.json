@@ -1,0 +1,111 @@
+{
+  "kind": "reference-data",
+  "key": "km-category",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "دسته‌های دانش",
+    "en": "Knowledge categories"
+  },
+  "description": {
+    "fa": "ردیف‌های پیش‌فرض دسته‌های دانش.",
+    "en": "Shipped rows of knowledge categories."
+  },
+  "payload": {
+    "list": "km-category",
+    "recordType": "km-category",
+    "owner": "platform",
+    "rows": [
+      {
+        "key": "DK-01",
+        "values": {
+          "code": "DK-01",
+          "title": "Operations and production",
+          "titleFa": "بهره‌برداری و تولید",
+          "priority": 1
+        }
+      },
+      {
+        "key": "DK-02",
+        "values": {
+          "code": "DK-02",
+          "title": "Maintenance and reliability",
+          "titleFa": "نگهداری و قابلیت اطمینان",
+          "priority": 1
+        }
+      },
+      {
+        "key": "DK-03",
+        "values": {
+          "code": "DK-03",
+          "title": "Engineering and projects",
+          "titleFa": "مهندسی و پروژه",
+          "priority": 2
+        }
+      },
+      {
+        "key": "DK-04",
+        "values": {
+          "code": "DK-04",
+          "title": "Health, safety and environment",
+          "titleFa": "ایمنی، بهداشت و محیط‌زیست",
+          "priority": 3
+        }
+      },
+      {
+        "key": "DK-05",
+        "values": {
+          "code": "DK-05",
+          "title": "Supply, commerce and sales",
+          "titleFa": "تأمین، بازرگانی و فروش",
+          "priority": 2
+        }
+      },
+      {
+        "key": "DK-06",
+        "values": {
+          "code": "DK-06",
+          "title": "Laboratory and quality control",
+          "titleFa": "آزمایشگاه و کنترل کیفیت",
+          "priority": 2
+        }
+      },
+      {
+        "key": "DK-07",
+        "values": {
+          "code": "DK-07",
+          "title": "Information technology and systems",
+          "titleFa": "فناوری اطلاعات و سامانه‌ها",
+          "priority": 3
+        }
+      },
+      {
+        "key": "DK-08",
+        "values": {
+          "code": "DK-08",
+          "title": "People and learning",
+          "titleFa": "منابع انسانی و یادگیری",
+          "priority": 3
+        }
+      },
+      {
+        "key": "DK-09",
+        "values": {
+          "code": "DK-09",
+          "title": "Finance and legal",
+          "titleFa": "مالی و حقوقی",
+          "priority": 3
+        }
+      },
+      {
+        "key": "DK-10",
+        "values": {
+          "code": "DK-10",
+          "title": "Excellence, productivity and change",
+          "titleFa": "تعالی، بهره‌وری و تحول",
+          "priority": 2
+        }
+      }
+    ]
+  }
+}
