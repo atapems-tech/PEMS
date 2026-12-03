@@ -204,6 +204,15 @@
                     "en": "Returned to draft:",
                     "fa": "برگشت به پیش‌نویس:"
                   }
+                },
+                {
+                  "text": {
+                    "en": "The person who created or submitted the PO cannot approve it (segregation of duties).",
+                    "fa": "کسی که سفارش را ساخته یا ارسال کرده نمی‌تواند آن را تأیید کند (تفکیک وظایف)."
+                  },
+                  "when": "ownOrderNote",
+                  "tone": "neutral",
+                  "icon": "bi-lock"
                 }
               ],
               "actions": [
