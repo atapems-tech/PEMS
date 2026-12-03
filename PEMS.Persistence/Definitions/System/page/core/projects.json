@@ -89,6 +89,15 @@
           "type": "bool"
         },
         {
+          "key": "documentsCount",
+          "header": {
+            "en": "Documents",
+            "fa": "اسناد"
+          },
+          "width": 110,
+          "type": "number"
+        },
+        {
           "key": "_actions",
           "header": {
             "en": "Actions",

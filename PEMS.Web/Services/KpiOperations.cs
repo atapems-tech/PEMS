@@ -46,8 +46,17 @@ public sealed class KpiOperations(IKpiService kpi, IReliabilityService reliabili
         var (from, to) = Period(fromDate, toDate);
         var d = await executive.GetAsync(from, to);
         return d.Tiles.Select(t => new KpiTileRow(T("Kpi_Section_" + t.Section), T("Kpi_Name_" + t.Key), t.Value is null ? "" : Number(t.Value.Value, t.Decimals) + Suffix(t.Unit),
-            t.Target is null ? "" : (t.Direction == KpiDirections.LowerIsBetter ? "<= " : ">= ") + Number(t.Target.Value, t.Decimals) + Suffix(t.Unit), T("Kpi_Status_" + t.Status), t.Detail ?? "")).ToList();
+            t.Target is null ? "" : (t.Direction == KpiDirections.LowerIsBetter ? "<= " : ">= ") + Number(t.Target.Value, t.Decimals) + Suffix(t.Unit), T("Kpi_Status_" + t.Status), t.Detail ?? "", t.Section, StatusTone(t.Status))).ToList();
     }
+
+    /// <summary>The colour of a KPI status as at the baseline tile cards: met green, near amber, missed red, otherwise none.</summary>
+    public static string StatusTone(string status) => status switch
+    {
+        KpiStatuses.Met => "success",
+        KpiStatuses.Near => "warning",
+        KpiStatuses.Missed => "danger",
+        _ => "",
+    };
 
     public async Task<List<ReportRow>> BreakdownAsync(DateTime? fromDate = null, DateTime? toDate = null)
     {
