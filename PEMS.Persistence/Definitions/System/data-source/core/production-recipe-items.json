@@ -13,13 +13,12 @@
   },
   "payload": {
     "kind": "grid",
-    "provider": "operation",
+    "provider": "entity",
     "parameters": {
-      "model": "Production",
-      "action": "RecipeItems",
-      "args": {
-        "id": "param:id"
-      }
+      "entity": "ProductionRecipeItem",
+      "fields": ["ProductionRecipeId", "SequenceNo", "MaterialCode", "MaterialName", "ItemType", "StandardQuantityPerBase", "Unit", "ScrapAllowancePercent", "IsCritical", "Notes"],
+      "search": ["MaterialCode", "MaterialName"],
+      "sort": ["SequenceNo"]
     }
   }
 }

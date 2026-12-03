@@ -30,17 +30,6 @@ public sealed class ProductionRecipeService(PEMSDbContext context) : IProduction
                 r.ProductionProduct != null ? r.ProductionProduct.Code + " - " + r.ProductionProduct.Name : null))
             .FirstOrDefaultAsync(ct);
 
-    public async Task<List<ProductionRecipeItemDto>> GetItemsAsync(int recipeId, CancellationToken ct = default)
-        => await context.ProductionRecipeItems
-            .AsNoTracking()
-            .Where(i => i.ProductionRecipeId == recipeId)
-            .OrderBy(i => i.SequenceNo).ThenBy(i => i.ProductionRecipeItemId)
-            .Select(i => new ProductionRecipeItemDto(
-                i.ProductionRecipeItemId, i.ProductionRecipeId, i.SequenceNo,
-                i.MaterialCode, i.MaterialName, i.ItemType, i.StandardQuantityPerBase,
-                i.Unit, i.ScrapAllowancePercent, i.IsCritical, i.Notes))
-            .ToListAsync(ct);
-
     public async Task<ProductionRecipeDto> CreateAsync(CreateProductionRecipeInput input, CancellationToken ct = default)
     {
         var code = (input.Code ?? "").Trim();

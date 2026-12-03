@@ -66,7 +66,6 @@ public interface IProductionRecipeService
 {
     Task<List<ProductionRecipeDto>> ListAsync(CancellationToken ct = default);
     Task<ProductionRecipeDto?> GetByIdAsync(int id, CancellationToken ct = default);
-    Task<List<ProductionRecipeItemDto>> GetItemsAsync(int recipeId, CancellationToken ct = default);
     Task<ProductionRecipeDto> CreateAsync(CreateProductionRecipeInput input, CancellationToken ct = default);
     Task<ProductionRecipeItemDto> AddItemAsync(AddProductionRecipeItemInput input, CancellationToken ct = default);
     Task<List<ProductionRequirementRowDto>> CalculateRequirementsAsync(int recipeId, decimal targetOutputQuantity, CancellationToken ct = default);
