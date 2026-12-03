@@ -114,7 +114,51 @@
                 "allText": {
                   "en": "All statuses",
                   "fa": "همه‌ی وضعیت‌ها"
-                }
+                },
+                "options": [
+                  {
+                    "value": "Open",
+                    "label": {
+                      "en": "Open",
+                      "fa": "باز"
+                    }
+                  },
+                  {
+                    "value": "Assigned",
+                    "label": {
+                      "en": "Assigned",
+                      "fa": "تخصیص‌یافته"
+                    }
+                  },
+                  {
+                    "value": "InProgress",
+                    "label": {
+                      "en": "InProgress",
+                      "fa": "در حال انجام"
+                    }
+                  },
+                  {
+                    "value": "OnHold",
+                    "label": {
+                      "en": "OnHold",
+                      "fa": "معلق"
+                    }
+                  },
+                  {
+                    "value": "Completed",
+                    "label": {
+                      "en": "Completed",
+                      "fa": "تکمیل‌شده"
+                    }
+                  },
+                  {
+                    "value": "Closed",
+                    "label": {
+                      "en": "Closed",
+                      "fa": "بسته‌شده"
+                    }
+                  }
+                ]
               },
               {
                 "name": "workOrderType",
@@ -123,7 +167,37 @@
                   "fa": "نوع کار"
                 },
                 "kind": "select",
-                "value": "{{params.workOrderType}}"
+                "value": "{{params.workOrderType}}",
+                "options": [
+                  {
+                    "value": "Preventive",
+                    "label": {
+                      "en": "Preventive",
+                      "fa": "پیشگیرانه"
+                    }
+                  },
+                  {
+                    "value": "Corrective",
+                    "label": {
+                      "en": "Corrective",
+                      "fa": "اصلاحی"
+                    }
+                  },
+                  {
+                    "value": "Emergency",
+                    "label": {
+                      "en": "Emergency",
+                      "fa": "اضطراری"
+                    }
+                  },
+                  {
+                    "value": "Predictive",
+                    "label": {
+                      "en": "Predictive",
+                      "fa": "پیش‌بینانه"
+                    }
+                  }
+                ]
               },
               {
                 "name": "priority",
@@ -132,7 +206,37 @@
                   "fa": "اولویت"
                 },
                 "kind": "select",
-                "value": "{{params.priority}}"
+                "value": "{{params.priority}}",
+                "options": [
+                  {
+                    "value": "Low",
+                    "label": {
+                      "en": "Low",
+                      "fa": "کم"
+                    }
+                  },
+                  {
+                    "value": "Medium",
+                    "label": {
+                      "en": "Medium",
+                      "fa": "متوسط"
+                    }
+                  },
+                  {
+                    "value": "High",
+                    "label": {
+                      "en": "High",
+                      "fa": "زیاد"
+                    }
+                  },
+                  {
+                    "value": "Critical",
+                    "label": {
+                      "en": "Critical",
+                      "fa": "بحرانی"
+                    }
+                  }
+                ]
               }
             ]
           },
@@ -146,21 +250,6 @@
               {
                 "field": "employeeId",
                 "source": "/d/cal-employee-options",
-                "valueField": "value"
-              },
-              {
-                "field": "status",
-                "source": "/d/cal-status-options",
-                "valueField": "value"
-              },
-              {
-                "field": "workOrderType",
-                "source": "/d/cal-type-options",
-                "valueField": "value"
-              },
-              {
-                "field": "priority",
-                "source": "/d/cal-priority-options",
                 "valueField": "value"
               }
             ]

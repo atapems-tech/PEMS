@@ -45,15 +45,6 @@ public interface IWorkOrderPagesOperations
     [PEMS.Application.Common.PemsOperation("WorkOrderPage", "CalendarEmployeeOptions", "WorkOrder.View")]
     Task<List<WorkOrderChoice>> CalendarEmployeeOptionsAsync();
 
-    [PEMS.Application.Common.PemsOperation("WorkOrderPage", "CalendarStatusOptions", "WorkOrder.View")]
-    Task<List<WorkOrderChoice>> CalendarStatusOptionsAsync();
-
-    [PEMS.Application.Common.PemsOperation("WorkOrderPage", "CalendarTypeOptions", "WorkOrder.View")]
-    Task<List<WorkOrderChoice>> CalendarTypeOptionsAsync();
-
-    [PEMS.Application.Common.PemsOperation("WorkOrderPage", "CalendarPriorityOptions", "WorkOrder.View")]
-    Task<List<WorkOrderChoice>> CalendarPriorityOptionsAsync();
-
     /// <summary>The move of a calendar card to another day: the planned start moves to that day at the same time of day and the duration stays; the lifecycle service checks stage, rights and discipline.</summary>
     [PEMS.Application.Common.PemsOperation("WorkOrderPage", "MoveDay", "WorkOrder.View")]
     Task<(bool Success, string? Error)> MoveDayAsync(int id, DateTime date);
