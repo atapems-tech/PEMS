@@ -140,10 +140,14 @@ public abstract class RecordWriteAction(IServiceScopeFactory scopes, string key)
     }
 
     /// <summary>SCRUM-35: works out the computed fields into <paramref name="row"/>; a refusal when one does not fit its field (a definition error, reported on the form).</summary>
-    protected static ActionOutcome? Compute(RecordType type, Dictionary<string, object?> row, string? userName)
-        => RecordComputed.Apply(type, row, userName, DateTime.Today) is { } field
+    protected static async Task<ActionOutcome?> ComputeAsync(IServiceProvider services, PEMSDbContext db, RecordType type, Dictionary<string, object?> row, string? userName, CancellationToken ct)
+    {
+        var keys = type.Fields.Select(f => f.Compute is null ? null : f.ComputeSettings).OfType<string>().ToList();
+        var settings = keys.Count == 0 ? null : await RecordRules.SettingsAsync(services, db, keys, ct);   // SCRUM-1027: computed fields that read settings
+        return RecordComputed.Apply(type, row, userName, DateTime.Today, settings) is { } field
             ? ActionOutcome.Refused(Msg($"The computed value '{field}' could not be worked out.", $"مقدار محاسبه‌ای «{field}» به دست نیامد."))
             : null;
+    }
 
     /// <summary>SCRUM-1007: the refusal of a broken record rule, on the form field that carries the rule's field when the form maps it.</summary>
     protected static ActionOutcome Refusal(JsonObject p, RecordRule rule)
@@ -176,7 +180,7 @@ public sealed class RecordCreateAction(IServiceScopeFactory scopes) : RecordWrit
             if (row.GetValueOrDefault(name) is null or "") row[name] = Fitting(RecordValues.Default(RecordFields.Of(type, name)!, v, invocation.UserName));
         foreach (var f in type.Fields.Where(f => f.Default is not null))
             if (row.GetValueOrDefault(f.Name) is null or "") row[f.Name] = Fitting(RecordValues.Default(f, f.Default, invocation.UserName));
-        if (Compute(type, row, invocation.UserName) is { } uncomputable) return uncomputable;
+        if (await ComputeAsync(services, db, type, row, invocation.UserName, ct) is { } uncomputable) return uncomputable;
         if (CheckRequired(type, p, row, onlyMapped: false) is { } missing) return missing;
         if (EntityJson.Denied(p["deny"], (IReadOnlyDictionary<string, object?>?)null, invocation.Values, invocation.UserName, invocation.Roles) is { } denied) return ActionOutcome.Refused(denied);
         if (await RecordRules.CheckAsync(services, db, type, row, null, invocation.UserName, ct) is { } broken) return Refusal(p, broken);   // SCRUM-1007
@@ -327,7 +331,7 @@ public sealed class RecordCreateFromAction(IServiceScopeFactory scopes) : Record
                 if (row.GetValueOrDefault(name) is null or "") row[name] = Fitting(RecordValues.Default(RecordFields.Of(type, name)!, v, invocation.UserName));
             foreach (var f in type.Fields.Where(f => f.Default is not null))
                 if (row.GetValueOrDefault(f.Name) is null or "") row[f.Name] = Fitting(RecordValues.Default(f, f.Default, invocation.UserName));
-            if (Compute(type, row, invocation.UserName) is { } uncomputable) return uncomputable;
+            if (await ComputeAsync(services, db, type, row, invocation.UserName, ct) is { } uncomputable) return uncomputable;
             if (CheckRequired(type, p, row, onlyMapped: false) is { } missing) return missing;
             if (await RecordRules.CheckAsync(services, db, type, row, null, invocation.UserName, ct) is { } broken) return Refusal(p, broken);   // SCRUM-1007
             if (await CheckUniqueAsync(db, type, p, row, null, invocation.UserName, ct) is { } duplicate) return duplicate;
@@ -355,7 +359,7 @@ public sealed class RecordUpdateAction(IServiceScopeFactory scopes) : RecordWrit
         var merged = new Dictionary<string, object?>(current, StringComparer.Ordinal);
         foreach (var (k, v) in changes) merged[k] = v;
         // SCRUM-35: the computed fields follow the changed values
-        if (Compute(type, merged, invocation.UserName) is { } uncomputable) return uncomputable;
+        if (await ComputeAsync(services, db, type, merged, invocation.UserName, ct) is { } uncomputable) return uncomputable;
         foreach (var f in type.Fields.Where(f => f.Compute is not null)) changes[f.Name] = merged[f.Name];
         if (await RecordRules.CheckAsync(services, db, type, merged, id, invocation.UserName, ct) is { } broken) return Refusal(p, broken);   // SCRUM-1007
         if (await CheckUniqueAsync(db, type, p, merged, id, invocation.UserName, ct) is { } duplicate) return duplicate;
