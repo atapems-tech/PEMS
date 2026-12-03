@@ -73,6 +73,12 @@ public sealed record DataViewOptions : FrameOptions
     public string Calendar { get; init; } = "gregorian";
     /// <summary>First day of the week, 0 = Sunday ... 6 = Saturday.</summary>
     public int WeekStart { get; init; } = 6;
+    /// <summary>
+    /// SCRUM-927 (calendar, the baseline Day / Week / Month buttons): the span the calendar shows, <c>month</c> (null, empty or any other value: the month grid, as before),
+    /// <c>week</c> (the seven days of the week of today, from <see cref="WeekStart"/>) or <c>day</c> (today alone). Previous and next move by the span; drag to reschedule works in each.
+    /// A page passes it from its query (<c>"span": "{{params.span}}"</c>) so its own Day / Week / Month links choose it.
+    /// </summary>
+    public string? Span { get; init; }
     /// <summary>The link of a row, <c>{id}</c> is replaced: <c>/Items/Details/{id}</c>.</summary>
     public string? ItemUrl { get; init; }
     /// <summary>Kanban: moving a card posts <c>{ id, to }</c> (JSON, antiforgery token) here; calendar: <c>{ id, date }</c>; gantt bars and timeline cards (move, resize, Alt+arrows, SCRUM-777): <c>{ id, start, end }</c>; without it the view is read only.</summary>

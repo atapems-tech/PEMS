@@ -74,6 +74,22 @@ public sealed class DataViewTests
     }
 
     [Fact]
+    public void The_calendar_span_is_an_input_with_month_as_the_default_and_week_and_day_as_the_baseline_choices()
+    {
+        // SCRUM-927: the baseline maintenance calendar had Day, Week and Month; every other calendar keeps its month grid
+        Assert.Null((string?)Config(Render(Sample(), "en"))["span"]);
+        Assert.Equal("week", (string?)Config(Render(Sample() with { Span = "week" }, "en"))["span"]);
+        var js = Read("PEMS.UI", "wwwroot", "pems-views.js");
+        Assert.Contains("var calSpan = cfg.span === 'week' || cfg.span === 'day' ? cfg.span : 'month';", js);   // any other value is the month
+        Assert.Contains("if (calSpan === 'month') return monthGrid();", js);
+        Assert.Contains("anchor = addDays(anchor, n * (calSpan === 'week' ? 7 : 1));", js);                   // previous and next move by the span
+        Assert.Contains("(anchor.getUTCDay() - cfg.weekStart + 7) % 7", js);                                     // the week starts on the configured day
+        Assert.Contains("if (cfg.moveUrl && F.date) wireDay(cell);", js);                                       // drag to reschedule in every span
+        var css = Read("PEMS.UI", "wwwroot", "pems-views.css");
+        Assert.Contains(".pems-view__cal[data-span=\"day\"] .pems-view__cal-grid { grid-template-columns: minmax(0, 1fr); }", css);
+    }
+
+    [Fact]
     public void The_script_builds_markup_from_templates_reads_the_grid_endpoint_and_the_sheet_uses_logical_properties()
     {
         var js = Read("PEMS.UI", "wwwroot", "pems-views.js");

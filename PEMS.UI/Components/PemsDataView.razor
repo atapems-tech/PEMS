@@ -15,7 +15,7 @@
         string T(PEMS.UI.Abstractions.TranslatableText x) => Locale.Text(x);
         var config = new
         {
-            url = Options.Url, view = Options.View, fields = Options.Fields, calendar = Options.Calendar, weekStart = Options.WeekStart, itemUrl = Options.ItemUrl, moveUrl = Options.MoveUrl,
+            url = Options.Url, view = Options.View, fields = Options.Fields, calendar = Options.Calendar, weekStart = Options.WeekStart, span = Options.Span, itemUrl = Options.ItemUrl, moveUrl = Options.MoveUrl,
             pageSize = Options.PageSize, height = Options.Height, locale = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName,
             groups = Options.Groups.Select(g => new { value = g.Value, label = T(g.Label), tone = g.Tone }),
             groupsUrl = Options.GroupsUrl, allowedField = Options.AllowedField, moveFields = Options.MoveFields,

@@ -30,6 +30,10 @@
 .pems-view__cal-wd { padding: .35rem .5rem; font-weight: 600; text-align: center; border-block-end: 1px solid var(--pems-surface-border); }
 .pems-view__cal-day { min-block-size: 6rem; padding: .25rem; border-inline-end: 1px solid var(--pems-surface-border); border-block-end: 1px solid var(--pems-surface-border); overflow: hidden; }
 .pems-view__cal-day:nth-child(7n) { border-inline-end: 0; }
+/* SCRUM-927: the week and the day spans; their cells are taller and list every item */
+.pems-view__cal[data-span="day"] .pems-view__cal-week, .pems-view__cal[data-span="day"] .pems-view__cal-grid { grid-template-columns: minmax(0, 1fr); }
+.pems-view__cal[data-span="day"] .pems-view__cal-day { border-inline-end: 0; }
+.pems-view__cal:is([data-span="week"], [data-span="day"]) .pems-view__cal-day { min-block-size: 18rem; overflow: auto; }
 .pems-view__cal-day.is-other { background: var(--pems-hover, rgba(127, 127, 127, .08)); color: var(--pems-text-muted); }
 .pems-view__cal-day.is-today .pems-view__cal-num { background: var(--pems-primary); color: var(--pems-surface); border-radius: 999px; padding-inline: .45rem; }
 .pems-view__cal-num { display: inline-block; font-size: .8rem; margin-block-end: .15rem; }
