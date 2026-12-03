@@ -1,0 +1,99 @@
+{
+  "kind": "permission-set",
+  "key": "workflow-management-access",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "دسترسی‌های مدیریت گردش‌کار",
+    "en": "Workflow management access"
+  },
+  "description": {
+    "fa": "مجوزهای مدیریت گردش‌کار و واگذاری پیش‌فرض آن‌ها به مدیر سامانه",
+    "en": "The workflow management permissions and their default grant to the system administrator"
+  },
+  "payload": {
+    "module": "WorkflowManagement",
+    "permissions": [
+      {
+        "name": "WorkflowManagement.View",
+        "title": {
+          "fa": "مشاهده‌ی مدیریت گردش‌کار",
+          "en": "View workflow management"
+        }
+      },
+      {
+        "name": "WorkflowManagement.Edit",
+        "title": {
+          "fa": "ویرایش گردش‌کارها",
+          "en": "Edit workflows"
+        }
+      },
+      {
+        "name": "WorkflowManagement.Validate",
+        "title": {
+          "fa": "اعتبارسنجی گردش‌کارها",
+          "en": "Validate workflows"
+        }
+      },
+      {
+        "name": "WorkflowManagement.Publish",
+        "title": {
+          "fa": "انتشار نسخه‌ی گردش‌کار",
+          "en": "Publish workflow versions"
+        }
+      },
+      {
+        "name": "WorkflowManagement.Bind",
+        "title": {
+          "fa": "اتصال گردش‌کار به ماژول",
+          "en": "Bind workflows to modules"
+        }
+      },
+      {
+        "name": "WorkflowManagement.Retire",
+        "title": {
+          "fa": "کنارگذاشتن نسخه‌ی گردش‌کار",
+          "en": "Retire workflow versions"
+        }
+      }
+    ],
+    "grants": [
+      {
+        "permission": "WorkflowManagement.View",
+        "roles": [
+          "SystemAdmin"
+        ]
+      },
+      {
+        "permission": "WorkflowManagement.Edit",
+        "roles": [
+          "SystemAdmin"
+        ]
+      },
+      {
+        "permission": "WorkflowManagement.Validate",
+        "roles": [
+          "SystemAdmin"
+        ]
+      },
+      {
+        "permission": "WorkflowManagement.Publish",
+        "roles": [
+          "SystemAdmin"
+        ]
+      },
+      {
+        "permission": "WorkflowManagement.Bind",
+        "roles": [
+          "SystemAdmin"
+        ]
+      },
+      {
+        "permission": "WorkflowManagement.Retire",
+        "roles": [
+          "SystemAdmin"
+        ]
+      }
+    ]
+  }
+}

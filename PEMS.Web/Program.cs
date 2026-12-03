@@ -1291,8 +1291,6 @@ using (var scope = app.Services.CreateScope())
     // H28: مجوز جدای بازگشایی Work Order بسته‌شده (Idempotent، فقط افزایشی)
     await PEMS.Persistence.Seed.WorkOrderReopenPermissionSeeder.SeedAsync(scope.ServiceProvider);
 
-    await PEMS.Persistence.Seed.WorkflowManagementSeeder.SeedAsync(scope.ServiceProvider);
-
     // طبق «PEMS Bilingual Help & Knowledge System» - کتابخانه‌ی اولیه‌ی محتوای راهنما (ایدمپوتنت)
     await PEMS.Persistence.Seed.HelpContentSeeder.SeedAsync(scope.ServiceProvider);
 

@@ -56,7 +56,7 @@ public class PemsWorkflowContractTests : IDisposable
         await WorkRequestWorkflowSeeder.SeedAsync(sp);
         await WorkOrderLifecycleWorkflowSeeder.SeedAsync(sp);
         await WorkOrderLifecycleWorkflowV2Seeder.SeedAsync(sp);
-        await WorkflowManagementSeeder.SeedAsync(sp);
+        await ShippedPermissionSets.ApplyAsync(sp.GetRequiredService<PEMSDbContext>());
         await NcrApprovalWorkflowSeeder.SeedAsync(sp);
         await IrnDispositionWorkflowSeeder.SeedAsync(sp);
         await MaintenanceStrategyWorkflowSeeder.SeedAsync(sp);
