@@ -243,6 +243,95 @@
               "en": "New position",
               "fa": "سمت جدید"
             }
+          },
+          "tab": {
+            "key": "positions",
+            "label": {
+              "en": "Positions",
+              "fa": "سمت‌ها"
+            },
+            "icon": "bi-list-ul"
+          }
+        },
+        {
+          "id": "tree",
+          "component": "data-view",
+          "options": {
+            "id": "organization-positions-tree",
+            "url": "/d/organization-positions-rows",
+            "view": "tree",
+            "itemUrl": "/f/organization-position-edit/{id}",
+            "pageSize": 500,
+            "height": 560,
+            "fields": {
+              "id": "positionId",
+              "parent": "parentPositionId",
+              "title": "title",
+              "subtitle": "holderName",
+              "badge": "lifecycle"
+            },
+            "texts": {
+              "loading": {
+                "en": "Loading the structure...",
+                "fa": "در حال بارگذاری ساختار..."
+              },
+              "empty": {
+                "en": "No positions yet.",
+                "fa": "هنوز سمتی تعریف نشده است."
+              },
+              "error": {
+                "en": "Could not load the structure.",
+                "fa": "بارگذاری ساختار با خطا مواجه شد."
+              },
+              "more": {
+                "en": "Load more",
+                "fa": "بارگذاری بیشتر"
+              },
+              "today": {
+                "en": "Today",
+                "fa": "امروز"
+              },
+              "previous": {
+                "en": "Previous",
+                "fa": "قبلی"
+              },
+              "next": {
+                "en": "Next",
+                "fa": "بعدی"
+              },
+              "jalali": {
+                "en": "Jalali",
+                "fa": "شمسی"
+              },
+              "gregorian": {
+                "en": "Gregorian",
+                "fa": "میلادی"
+              },
+              "uncategorized": {
+                "en": "Uncategorized",
+                "fa": "دسته‌بندی نشده"
+              },
+              "moreItems": {
+                "en": "and {0} more",
+                "fa": "و {0} مورد دیگر"
+              },
+              "collapse": {
+                "en": "Collapse",
+                "fa": "بستن"
+              },
+              "expand": {
+                "en": "Expand",
+                "fa": "باز کردن"
+              }
+            }
+          },
+          "tab": {
+            "key": "tree",
+            "label": {
+              "en": "Tree",
+              "fa": "درخت"
+            },
+            "icon": "bi-diagram-3"
           }
         }
       ]
