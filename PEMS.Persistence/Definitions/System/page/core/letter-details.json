@@ -498,7 +498,8 @@
             "empty": {
               "en": "This letter has no replies or referrals yet.",
               "fa": "این نامه هنوز پاسخ یا ارجاعی ندارد."
-            }
+            },
+            "collapsible": true
           },
           "bindings": {
             "threadItems": {
