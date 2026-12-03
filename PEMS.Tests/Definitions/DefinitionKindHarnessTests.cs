@@ -17,6 +17,7 @@ public sealed class DefinitionKindHarnessTests
         ["view"] = typeof(ViewAndThemeKindsTests),
         ["theme"] = typeof(ViewAndThemeKindsTests),
         ["menu"] = typeof(MenuDefinitionsTests),
+        ["record-type"] = typeof(RecordTypeTests),
     };
 
     private static List<string> RegisteredKinds()
@@ -41,6 +42,7 @@ public sealed class DefinitionKindHarnessTests
         nameof(ComponentDefinitionKind) => "component",
         "MenuDefinitionKind" => "menu",
         nameof(ReferenceDataKind) => "reference-data",
+        nameof(RecordTypeKind) => "record-type",
         _ => throw new InvalidOperationException($"The harness does not know the key of {kind.Name}: add it to KeyOf and give the kind a sample."),
     };
 

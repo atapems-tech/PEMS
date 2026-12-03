@@ -1,0 +1,453 @@
+using System.Data;
+using System.Data.Common;
+using System.Globalization;
+using System.Text;
+using System.Text.Json.Nodes;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
+using PEMS.Application.Definitions;
+using PEMS.Application.Grids;
+using PEMS.Persistence.Context;
+using PEMS.UI.Abstractions;
+
+namespace PEMS.Web.Definitions;
+
+// SCRUM-34 (#10), ADR-0017: reads of record types. The providers know no module: the record type (a definition) says which columns exist and who may read them; the data source definition says which of them
+// a grid shows, searches, sorts and filters. Every identifier comes from the record type and is quoted, every value is a parameter, and the read permission and roles of the record type (plus the grants of
+// the definition, SCRUM-591) are checked on every call.
+
+/// <summary>The access check of a record type: its permissions and roles, and the grants kept for it.</summary>
+internal static class RecordAccess
+{
+    public static async Task<bool> CanReadAsync(IServiceProvider scope, RecordType t, IReadOnlyCollection<string> roles, CancellationToken ct)
+        => (t.ReadRoles is null || t.ReadRoles.Any(r => roles.Contains(r, StringComparer.OrdinalIgnoreCase))) && await scope.GetRequiredService<IDefinitionAccess>().CanOpenAsync("record-type", t.Key, t.ReadPermission, roles, ct);
+
+    public static async Task<bool> CanWriteAsync(IServiceProvider scope, RecordType t, string? permission, IReadOnlyCollection<string> roles, CancellationToken ct)
+        => (t.WriteRoles is null || t.WriteRoles.Any(r => roles.Contains(r, StringComparer.OrdinalIgnoreCase))) && await scope.GetRequiredService<IDefinitionAccess>().CanOpenAsync("record-type", t.Key, permission, roles, ct);
+}
+
+/// <summary>Plain ADO.NET on the connection (and the running transaction) of the context, so a record write takes part in an <c>action.steps</c> transaction like an entity write.</summary>
+internal static class RecordDb
+{
+    public static async Task<T> RunAsync<T>(PEMSDbContext db, string sql, IReadOnlyList<object?> parameters, Func<DbCommand, Task<T>> body, CancellationToken ct)
+    {
+        if (!db.Database.IsSqlServer()) throw new GridQueryException("Record types need SQL Server.");
+        await db.Database.OpenConnectionAsync(ct);
+        try
+        {
+            await using var cmd = db.Database.GetDbConnection().CreateCommand();
+            cmd.CommandText = sql;
+            cmd.Transaction = db.Database.CurrentTransaction?.GetDbTransaction();
+            for (var i = 0; i < parameters.Count; i++)
+            {
+                var p = cmd.CreateParameter();
+                p.ParameterName = "@p" + i.ToString(CultureInfo.InvariantCulture);
+                p.Value = parameters[i] ?? DBNull.Value;
+                if (parameters[i] is DateTime) p.DbType = DbType.DateTime2;
+                cmd.Parameters.Add(p);
+            }
+            return await body(cmd);
+        }
+        finally { await db.Database.CloseConnectionAsync(); }
+    }
+
+    public static Task<int> ExecuteAsync(PEMSDbContext db, string sql, IReadOnlyList<object?> parameters, CancellationToken ct)
+        => RunAsync(db, sql, parameters, c => c.ExecuteNonQueryAsync(ct), ct);
+
+    public static Task<object?> ScalarAsync(PEMSDbContext db, string sql, IReadOnlyList<object?> parameters, CancellationToken ct)
+        => RunAsync(db, sql, parameters, async c => { var v = await c.ExecuteScalarAsync(ct); return v is DBNull ? null : v; }, ct);
+
+    /// <summary>The rows of a query as name to value; the names are the ones given in <paramref name="names"/>, in column order.</summary>
+    public static Task<List<Dictionary<string, object?>>> RowsAsync(PEMSDbContext db, string sql, IReadOnlyList<object?> parameters, IReadOnlyList<string> names, CancellationToken ct)
+        => RunAsync(db, sql, parameters, async c =>
+        {
+            var rows = new List<Dictionary<string, object?>>();
+            await using var reader = await c.ExecuteReaderAsync(ct);
+            while (await reader.ReadAsync(ct))
+            {
+                var row = new Dictionary<string, object?>(StringComparer.Ordinal);
+                for (var i = 0; i < names.Count; i++) row[names[i]] = reader.IsDBNull(i) ? null : reader.GetValue(i);
+                rows.Add(row);
+            }
+            return rows;
+        }, ct);
+}
+
+/// <summary>A WHERE clause built from definition data and the grid request: names are checked against the record type, values are parameters.</summary>
+internal sealed class RecordFilter(RecordType type, List<object?> parameters)
+{
+    private readonly List<string> _conditions = [];
+
+    public string Param(object? value) { parameters.Add(value); return "@p" + (parameters.Count - 1).ToString(CultureInfo.InvariantCulture); }
+
+    public string Sql => _conditions.Count == 0 ? "" : " WHERE " + string.Join(" AND ", _conditions);
+
+    public void Add(string condition) => _conditions.Add(condition);
+
+    /// <summary>The fixed filters of a definition (<c>where</c>): name to value; <c>"$user"</c> is the signed-in user name.</summary>
+    public void Fixed(JsonObject? where, string? userName)
+    {
+        if (where is null) return;
+        foreach (var (name, v) in where)
+        {
+            var field = RecordFields.Of(type, name) ?? throw new GridQueryException($"'{name}' is not a field of {type.Key}.");
+            if (v is null) { Add(RecordSql.Column(type, name) + " IS NULL"); continue; }
+            var value = RecordValues.Convert(field, EntityJson.Str(v) ?? v.ToJsonString(), userName);
+            if (value is EntityJson.NotConvertible) throw new GridQueryException($"The value of '{name}' does not fit its type.");
+            Add(value is null ? RecordSql.Column(type, name) + " IS NULL" : RecordSql.Column(type, name) + " = " + Param(value));
+        }
+    }
+
+    /// <summary>One column filter of the grid (the operators of <see cref="GridFilter"/>) on an exposed name.</summary>
+    public void Column(GridFilter f, IReadOnlyCollection<string> exposed)
+    {
+        var name = exposed.FirstOrDefault(n => string.Equals(n, f.Field, StringComparison.OrdinalIgnoreCase)) ?? throw new GridQueryException($"'{f.Field}' cannot be filtered.");
+        var field = RecordFields.Of(type, name)!;
+        var column = RecordSql.Column(type, name);
+        object? Value(string text)
+        {
+            var v = RecordValues.Convert(field, text, null);
+            return v is EntityJson.NotConvertible ? throw new GridQueryException($"'{text}' is not a value of '{name}'.") : v;
+        }
+        var op = f.Op is "" ? (field.IsText ? "contains" : "eq") : f.Op;
+        switch (op)
+        {
+            case "eq": Add(field.IsText ? $"LOWER({column}) = LOWER({Param(f.Value.Trim())})" : $"{column} = {Param(Value(f.Value))}"); break;
+            case "ne": Add(field.IsText ? $"({column} IS NULL OR LOWER({column}) <> LOWER({Param(f.Value.Trim())}))" : $"({column} IS NULL OR {column} <> {Param(Value(f.Value))})"); break;
+            case "contains" or "startsWith" or "endsWith":
+                if (!field.IsText) throw new GridQueryException($"'{name}' is not text.");
+                Add($"{column} LIKE {Param(RecordSql.Like(f.Value.Trim(), op != "startsWith", op != "endsWith"))} ESCAPE '\\'"); break;
+            case "gt": Add($"{column} > {Param(Value(f.Value))}"); break;
+            case "gte": Add($"{column} >= {Param(Value(f.Value))}"); break;
+            case "lt": Add($"{column} < {Param(Value(f.Value))}"); break;
+            case "lte": Add($"{column} <= {Param(Value(f.Value))}"); break;
+            case "in":
+                var items = f.Value.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Take(50).ToList();
+                if (items.Count == 0) throw new GridQueryException("in needs at least one value.");
+                Add($"{column} IN ({string.Join(", ", items.Select(i => Param(field.IsText ? i : Value(i))))})"); break;
+            case "range":
+                var parts = f.Value.Split("..");
+                if (parts.Length != 2) throw new GridQueryException("range is from..to.");
+                if (parts[0].Length > 0) Add($"{column} >= {Param(Value(parts[0]))}");
+                if (parts[1].Length > 0) Add($"{column} < {Param(Value(parts[1]))}");
+                break;
+            case "empty": Add(field.IsText ? $"({column} IS NULL OR {column} = N'')" : $"{column} IS NULL"); break;
+            default: throw new GridQueryException($"'{f.Op}' is not a filter operator.");
+        }
+    }
+
+    /// <summary>The quick search: any of the searched text names contains the text.</summary>
+    public void Search(string? q, IReadOnlyList<string> searched)
+    {
+        if (string.IsNullOrWhiteSpace(q) || searched.Count == 0) return;
+        var p = Param(RecordSql.Like(q.Trim(), true, true));
+        Add("(" + string.Join(" OR ", searched.Select(s => $"{RecordSql.Column(type, s)} LIKE {p} ESCAPE '\\'")) + ")");
+    }
+}
+
+/// <summary>The fields and system columns of a record type by name, as field descriptions.</summary>
+internal static class RecordFields
+{
+    private static readonly Dictionary<string, RecordField> SystemFields = new(StringComparer.Ordinal)
+    {
+        ["id"] = new("id", "number", null, false, 18, 2, false, false, null, null, null, null, null, null),
+        ["recordKey"] = new("recordKey", "choice", null, false, 18, 2, false, false, null, null, null, null, null, null),
+        ["isActive"] = new("isActive", "bool", null, false, 18, 2, false, false, null, null, null, null, null, null),
+        ["createdAtUtc"] = new("createdAtUtc", "datetime", null, false, 18, 2, false, false, null, null, null, null, null, null),
+        ["createdBy"] = new("createdBy", "user", null, false, 18, 2, false, false, null, null, null, null, null, null),
+        ["updatedAtUtc"] = new("updatedAtUtc", "datetime", null, false, 18, 2, false, false, null, null, null, null, null, null),
+        ["updatedBy"] = new("updatedBy", "user", null, false, 18, 2, false, false, null, null, null, null, null, null),
+    };
+
+    public static RecordField? Of(RecordType type, string? name) => name is null ? null : type.Field(name) ?? SystemFields.GetValueOrDefault(name);
+
+    /// <summary>Every column of a row: the system columns, then the fields.</summary>
+    public static IReadOnlyList<string> All(RecordType type) => SystemFields.Keys.Concat(type.Fields.Select(f => f.Name)).ToList();
+
+    /// <summary>One row by id, as name to value; null when there is none.</summary>
+    public static async Task<Dictionary<string, object?>?> RowAsync(PEMSDbContext db, RecordType type, int id, CancellationToken ct)
+    {
+        var names = All(type);
+        var sql = $"SELECT {string.Join(", ", names.Select(n => RecordSql.Column(type, n)))} FROM {RecordSql.Quoted(type.Key)} WHERE [Id] = @p0;";
+        return (await RecordDb.RowsAsync(db, sql, [id], names, ct)).FirstOrDefault();
+    }
+
+    /// <summary>Checks the names a definition uses; the first unknown one, or null.</summary>
+    public static string? Unknown(RecordType type, IEnumerable<string> names) => names.FirstOrDefault(n => Of(type, n) is null);
+
+    /// <summary>The structural check of a data source or action naming a record type: the key and the shape of the names (the names themselves are checked against the record type when it runs).</summary>
+    public static void CheckKey(JsonObject? parameters, List<DefinitionFieldError> errors)
+    {
+        if (EntityJson.Str(parameters?["recordType"]) is not { } key || !RecordSql.TypeKey.IsMatch(key))
+            errors.Add(new("/recordType", "required", "Def_Err_Required", "parameters.recordType is the key of a record type (small letters, digits and -)."));
+    }
+
+    public static void CheckNames(IEnumerable<string> names, string at, List<DefinitionFieldError> errors)
+    {
+        foreach (var n in names)
+            if (!RecordSql.FieldName.IsMatch(n)) errors.Add(new(at, "invalid-name", "Def_Err_Key", $"'{n}' is not a field name."));
+    }
+}
+
+/// <summary>
+/// Grid rows of a record type: <c>{ "kind": "grid", "provider": "record", "parameters": { "recordType": "tool-loans-loan", "fields": ["code", "toolName", "dueDate", "isActive"], "search": ["code", "toolName"],
+/// "sort": ["-dueDate"], "where": { "borrower": "$user" }, "lookups": [ { "name": "categoryName", "field": "categoryId", "label": "title" } ] } }</c>. <c>id</c> is always returned. A lookup adds the label of
+/// the row a lookup field points to (read with the target's own rights).
+/// </summary>
+public sealed class RecordGridProvider(IServiceScopeFactory scopes) : IGridDataProvider
+{
+    public string Key => "record";
+    public IReadOnlyCollection<string>? AllowedRoles => null;
+
+    public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
+    {
+        var errors = new List<DefinitionFieldError>();
+        RecordFields.CheckKey(parameters, errors);
+        var fields = EntityJson.Names(parameters?["fields"]);
+        if (fields.Count == 0) errors.Add(new("/fields", "required", "Def_Err_Required", "A grid needs the list of fields it exposes."));
+        RecordFields.CheckNames(fields, "/fields", errors);
+        foreach (var s in EntityJson.Names(parameters?["search"])) if (!fields.Contains(s)) errors.Add(new("/search", "not-exposed", "Def_Err_NotReadable", $"The searched '{s}' must be one of the fields."));
+        foreach (var s in EntityJson.Names(parameters?["sort"])) if (!fields.Contains(s.TrimStart('-'))) errors.Add(new("/sort", "not-exposed", "Def_Err_NotReadable", $"The default sort '{s}' must be one of the fields."));
+        if (parameters?["where"] is { } w && w is not JsonObject) errors.Add(new("/where", "wrong-type", "Def_Err_Type", "where is an object: field to value."));
+        if (parameters?["lookups"] is JsonArray lookups)
+            for (var i = 0; i < lookups.Count; i++)
+                if (lookups[i] is not JsonObject l || string.IsNullOrWhiteSpace(EntityJson.Str(l["name"])) || !fields.Contains(EntityJson.Str(l["field"]) ?? "") || !RecordSql.FieldName.IsMatch(EntityJson.Str(l["label"]) ?? ""))
+                    errors.Add(new($"/lookups/{i}", "wrong-lookup", "Def_Err_Type", "A lookup is { name, field (a lookup field among the fields), label (a field of the target) }."));
+        return errors;
+    }
+
+    public async Task<(IReadOnlyList<object> Items, int Total)> QueryAsync(GridDataRequest request, CancellationToken ct)
+    {
+        using var scope = ActionScope.Open(scopes);
+        var type = await scope.ServiceProvider.GetRequiredService<RecordTypeRegistry>().GetAsync(request.Parameters.GetValueOrDefault("recordType"), ct) ?? throw new GridQueryException("unknown record type");
+        if (!await RecordAccess.CanReadAsync(scope.ServiceProvider, type, request.Roles, ct)) throw new UnauthorizedAccessException();
+        var db = scope.ServiceProvider.GetRequiredService<PEMSDbContext>();
+        string[] Names(string key) => (JsonNode.Parse(request.Parameters.GetValueOrDefault(key) ?? "[]") as JsonArray ?? []).Select(x => EntityJson.Str(x) ?? "").ToArray();
+        var fields = Names("fields").Append("id").Distinct(StringComparer.Ordinal).ToList();
+        if (RecordFields.Unknown(type, fields.Concat(Names("search"))) is { } unknown) throw new GridQueryException($"'{unknown}' is not a field of {type.Key}.");
+
+        var parameters = new List<object?>();
+        var filter = new RecordFilter(type, parameters);
+        filter.Fixed(JsonNode.Parse(request.Parameters.GetValueOrDefault("where") ?? "{}") as JsonObject, request.UserName);
+        foreach (var f in request.Grid.Filters) filter.Column(f, fields);
+        filter.Search(request.Grid.Search, Names("search").Where(s => RecordFields.Of(type, s)!.IsText).ToList());
+
+        var sorts = request.Grid.Sort.Count > 0 ? request.Grid.Sort : Names("sort").Select(s => new GridSort(s.TrimStart('-'), s.StartsWith('-'))).ToList();
+        var order = new List<string>();
+        foreach (var s in sorts.Take(5))
+        {
+            var name = fields.FirstOrDefault(n => string.Equals(n, s.Field, StringComparison.OrdinalIgnoreCase)) ?? throw new GridQueryException($"'{s.Field}' cannot be sorted.");
+            order.Add(RecordSql.Column(type, name) + (s.Descending ? " DESC" : " ASC"));
+        }
+        order.Add("[Id] ASC");   // deterministic paging: a page never repeats a row
+
+        var from = $" FROM {RecordSql.Quoted(type.Key)}{filter.Sql}";
+        var total = Convert.ToInt32(await RecordDb.ScalarAsync(db, "SELECT COUNT(*)" + from + ";", parameters, ct), CultureInfo.InvariantCulture);
+        var paged = new List<object?>(parameters) { (request.Grid.Page - 1) * request.Grid.PageSize, request.Grid.PageSize };
+        var sql = $"SELECT {string.Join(", ", fields.Select(n => RecordSql.Column(type, n)))}{from} ORDER BY {string.Join(", ", order)} OFFSET @p{paged.Count - 2} ROWS FETCH NEXT @p{paged.Count - 1} ROWS ONLY;";
+        var rows = await RecordDb.RowsAsync(db, sql, paged, fields, ct);
+        foreach (var row in rows) foreach (var k in row.Keys.ToList()) row[k] = RecordValues.Shown(row[k]);
+
+        if (JsonNode.Parse(request.Parameters.GetValueOrDefault("lookups") ?? "[]") is JsonArray lookups && rows.Count > 0)
+            foreach (var l in lookups.OfType<JsonObject>())
+            {
+                var column = EntityJson.Str(l["name"])!;
+                var source = type.Field(EntityJson.Str(l["field"]));
+                var target = source?.Type == "lookup" ? await scope.ServiceProvider.GetRequiredService<RecordTypeRegistry>().GetAsync(source.Target, ct) : null;
+                var label = EntityJson.Str(l["label"]);
+                if (target is null || RecordFields.Of(target, label) is null) throw new GridQueryException($"The lookup '{column}' is not set up.");
+                if (!await RecordAccess.CanReadAsync(scope.ServiceProvider, target, request.Roles, ct)) { foreach (var row in rows) row[column] = null; continue; }
+                var ids = rows.Select(r => r.GetValueOrDefault(source!.Name)).OfType<int>().Distinct().Take(500).ToList();
+                var labels = new Dictionary<int, object?>();
+                if (ids.Count > 0)
+                {
+                    var p = ids.Cast<object?>().ToList();
+                    var found = await RecordDb.RowsAsync(db, $"SELECT [Id], {RecordSql.Column(target, label!)} FROM {RecordSql.Quoted(target.Key)} WHERE [Id] IN ({string.Join(", ", ids.Select((_, i) => "@p" + i.ToString(CultureInfo.InvariantCulture)))});", p, ["id", "label"], ct);
+                    foreach (var f in found) labels[(int)f["id"]!] = RecordValues.Shown(f["label"]);
+                }
+                foreach (var row in rows) row[column] = row.GetValueOrDefault(source!.Name) is int id ? labels.GetValueOrDefault(id) : null;
+            }
+        return (rows.Cast<object>().ToList(), total);
+    }
+}
+
+/// <summary>The options of a field from a record type: <c>{ "kind": "provider", "provider": "record-options", "parameters": { "recordType": "tool-loans-tool-category", "value": "id", "label": "title",
+/// "activeOnly": true, "where": { } } }</c>. <c>value</c> defaults to <c>id</c>, <c>label</c> to the record type's title field; inactive rows are left out unless <c>activeOnly</c> is false.</summary>
+public sealed class RecordOptionsProvider(IServiceScopeFactory scopes) : IDataSourceProvider
+{
+    public const int MaxOptions = 2000;
+    public string Key => "record-options";
+    public IReadOnlyCollection<string>? AllowedRoles => null;
+
+    public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
+    {
+        var errors = new List<DefinitionFieldError>();
+        RecordFields.CheckKey(parameters, errors);
+        foreach (var k in new[] { "value", "label" })
+            if (parameters?[k] is { } n && !RecordSql.FieldName.IsMatch(EntityJson.Str(n) ?? "")) errors.Add(new("/" + k, "invalid-name", "Def_Err_Key", $"parameters.{k} is a field name."));
+        if (parameters?["activeOnly"] is { } a && !(a is JsonValue av && av.TryGetValue<bool>(out _))) errors.Add(new("/activeOnly", "wrong-type", "Def_Err_Type", "activeOnly is true or false."));
+        if (parameters?["where"] is { } w && w is not JsonObject) errors.Add(new("/where", "wrong-type", "Def_Err_Type", "where is an object: field to value."));
+        return errors;
+    }
+
+    public async Task<IReadOnlyList<FieldOption>> LoadAsync(DataSourceRequest request, CancellationToken ct)
+    {
+        using var scope = ActionScope.Open(scopes);
+        var type = await scope.ServiceProvider.GetRequiredService<RecordTypeRegistry>().GetAsync(request.Parameters.GetValueOrDefault("recordType"), ct) ?? throw new InvalidOperationException("unknown record type");
+        if (!await RecordAccess.CanReadAsync(scope.ServiceProvider, type, request.Roles, ct)) return [];
+        var value = request.Parameters.GetValueOrDefault("value") ?? "id";
+        var label = request.Parameters.GetValueOrDefault("label") ?? type.TitleField ?? "id";
+        if (RecordFields.Unknown(type, [value, label]) is { } unknown) throw new InvalidOperationException($"'{unknown}' is not a field of {type.Key}.");
+        var parameters = new List<object?>();
+        var filter = new RecordFilter(type, parameters);
+        if (request.Parameters.GetValueOrDefault("activeOnly") is not "false") filter.Add("[IsActive] = 1");
+        filter.Fixed(JsonNode.Parse(request.Parameters.GetValueOrDefault("where") ?? "{}") as JsonObject, request.UserName);
+        var db = scope.ServiceProvider.GetRequiredService<PEMSDbContext>();
+        var sql = $"SELECT TOP ({MaxOptions}) {RecordSql.Column(type, value)}, {RecordSql.Column(type, label)} FROM {RecordSql.Quoted(type.Key)}{filter.Sql} ORDER BY {RecordSql.Column(type, label)}, [Id];";
+        var rows = await RecordDb.RowsAsync(db, sql, parameters, ["value", "label"], ct);
+        return rows.Select(r => new FieldOption { Value = EntityJson.Show(r["value"]), Label = TranslatableText.Literal(EntityJson.Show(r["label"])) }).ToList();
+    }
+}
+
+/// <summary>
+/// Aggregates of a record type for dashboards and reports: <c>{ "kind": "grid", "provider": "record-aggregate", "parameters": { "recordType": "tool-loans-loan", "groupBy": "status",
+/// "measures": [ { "name": "loans", "fn": "count" }, { "name": "items", "fn": "sum", "field": "quantity" } ], "where": { "isActive": true }, "maxRows": 50000 } }</c>. Same grouping, sorting and paging as
+/// <see cref="EntityAggregateProvider"/>.
+/// </summary>
+public sealed class RecordAggregateProvider(IServiceScopeFactory scopes) : IGridDataProvider
+{
+    private static readonly HashSet<string> Functions = new(StringComparer.Ordinal) { "count", "sum", "avg", "min", "max" };
+    public string Key => "record-aggregate";
+    public IReadOnlyCollection<string>? AllowedRoles => null;
+
+    public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
+    {
+        var errors = new List<DefinitionFieldError>();
+        RecordFields.CheckKey(parameters, errors);
+        if (!RecordSql.FieldName.IsMatch(EntityJson.Str(parameters?["groupBy"]) ?? "")) errors.Add(new("/groupBy", "invalid-name", "Def_Err_Key", "groupBy is a field name."));
+        if (parameters?["maxRows"] is { } mr && !(mr is JsonValue mv && mv.TryGetValue<int>(out var max) && max is >= 1 and <= EntityAggregateProvider.AbsoluteMaxRows)) errors.Add(new("/maxRows", "range", "Def_Err_Range", $"maxRows is a whole number from 1 to {EntityAggregateProvider.AbsoluteMaxRows}."));
+        if (parameters?["measures"] is not JsonArray measures || measures.Count is 0 or > 10) { errors.Add(new("/measures", "required", "Def_Err_Required", "measures is a list of 1 to 10 aggregates.")); return errors; }
+        var names = new HashSet<string>(StringComparer.Ordinal) { EntityJson.Str(parameters["groupBy"]) ?? "" };
+        for (var i = 0; i < measures.Count; i++)
+        {
+            if (measures[i] is not JsonObject m) { errors.Add(new($"/measures/{i}", "wrong-type", "Def_Err_Type", "A measure is an object.")); continue; }
+            if (EntityJson.Str(m["name"]) is not { } name || string.IsNullOrWhiteSpace(name) || !names.Add(name)) errors.Add(new($"/measures/{i}/name", "duplicate", "Def_Err_Duplicate", "A measure has a name of its own (the column key)."));
+            var fn = EntityJson.Str(m["fn"]);
+            if (fn is null || !Functions.Contains(fn)) errors.Add(new($"/measures/{i}/fn", "unknown-function", "Def_Err_Type", "fn is count, sum, avg, min or max."));
+            else if (fn != "count" && !RecordSql.FieldName.IsMatch(EntityJson.Str(m["field"]) ?? "")) errors.Add(new($"/measures/{i}/field", "required", "Def_Err_Required", $"{fn} reads a number field (field)."));
+        }
+        if (parameters["where"] is { } w && w is not JsonObject) errors.Add(new("/where", "wrong-type", "Def_Err_Type", "where is an object: field to value."));
+        return errors;
+    }
+
+    public async Task<(IReadOnlyList<object> Items, int Total)> QueryAsync(GridDataRequest request, CancellationToken ct)
+    {
+        using var scope = ActionScope.Open(scopes);
+        var type = await scope.ServiceProvider.GetRequiredService<RecordTypeRegistry>().GetAsync(request.Parameters.GetValueOrDefault("recordType"), ct) ?? throw new GridQueryException("unknown record type");
+        if (!await RecordAccess.CanReadAsync(scope.ServiceProvider, type, request.Roles, ct)) throw new UnauthorizedAccessException();
+        var groupBy = request.Parameters.GetValueOrDefault("groupBy") ?? throw new GridQueryException("groupBy is missing");
+        var measureNodes = (JsonNode.Parse(request.Parameters.GetValueOrDefault("measures") ?? "[]") as JsonArray ?? []).OfType<JsonObject>().ToList();
+        var valueFields = measureNodes.Where(m => EntityJson.Str(m["fn"]) != "count").Select(m => EntityJson.Str(m["field"])!).Distinct(StringComparer.Ordinal).ToList();
+        if (RecordFields.Unknown(type, valueFields.Prepend(groupBy)) is { } unknown) throw new GridQueryException($"'{unknown}' is not a field of {type.Key}.");
+        if (valueFields.FirstOrDefault(v => RecordFields.Of(type, v)!.Type is not ("number" or "decimal")) is { } notNumber) throw new GridQueryException($"'{notNumber}' is not a number field.");
+        var measures = measureNodes.Select(m => new AggregateMeasure(EntityJson.Str(m["name"])!, EntityJson.Str(m["fn"])!, EntityJson.Str(m["fn"]) == "count" ? null : valueFields.IndexOf(EntityJson.Str(m["field"])!) + 1)).ToList();
+        var maxRows = int.TryParse(request.Parameters.GetValueOrDefault("maxRows"), CultureInfo.InvariantCulture, out var configured) ? Math.Clamp(configured, 1, EntityAggregateProvider.AbsoluteMaxRows) : EntityAggregateProvider.DefaultMaxRows;
+
+        var parameters = new List<object?> { maxRows };
+        var filter = new RecordFilter(type, parameters);
+        filter.Fixed(JsonNode.Parse(request.Parameters.GetValueOrDefault("where") ?? "{}") as JsonObject, request.UserName);
+        var columns = valueFields.Prepend(groupBy).ToList();
+        var db = scope.ServiceProvider.GetRequiredService<PEMSDbContext>();
+        var sql = $"SELECT TOP (@p0) {string.Join(", ", columns.Select(c => RecordSql.Column(type, c)))} FROM {RecordSql.Quoted(type.Key)}{filter.Sql};";
+        var names = columns.Select((c, i) => "c" + i.ToString(CultureInfo.InvariantCulture)).ToList();
+        var rows = await RecordDb.RowsAsync(db, sql, parameters, names, ct);
+        var grouped = EntityAggregateProvider.Aggregate(rows.Select(r => names.Select(n => RecordValues.Shown(r[n])).ToArray()), groupBy, measures);
+        return EntityAggregateProvider.Shape(grouped, request.Grid);
+    }
+}
+
+/// <summary>
+/// The schema of the record types (SCRUM-38, ADR-0017 point 4): after the system definitions are shipped, every published record type gets its table in schema <c>mod</c> and every field its column.
+/// Additive only: a missing table is created, a missing column is added; a removed field stays, a changed type or size is reported and waits for the schema-change planner (#13). Nothing is ever dropped
+/// or altered. Then the data sources and actions that name a record type are checked against it, so a misspelled field is reported at start, not when a user opens the page.
+/// </summary>
+public static class RecordSchemaApplier
+{
+    public static async Task<IReadOnlyList<string>> ApplyAsync(IServiceProvider services, CancellationToken ct = default)
+    {
+        var log = services.GetService<ILoggerFactory>()?.CreateLogger("RecordSchemaApplier");
+        var db = services.GetRequiredService<PEMSDbContext>();
+        var problems = new List<string>();
+        if (!db.Database.IsSqlServer()) { log?.LogInformation("Record types: skipped, the database is not SQL Server."); return problems; }
+        var registry = new RecordTypeRegistry(services.GetRequiredService<IDefinitionStore>());
+        var types = await registry.AllAsync(ct);
+        if (types.Count == 0) return problems;
+        await RecordDb.ExecuteAsync(db, RecordSql.EnsureSchema, [], ct);
+        int created = 0, added = 0;
+        foreach (var type in types)
+        {
+            try
+            {
+                var table = $"{RecordSql.Schema}.{type.Table}";
+                var exists = Convert.ToInt32(await RecordDb.ScalarAsync(db, RecordSql.TableExists.Replace("@table", "@p0"), [table], ct), CultureInfo.InvariantCulture) == 1;
+                if (!exists)
+                {
+                    await RecordDb.ExecuteAsync(db, RecordSql.CreateTable(type), [], ct);
+                    await RecordDb.ExecuteAsync(db, RecordSql.CreateRecordKeyIndex(type), [], ct);
+                    created++;
+                    continue;
+                }
+                var columns = await RecordDb.RowsAsync(db, RecordSql.Columns.Replace("@table", "@p0"), [table], ["name", "type", "max", "precision", "scale"], ct);
+                var declared = columns.ToDictionary(c => (string)c["name"]!, c => RecordSql.Declared((string)c["type"]!, Convert.ToInt32(c["max"], CultureInfo.InvariantCulture), Convert.ToInt32(c["precision"], CultureInfo.InvariantCulture), Convert.ToInt32(c["scale"], CultureInfo.InvariantCulture)), StringComparer.OrdinalIgnoreCase);
+                foreach (var field in type.Fields)
+                {
+                    if (!declared.TryGetValue(field.Name, out var existing)) { await RecordDb.ExecuteAsync(db, RecordSql.AddColumn(type, field), [], ct); added++; continue; }
+                    if (!string.Equals(existing, field.SqlType, StringComparison.OrdinalIgnoreCase))
+                        problems.Add($"record-type {type.Key}: the column '{field.Name}' is {existing}, the definition says {field.SqlType}; it is kept as it is until the schema-change planner moves it.");
+                }
+            }
+            catch (DbException ex) { problems.Add($"record-type {type.Key}: {ex.Message}"); }
+        }
+        problems.AddRange(await CheckUsagesAsync(services.GetRequiredService<IDefinitionStore>(), types, ct));
+        log?.LogInformation("Record types: {Types} read, {Created} tables created, {Added} columns added.", types.Count, created, added);
+        foreach (var p in problems) log?.LogError("Record type problem: {Problem}", p);
+        return problems;
+    }
+
+    /// <summary>The record names used by data sources and actions (steps included) that the record types do not have.</summary>
+    public static async Task<IReadOnlyList<string>> CheckUsagesAsync(IDefinitionStore store, IReadOnlyList<RecordType> types, CancellationToken ct)
+    {
+        var byKey = types.ToDictionary(t => t.Key, StringComparer.Ordinal);
+        var problems = new List<string>();
+        foreach (var d in await store.ListPublishedAsync("data-source", "core", ct))
+            if (JsonNode.Parse(d.PayloadJson) is JsonObject root && EntityJson.Str(root["provider"]) is "record" or "record-options" or "record-aggregate")
+                problems.AddRange(Usage($"data-source {d.Key}", root["parameters"] as JsonObject, byKey));
+        foreach (var d in await store.ListPublishedAsync("action", "core", ct))
+        {
+            if (JsonNode.Parse(d.PayloadJson) is not JsonObject root) continue;
+            var steps = new List<JsonObject> { root };
+            if ((root["parameters"] as JsonObject)?["steps"] is JsonArray s) steps.AddRange(s.OfType<JsonObject>());
+            foreach (var step in steps)
+                if (EntityJson.Str(step["handler"]) is { } h && h.StartsWith("record.", StringComparison.Ordinal))
+                    problems.AddRange(Usage($"action {d.Key}", step["parameters"] as JsonObject, byKey));
+        }
+        return problems;
+    }
+
+    public static IEnumerable<string> Usage(string where, JsonObject? parameters, IReadOnlyDictionary<string, RecordType> types)
+    {
+        var key = EntityJson.Str(parameters?["recordType"]);
+        if (key is null || !types.TryGetValue(key, out var type)) { yield return $"{where}: the record type '{key}' does not exist."; yield break; }
+        var names = new List<string>();
+        names.AddRange(EntityJson.Names(parameters!["fields"]));
+        names.AddRange(EntityJson.Names(parameters["search"]));
+        names.AddRange(EntityJson.Names(parameters["required"]));
+        foreach (var k in new[] { "value", "label", "groupBy", "field" }) if (EntityJson.Str(parameters[k]) is { } n) names.Add(n);
+        if (parameters["map"] is JsonObject map) names.AddRange(map.Select(m => EntityJson.Str(m.Value) ?? ""));
+        foreach (var o in new[] { "defaults", "where" }) if (parameters[o] is JsonObject obj) names.AddRange(obj.Select(x => x.Key));
+        if (parameters["unique"] is JsonArray unique) foreach (var u in unique.OfType<JsonObject>()) names.AddRange(EntityJson.Names(u["fields"]));
+        if (parameters["measures"] is JsonArray measures) foreach (var m in measures.OfType<JsonObject>()) if (EntityJson.Str(m["field"]) is { } f) names.Add(f);
+        foreach (var n in names.Distinct(StringComparer.Ordinal))
+            if (RecordFields.Of(type, n) is null) yield return $"{where}: '{n}' is not a field of the record type {type.Key}.";
+    }
+}
