@@ -18,3 +18,5 @@ Standing preferences (from the owner's messages; the memory index and guideline 
 Decide alone: naming, internal structure, test layout, which generic component to use. **Ask first** (one short question, with a recommendation): cancelling or removing an issue from the sprint when work or review is already done, changing a price, licence or commercial claim, deleting data, breaking a rule in AGENTS.md, anything outward-facing (publishing, sending).
 
 Record a durable decision in the guideline (chapter 4 for platform, 0 for process) with the date and who decided, and one line in `learnings-log.md`.
+
+- **A module is data (owner 2026-12-03):** the owner decided that modules are produced only as definitions in the database (seed or migration package), and only the component library and engines grow; an exception needs the owner's explicit yes ([chapter 10](../../../docs/guidelines/10-module-development-pattern.md), [how-to](../../../docs/how-to/build-a-module-as-data.md), [ADR-0017](../../../plan/adr/0017-module-as-data.md)).

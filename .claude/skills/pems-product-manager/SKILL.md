@@ -12,3 +12,5 @@ description: Act as PEMS product/project manager: turn the owner's goal into a c
 5. **Sprint hygiene**: an approved batch goes into the current sprint, assigned (a person, never empty); unrelated not-started issues go back to the backlog; do not remove finished or in-review work from a sprint without the owner's yes.
 6. **Dependencies** go into the row `depends` field (engines before conversions: components, data sources, routes, file results, behaviours).
 7. **Cheap Jira use**: minimal `fields`; `executeWrite` with `responseFields` avoids 3k-token echoes (guideline 09).
+
+- **A module is data (owner 2026-12-03):** word a module story as the definitions it needs and every missing capability as a generic engine or component issue under SCRUM-7 (consumers listed, no module name in the capability); a module issue never plans controllers, views, entities, migrations or seeders ([chapter 10](../../../docs/guidelines/10-module-development-pattern.md), [how-to](../../../docs/how-to/build-a-module-as-data.md), [ADR-0017](../../../plan/adr/0017-module-as-data.md)).

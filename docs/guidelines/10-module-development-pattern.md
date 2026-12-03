@@ -1,0 +1,67 @@
+# 10. Module development pattern - a module is data
+
+Status: v1.0 - 2026-12-03 (owner decision, [ADR-0017](../../plan/adr/0017-module-as-data.md), SCRUM-997). Read it **before any work on a new module or a new process**, and before any change to an engine or the component library.
+
+## 1. The rule in one paragraph
+
+A new PEMS module is **only definitions**: JSON files under `PEMS.Persistence/Definitions/System/{kind}/{module}/{key}.json` that the system seeder ships into the database tables at every start (and the migrator package ships to a customer). Its records, value lists, sample records, forms, pages, reads, writes, routes, menu, process, permissions and help are all definitions. **Code changes are allowed only in the component library and the engines**, and only when no existing capability can express the need; every such change is generic and serves every module. Edits and creations for a module are limited to the **inputs** of components and engines that come from those definitions.
+
+## 2. What a module is made of
+
+| You need | Write this definition | Notes |
+|---|---|---|
+| A table of records | `record-type` | real table `mod.{Module}_{Key}`, additive schema, field types in ADR-0017 point 4 |
+| A value list (status, category, type) | `reference-data` with `recordType` or a platform list | rows with stable `key`; customer rows are never touched |
+| Demo rows | `reference-data` with `sample: true` | synthetic only, applied when `Definitions:Samples:Apply` is on |
+| A list, detail, dashboard or text page | `page` (+ `layout`) | page templates are components (ListPage, DetailPage, DashboardPage, content blocks) |
+| A form | `form` | fields, validation, messages, conditions, steps |
+| A read (grid, options, aggregate) | `data-source` (`record`, `record-options`, `record-aggregate`) | rights of the user, paging, search, sort |
+| A write | `action` (`record.create`, `record.update`, `record.delete`, `action.steps`, `file.upload`, `file.export`, `pdf`) | `unique`, `deny`, `required`, `defaults` rules; one action for several writes |
+| An address | `route` | `/p/{page}`, `/f/{form}`, `/a/{action}`, `/d/{data-source}` |
+| A menu entry | `menu` | visibility by the permission rule language |
+| A process (states, approvals) | `workflow` + steps `workflow.start` / `workflow.execute` | stages with keys, transitions, roles; the record's `status` field follows the stage |
+| Permissions and roles | `permission-set` | `Module.Action` permissions, roles, default grants; `DefinitionGrants` for per-definition access |
+| Help and reference procedures | `help-article` | neutral text in fa and en, category, related articles, standard reference |
+| Reports and KPIs | `data-source` `record-aggregate` + dashboard `page`, `file.export`, `pdf` | no report code |
+| Attachments | `file.upload` step writing a `file` field | upload guard and storage provider are the engine's |
+
+The how-to with a worked example: [docs/how-to/build-a-module-as-data.md](../how-to/build-a-module-as-data.md).
+
+## 3. What a module must never contain
+
+A controller, a Razor view or page, a static script or style, a domain entity class or DbSet, an EF migration for a module table, a C# seeder, a module service, handler or provider, a resx key for a definition text, a hard-coded menu item, a key-based branch inside an engine (`if (key == "my-module")`), or a copy of a component. The CI guard (section 6) refuses these files.
+
+## 4. When the engines or the library cannot express what you need
+
+1. **Inventory first**: the kinds above, `python tools/definition-audit/audit.py`, the component registry (`PEMS.UI`, `UiKeys`), the handler and provider keys (`DefinitionKinds`, `DefinitionActions`), chapter 4 section 7.
+2. **Use** an existing capability; **modify** the closest one with an optional, backwards-compatible input; **create** a new generic capability only when nothing fits (chapter 2 section 1, chapter 4 section 7).
+3. **Ask** with a Jira issue under the engine epic (SCRUM-7), worded generically ("a grid column that shows a progress bar", never "the strategy page needs ..."), listing the consumers. Search first; add yourself as a consumer of an existing issue (rule 28).
+4. **Continue** with everything that can already be expressed; never wait idle and never work around the gap with module code (chapter 0, dependency rule).
+5. The engine or library change is its own branch and pull request, declared with `engine-change: SCRUM-n` in the description, with tests (run at the owner's go) and a registry/manifest row where the library requires one.
+
+## 5. How a definition reaches the database
+
+- **Product release**: the file under `PEMS.Persistence/Definitions/System` is copied as `definitions-system`; at start the `SystemDefinitionSeeder` ships it (create new, upgrade unchanged, keep customised); the appliers then create tables and columns, permissions, lists and samples, workflows and help (ADR-0017 point 2). A broken file stops the start, so the startup check is the first test.
+- **Customer without a new release**: the same files go into a signed migrator package (`feed`), applied by the migrator (chapter 4 section 7, "The migration package").
+- **Administrator change**: through the definition workbench and designers (draft, impact, publish, roll back); a customised definition is never overwritten by a later ship.
+- Pull request description: `definitions:` lists the shipped files, `migration: none` for a module, `feed:` the package if any (change manifest, SCRUM-585).
+
+## 6. Guardrails (SCRUM-998)
+
+- `python tools/module-guard/guard.py --base origin/main` runs on every pull request (`.github/workflows/module-guard.yml`): it fails on a new module-code file (section 3), asks for `engine-change: SCRUM-n` when engine or library code is added, and checks every definition (envelope, path = `kind/appKey/key.json`, known kind, both `fa` and `en` in every translatable text, no script, inline style or external address). Run it locally before you push; `--self-test` checks the guard itself.
+- The ratchet test (SCRUM-611) still fails a new view or controller action when the build runs.
+- Reviewers refuse a module pull request that changes anything outside `PEMS.Persistence/Definitions/System/*/{module}/`, the plan, docs and tests.
+
+## 7. Data and content rules
+
+- Sample data is synthetic: invented names, codes and numbers; never data of a customer, partner or real person; no logo or organisation identity. Mark it `sample: true`.
+- Reference procedures are neutral and bilingual (fa and en); a source document is read only, never copied with its identity.
+- Texts live in the definition as `{ "fa": ..., "en": ... }`; never a resx key for a definition text.
+
+## 8. Roles
+
+- **Module builder** (developer or agent): writes definitions only, runs the guard, opens the module pull request, asks for engine/library changes.
+- **Definition engineer / engine owner**: extends engines and the library generically, keeps kinds, schemas, samples and tests, answers engine requests.
+- **Product manager**: words module stories as definitions and engine requests as generic capabilities.
+- **QA**: checks a module in the browser from its definitions (chapter 7), and that no module code was added.
+- **Owner**: approves exceptions (none expected) and architecture changes.
