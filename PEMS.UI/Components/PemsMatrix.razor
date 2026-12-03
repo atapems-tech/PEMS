@@ -7,7 +7,7 @@
 }
 else
 {
-    <div class="@Join("pems-matrix", Options.Css, Options.PageClass)" id="@Options.Id" data-pems-matrix="@(Options.ActionUrl ?? "")" @attributes="Options.Attributes">
+    <div class="@Join("pems-matrix", Heatmap ? "pems-matrix--heatmap" : null, Options.Css, Options.PageClass)" id="@Options.Id" data-pems-matrix="@(Heatmap ? "" : Options.ActionUrl ?? "")" @attributes="Options.Attributes">
         <div class="pems-matrix__scroll">
             <table class="table table-sm pems-matrix__table">
                 <thead>
@@ -26,7 +26,7 @@ else
                             <th scope="row">@r.Label</th>
                             @foreach (var c in Options.Columns)
                             {
-                                <td>@Cell(r, c)</td>
+                                <td class="@CellClass(r, c)">@Cell(r, c)</td>
                             }
                         </tr>
                     }
@@ -43,12 +43,36 @@ else
 
     private MatrixCell? Get(MatrixAxis r, MatrixAxis c) => Options.Cells.GetValueOrDefault(r.Key + "|" + c.Key);
 
+    private bool Heatmap => Options.Type == "heatmap";
+    private static readonly HashSet<string> Tones = new(StringComparer.Ordinal) { "success", "info", "warning", "danger", "primary", "secondary", "light", "dark" };
+
+    private static decimal? Number(string? text) => decimal.TryParse(text, System.Globalization.NumberStyles.Number, System.Globalization.CultureInfo.InvariantCulture, out var n) ? n : null;
+
+    /// <summary>The tone class of a heat-map cell: the first band that holds the cell value (or row key times column key); none outside every band.</summary>
+    private string? CellClass(MatrixAxis r, MatrixAxis c)
+    {
+        if (!Heatmap) return null;
+        var measured = Options.BandBy == "product" ? Number(r.Key) * Number(c.Key) : Number(Get(r, c)?.Value);
+        var band = measured is { } m ? Options.Bands.FirstOrDefault(b => (b.From is null || m >= b.From) && (b.To is null || m <= b.To)) : null;
+        return band is not null && Tones.Contains(band.Tone) ? "text-center text-bg-" + band.Tone : "text-center";
+    }
+
     private RenderFragment Cell(MatrixAxis r, MatrixAxis c) => b =>
     {
         var cell = Get(r, c);
         var value = cell?.Value ?? "";
         var label = r.Label + " / " + c.Label;
-        if (Options.ActionUrl is null)
+        if (Heatmap && Options.CellUrl is { Length: > 0 } url)
+        {
+            b.OpenElement(30, "a");
+            b.AddAttribute(31, "class", "pems-matrix__link d-block text-reset");
+            b.AddAttribute(32, "href", url.Replace("{row}", Uri.EscapeDataString(r.Key), StringComparison.Ordinal).Replace("{column}", Uri.EscapeDataString(c.Key), StringComparison.Ordinal));
+            b.AddAttribute(33, "aria-label", label + ": " + value);
+            b.AddContent(34, value);
+            b.CloseElement();
+            return;
+        }
+        if (Options.ActionUrl is null || Heatmap)
         {
             b.AddContent(0, value);
             return;

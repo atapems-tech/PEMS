@@ -222,7 +222,7 @@ Write a generic engine or component request (chapter 10 section 4), keep going w
 | Lookup to a platform entity (unit, employee, project, equipment ...) | `lookup` with `target: "entity:Department"` (an entity of the catalog with a whole-number key); a grid `lookups` label is a readable property such as `Name`, read with the entity's own read rights (empty when the user may not read it); a select uses `entity-options`. An entity that is not in the catalog (Meeting) is registered there first | on `main` (SCRUM-1006) |
 | Thresholds as settings; count against a setting | record-type `rules` with `settings` and `counts` | SCRUM-1007 |
 | Scoring grid, weekday matrix (editable) | `matrix` component (SCRUM-782, SCRUM-932) | on `main` |
-| 5 by 5 heat map, matrix from records | `matrix` with data binding and `type: "heatmap"` | SCRUM-1008 |
+| 5 by 5 heat map, matrix from records | `def:entity-matrix` over a `record-aggregate` with `groupBy: ["likelihood", "impact"]`, `type: "heatmap"`, `bands: [ { "from": 15, "tone": "danger" }, ... ]` (theme tones), `bandBy: "product"` for a score from row times column, fixed `rows`/`columns` for the 1 to 5 scale, `cellUrl` with `{row}` and `{column}` to the filtered list | on `main` (SCRUM-1008) |
 | Lookup value of a shipped or sample row | the target row's `key` as plain text (`"categoryId": "HAND"`); the referenced list must sort before the referencing one | on `main` (SCRUM-1001) |
 | Labels in the reader's language in selects and grids | label field `title` with its twin `titleFa` | on `main` (SCRUM-1003) |
 | Band, capped percentage, status from thresholds on one record | `compute` with `if`, `?:`, `min`, `max`, `round` | on `main` (SCRUM-35 slice 1) |
