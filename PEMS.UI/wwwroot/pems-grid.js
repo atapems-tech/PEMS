@@ -50,6 +50,8 @@
 
         var cols = cfg.columns.map(function (c) { return { key: c.key, actions: c.actions || [], header: c.header, type: c.type || 'text', width: c.width || 140, sortable: c.sortable !== false, filterable: c.filterable !== false, visible: !c.hidden, pinned: c.pinned || (c.type === 'actions' && cfg.pageSize !== 1 && (c.width || 140) <= 220 ? 'end' : null), align: c.align || null, href: c.href || null, icon: c.icon || null, iconOff: c.iconOff || null, subtitleKey: c.subtitleKey || null }; });
         var state = { sort: [], filters: {}, search: '', density: cfg.density || 'comfortable' };
+        // SCRUM-929: the definition's layout, brought back by Reset columns
+        var defaults = { cols: cols.map(function (c) { return { key: c.key, visible: c.visible, pinned: c.pinned, width: c.width }; }), density: state.density };
         var pages = {};                 // page number -> rows
         var inflight = {};
         var total = null;
@@ -175,6 +177,15 @@
             state.density = v.density || state.density;
         }
         function remember() { store(stateKey, snapshot()); }
+        // SCRUM-929 (baseline "Reset columns"): forget this user's widths, hidden and pinned columns and density; the sort, filters and search stay
+        function resetColumns() {
+            defaults.cols.forEach(function (d) { var c = cols.filter(function (x) { return x.key === d.key; })[0]; if (c) { c.visible = d.visible; c.pinned = d.pinned; c.width = d.width; } });
+            state.density = defaults.density;
+            try { window.localStorage.removeItem(stateKey); } catch (e) { /* storage blocked: nothing was remembered */ }
+            panel.hidden = true;
+            offsets = layoutColumns(); buildHeader(); draw();
+            var btn = slot(shell, 'columnsBtn'); if (btn && btn.focus) btn.focus();
+        }
 
         function rowHeight() { return state.density === 'compact' ? Math.round(cfg.rowHeight * 0.72) : cfg.rowHeight; }
         function visibleCols() { return cols.filter(function (c) { return c.visible; }); }
@@ -804,6 +815,12 @@
                 pin.addEventListener('click', function () { c.pinned = !c.pinned ? 'start' : c.pinned === 'start' ? 'end' : null; pin.setAttribute('data-pin', c.pinned || 'none'); offsets = layoutColumns(); buildHeader(); draw(); remember(); });
                 panel.appendChild(item);
             });
+            if (kind === 'columns') {
+                var reset = tpl('dg-menu-choice', { text: T.resetColumns || 'Reset columns' });
+                reset.setAttribute('data-grid-reset-columns', '');
+                reset.addEventListener('click', resetColumns);
+                panel.appendChild(reset);
+            }
             if (kind === 'density') ['comfortable', 'compact'].forEach(function (d) {
                 var item = tpl('dg-menu-choice', { text: d === 'compact' ? T.compact : T.comfortable });
                 if (state.density === d) item.classList.add('is-on');

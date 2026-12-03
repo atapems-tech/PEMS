@@ -110,6 +110,8 @@ public sealed record GridTexts
     public TranslatableText ViewScopeMe { get; init; } = TranslatableText.Of(("en", "Only me"), ("fa", "فقط من"));
     /// <summary>SCRUM-937: the first count pill of <see cref="DataGridOptions.Facets"/>, the one that clears the facet filter.</summary>
     public TranslatableText All { get; init; } = TranslatableText.Of(("en", "All"), ("fa", "همه"));
+    /// <summary>SCRUM-929: the last command of the Columns panel; it forgets the widths, hidden and pinned columns and density this user chose and shows the definition's layout again (the baseline "Reset columns").</summary>
+    public TranslatableText ResetColumns { get; init; } = TranslatableText.Of(("en", "Reset columns"), ("fa", "بازنشانی ستون‌ها"));
 
     /// <summary>The grid texts a page gets when it writes none (SCRUM-743: a stored page needs no texts block); every text has both languages, the page may still replace any of them.</summary>
     public static GridTexts Default { get; } = new()
