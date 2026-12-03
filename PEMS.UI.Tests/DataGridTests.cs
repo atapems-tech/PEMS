@@ -315,4 +315,52 @@ public sealed class DataGridTests
         Assert.Contains("actionUrl({ url: c.href.split('{value}').join(encodeURIComponent(String(v))) }, item)", js);
         Assert.Contains("if (cellHref) {", js);
     }
+
+    [Fact]
+    public void A_grid_without_settings_keeps_its_configuration_and_a_grid_with_them_carries_the_personal_choices()
+    {
+        // SCRUM-845 (R2 F-e, the baseline letters settings): reading pane, mark read on open, ask before the delete, page size; only a grid that declares them
+        Assert.Null(Config(Render(Sample()))["settings"]);
+        var options = Sample() with
+        {
+            Settings = new GridSettings { PreviewUrl = "/p/letter-details?id={raw.letterId}", Pane = "side", MarkReadAction = "read", ConfirmAction = "trash", Confirm = false, PageSizes = [50, 20, 0, 50] }
+        };
+        var s = Config(Render(options))["settings"]!;
+        Assert.Equal("/p/letter-details?id={raw.letterId}", (string?)s["previewUrl"]);
+        Assert.Equal(("side", "read", "trash"), ((string?)s["pane"], (string?)s["markReadAction"], (string?)s["confirmAction"]));
+        Assert.True((bool)s["markRead"]!); Assert.False((bool)s["confirm"]!);
+        Assert.Equal(new[] { 20, 50 }, ((JsonArray)s["pageSizes"]!).Select(n => (int)n!));
+        Assert.Equal("Reading pane", (string?)s["texts"]!["readingPane"]);
+        Assert.Equal("پنل خواندن", (string?)Config(RenderIn(options, "fa"))["settings"]!["texts"]!["readingPane"]);
+        Assert.True(new ComponentManifestCatalog(new PEMS.UI.Rendering.PemsComponentRegistry()).Validate("data-grid", System.Text.Json.JsonSerializer.Serialize(options, PEMS.UI.Abstractions.PemsJson.Options)).IsValid);
+    }
+
+    [Theory]
+    [InlineData("https://evil.example/p/x")]
+    [InlineData("//evil.example/p/x")]
+    [InlineData("javascript:alert(1)")]
+    public void The_reading_pane_shows_only_a_page_of_this_site_and_an_unknown_pane_is_off(string address)
+    {
+        var s = Config(Render(Sample() with { Settings = new GridSettings { PreviewUrl = address, Pane = "bottom" } }))["settings"]!;
+        Assert.Null(s["previewUrl"]);
+        Assert.Equal("off", (string?)s["pane"]);
+    }
+
+    [Fact]
+    public void The_script_keeps_the_choices_per_user_and_builds_the_panel_and_the_pane_from_templates()
+    {
+        var js = Read("PEMS.UI", "wwwroot", "pems-grid.js");
+        Assert.Contains("var prefsKey = 'PemsGrid.settings.' + root.id;", js);
+        Assert.Contains("cfg.viewsKey + '.settings'", js);                                     // on the server: the saved views store, scope user
+        Assert.Contains("postForm('/a/grid-view-save', { viewsKey: serverPrefsKey, name: 'settings', scope: 'user'", js);
+        Assert.Contains("keepalive: true", js);                                              // mark read survives leaving the page
+        Assert.Contains("function asks(a) { return !!a.confirm && !(S && S.confirmAction && a.key === S.confirmAction && prefs.confirm === false); }", js);
+        Assert.Contains("prefs.keys === false", js);
+        var templates = Read("PEMS.UI", "Components", "PemsScriptTemplates.razor");
+        foreach (var name in new[] { "dg-settings-btn", "dg-setting-select", "dg-setting-check", "dg-body", "dg-pane" })
+        {
+            Assert.Contains("'" + name + "'", js);
+            Assert.Contains($"data-pems-template=\"{name}\"", templates);
+        }
+    }
 }
