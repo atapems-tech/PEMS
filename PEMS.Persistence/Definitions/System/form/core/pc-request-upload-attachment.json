@@ -53,6 +53,10 @@
             "en": "This field is required.",
             "fa": "این فیلد الزامی است."
           }
+        },
+        "helpText": {
+          "en": "If Pos/Item is mentioned, attach the related drawing or document.",
+          "fa": "در صورت ذکر Pos/Item، نقشه یا سند مربوطه را پیوست کنید."
         }
       },
       {
@@ -94,6 +98,7 @@
           }
         ]
       }
-    ]
+    ],
+    "openIn": "dialog"
   }
 }

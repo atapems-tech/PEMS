@@ -95,7 +95,11 @@
           "en": "The equipment is new",
           "fa": "تجهیز جدید است"
         },
-        "kind": "checkbox"
+        "kind": "checkbox",
+        "helpText": {
+          "en": "For a new equipment enter the equipment name as text.",
+          "fa": "برای تجهیز جدید نام تجهیز را به‌صورت متن وارد کنید."
+        }
       },
       {
         "name": "isRd",
@@ -112,7 +116,11 @@
           "fa": "شماره قطعه موجود (درخواست تغییر)"
         },
         "kind": "text",
-        "maxLength": 50
+        "maxLength": 50,
+        "helpText": {
+          "en": "Enter the existing part number and load its data.",
+          "fa": "شماره قطعه موجود را وارد و اطلاعات آن را بارگذاری کنید."
+        }
       },
       {
         "name": "changesMatchInventory",
@@ -136,7 +144,11 @@
               "fa": "خیر"
             }
           }
-        ]
+        ],
+        "helpText": {
+          "en": "Answer whether the requested changes match what is currently in inventory.",
+          "fa": "مشخص کنید تغییرات درخواستی با موجودی فعلی انبار منطبق است یا خیر."
+        }
       },
       {
         "name": "technicalClassId",
@@ -154,7 +166,11 @@
           "fa": "ویژگی‌ها (هر خط: نام = مقدار؛ خط اول متن آزاد است)"
         },
         "kind": "textArea",
-        "span": 2
+        "span": 2,
+        "helpText": {
+          "en": "FREE FORMAT TEXT is mandatory and must be a single line.",
+          "fa": "FREE FORMAT TEXT الزامی و باید تک‌خطی باشد."
+        }
       },
       {
         "name": "assetType",
@@ -186,7 +202,11 @@
               "fa": "دارایی کم‌ارزش"
             }
           }
-        ]
+        ],
+        "helpText": {
+          "en": "Low Value Asset is allowed only under the configured price threshold.",
+          "fa": "دارایی کم‌ارزش فقط زیر آستانه قیمتی تنظیم‌شده مجاز است."
+        }
       },
       {
         "name": "commodityGroup1Id",
@@ -228,7 +248,11 @@
           "fa": "واحد اندازه‌گیری"
         },
         "kind": "select",
-        "optionsFrom": "pc-form-units-opts"
+        "optionsFrom": "pc-form-units-opts",
+        "helpText": {
+          "en": "Unit of Measure is locked on a Change request.",
+          "fa": "واحد اندازه‌گیری در درخواست Change قفل است."
+        }
       },
       {
         "name": "manufacturerId",
@@ -237,7 +261,11 @@
           "fa": "سازنده"
         },
         "kind": "select",
-        "optionsFrom": "pc-form-manufacturers-opts"
+        "optionsFrom": "pc-form-manufacturers-opts",
+        "helpText": {
+          "en": "Manufacturer LOCAL: the part number is fixed to NO_PART_NR.",
+          "fa": "سازنده LOCAL: شماره قطعه ثابت و برابر NO_PART_NR است."
+        }
       },
       {
         "name": "isNewManufacturer",
@@ -254,7 +282,11 @@
           "fa": "نام سازنده جدید"
         },
         "kind": "text",
-        "maxLength": 200
+        "maxLength": 200,
+        "placeholder": {
+          "en": "Latin uppercase name",
+          "fa": "نام با حروف بزرگ لاتین"
+        }
       },
       {
         "name": "manufacturerPartNumber",
@@ -341,7 +373,11 @@
           "en": "Document no.",
           "fa": "شماره مدرک"
         },
-        "kind": "text"
+        "kind": "text",
+        "helpText": {
+          "en": "If Pos/Item is mentioned, attach the related drawing or document.",
+          "fa": "در صورت ذکر Pos/Item، نقشه یا سند مربوطه را پیوست کنید."
+        }
       },
       {
         "name": "planningMethodId",
@@ -350,7 +386,11 @@
           "fa": "روش برنامه‌ریزی"
         },
         "kind": "select",
-        "optionsFrom": "pc-form-planning-methods-opts"
+        "optionsFrom": "pc-form-planning-methods-opts",
+        "helpText": {
+          "en": "Planning method A sets Minimum Stock and Max Consumption Rate to 0.",
+          "fa": "روش برنامه‌ریزی A مقدار حداقل موجودی و حداکثر نرخ مصرف را صفر می‌کند."
+        }
       },
       {
         "name": "minimumStock",
@@ -433,7 +473,109 @@
           "fa": "ذخیره و ارسال برای تأیید"
         },
         "kind": "checkbox",
-        "span": 2
+        "span": 2,
+        "helpText": {
+          "en": "Generate the request number before submitting.",
+          "fa": "پیش از ارسال، شماره درخواست را تولید کنید."
+        }
+      }
+    ],
+    "sections": [
+      {
+        "key": "request",
+        "title": {
+          "en": "Request Information",
+          "fa": "اطلاعات درخواست"
+        },
+        "columns": 2,
+        "fields": [
+          "requestType",
+          "urgent",
+          "sectionId",
+          "isRd",
+          "existingPartNumber",
+          "changesMatchInventory"
+        ]
+      },
+      {
+        "key": "equipment",
+        "title": {
+          "en": "Equipment",
+          "fa": "تجهیزات"
+        },
+        "columns": 2,
+        "fields": [
+          "isNewEquipment"
+        ]
+      },
+      {
+        "key": "technical-class",
+        "title": {
+          "en": "Technical Class",
+          "fa": "کلاس فنی"
+        },
+        "columns": 2,
+        "fields": [
+          "technicalClassId",
+          "attributes"
+        ]
+      },
+      {
+        "key": "classification",
+        "title": {
+          "en": "Part Classification",
+          "fa": "طبقه‌بندی قطعه"
+        },
+        "columns": 2,
+        "fields": [
+          "assetType",
+          "commodityGroup1Id",
+          "commodityGroup2Id",
+          "productFamilyId",
+          "unitOfMeasureId",
+          "manufacturerId",
+          "isNewManufacturer",
+          "newManufacturerName",
+          "manufacturerPartNumber",
+          "supplierId",
+          "supplierPartNumber",
+          "partPrice",
+          "currencyId",
+          "typeDesignationId"
+        ]
+      },
+      {
+        "key": "other",
+        "title": {
+          "en": "Other Information",
+          "fa": "سایر اطلاعات"
+        },
+        "columns": 2,
+        "fields": [
+          "sparePartSerialNo",
+          "equipmentSerialNo",
+          "manufacturerDrawingNo",
+          "documentNo"
+        ]
+      },
+      {
+        "key": "planning",
+        "title": {
+          "en": "Inventory Planning",
+          "fa": "برنامه‌ریزی موجودی"
+        },
+        "columns": 2,
+        "fields": [
+          "planningMethodId",
+          "minimumStock",
+          "maxConsumptionRate",
+          "firstPurchaseQuantity",
+          "primaryIssuedRequired",
+          "issuedQty",
+          "stockGradeId",
+          "wantedReceiptDate",
+          "storageVolume"
+        ]
       }
     ]
   }

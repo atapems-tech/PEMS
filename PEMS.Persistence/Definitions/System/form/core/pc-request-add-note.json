@@ -53,8 +53,13 @@
             "fa": "این فیلد الزامی است."
           }
         },
-        "maxLength": 2000
+        "maxLength": 2000,
+        "placeholder": {
+          "en": "Write a note or reply...",
+          "fa": "یادداشت یا پاسخ بنویسید..."
+        }
       }
-    ]
+    ],
+    "openIn": "dialog"
   }
 }

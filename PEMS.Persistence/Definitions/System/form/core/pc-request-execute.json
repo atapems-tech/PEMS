@@ -95,6 +95,7 @@
         "kind": "text",
         "maxLength": 2000
       }
-    ]
+    ],
+    "openIn": "dialog"
   }
 }

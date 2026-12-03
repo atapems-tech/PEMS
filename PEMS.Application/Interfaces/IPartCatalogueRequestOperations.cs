@@ -12,7 +12,13 @@ public sealed record PcRequestHeadRow(int Id, string RequestNumber, string Reque
     string Supplier, string SupplierPartNumber, string Price, string TypeDesignation, string SparePartSerialNo, string EquipmentSerialNo, string ManufacturerDrawingNo, string DocumentNo,
     string PlanningMethod, string MinimumStock, string MaxConsumptionRate, string FirstPurchaseQuantity, bool PrimaryIssuedRequired, string IssuedQty, string StockGrade, DateTime? WantedReceiptDate, string StorageVolume,
     bool IsRd, string ExistingPartNumber, string ChangesMatchInventory, string FreeFormatText, string ActiveStep, bool CanEdit, bool CanApprove, bool CanReturn, bool CanCancel, bool RequiresPartNumber, bool IsAdminOverride, bool IsOrganizationBlocked,
-    string OrganizationBlockReason, bool CanRetryRouting);
+    string OrganizationBlockReason, bool CanRetryRouting)
+{
+    /// <summary>SCRUM-947: the baseline "Your action" panel showed when the user could approve, return, or cancel a request in approval.</summary>
+    public bool CanAct => CanApprove || CanReturn || (CanCancel && Status == "InApproval");
+    /// <summary>SCRUM-947: the baseline note box showed while the request was a draft, returned or in approval.</summary>
+    public bool CanAddNote => Status is "InApproval" or "Draft" or "Returned";
+}
 
 public sealed record PcRequestAttributeRow(string Name, string Value);
 public sealed record PcRequestStepRow(int Order, string StepKey, string Kind, string Status, string SkipReason, string AssignedTo, DateTime? DecidedDate);
