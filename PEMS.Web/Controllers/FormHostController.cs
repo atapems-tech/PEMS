@@ -90,7 +90,8 @@ public sealed class FormHostController(DefinitionPipeline pipeline, ActionExecut
         var chosen = chosenAction?.ActionKey;
         var actionKey = chosen ?? form.ActionKey;
         if (string.IsNullOrEmpty(actionKey)) return await Show(key, loaded, posted, validation.Errors, [TranslatableText.Of(("en", "This form has no action."), ("fa", "این فرم کنشی ندارد."))]);
-        var result = await actions.RunAsync(actionKey, new ActionInvocation(id is null ? validation.Values : new Dictionary<string, string?>(validation.Values) { ["id"] = id }, CultureInfo.CurrentUICulture.TwoLetterISOLanguageName, loaded.Context.Roles, loaded.Context.UserName, null, HttpContext.Connection.RemoteIpAddress?.ToString(), Request.Headers.UserAgent.ToString(), HostFiles.From(Request)), "core", ct);
+        var actionValues = FormEngine.ActionValues(form, validation.Values);   // SCRUM-845 (F-g): a template picker only reopens the form
+        var result = await actions.RunAsync(actionKey, new ActionInvocation(id is null ? actionValues : new Dictionary<string, string?>(actionValues) { ["id"] = id }, CultureInfo.CurrentUICulture.TwoLetterISOLanguageName, loaded.Context.Roles, loaded.Context.UserName, null, HttpContext.Connection.RemoteIpAddress?.ToString(), Request.Headers.UserAgent.ToString(), HostFiles.From(Request)), "core", ct);
         switch (result.Status)
         {
             case ActionStatus.Forbidden: return Forbid();

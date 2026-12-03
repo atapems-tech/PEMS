@@ -3,6 +3,12 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-03 - SCRUM-845: a template picker that reopens the form
+
+### Added
+
+- A select field with `reload: true` opens the form again with the chosen value in its address (`?{name}={value}`), so the form's load and pre-fill read it (the baseline compose "template" picker). The value is not handed to the action. A form without other changes leaves without the leave warning.
+
 ## 2026-12-03 - SCRUM-996: item rows for a textarea field
 
 ### Added

@@ -115,6 +115,12 @@ public sealed record FieldDescriptor
     public bool ColumnToggles { get; init; }
     /// <summary>SCRUM-932: a <see cref="FieldKind.CheckboxMatrix"/> with a text box above it that shows only the rows whose label contains the text. Off by default.</summary>
     public bool RowFilter { get; init; }
+    /// <summary>
+    /// SCRUM-845 (R2 F-g, the baseline compose "template" picker): choosing a value opens the form again with the value in its address (<c>?{name}={value}</c>), so
+    /// the form's load and the pre-fill read it (a template fills the letter). The field is a choice of the screen, not a value of the record: it is not handed to the action.
+    /// A select field only; off by default.
+    /// </summary>
+    public bool Reload { get; init; }
     /// <summary>SCRUM-830: a File field that takes several files (the action reads them as a list).</summary>
     public bool Multiple { get; init; }
     /// <summary>SCRUM-830: a File field offers only these extensions in the file dialog (<c>.pdf,.xlsx</c>); the upload profile of the action still decides what is accepted.</summary>
