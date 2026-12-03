@@ -14,61 +14,137 @@
   "payload": {
     "layout": "list-page",
     "route": "authorization-effective-role",
-    "template": "entity-list",
-    "args": {
-      "id": "authorization-effective-role",
-      "url": "/d/authorization-effective-role-grid",
-      "idField": "resourceName",
-      "columns": [
+    "regions": {
+      "content": [
         {
-          "key": "roleName",
-          "header": {
-            "en": "Role (type the exact role name in the filter)",
-            "fa": "نقش (نام دقیق نقش را در فیلتر بنویسید)"
-          },
-          "width": 280
+          "id": "intro",
+          "component": "content-blocks",
+          "options": {
+            "id": "authorization-effective-role-intro",
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "See what a Role can do, read live from the authorization engine.",
+                  "fa": "ببینید یک نقش چه کارهایی می‌تواند انجام دهد - مستقیماً از موتور مجوزدهی."
+                }
+              },
+              {
+                "type": "alert",
+                "tone": "info",
+                "text": {
+                  "en": "SystemAdmin bypasses this matrix by design.",
+                  "fa": "SystemAdmin طبق طراحی از این ماتریس عبور می‌کند."
+                }
+              },
+              {
+                "type": "link",
+                "href": "/p/authorization-effective-role",
+                "text": {
+                  "en": "By Role",
+                  "fa": "بر اساس نقش"
+                }
+              },
+              {
+                "type": "link",
+                "href": "/p/authorization-effective-user",
+                "text": {
+                  "en": "By User",
+                  "fa": "بر اساس کاربر"
+                }
+              }
+            ]
+          }
         },
         {
-          "key": "resourceName",
-          "header": {
-            "en": "Resource",
-            "fa": "منبع"
+          "id": "filters",
+          "component": "page-filters",
+          "options": {
+            "id": "effective-role-filters",
+            "resetUrl": "/p/authorization-effective-role",
+            "fields": [
+              {
+                "name": "roleName",
+                "label": {
+                  "en": "Role",
+                  "fa": "نقش"
+                },
+                "kind": "select",
+                "value": "{{params.roleName}}"
+              }
+            ]
           },
-          "width": 200
+          "bindings": {
+            "filterOptions": [
+              {
+                "field": "roleName",
+                "source": "/d/navigation-visibility-roles",
+                "valueField": "name",
+                "labelField": "displayName"
+              }
+            ]
+          }
         },
         {
-          "key": "actionName",
-          "header": {
-            "en": "Action",
-            "fa": "کنش"
-          },
-          "width": 160
-        },
-        {
-          "key": "allowed",
-          "header": {
-            "en": "Allowed",
-            "fa": "مجاز"
-          },
-          "width": 100,
-          "type": "bool"
-        },
-        {
-          "key": "isDestructive",
-          "header": {
-            "en": "Destructive",
-            "fa": "مخرب"
-          },
-          "width": 110,
-          "type": "bool"
-        },
-        {
-          "key": "detail",
-          "header": {
-            "en": "Detail",
-            "fa": "جزئیات"
-          },
-          "width": 360
+          "id": "list",
+          "component": "def:entity-list",
+          "options": {
+            "id": "authorization-effective-role",
+            "url": "/d/authorization-effective-role-grid?f.roleName=eq:{{params.roleName|url}}",
+            "idField": "resourceName",
+            "columns": [
+              {
+                "key": "roleName",
+                "header": {
+                  "en": "Role",
+                  "fa": "نقش"
+                },
+                "width": 280
+              },
+              {
+                "key": "resourceName",
+                "header": {
+                  "en": "Resource",
+                  "fa": "منبع"
+                },
+                "width": 200
+              },
+              {
+                "key": "actionName",
+                "header": {
+                  "en": "Action",
+                  "fa": "کنش"
+                },
+                "width": 160
+              },
+              {
+                "key": "allowed",
+                "header": {
+                  "en": "Allowed",
+                  "fa": "مجاز"
+                },
+                "width": 100,
+                "type": "bool"
+              },
+              {
+                "key": "isDestructive",
+                "header": {
+                  "en": "Destructive",
+                  "fa": "مخرب"
+                },
+                "width": 110,
+                "type": "bool"
+              },
+              {
+                "key": "detail",
+                "header": {
+                  "en": "Detail",
+                  "fa": "جزئیات"
+                },
+                "width": 360
+              }
+            ]
+          }
         }
       ]
     }
