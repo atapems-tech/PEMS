@@ -218,7 +218,7 @@ Write a generic engine or component request (chapter 10 section 4), keep going w
 | Workflow guards, separation of duties | transition `permission`, `condition`, `forbidInitiator`; action `deny` | on `main` (SCRUM-999) |
 | "My rows" filter | data-source `where` with `"$user"` | on `main` |
 | Row access by level or unit for every read and write | record-type `rowAccess` | SCRUM-1005 |
-| Checklist rows generated from a template list | step `record.createFrom` | SCRUM-1004 |
+| Checklist rows generated from a template list | step `record.createFrom` after the parent's `record.create`: `source` (`recordType` of the template list, fixed `where`, `match` of a source field to a value of the step such as the parent's category, `order`), `map` (template field to child field), `parent` (the child lookup, set from the step value `parentId`, e.g. `"values": { "parentId": "step:audit.id" }`), `defaults`, `limit` (at most 500); one transaction, returns `count`; the copied rows are then the record's own | on `main` (SCRUM-1004) |
 | Lookup to a platform entity (unit, employee, project, equipment ...) | `lookup` with `target: "entity:Department"` (an entity of the catalog with a whole-number key); a grid `lookups` label is a readable property such as `Name`, read with the entity's own read rights (empty when the user may not read it); a select uses `entity-options`. An entity that is not in the catalog (Meeting) is registered there first | on `main` (SCRUM-1006) |
 | Thresholds as settings; count against a setting | record-type `rules` with `settings` and `counts` | SCRUM-1007 |
 | Scoring grid, weekday matrix (editable) | `matrix` component (SCRUM-782, SCRUM-932) | on `main` |

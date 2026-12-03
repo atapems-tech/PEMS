@@ -173,11 +173,21 @@ public sealed class RecordCreateAction(IServiceScopeFactory scopes) : RecordWrit
         if (CheckRequired(type, p, row, onlyMapped: false) is { } missing) return missing;
         if (EntityJson.Denied(p["deny"], (IReadOnlyDictionary<string, object?>?)null, invocation.Values, invocation.UserName, invocation.Roles) is { } denied) return ActionOutcome.Refused(denied);
         if (await CheckUniqueAsync(db, type, p, row, null, invocation.UserName, ct) is { } duplicate) return duplicate;
+        await InsertAsync(db, type, row, invocation.UserName, ct);
+        var returned = Shown(row).ToDictionary(r => r.Key, r => (string?)EntityJson.Show(r.Value), StringComparer.Ordinal);
+        var redirect = EntityJson.Str(p["redirect"]);
+        if (redirect is not null)
+            foreach (var (name, value) in returned) redirect = redirect.Replace("{" + name + "}", Uri.EscapeDataString(value ?? ""), StringComparison.Ordinal);
+        return ActionOutcome.Done(null, redirect, returned);
+    }
 
+    /// <summary>Inserts one row and writes its new id (and the number of a numbered field left empty) back into <paramref name="row"/>. SCRUM-1004: shared by record.create and record.createFrom.</summary>
+    internal static async Task InsertAsync(PEMSDbContext db, RecordType type, Dictionary<string, object?> row, string? userName, CancellationToken ct)
+    {
         // SCRUM-35: a numbered field left empty gets the next number of its pattern inside the insert (one statement, update lock)
         var numbered = type.Fields.FirstOrDefault(f => f.Numbering is not null && row.GetValueOrDefault(f.Name) is null or "");
         var writable = row.Where(r => r.Key != "id" && r.Key != numbered?.Name).ToList();
-        var parameters = new List<object?> { invocation.UserName };
+        var parameters = new List<object?> { userName };
         var columns = new List<string> { "[CreatedBy]" };
         var values = new List<string> { "@p0" };
         foreach (var (name, value) in writable)
@@ -200,11 +210,117 @@ public sealed class RecordCreateAction(IServiceScopeFactory scopes) : RecordWrit
         var id = Convert.ToInt32(inserted["id"], CultureInfo.InvariantCulture);
         row["id"] = id;
         if (numbered is not null) row[numbered.Name] = inserted[numbered.Name];
-        var returned = Shown(row).ToDictionary(r => r.Key, r => (string?)EntityJson.Show(r.Value), StringComparer.Ordinal);
-        var redirect = EntityJson.Str(p["redirect"]);
-        if (redirect is not null)
-            foreach (var (name, value) in returned) redirect = redirect.Replace("{" + name + "}", Uri.EscapeDataString(value ?? ""), StringComparison.Ordinal);
-        return ActionOutcome.Done(null, redirect, returned);
+    }
+}
+
+/// <summary>
+/// SCRUM-1004 (ADR-0017): <c>record.createFrom</c> creates one child record for each row of a template record type (a list shipped as <c>reference-data</c> or kept by the customer), usually as the
+/// step after the parent's record.create: <c>{ "as": "items", "handler": "record.createFrom", "parameters": { "recordType": "audit-item", "source": { "recordType": "audit-template-item",
+/// "where": { "isActive": true }, "match": { "category": "category" }, "order": "sortOrder" }, "map": { "title": "title", "weight": "weight" }, "parent": "auditId", "defaults": { "status": "open" } },
+/// "values": { "parentId": "step:audit.id" } }</c>. <c>map</c> is source field to child field; <c>match</c> is source field to a value of the step (a posted value or an earlier step's result), so the
+/// template rows can follow the parent's choice; <c>parent</c> is the child's lookup field set to the value <c>parentId</c> (else <c>id</c>). The rows are copied once: after that they are the record's own.
+/// The user needs the read permission of the source and the create permission of the child; each row gets the defaults, computed fields, required and unique checks and numbering of record.create; all rows
+/// are written in one transaction (the steps' one, else its own) and more than <c>limit</c> rows (at most 500) refuse the whole step. Returns <c>count</c>.
+/// </summary>
+public sealed class RecordCreateFromAction(IServiceScopeFactory scopes) : RecordWriteAction(scopes, "record.createFrom")
+{
+    public const int MaxRows = 500;
+    protected override string? PermissionOf(RecordType t) => t.CreatePermission;
+
+    public override IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
+    {
+        var errors = base.ValidateParameters(parameters).ToList();
+        if (parameters is null) return errors;
+        if (parameters["source"] is not JsonObject source) { errors.Add(new("/source", "required", "Def_Err_Required", "source is { recordType, where, match, order }: the template rows.")); return errors; }
+        if (EntityJson.Str(source["recordType"]) is not { } key || !RecordSql.TypeKey.IsMatch(key)) errors.Add(new("/source/recordType", "required", "Def_Err_Required", "source.recordType is the key of the template record type."));
+        if (source["where"] is { } w && w is not JsonObject) errors.Add(new("/source/where", "wrong-type", "Def_Err_Type", "where is an object: field to value."));
+        if (source["match"] is { } m)
+        {
+            if (m is not JsonObject match) errors.Add(new("/source/match", "wrong-type", "Def_Err_Type", "match is an object: source field to the name of a value of the step."));
+            else
+            {
+                RecordFields.CheckNames(match.Select(x => x.Key), "/source/match", errors);
+                foreach (var (name, value) in match)
+                    if (EntityJson.Str(value) is not { Length: > 0 }) errors.Add(new($"/source/match/{name}", "wrong-type", "Def_Err_Type", "A match names a value of the step (text)."));
+            }
+        }
+        if (source["order"] is { } o && !RecordSql.FieldName.IsMatch(EntityJson.Str(o) ?? "")) errors.Add(new("/source/order", "invalid-name", "Def_Err_Key", "order is a field of the source."));
+        foreach (var extra in source.Select(x => x.Key).Where(k => k is not ("recordType" or "where" or "match" or "order")))
+            errors.Add(new($"/source/{extra}", "unknown-property", "Def_Err_UnknownProperty", $"'{extra}' is not a property of source."));
+        if (parameters["map"] is JsonObject map) RecordFields.CheckNames(map.Select(x => x.Key), "/map", errors);
+        if (parameters["parent"] is { } parent && !RecordSql.FieldName.IsMatch(EntityJson.Str(parent) ?? "")) errors.Add(new("/parent", "invalid-name", "Def_Err_Key", "parent is the child's lookup field to the parent record."));
+        if (parameters["limit"] is { } l && !(l is JsonValue lv && lv.TryGetValue<int>(out var limit) && limit is >= 1 and <= MaxRows)) errors.Add(new("/limit", "out-of-range", "Def_Err_Range", $"limit is a whole number from 1 to {MaxRows}."));
+        return errors;
+    }
+
+    /// <summary>The most rows the step copies: <c>limit</c>, else <see cref="MaxRows"/>.</summary>
+    public static int Limit(JsonObject p) => p["limit"] is JsonValue v && v.TryGetValue<int>(out var l) && l is >= 1 and <= MaxRows ? l : MaxRows;
+
+    /// <summary>One child row from one source row through <c>map</c> (source field to child field); null in <paramref name="row"/> and the source field name when a value does not fit its child field.</summary>
+    public static string? MapRow(RecordType child, JsonObject map, IReadOnlyDictionary<string, object?> source, string? userName, Dictionary<string, object?> row)
+    {
+        foreach (var (from, target) in map)
+        {
+            var field = RecordFields.Of(child, EntityJson.Str(target));
+            if (field is null) return from;
+            var value = RecordValues.Convert(field, EntityJson.Show(RecordValues.Shown(source.GetValueOrDefault(from))) is { Length: > 0 } text ? text : null, userName);
+            if (value is EntityJson.NotConvertible) return from;
+            row[field.Name] = value;
+        }
+        return null;
+    }
+
+    protected override async Task<ActionOutcome> RunAsync(IServiceProvider services, PEMSDbContext db, RecordType type, JsonObject p, ActionInvocation invocation, CancellationToken ct)
+    {
+        if (p["source"] is not JsonObject source || p["map"] is not JsonObject map) return NotSetUp();
+        var sourceType = await services.GetRequiredService<RecordTypeRegistry>().GetAsync(EntityJson.Str(source["recordType"]), ct);
+        if (sourceType is null || RecordSchemaApplier.SourceUsage("action", p, new Dictionary<string, RecordType> { [sourceType.Key] = sourceType }).Any()) return NotSetUp();
+        if (!await RecordAccess.CanReadAsync(services, sourceType, invocation.Roles, ct)) return ActionOutcome.Refused(Msg("You may not read the template list.", "اجازه‌ی خواندن فهرست الگو را ندارید."));
+
+        object? parentId = null;
+        if (EntityJson.Str(p["parent"]) is { } parentName)
+        {
+            if (type.Field(parentName) is not { Type: "lookup" } parentField) return NotSetUp();
+            parentId = RecordValues.Convert(parentField, invocation.Values.GetValueOrDefault("parentId") ?? invocation.Values.GetValueOrDefault("id"), invocation.UserName);
+            if (parentId is null or EntityJson.NotConvertible) return ActionOutcome.Refused(Msg("The parent record is missing.", "رکورد اصلی مشخص نیست."));
+        }
+
+        // the template rows: active only, the fixed where, the match on the step's values, in the source's order
+        var parameters = new List<object?>();
+        var filter = new RecordFilter(sourceType, parameters);
+        filter.Add("[IsActive] = 1");
+        filter.Fixed(source["where"] as JsonObject, invocation.UserName);
+        foreach (var (name, valueName) in source["match"] as JsonObject ?? [])
+        {
+            var value = RecordValues.Convert(RecordFields.Of(sourceType, name)!, invocation.Values.GetValueOrDefault(EntityJson.Str(valueName) ?? ""), invocation.UserName);
+            if (value is EntityJson.NotConvertible) return ActionOutcome.Refused(Msg("The value that selects the template rows is not valid.", "مقداری که ردیف‌های الگو را انتخاب می‌کند معتبر نیست."));
+            filter.Add(value is null ? RecordSql.Column(sourceType, name) + " IS NULL" : RecordSql.Column(sourceType, name) + " = " + filter.Param(value));
+        }
+        var names = map.Select(m => m.Key).Distinct(StringComparer.Ordinal).ToList();
+        var limit = Limit(p);
+        var order = EntityJson.Str(source["order"]) is { } o ? RecordSql.Column(sourceType, o) + ", [Id]" : "[Id]";
+        var sql = $"SELECT TOP ({(limit + 1).ToString(CultureInfo.InvariantCulture)}) {string.Join(", ", names.Select(n => RecordSql.Column(sourceType, n)))} FROM {RecordSql.Quoted(sourceType.Key)}{filter.Sql} ORDER BY {order};";
+        var rows = await RecordDb.RowsAsync(db, sql, parameters, names, ct);
+        if (rows.Count > limit) return ActionOutcome.Refused(Msg($"The template has more than {limit} rows.", $"الگو بیش از {limit} ردیف دارد."));
+
+        await using var own = db.Database.CurrentTransaction is null ? await db.Database.BeginTransactionAsync(ct) : null;
+        foreach (var source1 in rows)
+        {
+            var row = new Dictionary<string, object?>(StringComparer.Ordinal);
+            if (MapRow(type, map, source1, invocation.UserName, row) is { } bad)
+                return ActionOutcome.Refused(Msg($"The template value '{bad}' does not fit the record.", $"مقدار «{bad}» الگو با رکورد جور نیست."));
+            if (EntityJson.Str(p["parent"]) is { } parent) row[parent] = parentId;
+            foreach (var (name, v) in p["defaults"] as JsonObject ?? [])
+                if (row.GetValueOrDefault(name) is null or "") row[name] = Fitting(RecordValues.Default(RecordFields.Of(type, name)!, v, invocation.UserName));
+            foreach (var f in type.Fields.Where(f => f.Default is not null))
+                if (row.GetValueOrDefault(f.Name) is null or "") row[f.Name] = Fitting(RecordValues.Default(f, f.Default, invocation.UserName));
+            if (Compute(type, row, invocation.UserName) is { } uncomputable) return uncomputable;
+            if (CheckRequired(type, p, row, onlyMapped: false) is { } missing) return missing;
+            if (await CheckUniqueAsync(db, type, p, row, null, invocation.UserName, ct) is { } duplicate) return duplicate;
+            await RecordCreateAction.InsertAsync(db, type, row, invocation.UserName, ct);
+        }
+        if (own is not null) await own.CommitAsync(ct);
+        return ActionOutcome.Done(null, null, new Dictionary<string, string?> { ["count"] = rows.Count.ToString(CultureInfo.InvariantCulture) });
     }
 }
 
