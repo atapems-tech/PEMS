@@ -2,17 +2,17 @@
 @attribute [PEMS.UI.Rendering.PemsComponent("org-chart", Category = "content", Icon = "bi-diagram-3")]
 @inject IPemsLocale Locale
 @* SCRUM-841: the organization chart. The markup is the shell of the old Team/OrganizationChart view; pems-org-chart.js (read the tree, draw it, filter, zoom) and pems-org-chart.css belong to the component. *@
-@{ var t = Options.Texts; string X(PEMS.UI.Abstractions.TranslatableText x) => Locale.Text(x); }
+@{ var t = Options.Texts; string X(PEMS.UI.Abstractions.TranslatableText x) => Locale.Text(x); var rows = RowsSource; }
 <div @attributes="Options.Attributes" class="@Join("pems-orgchart-page", Options.PageClass)" id="pemsOrgChartRoot"
-     data-tree-url="@Options.TreeUrl" data-disciplines-url="@Options.DisciplinesUrl" data-details-url-template="@Options.DetailsUrl"
+     data-tree-url="@(rows is null ? Options.TreeUrl : null)" data-disciplines-url="@(rows is null ? Options.DisciplinesUrl : null)" data-rows-url="@rows?.Url" data-rows="@RowsJson(rows)" data-details-url-template="@Options.DetailsUrl"
      data-empty-text="@X(t.Empty)" data-error-text="@X(t.Error)" data-vacant-text="@X(t.Vacant)" data-positions-text="@X(t.Positions)" data-members-text="@X(t.Members)"
      data-view-details-text="@X(t.ViewDetails)" data-filter-empty-text="@X(t.FilterEmpty)" data-no-discipline-text="@X(t.NoDiscipline)" data-all-disciplines-text="@X(t.AllDisciplines)">
 
     <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
         <div class="d-flex align-items-center gap-2 flex-wrap">
             <a class="btn btn-sm btn-outline-secondary" href="@Options.BackUrl"><i class="bi bi-arrow-return-@(Locale.IsRightToLeft ? "right" : "left")" aria-hidden="true"></i> @X(t.Back)</a>
-            <input class="form-control form-control-sm pems-w-170" type="search" id="orgChartDisciplineSearch" placeholder="@X(t.SearchDiscipline)" aria-label="@X(t.SearchDiscipline)" autocomplete="off" />
-            <select class="form-select form-select-sm pems-minw-200" id="orgChartDisciplineFilter" aria-label="@X(t.Discipline)" data-pems-select="off">
+            <input class="form-control form-control-sm pems-w-170" type="search" id="orgChartDisciplineSearch" hidden="@(rows is not null)" placeholder="@X(t.SearchDiscipline)" aria-label="@X(t.SearchDiscipline)" autocomplete="off" />
+            <select class="form-select form-select-sm pems-minw-200" id="orgChartDisciplineFilter" hidden="@(rows is not null)" aria-label="@X(t.Discipline)" data-pems-select="off">
                 <option value="">@X(t.AllDisciplines)</option>
             </select>
         </div>
@@ -66,7 +66,7 @@
                 </div>
             </div></div>
 
-            <div class="pems-org-legend" aria-label="@X(t.LegendTitle)">
+            <div class="pems-org-legend" aria-label="@X(t.LegendTitle)" hidden="@(rows is not null)">
                 <span class="pems-org-legend-title">@X(t.LegendTitle)</span>
                 <span class="pems-org-legend-item"><span class="pems-org-swatch" data-kind="Group"></span>@X(t.Group)</span>
                 <span class="pems-org-legend-item"><span class="pems-org-swatch" data-kind="Team"></span>@X(t.Team)</span>
@@ -91,5 +91,13 @@
 @code {
     [Parameter, EditorRequired] public OrgChartOptions Options { get; set; } = default!;
 
+    /// <summary>SCRUM-1016: the rows source only as a data source of this site (<c>/d/</c>), the item link only as a path of this site.</summary>
+    private OrgChartRows? RowsSource => Options.Rows is { } r && r.Url.StartsWith("/d/", StringComparison.Ordinal) && !string.IsNullOrWhiteSpace(r.Title) ? r : null;
+    private string? RowsJson(OrgChartRows? r) => r is null ? null : System.Text.Json.JsonSerializer.Serialize(new
+    {
+        id = r.Id, parent = r.Parent, title = r.Title, subtitle = r.Subtitle, badge = r.Badge,
+        itemUrl = r.ItemUrl is { Length: > 1 } u && u[0] == '/' && u[1] != '/' && u[1] != '\\' ? u : null,
+        kind = r.Kind is null ? null : Locale.Text(r.Kind)
+    });
     private static string Join(params string?[] parts) => string.Join(" ", parts.Where(p => !string.IsNullOrWhiteSpace(p)).Select(p => p!.Trim()));
 }
