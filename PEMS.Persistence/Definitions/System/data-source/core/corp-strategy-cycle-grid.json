@@ -1,0 +1,48 @@
+{
+  "kind": "data-source",
+  "key": "corp-strategy-cycle-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ردیف‌های دوره‌ی برنامه‌ریزی",
+    "en": "Planning cycle rows"
+  },
+  "description": {
+    "fa": "خواندن جدول دوره‌ی برنامه‌ریزی",
+    "en": "Reads the planning cycle table"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "corp-strategy-cycle",
+      "fields": [
+        "code",
+        "title",
+        "titleFa",
+        "startYear",
+        "endYear",
+        "internalScore",
+        "internalConfirmations",
+        "externalScore",
+        "externalConfirmations",
+        "ife",
+        "efe",
+        "ieColumn",
+        "ieRow",
+        "ieCell",
+        "zone",
+        "zoneFa",
+        "isActive"
+      ],
+      "search": [
+        "code",
+        "title",
+        "titleFa"
+      ],
+      "sort": [
+        "code"
+      ]
+    }
+  }
+}

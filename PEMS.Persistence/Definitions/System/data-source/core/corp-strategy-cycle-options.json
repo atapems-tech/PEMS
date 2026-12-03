@@ -1,0 +1,22 @@
+{
+  "kind": "data-source",
+  "key": "corp-strategy-cycle-options",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "گزینه‌های دوره‌ی برنامه‌ریزی",
+    "en": "Planning cycle options"
+  },
+  "description": {
+    "fa": "گزینه‌های انتخاب دوره‌ی برنامه‌ریزی",
+    "en": "Choices of planning cycle"
+  },
+  "payload": {
+    "kind": "provider",
+    "provider": "record-options",
+    "parameters": {
+      "recordType": "corp-strategy-cycle",
+      "label": "title"
+    }
+  }
+}

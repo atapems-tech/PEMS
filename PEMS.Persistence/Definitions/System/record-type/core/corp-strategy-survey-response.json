@@ -1,0 +1,73 @@
+{
+  "kind": "record-type",
+  "key": "corp-strategy-survey-response",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "پاسخ نظرسنجی SWOT",
+    "en": "SWOT survey answer"
+  },
+  "description": {
+    "fa": "جدول پاسخ نظرسنجی SWOT",
+    "en": "Table of swot survey answer records"
+  },
+  "payload": {
+    "titleField": "factorId",
+    "fields": [
+      {
+        "name": "factorId",
+        "type": "lookup",
+        "title": {
+          "fa": "عامل SWOT",
+          "en": "SWOT factor"
+        },
+        "target": "corp-strategy-factor",
+        "required": true
+      },
+      {
+        "name": "respondentGroup",
+        "type": "lookup",
+        "title": {
+          "fa": "گروه پاسخ‌دهنده",
+          "en": "Respondent group"
+        },
+        "target": "corp-strategy-respondent-group",
+        "required": true
+      },
+      {
+        "name": "respondent",
+        "type": "text",
+        "title": {
+          "fa": "پاسخ‌دهنده (کد یا نام)",
+          "en": "Respondent (code or name)"
+        },
+        "maxLength": 100
+      },
+      {
+        "name": "agree",
+        "type": "bool",
+        "title": {
+          "fa": "عامل را تأیید می‌کند",
+          "en": "Agrees with the factor"
+        },
+        "default": false
+      },
+      {
+        "name": "rating",
+        "type": "number",
+        "title": {
+          "fa": "رتبه (۱ تا ۴)",
+          "en": "Rating (1-4)"
+        },
+        "min": 1,
+        "max": 4
+      }
+    ],
+    "permissions": {
+      "read": "CorpStrategy.View",
+      "create": "CorpStrategy.Edit",
+      "edit": "CorpStrategy.Edit",
+      "delete": "CorpStrategy.Edit"
+    }
+  }
+}

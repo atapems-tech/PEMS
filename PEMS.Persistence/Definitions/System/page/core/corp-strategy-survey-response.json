@@ -1,0 +1,127 @@
+{
+  "kind": "page",
+  "key": "corp-strategy-survey-response",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "پاسخ نظرسنجی SWOT",
+    "en": "SWOT survey answer"
+  },
+  "description": {
+    "fa": "فهرست پاسخ نظرسنجی SWOT (تعریف صفحه)",
+    "en": "SWOT survey answer list (page definition)"
+  },
+  "payload": {
+    "layout": "list-page",
+    "route": "corp-strategy-survey-response",
+    "template": "entity-list",
+    "args": {
+      "id": "corp-strategy-survey-response",
+      "url": "/d/corp-strategy-survey-response-grid",
+      "idField": "id",
+      "viewsKey": "corp-strategy-survey-response",
+      "columns": [
+        {
+          "key": "factorName",
+          "header": {
+            "fa": "عامل SWOT",
+            "en": "SWOT factor"
+          },
+          "width": 160
+        },
+        {
+          "key": "respondentGroupName",
+          "header": {
+            "fa": "گروه پاسخ‌دهنده",
+            "en": "Respondent group"
+          },
+          "width": 160
+        },
+        {
+          "key": "respondent",
+          "header": {
+            "fa": "پاسخ‌دهنده (کد یا نام)",
+            "en": "Respondent (code or name)"
+          },
+          "width": 160
+        },
+        {
+          "key": "agree",
+          "header": {
+            "fa": "عامل را تأیید می‌کند",
+            "en": "Agrees with the factor"
+          },
+          "width": 160,
+          "type": "bool"
+        },
+        {
+          "key": "rating",
+          "header": {
+            "fa": "رتبه (۱ تا ۴)",
+            "en": "Rating (1-4)"
+          },
+          "width": 160,
+          "type": "number"
+        },
+        {
+          "key": "isActive",
+          "header": {
+            "fa": "فعال",
+            "en": "Active"
+          },
+          "width": 90,
+          "type": "bool"
+        },
+        {
+          "key": "_actions",
+          "header": {
+            "fa": "عملیات",
+            "en": "Actions"
+          },
+          "type": "actions",
+          "width": 260,
+          "sortable": false,
+          "filterable": false,
+          "actions": [
+            {
+              "key": "open",
+              "label": {
+                "fa": "باز کردن",
+                "en": "Open"
+              },
+              "url": "/p/corp-strategy-survey-response-details?id={id}",
+              "method": "get"
+            },
+            {
+              "key": "edit",
+              "label": {
+                "fa": "ویرایش",
+                "en": "Edit"
+              },
+              "url": "/f/corp-strategy-survey-response-edit/{id}",
+              "method": "get"
+            },
+            {
+              "key": "toggle",
+              "label": {
+                "fa": "فعال / غیرفعال",
+                "en": "Activate / deactivate"
+              },
+              "url": "/a/corp-strategy-survey-response-toggle",
+              "method": "post",
+              "confirm": {
+                "fa": "وضعیت تغییر کند؟",
+                "en": "Change the status?"
+              }
+            }
+          ]
+        }
+      ],
+      "newUrl": "/f/corp-strategy-survey-response-create",
+      "newLabel": {
+        "fa": "پاسخ نظرسنجی SWOT جدید",
+        "en": "New swot survey answer"
+      }
+    }
+  }
+}

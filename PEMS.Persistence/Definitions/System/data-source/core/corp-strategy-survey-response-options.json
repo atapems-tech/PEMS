@@ -1,0 +1,22 @@
+{
+  "kind": "data-source",
+  "key": "corp-strategy-survey-response-options",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "گزینه‌های پاسخ نظرسنجی SWOT",
+    "en": "SWOT survey answer options"
+  },
+  "description": {
+    "fa": "گزینه‌های انتخاب پاسخ نظرسنجی SWOT",
+    "en": "Choices of swot survey answer"
+  },
+  "payload": {
+    "kind": "provider",
+    "provider": "record-options",
+    "parameters": {
+      "recordType": "corp-strategy-survey-response",
+      "label": "factorId"
+    }
+  }
+}

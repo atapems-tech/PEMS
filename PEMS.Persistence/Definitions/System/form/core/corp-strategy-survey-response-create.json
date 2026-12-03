@@ -1,0 +1,77 @@
+{
+  "kind": "form",
+  "key": "corp-strategy-survey-response-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "پاسخ نظرسنجی SWOT جدید",
+    "en": "New swot survey answer"
+  },
+  "description": {
+    "fa": "فرم ثبت پاسخ نظرسنجی SWOT",
+    "en": "Form to add a swot survey answer"
+  },
+  "payload": {
+    "id": "corp-strategy-survey-response-create",
+    "openIn": "dialog",
+    "title": {
+      "fa": "پاسخ نظرسنجی SWOT جدید",
+      "en": "New swot survey answer"
+    },
+    "submitLabel": {
+      "fa": "ثبت",
+      "en": "Save"
+    },
+    "actionKey": "corp-strategy-survey-response-create",
+    "columns": 2,
+    "fields": [
+      {
+        "name": "factorId",
+        "label": {
+          "fa": "عامل SWOT",
+          "en": "SWOT factor"
+        },
+        "kind": "select",
+        "optionsFrom": "corp-strategy-factor-options",
+        "required": true
+      },
+      {
+        "name": "respondentGroup",
+        "label": {
+          "fa": "گروه پاسخ‌دهنده",
+          "en": "Respondent group"
+        },
+        "kind": "select",
+        "optionsFrom": "corp-strategy-respondent-group-options",
+        "required": true
+      },
+      {
+        "name": "respondent",
+        "label": {
+          "fa": "پاسخ‌دهنده (کد یا نام)",
+          "en": "Respondent (code or name)"
+        },
+        "kind": "text",
+        "maxLength": 100
+      },
+      {
+        "name": "agree",
+        "label": {
+          "fa": "عامل را تأیید می‌کند",
+          "en": "Agrees with the factor"
+        },
+        "kind": "checkbox"
+      },
+      {
+        "name": "rating",
+        "label": {
+          "fa": "رتبه (۱ تا ۴)",
+          "en": "Rating (1-4)"
+        },
+        "kind": "number",
+        "min": 1,
+        "max": 4
+      }
+    ]
+  }
+}

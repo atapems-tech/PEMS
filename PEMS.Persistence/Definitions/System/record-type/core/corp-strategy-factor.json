@@ -36,6 +36,25 @@
         "required": true
       },
       {
+        "name": "side",
+        "type": "lookup",
+        "title": {
+          "fa": "سمت (داخلی یا خارجی)",
+          "en": "Side (internal or external)"
+        },
+        "target": "corp-strategy-factor-side",
+        "required": true
+      },
+      {
+        "name": "cycleId",
+        "type": "lookup",
+        "title": {
+          "fa": "دوره‌ی برنامه‌ریزی",
+          "en": "Planning cycle"
+        },
+        "target": "corp-strategy-cycle"
+      },
+      {
         "name": "perspective",
         "type": "lookup",
         "title": {
@@ -44,6 +63,24 @@
         },
         "target": "corp-strategy-perspective",
         "required": true
+      },
+      {
+        "name": "factorGroup",
+        "type": "text",
+        "title": {
+          "fa": "گروه عامل (انگلیسی)",
+          "en": "Factor group (English)"
+        },
+        "maxLength": 100
+      },
+      {
+        "name": "factorGroupFa",
+        "type": "text",
+        "title": {
+          "fa": "گروه عامل (فارسی)",
+          "en": "Factor group (Persian)"
+        },
+        "maxLength": 100
       },
       {
         "name": "title",
@@ -98,8 +135,8 @@
         "name": "confirmations",
         "type": "number",
         "title": {
-          "fa": "تعداد تأیید",
-          "en": "Confirmations"
+          "fa": "تعداد تأیید (تأییدشده)",
+          "en": "Confirmations (confirmed)"
         },
         "min": 0
       },
@@ -107,13 +144,76 @@
         "name": "rating",
         "type": "decimal",
         "title": {
-          "fa": "رتبه (۱ تا ۴)",
-          "en": "Rating (1-4)"
+          "fa": "رتبه‌ی تأییدشده (۱ تا ۴)",
+          "en": "Confirmed rating (1-4)"
         },
         "precision": 4,
         "scale": 2,
         "min": 1,
         "max": 4
+      },
+      {
+        "name": "weightedBase",
+        "type": "decimal",
+        "title": {
+          "fa": "تأیید × رتبه",
+          "en": "Confirmations × rating"
+        },
+        "precision": 18,
+        "scale": 4,
+        "compute": "values.confirmations == null or values.rating == null ? null : values.confirmations * values.rating"
+      },
+      {
+        "name": "surveyResponses",
+        "type": "number",
+        "title": {
+          "fa": "تعداد پاسخ نظرسنجی",
+          "en": "Survey answers"
+        },
+        "rollup": {
+          "recordType": "corp-strategy-survey-response",
+          "parent": "factorId",
+          "measure": "count",
+          "where": {
+            "isActive": true
+          }
+        }
+      },
+      {
+        "name": "surveyAgree",
+        "type": "number",
+        "title": {
+          "fa": "تأیید در نظرسنجی",
+          "en": "Agreeing answers"
+        },
+        "rollup": {
+          "recordType": "corp-strategy-survey-response",
+          "parent": "factorId",
+          "measure": "count",
+          "where": {
+            "isActive": true,
+            "agree": true
+          }
+        }
+      },
+      {
+        "name": "surveyMean",
+        "type": "decimal",
+        "title": {
+          "fa": "میانگین رتبه‌ی نظرسنجی",
+          "en": "Survey mean rating"
+        },
+        "precision": 6,
+        "scale": 2,
+        "rollup": {
+          "recordType": "corp-strategy-survey-response",
+          "parent": "factorId",
+          "measure": "avg",
+          "field": "rating",
+          "where": {
+            "isActive": true
+          }
+        }
       }
     ],
     "permissions": {
@@ -121,6 +221,20 @@
       "create": "CorpStrategy.Edit",
       "edit": "CorpStrategy.Edit",
       "delete": "CorpStrategy.Edit"
-    }
+    },
+    "rules": [
+      {
+        "when": "((lookups.type.recordKey == 'S' || lookups.type.recordKey == 'W') && lookups.side.recordKey != 'INTERNAL') || ((lookups.type.recordKey == 'O' || lookups.type.recordKey == 'T') && lookups.side.recordKey != 'EXTERNAL')",
+        "field": "side",
+        "lookups": {
+          "type": "swotType",
+          "side": "side"
+        },
+        "message": {
+          "fa": "سمت عامل با نوع آن نمی‌خواند: قوت و ضعف داخلی‌اند، فرصت و تهدید خارجی.",
+          "en": "The side does not fit the type: strengths and weaknesses are internal, opportunities and threats external."
+        }
+      }
+    ]
   }
 }

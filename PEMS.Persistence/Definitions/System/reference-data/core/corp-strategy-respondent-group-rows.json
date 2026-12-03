@@ -1,0 +1,39 @@
+{
+  "kind": "reference-data",
+  "key": "corp-strategy-respondent-group-rows",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "گروه پاسخ‌دهنده",
+    "en": "Respondent group"
+  },
+  "description": {
+    "fa": "ردیف‌های پیش‌فرض فهرست مقادیر",
+    "en": "Default rows of the value list"
+  },
+  "payload": {
+    "list": "corp-strategy-respondent-group",
+    "recordType": "corp-strategy-respondent-group",
+    "owner": "platform",
+    "rows": [
+      {
+        "key": "INTERNAL",
+        "values": {
+          "code": "INTERNAL",
+          "title": "Internal experts",
+          "titleFa": "کارشناسان داخلی",
+          "displayOrder": 10
+        }
+      },
+      {
+        "key": "EXTERNAL",
+        "values": {
+          "code": "EXTERNAL",
+          "title": "External stakeholders",
+          "titleFa": "ذی‌نفعان بیرونی",
+          "displayOrder": 20
+        }
+      }
+    ]
+  }
+}

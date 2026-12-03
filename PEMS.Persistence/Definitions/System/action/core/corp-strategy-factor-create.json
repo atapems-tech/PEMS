@@ -24,7 +24,11 @@
             "map": {
               "code": "code",
               "swotType": "swotType",
+              "side": "side",
+              "cycleId": "cycleId",
               "perspective": "perspective",
+              "factorGroup": "factorGroup",
+              "factorGroupFa": "factorGroupFa",
               "title": "title",
               "titleFa": "titleFa",
               "source": "source",
@@ -36,6 +40,7 @@
             "required": [
               "code",
               "swotType",
+              "side",
               "perspective",
               "title",
               "titleFa"

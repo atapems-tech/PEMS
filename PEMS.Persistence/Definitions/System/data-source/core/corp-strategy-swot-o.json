@@ -19,7 +19,11 @@
       "fields": [
         "code",
         "swotType",
+        "side",
+        "cycleId",
         "perspective",
+        "factorGroup",
+        "factorGroupFa",
         "title",
         "titleFa",
         "source",
@@ -27,6 +31,10 @@
         "evidenceFa",
         "confirmations",
         "rating",
+        "weightedBase",
+        "surveyResponses",
+        "surveyAgree",
+        "surveyMean",
         "isActive"
       ],
       "search": [
@@ -42,6 +50,16 @@
         "swotType": "O"
       },
       "lookups": [
+        {
+          "name": "sideName",
+          "field": "side",
+          "label": "title"
+        },
+        {
+          "name": "cycleName",
+          "field": "cycleId",
+          "label": "title"
+        },
         {
           "name": "perspectiveName",
           "field": "perspective",

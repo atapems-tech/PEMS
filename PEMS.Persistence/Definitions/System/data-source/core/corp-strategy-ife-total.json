@@ -1,0 +1,43 @@
+{
+  "kind": "data-source",
+  "key": "corp-strategy-ife-total",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "امتیاز IFE",
+    "en": "IFE score"
+  },
+  "description": {
+    "fa": "خواندن تجمیعی برای داشبورد پایش",
+    "en": "Aggregate read for the monitoring dashboard"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record-aggregate",
+    "parameters": {
+      "recordType": "corp-strategy-factor",
+      "measures": [
+        {
+          "name": "score",
+          "fn": "sum",
+          "field": "weightedBase"
+        },
+        {
+          "name": "confirmations",
+          "fn": "sum",
+          "field": "confirmations"
+        },
+        {
+          "name": "value",
+          "fn": "ratio",
+          "of": "score",
+          "by": "confirmations"
+        }
+      ],
+      "where": {
+        "isActive": true,
+        "side": "INTERNAL"
+      }
+    }
+  }
+}
