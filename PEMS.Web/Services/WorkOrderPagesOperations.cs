@@ -84,12 +84,6 @@ public sealed class WorkOrderPagesOperations(PEMSDbContext context, ICurrentUser
     public async Task<List<WorkOrderChoice>> CalendarEmployeeOptionsAsync()
         => [new WorkOrderChoice("", "-"), .. await context.Employees.AsNoTracking().Where(x => x.IsActive).OrderBy(x => x.FirstName).ThenBy(x => x.LastName).Select(x => new WorkOrderChoice(x.EmployeeId.ToString(), x.FirstName + " " + x.LastName)).ToListAsync()];
 
-    public Task<List<WorkOrderChoice>> CalendarStatusOptionsAsync() => Task.FromResult(new[] { "", "Open", "Assigned", "InProgress", "OnHold", "Completed", "Closed" }.Select(x => new WorkOrderChoice(x, x == "" ? "-" : x)).ToList());
-
-    public Task<List<WorkOrderChoice>> CalendarTypeOptionsAsync() => Task.FromResult(new[] { "", "Preventive", "Corrective", "Emergency", "Predictive" }.Select(x => new WorkOrderChoice(x, x == "" ? "-" : x)).ToList());
-
-    public Task<List<WorkOrderChoice>> CalendarPriorityOptionsAsync() => Task.FromResult(new[] { "", "Low", "Medium", "High", "Critical" }.Select(x => new WorkOrderChoice(x, x == "" ? "-" : x)).ToList());
-
     public async Task<(bool Success, string? Error)> MoveDayAsync(int id, DateTime date)
     {
         var wo = await context.WorkOrders.AsNoTracking().Where(x => x.WorkOrderId == id).Select(x => new { x.PlannedStart, x.PlannedFinish }).FirstOrDefaultAsync();
