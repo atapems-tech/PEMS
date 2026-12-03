@@ -1,0 +1,27 @@
+{
+  "kind": "action",
+  "key": "productivity-change-need-workflow-execute",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Act on a change need",
+    "fa": "اقدام روی نیاز تغییر"
+  },
+  "description": {
+    "en": "Approves, returns or rejects the current stage of a change need, with a comment.",
+    "fa": "تأیید، برگشت یا رد مرحله‌ی جاری نیاز تغییر، همراه با توضیح."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "workflow.execute",
+    "parameters": {
+      "objectTypes": [
+        "productivity-change-need"
+      ]
+    },
+    "success": {
+      "en": "Action recorded.",
+      "fa": "اقدام ثبت شد."
+    }
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "kind": "data-source",
+  "key": "productivity-change-need-workflow",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Workflow of a change need",
+    "fa": "گردش‌کار نیاز تغییر"
+  },
+  "description": {
+    "en": "Stages, waiting actions and history of the change need workflow of one record (f.id).",
+    "fa": "مراحل، اقدام‌های منتظر و سابقه‌ی گردش‌کار یک نیاز تغییر (f.id)."
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record-workflow",
+    "parameters": {
+      "recordType": "productivity-change-need",
+      "workflow": "productivity-change-need"
+    }
+  }
+}

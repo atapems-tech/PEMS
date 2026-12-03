@@ -135,6 +135,16 @@
           }
         },
         {
+          "id": "workflow",
+          "component": "def:entity-workflow",
+          "options": {
+            "id": "productivity-program-workflow",
+            "url": "/d/productivity-program-workflow?f.id={{params.id|url}}",
+            "action": "/a/productivity-program-workflow-execute",
+            "history": true
+          }
+        },
+        {
           "id": "productivity-program-step",
           "component": "def:related-table",
           "options": {

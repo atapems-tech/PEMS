@@ -1,0 +1,150 @@
+{
+  "kind": "page",
+  "key": "productivity-change-need-details",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Change need",
+    "fa": "نیاز تغییر"
+  },
+  "description": {
+    "en": "Details of a change need and its workflow (page definition)",
+    "fa": "جزئیات نیاز تغییر و گردش‌کار آن (تعریف صفحه)"
+  },
+  "payload": {
+    "layout": "detail-page",
+    "route": "productivity-change-need-details",
+    "regions": {
+      "content": [
+        {
+          "id": "record",
+          "component": "record-view",
+          "options": {
+            "id": "productivity-change-need-record",
+            "fields": [
+              {
+                "key": "code",
+                "label": {
+                  "en": "Number",
+                  "fa": "شماره"
+                }
+              },
+              {
+                "key": "sourceTypeName",
+                "label": {
+                  "en": "Source type",
+                  "fa": "نوع منبع"
+                }
+              },
+              {
+                "key": "projectIdName",
+                "label": {
+                  "en": "Project",
+                  "fa": "پروژه"
+                }
+              },
+              {
+                "key": "sourceRef",
+                "label": {
+                  "en": "Other source reference",
+                  "fa": "ارجاع منبع دیگر"
+                }
+              },
+              {
+                "key": "description",
+                "label": {
+                  "en": "Description",
+                  "fa": "شرح"
+                }
+              },
+              {
+                "key": "recordedDate",
+                "label": {
+                  "en": "Recorded on",
+                  "fa": "تاریخ ثبت"
+                }
+              },
+              {
+                "key": "referralDate",
+                "label": {
+                  "en": "Referred on",
+                  "fa": "تاریخ ارجاع"
+                }
+              },
+              {
+                "key": "referralNo",
+                "label": {
+                  "en": "Change request number",
+                  "fa": "شماره‌ی درخواست تغییر"
+                }
+              },
+              {
+                "key": "resultName",
+                "label": {
+                  "en": "Result",
+                  "fa": "نتیجه"
+                }
+              },
+              {
+                "key": "resultDate",
+                "label": {
+                  "en": "Result date",
+                  "fa": "تاریخ نتیجه"
+                }
+              },
+              {
+                "key": "status",
+                "label": {
+                  "en": "Status",
+                  "fa": "وضعیت"
+                }
+              }
+            ]
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/productivity-change-need-grid",
+              "idField": "id",
+              "id": "{{params.id}}"
+            }
+          }
+        },
+        {
+          "id": "actions",
+          "component": "content-blocks",
+          "options": {
+            "id": "actions",
+            "blocks": [
+              {
+                "type": "link",
+                "href": "/f/productivity-change-need-edit/{{params.id}}",
+                "text": {
+                  "en": "Edit",
+                  "fa": "ویرایش"
+                }
+              },
+              {
+                "type": "link",
+                "href": "/p/productivity-change-needs",
+                "text": {
+                  "en": "Back to the list",
+                  "fa": "بازگشت به فهرست"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "workflow",
+          "component": "def:entity-workflow",
+          "options": {
+            "id": "productivity-change-need-workflow",
+            "url": "/d/productivity-change-need-workflow?f.id={{params.id|url}}",
+            "action": "/a/productivity-change-need-workflow-execute",
+            "history": true
+          }
+        }
+      ]
+    }
+  }
+}

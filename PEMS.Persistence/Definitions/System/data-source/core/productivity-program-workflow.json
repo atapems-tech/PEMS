@@ -1,0 +1,22 @@
+{
+  "kind": "data-source",
+  "key": "productivity-program-workflow",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Workflow of a transformation program",
+    "fa": "گردش‌کار برنامه‌ی تحول"
+  },
+  "description": {
+    "en": "Stages, waiting actions and history of the transformation program workflow of one record (f.id).",
+    "fa": "مراحل، اقدام‌های منتظر و سابقه‌ی گردش‌کار یک برنامه‌ی تحول (f.id)."
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record-workflow",
+    "parameters": {
+      "recordType": "productivity-program",
+      "workflow": "productivity-program"
+    }
+  }
+}

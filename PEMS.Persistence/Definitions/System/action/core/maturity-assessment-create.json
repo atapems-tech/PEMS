@@ -26,8 +26,7 @@
               "period": "period",
               "assessDate": "assessDate",
               "assessor": "assessor",
-              "approver": "approver",
-              "overallLevel": "overallLevel"
+              "approver": "approver"
             },
             "required": [
               "process",

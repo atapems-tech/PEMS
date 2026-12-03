@@ -1,0 +1,27 @@
+{
+  "kind": "action",
+  "key": "productivity-benchmark-workflow-execute",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Act on a benchmarking",
+    "fa": "اقدام روی هم‌طرازی"
+  },
+  "description": {
+    "en": "Approves, returns or rejects the current stage of a benchmarking, with a comment.",
+    "fa": "تأیید، برگشت یا رد مرحله‌ی جاری هم‌طرازی، همراه با توضیح."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "workflow.execute",
+    "parameters": {
+      "objectTypes": [
+        "productivity-benchmark"
+      ]
+    },
+    "success": {
+      "en": "Action recorded.",
+      "fa": "اقدام ثبت شد."
+    }
+  }
+}

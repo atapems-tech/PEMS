@@ -1,0 +1,22 @@
+{
+  "kind": "data-source",
+  "key": "productivity-saving-workflow",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Workflow of a saving",
+    "fa": "گردش‌کار صرفه"
+  },
+  "description": {
+    "en": "Stages, waiting actions and history of the saving workflow of one record (f.id).",
+    "fa": "مراحل، اقدام‌های منتظر و سابقه‌ی گردش‌کار یک صرفه (f.id)."
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record-workflow",
+    "parameters": {
+      "recordType": "productivity-saving",
+      "workflow": "productivity-saving"
+    }
+  }
+}

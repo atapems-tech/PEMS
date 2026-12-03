@@ -76,7 +76,20 @@
           "fa": "سطح کلی"
         },
         "min": 1,
-        "max": 5
+        "max": 5,
+        "rollup": {
+          "recordType": "maturity-row",
+          "parent": "assessmentId",
+          "measure": "min",
+          "field": "currentLevel",
+          "where": {
+            "isActive": true
+          }
+        },
+        "description": {
+          "en": "Lowest current level of the assessment's sub-process rows; kept by the system.",
+          "fa": "کمترین سطح فعلی ردیف‌های زیرفرآیند این ارزیابی؛ سامانه آن را نگه می‌دارد."
+        }
       },
       {
         "name": "status",
