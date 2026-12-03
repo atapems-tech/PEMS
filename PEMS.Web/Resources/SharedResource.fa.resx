@@ -1705,6 +1705,9 @@
   <data name="Inst_Err_LoopAlreadyAssigned" xml:space="preserve"><value>این ابزار از قبل به یک حلقه کنترل وصل است.</value></data>
   <data name="Inst_Err_CauseEffectNotFound" xml:space="preserve"><value>علت و معلول یافت نشد.</value></data>
   <data name="Inst_Err_NoEmployee" xml:space="preserve"><value>کارمند مرتبط با این کاربر پیدا نشد.</value></data>
+  <data name="Mech_Err_NotFound" xml:space="preserve"><value>تجهیز مکانیکی یافت نشد.</value></data>
+  <data name="Mech_Err_AlreadyStatic" xml:space="preserve"><value>این تجهیز از قبل زیررده‌ی ثابت دارد؛ یک تجهیز نمی‌تواند هم دوار و هم ثابت باشد.</value></data>
+  <data name="Mech_Err_AlreadyRotating" xml:space="preserve"><value>این تجهیز از قبل زیررده‌ی دوار دارد؛ یک تجهیز نمی‌تواند هم دوار و هم ثابت باشد.</value></data>
   <data name="Rcm_Err_FailureModeNotFound" xml:space="preserve"><value>حالت خرابی در کاتالوگ یافت نشد یا غیرفعال است.</value></data>
   <data name="Rcm_Err_FailureModeClassMismatch" xml:space="preserve"><value>حالت خرابی متعلق به کلاس تجهیز انتخاب‌شده نیست.</value></data>
   <data name="Rcm_Err_FailureCauseNotFound" xml:space="preserve"><value>علت خرابی یافت نشد یا غیرفعال است.</value></data>

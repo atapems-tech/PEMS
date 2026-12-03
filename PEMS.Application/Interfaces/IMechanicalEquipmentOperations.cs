@@ -10,8 +10,8 @@ public sealed record RotatingEquipmentRow(int Id, string EquipmentType, string F
 public sealed record StaticEquipmentRow(int Id, string EquipmentType, string Volume, string DesignPressure, string DesignTemperature, string Material, string Orientation, string CodeStandard, string Description);
 
 /// <summary>
-/// The mechanical equipment passport as operations (SCRUM-727): the passport head and its rotating or static sub-class (View), the classification as rotating or static (exactly one of the two, checked here, not by a database rule)
-/// and the active switch. The list, the create and the edit are entity definitions. The controller checked no module permission, so the operations carry none (signed-in users only, as before).
+/// The mechanical equipment passport as operations (SCRUM-727): the passport head and its rotating or static sub-class (View), the classification as rotating or static (exactly one of the two, checked here, not by a database rule).
+/// The active switch is the entity.toggle definition (SCRUM-1169). The list, the create and the edit are entity definitions. The controller checked no module permission, so the operations carry none (signed-in users only, as before).
 /// </summary>
 public interface IMechanicalEquipmentOperations
 {
@@ -34,7 +34,4 @@ public interface IMechanicalEquipmentOperations
     [PEMS.Application.Common.PemsOperation("MechanicalEquipment", "ClassifyStatic")]
     Task<(bool Success, string? Error)> ClassifyStaticAsync(int mechanicalEquipmentId, string equipmentType, decimal? volume = null, decimal? designPressure = null, decimal? designTemperature = null,
         string? material = null, string? orientation = null, string? codeStandard = null, string? description = null);
-
-    [PEMS.Application.Common.PemsOperation("MechanicalEquipment", "ToggleActive")]
-    Task<(bool Success, string? Error)> ToggleActiveAsync(int id);
 }

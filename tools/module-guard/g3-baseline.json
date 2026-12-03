@@ -147,7 +147,6 @@
  "PEMS.Web/Services/IrnReceiptOperations.cs": 3,
  "PEMS.Web/Services/LetterDetailsOperations.cs": 3,
  "PEMS.Web/Services/MaintenancePlanOperations.cs": 1,
- "PEMS.Web/Services/MechanicalEquipmentOperations.cs": 2,
  "PEMS.Web/Services/MeetingInspectionOperations.cs": 4,
  "PEMS.Web/Services/MocOperations.cs": 1,
  "PEMS.Web/Services/MyProfileOperations.cs": 8,
