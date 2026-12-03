@@ -1,6 +1,6 @@
 {
   "kind": "reference-data",
-  "key": "corp-strategy-sample-micro-objectives",
+  "key": "corp-strategy-sample-4-micro-objectives",
   "appKey": "core",
   "version": 1,
   "title": {
@@ -12,7 +12,7 @@
     "en": "Synthetic demo rows for demo and testing"
   },
   "payload": {
-    "list": "corp-strategy-sample-micro-objectives",
+    "list": "corp-strategy-sample-4-micro-objectives",
     "recordType": "corp-strategy-micro-objective",
     "owner": "application",
     "sample": true,

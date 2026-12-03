@@ -1,6 +1,6 @@
 {
   "kind": "reference-data",
-  "key": "corp-strategy-sample-measurements",
+  "key": "corp-strategy-sample-5-measurements",
   "appKey": "core",
   "version": 1,
   "title": {
@@ -12,7 +12,7 @@
     "en": "Synthetic demo rows for demo and testing"
   },
   "payload": {
-    "list": "corp-strategy-sample-measurements",
+    "list": "corp-strategy-sample-5-measurements",
     "recordType": "corp-strategy-measurement",
     "owner": "application",
     "sample": true,

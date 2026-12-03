@@ -1,6 +1,6 @@
 {
   "kind": "reference-data",
-  "key": "corp-strategy-sample-stakeholder-reviews",
+  "key": "corp-strategy-sample-2-stakeholder-reviews",
   "appKey": "core",
   "version": 1,
   "title": {
@@ -12,7 +12,7 @@
     "en": "Synthetic demo rows for demo and testing"
   },
   "payload": {
-    "list": "corp-strategy-sample-stakeholder-reviews",
+    "list": "corp-strategy-sample-2-stakeholder-reviews",
     "recordType": "corp-strategy-stakeholder-review",
     "owner": "application",
     "sample": true,

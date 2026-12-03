@@ -1,6 +1,6 @@
 {
   "kind": "reference-data",
-  "key": "corp-strategy-sample-body-members",
+  "key": "corp-strategy-sample-1-body-members",
   "appKey": "core",
   "version": 1,
   "title": {
@@ -12,7 +12,7 @@
     "en": "Synthetic demo rows for demo and testing"
   },
   "payload": {
-    "list": "corp-strategy-sample-body-members",
+    "list": "corp-strategy-sample-1-body-members",
     "recordType": "corp-strategy-body-member",
     "owner": "application",
     "sample": true,
