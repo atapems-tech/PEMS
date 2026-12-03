@@ -1,0 +1,45 @@
+{
+  "kind": "help-article",
+  "key": "help-standard-api-510",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "API 510 — آیین‌نامه‌ی بازرسی مخازن تحت فشار",
+    "en": "API 510 — Pressure Vessel Inspection Code"
+  },
+  "description": {
+    "fa": "آیین‌نامه‌ی صنعتیِ بازرسی مخازن تحت فشار در حال سرویس - ماژول بازرسی PEMS عمومی است، نه مخصوص مخزن.",
+    "en": "The industry code for in-service pressure vessel inspection - PEMS's Inspection module is generic, not vessel-specific."
+  },
+  "payload": {
+    "code": "standard-api-510",
+    "category": "standards",
+    "categoryTitle": {
+      "fa": "مرجع استانداردها",
+      "en": "Standards Reference"
+    },
+    "categoryIcon": "bi-award",
+    "categoryOrder": 7,
+    "type": "StandardReference",
+    "order": 5,
+    "title": {
+      "fa": "API 510 — آیین‌نامه‌ی بازرسی مخازن تحت فشار",
+      "en": "API 510 — Pressure Vessel Inspection Code"
+    },
+    "summary": {
+      "fa": "آیین‌نامه‌ی صنعتیِ بازرسی مخازن تحت فشار در حال سرویس - ماژول بازرسی PEMS عمومی است، نه مخصوص مخزن.",
+      "en": "The industry code for in-service pressure vessel inspection - PEMS's Inspection module is generic, not vessel-specific."
+    },
+    "body": {
+      "fa": "<p><strong>چیست:</strong> API 510 («آیین‌نامه‌ی بازرسی مخازن تحت فشار: بازرسی در حال سرویس، رتبه‌بندی، تعمیر و اصلاح») بازرسی، رتبه‌بندی، تعمیر و اصلاح مخازن تحت فشار در حال سرویس و دستگاه‌های تخلیه‌ی فشار آن‌ها را پوشش می‌دهد.</p><p><strong>چرا اهمیت دارد:</strong> مرجع استاندارد فاصله‌ی بازرسی/روش‌شناسی برای مخازن تحت فشار در صنعت نفت و گاز و پتروشیمی است.</p><p><strong>ارتباط با PEMS:</strong> PEMS یک ماژول بازرسیِ عمومی دارد که می‌تواند از بازرسی ناموفق درخواست کار بسازد، اما مفاهیم مخصوصِ API 510 مثل محاسبه‌ی عمر باقی‌مانده یا فاصله‌ی بازرسیِ بر پایه‌ی نرخ خوردگی را کدگذاری نمی‌کند.</p><p><strong>پوشش فعلی PEMS:</strong> ثبت بازرسیِ عمومی و تولید درخواست کارِ پیگیری.</p><p><strong>خارج از محدوده‌ی فعلی PEMS:</strong> محاسبه‌ی فاصله‌ی بازرسیِ مخصوص API 510، روش‌شناسیِ عمر باقی‌مانده/نرخ خوردگی، و رتبه‌بندی مخزن پیاده‌سازی نشده‌اند.</p>",
+      "en": "<p><strong>What it is:</strong> API 510 (\"Pressure Vessel Inspection Code: In-Service Inspection, Rating, Repair, and Alteration\") covers inspection, rating, repair and alteration of in-service pressure vessels and their pressure-relieving devices.</p><p><strong>Why it matters:</strong> it is the standard inspection interval/methodology reference for pressure vessels across the oil &amp; gas and petrochemical industry.</p><p><strong>PEMS relevance:</strong> PEMS has a generic Inspection module (InspectionRecord/InspectionChecklist) that can raise Work Requests from failed inspections, but it does not encode API 510-specific concepts such as remaining-life calculation, corrosion-rate-based interval setting, or vessel-specific rating rules.</p><p><strong>Current PEMS coverage:</strong> generic inspection recording and follow-up work-request generation.</p><p><strong>Outside current PEMS scope:</strong> API 510-specific inspection interval calculation, remaining-life/corrosion-rate methodology, and vessel rating are not implemented.</p>"
+    },
+    "keywords": {
+      "fa": "api 510,بازرسی مخزن تحت فشار",
+      "en": "api 510,pressure vessel inspection"
+    },
+    "related": [
+      "discipline-instrumentation-control"
+    ]
+  }
+}

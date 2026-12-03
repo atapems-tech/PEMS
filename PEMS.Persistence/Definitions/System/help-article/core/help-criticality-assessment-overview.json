@@ -40,7 +40,9 @@
       "en": "criticality,criticality assessment,safety score,class a,class b,class c"
     },
     "related": [
-      "equipment-register-overview"
+      "equipment-register-overview",
+      "standard-iso-55001",
+      "reliability-overview"
     ]
   }
 }

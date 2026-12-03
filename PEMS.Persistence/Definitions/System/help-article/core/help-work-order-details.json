@@ -41,7 +41,9 @@
     },
     "related": [
       "work-orders-list",
-      "work-request-vs-work-order"
+      "work-request-vs-work-order",
+      "standard-iso-14224",
+      "concept-maintenance-strategy"
     ],
     "visuals": [
       {

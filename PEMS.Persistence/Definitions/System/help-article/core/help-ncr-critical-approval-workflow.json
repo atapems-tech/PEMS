@@ -39,7 +39,8 @@
       "en": "ncr,non-conformance,disposition,critical,qa approval"
     },
     "related": [
-      "qc-qa-overview"
+      "qc-qa-overview",
+      "standard-iso-9001"
     ],
     "visuals": [
       {

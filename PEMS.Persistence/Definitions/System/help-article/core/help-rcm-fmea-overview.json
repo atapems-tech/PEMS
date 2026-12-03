@@ -40,7 +40,11 @@
       "en": "rcm,fmea,fmeca,risk priority number,reliability centered maintenance"
     },
     "related": [
-      "maintenance-strategy-overview"
+      "maintenance-strategy-overview",
+      "standard-iso-14224",
+      "standard-sae-ja1011",
+      "standard-sae-ja1012",
+      "reliability-overview"
     ]
   }
 }

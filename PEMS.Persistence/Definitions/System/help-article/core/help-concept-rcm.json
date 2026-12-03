@@ -1,0 +1,46 @@
+{
+  "kind": "help-article",
+  "key": "help-concept-rcm",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "RCM (نگهداری متمرکز بر قابلیت‌اطمینان)",
+    "en": "RCM (Reliability-Centered Maintenance)"
+  },
+  "description": {
+    "fa": "فرآیندی ساختاریافته برای تعیین کار نگهداری درست برای هر حالت خرابی، ساخته‌شده از یک FMEA تاییدشده.",
+    "en": "A structured process for deciding the right maintenance task for each failure mode, built from an approved FMEA."
+  },
+  "payload": {
+    "code": "concept-rcm",
+    "category": "concepts",
+    "categoryTitle": {
+      "fa": "مفاهیم و واژه‌نامه",
+      "en": "Concepts & Glossary"
+    },
+    "categoryIcon": "bi-book",
+    "categoryOrder": 6,
+    "type": "Concept",
+    "order": 9,
+    "title": {
+      "fa": "RCM (نگهداری متمرکز بر قابلیت‌اطمینان)",
+      "en": "RCM (Reliability-Centered Maintenance)"
+    },
+    "summary": {
+      "fa": "فرآیندی ساختاریافته برای تعیین کار نگهداری درست برای هر حالت خرابی، ساخته‌شده از یک FMEA تاییدشده.",
+      "en": "A structured process for deciding the right maintenance task for each failure mode, built from an approved FMEA."
+    },
+    "body": {
+      "fa": "<p><strong>معنای عمومی:</strong> فرآیندی ساختاریافته برای تعیین این‌که چه نگهداری‌ای باید انجام شود تا یک دارایی فیزیکی به انجام کارکردهای موردنظرش ادامه دهد، با ارزیابی نظام‌مند هر حالت خرابی مهم. SAE JA1011 معیارهای ارزیابیِ لازم برای نامیدن یک فرآیند «RCM» را تعریف می‌کند.</p><p><strong>پیاده‌سازی در PEMS (تاییدشده):</strong> یک تحلیل RCM فقط از یک FMEA Approved همان کلاس تجهیز قابل‌شروع است، با همان الگوی Draft/Submit/Approve هم در سطح تحلیل هم برای هر Decision. Apply کردن یک تصمیم تاییدشده یک استراتژی نگهداری واقعی برای یک تجهیز مشخص می‌سازد.</p>",
+      "en": "<p><strong>Generic meaning:</strong> a structured process for determining what maintenance must be done to ensure any physical asset continues to fulfil its intended functions, by systematically evaluating each significant failure mode. SAE JA1011 defines the evaluation criteria a process must meet to be called RCM.</p><p><strong>PEMS implementation (verified):</strong> an RCM analysis can only be started from an Approved FMEA for that equipment class, following the same Draft/Submit/Approve pattern at both the analysis level and per individual maintenance-task Decision. Applying an approved decision creates a real Maintenance Strategy for one specific equipment instance.</p>"
+    },
+    "keywords": {
+      "fa": "rcm,نگهداری متمرکز بر قابلیت اطمینان",
+      "en": "rcm,reliability centered maintenance,maintenance decision"
+    },
+    "related": [
+      "rcm-fmea-overview",
+      "concept-fmea"
+    ]
+  }
+}

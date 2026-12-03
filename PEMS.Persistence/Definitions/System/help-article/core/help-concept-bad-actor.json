@@ -1,0 +1,45 @@
+{
+  "kind": "help-article",
+  "key": "help-concept-bad-actor",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "Bad Actor (تجهیز پرخرابی)",
+    "en": "Bad Actor"
+  },
+  "description": {
+    "fa": "قاعده‌ی رتبه‌بندیِ تاییدشده‌ی PEMS - اول تعداد خرابی، دوم ساعات توقف - به‌علاوه‌ی یک پنجره‌ی تشخیص خرابیِ تکراریِ واقعیِ ۹۰روزه.",
+    "en": "PEMS's verified ranking rule - failure count first, downtime second - plus a real 90-day repeat-failure detection window."
+  },
+  "payload": {
+    "code": "concept-bad-actor",
+    "category": "concepts",
+    "categoryTitle": {
+      "fa": "مفاهیم و واژه‌نامه",
+      "en": "Concepts & Glossary"
+    },
+    "categoryIcon": "bi-book",
+    "categoryOrder": 6,
+    "type": "Concept",
+    "order": 16,
+    "title": {
+      "fa": "Bad Actor (تجهیز پرخرابی)",
+      "en": "Bad Actor"
+    },
+    "summary": {
+      "fa": "قاعده‌ی رتبه‌بندیِ تاییدشده‌ی PEMS - اول تعداد خرابی، دوم ساعات توقف - به‌علاوه‌ی یک پنجره‌ی تشخیص خرابیِ تکراریِ واقعیِ ۹۰روزه.",
+      "en": "PEMS's verified ranking rule - failure count first, downtime second - plus a real 90-day repeat-failure detection window."
+    },
+    "body": {
+      "fa": "<p><strong>معنای عمومی:</strong> در مهندسی قابلیت‌اطمینان، «Bad Actor» تجهیزی است که به‌نسبت همتایانش به‌طور نامتناسبی زیاد خراب می‌شود یا توقف/هزینه‌ی نامتناسبی ایجاد می‌کند - یک مفهوم رایج اولویت‌بندی، وابسته به یک استاندارد خاص نیست.</p><p><strong>پیاده‌سازی در PEMS (تاییدشده):</strong> بدترین N تجهیز در یک بازه‌ی زمانی، ابتدا بر اساس تعداد خرابی، سپس مجموع ساعات توقف رتبه‌بندی می‌شوند. هر Bad Actor همچنین پرتکرارترین حالت و علت خرابی‌اش را گزارش می‌کند، و یک شمارشِ «خرابی تکراری» با یک قاعده‌ی تاییدشده: تکرار همان حالت خرابی درون پنجره‌ی ۹۰روزه، تکراری شمرده می‌شود.</p>",
+      "en": "<p><strong>Generic meaning:</strong> in reliability engineering, a \"bad actor\" is a piece of equipment that fails disproportionately often or causes disproportionate downtime/cost compared to its peers - a common prioritization concept, not tied to one specific standard.</p><p><strong>PEMS implementation (verified):</strong> the top-N worst equipment within a date range, ranked by failure count first, then total downtime hours. Each Bad Actor also reports its most frequent failure mode and cause, and a \"repeat failure\" count using a verified rule: the same failure mode recurring within a 90-day window counts as a repeat.</p>"
+    },
+    "keywords": {
+      "fa": "bad actor,خرابی تکراری,رتبه بندی خرابی",
+      "en": "bad actor,repeat failure,failure ranking"
+    },
+    "related": [
+      "reliability-overview"
+    ]
+  }
+}

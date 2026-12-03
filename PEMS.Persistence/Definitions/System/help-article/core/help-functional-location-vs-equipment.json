@@ -40,7 +40,8 @@
       "en": "functional location,equipment,asset"
     },
     "related": [
-      "cmms-overview"
+      "cmms-overview",
+      "concept-functional-location"
     ],
     "visuals": [
       {

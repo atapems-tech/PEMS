@@ -1,0 +1,45 @@
+{
+  "kind": "help-article",
+  "key": "help-concept-criticality",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "بحرانی‌بودن تجهیز",
+    "en": "Equipment Criticality"
+  },
+  "description": {
+    "fa": "قاعده‌ی «بدترین بُعد حاکم است» که PEMS برای طبقه‌بندی تجهیز به A/B/C استفاده می‌کند - نه میانگین.",
+    "en": "The worst-dimension-governs scoring rule PEMS uses to classify equipment as A/B/C - not an average."
+  },
+  "payload": {
+    "code": "concept-criticality",
+    "category": "concepts",
+    "categoryTitle": {
+      "fa": "مفاهیم و واژه‌نامه",
+      "en": "Concepts & Glossary"
+    },
+    "categoryIcon": "bi-book",
+    "categoryOrder": 6,
+    "type": "Concept",
+    "order": 10,
+    "title": {
+      "fa": "بحرانی‌بودن تجهیز",
+      "en": "Equipment Criticality"
+    },
+    "summary": {
+      "fa": "قاعده‌ی «بدترین بُعد حاکم است» که PEMS برای طبقه‌بندی تجهیز به A/B/C استفاده می‌کند - نه میانگین.",
+      "en": "The worst-dimension-governs scoring rule PEMS uses to classify equipment as A/B/C - not an average."
+    },
+    "body": {
+      "fa": "<p><strong>معنای عمومی:</strong> رتبه‌بندی تجهیزات بر اساس پیامد خرابی آن‌ها (معمولاً ایمنی، تولید، محیط‌زیست، هزینه)، برای اولویت‌بندی استراتژی نگهداری، قطعات یدکی، و تلاش بازرسی - مفهومی رایج در مدیریت دارایی، مرتبط با تفکر ریسک‌محور پشت ISO 55000.</p><p><strong>پیاده‌سازی در PEMS (تاییدشده):</strong> یک ارزیابی بحرانی‌بودن ایمنی/تولید/محیط‌زیست را از ۱ تا ۵ نمره می‌دهد؛ کلاس از بیشینه‌ی نمره می‌آید، نه میانگین (نمره ۴-۵ → کلاس A، ۳ → کلاس B، ۱-۲ → کلاس C) - روش‌شناسیِ پروژه‌ایِ خودِ PEMS (PEMS-CRIT-1.0)، نه ادعای انطباق با استانداردی بیرونی.</p>",
+      "en": "<p><strong>Generic meaning:</strong> a ranking of equipment by the consequence of its failure (commonly safety, production, environment, cost), used to prioritize maintenance strategy, spares, and inspection effort - a common asset-management concept, related to the risk-based thinking behind ISO 55000.</p><p><strong>PEMS implementation (verified):</strong> a Criticality Assessment scores Safety/Production/Environment 1-5; the class comes from the maximum score, not the average (score 4-5 → Class A, 3 → Class B, 1-2 → Class C) - PEMS's own project-defined methodology (PEMS-CRIT-1.0), not a claim of external standard compliance. Approving an assessment is what updates the equipment's real Criticality Class.</p>"
+    },
+    "keywords": {
+      "fa": "بحرانی بودن,کلاس بحرانی بودن",
+      "en": "criticality,criticality class,risk ranking"
+    },
+    "related": [
+      "criticality-assessment-overview"
+    ]
+  }
+}

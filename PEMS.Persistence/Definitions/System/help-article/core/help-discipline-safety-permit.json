@@ -1,0 +1,46 @@
+{
+  "kind": "help-article",
+  "key": "help-discipline-safety-permit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ایمنی / مجوز کار",
+    "en": "Safety / Permit-to-Work"
+  },
+  "description": {
+    "fa": "چرخه‌ی کامل مجوز کار با LOTO و تست گاز تعبیه‌شده، و تایید رمزنگاری‌شده‌ی گام دوم در هر اقدام ایمنی‌بحرانی.",
+    "en": "A full Permit lifecycle with embedded LOTO and gas-testing, and cryptographic step-up confirmation at every safety-critical action."
+  },
+  "payload": {
+    "code": "discipline-safety-permit",
+    "category": "disciplines",
+    "categoryTitle": {
+      "fa": "راهنمای دیسیپلین‌ها",
+      "en": "Discipline Guides"
+    },
+    "categoryIcon": "bi-diagram-2",
+    "categoryOrder": 8,
+    "type": "DisciplineGuide",
+    "order": 3,
+    "title": {
+      "fa": "ایمنی / مجوز کار",
+      "en": "Safety / Permit-to-Work"
+    },
+    "summary": {
+      "fa": "چرخه‌ی کامل مجوز کار با LOTO و تست گاز تعبیه‌شده، و تایید رمزنگاری‌شده‌ی گام دوم در هر اقدام ایمنی‌بحرانی.",
+      "en": "A full Permit lifecycle with embedded LOTO and gas-testing, and cryptographic step-up confirmation at every safety-critical action."
+    },
+    "body": {
+      "fa": "<p><strong>دغدغه‌های معمول:</strong> مجوزدهی کار خطرناک، ایزوله‌سازی منابع انرژی، تست جوی، و مدیریت تعارض عملیات هم‌زمان.</p><p><strong>عملکرد PEMS (تاییدشده):</strong> چرخه‌ی کامل مجوز کار (Draft تا Closed) با زنجیره‌ی تایید داخلی HSE/نگهداری/عملیات؛ نقاط ایزوله‌سازی (LOTO) و تست گاز تعبیه‌شده؛ اعلام/تایید/حل تعارض SIMOPS. هر اقدام ایمنی‌بحرانی نیازمند تایید گام دومِ پس‌کلید WebAuthn است، نه صرفاً واردشدن به سیستم.</p>",
+      "en": "<p><strong>Typical concerns:</strong> hazardous work authorization, isolation of energy sources, atmospheric testing, and simultaneous-operations conflict management.</p><p><strong>PEMS functionality (verified):</strong> a full Permit-to-Work lifecycle (Draft through Closed) with an internal HSE/Maintenance/Operations approval chain; embedded Isolation Points (LOTO) and Gas Tests; SIMOPS conflict flagging/confirmation/resolution. Every safety-critical action (verifying an isolation, starting work under a permit, emergency override, confirming/resolving a SIMOPS conflict) requires a WebAuthn passkey step-up, not just being logged in.</p>"
+    },
+    "keywords": {
+      "fa": "ایمنی,مجوز کار,loto,تست گاز",
+      "en": "safety,permit to work,loto,gas test,simops"
+    },
+    "related": [
+      "permit-details",
+      "concept-isolation-loto"
+    ]
+  }
+}

@@ -40,7 +40,8 @@
       "en": "qc,qa,itp,ncr,inspection and test plan"
     },
     "related": [
-      "ncr-critical-approval-workflow"
+      "ncr-critical-approval-workflow",
+      "standard-iso-9001"
     ]
   }
 }

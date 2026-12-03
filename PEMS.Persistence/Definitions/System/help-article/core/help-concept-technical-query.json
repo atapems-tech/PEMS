@@ -1,0 +1,45 @@
+{
+  "kind": "help-article",
+  "key": "help-concept-technical-query",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "TQ / TSR / RFI",
+    "en": "TQ / TSR / RFI"
+  },
+  "description": {
+    "fa": "یک پرسش رسمی که در طول اجرای مهندسی مطرح می‌شود، توسط یک دیسیپلین مسئول پاسخ داده و توسط ثبت‌کننده تایید می‌شود.",
+    "en": "A formal question raised during engineering execution, answered by a responsible discipline and confirmed by the raiser."
+  },
+  "payload": {
+    "code": "concept-technical-query",
+    "category": "concepts",
+    "categoryTitle": {
+      "fa": "مفاهیم و واژه‌نامه",
+      "en": "Concepts & Glossary"
+    },
+    "categoryIcon": "bi-book",
+    "categoryOrder": 6,
+    "type": "Concept",
+    "order": 7,
+    "title": {
+      "fa": "TQ / TSR / RFI",
+      "en": "TQ / TSR / RFI"
+    },
+    "summary": {
+      "fa": "یک پرسش رسمی که در طول اجرای مهندسی مطرح می‌شود، توسط یک دیسیپلین مسئول پاسخ داده و توسط ثبت‌کننده تایید می‌شود.",
+      "en": "A formal question raised during engineering execution, answered by a responsible discipline and confirmed by the raiser."
+    },
+    "body": {
+      "fa": "<p><strong>معنای عمومی:</strong> مکانیزمی رسمی برای طرح یک پرسش یا درخواست توضیح/اطلاعات در طول اجرای پروژه؛ RFI («درخواست اطلاعات») اصطلاحی رایج در صنعت است. کد پایه TQ را «Technical Query» تعریف می‌کند؛ بسطی برای TSR تعریف نشده، پس همین‌طور نمایش داده می‌شود.</p><p><strong>پیاده‌سازی در PEMS (تاییدشده):</strong> Open → (دیسیپلین مسئول پاسخ می‌دهد) → Pending Confirmation → Closed (تاییدشده) یا Reopened (رد شده، بازگشت به دیسیپلین پاسخ‌دهنده).</p>",
+      "en": "<p><strong>Generic meaning:</strong> a formal mechanism for raising a question or requesting clarification/information during project execution; RFI (\"Request for Information\") is a widely-used industry term. The codebase defines \"TQ\" as \"Technical Query\"; it does not define an expansion for \"TSR\", so it is shown as-is.</p><p><strong>PEMS implementation (verified):</strong> Open → (responsible discipline responds) → Pending Confirmation → Closed (confirmed) or Reopened (rejected, looping back to the responding discipline).</p>"
+    },
+    "keywords": {
+      "fa": "tq,tsr,rfi,پرسش فنی",
+      "en": "tq,tsr,rfi,technical query,request for information"
+    },
+    "related": [
+      "technical-query-overview"
+    ]
+  }
+}

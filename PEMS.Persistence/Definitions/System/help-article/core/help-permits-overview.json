@@ -39,6 +39,10 @@
       "fa": "مجوز کار,ایزوله سازی,قفل گذاری و برچسب گذاری",
       "en": "permit,permit to work,isolation,loto,lockout tagout"
     },
+    "related": [
+      "concept-permit-to-work",
+      "concept-isolation-loto"
+    ],
     "visuals": [
       {
         "type": "WorkflowDiagram",

@@ -1,0 +1,46 @@
+{
+  "kind": "help-article",
+  "key": "help-concept-vdr",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "VDR (رجیستر مدارک وندور)",
+    "en": "VDR (Vendor Document Register)"
+  },
+  "description": {
+    "fa": "رجیستر مدارکی که وندور/پیمانکار باید برای بازبینی ارسال کند، با مراحل بازبینی دیسیپلین و سرپرست.",
+    "en": "The register of documents a vendor/contractor must submit for review, with discipline and lead-engineer review stages."
+  },
+  "payload": {
+    "code": "concept-vdr",
+    "category": "concepts",
+    "categoryTitle": {
+      "fa": "مفاهیم و واژه‌نامه",
+      "en": "Concepts & Glossary"
+    },
+    "categoryIcon": "bi-book",
+    "categoryOrder": 6,
+    "type": "Concept",
+    "order": 2,
+    "title": {
+      "fa": "VDR (رجیستر مدارک وندور)",
+      "en": "VDR (Vendor Document Register)"
+    },
+    "summary": {
+      "fa": "رجیستر مدارکی که وندور/پیمانکار باید برای بازبینی ارسال کند، با مراحل بازبینی دیسیپلین و سرپرست.",
+      "en": "The register of documents a vendor/contractor must submit for review, with discipline and lead-engineer review stages."
+    },
+    "body": {
+      "fa": "<p><strong>معنای عمومی:</strong> رجیستر مدارکی که یک وندور یا پیمانکار قراردادی موظف است برای بازبینی خریدار ارسال کند (دیتاشیت، نقشه، گواهینامه، دفترچه راهنما).</p><p><strong>پیاده‌سازی در PEMS (تاییدشده):</strong> یک آیتم VDR از بازبینی دیسیپلین سپس دسته‌بندیِ بازبینی سرپرست مهندسی عبور می‌کند؛ نمودار گردش‌کار زنده‌ی اختصاصی خودش را دارد (VendorDocument/Review). کدهای نتیجه‌ی پایانی بازبینی (AP/NC/AC/CO/RE) عیناً ثبت می‌شوند - کد بسط آن‌ها را تعریف نمی‌کند، پس راهنمای PEMS هرگز حدس نمی‌زند. امتیاز ریسک یک وندور کاملاً از تاریخچه‌ی ارسال VDR آن محاسبه می‌شود.</p>",
+      "en": "<p><strong>Generic meaning:</strong> the register of documents a vendor or contractor is contractually required to submit for the purchaser's review (datasheets, drawings, certificates, manuals).</p><p><strong>PEMS implementation (verified):</strong> a VDR item moves through discipline review then lead-engineer review categorization; it has its own live-generated workflow diagram (VendorDocument/Review). Terminal review-outcome codes (AP/NC/AC/CO/RE) are recorded literally - the codebase does not define their expansion, so PEMS Help never guesses it. A vendor's Risk Score is calculated entirely from its VDR submission history (overdue rate, resubmission rate, closure rate).</p>"
+    },
+    "keywords": {
+      "fa": "vdr,رجیستر مدارک وندور",
+      "en": "vdr,vendor document register,vendor review"
+    },
+    "related": [
+      "vdr-overview",
+      "vendors-overview"
+    ]
+  }
+}

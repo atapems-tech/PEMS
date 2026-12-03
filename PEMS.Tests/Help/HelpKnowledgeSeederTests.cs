@@ -24,6 +24,7 @@ public class HelpKnowledgeSeederTests
         // maintenance-strategy-overview) نیاز دارند آن مقالات از قبل وجود داشته باشند - پس
         // محتوای پایه (SCRUM-1138: تعریف‌های help-article به‌جای HelpContentSeeder) هم باید قبل از HelpKnowledgeSeeder اعمال شود.
         // The base content (SCRUM-1138: the help-article definitions in place of HelpContentSeeder) is applied before HelpKnowledgeSeeder.
+        // SCRUM-1139: the knowledge articles are help-article definitions too; the seeder adds only the standard records.
         await ShippedHelpArticles.ApplyAsync(ctx);
         await HelpKnowledgeSeeder.SeedAsync(provider);
     }

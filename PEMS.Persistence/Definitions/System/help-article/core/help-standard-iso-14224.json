@@ -1,0 +1,46 @@
+{
+  "kind": "help-article",
+  "key": "help-standard-iso-14224",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ISO 14224 — داده‌ی قابلیت‌اطمینان و نگهداری تجهیزات",
+    "en": "ISO 14224 — Reliability and Maintenance Data for Equipment"
+  },
+  "description": {
+    "fa": "یک روش‌شناسی و تاکسونومیِ استاندارد برای جمع‌آوری داده‌ی قابلیت‌اطمینان و نگهداری در طول چرخه‌ی عمر تجهیزات در صنایع نفت، پتروشیمی و گاز طبیعی تعریف می‌کند.",
+    "en": "Defines a standard methodology and taxonomy for collecting reliability and maintenance data across the equipment lifecycle in the petroleum, petrochemical and natural gas industries."
+  },
+  "payload": {
+    "code": "standard-iso-14224",
+    "category": "standards",
+    "categoryTitle": {
+      "fa": "مرجع استانداردها",
+      "en": "Standards Reference"
+    },
+    "categoryIcon": "bi-award",
+    "categoryOrder": 7,
+    "type": "StandardReference",
+    "order": 0,
+    "title": {
+      "fa": "ISO 14224 — داده‌ی قابلیت‌اطمینان و نگهداری تجهیزات",
+      "en": "ISO 14224 — Reliability and Maintenance Data for Equipment"
+    },
+    "summary": {
+      "fa": "یک روش‌شناسی و تاکسونومیِ استاندارد برای جمع‌آوری داده‌ی قابلیت‌اطمینان و نگهداری در طول چرخه‌ی عمر تجهیزات در صنایع نفت، پتروشیمی و گاز طبیعی تعریف می‌کند.",
+      "en": "Defines a standard methodology and taxonomy for collecting reliability and maintenance data across the equipment lifecycle in the petroleum, petrochemical and natural gas industries."
+    },
+    "body": {
+      "fa": "<p><strong>چیست:</strong> ISO 14224 («صنایع نفت، پتروشیمی و گاز طبیعی — جمع‌آوری و تبادل داده‌ی قابلیت‌اطمینان و نگهداری تجهیزات») یک ساختار داده و واژگان مشترک - کلاس‌های تجهیز، حالات خرابی، علل خرابی، و تاکسونومیِ آیتم‌های قابل‌نگهداری - تعریف می‌کند.</p><p><strong>چرا اهمیت دارد:</strong> بدون یک تاکسونومیِ مشترک، داده‌ی خرابیِ جمع‌آوری‌شده توسط تیم‌ها یا سیستم‌های مختلف قابل‌تجمیع یا مقایسه‌ی معنادار نیست.</p><p><strong>ارتباط با PEMS:</strong> مستندات خودِ پروژه‌ی PEMS (CLAUDE.md) صریحاً بیان می‌کند فیلدهای ISO 14224 دستور کار (FailureModeCode، FailureCauseCode، RootCause) «هم‌راستا با ISO 14224» هستند - این یک نیتِ طراحیِ مستندشده است، نه ادعای انطباق تاییدشده.</p><p><strong>پوشش فعلی PEMS:</strong> یک تاکسونومیِ حالت‌خرابی/علت/مکانیزم/اثر وجود دارد و توسط کدگذاری خرابیِ دستور کار و تحلیل FMEA استفاده می‌شود.</p><p><strong>خارج از محدوده‌ی فعلی PEMS:</strong> انطباق کاملِ تاکسونومیِ کلاس تجهیزِ ISO 14224 و فرمت رسمیِ تبادل داده‌ی قابلیت‌اطمینان مستقلاً در برابر متن منتشرشده‌ی استاندارد تایید نشده.</p>",
+      "en": "<p><strong>What it is:</strong> ISO 14224 (\"Petroleum, petrochemical and natural gas industries — Collection and exchange of reliability and maintenance data for equipment\") defines a common data structure and terminology - equipment classes, failure modes, failure causes, and maintainable-item taxonomy - so reliability/maintenance data can be collected consistently and compared across organizations.</p><p><strong>Why it matters:</strong> without a common taxonomy, failure data collected by different teams or systems can't be meaningfully aggregated or benchmarked.</p><p><strong>PEMS relevance:</strong> PEMS's own project documentation (CLAUDE.md) explicitly states its WorkOrder ISO 14224 fields (FailureModeCode, FailureCauseCode, RootCause) are \"aligned with ISO 14224\" - this is a documented design intent, not a certified compliance claim.</p><p><strong>Current PEMS coverage:</strong> a failure-mode/cause/mechanism/effect taxonomy exists and is used by WorkOrder failure coding and FMEA analysis.</p><p><strong>Outside current PEMS scope:</strong> full ISO 14224 equipment-class taxonomy conformance and formal reliability-data-exchange format have not been independently verified against the published standard.</p>"
+    },
+    "keywords": {
+      "fa": "iso 14224,داده قابلیت اطمینان,تاکسونومی خرابی",
+      "en": "iso 14224,reliability data,maintenance data,failure taxonomy"
+    },
+    "related": [
+      "concept-criticality",
+      "rcm-fmea-overview"
+    ]
+  }
+}

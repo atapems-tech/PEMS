@@ -1,0 +1,45 @@
+{
+  "kind": "help-article",
+  "key": "help-concept-moc",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "MOC (مدیریت تغییر)",
+    "en": "MOC (Management of Change)"
+  },
+  "description": {
+    "fa": "فرآیندی ساختاریافته برای پیشنهاد، ارزیابی و تایید یک تغییر - با یک دروازه‌ی تایید اضافه‌ی مبتنی بر ریسک.",
+    "en": "A structured process for proposing, assessing and approving a change - with a risk-based extra approval gate."
+  },
+  "payload": {
+    "code": "concept-moc",
+    "category": "concepts",
+    "categoryTitle": {
+      "fa": "مفاهیم و واژه‌نامه",
+      "en": "Concepts & Glossary"
+    },
+    "categoryIcon": "bi-book",
+    "categoryOrder": 6,
+    "type": "Concept",
+    "order": 5,
+    "title": {
+      "fa": "MOC (مدیریت تغییر)",
+      "en": "MOC (Management of Change)"
+    },
+    "summary": {
+      "fa": "فرآیندی ساختاریافته برای پیشنهاد، ارزیابی و تایید یک تغییر - با یک دروازه‌ی تایید اضافه‌ی مبتنی بر ریسک.",
+      "en": "A structured process for proposing, assessing and approving a change - with a risk-based extra approval gate."
+    },
+    "body": {
+      "fa": "<p><strong>معنای عمومی:</strong> فرآیندی ساختاریافته (رویه‌ی استاندارد تحت Process Safety Management) برای پیشنهاد، ارزیابی و تایید هر تغییر - دائم یا موقت - در تجهیز، فرآیند، یا رویه، تا پیامدها پیش از اجرا ارزیابی شوند.</p><p><strong>پیاده‌سازی در PEMS (تاییدشده):</strong> Pending Risk Assessment → Pending Approval → (فقط ریسک بالا) Pending Senior Approval → Approved → Pending Closure → Closed، با خروجی‌های Reject. بستن مسدود است مگر مدارک متاثر به‌روزرسانی‌شده علامت بخورند و، اگر لازم بود، آموزش تکمیل‌شده علامت بخورد.</p>",
+      "en": "<p><strong>Generic meaning:</strong> a structured process (standard practice under Process Safety Management) for proposing, assessing, and approving any change - permanent or temporary - to equipment, process, or procedure, so consequences are evaluated before implementation.</p><p><strong>PEMS implementation (verified):</strong> Pending Risk Assessment → Pending Approval → (High risk only) Pending Senior Approval → Approved → Pending Closure → Closed, with Reject exits. Closure is blocked unless affected documents are marked updated and, if flagged, required training is marked complete.</p>"
+    },
+    "keywords": {
+      "fa": "moc,مدیریت تغییر",
+      "en": "moc,management of change,risk level"
+    },
+    "related": [
+      "moc-overview"
+    ]
+  }
+}

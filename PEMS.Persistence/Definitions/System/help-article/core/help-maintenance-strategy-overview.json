@@ -40,7 +40,11 @@
       "en": "maintenance strategy,preventive maintenance,trigger"
     },
     "related": [
-      "cmms-overview"
+      "cmms-overview",
+      "concept-rcm",
+      "standard-iso-14224",
+      "standard-sae-ja1011",
+      "reliability-overview"
     ]
   }
 }
