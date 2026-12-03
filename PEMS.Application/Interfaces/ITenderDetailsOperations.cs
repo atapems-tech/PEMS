@@ -2,7 +2,13 @@ namespace PEMS.Application.Interfaces;
 
 /// <summary>The one row of the tender page: the head and what can be done next (the flags drive the row actions).</summary>
 public sealed record TenderHeadRow(int Id, int TenderId, string TenderNumber, string Title, string Package, int ProcurementPackageId, string Status, DateTime? ResponseDeadline, bool RequiresVendorQualification, string AwardedTo, int? ContractId,
-    bool CanOpen, bool CanClose, bool CanCreateContract, bool CanSendInvitations);
+    bool CanOpen, bool CanClose, bool CanCreateContract, bool CanSendInvitations)
+{
+    // SCRUM-940 (Typed Baseline): the baseline header invited vendors in Draft or Open, took bids while Open, and linked the contract once created.
+    public bool CanInvite => Status is "Draft" or "Open";
+    public bool CanBid => Status == "Open";
+    public bool HasContract => ContractId.HasValue;
+}
 
 /// <summary>The negotiation waiting for approval on a bid (the approve form is loaded with it).</summary>
 public sealed record TenderPendingNegotiationRow(int Id, int BidId, int BidNegotiationId, string Vendor, decimal? NegotiatedValue);

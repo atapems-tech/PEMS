@@ -52,14 +52,16 @@
                 "label": {
                   "en": "Package",
                   "fa": "پکیج"
-                }
+                },
+                "hrefTemplate": "/p/procurement-package-details?id={{procurementPackageId}}"
               },
               {
                 "key": "status",
                 "label": {
                   "en": "Status",
                   "fa": "وضعیت"
-                }
+                },
+                "type": "badge"
               },
               {
                 "key": "responseDeadline",
@@ -85,7 +87,101 @@
                 },
                 "wide": true
               }
-            ]
+            ],
+            "hero": {
+              "titleKey": "tenderNumber",
+              "subtitleKey": "title",
+              "metaTemplate": "{{package}}",
+              "badges": [
+                {
+                  "key": "status",
+                  "tone": "info",
+                  "tones": {
+                    "Draft": "neutral",
+                    "Open": "warning",
+                    "Closed": "info",
+                    "Awarded": "success",
+                    "Cancelled": "danger"
+                  }
+                }
+              ],
+              "actions": [
+                {
+                  "label": {
+                    "en": "Open for bidding",
+                    "fa": "بازکردن"
+                  },
+                  "href": "/f/tender-open-for-bidding?tenderId={{tenderId}}",
+                  "modal": true,
+                  "when": "canOpen",
+                  "primary": true
+                },
+                {
+                  "label": {
+                    "en": "Close bidding",
+                    "fa": "بستن"
+                  },
+                  "href": "/f/tender-close-bidding?tenderId={{tenderId}}",
+                  "modal": true,
+                  "when": "canClose",
+                  "primary": true
+                },
+                {
+                  "label": {
+                    "en": "Invite a vendor",
+                    "fa": "دعوت از فروشنده"
+                  },
+                  "href": "/f/tender-invite-vendor?tenderId={{tenderId}}",
+                  "modal": true,
+                  "when": "canInvite"
+                },
+                {
+                  "label": {
+                    "en": "Send invitations by email",
+                    "fa": "ارسال دعوت‌نامه با ایمیل"
+                  },
+                  "href": "/f/tender-send-invitations?tenderId={{tenderId}}",
+                  "modal": true,
+                  "when": "canSendInvitations"
+                },
+                {
+                  "label": {
+                    "en": "Submit a bid",
+                    "fa": "ثبت پیشنهاد"
+                  },
+                  "href": "/f/tender-submit-bid?tenderId={{tenderId}}",
+                  "modal": true,
+                  "when": "canBid"
+                },
+                {
+                  "label": {
+                    "en": "Raise a clarification",
+                    "fa": "طرح شفاف‌سازی"
+                  },
+                  "href": "/f/tender-raise-clarification?tenderId={{tenderId}}",
+                  "modal": true
+                },
+                {
+                  "label": {
+                    "en": "Create contract draft",
+                    "fa": "ایجاد پیش‌نویس قرارداد"
+                  },
+                  "href": "/f/tender-create-contract?tenderId={{tenderId}}",
+                  "modal": true,
+                  "when": "canCreateContract",
+                  "primary": true
+                },
+                {
+                  "label": {
+                    "en": "View contract",
+                    "fa": "مشاهده‌ی قرارداد"
+                  },
+                  "href": "/p/contract-details?id={{contractId}}",
+                  "icon": "bi-file-earmark-text",
+                  "when": "hasContract"
+                }
+              ]
+            }
           },
           "bindings": {
             "record": {
@@ -96,122 +192,8 @@
           }
         },
         {
-          "id": "actions",
-          "component": "data-grid",
-          "options": {
-            "id": "actions",
-            "url": "/d/tender-head?f.id=eq:{{params.id|url}}",
-            "idField": "id",
-            "columns": [
-              {
-                "key": "status",
-                "header": {
-                  "en": "Status",
-                  "fa": "وضعیت"
-                },
-                "width": 120,
-                "sortable": false,
-                "filterable": false
-              },
-              {
-                "key": "contractId",
-                "header": {
-                  "en": "Contract id",
-                  "fa": "شناسه‌ی قرارداد"
-                },
-                "width": 130,
-                "sortable": false,
-                "filterable": false,
-                "type": "number"
-              },
-              {
-                "key": "_actions",
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                },
-                "type": "actions",
-                "width": 360,
-                "sortable": false,
-                "filterable": false,
-                "actions": [
-                  {
-                    "key": "open",
-                    "label": {
-                      "en": "Open for bidding",
-                      "fa": "بازکردن"
-                    },
-                    "url": "/f/tender-open-for-bidding?tenderId={id}",
-                    "method": "get",
-                    "showWhen": "row.canOpen == true"
-                  },
-                  {
-                    "key": "close",
-                    "label": {
-                      "en": "Close bidding",
-                      "fa": "بستن"
-                    },
-                    "url": "/f/tender-close-bidding?tenderId={id}",
-                    "method": "get",
-                    "showWhen": "row.canClose == true"
-                  },
-                  {
-                    "key": "invite",
-                    "label": {
-                      "en": "Invite a vendor",
-                      "fa": "دعوت از فروشنده"
-                    },
-                    "url": "/f/tender-invite-vendor?tenderId={id}",
-                    "method": "get",
-                    "showWhen": "row.status in ['Draft', 'Open']"
-                  },
-                  {
-                    "key": "send",
-                    "label": {
-                      "en": "Send invitations by email",
-                      "fa": "ارسال دعوت‌نامه با ایمیل"
-                    },
-                    "url": "/f/tender-send-invitations?tenderId={id}",
-                    "method": "get",
-                    "showWhen": "row.canSendInvitations == true"
-                  },
-                  {
-                    "key": "bid",
-                    "label": {
-                      "en": "Submit a bid",
-                      "fa": "ثبت پیشنهاد"
-                    },
-                    "url": "/f/tender-submit-bid?tenderId={id}",
-                    "method": "get",
-                    "showWhen": "row.status == 'Open'"
-                  },
-                  {
-                    "key": "clarify",
-                    "label": {
-                      "en": "Raise a clarification",
-                      "fa": "طرح شفاف‌سازی"
-                    },
-                    "url": "/f/tender-raise-clarification?tenderId={id}",
-                    "method": "get"
-                  },
-                  {
-                    "key": "contract",
-                    "label": {
-                      "en": "Create contract draft",
-                      "fa": "ایجاد پیش‌نویس قرارداد"
-                    },
-                    "url": "/f/tender-create-contract?tenderId={id}",
-                    "method": "get",
-                    "showWhen": "row.canCreateContract == true"
-                  }
-                ]
-              }
-            ]
-          }
-        },
-        {
           "id": "vendors",
-          "component": "data-grid",
+          "component": "def:related-table",
           "options": {
             "id": "vendors",
             "url": "/d/tender-vendors?f.id=eq:{{params.id|url}}",
@@ -238,12 +220,16 @@
                 "filterable": false,
                 "type": "bool"
               }
-            ]
+            ],
+            "title": {
+              "en": "Invited vendors",
+              "fa": "فروشندگان دعوت‌شده"
+            }
           }
         },
         {
           "id": "invitation-log",
-          "component": "data-grid",
+          "component": "def:related-table",
           "options": {
             "id": "invitation-log",
             "url": "/d/tender-invitation-log?f.id=eq:{{params.id|url}}",
@@ -355,12 +341,16 @@
                   }
                 ]
               }
-            ]
+            ],
+            "title": {
+              "en": "Invitation emails",
+              "fa": "ایمیل‌های دعوت"
+            }
           }
         },
         {
           "id": "bids",
-          "component": "data-grid",
+          "component": "def:related-table",
           "options": {
             "id": "bids",
             "url": "/d/tender-bids?f.id=eq:{{params.id|url}}",
@@ -501,12 +491,16 @@
                   }
                 ]
               }
-            ]
+            ],
+            "title": {
+              "en": "Bids",
+              "fa": "پیشنهادها"
+            }
           }
         },
         {
           "id": "clarifications",
-          "component": "data-grid",
+          "component": "def:related-table",
           "options": {
             "id": "clarifications",
             "url": "/d/tender-clarifications?f.id=eq:{{params.id|url}}",
@@ -595,7 +589,11 @@
                   }
                 ]
               }
-            ]
+            ],
+            "title": {
+              "en": "Clarifications",
+              "fa": "شفاف‌سازی‌ها"
+            }
           }
         }
       ]
