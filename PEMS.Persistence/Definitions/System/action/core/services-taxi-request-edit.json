@@ -1,0 +1,44 @@
+{
+  "kind": "action",
+  "key": "services-taxi-request-edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ویرایش: درخواست آژانس",
+    "en": "Edit: Taxi request"
+  },
+  "description": {
+    "fa": "ویرایش: درخواست آژانس",
+    "en": "Edit: Taxi request"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.update",
+    "parameters": {
+      "recordType": "services-taxi-request",
+      "map": {
+        "forPerson": "forPerson",
+        "unit": "unit",
+        "outOrigin": "outOrigin",
+        "outDestination": "outDestination",
+        "outAt": "outAt",
+        "returnOrigin": "returnOrigin",
+        "returnDestination": "returnDestination",
+        "returnAt": "returnAt",
+        "notes": "notes"
+      },
+      "required": [
+        "forPerson",
+        "unit",
+        "outOrigin",
+        "outDestination",
+        "outAt"
+      ]
+    },
+    "success": {
+      "fa": "ذخیره شد.",
+      "en": "Saved."
+    },
+    "redirect": "/p/services-taxi-request"
+  }
+}

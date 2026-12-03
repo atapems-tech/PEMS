@@ -1,0 +1,63 @@
+{
+  "kind": "record-type",
+  "key": "services-feasibility",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "پاسخ درخواست",
+    "en": "Request answers"
+  },
+  "description": {
+    "fa": "پاسخ درخواست",
+    "en": "Request answers"
+  },
+  "payload": {
+    "titleField": "title",
+    "fields": [
+      {
+        "name": "code",
+        "type": "text",
+        "maxLength": 30,
+        "required": true,
+        "unique": true,
+        "title": {
+          "fa": "کد",
+          "en": "Code"
+        }
+      },
+      {
+        "name": "title",
+        "type": "text",
+        "maxLength": 100,
+        "required": true,
+        "title": {
+          "fa": "عنوان",
+          "en": "Title"
+        }
+      },
+      {
+        "name": "titleFa",
+        "type": "text",
+        "maxLength": 100,
+        "title": {
+          "fa": "عنوان فارسی",
+          "en": "Persian title"
+        }
+      },
+      {
+        "name": "displayOrder",
+        "type": "number",
+        "title": {
+          "fa": "ترتیب",
+          "en": "Order"
+        }
+      }
+    ],
+    "permissions": {
+      "read": "Services.View",
+      "create": "Services.Manage",
+      "edit": "Services.Manage",
+      "delete": "Services.Manage"
+    }
+  }
+}

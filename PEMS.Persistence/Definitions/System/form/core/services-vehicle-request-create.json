@@ -1,0 +1,97 @@
+{
+  "kind": "form",
+  "key": "services-vehicle-request-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "درخواست خودروی جدید",
+    "en": "New vehicle request"
+  },
+  "description": {
+    "fa": "درخواست خودروی جدید",
+    "en": "New vehicle request"
+  },
+  "payload": {
+    "id": "services-vehicle-request-create",
+    "openIn": "dialog",
+    "title": {
+      "fa": "درخواست خودروی جدید",
+      "en": "New vehicle request"
+    },
+    "submitLabel": {
+      "fa": "ثبت",
+      "en": "Submit"
+    },
+    "actionKey": "services-vehicle-request-create",
+    "columns": 2,
+    "warnOnLeave": true,
+    "fields": [
+      {
+        "name": "vehicleTypeId",
+        "label": {
+          "fa": "نوع خودرو",
+          "en": "Vehicle type"
+        },
+        "kind": "select",
+        "optionsFrom": "services-vehicle-type-options",
+        "required": true
+      },
+      {
+        "name": "unit",
+        "label": {
+          "fa": "واحد",
+          "en": "Unit"
+        },
+        "kind": "text",
+        "maxLength": 100,
+        "required": true
+      },
+      {
+        "name": "useFrom",
+        "label": {
+          "fa": "زمان استفاده",
+          "en": "Use from"
+        },
+        "kind": "datetime",
+        "required": true
+      },
+      {
+        "name": "returnBy",
+        "label": {
+          "fa": "زمان بازگشت",
+          "en": "Return by"
+        },
+        "kind": "datetime"
+      },
+      {
+        "name": "origin",
+        "label": {
+          "fa": "مبدأ",
+          "en": "Origin"
+        },
+        "kind": "text",
+        "maxLength": 200,
+        "required": true
+      },
+      {
+        "name": "destination",
+        "label": {
+          "fa": "مقصد",
+          "en": "Destination"
+        },
+        "kind": "text",
+        "maxLength": 200,
+        "required": true
+      },
+      {
+        "name": "notes",
+        "label": {
+          "fa": "توضیحات",
+          "en": "Notes"
+        },
+        "kind": "textarea",
+        "span": 2
+      }
+    ]
+  }
+}

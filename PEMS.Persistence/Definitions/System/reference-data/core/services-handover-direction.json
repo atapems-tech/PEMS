@@ -1,0 +1,39 @@
+{
+  "kind": "reference-data",
+  "key": "services-handover-direction",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "نوع تحویل",
+    "en": "Handover directions"
+  },
+  "description": {
+    "fa": "نوع تحویل",
+    "en": "Handover directions"
+  },
+  "payload": {
+    "list": "services-handover-direction",
+    "recordType": "services-handover-direction",
+    "owner": "platform",
+    "rows": [
+      {
+        "key": "OUT",
+        "values": {
+          "code": "OUT",
+          "title": "Handover",
+          "titleFa": "تحویل",
+          "displayOrder": 10
+        }
+      },
+      {
+        "key": "BACK",
+        "values": {
+          "code": "BACK",
+          "title": "Return",
+          "titleFa": "عودت",
+          "displayOrder": 20
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "kind": "data-source",
+  "key": "services-shuttle-by-route",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "سرویس‌ها و تأخیر به تفکیک مسیر",
+    "en": "Shuttle runs and delays by route"
+  },
+  "description": {
+    "fa": "سرویس‌ها و تأخیر به تفکیک مسیر",
+    "en": "Shuttle runs and delays by route"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record-aggregate",
+    "parameters": {
+      "recordType": "services-shuttle-log",
+      "groupBy": "route",
+      "measures": [
+        {
+          "name": "runs",
+          "fn": "count"
+        },
+        {
+          "name": "delayMinutes",
+          "fn": "sum",
+          "field": "delayMinutes"
+        },
+        {
+          "name": "passengers",
+          "fn": "sum",
+          "field": "passengers"
+        }
+      ]
+    }
+  }
+}

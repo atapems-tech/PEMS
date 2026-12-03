@@ -1,0 +1,156 @@
+{
+  "kind": "record-type",
+  "key": "services-vehicle-request",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "درخواست خودرو",
+    "en": "Vehicle request"
+  },
+  "description": {
+    "fa": "درخواست خودرو",
+    "en": "Vehicle request"
+  },
+  "payload": {
+    "titleField": "number",
+    "fields": [
+      {
+        "name": "number",
+        "type": "text",
+        "title": {
+          "fa": "شماره",
+          "en": "Number"
+        },
+        "maxLength": 30,
+        "numbering": "VR-{jyyyy}-{seq:4}",
+        "unique": true
+      },
+      {
+        "name": "requestDate",
+        "type": "date",
+        "title": {
+          "fa": "تاریخ درخواست",
+          "en": "Request date"
+        },
+        "default": "$now"
+      },
+      {
+        "name": "vehicleTypeId",
+        "type": "lookup",
+        "target": "services-vehicle-type",
+        "title": {
+          "fa": "نوع خودرو",
+          "en": "Vehicle type"
+        },
+        "required": true
+      },
+      {
+        "name": "unit",
+        "type": "text",
+        "title": {
+          "fa": "واحد",
+          "en": "Unit"
+        },
+        "maxLength": 100,
+        "required": true
+      },
+      {
+        "name": "requester",
+        "type": "user",
+        "title": {
+          "fa": "درخواست‌کننده",
+          "en": "Requester"
+        },
+        "default": "$user"
+      },
+      {
+        "name": "useFrom",
+        "type": "datetime",
+        "title": {
+          "fa": "زمان استفاده",
+          "en": "Use from"
+        },
+        "required": true
+      },
+      {
+        "name": "returnBy",
+        "type": "datetime",
+        "title": {
+          "fa": "زمان بازگشت",
+          "en": "Return by"
+        }
+      },
+      {
+        "name": "origin",
+        "type": "text",
+        "title": {
+          "fa": "مبدأ",
+          "en": "Origin"
+        },
+        "maxLength": 200,
+        "required": true
+      },
+      {
+        "name": "destination",
+        "type": "text",
+        "title": {
+          "fa": "مقصد",
+          "en": "Destination"
+        },
+        "maxLength": 200,
+        "required": true
+      },
+      {
+        "name": "notes",
+        "type": "text",
+        "title": {
+          "fa": "توضیحات",
+          "en": "Notes"
+        },
+        "multiline": true
+      },
+      {
+        "name": "feasibilityId",
+        "type": "lookup",
+        "target": "services-feasibility",
+        "title": {
+          "fa": "پاسخ",
+          "en": "Answer"
+        }
+      },
+      {
+        "name": "plate",
+        "type": "text",
+        "title": {
+          "fa": "پلاک",
+          "en": "Plate"
+        },
+        "maxLength": 20
+      },
+      {
+        "name": "driver",
+        "type": "text",
+        "title": {
+          "fa": "راننده",
+          "en": "Driver"
+        },
+        "maxLength": 100
+      },
+      {
+        "name": "status",
+        "type": "status",
+        "title": {
+          "fa": "وضعیت",
+          "en": "Status"
+        },
+        "workflow": "services-vehicle-request-approval"
+      }
+    ],
+    "permissions": {
+      "read": "Services.View",
+      "create": "Services.Request",
+      "edit": "Services.Request",
+      "delete": "Services.Manage"
+    }
+  }
+}

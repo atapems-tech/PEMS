@@ -1,0 +1,56 @@
+{
+  "kind": "action",
+  "key": "services-flight-request-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ثبت: ثبت پرواز",
+    "en": "Create: Flight register"
+  },
+  "description": {
+    "fa": "ثبت: ثبت پرواز",
+    "en": "Create: Flight register"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "action.steps",
+    "parameters": {
+      "steps": [
+        {
+          "handler": "record.create",
+          "as": "row",
+          "parameters": {
+            "recordType": "services-flight-request",
+            "map": {
+              "person": "person",
+              "personGroupId": "personGroupId",
+              "travellerId": "travellerId",
+              "route": "route",
+              "flightDate": "flightDate",
+              "externalRequestNo": "externalRequestNo",
+              "resultId": "resultId",
+              "quotaPeriod": "quotaPeriod",
+              "notes": "notes"
+            },
+            "required": [
+              "person",
+              "personGroupId",
+              "travellerId",
+              "route",
+              "flightDate",
+              "resultId"
+            ],
+            "defaults": {
+              "registerDate": "$now"
+            }
+          }
+        }
+      ]
+    },
+    "success": {
+      "fa": "ثبت شد.",
+      "en": "Saved."
+    },
+    "redirect": "/p/services-flight-request"
+  }
+}

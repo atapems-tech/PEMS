@@ -1,0 +1,109 @@
+{
+  "kind": "form",
+  "key": "services-vehicle-handover-edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ویرایش: تحویل خودرو",
+    "en": "Edit: Vehicle handover"
+  },
+  "description": {
+    "fa": "ویرایش: تحویل خودرو",
+    "en": "Edit: Vehicle handover"
+  },
+  "payload": {
+    "id": "services-vehicle-handover-edit",
+    "openIn": "dialog",
+    "title": {
+      "fa": "ویرایش: تحویل خودرو",
+      "en": "Edit: Vehicle handover"
+    },
+    "submitLabel": {
+      "fa": "ذخیره",
+      "en": "Save"
+    },
+    "actionKey": "services-vehicle-handover-edit",
+    "columns": 2,
+    "warnOnLeave": true,
+    "fields": [
+      {
+        "name": "directionId",
+        "label": {
+          "fa": "تحویل یا عودت",
+          "en": "Handover or return"
+        },
+        "kind": "select",
+        "optionsFrom": "services-handover-direction-options",
+        "required": true
+      },
+      {
+        "name": "vehicleRequest",
+        "label": {
+          "fa": "شماره‌ی درخواست خودرو",
+          "en": "Vehicle request number"
+        },
+        "kind": "text",
+        "maxLength": 30
+      },
+      {
+        "name": "vehicle",
+        "label": {
+          "fa": "خودرو",
+          "en": "Vehicle"
+        },
+        "kind": "text",
+        "maxLength": 100,
+        "required": true
+      },
+      {
+        "name": "modelYear",
+        "label": {
+          "fa": "سال ساخت",
+          "en": "Model year"
+        },
+        "kind": "number",
+        "min": 1900,
+        "max": 2200
+      },
+      {
+        "name": "plate",
+        "label": {
+          "fa": "پلاک",
+          "en": "Plate"
+        },
+        "kind": "text",
+        "maxLength": 20,
+        "required": true
+      },
+      {
+        "name": "odometerKm",
+        "label": {
+          "fa": "کیلومتر",
+          "en": "Odometer (km)"
+        },
+        "kind": "number",
+        "min": 0,
+        "required": true
+      },
+      {
+        "name": "receiver",
+        "label": {
+          "fa": "تحویل‌گیرنده",
+          "en": "Receiver"
+        },
+        "kind": "text",
+        "maxLength": 100,
+        "required": true
+      },
+      {
+        "name": "handoverAt",
+        "label": {
+          "fa": "تاریخ و ساعت",
+          "en": "Date and time"
+        },
+        "kind": "datetime",
+        "required": true
+      }
+    ]
+  }
+}

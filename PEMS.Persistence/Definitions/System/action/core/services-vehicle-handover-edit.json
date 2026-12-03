@@ -1,0 +1,44 @@
+{
+  "kind": "action",
+  "key": "services-vehicle-handover-edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ویرایش: تحویل خودرو",
+    "en": "Edit: Vehicle handover"
+  },
+  "description": {
+    "fa": "ویرایش: تحویل خودرو",
+    "en": "Edit: Vehicle handover"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.update",
+    "parameters": {
+      "recordType": "services-vehicle-handover",
+      "map": {
+        "directionId": "directionId",
+        "vehicleRequest": "vehicleRequest",
+        "vehicle": "vehicle",
+        "modelYear": "modelYear",
+        "plate": "plate",
+        "odometerKm": "odometerKm",
+        "receiver": "receiver",
+        "handoverAt": "handoverAt"
+      },
+      "required": [
+        "directionId",
+        "vehicle",
+        "plate",
+        "odometerKm",
+        "receiver",
+        "handoverAt"
+      ]
+    },
+    "success": {
+      "fa": "ذخیره شد.",
+      "en": "Saved."
+    },
+    "redirect": "/p/services-vehicle-handover"
+  }
+}

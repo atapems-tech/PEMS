@@ -1,0 +1,100 @@
+{
+  "kind": "menu",
+  "key": "services-menu",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "منوی خدمات و پشتیبانی",
+    "en": "Services and support menu"
+  },
+  "description": {
+    "fa": "منوی خدمات و پشتیبانی",
+    "en": "Services and support menu"
+  },
+  "payload": {
+    "items": [
+      {
+        "key": "services",
+        "kind": "section",
+        "order": 950,
+        "title": {
+          "fa": "خدمات و پشتیبانی",
+          "en": "Services and support"
+        },
+        "icon": "bi-briefcase",
+        "rule": "Perm:Services.View"
+      },
+      {
+        "key": "services-travel",
+        "parent": "services",
+        "kind": "subheading",
+        "order": 10,
+        "title": {
+          "fa": "سفر و نقلیه",
+          "en": "Travel and vehicle"
+        },
+        "rule": "Perm:Services.View"
+      },
+      {
+        "key": "services-vehicle-request",
+        "parent": "services",
+        "kind": "link",
+        "order": 11,
+        "title": {
+          "fa": "درخواست خودرو",
+          "en": "Vehicle request"
+        },
+        "page": "services-vehicle-request",
+        "rule": "Perm:Services.View"
+      },
+      {
+        "key": "services-vehicle-handover",
+        "parent": "services",
+        "kind": "link",
+        "order": 12,
+        "title": {
+          "fa": "تحویل خودرو",
+          "en": "Vehicle handover"
+        },
+        "page": "services-vehicle-handover",
+        "rule": "Perm:Services.View"
+      },
+      {
+        "key": "services-taxi-request",
+        "parent": "services",
+        "kind": "link",
+        "order": 13,
+        "title": {
+          "fa": "درخواست آژانس",
+          "en": "Taxi request"
+        },
+        "page": "services-taxi-request",
+        "rule": "Perm:Services.View"
+      },
+      {
+        "key": "services-flight-request",
+        "parent": "services",
+        "kind": "link",
+        "order": 14,
+        "title": {
+          "fa": "ثبت پرواز",
+          "en": "Flight register"
+        },
+        "page": "services-flight-request",
+        "rule": "Perm:Services.View"
+      },
+      {
+        "key": "services-shuttle-log",
+        "parent": "services",
+        "kind": "link",
+        "order": 15,
+        "title": {
+          "fa": "گزارش سرویس",
+          "en": "Shuttle log"
+        },
+        "page": "services-shuttle-log",
+        "rule": "Perm:Services.View"
+      }
+    ]
+  }
+}

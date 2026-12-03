@@ -1,0 +1,22 @@
+{
+  "kind": "data-source",
+  "key": "services-person-group-options",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "گروه پرسنلی (سهمیه) (گزینه‌ها)",
+    "en": "Person groups (quota) (choices)"
+  },
+  "description": {
+    "fa": "گروه پرسنلی (سهمیه) (گزینه‌ها)",
+    "en": "Person groups (quota) (choices)"
+  },
+  "payload": {
+    "kind": "provider",
+    "provider": "record-options",
+    "parameters": {
+      "recordType": "services-person-group",
+      "label": "title"
+    }
+  }
+}

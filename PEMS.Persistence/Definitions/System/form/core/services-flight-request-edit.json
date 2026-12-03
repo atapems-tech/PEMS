@@ -1,0 +1,117 @@
+{
+  "kind": "form",
+  "key": "services-flight-request-edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ویرایش: ثبت پرواز",
+    "en": "Edit: Flight register"
+  },
+  "description": {
+    "fa": "ویرایش: ثبت پرواز",
+    "en": "Edit: Flight register"
+  },
+  "payload": {
+    "id": "services-flight-request-edit",
+    "openIn": "dialog",
+    "title": {
+      "fa": "ویرایش: ثبت پرواز",
+      "en": "Edit: Flight register"
+    },
+    "submitLabel": {
+      "fa": "ذخیره",
+      "en": "Save"
+    },
+    "actionKey": "services-flight-request-edit",
+    "columns": 2,
+    "warnOnLeave": true,
+    "fields": [
+      {
+        "name": "person",
+        "label": {
+          "fa": "شخص",
+          "en": "Person"
+        },
+        "kind": "text",
+        "maxLength": 100,
+        "required": true
+      },
+      {
+        "name": "personGroupId",
+        "label": {
+          "fa": "گروه پرسنلی",
+          "en": "Person group"
+        },
+        "kind": "select",
+        "optionsFrom": "services-person-group-options",
+        "required": true
+      },
+      {
+        "name": "travellerId",
+        "label": {
+          "fa": "مسافر",
+          "en": "Traveller"
+        },
+        "kind": "select",
+        "optionsFrom": "services-traveller-options",
+        "required": true
+      },
+      {
+        "name": "route",
+        "label": {
+          "fa": "مسیر",
+          "en": "Route"
+        },
+        "kind": "text",
+        "maxLength": 200,
+        "required": true
+      },
+      {
+        "name": "flightDate",
+        "label": {
+          "fa": "تاریخ پرواز",
+          "en": "Flight date"
+        },
+        "kind": "date",
+        "required": true
+      },
+      {
+        "name": "externalRequestNo",
+        "label": {
+          "fa": "شماره‌ی درخواست (سامانه‌ی منابع انسانی یا سفر)",
+          "en": "Request number (HR or travel system)"
+        },
+        "kind": "text",
+        "maxLength": 50
+      },
+      {
+        "name": "resultId",
+        "label": {
+          "fa": "نتیجه",
+          "en": "Result"
+        },
+        "kind": "select",
+        "optionsFrom": "services-flight-result-options",
+        "required": true
+      },
+      {
+        "name": "quotaPeriod",
+        "label": {
+          "fa": "دوره‌ی سهمیه",
+          "en": "Quota period"
+        },
+        "kind": "text",
+        "maxLength": 20
+      },
+      {
+        "name": "notes",
+        "label": {
+          "fa": "توضیحات",
+          "en": "Notes"
+        },
+        "kind": "textarea",
+        "span": 2
+      }
+    ]
+  }
+}

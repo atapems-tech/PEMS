@@ -1,0 +1,64 @@
+{
+  "kind": "action",
+  "key": "services-vehicle-request-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ثبت: درخواست خودرو",
+    "en": "Create: Vehicle request"
+  },
+  "description": {
+    "fa": "ثبت: درخواست خودرو",
+    "en": "Create: Vehicle request"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "action.steps",
+    "parameters": {
+      "steps": [
+        {
+          "handler": "record.create",
+          "as": "row",
+          "parameters": {
+            "recordType": "services-vehicle-request",
+            "map": {
+              "vehicleTypeId": "vehicleTypeId",
+              "unit": "unit",
+              "useFrom": "useFrom",
+              "returnBy": "returnBy",
+              "origin": "origin",
+              "destination": "destination",
+              "notes": "notes"
+            },
+            "required": [
+              "vehicleTypeId",
+              "unit",
+              "useFrom",
+              "origin",
+              "destination"
+            ],
+            "defaults": {
+              "requestDate": "$now",
+              "requester": "$user"
+            }
+          }
+        },
+        {
+          "handler": "workflow.start",
+          "values": {
+            "recordId": "step:row.id"
+          },
+          "parameters": {
+            "workflow": "services-vehicle-request-approval",
+            "recordType": "services-vehicle-request"
+          }
+        }
+      ]
+    },
+    "success": {
+      "fa": "ثبت شد.",
+      "en": "Saved."
+    },
+    "redirect": "/p/services-vehicle-request"
+  }
+}

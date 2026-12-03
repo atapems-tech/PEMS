@@ -1,0 +1,22 @@
+{
+  "kind": "data-source",
+  "key": "services-traveller-options",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "مسافر (گزینه‌ها)",
+    "en": "Travellers (choices)"
+  },
+  "description": {
+    "fa": "مسافر (گزینه‌ها)",
+    "en": "Travellers (choices)"
+  },
+  "payload": {
+    "kind": "provider",
+    "provider": "record-options",
+    "parameters": {
+      "recordType": "services-traveller",
+      "label": "title"
+    }
+  }
+}

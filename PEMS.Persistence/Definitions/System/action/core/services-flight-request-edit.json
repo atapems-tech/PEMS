@@ -1,0 +1,45 @@
+{
+  "kind": "action",
+  "key": "services-flight-request-edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ویرایش: ثبت پرواز",
+    "en": "Edit: Flight register"
+  },
+  "description": {
+    "fa": "ویرایش: ثبت پرواز",
+    "en": "Edit: Flight register"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.update",
+    "parameters": {
+      "recordType": "services-flight-request",
+      "map": {
+        "person": "person",
+        "personGroupId": "personGroupId",
+        "travellerId": "travellerId",
+        "route": "route",
+        "flightDate": "flightDate",
+        "externalRequestNo": "externalRequestNo",
+        "resultId": "resultId",
+        "quotaPeriod": "quotaPeriod",
+        "notes": "notes"
+      },
+      "required": [
+        "person",
+        "personGroupId",
+        "travellerId",
+        "route",
+        "flightDate",
+        "resultId"
+      ]
+    },
+    "success": {
+      "fa": "ذخیره شد.",
+      "en": "Saved."
+    },
+    "redirect": "/p/services-flight-request"
+  }
+}

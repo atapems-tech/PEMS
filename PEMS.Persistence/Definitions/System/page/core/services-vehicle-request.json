@@ -1,0 +1,144 @@
+{
+  "kind": "page",
+  "key": "services-vehicle-request",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "درخواست خودرو",
+    "en": "Vehicle request"
+  },
+  "description": {
+    "fa": "درخواست خودرو",
+    "en": "Vehicle request"
+  },
+  "payload": {
+    "layout": "list-page",
+    "route": "services-vehicle-request",
+    "template": "entity-list",
+    "args": {
+      "id": "services-vehicle-request",
+      "url": "/d/services-vehicle-request-grid",
+      "idField": "id",
+      "viewsKey": "services-vehicle-request",
+      "columns": [
+        {
+          "key": "number",
+          "header": {
+            "fa": "شماره",
+            "en": "Number"
+          },
+          "width": 140
+        },
+        {
+          "key": "requestDate",
+          "header": {
+            "fa": "تاریخ",
+            "en": "Date"
+          },
+          "width": 120,
+          "type": "date"
+        },
+        {
+          "key": "vehicleTypeName",
+          "header": {
+            "fa": "نوع خودرو",
+            "en": "Vehicle type"
+          },
+          "width": 130
+        },
+        {
+          "key": "unit",
+          "header": {
+            "fa": "واحد",
+            "en": "Unit"
+          },
+          "width": 140
+        },
+        {
+          "key": "requester",
+          "header": {
+            "fa": "درخواست‌کننده",
+            "en": "Requester"
+          },
+          "width": 140
+        },
+        {
+          "key": "useFrom",
+          "header": {
+            "fa": "زمان استفاده",
+            "en": "Use from"
+          },
+          "width": 150,
+          "type": "datetime"
+        },
+        {
+          "key": "origin",
+          "header": {
+            "fa": "مبدأ",
+            "en": "Origin"
+          },
+          "width": 160
+        },
+        {
+          "key": "destination",
+          "header": {
+            "fa": "مقصد",
+            "en": "Destination"
+          },
+          "width": 160
+        },
+        {
+          "key": "feasibilityName",
+          "header": {
+            "fa": "پاسخ",
+            "en": "Answer"
+          },
+          "width": 130
+        },
+        {
+          "key": "plate",
+          "header": {
+            "fa": "پلاک",
+            "en": "Plate"
+          },
+          "width": 110
+        },
+        {
+          "key": "status",
+          "header": {
+            "fa": "وضعیت",
+            "en": "Status"
+          },
+          "width": 130
+        },
+        {
+          "key": "_actions",
+          "header": {
+            "fa": "عملیات",
+            "en": "Actions"
+          },
+          "type": "actions",
+          "width": 160,
+          "sortable": false,
+          "filterable": false,
+          "actions": [
+            {
+              "key": "allocate",
+              "label": {
+                "fa": "تخصیص خودرو",
+                "en": "Allocate a vehicle"
+              },
+              "url": "/f/services-vehicle-request-allocate/{id}",
+              "method": "get"
+            }
+          ]
+        }
+      ],
+      "newUrl": "/f/services-vehicle-request-create",
+      "newLabel": {
+        "fa": "درخواست خودروی جدید",
+        "en": "New vehicle request"
+      }
+    }
+  }
+}

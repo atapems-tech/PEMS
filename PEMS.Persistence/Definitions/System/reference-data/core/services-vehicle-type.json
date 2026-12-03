@@ -1,0 +1,57 @@
+{
+  "kind": "reference-data",
+  "key": "services-vehicle-type",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "انواع خودرو",
+    "en": "Vehicle types"
+  },
+  "description": {
+    "fa": "انواع خودرو",
+    "en": "Vehicle types"
+  },
+  "payload": {
+    "list": "services-vehicle-type",
+    "recordType": "services-vehicle-type",
+    "owner": "platform",
+    "rows": [
+      {
+        "key": "CAR",
+        "values": {
+          "code": "CAR",
+          "title": "Car",
+          "titleFa": "سواری",
+          "displayOrder": 10
+        }
+      },
+      {
+        "key": "VAN",
+        "values": {
+          "code": "VAN",
+          "title": "Van",
+          "titleFa": "ون",
+          "displayOrder": 20
+        }
+      },
+      {
+        "key": "BUS",
+        "values": {
+          "code": "BUS",
+          "title": "Bus",
+          "titleFa": "اتوبوس",
+          "displayOrder": 30
+        }
+      },
+      {
+        "key": "PICKUP",
+        "values": {
+          "code": "PICKUP",
+          "title": "Pickup",
+          "titleFa": "وانت",
+          "displayOrder": 40
+        }
+      }
+    ]
+  }
+}

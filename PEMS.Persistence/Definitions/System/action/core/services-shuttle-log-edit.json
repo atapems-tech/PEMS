@@ -1,0 +1,43 @@
+{
+  "kind": "action",
+  "key": "services-shuttle-log-edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ویرایش: گزارش سرویس",
+    "en": "Edit: Shuttle log"
+  },
+  "description": {
+    "fa": "ویرایش: گزارش سرویس",
+    "en": "Edit: Shuttle log"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.update",
+    "parameters": {
+      "recordType": "services-shuttle-log",
+      "map": {
+        "logDate": "logDate",
+        "route": "route",
+        "shiftId": "shiftId",
+        "vehicle": "vehicle",
+        "driver": "driver",
+        "plannedTime": "plannedTime",
+        "departureTime": "departureTime",
+        "passengers": "passengers",
+        "delayMinutes": "delayMinutes",
+        "problem": "problem"
+      },
+      "required": [
+        "logDate",
+        "route",
+        "shiftId"
+      ]
+    },
+    "success": {
+      "fa": "ذخیره شد.",
+      "en": "Saved."
+    },
+    "redirect": "/p/services-shuttle-log"
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "kind": "reference-data",
+  "key": "services-traveller",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "مسافر",
+    "en": "Travellers"
+  },
+  "description": {
+    "fa": "مسافر",
+    "en": "Travellers"
+  },
+  "payload": {
+    "list": "services-traveller",
+    "recordType": "services-traveller",
+    "owner": "platform",
+    "rows": [
+      {
+        "key": "SELF",
+        "values": {
+          "code": "SELF",
+          "title": "Self",
+          "titleFa": "خود",
+          "displayOrder": 10
+        }
+      },
+      {
+        "key": "SPOUSE",
+        "values": {
+          "code": "SPOUSE",
+          "title": "Spouse",
+          "titleFa": "همسر",
+          "displayOrder": 20
+        }
+      },
+      {
+        "key": "CHILD",
+        "values": {
+          "code": "CHILD",
+          "title": "Child",
+          "titleFa": "فرزند",
+          "displayOrder": 30
+        }
+      }
+    ]
+  }
+}

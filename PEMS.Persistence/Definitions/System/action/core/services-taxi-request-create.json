@@ -1,0 +1,66 @@
+{
+  "kind": "action",
+  "key": "services-taxi-request-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ثبت: درخواست آژانس",
+    "en": "Create: Taxi request"
+  },
+  "description": {
+    "fa": "ثبت: درخواست آژانس",
+    "en": "Create: Taxi request"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "action.steps",
+    "parameters": {
+      "steps": [
+        {
+          "handler": "record.create",
+          "as": "row",
+          "parameters": {
+            "recordType": "services-taxi-request",
+            "map": {
+              "forPerson": "forPerson",
+              "unit": "unit",
+              "outOrigin": "outOrigin",
+              "outDestination": "outDestination",
+              "outAt": "outAt",
+              "returnOrigin": "returnOrigin",
+              "returnDestination": "returnDestination",
+              "returnAt": "returnAt",
+              "notes": "notes"
+            },
+            "required": [
+              "forPerson",
+              "unit",
+              "outOrigin",
+              "outDestination",
+              "outAt"
+            ],
+            "defaults": {
+              "requestDate": "$now",
+              "requester": "$user"
+            }
+          }
+        },
+        {
+          "handler": "workflow.start",
+          "values": {
+            "recordId": "step:row.id"
+          },
+          "parameters": {
+            "workflow": "services-taxi-request-approval",
+            "recordType": "services-taxi-request"
+          }
+        }
+      ]
+    },
+    "success": {
+      "fa": "ثبت شد.",
+      "en": "Saved."
+    },
+    "redirect": "/p/services-taxi-request"
+  }
+}

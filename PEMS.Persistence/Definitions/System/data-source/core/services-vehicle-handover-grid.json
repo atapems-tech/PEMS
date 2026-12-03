@@ -1,0 +1,46 @@
+{
+  "kind": "data-source",
+  "key": "services-vehicle-handover-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "فهرست تحویل خودرو",
+    "en": "Vehicle handover list"
+  },
+  "description": {
+    "fa": "فهرست تحویل خودرو",
+    "en": "Vehicle handover list"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "services-vehicle-handover",
+      "fields": [
+        "directionId",
+        "vehicleRequest",
+        "vehicle",
+        "plate",
+        "odometerKm",
+        "receiver",
+        "handoverAt"
+      ],
+      "search": [
+        "vehicleRequest",
+        "vehicle",
+        "plate",
+        "receiver"
+      ],
+      "sort": [
+        "-handoverAt"
+      ],
+      "lookups": [
+        {
+          "name": "directionName",
+          "field": "directionId",
+          "label": "title"
+        }
+      ]
+    }
+  }
+}

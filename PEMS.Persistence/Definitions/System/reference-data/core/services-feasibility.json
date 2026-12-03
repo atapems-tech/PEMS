@@ -1,0 +1,39 @@
+{
+  "kind": "reference-data",
+  "key": "services-feasibility",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "پاسخ درخواست",
+    "en": "Request answers"
+  },
+  "description": {
+    "fa": "پاسخ درخواست",
+    "en": "Request answers"
+  },
+  "payload": {
+    "list": "services-feasibility",
+    "recordType": "services-feasibility",
+    "owner": "platform",
+    "rows": [
+      {
+        "key": "FEASIBLE",
+        "values": {
+          "code": "FEASIBLE",
+          "title": "Feasible",
+          "titleFa": "امکان‌پذیر",
+          "displayOrder": 10
+        }
+      },
+      {
+        "key": "NOT_FEASIBLE",
+        "values": {
+          "code": "NOT_FEASIBLE",
+          "title": "Not feasible",
+          "titleFa": "امکان‌پذیر نیست",
+          "displayOrder": 20
+        }
+      }
+    ]
+  }
+}

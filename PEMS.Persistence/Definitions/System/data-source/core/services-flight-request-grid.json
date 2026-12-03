@@ -1,0 +1,56 @@
+{
+  "kind": "data-source",
+  "key": "services-flight-request-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "فهرست ثبت پرواز",
+    "en": "Flight register list"
+  },
+  "description": {
+    "fa": "فهرست ثبت پرواز",
+    "en": "Flight register list"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "services-flight-request",
+      "fields": [
+        "registerDate",
+        "person",
+        "personGroupId",
+        "travellerId",
+        "route",
+        "flightDate",
+        "resultId",
+        "quotaPeriod"
+      ],
+      "search": [
+        "person",
+        "route",
+        "quotaPeriod"
+      ],
+      "sort": [
+        "-registerDate"
+      ],
+      "lookups": [
+        {
+          "name": "personGroupName",
+          "field": "personGroupId",
+          "label": "title"
+        },
+        {
+          "name": "travellerName",
+          "field": "travellerId",
+          "label": "title"
+        },
+        {
+          "name": "resultName",
+          "field": "resultId",
+          "label": "title"
+        }
+      ]
+    }
+  }
+}

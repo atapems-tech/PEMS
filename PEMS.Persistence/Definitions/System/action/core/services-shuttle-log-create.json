@@ -1,0 +1,51 @@
+{
+  "kind": "action",
+  "key": "services-shuttle-log-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ثبت: گزارش سرویس",
+    "en": "Create: Shuttle log"
+  },
+  "description": {
+    "fa": "ثبت: گزارش سرویس",
+    "en": "Create: Shuttle log"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "action.steps",
+    "parameters": {
+      "steps": [
+        {
+          "handler": "record.create",
+          "as": "row",
+          "parameters": {
+            "recordType": "services-shuttle-log",
+            "map": {
+              "logDate": "logDate",
+              "route": "route",
+              "shiftId": "shiftId",
+              "vehicle": "vehicle",
+              "driver": "driver",
+              "plannedTime": "plannedTime",
+              "departureTime": "departureTime",
+              "passengers": "passengers",
+              "delayMinutes": "delayMinutes",
+              "problem": "problem"
+            },
+            "required": [
+              "logDate",
+              "route",
+              "shiftId"
+            ]
+          }
+        }
+      ]
+    },
+    "success": {
+      "fa": "ثبت شد.",
+      "en": "Saved."
+    },
+    "redirect": "/p/services-shuttle-log"
+  }
+}

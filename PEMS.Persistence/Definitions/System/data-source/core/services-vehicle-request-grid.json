@@ -1,0 +1,56 @@
+{
+  "kind": "data-source",
+  "key": "services-vehicle-request-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "فهرست درخواست خودرو",
+    "en": "Vehicle request list"
+  },
+  "description": {
+    "fa": "فهرست درخواست خودرو",
+    "en": "Vehicle request list"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "services-vehicle-request",
+      "fields": [
+        "number",
+        "requestDate",
+        "vehicleTypeId",
+        "unit",
+        "requester",
+        "useFrom",
+        "origin",
+        "destination",
+        "feasibilityId",
+        "plate",
+        "status"
+      ],
+      "search": [
+        "number",
+        "unit",
+        "origin",
+        "destination",
+        "plate"
+      ],
+      "sort": [
+        "-requestDate"
+      ],
+      "lookups": [
+        {
+          "name": "vehicleTypeName",
+          "field": "vehicleTypeId",
+          "label": "title"
+        },
+        {
+          "name": "feasibilityName",
+          "field": "feasibilityId",
+          "label": "title"
+        }
+      ]
+    }
+  }
+}

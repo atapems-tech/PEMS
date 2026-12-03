@@ -1,0 +1,48 @@
+{
+  "kind": "reference-data",
+  "key": "services-sample-flights",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ثبت پرواز نمونه (ساختگی)",
+    "en": "Sample flight register (synthetic)"
+  },
+  "description": {
+    "fa": "ثبت پرواز نمونه (ساختگی)",
+    "en": "Sample flight register (synthetic)"
+  },
+  "payload": {
+    "list": "services-sample-flights",
+    "recordType": "services-flight-request",
+    "owner": "application",
+    "sample": true,
+    "rows": [
+      {
+        "key": "DEMO-FL-001",
+        "values": {
+          "registerDate": "2030-01-03",
+          "person": "PRS-03",
+          "personGroupId": "ROTATING",
+          "travellerId": "SELF",
+          "route": "AP-01 / AP-02",
+          "flightDate": "2030-01-10",
+          "resultId": "APPROVED",
+          "quotaPeriod": "2030-01"
+        }
+      },
+      {
+        "key": "DEMO-FL-002",
+        "values": {
+          "registerDate": "2030-01-04",
+          "person": "PRS-04",
+          "personGroupId": "DAY_LOCAL",
+          "travellerId": "SPOUSE",
+          "route": "AP-02 / AP-01",
+          "flightDate": "2030-01-12",
+          "resultId": "QUOTA_USED",
+          "quotaPeriod": "2030"
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "kind": "reference-data",
+  "key": "services-sample-vehicle-requests",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "درخواست‌های خودروی نمونه (ساختگی)",
+    "en": "Sample vehicle requests (synthetic)"
+  },
+  "description": {
+    "fa": "درخواست‌های خودروی نمونه (ساختگی)",
+    "en": "Sample vehicle requests (synthetic)"
+  },
+  "payload": {
+    "list": "services-sample-vehicle-requests",
+    "recordType": "services-vehicle-request",
+    "owner": "application",
+    "sample": true,
+    "rows": [
+      {
+        "key": "DEMO-VR-001",
+        "values": {
+          "number": "DEMO-VR-001",
+          "requestDate": "2030-01-05",
+          "vehicleTypeId": "CAR",
+          "unit": "U-01",
+          "requester": "demo.user",
+          "useFrom": "2030-01-06T08:00:00",
+          "returnBy": "2030-01-06T14:00:00",
+          "origin": "LOC-01",
+          "destination": "LOC-02",
+          "feasibilityId": "FEASIBLE",
+          "plate": "TEST-101",
+          "driver": "DRV-01"
+        }
+      },
+      {
+        "key": "DEMO-VR-002",
+        "values": {
+          "number": "DEMO-VR-002",
+          "requestDate": "2030-01-05",
+          "vehicleTypeId": "PICKUP",
+          "unit": "U-02",
+          "requester": "demo.user",
+          "useFrom": "2030-01-07T09:00:00",
+          "returnBy": "2030-01-07T12:00:00",
+          "origin": "LOC-03",
+          "destination": "LOC-01",
+          "feasibilityId": "NOT_FEASIBLE"
+        }
+      }
+    ]
+  }
+}

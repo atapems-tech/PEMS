@@ -1,0 +1,48 @@
+{
+  "kind": "reference-data",
+  "key": "services-flight-result",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "نتیجه‌ی درخواست پرواز",
+    "en": "Flight request results"
+  },
+  "description": {
+    "fa": "نتیجه‌ی درخواست پرواز",
+    "en": "Flight request results"
+  },
+  "payload": {
+    "list": "services-flight-result",
+    "recordType": "services-flight-result",
+    "owner": "platform",
+    "rows": [
+      {
+        "key": "APPROVED",
+        "values": {
+          "code": "APPROVED",
+          "title": "Approved",
+          "titleFa": "تأیید",
+          "displayOrder": 10
+        }
+      },
+      {
+        "key": "REJECTED",
+        "values": {
+          "code": "REJECTED",
+          "title": "Rejected",
+          "titleFa": "رد",
+          "displayOrder": 20
+        }
+      },
+      {
+        "key": "QUOTA_USED",
+        "values": {
+          "code": "QUOTA_USED",
+          "title": "Quota used up",
+          "titleFa": "اتمام سهمیه",
+          "displayOrder": 30
+        }
+      }
+    ]
+  }
+}

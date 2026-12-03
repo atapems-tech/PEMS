@@ -1,0 +1,115 @@
+{
+  "kind": "form",
+  "key": "services-taxi-request-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "درخواست آژانس جدید",
+    "en": "New taxi request"
+  },
+  "description": {
+    "fa": "درخواست آژانس جدید",
+    "en": "New taxi request"
+  },
+  "payload": {
+    "id": "services-taxi-request-create",
+    "openIn": "dialog",
+    "title": {
+      "fa": "درخواست آژانس جدید",
+      "en": "New taxi request"
+    },
+    "submitLabel": {
+      "fa": "ثبت",
+      "en": "Submit"
+    },
+    "actionKey": "services-taxi-request-create",
+    "columns": 2,
+    "warnOnLeave": true,
+    "fields": [
+      {
+        "name": "forPerson",
+        "label": {
+          "fa": "برای شخص",
+          "en": "For person"
+        },
+        "kind": "text",
+        "maxLength": 100,
+        "required": true
+      },
+      {
+        "name": "unit",
+        "label": {
+          "fa": "واحد",
+          "en": "Unit"
+        },
+        "kind": "text",
+        "maxLength": 100,
+        "required": true
+      },
+      {
+        "name": "outOrigin",
+        "label": {
+          "fa": "مبدأ رفت",
+          "en": "Outbound origin"
+        },
+        "kind": "text",
+        "maxLength": 200,
+        "required": true
+      },
+      {
+        "name": "outDestination",
+        "label": {
+          "fa": "مقصد رفت",
+          "en": "Outbound destination"
+        },
+        "kind": "text",
+        "maxLength": 200,
+        "required": true
+      },
+      {
+        "name": "outAt",
+        "label": {
+          "fa": "زمان رفت",
+          "en": "Outbound time"
+        },
+        "kind": "datetime",
+        "required": true
+      },
+      {
+        "name": "returnOrigin",
+        "label": {
+          "fa": "مبدأ برگشت",
+          "en": "Return origin"
+        },
+        "kind": "text",
+        "maxLength": 200
+      },
+      {
+        "name": "returnDestination",
+        "label": {
+          "fa": "مقصد برگشت",
+          "en": "Return destination"
+        },
+        "kind": "text",
+        "maxLength": 200
+      },
+      {
+        "name": "returnAt",
+        "label": {
+          "fa": "زمان برگشت",
+          "en": "Return time"
+        },
+        "kind": "datetime"
+      },
+      {
+        "name": "notes",
+        "label": {
+          "fa": "توضیحات",
+          "en": "Notes"
+        },
+        "kind": "textarea",
+        "span": 2
+      }
+    ]
+  }
+}

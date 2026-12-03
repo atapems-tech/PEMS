@@ -1,0 +1,28 @@
+{
+  "kind": "data-source",
+  "key": "services-vehicle-requests-by-type",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "درخواست خودرو به تفکیک نوع",
+    "en": "Vehicle requests by type"
+  },
+  "description": {
+    "fa": "درخواست خودرو به تفکیک نوع",
+    "en": "Vehicle requests by type"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record-aggregate",
+    "parameters": {
+      "recordType": "services-vehicle-request",
+      "groupBy": "vehicleTypeId",
+      "measures": [
+        {
+          "name": "requests",
+          "fn": "count"
+        }
+      ]
+    }
+  }
+}
