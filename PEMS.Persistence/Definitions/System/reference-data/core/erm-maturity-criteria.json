@@ -1,0 +1,321 @@
+{
+  "kind": "reference-data",
+  "key": "erm-maturity-criteria",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "معیارهای بلوغ مدیریت ریسک‌های سازمانی",
+    "en": "Maturity criteria of enterprise risk management"
+  },
+  "description": {
+    "fa": "معیار هر سطح (۱ تا ۵) در هر یک از شش بُعد، برای ارزیابی بلوغ عمومی. متن مرجع عمومی است و هنگام استقرار بومی می‌شود.",
+    "en": "The criterion of each level (1 to 5) in each of six dimensions, for the generic maturity assessment. Neutral reference text; adapt at implementation."
+  },
+  "payload": {
+    "list": "erm-maturity-criteria",
+    "recordType": "maturity-criterion",
+    "owner": "application",
+    "rows": [
+      {
+        "key": "ERM-MC-1-1",
+        "values": {
+          "process": "Enterprise risk management",
+          "subProcess": "1 Governance and policy",
+          "level": 1,
+          "criterion": "No written risk policy; risk is handled case by case by individual managers.",
+          "criterionFa": "خط‌مشی مکتوب ریسک وجود ندارد؛ ریسک موردی و به سلیقه‌ی مدیران مدیریت می‌شود."
+        }
+      },
+      {
+        "key": "ERM-MC-1-2",
+        "values": {
+          "process": "Enterprise risk management",
+          "subProcess": "1 Governance and policy",
+          "level": 2,
+          "criterion": "A risk policy and roles are drafted; a risk committee is named but meets irregularly.",
+          "criterionFa": "خط‌مشی و نقش‌های ریسک تدوین شده؛ کمیته‌ی ریسک تعیین شده اما نامنظم تشکیل می‌شود."
+        }
+      },
+      {
+        "key": "ERM-MC-1-3",
+        "values": {
+          "process": "Enterprise risk management",
+          "subProcess": "1 Governance and policy",
+          "level": 3,
+          "criterion": "Policy, appetite and committee charter are approved and communicated; the committee meets as planned.",
+          "criterionFa": "خط‌مشی، اشتهای ریسک و منشور کمیته تصویب و ابلاغ شده؛ کمیته طبق برنامه تشکیل می‌شود."
+        }
+      },
+      {
+        "key": "ERM-MC-1-4",
+        "values": {
+          "process": "Enterprise risk management",
+          "subProcess": "1 Governance and policy",
+          "level": 4,
+          "criterion": "Top management reviews the risk profile and appetite yearly; decisions refer to risk information.",
+          "criterionFa": "مدیریت ارشد پروفایل و اشتهای ریسک را سالانه بازنگری می‌کند؛ تصمیم‌ها به اطلاعات ریسک ارجاع دارند."
+        }
+      },
+      {
+        "key": "ERM-MC-1-5",
+        "values": {
+          "process": "Enterprise risk management",
+          "subProcess": "1 Governance and policy",
+          "level": 5,
+          "criterion": "Risk governance is part of strategy and performance management and is improved from reviews and comparison.",
+          "criterionFa": "حاکمیت ریسک جزئی از مدیریت استراتژی و عملکرد است و با بازنگری و مقایسه‌ی بیرونی بهبود می‌یابد."
+        }
+      },
+      {
+        "key": "ERM-MC-2-1",
+        "values": {
+          "process": "Enterprise risk management",
+          "subProcess": "2 Technology",
+          "level": 1,
+          "criterion": "Risks are kept in scattered files, if at all.",
+          "criterionFa": "ریسک‌ها، اگر ثبت شوند، در فایل‌های پراکنده نگهداری می‌شوند."
+        }
+      },
+      {
+        "key": "ERM-MC-2-2",
+        "values": {
+          "process": "Enterprise risk management",
+          "subProcess": "2 Technology",
+          "level": 2,
+          "criterion": "A shared register exists but is updated by hand and has no workflow.",
+          "criterionFa": "ثبت مشترک وجود دارد اما دستی به‌روز می‌شود و گردش کار ندارد."
+        }
+      },
+      {
+        "key": "ERM-MC-2-3",
+        "values": {
+          "process": "Enterprise risk management",
+          "subProcess": "2 Technology",
+          "level": 3,
+          "criterion": "Register, assessments, actions and indicators are kept in one system with workflow and access rights.",
+          "criterionFa": "ثبت، ارزیابی، اقدام و شاخص در یک سامانه با گردش کار و سطح دسترسی نگهداری می‌شوند."
+        }
+      },
+      {
+        "key": "ERM-MC-2-4",
+        "values": {
+          "process": "Enterprise risk management",
+          "subProcess": "2 Technology",
+          "level": 4,
+          "criterion": "The system gives dashboards, reminders and links to audit, incidents and performance data.",
+          "criterionFa": "سامانه داشبورد، یادآوری و پیوند به ممیزی، رخداد و داده‌های عملکرد دارد."
+        }
+      },
+      {
+        "key": "ERM-MC-2-5",
+        "values": {
+          "process": "Enterprise risk management",
+          "subProcess": "2 Technology",
+          "level": 5,
+          "criterion": "Indicators are fed automatically from source systems and early warnings are raised from limits.",
+          "criterionFa": "شاخص‌ها خودکار از سامانه‌های مبدأ تغذیه می‌شوند و هشدار زودهنگام از حدود صادر می‌شود."
+        }
+      },
+      {
+        "key": "ERM-MC-3-1",
+        "values": {
+          "process": "Enterprise risk management",
+          "subProcess": "3 People",
+          "level": 1,
+          "criterion": "Risk management is seen as the job of one person or unit.",
+          "criterionFa": "مدیریت ریسک کار یک نفر یا یک واحد تلقی می‌شود."
+        }
+      },
+      {
+        "key": "ERM-MC-3-2",
+        "values": {
+          "process": "Enterprise risk management",
+          "subProcess": "3 People",
+          "level": 2,
+          "criterion": "Risk owners are named; first awareness training is given.",
+          "criterionFa": "مالکان ریسک تعیین شده‌اند؛ آموزش آگاهی اولیه برگزار شده است."
+        }
+      },
+      {
+        "key": "ERM-MC-3-3",
+        "values": {
+          "process": "Enterprise risk management",
+          "subProcess": "3 People",
+          "level": 3,
+          "criterion": "Owners, experts and auditors are trained for their role; responsibilities are in job descriptions.",
+          "criterionFa": "مالکان، کارشناسان و ممیزان برای نقش خود آموزش دیده‌اند؛ مسئولیت‌ها در شرح شغل آمده است."
+        }
+      },
+      {
+        "key": "ERM-MC-3-4",
+        "values": {
+          "process": "Enterprise risk management",
+          "subProcess": "3 People",
+          "level": 4,
+          "criterion": "Risk performance is part of the appraisal of managers; a network of risk champions works in the units.",
+          "criterionFa": "عملکرد ریسک در ارزیابی مدیران لحاظ می‌شود؛ شبکه‌ای از رابطان ریسک در واحدها فعال است."
+        }
+      },
+      {
+        "key": "ERM-MC-3-5",
+        "values": {
+          "process": "Enterprise risk management",
+          "subProcess": "3 People",
+          "level": 5,
+          "criterion": "Open reporting of risks and events is the norm; lessons are shared across the organisation.",
+          "criterionFa": "گزارش‌دهی آزاد ریسک و رخداد هنجار است؛ درس‌آموخته‌ها در سراسر سازمان به اشتراک گذاشته می‌شود."
+        }
+      },
+      {
+        "key": "ERM-MC-4-1",
+        "values": {
+          "process": "Enterprise risk management",
+          "subProcess": "4 Model and process",
+          "level": 1,
+          "criterion": "There is no common method for identifying and scoring risks.",
+          "criterionFa": "روش مشترکی برای شناسایی و امتیازدهی ریسک وجود ندارد."
+        }
+      },
+      {
+        "key": "ERM-MC-4-2",
+        "values": {
+          "process": "Enterprise risk management",
+          "subProcess": "4 Model and process",
+          "level": 2,
+          "criterion": "A procedure with scales and a register form is approved; it is applied in some units.",
+          "criterionFa": "روش اجرایی با مقیاس‌ها و فرم ثبت تصویب شده و در برخی واحدها اجرا می‌شود."
+        }
+      },
+      {
+        "key": "ERM-MC-4-3",
+        "values": {
+          "process": "Enterprise risk management",
+          "subProcess": "4 Model and process",
+          "level": 3,
+          "criterion": "Identification, assessment, treatment and monitoring run in all units with the same criteria.",
+          "criterionFa": "شناسایی، ارزیابی، تیمار و پایش در همه‌ی واحدها با معیارهای یکسان اجرا می‌شود."
+        }
+      },
+      {
+        "key": "ERM-MC-4-4",
+        "values": {
+          "process": "Enterprise risk management",
+          "subProcess": "4 Model and process",
+          "level": 4,
+          "criterion": "Residual risk and treatment effect are measured; the process is audited and corrected.",
+          "criterionFa": "ریسک باقیمانده و اثر تیمار اندازه‌گیری می‌شود؛ فرآیند ممیزی و اصلاح می‌شود."
+        }
+      },
+      {
+        "key": "ERM-MC-4-5",
+        "values": {
+          "process": "Enterprise risk management",
+          "subProcess": "4 Model and process",
+          "level": 5,
+          "criterion": "The method is refined from audits, events and external benchmarks; opportunities are managed as well as threats.",
+          "criterionFa": "روش بر پایه‌ی ممیزی، رخدادها و مقایسه‌ی بیرونی بهبود می‌یابد؛ فرصت‌ها نیز همانند تهدیدها مدیریت می‌شوند."
+        }
+      },
+      {
+        "key": "ERM-MC-5-1",
+        "values": {
+          "process": "Enterprise risk management",
+          "subProcess": "5 Valid data",
+          "level": 1,
+          "criterion": "Risk data is incomplete and not checked.",
+          "criterionFa": "داده‌ی ریسک ناقص است و کنترل نمی‌شود."
+        }
+      },
+      {
+        "key": "ERM-MC-5-2",
+        "values": {
+          "process": "Enterprise risk management",
+          "subProcess": "5 Valid data",
+          "level": 2,
+          "criterion": "Main fields of the register are filled; events and losses are recorded now and then.",
+          "criterionFa": "فیلدهای اصلی ثبت پر می‌شود؛ رخدادها و زیان‌ها گاه‌گاه ثبت می‌شوند."
+        }
+      },
+      {
+        "key": "ERM-MC-5-3",
+        "values": {
+          "process": "Enterprise risk management",
+          "subProcess": "5 Valid data",
+          "level": 3,
+          "criterion": "Data has owners and review dates; events, losses and indicator values are recorded regularly.",
+          "criterionFa": "داده‌ها مالک و تاریخ بازنگری دارند؛ رخداد، زیان و مقدار شاخص‌ها به‌طور منظم ثبت می‌شود."
+        }
+      },
+      {
+        "key": "ERM-MC-5-4",
+        "values": {
+          "process": "Enterprise risk management",
+          "subProcess": "5 Valid data",
+          "level": 4,
+          "criterion": "Data quality is checked periodically; history allows trend analysis.",
+          "criterionFa": "کیفیت داده به‌طور دوره‌ای بررسی می‌شود؛ سوابق امکان تحلیل روند را می‌دهد."
+        }
+      },
+      {
+        "key": "ERM-MC-5-5",
+        "values": {
+          "process": "Enterprise risk management",
+          "subProcess": "5 Valid data",
+          "level": 5,
+          "criterion": "Risk data is integrated with operational and financial data and used for quantitative analysis.",
+          "criterionFa": "داده‌ی ریسک با داده‌های عملیاتی و مالی یکپارچه است و برای تحلیل کمی به کار می‌رود."
+        }
+      },
+      {
+        "key": "ERM-MC-6-1",
+        "values": {
+          "process": "Enterprise risk management",
+          "subProcess": "6 Management reporting",
+          "level": 1,
+          "criterion": "No regular risk report.",
+          "criterionFa": "گزارش منظم ریسک وجود ندارد."
+        }
+      },
+      {
+        "key": "ERM-MC-6-2",
+        "values": {
+          "process": "Enterprise risk management",
+          "subProcess": "6 Management reporting",
+          "level": 2,
+          "criterion": "A list of risks is reported to management on request.",
+          "criterionFa": "فهرست ریسک‌ها در صورت درخواست به مدیریت گزارش می‌شود."
+        }
+      },
+      {
+        "key": "ERM-MC-6-3",
+        "values": {
+          "process": "Enterprise risk management",
+          "subProcess": "6 Management reporting",
+          "level": 3,
+          "criterion": "A monthly report and a yearly risk profile go to the committee on schedule.",
+          "criterionFa": "گزارش ماهانه و پروفایل سالانه‌ی ریسک طبق برنامه به کمیته ارائه می‌شود."
+        }
+      },
+      {
+        "key": "ERM-MC-6-4",
+        "values": {
+          "process": "Enterprise risk management",
+          "subProcess": "6 Management reporting",
+          "level": 4,
+          "criterion": "Reports show trends, indicator limits and treatment status and lead to decisions that are followed up.",
+          "criterionFa": "گزارش‌ها روند، حدود شاخص‌ها و وضعیت تیمار را نشان می‌دهند و به تصمیم‌های پیگیری‌شده منجر می‌شوند."
+        }
+      },
+      {
+        "key": "ERM-MC-6-5",
+        "values": {
+          "process": "Enterprise risk management",
+          "subProcess": "6 Management reporting",
+          "level": 5,
+          "criterion": "Forward-looking reports with scenarios support strategy and investment decisions.",
+          "criterionFa": "گزارش‌های آینده‌نگر با سناریو از تصمیم‌های استراتژی و سرمایه‌گذاری پشتیبانی می‌کنند."
+        }
+      }
+    ]
+  }
+}

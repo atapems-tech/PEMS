@@ -1,0 +1,142 @@
+{
+  "kind": "form",
+  "key": "erm-initiative-edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ویرایش: اقدام‌های ارتقای بلوغ",
+    "en": "Edit: Maturity improvement initiatives"
+  },
+  "description": {
+    "fa": "فرم رکورد.",
+    "en": "Form of the record."
+  },
+  "payload": {
+    "id": "erm-initiative-edit",
+    "openIn": "dialog",
+    "title": {
+      "fa": "ویرایش: اقدام‌های ارتقای بلوغ",
+      "en": "Edit: Maturity improvement initiatives"
+    },
+    "submitLabel": {
+      "fa": "ذخیره",
+      "en": "Save"
+    },
+    "actionKey": "erm-initiative-update",
+    "columns": 2,
+    "warnOnLeave": true,
+    "fields": [
+      {
+        "name": "code",
+        "label": {
+          "fa": "کد",
+          "en": "Code"
+        },
+        "kind": "text",
+        "maxLength": 30
+      },
+      {
+        "name": "dimension",
+        "label": {
+          "fa": "بُعد",
+          "en": "Dimension"
+        },
+        "kind": "select",
+        "required": true,
+        "optionsFrom": "erm-dimension-options"
+      },
+      {
+        "name": "title",
+        "label": {
+          "fa": "عنوان (انگلیسی)",
+          "en": "Title (English)"
+        },
+        "kind": "text",
+        "required": true,
+        "maxLength": 200
+      },
+      {
+        "name": "titleFa",
+        "label": {
+          "fa": "عنوان (فارسی)",
+          "en": "Title (Persian)"
+        },
+        "kind": "text",
+        "required": true,
+        "maxLength": 200
+      },
+      {
+        "name": "unitId",
+        "label": {
+          "fa": "واحد مسئول",
+          "en": "Responsible unit"
+        },
+        "kind": "select",
+        "optionsFrom": "erm-unit-options"
+      },
+      {
+        "name": "owner",
+        "label": {
+          "fa": "مسئول",
+          "en": "Owner"
+        },
+        "kind": "text"
+      },
+      {
+        "name": "fromLevel",
+        "label": {
+          "fa": "سطح فعلی",
+          "en": "Current level"
+        },
+        "kind": "number",
+        "min": 1,
+        "max": 5
+      },
+      {
+        "name": "toLevel",
+        "label": {
+          "fa": "سطح هدف",
+          "en": "Target level"
+        },
+        "kind": "number",
+        "min": 1,
+        "max": 5
+      },
+      {
+        "name": "startOn",
+        "label": {
+          "fa": "شروع",
+          "en": "Start"
+        },
+        "kind": "date"
+      },
+      {
+        "name": "endOn",
+        "label": {
+          "fa": "پایان",
+          "en": "End"
+        },
+        "kind": "date"
+      },
+      {
+        "name": "progress",
+        "label": {
+          "fa": "پیشرفت ٪",
+          "en": "Progress %"
+        },
+        "kind": "number",
+        "min": 0,
+        "max": 100
+      },
+      {
+        "name": "initiativeState",
+        "label": {
+          "fa": "وضعیت",
+          "en": "State"
+        },
+        "kind": "select",
+        "optionsFrom": "erm-action-state-options"
+      }
+    ]
+  }
+}
