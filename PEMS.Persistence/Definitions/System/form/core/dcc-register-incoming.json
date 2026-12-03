@@ -23,6 +23,20 @@
     },
     "actionKey": "dcc-register-incoming",
     "columns": 2,
+    "layout": {
+      "breakpoint": "lg",
+      "gap": 3,
+      "regions": [
+        {
+          "key": "main",
+          "span": 7
+        },
+        {
+          "key": "aside",
+          "span": 5
+        }
+      ]
+    },
     "fields": [
       {
         "name": "correspondentPartyId",
@@ -430,7 +444,8 @@
           "contractId",
           "senderReference",
           "receiptChannel"
-        ]
+        ],
+        "region": "main"
       },
       {
         "key": "letter",
@@ -449,7 +464,8 @@
           "disciplineId",
           "parentLetterId",
           "summary"
-        ]
+        ],
+        "region": "main"
       },
       {
         "key": "action",
@@ -464,7 +480,8 @@
           "ownerEmployeeId",
           "ccEmployeeIds",
           "instruction"
-        ]
+        ],
+        "region": "main"
       },
       {
         "key": "files",
@@ -475,7 +492,8 @@
         "presentation": "card",
         "fields": [
           "files"
-        ]
+        ],
+        "region": "main"
       },
       {
         "key": "links",
@@ -489,7 +507,8 @@
           "linkVdrItemIds",
           "linkRequisitionIds",
           "linkTransmittalIds"
-        ]
+        ],
+        "region": "main"
       },
       {
         "key": "confirm",
@@ -500,6 +519,54 @@
         "presentation": "card",
         "fields": [
           "confirmDuplicate"
+        ],
+        "region": "main"
+      }
+    ],
+    "panelsRegion": "aside",
+    "panels": [
+      {
+        "key": "files",
+        "title": {
+          "en": "Documents",
+          "fa": "مدارک"
+        },
+        "kind": "files",
+        "field": "files",
+        "empty": {
+          "en": "Choose files to preview them here.",
+          "fa": "فایل‌ها را انتخاب کنید تا اینجا نمایش داده شوند."
+        }
+      },
+      {
+        "key": "thread",
+        "title": {
+          "en": "Thread",
+          "fa": "سابقه مکاتبات"
+        },
+        "kind": "rows",
+        "field": "correspondentPartyId",
+        "source": "/d/dcc-party-thread-items?partyId={value}",
+        "labelField": "subject",
+        "subField": "letterNumber",
+        "href": "/p/letter-details?id={letterId}",
+        "empty": {
+          "en": "Choose a sender to see the correspondence with them.",
+          "fa": "فرستنده را انتخاب کنید تا مکاتبات با او نمایش داده شود."
+        }
+      }
+    ],
+    "submitActions": [
+      {
+        "key": "next",
+        "label": {
+          "en": "Register and next",
+          "fa": "ثبت و بعدی"
+        },
+        "actionKey": "dcc-register-incoming",
+        "next": true,
+        "keep": [
+          "correspondentPartyId"
         ]
       }
     ]
