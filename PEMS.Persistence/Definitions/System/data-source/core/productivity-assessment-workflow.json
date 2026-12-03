@@ -1,0 +1,22 @@
+{
+  "kind": "data-source",
+  "key": "productivity-assessment-workflow",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Workflow of a criterion self-assessment",
+    "fa": "گردش‌کار خودارزیابی معیار"
+  },
+  "description": {
+    "en": "Stages, waiting actions and history of the criterion self-assessment workflow of one record (f.id).",
+    "fa": "مراحل، اقدام‌های منتظر و سابقه‌ی گردش‌کار یک خودارزیابی معیار (f.id)."
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record-workflow",
+    "parameters": {
+      "recordType": "productivity-assessment",
+      "workflow": "productivity-assessment"
+    }
+  }
+}

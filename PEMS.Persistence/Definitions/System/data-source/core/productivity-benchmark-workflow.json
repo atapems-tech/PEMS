@@ -1,0 +1,22 @@
+{
+  "kind": "data-source",
+  "key": "productivity-benchmark-workflow",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Workflow of a benchmarking",
+    "fa": "گردش‌کار هم‌طرازی"
+  },
+  "description": {
+    "en": "Stages, waiting actions and history of the benchmarking workflow of one record (f.id).",
+    "fa": "مراحل، اقدام‌های منتظر و سابقه‌ی گردش‌کار یک هم‌طرازی (f.id)."
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record-workflow",
+    "parameters": {
+      "recordType": "productivity-benchmark",
+      "workflow": "productivity-benchmark"
+    }
+  }
+}

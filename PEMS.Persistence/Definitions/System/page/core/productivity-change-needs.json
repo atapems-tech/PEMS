@@ -90,6 +90,15 @@
           "filterable": false,
           "actions": [
             {
+              "key": "open",
+              "label": {
+                "en": "Open",
+                "fa": "باز کردن"
+              },
+              "url": "/p/productivity-change-need-details?id={id}",
+              "method": "get"
+            },
+            {
               "key": "edit",
               "label": {
                 "en": "Edit",

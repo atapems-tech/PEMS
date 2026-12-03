@@ -1,0 +1,27 @@
+{
+  "kind": "action",
+  "key": "productivity-saving-workflow-execute",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Act on a saving",
+    "fa": "اقدام روی صرفه"
+  },
+  "description": {
+    "en": "Approves, returns or rejects the current stage of a saving, with a comment.",
+    "fa": "تأیید، برگشت یا رد مرحله‌ی جاری صرفه، همراه با توضیح."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "workflow.execute",
+    "parameters": {
+      "objectTypes": [
+        "productivity-saving"
+      ]
+    },
+    "success": {
+      "en": "Action recorded.",
+      "fa": "اقدام ثبت شد."
+    }
+  }
+}

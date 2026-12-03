@@ -1,0 +1,27 @@
+{
+  "kind": "action",
+  "key": "productivity-assessment-workflow-execute",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Act on a criterion self-assessment",
+    "fa": "اقدام روی خودارزیابی معیار"
+  },
+  "description": {
+    "en": "Approves, returns or rejects the current stage of a criterion self-assessment, with a comment.",
+    "fa": "تأیید، برگشت یا رد مرحله‌ی جاری خودارزیابی معیار، همراه با توضیح."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "workflow.execute",
+    "parameters": {
+      "objectTypes": [
+        "productivity-assessment"
+      ]
+    },
+    "success": {
+      "en": "Action recorded.",
+      "fa": "اقدام ثبت شد."
+    }
+  }
+}

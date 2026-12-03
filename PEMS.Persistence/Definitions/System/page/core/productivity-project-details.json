@@ -219,6 +219,16 @@
           }
         },
         {
+          "id": "workflow",
+          "component": "def:entity-workflow",
+          "options": {
+            "id": "productivity-project-workflow",
+            "url": "/d/productivity-project-workflow?f.id={{params.id|url}}",
+            "action": "/a/productivity-project-workflow-execute",
+            "history": true
+          }
+        },
+        {
           "id": "productivity-project-member",
           "component": "def:related-table",
           "options": {

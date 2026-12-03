@@ -1,0 +1,22 @@
+{
+  "kind": "data-source",
+  "key": "maturity-assessment-workflow",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Workflow of a maturity assessment",
+    "fa": "گردش‌کار ارزیابی بلوغ"
+  },
+  "description": {
+    "en": "Stages, waiting actions and history of the maturity assessment workflow of one record (f.id).",
+    "fa": "مراحل، اقدام‌های منتظر و سابقه‌ی گردش‌کار یک ارزیابی بلوغ (f.id)."
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record-workflow",
+    "parameters": {
+      "recordType": "maturity-assessment",
+      "workflow": "maturity-assessment"
+    }
+  }
+}

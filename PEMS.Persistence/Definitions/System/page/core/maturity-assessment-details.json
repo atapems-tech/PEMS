@@ -114,6 +114,16 @@
           }
         },
         {
+          "id": "workflow",
+          "component": "def:entity-workflow",
+          "options": {
+            "id": "maturity-assessment-workflow",
+            "url": "/d/maturity-assessment-workflow?f.id={{params.id|url}}",
+            "action": "/a/maturity-assessment-workflow-execute",
+            "history": true
+          }
+        },
+        {
           "id": "levels",
           "component": "def:entity-chart",
           "options": {

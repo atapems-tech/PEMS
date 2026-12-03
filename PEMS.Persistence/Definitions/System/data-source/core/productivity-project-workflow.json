@@ -1,0 +1,22 @@
+{
+  "kind": "data-source",
+  "key": "productivity-project-workflow",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Workflow of a improvement project",
+    "fa": "گردش‌کار پروژه‌ی بهبود"
+  },
+  "description": {
+    "en": "Stages, waiting actions and history of the improvement project workflow of one record (f.id).",
+    "fa": "مراحل، اقدام‌های منتظر و سابقه‌ی گردش‌کار یک پروژه‌ی بهبود (f.id)."
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record-workflow",
+    "parameters": {
+      "recordType": "productivity-project",
+      "workflow": "productivity-project"
+    }
+  }
+}

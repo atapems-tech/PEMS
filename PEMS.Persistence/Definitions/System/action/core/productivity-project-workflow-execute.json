@@ -1,0 +1,27 @@
+{
+  "kind": "action",
+  "key": "productivity-project-workflow-execute",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Act on a improvement project",
+    "fa": "اقدام روی پروژه‌ی بهبود"
+  },
+  "description": {
+    "en": "Approves, returns or rejects the current stage of a improvement project, with a comment.",
+    "fa": "تأیید، برگشت یا رد مرحله‌ی جاری پروژه‌ی بهبود، همراه با توضیح."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "workflow.execute",
+    "parameters": {
+      "objectTypes": [
+        "productivity-project"
+      ]
+    },
+    "success": {
+      "en": "Action recorded.",
+      "fa": "اقدام ثبت شد."
+    }
+  }
+}

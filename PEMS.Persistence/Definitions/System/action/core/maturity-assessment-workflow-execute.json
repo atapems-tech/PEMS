@@ -1,0 +1,27 @@
+{
+  "kind": "action",
+  "key": "maturity-assessment-workflow-execute",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Act on a maturity assessment",
+    "fa": "اقدام روی ارزیابی بلوغ"
+  },
+  "description": {
+    "en": "Approves, returns or rejects the current stage of a maturity assessment, with a comment.",
+    "fa": "تأیید، برگشت یا رد مرحله‌ی جاری ارزیابی بلوغ، همراه با توضیح."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "workflow.execute",
+    "parameters": {
+      "objectTypes": [
+        "maturity-assessment"
+      ]
+    },
+    "success": {
+      "en": "Action recorded.",
+      "fa": "اقدام ثبت شد."
+    }
+  }
+}

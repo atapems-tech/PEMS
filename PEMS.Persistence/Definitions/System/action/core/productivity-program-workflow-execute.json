@@ -1,0 +1,27 @@
+{
+  "kind": "action",
+  "key": "productivity-program-workflow-execute",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Act on a transformation program",
+    "fa": "اقدام روی برنامه‌ی تحول"
+  },
+  "description": {
+    "en": "Approves, returns or rejects the current stage of a transformation program, with a comment.",
+    "fa": "تأیید، برگشت یا رد مرحله‌ی جاری برنامه‌ی تحول، همراه با توضیح."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "workflow.execute",
+    "parameters": {
+      "objectTypes": [
+        "productivity-program"
+      ]
+    },
+    "success": {
+      "en": "Action recorded.",
+      "fa": "اقدام ثبت شد."
+    }
+  }
+}

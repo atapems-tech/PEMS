@@ -1,0 +1,150 @@
+{
+  "kind": "page",
+  "key": "productivity-benchmark-details",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Benchmarking",
+    "fa": "هم‌طرازی"
+  },
+  "description": {
+    "en": "Details of a benchmarking and its workflow (page definition)",
+    "fa": "جزئیات هم‌طرازی و گردش‌کار آن (تعریف صفحه)"
+  },
+  "payload": {
+    "layout": "detail-page",
+    "route": "productivity-benchmark-details",
+    "regions": {
+      "content": [
+        {
+          "id": "record",
+          "component": "record-view",
+          "options": {
+            "id": "productivity-benchmark-record",
+            "fields": [
+              {
+                "key": "code",
+                "label": {
+                  "en": "Number",
+                  "fa": "شماره"
+                }
+              },
+              {
+                "key": "visitDate",
+                "label": {
+                  "en": "Date",
+                  "fa": "تاریخ"
+                }
+              },
+              {
+                "key": "partner",
+                "label": {
+                  "en": "Partner",
+                  "fa": "شریک هم‌طرازی"
+                }
+              },
+              {
+                "key": "benchmarkTypeName",
+                "label": {
+                  "en": "Type",
+                  "fa": "نوع"
+                }
+              },
+              {
+                "key": "subject",
+                "label": {
+                  "en": "Subject",
+                  "fa": "موضوع"
+                }
+              },
+              {
+                "key": "criterion",
+                "label": {
+                  "en": "EFQM criterion",
+                  "fa": "معیار EFQM"
+                }
+              },
+              {
+                "key": "team",
+                "label": {
+                  "en": "Team",
+                  "fa": "اعضای هیئت"
+                }
+              },
+              {
+                "key": "plan",
+                "label": {
+                  "en": "Plan: goal, questions, base opportunity",
+                  "fa": "برنامه: هدف، پرسش‌ها، فرصت مبنا"
+                }
+              },
+              {
+                "key": "findings",
+                "label": {
+                  "en": "Findings",
+                  "fa": "یافته‌ها"
+                }
+              },
+              {
+                "key": "lessonRef",
+                "label": {
+                  "en": "Lesson learned reference",
+                  "fa": "ارجاع درس‌آموخته"
+                }
+              },
+              {
+                "key": "status",
+                "label": {
+                  "en": "Status",
+                  "fa": "وضعیت"
+                }
+              }
+            ]
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/productivity-benchmark-grid",
+              "idField": "id",
+              "id": "{{params.id}}"
+            }
+          }
+        },
+        {
+          "id": "actions",
+          "component": "content-blocks",
+          "options": {
+            "id": "actions",
+            "blocks": [
+              {
+                "type": "link",
+                "href": "/f/productivity-benchmark-edit/{{params.id}}",
+                "text": {
+                  "en": "Edit",
+                  "fa": "ویرایش"
+                }
+              },
+              {
+                "type": "link",
+                "href": "/p/productivity-benchmarks",
+                "text": {
+                  "en": "Back to the list",
+                  "fa": "بازگشت به فهرست"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "workflow",
+          "component": "def:entity-workflow",
+          "options": {
+            "id": "productivity-benchmark-workflow",
+            "url": "/d/productivity-benchmark-workflow?f.id={{params.id|url}}",
+            "action": "/a/productivity-benchmark-workflow-execute",
+            "history": true
+          }
+        }
+      ]
+    }
+  }
+}
