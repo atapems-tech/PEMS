@@ -13,13 +13,27 @@
   },
   "payload": {
     "kind": "grid",
-    "provider": "operation",
+    "provider": "entity",
     "parameters": {
-      "model": "Meeting",
-      "action": "Head",
-      "args": {
-        "id": "param:id"
-      }
+      "entity": "Meeting",
+      "fields": [
+        "Title",
+        "MeetingDate",
+        "Location",
+        "OrganizerName",
+        "ProjectId",
+        "Status",
+        "Agenda",
+        "MinutesNotes"
+      ],
+      "lookups": [
+        {
+          "name": "projectName",
+          "entity": "Project",
+          "foreignKey": "ProjectId",
+          "label": "ProjectName"
+        }
+      ]
     }
   }
 }

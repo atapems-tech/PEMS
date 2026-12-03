@@ -3,6 +3,16 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-04 - SCRUM-1100: meetings on the generic entity layer (hamid)
+
+### Changed
+
+- SCRUM-1100: the meeting list and head are entity grids over `Meetings`, with the project name as a lookup and the attendee and action-item counts as counts. Scheduling a meeting, updating its minutes, adding an attendee and marking attendance are `entity.create` and `entity.update`. The minutes form loads its row from the entity catalog. `Meeting`, `MeetingAttendee` and `TaskItem` (read only) are registered with no permission, as before. The attendees list and the action items stay operations: the attendee name is an employee name that every signed-in user saw, and adding an action item notifies the assignee.
+
+### Removed
+
+- SCRUM-1100: `IMeetingService`, `MeetingService` and `MeetingDtos`.
+
 ## 2026-12-04 - SCRUM-1114: Robust DEC B12 (G10), the sidebar is a menu definition (hamid)
 
 ### Changed

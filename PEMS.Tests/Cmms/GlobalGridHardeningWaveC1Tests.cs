@@ -127,41 +127,7 @@ public class GlobalGridHardeningWaveC1Tests
         Assert.All(filtered.Items, x => Assert.NotNull(x.IndexOfContentsDueDate));
     }
 
-    // ================= Meeting =================
-
-    [Fact]
-    public async Task Meeting_GetPagedAsync_PagesCorrectly_AndComputesActionItemCountViaSubquery()
-    {
-        var ctx = PemsDbContextFactory.CreateInMemory($"WaveC1Meeting_{nameof(Meeting_GetPagedAsync_PagesCorrectly_AndComputesActionItemCountViaSubquery)}");
-        var service = new MeetingService(ctx, taskService: null!);
-
-        for (var i = 0; i < 15; i++)
-        {
-            ctx.Meetings.Add(new Meeting
-            {
-                MeetingId = i + 1,
-                Title = $"Meeting {i}",
-                MeetingDate = DateTime.Today.AddDays(-i),
-                Status = "Scheduled",
-                IsActive = true
-            });
-        }
-        await ctx.SaveChangesAsync();
-
-        // ۳ Task مربوط به Meeting #1، ۱ Task نامرتبط با نوع دیگر (نباید شمرده شود)
-        ctx.TaskItems.Add(new TaskItem { TaskItemId = 1, Title = "AI-1", RelatedType = "Meeting", RelatedId = 1, Status = "Open" });
-        ctx.TaskItems.Add(new TaskItem { TaskItemId = 2, Title = "AI-2", RelatedType = "Meeting", RelatedId = 1, Status = "Open" });
-        ctx.TaskItems.Add(new TaskItem { TaskItemId = 3, Title = "AI-3", RelatedType = "Meeting", RelatedId = 1, Status = "Open" });
-        ctx.TaskItems.Add(new TaskItem { TaskItemId = 4, Title = "Other", RelatedType = "Letter", RelatedId = 1, Status = "Open" });
-        await ctx.SaveChangesAsync();
-
-        var page1 = await service.GetPagedAsync(1, 10);
-        Assert.Equal(15, page1.TotalCount);
-        Assert.Equal(10, page1.Items.Count);
-
-        var meeting1 = page1.Items.Single(x => x.MeetingId == 1);
-        Assert.Equal(3, meeting1.ActionItemCount);
-    }
+    // Meeting: SCRUM-1100 removed MeetingService; the list pages and counts its action items through the generic entity grid (MeetingDefinitionsTests).
 
     // ================= Contract =================
 

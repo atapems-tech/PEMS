@@ -13,13 +13,11 @@
   },
   "payload": {
     "kind": "handler",
-    "handler": "operation.invoke",
+    "handler": "entity.update",
     "parameters": {
-      "model": "Meeting",
-      "action": "MarkAttended",
-      "args": {
-        "meetingAttendeeId": "field:meetingAttendeeId",
-        "attended": "field:attended"
+      "entity": "MeetingAttendee",
+      "map": {
+        "attended": "Attended"
       }
     },
     "success": {

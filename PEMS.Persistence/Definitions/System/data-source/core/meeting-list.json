@@ -13,10 +13,51 @@
   },
   "payload": {
     "kind": "grid",
-    "provider": "operation",
+    "provider": "entity",
     "parameters": {
-      "model": "Meeting",
-      "action": "List"
+      "entity": "Meeting",
+      "fields": [
+        "Title",
+        "MeetingDate",
+        "Location",
+        "OrganizerName",
+        "ProjectId",
+        "Status"
+      ],
+      "search": [
+        "Title",
+        "Location",
+        "OrganizerName"
+      ],
+      "sort": [
+        "-MeetingDate"
+      ],
+      "where": {
+        "IsActive": true
+      },
+      "lookups": [
+        {
+          "name": "projectName",
+          "entity": "Project",
+          "foreignKey": "ProjectId",
+          "label": "ProjectName"
+        }
+      ],
+      "counts": [
+        {
+          "name": "attendeeCount",
+          "entity": "MeetingAttendee",
+          "foreignKey": "MeetingId"
+        },
+        {
+          "name": "actionItemCount",
+          "entity": "TaskItem",
+          "foreignKey": "RelatedId",
+          "where": {
+            "RelatedType": "Meeting"
+          }
+        }
+      ]
     }
   }
 }

@@ -93,13 +93,6 @@
         },
         "maxLength": 8000
       }
-    ],
-    "load": {
-      "model": "Meeting",
-      "action": "Head",
-      "args": {
-        "id": "param:meetingId"
-      }
-    }
+    ]
   }
 }

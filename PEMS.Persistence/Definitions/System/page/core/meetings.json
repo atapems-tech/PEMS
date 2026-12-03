@@ -67,7 +67,7 @@
                 "width": 160
               },
               {
-                "key": "organizer",
+                "key": "organizerName",
                 "header": {
                   "en": "Organizer",
                   "fa": "برگزارکننده"
@@ -75,7 +75,7 @@
                 "width": 160
               },
               {
-                "key": "project",
+                "key": "projectName",
                 "header": {
                   "en": "Project",
                   "fa": "پروژه"

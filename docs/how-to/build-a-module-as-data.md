@@ -268,7 +268,7 @@ A **legacy family** is a definition-key prefix under `PEMS.Persistence/Definitio
    | `operation.invoke` that deletes | handler `entity.delete` | |
    | several writes in one go | `action.steps` with `entity.*` steps | |
 
-   If the entity is not in `PEMS.Web/Definitions/EntityCatalogDefaults.cs` yet, **register it** with the permission and roles the old operation or controller checked (none = any signed-in user), `Readable` = what the screens show, `Writable` = what the forms write. Registration is shared engine code: take the **engine lock** from the coordinator first, in its own small slice.
+   If the entity is not in `PEMS.Web/Definitions/EntityCatalogDefaults.cs` yet, **register it** with the permission and roles the old operation or controller checked (none = any signed-in user), `Readable` = what the screens show, `Writable` = what the forms write. New registrations need no lock: append them at the end in a block commented with the batch and the Jira key, and rebase right before merging. Check each lookup and count target's read rule against the old audience: when the target is narrower (an `Employee` name on a page every signed-in user opened), keep that one read on its operation rather than hide data or widen access.
 2. **Move the rules** into the definitions: a check before a write becomes the action's `deny` (`row`, `values`, `user`) or `unique`; a "must exist" becomes `required`; a fixed filter becomes `where` or a preset. A rule with no generic home is an engine gap (step 6).
 3. **Texts fa+en**: every title, label, message and option in both languages. A hard-coded Persian message of the service disappears with the service; one that stays in C# becomes `TranslatableText.Of(("en", ...), ("fa", ...))` (the G3 check refuses a new Persian-only literal, SCRUM-1099).
 4. **Delete the service** when nothing calls it: the `*Operations.cs` class or the `I*Service`, its interface in `PEMS.Application/Interfaces`, its DTO rows and its `Program.cs` registration. Grep first: other services, controllers, AI tools and tests may still use it. Keep only the methods something still calls.
@@ -280,7 +280,7 @@ A **legacy family** is a definition-key prefix under `PEMS.Persistence/Definitio
 
 Before: 4 data sources and 5 actions call `Meeting.*` on `IMeetingService` and `IMeetingInspectionOperations`. The tables are `Meetings` and `MeetingAttendees`; action items are `TaskItems` with `RelatedType = "Meeting"`.
 
-**Registration** (engine lock, one slice): the operations had no permission, so the registrations have none either.
+**Registration** (appended to `EntityCatalogDefaults.cs` in a block commented with the batch; no lock): the operations had no permission, so the registrations have none either.
 
 ```csharp
 .Add<Meeting>("MeetingId", e => e
@@ -289,7 +289,7 @@ Before: 4 data sources and 5 actions call `Meeting.*` on `IMeetingService` and `
 .Add<MeetingAttendee>("MeetingAttendeeId", e => e
     .Readable("MeetingId", "EmployeeId", "ExternalName", "IsRequired", "Attended")
     .Writable("MeetingId", "EmployeeId", "ExternalName", "IsRequired", "Attended"))
-.Add<TaskItem>("TaskItemId", e => e.Readable("RelatedType", "RelatedId", "IsActive"))   // read only: the action-item count of the list
+.Add<TaskItem>("TaskItemId", e => e.Readable("RelatedType", "RelatedId"))   // read only: the action-item count of the list
 ```
 
 **The list** (`data-source/core/meeting-list.json`), before and after:
@@ -313,16 +313,7 @@ Before: 4 data sources and 5 actions call `Meeting.*` on `IMeetingService` and `
 
 The page `meetings.json` keeps its layout; only the column keys follow the new row: `organizer` -> `organizerName`, `project` -> `projectName` (`meetingId`, `title`, `meetingDate`, `status`, `attendeeCount` and `actionItemCount` stay).
 
-**A child grid** (`meeting-attendees`): the operation took `args: { "id": "param:id" }`; the entity grid exposes the parent key and the page filters it.
-
-```json
-{ "kind": "grid", "provider": "entity", "parameters": {
-    "entity": "MeetingAttendee",
-    "fields": ["MeetingId", "EmployeeId", "ExternalName", "IsRequired", "Attended"],
-    "lookups": [ { "name": "name", "entity": "Employee", "foreignKey": "EmployeeId", "label": ["FirstName", "LastName"], "fallback": "ExternalName" } ] } }
-```
-
-and in `page/core/meeting-details.json`: `"url": "/d/meeting-attendees?f.meetingId=eq:{{params.id|url}}"`, `"idField": "meetingAttendeeId"`. The full name with the external name as fallback is the Extend of SCRUM-1100 (`label` as a list, `fallback`); until it is on `main`, a lookup `label` is one property.
+**A child grid that stays** (`meeting-attendees`): an entity grid would expose the parent key (`"fields": ["MeetingId", ...]`) and the page would filter it (`/d/meeting-attendees?f.meetingId=eq:{{params.id|url}}`). Here it does not, because the attendee name is the employee's full name, which the meeting page showed to every signed-in user. An entity lookup honours the target's own read rule, and `Employee` is readable only by the organization roles, so the names would go blank for everyone else. A conversion never changes who sees what: the `Meeting.Attendees` operation stays (rewritten over the context, without the service), and the question of who may read an employee's name is a backlog decision. Check every lookup target's read rule against the old audience before converting a list.
 
 **A create** (`meeting-create`): the map is the form's fields; `Status`, `IsActive` and `CreatedDate` keep the entity's initial values, exactly as the service set them.
 
@@ -341,6 +332,6 @@ and in `page/core/meeting-details.json`: `"url": "/d/meeting-attendees?f.meeting
     "entity": "Meeting", "map": { "minutesNotes": "MinutesNotes", "status": "Status" } } }
 ```
 
-**What stays, and why.** Adding an action item calls `ITaskService.CreateAsync`, which also notifies the assignee and records who assigned it; the action-item list shows a computed "overdue" flag. No generic step sends a notification and no entity grid column is computed, so these two `Meeting.*` operations stay (on the task service, the task family's code) and the gap is a generic engine issue. Everything else of `IMeetingService` and `MeetingService` is deleted. `meeting` has no seeder.
+**What stays, and why.** Adding an action item calls `ITaskService.CreateAsync`, which also notifies the assignee and records who assigned it; the action-item list shows a computed "overdue" flag. No generic step sends a notification and no entity grid column is computed, so these two `Meeting.*` operations stay (on the task service, the task family's code) and the gap is a generic engine issue. The attendees stay for the read rule above. Everything else of `IMeetingService` and `MeetingService` is deleted, `MeetingDtos.cs` too. `meeting` has no seeder.
 
-**PR line:** `Robust DEC: layer = data; ladder = use (entity, entity.create, entity.update), extend (input: lookup label list, fallback); texts fa+en: yes`.
+**PR line:** `Robust DEC: layer = data; ladder = use (entity, entity.create, entity.update); texts fa+en: yes`.

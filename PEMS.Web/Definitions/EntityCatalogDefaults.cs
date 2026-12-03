@@ -153,5 +153,11 @@ internal static class EntityCatalogDefaults
         .Add<CriticalityAssessmentEvidence>("CriticalityAssessmentEvidenceId", e => e.Read("CriticalityAssessment.View").Readable("CriticalityAssessmentId", "SourceType", "SourceIdentifier", "Reference",
             "Description", "CreatedBy", "CreatedDate"))
         .Add<EquipmentCriticality>("EquipmentCriticalityId", e => e.Read("EquipmentCriticality.View").Readable("EquipmentId", "CriticalityClass", "RiskLevel", "SafetyImpact", "ProductionImpact",
-            "EnvironmentImpact", "Description", "CreatedDate", "IsActive"));
+            "EnvironmentImpact", "Description", "CreatedDate", "IsActive"))
+        // Robust DEC B1, meetings (SCRUM-1100): the meeting operations had no permission beyond signing in; lists, create and edit are the generic entity grid and actions, the action items stay operations (they notify the assignee)
+        .Add<Meeting>("MeetingId", e => e.Readable("Title", "MeetingDate", "Location", "OrganizerName", "ProjectId", "Agenda", "MinutesNotes", "Status", "IsActive", "CreatedDate")
+            .Writable("Title", "MeetingDate", "Location", "OrganizerName", "ProjectId", "Agenda", "MinutesNotes", "Status"))
+        .Add<MeetingAttendee>("MeetingAttendeeId", e => e.Readable("MeetingId", "EmployeeId", "ExternalName", "IsRequired", "Attended")
+            .Writable("MeetingId", "EmployeeId", "ExternalName", "IsRequired", "Attended"))
+        .Add<TaskItem>("TaskItemId", e => e.Readable("RelatedType", "RelatedId"));   // only counted by the meeting list (its action items)
 }

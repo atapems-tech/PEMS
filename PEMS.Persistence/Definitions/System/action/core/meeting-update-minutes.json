@@ -13,15 +13,17 @@
   },
   "payload": {
     "kind": "handler",
-    "handler": "operation.invoke",
+    "handler": "entity.update",
     "parameters": {
-      "model": "Meeting",
-      "action": "UpdateMinutes",
-      "args": {
-        "meetingId": "field:meetingId",
-        "minutesNotes": "field:minutesNotes",
-        "status": "field:status"
-      }
+      "entity": "Meeting",
+      "map": {
+        "minutesNotes": "MinutesNotes",
+        "status": "Status"
+      },
+      "required": [
+        "MinutesNotes",
+        "Status"
+      ]
     },
     "success": {
       "en": "The minutes were updated.",
