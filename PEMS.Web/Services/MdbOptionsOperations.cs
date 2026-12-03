@@ -7,9 +7,6 @@ namespace PEMS.Web.Services;
 /// <summary>SCRUM-718: the lists of the new MDB form.</summary>
 public sealed class MdbOptionsOperations(PEMSDbContext context) : IMdbOptionsOperations
 {
-    public Task<List<QcOption>> ProjectsAsync()
-        => context.Projects.AsNoTracking().Where(x => x.IsActive).OrderBy(x => x.ProjectName).Select(x => new QcOption(x.ProjectId.ToString(), x.ProjectName)).ToListAsync();
-
     public Task<List<QcOption>> VendorsAsync()
         => context.Vendors.AsNoTracking().Where(x => x.IsActive).OrderBy(x => x.Name).Select(x => new QcOption(x.VendorId.ToString(), x.Name)).ToListAsync();
 
