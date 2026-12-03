@@ -13,12 +13,12 @@
   },
   "payload": {
     "kind": "provider",
-    "provider": "operation-options",
+    "provider": "entity-options",
     "parameters": {
-      "model": "Production",
-      "action": "UomChoices",
-      "value": "value",
-      "label": "label"
+      "entity": "MaterialUOM",
+      "value": "MaterialUOMId",
+      "label": "Code",
+      "active": "IsActive"
     }
   }
 }

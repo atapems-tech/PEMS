@@ -24,7 +24,7 @@
             "blocks": [
               {
                 "type": "link",
-                "href": "/f/letter-template-edit",
+                "href": "/f/letter-template-create",
                 "text": {
                   "en": "New template",
                   "fa": "قالب جدید"
@@ -90,12 +90,13 @@
                 "width": 150
               },
               {
-                "key": "status",
+                "key": "isActive",
                 "header": {
                   "en": "Status",
                   "fa": "وضعیت"
                 },
-                "width": 100
+                "width": 100,
+                "type": "bool"
               },
               {
                 "key": "_actions",

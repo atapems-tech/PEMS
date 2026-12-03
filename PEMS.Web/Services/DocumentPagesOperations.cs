@@ -166,8 +166,6 @@ public sealed class DocumentPagesOperations(
         => (await mdb.GetPagedAsync(1, 100000, Int(projectId), Int(vendorId))).Items
             .Select(m => new MdbListRow(m.MDBId, m.EquipmentTagNumber, m.VendorName, m.PoNumber, m.ProjectName, m.PlannedFinalIssueDate, m.IndexOfContentsDueDate, m.IsIndexOverdue, m.Status, Copy(m.HardCopyShippedDate, localizer["Mdb_Shipped"].Value), Copy(m.SoftCopyDeliveredDate, localizer["Mdb_Delivered"].Value))).ToList();
 
-    public async Task<List<DocChoice>> MdbProjectsAsync() => await context.Projects.AsNoTracking().Where(x => x.IsActive).Select(x => new DocChoice(x.ProjectId.ToString(), x.ProjectName)).ToListAsync();
-
     public async Task<List<DocChoice>> MdbVendorsAsync() => await context.Vendors.AsNoTracking().Where(x => x.IsActive).Select(x => new DocChoice(x.VendorId.ToString(), x.Name)).ToListAsync();
 
     public async Task<List<MdbHeadRow>> MdbHeadAsync(int id)
@@ -228,8 +226,6 @@ public sealed class DocumentPagesOperations(
         return t.Items.Select(i => new TransmittalItemRow(i.TransmittalItemId, i.DocumentNo, i.DocumentTitle, i.RevisionNo,
             string.IsNullOrEmpty(i.SnapshotFileName) ? localizer["Td_NoFile"].Value : i.SnapshotFileName + (string.IsNullOrEmpty(i.SnapshotFileHash) ? "" : " (" + i.SnapshotFileHash[..Math.Min(8, i.SnapshotFileHash.Length)] + "...)"), i.Remarks)).ToList();
     }
-
-    public async Task<List<DocChoice>> TransmittalProjectsAsync() => await context.Projects.AsNoTracking().Where(x => x.IsActive).Select(x => new DocChoice(x.ProjectId.ToString(), x.ProjectName)).ToListAsync();
 
     public async Task<List<DocChoice>> TransmittalDocumentsAsync()
         => (await context.EngineeringDocuments.AsNoTracking().Include(x => x.Discipline).Where(x => x.IsActive && !x.IsOnHold)

@@ -17,7 +17,6 @@
  "PEMS.Infrastructure/FileStorage/LocalFileStorageProvider.cs": 2,
  "PEMS.Infrastructure/FileStorage/SftpStorageProviderClient.cs": 13,
  "PEMS.Persistence/Repositories/EngineeringDocumentRepository.cs": 6,
- "PEMS.Persistence/Seed/AccessControlSeeder.cs": 11,
  "PEMS.Persistence/Seed/ContractWorkflowSeeder.cs": 2,
  "PEMS.Persistence/Seed/EngineeringDocumentWorkflowBackfillService.cs": 1,
  "PEMS.Persistence/Seed/EngineeringDocumentWorkflowSeeder.cs": 6,
@@ -203,11 +202,5 @@
  "PEMS.Web/Services/TenderOperations.cs": 10,
  "PEMS.Web/Services/WorkOrderDetailsOperations.cs": 8,
  "PEMS.Web/Services/WorkOrderPagesOperations.cs": 3,
- "PEMS.WorkflowPlatform/Services/WorkflowBindingService.cs": 15,
- "PEMS.WorkflowPlatform/Services/WorkflowConditionEvaluator.cs": 13,
- "PEMS.WorkflowPlatform/Services/WorkflowDefinitionService.cs": 34,
- "PEMS.WorkflowPlatform/Services/WorkflowReadModelService.cs": 4,
- "PEMS.WorkflowPlatform/Services/WorkflowRuntimeService.cs": 28,
- "PEMS.WorkflowPlatform/Services/WorkflowVersionImmutabilityGuard.cs": 4,
- "PEMS.WorkflowPlatform/Services/WorkflowVersionValidator.cs": 4
+ "PEMS.WorkflowPlatform/Services/WorkflowRuntimeService.cs": 1
 }

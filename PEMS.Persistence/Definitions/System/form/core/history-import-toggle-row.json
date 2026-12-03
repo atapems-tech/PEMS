@@ -25,7 +25,7 @@
     "columns": 1,
     "fields": [
       {
-        "name": "rowId",
+        "name": "id",
         "label": {
           "en": "Row id",
           "fa": "شناسه‌ی ردیف"

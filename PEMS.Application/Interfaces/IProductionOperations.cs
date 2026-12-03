@@ -70,9 +70,6 @@ public interface IProductionOperations
     [PEMS.Application.Common.PemsOperation("Production", "WorkCenterChoices", "Production.View")]
     Task<List<ReportChoiceRow>> WorkCenterChoicesAsync();
 
-    [PEMS.Application.Common.PemsOperation("Production", "UomChoices", "Production.View")]
-    Task<List<ReportChoiceRow>> UomChoicesAsync();
-
     [PEMS.Application.Common.PemsOperation("Production", "EquipmentChoices", "Production.View")]
     Task<List<ReportChoiceRow>> EquipmentChoicesAsync();
 
@@ -84,9 +81,6 @@ public interface IProductionOperations
 
     [PEMS.Application.Common.PemsOperation("Production", "WarehouseChoices", "Production.View")]
     Task<List<ReportChoiceRow>> WarehouseChoicesAsync();
-
-    [PEMS.Application.Common.PemsOperation("Production", "LossCategoryChoices", "Production.View")]
-    Task<List<ReportChoiceRow>> LossCategoryChoicesAsync();
 
     [PEMS.Application.Common.PemsOperation("Production", "Recipes", "Production.View")]
     Task<List<ProductionRecipeRow>> RecipesAsync(string? search = null, string? mode = null);
@@ -124,10 +118,6 @@ public interface IProductionOperations
 
     [PEMS.Application.Common.PemsOperation("Production", "FunctionalLocationChoices", "Production.View")]
     Task<List<ReportChoiceRow>> FunctionalLocationChoicesAsync();
-
-    [PEMS.Application.Common.PemsOperation("ProductionWorkCenter", "Create", "Production.Create")]
-    Task<(bool Success, string? Error, int? ProductionWorkCenterId)> CreateWorkCenterAsync(
-        string code, string name, int functionalLocationId, int? equipmentId, string? description);
 
     [PEMS.Application.Common.PemsOperation("ProductionRecipe", "Create", "Production.Create")]
     Task<(bool Success, string? Error, int? ProductionRecipeId)> CreateRecipeAsync(

@@ -11,6 +11,47 @@ and theme and were reconstructed from the git history (initial import 2026-09-05
 - SCRUM-1142: the 834-line legacy `_SidebarMenu.cshtml`, `_DynamicSidebarMenu.cshtml` and the `Features:DynamicSidebar:Enabled` flag are removed; the start-up sync and the navigation menu page always run.
 - SCRUM-1142: a menu item takes `"hidden": true`, which inserts it switched off on its first sync (the administrator owns it after that). The eight module menus ship their root section hidden, so the sidebar looks as before; showing them is owner decision SCRUM-1143.
 
+## 2026-12-04 - SCRUM-1107: Robust DEC B7, the crew role choices on the generic entity-options provider (hamid)
+
+### Changed
+
+- SCRUM-1107: `crew-roles` (the role choice of the add-member form) reads the active maintenance roles through `entity-options` over `MaintenanceRole` instead of the `CrewAdmin.RoleChoices` operation. Same rows; the choices are now ordered by name. `MaintenanceRole` is registered read only with `Crew.View`, the permission the operation checked.
+- Plan rows 1152 and 1153: two engine gaps found by B7 (a step that inserts one child row per matching row of other entities; a grid column that joins child rows into one text).
+
+### Removed
+
+- SCRUM-1107: the `CrewAdmin.RoleChoices` operation.
+
+## 2026-12-04 - SCRUM-1121: MDB project choices on the generic entity provider (hamid)
+
+### Changed
+
+- SCRUM-1121 (Robust DEC B11, unit mdb): the project choices of the MDB screens read the active `Project` rows through the generic providers.
+  - `mdb-project-options` (new MDB form) uses `entity-options`. Its operation checked no permission, and neither does `Project`.
+  - `mdb-projects` (the list filter) uses `entity` with the permission `MDB.View`. The `mdb` page filter reads `projectId`/`projectName`.
+  - The unused `DocumentPage.MdbProjects` is removed from `IDocumentPagesOperations` and `DocumentPagesOperations`.
+
+## 2026-12-04 - SCRUM-1058: Robust DEC B9, inventory ledger warehouse filter on the generic entity grid (hamid)
+
+### Changed
+
+- SCRUM-1058: `inventory-warehouses-filter` (the warehouse filter of the transaction ledger) reads the active warehouses through the generic `entity` grid over `Warehouse`, by code, instead of the `Inventory.Warehouses` operation; the unused `inventory-warehouses` options source and the operation are removed. `MaterialStock` and `InventoryTransaction` are registered read only with `MaterialItem.View` for the next inventory and material slices. The dashboard counts, low stock, recent transactions and the ledger rows stay on `InventoryOperations` until the generic inputs they need exist (conditional counts, computed comparison, label template, computed columns).
+
+## 2026-12-04 - SCRUM-1068: letter templates on the generic entity provider (hamid)
+
+### Changed
+
+- SCRUM-1068 (Robust DEC B4, approach (a)): the letter template list, the edit form, the save and the activate/deactivate switch run on the generic `entity` grid and the `entity.create`/`entity.update`/`entity.toggle` handlers over the existing `LetterTemplates` table (entity `LetterTemplate`, Correspondence.Approve as before). The save rules of `LetterTemplateService` are definition `required`, `unique` (name per letter type) and `deny` rules with fa+en messages. A new template opens `/f/letter-template-create`; the old `LetterTemplate/Edit` address goes there. The status column reads `isActive`. The token check (`LetterTemplatePage.CheckTokens`, run as the handlers' `validate`) and the sample preview stay operations: no generic input expresses them yet. `LetterTemplateSeeder` stays: a reference-data binding needs a stable key the table does not have.
+
+## 2026-12-04 - SCRUM-1119: transmittal project choices on the generic entity provider (hamid)
+
+### Changed
+
+- SCRUM-1119 (Robust DEC B11, unit transmittal): `transmittal-projects-opts` (the new transmittal form) and `transmittal-projects` read the active `Project` rows through `entity-options` and `entity`, instead of `DocumentPage.TransmittalProjects`.
+  - Both keep the permission the operation checked (`Transmittal.Create`) on the data source.
+  - One visible difference: the form options are now sorted by name.
+  - The unused operation is removed from `IDocumentPagesOperations` and `DocumentPagesOperations`.
+
 ## 2026-12-04 - SCRUM-1099: G3 baseline lowered (hamid)
 
 ### Changed

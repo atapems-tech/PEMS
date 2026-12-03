@@ -82,9 +82,6 @@ public interface IDocumentPagesOperations
     [PEMS.Application.Common.PemsOperation("DocumentPage", "MdbList", "MDB.View")]
     Task<List<MdbListRow>> MdbListAsync(string? projectId = null, string? vendorId = null);
 
-    [PEMS.Application.Common.PemsOperation("DocumentPage", "MdbProjects", "MDB.View")]
-    Task<List<DocChoice>> MdbProjectsAsync();
-
     [PEMS.Application.Common.PemsOperation("DocumentPage", "MdbVendors", "MDB.View")]
     Task<List<DocChoice>> MdbVendorsAsync();
 
@@ -109,9 +106,6 @@ public interface IDocumentPagesOperations
 
     [PEMS.Application.Common.PemsOperation("DocumentPage", "TransmittalItems", "Transmittal.View")]
     Task<List<TransmittalItemRow>> TransmittalItemsAsync(int id);
-
-    [PEMS.Application.Common.PemsOperation("DocumentPage", "TransmittalProjects", "Transmittal.Create")]
-    Task<List<DocChoice>> TransmittalProjectsAsync();
 
     [PEMS.Application.Common.PemsOperation("DocumentPage", "TransmittalDocuments", "Transmittal.Create")]
     Task<List<DocChoice>> TransmittalDocumentsAsync();

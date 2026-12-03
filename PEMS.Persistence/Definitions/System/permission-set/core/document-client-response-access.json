@@ -1,0 +1,37 @@
+{
+  "kind": "permission-set",
+  "key": "document-client-response-access",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "مدارک: ثبت پاسخ کارفرما",
+    "en": "Documents: recording the client response"
+  },
+  "description": {
+    "fa": "از AccessControlSeeder (فاز ۳) به تعریف منتقل شد.",
+    "en": "Moved from AccessControlSeeder (phase 3) to a definition."
+  },
+  "payload": {
+    "module": "Document",
+    "permissions": [
+      {
+        "name": "Document.RecordClientResponse",
+        "title": {
+          "fa": "ثبت پاسخ کارفرما به مدرک",
+          "en": "Record the client response to a document"
+        },
+        "destructive": false
+      }
+    ],
+    "grants": [
+      {
+        "permission": "Document.RecordClientResponse",
+        "roles": [
+          "EngineeringManager",
+          "DocumentController"
+        ],
+        "keepActive": true
+      }
+    ]
+  }
+}

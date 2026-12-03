@@ -13,12 +13,12 @@
   },
   "payload": {
     "kind": "provider",
-    "provider": "operation-options",
+    "provider": "entity-options",
     "parameters": {
-      "model": "Qc",
-      "action": "DisciplineOptions",
-      "value": "value",
-      "label": "label"
+      "entity": "QCDiscipline",
+      "value": "QCDisciplineId",
+      "label": "Name",
+      "active": "IsActive"
     }
   }
 }

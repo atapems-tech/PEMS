@@ -90,7 +90,7 @@ public class TenderContractCreatorEventControllerTests
         services.AddSingleton(ctx);
         var provider = services.BuildServiceProvider();
         await AccessControlSeeder.SeedFromLegacyAsync(provider);
-        await AccessControlSeeder.SeedPhase5GovernanceAsync(provider);
+        await ShippedPermissionSets.ApplyAsync(ctx, ShippedPermissionSets.AccessControlPolicies);   // SCRUM-1150: was AccessControlSeeder phase 5
 
         var m1 = await AddUserAsync(ctx, "manager.one", SystemRoles.ContractManager);
         var m2 = await AddUserAsync(ctx, "manager.two", SystemRoles.ContractManager);

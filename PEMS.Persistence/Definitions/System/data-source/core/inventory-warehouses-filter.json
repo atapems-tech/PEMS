@@ -8,15 +8,23 @@
     "fa": "انبارها"
   },
   "description": {
-    "en": "Warehouses",
-    "fa": "انبارها"
+    "en": "The active warehouses, by code, for the warehouse filter of the transaction ledger",
+    "fa": "انبارهای فعال به ترتیب کد، برای فیلتر انبار در دفتر تراکنش‌ها"
   },
   "payload": {
     "kind": "grid",
-    "provider": "operation",
+    "provider": "entity",
     "parameters": {
-      "model": "Inventory",
-      "action": "Warehouses"
+      "entity": "Warehouse",
+      "fields": [
+        "Code"
+      ],
+      "sort": [
+        "Code"
+      ],
+      "where": {
+        "IsActive": true
+      }
     }
   }
 }

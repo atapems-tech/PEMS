@@ -53,12 +53,10 @@ public sealed class ProductionOperations(IProductionOrderService orders, IProduc
     private static string S(int id) => id.ToString(CultureInfo.InvariantCulture);
     public async Task<List<ReportChoiceRow>> MaterialChoicesAsync() => (await context.MaterialItems.AsNoTracking().Where(x => x.IsActive).OrderBy(x => x.MaterialCode).Select(x => new { x.MaterialItemId, x.MaterialCode, x.Description }).ToListAsync()).Select(x => new ReportChoiceRow(S(x.MaterialItemId), x.MaterialCode + " " + x.Description)).ToList();
     public async Task<List<ReportChoiceRow>> WorkCenterChoicesAsync() => (await context.ProductionWorkCenters.AsNoTracking().Where(x => x.IsActive).OrderBy(x => x.Code).Select(x => new { x.ProductionWorkCenterId, x.Code, x.Name }).ToListAsync()).Select(x => new ReportChoiceRow(S(x.ProductionWorkCenterId), x.Code + " " + x.Name)).ToList();
-    public async Task<List<ReportChoiceRow>> UomChoicesAsync() => (await context.MaterialUOMs.AsNoTracking().Where(x => x.IsActive).OrderBy(x => x.Code).Select(x => new { x.MaterialUOMId, x.Code }).ToListAsync()).Select(x => new ReportChoiceRow(S(x.MaterialUOMId), x.Code)).ToList();
     public async Task<List<ReportChoiceRow>> EquipmentChoicesAsync() => (await context.Equipments.AsNoTracking().Where(x => x.IsActive).OrderBy(x => x.TagNumber).Select(x => new { x.EquipmentId, x.TagNumber, x.Name }).ToListAsync()).Select(x => new ReportChoiceRow(S(x.EquipmentId), x.TagNumber + " " + x.Name)).ToList();
     public async Task<List<ReportChoiceRow>> EmployeeChoicesAsync() => (await context.Employees.AsNoTracking().Where(x => x.IsActive).OrderBy(x => x.FirstName).Select(x => new { x.EmployeeId, x.FirstName, x.LastName }).ToListAsync()).Select(x => new ReportChoiceRow(S(x.EmployeeId), x.FirstName + " " + x.LastName)).ToList();
     public async Task<List<ReportChoiceRow>> ShiftChoicesAsync() => (await context.ShiftDefinitions.AsNoTracking().Where(x => x.IsActive).OrderBy(x => x.Code).Select(x => new { x.ShiftDefinitionId, x.Code, x.Name }).ToListAsync()).Select(x => new ReportChoiceRow(S(x.ShiftDefinitionId), x.Code + " " + x.Name)).ToList();
     public async Task<List<ReportChoiceRow>> WarehouseChoicesAsync() => (await context.Warehouses.AsNoTracking().Where(x => x.IsActive).OrderBy(x => x.Code).Select(x => new { x.WarehouseId, x.Code, x.Name }).ToListAsync()).Select(x => new ReportChoiceRow(S(x.WarehouseId), x.Code + " " + x.Name)).ToList();
-    public Task<List<ReportChoiceRow>> LossCategoryChoicesAsync() => Task.FromResult(ProductionRunService.LossCategories.Select(c => new ReportChoiceRow(c, c)).ToList());
 
     public async Task<List<ProductionRecipeRow>> RecipesAsync(string? search = null, string? mode = null)
     {
@@ -211,35 +209,6 @@ public sealed class ProductionOperations(IProductionOrderService orders, IProduc
             .ToListAsync())
             .Select(x => new ReportChoiceRow(S(x.FunctionalLocationId), x.Code + " - " + x.Name))
             .ToList();
-
-    public async Task<(bool Success, string? Error, int? ProductionWorkCenterId)> CreateWorkCenterAsync(
-        string code, string name, int functionalLocationId, int? equipmentId, string? description)
-    {
-        var cleanCode = (code ?? "").Trim();
-        var cleanName = (name ?? "").Trim();
-        if (string.IsNullOrEmpty(cleanCode) || string.IsNullOrEmpty(cleanName))
-            return (false, "Code and name are required.", null);
-        if (functionalLocationId <= 0)
-            return (false, "Functional location is required.", null);
-
-        var exists = await context.ProductionWorkCenters.AnyAsync(w => w.Code == cleanCode);
-        if (exists)
-            return (false, $"Work center '{cleanCode}' already exists.", null);
-
-        var entity = new PEMS.Domain.Entities.ProductionWorkCenter
-        {
-            Code = cleanCode,
-            Name = cleanName,
-            FunctionalLocationId = functionalLocationId,
-            EquipmentId = equipmentId > 0 ? equipmentId : null,
-            Description = description?.Trim(),
-            IsActive = true,
-            CreatedDate = DateTime.UtcNow
-        };
-        context.ProductionWorkCenters.Add(entity);
-        await context.SaveChangesAsync();
-        return (true, null, entity.ProductionWorkCenterId);
-    }
 
     public async Task<(bool Success, string? Error, int? ProductionRecipeId)> CreateRecipeAsync(
         string code, string name, string? productCode, string? productName, int? versionNumber,

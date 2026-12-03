@@ -1,0 +1,84 @@
+{
+  "kind": "action",
+  "key": "letter-template-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Create a letter template",
+    "fa": "ایجاد قالب نامه"
+  },
+  "description": {
+    "en": "Create a letter template",
+    "fa": "ایجاد قالب نامه"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "entity.create",
+    "parameters": {
+      "entity": "LetterTemplate",
+      "map": {
+        "name": "Name",
+        "letterType": "LetterType",
+        "subject": "Subject",
+        "body": "Body",
+        "priority": "Priority",
+        "confidentialityLevel": "ConfidentialityLevel"
+      },
+      "required": [
+        "Name",
+        "Subject",
+        "Priority",
+        "ConfidentialityLevel"
+      ],
+      "unique": [
+        {
+          "fields": [
+            "Name",
+            "LetterType"
+          ],
+          "message": {
+            "en": "A template with this name already exists for this letter type.",
+            "fa": "قالبی با همین نام برای همین نوع نامه از قبل وجود دارد."
+          }
+        }
+      ],
+      "deny": [
+        {
+          "when": "not (values.letterType == null or values.letterType == '' or values.letterType in ['Incoming', 'Outgoing', 'Internal'])",
+          "message": {
+            "en": "The letter type of the template is not valid.",
+            "fa": "نوع نامه‌ی قالب نامعتبر است."
+          }
+        },
+        {
+          "when": "not (values.priority in ['Low', 'Normal', 'High', 'Urgent'])",
+          "message": {
+            "en": "The priority of the template is not valid.",
+            "fa": "اولویت قالب نامعتبر است."
+          }
+        },
+        {
+          "when": "not (values.confidentialityLevel in ['Public', 'Internal', 'Confidential', 'Restricted', 'HighlyConfidential'])",
+          "message": {
+            "en": "The confidentiality level of the template is not valid.",
+            "fa": "سطح محرمانگی قالب نامعتبر است."
+          }
+        }
+      ],
+      "validate": {
+        "model": "LetterTemplatePage",
+        "action": "CheckTokens",
+        "args": {
+          "subject": "field:subject",
+          "body": "field:body",
+          "culture": "context:culture"
+        }
+      }
+    },
+    "success": {
+      "en": "Template saved.",
+      "fa": "قالب ذخیره شد."
+    },
+    "redirect": "/p/letter-templates"
+  }
+}

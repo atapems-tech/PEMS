@@ -13,10 +13,24 @@
   },
   "payload": {
     "kind": "grid",
-    "provider": "operation",
+    "provider": "entity",
     "parameters": {
-      "model": "LetterTemplatePage",
-      "action": "List"
+      "entity": "LetterTemplate",
+      "fields": [
+        "Name",
+        "LetterType",
+        "Subject",
+        "Priority",
+        "ConfidentialityLevel",
+        "IsActive"
+      ],
+      "search": [
+        "Name",
+        "Subject"
+      ],
+      "sort": [
+        "Name"
+      ]
     }
   }
 }

@@ -13,16 +13,32 @@
   },
   "payload": {
     "kind": "handler",
-    "handler": "operation.invoke",
+    "handler": "entity.create",
     "parameters": {
-      "model": "ProductionWorkCenter",
-      "action": "Create",
-      "args": {
-        "code": "field:code",
-        "name": "field:name",
-        "functionalLocationId": "field:functionalLocationId",
-        "equipmentId": "field:equipmentId",
-        "description": "field:description"
+      "entity": "ProductionWorkCenter",
+      "map": {
+        "code": "Code",
+        "name": "Name",
+        "functionalLocationId": "FunctionalLocationId",
+        "equipmentId": "EquipmentId",
+        "description": "Description"
+      },
+      "required": [
+        "Code",
+        "Name",
+        "FunctionalLocationId"
+      ],
+      "unique": [
+        {
+          "fields": ["Code"],
+          "message": {
+            "en": "A work center with this code already exists.",
+            "fa": "مرکز کاری با این کد از قبل وجود دارد."
+          }
+        }
+      ],
+      "defaults": {
+        "CreatedDate": "$utcnow"
       }
     },
     "success": {

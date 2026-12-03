@@ -74,10 +74,19 @@ public class LetterPhase2ViewTests
     [Fact]
     public void TemplateManagement_RequiresTheApprovePermission_AndHasNoDeleteAction()
     {
-        // SCRUM-717: the list, the load, the save and the switch are operations; the floor of every one is the Approve of the module (the shipped actions are posts with the antiforgery token of the action host)
+        // SCRUM-717: the floor of every template operation is the Approve of the module (the shipped actions are posts with the antiforgery token of the action host).
+        // SCRUM-1068: the list, the load, the save and the switch run on the generic entity handlers; the registration keeps the same floor, and the preview and the token check stay operations
         var catalog = PEMS.Web.Definitions.OperationCatalog.Scan(typeof(PEMS.Application.Common.PemsOperationAttribute).Assembly);
-        foreach (var op in new[] { "List", "One", "Preview", "Save", "SetActive" })
+        foreach (var op in new[] { "Preview", "CheckTokens" })
             Assert.Equal("Correspondence.Approve", catalog.Get("LetterTemplatePage", op)!.Permission);
+        foreach (var op in new[] { "List", "One", "Save", "SetActive" })
+            Assert.Null(catalog.Get("LetterTemplatePage", op));
+        var entity = PEMS.Web.Definitions.EntityCatalog.Default().Get("LetterTemplate")!;
+        Assert.Equal("Correspondence.Approve", entity.ReadPermission);
+        Assert.Equal("Correspondence.Approve", entity.CreatePermission);
+        Assert.Equal("Correspondence.Approve", entity.EditPermission);
+        Assert.Null(entity.DeletePermission);
+        foreach (var property in new[] { "Name", "LetterType", "Subject", "Body", "Priority", "ConfidentialityLevel", "IsActive" }) Assert.Contains(property, entity.Writable);
     }
 
 }

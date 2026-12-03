@@ -16,6 +16,8 @@ namespace PEMS.WorkflowPlatform.Services;
 /// </summary>
 public class WorkflowConditionEvaluator : IWorkflowConditionEvaluator
 {
+    private static string T(string fa, string en) => System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "fa" ? fa : en;
+
     private static readonly string[] CoreFields = { "Priority", "ProjectId", "Module", "BusinessObjectType", "BusinessObjectId", "StageName" };
     private readonly string[] Fields;
 
@@ -46,7 +48,7 @@ public class WorkflowConditionEvaluator : IWorkflowConditionEvaluator
         var errors = new List<string>();
         var groups = Parse(expression, errors);
         if (errors.Count > 0 || groups == null)
-            throw new InvalidOperationException("شرط گذار نامعتبر است: " + string.Join("; ", errors));
+            throw new InvalidOperationException(T("شرط گذار نامعتبر است: ", "The transition condition is invalid: ") + string.Join("; ", errors));
         return groups.Any(g => g.All(c => Eval(c, facts)));
     }
 
@@ -77,7 +79,7 @@ public class WorkflowConditionEvaluator : IWorkflowConditionEvaluator
             var m = Token.Match(text, pos);
             if (!m.Success)
             {
-                errors.Add($"نویسه‌ی نامعتبر در موقعیت {pos}.");
+                errors.Add(T($"نویسه‌ی نامعتبر در موقعیت {pos}.", $"Invalid character at position {pos}."));
                 return null;
             }
             pos = m.Index + m.Length;
@@ -91,48 +93,48 @@ public class WorkflowConditionEvaluator : IWorkflowConditionEvaluator
         {
             if (toks[i].Kind != "word" || !Fields.Contains(toks[i].Text, StringComparer.Ordinal))
             {
-                errors.Add($"فیلد «{toks[i].Text}» پشتیبانی نمی‌شود. فیلدهای مجاز: {string.Join(", ", Fields)}.");
+                errors.Add(T($"فیلد «{toks[i].Text}» پشتیبانی نمی‌شود. فیلدهای مجاز: {string.Join(", ", Fields)}.", $"The field «{toks[i].Text}» is not supported. Allowed fields: {string.Join(", ", Fields)}."));
                 return null;
             }
             var field = toks[i++].Text;
-            if (i >= toks.Count) { errors.Add("عملگر ناقص است."); return null; }
+            if (i >= toks.Count) { errors.Add(T("عملگر ناقص است.", "The operator is incomplete.")); return null; }
 
             if (toks[i].Kind == "word" && toks[i].Text.Equals("IN", StringComparison.OrdinalIgnoreCase))
             {
                 i++;
-                if (i >= toks.Count || toks[i].Kind != "lp") { errors.Add("پس از IN باید پرانتز باز بیاید."); return null; }
+                if (i >= toks.Count || toks[i].Kind != "lp") { errors.Add(T("پس از IN باید پرانتز باز بیاید.", "IN must be followed by an opening parenthesis.")); return null; }
                 i++;
                 var vals = new List<string>();
                 while (true)
                 {
-                    if (i >= toks.Count || !TryValue(toks[i], out var v)) { errors.Add("مقدار نامعتبر در IN."); return null; }
+                    if (i >= toks.Count || !TryValue(toks[i], out var v)) { errors.Add(T("مقدار نامعتبر در IN.", "Invalid value in IN.")); return null; }
                     vals.Add(v); i++;
                     if (i < toks.Count && toks[i].Kind == "comma") { i++; continue; }
                     break;
                 }
-                if (i >= toks.Count || toks[i].Kind != "rp") { errors.Add("پرانتز بسته‌ی IN یافت نشد."); return null; }
+                if (i >= toks.Count || toks[i].Kind != "rp") { errors.Add(T("پرانتز بسته‌ی IN یافت نشد.", "The closing parenthesis of IN was not found.")); return null; }
                 i++;
                 groups[^1].Add(new Clause(field, "in", vals));
             }
             else
             {
-                if (toks[i].Kind != "op") { errors.Add("عملگر نامعتبر؛ فقط ==, !=, >, >=, <, <=, IN."); return null; }
+                if (toks[i].Kind != "op") { errors.Add(T("عملگر نامعتبر؛ فقط ==, !=, >, >=, <, <=, IN.", "Invalid operator; only ==, !=, >, >=, <, <=, IN.")); return null; }
                 var op = toks[i++].Text;
-                if (i >= toks.Count || !TryValue(toks[i], out var v)) { errors.Add("مقدار پس از عملگر نامعتبر است."); return null; }
+                if (i >= toks.Count || !TryValue(toks[i], out var v)) { errors.Add(T("مقدار پس از عملگر نامعتبر است.", "The value after the operator is invalid.")); return null; }
                 var numeric = toks[i].Kind == "num";
                 i++;
-                if ((op is ">" or ">=" or "<" or "<=") && !numeric) { errors.Add($"عملگر {op} فقط برای مقدار عددی مجاز است."); return null; }
+                if ((op is ">" or ">=" or "<" or "<=") && !numeric) { errors.Add(T($"عملگر {op} فقط برای مقدار عددی مجاز است.", $"The operator {op} is allowed only for a numeric value.")); return null; }
                 groups[^1].Add(new Clause(field, op, new List<string> { v }));
             }
 
             if (i >= toks.Count) break;
             if (toks[i].Kind == "word" && toks[i].Text.Equals("AND", StringComparison.OrdinalIgnoreCase)) { i++; }
             else if (toks[i].Kind == "word" && toks[i].Text.Equals("OR", StringComparison.OrdinalIgnoreCase)) { i++; groups.Add(new()); }
-            else { errors.Add($"توکن غیرمنتظره «{toks[i].Text}»."); return null; }
-            if (i >= toks.Count) { errors.Add("عبارت ناقص است."); return null; }
+            else { errors.Add(T($"توکن غیرمنتظره «{toks[i].Text}».", $"Unexpected token «{toks[i].Text}».")); return null; }
+            if (i >= toks.Count) { errors.Add(T("عبارت ناقص است.", "The expression is incomplete.")); return null; }
         }
 
-        if (groups.Count == 1 && groups[0].Count == 0) { errors.Add("عبارت خالی است."); return null; }
+        if (groups.Count == 1 && groups[0].Count == 0) { errors.Add(T("عبارت خالی است.", "The expression is empty.")); return null; }
         return groups;
     }
 

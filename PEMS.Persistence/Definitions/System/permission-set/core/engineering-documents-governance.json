@@ -1,0 +1,61 @@
+{
+  "kind": "permission-set",
+  "key": "engineering-documents-governance",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "مدارک مهندسی: تفکیک وظایف",
+    "en": "Engineering documents: separation of duties"
+  },
+  "description": {
+    "fa": "از AccessControlSeeder (فاز ۵) به تعریف منتقل شد.",
+    "en": "Moved from AccessControlSeeder (phase 5) to a definition."
+  },
+  "payload": {
+    "module": "EngineeringDocuments",
+    "permissions": [
+      {
+        "name": "EngineeringDocuments.Create",
+        "title": {
+          "fa": "ایجاد مدرک مهندسی",
+          "en": "Create engineering documents"
+        },
+        "destructive": false
+      },
+      {
+        "name": "EngineeringDocuments.Approve",
+        "title": {
+          "fa": "تأیید مدرک مهندسی",
+          "en": "Approve engineering documents"
+        },
+        "destructive": true
+      },
+      {
+        "name": "EngineeringDocuments.Edit",
+        "title": {
+          "fa": "ویرایش مدرک مهندسی",
+          "en": "Edit engineering documents"
+        },
+        "destructive": false
+      }
+    ],
+    "separationOfDuties": [
+      {
+        "first": "EngineeringDocuments.Create",
+        "second": "EngineeringDocuments.Approve",
+        "description": {
+          "fa": "کاربر نمی‌تواند مدرک را خودش ایجاد و سپس همان رکورد را تایید کند.",
+          "en": "A user cannot create a document and then approve the same record."
+        }
+      },
+      {
+        "first": "EngineeringDocuments.Edit",
+        "second": "EngineeringDocuments.Approve",
+        "description": {
+          "fa": "کاربر نمی‌تواند همان مدرک را ویرایش و سپس تأیید کند.",
+          "en": "A user cannot edit a document and then approve the same document."
+        }
+      }
+    ]
+  }
+}

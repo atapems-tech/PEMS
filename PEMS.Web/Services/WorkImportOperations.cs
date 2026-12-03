@@ -29,9 +29,7 @@ public sealed class WorkImportOperations(IConditionReadingImportService readings
         return (true, null);
     }
 
-    public async Task<(bool Success, string? Error)> ReadingToggleRowAsync(int rowId, bool include) { await readings.SetRowIncludeAsync(rowId, include); return (true, null); }
     public async Task<(bool Success, string? Error)> ReadingCommitAsync(int batchId) { await readings.CommitBatchAsync(batchId); return (true, null); }
-    public async Task<(bool Success, string? Error)> ReadingDiscardAsync(int batchId) { await readings.DiscardBatchAsync(batchId); return (true, null); }
 
     // ---- maintenance history
     public async Task<List<WorkImportBatchRow>> HistoryBatchesAsync() => (await history.GetRecentBatchesAsync()).Select(Row).ToList();
@@ -49,7 +47,5 @@ public sealed class WorkImportOperations(IConditionReadingImportService readings
         return (true, null);
     }
 
-    public async Task<(bool Success, string? Error)> HistoryToggleRowAsync(int rowId, bool include) { await history.SetRowIncludeAsync(rowId, include); return (true, null); }
     public async Task<(bool Success, string? Error)> HistoryCommitAsync(int batchId) { await history.CommitBatchAsync(batchId); return (true, null); }
-    public async Task<(bool Success, string? Error)> HistoryDiscardAsync(int batchId) { await history.DiscardBatchAsync(batchId); return (true, null); }
 }

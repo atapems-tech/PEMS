@@ -169,7 +169,34 @@ internal static class EntityCatalogDefaults
             .Readable("EquipmentId", "ConditionReadingId", "InspectionRecordId", "ObservedAt", "Description", "RecommendedAction", "Condition", "FailureModeId", "FailureCauseId", "WorkRequestId", "Status", "IsActive", "CreatedDate")
             .Writable("Status"))   // only the close writes through the catalog; recording from a reading or an inspection stays on the Finding operations for now
         .Add<FailureCause>("FailureCauseId", e => e.Read("CMFinding.View").Readable("Code", "Name", "NameFa", "IsActive"))   // the cause choices of the finding forms
+        // Robust DEC B8 REL (SCRUM-1084): the condition reading import, with the permissions IWorkImportOperations checked (the row include toggle ConditionReadingImport.Create, the discard ConditionReadingImport.Delete);
+        // the lists, the upload and the commit stay on the operations (the importer name is an Employee read, SCRUM-1140; the rows are parsed from the staged workbook payload)
+        .Add<ConditionReadingImportBatch>("ConditionReadingImportBatchId", e => e.Read("ConditionReadingImport.View").Delete("ConditionReadingImport.Delete").Readable("FileName", "ImportDate", "Status"))   // the rows go with the batch (cascade)
+        .Add<ConditionReadingImportRow>("ConditionReadingImportRowId", e => e.Read("ConditionReadingImport.View").Edit("ConditionReadingImport.Create")
+            .Readable("ConditionReadingImportBatchId", "RowNumber", "IncludeInCommit", "ValidationStatus", "Status").Writable("IncludeInCommit"))
+        // Robust DEC B8 REL (SCRUM-1085): the maintenance history import, the same way (toggle MaintenanceHistoryImport.Create, discard MaintenanceHistoryImport.Delete); lists, upload and commit stay on the operations
+        .Add<MaintenanceHistoryImportBatch>("MaintenanceHistoryImportBatchId", e => e.Read("MaintenanceHistoryImport.View").Delete("MaintenanceHistoryImport.Delete").Readable("FileName", "ImportDate", "Status"))   // the rows go with the batch (cascade)
+        .Add<MaintenanceHistoryImportRow>("MaintenanceHistoryImportRowId", e => e.Read("MaintenanceHistoryImport.View").Edit("MaintenanceHistoryImport.Create")
+            .Readable("MaintenanceHistoryImportBatchId", "RowNumber", "IncludeInCommit", "ValidationStatus", "Status").Writable("IncludeInCommit"))
+        // Robust DEC B8 REL (SCRUM-1088): the QC discipline choices of the ITP and NCR forms; the Qc operations had no permission of their own (the menu rule and the signed-in user decide), so neither has this
+        .Add<QCDiscipline>("QCDisciplineId", e => e.Readable("Code", "Name", "IsActive"))
         // Robust DEC B7 MNT, shift handovers (SCRUM-1109): the carried items of a handover, read only, with the view permission of the ShiftHandoverPage operations (ShiftHandover.View);
         // the prepare command still writes them through the shift handover service
-        .Add<ShiftHandoverItem>("ShiftHandoverItemId", e => e.Read("ShiftHandover.View").Readable("ShiftHandoverId", "ItemType", "ReferenceType", "ReferenceId", "Description", "CreatedDate"));
+        .Add<ShiftHandoverItem>("ShiftHandoverItemId", e => e.Read("ShiftHandover.View").Readable("ShiftHandoverId", "ItemType", "ReferenceType", "ReferenceId", "Description", "CreatedDate"))
+        // Production work centers (SCRUM-1071, Robust DEC B2): the Production.WorkCenters / WorkCenterChoices operations checked Production.View, ProductionWorkCenter.Create checked Production.Create;
+        // IsActive keeps the entity's initial value on create, as the operation set it
+        .Add<ProductionWorkCenter>("ProductionWorkCenterId", e => e.Read("Production.View").Create("Production.Create").Edit("Production.Edit").Delete("Production.Delete")
+            .Readable("Code", "Name", "FunctionalLocationId", "EquipmentId", "Description", "IsActive", "CreatedDate").Writable("Code", "Name", "FunctionalLocationId", "EquipmentId", "Description"))
+        // Letter templates (SCRUM-1068, Robust DEC B4): managing templates needs Correspondence.Approve, as the operations had it; the token check and the sample preview stay operations
+        .Add<LetterTemplate>("LetterTemplateId", e => e.Read("Correspondence.Approve").Create("Correspondence.Approve").Edit("Correspondence.Approve")
+            .Readable("Name", "LetterType", "Subject", "Body", "Priority", "ConfidentialityLevel", "IsActive", "CreatedDate").Writable("Name", "LetterType", "Subject", "Body", "Priority", "ConfidentialityLevel", "IsActive"))
+        // B9 WHS (Robust DEC, SCRUM-1058): stock per material and warehouse, and the inventory ledger, read only with MaterialItem.View, the permission the Inventory and MaterialItem read
+        // operations check. The writes (receive, adjust, transfer, issue) stay on IMaterialStockService and IInventoryTransactionService: they post the ledger and the stock together
+        .Add<MaterialStock>("MaterialStockId", e => e.Read("MaterialItem.View")
+            .Readable("MaterialItemId", "WarehouseId", "StorageLocationId", "OnHandQuantity", "ReservedQuantity", "MinimumQuantity", "MaximumQuantity", "ReorderPoint", "ReorderQuantity", "LastUpdated", "IsActive", "CreatedDate"))
+        .Add<InventoryTransaction>("InventoryTransactionId", e => e.Read("MaterialItem.View")
+            .Readable("MaterialItemId", "WarehouseId", "StorageLocationId", "TransactionType", "Quantity", "UomId", "ReferenceType", "ReferenceId", "WorkOrderId", "StoreRequisitionLineId",
+                "MaterialReservationId", "EmployeeId", "TransactionDate", "Reason", "ProductionBatchId"))
+        // Robust DEC B7 MNT, crews (SCRUM-1107): the maintenance roles, read with Crew.View as CrewAdmin.RoleChoices checked; read only, the role master data stays where it is
+        .Add<MaintenanceRole>("MaintenanceRoleId", e => e.Read("Crew.View").Readable("Name", "DisciplineId", "Level", "IsCrewLeadRole", "IsActive", "CreatedDate"));
 }

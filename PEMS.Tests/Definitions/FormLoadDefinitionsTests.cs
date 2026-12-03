@@ -17,7 +17,6 @@ public class FormLoadDefinitionsTests
     [Theory]
     [InlineData("job-plan-edit", "JobPlan", "One")]
     [InlineData("organization-import-confirm", "OrganizationImport", "Pending")]
-    [InlineData("letter-template-edit", "LetterTemplatePage", "One")]
     public void An_edit_form_names_a_read_operation_that_exists_and_returns_its_fields(string form, string model, string action)
     {
         var load = Form(form)["load"]!.AsObject();

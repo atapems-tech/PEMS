@@ -35,7 +35,7 @@ public class UserAuthorizationSummaryServiceTests
         services.AddSingleton(ctx);
         var provider = services.BuildServiceProvider();
         await AccessControlSeeder.SeedFromLegacyAsync(provider);
-        await AccessControlSeeder.SeedPhase3PermissionsAsync(provider);
+        await ShippedPermissionSets.ApplyAsync(ctx, ShippedPermissionSets.AccessControlGrants);   // SCRUM-1150: was AccessControlSeeder phase 3
 
         var summary = new UserAuthorizationSummaryService(ctx, access);
         return (ctx, summary, access);

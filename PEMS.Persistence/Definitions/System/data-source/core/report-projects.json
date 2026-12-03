@@ -12,11 +12,13 @@
     "fa": "پروژه‌ها"
   },
   "payload": {
-    "kind": "grid",
-    "provider": "operation",
+    "kind": "provider",
+    "provider": "entity-options",
     "parameters": {
-      "model": "Report",
-      "action": "Projects"
+      "entity": "Project",
+      "value": "ProjectId",
+      "label": "ProjectName",
+      "active": "IsActive"
     }
   }
 }

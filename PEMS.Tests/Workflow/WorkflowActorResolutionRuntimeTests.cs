@@ -149,7 +149,7 @@ public class WorkflowActorResolutionRuntimeTests : WorkflowPlatformTestBase
         _hook.Fn = _ => new WorkflowActorResolutionOutcome(WorkflowActorResolutionKind.Resolved, "RESOLVED", new[] { new WorkflowActorCandidate(1, "seat") });
         var id = await StartAsync(initiator: 1);
         var ex = await Assert.ThrowsAsync<UnauthorizedAccessException>(() => _rt.ExecuteActionAsync(id, "Approve", 1, AnyRole, null, null, null));
-        Assert.Contains("تفکیک وظایف", ex.Message);
+        Assert.Matches("تفکیک وظایف|Separation of duties", ex.Message);   // SCRUM-1157: the message follows the UI culture
     }
 
     [Fact]

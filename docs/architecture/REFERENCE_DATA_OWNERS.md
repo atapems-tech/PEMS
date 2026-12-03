@@ -10,7 +10,7 @@ Owners:
 
 | Seeder | Seeds | Proposed owner | Why | Status | Confirmation |
 |---|---|---|---|---|---|
-| `AccessControlSeeder` | Role permissions, SoD policies, permission grants (RBAC baseline) | application | Grants are adjusted in the permission matrix; seed once, additive, never remove a customer change | not moved | confirmed 2026-11-25 |
+| `AccessControlSeeder` | Role permissions, SoD policies, permission grants (RBAC baseline) | application | Grants are adjusted in the permission matrix; seed once, additive, never remove a customer change | partly moved: phase 3 grants and phase 5 SoD policies to permission-set/core/*-governance.json, engineering-documents-discipline-access.json, document-client-response-access.json (1150); the legacy-table sync (SeedFromLegacyAsync) stays code | confirmed 2026-11-25 |
 | `ConditionPriorityMappingSeeder` | Condition to priority mapping (CBM) | application | The own policy of the customer; the shipped values are a starting point | not moved | confirmed 2026-11-25 |
 | `ContractWorkflowSeeder` | Contract finalization workflow, 2 stages | platform | Shipped workflow document (SCRUM-517) | slice: two stages with their own roles; needs its document and a parity test | confirmed 2026-11-25 |
 | `DepartmentSeeder` | Departments | application | The organization belongs to the customer | not moved | confirmed 2026-11-25 |
@@ -54,7 +54,7 @@ Owners:
 | `PurchaseOrderApprovalWorkflowSeeder` | Workflow: purchase-order-approval | platform | Shipped workflow document (SCRUM-517); a customised workflow keeps its version and shows the upstream diff | moved: Workflow/Shipped/purchase-order-approval.workflow.json (804) | confirmed 2026-11-25 |
 | `QCDisciplineSeeder` | QC disciplines | extensible | Industry baseline plus customer disciplines | moved: reference-data/core/qc-discipline.json (803) | confirmed 2026-11-25 |
 | `QualificationCertificationSeeder` | Qualifications and certifications | extensible | Industry baseline plus customer entries | not moved | confirmed 2026-11-25 |
-| `RoleCatalogSeeder` | Roles, role permissions, navigation visibility | extensible | Product roles ship; customers add roles and edit grants | not moved | confirmed 2026-11-25 |
+| `RoleCatalogSeeder` | Roles, role permissions, navigation visibility | extensible | Product roles ship; customers add roles and edit grants | not moved: needs a role-catalog kind, backlog 1151 | confirmed 2026-11-25 |
 | `SimopsSeeder` | SIMOPS interaction rules per permit type pair | application | Safety policy the customer sets | not moved | confirmed 2026-11-25 |
 | `SkillSeeder` | Skills | application | Example list of a blueprint; the customer owns its skills | not moved | confirmed 2026-11-25 |
 | `StandardReferenceSeeder` | Standard references (ISO, API, ...) | platform | Public standards the product ships and updates | not moved | confirmed 2026-11-25 |

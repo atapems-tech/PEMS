@@ -13,14 +13,21 @@
   },
   "payload": {
     "kind": "handler",
-    "handler": "operation.invoke",
+    "handler": "entity.update",
     "parameters": {
-      "model": "ConditionReadingImport",
-      "action": "ToggleRow",
-      "args": {
-        "rowId": "field:rowId",
-        "include": "field:include"
-      }
+      "entity": "ConditionReadingImportRow",
+      "map": {
+        "include": "IncludeInCommit"
+      },
+      "deny": [
+        {
+          "when": "values.include == 'true' and row.Status in ['UnresolvedPoint', 'ConflictPoint', 'ValidationError']",
+          "message": {
+            "en": "A row with an unresolved point, a conflicting point or a validation error cannot be included.",
+            "fa": "ردیفی که نقطه‌ی نامشخص، نقطه‌ی متعارض یا خطای اعتبارسنجی دارد، شامل نمی‌شود."
+          }
+        }
+      ]
     },
     "success": {
       "en": "The row was updated.",

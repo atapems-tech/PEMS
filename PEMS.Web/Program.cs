@@ -1200,14 +1200,6 @@ using (var scope = app.Services.CreateScope())
     // RoleAssignment) کپی می‌کند - باید بعد از دو Seed بالا اجرا شود
     await PEMS.Persistence.Seed.AccessControlSeeder.SeedFromLegacyAsync(scope.ServiceProvider);
 
-    // طبق سند RBAC-ABAC Authorization Architecture (فاز ۳): دو مجوز جدید معادل آرایه‌های
-    // Hard-Code شده‌ی UnrestrictedRoles/ClientResponseRoles که این فاز جایگزین می‌کند
-    await PEMS.Persistence.Seed.AccessControlSeeder.SeedPhase3PermissionsAsync(scope.ServiceProvider);
-
-    // طبق فاز ۵ (Governance): سیاست‌های SoD پیش‌فرض برای چند مسیر حساس ساخته می‌شوند تا
-    // خودتاییدی و Close/Approve در همان رکورد تا حداقل از سطح داده‌ای جلوگیری شود.
-    await PEMS.Persistence.Seed.AccessControlSeeder.SeedPhase5GovernanceAsync(scope.ServiceProvider);
-
     // Warehouse / Part Catalogue: داده‌های مرجع و گام‌های مسیر (Idempotent، فقط-افزودنی)
     await PEMS.Persistence.Seed.PartCatalogueSeeder.SeedAsync(scope.ServiceProvider);
     // گردش‌کار تأیید کاتالوگ قطعه روی PEMS.WorkflowPlatform + مسئولیت‌های ساختاری (بدون کارمند/Position جعلی)
