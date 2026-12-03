@@ -294,4 +294,25 @@ public sealed class DataGridTests
         Assert.Contains("pems-grid.css", layout);
         Assert.True(layout.IndexOf("pems-template.js", StringComparison.Ordinal) < layout.IndexOf("pems-grid.js", StringComparison.Ordinal));
     }
+
+    [Fact]
+    public void A_page_may_write_only_the_texts_it_changes_and_the_rest_keep_their_defaults()
+    {
+        // R4/R2 of the Typed Baseline: a texts block with one text no longer fails for the eighteen it leaves out
+        var json = "{\"empty\":{\"en\":\"No letters\",\"fa\":\"نامه‌ای نیست\"}}";
+        var texts = System.Text.Json.JsonSerializer.Deserialize<GridTexts>(json, PEMS.UI.Abstractions.PemsJson.Options)!;
+        Assert.Equal("No letters", texts.Empty.Texts["en"]);
+        Assert.Equal(GridTexts.Default.Search, texts.Search);
+        var config = Config(Render(Sample() with { Texts = texts }))["texts"]!;
+        Assert.Equal("No letters", (string?)config["empty"]); Assert.Equal("Search", (string?)config["search"]);
+    }
+
+    [Fact]
+    public void A_column_link_may_carry_another_value_of_the_row()
+    {
+        // R2 of the Typed Baseline: a column links with {raw.field} as a row action does (the title opens /p/letter-details?id={raw.letterId})
+        var js = Read("PEMS.UI", "wwwroot", "pems-grid.js");
+        Assert.Contains("actionUrl({ url: c.href.split('{value}').join(encodeURIComponent(String(v))) }, item)", js);
+        Assert.Contains("if (cellHref) {", js);
+    }
 }

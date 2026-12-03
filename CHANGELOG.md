@@ -3,6 +3,14 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-03 - SCRUM-937: partial grid texts, column links by row value, filter "All" per select
+
+### Changed
+
+- A grid's `texts` may hold only the texts a page changes; every other text keeps its English and Persian default (before, a texts block needed all eighteen).
+- A grid column `href` may use `{raw.field}`, another value of the row, as a row action does (a title that opens its letter).
+- A select of the page filters may set `allText` for its empty choice (the baseline "All projects"); without it the bar's "All" stays.
+
 ## 2026-12-03 - SCRUM-944: page engine layout, card, each, showWhen and chart inputs
 
 ### Added

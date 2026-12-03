@@ -611,26 +611,6 @@
             ]
           }
         },
-        "required": [
-          "search",
-          "columns",
-          "density",
-          "compact",
-          "comfortable",
-          "export",
-          "views",
-          "saveView",
-          "viewName",
-          "loading",
-          "empty",
-          "error",
-          "rows",
-          "selected",
-          "selectAllMatching",
-          "clearSelection",
-          "filter",
-          "delete"
-        ],
         "additionalProperties": false
       },
       "pageSize": {

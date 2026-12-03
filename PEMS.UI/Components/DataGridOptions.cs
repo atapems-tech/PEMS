@@ -18,7 +18,7 @@ public sealed record GridColumn
     public string? Pinned { get; init; }
     /// <summary>start, center or end; empty: numbers end, the rest start.</summary>
     public string? Align { get; init; }
-    /// <summary>SCRUM-835: a column with href shows its value as a link; {value} and {id} are replaced (a count that opens the filtered list).</summary>
+    /// <summary>SCRUM-835: a column with href shows its value as a link; {value} and {id} are replaced (a count that opens the filtered list), and {raw.field} by another value of the row (as in a row action; as the whole address only a path of this site).</summary>
     public string? Href { get; init; }
     /// <summary>For a column of type <c>actions</c>: the buttons of every row.</summary>
     public IReadOnlyList<GridRowAction> Actions { get; init; } = [];
@@ -82,24 +82,24 @@ public sealed record GridKey
 /// <summary>Every text of the grid is an input of the page (ADR-0008). <c>{0}</c> is replaced by a number.</summary>
 public sealed record GridTexts
 {
-    public required TranslatableText Search { get; init; }
-    public required TranslatableText Columns { get; init; }
-    public required TranslatableText Density { get; init; }
-    public required TranslatableText Compact { get; init; }
-    public required TranslatableText Comfortable { get; init; }
-    public required TranslatableText Export { get; init; }
-    public required TranslatableText Views { get; init; }
-    public required TranslatableText SaveView { get; init; }
-    public required TranslatableText ViewName { get; init; }
-    public required TranslatableText Loading { get; init; }
-    public required TranslatableText Empty { get; init; }
-    public required TranslatableText Error { get; init; }
-    public required TranslatableText Rows { get; init; }
-    public required TranslatableText Selected { get; init; }
-    public required TranslatableText SelectAllMatching { get; init; }
-    public required TranslatableText ClearSelection { get; init; }
-    public required TranslatableText Filter { get; init; }
-    public required TranslatableText Delete { get; init; }
+    public TranslatableText Search { get; init; } = TranslatableText.Of(("en", "Search"), ("fa", "جستجو"));
+    public TranslatableText Columns { get; init; } = TranslatableText.Of(("en", "Columns"), ("fa", "ستون‌ها"));
+    public TranslatableText Density { get; init; } = TranslatableText.Of(("en", "Density"), ("fa", "تراکم"));
+    public TranslatableText Compact { get; init; } = TranslatableText.Of(("en", "Compact"), ("fa", "فشرده"));
+    public TranslatableText Comfortable { get; init; } = TranslatableText.Of(("en", "Comfortable"), ("fa", "راحت"));
+    public TranslatableText Export { get; init; } = TranslatableText.Of(("en", "Export"), ("fa", "خروجی"));
+    public TranslatableText Views { get; init; } = TranslatableText.Of(("en", "Views"), ("fa", "نماها"));
+    public TranslatableText SaveView { get; init; } = TranslatableText.Of(("en", "Save view"), ("fa", "ذخیره نما"));
+    public TranslatableText ViewName { get; init; } = TranslatableText.Of(("en", "View name"), ("fa", "نام نما"));
+    public TranslatableText Loading { get; init; } = TranslatableText.Of(("en", "Loading"), ("fa", "در حال بارگذاری"));
+    public TranslatableText Empty { get; init; } = TranslatableText.Of(("en", "No rows"), ("fa", "ردیفی نیست"));
+    public TranslatableText Error { get; init; } = TranslatableText.Of(("en", "Could not load"), ("fa", "بارگذاری نشد"));
+    public TranslatableText Rows { get; init; } = TranslatableText.Of(("en", "{0} rows"), ("fa", "{0} ردیف"));
+    public TranslatableText Selected { get; init; } = TranslatableText.Of(("en", "{0} selected"), ("fa", "{0} انتخاب شد"));
+    public TranslatableText SelectAllMatching { get; init; } = TranslatableText.Of(("en", "Select all {0}"), ("fa", "انتخاب همه {0}"));
+    public TranslatableText ClearSelection { get; init; } = TranslatableText.Of(("en", "Clear"), ("fa", "پاک کردن"));
+    public TranslatableText Filter { get; init; } = TranslatableText.Of(("en", "Filter"), ("fa", "فیلتر"));
+    public TranslatableText Delete { get; init; } = TranslatableText.Of(("en", "Delete"), ("fa", "حذف"));
     /// <summary>The label of the row action menu; optional so existing definition texts remain valid.</summary>
     public TranslatableText More { get; init; } = TranslatableText.Of(("en", "More actions"), ("fa", "عملیات بیشتر"));
     /// <summary>SCRUM-889: the tooltip of the toolbar button that shows or hides a docked summary strip (the counts under a list).</summary>
@@ -121,28 +121,9 @@ public sealed record GridTexts
     /// <summary>The status of a list of more than one page: {0} first row, {1} last row, {2} all rows (the baseline "Showing 1-20 of 57 records").</summary>
     public TranslatableText Showing { get; init; } = TranslatableText.Of(("en", "Showing {0}-{1} of {2} records"), ("fa", "نمایش {0} تا {1} از {2} رکورد"));
 
-    /// <summary>The grid texts a page gets when it writes none (SCRUM-743: a stored page needs no texts block); every text has both languages, the page may still replace any of them.</summary>
-    public static GridTexts Default { get; } = new()
-    {
-        Search = TranslatableText.Of(("en", "Search"), ("fa", "جستجو")),
-        Columns = TranslatableText.Of(("en", "Columns"), ("fa", "ستون‌ها")),
-        Density = TranslatableText.Of(("en", "Density"), ("fa", "تراکم")),
-        Compact = TranslatableText.Of(("en", "Compact"), ("fa", "فشرده")),
-        Comfortable = TranslatableText.Of(("en", "Comfortable"), ("fa", "راحت")),
-        Export = TranslatableText.Of(("en", "Export"), ("fa", "خروجی")),
-        Views = TranslatableText.Of(("en", "Views"), ("fa", "نماها")),
-        SaveView = TranslatableText.Of(("en", "Save view"), ("fa", "ذخیره نما")),
-        ViewName = TranslatableText.Of(("en", "View name"), ("fa", "نام نما")),
-        Loading = TranslatableText.Of(("en", "Loading"), ("fa", "در حال بارگذاری")),
-        Empty = TranslatableText.Of(("en", "No rows"), ("fa", "ردیفی نیست")),
-        Error = TranslatableText.Of(("en", "Could not load"), ("fa", "بارگذاری نشد")),
-        Rows = TranslatableText.Of(("en", "{0} rows"), ("fa", "{0} ردیف")),
-        Selected = TranslatableText.Of(("en", "{0} selected"), ("fa", "{0} انتخاب شد")),
-        SelectAllMatching = TranslatableText.Of(("en", "Select all {0}"), ("fa", "انتخاب همه {0}")),
-        ClearSelection = TranslatableText.Of(("en", "Clear"), ("fa", "پاک کردن")),
-        Filter = TranslatableText.Of(("en", "Filter"), ("fa", "فیلتر")),
-        Delete = TranslatableText.Of(("en", "Delete"), ("fa", "حذف")),
-    };
+    /// <summary>The grid texts a page gets when it writes none (SCRUM-743: a stored page needs no texts block); every text has both languages, the page may still replace any of them.
+    /// Every text is optional (R4/R2 of the Typed Baseline): a page may write only the texts it changes.</summary>
+    public static GridTexts Default { get; } = new();
 }
 
 /// <summary>Inputs of <see cref="PemsDataGrid"/>. The endpoint answers <c>GET url?page=&amp;pageSize=&amp;sort=&amp;q=&amp;f.column=op:value</c> with <c>{ items: [...], total: n }</c> (see <c>GridQueryExtensions</c>).</summary>

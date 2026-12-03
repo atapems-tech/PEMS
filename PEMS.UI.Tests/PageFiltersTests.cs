@@ -32,4 +32,17 @@ public sealed class PageFiltersTests
         Assert.DoesNotContain("evil.example", html);
         Assert.DoesNotContain("btn-outline-secondary", html);
     }
+
+    [Fact]
+    public void A_select_may_name_its_own_all_choice_and_the_others_keep_the_bar_text()
+    {
+        // R4/R2 of the Typed Baseline: the baseline filters said "All projects", "All statuses"
+        var sample = Sample();
+        var own = sample.Fields.First(f => f.Kind == "select") with { AllText = PEMS.UI.Abstractions.TranslatableText.Of(("en", "All projects"), ("fa", "همه پروژه‌ها")) };
+        var html = Render(sample with { Fields = [own, .. sample.Fields.Where(f => f.Kind != "select")] });
+        Assert.Contains("<option value=\"\">All projects</option>", html);
+        Assert.Contains("<option value=\"\">All</option>", Render(sample));
+        var json = System.Text.Json.JsonSerializer.Deserialize<PageFilterField>("{\"name\":\"p\",\"label\":{\"en\":\"P\"},\"allText\":{\"en\":\"All P\"}}", PEMS.UI.Abstractions.PemsJson.Options)!;
+        Assert.Equal("All P", json.AllText!.Texts["en"]);
+    }
 }
