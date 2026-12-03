@@ -2,7 +2,19 @@ namespace PEMS.Application.Interfaces;
 
 public sealed record ContractRow(int ContractId, string ContractNo, string Project, string Vendor, decimal? ContractValue, string Currency, DateTime? StartDate, DateTime? EndDate, string Status, int PurchaseOrdersCount, bool RequiresInspection);
 public sealed record ContractHeadRow(int ContractId, string ContractNo, string Project, string Vendor, string ScopeOfWork, decimal? ContractValue, string Currency, DateTime? StartDate, DateTime? EndDate, string Status, int PurchaseOrdersCount, bool RequiresInspection,
-    int? TenderId, string TenderNumber, int? PackageId, string PackageNumber);
+    int? TenderId, string TenderNumber, int? PackageId, string PackageNumber)
+{
+    // SCRUM-940 (Typed Baseline): the baseline details page showed each workflow command only in its status; the record view gates its actions on these flags.
+    public bool CanSubmit => Status is "Draft" or "Rejected";
+    public bool CanDecide => Status == "UnderReview";
+    public bool CanSign => Status == "Approved";
+    public bool CanMarkEffective => Status == "Signed";
+    public bool CanComplete => Status == "Effective";
+    public bool CanTerminate => Status is not ("Completed" or "Terminated");
+    /// <summary>A variation, an NTP and a kick-off meeting belong to a signed or effective contract.</summary>
+    public bool CanExecute => Status is "Signed" or "Effective";
+    public bool HasOrigin => TenderId.HasValue;
+}
 public sealed record ContractReviewRow(int Id, string DisciplineRole, bool IsRequired, string Reviewer, string Decision, string Comment, DateTime? ReviewDate);
 public sealed record ContractRevisionRow(int Id, int RevisionNo, string ChangeType, decimal? PreviousValue, decimal? NewValue, string Reason, string RequestedBy, DateTime RequestedDate, string ApprovedBy, DateTime? ApprovedDate, string Status);
 public sealed record ContractDocumentRow(int Id, string DocumentNo, string Title, string DocumentType, string ClauseReference, string Status, DateTime CreatedDate);
