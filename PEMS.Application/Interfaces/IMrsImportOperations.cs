@@ -5,7 +5,10 @@ public sealed record MrsImportBatchRow(int MrsImportBatchId, string SourceFile, 
 
 /// <summary>One row of a batch with what the matching found.</summary>
 public sealed record MrsImportRowItem(int MrsImportRowId, string MrsNo, string ItemCode, string Supplier, string PoNo, string Description, string Uom, decimal? QtyReceived, decimal? QtyIssued, decimal? Inventory, DateTime? DateReceived,
-    string Warehouse, string MatchStatus, string MatchedMaterial, string ReviewStatus, string Error);
+    string Warehouse, string MatchStatus, string MatchedMaterial, string ReviewStatus, string Error, IReadOnlyList<MrsImportRowMetaItem>? Metadata = null);
+
+/// <summary>SCRUM-947: one real column of the Excel row as the file had it (the baseline "Show all Excel columns" table under the row).</summary>
+public sealed record MrsImportRowMetaItem(string OriginalHeader, string CanonicalField, string Value);
 
 /// <summary>The outcome of staging a file: the new batch id, so the page can open it.</summary>
 public sealed record MrsImportUploadResult(bool Success, string? Error, int? BatchId);
