@@ -77,7 +77,14 @@
             "fa": "این فیلد الزامی است."
           }
         },
-        "optionsFrom": "production-loss-categories"
+        "options": [
+          { "value": "ProcessLoss", "label": { "en": "Process loss", "fa": "افت فرایندی" } },
+          { "value": "MaterialLoss", "label": { "en": "Material loss", "fa": "افت مواد" } },
+          { "value": "Reject", "label": { "en": "Reject", "fa": "مردودی" } },
+          { "value": "Waste", "label": { "en": "Waste", "fa": "ضایعات" } },
+          { "value": "Rework", "label": { "en": "Rework", "fa": "دوباره‌کاری" } },
+          { "value": "Other", "label": { "en": "Other", "fa": "سایر" } }
+        ]
       },
       {
         "name": "notes",
