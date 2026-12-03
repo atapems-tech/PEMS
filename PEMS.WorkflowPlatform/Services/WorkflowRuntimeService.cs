@@ -7,6 +7,8 @@ namespace PEMS.WorkflowPlatform.Services;
 
 public class WorkflowRuntimeService : IWorkflowRuntime, IWorkflowInstanceControl
 {
+    private static string T(string fa, string en) => System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "fa" ? fa : en;
+
     private readonly IWorkflowDbContext _db;
     private readonly IWorkflowBindingService _bindings;
     private readonly IWorkflowConditionEvaluator _conditions;
@@ -171,7 +173,7 @@ public class WorkflowRuntimeService : IWorkflowRuntime, IWorkflowInstanceControl
 
     public async Task<bool> ReopenInstanceAsync(int workflowInstanceId, int toStageId, int? actorEmployeeId, string reason, CancellationToken ct = default)
     {
-        if (string.IsNullOrWhiteSpace(reason)) throw new InvalidOperationException("بازگشایی گردش‌کار بدون دلیل مجاز نیست.");
+        if (string.IsNullOrWhiteSpace(reason)) throw new InvalidOperationException(T("بازگشایی گردش‌کار بدون دلیل مجاز نیست.", "A workflow cannot be reopened without a reason."));
 
         var instance = await _db.WorkflowInstances.FirstOrDefaultAsync(i => i.WorkflowInstanceId == workflowInstanceId, ct);
         if (instance == null || instance.Status != "Completed") return false;
@@ -219,7 +221,7 @@ public class WorkflowRuntimeService : IWorkflowRuntime, IWorkflowInstanceControl
             if (await _db.WorkflowInstances.AnyAsync(i => i.Module == module && i.BusinessObjectType == businessObjectType
                                                           && i.BusinessObjectId == businessObjectId && i.Status == "Running"))
                 throw new InvalidOperationException(
-                    $"برای «{businessObjectType}» شماره‌ی {businessObjectId} از قبل یک گردش‌کار در حال اجرا وجود دارد.");
+                    T($"برای «{businessObjectType}» شماره‌ی {businessObjectId} از قبل یک گردش‌کار در حال اجرا وجود دارد.", $"«{businessObjectType}» number {businessObjectId} already has a running workflow."));
         }
         else
         {
@@ -229,10 +231,10 @@ public class WorkflowRuntimeService : IWorkflowRuntime, IWorkflowInstanceControl
 
             if (candidates.Count == 0)
                 throw new InvalidOperationException(
-                    $"هیچ تعریف گردش‌کار فعالی برای ماژول «{module}» و دسته‌ی «{workflowCategory}» یافت نشد.");
+                    T($"هیچ تعریف گردش‌کار فعالی برای ماژول «{module}» و دسته‌ی «{workflowCategory}» یافت نشد.", $"No active workflow definition was found for the module «{module}» and the category «{workflowCategory}»."));
             if (candidates.Count > 1)
                 throw new WorkflowBindingAmbiguousException(
-                    $"بیش از یک تعریف فعال برای ماژول «{module}» و دسته‌ی «{workflowCategory}» وجود دارد؛ یک Binding صریح تعریف کنید.");
+                    T($"بیش از یک تعریف فعال برای ماژول «{module}» و دسته‌ی «{workflowCategory}» وجود دارد؛ یک Binding صریح تعریف کنید.", $"More than one active definition exists for the module «{module}» and the category «{workflowCategory}»; define an explicit binding."));
 
             definition = candidates[0];
             var legacyVersion = await _db.WorkflowVersions
@@ -241,7 +243,7 @@ public class WorkflowRuntimeService : IWorkflowRuntime, IWorkflowInstanceControl
                 .FirstOrDefaultAsync();
 
             if (legacyVersion == null)
-                throw new InvalidOperationException($"هیچ نسخه‌ی منتشرشده‌ای برای گردش‌کار «{definition.Name}» یافت نشد.");
+                throw new InvalidOperationException(T($"هیچ نسخه‌ی منتشرشده‌ای برای گردش‌کار «{definition.Name}» یافت نشد.", $"No published version was found for the workflow «{definition.Name}»."));
             version = legacyVersion;
         }
 
@@ -253,16 +255,16 @@ public class WorkflowRuntimeService : IWorkflowRuntime, IWorkflowInstanceControl
 
         if (resolution != null
             && await _db.WorkflowTransitions.CountAsync(t => t.WorkflowVersionId == version.WorkflowVersionId && t.FromStageId == null) > 1)
-            throw new InvalidOperationException("این نسخه بیش از یک گذار شروع دارد (نقطه‌ی شروع مبهم).");
+            throw new InvalidOperationException(T("این نسخه بیش از یک گذار شروع دارد (نقطه‌ی شروع مبهم).", "This version has more than one start transition (ambiguous start)."));
 
         if (startTransition?.ToStageId == null)
-            throw new InvalidOperationException("گذار شروع (Start Transition) برای این نسخه‌ی گردش‌کار تعریف نشده است.");
+            throw new InvalidOperationException(T("گذار شروع (Start Transition) برای این نسخه‌ی گردش‌کار تعریف نشده است.", "No start transition is defined for this workflow version."));
 
         var firstStage = await _db.WorkflowStages
             .FirstOrDefaultAsync(s => s.WorkflowStageId == startTransition.ToStageId);
 
         if (firstStage == null)
-            throw new InvalidOperationException("مرحله‌ی اول گردش‌کار یافت نشد.");
+            throw new InvalidOperationException(T("مرحله‌ی اول گردش‌کار یافت نشد.", "The first stage of the workflow was not found."));
 
         var instance = new WorkflowInstance
         {
@@ -304,7 +306,7 @@ public class WorkflowRuntimeService : IWorkflowRuntime, IWorkflowInstanceControl
             var key = $"{module}|{businessObjectType}|{businessObjectId}";
             if (await _db.WorkflowInstances.AsNoTracking().AnyAsync(i => i.EntityKey == key && i.Status == "Running" && i.WorkflowBindingId != null))
                 throw new WorkflowConcurrencyConflictException(
-                    $"برای «{businessObjectType}» شماره‌ی {businessObjectId} هم‌زمان یک گردش‌کار در حال اجرا ایجاد شد.");
+                    T($"برای «{businessObjectType}» شماره‌ی {businessObjectId} هم‌زمان یک گردش‌کار در حال اجرا ایجاد شد.", $"A running workflow was created at the same time for «{businessObjectType}» number {businessObjectId}."));
             throw;
         }
 
@@ -327,19 +329,19 @@ public class WorkflowRuntimeService : IWorkflowRuntime, IWorkflowInstanceControl
             .FirstOrDefaultAsync(x => x.WorkflowInstanceId == workflowInstanceId);
 
         if (instance == null)
-            throw new InvalidOperationException("Workflow instance یافت نشد.");
+            throw new InvalidOperationException(T("Workflow instance یافت نشد.", "Workflow instance not found."));
 
         if (instance.Status != "Running")
-            throw new InvalidOperationException($"این گردش‌کار در وضعیت «{instance.Status}» است و اقدام جدید نمی‌پذیرد.");
+            throw new InvalidOperationException(T($"این گردش‌کار در وضعیت «{instance.Status}» است و اقدام جدید نمی‌پذیرد.", $"This workflow is «{instance.Status}» and accepts no new action."));
 
         if (instance.CurrentStageId == null)
-            throw new InvalidOperationException("این گردش‌کار مرحله‌ی جاری معتبری ندارد.");
+            throw new InvalidOperationException(T("این گردش‌کار مرحله‌ی جاری معتبری ندارد.", "This workflow has no valid current stage."));
 
         var currentStage = await _db.WorkflowStages
             .FirstOrDefaultAsync(s => s.WorkflowStageId == instance.CurrentStageId);
 
         if (currentStage == null)
-            throw new InvalidOperationException("مرحله‌ی جاری یافت نشد.");
+            throw new InvalidOperationException(T("مرحله‌ی جاری یافت نشد.", "The current stage was not found."));
 
         // ==============================================================================
         // پیدا کردن دقیق رکورد InstanceStage متعلق به این کاربر برای این مرحله - این همان
@@ -358,9 +360,9 @@ public class WorkflowRuntimeService : IWorkflowRuntime, IWorkflowInstanceControl
         {
             // مرحله‌ی مبتنی بر مسئولیت: مجوز اقدام فقط از Snapshot کاندیدها (نه نقش، نه داده‌ی زنده‌ی سازمان) و بدون Bypass.
             if (!actorEmployeeId.HasValue)
-                throw new UnauthorizedAccessException("برای اقدام روی این مرحله باید کارمند شناخته‌شده باشید.");
+                throw new UnauthorizedAccessException(T("برای اقدام روی این مرحله باید کارمند شناخته‌شده باشید.", "You must be a known employee to act on this stage."));
             if (actorEmployeeId == instance.InitiatedById)
-                throw new UnauthorizedAccessException("تفکیک وظایف: آغازکننده‌ی گردش‌کار نمی‌تواند روی مراحل تأیید آن اقدام کند.");
+                throw new UnauthorizedAccessException(T("تفکیک وظایف: آغازکننده‌ی گردش‌کار نمی‌تواند روی مراحل تأیید آن اقدام کند.", "Separation of duties: the workflow initiator cannot act on its approval stages."));
             myInstanceStage = pendingForStage.FirstOrDefault(x => x.Candidates.Any(c => c.IsSelected && c.EmployeeId == actorEmployeeId.Value));
         }
         else
@@ -368,27 +370,27 @@ public class WorkflowRuntimeService : IWorkflowRuntime, IWorkflowInstanceControl
 
         if (myInstanceStage == null)
             throw new UnauthorizedAccessException(
-                "شما نقش لازم برای اقدام روی مرحله‌ی جاری این گردش‌کار را ندارید، یا قبلاً اقدام کرده‌اید.");
+                T("شما نقش لازم برای اقدام روی مرحله‌ی جاری این گردش‌کار را ندارید، یا قبلاً اقدام کرده‌اید.", "You do not have the role needed to act on the current stage of this workflow, or you have already acted."));
 
         // --- Phase 1: مسیر Binding فقط اکشن‌های ثبت‌شده را می‌پذیرد؛ Legacy بدون تغییر ---
         if (instance.WorkflowBindingId != null && _registry.Find(actionType, instance.Module) == null)
-            throw new InvalidOperationException($"اکشن «{actionType}» در رجیستری اکشن‌ها ثبت نشده است.");
+            throw new InvalidOperationException(T($"اکشن «{actionType}» در رجیستری اکشن‌ها ثبت نشده است.", $"The action «{actionType}» is not registered in the action registry."));
 
         // --- Phase 1: SoD و مجوز PEMS روی گذارهایی که RequiredPermission/ForbidInitiator دارند ---
         var guardTransition = await SelectTransitionAsync(instance, currentStage.WorkflowStageId, actionType, currentStage);
         if (guardTransition != null)
         {
             if (guardTransition.ForbidInitiator && actorEmployeeId.HasValue && actorEmployeeId == instance.InitiatedById)
-                throw new UnauthorizedAccessException("تفکیک وظایف: آغازکننده‌ی گردش‌کار نمی‌تواند این اقدام را انجام دهد.");
+                throw new UnauthorizedAccessException(T("تفکیک وظایف: آغازکننده‌ی گردش‌کار نمی‌تواند این اقدام را انجام دهد.", "Separation of duties: the workflow initiator cannot take this action."));
 
             if (!string.IsNullOrWhiteSpace(guardTransition.RequiredPermission))
             {
                 if (_authHook == null)
-                    throw new UnauthorizedAccessException("این گذار مجوز می‌خواهد ولی هوک مجوز پیکربندی نشده است (Fail-closed).");
+                    throw new UnauthorizedAccessException(T("این گذار مجوز می‌خواهد ولی هوک مجوز پیکربندی نشده است (Fail-closed).", "This transition needs an authorization, but no authorization hook is configured (fail-closed)."));
                 var decision = await _authHook.AuthorizeAsync(new WorkflowAuthorizationContext(
                     instance, currentStage, guardTransition, actionType, actorEmployeeId, actorRoles));
                 if (!decision.Allowed)
-                    throw new UnauthorizedAccessException(decision.Reason ?? "مجوز اجرای این اقدام وجود ندارد.");
+                    throw new UnauthorizedAccessException(decision.Reason ?? T("مجوز اجرای این اقدام وجود ندارد.", "You are not allowed to take this action."));
             }
         }
 
@@ -427,7 +429,7 @@ public class WorkflowRuntimeService : IWorkflowRuntime, IWorkflowInstanceControl
             catch (DbUpdateConcurrencyException)
             {
                 throw new InvalidOperationException(
-                    "این آیتم هم‌زمان توسط کاربر دیگری تغییر داده شد. صفحه را دوباره بارگذاری کن و دوباره امتحان کن.");
+                    T("این آیتم هم‌زمان توسط کاربر دیگری تغییر داده شد. صفحه را دوباره بارگذاری کن و دوباره امتحان کن.", "Another user changed this item at the same time. Reload the page and try again."));
             }
             return;
         }
@@ -437,7 +439,7 @@ public class WorkflowRuntimeService : IWorkflowRuntime, IWorkflowInstanceControl
 
         if (transition == null)
             throw new InvalidOperationException(
-                $"برای مرحله‌ی «{currentStage.Name}» با نتیجه‌ی «{stageOutcome}» هیچ گذاری تعریف نشده است.");
+                T($"برای مرحله‌ی «{currentStage.Name}» با نتیجه‌ی «{stageOutcome}» هیچ گذاری تعریف نشده است.", $"No transition is defined for the stage «{currentStage.Name}» with the outcome «{stageOutcome}»."));
 
         var previousStageId = currentStage.WorkflowStageId;
 
@@ -454,7 +456,7 @@ public class WorkflowRuntimeService : IWorkflowRuntime, IWorkflowInstanceControl
                 .FirstOrDefaultAsync(s => s.WorkflowStageId == transition.ToStageId);
 
             if (nextStage == null)
-                throw new InvalidOperationException("مرحله‌ی بعدی گردش‌کار یافت نشد.");
+                throw new InvalidOperationException(T("مرحله‌ی بعدی گردش‌کار یافت نشد.", "The next workflow stage was not found."));
 
             instance.CurrentStageId = nextStage.WorkflowStageId;
 
@@ -483,7 +485,7 @@ public class WorkflowRuntimeService : IWorkflowRuntime, IWorkflowInstanceControl
         catch (DbUpdateConcurrencyException)
         {
             throw new InvalidOperationException(
-                "این آیتم هم‌زمان توسط کاربر دیگری تغییر داده شد. صفحه را دوباره بارگذاری کن و دوباره امتحان کن.");
+                T("این آیتم هم‌زمان توسط کاربر دیگری تغییر داده شد. صفحه را دوباره بارگذاری کن و دوباره امتحان کن.", "Another user changed this item at the same time. Reload the page and try again."));
         }
 
         await EmitAsync("ActionExecuted", instance, currentStage, actionType, actorEmployeeId);
@@ -513,7 +515,7 @@ public class WorkflowRuntimeService : IWorkflowRuntime, IWorkflowInstanceControl
 
             if (_actorHook == null)
                 throw new InvalidOperationException(
-                    $"مرحله‌ی «{stage.Name}» مبتنی بر مسئولیت است ولی Actor Resolver پیکربندی نشده است (Fail-closed).");
+                    T($"مرحله‌ی «{stage.Name}» مبتنی بر مسئولیت است ولی Actor Resolver پیکربندی نشده است (Fail-closed).", $"The stage «{stage.Name}» is responsibility-based, but no actor resolver is configured (fail-closed)."));
 
             var facts = await BuildFactsAsync(instance, stage);
             string? skipReason = null;
@@ -570,13 +572,13 @@ public class WorkflowRuntimeService : IWorkflowRuntime, IWorkflowInstanceControl
             }
 
             var next = await _db.WorkflowStages.FirstOrDefaultAsync(s => s.WorkflowStageId == skipTransition.ToStageId);
-            if (next == null) throw new InvalidOperationException("مرحله‌ی بعدی گردش‌کار یافت نشد.");
+            if (next == null) throw new InvalidOperationException(T("مرحله‌ی بعدی گردش‌کار یافت نشد.", "The next workflow stage was not found."));
             instance.CurrentStageId = next.WorkflowStageId;
             stage = next;
             explicitParticipants = null;
         }
 
-        throw new InvalidOperationException("حلقه‌ی Skip خودکار مراحل گردش‌کار از حد مجاز گذشت.");
+        throw new InvalidOperationException(T("حلقه‌ی Skip خودکار مراحل گردش‌کار از حد مجاز گذشت.", "The automatic stage-skip loop exceeded its limit."));
     }
 
 
