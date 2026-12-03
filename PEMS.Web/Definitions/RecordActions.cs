@@ -93,7 +93,7 @@ public abstract class RecordWriteAction(IServiceScopeFactory scopes, string key)
     protected static ActionOutcome? CheckRequired(RecordType type, JsonObject p, Dictionary<string, object?> row, bool onlyMapped)
     {
         var map = p["map"] as JsonObject ?? [];
-        var required = type.Fields.Where(f => f.Required).Select(f => f.Name).Concat(EntityJson.Names(p["required"])).Distinct(StringComparer.Ordinal);
+        var required = type.Fields.Where(f => f.Required && f.Numbering is null).Select(f => f.Name)   // a numbered field is filled by the engine at insert.Concat(EntityJson.Names(p["required"])).Distinct(StringComparer.Ordinal);
         foreach (var name in required)
         {
             if (onlyMapped && !row.ContainsKey(name)) continue;
@@ -138,6 +138,12 @@ public abstract class RecordWriteAction(IServiceScopeFactory scopes, string key)
         return null;
     }
 
+    /// <summary>SCRUM-35: works out the computed fields into <paramref name="row"/>; a refusal when one does not fit its field (a definition error, reported on the form).</summary>
+    protected static ActionOutcome? Compute(RecordType type, Dictionary<string, object?> row, string? userName)
+        => RecordComputed.Apply(type, row, userName, DateTime.Today) is { } field
+            ? ActionOutcome.Refused(Msg($"The computed value '{field}' could not be worked out.", $"مقدار محاسبه‌ای «{field}» به دست نیامد."))
+            : null;
+
     /// <summary>A row as the deny rules and the returned values see it: dates as ISO text, numbers as numbers.</summary>
     protected static IReadOnlyDictionary<string, object?> Shown(Dictionary<string, object?> row) => row.ToDictionary(r => r.Key, r => RecordValues.Shown(r.Value), StringComparer.Ordinal);
 }
@@ -162,11 +168,14 @@ public sealed class RecordCreateAction(IServiceScopeFactory scopes) : RecordWrit
             if (row.GetValueOrDefault(name) is null or "") row[name] = Fitting(RecordValues.Default(RecordFields.Of(type, name)!, v, invocation.UserName));
         foreach (var f in type.Fields.Where(f => f.Default is not null))
             if (row.GetValueOrDefault(f.Name) is null or "") row[f.Name] = Fitting(RecordValues.Default(f, f.Default, invocation.UserName));
+        if (Compute(type, row, invocation.UserName) is { } uncomputable) return uncomputable;
         if (CheckRequired(type, p, row, onlyMapped: false) is { } missing) return missing;
         if (EntityJson.Denied(p["deny"], (IReadOnlyDictionary<string, object?>?)null, invocation.Values, invocation.UserName, invocation.Roles) is { } denied) return ActionOutcome.Refused(denied);
         if (await CheckUniqueAsync(db, type, p, row, null, invocation.UserName, ct) is { } duplicate) return duplicate;
 
-        var writable = row.Where(r => r.Key != "id").ToList();
+        // SCRUM-35: a numbered field left empty gets the next number of its pattern inside the insert (one statement, update lock)
+        var numbered = type.Fields.FirstOrDefault(f => f.Numbering is not null && row.GetValueOrDefault(f.Name) is null or "");
+        var writable = row.Where(r => r.Key != "id" && r.Key != numbered?.Name).ToList();
         var parameters = new List<object?> { invocation.UserName };
         var columns = new List<string> { "[CreatedBy]" };
         var values = new List<string> { "@p0" };
@@ -176,9 +185,20 @@ public sealed class RecordCreateAction(IServiceScopeFactory scopes) : RecordWrit
             columns.Add(RecordSql.Column(type, name));
             values.Add("@p" + (parameters.Count - 1).ToString(CultureInfo.InvariantCulture));
         }
-        var sql = $"INSERT INTO {RecordSql.Quoted(type.Key)} ({string.Join(", ", columns)}) OUTPUT INSERTED.[Id] VALUES ({string.Join(", ", values)});";
-        var id = Convert.ToInt32(await RecordDb.ScalarAsync(db, sql, parameters, ct), CultureInfo.InvariantCulture);
+        var output = "INSERTED.[Id]";
+        if (numbered is not null)
+        {
+            var prefix = RecordNumbering.Prefix(numbered.Numbering!, DateTime.Now);
+            parameters.Add(prefix);
+            columns.Add(RecordSql.Column(type, numbered.Name));
+            values.Add(RecordNumbering.NextSql(type, numbered, "@p" + (parameters.Count - 1).ToString(CultureInfo.InvariantCulture), prefix.Length));
+            output += ", INSERTED." + RecordSql.Column(type, numbered.Name);
+        }
+        var sql = $"INSERT INTO {RecordSql.Quoted(type.Key)} ({string.Join(", ", columns)}) OUTPUT {output} VALUES ({string.Join(", ", values)});";
+        var inserted = (await RecordDb.RowsAsync(db, sql, parameters, numbered is null ? new[] { "id" } : new[] { "id", numbered.Name }, ct))[0];
+        var id = Convert.ToInt32(inserted["id"], CultureInfo.InvariantCulture);
         row["id"] = id;
+        if (numbered is not null) row[numbered.Name] = inserted[numbered.Name];
         var returned = Shown(row).ToDictionary(r => r.Key, r => (string?)EntityJson.Show(r.Value), StringComparer.Ordinal);
         var redirect = EntityJson.Str(p["redirect"]);
         if (redirect is not null)
@@ -200,6 +220,9 @@ public sealed class RecordUpdateAction(IServiceScopeFactory scopes) : RecordWrit
         if (CheckRequired(type, p, changes, onlyMapped: true) is { } missing) return missing;
         var merged = new Dictionary<string, object?>(current, StringComparer.Ordinal);
         foreach (var (k, v) in changes) merged[k] = v;
+        // SCRUM-35: the computed fields follow the changed values
+        if (Compute(type, merged, invocation.UserName) is { } uncomputable) return uncomputable;
+        foreach (var f in type.Fields.Where(f => f.Compute is not null)) changes[f.Name] = merged[f.Name];
         if (await CheckUniqueAsync(db, type, p, merged, id, invocation.UserName, ct) is { } duplicate) return duplicate;
         var parameters = new List<object?> { invocation.UserName, id };
         var sets = new List<string> { "[UpdatedAtUtc] = SYSUTCDATETIME()", "[UpdatedBy] = @p0" };
