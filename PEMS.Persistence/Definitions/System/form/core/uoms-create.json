@@ -12,6 +12,7 @@
     "fa": "ایجاد واحد اندازه‌گیری جدید"
   },
   "payload": {
+    "openIn": "dialog",
     "id": "uoms-create",
     "title": {
       "en": "New unit of measure",

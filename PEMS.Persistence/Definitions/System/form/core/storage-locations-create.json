@@ -12,6 +12,7 @@
     "fa": "ایجاد محل نگهداری جدید"
   },
   "payload": {
+    "openIn": "dialog",
     "id": "storage-locations-create",
     "title": {
       "en": "New storage location",

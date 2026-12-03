@@ -12,6 +12,7 @@
     "fa": "تأیید یا رد Disposition"
   },
   "payload": {
+    "openIn": "dialog",
     "id": "qc-ncr-approve",
     "title": {
       "en": "Approve or reject the NCR disposition",

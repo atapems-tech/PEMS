@@ -12,6 +12,7 @@
     "fa": "ایجاد قرارداد"
   },
   "payload": {
+    "openIn": "dialog",
     "id": "contract-create",
     "title": {
       "en": "New contract",

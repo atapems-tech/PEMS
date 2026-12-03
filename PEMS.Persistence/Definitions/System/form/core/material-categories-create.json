@@ -12,6 +12,7 @@
     "fa": "ایجاد دسته‌بندی مواد جدید"
   },
   "payload": {
+    "openIn": "dialog",
     "id": "material-categories-create",
     "title": {
       "en": "New material category",

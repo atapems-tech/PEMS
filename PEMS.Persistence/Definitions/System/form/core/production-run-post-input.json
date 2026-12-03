@@ -12,6 +12,7 @@
     "fa": "ارسال مصرف به موجودی"
   },
   "payload": {
+    "openIn": "dialog",
     "id": "production-run-post-input",
     "title": {
       "en": "Post an input to inventory",

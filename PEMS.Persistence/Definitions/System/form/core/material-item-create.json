@@ -12,6 +12,7 @@
     "fa": "ماده‌ی جدید"
   },
   "payload": {
+    "openIn": "dialog",
     "id": "material-item-create",
     "title": {
       "en": "New material",

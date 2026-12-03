@@ -12,6 +12,7 @@
     "fa": "رد بچ"
   },
   "payload": {
+    "openIn": "dialog",
     "id": "production-batch-reject",
     "title": {
       "en": "Reject the batch",

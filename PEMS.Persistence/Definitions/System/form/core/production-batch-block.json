@@ -12,6 +12,7 @@
     "fa": "توقف بچ"
   },
   "payload": {
+    "openIn": "dialog",
     "id": "production-batch-block",
     "title": {
       "en": "Block the batch",
