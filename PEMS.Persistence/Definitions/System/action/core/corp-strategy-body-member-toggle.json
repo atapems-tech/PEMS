@@ -1,0 +1,26 @@
+{
+  "kind": "action",
+  "key": "corp-strategy-body-member-toggle",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "فعال یا غیرفعال: عضو نهاد",
+    "en": "Activate or deactivate: Body member"
+  },
+  "description": {
+    "fa": "وضعیت فعال بودن را تغییر می‌دهد.",
+    "en": "Toggles a row."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.toggle",
+    "parameters": {
+      "recordType": "corp-strategy-body-member"
+    },
+    "success": {
+      "fa": "وضعیت تغییر کرد.",
+      "en": "Status changed."
+    },
+    "redirect": "/p/corp-strategy-body-member"
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "kind": "action",
+  "key": "corp-strategy-macro-goal-update",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ویرایش: هدف کلان",
+    "en": "Edit: Macro goal"
+  },
+  "description": {
+    "fa": "یک ردیف را ویرایش می‌کند (شناسه‌ی ارسالی آن را مشخص می‌کند).",
+    "en": "Updates a row (the posted id names it)."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.update",
+    "parameters": {
+      "recordType": "corp-strategy-macro-goal",
+      "map": {
+        "code": "code",
+        "perspective": "perspective",
+        "title": "title",
+        "titleFa": "titleFa",
+        "startYear": "startYear",
+        "endYear": "endYear"
+      },
+      "required": [
+        "code",
+        "perspective",
+        "title",
+        "titleFa"
+      ],
+      "unique": [
+        {
+          "fields": [
+            "code"
+          ],
+          "message": {
+            "fa": "این کد قبلاً ثبت شده است.",
+            "en": "This code already exists."
+          }
+        }
+      ]
+    },
+    "success": {
+      "fa": "ذخیره شد.",
+      "en": "Saved."
+    },
+    "redirect": "/p/corp-strategy-macro-goal"
+  }
+}

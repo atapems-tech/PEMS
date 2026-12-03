@@ -1,0 +1,41 @@
+{
+  "kind": "action",
+  "key": "corp-strategy-stakeholder-item-update",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ویرایش: مورد ذی‌نفع",
+    "en": "Edit: Stakeholder item"
+  },
+  "description": {
+    "fa": "یک ردیف را ویرایش می‌کند (شناسه‌ی ارسالی آن را مشخص می‌کند).",
+    "en": "Updates a row (the posted id names it)."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.update",
+    "parameters": {
+      "recordType": "corp-strategy-stakeholder-item",
+      "map": {
+        "stakeholderId": "stakeholderId",
+        "itemType": "itemType",
+        "text": "text",
+        "textFa": "textFa",
+        "itemOwner": "itemOwner",
+        "reviewPeriod": "reviewPeriod",
+        "mechanism": "mechanism"
+      },
+      "required": [
+        "stakeholderId",
+        "itemType",
+        "text",
+        "textFa"
+      ]
+    },
+    "success": {
+      "fa": "ذخیره شد.",
+      "en": "Saved."
+    },
+    "redirect": "/p/corp-strategy-stakeholder-item"
+  }
+}

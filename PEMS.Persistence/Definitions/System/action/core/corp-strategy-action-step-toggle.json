@@ -1,0 +1,26 @@
+{
+  "kind": "action",
+  "key": "corp-strategy-action-step-toggle",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "فعال یا غیرفعال: گام اقدام",
+    "en": "Activate or deactivate: Action step"
+  },
+  "description": {
+    "fa": "وضعیت فعال بودن را تغییر می‌دهد.",
+    "en": "Toggles a row."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.toggle",
+    "parameters": {
+      "recordType": "corp-strategy-action-step"
+    },
+    "success": {
+      "fa": "وضعیت تغییر کرد.",
+      "en": "Status changed."
+    },
+    "redirect": "/p/corp-strategy-action-step"
+  }
+}

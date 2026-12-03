@@ -1,0 +1,71 @@
+{
+  "kind": "form",
+  "key": "corp-strategy-map-link-edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ویرایش: پیوند نقشه‌ی استراتژی",
+    "en": "Edit: Strategy map link"
+  },
+  "description": {
+    "fa": "فرم ویرایش پیوند نقشه‌ی استراتژی",
+    "en": "Form to edit a strategy map link"
+  },
+  "payload": {
+    "id": "corp-strategy-map-link-edit",
+    "openIn": "dialog",
+    "title": {
+      "fa": "ویرایش: پیوند نقشه‌ی استراتژی",
+      "en": "Edit: Strategy map link"
+    },
+    "submitLabel": {
+      "fa": "ذخیره",
+      "en": "Save"
+    },
+    "actionKey": "corp-strategy-map-link-update",
+    "columns": 2,
+    "warnOnLeave": true,
+    "fields": [
+      {
+        "name": "fromObjectiveId",
+        "label": {
+          "fa": "از هدف",
+          "en": "From objective"
+        },
+        "kind": "select",
+        "optionsFrom": "corp-strategy-objective-options",
+        "required": true
+      },
+      {
+        "name": "toObjectiveId",
+        "label": {
+          "fa": "به هدف",
+          "en": "To objective"
+        },
+        "kind": "select",
+        "optionsFrom": "corp-strategy-objective-options",
+        "required": true
+      },
+      {
+        "name": "logic",
+        "label": {
+          "fa": "منطق علّی (انگلیسی)",
+          "en": "Cause-effect logic (English)"
+        },
+        "kind": "textarea",
+        "span": 2,
+        "maxLength": 2000
+      },
+      {
+        "name": "logicFa",
+        "label": {
+          "fa": "منطق علّی (فارسی)",
+          "en": "Cause-effect logic (Persian)"
+        },
+        "kind": "textarea",
+        "span": 2,
+        "maxLength": 2000
+      }
+    ]
+  }
+}

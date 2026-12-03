@@ -1,0 +1,101 @@
+{
+  "kind": "page",
+  "key": "corp-strategy-map-link-details",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "جزئیات پیوند نقشه‌ی استراتژی",
+    "en": "Strategy map link: details"
+  },
+  "description": {
+    "fa": "رکورد با جدول‌های زیرمجموعه.",
+    "en": "Record with its child tables."
+  },
+  "payload": {
+    "layout": "detail-page",
+    "route": "corp-strategy-map-link-details",
+    "regions": {
+      "content": [
+        {
+          "id": "record",
+          "component": "record-view",
+          "options": {
+            "id": "corp-strategy-map-link-record",
+            "fields": [
+              {
+                "key": "fromObjectiveName",
+                "label": {
+                  "fa": "از هدف",
+                  "en": "From objective"
+                }
+              },
+              {
+                "key": "toObjectiveName",
+                "label": {
+                  "fa": "به هدف",
+                  "en": "To objective"
+                }
+              },
+              {
+                "key": "logic",
+                "label": {
+                  "fa": "منطق علّی (انگلیسی)",
+                  "en": "Cause-effect logic (English)"
+                },
+                "wide": true
+              },
+              {
+                "key": "logicFa",
+                "label": {
+                  "fa": "منطق علّی (فارسی)",
+                  "en": "Cause-effect logic (Persian)"
+                },
+                "wide": true
+              },
+              {
+                "key": "isActive",
+                "label": {
+                  "fa": "فعال",
+                  "en": "Active"
+                },
+                "type": "bool"
+              }
+            ]
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/corp-strategy-map-link-grid",
+              "idField": "id",
+              "id": "{{params.id}}"
+            }
+          }
+        },
+        {
+          "id": "actions",
+          "component": "content-blocks",
+          "options": {
+            "id": "actions",
+            "blocks": [
+              {
+                "type": "link",
+                "href": "/f/corp-strategy-map-link-edit/{{params.id}}",
+                "text": {
+                  "fa": "ویرایش",
+                  "en": "Edit"
+                }
+              },
+              {
+                "type": "link",
+                "href": "/p/corp-strategy-map-link",
+                "text": {
+                  "fa": "بازگشت به فهرست",
+                  "en": "Back to the list"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

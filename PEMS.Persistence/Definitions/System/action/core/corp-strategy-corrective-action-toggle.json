@@ -1,0 +1,26 @@
+{
+  "kind": "action",
+  "key": "corp-strategy-corrective-action-toggle",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "فعال یا غیرفعال: اقدام اصلاحی",
+    "en": "Activate or deactivate: Corrective action"
+  },
+  "description": {
+    "fa": "وضعیت فعال بودن را تغییر می‌دهد.",
+    "en": "Toggles a row."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.toggle",
+    "parameters": {
+      "recordType": "corp-strategy-corrective-action"
+    },
+    "success": {
+      "fa": "وضعیت تغییر کرد.",
+      "en": "Status changed."
+    },
+    "redirect": "/p/corp-strategy-corrective-action"
+  }
+}

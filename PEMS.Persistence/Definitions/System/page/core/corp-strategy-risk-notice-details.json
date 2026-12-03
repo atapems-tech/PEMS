@@ -1,0 +1,174 @@
+{
+  "kind": "page",
+  "key": "corp-strategy-risk-notice-details",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "جزئیات اعلام برنامه به ریسک",
+    "en": "Programme risk notice: details"
+  },
+  "description": {
+    "fa": "رکورد با جدول‌های زیرمجموعه.",
+    "en": "Record with its child tables."
+  },
+  "payload": {
+    "layout": "detail-page",
+    "route": "corp-strategy-risk-notice-details",
+    "regions": {
+      "content": [
+        {
+          "id": "record",
+          "component": "record-view",
+          "options": {
+            "id": "corp-strategy-risk-notice-record",
+            "fields": [
+              {
+                "key": "unitStrategyName",
+                "label": {
+                  "fa": "برنامه (استراتژی واحد)",
+                  "en": "Programme (unit strategy)"
+                }
+              },
+              {
+                "key": "factor1",
+                "label": {
+                  "fa": "عامل سهم وزن کارت امتیازی",
+                  "en": "Factor: scorecard weight share"
+                },
+                "type": "number"
+              },
+              {
+                "key": "factor2",
+                "label": {
+                  "fa": "عامل بودجه",
+                  "en": "Factor: budget"
+                },
+                "type": "number"
+              },
+              {
+                "key": "factor3",
+                "label": {
+                  "fa": "عامل مدت",
+                  "en": "Factor: duration"
+                },
+                "type": "number"
+              },
+              {
+                "key": "factor4",
+                "label": {
+                  "fa": "عامل تعداد واحدهای درگیر",
+                  "en": "Factor: units involved"
+                },
+                "type": "number"
+              },
+              {
+                "key": "factor5",
+                "label": {
+                  "fa": "عامل پوشش عوامل",
+                  "en": "Factor: factor coverage"
+                },
+                "type": "number"
+              },
+              {
+                "key": "factor6",
+                "label": {
+                  "fa": "عامل وابستگی بیرونی",
+                  "en": "Factor: external dependency"
+                },
+                "type": "number"
+              },
+              {
+                "key": "factor7",
+                "label": {
+                  "fa": "عامل پیامد شکست",
+                  "en": "Factor: consequence of failure"
+                },
+                "type": "number"
+              },
+              {
+                "key": "scorecardShare",
+                "label": {
+                  "fa": "سهم وزن کارت (درصد)",
+                  "en": "Scorecard share (%)"
+                },
+                "type": "number"
+              },
+              {
+                "key": "total",
+                "label": {
+                  "fa": "جمع امتیاز",
+                  "en": "Total score"
+                },
+                "type": "number"
+              },
+              {
+                "key": "mandatory",
+                "label": {
+                  "fa": "اعلام الزامی",
+                  "en": "Mandatory notice"
+                },
+                "type": "bool"
+              },
+              {
+                "key": "watch",
+                "label": {
+                  "fa": "تحت نظر",
+                  "en": "Watch"
+                },
+                "type": "bool"
+              },
+              {
+                "key": "sentOn",
+                "label": {
+                  "fa": "تاریخ اعلام",
+                  "en": "Sent on"
+                },
+                "type": "date"
+              },
+              {
+                "key": "isActive",
+                "label": {
+                  "fa": "فعال",
+                  "en": "Active"
+                },
+                "type": "bool"
+              }
+            ]
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/corp-strategy-risk-notice-grid",
+              "idField": "id",
+              "id": "{{params.id}}"
+            }
+          }
+        },
+        {
+          "id": "actions",
+          "component": "content-blocks",
+          "options": {
+            "id": "actions",
+            "blocks": [
+              {
+                "type": "link",
+                "href": "/f/corp-strategy-risk-notice-edit/{{params.id}}",
+                "text": {
+                  "fa": "ویرایش",
+                  "en": "Edit"
+                }
+              },
+              {
+                "type": "link",
+                "href": "/p/corp-strategy-risk-notice",
+                "text": {
+                  "fa": "بازگشت به فهرست",
+                  "en": "Back to the list"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,87 @@
+{
+  "kind": "form",
+  "key": "corp-strategy-macro-goal-edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ویرایش: هدف کلان",
+    "en": "Edit: Macro goal"
+  },
+  "description": {
+    "fa": "فرم ویرایش هدف کلان",
+    "en": "Form to edit a macro goal"
+  },
+  "payload": {
+    "id": "corp-strategy-macro-goal-edit",
+    "openIn": "dialog",
+    "title": {
+      "fa": "ویرایش: هدف کلان",
+      "en": "Edit: Macro goal"
+    },
+    "submitLabel": {
+      "fa": "ذخیره",
+      "en": "Save"
+    },
+    "actionKey": "corp-strategy-macro-goal-update",
+    "columns": 2,
+    "warnOnLeave": true,
+    "fields": [
+      {
+        "name": "code",
+        "label": {
+          "fa": "کد",
+          "en": "Code"
+        },
+        "kind": "text",
+        "required": true,
+        "maxLength": 10
+      },
+      {
+        "name": "perspective",
+        "label": {
+          "fa": "منظر",
+          "en": "Perspective"
+        },
+        "kind": "select",
+        "optionsFrom": "corp-strategy-perspective-options",
+        "required": true
+      },
+      {
+        "name": "title",
+        "label": {
+          "fa": "عنوان (انگلیسی)",
+          "en": "Title (English)"
+        },
+        "kind": "text",
+        "required": true,
+        "maxLength": 400
+      },
+      {
+        "name": "titleFa",
+        "label": {
+          "fa": "عنوان (فارسی)",
+          "en": "Title (Persian)"
+        },
+        "kind": "text",
+        "required": true,
+        "maxLength": 400
+      },
+      {
+        "name": "startYear",
+        "label": {
+          "fa": "سال شروع",
+          "en": "Start year"
+        },
+        "kind": "number"
+      },
+      {
+        "name": "endYear",
+        "label": {
+          "fa": "سال پایان",
+          "en": "End year"
+        },
+        "kind": "number"
+      }
+    ]
+  }
+}
