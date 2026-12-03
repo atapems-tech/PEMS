@@ -1,0 +1,105 @@
+{
+  "kind": "record-type",
+  "key": "services-travel-cost-line",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ردیف هزینه‌ی ایاب‌وذهاب",
+    "en": "Travel cost row"
+  },
+  "description": {
+    "fa": "ردیف هزینه‌ی ایاب‌وذهاب",
+    "en": "Travel cost row"
+  },
+  "payload": {
+    "titleField": "person",
+    "fields": [
+      {
+        "name": "claimId",
+        "type": "lookup",
+        "target": "services-travel-cost-claim",
+        "required": true,
+        "title": {
+          "fa": "هزینه‌ی ایاب‌وذهاب",
+          "en": "Claim"
+        }
+      },
+      {
+        "name": "tripDate",
+        "type": "date",
+        "required": true,
+        "title": {
+          "fa": "تاریخ",
+          "en": "Date"
+        }
+      },
+      {
+        "name": "person",
+        "type": "text",
+        "maxLength": 100,
+        "required": true,
+        "title": {
+          "fa": "شخص",
+          "en": "Person"
+        }
+      },
+      {
+        "name": "origin",
+        "type": "text",
+        "maxLength": 200,
+        "required": true,
+        "title": {
+          "fa": "مبدأ",
+          "en": "Origin"
+        }
+      },
+      {
+        "name": "destination",
+        "type": "text",
+        "maxLength": 200,
+        "required": true,
+        "title": {
+          "fa": "مقصد",
+          "en": "Destination"
+        }
+      },
+      {
+        "name": "natureId",
+        "type": "lookup",
+        "target": "services-trip-nature",
+        "required": true,
+        "title": {
+          "fa": "ماهیت",
+          "en": "Nature"
+        }
+      },
+      {
+        "name": "amount",
+        "type": "decimal",
+        "precision": 18,
+        "scale": 0,
+        "required": true,
+        "min": 0,
+        "title": {
+          "fa": "مبلغ",
+          "en": "Amount"
+        }
+      },
+      {
+        "name": "notes",
+        "type": "text",
+        "maxLength": 400,
+        "title": {
+          "fa": "توضیحات",
+          "en": "Notes"
+        }
+      }
+    ],
+    "permissions": {
+      "read": "Services.View",
+      "create": "Services.Request",
+      "edit": "Services.Request",
+      "delete": "Services.Request"
+    }
+  }
+}

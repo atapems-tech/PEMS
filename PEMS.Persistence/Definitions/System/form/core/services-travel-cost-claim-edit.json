@@ -1,0 +1,69 @@
+{
+  "kind": "form",
+  "key": "services-travel-cost-claim-edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ویرایش: هزینه‌ی ایاب‌وذهاب",
+    "en": "Edit: travel cost claim"
+  },
+  "description": {
+    "fa": "ویرایش: هزینه‌ی ایاب‌وذهاب",
+    "en": "Edit: travel cost claim"
+  },
+  "payload": {
+    "id": "services-travel-cost-claim-edit",
+    "openIn": "dialog",
+    "title": {
+      "fa": "ویرایش: هزینه‌ی ایاب‌وذهاب",
+      "en": "Edit: travel cost claim"
+    },
+    "submitLabel": {
+      "fa": "ذخیره",
+      "en": "Save"
+    },
+    "actionKey": "services-travel-cost-claim-edit",
+    "columns": 2,
+    "warnOnLeave": true,
+    "fields": [
+      {
+        "name": "unit",
+        "label": {
+          "fa": "واحد",
+          "en": "Unit"
+        },
+        "kind": "text",
+        "maxLength": 100,
+        "required": true
+      },
+      {
+        "name": "travelKindId",
+        "label": {
+          "fa": "نوع سفر",
+          "en": "Travel kind"
+        },
+        "kind": "select",
+        "optionsFrom": "services-travel-kind-options",
+        "required": true
+      },
+      {
+        "name": "payee",
+        "label": {
+          "fa": "دریافت‌کننده",
+          "en": "Payee"
+        },
+        "kind": "text",
+        "maxLength": 100
+      },
+      {
+        "name": "notes",
+        "label": {
+          "fa": "توضیحات",
+          "en": "Notes"
+        },
+        "kind": "textarea",
+        "span": 2
+      }
+    ]
+  }
+}

@@ -1,0 +1,110 @@
+{
+  "kind": "form",
+  "key": "services-travel-cost-line-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "افزودن ردیف هزینه",
+    "en": "Add a travel cost row"
+  },
+  "description": {
+    "fa": "افزودن ردیف هزینه",
+    "en": "Add a travel cost row"
+  },
+  "payload": {
+    "id": "services-travel-cost-line-create",
+    "openIn": "dialog",
+    "title": {
+      "fa": "افزودن ردیف هزینه",
+      "en": "Add a travel cost row"
+    },
+    "submitLabel": {
+      "fa": "افزودن",
+      "en": "Add"
+    },
+    "actionKey": "services-travel-cost-line-create",
+    "columns": 2,
+    "warnOnLeave": true,
+    "fields": [
+      {
+        "name": "claimId",
+        "label": {
+          "fa": "هزینه‌ی ایاب‌وذهاب",
+          "en": "Claim"
+        },
+        "kind": "number",
+        "required": true,
+        "hidden": true
+      },
+      {
+        "name": "tripDate",
+        "label": {
+          "fa": "تاریخ",
+          "en": "Date"
+        },
+        "kind": "date",
+        "required": true
+      },
+      {
+        "name": "person",
+        "label": {
+          "fa": "شخص",
+          "en": "Person"
+        },
+        "kind": "text",
+        "maxLength": 100,
+        "required": true
+      },
+      {
+        "name": "origin",
+        "label": {
+          "fa": "مبدأ",
+          "en": "Origin"
+        },
+        "kind": "text",
+        "maxLength": 200,
+        "required": true
+      },
+      {
+        "name": "destination",
+        "label": {
+          "fa": "مقصد",
+          "en": "Destination"
+        },
+        "kind": "text",
+        "maxLength": 200,
+        "required": true
+      },
+      {
+        "name": "natureId",
+        "label": {
+          "fa": "ماهیت",
+          "en": "Nature"
+        },
+        "kind": "select",
+        "optionsFrom": "services-trip-nature-options",
+        "required": true
+      },
+      {
+        "name": "amount",
+        "label": {
+          "fa": "مبلغ",
+          "en": "Amount"
+        },
+        "kind": "money",
+        "min": 0,
+        "required": true
+      },
+      {
+        "name": "notes",
+        "label": {
+          "fa": "توضیحات",
+          "en": "Notes"
+        },
+        "kind": "text",
+        "maxLength": 400,
+        "span": 2
+      }
+    ]
+  }
+}

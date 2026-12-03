@@ -1,0 +1,33 @@
+{
+  "kind": "reference-data",
+  "key": "services-sample-travel-cost-claims",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "هزینه‌ی ایاب‌وذهاب نمونه (ساختگی)",
+    "en": "Sample travel cost claims (synthetic)"
+  },
+  "description": {
+    "fa": "هزینه‌ی ایاب‌وذهاب نمونه (ساختگی)",
+    "en": "Sample travel cost claims (synthetic)"
+  },
+  "payload": {
+    "list": "services-sample-travel-cost-claims",
+    "recordType": "services-travel-cost-claim",
+    "owner": "application",
+    "sample": true,
+    "rows": [
+      {
+        "key": "DEMO-TC-001",
+        "values": {
+          "number": "DEMO-TC-001",
+          "claimDate": "2030-01-08",
+          "unit": "U-01",
+          "travelKindId": "LAND",
+          "payee": "PAY-01",
+          "requester": "demo.user"
+        }
+      }
+    ]
+  }
+}

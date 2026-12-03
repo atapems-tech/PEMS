@@ -1,0 +1,46 @@
+{
+  "kind": "data-source",
+  "key": "services-travel-cost-line-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ردیف‌های هزینه‌ی ایاب‌وذهاب",
+    "en": "Travel cost rows"
+  },
+  "description": {
+    "fa": "ردیف‌های هزینه‌ی ایاب‌وذهاب",
+    "en": "Travel cost rows"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "services-travel-cost-line",
+      "fields": [
+        "claimId",
+        "tripDate",
+        "person",
+        "origin",
+        "destination",
+        "natureId",
+        "amount",
+        "notes"
+      ],
+      "search": [
+        "person",
+        "origin",
+        "destination"
+      ],
+      "sort": [
+        "tripDate"
+      ],
+      "lookups": [
+        {
+          "name": "natureName",
+          "field": "natureId",
+          "label": "title"
+        }
+      ]
+    }
+  }
+}

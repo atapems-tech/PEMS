@@ -1,0 +1,46 @@
+{
+  "kind": "action",
+  "key": "services-travel-cost-line-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "افزودن ردیف هزینه",
+    "en": "Add a travel cost row"
+  },
+  "description": {
+    "fa": "افزودن ردیف هزینه",
+    "en": "Add a travel cost row"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.create",
+    "parameters": {
+      "recordType": "services-travel-cost-line",
+      "map": {
+        "claimId": "claimId",
+        "tripDate": "tripDate",
+        "person": "person",
+        "origin": "origin",
+        "destination": "destination",
+        "natureId": "natureId",
+        "amount": "amount",
+        "notes": "notes"
+      },
+      "required": [
+        "claimId",
+        "tripDate",
+        "person",
+        "origin",
+        "destination",
+        "natureId",
+        "amount"
+      ]
+    },
+    "success": {
+      "fa": "ردیف اضافه شد.",
+      "en": "Row added."
+    },
+    "redirect": "/p/services-travel-cost-claim",
+    "redirectBack": true
+  }
+}

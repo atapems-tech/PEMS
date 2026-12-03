@@ -94,6 +94,18 @@
         },
         "page": "services-shuttle-log",
         "rule": "Perm:Services.View"
+      },
+      {
+        "key": "services-travel-cost-claim",
+        "parent": "services",
+        "kind": "link",
+        "order": 16,
+        "title": {
+          "fa": "هزینه‌ی ایاب‌وذهاب",
+          "en": "Travel cost claim"
+        },
+        "page": "services-travel-cost-claim",
+        "rule": "Perm:Services.View"
       }
     ]
   }
