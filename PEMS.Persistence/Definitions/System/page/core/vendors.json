@@ -12,30 +12,13 @@
     "fa": "فروشندگان با ریسک، قراردادها و بار VDR (تعریف صفحه)"
   },
   "payload": {
-    "layout": "detail-page",
+    "layout": "list-page",
     "route": "vendors",
     "regions": {
       "content": [
         {
-          "id": "new",
-          "component": "content-blocks",
-          "options": {
-            "id": "new",
-            "blocks": [
-              {
-                "type": "link",
-                "href": "/f/vendor-create",
-                "text": {
-                  "en": "New vendor",
-                  "fa": "فروشنده‌ی جدید"
-                }
-              }
-            ]
-          }
-        },
-        {
           "id": "vendors",
-          "component": "data-grid",
+          "component": "def:entity-list",
           "options": {
             "id": "vendors",
             "url": "/d/vendors-grid",
@@ -76,10 +59,11 @@
               {
                 "key": "riskLevel",
                 "header": {
-                  "en": "Risk",
-                  "fa": "ریسک"
+                  "en": "Risk level",
+                  "fa": "سطح ریسک"
                 },
-                "width": 100
+                "width": 100,
+                "type": "badge"
               },
               {
                 "key": "riskScore",
@@ -172,7 +156,13 @@
               }
             ],
             "pageSize": 25,
-            "height": 560
+            "height": 560,
+            "viewsKey": "vendors",
+            "newUrl": "/f/vendor-create",
+            "newLabel": {
+              "en": "New vendor",
+              "fa": "فروشنده‌ی جدید"
+            }
           }
         }
       ]

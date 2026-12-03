@@ -12,13 +12,13 @@
     "fa": "همه‌ی استعلام‌های همه‌ی MRها (تعریف صفحه)"
   },
   "payload": {
-    "layout": "detail-page",
+    "layout": "list-page",
     "route": "mr-quotations",
     "regions": {
       "content": [
         {
           "id": "mrqs",
-          "component": "data-grid",
+          "component": "def:entity-list",
           "options": {
             "id": "mrqs",
             "url": "/d/mrq-grid",
@@ -80,7 +80,8 @@
                   "en": "Status",
                   "fa": "وضعیت"
                 },
-                "width": 120
+                "width": 120,
+                "type": "badge"
               },
               {
                 "key": "technical",
@@ -130,7 +131,8 @@
               }
             ],
             "pageSize": 25,
-            "height": 560
+            "height": 560,
+            "viewsKey": "mr-quotations"
           }
         }
       ]

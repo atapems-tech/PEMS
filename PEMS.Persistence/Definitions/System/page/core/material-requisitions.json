@@ -4,15 +4,15 @@
   "appKey": "core",
   "version": 1,
   "title": {
-    "en": "MR Management",
-    "fa": "مدیریت MR"
+    "en": "Material requisitions",
+    "fa": "درخواست‌های خرید کالا (MR)"
   },
   "description": {
     "en": "Material requisitions and their quotations (page definition)",
     "fa": "درخواست‌های مواد و استعلام‌های آن‌ها (تعریف صفحه)"
   },
   "payload": {
-    "layout": "detail-page",
+    "layout": "list-page",
     "route": "material-requisitions",
     "regions": {
       "content": [
@@ -22,14 +22,6 @@
           "options": {
             "id": "go",
             "blocks": [
-              {
-                "type": "link",
-                "href": "/f/mr-create",
-                "text": {
-                  "en": "New MR",
-                  "fa": "MR جدید"
-                }
-              },
               {
                 "type": "link",
                 "href": "/p/mr-quotations",
@@ -51,7 +43,7 @@
         },
         {
           "id": "mrs",
-          "component": "data-grid",
+          "component": "def:entity-list",
           "options": {
             "id": "mrs",
             "url": "/d/mr-grid",
@@ -104,13 +96,14 @@
                   "en": "Status",
                   "fa": "وضعیت"
                 },
-                "width": 160
+                "width": 160,
+                "type": "badge"
               },
               {
                 "key": "quotations",
                 "header": {
-                  "en": "Quotations",
-                  "fa": "استعلام‌ها"
+                  "en": "MRQs",
+                  "fa": "MRQها"
                 },
                 "width": 110,
                 "type": "number"
@@ -148,7 +141,13 @@
               }
             ],
             "pageSize": 25,
-            "height": 560
+            "height": 560,
+            "viewsKey": "material-requisitions",
+            "newUrl": "/f/mr-create",
+            "newLabel": {
+              "en": "New MR",
+              "fa": "MR جدید"
+            }
           }
         }
       ]
