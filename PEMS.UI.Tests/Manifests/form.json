@@ -455,6 +455,9 @@
                 "ordered": {
                   "type": "boolean"
                 },
+                "searchable": {
+                  "type": "boolean"
+                },
                 "multiple": {
                   "type": "boolean"
                 },
@@ -847,6 +850,12 @@
             ]
           },
           "size": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "openIn": {
             "type": [
               "string",
               "null"

@@ -2,7 +2,7 @@
 //
 // Every single <select class="form-select"> with MIN_OPTIONS or more options becomes a searchable dropdown; the markup stays a
 // plain <select>, so the form posts and validates as before and the page's own "change" handlers keep working.
-//   data-pems-select           enhance whatever the size
+//   data-pems-select           enhance whatever the size (a form field with "searchable": true)
 //   data-pems-select="off"     never enhance (a page that drives the select itself)
 //   data-pems-select-source="Vendor"   large list: options come from the server search (/SearchApi?type=Vendor), with the
 //                              same permission rules; the selected option of the markup stays as the initial value
@@ -13,7 +13,7 @@
 (function () {
     'use strict';
 
-    var MIN_OPTIONS = 2;
+    var MIN_OPTIONS = 8;   // SCRUM-939 (F-01, Typed Baseline): the baseline threshold; a field with "searchable": true is enhanced whatever its size
     var PAGE_SIZE = 20;
     var body = document.body;
 
