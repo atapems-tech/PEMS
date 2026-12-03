@@ -46,6 +46,14 @@ A controller, a Razor view or page, a static script or style, a domain entity cl
 - **Administrator change**: through the definition workbench and designers (draft, impact, publish, roll back); a customised definition is never overwritten by a later ship.
 - Pull request description: `definitions:` lists the shipped files, `migration: none` for a module, `feed:` the package if any (change manifest, SCRUM-585).
 
+## 5a. Switching a module off (SCRUM-1023)
+
+- Every module can be switched off per installation; all others stay on. The setting is `Definitions__Modules__Disabled` in `env/*.env`: module keys separated by commas (for example `supply`).
+- A switched-off module is hidden by its key prefix: every definition whose key is the module key or starts with `{module}-` is "not found" for the runtime (pages, forms, actions and data sources answer 404) and is not shipped by the menu, help, reference-data, permission-set, workflow and record-type appliers. The sidebar also hides an item whose key, or whose `/p/`, `/f/`, `/a/` or `/d/` link, belongs to the module, so items synced before the switch disappear too.
+- Nothing is deleted. Remove the key and restart to switch the module on again; its definitions ship as before.
+- Limits: rows a module added to another module's list (for example indicators in the indicator bank), tables and permissions created before the switch stay in the database; they are not shown by the module's pages, because those pages are gone. A module whose data must not survive is retired by a migration, not by the switch.
+- Do not switch a module off by deleting or renaming its files: the switch is the only supported way.
+
 ## 6. Guardrails (SCRUM-998)
 
 - `python tools/module-guard/guard.py --base origin/main` runs on every pull request (`.github/workflows/module-guard.yml`): it fails on a new module-code file (section 3), asks for `engine-change: SCRUM-n` when engine or library code is added, and checks every definition (envelope, path = `kind/appKey/key.json`, known kind, both `fa` and `en` in every translatable text and the bilingual rule of section 7a, no script, inline style or external address). Run it locally before you push; `--self-test` checks the guard itself.

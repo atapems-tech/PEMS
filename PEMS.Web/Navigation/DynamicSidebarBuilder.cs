@@ -42,14 +42,17 @@ public class DynamicSidebarBuilder
     private readonly IRoleModuleActionService _roleActions;
     private readonly IReplenishmentAvailability _replenishment;
     private readonly PEMS.Application.Definitions.HydrationCache? _cache;
+    private readonly PEMS.Application.Definitions.ModuleSwitch? _modules;
 
     /// <summary>SCRUM-575: how long the visible items of a permission set are shared; a change of the menu clears them at once, a change of a role or an administrator override shows within this delay.</summary>
     public const int MenuCacheSeconds = 60;
 
     public DynamicSidebarBuilder(INavigationMenuService menu, NavigationVisibilityResolver visibility, IPermissionService permissions,
-        IRoleModuleActionService roleActions, IReplenishmentAvailability replenishment, PEMS.Application.Definitions.HydrationCache? cache = null)
+        IRoleModuleActionService roleActions, IReplenishmentAvailability replenishment, PEMS.Application.Definitions.HydrationCache? cache = null,
+        PEMS.Application.Definitions.ModuleSwitch? modules = null)
     {
         _cache = cache;
+        _modules = modules;
         _menu = menu;
         _visibility = visibility;
         _permissions = permissions;
@@ -75,6 +78,8 @@ public class DynamicSidebarBuilder
             foreach (var item in byParent[parentKey])
             {
                 if (!visible.Contains(item.Key)) continue;
+                // SCRUM-1023: an item of a switched-off module (by its key, or by a link to one of its definitions) is not shown, even when it was synced before the module was switched off
+                if (_modules is { Any: true } && (_modules.IsDisabled(item.Key) || (item.Kind == NavigationMenuItemKinds.Link && _modules.IsDisabledPath(href(item))))) continue;
 
                 var badge = NavigationBadges.Find(item.BadgeKey);
                 var node = new SidebarNode
