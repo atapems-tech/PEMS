@@ -2,7 +2,7 @@ namespace PEMS.Application.Interfaces;
 
 /// <summary>
 /// The write commands of AssetController, FunctionalLocationController and EquipmentClassificationController as operations (SCRUM-670, 691, 700): the same services, the same permissions the controllers
-/// checked (now the operation permission), the current user as the actor. Reads and details stay with their pages.
+/// checked (now the operation permission), the current user as the actor. Reads and details stay with their pages; the asset active switch is the entity.toggle definition (SCRUM-1170).
 /// </summary>
 public interface IAssetRegisterOperations
 {
@@ -19,9 +19,6 @@ public interface IAssetRegisterOperations
     [PEMS.Application.Common.PemsOperation("Asset", "Edit")]
     Task<(bool Success, string? Error)> EditAssetAsync(int assetId, string assetNumber, string status, string? functionalLocation = null, string? maintenanceClass = null,
         DateTime? commissioningDate = null, string? description = null, int? functionalLocationId = null);
-
-    [PEMS.Application.Common.PemsOperation("Asset", "ToggleActive")]
-    Task<(bool Success, string? Error)> ToggleAssetAsync(int id);
 
     [PEMS.Application.Common.PemsOperation("EquipmentClassification", "Accept", "MaintenanceMasterData.Edit")]
     Task<(bool Success, string? Error)> AcceptSuggestionAsync(int id, string? comment = null);

@@ -13,13 +13,10 @@
   },
   "payload": {
     "kind": "handler",
-    "handler": "operation.invoke",
+    "handler": "entity.toggle",
     "parameters": {
-      "model": "Asset",
-      "action": "ToggleActive",
-      "args": {
-        "id": "field:id"
-      }
+      "entity": "Asset",
+      "property": "IsActive"
     },
     "success": {
       "en": "Asset status updated",

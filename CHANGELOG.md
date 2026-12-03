@@ -3,6 +3,11 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-04 - SCRUM-1170: Robust DEC B6, the asset active switch on entity.toggle (hamid)
+
+### Changed
+
+- SCRUM-1170 (Robust DEC B6, unit asset): the active switch of the asset list uses the generic `entity.toggle` on Asset `IsActive` instead of `Asset.ToggleActive`. Access is unchanged: neither the operation nor the entity checks a permission. `ModifiedBy` is still stamped by the context. `ToggleAssetAsync` is removed from `IAssetRegisterOperations`. The asset list, head, its related lists and the location options stay on operations.
 ## 2026-12-04 - SCRUM-1063: Robust DEC B9, material requisition project choices on the generic entity-options provider (hamid)
 
 ### Changed
