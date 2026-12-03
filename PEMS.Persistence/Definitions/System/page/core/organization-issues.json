@@ -14,43 +14,455 @@
   "payload": {
     "layout": "list-page",
     "route": "organization-issues",
-    "template": "entity-list",
-    "args": {
-      "id": "organization-issues",
-      "url": "/d/organization-issues-rows",
-      "idField": "code",
-      "columns": [
+    "regions": {
+      "content": [
         {
-          "key": "severity",
-          "header": {
-            "en": "Severity",
-            "fa": "شدت"
-          },
-          "width": 90
+          "id": "links",
+          "component": "content-blocks",
+          "options": {
+            "id": "organization-issues-links",
+            "blocks": [
+              {
+                "type": "link",
+                "href": "/p/organization-positions",
+                "text": {
+                  "en": "Organization Structure",
+                  "fa": "ساختار سازمانی"
+                }
+              },
+              {
+                "type": "link",
+                "href": "/p/organization-chart",
+                "text": {
+                  "en": "Organization Chart",
+                  "fa": "نمودار سازمانی"
+                }
+              },
+              {
+                "type": "link",
+                "href": "/p/organization-import",
+                "text": {
+                  "en": "Organization Import",
+                  "fa": "ورود ساختار سازمانی"
+                }
+              }
+            ]
+          }
         },
         {
-          "key": "code",
-          "header": {
-            "en": "Code",
-            "fa": "کد"
-          },
-          "width": 240
+          "id": "intro",
+          "component": "content-blocks",
+          "options": {
+            "id": "organization-issues-intro",
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "Structural problems that prevent the Direct Manager from being resolved, and requests currently waiting for the structure to be completed. P1 blocks resolution, P2 is a warning, P3 is informational.",
+                  "fa": "مشکلات ساختاری که تعیین مدیر مستقیم را ناممکن می‌کنند و درخواست‌هایی که منتظر تکمیل ساختارند. P1 مانع تعیین است، P2 هشدار و P3 اطلاعاتی است."
+                }
+              }
+            ]
+          }
         },
         {
-          "key": "subject",
-          "header": {
-            "en": "Subject",
-            "fa": "موضوع"
-          },
-          "width": 240
+          "id": "h-readiness",
+          "component": "content-blocks",
+          "options": {
+            "id": "h-readiness",
+            "blocks": [
+              {
+                "type": "heading",
+                "level": 6,
+                "text": {
+                  "en": "Master data readiness",
+                  "fa": "آمادگی داده‌های پایه"
+                }
+              }
+            ]
+          }
         },
         {
-          "key": "message",
-          "header": {
-            "en": "Message",
-            "fa": "پیام"
+          "id": "k-active-positions",
+          "component": "kpi-tile",
+          "options": {
+            "label": {
+              "en": "Active positions",
+              "fa": "سمت‌های فعال"
+            }
           },
-          "width": 480
+          "bindings": {
+            "record": {
+              "source": "/d/organization-readiness-rows",
+              "map": {
+                "value": "activePositions"
+              },
+              "first": true
+            }
+          }
+        },
+        {
+          "id": "k-with-parent",
+          "component": "kpi-tile",
+          "options": {
+            "label": {
+              "en": "Positions with a parent position",
+              "fa": "سمت‌های دارای سمت مافوق"
+            }
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/organization-readiness-rows",
+              "map": {
+                "value": "positionsWithParent"
+              },
+              "first": true
+            }
+          }
+        },
+        {
+          "id": "k-roots",
+          "component": "kpi-tile",
+          "options": {
+            "label": {
+              "en": "Root positions (no parent)",
+              "fa": "سمت‌های ریشه (بدون مافوق)"
+            }
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/organization-readiness-rows",
+              "map": {
+                "value": "rootPositions"
+              },
+              "first": true
+            }
+          }
+        },
+        {
+          "id": "k-vacant",
+          "component": "kpi-tile",
+          "options": {
+            "label": {
+              "en": "Vacant active positions",
+              "fa": "سمت‌های فعال بدون دارنده"
+            },
+            "icon": "bi-person-dash",
+            "tone": "warning"
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/organization-readiness-rows",
+              "map": {
+                "value": "vacantPositions"
+              },
+              "first": true
+            }
+          }
+        },
+        {
+          "id": "k-no-dept",
+          "component": "kpi-tile",
+          "options": {
+            "label": {
+              "en": "Active positions without department",
+              "fa": "سمت‌های فعال بدون دپارتمان"
+            },
+            "icon": "bi-building-x",
+            "tone": "warning"
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/organization-readiness-rows",
+              "map": {
+                "value": "activePositionsWithoutDepartment"
+              },
+              "first": true
+            }
+          }
+        },
+        {
+          "id": "k-employees",
+          "component": "kpi-tile",
+          "options": {
+            "label": {
+              "en": "Active employees",
+              "fa": "کارمندان فعال"
+            }
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/organization-readiness-rows",
+              "map": {
+                "value": "activeEmployees"
+              },
+              "first": true
+            }
+          }
+        },
+        {
+          "id": "k-with-primary",
+          "component": "kpi-tile",
+          "options": {
+            "label": {
+              "en": "Active employees with an effective primary position",
+              "fa": "کارمندان فعال دارای سمت اصلی مؤثر"
+            }
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/organization-readiness-rows",
+              "map": {
+                "value": "activeEmployeesWithPrimaryPosition"
+              },
+              "first": true
+            }
+          }
+        },
+        {
+          "id": "k-no-code",
+          "component": "kpi-tile",
+          "options": {
+            "label": {
+              "en": "Active employees without a personnel code",
+              "fa": "کارمندان فعال بدون کد پرسنلی"
+            },
+            "icon": "bi-person-x",
+            "tone": "warning"
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/organization-readiness-rows",
+              "map": {
+                "value": "activeEmployeesWithoutPersonnelCode"
+              },
+              "first": true
+            }
+          }
+        },
+        {
+          "id": "k-users-no-primary",
+          "component": "kpi-tile",
+          "options": {
+            "label": {
+              "en": "Active users without an effective primary position",
+              "fa": "کاربران فعال بدون سمت اصلی مؤثر"
+            },
+            "icon": "bi-person-x",
+            "tone": "warning"
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/organization-readiness-rows",
+              "map": {
+                "value": "activeUsersWithoutPrimaryPosition"
+              },
+              "first": true
+            }
+          }
+        },
+        {
+          "id": "issues",
+          "component": "def:entity-list",
+          "options": {
+            "id": "organization-issues",
+            "url": "/d/organization-issues-rows",
+            "idField": "code",
+            "columns": [
+              {
+                "key": "severity",
+                "header": {
+                  "en": "Severity",
+                  "fa": "شدت"
+                },
+                "width": 90
+              },
+              {
+                "key": "code",
+                "header": {
+                  "en": "Code",
+                  "fa": "کد"
+                },
+                "width": 240
+              },
+              {
+                "key": "subject",
+                "header": {
+                  "en": "Subject",
+                  "fa": "موضوع"
+                },
+                "width": 240
+              },
+              {
+                "key": "message",
+                "header": {
+                  "en": "Message",
+                  "fa": "پیام"
+                },
+                "width": 480
+              }
+            ]
+          }
+        },
+        {
+          "id": "blocked",
+          "component": "def:related-table",
+          "options": {
+            "id": "blocked",
+            "title": {
+              "en": "Requests waiting for organization resolution",
+              "fa": "درخواست‌های منتظر تعیین ساختار سازمانی"
+            },
+            "url": "/d/organization-blocked-rows",
+            "idField": "requestId",
+            "columns": [
+              {
+                "key": "module",
+                "header": {
+                  "en": "Module",
+                  "fa": "ماژول"
+                },
+                "width": 140
+              },
+              {
+                "key": "requestNumber",
+                "header": {
+                  "en": "Request",
+                  "fa": "درخواست"
+                },
+                "width": 160
+              },
+              {
+                "key": "requesterName",
+                "header": {
+                  "en": "Requester",
+                  "fa": "درخواست‌دهنده"
+                },
+                "width": 220
+              },
+              {
+                "key": "reason",
+                "header": {
+                  "en": "Reason",
+                  "fa": "دلیل"
+                },
+                "width": 360
+              },
+              {
+                "key": "submittedDate",
+                "header": {
+                  "en": "Submitted",
+                  "fa": "ارسال"
+                },
+                "width": 150,
+                "type": "datetime"
+              }
+            ]
+          }
+        },
+        {
+          "id": "consistency",
+          "component": "def:related-table",
+          "options": {
+            "id": "consistency",
+            "title": {
+              "en": "Employee / Position consistency",
+              "fa": "سازگاری کارمند و سمت"
+            },
+            "url": "/d/organization-department-consistency-rows",
+            "idField": "employeeId",
+            "columns": [
+              {
+                "key": "employeeName",
+                "header": {
+                  "en": "Employee",
+                  "fa": "کارمند"
+                },
+                "width": 220
+              },
+              {
+                "key": "employeeDepartment",
+                "header": {
+                  "en": "Employee department",
+                  "fa": "دپارتمان کارمند"
+                },
+                "width": 200
+              },
+              {
+                "key": "primaryPositionTitle",
+                "header": {
+                  "en": "Primary position",
+                  "fa": "سمت اصلی"
+                },
+                "width": 220
+              },
+              {
+                "key": "positionDepartment",
+                "header": {
+                  "en": "Position department",
+                  "fa": "دپارتمان سمت"
+                },
+                "width": 200
+              },
+              {
+                "key": "status",
+                "header": {
+                  "en": "Status",
+                  "fa": "وضعیت"
+                },
+                "width": 140
+              }
+            ]
+          }
+        },
+        {
+          "id": "legacy",
+          "component": "def:related-table",
+          "options": {
+            "id": "legacy",
+            "title": {
+              "en": "Legacy Employee.PositionId vs active primary assignment",
+              "fa": "Employee.PositionId قدیمی در برابر انتصاب اصلی فعال"
+            },
+            "url": "/d/organization-legacy-positions-rows",
+            "idField": "employeeId",
+            "columns": [
+              {
+                "key": "employeeName",
+                "header": {
+                  "en": "Employee",
+                  "fa": "کارمند"
+                },
+                "width": 240
+              },
+              {
+                "key": "legacyPositionId",
+                "header": {
+                  "en": "Legacy position",
+                  "fa": "سمت قدیمی"
+                },
+                "width": 140,
+                "type": "number"
+              },
+              {
+                "key": "primaryPositionId",
+                "header": {
+                  "en": "Primary position",
+                  "fa": "سمت اصلی"
+                },
+                "width": 140,
+                "type": "number"
+              },
+              {
+                "key": "status",
+                "header": {
+                  "en": "Status",
+                  "fa": "وضعیت"
+                },
+                "width": 160
+              }
+            ]
+          }
         }
       ]
     }
