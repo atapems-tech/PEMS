@@ -3,6 +3,12 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-03 - SCRUM-1036: the org chart test follows the d3 rebuild (hamid)
+
+### Fixed
+
+- `OrgChartTests` expects the chained `.exportImg({ full: true })` and `.exportSvg()` of the d3 org chart.
+
 ## 2026-12-03 - SCRUM-1035: the layered diagram passes the literal-text gate (hamid)
 
 ### Fixed

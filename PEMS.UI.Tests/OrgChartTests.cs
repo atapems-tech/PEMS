@@ -103,8 +103,8 @@ public sealed class OrgChartTests
         Assert.Contains("while (p && index[p] && !seen[p])", js); // a cycle is anchored at the virtual root
         Assert.Contains(".layout(presentation.layout || \"top\")", js);
         Assert.Contains(".connections((presentation.connections || [])", js);
-        Assert.Contains("chart.exportImg", js);
-        Assert.Contains("chart.exportSvg", js);
+        Assert.Contains(".exportImg({ full: true })", js);   // SCRUM-1036: the image name is chained first
+        Assert.Contains(".exportSvg()", js);
     }
 
     private static string Root([System.Runtime.CompilerServices.CallerFilePath] string here = "") => Path.GetFullPath(Path.Combine(Path.GetDirectoryName(here)!, ".."));
