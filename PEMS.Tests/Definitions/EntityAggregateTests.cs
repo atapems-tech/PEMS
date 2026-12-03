@@ -66,6 +66,72 @@ public sealed class EntityAggregateTests
         Assert.Equal(["b", "a", "c"], byValueThenName.Cast<Dictionary<string, object?>>().Select(r => (string?)r["g"]));
     }
 
+    // SCRUM-1104 ------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+    [Fact]
+    public void Without_a_group_the_answer_is_one_row_of_totals_also_when_no_row_matches()
+    {
+        var totals = EntityAggregateProvider.Totals(Rows, Measures);
+        Assert.Equal(6, totals["orders"]);
+        Assert.Equal(26m, totals["hours"]);
+        Assert.False(totals.ContainsKey("status"));
+        var none = EntityAggregateProvider.Totals([], Measures);
+        Assert.Equal(0, none["orders"]);
+        Assert.Null(none["hours"]);
+        var (items, total) = EntityAggregateProvider.Shape([totals], new GridRequest(1, 10, [], [], null));
+        Assert.Equal((1, 1), (items.Count, total));
+    }
+
+    [Fact]
+    public void A_filtered_measure_counts_and_sums_only_the_rows_whose_filter_column_is_true()
+    {
+        // rows: group, value, filter of measure "big" (value over 4)
+        object?[][] rows = [["Open", 10m, true], ["Open", 5m, true], ["Open", 2m, false], ["Closed", 1m, false]];
+        AggregateMeasure[] measures = [new("all", "count", null), new("big", "count", null, 2), new("bigHours", "sum", 1, 2)];
+        var open = EntityAggregateProvider.Aggregate(rows, "status", measures).Single(r => (string?)r["status"] == "Open");
+        Assert.Equal((3, 2, 15m), ((int)open["all"]!, (int)open["big"]!, (decimal)open["bigHours"]!));
+        var closed = EntityAggregateProvider.Aggregate(rows, "status", measures).Single(r => (string?)r["status"] == "Closed");
+        Assert.Equal(0, closed["big"]);
+        Assert.Null(closed["bigHours"]);
+        Assert.Equal(2, EntityAggregateProvider.Totals(rows, measures)["big"]);
+    }
+
+    [Fact]
+    public void A_month_bucket_groups_by_month_and_a_window_keeps_every_month_up_to_now_oldest_first()
+    {
+        object?[][] rows = [[new DateTime(2026, 10, 3), 1m], [new DateTime(2026, 10, 28), 2m], [new DateTime(2026, 12, 1), 4m], [new DateTime(2025, 1, 5), 8m], [null, 16m]];
+        AggregateMeasure[] measures = [new("count", "count", null), new("total", "sum", 1)];
+        var window = EntityAggregateProvider.Months(rows, "month", measures, 3, new DateTime(2026, 12, 15));
+        Assert.Equal(["2026-10", "2026-11", "2026-12"], window.Select(r => (string?)r["month"]));
+        Assert.Equal([2, 0, 1], window.Select(r => (int)r["count"]!));
+        Assert.Equal([3m, null, 4m], window.Select(r => (decimal?)r["total"]));
+        // without a window: the months that have rows, oldest first; a row without a date is left out
+        var all = EntityAggregateProvider.Months(rows, "month", measures, null, new DateTime(2026, 12, 15));
+        Assert.Equal(["2025-01", "2026-10", "2026-12"], all.Select(r => (string?)r["month"]));
+        // a window that crosses a year
+        Assert.Equal(["2025-12", "2026-01"], EntityAggregateProvider.Months([], "m", measures, 2, new DateTime(2026, 1, 31)).Select(r => (string?)r["m"]));
+    }
+
+    [Fact]
+    public void The_new_inputs_are_optional_and_checked_when_given()
+    {
+        var catalog = new EntityCatalog().Add<PEMS.Domain.Entities.Project>("ProjectId", e => e.Readable("ProjectName", "Status", "IsActive", "CreatedDate"));
+        var provider = new EntityAggregateProvider(null!, catalog);
+        string[] Codes(string json) => provider.ValidateParameters(System.Text.Json.Nodes.JsonNode.Parse(json) as System.Text.Json.Nodes.JsonObject).Select(e => e.Pointer + " " + e.Code).ToArray();
+        // what was valid stays valid; no groupBy is now a totals row
+        Assert.Empty(Codes("""{ "entity": "Project", "groupBy": "Status", "measures": [ { "name": "n", "fn": "count" } ], "where": { "IsActive": true } }"""));
+        Assert.Empty(Codes("""{ "entity": "Project", "measures": [ { "name": "n", "fn": "count" }, { "name": "open", "fn": "count", "where": { "Status": { "in": ["Open", "Planning"] } } } ] }"""));
+        Assert.Empty(Codes("""{ "entity": "Project", "groupBy": "CreatedDate", "bucket": "month", "months": 12, "measures": [ { "name": "n", "fn": "count" } ], "where": { "Status": { "notIn": ["Closed"] } } }"""));
+        Assert.Equal(["/bucket wrong-type"], Codes("""{ "entity": "Project", "groupBy": "Status", "bucket": "month", "measures": [ { "name": "n", "fn": "count" } ] }"""));
+        Assert.Equal(["/bucket wrong-type"], Codes("""{ "entity": "Project", "groupBy": "CreatedDate", "bucket": "week", "measures": [ { "name": "n", "fn": "count" } ] }"""));
+        Assert.Equal(["/months range"], Codes("""{ "entity": "Project", "groupBy": "CreatedDate", "months": 12, "measures": [ { "name": "n", "fn": "count" } ] }"""));
+        Assert.Equal(["/months range"], Codes("""{ "entity": "Project", "groupBy": "CreatedDate", "bucket": "month", "months": 0, "measures": [ { "name": "n", "fn": "count" } ] }"""));
+        Assert.Equal(["/measures/0/where wrong-type"], Codes("""{ "entity": "Project", "measures": [ { "name": "n", "fn": "count", "where": { } } ] }"""));
+        Assert.Equal(["/measures/0/where/ClientName not-readable"], Codes("""{ "entity": "Project", "measures": [ { "name": "n", "fn": "count", "where": { "ClientName": "A" } } ] }"""));
+        Assert.Equal(["/where/Status/gte wrong-type"], Codes("""{ "entity": "Project", "measures": [ { "name": "n", "fn": "count" } ], "where": { "Status": { "gte": "A" } } }"""));
+        Assert.Equal(["/groupBy not-readable"], Codes("""{ "entity": "Project", "groupBy": "ClientName", "measures": [ { "name": "n", "fn": "count" } ] }"""));
+    }
+
     [Fact]
     public void Numbers_sort_as_numbers_so_ten_comes_after_nine()
     {
