@@ -35,7 +35,8 @@
                   "en": "Source number",
                   "fa": "شماره منبع"
                 },
-                "mono": true
+                "mono": true,
+                "hrefTemplate": "{{sourceHref}}"
               },
               {
                 "key": "item",
@@ -72,7 +73,8 @@
                 "label": {
                   "en": "Status",
                   "fa": "وضعیت"
-                }
+                },
+                "type": "badge"
               },
               {
                 "key": "raisedAt",
@@ -80,7 +82,7 @@
                   "en": "Raised",
                   "fa": "ثبت"
                 },
-                "type": "date"
+                "type": "datetime"
               },
               {
                 "key": "raisedBy",
@@ -94,13 +96,14 @@
                 "label": {
                   "en": "Requisition",
                   "fa": "MR"
-                }
+                },
+                "hrefTemplate": "/p/mr-details?id={{materialRequisitionId}}"
               },
               {
                 "key": "inCatalogue",
                 "label": {
-                  "en": "In the material catalogue",
-                  "fa": "در فهرست مواد"
+                  "en": "Catalogued",
+                  "fa": "ثبت در کاتالوگ"
                 },
                 "type": "bool"
               },
@@ -110,7 +113,7 @@
                   "en": "Decided",
                   "fa": "تصمیم"
                 },
-                "type": "date"
+                "type": "datetime"
               },
               {
                 "key": "decidedBy",
@@ -127,7 +130,66 @@
                 },
                 "wide": true
               }
-            ]
+            ],
+            "hero": {
+              "titleKey": "item",
+              "subtitleKey": "source",
+              "metaTemplate": "#{{procurementDemandId}} · {{sourceNumber}} · {{raisedBy}}",
+              "badges": [
+                {
+                  "key": "status",
+                  "tone": "success",
+                  "tones": {
+                    "Open": "warning",
+                    "Dismissed": "neutral"
+                  }
+                }
+              ],
+              "actions": [
+                {
+                  "label": {
+                    "en": "Accept into procurement",
+                    "fa": "پذیرش در تدارکات"
+                  },
+                  "href": "/f/pre-procurement-accept?id={{procurementDemandId}}",
+                  "icon": "bi-check2",
+                  "primary": true,
+                  "modal": true,
+                  "when": "canAccept"
+                },
+                {
+                  "label": {
+                    "en": "New MR",
+                    "fa": "MR جدید"
+                  },
+                  "href": "/f/pre-procurement-convert-new?id={{procurementDemandId}}",
+                  "icon": "bi-file-earmark-plus",
+                  "primary": true,
+                  "modal": true,
+                  "when": "canConvert"
+                },
+                {
+                  "label": {
+                    "en": "Add to MR",
+                    "fa": "افزودن به MR"
+                  },
+                  "href": "/f/pre-procurement-convert-existing?id={{procurementDemandId}}",
+                  "icon": "bi-file-earmark-arrow-down",
+                  "modal": true,
+                  "when": "canConvert"
+                },
+                {
+                  "label": {
+                    "en": "Dismiss / return",
+                    "fa": "رد / برگشت"
+                  },
+                  "href": "/f/pre-procurement-dismiss?id={{procurementDemandId}}",
+                  "icon": "bi-x-circle",
+                  "modal": true,
+                  "when": "canDismiss"
+                }
+              ]
+            }
           },
           "bindings": {
             "record": {
@@ -135,55 +197,6 @@
               "idField": "procurementDemandId",
               "id": "{{params.id}}"
             }
-          }
-        },
-        {
-          "id": "actions",
-          "component": "content-blocks",
-          "options": {
-            "id": "actions",
-            "blocks": [
-              {
-                "type": "link",
-                "href": "/f/pre-procurement-convert-new?id={{params.id}}",
-                "text": {
-                  "en": "Add to a new requisition (material demands)",
-                  "fa": "افزودن به MR جدید (تقاضای مواد)"
-                }
-              },
-              {
-                "type": "link",
-                "href": "/f/pre-procurement-convert-existing?id={{params.id}}",
-                "text": {
-                  "en": "Add to a Draft requisition (material demands)",
-                  "fa": "افزودن به MR پیش‌نویس (تقاضای مواد)"
-                }
-              },
-              {
-                "type": "link",
-                "href": "/f/pre-procurement-accept?id={{params.id}}",
-                "text": {
-                  "en": "Accept an engineering MR",
-                  "fa": "پذیرش MR مهندسی"
-                }
-              },
-              {
-                "type": "link",
-                "href": "/f/pre-procurement-dismiss?id={{params.id}}",
-                "text": {
-                  "en": "Dismiss / return with a reason",
-                  "fa": "رد / برگشت با دلیل"
-                }
-              },
-              {
-                "type": "link",
-                "href": "/p/pre-procurement",
-                "text": {
-                  "en": "Back to the queue",
-                  "fa": "بازگشت به صف"
-                }
-              }
-            ]
           }
         }
       ]

@@ -4,15 +4,15 @@
   "appKey": "core",
   "version": 1,
   "title": {
-    "en": "Procurement queue",
-    "fa": "صف خرید"
+    "en": "Procurement cartable",
+    "fa": "کارتابل تدارکات"
   },
   "description": {
     "en": "Shortages, direct purchases and engineering MRs waiting for the buyer (page definition)",
     "fa": "کمبودها، خریدهای مستقیم و MRهای مهندسی در انتظار کارشناس خرید (تعریف صفحه)"
   },
   "payload": {
-    "layout": "detail-page",
+    "layout": "list-page",
     "route": "pre-procurement",
     "regions": {
       "content": [
@@ -99,7 +99,7 @@
         },
         {
           "id": "queue",
-          "component": "data-grid",
+          "component": "def:entity-list",
           "options": {
             "id": "queue",
             "url": "/d/pre-procurement-queue?f.status={{params.status|url}}&f.source={{params.source|url}}",
@@ -132,8 +132,8 @@
               {
                 "key": "quantity",
                 "header": {
-                  "en": "Qty",
-                  "fa": "تعداد"
+                  "en": "Quantity",
+                  "fa": "مقدار"
                 },
                 "width": 100,
                 "type": "number"
@@ -160,7 +160,8 @@
                   "en": "Status",
                   "fa": "وضعیت"
                 },
-                "width": 130
+                "width": 130,
+                "type": "badge"
               },
               {
                 "key": "raisedAt",
@@ -169,7 +170,7 @@
                   "fa": "ثبت"
                 },
                 "width": 160,
-                "type": "date"
+                "type": "datetime"
               },
               {
                 "key": "raisedBy",
@@ -211,7 +212,8 @@
               }
             ],
             "pageSize": 25,
-            "height": 560
+            "height": 560,
+            "viewsKey": "pre-procurement"
           }
         }
       ]
