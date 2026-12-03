@@ -172,9 +172,9 @@
         "type": "array",
         "description": "Keyboard shortcuts (key, label, and one of action: a row action key, href: a path, command: next, prev, select, open, search, density, clear, help)"
       },
-      "type": {
+      "variant": {
         "type": "string",
-        "description": "Typed Baseline: the general look of the grid (minimal: the SCRUM-846 look with an icon toolbar, the filter row behind a button and the page filters docked); none keeps the baseline grid"
+        "description": "Typed Baseline (SCRUM-1024: variant, default or none is the baseline): the general look of the grid (minimal: the SCRUM-846 look with an icon toolbar, the filter row behind a button and the page filters docked); none keeps the baseline grid"
       },
       "fit": {
         "type": "string",
@@ -220,7 +220,7 @@
             "bulkActions": "${bulkActions}",
             "emphasisField": "${emphasisField}",
             "keys": "${keys}",
-            "type": "${type}",
+            "variant": "${variant}",
             "fit": "${fit}",
             "facets": "${facets}",
             "dockLinks": "${dockLinks}"

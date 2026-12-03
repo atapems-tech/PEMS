@@ -60,9 +60,9 @@
         "type": "string",
         "description": "A stored action (/a/{key}) that saves an edited cell; read only without it"
       },
-      "type": {
+      "variant": {
         "type": "string",
-        "description": "Typed Baseline: none is the grid of values; heatmap reads only and tones each cell by its band (SCRUM-1008)"
+        "description": "Typed Baseline (SCRUM-1024: variant, default or none is the baseline): none is the grid of values; heatmap reads only and tones each cell by its band (SCRUM-1008)"
       },
       "bands": {
         "type": "array",
@@ -95,7 +95,7 @@
           "cellType": "${cellType}",
           "choices": "${choices}",
           "actionUrl": "${actionUrl}",
-          "type": "${type}",
+          "variant": "${variant}",
           "bands": "${bands}",
           "bandBy": "${bandBy}",
           "cellUrl": "${cellUrl}",

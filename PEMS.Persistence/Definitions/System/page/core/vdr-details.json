@@ -97,7 +97,7 @@
                 }
               ]
             },
-            "type": "minimal"
+            "variant": "minimal"
           },
           "bindings": {
             "record": {
@@ -125,7 +125,7 @@
           "id": "stepper",
           "component": "stepper",
           "options": {
-            "type": "icons",
+            "variant": "icons",
             "label": {
               "en": "Review stages",
               "fa": "مراحل بازبینی"
@@ -216,7 +216,7 @@
                 "wide": true
               }
             ],
-            "type": "minimal"
+            "variant": "minimal"
           },
           "bindings": {
             "record": {
@@ -233,7 +233,7 @@
             },
             "icon": "bi-info-circle",
             "showCount": false,
-            "type": "minimal"
+            "variant": "minimal"
           }
         },
         {
@@ -241,7 +241,7 @@
           "component": "data-grid",
           "options": {
             "id": "vdr-actions",
-            "type": "toolbar",
+            "variant": "toolbar",
             "url": "/d/vdr-head?f.id={{params.id|url}}",
             "idField": "id",
             "pageSize": 1,

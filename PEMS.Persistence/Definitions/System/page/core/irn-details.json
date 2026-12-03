@@ -170,7 +170,7 @@
                 }
               }
             ],
-            "type": "buttons"
+            "variant": "buttons"
           }
         },
         {

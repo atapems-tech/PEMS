@@ -52,12 +52,13 @@ public sealed class ComponentManifestCatalog(IPemsComponentRegistry registry)
         if (instance is null) return new OptionsValidationResult(false, [new OptionsError("", "type", "validation.type", "The options must be a JSON object.")]);
 
         var (manifest, validator, _) = Entry(key);
-        // SCRUM-934, Typed Baseline: every component takes a type and a size; one whose options do not declare them gets them checked here and stamped by the page engine
+        // SCRUM-934, Typed Baseline: every component takes a variant and a size (SCRUM-1024: variant, before named type); one whose options do not declare them gets them checked here and stamped by the page engine
         var errors = new List<OptionsError>();
         if (instance is JsonObject withLook)
         {
+            ComponentLook.ReadLegacy(withLook, Declares(manifest, ComponentLook.LegacyVariant));   // SCRUM-1024: a definition written before the rename keeps its look
             // SCRUM-936: one name check for every component, also those that declare the option as their own look (data grid, stepper); null means none.
-            // A declared option with its own fixed values (a size enum, a button's HTML type) is left to the component's schema.
+            // A declared option with its own fixed values (a size enum) is left to the component's schema.
             foreach (var option in ComponentLook.Options)
                 if (withLook[option] is not null && (!Declares(manifest, option) || IsFreeText(manifest, option)) && !ComponentLook.IsValid(ComponentLook.Of(withLook, option)))
                     errors.Add(new OptionsError("/" + option, "pattern", "validation.pattern", ComponentLook.NameRule));
@@ -87,7 +88,11 @@ public sealed class ComponentManifestCatalog(IPemsComponentRegistry registry)
         var check = Validate(key, optionsJson);
         if (!check.IsValid) throw new ArgumentException("The options are not valid for '" + key + "': " + string.Join("; ", check.Errors.Select(e => e.Pointer + " " + e.Code)), nameof(optionsJson));
         var (manifest, _, type) = Entry(key);
-        if (JsonNode.Parse(optionsJson) is JsonObject withLook) optionsJson = WithoutLook(manifest, withLook);   // SCRUM-934: an undeclared type or size is stamped by the page engine, not a parameter
+        if (JsonNode.Parse(optionsJson) is JsonObject withLook)
+        {
+            ComponentLook.ReadLegacy(withLook, Declares(manifest, ComponentLook.LegacyVariant));   // SCRUM-1024: a legacy type is the variant
+            optionsJson = WithoutLook(manifest, withLook);   // SCRUM-934: an undeclared variant or size is stamped by the page engine, not a parameter
+        }
         var result = new Dictionary<string, object?>();
         var parameters = ComponentManifestGenerator.ParametersOf(type);
         if (manifest.OptionsParameter is { } name)
@@ -103,12 +108,12 @@ public sealed class ComponentManifestCatalog(IPemsComponentRegistry registry)
         return result;
     }
 
-    /// <summary>Whether the component's own options declare the look option (<c>type</c> or <c>size</c>): it then maps it itself (its type table, or its own meaning such as a button's HTML type).</summary>
+    /// <summary>Whether the component's own options declare the option (<c>variant</c> or <c>size</c>: it then maps it itself, its variant table; <c>type</c>: its own meaning, such as a button's HTML type).</summary>
     public static bool Declares(ComponentManifest manifest, string option) => manifest.Options["properties"] is JsonObject properties && properties.ContainsKey(option);
 
     /// <summary>Whether a declared look option is free text (no enum): its value then takes the look-name check.</summary>
     private static bool IsFreeText(ComponentManifest manifest, string option) =>
-        manifest.Options["properties"] is JsonObject properties && properties[option] is JsonObject schema && schema["enum"] is null && option == ComponentLook.Type;
+        manifest.Options["properties"] is JsonObject properties && properties[option] is JsonObject schema && schema["enum"] is null && option == ComponentLook.Variant;
 
     private static string WithoutLook(ComponentManifest manifest, JsonObject options)
     {

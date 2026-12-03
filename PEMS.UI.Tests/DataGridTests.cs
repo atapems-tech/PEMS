@@ -146,14 +146,14 @@ public sealed class DataGridTests
     }
 
     [Fact]
-    public void A_grid_writes_its_type_only_when_it_has_one()
+    public void A_grid_writes_its_variant_only_when_it_has_one()
     {
         var plain = Render(Sample());
-        Assert.DoesNotContain("data-pems-type", plain);
-        Assert.Null(Config(plain)["type"]);
-        var moded = Render(Sample() with { Type = "collapsible" });
-        Assert.Contains("data-pems-type=\"collapsible\"", moded);
-        Assert.Equal("collapsible", (string?)Config(moded)["type"]);
+        Assert.DoesNotContain("data-pems-variant", plain);
+        Assert.Null(Config(plain)["variant"]);
+        var moded = Render(Sample() with { Variant = "collapsible" });
+        Assert.Contains("data-pems-variant=\"collapsible\"", moded);
+        Assert.Equal("collapsible", (string?)Config(moded)["variant"]);
     }
 
     [Fact]
@@ -174,9 +174,9 @@ public sealed class DataGridTests
         foreach (var exception in new[] { "root.id === 'equipments'", "equipment-discipline-counts", "#eng-doc-op-summary", "querySelector('#nav')", "#actions:not", "'جدید'" }) Assert.DoesNotContain(exception, js);
         var css = Read("PEMS.UI", "wwwroot", "pems-grid.css");
         Assert.DoesNotContain("#nav", css);
-        Assert.Contains("[data-pems-type=\"strip\"]", css);
-        Assert.Contains(".pems-grid[data-pems-type=\"minimal\"] .pems-grid__hcell { color: var(--grid-muted); font-size: .78rem; text-transform: uppercase; }", css);
-        Assert.Contains(".pems-grid[data-pems-type=\"facets\"] .pems-grid__cell", css);
+        Assert.Contains("[data-pems-variant=\"strip\"]", css);
+        Assert.Contains(".pems-grid[data-pems-variant=\"minimal\"] .pems-grid__hcell { color: var(--grid-muted); font-size: .78rem; text-transform: uppercase; }", css);
+        Assert.Contains(".pems-grid[data-pems-variant=\"facets\"] .pems-grid__cell", css);
         Assert.DoesNotContain(".pems-grid__summary-dock .pems-grid__cell:hover", css);
     }
 

@@ -232,7 +232,7 @@
           "component": "data-grid",
           "options": {
             "id": "work-order-actions",
-            "type": "toolbar",
+            "variant": "toolbar",
             "url": "/d/work-order-head?f.id={{params.id|url}}",
             "idField": "id",
             "pageSize": 1,

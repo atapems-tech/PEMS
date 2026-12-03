@@ -75,7 +75,7 @@ public sealed class FormDefinitionKind(OperationReader? reader = null) : IDefini
         for (var i = 0; i < form.Fields.Count; i++)
             if (!seen.Add(form.Fields[i].Name))
                 errors.Add(new($"/fields/{i}/name", "duplicate", "Def_Err_FormFieldDuplicate", $"The field name '{form.Fields[i].Name}' is used twice."));
-        if (form.Type is not null && !ComponentLook.IsValid(form.Type)) errors.Add(new("/type", "pattern", "Def_Err_Pattern", ComponentLook.NameRule));   // SCRUM-936, Typed Baseline: the same name check as a component's type
+        if (form.Variant is not null && !ComponentLook.IsValid(form.Variant)) errors.Add(new("/variant", "pattern", "Def_Err_Pattern", ComponentLook.NameRule));   // SCRUM-936, Typed Baseline: the same name check as a component's variant (SCRUM-1024)
         if (form.Size is not null && !ComponentLook.IsValid(form.Size)) errors.Add(new("/size", "pattern", "Def_Err_Pattern", ComponentLook.NameRule));
         errors.AddRange(FormEngine.CheckDefinition(form));   // SCRUM-578: conditions, rules, messages and options are checked when the definition is loaded
         if (form.Load is { } load)

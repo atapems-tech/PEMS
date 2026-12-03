@@ -239,7 +239,7 @@
                 "hrefTemplate": "/p/contract-details?id={{contractId}}"
               }
             ],
-            "type": "minimal"
+            "variant": "minimal"
           },
           "bindings": {
             "record": {
@@ -255,7 +255,7 @@
               "fa": "نمای کلی"
             },
             "icon": "bi-card-text",
-            "type": "minimal",
+            "variant": "minimal",
             "showCount": true
           }
         },
@@ -1396,7 +1396,7 @@
           "component": "data-grid",
           "options": {
             "id": "eng-doc-actions",
-            "type": "toolbar",
+            "variant": "toolbar",
             "url": "/d/eng-doc-head?f.id={{params.id|url}}",
             "idField": "id",
             "pageSize": 1,
@@ -1737,7 +1737,7 @@
                 }
               ]
             },
-            "type": "minimal"
+            "variant": "minimal"
           },
           "bindings": {
             "record": {
@@ -1751,7 +1751,7 @@
           "id": "stepper",
           "component": "stepper",
           "options": {
-            "type": "icons",
+            "variant": "icons",
             "label": {
               "en": "Approval workflow",
               "fa": "گردش تأیید"

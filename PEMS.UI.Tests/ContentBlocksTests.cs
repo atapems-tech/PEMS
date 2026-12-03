@@ -89,16 +89,21 @@ public sealed class ContentBlocksTests
     }
 
     [Fact]
-    public void A_run_of_links_is_tabs_by_default_and_buttons_with_the_buttons_type()
+    public void A_run_of_links_is_tabs_by_default_and_buttons_with_the_buttons_variant()
     {
         // R6 of the Typed Baseline: the quick actions of a report were buttons, the module navigation tabs
         var links = new ContentBlocksOptions { Blocks = [new ContentBlock { Type = "link", Text = "Run", Href = "/p/a" }, new ContentBlock { Type = "link", Text = "Export", Href = "/p/b" }] };
         var tabs = Render(links);
         Assert.Contains("nav nav-tabs", tabs); Assert.DoesNotContain("btn-primary", tabs);
-        var buttons = Render(links with { Type = "buttons" });
+        var buttons = Render(links with { Variant = "buttons" });
         Assert.DoesNotContain("nav-tabs", buttons);
         Assert.Contains("<a class=\"btn btn-sm btn-primary\" href=\"/p/a\">Run</a>", buttons);
         Assert.Contains("<a class=\"btn btn-sm btn-outline-secondary\" href=\"/p/b\">Export</a>", buttons);
+        // SCRUM-1024: the root carries the variant (strip and minimal are CSS only); the base variant writes nothing
+        Assert.Contains("data-pems-variant=\"buttons\"", buttons);
+        Assert.Contains("data-pems-variant=\"strip\"", Render(links with { Variant = "strip" }));
+        Assert.DoesNotContain("data-pems-variant", tabs);
+        Assert.Equal(tabs, Render(links with { Variant = "default" }));
     }
     private sealed class OnPage(string path) : Microsoft.AspNetCore.Http.IHttpContextAccessor
     {
@@ -112,7 +117,7 @@ public sealed class ContentBlocksTests
         using var provider = new Microsoft.Extensions.DependencyInjection.ServiceCollection().AddPemsUi()
             .AddSingleton<Microsoft.AspNetCore.Http.IHttpContextAccessor>(new OnPage("/p/b")).BuildServiceProvider();
         var renderer = Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions.GetRequiredService<PEMS.UI.Rendering.IPemsComponentRenderer>(provider.CreateScope().ServiceProvider);
-        var links = new ContentBlocksOptions { Type = "buttons", Blocks = [new ContentBlock { Type = "link", Text = "Correspondence", Href = "/p/a" }, new ContentBlock { Type = "link", Text = "CMMS", Href = "/p/b?x=1" }] };
+        var links = new ContentBlocksOptions { Variant = "buttons", Blocks = [new ContentBlock { Type = "link", Text = "Correspondence", Href = "/p/a" }, new ContentBlock { Type = "link", Text = "CMMS", Href = "/p/b?x=1" }] };
         var html = await renderer.RenderAsync("content-blocks", new Dictionary<string, object?> { ["Options"] = links }, new System.Globalization.CultureInfo("en"));
         Assert.Contains("<a class=\"btn btn-sm btn-outline-secondary\" href=\"/p/a\">Correspondence</a>", html);
         Assert.Contains("<a class=\"btn btn-sm btn-primary\" href=\"/p/b?x=1\" aria-current=\"page\">CMMS</a>", html);

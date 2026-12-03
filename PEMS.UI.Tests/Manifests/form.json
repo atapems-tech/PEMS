@@ -1101,7 +1101,7 @@
             ],
             "additionalProperties": false
           },
-          "type": {
+          "variant": {
             "type": [
               "string",
               "null"

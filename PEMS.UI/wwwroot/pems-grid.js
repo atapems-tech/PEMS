@@ -11,15 +11,15 @@
     var OVERSCAN = 6;
     var FILTER_DELAY = 350;
     var CELL_OPS = { '>=': 'gte', '<=': 'lte', '>': 'gt', '<': 'lt', '!=': 'ne', '=': 'eq' };
-    // Typed Baseline (owner decision 2026-12-02, SCRUM-937): a grid without a type is the baseline grid (1cb3670a): text toolbar buttons, the column
+    // Typed Baseline (owner decision 2026-12-02, SCRUM-937): a grid without a variant (or with the base variant default; SCRUM-1024) is the baseline grid (1cb3670a): text toolbar buttons, the column
     // filter row always shown, the plain search box, the page filters and the one-row count strip where the page puts them, the declared height and widths.
-    // The settings each general type turns on (a type not listed keeps the baseline):
+    // The settings each general variant turns on (a variant not listed keeps the baseline):
     // minimal: the SCRUM-846 look: icon-only toolbar (iconTools), the filter row behind the Filters button (filterToggle), the search icon (searchIcon),
     //          the page filters, the one-row count strip and the create button docked into the grid (dock).
     // collapsible (a one-row strip): docked under a minimal grid it starts hidden behind the "Summary counts" toolbar button (summaryToggle, SCRUM-889).
     // toolbar (a one-row action bar): fits its container and its menus open over the content (CSS only).
     // facets (a one-row strip): its counts look clickable (CSS only, SCRUM-846 #622).
-    var TYPES = { minimal: { iconTools: true, filterToggle: true, searchIcon: true, dock: true }, collapsible: { summaryToggle: true }, toolbar: {}, facets: {} };
+    var VARIANTS = { minimal: { iconTools: true, filterToggle: true, searchIcon: true, dock: true }, collapsible: { summaryToggle: true }, toolbar: {}, facets: {} };
 
     function tpl(name, values) { return window.PemsTemplate.fill(window.PemsTemplate.clone(name), values || {}); }
     // SCRUM-904: a docked toolbar link keeps no text (only its icon); its label is in aria-label / title
@@ -117,7 +117,7 @@
         if (pgLabel) pgLabel.textContent = T.pageSize || '';
         if (pgSize && T.pageSize) pgSize.setAttribute('aria-label', T.pageSize);
         var dockedPageFilters = null, dockedSummary = null;
-        var look = TYPES[cfg.type || ''] || {};
+        var look = VARIANTS[cfg.variant || ''] || {};
         var fitViewport = cfg.fit === 'viewport';   // G-04: auto-fit to the window only when the screen asks for it
         // G-01: the baseline toolbar has text buttons; minimal keeps the icons (the label stays the tooltip)
         if (!look.iconTools) {
@@ -176,13 +176,13 @@
                 // SCRUM-889: a one-row grid with an actions column is an action bar, never a summary strip (its rows may not be loaded yet, so read its configuration)
                 var isActionStrip = function (g) { if (g.classList.contains('pems-grid--action-bar') || g.querySelector('.pems-grid__cell--actions')) return true; try { return (JSON.parse(g.getAttribute('data-config') || '{}').columns || []).some(function (c) { return c.type === 'actions'; }); } catch (e) { return false; } };
                 var kpi = host.querySelector('.pems-grid--single-row:not([data-pems-docked])');
-                var kpiType = kpi ? (TYPES[kpi.getAttribute('data-pems-type') || ''] || {}) : {};
+                var kpiVariant = kpi ? (VARIANTS[kpi.getAttribute('data-pems-variant') || ''] || {}) : {};
                 if (kpi && kpi !== root && !isActionStrip(kpi) && (kpi.compareDocumentPosition(root) & Node.DOCUMENT_POSITION_FOLLOWING)) {
                     kpi.setAttribute('data-pems-docked', '1');
                     kpi.classList.add('pems-grid__summary-dock');
                     shell.appendChild(kpi);
                     // SCRUM-889: in a mode with summaryToggle the strip stays hidden until the toolbar button shows it (the baseline's "Summary counts")
-                    if (summaryBtn && kpiType.summaryToggle) {
+                    if (summaryBtn && kpiVariant.summaryToggle) {
                         kpi.hidden = true;
                         dockedSummary = kpi;
                         summaryBtn.hidden = false;

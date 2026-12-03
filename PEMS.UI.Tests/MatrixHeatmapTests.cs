@@ -18,7 +18,7 @@ public sealed class MatrixHeatmapTests
         Columns = Scale,
         Cells = new Dictionary<string, MatrixCell> { ["3|3"] = new() { Value = "4" }, ["1|1"] = new() { Value = "2" } },
         ActionUrl = "/a/ignored",
-        Type = "heatmap",
+        Variant = "heatmap",
         BandBy = bandBy,
         Bands = [new() { From = 6, Tone = "danger" }, new() { From = 3, To = 5, Tone = "warning" }, new() { To = 2, Tone = "success" }, new() { From = 100, Tone = "red; x" }],
         CellUrl = "/p/risks?f.likelihood={row}&f.impact={column}",
@@ -50,7 +50,7 @@ public sealed class MatrixHeatmapTests
     [Fact]
     public void Without_a_type_the_matrix_is_the_editable_grid_as_before()
     {
-        var html = Render(Risk("value") with { Type = null, CellType = "number" });
+        var html = Render(Risk("value") with { Variant = null, CellType = "number" });
         Assert.Contains("data-pems-matrix=\"/a/ignored\"", html);
         Assert.Contains("data-row=\"3\"", html);
         Assert.DoesNotContain("text-bg-", html);

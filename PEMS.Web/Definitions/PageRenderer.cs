@@ -77,8 +77,8 @@ public sealed class PageRenderer(IPemsComponentRenderer renderer, ComponentManif
     /// Renders all instances of a region. Instances without a <c>tab</c> property render directly;
     /// instances with <c>"tab": { "key": "...", "label": { "en": "...", "fa": "..." } }</c> are grouped
     /// by key into a standard <c>[data-pems-tabs]</c> tablist/tabpanel container (SCRUM-857).
-    /// Typed Baseline (SCRUM-938): the group has the baseline tab look; <c>"tab": { "type": "minimal" }</c> on any tab of the group gives the whole group that look
-    /// (the first valid type wins), and a tab shows the live row count badge only with <c>"showCount": true</c> (F-03, opt-in; the baseline tabs had no counters).
+    /// Typed Baseline (SCRUM-938): the group has the baseline tab look; <c>"tab": { "variant": "minimal" }</c> on any tab of the group gives the whole group that look
+    /// (the first valid variant other than <c>default</c> wins; SCRUM-1024: a legacy <c>type</c> is read as the variant), and a tab shows the live row count badge only with <c>"showCount": true</c> (F-03, opt-in; the baseline tabs had no counters).
     /// </summary>
     private async Task WriteRegionInstancesAsync(string regionName, JsonArray instances, ExpressionContext ctx, CultureInfo culture, StringBuilder html, List<string> problems, string appKey, PipelineRequest request, CancellationToken ct)
     {
@@ -108,7 +108,7 @@ public sealed class PageRenderer(IPemsComponentRenderer renderer, ComponentManif
                     tabShowCount[key] = tabObj["showCount"] is JsonValue scv && scv.GetValueKind() == JsonValueKind.True;
                     if (openTab is null && tabObj["default"] is JsonValue dv && dv.GetValueKind() == JsonValueKind.True) openTab = key;
                 }
-                if (groupType is null && ComponentLook.Of(tabObj, ComponentLook.Type) is { } tabType && ComponentLook.IsValid(tabType)) groupType = tabType;
+                if (groupType is null && ComponentLook.Named(ComponentLook.Of(tabObj, ComponentLook.Variant) ?? ComponentLook.Of(tabObj, ComponentLook.LegacyVariant)) is { } tabType && ComponentLook.IsValid(tabType)) groupType = tabType;
                 list.Add(instance);
             }
             else plain.Add(instance);
@@ -120,7 +120,7 @@ public sealed class PageRenderer(IPemsComponentRenderer renderer, ComponentManif
 
         var groupId = WebUtility.HtmlEncode("region-tabs-" + regionName);
         html.Append("<div class=\"pems-tabs mt-3\" id=\"").Append(groupId).Append("\" data-pems-tabs");
-        if (groupType is not null) html.Append(' ').Append(ComponentLook.AttributeOf(ComponentLook.Type)).Append("=\"").Append(groupType).Append('"');
+        if (groupType is not null) html.Append(' ').Append(ComponentLook.AttributeOf(ComponentLook.Variant)).Append("=\"").Append(groupType).Append('"');
         html.Append('>');
         html.Append("<div class=\"pems-tabs__list\" role=\"tablist\">");
         for (var i = 0; i < tabOrder.Count; i++)
@@ -293,6 +293,8 @@ public sealed class PageRenderer(IPemsComponentRenderer renderer, ComponentManif
                 return;
             }
             var options = RuntimeValues.Substitute((instance["options"] ?? new JsonObject()).DeepClone(), request) as JsonObject ?? new JsonObject();
+            if (options.ContainsKey(ComponentLook.LegacyVariant))
+                ComponentLook.ReadLegacy(options, ComponentManifestCatalog.Declares(catalog.Get(component), ComponentLook.LegacyVariant));   // SCRUM-1024: a legacy type is the variant
             if (instance["bindings"] is JsonObject bindings && bindings["record"] is JsonObject record)
             {
                 var values = await ReadRecordAsync(record, request, appKey, id, problems, ct);
@@ -347,17 +349,17 @@ public sealed class PageRenderer(IPemsComponentRenderer renderer, ComponentManif
                     var rowOptions = (JsonObject)options.DeepClone();
                     ApplyMap(rowOptions, eachMap, AsText(row));   // as a record: every value is text, so it fits a text option
                     var piece = ComponentLook.Stamp(await renderer.RenderAsync(component, catalog.ToParameters(component, rowOptions.ToJsonString()), culture),
-                        ComponentManifestCatalog.Declares(eachManifest, ComponentLook.Type) ? null : ComponentLook.Of(rowOptions, ComponentLook.Type),
+                        ComponentManifestCatalog.Declares(eachManifest, ComponentLook.Variant) ? null : ComponentLook.Of(rowOptions, ComponentLook.Variant),
                         ComponentManifestCatalog.Declares(eachManifest, ComponentLook.Size) ? null : ComponentLook.Of(rowOptions, ComponentLook.Size));
                     if (eachPieces is not null) eachPieces.Add(piece); else html.Append(piece);
                 }
                 return;
             }
             var parameters = catalog.ToParameters(component, options.ToJsonString());
-            // SCRUM-934, Typed Baseline: the type and size of the instance go on the component's root (a component that declares them handles them itself)
+            // SCRUM-934, Typed Baseline: the variant and size of the instance go on the component's root (a component that declares them handles them itself)
             var manifest = catalog.Get(component);
             html.Append(ComponentLook.Stamp(await renderer.RenderAsync(component, parameters, culture),
-                ComponentManifestCatalog.Declares(manifest, ComponentLook.Type) ? null : ComponentLook.Of(options, ComponentLook.Type),
+                ComponentManifestCatalog.Declares(manifest, ComponentLook.Variant) ? null : ComponentLook.Of(options, ComponentLook.Variant),
                 ComponentManifestCatalog.Declares(manifest, ComponentLook.Size) ? null : ComponentLook.Of(options, ComponentLook.Size)));
         }
         catch (ExpressionException ex) { problems.Add($"Instance \"{id}\": {ex.Code}: {ex.Message}"); }

@@ -140,19 +140,19 @@ public sealed record StepperOptions
 {
     public required TranslatableText Label { get; init; }
     public required IReadOnlyList<Step> Steps { get; init; }
-    /// <summary>Typed Baseline (owner decision 2026-12-02): the general look a screen chooses (see <see cref="StepperTypes"/>). Null keeps the baseline stepper.</summary>
-    public string? Type { get; init; }
+    /// <summary>Typed Baseline (owner decision 2026-12-02; SCRUM-1024: variant): the general look a screen chooses (see <see cref="StepperVariants"/>). Null or <c>default</c> keeps the baseline stepper.</summary>
+    public string? Variant { get; init; }
     /// <summary>
     /// Typed Baseline (SCRUM-938): <c>vertical</c> puts the stages in a column joined by a vertical line (the look the stepper had only inside an aside, now declared);
-    /// null keeps the baseline row. Any type works in either orientation.
+    /// null keeps the baseline row. Any variant works in either orientation.
     /// </summary>
     public string? Orientation { get; init; }
 }
 
-/// <summary>The types of <see cref="PemsStepper"/> (Typed Baseline, owner decision 2026-12-02): general look names; a type not listed keeps the baseline look.</summary>
-public static class StepperTypes
+/// <summary>The variants of <see cref="PemsStepper"/> (Typed Baseline, owner decision 2026-12-02): general look names; <c>default</c> or a variant not listed keeps the baseline look.</summary>
+public static class StepperVariants
 {
-    /// <summary>The settings of a type. <c>Marks</c>: a check, an arrow or a cross in each stage mark, the stage name with its detail in a column under it, one row of equal stages (SCRUM-889, the baseline stage tracker).</summary>
+    /// <summary>The settings of a variant. <c>Marks</c>: a check, an arrow or a cross in each stage mark, the stage name with its detail in a column under it, one row of equal stages (SCRUM-889, the baseline stage tracker).</summary>
     public sealed record Look(bool Marks);
 
     public static readonly IReadOnlyDictionary<string, Look> All = new Dictionary<string, Look>(StringComparer.Ordinal)
@@ -162,7 +162,7 @@ public static class StepperTypes
 
     private static readonly Look Plain = new(Marks: false);
 
-    public static Look Of(string? type) => type is not null && All.TryGetValue(type, out var look) ? look : Plain;
+    public static Look Of(string? variant) => variant is not null && All.TryGetValue(variant, out var look) ? look : Plain;
 }
 
 public sealed record MenuItem

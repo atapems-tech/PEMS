@@ -1,6 +1,6 @@
 /* PEMS.UI enterprise data grid (SCRUM-54): theme tokens only, logical properties only (one sheet for right-to-left and left-to-right).
-   Typed Baseline (owner decision 2026-12-02, SCRUM-937): without a type the grid has its baseline look (1cb3670a); the SCRUM-846 modern-minimal
-   surface is the general type "minimal" (.pems-grid[data-pems-type="minimal"], below). The tokens carry the baseline values. */
+   Typed Baseline (owner decision 2026-12-02, SCRUM-937): without a variant (or with the base variant default) the grid has its baseline look (1cb3670a); the SCRUM-846 modern-minimal
+   surface is the general variant "minimal" (.pems-grid[data-pems-variant="minimal"], below). The tokens carry the baseline values. */
 .pems-grid {
     --grid-border: var(--pems-surface-border);
     --grid-border-strong: var(--pems-surface-border);
@@ -70,29 +70,29 @@
 .pems-grid__row:hover { background: var(--pems-hover, rgba(127, 127, 127, .1)); }
 
 /* Type minimal: the SCRUM-846 modern-minimal surface (PR 616 and earlier), scoped to the grids that ask for it. */
-.pems-grid[data-pems-type="minimal"] {
+.pems-grid[data-pems-variant="minimal"] {
     --grid-border: color-mix(in srgb, var(--pems-surface-border) 72%, transparent);
     --grid-border-strong: color-mix(in srgb, var(--pems-surface-border) 92%, transparent);
     --grid-radius: .65rem;
     color: var(--pems-text);
 }
-.pems-grid[data-pems-type="minimal"] .pems-grid__toolbar { gap: .65rem; margin-block-end: .7rem; }
-.pems-grid[data-pems-type="minimal"] .pems-grid__search { max-inline-size: 22rem; min-inline-size: 14rem; }
-.pems-grid[data-pems-type="minimal"] .pems-grid__tools { gap: .4rem; }
-.pems-grid[data-pems-type="minimal"] .pems-grid__tools .btn { min-block-size: 2.35rem; border-color: var(--grid-border); border-radius: .55rem; color: var(--grid-muted); background: var(--pems-surface); box-shadow: none; }
-.pems-grid[data-pems-type="minimal"] .pems-grid__tools .btn:hover, .pems-grid[data-pems-type="minimal"] .pems-grid__tools .btn:focus-visible { border-color: var(--pems-primary); color: var(--pems-primary); background: var(--pems-hover, rgba(127, 127, 127, .08)); }
-.pems-grid[data-pems-type="minimal"] .pems-grid__bulk { gap: .55rem; padding: .55rem .7rem; margin-block-end: .7rem; border: 1px solid color-mix(in srgb, var(--pems-primary) 28%, var(--grid-border)); border-radius: var(--grid-radius); background: color-mix(in srgb, var(--pems-primary) 5%, var(--pems-surface)); color: var(--grid-muted); }
-.pems-grid[data-pems-type="minimal"] .pems-grid__panel { padding: .55rem; border-color: var(--grid-border-strong); border-radius: var(--grid-radius); box-shadow: 0 .75rem 2rem rgba(15, 23, 42, .12); }
-.pems-grid[data-pems-type="minimal"] .pems-grid__scroller { border-color: var(--grid-border); border-radius: var(--grid-radius); scrollbar-color: color-mix(in srgb, var(--pems-text-muted) 45%, transparent) transparent; }
-.pems-grid[data-pems-type="minimal"] .pems-grid__head { border-block-end-color: var(--grid-border-strong); font-weight: 650; letter-spacing: .01em; }
-.pems-grid[data-pems-type="minimal"] .pems-grid__filters { border-block-end-color: var(--grid-border); }
-.pems-grid[data-pems-type="minimal"] .pems-grid__hcell, .pems-grid[data-pems-type="minimal"] .pems-grid__fcell, .pems-grid[data-pems-type="minimal"] .pems-grid__cell { padding-inline: .7rem; }
-.pems-grid[data-pems-type="minimal"] .pems-grid__hcell { color: var(--grid-muted); font-size: .78rem; text-transform: uppercase; }
-.pems-grid[data-pems-type="minimal"] .pems-grid__fcell input { min-block-size: 2rem; border-color: transparent; border-radius: .4rem; background: color-mix(in srgb, var(--pems-hover) 70%, transparent); box-shadow: none; }
-.pems-grid[data-pems-type="minimal"] .pems-grid__fcell input:focus { border-color: var(--pems-primary); background: var(--pems-surface); box-shadow: 0 0 0 .15rem color-mix(in srgb, var(--pems-primary) 12%, transparent); }
-.pems-grid[data-pems-type="minimal"] .pems-grid__row { min-block-size: var(--grid-row-height); border-block-end-color: var(--grid-border); transition: background-color .14s ease, box-shadow .14s ease; }
-.pems-grid[data-pems-type="minimal"] .pems-grid__row:hover { background: color-mix(in srgb, var(--pems-primary) 3%, var(--pems-surface)); }
-.pems-grid[data-pems-type="minimal"] .pems-grid__row.is-selected { background: color-mix(in srgb, var(--pems-primary) 8%, var(--pems-surface)); box-shadow: inset 3px 0 0 var(--pems-primary); }
+.pems-grid[data-pems-variant="minimal"] .pems-grid__toolbar { gap: .65rem; margin-block-end: .7rem; }
+.pems-grid[data-pems-variant="minimal"] .pems-grid__search { max-inline-size: 22rem; min-inline-size: 14rem; }
+.pems-grid[data-pems-variant="minimal"] .pems-grid__tools { gap: .4rem; }
+.pems-grid[data-pems-variant="minimal"] .pems-grid__tools .btn { min-block-size: 2.35rem; border-color: var(--grid-border); border-radius: .55rem; color: var(--grid-muted); background: var(--pems-surface); box-shadow: none; }
+.pems-grid[data-pems-variant="minimal"] .pems-grid__tools .btn:hover, .pems-grid[data-pems-variant="minimal"] .pems-grid__tools .btn:focus-visible { border-color: var(--pems-primary); color: var(--pems-primary); background: var(--pems-hover, rgba(127, 127, 127, .08)); }
+.pems-grid[data-pems-variant="minimal"] .pems-grid__bulk { gap: .55rem; padding: .55rem .7rem; margin-block-end: .7rem; border: 1px solid color-mix(in srgb, var(--pems-primary) 28%, var(--grid-border)); border-radius: var(--grid-radius); background: color-mix(in srgb, var(--pems-primary) 5%, var(--pems-surface)); color: var(--grid-muted); }
+.pems-grid[data-pems-variant="minimal"] .pems-grid__panel { padding: .55rem; border-color: var(--grid-border-strong); border-radius: var(--grid-radius); box-shadow: 0 .75rem 2rem rgba(15, 23, 42, .12); }
+.pems-grid[data-pems-variant="minimal"] .pems-grid__scroller { border-color: var(--grid-border); border-radius: var(--grid-radius); scrollbar-color: color-mix(in srgb, var(--pems-text-muted) 45%, transparent) transparent; }
+.pems-grid[data-pems-variant="minimal"] .pems-grid__head { border-block-end-color: var(--grid-border-strong); font-weight: 650; letter-spacing: .01em; }
+.pems-grid[data-pems-variant="minimal"] .pems-grid__filters { border-block-end-color: var(--grid-border); }
+.pems-grid[data-pems-variant="minimal"] .pems-grid__hcell, .pems-grid[data-pems-variant="minimal"] .pems-grid__fcell, .pems-grid[data-pems-variant="minimal"] .pems-grid__cell { padding-inline: .7rem; }
+.pems-grid[data-pems-variant="minimal"] .pems-grid__hcell { color: var(--grid-muted); font-size: .78rem; text-transform: uppercase; }
+.pems-grid[data-pems-variant="minimal"] .pems-grid__fcell input { min-block-size: 2rem; border-color: transparent; border-radius: .4rem; background: color-mix(in srgb, var(--pems-hover) 70%, transparent); box-shadow: none; }
+.pems-grid[data-pems-variant="minimal"] .pems-grid__fcell input:focus { border-color: var(--pems-primary); background: var(--pems-surface); box-shadow: 0 0 0 .15rem color-mix(in srgb, var(--pems-primary) 12%, transparent); }
+.pems-grid[data-pems-variant="minimal"] .pems-grid__row { min-block-size: var(--grid-row-height); border-block-end-color: var(--grid-border); transition: background-color .14s ease, box-shadow .14s ease; }
+.pems-grid[data-pems-variant="minimal"] .pems-grid__row:hover { background: color-mix(in srgb, var(--pems-primary) 3%, var(--pems-surface)); }
+.pems-grid[data-pems-variant="minimal"] .pems-grid__row.is-selected { background: color-mix(in srgb, var(--pems-primary) 8%, var(--pems-surface)); box-shadow: inset 3px 0 0 var(--pems-primary); }
 .pems-grid__row.is-emphasis .pems-grid__cell { font-weight: 600; }
 .pems-grid__subtitle { font-size: .75em; color: var(--bs-secondary-color); font-weight: 400; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pems-grid__row.is-cursor { box-shadow: inset 3px 0 0 var(--pems-primary); background: var(--pems-row-hover, rgba(13, 110, 253, .06)); }
@@ -556,8 +556,8 @@
 }
 .pems-grid--action-bar .pems-grid__head { display: none; }
 /* SCRUM-889, screen modes (owner decision 2026-12-02): on the engineering document, VDR and transmittal details the action bar fits its container (the column widths of its one row never widen the page) and its menus open over the content below */
-.pems-grid--action-bar[data-pems-type="toolbar"] .pems-grid__rows { inline-size: auto !important; max-inline-size: 100%; }
-.pems-grid--action-bar[data-pems-type="toolbar"] { position: relative; z-index: 20; }
+.pems-grid--action-bar[data-pems-variant="toolbar"] .pems-grid__rows { inline-size: auto !important; max-inline-size: 100%; }
+.pems-grid--action-bar[data-pems-variant="toolbar"] { position: relative; z-index: 20; }
 .pems-grid--action-bar .pems-grid__row {
     display: flex;
     flex-wrap: wrap;
@@ -622,8 +622,8 @@
     color: var(--pems-surface);
 }
 
-/* G-06, type strip: the compact navigation strip (SCRUM-846 styled every nav region by its id). */
-[data-pems-type="strip"] {
+/* G-06, variant strip: the compact navigation strip (SCRUM-846 styled every nav region by its id). */
+[data-pems-variant="strip"] {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -632,7 +632,7 @@
     padding-block-end: .3rem;
     border-block-end: 1px solid var(--grid-border);
 }
-[data-pems-type="strip"] a, [data-pems-type="strip"] .btn {
+[data-pems-variant="strip"] a, [data-pems-variant="strip"] .btn {
     padding: .2rem .55rem;
     font-size: .8rem;
     line-height: 1.35;
@@ -643,16 +643,16 @@
     box-shadow: none;
     text-decoration: none;
 }
-[data-pems-type="strip"] a:hover, [data-pems-type="strip"] .btn:hover {
+[data-pems-variant="strip"] a:hover, [data-pems-variant="strip"] .btn:hover {
     background: var(--pems-hover, rgba(127, 127, 127, .08));
     color: var(--pems-primary);
 }
-[data-pems-type="strip"] a[aria-current="page"], [data-pems-type="strip"] .active {
+[data-pems-variant="strip"] a[aria-current="page"], [data-pems-variant="strip"] .active {
     background: color-mix(in srgb, var(--pems-primary) 12%, transparent);
     color: var(--pems-primary);
     font-weight: 600;
 }
-[data-pems-type="strip"] .pems-nav-actions {
+[data-pems-variant="strip"] .pems-nav-actions {
     display: inline-flex;
     align-items: center;
     gap: .35rem;
@@ -662,7 +662,7 @@
     border: 0 !important;
     background: transparent !important;
 }
-[data-pems-type="strip"] .pems-nav-actions .pems-grid__footer-icon {
+[data-pems-variant="strip"] .pems-nav-actions .pems-grid__footer-icon {
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
@@ -719,14 +719,14 @@
     color: var(--pems-primary);
     background: color-mix(in srgb, var(--pems-primary) 8%, var(--pems-surface));
 }
-/* G-13, type facets on a one-row strip: its counts look clickable (SCRUM-846 PR 622 had this on every docked strip). */
-.pems-grid[data-pems-type="facets"] .pems-grid__cell {
+/* G-13, variant facets on a one-row strip: its counts look clickable (SCRUM-846 PR 622 had this on every docked strip). */
+.pems-grid[data-pems-variant="facets"] .pems-grid__cell {
     cursor: pointer;
     border-radius: .35rem;
     padding-inline: .45rem;
     transition: background-color 140ms ease, color 140ms ease;
 }
-.pems-grid[data-pems-type="facets"] .pems-grid__cell:hover {
+.pems-grid[data-pems-variant="facets"] .pems-grid__cell:hover {
     background: color-mix(in srgb, var(--pems-primary) 10%, transparent);
     color: var(--pems-primary);
 }

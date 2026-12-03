@@ -251,7 +251,7 @@
               "en": "New equipment",
               "fa": "تجهیز جدید"
             },
-            "type": "minimal",
+            "variant": "minimal",
             "fit": "viewport",
             "facets": {
               "field": "disciplineName",

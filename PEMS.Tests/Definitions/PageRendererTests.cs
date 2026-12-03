@@ -189,7 +189,7 @@ public sealed class PageRendererTests : IDisposable
     [Fact]
     public async Task A_tab_group_has_the_baseline_look_and_no_counters_unless_a_tab_asks_for_them()
     {
-        // SCRUM-938, Typed Baseline: the SCRUM-846 tab restyle is tab.type "minimal" and the live counter badge is tab.showCount true (F-03)
+        // SCRUM-938, Typed Baseline: the SCRUM-846 tab restyle is tab.variant "minimal" (SCRUM-1024) and the live counter badge is tab.showCount true (F-03)
         string Tabs(string first, string second) => "{\"content\":["
             + "{\"id\":\"t1\",\"component\":\"alert\",\"tab\":{\"key\":\"files\",\"label\":\"Files\"" + first + "},\"options\":{\"message\":\"A\"}},"
             + "{\"id\":\"t2\",\"component\":\"alert\",\"tab\":{\"key\":\"revs\",\"label\":\"Revisions\"" + second + "},\"options\":{\"message\":\"B\"}}"
@@ -200,14 +200,20 @@ public sealed class PageRendererTests : IDisposable
         Assert.DoesNotContain("data-show-count", plain.Html);
         Assert.DoesNotContain("data-hide-count", plain.Html);
 
-        var typed = await _renderer.RenderAsync(Page(Tabs(",\"showCount\":true", ",\"type\":\"minimal\",\"showCount\":false")), Request(), En);
+        var typed = await _renderer.RenderAsync(Page(Tabs(",\"showCount\":true", ",\"variant\":\"minimal\",\"showCount\":false")), Request(), En);
         Assert.Empty(typed.Problems);
-        Assert.Contains("id=\"region-tabs-content\" data-pems-tabs data-pems-type=\"minimal\">", typed.Html);
+        Assert.Contains("id=\"region-tabs-content\" data-pems-tabs data-pems-variant=\"minimal\">", typed.Html);
         Assert.Matches("data-tab-key=\"files\"[^>]* data-show-count=\"1\"", typed.Html);
         Assert.DoesNotMatch("data-tab-key=\"revs\"[^>]* data-show-count", typed.Html);
 
-        var screenName = await _renderer.RenderAsync(Page(Tabs(",\"type\":\"Eng Doc Details\"", "")), Request(), En);
-        Assert.DoesNotContain("data-pems-type", screenName.Html);
+        var screenName = await _renderer.RenderAsync(Page(Tabs(",\"variant\":\"Eng Doc Details\"", "")), Request(), En);
+        Assert.DoesNotContain("data-pems-variant", screenName.Html);
+
+        // SCRUM-1024: the base variant default is the baseline group; a tab written before the rename (type) keeps its look
+        var baseVariant = await _renderer.RenderAsync(Page(Tabs(",\"variant\":\"default\"", "")), Request(), En);
+        Assert.Contains("id=\"region-tabs-content\" data-pems-tabs>", baseVariant.Html);
+        var legacy = await _renderer.RenderAsync(Page(Tabs(",\"type\":\"minimal\"", "")), Request(), En);
+        Assert.Contains("id=\"region-tabs-content\" data-pems-tabs data-pems-variant=\"minimal\">", legacy.Html);
     }
 
     private sealed class OneDefinition(PublishedDefinition? d) : IDefinitionStore
@@ -255,14 +261,20 @@ public sealed class PageRendererTests : IDisposable
     }
 
     [Fact]
-    public async Task An_instance_without_a_type_renders_as_before_and_a_type_only_adds_data_pems_type_on_its_root()   // SCRUM-936
+    public async Task An_instance_without_a_variant_renders_as_before_and_a_variant_only_adds_data_pems_variant_on_its_root()   // SCRUM-936, SCRUM-1024
     {
         var plain = await _renderer.RenderAsync(Page("{\"content\":[" + Alert("a", "Hello", "x") + "]}"), Request(), En);
-        var moded = await _renderer.RenderAsync(Page("{\"content\":[" + Alert("a", "Hello", "x", extra: ",\"type\":\"outline\"") + "]}"), Request(), En);
+        var moded = await _renderer.RenderAsync(Page("{\"content\":[" + Alert("a", "Hello", "x", extra: ",\"variant\":\"outline\"") + "]}"), Request(), En);
+        var baseVariant = await _renderer.RenderAsync(Page("{\"content\":[" + Alert("a", "Hello", "x", extra: ",\"variant\":\"default\"") + "]}"), Request(), En);
+        var legacy = await _renderer.RenderAsync(Page("{\"content\":[" + Alert("a", "Hello", "x", extra: ",\"type\":\"outline\"") + "]}"), Request(), En);
         Assert.Empty(plain.Problems);
         Assert.Empty(moded.Problems);
-        Assert.DoesNotContain("data-pems-type", plain.Html);
-        Assert.Single(System.Text.RegularExpressions.Regex.Matches(moded.Html, "data-pems-type=\"outline\""));
-        Assert.Equal(plain.Html, moded.Html.Replace(" data-pems-type=\"outline\"", ""));
+        Assert.Empty(baseVariant.Problems);
+        Assert.Empty(legacy.Problems);
+        Assert.DoesNotContain("data-pems-variant", plain.Html);
+        Assert.Single(System.Text.RegularExpressions.Regex.Matches(moded.Html, "data-pems-variant=\"outline\""));
+        Assert.Equal(plain.Html, moded.Html.Replace(" data-pems-variant=\"outline\"", ""));
+        Assert.Equal(plain.Html, baseVariant.Html);   // the base variant is the baseline, byte for byte
+        Assert.Equal(moded.Html, legacy.Html);   // a definition written before the rename keeps its look
     }
 }

@@ -87,7 +87,7 @@
                 }
               }
             ],
-            "type": "minimal"
+            "variant": "minimal"
           },
           "bindings": {
             "record": {
