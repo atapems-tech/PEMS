@@ -362,6 +362,25 @@
 /* SCRUM-932: the tools of a checkbox matrix field (row and column toggles, a row filter) */
 .pems-matrix__filter { max-inline-size: 20rem; margin-block-end: .5rem; }
 .pems-matrix__toggle { margin-inline-end: .4rem; vertical-align: middle; }
+/* SCRUM-1010: layered diagram (server SVG); tones from the theme */
+.pems-ld { margin: 0; }
+.pems-ld__svg { inline-size: 100%; block-size: auto; font-size: 13px; }
+.pems-ld__layer rect { fill: var(--pems-surface); }
+.pems-ld__layer--alt rect { fill: var(--bs-tertiary-bg, var(--pems-surface)); }
+.pems-ld__layer-title { font-weight: 600; fill: var(--pems-text); }
+.pems-ld__node rect { fill: var(--pems-surface); stroke: var(--pems-surface-border); stroke-width: 1.5; }
+.pems-ld__node text { fill: var(--pems-text); }
+.pems-ld__node--success rect { fill: var(--bs-success-bg-subtle); stroke: var(--bs-success); }
+.pems-ld__node--info rect { fill: var(--bs-info-bg-subtle); stroke: var(--bs-info); }
+.pems-ld__node--warning rect { fill: var(--bs-warning-bg-subtle); stroke: var(--bs-warning); }
+.pems-ld__node--danger rect { fill: var(--bs-danger-bg-subtle); stroke: var(--bs-danger); }
+.pems-ld__node--primary rect { fill: var(--bs-primary-bg-subtle); stroke: var(--bs-primary); }
+.pems-ld__node--secondary rect { fill: var(--bs-secondary-bg-subtle); stroke: var(--bs-secondary); }
+.pems-ld__link path { fill: none; stroke: var(--bs-secondary-color, var(--pems-text)); stroke-width: 1.5; }
+.pems-ld__head { fill: var(--bs-secondary-color, var(--pems-text)); }
+.pems-ld__link-label { font-size: 11px; fill: var(--pems-text); paint-order: stroke; stroke: var(--pems-surface); stroke-width: 3px; }
+.pems-ld__link-box:focus-visible rect { stroke-width: 3; stroke: var(--pems-primary); }
+@media print { .pems-ld__list { position: static !important; inline-size: auto !important; block-size: auto !important; clip: auto !important; overflow: visible !important; } }
 
 /* SCRUM-775 file preview annotations (pems-annotate.js): a page bar, a pin layer over the frame and a note form. x and y are percent of the page; --x already mirrors in RTL. */
 .pems-file-preview__bar { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; padding: .375rem .5rem; border-block-end: 1px solid var(--pems-surface-border); }

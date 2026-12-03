@@ -323,4 +323,18 @@ public sealed class RecordViewTests : IDisposable
         Assert.Contains("data-pems-matrix=\"\"", heat.Html);
 
     }
+    [Fact]
+    public async Task The_layered_diagram_takes_its_boxes_from_a_source_and_encodes_their_labels()   // SCRUM-1010
+    {
+        Ship("entity-layered-diagram");
+        var page = Page("{\"layout\":\"list-page\",\"regions\":{\"content\":[{\"id\":\"d\",\"component\":\"def:entity-layered-diagram\",\"options\":{\"id\":\"map\"," +
+            "\"layers\":[{\"key\":\"T-7\",\"title\":{\"en\":\"Things\",\"fa\":\"چیزها\"}}],\"url\":\"/d/things-grid\",\"idField\":\"thingId\",\"layerField\":\"code\",\"labelField\":\"name\"," +
+            "\"nodeUrl\":\"/p/thing-details?id={thingId}\"}}]}}");
+        var result = await _renderer.RenderAsync(page, Request(null), En);
+        Assert.Empty(result.Problems);
+        Assert.Contains("pems-ld__svg", result.Html);
+        Assert.Contains("Things", result.Html);
+        Assert.DoesNotContain("<b>Pump", result.Html);                     // a label is text, never markup
+        Assert.Contains("/p/thing-details?id=7", System.Net.WebUtility.HtmlDecode(result.Html));
+    }
 }
