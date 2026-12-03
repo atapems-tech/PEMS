@@ -12,7 +12,7 @@
     "fa": "گزینه‌ها: نتایج پایبندی"
   },
   "payload": {
-    "kind": "grid",
+    "kind": "provider",
     "provider": "record-options",
     "parameters": {
       "recordType": "productivity-adherence",

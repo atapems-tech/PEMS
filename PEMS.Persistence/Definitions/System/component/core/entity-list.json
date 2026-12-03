@@ -127,6 +127,10 @@
         "type": "string",
         "description": "Saved views of this grid are kept under this key; none without it"
       },
+      "settings": {
+        "type": "object",
+        "description": "The personal settings of the grid (reading pane url, mark read and confirm actions, page sizes); none without it"
+      },
       "exportUrl": {
         "type": "string",
         "description": "The export endpoint of the grid; no export without it"
@@ -207,7 +211,7 @@
             "selectable": "${selectable}",
             "columns": "${columns}",
             "texts": "${texts}",
-            "viewsKey": "${viewsKey}",
+            "viewsKey": "${viewsKey}", "settings": "${settings}",
             "exportUrl": "${exportUrl}",
             "density": "${density}",
             "pageSize": "${pageSize}",

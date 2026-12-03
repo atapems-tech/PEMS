@@ -12,7 +12,7 @@
     "fa": "گزینه‌ها: شاخص‌های برنامه"
   },
   "payload": {
-    "kind": "grid",
+    "kind": "provider",
     "provider": "record-options",
     "parameters": {
       "recordType": "productivity-program-indicator",

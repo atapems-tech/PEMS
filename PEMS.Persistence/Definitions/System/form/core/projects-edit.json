@@ -144,7 +144,7 @@
         },
         "kind": "text",
         "maxLength": 10,
-        "description": {
+        "helpText": {
           "en": "e.g. J - VDR document numbering",
           "fa": "مثلاً J - شماره‌گذاری مدارک VDR"
         }
@@ -157,7 +157,7 @@
         },
         "kind": "text",
         "maxLength": 10,
-        "description": {
+        "helpText": {
           "en": "e.g. 85 - transmittal/VDR numbering",
           "fa": "مثلاً 85 - شماره‌گذاری ترانسمیتال/VDR"
         }
@@ -170,7 +170,7 @@
         },
         "kind": "text",
         "maxLength": 20,
-        "description": {
+        "helpText": {
           "en": "e.g. 3863 - Vendor-format VDR numbering",
           "fa": "مثلاً 3863 - شماره‌گذاری VDR با قالب فروشنده"
         }

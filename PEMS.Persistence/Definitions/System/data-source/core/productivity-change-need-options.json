@@ -12,7 +12,7 @@
     "fa": "گزینه‌ها: نیازهای تغییر"
   },
   "payload": {
-    "kind": "grid",
+    "kind": "provider",
     "provider": "record-options",
     "parameters": {
       "recordType": "productivity-change-need",

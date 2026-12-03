@@ -12,7 +12,7 @@
     "fa": "گزینه‌ها: منبع شاخص"
   },
   "payload": {
-    "kind": "grid",
+    "kind": "provider",
     "provider": "record-options",
     "parameters": {
       "recordType": "indicators-option",

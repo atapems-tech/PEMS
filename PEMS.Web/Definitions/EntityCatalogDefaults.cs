@@ -32,8 +32,8 @@ internal static class EntityCatalogDefaults
         .Add<DefinitionGrantSummary>("GrantKey", e => e.Roles(AdminRoles, null)   // SCRUM-806: a database view as a read-only entity
             .Readable("Kind", "DefinitionKey", "AllowCount", "DenyCount", "RoleCount"))
         .Add<Project>("ProjectId", e => e   // SCRUM-740: the Projects controller had no permission of its own; the menu rule and the signed-in user decide, as before
-            .Readable("ProjectCode", "ProjectName", "ClientName", "Location", "StartDate", "EndDate", "Status", "IsActive", "CreatedDate")
-            .Writable("ProjectCode", "ProjectName", "ClientName", "Location", "StartDate", "EndDate", "Status", "IsActive", "CreatedDate"))
+            .Readable("ProjectCode", "ProjectName", "ClientName", "Location", "StartDate", "EndDate", "Status", "IsActive", "CreatedDate", "PlantCode", "UnitCode", "JobNumber")
+            .Writable("ProjectCode", "ProjectName", "ClientName", "Location", "StartDate", "EndDate", "Status", "IsActive", "CreatedDate", "PlantCode", "UnitCode", "JobNumber"))   // SCRUM-1018: the numbering codes the projects-edit form maps (SCRUM-944)
         .Add<Discipline>("DisciplineId", e => e.Read("DisciplineMaster.View").Create("DisciplineMaster.Create").Edit("DisciplineMaster.Edit")   // SCRUM-682: reads and writes go through the DisciplineMaster operations; the catalog loads the row into the edit form
             .Readable("Code", "Name", "Description", "ImportAliases", "TransmittalCode", "IsActive", "CreatedDate").Writable("Code", "Name", "Description", "ImportAliases", "TransmittalCode"))
         .Add<SoDPolicy>("SoDPolicyId", e => e.Roles(AdminRoles, AdminRoles)
@@ -49,7 +49,7 @@ internal static class EntityCatalogDefaults
         .Add<StorageProvider>("StorageProviderId", e => e.Roles(AdminRoles, null).Readable("Name", "Code", "ProviderType", "Host", "Port", "Username", "RootPath", "BaseUrl", "UseSsl", "UsePassiveMode", "AllowRead", "AllowWrite", "AllowDelete", "IsEnabled", "IsDefault", "LastHealthStatus", "LastHealthCheckAt"))
         // read-only registrations used for related counts and labels
         .Add<Equipment>("EquipmentId", e => e.Read("Equipment.View").Create("Equipment.Create")   // SCRUM-692: the create form writes the new equipment (the permission EquipmentController checked)
-            .Readable("TagNumber", "Name").Writable("TagNumber", "Name", "EquipmentType", "ProjectId", "DisciplineId", "Manufacturer", "Model", "SerialNumber", "Description", "Status", "IsActive", "CreatedDate"))   // SCRUM-667: the choices of the AI tag approval form
+            .Readable("TagNumber", "Name", "IsActive", "Status").Writable("TagNumber", "Name", "EquipmentType", "ProjectId", "DisciplineId", "Manufacturer", "Model", "SerialNumber", "Description", "Status", "IsActive", "CreatedDate"))   // SCRUM-667: the choices of the AI tag approval form
         .Add<EngineeringDocument>("DocumentId", e => e.Read("EngineeringDocuments.View").Readable("ProjectId"))   // R6 (D-944-07): the Documents count of a project, read as the engineering documents list
         .Add<ApplicationUser>("Id", e => e.Roles(AdminRoles, null).Readable("UserName"))
         .Add<Permission>("PermissionId", e => e.Roles(AdminRoles, null).Readable("Name", "IsActive"))

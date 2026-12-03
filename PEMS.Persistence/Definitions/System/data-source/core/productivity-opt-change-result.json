@@ -12,7 +12,7 @@
     "fa": "گزینه‌ها: نتیجه‌ی نیاز به تغییر"
   },
   "payload": {
-    "kind": "grid",
+    "kind": "provider",
     "provider": "record-options",
     "parameters": {
       "recordType": "productivity-option",

@@ -61,6 +61,9 @@ public sealed class PilotPagesTests
         var (_, kinds) = Setup();
         var package = SystemDefinitionSeeder.LoadPackage(kinds, new DefinitionLimits(), Package);
         var shipped = package.Select(d => (d.Kind, d.Key)).ToHashSet();
+        // a help article names its related articles by their code (SCRUM-985, ST-PROC-01), so a shipped code counts as well as a key
+        foreach (var article in package.Where(d => d.Kind == "help-article"))
+            if (System.Text.Json.Nodes.JsonNode.Parse(article.PayloadJson)?["code"]?.GetValue<string>() is { } code) shipped.Add(("help-article", code));
         var broken = new List<string>();
         foreach (var d in package)
             foreach (var r in kinds.First(k => k.Key == d.Kind).References(d.PayloadJson))
