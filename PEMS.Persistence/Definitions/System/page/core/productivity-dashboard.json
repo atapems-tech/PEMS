@@ -191,6 +191,40 @@
             },
             "sort": "criterion"
           }
+        },
+        {
+          "id": "heat",
+          "component": "def:entity-matrix",
+          "options": {
+            "id": "productivity-heat",
+            "url": "/d/productivity-assessment-heat",
+            "rowField": "criterion",
+            "columnField": "period",
+            "valueField": "score",
+            "sort": "criterion",
+            "variant": "heatmap",
+            "bands": [
+              {
+                "from": 0,
+                "to": 30,
+                "tone": "danger"
+              },
+              {
+                "from": 30,
+                "to": 50,
+                "tone": "warning"
+              },
+              {
+                "from": 50,
+                "to": 70,
+                "tone": "info"
+              },
+              {
+                "from": 70,
+                "tone": "success"
+              }
+            ]
+          }
         }
       ],
       "middle": [

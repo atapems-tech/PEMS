@@ -1,0 +1,35 @@
+{
+  "kind": "data-source",
+  "key": "productivity-assessment-heat",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Self-assessment score by criterion and period",
+    "fa": "امتیاز خودارزیابی به تفکیک معیار و دوره"
+  },
+  "description": {
+    "en": "Average final score % per EFQM criterion and period (heat map).",
+    "fa": "میانگین درصد امتیاز نهایی هر معیار EFQM در هر دوره (نقشه‌ی حرارتی)."
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record-aggregate",
+    "parameters": {
+      "recordType": "productivity-assessment",
+      "groupBy": [
+        "criterion",
+        "period"
+      ],
+      "measures": [
+        {
+          "name": "score",
+          "fn": "avg",
+          "field": "finalPct"
+        }
+      ],
+      "where": {
+        "isActive": true
+      }
+    }
+  }
+}

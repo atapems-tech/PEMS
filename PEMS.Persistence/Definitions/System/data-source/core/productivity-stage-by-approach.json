@@ -1,0 +1,35 @@
+{
+  "kind": "data-source",
+  "key": "productivity-stage-by-approach",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Project stages of an approach",
+    "fa": "مراحل پروژه‌ی یک رویکرد"
+  },
+  "description": {
+    "en": "Stages of the chosen approach (PDCA or DMAIC) for the dependent stage select.",
+    "fa": "مراحل رویکرد انتخاب‌شده (PDCA یا DMAIC) برای فهرست وابسته‌ی مرحله."
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "productivity-stage",
+      "fields": [
+        "approach",
+        "name",
+        "nameFa",
+        "displayOrder"
+      ],
+      "sort": [
+        "displayOrder"
+      ],
+      "where": {
+        "isActive": true
+      },
+      "value": "id",
+      "label": "name"
+    }
+  }
+}
