@@ -3,6 +3,16 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-04 - SCRUM-1062: Robust DEC B9, store requisition warehouse choices on the generic entity-options provider (hamid)
+
+### Changed
+
+- SCRUM-1062: `store-requisition-warehouses` (the warehouse choice of the new store requisition form) reads the active warehouses through `entity-options` over `Warehouse`, by code, with `StoreRequisition.View`, the permission the `StoreRequisition.Warehouses` operation checked. Same rows, same order.
+
+### Removed
+
+- SCRUM-1062: the `StoreRequisition.Warehouses` operation.
+
 ## 2026-12-04 - SCRUM-1169: Robust DEC B6, the mechanical equipment active switch on entity.toggle (hamid)
 
 ### Changed
