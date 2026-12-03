@@ -2,6 +2,8 @@
 // The rows are read from cfg.url one page at a time (GET ?page=&pageSize=&sort=&q=&f.col=op:value -> { items, total }) and only the rows in view are written, so 100,000 rows stay smooth
 // (the scroll height is total x row height; browsers hold up to about 10 million pixels here, so some 250,000 rows at the default height). Sort (click, shift for more), column filters,
 // column picker with pinning, density, selection with bulk actions (ids, or "all matching" with the query), export and saved views (per user, in the browser) are all here.
+// SCRUM-845 (R2 F-e): a grid with cfg.settings has a Settings button: each user chooses the reading pane (off or beside the list), mark as read when opened, ask before
+// the named delete, page size, density, shortcuts and (through Columns) the chosen and frozen columns; kept per user in the browser and in the saved views store.
 // All markup is a registered script template (dg-*); this file only fills it. Logical properties only, so the same grid works right-to-left.
 (function () {
     'use strict';
@@ -33,6 +35,17 @@
         } catch (e) { /* storage blocked: nothing is remembered */ }
         return null;
     }
+    // a page of this site shown in a frame (the form dialog, the reading pane) without its own header, side bar and footer
+    function plainFrame(frame) {
+        try {
+            var doc = frame.contentDocument;
+            if (!doc) return;
+            doc.querySelectorAll('header, .pems-topbar, .pems-sidebar, aside.pems-sidebar, footer').forEach(function (el) { el.style.display = 'none'; });
+            var mainEl = doc.querySelector('main');
+            if (mainEl) { mainEl.style.margin = '0'; mainEl.style.padding = '1rem'; mainEl.style.maxWidth = '100%'; }
+            if (doc.body) { doc.body.style.paddingTop = '0'; }
+        } catch (e) { }
+    }
     function token() { var el = document.querySelector('input[name="__RequestVerificationToken"]'); return el ? el.value : ''; }
     /** A form post to an action of the site (the answer is JSON); used for the saved views kept on the server (SCRUM-793). */
     function postForm(url, fields) {
@@ -61,6 +74,23 @@
         var generation = 0;             // a late answer of an older query is ignored
         var logicalPage = 1;            // SCRUM-868: a short last page cannot be derived from clamped scrollTop
         var cursor = -1;                // SCRUM-845: the row index the keyboard shortcuts act on (-1: none)
+        // SCRUM-845 (R2 F-e): the personal settings of the list; without cfg.settings every choice keeps the behaviour of a grid without them
+        var S = cfg.settings || null;
+        var prefsKey = 'PemsGrid.settings.' + root.id;
+        var prefs = { pane: S ? S.pane : 'off', markRead: S ? S.markRead !== false : false, confirm: true, keys: true, pageSize: null };
+        if (S) { prefs.confirm = S.confirm !== false; mergePrefs(store(prefsKey)); }
+        var serverPrefsKey = S && cfg.viewsKey ? cfg.viewsKey + '.settings' : null;
+        function mergePrefs(kept) {
+            if (!kept || typeof kept !== 'object') return;
+            if (kept.pane === 'off' || kept.pane === 'side') prefs.pane = kept.pane;
+            ['markRead', 'confirm', 'keys'].forEach(function (k) { if (typeof kept[k] === 'boolean') prefs[k] = kept[k]; });
+            if (S && S.pageSizes.indexOf(kept.pageSize) >= 0) prefs.pageSize = kept.pageSize;
+        }
+        function savePrefs() {
+            store(prefsKey, prefs);
+            if (serverPrefsKey) postForm('/a/grid-view-save', { viewsKey: serverPrefsKey, name: 'settings', scope: 'user', state: JSON.stringify(prefs) }).catch(function () { /* offline: the browser keeps them */ });
+        }
+        if (S && prefs.pageSize && cfg.pageSize !== 1) cfg.pageSize = prefs.pageSize;
 
         var shell = tpl('dg-root', {
             search: { attrs: { placeholder: T.search, 'aria-label': T.search } },
@@ -99,12 +129,13 @@
             var searchWrap = searchEl.parentElement;
             if (searchWrap && searchWrap.classList.contains('pems-grid__search-wrap')) { searchWrap.parentElement.insertBefore(searchEl, searchWrap); searchWrap.remove(); }
         }
+        if (pgSize && S && cfg.pageSize !== 1) window.PemsTemplate.options(pgSize, S.pageSizes.map(function (n) { return { value: String(n), text: String(n) }; }));
         if (pgSize) {
             if (!pgSize.querySelector('option[value="' + cfg.pageSize + '"]')) {
                 pgSize.appendChild(tpl('dg-view-option', { option: { text: String(cfg.pageSize), attrs: { value: String(cfg.pageSize) } } }));
             }
             pgSize.value = String(cfg.pageSize);
-            pgSize.addEventListener('change', function () { cfg.pageSize = parseInt(pgSize.value, 10) || 50; reload(true); });
+            pgSize.addEventListener('change', function () { cfg.pageSize = parseInt(pgSize.value, 10) || 50; if (S) { prefs.pageSize = cfg.pageSize; savePrefs(); } reload(true); });
         }
         var singleRow = cfg.pageSize === 1;
         if (singleRow) {
@@ -168,6 +199,118 @@
         }
         if (!cfg.exportUrl) slot(shell, 'exportBtn').remove();
         if (!viewsKey) slot(shell, 'viewsBtn').remove();
+
+        // ---- SCRUM-845 (R2 F-e): the Settings button and the reading pane (the scroller and the pane side by side in a body box)
+        var pane = null, paneBox = null, paneFrame = null, paneOpen = null;
+        if (S && !singleRow) {
+            var setBtn = slot(tpl('dg-settings-btn', { button: { attrs: { title: S.texts.settings, 'aria-label': S.texts.settings } } }), 'button');
+            if (!look.iconTools) { setBtn.textContent = S.texts.settings; setBtn.classList.remove('pems-grid__tool-icon'); setBtn.removeAttribute('title'); }
+            var toolsEl = shell.querySelector('.pems-grid__tools');
+            if (toolsEl) toolsEl.appendChild(setBtn);
+            paneBox = tpl('dg-body');
+            scroller.parentNode.insertBefore(paneBox, scroller);
+            slot(paneBox, 'main').appendChild(scroller);
+            pane = tpl('dg-pane', { open: S.texts.openPage, close: { attrs: { 'aria-label': S.texts.close, title: S.texts.close } } });
+            pane.hidden = true;
+            pane.setAttribute('aria-label', S.texts.readingPane);
+            paneFrame = slot(pane, 'frame'); paneOpen = slot(pane, 'open');
+            paneFrame.setAttribute('title', S.texts.readingPane);
+            paneFrame.addEventListener('load', function () { plainFrame(paneFrame); });
+            slot(pane, 'close').addEventListener('click', function () { closePane(); scroller.focus(); });
+            paneBox.appendChild(pane);
+        }
+        function previewOf(item) {
+            if (!item || !S) return null;
+            return S.previewUrl ? actionUrl({ url: S.previewUrl }, item) || null : rowTarget(item);
+        }
+        function paneOn(item) { return !!(pane && prefs.pane === 'side' && previewOf(item)); }
+        function showPane(item) {
+            var href = previewOf(item);
+            if (!href) return;
+            paneFrame.setAttribute('src', href);
+            paneOpen.setAttribute('href', rowTarget(item) || href);
+            if (pane.hidden) { pane.hidden = false; paneBox.classList.add('has-pane'); offsets = layoutColumns(); buildHeader(); draw(); }
+        }
+        function closePane() {
+            if (!pane || pane.hidden) return;
+            pane.hidden = true; paneFrame.removeAttribute('src'); paneBox.classList.remove('has-pane');
+            offsets = layoutColumns(); buildHeader(); draw();
+        }
+        // the action of the row action column with this key
+        function rowAction(key) {
+            var found = null;
+            cfg.columns.forEach(function (c) { (c.actions || []).forEach(function (a) { if (!found && a.key === key) found = a; }); });
+            return found;
+        }
+        // SCRUM-845: opening a row runs the user's "mark as read" quietly (keepalive: the page may already be leaving); the row loses its emphasis
+        function markRead(item) {
+            if (!S || !S.markReadAction || !prefs.markRead || !item) return;
+            if (cfg.emphasisField && !item[cfg.emphasisField]) return;
+            var a = rowAction(S.markReadAction);
+            if (!a || a.method !== 'post' || !holds(a.showWhen, item)) return;
+            fetch(actionUrl(a, item), { method: 'POST', keepalive: true, credentials: 'same-origin', headers: { 'Accept': 'application/json', 'Content-Type': 'application/x-www-form-urlencoded', 'RequestVerificationToken': token() }, body: postedValues(a, String(item[cfg.idField]), item) })
+                .then(function (r) { if (r.ok && cfg.emphasisField) { item[cfg.emphasisField] = false; draw(); } })
+                .catch(function () { /* the row stays as it was */ });
+        }
+        // a row opens in the reading pane when the user chose it, else its page (as before)
+        function openRow(item, index) {
+            if (!item) return;
+            if (paneOn(item)) { markRead(item); showPane(item); if (index >= 0 && index !== cursor) { cursor = index; draw(); } return; }
+            var target = rowTarget(item);
+            if (!target) return;
+            markRead(item);
+            window.location.href = target;
+        }
+        // the user may turn off the confirmation of the named action (the baseline "confirm before trash"); every other confirmation stays
+        function asks(a) { return !!a.confirm && !(S && S.confirmAction && a.key === S.confirmAction && prefs.confirm === false); }
+        function drawSettings() {
+            var X = S.texts;
+            function choice(label, items, value, onChange) {
+                var row = tpl('dg-setting-select', { text: label });
+                var sel = slot(row, 'select');
+                window.PemsTemplate.options(sel, items.map(function (i) { return { value: i[0], text: i[1], selected: i[0] === value }; }));
+                sel.addEventListener('change', function () { onChange(sel.value); });
+                panel.appendChild(row);
+            }
+            function check(label, on, onChange) {
+                var row = tpl('dg-setting-check', { text: label });
+                var box = slot(row, 'box');
+                box.checked = on;
+                box.addEventListener('change', function () { onChange(box.checked); });
+                panel.appendChild(row);
+            }
+            if (pane) choice(X.readingPane, [['off', X.paneOff], ['side', X.paneSide]], prefs.pane, function (v) {
+                prefs.pane = v; savePrefs();
+                if (v === 'off') closePane(); else if (cursor >= 0) { var it = rowAt(cursor); if (paneOn(it)) showPane(it); }
+            });
+            choice(T.density, [['comfortable', T.comfortable], ['compact', T.compact]], state.density, function (v) { state.density = v; offsets = layoutColumns(); draw(); remember(); });
+            if (pgSize) choice(T.pageSize, S.pageSizes.map(function (n) { return [String(n), String(n)]; }), String(cfg.pageSize), function (v) {
+                cfg.pageSize = parseInt(v, 10) || cfg.pageSize; pgSize.value = String(cfg.pageSize); prefs.pageSize = cfg.pageSize; savePrefs(); reload(true);
+            });
+            if (S.markReadAction) check(X.markRead, prefs.markRead, function (on) { prefs.markRead = on; savePrefs(); });
+            if (S.confirmAction) check(X.confirm, prefs.confirm, function (on) { prefs.confirm = on; savePrefs(); });
+            if (cfg.keys && cfg.keys.length) check(X.shortcuts, prefs.keys, function (on) { prefs.keys = on; savePrefs(); });
+            // the chosen and frozen columns are the Columns panel (check box and pin of each column)
+            var colsChoice = tpl('dg-menu-choice', { text: T.columns });
+            colsChoice.addEventListener('click', function () { openPanel('columns'); });
+            panel.appendChild(colsChoice);
+        }
+        // the choices kept on the server follow the user to another device; they win over the ones of this browser
+        if (serverPrefsKey) {
+            fetch('/d/grid-views?f.viewsKey=eq:' + encodeURIComponent(serverPrefsKey) + '&pageSize=10', { headers: { 'Accept': 'application/json' }, credentials: 'same-origin' })
+                .then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); })
+                .then(function (d) {
+                    var v = (d.items || []).filter(function (i) { return i.kind === 'view' && i.scope === 'user' && i.name === 'settings'; })[0];
+                    var kept = v ? parseState(v.state) : null;
+                    if (!kept) return;
+                    var before = cfg.pageSize;
+                    mergePrefs(kept);
+                    store(prefsKey, prefs);
+                    if (prefs.pane === 'off') closePane();
+                    if (prefs.pageSize && prefs.pageSize !== before) { cfg.pageSize = prefs.pageSize; if (pgSize) pgSize.value = String(cfg.pageSize); reload(true); }
+                })
+                .catch(function () { /* no answer or no right: the choices of this browser stay */ });
+        }
 
         // ---- remembered layout (widths, visibility, pinning, density) of this user and grid
         var saved = store(stateKey);
@@ -479,7 +622,7 @@
                 }
                 vc.forEach(function (c) { row.appendChild(cellFor(c, item)); });
                 var target = rowTarget(item);
-                if (target) { row.classList.add('is-clickable'); row.addEventListener('click', (function (u) { return function (e) { if (e.target.closest('a, button, input, select, label, summary, details, .pems-grid__actions')) return; window.location.href = u; }; })(target)); }
+                if (target || paneOn(item)) { row.classList.add('is-clickable'); row.addEventListener('click', (function (it, at) { return function (e) { if (e.target.closest('a, button, input, select, label, summary, details, .pems-grid__actions')) return; openRow(it, at); }; })(item, i)); }
                 rowsBox.appendChild(row);
             }
             var shown = failed ? T.error : total === null ? T.loading : total === 0 ? T.empty : fmt(T.rows, total);
@@ -598,7 +741,7 @@
                     })
                     .catch(function () { statusEl.textContent = T.error; });
             };
-            if (a.confirm && window.PemsDialog && typeof window.PemsDialog.confirm === 'function') window.PemsDialog.confirm(a.confirm).then(function (ok) { if (ok) go(); });
+            if (asks(a) && window.PemsDialog && typeof window.PemsDialog.confirm === 'function') window.PemsDialog.confirm(a.confirm).then(function (ok) { if (ok) go(); });
             else go();
         }
         function actionUrl(a, item) {
@@ -815,7 +958,7 @@
                 resolveBulkIds().then(proceed).catch(function () { statusEl.textContent = T.error; });
             };
             if (a.formUrl) { go(); return; }
-            if (a.confirm && window.PemsDialog && typeof window.PemsDialog.confirm === 'function') window.PemsDialog.confirm(a.confirm).then(function (ok) { if (ok) go(); });
+            if (asks(a) && window.PemsDialog && typeof window.PemsDialog.confirm === 'function') window.PemsDialog.confirm(a.confirm).then(function (ok) { if (ok) go(); });
             else go();
         }
 
@@ -844,6 +987,7 @@
                 item.addEventListener('click', function () { state.density = d; panel.hidden = true; offsets = layoutColumns(); draw(); remember(); });
                 panel.appendChild(item);
             });
+            if (kind === 'settings') drawSettings();
             if (kind === 'keys') (cfg.keys || []).forEach(function (k) {
                 var item = tpl('dg-key-item', { key: k.key === ' ' ? 'Space' : k.key, text: k.label });
                 panel.appendChild(item);
@@ -915,7 +1059,7 @@
             if (kind === 'pageFilters' && dockedPageFilters) { dockedPageFilters.hidden = !dockedPageFilters.hidden; act.setAttribute('aria-pressed', dockedPageFilters.hidden ? 'false' : 'true'); act.classList.toggle('is-active', !dockedPageFilters.hidden); }
             else if (kind === 'summary' && dockedSummary) { dockedSummary.hidden = !dockedSummary.hidden; act.setAttribute('aria-pressed', dockedSummary.hidden ? 'false' : 'true'); act.classList.toggle('is-active', !dockedSummary.hidden); }
             else if (kind === 'filters') { filterRow.hidden = !filterRow.hidden; act.setAttribute('aria-pressed', filterRow.hidden ? 'false' : 'true'); act.classList.toggle('is-active', !filterRow.hidden); }
-            else if (kind === 'columns' || kind === 'density' || kind === 'views') openPanel(kind);
+            else if (kind === 'columns' || kind === 'density' || kind === 'views' || (kind === 'settings' && S)) openPanel(kind);
             else if (kind === 'export') act.setAttribute('href', cfg.exportUrl + (cfg.exportUrl.indexOf('?') < 0 ? '?' : '&') + query(0).toString());
             else if (kind === 'clearSel') { clearSelection(); draw(); }
             else if (kind === 'prevPage' || kind === 'nextPage' || kind === 'firstPage' || kind === 'lastPage') {
@@ -939,11 +1083,6 @@
         // ---- SCRUM-845: keyboard shortcuts (cfg.keys): a row action of the cursor row, a link, or a command; the first grid of a page with keys owns the keyboard
         if (cfg.keys && cfg.keys.length && !document.documentElement.hasAttribute('data-pems-grid-keys')) {
             document.documentElement.setAttribute('data-pems-grid-keys', root.id || '');
-            var findAction = function (key) {
-                var found = null;
-                cfg.columns.forEach(function (c) { (c.actions || []).forEach(function (a) { if (!found && a.key === key) found = a; }); });
-                return found;
-            };
             var moveCursor = function (step) {
                 var count = total || 0;
                 if (!count) return;
@@ -952,10 +1091,12 @@
                 if (top < scroller.scrollTop) scroller.scrollTop = top;
                 else if (top + rh > scroller.scrollTop + scroller.clientHeight) scroller.scrollTop = top + rh - scroller.clientHeight;
                 draw();
+                // SCRUM-845: an open reading pane follows the cursor row
+                if (pane && !pane.hidden) { var at = rowAt(cursor); if (paneOn(at)) { markRead(at); showPane(at); } }
             };
             var cursorItem = function () { return cursor >= 0 ? rowAt(cursor) : null; };
             document.addEventListener('keydown', function (e) {
-                if (e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented) return;
+                if (e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented || prefs.keys === false) return;
                 var t = e.target;
                 if (t && (t.closest('input, textarea, select, [contenteditable=""], [contenteditable="true"]') || t.isContentEditable)) return;
                 var openDialog = Array.prototype.some.call(document.querySelectorAll('dialog[open], .modal.show, [role="dialog"], [aria-modal="true"]'), function (d) { return d.offsetParent !== null || d.getClientRects().length > 0; });
@@ -967,14 +1108,14 @@
                 if (k.command === 'next') moveCursor(1);
                 else if (k.command === 'prev') moveCursor(-1);
                 else if (k.command === 'select') { if (!item || !cfg.selectable) return; var sid = String(item[cfg.idField]); setSelected(sid, !selection[sid]); draw(); }
-                else if (k.command === 'open') { var target = rowTarget(item); if (!target) return; window.location.href = target; }
+                else if (k.command === 'open') { if (!item || (!rowTarget(item) && !paneOn(item))) return; openRow(item, cursor); }
                 else if (k.command === 'search') searchEl.focus();
                 else if (k.command === 'density') { state.density = state.density === 'compact' ? 'comfortable' : 'compact'; offsets = layoutColumns(); draw(); remember(); }
-                else if (k.command === 'clear') { panel.hidden = true; clearSelection(); cursor = -1; draw(); }
+                else if (k.command === 'clear') { panel.hidden = true; closePane(); clearSelection(); cursor = -1; draw(); }
                 else if (k.command === 'help') openPanel('keys');
                 else if (k.href) window.location.href = k.href;
                 else if (k.action) {
-                    var a = findAction(k.action);
+                    var a = rowAction(k.action);
                     if (!a || !item || !holds(a.showWhen, item)) return;
                     var url = actionUrl(a, item);
                     if (a.method === 'post') runRowAction(a, url, String(item[cfg.idField]), item); else window.location.href = url;
@@ -1028,13 +1169,7 @@
             try {
                 var loc = frame.contentWindow.location.pathname;
                 if (isFormModal && loc && loc.indexOf('/f/') !== 0) { if (!followRedirect(frame)) closeModal(); return; }
-                var doc = frame.contentDocument;
-                if (doc) {
-                    doc.querySelectorAll('header, .pems-topbar, .pems-sidebar, aside.pems-sidebar, footer').forEach(function (el) { el.style.display = 'none'; });
-                    var mainEl = doc.querySelector('main');
-                    if (mainEl) { mainEl.style.margin = '0'; mainEl.style.padding = '1rem'; mainEl.style.maxWidth = '100%'; }
-                    if (doc.body) { doc.body.style.paddingTop = '0'; }
-                }
+                plainFrame(frame);
             } catch (e) { }
         });
         document.body.appendChild(modal);

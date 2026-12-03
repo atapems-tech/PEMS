@@ -8,6 +8,25 @@
 
     private static string Join(params string?[] parts) => string.Join(" ", parts.Where(p => !string.IsNullOrWhiteSpace(p)).Select(p => p!.Trim()));
 
+    private static bool LocalPath(string? href) => href is { Length: > 0 } && href[0] == '/' && !href.StartsWith("//", StringComparison.Ordinal) && !href.StartsWith("/\\", StringComparison.Ordinal);
+
+    /// <summary>SCRUM-845: the personal settings of the list; the preview address only as a path of this site, the pane only off or side, page sizes only positive.</summary>
+    private object Settings(GridSettings s)
+    {
+        var x = s.Texts ?? new GridSettingsTexts();
+        string T(PEMS.UI.Abstractions.TranslatableText t) => Locale.Text(t);
+        return new
+        {
+            previewUrl = LocalPath(s.PreviewUrl) ? s.PreviewUrl : null, pane = s.Pane == "side" ? "side" : "off", markReadAction = s.MarkReadAction, markRead = s.MarkRead,
+            confirmAction = s.ConfirmAction, confirm = s.Confirm, pageSizes = s.PageSizes.Where(n => n > 0).Distinct().Order().ToList(),
+            texts = new
+            {
+                settings = T(x.Settings), readingPane = T(x.ReadingPane), paneOff = T(x.PaneOff), paneSide = T(x.PaneSide), markRead = T(x.MarkRead), confirm = T(x.Confirm),
+                shortcuts = T(x.Shortcuts), openPage = T(x.OpenPage), close = T(x.Close)
+            }
+        };
+    }
+
     /// <summary>The configuration the script reads: every text already in the language of the request, nothing else the script has to look up.</summary>
     private string Config()
     {
@@ -23,6 +42,8 @@
             fit = Options.Fit,
             facets = Options.Facets is { } fc ? new { field = fc.Field, source = fc.Source } : null,
             dockLinks = Options.DockLinks is { } dl ? new { from = dl.From, to = dl.To, nav = dl.Nav, icons = dl.Icons } : null,
+            // SCRUM-845 (R2 F-e): written only when the list has personal settings, so a grid without them keeps its configuration byte for byte
+            settings = Options.Settings is { } st ? Settings(st) : null,
             texts = new
             {
                 search = T(t.Search), columns = T(t.Columns), density = T(t.Density), compact = T(t.Compact), comfortable = T(t.Comfortable), export = T(t.Export), views = T(t.Views),

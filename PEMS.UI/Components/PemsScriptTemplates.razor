@@ -174,6 +174,12 @@
         <template data-pems-template="dg-menu-item"><div class="pems-grid__menu-item"><label class="pems-grid__menu-label"><input type="checkbox" class="form-check-input" data-slot="box"><span data-slot="text"></span></label><button type="button" class="pems-grid__pin" data-pin="none" data-slot="pin"></button></div></template>
         <template data-pems-template="dg-key-item"><div class="pems-grid__key-item"><kbd data-slot="key"></kbd><span data-slot="text"></span></div></template>
         <template data-pems-template="dg-menu-choice"><button type="button" class="pems-grid__menu-choice" data-slot="text"></button></template>
+        @* SCRUM-845 (R2 F-e): the personal settings of a list and its reading pane *@
+        <template data-pems-template="dg-settings-btn"><button type="button" class="btn btn-sm btn-outline-secondary pems-grid__tool-icon" data-act="settings" data-slot="button"><i class="bi bi-gear" aria-hidden="true"></i></button></template>
+        <template data-pems-template="dg-setting-select"><label class="pems-grid__setting"><span class="pems-grid__setting-text" data-slot="text"></span><select class="form-select form-select-sm" data-slot="select"></select></label></template>
+        <template data-pems-template="dg-setting-check"><label class="pems-grid__setting pems-grid__setting--check"><input type="checkbox" class="form-check-input" data-slot="box"><span class="pems-grid__setting-text" data-slot="text"></span></label></template>
+        <template data-pems-template="dg-body"><div class="pems-grid__body"><div class="pems-grid__main" data-slot="main"></div></div></template>
+        <template data-pems-template="dg-pane"><aside class="pems-grid__pane"><div class="pems-grid__pane-head"><a class="btn btn-sm btn-link pems-grid__pane-open" data-slot="open"></a><button type="button" class="btn-close" data-slot="close"></button></div><iframe class="pems-grid__pane-frame" data-slot="frame"></iframe></aside></template>
         <template data-pems-template="dg-view-item"><div class="pems-grid__view-item"><button type="button" class="pems-grid__view-name" data-slot="name"></button><button type="button" class="btn btn-sm btn-link text-danger" data-slot="remove"></button></div></template>
         <template data-pems-template="dg-view-scope"><select class="form-select form-select-sm" data-slot="scope"></select></template>
         <template data-pems-template="dg-view-option"><option data-slot="option"></option></template>
