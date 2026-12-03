@@ -1,0 +1,62 @@
+{
+  "kind": "component",
+  "key": "entity-layered-diagram",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Layered diagram over data sources",
+    "fa": "نمودار لایه‌ای روی منابع داده"
+  },
+  "description": {
+    "en": "Boxes in labelled layers with arrows between them (a strategy map's cause and effect, a process map, a dependency view): the boxes and the arrows are the rows of two grid data sources (permission-checked); drawn on the server, right to left for a Persian reader, with a text list of the boxes and links.",
+    "fa": "جعبه‌ها در لایه‌های برچسب‌دار با پیکان میان آن‌ها (علت و معلول نقشه‌ی راهبرد، نقشه‌ی فرایند، نمای وابستگی): جعبه‌ها و پیکان‌ها ردیف‌های دو منبع داده‌ی جدول‌اند (با بررسی دسترسی)؛ روی سرور کشیده می‌شود، برای خواننده‌ی فارسی راست به چپ، با فهرست متنی جعبه‌ها و پیوندها."
+  },
+  "payload": {
+    "parameters": {
+      "id": { "type": "string", "required": true },
+      "layers": { "type": "array", "required": true, "description": "The layers in order: { key, title: { fa, en } }" },
+      "url": { "type": "string", "required": true, "description": "The data source of the boxes: /d/{key}" },
+      "idField": { "type": "string", "default": "id" },
+      "layerField": { "type": "string", "required": true, "description": "The field that holds the key of the box's layer" },
+      "labelField": { "type": "string", "required": true },
+      "toneField": { "type": "string", "description": "A field whose value picks the box's theme tone through tones" },
+      "tones": { "type": "object", "description": "Value of toneField to a theme tone: success, info, warning, danger, primary, secondary" },
+      "nodeUrl": { "type": "string", "description": "A link per box with {field} put in, for example /p/objective?id={id}" },
+      "linksUrl": { "type": "string", "description": "The data source of the arrows: /d/{key}" },
+      "fromField": { "type": "string", "default": "fromId" },
+      "toField": { "type": "string", "default": "toId" },
+      "linkLabelField": { "type": "string" },
+      "title": { "type": "object", "description": "The diagram's name for a screen reader: { fa, en }" }
+    },
+    "instances": [
+      {
+        "id": "diagram",
+        "component": "layered-diagram",
+        "options": {
+          "id": "${id}",
+          "layers": "${layers}",
+          "title": "${title}"
+        },
+        "bindings": {
+          "diagram": {
+            "nodes": {
+              "source": "${url}",
+              "idField": "${idField}",
+              "layerField": "${layerField}",
+              "labelField": "${labelField}",
+              "toneField": "${toneField}",
+              "tones": "${tones}",
+              "url": "${nodeUrl}"
+            },
+            "links": {
+              "source": "${linksUrl}",
+              "fromField": "${fromField}",
+              "toField": "${toField}",
+              "labelField": "${linkLabelField}"
+            }
+          }
+        }
+      }
+    ]
+  }
+}

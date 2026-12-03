@@ -337,6 +337,10 @@ public sealed class PageRenderer(IPemsComponentRenderer renderer, ComponentManif
             {
                 if (!await ApplyMatrixAsync(matrix, options, request, appKey, id, problems, ct)) return;   // not allowed or invalid: the part is hidden
             }
+            if (instance["bindings"] is JsonObject diagramBindings && diagramBindings["diagram"] is JsonObject diagram)
+            {
+                if (!await ApplyDiagramAsync(diagram, options, request, appKey, id, problems, ct)) return;   // SCRUM-1010; not allowed or invalid: the part is hidden
+            }
             if (instance["bindings"] is JsonObject eachBindings && eachBindings["each"] is JsonObject each)
             {
                 // SCRUM-944: the part once per row of a grid data source, its options fed by `map` (a KPI tile per discipline, a chip per sub-type, a name + count line)
@@ -701,6 +705,53 @@ public sealed class PageRenderer(IPemsComponentRenderer renderer, ComponentManif
         if (!fixedRows) options["rows"] = rows;
         if (!fixedCols) options["columns"] = cols;
         options["cells"] = cells;
+        return true;
+    }
+
+    /// <summary>
+    /// SCRUM-1010: the boxes and arrows of a layered diagram from grid data sources (permission-checked, at most 200 rows each):
+    /// <c>{ "nodes": { "source": "/d/objectives", "idField": "id", "layerField": "perspective", "labelField": "title", "toneField": "status", "tones": { "onTrack": "success", "atRisk": "warning" },
+    /// "url": "/p/objective?id={id}" }, "links": { "source": "/d/objective-links", "fromField": "causeId", "toField": "effectId", "labelField": "note" } }</c>. The layers stay as the definition gives them.
+    /// </summary>
+    private async Task<bool> ApplyDiagramAsync(JsonObject diagram, JsonObject options, PipelineRequest request, string appKey, string id, List<string> problems, CancellationToken ct)
+    {
+        static string? F(JsonObject o, string n) => o[n] is JsonValue v && v.GetValueKind() == JsonValueKind.String && !string.IsNullOrWhiteSpace((string?)v) ? (string?)v : null;
+        static string Cell(JsonObject row, string? field) => field is not null && row[field] is JsonValue v ? (v.GetValueKind() == JsonValueKind.String ? (string?)v ?? "" : v.ToJsonString().Trim('"')) : "";
+        if (diagram["nodes"] is not JsonObject nodeBinding || F(nodeBinding, "layerField") is not { } layerField || F(nodeBinding, "labelField") is not { } labelField)
+        { problems.Add($"Instance \"{id}\": the diagram binding needs nodes with a /d/ source, a layerField and a labelField."); return false; }
+        var nodeRows = await ReadRowsAsync(nodeBinding, request, appKey, id, "diagram", 200, problems, ct);
+        if (nodeRows is null) return false;
+        var idField = F(nodeBinding, "idField") ?? "id";
+        var toneField = F(nodeBinding, "toneField");
+        var tones = nodeBinding["tones"] as JsonObject;
+        var url = F(nodeBinding, "url");
+        var nodes = new JsonArray();
+        foreach (var row in nodeRows)
+        {
+            var nodeId = Cell(row, idField);
+            if (nodeId.Length == 0) continue;
+            var node = new JsonObject { ["id"] = nodeId, ["layer"] = Cell(row, layerField), ["label"] = Cell(row, labelField) };
+            if (toneField is not null && Cell(row, toneField) is { Length: > 0 } toneValue) node["tone"] = tones is null ? toneValue : F(tones, toneValue);
+            if (url is not null) node["url"] = System.Text.RegularExpressions.Regex.Replace(url, "\\{([A-Za-z0-9_]+)\\}", m => Uri.EscapeDataString(Cell(row, m.Groups[1].Value)));
+            nodes.Add(node);
+        }
+        options["nodes"] = nodes;
+        if (diagram["links"] is JsonObject linkBinding && F(linkBinding, "source") is not null)   // the arrows are optional
+        {
+            if (F(linkBinding, "fromField") is not { } fromField || F(linkBinding, "toField") is not { } toField)
+            { problems.Add($"Instance \"{id}\": the diagram links need a /d/ source, a fromField and a toField."); return false; }
+            var linkRows = await ReadRowsAsync(linkBinding, request, appKey, id, "diagram links", 200, problems, ct);
+            if (linkRows is null) return false;
+            var labelOf = F(linkBinding, "labelField");
+            var links = new JsonArray();
+            foreach (var row in linkRows)
+            {
+                var link = new JsonObject { ["from"] = Cell(row, fromField), ["to"] = Cell(row, toField) };
+                if (labelOf is not null && Cell(row, labelOf) is { Length: > 0 } text) link["label"] = text;
+                links.Add(link);
+            }
+            options["links"] = links;
+        }
         return true;
     }
 
