@@ -212,8 +212,6 @@ internal static class RecordFields
 /// </summary>
 public sealed class RecordGridProvider(IServiceScopeFactory scopes) : IGridDataProvider
 {
-    /// <summary>A label of a lookup: a field of the target record type, or (SCRUM-1006) a readable property of a platform entity such as Name.</summary>
-    private static readonly System.Text.RegularExpressions.Regex LookupLabel = new("^[A-Za-z][A-Za-z0-9]{0,63}$", System.Text.RegularExpressions.RegexOptions.Compiled);
     public string Key => "record";
     public IReadOnlyCollection<string>? AllowedRoles => null;
 
@@ -230,10 +228,7 @@ public sealed class RecordGridProvider(IServiceScopeFactory scopes) : IGridDataP
         foreach (var k in new[] { "value", "label" })
             if (parameters?[k] is { } vl && (EntityJson.Str(vl) is not { } vn || !(fields.Contains(vn) || vn == "id"))) errors.Add(new("/" + k, "not-exposed", "Def_Err_NotReadable", $"{k} names one of the fields."));
         if (parameters?["where"] is { } w && w is not JsonObject) errors.Add(new("/where", "wrong-type", "Def_Err_Type", "where is an object: field to value."));
-        if (parameters?["lookups"] is JsonArray lookups)
-            for (var i = 0; i < lookups.Count; i++)
-                if (lookups[i] is not JsonObject l || string.IsNullOrWhiteSpace(EntityJson.Str(l["name"])) || !fields.Contains(EntityJson.Str(l["field"]) ?? "") || !LookupLabel.IsMatch(EntityJson.Str(l["label"]) ?? ""))
-                    errors.Add(new($"/lookups/{i}", "wrong-lookup", "Def_Err_Type", "A lookup is { name, field (a lookup field among the fields), label (a field of the target, or a readable property of a platform entity) }."));
+        RecordLookups.Check(parameters, fields, "fields", errors);
         return errors;
     }
 
@@ -270,36 +265,7 @@ public sealed class RecordGridProvider(IServiceScopeFactory scopes) : IGridDataP
         var rows = await RecordDb.RowsAsync(db, sql, paged, fields, ct);
         foreach (var row in rows) foreach (var k in row.Keys.ToList()) row[k] = RecordValues.Shown(row[k]);
 
-        if (JsonNode.Parse(request.Parameters.GetValueOrDefault("lookups") ?? "[]") is JsonArray lookups && rows.Count > 0)
-            foreach (var l in lookups.OfType<JsonObject>())
-            {
-                var column = EntityJson.Str(l["name"])!;
-                var source = type.Field(EntityJson.Str(l["field"]));
-                if (source?.Type == "lookup" && RecordEntityLookups.EntityName(source.Target) is { } entityName)
-                {
-                    // SCRUM-1006: the label of a platform entity, read through the catalog with the entity's own read rights
-                    var entityIds = rows.Select(r => r.GetValueOrDefault(source.Name)).OfType<int>().Distinct().Take(500).ToList();
-                    var entityLabels = await RecordEntityLookups.LabelsAsync(scope.ServiceProvider, entityName, EntityJson.Str(l["label"]) ?? "", entityIds, request.Roles, ct);
-                    foreach (var row in rows) row[column] = entityLabels is not null && row.GetValueOrDefault(source.Name) is int eid ? entityLabels.GetValueOrDefault(eid) : null;
-                    continue;
-                }
-                var target = source?.Type == "lookup" ? await scope.ServiceProvider.GetRequiredService<RecordTypeRegistry>().GetAsync(source.Target, ct) : null;
-                var label = EntityJson.Str(l["label"]);
-                if (target is null || RecordFields.Of(target, label) is null) throw new GridQueryException($"The lookup '{column}' is not set up.");
-                if (!await RecordAccess.CanReadAsync(scope.ServiceProvider, target, request.Roles, ct)) { foreach (var row in rows) row[column] = null; continue; }
-                var ids = rows.Select(r => r.GetValueOrDefault(source!.Name)).OfType<int>().Distinct().Take(500).ToList();
-                var labels = new Dictionary<int, object?>();
-                if (ids.Count > 0)
-                {
-                    var p = ids.Cast<object?>().ToList();
-                    var inList = string.Join(", ", ids.Select((_, i) => "@p" + i.ToString(CultureInfo.InvariantCulture)));
-                    // SCRUM-1005: a row of the target the user may not see gives no label
-                    var visible = RecordRowAccess.Condition(target, request.Roles, request.UserName, v => { p.Add(v); return "@p" + (p.Count - 1).ToString(CultureInfo.InvariantCulture); }) is { } rc ? " AND " + rc : "";
-                    var found = await RecordDb.RowsAsync(db, $"SELECT [Id], {RecordFields.Shown(target, label!, request.Culture)} FROM {RecordSql.Quoted(target.Key)} WHERE [Id] IN ({inList}){visible};", p, ["id", "label"], ct);
-                    foreach (var f in found) labels[(int)f["id"]!] = RecordValues.Shown(f["label"]);
-                }
-                foreach (var row in rows) row[column] = row.GetValueOrDefault(source!.Name) is int id ? labels.GetValueOrDefault(id) : null;
-            }
+        await RecordLookups.ApplyAsync(scope.ServiceProvider, db, type, rows, request.Parameters.GetValueOrDefault("lookups"), request.Roles, request.UserName, request.Culture, ct);
         // SCRUM-1009: the option shape of a dependent select (GET /d/{key}?f.{arg}=value answers items[].value and items[].label)
         var valueField = request.Parameters.GetValueOrDefault("value");
         var labelField = request.Parameters.GetValueOrDefault("label");
@@ -467,6 +433,7 @@ public sealed class RecordAggregateProvider(IServiceScopeFactory scopes) : IGrid
             else if (name is not null) measured.Add(name);
         }
         if (parameters["where"] is { } w && w is not JsonObject) errors.Add(new("/where", "wrong-type", "Def_Err_Type", "where is an object: field to value."));
+        RecordLookups.Check(parameters, groups, "groupBy fields", errors);   // SCRUM-1028: the label of a lookup group
         return errors;
     }
 
@@ -496,6 +463,8 @@ public sealed class RecordAggregateProvider(IServiceScopeFactory scopes) : IGrid
         var names = columns.Select((c, i) => "c" + i.ToString(CultureInfo.InvariantCulture)).ToList();
         var rows = await RecordDb.RowsAsync(db, sql, parameters, names, ct);
         var grouped = Compute(rows.Select(r => names.Select(n => RecordValues.Shown(r[n])).ToArray()), groups, measures, derived);
+        // SCRUM-1028: a group by a lookup field gets the label of the row it points to (lookups name group fields)
+        await RecordLookups.ApplyAsync(scope.ServiceProvider, db, type, grouped, request.Parameters.GetValueOrDefault("lookups"), request.Roles, request.UserName, request.Culture, ct);
         return EntityAggregateProvider.Shape(grouped, request.Grid);
     }
 }
