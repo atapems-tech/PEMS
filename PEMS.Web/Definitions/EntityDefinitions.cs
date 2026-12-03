@@ -292,7 +292,7 @@ public sealed class EntityGridProvider(IServiceScopeFactory scopes, EntityCatalo
         return (items.Cast<object>().ToList(), total);
     }
 
-    private static async Task<Dictionary<string, string>> Labels<T>(PEMSDbContext db, List<object> ids, string keyProperty, string labelProperty, CancellationToken ct) where T : class
+    internal static async Task<Dictionary<string, string>> Labels<T>(PEMSDbContext db, List<object> ids, string keyProperty, string labelProperty, CancellationToken ct) where T : class
     {
         var x = Expression.Parameter(typeof(T), "x");
         var key = typeof(T).GetProperty(keyProperty)!;
