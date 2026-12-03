@@ -47,7 +47,7 @@ public sealed class VdrDetailsOperations(IVDRService vdr, IDocumentCommentServic
             m.DisciplineCodeRaw + (m.IsMultiDiscipline ? " " + localizer["Vs_MultiDiscipline"].Value : ""), m.DocumentClass, m.PlannedFirstIssueDate, m.VendorFormatDocumentNumber, m.DocumentDescription, m.IsOnHold, m.HoldReason, stage,
             canEdit, m.IsActive && !m.IsOnHold && await Can("Hold"), m.IsOnHold && await Can("ReleaseHold"), m.IsActive && await Can("Delete"),
             !running, running && stage == "DisciplineReview" && myPending, running && stage == "DisciplineReview" && !myPending ? localizer["Vd_WaitingOthers"].Value : null, running && stage == "LeadReview", running && stage == "ReturnToVendor",
-            (m.LatestRevisionNo ?? -1) + 1, m.Submissions.Any(), m.PlannedFirstIssueDate?.ToString("yyyy-MM-dd") ?? "", m.DocumentDescription ?? "", m.DocumentClass?.ToString() ?? "", m.EquipmentTagNumber ?? "", m.DisciplineCodeRaw ?? "")];
+            (m.LatestRevisionNo ?? -1) + 1, m.Submissions.Any(), m.PlannedFirstIssueDate?.ToString("yyyy-MM-dd") ?? "", m.DocumentDescription ?? "", m.DocumentClass?.ToString() ?? "", m.EquipmentTagNumber ?? "", m.DisciplineCodeRaw ?? "", currentUser.Roles.Contains(PEMS.Persistence.Identity.SystemRoles.SystemAdmin))];
     }
 
     public async Task<List<VdrStageRow>> StagesAsync(int id)
@@ -82,7 +82,7 @@ public sealed class VdrDetailsOperations(IVDRService vdr, IDocumentCommentServic
             s.ClientCommentDate == null && s.ContractorCommentDueDate.HasValue ? $"{localizer["Vd_ContractorDue"].Value} {s.ContractorCommentDueDate:yyyy-MM-dd}{(s.IsContractorCommentOverdue ? " " + localizer["Vd_OverdueParen"].Value : "")}"
                 : s.ReplySheetDate == null && s.VendorReturnDueDate.HasValue ? $"{localizer["Vd_ReturnDue"].Value} {s.VendorReturnDueDate:yyyy-MM-dd}{(s.IsVendorReturnOverdue ? " " + localizer["Vd_OverdueParen"].Value : "")}" : null,
             s.FtpUploadedDate.HasValue ? s.FtpUploadedDate.Value.ToString("yyyy-MM-dd") : null, s.ClientCommentSheetNo, s.ClientCommentDate, s.ReviewCategory, s.RequiresResubmission,
-            string.IsNullOrEmpty(s.CommentSheetFilePath), string.IsNullOrEmpty(s.ReplySheetFilePath), s.CommentSheetAttachmentId, s.ReplySheetAttachmentId)).ToList();
+            string.IsNullOrEmpty(s.CommentSheetFilePath), string.IsNullOrEmpty(s.ReplySheetFilePath), s.CommentSheetAttachmentId, s.ReplySheetAttachmentId, s.ClientTransmittalId)).ToList();
     }
 
     public async Task<List<VdrFileRow>> FilesAsync(int id)

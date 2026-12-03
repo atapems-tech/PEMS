@@ -65,6 +65,19 @@ public class VdrNumberingAndFilesTests
         Assert.Equal("VDR.Edit", PEMS.Web.Definitions.OperationCatalog.Scan(typeof(PEMS.Application.Common.PemsOperationAttribute).Assembly).Get("VdrFiles", "UploadSubmissionFile")!.Permission);
     }
 
+    [Fact]
+    public void FtpUpload_IsBackAsADefinition_WithTheEditFloor()
+    {
+        // SCRUM-889: the baseline VDRController.UploadToFtp is the definition vdr-upload-ftp over VdrFiles.UploadToFtp, shown on a submission that has not been sent yet
+        var definition = Read("PEMS.Persistence", "Definitions", "System", "action", "core", "vdr-upload-ftp.json");
+        Assert.Contains("\"action\": \"UploadToFtp\"", definition);
+        var page = Read("PEMS.Persistence", "Definitions", "System", "page", "core", "vdr-details.json");
+        Assert.Contains("/f/vdr-upload-ftp?vdrItemId={{params.id}}&submissionId={id}", page);
+        var source = Read("PEMS.Web", "Services", "DocumentFileOperations.cs");
+        Assert.Contains("ftp.UploadAsync(stream, file.FileName, remoteFolder)", source);
+        Assert.Equal("VDR.Edit", PEMS.Web.Definitions.OperationCatalog.Scan(typeof(PEMS.Application.Common.PemsOperationAttribute).Assembly).Get("VdrFiles", "UploadToFtp")!.Permission);
+    }
+
     private static int CountOf(string text, string part)
     {
         int n = 0, i = 0;

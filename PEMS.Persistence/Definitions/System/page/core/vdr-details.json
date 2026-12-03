@@ -295,6 +295,26 @@
                     }
                   },
                   {
+                    "key": "number-official",
+                    "url": "/f/numbering-vdr-official/{id}",
+                    "method": "get",
+                    "showWhen": "row.canNumbers == true",
+                    "label": {
+                      "en": "Official number",
+                      "fa": "شماره‌ی رسمی"
+                    }
+                  },
+                  {
+                    "key": "number-vendor",
+                    "url": "/f/numbering-vdr-vendor/{id}",
+                    "method": "get",
+                    "showWhen": "row.canNumbers == true",
+                    "label": {
+                      "en": "Vendor-format number",
+                      "fa": "شماره با قالب فروشنده"
+                    }
+                  },
+                  {
                     "key": "hold",
                     "url": "/f/vdr-hold?vdrItemId={id}",
                     "method": "get",
@@ -564,10 +584,30 @@
               {
                 "key": "_actions",
                 "type": "actions",
-                "width": 300,
+                "width": 420,
                 "sortable": false,
                 "filterable": false,
                 "actions": [
+                  {
+                    "key": "client-transmittal",
+                    "url": "/p/transmittal-details?id={raw.clientTransmittalId}",
+                    "method": "get",
+                    "showWhen": "row.clientTransmittalId != null",
+                    "label": {
+                      "en": "Client transmittal",
+                      "fa": "ترنسمیتال کارفرما"
+                    }
+                  },
+                  {
+                    "key": "upload-ftp",
+                    "url": "/f/vdr-upload-ftp?vdrItemId={{params.id}}&submissionId={id}",
+                    "method": "get",
+                    "showWhen": "row.ftp == null",
+                    "label": {
+                      "en": "Upload to FTP",
+                      "fa": "بارگذاری روی FTP"
+                    }
+                  },
                   {
                     "key": "comment-sheet",
                     "url": "/f/vdr-comment-sheet?vdrItemId={{params.id}}&submissionId={id}",

@@ -7,7 +7,7 @@ using PEMS.Persistence.Context;
 namespace PEMS.Web.Services;
 
 /// <summary>SCRUM-690, 761, 685: the file-carrying commands of the engineering document and VDR pages (the storage folders and rows are the ones the controllers used).</summary>
-public sealed class DocumentFileOperations(PEMSDbContext context, IFileStorageService storage, IDocumentCommentService comments) : IDocumentFileOperations
+public sealed class DocumentFileOperations(PEMSDbContext context, IFileStorageService storage, IDocumentCommentService comments, IFtpUploadService ftp) : IDocumentFileOperations
 {
     private async Task<int?> SaveAsync(OperationFile? file, string folder)
     {
@@ -76,6 +76,30 @@ public sealed class DocumentFileOperations(PEMSDbContext context, IFileStorageSe
         }
         await context.SaveChangesAsync();
         return (true, $"File uploaded: {file.FileName}");
+    }
+
+    public async Task<(bool Success, string? Error)> UploadVdrToFtpAsync(int vdrItemId, int submissionId, OperationFile? file)
+    {
+        var item = await context.VDRItems.Include(x => x.Project).Include(x => x.Vendor).FirstOrDefaultAsync(x => x.DocumentId == vdrItemId);
+        var submission = await context.VDRSubmissions.FirstOrDefaultAsync(x => x.VDRSubmissionId == submissionId && x.VDRItemId == vdrItemId);
+        if (item is null || submission is null) throw new InvalidOperationException("The submission was not found.");
+        if (file is null || file.Bytes.Length == 0) return (false, "فایلی انتخاب نشده.");
+        var remoteFolder = !string.IsNullOrWhiteSpace(item.FolderNoOnFtp) ? item.FolderNoOnFtp! : $"{item.Project?.ProjectCode}/{item.Vendor?.Name}/{item.DocumentNumber}";
+        string remotePath;
+        try
+        {
+            await using var stream = new MemoryStream(file.Bytes);
+            remotePath = await ftp.UploadAsync(stream, file.FileName, remoteFolder);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            return (false, "آپلود روی FTP ناموفق بود.");
+        }
+        submission.FtpUploadedDate = DateTime.Now;
+        submission.FtpRemotePath = remotePath;
+        if (string.IsNullOrWhiteSpace(item.FolderNoOnFtp)) item.FolderNoOnFtp = remoteFolder;
+        await context.SaveChangesAsync();
+        return (true, $"روی FTP آپلود شد: {remotePath}");
     }
 
     public async Task<(bool Success, string? Error)> UploadVdrCommentSheetAsync(int submissionId, OperationFile file)
