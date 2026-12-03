@@ -13,10 +13,15 @@
   },
   "payload": {
     "kind": "grid",
-    "provider": "operation",
+    "provider": "entity",
     "parameters": {
-      "model": "DocumentPage",
-      "action": "UploadProjects"
+      "entity": "Project",
+      "fields": [
+        "ProjectName"
+      ],
+      "where": {
+        "IsActive": true
+      }
     }
   }
 }

@@ -296,7 +296,6 @@ public sealed class DocumentPagesOperations(
         => await DetailAsync(id) is { } d ? d.Comments.Select(c => new ReviewCommentRow(c.EngineeringDocumentCommentId, c.CommentText, c.RaisedByName, c.RaisedDate, c.ActionStatus, c.ResponseText, string.IsNullOrEmpty(c.ResponseText))).ToList() : [];
 
     // ---------------------------------------------------------------- upload and intelligence
-    public async Task<List<DocChoice>> UploadProjectsAsync() => await context.Projects.AsNoTracking().Where(x => x.IsActive).Select(x => new DocChoice(x.ProjectId.ToString(), x.ProjectName)).ToListAsync();
 
     public async Task<List<IntelligenceCountsRow>> IntelligenceCountsAsync()
     {

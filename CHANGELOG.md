@@ -3,6 +3,15 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-04 - SCRUM-1133: document upload project choices on the generic entity provider (hamid)
+
+### Changed
+
+- SCRUM-1133 (Robust DEC B11, unit document): `document-upload-projects-opts` (the document upload form) and `document-upload-projects` read the active `Project` rows through `entity-options` and `entity`.
+  - Access is unchanged: neither the operation nor `Project` names a permission.
+  - One visible difference: the form options are now sorted by name.
+  - `DocumentPage.UploadProjects` is removed from `IDocumentPagesOperations` and `DocumentPagesOperations`.
+
 ## 2026-12-04 - SCRUM-1131: MDR import project choices on the generic entity provider (hamid)
 
 ### Changed

@@ -162,9 +162,6 @@ public interface IDocumentPagesOperations
     Task<List<DccLetterRow>> DccRecentAsync();
 
     // ---- document upload and the intelligence queue
-    /// <summary>The projects of the upload form; the role gate of the Import Center card is checked by the upload action itself.</summary>
-    [PEMS.Application.Common.PemsOperation("DocumentPage", "UploadProjects")]
-    Task<List<DocChoice>> UploadProjectsAsync();
 
     [PEMS.Application.Common.PemsOperation("DocumentPage", "IntelligenceCounts", "EngineeringDocuments.View")]
     Task<List<IntelligenceCountsRow>> IntelligenceCountsAsync();
