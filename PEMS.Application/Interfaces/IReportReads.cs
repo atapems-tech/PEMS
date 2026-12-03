@@ -35,9 +35,6 @@ public interface IReportReads
     [PEMS.Application.Common.PemsOperation("Report", "Operations")]
     Task<List<ReportRow>> OperationsAsync(string? periodType = null, DateTime? anchorOrFrom = null, DateTime? toDate = null, int? productionWorkCenterId = null, int? materialItemId = null);
 
-    [PEMS.Application.Common.PemsOperation("Report", "Projects")]
-    Task<List<ReportChoiceRow>> ProjectsAsync();
-
     [PEMS.Application.Common.PemsOperation("Report", "Disciplines")]
     Task<List<ReportChoiceRow>> DisciplinesAsync();
 
