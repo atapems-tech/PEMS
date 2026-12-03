@@ -21,6 +21,7 @@
           "component": "content-blocks",
           "options": {
             "id": "nav",
+            "type": "strip",
             "blocks": [
               {
                 "type": "link",
