@@ -78,6 +78,27 @@
           }
         },
         {
+          "id": "k-disciplines",
+          "component": "kpi-tile",
+          "options": {
+            "label": {
+              "en": "Discipline",
+              "fa": "دیسیپلین"
+            },
+            "icon": "bi-diagram-3"
+          },
+          "bindings": {
+            "each": {
+              "source": "/d/equipment-discipline-counts",
+              "top": 4,
+              "map": {
+                "label": "disciplineName",
+                "value": "count"
+              }
+            }
+          }
+        },
+        {
           "id": "list",
           "component": "def:entity-list",
           "options": {
