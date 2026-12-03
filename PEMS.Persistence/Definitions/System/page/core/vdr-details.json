@@ -46,6 +46,17 @@
                     "fa": "ویرایش"
                   }
                 }
+              ],
+              "notices": [
+                {
+                  "key": "holdReason",
+                  "tone": "warning",
+                  "icon": "bi-pause-circle",
+                  "prefix": {
+                    "en": "On hold:",
+                    "fa": "در انتظار:"
+                  }
+                }
               ]
             }
           },
@@ -97,28 +108,6 @@
             "id": "vdr-head",
             "fields": [
               {
-                "key": "overdue",
-                "label": {
-                  "en": "Overdue",
-                  "fa": "دیرکرد"
-                },
-                "type": "bool"
-              },
-              {
-                "key": "vendor",
-                "label": {
-                  "en": "Vendor",
-                  "fa": "فروشنده"
-                }
-              },
-              {
-                "key": "project",
-                "label": {
-                  "en": "Project",
-                  "fa": "پروژه"
-                }
-              },
-              {
                 "key": "type",
                 "label": {
                   "en": "Type",
@@ -137,7 +126,8 @@
                 "label": {
                   "en": "Equipment",
                   "fa": "تجهیز"
-                }
+                },
+                "hrefTemplate": "/p/equipment-passport?id={{equipmentId}}"
               },
               {
                 "key": "discipline",
@@ -171,19 +161,12 @@
                 "mono": true
               },
               {
-                "key": "onHold",
+                "key": "overdue",
                 "label": {
-                  "en": "On hold",
-                  "fa": "در انتظار"
+                  "en": "Overdue",
+                  "fa": "دیرکرد"
                 },
                 "type": "bool"
-              },
-              {
-                "key": "holdReason",
-                "label": {
-                  "en": "Hold reason",
-                  "fa": "دلیل نگه‌داشتن"
-                }
               },
               {
                 "key": "description",
@@ -208,7 +191,8 @@
               "en": "Overview",
               "fa": "نمای کلی"
             },
-            "icon": "bi-card-text"
+            "icon": "bi-info-circle",
+            "showCount": false
           }
         },
         {
@@ -411,8 +395,9 @@
               "en": "Workflow",
               "fa": "گردش کار"
             },
-            "icon": "bi-diagram-3",
-            "default": true
+            "icon": "bi-signpost-split",
+            "default": true,
+            "showCount": false
           }
         },
         {
@@ -447,7 +432,8 @@
               "en": "Workflow",
               "fa": "گردش کار"
             },
-            "icon": "bi-diagram-3"
+            "icon": "bi-signpost-split",
+            "showCount": false
           }
         },
         {
@@ -472,7 +458,7 @@
               "en": "Submissions",
               "fa": "ارسال‌ها"
             },
-            "icon": "bi-send"
+            "icon": "bi-clock-history"
           }
         },
         {
@@ -636,7 +622,7 @@
               "en": "Submissions",
               "fa": "ارسال‌ها"
             },
-            "icon": "bi-send"
+            "icon": "bi-clock-history"
           }
         },
         {
@@ -808,7 +794,8 @@
               "en": "Comments",
               "fa": "کامنت‌ها"
             },
-            "icon": "bi-chat-square-text"
+            "icon": "bi-chat-square-text",
+            "showCount": false
           }
         },
         {
@@ -969,7 +956,8 @@
               "en": "Comments",
               "fa": "کامنت‌ها"
             },
-            "icon": "bi-chat-square-text"
+            "icon": "bi-chat-square-text",
+            "showCount": false
           }
         },
         {
@@ -994,7 +982,8 @@
               "en": "Workflow",
               "fa": "گردش کار"
             },
-            "icon": "bi-diagram-3"
+            "icon": "bi-signpost-split",
+            "showCount": false
           }
         },
         {
@@ -1062,7 +1051,8 @@
               "en": "Workflow",
               "fa": "گردش کار"
             },
-            "icon": "bi-diagram-3"
+            "icon": "bi-signpost-split",
+            "showCount": false
           }
         },
         {
@@ -1087,7 +1077,7 @@
               "en": "Correspondence",
               "fa": "مکاتبات"
             },
-            "icon": "bi-envelope"
+            "icon": "bi-envelope-paper"
           }
         },
         {
@@ -1169,7 +1159,7 @@
               "en": "Correspondence",
               "fa": "مکاتبات"
             },
-            "icon": "bi-envelope"
+            "icon": "bi-envelope-paper"
           }
         }
       ]
