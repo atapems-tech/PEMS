@@ -1,0 +1,70 @@
+{
+  "kind": "reference-data",
+  "key": "corp-strategy-sample-measurements",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "نمونه: مقادیر شاخص",
+    "en": "Sample: Indicator values"
+  },
+  "description": {
+    "fa": "داده‌ی نمونه‌ی ساختگی برای نمایش و آزمون",
+    "en": "Synthetic demo rows for demo and testing"
+  },
+  "payload": {
+    "list": "corp-strategy-sample-measurements",
+    "recordType": "corp-strategy-measurement",
+    "owner": "application",
+    "sample": true,
+    "rows": [
+      {
+        "key": "IND-FIN-01-Y1-Q1",
+        "values": {
+          "indicatorCode": "IND-FIN-01",
+          "objectiveId": "F1",
+          "periodYear": 2030,
+          "quarter": 1,
+          "actual": 8.6,
+          "target": 9,
+          "decreasing": false
+        }
+      },
+      {
+        "key": "IND-MKT-01-Y1-Q1",
+        "values": {
+          "indicatorCode": "IND-MKT-01",
+          "objectiveId": "C1",
+          "periodYear": 2030,
+          "quarter": 1,
+          "actual": 6.5,
+          "target": 8,
+          "decreasing": false
+        }
+      },
+      {
+        "key": "IND-OPS-01-Y1-Q1",
+        "values": {
+          "indicatorCode": "IND-OPS-01",
+          "objectiveId": "P1",
+          "periodYear": 2030,
+          "quarter": 1,
+          "actual": 3.9,
+          "target": 3.5,
+          "decreasing": true
+        }
+      },
+      {
+        "key": "IND-HRD-01-Y1-Q1",
+        "values": {
+          "indicatorCode": "IND-HRD-01",
+          "objectiveId": "L1",
+          "periodYear": 2030,
+          "quarter": 1,
+          "actual": 21,
+          "target": 20,
+          "decreasing": false
+        }
+      }
+    ]
+  }
+}

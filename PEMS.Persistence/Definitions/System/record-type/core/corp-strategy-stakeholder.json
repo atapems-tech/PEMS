@@ -1,0 +1,74 @@
+{
+  "kind": "record-type",
+  "key": "corp-strategy-stakeholder",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ذی‌نفع",
+    "en": "Stakeholder"
+  },
+  "description": {
+    "fa": "جدول ذی‌نفع",
+    "en": "Table of stakeholder records"
+  },
+  "payload": {
+    "titleField": "title",
+    "fields": [
+      {
+        "name": "stakeholderGroup",
+        "type": "lookup",
+        "title": {
+          "fa": "گروه ذی‌نفع",
+          "en": "Stakeholder group"
+        },
+        "target": "corp-strategy-stakeholder-group",
+        "required": true
+      },
+      {
+        "name": "title",
+        "type": "text",
+        "title": {
+          "fa": "عنوان (انگلیسی)",
+          "en": "Title (English)"
+        },
+        "maxLength": 400,
+        "required": true
+      },
+      {
+        "name": "titleFa",
+        "type": "text",
+        "title": {
+          "fa": "عنوان (فارسی)",
+          "en": "Title (Persian)"
+        },
+        "maxLength": 400,
+        "required": true
+      },
+      {
+        "name": "isKey",
+        "type": "bool",
+        "title": {
+          "fa": "ذی‌نفع کلیدی",
+          "en": "Key stakeholder"
+        },
+        "default": false
+      },
+      {
+        "name": "priority",
+        "type": "number",
+        "title": {
+          "fa": "اولویت",
+          "en": "Priority"
+        },
+        "min": 1,
+        "max": 5
+      }
+    ],
+    "permissions": {
+      "read": "CorpStrategy.View",
+      "create": "CorpStrategy.Edit",
+      "edit": "CorpStrategy.Edit",
+      "delete": "CorpStrategy.Edit"
+    }
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "kind": "data-source",
+  "key": "corp-strategy-unit-strategy-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ردیف‌های استراتژی واحد",
+    "en": "Unit strategy rows"
+  },
+  "description": {
+    "fa": "خواندن جدول استراتژی واحد",
+    "en": "Reads the unit strategy table"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "corp-strategy-unit-strategy",
+      "fields": [
+        "code",
+        "unitCode",
+        "strategyType",
+        "internalFactorId",
+        "externalFactorId",
+        "macroStrategyId",
+        "changeStatus",
+        "horizon",
+        "perspective",
+        "title",
+        "titleFa",
+        "status",
+        "isActive"
+      ],
+      "search": [
+        "code",
+        "title",
+        "titleFa",
+        "unitCode"
+      ],
+      "sort": [
+        "code"
+      ],
+      "lookups": [
+        {
+          "name": "strategyTypeName",
+          "field": "strategyType",
+          "label": "title"
+        },
+        {
+          "name": "internalFactorName",
+          "field": "internalFactorId",
+          "label": "title"
+        },
+        {
+          "name": "externalFactorName",
+          "field": "externalFactorId",
+          "label": "title"
+        },
+        {
+          "name": "macroStrategyName",
+          "field": "macroStrategyId",
+          "label": "title"
+        },
+        {
+          "name": "changeStatusName",
+          "field": "changeStatus",
+          "label": "title"
+        },
+        {
+          "name": "horizonName",
+          "field": "horizon",
+          "label": "title"
+        },
+        {
+          "name": "perspectiveName",
+          "field": "perspective",
+          "label": "title"
+        }
+      ]
+    }
+  }
+}

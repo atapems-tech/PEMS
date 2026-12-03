@@ -1,0 +1,22 @@
+{
+  "kind": "data-source",
+  "key": "corp-strategy-macro-goal-options",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "گزینه‌های هدف کلان",
+    "en": "Macro goal options"
+  },
+  "description": {
+    "fa": "گزینه‌های انتخاب هدف کلان",
+    "en": "Choices of macro goal"
+  },
+  "payload": {
+    "kind": "provider",
+    "provider": "record-options",
+    "parameters": {
+      "recordType": "corp-strategy-macro-goal",
+      "label": "title"
+    }
+  }
+}

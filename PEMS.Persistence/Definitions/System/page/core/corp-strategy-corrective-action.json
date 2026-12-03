@@ -1,0 +1,98 @@
+{
+  "kind": "page",
+  "key": "corp-strategy-corrective-action",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "اقدام اصلاحی",
+    "en": "Corrective action"
+  },
+  "description": {
+    "fa": "فهرست اقدام اصلاحی (تعریف صفحه)",
+    "en": "Corrective action list (page definition)"
+  },
+  "payload": {
+    "layout": "list-page",
+    "route": "corp-strategy-corrective-action",
+    "template": "entity-list",
+    "args": {
+      "id": "corp-strategy-corrective-action",
+      "url": "/d/corp-strategy-corrective-action-grid",
+      "idField": "id",
+      "viewsKey": "corp-strategy-corrective-action",
+      "columns": [
+        {
+          "key": "code",
+          "header": {
+            "fa": "کد",
+            "en": "Code"
+          },
+          "width": 160
+        },
+        {
+          "key": "levelName",
+          "header": {
+            "fa": "سطح",
+            "en": "Level"
+          },
+          "width": 160
+        },
+        {
+          "key": "objectiveName",
+          "header": {
+            "fa": "هدف راهبردی",
+            "en": "Strategic objective"
+          },
+          "width": 160
+        },
+        {
+          "key": "unitCode",
+          "header": {
+            "fa": "کد واحد",
+            "en": "Unit code"
+          },
+          "width": 160
+        },
+        {
+          "key": "caOwner",
+          "header": {
+            "fa": "مسئول",
+            "en": "Owner"
+          },
+          "width": 160
+        },
+        {
+          "key": "dueDate",
+          "header": {
+            "fa": "موعد",
+            "en": "Due date"
+          },
+          "width": 160,
+          "type": "date"
+        },
+        {
+          "key": "status",
+          "header": {
+            "fa": "وضعیت",
+            "en": "Status"
+          },
+          "width": 160
+        },
+        {
+          "key": "isActive",
+          "header": {
+            "fa": "فعال",
+            "en": "Active"
+          },
+          "width": 90,
+          "type": "bool"
+        }
+      ],
+      "newUrl": "/f/corp-strategy-corrective-action-create",
+      "newLabel": {
+        "fa": "اقدام اصلاحی جدید",
+        "en": "New corrective action"
+      }
+    }
+  }
+}

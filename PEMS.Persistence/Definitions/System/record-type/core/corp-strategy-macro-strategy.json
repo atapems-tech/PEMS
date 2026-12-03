@@ -1,0 +1,123 @@
+{
+  "kind": "record-type",
+  "key": "corp-strategy-macro-strategy",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "استراتژی کلان",
+    "en": "Macro strategy"
+  },
+  "description": {
+    "fa": "جدول استراتژی کلان",
+    "en": "Table of macro strategy records"
+  },
+  "payload": {
+    "titleField": "title",
+    "fields": [
+      {
+        "name": "code",
+        "type": "text",
+        "title": {
+          "fa": "کد",
+          "en": "Code"
+        },
+        "maxLength": 10,
+        "required": true,
+        "unique": true
+      },
+      {
+        "name": "strategyType",
+        "type": "lookup",
+        "title": {
+          "fa": "نوع",
+          "en": "Type"
+        },
+        "target": "corp-strategy-strategy-type",
+        "required": true
+      },
+      {
+        "name": "perspective",
+        "type": "lookup",
+        "title": {
+          "fa": "منظر",
+          "en": "Perspective"
+        },
+        "target": "corp-strategy-perspective",
+        "required": true
+      },
+      {
+        "name": "internalFactorId",
+        "type": "lookup",
+        "title": {
+          "fa": "عامل داخلی",
+          "en": "Internal factor"
+        },
+        "target": "corp-strategy-factor",
+        "required": true
+      },
+      {
+        "name": "externalFactorId",
+        "type": "lookup",
+        "title": {
+          "fa": "عامل خارجی",
+          "en": "External factor"
+        },
+        "target": "corp-strategy-factor",
+        "required": true
+      },
+      {
+        "name": "macroGoalId",
+        "type": "lookup",
+        "title": {
+          "fa": "هدف کلان",
+          "en": "Macro goal"
+        },
+        "target": "corp-strategy-macro-goal"
+      },
+      {
+        "name": "changeStatus",
+        "type": "lookup",
+        "title": {
+          "fa": "وضعیت تغییر",
+          "en": "Change status"
+        },
+        "target": "corp-strategy-change-status"
+      },
+      {
+        "name": "title",
+        "type": "text",
+        "title": {
+          "fa": "عنوان (انگلیسی)",
+          "en": "Title (English)"
+        },
+        "maxLength": 400,
+        "required": true
+      },
+      {
+        "name": "titleFa",
+        "type": "text",
+        "title": {
+          "fa": "عنوان (فارسی)",
+          "en": "Title (Persian)"
+        },
+        "maxLength": 400,
+        "required": true
+      },
+      {
+        "name": "status",
+        "type": "status",
+        "title": {
+          "fa": "وضعیت تصویب",
+          "en": "Approval status"
+        },
+        "workflow": "corp-strategy-macro-approval"
+      }
+    ],
+    "permissions": {
+      "read": "CorpStrategy.View",
+      "create": "CorpStrategy.Edit",
+      "edit": "CorpStrategy.Edit",
+      "delete": "CorpStrategy.Edit"
+    }
+  }
+}

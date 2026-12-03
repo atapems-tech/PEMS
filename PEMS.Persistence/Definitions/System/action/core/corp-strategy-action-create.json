@@ -1,0 +1,67 @@
+{
+  "kind": "action",
+  "key": "corp-strategy-action-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ثبت اقدام",
+    "en": "Add action"
+  },
+  "description": {
+    "fa": "ذخیره‌ی اقدام جدید",
+    "en": "Saves a new action"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "action.steps",
+    "parameters": {
+      "steps": [
+        {
+          "handler": "record.create",
+          "as": "rec",
+          "parameters": {
+            "recordType": "corp-strategy-action",
+            "map": {
+              "code": "code",
+              "microObjectiveId": "microObjectiveId",
+              "title": "title",
+              "titleFa": "titleFa",
+              "aim": "aim",
+              "aimFa": "aimFa",
+              "startDate": "startDate",
+              "endDate": "endDate",
+              "actionOwner": "actionOwner",
+              "coWorker": "coWorker",
+              "reporter": "reporter",
+              "budget": "budget",
+              "weight": "weight",
+              "progress": "progress"
+            },
+            "required": [
+              "code",
+              "microObjectiveId",
+              "title",
+              "titleFa"
+            ],
+            "unique": [
+              {
+                "fields": [
+                  "code"
+                ],
+                "message": {
+                  "fa": "این کد قبلاً ثبت شده است.",
+                  "en": "This code already exists."
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "success": {
+      "fa": "اقدام ثبت شد.",
+      "en": "Action saved."
+    },
+    "redirect": "/p/corp-strategy-action"
+  }
+}

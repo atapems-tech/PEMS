@@ -1,0 +1,22 @@
+{
+  "kind": "data-source",
+  "key": "corp-strategy-macro-strategy-options",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "گزینه‌های استراتژی کلان",
+    "en": "Macro strategy options"
+  },
+  "description": {
+    "fa": "گزینه‌های انتخاب استراتژی کلان",
+    "en": "Choices of macro strategy"
+  },
+  "payload": {
+    "kind": "provider",
+    "provider": "record-options",
+    "parameters": {
+      "recordType": "corp-strategy-macro-strategy",
+      "label": "title"
+    }
+  }
+}

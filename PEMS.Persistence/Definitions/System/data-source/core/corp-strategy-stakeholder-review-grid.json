@@ -1,0 +1,45 @@
+{
+  "kind": "data-source",
+  "key": "corp-strategy-stakeholder-review-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ردیف‌های پایش ذی‌نفع",
+    "en": "Stakeholder review rows"
+  },
+  "description": {
+    "fa": "خواندن جدول پایش ذی‌نفع",
+    "en": "Reads the stakeholder review table"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "corp-strategy-stakeholder-review",
+      "fields": [
+        "stakeholderId",
+        "reviewYear",
+        "half",
+        "satisfaction",
+        "finding",
+        "findingFa",
+        "followUp",
+        "followUpFa",
+        "isActive"
+      ],
+      "search": [
+        "stakeholderId"
+      ],
+      "sort": [
+        "stakeholderId"
+      ],
+      "lookups": [
+        {
+          "name": "stakeholderName",
+          "field": "stakeholderId",
+          "label": "title"
+        }
+      ]
+    }
+  }
+}

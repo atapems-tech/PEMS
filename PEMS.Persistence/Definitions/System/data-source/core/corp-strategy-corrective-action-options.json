@@ -1,0 +1,22 @@
+{
+  "kind": "data-source",
+  "key": "corp-strategy-corrective-action-options",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "گزینه‌های اقدام اصلاحی",
+    "en": "Corrective action options"
+  },
+  "description": {
+    "fa": "گزینه‌های انتخاب اقدام اصلاحی",
+    "en": "Choices of corrective action"
+  },
+  "payload": {
+    "kind": "provider",
+    "provider": "record-options",
+    "parameters": {
+      "recordType": "corp-strategy-corrective-action",
+      "label": "code"
+    }
+  }
+}

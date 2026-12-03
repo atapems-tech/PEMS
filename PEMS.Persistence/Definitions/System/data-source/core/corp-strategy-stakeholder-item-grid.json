@@ -1,0 +1,54 @@
+{
+  "kind": "data-source",
+  "key": "corp-strategy-stakeholder-item-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ردیف‌های مورد ذی‌نفع",
+    "en": "Stakeholder item rows"
+  },
+  "description": {
+    "fa": "خواندن جدول مورد ذی‌نفع",
+    "en": "Reads the stakeholder item table"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "corp-strategy-stakeholder-item",
+      "fields": [
+        "stakeholderId",
+        "itemType",
+        "text",
+        "textFa",
+        "itemOwner",
+        "reviewPeriod",
+        "mechanism",
+        "isActive"
+      ],
+      "search": [
+        "stakeholderId"
+      ],
+      "sort": [
+        "stakeholderId"
+      ],
+      "lookups": [
+        {
+          "name": "stakeholderName",
+          "field": "stakeholderId",
+          "label": "title"
+        },
+        {
+          "name": "itemTypeName",
+          "field": "itemType",
+          "label": "title"
+        },
+        {
+          "name": "reviewPeriodName",
+          "field": "reviewPeriod",
+          "label": "title"
+        }
+      ]
+    }
+  }
+}

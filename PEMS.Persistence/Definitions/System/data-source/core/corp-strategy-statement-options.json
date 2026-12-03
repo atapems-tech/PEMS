@@ -1,0 +1,22 @@
+{
+  "kind": "data-source",
+  "key": "corp-strategy-statement-options",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "گزینه‌های ارکان جهت‌ساز",
+    "en": "Direction statement options"
+  },
+  "description": {
+    "fa": "گزینه‌های انتخاب ارکان جهت‌ساز",
+    "en": "Choices of direction statement"
+  },
+  "payload": {
+    "kind": "provider",
+    "provider": "record-options",
+    "parameters": {
+      "recordType": "corp-strategy-statement",
+      "label": "unitCode"
+    }
+  }
+}

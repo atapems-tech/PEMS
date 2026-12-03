@@ -1,0 +1,42 @@
+{
+  "kind": "reference-data",
+  "key": "corp-strategy-sample-stakeholder-items",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "نمونه: موارد ذی‌نفعان",
+    "en": "Sample: Stakeholder items"
+  },
+  "description": {
+    "fa": "داده‌ی نمونه‌ی ساختگی برای نمایش و آزمون",
+    "en": "Synthetic demo rows for demo and testing"
+  },
+  "payload": {
+    "list": "corp-strategy-sample-stakeholder-items",
+    "recordType": "corp-strategy-stakeholder-item",
+    "owner": "application",
+    "sample": true,
+    "rows": [
+      {
+        "key": "SH01-I1",
+        "values": {
+          "stakeholderId": "SH01",
+          "itemType": "EXPECTATION",
+          "text": "On-time delivery and consistent quality",
+          "textFa": "تحویل به‌موقع و کیفیت یکنواخت",
+          "reviewPeriod": "QUARTERLY"
+        }
+      },
+      {
+        "key": "SH02-I1",
+        "values": {
+          "stakeholderId": "SH02",
+          "itemType": "EXPECTATION",
+          "text": "Clear training and career path",
+          "textFa": "مسیر آموزش و رشد شغلی روشن",
+          "reviewPeriod": "YEARLY"
+        }
+      }
+    ]
+  }
+}

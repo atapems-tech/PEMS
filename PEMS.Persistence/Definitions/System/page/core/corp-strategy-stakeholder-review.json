@@ -1,0 +1,76 @@
+{
+  "kind": "page",
+  "key": "corp-strategy-stakeholder-review",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "پایش ذی‌نفع",
+    "en": "Stakeholder review"
+  },
+  "description": {
+    "fa": "فهرست پایش ذی‌نفع (تعریف صفحه)",
+    "en": "Stakeholder review list (page definition)"
+  },
+  "payload": {
+    "layout": "list-page",
+    "route": "corp-strategy-stakeholder-review",
+    "template": "entity-list",
+    "args": {
+      "id": "corp-strategy-stakeholder-review",
+      "url": "/d/corp-strategy-stakeholder-review-grid",
+      "idField": "id",
+      "viewsKey": "corp-strategy-stakeholder-review",
+      "columns": [
+        {
+          "key": "stakeholderName",
+          "header": {
+            "fa": "ذی‌نفع",
+            "en": "Stakeholder"
+          },
+          "width": 160
+        },
+        {
+          "key": "reviewYear",
+          "header": {
+            "fa": "سال",
+            "en": "Year"
+          },
+          "width": 160,
+          "type": "number"
+        },
+        {
+          "key": "half",
+          "header": {
+            "fa": "نیمسال",
+            "en": "Half"
+          },
+          "width": 160,
+          "type": "number"
+        },
+        {
+          "key": "satisfaction",
+          "header": {
+            "fa": "رضایت",
+            "en": "Satisfaction"
+          },
+          "width": 160,
+          "type": "number"
+        },
+        {
+          "key": "isActive",
+          "header": {
+            "fa": "فعال",
+            "en": "Active"
+          },
+          "width": 90,
+          "type": "bool"
+        }
+      ],
+      "newUrl": "/f/corp-strategy-stakeholder-review-create",
+      "newLabel": {
+        "fa": "پایش ذی‌نفع جدید",
+        "en": "New stakeholder review"
+      }
+    }
+  }
+}

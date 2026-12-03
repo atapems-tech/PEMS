@@ -1,0 +1,64 @@
+{
+  "kind": "record-type",
+  "key": "corp-strategy-perspective",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "منظرهای کارت امتیازی",
+    "en": "Scorecard perspectives"
+  },
+  "description": {
+    "fa": "جدول فهرست مقادیر ماژول مدیریت استراتژیک",
+    "en": "Value list table of the strategic management module"
+  },
+  "payload": {
+    "titleField": "title",
+    "fields": [
+      {
+        "name": "code",
+        "type": "text",
+        "maxLength": 30,
+        "required": true,
+        "unique": true,
+        "title": {
+          "fa": "کد",
+          "en": "Code"
+        }
+      },
+      {
+        "name": "title",
+        "type": "text",
+        "maxLength": 200,
+        "required": true,
+        "title": {
+          "fa": "عنوان (انگلیسی)",
+          "en": "Title (English)"
+        }
+      },
+      {
+        "name": "titleFa",
+        "type": "text",
+        "maxLength": 200,
+        "required": true,
+        "title": {
+          "fa": "عنوان (فارسی)",
+          "en": "Title (Persian)"
+        }
+      },
+      {
+        "name": "displayOrder",
+        "type": "number",
+        "title": {
+          "fa": "ترتیب نمایش",
+          "en": "Display order"
+        }
+      }
+    ],
+    "permissions": {
+      "read": "CorpStrategy.View",
+      "create": "CorpStrategy.Edit",
+      "edit": "CorpStrategy.Edit",
+      "delete": "CorpStrategy.Edit"
+    }
+  }
+}

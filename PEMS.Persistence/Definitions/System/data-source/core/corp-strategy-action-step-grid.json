@@ -1,0 +1,48 @@
+{
+  "kind": "data-source",
+  "key": "corp-strategy-action-step-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ردیف‌های گام اقدام",
+    "en": "Action step rows"
+  },
+  "description": {
+    "fa": "خواندن جدول گام اقدام",
+    "en": "Reads the action step table"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "corp-strategy-action-step",
+      "fields": [
+        "actionId",
+        "rowNo",
+        "title",
+        "titleFa",
+        "startDate",
+        "endDate",
+        "weight",
+        "doer",
+        "reportTo",
+        "progress",
+        "isActive"
+      ],
+      "search": [
+        "title",
+        "titleFa"
+      ],
+      "sort": [
+        "actionId"
+      ],
+      "lookups": [
+        {
+          "name": "actionName",
+          "field": "actionId",
+          "label": "title"
+        }
+      ]
+    }
+  }
+}

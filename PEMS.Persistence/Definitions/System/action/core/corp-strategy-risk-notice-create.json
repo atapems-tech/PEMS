@@ -1,0 +1,49 @@
+{
+  "kind": "action",
+  "key": "corp-strategy-risk-notice-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ثبت اعلام برنامه به ریسک",
+    "en": "Add programme risk notice"
+  },
+  "description": {
+    "fa": "ذخیره‌ی اعلام برنامه به ریسک جدید",
+    "en": "Saves a new programme risk notice"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "action.steps",
+    "parameters": {
+      "steps": [
+        {
+          "handler": "record.create",
+          "as": "rec",
+          "parameters": {
+            "recordType": "corp-strategy-risk-notice",
+            "map": {
+              "unitStrategyId": "unitStrategyId",
+              "factor1": "factor1",
+              "factor2": "factor2",
+              "factor3": "factor3",
+              "factor4": "factor4",
+              "factor5": "factor5",
+              "factor6": "factor6",
+              "factor7": "factor7",
+              "scorecardShare": "scorecardShare",
+              "sentOn": "sentOn"
+            },
+            "required": [
+              "unitStrategyId"
+            ]
+          }
+        }
+      ]
+    },
+    "success": {
+      "fa": "اعلام برنامه به ریسک ثبت شد.",
+      "en": "Programme risk notice saved."
+    },
+    "redirect": "/p/corp-strategy-risk-notice"
+  }
+}

@@ -1,0 +1,73 @@
+{
+  "kind": "record-type",
+  "key": "corp-strategy-body-member",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "عضو نهاد",
+    "en": "Body member"
+  },
+  "description": {
+    "fa": "جدول عضو نهاد",
+    "en": "Table of body member records"
+  },
+  "payload": {
+    "titleField": "post",
+    "fields": [
+      {
+        "name": "body",
+        "type": "lookup",
+        "title": {
+          "fa": "نهاد",
+          "en": "Body"
+        },
+        "target": "corp-strategy-governance-body",
+        "required": true
+      },
+      {
+        "name": "post",
+        "type": "text",
+        "title": {
+          "fa": "سمت (انگلیسی)",
+          "en": "Post (English)"
+        },
+        "maxLength": 200,
+        "required": true
+      },
+      {
+        "name": "postFa",
+        "type": "text",
+        "title": {
+          "fa": "سمت (فارسی)",
+          "en": "Post (Persian)"
+        },
+        "maxLength": 200,
+        "required": true
+      },
+      {
+        "name": "bodyRole",
+        "type": "text",
+        "title": {
+          "fa": "نقش (انگلیسی)",
+          "en": "Role (English)"
+        },
+        "maxLength": 100
+      },
+      {
+        "name": "bodyRoleFa",
+        "type": "text",
+        "title": {
+          "fa": "نقش (فارسی)",
+          "en": "Role (Persian)"
+        },
+        "maxLength": 100
+      }
+    ],
+    "permissions": {
+      "read": "CorpStrategy.View",
+      "create": "CorpStrategy.Edit",
+      "edit": "CorpStrategy.Edit",
+      "delete": "CorpStrategy.Edit"
+    }
+  }
+}

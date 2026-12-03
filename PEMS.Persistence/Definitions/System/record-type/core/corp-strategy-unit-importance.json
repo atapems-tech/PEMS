@@ -1,0 +1,55 @@
+{
+  "kind": "record-type",
+  "key": "corp-strategy-unit-importance",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "اهمیت هدف از دید واحد",
+    "en": "Objective importance by unit"
+  },
+  "description": {
+    "fa": "جدول اهمیت هدف از دید واحد",
+    "en": "Table of objective importance by unit records"
+  },
+  "payload": {
+    "titleField": "objectiveId",
+    "fields": [
+      {
+        "name": "objectiveId",
+        "type": "lookup",
+        "title": {
+          "fa": "هدف راهبردی",
+          "en": "Strategic objective"
+        },
+        "target": "corp-strategy-objective",
+        "required": true
+      },
+      {
+        "name": "unitCode",
+        "type": "text",
+        "title": {
+          "fa": "کد واحد",
+          "en": "Unit code"
+        },
+        "maxLength": 30
+      },
+      {
+        "name": "score",
+        "type": "number",
+        "title": {
+          "fa": "امتیاز اهمیت (۱ تا ۵)",
+          "en": "Importance (1-5)"
+        },
+        "min": 1,
+        "max": 5,
+        "required": true
+      }
+    ],
+    "permissions": {
+      "read": "CorpStrategy.View",
+      "create": "CorpStrategy.UnitEdit",
+      "edit": "CorpStrategy.UnitEdit",
+      "delete": "CorpStrategy.Edit"
+    }
+  }
+}

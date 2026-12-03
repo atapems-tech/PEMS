@@ -1,0 +1,48 @@
+{
+  "kind": "reference-data",
+  "key": "corp-strategy-horizon-rows",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "افق زمانی",
+    "en": "Horizon"
+  },
+  "description": {
+    "fa": "ردیف‌های پیش‌فرض فهرست مقادیر",
+    "en": "Default rows of the value list"
+  },
+  "payload": {
+    "list": "corp-strategy-horizon",
+    "recordType": "corp-strategy-horizon",
+    "owner": "platform",
+    "rows": [
+      {
+        "key": "SHORT",
+        "values": {
+          "code": "SHORT",
+          "title": "Short term",
+          "titleFa": "کوتاه‌مدت",
+          "displayOrder": 10
+        }
+      },
+      {
+        "key": "MID",
+        "values": {
+          "code": "MID",
+          "title": "Mid term",
+          "titleFa": "میان‌مدت",
+          "displayOrder": 20
+        }
+      },
+      {
+        "key": "LONG",
+        "values": {
+          "code": "LONG",
+          "title": "Long term",
+          "titleFa": "بلندمدت",
+          "displayOrder": 30
+        }
+      }
+    ]
+  }
+}

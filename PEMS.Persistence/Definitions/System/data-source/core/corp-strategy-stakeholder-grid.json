@@ -1,0 +1,43 @@
+{
+  "kind": "data-source",
+  "key": "corp-strategy-stakeholder-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ردیف‌های ذی‌نفع",
+    "en": "Stakeholder rows"
+  },
+  "description": {
+    "fa": "خواندن جدول ذی‌نفع",
+    "en": "Reads the stakeholder table"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "corp-strategy-stakeholder",
+      "fields": [
+        "stakeholderGroup",
+        "title",
+        "titleFa",
+        "isKey",
+        "priority",
+        "isActive"
+      ],
+      "search": [
+        "title",
+        "titleFa"
+      ],
+      "sort": [
+        "stakeholderGroup"
+      ],
+      "lookups": [
+        {
+          "name": "stakeholderGroupName",
+          "field": "stakeholderGroup",
+          "label": "title"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,158 @@
+{
+  "kind": "record-type",
+  "key": "corp-strategy-action",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "اقدام",
+    "en": "Action"
+  },
+  "description": {
+    "fa": "جدول اقدام",
+    "en": "Table of action records"
+  },
+  "payload": {
+    "titleField": "title",
+    "fields": [
+      {
+        "name": "code",
+        "type": "text",
+        "title": {
+          "fa": "کد",
+          "en": "Code"
+        },
+        "maxLength": 24,
+        "required": true,
+        "unique": true
+      },
+      {
+        "name": "microObjectiveId",
+        "type": "lookup",
+        "title": {
+          "fa": "هدف خرد",
+          "en": "Micro objective"
+        },
+        "target": "corp-strategy-micro-objective",
+        "required": true
+      },
+      {
+        "name": "title",
+        "type": "text",
+        "title": {
+          "fa": "عنوان (انگلیسی)",
+          "en": "Title (English)"
+        },
+        "maxLength": 400,
+        "required": true
+      },
+      {
+        "name": "titleFa",
+        "type": "text",
+        "title": {
+          "fa": "عنوان (فارسی)",
+          "en": "Title (Persian)"
+        },
+        "maxLength": 400,
+        "required": true
+      },
+      {
+        "name": "aim",
+        "type": "text",
+        "title": {
+          "fa": "هدف و منافع مورد انتظار (انگلیسی)",
+          "en": "Aim and expected benefit (English)"
+        },
+        "multiline": true,
+        "maxLength": 2000
+      },
+      {
+        "name": "aimFa",
+        "type": "text",
+        "title": {
+          "fa": "هدف و منافع مورد انتظار (فارسی)",
+          "en": "Aim and expected benefit (Persian)"
+        },
+        "multiline": true,
+        "maxLength": 2000
+      },
+      {
+        "name": "startDate",
+        "type": "date",
+        "title": {
+          "fa": "شروع",
+          "en": "Start"
+        }
+      },
+      {
+        "name": "endDate",
+        "type": "date",
+        "title": {
+          "fa": "پایان",
+          "en": "End"
+        }
+      },
+      {
+        "name": "actionOwner",
+        "type": "user",
+        "title": {
+          "fa": "مسئول",
+          "en": "Owner"
+        }
+      },
+      {
+        "name": "coWorker",
+        "type": "user",
+        "title": {
+          "fa": "همکار",
+          "en": "Co-worker"
+        }
+      },
+      {
+        "name": "reporter",
+        "type": "user",
+        "title": {
+          "fa": "گزارش‌دهنده",
+          "en": "Reporter"
+        }
+      },
+      {
+        "name": "budget",
+        "type": "decimal",
+        "title": {
+          "fa": "بودجه",
+          "en": "Budget"
+        },
+        "precision": 18,
+        "scale": 2
+      },
+      {
+        "name": "weight",
+        "type": "number",
+        "title": {
+          "fa": "وزن",
+          "en": "Weight"
+        },
+        "min": 0,
+        "max": 100
+      },
+      {
+        "name": "progress",
+        "type": "decimal",
+        "title": {
+          "fa": "پیشرفت (درصد)",
+          "en": "Progress (%)"
+        },
+        "precision": 5,
+        "scale": 2,
+        "min": 0,
+        "max": 100
+      }
+    ],
+    "permissions": {
+      "read": "CorpStrategy.View",
+      "create": "CorpStrategy.UnitEdit",
+      "edit": "CorpStrategy.UnitEdit",
+      "delete": "CorpStrategy.Edit"
+    }
+  }
+}

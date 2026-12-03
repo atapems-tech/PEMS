@@ -1,0 +1,52 @@
+{
+  "kind": "data-source",
+  "key": "corp-strategy-measurement-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ردیف‌های مقدار شاخص",
+    "en": "Indicator value rows"
+  },
+  "description": {
+    "fa": "خواندن جدول مقدار شاخص",
+    "en": "Reads the indicator value table"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "corp-strategy-measurement",
+      "fields": [
+        "indicatorCode",
+        "objectiveId",
+        "microObjectiveId",
+        "periodYear",
+        "quarter",
+        "actual",
+        "target",
+        "decreasing",
+        "achievement",
+        "recordedBy",
+        "isActive"
+      ],
+      "search": [
+        "indicatorCode"
+      ],
+      "sort": [
+        "indicatorCode"
+      ],
+      "lookups": [
+        {
+          "name": "objectiveName",
+          "field": "objectiveId",
+          "label": "title"
+        },
+        {
+          "name": "microObjectiveName",
+          "field": "microObjectiveId",
+          "label": "code"
+        }
+      ]
+    }
+  }
+}

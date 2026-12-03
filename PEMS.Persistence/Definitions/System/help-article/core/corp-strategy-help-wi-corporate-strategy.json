@@ -1,0 +1,53 @@
+{
+  "kind": "help-article",
+  "key": "corp-strategy-help-wi-corporate-strategy",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "دستورالعمل تدوین و به‌روزآوری استراتژی کلان",
+    "en": "Work instruction: formulate and update the corporate strategy"
+  },
+  "description": {
+    "fa": "ارکان جهت‌ساز، تحلیل ذی‌نفعان، امتیازدهی SWOT، ماتریس‌های IFE/EFE/IE، استراتژی‌های SO/WO/ST/WT، نقشه‌ی استراتژی، هدف و وزن کارت امتیازی.",
+    "en": "Direction statements, stakeholder analysis, SWOT scoring, IFE/EFE/IE matrices, SO/WO/ST/WT strategies, strategy map, scorecard targets and weights."
+  },
+  "payload": {
+    "code": "ST-WI-01",
+    "category": "corp-strategy",
+    "categoryTitle": {
+      "fa": "مدیریت استراتژیک",
+      "en": "Strategic management"
+    },
+    "categoryIcon": "bi-compass",
+    "type": "Workflow",
+    "order": 1,
+    "roles": [
+      "CorpStrategy.Office",
+      "CorpStrategy.Council",
+      "CorpStrategy.Committee",
+      "CorpStrategy.UnitManager",
+      "CorpStrategy.UnitRep",
+      "CorpStrategy.Viewer"
+    ],
+    "title": {
+      "fa": "دستورالعمل تدوین و به‌روزآوری استراتژی کلان",
+      "en": "Work instruction: formulate and update the corporate strategy"
+    },
+    "summary": {
+      "fa": "ارکان جهت‌ساز، تحلیل ذی‌نفعان، امتیازدهی SWOT، ماتریس‌های IFE/EFE/IE، استراتژی‌های SO/WO/ST/WT، نقشه‌ی استراتژی، هدف و وزن کارت امتیازی.",
+      "en": "Direction statements, stakeholder analysis, SWOT scoring, IFE/EFE/IE matrices, SO/WO/ST/WT strategies, strategy map, scorecard targets and weights."
+    },
+    "body": {
+      "fa": "<h3>۱. ارکان جهت‌ساز</h3><p>سازمان دو سند دارد: بیانیه‌ی راهبردی (شعار، چشم‌انداز، مأموریت، ارزش‌ها) و خط‌مشی و اهداف کلان. ورودی‌های ایجاد یا به‌روزآوری: اسناد جاری، نتایج SWOT و ذی‌نفعان، انتظارات سهامداران و مدیریت ارشد، الزامات قانونی و سازمان بالادستی. دفتر استراتژی با کمیته اجرایی پیش‌نویس می‌کند و شورای راهبردی تصویب می‌کند. بازنگری عادی سالانه در فصل آخر و هم‌زمان با بازنگری کارت امتیازی است؛ بازنگری فوق‌العاده پس از تغییر عمده‌ی محیط، ساختار یا مالکیت انجام می‌شود.</p><h3>۲. تحلیل SWOT</h3><p>کمیته نقاط قوت و ضعف (فرآیندها، منابع انسانی، زیرساخت، فرهنگ، مالی) و فرصت‌ها و تهدیدها (اقتصادی، اجتماعی، سیاسی، قانونی، فناوری، رقابتی) را فهرست می‌کند. هر عامل کد (S، W، O، T و شماره‌ی پیاپی)، گروه، منبع، شواهد و منظر BSC دارد. کارشناسان در نظرسنجی عوامل مورد قبول را تأیید و هر عامل را از ۱ تا ۴ رتبه‌دهی می‌کنند.</p><h3>۳. ماتریس‌ها</h3><ul><li><b>EFE</b>: رتبه‌ی ۴ فرصت استثنایی، ۳ فرصت معمولی، ۲ تهدید معمولی، ۱ تهدید جدی. وزن هر عامل = تعداد تأیید آن / تعداد تأیید همه‌ی عوامل خارجی. امتیاز EFE = جمع وزن × رتبه.</li><li><b>IFE</b>: رتبه‌ی ۴ قوت عالی، ۳ قوت معمولی، ۲ ضعف معمولی، ۱ ضعف جدی؛ وزن‌ها روی همه‌ی عوامل داخلی با هم (هرگز قوت‌ها و ضعف‌ها جدا نرمال نمی‌شوند).</li><li><b>IE</b>: IFE محور افقی و EFE محور عمودی، نُه خانه با آستانه‌های ۲ و ۳. خانه‌های I، II، IV: رشد و ساخت؛ III، V، VII: حفظ و نگهداری؛ VI، VIII، IX: برداشت یا واگذاری.</li><li>عامل بدون پاسخ نظرسنجی را کمیته رتبه می‌دهد و شورا تأیید می‌کند.</li></ul><h3>۴. ذی‌نفعان</h3><p>ذی‌نفعان گروه‌بندی می‌شوند (جامعه و نهادهای قانونی، مشتریان، کارکنان، پیمانکاران و تأمین‌کنندگان، سهامداران). برای هر ذی‌نفع اطلاعات تبادلی، متولی و سازوکار ارتباط، الزامات و انتظارات، دوره‌ی بازنگری و اولویت ۱ تا ۵ ثبت می‌شود. تهدیدها و فرصت‌های ناشی از ذی‌نفعان به مدیریت ریسک ارجاع می‌شود.</p><h3>۵. استراتژی‌ها</h3><p>هر استراتژی کلان بر یک جفت عامل بنا می‌شود: SO (استفاده از قوت برای فرصت)، WO (رفع ضعف با فرصت)، ST (استفاده از قوت در برابر تهدید)، WT (کاهش ضعف و پرهیز از تهدید). گزینه‌ها با امتیاز موزون جفت عامل، هم‌راستایی با اهداف کلان، موقعیت IE، منابع و هزینه، و پوشش عوامل سنجیده می‌شوند: هیچ عاملی نباید بی‌پوشش بماند. برای مقایسه‌ی گزینه‌های رقیب می‌توان از ماتریس برنامه‌ریزی استراتژیک کمّی استفاده کرد. شورا استراتژی‌های نهایی و اهداف کلان آن‌ها را تصویب می‌کند.</p><h3>۶. نقشه‌ی استراتژی، هدف و وزن</h3><ul><li>هر هدف راهبردی یک شاخص اصلی از بانک شاخص، جهت، واحد مالک، مبنا (مقدار سال قبل) و هدف هر سال برنامه دارد. شاخصی که سامانه‌ی اندازه‌گیری ندارد، یک «سال اندازه‌گیری مبنا» دارد که امتیاز نمی‌گیرد.</li><li>هر واحد اهمیت هر هدف را از ۱ تا ۵ می‌دهد؛ میانگین، دیدگاه سازمان است.</li><li>اهمیت SWOT هر هدف = جمع وزن عواملی که استراتژی‌های کلان آن هدف پوشش می‌دهند. وزن محاسبه‌شده = سهم اهمیت SWOT (پیش‌فرض ۵۰٪) + سهم اهمیت واحدها (۵۰٪). وزن مصوب عدد صحیح با جمع ۱۰۰ است (روش بزرگ‌ترین باقی‌مانده)؛ وزن هر منظر جمع وزن اهداف آن است.</li><li>نقشه اهداف چهار منظر را با روابط علت و معلولی نشان می‌دهد، معمولاً از رشد و یادگیری به فرآیندهای داخلی، به ذی‌نفعان و بازار، به مالی.</li><li>وزن‌ها و اهداف سالانه بازنگری می‌شوند و به‌طور فوق‌العاده وقتی خانه‌ی IE تغییر کند، استراتژی یا هدفی افزوده یا تغییر کند، شورا بخواهد یا تعریف شاخص تغییر کند.</li></ul>",
+      "en": "<h3>1. Direction statements</h3><p>The organisation keeps two statements: a strategic statement (slogan, vision, mission, values) and a policy with macro goals. Inputs to create or update them: the current statements, SWOT and stakeholder results, expectations of shareholders and top management, legal and parent-organisation requirements. The strategy office drafts with the executive committee; the strategy council approves. Normal review is yearly in the last quarter, together with the scorecard review; an extraordinary review follows a major change of environment, structure or ownership.</p><h3>2. SWOT analysis</h3><p>The committee lists strengths and weaknesses (processes, people, infrastructure, culture, finance) and opportunities and threats (economic, social, political, legal, technological, competitive). Each factor has a code (S, W, O, T and a running number), a group, a source, evidence and a BSC perspective. Experts answer a survey: they confirm the factors they agree with and rate each factor 1 to 4.</p><h3>3. Matrices</h3><ul><li><b>EFE</b>: rating 4 exceptional opportunity, 3 ordinary opportunity, 2 ordinary threat, 1 serious threat. Weight of a factor = its confirmations / confirmations of all external factors. EFE score = sum of weight x rating.</li><li><b>IFE</b>: rating 4 major strength, 3 ordinary strength, 2 ordinary weakness, 1 serious weakness; weights over all internal factors together (never normalise strengths and weaknesses separately).</li><li><b>IE</b>: IFE on the horizontal axis, EFE on the vertical axis, nine cells with thresholds 2 and 3. Cells I, II, IV: grow and build; III, V, VII: hold and maintain; VI, VIII, IX: harvest or divest.</li><li>A factor without survey answers is rated by the committee and confirmed by the council.</li></ul><h3>4. Stakeholders</h3><p>Stakeholders are grouped (society and regulators, customers, employees, contractors and suppliers, shareholders). For each stakeholder record the information exchanged, the communication owner and mechanism, the requirements and expectations, the review period and a priority 1 to 5. Threats and opportunities raised by stakeholders go to risk management.</p><h3>5. Strategies</h3><p>Each macro strategy is built on one pair of factors: SO (use strengths for opportunities), WO (fix weaknesses with opportunities), ST (use strengths against threats), WT (reduce weaknesses and avoid threats). Options are judged by the weighted score of the pair, alignment with macro goals, the IE position, resources and cost, and coverage: no factor may stay uncovered. A quantitative strategic planning matrix may compare competing options. The council approves the final strategies and their macro goals.</p><h3>6. Strategy map, targets and weights</h3><ul><li>Each strategic objective has one main indicator from the indicator bank, a direction, an owner unit, a baseline (last year's value) and a target for each year of the plan. An indicator without a measuring system has a baseline-measurement year that is not scored.</li><li>Each unit rates the importance of each objective 1 to 5; the mean gives the organisation's view.</li><li>SWOT importance of an objective = sum of the weights of the factors its macro strategies address. Computed weight = share of SWOT importance (default 50%) + share of unit importance (50%). Approved weights are whole numbers summing to 100 (largest remainder); a perspective's weight is the sum of its objectives.</li><li>The map shows the objectives of the four perspectives with cause-and-effect links, usually from learning and growth to internal processes, to stakeholders and market, to financial.</li><li>Weights and targets are reviewed yearly, and extraordinarily when the IE cell changes, a strategy or objective is added or changed, the council asks for it, or an indicator's definition changes.</li></ul>"
+    },
+    "keywords": {
+      "fa": "SWOT، IFE، EFE، ماتریس IE، ذی‌نفعان، نقشه استراتژی، وزن، هدف",
+      "en": "SWOT, IFE, EFE, IE matrix, stakeholders, strategy map, weights, targets"
+    },
+    "related": [
+      "ST-PROC-01",
+      "ST-ROLE-01"
+    ]
+  }
+}

@@ -1,0 +1,118 @@
+{
+  "kind": "reference-data",
+  "key": "corp-strategy-sample-factors",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "نمونه: عوامل SWOT",
+    "en": "Sample: SWOT factors"
+  },
+  "description": {
+    "fa": "داده‌ی نمونه‌ی ساختگی برای نمایش و آزمون",
+    "en": "Synthetic demo rows for demo and testing"
+  },
+  "payload": {
+    "list": "corp-strategy-sample-factors",
+    "recordType": "corp-strategy-factor",
+    "owner": "application",
+    "sample": true,
+    "rows": [
+      {
+        "key": "S1",
+        "values": {
+          "code": "S1",
+          "swotType": "S",
+          "perspective": "LEARNING",
+          "title": "Motivated, trainable staff",
+          "titleFa": "کارکنان باانگیزه و آموزش‌پذیر",
+          "confirmations": 18,
+          "rating": 3.4
+        }
+      },
+      {
+        "key": "S2",
+        "values": {
+          "code": "S2",
+          "swotType": "S",
+          "perspective": "INTERNAL",
+          "title": "Fairly new production equipment",
+          "titleFa": "تجهیزات تولید نسبتاً جدید",
+          "confirmations": 15,
+          "rating": 3.2
+        }
+      },
+      {
+        "key": "W1",
+        "values": {
+          "code": "W1",
+          "swotType": "W",
+          "perspective": "INTERNAL",
+          "title": "No integrated production planning system",
+          "titleFa": "نبود سامانه‌ی یکپارچه‌ی برنامه‌ریزی تولید",
+          "confirmations": 20,
+          "rating": 1.6
+        }
+      },
+      {
+        "key": "W2",
+        "values": {
+          "code": "W2",
+          "swotType": "W",
+          "perspective": "STAKEHOLDER",
+          "title": "Limited insight into new customers' needs",
+          "titleFa": "شناخت ناکافی از نیاز مشتریان جدید",
+          "confirmations": 14,
+          "rating": 1.8
+        }
+      },
+      {
+        "key": "O1",
+        "values": {
+          "code": "O1",
+          "swotType": "O",
+          "perspective": "STAKEHOLDER",
+          "title": "Growing demand in regional markets",
+          "titleFa": "رشد تقاضا در بازارهای منطقه",
+          "confirmations": 19,
+          "rating": 3.5
+        }
+      },
+      {
+        "key": "O2",
+        "values": {
+          "code": "O2",
+          "swotType": "O",
+          "perspective": "LEARNING",
+          "title": "Access to specialised training",
+          "titleFa": "دسترسی به دوره‌های آموزشی تخصصی",
+          "confirmations": 11,
+          "rating": 3.0
+        }
+      },
+      {
+        "key": "T1",
+        "values": {
+          "code": "T1",
+          "swotType": "T",
+          "perspective": "FINANCIAL",
+          "title": "Volatile raw material prices",
+          "titleFa": "نوسان قیمت مواد اولیه",
+          "confirmations": 21,
+          "rating": 1.7
+        }
+      },
+      {
+        "key": "T2",
+        "values": {
+          "code": "T2",
+          "swotType": "T",
+          "perspective": "STAKEHOLDER",
+          "title": "New competitors entering",
+          "titleFa": "ورود رقبای جدید",
+          "confirmations": 16,
+          "rating": 2.1
+        }
+      }
+    ]
+  }
+}

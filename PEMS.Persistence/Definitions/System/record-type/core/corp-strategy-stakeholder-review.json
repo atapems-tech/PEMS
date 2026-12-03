@@ -1,0 +1,105 @@
+{
+  "kind": "record-type",
+  "key": "corp-strategy-stakeholder-review",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "پایش ذی‌نفع",
+    "en": "Stakeholder review"
+  },
+  "description": {
+    "fa": "جدول پایش ذی‌نفع",
+    "en": "Table of stakeholder review records"
+  },
+  "payload": {
+    "titleField": "stakeholderId",
+    "fields": [
+      {
+        "name": "stakeholderId",
+        "type": "lookup",
+        "title": {
+          "fa": "ذی‌نفع",
+          "en": "Stakeholder"
+        },
+        "target": "corp-strategy-stakeholder",
+        "required": true
+      },
+      {
+        "name": "reviewYear",
+        "type": "number",
+        "title": {
+          "fa": "سال",
+          "en": "Year"
+        },
+        "required": true
+      },
+      {
+        "name": "half",
+        "type": "number",
+        "title": {
+          "fa": "نیمسال",
+          "en": "Half"
+        },
+        "min": 1,
+        "max": 2,
+        "required": true
+      },
+      {
+        "name": "satisfaction",
+        "type": "number",
+        "title": {
+          "fa": "رضایت",
+          "en": "Satisfaction"
+        },
+        "min": 1,
+        "max": 5
+      },
+      {
+        "name": "finding",
+        "type": "text",
+        "title": {
+          "fa": "یافته (انگلیسی)",
+          "en": "Finding (English)"
+        },
+        "multiline": true,
+        "maxLength": 2000
+      },
+      {
+        "name": "findingFa",
+        "type": "text",
+        "title": {
+          "fa": "یافته (فارسی)",
+          "en": "Finding (Persian)"
+        },
+        "multiline": true,
+        "maxLength": 2000
+      },
+      {
+        "name": "followUp",
+        "type": "text",
+        "title": {
+          "fa": "پیگیری (انگلیسی)",
+          "en": "Follow-up (English)"
+        },
+        "multiline": true,
+        "maxLength": 2000
+      },
+      {
+        "name": "followUpFa",
+        "type": "text",
+        "title": {
+          "fa": "پیگیری (فارسی)",
+          "en": "Follow-up (Persian)"
+        },
+        "multiline": true,
+        "maxLength": 2000
+      }
+    ],
+    "permissions": {
+      "read": "CorpStrategy.View",
+      "create": "CorpStrategy.Edit",
+      "edit": "CorpStrategy.Edit",
+      "delete": "CorpStrategy.Edit"
+    }
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "kind": "data-source",
+  "key": "corp-strategy-governance-body-options",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "گزینه‌های نهاد حاکمیتی",
+    "en": "Governance body options"
+  },
+  "description": {
+    "fa": "گزینه‌های فهرست مقادیر",
+    "en": "Choices of a value list"
+  },
+  "payload": {
+    "kind": "provider",
+    "provider": "record-options",
+    "parameters": {
+      "recordType": "corp-strategy-governance-body",
+      "label": "title"
+    }
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "kind": "data-source",
+  "key": "corp-strategy-map-link-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ردیف‌های پیوند نقشه‌ی استراتژی",
+    "en": "Strategy map link rows"
+  },
+  "description": {
+    "fa": "خواندن جدول پیوند نقشه‌ی استراتژی",
+    "en": "Reads the strategy map link table"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "corp-strategy-map-link",
+      "fields": [
+        "fromObjectiveId",
+        "toObjectiveId",
+        "logic",
+        "logicFa",
+        "isActive"
+      ],
+      "search": [
+        "fromObjectiveId"
+      ],
+      "sort": [
+        "fromObjectiveId"
+      ],
+      "lookups": [
+        {
+          "name": "fromObjectiveName",
+          "field": "fromObjectiveId",
+          "label": "title"
+        },
+        {
+          "name": "toObjectiveName",
+          "field": "toObjectiveId",
+          "label": "title"
+        }
+      ]
+    }
+  }
+}

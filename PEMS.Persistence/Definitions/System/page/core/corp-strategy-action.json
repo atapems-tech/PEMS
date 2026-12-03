@@ -1,0 +1,99 @@
+{
+  "kind": "page",
+  "key": "corp-strategy-action",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "اقدام",
+    "en": "Action"
+  },
+  "description": {
+    "fa": "فهرست اقدام (تعریف صفحه)",
+    "en": "Action list (page definition)"
+  },
+  "payload": {
+    "layout": "list-page",
+    "route": "corp-strategy-action",
+    "template": "entity-list",
+    "args": {
+      "id": "corp-strategy-action",
+      "url": "/d/corp-strategy-action-grid",
+      "idField": "id",
+      "viewsKey": "corp-strategy-action",
+      "columns": [
+        {
+          "key": "code",
+          "header": {
+            "fa": "کد",
+            "en": "Code"
+          },
+          "width": 160
+        },
+        {
+          "key": "microObjectiveName",
+          "header": {
+            "fa": "هدف خرد",
+            "en": "Micro objective"
+          },
+          "width": 160
+        },
+        {
+          "key": "title",
+          "header": {
+            "fa": "عنوان (انگلیسی)",
+            "en": "Title (English)"
+          },
+          "width": 160
+        },
+        {
+          "key": "titleFa",
+          "header": {
+            "fa": "عنوان (فارسی)",
+            "en": "Title (Persian)"
+          },
+          "width": 160
+        },
+        {
+          "key": "endDate",
+          "header": {
+            "fa": "پایان",
+            "en": "End"
+          },
+          "width": 160,
+          "type": "date"
+        },
+        {
+          "key": "actionOwner",
+          "header": {
+            "fa": "مسئول",
+            "en": "Owner"
+          },
+          "width": 160
+        },
+        {
+          "key": "progress",
+          "header": {
+            "fa": "پیشرفت (درصد)",
+            "en": "Progress (%)"
+          },
+          "width": 160,
+          "type": "number"
+        },
+        {
+          "key": "isActive",
+          "header": {
+            "fa": "فعال",
+            "en": "Active"
+          },
+          "width": 90,
+          "type": "bool"
+        }
+      ],
+      "newUrl": "/f/corp-strategy-action-create",
+      "newLabel": {
+        "fa": "اقدام جدید",
+        "en": "New action"
+      }
+    }
+  }
+}

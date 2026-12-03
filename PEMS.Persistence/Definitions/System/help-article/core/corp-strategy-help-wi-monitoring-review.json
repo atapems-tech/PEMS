@@ -1,0 +1,53 @@
+{
+  "kind": "help-article",
+  "key": "corp-strategy-help-wi-monitoring-review",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "دستورالعمل پایش، بازنگری و اقدام اصلاحی استراتژیک",
+    "en": "Work instruction: monitor, review and correct the strategy"
+  },
+  "description": {
+    "fa": "داده‌ی دوره‌ای شاخص‌ها، محاسبه‌ی درصد تحقق، گزارش کارت امتیازی، اقدام اصلاحی برای انحراف و بازنگری شش‌ماهه.",
+    "en": "Periodic indicator data, achievement scoring, scorecard reports, corrective actions on deviation and the half-yearly review."
+  },
+  "payload": {
+    "code": "ST-WI-03",
+    "category": "corp-strategy",
+    "categoryTitle": {
+      "fa": "مدیریت استراتژیک",
+      "en": "Strategic management"
+    },
+    "categoryIcon": "bi-compass",
+    "type": "Workflow",
+    "order": 3,
+    "roles": [
+      "CorpStrategy.Office",
+      "CorpStrategy.Council",
+      "CorpStrategy.Committee",
+      "CorpStrategy.UnitManager",
+      "CorpStrategy.UnitRep",
+      "CorpStrategy.Viewer"
+    ],
+    "title": {
+      "fa": "دستورالعمل پایش، بازنگری و اقدام اصلاحی استراتژیک",
+      "en": "Work instruction: monitor, review and correct the strategy"
+    },
+    "summary": {
+      "fa": "داده‌ی دوره‌ای شاخص‌ها، محاسبه‌ی درصد تحقق، گزارش کارت امتیازی، اقدام اصلاحی برای انحراف و بازنگری شش‌ماهه.",
+      "en": "Periodic indicator data, achievement scoring, scorecard reports, corrective actions on deviation and the half-yearly review."
+    },
+    "body": {
+      "fa": "<h3>۱. پیگیری برنامه‌ها</h3><p>کمیته اجرایی، برنامه‌های عملیاتی و اهداف خرد واحدها را پیگیری می‌کند؛ واحدها پیشرفت را ماهانه ثبت می‌کنند.</p><h3>۲. شاخص‌های سال</h3><p>در ابتدای هر سال، شاخص‌های استراتژیک هر واحد و کارت امتیازی سازمان با هدف و وزن از سامانه تأیید می‌شوند.</p><h3>۳. داده‌ی دوره‌ای</h3><p>نماینده‌ی تعالی هر واحد تا پایان هفته‌ی اول هر فصل مقادیر شاخص‌های واحد را ثبت می‌کند. داده‌ی دیرکرد یا ثبت‌نشده در گزارش فصلی نشان داده می‌شود.</p><h3>۴. تحلیل و امتیازدهی</h3><ul><li>درصد تحقق شاخص افزایشی = واقعی / هدف؛ شاخص کاهشی = هدف / واقعی؛ حداکثر ۱۲۰٪.</li><li>امتیاز وزنی هر هدف = درصد تحقق × وزن مصوب. امتیاز منظر = میانگین وزنی اهداف آن؛ امتیاز کل = میانگین وزنی همه‌ی اهداف دارای داده. هدفی که در سال اندازه‌گیری مبناست امتیاز نمی‌گیرد.</li><li>وضعیت: <b>محقق</b> (۱۰۰٪ یا بیشتر)، <b>نزدیک به هدف</b> (۹۰ تا کمتر از ۱۰۰٪)، <b>نیازمند اقدام اصلاحی</b> (کمتر از ۹۰٪).</li></ul><h3>۵. گزارش‌دهی</h3><p>نتایج هر فصل (نه فقط پایان سال) به تفکیک منظر و با روند فصل‌های قبل به مدیریت ارشد گزارش می‌شود.</p><h3>۶. اقدام اصلاحی</h3><p>اگر پیشرفت با موعد هدف هم‌خوان نباشد، واحد اقدام اصلاحی (انحراف، علت ریشه‌ای، اقدام، مسئول، موعد) را طبق روش اقدام اصلاحی سازمان تعریف می‌کند. پیگیری تا بسته‌شدن انحراف در گزارش‌های فصلی بعد ادامه دارد؛ اقدامات باز یا تکراری به کمیته و در صورت نیاز به شورا می‌رود.</p><h3>۷. بازنگری شش‌ماهه</h3><p>هر شش ماه، شورای راهبردی پیشرفت برنامه‌ها و اهداف را بررسی، برنامه‌های اصلی را بازسنجی، نتیجه‌ی ارزیابی ریسک برنامه‌های اعلام‌شده را مرور و درباره‌ی تغییر اهداف یا استراتژی تصمیم می‌گیرد.</p><h3>کدگذاری رکوردها</h3><p>اهداف کارت امتیازی: F، C، P، L (مالی، ذی‌نفعان و بازار، فرآیندهای داخلی، رشد و یادگیری) و شماره. اقدام اصلاحی: CA، سال و شماره‌ی دورقمی.</p>",
+      "en": "<h3>1. Follow-up of programmes</h3><p>The executive committee follows the units' action programmes and micro objectives; units record progress monthly.</p><h3>2. Indicators of the year</h3><p>At the start of each year the strategic indicators of each unit and of the corporate scorecard are confirmed from the system with their targets and weights.</p><h3>3. Periodic data</h3><p>Each unit's excellence representative records the values of the unit's indicators by the end of the first week of each quarter. Late or missing data is shown in the quarterly report.</p><h3>4. Analysis and scoring</h3><ul><li>Achievement of an increasing indicator = actual / target; of a decreasing indicator = target / actual; capped at 120%.</li><li>Weighted score of an objective = achievement x approved weight. Perspective score = weighted mean of its objectives; total score = weighted mean of all objectives with data. An objective in its baseline-measurement year is not scored.</li><li>Status: <b>achieved</b> (100% or more), <b>near target</b> (90% to under 100%), <b>needs corrective action</b> (under 90%).</li></ul><h3>5. Reporting</h3><p>Results are reported every quarter (not only at year end) to top management by perspective, with the trend of earlier quarters.</p><h3>6. Corrective action</h3><p>When progress does not fit the deadline of an objective, the unit raises a corrective action (deviation, root cause, action, owner, due date) under the organisation's corrective action procedure. Follow-up continues until the deviation is closed in a later quarterly report; open or repeated actions go to the committee and, if needed, to the council.</p><h3>7. Half-yearly review</h3><p>Every six months the strategy council reviews progress of programmes and objectives, rescores the main programmes, reviews the risk assessment of notified programmes and decides on changes of objectives or strategy.</p><h3>Record codes</h3><p>Scorecard objectives: F, C, P, L (financial, stakeholders and market, internal processes, learning and growth) and a number. Corrective action: CA, year and a two-digit number.</p>"
+    },
+    "keywords": {
+      "fa": "پایش، کارت امتیازی، درصد تحقق، انحراف، اقدام اصلاحی، بازنگری",
+      "en": "monitoring, scorecard, achievement, deviation, corrective action, review"
+    },
+    "related": [
+      "ST-PROC-01",
+      "ST-CONCEPT-01"
+    ]
+  }
+}

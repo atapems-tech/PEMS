@@ -1,0 +1,64 @@
+{
+  "kind": "action",
+  "key": "corp-strategy-micro-objective-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ثبت هدف خرد",
+    "en": "Add micro objective"
+  },
+  "description": {
+    "fa": "ذخیره‌ی هدف خرد جدید",
+    "en": "Saves a new micro objective"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "action.steps",
+    "parameters": {
+      "steps": [
+        {
+          "handler": "record.create",
+          "as": "rec",
+          "parameters": {
+            "recordType": "corp-strategy-micro-objective",
+            "map": {
+              "code": "code",
+              "unitStrategyId": "unitStrategyId",
+              "title": "title",
+              "titleFa": "titleFa",
+              "indicatorCode": "indicatorCode",
+              "period": "period",
+              "direction": "direction",
+              "baseline": "baseline",
+              "target": "target",
+              "unitOfMeasure": "unitOfMeasure",
+              "weight": "weight"
+            },
+            "required": [
+              "code",
+              "unitStrategyId",
+              "title",
+              "titleFa"
+            ],
+            "unique": [
+              {
+                "fields": [
+                  "code"
+                ],
+                "message": {
+                  "fa": "این کد قبلاً ثبت شده است.",
+                  "en": "This code already exists."
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "success": {
+      "fa": "هدف خرد ثبت شد.",
+      "en": "Micro objective saved."
+    },
+    "redirect": "/p/corp-strategy-micro-objective"
+  }
+}

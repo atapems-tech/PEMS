@@ -1,0 +1,110 @@
+{
+  "kind": "form",
+  "key": "corp-strategy-stakeholder-review-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "پایش ذی‌نفع جدید",
+    "en": "New stakeholder review"
+  },
+  "description": {
+    "fa": "فرم ثبت پایش ذی‌نفع",
+    "en": "Form to add a stakeholder review"
+  },
+  "payload": {
+    "id": "corp-strategy-stakeholder-review-create",
+    "openIn": "dialog",
+    "title": {
+      "fa": "پایش ذی‌نفع جدید",
+      "en": "New stakeholder review"
+    },
+    "submitLabel": {
+      "fa": "ثبت",
+      "en": "Save"
+    },
+    "actionKey": "corp-strategy-stakeholder-review-create",
+    "columns": 2,
+    "fields": [
+      {
+        "name": "stakeholderId",
+        "label": {
+          "fa": "ذی‌نفع",
+          "en": "Stakeholder"
+        },
+        "kind": "select",
+        "optionsFrom": "corp-strategy-stakeholder-options",
+        "required": true
+      },
+      {
+        "name": "reviewYear",
+        "label": {
+          "fa": "سال",
+          "en": "Year"
+        },
+        "kind": "number",
+        "required": true
+      },
+      {
+        "name": "half",
+        "label": {
+          "fa": "نیمسال",
+          "en": "Half"
+        },
+        "kind": "number",
+        "required": true,
+        "min": 1,
+        "max": 2
+      },
+      {
+        "name": "satisfaction",
+        "label": {
+          "fa": "رضایت",
+          "en": "Satisfaction"
+        },
+        "kind": "number",
+        "min": 1,
+        "max": 5
+      },
+      {
+        "name": "finding",
+        "label": {
+          "fa": "یافته (انگلیسی)",
+          "en": "Finding (English)"
+        },
+        "kind": "textarea",
+        "span": 2,
+        "maxLength": 2000
+      },
+      {
+        "name": "findingFa",
+        "label": {
+          "fa": "یافته (فارسی)",
+          "en": "Finding (Persian)"
+        },
+        "kind": "textarea",
+        "span": 2,
+        "maxLength": 2000
+      },
+      {
+        "name": "followUp",
+        "label": {
+          "fa": "پیگیری (انگلیسی)",
+          "en": "Follow-up (English)"
+        },
+        "kind": "textarea",
+        "span": 2,
+        "maxLength": 2000
+      },
+      {
+        "name": "followUpFa",
+        "label": {
+          "fa": "پیگیری (فارسی)",
+          "en": "Follow-up (Persian)"
+        },
+        "kind": "textarea",
+        "span": 2,
+        "maxLength": 2000
+      }
+    ]
+  }
+}

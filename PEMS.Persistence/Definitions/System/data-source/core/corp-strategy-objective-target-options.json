@@ -1,0 +1,22 @@
+{
+  "kind": "data-source",
+  "key": "corp-strategy-objective-target-options",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "گزینه‌های هدف سالانه",
+    "en": "Yearly target options"
+  },
+  "description": {
+    "fa": "گزینه‌های انتخاب هدف سالانه",
+    "en": "Choices of yearly target"
+  },
+  "payload": {
+    "kind": "provider",
+    "provider": "record-options",
+    "parameters": {
+      "recordType": "corp-strategy-objective-target",
+      "label": "objectiveId"
+    }
+  }
+}

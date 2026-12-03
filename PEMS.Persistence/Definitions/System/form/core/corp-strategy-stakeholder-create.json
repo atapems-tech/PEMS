@@ -1,0 +1,78 @@
+{
+  "kind": "form",
+  "key": "corp-strategy-stakeholder-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ذی‌نفع جدید",
+    "en": "New stakeholder"
+  },
+  "description": {
+    "fa": "فرم ثبت ذی‌نفع",
+    "en": "Form to add a stakeholder"
+  },
+  "payload": {
+    "id": "corp-strategy-stakeholder-create",
+    "openIn": "dialog",
+    "title": {
+      "fa": "ذی‌نفع جدید",
+      "en": "New stakeholder"
+    },
+    "submitLabel": {
+      "fa": "ثبت",
+      "en": "Save"
+    },
+    "actionKey": "corp-strategy-stakeholder-create",
+    "columns": 2,
+    "fields": [
+      {
+        "name": "stakeholderGroup",
+        "label": {
+          "fa": "گروه ذی‌نفع",
+          "en": "Stakeholder group"
+        },
+        "kind": "select",
+        "optionsFrom": "corp-strategy-stakeholder-group-options",
+        "required": true
+      },
+      {
+        "name": "title",
+        "label": {
+          "fa": "عنوان (انگلیسی)",
+          "en": "Title (English)"
+        },
+        "kind": "text",
+        "required": true,
+        "maxLength": 400
+      },
+      {
+        "name": "titleFa",
+        "label": {
+          "fa": "عنوان (فارسی)",
+          "en": "Title (Persian)"
+        },
+        "kind": "text",
+        "required": true,
+        "maxLength": 400
+      },
+      {
+        "name": "isKey",
+        "label": {
+          "fa": "ذی‌نفع کلیدی",
+          "en": "Key stakeholder"
+        },
+        "kind": "checkbox"
+      },
+      {
+        "name": "priority",
+        "label": {
+          "fa": "اولویت",
+          "en": "Priority"
+        },
+        "kind": "number",
+        "min": 1,
+        "max": 5
+      }
+    ]
+  }
+}

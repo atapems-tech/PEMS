@@ -1,0 +1,22 @@
+{
+  "kind": "data-source",
+  "key": "corp-strategy-risk-notice-options",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "گزینه‌های اعلام برنامه به ریسک",
+    "en": "Programme risk notice options"
+  },
+  "description": {
+    "fa": "گزینه‌های انتخاب اعلام برنامه به ریسک",
+    "en": "Choices of programme risk notice"
+  },
+  "payload": {
+    "kind": "provider",
+    "provider": "record-options",
+    "parameters": {
+      "recordType": "corp-strategy-risk-notice",
+      "label": "unitStrategyId"
+    }
+  }
+}

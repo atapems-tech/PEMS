@@ -1,0 +1,82 @@
+{
+  "kind": "record-type",
+  "key": "corp-strategy-macro-goal",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "هدف کلان",
+    "en": "Macro goal"
+  },
+  "description": {
+    "fa": "جدول هدف کلان",
+    "en": "Table of macro goal records"
+  },
+  "payload": {
+    "titleField": "title",
+    "fields": [
+      {
+        "name": "code",
+        "type": "text",
+        "title": {
+          "fa": "کد",
+          "en": "Code"
+        },
+        "maxLength": 10,
+        "required": true,
+        "unique": true
+      },
+      {
+        "name": "perspective",
+        "type": "lookup",
+        "title": {
+          "fa": "منظر",
+          "en": "Perspective"
+        },
+        "target": "corp-strategy-perspective",
+        "required": true
+      },
+      {
+        "name": "title",
+        "type": "text",
+        "title": {
+          "fa": "عنوان (انگلیسی)",
+          "en": "Title (English)"
+        },
+        "maxLength": 400,
+        "required": true
+      },
+      {
+        "name": "titleFa",
+        "type": "text",
+        "title": {
+          "fa": "عنوان (فارسی)",
+          "en": "Title (Persian)"
+        },
+        "maxLength": 400,
+        "required": true
+      },
+      {
+        "name": "startYear",
+        "type": "number",
+        "title": {
+          "fa": "سال شروع",
+          "en": "Start year"
+        }
+      },
+      {
+        "name": "endYear",
+        "type": "number",
+        "title": {
+          "fa": "سال پایان",
+          "en": "End year"
+        }
+      }
+    ],
+    "permissions": {
+      "read": "CorpStrategy.View",
+      "create": "CorpStrategy.Edit",
+      "edit": "CorpStrategy.Edit",
+      "delete": "CorpStrategy.Edit"
+    }
+  }
+}

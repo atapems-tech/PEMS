@@ -1,0 +1,150 @@
+{
+  "kind": "record-type",
+  "key": "corp-strategy-risk-notice",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "اعلام برنامه به ریسک",
+    "en": "Programme risk notice"
+  },
+  "description": {
+    "fa": "جدول اعلام برنامه به ریسک",
+    "en": "Table of programme risk notice records"
+  },
+  "payload": {
+    "titleField": "unitStrategyId",
+    "fields": [
+      {
+        "name": "unitStrategyId",
+        "type": "lookup",
+        "title": {
+          "fa": "برنامه (استراتژی واحد)",
+          "en": "Programme (unit strategy)"
+        },
+        "target": "corp-strategy-unit-strategy",
+        "required": true
+      },
+      {
+        "name": "factor1",
+        "type": "number",
+        "title": {
+          "fa": "عامل سهم وزن کارت امتیازی",
+          "en": "Factor: scorecard weight share"
+        },
+        "min": 1,
+        "max": 3
+      },
+      {
+        "name": "factor2",
+        "type": "number",
+        "title": {
+          "fa": "عامل بودجه",
+          "en": "Factor: budget"
+        },
+        "min": 1,
+        "max": 3
+      },
+      {
+        "name": "factor3",
+        "type": "number",
+        "title": {
+          "fa": "عامل مدت",
+          "en": "Factor: duration"
+        },
+        "min": 1,
+        "max": 3
+      },
+      {
+        "name": "factor4",
+        "type": "number",
+        "title": {
+          "fa": "عامل تعداد واحدهای درگیر",
+          "en": "Factor: units involved"
+        },
+        "min": 1,
+        "max": 3
+      },
+      {
+        "name": "factor5",
+        "type": "number",
+        "title": {
+          "fa": "عامل پوشش عوامل",
+          "en": "Factor: factor coverage"
+        },
+        "min": 1,
+        "max": 3
+      },
+      {
+        "name": "factor6",
+        "type": "number",
+        "title": {
+          "fa": "عامل وابستگی بیرونی",
+          "en": "Factor: external dependency"
+        },
+        "min": 1,
+        "max": 3
+      },
+      {
+        "name": "factor7",
+        "type": "number",
+        "title": {
+          "fa": "عامل پیامد شکست",
+          "en": "Factor: consequence of failure"
+        },
+        "min": 1,
+        "max": 3
+      },
+      {
+        "name": "scorecardShare",
+        "type": "decimal",
+        "title": {
+          "fa": "سهم وزن کارت (درصد)",
+          "en": "Scorecard share (%)"
+        },
+        "precision": 5,
+        "scale": 2
+      },
+      {
+        "name": "total",
+        "type": "number",
+        "title": {
+          "fa": "جمع امتیاز",
+          "en": "Total score"
+        },
+        "compute": "coalesce(values.factor1, 0) + coalesce(values.factor2, 0) + coalesce(values.factor3, 0) + coalesce(values.factor4, 0) + coalesce(values.factor5, 0) + coalesce(values.factor6, 0) + coalesce(values.factor7, 0)"
+      },
+      {
+        "name": "mandatory",
+        "type": "bool",
+        "title": {
+          "fa": "اعلام الزامی",
+          "en": "Mandatory notice"
+        },
+        "compute": "values.total >= 15 or (values.factor6 == 3 and values.factor7 == 3) or coalesce(values.scorecardShare, 0) >= 15"
+      },
+      {
+        "name": "watch",
+        "type": "bool",
+        "title": {
+          "fa": "تحت نظر",
+          "en": "Watch"
+        },
+        "compute": "not values.mandatory and values.total >= 13"
+      },
+      {
+        "name": "sentOn",
+        "type": "date",
+        "title": {
+          "fa": "تاریخ اعلام",
+          "en": "Sent on"
+        }
+      }
+    ],
+    "permissions": {
+      "read": "CorpStrategy.View",
+      "create": "CorpStrategy.Edit",
+      "edit": "CorpStrategy.Edit",
+      "delete": "CorpStrategy.Edit"
+    }
+  }
+}

@@ -1,0 +1,97 @@
+{
+  "kind": "page",
+  "key": "corp-strategy-micro-objective",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "هدف خرد",
+    "en": "Micro objective"
+  },
+  "description": {
+    "fa": "فهرست هدف خرد (تعریف صفحه)",
+    "en": "Micro objective list (page definition)"
+  },
+  "payload": {
+    "layout": "list-page",
+    "route": "corp-strategy-micro-objective",
+    "template": "entity-list",
+    "args": {
+      "id": "corp-strategy-micro-objective",
+      "url": "/d/corp-strategy-micro-objective-grid",
+      "idField": "id",
+      "viewsKey": "corp-strategy-micro-objective",
+      "columns": [
+        {
+          "key": "code",
+          "header": {
+            "fa": "کد",
+            "en": "Code"
+          },
+          "width": 160
+        },
+        {
+          "key": "unitStrategyName",
+          "header": {
+            "fa": "استراتژی واحد",
+            "en": "Unit strategy"
+          },
+          "width": 160
+        },
+        {
+          "key": "title",
+          "header": {
+            "fa": "عنوان (انگلیسی)",
+            "en": "Title (English)"
+          },
+          "width": 160
+        },
+        {
+          "key": "titleFa",
+          "header": {
+            "fa": "عنوان (فارسی)",
+            "en": "Title (Persian)"
+          },
+          "width": 160
+        },
+        {
+          "key": "indicatorCode",
+          "header": {
+            "fa": "کد شاخص",
+            "en": "Indicator code"
+          },
+          "width": 160
+        },
+        {
+          "key": "periodName",
+          "header": {
+            "fa": "دوره‌ی پایش",
+            "en": "Monitoring period"
+          },
+          "width": 160
+        },
+        {
+          "key": "directionName",
+          "header": {
+            "fa": "جهت",
+            "en": "Direction"
+          },
+          "width": 160
+        },
+        {
+          "key": "isActive",
+          "header": {
+            "fa": "فعال",
+            "en": "Active"
+          },
+          "width": 90,
+          "type": "bool"
+        }
+      ],
+      "newUrl": "/f/corp-strategy-micro-objective-create",
+      "newLabel": {
+        "fa": "هدف خرد جدید",
+        "en": "New micro objective"
+      }
+    }
+  }
+}

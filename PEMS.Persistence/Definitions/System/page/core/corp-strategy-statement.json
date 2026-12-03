@@ -1,0 +1,49 @@
+{
+  "kind": "page",
+  "key": "corp-strategy-statement",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ارکان جهت‌ساز",
+    "en": "Direction statement"
+  },
+  "description": {
+    "fa": "فهرست ارکان جهت‌ساز (تعریف صفحه)",
+    "en": "Direction statement list (page definition)"
+  },
+  "payload": {
+    "layout": "list-page",
+    "route": "corp-strategy-statement",
+    "template": "entity-list",
+    "args": {
+      "id": "corp-strategy-statement",
+      "url": "/d/corp-strategy-statement-grid",
+      "idField": "id",
+      "viewsKey": "corp-strategy-statement",
+      "columns": [
+        {
+          "key": "unitCode",
+          "header": {
+            "fa": "کد واحد",
+            "en": "Unit code"
+          },
+          "width": 160
+        },
+        {
+          "key": "isActive",
+          "header": {
+            "fa": "فعال",
+            "en": "Active"
+          },
+          "width": 90,
+          "type": "bool"
+        }
+      ],
+      "newUrl": "/f/corp-strategy-statement-create",
+      "newLabel": {
+        "fa": "ارکان جهت‌ساز جدید",
+        "en": "New direction statement"
+      }
+    }
+  }
+}

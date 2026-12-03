@@ -1,0 +1,56 @@
+{
+  "kind": "help-article",
+  "key": "corp-strategy-help-process-procedure",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "روش اجرایی مدیریت استراتژیک",
+    "en": "Strategic management procedure"
+  },
+  "description": {
+    "fa": "ساختار فرآیند مدیریت استراتژیک: مدل مرجع، زیرفرآیندها، نقش‌ها، نهادهای تصمیم‌گیری، چرخه‌ی زمانی و ارتباط با سایر فرآیندها.",
+    "en": "How the strategic management process is organised: reference model, sub-processes, roles, decision bodies, cycle and links to other processes."
+  },
+  "payload": {
+    "code": "ST-PROC-01",
+    "category": "corp-strategy",
+    "categoryTitle": {
+      "fa": "مدیریت استراتژیک",
+      "en": "Strategic management"
+    },
+    "categoryIcon": "bi-compass",
+    "type": "Workflow",
+    "order": 0,
+    "roles": [
+      "CorpStrategy.Office",
+      "CorpStrategy.Council",
+      "CorpStrategy.Committee",
+      "CorpStrategy.UnitManager",
+      "CorpStrategy.UnitRep",
+      "CorpStrategy.Viewer"
+    ],
+    "title": {
+      "fa": "روش اجرایی مدیریت استراتژیک",
+      "en": "Strategic management procedure"
+    },
+    "summary": {
+      "fa": "ساختار فرآیند مدیریت استراتژیک: مدل مرجع، زیرفرآیندها، نقش‌ها، نهادهای تصمیم‌گیری، چرخه‌ی زمانی و ارتباط با سایر فرآیندها.",
+      "en": "How the strategic management process is organised: reference model, sub-processes, roles, decision bodies, cycle and links to other processes."
+    },
+    "body": {
+      "fa": "<h3>هدف</h3><p>این روش اجرایی، فرآیند مدیریت استراتژیک را در سطح فرآیند تعریف می‌کند: زیرفرآیندها و دستورالعمل هر یک، مدل مرجع، مسئولیت‌ها، نهادهای تصمیم‌گیری، چرخه‌ی سالانه، ارتباط با سایر فرآیندهای مدیریتی و نحوه‌ی نگهداری داده و سوابق. نحوه‌ی اجرای هر زیرفرآیند در دستورالعمل اختصاصی همان زیرفرآیند آمده است.</p><h3>مدل مرجع</h3><p>فرآیند، تحلیل SWOT را با کارت امتیازی متوازن (BSC) ترکیب می‌کند. زنجیره چنین است: ارزش‌ها، مأموریت و چشم‌انداز؛ اهداف کلان؛ استراتژی‌های کلان (SO، WO، ST، WT) بر پایه‌ی جفت عوامل داخلی و خارجی؛ اهداف راهبردی در چهار منظر BSC با شاخص و هدف؛ استراتژی‌های وظیفه‌ای واحدها، اهداف خرد و اقدامات؛ پایش دوره‌ای.</p><p>چهار منظر عبارت‌اند از: <b>مالی</b> (سودآوری، مدیریت هزینه، تأمین مالی)، <b>ذی‌نفعان و بازار</b> (رضایت مشتری و ذی‌نفعان، سهم بازار، برند)، <b>فرآیندهای داخلی</b> (کیفیت تولید و خدمت، زنجیره‌ی تأمین، نگهداشت، HSE، سامانه‌ها) و <b>رشد و یادگیری</b> (سرمایه‌ی انسانی، دانش، فرهنگ، ساختار). هر عامل، هدف، استراتژی و شاخص به یک منظر تعلق دارد و روابط علت و معلولی میان منظرها در نقشه‌ی استراتژی ترسیم می‌شود.</p><h3>زیرفرآیندها</h3><ol><li><b>تدوین و به‌روزآوری استراتژی کلان</b>: بازبینی ارکان جهت‌ساز، تحلیل ذی‌نفعان، شناسایی و امتیازدهی عوامل داخلی و خارجی، محاسبه‌ی ماتریس‌های IFE، EFE و IE، انتخاب استراتژی‌های SO/WO/ST/WT، نگاشت به BSC و ترسیم نقشه‌ی استراتژی، تعیین هدف و وزن شاخص‌ها.</li><li><b>تدوین استراتژی‌ها، اهداف خرد و برنامه‌های عملیاتی واحدها</b>: ابلاغ اهداف و نقشه به واحدها، پیشنهاد استراتژی، هدف خرد، شاخص و اقدام به تفکیک منظر توسط واحدها، بررسی هم‌راستایی توسط دفتر استراتژی، تصویب در شورای راهبردی، اعلام برنامه‌های اصلی به مدیریت ریسک.</li><li><b>پایش و بازنگری استراتژی</b>: جمع‌آوری مقادیر شاخص‌ها در هر دوره، مقایسه با هدف، گزارش کارت امتیازی به تفکیک منظر، اقدام اصلاحی برای انحراف معنادار، بازنگری فصلی، شش‌ماهه و سالانه.</li></ol><h3>مسئولیت‌ها</h3><ul><li><b>مالک فرآیند (دفتر استراتژی)</b>: نگهداری این روش و دستورالعمل‌ها، اجرای تحلیل‌ها و نگهداری داده.</li><li><b>شورای راهبردی</b>: تصویب ارکان جهت‌ساز، اهداف و استراتژی‌های کلان، هدف و وزن کارت امتیازی، برنامه‌های واحدها و هر تغییر راهبرد.</li><li><b>کمیته اجرایی استراتژی</b>: تحلیل کارشناسی، هم‌راستاسازی واحدها و پیگیری پایش.</li><li><b>مدیر واحد و نماینده‌ی تعالی واحد</b>: تدوین و اجرای استراتژی‌ها، اهداف خرد و اقدامات واحد و اعلام به‌موقع مقادیر شاخص‌ها.</li></ul><h3>چرخه‌ی زمانی</h3><p>سالانه: بازسنجی عوامل SWOT، به‌روزآوری استراتژی کلان، برنامه‌ریزی اهداف و برنامه‌های سال بعد واحدها، بازنگری وزن و هدف کارت امتیازی. شش‌ماهه: بازنگری اسناد استراتژی در شورا. فصلی: پایش کارت امتیازی و جلسات کمیته‌ها. ماهانه: ثبت پیشرفت برنامه‌ها و مقدار شاخص‌ها توسط واحدها. تغییر اساسی محیط کسب‌وکار یا انحراف معنادار، بازنگری خارج از برنامه را لازم می‌کند.</p><h3>ارتباط با سایر فرآیندها</h3><p>ورودی‌ها: ریسک‌های راهبردی و گزارش‌های ریسک (مدیریت ریسک)، فرصت‌های بهبود و نتیجه‌ی خودارزیابی (بهره‌وری و تحول)، مطالعات بازار (فروش)، نتایج بازنگری مدیریت، بانک شاخص و مقادیر آن. خروجی‌ها: برنامه‌های اصلی اعلام‌شده به مدیریت ریسک، اهداف و استراتژی مصوب برای مدیریت ریسک، بهره‌وری و مدیریت دانش، بانک شاخص واحدها، گزارش پایش به مدیریت ارشد و ورودی بازنگری مدیریت.</p><h3>داده و سوابق</h3><p>همه‌ی داده‌های فرآیند (عوامل، امتیازها، ماتریس‌ها، اهداف، استراتژی‌ها، اقدامات، شاخص‌ها و مقادیر) در سامانه نگهداری می‌شود؛ فرم‌ها قالب‌اند و نسخه‌ی پرشده‌ی آن‌ها نمایی از همین داده است. صورت‌جلسات شورا و کمیته از سوابق فرآیند هستند.</p>",
+      "en": "<h3>Purpose</h3><p>This procedure defines the strategic management process at process level: its sub-processes and their instructions, the reference model, responsibilities, decision bodies, the yearly cycle, links to other management processes, and how its data and records are kept. How each sub-process is run is described in its own work instruction.</p><h3>Reference model</h3><p>The process combines SWOT analysis with the balanced scorecard (BSC). The chain is: values, mission and vision; macro goals; macro strategies (SO, WO, ST, WT) built on pairs of internal and external factors; strategic objectives in the four BSC perspectives with their indicators and targets; unit (functional) strategies, micro objectives and actions; periodic monitoring.</p><p>The four perspectives are: <b>Financial</b> (profitability, cost management, financing), <b>Stakeholders and market</b> (customer and stakeholder satisfaction, market share, brand), <b>Internal processes</b> (production and service quality, supply chain, maintenance, HSE, systems) and <b>Learning and growth</b> (people, knowledge, culture, structure). Every factor, goal, strategy and indicator belongs to one perspective; the cause-and-effect links between perspectives are drawn on the strategy map.</p><h3>Sub-processes</h3><ol><li><b>Formulate and update the corporate strategy</b>: review the direction statements, analyse stakeholders, identify and score internal and external factors, compute the IFE, EFE and IE matrices, choose SO/WO/ST/WT strategies, map them to the BSC and draw the strategy map, set indicator targets and weights.</li><li><b>Formulate unit strategies, micro objectives and action programmes</b>: communicate goals and map to the units, units propose strategies, micro objectives, indicators and actions per perspective, the strategy office checks alignment, the strategy council approves, main programmes are notified to risk management.</li><li><b>Monitor and review the strategy</b>: collect indicator values every period, compare them with targets, report the scorecard by perspective, raise corrective actions for significant deviations, review quarterly, half-yearly and yearly.</li></ol><h3>Responsibilities</h3><ul><li><b>Process owner (strategy office)</b>: keeps this procedure and its instructions, runs the analysis and keeps the data.</li><li><b>Strategy council</b>: approves direction statements, macro goals and strategies, scorecard targets and weights, unit programmes and any change of direction.</li><li><b>Strategy executive committee</b>: expert analysis, alignment of units and follow-up of monitoring.</li><li><b>Unit manager and the unit's excellence representative</b>: formulate and carry out the unit's strategies, micro objectives and actions and report indicator values on time.</li></ul><h3>Cycle</h3><p>Yearly: rescore SWOT factors, update the corporate strategy, plan next year's unit objectives and programmes, review scorecard weights and targets. Half-yearly: the council reviews the strategy documents. Quarterly: scorecard monitoring and committee meetings. Monthly: units record programme progress and indicator values. A significant change in the business environment or a significant deviation triggers an unscheduled review.</p><h3>Links to other processes</h3><p>Inputs: strategic risks and risk reports (risk management), improvement opportunities and self-assessment results (productivity and transformation), market studies (sales), management review results, the indicator bank and its values. Outputs: main programmes notified to risk management, approved goals and strategies to risk, productivity and knowledge management, the units' indicator bank, monitoring reports to top management and input to the management review.</p><h3>Data and records</h3><p>All data of the process (factors, scores, matrices, goals, strategies, actions, indicators and values) is kept in the system; forms are templates and their filled versions are views of that data. Meeting minutes of the council and the committee are records of the process.</p>"
+    },
+    "keywords": {
+      "fa": "استراتژی، SWOT، کارت امتیازی متوازن، BSC، نقشه استراتژی، روش اجرایی",
+      "en": "strategy, SWOT, balanced scorecard, BSC, strategy map, procedure"
+    },
+    "related": [
+      "ST-WI-01",
+      "ST-WI-02",
+      "ST-WI-03",
+      "ST-ROLE-01",
+      "ST-CONCEPT-01"
+    ]
+  }
+}

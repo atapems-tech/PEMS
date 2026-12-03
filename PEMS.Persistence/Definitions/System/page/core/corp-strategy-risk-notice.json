@@ -1,0 +1,94 @@
+{
+  "kind": "page",
+  "key": "corp-strategy-risk-notice",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "اعلام برنامه به ریسک",
+    "en": "Programme risk notice"
+  },
+  "description": {
+    "fa": "فهرست اعلام برنامه به ریسک (تعریف صفحه)",
+    "en": "Programme risk notice list (page definition)"
+  },
+  "payload": {
+    "layout": "list-page",
+    "route": "corp-strategy-risk-notice",
+    "template": "entity-list",
+    "args": {
+      "id": "corp-strategy-risk-notice",
+      "url": "/d/corp-strategy-risk-notice-grid",
+      "idField": "id",
+      "viewsKey": "corp-strategy-risk-notice",
+      "columns": [
+        {
+          "key": "unitStrategyName",
+          "header": {
+            "fa": "برنامه (استراتژی واحد)",
+            "en": "Programme (unit strategy)"
+          },
+          "width": 160
+        },
+        {
+          "key": "total",
+          "header": {
+            "fa": "جمع امتیاز",
+            "en": "Total score"
+          },
+          "width": 160,
+          "type": "number"
+        },
+        {
+          "key": "scorecardShare",
+          "header": {
+            "fa": "سهم وزن کارت (درصد)",
+            "en": "Scorecard share (%)"
+          },
+          "width": 160,
+          "type": "number"
+        },
+        {
+          "key": "mandatory",
+          "header": {
+            "fa": "اعلام الزامی",
+            "en": "Mandatory notice"
+          },
+          "width": 160,
+          "type": "bool"
+        },
+        {
+          "key": "watch",
+          "header": {
+            "fa": "تحت نظر",
+            "en": "Watch"
+          },
+          "width": 160,
+          "type": "bool"
+        },
+        {
+          "key": "sentOn",
+          "header": {
+            "fa": "تاریخ اعلام",
+            "en": "Sent on"
+          },
+          "width": 160,
+          "type": "date"
+        },
+        {
+          "key": "isActive",
+          "header": {
+            "fa": "فعال",
+            "en": "Active"
+          },
+          "width": 90,
+          "type": "bool"
+        }
+      ],
+      "newUrl": "/f/corp-strategy-risk-notice-create",
+      "newLabel": {
+        "fa": "اعلام برنامه به ریسک جدید",
+        "en": "New programme risk notice"
+      }
+    }
+  }
+}

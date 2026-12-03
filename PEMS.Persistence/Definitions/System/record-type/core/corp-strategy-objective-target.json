@@ -1,0 +1,55 @@
+{
+  "kind": "record-type",
+  "key": "corp-strategy-objective-target",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "هدف سالانه",
+    "en": "Yearly target"
+  },
+  "description": {
+    "fa": "جدول هدف سالانه",
+    "en": "Table of yearly target records"
+  },
+  "payload": {
+    "titleField": "objectiveId",
+    "fields": [
+      {
+        "name": "objectiveId",
+        "type": "lookup",
+        "title": {
+          "fa": "هدف راهبردی",
+          "en": "Strategic objective"
+        },
+        "target": "corp-strategy-objective",
+        "required": true
+      },
+      {
+        "name": "planYear",
+        "type": "number",
+        "title": {
+          "fa": "سال برنامه",
+          "en": "Plan year"
+        },
+        "required": true
+      },
+      {
+        "name": "target",
+        "type": "decimal",
+        "title": {
+          "fa": "مقدار هدف",
+          "en": "Target"
+        },
+        "precision": 18,
+        "scale": 4,
+        "required": true
+      }
+    ],
+    "permissions": {
+      "read": "CorpStrategy.View",
+      "create": "CorpStrategy.Edit",
+      "edit": "CorpStrategy.Edit",
+      "delete": "CorpStrategy.Edit"
+    }
+  }
+}

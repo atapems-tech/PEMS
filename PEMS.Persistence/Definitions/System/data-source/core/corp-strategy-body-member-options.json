@@ -1,0 +1,22 @@
+{
+  "kind": "data-source",
+  "key": "corp-strategy-body-member-options",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "گزینه‌های عضو نهاد",
+    "en": "Body member options"
+  },
+  "description": {
+    "fa": "گزینه‌های انتخاب عضو نهاد",
+    "en": "Choices of body member"
+  },
+  "payload": {
+    "kind": "provider",
+    "provider": "record-options",
+    "parameters": {
+      "recordType": "corp-strategy-body-member",
+      "label": "post"
+    }
+  }
+}

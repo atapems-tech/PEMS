@@ -1,0 +1,97 @@
+{
+  "kind": "page",
+  "key": "corp-strategy-unit-strategy",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "استراتژی واحد",
+    "en": "Unit strategy"
+  },
+  "description": {
+    "fa": "فهرست استراتژی واحد (تعریف صفحه)",
+    "en": "Unit strategy list (page definition)"
+  },
+  "payload": {
+    "layout": "list-page",
+    "route": "corp-strategy-unit-strategy",
+    "template": "entity-list",
+    "args": {
+      "id": "corp-strategy-unit-strategy",
+      "url": "/d/corp-strategy-unit-strategy-grid",
+      "idField": "id",
+      "viewsKey": "corp-strategy-unit-strategy",
+      "columns": [
+        {
+          "key": "code",
+          "header": {
+            "fa": "کد",
+            "en": "Code"
+          },
+          "width": 160
+        },
+        {
+          "key": "unitCode",
+          "header": {
+            "fa": "کد واحد",
+            "en": "Unit code"
+          },
+          "width": 160
+        },
+        {
+          "key": "strategyTypeName",
+          "header": {
+            "fa": "نوع",
+            "en": "Type"
+          },
+          "width": 160
+        },
+        {
+          "key": "title",
+          "header": {
+            "fa": "عنوان (انگلیسی)",
+            "en": "Title (English)"
+          },
+          "width": 160
+        },
+        {
+          "key": "titleFa",
+          "header": {
+            "fa": "عنوان (فارسی)",
+            "en": "Title (Persian)"
+          },
+          "width": 160
+        },
+        {
+          "key": "horizonName",
+          "header": {
+            "fa": "افق",
+            "en": "Horizon"
+          },
+          "width": 160
+        },
+        {
+          "key": "status",
+          "header": {
+            "fa": "وضعیت تصویب",
+            "en": "Approval status"
+          },
+          "width": 160
+        },
+        {
+          "key": "isActive",
+          "header": {
+            "fa": "فعال",
+            "en": "Active"
+          },
+          "width": 90,
+          "type": "bool"
+        }
+      ],
+      "newUrl": "/f/corp-strategy-unit-strategy-create",
+      "newLabel": {
+        "fa": "استراتژی واحد جدید",
+        "en": "New unit strategy"
+      }
+    }
+  }
+}

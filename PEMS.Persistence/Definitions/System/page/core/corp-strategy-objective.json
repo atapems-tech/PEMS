@@ -1,0 +1,98 @@
+{
+  "kind": "page",
+  "key": "corp-strategy-objective",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "هدف راهبردی",
+    "en": "Strategic objective"
+  },
+  "description": {
+    "fa": "فهرست هدف راهبردی (تعریف صفحه)",
+    "en": "Strategic objective list (page definition)"
+  },
+  "payload": {
+    "layout": "list-page",
+    "route": "corp-strategy-objective",
+    "template": "entity-list",
+    "args": {
+      "id": "corp-strategy-objective",
+      "url": "/d/corp-strategy-objective-grid",
+      "idField": "id",
+      "viewsKey": "corp-strategy-objective",
+      "columns": [
+        {
+          "key": "code",
+          "header": {
+            "fa": "کد",
+            "en": "Code"
+          },
+          "width": 160
+        },
+        {
+          "key": "perspectiveName",
+          "header": {
+            "fa": "منظر",
+            "en": "Perspective"
+          },
+          "width": 160
+        },
+        {
+          "key": "title",
+          "header": {
+            "fa": "عنوان (انگلیسی)",
+            "en": "Title (English)"
+          },
+          "width": 160
+        },
+        {
+          "key": "titleFa",
+          "header": {
+            "fa": "عنوان (فارسی)",
+            "en": "Title (Persian)"
+          },
+          "width": 160
+        },
+        {
+          "key": "indicatorCode",
+          "header": {
+            "fa": "کد شاخص",
+            "en": "Indicator code"
+          },
+          "width": 160
+        },
+        {
+          "key": "approvedWeight",
+          "header": {
+            "fa": "وزن مصوب",
+            "en": "Approved weight"
+          },
+          "width": 160,
+          "type": "number"
+        },
+        {
+          "key": "status",
+          "header": {
+            "fa": "وضعیت تصویب",
+            "en": "Approval status"
+          },
+          "width": 160
+        },
+        {
+          "key": "isActive",
+          "header": {
+            "fa": "فعال",
+            "en": "Active"
+          },
+          "width": 90,
+          "type": "bool"
+        }
+      ],
+      "newUrl": "/f/corp-strategy-objective-create",
+      "newLabel": {
+        "fa": "هدف راهبردی جدید",
+        "en": "New strategic objective"
+      }
+    }
+  }
+}

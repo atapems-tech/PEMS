@@ -1,0 +1,73 @@
+{
+  "kind": "page",
+  "key": "corp-strategy-stakeholder-item",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "مورد ذی‌نفع",
+    "en": "Stakeholder item"
+  },
+  "description": {
+    "fa": "فهرست مورد ذی‌نفع (تعریف صفحه)",
+    "en": "Stakeholder item list (page definition)"
+  },
+  "payload": {
+    "layout": "list-page",
+    "route": "corp-strategy-stakeholder-item",
+    "template": "entity-list",
+    "args": {
+      "id": "corp-strategy-stakeholder-item",
+      "url": "/d/corp-strategy-stakeholder-item-grid",
+      "idField": "id",
+      "viewsKey": "corp-strategy-stakeholder-item",
+      "columns": [
+        {
+          "key": "stakeholderName",
+          "header": {
+            "fa": "ذی‌نفع",
+            "en": "Stakeholder"
+          },
+          "width": 160
+        },
+        {
+          "key": "itemTypeName",
+          "header": {
+            "fa": "نوع",
+            "en": "Type"
+          },
+          "width": 160
+        },
+        {
+          "key": "itemOwner",
+          "header": {
+            "fa": "متولی",
+            "en": "Owner"
+          },
+          "width": 160
+        },
+        {
+          "key": "reviewPeriodName",
+          "header": {
+            "fa": "دوره‌ی بازنگری",
+            "en": "Review period"
+          },
+          "width": 160
+        },
+        {
+          "key": "isActive",
+          "header": {
+            "fa": "فعال",
+            "en": "Active"
+          },
+          "width": 90,
+          "type": "bool"
+        }
+      ],
+      "newUrl": "/f/corp-strategy-stakeholder-item-create",
+      "newLabel": {
+        "fa": "مورد ذی‌نفع جدید",
+        "en": "New stakeholder item"
+      }
+    }
+  }
+}

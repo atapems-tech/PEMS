@@ -1,0 +1,126 @@
+{
+  "kind": "form",
+  "key": "corp-strategy-risk-notice-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "اعلام برنامه به ریسک جدید",
+    "en": "New programme risk notice"
+  },
+  "description": {
+    "fa": "فرم ثبت اعلام برنامه به ریسک",
+    "en": "Form to add a programme risk notice"
+  },
+  "payload": {
+    "id": "corp-strategy-risk-notice-create",
+    "openIn": "dialog",
+    "title": {
+      "fa": "اعلام برنامه به ریسک جدید",
+      "en": "New programme risk notice"
+    },
+    "submitLabel": {
+      "fa": "ثبت",
+      "en": "Save"
+    },
+    "actionKey": "corp-strategy-risk-notice-create",
+    "columns": 2,
+    "fields": [
+      {
+        "name": "unitStrategyId",
+        "label": {
+          "fa": "برنامه (استراتژی واحد)",
+          "en": "Programme (unit strategy)"
+        },
+        "kind": "select",
+        "optionsFrom": "corp-strategy-unit-strategy-options",
+        "required": true
+      },
+      {
+        "name": "factor1",
+        "label": {
+          "fa": "عامل سهم وزن کارت امتیازی",
+          "en": "Factor: scorecard weight share"
+        },
+        "kind": "number",
+        "min": 1,
+        "max": 3
+      },
+      {
+        "name": "factor2",
+        "label": {
+          "fa": "عامل بودجه",
+          "en": "Factor: budget"
+        },
+        "kind": "number",
+        "min": 1,
+        "max": 3
+      },
+      {
+        "name": "factor3",
+        "label": {
+          "fa": "عامل مدت",
+          "en": "Factor: duration"
+        },
+        "kind": "number",
+        "min": 1,
+        "max": 3
+      },
+      {
+        "name": "factor4",
+        "label": {
+          "fa": "عامل تعداد واحدهای درگیر",
+          "en": "Factor: units involved"
+        },
+        "kind": "number",
+        "min": 1,
+        "max": 3
+      },
+      {
+        "name": "factor5",
+        "label": {
+          "fa": "عامل پوشش عوامل",
+          "en": "Factor: factor coverage"
+        },
+        "kind": "number",
+        "min": 1,
+        "max": 3
+      },
+      {
+        "name": "factor6",
+        "label": {
+          "fa": "عامل وابستگی بیرونی",
+          "en": "Factor: external dependency"
+        },
+        "kind": "number",
+        "min": 1,
+        "max": 3
+      },
+      {
+        "name": "factor7",
+        "label": {
+          "fa": "عامل پیامد شکست",
+          "en": "Factor: consequence of failure"
+        },
+        "kind": "number",
+        "min": 1,
+        "max": 3
+      },
+      {
+        "name": "scorecardShare",
+        "label": {
+          "fa": "سهم وزن کارت (درصد)",
+          "en": "Scorecard share (%)"
+        },
+        "kind": "number"
+      },
+      {
+        "name": "sentOn",
+        "label": {
+          "fa": "تاریخ اعلام",
+          "en": "Sent on"
+        },
+        "kind": "date"
+      }
+    ]
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "kind": "action",
+  "key": "corp-strategy-map-link-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ثبت پیوند نقشه‌ی استراتژی",
+    "en": "Add strategy map link"
+  },
+  "description": {
+    "fa": "ذخیره‌ی پیوند نقشه‌ی استراتژی جدید",
+    "en": "Saves a new strategy map link"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "action.steps",
+    "parameters": {
+      "steps": [
+        {
+          "handler": "record.create",
+          "as": "rec",
+          "parameters": {
+            "recordType": "corp-strategy-map-link",
+            "map": {
+              "fromObjectiveId": "fromObjectiveId",
+              "toObjectiveId": "toObjectiveId",
+              "logic": "logic",
+              "logicFa": "logicFa"
+            },
+            "required": [
+              "fromObjectiveId",
+              "toObjectiveId"
+            ]
+          }
+        }
+      ]
+    },
+    "success": {
+      "fa": "پیوند نقشه‌ی استراتژی ثبت شد.",
+      "en": "Strategy map link saved."
+    },
+    "redirect": "/p/corp-strategy-map-link"
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "kind": "action",
+  "key": "corp-strategy-corrective-action-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ثبت اقدام اصلاحی",
+    "en": "Add corrective action"
+  },
+  "description": {
+    "fa": "ذخیره‌ی اقدام اصلاحی جدید",
+    "en": "Saves a new corrective action"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "action.steps",
+    "parameters": {
+      "steps": [
+        {
+          "handler": "record.create",
+          "as": "rec",
+          "parameters": {
+            "recordType": "corp-strategy-corrective-action",
+            "map": {
+              "code": "code",
+              "level": "level",
+              "objectiveId": "objectiveId",
+              "microObjectiveId": "microObjectiveId",
+              "unitCode": "unitCode",
+              "periodYear": "periodYear",
+              "quarter": "quarter",
+              "deviation": "deviation",
+              "deviationFa": "deviationFa",
+              "rootCause": "rootCause",
+              "rootCauseFa": "rootCauseFa",
+              "remedy": "remedy",
+              "remedyFa": "remedyFa",
+              "caOwner": "caOwner",
+              "dueDate": "dueDate"
+            },
+            "required": [
+              "level",
+              "deviation",
+              "deviationFa"
+            ],
+            "unique": [
+              {
+                "fields": [
+                  "code"
+                ],
+                "message": {
+                  "fa": "این کد قبلاً ثبت شده است.",
+                  "en": "This code already exists."
+                }
+              }
+            ]
+          }
+        },
+        {
+          "handler": "workflow.start",
+          "values": {
+            "recordId": "step:rec.id"
+          },
+          "parameters": {
+            "workflow": "corp-strategy-corrective-action",
+            "recordType": "corp-strategy-corrective-action"
+          }
+        }
+      ]
+    },
+    "success": {
+      "fa": "اقدام اصلاحی ثبت شد.",
+      "en": "Corrective action saved."
+    },
+    "redirect": "/p/corp-strategy-corrective-action"
+  }
+}

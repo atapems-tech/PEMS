@@ -1,0 +1,83 @@
+{
+  "kind": "page",
+  "key": "corp-strategy-stakeholder",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ذی‌نفع",
+    "en": "Stakeholder"
+  },
+  "description": {
+    "fa": "فهرست ذی‌نفع (تعریف صفحه)",
+    "en": "Stakeholder list (page definition)"
+  },
+  "payload": {
+    "layout": "list-page",
+    "route": "corp-strategy-stakeholder",
+    "template": "entity-list",
+    "args": {
+      "id": "corp-strategy-stakeholder",
+      "url": "/d/corp-strategy-stakeholder-grid",
+      "idField": "id",
+      "viewsKey": "corp-strategy-stakeholder",
+      "columns": [
+        {
+          "key": "stakeholderGroupName",
+          "header": {
+            "fa": "گروه ذی‌نفع",
+            "en": "Stakeholder group"
+          },
+          "width": 160
+        },
+        {
+          "key": "title",
+          "header": {
+            "fa": "عنوان (انگلیسی)",
+            "en": "Title (English)"
+          },
+          "width": 160
+        },
+        {
+          "key": "titleFa",
+          "header": {
+            "fa": "عنوان (فارسی)",
+            "en": "Title (Persian)"
+          },
+          "width": 160
+        },
+        {
+          "key": "isKey",
+          "header": {
+            "fa": "ذی‌نفع کلیدی",
+            "en": "Key stakeholder"
+          },
+          "width": 160,
+          "type": "bool"
+        },
+        {
+          "key": "priority",
+          "header": {
+            "fa": "اولویت",
+            "en": "Priority"
+          },
+          "width": 160,
+          "type": "number"
+        },
+        {
+          "key": "isActive",
+          "header": {
+            "fa": "فعال",
+            "en": "Active"
+          },
+          "width": 90,
+          "type": "bool"
+        }
+      ],
+      "newUrl": "/f/corp-strategy-stakeholder-create",
+      "newLabel": {
+        "fa": "ذی‌نفع جدید",
+        "en": "New stakeholder"
+      }
+    }
+  }
+}

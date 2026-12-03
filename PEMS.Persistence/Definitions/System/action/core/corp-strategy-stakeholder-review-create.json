@@ -1,0 +1,49 @@
+{
+  "kind": "action",
+  "key": "corp-strategy-stakeholder-review-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ثبت پایش ذی‌نفع",
+    "en": "Add stakeholder review"
+  },
+  "description": {
+    "fa": "ذخیره‌ی پایش ذی‌نفع جدید",
+    "en": "Saves a new stakeholder review"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "action.steps",
+    "parameters": {
+      "steps": [
+        {
+          "handler": "record.create",
+          "as": "rec",
+          "parameters": {
+            "recordType": "corp-strategy-stakeholder-review",
+            "map": {
+              "stakeholderId": "stakeholderId",
+              "reviewYear": "reviewYear",
+              "half": "half",
+              "satisfaction": "satisfaction",
+              "finding": "finding",
+              "findingFa": "findingFa",
+              "followUp": "followUp",
+              "followUpFa": "followUpFa"
+            },
+            "required": [
+              "stakeholderId",
+              "reviewYear",
+              "half"
+            ]
+          }
+        }
+      ]
+    },
+    "success": {
+      "fa": "پایش ذی‌نفع ثبت شد.",
+      "en": "Stakeholder review saved."
+    },
+    "redirect": "/p/corp-strategy-stakeholder-review"
+  }
+}

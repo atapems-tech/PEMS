@@ -1,0 +1,131 @@
+{
+  "kind": "permission-set",
+  "key": "corp-strategy-access",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "دسترسی‌های مدیریت استراتژیک",
+    "en": "Strategic management access"
+  },
+  "description": {
+    "fa": "مجوزها، نقش‌ها و واگذاری‌های پیش‌فرض ماژول",
+    "en": "Permissions, roles and default grants of the module"
+  },
+  "payload": {
+    "module": "CorpStrategy",
+    "permissions": [
+      {
+        "name": "CorpStrategy.View",
+        "title": {
+          "fa": "مشاهده‌ی مدیریت استراتژیک",
+          "en": "View strategic management"
+        }
+      },
+      {
+        "name": "CorpStrategy.Edit",
+        "title": {
+          "fa": "ویرایش داده‌ی سازمانی استراتژی",
+          "en": "Edit organisation strategy data"
+        }
+      },
+      {
+        "name": "CorpStrategy.UnitEdit",
+        "title": {
+          "fa": "ویرایش برنامه و شاخص واحد",
+          "en": "Edit unit programmes and indicators"
+        }
+      },
+      {
+        "name": "CorpStrategy.Approve",
+        "title": {
+          "fa": "تصویب در شورا یا کمیته",
+          "en": "Approve in council or committee"
+        }
+      }
+    ],
+    "roles": [
+      {
+        "name": "CorpStrategy.Office",
+        "title": {
+          "fa": "دفتر استراتژی",
+          "en": "Strategy office"
+        }
+      },
+      {
+        "name": "CorpStrategy.Council",
+        "title": {
+          "fa": "شورای راهبردی",
+          "en": "Strategy council"
+        }
+      },
+      {
+        "name": "CorpStrategy.Committee",
+        "title": {
+          "fa": "کمیته اجرایی استراتژی",
+          "en": "Strategy executive committee"
+        }
+      },
+      {
+        "name": "CorpStrategy.UnitManager",
+        "title": {
+          "fa": "مدیر واحد",
+          "en": "Unit manager"
+        }
+      },
+      {
+        "name": "CorpStrategy.UnitRep",
+        "title": {
+          "fa": "نماینده‌ی تعالی واحد",
+          "en": "Unit excellence representative"
+        }
+      },
+      {
+        "name": "CorpStrategy.Viewer",
+        "title": {
+          "fa": "مشاهده‌گر استراتژی",
+          "en": "Strategy viewer"
+        }
+      }
+    ],
+    "grants": [
+      {
+        "permission": "CorpStrategy.View",
+        "roles": [
+          "CorpStrategy.Office",
+          "CorpStrategy.Council",
+          "CorpStrategy.Committee",
+          "CorpStrategy.UnitManager",
+          "CorpStrategy.UnitRep",
+          "CorpStrategy.Viewer",
+          "Admin"
+        ]
+      },
+      {
+        "permission": "CorpStrategy.Edit",
+        "roles": [
+          "CorpStrategy.Office",
+          "CorpStrategy.Committee",
+          "Admin"
+        ]
+      },
+      {
+        "permission": "CorpStrategy.UnitEdit",
+        "roles": [
+          "CorpStrategy.Office",
+          "CorpStrategy.UnitManager",
+          "CorpStrategy.UnitRep",
+          "Admin"
+        ]
+      },
+      {
+        "permission": "CorpStrategy.Approve",
+        "roles": [
+          "CorpStrategy.Council",
+          "CorpStrategy.Committee",
+          "CorpStrategy.UnitManager",
+          "CorpStrategy.Office"
+        ]
+      }
+    ]
+  }
+}

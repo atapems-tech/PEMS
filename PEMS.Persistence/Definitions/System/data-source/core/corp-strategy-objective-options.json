@@ -1,0 +1,22 @@
+{
+  "kind": "data-source",
+  "key": "corp-strategy-objective-options",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "گزینه‌های هدف راهبردی",
+    "en": "Strategic objective options"
+  },
+  "description": {
+    "fa": "گزینه‌های انتخاب هدف راهبردی",
+    "en": "Choices of strategic objective"
+  },
+  "payload": {
+    "kind": "provider",
+    "provider": "record-options",
+    "parameters": {
+      "recordType": "corp-strategy-objective",
+      "label": "title"
+    }
+  }
+}

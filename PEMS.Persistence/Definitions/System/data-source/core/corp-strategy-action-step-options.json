@@ -1,0 +1,22 @@
+{
+  "kind": "data-source",
+  "key": "corp-strategy-action-step-options",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "گزینه‌های گام اقدام",
+    "en": "Action step options"
+  },
+  "description": {
+    "fa": "گزینه‌های انتخاب گام اقدام",
+    "en": "Choices of action step"
+  },
+  "payload": {
+    "kind": "provider",
+    "provider": "record-options",
+    "parameters": {
+      "recordType": "corp-strategy-action-step",
+      "label": "title"
+    }
+  }
+}

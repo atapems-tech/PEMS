@@ -1,0 +1,132 @@
+{
+  "kind": "record-type",
+  "key": "corp-strategy-micro-objective",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "هدف خرد",
+    "en": "Micro objective"
+  },
+  "description": {
+    "fa": "جدول هدف خرد",
+    "en": "Table of micro objective records"
+  },
+  "payload": {
+    "titleField": "code",
+    "fields": [
+      {
+        "name": "code",
+        "type": "text",
+        "title": {
+          "fa": "کد",
+          "en": "Code"
+        },
+        "maxLength": 20,
+        "required": true,
+        "unique": true
+      },
+      {
+        "name": "unitStrategyId",
+        "type": "lookup",
+        "title": {
+          "fa": "استراتژی واحد",
+          "en": "Unit strategy"
+        },
+        "target": "corp-strategy-unit-strategy",
+        "required": true
+      },
+      {
+        "name": "title",
+        "type": "text",
+        "title": {
+          "fa": "عنوان (انگلیسی)",
+          "en": "Title (English)"
+        },
+        "maxLength": 400,
+        "required": true
+      },
+      {
+        "name": "titleFa",
+        "type": "text",
+        "title": {
+          "fa": "عنوان (فارسی)",
+          "en": "Title (Persian)"
+        },
+        "maxLength": 400,
+        "required": true
+      },
+      {
+        "name": "indicatorCode",
+        "type": "text",
+        "title": {
+          "fa": "کد شاخص",
+          "en": "Indicator code"
+        },
+        "maxLength": 40
+      },
+      {
+        "name": "period",
+        "type": "lookup",
+        "title": {
+          "fa": "دوره‌ی پایش",
+          "en": "Monitoring period"
+        },
+        "target": "corp-strategy-period"
+      },
+      {
+        "name": "direction",
+        "type": "lookup",
+        "title": {
+          "fa": "جهت",
+          "en": "Direction"
+        },
+        "target": "corp-strategy-direction"
+      },
+      {
+        "name": "baseline",
+        "type": "decimal",
+        "title": {
+          "fa": "مبنا",
+          "en": "Baseline"
+        },
+        "precision": 18,
+        "scale": 4
+      },
+      {
+        "name": "target",
+        "type": "decimal",
+        "title": {
+          "fa": "هدف",
+          "en": "Target"
+        },
+        "precision": 18,
+        "scale": 4
+      },
+      {
+        "name": "unitOfMeasure",
+        "type": "text",
+        "title": {
+          "fa": "واحد اندازه‌گیری",
+          "en": "Unit of measure"
+        },
+        "maxLength": 20
+      },
+      {
+        "name": "weight",
+        "type": "number",
+        "title": {
+          "fa": "وزن",
+          "en": "Weight"
+        },
+        "min": 0,
+        "max": 100
+      }
+    ],
+    "permissions": {
+      "read": "CorpStrategy.View",
+      "create": "CorpStrategy.UnitEdit",
+      "edit": "CorpStrategy.UnitEdit",
+      "delete": "CorpStrategy.Edit"
+    }
+  }
+}

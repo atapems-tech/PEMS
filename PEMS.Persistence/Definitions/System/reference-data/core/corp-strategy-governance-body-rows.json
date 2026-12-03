@@ -1,0 +1,39 @@
+{
+  "kind": "reference-data",
+  "key": "corp-strategy-governance-body-rows",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "نهاد حاکمیتی",
+    "en": "Governance body"
+  },
+  "description": {
+    "fa": "ردیف‌های پیش‌فرض فهرست مقادیر",
+    "en": "Default rows of the value list"
+  },
+  "payload": {
+    "list": "corp-strategy-governance-body",
+    "recordType": "corp-strategy-governance-body",
+    "owner": "platform",
+    "rows": [
+      {
+        "key": "COUNCIL",
+        "values": {
+          "code": "COUNCIL",
+          "title": "Strategy council",
+          "titleFa": "شورای راهبردی",
+          "displayOrder": 10
+        }
+      },
+      {
+        "key": "COMMITTEE",
+        "values": {
+          "code": "COMMITTEE",
+          "title": "Strategy executive committee",
+          "titleFa": "کمیته اجرایی استراتژی",
+          "displayOrder": 20
+        }
+      }
+    ]
+  }
+}

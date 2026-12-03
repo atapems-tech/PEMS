@@ -1,0 +1,53 @@
+{
+  "kind": "help-article",
+  "key": "corp-strategy-help-maturity-scale",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "سطوح بلوغ مدیریت استراتژیک",
+    "en": "Maturity levels of strategic management"
+  },
+  "description": {
+    "fa": "مقیاس پنج‌سطحی ارزیابی سالانه‌ی فرآیند و نحوه‌ی تعیین اقدامات ارتقا از روی شکاف.",
+    "en": "The five-level scale used to assess the process every year, and how improvement actions follow from the gap."
+  },
+  "payload": {
+    "code": "ST-CONCEPT-01",
+    "category": "corp-strategy",
+    "categoryTitle": {
+      "fa": "مدیریت استراتژیک",
+      "en": "Strategic management"
+    },
+    "categoryIcon": "bi-compass",
+    "type": "Concept",
+    "order": 5,
+    "roles": [
+      "CorpStrategy.Office",
+      "CorpStrategy.Council",
+      "CorpStrategy.Committee",
+      "CorpStrategy.UnitManager",
+      "CorpStrategy.UnitRep",
+      "CorpStrategy.Viewer"
+    ],
+    "title": {
+      "fa": "سطوح بلوغ مدیریت استراتژیک",
+      "en": "Maturity levels of strategic management"
+    },
+    "summary": {
+      "fa": "مقیاس پنج‌سطحی ارزیابی سالانه‌ی فرآیند و نحوه‌ی تعیین اقدامات ارتقا از روی شکاف.",
+      "en": "The five-level scale used to assess the process every year, and how improvement actions follow from the gap."
+    },
+    "body": {
+      "fa": "<p>فرآیند هر سال با یک مقیاس پنج‌سطحی ارزیابی می‌شود و هر سطح با شواهد مستند احراز می‌شود. منطق مقیاس از مدل‌های بلوغ فرآیند (مانند ISO/IEC 33020 و CMMI) گرفته شده است.</p><ol><li><b>آغازین</b>: استراتژی ضمنی یا پراکنده است؛ روش مدون و پیوند اهداف واحدها با استراتژی سازمان وجود ندارد.</li><li><b>مستندسازی اولیه</b>: روش اجرایی، دستورالعمل‌ها و فرم‌ها تصویب شده‌اند؛ مدل مرجع، نقشه‌ی استراتژی، شاخص‌ها و اهداف تعریف و ابلاغ شده‌اند؛ هنوز یک چرخه‌ی کامل با داده‌ی واقعی اجرا نشده است.</li><li><b>استقرار نظام‌مند</b>: دست‌کم یک چرخه‌ی کامل سالانه (تحلیل، تصویب، ابلاغ به واحدها، پایش فصلی) با داده‌ی واقعی؛ مقدار واقعی دست‌کم ۷۰٪ شاخص‌های کارت امتیازی ثبت شده؛ شورا و کمیته طبق برنامه جلسه دارند.</li><li><b>مدیریت‌شده و قابل‌اندازه‌گیری</b>: دست‌کم دو چرخه‌ی متوالی؛ انحراف‌ها تحلیل و اقدامات اصلاحی پیگیری می‌شود؛ هم‌راستایی واحدها و اثر اقدامات بر شاخص‌ها اندازه‌گیری می‌شود.</li><li><b>بهبود مستمر و تعالی</b>: استراتژی بر پایه‌ی یادگیری، سناریوها و مقایسه‌ی بیرونی بازنگری می‌شود؛ بهبود ناشی از مدیریت استراتژیک قابل اثبات است.</li></ol><p>سطح فعلی و سطح هدف ثبت می‌شود. برای هر معیار سطح بعد که هنوز احراز نشده، دست‌کم یک اقدام با مسئول و موعد برنامه‌ریزی می‌شود؛ اقدامی که شکافی را نمی‌بندد دلیل دیگری لازم دارد (الزام قانونی، ریسک یا درخواست مدیریت). گزارش فرآیند یک فصل تحلیل شکاف دارد: شکاف سطح، شکاف هر زیرفرآیند و اقدامات باز با مسئول، اولویت و پیشرفت.</p>",
+      "en": "<p>The process is assessed every year on a five-level scale, each level proved by documented evidence. The scale follows the logic of process maturity models (such as ISO/IEC 33020 and CMMI).</p><ol><li><b>Initial</b>: the strategy is implicit or scattered; no written method, no link between unit objectives and the organisation's strategy.</li><li><b>Documented</b>: procedure, instructions and forms are approved; the reference model, strategy map, indicators and goals are defined and communicated; no full cycle with real data yet.</li><li><b>Systematically deployed</b>: at least one full yearly cycle (analysis, approval, release to units, quarterly monitoring) with real data; actual values recorded for at least 70% of scorecard indicators; council and committee meet as planned.</li><li><b>Managed and measured</b>: at least two consecutive cycles; deviations analysed and corrective actions followed; unit alignment and the effect of actions on indicators measured.</li><li><b>Continual improvement and excellence</b>: strategy reviewed on learning, scenarios and external comparison; the improvement due to strategic management can be shown.</li></ol><p>The current and target levels are recorded. For each criterion of the next level not yet met, at least one action with an owner and a due date is planned; an action that closes no gap needs another reason (legal requirement, risk or management request). The process report has a gap analysis chapter: level gap, gap of each sub-process, and the open actions with owner, priority and progress.</p>"
+    },
+    "keywords": {
+      "fa": "بلوغ، ارزیابی، تحلیل شکاف، بهبود",
+      "en": "maturity, assessment, gap analysis, improvement"
+    },
+    "related": [
+      "ST-PROC-01",
+      "ST-WI-03"
+    ]
+  }
+}

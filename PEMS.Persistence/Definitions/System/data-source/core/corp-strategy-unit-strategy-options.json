@@ -1,0 +1,22 @@
+{
+  "kind": "data-source",
+  "key": "corp-strategy-unit-strategy-options",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "گزینه‌های استراتژی واحد",
+    "en": "Unit strategy options"
+  },
+  "description": {
+    "fa": "گزینه‌های انتخاب استراتژی واحد",
+    "en": "Choices of unit strategy"
+  },
+  "payload": {
+    "kind": "provider",
+    "provider": "record-options",
+    "parameters": {
+      "recordType": "corp-strategy-unit-strategy",
+      "label": "title"
+    }
+  }
+}

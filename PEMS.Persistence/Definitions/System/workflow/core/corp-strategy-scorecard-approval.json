@@ -1,0 +1,81 @@
+{
+  "kind": "workflow",
+  "key": "corp-strategy-scorecard-approval",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "تصویب هدف کارت امتیازی",
+    "en": "Scorecard objective approval"
+  },
+  "description": {
+    "fa": "گردش کار ماژول مدیریت استراتژیک",
+    "en": "Workflow of the strategic management module"
+  },
+  "payload": {
+    "module": "CorpStrategy",
+    "context": "ScorecardApproval",
+    "name": "Scorecard objective approval",
+    "stages": [
+      {
+        "key": "committee-review",
+        "name": "Committee review",
+        "nameFa": "بررسی کمیته",
+        "order": 1,
+        "stageType": "Sequential",
+        "responsibleRole": "CorpStrategy.Committee",
+        "approvalStrategy": "AnyApproval",
+        "isMandatory": true
+      },
+      {
+        "key": "council-approval",
+        "name": "Council approval",
+        "nameFa": "تصویب شورا",
+        "order": 2,
+        "stageType": "Sequential",
+        "responsibleRole": "CorpStrategy.Council",
+        "approvalStrategy": "AnyApproval",
+        "isMandatory": true
+      }
+    ],
+    "transitions": [
+      {
+        "from": null,
+        "to": "committee-review",
+        "action": "Start",
+        "priority": 0
+      },
+      {
+        "from": "committee-review",
+        "to": "council-approval",
+        "action": "Approve",
+        "priority": 0,
+        "label": "Approve",
+        "labelFa": "تأیید"
+      },
+      {
+        "from": "committee-review",
+        "to": null,
+        "action": "Reject",
+        "priority": 0,
+        "label": "Reject",
+        "labelFa": "رد"
+      },
+      {
+        "from": "council-approval",
+        "to": null,
+        "action": "Approve",
+        "priority": 0,
+        "label": "Approve",
+        "labelFa": "تأیید"
+      },
+      {
+        "from": "council-approval",
+        "to": null,
+        "action": "Reject",
+        "priority": 0,
+        "label": "Reject",
+        "labelFa": "رد"
+      }
+    ]
+  }
+}

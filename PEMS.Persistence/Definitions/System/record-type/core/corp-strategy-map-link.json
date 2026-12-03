@@ -1,0 +1,65 @@
+{
+  "kind": "record-type",
+  "key": "corp-strategy-map-link",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "پیوند نقشه‌ی استراتژی",
+    "en": "Strategy map link"
+  },
+  "description": {
+    "fa": "جدول پیوند نقشه‌ی استراتژی",
+    "en": "Table of strategy map link records"
+  },
+  "payload": {
+    "titleField": "logic",
+    "fields": [
+      {
+        "name": "fromObjectiveId",
+        "type": "lookup",
+        "title": {
+          "fa": "از هدف",
+          "en": "From objective"
+        },
+        "target": "corp-strategy-objective",
+        "required": true
+      },
+      {
+        "name": "toObjectiveId",
+        "type": "lookup",
+        "title": {
+          "fa": "به هدف",
+          "en": "To objective"
+        },
+        "target": "corp-strategy-objective",
+        "required": true
+      },
+      {
+        "name": "logic",
+        "type": "text",
+        "title": {
+          "fa": "منطق علّی (انگلیسی)",
+          "en": "Cause-effect logic (English)"
+        },
+        "multiline": true,
+        "maxLength": 2000
+      },
+      {
+        "name": "logicFa",
+        "type": "text",
+        "title": {
+          "fa": "منطق علّی (فارسی)",
+          "en": "Cause-effect logic (Persian)"
+        },
+        "multiline": true,
+        "maxLength": 2000
+      }
+    ],
+    "permissions": {
+      "read": "CorpStrategy.View",
+      "create": "CorpStrategy.Edit",
+      "edit": "CorpStrategy.Edit",
+      "delete": "CorpStrategy.Edit"
+    }
+  }
+}
