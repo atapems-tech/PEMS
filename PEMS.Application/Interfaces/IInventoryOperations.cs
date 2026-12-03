@@ -27,7 +27,4 @@ public interface IInventoryOperations
     /// <summary>The ledger newest first (the most recent 2000 lines that match; the grid pages them).</summary>
     [PEMS.Application.Common.PemsOperation("Inventory", "Ledger", "MaterialItem.View")]
     Task<List<InventoryTransactionRow>> LedgerAsync(int? warehouseId = null, string? transactionType = null, DateTime? fromDate = null, DateTime? toDate = null);
-
-    [PEMS.Application.Common.PemsOperation("Inventory", "Warehouses", "MaterialItem.View")]
-    Task<List<ReportChoiceRow>> WarehousesAsync();
 }

@@ -29,10 +29,6 @@ public sealed class InventoryOperations(PEMSDbContext context, IMaterialStockSer
     public async Task<List<InventoryTransactionRow>> LedgerAsync(int? warehouseId = null, string? transactionType = null, DateTime? fromDate = null, DateTime? toDate = null)
         => (await ledger.GetLedgerAsync(1, LedgerLimit, null, warehouseId, string.IsNullOrWhiteSpace(transactionType) ? null : transactionType, fromDate, toDate)).Items.Select(Row).ToList();
 
-    public async Task<List<ReportChoiceRow>> WarehousesAsync()
-        => (await context.Warehouses.AsNoTracking().Where(x => x.IsActive).OrderBy(x => x.Code).Select(x => new { x.WarehouseId, x.Code }).ToListAsync())
-            .Select(x => new ReportChoiceRow(x.WarehouseId.ToString(CultureInfo.InvariantCulture), x.Code)).ToList();
-
     private static InventoryTransactionRow Row(PEMS.Application.DTOs.InventoryTransactionRowDto t)
         => new(t.InventoryTransactionId, t.TransactionDate, $"{t.MaterialCode} - {t.MaterialDescription}", t.TransactionType, t.WarehouseCode, t.Quantity,
             (t.ReferenceType ?? "-") + (t.ReferenceId.HasValue ? " " + t.ReferenceId.Value.ToString(CultureInfo.InvariantCulture) : ""), t.EmployeeName ?? "-", t.Reason ?? "-");
