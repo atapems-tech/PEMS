@@ -135,6 +135,87 @@
           }
         },
         {
+          "id": "k-pm",
+          "component": "kpi-tile",
+          "options": {
+            "label": {
+              "en": "PM Compliance",
+              "fa": "انطباق PM"
+            },
+            "icon": "bi-calendar-check"
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/rel-pm-compliance?f.from={{params.from|url}}&f.to={{params.to|url}}&f.equipmentClassId={{params.equipmentClassId|url}}",
+              "first": true,
+              "map": {
+                "value": "compliancePercent",
+                "sub": "dataStatus"
+              }
+            }
+          }
+        },
+        {
+          "id": "k-corrective",
+          "component": "kpi-tile",
+          "options": {
+            "label": {
+              "en": "Corrective Work %",
+              "fa": "درصد کار اصلاحی"
+            },
+            "icon": "bi-wrench"
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/rel-effectiveness",
+              "first": true,
+              "map": {
+                "value": "correctiveWorkloadPercent"
+              }
+            }
+          }
+        },
+        {
+          "id": "k-emergency",
+          "component": "kpi-tile",
+          "options": {
+            "label": {
+              "en": "Emergency Work %",
+              "fa": "درصد کار اضطراری"
+            },
+            "icon": "bi-lightning"
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/rel-emergency-work?f.from={{params.from|url}}&f.to={{params.to|url}}",
+              "first": true,
+              "map": {
+                "value": "emergencyWorkRatioPercent"
+              }
+            }
+          }
+        },
+        {
+          "id": "k-repeat",
+          "component": "kpi-tile",
+          "options": {
+            "label": {
+              "en": "Repeat Failure Groups",
+              "fa": "گروه‌های خرابی تکراری"
+            },
+            "icon": "bi-arrow-repeat"
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/rel-effectiveness",
+              "first": true,
+              "map": {
+                "value": "repeatFailureGroupCount"
+              }
+            }
+          }
+        },
+        {
           "id": "pm",
           "component": "data-grid",
           "options": {
@@ -233,6 +314,16 @@
             ],
             "pageSize": 5,
             "height": 130
+          },
+          "tab": {
+            "key": "pm",
+            "label": {
+              "en": "PM Compliance",
+              "fa": "انطباق PM"
+            },
+            "icon": "bi-calendar-check",
+            "default": true,
+            "showCount": false
           }
         },
         {
@@ -299,6 +390,15 @@
             ],
             "pageSize": 10,
             "height": 220
+          },
+          "tab": {
+            "key": "type",
+            "label": {
+              "en": "Maintenance Type",
+              "fa": "نوع نگهداری"
+            },
+            "icon": "bi-tags",
+            "showCount": false
           }
         },
         {
@@ -347,6 +447,15 @@
             ],
             "pageSize": 5,
             "height": 130
+          },
+          "tab": {
+            "key": "type",
+            "label": {
+              "en": "Maintenance Type",
+              "fa": "نوع نگهداری"
+            },
+            "icon": "bi-tags",
+            "showCount": false
           }
         },
         {
@@ -412,6 +521,15 @@
             ],
             "pageSize": 20,
             "height": 300
+          },
+          "tab": {
+            "key": "repeat",
+            "label": {
+              "en": "Repeat Failures",
+              "fa": "خرابی‌های تکراری"
+            },
+            "icon": "bi-arrow-repeat",
+            "showCount": false
           }
         },
         {
@@ -548,6 +666,15 @@
             ],
             "pageSize": 5,
             "height": 130
+          },
+          "tab": {
+            "key": "effectiveness",
+            "label": {
+              "en": "Effectiveness",
+              "fa": "اثربخشی"
+            },
+            "icon": "bi-speedometer2",
+            "showCount": false
           }
         },
         {
@@ -623,6 +750,15 @@
             ],
             "pageSize": 10,
             "height": 200
+          },
+          "tab": {
+            "key": "matrix",
+            "label": {
+              "en": "Criticality Matrix",
+              "fa": "ماتریس بحرانیت"
+            },
+            "icon": "bi-grid-3x3",
+            "showCount": false
           }
         },
         {
@@ -725,6 +861,15 @@
             ],
             "pageSize": 10,
             "height": 200
+          },
+          "tab": {
+            "key": "matrix2",
+            "label": {
+              "en": "Criticality × Maintenance/RCM",
+              "fa": "بحرانیت × نگهداری/RCM"
+            },
+            "icon": "bi-grid-3x3-gap",
+            "showCount": false
           }
         }
       ]

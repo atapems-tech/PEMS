@@ -192,6 +192,33 @@
           }
         },
         {
+          "id": "trend-chart",
+          "component": "def:entity-chart",
+          "options": {
+            "url": "/d/rel-trend-points?f.pointId={{params.pointId|url}}&f.range={{params.range|url}}&f.from={{params.from|url}}&f.to={{params.to|url}}",
+            "labelField": "readingDate",
+            "series": [
+              {
+                "field": "value",
+                "name": {
+                  "en": "Value",
+                  "fa": "مقدار"
+                }
+              }
+            ],
+            "kind": "line",
+            "top": 200,
+            "ariaLabel": {
+              "en": "Trend of the readings",
+              "fa": "روند قرائت‌ها"
+            },
+            "emptyText": {
+              "en": "No reading in this range.",
+              "fa": "هیچ قرائتی در این بازه ثبت نشده."
+            }
+          }
+        },
+        {
           "id": "points",
           "component": "data-grid",
           "options": {
