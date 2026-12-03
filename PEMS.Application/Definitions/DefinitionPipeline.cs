@@ -35,6 +35,10 @@ public sealed class DefinitionOwnership
         ["layout"] = DefinitionOwner.Database, ["page"] = DefinitionOwner.Database, ["form"] = DefinitionOwner.Database, ["view"] = DefinitionOwner.Database,
         ["dashboard"] = DefinitionOwner.Database, ["action"] = DefinitionOwner.Database, ["data-source"] = DefinitionOwner.Database,
         ["option-set"] = DefinitionOwner.Database, ["menu"] = DefinitionOwner.Database, ["route"] = DefinitionOwner.Database, ["component"] = DefinitionOwner.Database,
+        // SCRUM-1029: the kinds of module-as-data (ADR-0017) and the theme are shipped into the definition tables like the UI kinds, so the database serves them too;
+        // without an owner the runtime store gave nothing for them (no record type, workflow, permission set, reference data or help article reached the engines)
+        ["record-type"] = DefinitionOwner.Database, ["reference-data"] = DefinitionOwner.Database, ["permission-set"] = DefinitionOwner.Database,
+        ["workflow"] = DefinitionOwner.Database, ["help-article"] = DefinitionOwner.Database, ["theme"] = DefinitionOwner.Database,
         ["entity"] = DefinitionOwner.Generated, ["workflow-ref"] = DefinitionOwner.Native
     };
 
