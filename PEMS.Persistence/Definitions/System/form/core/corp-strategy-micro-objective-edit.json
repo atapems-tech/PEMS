@@ -76,6 +76,15 @@
         "maxLength": 40
       },
       {
+        "name": "indicatorId",
+        "label": {
+          "fa": "شاخص (بانک شاخص‌ها)",
+          "en": "Indicator (indicator bank)"
+        },
+        "kind": "select",
+        "optionsFrom": "indicators-indicator-options"
+      },
+      {
         "name": "period",
         "label": {
           "fa": "دوره‌ی پایش",

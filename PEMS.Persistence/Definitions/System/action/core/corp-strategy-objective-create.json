@@ -28,6 +28,7 @@
               "titleFa": "titleFa",
               "macroStrategyId": "macroStrategyId",
               "indicatorCode": "indicatorCode",
+              "indicatorId": "indicatorId",
               "unitOfMeasure": "unitOfMeasure",
               "direction": "direction",
               "baseline": "baseline",

@@ -27,6 +27,7 @@
               "title": "title",
               "titleFa": "titleFa",
               "indicatorCode": "indicatorCode",
+              "indicatorId": "indicatorId",
               "period": "period",
               "direction": "direction",
               "baseline": "baseline",

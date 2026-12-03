@@ -25,6 +25,15 @@
         "required": true
       },
       {
+        "name": "indicatorId",
+        "type": "lookup",
+        "title": {
+          "fa": "شاخص (بانک شاخص‌ها)",
+          "en": "Indicator (indicator bank)"
+        },
+        "target": "indicators-indicator"
+      },
+      {
         "name": "objectiveId",
         "type": "lookup",
         "title": {
