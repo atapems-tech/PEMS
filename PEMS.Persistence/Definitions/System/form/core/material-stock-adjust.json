@@ -12,6 +12,7 @@
     "fa": "اصلاح موجودی"
   },
   "payload": {
+    "openIn": "dialog",
     "id": "material-stock-adjust",
     "title": {
       "en": "Adjust stock",

@@ -12,6 +12,7 @@
     "fa": "رسید ورودی جدید"
   },
   "payload": {
+    "openIn": "dialog",
     "id": "irn-create",
     "title": {
       "en": "New incoming receipt",

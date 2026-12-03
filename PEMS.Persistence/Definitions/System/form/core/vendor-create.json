@@ -12,6 +12,7 @@
     "fa": "فروشنده‌ی جدید"
   },
   "payload": {
+    "openIn": "dialog",
     "id": "vendor-create",
     "title": {
       "en": "New vendor",

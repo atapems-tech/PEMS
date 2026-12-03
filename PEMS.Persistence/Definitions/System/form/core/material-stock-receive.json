@@ -12,6 +12,7 @@
     "fa": "دریافت کالا"
   },
   "payload": {
+    "openIn": "dialog",
     "id": "material-stock-receive",
     "title": {
       "en": "Receive stock",

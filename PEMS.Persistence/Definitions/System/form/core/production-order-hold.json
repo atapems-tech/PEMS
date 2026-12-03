@@ -12,6 +12,7 @@
     "fa": "تعلیق سفارش"
   },
   "payload": {
+    "openIn": "dialog",
     "id": "production-order-hold",
     "title": {
       "en": "Hold the order",

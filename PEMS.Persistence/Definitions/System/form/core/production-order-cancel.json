@@ -12,6 +12,7 @@
     "fa": "لغو سفارش"
   },
   "payload": {
+    "openIn": "dialog",
     "id": "production-order-cancel",
     "title": {
       "en": "Cancel the order",

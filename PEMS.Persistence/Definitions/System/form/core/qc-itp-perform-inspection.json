@@ -12,6 +12,7 @@
     "fa": "ثبت بازرسی"
   },
   "payload": {
+    "openIn": "dialog",
     "id": "qc-itp-perform-inspection",
     "title": {
       "en": "Record an inspection",

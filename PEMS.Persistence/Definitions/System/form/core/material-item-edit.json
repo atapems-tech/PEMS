@@ -12,6 +12,7 @@
     "fa": "ماده"
   },
   "payload": {
+    "openIn": "dialog",
     "id": "material-item-edit",
     "title": {
       "en": "Material",

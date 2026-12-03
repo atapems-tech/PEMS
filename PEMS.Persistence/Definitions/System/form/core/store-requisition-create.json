@@ -12,6 +12,7 @@
     "fa": "درخواست انبار جدید"
   },
   "payload": {
+    "openIn": "dialog",
     "id": "store-requisition-create",
     "title": {
       "en": "New store requisition",

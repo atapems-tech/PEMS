@@ -12,6 +12,7 @@
     "fa": "ایجاد انبار جدید"
   },
   "payload": {
+    "openIn": "dialog",
     "id": "warehouses-create",
     "title": {
       "en": "New warehouse",

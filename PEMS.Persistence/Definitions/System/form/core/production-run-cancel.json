@@ -12,6 +12,7 @@
     "fa": "لغو اجرا"
   },
   "payload": {
+    "openIn": "dialog",
     "id": "production-run-cancel",
     "title": {
       "en": "Cancel the run",

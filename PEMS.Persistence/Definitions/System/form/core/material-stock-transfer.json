@@ -12,6 +12,7 @@
     "fa": "انتقال بین انبارها"
   },
   "payload": {
+    "openIn": "dialog",
     "id": "material-stock-transfer",
     "title": {
       "en": "Transfer stock",

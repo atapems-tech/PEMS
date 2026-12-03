@@ -12,6 +12,7 @@
     "fa": "بسته‌ی تدارکات جدید"
   },
   "payload": {
+    "openIn": "dialog",
     "id": "procurement-package-create",
     "title": {
       "en": "New procurement package",

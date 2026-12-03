@@ -12,6 +12,7 @@
     "fa": "ارسال تولید به موجودی"
   },
   "payload": {
+    "openIn": "dialog",
     "id": "production-run-post-output",
     "title": {
       "en": "Post an output to inventory",

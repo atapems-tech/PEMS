@@ -12,6 +12,7 @@
     "fa": "تعلیق اجرا"
   },
   "payload": {
+    "openIn": "dialog",
     "id": "production-run-hold",
     "title": {
       "en": "Hold the run",
