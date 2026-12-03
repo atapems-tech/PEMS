@@ -3,6 +3,16 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-04 - SCRUM-1109: Robust DEC B7, the carried items of a shift handover on the generic entity grid (hamid)
+
+### Changed
+
+- SCRUM-1109: `shift-handover-items` (the carried items on the shift handover details page) is an entity grid over `ShiftHandoverItems`, filtered by the page on `shiftHandoverId`, instead of the `ShiftHandoverPage.Items` operation. Same rows and columns, in the same order (by item id). `ShiftHandoverItem` is registered read only with `ShiftHandover.View`. The fa title of the data source is now Persian.
+
+### Removed
+
+- SCRUM-1109: the `ShiftHandoverPage.Items` operation and its `ShiftHandoverItemRow`.
+
 ## 2026-12-04 - SCRUM-1148: the service inventory counts operation calls nested in wrappers (hamid)
 
 ### Fixed

@@ -149,8 +149,8 @@
               "en": "Carried items",
               "fa": "اقلام منتقل‌شده"
             },
-            "url": "/d/shift-handover-items?f.id={{params.id|url}}",
-            "idField": "description",
+            "url": "/d/shift-handover-items?f.shiftHandoverId=eq:{{params.id|url}}",
+            "idField": "shiftHandoverItemId",
             "columns": [
               {
                 "key": "itemType",
