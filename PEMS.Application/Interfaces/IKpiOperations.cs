@@ -1,7 +1,8 @@
 namespace PEMS.Application.Interfaces;
 
-/// <summary>One tile of the executive KPI dashboard as text (value, target, status).</summary>
-public sealed record KpiTileRow(string Section, string Kpi, string Value, string Target, string Status, string Detail);
+/// <summary>One tile of the executive KPI dashboard as text (value, target, status). <c>SectionKey</c> is the stable section name and <c>Tone</c> the colour of the status
+/// (success, warning, danger or empty), so a page can lay the tiles out per section and colour them in any language (SCRUM-944).</summary>
+public sealed record KpiTileRow(string Section, string Kpi, string Value, string Target, string Status, string Detail, string SectionKey = "", string Tone = "");
 
 /// <summary>One KPI target (empty target = no target).</summary>
 public sealed record KpiTargetRow(string Key, string Section, string Direction, string Unit, string Target, string Warn, string Source);

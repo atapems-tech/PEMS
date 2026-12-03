@@ -105,136 +105,358 @@
           }
         },
         {
-          "id": "kpi-tiles",
-          "component": "data-grid",
+          "id": "h-section-cost",
+          "component": "content-blocks",
           "options": {
-            "id": "kpi-tiles",
-            "url": "/d/kpi-tiles-grid?f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
-            "idField": "kpi",
-            "columns": [
+            "id": "h-section-cost",
+            "blocks": [
               {
-                "key": "section",
-                "header": {
-                  "en": "Section",
-                  "fa": "بخش"
-                },
-                "width": 160
-              },
-              {
-                "key": "kpi",
-                "header": {
-                  "en": "KPI",
-                  "fa": "شاخص"
-                },
-                "width": 220
-              },
-              {
-                "key": "value",
-                "header": {
-                  "en": "Value",
-                  "fa": "مقدار"
-                },
-                "width": 130
-              },
-              {
-                "key": "target",
-                "header": {
-                  "en": "Target",
-                  "fa": "هدف"
-                },
-                "width": 130
-              },
-              {
-                "key": "status",
-                "header": {
-                  "en": "Status",
-                  "fa": "وضعیت"
-                },
-                "width": 120
-              },
-              {
-                "key": "detail",
-                "header": {
-                  "en": "Detail",
-                  "fa": "توضیح"
-                },
-                "width": 320
+                "type": "heading",
+                "level": 6,
+                "text": {
+                  "en": "Cost",
+                  "fa": "Cost"
+                }
               }
-            ],
-            "pageSize": 50,
-            "height": 460,
-            "texts": {
-              "search": {
-                "en": "Search",
-                "fa": "جستجو"
-              },
-              "columns": {
-                "en": "Columns",
-                "fa": "ستون‌ها"
-              },
-              "density": {
-                "en": "Density",
-                "fa": "تراکم"
-              },
-              "compact": {
-                "en": "Compact",
-                "fa": "فشرده"
-              },
-              "comfortable": {
-                "en": "Comfortable",
-                "fa": "راحت"
-              },
-              "export": {
-                "en": "Export",
-                "fa": "خروجی"
-              },
-              "views": {
-                "en": "Views",
-                "fa": "نماها"
-              },
-              "saveView": {
-                "en": "Save view",
-                "fa": "ذخیره نما"
-              },
-              "viewName": {
-                "en": "View name",
-                "fa": "نام نما"
-              },
-              "loading": {
-                "en": "Loading",
-                "fa": "در حال بارگذاری"
-              },
-              "empty": {
-                "en": "Not enough data to calculate.",
-                "fa": "داده‌ی کافی برای محاسبه نیست."
-              },
-              "error": {
-                "en": "Could not load",
-                "fa": "بارگذاری نشد"
-              },
-              "rows": {
-                "en": "{0} rows",
-                "fa": "{0} ردیف"
-              },
-              "selected": {
-                "en": "{0} selected",
-                "fa": "{0} انتخاب شد"
-              },
-              "selectAllMatching": {
-                "en": "Select all {0}",
-                "fa": "انتخاب همه {0}"
-              },
-              "clearSelection": {
-                "en": "Clear",
-                "fa": "پاک کردن"
-              },
-              "filter": {
-                "en": "Filter",
-                "fa": "فیلتر"
-              },
-              "delete": {
-                "en": "Delete",
-                "fa": "حذف"
+            ]
+          },
+          "bindings": {
+            "each": {
+              "source": "/d/kpi-tiles-grid?f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}&f.sectionKey=Cost",
+              "top": 1,
+              "map": {
+                "blocks.0.text": "section"
+              }
+            }
+          }
+        },
+        {
+          "id": "tiles-cost",
+          "component": "kpi-tile",
+          "options": {
+            "label": "-"
+          },
+          "col": {
+            "sm": 6,
+            "lg": 3
+          },
+          "row": "new",
+          "bindings": {
+            "each": {
+              "source": "/d/kpi-tiles-grid?f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}&f.sectionKey=Cost",
+              "top": 200,
+              "map": {
+                "label": "kpi",
+                "value": "value",
+                "tone": "tone",
+                "sub": "{status} {target}",
+                "hint": "detail"
+              }
+            }
+          }
+        },
+        {
+          "id": "h-section-maintenance",
+          "component": "content-blocks",
+          "options": {
+            "id": "h-section-maintenance",
+            "blocks": [
+              {
+                "type": "heading",
+                "level": 6,
+                "text": {
+                  "en": "Maintenance",
+                  "fa": "Maintenance"
+                }
+              }
+            ]
+          },
+          "bindings": {
+            "each": {
+              "source": "/d/kpi-tiles-grid?f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}&f.sectionKey=Maintenance",
+              "top": 1,
+              "map": {
+                "blocks.0.text": "section"
+              }
+            }
+          }
+        },
+        {
+          "id": "tiles-maintenance",
+          "component": "kpi-tile",
+          "options": {
+            "label": "-"
+          },
+          "col": {
+            "sm": 6,
+            "lg": 3
+          },
+          "row": "new",
+          "bindings": {
+            "each": {
+              "source": "/d/kpi-tiles-grid?f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}&f.sectionKey=Maintenance",
+              "top": 200,
+              "map": {
+                "label": "kpi",
+                "value": "value",
+                "tone": "tone",
+                "sub": "{status} {target}",
+                "hint": "detail"
+              }
+            }
+          }
+        },
+        {
+          "id": "h-section-reliability",
+          "component": "content-blocks",
+          "options": {
+            "id": "h-section-reliability",
+            "blocks": [
+              {
+                "type": "heading",
+                "level": 6,
+                "text": {
+                  "en": "Reliability",
+                  "fa": "Reliability"
+                }
+              }
+            ]
+          },
+          "bindings": {
+            "each": {
+              "source": "/d/kpi-tiles-grid?f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}&f.sectionKey=Reliability",
+              "top": 1,
+              "map": {
+                "blocks.0.text": "section"
+              }
+            }
+          }
+        },
+        {
+          "id": "tiles-reliability",
+          "component": "kpi-tile",
+          "options": {
+            "label": "-"
+          },
+          "col": {
+            "sm": 6,
+            "lg": 3
+          },
+          "row": "new",
+          "bindings": {
+            "each": {
+              "source": "/d/kpi-tiles-grid?f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}&f.sectionKey=Reliability",
+              "top": 200,
+              "map": {
+                "label": "kpi",
+                "value": "value",
+                "tone": "tone",
+                "sub": "{status} {target}",
+                "hint": "detail"
+              }
+            }
+          }
+        },
+        {
+          "id": "h-section-equipment",
+          "component": "content-blocks",
+          "options": {
+            "id": "h-section-equipment",
+            "blocks": [
+              {
+                "type": "heading",
+                "level": 6,
+                "text": {
+                  "en": "Equipment",
+                  "fa": "Equipment"
+                }
+              }
+            ]
+          },
+          "bindings": {
+            "each": {
+              "source": "/d/kpi-tiles-grid?f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}&f.sectionKey=Equipment",
+              "top": 1,
+              "map": {
+                "blocks.0.text": "section"
+              }
+            }
+          }
+        },
+        {
+          "id": "tiles-equipment",
+          "component": "kpi-tile",
+          "options": {
+            "label": "-"
+          },
+          "col": {
+            "sm": 6,
+            "lg": 3
+          },
+          "row": "new",
+          "bindings": {
+            "each": {
+              "source": "/d/kpi-tiles-grid?f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}&f.sectionKey=Equipment",
+              "top": 200,
+              "map": {
+                "label": "kpi",
+                "value": "value",
+                "tone": "tone",
+                "sub": "{status} {target}",
+                "hint": "detail"
+              }
+            }
+          }
+        },
+        {
+          "id": "h-section-inventory",
+          "component": "content-blocks",
+          "options": {
+            "id": "h-section-inventory",
+            "blocks": [
+              {
+                "type": "heading",
+                "level": 6,
+                "text": {
+                  "en": "Inventory",
+                  "fa": "Inventory"
+                }
+              }
+            ]
+          },
+          "bindings": {
+            "each": {
+              "source": "/d/kpi-tiles-grid?f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}&f.sectionKey=Inventory",
+              "top": 1,
+              "map": {
+                "blocks.0.text": "section"
+              }
+            }
+          }
+        },
+        {
+          "id": "tiles-inventory",
+          "component": "kpi-tile",
+          "options": {
+            "label": "-"
+          },
+          "col": {
+            "sm": 6,
+            "lg": 3
+          },
+          "row": "new",
+          "bindings": {
+            "each": {
+              "source": "/d/kpi-tiles-grid?f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}&f.sectionKey=Inventory",
+              "top": 200,
+              "map": {
+                "label": "kpi",
+                "value": "value",
+                "tone": "tone",
+                "sub": "{status} {target}",
+                "hint": "detail"
+              }
+            }
+          }
+        },
+        {
+          "id": "h-section-production",
+          "component": "content-blocks",
+          "options": {
+            "id": "h-section-production",
+            "blocks": [
+              {
+                "type": "heading",
+                "level": 6,
+                "text": {
+                  "en": "Production",
+                  "fa": "Production"
+                }
+              }
+            ]
+          },
+          "bindings": {
+            "each": {
+              "source": "/d/kpi-tiles-grid?f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}&f.sectionKey=Production",
+              "top": 1,
+              "map": {
+                "blocks.0.text": "section"
+              }
+            }
+          }
+        },
+        {
+          "id": "tiles-production",
+          "component": "kpi-tile",
+          "options": {
+            "label": "-"
+          },
+          "col": {
+            "sm": 6,
+            "lg": 3
+          },
+          "row": "new",
+          "bindings": {
+            "each": {
+              "source": "/d/kpi-tiles-grid?f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}&f.sectionKey=Production",
+              "top": 200,
+              "map": {
+                "label": "kpi",
+                "value": "value",
+                "tone": "tone",
+                "sub": "{status} {target}",
+                "hint": "detail"
+              }
+            }
+          }
+        },
+        {
+          "id": "h-section-documents",
+          "component": "content-blocks",
+          "options": {
+            "id": "h-section-documents",
+            "blocks": [
+              {
+                "type": "heading",
+                "level": 6,
+                "text": {
+                  "en": "Documents",
+                  "fa": "Documents"
+                }
+              }
+            ]
+          },
+          "bindings": {
+            "each": {
+              "source": "/d/kpi-tiles-grid?f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}&f.sectionKey=Documents",
+              "top": 1,
+              "map": {
+                "blocks.0.text": "section"
+              }
+            }
+          }
+        },
+        {
+          "id": "tiles-documents",
+          "component": "kpi-tile",
+          "options": {
+            "label": "-"
+          },
+          "col": {
+            "sm": 6,
+            "lg": 3
+          },
+          "row": "new",
+          "bindings": {
+            "each": {
+              "source": "/d/kpi-tiles-grid?f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}&f.sectionKey=Documents",
+              "top": 200,
+              "map": {
+                "label": "kpi",
+                "value": "value",
+                "tone": "tone",
+                "sub": "{status} {target}",
+                "hint": "detail"
               }
             }
           }
