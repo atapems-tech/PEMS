@@ -198,5 +198,7 @@ internal static class EntityCatalogDefaults
             .Readable("MaterialItemId", "WarehouseId", "StorageLocationId", "TransactionType", "Quantity", "UomId", "ReferenceType", "ReferenceId", "WorkOrderId", "StoreRequisitionLineId",
                 "MaterialReservationId", "EmployeeId", "TransactionDate", "Reason", "ProductionBatchId"))
         // Robust DEC B7 MNT, crews (SCRUM-1107): the maintenance roles, read with Crew.View as CrewAdmin.RoleChoices checked; read only, the role master data stays where it is
-        .Add<MaintenanceRole>("MaintenanceRoleId", e => e.Read("Crew.View").Readable("Name", "DisciplineId", "Level", "IsCrewLeadRole", "IsActive", "CreatedDate"));
+        .Add<MaintenanceRole>("MaintenanceRoleId", e => e.Read("Crew.View").Readable("Name", "DisciplineId", "Level", "IsCrewLeadRole", "IsActive", "CreatedDate"))
+        // Robust DEC B7 MNT, job plans (SCRUM-1127): the tasks of a job plan, read only, with the view permission of the JobPlanPage operations (JobPlan.View); add and remove stay on the job plan service
+        .Add<MaintenanceTask>("MaintenanceTaskId", e => e.Read("JobPlan.View").Readable("JobPlanId", "TaskNumber", "Title", "Description", "EstimatedDurationMinutes", "IsActive"));
 }

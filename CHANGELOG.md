@@ -3,6 +3,16 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-04 - SCRUM-1127: Robust DEC B7, the job plan tasks on the generic entity grid (hamid)
+
+### Changed
+
+- SCRUM-1127: `job-plan-tasks` (the tasks on the job plan details page) is an entity grid over `MaintenanceTasks` (active tasks, by task number), filtered by the page on `jobPlanId`, instead of the `JobPlanPage.Tasks` operation. Same rows and columns. `MaintenanceTask` is registered read only with `JobPlan.View`.
+
+### Removed
+
+- SCRUM-1127: the `JobPlanPage.Tasks` operation and the uncalled `JobPlanPage.Skills` and `JobPlanPage.Materials` (listed as uncalled by the SCRUM-1097 inventory), with their row records.
+
 ## 2026-12-04 - SCRUM-1060: Robust DEC B9, intake project choices on the generic entity-options provider (hamid)
 
 ### Changed
