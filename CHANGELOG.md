@@ -3,6 +3,18 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-04 - SCRUM-1135: the document tables are registered for the generic entity provider (hamid)
+
+### Changed
+
+- SCRUM-1135 (Robust DEC B11): the document tables are readable through the generic `entity` provider, read only, each with the permission its operations check today. B3's reports, executive dashboard and home figures use them.
+  - `EngineeringDocument` (EngineeringDocuments.View) adds DocumentNo, Title, Status, CommentStatus, IsActive, CreatedDate, ApprovedDate, PlannedDate and ActualDate.
+  - New registrations:
+    - `DocumentRevision` (EngineeringDocuments.View);
+    - `VDRItem` and `VDRSubmission` (VDR.View);
+    - `DocumentAttachment` (OCRProcessing.View): AIStatus, IntakeStage;
+    - `Transmittal` (Transmittal.View).
+
 ## 2026-12-04 - SCRUM-1062: Robust DEC B9, store requisition warehouse choices on the generic entity-options provider (hamid)
 
 ### Changed
