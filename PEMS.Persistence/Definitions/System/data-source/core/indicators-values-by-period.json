@@ -1,0 +1,31 @@
+{
+  "kind": "data-source",
+  "key": "indicators-values-by-period",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Indicator values by period",
+    "fa": "مقادیر شاخص به تفکیک دوره"
+  },
+  "description": {
+    "en": "Indicator values by period (dashboard).",
+    "fa": "مقادیر شاخص به تفکیک دوره (داشبورد)."
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record-aggregate",
+    "parameters": {
+      "recordType": "indicators-value",
+      "groupBy": "period",
+      "measures": [
+        {
+          "name": "values",
+          "fn": "count"
+        }
+      ],
+      "where": {
+        "isActive": true
+      }
+    }
+  }
+}

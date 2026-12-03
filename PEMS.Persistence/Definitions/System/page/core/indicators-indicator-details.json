@@ -142,6 +142,33 @@
           }
         },
         {
+          "id": "trend",
+          "component": "def:entity-chart",
+          "options": {
+            "url": "/d/indicators-value-grid?f.indicatorId={{params.id|url}}",
+            "labelField": "period",
+            "series": [
+              {
+                "field": "value",
+                "name": {
+                  "en": "Value",
+                  "fa": "مقدار"
+                }
+              }
+            ],
+            "kind": "line",
+            "ariaLabel": {
+              "en": "Values of this indicator by period",
+              "fa": "مقادیر این شاخص در هر دوره"
+            },
+            "emptyText": {
+              "en": "No data yet",
+              "fa": "هنوز داده‌ای نیست"
+            },
+            "sort": "period"
+          }
+        },
+        {
           "id": "indicators-value",
           "component": "def:related-table",
           "options": {

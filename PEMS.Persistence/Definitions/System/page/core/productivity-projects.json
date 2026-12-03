@@ -79,6 +79,15 @@
           "type": "number"
         },
         {
+          "key": "delayDays",
+          "header": {
+            "en": "Delay (days)",
+            "fa": "تأخیر (روز)"
+          },
+          "width": 110,
+          "type": "number"
+        },
+        {
           "key": "status",
           "header": {
             "en": "Status",

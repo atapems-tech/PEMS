@@ -196,6 +196,19 @@
         }
       },
       {
+        "name": "delayDays",
+        "type": "number",
+        "title": {
+          "en": "Delay (days)",
+          "fa": "تأخیر (روز)"
+        },
+        "description": {
+          "en": "Actual end minus target date; negative means early. Empty until both dates are set.",
+          "fa": "پایان واقعی منهای تاریخ هدف؛ منفی یعنی زودتر. تا ثبت هر دو تاریخ خالی است."
+        },
+        "compute": "diffDays(values.actualEnd, values.targetDate)"
+      },
+      {
         "name": "changeNeeded",
         "type": "bool",
         "title": {

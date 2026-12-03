@@ -156,6 +156,13 @@
                 }
               },
               {
+                "key": "delayDays",
+                "label": {
+                  "en": "Delay (days)",
+                  "fa": "تأخیر (روز)"
+                }
+              },
+              {
                 "key": "changeNeeded",
                 "label": {
                   "en": "Organizational change needed",
