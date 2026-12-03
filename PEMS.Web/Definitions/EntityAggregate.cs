@@ -111,6 +111,7 @@ public sealed class EntityAggregateProvider(IServiceScopeFactory scopes, EntityC
         using var scope = ActionScope.Open(scopes);
         if (!await EntityAccess.CanReadAsync(scope.ServiceProvider, entity, request.Roles, ct)) throw new UnauthorizedAccessException();
         var db = scope.ServiceProvider.GetRequiredService<PEMSDbContext>();
+        var visible = await EntityRows.VisibleAsync(scope.ServiceProvider, db, entity, request.Roles, request.UserName, ct);   // SCRUM-1154: the rows the user may see, as in the grid
 
         var groupBy = request.Parameters.GetValueOrDefault("groupBy");
         if (string.IsNullOrEmpty(groupBy)) groupBy = null;
@@ -128,7 +129,7 @@ public sealed class EntityAggregateProvider(IServiceScopeFactory scopes, EntityC
         var maxRows = int.TryParse(request.Parameters.GetValueOrDefault("maxRows"), CultureInfo.InvariantCulture, out var configured) ? Math.Clamp(configured, 1, AbsoluteMaxRows) : DefaultMaxRows;
 
         var load = typeof(EntityAggregateProvider).GetMethod(nameof(Load), BindingFlags.NonPublic | BindingFlags.Static)!.MakeGenericMethod(entity.ClrType);
-        var rows = await (Task<List<object?[]>>)load.Invoke(null, [db, entity, groupBy, valueProperties, where, filters,
+        var rows = await (Task<List<object?[]>>)load.Invoke(null, [db, entity, visible, groupBy, valueProperties, where, filters,
             measureFilters.Select(f => (IReadOnlyList<GridFilter>)EntityFilters.FromWhere(JsonNode.Parse(f) as JsonObject).Concat(Plain(JsonNode.Parse(f) as JsonObject)).ToList()).ToList(), maxRows, ct])!;
         List<Dictionary<string, object?>> grouped;
         if (groupBy is null) grouped = [Totals(rows, measures)];
@@ -151,7 +152,8 @@ public sealed class EntityAggregateProvider(IServiceScopeFactory scopes, EntityC
                 if (ids.Count > 0 && await EntityAccess.CanReadAsync(scope.ServiceProvider, target, request.Roles, ct))
                 {
                     var lm = typeof(EntityGridProvider).GetMethod(nameof(EntityGridProvider.Labels), BindingFlags.NonPublic | BindingFlags.Static)!.MakeGenericMethod(target.ClrType);
-                    labels = await (Task<Dictionary<string, string>>)lm.Invoke(null, [db, ids, target.KeyProperty, EntityJson.Str(l["label"])!, ct])!;
+                    var targetVisible = await EntityRows.VisibleAsync(scope.ServiceProvider, db, target, request.Roles, request.UserName, ct);
+                    labels = await (Task<Dictionary<string, string>>)lm.Invoke(null, [db, ids, target.KeyProperty, EntityJson.Str(l["label"])!, targetVisible, ct])!;
                 }
                 Label(page, groupName, column, labels);
             }
@@ -180,7 +182,7 @@ public sealed class EntityAggregateProvider(IServiceScopeFactory scopes, EntityC
     /// Reads the group column (or nothing, as null, for totals), the value columns and one yes/no column per filtered measure, of the rows that pass the fixed filters and the grid filters,
     /// at most <paramref name="maxRows"/> of them.
     /// </summary>
-    private static async Task<List<object?[]>> Load<T>(PEMSDbContext db, EntityRegistration entity, string? groupBy, IReadOnlyList<string> valueProperties, IReadOnlyDictionary<string, string?> where,
+    private static async Task<List<object?[]>> Load<T>(PEMSDbContext db, EntityRegistration entity, LambdaExpression? visible, string? groupBy, IReadOnlyList<string> valueProperties, IReadOnlyDictionary<string, string?> where,
         IReadOnlyList<GridFilter> filters, IReadOnlyList<IReadOnlyList<GridFilter>> measureFilters, int maxRows, CancellationToken ct) where T : class
     {
         var x = Expression.Parameter(typeof(T), "x");
@@ -197,7 +199,7 @@ public sealed class EntityAggregateProvider(IServiceScopeFactory scopes, EntityC
         foreach (var measureFilter in measureFilters)
             columns.Add(Expression.Convert(EntityFilters.Inline(EntityFilters.Predicate<T>(entity, measureFilter)!, x), typeof(object)));
         var selector = Expression.Lambda<Func<T, object?[]>>(Expression.NewArrayInit(typeof(object), columns), x);
-        IQueryable<T> query = db.Set<T>().AsNoTracking();
+        IQueryable<T> query = EntityRows.Of<T>(db, visible);
         if (predicate is not null) query = query.Where(Expression.Lambda<Func<T, bool>>(predicate, x));
         query = EntityFilters.Apply(query, entity, filters);
         return await query.Take(maxRows).Select(selector).ToListAsync(ct);

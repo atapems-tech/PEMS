@@ -3,6 +3,24 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-04 - SCRUM-1154: entity row scope, rules ORed with bypass permissions (hamid)
+
+### Added
+
+- SCRUM-1154 (Robust DEC B4, engine): a registered entity may name ONE row scope, made of rules that are ORed, plus bypass permissions (any one of them lets the user see and write every row).
+  - `Owner("OwnerUserId", "Correspondence.Admin", sharedWhenEmpty: true)` is the short form: one owner rule on the user id that stamps new rows.
+  - `Rows(s => s.Owner("AssignedToEmployeeId", EntityUserKey.EmployeeId).Owner("ReporterEmployeeId", EntityUserKey.EmployeeId).Owner("AssignedByApplicationUserId", stamp: true).Bypass("A.View", "B.View"))` is the long form: an owner rule per field, each matched by the user id or by the user's employee id.
+  - The scope is applied at one query root, `EntityRows.Of`. It covers:
+    - the `entity` grid, with its counts and lookups;
+    - `entity-options`;
+    - the record loader of the edit forms;
+    - `entity-aggregate`;
+    - the writes by id (`entity.update`, `entity.delete`, `entity.toggle`).
+  - A row outside the scope is "not found", never "forbidden". An unknown user matches no owner rule (fail closed). A row without an owner is shared when its rule says so: everyone reads it, and only the bypass writes it.
+  - `entity.create` stamps the user's id into the stamped owner fields. Only the bypass may name another owner or leave a shared row. `entity.update` refuses to change a stamped owner without the bypass; reassigning through an owner rule that does not stamp is an ordinary write.
+  - A unique rule still compares every row. An entity without a scope is unchanged.
+  - `EntityRowRule` is abstract, so membership rules (B11: the user's disciplines; tm: workspace members, watchers) are more subclasses. `EntityRows.In` builds their "value in the user's list" condition.
+
 ## 2026-12-04 - SCRUM-1135: the document tables are registered for the generic entity provider (hamid)
 
 ### Changed
