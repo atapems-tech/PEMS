@@ -206,14 +206,16 @@
                 "label": {
                   "en": "Reissued from",
                   "fa": "صدور مجدد از"
-                }
+                },
+                "hrefTemplate": "/p/transmittal-details?id={{supersedesId}}"
               },
               {
                 "key": "supersededBy",
                 "label": {
                   "en": "Superseded by",
                   "fa": "جایگزین‌شده با"
-                }
+                },
+                "hrefTemplate": "/p/transmittal-details?id={{supersededById}}"
               },
               {
                 "key": "cancelled",

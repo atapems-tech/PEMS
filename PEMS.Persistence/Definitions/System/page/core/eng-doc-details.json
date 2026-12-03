@@ -181,7 +181,8 @@
                 "section": {
                   "en": "Engineering & approval",
                   "fa": "مهندسی و تأیید"
-                }
+                },
+                "hrefTemplate": "/p/equipment-passport?id={{equipmentId}}"
               },
               {
                 "key": "contract",
@@ -192,7 +193,8 @@
                 "section": {
                   "en": "Engineering & approval",
                   "fa": "مهندسی و تأیید"
-                }
+                },
+                "hrefTemplate": "/p/contract-details?id={{contractId}}"
               }
             ]
           },
