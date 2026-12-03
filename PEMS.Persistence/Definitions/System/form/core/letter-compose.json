@@ -805,6 +805,14 @@
     "links": [
       {
         "label": {
+          "en": "Start from a template",
+          "fa": "شروع از یک قالب"
+        },
+        "href": "/p/letter-templates",
+        "visible": "isEmpty(values.letterId)"
+      },
+      {
+        "label": {
           "en": "View the original",
           "fa": "مشاهده‌ی نامه‌ی اصلی"
         },
