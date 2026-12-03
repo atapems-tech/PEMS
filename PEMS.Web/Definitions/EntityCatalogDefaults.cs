@@ -178,6 +178,8 @@ internal static class EntityCatalogDefaults
         .Add<MaintenanceHistoryImportBatch>("MaintenanceHistoryImportBatchId", e => e.Read("MaintenanceHistoryImport.View").Delete("MaintenanceHistoryImport.Delete").Readable("FileName", "ImportDate", "Status"))   // the rows go with the batch (cascade)
         .Add<MaintenanceHistoryImportRow>("MaintenanceHistoryImportRowId", e => e.Read("MaintenanceHistoryImport.View").Edit("MaintenanceHistoryImport.Create")
             .Readable("MaintenanceHistoryImportBatchId", "RowNumber", "IncludeInCommit", "ValidationStatus", "Status").Writable("IncludeInCommit"))
+        // Robust DEC B8 REL (SCRUM-1088): the QC discipline choices of the ITP and NCR forms; the Qc operations had no permission of their own (the menu rule and the signed-in user decide), so neither has this
+        .Add<QCDiscipline>("QCDisciplineId", e => e.Readable("Code", "Name", "IsActive"))
         // Robust DEC B7 MNT, shift handovers (SCRUM-1109): the carried items of a handover, read only, with the view permission of the ShiftHandoverPage operations (ShiftHandover.View);
         // the prepare command still writes them through the shift handover service
         .Add<ShiftHandoverItem>("ShiftHandoverItemId", e => e.Read("ShiftHandover.View").Readable("ShiftHandoverId", "ItemType", "ReferenceType", "ReferenceId", "Description", "CreatedDate"))

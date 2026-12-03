@@ -56,9 +56,6 @@ public interface IQcOperations
     [PEMS.Application.Common.PemsOperation("Qc", "ProjectOptions")]
     Task<List<QcOption>> ProjectOptionsAsync();
 
-    [PEMS.Application.Common.PemsOperation("Qc", "DisciplineOptions")]
-    Task<List<QcOption>> DisciplineOptionsAsync();
-
     [PEMS.Application.Common.PemsOperation("Qc", "EquipmentOptions")]
     Task<List<QcOption>> EquipmentOptionsAsync();
 

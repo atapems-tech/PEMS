@@ -84,9 +84,6 @@ public sealed class QcOperations(PEMSDbContext context, IWorkflowRuntime runtime
     public async Task<List<QcOption>> ProjectOptionsAsync()
         => await context.Projects.AsNoTracking().Where(x => x.IsActive).OrderBy(x => x.ProjectName).Select(x => new QcOption(x.ProjectId.ToString(), x.ProjectName)).ToListAsync();
 
-    public async Task<List<QcOption>> DisciplineOptionsAsync()
-        => await context.QCDisciplines.AsNoTracking().Where(x => x.IsActive).OrderBy(x => x.Name).Select(x => new QcOption(x.QCDisciplineId.ToString(), x.Name)).ToListAsync();
-
     public async Task<List<QcOption>> EquipmentOptionsAsync()
         => await context.Equipments.AsNoTracking().Where(x => x.IsActive).OrderBy(x => x.TagNumber).Take(300).Select(x => new QcOption(x.EquipmentId.ToString(), x.TagNumber + " - " + x.Name)).ToListAsync();
 
