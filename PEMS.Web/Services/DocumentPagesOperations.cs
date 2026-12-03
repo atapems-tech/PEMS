@@ -137,6 +137,14 @@ public sealed class DocumentPagesOperations(
         return [new VdrDashboardRow(1, d.TotalItems, d.OverdueItems, d.SlaOverdueItems, (int)Math.Round(d.OnTimePercentage), d.TopDelayedVendors.Count)];
     }
 
+    public async Task<List<VdrRiskVendorRow>> VdrVendorsAtRiskAsync(string? projectId = null)
+    {
+        var d = await vdr.GetDashboardAsync(Int(projectId));
+        var names = d.TopDelayedVendors.Select(v => v.VendorName).ToList();
+        var ids = await context.Vendors.AsNoTracking().Where(x => names.Contains(x.Name)).Select(x => new { x.Name, x.VendorId }).ToListAsync();
+        return d.TopDelayedVendors.Select((v, i) => new VdrRiskVendorRow(i + 1, v.VendorName, ids.FirstOrDefault(x => x.Name == v.VendorName)?.VendorId, v.OverdueCount, v.AverageDelayDays, v.RiskLevel)).ToList();
+    }
+
     public async Task<List<DocChoice>> VdrProjectsAsync() => await context.Projects.AsNoTracking().OrderBy(x => x.ProjectName).Select(x => new DocChoice(x.ProjectId.ToString(), x.ProjectName)).ToListAsync();
 
     public async Task<List<DocChoice>> VdrVendorsAsync() => await context.Vendors.AsNoTracking().OrderBy(x => x.Name).Select(x => new DocChoice(x.VendorId.ToString(), x.Name)).ToListAsync();

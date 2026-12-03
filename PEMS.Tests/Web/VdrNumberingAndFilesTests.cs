@@ -78,6 +78,17 @@ public class VdrNumberingAndFilesTests
         Assert.Equal("VDR.Edit", PEMS.Web.Definitions.OperationCatalog.Scan(typeof(PEMS.Application.Common.PemsOperationAttribute).Assembly).Get("VdrFiles", "UploadToFtp")!.Permission);
     }
 
+    [Fact]
+    public void VendorsAtRisk_IsAListUnderTheRiskTile_WithTheViewFloor()
+    {
+        // SCRUM-889: the baseline VDR index "Vendor delay risk" chip opened the delayed vendors; the kpi-tile items come from VdrVendorsAtRisk
+        var page = Read("PEMS.Persistence", "Definitions", "System", "page", "core", "vdr.json");
+        Assert.Contains("/d/vdr-vendors-at-risk", page);
+        var details = Read("PEMS.Persistence", "Definitions", "System", "page", "core", "vdr-details.json");
+        Assert.Contains("\"items.2.label\": \"documentNumber\"", details);
+        Assert.Equal("VDR.View", PEMS.Web.Definitions.OperationCatalog.Scan(typeof(PEMS.Application.Common.PemsOperationAttribute).Assembly).Get("DocumentPage", "VdrVendorsAtRisk")!.Permission);
+    }
+
     private static int CountOf(string text, string part)
     {
         int n = 0, i = 0;

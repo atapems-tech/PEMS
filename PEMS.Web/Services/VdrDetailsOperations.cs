@@ -47,7 +47,7 @@ public sealed class VdrDetailsOperations(IVDRService vdr, IDocumentCommentServic
             m.DisciplineCodeRaw + (m.IsMultiDiscipline ? " " + localizer["Vs_MultiDiscipline"].Value : ""), m.DocumentClass, m.PlannedFirstIssueDate, m.VendorFormatDocumentNumber, m.DocumentDescription, m.IsOnHold, m.HoldReason, stage,
             canEdit, m.IsActive && !m.IsOnHold && await Can("Hold"), m.IsOnHold && await Can("ReleaseHold"), m.IsActive && await Can("Delete"),
             !running, running && stage == "DisciplineReview" && myPending, running && stage == "DisciplineReview" && !myPending ? localizer["Vd_WaitingOthers"].Value : null, running && stage == "LeadReview", running && stage == "ReturnToVendor",
-            (m.LatestRevisionNo ?? -1) + 1, m.Submissions.Any(), m.PlannedFirstIssueDate?.ToString("yyyy-MM-dd") ?? "", m.DocumentDescription ?? "", m.DocumentClass?.ToString() ?? "", m.EquipmentTagNumber ?? "", m.DisciplineCodeRaw ?? "", currentUser.Roles.Contains(PEMS.Persistence.Identity.SystemRoles.SystemAdmin))];
+            (m.LatestRevisionNo ?? -1) + 1, m.Submissions.Any(), m.PlannedFirstIssueDate?.ToString("yyyy-MM-dd") ?? "", m.DocumentDescription ?? "", m.DocumentClass?.ToString() ?? "", m.EquipmentTagNumber ?? "", m.DisciplineCodeRaw ?? "", currentUser.Roles.Contains(PEMS.Persistence.Identity.SystemRoles.SystemAdmin), $"/p/vendor-details?id={m.VendorId}")];
     }
 
     public async Task<List<VdrStageRow>> StagesAsync(int id)

@@ -1,0 +1,25 @@
+{
+  "kind": "data-source",
+  "key": "vdr-vendors-at-risk",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "VDR vendors at risk",
+    "fa": "فروشندگان در معرض تأخیر VDR"
+  },
+  "description": {
+    "en": "VDR vendors at risk",
+    "fa": "فروشندگان در معرض تأخیر VDR"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "operation",
+    "parameters": {
+      "model": "DocumentPage",
+      "action": "VdrVendorsAtRisk",
+      "args": {
+        "projectId": "param:projectId"
+      }
+    }
+  }
+}
