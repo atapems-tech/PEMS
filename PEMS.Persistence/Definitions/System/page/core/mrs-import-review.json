@@ -416,7 +416,7 @@
                       "en": "Commit this row",
                       "fa": "تأیید این ردیف"
                     },
-                    "url": "/f/mrs-import-commit?batchId={{params.batchId}}&rowIds={id}",
+                    "url": "/f/mrs-import-commit?batchId={{params.batchId}}&ids={id}",
                     "method": "get"
                   },
                   {
@@ -425,14 +425,34 @@
                       "en": "Reject this row",
                       "fa": "رد این ردیف"
                     },
-                    "url": "/f/mrs-import-reject?batchId={{params.batchId}}&rowIds={id}",
+                    "url": "/f/mrs-import-reject?batchId={{params.batchId}}&ids={id}",
                     "method": "get"
                   }
                 ]
               }
             ],
             "pageSize": 50,
-            "height": 560
+            "height": 560,
+            "selectable": true,
+            "bulkActions": [
+              {
+                "key": "commit",
+                "label": {
+                  "en": "Commit Selected",
+                  "fa": "تایید انتخاب‌شده‌ها"
+                },
+                "formUrl": "/f/mrs-import-commit?batchId={{params.batchId}}"
+              },
+              {
+                "key": "reject",
+                "label": {
+                  "en": "Reject Selected",
+                  "fa": "رد انتخاب‌شده‌ها"
+                },
+                "formUrl": "/f/mrs-import-reject?batchId={{params.batchId}}",
+                "tone": "danger"
+              }
+            ]
           }
         }
       ]

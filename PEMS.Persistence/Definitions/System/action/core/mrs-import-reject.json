@@ -19,7 +19,7 @@
       "action": "Reject",
       "args": {
         "batchId": "field:batchId",
-        "rowIds": "field:rowIds",
+        "rowIds": "field:ids",
         "employeeId": "context:employeeId"
       }
     },
