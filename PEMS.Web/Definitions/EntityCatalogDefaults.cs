@@ -168,5 +168,8 @@ internal static class EntityCatalogDefaults
         .Add<Finding>("FindingId", e => e.Read("CMFinding.View").Create("CMFinding.Create").Edit("CMFinding.Create")
             .Readable("EquipmentId", "ConditionReadingId", "InspectionRecordId", "ObservedAt", "Description", "RecommendedAction", "Condition", "FailureModeId", "FailureCauseId", "WorkRequestId", "Status", "IsActive", "CreatedDate")
             .Writable("Status"))   // only the close writes through the catalog; recording from a reading or an inspection stays on the Finding operations for now
-        .Add<FailureCause>("FailureCauseId", e => e.Read("CMFinding.View").Readable("Code", "Name", "NameFa", "IsActive"));   // the cause choices of the finding forms
+        .Add<FailureCause>("FailureCauseId", e => e.Read("CMFinding.View").Readable("Code", "Name", "NameFa", "IsActive"))   // the cause choices of the finding forms
+        // Robust DEC B7 MNT, shift handovers (SCRUM-1109): the carried items of a handover, read only, with the view permission of the ShiftHandoverPage operations (ShiftHandover.View);
+        // the prepare command still writes them through the shift handover service
+        .Add<ShiftHandoverItem>("ShiftHandoverItemId", e => e.Read("ShiftHandover.View").Readable("ShiftHandoverId", "ItemType", "ReferenceType", "ReferenceId", "Description", "CreatedDate"));
 }

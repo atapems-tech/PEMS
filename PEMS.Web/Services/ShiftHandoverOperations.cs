@@ -14,7 +14,6 @@ public sealed class ShiftHandoverOperations(IShiftHandoverService service, PEMSD
     public async Task<List<ShiftHandoverHeadRow>> HeadAsync(int id)
         => await service.GetDetailsAsync(id) is { } h ? [new ShiftHandoverHeadRow(h.ShiftHandoverId, h.OutgoingName ?? "", h.IncomingName ?? "", h.ShiftLabel ?? "", h.HandoverDate, h.Status, h.Notes ?? "", h.PreparedDate, h.AcknowledgedDate, h.CompletedDate)] : [];
 
-    public async Task<List<ShiftHandoverItemRow>> ItemsAsync(int id) => (await service.GetDetailsAsync(id))?.Items.Select(i => new ShiftHandoverItemRow(i.ItemType, i.ReferenceType ?? "", i.ReferenceId, i.Description)).ToList() ?? [];
     public async Task<List<ShiftHandoverHistoryRow>> HistoryAsync(int id) => (await service.GetDetailsAsync(id))?.StatusHistory.Select(s => new ShiftHandoverHistoryRow(s.FromStatus, s.ToStatus, s.ChangedByName ?? "", s.ChangedDate, s.Reason ?? "")).ToList() ?? [];
 
     public async Task<List<ReportChoiceRow>> EmployeeChoicesAsync() => (await context.Employees.AsNoTracking().Where(x => x.IsActive).OrderBy(x => x.FirstName).Select(x => new { x.EmployeeId, x.FirstName, x.LastName }).ToListAsync())
