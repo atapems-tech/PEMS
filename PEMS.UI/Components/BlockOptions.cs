@@ -114,6 +114,18 @@ public sealed record KpiTileOptions
     public string? Format { get; init; }
     /// <summary>The text when there is no value (N/A); empty shows a dash, as before.</summary>
     public PEMS.UI.Abstractions.TranslatableText? EmptyText { get; init; }
+    /// <summary>R2 of the Typed Baseline (the baseline "vendors at risk" chip): the tile opens a list of these rows instead of following <see cref="Href"/>;
+    /// a page fills it from a data source with the <c>navItems</c> binding. Null or empty keeps the plain tile.</summary>
+    public IReadOnlyList<KpiTileItem>? Items { get; init; }
+}
+
+/// <summary>A row of the list a KPI tile opens: its text, a path of this site and an optional count.</summary>
+public sealed record KpiTileItem
+{
+    public required PEMS.UI.Abstractions.TranslatableText Label { get; init; }
+    public string? Href { get; init; }
+    public int? Count { get; init; }
+    public string? Key { get; init; }
 }
 
 /// <summary>The page scripts whose markup <see cref="PemsScriptTemplates"/> serves as inert templates (SCRUM-508 item 6).</summary>
