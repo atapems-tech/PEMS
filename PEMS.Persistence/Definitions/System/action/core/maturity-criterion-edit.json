@@ -1,0 +1,38 @@
+{
+  "kind": "action",
+  "key": "maturity-criterion-edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Edit maturity criterion",
+    "fa": "ویرایش معیار بلوغ"
+  },
+  "description": {
+    "en": "Saves a maturity criterion.",
+    "fa": "ذخیره‌ی معیار بلوغ."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.update",
+    "parameters": {
+      "recordType": "maturity-criterion",
+      "map": {
+        "process": "process",
+        "subProcess": "subProcess",
+        "level": "level",
+        "criterion": "criterion",
+        "criterionFa": "criterionFa"
+      },
+      "required": [
+        "process",
+        "level",
+        "criterion"
+      ]
+    },
+    "success": {
+      "en": "Maturity criterion saved.",
+      "fa": "معیار بلوغ ثبت شد."
+    },
+    "redirect": "/p/maturity-criteria"
+  }
+}

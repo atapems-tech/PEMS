@@ -1,0 +1,41 @@
+{
+  "kind": "reference-data",
+  "key": "indicators-source",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Indicator sources",
+    "fa": "منبع شاخص"
+  },
+  "description": {
+    "en": "Indicator sources",
+    "fa": "منبع شاخص"
+  },
+  "payload": {
+    "list": "indicators-source",
+    "recordType": "indicators-option",
+    "owner": "platform",
+    "rows": [
+      {
+        "key": "SOURCE__BANK",
+        "values": {
+          "list": "source",
+          "code": "BANK",
+          "name": "Indicator bank",
+          "nameFa": "بانک شاخص",
+          "displayOrder": 10
+        }
+      },
+      {
+        "key": "SOURCE__PROPOSED",
+        "values": {
+          "list": "source",
+          "code": "PROPOSED",
+          "name": "Proposed",
+          "nameFa": "پیشنهادی",
+          "displayOrder": 20
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "kind": "data-source",
+  "key": "maturity-row-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Maturity rows",
+    "fa": "سطرهای ارزیابی بلوغ"
+  },
+  "description": {
+    "en": "Rows of Maturity rows",
+    "fa": "ردیف‌های سطرهای ارزیابی بلوغ"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "maturity-row",
+      "fields": [
+        "assessmentId",
+        "subProcess",
+        "currentLevel",
+        "evidence",
+        "targetLevel",
+        "action",
+        "isActive"
+      ],
+      "search": [
+        "subProcess",
+        "evidence",
+        "action"
+      ],
+      "sort": [
+        "-assessmentId"
+      ],
+      "lookups": [
+        {
+          "name": "assessmentIdName",
+          "field": "assessmentId",
+          "label": "code"
+        }
+      ]
+    }
+  }
+}

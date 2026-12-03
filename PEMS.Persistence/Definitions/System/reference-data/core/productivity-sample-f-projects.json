@@ -1,0 +1,44 @@
+{
+  "kind": "reference-data",
+  "key": "productivity-sample-f-projects",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Sample: improvement projects",
+    "fa": "نمونه: پروژه‌های بهبود"
+  },
+  "description": {
+    "en": "Synthetic demo rows (applied only where samples are on).",
+    "fa": "ردیف‌های نمایشی ساختگی (فقط جایی که نمونه‌ها روشن است)."
+  },
+  "payload": {
+    "list": "productivity-sample-f-projects",
+    "recordType": "productivity-project",
+    "owner": "application",
+    "sample": true,
+    "rows": [
+      {
+        "key": "DEMO-BP-1",
+        "values": {
+          "code": "DEMO-BP-001",
+          "projectTitle": "Shorter order-to-dispatch time",
+          "unit": "Unit A",
+          "leader": "demo.leader1",
+          "inputId": "DEMO-IN-1",
+          "approach": "PDCA",
+          "stageId": "CHECK",
+          "problem": "Dispatch takes 10 days; the goal is 6 days.",
+          "indicatorName": "Order-to-dispatch time",
+          "uom": "days",
+          "baseline": 10,
+          "target": 6,
+          "targetDate": "2030-09-30",
+          "actual": 7,
+          "attainment": 75,
+          "success": false,
+          "status": "running"
+        }
+      }
+    ]
+  }
+}

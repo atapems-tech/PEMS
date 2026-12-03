@@ -1,0 +1,61 @@
+{
+  "kind": "data-source",
+  "key": "productivity-change-need-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Change needs",
+    "fa": "نیازهای تغییر"
+  },
+  "description": {
+    "en": "Rows of Change needs",
+    "fa": "ردیف‌های نیازهای تغییر"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "productivity-change-need",
+      "fields": [
+        "code",
+        "sourceType",
+        "projectId",
+        "sourceRef",
+        "description",
+        "recordedDate",
+        "referralDate",
+        "referralNo",
+        "result",
+        "resultDate",
+        "status",
+        "isActive"
+      ],
+      "search": [
+        "code",
+        "sourceRef",
+        "description",
+        "referralNo"
+      ],
+      "sort": [
+        "-code"
+      ],
+      "lookups": [
+        {
+          "name": "sourceTypeName",
+          "field": "sourceType",
+          "label": "name"
+        },
+        {
+          "name": "projectIdName",
+          "field": "projectId",
+          "label": "code"
+        },
+        {
+          "name": "resultName",
+          "field": "result",
+          "label": "name"
+        }
+      ]
+    }
+  }
+}

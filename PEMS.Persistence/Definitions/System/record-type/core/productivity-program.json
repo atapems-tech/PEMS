@@ -1,0 +1,129 @@
+{
+  "kind": "record-type",
+  "key": "productivity-program",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Transformation program",
+    "fa": "برنامه‌ی تحول"
+  },
+  "description": {
+    "en": "Charter and portfolio of transformation programs with Kotter's steps (form F19).",
+    "fa": "منشور و سبد برنامه‌های تحول با گام‌های کاتر (فرم F19)."
+  },
+  "payload": {
+    "titleField": "programTitle",
+    "fields": [
+      {
+        "name": "code",
+        "type": "text",
+        "title": {
+          "en": "Number",
+          "fa": "شماره"
+        },
+        "maxLength": 30,
+        "numbering": "TP-{seq:2}"
+      },
+      {
+        "name": "programTitle",
+        "type": "text",
+        "title": {
+          "en": "Title",
+          "fa": "عنوان"
+        },
+        "maxLength": 300,
+        "required": true
+      },
+      {
+        "name": "owner",
+        "type": "user",
+        "title": {
+          "en": "Program owner",
+          "fa": "مالک برنامه"
+        },
+        "required": true
+      },
+      {
+        "name": "members",
+        "type": "text",
+        "title": {
+          "en": "Members",
+          "fa": "همکاران"
+        },
+        "maxLength": 500
+      },
+      {
+        "name": "programType",
+        "type": "lookup",
+        "title": {
+          "en": "Type",
+          "fa": "نوع"
+        },
+        "target": "productivity-option",
+        "required": true
+      },
+      {
+        "name": "fromDate",
+        "type": "date",
+        "title": {
+          "en": "From",
+          "fa": "از"
+        }
+      },
+      {
+        "name": "toDate",
+        "type": "date",
+        "title": {
+          "en": "To",
+          "fa": "تا"
+        }
+      },
+      {
+        "name": "needGoal",
+        "type": "text",
+        "title": {
+          "en": "Need and goal (steps 1-3)",
+          "fa": "ضرورت و هدف (گام ۱ تا ۳)"
+        },
+        "multiline": true,
+        "required": true
+      },
+      {
+        "name": "risks",
+        "type": "text",
+        "title": {
+          "en": "Risks and links to projects and changes",
+          "fa": "ریسک‌ها و پیوند با پروژه‌ها و تغییرها"
+        },
+        "multiline": true
+      },
+      {
+        "name": "progress",
+        "type": "decimal",
+        "title": {
+          "en": "Progress (%)",
+          "fa": "پیشرفت (٪)"
+        },
+        "precision": 5,
+        "scale": 1,
+        "min": 0,
+        "max": 100
+      },
+      {
+        "name": "status",
+        "type": "status",
+        "title": {
+          "en": "Status",
+          "fa": "وضعیت"
+        },
+        "workflow": "productivity-program"
+      }
+    ],
+    "permissions": {
+      "read": "Productivity.View",
+      "create": "Productivity.Edit",
+      "edit": "Productivity.Edit",
+      "delete": "Productivity.Approve"
+    }
+  }
+}

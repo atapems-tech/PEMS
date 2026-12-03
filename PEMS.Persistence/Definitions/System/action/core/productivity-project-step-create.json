@@ -1,0 +1,38 @@
+{
+  "kind": "action",
+  "key": "productivity-project-step-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "New project activity",
+    "fa": "فعالیت پروژه جدید"
+  },
+  "description": {
+    "en": "Creates a project activity.",
+    "fa": "ثبت فعالیت پروژه."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.create",
+    "parameters": {
+      "recordType": "productivity-project-step",
+      "map": {
+        "projectId": "projectId",
+        "activity": "activity",
+        "owner": "owner",
+        "startDate": "startDate",
+        "endDate": "endDate",
+        "stepStatus": "stepStatus"
+      },
+      "required": [
+        "projectId",
+        "activity"
+      ]
+    },
+    "success": {
+      "en": "Project activity saved.",
+      "fa": "فعالیت پروژه ثبت شد."
+    },
+    "redirect": "/p/productivity-project-steps"
+  }
+}

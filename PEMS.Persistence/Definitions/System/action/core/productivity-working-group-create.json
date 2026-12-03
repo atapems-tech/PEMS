@@ -1,0 +1,50 @@
+{
+  "kind": "action",
+  "key": "productivity-working-group-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "New excellence working group",
+    "fa": "کارگروه تعالی جدید"
+  },
+  "description": {
+    "en": "Creates a excellence working group.",
+    "fa": "ثبت کارگروه تعالی."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.create",
+    "parameters": {
+      "recordType": "productivity-working-group",
+      "map": {
+        "code": "code",
+        "name": "name",
+        "nameFa": "nameFa",
+        "criterion": "criterion",
+        "secretary": "secretary",
+        "memberUnits": "memberUnits"
+      },
+      "required": [
+        "code",
+        "name",
+        "criterion"
+      ],
+      "unique": [
+        {
+          "fields": [
+            "code"
+          ],
+          "message": {
+            "en": "This code already exists.",
+            "fa": "این کد قبلاً ثبت شده است."
+          }
+        }
+      ]
+    },
+    "success": {
+      "en": "Excellence working group saved.",
+      "fa": "کارگروه تعالی ثبت شد."
+    },
+    "redirect": "/p/productivity-working-groups"
+  }
+}

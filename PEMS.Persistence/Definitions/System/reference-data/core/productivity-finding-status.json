@@ -1,0 +1,51 @@
+{
+  "kind": "reference-data",
+  "key": "productivity-finding-status",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Finding states",
+    "fa": "وضعیت یافته"
+  },
+  "description": {
+    "en": "Finding states",
+    "fa": "وضعیت یافته"
+  },
+  "payload": {
+    "list": "productivity-finding-status",
+    "recordType": "productivity-option",
+    "owner": "platform",
+    "rows": [
+      {
+        "key": "FINDING_STATUS__OPEN",
+        "values": {
+          "list": "finding-status",
+          "code": "OPEN",
+          "name": "Open",
+          "nameFa": "باز",
+          "displayOrder": 10
+        }
+      },
+      {
+        "key": "FINDING_STATUS__LINKED",
+        "values": {
+          "list": "finding-status",
+          "code": "LINKED",
+          "name": "Linked to an action",
+          "nameFa": "پیوندشده به اقدام",
+          "displayOrder": 20
+        }
+      },
+      {
+        "key": "FINDING_STATUS__CLOSED",
+        "values": {
+          "list": "finding-status",
+          "code": "CLOSED",
+          "name": "Closed",
+          "nameFa": "بسته‌شده",
+          "displayOrder": 30
+        }
+      }
+    ]
+  }
+}

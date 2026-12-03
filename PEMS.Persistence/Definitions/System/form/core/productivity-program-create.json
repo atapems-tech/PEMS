@@ -1,0 +1,114 @@
+{
+  "kind": "form",
+  "key": "productivity-program-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "New transformation program",
+    "fa": "برنامه‌ی تحول جدید"
+  },
+  "description": {
+    "en": "Form: new transformation program",
+    "fa": "فرم: برنامه‌ی تحول جدید"
+  },
+  "payload": {
+    "id": "productivity-program-create",
+    "openIn": "dialog",
+    "title": {
+      "en": "New transformation program",
+      "fa": "برنامه‌ی تحول جدید"
+    },
+    "submitLabel": {
+      "en": "Save",
+      "fa": "ثبت"
+    },
+    "actionKey": "productivity-program-create",
+    "columns": 2,
+    "fields": [
+      {
+        "name": "programTitle",
+        "label": {
+          "en": "Title",
+          "fa": "عنوان"
+        },
+        "kind": "text",
+        "required": true,
+        "maxLength": 300
+      },
+      {
+        "name": "owner",
+        "label": {
+          "en": "Program owner",
+          "fa": "مالک برنامه"
+        },
+        "kind": "text",
+        "required": true,
+        "maxLength": 256
+      },
+      {
+        "name": "members",
+        "label": {
+          "en": "Members",
+          "fa": "همکاران"
+        },
+        "kind": "text",
+        "maxLength": 500
+      },
+      {
+        "name": "programType",
+        "label": {
+          "en": "Type",
+          "fa": "نوع"
+        },
+        "kind": "select",
+        "required": true,
+        "optionsFrom": "productivity-opt-program-type"
+      },
+      {
+        "name": "fromDate",
+        "label": {
+          "en": "From",
+          "fa": "از"
+        },
+        "kind": "date"
+      },
+      {
+        "name": "toDate",
+        "label": {
+          "en": "To",
+          "fa": "تا"
+        },
+        "kind": "date"
+      },
+      {
+        "name": "needGoal",
+        "label": {
+          "en": "Need and goal (steps 1-3)",
+          "fa": "ضرورت و هدف (گام ۱ تا ۳)"
+        },
+        "kind": "textarea",
+        "required": true,
+        "span": 2
+      },
+      {
+        "name": "risks",
+        "label": {
+          "en": "Risks and links to projects and changes",
+          "fa": "ریسک‌ها و پیوند با پروژه‌ها و تغییرها"
+        },
+        "kind": "textarea",
+        "span": 2
+      },
+      {
+        "name": "progress",
+        "label": {
+          "en": "Progress (%)",
+          "fa": "پیشرفت (٪)"
+        },
+        "kind": "number",
+        "min": 0,
+        "max": 100
+      }
+    ]
+  }
+}

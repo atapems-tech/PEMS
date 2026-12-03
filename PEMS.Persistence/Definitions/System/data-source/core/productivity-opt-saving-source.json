@@ -1,0 +1,25 @@
+{
+  "kind": "data-source",
+  "key": "productivity-opt-saving-source",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Saving sources",
+    "fa": "منبع صرفه"
+  },
+  "description": {
+    "en": "Options: Saving sources",
+    "fa": "گزینه‌ها: منبع صرفه"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record-options",
+    "parameters": {
+      "recordType": "productivity-option",
+      "label": "name",
+      "where": {
+        "list": "saving-source"
+      }
+    }
+  }
+}

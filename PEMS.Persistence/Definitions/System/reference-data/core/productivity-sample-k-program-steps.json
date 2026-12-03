@@ -1,0 +1,40 @@
+{
+  "kind": "reference-data",
+  "key": "productivity-sample-k-program-steps",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Sample: program steps",
+    "fa": "نمونه: گام‌های برنامه"
+  },
+  "description": {
+    "en": "Synthetic demo rows (applied only where samples are on).",
+    "fa": "ردیف‌های نمایشی ساختگی (فقط جایی که نمونه‌ها روشن است)."
+  },
+  "payload": {
+    "list": "productivity-sample-k-program-steps",
+    "recordType": "productivity-program-step",
+    "owner": "application",
+    "sample": true,
+    "rows": [
+      {
+        "key": "DEMO-TP-1-S1",
+        "values": {
+          "programId": "DEMO-TP-1",
+          "kotterStep": "KOTTER_STEP__K4",
+          "activity": "Briefing sessions for all units",
+          "stepStatus": "STEP_STATUS__DONE"
+        }
+      },
+      {
+        "key": "DEMO-TP-1-S2",
+        "values": {
+          "programId": "DEMO-TP-1",
+          "kotterStep": "KOTTER_STEP__K6",
+          "activity": "Two pilot improvement projects",
+          "stepStatus": "STEP_STATUS__RUNNING"
+        }
+      }
+    ]
+  }
+}

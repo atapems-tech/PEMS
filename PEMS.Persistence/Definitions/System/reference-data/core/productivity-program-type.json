@@ -1,0 +1,71 @@
+{
+  "kind": "reference-data",
+  "key": "productivity-program-type",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Program types",
+    "fa": "نوع برنامه‌ی تحول"
+  },
+  "description": {
+    "en": "Program types",
+    "fa": "نوع برنامه‌ی تحول"
+  },
+  "payload": {
+    "list": "productivity-program-type",
+    "recordType": "productivity-option",
+    "owner": "platform",
+    "rows": [
+      {
+        "key": "PROGRAM_TYPE__STRUCTURAL",
+        "values": {
+          "list": "program-type",
+          "code": "STRUCTURAL",
+          "name": "Structural",
+          "nameFa": "ساختاری",
+          "displayOrder": 10
+        }
+      },
+      {
+        "key": "PROGRAM_TYPE__PROCESS",
+        "values": {
+          "list": "program-type",
+          "code": "PROCESS",
+          "name": "Process",
+          "nameFa": "فرآیندی",
+          "displayOrder": 20
+        }
+      },
+      {
+        "key": "PROGRAM_TYPE__CULTURAL",
+        "values": {
+          "list": "program-type",
+          "code": "CULTURAL",
+          "name": "Cultural",
+          "nameFa": "فرهنگی",
+          "displayOrder": 30
+        }
+      },
+      {
+        "key": "PROGRAM_TYPE__DIGITAL",
+        "values": {
+          "list": "program-type",
+          "code": "DIGITAL",
+          "name": "Digital",
+          "nameFa": "دیجیتال",
+          "displayOrder": 40
+        }
+      },
+      {
+        "key": "PROGRAM_TYPE__EXCELLENCE",
+        "values": {
+          "list": "program-type",
+          "code": "EXCELLENCE",
+          "name": "Excellence",
+          "nameFa": "تعالی",
+          "displayOrder": 50
+        }
+      }
+    ]
+  }
+}

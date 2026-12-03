@@ -1,0 +1,73 @@
+{
+  "kind": "record-type",
+  "key": "productivity-stage",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Project stage",
+    "fa": "مرحله‌ی پروژه"
+  },
+  "description": {
+    "en": "Stages of PDCA and DMAIC.",
+    "fa": "مراحل PDCA و DMAIC."
+  },
+  "payload": {
+    "titleField": "name",
+    "fields": [
+      {
+        "name": "code",
+        "type": "text",
+        "title": {
+          "en": "Code",
+          "fa": "کد"
+        },
+        "maxLength": 20,
+        "required": true,
+        "unique": true
+      },
+      {
+        "name": "approach",
+        "type": "choice",
+        "title": {
+          "en": "Approach",
+          "fa": "رویکرد"
+        },
+        "required": true,
+        "list": "productivity-project-approach"
+      },
+      {
+        "name": "name",
+        "type": "text",
+        "title": {
+          "en": "Name",
+          "fa": "نام"
+        },
+        "maxLength": 100,
+        "required": true
+      },
+      {
+        "name": "nameFa",
+        "type": "text",
+        "title": {
+          "en": "Name (Persian)",
+          "fa": "نام (فارسی)"
+        },
+        "maxLength": 100
+      },
+      {
+        "name": "displayOrder",
+        "type": "number",
+        "title": {
+          "en": "Order",
+          "fa": "ترتیب"
+        }
+      }
+    ],
+    "permissions": {
+      "read": "Productivity.View",
+      "create": "Productivity.Approve",
+      "edit": "Productivity.Approve",
+      "delete": "Productivity.Approve"
+    }
+  }
+}

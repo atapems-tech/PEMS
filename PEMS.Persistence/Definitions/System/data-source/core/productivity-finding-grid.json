@@ -1,0 +1,65 @@
+{
+  "kind": "data-source",
+  "key": "productivity-finding-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Strengths and opportunities",
+    "fa": "قوت‌ها و فرصت‌های بهبود"
+  },
+  "description": {
+    "en": "Rows of Strengths and opportunities",
+    "fa": "ردیف‌های قوت‌ها و فرصت‌های بهبود"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "productivity-finding",
+      "fields": [
+        "code",
+        "assessmentId",
+        "findingType",
+        "finding",
+        "evidence",
+        "proposedAction",
+        "unit",
+        "route",
+        "linkedAction",
+        "findingStatus",
+        "isActive"
+      ],
+      "search": [
+        "code",
+        "finding",
+        "evidence",
+        "proposedAction"
+      ],
+      "sort": [
+        "-code"
+      ],
+      "lookups": [
+        {
+          "name": "assessmentIdName",
+          "field": "assessmentId",
+          "label": "code"
+        },
+        {
+          "name": "findingTypeName",
+          "field": "findingType",
+          "label": "name"
+        },
+        {
+          "name": "routeName",
+          "field": "route",
+          "label": "name"
+        },
+        {
+          "name": "findingStatusName",
+          "field": "findingStatus",
+          "label": "name"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "kind": "action",
+  "key": "productivity-value-edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Edit organizational value",
+    "fa": "ویرایش ارزش سازمانی"
+  },
+  "description": {
+    "en": "Saves a organizational value.",
+    "fa": "ذخیره‌ی ارزش سازمانی."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.update",
+    "parameters": {
+      "recordType": "productivity-value",
+      "map": {
+        "code": "code",
+        "name": "name",
+        "nameFa": "nameFa",
+        "description": "description",
+        "descriptionFa": "descriptionFa",
+        "displayOrder": "displayOrder"
+      },
+      "required": [
+        "code",
+        "name"
+      ],
+      "unique": [
+        {
+          "fields": [
+            "code"
+          ],
+          "message": {
+            "en": "This code already exists.",
+            "fa": "این کد قبلاً ثبت شده است."
+          }
+        }
+      ]
+    },
+    "success": {
+      "en": "Organizational value saved.",
+      "fa": "ارزش سازمانی ثبت شد."
+    },
+    "redirect": "/p/productivity-values"
+  }
+}

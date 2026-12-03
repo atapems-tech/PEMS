@@ -1,0 +1,71 @@
+{
+  "kind": "record-type",
+  "key": "productivity-project-member",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Project member",
+    "fa": "عضو پروژه"
+  },
+  "description": {
+    "en": "Team members and tools of a project.",
+    "fa": "اعضا و ابزارهای پروژه."
+  },
+  "payload": {
+    "titleField": "member",
+    "fields": [
+      {
+        "name": "projectId",
+        "type": "lookup",
+        "title": {
+          "en": "Project",
+          "fa": "پروژه"
+        },
+        "required": true,
+        "target": "productivity-project"
+      },
+      {
+        "name": "member",
+        "type": "user",
+        "title": {
+          "en": "Member",
+          "fa": "عضو"
+        },
+        "required": true
+      },
+      {
+        "name": "role",
+        "type": "text",
+        "title": {
+          "en": "Role",
+          "fa": "نقش"
+        },
+        "maxLength": 100
+      },
+      {
+        "name": "unit",
+        "type": "text",
+        "title": {
+          "en": "Unit",
+          "fa": "واحد"
+        },
+        "maxLength": 100
+      },
+      {
+        "name": "tool",
+        "type": "lookup",
+        "title": {
+          "en": "Tool or stage responsible",
+          "fa": "ابزار یا مرحله‌ی مسئول"
+        },
+        "target": "productivity-option"
+      }
+    ],
+    "permissions": {
+      "read": "Productivity.View",
+      "create": "Productivity.Edit",
+      "edit": "Productivity.Edit",
+      "delete": "Productivity.Approve"
+    }
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "kind": "data-source",
+  "key": "productivity-benchmark-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Benchmarking",
+    "fa": "هم‌طرازی‌ها"
+  },
+  "description": {
+    "en": "Rows of Benchmarking",
+    "fa": "ردیف‌های هم‌طرازی‌ها"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "productivity-benchmark",
+      "fields": [
+        "code",
+        "visitDate",
+        "partner",
+        "benchmarkType",
+        "subject",
+        "criterion",
+        "team",
+        "plan",
+        "findings",
+        "lessonRef",
+        "status",
+        "isActive"
+      ],
+      "search": [
+        "code",
+        "partner",
+        "subject",
+        "team"
+      ],
+      "sort": [
+        "-code"
+      ],
+      "lookups": [
+        {
+          "name": "benchmarkTypeName",
+          "field": "benchmarkType",
+          "label": "name"
+        }
+      ]
+    }
+  }
+}

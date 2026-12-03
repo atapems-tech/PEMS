@@ -1,0 +1,76 @@
+{
+  "kind": "action",
+  "key": "productivity-project-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "New improvement project",
+    "fa": "پروژه‌ی بهبود جدید"
+  },
+  "description": {
+    "en": "Creates a improvement project.",
+    "fa": "ثبت پروژه‌ی بهبود."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "action.steps",
+    "parameters": {
+      "steps": [
+        {
+          "handler": "record.create",
+          "as": "rec",
+          "parameters": {
+            "recordType": "productivity-project",
+            "map": {
+              "projectTitle": "projectTitle",
+              "unit": "unit",
+              "leader": "leader",
+              "inputId": "inputId",
+              "approach": "approach",
+              "stageId": "stageId",
+              "problem": "problem",
+              "scope": "scope",
+              "indicatorName": "indicatorName",
+              "uom": "uom",
+              "baseline": "baseline",
+              "target": "target",
+              "targetDate": "targetDate",
+              "actual": "actual",
+              "risks": "risks",
+              "actualEnd": "actualEnd",
+              "changeNeeded": "changeNeeded",
+              "lessons": "lessons"
+            },
+            "required": [
+              "projectTitle",
+              "unit",
+              "approach",
+              "problem",
+              "indicatorName",
+              "baseline",
+              "target"
+            ],
+            "defaults": {
+              "leader": "$user"
+            }
+          }
+        },
+        {
+          "handler": "workflow.start",
+          "values": {
+            "recordId": "step:rec.id"
+          },
+          "parameters": {
+            "workflow": "productivity-project",
+            "recordType": "productivity-project"
+          }
+        }
+      ]
+    },
+    "success": {
+      "en": "Improvement project saved.",
+      "fa": "پروژه‌ی بهبود ثبت شد."
+    },
+    "redirect": "/p/productivity-projects"
+  }
+}

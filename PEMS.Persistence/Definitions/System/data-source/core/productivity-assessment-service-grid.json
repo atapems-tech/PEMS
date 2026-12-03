@@ -1,0 +1,46 @@
+{
+  "kind": "data-source",
+  "key": "productivity-assessment-service-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Assessment services",
+    "fa": "سرویس‌های ارزیابی"
+  },
+  "description": {
+    "en": "Rows of Assessment services",
+    "fa": "ردیف‌های سرویس‌های ارزیابی"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "productivity-assessment-service",
+      "fields": [
+        "code",
+        "name",
+        "nameFa",
+        "ownerUnit",
+        "serviceStatus",
+        "lastResult",
+        "isActive"
+      ],
+      "search": [
+        "code",
+        "name",
+        "nameFa",
+        "ownerUnit"
+      ],
+      "sort": [
+        "-code"
+      ],
+      "lookups": [
+        {
+          "name": "serviceStatusName",
+          "field": "serviceStatus",
+          "label": "name"
+        }
+      ]
+    }
+  }
+}

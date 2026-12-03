@@ -1,0 +1,138 @@
+{
+  "kind": "form",
+  "key": "productivity-working-group-edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Edit excellence working group",
+    "fa": "ویرایش کارگروه تعالی"
+  },
+  "description": {
+    "en": "Form: edit excellence working group",
+    "fa": "فرم: ویرایش کارگروه تعالی"
+  },
+  "payload": {
+    "id": "productivity-working-group-edit",
+    "openIn": "dialog",
+    "title": {
+      "en": "Edit excellence working group",
+      "fa": "ویرایش کارگروه تعالی"
+    },
+    "submitLabel": {
+      "en": "Save",
+      "fa": "ذخیره"
+    },
+    "actionKey": "productivity-working-group-edit",
+    "columns": 2,
+    "warnOnLeave": true,
+    "fields": [
+      {
+        "name": "code",
+        "label": {
+          "en": "Code",
+          "fa": "کد"
+        },
+        "kind": "text",
+        "required": true,
+        "maxLength": 10
+      },
+      {
+        "name": "name",
+        "label": {
+          "en": "Name",
+          "fa": "نام"
+        },
+        "kind": "text",
+        "required": true,
+        "maxLength": 200
+      },
+      {
+        "name": "nameFa",
+        "label": {
+          "en": "Name (Persian)",
+          "fa": "نام (فارسی)"
+        },
+        "kind": "text",
+        "maxLength": 200
+      },
+      {
+        "name": "criterion",
+        "label": {
+          "en": "EFQM criterion",
+          "fa": "معیار EFQM"
+        },
+        "kind": "select",
+        "required": true,
+        "options": [
+          {
+            "value": "C1",
+            "label": {
+              "en": "Purpose, vision and strategy",
+              "fa": "مأموریت، چشم‌انداز و استراتژی"
+            }
+          },
+          {
+            "value": "C2",
+            "label": {
+              "en": "Organizational culture and leadership",
+              "fa": "فرهنگ سازمانی و رهبری"
+            }
+          },
+          {
+            "value": "C3",
+            "label": {
+              "en": "Engaging stakeholders",
+              "fa": "درگیرسازی ذی‌نفعان"
+            }
+          },
+          {
+            "value": "C4",
+            "label": {
+              "en": "Creating sustainable value",
+              "fa": "ایجاد ارزش پایدار"
+            }
+          },
+          {
+            "value": "C5",
+            "label": {
+              "en": "Driving performance and transformation",
+              "fa": "هدایت عملکرد و تحول"
+            }
+          },
+          {
+            "value": "C6",
+            "label": {
+              "en": "Stakeholder perceptions",
+              "fa": "برداشت ذی‌نفعان"
+            }
+          },
+          {
+            "value": "C7",
+            "label": {
+              "en": "Strategic and operational performance",
+              "fa": "عملکرد راهبردی و عملیاتی"
+            }
+          }
+        ]
+      },
+      {
+        "name": "secretary",
+        "label": {
+          "en": "Secretary",
+          "fa": "دبیر"
+        },
+        "kind": "text",
+        "maxLength": 256
+      },
+      {
+        "name": "memberUnits",
+        "label": {
+          "en": "Member units",
+          "fa": "واحدهای عضو"
+        },
+        "kind": "text",
+        "maxLength": 500
+      }
+    ]
+  }
+}

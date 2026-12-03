@@ -1,0 +1,40 @@
+{
+  "kind": "action",
+  "key": "productivity-program-step-edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Edit program step",
+    "fa": "ویرایش گام برنامه"
+  },
+  "description": {
+    "en": "Saves a program step.",
+    "fa": "ذخیره‌ی گام برنامه."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.update",
+    "parameters": {
+      "recordType": "productivity-program-step",
+      "map": {
+        "programId": "programId",
+        "kotterStep": "kotterStep",
+        "activity": "activity",
+        "owner": "owner",
+        "dueDate": "dueDate",
+        "output": "output",
+        "stepStatus": "stepStatus"
+      },
+      "required": [
+        "programId",
+        "kotterStep",
+        "activity"
+      ]
+    },
+    "success": {
+      "en": "Program step saved.",
+      "fa": "گام برنامه ثبت شد."
+    },
+    "redirect": "/p/productivity-program-steps"
+  }
+}

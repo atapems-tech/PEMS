@@ -1,0 +1,38 @@
+{
+  "kind": "action",
+  "key": "productivity-program-indicator-edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Edit program indicator",
+    "fa": "ویرایش شاخص برنامه"
+  },
+  "description": {
+    "en": "Saves a program indicator.",
+    "fa": "ذخیره‌ی شاخص برنامه."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.update",
+    "parameters": {
+      "recordType": "productivity-program-indicator",
+      "map": {
+        "programId": "programId",
+        "indicatorName": "indicatorName",
+        "baseline": "baseline",
+        "target": "target",
+        "current": "current",
+        "strategicLink": "strategicLink"
+      },
+      "required": [
+        "programId",
+        "indicatorName"
+      ]
+    },
+    "success": {
+      "en": "Program indicator saved.",
+      "fa": "شاخص برنامه ثبت شد."
+    },
+    "redirect": "/p/productivity-program-indicators"
+  }
+}

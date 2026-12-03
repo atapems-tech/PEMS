@@ -1,0 +1,77 @@
+{
+  "kind": "form",
+  "key": "productivity-project-member-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "New project member",
+    "fa": "عضو پروژه جدید"
+  },
+  "description": {
+    "en": "Form: new project member",
+    "fa": "فرم: عضو پروژه جدید"
+  },
+  "payload": {
+    "id": "productivity-project-member-create",
+    "openIn": "dialog",
+    "title": {
+      "en": "New project member",
+      "fa": "عضو پروژه جدید"
+    },
+    "submitLabel": {
+      "en": "Save",
+      "fa": "ثبت"
+    },
+    "actionKey": "productivity-project-member-create",
+    "columns": 2,
+    "fields": [
+      {
+        "name": "projectId",
+        "label": {
+          "en": "Project",
+          "fa": "پروژه"
+        },
+        "kind": "select",
+        "required": true,
+        "optionsFrom": "productivity-project-options"
+      },
+      {
+        "name": "member",
+        "label": {
+          "en": "Member",
+          "fa": "عضو"
+        },
+        "kind": "text",
+        "required": true,
+        "maxLength": 256
+      },
+      {
+        "name": "role",
+        "label": {
+          "en": "Role",
+          "fa": "نقش"
+        },
+        "kind": "text",
+        "maxLength": 100
+      },
+      {
+        "name": "unit",
+        "label": {
+          "en": "Unit",
+          "fa": "واحد"
+        },
+        "kind": "text",
+        "maxLength": 100
+      },
+      {
+        "name": "tool",
+        "label": {
+          "en": "Tool or stage responsible",
+          "fa": "ابزار یا مرحله‌ی مسئول"
+        },
+        "kind": "select",
+        "optionsFrom": "productivity-opt-lean-tool"
+      }
+    ]
+  }
+}

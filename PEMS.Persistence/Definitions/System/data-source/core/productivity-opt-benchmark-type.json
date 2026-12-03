@@ -1,0 +1,25 @@
+{
+  "kind": "data-source",
+  "key": "productivity-opt-benchmark-type",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Benchmarking types",
+    "fa": "نوع هم‌طرازی"
+  },
+  "description": {
+    "en": "Options: Benchmarking types",
+    "fa": "گزینه‌ها: نوع هم‌طرازی"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record-options",
+    "parameters": {
+      "recordType": "productivity-option",
+      "label": "name",
+      "where": {
+        "list": "benchmark-type"
+      }
+    }
+  }
+}

@@ -1,0 +1,81 @@
+{
+  "kind": "permission-set",
+  "key": "indicators-access",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Indicator bank: access",
+    "fa": "بانک شاخص: دسترسی"
+  },
+  "description": {
+    "en": "Permissions and roles of the indicator bank.",
+    "fa": "مجوزها و نقش‌های بانک شاخص."
+  },
+  "payload": {
+    "module": "Indicators",
+    "permissions": [
+      {
+        "name": "Indicators.View",
+        "title": {
+          "en": "View indicators",
+          "fa": "مشاهده‌ی شاخص‌ها"
+        }
+      },
+      {
+        "name": "Indicators.Edit",
+        "title": {
+          "en": "Record indicator values",
+          "fa": "ثبت مقادیر شاخص"
+        }
+      },
+      {
+        "name": "Indicators.Approve",
+        "title": {
+          "en": "Approve indicators",
+          "fa": "تصویب شاخص‌ها"
+        }
+      }
+    ],
+    "roles": [
+      {
+        "name": "Indicators.Owner",
+        "title": {
+          "en": "Indicator owner",
+          "fa": "مالک شاخص"
+        }
+      },
+      {
+        "name": "Indicators.BankKeeper",
+        "title": {
+          "en": "Indicator bank keeper",
+          "fa": "نگهدارنده‌ی بانک شاخص"
+        }
+      }
+    ],
+    "grants": [
+      {
+        "permission": "Indicators.View",
+        "roles": [
+          "Indicators.Owner",
+          "Indicators.BankKeeper",
+          "Admin"
+        ]
+      },
+      {
+        "permission": "Indicators.Edit",
+        "roles": [
+          "Indicators.Owner",
+          "Indicators.BankKeeper",
+          "Admin"
+        ]
+      },
+      {
+        "permission": "Indicators.Approve",
+        "roles": [
+          "Indicators.BankKeeper",
+          "Admin"
+        ]
+      }
+    ]
+  }
+}

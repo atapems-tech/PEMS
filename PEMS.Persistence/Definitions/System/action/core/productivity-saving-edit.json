@@ -1,0 +1,48 @@
+{
+  "kind": "action",
+  "key": "productivity-saving-edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Edit saving estimate",
+    "fa": "ویرایش برآورد صرفه"
+  },
+  "description": {
+    "en": "Saves a saving estimate.",
+    "fa": "ذخیره‌ی برآورد صرفه."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.update",
+    "parameters": {
+      "recordType": "productivity-saving",
+      "map": {
+        "sourceKind": "sourceKind",
+        "projectId": "projectId",
+        "sourceRef": "sourceRef",
+        "baselineSource": "baselineSource",
+        "baselinePeriod": "baselinePeriod",
+        "unitCostBefore": "unitCostBefore",
+        "unitCostAfter": "unitCostAfter",
+        "yearlyVolume": "yearlyVolume",
+        "addedBenefit": "addedBenefit",
+        "addedCost": "addedCost",
+        "oneOffCost": "oneOffCost",
+        "confidence": "confidence",
+        "horizonYears": "horizonYears",
+        "savingType": "savingType",
+        "nonFinancial": "nonFinancial"
+      },
+      "required": [
+        "sourceKind",
+        "confidence",
+        "savingType"
+      ]
+    },
+    "success": {
+      "en": "Saving estimate saved.",
+      "fa": "برآورد صرفه ثبت شد."
+    },
+    "redirect": "/p/productivity-savings"
+  }
+}

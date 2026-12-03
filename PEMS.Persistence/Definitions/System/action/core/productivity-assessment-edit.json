@@ -1,0 +1,61 @@
+{
+  "kind": "action",
+  "key": "productivity-assessment-edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Edit criterion self-assessment",
+    "fa": "ویرایش خودارزیابی معیار"
+  },
+  "description": {
+    "en": "Saves a criterion self-assessment.",
+    "fa": "ذخیره‌ی خودارزیابی معیار."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.update",
+    "parameters": {
+      "recordType": "productivity-assessment",
+      "map": {
+        "period": "period",
+        "criterion": "criterion",
+        "workingGroup": "workingGroup",
+        "scoringDate": "scoringDate",
+        "assessor1": "assessor1",
+        "assessor2": "assessor2",
+        "s1": "s1",
+        "e1": "e1",
+        "s2": "s2",
+        "e2": "e2",
+        "s3": "s3",
+        "e3": "e3",
+        "s4": "s4",
+        "e4": "e4",
+        "s5": "s5",
+        "e5": "e5",
+        "s6": "s6",
+        "e6": "e6"
+      },
+      "required": [
+        "period",
+        "criterion",
+        "assessor1",
+        "assessor2"
+      ],
+      "deny": [
+        {
+          "when": "values.assessor1 == values.assessor2",
+          "message": {
+            "en": "The two assessors must be different people.",
+            "fa": "دو ارزیاب باید دو نفر متفاوت باشند."
+          }
+        }
+      ]
+    },
+    "success": {
+      "en": "Criterion self-assessment saved.",
+      "fa": "خودارزیابی معیار ثبت شد."
+    },
+    "redirect": "/p/productivity-assessments"
+  }
+}

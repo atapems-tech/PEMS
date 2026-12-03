@@ -1,0 +1,79 @@
+{
+  "kind": "record-type",
+  "key": "productivity-award-decision",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Award decision",
+    "fa": "تصمیم جایزه"
+  },
+  "description": {
+    "en": "The decision to take part in an excellence award or to continue internal assessment.",
+    "fa": "تصمیم مشارکت در جایزه‌ی تعالی یا ادامه‌ی ارزیابی داخلی."
+  },
+  "payload": {
+    "titleField": "period",
+    "fields": [
+      {
+        "name": "period",
+        "type": "text",
+        "title": {
+          "en": "Period",
+          "fa": "دوره"
+        },
+        "maxLength": 20,
+        "required": true
+      },
+      {
+        "name": "targetLevel",
+        "type": "text",
+        "title": {
+          "en": "Target level",
+          "fa": "سطح هدف"
+        },
+        "maxLength": 100
+      },
+      {
+        "name": "basis",
+        "type": "text",
+        "title": {
+          "en": "Basis (score, trend, maturity, resources)",
+          "fa": "مبنا (امتیاز، روند، بلوغ، منابع)"
+        },
+        "multiline": true
+      },
+      {
+        "name": "decision",
+        "type": "lookup",
+        "title": {
+          "en": "Decision",
+          "fa": "تصمیم"
+        },
+        "target": "productivity-option",
+        "required": true
+      },
+      {
+        "name": "decidedBy",
+        "type": "user",
+        "title": {
+          "en": "Decided by",
+          "fa": "تصمیم‌گیرنده"
+        }
+      },
+      {
+        "name": "decisionDate",
+        "type": "date",
+        "title": {
+          "en": "Date",
+          "fa": "تاریخ"
+        }
+      }
+    ],
+    "permissions": {
+      "read": "Productivity.View",
+      "create": "Productivity.Approve",
+      "edit": "Productivity.Approve",
+      "delete": "Productivity.Approve"
+    }
+  }
+}

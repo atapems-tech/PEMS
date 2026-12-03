@@ -1,0 +1,47 @@
+{
+  "kind": "data-source",
+  "key": "productivity-standardization-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Standardization actions",
+    "fa": "اقدام‌های استانداردسازی"
+  },
+  "description": {
+    "en": "Rows of Standardization actions",
+    "fa": "ردیف‌های اقدام‌های استانداردسازی"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "productivity-standardization",
+      "fields": [
+        "projectId",
+        "action",
+        "owner",
+        "dueDate",
+        "stepStatus",
+        "isActive"
+      ],
+      "search": [
+        "action"
+      ],
+      "sort": [
+        "-projectId"
+      ],
+      "lookups": [
+        {
+          "name": "projectIdName",
+          "field": "projectId",
+          "label": "code"
+        },
+        {
+          "name": "stepStatusName",
+          "field": "stepStatus",
+          "label": "name"
+        }
+      ]
+    }
+  }
+}

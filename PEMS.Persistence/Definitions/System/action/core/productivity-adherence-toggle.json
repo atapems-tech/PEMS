@@ -1,0 +1,26 @@
+{
+  "kind": "action",
+  "key": "productivity-adherence-toggle",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Activate / deactivate adherence result",
+    "fa": "فعال / غیرفعال کردن نتیجه‌ی پایبندی"
+  },
+  "description": {
+    "en": "Switches the active flag of a row.",
+    "fa": "فعال بودن یک ردیف را تغییر می‌دهد."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.toggle",
+    "parameters": {
+      "recordType": "productivity-adherence"
+    },
+    "success": {
+      "en": "Status changed.",
+      "fa": "وضعیت تغییر کرد."
+    },
+    "redirect": "/p/productivity-adherences"
+  }
+}

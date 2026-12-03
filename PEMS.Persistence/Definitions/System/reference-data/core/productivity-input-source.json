@@ -1,0 +1,91 @@
+{
+  "kind": "reference-data",
+  "key": "productivity-input-source",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Improvement input sources",
+    "fa": "منبع ورودی بهبود"
+  },
+  "description": {
+    "en": "Improvement input sources",
+    "fa": "منبع ورودی بهبود"
+  },
+  "payload": {
+    "list": "productivity-input-source",
+    "recordType": "productivity-option",
+    "owner": "platform",
+    "rows": [
+      {
+        "key": "INPUT_SOURCE__SUGGESTION",
+        "values": {
+          "list": "input-source",
+          "code": "SUGGESTION",
+          "name": "Staff suggestion",
+          "nameFa": "پیشنهاد کارکنان",
+          "displayOrder": 10
+        }
+      },
+      {
+        "key": "INPUT_SOURCE__AUDIT",
+        "values": {
+          "list": "input-source",
+          "code": "AUDIT",
+          "name": "Internal audit",
+          "nameFa": "ممیزی داخلی",
+          "displayOrder": 20
+        }
+      },
+      {
+        "key": "INPUT_SOURCE__INDICATOR",
+        "values": {
+          "list": "input-source",
+          "code": "INDICATOR",
+          "name": "Indicator off target",
+          "nameFa": "شاخص خارج از هدف",
+          "displayOrder": 30
+        }
+      },
+      {
+        "key": "INPUT_SOURCE__RISK",
+        "values": {
+          "list": "input-source",
+          "code": "RISK",
+          "name": "Risk",
+          "nameFa": "ریسک",
+          "displayOrder": 40
+        }
+      },
+      {
+        "key": "INPUT_SOURCE__SELF_ASSESSMENT",
+        "values": {
+          "list": "input-source",
+          "code": "SELF_ASSESSMENT",
+          "name": "Self-assessment opportunity",
+          "nameFa": "فرصت خودارزیابی",
+          "displayOrder": 50
+        }
+      },
+      {
+        "key": "INPUT_SOURCE__CUSTOMER",
+        "values": {
+          "list": "input-source",
+          "code": "CUSTOMER",
+          "name": "Customer feedback",
+          "nameFa": "نظر مشتری",
+          "displayOrder": 60
+        }
+      },
+      {
+        "key": "INPUT_SOURCE__MGMT_REVIEW",
+        "values": {
+          "list": "input-source",
+          "code": "MGMT_REVIEW",
+          "name": "Management review",
+          "nameFa": "بازنگری مدیریت",
+          "displayOrder": 70
+        }
+      }
+    ]
+  }
+}

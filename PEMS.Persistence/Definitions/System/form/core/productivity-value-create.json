@@ -1,0 +1,85 @@
+{
+  "kind": "form",
+  "key": "productivity-value-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "New organizational value",
+    "fa": "ارزش سازمانی جدید"
+  },
+  "description": {
+    "en": "Form: new organizational value",
+    "fa": "فرم: ارزش سازمانی جدید"
+  },
+  "payload": {
+    "id": "productivity-value-create",
+    "openIn": "dialog",
+    "title": {
+      "en": "New organizational value",
+      "fa": "ارزش سازمانی جدید"
+    },
+    "submitLabel": {
+      "en": "Save",
+      "fa": "ثبت"
+    },
+    "actionKey": "productivity-value-create",
+    "columns": 2,
+    "fields": [
+      {
+        "name": "code",
+        "label": {
+          "en": "Code",
+          "fa": "کد"
+        },
+        "kind": "text",
+        "required": true,
+        "maxLength": 10
+      },
+      {
+        "name": "name",
+        "label": {
+          "en": "Value",
+          "fa": "ارزش"
+        },
+        "kind": "text",
+        "required": true,
+        "maxLength": 200
+      },
+      {
+        "name": "nameFa",
+        "label": {
+          "en": "Value (Persian)",
+          "fa": "ارزش (فارسی)"
+        },
+        "kind": "text",
+        "maxLength": 200
+      },
+      {
+        "name": "description",
+        "label": {
+          "en": "Description",
+          "fa": "شرح"
+        },
+        "kind": "textarea",
+        "span": 2
+      },
+      {
+        "name": "descriptionFa",
+        "label": {
+          "en": "Description (Persian)",
+          "fa": "شرح (فارسی)"
+        },
+        "kind": "textarea",
+        "span": 2
+      },
+      {
+        "name": "displayOrder",
+        "label": {
+          "en": "Order",
+          "fa": "ترتیب"
+        },
+        "kind": "number"
+      }
+    ]
+  }
+}

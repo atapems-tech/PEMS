@@ -1,0 +1,79 @@
+{
+  "kind": "form",
+  "key": "maturity-criterion-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "New maturity criterion",
+    "fa": "معیار بلوغ جدید"
+  },
+  "description": {
+    "en": "Form: new maturity criterion",
+    "fa": "فرم: معیار بلوغ جدید"
+  },
+  "payload": {
+    "id": "maturity-criterion-create",
+    "openIn": "dialog",
+    "title": {
+      "en": "New maturity criterion",
+      "fa": "معیار بلوغ جدید"
+    },
+    "submitLabel": {
+      "en": "Save",
+      "fa": "ثبت"
+    },
+    "actionKey": "maturity-criterion-create",
+    "columns": 2,
+    "fields": [
+      {
+        "name": "process",
+        "label": {
+          "en": "Process",
+          "fa": "فرآیند"
+        },
+        "kind": "text",
+        "required": true,
+        "maxLength": 100
+      },
+      {
+        "name": "subProcess",
+        "label": {
+          "en": "Sub-process",
+          "fa": "زیرفرآیند"
+        },
+        "kind": "text",
+        "maxLength": 200
+      },
+      {
+        "name": "level",
+        "label": {
+          "en": "Level (1-5)",
+          "fa": "سطح (۱ تا ۵)"
+        },
+        "kind": "number",
+        "required": true,
+        "min": 1,
+        "max": 5
+      },
+      {
+        "name": "criterion",
+        "label": {
+          "en": "Criterion",
+          "fa": "معیار"
+        },
+        "kind": "text",
+        "required": true,
+        "maxLength": 1000
+      },
+      {
+        "name": "criterionFa",
+        "label": {
+          "en": "Criterion (Persian)",
+          "fa": "معیار (فارسی)"
+        },
+        "kind": "text",
+        "maxLength": 1000
+      }
+    ]
+  }
+}

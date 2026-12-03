@@ -1,0 +1,41 @@
+{
+  "kind": "reference-data",
+  "key": "productivity-service-status",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Service states",
+    "fa": "وضعیت سرویس"
+  },
+  "description": {
+    "en": "Service states",
+    "fa": "وضعیت سرویس"
+  },
+  "payload": {
+    "list": "productivity-service-status",
+    "recordType": "productivity-option",
+    "owner": "platform",
+    "rows": [
+      {
+        "key": "SERVICE_STATUS__ACTIVE",
+        "values": {
+          "list": "service-status",
+          "code": "ACTIVE",
+          "name": "Active",
+          "nameFa": "فعال",
+          "displayOrder": 10
+        }
+      },
+      {
+        "key": "SERVICE_STATUS__PAUSED",
+        "values": {
+          "list": "service-status",
+          "code": "PAUSED",
+          "name": "Paused",
+          "nameFa": "متوقف",
+          "displayOrder": 20
+        }
+      }
+    ]
+  }
+}

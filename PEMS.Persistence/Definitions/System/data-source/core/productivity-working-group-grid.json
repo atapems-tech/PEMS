@@ -1,0 +1,39 @@
+{
+  "kind": "data-source",
+  "key": "productivity-working-group-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Excellence working groups",
+    "fa": "کارگروه‌های تعالی"
+  },
+  "description": {
+    "en": "Rows of Excellence working groups",
+    "fa": "ردیف‌های کارگروه‌های تعالی"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "productivity-working-group",
+      "fields": [
+        "code",
+        "name",
+        "nameFa",
+        "criterion",
+        "secretary",
+        "memberUnits",
+        "isActive"
+      ],
+      "search": [
+        "code",
+        "name",
+        "nameFa",
+        "memberUnits"
+      ],
+      "sort": [
+        "-code"
+      ]
+    }
+  }
+}

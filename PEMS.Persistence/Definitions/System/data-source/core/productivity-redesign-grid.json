@@ -1,0 +1,47 @@
+{
+  "kind": "data-source",
+  "key": "productivity-redesign-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Process redesign priority",
+    "fa": "اولویت بازطراحی فرآیندها"
+  },
+  "description": {
+    "en": "Rows of Process redesign priority",
+    "fa": "ردیف‌های اولویت بازطراحی فرآیندها"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "productivity-redesign",
+      "fields": [
+        "processName",
+        "strategy",
+        "gap",
+        "risk",
+        "waste",
+        "effort",
+        "total",
+        "decision",
+        "note",
+        "isActive"
+      ],
+      "search": [
+        "processName",
+        "note"
+      ],
+      "sort": [
+        "-processName"
+      ],
+      "lookups": [
+        {
+          "name": "decisionName",
+          "field": "decision",
+          "label": "name"
+        }
+      ]
+    }
+  }
+}

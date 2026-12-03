@@ -1,0 +1,96 @@
+{
+  "kind": "form",
+  "key": "productivity-program-step-edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Edit program step",
+    "fa": "ویرایش گام برنامه"
+  },
+  "description": {
+    "en": "Form: edit program step",
+    "fa": "فرم: ویرایش گام برنامه"
+  },
+  "payload": {
+    "id": "productivity-program-step-edit",
+    "openIn": "dialog",
+    "title": {
+      "en": "Edit program step",
+      "fa": "ویرایش گام برنامه"
+    },
+    "submitLabel": {
+      "en": "Save",
+      "fa": "ذخیره"
+    },
+    "actionKey": "productivity-program-step-edit",
+    "columns": 2,
+    "warnOnLeave": true,
+    "fields": [
+      {
+        "name": "programId",
+        "label": {
+          "en": "Program",
+          "fa": "برنامه"
+        },
+        "kind": "select",
+        "required": true,
+        "optionsFrom": "productivity-program-options"
+      },
+      {
+        "name": "kotterStep",
+        "label": {
+          "en": "Kotter step",
+          "fa": "گام کاتر"
+        },
+        "kind": "select",
+        "required": true,
+        "optionsFrom": "productivity-opt-kotter-step"
+      },
+      {
+        "name": "activity",
+        "label": {
+          "en": "Activity",
+          "fa": "فعالیت"
+        },
+        "kind": "text",
+        "required": true,
+        "maxLength": 300
+      },
+      {
+        "name": "owner",
+        "label": {
+          "en": "Owner",
+          "fa": "مسئول"
+        },
+        "kind": "text",
+        "maxLength": 256
+      },
+      {
+        "name": "dueDate",
+        "label": {
+          "en": "Time",
+          "fa": "زمان"
+        },
+        "kind": "date"
+      },
+      {
+        "name": "output",
+        "label": {
+          "en": "Output",
+          "fa": "خروجی"
+        },
+        "kind": "text",
+        "maxLength": 300
+      },
+      {
+        "name": "stepStatus",
+        "label": {
+          "en": "State",
+          "fa": "وضعیت"
+        },
+        "kind": "select",
+        "optionsFrom": "productivity-opt-step-status"
+      }
+    ]
+  }
+}

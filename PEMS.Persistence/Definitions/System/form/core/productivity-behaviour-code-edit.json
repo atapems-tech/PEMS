@@ -1,0 +1,78 @@
+{
+  "kind": "form",
+  "key": "productivity-behaviour-code-edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Edit behaviour code",
+    "fa": "ویرایش کد رفتاری"
+  },
+  "description": {
+    "en": "Form: edit behaviour code",
+    "fa": "فرم: ویرایش کد رفتاری"
+  },
+  "payload": {
+    "id": "productivity-behaviour-code-edit",
+    "openIn": "dialog",
+    "title": {
+      "en": "Edit behaviour code",
+      "fa": "ویرایش کد رفتاری"
+    },
+    "submitLabel": {
+      "en": "Save",
+      "fa": "ذخیره"
+    },
+    "actionKey": "productivity-behaviour-code-edit",
+    "columns": 2,
+    "warnOnLeave": true,
+    "fields": [
+      {
+        "name": "valueId",
+        "label": {
+          "en": "Value",
+          "fa": "ارزش"
+        },
+        "kind": "select",
+        "required": true,
+        "optionsFrom": "productivity-value-options"
+      },
+      {
+        "name": "code",
+        "label": {
+          "en": "Code",
+          "fa": "کد"
+        },
+        "kind": "text",
+        "required": true,
+        "maxLength": 10
+      },
+      {
+        "name": "statement",
+        "label": {
+          "en": "Behaviour",
+          "fa": "رفتار"
+        },
+        "kind": "text",
+        "required": true,
+        "maxLength": 500
+      },
+      {
+        "name": "statementFa",
+        "label": {
+          "en": "Behaviour (Persian)",
+          "fa": "رفتار (فارسی)"
+        },
+        "kind": "text",
+        "maxLength": 500
+      },
+      {
+        "name": "displayOrder",
+        "label": {
+          "en": "Order",
+          "fa": "ترتیب"
+        },
+        "kind": "number"
+      }
+    ]
+  }
+}

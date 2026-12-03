@@ -1,0 +1,61 @@
+{
+  "kind": "reference-data",
+  "key": "productivity-redesign-decision",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Redesign decisions",
+    "fa": "تصمیم بازطراحی"
+  },
+  "description": {
+    "en": "Redesign decisions",
+    "fa": "تصمیم بازطراحی"
+  },
+  "payload": {
+    "list": "productivity-redesign-decision",
+    "recordType": "productivity-option",
+    "owner": "platform",
+    "rows": [
+      {
+        "key": "REDESIGN_DECISION__PROJECT",
+        "values": {
+          "list": "redesign-decision",
+          "code": "PROJECT",
+          "name": "Improvement project",
+          "nameFa": "پروژه‌ی بهبود",
+          "displayOrder": 10
+        }
+      },
+      {
+        "key": "REDESIGN_DECISION__REDESIGN",
+        "values": {
+          "list": "redesign-decision",
+          "code": "REDESIGN",
+          "name": "Process redesign",
+          "nameFa": "بازطراحی فرآیند",
+          "displayOrder": 20
+        }
+      },
+      {
+        "key": "REDESIGN_DECISION__LATER",
+        "values": {
+          "list": "redesign-decision",
+          "code": "LATER",
+          "name": "Later",
+          "nameFa": "بعداً",
+          "displayOrder": 30
+        }
+      },
+      {
+        "key": "REDESIGN_DECISION__NO",
+        "values": {
+          "list": "redesign-decision",
+          "code": "NO",
+          "name": "Not needed",
+          "nameFa": "لازم نیست",
+          "displayOrder": 40
+        }
+      }
+    ]
+  }
+}

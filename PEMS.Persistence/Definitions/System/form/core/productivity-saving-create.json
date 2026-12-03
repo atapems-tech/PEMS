@@ -1,0 +1,193 @@
+{
+  "kind": "form",
+  "key": "productivity-saving-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "New saving estimate",
+    "fa": "برآورد صرفه جدید"
+  },
+  "description": {
+    "en": "Form: new saving estimate",
+    "fa": "فرم: برآورد صرفه جدید"
+  },
+  "payload": {
+    "id": "productivity-saving-create",
+    "openIn": "dialog",
+    "title": {
+      "en": "New saving estimate",
+      "fa": "برآورد صرفه جدید"
+    },
+    "submitLabel": {
+      "en": "Save",
+      "fa": "ثبت"
+    },
+    "actionKey": "productivity-saving-create",
+    "columns": 2,
+    "fields": [
+      {
+        "name": "sourceKind",
+        "label": {
+          "en": "Source",
+          "fa": "منبع"
+        },
+        "kind": "select",
+        "required": true,
+        "optionsFrom": "productivity-opt-saving-source"
+      },
+      {
+        "name": "projectId",
+        "label": {
+          "en": "Project",
+          "fa": "پروژه"
+        },
+        "kind": "select",
+        "optionsFrom": "productivity-project-options"
+      },
+      {
+        "name": "sourceRef",
+        "label": {
+          "en": "Suggestion reference",
+          "fa": "ارجاع پیشنهاد"
+        },
+        "kind": "text",
+        "maxLength": 60
+      },
+      {
+        "name": "baselineSource",
+        "label": {
+          "en": "Baseline source",
+          "fa": "منبع مبنا"
+        },
+        "kind": "text",
+        "maxLength": 300
+      },
+      {
+        "name": "baselinePeriod",
+        "label": {
+          "en": "Baseline period",
+          "fa": "دوره‌ی مبنا"
+        },
+        "kind": "text",
+        "maxLength": 60
+      },
+      {
+        "name": "unitCostBefore",
+        "label": {
+          "en": "A: unit cost before",
+          "fa": "A: هزینه‌ی واحد پیش از اجرا"
+        },
+        "kind": "number"
+      },
+      {
+        "name": "unitCostAfter",
+        "label": {
+          "en": "B: unit cost after",
+          "fa": "B: هزینه‌ی واحد پس از اجرا"
+        },
+        "kind": "number"
+      },
+      {
+        "name": "yearlyVolume",
+        "label": {
+          "en": "Q: yearly volume",
+          "fa": "Q: حجم سالانه"
+        },
+        "kind": "number"
+      },
+      {
+        "name": "addedBenefit",
+        "label": {
+          "en": "R: added yearly benefit",
+          "fa": "R: منفعت افزوده‌ی سالانه"
+        },
+        "kind": "number"
+      },
+      {
+        "name": "addedCost",
+        "label": {
+          "en": "C: added yearly running cost",
+          "fa": "C: هزینه‌ی جاری افزوده‌ی سالانه"
+        },
+        "kind": "number"
+      },
+      {
+        "name": "oneOffCost",
+        "label": {
+          "en": "I: one-off cost",
+          "fa": "I: هزینه‌ی یک‌باره"
+        },
+        "kind": "number"
+      },
+      {
+        "name": "confidence",
+        "label": {
+          "en": "Confidence",
+          "fa": "اطمینان"
+        },
+        "kind": "select",
+        "required": true,
+        "options": [
+          {
+            "value": "CONFIRMED",
+            "label": {
+              "en": "Confirmed by finance",
+              "fa": "تأییدشده‌ی مالی"
+            }
+          },
+          {
+            "value": "EXPERT",
+            "label": {
+              "en": "Expert estimate",
+              "fa": "برآورد کارشناسی"
+            }
+          },
+          {
+            "value": "ASSUMED",
+            "label": {
+              "en": "Assumption",
+              "fa": "فرضی"
+            }
+          }
+        ]
+      },
+      {
+        "name": "horizonYears",
+        "label": {
+          "en": "Horizon years (max 3)",
+          "fa": "سال‌های افق (حداکثر ۳)"
+        },
+        "kind": "number",
+        "min": 1,
+        "max": 3
+      },
+      {
+        "name": "savingType",
+        "label": {
+          "en": "Saving type",
+          "fa": "نوع صرفه"
+        },
+        "kind": "select",
+        "required": true,
+        "optionsFrom": "productivity-opt-saving-type"
+      },
+      {
+        "name": "nonFinancial",
+        "label": {
+          "en": "Non-financial effect",
+          "fa": "اثر غیرمالی"
+        },
+        "kind": "textarea",
+        "span": 2
+      },
+      {
+        "name": "evidence",
+        "label": {
+          "en": "Evidence",
+          "fa": "شاهد"
+        },
+        "kind": "file"
+      }
+    ]
+  }
+}

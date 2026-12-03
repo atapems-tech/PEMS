@@ -1,0 +1,59 @@
+{
+  "kind": "action",
+  "key": "maturity-assessment-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "New maturity assessment",
+    "fa": "ارزیابی بلوغ جدید"
+  },
+  "description": {
+    "en": "Creates a maturity assessment.",
+    "fa": "ثبت ارزیابی بلوغ."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "action.steps",
+    "parameters": {
+      "steps": [
+        {
+          "handler": "record.create",
+          "as": "rec",
+          "parameters": {
+            "recordType": "maturity-assessment",
+            "map": {
+              "process": "process",
+              "period": "period",
+              "assessDate": "assessDate",
+              "assessor": "assessor",
+              "approver": "approver",
+              "overallLevel": "overallLevel"
+            },
+            "required": [
+              "process",
+              "period"
+            ],
+            "defaults": {
+              "assessor": "$user"
+            }
+          }
+        },
+        {
+          "handler": "workflow.start",
+          "values": {
+            "recordId": "step:rec.id"
+          },
+          "parameters": {
+            "workflow": "maturity-assessment",
+            "recordType": "maturity-assessment"
+          }
+        }
+      ]
+    },
+    "success": {
+      "en": "Maturity assessment saved.",
+      "fa": "ارزیابی بلوغ ثبت شد."
+    },
+    "redirect": "/p/maturity-assessments"
+  }
+}

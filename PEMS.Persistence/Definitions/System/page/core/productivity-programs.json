@@ -1,0 +1,150 @@
+{
+  "kind": "page",
+  "key": "productivity-programs",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Transformation programs",
+    "fa": "برنامه‌های تحول"
+  },
+  "description": {
+    "en": "List of transformation programs (page definition)",
+    "fa": "فهرست برنامه‌های تحول (تعریف صفحه)"
+  },
+  "payload": {
+    "layout": "list-page",
+    "route": "productivity-programs",
+    "template": "entity-list",
+    "args": {
+      "id": "productivity-programs",
+      "url": "/d/productivity-program-grid",
+      "idField": "id",
+      "viewsKey": "productivity-programs",
+      "columns": [
+        {
+          "key": "code",
+          "header": {
+            "en": "Number",
+            "fa": "شماره"
+          },
+          "width": 180
+        },
+        {
+          "key": "programTitle",
+          "header": {
+            "en": "Title",
+            "fa": "عنوان"
+          },
+          "width": 180
+        },
+        {
+          "key": "owner",
+          "header": {
+            "en": "Program owner",
+            "fa": "مالک برنامه"
+          },
+          "width": 180
+        },
+        {
+          "key": "programTypeName",
+          "header": {
+            "en": "Type",
+            "fa": "نوع"
+          },
+          "width": 180
+        },
+        {
+          "key": "fromDate",
+          "header": {
+            "en": "From",
+            "fa": "از"
+          },
+          "width": 120
+        },
+        {
+          "key": "toDate",
+          "header": {
+            "en": "To",
+            "fa": "تا"
+          },
+          "width": 120
+        },
+        {
+          "key": "progress",
+          "header": {
+            "en": "Progress (%)",
+            "fa": "پیشرفت (٪)"
+          },
+          "width": 120,
+          "type": "number"
+        },
+        {
+          "key": "status",
+          "header": {
+            "en": "Status",
+            "fa": "وضعیت"
+          },
+          "width": 180
+        },
+        {
+          "key": "isActive",
+          "header": {
+            "en": "Active",
+            "fa": "فعال"
+          },
+          "width": 90,
+          "type": "bool"
+        },
+        {
+          "key": "_actions",
+          "header": {
+            "en": "Actions",
+            "fa": "عملیات"
+          },
+          "type": "actions",
+          "width": 260,
+          "sortable": false,
+          "filterable": false,
+          "actions": [
+            {
+              "key": "open",
+              "label": {
+                "en": "Open",
+                "fa": "باز کردن"
+              },
+              "url": "/p/productivity-program-details?id={id}",
+              "method": "get"
+            },
+            {
+              "key": "edit",
+              "label": {
+                "en": "Edit",
+                "fa": "ویرایش"
+              },
+              "url": "/f/productivity-program-edit/{id}",
+              "method": "get"
+            },
+            {
+              "key": "toggle",
+              "label": {
+                "en": "Activate / deactivate",
+                "fa": "فعال / غیرفعال"
+              },
+              "url": "/a/productivity-program-toggle",
+              "method": "post",
+              "confirm": {
+                "en": "Change the status?",
+                "fa": "وضعیت تغییر کند؟"
+              }
+            }
+          ]
+        }
+      ],
+      "newUrl": "/f/productivity-program-create",
+      "newLabel": {
+        "en": "New transformation program",
+        "fa": "برنامه‌ی تحول جدید"
+      }
+    }
+  }
+}

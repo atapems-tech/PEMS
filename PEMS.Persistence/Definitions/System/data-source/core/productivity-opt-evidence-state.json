@@ -1,0 +1,25 @@
+{
+  "kind": "data-source",
+  "key": "productivity-opt-evidence-state",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Evidence states",
+    "fa": "وضعیت شاهد"
+  },
+  "description": {
+    "en": "Options: Evidence states",
+    "fa": "گزینه‌ها: وضعیت شاهد"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record-options",
+    "parameters": {
+      "recordType": "productivity-option",
+      "label": "name",
+      "where": {
+        "list": "evidence-state"
+      }
+    }
+  }
+}

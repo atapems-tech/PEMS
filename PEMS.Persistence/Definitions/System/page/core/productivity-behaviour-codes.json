@@ -1,0 +1,109 @@
+{
+  "kind": "page",
+  "key": "productivity-behaviour-codes",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Behaviour codes",
+    "fa": "کدهای رفتاری"
+  },
+  "description": {
+    "en": "List of behaviour codes (page definition)",
+    "fa": "فهرست کدهای رفتاری (تعریف صفحه)"
+  },
+  "payload": {
+    "layout": "list-page",
+    "route": "productivity-behaviour-codes",
+    "template": "entity-list",
+    "args": {
+      "id": "productivity-behaviour-codes",
+      "url": "/d/productivity-behaviour-code-grid",
+      "idField": "id",
+      "viewsKey": "productivity-behaviour-codes",
+      "columns": [
+        {
+          "key": "valueIdName",
+          "header": {
+            "en": "Value",
+            "fa": "ارزش"
+          },
+          "width": 180
+        },
+        {
+          "key": "code",
+          "header": {
+            "en": "Code",
+            "fa": "کد"
+          },
+          "width": 180
+        },
+        {
+          "key": "statement",
+          "header": {
+            "en": "Behaviour",
+            "fa": "رفتار"
+          },
+          "width": 180
+        },
+        {
+          "key": "displayOrder",
+          "header": {
+            "en": "Order",
+            "fa": "ترتیب"
+          },
+          "width": 120,
+          "type": "number"
+        },
+        {
+          "key": "isActive",
+          "header": {
+            "en": "Active",
+            "fa": "فعال"
+          },
+          "width": 90,
+          "type": "bool"
+        },
+        {
+          "key": "_actions",
+          "header": {
+            "en": "Actions",
+            "fa": "عملیات"
+          },
+          "type": "actions",
+          "width": 260,
+          "sortable": false,
+          "filterable": false,
+          "actions": [
+            {
+              "key": "edit",
+              "label": {
+                "en": "Edit",
+                "fa": "ویرایش"
+              },
+              "url": "/f/productivity-behaviour-code-edit/{id}",
+              "method": "get"
+            },
+            {
+              "key": "toggle",
+              "label": {
+                "en": "Activate / deactivate",
+                "fa": "فعال / غیرفعال"
+              },
+              "url": "/a/productivity-behaviour-code-toggle",
+              "method": "post",
+              "confirm": {
+                "en": "Change the status?",
+                "fa": "وضعیت تغییر کند؟"
+              }
+            }
+          ]
+        }
+      ],
+      "newUrl": "/f/productivity-behaviour-code-create",
+      "newLabel": {
+        "en": "New behaviour code",
+        "fa": "کد رفتاری جدید"
+      }
+    }
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "kind": "reference-data",
+  "key": "productivity-ofi-route",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Opportunity routes",
+    "fa": "مسیر فرصت بهبود"
+  },
+  "description": {
+    "en": "Opportunity routes",
+    "fa": "مسیر فرصت بهبود"
+  },
+  "payload": {
+    "list": "productivity-ofi-route",
+    "recordType": "productivity-option",
+    "owner": "platform",
+    "rows": [
+      {
+        "key": "OFI_ROUTE__PLAN_ACTION",
+        "values": {
+          "list": "ofi-route",
+          "code": "PLAN_ACTION",
+          "name": "Excellence-plan action",
+          "nameFa": "اقدام برنامه‌ی تعالی",
+          "displayOrder": 10
+        }
+      },
+      {
+        "key": "OFI_ROUTE__PROJECT",
+        "values": {
+          "list": "ofi-route",
+          "code": "PROJECT",
+          "name": "Improvement project",
+          "nameFa": "پروژه‌ی بهبود",
+          "displayOrder": 20
+        }
+      },
+      {
+        "key": "OFI_ROUTE__CHANGE",
+        "values": {
+          "list": "ofi-route",
+          "code": "CHANGE",
+          "name": "Change need",
+          "nameFa": "نیاز به تغییر",
+          "displayOrder": 30
+        }
+      },
+      {
+        "key": "OFI_ROUTE__PROGRAM",
+        "values": {
+          "list": "ofi-route",
+          "code": "PROGRAM",
+          "name": "Transformation program",
+          "nameFa": "برنامه‌ی تحول",
+          "displayOrder": 40
+        }
+      }
+    ]
+  }
+}

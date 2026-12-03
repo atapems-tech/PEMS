@@ -1,0 +1,22 @@
+{
+  "kind": "data-source",
+  "key": "productivity-input-options",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Improvement inputs",
+    "fa": "ورودی‌های بهبود"
+  },
+  "description": {
+    "en": "Options: Improvement inputs",
+    "fa": "گزینه‌ها: ورودی‌های بهبود"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record-options",
+    "parameters": {
+      "recordType": "productivity-input",
+      "label": "description"
+    }
+  }
+}

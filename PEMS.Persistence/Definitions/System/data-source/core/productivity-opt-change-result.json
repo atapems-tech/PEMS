@@ -1,0 +1,25 @@
+{
+  "kind": "data-source",
+  "key": "productivity-opt-change-result",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Change-need results",
+    "fa": "نتیجه‌ی نیاز به تغییر"
+  },
+  "description": {
+    "en": "Options: Change-need results",
+    "fa": "گزینه‌ها: نتیجه‌ی نیاز به تغییر"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record-options",
+    "parameters": {
+      "recordType": "productivity-option",
+      "label": "name",
+      "where": {
+        "list": "change-result"
+      }
+    }
+  }
+}

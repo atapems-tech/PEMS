@@ -1,0 +1,52 @@
+{
+  "kind": "data-source",
+  "key": "productivity-readiness-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Readiness assessments",
+    "fa": "ارزیابی‌های آمادگی"
+  },
+  "description": {
+    "en": "Rows of Readiness assessments",
+    "fa": "ردیف‌های ارزیابی‌های آمادگی"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "productivity-readiness",
+      "fields": [
+        "code",
+        "programId",
+        "assessDate",
+        "affectedUnits",
+        "people",
+        "assessor",
+        "awareness",
+        "desire",
+        "knowledge",
+        "ability",
+        "reinforcement",
+        "evidence",
+        "mainGap",
+        "isActive"
+      ],
+      "search": [
+        "code",
+        "affectedUnits",
+        "evidence"
+      ],
+      "sort": [
+        "-code"
+      ],
+      "lookups": [
+        {
+          "name": "programIdName",
+          "field": "programId",
+          "label": "code"
+        }
+      ]
+    }
+  }
+}

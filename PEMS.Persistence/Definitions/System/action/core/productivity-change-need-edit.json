@@ -1,0 +1,41 @@
+{
+  "kind": "action",
+  "key": "productivity-change-need-edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Edit change need",
+    "fa": "ویرایش نیاز به تغییر"
+  },
+  "description": {
+    "en": "Saves a change need.",
+    "fa": "ذخیره‌ی نیاز به تغییر."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.update",
+    "parameters": {
+      "recordType": "productivity-change-need",
+      "map": {
+        "sourceType": "sourceType",
+        "projectId": "projectId",
+        "sourceRef": "sourceRef",
+        "description": "description",
+        "recordedDate": "recordedDate",
+        "referralDate": "referralDate",
+        "referralNo": "referralNo",
+        "result": "result",
+        "resultDate": "resultDate"
+      },
+      "required": [
+        "sourceType",
+        "description"
+      ]
+    },
+    "success": {
+      "en": "Change need saved.",
+      "fa": "نیاز به تغییر ثبت شد."
+    },
+    "redirect": "/p/productivity-change-needs"
+  }
+}

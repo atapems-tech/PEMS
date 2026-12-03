@@ -1,0 +1,25 @@
+{
+  "kind": "data-source",
+  "key": "indicators-opt-source",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Indicator sources",
+    "fa": "منبع شاخص"
+  },
+  "description": {
+    "en": "Options: Indicator sources",
+    "fa": "گزینه‌ها: منبع شاخص"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record-options",
+    "parameters": {
+      "recordType": "indicators-option",
+      "label": "name",
+      "where": {
+        "list": "source"
+      }
+    }
+  }
+}

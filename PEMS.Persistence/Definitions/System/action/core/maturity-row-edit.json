@@ -1,0 +1,39 @@
+{
+  "kind": "action",
+  "key": "maturity-row-edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Edit maturity row",
+    "fa": "ویرایش سطر ارزیابی بلوغ"
+  },
+  "description": {
+    "en": "Saves a maturity row.",
+    "fa": "ذخیره‌ی سطر ارزیابی بلوغ."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.update",
+    "parameters": {
+      "recordType": "maturity-row",
+      "map": {
+        "assessmentId": "assessmentId",
+        "subProcess": "subProcess",
+        "currentLevel": "currentLevel",
+        "evidence": "evidence",
+        "targetLevel": "targetLevel",
+        "action": "action"
+      },
+      "required": [
+        "assessmentId",
+        "subProcess",
+        "currentLevel"
+      ]
+    },
+    "success": {
+      "en": "Maturity row saved.",
+      "fa": "سطر ارزیابی بلوغ ثبت شد."
+    },
+    "redirect": "/p/maturity-rows"
+  }
+}

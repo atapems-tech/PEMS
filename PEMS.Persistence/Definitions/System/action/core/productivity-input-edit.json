@@ -1,0 +1,48 @@
+{
+  "kind": "action",
+  "key": "productivity-input-edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Edit improvement input",
+    "fa": "ویرایش ورودی بهبود"
+  },
+  "description": {
+    "en": "Saves a improvement input.",
+    "fa": "ذخیره‌ی ورودی بهبود."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.update",
+    "parameters": {
+      "recordType": "productivity-input",
+      "map": {
+        "inputDate": "inputDate",
+        "source": "source",
+        "unit": "unit",
+        "description": "description",
+        "decision": "decision",
+        "reason": "reason",
+        "projectId": "projectId"
+      },
+      "required": [
+        "source",
+        "description"
+      ],
+      "deny": [
+        {
+          "when": "(values.decision == 'REFERRED' or values.decision == 'REJECTED') and (values.reason == null or values.reason == '')",
+          "message": {
+            "en": "Give the reason of a referral or a rejection.",
+            "fa": "دلیل ارجاع یا رد را بنویسید."
+          }
+        }
+      ]
+    },
+    "success": {
+      "en": "Improvement input saved.",
+      "fa": "ورودی بهبود ثبت شد."
+    },
+    "redirect": "/p/productivity-inputs"
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "kind": "data-source",
+  "key": "productivity-program-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Transformation programs",
+    "fa": "برنامه‌های تحول"
+  },
+  "description": {
+    "en": "Rows of Transformation programs",
+    "fa": "ردیف‌های برنامه‌های تحول"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "productivity-program",
+      "fields": [
+        "code",
+        "programTitle",
+        "owner",
+        "members",
+        "programType",
+        "fromDate",
+        "toDate",
+        "needGoal",
+        "risks",
+        "progress",
+        "status",
+        "isActive"
+      ],
+      "search": [
+        "code",
+        "programTitle",
+        "members",
+        "needGoal"
+      ],
+      "sort": [
+        "-code"
+      ],
+      "lookups": [
+        {
+          "name": "programTypeName",
+          "field": "programType",
+          "label": "name"
+        }
+      ]
+    }
+  }
+}

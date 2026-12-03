@@ -1,0 +1,138 @@
+{
+  "kind": "record-type",
+  "key": "indicators-indicator",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Indicator",
+    "fa": "شاخص"
+  },
+  "description": {
+    "en": "One indicator with the common columns every process uses, so a dashboard reads every process the same way.",
+    "fa": "یک شاخص با ستون‌های مشترکی که همه‌ی فرآیندها به‌کار می‌برند تا داشبورد همه را یکسان بخواند."
+  },
+  "payload": {
+    "titleField": "name",
+    "fields": [
+      {
+        "name": "code",
+        "type": "text",
+        "title": {
+          "en": "Code",
+          "fa": "کد"
+        },
+        "maxLength": 30,
+        "required": true,
+        "unique": true
+      },
+      {
+        "name": "process",
+        "type": "text",
+        "title": {
+          "en": "Process",
+          "fa": "فرآیند"
+        },
+        "maxLength": 100,
+        "required": true
+      },
+      {
+        "name": "name",
+        "type": "text",
+        "title": {
+          "en": "Indicator",
+          "fa": "شاخص"
+        },
+        "maxLength": 300,
+        "required": true
+      },
+      {
+        "name": "nameFa",
+        "type": "text",
+        "title": {
+          "en": "Indicator (Persian)",
+          "fa": "شاخص (فارسی)"
+        },
+        "maxLength": 300
+      },
+      {
+        "name": "formula",
+        "type": "text",
+        "title": {
+          "en": "Formula",
+          "fa": "فرمول"
+        },
+        "multiline": true
+      },
+      {
+        "name": "uom",
+        "type": "text",
+        "title": {
+          "en": "Unit",
+          "fa": "واحد"
+        },
+        "maxLength": 50
+      },
+      {
+        "name": "direction",
+        "type": "lookup",
+        "title": {
+          "en": "Direction",
+          "fa": "جهت مطلوب"
+        },
+        "target": "indicators-option"
+      },
+      {
+        "name": "owner",
+        "type": "user",
+        "title": {
+          "en": "Owner",
+          "fa": "مالک"
+        }
+      },
+      {
+        "name": "period",
+        "type": "lookup",
+        "title": {
+          "en": "Period",
+          "fa": "دوره"
+        },
+        "target": "indicators-option",
+        "required": true
+      },
+      {
+        "name": "target",
+        "type": "decimal",
+        "title": {
+          "en": "Target",
+          "fa": "هدف"
+        },
+        "precision": 18,
+        "scale": 4
+      },
+      {
+        "name": "source",
+        "type": "lookup",
+        "title": {
+          "en": "Source",
+          "fa": "منبع"
+        },
+        "target": "indicators-option"
+      },
+      {
+        "name": "approval",
+        "type": "lookup",
+        "title": {
+          "en": "Approval",
+          "fa": "تصویب"
+        },
+        "target": "indicators-option"
+      }
+    ],
+    "permissions": {
+      "read": "Indicators.View",
+      "create": "Indicators.Edit",
+      "edit": "Indicators.Edit",
+      "delete": "Indicators.Approve"
+    }
+  }
+}

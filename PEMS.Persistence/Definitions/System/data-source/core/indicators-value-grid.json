@@ -1,0 +1,43 @@
+{
+  "kind": "data-source",
+  "key": "indicators-value-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Indicator values",
+    "fa": "مقادیر شاخص"
+  },
+  "description": {
+    "en": "Rows of Indicator values",
+    "fa": "ردیف‌های مقادیر شاخص"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "indicators-value",
+      "fields": [
+        "indicatorId",
+        "period",
+        "value",
+        "enteredBy",
+        "note",
+        "isActive"
+      ],
+      "search": [
+        "period",
+        "note"
+      ],
+      "sort": [
+        "-indicatorId"
+      ],
+      "lookups": [
+        {
+          "name": "indicatorIdName",
+          "field": "indicatorId",
+          "label": "code"
+        }
+      ]
+    }
+  }
+}

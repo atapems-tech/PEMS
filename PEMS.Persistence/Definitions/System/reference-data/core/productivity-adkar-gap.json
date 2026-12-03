@@ -1,0 +1,81 @@
+{
+  "kind": "reference-data",
+  "key": "productivity-adkar-gap",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "ADKAR main gap",
+    "fa": "شکاف اصلی ADKAR"
+  },
+  "description": {
+    "en": "ADKAR main gap",
+    "fa": "شکاف اصلی ADKAR"
+  },
+  "payload": {
+    "list": "productivity-adkar-gap",
+    "recordType": "productivity-option",
+    "owner": "platform",
+    "rows": [
+      {
+        "key": "ADKAR_GAP__AWARENESS",
+        "values": {
+          "list": "adkar-gap",
+          "code": "AWARENESS",
+          "name": "Awareness",
+          "nameFa": "آگاهی",
+          "displayOrder": 10
+        }
+      },
+      {
+        "key": "ADKAR_GAP__DESIRE",
+        "values": {
+          "list": "adkar-gap",
+          "code": "DESIRE",
+          "name": "Desire",
+          "nameFa": "میل",
+          "displayOrder": 20
+        }
+      },
+      {
+        "key": "ADKAR_GAP__KNOWLEDGE",
+        "values": {
+          "list": "adkar-gap",
+          "code": "KNOWLEDGE",
+          "name": "Knowledge",
+          "nameFa": "دانش",
+          "displayOrder": 30
+        }
+      },
+      {
+        "key": "ADKAR_GAP__ABILITY",
+        "values": {
+          "list": "adkar-gap",
+          "code": "ABILITY",
+          "name": "Ability",
+          "nameFa": "توانایی",
+          "displayOrder": 40
+        }
+      },
+      {
+        "key": "ADKAR_GAP__REINFORCEMENT",
+        "values": {
+          "list": "adkar-gap",
+          "code": "REINFORCEMENT",
+          "name": "Reinforcement",
+          "nameFa": "تقویت",
+          "displayOrder": 50
+        }
+      },
+      {
+        "key": "ADKAR_GAP__NONE",
+        "values": {
+          "list": "adkar-gap",
+          "code": "NONE",
+          "name": "No gap",
+          "nameFa": "بدون شکاف",
+          "displayOrder": 60
+        }
+      }
+    ]
+  }
+}

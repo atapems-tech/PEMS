@@ -1,0 +1,468 @@
+{
+  "kind": "page",
+  "key": "productivity-project-details",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Improvement project",
+    "fa": "پروژه‌ی بهبود"
+  },
+  "description": {
+    "en": "Details of a improvement project (page definition)",
+    "fa": "جزئیات پروژه‌ی بهبود (تعریف صفحه)"
+  },
+  "payload": {
+    "layout": "detail-page",
+    "route": "productivity-project-details",
+    "regions": {
+      "content": [
+        {
+          "id": "record",
+          "component": "record-view",
+          "options": {
+            "id": "productivity-project-record",
+            "fields": [
+              {
+                "key": "code",
+                "label": {
+                  "en": "Number",
+                  "fa": "شماره"
+                }
+              },
+              {
+                "key": "projectTitle",
+                "label": {
+                  "en": "Title",
+                  "fa": "عنوان"
+                }
+              },
+              {
+                "key": "unit",
+                "label": {
+                  "en": "Unit",
+                  "fa": "واحد"
+                }
+              },
+              {
+                "key": "leader",
+                "label": {
+                  "en": "Project leader",
+                  "fa": "رهبر پروژه"
+                }
+              },
+              {
+                "key": "inputIdName",
+                "label": {
+                  "en": "Source input",
+                  "fa": "ورودی منبع"
+                }
+              },
+              {
+                "key": "approach",
+                "label": {
+                  "en": "Approach",
+                  "fa": "رویکرد"
+                }
+              },
+              {
+                "key": "stageIdName",
+                "label": {
+                  "en": "Current stage",
+                  "fa": "مرحله‌ی جاری"
+                }
+              },
+              {
+                "key": "problem",
+                "label": {
+                  "en": "Problem and goal",
+                  "fa": "مسئله و هدف"
+                }
+              },
+              {
+                "key": "scope",
+                "label": {
+                  "en": "Scope",
+                  "fa": "دامنه"
+                }
+              },
+              {
+                "key": "indicatorName",
+                "label": {
+                  "en": "Target indicator",
+                  "fa": "شاخص هدف"
+                }
+              },
+              {
+                "key": "uom",
+                "label": {
+                  "en": "Unit of measure",
+                  "fa": "واحد اندازه"
+                }
+              },
+              {
+                "key": "baseline",
+                "label": {
+                  "en": "Baseline",
+                  "fa": "مقدار مبنا"
+                }
+              },
+              {
+                "key": "target",
+                "label": {
+                  "en": "Target",
+                  "fa": "مقدار هدف"
+                }
+              },
+              {
+                "key": "targetDate",
+                "label": {
+                  "en": "Target date",
+                  "fa": "تاریخ هدف"
+                }
+              },
+              {
+                "key": "actual",
+                "label": {
+                  "en": "Actual",
+                  "fa": "مقدار واقعی"
+                }
+              },
+              {
+                "key": "attainment",
+                "label": {
+                  "en": "Target attainment (%)",
+                  "fa": "تحقق هدف (٪)"
+                }
+              },
+              {
+                "key": "success",
+                "label": {
+                  "en": "Target reached (80 % or more)",
+                  "fa": "هدف محقق شد (۸۰٪ یا بیشتر)"
+                }
+              },
+              {
+                "key": "risks",
+                "label": {
+                  "en": "Risks",
+                  "fa": "ریسک‌ها"
+                }
+              },
+              {
+                "key": "actualEnd",
+                "label": {
+                  "en": "Actual end",
+                  "fa": "تاریخ پایان واقعی"
+                }
+              },
+              {
+                "key": "changeNeeded",
+                "label": {
+                  "en": "Organizational change needed",
+                  "fa": "نیاز به تغییر سازمانی"
+                }
+              },
+              {
+                "key": "lessons",
+                "label": {
+                  "en": "Lessons learned",
+                  "fa": "درس‌آموخته‌ها"
+                }
+              },
+              {
+                "key": "status",
+                "label": {
+                  "en": "Status",
+                  "fa": "وضعیت"
+                }
+              }
+            ]
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/productivity-project-grid",
+              "idField": "id",
+              "id": "{{params.id}}"
+            }
+          }
+        },
+        {
+          "id": "actions",
+          "component": "content-blocks",
+          "options": {
+            "id": "actions",
+            "blocks": [
+              {
+                "type": "link",
+                "href": "/f/productivity-project-edit/{{params.id}}",
+                "text": {
+                  "en": "Edit",
+                  "fa": "ویرایش"
+                }
+              },
+              {
+                "type": "link",
+                "href": "/p/productivity-projects",
+                "text": {
+                  "en": "Back to the list",
+                  "fa": "بازگشت به فهرست"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "productivity-project-member",
+          "component": "def:related-table",
+          "options": {
+            "id": "productivity-project-member",
+            "title": {
+              "en": "Team",
+              "fa": "تیم"
+            },
+            "url": "/d/productivity-project-member-grid?f.projectId={{params.id|url}}",
+            "idField": "id",
+            "columns": [
+              {
+                "key": "member",
+                "header": {
+                  "en": "Member",
+                  "fa": "عضو"
+                },
+                "width": 160
+              },
+              {
+                "key": "role",
+                "header": {
+                  "en": "Role",
+                  "fa": "نقش"
+                },
+                "width": 160
+              },
+              {
+                "key": "unit",
+                "header": {
+                  "en": "Unit",
+                  "fa": "واحد"
+                },
+                "width": 160
+              },
+              {
+                "key": "toolName",
+                "header": {
+                  "en": "Tool or stage responsible",
+                  "fa": "ابزار یا مرحله‌ی مسئول"
+                },
+                "width": 160
+              }
+            ]
+          }
+        },
+        {
+          "id": "productivity-project-step",
+          "component": "def:related-table",
+          "options": {
+            "id": "productivity-project-step",
+            "title": {
+              "en": "Stages and schedule",
+              "fa": "مراحل و زمان‌بندی"
+            },
+            "url": "/d/productivity-project-step-grid?f.projectId={{params.id|url}}",
+            "idField": "id",
+            "columns": [
+              {
+                "key": "activity",
+                "header": {
+                  "en": "Stage or activity",
+                  "fa": "مرحله یا فعالیت"
+                },
+                "width": 160
+              },
+              {
+                "key": "owner",
+                "header": {
+                  "en": "Owner",
+                  "fa": "مسئول"
+                },
+                "width": 160
+              },
+              {
+                "key": "startDate",
+                "header": {
+                  "en": "Start",
+                  "fa": "شروع"
+                },
+                "width": 160
+              },
+              {
+                "key": "endDate",
+                "header": {
+                  "en": "End",
+                  "fa": "پایان"
+                },
+                "width": 160
+              },
+              {
+                "key": "stepStatusName",
+                "header": {
+                  "en": "State",
+                  "fa": "وضعیت"
+                },
+                "width": 160
+              }
+            ]
+          }
+        },
+        {
+          "id": "productivity-standardization",
+          "component": "def:related-table",
+          "options": {
+            "id": "productivity-standardization",
+            "title": {
+              "en": "Standardization",
+              "fa": "استانداردسازی"
+            },
+            "url": "/d/productivity-standardization-grid?f.projectId={{params.id|url}}",
+            "idField": "id",
+            "columns": [
+              {
+                "key": "action",
+                "header": {
+                  "en": "Action",
+                  "fa": "اقدام"
+                },
+                "width": 160
+              },
+              {
+                "key": "owner",
+                "header": {
+                  "en": "Owner",
+                  "fa": "مسئول"
+                },
+                "width": 160
+              },
+              {
+                "key": "dueDate",
+                "header": {
+                  "en": "Due date",
+                  "fa": "مهلت"
+                },
+                "width": 160
+              },
+              {
+                "key": "stepStatusName",
+                "header": {
+                  "en": "State",
+                  "fa": "وضعیت"
+                },
+                "width": 160
+              }
+            ]
+          }
+        },
+        {
+          "id": "productivity-saving",
+          "component": "def:related-table",
+          "options": {
+            "id": "productivity-saving",
+            "title": {
+              "en": "Saving estimates",
+              "fa": "برآوردهای صرفه"
+            },
+            "url": "/d/productivity-saving-grid?f.projectId={{params.id|url}}",
+            "idField": "id",
+            "columns": [
+              {
+                "key": "code",
+                "header": {
+                  "en": "Number",
+                  "fa": "شماره"
+                },
+                "width": 160
+              },
+              {
+                "key": "adjusted",
+                "header": {
+                  "en": "Adjusted net saving",
+                  "fa": "صرفه‌ی خالص تعدیل‌شده"
+                },
+                "width": 160
+              },
+              {
+                "key": "financeResultName",
+                "header": {
+                  "en": "Finance result",
+                  "fa": "نتیجه‌ی مالی"
+                },
+                "width": 160
+              },
+              {
+                "key": "confirmedAmount",
+                "header": {
+                  "en": "Confirmed amount",
+                  "fa": "مبلغ تأییدشده"
+                },
+                "width": 160
+              },
+              {
+                "key": "status",
+                "header": {
+                  "en": "Status",
+                  "fa": "وضعیت"
+                },
+                "width": 160
+              }
+            ]
+          }
+        },
+        {
+          "id": "productivity-change-need",
+          "component": "def:related-table",
+          "options": {
+            "id": "productivity-change-need",
+            "title": {
+              "en": "Change needs",
+              "fa": "نیازهای تغییر"
+            },
+            "url": "/d/productivity-change-need-grid?f.projectId={{params.id|url}}",
+            "idField": "id",
+            "columns": [
+              {
+                "key": "code",
+                "header": {
+                  "en": "Number",
+                  "fa": "شماره"
+                },
+                "width": 160
+              },
+              {
+                "key": "description",
+                "header": {
+                  "en": "Description",
+                  "fa": "شرح"
+                },
+                "width": 160
+              },
+              {
+                "key": "resultName",
+                "header": {
+                  "en": "Result",
+                  "fa": "نتیجه"
+                },
+                "width": 160
+              },
+              {
+                "key": "status",
+                "header": {
+                  "en": "Status",
+                  "fa": "وضعیت"
+                },
+                "width": 160
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

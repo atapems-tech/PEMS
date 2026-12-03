@@ -1,0 +1,84 @@
+{
+  "kind": "record-type",
+  "key": "maturity-row",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Maturity row",
+    "fa": "سطر ارزیابی بلوغ"
+  },
+  "description": {
+    "en": "Current and target level of one sub-process.",
+    "fa": "سطح فعلی و هدف یک زیرفرآیند."
+  },
+  "payload": {
+    "titleField": "subProcess",
+    "fields": [
+      {
+        "name": "assessmentId",
+        "type": "lookup",
+        "title": {
+          "en": "Assessment",
+          "fa": "ارزیابی"
+        },
+        "required": true,
+        "target": "maturity-assessment"
+      },
+      {
+        "name": "subProcess",
+        "type": "text",
+        "title": {
+          "en": "Sub-process",
+          "fa": "زیرفرآیند"
+        },
+        "maxLength": 200,
+        "required": true
+      },
+      {
+        "name": "currentLevel",
+        "type": "number",
+        "title": {
+          "en": "Current level",
+          "fa": "سطح فعلی"
+        },
+        "required": true,
+        "min": 1,
+        "max": 5
+      },
+      {
+        "name": "evidence",
+        "type": "text",
+        "title": {
+          "en": "Evidence (document, record, indicator)",
+          "fa": "شواهد (سند، سابقه، شاخص)"
+        },
+        "multiline": true
+      },
+      {
+        "name": "targetLevel",
+        "type": "number",
+        "title": {
+          "en": "Target level",
+          "fa": "سطح هدف"
+        },
+        "min": 1,
+        "max": 5
+      },
+      {
+        "name": "action",
+        "type": "text",
+        "title": {
+          "en": "Action to rise",
+          "fa": "اقدام ارتقا"
+        },
+        "multiline": true
+      }
+    ],
+    "permissions": {
+      "read": "Maturity.View",
+      "create": "Maturity.Edit",
+      "edit": "Maturity.Edit",
+      "delete": "Maturity.Approve"
+    }
+  }
+}

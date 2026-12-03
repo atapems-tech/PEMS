@@ -1,0 +1,38 @@
+{
+  "kind": "action",
+  "key": "maturity-criterion-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "New maturity criterion",
+    "fa": "معیار بلوغ جدید"
+  },
+  "description": {
+    "en": "Creates a maturity criterion.",
+    "fa": "ثبت معیار بلوغ."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.create",
+    "parameters": {
+      "recordType": "maturity-criterion",
+      "map": {
+        "process": "process",
+        "subProcess": "subProcess",
+        "level": "level",
+        "criterion": "criterion",
+        "criterionFa": "criterionFa"
+      },
+      "required": [
+        "process",
+        "level",
+        "criterion"
+      ]
+    },
+    "success": {
+      "en": "Maturity criterion saved.",
+      "fa": "معیار بلوغ ثبت شد."
+    },
+    "redirect": "/p/maturity-criteria"
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "kind": "action",
+  "key": "productivity-project-edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Edit improvement project",
+    "fa": "ویرایش پروژه‌ی بهبود"
+  },
+  "description": {
+    "en": "Saves a improvement project.",
+    "fa": "ذخیره‌ی پروژه‌ی بهبود."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.update",
+    "parameters": {
+      "recordType": "productivity-project",
+      "map": {
+        "projectTitle": "projectTitle",
+        "unit": "unit",
+        "leader": "leader",
+        "inputId": "inputId",
+        "approach": "approach",
+        "stageId": "stageId",
+        "problem": "problem",
+        "scope": "scope",
+        "indicatorName": "indicatorName",
+        "uom": "uom",
+        "baseline": "baseline",
+        "target": "target",
+        "targetDate": "targetDate",
+        "actual": "actual",
+        "risks": "risks",
+        "actualEnd": "actualEnd",
+        "changeNeeded": "changeNeeded",
+        "lessons": "lessons"
+      },
+      "required": [
+        "projectTitle",
+        "unit",
+        "approach",
+        "problem",
+        "indicatorName",
+        "baseline",
+        "target"
+      ]
+    },
+    "success": {
+      "en": "Improvement project saved.",
+      "fa": "پروژه‌ی بهبود ثبت شد."
+    },
+    "redirect": "/p/productivity-projects"
+  }
+}

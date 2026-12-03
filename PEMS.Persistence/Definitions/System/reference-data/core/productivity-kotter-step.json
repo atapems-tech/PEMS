@@ -1,0 +1,101 @@
+{
+  "kind": "reference-data",
+  "key": "productivity-kotter-step",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Kotter steps",
+    "fa": "گام‌های کاتر"
+  },
+  "description": {
+    "en": "Kotter steps",
+    "fa": "گام‌های کاتر"
+  },
+  "payload": {
+    "list": "productivity-kotter-step",
+    "recordType": "productivity-option",
+    "owner": "platform",
+    "rows": [
+      {
+        "key": "KOTTER_STEP__K1",
+        "values": {
+          "list": "kotter-step",
+          "code": "K1",
+          "name": "Create urgency",
+          "nameFa": "ایجاد احساس فوریت",
+          "displayOrder": 10
+        }
+      },
+      {
+        "key": "KOTTER_STEP__K2",
+        "values": {
+          "list": "kotter-step",
+          "code": "K2",
+          "name": "Build a guiding coalition",
+          "nameFa": "تشکیل ائتلاف هدایت‌گر",
+          "displayOrder": 20
+        }
+      },
+      {
+        "key": "KOTTER_STEP__K3",
+        "values": {
+          "list": "kotter-step",
+          "code": "K3",
+          "name": "Form vision and strategy",
+          "nameFa": "تدوین چشم‌انداز و استراتژی",
+          "displayOrder": 30
+        }
+      },
+      {
+        "key": "KOTTER_STEP__K4",
+        "values": {
+          "list": "kotter-step",
+          "code": "K4",
+          "name": "Communicate the vision",
+          "nameFa": "ابلاغ چشم‌انداز",
+          "displayOrder": 40
+        }
+      },
+      {
+        "key": "KOTTER_STEP__K5",
+        "values": {
+          "list": "kotter-step",
+          "code": "K5",
+          "name": "Enable action",
+          "nameFa": "توانمندسازی برای اقدام",
+          "displayOrder": 50
+        }
+      },
+      {
+        "key": "KOTTER_STEP__K6",
+        "values": {
+          "list": "kotter-step",
+          "code": "K6",
+          "name": "Generate short-term wins",
+          "nameFa": "ایجاد پیروزی‌های کوتاه‌مدت",
+          "displayOrder": 60
+        }
+      },
+      {
+        "key": "KOTTER_STEP__K7",
+        "values": {
+          "list": "kotter-step",
+          "code": "K7",
+          "name": "Sustain acceleration",
+          "nameFa": "تثبیت دستاوردها و ادامه‌ی تحول",
+          "displayOrder": 70
+        }
+      },
+      {
+        "key": "KOTTER_STEP__K8",
+        "values": {
+          "list": "kotter-step",
+          "code": "K8",
+          "name": "Institute change in culture",
+          "nameFa": "نهادینه‌سازی در فرهنگ",
+          "displayOrder": 80
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,83 @@
+{
+  "kind": "data-source",
+  "key": "productivity-saving-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Saving estimates",
+    "fa": "برآوردهای صرفه"
+  },
+  "description": {
+    "en": "Rows of Saving estimates",
+    "fa": "ردیف‌های برآوردهای صرفه"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "productivity-saving",
+      "fields": [
+        "code",
+        "sourceKind",
+        "projectId",
+        "sourceRef",
+        "baselineSource",
+        "baselinePeriod",
+        "evidence",
+        "unitCostBefore",
+        "unitCostAfter",
+        "yearlyVolume",
+        "addedBenefit",
+        "addedCost",
+        "oneOffCost",
+        "confidence",
+        "confidenceFactor",
+        "gross",
+        "net",
+        "adjusted",
+        "paybackMonths",
+        "horizonYears",
+        "horizonSaving",
+        "savingType",
+        "nonFinancial",
+        "financeResult",
+        "confirmedAmount",
+        "financeReason",
+        "financeDate",
+        "status",
+        "isActive"
+      ],
+      "search": [
+        "code",
+        "sourceRef",
+        "baselineSource",
+        "baselinePeriod"
+      ],
+      "sort": [
+        "-code"
+      ],
+      "lookups": [
+        {
+          "name": "sourceKindName",
+          "field": "sourceKind",
+          "label": "name"
+        },
+        {
+          "name": "projectIdName",
+          "field": "projectId",
+          "label": "code"
+        },
+        {
+          "name": "savingTypeName",
+          "field": "savingType",
+          "label": "name"
+        },
+        {
+          "name": "financeResultName",
+          "field": "financeResult",
+          "label": "name"
+        }
+      ]
+    }
+  }
+}

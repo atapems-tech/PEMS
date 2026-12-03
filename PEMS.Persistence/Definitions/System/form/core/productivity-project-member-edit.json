@@ -1,0 +1,78 @@
+{
+  "kind": "form",
+  "key": "productivity-project-member-edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Edit project member",
+    "fa": "ویرایش عضو پروژه"
+  },
+  "description": {
+    "en": "Form: edit project member",
+    "fa": "فرم: ویرایش عضو پروژه"
+  },
+  "payload": {
+    "id": "productivity-project-member-edit",
+    "openIn": "dialog",
+    "title": {
+      "en": "Edit project member",
+      "fa": "ویرایش عضو پروژه"
+    },
+    "submitLabel": {
+      "en": "Save",
+      "fa": "ذخیره"
+    },
+    "actionKey": "productivity-project-member-edit",
+    "columns": 2,
+    "warnOnLeave": true,
+    "fields": [
+      {
+        "name": "projectId",
+        "label": {
+          "en": "Project",
+          "fa": "پروژه"
+        },
+        "kind": "select",
+        "required": true,
+        "optionsFrom": "productivity-project-options"
+      },
+      {
+        "name": "member",
+        "label": {
+          "en": "Member",
+          "fa": "عضو"
+        },
+        "kind": "text",
+        "required": true,
+        "maxLength": 256
+      },
+      {
+        "name": "role",
+        "label": {
+          "en": "Role",
+          "fa": "نقش"
+        },
+        "kind": "text",
+        "maxLength": 100
+      },
+      {
+        "name": "unit",
+        "label": {
+          "en": "Unit",
+          "fa": "واحد"
+        },
+        "kind": "text",
+        "maxLength": 100
+      },
+      {
+        "name": "tool",
+        "label": {
+          "en": "Tool or stage responsible",
+          "fa": "ابزار یا مرحله‌ی مسئول"
+        },
+        "kind": "select",
+        "optionsFrom": "productivity-opt-lean-tool"
+      }
+    ]
+  }
+}

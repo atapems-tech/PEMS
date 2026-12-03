@@ -1,0 +1,60 @@
+{
+  "kind": "action",
+  "key": "productivity-benchmark-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "New benchmarking",
+    "fa": "هم‌طرازی جدید"
+  },
+  "description": {
+    "en": "Creates a benchmarking.",
+    "fa": "ثبت هم‌طرازی."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "action.steps",
+    "parameters": {
+      "steps": [
+        {
+          "handler": "record.create",
+          "as": "rec",
+          "parameters": {
+            "recordType": "productivity-benchmark",
+            "map": {
+              "visitDate": "visitDate",
+              "partner": "partner",
+              "benchmarkType": "benchmarkType",
+              "subject": "subject",
+              "criterion": "criterion",
+              "team": "team",
+              "plan": "plan",
+              "findings": "findings",
+              "lessonRef": "lessonRef"
+            },
+            "required": [
+              "partner",
+              "benchmarkType",
+              "subject"
+            ]
+          }
+        },
+        {
+          "handler": "workflow.start",
+          "values": {
+            "recordId": "step:rec.id"
+          },
+          "parameters": {
+            "workflow": "productivity-benchmark",
+            "recordType": "productivity-benchmark"
+          }
+        }
+      ]
+    },
+    "success": {
+      "en": "Benchmarking saved.",
+      "fa": "هم‌طرازی ثبت شد."
+    },
+    "redirect": "/p/productivity-benchmarks"
+  }
+}

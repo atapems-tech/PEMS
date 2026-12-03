@@ -1,0 +1,25 @@
+{
+  "kind": "data-source",
+  "key": "indicators-opt-period",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Measurement periods",
+    "fa": "دوره‌های سنجش"
+  },
+  "description": {
+    "en": "Options: Measurement periods",
+    "fa": "گزینه‌ها: دوره‌های سنجش"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record-options",
+    "parameters": {
+      "recordType": "indicators-option",
+      "label": "name",
+      "where": {
+        "list": "period"
+      }
+    }
+  }
+}

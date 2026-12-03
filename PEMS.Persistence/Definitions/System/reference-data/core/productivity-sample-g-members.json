@@ -1,0 +1,42 @@
+{
+  "kind": "reference-data",
+  "key": "productivity-sample-g-members",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Sample: project members",
+    "fa": "نمونه: اعضای پروژه"
+  },
+  "description": {
+    "en": "Synthetic demo rows (applied only where samples are on).",
+    "fa": "ردیف‌های نمایشی ساختگی (فقط جایی که نمونه‌ها روشن است)."
+  },
+  "payload": {
+    "list": "productivity-sample-g-members",
+    "recordType": "productivity-project-member",
+    "owner": "application",
+    "sample": true,
+    "rows": [
+      {
+        "key": "DEMO-BP-1-M1",
+        "values": {
+          "projectId": "DEMO-BP-1",
+          "member": "demo.member2",
+          "role": "Analyst",
+          "unit": "Unit A",
+          "tool": "LEAN_TOOL__5WHY"
+        }
+      },
+      {
+        "key": "DEMO-BP-1-M2",
+        "values": {
+          "projectId": "DEMO-BP-1",
+          "member": "demo.member3",
+          "role": "Process mapper",
+          "unit": "Unit C",
+          "tool": "LEAN_TOOL__VSM"
+        }
+      }
+    ]
+  }
+}

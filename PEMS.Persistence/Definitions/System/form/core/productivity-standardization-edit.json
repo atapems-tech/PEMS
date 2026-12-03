@@ -1,0 +1,77 @@
+{
+  "kind": "form",
+  "key": "productivity-standardization-edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Edit standardization action",
+    "fa": "ویرایش اقدام استانداردسازی"
+  },
+  "description": {
+    "en": "Form: edit standardization action",
+    "fa": "فرم: ویرایش اقدام استانداردسازی"
+  },
+  "payload": {
+    "id": "productivity-standardization-edit",
+    "openIn": "dialog",
+    "title": {
+      "en": "Edit standardization action",
+      "fa": "ویرایش اقدام استانداردسازی"
+    },
+    "submitLabel": {
+      "en": "Save",
+      "fa": "ذخیره"
+    },
+    "actionKey": "productivity-standardization-edit",
+    "columns": 2,
+    "warnOnLeave": true,
+    "fields": [
+      {
+        "name": "projectId",
+        "label": {
+          "en": "Project",
+          "fa": "پروژه"
+        },
+        "kind": "select",
+        "required": true,
+        "optionsFrom": "productivity-project-options"
+      },
+      {
+        "name": "action",
+        "label": {
+          "en": "Action",
+          "fa": "اقدام"
+        },
+        "kind": "text",
+        "required": true,
+        "maxLength": 300
+      },
+      {
+        "name": "owner",
+        "label": {
+          "en": "Owner",
+          "fa": "مسئول"
+        },
+        "kind": "text",
+        "maxLength": 256
+      },
+      {
+        "name": "dueDate",
+        "label": {
+          "en": "Due date",
+          "fa": "مهلت"
+        },
+        "kind": "date"
+      },
+      {
+        "name": "stepStatus",
+        "label": {
+          "en": "State",
+          "fa": "وضعیت"
+        },
+        "kind": "select",
+        "optionsFrom": "productivity-opt-step-status"
+      }
+    ]
+  }
+}

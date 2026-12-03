@@ -1,0 +1,49 @@
+{
+  "kind": "reference-data",
+  "key": "productivity-sample-a-values",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Sample: values",
+    "fa": "نمونه: ارزش‌ها"
+  },
+  "description": {
+    "en": "Synthetic demo rows (applied only where samples are on).",
+    "fa": "ردیف‌های نمایشی ساختگی (فقط جایی که نمونه‌ها روشن است)."
+  },
+  "payload": {
+    "list": "productivity-sample-a-values",
+    "recordType": "productivity-value",
+    "owner": "application",
+    "sample": true,
+    "rows": [
+      {
+        "key": "DEMO-V1",
+        "values": {
+          "code": "V1",
+          "name": "Transparency",
+          "nameFa": "شفافیت",
+          "displayOrder": 10
+        }
+      },
+      {
+        "key": "DEMO-V2",
+        "values": {
+          "code": "V2",
+          "name": "Learning",
+          "nameFa": "یادگیری",
+          "displayOrder": 20
+        }
+      },
+      {
+        "key": "DEMO-V3",
+        "values": {
+          "code": "V3",
+          "name": "Customer focus",
+          "nameFa": "مشتری‌مداری",
+          "displayOrder": 30
+        }
+      }
+    ]
+  }
+}

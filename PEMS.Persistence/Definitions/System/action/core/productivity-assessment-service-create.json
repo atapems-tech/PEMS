@@ -1,0 +1,49 @@
+{
+  "kind": "action",
+  "key": "productivity-assessment-service-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "New assessment service",
+    "fa": "سرویس ارزیابی جدید"
+  },
+  "description": {
+    "en": "Creates a assessment service.",
+    "fa": "ثبت سرویس ارزیابی."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.create",
+    "parameters": {
+      "recordType": "productivity-assessment-service",
+      "map": {
+        "code": "code",
+        "name": "name",
+        "nameFa": "nameFa",
+        "ownerUnit": "ownerUnit",
+        "serviceStatus": "serviceStatus",
+        "lastResult": "lastResult"
+      },
+      "required": [
+        "code",
+        "name"
+      ],
+      "unique": [
+        {
+          "fields": [
+            "code"
+          ],
+          "message": {
+            "en": "This code already exists.",
+            "fa": "این کد قبلاً ثبت شده است."
+          }
+        }
+      ]
+    },
+    "success": {
+      "en": "Assessment service saved.",
+      "fa": "سرویس ارزیابی ثبت شد."
+    },
+    "redirect": "/p/productivity-assessment-services"
+  }
+}

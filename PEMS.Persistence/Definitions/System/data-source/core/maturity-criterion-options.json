@@ -1,0 +1,22 @@
+{
+  "kind": "data-source",
+  "key": "maturity-criterion-options",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Maturity criteria",
+    "fa": "معیارهای بلوغ"
+  },
+  "description": {
+    "en": "Options: Maturity criteria",
+    "fa": "گزینه‌ها: معیارهای بلوغ"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record-options",
+    "parameters": {
+      "recordType": "maturity-criterion",
+      "label": "criterion"
+    }
+  }
+}

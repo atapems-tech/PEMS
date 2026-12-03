@@ -1,0 +1,114 @@
+{
+  "kind": "form",
+  "key": "productivity-finding-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "New strength or opportunity",
+    "fa": "قوت یا فرصت بهبود جدید"
+  },
+  "description": {
+    "en": "Form: new strength or opportunity",
+    "fa": "فرم: قوت یا فرصت بهبود جدید"
+  },
+  "payload": {
+    "id": "productivity-finding-create",
+    "openIn": "dialog",
+    "title": {
+      "en": "New strength or opportunity",
+      "fa": "قوت یا فرصت بهبود جدید"
+    },
+    "submitLabel": {
+      "en": "Save",
+      "fa": "ثبت"
+    },
+    "actionKey": "productivity-finding-create",
+    "columns": 2,
+    "fields": [
+      {
+        "name": "assessmentId",
+        "label": {
+          "en": "Self-assessment",
+          "fa": "خودارزیابی"
+        },
+        "kind": "select",
+        "required": true,
+        "optionsFrom": "productivity-assessment-options"
+      },
+      {
+        "name": "findingType",
+        "label": {
+          "en": "Type",
+          "fa": "نوع"
+        },
+        "kind": "select",
+        "required": true,
+        "optionsFrom": "productivity-opt-ofi-type"
+      },
+      {
+        "name": "finding",
+        "label": {
+          "en": "Finding",
+          "fa": "یافته"
+        },
+        "kind": "textarea",
+        "required": true,
+        "span": 2
+      },
+      {
+        "name": "evidence",
+        "label": {
+          "en": "Evidence",
+          "fa": "شاهد"
+        },
+        "kind": "textarea",
+        "span": 2
+      },
+      {
+        "name": "proposedAction",
+        "label": {
+          "en": "Proposed action",
+          "fa": "اقدام پیشنهادی"
+        },
+        "kind": "textarea",
+        "span": 2
+      },
+      {
+        "name": "unit",
+        "label": {
+          "en": "Responsible unit",
+          "fa": "واحد مسئول"
+        },
+        "kind": "text",
+        "maxLength": 100
+      },
+      {
+        "name": "route",
+        "label": {
+          "en": "Route",
+          "fa": "مسیر"
+        },
+        "kind": "select",
+        "optionsFrom": "productivity-opt-ofi-route"
+      },
+      {
+        "name": "linkedAction",
+        "label": {
+          "en": "Linked action",
+          "fa": "اقدام پیوندشده"
+        },
+        "kind": "text",
+        "maxLength": 60
+      },
+      {
+        "name": "findingStatus",
+        "label": {
+          "en": "State",
+          "fa": "وضعیت"
+        },
+        "kind": "select",
+        "optionsFrom": "productivity-opt-finding-status"
+      }
+    ]
+  }
+}

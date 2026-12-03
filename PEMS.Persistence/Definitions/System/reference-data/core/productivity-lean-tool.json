@@ -1,0 +1,91 @@
+{
+  "kind": "reference-data",
+  "key": "productivity-lean-tool",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Improvement tools",
+    "fa": "ابزارهای بهبود"
+  },
+  "description": {
+    "en": "Improvement tools",
+    "fa": "ابزارهای بهبود"
+  },
+  "payload": {
+    "list": "productivity-lean-tool",
+    "recordType": "productivity-option",
+    "owner": "platform",
+    "rows": [
+      {
+        "key": "LEAN_TOOL__5S",
+        "values": {
+          "list": "lean-tool",
+          "code": "5S",
+          "name": "5S",
+          "nameFa": "۵S",
+          "displayOrder": 10
+        }
+      },
+      {
+        "key": "LEAN_TOOL__VSM",
+        "values": {
+          "list": "lean-tool",
+          "code": "VSM",
+          "name": "Value stream map",
+          "nameFa": "نقشه‌ی جریان ارزش",
+          "displayOrder": 20
+        }
+      },
+      {
+        "key": "LEAN_TOOL__5WHY",
+        "values": {
+          "list": "lean-tool",
+          "code": "5WHY",
+          "name": "Five whys",
+          "nameFa": "پنج چرا",
+          "displayOrder": 30
+        }
+      },
+      {
+        "key": "LEAN_TOOL__PARETO",
+        "values": {
+          "list": "lean-tool",
+          "code": "PARETO",
+          "name": "Pareto chart",
+          "nameFa": "نمودار پارتو",
+          "displayOrder": 40
+        }
+      },
+      {
+        "key": "LEAN_TOOL__FISHBONE",
+        "values": {
+          "list": "lean-tool",
+          "code": "FISHBONE",
+          "name": "Cause and effect diagram",
+          "nameFa": "نمودار علت و معلول",
+          "displayOrder": 50
+        }
+      },
+      {
+        "key": "LEAN_TOOL__SPC",
+        "values": {
+          "list": "lean-tool",
+          "code": "SPC",
+          "name": "Statistical process control",
+          "nameFa": "کنترل آماری فرآیند",
+          "displayOrder": 60
+        }
+      },
+      {
+        "key": "LEAN_TOOL__SMED",
+        "values": {
+          "list": "lean-tool",
+          "code": "SMED",
+          "name": "Quick changeover (SMED)",
+          "nameFa": "تعویض سریع (SMED)",
+          "displayOrder": 70
+        }
+      }
+    ]
+  }
+}

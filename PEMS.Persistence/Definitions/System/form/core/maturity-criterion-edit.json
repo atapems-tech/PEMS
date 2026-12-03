@@ -1,0 +1,80 @@
+{
+  "kind": "form",
+  "key": "maturity-criterion-edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Edit maturity criterion",
+    "fa": "ویرایش معیار بلوغ"
+  },
+  "description": {
+    "en": "Form: edit maturity criterion",
+    "fa": "فرم: ویرایش معیار بلوغ"
+  },
+  "payload": {
+    "id": "maturity-criterion-edit",
+    "openIn": "dialog",
+    "title": {
+      "en": "Edit maturity criterion",
+      "fa": "ویرایش معیار بلوغ"
+    },
+    "submitLabel": {
+      "en": "Save",
+      "fa": "ذخیره"
+    },
+    "actionKey": "maturity-criterion-edit",
+    "columns": 2,
+    "warnOnLeave": true,
+    "fields": [
+      {
+        "name": "process",
+        "label": {
+          "en": "Process",
+          "fa": "فرآیند"
+        },
+        "kind": "text",
+        "required": true,
+        "maxLength": 100
+      },
+      {
+        "name": "subProcess",
+        "label": {
+          "en": "Sub-process",
+          "fa": "زیرفرآیند"
+        },
+        "kind": "text",
+        "maxLength": 200
+      },
+      {
+        "name": "level",
+        "label": {
+          "en": "Level (1-5)",
+          "fa": "سطح (۱ تا ۵)"
+        },
+        "kind": "number",
+        "required": true,
+        "min": 1,
+        "max": 5
+      },
+      {
+        "name": "criterion",
+        "label": {
+          "en": "Criterion",
+          "fa": "معیار"
+        },
+        "kind": "text",
+        "required": true,
+        "maxLength": 1000
+      },
+      {
+        "name": "criterionFa",
+        "label": {
+          "en": "Criterion (Persian)",
+          "fa": "معیار (فارسی)"
+        },
+        "kind": "text",
+        "maxLength": 1000
+      }
+    ]
+  }
+}

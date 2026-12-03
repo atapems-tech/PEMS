@@ -1,0 +1,42 @@
+{
+  "kind": "action",
+  "key": "productivity-saving-finance",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Finance result",
+    "fa": "نتیجه‌ی مالی"
+  },
+  "description": {
+    "en": "Finance result",
+    "fa": "نتیجه‌ی مالی"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.update",
+    "parameters": {
+      "recordType": "productivity-saving",
+      "map": {
+        "financeResult": "financeResult",
+        "confirmedAmount": "confirmedAmount",
+        "financeReason": "financeReason",
+        "financeDate": "financeDate"
+      },
+      "required": [],
+      "deny": [
+        {
+          "when": "not ('Productivity.FinanceReviewer' in user.roles or 'Admin' in user.roles)",
+          "message": {
+            "en": "Only finance records the finance result.",
+            "fa": "نتیجه‌ی مالی را فقط واحد مالی ثبت می‌کند."
+          }
+        }
+      ]
+    },
+    "success": {
+      "en": "Saving estimate saved.",
+      "fa": "برآورد صرفه ثبت شد."
+    },
+    "redirect": "/p/productivity-savings"
+  }
+}

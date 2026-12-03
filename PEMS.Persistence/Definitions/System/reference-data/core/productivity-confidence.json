@@ -1,0 +1,51 @@
+{
+  "kind": "reference-data",
+  "key": "productivity-confidence",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Saving confidence factors",
+    "fa": "ضریب اطمینان صرفه"
+  },
+  "description": {
+    "en": "Saving confidence factors",
+    "fa": "ضریب اطمینان صرفه"
+  },
+  "payload": {
+    "list": "productivity-confidence",
+    "recordType": "productivity-option",
+    "owner": "platform",
+    "rows": [
+      {
+        "key": "CONFIDENCE__CONFIRMED",
+        "values": {
+          "list": "confidence",
+          "code": "CONFIRMED",
+          "name": "Confirmed by finance",
+          "nameFa": "تأییدشده‌ی مالی",
+          "displayOrder": 10
+        }
+      },
+      {
+        "key": "CONFIDENCE__EXPERT",
+        "values": {
+          "list": "confidence",
+          "code": "EXPERT",
+          "name": "Expert estimate",
+          "nameFa": "برآورد کارشناسی",
+          "displayOrder": 20
+        }
+      },
+      {
+        "key": "CONFIDENCE__ASSUMED",
+        "values": {
+          "list": "confidence",
+          "code": "ASSUMED",
+          "name": "Assumption",
+          "nameFa": "فرضی",
+          "displayOrder": 30
+        }
+      }
+    ]
+  }
+}

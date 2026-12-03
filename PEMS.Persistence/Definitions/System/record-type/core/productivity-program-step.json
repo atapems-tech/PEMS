@@ -1,0 +1,89 @@
+{
+  "kind": "record-type",
+  "key": "productivity-program-step",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Program step",
+    "fa": "گام برنامه"
+  },
+  "description": {
+    "en": "Kotter steps 4 to 8 of a program.",
+    "fa": "گام‌های ۴ تا ۸ کاتر در برنامه."
+  },
+  "payload": {
+    "titleField": "activity",
+    "fields": [
+      {
+        "name": "programId",
+        "type": "lookup",
+        "title": {
+          "en": "Program",
+          "fa": "برنامه"
+        },
+        "required": true,
+        "target": "productivity-program"
+      },
+      {
+        "name": "kotterStep",
+        "type": "lookup",
+        "title": {
+          "en": "Kotter step",
+          "fa": "گام کاتر"
+        },
+        "target": "productivity-option",
+        "required": true
+      },
+      {
+        "name": "activity",
+        "type": "text",
+        "title": {
+          "en": "Activity",
+          "fa": "فعالیت"
+        },
+        "maxLength": 300,
+        "required": true
+      },
+      {
+        "name": "owner",
+        "type": "user",
+        "title": {
+          "en": "Owner",
+          "fa": "مسئول"
+        }
+      },
+      {
+        "name": "dueDate",
+        "type": "date",
+        "title": {
+          "en": "Time",
+          "fa": "زمان"
+        }
+      },
+      {
+        "name": "output",
+        "type": "text",
+        "title": {
+          "en": "Output",
+          "fa": "خروجی"
+        },
+        "maxLength": 300
+      },
+      {
+        "name": "stepStatus",
+        "type": "lookup",
+        "title": {
+          "en": "State",
+          "fa": "وضعیت"
+        },
+        "target": "productivity-option"
+      }
+    ],
+    "permissions": {
+      "read": "Productivity.View",
+      "create": "Productivity.Edit",
+      "edit": "Productivity.Edit",
+      "delete": "Productivity.Approve"
+    }
+  }
+}

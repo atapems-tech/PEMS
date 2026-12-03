@@ -1,0 +1,82 @@
+{
+  "kind": "record-type",
+  "key": "productivity-working-group",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Excellence working group",
+    "fa": "کارگروه تعالی"
+  },
+  "description": {
+    "en": "Working groups that collect the evidence of a criterion.",
+    "fa": "کارگروه‌هایی که شواهد یک معیار را گردآوری می‌کنند."
+  },
+  "payload": {
+    "titleField": "name",
+    "fields": [
+      {
+        "name": "code",
+        "type": "text",
+        "title": {
+          "en": "Code",
+          "fa": "کد"
+        },
+        "maxLength": 10,
+        "required": true,
+        "unique": true
+      },
+      {
+        "name": "name",
+        "type": "text",
+        "title": {
+          "en": "Name",
+          "fa": "نام"
+        },
+        "maxLength": 200,
+        "required": true
+      },
+      {
+        "name": "nameFa",
+        "type": "text",
+        "title": {
+          "en": "Name (Persian)",
+          "fa": "نام (فارسی)"
+        },
+        "maxLength": 200
+      },
+      {
+        "name": "criterion",
+        "type": "choice",
+        "title": {
+          "en": "EFQM criterion",
+          "fa": "معیار EFQM"
+        },
+        "required": true,
+        "list": "productivity-efqm-criterion"
+      },
+      {
+        "name": "secretary",
+        "type": "user",
+        "title": {
+          "en": "Secretary",
+          "fa": "دبیر"
+        }
+      },
+      {
+        "name": "memberUnits",
+        "type": "text",
+        "title": {
+          "en": "Member units",
+          "fa": "واحدهای عضو"
+        },
+        "maxLength": 500
+      }
+    ],
+    "permissions": {
+      "read": "Productivity.View",
+      "create": "Productivity.Edit",
+      "edit": "Productivity.Edit",
+      "delete": "Productivity.Approve"
+    }
+  }
+}

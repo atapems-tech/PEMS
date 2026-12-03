@@ -1,0 +1,40 @@
+{
+  "kind": "data-source",
+  "key": "maturity-assessment-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Maturity assessments",
+    "fa": "ارزیابی‌های بلوغ"
+  },
+  "description": {
+    "en": "Rows of Maturity assessments",
+    "fa": "ردیف‌های ارزیابی‌های بلوغ"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "maturity-assessment",
+      "fields": [
+        "code",
+        "process",
+        "period",
+        "assessDate",
+        "assessor",
+        "approver",
+        "overallLevel",
+        "status",
+        "isActive"
+      ],
+      "search": [
+        "code",
+        "process",
+        "period"
+      ],
+      "sort": [
+        "-code"
+      ]
+    }
+  }
+}

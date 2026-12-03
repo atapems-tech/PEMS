@@ -1,0 +1,25 @@
+{
+  "kind": "data-source",
+  "key": "productivity-opt-efqm-criterion",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "EFQM 2025 criteria",
+    "fa": "معیارهای EFQM 2025"
+  },
+  "description": {
+    "en": "Options: EFQM 2025 criteria",
+    "fa": "گزینه‌ها: معیارهای EFQM 2025"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record-options",
+    "parameters": {
+      "recordType": "productivity-option",
+      "label": "name",
+      "where": {
+        "list": "efqm-criterion"
+      }
+    }
+  }
+}

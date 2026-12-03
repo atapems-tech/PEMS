@@ -1,0 +1,209 @@
+{
+  "kind": "page",
+  "key": "productivity-readiness-details",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Readiness assessment",
+    "fa": "ارزیابی آمادگی"
+  },
+  "description": {
+    "en": "Details of a readiness assessment (page definition)",
+    "fa": "جزئیات ارزیابی آمادگی (تعریف صفحه)"
+  },
+  "payload": {
+    "layout": "detail-page",
+    "route": "productivity-readiness-details",
+    "regions": {
+      "content": [
+        {
+          "id": "record",
+          "component": "record-view",
+          "options": {
+            "id": "productivity-readiness-record",
+            "fields": [
+              {
+                "key": "code",
+                "label": {
+                  "en": "Number",
+                  "fa": "شماره"
+                }
+              },
+              {
+                "key": "programIdName",
+                "label": {
+                  "en": "Program",
+                  "fa": "برنامه"
+                }
+              },
+              {
+                "key": "assessDate",
+                "label": {
+                  "en": "Date",
+                  "fa": "تاریخ"
+                }
+              },
+              {
+                "key": "affectedUnits",
+                "label": {
+                  "en": "Affected units",
+                  "fa": "واحدهای متأثر"
+                }
+              },
+              {
+                "key": "people",
+                "label": {
+                  "en": "People affected",
+                  "fa": "تعداد افراد متأثر"
+                }
+              },
+              {
+                "key": "assessor",
+                "label": {
+                  "en": "Assessor",
+                  "fa": "ارزیاب"
+                }
+              },
+              {
+                "key": "awareness",
+                "label": {
+                  "en": "Awareness (1-5)",
+                  "fa": "آگاهی (۱ تا ۵)"
+                }
+              },
+              {
+                "key": "desire",
+                "label": {
+                  "en": "Desire (1-5)",
+                  "fa": "میل (۱ تا ۵)"
+                }
+              },
+              {
+                "key": "knowledge",
+                "label": {
+                  "en": "Knowledge (1-5)",
+                  "fa": "دانش (۱ تا ۵)"
+                }
+              },
+              {
+                "key": "ability",
+                "label": {
+                  "en": "Ability (1-5)",
+                  "fa": "توانایی (۱ تا ۵)"
+                }
+              },
+              {
+                "key": "reinforcement",
+                "label": {
+                  "en": "Reinforcement (1-5)",
+                  "fa": "تقویت (۱ تا ۵)"
+                }
+              },
+              {
+                "key": "evidence",
+                "label": {
+                  "en": "Evidence",
+                  "fa": "شواهد"
+                }
+              },
+              {
+                "key": "mainGap",
+                "label": {
+                  "en": "Main gap",
+                  "fa": "شکاف اصلی"
+                }
+              }
+            ]
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/productivity-readiness-grid",
+              "idField": "id",
+              "id": "{{params.id}}"
+            }
+          }
+        },
+        {
+          "id": "actions",
+          "component": "content-blocks",
+          "options": {
+            "id": "actions",
+            "blocks": [
+              {
+                "type": "link",
+                "href": "/f/productivity-readiness-edit/{{params.id}}",
+                "text": {
+                  "en": "Edit",
+                  "fa": "ویرایش"
+                }
+              },
+              {
+                "type": "link",
+                "href": "/p/productivity-readiness",
+                "text": {
+                  "en": "Back to the list",
+                  "fa": "بازگشت به فهرست"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "productivity-readiness-action",
+          "component": "def:related-table",
+          "options": {
+            "id": "productivity-readiness-action",
+            "title": {
+              "en": "Actions",
+              "fa": "اقدام‌ها"
+            },
+            "url": "/d/productivity-readiness-action-grid?f.readinessId={{params.id|url}}",
+            "idField": "id",
+            "columns": [
+              {
+                "key": "action",
+                "header": {
+                  "en": "Action",
+                  "fa": "اقدام"
+                },
+                "width": 160
+              },
+              {
+                "key": "componentName",
+                "header": {
+                  "en": "ADKAR component",
+                  "fa": "مؤلفه‌ی ADKAR"
+                },
+                "width": 160
+              },
+              {
+                "key": "owner",
+                "header": {
+                  "en": "Owner",
+                  "fa": "مسئول"
+                },
+                "width": 160
+              },
+              {
+                "key": "dueDate",
+                "header": {
+                  "en": "Due date",
+                  "fa": "مهلت"
+                },
+                "width": 160
+              },
+              {
+                "key": "stepStatusName",
+                "header": {
+                  "en": "State",
+                  "fa": "وضعیت"
+                },
+                "width": 160
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

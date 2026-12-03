@@ -1,0 +1,49 @@
+{
+  "kind": "reference-data",
+  "key": "productivity-sample-h-savings",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Sample: saving estimates",
+    "fa": "نمونه: برآوردهای صرفه"
+  },
+  "description": {
+    "en": "Synthetic demo rows (applied only where samples are on).",
+    "fa": "ردیف‌های نمایشی ساختگی (فقط جایی که نمونه‌ها روشن است)."
+  },
+  "payload": {
+    "list": "productivity-sample-h-savings",
+    "recordType": "productivity-saving",
+    "owner": "application",
+    "sample": true,
+    "rows": [
+      {
+        "key": "DEMO-SV-1",
+        "values": {
+          "code": "DEMO-SV-001",
+          "sourceKind": "SAVING_SOURCE__PROJECT",
+          "projectId": "DEMO-BP-1",
+          "unitCostBefore": 120,
+          "unitCostAfter": 90,
+          "yearlyVolume": 1000,
+          "addedBenefit": 0,
+          "addedCost": 5000,
+          "oneOffCost": 30000,
+          "confidence": "EXPERT",
+          "confidenceFactor": 0.8,
+          "gross": 30000,
+          "net": 25000,
+          "adjusted": 20000,
+          "paybackMonths": 18,
+          "horizonYears": 3,
+          "horizonSaving": 30000,
+          "savingType": "SAVING_TYPE__TANGIBLE",
+          "financeResult": "FINANCE_RESULT__CORRECTED",
+          "confirmedAmount": 18000,
+          "financeReason": "Volume corrected to the official record (invented units).",
+          "status": "completed"
+        }
+      }
+    ]
+  }
+}

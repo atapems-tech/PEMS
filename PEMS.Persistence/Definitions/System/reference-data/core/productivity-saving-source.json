@@ -1,0 +1,41 @@
+{
+  "kind": "reference-data",
+  "key": "productivity-saving-source",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Saving sources",
+    "fa": "منبع صرفه"
+  },
+  "description": {
+    "en": "Saving sources",
+    "fa": "منبع صرفه"
+  },
+  "payload": {
+    "list": "productivity-saving-source",
+    "recordType": "productivity-option",
+    "owner": "platform",
+    "rows": [
+      {
+        "key": "SAVING_SOURCE__PROJECT",
+        "values": {
+          "list": "saving-source",
+          "code": "PROJECT",
+          "name": "Improvement project",
+          "nameFa": "پروژه‌ی بهبود",
+          "displayOrder": 10
+        }
+      },
+      {
+        "key": "SAVING_SOURCE__SUGGESTION",
+        "values": {
+          "list": "saving-source",
+          "code": "SUGGESTION",
+          "name": "Staff suggestion",
+          "nameFa": "پیشنهاد کارکنان",
+          "displayOrder": 20
+        }
+      }
+    ]
+  }
+}

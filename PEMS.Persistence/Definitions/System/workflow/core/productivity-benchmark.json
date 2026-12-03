@@ -1,0 +1,74 @@
+{
+  "kind": "workflow",
+  "key": "productivity-benchmark",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Benchmarking",
+    "fa": "هم‌طرازی"
+  },
+  "description": {
+    "en": "Process of the benchmarking.",
+    "fa": "فرآیند هم‌طرازی."
+  },
+  "payload": {
+    "module": "Productivity",
+    "context": "Benchmarking",
+    "name": "Benchmarking",
+    "stages": [
+      {
+        "key": "approval",
+        "name": "Approval of the visit",
+        "nameFa": "تأیید بازدید",
+        "order": 1,
+        "stageType": "Sequential",
+        "responsibleRole": "Productivity.Committee",
+        "approvalStrategy": "AnyApproval",
+        "isMandatory": true
+      },
+      {
+        "key": "reporting",
+        "name": "Report and lessons",
+        "nameFa": "گزارش و درس‌آموخته",
+        "order": 2,
+        "stageType": "Sequential",
+        "responsibleRole": "Productivity.Specialist",
+        "approvalStrategy": "AnyApproval",
+        "isMandatory": true
+      }
+    ],
+    "transitions": [
+      {
+        "from": null,
+        "to": "approval",
+        "action": "Start",
+        "priority": 0
+      },
+      {
+        "from": "approval",
+        "to": "reporting",
+        "action": "Approve",
+        "priority": 0,
+        "label": "Approve the visit",
+        "labelFa": "تأیید بازدید",
+        "permission": "Productivity.Approve"
+      },
+      {
+        "from": "approval",
+        "to": null,
+        "action": "Reject",
+        "priority": 0,
+        "label": "Reject",
+        "labelFa": "رد"
+      },
+      {
+        "from": "reporting",
+        "to": null,
+        "action": "Approve",
+        "priority": 0,
+        "label": "Report recorded",
+        "labelFa": "گزارش ثبت شد"
+      }
+    ]
+  }
+}

@@ -1,0 +1,232 @@
+{
+  "kind": "record-type",
+  "key": "productivity-project",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Improvement project",
+    "fa": "پروژه‌ی بهبود"
+  },
+  "description": {
+    "en": "Charter, run and close of an improvement project (forms F20 and F18).",
+    "fa": "منشور، اجرا و پایان پروژه‌ی بهبود (فرم‌های F20 و F18)."
+  },
+  "payload": {
+    "titleField": "projectTitle",
+    "fields": [
+      {
+        "name": "code",
+        "type": "text",
+        "title": {
+          "en": "Number",
+          "fa": "شماره"
+        },
+        "maxLength": 30,
+        "numbering": "BP-{seq:3}"
+      },
+      {
+        "name": "projectTitle",
+        "type": "text",
+        "title": {
+          "en": "Title",
+          "fa": "عنوان"
+        },
+        "maxLength": 300,
+        "required": true
+      },
+      {
+        "name": "unit",
+        "type": "text",
+        "title": {
+          "en": "Unit",
+          "fa": "واحد"
+        },
+        "maxLength": 100,
+        "required": true
+      },
+      {
+        "name": "leader",
+        "type": "user",
+        "title": {
+          "en": "Project leader",
+          "fa": "رهبر پروژه"
+        }
+      },
+      {
+        "name": "inputId",
+        "type": "lookup",
+        "title": {
+          "en": "Source input",
+          "fa": "ورودی منبع"
+        },
+        "target": "productivity-input"
+      },
+      {
+        "name": "approach",
+        "type": "choice",
+        "title": {
+          "en": "Approach",
+          "fa": "رویکرد"
+        },
+        "required": true,
+        "list": "productivity-project-approach"
+      },
+      {
+        "name": "stageId",
+        "type": "lookup",
+        "title": {
+          "en": "Current stage",
+          "fa": "مرحله‌ی جاری"
+        },
+        "target": "productivity-stage"
+      },
+      {
+        "name": "problem",
+        "type": "text",
+        "title": {
+          "en": "Problem and goal",
+          "fa": "مسئله و هدف"
+        },
+        "multiline": true,
+        "required": true
+      },
+      {
+        "name": "scope",
+        "type": "text",
+        "title": {
+          "en": "Scope",
+          "fa": "دامنه"
+        },
+        "multiline": true
+      },
+      {
+        "name": "indicatorName",
+        "type": "text",
+        "title": {
+          "en": "Target indicator",
+          "fa": "شاخص هدف"
+        },
+        "maxLength": 200,
+        "required": true
+      },
+      {
+        "name": "uom",
+        "type": "text",
+        "title": {
+          "en": "Unit of measure",
+          "fa": "واحد اندازه"
+        },
+        "maxLength": 50
+      },
+      {
+        "name": "baseline",
+        "type": "decimal",
+        "title": {
+          "en": "Baseline",
+          "fa": "مقدار مبنا"
+        },
+        "required": true,
+        "precision": 18,
+        "scale": 2
+      },
+      {
+        "name": "target",
+        "type": "decimal",
+        "title": {
+          "en": "Target",
+          "fa": "مقدار هدف"
+        },
+        "required": true,
+        "precision": 18,
+        "scale": 2
+      },
+      {
+        "name": "targetDate",
+        "type": "date",
+        "title": {
+          "en": "Target date",
+          "fa": "تاریخ هدف"
+        }
+      },
+      {
+        "name": "actual",
+        "type": "decimal",
+        "title": {
+          "en": "Actual",
+          "fa": "مقدار واقعی"
+        },
+        "precision": 18,
+        "scale": 2
+      },
+      {
+        "name": "attainment",
+        "type": "decimal",
+        "title": {
+          "en": "Target attainment (%)",
+          "fa": "تحقق هدف (٪)"
+        },
+        "precision": 7,
+        "scale": 1,
+        "compute": "if(values.baseline == values.target, 0, round((values.baseline - coalesce(values.actual, values.baseline)) / (values.baseline - values.target) * 100, 1))"
+      },
+      {
+        "name": "success",
+        "type": "bool",
+        "title": {
+          "en": "Target reached (80 % or more)",
+          "fa": "هدف محقق شد (۸۰٪ یا بیشتر)"
+        },
+        "compute": "values.attainment >= 80"
+      },
+      {
+        "name": "risks",
+        "type": "text",
+        "title": {
+          "en": "Risks",
+          "fa": "ریسک‌ها"
+        },
+        "multiline": true
+      },
+      {
+        "name": "actualEnd",
+        "type": "date",
+        "title": {
+          "en": "Actual end",
+          "fa": "تاریخ پایان واقعی"
+        }
+      },
+      {
+        "name": "changeNeeded",
+        "type": "bool",
+        "title": {
+          "en": "Organizational change needed",
+          "fa": "نیاز به تغییر سازمانی"
+        }
+      },
+      {
+        "name": "lessons",
+        "type": "text",
+        "title": {
+          "en": "Lessons learned",
+          "fa": "درس‌آموخته‌ها"
+        },
+        "multiline": true
+      },
+      {
+        "name": "status",
+        "type": "status",
+        "title": {
+          "en": "Status",
+          "fa": "وضعیت"
+        },
+        "workflow": "productivity-project"
+      }
+    ],
+    "permissions": {
+      "read": "Productivity.View",
+      "create": "Productivity.Edit",
+      "edit": "Productivity.Edit",
+      "delete": "Productivity.Approve"
+    }
+  }
+}

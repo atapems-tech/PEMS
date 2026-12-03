@@ -1,0 +1,39 @@
+{
+  "kind": "data-source",
+  "key": "productivity-value-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Values and behaviour codes",
+    "fa": "ارزش‌ها و کدهای رفتاری"
+  },
+  "description": {
+    "en": "Rows of Values and behaviour codes",
+    "fa": "ردیف‌های ارزش‌ها و کدهای رفتاری"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "productivity-value",
+      "fields": [
+        "code",
+        "name",
+        "nameFa",
+        "description",
+        "descriptionFa",
+        "displayOrder",
+        "isActive"
+      ],
+      "search": [
+        "code",
+        "name",
+        "nameFa",
+        "description"
+      ],
+      "sort": [
+        "-code"
+      ]
+    }
+  }
+}

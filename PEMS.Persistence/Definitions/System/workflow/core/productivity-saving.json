@@ -1,0 +1,83 @@
+{
+  "kind": "workflow",
+  "key": "productivity-saving",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Saving approval",
+    "fa": "تأیید صرفه"
+  },
+  "description": {
+    "en": "Process of the saving approval.",
+    "fa": "فرآیند تأیید صرفه."
+  },
+  "payload": {
+    "module": "Productivity",
+    "context": "SavingApproval",
+    "name": "Saving approval",
+    "stages": [
+      {
+        "key": "check",
+        "name": "Completeness check",
+        "nameFa": "بررسی کامل‌بودن",
+        "order": 1,
+        "stageType": "Sequential",
+        "responsibleRole": "Productivity.Specialist",
+        "approvalStrategy": "AnyApproval",
+        "isMandatory": true
+      },
+      {
+        "key": "finance",
+        "name": "Finance review",
+        "nameFa": "بررسی مالی",
+        "order": 2,
+        "stageType": "Sequential",
+        "responsibleRole": "Productivity.FinanceReviewer",
+        "approvalStrategy": "AnyApproval",
+        "isMandatory": true
+      }
+    ],
+    "transitions": [
+      {
+        "from": null,
+        "to": "check",
+        "action": "Start",
+        "priority": 0
+      },
+      {
+        "from": "check",
+        "to": "finance",
+        "action": "Approve",
+        "priority": 0,
+        "label": "Send to finance",
+        "labelFa": "ارسال به مالی"
+      },
+      {
+        "from": "check",
+        "to": null,
+        "action": "Reject",
+        "priority": 0,
+        "label": "Return to the author",
+        "labelFa": "بازگشت به تهیه‌کننده"
+      },
+      {
+        "from": "finance",
+        "to": null,
+        "action": "Approve",
+        "priority": 0,
+        "label": "Finance result recorded",
+        "labelFa": "نتیجه‌ی مالی ثبت شد",
+        "permission": "Productivity.Finance",
+        "forbidInitiator": true
+      },
+      {
+        "from": "finance",
+        "to": "check",
+        "action": "Reject",
+        "priority": 0,
+        "label": "Needs information",
+        "labelFa": "نیازمند اطلاعات"
+      }
+    ]
+  }
+}

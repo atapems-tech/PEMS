@@ -1,0 +1,39 @@
+{
+  "kind": "reference-data",
+  "key": "productivity-sample-l-readiness",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Sample: readiness assessments",
+    "fa": "نمونه: ارزیابی‌های آمادگی"
+  },
+  "description": {
+    "en": "Synthetic demo rows (applied only where samples are on).",
+    "fa": "ردیف‌های نمایشی ساختگی (فقط جایی که نمونه‌ها روشن است)."
+  },
+  "payload": {
+    "list": "productivity-sample-l-readiness",
+    "recordType": "productivity-readiness",
+    "owner": "application",
+    "sample": true,
+    "rows": [
+      {
+        "key": "DEMO-RD-1",
+        "values": {
+          "code": "DEMO-RD-01",
+          "programId": "DEMO-TP-1",
+          "assessDate": "2030-03-15",
+          "affectedUnits": "Unit A, Unit B",
+          "people": 40,
+          "assessor": "demo.assessor5",
+          "awareness": 4,
+          "desire": 3,
+          "knowledge": 2,
+          "ability": 2,
+          "reinforcement": 3,
+          "mainGap": "KNOWLEDGE"
+        }
+      }
+    ]
+  }
+}

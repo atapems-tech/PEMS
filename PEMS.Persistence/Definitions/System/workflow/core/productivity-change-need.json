@@ -1,0 +1,73 @@
+{
+  "kind": "workflow",
+  "key": "productivity-change-need",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Change need",
+    "fa": "نیاز به تغییر"
+  },
+  "description": {
+    "en": "Process of the change need.",
+    "fa": "فرآیند نیاز به تغییر."
+  },
+  "payload": {
+    "module": "Productivity",
+    "context": "ChangeNeed",
+    "name": "Change need",
+    "stages": [
+      {
+        "key": "referral",
+        "name": "Referral",
+        "nameFa": "ارجاع",
+        "order": 1,
+        "stageType": "Sequential",
+        "responsibleRole": "Productivity.Specialist",
+        "approvalStrategy": "AnyApproval",
+        "isMandatory": true
+      },
+      {
+        "key": "awaiting-result",
+        "name": "Awaiting result",
+        "nameFa": "در انتظار نتیجه",
+        "order": 2,
+        "stageType": "Sequential",
+        "responsibleRole": "Productivity.Specialist",
+        "approvalStrategy": "AnyApproval",
+        "isMandatory": true
+      }
+    ],
+    "transitions": [
+      {
+        "from": null,
+        "to": "referral",
+        "action": "Start",
+        "priority": 0
+      },
+      {
+        "from": "referral",
+        "to": "awaiting-result",
+        "action": "Approve",
+        "priority": 0,
+        "label": "Referred",
+        "labelFa": "ارجاع شد"
+      },
+      {
+        "from": "referral",
+        "to": null,
+        "action": "Reject",
+        "priority": 0,
+        "label": "Not needed",
+        "labelFa": "لازم نیست"
+      },
+      {
+        "from": "awaiting-result",
+        "to": null,
+        "action": "Approve",
+        "priority": 0,
+        "label": "Result recorded",
+        "labelFa": "نتیجه ثبت شد"
+      }
+    ]
+  }
+}

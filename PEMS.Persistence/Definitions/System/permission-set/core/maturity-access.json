@@ -1,0 +1,80 @@
+{
+  "kind": "permission-set",
+  "key": "maturity-access",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Process maturity: access",
+    "fa": "بلوغ فرآیند: دسترسی"
+  },
+  "description": {
+    "en": "Permissions and roles of the maturity model.",
+    "fa": "مجوزها و نقش‌های مدل بلوغ."
+  },
+  "payload": {
+    "module": "Maturity",
+    "permissions": [
+      {
+        "name": "Maturity.View",
+        "title": {
+          "en": "View process maturity",
+          "fa": "مشاهده‌ی بلوغ فرآیند"
+        }
+      },
+      {
+        "name": "Maturity.Edit",
+        "title": {
+          "en": "Record maturity assessments",
+          "fa": "ثبت ارزیابی بلوغ"
+        }
+      },
+      {
+        "name": "Maturity.Approve",
+        "title": {
+          "en": "Approve maturity assessments",
+          "fa": "تأیید ارزیابی بلوغ"
+        }
+      }
+    ],
+    "roles": [
+      {
+        "name": "Maturity.Assessor",
+        "title": {
+          "en": "Maturity assessor",
+          "fa": "ارزیاب بلوغ"
+        }
+      },
+      {
+        "name": "Maturity.ProcessOwner",
+        "title": {
+          "en": "Process owner",
+          "fa": "متولی فرآیند"
+        }
+      }
+    ],
+    "grants": [
+      {
+        "permission": "Maturity.View",
+        "roles": [
+          "Maturity.Assessor",
+          "Maturity.ProcessOwner",
+          "Admin"
+        ]
+      },
+      {
+        "permission": "Maturity.Edit",
+        "roles": [
+          "Maturity.Assessor",
+          "Admin"
+        ]
+      },
+      {
+        "permission": "Maturity.Approve",
+        "roles": [
+          "Maturity.ProcessOwner",
+          "Admin"
+        ]
+      }
+    ]
+  }
+}

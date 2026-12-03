@@ -1,0 +1,38 @@
+{
+  "kind": "action",
+  "key": "productivity-program-indicator-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "New program indicator",
+    "fa": "شاخص برنامه جدید"
+  },
+  "description": {
+    "en": "Creates a program indicator.",
+    "fa": "ثبت شاخص برنامه."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.create",
+    "parameters": {
+      "recordType": "productivity-program-indicator",
+      "map": {
+        "programId": "programId",
+        "indicatorName": "indicatorName",
+        "baseline": "baseline",
+        "target": "target",
+        "current": "current",
+        "strategicLink": "strategicLink"
+      },
+      "required": [
+        "programId",
+        "indicatorName"
+      ]
+    },
+    "success": {
+      "en": "Program indicator saved.",
+      "fa": "شاخص برنامه ثبت شد."
+    },
+    "redirect": "/p/productivity-program-indicators"
+  }
+}

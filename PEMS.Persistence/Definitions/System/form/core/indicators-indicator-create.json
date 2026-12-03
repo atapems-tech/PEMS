@@ -1,0 +1,141 @@
+{
+  "kind": "form",
+  "key": "indicators-indicator-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "New indicator",
+    "fa": "شاخص جدید"
+  },
+  "description": {
+    "en": "Form: new indicator",
+    "fa": "فرم: شاخص جدید"
+  },
+  "payload": {
+    "id": "indicators-indicator-create",
+    "openIn": "dialog",
+    "title": {
+      "en": "New indicator",
+      "fa": "شاخص جدید"
+    },
+    "submitLabel": {
+      "en": "Save",
+      "fa": "ثبت"
+    },
+    "actionKey": "indicators-indicator-create",
+    "columns": 2,
+    "fields": [
+      {
+        "name": "code",
+        "label": {
+          "en": "Code",
+          "fa": "کد"
+        },
+        "kind": "text",
+        "required": true,
+        "maxLength": 30
+      },
+      {
+        "name": "process",
+        "label": {
+          "en": "Process",
+          "fa": "فرآیند"
+        },
+        "kind": "text",
+        "required": true,
+        "maxLength": 100
+      },
+      {
+        "name": "name",
+        "label": {
+          "en": "Indicator",
+          "fa": "شاخص"
+        },
+        "kind": "text",
+        "required": true,
+        "maxLength": 300
+      },
+      {
+        "name": "nameFa",
+        "label": {
+          "en": "Indicator (Persian)",
+          "fa": "شاخص (فارسی)"
+        },
+        "kind": "text",
+        "maxLength": 300
+      },
+      {
+        "name": "formula",
+        "label": {
+          "en": "Formula",
+          "fa": "فرمول"
+        },
+        "kind": "textarea",
+        "span": 2
+      },
+      {
+        "name": "uom",
+        "label": {
+          "en": "Unit",
+          "fa": "واحد"
+        },
+        "kind": "text",
+        "maxLength": 50
+      },
+      {
+        "name": "direction",
+        "label": {
+          "en": "Direction",
+          "fa": "جهت مطلوب"
+        },
+        "kind": "select",
+        "optionsFrom": "indicators-opt-direction"
+      },
+      {
+        "name": "owner",
+        "label": {
+          "en": "Owner",
+          "fa": "مالک"
+        },
+        "kind": "text",
+        "maxLength": 256
+      },
+      {
+        "name": "period",
+        "label": {
+          "en": "Period",
+          "fa": "دوره"
+        },
+        "kind": "select",
+        "required": true,
+        "optionsFrom": "indicators-opt-period"
+      },
+      {
+        "name": "target",
+        "label": {
+          "en": "Target",
+          "fa": "هدف"
+        },
+        "kind": "number"
+      },
+      {
+        "name": "source",
+        "label": {
+          "en": "Source",
+          "fa": "منبع"
+        },
+        "kind": "select",
+        "optionsFrom": "indicators-opt-source"
+      },
+      {
+        "name": "approval",
+        "label": {
+          "en": "Approval",
+          "fa": "تصویب"
+        },
+        "kind": "select",
+        "optionsFrom": "indicators-opt-approval"
+      }
+    ]
+  }
+}

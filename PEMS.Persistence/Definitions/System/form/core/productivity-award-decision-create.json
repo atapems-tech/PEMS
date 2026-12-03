@@ -1,0 +1,85 @@
+{
+  "kind": "form",
+  "key": "productivity-award-decision-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "New award decision",
+    "fa": "تصمیم جایزه جدید"
+  },
+  "description": {
+    "en": "Form: new award decision",
+    "fa": "فرم: تصمیم جایزه جدید"
+  },
+  "payload": {
+    "id": "productivity-award-decision-create",
+    "openIn": "dialog",
+    "title": {
+      "en": "New award decision",
+      "fa": "تصمیم جایزه جدید"
+    },
+    "submitLabel": {
+      "en": "Save",
+      "fa": "ثبت"
+    },
+    "actionKey": "productivity-award-decision-create",
+    "columns": 2,
+    "fields": [
+      {
+        "name": "period",
+        "label": {
+          "en": "Period",
+          "fa": "دوره"
+        },
+        "kind": "text",
+        "required": true,
+        "maxLength": 20
+      },
+      {
+        "name": "targetLevel",
+        "label": {
+          "en": "Target level",
+          "fa": "سطح هدف"
+        },
+        "kind": "text",
+        "maxLength": 100
+      },
+      {
+        "name": "basis",
+        "label": {
+          "en": "Basis (score, trend, maturity, resources)",
+          "fa": "مبنا (امتیاز، روند، بلوغ، منابع)"
+        },
+        "kind": "textarea",
+        "span": 2
+      },
+      {
+        "name": "decision",
+        "label": {
+          "en": "Decision",
+          "fa": "تصمیم"
+        },
+        "kind": "select",
+        "required": true,
+        "optionsFrom": "productivity-opt-award-decision"
+      },
+      {
+        "name": "decidedBy",
+        "label": {
+          "en": "Decided by",
+          "fa": "تصمیم‌گیرنده"
+        },
+        "kind": "text",
+        "maxLength": 256
+      },
+      {
+        "name": "decisionDate",
+        "label": {
+          "en": "Date",
+          "fa": "تاریخ"
+        },
+        "kind": "date"
+      }
+    ]
+  }
+}

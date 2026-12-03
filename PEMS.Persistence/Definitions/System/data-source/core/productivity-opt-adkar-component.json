@@ -1,0 +1,25 @@
+{
+  "kind": "data-source",
+  "key": "productivity-opt-adkar-component",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "ADKAR components",
+    "fa": "مؤلفه‌های ADKAR"
+  },
+  "description": {
+    "en": "Options: ADKAR components",
+    "fa": "گزینه‌ها: مؤلفه‌های ADKAR"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record-options",
+    "parameters": {
+      "recordType": "productivity-option",
+      "label": "name",
+      "where": {
+        "list": "adkar-component"
+      }
+    }
+  }
+}

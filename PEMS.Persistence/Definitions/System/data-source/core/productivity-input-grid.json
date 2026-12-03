@@ -1,0 +1,53 @@
+{
+  "kind": "data-source",
+  "key": "productivity-input-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Improvement inputs",
+    "fa": "ورودی‌های بهبود"
+  },
+  "description": {
+    "en": "Rows of Improvement inputs",
+    "fa": "ردیف‌های ورودی‌های بهبود"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "productivity-input",
+      "fields": [
+        "code",
+        "inputDate",
+        "source",
+        "unit",
+        "description",
+        "decision",
+        "reason",
+        "projectId",
+        "isActive"
+      ],
+      "search": [
+        "code",
+        "unit",
+        "description",
+        "reason"
+      ],
+      "sort": [
+        "-code"
+      ],
+      "lookups": [
+        {
+          "name": "sourceName",
+          "field": "source",
+          "label": "name"
+        },
+        {
+          "name": "projectIdName",
+          "field": "projectId",
+          "label": "code"
+        }
+      ]
+    }
+  }
+}

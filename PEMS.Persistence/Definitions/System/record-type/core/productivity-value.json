@@ -1,0 +1,81 @@
+{
+  "kind": "record-type",
+  "key": "productivity-value",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Organizational value",
+    "fa": "ارزش سازمانی"
+  },
+  "description": {
+    "en": "The organization's values; each has behaviour codes and adherence results.",
+    "fa": "ارزش‌های سازمان؛ هر ارزش کدهای رفتاری و نتیجه‌ی پایبندی دارد."
+  },
+  "payload": {
+    "titleField": "name",
+    "fields": [
+      {
+        "name": "code",
+        "type": "text",
+        "title": {
+          "en": "Code",
+          "fa": "کد"
+        },
+        "maxLength": 10,
+        "required": true,
+        "unique": true
+      },
+      {
+        "name": "name",
+        "type": "text",
+        "title": {
+          "en": "Value",
+          "fa": "ارزش"
+        },
+        "maxLength": 200,
+        "required": true
+      },
+      {
+        "name": "nameFa",
+        "type": "text",
+        "title": {
+          "en": "Value (Persian)",
+          "fa": "ارزش (فارسی)"
+        },
+        "maxLength": 200
+      },
+      {
+        "name": "description",
+        "type": "text",
+        "title": {
+          "en": "Description",
+          "fa": "شرح"
+        },
+        "multiline": true
+      },
+      {
+        "name": "descriptionFa",
+        "type": "text",
+        "title": {
+          "en": "Description (Persian)",
+          "fa": "شرح (فارسی)"
+        },
+        "multiline": true
+      },
+      {
+        "name": "displayOrder",
+        "type": "number",
+        "title": {
+          "en": "Order",
+          "fa": "ترتیب"
+        }
+      }
+    ],
+    "permissions": {
+      "read": "Productivity.View",
+      "create": "Productivity.Edit",
+      "edit": "Productivity.Edit",
+      "delete": "Productivity.Approve"
+    }
+  }
+}

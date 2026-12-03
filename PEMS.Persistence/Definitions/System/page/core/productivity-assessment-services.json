@@ -1,0 +1,116 @@
+{
+  "kind": "page",
+  "key": "productivity-assessment-services",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Assessment services",
+    "fa": "سرویس‌های ارزیابی"
+  },
+  "description": {
+    "en": "List of assessment services (page definition)",
+    "fa": "فهرست سرویس‌های ارزیابی (تعریف صفحه)"
+  },
+  "payload": {
+    "layout": "list-page",
+    "route": "productivity-assessment-services",
+    "template": "entity-list",
+    "args": {
+      "id": "productivity-assessment-services",
+      "url": "/d/productivity-assessment-service-grid",
+      "idField": "id",
+      "viewsKey": "productivity-assessment-services",
+      "columns": [
+        {
+          "key": "code",
+          "header": {
+            "en": "Code",
+            "fa": "کد"
+          },
+          "width": 180
+        },
+        {
+          "key": "name",
+          "header": {
+            "en": "Name",
+            "fa": "نام"
+          },
+          "width": 180
+        },
+        {
+          "key": "ownerUnit",
+          "header": {
+            "en": "Owner unit",
+            "fa": "واحد مالک"
+          },
+          "width": 180
+        },
+        {
+          "key": "serviceStatusName",
+          "header": {
+            "en": "State",
+            "fa": "وضعیت"
+          },
+          "width": 180
+        },
+        {
+          "key": "lastResult",
+          "header": {
+            "en": "Last result",
+            "fa": "آخرین نتیجه"
+          },
+          "width": 180
+        },
+        {
+          "key": "isActive",
+          "header": {
+            "en": "Active",
+            "fa": "فعال"
+          },
+          "width": 90,
+          "type": "bool"
+        },
+        {
+          "key": "_actions",
+          "header": {
+            "en": "Actions",
+            "fa": "عملیات"
+          },
+          "type": "actions",
+          "width": 260,
+          "sortable": false,
+          "filterable": false,
+          "actions": [
+            {
+              "key": "edit",
+              "label": {
+                "en": "Edit",
+                "fa": "ویرایش"
+              },
+              "url": "/f/productivity-assessment-service-edit/{id}",
+              "method": "get"
+            },
+            {
+              "key": "toggle",
+              "label": {
+                "en": "Activate / deactivate",
+                "fa": "فعال / غیرفعال"
+              },
+              "url": "/a/productivity-assessment-service-toggle",
+              "method": "post",
+              "confirm": {
+                "en": "Change the status?",
+                "fa": "وضعیت تغییر کند؟"
+              }
+            }
+          ]
+        }
+      ],
+      "newUrl": "/f/productivity-assessment-service-create",
+      "newLabel": {
+        "en": "New assessment service",
+        "fa": "سرویس ارزیابی جدید"
+      }
+    }
+  }
+}

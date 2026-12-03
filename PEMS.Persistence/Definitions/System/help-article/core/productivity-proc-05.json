@@ -1,0 +1,51 @@
+{
+  "kind": "help-article",
+  "key": "productivity-proc-05",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Process maturity and review",
+    "fa": "بلوغ و بازنگری فرآیند"
+  },
+  "description": {
+    "en": "Reference procedure of the productivity and transformation process (neutral, generic).",
+    "fa": "روش مرجع فرآیند بهره‌وری و تحول (خنثی و عمومی)."
+  },
+  "payload": {
+    "code": "PT-PROC-05",
+    "category": "productivity",
+    "categoryTitle": {
+      "en": "Productivity and transformation",
+      "fa": "بهره‌وری و تحول"
+    },
+    "categoryIcon": "bi-graph-up-arrow",
+    "type": "Workflow",
+    "order": 5,
+    "roles": [
+      "Productivity.Specialist",
+      "Productivity.ProcessOwner"
+    ],
+    "title": {
+      "en": "Process maturity and review",
+      "fa": "بلوغ و بازنگری فرآیند"
+    },
+    "summary": {
+      "en": "Measure the process with its indicators, assess its maturity on a five-level scale once a year, report its status and improve it through management review.Indicators.",
+      "fa": "سنجش فرآیند با شاخص‌هایش، ارزیابی سالانه‌ی بلوغ آن در مقیاس پنج‌سطحی، گزارش وضعیت و بهبود آن از مسیر بازنگری مدیریت.شاخص‌ها."
+    },
+    "body": {
+      "en": "<p><strong>Purpose.</strong> Measure the process with its indicators, assess its maturity on a five-level scale once a year, report its status and improve it through management review.</p><p><strong>Indicators.</strong> Each indicator is registered once in the indicator bank with common columns (code, title, formula, unit, direction, owner, period, target, source: bank or proposed, approval state) and its values are entered per period. Proposed indicators enter the bank after approval.</p><p><strong>Five maturity levels (criteria for this process).</strong></p><table><thead><tr><th>Level</th><th>Title</th><th>Criterion</th></tr></thead><tbody><tr><td>1</td><td>Initial</td><td>No documented model; no excellence assessment; improvement is ad hoc without one register; change needs are not tracked</td></tr><tr><td>2</td><td>Initial documentation</td><td>Procedure, instructions, forms and records approved; bodies defined; first assessment, projects and change needs recorded</td></tr><tr><td>3</td><td>Systematic deployment</td><td>Yearly internal assessment with trained assessors; all projects and change needs managed from one register; quarterly portfolio monitoring</td></tr><tr><td>4</td><td>Managed and measurable</td><td>The excellence score has a trend; project effectiveness and the effect of transformation on indicators are measured and reviewed</td></tr><tr><td>5</td><td>Continuous improvement and excellence</td><td>External benchmarking and the award are part of the decision cycle; improvement culture is embedded; sustainability is monitored</td></tr></tbody></table><p><strong>Assessment.</strong> Once a year the specialist assesses each sub-process with the maturity form on documented evidence (document, record, indicator), sets the target level and the action to rise, and the process owner approves it before the committee review. <strong>Overall level</strong> = the lowest level whose criteria are all met (not an average).</p><p><strong>Status report.</strong> A yearly report (with a quarterly summary) contains: score and trend of excellence, indicators, projects and savings, transformation portfolio, change needs and their results, a <strong>maturity assessment</strong> chapter (per sub-process: evidence, current level, target level) and a <strong>gap analysis</strong> chapter, then the plan. The process owner presents the summary to management review.</p><p><strong>Mapping to standards.</strong></p><table><thead><tr><th>Clause / criterion</th><th>Topic</th><th>Place in this process</th></tr></thead><tbody><tr><td>ISO 9001 6.1, 6.2</td><td>Risks and opportunities; quality objectives</td><td>Excellence plan and strategy records</td></tr><tr><td>ISO 9001 6.3</td><td>Planning of changes</td><td>Change management; here: change-need referral and readiness of transformation programs</td></tr><tr><td>ISO 9001 9.1, 9.3</td><td>Monitoring, measurement, management review</td><td>Indicators, status report, review</td></tr><tr><td>ISO 9001 10.1-10.3</td><td>Improvement, nonconformity and corrective action, continual improvement</td><td>Sub-process 2; nonconformity in the CAPA process</td></tr><tr><td>EFQM 2025 criteria 1-4</td><td>Direction and execution</td><td>Yearly assessment and working groups</td></tr><tr><td>EFQM 2025 criterion 5</td><td>Driving performance and transformation</td><td>Sub-processes 2 to 4</td></tr><tr><td>EFQM 2025 criteria 6-7</td><td>Results</td><td>Indicators and trends; result opportunities</td></tr></tbody></table><p><strong>Records.</strong></p><table><thead><tr><th>Record</th><th>Main fields</th></tr></thead><tbody><tr><td>Maturity criterion</td><td>process, sub-process, level 1-5, criterion text</td></tr><tr><td>Maturity assessment</td><td>code, process, period, date, assessor, approver, overall level</td></tr><tr><td>Maturity assessment row</td><td>sub-process, current level, evidence, target level, action to rise</td></tr><tr><td>Indicator</td><td>code, process, title, formula, unit, direction, owner, period, target, source, approval state</td></tr><tr><td>Indicator value</td><td>indicator, period, value, entered by, note</td></tr></tbody></table>",
+      "fa": "<p><strong>هدف.</strong> سنجش فرآیند با شاخص‌هایش، ارزیابی سالانه‌ی بلوغ آن در مقیاس پنج‌سطحی، گزارش وضعیت و بهبود آن از مسیر بازنگری مدیریت.</p><p><strong>شاخص‌ها.</strong> هر شاخص یک بار در بانک شاخص با ستون‌های مشترک (کد، عنوان، فرمول، واحد، جهت مطلوب، مالک، دوره، هدف، منبع: بانک یا پیشنهادی، وضعیت تصویب) ثبت و مقدار آن در هر دوره وارد می‌شود. شاخص‌های پیشنهادی پس از تصویب وارد بانک می‌شوند.</p><p><strong>پنج سطح بلوغ (معیار این فرآیند).</strong></p><table><thead><tr><th>سطح</th><th>عنوان</th><th>معیار احراز</th></tr></thead><tbody><tr><td>۱</td><td>آغازین</td><td>مدل مدون نیست؛ ارزیابی تعالی انجام نشده؛ بهبود موردی و بدون ثبت واحد است؛ نیاز به تغییر پیگیری نمی‌شود</td></tr><tr><td>۲</td><td>مستندسازی اولیه</td><td>روش اجرایی، دستورالعمل‌ها، فرم‌ها و سوابق تصویب شده‌اند؛ ارکان تعریف شده؛ نخستین ارزیابی، پروژه‌ها و نیازهای تغییر ثبت شده‌اند</td></tr><tr><td>۳</td><td>استقرار نظام‌مند</td><td>ارزیابی داخلی سالانه با ارزیابان آموزش‌دیده؛ همه‌ی پروژه‌ها و نیازهای تغییر از یک ثبت واحد مدیریت می‌شوند؛ پایش فصلی سبد</td></tr><tr><td>۴</td><td>مدیریت‌شده و قابل‌اندازه‌گیری</td><td>امتیاز تعالی روند دارد؛ اثربخشی پروژه‌ها و اثر تحول بر شاخص‌ها اندازه‌گیری و بازنگری می‌شود</td></tr><tr><td>۵</td><td>بهبود مستمر و تعالی</td><td>هم‌طرازی بیرونی و جایزه جزء چرخه‌ی تصمیم است؛ فرهنگ بهبود نهادینه است؛ پایداری نتایج پایش می‌شود</td></tr></tbody></table><p><strong>ارزیابی.</strong> کارشناس سالی یک بار هر زیرفرآیند را با فرم ارزیابی بلوغ و بر پایه‌ی شواهد مستند (سند، سابقه، شاخص) ارزیابی، سطح هدف و اقدام ارتقا را تعیین می‌کند و متولی فرآیند پیش از بررسی در کمیته آن را تأیید می‌کند. <strong>سطح کلی</strong> = پایین‌ترین سطحی که همه‌ی معیارهای آن احراز شده (نه میانگین).</p><p><strong>گزارش وضعیت.</strong> گزارش سالانه (با خلاصه‌ی فصلی) شامل: امتیاز و روند تعالی، شاخص‌ها، پروژه‌ها و صرفه‌ها، سبد تحول، نیازهای تغییر و نتیجه‌ی آن‌ها، فصل <strong>ارزیابی بلوغ</strong> (برای هر زیرفرآیند: شاهد، سطح فعلی، سطح هدف) و فصل <strong>تحلیل شکاف</strong>، سپس برنامه. متولی فرآیند خلاصه را به بازنگری مدیریت ارائه می‌کند.</p><p><strong>نگاشت به استانداردها.</strong></p><table><thead><tr><th>بند / معیار</th><th>موضوع</th><th>جایگاه در این فرآیند</th></tr></thead><tbody><tr><td>ISO 9001 ۶.۱ و ۶.۲</td><td>ریسک و فرصت؛ اهداف کیفیت</td><td>برنامه‌ی تعالی و سوابق استراتژی</td></tr><tr><td>ISO 9001 ۶.۳</td><td>برنامه‌ریزی تغییرات</td><td>مدیریت تغییر؛ در این‌جا: ارجاع نیاز به تغییر و آمادگی برنامه‌های تحول</td></tr><tr><td>ISO 9001 ۹.۱ و ۹.۳</td><td>پایش، اندازه‌گیری، بازنگری مدیریت</td><td>شاخص‌ها، گزارش وضعیت، بازنگری</td></tr><tr><td>ISO 9001 ۱۰.۱ تا ۱۰.۳</td><td>بهبود، عدم‌انطباق و اقدام اصلاحی، بهبود مستمر</td><td>زیرفرآیند ۲؛ عدم‌انطباق در فرآیند CAPA</td></tr><tr><td>EFQM 2025 معیارهای ۱ تا ۴</td><td>جهت‌دهی و اجرا</td><td>ارزیابی سالانه و کارگروه‌ها</td></tr><tr><td>EFQM 2025 معیار ۵</td><td>هدایت عملکرد و تحول</td><td>زیرفرآیندهای ۲ تا ۴</td></tr><tr><td>EFQM 2025 معیارهای ۶ و ۷</td><td>نتایج</td><td>شاخص‌ها و روندها؛ فرصت‌های بهبود نتایج</td></tr></tbody></table><p><strong>سوابق.</strong></p><table><thead><tr><th>رکورد</th><th>فیلدهای اصلی</th></tr></thead><tbody><tr><td>معیار بلوغ</td><td>فرآیند، زیرفرآیند، سطح ۱ تا ۵، متن معیار</td></tr><tr><td>ارزیابی بلوغ</td><td>کد، فرآیند، دوره، تاریخ، ارزیاب، تأییدکننده، سطح کلی</td></tr><tr><td>سطر ارزیابی بلوغ</td><td>زیرفرآیند، سطح فعلی، شاهد، سطح هدف، اقدام ارتقا</td></tr><tr><td>شاخص</td><td>کد، فرآیند، عنوان، فرمول، واحد، جهت مطلوب، مالک، دوره، هدف، منبع، وضعیت تصویب</td></tr><tr><td>مقدار شاخص</td><td>شاخص، دوره، مقدار، ثبت‌کننده، توضیح</td></tr></tbody></table>"
+    },
+    "keywords": {
+      "en": "maturity, indicators, ISO 9001, management review",
+      "fa": "بلوغ، شاخص، ISO 9001، بازنگری مدیریت"
+    },
+    "related": [
+      "PT-PROC-01",
+      "PT-PROC-02",
+      "PT-PROC-03",
+      "PT-PROC-04"
+    ]
+  }
+}

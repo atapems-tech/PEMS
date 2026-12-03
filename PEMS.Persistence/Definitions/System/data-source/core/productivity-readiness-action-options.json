@@ -1,0 +1,22 @@
+{
+  "kind": "data-source",
+  "key": "productivity-readiness-action-options",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Readiness actions",
+    "fa": "اقدام‌های آمادگی"
+  },
+  "description": {
+    "en": "Options: Readiness actions",
+    "fa": "گزینه‌ها: اقدام‌های آمادگی"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record-options",
+    "parameters": {
+      "recordType": "productivity-readiness-action",
+      "label": "action"
+    }
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "kind": "action",
+  "key": "productivity-award-decision-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "New award decision",
+    "fa": "تصمیم جایزه جدید"
+  },
+  "description": {
+    "en": "Creates a award decision.",
+    "fa": "ثبت تصمیم جایزه."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.create",
+    "parameters": {
+      "recordType": "productivity-award-decision",
+      "map": {
+        "period": "period",
+        "targetLevel": "targetLevel",
+        "basis": "basis",
+        "decision": "decision",
+        "decidedBy": "decidedBy",
+        "decisionDate": "decisionDate"
+      },
+      "required": [
+        "period",
+        "decision"
+      ]
+    },
+    "success": {
+      "en": "Award decision saved.",
+      "fa": "تصمیم جایزه ثبت شد."
+    },
+    "redirect": "/p/productivity-award-decisions"
+  }
+}

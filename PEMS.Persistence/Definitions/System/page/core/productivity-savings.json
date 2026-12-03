@@ -1,0 +1,152 @@
+{
+  "kind": "page",
+  "key": "productivity-savings",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Saving estimates",
+    "fa": "برآوردهای صرفه"
+  },
+  "description": {
+    "en": "List of saving estimates (page definition)",
+    "fa": "فهرست برآوردهای صرفه (تعریف صفحه)"
+  },
+  "payload": {
+    "layout": "list-page",
+    "route": "productivity-savings",
+    "template": "entity-list",
+    "args": {
+      "id": "productivity-savings",
+      "url": "/d/productivity-saving-grid",
+      "idField": "id",
+      "viewsKey": "productivity-savings",
+      "columns": [
+        {
+          "key": "code",
+          "header": {
+            "en": "Number",
+            "fa": "شماره"
+          },
+          "width": 180
+        },
+        {
+          "key": "sourceKindName",
+          "header": {
+            "en": "Source",
+            "fa": "منبع"
+          },
+          "width": 180
+        },
+        {
+          "key": "projectIdName",
+          "header": {
+            "en": "Project",
+            "fa": "پروژه"
+          },
+          "width": 180
+        },
+        {
+          "key": "adjusted",
+          "header": {
+            "en": "Adjusted net saving",
+            "fa": "صرفه‌ی خالص تعدیل‌شده"
+          },
+          "width": 120,
+          "type": "number"
+        },
+        {
+          "key": "paybackMonths",
+          "header": {
+            "en": "Payback (months)",
+            "fa": "بازگشت سرمایه (ماه)"
+          },
+          "width": 120,
+          "type": "number"
+        },
+        {
+          "key": "financeResultName",
+          "header": {
+            "en": "Finance result",
+            "fa": "نتیجه‌ی مالی"
+          },
+          "width": 180
+        },
+        {
+          "key": "confirmedAmount",
+          "header": {
+            "en": "Confirmed amount",
+            "fa": "مبلغ تأییدشده"
+          },
+          "width": 120,
+          "type": "number"
+        },
+        {
+          "key": "status",
+          "header": {
+            "en": "Status",
+            "fa": "وضعیت"
+          },
+          "width": 180
+        },
+        {
+          "key": "isActive",
+          "header": {
+            "en": "Active",
+            "fa": "فعال"
+          },
+          "width": 90,
+          "type": "bool"
+        },
+        {
+          "key": "_actions",
+          "header": {
+            "en": "Actions",
+            "fa": "عملیات"
+          },
+          "type": "actions",
+          "width": 260,
+          "sortable": false,
+          "filterable": false,
+          "actions": [
+            {
+              "key": "edit",
+              "label": {
+                "en": "Edit",
+                "fa": "ویرایش"
+              },
+              "url": "/f/productivity-saving-edit/{id}",
+              "method": "get"
+            },
+            {
+              "key": "finance",
+              "label": {
+                "en": "Finance result",
+                "fa": "نتیجه‌ی مالی"
+              },
+              "url": "/f/productivity-saving-finance/{id}",
+              "method": "get"
+            },
+            {
+              "key": "toggle",
+              "label": {
+                "en": "Activate / deactivate",
+                "fa": "فعال / غیرفعال"
+              },
+              "url": "/a/productivity-saving-toggle",
+              "method": "post",
+              "confirm": {
+                "en": "Change the status?",
+                "fa": "وضعیت تغییر کند؟"
+              }
+            }
+          ]
+        }
+      ],
+      "newUrl": "/f/productivity-saving-create",
+      "newLabel": {
+        "en": "New saving estimate",
+        "fa": "برآورد صرفه جدید"
+      }
+    }
+  }
+}

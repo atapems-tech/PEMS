@@ -1,0 +1,95 @@
+{
+  "kind": "form",
+  "key": "productivity-program-step-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "New program step",
+    "fa": "گام برنامه جدید"
+  },
+  "description": {
+    "en": "Form: new program step",
+    "fa": "فرم: گام برنامه جدید"
+  },
+  "payload": {
+    "id": "productivity-program-step-create",
+    "openIn": "dialog",
+    "title": {
+      "en": "New program step",
+      "fa": "گام برنامه جدید"
+    },
+    "submitLabel": {
+      "en": "Save",
+      "fa": "ثبت"
+    },
+    "actionKey": "productivity-program-step-create",
+    "columns": 2,
+    "fields": [
+      {
+        "name": "programId",
+        "label": {
+          "en": "Program",
+          "fa": "برنامه"
+        },
+        "kind": "select",
+        "required": true,
+        "optionsFrom": "productivity-program-options"
+      },
+      {
+        "name": "kotterStep",
+        "label": {
+          "en": "Kotter step",
+          "fa": "گام کاتر"
+        },
+        "kind": "select",
+        "required": true,
+        "optionsFrom": "productivity-opt-kotter-step"
+      },
+      {
+        "name": "activity",
+        "label": {
+          "en": "Activity",
+          "fa": "فعالیت"
+        },
+        "kind": "text",
+        "required": true,
+        "maxLength": 300
+      },
+      {
+        "name": "owner",
+        "label": {
+          "en": "Owner",
+          "fa": "مسئول"
+        },
+        "kind": "text",
+        "maxLength": 256
+      },
+      {
+        "name": "dueDate",
+        "label": {
+          "en": "Time",
+          "fa": "زمان"
+        },
+        "kind": "date"
+      },
+      {
+        "name": "output",
+        "label": {
+          "en": "Output",
+          "fa": "خروجی"
+        },
+        "kind": "text",
+        "maxLength": 300
+      },
+      {
+        "name": "stepStatus",
+        "label": {
+          "en": "State",
+          "fa": "وضعیت"
+        },
+        "kind": "select",
+        "optionsFrom": "productivity-opt-step-status"
+      }
+    ]
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "kind": "data-source",
+  "key": "productivity-opt-finding-status",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Finding states",
+    "fa": "وضعیت یافته"
+  },
+  "description": {
+    "en": "Options: Finding states",
+    "fa": "گزینه‌ها: وضعیت یافته"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record-options",
+    "parameters": {
+      "recordType": "productivity-option",
+      "label": "name",
+      "where": {
+        "list": "finding-status"
+      }
+    }
+  }
+}

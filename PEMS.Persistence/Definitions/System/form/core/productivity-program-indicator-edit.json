@@ -1,0 +1,84 @@
+{
+  "kind": "form",
+  "key": "productivity-program-indicator-edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Edit program indicator",
+    "fa": "ویرایش شاخص برنامه"
+  },
+  "description": {
+    "en": "Form: edit program indicator",
+    "fa": "فرم: ویرایش شاخص برنامه"
+  },
+  "payload": {
+    "id": "productivity-program-indicator-edit",
+    "openIn": "dialog",
+    "title": {
+      "en": "Edit program indicator",
+      "fa": "ویرایش شاخص برنامه"
+    },
+    "submitLabel": {
+      "en": "Save",
+      "fa": "ذخیره"
+    },
+    "actionKey": "productivity-program-indicator-edit",
+    "columns": 2,
+    "warnOnLeave": true,
+    "fields": [
+      {
+        "name": "programId",
+        "label": {
+          "en": "Program",
+          "fa": "برنامه"
+        },
+        "kind": "select",
+        "required": true,
+        "optionsFrom": "productivity-program-options"
+      },
+      {
+        "name": "indicatorName",
+        "label": {
+          "en": "Indicator",
+          "fa": "شاخص"
+        },
+        "kind": "text",
+        "required": true,
+        "maxLength": 200
+      },
+      {
+        "name": "baseline",
+        "label": {
+          "en": "Baseline",
+          "fa": "مبنا"
+        },
+        "kind": "number"
+      },
+      {
+        "name": "target",
+        "label": {
+          "en": "Target",
+          "fa": "هدف"
+        },
+        "kind": "number"
+      },
+      {
+        "name": "current",
+        "label": {
+          "en": "Current value",
+          "fa": "مقدار فعلی"
+        },
+        "kind": "number"
+      },
+      {
+        "name": "strategicLink",
+        "label": {
+          "en": "Strategic action or goal",
+          "fa": "اقدام یا هدف استراتژیک"
+        },
+        "kind": "text",
+        "maxLength": 100
+      }
+    ]
+  }
+}

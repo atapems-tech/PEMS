@@ -1,0 +1,22 @@
+{
+  "kind": "data-source",
+  "key": "productivity-stage-options",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Project stages",
+    "fa": "مراحل پروژه"
+  },
+  "description": {
+    "en": "Options: Project stages",
+    "fa": "گزینه‌ها: مراحل پروژه"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record-options",
+    "parameters": {
+      "recordType": "productivity-stage",
+      "label": "name"
+    }
+  }
+}

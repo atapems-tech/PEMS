@@ -1,0 +1,61 @@
+{
+  "kind": "reference-data",
+  "key": "productivity-change-result",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Change-need results",
+    "fa": "نتیجه‌ی نیاز به تغییر"
+  },
+  "description": {
+    "en": "Change-need results",
+    "fa": "نتیجه‌ی نیاز به تغییر"
+  },
+  "payload": {
+    "list": "productivity-change-result",
+    "recordType": "productivity-option",
+    "owner": "platform",
+    "rows": [
+      {
+        "key": "CHANGE_RESULT__APPROVED",
+        "values": {
+          "list": "change-result",
+          "code": "APPROVED",
+          "name": "Approved and planned",
+          "nameFa": "تصویب و برنامه‌ریزی‌شده",
+          "displayOrder": 10
+        }
+      },
+      {
+        "key": "CHANGE_RESULT__DONE",
+        "values": {
+          "list": "change-result",
+          "code": "DONE",
+          "name": "Implemented",
+          "nameFa": "اجراشده",
+          "displayOrder": 20
+        }
+      },
+      {
+        "key": "CHANGE_RESULT__REJECTED",
+        "values": {
+          "list": "change-result",
+          "code": "REJECTED",
+          "name": "Rejected",
+          "nameFa": "ردشده",
+          "displayOrder": 30
+        }
+      },
+      {
+        "key": "CHANGE_RESULT__PENDING",
+        "values": {
+          "list": "change-result",
+          "code": "PENDING",
+          "name": "Pending",
+          "nameFa": "در انتظار",
+          "displayOrder": 40
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "kind": "reference-data",
+  "key": "productivity-sample-j-programs",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Sample: transformation programs",
+    "fa": "نمونه: برنامه‌های تحول"
+  },
+  "description": {
+    "en": "Synthetic demo rows (applied only where samples are on).",
+    "fa": "ردیف‌های نمایشی ساختگی (فقط جایی که نمونه‌ها روشن است)."
+  },
+  "payload": {
+    "list": "productivity-sample-j-programs",
+    "recordType": "productivity-program",
+    "owner": "application",
+    "sample": true,
+    "rows": [
+      {
+        "key": "DEMO-TP-1",
+        "values": {
+          "code": "DEMO-TP-01",
+          "programTitle": "Process-based working",
+          "owner": "demo.manager1",
+          "programType": "PROGRAM_TYPE__PROCESS",
+          "fromDate": "2030-01-01",
+          "toDate": "2031-06-30",
+          "needGoal": "Move every unit to process-based working with one register.",
+          "progress": 35,
+          "status": "running"
+        }
+      }
+    ]
+  }
+}

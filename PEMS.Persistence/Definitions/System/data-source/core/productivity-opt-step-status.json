@@ -1,0 +1,25 @@
+{
+  "kind": "data-source",
+  "key": "productivity-opt-step-status",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Step states",
+    "fa": "وضعیت گام"
+  },
+  "description": {
+    "en": "Options: Step states",
+    "fa": "گزینه‌ها: وضعیت گام"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record-options",
+    "parameters": {
+      "recordType": "productivity-option",
+      "label": "name",
+      "where": {
+        "list": "step-status"
+      }
+    }
+  }
+}

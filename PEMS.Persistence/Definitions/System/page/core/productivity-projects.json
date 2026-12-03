@@ -1,0 +1,150 @@
+{
+  "kind": "page",
+  "key": "productivity-projects",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Improvement projects",
+    "fa": "پروژه‌های بهبود"
+  },
+  "description": {
+    "en": "List of improvement projects (page definition)",
+    "fa": "فهرست پروژه‌های بهبود (تعریف صفحه)"
+  },
+  "payload": {
+    "layout": "list-page",
+    "route": "productivity-projects",
+    "template": "entity-list",
+    "args": {
+      "id": "productivity-projects",
+      "url": "/d/productivity-project-grid",
+      "idField": "id",
+      "viewsKey": "productivity-projects",
+      "columns": [
+        {
+          "key": "code",
+          "header": {
+            "en": "Number",
+            "fa": "شماره"
+          },
+          "width": 180
+        },
+        {
+          "key": "projectTitle",
+          "header": {
+            "en": "Title",
+            "fa": "عنوان"
+          },
+          "width": 180
+        },
+        {
+          "key": "unit",
+          "header": {
+            "en": "Unit",
+            "fa": "واحد"
+          },
+          "width": 180
+        },
+        {
+          "key": "leader",
+          "header": {
+            "en": "Project leader",
+            "fa": "رهبر پروژه"
+          },
+          "width": 180
+        },
+        {
+          "key": "approach",
+          "header": {
+            "en": "Approach",
+            "fa": "رویکرد"
+          },
+          "width": 180
+        },
+        {
+          "key": "stageIdName",
+          "header": {
+            "en": "Current stage",
+            "fa": "مرحله‌ی جاری"
+          },
+          "width": 180
+        },
+        {
+          "key": "attainment",
+          "header": {
+            "en": "Target attainment (%)",
+            "fa": "تحقق هدف (٪)"
+          },
+          "width": 120,
+          "type": "number"
+        },
+        {
+          "key": "status",
+          "header": {
+            "en": "Status",
+            "fa": "وضعیت"
+          },
+          "width": 180
+        },
+        {
+          "key": "isActive",
+          "header": {
+            "en": "Active",
+            "fa": "فعال"
+          },
+          "width": 90,
+          "type": "bool"
+        },
+        {
+          "key": "_actions",
+          "header": {
+            "en": "Actions",
+            "fa": "عملیات"
+          },
+          "type": "actions",
+          "width": 260,
+          "sortable": false,
+          "filterable": false,
+          "actions": [
+            {
+              "key": "open",
+              "label": {
+                "en": "Open",
+                "fa": "باز کردن"
+              },
+              "url": "/p/productivity-project-details?id={id}",
+              "method": "get"
+            },
+            {
+              "key": "edit",
+              "label": {
+                "en": "Edit",
+                "fa": "ویرایش"
+              },
+              "url": "/f/productivity-project-edit/{id}",
+              "method": "get"
+            },
+            {
+              "key": "toggle",
+              "label": {
+                "en": "Activate / deactivate",
+                "fa": "فعال / غیرفعال"
+              },
+              "url": "/a/productivity-project-toggle",
+              "method": "post",
+              "confirm": {
+                "en": "Change the status?",
+                "fa": "وضعیت تغییر کند؟"
+              }
+            }
+          ]
+        }
+      ],
+      "newUrl": "/f/productivity-project-create",
+      "newLabel": {
+        "en": "New improvement project",
+        "fa": "پروژه‌ی بهبود جدید"
+      }
+    }
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "kind": "reference-data",
+  "key": "indicators-direction",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Desired direction",
+    "fa": "جهت مطلوب"
+  },
+  "description": {
+    "en": "Desired direction",
+    "fa": "جهت مطلوب"
+  },
+  "payload": {
+    "list": "indicators-direction",
+    "recordType": "indicators-option",
+    "owner": "platform",
+    "rows": [
+      {
+        "key": "DIRECTION__UP",
+        "values": {
+          "list": "direction",
+          "code": "UP",
+          "name": "Higher is better",
+          "nameFa": "بیشتر بهتر",
+          "displayOrder": 10
+        }
+      },
+      {
+        "key": "DIRECTION__DOWN",
+        "values": {
+          "list": "direction",
+          "code": "DOWN",
+          "name": "Lower is better",
+          "nameFa": "کمتر بهتر",
+          "displayOrder": 20
+        }
+      },
+      {
+        "key": "DIRECTION__RANGE",
+        "values": {
+          "list": "direction",
+          "code": "RANGE",
+          "name": "Within a range",
+          "nameFa": "در بازه",
+          "displayOrder": 30
+        }
+      }
+    ]
+  }
+}

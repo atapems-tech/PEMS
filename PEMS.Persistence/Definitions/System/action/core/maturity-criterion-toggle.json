@@ -1,0 +1,26 @@
+{
+  "kind": "action",
+  "key": "maturity-criterion-toggle",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Activate / deactivate maturity criterion",
+    "fa": "فعال / غیرفعال کردن معیار بلوغ"
+  },
+  "description": {
+    "en": "Switches the active flag of a row.",
+    "fa": "فعال بودن یک ردیف را تغییر می‌دهد."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.toggle",
+    "parameters": {
+      "recordType": "maturity-criterion"
+    },
+    "success": {
+      "en": "Status changed.",
+      "fa": "وضعیت تغییر کرد."
+    },
+    "redirect": "/p/maturity-criteria"
+  }
+}

@@ -1,0 +1,79 @@
+{
+  "kind": "action",
+  "key": "productivity-saving-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "New saving estimate",
+    "fa": "برآورد صرفه جدید"
+  },
+  "description": {
+    "en": "Creates a saving estimate.",
+    "fa": "ثبت برآورد صرفه."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "action.steps",
+    "parameters": {
+      "steps": [
+        {
+          "handler": "file.upload",
+          "as": "evidence",
+          "parameters": {
+            "field": "evidence",
+            "profile": "attachment",
+            "folder": "productivity"
+          }
+        },
+        {
+          "handler": "record.create",
+          "as": "rec",
+          "parameters": {
+            "recordType": "productivity-saving",
+            "map": {
+              "sourceKind": "sourceKind",
+              "projectId": "projectId",
+              "sourceRef": "sourceRef",
+              "baselineSource": "baselineSource",
+              "baselinePeriod": "baselinePeriod",
+              "unitCostBefore": "unitCostBefore",
+              "unitCostAfter": "unitCostAfter",
+              "yearlyVolume": "yearlyVolume",
+              "addedBenefit": "addedBenefit",
+              "addedCost": "addedCost",
+              "oneOffCost": "oneOffCost",
+              "confidence": "confidence",
+              "horizonYears": "horizonYears",
+              "savingType": "savingType",
+              "nonFinancial": "nonFinancial",
+              "evidenceKey": "evidence"
+            },
+            "required": [
+              "sourceKind",
+              "confidence",
+              "savingType"
+            ]
+          },
+          "values": {
+            "evidenceKey": "step:evidence.key"
+          }
+        },
+        {
+          "handler": "workflow.start",
+          "values": {
+            "recordId": "step:rec.id"
+          },
+          "parameters": {
+            "workflow": "productivity-saving",
+            "recordType": "productivity-saving"
+          }
+        }
+      ]
+    },
+    "success": {
+      "en": "Saving estimate saved.",
+      "fa": "برآورد صرفه ثبت شد."
+    },
+    "redirect": "/p/productivity-savings"
+  }
+}

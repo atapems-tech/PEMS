@@ -1,0 +1,50 @@
+{
+  "kind": "reference-data",
+  "key": "indicators-sample-a-indicators",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Sample: indicators",
+    "fa": "نمونه: شاخص‌ها"
+  },
+  "description": {
+    "en": "Synthetic demo rows (applied only where samples are on).",
+    "fa": "ردیف‌های نمایشی ساختگی (فقط جایی که نمونه‌ها روشن است)."
+  },
+  "payload": {
+    "list": "indicators-sample-a-indicators",
+    "recordType": "indicators-indicator",
+    "owner": "application",
+    "sample": true,
+    "rows": [
+      {
+        "key": "DEMO-IND-1",
+        "values": {
+          "code": "DEMO-IND-01",
+          "process": "Productivity and transformation",
+          "name": "Self-assessment score (of 1000)",
+          "nameFa": "امتیاز خودارزیابی (از ۱۰۰۰)",
+          "direction": "DIRECTION__UP",
+          "period": "PERIOD__YEAR",
+          "target": 300,
+          "source": "SOURCE__PROPOSED",
+          "approval": "APPROVAL__DRAFT"
+        }
+      },
+      {
+        "key": "DEMO-IND-2",
+        "values": {
+          "code": "DEMO-IND-02",
+          "process": "Productivity and transformation",
+          "name": "Opportunities with an action (%)",
+          "nameFa": "فرصت‌های دارای اقدام (٪)",
+          "direction": "DIRECTION__UP",
+          "period": "PERIOD__QUARTER",
+          "target": 80,
+          "source": "SOURCE__PROPOSED",
+          "approval": "APPROVAL__DRAFT"
+        }
+      }
+    ]
+  }
+}

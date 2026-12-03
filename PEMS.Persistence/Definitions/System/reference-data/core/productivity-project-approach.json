@@ -1,0 +1,41 @@
+{
+  "kind": "reference-data",
+  "key": "productivity-project-approach",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Project approaches",
+    "fa": "رویکرد پروژه"
+  },
+  "description": {
+    "en": "Project approaches",
+    "fa": "رویکرد پروژه"
+  },
+  "payload": {
+    "list": "productivity-project-approach",
+    "recordType": "productivity-option",
+    "owner": "platform",
+    "rows": [
+      {
+        "key": "PROJECT_APPROACH__PDCA",
+        "values": {
+          "list": "project-approach",
+          "code": "PDCA",
+          "name": "PDCA",
+          "nameFa": "PDCA (طرح، اجرا، بررسی، اقدام)",
+          "displayOrder": 10
+        }
+      },
+      {
+        "key": "PROJECT_APPROACH__DMAIC",
+        "values": {
+          "list": "project-approach",
+          "code": "DMAIC",
+          "name": "DMAIC",
+          "nameFa": "DMAIC (تعریف، اندازه‌گیری، تحلیل، بهبود، کنترل)",
+          "displayOrder": 20
+        }
+      }
+    ]
+  }
+}

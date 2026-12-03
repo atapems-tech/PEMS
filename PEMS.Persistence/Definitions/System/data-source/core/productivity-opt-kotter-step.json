@@ -1,0 +1,25 @@
+{
+  "kind": "data-source",
+  "key": "productivity-opt-kotter-step",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Kotter steps",
+    "fa": "گام‌های کاتر"
+  },
+  "description": {
+    "en": "Options: Kotter steps",
+    "fa": "گزینه‌ها: گام‌های کاتر"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record-options",
+    "parameters": {
+      "recordType": "productivity-option",
+      "label": "name",
+      "where": {
+        "list": "kotter-step"
+      }
+    }
+  }
+}

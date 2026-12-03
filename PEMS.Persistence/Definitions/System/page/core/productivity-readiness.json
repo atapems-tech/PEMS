@@ -1,0 +1,126 @@
+{
+  "kind": "page",
+  "key": "productivity-readiness",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Readiness assessments",
+    "fa": "ارزیابی‌های آمادگی"
+  },
+  "description": {
+    "en": "List of readiness assessments (page definition)",
+    "fa": "فهرست ارزیابی‌های آمادگی (تعریف صفحه)"
+  },
+  "payload": {
+    "layout": "list-page",
+    "route": "productivity-readiness",
+    "template": "entity-list",
+    "args": {
+      "id": "productivity-readiness",
+      "url": "/d/productivity-readiness-grid",
+      "idField": "id",
+      "viewsKey": "productivity-readiness",
+      "columns": [
+        {
+          "key": "code",
+          "header": {
+            "en": "Number",
+            "fa": "شماره"
+          },
+          "width": 180
+        },
+        {
+          "key": "programIdName",
+          "header": {
+            "en": "Program",
+            "fa": "برنامه"
+          },
+          "width": 180
+        },
+        {
+          "key": "assessDate",
+          "header": {
+            "en": "Date",
+            "fa": "تاریخ"
+          },
+          "width": 120
+        },
+        {
+          "key": "people",
+          "header": {
+            "en": "People affected",
+            "fa": "تعداد افراد متأثر"
+          },
+          "width": 120,
+          "type": "number"
+        },
+        {
+          "key": "mainGap",
+          "header": {
+            "en": "Main gap",
+            "fa": "شکاف اصلی"
+          },
+          "width": 180
+        },
+        {
+          "key": "isActive",
+          "header": {
+            "en": "Active",
+            "fa": "فعال"
+          },
+          "width": 90,
+          "type": "bool"
+        },
+        {
+          "key": "_actions",
+          "header": {
+            "en": "Actions",
+            "fa": "عملیات"
+          },
+          "type": "actions",
+          "width": 260,
+          "sortable": false,
+          "filterable": false,
+          "actions": [
+            {
+              "key": "open",
+              "label": {
+                "en": "Open",
+                "fa": "باز کردن"
+              },
+              "url": "/p/productivity-readiness-details?id={id}",
+              "method": "get"
+            },
+            {
+              "key": "edit",
+              "label": {
+                "en": "Edit",
+                "fa": "ویرایش"
+              },
+              "url": "/f/productivity-readiness-edit/{id}",
+              "method": "get"
+            },
+            {
+              "key": "toggle",
+              "label": {
+                "en": "Activate / deactivate",
+                "fa": "فعال / غیرفعال"
+              },
+              "url": "/a/productivity-readiness-toggle",
+              "method": "post",
+              "confirm": {
+                "en": "Change the status?",
+                "fa": "وضعیت تغییر کند؟"
+              }
+            }
+          ]
+        }
+      ],
+      "newUrl": "/f/productivity-readiness-create",
+      "newLabel": {
+        "en": "New readiness assessment",
+        "fa": "ارزیابی آمادگی جدید"
+      }
+    }
+  }
+}

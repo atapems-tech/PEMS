@@ -1,0 +1,58 @@
+{
+  "kind": "reference-data",
+  "key": "maturity-sample-b-rows",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Sample: maturity rows",
+    "fa": "نمونه: سطرهای بلوغ"
+  },
+  "description": {
+    "en": "Synthetic demo rows (applied only where samples are on).",
+    "fa": "ردیف‌های نمایشی ساختگی (فقط جایی که نمونه‌ها روشن است)."
+  },
+  "payload": {
+    "list": "maturity-sample-b-rows",
+    "recordType": "maturity-row",
+    "owner": "application",
+    "sample": true,
+    "rows": [
+      {
+        "key": "DEMO-MA-1-R1",
+        "values": {
+          "assessmentId": "DEMO-MA-1",
+          "subProcess": "Self-assessment and benchmarking",
+          "currentLevel": 2,
+          "targetLevel": 3
+        }
+      },
+      {
+        "key": "DEMO-MA-1-R2",
+        "values": {
+          "assessmentId": "DEMO-MA-1",
+          "subProcess": "Continuous improvement",
+          "currentLevel": 2,
+          "targetLevel": 3
+        }
+      },
+      {
+        "key": "DEMO-MA-1-R3",
+        "values": {
+          "assessmentId": "DEMO-MA-1",
+          "subProcess": "Transformation",
+          "currentLevel": 1,
+          "targetLevel": 2
+        }
+      },
+      {
+        "key": "DEMO-MA-1-R4",
+        "values": {
+          "assessmentId": "DEMO-MA-1",
+          "subProcess": "Maturity and review",
+          "currentLevel": 2,
+          "targetLevel": 3
+        }
+      }
+    ]
+  }
+}

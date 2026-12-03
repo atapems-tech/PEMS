@@ -1,0 +1,29 @@
+{
+  "kind": "data-source",
+  "key": "maturity-lowest-level",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Lowest current level",
+    "fa": "پایین‌ترین سطح فعلی"
+  },
+  "description": {
+    "en": "The overall level of an assessment: the lowest current level of its rows.",
+    "fa": "سطح کلی ارزیابی: پایین‌ترین سطح فعلی سطرهای آن."
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record-aggregate",
+    "parameters": {
+      "recordType": "maturity-row",
+      "groupBy": "assessmentId",
+      "measures": [
+        {
+          "name": "lowest",
+          "fn": "min",
+          "field": "currentLevel"
+        }
+      ]
+    }
+  }
+}

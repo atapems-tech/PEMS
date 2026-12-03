@@ -1,0 +1,124 @@
+{
+  "kind": "page",
+  "key": "productivity-readiness-actions",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Readiness actions",
+    "fa": "اقدام‌های آمادگی"
+  },
+  "description": {
+    "en": "List of readiness actions (page definition)",
+    "fa": "فهرست اقدام‌های آمادگی (تعریف صفحه)"
+  },
+  "payload": {
+    "layout": "list-page",
+    "route": "productivity-readiness-actions",
+    "template": "entity-list",
+    "args": {
+      "id": "productivity-readiness-actions",
+      "url": "/d/productivity-readiness-action-grid",
+      "idField": "id",
+      "viewsKey": "productivity-readiness-actions",
+      "columns": [
+        {
+          "key": "readinessIdName",
+          "header": {
+            "en": "Readiness assessment",
+            "fa": "ارزیابی آمادگی"
+          },
+          "width": 180
+        },
+        {
+          "key": "action",
+          "header": {
+            "en": "Action",
+            "fa": "اقدام"
+          },
+          "width": 180
+        },
+        {
+          "key": "componentName",
+          "header": {
+            "en": "ADKAR component",
+            "fa": "مؤلفه‌ی ADKAR"
+          },
+          "width": 180
+        },
+        {
+          "key": "owner",
+          "header": {
+            "en": "Owner",
+            "fa": "مسئول"
+          },
+          "width": 180
+        },
+        {
+          "key": "dueDate",
+          "header": {
+            "en": "Due date",
+            "fa": "مهلت"
+          },
+          "width": 120
+        },
+        {
+          "key": "stepStatusName",
+          "header": {
+            "en": "State",
+            "fa": "وضعیت"
+          },
+          "width": 180
+        },
+        {
+          "key": "isActive",
+          "header": {
+            "en": "Active",
+            "fa": "فعال"
+          },
+          "width": 90,
+          "type": "bool"
+        },
+        {
+          "key": "_actions",
+          "header": {
+            "en": "Actions",
+            "fa": "عملیات"
+          },
+          "type": "actions",
+          "width": 260,
+          "sortable": false,
+          "filterable": false,
+          "actions": [
+            {
+              "key": "edit",
+              "label": {
+                "en": "Edit",
+                "fa": "ویرایش"
+              },
+              "url": "/f/productivity-readiness-action-edit/{id}",
+              "method": "get"
+            },
+            {
+              "key": "toggle",
+              "label": {
+                "en": "Activate / deactivate",
+                "fa": "فعال / غیرفعال"
+              },
+              "url": "/a/productivity-readiness-action-toggle",
+              "method": "post",
+              "confirm": {
+                "en": "Change the status?",
+                "fa": "وضعیت تغییر کند؟"
+              }
+            }
+          ]
+        }
+      ],
+      "newUrl": "/f/productivity-readiness-action-create",
+      "newLabel": {
+        "en": "New readiness action",
+        "fa": "اقدام آمادگی جدید"
+      }
+    }
+  }
+}
