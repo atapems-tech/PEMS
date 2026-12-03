@@ -26,12 +26,6 @@ public sealed class AssetRegisterOperations(IAssetService assets, IFunctionalLoc
         DateTime? commissioningDate = null, string? description = null, int? functionalLocationId = null)
         => assets.UpdateAsync(assetId, assetNumber, functionalLocation, maintenanceClass, commissioningDate, status, description, currentUser.UserName, functionalLocationId);
 
-    public async Task<(bool Success, string? Error)> ToggleAssetAsync(int id)
-    {
-        await assets.ToggleActiveAsync(id, currentUser.UserName);
-        return (true, null);
-    }
-
     public async Task<(bool Success, string? Error)> AcceptSuggestionAsync(int id, string? comment = null)
         => await classification.AcceptSuggestionAsync(id, currentUser.UserName ?? "Unknown", comment) ? (true, null) : (false, "این پیشنهاد یافت نشد یا قبلاً بررسی شده.");
 
