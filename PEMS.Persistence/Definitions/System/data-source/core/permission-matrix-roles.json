@@ -28,6 +28,14 @@
       ],
       "sort": [
         "Name"
+      ],
+      "counts": [
+        {
+          "name": "configuredModules",
+          "entity": "RolePermission",
+          "foreignKey": "RoleName",
+          "parentKey": "Name"
+        }
       ]
     }
   }

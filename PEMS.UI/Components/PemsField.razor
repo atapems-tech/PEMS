@@ -98,15 +98,25 @@ else
     }
     else if (Descriptor.Kind == FieldKind.CheckboxMatrix)
     {
+        var rowToggles = Descriptor.RowToggles && !Descriptor.ReadOnly;
+        var columnToggles = Descriptor.ColumnToggles && !Descriptor.ReadOnly;
+        var selectAll = Locale.Text(MatrixSelectAll);
         <fieldset class="pems-field__group" aria-describedby="@state.DescribedBy">
             <legend class="pems-field__label">@label</legend>
-            <table class="pems-table pems-matrix" data-pems-matrix>
+            @if (Descriptor.RowFilter)
+            {
+                <input type="search" class="form-control form-control-sm pems-matrix__filter" data-pems-matrix-filter placeholder="@Locale.Text(MatrixFilterRows)" aria-label="@Locale.Text(MatrixFilterRows)" />
+            }
+            <table class="pems-table pems-matrix" data-pems-matrix data-pems-matrix-tools="@(rowToggles || columnToggles || Descriptor.RowFilter ? "" : null)">
                 <thead>
                     <tr>
                         <td></td>
                         @foreach (var c in Descriptor.Columns ?? [])
                         {
-                            <th scope="col">@Locale.Text(c.Label)</th>
+                            <th scope="col">@if (columnToggles)
+                                {
+                                    <input type="checkbox" class="form-check-input pems-matrix__toggle" data-pems-matrix-col aria-label="@(selectAll + ": " + Locale.Text(c.Label))" />
+                                }@Locale.Text(c.Label)</th>
                         }
                     </tr>
                 </thead>
@@ -114,7 +124,10 @@ else
                     @foreach (var r in Descriptor.Options ?? [])
                     {
                         <tr>
-                            <th scope="row">@Locale.Text(r.Label)</th>
+                            <th scope="row">@if (rowToggles)
+                                {
+                                    <input type="checkbox" class="form-check-input pems-matrix__toggle" data-pems-matrix-row aria-label="@(selectAll + ": " + Locale.Text(r.Label))" />
+                                }@Locale.Text(r.Label)</th>
                             @foreach (var c in Descriptor.Columns ?? [])
                             {
                                 <td><input type="checkbox" name="@Descriptor.Name" value="@(r.Value + "|" + c.Value)" checked="@IsChecked(r.Value, c.Value)" disabled="@Descriptor.ReadOnly" aria-label="@(Locale.Text(r.Label) + " / " + Locale.Text(c.Label))" /></td>
@@ -209,6 +222,9 @@ else
     private string[] ChosenValues() =>(Value ?? "").Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
 
     private bool IsChecked(string row, string column) => Values?.Contains(row + "|" + column) == true;
+    // SCRUM-932: the texts of the checkbox matrix tools
+    private static readonly TranslatableText MatrixSelectAll = TranslatableText.Of(("en", "Select all"), ("fa", "انتخاب همه"));
+    private static readonly TranslatableText MatrixFilterRows = TranslatableText.Of(("en", "Filter rows"), ("fa", "فیلتر ردیف‌ها"));
 
     private DateOptions DateTimeOptions
     {

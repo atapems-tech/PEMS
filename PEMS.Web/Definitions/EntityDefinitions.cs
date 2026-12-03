@@ -174,7 +174,8 @@ internal static class EntityJson
 /// <summary>
 /// Grid rows of a registered entity: <c>{ "kind": "grid", "provider": "entity", "parameters": { "entity": "Department", "fields": ["Code", "Name"], "search": ["Code", "Name"], "sort": ["-Name"],
 /// "counts": [{ "name": "employees", "entity": "Employee", "foreignKey": "DepartmentId", "where": { "IsActive": true } }] } }</c>. <c>counts</c> adds a column with the number of related rows
-/// (the related entity is registered too and read with its own rules).
+/// (the related entity is registered too and read with its own rules). The foreign key matches the key of the row; SCRUM-932: <c>"parentKey": "Name"</c> matches another field of the row
+/// instead (one of the data source's <c>fields</c>), for a relation kept by name (the module rows of a role by role name).
 /// </summary>
 public sealed class EntityGridProvider(IServiceScopeFactory scopes, EntityCatalog catalog) : IGridDataProvider
 {
@@ -223,6 +224,8 @@ public sealed class EntityGridProvider(IServiceScopeFactory scopes, EntityCatalo
                 if (string.IsNullOrWhiteSpace(EntityJson.Str(c["name"]))) errors.Add(new($"/counts/{i}/name", "required", "Def_Err_Required", "A count needs a name (the column key)."));
                 if (related is null) { errors.Add(new($"/counts/{i}/entity", "unknown-entity", "Def_Err_UnknownEntity", "The related entity is not registered.")); continue; }
                 if (fk is null || !related.Readable.Contains(fk)) errors.Add(new($"/counts/{i}/foreignKey", "not-readable", "Def_Err_NotReadable", $"'{fk}' is not a readable property of {related.Name}."));
+                if (c["parentKey"] is JsonNode pk && (EntityJson.Str(pk) is not { } pkName || !EntityJson.Names(parameters["fields"]).Contains(pkName, StringComparer.Ordinal)))
+                    errors.Add(new($"/counts/{i}/parentKey", "not-readable", "Def_Err_NotReadable", "The parent key is one of the fields of this data source."));
                 if (c["where"] is JsonObject where)
                     foreach (var (name, v) in where)
                         if (!related.Readable.Contains(name) || EntityJson.Convert(related.ClrType.GetProperty(name)!.PropertyType, v) is EntityJson.NotConvertible) errors.Add(new($"/counts/{i}/where/{name}", "not-readable", "Def_Err_NotReadable", $"'{name}' is not a readable property of {related.Name} or the value does not fit."));
@@ -260,7 +263,7 @@ public sealed class EntityGridProvider(IServiceScopeFactory scopes, EntityCatalo
             {
                 var related = catalog.Get(EntityJson.Str(c["entity"]))!;
                 if (!await EntityAccess.CanReadAsync(scope.ServiceProvider, related, request.Roles, ct)) { foreach (var row in items) row[EntityJson.Str(c["name"])!] = null; continue; }
-                var keyName = EntityCatalog.Camel(entity.KeyProperty);
+                var keyName = EntityCatalog.Camel(EntityJson.Str(c["parentKey"]) ?? entity.KeyProperty);   // SCRUM-932: a relation kept by another field (a name)
                 var keys = items.Select(r => r[keyName]!).ToList();
                 var cm = typeof(EntityGridProvider).GetMethod(nameof(Counts), BindingFlags.NonPublic | BindingFlags.Static)!.MakeGenericMethod(related.ClrType);
                 var map = await (Task<Dictionary<string, int>>)cm.Invoke(null, [db, keys, EntityJson.Str(c["foreignKey"])!, c["where"] as JsonObject, ct])!;

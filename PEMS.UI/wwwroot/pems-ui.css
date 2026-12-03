@@ -359,6 +359,9 @@
 .pems-matrix__scroll { overflow-x: auto; }
 .pems-matrix__table th[scope="row"] { white-space: nowrap; position: sticky; inset-inline-start: 0; background: var(--pems-surface); }
 .pems-matrix__table input, .pems-matrix__table select { min-inline-size: 7rem; }
+/* SCRUM-932: the tools of a checkbox matrix field (row and column toggles, a row filter) */
+.pems-matrix__filter { max-inline-size: 20rem; margin-block-end: .5rem; }
+.pems-matrix__toggle { margin-inline-end: .4rem; vertical-align: middle; }
 
 /* SCRUM-775 file preview annotations (pems-annotate.js): a page bar, a pin layer over the frame and a note form. x and y are percent of the page; --x already mirrors in RTL. */
 .pems-file-preview__bar { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; padding: .375rem .5rem; border-block-end: 1px solid var(--pems-surface-border); }

@@ -57,6 +57,8 @@ internal static class EntityCatalogDefaults
             .Writable("PersonnelCode", "FirstName", "LastName", "Email", "Phone", "DepartmentId", "DisciplineId", "PersonnelType", "VendorId", "HireDate", "Location", "Shift", "HomeAddress"))
         .Add<IdentityUserRole<int>>("RoleId", e => e.Roles(AdminRoles, null).Readable("UserId", "RoleId"))
         .Add<RolePermissionGrant>("RolePermissionGrantId", e => e.Roles(AdminRoles, null).Readable("RoleId", "IsActive"))
+        // SCRUM-932: the module rows of the permission matrix (one per role and module), read only, for the configured-module count of the role list
+        .Add<RolePermission>("RolePermissionId", e => e.Roles(AdminRoles, null).Readable("RoleName", "ModuleName"))
         // Inventory master data (W4): InventoryMasterData permissions
         .Add<MaterialUOM>("MaterialUOMId", e => e.Create("InventoryMasterData.Create").Edit("InventoryMasterData.Edit")
             .Readable("Code", "Name", "Description", "ConversionFactor", "IsActive", "CreatedDate").Writable("Code", "Name", "Description", "ConversionFactor", "IsActive", "CreatedDate"))
