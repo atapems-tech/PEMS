@@ -1,0 +1,22 @@
+{
+  "kind": "data-source",
+  "key": "services-pantry-item-options",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "اقلام خدمات آبدارخانه (گزینه‌ها)",
+    "en": "Pantry service items (choices)"
+  },
+  "description": {
+    "fa": "اقلام خدمات آبدارخانه (گزینه‌ها)",
+    "en": "Pantry service items (choices)"
+  },
+  "payload": {
+    "kind": "provider",
+    "provider": "record-options",
+    "parameters": {
+      "recordType": "services-pantry-item",
+      "label": "title"
+    }
+  }
+}

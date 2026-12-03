@@ -1,0 +1,72 @@
+{
+  "kind": "record-type",
+  "key": "services-cleaning-checklist",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "چک‌لیست نظافت",
+    "en": "Cleaning checklist"
+  },
+  "description": {
+    "fa": "چک‌لیست نظافت",
+    "en": "Cleaning checklist"
+  },
+  "payload": {
+    "titleField": "area",
+    "fields": [
+      {
+        "name": "weekStart",
+        "title": {
+          "fa": "شروع هفته",
+          "en": "Week start"
+        },
+        "type": "date",
+        "required": true
+      },
+      {
+        "name": "staffName",
+        "title": {
+          "fa": "نیروی نظافت",
+          "en": "Cleaning staff"
+        },
+        "type": "text",
+        "maxLength": 100,
+        "required": true
+      },
+      {
+        "name": "area",
+        "title": {
+          "fa": "محدوده",
+          "en": "Area"
+        },
+        "type": "text",
+        "maxLength": 150,
+        "required": true
+      },
+      {
+        "name": "officer",
+        "title": {
+          "fa": "مسئول خدمات عمومی",
+          "en": "General services officer"
+        },
+        "type": "user",
+        "default": "$user"
+      },
+      {
+        "name": "note",
+        "title": {
+          "fa": "توضیح",
+          "en": "Note"
+        },
+        "type": "text",
+        "maxLength": 400
+      }
+    ],
+    "permissions": {
+      "read": "Services.View",
+      "create": "Services.General",
+      "edit": "Services.General",
+      "delete": "Services.Manage"
+    }
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "kind": "record-type",
+  "key": "services-staff-evaluation-line",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "امتیاز معیار ارزیابی",
+    "en": "Evaluation criterion score"
+  },
+  "description": {
+    "fa": "امتیاز معیار ارزیابی",
+    "en": "Evaluation criterion score"
+  },
+  "payload": {
+    "titleField": "note",
+    "fields": [
+      {
+        "name": "evaluationId",
+        "title": {
+          "fa": "ارزیابی",
+          "en": "Evaluation"
+        },
+        "type": "lookup",
+        "target": "services-staff-evaluation",
+        "required": true
+      },
+      {
+        "name": "criterionId",
+        "title": {
+          "fa": "معیار",
+          "en": "Criterion"
+        },
+        "type": "lookup",
+        "target": "services-staff-criterion",
+        "required": true
+      },
+      {
+        "name": "score",
+        "title": {
+          "fa": "امتیاز (تا وزن معیار)",
+          "en": "Score (up to the criterion weight)"
+        },
+        "type": "number",
+        "min": 0,
+        "max": 100,
+        "required": true
+      },
+      {
+        "name": "note",
+        "title": {
+          "fa": "توضیح",
+          "en": "Note"
+        },
+        "type": "text",
+        "maxLength": 400
+      }
+    ],
+    "permissions": {
+      "read": "Services.View",
+      "create": "Services.General",
+      "edit": "Services.General",
+      "delete": "Services.Manage"
+    }
+  }
+}

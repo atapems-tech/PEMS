@@ -1,0 +1,31 @@
+{
+  "kind": "reference-data",
+  "key": "services-sample-staff-evaluation-1-heads",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ارزیابی نیروی نمونه (ساختگی)",
+    "en": "Sample staff evaluations (synthetic)"
+  },
+  "description": {
+    "fa": "ارزیابی نیروی نمونه (ساختگی)",
+    "en": "Sample staff evaluations (synthetic)"
+  },
+  "payload": {
+    "list": "services-sample-staff-evaluation-1-heads",
+    "recordType": "services-staff-evaluation",
+    "owner": "application",
+    "sample": true,
+    "rows": [
+      {
+        "key": "DEMO-SE-001",
+        "values": {
+          "period": "2030-01",
+          "staffName": "STAFF-01",
+          "positionId": "CLEANER",
+          "evaluator": "demo.user"
+        }
+      }
+    ]
+  }
+}

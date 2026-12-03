@@ -1,0 +1,108 @@
+{
+  "kind": "form",
+  "key": "services-cleaning-checklist-line-edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ویرایش ردیف: مورد نظافت هفته",
+    "en": "Edit a row: Cleaning item of the week"
+  },
+  "description": {
+    "fa": "ویرایش ردیف: مورد نظافت هفته",
+    "en": "Edit a row: Cleaning item of the week"
+  },
+  "payload": {
+    "id": "services-cleaning-checklist-line-edit",
+    "openIn": "dialog",
+    "title": {
+      "fa": "ویرایش ردیف: مورد نظافت هفته",
+      "en": "Edit a row: Cleaning item of the week"
+    },
+    "submitLabel": {
+      "fa": "ذخیره",
+      "en": "Save"
+    },
+    "actionKey": "services-cleaning-checklist-line-edit",
+    "columns": 2,
+    "warnOnLeave": true,
+    "fields": [
+      {
+        "name": "itemId",
+        "label": {
+          "fa": "مورد خدمت",
+          "en": "Service item"
+        },
+        "kind": "select",
+        "optionsFrom": "services-cleaning-item-options",
+        "required": true,
+        "span": 2
+      },
+      {
+        "name": "sat",
+        "label": {
+          "fa": "شنبه",
+          "en": "Sat"
+        },
+        "kind": "checkbox"
+      },
+      {
+        "name": "sun",
+        "label": {
+          "fa": "یکشنبه",
+          "en": "Sun"
+        },
+        "kind": "checkbox"
+      },
+      {
+        "name": "mon",
+        "label": {
+          "fa": "دوشنبه",
+          "en": "Mon"
+        },
+        "kind": "checkbox"
+      },
+      {
+        "name": "tue",
+        "label": {
+          "fa": "سه‌شنبه",
+          "en": "Tue"
+        },
+        "kind": "checkbox"
+      },
+      {
+        "name": "wed",
+        "label": {
+          "fa": "چهارشنبه",
+          "en": "Wed"
+        },
+        "kind": "checkbox"
+      },
+      {
+        "name": "thu",
+        "label": {
+          "fa": "پنجشنبه",
+          "en": "Thu"
+        },
+        "kind": "checkbox"
+      },
+      {
+        "name": "fri",
+        "label": {
+          "fa": "جمعه",
+          "en": "Fri"
+        },
+        "kind": "checkbox"
+      },
+      {
+        "name": "remarks",
+        "label": {
+          "fa": "ملاحظات",
+          "en": "Remarks"
+        },
+        "kind": "text",
+        "maxLength": 400,
+        "span": 2
+      }
+    ]
+  }
+}

@@ -1,0 +1,84 @@
+{
+  "kind": "reference-data",
+  "key": "services-cleaning-item",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "اقلام خدمات نظافت",
+    "en": "Cleaning service items"
+  },
+  "description": {
+    "fa": "اقلام خدمات نظافت",
+    "en": "Cleaning service items"
+  },
+  "payload": {
+    "list": "services-cleaning-item",
+    "recordType": "services-cleaning-item",
+    "owner": "platform",
+    "rows": [
+      {
+        "key": "FLOOR",
+        "values": {
+          "code": "FLOOR",
+          "title": "Sweep and mop floors",
+          "titleFa": "جارو و طی کف",
+          "displayOrder": 10
+        }
+      },
+      {
+        "key": "DUST",
+        "values": {
+          "code": "DUST",
+          "title": "Dust desks and surfaces",
+          "titleFa": "گردگیری میز و سطوح",
+          "displayOrder": 20
+        }
+      },
+      {
+        "key": "BINS",
+        "values": {
+          "code": "BINS",
+          "title": "Empty waste bins",
+          "titleFa": "تخلیه‌ی سطل‌های زباله",
+          "displayOrder": 30
+        }
+      },
+      {
+        "key": "TOILETS",
+        "values": {
+          "code": "TOILETS",
+          "title": "Clean toilets and washrooms",
+          "titleFa": "نظافت سرویس‌های بهداشتی",
+          "displayOrder": 40
+        }
+      },
+      {
+        "key": "GLASS",
+        "values": {
+          "code": "GLASS",
+          "title": "Clean glass and windows",
+          "titleFa": "نظافت شیشه و پنجره",
+          "displayOrder": 50
+        }
+      },
+      {
+        "key": "CORRIDOR",
+        "values": {
+          "code": "CORRIDOR",
+          "title": "Clean corridors and stairs",
+          "titleFa": "نظافت راهرو و پله",
+          "displayOrder": 60
+        }
+      },
+      {
+        "key": "MEETING",
+        "values": {
+          "code": "MEETING",
+          "title": "Prepare meeting rooms",
+          "titleFa": "آماده‌سازی اتاق جلسات",
+          "displayOrder": 70
+        }
+      }
+    ]
+  }
+}

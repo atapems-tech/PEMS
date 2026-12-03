@@ -1,0 +1,48 @@
+{
+  "kind": "help-article",
+  "key": "services-grounds-facilities-procedure",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "روش اجرایی فضای سبز و تأسیسات",
+    "en": "Grounds and facilities procedure"
+  },
+  "description": {
+    "fa": "روش اجرایی فضای سبز و تأسیسات",
+    "en": "Grounds and facilities procedure"
+  },
+  "payload": {
+    "code": "SS-PROC-06",
+    "category": "services",
+    "categoryTitle": {
+      "fa": "خدمات و پشتیبانی",
+      "en": "Services and support"
+    },
+    "categoryIcon": "bi-briefcase",
+    "type": "Workflow",
+    "order": 6,
+    "roles": [
+      "Services.Manager",
+      "Services.GroundsOfficer"
+    ],
+    "title": {
+      "fa": "روش اجرایی فضای سبز و تأسیسات",
+      "en": "Grounds and facilities procedure"
+    },
+    "summary": {
+      "fa": "گزارش روزانه‌ی فضای سبز، و خرابی و سرویس دوره‌ای تأسیسات از مسیر درخواست کار و برنامه‌ی نگهداری موجود.",
+      "en": "Grounds daily log, and building breakdowns and periodic service through the existing work requests and maintenance plans."
+    },
+    "body": {
+      "fa": "<h2>هدف</h2><p>نگهداری محوطه و فضای سبز، سرویس دوره‌ای تأسیسات ساختمان و رفع به‌موقع خرابی‌های اعلام‌شده.</p><h2>نقش‌ها</h2><ul><li>مدیر خدمات: نظارت و بازدید دوره‌ای محوطه.</li><li>مسئول فضای سبز: برنامه‌ی روزانه، نظارت بر کارگران و گزارش روزانه.</li><li>مسئول تأسیسات: برنامه‌ی سرویس، دریافت درخواست خرابی و تخصیص تکنسین.</li><li>واحدهای متقاضی: شرح دقیق خرابی و محل آن.</li></ul><h2>گام‌ها</h2><ol><li>کار روزانه‌ی فضای سبز را ثبت کنید: محدوده، فعالیت، مقدار، کارگران و کنترل ناظر.</li><li>واحد، خرابی ساختمان را به‌صورت درخواست کار روی محل استقرار تجهیز اعلام می‌کند.</li><li>مسئول تأسیسات از طریق دستور کار تکنسین تعیین و پس از رفع آن را می‌بندد؛ قطعه از انبار یا با درخواست خرید تأمین می‌شود.</li><li>سرویس دوره‌ای از برنامه‌ی نگهداری با چک‌لیست آن انجام می‌شود؛ عدم انطباق به درخواست کار جدید تبدیل می‌شود.</li><li>داشبورد، کار فضای سبز به تفکیک فعالیت را نشان می‌دهد؛ گزارش‌های نگهداری، درصد رفع خرابی و انطباق سرویس دوره‌ای را.</li></ol>",
+      "en": "<h2>Purpose</h2><p>Keep the grounds in good condition, service building equipment periodically and fix reported breakdowns on time.</p><h2>Roles</h2><ul><li>Services manager: oversight and periodic inspection of the grounds.</li><li>Grounds officer: daily plan, supervises workers, daily log.</li><li>Facilities officer: service plan, takes breakdown requests, assigns technicians.</li><li>Requesting units: describe the breakdown and its place precisely.</li></ul><h2>Steps</h2><ol><li>Log each day's grounds work: area, activity, quantity, workers and the supervisor's check.</li><li>A unit reports a building breakdown as a work request on the equipment's functional location.</li><li>The facilities officer assigns a technician through the work order and closes it when fixed; parts come from stock or a purchase request.</li><li>Periodic service runs from the maintenance plan with its checklist; a nonconformity becomes a new work request.</li><li>The dashboard shows grounds work by activity; maintenance reports show breakdowns fixed and periodic service conformity.</li></ol>"
+    },
+    "keywords": {
+      "fa": "فضای سبز، محوطه، تأسیسات، خرابی، سرویس دوره‌ای",
+      "en": "grounds, green area, facilities, breakdown, periodic service"
+    },
+    "related": [
+      "SS-PROC-05"
+    ]
+  }
+}

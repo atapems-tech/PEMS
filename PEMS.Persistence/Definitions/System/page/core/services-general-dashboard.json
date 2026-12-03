@@ -1,0 +1,365 @@
+{
+  "kind": "page",
+  "key": "services-general-dashboard",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "داشبورد خدمات عمومی",
+    "en": "General services dashboard"
+  },
+  "description": {
+    "fa": "داشبورد خدمات عمومی",
+    "en": "General services dashboard"
+  },
+  "payload": {
+    "layout": "dashboard-page",
+    "route": "services-general-dashboard",
+    "permission": "Services.View",
+    "regions": {
+      "kpis": [
+        {
+          "id": "cleaning-done",
+          "component": "kpi-tile",
+          "options": {
+            "label": {
+              "fa": "روزهای انجام نظافت",
+              "en": "Cleaning days done"
+            },
+            "icon": "bi-stars"
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/services-total-cleaning",
+              "first": true,
+              "map": {
+                "value": "value"
+              }
+            }
+          }
+        },
+        {
+          "id": "cleaning-items",
+          "component": "kpi-tile",
+          "options": {
+            "label": {
+              "fa": "اقلام-هفته‌ی نظافت",
+              "en": "Cleaning item-weeks"
+            },
+            "icon": "bi-list-check"
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/services-total-cleaning",
+              "first": true,
+              "map": {
+                "value": "items"
+              }
+            }
+          }
+        },
+        {
+          "id": "pantry-rating",
+          "component": "kpi-tile",
+          "options": {
+            "label": {
+              "fa": "میانگین امتیاز آبدارخانه (از ۴)",
+              "en": "Pantry average rating (of 4)"
+            },
+            "icon": "bi-cup-hot"
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/services-total-pantry",
+              "first": true,
+              "map": {
+                "value": "value"
+              }
+            }
+          }
+        },
+        {
+          "id": "staff-evaluations",
+          "component": "kpi-tile",
+          "options": {
+            "label": {
+              "fa": "ارزیابی‌های نیروها",
+              "en": "Staff evaluations"
+            },
+            "icon": "bi-person-check"
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/services-total-staff-evaluations",
+              "first": true,
+              "map": {
+                "value": "value"
+              }
+            }
+          }
+        },
+        {
+          "id": "day-labour",
+          "component": "kpi-tile",
+          "options": {
+            "label": {
+              "fa": "درخواست‌های روزمزد",
+              "en": "Day-labour requests"
+            },
+            "icon": "bi-people"
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/services-total-day-labour",
+              "first": true,
+              "map": {
+                "value": "value"
+              }
+            }
+          }
+        },
+        {
+          "id": "day-labour-amount",
+          "component": "kpi-tile",
+          "options": {
+            "label": {
+              "fa": "مبلغ روزمزد",
+              "en": "Day-labour amount"
+            },
+            "icon": "bi-cash-coin"
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/services-total-day-labour-amount",
+              "first": true,
+              "map": {
+                "value": "value"
+              }
+            }
+          }
+        },
+        {
+          "id": "grounds-logs",
+          "component": "kpi-tile",
+          "options": {
+            "label": {
+              "fa": "گزارش‌های فضای سبز",
+              "en": "Grounds logs"
+            },
+            "icon": "bi-tree"
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/services-total-grounds-logs",
+              "first": true,
+              "map": {
+                "value": "value"
+              }
+            }
+          }
+        }
+      ],
+      "main": [
+        {
+          "id": "cleaning-by-item",
+          "component": "def:related-table",
+          "options": {
+            "id": "cleaning-by-item",
+            "title": {
+              "fa": "انجام نظافت به تفکیک مورد",
+              "en": "Cleaning done by item"
+            },
+            "url": "/d/services-cleaning-by-item",
+            "idField": "itemId",
+            "columns": [
+              {
+                "key": "itemId",
+                "header": {
+                  "fa": "مورد",
+                  "en": "Item"
+                },
+                "width": 160
+              },
+              {
+                "key": "weeks",
+                "header": {
+                  "fa": "هفته",
+                  "en": "Item-weeks"
+                },
+                "width": 90,
+                "type": "number"
+              },
+              {
+                "key": "doneDays",
+                "header": {
+                  "fa": "روز انجام",
+                  "en": "Days done"
+                },
+                "width": 100,
+                "type": "number"
+              }
+            ]
+          }
+        },
+        {
+          "id": "pantry-by-item",
+          "component": "def:related-table",
+          "options": {
+            "id": "pantry-by-item",
+            "title": {
+              "fa": "امتیاز آبدارخانه به تفکیک مورد",
+              "en": "Pantry rating by item"
+            },
+            "url": "/d/services-pantry-by-item",
+            "idField": "itemId",
+            "columns": [
+              {
+                "key": "itemId",
+                "header": {
+                  "fa": "مورد",
+                  "en": "Item"
+                },
+                "width": 160
+              },
+              {
+                "key": "rows",
+                "header": {
+                  "fa": "ردیف",
+                  "en": "Rows"
+                },
+                "width": 80,
+                "type": "number"
+              },
+              {
+                "key": "avgRating",
+                "header": {
+                  "fa": "میانگین",
+                  "en": "Average"
+                },
+                "width": 100,
+                "type": "number"
+              }
+            ]
+          }
+        }
+      ],
+      "middle": [
+        {
+          "id": "staff-by-criterion",
+          "component": "def:related-table",
+          "options": {
+            "id": "staff-by-criterion",
+            "title": {
+              "fa": "ارزیابی نیروها به تفکیک معیار",
+              "en": "Staff evaluation by criterion"
+            },
+            "url": "/d/services-staff-evaluation-by-criterion",
+            "idField": "criterionId",
+            "columns": [
+              {
+                "key": "criterionId",
+                "header": {
+                  "fa": "معیار",
+                  "en": "Criterion"
+                },
+                "width": 160
+              },
+              {
+                "key": "rows",
+                "header": {
+                  "fa": "ردیف",
+                  "en": "Rows"
+                },
+                "width": 80,
+                "type": "number"
+              },
+              {
+                "key": "avgScore",
+                "header": {
+                  "fa": "میانگین امتیاز",
+                  "en": "Average score"
+                },
+                "width": 120,
+                "type": "number"
+              }
+            ]
+          }
+        },
+        {
+          "id": "labour-by-status",
+          "component": "def:related-table",
+          "options": {
+            "id": "labour-by-status",
+            "title": {
+              "fa": "روزمزد به تفکیک وضعیت",
+              "en": "Day-labour requests by status"
+            },
+            "url": "/d/services-day-labour-by-status",
+            "idField": "status",
+            "columns": [
+              {
+                "key": "status",
+                "header": {
+                  "fa": "وضعیت",
+                  "en": "Status"
+                },
+                "width": 160
+              },
+              {
+                "key": "requests",
+                "header": {
+                  "fa": "تعداد",
+                  "en": "Requests"
+                },
+                "width": 90,
+                "type": "number"
+              }
+            ]
+          }
+        }
+      ],
+      "side": [
+        {
+          "id": "grounds-by-activity",
+          "component": "def:related-table",
+          "options": {
+            "id": "grounds-by-activity",
+            "title": {
+              "fa": "فضای سبز به تفکیک فعالیت",
+              "en": "Grounds work by activity"
+            },
+            "url": "/d/services-grounds-by-activity",
+            "idField": "activityId",
+            "columns": [
+              {
+                "key": "activityId",
+                "header": {
+                  "fa": "فعالیت",
+                  "en": "Activity"
+                },
+                "width": 140
+              },
+              {
+                "key": "logs",
+                "header": {
+                  "fa": "گزارش",
+                  "en": "Logs"
+                },
+                "width": 80,
+                "type": "number"
+              },
+              {
+                "key": "workers",
+                "header": {
+                  "fa": "کارگر",
+                  "en": "Workers"
+                },
+                "width": 80,
+                "type": "number"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

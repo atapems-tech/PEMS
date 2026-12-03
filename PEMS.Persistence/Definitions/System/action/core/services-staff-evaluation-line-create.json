@@ -1,0 +1,38 @@
+{
+  "kind": "action",
+  "key": "services-staff-evaluation-line-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "افزودن ردیف: امتیاز معیار ارزیابی",
+    "en": "Add a row: Evaluation criterion score"
+  },
+  "description": {
+    "fa": "افزودن ردیف: امتیاز معیار ارزیابی",
+    "en": "Add a row: Evaluation criterion score"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.create",
+    "parameters": {
+      "recordType": "services-staff-evaluation-line",
+      "map": {
+        "evaluationId": "evaluationId",
+        "criterionId": "criterionId",
+        "score": "score",
+        "note": "note"
+      },
+      "required": [
+        "evaluationId",
+        "criterionId",
+        "score"
+      ]
+    },
+    "success": {
+      "fa": "ردیف اضافه شد.",
+      "en": "Row added."
+    },
+    "redirect": "/p/services-staff-evaluation",
+    "redirectBack": true
+  }
+}

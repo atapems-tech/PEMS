@@ -1,0 +1,126 @@
+{
+  "kind": "record-type",
+  "key": "services-cleaning-checklist-line",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "مورد نظافت هفته",
+    "en": "Cleaning item of the week"
+  },
+  "description": {
+    "fa": "مورد نظافت هفته",
+    "en": "Cleaning item of the week"
+  },
+  "payload": {
+    "titleField": "remarks",
+    "fields": [
+      {
+        "name": "checklistId",
+        "title": {
+          "fa": "چک‌لیست نظافت",
+          "en": "Cleaning checklist"
+        },
+        "type": "lookup",
+        "target": "services-cleaning-checklist",
+        "required": true
+      },
+      {
+        "name": "itemId",
+        "title": {
+          "fa": "مورد خدمت",
+          "en": "Service item"
+        },
+        "type": "lookup",
+        "target": "services-cleaning-item",
+        "required": true
+      },
+      {
+        "name": "sat",
+        "title": {
+          "fa": "شنبه",
+          "en": "Sat"
+        },
+        "type": "bool",
+        "default": false
+      },
+      {
+        "name": "sun",
+        "title": {
+          "fa": "یکشنبه",
+          "en": "Sun"
+        },
+        "type": "bool",
+        "default": false
+      },
+      {
+        "name": "mon",
+        "title": {
+          "fa": "دوشنبه",
+          "en": "Mon"
+        },
+        "type": "bool",
+        "default": false
+      },
+      {
+        "name": "tue",
+        "title": {
+          "fa": "سه‌شنبه",
+          "en": "Tue"
+        },
+        "type": "bool",
+        "default": false
+      },
+      {
+        "name": "wed",
+        "title": {
+          "fa": "چهارشنبه",
+          "en": "Wed"
+        },
+        "type": "bool",
+        "default": false
+      },
+      {
+        "name": "thu",
+        "title": {
+          "fa": "پنجشنبه",
+          "en": "Thu"
+        },
+        "type": "bool",
+        "default": false
+      },
+      {
+        "name": "fri",
+        "title": {
+          "fa": "جمعه",
+          "en": "Fri"
+        },
+        "type": "bool",
+        "default": false
+      },
+      {
+        "name": "doneDays",
+        "title": {
+          "fa": "روزهای انجام‌شده",
+          "en": "Days done"
+        },
+        "type": "number",
+        "compute": "if(values.sat == true, 1, 0) + if(values.sun == true, 1, 0) + if(values.mon == true, 1, 0) + if(values.tue == true, 1, 0) + if(values.wed == true, 1, 0) + if(values.thu == true, 1, 0) + if(values.fri == true, 1, 0)"
+      },
+      {
+        "name": "remarks",
+        "title": {
+          "fa": "ملاحظات",
+          "en": "Remarks"
+        },
+        "type": "text",
+        "maxLength": 400
+      }
+    ],
+    "permissions": {
+      "read": "Services.View",
+      "create": "Services.General",
+      "edit": "Services.General",
+      "delete": "Services.Manage"
+    }
+  }
+}

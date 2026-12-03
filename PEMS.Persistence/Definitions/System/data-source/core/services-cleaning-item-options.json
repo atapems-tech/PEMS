@@ -1,0 +1,22 @@
+{
+  "kind": "data-source",
+  "key": "services-cleaning-item-options",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "اقلام خدمات نظافت (گزینه‌ها)",
+    "en": "Cleaning service items (choices)"
+  },
+  "description": {
+    "fa": "اقلام خدمات نظافت (گزینه‌ها)",
+    "en": "Cleaning service items (choices)"
+  },
+  "payload": {
+    "kind": "provider",
+    "provider": "record-options",
+    "parameters": {
+      "recordType": "services-cleaning-item",
+      "label": "title"
+    }
+  }
+}

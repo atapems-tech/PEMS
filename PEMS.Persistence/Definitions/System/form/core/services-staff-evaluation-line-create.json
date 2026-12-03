@@ -1,0 +1,72 @@
+{
+  "kind": "form",
+  "key": "services-staff-evaluation-line-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "افزودن ردیف: امتیاز معیار ارزیابی",
+    "en": "Add a row: Evaluation criterion score"
+  },
+  "description": {
+    "fa": "افزودن ردیف: امتیاز معیار ارزیابی",
+    "en": "Add a row: Evaluation criterion score"
+  },
+  "payload": {
+    "id": "services-staff-evaluation-line-create",
+    "openIn": "dialog",
+    "title": {
+      "fa": "افزودن ردیف: امتیاز معیار ارزیابی",
+      "en": "Add a row: Evaluation criterion score"
+    },
+    "submitLabel": {
+      "fa": "افزودن",
+      "en": "Add"
+    },
+    "actionKey": "services-staff-evaluation-line-create",
+    "columns": 2,
+    "warnOnLeave": true,
+    "fields": [
+      {
+        "name": "evaluationId",
+        "label": {
+          "fa": "ارزیابی ماهانه‌ی نیروی خدماتی",
+          "en": "Service-staff monthly evaluation"
+        },
+        "kind": "number",
+        "required": true,
+        "hidden": true
+      },
+      {
+        "name": "criterionId",
+        "label": {
+          "fa": "معیار",
+          "en": "Criterion"
+        },
+        "kind": "select",
+        "optionsFrom": "services-staff-criterion-options",
+        "required": true
+      },
+      {
+        "name": "score",
+        "label": {
+          "fa": "امتیاز (تا وزن معیار)",
+          "en": "Score (up to the criterion weight)"
+        },
+        "kind": "number",
+        "min": 0,
+        "max": 100,
+        "required": true
+      },
+      {
+        "name": "note",
+        "label": {
+          "fa": "توضیح",
+          "en": "Note"
+        },
+        "kind": "text",
+        "maxLength": 400,
+        "span": 2
+      }
+    ]
+  }
+}

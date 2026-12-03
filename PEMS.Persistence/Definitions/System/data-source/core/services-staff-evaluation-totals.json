@@ -1,0 +1,33 @@
+{
+  "kind": "data-source",
+  "key": "services-staff-evaluation-totals",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "جمع ارزیابی (از ۱۰۰)",
+    "en": "Staff evaluation total (out of 100)"
+  },
+  "description": {
+    "fa": "جمع ارزیابی (از ۱۰۰)",
+    "en": "Staff evaluation total (out of 100)"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record-aggregate",
+    "parameters": {
+      "recordType": "services-staff-evaluation-line",
+      "groupBy": "evaluationId",
+      "measures": [
+        {
+          "name": "criteria",
+          "fn": "count"
+        },
+        {
+          "name": "total",
+          "fn": "sum",
+          "field": "score"
+        }
+      ]
+    }
+  }
+}

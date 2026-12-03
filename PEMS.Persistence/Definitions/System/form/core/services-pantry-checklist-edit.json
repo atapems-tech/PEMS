@@ -1,0 +1,72 @@
+{
+  "kind": "form",
+  "key": "services-pantry-checklist-edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ویرایش: چک‌لیست آبدارخانه",
+    "en": "Edit: Pantry checklist"
+  },
+  "description": {
+    "fa": "ویرایش: چک‌لیست آبدارخانه",
+    "en": "Edit: Pantry checklist"
+  },
+  "payload": {
+    "id": "services-pantry-checklist-edit",
+    "openIn": "dialog",
+    "title": {
+      "fa": "ویرایش: چک‌لیست آبدارخانه",
+      "en": "Edit: Pantry checklist"
+    },
+    "submitLabel": {
+      "fa": "ذخیره",
+      "en": "Save"
+    },
+    "actionKey": "services-pantry-checklist-edit",
+    "columns": 2,
+    "warnOnLeave": true,
+    "fields": [
+      {
+        "name": "period",
+        "label": {
+          "fa": "ماه (yyyy-mm)",
+          "en": "Month (yyyy-mm)"
+        },
+        "kind": "text",
+        "maxLength": 7,
+        "required": true
+      },
+      {
+        "name": "staffName",
+        "label": {
+          "fa": "نیروی آبدارخانه",
+          "en": "Pantry staff"
+        },
+        "kind": "text",
+        "maxLength": 100,
+        "required": true
+      },
+      {
+        "name": "pantry",
+        "label": {
+          "fa": "آبدارخانه",
+          "en": "Pantry"
+        },
+        "kind": "text",
+        "maxLength": 150,
+        "required": true,
+        "span": 2
+      },
+      {
+        "name": "note",
+        "label": {
+          "fa": "توضیح",
+          "en": "Note"
+        },
+        "kind": "text",
+        "maxLength": 400,
+        "span": 2
+      }
+    ]
+  }
+}

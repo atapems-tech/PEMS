@@ -1,0 +1,192 @@
+{
+  "kind": "page",
+  "key": "services-day-labour-request-details",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "درخواست نیروی روزمزد: ردیف‌ها و جمع",
+    "en": "Day-labour request: rows and totals"
+  },
+  "description": {
+    "fa": "درخواست نیروی روزمزد: ردیف‌ها و جمع",
+    "en": "Day-labour request: rows and totals"
+  },
+  "payload": {
+    "layout": "detail-page",
+    "route": "services-day-labour-request-details",
+    "permission": "Services.View",
+    "regions": {
+      "content": [
+        {
+          "id": "actions",
+          "component": "content-blocks",
+          "options": {
+            "id": "actions",
+            "blocks": [
+              {
+                "type": "link",
+                "href": "/f/services-day-labour-worker-create?requestId={{params.id}}",
+                "text": {
+                  "fa": "افزودن ردیف",
+                  "en": "Add a row"
+                }
+              },
+              {
+                "type": "link",
+                "href": "/p/services-day-labour-request",
+                "text": {
+                  "fa": "بازگشت به فهرست",
+                  "en": "Back to the list"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "totals",
+          "component": "def:related-table",
+          "options": {
+            "id": "totals",
+            "title": {
+              "fa": "جمع",
+              "en": "Totals"
+            },
+            "url": "/d/services-day-labour-request-totals?f.requestId={{params.id|url}}",
+            "idField": "requestId",
+            "columns": [
+              {
+                "key": "workers",
+                "header": {
+                  "fa": "کارگران",
+                  "en": "Workers"
+                },
+                "width": 90,
+                "type": "number"
+              },
+              {
+                "key": "daysWorked",
+                "header": {
+                  "fa": "روزهای کارکرد",
+                  "en": "Days worked"
+                },
+                "width": 120,
+                "type": "number"
+              },
+              {
+                "key": "amount",
+                "header": {
+                  "fa": "مبلغ",
+                  "en": "Amount"
+                },
+                "width": 140,
+                "type": "number"
+              }
+            ]
+          }
+        },
+        {
+          "id": "rows",
+          "component": "def:related-table",
+          "options": {
+            "id": "rows",
+            "title": {
+              "fa": "ردیف‌ها",
+              "en": "Rows"
+            },
+            "url": "/d/services-day-labour-worker-grid?f.requestId={{params.id|url}}",
+            "idField": "id",
+            "columns": [
+              {
+                "key": "workerName",
+                "header": {
+                  "fa": "کارگر",
+                  "en": "Worker"
+                },
+                "width": 180
+              },
+              {
+                "key": "daysWorked",
+                "header": {
+                  "fa": "کارکرد",
+                  "en": "Days worked"
+                },
+                "width": 90,
+                "type": "number"
+              },
+              {
+                "key": "rate",
+                "header": {
+                  "fa": "نرخ روزانه",
+                  "en": "Daily rate"
+                },
+                "width": 120,
+                "type": "number"
+              },
+              {
+                "key": "amount",
+                "header": {
+                  "fa": "مبلغ",
+                  "en": "Amount"
+                },
+                "width": 130,
+                "type": "number"
+              },
+              {
+                "key": "attendanceConfirmed",
+                "header": {
+                  "fa": "حضور",
+                  "en": "Attendance"
+                },
+                "width": 90,
+                "type": "bool"
+              },
+              {
+                "key": "note",
+                "header": {
+                  "fa": "توضیح",
+                  "en": "Note"
+                },
+                "width": 180
+              },
+              {
+                "key": "_actions",
+                "header": {
+                  "fa": "عملیات",
+                  "en": "Actions"
+                },
+                "type": "actions",
+                "width": 180,
+                "sortable": false,
+                "filterable": false,
+                "actions": [
+                  {
+                    "key": "edit",
+                    "label": {
+                      "fa": "ویرایش",
+                      "en": "Edit"
+                    },
+                    "url": "/f/services-day-labour-worker-edit/{id}",
+                    "method": "get"
+                  },
+                  {
+                    "key": "delete",
+                    "label": {
+                      "fa": "حذف",
+                      "en": "Delete"
+                    },
+                    "url": "/a/services-day-labour-worker-delete",
+                    "method": "post",
+                    "confirm": {
+                      "fa": "این ردیف حذف شود؟",
+                      "en": "Delete this row?"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

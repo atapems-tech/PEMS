@@ -1,0 +1,95 @@
+{
+  "kind": "record-type",
+  "key": "services-day-labour-worker",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "کارگر روزمزد",
+    "en": "Day labourer"
+  },
+  "description": {
+    "fa": "کارگر روزمزد",
+    "en": "Day labourer"
+  },
+  "payload": {
+    "titleField": "workerName",
+    "fields": [
+      {
+        "name": "requestId",
+        "title": {
+          "fa": "درخواست نیروی روزمزد",
+          "en": "Day-labour request"
+        },
+        "type": "lookup",
+        "target": "services-day-labour-request",
+        "required": true
+      },
+      {
+        "name": "workerName",
+        "title": {
+          "fa": "کارگر",
+          "en": "Worker"
+        },
+        "type": "text",
+        "maxLength": 100,
+        "required": true
+      },
+      {
+        "name": "daysWorked",
+        "title": {
+          "fa": "روزهای کارکرد",
+          "en": "Days worked"
+        },
+        "type": "number",
+        "min": 0,
+        "default": 0
+      },
+      {
+        "name": "rate",
+        "title": {
+          "fa": "نرخ روزانه (مصوب)",
+          "en": "Daily rate (approved setting)"
+        },
+        "type": "decimal",
+        "precision": 18,
+        "scale": 0,
+        "min": 0
+      },
+      {
+        "name": "amount",
+        "title": {
+          "fa": "مبلغ",
+          "en": "Amount"
+        },
+        "type": "decimal",
+        "precision": 18,
+        "scale": 0,
+        "compute": "coalesce(values.daysWorked, 0) * coalesce(values.rate, 0)"
+      },
+      {
+        "name": "attendanceConfirmed",
+        "title": {
+          "fa": "تأیید حضور",
+          "en": "Attendance confirmed"
+        },
+        "type": "bool",
+        "default": false
+      },
+      {
+        "name": "note",
+        "title": {
+          "fa": "توضیح",
+          "en": "Note"
+        },
+        "type": "text",
+        "maxLength": 400
+      }
+    ],
+    "permissions": {
+      "read": "Services.View",
+      "create": "Services.Request",
+      "edit": "Services.General",
+      "delete": "Services.General"
+    }
+  }
+}

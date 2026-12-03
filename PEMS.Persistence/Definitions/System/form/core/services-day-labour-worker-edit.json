@@ -1,0 +1,77 @@
+{
+  "kind": "form",
+  "key": "services-day-labour-worker-edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ویرایش ردیف: کارگر روزمزد",
+    "en": "Edit a row: Day labourer"
+  },
+  "description": {
+    "fa": "ویرایش ردیف: کارگر روزمزد",
+    "en": "Edit a row: Day labourer"
+  },
+  "payload": {
+    "id": "services-day-labour-worker-edit",
+    "openIn": "dialog",
+    "title": {
+      "fa": "ویرایش ردیف: کارگر روزمزد",
+      "en": "Edit a row: Day labourer"
+    },
+    "submitLabel": {
+      "fa": "ذخیره",
+      "en": "Save"
+    },
+    "actionKey": "services-day-labour-worker-edit",
+    "columns": 2,
+    "warnOnLeave": true,
+    "fields": [
+      {
+        "name": "workerName",
+        "label": {
+          "fa": "کارگر",
+          "en": "Worker"
+        },
+        "kind": "text",
+        "maxLength": 100,
+        "required": true
+      },
+      {
+        "name": "daysWorked",
+        "label": {
+          "fa": "روزهای کارکرد",
+          "en": "Days worked"
+        },
+        "kind": "number",
+        "min": 0
+      },
+      {
+        "name": "rate",
+        "label": {
+          "fa": "نرخ روزانه (مصوب)",
+          "en": "Daily rate (approved setting)"
+        },
+        "kind": "money",
+        "min": 0
+      },
+      {
+        "name": "attendanceConfirmed",
+        "label": {
+          "fa": "تأیید حضور",
+          "en": "Attendance confirmed"
+        },
+        "kind": "checkbox"
+      },
+      {
+        "name": "note",
+        "label": {
+          "fa": "توضیح",
+          "en": "Note"
+        },
+        "kind": "text",
+        "maxLength": 400,
+        "span": 2
+      }
+    ]
+  }
+}

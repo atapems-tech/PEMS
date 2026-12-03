@@ -1,0 +1,32 @@
+{
+  "kind": "data-source",
+  "key": "services-total-pantry",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "امتیاز آبدارخانه (میانگین)",
+    "en": "Pantry rating (average)"
+  },
+  "description": {
+    "fa": "امتیاز آبدارخانه (میانگین)",
+    "en": "Pantry rating (average)"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record-aggregate",
+    "parameters": {
+      "recordType": "services-pantry-checklist-line",
+      "groupBy": "isActive",
+      "measures": [
+        {
+          "name": "value",
+          "fn": "avg",
+          "field": "rating"
+        }
+      ],
+      "where": {
+        "isActive": true
+      }
+    }
+  }
+}

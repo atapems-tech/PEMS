@@ -1,0 +1,43 @@
+{
+  "kind": "action",
+  "key": "services-grounds-log-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ثبت: گزارش روزانه‌ی فضای سبز",
+    "en": "Create: Grounds daily log"
+  },
+  "description": {
+    "fa": "ثبت: گزارش روزانه‌ی فضای سبز",
+    "en": "Create: Grounds daily log"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.create",
+    "parameters": {
+      "recordType": "services-grounds-log",
+      "map": {
+        "logDate": "logDate",
+        "area": "area",
+        "activityId": "activityId",
+        "quantityDone": "quantityDone",
+        "workers": "workers",
+        "supervisorCheckId": "supervisorCheckId",
+        "note": "note"
+      },
+      "required": [
+        "logDate",
+        "area",
+        "activityId"
+      ],
+      "defaults": {
+        "officer": "$user"
+      }
+    },
+    "success": {
+      "fa": "ثبت شد.",
+      "en": "Saved."
+    },
+    "redirect": "/p/services-grounds-log"
+  }
+}

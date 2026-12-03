@@ -1,0 +1,71 @@
+{
+  "kind": "reference-data",
+  "key": "services-staff-criterion",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "معیارهای ارزیابی نیروی خدماتی",
+    "en": "Service-staff evaluation criteria"
+  },
+  "description": {
+    "fa": "معیارهای ارزیابی نیروی خدماتی",
+    "en": "Service-staff evaluation criteria"
+  },
+  "payload": {
+    "list": "services-staff-criterion",
+    "recordType": "services-staff-criterion",
+    "owner": "platform",
+    "rows": [
+      {
+        "key": "DISCIPLINE",
+        "values": {
+          "code": "DISCIPLINE",
+          "title": "Discipline and attendance",
+          "titleFa": "انضباط و حضور",
+          "displayOrder": 10,
+          "maxScore": 20
+        }
+      },
+      {
+        "key": "CHECKLIST",
+        "values": {
+          "code": "CHECKLIST",
+          "title": "Checklist work",
+          "titleFa": "انجام کار طبق چک‌لیست",
+          "displayOrder": 20,
+          "maxScore": 40
+        }
+      },
+      {
+        "key": "QUALITY",
+        "values": {
+          "code": "QUALITY",
+          "title": "Quality and hygiene",
+          "titleFa": "کیفیت و بهداشت",
+          "displayOrder": 30,
+          "maxScore": 20
+        }
+      },
+      {
+        "key": "BEHAVIOUR",
+        "values": {
+          "code": "BEHAVIOUR",
+          "title": "Behaviour and dress",
+          "titleFa": "رفتار و پوشش",
+          "displayOrder": 40,
+          "maxScore": 10
+        }
+      },
+      {
+        "key": "COOPERATION",
+        "values": {
+          "code": "COOPERATION",
+          "title": "Cooperation",
+          "titleFa": "همکاری",
+          "displayOrder": 50,
+          "maxScore": 10
+        }
+      }
+    ]
+  }
+}

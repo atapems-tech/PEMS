@@ -1,0 +1,43 @@
+{
+  "kind": "action",
+  "key": "services-cleaning-checklist-line-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "افزودن ردیف: مورد نظافت هفته",
+    "en": "Add a row: Cleaning item of the week"
+  },
+  "description": {
+    "fa": "افزودن ردیف: مورد نظافت هفته",
+    "en": "Add a row: Cleaning item of the week"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.create",
+    "parameters": {
+      "recordType": "services-cleaning-checklist-line",
+      "map": {
+        "checklistId": "checklistId",
+        "itemId": "itemId",
+        "sat": "sat",
+        "sun": "sun",
+        "mon": "mon",
+        "tue": "tue",
+        "wed": "wed",
+        "thu": "thu",
+        "fri": "fri",
+        "remarks": "remarks"
+      },
+      "required": [
+        "checklistId",
+        "itemId"
+      ]
+    },
+    "success": {
+      "fa": "ردیف اضافه شد.",
+      "en": "Row added."
+    },
+    "redirect": "/p/services-cleaning-checklist",
+    "redirectBack": true
+  }
+}

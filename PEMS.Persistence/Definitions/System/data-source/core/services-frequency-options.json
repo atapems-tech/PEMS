@@ -1,0 +1,22 @@
+{
+  "kind": "data-source",
+  "key": "services-frequency-options",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "تناوب‌ها (گزینه‌ها)",
+    "en": "Frequencies (choices)"
+  },
+  "description": {
+    "fa": "تناوب‌ها (گزینه‌ها)",
+    "en": "Frequencies (choices)"
+  },
+  "payload": {
+    "kind": "provider",
+    "provider": "record-options",
+    "parameters": {
+      "recordType": "services-frequency",
+      "label": "title"
+    }
+  }
+}

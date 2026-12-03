@@ -1,0 +1,62 @@
+{
+  "kind": "form",
+  "key": "services-staff-evaluation-line-edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ویرایش ردیف: امتیاز معیار ارزیابی",
+    "en": "Edit a row: Evaluation criterion score"
+  },
+  "description": {
+    "fa": "ویرایش ردیف: امتیاز معیار ارزیابی",
+    "en": "Edit a row: Evaluation criterion score"
+  },
+  "payload": {
+    "id": "services-staff-evaluation-line-edit",
+    "openIn": "dialog",
+    "title": {
+      "fa": "ویرایش ردیف: امتیاز معیار ارزیابی",
+      "en": "Edit a row: Evaluation criterion score"
+    },
+    "submitLabel": {
+      "fa": "ذخیره",
+      "en": "Save"
+    },
+    "actionKey": "services-staff-evaluation-line-edit",
+    "columns": 2,
+    "warnOnLeave": true,
+    "fields": [
+      {
+        "name": "criterionId",
+        "label": {
+          "fa": "معیار",
+          "en": "Criterion"
+        },
+        "kind": "select",
+        "optionsFrom": "services-staff-criterion-options",
+        "required": true
+      },
+      {
+        "name": "score",
+        "label": {
+          "fa": "امتیاز (تا وزن معیار)",
+          "en": "Score (up to the criterion weight)"
+        },
+        "kind": "number",
+        "min": 0,
+        "max": 100,
+        "required": true
+      },
+      {
+        "name": "note",
+        "label": {
+          "fa": "توضیح",
+          "en": "Note"
+        },
+        "kind": "text",
+        "maxLength": 400,
+        "span": 2
+      }
+    ]
+  }
+}

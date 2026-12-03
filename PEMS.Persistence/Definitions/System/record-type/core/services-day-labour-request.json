@@ -1,0 +1,130 @@
+{
+  "kind": "record-type",
+  "key": "services-day-labour-request",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "درخواست نیروی روزمزد",
+    "en": "Day-labour request"
+  },
+  "description": {
+    "fa": "درخواست نیروی روزمزد",
+    "en": "Day-labour request"
+  },
+  "payload": {
+    "titleField": "number",
+    "fields": [
+      {
+        "name": "number",
+        "title": {
+          "fa": "شماره",
+          "en": "Number"
+        },
+        "type": "text",
+        "maxLength": 30,
+        "numbering": "DL-{jyyyy}-{seq:4}"
+      },
+      {
+        "name": "requestDate",
+        "title": {
+          "fa": "تاریخ درخواست",
+          "en": "Request date"
+        },
+        "type": "date",
+        "default": "$now",
+        "required": true
+      },
+      {
+        "name": "unit",
+        "title": {
+          "fa": "واحد متقاضی",
+          "en": "Requesting unit"
+        },
+        "type": "text",
+        "maxLength": 100,
+        "required": true
+      },
+      {
+        "name": "workerCount",
+        "title": {
+          "fa": "تعداد نیرو",
+          "en": "Workers needed"
+        },
+        "type": "number",
+        "min": 1,
+        "required": true
+      },
+      {
+        "name": "fromDate",
+        "title": {
+          "fa": "از تاریخ",
+          "en": "From"
+        },
+        "type": "date",
+        "required": true
+      },
+      {
+        "name": "toDate",
+        "title": {
+          "fa": "تا تاریخ",
+          "en": "To"
+        },
+        "type": "date",
+        "required": true
+      },
+      {
+        "name": "days",
+        "title": {
+          "fa": "تعداد روز",
+          "en": "Days"
+        },
+        "type": "number",
+        "compute": "coalesce(diffDays(values.toDate, values.fromDate), -1) + 1"
+      },
+      {
+        "name": "workTimeId",
+        "title": {
+          "fa": "کار روز یا شب",
+          "en": "Day or night work"
+        },
+        "type": "lookup",
+        "target": "services-work-time",
+        "required": true
+      },
+      {
+        "name": "description",
+        "title": {
+          "fa": "شرح کار",
+          "en": "Work description"
+        },
+        "type": "text",
+        "multiline": true,
+        "required": true
+      },
+      {
+        "name": "requester",
+        "title": {
+          "fa": "درخواست‌کننده",
+          "en": "Requester"
+        },
+        "type": "user",
+        "default": "$user"
+      },
+      {
+        "name": "status",
+        "title": {
+          "fa": "وضعیت",
+          "en": "Status"
+        },
+        "type": "status",
+        "workflow": "services-day-labour-flow"
+      }
+    ],
+    "permissions": {
+      "read": "Services.View",
+      "create": "Services.Request",
+      "edit": "Services.Request",
+      "delete": "Services.Manage"
+    }
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "kind": "workflow",
+  "key": "services-staff-evaluation-flow",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "تأیید ارزیابی نیروی خدماتی",
+    "en": "Service-staff evaluation approval"
+  },
+  "description": {
+    "fa": "تأیید ارزیابی نیروی خدماتی",
+    "en": "Service-staff evaluation approval"
+  },
+  "payload": {
+    "module": "Services",
+    "context": "StaffEvaluation",
+    "name": "Service-staff evaluation approval",
+    "stages": [
+      {
+        "key": "scoring",
+        "name": "Scoring by the general services officer",
+        "nameFa": "امتیازدهی مسئول خدمات عمومی",
+        "order": 1,
+        "stageType": "Sequential",
+        "responsibleRole": "Services.GeneralServicesOfficer",
+        "approvalStrategy": "AnyApproval",
+        "isMandatory": true,
+        "businessStatus": "scoring"
+      },
+      {
+        "key": "manager-approval",
+        "name": "Services manager approval",
+        "nameFa": "تأیید مدیر خدمات",
+        "order": 2,
+        "stageType": "Sequential",
+        "responsibleRole": "Services.Manager",
+        "approvalStrategy": "AnyApproval",
+        "isMandatory": true,
+        "businessStatus": "manager-approval"
+      }
+    ],
+    "transitions": [
+      {
+        "from": null,
+        "to": "scoring",
+        "action": "Start",
+        "priority": 0,
+        "label": "Start",
+        "labelFa": "شروع"
+      },
+      {
+        "from": "scoring",
+        "to": "manager-approval",
+        "action": "Approve",
+        "priority": 0,
+        "label": "Submit scores",
+        "labelFa": "ارسال امتیازها"
+      },
+      {
+        "from": "manager-approval",
+        "to": null,
+        "action": "Approve",
+        "priority": 0,
+        "label": "Approve",
+        "labelFa": "تأیید"
+      },
+      {
+        "from": "manager-approval",
+        "to": "scoring",
+        "action": "Reject",
+        "priority": 0,
+        "label": "Return for review",
+        "labelFa": "بازگشت برای بازبینی"
+      }
+    ]
+  }
+}

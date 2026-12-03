@@ -1,0 +1,95 @@
+{
+  "kind": "page",
+  "key": "services-pantry-checklist",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "چک‌لیست آبدارخانه",
+    "en": "Pantry checklist"
+  },
+  "description": {
+    "fa": "چک‌لیست آبدارخانه",
+    "en": "Pantry checklist"
+  },
+  "payload": {
+    "layout": "list-page",
+    "route": "services-pantry-checklist",
+    "template": "entity-list",
+    "args": {
+      "id": "services-pantry-checklist",
+      "url": "/d/services-pantry-checklist-grid",
+      "idField": "id",
+      "viewsKey": "services-pantry-checklist",
+      "columns": [
+        {
+          "key": "period",
+          "header": {
+            "fa": "ماه",
+            "en": "Month"
+          },
+          "width": 90
+        },
+        {
+          "key": "staffName",
+          "header": {
+            "fa": "نیروی آبدارخانه",
+            "en": "Pantry staff"
+          },
+          "width": 160
+        },
+        {
+          "key": "pantry",
+          "header": {
+            "fa": "آبدارخانه",
+            "en": "Pantry"
+          },
+          "width": 180
+        },
+        {
+          "key": "officer",
+          "header": {
+            "fa": "مسئول",
+            "en": "Officer"
+          },
+          "width": 140
+        },
+        {
+          "key": "_actions",
+          "header": {
+            "fa": "عملیات",
+            "en": "Actions"
+          },
+          "type": "actions",
+          "width": 220,
+          "sortable": false,
+          "filterable": false,
+          "actions": [
+            {
+              "key": "details",
+              "label": {
+                "fa": "ردیف‌ها و جمع",
+                "en": "Rows and totals"
+              },
+              "url": "/p/services-pantry-checklist-details?id={id}",
+              "method": "get"
+            },
+            {
+              "key": "edit",
+              "label": {
+                "fa": "ویرایش",
+                "en": "Edit"
+              },
+              "url": "/f/services-pantry-checklist-edit/{id}",
+              "method": "get"
+            }
+          ]
+        }
+      ],
+      "newUrl": "/f/services-pantry-checklist-create",
+      "newLabel": {
+        "fa": "چک‌لیست آبدارخانه‌ی جدید",
+        "en": "New pantry checklist"
+      }
+    }
+  }
+}

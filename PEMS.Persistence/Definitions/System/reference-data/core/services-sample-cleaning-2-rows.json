@@ -1,0 +1,50 @@
+{
+  "kind": "reference-data",
+  "key": "services-sample-cleaning-2-rows",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ردیف‌های چک‌لیست نظافت نمونه (ساختگی)",
+    "en": "Sample cleaning checklist rows (synthetic)"
+  },
+  "description": {
+    "fa": "ردیف‌های چک‌لیست نظافت نمونه (ساختگی)",
+    "en": "Sample cleaning checklist rows (synthetic)"
+  },
+  "payload": {
+    "list": "services-sample-cleaning-2-rows",
+    "recordType": "services-cleaning-checklist-line",
+    "owner": "application",
+    "sample": true,
+    "rows": [
+      {
+        "key": "DEMO-CCL-001",
+        "values": {
+          "checklistId": "DEMO-CC-001",
+          "itemId": "FLOOR",
+          "sat": true,
+          "sun": true,
+          "mon": true,
+          "tue": true,
+          "wed": true,
+          "thu": false,
+          "fri": false
+        }
+      },
+      {
+        "key": "DEMO-CCL-002",
+        "values": {
+          "checklistId": "DEMO-CC-001",
+          "itemId": "TOILETS",
+          "sat": true,
+          "sun": true,
+          "mon": false,
+          "tue": true,
+          "wed": true,
+          "thu": false,
+          "fri": false
+        }
+      }
+    ]
+  }
+}

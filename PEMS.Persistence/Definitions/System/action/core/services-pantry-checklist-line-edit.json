@@ -1,0 +1,38 @@
+{
+  "kind": "action",
+  "key": "services-pantry-checklist-line-edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ویرایش ردیف: مورد چک‌لیست آبدارخانه",
+    "en": "Edit a row: Pantry checklist item"
+  },
+  "description": {
+    "fa": "ویرایش ردیف: مورد چک‌لیست آبدارخانه",
+    "en": "Edit a row: Pantry checklist item"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.update",
+    "parameters": {
+      "recordType": "services-pantry-checklist-line",
+      "map": {
+        "itemId": "itemId",
+        "frequencyId": "frequencyId",
+        "rating": "rating",
+        "remarks": "remarks"
+      },
+      "required": [
+        "itemId",
+        "frequencyId",
+        "rating"
+      ]
+    },
+    "success": {
+      "fa": "ذخیره شد.",
+      "en": "Saved."
+    },
+    "redirect": "/p/services-pantry-checklist",
+    "redirectBack": true
+  }
+}

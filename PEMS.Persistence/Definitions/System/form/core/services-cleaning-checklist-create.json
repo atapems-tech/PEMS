@@ -1,0 +1,71 @@
+{
+  "kind": "form",
+  "key": "services-cleaning-checklist-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "چک‌لیست نظافت جدید",
+    "en": "New cleaning checklist"
+  },
+  "description": {
+    "fa": "چک‌لیست نظافت جدید",
+    "en": "New cleaning checklist"
+  },
+  "payload": {
+    "id": "services-cleaning-checklist-create",
+    "openIn": "dialog",
+    "title": {
+      "fa": "چک‌لیست نظافت جدید",
+      "en": "New cleaning checklist"
+    },
+    "submitLabel": {
+      "fa": "ثبت",
+      "en": "Submit"
+    },
+    "actionKey": "services-cleaning-checklist-create",
+    "columns": 2,
+    "warnOnLeave": true,
+    "fields": [
+      {
+        "name": "weekStart",
+        "label": {
+          "fa": "شروع هفته",
+          "en": "Week start"
+        },
+        "kind": "date",
+        "required": true
+      },
+      {
+        "name": "staffName",
+        "label": {
+          "fa": "نیروی نظافت",
+          "en": "Cleaning staff"
+        },
+        "kind": "text",
+        "maxLength": 100,
+        "required": true
+      },
+      {
+        "name": "area",
+        "label": {
+          "fa": "محدوده",
+          "en": "Area"
+        },
+        "kind": "text",
+        "maxLength": 150,
+        "required": true,
+        "span": 2
+      },
+      {
+        "name": "note",
+        "label": {
+          "fa": "توضیح",
+          "en": "Note"
+        },
+        "kind": "text",
+        "maxLength": 400,
+        "span": 2
+      }
+    ]
+  }
+}

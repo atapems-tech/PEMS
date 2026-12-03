@@ -1,0 +1,42 @@
+{
+  "kind": "reference-data",
+  "key": "services-sample-day-labour-2-workers",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "کارگران روزمزد نمونه (ساختگی)",
+    "en": "Sample day labourers (synthetic)"
+  },
+  "description": {
+    "fa": "کارگران روزمزد نمونه (ساختگی)",
+    "en": "Sample day labourers (synthetic)"
+  },
+  "payload": {
+    "list": "services-sample-day-labour-2-workers",
+    "recordType": "services-day-labour-worker",
+    "owner": "application",
+    "sample": true,
+    "rows": [
+      {
+        "key": "DEMO-DLW-001",
+        "values": {
+          "requestId": "DEMO-DL-001",
+          "workerName": "WORKER-01",
+          "daysWorked": 3,
+          "rate": 1000,
+          "attendanceConfirmed": true
+        }
+      },
+      {
+        "key": "DEMO-DLW-002",
+        "values": {
+          "requestId": "DEMO-DL-001",
+          "workerName": "WORKER-02",
+          "daysWorked": 2,
+          "rate": 1000,
+          "attendanceConfirmed": false
+        }
+      }
+    ]
+  }
+}

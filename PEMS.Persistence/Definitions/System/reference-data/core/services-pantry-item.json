@@ -1,0 +1,75 @@
+{
+  "kind": "reference-data",
+  "key": "services-pantry-item",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "اقلام خدمات آبدارخانه",
+    "en": "Pantry service items"
+  },
+  "description": {
+    "fa": "اقلام خدمات آبدارخانه",
+    "en": "Pantry service items"
+  },
+  "payload": {
+    "list": "services-pantry-item",
+    "recordType": "services-pantry-item",
+    "owner": "platform",
+    "rows": [
+      {
+        "key": "TEA",
+        "values": {
+          "code": "TEA",
+          "title": "Prepare and serve tea",
+          "titleFa": "تهیه و سرو چای",
+          "displayOrder": 10
+        }
+      },
+      {
+        "key": "DISHES",
+        "values": {
+          "code": "DISHES",
+          "title": "Wash and sanitize dishes",
+          "titleFa": "شستشو و ضدعفونی ظروف",
+          "displayOrder": 20
+        }
+      },
+      {
+        "key": "FRIDGE",
+        "values": {
+          "code": "FRIDGE",
+          "title": "Clean the refrigerator",
+          "titleFa": "نظافت یخچال",
+          "displayOrder": 30
+        }
+      },
+      {
+        "key": "COUNTER",
+        "values": {
+          "code": "COUNTER",
+          "title": "Clean counters and sink",
+          "titleFa": "نظافت کابینت و سینک",
+          "displayOrder": 40
+        }
+      },
+      {
+        "key": "SUPPLIES",
+        "values": {
+          "code": "SUPPLIES",
+          "title": "Check supplies stock",
+          "titleFa": "کنترل موجودی ملزومات",
+          "displayOrder": 50
+        }
+      },
+      {
+        "key": "WATER",
+        "values": {
+          "code": "WATER",
+          "title": "Check drinking water and dispenser",
+          "titleFa": "کنترل آب آشامیدنی و آب‌سردکن",
+          "displayOrder": 60
+        }
+      }
+    ]
+  }
+}

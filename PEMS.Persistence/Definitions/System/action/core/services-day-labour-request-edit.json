@@ -1,0 +1,42 @@
+{
+  "kind": "action",
+  "key": "services-day-labour-request-edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ویرایش: درخواست نیروی روزمزد",
+    "en": "Edit: Day-labour request"
+  },
+  "description": {
+    "fa": "ویرایش: درخواست نیروی روزمزد",
+    "en": "Edit: Day-labour request"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.update",
+    "parameters": {
+      "recordType": "services-day-labour-request",
+      "map": {
+        "unit": "unit",
+        "workerCount": "workerCount",
+        "fromDate": "fromDate",
+        "toDate": "toDate",
+        "workTimeId": "workTimeId",
+        "description": "description"
+      },
+      "required": [
+        "unit",
+        "workerCount",
+        "fromDate",
+        "toDate",
+        "workTimeId",
+        "description"
+      ]
+    },
+    "success": {
+      "fa": "ذخیره شد.",
+      "en": "Saved."
+    },
+    "redirect": "/p/services-day-labour-request"
+  }
+}

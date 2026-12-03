@@ -1,0 +1,31 @@
+{
+  "kind": "reference-data",
+  "key": "services-sample-pantry-1-heads",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "چک‌لیست آبدارخانه‌ی نمونه (ساختگی)",
+    "en": "Sample pantry checklists (synthetic)"
+  },
+  "description": {
+    "fa": "چک‌لیست آبدارخانه‌ی نمونه (ساختگی)",
+    "en": "Sample pantry checklists (synthetic)"
+  },
+  "payload": {
+    "list": "services-sample-pantry-1-heads",
+    "recordType": "services-pantry-checklist",
+    "owner": "application",
+    "sample": true,
+    "rows": [
+      {
+        "key": "DEMO-PC-001",
+        "values": {
+          "period": "2030-01",
+          "staffName": "STAFF-02",
+          "pantry": "PANTRY-A1",
+          "officer": "demo.user"
+        }
+      }
+    ]
+  }
+}

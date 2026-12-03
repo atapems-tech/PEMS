@@ -1,0 +1,33 @@
+{
+  "kind": "data-source",
+  "key": "services-day-labour-worker-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ردیف‌های کارگر روزمزد",
+    "en": "Day labourer rows"
+  },
+  "description": {
+    "fa": "ردیف‌های کارگر روزمزد",
+    "en": "Day labourer rows"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "services-day-labour-worker",
+      "fields": [
+        "requestId",
+        "workerName",
+        "daysWorked",
+        "rate",
+        "amount",
+        "attendanceConfirmed",
+        "note"
+      ],
+      "sort": [
+        "workerName"
+      ]
+    }
+  }
+}

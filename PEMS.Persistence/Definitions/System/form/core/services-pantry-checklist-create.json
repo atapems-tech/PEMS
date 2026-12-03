@@ -1,0 +1,72 @@
+{
+  "kind": "form",
+  "key": "services-pantry-checklist-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "چک‌لیست آبدارخانه‌ی جدید",
+    "en": "New pantry checklist"
+  },
+  "description": {
+    "fa": "چک‌لیست آبدارخانه‌ی جدید",
+    "en": "New pantry checklist"
+  },
+  "payload": {
+    "id": "services-pantry-checklist-create",
+    "openIn": "dialog",
+    "title": {
+      "fa": "چک‌لیست آبدارخانه‌ی جدید",
+      "en": "New pantry checklist"
+    },
+    "submitLabel": {
+      "fa": "ثبت",
+      "en": "Submit"
+    },
+    "actionKey": "services-pantry-checklist-create",
+    "columns": 2,
+    "warnOnLeave": true,
+    "fields": [
+      {
+        "name": "period",
+        "label": {
+          "fa": "ماه (yyyy-mm)",
+          "en": "Month (yyyy-mm)"
+        },
+        "kind": "text",
+        "maxLength": 7,
+        "required": true
+      },
+      {
+        "name": "staffName",
+        "label": {
+          "fa": "نیروی آبدارخانه",
+          "en": "Pantry staff"
+        },
+        "kind": "text",
+        "maxLength": 100,
+        "required": true
+      },
+      {
+        "name": "pantry",
+        "label": {
+          "fa": "آبدارخانه",
+          "en": "Pantry"
+        },
+        "kind": "text",
+        "maxLength": 150,
+        "required": true,
+        "span": 2
+      },
+      {
+        "name": "note",
+        "label": {
+          "fa": "توضیح",
+          "en": "Note"
+        },
+        "kind": "text",
+        "maxLength": 400,
+        "span": 2
+      }
+    ]
+  }
+}

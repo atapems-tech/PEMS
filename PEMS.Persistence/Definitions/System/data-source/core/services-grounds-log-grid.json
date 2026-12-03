@@ -1,0 +1,51 @@
+{
+  "kind": "data-source",
+  "key": "services-grounds-log-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "فهرست گزارش روزانه‌ی فضای سبز",
+    "en": "Grounds daily log list"
+  },
+  "description": {
+    "fa": "فهرست گزارش روزانه‌ی فضای سبز",
+    "en": "Grounds daily log list"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "services-grounds-log",
+      "fields": [
+        "logDate",
+        "area",
+        "activityId",
+        "quantityDone",
+        "workers",
+        "supervisorCheckId",
+        "officer",
+        "note"
+      ],
+      "search": [
+        "area",
+        "quantityDone",
+        "note"
+      ],
+      "sort": [
+        "-logDate"
+      ],
+      "lookups": [
+        {
+          "name": "activityName",
+          "field": "activityId",
+          "label": "title"
+        },
+        {
+          "name": "checkName",
+          "field": "supervisorCheckId",
+          "label": "title"
+        }
+      ]
+    }
+  }
+}

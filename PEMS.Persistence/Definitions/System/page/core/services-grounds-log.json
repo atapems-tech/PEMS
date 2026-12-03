@@ -1,0 +1,104 @@
+{
+  "kind": "page",
+  "key": "services-grounds-log",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "گزارش روزانه‌ی فضای سبز",
+    "en": "Grounds daily log"
+  },
+  "description": {
+    "fa": "گزارش روزانه‌ی فضای سبز",
+    "en": "Grounds daily log"
+  },
+  "payload": {
+    "layout": "list-page",
+    "route": "services-grounds-log",
+    "template": "entity-list",
+    "args": {
+      "id": "services-grounds-log",
+      "url": "/d/services-grounds-log-grid",
+      "idField": "id",
+      "viewsKey": "services-grounds-log",
+      "columns": [
+        {
+          "key": "logDate",
+          "header": {
+            "fa": "تاریخ",
+            "en": "Date"
+          },
+          "width": 110,
+          "type": "date"
+        },
+        {
+          "key": "area",
+          "header": {
+            "fa": "محدوده",
+            "en": "Area"
+          },
+          "width": 160
+        },
+        {
+          "key": "activityName",
+          "header": {
+            "fa": "فعالیت",
+            "en": "Activity"
+          },
+          "width": 130
+        },
+        {
+          "key": "quantityDone",
+          "header": {
+            "fa": "مقدار",
+            "en": "Quantity done"
+          },
+          "width": 130
+        },
+        {
+          "key": "workers",
+          "header": {
+            "fa": "کارگر",
+            "en": "Workers"
+          },
+          "width": 80,
+          "type": "number"
+        },
+        {
+          "key": "checkName",
+          "header": {
+            "fa": "کنترل ناظر",
+            "en": "Supervisor check"
+          },
+          "width": 120
+        },
+        {
+          "key": "_actions",
+          "header": {
+            "fa": "عملیات",
+            "en": "Actions"
+          },
+          "type": "actions",
+          "width": 220,
+          "sortable": false,
+          "filterable": false,
+          "actions": [
+            {
+              "key": "edit",
+              "label": {
+                "fa": "ویرایش",
+                "en": "Edit"
+              },
+              "url": "/f/services-grounds-log-edit/{id}",
+              "method": "get"
+            }
+          ]
+        }
+      ],
+      "newUrl": "/f/services-grounds-log-create",
+      "newLabel": {
+        "fa": "گزارش فضای سبز جدید",
+        "en": "New grounds log"
+      }
+    }
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "kind": "reference-data",
+  "key": "services-work-time",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "زمان کار و نرخ دستمزد",
+    "en": "Work times and wage rates"
+  },
+  "description": {
+    "fa": "زمان کار و نرخ دستمزد",
+    "en": "Work times and wage rates"
+  },
+  "payload": {
+    "list": "services-work-time",
+    "recordType": "services-work-time",
+    "owner": "platform",
+    "rows": [
+      {
+        "key": "DAY",
+        "values": {
+          "code": "DAY",
+          "title": "Day",
+          "titleFa": "روز",
+          "displayOrder": 10
+        }
+      },
+      {
+        "key": "NIGHT",
+        "values": {
+          "code": "NIGHT",
+          "title": "Night",
+          "titleFa": "شب",
+          "displayOrder": 20
+        }
+      }
+    ]
+  }
+}

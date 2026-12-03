@@ -1,0 +1,103 @@
+{
+  "kind": "page",
+  "key": "services-staff-evaluation",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ارزیابی ماهانه‌ی نیروی خدماتی",
+    "en": "Service-staff monthly evaluation"
+  },
+  "description": {
+    "fa": "ارزیابی ماهانه‌ی نیروی خدماتی",
+    "en": "Service-staff monthly evaluation"
+  },
+  "payload": {
+    "layout": "list-page",
+    "route": "services-staff-evaluation",
+    "template": "entity-list",
+    "args": {
+      "id": "services-staff-evaluation",
+      "url": "/d/services-staff-evaluation-grid",
+      "idField": "id",
+      "viewsKey": "services-staff-evaluation",
+      "columns": [
+        {
+          "key": "number",
+          "header": {
+            "fa": "شماره",
+            "en": "Number"
+          },
+          "width": 130
+        },
+        {
+          "key": "period",
+          "header": {
+            "fa": "ماه",
+            "en": "Month"
+          },
+          "width": 90
+        },
+        {
+          "key": "staffName",
+          "header": {
+            "fa": "نیروی خدماتی",
+            "en": "Staff member"
+          },
+          "width": 170
+        },
+        {
+          "key": "evaluator",
+          "header": {
+            "fa": "ارزیاب",
+            "en": "Evaluator"
+          },
+          "width": 140
+        },
+        {
+          "key": "status",
+          "header": {
+            "fa": "وضعیت",
+            "en": "Status"
+          },
+          "width": 140
+        },
+        {
+          "key": "_actions",
+          "header": {
+            "fa": "عملیات",
+            "en": "Actions"
+          },
+          "type": "actions",
+          "width": 220,
+          "sortable": false,
+          "filterable": false,
+          "actions": [
+            {
+              "key": "details",
+              "label": {
+                "fa": "ردیف‌ها و جمع",
+                "en": "Rows and totals"
+              },
+              "url": "/p/services-staff-evaluation-details?id={id}",
+              "method": "get"
+            },
+            {
+              "key": "edit",
+              "label": {
+                "fa": "ویرایش",
+                "en": "Edit"
+              },
+              "url": "/f/services-staff-evaluation-edit/{id}",
+              "method": "get"
+            }
+          ]
+        }
+      ],
+      "newUrl": "/f/services-staff-evaluation-create",
+      "newLabel": {
+        "fa": "ارزیابی جدید",
+        "en": "New staff evaluation"
+      }
+    }
+  }
+}

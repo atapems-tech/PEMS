@@ -1,0 +1,34 @@
+{
+  "kind": "reference-data",
+  "key": "services-sample-grounds-logs",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "گزارش فضای سبز نمونه (ساختگی)",
+    "en": "Sample grounds logs (synthetic)"
+  },
+  "description": {
+    "fa": "گزارش فضای سبز نمونه (ساختگی)",
+    "en": "Sample grounds logs (synthetic)"
+  },
+  "payload": {
+    "list": "services-sample-grounds-logs",
+    "recordType": "services-grounds-log",
+    "owner": "application",
+    "sample": true,
+    "rows": [
+      {
+        "key": "DEMO-GL-001",
+        "values": {
+          "logDate": "2030-01-05",
+          "area": "AREA-N",
+          "activityId": "IRRIGATION",
+          "quantityDone": "ZONES-2",
+          "workers": 2,
+          "supervisorCheckId": "CONFORM",
+          "officer": "demo.user"
+        }
+      }
+    ]
+  }
+}

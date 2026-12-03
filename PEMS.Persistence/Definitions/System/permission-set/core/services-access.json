@@ -63,6 +63,13 @@
           "fa": "اداره‌ی اسکان: تحویل سهمیه و بازرسی",
           "en": "Run accommodation: quota delivery and inspection"
         }
+      },
+      {
+        "name": "Services.General",
+        "title": {
+          "fa": "اداره‌ی خدمات عمومی: چک‌لیست‌ها، ارزیابی نیروها، فضای سبز",
+          "en": "Run general services: checklists, staff evaluation, grounds"
+        }
       }
     ],
     "roles": [
@@ -114,6 +121,27 @@
           "fa": "مسئول اسکان",
           "en": "Accommodation officer"
         }
+      },
+      {
+        "name": "Services.GeneralServicesOfficer",
+        "title": {
+          "fa": "مسئول خدمات عمومی",
+          "en": "General services officer"
+        }
+      },
+      {
+        "name": "Services.GroundsOfficer",
+        "title": {
+          "fa": "مسئول فضای سبز",
+          "en": "Grounds officer"
+        }
+      },
+      {
+        "name": "Services.Security",
+        "title": {
+          "fa": "حراست (تأیید ورود)",
+          "en": "Security (entry approval)"
+        }
       }
     ],
     "grants": [
@@ -126,7 +154,10 @@
           "Services.TravelOfficer",
           "Services.CateringSupervisor",
           "Services.NutritionOfficer",
-          "Services.AccommodationOfficer"
+          "Services.AccommodationOfficer",
+          "Services.GeneralServicesOfficer",
+          "Services.GroundsOfficer",
+          "Services.Security"
         ]
       },
       {
@@ -138,7 +169,10 @@
           "Services.TravelOfficer",
           "Services.CateringSupervisor",
           "Services.NutritionOfficer",
-          "Services.AccommodationOfficer"
+          "Services.AccommodationOfficer",
+          "Services.GeneralServicesOfficer",
+          "Services.GroundsOfficer",
+          "Services.Security"
         ]
       },
       {
@@ -174,6 +208,14 @@
         "roles": [
           "Services.Manager",
           "Services.AccommodationOfficer"
+        ]
+      },
+      {
+        "permission": "Services.General",
+        "roles": [
+          "Services.Manager",
+          "Services.GeneralServicesOfficer",
+          "Services.GroundsOfficer"
         ]
       }
     ]

@@ -1,0 +1,22 @@
+{
+  "kind": "data-source",
+  "key": "services-grounds-activity-options",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "فعالیت‌های فضای سبز (گزینه‌ها)",
+    "en": "Grounds activities (choices)"
+  },
+  "description": {
+    "fa": "فعالیت‌های فضای سبز (گزینه‌ها)",
+    "en": "Grounds activities (choices)"
+  },
+  "payload": {
+    "kind": "provider",
+    "provider": "record-options",
+    "parameters": {
+      "recordType": "services-grounds-activity",
+      "label": "title"
+    }
+  }
+}
