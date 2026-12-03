@@ -349,6 +349,76 @@
         "maxLength": 500,
         "span": 2
       }
+    ],
+    "sections": [
+      {
+        "key": "standard",
+        "title": {
+          "en": "Standard reference",
+          "fa": "مرجع استاندارد"
+        },
+        "fields": [
+          "identifier",
+          "issuingOrganization",
+          "editionOrYear",
+          "officialReferenceUrl",
+          "relatedModule",
+          "applicabilityStatus",
+          "verificationStatus",
+          "pEMSImplementationStatus",
+          "evidencePath",
+          "notes"
+        ]
+      },
+      {
+        "key": "article",
+        "title": {
+          "en": "Help article",
+          "fa": "مقاله‌ی راهنما"
+        },
+        "fields": [
+          "code",
+          "helpCategoryId",
+          "displayOrder",
+          "isPublished"
+        ]
+      },
+      {
+        "key": "english",
+        "title": {
+          "en": "English",
+          "fa": "English"
+        },
+        "presentation": "tab",
+        "fields": [
+          "titleEn",
+          "summaryEn",
+          "contentEn"
+        ]
+      },
+      {
+        "key": "persian",
+        "title": {
+          "en": "فارسی",
+          "fa": "فارسی"
+        },
+        "presentation": "tab",
+        "fields": [
+          "titleFa",
+          "summaryFa",
+          "contentFa"
+        ]
+      },
+      {
+        "key": "related",
+        "title": {
+          "en": "Related articles",
+          "fa": "مقاله‌های مرتبط"
+        },
+        "fields": [
+          "relatedArticleIds"
+        ]
+      }
     ]
   }
 }

@@ -252,6 +252,62 @@
         "maxLength": 500,
         "span": 2
       }
+    ],
+    "sections": [
+      {
+        "key": "general",
+        "title": {
+          "en": "General",
+          "fa": "عمومی"
+        },
+        "fields": [
+          "code",
+          "helpCategoryId",
+          "articleType",
+          "helpKey",
+          "relevantRoles",
+          "displayOrder",
+          "isPublished"
+        ]
+      },
+      {
+        "key": "english",
+        "title": {
+          "en": "English",
+          "fa": "English"
+        },
+        "presentation": "tab",
+        "fields": [
+          "titleEn",
+          "summaryEn",
+          "contentEn",
+          "searchKeywordsEn"
+        ]
+      },
+      {
+        "key": "persian",
+        "title": {
+          "en": "فارسی",
+          "fa": "فارسی"
+        },
+        "presentation": "tab",
+        "fields": [
+          "titleFa",
+          "summaryFa",
+          "contentFa",
+          "searchKeywordsFa"
+        ]
+      },
+      {
+        "key": "related",
+        "title": {
+          "en": "Related articles",
+          "fa": "مقاله‌های مرتبط"
+        },
+        "fields": [
+          "relatedArticleIds"
+        ]
+      }
     ]
   }
 }
