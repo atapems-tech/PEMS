@@ -187,5 +187,12 @@ internal static class EntityCatalogDefaults
             .Readable("Code", "Name", "FunctionalLocationId", "EquipmentId", "Description", "IsActive", "CreatedDate").Writable("Code", "Name", "FunctionalLocationId", "EquipmentId", "Description"))
         // Letter templates (SCRUM-1068, Robust DEC B4): managing templates needs Correspondence.Approve, as the operations had it; the token check and the sample preview stay operations
         .Add<LetterTemplate>("LetterTemplateId", e => e.Read("Correspondence.Approve").Create("Correspondence.Approve").Edit("Correspondence.Approve")
-            .Readable("Name", "LetterType", "Subject", "Body", "Priority", "ConfidentialityLevel", "IsActive", "CreatedDate").Writable("Name", "LetterType", "Subject", "Body", "Priority", "ConfidentialityLevel", "IsActive"));
+            .Readable("Name", "LetterType", "Subject", "Body", "Priority", "ConfidentialityLevel", "IsActive", "CreatedDate").Writable("Name", "LetterType", "Subject", "Body", "Priority", "ConfidentialityLevel", "IsActive"))
+        // B9 WHS (Robust DEC, SCRUM-1058): stock per material and warehouse, and the inventory ledger, read only with MaterialItem.View, the permission the Inventory and MaterialItem read
+        // operations check. The writes (receive, adjust, transfer, issue) stay on IMaterialStockService and IInventoryTransactionService: they post the ledger and the stock together
+        .Add<MaterialStock>("MaterialStockId", e => e.Read("MaterialItem.View")
+            .Readable("MaterialItemId", "WarehouseId", "StorageLocationId", "OnHandQuantity", "ReservedQuantity", "MinimumQuantity", "MaximumQuantity", "ReorderPoint", "ReorderQuantity", "LastUpdated", "IsActive", "CreatedDate"))
+        .Add<InventoryTransaction>("InventoryTransactionId", e => e.Read("MaterialItem.View")
+            .Readable("MaterialItemId", "WarehouseId", "StorageLocationId", "TransactionType", "Quantity", "UomId", "ReferenceType", "ReferenceId", "WorkOrderId", "StoreRequisitionLineId",
+                "MaterialReservationId", "EmployeeId", "TransactionDate", "Reason", "ProductionBatchId"));
 }

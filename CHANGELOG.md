@@ -3,6 +3,12 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-04 - SCRUM-1058: Robust DEC B9, inventory ledger warehouse filter on the generic entity grid (hamid)
+
+### Changed
+
+- SCRUM-1058: `inventory-warehouses-filter` (the warehouse filter of the transaction ledger) reads the active warehouses through the generic `entity` grid over `Warehouse`, by code, instead of the `Inventory.Warehouses` operation; the unused `inventory-warehouses` options source and the operation are removed. `MaterialStock` and `InventoryTransaction` are registered read only with `MaterialItem.View` for the next inventory and material slices. The dashboard counts, low stock, recent transactions and the ledger rows stay on `InventoryOperations` until the generic inputs they need exist (conditional counts, computed comparison, label template, computed columns).
+
 ## 2026-12-04 - SCRUM-1068: letter templates on the generic entity provider (hamid)
 
 ### Changed
