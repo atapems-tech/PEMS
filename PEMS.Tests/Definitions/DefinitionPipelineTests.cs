@@ -50,6 +50,18 @@ public sealed class DefinitionPipelineTests
     }
 
     [Fact]
+    public void Files_ownership_is_allowed_in_Development_only()
+    {
+        var files = new DefinitionOwnership(new Dictionary<string, string> { ["page"] = "files", ["form"] = "files" });   // SCRUM-1040
+        files.EnsureAllowedIn(isDevelopment: true);
+        var ex = Assert.Throws<InvalidOperationException>(() => files.EnsureAllowedIn(isDevelopment: false));
+        Assert.Contains("form, page", ex.Message);
+        Assert.Contains("Development only", ex.Message);
+        Assert.Contains("فقط در محیط توسعه", ex.Message);
+        new DefinitionOwnership().EnsureAllowedIn(isDevelopment: false);   // the defaults (database) start everywhere
+    }
+
+    [Fact]
     public async Task The_routed_store_asks_only_the_owner_and_serves_nothing_for_other_kinds()
     {
         var files = new Stub("files", Def("page", "x"));

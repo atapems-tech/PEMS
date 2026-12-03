@@ -57,6 +57,21 @@ public sealed class DefinitionOwnership
 
     public DefinitionOwner OwnerOf(string kind) => _owners.TryGetValue(kind, out var o) ? o : DefinitionOwner.None;
     public IReadOnlyDictionary<string, DefinitionOwner> All => _owners;
+
+    /// <summary>
+    /// SCRUM-1040 (Robust DEC, guideline 10 section 0.6): reading a kind from the files is the development hot reload only; every other environment reads the database.
+    /// Outside Development a kind owned by <c>files</c> stops the start with the kinds and the setting named, in English and Persian.
+    /// </summary>
+    public void EnsureAllowedIn(bool isDevelopment)
+    {
+        if (isDevelopment) return;
+        var kinds = _owners.Where(p => p.Value == DefinitionOwner.Files).Select(p => p.Key).OrderBy(k => k, StringComparer.Ordinal).ToList();
+        if (kinds.Count == 0) return;
+        var list = string.Join(", ", kinds);
+        throw new InvalidOperationException(
+            $"Definitions:Ownership sets {list} to files: reading definitions from files is for Development only; this environment reads them from the database. Remove Definitions__Ownership__{{kind}}=files. "
+            + $"| تنظیم Definitions:Ownership نوع‌های {list} را از فایل می‌خواند: خواندن تعریف‌ها از فایل فقط در محیط توسعه مجاز است و این محیط آن‌ها را از پایگاه داده می‌خواند. تنظیم Definitions__Ownership__{{kind}}=files را حذف کنید.");
+    }
 }
 
 /// <summary>The one store the runtime reads: each kind is routed to its single owner; a kind nobody serves gives nothing.</summary>

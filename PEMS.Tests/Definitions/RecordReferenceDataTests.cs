@@ -25,6 +25,23 @@ public sealed class RecordReferenceDataTests
     public void A_wrong_record_list_is_refused(string payload, string pointer, string code)
         => Assert.Contains(Check(payload), e => e.Pointer == pointer && e.Code == code);
 
+    [Theory]   // SCRUM-1039: a list that writes into another module's record type is applied after that module's own lists
+    [InlineData("indicators-unit", "indicators-indicator", false)]
+    [InlineData("erm-risk-indicators", "indicators-indicator", true)]
+    [InlineData("corp-strategy-maturity-criteria", "maturity-criterion", true)]
+    [InlineData("corp-strategy-goal-kind", "corp-strategy-goal", false)]
+    [InlineData("tool-loans-tool-category", "tool-loans-tool-category", false)]
+    public void A_list_into_another_modules_record_type_is_foreign(string listKey, string recordType, bool foreign)
+        => Assert.Equal(foreign, RecordReferenceDataApplier.IsForeign(listKey, recordType));
+
+    [Fact]
+    public void Foreign_lists_sort_after_the_lists_of_the_module_they_write_into()
+    {
+        var lists = new[] { ("erm-risk-indicators", "indicators-indicator"), ("indicators-unit", "indicators-unit"), ("indicators-frequency", "indicators-frequency") };
+        var order = lists.OrderBy(l => RecordReferenceDataApplier.IsForeign(l.Item1, l.Item2)).ThenBy(l => l.Item1, StringComparer.Ordinal).Select(l => l.Item1).ToArray();
+        Assert.Equal(["indicators-frequency", "indicators-unit", "erm-risk-indicators"], order);
+    }
+
     [Fact]
     public void Values_are_compared_in_one_canonical_form()
     {
