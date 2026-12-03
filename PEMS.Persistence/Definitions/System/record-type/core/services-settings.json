@@ -36,8 +36,8 @@
       {
         "name": "flightQuotaPerYear",
         "title": {
-          "fa": "سهمیه‌ی پرواز هر نفر در سال",
-          "en": "Flights per person per year (quota)"
+          "fa": "سهمیه‌ی پرواز هر نفر در سال (پیش‌فرض گروه‌ها)",
+          "en": "Flights per person per year (default for the groups)"
         },
         "type": "number",
         "min": 0

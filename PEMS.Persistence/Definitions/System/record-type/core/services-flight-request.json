@@ -119,21 +119,52 @@
     },
     "rules": [
       {
-        "when": "settings.flightQuotaPerYear != null && counts.used >= settings.flightQuotaPerYear",
-        "field": "flightDate",
-        "settings": "services-settings",
+        "when": "lookups.result.recordKey == 'APPROVED' && lookups.group.flightQuotaPerYear != null && counts.used >= lookups.group.flightQuotaPerYear",
+        "field": "resultId",
+        "lookups": {
+          "group": "personGroupId",
+          "result": "resultId"
+        },
         "counts": {
           "used": {
             "recordType": "services-flight-request",
             "match": {
               "person": "person",
               "quotaPeriod": "quotaPeriod"
+            },
+            "where": {
+              "resultId": "APPROVED"
             }
           }
         },
         "message": {
-          "fa": "سهمیه‌ی پرواز سالانه‌ی این شخص تمام شده است.",
-          "en": "This person has used the flight quota of the year."
+          "fa": "سهمیه‌ی پرواز سالانه‌ی این شخص تمام شده است؛ تأیید پرواز دیگر مجاز نیست.",
+          "en": "This person has used the flight quota of the year: approving one more flight is not allowed."
+        }
+      },
+      {
+        "when": "lookups.result.recordKey == 'APPROVED' && lookups.group.flightQuotaPerYear == null && settings.flightQuotaPerYear != null && counts.used >= settings.flightQuotaPerYear",
+        "field": "resultId",
+        "settings": "services-settings",
+        "lookups": {
+          "group": "personGroupId",
+          "result": "resultId"
+        },
+        "counts": {
+          "used": {
+            "recordType": "services-flight-request",
+            "match": {
+              "person": "person",
+              "quotaPeriod": "quotaPeriod"
+            },
+            "where": {
+              "resultId": "APPROVED"
+            }
+          }
+        },
+        "message": {
+          "fa": "سهمیه‌ی پرواز سالانه‌ی این شخص تمام شده است؛ تأیید پرواز دیگر مجاز نیست.",
+          "en": "This person has used the flight quota of the year: approving one more flight is not allowed."
         }
       }
     ]

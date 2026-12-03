@@ -1,0 +1,36 @@
+{
+  "kind": "data-source",
+  "key": "services-person-group-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "فهرست گروه‌های پرسنلی و سهمیه‌ی پرواز",
+    "en": "Person groups and flight quota list"
+  },
+  "description": {
+    "fa": "فهرست گروه‌های پرسنلی و سهمیه‌ی پرواز",
+    "en": "Person groups and flight quota list"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "services-person-group",
+      "fields": [
+        "code",
+        "title",
+        "titleFa",
+        "displayOrder",
+        "flightQuotaPerYear"
+      ],
+      "search": [
+        "code",
+        "title",
+        "titleFa"
+      ],
+      "sort": [
+        "displayOrder"
+      ]
+    }
+  }
+}

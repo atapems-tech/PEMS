@@ -1,0 +1,37 @@
+{
+  "kind": "action",
+  "key": "services-person-group-edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ویرایش: گروه‌های پرسنلی و سهمیه‌ی پرواز",
+    "en": "Edit: Person groups and flight quota"
+  },
+  "description": {
+    "fa": "ویرایش: گروه‌های پرسنلی و سهمیه‌ی پرواز",
+    "en": "Edit: Person groups and flight quota"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.update",
+    "parameters": {
+      "recordType": "services-person-group",
+      "map": {
+        "code": "code",
+        "title": "title",
+        "titleFa": "titleFa",
+        "displayOrder": "displayOrder",
+        "flightQuotaPerYear": "flightQuotaPerYear"
+      },
+      "required": [
+        "code",
+        "title"
+      ]
+    },
+    "success": {
+      "fa": "ذخیره شد.",
+      "en": "Saved."
+    },
+    "redirect": "/p/services-person-group"
+  }
+}

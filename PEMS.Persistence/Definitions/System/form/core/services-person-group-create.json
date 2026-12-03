@@ -1,0 +1,77 @@
+{
+  "kind": "form",
+  "key": "services-person-group-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "گروه پرسنلی جدید",
+    "en": "New person group"
+  },
+  "description": {
+    "fa": "گروه پرسنلی جدید",
+    "en": "New person group"
+  },
+  "payload": {
+    "id": "services-person-group-create",
+    "openIn": "dialog",
+    "title": {
+      "fa": "گروه پرسنلی جدید",
+      "en": "New person group"
+    },
+    "submitLabel": {
+      "fa": "ثبت",
+      "en": "Submit"
+    },
+    "actionKey": "services-person-group-create",
+    "columns": 2,
+    "warnOnLeave": true,
+    "fields": [
+      {
+        "name": "code",
+        "label": {
+          "fa": "کد",
+          "en": "Code"
+        },
+        "kind": "text",
+        "maxLength": 30,
+        "required": true
+      },
+      {
+        "name": "title",
+        "label": {
+          "fa": "عنوان",
+          "en": "Title"
+        },
+        "kind": "text",
+        "maxLength": 100,
+        "required": true
+      },
+      {
+        "name": "titleFa",
+        "label": {
+          "fa": "عنوان فارسی",
+          "en": "Persian title"
+        },
+        "kind": "text",
+        "maxLength": 100
+      },
+      {
+        "name": "displayOrder",
+        "label": {
+          "fa": "ترتیب",
+          "en": "Order"
+        },
+        "kind": "number"
+      },
+      {
+        "name": "flightQuotaPerYear",
+        "label": {
+          "fa": "سهمیه‌ی پرواز هر نفر در سال (خالی: تنظیمات خدمات)",
+          "en": "Flights per person per year (empty: the services setting)"
+        },
+        "kind": "number",
+        "min": 0
+      }
+    ]
+  }
+}

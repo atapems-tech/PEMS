@@ -1,0 +1,37 @@
+{
+  "kind": "action",
+  "key": "services-person-group-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ثبت: گروه‌های پرسنلی و سهمیه‌ی پرواز",
+    "en": "Create: Person groups and flight quota"
+  },
+  "description": {
+    "fa": "ثبت: گروه‌های پرسنلی و سهمیه‌ی پرواز",
+    "en": "Create: Person groups and flight quota"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.create",
+    "parameters": {
+      "recordType": "services-person-group",
+      "map": {
+        "code": "code",
+        "title": "title",
+        "titleFa": "titleFa",
+        "displayOrder": "displayOrder",
+        "flightQuotaPerYear": "flightQuotaPerYear"
+      },
+      "required": [
+        "code",
+        "title"
+      ]
+    },
+    "success": {
+      "fa": "ثبت شد.",
+      "en": "Saved."
+    },
+    "redirect": "/p/services-person-group"
+  }
+}

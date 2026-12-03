@@ -1,0 +1,77 @@
+{
+  "kind": "form",
+  "key": "services-person-group-edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ویرایش: گروه‌های پرسنلی و سهمیه‌ی پرواز",
+    "en": "Edit: Person groups and flight quota"
+  },
+  "description": {
+    "fa": "ویرایش: گروه‌های پرسنلی و سهمیه‌ی پرواز",
+    "en": "Edit: Person groups and flight quota"
+  },
+  "payload": {
+    "id": "services-person-group-edit",
+    "openIn": "dialog",
+    "title": {
+      "fa": "ویرایش: گروه‌های پرسنلی و سهمیه‌ی پرواز",
+      "en": "Edit: Person groups and flight quota"
+    },
+    "submitLabel": {
+      "fa": "ذخیره",
+      "en": "Save"
+    },
+    "actionKey": "services-person-group-edit",
+    "columns": 2,
+    "warnOnLeave": true,
+    "fields": [
+      {
+        "name": "code",
+        "label": {
+          "fa": "کد",
+          "en": "Code"
+        },
+        "kind": "text",
+        "maxLength": 30,
+        "required": true
+      },
+      {
+        "name": "title",
+        "label": {
+          "fa": "عنوان",
+          "en": "Title"
+        },
+        "kind": "text",
+        "maxLength": 100,
+        "required": true
+      },
+      {
+        "name": "titleFa",
+        "label": {
+          "fa": "عنوان فارسی",
+          "en": "Persian title"
+        },
+        "kind": "text",
+        "maxLength": 100
+      },
+      {
+        "name": "displayOrder",
+        "label": {
+          "fa": "ترتیب",
+          "en": "Order"
+        },
+        "kind": "number"
+      },
+      {
+        "name": "flightQuotaPerYear",
+        "label": {
+          "fa": "سهمیه‌ی پرواز هر نفر در سال (خالی: تنظیمات خدمات)",
+          "en": "Flights per person per year (empty: the services setting)"
+        },
+        "kind": "number",
+        "min": 0
+      }
+    ]
+  }
+}
