@@ -12,6 +12,7 @@
     "fa": "درخواست بازبینی چند-دیسیپلینه"
   },
   "payload": {
+    "openIn": "dialog",
     "id": "work-order-request-review",
     "title": {
       "en": "Request a multi-discipline review",

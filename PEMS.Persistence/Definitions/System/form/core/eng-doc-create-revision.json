@@ -12,6 +12,7 @@
     "fa": "ویرایش جدید"
   },
   "payload": {
+    "openIn": "dialog",
     "id": "eng-doc-create-revision",
     "title": {
       "en": "New revision",

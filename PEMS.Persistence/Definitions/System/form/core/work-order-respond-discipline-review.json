@@ -12,6 +12,7 @@
     "fa": "ثبت نظر دیسیپلین من"
   },
   "payload": {
+    "openIn": "dialog",
     "id": "work-order-respond-discipline-review",
     "title": {
       "en": "Record the opinion of my discipline",

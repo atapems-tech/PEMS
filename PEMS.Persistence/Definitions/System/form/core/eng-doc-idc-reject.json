@@ -12,6 +12,7 @@
     "fa": "نیاز به ویرایش"
   },
   "payload": {
+    "openIn": "dialog",
     "id": "eng-doc-idc-reject",
     "title": {
       "en": "Revision required",

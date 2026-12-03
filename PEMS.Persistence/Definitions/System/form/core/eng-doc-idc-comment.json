@@ -12,6 +12,7 @@
     "fa": "تأیید با نظر"
   },
   "payload": {
+    "openIn": "dialog",
     "id": "eng-doc-idc-comment",
     "title": {
       "en": "Approve with comments",

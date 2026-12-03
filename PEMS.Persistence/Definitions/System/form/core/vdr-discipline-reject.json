@@ -12,6 +12,7 @@
     "fa": "رد"
   },
   "payload": {
+    "openIn": "dialog",
     "id": "vdr-discipline-reject",
     "title": {
       "en": "Reject",

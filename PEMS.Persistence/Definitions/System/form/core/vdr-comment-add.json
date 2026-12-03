@@ -12,6 +12,7 @@
     "fa": "افزودن نظر"
   },
   "payload": {
+    "openIn": "dialog",
     "id": "vdr-comment-add",
     "title": {
       "en": "Add a comment",

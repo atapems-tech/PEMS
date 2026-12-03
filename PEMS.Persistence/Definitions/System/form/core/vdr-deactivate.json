@@ -12,6 +12,7 @@
     "fa": "غیرفعال‌سازی"
   },
   "payload": {
+    "openIn": "dialog",
     "id": "vdr-deactivate",
     "title": {
       "en": "Deactivate",

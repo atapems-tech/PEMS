@@ -12,6 +12,7 @@
     "fa": "ثبت نظر"
   },
   "payload": {
+    "openIn": "dialog",
     "id": "vdr-discipline-comment",
     "title": {
       "en": "Record a comment",

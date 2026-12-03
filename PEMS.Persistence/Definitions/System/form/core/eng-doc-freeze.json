@@ -12,6 +12,7 @@
     "fa": "انجماد مدرک"
   },
   "payload": {
+    "openIn": "dialog",
     "id": "eng-doc-freeze",
     "title": {
       "en": "Freeze the document",

@@ -12,6 +12,7 @@
     "fa": "نگه‌داشتن مدرک"
   },
   "payload": {
+    "openIn": "dialog",
     "id": "eng-doc-hold",
     "title": {
       "en": "Put the document on hold",

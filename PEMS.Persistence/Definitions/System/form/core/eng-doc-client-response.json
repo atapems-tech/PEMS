@@ -12,6 +12,7 @@
     "fa": "ثبت پاسخ کارفرما"
   },
   "payload": {
+    "openIn": "dialog",
     "id": "eng-doc-client-response",
     "title": {
       "en": "Record the client response",

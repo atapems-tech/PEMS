@@ -12,6 +12,7 @@
     "fa": "رفع نگه‌داشتن"
   },
   "payload": {
+    "openIn": "dialog",
     "id": "vdr-release-hold",
     "title": {
       "en": "Release the hold",

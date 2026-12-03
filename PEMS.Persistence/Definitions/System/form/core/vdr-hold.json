@@ -12,6 +12,7 @@
     "fa": "نگه‌داشتن"
   },
   "payload": {
+    "openIn": "dialog",
     "id": "vdr-hold",
     "title": {
       "en": "Put on hold",

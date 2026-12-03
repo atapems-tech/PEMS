@@ -12,6 +12,7 @@
     "fa": "ارسال برای بازبینی"
   },
   "payload": {
+    "openIn": "dialog",
     "id": "eng-doc-submit",
     "title": {
       "en": "Submit for review",
