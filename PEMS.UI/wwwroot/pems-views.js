@@ -3,6 +3,7 @@
 // Calendar: the month grid of the Jalali or the Gregorian calendar (switchable), the first day of the week from the config; Jalali parts come from the browser Intl persian calendar, the
 // same source the date picker and the expression engine are proven against. Kanban: dragging a card (or Alt+Left/Right on a focused card) posts { id, to } to cfg.moveUrl.
 // All markup is a registered script template (dv-*); this file only fills it. Logical properties only, so the same views work right-to-left.
+// SCRUM-890 (F-h): flags of a row (fields.flags, cfg.flags) are marks on cards and chips and per-day counts; cfg.lanes shows the week or day calendar as lanes (fields.group) x days.
 (function () {
     'use strict';
 
@@ -62,6 +63,36 @@
         function say(text) { statusEl.textContent = text || ''; }
         function fail(mine) { if (mine === generation) say(T.error); }
 
+        // ---- SCRUM-890: flags of a row (overdue, conflict) as marks, in a tone of the known set only
+        var TONES = { primary: 1, secondary: 1, success: 1, danger: 1, warning: 1, info: 1 };
+        function toneOf(t) { return TONES[t] ? t : 'secondary'; }
+        var flagDefs = {};
+        (cfg.flags || []).forEach(function (f) { flagDefs[f.value] = f; });
+        function flagsOf(item) {
+            if (!F.flags || !cfg.flags) return [];
+            var v = item[F.flags];
+            return (Array.isArray(v) ? v : String(v == null ? '' : v).split(',')).map(function (x) { return String(x).trim(); }).filter(function (x) { return x && flagDefs[x]; });
+        }
+        function markFlags(el, item, into) {
+            var list = flagsOf(item);
+            if (!list.length) return;
+            el.classList.add('is-flagged', 'is-' + toneOf(flagDefs[list[0]].tone));
+            list.forEach(function (k) { var m = tpl('dv-flag', { flag: flagDefs[k].label }); m.classList.add('is-' + toneOf(flagDefs[k].tone)); (into || el).appendChild(m); });
+        }
+        function dayCounts(items) {
+            var holder = null;
+            (cfg.flags || []).forEach(function (f) {
+                if (!f.dayCount) return;
+                var n = items.filter(function (it) { return flagsOf(it).indexOf(f.value) >= 0; }).length;
+                if (!n) return;
+                if (!holder) holder = tpl('dv-day-counts');
+                var c = tpl('dv-day-count', { count: fmt(f.dayCount, n) });
+                c.classList.add('text-bg-' + toneOf(f.tone));
+                holder.appendChild(c);
+            });
+            return holder;
+        }
+
         // ---- cards
         function cardFor(item) {
             var c = tpl('dv-card', { title: String(item[F.title] == null ? '' : item[F.title]), subtitle: F.subtitle && item[F.subtitle] != null ? String(item[F.subtitle]) : null, badge: F.badge && item[F.badge] != null && item[F.badge] !== '' ? String(item[F.badge]) : null, image: F.image && item[F.image] ? { attrs: { src: String(item[F.image]) } } : null });
@@ -70,6 +101,7 @@
             c.setAttribute('data-id', String(item[F.id || 'id']));
             if (cfg.allowedField) { var al = item[cfg.allowedField]; c.setAttribute('data-allowed', (Array.isArray(al) ? al : String(al == null ? '' : al).split(',')).map(function (x) { return String(x).trim(); }).filter(Boolean).join(',')); }
             if (cfg.moveFields && cfg.moveFields.length) { var mv = {}; cfg.moveFields.forEach(function (k) { mv[k] = item[k]; }); c.setAttribute('data-move', JSON.stringify(mv)); }
+            markFlags(c, item, c.querySelector('.pems-view__card-body'));
             return c;
         }
         function paged(render, sortKey) {
@@ -382,7 +414,10 @@
             var from = chip.parentNode, target = slot(cell, 'items');
             if (!target || from === target) return;
             target.appendChild(chip);
-            fetch(cfg.moveUrl, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'RequestVerificationToken': token() }, body: JSON.stringify({ id: chip.getAttribute('data-id'), date: cell.getAttribute('data-date') }) })
+            var lane = cell.getAttribute('data-lane');
+            var move = { id: chip.getAttribute('data-id'), date: cell.getAttribute('data-date') };
+            if (lane !== null) move = Object.assign({}, JSON.parse(chip.getAttribute('data-move') || '{}'), move, { to: lane });   // SCRUM-890: a lane cell also moves the row to the lane
+            fetch(cfg.moveUrl, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'RequestVerificationToken': token() }, body: JSON.stringify(move) })
                 .then(function (r) { if (!r.ok) throw new Error(String(r.status)); })
                 .catch(function () { from.appendChild(chip); say(T.error); });
         }
@@ -399,7 +434,18 @@
                 var n = steps[e.key]; if (rtl && Math.abs(n) === 1) n = -n;
                 var cell = chip.closest('[data-date]'); if (!cell) return;
                 var parts = cell.getAttribute('data-date').split('-');
-                var next = root.querySelector('[data-date="' + iso(addDays(utc(+parts[0], +parts[1] - 1, +parts[2]), n)) + '"]');
+                var next;
+                if (cell.hasAttribute('data-lane')) {
+                    // SCRUM-890: in lanes, left and right change the day, up and down the lane
+                    var row = cell.closest('.pems-view__lane-row');
+                    if (Math.abs(n) === 1) next = row && row.querySelector('[data-date="' + iso(addDays(utc(+parts[0], +parts[1] - 1, +parts[2]), n)) + '"]');
+                    else {
+                        var rows = Array.prototype.slice.call(root.querySelectorAll('.pems-view__lane-row[data-lane]'));
+                        var other = rows[rows.indexOf(row) + (n > 0 ? 1 : -1)];
+                        next = other && other.querySelector('[data-date="' + cell.getAttribute('data-date') + '"]');
+                    }
+                }
+                else next = root.querySelector('[data-date="' + iso(addDays(utc(+parts[0], +parts[1] - 1, +parts[2]), n)) + '"]');
                 if (next) { moveChip(chip, next); chip.focus(); }
             });
         }
@@ -454,10 +500,12 @@
             var perDay = calSpan === 'month' ? MAX_PER_DAY : Infinity;   // a week or a day has room for every item
             var q = { page: '1', pageSize: '500' };
             q['f.' + F.date] = 'range:' + from + '..' + to;
-            request(q).then(function (data) {
+            var laned = !!cfg.lanes && !!F.group && calSpan !== 'month';
+            (laned ? loadGroups() : Promise.resolve()).then(function () { return request(q); }).then(function (data) {
                 if (mine !== generation) return;
                 var byDay = {};
                 (data.items || []).forEach(function (it) { var k = dateKey(it[F.date]); (byDay[k] = byDay[k] || []).push(it); });
+                if (laned) { showLanes(g, data.items || [], byDay); return; }
                 var cal = tpl('dv-cal'), week = slot(cal, 'weekdays'), grid = slot(cal, 'grid');
                 cal.setAttribute('data-span', calSpan);
                 var names = new Intl.DateTimeFormat(system(cfg, sys), { weekday: 'short', timeZone: 'UTC' });
@@ -471,6 +519,8 @@
                     cell.setAttribute('data-date', key);
                     if (cfg.moveUrl && F.date) wireDay(cell);
                     var list = slot(cell, 'items');
+                    var counted = dayCounts(items);
+                    if (counted) cell.insertBefore(counted, list);
                     items.slice(0, perDay).forEach(function (it) { list.appendChild(chipFor(it)); });
                     if (items.length > perDay) {
                         (function (rest, holder) {
@@ -491,7 +541,56 @@
             var h = href(item);
             if (h) c.setAttribute('href', h); else c.removeAttribute('href');
             c.setAttribute('title', c.textContent);
+            if (cfg.lanes && cfg.moveFields && cfg.moveFields.length) { var mv = {}; cfg.moveFields.forEach(function (k) { mv[k] = item[k]; }); c.setAttribute('data-move', JSON.stringify(mv)); }
+            markFlags(c, item);
             return c;
+        }
+        // SCRUM-890 (F-h, the baseline week of teams): lanes (the group field; their order from groups or groupsUrl, else as the rows bring them) across the days of the week or the day
+        function showLanes(g, items, byDay) {
+            var known = {}, defs = (cfg.groups || []).slice();
+            defs.forEach(function (x) { known[x.value] = true; });
+            if (!defs.length) items.forEach(function (it) { var v = String(it[F.group] == null ? '' : it[F.group]); if (v && !known[v]) { known[v] = true; defs.push({ value: v, label: v, tone: 'secondary' }); } });
+            if (items.some(function (it) { return !known[String(it[F.group] == null ? '' : it[F.group])]; })) defs.push({ value: '', label: T.uncategorized, tone: 'secondary' });
+            var lanes = tpl('dv-lanes');
+            lanes.setAttribute('data-span', calSpan);
+            lanes.style.setProperty('--pems-lane-days', String(g.days));
+            var names = new Intl.DateTimeFormat(system(cfg, sys), { weekday: 'short', day: 'numeric', timeZone: 'UTC' });
+            var todayKey = iso(new Date());
+            var head = tpl('dv-lane-row');
+            head.appendChild(tpl('dv-lane-head', { label: '' }));
+            for (var d = 0; d < g.days; d++) {
+                var dayKey0 = iso(addDays(g.start, d));
+                var wd = tpl('dv-cal-wd', { text: names.format(addDays(g.start, d)) });
+                if (dayKey0 === todayKey) wd.classList.add('is-today');
+                var counted = dayCounts(byDay[dayKey0] || []);
+                if (counted) wd.appendChild(counted);
+                head.appendChild(wd);
+            }
+            lanes.appendChild(head);
+            defs.forEach(function (lane) {
+                var row = tpl('dv-lane-row');
+                row.setAttribute('data-lane', lane.value);
+                var label = tpl('dv-lane-head', { label: lane.label });
+                label.classList.add('is-' + toneOf(lane.tone));
+                row.appendChild(label);
+                for (var d2 = 0; d2 < g.days; d2++) {
+                    var key = iso(addDays(g.start, d2));
+                    var cell = tpl('dv-cal-day', { num: '' });
+                    cell.setAttribute('data-date', key);
+                    cell.setAttribute('data-lane', lane.value);
+                    if (key === todayKey) cell.classList.add('is-today');
+                    if (cfg.moveUrl && F.date) wireDay(cell);
+                    var list = slot(cell, 'items');
+                    (byDay[key] || []).forEach(function (it) {
+                        var v = String(it[F.group] == null ? '' : it[F.group]);
+                        if ((known[v] ? v : '') === lane.value) list.appendChild(chipFor(it));
+                    });
+                    row.appendChild(cell);
+                }
+                lanes.appendChild(row);
+            });
+            body.textContent = ''; body.appendChild(lanes);
+            say(items.length ? '' : T.empty);
         }
         function shift(n) {
             if (calSpan === 'week' || calSpan === 'day') { anchor = addDays(anchor, n * (calSpan === 'week' ? 7 : 1)); showCalendar(); return; }

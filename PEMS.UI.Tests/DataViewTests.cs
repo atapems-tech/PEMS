@@ -110,4 +110,39 @@ public sealed class DataViewTests
         Assert.Contains("pems-views.css", layout);
         Assert.True(layout.IndexOf("pems-template.js", StringComparison.Ordinal) < layout.IndexOf("pems-views.js", StringComparison.Ordinal));
     }
+
+    [Fact]
+    public void Flags_and_lanes_are_in_the_configuration_only_when_a_view_uses_them()
+    {
+        var plain = Config(Render(Sample("calendar"), "en"));
+        Assert.Null(plain["flags"]);
+        Assert.Null(plain["lanes"]);
+        Assert.Null(plain["fields"]!["flags"]);
+
+        var marked = Sample("calendar") with
+        {
+            Span = "week", Lanes = true,
+            Fields = Sample("calendar").Fields with { Flags = "flags" },
+            Flags = [new ViewFlag { Value = "overdue", Label = PEMS.UI.Abstractions.TranslatableText.Of(("en", "Overdue"), ("fa", "معوق")), Tone = "danger", DayCount = PEMS.UI.Abstractions.TranslatableText.Of(("en", "{0} Overdue"), ("fa", "{0} معوق")) }]
+        };
+        var en = Config(Render(marked, "en"));
+        Assert.True((bool)en["lanes"]!);
+        Assert.Equal("flags", (string?)en["fields"]!["flags"]);
+        Assert.Equal(("overdue", "Overdue", "danger", "{0} Overdue"), ((string?)en["flags"]![0]!["value"], (string?)en["flags"]![0]!["label"], (string?)en["flags"]![0]!["tone"], (string?)en["flags"]![0]!["dayCount"]));
+        Assert.Equal("{0} معوق", (string?)Config(Render(marked, "fa"))["flags"]![0]!["dayCount"]);
+    }
+
+    [Fact]
+    public void The_marks_counts_and_lanes_are_built_from_registered_templates()
+    {
+        var js = Read("PEMS.UI", "wwwroot", "pems-views.js");
+        var templates = Read("PEMS.UI", "Components", "PemsScriptTemplates.razor");
+        foreach (var name in new[] { "dv-flag", "dv-day-counts", "dv-day-count", "dv-lanes", "dv-lane-row", "dv-lane-head" })
+        {
+            Assert.Contains("tpl('" + name + "'", js);
+            Assert.Contains("data-pems-template=\"" + name + "\"", templates);
+        }
+        Assert.Contains("{ to: lane }", js);
+        Assert.DoesNotContain("innerHTML", js);
+    }
 }

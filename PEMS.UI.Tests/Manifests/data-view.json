@@ -68,6 +68,12 @@
               "string",
               "null"
             ]
+          },
+          "flags": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "required": [
@@ -388,6 +394,56 @@
           "string",
           "null"
         ]
+      },
+      "flags": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "string"
+            },
+            "label": {
+              "oneOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "object",
+                  "minProperties": 1,
+                  "additionalProperties": {
+                    "type": "string"
+                  }
+                }
+              ]
+            },
+            "tone": {
+              "type": "string"
+            },
+            "dayCount": {
+              "oneOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "object",
+                  "minProperties": 1,
+                  "additionalProperties": {
+                    "type": "string"
+                  }
+                }
+              ]
+            }
+          },
+          "required": [
+            "value",
+            "label"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "lanes": {
+        "type": "boolean"
       },
       "pageClass": {
         "type": [

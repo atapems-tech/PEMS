@@ -22,6 +22,20 @@ public sealed record ViewFields
     public string? Parent { get; init; }
     /// <summary>The field that says which board column a row belongs to (kanban).</summary>
     public string? Group { get; init; }
+    /// <summary>SCRUM-890 (R2 F-h): the row property that lists the flags of a row (an array or comma separated values, e.g. <c>overdue,conflict</c>); the flags named in <see cref="DataViewOptions.Flags"/> are shown as marks.</summary>
+    public string? Flags { get; init; }
+}
+
+/// <summary>
+/// SCRUM-890 (R2 F-h, the baseline maintenance calendar marks): a flag a row may carry. A card or a calendar chip with the flag shows <see cref="Label"/> as a mark in <see cref="Tone"/>
+/// (primary, secondary, success, danger, warning, info); with <see cref="DayCount"/> (<c>{0}</c> is the number) each calendar day shows how many of its rows carry it ("2 Overdue").
+/// </summary>
+public sealed record ViewFlag
+{
+    public required string Value { get; init; }
+    public required TranslatableText Label { get; init; }
+    public string Tone { get; init; } = "warning";
+    public TranslatableText? DayCount { get; init; }
 }
 
 /// <summary>One column of the status board: the value of the group field, its label and a colour family.</summary>
@@ -86,4 +100,12 @@ public sealed record DataViewOptions : FrameOptions
     public int PageSize { get; init; } = 50;
     public int Height { get; init; } = 560;
     public string? Css { get; init; }
+    /// <summary>SCRUM-890 (R2 F-h): the flags the rows may carry (<see cref="ViewFields.Flags"/>); none by default.</summary>
+    public IReadOnlyList<ViewFlag> Flags { get; init; } = [];
+    /// <summary>
+    /// SCRUM-890 (R2 F-h, the baseline maintenance calendar week of teams): the week and day calendar show one lane per value of <see cref="ViewFields.Group"/> (the lanes and their order
+    /// from <see cref="Groups"/> or <see cref="GroupsUrl"/>, else as the rows bring them) across the days. Dragging a chip to another cell posts <c>{ id, date, to }</c>, <c>to</c> the lane,
+    /// with the <see cref="MoveFields"/>. The month grid is unchanged. Off by default.
+    /// </summary>
+    public bool Lanes { get; init; }
 }
