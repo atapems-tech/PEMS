@@ -1,0 +1,37 @@
+{
+  "kind": "action",
+  "key": "km-exit-item-edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ویرایش بند چک‌لیست خروج",
+    "en": "Edit exit checklist item"
+  },
+  "description": {
+    "fa": "بند چک‌لیست خروج را ذخیره می‌کند.",
+    "en": "Saves a exit checklist item."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.update",
+    "parameters": {
+      "recordType": "km-exit-item",
+      "map": {
+        "keyEmployeeId": "keyEmployeeId",
+        "checkId": "checkId",
+        "done": "done",
+        "confirmedBy": "confirmedBy",
+        "confirmedOn": "confirmedOn"
+      },
+      "required": [
+        "keyEmployeeId",
+        "checkId"
+      ]
+    },
+    "success": {
+      "fa": "بند چک‌لیست خروج ذخیره شد.",
+      "en": "Exit checklist item saved."
+    },
+    "redirect": "/p/km-key-employees"
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "kind": "action",
+  "key": "km-transfer-step-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ثبت گام انتقال",
+    "en": "New transfer step"
+  },
+  "description": {
+    "fa": "یک گام انتقال ثبت می‌کند.",
+    "en": "Creates a transfer step."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.create",
+    "parameters": {
+      "recordType": "km-transfer-step",
+      "map": {
+        "planId": "planId",
+        "topic": "topic",
+        "method": "method",
+        "dueDate": "dueDate",
+        "learningCheck": "learningCheck",
+        "progress": "progress",
+        "evidenceNote": "evidenceNote"
+      },
+      "required": [
+        "planId",
+        "topic",
+        "method",
+        "dueDate"
+      ]
+    },
+    "success": {
+      "fa": "گام انتقال ثبت شد.",
+      "en": "Transfer step saved."
+    },
+    "redirect": "/p/km-transfer-plans"
+  }
+}

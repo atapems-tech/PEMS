@@ -1,0 +1,193 @@
+{
+  "kind": "page",
+  "key": "km-transfer-plan-view",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "برنامه‌ی انتقال دانش",
+    "en": "Knowledge transfer plan"
+  },
+  "description": {
+    "fa": "جزئیات برنامه‌ی انتقال دانش همراه با ردیف‌های آن.",
+    "en": "Details of a knowledge transfer plan with its rows."
+  },
+  "payload": {
+    "layout": "detail-page",
+    "route": "km-transfer-plan-view",
+    "regions": {
+      "content": [
+        {
+          "id": "record",
+          "component": "record-view",
+          "options": {
+            "id": "km-transfer-plan-record",
+            "fields": [
+              {
+                "key": "code",
+                "label": {
+                  "fa": "کد",
+                  "en": "Code"
+                }
+              },
+              {
+                "key": "keyEmployeeLabel",
+                "label": {
+                  "fa": "کارمند کلیدی",
+                  "en": "Key employee"
+                }
+              },
+              {
+                "key": "successor",
+                "label": {
+                  "fa": "جانشین (نام کاربری)",
+                  "en": "Successor (user name)"
+                }
+              },
+              {
+                "key": "startDate",
+                "label": {
+                  "fa": "تاریخ شروع",
+                  "en": "Start date"
+                }
+              },
+              {
+                "key": "planStatus",
+                "label": {
+                  "fa": "وضعیت برنامه",
+                  "en": "Plan status"
+                }
+              }
+            ]
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/km-transfer-plan-grid",
+              "idField": "id",
+              "id": "{{params.id}}"
+            }
+          }
+        },
+        {
+          "id": "actions",
+          "component": "content-blocks",
+          "options": {
+            "id": "actions",
+            "blocks": [
+              {
+                "type": "link",
+                "href": "/f/km-transfer-plan-edit/{{params.id}}",
+                "text": {
+                  "fa": "ویرایش",
+                  "en": "Edit"
+                }
+              },
+              {
+                "type": "link",
+                "href": "/f/km-transfer-step-create",
+                "text": {
+                  "fa": "افزودن گام انتقال",
+                  "en": "Add a transfer step"
+                }
+              },
+              {
+                "type": "link",
+                "href": "/p/km-transfer-plans",
+                "text": {
+                  "fa": "بازگشت به فهرست",
+                  "en": "Back to the list"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "km-transfer-step",
+          "component": "def:related-table",
+          "options": {
+            "id": "km-transfer-step",
+            "title": {
+              "fa": "گام‌های انتقال",
+              "en": "Transfer steps"
+            },
+            "url": "/d/km-transfer-step-grid?f.planId=eq:{{params.id|url}}",
+            "idField": "id",
+            "columns": [
+              {
+                "key": "topic",
+                "header": {
+                  "fa": "موضوع دانش",
+                  "en": "Knowledge topic"
+                },
+                "width": 220
+              },
+              {
+                "key": "method",
+                "header": {
+                  "fa": "روش",
+                  "en": "Method"
+                },
+                "width": 150
+              },
+              {
+                "key": "dueDate",
+                "header": {
+                  "fa": "سررسید",
+                  "en": "Due date"
+                },
+                "width": 130,
+                "type": "date"
+              },
+              {
+                "key": "learningCheck",
+                "header": {
+                  "fa": "سنجش یادگیری",
+                  "en": "Learning check"
+                },
+                "width": 150
+              },
+              {
+                "key": "progress",
+                "header": {
+                  "fa": "پیشرفت (درصد)",
+                  "en": "Progress (%)"
+                },
+                "width": 120,
+                "type": "number"
+              },
+              {
+                "key": "evidenceNote",
+                "header": {
+                  "fa": "شواهد",
+                  "en": "Evidence"
+                },
+                "width": 150
+              },
+              {
+                "key": "_actions",
+                "header": {
+                  "fa": "عملیات",
+                  "en": "Actions"
+                },
+                "type": "actions",
+                "width": 140,
+                "sortable": false,
+                "filterable": false,
+                "actions": [
+                  {
+                    "key": "edit",
+                    "label": {
+                      "fa": "ویرایش",
+                      "en": "Edit"
+                    },
+                    "url": "/f/km-transfer-step-edit/{id}",
+                    "method": "get"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

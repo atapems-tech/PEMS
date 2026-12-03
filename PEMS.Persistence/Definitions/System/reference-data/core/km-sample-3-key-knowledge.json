@@ -1,0 +1,29 @@
+{
+  "kind": "reference-data",
+  "key": "km-sample-3-key-knowledge",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "نمونه‌ی دانش در اختیار",
+    "en": "Sample knowledge held"
+  },
+  "description": {
+    "fa": "ردیف‌های نمایشی ساختگی.",
+    "en": "Synthetic demo rows."
+  },
+  "payload": {
+    "list": "km-sample-3-key-knowledge",
+    "recordType": "km-key-knowledge",
+    "owner": "application",
+    "sample": true,
+    "rows": [
+      {
+        "key": "KK-DEMO-01",
+        "values": {
+          "keyEmployeeId": "KE-DEMO-01",
+          "criticalItemId": "KN-DEMO-01"
+        }
+      }
+    ]
+  }
+}

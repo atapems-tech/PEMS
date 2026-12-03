@@ -1,0 +1,47 @@
+{
+  "kind": "action",
+  "key": "km-rejection-reason-edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ویرایش دلایل رد پیشنهاد",
+    "en": "Edit suggestion rejection reasons"
+  },
+  "description": {
+    "fa": "دلایل رد پیشنهاد را ذخیره می‌کند.",
+    "en": "Saves a suggestion rejection reasons."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.update",
+    "parameters": {
+      "recordType": "km-rejection-reason",
+      "map": {
+        "code": "code",
+        "title": "title",
+        "titleFa": "titleFa"
+      },
+      "required": [
+        "title",
+        "titleFa"
+      ],
+      "unique": [
+        {
+          "fields": [
+            "code"
+          ],
+          "message": {
+            "fa": "این کد قبلاً ثبت شده است.",
+            "en": "This code already exists."
+          },
+          "ignoreEmpty": true
+        }
+      ]
+    },
+    "success": {
+      "fa": "دلایل رد پیشنهاد ذخیره شد.",
+      "en": "Suggestion rejection reasons saved."
+    },
+    "redirect": "/p/km-rejection-reason-list"
+  }
+}

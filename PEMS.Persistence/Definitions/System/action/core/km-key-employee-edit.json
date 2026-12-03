@@ -1,0 +1,57 @@
+{
+  "kind": "action",
+  "key": "km-key-employee-edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ویرایش کارمند کلیدی",
+    "en": "Edit key employee"
+  },
+  "description": {
+    "fa": "کارمند کلیدی را ذخیره می‌کند.",
+    "en": "Saves a key employee."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.update",
+    "parameters": {
+      "recordType": "km-key-employee",
+      "map": {
+        "person": "person",
+        "jobTitle": "jobTitle",
+        "jobTitleFa": "jobTitleFa",
+        "unit": "unit",
+        "unitFa": "unitFa",
+        "exitYear": "exitYear",
+        "successor": "successor",
+        "transferStatus": "transferStatus"
+      },
+      "required": [
+        "person",
+        "jobTitle",
+        "jobTitleFa",
+        "unit",
+        "unitFa",
+        "exitYear",
+        "transferStatus"
+      ],
+      "unique": [
+        {
+          "fields": [
+            "code"
+          ],
+          "message": {
+            "fa": "این کد قبلاً ثبت شده است.",
+            "en": "This code already exists."
+          },
+          "ignoreEmpty": true
+        }
+      ]
+    },
+    "success": {
+      "fa": "کارمند کلیدی ذخیره شد.",
+      "en": "Key employee saved."
+    },
+    "redirect": "/p/km-key-employees"
+  }
+}

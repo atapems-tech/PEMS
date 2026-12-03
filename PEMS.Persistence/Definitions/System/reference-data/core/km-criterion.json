@@ -1,0 +1,84 @@
+{
+  "kind": "reference-data",
+  "key": "km-criterion",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "معیارهای امتیازدهی پیشنهاد",
+    "en": "Suggestion scoring criteria"
+  },
+  "description": {
+    "fa": "ردیف‌های پیش‌فرض معیارهای امتیازدهی پیشنهاد.",
+    "en": "Shipped rows of suggestion scoring criteria."
+  },
+  "payload": {
+    "list": "km-criterion",
+    "recordType": "km-criterion",
+    "owner": "platform",
+    "rows": [
+      {
+        "key": "SC-1",
+        "values": {
+          "code": "SC-1",
+          "title": "Economic saving",
+          "titleFa": "صرفه‌ی اقتصادی",
+          "maxScore": 32
+        }
+      },
+      {
+        "key": "SC-2",
+        "values": {
+          "code": "SC-2",
+          "title": "Product and service quality",
+          "titleFa": "کیفیت محصول و خدمت",
+          "maxScore": 20
+        }
+      },
+      {
+        "key": "SC-3",
+        "values": {
+          "code": "SC-3",
+          "title": "Better work processes",
+          "titleFa": "بهبود فرآیندهای کاری",
+          "maxScore": 20
+        }
+      },
+      {
+        "key": "SC-4",
+        "values": {
+          "code": "SC-4",
+          "title": "Health, safety and environment",
+          "titleFa": "ایمنی، بهداشت و محیط‌زیست",
+          "maxScore": 20
+        }
+      },
+      {
+        "key": "SC-5",
+        "values": {
+          "code": "SC-5",
+          "title": "Teamwork and working conditions",
+          "titleFa": "کار گروهی و شرایط کار",
+          "maxScore": 12
+        }
+      },
+      {
+        "key": "SC-6",
+        "values": {
+          "code": "SC-6",
+          "title": "Completeness and feasibility",
+          "titleFa": "کامل و قابل‌اجرا بودن",
+          "maxScore": 12
+        }
+      },
+      {
+        "key": "SC-7",
+        "values": {
+          "code": "SC-7",
+          "title": "Beyond job duties",
+          "titleFa": "فراتر از وظایف شغلی",
+          "maxScore": 10
+        }
+      }
+    ]
+  }
+}

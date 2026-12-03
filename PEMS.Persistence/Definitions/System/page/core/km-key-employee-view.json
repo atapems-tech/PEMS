@@ -1,0 +1,252 @@
+{
+  "kind": "page",
+  "key": "km-key-employee-view",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "کارمند کلیدی",
+    "en": "Key employee"
+  },
+  "description": {
+    "fa": "جزئیات کارمند کلیدی همراه با ردیف‌های آن.",
+    "en": "Details of a key employee with its rows."
+  },
+  "payload": {
+    "layout": "detail-page",
+    "route": "km-key-employee-view",
+    "regions": {
+      "content": [
+        {
+          "id": "record",
+          "component": "record-view",
+          "options": {
+            "id": "km-key-employee-record",
+            "fields": [
+              {
+                "key": "code",
+                "label": {
+                  "fa": "کد",
+                  "en": "Code"
+                }
+              },
+              {
+                "key": "jobTitle",
+                "label": {
+                  "fa": "عنوان شغل",
+                  "en": "Job title"
+                }
+              },
+              {
+                "key": "unit",
+                "label": {
+                  "fa": "واحد",
+                  "en": "Unit"
+                }
+              },
+              {
+                "key": "exitYear",
+                "label": {
+                  "fa": "سال خروج پیش‌بینی‌شده (شمسی)",
+                  "en": "Expected exit year (Jalali)"
+                }
+              },
+              {
+                "key": "remainingYears",
+                "label": {
+                  "fa": "سال‌های باقی‌مانده",
+                  "en": "Years remaining"
+                }
+              },
+              {
+                "key": "transferPriority",
+                "label": {
+                  "fa": "اولویت انتقال (۱ بالاترین)",
+                  "en": "Transfer priority (1 highest)"
+                }
+              },
+              {
+                "key": "transferStatus",
+                "label": {
+                  "fa": "وضعیت انتقال",
+                  "en": "Transfer status"
+                }
+              }
+            ]
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/km-key-employee-grid",
+              "idField": "id",
+              "id": "{{params.id}}"
+            }
+          }
+        },
+        {
+          "id": "actions",
+          "component": "content-blocks",
+          "options": {
+            "id": "actions",
+            "blocks": [
+              {
+                "type": "link",
+                "href": "/f/km-key-employee-edit/{{params.id}}",
+                "text": {
+                  "fa": "ویرایش",
+                  "en": "Edit"
+                }
+              },
+              {
+                "type": "link",
+                "href": "/f/km-key-knowledge-create",
+                "text": {
+                  "fa": "افزودن دانش در اختیار",
+                  "en": "Add knowledge held"
+                }
+              },
+              {
+                "type": "link",
+                "href": "/f/km-exit-item-create",
+                "text": {
+                  "fa": "افزودن بند چک‌لیست",
+                  "en": "Add a checklist line"
+                }
+              },
+              {
+                "type": "link",
+                "href": "/p/km-key-employees",
+                "text": {
+                  "fa": "بازگشت به فهرست",
+                  "en": "Back to the list"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "km-key-knowledge",
+          "component": "def:related-table",
+          "options": {
+            "id": "km-key-knowledge",
+            "title": {
+              "fa": "دانش در اختیار",
+              "en": "Knowledge held"
+            },
+            "url": "/d/km-key-knowledge-grid?f.keyEmployeeId=eq:{{params.id|url}}",
+            "idField": "id",
+            "columns": [
+              {
+                "key": "criticalItemLabel",
+                "header": {
+                  "fa": "دانش حیاتی",
+                  "en": "Critical knowledge"
+                },
+                "width": 200
+              },
+              {
+                "key": "note",
+                "header": {
+                  "fa": "یادداشت",
+                  "en": "Note"
+                },
+                "width": 150
+              },
+              {
+                "key": "_actions",
+                "header": {
+                  "fa": "عملیات",
+                  "en": "Actions"
+                },
+                "type": "actions",
+                "width": 140,
+                "sortable": false,
+                "filterable": false,
+                "actions": [
+                  {
+                    "key": "edit",
+                    "label": {
+                      "fa": "ویرایش",
+                      "en": "Edit"
+                    },
+                    "url": "/f/km-key-knowledge-edit/{id}",
+                    "method": "get"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "km-exit-item",
+          "component": "def:related-table",
+          "options": {
+            "id": "km-exit-item",
+            "title": {
+              "fa": "چک‌لیست خروج",
+              "en": "Exit checklist"
+            },
+            "url": "/d/km-exit-item-grid?f.keyEmployeeId=eq:{{params.id|url}}",
+            "idField": "id",
+            "columns": [
+              {
+                "key": "checkLabel",
+                "header": {
+                  "fa": "بند چک‌لیست",
+                  "en": "Checklist item"
+                },
+                "width": 200
+              },
+              {
+                "key": "done",
+                "header": {
+                  "fa": "انجام شد",
+                  "en": "Done"
+                },
+                "width": 110,
+                "type": "bool"
+              },
+              {
+                "key": "confirmedBy",
+                "header": {
+                  "fa": "تأییدکننده (نام کاربری)",
+                  "en": "Confirmed by (user name)"
+                },
+                "width": 150
+              },
+              {
+                "key": "confirmedOn",
+                "header": {
+                  "fa": "تاریخ تأیید",
+                  "en": "Confirmed on"
+                },
+                "width": 130,
+                "type": "date"
+              },
+              {
+                "key": "_actions",
+                "header": {
+                  "fa": "عملیات",
+                  "en": "Actions"
+                },
+                "type": "actions",
+                "width": 140,
+                "sortable": false,
+                "filterable": false,
+                "actions": [
+                  {
+                    "key": "edit",
+                    "label": {
+                      "fa": "ویرایش",
+                      "en": "Edit"
+                    },
+                    "url": "/f/km-exit-item-edit/{id}",
+                    "method": "get"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

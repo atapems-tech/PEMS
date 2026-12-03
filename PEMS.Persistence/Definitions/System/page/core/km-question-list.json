@@ -1,0 +1,101 @@
+{
+  "kind": "page",
+  "key": "km-question-list",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "پرسش‌های مصاحبه",
+    "en": "Interview questions"
+  },
+  "description": {
+    "fa": "پرسش‌های مصاحبه (مدیریت دانش).",
+    "en": "Interview questions (knowledge management)."
+  },
+  "payload": {
+    "layout": "list-page",
+    "route": "km-question-list",
+    "template": "entity-list",
+    "args": {
+      "id": "km-question-list",
+      "url": "/d/km-question-grid",
+      "idField": "id",
+      "viewsKey": "km-question-list",
+      "columns": [
+        {
+          "key": "code",
+          "header": {
+            "fa": "کد",
+            "en": "Code"
+          },
+          "width": 150
+        },
+        {
+          "key": "title",
+          "header": {
+            "fa": "عنوان",
+            "en": "Title"
+          },
+          "width": 220
+        },
+        {
+          "key": "displayOrder",
+          "header": {
+            "fa": "ترتیب",
+            "en": "Order"
+          },
+          "width": 120,
+          "type": "number"
+        },
+        {
+          "key": "isActive",
+          "header": {
+            "fa": "فعال",
+            "en": "Active"
+          },
+          "width": 90,
+          "type": "bool"
+        },
+        {
+          "key": "_actions",
+          "header": {
+            "fa": "عملیات",
+            "en": "Actions"
+          },
+          "type": "actions",
+          "width": 260,
+          "sortable": false,
+          "filterable": false,
+          "actions": [
+            {
+              "key": "edit",
+              "label": {
+                "fa": "ویرایش",
+                "en": "Edit"
+              },
+              "url": "/f/km-question-edit/{id}",
+              "method": "get"
+            },
+            {
+              "key": "toggle",
+              "label": {
+                "fa": "فعال / غیرفعال",
+                "en": "Activate / deactivate"
+              },
+              "url": "/a/km-question-toggle",
+              "method": "post",
+              "confirm": {
+                "fa": "وضعیت تغییر کند؟",
+                "en": "Change the status?"
+              }
+            }
+          ]
+        }
+      ],
+      "newUrl": "/f/km-question-create",
+      "newLabel": {
+        "fa": "جدید",
+        "en": "New"
+      }
+    }
+  }
+}

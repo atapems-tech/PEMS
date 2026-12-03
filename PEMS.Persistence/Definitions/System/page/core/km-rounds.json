@@ -1,0 +1,126 @@
+{
+  "kind": "page",
+  "key": "km-rounds",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "دورهای شناسایی دانش حیاتی",
+    "en": "Identification rounds"
+  },
+  "description": {
+    "fa": "دورهای شناسایی دانش حیاتی (مدیریت دانش).",
+    "en": "Identification rounds (knowledge management)."
+  },
+  "payload": {
+    "layout": "list-page",
+    "route": "km-rounds",
+    "template": "entity-list",
+    "args": {
+      "id": "km-rounds",
+      "url": "/d/km-round-grid",
+      "idField": "id",
+      "viewsKey": "km-rounds",
+      "columns": [
+        {
+          "key": "code",
+          "header": {
+            "fa": "کد",
+            "en": "Code"
+          },
+          "width": 150
+        },
+        {
+          "key": "unit",
+          "header": {
+            "fa": "واحد",
+            "en": "Unit"
+          },
+          "width": 150
+        },
+        {
+          "key": "roundYear",
+          "header": {
+            "fa": "سال (شمسی)",
+            "en": "Year (Jalali)"
+          },
+          "width": 120,
+          "type": "number"
+        },
+        {
+          "key": "reviewer",
+          "header": {
+            "fa": "بررسی‌کننده (نام کاربری)",
+            "en": "Reviewer (user name)"
+          },
+          "width": 150
+        },
+        {
+          "key": "reviewDate",
+          "header": {
+            "fa": "تاریخ بررسی",
+            "en": "Review date"
+          },
+          "width": 130,
+          "type": "date"
+        },
+        {
+          "key": "status",
+          "header": {
+            "fa": "وضعیت",
+            "en": "Status"
+          },
+          "width": 150
+        },
+        {
+          "key": "isActive",
+          "header": {
+            "fa": "فعال",
+            "en": "Active"
+          },
+          "width": 90,
+          "type": "bool"
+        },
+        {
+          "key": "_actions",
+          "header": {
+            "fa": "عملیات",
+            "en": "Actions"
+          },
+          "type": "actions",
+          "width": 260,
+          "sortable": false,
+          "filterable": false,
+          "actions": [
+            {
+              "key": "edit",
+              "label": {
+                "fa": "ویرایش",
+                "en": "Edit"
+              },
+              "url": "/f/km-round-edit/{id}",
+              "method": "get"
+            },
+            {
+              "key": "toggle",
+              "label": {
+                "fa": "فعال / غیرفعال",
+                "en": "Activate / deactivate"
+              },
+              "url": "/a/km-round-toggle",
+              "method": "post",
+              "confirm": {
+                "fa": "وضعیت تغییر کند؟",
+                "en": "Change the status?"
+              }
+            }
+          ]
+        }
+      ],
+      "newUrl": "/f/km-round-create",
+      "newLabel": {
+        "fa": "جدید",
+        "en": "New"
+      }
+    }
+  }
+}

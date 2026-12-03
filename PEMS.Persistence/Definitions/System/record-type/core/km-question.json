@@ -1,0 +1,64 @@
+{
+  "kind": "record-type",
+  "key": "km-question",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "پرسش‌های مصاحبه",
+    "en": "Interview questions"
+  },
+  "description": {
+    "fa": "فهرست مقادیر ماژول مدیریت دانش: پرسش‌های مصاحبه.",
+    "en": "Value list of the knowledge management module: interview questions."
+  },
+  "payload": {
+    "titleField": "title",
+    "fields": [
+      {
+        "name": "code",
+        "type": "text",
+        "title": {
+          "fa": "کد",
+          "en": "Code"
+        },
+        "maxLength": 30,
+        "required": true,
+        "unique": true
+      },
+      {
+        "name": "title",
+        "type": "text",
+        "title": {
+          "fa": "عنوان",
+          "en": "Title"
+        },
+        "maxLength": 200,
+        "required": true
+      },
+      {
+        "name": "titleFa",
+        "type": "text",
+        "title": {
+          "fa": "عنوان (فارسی)",
+          "en": "Title (Persian)"
+        },
+        "maxLength": 200,
+        "required": true
+      },
+      {
+        "name": "displayOrder",
+        "type": "number",
+        "title": {
+          "fa": "ترتیب",
+          "en": "Order"
+        }
+      }
+    ],
+    "permissions": {
+      "read": "Knowledge.View",
+      "create": "Knowledge.Admin",
+      "edit": "Knowledge.Admin",
+      "delete": "Knowledge.Admin"
+    }
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "kind": "data-source",
+  "key": "km-suggestion-score-totals",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "مجموع امتیاز هر پیشنهاد",
+    "en": "Total score per suggestion"
+  },
+  "description": {
+    "fa": "جمع امتیاز معیارها به تفکیک پیشنهاد.",
+    "en": "Sum of the criteria scores grouped by suggestion."
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record-aggregate",
+    "parameters": {
+      "recordType": "km-suggestion-score",
+      "groupBy": "suggestionId",
+      "measures": [
+        {
+          "name": "totalScore",
+          "fn": "sum",
+          "field": "score"
+        },
+        {
+          "name": "scores",
+          "fn": "count"
+        }
+      ],
+      "where": {
+        "isActive": true
+      }
+    }
+  }
+}

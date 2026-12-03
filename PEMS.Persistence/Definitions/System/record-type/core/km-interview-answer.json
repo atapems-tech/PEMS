@@ -1,0 +1,55 @@
+{
+  "kind": "record-type",
+  "key": "km-interview-answer",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "پاسخ مصاحبه",
+    "en": "Interview answer"
+  },
+  "description": {
+    "fa": "پاسخ مصاحبه (مدیریت دانش، SCRUM-959).",
+    "en": "Interview answer (knowledge management, SCRUM-959)."
+  },
+  "payload": {
+    "titleField": "answer",
+    "fields": [
+      {
+        "name": "interviewId",
+        "type": "lookup",
+        "title": {
+          "fa": "مصاحبه",
+          "en": "Interview"
+        },
+        "required": true,
+        "target": "km-interview"
+      },
+      {
+        "name": "questionId",
+        "type": "lookup",
+        "title": {
+          "fa": "پرسش",
+          "en": "Question"
+        },
+        "required": true,
+        "target": "km-question"
+      },
+      {
+        "name": "answer",
+        "type": "text",
+        "title": {
+          "fa": "پاسخ",
+          "en": "Answer"
+        },
+        "multiline": true,
+        "required": true
+      }
+    ],
+    "permissions": {
+      "read": "Knowledge.View",
+      "create": "Knowledge.Edit",
+      "edit": "Knowledge.Edit",
+      "delete": "Knowledge.Admin"
+    }
+  }
+}

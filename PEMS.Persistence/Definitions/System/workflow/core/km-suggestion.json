@@ -1,0 +1,174 @@
+{
+  "kind": "workflow",
+  "key": "km-suggestion",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "بررسی پیشنهاد و انتقاد",
+    "en": "Suggestion and critique review"
+  },
+  "description": {
+    "fa": "وصول ظرف ۳ روز کاری و پاسخ ظرف ۳۰ روز؛ پیشنهاد پذیرفته اجرا و توسط منابع انسانی پاداش داده می‌شود.",
+    "en": "Acknowledged within 3 working days, answered within 30 days; accepted suggestions are implemented and rewarded by HR."
+  },
+  "payload": {
+    "module": "Knowledge",
+    "context": "SuggestionReview",
+    "name": "Suggestion and critique review",
+    "description": "Acknowledged within 3 working days, answered within 30 days; accepted suggestions are implemented and rewarded by HR.",
+    "stages": [
+      {
+        "key": "acknowledgement",
+        "name": "Acknowledgement",
+        "nameFa": "وصول",
+        "order": 1,
+        "stageType": "Sequential",
+        "responsibleRole": "Knowledge.SuggestionSecretary",
+        "approvalStrategy": "AnyApproval",
+        "isMandatory": true,
+        "timeoutHours": 72,
+        "escalationRole": "Knowledge.ProcessOwner"
+      },
+      {
+        "key": "screening",
+        "name": "Screening",
+        "nameFa": "بررسی اولیه",
+        "order": 2,
+        "stageType": "Sequential",
+        "responsibleRole": "Knowledge.SuggestionSecretary",
+        "approvalStrategy": "AnyApproval",
+        "isMandatory": true
+      },
+      {
+        "key": "expert-review",
+        "name": "Expert review and scoring",
+        "nameFa": "کارشناسی و امتیازدهی",
+        "order": 3,
+        "stageType": "Sequential",
+        "responsibleRole": "Knowledge.ExpertReviewer",
+        "approvalStrategy": "AnyApproval",
+        "isMandatory": true,
+        "timeoutHours": 720,
+        "escalationRole": "Knowledge.ProcessOwner"
+      },
+      {
+        "key": "committee",
+        "name": "Committee decision",
+        "nameFa": "تصمیم کمیته",
+        "order": 4,
+        "stageType": "Sequential",
+        "responsibleRole": "Knowledge.SuggestionCommittee",
+        "approvalStrategy": "AnyApproval",
+        "isMandatory": true
+      },
+      {
+        "key": "implementation",
+        "name": "Implementation",
+        "nameFa": "اجرا",
+        "order": 5,
+        "stageType": "Sequential",
+        "responsibleRole": "Knowledge.SuggestionSecretary",
+        "approvalStrategy": "AnyApproval",
+        "isMandatory": true
+      },
+      {
+        "key": "reward",
+        "name": "Reward by HR",
+        "nameFa": "پاداش منابع انسانی",
+        "order": 6,
+        "stageType": "Sequential",
+        "responsibleRole": "Knowledge.Hr",
+        "approvalStrategy": "AnyApproval",
+        "isMandatory": true
+      }
+    ],
+    "transitions": [
+      {
+        "from": null,
+        "to": "acknowledgement",
+        "action": "Start",
+        "priority": 0
+      },
+      {
+        "from": "acknowledgement",
+        "to": "screening",
+        "action": "Approve",
+        "priority": 0,
+        "label": "Acknowledge",
+        "labelFa": "وصول شد"
+      },
+      {
+        "from": "screening",
+        "to": "expert-review",
+        "action": "Approve",
+        "priority": 0,
+        "label": "Send for expert review",
+        "labelFa": "ارسال برای کارشناسی"
+      },
+      {
+        "from": "screening",
+        "to": null,
+        "action": "Reject",
+        "priority": 0,
+        "label": "Reject",
+        "labelFa": "رد"
+      },
+      {
+        "from": "expert-review",
+        "to": "committee",
+        "action": "Approve",
+        "priority": 0,
+        "label": "Scored, send to the committee",
+        "labelFa": "امتیازدهی شد، ارسال به کمیته"
+      },
+      {
+        "from": "expert-review",
+        "to": "screening",
+        "action": "Return",
+        "priority": 0,
+        "label": "Return to screening",
+        "labelFa": "بازگشت به بررسی اولیه"
+      },
+      {
+        "from": "committee",
+        "to": "implementation",
+        "action": "Approve",
+        "priority": 0,
+        "label": "Accept",
+        "labelFa": "پذیرش"
+      },
+      {
+        "from": "committee",
+        "to": "expert-review",
+        "action": "Return",
+        "priority": 0,
+        "label": "More expert review",
+        "labelFa": "کارشناسی بیشتر"
+      },
+      {
+        "from": "committee",
+        "to": null,
+        "action": "Reject",
+        "priority": 0,
+        "label": "Reject",
+        "labelFa": "رد"
+      },
+      {
+        "from": "implementation",
+        "to": "reward",
+        "action": "Approve",
+        "priority": 0,
+        "label": "Implemented, send to HR",
+        "labelFa": "اجرا شد، ارسال به منابع انسانی"
+      },
+      {
+        "from": "reward",
+        "to": null,
+        "action": "Approve",
+        "priority": 0,
+        "label": "Reward recorded, close",
+        "labelFa": "پاداش ثبت شد، بستن"
+      }
+    ]
+  }
+}

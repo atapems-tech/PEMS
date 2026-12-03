@@ -1,0 +1,35 @@
+{
+  "kind": "action",
+  "key": "km-lesson-score-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ثبت امتیاز خبره",
+    "en": "New expert score"
+  },
+  "description": {
+    "fa": "یک امتیاز خبره ثبت می‌کند.",
+    "en": "Creates a expert score."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.create",
+    "parameters": {
+      "recordType": "km-lesson-score",
+      "map": {
+        "lessonId": "lessonId",
+        "score": "score",
+        "comment": "comment"
+      },
+      "required": [
+        "lessonId",
+        "score"
+      ]
+    },
+    "success": {
+      "fa": "امتیاز خبره ثبت شد.",
+      "en": "Expert score saved."
+    },
+    "redirect": "/p/km-lesson-review"
+  }
+}

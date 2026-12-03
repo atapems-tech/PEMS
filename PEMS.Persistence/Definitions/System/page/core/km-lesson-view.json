@@ -1,0 +1,231 @@
+{
+  "kind": "page",
+  "key": "km-lesson-view",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "درس‌آموخته",
+    "en": "Lesson learned"
+  },
+  "description": {
+    "fa": "جزئیات درس‌آموخته همراه با ردیف‌های آن.",
+    "en": "Details of a lesson learned with its rows."
+  },
+  "payload": {
+    "layout": "detail-page",
+    "route": "km-lesson-view",
+    "regions": {
+      "content": [
+        {
+          "id": "record",
+          "component": "record-view",
+          "options": {
+            "id": "km-lesson-record",
+            "fields": [
+              {
+                "key": "code",
+                "label": {
+                  "fa": "کد",
+                  "en": "Code"
+                }
+              },
+              {
+                "key": "subject",
+                "label": {
+                  "fa": "موضوع (۵ تا ۷ کلمه)",
+                  "en": "Subject (5 to 7 words)"
+                }
+              },
+              {
+                "key": "experience",
+                "label": {
+                  "fa": "تجربه",
+                  "en": "Experience"
+                }
+              },
+              {
+                "key": "lesson",
+                "label": {
+                  "fa": "درس‌آموخته (کجا کاربرد دارد و چگونه به کار رود)",
+                  "en": "Lesson (when it applies, how to apply it)"
+                }
+              },
+              {
+                "key": "kind",
+                "label": {
+                  "fa": "نوع",
+                  "en": "Kind"
+                }
+              },
+              {
+                "key": "sourceKind",
+                "label": {
+                  "fa": "منبع",
+                  "en": "Source"
+                }
+              },
+              {
+                "key": "isGroup",
+                "label": {
+                  "fa": "ثبت گروهی",
+                  "en": "Group record"
+                },
+                "type": "bool"
+              },
+              {
+                "key": "impact",
+                "label": {
+                  "fa": "تأثیر",
+                  "en": "Impact"
+                }
+              },
+              {
+                "key": "repeatability",
+                "label": {
+                  "fa": "تکرارپذیری",
+                  "en": "Repeatability"
+                }
+              },
+              {
+                "key": "rank",
+                "label": {
+                  "fa": "رتبه (۰ تا ۹)",
+                  "en": "Rank (0-9)"
+                }
+              },
+              {
+                "key": "speed",
+                "label": {
+                  "fa": "سرعت پیاده‌سازی",
+                  "en": "Implementation speed"
+                }
+              },
+              {
+                "key": "categoryLabel",
+                "label": {
+                  "fa": "دسته‌ی دانش",
+                  "en": "Knowledge category"
+                }
+              },
+              {
+                "key": "unit",
+                "label": {
+                  "fa": "واحد",
+                  "en": "Unit"
+                }
+              },
+              {
+                "key": "followUpOwner",
+                "label": {
+                  "fa": "مسئول پیگیری (نام کاربری)",
+                  "en": "Follow-up owner (user name)"
+                }
+              },
+              {
+                "key": "status",
+                "label": {
+                  "fa": "وضعیت",
+                  "en": "Status"
+                }
+              }
+            ]
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/km-lesson-grid",
+              "idField": "id",
+              "id": "{{params.id}}"
+            }
+          }
+        },
+        {
+          "id": "actions",
+          "component": "content-blocks",
+          "options": {
+            "id": "actions",
+            "blocks": [
+              {
+                "type": "link",
+                "href": "/f/km-lesson-edit/{{params.id}}",
+                "text": {
+                  "fa": "ویرایش",
+                  "en": "Edit"
+                }
+              },
+              {
+                "type": "link",
+                "href": "/f/km-lesson-score-create",
+                "text": {
+                  "fa": "افزودن امتیاز خبره",
+                  "en": "Add an expert score"
+                }
+              },
+              {
+                "type": "link",
+                "href": "/p/km-lessons",
+                "text": {
+                  "fa": "بازگشت به فهرست",
+                  "en": "Back to the list"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "km-lesson-score",
+          "component": "def:related-table",
+          "options": {
+            "id": "km-lesson-score",
+            "title": {
+              "fa": "امتیاز خبرگان",
+              "en": "Expert scores"
+            },
+            "url": "/d/km-lesson-score-grid?f.lessonId=eq:{{params.id|url}}",
+            "idField": "id",
+            "columns": [
+              {
+                "key": "score",
+                "header": {
+                  "fa": "امتیاز (۰ تا ۱۰)",
+                  "en": "Score (0-10)"
+                },
+                "width": 120,
+                "type": "number"
+              },
+              {
+                "key": "comment",
+                "header": {
+                  "fa": "نظر",
+                  "en": "Comment"
+                },
+                "width": 150
+              },
+              {
+                "key": "_actions",
+                "header": {
+                  "fa": "عملیات",
+                  "en": "Actions"
+                },
+                "type": "actions",
+                "width": 140,
+                "sortable": false,
+                "filterable": false,
+                "actions": [
+                  {
+                    "key": "edit",
+                    "label": {
+                      "fa": "ویرایش",
+                      "en": "Edit"
+                    },
+                    "url": "/f/km-lesson-score-edit/{id}",
+                    "method": "get"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "kind": "data-source",
+  "key": "km-transfer-step-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ردیف‌های گام انتقال",
+    "en": "Transfer step rows"
+  },
+  "description": {
+    "fa": "ردیف‌های جدول گام انتقال.",
+    "en": "Grid rows of transfer step."
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "km-transfer-step",
+      "fields": [
+        "planId",
+        "topic",
+        "method",
+        "dueDate",
+        "learningCheck",
+        "progress",
+        "evidenceNote",
+        "isActive"
+      ],
+      "search": [
+        "topic"
+      ],
+      "sort": [
+        "planId"
+      ],
+      "lookups": [
+        {
+          "name": "planLabel",
+          "field": "planId",
+          "label": "code"
+        }
+      ]
+    }
+  }
+}

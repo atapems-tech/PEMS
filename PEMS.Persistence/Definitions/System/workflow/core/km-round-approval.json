@@ -1,0 +1,74 @@
+{
+  "kind": "workflow",
+  "key": "km-round-approval",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "دور شناسایی دانش حیاتی",
+    "en": "Critical knowledge identification round"
+  },
+  "description": {
+    "fa": "واحد هر سال دانش حیاتی خود را بازبینی می‌کند و متولی فرآیند دور را تأیید می‌کند.",
+    "en": "The unit reviews its critical knowledge once a year and the process owner approves the round."
+  },
+  "payload": {
+    "module": "Knowledge",
+    "context": "IdentificationRound",
+    "name": "Critical knowledge identification round",
+    "description": "The unit reviews its critical knowledge once a year and the process owner approves the round.",
+    "stages": [
+      {
+        "key": "unit-review",
+        "name": "Unit review",
+        "nameFa": "بررسی واحد",
+        "order": 1,
+        "stageType": "Sequential",
+        "responsibleRole": "Knowledge.UnitManager",
+        "approvalStrategy": "AnyApproval",
+        "isMandatory": true
+      },
+      {
+        "key": "owner-approval",
+        "name": "Process owner approval",
+        "nameFa": "تأیید متولی فرآیند",
+        "order": 2,
+        "stageType": "Sequential",
+        "responsibleRole": "Knowledge.ProcessOwner",
+        "approvalStrategy": "AnyApproval",
+        "isMandatory": true
+      }
+    ],
+    "transitions": [
+      {
+        "from": null,
+        "to": "unit-review",
+        "action": "Start",
+        "priority": 0
+      },
+      {
+        "from": "unit-review",
+        "to": "owner-approval",
+        "action": "Approve",
+        "priority": 0,
+        "label": "Send for approval",
+        "labelFa": "ارسال برای تأیید"
+      },
+      {
+        "from": "owner-approval",
+        "to": null,
+        "action": "Approve",
+        "priority": 0,
+        "label": "Approve",
+        "labelFa": "تأیید"
+      },
+      {
+        "from": "owner-approval",
+        "to": "unit-review",
+        "action": "Return",
+        "priority": 0,
+        "label": "Return to the unit",
+        "labelFa": "بازگشت به واحد"
+      }
+    ]
+  }
+}

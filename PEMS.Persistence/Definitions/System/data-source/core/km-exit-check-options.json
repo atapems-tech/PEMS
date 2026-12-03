@@ -1,0 +1,22 @@
+{
+  "kind": "data-source",
+  "key": "km-exit-check-options",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "گزینه‌ها: km-exit-check",
+    "en": "Options: km-exit-check"
+  },
+  "description": {
+    "fa": "گزینه‌های انتخاب یک فیلد ارجاعی.",
+    "en": "Select options of a lookup field."
+  },
+  "payload": {
+    "kind": "provider",
+    "provider": "record-options",
+    "parameters": {
+      "recordType": "km-exit-check",
+      "label": "title"
+    }
+  }
+}

@@ -1,0 +1,101 @@
+{
+  "kind": "page",
+  "key": "km-category-list",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "دسته‌های دانش",
+    "en": "Knowledge categories"
+  },
+  "description": {
+    "fa": "دسته‌های دانش (مدیریت دانش).",
+    "en": "Knowledge categories (knowledge management)."
+  },
+  "payload": {
+    "layout": "list-page",
+    "route": "km-category-list",
+    "template": "entity-list",
+    "args": {
+      "id": "km-category-list",
+      "url": "/d/km-category-grid",
+      "idField": "id",
+      "viewsKey": "km-category-list",
+      "columns": [
+        {
+          "key": "code",
+          "header": {
+            "fa": "کد",
+            "en": "Code"
+          },
+          "width": 150
+        },
+        {
+          "key": "title",
+          "header": {
+            "fa": "عنوان",
+            "en": "Title"
+          },
+          "width": 220
+        },
+        {
+          "key": "priority",
+          "header": {
+            "fa": "اولویت (۱ بالاترین)",
+            "en": "Priority (1 highest)"
+          },
+          "width": 120,
+          "type": "number"
+        },
+        {
+          "key": "isActive",
+          "header": {
+            "fa": "فعال",
+            "en": "Active"
+          },
+          "width": 90,
+          "type": "bool"
+        },
+        {
+          "key": "_actions",
+          "header": {
+            "fa": "عملیات",
+            "en": "Actions"
+          },
+          "type": "actions",
+          "width": 260,
+          "sortable": false,
+          "filterable": false,
+          "actions": [
+            {
+              "key": "edit",
+              "label": {
+                "fa": "ویرایش",
+                "en": "Edit"
+              },
+              "url": "/f/km-category-edit/{id}",
+              "method": "get"
+            },
+            {
+              "key": "toggle",
+              "label": {
+                "fa": "فعال / غیرفعال",
+                "en": "Activate / deactivate"
+              },
+              "url": "/a/km-category-toggle",
+              "method": "post",
+              "confirm": {
+                "fa": "وضعیت تغییر کند؟",
+                "en": "Change the status?"
+              }
+            }
+          ]
+        }
+      ],
+      "newUrl": "/f/km-category-create",
+      "newLabel": {
+        "fa": "جدید",
+        "en": "New"
+      }
+    }
+  }
+}

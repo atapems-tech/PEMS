@@ -1,0 +1,33 @@
+{
+  "kind": "data-source",
+  "key": "km-rejection-reason-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ردیف‌های دلایل رد پیشنهاد",
+    "en": "Suggestion rejection reasons rows"
+  },
+  "description": {
+    "fa": "ردیف‌های جدول دلایل رد پیشنهاد.",
+    "en": "Grid rows of suggestion rejection reasons."
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "km-rejection-reason",
+      "fields": [
+        "code",
+        "title",
+        "isActive"
+      ],
+      "search": [
+        "code",
+        "title"
+      ],
+      "sort": [
+        "-code"
+      ]
+    }
+  }
+}

@@ -1,0 +1,332 @@
+{
+  "kind": "form",
+  "key": "km-critical-item-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ثبت دانش حیاتی",
+    "en": "New critical knowledge item"
+  },
+  "description": {
+    "fa": "فرم دانش حیاتی.",
+    "en": "Form of critical knowledge item."
+  },
+  "payload": {
+    "id": "km-critical-item-create",
+    "openIn": "dialog",
+    "title": {
+      "fa": "ثبت دانش حیاتی",
+      "en": "New critical knowledge item"
+    },
+    "submitLabel": {
+      "fa": "ذخیره",
+      "en": "Save"
+    },
+    "actionKey": "km-critical-item-create",
+    "columns": 2,
+    "warnOnLeave": true,
+    "fields": [
+      {
+        "name": "code",
+        "label": {
+          "fa": "کد",
+          "en": "Code"
+        },
+        "kind": "text",
+        "maxLength": 30
+      },
+      {
+        "name": "unit",
+        "label": {
+          "fa": "واحد",
+          "en": "Unit"
+        },
+        "kind": "text",
+        "maxLength": 120,
+        "required": true,
+        "messages": {
+          "required": {
+            "fa": "این فیلد الزامی است.",
+            "en": "This field is required."
+          }
+        }
+      },
+      {
+        "name": "unitFa",
+        "label": {
+          "fa": "واحد (فارسی)",
+          "en": "Unit (Persian)"
+        },
+        "kind": "text",
+        "maxLength": 120,
+        "required": true,
+        "messages": {
+          "required": {
+            "fa": "این فیلد الزامی است.",
+            "en": "This field is required."
+          }
+        }
+      },
+      {
+        "name": "categoryId",
+        "label": {
+          "fa": "دسته‌ی دانش",
+          "en": "Knowledge category"
+        },
+        "kind": "select",
+        "optionsFrom": "km-category-options",
+        "required": true,
+        "messages": {
+          "required": {
+            "fa": "این فیلد الزامی است.",
+            "en": "This field is required."
+          }
+        }
+      },
+      {
+        "name": "title",
+        "label": {
+          "fa": "عنوان دانش",
+          "en": "Knowledge title"
+        },
+        "kind": "text",
+        "maxLength": 200,
+        "required": true,
+        "messages": {
+          "required": {
+            "fa": "این فیلد الزامی است.",
+            "en": "This field is required."
+          }
+        }
+      },
+      {
+        "name": "titleFa",
+        "label": {
+          "fa": "عنوان دانش (فارسی)",
+          "en": "Knowledge title (Persian)"
+        },
+        "kind": "text",
+        "maxLength": 200,
+        "required": true,
+        "messages": {
+          "required": {
+            "fa": "این فیلد الزامی است.",
+            "en": "This field is required."
+          }
+        }
+      },
+      {
+        "name": "description",
+        "label": {
+          "fa": "شرح",
+          "en": "Description"
+        },
+        "kind": "textArea",
+        "span": 2,
+        "required": true,
+        "messages": {
+          "required": {
+            "fa": "این فیلد الزامی است.",
+            "en": "This field is required."
+          }
+        }
+      },
+      {
+        "name": "descriptionFa",
+        "label": {
+          "fa": "شرح (فارسی)",
+          "en": "Description (Persian)"
+        },
+        "kind": "textArea",
+        "span": 2,
+        "required": true,
+        "messages": {
+          "required": {
+            "fa": "این فیلد الزامی است.",
+            "en": "This field is required."
+          }
+        }
+      },
+      {
+        "name": "knowledgeType",
+        "label": {
+          "fa": "نوع دانش",
+          "en": "Knowledge type"
+        },
+        "kind": "select",
+        "options": [
+          {
+            "value": "Tacit",
+            "label": {
+              "fa": "ضمنی",
+              "en": "Tacit"
+            }
+          },
+          {
+            "value": "Explicit",
+            "label": {
+              "fa": "صریح",
+              "en": "Explicit"
+            }
+          }
+        ],
+        "required": true,
+        "messages": {
+          "required": {
+            "fa": "این فیلد الزامی است.",
+            "en": "This field is required."
+          }
+        }
+      },
+      {
+        "name": "importance",
+        "label": {
+          "fa": "اهمیت (۱ تا ۵)",
+          "en": "Importance (1-5)"
+        },
+        "kind": "select",
+        "options": [
+          {
+            "value": "1",
+            "label": {
+              "fa": "۱",
+              "en": "1"
+            }
+          },
+          {
+            "value": "2",
+            "label": {
+              "fa": "۲",
+              "en": "2"
+            }
+          },
+          {
+            "value": "3",
+            "label": {
+              "fa": "۳",
+              "en": "3"
+            }
+          },
+          {
+            "value": "4",
+            "label": {
+              "fa": "۴",
+              "en": "4"
+            }
+          },
+          {
+            "value": "5",
+            "label": {
+              "fa": "۵",
+              "en": "5"
+            }
+          }
+        ],
+        "required": true,
+        "messages": {
+          "required": {
+            "fa": "این فیلد الزامی است.",
+            "en": "This field is required."
+          }
+        }
+      },
+      {
+        "name": "lossProbability",
+        "label": {
+          "fa": "احتمال خروج (۱ تا ۵)",
+          "en": "Loss probability (1-5)"
+        },
+        "kind": "select",
+        "options": [
+          {
+            "value": "1",
+            "label": {
+              "fa": "۱",
+              "en": "1"
+            }
+          },
+          {
+            "value": "2",
+            "label": {
+              "fa": "۲",
+              "en": "2"
+            }
+          },
+          {
+            "value": "3",
+            "label": {
+              "fa": "۳",
+              "en": "3"
+            }
+          },
+          {
+            "value": "4",
+            "label": {
+              "fa": "۴",
+              "en": "4"
+            }
+          },
+          {
+            "value": "5",
+            "label": {
+              "fa": "۵",
+              "en": "5"
+            }
+          }
+        ],
+        "required": true,
+        "messages": {
+          "required": {
+            "fa": "این فیلد الزامی است.",
+            "en": "This field is required."
+          }
+        }
+      },
+      {
+        "name": "mapStatus",
+        "label": {
+          "fa": "وضعیت در نقشه",
+          "en": "Map status"
+        },
+        "kind": "select",
+        "options": [
+          {
+            "value": "Identified",
+            "label": {
+              "fa": "شناسایی‌شده",
+              "en": "Identified"
+            }
+          },
+          {
+            "value": "Documented",
+            "label": {
+              "fa": "مستندشده",
+              "en": "Documented"
+            }
+          },
+          {
+            "value": "Transferred",
+            "label": {
+              "fa": "منتقل‌شده",
+              "en": "Transferred"
+            }
+          },
+          {
+            "value": "Retired",
+            "label": {
+              "fa": "بازنشسته",
+              "en": "Retired"
+            }
+          }
+        ],
+        "required": true,
+        "messages": {
+          "required": {
+            "fa": "این فیلد الزامی است.",
+            "en": "This field is required."
+          }
+        }
+      }
+    ]
+  }
+}

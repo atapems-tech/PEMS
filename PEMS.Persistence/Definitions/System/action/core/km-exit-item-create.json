@@ -1,0 +1,37 @@
+{
+  "kind": "action",
+  "key": "km-exit-item-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ثبت بند چک‌لیست خروج",
+    "en": "New exit checklist item"
+  },
+  "description": {
+    "fa": "یک بند چک‌لیست خروج ثبت می‌کند.",
+    "en": "Creates a exit checklist item."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.create",
+    "parameters": {
+      "recordType": "km-exit-item",
+      "map": {
+        "keyEmployeeId": "keyEmployeeId",
+        "checkId": "checkId",
+        "done": "done",
+        "confirmedBy": "confirmedBy",
+        "confirmedOn": "confirmedOn"
+      },
+      "required": [
+        "keyEmployeeId",
+        "checkId"
+      ]
+    },
+    "success": {
+      "fa": "بند چک‌لیست خروج ثبت شد.",
+      "en": "Exit checklist item saved."
+    },
+    "redirect": "/p/km-key-employees"
+  }
+}

@@ -1,0 +1,250 @@
+{
+  "kind": "menu",
+  "key": "km-menu",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "منوی مدیریت دانش",
+    "en": "Knowledge management menu"
+  },
+  "description": {
+    "fa": "ورودی‌های نوار کناری ماژول مدیریت دانش.",
+    "en": "Sidebar entries of the knowledge management module."
+  },
+  "payload": {
+    "items": [
+      {
+        "key": "km",
+        "kind": "section",
+        "order": 950,
+        "title": {
+          "fa": "مدیریت دانش",
+          "en": "Knowledge management"
+        },
+        "icon": "bi-mortarboard",
+        "rule": "Perm:Knowledge.View"
+      },
+      {
+        "key": "km-dashboard",
+        "parent": "km",
+        "kind": "link",
+        "order": 10,
+        "title": {
+          "fa": "داشبورد",
+          "en": "Dashboard"
+        },
+        "icon": "bi-speedometer2",
+        "rule": "Perm:Knowledge.View",
+        "page": "km-dashboard"
+      },
+      {
+        "key": "km-critical-map",
+        "parent": "km",
+        "kind": "link",
+        "order": 20,
+        "title": {
+          "fa": "نقشه‌ی دانش حیاتی",
+          "en": "Critical knowledge map"
+        },
+        "icon": "bi-diagram-3",
+        "rule": "Perm:Knowledge.View",
+        "page": "km-critical-map"
+      },
+      {
+        "key": "km-rounds",
+        "parent": "km",
+        "kind": "link",
+        "order": 30,
+        "title": {
+          "fa": "دورهای شناسایی",
+          "en": "Identification rounds"
+        },
+        "icon": "bi-calendar-check",
+        "rule": "Perm:Knowledge.View",
+        "page": "km-rounds"
+      },
+      {
+        "key": "km-key-employees",
+        "parent": "km",
+        "kind": "link",
+        "order": 40,
+        "title": {
+          "fa": "کارکنان کلیدی",
+          "en": "Key employees"
+        },
+        "icon": "bi-person-badge",
+        "rule": "Perm:Knowledge.Edit",
+        "page": "km-key-employees"
+      },
+      {
+        "key": "km-transfer-plans",
+        "parent": "km",
+        "kind": "link",
+        "order": 50,
+        "title": {
+          "fa": "برنامه‌های انتقال",
+          "en": "Transfer plans"
+        },
+        "icon": "bi-arrow-left-right",
+        "rule": "Perm:Knowledge.View",
+        "page": "km-transfer-plans"
+      },
+      {
+        "key": "km-interviews",
+        "parent": "km",
+        "kind": "link",
+        "order": 60,
+        "title": {
+          "fa": "مصاحبه‌های دانش ضمنی",
+          "en": "Tacit interviews"
+        },
+        "icon": "bi-mic",
+        "rule": "Perm:Knowledge.View",
+        "page": "km-interviews"
+      },
+      {
+        "key": "km-lessons",
+        "parent": "km",
+        "kind": "link",
+        "order": 70,
+        "title": {
+          "fa": "درس‌آموخته‌ها",
+          "en": "Lessons learned"
+        },
+        "icon": "bi-journal-check",
+        "rule": "Perm:Knowledge.View",
+        "page": "km-lessons"
+      },
+      {
+        "key": "km-lesson-review",
+        "parent": "km",
+        "kind": "link",
+        "order": 80,
+        "title": {
+          "fa": "ارزیابی خبرگان",
+          "en": "Expert review"
+        },
+        "icon": "bi-star-half",
+        "rule": "Perm:Knowledge.Review",
+        "page": "km-lesson-review"
+      },
+      {
+        "key": "km-bank",
+        "parent": "km",
+        "kind": "link",
+        "order": 90,
+        "title": {
+          "fa": "بانک دانش",
+          "en": "Knowledge bank"
+        },
+        "icon": "bi-archive",
+        "rule": "Perm:Knowledge.View",
+        "page": "km-bank"
+      },
+      {
+        "key": "km-bank-review",
+        "parent": "km",
+        "kind": "link",
+        "order": 100,
+        "title": {
+          "fa": "بازنگری بانک دانش",
+          "en": "Bank review dates"
+        },
+        "icon": "bi-clock-history",
+        "rule": "Perm:Knowledge.Publish",
+        "page": "km-bank-review"
+      },
+      {
+        "key": "km-suggestions",
+        "parent": "km",
+        "kind": "link",
+        "order": 110,
+        "title": {
+          "fa": "پیشنهادها و انتقادها",
+          "en": "Suggestions and critiques"
+        },
+        "icon": "bi-lightbulb",
+        "rule": "Perm:Knowledge.SuggestionReview",
+        "page": "km-suggestions"
+      },
+      {
+        "key": "km-my-suggestions",
+        "parent": "km",
+        "kind": "link",
+        "order": 120,
+        "title": {
+          "fa": "پیشنهادهای من",
+          "en": "My suggestions"
+        },
+        "icon": "bi-chat-square-text",
+        "rule": "Perm:Knowledge.SuggestionCreate",
+        "page": "km-my-suggestions"
+      },
+      {
+        "key": "km-category-list",
+        "parent": "km",
+        "kind": "link",
+        "order": 130,
+        "title": {
+          "fa": "دسته‌های دانش",
+          "en": "Knowledge categories"
+        },
+        "icon": "bi-tags",
+        "rule": "Perm:Knowledge.Admin",
+        "page": "km-category-list"
+      },
+      {
+        "key": "km-criterion-list",
+        "parent": "km",
+        "kind": "link",
+        "order": 140,
+        "title": {
+          "fa": "معیارهای امتیازدهی",
+          "en": "Scoring criteria"
+        },
+        "icon": "bi-list-ol",
+        "rule": "Perm:Knowledge.Admin",
+        "page": "km-criterion-list"
+      },
+      {
+        "key": "km-rejection-reason-list",
+        "parent": "km",
+        "kind": "link",
+        "order": 150,
+        "title": {
+          "fa": "دلایل رد",
+          "en": "Rejection reasons"
+        },
+        "icon": "bi-x-octagon",
+        "rule": "Perm:Knowledge.Admin",
+        "page": "km-rejection-reason-list"
+      },
+      {
+        "key": "km-question-list",
+        "parent": "km",
+        "kind": "link",
+        "order": 160,
+        "title": {
+          "fa": "پرسش‌های مصاحبه",
+          "en": "Interview questions"
+        },
+        "icon": "bi-question-circle",
+        "rule": "Perm:Knowledge.Admin",
+        "page": "km-question-list"
+      },
+      {
+        "key": "km-exit-check-list",
+        "parent": "km",
+        "kind": "link",
+        "order": 170,
+        "title": {
+          "fa": "چک‌لیست خروج",
+          "en": "Exit checklist"
+        },
+        "icon": "bi-check2-square",
+        "rule": "Perm:Knowledge.Admin",
+        "page": "km-exit-check-list"
+      }
+    ]
+  }
+}

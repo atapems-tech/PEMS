@@ -1,0 +1,75 @@
+{
+  "kind": "reference-data",
+  "key": "km-sample-6-suggestions",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "نمونه‌ی پیشنهادها",
+    "en": "Sample suggestions"
+  },
+  "description": {
+    "fa": "ردیف‌های نمایشی ساختگی.",
+    "en": "Synthetic demo rows."
+  },
+  "payload": {
+    "list": "km-sample-6-suggestions",
+    "recordType": "km-suggestion",
+    "owner": "application",
+    "sample": true,
+    "rows": [
+      {
+        "key": "SG-DEMO-01",
+        "values": {
+          "code": "SG-DEMO-01",
+          "kind": "Suggestion",
+          "kindFa": "پیشنهاد",
+          "channel": "Electronic",
+          "channelFa": "سامانه",
+          "anonymous": false,
+          "unit": "Unit B",
+          "unitFa": "واحد ب",
+          "title": "Reuse cleaned filter housings",
+          "titleFa": "استفاده‌ی مجدد از بدنه‌ی فیلترهای تمیزشده",
+          "currentSituation": "Sample current situation.",
+          "currentSituationFa": "وضع موجود نمونه.",
+          "proposal": "Sample proposal: reuse cleaned filter housings.",
+          "proposalFa": "پیشنهاد نمونه: استفاده‌ی مجدد از بدنه‌ی فیلترهای تمیزشده.",
+          "quantitative": true,
+          "costBefore": 120,
+          "costAfter": 70,
+          "yearlyQuantity": 200,
+          "otherSaving": 0,
+          "runningCost": 1000,
+          "investment": 3000,
+          "confidence": 0.8,
+          "grossSaving": 10000,
+          "netSaving": 9000,
+          "adjustedSaving": 7200.0,
+          "paybackMonths": 5.0,
+          "horizonSaving": 18600.0,
+          "savingScore": 16
+        }
+      },
+      {
+        "key": "SG-DEMO-02",
+        "values": {
+          "code": "SG-DEMO-02",
+          "kind": "Critique",
+          "kindFa": "انتقاد",
+          "channel": "Box",
+          "channelFa": "صندوق",
+          "anonymous": true,
+          "unit": "Unit B",
+          "unitFa": "واحد ب",
+          "title": "Meeting room booking is unclear",
+          "titleFa": "رزرو اتاق جلسه نامشخص است",
+          "currentSituation": "Sample current situation.",
+          "currentSituationFa": "وضع موجود نمونه.",
+          "proposal": "Sample proposal: meeting room booking is unclear.",
+          "proposalFa": "پیشنهاد نمونه: رزرو اتاق جلسه نامشخص است.",
+          "quantitative": false
+        }
+      }
+    ]
+  }
+}

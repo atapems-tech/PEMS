@@ -1,0 +1,34 @@
+{
+  "kind": "data-source",
+  "key": "km-question-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ردیف‌های پرسش‌های مصاحبه",
+    "en": "Interview questions rows"
+  },
+  "description": {
+    "fa": "ردیف‌های جدول پرسش‌های مصاحبه.",
+    "en": "Grid rows of interview questions."
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "km-question",
+      "fields": [
+        "code",
+        "title",
+        "displayOrder",
+        "isActive"
+      ],
+      "search": [
+        "code",
+        "title"
+      ],
+      "sort": [
+        "-code"
+      ]
+    }
+  }
+}

@@ -1,0 +1,296 @@
+{
+  "kind": "form",
+  "key": "km-bank-item-edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ویرایش قلم بانک دانش",
+    "en": "Edit knowledge bank item"
+  },
+  "description": {
+    "fa": "فرم قلم بانک دانش.",
+    "en": "Form of knowledge bank item."
+  },
+  "payload": {
+    "id": "km-bank-item-edit",
+    "openIn": "dialog",
+    "title": {
+      "fa": "ویرایش قلم بانک دانش",
+      "en": "Edit knowledge bank item"
+    },
+    "submitLabel": {
+      "fa": "ذخیره",
+      "en": "Save"
+    },
+    "actionKey": "km-bank-item-edit",
+    "columns": 2,
+    "warnOnLeave": true,
+    "fields": [
+      {
+        "name": "title",
+        "label": {
+          "fa": "عنوان",
+          "en": "Title"
+        },
+        "kind": "text",
+        "maxLength": 200,
+        "required": true,
+        "messages": {
+          "required": {
+            "fa": "این فیلد الزامی است.",
+            "en": "This field is required."
+          }
+        }
+      },
+      {
+        "name": "titleFa",
+        "label": {
+          "fa": "عنوان (فارسی)",
+          "en": "Title (Persian)"
+        },
+        "kind": "text",
+        "maxLength": 200,
+        "required": true,
+        "messages": {
+          "required": {
+            "fa": "این فیلد الزامی است.",
+            "en": "This field is required."
+          }
+        }
+      },
+      {
+        "name": "categoryId",
+        "label": {
+          "fa": "دسته‌ی دانش",
+          "en": "Knowledge category"
+        },
+        "kind": "select",
+        "optionsFrom": "km-category-options",
+        "required": true,
+        "messages": {
+          "required": {
+            "fa": "این فیلد الزامی است.",
+            "en": "This field is required."
+          }
+        }
+      },
+      {
+        "name": "itemKind",
+        "label": {
+          "fa": "نوع",
+          "en": "Kind"
+        },
+        "kind": "select",
+        "options": [
+          {
+            "value": "Lesson",
+            "label": {
+              "fa": "درس‌آموخته",
+              "en": "Lesson"
+            }
+          },
+          {
+            "value": "Interview",
+            "label": {
+              "fa": "مصاحبه",
+              "en": "Interview"
+            }
+          },
+          {
+            "value": "VisitReport",
+            "label": {
+              "fa": "گزارش بازدید",
+              "en": "Visit report"
+            }
+          },
+          {
+            "value": "Study",
+            "label": {
+              "fa": "مطالعه",
+              "en": "Study"
+            }
+          },
+          {
+            "value": "Presentation",
+            "label": {
+              "fa": "ارائه",
+              "en": "Presentation"
+            }
+          },
+          {
+            "value": "ExternalReference",
+            "label": {
+              "fa": "مرجع بیرونی",
+              "en": "External reference"
+            }
+          }
+        ],
+        "required": true,
+        "messages": {
+          "required": {
+            "fa": "این فیلد الزامی است.",
+            "en": "This field is required."
+          }
+        }
+      },
+      {
+        "name": "unit",
+        "label": {
+          "fa": "واحد",
+          "en": "Unit"
+        },
+        "kind": "text",
+        "maxLength": 120,
+        "required": true,
+        "messages": {
+          "required": {
+            "fa": "این فیلد الزامی است.",
+            "en": "This field is required."
+          }
+        }
+      },
+      {
+        "name": "unitFa",
+        "label": {
+          "fa": "واحد (فارسی)",
+          "en": "Unit (Persian)"
+        },
+        "kind": "text",
+        "maxLength": 120,
+        "required": true,
+        "messages": {
+          "required": {
+            "fa": "این فیلد الزامی است.",
+            "en": "This field is required."
+          }
+        }
+      },
+      {
+        "name": "itemDate",
+        "label": {
+          "fa": "تاریخ",
+          "en": "Date"
+        },
+        "kind": "date"
+      },
+      {
+        "name": "itemVersion",
+        "label": {
+          "fa": "ویرایش",
+          "en": "Version"
+        },
+        "kind": "text",
+        "maxLength": 20
+      },
+      {
+        "name": "accessLevel",
+        "label": {
+          "fa": "سطح دسترسی",
+          "en": "Access level"
+        },
+        "kind": "select",
+        "options": [
+          {
+            "value": "Public",
+            "label": {
+              "fa": "عمومی",
+              "en": "Public"
+            }
+          },
+          {
+            "value": "Internal",
+            "label": {
+              "fa": "داخلی",
+              "en": "Internal"
+            }
+          },
+          {
+            "value": "Confidential",
+            "label": {
+              "fa": "محرمانه",
+              "en": "Confidential"
+            }
+          }
+        ],
+        "required": true,
+        "messages": {
+          "required": {
+            "fa": "این فیلد الزامی است.",
+            "en": "This field is required."
+          }
+        }
+      },
+      {
+        "name": "origin",
+        "label": {
+          "fa": "منشأ (کد درس‌آموخته، مصاحبه یا پیشنهاد)",
+          "en": "Origin (lesson, interview or suggestion code)"
+        },
+        "kind": "text",
+        "maxLength": 60
+      },
+      {
+        "name": "keywords",
+        "label": {
+          "fa": "کلیدواژه‌ها",
+          "en": "Keywords"
+        },
+        "kind": "text",
+        "maxLength": 300
+      },
+      {
+        "name": "nextReviewDate",
+        "label": {
+          "fa": "بازنگری بعدی",
+          "en": "Next review"
+        },
+        "kind": "date"
+      },
+      {
+        "name": "itemStatus",
+        "label": {
+          "fa": "وضعیت",
+          "en": "Status"
+        },
+        "kind": "select",
+        "options": [
+          {
+            "value": "Draft",
+            "label": {
+              "fa": "پیش‌نویس",
+              "en": "Draft"
+            }
+          },
+          {
+            "value": "Published",
+            "label": {
+              "fa": "منتشرشده",
+              "en": "Published"
+            }
+          },
+          {
+            "value": "UnderReview",
+            "label": {
+              "fa": "در بازنگری",
+              "en": "Under review"
+            }
+          },
+          {
+            "value": "Archived",
+            "label": {
+              "fa": "بایگانی‌شده",
+              "en": "Archived"
+            }
+          }
+        ],
+        "required": true,
+        "messages": {
+          "required": {
+            "fa": "این فیلد الزامی است.",
+            "en": "This field is required."
+          }
+        }
+      }
+    ]
+  }
+}

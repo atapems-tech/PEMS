@@ -1,0 +1,193 @@
+{
+  "kind": "page",
+  "key": "km-lessons",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "درس‌آموخته‌ها",
+    "en": "Lessons learned"
+  },
+  "description": {
+    "fa": "درس‌آموخته‌ها (مدیریت دانش).",
+    "en": "Lessons learned (knowledge management)."
+  },
+  "payload": {
+    "layout": "list-page",
+    "route": "km-lessons",
+    "template": "entity-list",
+    "args": {
+      "id": "km-lessons",
+      "url": "/d/km-lesson-grid",
+      "idField": "id",
+      "viewsKey": "km-lessons",
+      "columns": [
+        {
+          "key": "code",
+          "header": {
+            "fa": "کد",
+            "en": "Code"
+          },
+          "width": 150
+        },
+        {
+          "key": "subject",
+          "header": {
+            "fa": "موضوع (۵ تا ۷ کلمه)",
+            "en": "Subject (5 to 7 words)"
+          },
+          "width": 220
+        },
+        {
+          "key": "kind",
+          "header": {
+            "fa": "نوع",
+            "en": "Kind"
+          },
+          "width": 150
+        },
+        {
+          "key": "sourceKind",
+          "header": {
+            "fa": "منبع",
+            "en": "Source"
+          },
+          "width": 150
+        },
+        {
+          "key": "isGroup",
+          "header": {
+            "fa": "ثبت گروهی",
+            "en": "Group record"
+          },
+          "width": 110,
+          "type": "bool"
+        },
+        {
+          "key": "impact",
+          "header": {
+            "fa": "تأثیر",
+            "en": "Impact"
+          },
+          "width": 120,
+          "type": "number"
+        },
+        {
+          "key": "repeatability",
+          "header": {
+            "fa": "تکرارپذیری",
+            "en": "Repeatability"
+          },
+          "width": 120,
+          "type": "number"
+        },
+        {
+          "key": "rank",
+          "header": {
+            "fa": "رتبه (۰ تا ۹)",
+            "en": "Rank (0-9)"
+          },
+          "width": 120,
+          "type": "number"
+        },
+        {
+          "key": "speed",
+          "header": {
+            "fa": "سرعت پیاده‌سازی",
+            "en": "Implementation speed"
+          },
+          "width": 150
+        },
+        {
+          "key": "categoryLabel",
+          "header": {
+            "fa": "دسته‌ی دانش",
+            "en": "Knowledge category"
+          },
+          "width": 200
+        },
+        {
+          "key": "unit",
+          "header": {
+            "fa": "واحد",
+            "en": "Unit"
+          },
+          "width": 150
+        },
+        {
+          "key": "followUpOwner",
+          "header": {
+            "fa": "مسئول پیگیری (نام کاربری)",
+            "en": "Follow-up owner (user name)"
+          },
+          "width": 150
+        },
+        {
+          "key": "status",
+          "header": {
+            "fa": "وضعیت",
+            "en": "Status"
+          },
+          "width": 150
+        },
+        {
+          "key": "isActive",
+          "header": {
+            "fa": "فعال",
+            "en": "Active"
+          },
+          "width": 90,
+          "type": "bool"
+        },
+        {
+          "key": "_actions",
+          "header": {
+            "fa": "عملیات",
+            "en": "Actions"
+          },
+          "type": "actions",
+          "width": 260,
+          "sortable": false,
+          "filterable": false,
+          "actions": [
+            {
+              "key": "view",
+              "label": {
+                "fa": "باز کردن",
+                "en": "Open"
+              },
+              "url": "/p/km-lesson-view?id={id}",
+              "method": "get"
+            },
+            {
+              "key": "edit",
+              "label": {
+                "fa": "ویرایش",
+                "en": "Edit"
+              },
+              "url": "/f/km-lesson-edit/{id}",
+              "method": "get"
+            },
+            {
+              "key": "toggle",
+              "label": {
+                "fa": "فعال / غیرفعال",
+                "en": "Activate / deactivate"
+              },
+              "url": "/a/km-lesson-toggle",
+              "method": "post",
+              "confirm": {
+                "fa": "وضعیت تغییر کند؟",
+                "en": "Change the status?"
+              }
+            }
+          ]
+        }
+      ],
+      "newUrl": "/f/km-lesson-create",
+      "newLabel": {
+        "fa": "جدید",
+        "en": "New"
+      }
+    }
+  }
+}

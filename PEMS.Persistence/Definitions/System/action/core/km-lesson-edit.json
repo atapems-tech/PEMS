@@ -1,0 +1,80 @@
+{
+  "kind": "action",
+  "key": "km-lesson-edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ویرایش درس‌آموخته",
+    "en": "Edit lesson learned"
+  },
+  "description": {
+    "fa": "درس‌آموخته را ذخیره می‌کند.",
+    "en": "Saves a lesson learned."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.update",
+    "parameters": {
+      "recordType": "km-lesson",
+      "map": {
+        "subject": "subject",
+        "subjectFa": "subjectFa",
+        "experience": "experience",
+        "experienceFa": "experienceFa",
+        "lesson": "lesson",
+        "lessonFa": "lessonFa",
+        "kind": "kind",
+        "sourceKind": "sourceKind",
+        "isGroup": "isGroup",
+        "impact": "impact",
+        "repeatability": "repeatability",
+        "speed": "speed",
+        "categoryId": "categoryId",
+        "unit": "unit",
+        "unitFa": "unitFa",
+        "followUpOwner": "followUpOwner"
+      },
+      "required": [
+        "subject",
+        "subjectFa",
+        "experience",
+        "experienceFa",
+        "lesson",
+        "lessonFa",
+        "kind",
+        "sourceKind",
+        "impact",
+        "repeatability",
+        "categoryId",
+        "unit",
+        "unitFa"
+      ],
+      "unique": [
+        {
+          "fields": [
+            "code"
+          ],
+          "message": {
+            "fa": "این کد قبلاً ثبت شده است.",
+            "en": "This code already exists."
+          },
+          "ignoreEmpty": true
+        }
+      ],
+      "deny": [
+        {
+          "when": "(row.status == 'completed' or row.status == 'rejected') and not ('SystemAdmin' in user.roles) and not ('Knowledge.ProcessOwner' in user.roles)",
+          "message": {
+            "fa": "رکورد پایان‌یافته را فقط متولی فرآیند می‌تواند تغییر دهد.",
+            "en": "A finished record can be changed only by the process owner."
+          }
+        }
+      ]
+    },
+    "success": {
+      "fa": "درس‌آموخته ذخیره شد.",
+      "en": "Lesson learned saved."
+    },
+    "redirect": "/p/km-lessons"
+  }
+}

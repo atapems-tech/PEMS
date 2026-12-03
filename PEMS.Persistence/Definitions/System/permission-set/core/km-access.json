@@ -1,0 +1,266 @@
+{
+  "kind": "permission-set",
+  "key": "km-access",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "مجوزها و نقش‌های مدیریت دانش",
+    "en": "Knowledge management permissions and roles"
+  },
+  "description": {
+    "fa": "مجوزها، نقش‌ها و واگذاری‌های پیش‌فرض ماژول مدیریت دانش.",
+    "en": "Permissions, roles and default grants of the knowledge management module."
+  },
+  "payload": {
+    "module": "Knowledge",
+    "permissions": [
+      {
+        "name": "Knowledge.View",
+        "title": {
+          "fa": "مشاهده‌ی رکوردهای دانش",
+          "en": "View knowledge records"
+        }
+      },
+      {
+        "name": "Knowledge.Create",
+        "title": {
+          "fa": "ثبت دانش و درس‌آموخته",
+          "en": "Record knowledge and lessons"
+        }
+      },
+      {
+        "name": "Knowledge.Edit",
+        "title": {
+          "fa": "ویرایش رکوردهای دانش",
+          "en": "Edit knowledge records"
+        }
+      },
+      {
+        "name": "Knowledge.Review",
+        "title": {
+          "fa": "امتیازدهی خبرگان به درس‌آموخته",
+          "en": "Score lessons as an expert"
+        }
+      },
+      {
+        "name": "Knowledge.Approve",
+        "title": {
+          "fa": "تأیید رکوردهای دانش",
+          "en": "Approve knowledge records"
+        }
+      },
+      {
+        "name": "Knowledge.Publish",
+        "title": {
+          "fa": "انتشار در بانک دانش",
+          "en": "Publish to the knowledge bank"
+        }
+      },
+      {
+        "name": "Knowledge.Admin",
+        "title": {
+          "fa": "مدیریت فهرست‌ها و تنظیمات دانش",
+          "en": "Manage knowledge lists and settings"
+        }
+      },
+      {
+        "name": "Knowledge.SuggestionView",
+        "title": {
+          "fa": "مشاهده‌ی پیشنهادها",
+          "en": "View suggestions"
+        }
+      },
+      {
+        "name": "Knowledge.SuggestionCreate",
+        "title": {
+          "fa": "ثبت پیشنهاد یا انتقاد",
+          "en": "Submit a suggestion or critique"
+        }
+      },
+      {
+        "name": "Knowledge.SuggestionReview",
+        "title": {
+          "fa": "بررسی و امتیازدهی پیشنهادها",
+          "en": "Review and score suggestions"
+        }
+      },
+      {
+        "name": "Knowledge.SuggestionDecide",
+        "title": {
+          "fa": "تصمیم درباره‌ی پیشنهادها و پاداش",
+          "en": "Decide on suggestions and rewards"
+        }
+      }
+    ],
+    "roles": [
+      {
+        "name": "Knowledge.ProcessOwner",
+        "title": {
+          "fa": "متولی فرآیند مدیریت دانش",
+          "en": "Knowledge process owner"
+        }
+      },
+      {
+        "name": "Knowledge.Specialist",
+        "title": {
+          "fa": "کارشناس مدیریت دانش",
+          "en": "Knowledge management specialist"
+        }
+      },
+      {
+        "name": "Knowledge.UnitManager",
+        "title": {
+          "fa": "مدیر واحد (دانش)",
+          "en": "Unit manager (knowledge)"
+        }
+      },
+      {
+        "name": "Knowledge.Contributor",
+        "title": {
+          "fa": "مشارکت‌کننده‌ی دانش (کارمند)",
+          "en": "Knowledge contributor (employee)"
+        }
+      },
+      {
+        "name": "Knowledge.ExpertReviewer",
+        "title": {
+          "fa": "خبره‌ی ارزیاب دانش",
+          "en": "Knowledge expert reviewer"
+        }
+      },
+      {
+        "name": "Knowledge.Hr",
+        "title": {
+          "fa": "منابع انسانی (دانش و پاداش)",
+          "en": "Human resources (knowledge and rewards)"
+        }
+      },
+      {
+        "name": "Knowledge.SuggestionSecretary",
+        "title": {
+          "fa": "دبیر نظام پیشنهادها",
+          "en": "Suggestion system secretary"
+        }
+      },
+      {
+        "name": "Knowledge.SuggestionCommittee",
+        "title": {
+          "fa": "عضو کمیته‌ی پیشنهادها",
+          "en": "Suggestion committee member"
+        }
+      },
+      {
+        "name": "Knowledge.Committee",
+        "title": {
+          "fa": "کمیته‌ی آموزش، یادگیری و دانش",
+          "en": "Learning and knowledge committee"
+        }
+      }
+    ],
+    "grants": [
+      {
+        "permission": "Knowledge.View",
+        "roles": [
+          "Knowledge.ProcessOwner",
+          "Knowledge.Specialist",
+          "Knowledge.UnitManager",
+          "Knowledge.Contributor",
+          "Knowledge.ExpertReviewer",
+          "Knowledge.Hr",
+          "Knowledge.SuggestionSecretary",
+          "Knowledge.SuggestionCommittee",
+          "Knowledge.Committee",
+          "SystemAdmin"
+        ]
+      },
+      {
+        "permission": "Knowledge.Create",
+        "roles": [
+          "Knowledge.Contributor",
+          "Knowledge.Specialist",
+          "Knowledge.UnitManager",
+          "Knowledge.ProcessOwner",
+          "SystemAdmin"
+        ]
+      },
+      {
+        "permission": "Knowledge.Edit",
+        "roles": [
+          "Knowledge.Specialist",
+          "Knowledge.UnitManager",
+          "Knowledge.ProcessOwner",
+          "SystemAdmin"
+        ]
+      },
+      {
+        "permission": "Knowledge.Review",
+        "roles": [
+          "Knowledge.ExpertReviewer",
+          "Knowledge.Specialist",
+          "SystemAdmin"
+        ]
+      },
+      {
+        "permission": "Knowledge.Approve",
+        "roles": [
+          "Knowledge.UnitManager",
+          "Knowledge.ProcessOwner",
+          "SystemAdmin"
+        ]
+      },
+      {
+        "permission": "Knowledge.Publish",
+        "roles": [
+          "Knowledge.Specialist",
+          "Knowledge.ProcessOwner",
+          "SystemAdmin"
+        ]
+      },
+      {
+        "permission": "Knowledge.Admin",
+        "roles": [
+          "Knowledge.ProcessOwner",
+          "SystemAdmin"
+        ]
+      },
+      {
+        "permission": "Knowledge.SuggestionView",
+        "roles": [
+          "Knowledge.Contributor",
+          "Knowledge.SuggestionSecretary",
+          "Knowledge.SuggestionCommittee",
+          "Knowledge.ExpertReviewer",
+          "Knowledge.Hr",
+          "Knowledge.ProcessOwner",
+          "SystemAdmin"
+        ]
+      },
+      {
+        "permission": "Knowledge.SuggestionCreate",
+        "roles": [
+          "Knowledge.Contributor",
+          "Knowledge.SuggestionSecretary",
+          "SystemAdmin"
+        ]
+      },
+      {
+        "permission": "Knowledge.SuggestionReview",
+        "roles": [
+          "Knowledge.ExpertReviewer",
+          "Knowledge.SuggestionSecretary",
+          "Knowledge.SuggestionCommittee",
+          "SystemAdmin"
+        ]
+      },
+      {
+        "permission": "Knowledge.SuggestionDecide",
+        "roles": [
+          "Knowledge.SuggestionCommittee",
+          "Knowledge.SuggestionSecretary",
+          "Knowledge.Hr",
+          "SystemAdmin"
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,85 @@
+{
+  "kind": "reference-data",
+  "key": "km-sample-1-critical-items",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "نمونه‌ی اقلام دانش حیاتی",
+    "en": "Sample critical knowledge items"
+  },
+  "description": {
+    "fa": "ردیف‌های نمایشی ساختگی.",
+    "en": "Synthetic demo rows."
+  },
+  "payload": {
+    "list": "km-sample-1-critical-items",
+    "recordType": "km-critical-item",
+    "owner": "application",
+    "sample": true,
+    "rows": [
+      {
+        "key": "KN-DEMO-01",
+        "values": {
+          "code": "KN-DEMO-01",
+          "unit": "Unit A",
+          "unitFa": "واحد الف",
+          "categoryId": "DK-01",
+          "title": "Start-up sequence of the main line after a long stop",
+          "titleFa": "توالی راه‌اندازی خط اصلی پس از توقف طولانی",
+          "description": "Sample description of the knowledge: start-up sequence of the main line after a long stop.",
+          "descriptionFa": "شرح نمونه‌ی دانش: توالی راه‌اندازی خط اصلی پس از توقف طولانی.",
+          "knowledgeType": "Tacit",
+          "knowledgeTypeFa": "ضمنی",
+          "importance": 5,
+          "lossProbability": 4,
+          "lossRisk": 20,
+          "priority": 1,
+          "mapStatus": "Identified",
+          "mapStatusFa": "شناسایی‌شده"
+        }
+      },
+      {
+        "key": "KN-DEMO-02",
+        "values": {
+          "code": "KN-DEMO-02",
+          "unit": "Unit B",
+          "unitFa": "واحد ب",
+          "categoryId": "DK-02",
+          "title": "Vibration diagnosis of rotating equipment",
+          "titleFa": "عیب‌یابی ارتعاش تجهیزات دوار",
+          "description": "Sample description of the knowledge: vibration diagnosis of rotating equipment.",
+          "descriptionFa": "شرح نمونه‌ی دانش: عیب‌یابی ارتعاش تجهیزات دوار.",
+          "knowledgeType": "Tacit",
+          "knowledgeTypeFa": "ضمنی",
+          "importance": 4,
+          "lossProbability": 3,
+          "lossRisk": 12,
+          "priority": 2,
+          "mapStatus": "Documented",
+          "mapStatusFa": "مستندشده"
+        }
+      },
+      {
+        "key": "KN-DEMO-03",
+        "values": {
+          "code": "KN-DEMO-03",
+          "unit": "Unit C",
+          "unitFa": "واحد ج",
+          "categoryId": "DK-05",
+          "title": "Qualifying an alternative supplier for a spare part",
+          "titleFa": "صلاحیت‌سنجی تأمین‌کننده‌ی جایگزین برای یک قطعه",
+          "description": "Sample description of the knowledge: qualifying an alternative supplier for a spare part.",
+          "descriptionFa": "شرح نمونه‌ی دانش: صلاحیت‌سنجی تأمین‌کننده‌ی جایگزین برای یک قطعه.",
+          "knowledgeType": "Explicit",
+          "knowledgeTypeFa": "صریح",
+          "importance": 3,
+          "lossProbability": 2,
+          "lossRisk": 6,
+          "priority": 3,
+          "mapStatus": "Identified",
+          "mapStatusFa": "شناسایی‌شده"
+        }
+      }
+    ]
+  }
+}

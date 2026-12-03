@@ -1,0 +1,64 @@
+{
+  "kind": "record-type",
+  "key": "km-exit-check",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "بندهای چک‌لیست خروج",
+    "en": "Exit checklist items"
+  },
+  "description": {
+    "fa": "فهرست مقادیر ماژول مدیریت دانش: بندهای چک‌لیست خروج.",
+    "en": "Value list of the knowledge management module: exit checklist items."
+  },
+  "payload": {
+    "titleField": "title",
+    "fields": [
+      {
+        "name": "code",
+        "type": "text",
+        "title": {
+          "fa": "کد",
+          "en": "Code"
+        },
+        "maxLength": 30,
+        "required": true,
+        "unique": true
+      },
+      {
+        "name": "title",
+        "type": "text",
+        "title": {
+          "fa": "عنوان",
+          "en": "Title"
+        },
+        "maxLength": 200,
+        "required": true
+      },
+      {
+        "name": "titleFa",
+        "type": "text",
+        "title": {
+          "fa": "عنوان (فارسی)",
+          "en": "Title (Persian)"
+        },
+        "maxLength": 200,
+        "required": true
+      },
+      {
+        "name": "displayOrder",
+        "type": "number",
+        "title": {
+          "fa": "ترتیب",
+          "en": "Order"
+        }
+      }
+    ],
+    "permissions": {
+      "read": "Knowledge.View",
+      "create": "Knowledge.Admin",
+      "edit": "Knowledge.Admin",
+      "delete": "Knowledge.Admin"
+    }
+  }
+}

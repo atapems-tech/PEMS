@@ -1,0 +1,69 @@
+{
+  "kind": "record-type",
+  "key": "km-exit-item",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "بند چک‌لیست خروج",
+    "en": "Exit checklist item"
+  },
+  "description": {
+    "fa": "بند چک‌لیست خروج (مدیریت دانش، SCRUM-959).",
+    "en": "Exit checklist item (knowledge management, SCRUM-959)."
+  },
+  "payload": {
+    "titleField": "confirmedBy",
+    "fields": [
+      {
+        "name": "keyEmployeeId",
+        "type": "lookup",
+        "title": {
+          "fa": "کارمند کلیدی",
+          "en": "Key employee"
+        },
+        "required": true,
+        "target": "km-key-employee"
+      },
+      {
+        "name": "checkId",
+        "type": "lookup",
+        "title": {
+          "fa": "بند چک‌لیست",
+          "en": "Checklist item"
+        },
+        "required": true,
+        "target": "km-exit-check"
+      },
+      {
+        "name": "done",
+        "type": "bool",
+        "title": {
+          "fa": "انجام شد",
+          "en": "Done"
+        }
+      },
+      {
+        "name": "confirmedBy",
+        "type": "user",
+        "title": {
+          "fa": "تأییدکننده (نام کاربری)",
+          "en": "Confirmed by (user name)"
+        }
+      },
+      {
+        "name": "confirmedOn",
+        "type": "date",
+        "title": {
+          "fa": "تاریخ تأیید",
+          "en": "Confirmed on"
+        }
+      }
+    ],
+    "permissions": {
+      "read": "Knowledge.View",
+      "create": "Knowledge.Edit",
+      "edit": "Knowledge.Edit",
+      "delete": "Knowledge.Admin"
+    }
+  }
+}

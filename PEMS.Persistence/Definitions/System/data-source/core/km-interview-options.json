@@ -1,0 +1,22 @@
+{
+  "kind": "data-source",
+  "key": "km-interview-options",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "گزینه‌ها: km-interview",
+    "en": "Options: km-interview"
+  },
+  "description": {
+    "fa": "گزینه‌های انتخاب یک فیلد ارجاعی.",
+    "en": "Select options of a lookup field."
+  },
+  "payload": {
+    "kind": "provider",
+    "provider": "record-options",
+    "parameters": {
+      "recordType": "km-interview",
+      "label": "code"
+    }
+  }
+}

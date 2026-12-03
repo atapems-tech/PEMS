@@ -1,0 +1,103 @@
+{
+  "kind": "record-type",
+  "key": "km-round",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "دور شناسایی دانش",
+    "en": "Identification round"
+  },
+  "description": {
+    "fa": "دور شناسایی دانش (مدیریت دانش، SCRUM-958).",
+    "en": "Identification round (knowledge management, SCRUM-958)."
+  },
+  "payload": {
+    "titleField": "code",
+    "fields": [
+      {
+        "name": "code",
+        "type": "text",
+        "title": {
+          "fa": "کد",
+          "en": "Code"
+        },
+        "maxLength": 30,
+        "unique": true,
+        "numbering": "KH-{jyyyy}-{seq:3}"
+      },
+      {
+        "name": "unit",
+        "type": "text",
+        "title": {
+          "fa": "واحد",
+          "en": "Unit"
+        },
+        "maxLength": 120,
+        "required": true
+      },
+      {
+        "name": "unitFa",
+        "type": "text",
+        "title": {
+          "fa": "واحد (فارسی)",
+          "en": "Unit (Persian)"
+        },
+        "maxLength": 120,
+        "required": true
+      },
+      {
+        "name": "roundYear",
+        "type": "number",
+        "title": {
+          "fa": "سال (شمسی)",
+          "en": "Year (Jalali)"
+        },
+        "required": true,
+        "min": 1300,
+        "max": 1600
+      },
+      {
+        "name": "reviewer",
+        "type": "user",
+        "title": {
+          "fa": "بررسی‌کننده (نام کاربری)",
+          "en": "Reviewer (user name)"
+        },
+        "required": true
+      },
+      {
+        "name": "reviewDate",
+        "type": "date",
+        "title": {
+          "fa": "تاریخ بررسی",
+          "en": "Review date"
+        },
+        "required": true
+      },
+      {
+        "name": "notes",
+        "type": "text",
+        "title": {
+          "fa": "یادداشت",
+          "en": "Notes"
+        },
+        "multiline": true
+      },
+      {
+        "name": "status",
+        "type": "status",
+        "title": {
+          "fa": "وضعیت",
+          "en": "Status"
+        },
+        "workflow": "km-round-approval"
+      }
+    ],
+    "permissions": {
+      "read": "Knowledge.View",
+      "create": "Knowledge.Create",
+      "edit": "Knowledge.Edit",
+      "delete": "Knowledge.Admin"
+    }
+  }
+}

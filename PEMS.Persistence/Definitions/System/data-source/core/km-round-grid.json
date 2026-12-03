@@ -1,0 +1,37 @@
+{
+  "kind": "data-source",
+  "key": "km-round-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ردیف‌های دور شناسایی دانش",
+    "en": "Identification round rows"
+  },
+  "description": {
+    "fa": "ردیف‌های جدول دور شناسایی دانش.",
+    "en": "Grid rows of identification round."
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "km-round",
+      "fields": [
+        "code",
+        "unit",
+        "roundYear",
+        "reviewer",
+        "reviewDate",
+        "status",
+        "isActive"
+      ],
+      "search": [
+        "code",
+        "unit"
+      ],
+      "sort": [
+        "-code"
+      ]
+    }
+  }
+}

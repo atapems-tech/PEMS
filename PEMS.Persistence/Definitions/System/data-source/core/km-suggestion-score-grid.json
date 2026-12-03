@@ -1,0 +1,44 @@
+{
+  "kind": "data-source",
+  "key": "km-suggestion-score-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ردیف‌های امتیاز پیشنهاد",
+    "en": "Suggestion score rows"
+  },
+  "description": {
+    "fa": "ردیف‌های جدول امتیاز پیشنهاد.",
+    "en": "Grid rows of suggestion score."
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "km-suggestion-score",
+      "fields": [
+        "suggestionId",
+        "criterionId",
+        "score",
+        "comment",
+        "isActive"
+      ],
+      "search": [],
+      "sort": [
+        "suggestionId"
+      ],
+      "lookups": [
+        {
+          "name": "suggestionLabel",
+          "field": "suggestionId",
+          "label": "title"
+        },
+        {
+          "name": "criterionLabel",
+          "field": "criterionId",
+          "label": "title"
+        }
+      ]
+    }
+  }
+}

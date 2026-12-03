@@ -1,0 +1,22 @@
+{
+  "kind": "data-source",
+  "key": "km-critical-item-options",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "گزینه‌ها: km-critical-item",
+    "en": "Options: km-critical-item"
+  },
+  "description": {
+    "fa": "گزینه‌های انتخاب یک فیلد ارجاعی.",
+    "en": "Select options of a lookup field."
+  },
+  "payload": {
+    "kind": "provider",
+    "provider": "record-options",
+    "parameters": {
+      "recordType": "km-critical-item",
+      "label": "title"
+    }
+  }
+}

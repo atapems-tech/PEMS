@@ -1,0 +1,72 @@
+{
+  "kind": "action",
+  "key": "km-round-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ثبت دور شناسایی دانش",
+    "en": "New identification round"
+  },
+  "description": {
+    "fa": "یک دور شناسایی دانش ثبت می‌کند.",
+    "en": "Creates a identification round."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "action.steps",
+    "parameters": {
+      "steps": [
+        {
+          "handler": "record.create",
+          "as": "row",
+          "parameters": {
+            "recordType": "km-round",
+            "map": {
+              "code": "code",
+              "unit": "unit",
+              "unitFa": "unitFa",
+              "roundYear": "roundYear",
+              "reviewer": "reviewer",
+              "reviewDate": "reviewDate",
+              "notes": "notes"
+            },
+            "required": [
+              "unit",
+              "unitFa",
+              "roundYear",
+              "reviewer",
+              "reviewDate"
+            ],
+            "unique": [
+              {
+                "fields": [
+                  "code"
+                ],
+                "message": {
+                  "fa": "این کد قبلاً ثبت شده است.",
+                  "en": "This code already exists."
+                },
+                "ignoreEmpty": true
+              }
+            ]
+          }
+        },
+        {
+          "handler": "workflow.start",
+          "values": {
+            "recordId": "step:row.id"
+          },
+          "parameters": {
+            "workflow": "km-round-approval",
+            "recordType": "km-round"
+          }
+        }
+      ]
+    },
+    "success": {
+      "fa": "دور شناسایی دانش ثبت شد.",
+      "en": "Identification round saved."
+    },
+    "redirect": "/p/km-rounds"
+  }
+}

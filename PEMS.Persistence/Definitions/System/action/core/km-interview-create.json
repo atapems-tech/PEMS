@@ -1,0 +1,70 @@
+{
+  "kind": "action",
+  "key": "km-interview-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ثبت مصاحبه‌ی دانش ضمنی",
+    "en": "New tacit knowledge interview"
+  },
+  "description": {
+    "fa": "یک مصاحبه‌ی دانش ضمنی ثبت می‌کند.",
+    "en": "Creates a tacit knowledge interview."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "action.steps",
+    "parameters": {
+      "steps": [
+        {
+          "handler": "record.create",
+          "as": "row",
+          "parameters": {
+            "recordType": "km-interview",
+            "map": {
+              "code": "code",
+              "keyEmployeeId": "keyEmployeeId",
+              "criticalItemId": "criticalItemId",
+              "interviewer": "interviewer",
+              "interviewDate": "interviewDate",
+              "recordingConsent": "recordingConsent",
+              "outputs": "outputs"
+            },
+            "required": [
+              "keyEmployeeId",
+              "interviewer",
+              "interviewDate"
+            ],
+            "unique": [
+              {
+                "fields": [
+                  "code"
+                ],
+                "message": {
+                  "fa": "این کد قبلاً ثبت شده است.",
+                  "en": "This code already exists."
+                },
+                "ignoreEmpty": true
+              }
+            ]
+          }
+        },
+        {
+          "handler": "workflow.start",
+          "values": {
+            "recordId": "step:row.id"
+          },
+          "parameters": {
+            "workflow": "km-interview",
+            "recordType": "km-interview"
+          }
+        }
+      ]
+    },
+    "success": {
+      "fa": "مصاحبه‌ی دانش ضمنی ثبت شد.",
+      "en": "Tacit knowledge interview saved."
+    },
+    "redirect": "/p/km-interviews"
+  }
+}

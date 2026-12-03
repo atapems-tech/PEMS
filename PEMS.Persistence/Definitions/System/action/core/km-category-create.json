@@ -1,0 +1,49 @@
+{
+  "kind": "action",
+  "key": "km-category-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ثبت دسته‌های دانش",
+    "en": "New knowledge categories"
+  },
+  "description": {
+    "fa": "یک دسته‌های دانش ثبت می‌کند.",
+    "en": "Creates a knowledge categories."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.create",
+    "parameters": {
+      "recordType": "km-category",
+      "map": {
+        "code": "code",
+        "title": "title",
+        "titleFa": "titleFa",
+        "priority": "priority"
+      },
+      "required": [
+        "code",
+        "title",
+        "titleFa"
+      ],
+      "unique": [
+        {
+          "fields": [
+            "code"
+          ],
+          "message": {
+            "fa": "این کد قبلاً ثبت شده است.",
+            "en": "This code already exists."
+          },
+          "ignoreEmpty": true
+        }
+      ]
+    },
+    "success": {
+      "fa": "دسته‌های دانش ثبت شد.",
+      "en": "Knowledge categories saved."
+    },
+    "redirect": "/p/km-category-list"
+  }
+}

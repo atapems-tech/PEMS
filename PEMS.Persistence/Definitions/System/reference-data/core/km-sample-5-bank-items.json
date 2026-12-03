@@ -1,0 +1,40 @@
+{
+  "kind": "reference-data",
+  "key": "km-sample-5-bank-items",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "نمونه‌ی اقلام بانک دانش",
+    "en": "Sample knowledge bank items"
+  },
+  "description": {
+    "fa": "ردیف‌های نمایشی ساختگی.",
+    "en": "Synthetic demo rows."
+  },
+  "payload": {
+    "list": "km-sample-5-bank-items",
+    "recordType": "km-bank-item",
+    "owner": "application",
+    "sample": true,
+    "rows": [
+      {
+        "key": "KB-DEMO-01",
+        "values": {
+          "code": "KB-DEMO-01",
+          "title": "Planned stop spare-parts checklist (sample)",
+          "titleFa": "چک‌لیست قطعات یدکی توقف برنامه‌ریزی‌شده (نمونه)",
+          "categoryId": "DK-02",
+          "itemKind": "Lesson",
+          "itemKindFa": "درس‌آموخته",
+          "unit": "Unit A",
+          "unitFa": "واحد الف",
+          "accessLevel": "Internal",
+          "accessLevelFa": "داخلی",
+          "origin": "LL-DEMO-01",
+          "itemStatus": "Published",
+          "itemStatusFa": "منتشرشده"
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "kind": "data-source",
+  "key": "km-critical-by-unit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "دانش حیاتی به تفکیک واحد",
+    "en": "Critical knowledge by unit"
+  },
+  "description": {
+    "fa": "دانش حیاتی به تفکیک واحد (داشبورد).",
+    "en": "Critical knowledge by unit (dashboard)."
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record-aggregate",
+    "parameters": {
+      "recordType": "km-critical-item",
+      "groupBy": "unit",
+      "measures": [
+        {
+          "name": "items",
+          "fn": "count"
+        },
+        {
+          "name": "averageRisk",
+          "fn": "avg",
+          "field": "lossRisk"
+        },
+        {
+          "name": "maxRisk",
+          "fn": "max",
+          "field": "lossRisk"
+        }
+      ],
+      "where": {
+        "isActive": true
+      }
+    }
+  }
+}

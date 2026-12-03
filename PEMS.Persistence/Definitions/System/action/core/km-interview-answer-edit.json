@@ -1,0 +1,36 @@
+{
+  "kind": "action",
+  "key": "km-interview-answer-edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ویرایش پاسخ مصاحبه",
+    "en": "Edit interview answer"
+  },
+  "description": {
+    "fa": "پاسخ مصاحبه را ذخیره می‌کند.",
+    "en": "Saves a interview answer."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.update",
+    "parameters": {
+      "recordType": "km-interview-answer",
+      "map": {
+        "interviewId": "interviewId",
+        "questionId": "questionId",
+        "answer": "answer"
+      },
+      "required": [
+        "interviewId",
+        "questionId",
+        "answer"
+      ]
+    },
+    "success": {
+      "fa": "پاسخ مصاحبه ذخیره شد.",
+      "en": "Interview answer saved."
+    },
+    "redirect": "/p/km-interviews"
+  }
+}

@@ -1,0 +1,197 @@
+{
+  "kind": "record-type",
+  "key": "km-bank-item",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "قلم بانک دانش",
+    "en": "Knowledge bank item"
+  },
+  "description": {
+    "fa": "قلم بانک دانش (مدیریت دانش، SCRUM-963).",
+    "en": "Knowledge bank item (knowledge management, SCRUM-963)."
+  },
+  "payload": {
+    "titleField": "title",
+    "fields": [
+      {
+        "name": "code",
+        "type": "text",
+        "title": {
+          "fa": "کد",
+          "en": "Code"
+        },
+        "maxLength": 30,
+        "unique": true,
+        "numbering": "KB-{seq:3}"
+      },
+      {
+        "name": "title",
+        "type": "text",
+        "title": {
+          "fa": "عنوان",
+          "en": "Title"
+        },
+        "maxLength": 200,
+        "required": true
+      },
+      {
+        "name": "titleFa",
+        "type": "text",
+        "title": {
+          "fa": "عنوان (فارسی)",
+          "en": "Title (Persian)"
+        },
+        "maxLength": 200,
+        "required": true
+      },
+      {
+        "name": "categoryId",
+        "type": "lookup",
+        "title": {
+          "fa": "دسته‌ی دانش",
+          "en": "Knowledge category"
+        },
+        "required": true,
+        "target": "km-category"
+      },
+      {
+        "name": "itemKind",
+        "type": "text",
+        "title": {
+          "fa": "نوع",
+          "en": "Kind"
+        },
+        "required": true,
+        "maxLength": 40
+      },
+      {
+        "name": "itemKindFa",
+        "type": "text",
+        "maxLength": 60,
+        "title": {
+          "fa": "نوع (فارسی)",
+          "en": "Kind (Persian)"
+        },
+        "compute": "values.itemKind == 'Lesson' ? 'درس‌آموخته' : (values.itemKind == 'Interview' ? 'مصاحبه' : (values.itemKind == 'VisitReport' ? 'گزارش بازدید' : (values.itemKind == 'Study' ? 'مطالعه' : (values.itemKind == 'Presentation' ? 'ارائه' : (values.itemKind == 'ExternalReference' ? 'مرجع بیرونی' : (''))))))"
+      },
+      {
+        "name": "unit",
+        "type": "text",
+        "title": {
+          "fa": "واحد",
+          "en": "Unit"
+        },
+        "maxLength": 120,
+        "required": true
+      },
+      {
+        "name": "unitFa",
+        "type": "text",
+        "title": {
+          "fa": "واحد (فارسی)",
+          "en": "Unit (Persian)"
+        },
+        "maxLength": 120,
+        "required": true
+      },
+      {
+        "name": "itemDate",
+        "type": "date",
+        "title": {
+          "fa": "تاریخ",
+          "en": "Date"
+        }
+      },
+      {
+        "name": "itemVersion",
+        "type": "text",
+        "title": {
+          "fa": "ویرایش",
+          "en": "Version"
+        },
+        "maxLength": 20
+      },
+      {
+        "name": "accessLevel",
+        "type": "text",
+        "title": {
+          "fa": "سطح دسترسی",
+          "en": "Access level"
+        },
+        "required": true,
+        "maxLength": 40
+      },
+      {
+        "name": "accessLevelFa",
+        "type": "text",
+        "maxLength": 60,
+        "title": {
+          "fa": "سطح دسترسی (فارسی)",
+          "en": "Access level (Persian)"
+        },
+        "compute": "values.accessLevel == 'Public' ? 'عمومی' : (values.accessLevel == 'Internal' ? 'داخلی' : (values.accessLevel == 'Confidential' ? 'محرمانه' : ('')))"
+      },
+      {
+        "name": "document",
+        "type": "file",
+        "title": {
+          "fa": "سند",
+          "en": "Document"
+        }
+      },
+      {
+        "name": "origin",
+        "type": "text",
+        "title": {
+          "fa": "منشأ (کد درس‌آموخته، مصاحبه یا پیشنهاد)",
+          "en": "Origin (lesson, interview or suggestion code)"
+        },
+        "maxLength": 60
+      },
+      {
+        "name": "keywords",
+        "type": "text",
+        "title": {
+          "fa": "کلیدواژه‌ها",
+          "en": "Keywords"
+        },
+        "maxLength": 300
+      },
+      {
+        "name": "nextReviewDate",
+        "type": "date",
+        "title": {
+          "fa": "بازنگری بعدی",
+          "en": "Next review"
+        }
+      },
+      {
+        "name": "itemStatus",
+        "type": "text",
+        "title": {
+          "fa": "وضعیت",
+          "en": "Status"
+        },
+        "required": true,
+        "maxLength": 40
+      },
+      {
+        "name": "itemStatusFa",
+        "type": "text",
+        "maxLength": 60,
+        "title": {
+          "fa": "وضعیت (فارسی)",
+          "en": "Status (Persian)"
+        },
+        "compute": "values.itemStatus == 'Draft' ? 'پیش‌نویس' : (values.itemStatus == 'Published' ? 'منتشرشده' : (values.itemStatus == 'UnderReview' ? 'در بازنگری' : (values.itemStatus == 'Archived' ? 'بایگانی‌شده' : (''))))"
+      }
+    ],
+    "permissions": {
+      "read": "Knowledge.View",
+      "create": "Knowledge.Publish",
+      "edit": "Knowledge.Publish",
+      "delete": "Knowledge.Admin"
+    }
+  }
+}

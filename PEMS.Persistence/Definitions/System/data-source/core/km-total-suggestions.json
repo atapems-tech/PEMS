@@ -1,0 +1,36 @@
+{
+  "kind": "data-source",
+  "key": "km-total-suggestions",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "پیشنهادها",
+    "en": "Suggestions"
+  },
+  "description": {
+    "fa": "پیشنهادها (داشبورد).",
+    "en": "Suggestions (dashboard)."
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record-aggregate",
+    "parameters": {
+      "recordType": "km-suggestion",
+      "groupBy": "isActive",
+      "measures": [
+        {
+          "name": "value",
+          "fn": "count"
+        },
+        {
+          "name": "saving",
+          "fn": "sum",
+          "field": "adjustedSaving"
+        }
+      ],
+      "where": {
+        "isActive": true
+      }
+    }
+  }
+}

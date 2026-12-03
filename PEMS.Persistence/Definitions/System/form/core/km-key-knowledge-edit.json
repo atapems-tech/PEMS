@@ -1,0 +1,72 @@
+{
+  "kind": "form",
+  "key": "km-key-knowledge-edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ویرایش دانش در اختیار",
+    "en": "Edit knowledge held"
+  },
+  "description": {
+    "fa": "فرم دانش در اختیار.",
+    "en": "Form of knowledge held."
+  },
+  "payload": {
+    "id": "km-key-knowledge-edit",
+    "openIn": "dialog",
+    "title": {
+      "fa": "ویرایش دانش در اختیار",
+      "en": "Edit knowledge held"
+    },
+    "submitLabel": {
+      "fa": "ذخیره",
+      "en": "Save"
+    },
+    "actionKey": "km-key-knowledge-edit",
+    "columns": 2,
+    "warnOnLeave": true,
+    "fields": [
+      {
+        "name": "keyEmployeeId",
+        "label": {
+          "fa": "کارمند کلیدی",
+          "en": "Key employee"
+        },
+        "kind": "select",
+        "optionsFrom": "km-key-employee-options",
+        "required": true,
+        "messages": {
+          "required": {
+            "fa": "این فیلد الزامی است.",
+            "en": "This field is required."
+          }
+        }
+      },
+      {
+        "name": "criticalItemId",
+        "label": {
+          "fa": "دانش حیاتی",
+          "en": "Critical knowledge"
+        },
+        "kind": "select",
+        "optionsFrom": "km-critical-item-options",
+        "required": true,
+        "messages": {
+          "required": {
+            "fa": "این فیلد الزامی است.",
+            "en": "This field is required."
+          }
+        }
+      },
+      {
+        "name": "note",
+        "label": {
+          "fa": "یادداشت",
+          "en": "Note"
+        },
+        "kind": "text",
+        "maxLength": 300
+      }
+    ]
+  }
+}

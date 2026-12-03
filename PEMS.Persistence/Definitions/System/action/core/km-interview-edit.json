@@ -1,0 +1,60 @@
+{
+  "kind": "action",
+  "key": "km-interview-edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ویرایش مصاحبه‌ی دانش ضمنی",
+    "en": "Edit tacit knowledge interview"
+  },
+  "description": {
+    "fa": "مصاحبه‌ی دانش ضمنی را ذخیره می‌کند.",
+    "en": "Saves a tacit knowledge interview."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.update",
+    "parameters": {
+      "recordType": "km-interview",
+      "map": {
+        "keyEmployeeId": "keyEmployeeId",
+        "criticalItemId": "criticalItemId",
+        "interviewer": "interviewer",
+        "interviewDate": "interviewDate",
+        "recordingConsent": "recordingConsent",
+        "outputs": "outputs"
+      },
+      "required": [
+        "keyEmployeeId",
+        "interviewer",
+        "interviewDate"
+      ],
+      "unique": [
+        {
+          "fields": [
+            "code"
+          ],
+          "message": {
+            "fa": "این کد قبلاً ثبت شده است.",
+            "en": "This code already exists."
+          },
+          "ignoreEmpty": true
+        }
+      ],
+      "deny": [
+        {
+          "when": "(row.status == 'completed' or row.status == 'rejected') and not ('SystemAdmin' in user.roles) and not ('Knowledge.ProcessOwner' in user.roles)",
+          "message": {
+            "fa": "رکورد پایان‌یافته را فقط متولی فرآیند می‌تواند تغییر دهد.",
+            "en": "A finished record can be changed only by the process owner."
+          }
+        }
+      ]
+    },
+    "success": {
+      "fa": "مصاحبه‌ی دانش ضمنی ذخیره شد.",
+      "en": "Tacit knowledge interview saved."
+    },
+    "redirect": "/p/km-interviews"
+  }
+}

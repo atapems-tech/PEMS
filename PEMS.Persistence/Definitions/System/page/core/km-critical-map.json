@@ -1,0 +1,160 @@
+{
+  "kind": "page",
+  "key": "km-critical-map",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "نقشه‌ی دانش حیاتی",
+    "en": "Critical knowledge map"
+  },
+  "description": {
+    "fa": "نقشه‌ی دانش حیاتی (مدیریت دانش).",
+    "en": "Critical knowledge map (knowledge management)."
+  },
+  "payload": {
+    "layout": "list-page",
+    "route": "km-critical-map",
+    "template": "entity-list",
+    "args": {
+      "id": "km-critical-map",
+      "url": "/d/km-critical-item-grid",
+      "idField": "id",
+      "viewsKey": "km-critical-map",
+      "columns": [
+        {
+          "key": "code",
+          "header": {
+            "fa": "کد",
+            "en": "Code"
+          },
+          "width": 150
+        },
+        {
+          "key": "unit",
+          "header": {
+            "fa": "واحد",
+            "en": "Unit"
+          },
+          "width": 150
+        },
+        {
+          "key": "categoryLabel",
+          "header": {
+            "fa": "دسته‌ی دانش",
+            "en": "Knowledge category"
+          },
+          "width": 200
+        },
+        {
+          "key": "title",
+          "header": {
+            "fa": "عنوان دانش",
+            "en": "Knowledge title"
+          },
+          "width": 220
+        },
+        {
+          "key": "knowledgeType",
+          "header": {
+            "fa": "نوع دانش",
+            "en": "Knowledge type"
+          },
+          "width": 150
+        },
+        {
+          "key": "importance",
+          "header": {
+            "fa": "اهمیت (۱ تا ۵)",
+            "en": "Importance (1-5)"
+          },
+          "width": 120,
+          "type": "number"
+        },
+        {
+          "key": "lossProbability",
+          "header": {
+            "fa": "احتمال خروج (۱ تا ۵)",
+            "en": "Loss probability (1-5)"
+          },
+          "width": 120,
+          "type": "number"
+        },
+        {
+          "key": "lossRisk",
+          "header": {
+            "fa": "ریسک خروج",
+            "en": "Loss risk"
+          },
+          "width": 120,
+          "type": "number"
+        },
+        {
+          "key": "priority",
+          "header": {
+            "fa": "اولویت (۱ بالاترین)",
+            "en": "Priority (1 highest)"
+          },
+          "width": 120,
+          "type": "number"
+        },
+        {
+          "key": "mapStatus",
+          "header": {
+            "fa": "وضعیت در نقشه",
+            "en": "Map status"
+          },
+          "width": 150
+        },
+        {
+          "key": "isActive",
+          "header": {
+            "fa": "فعال",
+            "en": "Active"
+          },
+          "width": 90,
+          "type": "bool"
+        },
+        {
+          "key": "_actions",
+          "header": {
+            "fa": "عملیات",
+            "en": "Actions"
+          },
+          "type": "actions",
+          "width": 260,
+          "sortable": false,
+          "filterable": false,
+          "actions": [
+            {
+              "key": "edit",
+              "label": {
+                "fa": "ویرایش",
+                "en": "Edit"
+              },
+              "url": "/f/km-critical-item-edit/{id}",
+              "method": "get"
+            },
+            {
+              "key": "toggle",
+              "label": {
+                "fa": "فعال / غیرفعال",
+                "en": "Activate / deactivate"
+              },
+              "url": "/a/km-critical-item-toggle",
+              "method": "post",
+              "confirm": {
+                "fa": "وضعیت تغییر کند؟",
+                "en": "Change the status?"
+              }
+            }
+          ]
+        }
+      ],
+      "newUrl": "/f/km-critical-item-create",
+      "newLabel": {
+        "fa": "جدید",
+        "en": "New"
+      }
+    }
+  }
+}

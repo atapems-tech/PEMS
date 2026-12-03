@@ -1,0 +1,36 @@
+{
+  "kind": "data-source",
+  "key": "km-lesson-score-totals",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "میانگین امتیاز خبرگان هر درس‌آموخته",
+    "en": "Average expert score per lesson"
+  },
+  "description": {
+    "fa": "میانگین و تعداد امتیاز خبرگان به تفکیک درس‌آموخته.",
+    "en": "Average and count of expert scores grouped by lesson."
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record-aggregate",
+    "parameters": {
+      "recordType": "km-lesson-score",
+      "groupBy": "lessonId",
+      "measures": [
+        {
+          "name": "averageScore",
+          "fn": "avg",
+          "field": "score"
+        },
+        {
+          "name": "scores",
+          "fn": "count"
+        }
+      ],
+      "where": {
+        "isActive": true
+      }
+    }
+  }
+}

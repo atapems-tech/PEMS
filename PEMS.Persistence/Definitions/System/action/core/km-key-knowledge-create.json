@@ -1,0 +1,35 @@
+{
+  "kind": "action",
+  "key": "km-key-knowledge-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ثبت دانش در اختیار",
+    "en": "New knowledge held"
+  },
+  "description": {
+    "fa": "یک دانش در اختیار ثبت می‌کند.",
+    "en": "Creates a knowledge held."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.create",
+    "parameters": {
+      "recordType": "km-key-knowledge",
+      "map": {
+        "keyEmployeeId": "keyEmployeeId",
+        "criticalItemId": "criticalItemId",
+        "note": "note"
+      },
+      "required": [
+        "keyEmployeeId",
+        "criticalItemId"
+      ]
+    },
+    "success": {
+      "fa": "دانش در اختیار ثبت شد.",
+      "en": "Knowledge held saved."
+    },
+    "redirect": "/p/km-key-employees"
+  }
+}

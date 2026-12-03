@@ -1,0 +1,50 @@
+{
+  "kind": "help-article",
+  "key": "km-ref-01",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "شناسایی دانش حیاتی و نقشه‌ی دانش (دستورالعمل مرجع)",
+    "en": "Critical knowledge identification and knowledge map (reference instruction)"
+  },
+  "description": {
+    "fa": "شناسایی سالانه و رویدادمحور دانش حیاتی هر واحد، امتیازدهی با اهمیت و احتمال خروج، تعیین کارکنان کلیدی و برنامه‌ی سالانه‌ی مستندسازی.",
+    "en": "Yearly and event-driven identification of critical knowledge per unit, scored by importance and loss probability, with key employees and a yearly documentation plan."
+  },
+  "payload": {
+    "code": "REF-KM-01",
+    "category": "process-references",
+    "categoryTitle": {
+      "fa": "مراجع فرآیندها",
+      "en": "Process references"
+    },
+    "categoryIcon": "bi-journal-text",
+    "type": "Workflow",
+    "helpKey": "process.knowledge-management.critical-knowledge",
+    "order": 2,
+    "roles": [
+      "Knowledge.Specialist",
+      "Knowledge.UnitManager",
+      "Knowledge.ProcessOwner"
+    ],
+    "title": {
+      "fa": "شناسایی دانش حیاتی و نقشه‌ی دانش (دستورالعمل مرجع)",
+      "en": "Critical knowledge identification and knowledge map (reference instruction)"
+    },
+    "summary": {
+      "fa": "شناسایی سالانه و رویدادمحور دانش حیاتی هر واحد، امتیازدهی با اهمیت و احتمال خروج، تعیین کارکنان کلیدی و برنامه‌ی سالانه‌ی مستندسازی.",
+      "en": "Yearly and event-driven identification of critical knowledge per unit, scored by importance and loss probability, with key employees and a yearly documentation plan."
+    },
+    "body": {
+      "fa": "<h3>چرخه و رویدادهای محرک</h3><p>شناسایی سالی یک‌بار در آغاز سال انجام می‌شود و نیز وقتی کارمند دارای دانش حیاتی بازنشستگی یا خروج را اعلام کند، پروژه یا تعمیرات اساسی بزرگی آغاز شود، محصول یا واحد جدیدی راه بیفتد، رخداد مهمی رخ دهد، یا کمیته‌ی دانش بخواهد.</p><h3>منابع</h3><ul><li>مصاحبه با مدیران و سرپرستان واحدها.</li><li>شرح و نقشه‌ی فرآیندها.</li><li>ریسک‌های عملیاتی، فنی و تأمین که به دانش یک نفر وابسته‌اند.</li><li>سوابق خرابی، تعمیرات اساسی و رخدادها.</li><li>نتایج ممیزی و بازنگری مدیریت.</li><li>پیش‌بینی بازنشستگی و جابه‌جایی از منابع انسانی.</li><li>درس‌آموخته‌ها و پیشنهادهای مرتبط.</li><li>اهداف و راهبردهای واحدها.</li></ul><h3>دسته‌های دانش</h3><p>هر قلم در یک دسته ثبت می‌شود؛ واحد مالک دسته مالک محتواست. دسته‌ها و اولویت آن‌ها داده‌ی مرجعی است که سازمان نگه می‌دارد (فهرست نمونه را ببینید).</p><h3>اهمیت و ریسک خروج</h3><table><tr><th>پارامتر</th><th>۱</th><th>۳</th><th>۵</th></tr><tr><td>اهمیت</td><td>اثر محدود؛ جایگزینی ساده</td><td>اثر قابل‌توجه بر کیفیت یا زمان؛ جایگزینی چندماهه</td><td>توقف یا خطر جدی برای عملیات، ایمنی یا تأمین؛ جایگزینی بسیار دشوار</td></tr><tr><td>احتمال خروج</td><td>مستند است یا چند نفر دارند؛ خروج پیش‌بینی نمی‌شود</td><td>نزد دو یا سه نفر؛ ممکن است یکی تا چند سال دیگر برود</td><td>نزد یک نفر؛ خروج یا بازنشستگی تا دو سال آینده</td></tr></table><p>ریسک خروج = اهمیت × احتمال (۱ تا ۲۵) و سامانه آن را محاسبه می‌کند. اولویت از دو آستانه‌ی پارامتری (پیش‌فرض ۱۵ و ۸) به دست می‌آید: اولویت ۱ (۱۵ تا ۲۵) ظرف شش ماه مستند و منتقل می‌شود، اولویت ۲ (۸ تا ۱۴) ظرف دوازده ماه، اولویت ۳ (کمتر از ۸) در جریان عادی ثبت درس‌آموخته.</p><h3>کارکنان کلیدی</h3><p>هر قلم اولویت ۱ یا ۲ به یک یا چند کارمند کلیدی مرتبط می‌شود. منابع انسانی سال تقریبی خروج را اعلام می‌کند و اولویت انتقال از زمان باقی‌مانده محاسبه می‌شود (کمتر از دو سال: ۱؛ دو تا چهار سال: ۲؛ بیشتر: ۳). گزارش‌ها فقط کد و عنوان شغلی را نشان می‌دهند و اطلاعات شخصی نزد منابع انسانی می‌ماند. این اطلاعات فقط برای برنامه‌ریزی انتقال و جانشین‌پروری است و هرگز در ارزیابی عملکرد یا تصمیم استخدامی به‌کار نمی‌رود.</p><h3>برنامه‌ی سالانه‌ی مستندسازی</h3><p>کارشناس بر پایه‌ی اولویت‌ها برنامه را تهیه می‌کند: مصاحبه‌ی دانش ضمنی و برنامه‌ی انتقال برای کارکنان کلیدی اولویت ۱ و ۲، ثبت درس‌آموخته برای دانش صریح، و موضوع جلسات اشتراک. متولی فرآیند آن را تأیید و کمیته بررسی می‌کند.</p><h3>کیفیت داده</h3><p>هر ردیف نقشه کد (دسته، واحد، شماره)، واحد و دسته‌ی معتبر، اهمیت و احتمال بین ۱ تا ۵ و شرح کامل دارد؛ سامانه پیش از ذخیره این‌ها را بررسی می‌کند.</p><h3>سوابق</h3><p>دسته‌های دانش؛ اقلام دانش حیاتی؛ دوره‌های سالانه‌ی شناسایی واحدها؛ کارکنان کلیدی.</p>",
+      "en": "<h3>Cycle and triggers</h3><p>Identification runs once a year at the start of the year, and also when an employee holding critical knowledge announces retirement or leaving, a major project or overhaul starts, a new product or unit starts, a significant incident happens, or the knowledge committee asks.</p><h3>Sources</h3><ul><li>Interviews with unit managers and supervisors.</li><li>Process descriptions and maps.</li><li>Operational, technical and supply risks that depend on one person's knowledge.</li><li>Failure, overhaul and incident records.</li><li>Audit and management review results.</li><li>HR retirement and turnover forecast.</li><li>Recorded lessons and related suggestions.</li><li>Unit objectives and strategies.</li></ul><h3>Knowledge categories</h3><p>Each item belongs to one category; the unit that owns the category owns the content. Categories and their priority are reference data the organisation maintains (see the sample list).</p><h3>Importance and loss risk</h3><table><tr><th>Parameter</th><th>1</th><th>3</th><th>5</th></tr><tr><td>Importance</td><td>Limited effect; easy to replace</td><td>Noticeable effect on quality or time; months to replace</td><td>Stop or serious danger to operation, safety or supply; very hard to replace</td></tr><tr><td>Loss probability</td><td>Documented or held by several people; no exit expected</td><td>Held by two or three people; one may leave in a few years</td><td>Held by one person; exit or retirement within two years</td></tr></table><p>Loss risk = importance x probability (1 to 25), computed by the system. Priority comes from two thresholds kept as parameters (defaults 15 and 8): priority 1 (15 to 25) is documented and transferred within six months, priority 2 (8 to 14) within twelve months, priority 3 (below 8) through normal lesson recording.</p><h3>Key employees</h3><p>Each priority 1 or 2 item is linked to one or more key employees. HR gives the expected exit year; transfer priority is computed from the remaining time (under two years: 1; two to four years: 2; more: 3). Reports show a code and job title only; personal details stay with HR. This information is used only for transfer planning and succession, never for performance appraisal or hiring decisions.</p><h3>Yearly documentation plan</h3><p>From the priorities the specialist drafts the plan: tacit interviews and transfer plans for priority 1 and 2 key employees, lesson records for explicit knowledge, and topics for sharing sessions. The process owner approves it and the committee reviews it.</p><h3>Data quality</h3><p>Each map row has a code (category, unit, sequence), a valid unit and category, importance and probability between 1 and 5, and a complete description; the system validates these before saving.</p><h3>Records</h3><p>Knowledge categories; critical knowledge items; yearly unit identification rounds; key employees.</p>"
+    },
+    "keywords": {
+      "fa": "دانش حیاتی، نقشه‌ی دانش، ریسک خروج، کارمند کلیدی، دسته‌ی دانش",
+      "en": "critical knowledge, knowledge map, loss risk, key employee, knowledge category"
+    },
+    "related": [
+      "REF-KM-00"
+    ]
+  }
+}

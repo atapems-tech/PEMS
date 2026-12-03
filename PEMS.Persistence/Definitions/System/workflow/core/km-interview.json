@@ -1,0 +1,76 @@
+{
+  "kind": "workflow",
+  "key": "km-interview",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "مصاحبه‌ی دانش ضمنی",
+    "en": "Tacit knowledge interview"
+  },
+  "description": {
+    "fa": "پیش‌نویس ظرف ۱۰ روز کاری آماده و توسط مدیر کارمند کلیدی تأیید می‌شود.",
+    "en": "The draft is ready within 10 working days and is approved by the key employee's manager."
+  },
+  "payload": {
+    "module": "Knowledge",
+    "context": "TacitInterview",
+    "name": "Tacit knowledge interview",
+    "description": "The draft is ready within 10 working days and is approved by the key employee's manager.",
+    "stages": [
+      {
+        "key": "held",
+        "name": "Interview held",
+        "nameFa": "مصاحبه انجام شد",
+        "order": 1,
+        "stageType": "Sequential",
+        "responsibleRole": "Knowledge.Specialist",
+        "approvalStrategy": "AnyApproval",
+        "isMandatory": true
+      },
+      {
+        "key": "draft-approval",
+        "name": "Draft approval",
+        "nameFa": "تأیید پیش‌نویس",
+        "order": 2,
+        "stageType": "Sequential",
+        "responsibleRole": "Knowledge.UnitManager",
+        "approvalStrategy": "AnyApproval",
+        "isMandatory": true,
+        "timeoutHours": 240,
+        "escalationRole": "Knowledge.ProcessOwner"
+      }
+    ],
+    "transitions": [
+      {
+        "from": null,
+        "to": "held",
+        "action": "Start",
+        "priority": 0
+      },
+      {
+        "from": "held",
+        "to": "draft-approval",
+        "action": "Approve",
+        "priority": 0,
+        "label": "Draft ready",
+        "labelFa": "پیش‌نویس آماده است"
+      },
+      {
+        "from": "draft-approval",
+        "to": null,
+        "action": "Approve",
+        "priority": 0,
+        "label": "Approve the draft",
+        "labelFa": "تأیید پیش‌نویس"
+      },
+      {
+        "from": "draft-approval",
+        "to": "held",
+        "action": "Return",
+        "priority": 0,
+        "label": "Return for changes",
+        "labelFa": "بازگشت برای اصلاح"
+      }
+    ]
+  }
+}

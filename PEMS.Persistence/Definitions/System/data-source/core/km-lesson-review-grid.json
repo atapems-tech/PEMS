@@ -1,0 +1,50 @@
+{
+  "kind": "data-source",
+  "key": "km-lesson-review-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "درس‌آموخته‌های منتظر ارزیابی خبرگان",
+    "en": "Lessons waiting for expert review"
+  },
+  "description": {
+    "fa": "درس‌آموخته‌های مرحله‌ی ارزیابی خبرگان، بدون نام ثبت‌کننده (ارزیابی بی‌نام).",
+    "en": "Lessons at the expert review stage, without the author (anonymous review)."
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "km-lesson",
+      "fields": [
+        "code",
+        "subject",
+        "subjectFa",
+        "kind",
+        "kindFa",
+        "sourceKind",
+        "sourceKindFa",
+        "rank",
+        "categoryId",
+        "status"
+      ],
+      "search": [
+        "code",
+        "subject"
+      ],
+      "sort": [
+        "code"
+      ],
+      "where": {
+        "status": "expert-review"
+      },
+      "lookups": [
+        {
+          "name": "categoryLabel",
+          "field": "categoryId",
+          "label": "title"
+        }
+      ]
+    }
+  }
+}

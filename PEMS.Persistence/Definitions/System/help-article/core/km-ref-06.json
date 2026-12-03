@@ -1,0 +1,50 @@
+{
+  "kind": "help-article",
+  "key": "km-ref-06",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "هماهنگی نظام‌های تشویق و تقدیر (گایدلاین مرجع)",
+    "en": "Coordination of reward and recognition schemes (reference guideline)"
+  },
+  "description": {
+    "fa": "هشت اصل، فهرست نظام‌های موازی، بررسی هماهنگی پیش از ابلاغ و چک‌لیست، تا یک دستاورد دو بار پاداش نگیرد و گزارش‌دهی مصون بماند.",
+    "en": "Eight principles, a register of parallel schemes, a pre-release coordination check and a checklist, so that one achievement is not rewarded twice and reporting stays safe."
+  },
+  "payload": {
+    "code": "REF-KM-06",
+    "category": "process-references",
+    "categoryTitle": {
+      "fa": "مراجع فرآیندها",
+      "en": "Process references"
+    },
+    "categoryIcon": "bi-journal-text",
+    "type": "Workflow",
+    "helpKey": "process.knowledge-management.reward-coordination",
+    "order": 7,
+    "roles": [
+      "Knowledge.Specialist",
+      "Knowledge.ProcessOwner",
+      "Knowledge.Hr"
+    ],
+    "title": {
+      "fa": "هماهنگی نظام‌های تشویق و تقدیر (گایدلاین مرجع)",
+      "en": "Coordination of reward and recognition schemes (reference guideline)"
+    },
+    "summary": {
+      "fa": "هشت اصل، فهرست نظام‌های موازی، بررسی هماهنگی پیش از ابلاغ و چک‌لیست، تا یک دستاورد دو بار پاداش نگیرد و گزارش‌دهی مصون بماند.",
+      "en": "Eight principles, a register of parallel schemes, a pre-release coordination check and a checklist, so that one achievement is not rewarded twice and reporting stays safe."
+    },
+    "body": {
+      "fa": "<h3>اصول</h3><ol><li><b>یک دستاورد، یک پاداش مالی</b>: نظام‌های دیگر فقط تقدیر غیرمالی می‌دهند.</li><li><b>ماهیت، نظام را تعیین می‌کند</b>: ایده‌ی بهبود - نظام پیشنهادها؛ رفتار ایمن - نظام ایمنی؛ عملکرد شغلی - ارزیابی عملکرد؛ ثبت دانش - تقدیر دانشی.</li><li><b>مقیاس قابل‌مقایسه</b>: بازه‌ی امتیاز و دوره‌ی بررسی هم‌خوان است یا دلیل تفاوت نوشته شده.</li><li><b>تبدیل مالی یکپارچه</b>: فقط منابع انسانی ضریب و سطوح تصویب را تعیین می‌کند؛ هیچ نظامی ضریب جدا نمی‌سازد.</li><li><b>گزارش‌دهی مصون</b>: ارائه‌ی پیشنهاد، انتقاد، رخداد یا شبه‌حادثه هرگز مبنای تنبیه نیست؛ تنبیه فقط برای تخلف عمدی یا تکراری و پس از رسیدگی.</li><li><b>شفافیت</b>: معیار، مرجع تصمیم، مهلت پاسخ و حق اعتراض نوشته و ابلاغ شده است.</li><li><b>ثبت و گزارش</b>: شمار تشویق و تنبیه هر نظام به‌صورت پارامتر ثبت و گزارش می‌شود.</li><li><b>بازنگری سالانه</b>ی هر نظام و این هماهنگی.</li></ol><h3>فهرست نظام‌های موازی</h3><p>سازمان فهرست نظام‌های خود را (نظام پیشنهادها، تشویق و تنبیه ایمنی، پاداش پژوهشگران و دانش‌کاران، ارزیابی عملکرد و کدهای رفتاری، تقدیر دانشی، تقدیر پروژه‌های بهبود، تشویق‌های دیگر، مقررات انضباطی) با متولی، موضوع و مرز نگه می‌دارد.</p><h3>بررسی پیش از ابلاغ</h3><table><tr><th>گام</th><th>فعالیت</th><th>مهلت</th></tr><tr><td>۱</td><td>متولی نظام قاعده‌ی تازه یا اصلاح‌شده و دلیل آن را می‌فرستد</td><td>پیش از ابلاغ</td></tr><tr><td>۲</td><td>کارشناس آن را با اصول، فهرست و چک‌لیست بررسی می‌کند</td><td>۱۰ روز کاری</td></tr><tr><td>۳</td><td>نتیجه: هماهنگ، هماهنگ با اصلاح (فهرست اصلاح‌ها)، یا متعارض</td><td>همان</td></tr><tr><td>۴</td><td>مورد متعارض به متولی فرآیند و سپس مدیریت ارشد برای تصمیم می‌رود</td><td>۱۴ روز</td></tr><tr><td>۵</td><td>نتیجه ثبت و فهرست به‌روز می‌شود</td><td>۳ روز کاری</td></tr></table><h3>چک‌لیست</h3><ol><li>آیا همان دستاورد جای دیگری پاداش مالی می‌گیرد؟ (خیر، یا نظام اصلی نام برده شده)</li><li>آیا مرز با نظام‌های دیگر نوشته شده؟ (بله)</li><li>آیا مقیاس امتیاز هم‌خوان است یا تفاوت توضیح داده شده؟ (بله)</li><li>آیا تبدیل مالی فقط از ضوابط منابع انسانی است؟ (بله)</li><li>آیا گزارش‌دهنده از تنبیه مصون است؟ (بله)</li><li>آیا تنبیه فقط پس از رسیدگی و با حق اعتراض ممکن است؟ (بله)</li><li>آیا مرجع تصمیم، مهلت پاسخ و ابلاغ معلوم است؟ (بله)</li><li>آیا شمار تشویق و تنبیه ثبت می‌شود؟ (بله)</li></ol><h3>سوابق</h3><p>فهرست نظام‌ها؛ بررسی‌های هماهنگی با نتیجه و تصمیم.</p>",
+      "en": "<h3>Principles</h3><ol><li><b>One achievement, one financial reward</b>: other schemes give only non-financial recognition.</li><li><b>Nature decides the scheme</b>: improvement idea - suggestion system; safety behaviour - HSE scheme; job performance - appraisal; knowledge recording - knowledge recognition.</li><li><b>Comparable scales</b>: score ranges and review periods match, or the difference is explained.</li><li><b>One money conversion</b>: only HR sets factors and approval levels; no scheme invents its own.</li><li><b>Safe reporting</b>: submitting a suggestion, critique, incident or near miss is never a ground for penalty; penalty only for intentional or repeated violation, after due process.</li><li><b>Transparency</b>: criteria, decision body, response time and right of appeal are written and communicated.</li><li><b>Record and report</b>: the number of rewards and penalties of each scheme is recorded as a parameter and reported.</li><li><b>Yearly review</b> of every scheme and of this coordination.</li></ol><h3>Register of parallel schemes</h3><p>The organisation keeps a list of its schemes (suggestion system, HSE rewards and penalties, research and knowledge-worker rewards, performance appraisal and conduct codes, knowledge recognition, improvement project recognition, other incentives, disciplinary rules) with owner, scope and boundary.</p><h3>Pre-release check</h3><table><tr><th>Step</th><th>Activity</th><th>Time</th></tr><tr><td>1</td><td>The scheme owner sends the new or changed rule and the reason</td><td>Before release</td></tr><tr><td>2</td><td>The specialist checks it against the principles, the register and the checklist</td><td>10 working days</td></tr><tr><td>3</td><td>Result: Consistent, Consistent with changes (list of changes), or Conflicting</td><td>Same</td></tr><tr><td>4</td><td>A conflict goes to the process owner and then to top management for decision</td><td>14 days</td></tr><tr><td>5</td><td>The result is recorded and the register updated</td><td>3 working days</td></tr></table><h3>Checklist</h3><ol><li>Is the same achievement rewarded financially elsewhere? (No, or the main scheme is named.)</li><li>Is the boundary with the other schemes written? (Yes)</li><li>Is the score scale consistent or the difference explained? (Yes)</li><li>Does money conversion use HR's rules only? (Yes)</li><li>Is the reporter protected from penalty? (Yes)</li><li>Is penalty possible only after due process with appeal? (Yes)</li><li>Are decision body, response time and communication known? (Yes)</li><li>Is the count of rewards and penalties recorded? (Yes)</li></ol><h3>Records</h3><p>Scheme register; coordination checks with result and decision.</p>"
+    },
+    "keywords": {
+      "fa": "پاداش، تقدیر، تنبیه، هماهنگی، نظام پیشنهادها، گزارش‌دهی مصون",
+      "en": "reward, recognition, penalty, coordination, suggestion system, safe reporting"
+    },
+    "related": [
+      "REF-KM-00"
+    ]
+  }
+}

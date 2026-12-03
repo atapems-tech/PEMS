@@ -1,0 +1,40 @@
+{
+  "kind": "data-source",
+  "key": "km-my-suggestions-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "پیشنهادهای من",
+    "en": "My suggestions"
+  },
+  "description": {
+    "fa": "پیشنهادهایی که کاربر واردشده ثبت کرده است.",
+    "en": "Suggestions the signed-in user submitted."
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "km-suggestion",
+      "fields": [
+        "code",
+        "kind",
+        "kindFa",
+        "title",
+        "titleFa",
+        "status",
+        "createdAtUtc"
+      ],
+      "search": [
+        "code",
+        "title"
+      ],
+      "sort": [
+        "-code"
+      ],
+      "where": {
+        "createdBy": "$user"
+      }
+    }
+  }
+}

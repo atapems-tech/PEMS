@@ -1,0 +1,325 @@
+{
+  "kind": "page",
+  "key": "km-dashboard",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "داشبورد مدیریت دانش",
+    "en": "Knowledge management dashboard"
+  },
+  "description": {
+    "fa": "شمارش‌ها، ریسک و صرفه‌ی فرآیند مدیریت دانش.",
+    "en": "Counts, risk and saving of the knowledge management process."
+  },
+  "payload": {
+    "layout": "dashboard-page",
+    "route": "km-dashboard",
+    "regions": {
+      "kpis": [
+        {
+          "id": "critical",
+          "component": "kpi-tile",
+          "options": {
+            "label": {
+              "fa": "اقلام دانش حیاتی",
+              "en": "Critical knowledge items"
+            },
+            "icon": "bi-diagram-3"
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/km-total-critical",
+              "first": true,
+              "map": {
+                "value": "value"
+              }
+            }
+          }
+        },
+        {
+          "id": "lessons",
+          "component": "kpi-tile",
+          "options": {
+            "label": {
+              "fa": "درس‌آموخته‌ها",
+              "en": "Lessons learned"
+            },
+            "icon": "bi-journal-check"
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/km-total-lessons",
+              "first": true,
+              "map": {
+                "value": "value"
+              }
+            }
+          }
+        },
+        {
+          "id": "bank",
+          "component": "kpi-tile",
+          "options": {
+            "label": {
+              "fa": "اقلام بانک دانش",
+              "en": "Knowledge bank items"
+            },
+            "icon": "bi-archive"
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/km-total-bank",
+              "first": true,
+              "map": {
+                "value": "value"
+              }
+            }
+          }
+        },
+        {
+          "id": "suggestions",
+          "component": "kpi-tile",
+          "options": {
+            "label": {
+              "fa": "پیشنهادها",
+              "en": "Suggestions"
+            },
+            "icon": "bi-lightbulb"
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/km-total-suggestions",
+              "first": true,
+              "map": {
+                "value": "value"
+              }
+            }
+          }
+        },
+        {
+          "id": "saving",
+          "component": "kpi-tile",
+          "options": {
+            "label": {
+              "fa": "صرفه‌ی سالانه‌ی تعدیل‌شده",
+              "en": "Adjusted yearly saving"
+            },
+            "icon": "bi-graph-up-arrow"
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/km-total-suggestions",
+              "first": true,
+              "map": {
+                "value": "saving"
+              }
+            }
+          }
+        }
+      ],
+      "main": [
+        {
+          "id": "by-unit",
+          "component": "def:related-table",
+          "options": {
+            "id": "by-unit",
+            "title": {
+              "fa": "دانش حیاتی به تفکیک واحد",
+              "en": "Critical knowledge by unit"
+            },
+            "url": "/d/km-critical-by-unit",
+            "idField": "unit",
+            "columns": [
+              {
+                "key": "unit",
+                "header": {
+                  "fa": "واحد",
+                  "en": "Unit"
+                },
+                "width": 160
+              },
+              {
+                "key": "items",
+                "header": {
+                  "fa": "تعداد",
+                  "en": "Items"
+                },
+                "width": 90,
+                "type": "number"
+              },
+              {
+                "key": "averageRisk",
+                "header": {
+                  "fa": "میانگین ریسک",
+                  "en": "Average risk"
+                },
+                "width": 110,
+                "type": "number"
+              },
+              {
+                "key": "maxRisk",
+                "header": {
+                  "fa": "بیشترین ریسک",
+                  "en": "Highest risk"
+                },
+                "width": 110,
+                "type": "number"
+              }
+            ]
+          }
+        },
+        {
+          "id": "by-priority",
+          "component": "def:related-table",
+          "options": {
+            "id": "by-priority",
+            "title": {
+              "fa": "دانش حیاتی به تفکیک اولویت",
+              "en": "Critical knowledge by priority"
+            },
+            "url": "/d/km-critical-by-priority",
+            "idField": "priority",
+            "columns": [
+              {
+                "key": "priority",
+                "header": {
+                  "fa": "اولویت",
+                  "en": "Priority"
+                },
+                "width": 110,
+                "type": "number"
+              },
+              {
+                "key": "items",
+                "header": {
+                  "fa": "تعداد",
+                  "en": "Items"
+                },
+                "width": 90,
+                "type": "number"
+              }
+            ]
+          }
+        }
+      ],
+      "middle": [
+        {
+          "id": "lessons-status",
+          "component": "def:related-table",
+          "options": {
+            "id": "lessons-status",
+            "title": {
+              "fa": "درس‌آموخته‌ها به تفکیک وضعیت",
+              "en": "Lessons by status"
+            },
+            "url": "/d/km-lessons-by-status",
+            "idField": "status",
+            "columns": [
+              {
+                "key": "status",
+                "header": {
+                  "fa": "وضعیت",
+                  "en": "Status"
+                },
+                "width": 160
+              },
+              {
+                "key": "lessons",
+                "header": {
+                  "fa": "تعداد",
+                  "en": "Lessons"
+                },
+                "width": 90,
+                "type": "number"
+              },
+              {
+                "key": "averageRank",
+                "header": {
+                  "fa": "میانگین رتبه",
+                  "en": "Average rank"
+                },
+                "width": 110,
+                "type": "number"
+              }
+            ]
+          }
+        },
+        {
+          "id": "transfer-status",
+          "component": "def:related-table",
+          "options": {
+            "id": "transfer-status",
+            "title": {
+              "fa": "انتقال دانش",
+              "en": "Knowledge transfer"
+            },
+            "url": "/d/km-transfer-by-status",
+            "idField": "transferStatus",
+            "columns": [
+              {
+                "key": "transferStatus",
+                "header": {
+                  "fa": "وضعیت انتقال",
+                  "en": "Transfer status"
+                },
+                "width": 160
+              },
+              {
+                "key": "employees",
+                "header": {
+                  "fa": "کارکنان کلیدی",
+                  "en": "Key employees"
+                },
+                "width": 110,
+                "type": "number"
+              }
+            ]
+          }
+        }
+      ],
+      "side": [
+        {
+          "id": "suggestions-status",
+          "component": "def:related-table",
+          "options": {
+            "id": "suggestions-status",
+            "title": {
+              "fa": "پیشنهادها به تفکیک وضعیت",
+              "en": "Suggestions by status"
+            },
+            "url": "/d/km-suggestions-by-status",
+            "idField": "status",
+            "columns": [
+              {
+                "key": "status",
+                "header": {
+                  "fa": "وضعیت",
+                  "en": "Status"
+                },
+                "width": 160
+              },
+              {
+                "key": "suggestions",
+                "header": {
+                  "fa": "تعداد",
+                  "en": "Suggestions"
+                },
+                "width": 90,
+                "type": "number"
+              },
+              {
+                "key": "adjustedSaving",
+                "header": {
+                  "fa": "صرفه‌ی تعدیل‌شده",
+                  "en": "Adjusted saving"
+                },
+                "width": 130,
+                "type": "number"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

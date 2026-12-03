@@ -1,0 +1,31 @@
+{
+  "kind": "data-source",
+  "key": "km-total-critical",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "اقلام دانش حیاتی",
+    "en": "Critical knowledge items"
+  },
+  "description": {
+    "fa": "اقلام دانش حیاتی (داشبورد).",
+    "en": "Critical knowledge items (dashboard)."
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record-aggregate",
+    "parameters": {
+      "recordType": "km-critical-item",
+      "groupBy": "isActive",
+      "measures": [
+        {
+          "name": "value",
+          "fn": "count"
+        }
+      ],
+      "where": {
+        "isActive": true
+      }
+    }
+  }
+}

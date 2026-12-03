@@ -1,0 +1,56 @@
+{
+  "kind": "record-type",
+  "key": "km-rejection-reason",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "دلایل رد پیشنهاد",
+    "en": "Suggestion rejection reasons"
+  },
+  "description": {
+    "fa": "فهرست مقادیر ماژول مدیریت دانش: دلایل رد پیشنهاد.",
+    "en": "Value list of the knowledge management module: suggestion rejection reasons."
+  },
+  "payload": {
+    "titleField": "title",
+    "fields": [
+      {
+        "name": "code",
+        "type": "text",
+        "title": {
+          "fa": "کد",
+          "en": "Code"
+        },
+        "maxLength": 30,
+        "required": true,
+        "unique": true
+      },
+      {
+        "name": "title",
+        "type": "text",
+        "title": {
+          "fa": "عنوان",
+          "en": "Title"
+        },
+        "maxLength": 200,
+        "required": true
+      },
+      {
+        "name": "titleFa",
+        "type": "text",
+        "title": {
+          "fa": "عنوان (فارسی)",
+          "en": "Title (Persian)"
+        },
+        "maxLength": 200,
+        "required": true
+      }
+    ],
+    "permissions": {
+      "read": "Knowledge.SuggestionView",
+      "create": "Knowledge.Admin",
+      "edit": "Knowledge.Admin",
+      "delete": "Knowledge.Admin"
+    }
+  }
+}

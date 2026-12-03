@@ -1,0 +1,144 @@
+{
+  "kind": "page",
+  "key": "km-key-employees",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "کارکنان کلیدی",
+    "en": "Key employees"
+  },
+  "description": {
+    "fa": "کارکنان کلیدی (مدیریت دانش).",
+    "en": "Key employees (knowledge management)."
+  },
+  "payload": {
+    "layout": "list-page",
+    "route": "km-key-employees",
+    "template": "entity-list",
+    "args": {
+      "id": "km-key-employees",
+      "url": "/d/km-key-employee-grid",
+      "idField": "id",
+      "viewsKey": "km-key-employees",
+      "columns": [
+        {
+          "key": "code",
+          "header": {
+            "fa": "کد",
+            "en": "Code"
+          },
+          "width": 150
+        },
+        {
+          "key": "jobTitle",
+          "header": {
+            "fa": "عنوان شغل",
+            "en": "Job title"
+          },
+          "width": 150
+        },
+        {
+          "key": "unit",
+          "header": {
+            "fa": "واحد",
+            "en": "Unit"
+          },
+          "width": 150
+        },
+        {
+          "key": "exitYear",
+          "header": {
+            "fa": "سال خروج پیش‌بینی‌شده (شمسی)",
+            "en": "Expected exit year (Jalali)"
+          },
+          "width": 120,
+          "type": "number"
+        },
+        {
+          "key": "remainingYears",
+          "header": {
+            "fa": "سال‌های باقی‌مانده",
+            "en": "Years remaining"
+          },
+          "width": 120,
+          "type": "number"
+        },
+        {
+          "key": "transferPriority",
+          "header": {
+            "fa": "اولویت انتقال (۱ بالاترین)",
+            "en": "Transfer priority (1 highest)"
+          },
+          "width": 120,
+          "type": "number"
+        },
+        {
+          "key": "transferStatus",
+          "header": {
+            "fa": "وضعیت انتقال",
+            "en": "Transfer status"
+          },
+          "width": 150
+        },
+        {
+          "key": "isActive",
+          "header": {
+            "fa": "فعال",
+            "en": "Active"
+          },
+          "width": 90,
+          "type": "bool"
+        },
+        {
+          "key": "_actions",
+          "header": {
+            "fa": "عملیات",
+            "en": "Actions"
+          },
+          "type": "actions",
+          "width": 260,
+          "sortable": false,
+          "filterable": false,
+          "actions": [
+            {
+              "key": "view",
+              "label": {
+                "fa": "باز کردن",
+                "en": "Open"
+              },
+              "url": "/p/km-key-employee-view?id={id}",
+              "method": "get"
+            },
+            {
+              "key": "edit",
+              "label": {
+                "fa": "ویرایش",
+                "en": "Edit"
+              },
+              "url": "/f/km-key-employee-edit/{id}",
+              "method": "get"
+            },
+            {
+              "key": "toggle",
+              "label": {
+                "fa": "فعال / غیرفعال",
+                "en": "Activate / deactivate"
+              },
+              "url": "/a/km-key-employee-toggle",
+              "method": "post",
+              "confirm": {
+                "fa": "وضعیت تغییر کند؟",
+                "en": "Change the status?"
+              }
+            }
+          ]
+        }
+      ],
+      "newUrl": "/f/km-key-employee-create",
+      "newLabel": {
+        "fa": "جدید",
+        "en": "New"
+      }
+    }
+  }
+}

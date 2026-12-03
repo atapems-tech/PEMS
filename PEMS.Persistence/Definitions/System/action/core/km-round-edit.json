@@ -1,0 +1,62 @@
+{
+  "kind": "action",
+  "key": "km-round-edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ویرایش دور شناسایی دانش",
+    "en": "Edit identification round"
+  },
+  "description": {
+    "fa": "دور شناسایی دانش را ذخیره می‌کند.",
+    "en": "Saves a identification round."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.update",
+    "parameters": {
+      "recordType": "km-round",
+      "map": {
+        "unit": "unit",
+        "unitFa": "unitFa",
+        "roundYear": "roundYear",
+        "reviewer": "reviewer",
+        "reviewDate": "reviewDate",
+        "notes": "notes"
+      },
+      "required": [
+        "unit",
+        "unitFa",
+        "roundYear",
+        "reviewer",
+        "reviewDate"
+      ],
+      "unique": [
+        {
+          "fields": [
+            "code"
+          ],
+          "message": {
+            "fa": "این کد قبلاً ثبت شده است.",
+            "en": "This code already exists."
+          },
+          "ignoreEmpty": true
+        }
+      ],
+      "deny": [
+        {
+          "when": "(row.status == 'completed' or row.status == 'rejected') and not ('SystemAdmin' in user.roles) and not ('Knowledge.ProcessOwner' in user.roles)",
+          "message": {
+            "fa": "رکورد پایان‌یافته را فقط متولی فرآیند می‌تواند تغییر دهد.",
+            "en": "A finished record can be changed only by the process owner."
+          }
+        }
+      ]
+    },
+    "success": {
+      "fa": "دور شناسایی دانش ذخیره شد.",
+      "en": "Identification round saved."
+    },
+    "redirect": "/p/km-rounds"
+  }
+}

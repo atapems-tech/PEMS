@@ -1,0 +1,34 @@
+{
+  "kind": "data-source",
+  "key": "km-exit-check-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ردیف‌های بندهای چک‌لیست خروج",
+    "en": "Exit checklist items rows"
+  },
+  "description": {
+    "fa": "ردیف‌های جدول بندهای چک‌لیست خروج.",
+    "en": "Grid rows of exit checklist items."
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "km-exit-check",
+      "fields": [
+        "code",
+        "title",
+        "displayOrder",
+        "isActive"
+      ],
+      "search": [
+        "code",
+        "title"
+      ],
+      "sort": [
+        "-code"
+      ]
+    }
+  }
+}

@@ -1,0 +1,92 @@
+{
+  "kind": "page",
+  "key": "km-rejection-reason-list",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "دلایل رد پیشنهاد",
+    "en": "Suggestion rejection reasons"
+  },
+  "description": {
+    "fa": "دلایل رد پیشنهاد (مدیریت دانش).",
+    "en": "Suggestion rejection reasons (knowledge management)."
+  },
+  "payload": {
+    "layout": "list-page",
+    "route": "km-rejection-reason-list",
+    "template": "entity-list",
+    "args": {
+      "id": "km-rejection-reason-list",
+      "url": "/d/km-rejection-reason-grid",
+      "idField": "id",
+      "viewsKey": "km-rejection-reason-list",
+      "columns": [
+        {
+          "key": "code",
+          "header": {
+            "fa": "کد",
+            "en": "Code"
+          },
+          "width": 150
+        },
+        {
+          "key": "title",
+          "header": {
+            "fa": "عنوان",
+            "en": "Title"
+          },
+          "width": 220
+        },
+        {
+          "key": "isActive",
+          "header": {
+            "fa": "فعال",
+            "en": "Active"
+          },
+          "width": 90,
+          "type": "bool"
+        },
+        {
+          "key": "_actions",
+          "header": {
+            "fa": "عملیات",
+            "en": "Actions"
+          },
+          "type": "actions",
+          "width": 260,
+          "sortable": false,
+          "filterable": false,
+          "actions": [
+            {
+              "key": "edit",
+              "label": {
+                "fa": "ویرایش",
+                "en": "Edit"
+              },
+              "url": "/f/km-rejection-reason-edit/{id}",
+              "method": "get"
+            },
+            {
+              "key": "toggle",
+              "label": {
+                "fa": "فعال / غیرفعال",
+                "en": "Activate / deactivate"
+              },
+              "url": "/a/km-rejection-reason-toggle",
+              "method": "post",
+              "confirm": {
+                "fa": "وضعیت تغییر کند؟",
+                "en": "Change the status?"
+              }
+            }
+          ]
+        }
+      ],
+      "newUrl": "/f/km-rejection-reason-create",
+      "newLabel": {
+        "fa": "جدید",
+        "en": "New"
+      }
+    }
+  }
+}

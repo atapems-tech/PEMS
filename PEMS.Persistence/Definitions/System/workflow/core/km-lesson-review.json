@@ -1,0 +1,128 @@
+{
+  "kind": "workflow",
+  "key": "km-lesson-review",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ارزیابی درس‌آموخته",
+    "en": "Lesson learned review"
+  },
+  "description": {
+    "fa": "بررسی کامل‌بودن ظرف ۵ روز کاری، ارزیابی بی‌نام خبرگان، انتشار و اقدام‌های پیگیری.",
+    "en": "Completeness check within 5 working days, anonymous expert review, publication and follow-up actions."
+  },
+  "payload": {
+    "module": "Knowledge",
+    "context": "LessonReview",
+    "name": "Lesson learned review",
+    "description": "Completeness check within 5 working days, anonymous expert review, publication and follow-up actions.",
+    "stages": [
+      {
+        "key": "completeness-check",
+        "name": "Completeness check",
+        "nameFa": "بررسی کامل‌بودن",
+        "order": 1,
+        "stageType": "Sequential",
+        "responsibleRole": "Knowledge.Specialist",
+        "approvalStrategy": "AnyApproval",
+        "isMandatory": true,
+        "timeoutHours": 120,
+        "escalationRole": "Knowledge.ProcessOwner"
+      },
+      {
+        "key": "expert-review",
+        "name": "Expert review",
+        "nameFa": "ارزیابی خبرگان",
+        "order": 2,
+        "stageType": "Sequential",
+        "responsibleRole": "Knowledge.ExpertReviewer",
+        "approvalStrategy": "AnyApproval",
+        "isMandatory": true
+      },
+      {
+        "key": "publication",
+        "name": "Publication",
+        "nameFa": "انتشار",
+        "order": 3,
+        "stageType": "Sequential",
+        "responsibleRole": "Knowledge.Specialist",
+        "approvalStrategy": "AnyApproval",
+        "isMandatory": true
+      },
+      {
+        "key": "in-action",
+        "name": "In action",
+        "nameFa": "در دست اقدام",
+        "order": 4,
+        "stageType": "Sequential",
+        "responsibleRole": "Knowledge.Specialist",
+        "approvalStrategy": "AnyApproval",
+        "isMandatory": true
+      }
+    ],
+    "transitions": [
+      {
+        "from": null,
+        "to": "completeness-check",
+        "action": "Start",
+        "priority": 0
+      },
+      {
+        "from": "completeness-check",
+        "to": "expert-review",
+        "action": "Approve",
+        "priority": 0,
+        "label": "Complete, send to experts",
+        "labelFa": "کامل است، ارسال برای خبرگان"
+      },
+      {
+        "from": "completeness-check",
+        "to": null,
+        "action": "Reject",
+        "priority": 0,
+        "label": "Reject",
+        "labelFa": "رد"
+      },
+      {
+        "from": "expert-review",
+        "to": "publication",
+        "action": "Approve",
+        "priority": 0,
+        "label": "Approve",
+        "labelFa": "تأیید"
+      },
+      {
+        "from": "expert-review",
+        "to": "completeness-check",
+        "action": "Return",
+        "priority": 0,
+        "label": "Return for completion",
+        "labelFa": "بازگشت برای تکمیل"
+      },
+      {
+        "from": "expert-review",
+        "to": null,
+        "action": "Reject",
+        "priority": 0,
+        "label": "Reject",
+        "labelFa": "رد"
+      },
+      {
+        "from": "publication",
+        "to": "in-action",
+        "action": "Approve",
+        "priority": 0,
+        "label": "Published",
+        "labelFa": "منتشر شد"
+      },
+      {
+        "from": "in-action",
+        "to": null,
+        "action": "Approve",
+        "priority": 0,
+        "label": "Close",
+        "labelFa": "بستن"
+      }
+    ]
+  }
+}

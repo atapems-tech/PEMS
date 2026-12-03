@@ -1,0 +1,34 @@
+{
+  "kind": "data-source",
+  "key": "km-criterion-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ردیف‌های معیارهای امتیازدهی پیشنهاد",
+    "en": "Suggestion scoring criteria rows"
+  },
+  "description": {
+    "fa": "ردیف‌های جدول معیارهای امتیازدهی پیشنهاد.",
+    "en": "Grid rows of suggestion scoring criteria."
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "km-criterion",
+      "fields": [
+        "code",
+        "title",
+        "maxScore",
+        "isActive"
+      ],
+      "search": [
+        "code",
+        "title"
+      ],
+      "sort": [
+        "-code"
+      ]
+    }
+  }
+}

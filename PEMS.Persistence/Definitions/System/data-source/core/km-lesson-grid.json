@@ -1,0 +1,52 @@
+{
+  "kind": "data-source",
+  "key": "km-lesson-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ردیف‌های درس‌آموخته",
+    "en": "Lesson learned rows"
+  },
+  "description": {
+    "fa": "ردیف‌های جدول درس‌آموخته.",
+    "en": "Grid rows of lesson learned."
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "km-lesson",
+      "fields": [
+        "code",
+        "subject",
+        "kind",
+        "sourceKind",
+        "isGroup",
+        "impact",
+        "repeatability",
+        "rank",
+        "speed",
+        "categoryId",
+        "unit",
+        "followUpOwner",
+        "status",
+        "isActive"
+      ],
+      "search": [
+        "code",
+        "subject",
+        "unit"
+      ],
+      "sort": [
+        "-code"
+      ],
+      "lookups": [
+        {
+          "name": "categoryLabel",
+          "field": "categoryId",
+          "label": "title"
+        }
+      ]
+    }
+  }
+}
