@@ -1,0 +1,158 @@
+{
+  "kind": "page",
+  "key": "pc-admin-diagnose",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Diagnose a responsibility",
+    "fa": "تشخیص مسئولیت"
+  },
+  "description": {
+    "en": "The baseline Diagnose of the part catalogue administration: who the resolver would choose for a responsibility, a requester and a commodity group, and who it leaves out and why (page definition, SCRUM-947)",
+    "fa": "تشخیص مدیریت کاتالوگ قطعه: Resolver برای یک مسئولیت، درخواست‌دهنده و گروه کالایی چه کسی را انتخاب می‌کند و چه کسانی را کنار می‌گذارد (تعریف صفحه)"
+  },
+  "payload": {
+    "layout": "detail-page",
+    "route": "pc-admin-diagnose",
+    "regions": {
+      "content": [
+        {
+          "id": "filters",
+          "component": "page-filters",
+          "options": {
+            "id": "pc-admin-diagnose-filters",
+            "resetUrl": "/p/pc-admin-diagnose",
+            "submit": {
+              "en": "Diagnose",
+              "fa": "تشخیص"
+            },
+            "fields": [
+              {
+                "name": "key",
+                "label": {
+                  "en": "Responsibility",
+                  "fa": "مسئولیت"
+                },
+                "kind": "select",
+                "value": "{{params.key}}",
+                "options": []
+              },
+              {
+                "name": "requesterEmployeeId",
+                "label": {
+                  "en": "Requester",
+                  "fa": "درخواست‌دهنده"
+                },
+                "kind": "select",
+                "value": "{{params.requesterEmployeeId}}",
+                "options": []
+              },
+              {
+                "name": "commodityGroupId",
+                "label": {
+                  "en": "Commodity group",
+                  "fa": "گروه کالایی"
+                },
+                "kind": "select",
+                "value": "{{params.commodityGroupId}}",
+                "options": [],
+                "allText": {
+                  "en": "All groups (no restriction)",
+                  "fa": "همه گروه‌ها (بدون محدودیت)"
+                }
+              }
+            ]
+          },
+          "bindings": {
+            "filterOptions": [
+              {
+                "field": "key",
+                "source": "/d/pc-admin-responsibilities",
+                "valueField": "key",
+                "labelField": "name"
+              },
+              {
+                "field": "requesterEmployeeId",
+                "source": "/d/pc-admin-employee-choices",
+                "valueField": "value",
+                "labelField": "label"
+              },
+              {
+                "field": "commodityGroupId",
+                "source": "/d/pc-admin-group-choices",
+                "valueField": "value",
+                "labelField": "label"
+              }
+            ]
+          }
+        },
+        {
+          "id": "lines",
+          "component": "data-grid",
+          "options": {
+            "id": "pc-admin-diagnose-lines",
+            "url": "/d/pc-admin-preview-lines?key={{params.key|url}}&requesterEmployeeId={{params.requesterEmployeeId|url}}&commodityGroupId={{params.commodityGroupId|url}}",
+            "idField": "name",
+            "pageSize": 50,
+            "columns": [
+              {
+                "key": "kind",
+                "header": {
+                  "en": "Result",
+                  "fa": "نتیجه"
+                },
+                "width": 120,
+                "type": "badge",
+                "tones": {
+                  "State": "info",
+                  "Selected": "success",
+                  "Eligible": "neutral",
+                  "Excluded": "warning"
+                }
+              },
+              {
+                "key": "name",
+                "header": {
+                  "en": "Person or state",
+                  "fa": "فرد یا وضعیت"
+                },
+                "width": 260
+              },
+              {
+                "key": "detail",
+                "header": {
+                  "en": "Detail",
+                  "fa": "جزئیات"
+                },
+                "width": 480
+              }
+            ],
+            "texts": {
+              "empty": {
+                "en": "Choose a responsibility and a requester, then Diagnose.",
+                "fa": "یک مسئولیت و درخواست‌دهنده را انتخاب کنید، سپس تشخیص را بزنید."
+              }
+            }
+          }
+        },
+        {
+          "id": "back",
+          "component": "content-blocks",
+          "options": {
+            "id": "back",
+            "blocks": [
+              {
+                "type": "link",
+                "href": "/p/pc-admin",
+                "text": {
+                  "en": "Back to the administration",
+                  "fa": "بازگشت به مدیریت"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

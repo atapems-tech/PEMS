@@ -14,6 +14,12 @@ public sealed record PcReportSummaryRow(int Total, int Add, int Change, int Open
 public sealed record PcReportEquipmentLine(string EquipmentKey, string Tag, string Name, bool InRegister, int Requests, int RegisteredPartNumbers, int InProgress, int Critical);
 
 /// <summary>A file of the Part Catalogue (a workbook): served by the file host.</summary>
+/// <summary>SCRUM-947: one technical class the free format text points to (the resolved class, or one of the candidates).</summary>
+public sealed record PcClassSuggestionRow(int Id, string Code, string Text);
+/// <summary>SCRUM-947: one existing part that matches the part numbers of a request (the baseline duplicate check, read only).</summary>
+public sealed record PcDuplicateLine(string PartNumber, string MatchedOn, string Description, string Manufacturer, string ManufacturerPartNumber, string Source);
+/// <summary>SCRUM-947: one manufacturer whose name equals (Exact) or resembles (Similar) the typed new manufacturer name.</summary>
+public sealed record PcManufacturerMatchLine(string Name, string Match);
 public sealed record PcFileResult(bool Success, string? Error, byte[] Bytes, string FileName, string ContentType);
 
 /// <summary>
@@ -48,6 +54,12 @@ public interface IPartCatalogueOperations
     [PEMS.Application.Common.PemsOperation("PartCatalogueLookup", "Group2")]
     Task<object?> Group2Async(List<string> userRoles, int? group1Id = null);
 
+    [PEMS.Application.Common.PemsOperation("PartCatalogueLookup", "ClassSuggestions")]
+    Task<List<PcClassSuggestionRow>> ClassSuggestionsAsync(List<string> userRoles, string? text = null);
+    [PEMS.Application.Common.PemsOperation("PartCatalogueLookup", "ManufacturerMatches")]
+    Task<List<PcManufacturerMatchLine>> ManufacturerMatchesAsync(List<string> userRoles, string? name = null);
+    [PEMS.Application.Common.PemsOperation("PartCatalogueDedup", "DuplicateLines")]
+    Task<List<PcDuplicateLine>> DuplicateLinesAsync(List<string> userRoles, string? manufacturerPartNumber = null, string? supplierPartNumber = null, int? manufacturerId = null, string? newManufacturerName = null, int? excludeRequestId = null);
     [PEMS.Application.Common.PemsOperation("PartCatalogueLookup", "CheckManufacturer")]
     Task<object?> CheckManufacturerAsync(List<string> userRoles, string? name = null);
 

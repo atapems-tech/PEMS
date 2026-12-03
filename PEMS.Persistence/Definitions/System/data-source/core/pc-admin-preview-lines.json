@@ -1,0 +1,30 @@
+{
+  "kind": "data-source",
+  "key": "pc-admin-preview-lines",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Part Catalogue: resolver diagnosis",
+    "fa": "کاتالوگ قطعه: تشخیص Resolver"
+  },
+  "description": {
+    "en": "Part Catalogue: resolver diagnosis (SCRUM-947)",
+    "fa": "کاتالوگ قطعه: تشخیص Resolver"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "operation",
+    "parameters": {
+      "model": "PartCatalogueAdmin",
+      "action": "PreviewLines",
+      "args": {
+        "userRoles": "context:roles",
+        "employeeId": "context:employeeId",
+        "userId": "context:userId",
+        "key": "param:key",
+        "requesterEmployeeId": "param:requesterEmployeeId",
+        "commodityGroupId": "param:commodityGroupId"
+      }
+    }
+  }
+}

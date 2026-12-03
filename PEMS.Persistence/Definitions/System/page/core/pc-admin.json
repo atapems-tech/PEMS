@@ -77,6 +77,14 @@
                   "en": "Add a commodity responsible",
                   "fa": "افزودن مسئول گروه کالا"
                 }
+              },
+              {
+                "type": "link",
+                "href": "/p/pc-admin-diagnose",
+                "text": {
+                  "en": "Diagnose",
+                  "fa": "تشخیص"
+                }
               }
             ],
             "type": "buttons"

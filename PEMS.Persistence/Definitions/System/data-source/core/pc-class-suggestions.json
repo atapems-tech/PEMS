@@ -1,0 +1,26 @@
+{
+  "kind": "data-source",
+  "key": "pc-class-suggestions",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Part Catalogue: technical class suggestions",
+    "fa": "کاتالوگ قطعه: پیشنهاد کلاس فنی"
+  },
+  "description": {
+    "en": "Part Catalogue: technical class suggestions (SCRUM-947)",
+    "fa": "کاتالوگ قطعه: پیشنهاد کلاس فنی"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "operation",
+    "parameters": {
+      "model": "PartCatalogueLookup",
+      "action": "ClassSuggestions",
+      "args": {
+        "userRoles": "context:roles",
+        "text": "param:text"
+      }
+    }
+  }
+}
