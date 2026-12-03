@@ -237,6 +237,61 @@
           }
         },
         {
+          "id": "adkar",
+          "component": "def:entity-chart",
+          "options": {
+            "url": "/d/productivity-readiness-grid?f.programId={{params.id|url}}",
+            "labelField": "code",
+            "series": [
+              {
+                "field": "awareness",
+                "name": {
+                  "en": "Awareness",
+                  "fa": "آگاهی"
+                }
+              },
+              {
+                "field": "desire",
+                "name": {
+                  "en": "Desire",
+                  "fa": "تمایل"
+                }
+              },
+              {
+                "field": "knowledge",
+                "name": {
+                  "en": "Knowledge",
+                  "fa": "دانش"
+                }
+              },
+              {
+                "field": "ability",
+                "name": {
+                  "en": "Ability",
+                  "fa": "توانایی"
+                }
+              },
+              {
+                "field": "reinforcement",
+                "name": {
+                  "en": "Reinforcement",
+                  "fa": "تقویت"
+                }
+              }
+            ],
+            "kind": "bar",
+            "ariaLabel": {
+              "en": "ADKAR scores of this program's readiness assessments",
+              "fa": "امتیازهای ADKAR ارزیابی‌های آمادگی این برنامه"
+            },
+            "emptyText": {
+              "en": "No data yet",
+              "fa": "هنوز داده‌ای نیست"
+            },
+            "sort": "code"
+          }
+        },
+        {
           "id": "productivity-readiness",
           "component": "def:related-table",
           "options": {

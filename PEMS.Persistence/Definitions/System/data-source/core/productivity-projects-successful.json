@@ -1,0 +1,32 @@
+{
+  "kind": "data-source",
+  "key": "productivity-projects-successful",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Successful project count",
+    "fa": "تعداد پروژه‌های موفق"
+  },
+  "description": {
+    "en": "Successful project count (dashboard).",
+    "fa": "تعداد پروژه‌های موفق (داشبورد)."
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record-aggregate",
+    "parameters": {
+      "recordType": "productivity-project",
+      "groupBy": "isActive",
+      "measures": [
+        {
+          "name": "value",
+          "fn": "count"
+        }
+      ],
+      "where": {
+        "isActive": true,
+        "success": true
+      }
+    }
+  }
+}

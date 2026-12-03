@@ -1,0 +1,31 @@
+{
+  "kind": "data-source",
+  "key": "productivity-projects-total",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Improvement project count",
+    "fa": "تعداد پروژه‌های بهبود"
+  },
+  "description": {
+    "en": "Improvement project count (dashboard).",
+    "fa": "تعداد پروژه‌های بهبود (داشبورد)."
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record-aggregate",
+    "parameters": {
+      "recordType": "productivity-project",
+      "groupBy": "isActive",
+      "measures": [
+        {
+          "name": "value",
+          "fn": "count"
+        }
+      ],
+      "where": {
+        "isActive": true
+      }
+    }
+  }
+}

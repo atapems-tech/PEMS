@@ -1,0 +1,31 @@
+{
+  "kind": "data-source",
+  "key": "productivity-inputs-by-unit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Improvement inputs by unit",
+    "fa": "ورودی‌های بهبود به تفکیک واحد"
+  },
+  "description": {
+    "en": "Improvement inputs by unit (dashboard).",
+    "fa": "ورودی‌های بهبود به تفکیک واحد (داشبورد)."
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record-aggregate",
+    "parameters": {
+      "recordType": "productivity-input",
+      "groupBy": "unit",
+      "measures": [
+        {
+          "name": "inputs",
+          "fn": "count"
+        }
+      ],
+      "where": {
+        "isActive": true
+      }
+    }
+  }
+}

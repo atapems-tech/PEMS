@@ -114,6 +114,39 @@
           }
         },
         {
+          "id": "levels",
+          "component": "def:entity-chart",
+          "options": {
+            "url": "/d/maturity-row-grid?f.assessmentId={{params.id|url}}",
+            "labelField": "subProcess",
+            "series": [
+              {
+                "field": "currentLevel",
+                "name": {
+                  "en": "Current level",
+                  "fa": "سطح فعلی"
+                }
+              },
+              {
+                "field": "targetLevel",
+                "name": {
+                  "en": "Target level",
+                  "fa": "سطح هدف"
+                }
+              }
+            ],
+            "kind": "bar",
+            "ariaLabel": {
+              "en": "Current and target maturity level by sub-process",
+              "fa": "سطح بلوغ فعلی و هدف به تفکیک زیرفرآیند"
+            },
+            "emptyText": {
+              "en": "No data yet",
+              "fa": "هنوز داده‌ای نیست"
+            }
+          }
+        },
+        {
           "id": "maturity-row",
           "component": "def:related-table",
           "options": {

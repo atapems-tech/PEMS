@@ -1,0 +1,256 @@
+{
+  "kind": "page",
+  "key": "productivity-dashboard",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Productivity dashboard",
+    "fa": "داشبورد بهره‌وری و تحول"
+  },
+  "description": {
+    "en": "Productivity and transformation at a glance: inputs, projects, savings, change needs and self-assessment scores.",
+    "fa": "نمای کلی بهره‌وری و تحول: ورودی‌ها، پروژه‌ها، صرفه‌ها، نیازهای تغییر و امتیاز خودارزیابی."
+  },
+  "payload": {
+    "layout": "dashboard-page",
+    "route": "productivity-dashboard",
+    "regions": {
+      "kpis": [
+        {
+          "id": "inputs",
+          "component": "kpi-tile",
+          "options": {
+            "label": {
+              "en": "Improvement inputs",
+              "fa": "ورودی‌های بهبود"
+            },
+            "icon": "bi-inbox"
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/productivity-inputs-total",
+              "first": true,
+              "map": {
+                "value": "value"
+              }
+            }
+          }
+        },
+        {
+          "id": "projects",
+          "component": "kpi-tile",
+          "options": {
+            "label": {
+              "en": "Improvement projects",
+              "fa": "پروژه‌های بهبود"
+            },
+            "icon": "bi-kanban"
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/productivity-projects-total",
+              "first": true,
+              "map": {
+                "value": "value"
+              }
+            }
+          }
+        },
+        {
+          "id": "successful",
+          "component": "kpi-tile",
+          "options": {
+            "label": {
+              "en": "Successful projects",
+              "fa": "پروژه‌های موفق"
+            },
+            "icon": "bi-trophy"
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/productivity-projects-successful",
+              "first": true,
+              "map": {
+                "value": "value"
+              }
+            }
+          }
+        },
+        {
+          "id": "adjusted",
+          "component": "kpi-tile",
+          "options": {
+            "label": {
+              "en": "Adjusted yearly saving",
+              "fa": "صرفه‌ی سالانه‌ی تعدیل‌شده"
+            },
+            "icon": "bi-graph-up-arrow"
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/productivity-savings-total",
+              "first": true,
+              "map": {
+                "value": "adjusted"
+              }
+            }
+          }
+        },
+        {
+          "id": "confirmed",
+          "component": "kpi-tile",
+          "options": {
+            "label": {
+              "en": "Finance-confirmed saving",
+              "fa": "صرفه‌ی تأییدشده‌ی مالی"
+            },
+            "icon": "bi-patch-check"
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/productivity-savings-total",
+              "first": true,
+              "map": {
+                "value": "confirmed"
+              }
+            }
+          }
+        },
+        {
+          "id": "changes",
+          "component": "kpi-tile",
+          "options": {
+            "label": {
+              "en": "Change needs",
+              "fa": "نیازهای تغییر"
+            },
+            "icon": "bi-arrow-repeat"
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/productivity-changes-total",
+              "first": true,
+              "map": {
+                "value": "value"
+              }
+            }
+          }
+        }
+      ],
+      "main": [
+        {
+          "id": "assessment-period",
+          "component": "def:entity-chart",
+          "options": {
+            "url": "/d/productivity-assessment-total",
+            "labelField": "period",
+            "series": [
+              {
+                "field": "total",
+                "name": {
+                  "en": "Points",
+                  "fa": "امتیاز"
+                }
+              }
+            ],
+            "kind": "bar",
+            "ariaLabel": {
+              "en": "Self-assessment points by period",
+              "fa": "امتیاز خودارزیابی در هر دوره"
+            },
+            "emptyText": {
+              "en": "No data yet",
+              "fa": "هنوز داده‌ای نیست"
+            },
+            "sort": "period"
+          }
+        },
+        {
+          "id": "assessment-criterion",
+          "component": "def:entity-chart",
+          "options": {
+            "url": "/d/productivity-assessment-by-criterion",
+            "labelField": "criterion",
+            "series": [
+              {
+                "field": "finalPct",
+                "name": {
+                  "en": "Score %",
+                  "fa": "درصد امتیاز"
+                }
+              }
+            ],
+            "kind": "bar",
+            "ariaLabel": {
+              "en": "Average self-assessment score by EFQM criterion",
+              "fa": "میانگین امتیاز خودارزیابی به تفکیک معیار EFQM"
+            },
+            "emptyText": {
+              "en": "No data yet",
+              "fa": "هنوز داده‌ای نیست"
+            },
+            "sort": "criterion"
+          }
+        }
+      ],
+      "middle": [
+        {
+          "id": "projects-unit",
+          "component": "def:entity-chart",
+          "options": {
+            "url": "/d/productivity-projects-by-unit",
+            "labelField": "unit",
+            "series": [
+              {
+                "field": "projects",
+                "name": {
+                  "en": "Projects",
+                  "fa": "پروژه‌ها"
+                }
+              }
+            ],
+            "kind": "hbar",
+            "ariaLabel": {
+              "en": "Improvement projects by unit",
+              "fa": "پروژه‌های بهبود به تفکیک واحد"
+            },
+            "emptyText": {
+              "en": "No data yet",
+              "fa": "هنوز داده‌ای نیست"
+            },
+            "sort": "-projects"
+          }
+        }
+      ],
+      "side": [
+        {
+          "id": "inputs-unit",
+          "component": "def:entity-chart",
+          "options": {
+            "url": "/d/productivity-inputs-by-unit",
+            "labelField": "unit",
+            "series": [
+              {
+                "field": "inputs",
+                "name": {
+                  "en": "Inputs",
+                  "fa": "ورودی‌ها"
+                }
+              }
+            ],
+            "kind": "hbar",
+            "ariaLabel": {
+              "en": "Improvement inputs by unit",
+              "fa": "ورودی‌های بهبود به تفکیک واحد"
+            },
+            "emptyText": {
+              "en": "No data yet",
+              "fa": "هنوز داده‌ای نیست"
+            },
+            "sort": "-inputs"
+          }
+        }
+      ]
+    }
+  }
+}
