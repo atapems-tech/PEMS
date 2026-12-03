@@ -46,7 +46,6 @@ public sealed class TechnicalQueryOperations(PEMSDbContext context, IFileStorage
     public async Task<List<TechnicalQueryAttachmentRow>> AttachmentsAsync(int id) => await context.DocumentAttachments.AsNoTracking().Where(a => a.TechnicalQueryId == id && a.IsActive).OrderBy(a => a.UploadDate)
         .Select(a => new TechnicalQueryAttachmentRow(a.AttachmentId, a.FileName, a.FileSize, a.UploadDate)).ToListAsync();
 
-    public async Task<List<ReportChoiceRow>> ProjectChoicesAsync() => (await context.Projects.AsNoTracking().Where(x => x.IsActive).Select(x => new { x.ProjectId, x.ProjectName }).ToListAsync()).Select(x => new ReportChoiceRow(x.ProjectId.ToString(CultureInfo.InvariantCulture), x.ProjectName)).ToList();
     public async Task<List<ReportChoiceRow>> DisciplineChoicesAsync() => (await context.Disciplines.AsNoTracking().Where(x => x.IsActive).Select(x => new { x.DisciplineId, x.Name }).ToListAsync()).Select(x => new ReportChoiceRow(x.DisciplineId.ToString(CultureInfo.InvariantCulture), x.Name)).ToList();
 
     public async Task<(bool Success, string? Error)> UploadAttachmentAsync(int? employeeId, int technicalQueryId, byte[] file, string? fileName = null)

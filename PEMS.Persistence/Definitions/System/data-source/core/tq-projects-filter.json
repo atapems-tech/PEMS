@@ -13,10 +13,15 @@
   },
   "payload": {
     "kind": "grid",
-    "provider": "operation",
+    "provider": "entity",
     "parameters": {
-      "model": "TechnicalQueryPage",
-      "action": "ProjectChoices"
+      "entity": "Project",
+      "fields": [
+        "ProjectName"
+      ],
+      "where": {
+        "IsActive": true
+      }
     }
   }
 }
