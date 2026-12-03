@@ -163,5 +163,10 @@ internal static class EntityCatalogDefaults
         // Production product catalog (SCRUM-1064, Robust DEC B2): the Production.Products / ProductChoices operations checked Production.View, ProductionProduct.Create checked Production.Create;
         // IsActive and CreatedDate keep the entity's initial values on create, as the service set them
         .Add<ProductionProduct>("ProductionProductId", e => e.Read("Production.View").Create("Production.Create").Edit("Production.Edit").Delete("Production.Delete")
-            .Readable("Code", "Name", "Grade", "Category", "DefaultUnit", "IsActive", "Notes", "CreatedDate").Writable("Code", "Name", "Grade", "Category", "DefaultUnit", "Notes"));
+            .Readable("Code", "Name", "Grade", "Category", "DefaultUnit", "IsActive", "Notes", "CreatedDate").Writable("Code", "Name", "Grade", "Category", "DefaultUnit", "Notes"))
+        // Robust DEC B8 REL (SCRUM-1083): the finding screens, with the permissions IFindingOperations checked (list and choices CMFinding.View, record and close CMFinding.Create)
+        .Add<Finding>("FindingId", e => e.Read("CMFinding.View").Create("CMFinding.Create").Edit("CMFinding.Create")
+            .Readable("EquipmentId", "ConditionReadingId", "InspectionRecordId", "ObservedAt", "Description", "RecommendedAction", "Condition", "FailureModeId", "FailureCauseId", "WorkRequestId", "Status", "IsActive", "CreatedDate")
+            .Writable("Status"))   // only the close writes through the catalog; recording from a reading or an inspection stays on the Finding operations for now
+        .Add<FailureCause>("FailureCauseId", e => e.Read("CMFinding.View").Readable("Code", "Name", "NameFa", "IsActive"));   // the cause choices of the finding forms
 }
