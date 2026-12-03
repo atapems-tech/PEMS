@@ -46,9 +46,6 @@ public interface IMaterialRequisitionOperations
     [PEMS.Application.Common.PemsOperation("MaterialRequisition", "PartLookup", "MaterialRequisition.Create")]
     Task<List<MaterialRequisitionPartRow>> PartLookupAsync(string? q = null);
 
-    [PEMS.Application.Common.PemsOperation("MaterialRequisition", "Projects", "MaterialRequisition.Create")]
-    Task<List<ReportChoiceRow>> ProjectsAsync();
-
     [PEMS.Application.Common.PemsOperation("MaterialRequisition", "Disciplines", "MaterialRequisition.Create")]
     Task<List<ReportChoiceRow>> DisciplinesAsync();
 

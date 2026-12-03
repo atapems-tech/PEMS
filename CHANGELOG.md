@@ -3,6 +3,16 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-04 - SCRUM-1063: Robust DEC B9, material requisition project choices on the generic entity-options provider (hamid)
+
+### Changed
+
+- SCRUM-1063: `mr-projects` (the project choice of the new material requisition form) reads the active projects through `entity-options` over `Project` with `MaterialRequisition.Create`, the permission the `MaterialRequisition.Projects` operation checked. Same rows; the choices are now ordered by name.
+
+### Removed
+
+- SCRUM-1063: the `MaterialRequisition.Projects` operation.
+
 ## 2026-12-04 - SCRUM-1165: Robust DEC B12 (LIB) 3a, dead shared partials removed (hamid)
 
 ### Removed
