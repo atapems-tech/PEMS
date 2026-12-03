@@ -1,0 +1,25 @@
+{
+  "kind": "data-source",
+  "key": "mr-letters",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "MR: related letters",
+    "fa": "MR: نامه‌های مرتبط"
+  },
+  "description": {
+    "en": "MR: related letters",
+    "fa": "MR: نامه‌های مرتبط"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "operation",
+    "parameters": {
+      "model": "MaterialRequisition",
+      "action": "Letters",
+      "args": {
+        "id": "param:id"
+      }
+    }
+  }
+}

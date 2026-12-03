@@ -72,7 +72,8 @@
                 "label": {
                   "en": "Status",
                   "fa": "وضعیت"
-                }
+                },
+                "type": "badge"
               },
               {
                 "key": "description",
@@ -82,7 +83,58 @@
                 },
                 "wide": true
               }
-            ]
+            ],
+            "hero": {
+              "titleKey": "mrNumber",
+              "subtitleKey": "description",
+              "metaTemplate": "{{project}} · {{discipline}}",
+              "badges": [
+                {
+                  "key": "status",
+                  "tone": "neutral",
+                  "tones": {
+                    "Draft": "neutral",
+                    "Submitted": "info",
+                    "Under Technical Review": "warning",
+                    "Approved": "success",
+                    "Issued to Procurement": "success",
+                    "Closed": "neutral",
+                    "Cancelled": "danger"
+                  }
+                }
+              ],
+              "actions": [
+                {
+                  "label": {
+                    "en": "Change status",
+                    "fa": "تغییر وضعیت"
+                  },
+                  "href": "/f/mr-change-status?mrId={{mrId}}",
+                  "icon": "bi-arrow-repeat",
+                  "modal": true
+                },
+                {
+                  "label": {
+                    "en": "Add quotation (MRQ)",
+                    "fa": "افزودن استعلام (MRQ)"
+                  },
+                  "href": "/f/mr-add-quotation?mrId={{mrId}}",
+                  "icon": "bi-plus-lg",
+                  "modal": true
+                },
+                {
+                  "label": {
+                    "en": "Create PO",
+                    "fa": "ایجاد سفارش خرید"
+                  },
+                  "href": "/f/po-create-from-mr?mrId={{mrId}}",
+                  "icon": "bi-receipt",
+                  "primary": true,
+                  "modal": true,
+                  "when": "canCreatePo"
+                }
+              ]
+            }
           },
           "bindings": {
             "record": {
@@ -90,47 +142,6 @@
               "idField": "mrId",
               "id": "{{params.id}}"
             }
-          }
-        },
-        {
-          "id": "actions",
-          "component": "content-blocks",
-          "options": {
-            "id": "actions",
-            "blocks": [
-              {
-                "type": "link",
-                "href": "/f/mr-change-status?mrId={{params.id}}",
-                "text": {
-                  "en": "Change the status",
-                  "fa": "تغییر وضعیت"
-                }
-              },
-              {
-                "type": "link",
-                "href": "/f/mr-add-quotation?mrId={{params.id}}",
-                "text": {
-                  "en": "Add a quotation (MRQ)",
-                  "fa": "افزودن استعلام (MRQ)"
-                }
-              },
-              {
-                "type": "link",
-                "href": "/f/po-create-from-mr?mrId={{params.id}}",
-                "text": {
-                  "en": "Create a purchase order (when the MR may feed one)",
-                  "fa": "ساخت سفارش خرید (وقتی MR مجاز است)"
-                }
-              },
-              {
-                "type": "link",
-                "href": "/p/material-requisitions",
-                "text": {
-                  "en": "Back to the list",
-                  "fa": "بازگشت به فهرست"
-                }
-              }
-            ]
           }
         },
         {
@@ -181,8 +192,8 @@
               {
                 "key": "inCatalogue",
                 "header": {
-                  "en": "In the catalogue",
-                  "fa": "در فهرست"
+                  "en": "Catalogued",
+                  "fa": "ثبت در کاتالوگ"
                 },
                 "width": 120,
                 "type": "bool"
@@ -295,6 +306,84 @@
                     },
                     "url": "/f/mr-update-quotation?mrId={{params.id}}&mrqId={id}",
                     "method": "get"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "letters",
+          "component": "def:related-table",
+          "options": {
+            "id": "letters",
+            "title": {
+              "en": "Related correspondence",
+              "fa": "مکاتبات مرتبط"
+            },
+            "url": "/d/mr-letters?f.id={{params.id|url}}",
+            "idField": "id",
+            "columns": [
+              {
+                "key": "type",
+                "width": 100,
+                "header": {
+                  "en": "Type",
+                  "fa": "نوع"
+                }
+              },
+              {
+                "key": "number",
+                "width": 150,
+                "header": {
+                  "en": "Letter no",
+                  "fa": "شماره نامه"
+                }
+              },
+              {
+                "key": "subject",
+                "width": 320,
+                "header": {
+                  "en": "Subject",
+                  "fa": "موضوع"
+                }
+              },
+              {
+                "key": "date",
+                "width": 110,
+                "type": "date",
+                "header": {
+                  "en": "Date",
+                  "fa": "تاریخ"
+                }
+              },
+              {
+                "key": "status",
+                "width": 110,
+                "header": {
+                  "en": "Status",
+                  "fa": "وضعیت"
+                }
+              },
+              {
+                "key": "_actions",
+                "type": "actions",
+                "width": 100,
+                "sortable": false,
+                "filterable": false,
+                "header": {
+                  "en": "Actions",
+                  "fa": "عملیات"
+                },
+                "actions": [
+                  {
+                    "key": "open",
+                    "url": "/Letter/Details/{id}",
+                    "method": "get",
+                    "label": {
+                      "en": "Open",
+                      "fa": "باز کردن"
+                    }
                   }
                 ]
               }
