@@ -30,7 +30,14 @@
       ],
       "where": {
         "isActive": true
-      }
+      },
+      "lookups": [
+        {
+          "name": "unitName",
+          "field": "unitId",
+          "label": "title"
+        }
+      ]
     }
   }
 }

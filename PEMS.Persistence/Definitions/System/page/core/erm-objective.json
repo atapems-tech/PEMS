@@ -75,6 +75,15 @@
               "method": "get"
             },
             {
+              "key": "add-under",
+              "label": {
+                "fa": "افزودن زیرمجموعه",
+                "en": "Add under"
+              },
+              "url": "/f/erm-objective-create?parentId={id}",
+              "method": "get"
+            },
+            {
               "key": "toggle",
               "label": {
                 "fa": "فعال / غیرفعال",
