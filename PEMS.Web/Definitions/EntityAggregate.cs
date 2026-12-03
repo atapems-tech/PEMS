@@ -23,7 +23,10 @@ public sealed record AggregateMeasure(string Name, string Function, int? ValueIn
 /// <item><c>where</c> takes the operator form too: <c>"Status": { "notIn": ["Closed", "Completed"] }</c>;</item>
 /// <item>without <c>groupBy</c> the answer is one row of totals (also when no row matches: counts 0, the other functions null);</item>
 /// <item><c>"bucket": "month"</c> groups a date <c>groupBy</c> by month (<c>yyyy-MM</c>); <c>"months": 12</c> keeps the 12 months that end with the current one, a month without rows included;</item>
-/// <item>a measure <c>where</c> (same grammar) counts or sums only the rows of the group that pass it: <c>{ "name": "open", "fn": "count", "where": { "Status": "Open" } }</c>.</item>
+/// <item>a measure <c>where</c> (same grammar) counts or sums only the rows of the group that pass it: <c>{ "name": "open", "fn": "count", "where": { "Status": "Open" } }</c>;</item>
+/// <item><c>lookups</c> label the group key with a property of another registered entity, in the grid's lookup shape: <c>[ { "name": "disciplineName", "entity": "Discipline",
+/// "foreignKey": "DisciplineId", "label": "Name" } ]</c>. The foreign key is the <c>groupBy</c> property (not with a month bucket); the labels are read for the groups of the page, and a user who may
+/// not read the looked-up entity gets null in that column, as in the grid.</item>
 /// </list>
 /// </summary>
 public sealed class EntityAggregateProvider(IServiceScopeFactory scopes, EntityCatalog catalog) : IGridDataProvider
@@ -31,6 +34,7 @@ public sealed class EntityAggregateProvider(IServiceScopeFactory scopes, EntityC
     public const int DefaultMaxRows = 50000;
     public const int AbsoluteMaxRows = 200000;
     public const int MaxMonths = 120;
+    public const int MaxLookups = 10;
     private static readonly HashSet<string> Functions = new(StringComparer.Ordinal) { "count", "sum", "avg", "min", "max" };
     private static readonly HashSet<Type> Numbers = [typeof(int), typeof(long), typeof(short), typeof(byte), typeof(decimal), typeof(double), typeof(float)];
     private static readonly HashSet<Type> Dates = [typeof(DateTime), typeof(DateOnly), typeof(DateTimeOffset)];
@@ -54,10 +58,10 @@ public sealed class EntityAggregateProvider(IServiceScopeFactory scopes, EntityC
         if (parameters["months"] is { } months && (parameters["bucket"] is null || !(months is JsonValue mo && mo.TryGetValue<int>(out var n) && n is >= 1 and <= MaxMonths)))
             errors.Add(new("/months", "range", "Def_Err_Range", $"months is a whole number from 1 to {MaxMonths}, with bucket \"month\"."));
         if (parameters["maxRows"] is { } mr && !(mr is JsonValue mv && mv.TryGetValue<int>(out var rows) && rows is >= 1 and <= AbsoluteMaxRows)) errors.Add(new("/maxRows", "range", "Def_Err_Range", $"maxRows is a whole number from 1 to {AbsoluteMaxRows}."));
+        var names = new HashSet<string>(StringComparer.Ordinal);
         if (parameters["measures"] is not JsonArray measures || measures.Count is 0 or > 10) errors.Add(new("/measures", "required", "Def_Err_Required", "measures is a list of 1 to 10 aggregates."));
         else
         {
-            var names = new HashSet<string>(StringComparer.Ordinal);
             for (var i = 0; i < measures.Count; i++)
             {
                 if (measures[i] is not JsonObject m) { errors.Add(new($"/measures/{i}", "wrong-type", "Def_Err_Type", "A measure is an object.")); continue; }
@@ -79,6 +83,25 @@ public sealed class EntityAggregateProvider(IServiceScopeFactory scopes, EntityC
             }
         }
         if (parameters["where"] is JsonObject where) errors.AddRange(EntityFilters.Validate(entity, where, "/where"));
+        if (parameters["lookups"] is { } lookupsNode)
+        {
+            if (lookupsNode is not JsonArray lookups || lookups.Count > MaxLookups) errors.Add(new("/lookups", "wrong-type", "Def_Err_Type", $"lookups is a list of at most {MaxLookups} lookups."));
+            else
+                for (var i = 0; i < lookups.Count; i++)
+                {
+                    if (lookups[i] is not JsonObject l) { errors.Add(new($"/lookups/{i}", "wrong-type", "Def_Err_Type", "A lookup is an object.")); continue; }
+                    var name = EntityJson.Str(l["name"]);
+                    if (string.IsNullOrWhiteSpace(name)) errors.Add(new($"/lookups/{i}/name", "required", "Def_Err_Required", "A lookup needs a name (the column key)."));
+                    else if (!names.Add(name) || (groupBy is not null && name == EntityCatalog.Camel(groupBy))) errors.Add(new($"/lookups/{i}/name", "duplicate", "Def_Err_Duplicate", $"The column name '{name}' is used twice."));
+                    var target = catalog.Get(EntityJson.Str(l["entity"]));
+                    if (target is null) { errors.Add(new($"/lookups/{i}/entity", "unknown-entity", "Def_Err_UnknownEntity", "The looked-up entity is not registered.")); continue; }
+                    if (groupBy is null || EntityJson.Str(l["foreignKey"]) != groupBy || parameters["bucket"] is not null)
+                        errors.Add(new($"/lookups/{i}/foreignKey", "not-group", "Def_Err_Type", "A lookup labels the group: foreignKey is the groupBy property, without a month bucket."));
+                    else if (Underlying(entity.ClrType.GetProperty(groupBy)?.PropertyType) != Underlying(target.ClrType.GetProperty(target.KeyProperty)?.PropertyType))
+                        errors.Add(new($"/lookups/{i}/foreignKey", "wrong-type", "Def_Err_Type", $"{groupBy} and the key of {target.Name} are not the same type."));
+                    if (!target.Readable.Contains(EntityJson.Str(l["label"]) ?? "")) errors.Add(new($"/lookups/{i}/label", "not-readable", "Def_Err_NotReadable", $"'{EntityJson.Str(l["label"])}' is not a readable property of {target.Name}."));
+                }
+        }
         return errors;
     }
 
@@ -112,8 +135,42 @@ public sealed class EntityAggregateProvider(IServiceScopeFactory scopes, EntityC
         else if (request.Parameters.GetValueOrDefault("bucket") == "month")
             grouped = Months(rows, EntityCatalog.Camel(groupBy), measures, int.TryParse(request.Parameters.GetValueOrDefault("months"), CultureInfo.InvariantCulture, out var window) ? Math.Clamp(window, 1, MaxMonths) : null, DateTime.Now);
         else grouped = Aggregate(rows, EntityCatalog.Camel(groupBy), measures);
-        return Shape(grouped, request.Grid);
+        var (items, total) = Shape(grouped, request.Grid);
+
+        // lookups: the label of the group key (a discipline name for a discipline id), one query per lookup for the groups of this page, as the entity grid does
+        if (groupBy is not null && items.Count > 0 && JsonNode.Parse(request.Parameters.GetValueOrDefault("lookups") ?? "[]") is JsonArray lookups && lookups.Count > 0)
+        {
+            var page = items.Cast<Dictionary<string, object?>>().ToList();
+            var groupName = EntityCatalog.Camel(groupBy);
+            var ids = GroupIds(page, groupName);
+            foreach (var l in lookups.OfType<JsonObject>())
+            {
+                var target = catalog.Get(EntityJson.Str(l["entity"]))!;
+                var column = EntityJson.Str(l["name"])!;
+                var labels = new Dictionary<string, string>(StringComparer.Ordinal);
+                if (ids.Count > 0 && await EntityAccess.CanReadAsync(scope.ServiceProvider, target, request.Roles, ct))
+                {
+                    var lm = typeof(EntityGridProvider).GetMethod(nameof(EntityGridProvider.Labels), BindingFlags.NonPublic | BindingFlags.Static)!.MakeGenericMethod(target.ClrType);
+                    labels = await (Task<Dictionary<string, string>>)lm.Invoke(null, [db, ids, target.KeyProperty, EntityJson.Str(l["label"])!, ct])!;
+                }
+                Label(page, groupName, column, labels);
+            }
+        }
+        return (items, total);
     }
+
+    /// <summary>SCRUM-1104: the distinct group keys of the rows, without the empty key of the rows that have none.</summary>
+    public static List<object> GroupIds(IEnumerable<Dictionary<string, object?>> rows, string groupName)
+        => rows.Select(r => r.GetValueOrDefault(groupName)).OfType<object>().Where(v => EntityJson.Show(v).Length > 0).Distinct().ToList();
+
+    /// <summary>SCRUM-1104: puts the label of each row's group key in <paramref name="column"/>; a key without a label (no such row, no read right, the empty group) gets null.</summary>
+    public static void Label(IEnumerable<Dictionary<string, object?>> rows, string groupName, string column, IReadOnlyDictionary<string, string> labels)
+    {
+        foreach (var row in rows)
+            row[column] = row.GetValueOrDefault(groupName) is { } key && EntityJson.Show(key) is { Length: > 0 } shown ? labels.GetValueOrDefault(shown) : null;
+    }
+
+    private static Type? Underlying(Type? type) => type is null ? null : Nullable.GetUnderlyingType(type) ?? type;
 
     /// <summary>The plain (equality) entries of a measure where as eq filters, so a measure where speaks one grammar.</summary>
     private static IEnumerable<GridFilter> Plain(JsonObject? where)

@@ -133,6 +133,40 @@ public sealed class EntityAggregateTests
     }
 
     [Fact]
+    public void A_lookup_labels_the_group_key_and_is_checked_when_given()
+    {
+        var catalog = new EntityCatalog().Add<PEMS.Domain.Entities.Project>("ProjectId", e => e.Readable("ProjectName", "Status", "CreatedDate"));
+        var provider = new EntityAggregateProvider(null!, catalog);
+        string[] Codes(string json) => provider.ValidateParameters(System.Text.Json.Nodes.JsonNode.Parse(json) as System.Text.Json.Nodes.JsonObject).Select(e => e.Pointer + " " + e.Code).ToArray();
+        Assert.Empty(Codes("""{ "entity": "Project", "groupBy": "ProjectId", "measures": [ { "name": "n", "fn": "count" } ], "lookups": [ { "name": "projectName", "entity": "Project", "foreignKey": "ProjectId", "label": "ProjectName" } ] }"""));
+        Assert.Equal(["/lookups/0/foreignKey not-group"], Codes("""{ "entity": "Project", "groupBy": "ProjectId", "measures": [ { "name": "n", "fn": "count" } ], "lookups": [ { "name": "p", "entity": "Project", "foreignKey": "Status", "label": "ProjectName" } ] }"""));
+        Assert.Equal(["/lookups/0/foreignKey not-group"], Codes("""{ "entity": "Project", "measures": [ { "name": "n", "fn": "count" } ], "lookups": [ { "name": "p", "entity": "Project", "foreignKey": "ProjectId", "label": "ProjectName" } ] }"""));
+        Assert.Equal(["/lookups/0/foreignKey not-group"], Codes("""{ "entity": "Project", "groupBy": "CreatedDate", "bucket": "month", "measures": [ { "name": "n", "fn": "count" } ], "lookups": [ { "name": "p", "entity": "Project", "foreignKey": "CreatedDate", "label": "ProjectName" } ] }"""));
+        Assert.Equal(["/lookups/0/foreignKey wrong-type"], Codes("""{ "entity": "Project", "groupBy": "Status", "measures": [ { "name": "n", "fn": "count" } ], "lookups": [ { "name": "p", "entity": "Project", "foreignKey": "Status", "label": "ProjectName" } ] }"""));
+        Assert.Equal(["/lookups/0/label not-readable"], Codes("""{ "entity": "Project", "groupBy": "ProjectId", "measures": [ { "name": "n", "fn": "count" } ], "lookups": [ { "name": "p", "entity": "Project", "foreignKey": "ProjectId", "label": "ClientName" } ] }"""));
+        Assert.Equal(["/lookups/0/entity unknown-entity"], Codes("""{ "entity": "Project", "groupBy": "ProjectId", "measures": [ { "name": "n", "fn": "count" } ], "lookups": [ { "name": "p", "entity": "Nothing", "foreignKey": "ProjectId", "label": "ProjectName" } ] }"""));
+        Assert.Equal(["/lookups/0/name duplicate"], Codes("""{ "entity": "Project", "groupBy": "ProjectId", "measures": [ { "name": "n", "fn": "count" } ], "lookups": [ { "name": "n", "entity": "Project", "foreignKey": "ProjectId", "label": "ProjectName" } ] }"""));
+        Assert.Equal(["/lookups/0/name duplicate"], Codes("""{ "entity": "Project", "groupBy": "ProjectId", "measures": [ { "name": "n", "fn": "count" } ], "lookups": [ { "name": "projectId", "entity": "Project", "foreignKey": "ProjectId", "label": "ProjectName" } ] }"""));
+        Assert.Equal(["/lookups wrong-type"], Codes("""{ "entity": "Project", "groupBy": "ProjectId", "measures": [ { "name": "n", "fn": "count" } ], "lookups": { } }"""));
+    }
+
+    [Fact]
+    public void Group_keys_get_their_label_and_the_empty_group_or_a_missing_label_gets_null()
+    {
+        var rows = new List<Dictionary<string, object?>>
+        {
+            new() { ["disciplineId"] = 2, ["n"] = 3 }, new() { ["disciplineId"] = 7, ["n"] = 1 }, new() { ["disciplineId"] = "", ["n"] = 4 }, new() { ["disciplineId"] = 2, ["n"] = 5 },
+        };
+        Assert.Equal([2, 7], EntityAggregateProvider.GroupIds(rows, "disciplineId").Cast<int>());
+        EntityAggregateProvider.Label(rows, "disciplineId", "disciplineName", new Dictionary<string, string> { ["2"] = "Piping" });
+        Assert.Equal(["Piping", null, null, "Piping"], rows.Select(r => (string?)r["disciplineName"]));
+        // no read right on the looked-up entity: no labels, every row gets null, the counts stay
+        EntityAggregateProvider.Label(rows, "disciplineId", "disciplineName", new Dictionary<string, string>());
+        Assert.All(rows, r => Assert.Null(r["disciplineName"]));
+        Assert.Equal([3, 1, 4, 5], rows.Select(r => (int)r["n"]!));
+    }
+
+    [Fact]
     public void Numbers_sort_as_numbers_so_ten_comes_after_nine()
     {
         var grouped = EntityAggregateProvider.Aggregate([["a", 9m], ["b", 10m], ["c", 100m]], "g", [new("v", "sum", 1)]);
