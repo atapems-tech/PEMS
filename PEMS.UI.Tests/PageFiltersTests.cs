@@ -40,8 +40,8 @@ public sealed class PageFiltersTests
         var sample = Sample();
         var own = sample.Fields.First(f => f.Kind == "select") with { AllText = PEMS.UI.Abstractions.TranslatableText.Of(("en", "All projects"), ("fa", "همه پروژه‌ها")) };
         var html = Render(sample with { Fields = [own, .. sample.Fields.Where(f => f.Kind != "select")] });
-        Assert.Contains("<option value=\"\">All projects</option>", html);
-        Assert.Contains("<option value=\"\">All</option>", Render(sample));
+        Assert.Matches("<option value(=\"\")?>All projects</option>", html);
+        Assert.Matches("<option value(=\"\")?>All</option>", Render(sample));
         var json = System.Text.Json.JsonSerializer.Deserialize<PageFilterField>("{\"name\":\"p\",\"label\":{\"en\":\"P\"},\"allText\":{\"en\":\"All P\"}}", PEMS.UI.Abstractions.PemsJson.Options)!;
         Assert.Equal("All P", json.AllText!.Texts["en"]);
     }

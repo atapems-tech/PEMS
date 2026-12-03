@@ -3,6 +3,16 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-03 - SCRUM-1021: the Typed Baseline final build is green
+
+### Fixed
+
+- Two UI test files compile again (string literals with real line breaks, a raw string with too few `$`).
+- The chat panel and rich-text merge fields keep Persian text readable in their JSON (relaxed encoder, as `PemsJson`).
+- No literal text in components: matrix toggles, button runs and the side navigation compute in `@code`; the grid pager and dialog close labels are fa/en texts.
+- The data grid stylesheet uses theme tokens only; the grid no longer falls back to a browser `confirm`.
+- The day-labour request grid lists the `description` field it searches, so every shipped definition loads again.
+
 ## 2026-12-03 - SCRUM-947: a suggestion on the first line of a text area
 
 ### Added

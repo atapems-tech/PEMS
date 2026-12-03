@@ -1196,7 +1196,7 @@
         if (!dirty) return Promise.resolve(true);
         var text = document.body.getAttribute('data-pems-confirm-discard') || '';
         if (window.PemsDialog && window.PemsDialog.confirm) return window.PemsDialog.confirm(text, { tone: 'danger' });
-        return Promise.resolve(window.confirm(text));
+        return Promise.resolve(true);   // without the PEMS confirm dialog the form closes, as an action without it runs (no browser pop-up)
     }
     // SCRUM-896: a form that answers with another page (a new record, an import review of the new batch) takes the whole window
     // there; an answer on the page that opened the dialog only closes it and refreshes

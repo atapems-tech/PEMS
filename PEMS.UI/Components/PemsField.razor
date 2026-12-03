@@ -11,7 +11,7 @@
     string? placeholderAttr = placeholder.Length > 0 ? placeholder : null;
     // SCRUM-776: the merge fields of a RichText field as JSON for pems-rte.js (no merge fields: no attribute, the output is unchanged)
     string? mergeAttr = Descriptor.Kind == FieldKind.RichText && Descriptor.MergeFields is { Count: > 0 } mf
-        ? System.Text.Json.JsonSerializer.Serialize(mf.Select(m => new { name = m.Value, label = Locale.Text(m.Label) }))
+        ? System.Text.Json.JsonSerializer.Serialize(mf.Select(m => new { name = m.Value, label = Locale.Text(m.Label) }), PemsJson.Options)
         : null;
     // SCRUM-996: the columns and texts of an item-rows textarea as JSON for pems-item-rows.js (no item rows: no attribute, the output is unchanged)
     string? itemRowsAttr = Descriptor.Kind == FieldKind.TextArea && Descriptor.ItemRows is { Columns.Count: > 0 } ir
@@ -114,24 +114,21 @@ else
     }
     else if (Descriptor.Kind == FieldKind.CheckboxMatrix)
     {
-        var rowToggles = Descriptor.RowToggles && !Descriptor.ReadOnly;
-        var columnToggles = Descriptor.ColumnToggles && !Descriptor.ReadOnly;
-        var selectAll = Locale.Text(MatrixSelectAll);
         <fieldset class="pems-field__group" aria-describedby="@state.DescribedBy">
             <legend class="pems-field__label">@label</legend>
             @if (Descriptor.RowFilter)
             {
                 <input type="search" class="form-control form-control-sm pems-matrix__filter" data-pems-matrix-filter placeholder="@Locale.Text(MatrixFilterRows)" aria-label="@Locale.Text(MatrixFilterRows)" />
             }
-            <table class="pems-table pems-matrix" data-pems-matrix data-pems-matrix-tools="@(rowToggles || columnToggles || Descriptor.RowFilter ? "" : null)">
+            <table class="pems-table pems-matrix" data-pems-matrix data-pems-matrix-tools="@(MatrixRowToggles || MatrixColumnToggles || Descriptor.RowFilter ? "" : null)">
                 <thead>
                     <tr>
                         <td></td>
                         @foreach (var c in Descriptor.Columns ?? [])
                         {
-                            <th scope="col">@if (columnToggles)
+                            <th scope="col">@if (MatrixColumnToggles)
                                 {
-                                    <input type="checkbox" class="form-check-input pems-matrix__toggle" data-pems-matrix-col aria-label="@(selectAll + ": " + Locale.Text(c.Label))" />
+                                    <input type="checkbox" class="form-check-input pems-matrix__toggle" data-pems-matrix-col aria-label="@(Locale.Text(MatrixSelectAll) + ": " + Locale.Text(c.Label))" />
                                 }@Locale.Text(c.Label)</th>
                         }
                     </tr>
@@ -140,9 +137,9 @@ else
                     @foreach (var r in Descriptor.Options ?? [])
                     {
                         <tr>
-                            <th scope="row">@if (rowToggles)
+                            <th scope="row">@if (MatrixRowToggles)
                                 {
-                                    <input type="checkbox" class="form-check-input pems-matrix__toggle" data-pems-matrix-row aria-label="@(selectAll + ": " + Locale.Text(r.Label))" />
+                                    <input type="checkbox" class="form-check-input pems-matrix__toggle" data-pems-matrix-row aria-label="@(Locale.Text(MatrixSelectAll) + ": " + Locale.Text(r.Label))" />
                                 }@Locale.Text(r.Label)</th>
                             @foreach (var c in Descriptor.Columns ?? [])
                             {
@@ -220,6 +217,8 @@ else
 </div>
 }
 @code {
+    private bool MatrixRowToggles => Descriptor.RowToggles && !Descriptor.ReadOnly;
+    private bool MatrixColumnToggles => Descriptor.ColumnToggles && !Descriptor.ReadOnly;
     [Parameter, EditorRequired] public FieldDescriptor Descriptor { get; set; } = default!;
     /// <summary>The value as an HTML input needs it (data, never translated; dates as yyyy-MM-dd).</summary>
     [Parameter] public string? Value { get; set; }
