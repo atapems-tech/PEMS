@@ -4,26 +4,23 @@
   "appKey": "core",
   "version": 1,
   "title": {
-    "en": "ToggleStandardReferenceActive",
-    "fa": "وضعیت Standard Reference به‌روزرسانی شد."
+    "en": "Activate or deactivate standard reference",
+    "fa": "فعال یا غیرفعال کردن استاندارد مرجع"
   },
   "description": {
-    "en": "ToggleStandardReferenceActive",
-    "fa": "وضعیت Standard Reference به‌روزرسانی شد."
+    "en": "Activate or deactivate standard reference",
+    "fa": "فعال یا غیرفعال کردن استاندارد مرجع"
   },
   "payload": {
     "kind": "handler",
-    "handler": "operation.invoke",
+    "handler": "entity.toggle",
     "parameters": {
-      "model": "MaintenanceMasterData",
-      "action": "ToggleStandardReferenceActive",
-      "args": {
-        "id": "field:id"
-      }
+      "entity": "StandardReference",
+      "property": "IsActive"
     },
     "success": {
-      "en": "وضعیت Standard Reference به‌روزرسانی شد.",
-      "fa": "وضعیت Standard Reference به‌روزرسانی شد."
+      "en": "Standard reference status updated.",
+      "fa": "وضعیت مرجع استاندارد به‌روزرسانی شد."
     },
     "redirect": "/p/maintenance-master-data"
   }

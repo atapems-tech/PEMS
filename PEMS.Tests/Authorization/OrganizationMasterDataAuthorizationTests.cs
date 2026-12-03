@@ -85,15 +85,26 @@ public class OrganizationMasterDataAuthorizationTests
 
     // ================= Maintenance Master Data =================
 
+    private sealed class AllowAll : PEMS.Application.Definitions.IDefinitionAccess
+    {
+        public Task<bool> CanOpenAsync(string? permission, IReadOnlyCollection<string> roles, CancellationToken ct = default) => Task.FromResult(true);
+    }
+
     [Fact]
     public async Task MaintenanceMasterData_CreateGroup_WithPermission_Creates()
     {
         var (ctx, perms, user) = await CreateInfra(nameof(MaintenanceMasterData_CreateGroup_WithPermission_Creates), role: SystemRoles.EngineeringSupervisor);
-        var ops = new PEMS.Web.Services.MaintenanceMasterDataOperations(ctx, new OrganizationStructureService(ctx));
+        // SCRUM-1144: the create is the shipped mmd-create-group definition on the generic entity.create handler (the permission itself is not under test here, as before)
+        var discipline = new Discipline { Code = "MECH", Name = "Mechanical", IsActive = true, CreatedDate = DateTime.Now };
+        ctx.Disciplines.Add(discipline);
+        await ctx.SaveChangesAsync();
+        var scopes = new ServiceCollection().AddScoped(_ => PemsDbContextFactory.CreateInMemory($"OrgMasterDataAuth_{nameof(MaintenanceMasterData_CreateGroup_WithPermission_Creates)}")).AddSingleton<PEMS.Application.Definitions.IDefinitionAccess>(new AllowAll()).BuildServiceProvider().GetRequiredService<IServiceScopeFactory>();
+        var parameters = (System.Text.Json.Nodes.JsonObject)System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, SystemDefinitionSeeder.FolderName, "action", "core", "mmd-create-group.json")))!["payload"]!["parameters"]!.AsObject();
+        var values = new Dictionary<string, string?> { ["code"] = "G1", ["name"] = "Group 1", ["disciplineId"] = discipline.DisciplineId.ToString(System.Globalization.CultureInfo.InvariantCulture) };
 
-        var result = await ops.CreateGroupAsync("G1", "Group 1", 1, null);
+        var result = await new PEMS.Web.Definitions.EntityCreateAction(scopes, PEMS.Web.Definitions.EntityCatalog.Default()).ExecuteAsync(new PEMS.Web.Definitions.ActionInvocation(values, "en", [SystemRoles.EngineeringSupervisor], "x", parameters), CancellationToken.None);
 
-        Assert.True(result.Success);
+        Assert.True(result.Ok);
         Assert.Single(ctx.MaintenanceGroups);
     }
 

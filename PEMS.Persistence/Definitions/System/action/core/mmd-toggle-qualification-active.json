@@ -4,25 +4,22 @@
   "appKey": "core",
   "version": 1,
   "title": {
-    "en": "ToggleQualificationActive",
-    "fa": "وضعیت صلاحیت به‌روزرسانی شد."
+    "en": "Activate or deactivate qualification",
+    "fa": "فعال یا غیرفعال کردن صلاحیت"
   },
   "description": {
-    "en": "ToggleQualificationActive",
-    "fa": "وضعیت صلاحیت به‌روزرسانی شد."
+    "en": "Activate or deactivate qualification",
+    "fa": "فعال یا غیرفعال کردن صلاحیت"
   },
   "payload": {
     "kind": "handler",
-    "handler": "operation.invoke",
+    "handler": "entity.toggle",
     "parameters": {
-      "model": "MaintenanceMasterData",
-      "action": "ToggleQualificationActive",
-      "args": {
-        "id": "field:id"
-      }
+      "entity": "Qualification",
+      "property": "IsActive"
     },
     "success": {
-      "en": "وضعیت صلاحیت به‌روزرسانی شد.",
+      "en": "Qualification status updated.",
       "fa": "وضعیت صلاحیت به‌روزرسانی شد."
     },
     "redirect": "/p/maintenance-master-data"

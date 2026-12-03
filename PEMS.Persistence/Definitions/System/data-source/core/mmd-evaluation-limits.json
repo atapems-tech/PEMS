@@ -13,10 +13,34 @@
   },
   "payload": {
     "kind": "grid",
-    "provider": "operation",
+    "provider": "entity",
     "parameters": {
-      "model": "MaintenanceMasterDataPage",
-      "action": "EvaluationLimits"
+      "entity": "EvaluationLimit",
+      "fields": [
+        "EvaluationLimitId",
+        "EvaluationProfileId",
+        "Status",
+        "LowValue",
+        "HighValue",
+        "LowInclusive",
+        "HighInclusive",
+        "IsActive"
+      ],
+      "search": [
+        "Status"
+      ],
+      "sort": [
+        "EvaluationProfileId",
+        "EvaluationLimitId"
+      ],
+      "lookups": [
+        {
+          "name": "evaluationProfile",
+          "entity": "EvaluationProfile",
+          "foreignKey": "EvaluationProfileId",
+          "label": "Code"
+        }
+      ]
     }
   }
 }

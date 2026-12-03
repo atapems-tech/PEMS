@@ -4,18 +4,18 @@
   "appKey": "core",
   "version": 1,
   "title": {
-    "en": "MoveGroup",
-    "fa": "MoveGroup"
+    "en": "Move maintenance group",
+    "fa": "جابه‌جایی گروه تعمیراتی"
   },
   "description": {
-    "en": "MoveGroup",
-    "fa": "MoveGroup"
+    "en": "Move maintenance group",
+    "fa": "جابه‌جایی گروه تعمیراتی"
   },
   "payload": {
     "id": "mmd-move-group",
     "title": {
-      "en": "MoveGroup",
-      "fa": "MoveGroup"
+      "en": "Move maintenance group",
+      "fa": "جابه‌جایی گروه تعمیراتی"
     },
     "submitLabel": {
       "en": "Submit",
@@ -27,8 +27,8 @@
       {
         "name": "maintenanceGroupId",
         "label": {
-          "en": "Maintenance group id",
-          "fa": "maintenanceGroupId"
+          "en": "Maintenance group",
+          "fa": "گروه تعمیراتی"
         },
         "kind": "select",
         "required": true,
@@ -43,8 +43,8 @@
       {
         "name": "newParentMaintenanceGroupId",
         "label": {
-          "en": "New parent maintenance group id",
-          "fa": "newParentMaintenanceGroupId"
+          "en": "New parent group",
+          "fa": "گروه والد جدید"
         },
         "kind": "select",
         "optionsFrom": "mmd-groups-choices"

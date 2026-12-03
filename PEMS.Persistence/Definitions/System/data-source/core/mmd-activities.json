@@ -13,10 +13,43 @@
   },
   "payload": {
     "kind": "grid",
-    "provider": "operation",
+    "provider": "entity",
     "parameters": {
-      "model": "MaintenanceMasterDataPage",
-      "action": "Activities"
+      "entity": "MaintenanceActivity",
+      "fields": [
+        "Code",
+        "Name",
+        "MaintenanceGroupId",
+        "MaintenanceTypeId",
+        "IsActive",
+        "DisplayOrder"
+      ],
+      "search": [
+        "Code",
+        "Name"
+      ],
+      "sort": [
+        "MaintenanceGroupId",
+        "DisplayOrder",
+        "Name"
+      ],
+      "where": {
+        "IsActive": true
+      },
+      "lookups": [
+        {
+          "name": "maintenanceGroup",
+          "entity": "MaintenanceGroup",
+          "foreignKey": "MaintenanceGroupId",
+          "label": "Name"
+        },
+        {
+          "name": "maintenanceType",
+          "entity": "MaintenanceType",
+          "foreignKey": "MaintenanceTypeId",
+          "label": "Name"
+        }
+      ]
     }
   }
 }

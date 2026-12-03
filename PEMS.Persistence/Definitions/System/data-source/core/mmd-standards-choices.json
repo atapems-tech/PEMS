@@ -5,20 +5,20 @@
   "version": 1,
   "title": {
     "en": "Standards",
-    "fa": "Standards"
+    "fa": "استانداردها"
   },
   "description": {
     "en": "Standards",
-    "fa": "Standards"
+    "fa": "استانداردها"
   },
   "payload": {
     "kind": "provider",
-    "provider": "operation-options",
+    "provider": "entity-options",
     "parameters": {
-      "model": "MaintenanceMasterDataPage",
-      "action": "StandardsChoices",
-      "value": "value",
-      "label": "label"
+      "entity": "StandardReference",
+      "value": "StandardReferenceId",
+      "label": "Code",
+      "active": "IsActive"
     }
   }
 }

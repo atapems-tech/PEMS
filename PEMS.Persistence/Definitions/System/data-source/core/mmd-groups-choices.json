@@ -5,20 +5,20 @@
   "version": 1,
   "title": {
     "en": "Groups",
-    "fa": "Groups"
+    "fa": "گروه‌های تعمیراتی"
   },
   "description": {
     "en": "Groups",
-    "fa": "Groups"
+    "fa": "گروه‌های تعمیراتی"
   },
   "payload": {
     "kind": "provider",
-    "provider": "operation-options",
+    "provider": "entity-options",
     "parameters": {
-      "model": "MaintenanceMasterDataPage",
-      "action": "GroupsChoices",
-      "value": "value",
-      "label": "label"
+      "entity": "MaintenanceGroup",
+      "value": "MaintenanceGroupId",
+      "label": "Name",
+      "active": "IsActive"
     }
   }
 }

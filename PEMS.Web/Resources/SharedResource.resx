@@ -898,6 +898,14 @@
   <data name="Rcm_Err_InspectionExceedsPf" xml:space="preserve"><value>The inspection interval cannot exceed the P-F interval.</value></data>
   <data name="Rcm_Err_ClassRequired" xml:space="preserve"><value>The equipment class is required.</value></data>
   <data name="Rcm_Err_ClassNotFound" xml:space="preserve"><value>The equipment class was not found or is inactive.</value></data>
+  <data name="Mmd_Err_ActivityCodeNameRequired" xml:space="preserve"><value>The maintenance activity code and name are required.</value></data>
+  <data name="Mmd_Err_GroupNotActive" xml:space="preserve"><value>The selected maintenance group is not valid or not active.</value></data>
+  <data name="Mmd_Err_ActivityCodeDuplicate" xml:space="preserve"><value>A maintenance activity with this code already exists.</value></data>
+  <data name="Mmd_Err_ProfileRequired" xml:space="preserve"><value>The code, name and variable type are required.</value></data>
+  <data name="Mmd_Err_ProfileCodeDuplicate" xml:space="preserve"><value>An evaluation profile with this code already exists.</value></data>
+  <data name="Mmd_Err_LimitStatusRequired" xml:space="preserve"><value>The status is required.</value></data>
+  <data name="Mmd_Err_LimitValueRequired" xml:space="preserve"><value>Enter at least one of the low or high values; an empty or assumed threshold is not saved.</value></data>
+  <data name="Mmd_Err_ProfileNotFound" xml:space="preserve"><value>The evaluation profile is not valid.</value></data>
   <data name="Rcm_Err_FailureModeNotFound" xml:space="preserve"><value>The failure mode was not found in the catalogue or is inactive.</value></data>
   <data name="Rcm_Err_FailureModeClassMismatch" xml:space="preserve"><value>The failure mode does not belong to the selected equipment class.</value></data>
   <data name="Rcm_Err_FailureCauseNotFound" xml:space="preserve"><value>The failure cause was not found or is inactive.</value></data>

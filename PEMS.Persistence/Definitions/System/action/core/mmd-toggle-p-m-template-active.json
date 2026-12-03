@@ -4,26 +4,23 @@
   "appKey": "core",
   "version": 1,
   "title": {
-    "en": "TogglePMTemplateActive",
-    "fa": "وضعیت PM Template به‌روزرسانی شد."
+    "en": "Activate or deactivate PM template",
+    "fa": "فعال یا غیرفعال کردن قالب نگهداری پیشگیرانه"
   },
   "description": {
-    "en": "TogglePMTemplateActive",
-    "fa": "وضعیت PM Template به‌روزرسانی شد."
+    "en": "Activate or deactivate PM template",
+    "fa": "فعال یا غیرفعال کردن قالب نگهداری پیشگیرانه"
   },
   "payload": {
     "kind": "handler",
-    "handler": "operation.invoke",
+    "handler": "entity.toggle",
     "parameters": {
-      "model": "MaintenanceMasterData",
-      "action": "TogglePMTemplateActive",
-      "args": {
-        "id": "field:id"
-      }
+      "entity": "PMTemplate",
+      "property": "IsActive"
     },
     "success": {
-      "en": "وضعیت PM Template به‌روزرسانی شد.",
-      "fa": "وضعیت PM Template به‌روزرسانی شد."
+      "en": "PM template status updated.",
+      "fa": "وضعیت قالب نگهداری پیشگیرانه به‌روزرسانی شد."
     },
     "redirect": "/p/maintenance-master-data"
   }

@@ -4,26 +4,23 @@
   "appKey": "core",
   "version": 1,
   "title": {
-    "en": "ToggleConditionPriorityMappingActive",
-    "fa": "وضعیت نگاشت Condition→Priority به‌روزرسانی شد."
+    "en": "Activate or deactivate condition to priority mapping",
+    "fa": "فعال یا غیرفعال کردن نگاشت وضعیت به اولویت"
   },
   "description": {
-    "en": "ToggleConditionPriorityMappingActive",
-    "fa": "وضعیت نگاشت Condition→Priority به‌روزرسانی شد."
+    "en": "Activate or deactivate condition to priority mapping",
+    "fa": "فعال یا غیرفعال کردن نگاشت وضعیت به اولویت"
   },
   "payload": {
     "kind": "handler",
-    "handler": "operation.invoke",
+    "handler": "entity.toggle",
     "parameters": {
-      "model": "MaintenanceMasterData",
-      "action": "ToggleConditionPriorityMappingActive",
-      "args": {
-        "id": "field:id"
-      }
+      "entity": "ConditionPriorityMapping",
+      "property": "IsActive"
     },
     "success": {
-      "en": "وضعیت نگاشت Condition→Priority به‌روزرسانی شد.",
-      "fa": "وضعیت نگاشت Condition→Priority به‌روزرسانی شد."
+      "en": "Condition to priority mapping status updated.",
+      "fa": "وضعیت نگاشت وضعیت به اولویت به‌روزرسانی شد."
     },
     "redirect": "/p/maintenance-master-data"
   }

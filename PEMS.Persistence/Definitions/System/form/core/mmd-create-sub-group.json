@@ -4,18 +4,18 @@
   "appKey": "core",
   "version": 1,
   "title": {
-    "en": "CreateSubGroup",
-    "fa": "CreateSubGroup"
+    "en": "Create maintenance sub-group",
+    "fa": "ایجاد زیرگروه تعمیراتی"
   },
   "description": {
-    "en": "CreateSubGroup",
-    "fa": "CreateSubGroup"
+    "en": "Create maintenance sub-group",
+    "fa": "ایجاد زیرگروه تعمیراتی"
   },
   "payload": {
     "id": "mmd-create-sub-group",
     "title": {
-      "en": "CreateSubGroup",
-      "fa": "CreateSubGroup"
+      "en": "Create maintenance sub-group",
+      "fa": "ایجاد زیرگروه تعمیراتی"
     },
     "submitLabel": {
       "en": "Submit",
@@ -28,7 +28,7 @@
         "name": "code",
         "label": {
           "en": "Code",
-          "fa": "code"
+          "fa": "کد"
         },
         "kind": "text",
         "required": true,
@@ -44,7 +44,7 @@
         "name": "name",
         "label": {
           "en": "Name",
-          "fa": "name"
+          "fa": "نام"
         },
         "kind": "text",
         "required": true,
@@ -59,8 +59,8 @@
       {
         "name": "disciplineId",
         "label": {
-          "en": "Discipline id",
-          "fa": "disciplineId"
+          "en": "Discipline",
+          "fa": "دیسیپلین"
         },
         "kind": "select",
         "required": true,
@@ -75,8 +75,8 @@
       {
         "name": "parentMaintenanceGroupId",
         "label": {
-          "en": "Parent maintenance group id",
-          "fa": "parentMaintenanceGroupId"
+          "en": "Parent group",
+          "fa": "گروه والد"
         },
         "kind": "select",
         "required": true,
@@ -92,7 +92,7 @@
         "name": "description",
         "label": {
           "en": "Description",
-          "fa": "description"
+          "fa": "شرح"
         },
         "kind": "text",
         "maxLength": 500

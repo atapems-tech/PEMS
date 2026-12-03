@@ -5,20 +5,20 @@
   "version": 1,
   "title": {
     "en": "EquipmentClasses",
-    "fa": "EquipmentClasses"
+    "fa": "کلاس‌های تجهیز"
   },
   "description": {
     "en": "EquipmentClasses",
-    "fa": "EquipmentClasses"
+    "fa": "کلاس‌های تجهیز"
   },
   "payload": {
     "kind": "provider",
-    "provider": "operation-options",
+    "provider": "entity-options",
     "parameters": {
-      "model": "MaintenanceMasterDataPage",
-      "action": "EquipmentClassesChoices",
-      "value": "value",
-      "label": "label"
+      "entity": "EquipmentClass",
+      "value": "EquipmentClassId",
+      "label": "Name",
+      "active": "IsActive"
     }
   }
 }

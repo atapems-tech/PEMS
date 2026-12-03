@@ -4,18 +4,18 @@
   "appKey": "core",
   "version": 1,
   "title": {
-    "en": "AddEvaluationLimit",
-    "fa": "AddEvaluationLimit"
+    "en": "Add evaluation limit",
+    "fa": "افزودن آستانه‌ی ارزیابی"
   },
   "description": {
-    "en": "AddEvaluationLimit",
-    "fa": "AddEvaluationLimit"
+    "en": "Add evaluation limit",
+    "fa": "افزودن آستانه‌ی ارزیابی"
   },
   "payload": {
     "id": "mmd-add-evaluation-limit",
     "title": {
-      "en": "AddEvaluationLimit",
-      "fa": "AddEvaluationLimit"
+      "en": "Add evaluation limit",
+      "fa": "افزودن آستانه‌ی ارزیابی"
     },
     "openIn": "dialog",
     "submitLabel": {
@@ -28,8 +28,8 @@
       {
         "name": "evaluationProfileId",
         "label": {
-          "en": "Evaluation profile id",
-          "fa": "evaluationProfileId"
+          "en": "Evaluation profile",
+          "fa": "پروفایل ارزیابی"
         },
         "kind": "select",
         "required": true,
@@ -45,7 +45,7 @@
         "name": "status",
         "label": {
           "en": "Status",
-          "fa": "status"
+          "fa": "وضعیت"
         },
         "kind": "text",
         "required": true,
@@ -61,7 +61,7 @@
         "name": "lowValue",
         "label": {
           "en": "Low value",
-          "fa": "lowValue"
+          "fa": "مقدار پایین"
         },
         "kind": "number"
       },
@@ -69,23 +69,23 @@
         "name": "highValue",
         "label": {
           "en": "High value",
-          "fa": "highValue"
+          "fa": "مقدار بالا"
         },
         "kind": "number"
       },
       {
         "name": "lowInclusive",
         "label": {
-          "en": "Low inclusive",
-          "fa": "lowInclusive"
+          "en": "Low value included",
+          "fa": "شامل مقدار پایین"
         },
         "kind": "checkbox"
       },
       {
         "name": "highInclusive",
         "label": {
-          "en": "High inclusive",
-          "fa": "highInclusive"
+          "en": "High value included",
+          "fa": "شامل مقدار بالا"
         },
         "kind": "checkbox"
       }

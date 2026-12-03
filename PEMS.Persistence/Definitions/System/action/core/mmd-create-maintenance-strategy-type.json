@@ -4,29 +4,48 @@
   "appKey": "core",
   "version": 1,
   "title": {
-    "en": "CreateMaintenanceStrategyType",
-    "fa": "Maintenance Strategy Type ساخته شد."
+    "en": "Create maintenance strategy type",
+    "fa": "ایجاد نوع استراتژی تعمیرات"
   },
   "description": {
-    "en": "CreateMaintenanceStrategyType",
-    "fa": "Maintenance Strategy Type ساخته شد."
+    "en": "Create maintenance strategy type",
+    "fa": "ایجاد نوع استراتژی تعمیرات"
   },
   "payload": {
     "kind": "handler",
-    "handler": "operation.invoke",
+    "handler": "entity.create",
     "parameters": {
-      "model": "MaintenanceMasterData",
-      "action": "CreateMaintenanceStrategyType",
-      "args": {
-        "code": "field:code",
-        "name": "field:name",
-        "nameFa": "field:nameFa",
-        "description": "field:description"
-      }
+      "entity": "MaintenanceStrategyType",
+      "map": {
+        "code": "Code",
+        "name": "Name",
+        "nameFa": "NameFa",
+        "description": "Description"
+      },
+      "required": [
+        "Code",
+        "Name"
+      ],
+      "defaults": {
+        "IsSystemDefault": false,
+        "IsActive": true,
+        "CreatedDate": "$now"
+      },
+      "unique": [
+        {
+          "fields": [
+            "Code"
+          ],
+          "message": {
+            "en": "A strategy type with the same code already exists.",
+            "fa": "نوع استراتژی با همین کد از قبل وجود دارد."
+          }
+        }
+      ]
     },
     "success": {
-      "en": "Maintenance Strategy Type ساخته شد.",
-      "fa": "Maintenance Strategy Type ساخته شد."
+      "en": "Maintenance strategy type created.",
+      "fa": "نوع استراتژی نگهداری ساخته شد."
     },
     "redirect": "/p/maintenance-master-data"
   }

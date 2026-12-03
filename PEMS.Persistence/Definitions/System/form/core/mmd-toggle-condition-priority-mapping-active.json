@@ -4,18 +4,18 @@
   "appKey": "core",
   "version": 1,
   "title": {
-    "en": "ToggleConditionPriorityMappingActive",
-    "fa": "ToggleConditionPriorityMappingActive"
+    "en": "Activate or deactivate condition to priority mapping",
+    "fa": "فعال یا غیرفعال کردن نگاشت وضعیت به اولویت"
   },
   "description": {
-    "en": "ToggleConditionPriorityMappingActive",
-    "fa": "ToggleConditionPriorityMappingActive"
+    "en": "Activate or deactivate condition to priority mapping",
+    "fa": "فعال یا غیرفعال کردن نگاشت وضعیت به اولویت"
   },
   "payload": {
     "id": "mmd-toggle-condition-priority-mapping-active",
     "title": {
-      "en": "ToggleConditionPriorityMappingActive",
-      "fa": "ToggleConditionPriorityMappingActive"
+      "en": "Activate or deactivate condition to priority mapping",
+      "fa": "فعال یا غیرفعال کردن نگاشت وضعیت به اولویت"
     },
     "submitLabel": {
       "en": "Submit",
@@ -27,8 +27,8 @@
       {
         "name": "id",
         "label": {
-          "en": "Id",
-          "fa": "id"
+          "en": "Record",
+          "fa": "رکورد"
         },
         "kind": "number",
         "required": true,

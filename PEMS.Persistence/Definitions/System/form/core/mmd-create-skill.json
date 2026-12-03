@@ -4,18 +4,18 @@
   "appKey": "core",
   "version": 1,
   "title": {
-    "en": "CreateSkill",
-    "fa": "CreateSkill"
+    "en": "Create skill",
+    "fa": "ایجاد مهارت"
   },
   "description": {
-    "en": "CreateSkill",
-    "fa": "CreateSkill"
+    "en": "Create skill",
+    "fa": "ایجاد مهارت"
   },
   "payload": {
     "id": "mmd-create-skill",
     "title": {
-      "en": "CreateSkill",
-      "fa": "CreateSkill"
+      "en": "Create skill",
+      "fa": "ایجاد مهارت"
     },
     "openIn": "dialog",
     "submitLabel": {
@@ -29,7 +29,7 @@
         "name": "name",
         "label": {
           "en": "Name",
-          "fa": "name"
+          "fa": "نام"
         },
         "kind": "text",
         "required": true,
@@ -44,8 +44,8 @@
       {
         "name": "disciplineId",
         "label": {
-          "en": "Discipline id",
-          "fa": "disciplineId"
+          "en": "Discipline",
+          "fa": "دیسیپلین"
         },
         "kind": "select",
         "optionsFrom": "mmd-disciplines-choices"
@@ -54,7 +54,7 @@
         "name": "description",
         "label": {
           "en": "Description",
-          "fa": "description"
+          "fa": "شرح"
         },
         "kind": "text",
         "maxLength": 500

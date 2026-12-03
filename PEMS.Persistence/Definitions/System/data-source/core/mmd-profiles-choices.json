@@ -5,20 +5,19 @@
   "version": 1,
   "title": {
     "en": "Profiles",
-    "fa": "Profiles"
+    "fa": "پروفایل‌های ارزیابی"
   },
   "description": {
     "en": "Profiles",
-    "fa": "Profiles"
+    "fa": "پروفایل‌های ارزیابی"
   },
   "payload": {
     "kind": "provider",
-    "provider": "operation-options",
+    "provider": "entity-options",
     "parameters": {
-      "model": "MaintenanceMasterDataPage",
-      "action": "ProfilesChoices",
-      "value": "value",
-      "label": "label"
+      "entity": "EvaluationProfile",
+      "value": "EvaluationProfileId",
+      "label": "Code"
     }
   }
 }

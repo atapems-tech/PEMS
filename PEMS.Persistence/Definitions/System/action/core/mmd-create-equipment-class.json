@@ -4,29 +4,48 @@
   "appKey": "core",
   "version": 1,
   "title": {
-    "en": "CreateEquipmentClass",
-    "fa": "Equipment Class ساخته شد."
+    "en": "Create equipment class",
+    "fa": "ایجاد کلاس تجهیز"
   },
   "description": {
-    "en": "CreateEquipmentClass",
-    "fa": "Equipment Class ساخته شد."
+    "en": "Create equipment class",
+    "fa": "ایجاد کلاس تجهیز"
   },
   "payload": {
     "kind": "handler",
-    "handler": "operation.invoke",
+    "handler": "entity.create",
     "parameters": {
-      "model": "MaintenanceMasterData",
-      "action": "CreateEquipmentClass",
-      "args": {
-        "code": "field:code",
-        "name": "field:name",
-        "nameFa": "field:nameFa",
-        "description": "field:description"
-      }
+      "entity": "EquipmentClass",
+      "map": {
+        "code": "Code",
+        "name": "Name",
+        "nameFa": "NameFa",
+        "description": "Description"
+      },
+      "required": [
+        "Code",
+        "Name"
+      ],
+      "defaults": {
+        "IsSystemDefault": false,
+        "IsActive": true,
+        "CreatedDate": "$now"
+      },
+      "unique": [
+        {
+          "fields": [
+            "Code"
+          ],
+          "message": {
+            "en": "An equipment class with the same code already exists.",
+            "fa": "کلاس تجهیزی با همین کد از قبل وجود دارد."
+          }
+        }
+      ]
     },
     "success": {
-      "en": "Equipment Class ساخته شد.",
-      "fa": "Equipment Class ساخته شد."
+      "en": "Equipment class created.",
+      "fa": "کلاس تجهیز ساخته شد."
     },
     "redirect": "/p/maintenance-master-data"
   }

@@ -4,18 +4,18 @@
   "appKey": "core",
   "version": 1,
   "title": {
-    "en": "ToggleStandardReferenceActive",
-    "fa": "ToggleStandardReferenceActive"
+    "en": "Activate or deactivate standard reference",
+    "fa": "فعال یا غیرفعال کردن استاندارد مرجع"
   },
   "description": {
-    "en": "ToggleStandardReferenceActive",
-    "fa": "ToggleStandardReferenceActive"
+    "en": "Activate or deactivate standard reference",
+    "fa": "فعال یا غیرفعال کردن استاندارد مرجع"
   },
   "payload": {
     "id": "mmd-toggle-standard-reference-active",
     "title": {
-      "en": "ToggleStandardReferenceActive",
-      "fa": "ToggleStandardReferenceActive"
+      "en": "Activate or deactivate standard reference",
+      "fa": "فعال یا غیرفعال کردن استاندارد مرجع"
     },
     "submitLabel": {
       "en": "Submit",
@@ -27,8 +27,8 @@
       {
         "name": "id",
         "label": {
-          "en": "Id",
-          "fa": "id"
+          "en": "Record",
+          "fa": "رکورد"
         },
         "kind": "number",
         "required": true,

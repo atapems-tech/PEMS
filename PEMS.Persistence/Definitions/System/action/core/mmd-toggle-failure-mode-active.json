@@ -4,26 +4,23 @@
   "appKey": "core",
   "version": 1,
   "title": {
-    "en": "ToggleFailureModeActive",
-    "fa": "وضعیت Failure Mode به‌روزرسانی شد."
+    "en": "Activate or deactivate failure mode",
+    "fa": "فعال یا غیرفعال کردن حالت خرابی"
   },
   "description": {
-    "en": "ToggleFailureModeActive",
-    "fa": "وضعیت Failure Mode به‌روزرسانی شد."
+    "en": "Activate or deactivate failure mode",
+    "fa": "فعال یا غیرفعال کردن حالت خرابی"
   },
   "payload": {
     "kind": "handler",
-    "handler": "operation.invoke",
+    "handler": "entity.toggle",
     "parameters": {
-      "model": "MaintenanceMasterData",
-      "action": "ToggleFailureModeActive",
-      "args": {
-        "id": "field:id"
-      }
+      "entity": "FailureMode",
+      "property": "IsActive"
     },
     "success": {
-      "en": "وضعیت Failure Mode به‌روزرسانی شد.",
-      "fa": "وضعیت Failure Mode به‌روزرسانی شد."
+      "en": "Failure mode status updated.",
+      "fa": "وضعیت حالت خرابی به‌روزرسانی شد."
     },
     "redirect": "/p/maintenance-master-data"
   }

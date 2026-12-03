@@ -54,7 +54,7 @@
                 "href": "/f/mmd-create-group",
                 "text": {
                   "en": "Create group",
-                  "fa": "create-group"
+                  "fa": "ایجاد گروه تعمیراتی"
                 }
               },
               {
@@ -62,7 +62,7 @@
                 "href": "/f/mmd-create-sub-group",
                 "text": {
                   "en": "Create sub group",
-                  "fa": "create-sub-group"
+                  "fa": "ایجاد زیرگروه تعمیراتی"
                 }
               },
               {
@@ -70,7 +70,7 @@
                 "href": "/f/mmd-move-group",
                 "text": {
                   "en": "Move group",
-                  "fa": "move-group"
+                  "fa": "جابه‌جایی گروه تعمیراتی"
                 }
               }
             ]
@@ -199,7 +199,7 @@
                 "href": "/f/mmd-create-skill",
                 "text": {
                   "en": "Create skill",
-                  "fa": "create-skill"
+                  "fa": "ایجاد مهارت"
                 }
               }
             ]
@@ -326,7 +326,7 @@
                 "href": "/f/mmd-create-qualification",
                 "text": {
                   "en": "Create qualification",
-                  "fa": "create-qualification"
+                  "fa": "ایجاد صلاحیت"
                 }
               }
             ]
@@ -453,7 +453,7 @@
                 "href": "/f/mmd-create-certification",
                 "text": {
                   "en": "Create certification",
-                  "fa": "create-certification"
+                  "fa": "ایجاد گواهینامه"
                 }
               }
             ]
@@ -580,7 +580,7 @@
                 "href": "/f/mmd-create-maintenance-type",
                 "text": {
                   "en": "Create maintenance type",
-                  "fa": "create-maintenance-type"
+                  "fa": "ایجاد نوع تعمیرات"
                 }
               }
             ]
@@ -600,7 +600,7 @@
           "options": {
             "id": "g-maintenance-types",
             "url": "/d/mmd-maintenance-types",
-            "idField": "id",
+            "idField": "maintenanceTypeId",
             "columns": [
               {
                 "key": "code",
@@ -619,10 +619,10 @@
                 "width": 260
               },
               {
-                "key": "detail",
+                "key": "nameFa",
                 "header": {
-                  "en": "Details",
-                  "fa": "جزئیات"
+                  "en": "Persian name",
+                  "fa": "نام فارسی"
                 },
                 "width": 300
               },
@@ -652,7 +652,7 @@
                       "en": "Toggle active",
                       "fa": "تغییر فعال بودن"
                     },
-                    "url": "/f/mmd-toggle-maintenance-type-active?id={id}",
+                    "url": "/f/mmd-toggle-maintenance-type-active?id={maintenanceTypeId}",
                     "method": "get"
                   }
                 ]
@@ -707,7 +707,7 @@
                 "href": "/f/mmd-create-maintenance-strategy-type",
                 "text": {
                   "en": "Create maintenance strategy type",
-                  "fa": "create-maintenance-strategy-type"
+                  "fa": "ایجاد نوع استراتژی تعمیرات"
                 }
               }
             ]
@@ -727,7 +727,7 @@
           "options": {
             "id": "g-strategy-types",
             "url": "/d/mmd-strategy-types",
-            "idField": "id",
+            "idField": "maintenanceStrategyTypeId",
             "columns": [
               {
                 "key": "code",
@@ -746,10 +746,10 @@
                 "width": 260
               },
               {
-                "key": "detail",
+                "key": "nameFa",
                 "header": {
-                  "en": "Details",
-                  "fa": "جزئیات"
+                  "en": "Persian name",
+                  "fa": "نام فارسی"
                 },
                 "width": 300
               },
@@ -779,7 +779,7 @@
                       "en": "Toggle active",
                       "fa": "تغییر فعال بودن"
                     },
-                    "url": "/f/mmd-toggle-maintenance-strategy-type-active?id={id}",
+                    "url": "/f/mmd-toggle-maintenance-strategy-type-active?id={maintenanceStrategyTypeId}",
                     "method": "get"
                   }
                 ]
@@ -834,7 +834,7 @@
                 "href": "/f/mmd-create-equipment-class",
                 "text": {
                   "en": "Create equipment class",
-                  "fa": "create-equipment-class"
+                  "fa": "ایجاد کلاس تجهیز"
                 }
               }
             ]
@@ -854,7 +854,7 @@
           "options": {
             "id": "g-equipment-classes",
             "url": "/d/mmd-equipment-classes",
-            "idField": "id",
+            "idField": "equipmentClassId",
             "columns": [
               {
                 "key": "code",
@@ -873,10 +873,10 @@
                 "width": 260
               },
               {
-                "key": "detail",
+                "key": "nameFa",
                 "header": {
-                  "en": "Details",
-                  "fa": "جزئیات"
+                  "en": "Persian name",
+                  "fa": "نام فارسی"
                 },
                 "width": 300
               },
@@ -906,7 +906,7 @@
                       "en": "Toggle active",
                       "fa": "تغییر فعال بودن"
                     },
-                    "url": "/f/mmd-toggle-equipment-class-active?id={id}",
+                    "url": "/f/mmd-toggle-equipment-class-active?id={equipmentClassId}",
                     "method": "get"
                   }
                 ]
@@ -961,7 +961,7 @@
                 "href": "/f/mmd-create-standard-reference",
                 "text": {
                   "en": "Create standard reference",
-                  "fa": "create-standard-reference"
+                  "fa": "ایجاد استاندارد مرجع"
                 }
               }
             ]
@@ -981,7 +981,7 @@
           "options": {
             "id": "g-standards",
             "url": "/d/mmd-standards",
-            "idField": "id",
+            "idField": "standardReferenceId",
             "columns": [
               {
                 "key": "code",
@@ -992,20 +992,28 @@
                 "width": 130
               },
               {
-                "key": "name",
+                "key": "title",
                 "header": {
-                  "en": "Name",
-                  "fa": "نام"
+                  "en": "Title",
+                  "fa": "عنوان"
                 },
                 "width": 260
               },
               {
-                "key": "detail",
+                "key": "organization",
                 "header": {
-                  "en": "Details",
-                  "fa": "جزئیات"
+                  "en": "Organization",
+                  "fa": "سازمان"
                 },
-                "width": 300
+                "width": 150
+              },
+              {
+                "key": "standardNumber",
+                "header": {
+                  "en": "Standard number",
+                  "fa": "شماره استاندارد"
+                },
+                "width": 150
               },
               {
                 "key": "isActive",
@@ -1033,7 +1041,7 @@
                       "en": "Toggle active",
                       "fa": "تغییر فعال بودن"
                     },
-                    "url": "/f/mmd-toggle-standard-reference-active?id={id}",
+                    "url": "/f/mmd-toggle-standard-reference-active?id={standardReferenceId}",
                     "method": "get"
                   }
                 ]
@@ -1088,7 +1096,7 @@
                 "href": "/f/mmd-create-maintenance-activity",
                 "text": {
                   "en": "Create maintenance activity",
-                  "fa": "create-maintenance-activity"
+                  "fa": "ایجاد فعالیت تعمیراتی"
                 }
               }
             ]
@@ -1108,7 +1116,7 @@
           "options": {
             "id": "g-activities",
             "url": "/d/mmd-activities",
-            "idField": "id",
+            "idField": "maintenanceActivityId",
             "columns": [
               {
                 "key": "code",
@@ -1127,12 +1135,20 @@
                 "width": 260
               },
               {
-                "key": "detail",
+                "key": "maintenanceGroup",
                 "header": {
-                  "en": "Details",
-                  "fa": "جزئیات"
+                  "en": "Maintenance group",
+                  "fa": "گروه تعمیراتی"
                 },
-                "width": 300
+                "width": 150
+              },
+              {
+                "key": "maintenanceType",
+                "header": {
+                  "en": "Maintenance type",
+                  "fa": "نوع تعمیرات"
+                },
+                "width": 150
               },
               {
                 "key": "isActive",
@@ -1160,7 +1176,7 @@
                       "en": "Toggle active",
                       "fa": "تغییر فعال بودن"
                     },
-                    "url": "/f/mmd-toggle-maintenance-activity-active?id={id}",
+                    "url": "/f/mmd-toggle-maintenance-activity-active?id={maintenanceActivityId}",
                     "method": "get"
                   }
                 ]
@@ -1290,7 +1306,7 @@
                 "type": "heading",
                 "text": {
                   "en": "PM templates",
-                  "fa": "قالب‌های PM"
+                  "fa": "قالب‌های نگهداری پیشگیرانه"
                 },
                 "level": 3
               }
@@ -1300,7 +1316,7 @@
             "key": "pm-templates",
             "label": {
               "en": "PM Templates",
-              "fa": "قالب‌های PM"
+              "fa": "قالب‌های نگهداری پیشگیرانه"
             },
             "icon": "bi-calendar-check",
             "showCount": true
@@ -1312,7 +1328,7 @@
           "options": {
             "id": "g-pm-templates",
             "url": "/d/mmd-pm-templates",
-            "idField": "id",
+            "idField": "pMTemplateId",
             "columns": [
               {
                 "key": "code",
@@ -1331,12 +1347,20 @@
                 "width": 260
               },
               {
-                "key": "detail",
+                "key": "equipmentClass",
                 "header": {
-                  "en": "Details",
-                  "fa": "جزئیات"
+                  "en": "Equipment class",
+                  "fa": "کلاس تجهیز"
                 },
-                "width": 300
+                "width": 150
+              },
+              {
+                "key": "maintenanceStrategyType",
+                "header": {
+                  "en": "Strategy type",
+                  "fa": "نوع استراتژی"
+                },
+                "width": 150
               },
               {
                 "key": "isActive",
@@ -1364,7 +1388,7 @@
                       "en": "Toggle active",
                       "fa": "تغییر فعال بودن"
                     },
-                    "url": "/f/mmd-toggle-p-m-template-active?id={id}",
+                    "url": "/f/mmd-toggle-p-m-template-active?id={pMTemplateId}",
                     "method": "get"
                   }
                 ]
@@ -1377,7 +1401,7 @@
             "key": "pm-templates",
             "label": {
               "en": "PM Templates",
-              "fa": "قالب‌های PM"
+              "fa": "قالب‌های نگهداری پیشگیرانه"
             },
             "icon": "bi-calendar-check"
           }
@@ -1419,7 +1443,7 @@
                 "href": "/f/mmd-create-evaluation-profile",
                 "text": {
                   "en": "Create evaluation profile",
-                  "fa": "create-evaluation-profile"
+                  "fa": "ایجاد پروفایل ارزیابی"
                 }
               },
               {
@@ -1427,7 +1451,7 @@
                 "href": "/f/mmd-add-evaluation-limit",
                 "text": {
                   "en": "Add evaluation limit",
-                  "fa": "add-evaluation-limit"
+                  "fa": "افزودن آستانه‌ی ارزیابی"
                 }
               }
             ]
@@ -1447,7 +1471,7 @@
           "options": {
             "id": "g-evaluation-profiles",
             "url": "/d/mmd-evaluation-profiles",
-            "idField": "id",
+            "idField": "evaluationProfileId",
             "columns": [
               {
                 "key": "code",
@@ -1466,12 +1490,37 @@
                 "width": 260
               },
               {
-                "key": "detail",
+                "key": "variableType",
                 "header": {
-                  "en": "Details",
-                  "fa": "جزئیات"
+                  "en": "Variable type",
+                  "fa": "نوع متغیر"
                 },
-                "width": 300
+                "width": 120
+              },
+              {
+                "key": "standardReference",
+                "header": {
+                  "en": "Standard reference",
+                  "fa": "استاندارد مرجع"
+                },
+                "width": 120
+              },
+              {
+                "key": "equipmentClass",
+                "header": {
+                  "en": "Equipment class",
+                  "fa": "کلاس تجهیز"
+                },
+                "width": 140
+              },
+              {
+                "key": "limitCount",
+                "header": {
+                  "en": "Limits",
+                  "fa": "تعداد آستانه‌ها"
+                },
+                "width": 90,
+                "type": "number"
               },
               {
                 "key": "isActive",
@@ -1499,7 +1548,7 @@
                       "en": "Toggle active",
                       "fa": "تغییر فعال بودن"
                     },
-                    "url": "/f/mmd-toggle-evaluation-profile-active?id={id}",
+                    "url": "/f/mmd-toggle-evaluation-profile-active?id={evaluationProfileId}",
                     "method": "get"
                   }
                 ]
@@ -1548,31 +1597,59 @@
           "options": {
             "id": "g-evaluation-limits",
             "url": "/d/mmd-evaluation-limits",
-            "idField": "id",
+            "idField": "evaluationLimitId",
             "columns": [
               {
-                "key": "code",
+                "key": "evaluationProfile",
                 "header": {
-                  "en": "Code",
-                  "fa": "کد"
+                  "en": "Evaluation profile",
+                  "fa": "پروفایل ارزیابی"
                 },
                 "width": 130
               },
               {
-                "key": "name",
+                "key": "status",
                 "header": {
-                  "en": "Name",
-                  "fa": "نام"
+                  "en": "Status",
+                  "fa": "وضعیت"
                 },
-                "width": 260
+                "width": 130
               },
               {
-                "key": "detail",
+                "key": "lowValue",
                 "header": {
-                  "en": "Details",
-                  "fa": "جزئیات"
+                  "en": "Low value",
+                  "fa": "مقدار پایین"
                 },
-                "width": 300
+                "width": 100,
+                "type": "number"
+              },
+              {
+                "key": "lowInclusive",
+                "header": {
+                  "en": "Low included",
+                  "fa": "شامل پایین"
+                },
+                "width": 90,
+                "type": "bool"
+              },
+              {
+                "key": "highValue",
+                "header": {
+                  "en": "High value",
+                  "fa": "مقدار بالا"
+                },
+                "width": 100,
+                "type": "number"
+              },
+              {
+                "key": "highInclusive",
+                "header": {
+                  "en": "High included",
+                  "fa": "شامل بالا"
+                },
+                "width": 90,
+                "type": "bool"
               },
               {
                 "key": "isActive",
@@ -1600,7 +1677,7 @@
                       "en": "Toggle active",
                       "fa": "تغییر فعال بودن"
                     },
-                    "url": "/f/mmd-toggle-evaluation-limit-active?id={id}",
+                    "url": "/f/mmd-toggle-evaluation-limit-active?id={evaluationLimitId}",
                     "method": "get"
                   }
                 ]
@@ -1656,7 +1733,7 @@
                 "href": "/f/mmd-create-condition-priority-mapping",
                 "text": {
                   "en": "Create condition priority mapping",
-                  "fa": "create-condition-priority-mapping"
+                  "fa": "ایجاد نگاشت وضعیت به اولویت"
                 }
               },
               {
@@ -1664,7 +1741,7 @@
                 "href": "/f/mmd-update-condition-priority-mapping",
                 "text": {
                   "en": "Update condition priority mapping",
-                  "fa": "update-condition-priority-mapping"
+                  "fa": "ویرایش نگاشت وضعیت به اولویت"
                 }
               }
             ]
@@ -1684,31 +1761,23 @@
           "options": {
             "id": "g-condition-priorities",
             "url": "/d/mmd-condition-priorities",
-            "idField": "id",
+            "idField": "conditionPriorityMappingId",
             "columns": [
               {
-                "key": "code",
+                "key": "condition",
                 "header": {
-                  "en": "Code",
-                  "fa": "کد"
+                  "en": "Condition",
+                  "fa": "وضعیت تجهیز"
                 },
-                "width": 130
+                "width": 200
               },
               {
-                "key": "name",
+                "key": "priority",
                 "header": {
-                  "en": "Name",
-                  "fa": "نام"
+                  "en": "Priority",
+                  "fa": "اولویت"
                 },
-                "width": 260
-              },
-              {
-                "key": "detail",
-                "header": {
-                  "en": "Details",
-                  "fa": "جزئیات"
-                },
-                "width": 300
+                "width": 200
               },
               {
                 "key": "isActive",
@@ -1736,7 +1805,7 @@
                       "en": "Toggle active",
                       "fa": "تغییر فعال بودن"
                     },
-                    "url": "/f/mmd-toggle-condition-priority-mapping-active?id={id}",
+                    "url": "/f/mmd-toggle-condition-priority-mapping-active?id={conditionPriorityMappingId}",
                     "method": "get"
                   }
                 ]

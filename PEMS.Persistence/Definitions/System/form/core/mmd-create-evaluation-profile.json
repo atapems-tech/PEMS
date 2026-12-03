@@ -4,18 +4,18 @@
   "appKey": "core",
   "version": 1,
   "title": {
-    "en": "CreateEvaluationProfile",
-    "fa": "CreateEvaluationProfile"
+    "en": "Create evaluation profile",
+    "fa": "ایجاد پروفایل ارزیابی"
   },
   "description": {
-    "en": "CreateEvaluationProfile",
-    "fa": "CreateEvaluationProfile"
+    "en": "Create evaluation profile",
+    "fa": "ایجاد پروفایل ارزیابی"
   },
   "payload": {
     "id": "mmd-create-evaluation-profile",
     "title": {
-      "en": "CreateEvaluationProfile",
-      "fa": "CreateEvaluationProfile"
+      "en": "Create evaluation profile",
+      "fa": "ایجاد پروفایل ارزیابی"
     },
     "openIn": "dialog",
     "submitLabel": {
@@ -29,7 +29,7 @@
         "name": "code",
         "label": {
           "en": "Code",
-          "fa": "code"
+          "fa": "کد"
         },
         "kind": "text",
         "required": true,
@@ -45,7 +45,7 @@
         "name": "name",
         "label": {
           "en": "Name",
-          "fa": "name"
+          "fa": "نام"
         },
         "kind": "text",
         "required": true,
@@ -60,8 +60,8 @@
       {
         "name": "nameFa",
         "label": {
-          "en": "Name fa",
-          "fa": "nameFa"
+          "en": "Persian name",
+          "fa": "نام فارسی"
         },
         "kind": "text",
         "maxLength": 500
@@ -70,7 +70,7 @@
         "name": "variableType",
         "label": {
           "en": "Variable type",
-          "fa": "variableType"
+          "fa": "نوع متغیر"
         },
         "kind": "text",
         "required": true,
@@ -85,8 +85,8 @@
       {
         "name": "standardReferenceId",
         "label": {
-          "en": "Standard reference id",
-          "fa": "standardReferenceId"
+          "en": "Standard reference",
+          "fa": "استاندارد مرجع"
         },
         "kind": "select",
         "optionsFrom": "mmd-standards-choices"
@@ -94,8 +94,8 @@
       {
         "name": "equipmentClassId",
         "label": {
-          "en": "Equipment class id",
-          "fa": "equipmentClassId"
+          "en": "Equipment class",
+          "fa": "کلاس تجهیز"
         },
         "kind": "select",
         "optionsFrom": "mmd-equipment-classes-choices"
@@ -104,7 +104,7 @@
         "name": "operatingCondition",
         "label": {
           "en": "Operating condition",
-          "fa": "operatingCondition"
+          "fa": "شرایط بهره‌برداری"
         },
         "kind": "text",
         "maxLength": 500
@@ -113,7 +113,7 @@
         "name": "effectiveFrom",
         "label": {
           "en": "Effective from",
-          "fa": "effectiveFrom"
+          "fa": "تاریخ اثر"
         },
         "kind": "text",
         "maxLength": 500

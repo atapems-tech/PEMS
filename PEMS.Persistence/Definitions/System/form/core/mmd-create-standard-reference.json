@@ -4,18 +4,18 @@
   "appKey": "core",
   "version": 1,
   "title": {
-    "en": "CreateStandardReference",
-    "fa": "CreateStandardReference"
+    "en": "Create standard reference",
+    "fa": "ایجاد استاندارد مرجع"
   },
   "description": {
-    "en": "CreateStandardReference",
-    "fa": "CreateStandardReference"
+    "en": "Create standard reference",
+    "fa": "ایجاد استاندارد مرجع"
   },
   "payload": {
     "id": "mmd-create-standard-reference",
     "title": {
-      "en": "CreateStandardReference",
-      "fa": "CreateStandardReference"
+      "en": "Create standard reference",
+      "fa": "ایجاد استاندارد مرجع"
     },
     "openIn": "dialog",
     "submitLabel": {
@@ -29,7 +29,7 @@
         "name": "code",
         "label": {
           "en": "Code",
-          "fa": "code"
+          "fa": "کد"
         },
         "kind": "text",
         "required": true,
@@ -45,7 +45,7 @@
         "name": "organization",
         "label": {
           "en": "Organization",
-          "fa": "organization"
+          "fa": "سازمان"
         },
         "kind": "text",
         "required": true,
@@ -61,7 +61,7 @@
         "name": "standardNumber",
         "label": {
           "en": "Standard number",
-          "fa": "standardNumber"
+          "fa": "شماره استاندارد"
         },
         "kind": "text",
         "required": true,
@@ -77,7 +77,7 @@
         "name": "title",
         "label": {
           "en": "Title",
-          "fa": "title"
+          "fa": "عنوان"
         },
         "kind": "text",
         "required": true,
@@ -93,7 +93,7 @@
         "name": "category",
         "label": {
           "en": "Category",
-          "fa": "category"
+          "fa": "دسته"
         },
         "kind": "text",
         "maxLength": 500
@@ -102,7 +102,7 @@
         "name": "description",
         "label": {
           "en": "Description",
-          "fa": "description"
+          "fa": "شرح"
         },
         "kind": "text",
         "maxLength": 500

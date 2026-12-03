@@ -4,12 +4,12 @@
   "appKey": "core",
   "version": 1,
   "title": {
-    "en": "MoveGroup",
-    "fa": "گروه تعمیراتی جابه‌جا شد."
+    "en": "Move maintenance group",
+    "fa": "جابه‌جایی گروه تعمیراتی"
   },
   "description": {
-    "en": "MoveGroup",
-    "fa": "گروه تعمیراتی جابه‌جا شد."
+    "en": "Move maintenance group",
+    "fa": "جابه‌جایی گروه تعمیراتی"
   },
   "payload": {
     "kind": "handler",
@@ -23,7 +23,7 @@
       }
     },
     "success": {
-      "en": "گروه تعمیراتی جابه‌جا شد.",
+      "en": "Maintenance group moved.",
       "fa": "گروه تعمیراتی جابه‌جا شد."
     },
     "redirect": "/p/maintenance-master-data"

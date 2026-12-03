@@ -4,27 +4,44 @@
   "appKey": "core",
   "version": 1,
   "title": {
-    "en": "CreateSkill",
-    "fa": "مهارت ساخته شد."
+    "en": "Create skill",
+    "fa": "ایجاد مهارت"
   },
   "description": {
-    "en": "CreateSkill",
-    "fa": "مهارت ساخته شد."
+    "en": "Create skill",
+    "fa": "ایجاد مهارت"
   },
   "payload": {
     "kind": "handler",
-    "handler": "operation.invoke",
+    "handler": "entity.create",
     "parameters": {
-      "model": "MaintenanceMasterData",
-      "action": "CreateSkill",
-      "args": {
-        "name": "field:name",
-        "disciplineId": "field:disciplineId",
-        "description": "field:description"
-      }
+      "entity": "Skill",
+      "map": {
+        "name": "Name",
+        "disciplineId": "DisciplineId",
+        "description": "Description"
+      },
+      "required": [
+        "Name"
+      ],
+      "defaults": {
+        "IsActive": true,
+        "CreatedDate": "$now"
+      },
+      "unique": [
+        {
+          "fields": [
+            "Name"
+          ],
+          "message": {
+            "en": "A skill with the same name already exists.",
+            "fa": "مهارتی با همین نام از قبل وجود دارد."
+          }
+        }
+      ]
     },
     "success": {
-      "en": "مهارت ساخته شد.",
+      "en": "Skill created.",
       "fa": "مهارت ساخته شد."
     },
     "redirect": "/p/maintenance-master-data"

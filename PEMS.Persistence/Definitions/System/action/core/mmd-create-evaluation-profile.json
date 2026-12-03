@@ -4,12 +4,12 @@
   "appKey": "core",
   "version": 1,
   "title": {
-    "en": "CreateEvaluationProfile",
-    "fa": "Evaluation Profile ساخته شد. حالا آستانه‌های واقعی را از دکمه‌ی «Add Limit» وارد کنید."
+    "en": "Create evaluation profile",
+    "fa": "ایجاد پروفایل ارزیابی"
   },
   "description": {
-    "en": "CreateEvaluationProfile",
-    "fa": "Evaluation Profile ساخته شد. حالا آستانه‌های واقعی را از دکمه‌ی «Add Limit» وارد کنید."
+    "en": "Create evaluation profile",
+    "fa": "ایجاد پروفایل ارزیابی"
   },
   "payload": {
     "kind": "handler",
@@ -29,8 +29,8 @@
       }
     },
     "success": {
-      "en": "Evaluation Profile ساخته شد. حالا آستانه‌های واقعی را از دکمه‌ی «Add Limit» وارد کنید.",
-      "fa": "Evaluation Profile ساخته شد. حالا آستانه‌های واقعی را از دکمه‌ی «Add Limit» وارد کنید."
+      "en": "Evaluation profile created. Now add its real limits from the Add evaluation limit button.",
+      "fa": "پروفایل ارزیابی ساخته شد. حالا آستانه‌های واقعی را از دکمه‌ی «افزودن آستانه» وارد کنید."
     },
     "redirect": "/p/maintenance-master-data"
   }

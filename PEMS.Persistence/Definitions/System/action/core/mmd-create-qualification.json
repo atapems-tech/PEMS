@@ -4,27 +4,44 @@
   "appKey": "core",
   "version": 1,
   "title": {
-    "en": "CreateQualification",
-    "fa": "صلاحیت ساخته شد."
+    "en": "Create qualification",
+    "fa": "ایجاد صلاحیت"
   },
   "description": {
-    "en": "CreateQualification",
-    "fa": "صلاحیت ساخته شد."
+    "en": "Create qualification",
+    "fa": "ایجاد صلاحیت"
   },
   "payload": {
     "kind": "handler",
-    "handler": "operation.invoke",
+    "handler": "entity.create",
     "parameters": {
-      "model": "MaintenanceMasterData",
-      "action": "CreateQualification",
-      "args": {
-        "name": "field:name",
-        "disciplineId": "field:disciplineId",
-        "description": "field:description"
-      }
+      "entity": "Qualification",
+      "map": {
+        "name": "Name",
+        "disciplineId": "DisciplineId",
+        "description": "Description"
+      },
+      "required": [
+        "Name"
+      ],
+      "defaults": {
+        "IsActive": true,
+        "CreatedDate": "$now"
+      },
+      "unique": [
+        {
+          "fields": [
+            "Name"
+          ],
+          "message": {
+            "en": "A qualification with the same name already exists.",
+            "fa": "صلاحیتی با همین نام از قبل وجود دارد."
+          }
+        }
+      ]
     },
     "success": {
-      "en": "صلاحیت ساخته شد.",
+      "en": "Qualification created.",
       "fa": "صلاحیت ساخته شد."
     },
     "redirect": "/p/maintenance-master-data"

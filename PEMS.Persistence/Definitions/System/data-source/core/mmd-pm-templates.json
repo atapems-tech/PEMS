@@ -5,18 +5,51 @@
   "version": 1,
   "title": {
     "en": "PM templates",
-    "fa": "قالب‌های PM"
+    "fa": "قالب‌های نگهداری پیشگیرانه"
   },
   "description": {
     "en": "PM templates",
-    "fa": "قالب‌های PM"
+    "fa": "قالب‌های نگهداری پیشگیرانه"
   },
   "payload": {
     "kind": "grid",
-    "provider": "operation",
+    "provider": "entity",
     "parameters": {
-      "model": "MaintenanceMasterDataPage",
-      "action": "PmTemplates"
+      "entity": "PMTemplate",
+      "fields": [
+        "Code",
+        "Name",
+        "EquipmentClassId",
+        "MaintenanceStrategyTypeId",
+        "IsActive",
+        "DisplayOrder"
+      ],
+      "search": [
+        "Code",
+        "Name"
+      ],
+      "sort": [
+        "EquipmentClassId",
+        "DisplayOrder",
+        "Name"
+      ],
+      "where": {
+        "IsActive": true
+      },
+      "lookups": [
+        {
+          "name": "equipmentClass",
+          "entity": "EquipmentClass",
+          "foreignKey": "EquipmentClassId",
+          "label": "Name"
+        },
+        {
+          "name": "maintenanceStrategyType",
+          "entity": "MaintenanceStrategyType",
+          "foreignKey": "MaintenanceStrategyTypeId",
+          "label": "Name"
+        }
+      ]
     }
   }
 }

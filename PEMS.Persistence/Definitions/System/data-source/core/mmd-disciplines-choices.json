@@ -5,11 +5,11 @@
   "version": 1,
   "title": {
     "en": "Disciplines",
-    "fa": "Disciplines"
+    "fa": "رشته‌ها"
   },
   "description": {
     "en": "Disciplines",
-    "fa": "Disciplines"
+    "fa": "رشته‌ها"
   },
   "payload": {
     "kind": "provider",
