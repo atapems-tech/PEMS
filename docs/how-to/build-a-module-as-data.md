@@ -226,7 +226,7 @@ Write a generic engine or component request (chapter 10 section 4), keep going w
 | Lookup value of a shipped or sample row | the target row's `key` as plain text (`"categoryId": "HAND"`); the referenced list must sort before the referencing one | on `main` (SCRUM-1001) |
 | Labels in the reader's language in selects and grids | label field `title` with its twin `titleFa` | on `main` (SCRUM-1003) |
 | Band, capped percentage, status from thresholds on one record | `compute` with `if`, `?:`, `min`, `max`, `round` | on `main` (SCRUM-35 slice 1) |
-| Two group fields, share of total, weighted average (ratio of two sums), option order | `record-aggregate` `groupBy` list and measures `share`, `ratio`; `record-options` `order` | SCRUM-1009 |
+| Two group fields, share of total, weighted average (ratio of two sums), option order, totals without grouping, a dependent select from a grid | `record-aggregate` `groupBy` list (`["likelihood", "impact"]`) or none (one row of totals), measures `{ "fn": "share", "of": "n" }` and `{ "fn": "ratio", "of": "weighted", "by": "weights" }` (null on zero); `record-options` `order`; `record` grid `value` and `label` | on `main` (SCRUM-1009) |
 | Cause-and-effect map (boxes in layers with arrows) | layered diagram component fed by `record` data sources | SCRUM-1010 |
 | User picker for a `user` field; lookup to Department | entity lookup | SCRUM-1006 |
 | KPI strip, dashboard, monthly report page | `kpi-tile`, `stat-grid`, `chart` with `record-aggregate`; `file.export`, `pdf` | on `main` |
