@@ -1,0 +1,282 @@
+{
+  "kind": "page",
+  "key": "corp-strategy-swot",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ماتریس SWOT",
+    "en": "SWOT matrix"
+  },
+  "description": {
+    "fa": "عوامل فعال در چهار جدول قوت، ضعف، فرصت و تهدید",
+    "en": "Active factors in four tables: strengths, weaknesses, opportunities and threats"
+  },
+  "payload": {
+    "layout": "dashboard-page",
+    "route": "corp-strategy-swot",
+    "regions": {
+      "main": [
+        {
+          "id": "swot-s",
+          "component": "def:related-table",
+          "options": {
+            "id": "corp-strategy-swot-s",
+            "title": {
+              "fa": "نقاط قوت (S)",
+              "en": "Strengths (S)"
+            },
+            "url": "/d/corp-strategy-swot-s",
+            "idField": "id",
+            "columns": [
+              {
+                "key": "code",
+                "header": {
+                  "fa": "کد",
+                  "en": "Code"
+                },
+                "width": 160
+              },
+              {
+                "key": "perspectiveName",
+                "header": {
+                  "fa": "منظر",
+                  "en": "Perspective"
+                },
+                "width": 160
+              },
+              {
+                "key": "title",
+                "header": {
+                  "fa": "عنوان (انگلیسی)",
+                  "en": "Title (English)"
+                },
+                "width": 160
+              },
+              {
+                "key": "titleFa",
+                "header": {
+                  "fa": "عنوان (فارسی)",
+                  "en": "Title (Persian)"
+                },
+                "width": 160
+              },
+              {
+                "key": "confirmations",
+                "header": {
+                  "fa": "تعداد تأیید",
+                  "en": "Confirmations"
+                },
+                "width": 160,
+                "type": "number"
+              },
+              {
+                "key": "rating",
+                "header": {
+                  "fa": "رتبه (۱ تا ۴)",
+                  "en": "Rating (1-4)"
+                },
+                "width": 160,
+                "type": "number"
+              }
+            ]
+          }
+        },
+        {
+          "id": "swot-w",
+          "component": "def:related-table",
+          "options": {
+            "id": "corp-strategy-swot-w",
+            "title": {
+              "fa": "نقاط ضعف (W)",
+              "en": "Weaknesses (W)"
+            },
+            "url": "/d/corp-strategy-swot-w",
+            "idField": "id",
+            "columns": [
+              {
+                "key": "code",
+                "header": {
+                  "fa": "کد",
+                  "en": "Code"
+                },
+                "width": 160
+              },
+              {
+                "key": "perspectiveName",
+                "header": {
+                  "fa": "منظر",
+                  "en": "Perspective"
+                },
+                "width": 160
+              },
+              {
+                "key": "title",
+                "header": {
+                  "fa": "عنوان (انگلیسی)",
+                  "en": "Title (English)"
+                },
+                "width": 160
+              },
+              {
+                "key": "titleFa",
+                "header": {
+                  "fa": "عنوان (فارسی)",
+                  "en": "Title (Persian)"
+                },
+                "width": 160
+              },
+              {
+                "key": "confirmations",
+                "header": {
+                  "fa": "تعداد تأیید",
+                  "en": "Confirmations"
+                },
+                "width": 160,
+                "type": "number"
+              },
+              {
+                "key": "rating",
+                "header": {
+                  "fa": "رتبه (۱ تا ۴)",
+                  "en": "Rating (1-4)"
+                },
+                "width": 160,
+                "type": "number"
+              }
+            ]
+          }
+        },
+        {
+          "id": "swot-o",
+          "component": "def:related-table",
+          "options": {
+            "id": "corp-strategy-swot-o",
+            "title": {
+              "fa": "فرصت‌ها (O)",
+              "en": "Opportunities (O)"
+            },
+            "url": "/d/corp-strategy-swot-o",
+            "idField": "id",
+            "columns": [
+              {
+                "key": "code",
+                "header": {
+                  "fa": "کد",
+                  "en": "Code"
+                },
+                "width": 160
+              },
+              {
+                "key": "perspectiveName",
+                "header": {
+                  "fa": "منظر",
+                  "en": "Perspective"
+                },
+                "width": 160
+              },
+              {
+                "key": "title",
+                "header": {
+                  "fa": "عنوان (انگلیسی)",
+                  "en": "Title (English)"
+                },
+                "width": 160
+              },
+              {
+                "key": "titleFa",
+                "header": {
+                  "fa": "عنوان (فارسی)",
+                  "en": "Title (Persian)"
+                },
+                "width": 160
+              },
+              {
+                "key": "confirmations",
+                "header": {
+                  "fa": "تعداد تأیید",
+                  "en": "Confirmations"
+                },
+                "width": 160,
+                "type": "number"
+              },
+              {
+                "key": "rating",
+                "header": {
+                  "fa": "رتبه (۱ تا ۴)",
+                  "en": "Rating (1-4)"
+                },
+                "width": 160,
+                "type": "number"
+              }
+            ]
+          }
+        },
+        {
+          "id": "swot-t",
+          "component": "def:related-table",
+          "options": {
+            "id": "corp-strategy-swot-t",
+            "title": {
+              "fa": "تهدیدها (T)",
+              "en": "Threats (T)"
+            },
+            "url": "/d/corp-strategy-swot-t",
+            "idField": "id",
+            "columns": [
+              {
+                "key": "code",
+                "header": {
+                  "fa": "کد",
+                  "en": "Code"
+                },
+                "width": 160
+              },
+              {
+                "key": "perspectiveName",
+                "header": {
+                  "fa": "منظر",
+                  "en": "Perspective"
+                },
+                "width": 160
+              },
+              {
+                "key": "title",
+                "header": {
+                  "fa": "عنوان (انگلیسی)",
+                  "en": "Title (English)"
+                },
+                "width": 160
+              },
+              {
+                "key": "titleFa",
+                "header": {
+                  "fa": "عنوان (فارسی)",
+                  "en": "Title (Persian)"
+                },
+                "width": 160
+              },
+              {
+                "key": "confirmations",
+                "header": {
+                  "fa": "تعداد تأیید",
+                  "en": "Confirmations"
+                },
+                "width": 160,
+                "type": "number"
+              },
+              {
+                "key": "rating",
+                "header": {
+                  "fa": "رتبه (۱ تا ۴)",
+                  "en": "Rating (1-4)"
+                },
+                "width": 160,
+                "type": "number"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

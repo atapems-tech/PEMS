@@ -1,0 +1,53 @@
+{
+  "kind": "data-source",
+  "key": "corp-strategy-swot-o",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "عوامل SWOT: فرصت‌ها",
+    "en": "SWOT factors: Opportunities"
+  },
+  "description": {
+    "fa": "عوامل فعال از نوع فرصت‌ها",
+    "en": "Active factors of type opportunities"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "corp-strategy-factor",
+      "fields": [
+        "code",
+        "swotType",
+        "perspective",
+        "title",
+        "titleFa",
+        "source",
+        "evidence",
+        "evidenceFa",
+        "confirmations",
+        "rating",
+        "isActive"
+      ],
+      "search": [
+        "code",
+        "title",
+        "titleFa"
+      ],
+      "sort": [
+        "code"
+      ],
+      "where": {
+        "isActive": true,
+        "swotType": "O"
+      },
+      "lookups": [
+        {
+          "name": "perspectiveName",
+          "field": "perspective",
+          "label": "title"
+        }
+      ]
+    }
+  }
+}
