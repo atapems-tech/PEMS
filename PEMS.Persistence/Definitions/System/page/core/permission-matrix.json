@@ -53,6 +53,17 @@
           "width": 160
         },
         {
+          "key": "configuredModules",
+          "header": {
+            "en": "Configured modules",
+            "fa": "ماژول‌های پیکربندی‌شده"
+          },
+          "type": "number",
+          "width": 160,
+          "sortable": false,
+          "filterable": false
+        },
+        {
           "key": "_actions",
           "header": {
             "en": "Actions",

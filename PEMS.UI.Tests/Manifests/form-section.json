@@ -438,6 +438,15 @@
                 "searchable": {
                   "type": "boolean"
                 },
+                "rowToggles": {
+                  "type": "boolean"
+                },
+                "columnToggles": {
+                  "type": "boolean"
+                },
+                "rowFilter": {
+                  "type": "boolean"
+                },
                 "multiple": {
                   "type": "boolean"
                 },

@@ -19,6 +19,7 @@ and theme and were reconstructed from the git history (initial import 2026-09-05
 - The screens that used these looks (equipments, eng-docs, engineering document, VDR and task details, equipment passport, maintenance master data) declare them in their definitions.
 - SCRUM-929: every data grid has Reset columns again (last item of its Columns panel): it forgets the widths, hidden and pinned columns and density the user chose.
 - SCRUM-927: the data-view calendar takes a `span` input (`month` default, `week`, `day`); previous and next move by the span and drag to reschedule works in each.
+- SCRUM-932: a checkbox matrix field can show row toggles, column toggles and a row filter (`rowToggles`, `columnToggles`, `rowFilter`, all off by default); entity counts can match on another field (`parentKey`); the permission matrix uses both again.
 - SCRUM-939: a link to a form opens the form's own page by default, as at the baseline; a form with `"openIn": "dialog"` opens in the shared form dialog (owner decision G-12). A select becomes searchable from 8 choices, as at the baseline, or always with the field input `searchable: true`.
 
 ## 2026-11-29 - SCRUM-845: definition-driven form regions and section surfaces

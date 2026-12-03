@@ -104,7 +104,10 @@
               "fa": "رفع نگه‌داشت"
             }
           }
-        ]
+        ],
+        "rowToggles": true,
+        "columnToggles": true,
+        "rowFilter": true
       }
     ]
   }

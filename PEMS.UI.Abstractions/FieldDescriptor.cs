@@ -109,6 +109,12 @@ public sealed record FieldDescriptor
     /// 8 choices, as at the baseline (a short list stays the plain browser select).
     /// </summary>
     public bool Searchable { get; init; }
+    /// <summary>SCRUM-932: a <see cref="FieldKind.CheckboxMatrix"/> with a toggle at the start of each row that ticks or clears the whole row (the baseline permission matrix had it). Off by default.</summary>
+    public bool RowToggles { get; init; }
+    /// <summary>SCRUM-932: a <see cref="FieldKind.CheckboxMatrix"/> with a toggle in each column header that ticks or clears the column for the rows shown. Off by default.</summary>
+    public bool ColumnToggles { get; init; }
+    /// <summary>SCRUM-932: a <see cref="FieldKind.CheckboxMatrix"/> with a text box above it that shows only the rows whose label contains the text. Off by default.</summary>
+    public bool RowFilter { get; init; }
     /// <summary>SCRUM-830: a File field that takes several files (the action reads them as a list).</summary>
     public bool Multiple { get; init; }
     /// <summary>SCRUM-830: a File field offers only these extensions in the file dialog (<c>.pdf,.xlsx</c>); the upload profile of the action still decides what is accepted.</summary>

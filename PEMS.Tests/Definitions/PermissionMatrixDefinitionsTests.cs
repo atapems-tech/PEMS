@@ -71,5 +71,17 @@ public sealed class PermissionMatrixDefinitionsTests
         Assert.Equal("checkboxMatrix", (string)field["kind"]!);
         Assert.Equal("permission-matrix-modules", (string)field["optionsFrom"]!);
         Assert.Equal(10, field["columns"]!.AsArray().Count);
+        // SCRUM-932: the baseline row and column toggles and the module filter
+        Assert.True((bool)field["rowToggles"]!); Assert.True((bool)field["columnToggles"]!); Assert.True((bool)field["rowFilter"]!);
+    }
+
+    [Fact]
+    public void The_role_list_shows_the_configured_module_count_by_role_name()
+    {
+        // SCRUM-932 (AD-09): one RolePermission row per configured module, matched on the role name (counts.parentKey)
+        string Read(string kind, string key) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, SystemDefinitionSeeder.FolderName, kind, "core", key + ".json"));
+        var count = JsonNode.Parse(Read("data-source", "permission-matrix-roles"))!["payload"]!["parameters"]!["counts"]![0]!;
+        Assert.Equal(("configuredModules", "RolePermission", "RoleName", "Name"), ((string)count["name"]!, (string)count["entity"]!, (string)count["foreignKey"]!, (string)count["parentKey"]!));
+        Assert.Contains("\"key\": \"configuredModules\"", Read("page", "permission-matrix"));
     }
 }

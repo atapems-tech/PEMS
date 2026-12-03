@@ -90,6 +90,31 @@ public sealed class FieldKindsTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Checkbox_matrix_tools_are_off_by_default_and_add_row_and_column_toggles_and_a_row_filter_when_asked()
+    {
+        // SCRUM-932: the baseline permission matrix toggled a whole module or action and filtered the modules
+        var d = F(FieldKind.CheckboxMatrix) with
+        {
+            Options = [new FieldOption { Value = "wo", Label = T("دستور کار", "Work order") }],
+            Columns = [new FieldOption { Value = "view", Label = T("مشاهده", "View") }]
+        };
+        var plain = await Render(d, null, "en", []);
+        HasNot("data-pems-matrix-tools", plain); HasNot("data-pems-matrix-row", plain); HasNot("data-pems-matrix-col", plain); HasNot("data-pems-matrix-filter", plain);
+        var tooled = await Render(d with { RowToggles = true, ColumnToggles = true, RowFilter = true }, null, "en", []);
+        Has("data-pems-matrix-tools", tooled); Has("data-pems-matrix-filter", tooled);
+        Assert.Matches("data-pems-matrix-row[^>]*aria-label=\"Select all: Work order\"", tooled);
+        Assert.Matches("data-pems-matrix-col[^>]*aria-label=\"Select all: View\"", tooled);
+        Assert.Equal(1, System.Text.RegularExpressions.Regex.Matches(tooled, "type=\"checkbox\" name=\"Item.Field\"").Count);   // the toggles post nothing
+        Has("placeholder=\"فیلتر ردیف‌ها\"", await Render(d with { RowFilter = true }, null, "fa", []));
+        HasNot("data-pems-matrix-row", await Render(d with { RowToggles = true, ReadOnly = true }, null, "en", []));   // a read-only matrix has no toggles
+        var dir = new DirectoryInfo(AppContext.BaseDirectory);
+        while (dir is not null && !File.Exists(Path.Combine(dir.FullName, "AGENTS.md"))) dir = dir.Parent;
+        var js = File.ReadAllText(Path.Combine(dir!.FullName, "PEMS.UI", "wwwroot", "pems-matrix.js"));
+        Assert.Contains("if (root.hasAttribute('data-pems-matrix-tools')) tools(root);", js);
+        Assert.Contains("c.dispatchEvent(new Event('change', { bubbles: true }))", js);   // the form knows it has unsaved changes
+    }
+
+    [Fact]
     public void The_descriptor_with_the_new_kinds_survives_a_json_round_trip()
     {
         var d = F(FieldKind.CheckboxMatrix) with { Options = [new FieldOption { Value = "r", Label = T("ر", "R") }], Columns = [new FieldOption { Value = "c", Label = T("س", "C") }] };
