@@ -758,6 +758,10 @@ builder.Services.AddScoped<IRelationshipService, RelationshipService>();
 builder.Services.AddScoped<PEMS.Application.Interfaces.IRcmFmeaPagesOperations, PEMS.Web.Services.RcmFmeaPagesOperations>();   // SCRUM-744
 builder.Services.AddScoped<PEMS.Application.Interfaces.IFailureModeCatalogPagesOperations, PEMS.Web.Services.FailureModeCatalogPagesOperations>();   // SCRUM-698
 builder.Services.AddScoped<PEMS.Application.Interfaces.IStrategyImportOperations, PEMS.Web.Services.StrategyImportOperations>();   // SCRUM-752
+builder.Services.AddScoped<PEMS.Application.Imports.IImportPreviewOperations, PEMS.Web.Services.ImportPreviewOperations>();   // SCRUM-948: generic import preview
+builder.Services.AddScoped<PEMS.Application.Imports.IImportPreviewKind, PEMS.Web.Services.StrategiesImportPreviewKind>();
+builder.Services.AddScoped<PEMS.Application.Imports.IImportPreviewKind, PEMS.Web.Services.AssignmentsImportPreviewKind>();
+builder.Services.AddScoped<PEMS.Application.Imports.IImportPreviewKind, PEMS.Web.Services.OrganizationImportPreviewKind>();
 builder.Services.AddScoped<PEMS.Application.Interfaces.IRelationshipPagesOperations, PEMS.Web.Services.RelationshipPagesOperations>();   // SCRUM-745
 
 builder.Services.AddScoped<IKnowledgeBaseService, KnowledgeBaseService>();

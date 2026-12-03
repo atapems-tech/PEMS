@@ -1,0 +1,25 @@
+{
+  "kind": "data-source",
+  "key": "import-preview-rows",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "import-preview-rows",
+    "fa": "import-preview-rows"
+  },
+  "description": {
+    "en": "import-preview-rows",
+    "fa": "import-preview-rows"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "operation",
+    "parameters": {
+      "model": "ImportPreview",
+      "action": "Rows",
+      "args": {
+        "token": "param:token"
+      }
+    }
+  }
+}

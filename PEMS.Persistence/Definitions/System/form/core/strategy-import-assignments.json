@@ -18,8 +18,8 @@
       "fa": "ورود تخصیص تگ‌ها (Excel)"
     },
     "submitLabel": {
-      "en": "Run",
-      "fa": "اجرا"
+      "en": "Validate",
+      "fa": "اعتبارسنجی"
     },
     "actionKey": "strategy-import-assignments",
     "columns": 1,
@@ -38,14 +38,6 @@
             "fa": "این فیلد الزامی است."
           }
         }
-      },
-      {
-        "name": "commit",
-        "label": {
-          "en": "Write the valid rows now (leave off to only check the file)",
-          "fa": "ثبت ردیف‌های معتبر (برای فقط بررسی فایل خاموش بگذارید)"
-        },
-        "kind": "checkbox"
       }
     ]
   }

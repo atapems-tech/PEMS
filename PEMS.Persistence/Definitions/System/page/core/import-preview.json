@@ -1,0 +1,281 @@
+{
+  "kind": "page",
+  "key": "import-preview",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Import preview",
+    "fa": "پیش‌نمایش ورود"
+  },
+  "description": {
+    "en": "Import preview",
+    "fa": "پیش‌نمایش ورود"
+  },
+  "payload": {
+    "layout": "detail-page",
+    "route": "import-preview",
+    "regions": {
+      "content": [
+        {
+          "id": "intro",
+          "component": "content-blocks",
+          "options": {
+            "id": "import-preview-intro",
+            "blocks": [
+              {
+                "type": "heading",
+                "level": 5,
+                "text": {
+                  "en": "Import preview",
+                  "fa": "پیش‌نمایش ورود"
+                }
+              },
+              {
+                "type": "text",
+                "text": {
+                  "en": "The file was validated and nothing is saved yet. Check the rows, then commit the valid rows; rejected rows are never written. The preview is kept for 30 minutes.",
+                  "fa": "فایل اعتبارسنجی شد و هنوز چیزی ذخیره نشده است. ردیف‌ها را بررسی کنید و سپس ردیف‌های معتبر را ثبت کنید؛ ردیف‌های ردشده هرگز ثبت نمی‌شوند. پیش‌نمایش ۳۰ دقیقه نگه داشته می‌شود."
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "stage",
+          "component": "kpi-tile",
+          "options": {
+            "label": {
+              "en": "Stage",
+              "fa": "مرحله"
+            },
+            "icon": "bi-hourglass-split"
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/import-preview-summary?token={{params.token|url}}",
+              "first": true,
+              "map": {
+                "value": "stage"
+              }
+            }
+          }
+        },
+        {
+          "id": "read",
+          "component": "kpi-tile",
+          "options": {
+            "label": {
+              "en": "Rows read",
+              "fa": "ردیف‌های خوانده‌شده"
+            },
+            "icon": "bi-list-ol"
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/import-preview-summary?token={{params.token|url}}",
+              "first": true,
+              "map": {
+                "value": "rowsRead"
+              }
+            }
+          }
+        },
+        {
+          "id": "accepted",
+          "component": "kpi-tile",
+          "options": {
+            "label": {
+              "en": "Accepted",
+              "fa": "پذیرفته‌شده"
+            },
+            "icon": "bi-check2-circle",
+            "tone": "success"
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/import-preview-summary?token={{params.token|url}}",
+              "first": true,
+              "map": {
+                "value": "rowsAccepted"
+              }
+            }
+          }
+        },
+        {
+          "id": "rejected",
+          "component": "kpi-tile",
+          "options": {
+            "label": {
+              "en": "Rejected",
+              "fa": "ردشده"
+            },
+            "icon": "bi-x-octagon",
+            "tone": "danger"
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/import-preview-summary?token={{params.token|url}}",
+              "first": true,
+              "map": {
+                "value": "rowsRejected"
+              }
+            }
+          }
+        },
+        {
+          "id": "detail",
+          "component": "kpi-tile",
+          "options": {
+            "label": {
+              "en": "Changes",
+              "fa": "تغییرات"
+            },
+            "icon": "bi-diagram-3"
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/import-preview-summary?token={{params.token|url}}",
+              "first": true,
+              "map": {
+                "value": "detail"
+              }
+            }
+          }
+        },
+        {
+          "id": "head",
+          "component": "data-grid",
+          "options": {
+            "id": "import-preview-head",
+            "url": "/d/import-preview-summary?token={{params.token|url}}",
+            "idField": "token",
+            "pageSize": 1,
+            "height": 90,
+            "columns": [
+              {
+                "key": "kind",
+                "header": {
+                  "en": "Import",
+                  "fa": "ورود"
+                },
+                "width": 160
+              },
+              {
+                "key": "stage",
+                "header": {
+                  "en": "Stage",
+                  "fa": "مرحله"
+                },
+                "width": 220
+              },
+              {
+                "key": "_actions",
+                "header": {
+                  "en": "Actions",
+                  "fa": "عملیات"
+                },
+                "type": "actions",
+                "width": 320,
+                "sortable": false,
+                "filterable": false,
+                "actions": [
+                  {
+                    "key": "commit",
+                    "label": {
+                      "en": "Commit valid rows",
+                      "fa": "ثبت ردیف‌های معتبر"
+                    },
+                    "icon": "bi-check2-all",
+                    "url": "/f/import-preview-commit?token={id}",
+                    "method": "get",
+                    "showWhen": "row.canCommit == true"
+                  },
+                  {
+                    "key": "errors",
+                    "label": {
+                      "en": "Error report",
+                      "fa": "گزارش خطا"
+                    },
+                    "icon": "bi-download",
+                    "url": "/f/import-preview-errors?token={id}",
+                    "method": "get",
+                    "showWhen": "row.hasRejected == true"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "rows",
+          "component": "data-grid",
+          "options": {
+            "id": "import-preview-rows",
+            "url": "/d/import-preview-rows?token={{params.token|url}}",
+            "idField": "rowNumber",
+            "columns": [
+              {
+                "key": "rowNumber",
+                "header": {
+                  "en": "#",
+                  "fa": "#"
+                },
+                "width": 70,
+                "type": "number"
+              },
+              {
+                "key": "reference",
+                "header": {
+                  "en": "Reference",
+                  "fa": "مرجع"
+                },
+                "width": 220
+              },
+              {
+                "key": "status",
+                "header": {
+                  "en": "Status",
+                  "fa": "وضعیت"
+                },
+                "width": 120
+              },
+              {
+                "key": "messages",
+                "header": {
+                  "en": "Messages",
+                  "fa": "پیام‌ها"
+                },
+                "width": 520
+              }
+            ]
+          }
+        },
+        {
+          "id": "links",
+          "component": "content-blocks",
+          "options": {
+            "id": "import-preview-links",
+            "blocks": [
+              {
+                "type": "link",
+                "href": "/p/strategy-import",
+                "text": {
+                  "en": "Strategy import",
+                  "fa": "ورود استراتژی‌ها"
+                }
+              },
+              {
+                "type": "link",
+                "href": "/p/organization-import",
+                "text": {
+                  "en": "Organization import",
+                  "fa": "ایمپورت ساختار سازمانی"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

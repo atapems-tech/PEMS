@@ -15,17 +15,17 @@
     "kind": "handler",
     "handler": "operation.invoke",
     "parameters": {
-      "model": "OrganizationImport",
+      "model": "ImportPreview",
       "action": "Validate",
       "args": {
-        "file": "file:file",
-        "userName": "context:userName"
+        "kind": "literal:organization",
+        "file": "file:file"
       },
       "upload": {
         "profile": "spreadsheet",
         "maxFileMb": 5
       }
     },
-    "redirect": "/f/organization-import-confirm"
+    "redirect": "/p/import-preview?token={result}"
   }
 }
