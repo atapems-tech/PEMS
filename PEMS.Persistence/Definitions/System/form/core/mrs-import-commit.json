@@ -40,7 +40,7 @@
         }
       },
       {
-        "name": "rowIds",
+        "name": "ids",
         "label": {
           "en": "Row ids, separated by commas",
           "fa": "شناسه‌ی ردیف‌ها، با ویرگول"

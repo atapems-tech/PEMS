@@ -19,7 +19,7 @@
       "action": "Commit",
       "args": {
         "batchId": "field:batchId",
-        "rowIds": "field:rowIds",
+        "rowIds": "field:ids",
         "employeeId": "context:employeeId"
       }
     },
