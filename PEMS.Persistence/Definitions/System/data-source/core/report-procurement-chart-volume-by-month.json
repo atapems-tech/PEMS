@@ -1,0 +1,31 @@
+{
+  "kind": "data-source",
+  "key": "report-procurement-chart-volume-by-month",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Procurement packages by month",
+    "fa": "بسته‌های تدارکاتی به تفکیک ماه"
+  },
+  "description": {
+    "en": "Procurement packages by month",
+    "fa": "بسته‌های تدارکاتی به تفکیک ماه"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "operation",
+    "parameters": {
+      "model": "Report",
+      "action": "Procurement",
+      "args": {
+        "projectId": "param:projectId",
+        "disciplineId": "param:disciplineId",
+        "fromDate": "param:fromDate",
+        "toDate": "param:toDate"
+      },
+      "where": {
+        "key": "VolumeByMonth"
+      }
+    }
+  }
+}

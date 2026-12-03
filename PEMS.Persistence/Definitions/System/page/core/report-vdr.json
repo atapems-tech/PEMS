@@ -17,6 +17,71 @@
     "regions": {
       "content": [
         {
+          "id": "report-nav",
+          "component": "content-blocks",
+          "options": {
+            "id": "report-nav",
+            "blocks": [
+              {
+                "type": "link",
+                "href": "/p/report-correspondence",
+                "text": {
+                  "en": "Correspondence",
+                  "fa": "مکاتبات"
+                }
+              },
+              {
+                "type": "link",
+                "href": "/p/report-engineering",
+                "text": {
+                  "en": "Engineering Documents",
+                  "fa": "مدارک مهندسی"
+                }
+              },
+              {
+                "type": "link",
+                "href": "/p/report-vdr",
+                "text": {
+                  "en": "VDR",
+                  "fa": "VDR"
+                }
+              },
+              {
+                "type": "link",
+                "href": "/p/report-procurement",
+                "text": {
+                  "en": "Procurement",
+                  "fa": "تدارکات"
+                }
+              },
+              {
+                "type": "link",
+                "href": "/p/report-cmms",
+                "text": {
+                  "en": "CMMS",
+                  "fa": "CMMS"
+                }
+              },
+              {
+                "type": "link",
+                "href": "/p/report-operations",
+                "text": {
+                  "en": "Operations",
+                  "fa": "عملیات"
+                }
+              },
+              {
+                "type": "link",
+                "href": "/p/pc-report",
+                "text": {
+                  "en": "Part Catalogue",
+                  "fa": "کاتالوگ قطعات"
+                }
+              }
+            ]
+          }
+        },
+        {
           "id": "filters",
           "component": "page-filters",
           "options": {
@@ -79,6 +144,155 @@
           }
         },
         {
+          "id": "kpi-TotalItems",
+          "component": "kpi-tile",
+          "options": {
+            "label": {
+              "en": "Total Items",
+              "fa": "کل اقلام"
+            },
+            "icon": "bi-journal-check",
+            "iconClass": "bg-icon-slate"
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/report-vdr-grid?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
+              "idField": "field",
+              "id": "TotalItems",
+              "map": {
+                "value": "value"
+              }
+            }
+          }
+        },
+        {
+          "id": "kpi-ClosedCount",
+          "component": "kpi-tile",
+          "options": {
+            "label": {
+              "en": "Closed",
+              "fa": "بسته"
+            },
+            "icon": "bi-check-circle",
+            "iconClass": "bg-icon-green"
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/report-vdr-grid?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
+              "idField": "field",
+              "id": "ClosedCount",
+              "map": {
+                "value": "value"
+              }
+            }
+          }
+        },
+        {
+          "id": "kpi-UnderReviewCount",
+          "component": "kpi-tile",
+          "options": {
+            "label": {
+              "en": "Under Review",
+              "fa": "در حال بازبینی"
+            },
+            "icon": "bi-eye",
+            "iconClass": "bg-icon-blue"
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/report-vdr-grid?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
+              "idField": "field",
+              "id": "UnderReviewCount",
+              "map": {
+                "value": "value"
+              }
+            }
+          }
+        },
+        {
+          "id": "kpi-PendingResubmissionCount",
+          "component": "kpi-tile",
+          "options": {
+            "label": {
+              "en": "Pending Resubmission",
+              "fa": "در انتظار ارسال مجدد"
+            },
+            "icon": "bi-arrow-repeat",
+            "iconClass": "bg-icon-amber"
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/report-vdr-grid?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
+              "idField": "field",
+              "id": "PendingResubmissionCount",
+              "map": {
+                "value": "value"
+              }
+            }
+          }
+        },
+        {
+          "id": "kpi-OverdueCount",
+          "component": "kpi-tile",
+          "options": {
+            "label": {
+              "en": "Overdue",
+              "fa": "معوق"
+            },
+            "icon": "bi-exclamation-triangle",
+            "iconClass": "bg-icon-red"
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/report-vdr-grid?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
+              "idField": "field",
+              "id": "OverdueCount",
+              "map": {
+                "value": "value"
+              }
+            }
+          }
+        },
+        {
+          "id": "kpi-TotalSubmissions",
+          "component": "kpi-tile",
+          "options": {
+            "label": {
+              "en": "Total Submissions",
+              "fa": "کل ارسال‌ها"
+            },
+            "icon": "bi-send",
+            "iconClass": "bg-icon-purple"
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/report-vdr-grid?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
+              "idField": "field",
+              "id": "TotalSubmissions",
+              "map": {
+                "value": "value"
+              }
+            }
+          }
+        },
+        {
+          "id": "h-chart-submissions-by-month",
+          "component": "content-blocks",
+          "options": {
+            "id": "h-chart-submissions-by-month",
+            "blocks": [
+              {
+                "type": "heading",
+                "level": 6,
+                "text": {
+                  "en": "Submissions (last 12 months)",
+                  "fa": "ارسال‌ها (۱۲ ماه اخیر)"
+                }
+              }
+            ]
+          }
+        },
+        {
           "id": "chart-submissions-by-month",
           "component": "def:entity-chart",
           "options": {
@@ -93,11 +307,32 @@
                 }
               }
             ],
-            "kind": "line",
+            "kind": "bar",
             "ariaLabel": {
               "en": "Submissions by month",
               "fa": "ارسال‌ها به تفکیک ماه"
+            },
+            "emptyText": {
+              "en": "No data for this period",
+              "fa": "برای این دوره داده‌ای نیست"
             }
+          }
+        },
+        {
+          "id": "h-chart-by-workflow-status",
+          "component": "content-blocks",
+          "options": {
+            "id": "h-chart-by-workflow-status",
+            "blocks": [
+              {
+                "type": "heading",
+                "level": 6,
+                "text": {
+                  "en": "By Workflow Status",
+                  "fa": "بر اساس وضعیت گردش کار"
+                }
+              }
+            ]
           }
         },
         {
@@ -119,44 +354,103 @@
             "ariaLabel": {
               "en": "By workflow status",
               "fa": "بر اساس وضعیت گردش"
+            },
+            "emptyText": {
+              "en": "No data for this period",
+              "fa": "برای این دوره داده‌ای نیست"
             }
           }
         },
         {
-          "id": "report-vdr-rows",
+          "id": "h-top-vendors",
+          "component": "content-blocks",
+          "options": {
+            "id": "h-top-vendors",
+            "blocks": [
+              {
+                "type": "heading",
+                "level": 6,
+                "text": {
+                  "en": "Top Vendors",
+                  "fa": "فروشندگان برتر"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "list-top-vendors",
           "component": "data-grid",
           "options": {
-            "id": "report-vdr-rows",
-            "url": "/d/report-vdr-grid?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
+            "id": "list-top-vendors",
+            "url": "/d/report-vdr-top-vendors?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
             "idField": "name",
             "columns": [
               {
-                "key": "section",
-                "header": {
-                  "en": "Section",
-                  "fa": "بخش"
-                },
-                "width": 260
-              },
-              {
                 "key": "name",
                 "header": {
-                  "en": "Name",
-                  "fa": "نام"
+                  "en": "Vendor",
+                  "fa": "فروشنده"
                 },
                 "width": 320
               },
               {
-                "key": "value",
+                "key": "number",
                 "header": {
-                  "en": "Value",
-                  "fa": "مقدار"
+                  "en": "Count",
+                  "fa": "تعداد"
                 },
-                "width": 220
+                "type": "number",
+                "width": 120
               }
             ],
-            "pageSize": 50,
-            "height": 520
+            "pageSize": 10,
+            "height": 360
+          }
+        },
+        {
+          "id": "h-chart-by-review-category",
+          "component": "content-blocks",
+          "options": {
+            "id": "h-chart-by-review-category",
+            "blocks": [
+              {
+                "type": "heading",
+                "level": 6,
+                "text": {
+                  "en": "By Review Category",
+                  "fa": "بر اساس دسته بازبینی"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "chart-by-review-category",
+          "component": "def:entity-chart",
+          "options": {
+            "url": "/d/report-vdr-chart-by-review-category?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
+            "labelField": "name",
+            "series": [
+              {
+                "field": "number",
+                "name": {
+                  "en": "Submissions",
+                  "fa": "ارسال‌ها"
+                }
+              }
+            ],
+            "kind": "hbar",
+            "ariaLabel": {
+              "en": "Submissions by review category",
+              "fa": "ارسال‌ها به تفکیک دسته بازبینی"
+            },
+            "emptyText": {
+              "en": "No data for this period",
+              "fa": "برای این دوره داده‌ای نیست"
+            },
+            "top": 10,
+            "sort": "-number"
           }
         }
       ]

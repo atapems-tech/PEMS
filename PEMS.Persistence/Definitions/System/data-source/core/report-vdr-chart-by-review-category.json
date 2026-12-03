@@ -1,0 +1,31 @@
+{
+  "kind": "data-source",
+  "key": "report-vdr-chart-by-review-category",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Submissions by review category",
+    "fa": "ارسال‌ها به تفکیک دسته بازبینی"
+  },
+  "description": {
+    "en": "Submissions by review category",
+    "fa": "ارسال‌ها به تفکیک دسته بازبینی"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "operation",
+    "parameters": {
+      "model": "Report",
+      "action": "Vdr",
+      "args": {
+        "projectId": "param:projectId",
+        "disciplineId": "param:disciplineId",
+        "fromDate": "param:fromDate",
+        "toDate": "param:toDate"
+      },
+      "where": {
+        "key": "ByReviewCategory"
+      }
+    }
+  }
+}

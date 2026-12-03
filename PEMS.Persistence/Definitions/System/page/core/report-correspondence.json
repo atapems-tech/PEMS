@@ -17,6 +17,71 @@
     "regions": {
       "content": [
         {
+          "id": "report-nav",
+          "component": "content-blocks",
+          "options": {
+            "id": "report-nav",
+            "blocks": [
+              {
+                "type": "link",
+                "href": "/p/report-correspondence",
+                "text": {
+                  "en": "Correspondence",
+                  "fa": "مکاتبات"
+                }
+              },
+              {
+                "type": "link",
+                "href": "/p/report-engineering",
+                "text": {
+                  "en": "Engineering Documents",
+                  "fa": "مدارک مهندسی"
+                }
+              },
+              {
+                "type": "link",
+                "href": "/p/report-vdr",
+                "text": {
+                  "en": "VDR",
+                  "fa": "VDR"
+                }
+              },
+              {
+                "type": "link",
+                "href": "/p/report-procurement",
+                "text": {
+                  "en": "Procurement",
+                  "fa": "تدارکات"
+                }
+              },
+              {
+                "type": "link",
+                "href": "/p/report-cmms",
+                "text": {
+                  "en": "CMMS",
+                  "fa": "CMMS"
+                }
+              },
+              {
+                "type": "link",
+                "href": "/p/report-operations",
+                "text": {
+                  "en": "Operations",
+                  "fa": "عملیات"
+                }
+              },
+              {
+                "type": "link",
+                "href": "/p/pc-report",
+                "text": {
+                  "en": "Part Catalogue",
+                  "fa": "کاتالوگ قطعات"
+                }
+              }
+            ]
+          }
+        },
+        {
           "id": "filters",
           "component": "page-filters",
           "options": {
@@ -79,6 +144,155 @@
           }
         },
         {
+          "id": "kpi-TotalLetters",
+          "component": "kpi-tile",
+          "options": {
+            "label": {
+              "en": "Total",
+              "fa": "کل"
+            },
+            "icon": "bi-envelope",
+            "iconClass": "bg-icon-slate"
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/report-correspondence-grid?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
+              "idField": "field",
+              "id": "TotalLetters",
+              "map": {
+                "value": "value"
+              }
+            }
+          }
+        },
+        {
+          "id": "kpi-TotalIncoming",
+          "component": "kpi-tile",
+          "options": {
+            "label": {
+              "en": "Incoming",
+              "fa": "ورودی"
+            },
+            "icon": "bi-envelope-arrow-down",
+            "iconClass": "bg-icon-green"
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/report-correspondence-grid?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
+              "idField": "field",
+              "id": "TotalIncoming",
+              "map": {
+                "value": "value"
+              }
+            }
+          }
+        },
+        {
+          "id": "kpi-TotalOutgoing",
+          "component": "kpi-tile",
+          "options": {
+            "label": {
+              "en": "Outgoing",
+              "fa": "خروجی"
+            },
+            "icon": "bi-envelope-arrow-up",
+            "iconClass": "bg-icon-blue"
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/report-correspondence-grid?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
+              "idField": "field",
+              "id": "TotalOutgoing",
+              "map": {
+                "value": "value"
+              }
+            }
+          }
+        },
+        {
+          "id": "kpi-TotalInternal",
+          "component": "kpi-tile",
+          "options": {
+            "label": {
+              "en": "Internal",
+              "fa": "داخلی"
+            },
+            "icon": "bi-envelope",
+            "iconClass": "bg-icon-purple"
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/report-correspondence-grid?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
+              "idField": "field",
+              "id": "TotalInternal",
+              "map": {
+                "value": "value"
+              }
+            }
+          }
+        },
+        {
+          "id": "kpi-OverdueReferrals",
+          "component": "kpi-tile",
+          "options": {
+            "label": {
+              "en": "Overdue Referrals",
+              "fa": "ارجاعات معوق"
+            },
+            "icon": "bi-exclamation-triangle",
+            "iconClass": "bg-icon-red"
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/report-correspondence-grid?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
+              "idField": "field",
+              "id": "OverdueReferrals",
+              "map": {
+                "value": "value"
+              }
+            }
+          }
+        },
+        {
+          "id": "kpi-AvgReferralCompletionDays",
+          "component": "kpi-tile",
+          "options": {
+            "label": {
+              "en": "Avg. Referral Time (days)",
+              "fa": "میانگین زمان ارجاع (روز)"
+            },
+            "icon": "bi-stopwatch",
+            "iconClass": "bg-icon-amber"
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/report-correspondence-grid?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
+              "idField": "field",
+              "id": "AvgReferralCompletionDays",
+              "map": {
+                "value": "value"
+              }
+            }
+          }
+        },
+        {
+          "id": "h-chart-volume-by-month",
+          "component": "content-blocks",
+          "options": {
+            "id": "h-chart-volume-by-month",
+            "blocks": [
+              {
+                "type": "heading",
+                "level": 6,
+                "text": {
+                  "en": "Correspondence Volume (last 12 months)",
+                  "fa": "حجم مکاتبات (۱۲ ماه اخیر)"
+                }
+              }
+            ]
+          }
+        },
+        {
           "id": "chart-volume-by-month",
           "component": "def:entity-chart",
           "options": {
@@ -104,29 +318,28 @@
             "ariaLabel": {
               "en": "Volume by month",
               "fa": "حجم به تفکیک ماه"
+            },
+            "emptyText": {
+              "en": "No data for this period",
+              "fa": "برای این دوره داده‌ای نیست"
             }
           }
         },
         {
-          "id": "chart-by-discipline",
-          "component": "def:entity-chart",
+          "id": "h-chart-by-status",
+          "component": "content-blocks",
           "options": {
-            "url": "/d/report-correspondence-chart-by-discipline?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
-            "labelField": "name",
-            "series": [
+            "id": "h-chart-by-status",
+            "blocks": [
               {
-                "field": "number",
-                "name": {
-                  "en": "Count",
-                  "fa": "تعداد"
+                "type": "heading",
+                "level": 6,
+                "text": {
+                  "en": "By Status",
+                  "fa": "بر اساس وضعیت"
                 }
               }
-            ],
-            "kind": "hbar",
-            "ariaLabel": {
-              "en": "By discipline",
-              "fa": "بر اساس دیسیپلین"
-            }
+            ]
           }
         },
         {
@@ -148,44 +361,148 @@
             "ariaLabel": {
               "en": "By status",
               "fa": "بر اساس وضعیت"
+            },
+            "emptyText": {
+              "en": "No data for this period",
+              "fa": "برای این دوره داده‌ای نیست"
             }
           }
         },
         {
-          "id": "report-correspondence-rows",
+          "id": "h-chart-by-discipline",
+          "component": "content-blocks",
+          "options": {
+            "id": "h-chart-by-discipline",
+            "blocks": [
+              {
+                "type": "heading",
+                "level": 6,
+                "text": {
+                  "en": "By Discipline",
+                  "fa": "بر اساس رشته"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "chart-by-discipline",
+          "component": "def:entity-chart",
+          "options": {
+            "url": "/d/report-correspondence-chart-by-discipline?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
+            "labelField": "name",
+            "series": [
+              {
+                "field": "number",
+                "name": {
+                  "en": "Count",
+                  "fa": "تعداد"
+                }
+              }
+            ],
+            "kind": "hbar",
+            "ariaLabel": {
+              "en": "By discipline",
+              "fa": "بر اساس دیسیپلین"
+            },
+            "emptyText": {
+              "en": "No data for this period",
+              "fa": "برای این دوره داده‌ای نیست"
+            }
+          }
+        },
+        {
+          "id": "h-top-tags",
+          "component": "content-blocks",
+          "options": {
+            "id": "h-top-tags",
+            "blocks": [
+              {
+                "type": "heading",
+                "level": 6,
+                "text": {
+                  "en": "Top Tags",
+                  "fa": "برچسب‌های پرکاربرد"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "list-top-tags",
           "component": "data-grid",
           "options": {
-            "id": "report-correspondence-rows",
-            "url": "/d/report-correspondence-grid?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
+            "id": "list-top-tags",
+            "url": "/d/report-correspondence-top-tags?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
             "idField": "name",
             "columns": [
               {
-                "key": "section",
-                "header": {
-                  "en": "Section",
-                  "fa": "بخش"
-                },
-                "width": 260
-              },
-              {
                 "key": "name",
                 "header": {
-                  "en": "Name",
-                  "fa": "نام"
+                  "en": "Tag",
+                  "fa": "برچسب"
                 },
                 "width": 320
               },
               {
-                "key": "value",
+                "key": "number",
                 "header": {
-                  "en": "Value",
-                  "fa": "مقدار"
+                  "en": "Count",
+                  "fa": "تعداد"
                 },
-                "width": 220
+                "type": "number",
+                "width": 120
               }
             ],
-            "pageSize": 50,
-            "height": 520
+            "pageSize": 10,
+            "height": 360
+          }
+        },
+        {
+          "id": "h-top-senders",
+          "component": "content-blocks",
+          "options": {
+            "id": "h-top-senders",
+            "blocks": [
+              {
+                "type": "heading",
+                "level": 6,
+                "text": {
+                  "en": "Top Senders",
+                  "fa": "فرستندگان برتر"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "list-top-senders",
+          "component": "data-grid",
+          "options": {
+            "id": "list-top-senders",
+            "url": "/d/report-correspondence-top-senders?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
+            "idField": "name",
+            "columns": [
+              {
+                "key": "name",
+                "header": {
+                  "en": "Sender",
+                  "fa": "فرستنده"
+                },
+                "width": 320
+              },
+              {
+                "key": "number",
+                "header": {
+                  "en": "Count",
+                  "fa": "تعداد"
+                },
+                "type": "number",
+                "width": 120
+              }
+            ],
+            "pageSize": 10,
+            "height": 360
           }
         }
       ]

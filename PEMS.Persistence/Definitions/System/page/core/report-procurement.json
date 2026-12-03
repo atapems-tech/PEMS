@@ -17,6 +17,71 @@
     "regions": {
       "content": [
         {
+          "id": "report-nav",
+          "component": "content-blocks",
+          "options": {
+            "id": "report-nav",
+            "blocks": [
+              {
+                "type": "link",
+                "href": "/p/report-correspondence",
+                "text": {
+                  "en": "Correspondence",
+                  "fa": "مکاتبات"
+                }
+              },
+              {
+                "type": "link",
+                "href": "/p/report-engineering",
+                "text": {
+                  "en": "Engineering Documents",
+                  "fa": "مدارک مهندسی"
+                }
+              },
+              {
+                "type": "link",
+                "href": "/p/report-vdr",
+                "text": {
+                  "en": "VDR",
+                  "fa": "VDR"
+                }
+              },
+              {
+                "type": "link",
+                "href": "/p/report-procurement",
+                "text": {
+                  "en": "Procurement",
+                  "fa": "تدارکات"
+                }
+              },
+              {
+                "type": "link",
+                "href": "/p/report-cmms",
+                "text": {
+                  "en": "CMMS",
+                  "fa": "CMMS"
+                }
+              },
+              {
+                "type": "link",
+                "href": "/p/report-operations",
+                "text": {
+                  "en": "Operations",
+                  "fa": "عملیات"
+                }
+              },
+              {
+                "type": "link",
+                "href": "/p/pc-report",
+                "text": {
+                  "en": "Part Catalogue",
+                  "fa": "کاتالوگ قطعات"
+                }
+              }
+            ]
+          }
+        },
+        {
           "id": "filters",
           "component": "page-filters",
           "options": {
@@ -79,6 +144,286 @@
           }
         },
         {
+          "id": "kpi-TotalPackages",
+          "component": "kpi-tile",
+          "options": {
+            "label": {
+              "en": "Packages",
+              "fa": "بسته‌ها"
+            },
+            "icon": "bi-folder2-open",
+            "iconClass": "bg-icon-slate"
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/report-procurement-grid?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
+              "idField": "field",
+              "id": "TotalPackages",
+              "map": {
+                "value": "value"
+              }
+            }
+          }
+        },
+        {
+          "id": "kpi-TotalMRs",
+          "component": "kpi-tile",
+          "options": {
+            "label": {
+              "en": "MRs",
+              "fa": "MRها"
+            },
+            "icon": "bi-cart-check",
+            "iconClass": "bg-icon-blue"
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/report-procurement-grid?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
+              "idField": "field",
+              "id": "TotalMRs",
+              "map": {
+                "value": "value"
+              }
+            }
+          }
+        },
+        {
+          "id": "kpi-TotalMRQs",
+          "component": "kpi-tile",
+          "options": {
+            "label": {
+              "en": "MRQs",
+              "fa": "MRQها"
+            },
+            "icon": "bi-file-earmark-spreadsheet",
+            "iconClass": "bg-icon-purple"
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/report-procurement-grid?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
+              "idField": "field",
+              "id": "TotalMRQs",
+              "map": {
+                "value": "value"
+              }
+            }
+          }
+        },
+        {
+          "id": "kpi-OpenCount",
+          "component": "kpi-tile",
+          "options": {
+            "label": {
+              "en": "Open",
+              "fa": "باز"
+            },
+            "icon": "bi-hourglass-split",
+            "iconClass": "bg-icon-amber"
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/report-procurement-grid?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
+              "idField": "field",
+              "id": "OpenCount",
+              "map": {
+                "value": "value"
+              }
+            }
+          }
+        },
+        {
+          "id": "kpi-ClosedCount",
+          "component": "kpi-tile",
+          "options": {
+            "label": {
+              "en": "Closed",
+              "fa": "بسته"
+            },
+            "icon": "bi-check-circle",
+            "iconClass": "bg-icon-green"
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/report-procurement-grid?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
+              "idField": "field",
+              "id": "ClosedCount",
+              "map": {
+                "value": "value"
+              }
+            }
+          }
+        },
+        {
+          "id": "kpi-TotalTenders",
+          "component": "kpi-tile",
+          "options": {
+            "label": {
+              "en": "Tenders",
+              "fa": "مناقصه‌ها"
+            },
+            "icon": "bi-clipboard-check",
+            "iconClass": "bg-icon-blue"
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/report-procurement-grid?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
+              "idField": "field",
+              "id": "TotalTenders",
+              "map": {
+                "value": "value"
+              }
+            }
+          }
+        },
+        {
+          "id": "kpi-TotalBids",
+          "component": "kpi-tile",
+          "options": {
+            "label": {
+              "en": "Bids",
+              "fa": "پیشنهادها"
+            },
+            "icon": "bi-cash-coin",
+            "iconClass": "bg-icon-purple"
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/report-procurement-grid?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
+              "idField": "field",
+              "id": "TotalBids",
+              "map": {
+                "value": "value"
+              }
+            }
+          }
+        },
+        {
+          "id": "kpi-TotalContracts",
+          "component": "kpi-tile",
+          "options": {
+            "label": {
+              "en": "Contracts",
+              "fa": "قراردادها"
+            },
+            "icon": "bi-file-earmark-ruled",
+            "iconClass": "bg-icon-slate"
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/report-procurement-grid?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
+              "idField": "field",
+              "id": "TotalContracts",
+              "map": {
+                "value": "value"
+              }
+            }
+          }
+        },
+        {
+          "id": "kpi-TotalPurchaseOrders",
+          "component": "kpi-tile",
+          "options": {
+            "label": {
+              "en": "Purchase Orders",
+              "fa": "سفارش‌های خرید"
+            },
+            "icon": "bi-receipt",
+            "iconClass": "bg-icon-amber"
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/report-procurement-grid?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
+              "idField": "field",
+              "id": "TotalPurchaseOrders",
+              "map": {
+                "value": "value"
+              }
+            }
+          }
+        },
+        {
+          "id": "kpi-TotalNTPsIssued",
+          "component": "kpi-tile",
+          "options": {
+            "label": {
+              "en": "Notice to Proceed (NTP)",
+              "fa": "ابلاغ شروع کار (NTP)"
+            },
+            "icon": "bi-flag",
+            "iconClass": "bg-icon-green"
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/report-procurement-grid?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
+              "idField": "field",
+              "id": "TotalNTPsIssued",
+              "map": {
+                "value": "value"
+              }
+            }
+          }
+        },
+        {
+          "id": "h-chart-volume-by-month",
+          "component": "content-blocks",
+          "options": {
+            "id": "h-chart-volume-by-month",
+            "blocks": [
+              {
+                "type": "heading",
+                "level": 6,
+                "text": {
+                  "en": "Packages (last 12 months)",
+                  "fa": "بسته‌ها (۱۲ ماه اخیر)"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "chart-volume-by-month",
+          "component": "def:entity-chart",
+          "options": {
+            "url": "/d/report-procurement-chart-volume-by-month?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
+            "labelField": "name",
+            "series": [
+              {
+                "field": "number",
+                "name": {
+                  "en": "Packages",
+                  "fa": "بسته‌ها"
+                }
+              }
+            ],
+            "kind": "bar",
+            "ariaLabel": {
+              "en": "Procurement packages by month",
+              "fa": "بسته‌های تدارکاتی به تفکیک ماه"
+            },
+            "emptyText": {
+              "en": "No data for this period",
+              "fa": "برای این دوره داده‌ای نیست"
+            }
+          }
+        },
+        {
+          "id": "h-chart-by-status",
+          "component": "content-blocks",
+          "options": {
+            "id": "h-chart-by-status",
+            "blocks": [
+              {
+                "type": "heading",
+                "level": 6,
+                "text": {
+                  "en": "By Status",
+                  "fa": "بر اساس وضعیت"
+                }
+              }
+            ]
+          }
+        },
+        {
           "id": "chart-by-status",
           "component": "def:entity-chart",
           "options": {
@@ -97,66 +442,103 @@
             "ariaLabel": {
               "en": "By status",
               "fa": "بر اساس وضعیت"
+            },
+            "emptyText": {
+              "en": "No data for this period",
+              "fa": "برای این دوره داده‌ای نیست"
             }
           }
         },
         {
-          "id": "chart-by-vendor",
+          "id": "h-chart-by-discipline",
+          "component": "content-blocks",
+          "options": {
+            "id": "h-chart-by-discipline",
+            "blocks": [
+              {
+                "type": "heading",
+                "level": 6,
+                "text": {
+                  "en": "By Discipline",
+                  "fa": "بر اساس رشته"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "chart-by-discipline",
           "component": "def:entity-chart",
           "options": {
-            "url": "/d/report-procurement-chart-by-vendor?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
+            "url": "/d/report-procurement-chart-by-discipline?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
             "labelField": "name",
             "series": [
               {
                 "field": "number",
                 "name": {
-                  "en": "Count",
-                  "fa": "تعداد"
+                  "en": "Packages",
+                  "fa": "بسته‌ها"
                 }
               }
             ],
             "kind": "hbar",
             "ariaLabel": {
-              "en": "By vendor",
-              "fa": "بر اساس تامین‌کننده"
-            }
+              "en": "Packages by discipline",
+              "fa": "بسته‌ها به تفکیک رشته"
+            },
+            "emptyText": {
+              "en": "No data for this period",
+              "fa": "برای این دوره داده‌ای نیست"
+            },
+            "top": 10,
+            "sort": "-number"
           }
         },
         {
-          "id": "report-procurement-rows",
+          "id": "h-top-vendors",
+          "component": "content-blocks",
+          "options": {
+            "id": "h-top-vendors",
+            "blocks": [
+              {
+                "type": "heading",
+                "level": 6,
+                "text": {
+                  "en": "Top Vendors (by MRQ count)",
+                  "fa": "فروشندگان برتر (بر اساس تعداد MRQ)"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "list-top-vendors",
           "component": "data-grid",
           "options": {
-            "id": "report-procurement-rows",
-            "url": "/d/report-procurement-grid?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
+            "id": "list-top-vendors",
+            "url": "/d/report-procurement-chart-by-vendor?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
             "idField": "name",
             "columns": [
               {
-                "key": "section",
-                "header": {
-                  "en": "Section",
-                  "fa": "بخش"
-                },
-                "width": 260
-              },
-              {
                 "key": "name",
                 "header": {
-                  "en": "Name",
-                  "fa": "نام"
+                  "en": "Vendor",
+                  "fa": "فروشنده"
                 },
                 "width": 320
               },
               {
-                "key": "value",
+                "key": "number",
                 "header": {
-                  "en": "Value",
-                  "fa": "مقدار"
+                  "en": "Count",
+                  "fa": "تعداد"
                 },
-                "width": 220
+                "type": "number",
+                "width": 120
               }
             ],
-            "pageSize": 50,
-            "height": 420
+            "pageSize": 10,
+            "height": 360
           }
         },
         {

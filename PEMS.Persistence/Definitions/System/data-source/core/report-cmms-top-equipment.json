@@ -1,0 +1,31 @@
+{
+  "kind": "data-source",
+  "key": "report-cmms-top-equipment",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Top Equipment (by Work Order count)",
+    "fa": "تجهیزات برتر (بر اساس تعداد دستورکار)"
+  },
+  "description": {
+    "en": "Top Equipment (by Work Order count)",
+    "fa": "تجهیزات برتر (بر اساس تعداد دستورکار)"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "operation",
+    "parameters": {
+      "model": "Report",
+      "action": "Cmms",
+      "args": {
+        "status": "param:status",
+        "priority": "param:priority",
+        "fromDate": "param:fromDate",
+        "toDate": "param:toDate"
+      },
+      "where": {
+        "key": "TopEquipment"
+      }
+    }
+  }
+}
