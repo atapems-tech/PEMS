@@ -13,3 +13,4 @@ reference-data
 record-type
 permission-set
 workflow
+help-article

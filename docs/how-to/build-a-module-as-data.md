@@ -6,7 +6,7 @@ For module builders (developers and agents). Rule: [guideline chapter 10](../gui
 
 1. Pick the **module key**: lowercase letters, digits and `-`, for example `tool-loans`. Every file of the module lives in `PEMS.Persistence/Definitions/System/{kind}/core/{module}-{name}.json`: `appKey` stays `core` (the hosts `/p`, `/f`, `/a`, `/d` resolve `core`) and every key starts with `{module}-`.
 2. Search Jira and `PEMS.Persistence/Definitions/System` for an existing module, list or page that already covers part of it (no overlap with what PEMS has).
-3. Check the kinds you need are on `main`: `record-type` with its providers and handlers (SCRUM-34/38), `permission-set` (SCRUM-1000), `workflow` with `workflow.start` (SCRUM-999) and `reference-data` with `recordType`/`sample` (SCRUM-1001) are there; `help-article` arrives with SCRUM-985. Until a kind is on `main`, keep its files on your branch: an unknown kind stops the application start.
+3. Check the kinds you need are on `main`: `record-type` with its providers and handlers (SCRUM-34/38), `permission-set` (SCRUM-1000), `workflow` with `workflow.start` (SCRUM-999) and `reference-data` with `recordType`/`sample` (SCRUM-1001) and `help-article` (SCRUM-985) are there. Until a kind is on `main`, keep its files on your branch: an unknown kind stops the application start.
 
 ## 1. The envelope (every file)
 
@@ -169,12 +169,15 @@ A step's `values` add posted values for that step (`field:name`, `literal:text`,
 ### 2.9 Help - `help-article/core/tool-loans-procedure.json` (payload)
 
 ```json
-{ "category": "tool-loans", "code": "TL-PROC-01", "type": "procedure", "order": 1,
+{ "code": "TL-PROC-01", "category": "tool-loans", "categoryTitle": { "fa": "امانت ابزار", "en": "Tool loans" }, "categoryIcon": "bi-tools",
+  "type": "Procedure", "order": 1, "roles": ["ToolLoans.StoreKeeper"],
   "title": { "fa": "روش اجرایی امانت ابزار", "en": "Tool loan procedure" },
   "summary": { "fa": "...", "en": "..." },
-  "body": { "fa": "## هدف\n...", "en": "## Purpose\n..." },
-  "related": [], "roles": ["ToolLoans.StoreKeeper"] }
+  "body": { "fa": "<h2>هدف</h2><p>...</p>", "en": "<h2>Purpose</h2><p>...</p>" },
+  "keywords": { "fa": "امانت، ابزار", "en": "loan, tool" }, "related": ["TL-PROC-02"] }
 ```
+
+`code` is the stable key (letters, digits, `.`, `_`, `-`); `type` is one of `Module`, `Workflow`, `Concept`, `RoleGuide`, `Procedure`, `WorkInstruction`, `Standard`, `Faq`; `title`, `summary` and `body` are required in **both** fa and en (a missing language stops the start). The body is HTML and is sanitized like an article written in the Help Center. A missing category is created from `categoryTitle`/`categoryIcon`. `related` adds links to other article codes (never removes one). An article the administrator edited is kept; an article you stop shipping is unpublished, not deleted.
 
 ### 2.10 Demo rows - `reference-data/core/tool-loans-sample-loans.json` (payload)
 
