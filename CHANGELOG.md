@@ -3,6 +3,12 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-03 - SCRUM-944: the report switch marks the current report
+
+### Changed
+
+- In `content-blocks` with `type: "buttons"`, the button of the current page is primary and the others outline, as the baseline report switch; when no button is the current page, the first is primary.
+
 ## 2026-12-03 - SCRUM-944: tile grids by row, notices by record, entity fields for reports
 
 ### Changed

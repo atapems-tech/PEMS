@@ -1,3 +1,4 @@
+using Microsoft.Extensions.DependencyInjection;
 using PEMS.UI.Components;
 using PEMS.UI.Manifest;
 
@@ -98,5 +99,22 @@ public sealed class ContentBlocksTests
         Assert.DoesNotContain("nav-tabs", buttons);
         Assert.Contains("<a class=\"btn btn-sm btn-primary\" href=\"/p/a\">Run</a>", buttons);
         Assert.Contains("<a class=\"btn btn-sm btn-outline-secondary\" href=\"/p/b\">Export</a>", buttons);
+    }
+    private sealed class OnPage(string path) : Microsoft.AspNetCore.Http.IHttpContextAccessor
+    {
+        public Microsoft.AspNetCore.Http.HttpContext? HttpContext { get; set; } = new Microsoft.AspNetCore.Http.DefaultHttpContext { Request = { Path = path } };
+    }
+
+    [Fact]
+    public async Task The_button_of_the_current_page_is_primary_and_the_others_outline()
+    {
+        // R6: the baseline report switch lit the report on screen, not the first one
+        using var provider = new Microsoft.Extensions.DependencyInjection.ServiceCollection().AddPemsUi()
+            .AddSingleton<Microsoft.AspNetCore.Http.IHttpContextAccessor>(new OnPage("/p/b")).BuildServiceProvider();
+        var renderer = Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions.GetRequiredService<PEMS.UI.Rendering.IPemsComponentRenderer>(provider.CreateScope().ServiceProvider);
+        var links = new ContentBlocksOptions { Type = "buttons", Blocks = [new ContentBlock { Type = "link", Text = "Correspondence", Href = "/p/a" }, new ContentBlock { Type = "link", Text = "CMMS", Href = "/p/b?x=1" }] };
+        var html = await renderer.RenderAsync("content-blocks", new Dictionary<string, object?> { ["Options"] = links }, new System.Globalization.CultureInfo("en"));
+        Assert.Contains("<a class=\"btn btn-sm btn-outline-secondary\" href=\"/p/a\">Correspondence</a>", html);
+        Assert.Contains("<a class=\"btn btn-sm btn-primary\" href=\"/p/b?x=1\" aria-current=\"page\">CMMS</a>", html);
     }
 }
