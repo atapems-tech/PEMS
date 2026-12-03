@@ -1,0 +1,38 @@
+{
+  "synthetic": true,
+  "note": "Synthetic sample list for the services and support template pack (SCRUM-987). Customer lists replace it.",
+  "kind": "reference-data",
+  "key": "ss-trip-nature",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Trip nature",
+    "fa": "ماهیت سفر"
+  },
+  "description": {
+    "en": "Trip nature",
+    "fa": "ماهیت سفر"
+  },
+  "payload": {
+    "list": "ss-trip-nature",
+    "owner": "application",
+    "rows": [
+      {
+        "key": "MISSION",
+        "values": {
+          "name": "Business mission",
+          "nameFa": "مأموریت",
+          "displayOrder": 10
+        }
+      },
+      {
+        "key": "GUEST",
+        "values": {
+          "name": "Guest",
+          "nameFa": "مهمان",
+          "displayOrder": 20
+        }
+      }
+    ]
+  }
+}

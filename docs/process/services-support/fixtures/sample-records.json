@@ -1,0 +1,228 @@
+{
+  "synthetic": true,
+  "note": "Invented sample records for demos and acceptance tests. No real person, unit, vehicle or date.",
+  "vehicleRequests": [
+    {
+      "number": "VR-0001",
+      "date": "2030-01-05",
+      "vehicleType": "CAR",
+      "unit": "Unit A",
+      "requester": "Sample Person 1",
+      "useFrom": "2030-01-06T08:00",
+      "returnBy": "2030-01-06T14:00",
+      "origin": "Site",
+      "destination": "City office",
+      "result": "FEASIBLE",
+      "plate": "TEST-101",
+      "driver": "Sample Driver 1"
+    },
+    {
+      "number": "VR-0002",
+      "date": "2030-01-05",
+      "vehicleType": "PICKUP",
+      "unit": "Unit B",
+      "requester": "Sample Person 2",
+      "useFrom": "2030-01-07T09:00",
+      "returnBy": "2030-01-07T12:00",
+      "origin": "Warehouse",
+      "destination": "Site",
+      "result": "NOT_FEASIBLE"
+    }
+  ],
+  "flightRegister": [
+    {
+      "date": "2030-01-03",
+      "person": "Sample Person 3",
+      "personGroup": "ROTATING",
+      "traveller": "SELF",
+      "route": "Site airport - Capital",
+      "flightDate": "2030-01-10",
+      "result": "APPROVED",
+      "quotaPeriod": "2030-01"
+    },
+    {
+      "date": "2030-01-04",
+      "person": "Sample Person 4",
+      "personGroup": "DAY_LOCAL",
+      "traveller": "SPOUSE",
+      "route": "Capital - Site airport",
+      "flightDate": "2030-01-12",
+      "result": "QUOTA_USED",
+      "quotaPeriod": "2030"
+    }
+  ],
+  "dailyMealCounts": [
+    {
+      "date": "2030-01-05",
+      "unit": "Unit A",
+      "headcount": 40,
+      "site": {
+        "BREAKFAST": 12,
+        "LUNCH": 35,
+        "DINNER": 8,
+        "NIGHT": 4
+      },
+      "accommodation": {
+        "BREAKFAST": 10,
+        "LUNCH": 0,
+        "DINNER": 9
+      }
+    },
+    {
+      "date": "2030-01-05",
+      "unit": "Unit B",
+      "headcount": 25,
+      "site": {
+        "BREAKFAST": 6,
+        "LUNCH": 22,
+        "DINNER": 3,
+        "NIGHT": 2
+      },
+      "accommodation": {
+        "BREAKFAST": 5,
+        "LUNCH": 0,
+        "DINNER": 5
+      }
+    },
+    {
+      "date": "2030-01-05",
+      "unit": "Unit C",
+      "headcount": 15,
+      "site": {
+        "BREAKFAST": 4,
+        "LUNCH": 13,
+        "DINNER": 2,
+        "NIGHT": 0
+      },
+      "accommodation": {
+        "BREAKFAST": 2,
+        "LUNCH": 0,
+        "DINNER": 2
+      }
+    },
+    {
+      "date": "2030-01-06",
+      "unit": "Unit A",
+      "headcount": 40,
+      "site": {
+        "BREAKFAST": 12,
+        "LUNCH": 35,
+        "DINNER": 8,
+        "NIGHT": 4
+      },
+      "accommodation": {
+        "BREAKFAST": 10,
+        "LUNCH": 0,
+        "DINNER": 9
+      }
+    },
+    {
+      "date": "2030-01-06",
+      "unit": "Unit B",
+      "headcount": 25,
+      "site": {
+        "BREAKFAST": 6,
+        "LUNCH": 22,
+        "DINNER": 3,
+        "NIGHT": 2
+      },
+      "accommodation": {
+        "BREAKFAST": 5,
+        "LUNCH": 0,
+        "DINNER": 5
+      }
+    },
+    {
+      "date": "2030-01-06",
+      "unit": "Unit C",
+      "headcount": 15,
+      "site": {
+        "BREAKFAST": 4,
+        "LUNCH": 13,
+        "DINNER": 2,
+        "NIGHT": 0
+      },
+      "accommodation": {
+        "BREAKFAST": 2,
+        "LUNCH": 0,
+        "DINNER": 2
+      }
+    }
+  ],
+  "kitchenInspection": {
+    "date": "2030-01-05",
+    "meal": "LUNCH",
+    "inspector": "Sample Inspector",
+    "rows": [
+      {
+        "item": "Staff personal hygiene",
+        "result": "CONFORM"
+      },
+      {
+        "item": "Serving temperature",
+        "result": "NONCONFORM",
+        "note": "Below set value, reheated"
+      },
+      {
+        "item": "Waste disposal",
+        "result": "CONFORM"
+      }
+    ]
+  },
+  "quotaDelivery": {
+    "month": "2030-01",
+    "location": "Accommodation block 1",
+    "receiver": "Sample Resident 1",
+    "rows": [
+      {
+        "item": "SHAMPOO",
+        "quantity": 1,
+        "confirmed": true
+      },
+      {
+        "item": "TEA",
+        "quantity": 1,
+        "confirmed": true
+      },
+      {
+        "item": "TISSUE",
+        "quantity": 2,
+        "confirmed": true
+      }
+    ]
+  },
+  "staffEvaluation": {
+    "month": "2030-01",
+    "person": "Sample Staff 1",
+    "position": "CLEANER",
+    "scores": {
+      "discipline": 18,
+      "checklistWork": 34,
+      "qualityHygiene": 17,
+      "behaviourDress": 9,
+      "cooperation": 8
+    },
+    "total": 86
+  },
+  "groundsLog": [
+    {
+      "date": "2030-01-05",
+      "area": "Area North",
+      "activity": "Irrigation",
+      "quantityDone": "2 zones",
+      "workers": 2,
+      "supervisorCheck": "CONFORM"
+    }
+  ],
+  "sportActivities": [
+    {
+      "date": "2030-01-08",
+      "activity": "CONTEST",
+      "venue": "Sample hall",
+      "occasion": "Sample occasion",
+      "participants": 24,
+      "cost": 1000,
+      "status": "DONE"
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "synthetic": true,
+  "note": "Synthetic sample list for the services and support template pack (SCRUM-987). Customer lists replace it.",
+  "kind": "reference-data",
+  "key": "ss-person-group",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Person groups (quota)",
+    "fa": "گروه پرسنلی (سهمیه)"
+  },
+  "description": {
+    "en": "Person groups (quota)",
+    "fa": "گروه پرسنلی (سهمیه)"
+  },
+  "payload": {
+    "list": "ss-person-group",
+    "owner": "application",
+    "rows": [
+      {
+        "key": "ROTATING",
+        "values": {
+          "name": "Rotating shift",
+          "nameFa": "نوبت‌کاری چرخشی",
+          "displayOrder": 10
+        }
+      },
+      {
+        "key": "DAY_LOCAL",
+        "values": {
+          "name": "Day work, local",
+          "nameFa": "روزکار بومی",
+          "displayOrder": 20
+        }
+      },
+      {
+        "key": "DAY_NONLOCAL",
+        "values": {
+          "name": "Day work, non-local",
+          "nameFa": "روزکار غیربومی",
+          "displayOrder": 30
+        }
+      }
+    ]
+  }
+}
