@@ -1,0 +1,186 @@
+{
+  "kind": "reference-data",
+  "key": "supply-indicators",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "شاخص‌های فرآیند تأمین و تدارکات",
+    "en": "Procurement and supply indicators"
+  },
+  "description": {
+    "fa": "تعریف عمومی شاخص‌های فرآیند در بانک شاخص؛ هدف و مقادیر دوره را هر نصب ثبت می‌کند.",
+    "en": "Generic process indicator definitions in the indicator bank; each installation sets targets and period values."
+  },
+  "payload": {
+    "list": "supply-indicators",
+    "recordType": "indicators-indicator",
+    "owner": "application",
+    "rows": [
+      {
+        "key": "SUP-KPI-01",
+        "values": {
+          "code": "SUP-KPI-01",
+          "process": "Procurement and supply",
+          "name": "Open packages with a bottleneck",
+          "nameFa": "سهم بسته‌های دارای گلوگاه",
+          "formula": "packages with a bottleneck / open packages",
+          "uom": "%",
+          "direction": "DIRECTION__DOWN",
+          "period": "PERIOD__MONTH",
+          "source": "SOURCE__BANK",
+          "approval": "APPROVAL__DRAFT"
+        }
+      },
+      {
+        "key": "SUP-KPI-02",
+        "values": {
+          "code": "SUP-KPI-02",
+          "process": "Procurement and supply",
+          "name": "Medium deals below the minimum quotations",
+          "nameFa": "معاملات متوسط با پیشنهاد کمتر از حداقل",
+          "formula": "medium deals with fewer quotations than required / medium deals",
+          "uom": "%",
+          "direction": "DIRECTION__DOWN",
+          "period": "PERIOD__MONTH",
+          "source": "SOURCE__BANK",
+          "approval": "APPROVAL__DRAFT"
+        }
+      },
+      {
+        "key": "SUP-KPI-03",
+        "values": {
+          "code": "SUP-KPI-03",
+          "process": "Procurement and supply",
+          "name": "Inspection rejection rate",
+          "nameFa": "نرخ رد بازرسی",
+          "formula": "rejected inspections / inspections",
+          "uom": "%",
+          "direction": "DIRECTION__DOWN",
+          "period": "PERIOD__MONTH",
+          "source": "SOURCE__BANK",
+          "approval": "APPROVAL__DRAFT"
+        }
+      },
+      {
+        "key": "SUP-KPI-04",
+        "values": {
+          "code": "SUP-KPI-04",
+          "process": "Procurement and supply",
+          "name": "Guarantees close to expiry",
+          "nameFa": "ضمانت‌نامه‌های نزدیک انقضا",
+          "formula": "valid guarantees expiring within N days",
+          "uom": "count",
+          "direction": "DIRECTION__DOWN",
+          "period": "PERIOD__MONTH",
+          "source": "SOURCE__BANK",
+          "approval": "APPROVAL__DRAFT"
+        }
+      },
+      {
+        "key": "SUP-KPI-05",
+        "values": {
+          "code": "SUP-KPI-05",
+          "process": "Procurement and supply",
+          "name": "Mean delivery deviation",
+          "nameFa": "میانگین انحراف تحویل",
+          "formula": "mean (actual delivery - contractual delivery), in days",
+          "uom": "days",
+          "direction": "DIRECTION__DOWN",
+          "period": "PERIOD__MONTH",
+          "source": "SOURCE__BANK",
+          "approval": "APPROVAL__DRAFT"
+        }
+      },
+      {
+        "key": "SUP-KPI-06",
+        "values": {
+          "code": "SUP-KPI-06",
+          "process": "Procurement and supply",
+          "name": "On-time delivery rate",
+          "nameFa": "نرخ تحویل به‌موقع",
+          "formula": "packages delivered by the contractual date / packages delivered",
+          "uom": "%",
+          "direction": "DIRECTION__UP",
+          "period": "PERIOD__QUARTER",
+          "source": "SOURCE__BANK",
+          "approval": "APPROVAL__DRAFT"
+        }
+      },
+      {
+        "key": "SUP-KPI-07",
+        "values": {
+          "code": "SUP-KPI-07",
+          "process": "Procurement and supply",
+          "name": "Plan adherence",
+          "nameFa": "پایبندی به برنامه",
+          "formula": "plan packages with a request registered by the planned date / due plan packages",
+          "uom": "%",
+          "direction": "DIRECTION__UP",
+          "period": "PERIOD__MONTH",
+          "source": "SOURCE__BANK",
+          "approval": "APPROVAL__DRAFT"
+        }
+      },
+      {
+        "key": "SUP-KPI-08",
+        "values": {
+          "code": "SUP-KPI-08",
+          "process": "Procurement and supply",
+          "name": "Suppliers evaluated",
+          "nameFa": "تأمین‌کنندگان ارزیابی‌شده",
+          "formula": "suppliers with a valid evaluation / active suppliers",
+          "uom": "%",
+          "direction": "DIRECTION__UP",
+          "period": "PERIOD__HALF",
+          "source": "SOURCE__BANK",
+          "approval": "APPROVAL__DRAFT"
+        }
+      },
+      {
+        "key": "SUP-KPI-09",
+        "values": {
+          "code": "SUP-KPI-09",
+          "process": "Procurement and supply",
+          "name": "Mean end-of-order score",
+          "nameFa": "میانگین امتیاز پایان کار",
+          "formula": "mean end-of-order evaluation score",
+          "uom": "score",
+          "direction": "DIRECTION__UP",
+          "period": "PERIOD__QUARTER",
+          "source": "SOURCE__BANK",
+          "approval": "APPROVAL__DRAFT"
+        }
+      },
+      {
+        "key": "SUP-KPI-10",
+        "values": {
+          "code": "SUP-KPI-10",
+          "process": "Procurement and supply",
+          "name": "Returned purchases",
+          "nameFa": "خریدهای مرجوعی",
+          "formula": "returned purchases / purchases received",
+          "uom": "%",
+          "direction": "DIRECTION__DOWN",
+          "period": "PERIOD__MONTH",
+          "source": "SOURCE__BANK",
+          "approval": "APPROVAL__DRAFT"
+        }
+      },
+      {
+        "key": "SUP-KPI-11",
+        "values": {
+          "code": "SUP-KPI-11",
+          "process": "Procurement and supply",
+          "name": "Open request value",
+          "nameFa": "ارزش درخواست‌های باز",
+          "formula": "total estimate of requests not yet ordered",
+          "uom": "amount",
+          "direction": "DIRECTION__DOWN",
+          "period": "PERIOD__MONTH",
+          "source": "SOURCE__BANK",
+          "approval": "APPROVAL__DRAFT"
+        }
+      }
+    ]
+  }
+}
