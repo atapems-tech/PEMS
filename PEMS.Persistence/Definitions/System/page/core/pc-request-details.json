@@ -68,13 +68,22 @@
                 "label": {
                   "en": "Request",
                   "fa": "درخواست"
-                }
+                },
+                "section": {
+                  "en": "Request Information",
+                  "fa": "اطلاعات درخواست"
+                },
+                "sectionIcon": "bi-card-checklist"
               },
               {
                 "key": "requestType",
                 "label": {
                   "en": "Type",
                   "fa": "نوع"
+                },
+                "section": {
+                  "en": "Request Information",
+                  "fa": "اطلاعات درخواست"
                 }
               },
               {
@@ -82,6 +91,10 @@
                 "label": {
                   "en": "Status",
                   "fa": "وضعیت"
+                },
+                "section": {
+                  "en": "Request Information",
+                  "fa": "اطلاعات درخواست"
                 }
               },
               {
@@ -89,6 +102,10 @@
                 "label": {
                   "en": "Requester",
                   "fa": "درخواست‌دهنده"
+                },
+                "section": {
+                  "en": "Request Information",
+                  "fa": "اطلاعات درخواست"
                 }
               },
               {
@@ -96,6 +113,10 @@
                 "label": {
                   "en": "Part number",
                   "fa": "شماره‌ی قطعه"
+                },
+                "section": {
+                  "en": "Request Information",
+                  "fa": "اطلاعات درخواست"
                 }
               },
               {
@@ -103,217 +124,10 @@
                 "label": {
                   "en": "Current step",
                   "fa": "گام جاری"
-                }
-              },
-              {
-                "key": "section",
-                "label": {
-                  "en": "Section",
-                  "fa": "بخش"
-                }
-              },
-              {
-                "key": "technicalClass",
-                "label": {
-                  "en": "Technical class",
-                  "fa": "کلاس فنی"
-                }
-              },
-              {
-                "key": "technicalClassDefinition",
-                "label": {
-                  "en": "Definition (draft only)",
-                  "fa": "تعریف (فقط پیش‌نویس)"
-                }
-              },
-              {
-                "key": "freeFormatText",
-                "label": {
-                  "en": "FREE FORMAT TEXT",
-                  "fa": "FREE FORMAT TEXT"
-                }
-              },
-              {
-                "key": "assetType",
-                "label": {
-                  "en": "Asset type",
-                  "fa": "نوع دارایی"
-                }
-              },
-              {
-                "key": "commodityGroup1",
-                "label": {
-                  "en": "Commodity group 1",
-                  "fa": "گروه کالا ۱"
-                }
-              },
-              {
-                "key": "commodityGroup2",
-                "label": {
-                  "en": "Commodity group 2",
-                  "fa": "گروه کالا ۲"
-                }
-              },
-              {
-                "key": "productFamily",
-                "label": {
-                  "en": "Product family",
-                  "fa": "خانواده‌ی محصول"
-                }
-              },
-              {
-                "key": "unit",
-                "label": {
-                  "en": "Unit",
-                  "fa": "واحد"
-                }
-              },
-              {
-                "key": "manufacturer",
-                "label": {
-                  "en": "Manufacturer",
-                  "fa": "سازنده"
-                }
-              },
-              {
-                "key": "manufacturerPartNumber",
-                "label": {
-                  "en": "Manufacturer part no",
-                  "fa": "شماره قطعه‌ی سازنده"
-                }
-              },
-              {
-                "key": "supplier",
-                "label": {
-                  "en": "Supplier",
-                  "fa": "تأمین‌کننده"
-                }
-              },
-              {
-                "key": "supplierPartNumber",
-                "label": {
-                  "en": "Supplier part no",
-                  "fa": "شماره قطعه‌ی تأمین‌کننده"
-                }
-              },
-              {
-                "key": "price",
-                "label": {
-                  "en": "Price",
-                  "fa": "قیمت"
-                }
-              },
-              {
-                "key": "typeDesignation",
-                "label": {
-                  "en": "Type designation",
-                  "fa": "نوع تعیین"
-                }
-              },
-              {
-                "key": "isCritical",
-                "label": {
-                  "en": "Critical",
-                  "fa": "بحرانی"
-                }
-              },
-              {
-                "key": "isCapital",
-                "label": {
-                  "en": "Capital",
-                  "fa": "سرمایه‌ای"
-                }
-              },
-              {
-                "key": "sparePartSerialNo",
-                "label": {
-                  "en": "Spare part serial",
-                  "fa": "سریال قطعه"
-                }
-              },
-              {
-                "key": "equipmentSerialNo",
-                "label": {
-                  "en": "Equipment serial",
-                  "fa": "سریال تجهیز"
-                }
-              },
-              {
-                "key": "manufacturerDrawingNo",
-                "label": {
-                  "en": "Manufacturer drawing",
-                  "fa": "نقشه‌ی سازنده"
-                }
-              },
-              {
-                "key": "documentNo",
-                "label": {
-                  "en": "Document no",
-                  "fa": "شماره سند"
-                }
-              },
-              {
-                "key": "existingPartNumber",
-                "label": {
-                  "en": "Existing part number (change)",
-                  "fa": "شماره‌ی قطعه‌ی موجود (تغییر)"
-                }
-              },
-              {
-                "key": "planningMethod",
-                "label": {
-                  "en": "Planning method",
-                  "fa": "روش برنامه‌ریزی"
-                }
-              },
-              {
-                "key": "minimumStock",
-                "label": {
-                  "en": "Minimum stock",
-                  "fa": "حداقل موجودی"
-                }
-              },
-              {
-                "key": "maxConsumptionRate",
-                "label": {
-                  "en": "Max consumption rate",
-                  "fa": "حداکثر نرخ مصرف"
-                }
-              },
-              {
-                "key": "firstPurchaseQuantity",
-                "label": {
-                  "en": "First purchase quantity",
-                  "fa": "مقدار خرید اول"
-                }
-              },
-              {
-                "key": "issuedQty",
-                "label": {
-                  "en": "Issued quantity",
-                  "fa": "مقدار صادره"
-                }
-              },
-              {
-                "key": "stockGrade",
-                "label": {
-                  "en": "Stock grade",
-                  "fa": "درجه‌ی موجودی"
-                }
-              },
-              {
-                "key": "wantedReceiptDate",
-                "label": {
-                  "en": "Wanted receipt date",
-                  "fa": "تاریخ دریافت مورد نیاز"
                 },
-                "type": "date"
-              },
-              {
-                "key": "storageVolume",
-                "label": {
-                  "en": "Storage volume",
-                  "fa": "حجم انبار"
+                "section": {
+                  "en": "Request Information",
+                  "fa": "اطلاعات درخواست"
                 }
               },
               {
@@ -322,7 +136,11 @@
                   "en": "Created",
                   "fa": "ایجاد"
                 },
-                "type": "date"
+                "type": "date",
+                "section": {
+                  "en": "Request Information",
+                  "fa": "اطلاعات درخواست"
+                }
               },
               {
                 "key": "submittedDate",
@@ -330,9 +148,476 @@
                   "en": "Submitted",
                   "fa": "ارسال"
                 },
-                "type": "date"
+                "type": "date",
+                "section": {
+                  "en": "Request Information",
+                  "fa": "اطلاعات درخواست"
+                }
+              },
+              {
+                "key": "section",
+                "label": {
+                  "en": "Section",
+                  "fa": "بخش"
+                },
+                "section": {
+                  "en": "Request Information",
+                  "fa": "اطلاعات درخواست"
+                }
+              },
+              {
+                "key": "technicalClass",
+                "label": {
+                  "en": "Technical class",
+                  "fa": "کلاس فنی"
+                },
+                "section": {
+                  "en": "Request Information",
+                  "fa": "اطلاعات درخواست"
+                }
+              },
+              {
+                "key": "technicalClassDefinition",
+                "label": {
+                  "en": "Definition (draft only)",
+                  "fa": "تعریف (فقط پیش‌نویس)"
+                },
+                "section": {
+                  "en": "Request Information",
+                  "fa": "اطلاعات درخواست"
+                }
+              },
+              {
+                "key": "freeFormatText",
+                "label": {
+                  "en": "FREE FORMAT TEXT",
+                  "fa": "FREE FORMAT TEXT"
+                },
+                "section": {
+                  "en": "Request Information",
+                  "fa": "اطلاعات درخواست"
+                }
+              },
+              {
+                "key": "assetType",
+                "label": {
+                  "en": "Asset type",
+                  "fa": "نوع دارایی"
+                },
+                "section": {
+                  "en": "Request Information",
+                  "fa": "اطلاعات درخواست"
+                }
+              },
+              {
+                "key": "commodityGroup1",
+                "label": {
+                  "en": "Commodity group 1",
+                  "fa": "گروه کالا ۱"
+                },
+                "section": {
+                  "en": "Request Information",
+                  "fa": "اطلاعات درخواست"
+                }
+              },
+              {
+                "key": "commodityGroup2",
+                "label": {
+                  "en": "Commodity group 2",
+                  "fa": "گروه کالا ۲"
+                },
+                "section": {
+                  "en": "Request Information",
+                  "fa": "اطلاعات درخواست"
+                }
+              },
+              {
+                "key": "productFamily",
+                "label": {
+                  "en": "Product family",
+                  "fa": "خانواده‌ی محصول"
+                },
+                "section": {
+                  "en": "Request Information",
+                  "fa": "اطلاعات درخواست"
+                }
+              },
+              {
+                "key": "unit",
+                "label": {
+                  "en": "Unit",
+                  "fa": "واحد"
+                },
+                "section": {
+                  "en": "Request Information",
+                  "fa": "اطلاعات درخواست"
+                }
+              },
+              {
+                "key": "manufacturer",
+                "label": {
+                  "en": "Manufacturer",
+                  "fa": "سازنده"
+                },
+                "section": {
+                  "en": "Request Information",
+                  "fa": "اطلاعات درخواست"
+                }
+              },
+              {
+                "key": "manufacturerPartNumber",
+                "label": {
+                  "en": "Manufacturer part no",
+                  "fa": "شماره قطعه‌ی سازنده"
+                },
+                "section": {
+                  "en": "Request Information",
+                  "fa": "اطلاعات درخواست"
+                }
+              },
+              {
+                "key": "supplier",
+                "label": {
+                  "en": "Supplier",
+                  "fa": "تأمین‌کننده"
+                },
+                "section": {
+                  "en": "Request Information",
+                  "fa": "اطلاعات درخواست"
+                }
+              },
+              {
+                "key": "supplierPartNumber",
+                "label": {
+                  "en": "Supplier part no",
+                  "fa": "شماره قطعه‌ی تأمین‌کننده"
+                },
+                "section": {
+                  "en": "Request Information",
+                  "fa": "اطلاعات درخواست"
+                }
+              },
+              {
+                "key": "price",
+                "label": {
+                  "en": "Price",
+                  "fa": "قیمت"
+                },
+                "section": {
+                  "en": "Request Information",
+                  "fa": "اطلاعات درخواست"
+                }
+              },
+              {
+                "key": "typeDesignation",
+                "label": {
+                  "en": "Type designation",
+                  "fa": "نوع تعیین"
+                },
+                "section": {
+                  "en": "Request Information",
+                  "fa": "اطلاعات درخواست"
+                }
+              },
+              {
+                "key": "isCritical",
+                "label": {
+                  "en": "Critical",
+                  "fa": "بحرانی"
+                },
+                "section": {
+                  "en": "Request Information",
+                  "fa": "اطلاعات درخواست"
+                }
+              },
+              {
+                "key": "isCapital",
+                "label": {
+                  "en": "Capital",
+                  "fa": "سرمایه‌ای"
+                },
+                "section": {
+                  "en": "Request Information",
+                  "fa": "اطلاعات درخواست"
+                }
+              },
+              {
+                "key": "sparePartSerialNo",
+                "label": {
+                  "en": "Spare part serial",
+                  "fa": "سریال قطعه"
+                },
+                "section": {
+                  "en": "Request Information",
+                  "fa": "اطلاعات درخواست"
+                }
+              },
+              {
+                "key": "equipmentSerialNo",
+                "label": {
+                  "en": "Equipment serial",
+                  "fa": "سریال تجهیز"
+                },
+                "section": {
+                  "en": "Request Information",
+                  "fa": "اطلاعات درخواست"
+                }
+              },
+              {
+                "key": "manufacturerDrawingNo",
+                "label": {
+                  "en": "Manufacturer drawing",
+                  "fa": "نقشه‌ی سازنده"
+                },
+                "section": {
+                  "en": "Request Information",
+                  "fa": "اطلاعات درخواست"
+                }
+              },
+              {
+                "key": "documentNo",
+                "label": {
+                  "en": "Document no",
+                  "fa": "شماره سند"
+                },
+                "section": {
+                  "en": "Request Information",
+                  "fa": "اطلاعات درخواست"
+                }
+              },
+              {
+                "key": "existingPartNumber",
+                "label": {
+                  "en": "Existing part number (change)",
+                  "fa": "شماره‌ی قطعه‌ی موجود (تغییر)"
+                },
+                "section": {
+                  "en": "Request Information",
+                  "fa": "اطلاعات درخواست"
+                }
+              },
+              {
+                "key": "planningMethod",
+                "label": {
+                  "en": "Planning method",
+                  "fa": "روش برنامه‌ریزی"
+                },
+                "section": {
+                  "en": "Inventory Planning",
+                  "fa": "برنامه‌ریزی موجودی"
+                },
+                "sectionIcon": "bi-box-seam"
+              },
+              {
+                "key": "minimumStock",
+                "label": {
+                  "en": "Minimum stock",
+                  "fa": "حداقل موجودی"
+                },
+                "section": {
+                  "en": "Inventory Planning",
+                  "fa": "برنامه‌ریزی موجودی"
+                }
+              },
+              {
+                "key": "maxConsumptionRate",
+                "label": {
+                  "en": "Max consumption rate",
+                  "fa": "حداکثر نرخ مصرف"
+                },
+                "section": {
+                  "en": "Inventory Planning",
+                  "fa": "برنامه‌ریزی موجودی"
+                }
+              },
+              {
+                "key": "firstPurchaseQuantity",
+                "label": {
+                  "en": "First purchase quantity",
+                  "fa": "مقدار خرید اول"
+                },
+                "section": {
+                  "en": "Inventory Planning",
+                  "fa": "برنامه‌ریزی موجودی"
+                }
+              },
+              {
+                "key": "issuedQty",
+                "label": {
+                  "en": "Issued quantity",
+                  "fa": "مقدار صادره"
+                },
+                "section": {
+                  "en": "Inventory Planning",
+                  "fa": "برنامه‌ریزی موجودی"
+                }
+              },
+              {
+                "key": "stockGrade",
+                "label": {
+                  "en": "Stock grade",
+                  "fa": "درجه‌ی موجودی"
+                },
+                "section": {
+                  "en": "Inventory Planning",
+                  "fa": "برنامه‌ریزی موجودی"
+                }
+              },
+              {
+                "key": "wantedReceiptDate",
+                "label": {
+                  "en": "Wanted receipt date",
+                  "fa": "تاریخ دریافت مورد نیاز"
+                },
+                "type": "date",
+                "section": {
+                  "en": "Inventory Planning",
+                  "fa": "برنامه‌ریزی موجودی"
+                }
+              },
+              {
+                "key": "storageVolume",
+                "label": {
+                  "en": "Storage volume",
+                  "fa": "حجم انبار"
+                },
+                "section": {
+                  "en": "Inventory Planning",
+                  "fa": "برنامه‌ریزی موجودی"
+                }
               }
-            ]
+            ],
+            "hero": {
+              "titleKey": "requestNumber",
+              "subtitleKey": "freeFormatText",
+              "metaTemplate": "{{requester}} · {{requestType}}",
+              "badges": [
+                {
+                  "key": "status",
+                  "tone": "danger",
+                  "tones": {
+                    "Draft": "neutral",
+                    "InApproval": "info",
+                    "Returned": "warning",
+                    "OrgResolution": "warning",
+                    "Completed": "success"
+                  }
+                },
+                {
+                  "key": "activeStep",
+                  "tone": "info",
+                  "icon": "bi-signpost-split"
+                },
+                {
+                  "key": "assignedPartNumber",
+                  "tone": "success",
+                  "prefix": {
+                    "en": "Part No",
+                    "fa": "شماره قطعه"
+                  }
+                }
+              ],
+              "actions": [
+                {
+                  "label": {
+                    "en": "Your action",
+                    "fa": "اقدام شما"
+                  },
+                  "href": "/f/pc-request-execute?id={{id}}",
+                  "icon": "bi-check2-square",
+                  "modal": true,
+                  "primary": true,
+                  "when": "canAct"
+                },
+                {
+                  "label": {
+                    "en": "Edit",
+                    "fa": "ویرایش"
+                  },
+                  "href": "/f/pc-request-edit?id={{id}}",
+                  "icon": "bi-pencil",
+                  "primary": true,
+                  "when": "canEdit"
+                },
+                {
+                  "label": {
+                    "en": "Add note",
+                    "fa": "افزودن یادداشت"
+                  },
+                  "href": "/f/pc-request-add-note?id={{id}}",
+                  "icon": "bi-chat-left-text",
+                  "modal": true,
+                  "when": "canAddNote"
+                },
+                {
+                  "label": {
+                    "en": "Excel",
+                    "fa": "اکسل"
+                  },
+                  "href": "/x/pc-request-xlsx?id={{id}}",
+                  "icon": "bi-file-earmark-excel"
+                },
+                {
+                  "label": {
+                    "en": "PDF",
+                    "fa": "PDF"
+                  },
+                  "href": "/x/pc-request-pdf?id={{id}}",
+                  "icon": "bi-file-earmark-pdf"
+                },
+                {
+                  "label": {
+                    "en": "Back to the list",
+                    "fa": "بازگشت به فهرست"
+                  },
+                  "href": "/p/pc-requests",
+                  "icon": "bi-arrow-left"
+                }
+              ],
+              "notices": [
+                {
+                  "prefix": {
+                    "en": "Organization Resolution Required",
+                    "fa": "نیازمند تکمیل ساختار سازمانی"
+                  },
+                  "text": {
+                    "en": "The request was received, but your Direct Manager cannot be determined from the organization structure. It has not been rejected or approved. An organization administrator must complete the structure; then routing can be retried. Approvers are never chosen manually: after the structure is repaired the central resolver decides.",
+                    "fa": "درخواست دریافت شد ولی مدیر مستقیم شما از ساختار سازمانی قابل‌تعیین نیست. درخواست نه رد شده و نه تأیید. مدیر سازمان باید ساختار را تکمیل کند؛ سپس می‌توان مسیریابی را دوباره انجام داد. تأییدکننده هرگز دستی انتخاب نمی‌شود: پس از اصلاح ساختار، Resolver مرکزی تصمیم می‌گیرد."
+                  },
+                  "when": "isOrganizationBlocked",
+                  "tone": "warning",
+                  "icon": "bi-diagram-3",
+                  "actions": [
+                    {
+                      "label": {
+                        "en": "Retry routing",
+                        "fa": "تلاش مجدد مسیریابی"
+                      },
+                      "href": "/f/pc-request-retry-routing?id={{id}}",
+                      "icon": "bi-arrow-repeat",
+                      "modal": true,
+                      "primary": true,
+                      "when": "canRetryRouting"
+                    }
+                  ]
+                },
+                {
+                  "key": "organizationBlockReason",
+                  "when": "isOrganizationBlocked",
+                  "tone": "neutral",
+                  "icon": "bi-info-circle"
+                },
+                {
+                  "text": {
+                    "en": "You are acting as administrator override on a step not assigned to you. A comment is required and the action is audited.",
+                    "fa": "شما با دسترسی اضطراری مدیر روی گامی اقدام می‌کنید که به شما محول نشده است. توضیح الزامی است و اقدام ثبت می‌شود."
+                  },
+                  "when": "isAdminOverride",
+                  "tone": "warning",
+                  "icon": "bi-shield-exclamation"
+                }
+              ]
+            }
           },
           "bindings": {
             "record": {
@@ -340,71 +625,6 @@
               "idField": "id",
               "id": "{{params.id}}"
             }
-          }
-        },
-        {
-          "id": "actions",
-          "component": "content-blocks",
-          "options": {
-            "id": "actions",
-            "blocks": [
-              {
-                "type": "link",
-                "href": "/f/pc-request-execute?id={{params.id}}",
-                "text": {
-                  "en": "Approve, return or cancel",
-                  "fa": "تأیید، بازگشت یا لغو"
-                }
-              },
-              {
-                "type": "link",
-                "href": "/f/pc-request-retry-routing?id={{params.id}}",
-                "text": {
-                  "en": "Retry the routing (organization blocked)",
-                  "fa": "تلاش مجدد مسیریابی (ساختار سازمانی)"
-                }
-              },
-              {
-                "type": "link",
-                "href": "/f/pc-request-add-note?id={{params.id}}",
-                "text": {
-                  "en": "Add a note",
-                  "fa": "افزودن یادداشت"
-                }
-              },
-              {
-                "type": "link",
-                "href": "/f/pc-request-edit?id={{params.id}}",
-                "text": {
-                  "en": "Edit the draft",
-                  "fa": "ویرایش پیش‌نویس"
-                }
-              },
-              {
-                "type": "link",
-                "href": "/x/pc-request-xlsx?id={{params.id}}",
-                "text": {
-                  "en": "Form (Excel)",
-                  "fa": "فرم (Excel)"
-                }
-              },
-              {
-                "type": "link",
-                "href": "/x/pc-request-pdf?id={{params.id}}",
-                "text": {
-                  "en": "Form (PDF)",
-                  "fa": "فرم (PDF)"
-                }
-              },
-              {
-                "type": "link",
-                "href": "/p/pc-requests",
-                "text": {
-                  "en": "Back to the list",
-                  "fa": "بازگشت به فهرست"
-                }
-              }
-            ]
           }
         },
         {
@@ -439,14 +659,27 @@
           }
         },
         {
+          "id": "steps-heading",
+          "component": "content-blocks",
+          "options": {
+            "id": "steps-title",
+            "blocks": [
+              {
+                "type": "heading",
+                "level": 6,
+                "text": {
+                  "en": "Approval route",
+                  "fa": "مسیر تأیید"
+                }
+              }
+            ]
+          }
+        },
+        {
           "id": "steps",
-          "component": "def:related-table",
+          "component": "data-grid",
           "options": {
             "id": "steps",
-            "title": {
-              "en": "Route",
-              "fa": "مسیر"
-            },
             "url": "/d/pc-request-steps?f.id={{params.id|url}}",
             "idField": "stepKey",
             "columns": [
@@ -462,8 +695,8 @@
               {
                 "key": "stepKey",
                 "header": {
-                  "en": "Step",
-                  "fa": "گام"
+                  "en": "Stage",
+                  "fa": "مرحله"
                 },
                 "width": 160
               },
@@ -481,7 +714,16 @@
                   "en": "Status",
                   "fa": "وضعیت"
                 },
-                "width": 110
+                "width": 110,
+                "type": "badge",
+                "tones": {
+                  "Approved": "success",
+                  "Active": "info",
+                  "Skipped": "neutral",
+                  "Pending": "neutral",
+                  "Returned": "warning",
+                  "Cancelled": "danger"
+                }
               },
               {
                 "key": "skipReason",
@@ -508,18 +750,37 @@
                 "width": 150,
                 "type": "date"
               }
+            ],
+            "texts": {
+              "empty": {
+                "en": "The approval route is created when the request is submitted.",
+                "fa": "مسیر تأیید هنگام ارسال درخواست ساخته می‌شود."
+              }
+            }
+          }
+        },
+        {
+          "id": "equipment-heading",
+          "component": "content-blocks",
+          "options": {
+            "id": "equipment-title",
+            "blocks": [
+              {
+                "type": "heading",
+                "level": 6,
+                "text": {
+                  "en": "Equipment",
+                  "fa": "تجهیزات"
+                }
+              }
             ]
           }
         },
         {
           "id": "equipment",
-          "component": "def:related-table",
+          "component": "data-grid",
           "options": {
             "id": "equipment",
-            "title": {
-              "en": "Equipment",
-              "fa": "تجهیزات"
-            },
             "url": "/d/pc-request-equipment?f.id={{params.id|url}}",
             "idField": "id",
             "columns": [
@@ -540,18 +801,37 @@
                 "width": 130,
                 "type": "number"
               }
+            ],
+            "texts": {
+              "empty": {
+                "en": "No equipment lines.",
+                "fa": "ردیف تجهیزی وجود ندارد."
+              }
+            }
+          }
+        },
+        {
+          "id": "attachments-heading",
+          "component": "content-blocks",
+          "options": {
+            "id": "attachments-title",
+            "blocks": [
+              {
+                "type": "heading",
+                "level": 6,
+                "text": {
+                  "en": "Attachments",
+                  "fa": "پیوست‌ها"
+                }
+              }
             ]
           }
         },
         {
           "id": "attachments",
-          "component": "def:related-table",
+          "component": "data-grid",
           "options": {
             "id": "attachments",
-            "title": {
-              "en": "Attachments",
-              "fa": "پیوست‌ها"
-            },
             "url": "/d/pc-request-attachments?f.id={{params.id|url}}",
             "idField": "id",
             "columns": [
@@ -619,18 +899,37 @@
                   }
                 ]
               }
+            ],
+            "texts": {
+              "empty": {
+                "en": "No attachments.",
+                "fa": "پیوستی وجود ندارد."
+              }
+            }
+          }
+        },
+        {
+          "id": "approvals-heading",
+          "component": "content-blocks",
+          "options": {
+            "id": "approvals-title",
+            "blocks": [
+              {
+                "type": "heading",
+                "level": 6,
+                "text": {
+                  "en": "Approval history",
+                  "fa": "سابقه تأیید"
+                }
+              }
             ]
           }
         },
         {
           "id": "approvals",
-          "component": "def:related-table",
+          "component": "data-grid",
           "options": {
             "id": "approvals",
-            "title": {
-              "en": "History",
-              "fa": "تاریخچه"
-            },
             "url": "/d/pc-request-approvals?f.id={{params.id|url}}",
             "idField": "actionDate",
             "columns": [
@@ -646,8 +945,8 @@
               {
                 "key": "stepKey",
                 "header": {
-                  "en": "Step",
-                  "fa": "گام"
+                  "en": "Stage",
+                  "fa": "مرحله"
                 },
                 "width": 140
               },
@@ -683,18 +982,37 @@
                 },
                 "width": 120
               }
+            ],
+            "texts": {
+              "empty": {
+                "en": "No history yet.",
+                "fa": "هنوز سابقه‌ای ثبت نشده است."
+              }
+            }
+          }
+        },
+        {
+          "id": "notes-heading",
+          "component": "content-blocks",
+          "options": {
+            "id": "notes-title",
+            "blocks": [
+              {
+                "type": "heading",
+                "level": 6,
+                "text": {
+                  "en": "Notes",
+                  "fa": "یادداشت‌ها"
+                }
+              }
             ]
           }
         },
         {
           "id": "notes",
-          "component": "def:related-table",
+          "component": "data-grid",
           "options": {
             "id": "notes",
-            "title": {
-              "en": "Notes",
-              "fa": "یادداشت‌ها"
-            },
             "url": "/d/pc-request-notes?f.id={{params.id|url}}",
             "idField": "createdDate",
             "columns": [
@@ -718,8 +1036,8 @@
               {
                 "key": "stepKey",
                 "header": {
-                  "en": "Step",
-                  "fa": "گام"
+                  "en": "Stage",
+                  "fa": "مرحله"
                 },
                 "width": 140
               },
@@ -731,7 +1049,13 @@
                 },
                 "width": 420
               }
-            ]
+            ],
+            "texts": {
+              "empty": {
+                "en": "No notes.",
+                "fa": "یادداشتی وجود ندارد."
+              }
+            }
           }
         }
       ]

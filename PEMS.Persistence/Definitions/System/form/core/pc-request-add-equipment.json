@@ -55,7 +55,11 @@
           "en": "Or equipment as text",
           "fa": "یا تجهیز به صورت متن"
         },
-        "kind": "text"
+        "kind": "text",
+        "helpText": {
+          "en": "For a new equipment enter the equipment name as text.",
+          "fa": "برای تجهیز جدید نام تجهیز را به‌صورت متن وارد کنید."
+        }
       },
       {
         "name": "installedQuantity",
@@ -66,6 +70,7 @@
         "kind": "number",
         "step": "any"
       }
-    ]
+    ],
+    "openIn": "dialog"
   }
 }
