@@ -738,7 +738,8 @@
           "presentation": {
             "enum": [
               "plain",
-              "card"
+              "card",
+              "tab"
             ]
           }
         },

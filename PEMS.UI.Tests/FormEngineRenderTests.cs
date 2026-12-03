@@ -89,6 +89,52 @@ public sealed class FormEngineRenderTests
     }
 
     [Fact]
+    public void Consecutive_tab_sections_share_one_tab_strip_and_the_other_sections_stay_as_they_were()
+    {
+        // SCRUM-1015 (R3 TB-06, the baseline help article English and Persian tabs)
+        var def = Form(1, F("code"), F("titleEn"), F("titleFa"), F("note")) with
+        {
+            Sections =
+            [
+                new() { Key = "head", Title = T("Head", "سر"), Fields = ["code"] },
+                new() { Key = "en", Title = T("English", "انگلیسی"), Presentation = FormSectionPresentation.Tab, Fields = ["titleEn"] },
+                new() { Key = "fa", Title = T("Persian", "فارسی"), Presentation = FormSectionPresentation.Tab, Fields = ["titleFa"] },
+                new() { Key = "tail", Title = T("Tail", "ته"), Fields = ["note"] }
+            ]
+        };
+        var html = Render(def);
+        Assert.Single(System.Text.RegularExpressions.Regex.Matches(html, "data-pems-section-tabs").Cast<System.Text.RegularExpressions.Match>());
+        Assert.Contains("data-bs-target=\"#f-section-en\"", html);
+        Assert.Contains("data-bs-target=\"#f-section-fa\"", html);
+        Assert.Matches("class=\"nav-link active\"[^>]*data-bs-target=\"#f-section-en\"|data-bs-target=\"#f-section-en\"[^>]*class=\"nav-link active\"|class=\"nav-link active\"[^>]*id=\"f-section-en-tab\"", html);
+        Assert.Matches("class=\"tab-pane active\"[^>]*id=\"f-section-en\"", html);
+        Assert.Equal(2, System.Text.RegularExpressions.Regex.Matches(html, "pems-form-section pems-form-section--tab").Count);
+        Assert.Contains("pems-form-section__title visually-hidden", html);   // the tab names the section
+        Assert.True(html.IndexOf("titleEn", StringComparison.Ordinal) > html.IndexOf("name=\"code\"", StringComparison.Ordinal));
+        Assert.True(html.IndexOf("name=\"note\"", StringComparison.Ordinal) > html.IndexOf("titleFa", StringComparison.Ordinal));
+        Assert.DoesNotContain("data-pems-section-tabs", Render(def with { Sections = [.. def.Sections!.Select(s => s with { Presentation = FormSectionPresentation.Plain })] }));
+    }
+
+    [Fact]
+    public void The_tab_of_the_first_section_with_an_error_is_open_and_the_form_script_opens_a_closed_tab_for_the_browser_check()
+    {
+        var def = Form(1, F("titleEn"), F("titleFa")) with
+        {
+            Sections =
+            [
+                new() { Key = "en", Title = T("English", "انگلیسی"), Presentation = FormSectionPresentation.Tab, Fields = ["titleEn"] },
+                new() { Key = "fa", Title = T("Persian", "فارسی"), Presentation = FormSectionPresentation.Tab, Fields = ["titleFa"] }
+            ]
+        };
+        var html = Render(def, new FormState { Errors = new Dictionary<string, TranslatableText> { ["titleFa"] = T("Required", "لازم است") } });
+        Assert.Matches("class=\"tab-pane active\"[^>]*id=\"f-section-fa\"", html);
+        Assert.DoesNotMatch("class=\"tab-pane active\"[^>]*id=\"f-section-en\"", html);
+        var js = File.ReadAllText(Path.Combine(Root(), "PEMS.UI", "wwwroot", "pems-form.js"));
+        Assert.Contains("document.addEventListener('invalid', function (e) {", js);
+        Assert.Contains("closest('[data-pems-section-tabs] .tab-pane:not(.active)')", js);
+    }
+
+    [Fact]
     public void A_field_with_a_visible_condition_is_a_cell_and_is_hidden_while_the_condition_is_false()
     {
         var def = Form(1, F("a"), F("b") with { Visible = "values.a == 'x'" });
