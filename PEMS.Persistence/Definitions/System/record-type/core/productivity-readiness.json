@@ -139,8 +139,9 @@
           "en": "Main gap",
           "fa": "شکاف اصلی"
         },
-        "compute": "if(coalesce(values.awareness, 5) <= 2, 'AWARENESS', if(coalesce(values.desire, 5) <= 2, 'DESIRE', if(coalesce(values.knowledge, 5) <= 2, 'KNOWLEDGE', if(coalesce(values.ability, 5) <= 2, 'ABILITY', if(coalesce(values.reinforcement, 5) <= 2, 'REINFORCEMENT', 'NONE')))))",
-        "list": "productivity-adkar-gap"
+        "compute": "if(coalesce(values.awareness, 5) <= settings.gapLevel, 'AWARENESS', if(coalesce(values.desire, 5) <= settings.gapLevel, 'DESIRE', if(coalesce(values.knowledge, 5) <= settings.gapLevel, 'KNOWLEDGE', if(coalesce(values.ability, 5) <= settings.gapLevel, 'ABILITY', if(coalesce(values.reinforcement, 5) <= settings.gapLevel, 'REINFORCEMENT', 'NONE')))))",
+        "list": "productivity-adkar-gap",
+        "settings": "productivity-settings"
       }
     ],
     "permissions": {

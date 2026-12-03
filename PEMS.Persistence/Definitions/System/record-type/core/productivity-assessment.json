@@ -234,7 +234,8 @@
           "en": "Criterion points",
           "fa": "امتیاز معیار"
         },
-        "compute": "if(values.criterion == 'C4', 200, if(values.criterion == 'C6', 200, if(values.criterion == 'C7', 200, 100)))"
+        "compute": "if(values.criterion == 'C1', settings.pointsC1, if(values.criterion == 'C2', settings.pointsC2, if(values.criterion == 'C3', settings.pointsC3, if(values.criterion == 'C4', settings.pointsC4, if(values.criterion == 'C5', settings.pointsC5, if(values.criterion == 'C6', settings.pointsC6, if(values.criterion == 'C7', settings.pointsC7, 0)))))))",
+        "settings": "productivity-settings"
       },
       {
         "name": "points",

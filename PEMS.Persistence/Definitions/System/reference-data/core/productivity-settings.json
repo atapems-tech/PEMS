@@ -1,0 +1,41 @@
+{
+  "kind": "reference-data",
+  "key": "productivity-settings",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Productivity default settings",
+    "fa": "تنظیمات پیش‌فرض بهره‌وری"
+  },
+  "description": {
+    "en": "Default weights, factors and thresholds; the customer edits the row, later releases never overwrite it.",
+    "fa": "وزن‌ها، ضریب‌ها و آستانه‌های پیش‌فرض؛ مشتری ردیف را ویرایش می‌کند و نسخه‌های بعدی آن را بازنویسی نمی‌کنند."
+  },
+  "payload": {
+    "list": "productivity-settings",
+    "recordType": "productivity-settings",
+    "owner": "application",
+    "rows": [
+      {
+        "key": "DEFAULT",
+        "values": {
+          "title": "Default settings",
+          "titleFa": "تنظیمات پیش‌فرض",
+          "pointsC1": 100,
+          "pointsC2": 100,
+          "pointsC3": 100,
+          "pointsC4": 200,
+          "pointsC5": 100,
+          "pointsC6": 200,
+          "pointsC7": 200,
+          "successPct": 80,
+          "factorConfirmed": 1,
+          "factorExpert": 0.8,
+          "factorAssumed": 0.5,
+          "horizonYears": 3,
+          "gapLevel": 2
+        }
+      }
+    ]
+  }
+}

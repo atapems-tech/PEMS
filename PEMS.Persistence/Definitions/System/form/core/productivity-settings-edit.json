@@ -1,0 +1,203 @@
+{
+  "kind": "form",
+  "key": "productivity-settings-edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Edit settings",
+    "fa": "ویرایش تنظیمات"
+  },
+  "description": {
+    "en": "Edit settings for productivity (form).",
+    "fa": "ویرایش تنظیمات بهره‌وری (فرم)."
+  },
+  "payload": {
+    "id": "productivity-settings-edit",
+    "openIn": "dialog",
+    "title": {
+      "en": "Edit settings",
+      "fa": "ویرایش تنظیمات"
+    },
+    "submitLabel": {
+      "en": "Save",
+      "fa": "ذخیره"
+    },
+    "actionKey": "productivity-settings-edit",
+    "columns": 2,
+    "warnOnLeave": true,
+    "fields": [
+      {
+        "name": "title",
+        "label": {
+          "en": "Title",
+          "fa": "عنوان"
+        },
+        "kind": "text",
+        "maxLength": 100,
+        "required": true
+      },
+      {
+        "name": "titleFa",
+        "label": {
+          "en": "Persian title",
+          "fa": "عنوان فارسی"
+        },
+        "kind": "text",
+        "maxLength": 100
+      },
+      {
+        "name": "pointsC1",
+        "label": {
+          "en": "Points of C1: Purpose, vision and strategy",
+          "fa": "امتیاز C1: هدف، چشم‌انداز و راهبرد"
+        },
+        "kind": "number",
+        "required": true,
+        "min": 0,
+        "max": 1000
+      },
+      {
+        "name": "pointsC2",
+        "label": {
+          "en": "Points of C2: Organizational culture and leadership",
+          "fa": "امتیاز C2: فرهنگ سازمانی و رهبری"
+        },
+        "kind": "number",
+        "required": true,
+        "min": 0,
+        "max": 1000
+      },
+      {
+        "name": "pointsC3",
+        "label": {
+          "en": "Points of C3: Engaging stakeholders",
+          "fa": "امتیاز C3: مشارکت ذی‌نفعان"
+        },
+        "kind": "number",
+        "required": true,
+        "min": 0,
+        "max": 1000
+      },
+      {
+        "name": "pointsC4",
+        "label": {
+          "en": "Points of C4: Creating sustainable value",
+          "fa": "امتیاز C4: خلق ارزش پایدار"
+        },
+        "kind": "number",
+        "required": true,
+        "min": 0,
+        "max": 1000
+      },
+      {
+        "name": "pointsC5",
+        "label": {
+          "en": "Points of C5: Driving performance and transformation",
+          "fa": "امتیاز C5: پیشبرد عملکرد و تحول"
+        },
+        "kind": "number",
+        "required": true,
+        "min": 0,
+        "max": 1000
+      },
+      {
+        "name": "pointsC6",
+        "label": {
+          "en": "Points of C6: Stakeholder perceptions",
+          "fa": "امتیاز C6: ادراک ذی‌نفعان"
+        },
+        "kind": "number",
+        "required": true,
+        "min": 0,
+        "max": 1000
+      },
+      {
+        "name": "pointsC7",
+        "label": {
+          "en": "Points of C7: Strategic and operational performance",
+          "fa": "امتیاز C7: عملکرد راهبردی و عملیاتی"
+        },
+        "kind": "number",
+        "required": true,
+        "min": 0,
+        "max": 1000
+      },
+      {
+        "name": "successPct",
+        "label": {
+          "en": "Project success: attainment at least (%)",
+          "fa": "موفقیت پروژه: تحقق دست‌کم (٪)"
+        },
+        "kind": "number",
+        "required": true,
+        "min": 0,
+        "max": 100
+      },
+      {
+        "name": "factorConfirmed",
+        "label": {
+          "en": "Confidence factor: confirmed by finance",
+          "fa": "ضریب اطمینان: تأییدشده‌ی مالی"
+        },
+        "kind": "number",
+        "required": true,
+        "min": 0,
+        "max": 1
+      },
+      {
+        "name": "factorExpert",
+        "label": {
+          "en": "Confidence factor: expert estimate",
+          "fa": "ضریب اطمینان: برآورد کارشناسی"
+        },
+        "kind": "number",
+        "required": true,
+        "min": 0,
+        "max": 1
+      },
+      {
+        "name": "factorAssumed",
+        "label": {
+          "en": "Confidence factor: assumption",
+          "fa": "ضریب اطمینان: فرض"
+        },
+        "kind": "number",
+        "required": true,
+        "min": 0,
+        "max": 1
+      },
+      {
+        "name": "horizonYears",
+        "label": {
+          "en": "Saving horizon when not given (years)",
+          "fa": "افق صرفه در صورت خالی بودن (سال)"
+        },
+        "kind": "number",
+        "required": true,
+        "min": 1,
+        "max": 3
+      },
+      {
+        "name": "gapLevel",
+        "label": {
+          "en": "ADKAR gap: score at most",
+          "fa": "شکاف ADKAR: امتیاز حداکثر"
+        },
+        "kind": "number",
+        "required": true,
+        "min": 1,
+        "max": 5
+      },
+      {
+        "name": "note",
+        "label": {
+          "en": "Note",
+          "fa": "توضیح"
+        },
+        "kind": "text",
+        "maxLength": 400,
+        "span": 2
+      }
+    ]
+  }
+}

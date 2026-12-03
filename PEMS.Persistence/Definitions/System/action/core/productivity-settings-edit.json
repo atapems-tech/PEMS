@@ -1,0 +1,60 @@
+{
+  "kind": "action",
+  "key": "productivity-settings-edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Edit settings",
+    "fa": "ویرایش تنظیمات"
+  },
+  "description": {
+    "en": "Edit settings for productivity.",
+    "fa": "ویرایش تنظیمات بهره‌وری."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.update",
+    "parameters": {
+      "recordType": "productivity-settings",
+      "map": {
+        "title": "title",
+        "titleFa": "titleFa",
+        "pointsC1": "pointsC1",
+        "pointsC2": "pointsC2",
+        "pointsC3": "pointsC3",
+        "pointsC4": "pointsC4",
+        "pointsC5": "pointsC5",
+        "pointsC6": "pointsC6",
+        "pointsC7": "pointsC7",
+        "successPct": "successPct",
+        "factorConfirmed": "factorConfirmed",
+        "factorExpert": "factorExpert",
+        "factorAssumed": "factorAssumed",
+        "horizonYears": "horizonYears",
+        "gapLevel": "gapLevel",
+        "note": "note"
+      },
+      "required": [
+        "title",
+        "pointsC1",
+        "pointsC2",
+        "pointsC3",
+        "pointsC4",
+        "pointsC5",
+        "pointsC6",
+        "pointsC7",
+        "successPct",
+        "factorConfirmed",
+        "factorExpert",
+        "factorAssumed",
+        "horizonYears",
+        "gapLevel"
+      ]
+    },
+    "success": {
+      "en": "Saved. New and edited records use these values from now on.",
+      "fa": "ذخیره شد. رکوردهای جدید و ویرایش‌شده از این پس با این مقادیر محاسبه می‌شوند."
+    },
+    "redirect": "/p/productivity-settings"
+  }
+}

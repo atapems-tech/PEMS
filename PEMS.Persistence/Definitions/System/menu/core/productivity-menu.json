@@ -227,6 +227,18 @@
         },
         "page": "productivity-stages",
         "rule": "Perm:Productivity.View"
+      },
+      {
+        "key": "productivity-settings",
+        "parent": "productivity",
+        "kind": "link",
+        "order": 17,
+        "title": {
+          "en": "Settings",
+          "fa": "تنظیمات"
+        },
+        "page": "productivity-settings",
+        "rule": "Perm:Productivity.Approve"
       }
     ]
   }

@@ -176,7 +176,8 @@
           "en": "Target reached (80 % or more)",
           "fa": "هدف محقق شد (۸۰٪ یا بیشتر)"
         },
-        "compute": "values.attainment >= 80"
+        "compute": "values.attainment >= settings.successPct",
+        "settings": "productivity-settings"
       },
       {
         "name": "risks",
