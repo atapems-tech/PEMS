@@ -906,6 +906,11 @@
   <data name="Mmd_Err_LimitStatusRequired" xml:space="preserve"><value>The status is required.</value></data>
   <data name="Mmd_Err_LimitValueRequired" xml:space="preserve"><value>Enter at least one of the low or high values; an empty or assumed threshold is not saved.</value></data>
   <data name="Mmd_Err_ProfileNotFound" xml:space="preserve"><value>The evaluation profile is not valid.</value></data>
+  <data name="Inst_Err_InstrumentNotFound" xml:space="preserve"><value>Instrument not found.</value></data>
+  <data name="Inst_Err_AlarmNotFound" xml:space="preserve"><value>Alarm not found.</value></data>
+  <data name="Inst_Err_LoopAlreadyAssigned" xml:space="preserve"><value>This instrument is already connected to a control loop.</value></data>
+  <data name="Inst_Err_CauseEffectNotFound" xml:space="preserve"><value>Cause and effect not found.</value></data>
+  <data name="Inst_Err_NoEmployee" xml:space="preserve"><value>No employee is linked to this user.</value></data>
   <data name="Rcm_Err_FailureModeNotFound" xml:space="preserve"><value>The failure mode was not found in the catalogue or is inactive.</value></data>
   <data name="Rcm_Err_FailureModeClassMismatch" xml:space="preserve"><value>The failure mode does not belong to the selected equipment class.</value></data>
   <data name="Rcm_Err_FailureCauseNotFound" xml:space="preserve"><value>The failure cause was not found or is inactive.</value></data>

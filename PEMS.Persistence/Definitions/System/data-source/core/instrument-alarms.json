@@ -5,20 +5,39 @@
   "version": 1,
   "title": {
     "en": "Instrument alarms",
-    "fa": "ابزار Alarms"
+    "fa": "آلارم‌های ابزار"
   },
   "description": {
     "en": "Instrument alarms",
-    "fa": "ابزار Alarms"
+    "fa": "آلارم‌های ابزار"
   },
   "payload": {
     "kind": "grid",
-    "provider": "operation",
+    "provider": "entity",
     "parameters": {
-      "model": "Instrument",
-      "action": "Alarms",
-      "args": {
-        "id": "param:id"
+      "entity": "Alarm",
+      "fields": [
+        "InstrumentId",
+        "AlarmTag",
+        "AlarmType",
+        "Priority",
+        "SetPoint",
+        "Unit",
+        "Description",
+        "Action",
+        "IsActive"
+      ],
+      "search": [
+        "AlarmTag",
+        "AlarmType",
+        "Priority",
+        "Description"
+      ],
+      "sort": [
+        "AlarmType"
+      ],
+      "where": {
+        "IsActive": true
       }
     }
   }

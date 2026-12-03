@@ -3,6 +3,16 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-04 - SCRUM-1156: Robust DEC B6, instrument passport lists and the active switch on the generic entity providers (hamid)
+
+### Changed
+
+- SCRUM-1156 (Robust DEC B6, unit instrument): the instrument passport reads its alarms, control loop and IO points through the generic `entity` grid instead of `InstrumentOperations`:
+  - The three lists read Alarm, ControlLoop and IOPoint where `IsActive`. The passport page filters them by `f.instrumentId`, and its id fields and column keys follow the entity keys (`alarmId`, `loopId`, `iOPointId`, `iOType`, `pLCName`).
+  - The active switch on the instruments list uses `entity.toggle` on Instrument `IsActive`. Access is unchanged: neither the operation nor the entity checks a permission.
+  - `AlarmsAsync`, `ControlLoopAsync`, `IoPointsAsync` and `ToggleActiveAsync` and their row records are removed.
+  - The kept commands return `Inst_Err_*` resource keys in fa and en.
+  - Calibrations, cause and effect, head, counts, list, the add commands, raise work request and generate calibration work order stay on operations. The engine gaps are tracked in SCRUM-1155.
 ## 2026-12-04 - SCRUM-1134: VDR project choices on the generic entity provider (hamid)
 
 ### Changed
