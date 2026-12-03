@@ -25,6 +25,18 @@
         "rule": "Perm:Erm.View"
       },
       {
+        "key": "erm-dashboard-link",
+        "parent": "erm",
+        "kind": "link",
+        "order": 0,
+        "title": {
+          "fa": "داشبورد",
+          "en": "Dashboard"
+        },
+        "page": "erm-dashboard",
+        "rule": "Perm:Erm.View"
+      },
+      {
         "key": "erm-unit-link",
         "parent": "erm",
         "kind": "link",
