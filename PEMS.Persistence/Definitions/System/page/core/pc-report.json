@@ -251,6 +251,15 @@
                 "value": "total"
               }
             }
+          },
+          "tab": {
+            "key": "summary",
+            "label": {
+              "en": "Summary",
+              "fa": "خلاصه"
+            },
+            "icon": "bi-speedometer2",
+            "default": true
           }
         },
         {
@@ -271,6 +280,15 @@
                 "value": "add"
               }
             }
+          },
+          "tab": {
+            "key": "summary",
+            "label": {
+              "en": "Summary",
+              "fa": "خلاصه"
+            },
+            "icon": "bi-speedometer2",
+            "default": true
           }
         },
         {
@@ -291,6 +309,15 @@
                 "value": "change"
               }
             }
+          },
+          "tab": {
+            "key": "summary",
+            "label": {
+              "en": "Summary",
+              "fa": "خلاصه"
+            },
+            "icon": "bi-speedometer2",
+            "default": true
           }
         },
         {
@@ -312,6 +339,15 @@
                 "value": "open"
               }
             }
+          },
+          "tab": {
+            "key": "summary",
+            "label": {
+              "en": "Summary",
+              "fa": "خلاصه"
+            },
+            "icon": "bi-speedometer2",
+            "default": true
           }
         },
         {
@@ -333,6 +369,15 @@
                 "value": "completedInPeriod"
               }
             }
+          },
+          "tab": {
+            "key": "summary",
+            "label": {
+              "en": "Summary",
+              "fa": "خلاصه"
+            },
+            "icon": "bi-speedometer2",
+            "default": true
           }
         },
         {
@@ -353,6 +398,15 @@
                 "value": "partNumbersRegisteredInPeriod"
               }
             }
+          },
+          "tab": {
+            "key": "summary",
+            "label": {
+              "en": "Summary",
+              "fa": "خلاصه"
+            },
+            "icon": "bi-speedometer2",
+            "default": true
           }
         },
         {
@@ -373,6 +427,15 @@
                 "value": "averageDaysToComplete"
               }
             }
+          },
+          "tab": {
+            "key": "summary",
+            "label": {
+              "en": "Summary",
+              "fa": "خلاصه"
+            },
+            "icon": "bi-speedometer2",
+            "default": true
           }
         },
         {
@@ -393,6 +456,270 @@
                 "value": "medianDaysToComplete"
               }
             }
+          },
+          "tab": {
+            "key": "summary",
+            "label": {
+              "en": "Summary",
+              "fa": "خلاصه"
+            },
+            "icon": "bi-speedometer2",
+            "default": true
+          }
+        },
+        {
+          "id": "h-chart-trend",
+          "component": "content-blocks",
+          "options": {
+            "id": "h-chart-trend",
+            "blocks": [
+              {
+                "type": "heading",
+                "text": {
+                  "en": "Requests created and completed by month",
+                  "fa": "درخواست‌های ایجادشده و تکمیل‌شده در هر ماه"
+                },
+                "level": 6
+              }
+            ]
+          },
+          "tab": {
+            "key": "summary",
+            "label": {
+              "en": "Summary",
+              "fa": "خلاصه"
+            },
+            "icon": "bi-speedometer2",
+            "default": true
+          }
+        },
+        {
+          "id": "chart-trend",
+          "component": "def:entity-chart",
+          "options": {
+            "url": "/d/pc-report-months?f.period={{params.period|url}}&f.from={{params.from|url}}&f.to={{params.to|url}}&f.sectionId={{params.sectionId|url}}&f.requestType={{params.requestType|url}}&f.status={{params.status|url}}&f.employeeId={{params.employeeId|url}}&f.equipmentId={{params.equipmentId|url}}",
+            "labelField": "month",
+            "series": [
+              {
+                "field": "created",
+                "name": {
+                  "en": "Created",
+                  "fa": "ایجاد"
+                }
+              },
+              {
+                "field": "completed",
+                "name": {
+                  "en": "Completed",
+                  "fa": "تکمیل"
+                }
+              }
+            ],
+            "kind": "bar",
+            "ariaLabel": {
+              "en": "Requests created and completed by month",
+              "fa": "درخواست‌های ایجادشده و تکمیل‌شده در هر ماه"
+            },
+            "emptyText": {
+              "en": "No data for this period",
+              "fa": "برای این بازه داده‌ای نیست"
+            }
+          },
+          "tab": {
+            "key": "summary",
+            "label": {
+              "en": "Summary",
+              "fa": "خلاصه"
+            },
+            "icon": "bi-speedometer2",
+            "default": true
+          }
+        },
+        {
+          "id": "h-chart-status",
+          "component": "content-blocks",
+          "options": {
+            "id": "h-chart-status",
+            "blocks": [
+              {
+                "type": "heading",
+                "text": {
+                  "en": "By status",
+                  "fa": "بر اساس وضعیت"
+                },
+                "level": 6
+              }
+            ]
+          },
+          "tab": {
+            "key": "summary",
+            "label": {
+              "en": "Summary",
+              "fa": "خلاصه"
+            },
+            "icon": "bi-speedometer2",
+            "default": true
+          }
+        },
+        {
+          "id": "chart-status",
+          "component": "def:entity-chart",
+          "options": {
+            "url": "/d/pc-report-by-status?f.period={{params.period|url}}&f.from={{params.from|url}}&f.to={{params.to|url}}&f.sectionId={{params.sectionId|url}}&f.requestType={{params.requestType|url}}&f.status={{params.status|url}}&f.employeeId={{params.employeeId|url}}&f.equipmentId={{params.equipmentId|url}}",
+            "labelField": "label",
+            "series": [
+              {
+                "field": "count",
+                "name": {
+                  "en": "Requests",
+                  "fa": "درخواست‌ها"
+                }
+              }
+            ],
+            "kind": "donut",
+            "ariaLabel": {
+              "en": "Requests by status",
+              "fa": "درخواست‌ها بر اساس وضعیت"
+            },
+            "emptyText": {
+              "en": "No data for this period",
+              "fa": "برای این بازه داده‌ای نیست"
+            }
+          },
+          "tab": {
+            "key": "summary",
+            "label": {
+              "en": "Summary",
+              "fa": "خلاصه"
+            },
+            "icon": "bi-speedometer2",
+            "default": true
+          }
+        },
+        {
+          "id": "h-chart-people",
+          "component": "content-blocks",
+          "options": {
+            "id": "h-chart-people",
+            "blocks": [
+              {
+                "type": "heading",
+                "text": {
+                  "en": "Part numbers registered by person",
+                  "fa": "پارت‌نامبرهای ثبت‌شده به تفکیک شخص"
+                },
+                "level": 6
+              }
+            ]
+          },
+          "tab": {
+            "key": "summary",
+            "label": {
+              "en": "Summary",
+              "fa": "خلاصه"
+            },
+            "icon": "bi-speedometer2",
+            "default": true
+          }
+        },
+        {
+          "id": "chart-people",
+          "component": "def:entity-chart",
+          "options": {
+            "url": "/d/pc-report-people?f.period={{params.period|url}}&f.from={{params.from|url}}&f.to={{params.to|url}}&f.sectionId={{params.sectionId|url}}&f.requestType={{params.requestType|url}}&f.status={{params.status|url}}&f.employeeId={{params.employeeId|url}}&f.equipmentId={{params.equipmentId|url}}",
+            "labelField": "employeeName",
+            "series": [
+              {
+                "field": "partNumbersRegistered",
+                "name": {
+                  "en": "Part numbers registered",
+                  "fa": "پارت‌نامبر ثبت‌شده"
+                }
+              }
+            ],
+            "kind": "hbar",
+            "ariaLabel": {
+              "en": "Part numbers registered by person",
+              "fa": "پارت‌نامبرهای ثبت‌شده به تفکیک شخص"
+            },
+            "emptyText": {
+              "en": "No data for this period",
+              "fa": "برای این بازه داده‌ای نیست"
+            },
+            "top": 10,
+            "sort": "-partNumbersRegistered"
+          },
+          "tab": {
+            "key": "summary",
+            "label": {
+              "en": "Summary",
+              "fa": "خلاصه"
+            },
+            "icon": "bi-speedometer2",
+            "default": true
+          }
+        },
+        {
+          "id": "h-chart-equipment",
+          "component": "content-blocks",
+          "options": {
+            "id": "h-chart-equipment",
+            "blocks": [
+              {
+                "type": "heading",
+                "text": {
+                  "en": "Registered part numbers by equipment",
+                  "fa": "پارت‌نامبرهای ثبت‌شده به تفکیک تجهیز"
+                },
+                "level": 6
+              }
+            ]
+          },
+          "tab": {
+            "key": "summary",
+            "label": {
+              "en": "Summary",
+              "fa": "خلاصه"
+            },
+            "icon": "bi-speedometer2",
+            "default": true
+          }
+        },
+        {
+          "id": "chart-equipment",
+          "component": "def:entity-chart",
+          "options": {
+            "url": "/d/pc-report-equipment?f.period={{params.period|url}}&f.from={{params.from|url}}&f.to={{params.to|url}}&f.sectionId={{params.sectionId|url}}&f.requestType={{params.requestType|url}}&f.status={{params.status|url}}&f.employeeId={{params.employeeId|url}}&f.equipmentId={{params.equipmentId|url}}",
+            "labelField": "tag",
+            "series": [
+              {
+                "field": "registeredPartNumbers",
+                "name": {
+                  "en": "Registered part numbers",
+                  "fa": "پارت‌نامبرهای ثبت‌شده"
+                }
+              }
+            ],
+            "kind": "hbar",
+            "ariaLabel": {
+              "en": "Registered part numbers by equipment",
+              "fa": "پارت‌نامبرهای ثبت‌شده به تفکیک تجهیز"
+            },
+            "emptyText": {
+              "en": "No data for this period",
+              "fa": "برای این بازه داده‌ای نیست"
+            },
+            "top": 10,
+            "sort": "-registeredPartNumbers"
+          },
+          "tab": {
+            "key": "summary",
+            "label": {
+              "en": "Summary",
+              "fa": "خلاصه"
+            },
+            "icon": "bi-speedometer2",
+            "default": true
           }
         },
         {
@@ -410,6 +737,15 @@
                 "level": 3
               }
             ]
+          },
+          "tab": {
+            "key": "summary",
+            "label": {
+              "en": "Summary",
+              "fa": "خلاصه"
+            },
+            "icon": "bi-speedometer2",
+            "default": true
           }
         },
         {
@@ -440,6 +776,15 @@
             ],
             "pageSize": 10,
             "height": 300
+          },
+          "tab": {
+            "key": "summary",
+            "label": {
+              "en": "Summary",
+              "fa": "خلاصه"
+            },
+            "icon": "bi-speedometer2",
+            "default": true
           }
         },
         {
@@ -457,6 +802,14 @@
                 "level": 3
               }
             ]
+          },
+          "tab": {
+            "key": "stages",
+            "label": {
+              "en": "Stages",
+              "fa": "مراحل"
+            },
+            "icon": "bi-signpost-split"
           }
         },
         {
@@ -487,6 +840,14 @@
             ],
             "pageSize": 10,
             "height": 300
+          },
+          "tab": {
+            "key": "stages",
+            "label": {
+              "en": "Stages",
+              "fa": "مراحل"
+            },
+            "icon": "bi-signpost-split"
           }
         },
         {
@@ -504,6 +865,14 @@
                 "level": 3
               }
             ]
+          },
+          "tab": {
+            "key": "stages",
+            "label": {
+              "en": "Stages",
+              "fa": "مراحل"
+            },
+            "icon": "bi-signpost-split"
           }
         },
         {
@@ -534,6 +903,14 @@
             ],
             "pageSize": 10,
             "height": 300
+          },
+          "tab": {
+            "key": "stages",
+            "label": {
+              "en": "Stages",
+              "fa": "مراحل"
+            },
+            "icon": "bi-signpost-split"
           }
         },
         {
@@ -551,6 +928,15 @@
                 "level": 3
               }
             ]
+          },
+          "tab": {
+            "key": "summary",
+            "label": {
+              "en": "Summary",
+              "fa": "خلاصه"
+            },
+            "icon": "bi-speedometer2",
+            "default": true
           }
         },
         {
@@ -590,6 +976,15 @@
             ],
             "pageSize": 12,
             "height": 360
+          },
+          "tab": {
+            "key": "summary",
+            "label": {
+              "en": "Summary",
+              "fa": "خلاصه"
+            },
+            "icon": "bi-speedometer2",
+            "default": true
           }
         },
         {
@@ -607,6 +1002,14 @@
                 "level": 3
               }
             ]
+          },
+          "tab": {
+            "key": "people",
+            "label": {
+              "en": "By person",
+              "fa": "به تفکیک شخص"
+            },
+            "icon": "bi-people"
           }
         },
         {
@@ -691,6 +1094,14 @@
             ],
             "pageSize": 15,
             "height": 420
+          },
+          "tab": {
+            "key": "people",
+            "label": {
+              "en": "By person",
+              "fa": "به تفکیک شخص"
+            },
+            "icon": "bi-people"
           }
         },
         {
@@ -708,6 +1119,14 @@
                 "level": 3
               }
             ]
+          },
+          "tab": {
+            "key": "activity",
+            "label": {
+              "en": "Activity",
+              "fa": "فعالیت‌ها"
+            },
+            "icon": "bi-activity"
           }
         },
         {
@@ -802,6 +1221,14 @@
             ],
             "pageSize": 25,
             "height": 520
+          },
+          "tab": {
+            "key": "activity",
+            "label": {
+              "en": "Activity",
+              "fa": "فعالیت‌ها"
+            },
+            "icon": "bi-activity"
           }
         },
         {
@@ -819,6 +1246,14 @@
                 "level": 3
               }
             ]
+          },
+          "tab": {
+            "key": "equipment",
+            "label": {
+              "en": "By equipment",
+              "fa": "به تفکیک تجهیز"
+            },
+            "icon": "bi-gear"
           }
         },
         {
@@ -893,6 +1328,14 @@
             ],
             "pageSize": 15,
             "height": 420
+          },
+          "tab": {
+            "key": "equipment",
+            "label": {
+              "en": "By equipment",
+              "fa": "به تفکیک تجهیز"
+            },
+            "icon": "bi-gear"
           }
         },
         {
@@ -910,6 +1353,14 @@
                 "level": 3
               }
             ]
+          },
+          "tab": {
+            "key": "parts",
+            "label": {
+              "en": "Parts per equipment",
+              "fa": "قطعات هر تجهیز"
+            },
+            "icon": "bi-puzzle"
           }
         },
         {
@@ -1006,6 +1457,14 @@
             ],
             "pageSize": 25,
             "height": 520
+          },
+          "tab": {
+            "key": "parts",
+            "label": {
+              "en": "Parts per equipment",
+              "fa": "قطعات هر تجهیز"
+            },
+            "icon": "bi-puzzle"
           }
         }
       ]
