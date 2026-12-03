@@ -214,6 +214,23 @@ public sealed class DataGridTests
     }
 
     [Fact]
+    public void The_pager_has_the_baseline_First_Last_Rows_per_page_and_Showing_texts_in_each_language()
+    {
+        // SCRUM-937 re-audit: the baseline lists showed First, Previous, Next, Last, "Rows per page" and "Showing 1-20 of 57 records"
+        var en = Config(Render(Sample()))["texts"]!;
+        Assert.Equal("First page", (string?)en["first"]); Assert.Equal("Last page", (string?)en["last"]);
+        Assert.Equal("Showing {0}-{1} of {2} records", (string?)en["showing"]);
+        Assert.Equal("نمایش {0} تا {1} از {2} رکورد", (string?)Config(RenderIn(Sample(), "fa"))["texts"]!["showing"]);
+        var js = Read("PEMS.UI", "wwwroot", "pems-grid.js");
+        Assert.Contains("kind === 'firstPage' ? 1 : kind === 'lastPage' ? totalPages", js);
+        Assert.Contains("if (pgLabel) pgLabel.textContent = T.pageSize || '';", js);
+        Assert.Contains("statusEl.textContent = T.showing.split('{0}')", js);
+        var templates = Read("PEMS.UI", "Components", "PemsScriptTemplates.razor");
+        Assert.Contains("data-act=\"firstPage\" data-slot=\"firstBtn\"", templates);
+        Assert.Contains("data-act=\"lastPage\" data-slot=\"lastBtn\"", templates);
+    }
+
+    [Fact]
     public void A_badge_column_may_map_each_value_to_a_tone_and_without_a_map_keeps_the_guess_from_the_word()
     {
         // SCRUM-942, SCRUM-943: the baseline inspections and permits coloured Alert, Normal and DueSoon by value, which no word guess can know

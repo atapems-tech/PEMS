@@ -226,6 +226,10 @@
     min-inline-size: 3rem;
     text-align: center;
 }
+.pems-grid__pg-label {
+    white-space: nowrap;
+    margin-inline-start: 0.5rem;
+}
 .pems-grid__pg-size {
     inline-size: auto;
     min-inline-size: 3.6rem;

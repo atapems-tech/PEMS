@@ -115,6 +115,11 @@ public sealed record GridTexts
     public TranslatableText All { get; init; } = TranslatableText.Of(("en", "All"), ("fa", "همه"));
     /// <summary>SCRUM-929: the last command of the Columns panel; it forgets the widths, hidden and pinned columns and density this user chose and shows the definition's layout again (the baseline "Reset columns").</summary>
     public TranslatableText ResetColumns { get; init; } = TranslatableText.Of(("en", "Reset columns"), ("fa", "بازنشانی ستون‌ها"));
+    /// <summary>SCRUM-937 (re-audit): the baseline pager had First and Last next to Previous and Next.</summary>
+    public TranslatableText First { get; init; } = TranslatableText.Of(("en", "First page"), ("fa", "صفحه اول"));
+    public TranslatableText Last { get; init; } = TranslatableText.Of(("en", "Last page"), ("fa", "صفحه آخر"));
+    /// <summary>The status of a list of more than one page: {0} first row, {1} last row, {2} all rows (the baseline "Showing 1-20 of 57 records").</summary>
+    public TranslatableText Showing { get; init; } = TranslatableText.Of(("en", "Showing {0}-{1} of {2} records"), ("fa", "نمایش {0} تا {1} از {2} رکورد"));
 
     /// <summary>The grid texts a page gets when it writes none (SCRUM-743: a stored page needs no texts block); every text has both languages, the page may still replace any of them.</summary>
     public static GridTexts Default { get; } = new()

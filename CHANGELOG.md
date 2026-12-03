@@ -3,6 +3,12 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-03 - SCRUM-937: the baseline grid pager
+
+### Fixed
+
+- The data grid pager is back to the baseline: First, Previous, Next and Last, the "Rows per page" label, "Page x of y", and the status "Showing 1-20 of 57 records" on a list of more than one page. All texts are in English and Persian, and a page may replace them.
+
 ## 2026-12-03 - SCRUM-927: maintenance calendar Day, Week and Month
 
 ### Changed
