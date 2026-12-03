@@ -3,6 +3,11 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-04 - SCRUM-1169: Robust DEC B6, the mechanical equipment active switch on entity.toggle (hamid)
+
+### Changed
+
+- SCRUM-1169 (Robust DEC B6, unit mechanical): the active switch of the mechanical equipment list uses the generic `entity.toggle` on MechanicalEquipment `IsActive` instead of `MechanicalEquipment.ToggleActive`. Access is unchanged: neither the operation nor the entity checks a permission. `ToggleActiveAsync` is removed, and the classification commands return `Mech_Err_*` resource keys in fa and en. Counts, head, the rotating and static lists, and the classification stay on the operation.
 ## 2026-12-04 - SCRUM-1061: Robust DEC B9, material category, unit and warehouse choices on the generic providers (hamid)
 
 ### Changed

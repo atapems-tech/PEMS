@@ -911,6 +911,9 @@
   <data name="Inst_Err_LoopAlreadyAssigned" xml:space="preserve"><value>This instrument is already connected to a control loop.</value></data>
   <data name="Inst_Err_CauseEffectNotFound" xml:space="preserve"><value>Cause and effect not found.</value></data>
   <data name="Inst_Err_NoEmployee" xml:space="preserve"><value>No employee is linked to this user.</value></data>
+  <data name="Mech_Err_NotFound" xml:space="preserve"><value>Mechanical equipment not found.</value></data>
+  <data name="Mech_Err_AlreadyStatic" xml:space="preserve"><value>This equipment is already classified as static; equipment cannot be both rotating and static.</value></data>
+  <data name="Mech_Err_AlreadyRotating" xml:space="preserve"><value>This equipment is already classified as rotating; equipment cannot be both rotating and static.</value></data>
   <data name="Rcm_Err_FailureModeNotFound" xml:space="preserve"><value>The failure mode was not found in the catalogue or is inactive.</value></data>
   <data name="Rcm_Err_FailureModeClassMismatch" xml:space="preserve"><value>The failure mode does not belong to the selected equipment class.</value></data>
   <data name="Rcm_Err_FailureCauseNotFound" xml:space="preserve"><value>The failure cause was not found or is inactive.</value></data>

@@ -38,9 +38,9 @@ public sealed class MechanicalEquipmentOperations(PEMSDbContext context) : IMech
     public async Task<(bool Success, string? Error)> ClassifyRotatingAsync(int mechanicalEquipmentId, string equipmentType, decimal? flowRate = null, decimal? head = null, int? speedRPM = null, decimal? powerKW = null,
         string? driverType = null, string? bearingType = null, string? lubricationType = null, string? description = null)
     {
-        if (!await context.MechanicalEquipments.AnyAsync(x => x.MechanicalEquipmentId == mechanicalEquipmentId)) return (false, "Mechanical equipment not found.");
+        if (!await context.MechanicalEquipments.AnyAsync(x => x.MechanicalEquipmentId == mechanicalEquipmentId)) return (false, "Mech_Err_NotFound");
         if (await context.StaticEquipments.AnyAsync(x => x.MechanicalEquipmentId == mechanicalEquipmentId))
-            return (false, "این تجهیز از قبل زیررده‌ی Static دارد - یک تجهیز نمی‌تواند هم Rotating هم Static باشد.");
+            return (false, "Mech_Err_AlreadyStatic");
 
         var rotating = await context.RotatingEquipments.FirstOrDefaultAsync(x => x.MechanicalEquipmentId == mechanicalEquipmentId);
         if (rotating == null)
@@ -64,9 +64,9 @@ public sealed class MechanicalEquipmentOperations(PEMSDbContext context) : IMech
     public async Task<(bool Success, string? Error)> ClassifyStaticAsync(int mechanicalEquipmentId, string equipmentType, decimal? volume = null, decimal? designPressure = null, decimal? designTemperature = null,
         string? material = null, string? orientation = null, string? codeStandard = null, string? description = null)
     {
-        if (!await context.MechanicalEquipments.AnyAsync(x => x.MechanicalEquipmentId == mechanicalEquipmentId)) return (false, "Mechanical equipment not found.");
+        if (!await context.MechanicalEquipments.AnyAsync(x => x.MechanicalEquipmentId == mechanicalEquipmentId)) return (false, "Mech_Err_NotFound");
         if (await context.RotatingEquipments.AnyAsync(x => x.MechanicalEquipmentId == mechanicalEquipmentId))
-            return (false, "این تجهیز از قبل زیررده‌ی Rotating دارد - یک تجهیز نمی‌تواند هم Rotating هم Static باشد.");
+            return (false, "Mech_Err_AlreadyRotating");
 
         var staticEq = await context.StaticEquipments.FirstOrDefaultAsync(x => x.MechanicalEquipmentId == mechanicalEquipmentId);
         if (staticEq == null)
@@ -82,15 +82,6 @@ public sealed class MechanicalEquipmentOperations(PEMSDbContext context) : IMech
         staticEq.Orientation = orientation;
         staticEq.CodeStandard = codeStandard;
         staticEq.Description = description;
-        await context.SaveChangesAsync();
-        return (true, null);
-    }
-
-    public async Task<(bool Success, string? Error)> ToggleActiveAsync(int id)
-    {
-        var mechanical = await context.MechanicalEquipments.FirstOrDefaultAsync(x => x.MechanicalEquipmentId == id);
-        if (mechanical == null) return (false, "Mechanical equipment not found.");
-        mechanical.IsActive = !mechanical.IsActive;
         await context.SaveChangesAsync();
         return (true, null);
     }
