@@ -9,6 +9,7 @@
 //   toggle-hidden                  data-pems-target="#id", data-pems-hide-when="unchecked | value:X | value-not:X"
 //   toggle-class                   data-pems-target="#id", data-pems-class="d-none"
 //   check-all                      data-pems-target=".selector", data-pems-check="true | false | self"
+//   open-all                       data-pems-target="#id details", data-pems-open="true | false" (Expand all / Collapse all of folded parts)
 (function () {
     'use strict';
 
@@ -46,6 +47,10 @@
         'toggle-class': function (el) {
             var t = document.querySelector(el.getAttribute('data-pems-target') || ''), c = el.getAttribute('data-pems-class');
             if (t && c) t.classList.toggle(c);
+        },
+        'open-all': function (el) {
+            var open = el.getAttribute('data-pems-open') !== 'false';
+            document.querySelectorAll(el.getAttribute('data-pems-target') || '').forEach(function (d) { if ('open' in d) d.open = open; });
         },
         'check-all': function (el) {
             var v = el.getAttribute('data-pems-check'), on = v === 'self' ? el.checked : v === 'true';

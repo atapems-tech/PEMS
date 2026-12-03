@@ -28,6 +28,10 @@ public sealed record CommentsThreadOptions : FrameOptions
     public IReadOnlyList<ThreadComment> Comments { get; init; } = [];
     public required TranslatableText Empty { get; init; }
     public string? Css { get; init; }
+    /// <summary>R2 of the Typed Baseline (the baseline conversation view): every message folds to its head line, open at first, with Expand all and Collapse all above the thread. False keeps the flat thread.</summary>
+    public bool Collapsible { get; init; }
+    public TranslatableText ExpandAll { get; init; } = TranslatableText.Of(("en", "Expand all"), ("fa", "باز کردن همه"));
+    public TranslatableText CollapseAll { get; init; } = TranslatableText.Of(("en", "Collapse all"), ("fa", "بستن همه"));
 }
 
 /// <summary>One change of the audit trail: the field (or action), the old and the new value, who and when.</summary>
