@@ -18,7 +18,8 @@
       "model": "WarehouseIntake",
       "action": "Header",
       "args": {
-        "workOrderId": "param:id"
+        "workOrderId": "param:id",
+        "userRoles": "context:roles"
       }
     }
   }

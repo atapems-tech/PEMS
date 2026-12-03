@@ -1,7 +1,15 @@
 namespace PEMS.Application.Interfaces;
 
 /// <summary>The head of a warehouse intake (one row): the work order, its status and the state of the intake (Open, Sourced, NotRequested).</summary>
-public sealed record WarehouseIntakeHeaderRow(int WorkOrderId, string WorkOrderNumber, string WorkOrderStatus, string State, DateTime? RequestedDate, int OpenLines);
+public sealed record WarehouseIntakeHeaderRow(int WorkOrderId, string WorkOrderNumber, string WorkOrderStatus, string State, DateTime? RequestedDate, int OpenLines, bool CanSource = false)
+{
+    /// <summary>SCRUM-947: the baseline state pill (Waiting for the warehouse, All stock lines sourced, Not requested) and the notes under the lines (no permission, nothing left).</summary>
+    public bool IsOpen => State == "Open";
+    public bool IsSourced => State == "Sourced";
+    public bool IsNotRequested => State == "NotRequested";
+    public bool NoPermission => !CanSource;
+    public bool NothingLeft => CanSource && OpenLines == 0;
+}
 
 /// <summary>One material line of the work order as the storekeeper sees it.</summary>
 public sealed record WarehouseIntakeLineRow(int WorkOrderMaterialId, string Material, string Supply, string Required, string Sourced, decimal Unsourced, string Requisitions);
@@ -13,7 +21,7 @@ public sealed record WarehouseIntakeLineRow(int WorkOrderMaterialId, string Mate
 public interface IWarehouseIntakeOperations
 {
     [PEMS.Application.Common.PemsOperation("WarehouseIntake", "Header", "StoreRequisition.View")]
-    Task<List<WarehouseIntakeHeaderRow>> HeaderAsync(int workOrderId);
+    Task<List<WarehouseIntakeHeaderRow>> HeaderAsync(int workOrderId, List<string>? userRoles = null);
 
     [PEMS.Application.Common.PemsOperation("WarehouseIntake", "Lines", "StoreRequisition.View")]
     Task<List<WarehouseIntakeLineRow>> LinesAsync(int workOrderId);

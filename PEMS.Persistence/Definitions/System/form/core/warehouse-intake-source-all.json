@@ -18,8 +18,8 @@
       "fa": "تأمین همه‌ی اقلام باز"
     },
     "submitLabel": {
-      "en": "Source",
-      "fa": "تأمین"
+      "en": "Raise store requisition",
+      "fa": "ساخت درخواست انبار"
     },
     "actionKey": "warehouse-intake-source-all",
     "columns": 1,
@@ -53,8 +53,13 @@
             "fa": "این فیلد الزامی است."
           }
         },
-        "optionsFrom": "warehouse-intake-warehouses"
+        "optionsFrom": "warehouse-intake-warehouses",
+        "placeholder": {
+          "en": "Pick a warehouse",
+          "fa": "انبار را انتخاب کنید"
+        }
       }
-    ]
+    ],
+    "openIn": "dialog"
   }
 }
