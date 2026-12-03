@@ -5,6 +5,8 @@
 //  - SCRUM-845: a form with data-pems-autosave="{submit key}" is posted in the background every data-pems-autosave-seconds while it has unsaved
 //    changes (files are not sent, so a chosen file keeps the form unsaved and the leave warning on until the user saves; data-pems-autosave-flag names a field set to "true" for that post). The answer's hidden values (a new record id,
 //    a row version) and its address replace the page's, so the next save or submit continues the same record. Texts are inputs on the form.
+//  - SCRUM-845 (F-g): a field with data-pems-reload (a template picker) opens the form again with its value in the address (?name=value); the form's
+//    load and pre-fill read it. A form that had no other change leaves without the leave warning; one with changes gets the browser's own question.
 (function () {
     'use strict';
 
@@ -122,6 +124,21 @@
             autosave(form);
         });
     }
+
+    // capture phase: runs before the form counts this change, so "had other changes" is known
+    document.addEventListener('change', function (e) {
+        var field = e.target;
+        if (!field || !field.hasAttribute || !field.hasAttribute('data-pems-reload') || !field.name) return;
+        var form = field.form;
+        var state = form && form.pemsFormState;
+        var before = state ? dirty(state) : false;
+        var url = new URL(location.href);
+        if (field.value) url.searchParams.set(field.name, field.value); else url.searchParams.delete(field.name);
+        setTimeout(function () {
+            if (state && !before) state.saved = state.changes;
+            location.assign(url.toString());
+        }, 0);
+    }, true);
 
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { init(); });
     else init();

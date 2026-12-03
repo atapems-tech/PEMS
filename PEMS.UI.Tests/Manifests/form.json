@@ -467,6 +467,9 @@
                 "rowFilter": {
                   "type": "boolean"
                 },
+                "reload": {
+                  "type": "boolean"
+                },
                 "multiple": {
                   "type": "boolean"
                 },

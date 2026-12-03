@@ -222,6 +222,13 @@ public static class FormEngine
         return "/f/" + Uri.EscapeDataString(key) + Microsoft.AspNetCore.Http.QueryString.Create(next).ToUriComponent();
     }
 
+    /// <summary>SCRUM-845 (F-g): the values the action gets: the valid values without the fields that only reopen the form (<see cref="FieldDescriptor.Reload"/>, a template picker).</summary>
+    public static IReadOnlyDictionary<string, string?> ActionValues(FormDefinition form, IReadOnlyDictionary<string, string?> values)
+    {
+        var screenOnly = form.Fields.Where(f => f.Reload).Select(f => f.Name).ToHashSet(StringComparer.Ordinal);
+        return screenOnly.Count == 0 ? values : values.Where(v => !screenOnly.Contains(v.Key)).ToDictionary(v => v.Key, v => v.Value, StringComparer.Ordinal);
+    }
+
     // ---- checks at load -------------------------------------------------------------------------------------------------------------------------------------------------------------
 
     /// <summary>What is wrong with a form definition as a definition (not with a post): unknown kinds of rule, expressions that do not compile or read another variable, a missing translation, an unknown field in a rule, a pattern that is not a regular expression.</summary>
@@ -335,6 +342,7 @@ public static class FormEngine
             }
             if (f.Min is { } lo && f.Max is { } hi && lo > hi) errors.Add(new(at + "/min", "range", "Def_Err_Range", "min is larger than max."));
             if (f.ItemRows is { } itemRows) ItemRows(f, itemRows, at + "/itemRows");
+            if (f.Reload && (f.Kind != FieldKind.Select || !string.IsNullOrEmpty(f.DependsOn) || f.Hidden)) errors.Add(new(at + "/reload", "field-not-allowed", "Def_Err_Type", "reload belongs to a shown select field without dependsOn."));
         }
         // SCRUM-996: the columns of an item-rows textarea
         void ItemRows(FieldDescriptor f, FieldItemRows rows, string at)

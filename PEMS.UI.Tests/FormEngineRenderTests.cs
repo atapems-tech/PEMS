@@ -179,6 +179,18 @@ public sealed class FormEngineRenderTests
             Assert.Contains("pems-item-rows.js", File.ReadAllText(Path.Combine(Root(), "PEMS.Web", "Views", "Shared", layout)));
     }
 
+    [Fact]
+    public void A_reload_select_is_marked_for_the_form_script_and_other_selects_are_not()
+    {
+        var template = F("templateId") with { Kind = FieldKind.Select, Reload = true, Options = [new() { Value = "7", Label = T("RFI", "استعلام") }] };
+        var html = Render(Form(1, template, F("category") with { Kind = FieldKind.Select, Options = [new() { Value = "a", Label = T("A", "الف") }] }));
+        Assert.Single(System.Text.RegularExpressions.Regex.Matches(html, "data-pems-reload").Cast<System.Text.RegularExpressions.Match>());
+        Assert.Matches("name=\"templateId\"[^>]*data-pems-reload", html);
+        var js = File.ReadAllText(Path.Combine(Root(), "PEMS.UI", "wwwroot", "pems-form.js"));
+        Assert.Contains("data-pems-reload", js);
+        Assert.Contains("searchParams.set(field.name, field.value)", js);
+    }
+
     private static string RenderButton(string culture)
         => UiTestRenderer.Instance.RenderAsync("action-button", new Dictionary<string, object?> { ["Options"] = System.Text.Json.JsonSerializer.Deserialize<PEMS.UI.Components.ActionButtonOptions>(PEMS.UI.Manifest.ComponentSamples.Get("action-button")!.ToJsonString(), PemsJson.Options) }, new System.Globalization.CultureInfo(culture)).GetAwaiter().GetResult();
 
