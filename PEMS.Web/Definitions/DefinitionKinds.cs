@@ -30,6 +30,8 @@ public static class DefinitionKindExtensions
         services.AddSingleton<IDefinitionKind, PEMS.Web.Navigation.MenuDefinitionKind>();
         // SCRUM-516: shipped reference data (lookups, templates, numbering) with an owner per list and per row
         services.AddSingleton<IDefinitionKind, PEMS.Application.Definitions.ReferenceDataKind>();
+        // SCRUM-34/38 (ADR-0017): the records of a module as a definition (a real table in schema mod, created and extended at start)
+        services.AddSingleton<IDefinitionKind, RecordTypeKind>();
         services.AddScoped<RouteTable>();
         // posted values of a stored form are cleaned before use: rich-text HTML sanitized, undeclared names dropped (SCRUM-59)
         services.AddScoped<FormValueSanitizer>();

@@ -6,7 +6,7 @@ For module builders (developers and agents). Rule: [guideline chapter 10](../gui
 
 1. Pick the **module key**: lowercase letters, digits and `-`, for example `tool-loans`. Every file of the module lives in `PEMS.Persistence/Definitions/System/{kind}/core/{module}-{name}.json`: `appKey` stays `core` (the hosts `/p`, `/f`, `/a`, `/d` resolve `core`) and every key starts with `{module}-`.
 2. Search Jira and `PEMS.Persistence/Definitions/System` for an existing module, list or page that already covers part of it (no overlap with what PEMS has).
-3. Check the kinds you need are on `main` (`record-type`, `permission-set`, `workflow`, `help-article` arrive with SCRUM-34/38, 1000, 999, 985). Until a kind is on `main`, keep its files on your branch: an unknown kind stops the application start.
+3. Check the kinds you need are on `main`: `record-type` with its providers and handlers is there (SCRUM-34/38); `permission-set`, `workflow`, `help-article` and `reference-data` with `recordType`/`sample` arrive with SCRUM-1000, 999, 985 and 1001. Until a kind is on `main`, keep its files on your branch: an unknown kind stops the application start.
 
 ## 1. The envelope (every file)
 
@@ -110,7 +110,7 @@ The table `mod.tool_loans_loan` with the system columns (`Id`, `RecordKey`, `IsA
   "parameters": { "recordType": "tool-loans-loan", "fields": ["code", "toolName", "borrower", "dueDate", "status", "isActive"], "search": ["code", "toolName", "borrower"], "sort": ["dueDate"] } }
 ```
 
-Options for a select: provider `record-options` (`recordType`, `value`, `label`). Counts and sums for a dashboard: provider `record-aggregate` (`recordType`, `groupBy`, `measures`, `where`).
+`id` is always returned. `where` fixes filters (`"$user"` is the signed-in user, for "my loans"); `lookups: [ { "name": "categoryName", "field": "categoryId", "label": "title" } ]` adds the label of the row a lookup field points to. The grid's column filters, quick search, sort and paging work on the listed fields. Options for a select: provider `record-options` (`recordType`, `value` default `id`, `label` default the title field, `activeOnly` default true, `where`). Counts and sums for a dashboard: provider `record-aggregate` (`recordType`, `groupBy`, `measures` with `name`, `fn` and `field`, `where`). A field name the record type does not have is reported in the start-up log and the read or write refuses ("not set up").
 
 ### 2.6 Writes - `action/core/tool-loans-create.json` (payload)
 

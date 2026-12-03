@@ -20,12 +20,12 @@
 
 | Concern | Kind (payload) | Engine that applies it | State |
 |---|---|---|---|
-| Records (tables) | `record-type`: fields with type, size, required, unique, lookup target, default; title field; permissions | record schema applier (additive DDL in schema `mod`), record providers and actions | new, SCRUM-34 + SCRUM-38 |
+| Records (tables) | `record-type`: fields with type, size, required, unique, lookup target, default; title field; permissions | record schema applier (additive DDL in schema `mod`), record providers and actions | on `main` (SCRUM-34 + SCRUM-38) |
 | Value lists and synthetic sample records | `reference-data` with `recordType` (rows go to a record type, no catalog line) and `sample: true` (applied only where samples are on) | reference-data applier | extended, SCRUM-1001 |
 | Lists, details, dashboards, text pages | `page` (+ `layout`, `view`) | page engine | exists |
 | Forms | `form` | form engine | exists |
-| Reads | `data-source` with providers `record`, `record-options`, `record-aggregate` (and the existing `entity*` for platform tables) | data engine | `record*` new, SCRUM-34 |
-| Writes | `action` with `record.create`, `record.update`, `record.delete`, `action.steps`, `file.upload`, `file.export`, `pdf` | action engine | `record.*` new, SCRUM-34 |
+| Reads | `data-source` with providers `record`, `record-options`, `record-aggregate` (and the existing `entity*` for platform tables) | data engine | `record*` on `main`, SCRUM-34 |
+| Writes | `action` with `record.create`, `record.update`, `record.delete`, `action.steps`, `file.upload`, `file.export`, `pdf` | action engine | `record.*` on `main`, SCRUM-34 |
 | Address | `route` | route table | exists |
 | Menu | `menu` | sidebar sync | exists |
 | Process (states, approvals) | `workflow` (the shipped workflow document) + action steps `workflow.start` and `workflow.execute` | workflow engine (`WorkflowShipper`, runtime) | kind and `workflow.start` new, SCRUM-999 |

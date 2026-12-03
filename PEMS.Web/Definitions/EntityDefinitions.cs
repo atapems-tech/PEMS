@@ -138,7 +138,10 @@ internal static class EntityJson
     public static readonly string[] RuleRoots = ["row", "values", "user"];
 
     /// <summary>The <c>deny</c> rules of an action: <c>{ when: expression over row, values and user, message }</c>; the first that holds refuses.</summary>
-    public static IReadOnlyList<DefinitionFieldError> CheckDeny(JsonNode? deny, EntityRegistration e)
+    public static IReadOnlyList<DefinitionFieldError> CheckDeny(JsonNode? deny, EntityRegistration e) => CheckDeny(deny);
+
+    /// <summary>The same check without an entity (the rules read <c>row</c>, <c>values</c> and <c>user</c> only): used by the record handlers too (SCRUM-34).</summary>
+    public static IReadOnlyList<DefinitionFieldError> CheckDeny(JsonNode? deny)
     {
         var errors = new List<DefinitionFieldError>();
         if (deny is null) return errors;
@@ -156,11 +159,15 @@ internal static class EntityJson
 
     /// <summary>The first deny rule that holds for this row, with its message; null when none does.</summary>
     public static TranslatableText? Denied(JsonNode? deny, EntityRegistration e, object? entity, IReadOnlyDictionary<string, string?> values, string? userName, IReadOnlyCollection<string> roles)
+        => Denied(deny, entity is null ? null : Row(entity, e), values, userName, roles);
+
+    /// <summary>The first deny rule that holds for a row given as its values by name (a record row, SCRUM-34, or an entity row); null when none does.</summary>
+    public static TranslatableText? Denied(JsonNode? deny, IReadOnlyDictionary<string, object?>? row, IReadOnlyDictionary<string, string?> values, string? userName, IReadOnlyCollection<string> roles)
     {
         if (deny is not JsonArray rules) return null;
         var ctx = new ExpressionContext(new Dictionary<string, object?>
         {
-            ["row"] = entity is null ? new Dictionary<string, object?>() : Row(entity, e).ToDictionary(p => p.Key, p => (object?)(p.Value is DateTime d ? d.ToString("s", CultureInfo.InvariantCulture) : p.Value is int i ? (double)i : p.Value is long l ? (double)l : p.Value is decimal m ? (double)m : p.Value)),
+            ["row"] = row is null ? new Dictionary<string, object?>() : row.ToDictionary(p => p.Key, p => (object?)(p.Value is DateTime d ? d.ToString("s", CultureInfo.InvariantCulture) : p.Value is int i ? (double)i : p.Value is long l ? (double)l : p.Value is decimal m ? (double)m : p.Value)),
             ["values"] = values.ToDictionary(p => p.Key, p => (object?)p.Value),
             ["user"] = new Dictionary<string, object?> { ["name"] = userName, ["roles"] = roles.ToList() }
         }, DateTime.Today);
@@ -412,7 +419,7 @@ public sealed class EntityOptionsProvider(IServiceScopeFactory scopes, EntityCat
 }
 
 /// <summary>Loads the current values of one row for an edit form: the form's action names the entity and maps form fields to properties; the values come back by form field name.</summary>
-public sealed class EntityRecordLoader(IServiceScopeFactory scopes, EntityCatalog catalog, OperationReader? operations = null)
+public sealed class EntityRecordLoader(IServiceScopeFactory scopes, EntityCatalog catalog, OperationReader? operations = null, RecordFormLoader? recordForms = null)
 {
     /// <summary>Null when the row does not exist or the user may not read it.</summary>
     public async Task<IReadOnlyDictionary<string, string?>?> LoadAsync(JsonObject? actionParameters, string id, IReadOnlyCollection<string> roles, CancellationToken ct)
@@ -427,6 +434,8 @@ public sealed class EntityRecordLoader(IServiceScopeFactory scopes, EntityCatalo
             if (rows is null || rows.Count == 0) return null;
             return rows[0].ToDictionary(kv => kv.Key, kv => kv.Value is bool flag ? (flag ? "true" : "false") : (string?)System.Convert.ToString(kv.Value, System.Globalization.CultureInfo.InvariantCulture), StringComparer.Ordinal);
         }
+        // SCRUM-34: a record type of a module (ADR-0017) is loaded by the record engine with the same map
+        if (EntityJson.Str(source?["recordType"]) is not null) return recordForms is null ? null : await recordForms.LoadAsync(source!, id, roles, ct);
         var entity = catalog.Get(EntityJson.Str(source?["entity"]));
         if (entity is null || source!["map"] is not JsonObject map) return null;
         using var scope = scopes.CreateScope();

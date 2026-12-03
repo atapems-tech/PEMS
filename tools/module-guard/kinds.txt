@@ -10,3 +10,4 @@ route
 component
 menu
 reference-data
+record-type
