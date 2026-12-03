@@ -93,7 +93,8 @@ public abstract class RecordWriteAction(IServiceScopeFactory scopes, string key)
     protected static ActionOutcome? CheckRequired(RecordType type, JsonObject p, Dictionary<string, object?> row, bool onlyMapped)
     {
         var map = p["map"] as JsonObject ?? [];
-        var required = type.Fields.Where(f => f.Required && f.Numbering is null).Select(f => f.Name)   // a numbered field is filled by the engine at insert.Concat(EntityJson.Names(p["required"])).Distinct(StringComparer.Ordinal);
+        // a numbered field is filled by the engine at insert (SCRUM-35), so it is not required of the form (SCRUM-1017: this comment once cut the statement off)
+        var required = type.Fields.Where(f => f.Required && f.Numbering is null).Select(f => f.Name).Concat(EntityJson.Names(p["required"])).Distinct(StringComparer.Ordinal);
         foreach (var name in required)
         {
             if (onlyMapped && !row.ContainsKey(name)) continue;
