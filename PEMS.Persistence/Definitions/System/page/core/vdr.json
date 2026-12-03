@@ -168,17 +168,35 @@
                   "en": "On time %",
                   "fa": "درصد به‌موقع"
                 }
-              },
-              {
-                "key": "vendorsAtRisk",
-                "width": 140,
-                "type": "number",
-                "header": {
-                  "en": "Vendors at risk",
-                  "fa": "فروشندگان در معرض خطر"
-                }
               }
             ]
+          }
+        },
+        {
+          "id": "vdr-vendor-risk",
+          "component": "kpi-tile",
+          "options": {
+            "label": {
+              "en": "Vendor delay risk",
+              "fa": "ریسک تأخیر فروشنده"
+            },
+            "icon": "bi-shield-exclamation",
+            "tone": "danger"
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/vdr-dashboard?f.projectId={{params.projectId|url}}",
+              "first": true,
+              "map": {
+                "value": "vendorsAtRisk"
+              }
+            },
+            "navItems": {
+              "source": "/d/vdr-vendors-at-risk?f.projectId={{params.projectId|url}}",
+              "labelField": "vendorName",
+              "href": "/p/vendor-details?id={vendorId}",
+              "countField": "overdue"
+            }
           }
         },
         {

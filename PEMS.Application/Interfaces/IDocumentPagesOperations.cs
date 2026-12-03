@@ -12,6 +12,8 @@ public sealed record ReviewTagRow(int Id, string Tag, string Source, string Stat
 public sealed record ReviewCommentRow(int Id, string Comment, string? RaisedBy, DateTime Raised, string Status, string? Response, bool CanRespond);
 public sealed record VdrListRow(int Id, string DocumentNumber, string? Description, string? Type, string Vendor, string Project, string? Discipline, int? Revision, string? LatestCategory, string Status, bool Overdue);
 public sealed record VdrDashboardRow(int Id, int Total, int Overdue, int SlaOverdue, int OnTimePercent, int VendorsAtRisk);
+/// <summary>SCRUM-889 (baseline VDR index "Vendor delay risk" chip): one vendor with overdue items, for the list under the risk tile.</summary>
+public sealed record VdrRiskVendorRow(int Id, string VendorName, int? VendorId, int Overdue, double AverageDelayDays, string RiskLevel);
 public sealed record MdbListRow(int Id, string Equipment, string Vendor, string? Po, string Project, DateTime? PlannedIssue, DateTime? IndexDue, bool IndexOverdue, string Status, string HardCopy, string SoftCopy);
 public sealed record MdbHeadRow(int Id, string Equipment, string Vendor, string Project, string? Po, string Status, DateTime? PlannedIssue, DateTime? IndexDue, bool IndexOverdue, DateTime? IndexSubmitted, string HardCopy, string SoftCopy,
     bool CanIndex, bool CanFinal, bool CanHardCopy, bool CanSoftCopy);
@@ -60,6 +62,9 @@ public interface IDocumentPagesOperations
 
     [PEMS.Application.Common.PemsOperation("DocumentPage", "VdrDashboard", "VDR.View")]
     Task<List<VdrDashboardRow>> VdrDashboardAsync(string? projectId = null);
+
+    [PEMS.Application.Common.PemsOperation("DocumentPage", "VdrVendorsAtRisk", "VDR.View")]
+    Task<List<VdrRiskVendorRow>> VdrVendorsAtRiskAsync(string? projectId = null);
 
     [PEMS.Application.Common.PemsOperation("DocumentPage", "VdrProjects", "VDR.View")]
     Task<List<DocChoice>> VdrProjectsAsync();

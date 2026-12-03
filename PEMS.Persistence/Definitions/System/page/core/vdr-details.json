@@ -17,6 +17,44 @@
     "regions": {
       "summary": [
         {
+          "id": "breadcrumb",
+          "component": "breadcrumb",
+          "options": {
+            "label": {
+              "en": "Breadcrumb",
+              "fa": "مسیر صفحه"
+            },
+            "items": [
+              {
+                "label": {
+                  "en": "VDR",
+                  "fa": "VDR"
+                },
+                "href": "/p/vdr"
+              },
+              {
+                "label": "-",
+                "href": "/p/vendors"
+              },
+              {
+                "label": "-"
+              }
+            ]
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/vdr-head",
+              "idField": "id",
+              "id": "{{params.id}}",
+              "map": {
+                "items.1.label": "vendor",
+                "items.1.href": "vendorHref",
+                "items.2.label": "documentNumber"
+              }
+            }
+          }
+        },
+        {
           "id": "hero",
           "component": "record-view",
           "options": {
