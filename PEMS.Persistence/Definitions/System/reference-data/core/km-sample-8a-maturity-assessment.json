@@ -1,0 +1,35 @@
+{
+  "kind": "reference-data",
+  "key": "km-sample-8a-maturity-assessment",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Sample: knowledge management maturity assessment",
+    "fa": "نمونه: ارزیابی بلوغ مدیریت دانش"
+  },
+  "description": {
+    "en": "Synthetic demo rows (applied only where samples are on).",
+    "fa": "ردیف‌های نمایشی ساختگی (فقط جایی که نمونه‌ها روشن است)."
+  },
+  "payload": {
+    "list": "km-sample-8a-maturity-assessment",
+    "recordType": "maturity-assessment",
+    "owner": "application",
+    "sample": true,
+    "rows": [
+      {
+        "key": "KM-DEMO-MA-1",
+        "values": {
+          "code": "KM-DEMO-MA-01",
+          "process": "Knowledge management",
+          "period": "2030",
+          "assessDate": "2030-11-20",
+          "assessor": "demo.assessor6",
+          "approver": "demo.manager2",
+          "overallLevel": 1,
+          "status": "completed"
+        }
+      }
+    ]
+  }
+}

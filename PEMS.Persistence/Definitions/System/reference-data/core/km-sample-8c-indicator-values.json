@@ -1,0 +1,76 @@
+{
+  "kind": "reference-data",
+  "key": "km-sample-8c-indicator-values",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Sample: knowledge management indicator values",
+    "fa": "نمونه: مقادیر شاخص‌های مدیریت دانش"
+  },
+  "description": {
+    "en": "Synthetic demo rows (applied only where samples are on).",
+    "fa": "ردیف‌های نمایشی ساختگی (فقط جایی که نمونه‌ها روشن است)."
+  },
+  "payload": {
+    "list": "km-sample-8c-indicator-values",
+    "recordType": "indicators-value",
+    "owner": "application",
+    "sample": true,
+    "rows": [
+      {
+        "key": "KM-DEMO-IND-01-2030Q3",
+        "values": {
+          "indicatorId": "KM-IND-01",
+          "period": "2030Q3",
+          "value": 20,
+          "enteredBy": "demo.owner1"
+        }
+      },
+      {
+        "key": "KM-DEMO-IND-01-2030Q4",
+        "values": {
+          "indicatorId": "KM-IND-01",
+          "period": "2030Q4",
+          "value": 35,
+          "enteredBy": "demo.owner1"
+        }
+      },
+      {
+        "key": "KM-DEMO-IND-04-2030Q3",
+        "values": {
+          "indicatorId": "KM-IND-04",
+          "period": "2030Q3",
+          "value": 80,
+          "enteredBy": "demo.owner1"
+        }
+      },
+      {
+        "key": "KM-DEMO-IND-04-2030Q4",
+        "values": {
+          "indicatorId": "KM-IND-04",
+          "period": "2030Q4",
+          "value": 100,
+          "enteredBy": "demo.owner1"
+        }
+      },
+      {
+        "key": "KM-DEMO-IND-05-2030Q4",
+        "values": {
+          "indicatorId": "KM-IND-05",
+          "period": "2030Q4",
+          "value": 88,
+          "enteredBy": "demo.owner1"
+        }
+      },
+      {
+        "key": "KM-DEMO-IND-07-2030",
+        "values": {
+          "indicatorId": "KM-IND-07",
+          "period": "2030",
+          "value": 1,
+          "enteredBy": "demo.owner1"
+        }
+      }
+    ]
+  }
+}

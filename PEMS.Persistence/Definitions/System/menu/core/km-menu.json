@@ -244,6 +244,45 @@
         "icon": "bi-check2-square",
         "rule": "Perm:Knowledge.Admin",
         "page": "km-exit-check-list"
+      },
+      {
+        "key": "km-maturity",
+        "parent": "km",
+        "kind": "link",
+        "order": 180,
+        "title": {
+          "fa": "ارزیابی بلوغ",
+          "en": "Maturity assessment"
+        },
+        "icon": "bi-bar-chart-steps",
+        "rule": "Perm:Maturity.View",
+        "page": "maturity-assessments"
+      },
+      {
+        "key": "km-maturity-criteria",
+        "parent": "km",
+        "kind": "link",
+        "order": 185,
+        "title": {
+          "fa": "معیارهای بلوغ",
+          "en": "Maturity criteria"
+        },
+        "icon": "bi-list-check",
+        "rule": "Perm:Maturity.View",
+        "page": "maturity-criteria"
+      },
+      {
+        "key": "km-indicators",
+        "parent": "km",
+        "kind": "link",
+        "order": 190,
+        "title": {
+          "fa": "شاخص‌ها",
+          "en": "Indicators"
+        },
+        "icon": "bi-graph-up",
+        "rule": "Perm:Indicators.View",
+        "page": "indicators-indicators"
       }
     ]
   }

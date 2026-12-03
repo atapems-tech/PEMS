@@ -1,0 +1,321 @@
+{
+  "kind": "reference-data",
+  "key": "km-maturity-criteria",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Knowledge management maturity criteria",
+    "fa": "معیارهای بلوغ مدیریت دانش"
+  },
+  "description": {
+    "en": "Six sub-processes, five levels each (1 Initial to 5 Continuous improvement), on the generic maturity model.",
+    "fa": "شش زیرفرآیند، هر کدام پنج سطح (۱ آغازین تا ۵ بهبود مستمر)، روی مدل بلوغ عمومی."
+  },
+  "payload": {
+    "list": "km-maturity-criteria",
+    "recordType": "maturity-criterion",
+    "owner": "application",
+    "rows": [
+      {
+        "key": "KM-MC-1-1",
+        "values": {
+          "process": "Knowledge management",
+          "subProcess": "1 Knowledge strategy and critical knowledge identification",
+          "level": 1,
+          "criterion": "Critical knowledge has not been identified.",
+          "criterionFa": "دانش‌های حیاتی شناسایی نشده‌اند."
+        }
+      },
+      {
+        "key": "KM-MC-1-2",
+        "values": {
+          "process": "Knowledge management",
+          "subProcess": "1 Knowledge strategy and critical knowledge identification",
+          "level": 2,
+          "criterion": "A method and a critical knowledge map form exist; a first list is available.",
+          "criterionFa": "روش و فرم نقشه‌ی دانش تدوین شده؛ فهرست اولیه موجود است."
+        }
+      },
+      {
+        "key": "KM-MC-1-3",
+        "values": {
+          "process": "Knowledge management",
+          "subProcess": "1 Knowledge strategy and critical knowledge identification",
+          "level": 3,
+          "criterion": "The knowledge map and the key employee list are complete for priority-1 units and updated every year.",
+          "criterionFa": "نقشه‌ی دانش و فهرست کارکنان کلیدی برای واحدهای اولویت ۱ تکمیل و سالانه به‌روز می‌شود."
+        }
+      },
+      {
+        "key": "KM-MC-1-4",
+        "values": {
+          "process": "Knowledge management",
+          "subProcess": "1 Knowledge strategy and critical knowledge identification",
+          "level": 4,
+          "criterion": "Knowledge loss risk is monitored and documentation coverage is reported.",
+          "criterionFa": "ریسک خروج دانش پایش و پوشش مستندسازی گزارش می‌شود."
+        }
+      },
+      {
+        "key": "KM-MC-1-5",
+        "values": {
+          "process": "Knowledge management",
+          "subProcess": "1 Knowledge strategy and critical knowledge identification",
+          "level": 5,
+          "criterion": "The knowledge map is used in workforce planning and in strategy.",
+          "criterionFa": "نقشه‌ی دانش در برنامه‌ریزی نیروی انسانی و استراتژی به‌کار می‌رود."
+        }
+      },
+      {
+        "key": "KM-MC-2-1",
+        "values": {
+          "process": "Knowledge management",
+          "subProcess": "2 Knowledge capture and lessons learned",
+          "level": 1,
+          "criterion": "Knowledge is recorded case by case, without a common form.",
+          "criterionFa": "ثبت دانش موردی و بدون فرم یکسان است."
+        }
+      },
+      {
+        "key": "KM-MC-2-2",
+        "values": {
+          "process": "Knowledge management",
+          "subProcess": "2 Knowledge capture and lessons learned",
+          "level": 2,
+          "criterion": "A standard method and forms for lessons learned and tacit knowledge interviews exist; few real cases yet.",
+          "criterionFa": "روش و فرم استاندارد درس‌آموخته و مصاحبه‌ی دانش ضمنی تدوین شده؛ هنوز مورد واقعی کم است."
+        }
+      },
+      {
+        "key": "KM-MC-2-3",
+        "values": {
+          "process": "Knowledge management",
+          "subProcess": "2 Knowledge capture and lessons learned",
+          "level": 3,
+          "criterion": "Lessons learned and interviews are recorded and reviewed to plan.",
+          "criterionFa": "درس‌آموخته‌ها و مصاحبه‌ها طبق برنامه ثبت و ارزیابی می‌شوند."
+        }
+      },
+      {
+        "key": "KM-MC-2-4",
+        "values": {
+          "process": "Knowledge management",
+          "subProcess": "2 Knowledge capture and lessons learned",
+          "level": 4,
+          "criterion": "Documentation coverage of employees close to leaving is monitored.",
+          "criterionFa": "پوشش مستندسازی کارکنان در آستانه‌ی خروج پایش می‌شود."
+        }
+      },
+      {
+        "key": "KM-MC-2-5",
+        "values": {
+          "process": "Knowledge management",
+          "subProcess": "2 Knowledge capture and lessons learned",
+          "level": 5,
+          "criterion": "Recording knowledge is part of closing every project or event and of daily culture.",
+          "criterionFa": "ثبت دانش بخشی از پایان هر پروژه/رخداد و فرهنگ روزمره است."
+        }
+      },
+      {
+        "key": "KM-MC-3-1",
+        "values": {
+          "process": "Knowledge management",
+          "subProcess": "3 Knowledge bank organisation and upkeep",
+          "level": 1,
+          "criterion": "There is no knowledge bank, or it is scattered.",
+          "criterionFa": "بانک دانش وجود ندارد یا پراکنده است."
+        }
+      },
+      {
+        "key": "KM-MC-3-2",
+        "values": {
+          "process": "Knowledge management",
+          "subProcess": "3 Knowledge bank organisation and upkeep",
+          "level": 2,
+          "criterion": "The classification and structure of the knowledge bank are defined and a first index is built.",
+          "criterionFa": "طبقه‌بندی و ساختار بانک دانش تعریف و نمایه‌ی اولیه ساخته شده است."
+        }
+      },
+      {
+        "key": "KM-MC-3-3",
+        "values": {
+          "process": "Knowledge management",
+          "subProcess": "3 Knowledge bank organisation and upkeep",
+          "level": 3,
+          "criterion": "The knowledge bank, with controlled access and linked to document control, is available to every unit.",
+          "criterionFa": "بانک دانش با دسترسی کنترل‌شده و پیوند با کنترل اسناد در دسترس همه‌ی واحدهاست."
+        }
+      },
+      {
+        "key": "KM-MC-3-4",
+        "values": {
+          "process": "Knowledge management",
+          "subProcess": "3 Knowledge bank organisation and upkeep",
+          "level": 4,
+          "criterion": "Use of the knowledge bank is measured and a yearly review is done.",
+          "criterionFa": "استفاده از بانک دانش اندازه‌گیری و بازنگری سالانه انجام می‌شود."
+        }
+      },
+      {
+        "key": "KM-MC-3-5",
+        "values": {
+          "process": "Knowledge management",
+          "subProcess": "3 Knowledge bank organisation and upkeep",
+          "level": 5,
+          "criterion": "The knowledge bank (and, where justified, a dedicated tool) is integrated with the organisation's systems.",
+          "criterionFa": "بانک دانش (و در صورت توجیه، نرم‌افزار تخصصی) یکپارچه با سامانه‌های سازمان است."
+        }
+      },
+      {
+        "key": "KM-MC-4-1",
+        "values": {
+          "process": "Knowledge management",
+          "subProcess": "4 Knowledge sharing and use",
+          "level": 1,
+          "criterion": "Knowledge sharing is spontaneous.",
+          "criterionFa": "اشتراک دانش خودجوش است."
+        }
+      },
+      {
+        "key": "KM-MC-4-2",
+        "values": {
+          "process": "Knowledge management",
+          "subProcess": "4 Knowledge sharing and use",
+          "level": 2,
+          "criterion": "A plan of sharing sessions and a report template exist.",
+          "criterionFa": "برنامه‌ی جلسات اشتراک و قالب گزارش تدوین شده است."
+        }
+      },
+      {
+        "key": "KM-MC-4-3",
+        "values": {
+          "process": "Knowledge management",
+          "subProcess": "4 Knowledge sharing and use",
+          "level": 3,
+          "criterion": "Sessions and workshops are held to plan and knowledge is included in the training plan.",
+          "criterionFa": "جلسات و کارگاه‌ها طبق برنامه برگزار می‌شود و دانش در برنامه‌ی آموزشی لحاظ می‌شود."
+        }
+      },
+      {
+        "key": "KM-MC-4-4",
+        "values": {
+          "process": "Knowledge management",
+          "subProcess": "4 Knowledge sharing and use",
+          "level": 4,
+          "criterion": "The effect of using knowledge (fewer errors, less time) is measured.",
+          "criterionFa": "اثر به‌کارگیری دانش (کاهش خطا/زمان) اندازه‌گیری می‌شود."
+        }
+      },
+      {
+        "key": "KM-MC-4-5",
+        "values": {
+          "process": "Knowledge management",
+          "subProcess": "4 Knowledge sharing and use",
+          "level": 5,
+          "criterion": "Communities of practice are active and feedback on knowledge use is recorded.",
+          "criterionFa": "جامعه‌های تخصصی فعال و بازخورد به‌کارگیری ثبت می‌شود."
+        }
+      },
+      {
+        "key": "KM-MC-5-1",
+        "values": {
+          "process": "Knowledge management",
+          "subProcess": "5 Suggestions and critiques system",
+          "level": 1,
+          "criterion": "The suggestions system is not active.",
+          "criterionFa": "نظام پیشنهادها فعال نیست."
+        }
+      },
+      {
+        "key": "KM-MC-5-2",
+        "values": {
+          "process": "Knowledge management",
+          "subProcess": "5 Suggestions and critiques system",
+          "level": 2,
+          "criterion": "The instruction and the suggestion and critique forms are written and issued.",
+          "criterionFa": "دستورالعمل و فرم‌های پیشنهاد/انتقاد تدوین و ابلاغ شده است."
+        }
+      },
+      {
+        "key": "KM-MC-5-3",
+        "values": {
+          "process": "Knowledge management",
+          "subProcess": "5 Suggestions and critiques system",
+          "level": 3,
+          "criterion": "Suggestions are received, scored with the saving model and the criteria table, answered on time, and the result is sent to HR for reward.",
+          "criterionFa": "پیشنهادها دریافت، با مدل صرفه‌ی اقتصادی و جدول معیارها امتیاز داده و در مهلت پاسخ داده می‌شود و نتیجه برای پاداش به منابع انسانی ارسال می‌شود."
+        }
+      },
+      {
+        "key": "KM-MC-5-4",
+        "values": {
+          "process": "Knowledge management",
+          "subProcess": "5 Suggestions and critiques system",
+          "level": 4,
+          "criterion": "Participation and implementation indicators of suggestions are monitored.",
+          "criterionFa": "شاخص‌های مشارکت و اجرای پیشنهادها پایش می‌شود."
+        }
+      },
+      {
+        "key": "KM-MC-5-5",
+        "values": {
+          "process": "Knowledge management",
+          "subProcess": "5 Suggestions and critiques system",
+          "level": 5,
+          "criterion": "Implemented suggestions feed the knowledge bank and continual improvement.",
+          "criterionFa": "پیشنهادهای اجراشده به بانک دانش و بهبود مستمر وارد می‌شوند."
+        }
+      },
+      {
+        "key": "KM-MC-6-1",
+        "values": {
+          "process": "Knowledge management",
+          "subProcess": "6 Assessment, maturity and improvement",
+          "level": 1,
+          "criterion": "There is no measurement or reporting.",
+          "criterionFa": "سنجش و گزارشی وجود ندارد."
+        }
+      },
+      {
+        "key": "KM-MC-6-2",
+        "values": {
+          "process": "Knowledge management",
+          "subProcess": "6 Assessment, maturity and improvement",
+          "level": 2,
+          "criterion": "Indicators are defined and the maturity assessment form is written.",
+          "criterionFa": "شاخص‌ها تعریف و فرم ارزیابی بلوغ تدوین شده است."
+        }
+      },
+      {
+        "key": "KM-MC-6-3",
+        "values": {
+          "process": "Knowledge management",
+          "subProcess": "6 Assessment, maturity and improvement",
+          "level": 3,
+          "criterion": "Indicators are reported every quarter and maturity is assessed every year.",
+          "criterionFa": "شاخص‌ها فصلی گزارش و بلوغ سالانه ارزیابی می‌شود."
+        }
+      },
+      {
+        "key": "KM-MC-6-4",
+        "values": {
+          "process": "Knowledge management",
+          "subProcess": "6 Assessment, maturity and improvement",
+          "level": 4,
+          "criterion": "Results are reviewed in management review and improvement actions are followed up.",
+          "criterionFa": "نتایج در بازنگری مدیریت بررسی و اقدام ارتقا پیگیری می‌شود."
+        }
+      },
+      {
+        "key": "KM-MC-6-5",
+        "values": {
+          "process": "Knowledge management",
+          "subProcess": "6 Assessment, maturity and improvement",
+          "level": 5,
+          "criterion": "The model is compared with others and improved continually.",
+          "criterionFa": "مقایسه با دیگران و بهبود مستمر مدل انجام می‌شود."
+        }
+      }
+    ]
+  }
+}

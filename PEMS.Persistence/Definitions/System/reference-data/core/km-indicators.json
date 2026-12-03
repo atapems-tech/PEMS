@@ -1,0 +1,126 @@
+{
+  "kind": "reference-data",
+  "key": "km-indicators",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Knowledge management indicators",
+    "fa": "شاخص‌های مدیریت دانش"
+  },
+  "description": {
+    "en": "KM-01 to KM-07 in the shared indicator bank. Targets are set per installation; none are shipped.",
+    "fa": "KM-01 تا KM-07 در بانک شاخص مشترک. هدف‌ها در هر نصب تعیین می‌شوند و هیچ هدفی همراه نیست."
+  },
+  "payload": {
+    "list": "km-indicators",
+    "recordType": "indicators-indicator",
+    "owner": "application",
+    "rows": [
+      {
+        "key": "KM-IND-01",
+        "values": {
+          "code": "KM-01",
+          "process": "Knowledge management",
+          "name": "Critical knowledge items documented in the knowledge bank (%)",
+          "nameFa": "درصد دانش‌های حیاتی دارای فرم مستند در بانک دانش",
+          "formula": "Documented critical knowledge items / all critical knowledge items in the knowledge map x 100",
+          "uom": "%",
+          "direction": "DIRECTION__UP",
+          "period": "PERIOD__QUARTER",
+          "source": "SOURCE__PROPOSED",
+          "approval": "APPROVAL__DRAFT"
+        }
+      },
+      {
+        "key": "KM-IND-02",
+        "values": {
+          "code": "KM-02",
+          "process": "Knowledge management",
+          "name": "Key employees with a knowledge transfer plan (%)",
+          "nameFa": "درصد کارکنان کلیدی دارای برنامه‌ی انتقال دانش",
+          "formula": "Key employees leaving within three years who have a transfer plan or an interview / all such key employees x 100",
+          "uom": "%",
+          "direction": "DIRECTION__UP",
+          "period": "PERIOD__QUARTER",
+          "source": "SOURCE__PROPOSED",
+          "approval": "APPROVAL__DRAFT"
+        }
+      },
+      {
+        "key": "KM-IND-03",
+        "values": {
+          "code": "KM-03",
+          "process": "Knowledge management",
+          "name": "Lessons learned approved in the quarter",
+          "nameFa": "تعداد درس‌آموخته‌ی تأییدشده در فصل",
+          "formula": "Count of lessons learned approved in the quarter",
+          "uom": "count",
+          "direction": "DIRECTION__UP",
+          "period": "PERIOD__QUARTER",
+          "source": "SOURCE__PROPOSED",
+          "approval": "APPROVAL__DRAFT"
+        }
+      },
+      {
+        "key": "KM-IND-04",
+        "values": {
+          "code": "KM-04",
+          "process": "Knowledge management",
+          "name": "Knowledge-sharing sessions held against plan (%)",
+          "nameFa": "درصد جلسات اشتراک دانش برگزارشده نسبت به برنامه",
+          "formula": "Sessions held / planned sessions due x 100",
+          "uom": "%",
+          "direction": "DIRECTION__UP",
+          "period": "PERIOD__QUARTER",
+          "source": "SOURCE__PROPOSED",
+          "approval": "APPROVAL__DRAFT"
+        }
+      },
+      {
+        "key": "KM-IND-05",
+        "values": {
+          "code": "KM-05",
+          "process": "Knowledge management",
+          "name": "Suggestions and critiques answered on time (%)",
+          "nameFa": "درصد پیشنهادها و انتقادات پاسخ‌داده‌شده در مهلت",
+          "formula": "Items answered within the deadline / items due x 100",
+          "uom": "%",
+          "direction": "DIRECTION__UP",
+          "period": "PERIOD__QUARTER",
+          "source": "SOURCE__PROPOSED",
+          "approval": "APPROVAL__DRAFT"
+        }
+      },
+      {
+        "key": "KM-IND-06",
+        "values": {
+          "code": "KM-06",
+          "process": "Knowledge management",
+          "name": "Accepted suggestions implemented (%)",
+          "nameFa": "درصد پیشنهادهای پذیرفته‌شده‌ی اجراشده",
+          "formula": "Implemented suggestions / accepted suggestions x 100",
+          "uom": "%",
+          "direction": "DIRECTION__UP",
+          "period": "PERIOD__YEAR",
+          "source": "SOURCE__PROPOSED",
+          "approval": "APPROVAL__DRAFT"
+        }
+      },
+      {
+        "key": "KM-IND-07",
+        "values": {
+          "code": "KM-07",
+          "process": "Knowledge management",
+          "name": "Knowledge management maturity level (1-5)",
+          "nameFa": "نمره‌ی بلوغ مدیریت دانش (۱ تا ۵)",
+          "formula": "Overall level of the latest approved maturity assessment (the lowest level whose criteria are all met)",
+          "uom": "level",
+          "direction": "DIRECTION__UP",
+          "period": "PERIOD__YEAR",
+          "source": "SOURCE__PROPOSED",
+          "approval": "APPROVAL__DRAFT"
+        }
+      }
+    ]
+  }
+}
