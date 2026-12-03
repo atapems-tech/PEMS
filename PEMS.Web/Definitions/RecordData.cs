@@ -240,6 +240,7 @@ public sealed class RecordGridProvider(IServiceScopeFactory scopes) : IGridDataP
 
         var parameters = new List<object?>();
         var filter = new RecordFilter(type, parameters);
+        RecordRowAccess.Apply(filter, type, request.Roles, request.UserName);   // SCRUM-1005
         filter.Fixed(JsonNode.Parse(request.Parameters.GetValueOrDefault("where") ?? "{}") as JsonObject, request.UserName);
         foreach (var f in request.Grid.Filters) filter.Column(f, fields);
         filter.Search(request.Grid.Search, Names("search").Where(s => RecordFields.Of(type, s)!.IsText).ToList());
@@ -282,7 +283,10 @@ public sealed class RecordGridProvider(IServiceScopeFactory scopes) : IGridDataP
                 if (ids.Count > 0)
                 {
                     var p = ids.Cast<object?>().ToList();
-                    var found = await RecordDb.RowsAsync(db, $"SELECT [Id], {RecordFields.Shown(target, label!, request.Culture)} FROM {RecordSql.Quoted(target.Key)} WHERE [Id] IN ({string.Join(", ", ids.Select((_, i) => "@p" + i.ToString(CultureInfo.InvariantCulture)))});", p, ["id", "label"], ct);
+                    var inList = string.Join(", ", ids.Select((_, i) => "@p" + i.ToString(CultureInfo.InvariantCulture)));
+                    // SCRUM-1005: a row of the target the user may not see gives no label
+                    var visible = RecordRowAccess.Condition(target, request.Roles, request.UserName, v => { p.Add(v); return "@p" + (p.Count - 1).ToString(CultureInfo.InvariantCulture); }) is { } rc ? " AND " + rc : "";
+                    var found = await RecordDb.RowsAsync(db, $"SELECT [Id], {RecordFields.Shown(target, label!, request.Culture)} FROM {RecordSql.Quoted(target.Key)} WHERE [Id] IN ({inList}){visible};", p, ["id", "label"], ct);
                     foreach (var f in found) labels[(int)f["id"]!] = RecordValues.Shown(f["label"]);
                 }
                 foreach (var row in rows) row[column] = row.GetValueOrDefault(source!.Name) is int id ? labels.GetValueOrDefault(id) : null;
@@ -330,6 +334,7 @@ public sealed class RecordOptionsProvider(IServiceScopeFactory scopes) : IDataSo
         if (RecordFields.Unknown(type, order is null ? new[] { value, label } : new[] { value, label, order }) is { } unknown) throw new InvalidOperationException($"'{unknown}' is not a field of {type.Key}.");
         var parameters = new List<object?>();
         var filter = new RecordFilter(type, parameters);
+        RecordRowAccess.Apply(filter, type, request.Roles, request.UserName);   // SCRUM-1005
         if (request.Parameters.GetValueOrDefault("activeOnly") is not "false") filter.Add("[IsActive] = 1");
         filter.Fixed(JsonNode.Parse(request.Parameters.GetValueOrDefault("where") ?? "{}") as JsonObject, request.UserName);
         var db = scope.ServiceProvider.GetRequiredService<PEMSDbContext>();
@@ -474,6 +479,7 @@ public sealed class RecordAggregateProvider(IServiceScopeFactory scopes) : IGrid
 
         var parameters = new List<object?> { maxRows };
         var filter = new RecordFilter(type, parameters);
+        RecordRowAccess.Apply(filter, type, request.Roles, request.UserName);   // SCRUM-1005: a count never includes a row the user may not see
         filter.Fixed(JsonNode.Parse(request.Parameters.GetValueOrDefault("where") ?? "{}") as JsonObject, request.UserName);
         var columns = groups.Concat(valueFields).ToList();
         var db = scope.ServiceProvider.GetRequiredService<PEMSDbContext>();

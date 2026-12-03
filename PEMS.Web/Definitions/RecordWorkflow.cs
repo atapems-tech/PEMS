@@ -93,7 +93,8 @@ public sealed class WorkflowStartAction(IServiceScopeFactory scopes) : IActionHa
         if (type is null || module is null || context is null) return ActionOutcome.Refused(Msg("The action is not set up.", "کنش درست تنظیم نشده است."));
         if (!await RecordAccess.CanWriteAsync(scope.ServiceProvider, type, type.CreatePermission ?? type.EditPermission, invocation.Roles, ct)) return ActionOutcome.Refused(Msg("You may not do this.", "اجازه‌ی انجام این کار را ندارید."));
         var db = scope.ServiceProvider.GetRequiredService<PEMSDbContext>();
-        if (await RecordFields.RowAsync(db, type, recordId, ct) is null) return ActionOutcome.Refused(Msg("The record no longer exists.", "رکورد دیگر وجود ندارد."));
+        if (await RecordFields.RowAsync(db, type, recordId, ct) is null || !await RecordRowAccess.CanSeeAsync(db, type, recordId, invocation.Roles, invocation.UserName, ct))   // SCRUM-1005
+            return ActionOutcome.Refused(Msg("The record no longer exists.", "رکورد دیگر وجود ندارد."));
         var runtime = scope.ServiceProvider.GetRequiredService<IWorkflowRuntime>();
         if (await runtime.GetInstanceAsync(type.Key, recordId) is { Status: "Running" }) return ActionOutcome.Refused(Msg("The workflow of this record is already running.", "گردش‌کار این رکورد در جریان است."));
         var employeeId = invocation.UserName is null ? null : await db.Users.Where(u => u.UserName == invocation.UserName).Select(u => u.EmployeeId).FirstOrDefaultAsync(ct);

@@ -288,6 +288,7 @@ public sealed class RecordCreateFromAction(IServiceScopeFactory scopes) : Record
         // the template rows: active only, the fixed where, the match on the step's values, in the source's order
         var parameters = new List<object?>();
         var filter = new RecordFilter(sourceType, parameters);
+        RecordRowAccess.Apply(filter, sourceType, invocation.Roles, invocation.UserName);   // SCRUM-1005
         filter.Add("[IsActive] = 1");
         filter.Fixed(source["where"] as JsonObject, invocation.UserName);
         foreach (var (name, valueName) in source["match"] as JsonObject ?? [])
@@ -331,6 +332,7 @@ public sealed class RecordUpdateAction(IServiceScopeFactory scopes) : RecordWrit
     protected override async Task<ActionOutcome> RunAsync(IServiceProvider services, PEMSDbContext db, RecordType type, JsonObject p, ActionInvocation invocation, CancellationToken ct)
     {
         if (Id(invocation) is not { } id || await RecordFields.RowAsync(db, type, id, ct) is not { } current) return NotFound();
+        if (!await RecordRowAccess.CanSeeAsync(db, type, id, invocation.Roles, invocation.UserName, ct)) return NotFound();   // SCRUM-1005
         if (EntityJson.Denied(p["deny"], Shown(current), invocation.Values, invocation.UserName, invocation.Roles) is { } denied) return ActionOutcome.Refused(denied);
         var changes = new Dictionary<string, object?>(StringComparer.Ordinal);
         if (Apply(type, p, invocation, changes) is { } invalid) return invalid;
@@ -368,6 +370,7 @@ public sealed class RecordDeleteAction(IServiceScopeFactory scopes) : RecordWrit
     protected override async Task<ActionOutcome> RunAsync(IServiceProvider services, PEMSDbContext db, RecordType type, JsonObject p, ActionInvocation invocation, CancellationToken ct)
     {
         if (Id(invocation) is not { } id || await RecordFields.RowAsync(db, type, id, ct) is not { } current) return NotFound();
+        if (!await RecordRowAccess.CanSeeAsync(db, type, id, invocation.Roles, invocation.UserName, ct)) return NotFound();   // SCRUM-1005
         if (EntityJson.Denied(p["deny"], Shown(current), invocation.Values, invocation.UserName, invocation.Roles) is { } denied) return ActionOutcome.Refused(denied);
         if (p["deactivate"] is JsonValue dv && dv.TryGetValue<bool>(out var deactivate) && deactivate)
         {
@@ -402,6 +405,7 @@ public sealed class RecordToggleAction(IServiceScopeFactory scopes) : RecordWrit
         var name = EntityJson.Str(p["field"]) ?? "isActive";
         if (RecordFields.Of(type, name)?.Type != "bool") return NotSetUp();
         if (Id(invocation) is not { } id || await RecordFields.RowAsync(db, type, id, ct) is not { } current) return NotFound();
+        if (!await RecordRowAccess.CanSeeAsync(db, type, id, invocation.Roles, invocation.UserName, ct)) return NotFound();   // SCRUM-1005
         if (EntityJson.Denied(p["deny"], Shown(current), invocation.Values, invocation.UserName, invocation.Roles) is { } denied) return ActionOutcome.Refused(denied);
         var column = RecordSql.Column(type, name);
         await RecordDb.ExecuteAsync(db, $"UPDATE {RecordSql.Quoted(type.Key)} SET {column} = CASE WHEN {column} = 1 THEN 0 ELSE 1 END, [UpdatedAtUtc] = SYSUTCDATETIME(), [UpdatedBy] = @p0 WHERE [Id] = @p1;", [invocation.UserName, id], ct);
@@ -410,7 +414,7 @@ public sealed class RecordToggleAction(IServiceScopeFactory scopes) : RecordWrit
 }
 
 /// <summary>The current values of one record for an edit form: the form's action names the record type and maps form fields to record fields (SCRUM-34).</summary>
-public sealed class RecordFormLoader(IServiceScopeFactory scopes)
+public sealed class RecordFormLoader(IServiceScopeFactory scopes, IHttpContextAccessor? http = null)
 {
     public async Task<IReadOnlyDictionary<string, string?>?> LoadAsync(JsonObject source, string id, IReadOnlyCollection<string> roles, CancellationToken ct)
     {
@@ -418,8 +422,9 @@ public sealed class RecordFormLoader(IServiceScopeFactory scopes)
         using var scope = ActionScope.Open(scopes);
         var type = await scope.ServiceProvider.GetRequiredService<RecordTypeRegistry>().GetAsync(EntityJson.Str(source["recordType"]), ct);
         if (type is null || !await RecordAccess.CanReadAsync(scope.ServiceProvider, type, roles, ct)) return null;
-        var row = await RecordFields.RowAsync(scope.ServiceProvider.GetRequiredService<PEMSDbContext>(), type, rowId, ct);
-        if (row is null) return null;
+        var db = scope.ServiceProvider.GetRequiredService<PEMSDbContext>();
+        var row = await RecordFields.RowAsync(db, type, rowId, ct);
+        if (row is null || !await RecordRowAccess.CanSeeAsync(db, type, rowId, roles, http?.HttpContext?.User.Identity?.Name, ct)) return null;   // SCRUM-1005
         return map.ToDictionary(m => m.Key, m => (string?)EntityJson.Show(RecordValues.Shown(row.GetValueOrDefault(EntityJson.Str(m.Value) ?? ""))), StringComparer.Ordinal);
     }
 }
