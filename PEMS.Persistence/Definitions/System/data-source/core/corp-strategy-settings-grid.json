@@ -22,6 +22,8 @@
         "mandatoryTotal",
         "mandatoryShare",
         "watchTotal",
+        "achievedThreshold",
+        "nearThreshold",
         "isActive"
       ],
       "search": [

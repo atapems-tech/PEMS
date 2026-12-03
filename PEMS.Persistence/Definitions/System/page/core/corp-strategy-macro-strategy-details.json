@@ -248,6 +248,15 @@
                 "type": "number"
               },
               {
+                "key": "unitImportance",
+                "header": {
+                  "fa": "میانگین اهمیت از دید واحدها",
+                  "en": "Mean importance by the units"
+                },
+                "width": 160,
+                "type": "number"
+              },
+              {
                 "key": "status",
                 "header": {
                   "fa": "وضعیت تصویب",
@@ -270,6 +279,46 @@
                 "text": {
                   "fa": "جدید: هدف راهبردی",
                   "en": "New: Strategic objective"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "objective-strategy",
+          "component": "def:related-table",
+          "options": {
+            "id": "corp-strategy-macro-strategy-objective-strategy",
+            "title": {
+              "fa": "پیوند هدف راهبردی و استراتژی کلان",
+              "en": "Objective and macro strategy link"
+            },
+            "url": "/d/corp-strategy-objective-strategy-grid?f.macroStrategyId={{params.id|url}}",
+            "idField": "id",
+            "columns": [
+              {
+                "key": "objectiveName",
+                "header": {
+                  "fa": "هدف راهبردی",
+                  "en": "Strategic objective"
+                },
+                "width": 160
+              }
+            ]
+          }
+        },
+        {
+          "id": "objective-strategy-new",
+          "component": "content-blocks",
+          "options": {
+            "id": "objective-strategy-new",
+            "blocks": [
+              {
+                "type": "link",
+                "href": "/f/corp-strategy-objective-strategy-create?macroStrategyId={{params.id|url}}",
+                "text": {
+                  "fa": "جدید: پیوند هدف راهبردی و استراتژی کلان",
+                  "en": "New: Objective and macro strategy link"
                 }
               }
             ]

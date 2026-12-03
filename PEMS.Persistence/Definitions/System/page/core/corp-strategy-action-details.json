@@ -122,8 +122,24 @@
               {
                 "key": "progress",
                 "label": {
-                  "fa": "پیشرفت (درصد)",
-                  "en": "Progress (%)"
+                  "fa": "پیشرفت ثبت‌شده (درصد، برای اقدام بی‌گام)",
+                  "en": "Entered progress (%, for an action without steps)"
+                },
+                "type": "number"
+              },
+              {
+                "key": "stepWeight",
+                "label": {
+                  "fa": "جمع وزن گام‌ها",
+                  "en": "Sum of step weights"
+                },
+                "type": "number"
+              },
+              {
+                "key": "costTotal",
+                "label": {
+                  "fa": "جمع هزینه‌ها (ریال)",
+                  "en": "Total cost (rial)"
                 },
                 "type": "number"
               },
@@ -249,6 +265,95 @@
                 "text": {
                   "fa": "جدید: گام اقدام",
                   "en": "New: Action step"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "action-cost",
+          "component": "def:related-table",
+          "options": {
+            "id": "corp-strategy-action-action-cost",
+            "title": {
+              "fa": "هزینه‌ی اقدام",
+              "en": "Action cost line"
+            },
+            "url": "/d/corp-strategy-action-cost-grid?f.actionId={{params.id|url}}",
+            "idField": "id",
+            "columns": [
+              {
+                "key": "costTypeName",
+                "header": {
+                  "fa": "نوع هزینه",
+                  "en": "Cost type"
+                },
+                "width": 160
+              },
+              {
+                "key": "amount",
+                "header": {
+                  "fa": "مبلغ (ریال)",
+                  "en": "Amount (rial)"
+                },
+                "width": 160,
+                "type": "number"
+              }
+            ]
+          }
+        },
+        {
+          "id": "action-cost-new",
+          "component": "content-blocks",
+          "options": {
+            "id": "action-cost-new",
+            "blocks": [
+              {
+                "type": "link",
+                "href": "/f/corp-strategy-action-cost-create?actionId={{params.id|url}}",
+                "text": {
+                  "fa": "جدید: هزینه‌ی اقدام",
+                  "en": "New: Action cost line"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "action-component",
+          "component": "def:related-table",
+          "options": {
+            "id": "corp-strategy-action-action-component",
+            "title": {
+              "fa": "جزء اقدام",
+              "en": "Action component"
+            },
+            "url": "/d/corp-strategy-action-component-grid?f.actionId={{params.id|url}}",
+            "idField": "id",
+            "columns": [
+              {
+                "key": "componentTypeName",
+                "header": {
+                  "fa": "نوع جزء",
+                  "en": "Component type"
+                },
+                "width": 160
+              }
+            ]
+          }
+        },
+        {
+          "id": "action-component-new",
+          "component": "content-blocks",
+          "options": {
+            "id": "action-component-new",
+            "blocks": [
+              {
+                "type": "link",
+                "href": "/f/corp-strategy-action-component-create?actionId={{params.id|url}}",
+                "text": {
+                  "fa": "جدید: جزء اقدام",
+                  "en": "New: Action component"
                 }
               }
             ]

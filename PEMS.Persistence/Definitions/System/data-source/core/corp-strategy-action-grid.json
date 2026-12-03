@@ -31,6 +31,8 @@
         "budget",
         "weight",
         "progress",
+        "stepWeight",
+        "costTotal",
         "isActive"
       ],
       "search": [

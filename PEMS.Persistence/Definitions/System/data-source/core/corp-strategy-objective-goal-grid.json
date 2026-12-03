@@ -1,0 +1,44 @@
+{
+  "kind": "data-source",
+  "key": "corp-strategy-objective-goal-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ردیف‌های پیوند هدف راهبردی و هدف کلان",
+    "en": "Objective and macro goal link rows"
+  },
+  "description": {
+    "fa": "خواندن جدول پیوند هدف راهبردی و هدف کلان",
+    "en": "Reads the objective and macro goal link table"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "corp-strategy-objective-goal",
+      "fields": [
+        "objectiveId",
+        "macroGoalId",
+        "isActive"
+      ],
+      "search": [
+        "objectiveId"
+      ],
+      "sort": [
+        "objectiveId"
+      ],
+      "lookups": [
+        {
+          "name": "objectiveName",
+          "field": "objectiveId",
+          "label": "title"
+        },
+        {
+          "name": "macroGoalName",
+          "field": "macroGoalId",
+          "label": "title"
+        }
+      ]
+    }
+  }
+}

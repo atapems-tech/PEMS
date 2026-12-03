@@ -1,0 +1,47 @@
+{
+  "kind": "data-source",
+  "key": "corp-strategy-action-cost-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ردیف‌های هزینه‌ی اقدام",
+    "en": "Action cost line rows"
+  },
+  "description": {
+    "fa": "خواندن جدول هزینه‌ی اقدام",
+    "en": "Reads the action cost line table"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "corp-strategy-action-cost",
+      "fields": [
+        "actionId",
+        "costType",
+        "amount",
+        "note",
+        "noteFa",
+        "isActive"
+      ],
+      "search": [
+        "actionId"
+      ],
+      "sort": [
+        "actionId"
+      ],
+      "lookups": [
+        {
+          "name": "actionName",
+          "field": "actionId",
+          "label": "title"
+        },
+        {
+          "name": "costTypeName",
+          "field": "costType",
+          "label": "title"
+        }
+      ]
+    }
+  }
+}

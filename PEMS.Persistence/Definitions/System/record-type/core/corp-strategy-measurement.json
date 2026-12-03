@@ -112,6 +112,70 @@
         "compute": "values.actual == null or values.target == null or values.actual == 0 or values.target == 0 ? null : min(120, (values.decreasing == true ? values.target / values.actual : values.actual / values.target) * 100)"
       },
       {
+        "name": "unitId",
+        "type": "lookup",
+        "title": {
+          "fa": "واحد سازمانی",
+          "en": "Organisation unit"
+        },
+        "target": "entity:Department"
+      },
+      {
+        "name": "weight",
+        "type": "decimal",
+        "title": {
+          "fa": "وزن مصوب هدف",
+          "en": "Approved weight of the objective"
+        },
+        "precision": 5,
+        "scale": 2,
+        "min": 0,
+        "max": 100
+      },
+      {
+        "name": "weightedScore",
+        "type": "decimal",
+        "title": {
+          "fa": "امتیاز وزنی (تحقق × وزن)",
+          "en": "Weighted score (achievement × weight)"
+        },
+        "precision": 9,
+        "scale": 2,
+        "compute": "values.achievement == null or values.weight == null ? null : round(values.achievement * values.weight / 100, 2)"
+      },
+      {
+        "name": "result",
+        "type": "text",
+        "title": {
+          "fa": "نتیجه (انگلیسی)",
+          "en": "Result (English)"
+        },
+        "maxLength": 40,
+        "settings": "corp-strategy-settings",
+        "compute": "values.achievement == null ? null : (values.achievement >= settings.achievedThreshold ? 'Achieved' : (values.achievement >= settings.nearThreshold ? 'Near target' : 'Needs corrective action'))"
+      },
+      {
+        "name": "resultFa",
+        "type": "text",
+        "title": {
+          "fa": "نتیجه (فارسی)",
+          "en": "Result (Persian)"
+        },
+        "maxLength": 40,
+        "settings": "corp-strategy-settings",
+        "compute": "values.achievement == null ? null : (values.achievement >= settings.achievedThreshold ? 'محقق' : (values.achievement >= settings.nearThreshold ? 'نزدیک به هدف' : 'نیازمند اقدام اصلاحی'))"
+      },
+      {
+        "name": "needsAction",
+        "type": "bool",
+        "title": {
+          "fa": "پیشنهاد اقدام اصلاحی",
+          "en": "Corrective action proposed"
+        },
+        "settings": "corp-strategy-settings",
+        "compute": "values.achievement != null and values.achievement < settings.nearThreshold"
+      },
+      {
         "name": "recordedBy",
         "type": "user",
         "title": {

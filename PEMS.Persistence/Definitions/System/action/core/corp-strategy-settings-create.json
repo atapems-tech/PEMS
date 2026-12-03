@@ -26,14 +26,18 @@
               "titleFa": "titleFa",
               "mandatoryTotal": "mandatoryTotal",
               "mandatoryShare": "mandatoryShare",
-              "watchTotal": "watchTotal"
+              "watchTotal": "watchTotal",
+              "achievedThreshold": "achievedThreshold",
+              "nearThreshold": "nearThreshold"
             },
             "required": [
               "title",
               "titleFa",
               "mandatoryTotal",
               "mandatoryShare",
-              "watchTotal"
+              "watchTotal",
+              "achievedThreshold",
+              "nearThreshold"
             ]
           }
         }

@@ -1,0 +1,80 @@
+{
+  "kind": "form",
+  "key": "corp-strategy-action-cost-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "هزینه‌ی اقدام جدید",
+    "en": "New action cost line"
+  },
+  "description": {
+    "fa": "فرم ثبت هزینه‌ی اقدام",
+    "en": "Form to add a action cost line"
+  },
+  "payload": {
+    "id": "corp-strategy-action-cost-create",
+    "openIn": "dialog",
+    "title": {
+      "fa": "هزینه‌ی اقدام جدید",
+      "en": "New action cost line"
+    },
+    "submitLabel": {
+      "fa": "ثبت",
+      "en": "Save"
+    },
+    "actionKey": "corp-strategy-action-cost-create",
+    "columns": 2,
+    "fields": [
+      {
+        "name": "actionId",
+        "label": {
+          "fa": "اقدام",
+          "en": "Action"
+        },
+        "kind": "select",
+        "optionsFrom": "corp-strategy-action-options",
+        "required": true
+      },
+      {
+        "name": "costType",
+        "label": {
+          "fa": "نوع هزینه",
+          "en": "Cost type"
+        },
+        "kind": "select",
+        "optionsFrom": "corp-strategy-cost-type-options",
+        "required": true
+      },
+      {
+        "name": "amount",
+        "label": {
+          "fa": "مبلغ (ریال)",
+          "en": "Amount (rial)"
+        },
+        "kind": "number",
+        "required": true,
+        "min": 0
+      },
+      {
+        "name": "note",
+        "label": {
+          "fa": "توضیح (انگلیسی)",
+          "en": "Note (English)"
+        },
+        "kind": "textarea",
+        "span": 2,
+        "maxLength": 2000
+      },
+      {
+        "name": "noteFa",
+        "label": {
+          "fa": "توضیح (فارسی)",
+          "en": "Note (Persian)"
+        },
+        "kind": "textarea",
+        "span": 2,
+        "maxLength": 2000
+      }
+    ]
+  }
+}

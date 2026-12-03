@@ -1,0 +1,56 @@
+{
+  "kind": "data-source",
+  "key": "corp-strategy-action-proposals",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "پیشنهادهای اقدام اصلاحی",
+    "en": "Corrective action proposals"
+  },
+  "description": {
+    "fa": "مقادیر شاخص زیر آستانه‌ی نزدیک به هدف",
+    "en": "Indicator values under the near-target threshold"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "corp-strategy-measurement",
+      "fields": [
+        "indicatorCode",
+        "objectiveId",
+        "unitId",
+        "periodYear",
+        "quarter",
+        "achievement",
+        "result",
+        "resultFa",
+        "needsAction",
+        "isActive"
+      ],
+      "search": [
+        "indicatorCode"
+      ],
+      "sort": [
+        "periodYear",
+        "quarter"
+      ],
+      "where": {
+        "isActive": true,
+        "needsAction": true
+      },
+      "lookups": [
+        {
+          "name": "objectiveName",
+          "field": "objectiveId",
+          "label": "title"
+        },
+        {
+          "name": "unitName",
+          "field": "unitId",
+          "label": "Name"
+        }
+      ]
+    }
+  }
+}

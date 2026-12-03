@@ -1,0 +1,22 @@
+{
+  "kind": "data-source",
+  "key": "corp-strategy-action-component-options",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "گزینه‌های جزء اقدام",
+    "en": "Action component options"
+  },
+  "description": {
+    "fa": "گزینه‌های انتخاب جزء اقدام",
+    "en": "Choices of action component"
+  },
+  "payload": {
+    "kind": "provider",
+    "provider": "record-options",
+    "parameters": {
+      "recordType": "corp-strategy-action-component",
+      "label": "actionId"
+    }
+  }
+}

@@ -21,6 +21,7 @@
         "level",
         "objectiveId",
         "microObjectiveId",
+        "measurementId",
         "unitCode",
         "unitId",
         "periodYear",
@@ -58,6 +59,11 @@
           "name": "microObjectiveName",
           "field": "microObjectiveId",
           "label": "code"
+        },
+        {
+          "name": "measurementName",
+          "field": "measurementId",
+          "label": "indicatorCode"
         },
         {
           "name": "unitName",

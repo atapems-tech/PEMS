@@ -1,0 +1,72 @@
+{
+  "kind": "page",
+  "key": "corp-strategy-unit-scorecard",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "کارت امتیازی واحدها",
+    "en": "Unit scorecards"
+  },
+  "description": {
+    "fa": "تحقق و امتیاز وزنی هر واحد در هر سال",
+    "en": "Achievement and weighted score of each unit per year"
+  },
+  "payload": {
+    "layout": "dashboard-page",
+    "route": "corp-strategy-unit-scorecard",
+    "regions": {
+      "main": [
+        {
+          "id": "by-unit",
+          "component": "def:related-table",
+          "options": {
+            "id": "corp-strategy-by-unit",
+            "title": {
+              "fa": "کارت امتیازی واحدها",
+              "en": "Unit scorecards"
+            },
+            "url": "/d/corp-strategy-scorecard-by-unit",
+            "idField": "unitId",
+            "columns": [
+              {
+                "key": "unitName",
+                "header": {
+                  "fa": "واحد",
+                  "en": "Unit"
+                },
+                "width": 180
+              },
+              {
+                "key": "periodYear",
+                "header": {
+                  "fa": "سال",
+                  "en": "Year"
+                },
+                "width": 90,
+                "type": "number"
+              },
+              {
+                "key": "achievement",
+                "header": {
+                  "fa": "میانگین تحقق (درصد)",
+                  "en": "Mean achievement (%)"
+                },
+                "width": 130,
+                "type": "number"
+              },
+              {
+                "key": "score",
+                "header": {
+                  "fa": "میانگین امتیاز وزنی",
+                  "en": "Mean weighted score"
+                },
+                "width": 130,
+                "type": "number"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

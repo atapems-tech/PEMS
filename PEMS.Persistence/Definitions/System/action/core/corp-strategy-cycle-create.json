@@ -26,7 +26,8 @@
               "title": "title",
               "titleFa": "titleFa",
               "startYear": "startYear",
-              "endYear": "endYear"
+              "endYear": "endYear",
+              "swotAlpha": "swotAlpha"
             },
             "required": [
               "code",

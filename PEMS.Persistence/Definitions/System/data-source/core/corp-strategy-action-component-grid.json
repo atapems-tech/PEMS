@@ -1,0 +1,48 @@
+{
+  "kind": "data-source",
+  "key": "corp-strategy-action-component-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ردیف‌های جزء اقدام",
+    "en": "Action component rows"
+  },
+  "description": {
+    "fa": "خواندن جدول جزء اقدام",
+    "en": "Reads the action component table"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "corp-strategy-action-component",
+      "fields": [
+        "actionId",
+        "componentType",
+        "description",
+        "descriptionFa",
+        "detail",
+        "detailFa",
+        "isActive"
+      ],
+      "search": [
+        "actionId"
+      ],
+      "sort": [
+        "actionId"
+      ],
+      "lookups": [
+        {
+          "name": "actionName",
+          "field": "actionId",
+          "label": "title"
+        },
+        {
+          "name": "componentTypeName",
+          "field": "componentType",
+          "label": "title"
+        }
+      ]
+    }
+  }
+}

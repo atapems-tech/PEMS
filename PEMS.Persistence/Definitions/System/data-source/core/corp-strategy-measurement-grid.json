@@ -27,6 +27,12 @@
         "target",
         "decreasing",
         "achievement",
+        "unitId",
+        "weight",
+        "weightedScore",
+        "result",
+        "resultFa",
+        "needsAction",
         "recordedBy",
         "isActive"
       ],
@@ -51,6 +57,11 @@
           "name": "microObjectiveName",
           "field": "microObjectiveId",
           "label": "code"
+        },
+        {
+          "name": "unitName",
+          "field": "unitId",
+          "label": "Name"
         }
       ]
     }

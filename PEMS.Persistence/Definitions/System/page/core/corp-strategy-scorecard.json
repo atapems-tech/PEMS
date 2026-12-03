@@ -1,0 +1,186 @@
+{
+  "kind": "page",
+  "key": "corp-strategy-scorecard",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "کارت امتیازی شرکت",
+    "en": "Company scorecard"
+  },
+  "description": {
+    "fa": "امتیاز وزنی کل هر دوره، تحقق و امتیاز هر هدف و پیشنهادهای اقدام اصلاحی",
+    "en": "Total weighted score per period, achievement and score of each objective, and corrective action proposals"
+  },
+  "payload": {
+    "layout": "dashboard-page",
+    "route": "corp-strategy-scorecard",
+    "regions": {
+      "main": [
+        {
+          "id": "by-period",
+          "component": "def:entity-matrix",
+          "options": {
+            "id": "corp-strategy-scorecard-by-period",
+            "url": "/d/corp-strategy-scorecard-by-period",
+            "rowField": "periodYear",
+            "columnField": "quarter",
+            "valueField": "score",
+            "columns": [
+              {
+                "key": "1",
+                "label": "1"
+              },
+              {
+                "key": "2",
+                "label": "2"
+              },
+              {
+                "key": "3",
+                "label": "3"
+              },
+              {
+                "key": "4",
+                "label": "4"
+              }
+            ],
+            "variant": "heatmap",
+            "bands": [
+              {
+                "from": 100,
+                "tone": "success"
+              },
+              {
+                "from": 90,
+                "to": 99.99,
+                "tone": "warning"
+              },
+              {
+                "from": 0,
+                "to": 89.99,
+                "tone": "danger"
+              }
+            ]
+          }
+        },
+        {
+          "id": "by-objective",
+          "component": "def:related-table",
+          "options": {
+            "id": "corp-strategy-by-objective",
+            "title": {
+              "fa": "تحقق و امتیاز هر هدف",
+              "en": "Achievement and score of each objective"
+            },
+            "url": "/d/corp-strategy-scorecard-by-objective",
+            "idField": "objectiveId",
+            "columns": [
+              {
+                "key": "objectiveCode",
+                "header": {
+                  "fa": "هدف",
+                  "en": "Objective"
+                },
+                "width": 100
+              },
+              {
+                "key": "periodYear",
+                "header": {
+                  "fa": "سال",
+                  "en": "Year"
+                },
+                "width": 90,
+                "type": "number"
+              },
+              {
+                "key": "achievement",
+                "header": {
+                  "fa": "میانگین تحقق (درصد)",
+                  "en": "Mean achievement (%)"
+                },
+                "width": 130,
+                "type": "number"
+              },
+              {
+                "key": "score",
+                "header": {
+                  "fa": "امتیاز وزنی",
+                  "en": "Weighted score"
+                },
+                "width": 130,
+                "type": "number"
+              }
+            ]
+          }
+        }
+      ],
+      "side": [
+        {
+          "id": "proposals",
+          "component": "def:related-table",
+          "options": {
+            "id": "corp-strategy-proposals",
+            "title": {
+              "fa": "پیشنهاد اقدام اصلاحی",
+              "en": "Corrective action proposals"
+            },
+            "url": "/d/corp-strategy-action-proposals",
+            "idField": "id",
+            "columns": [
+              {
+                "key": "indicatorCode",
+                "header": {
+                  "fa": "شاخص",
+                  "en": "Indicator"
+                },
+                "width": 110
+              },
+              {
+                "key": "periodYear",
+                "header": {
+                  "fa": "سال",
+                  "en": "Year"
+                },
+                "width": 80,
+                "type": "number"
+              },
+              {
+                "key": "quarter",
+                "header": {
+                  "fa": "فصل",
+                  "en": "Quarter"
+                },
+                "width": 70,
+                "type": "number"
+              },
+              {
+                "key": "achievement",
+                "header": {
+                  "fa": "تحقق (درصد)",
+                  "en": "Achievement (%)"
+                },
+                "width": 110,
+                "type": "number"
+              }
+            ]
+          }
+        },
+        {
+          "id": "scorecard-guide",
+          "component": "content-blocks",
+          "options": {
+            "id": "scorecard-guide",
+            "blocks": [
+              {
+                "type": "paragraph",
+                "text": {
+                  "fa": "محقق: ۱۰۰٪ یا بیشتر؛ نزدیک به هدف: ۹۰٪ تا کمتر از ۱۰۰٪؛ کمتر از آن: اقدام اصلاحی (آستانه‌ها در تنظیمات استراتژی). اقدام اصلاحی از صفحه‌ی جزئیات همان مقدار شاخص ثبت می‌شود.",
+                  "en": "Achieved: 100% or more; near target: 90% to under 100%; under that: a corrective action (thresholds in Strategy settings). Raise the corrective action from the indicator value's detail page."
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

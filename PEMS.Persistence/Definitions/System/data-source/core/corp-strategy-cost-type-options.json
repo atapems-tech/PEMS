@@ -1,0 +1,23 @@
+{
+  "kind": "data-source",
+  "key": "corp-strategy-cost-type-options",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "گزینه‌های نوع هزینه‌ی اقدام",
+    "en": "Action cost type options"
+  },
+  "description": {
+    "fa": "گزینه‌های فهرست مقادیر",
+    "en": "Choices of a value list"
+  },
+  "payload": {
+    "kind": "provider",
+    "provider": "record-options",
+    "parameters": {
+      "recordType": "corp-strategy-cost-type",
+      "label": "title",
+      "order": "displayOrder"
+    }
+  }
+}

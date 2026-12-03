@@ -229,10 +229,34 @@
         "rule": "Perm:CorpStrategy.View"
       },
       {
-        "key": "corp-strategy-objective-target-link",
+        "key": "corp-strategy-objective-goal-link",
         "parent": "corp-strategy",
         "kind": "link",
         "order": 32,
+        "title": {
+          "fa": "پیوند هدف راهبردی و هدف کلان",
+          "en": "Objective and macro goal link"
+        },
+        "page": "corp-strategy-objective-goal",
+        "rule": "Perm:CorpStrategy.View"
+      },
+      {
+        "key": "corp-strategy-objective-strategy-link",
+        "parent": "corp-strategy",
+        "kind": "link",
+        "order": 33,
+        "title": {
+          "fa": "پیوند هدف راهبردی و استراتژی کلان",
+          "en": "Objective and macro strategy link"
+        },
+        "page": "corp-strategy-objective-strategy",
+        "rule": "Perm:CorpStrategy.View"
+      },
+      {
+        "key": "corp-strategy-objective-target-link",
+        "parent": "corp-strategy",
+        "kind": "link",
+        "order": 34,
         "title": {
           "fa": "هدف سالانه",
           "en": "Yearly target"
@@ -244,7 +268,7 @@
         "key": "corp-strategy-unit-importance-link",
         "parent": "corp-strategy",
         "kind": "link",
-        "order": 33,
+        "order": 35,
         "title": {
           "fa": "اهمیت هدف از دید واحد",
           "en": "Objective importance by unit"
@@ -256,7 +280,7 @@
         "key": "corp-strategy-map-link-link",
         "parent": "corp-strategy",
         "kind": "link",
-        "order": 34,
+        "order": 36,
         "title": {
           "fa": "پیوند نقشه‌ی استراتژی",
           "en": "Strategy map link"
@@ -268,12 +292,24 @@
         "key": "corp-strategy-map-link",
         "parent": "corp-strategy",
         "kind": "link",
-        "order": 35,
+        "order": 37,
         "title": {
           "fa": "نقشه‌ی استراتژی",
           "en": "Strategy map"
         },
         "page": "corp-strategy-map",
+        "rule": "Perm:CorpStrategy.View"
+      },
+      {
+        "key": "corp-strategy-weights-link",
+        "parent": "corp-strategy",
+        "kind": "link",
+        "order": 38,
+        "title": {
+          "fa": "وزن اهداف راهبردی",
+          "en": "Strategic objective weights"
+        },
+        "page": "corp-strategy-weights",
         "rule": "Perm:CorpStrategy.View"
       },
       {
@@ -337,10 +373,34 @@
         "rule": "Perm:CorpStrategy.View"
       },
       {
-        "key": "corp-strategy-risk-notice-link",
+        "key": "corp-strategy-action-cost-link",
         "parent": "corp-strategy",
         "kind": "link",
         "order": 45,
+        "title": {
+          "fa": "هزینه‌ی اقدام",
+          "en": "Action cost line"
+        },
+        "page": "corp-strategy-action-cost",
+        "rule": "Perm:CorpStrategy.View"
+      },
+      {
+        "key": "corp-strategy-action-component-link",
+        "parent": "corp-strategy",
+        "kind": "link",
+        "order": 46,
+        "title": {
+          "fa": "جزء اقدام",
+          "en": "Action component"
+        },
+        "page": "corp-strategy-action-component",
+        "rule": "Perm:CorpStrategy.View"
+      },
+      {
+        "key": "corp-strategy-risk-notice-link",
+        "parent": "corp-strategy",
+        "kind": "link",
+        "order": 47,
         "title": {
           "fa": "اعلام برنامه به ریسک",
           "en": "Programme risk notice"
@@ -352,12 +412,24 @@
         "key": "corp-strategy-settings-link",
         "parent": "corp-strategy",
         "kind": "link",
-        "order": 46,
+        "order": 48,
         "title": {
           "fa": "تنظیمات استراتژی",
           "en": "Strategy settings"
         },
         "page": "corp-strategy-settings",
+        "rule": "Perm:CorpStrategy.View"
+      },
+      {
+        "key": "corp-strategy-action-progress-link",
+        "parent": "corp-strategy",
+        "kind": "link",
+        "order": 49,
+        "title": {
+          "fa": "پیشرفت وزنی اقدامات",
+          "en": "Weighted progress of actions"
+        },
+        "page": "corp-strategy-action-progress",
         "rule": "Perm:CorpStrategy.View"
       },
       {
@@ -385,10 +457,34 @@
         "rule": "Perm:CorpStrategy.View"
       },
       {
-        "key": "corp-strategy-measurement-link",
+        "key": "corp-strategy-scorecard-link",
         "parent": "corp-strategy",
         "kind": "link",
         "order": 52,
+        "title": {
+          "fa": "کارت امتیازی شرکت",
+          "en": "Company scorecard"
+        },
+        "page": "corp-strategy-scorecard",
+        "rule": "Perm:CorpStrategy.View"
+      },
+      {
+        "key": "corp-strategy-unit-scorecard-link",
+        "parent": "corp-strategy",
+        "kind": "link",
+        "order": 53,
+        "title": {
+          "fa": "کارت امتیازی واحدها",
+          "en": "Unit scorecards"
+        },
+        "page": "corp-strategy-unit-scorecard",
+        "rule": "Perm:CorpStrategy.View"
+      },
+      {
+        "key": "corp-strategy-measurement-link",
+        "parent": "corp-strategy",
+        "kind": "link",
+        "order": 54,
         "title": {
           "fa": "مقدار شاخص",
           "en": "Indicator value"
@@ -400,7 +496,7 @@
         "key": "corp-strategy-corrective-action-link",
         "parent": "corp-strategy",
         "kind": "link",
-        "order": 53,
+        "order": 55,
         "title": {
           "fa": "اقدام اصلاحی",
           "en": "Corrective action"

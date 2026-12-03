@@ -71,10 +71,19 @@
           "width": 160
         },
         {
-          "key": "progress",
+          "key": "stepWeight",
           "header": {
-            "fa": "پیشرفت (درصد)",
-            "en": "Progress (%)"
+            "fa": "جمع وزن گام‌ها",
+            "en": "Sum of step weights"
+          },
+          "width": 160,
+          "type": "number"
+        },
+        {
+          "key": "costTotal",
+          "header": {
+            "fa": "جمع هزینه‌ها (ریال)",
+            "en": "Total cost (rial)"
           },
           "width": 160,
           "type": "number"

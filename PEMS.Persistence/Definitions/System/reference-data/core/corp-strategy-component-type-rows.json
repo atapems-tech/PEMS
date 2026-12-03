@@ -1,0 +1,48 @@
+{
+  "kind": "reference-data",
+  "key": "corp-strategy-component-type-rows",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "نوع جزء اقدام",
+    "en": "Action component type"
+  },
+  "description": {
+    "fa": "ردیف‌های پیش‌فرض فهرست مقادیر",
+    "en": "Default rows of the value list"
+  },
+  "payload": {
+    "list": "corp-strategy-component-type",
+    "recordType": "corp-strategy-component-type",
+    "owner": "platform",
+    "rows": [
+      {
+        "key": "TEAM",
+        "values": {
+          "code": "TEAM",
+          "title": "Team member",
+          "titleFa": "عضو تیم",
+          "displayOrder": 10
+        }
+      },
+      {
+        "key": "TRAINING",
+        "values": {
+          "code": "TRAINING",
+          "title": "Training",
+          "titleFa": "آموزش",
+          "displayOrder": 20
+        }
+      },
+      {
+        "key": "RISK",
+        "values": {
+          "code": "RISK",
+          "title": "Execution risk",
+          "titleFa": "ریسک اجرا",
+          "displayOrder": 30
+        }
+      }
+    ]
+  }
+}

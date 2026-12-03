@@ -98,6 +98,14 @@
                 "type": "number"
               },
               {
+                "key": "weightedProgress",
+                "label": {
+                  "fa": "وزن × پیشرفت",
+                  "en": "Weight × progress"
+                },
+                "type": "number"
+              },
+              {
                 "key": "isActive",
                 "label": {
                   "fa": "فعال",

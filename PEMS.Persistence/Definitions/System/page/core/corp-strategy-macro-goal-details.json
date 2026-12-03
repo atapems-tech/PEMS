@@ -236,6 +236,46 @@
               }
             ]
           }
+        },
+        {
+          "id": "objective-goal",
+          "component": "def:related-table",
+          "options": {
+            "id": "corp-strategy-macro-goal-objective-goal",
+            "title": {
+              "fa": "پیوند هدف راهبردی و هدف کلان",
+              "en": "Objective and macro goal link"
+            },
+            "url": "/d/corp-strategy-objective-goal-grid?f.macroGoalId={{params.id|url}}",
+            "idField": "id",
+            "columns": [
+              {
+                "key": "objectiveName",
+                "header": {
+                  "fa": "هدف راهبردی",
+                  "en": "Strategic objective"
+                },
+                "width": 160
+              }
+            ]
+          }
+        },
+        {
+          "id": "objective-goal-new",
+          "component": "content-blocks",
+          "options": {
+            "id": "objective-goal-new",
+            "blocks": [
+              {
+                "type": "link",
+                "href": "/f/corp-strategy-objective-goal-create?macroGoalId={{params.id|url}}",
+                "text": {
+                  "fa": "جدید: پیوند هدف راهبردی و هدف کلان",
+                  "en": "New: Objective and macro goal link"
+                }
+              }
+            ]
+          }
         }
       ]
     }

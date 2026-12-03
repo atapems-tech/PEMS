@@ -32,7 +32,8 @@
               "unitOfMeasure": "unitOfMeasure",
               "direction": "direction",
               "baseline": "baseline",
-              "approvedWeight": "approvedWeight"
+              "approvedWeight": "approvedWeight",
+              "swotImportance": "swotImportance"
             },
             "required": [
               "code",

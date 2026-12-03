@@ -1,0 +1,77 @@
+{
+  "kind": "record-type",
+  "key": "corp-strategy-action-cost",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "هزینه‌ی اقدام",
+    "en": "Action cost line"
+  },
+  "description": {
+    "fa": "جدول هزینه‌ی اقدام",
+    "en": "Table of action cost line records"
+  },
+  "payload": {
+    "titleField": "actionId",
+    "fields": [
+      {
+        "name": "actionId",
+        "type": "lookup",
+        "title": {
+          "fa": "اقدام",
+          "en": "Action"
+        },
+        "target": "corp-strategy-action",
+        "required": true
+      },
+      {
+        "name": "costType",
+        "type": "lookup",
+        "title": {
+          "fa": "نوع هزینه",
+          "en": "Cost type"
+        },
+        "target": "corp-strategy-cost-type",
+        "required": true
+      },
+      {
+        "name": "amount",
+        "type": "decimal",
+        "title": {
+          "fa": "مبلغ (ریال)",
+          "en": "Amount (rial)"
+        },
+        "precision": 18,
+        "scale": 2,
+        "min": 0,
+        "required": true
+      },
+      {
+        "name": "note",
+        "type": "text",
+        "title": {
+          "fa": "توضیح (انگلیسی)",
+          "en": "Note (English)"
+        },
+        "multiline": true,
+        "maxLength": 2000
+      },
+      {
+        "name": "noteFa",
+        "type": "text",
+        "title": {
+          "fa": "توضیح (فارسی)",
+          "en": "Note (Persian)"
+        },
+        "multiline": true,
+        "maxLength": 2000
+      }
+    ],
+    "permissions": {
+      "read": "CorpStrategy.View",
+      "create": "CorpStrategy.UnitEdit",
+      "edit": "CorpStrategy.UnitEdit",
+      "delete": "CorpStrategy.Edit"
+    }
+  }
+}

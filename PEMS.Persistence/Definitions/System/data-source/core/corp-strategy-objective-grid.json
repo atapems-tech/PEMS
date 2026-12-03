@@ -28,6 +28,8 @@
         "direction",
         "baseline",
         "approvedWeight",
+        "swotImportance",
+        "unitImportance",
         "status",
         "isActive"
       ],

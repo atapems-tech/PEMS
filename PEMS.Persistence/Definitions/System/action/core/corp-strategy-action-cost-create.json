@@ -1,0 +1,46 @@
+{
+  "kind": "action",
+  "key": "corp-strategy-action-cost-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ثبت هزینه‌ی اقدام",
+    "en": "Add action cost line"
+  },
+  "description": {
+    "fa": "ذخیره‌ی هزینه‌ی اقدام جدید",
+    "en": "Saves a new action cost line"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "action.steps",
+    "parameters": {
+      "steps": [
+        {
+          "handler": "record.create",
+          "as": "rec",
+          "parameters": {
+            "recordType": "corp-strategy-action-cost",
+            "map": {
+              "actionId": "actionId",
+              "costType": "costType",
+              "amount": "amount",
+              "note": "note",
+              "noteFa": "noteFa"
+            },
+            "required": [
+              "actionId",
+              "costType",
+              "amount"
+            ]
+          }
+        }
+      ]
+    },
+    "success": {
+      "fa": "هزینه‌ی اقدام ثبت شد.",
+      "en": "Action cost line saved."
+    },
+    "redirect": "/p/corp-strategy-action-cost"
+  }
+}

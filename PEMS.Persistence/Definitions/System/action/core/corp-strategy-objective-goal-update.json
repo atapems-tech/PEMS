@@ -1,0 +1,34 @@
+{
+  "kind": "action",
+  "key": "corp-strategy-objective-goal-update",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ویرایش: پیوند هدف راهبردی و هدف کلان",
+    "en": "Edit: Objective and macro goal link"
+  },
+  "description": {
+    "fa": "یک ردیف را ویرایش می‌کند (شناسه‌ی ارسالی آن را مشخص می‌کند).",
+    "en": "Updates a row (the posted id names it)."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.update",
+    "parameters": {
+      "recordType": "corp-strategy-objective-goal",
+      "map": {
+        "objectiveId": "objectiveId",
+        "macroGoalId": "macroGoalId"
+      },
+      "required": [
+        "objectiveId",
+        "macroGoalId"
+      ]
+    },
+    "success": {
+      "fa": "ذخیره شد.",
+      "en": "Saved."
+    },
+    "redirect": "/p/corp-strategy-objective-goal"
+  }
+}

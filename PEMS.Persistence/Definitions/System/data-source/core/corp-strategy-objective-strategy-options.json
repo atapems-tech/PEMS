@@ -1,0 +1,22 @@
+{
+  "kind": "data-source",
+  "key": "corp-strategy-objective-strategy-options",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "گزینه‌های پیوند هدف راهبردی و استراتژی کلان",
+    "en": "Objective and macro strategy link options"
+  },
+  "description": {
+    "fa": "گزینه‌های انتخاب پیوند هدف راهبردی و استراتژی کلان",
+    "en": "Choices of objective and macro strategy link"
+  },
+  "payload": {
+    "kind": "provider",
+    "provider": "record-options",
+    "parameters": {
+      "recordType": "corp-strategy-objective-strategy",
+      "label": "objectiveId"
+    }
+  }
+}

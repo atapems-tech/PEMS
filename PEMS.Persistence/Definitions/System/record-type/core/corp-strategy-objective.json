@@ -122,6 +122,36 @@
         "max": 100
       },
       {
+        "name": "swotImportance",
+        "type": "decimal",
+        "title": {
+          "fa": "اهمیت SWOT (جمع وزن عوامل پوشش‌داده‌شده)",
+          "en": "SWOT importance (sum of the weights of the factors addressed)"
+        },
+        "precision": 9,
+        "scale": 4,
+        "min": 0
+      },
+      {
+        "name": "unitImportance",
+        "type": "decimal",
+        "title": {
+          "fa": "میانگین اهمیت از دید واحدها",
+          "en": "Mean importance by the units"
+        },
+        "precision": 6,
+        "scale": 2,
+        "rollup": {
+          "recordType": "corp-strategy-unit-importance",
+          "parent": "objectiveId",
+          "measure": "avg",
+          "field": "score",
+          "where": {
+            "isActive": true
+          }
+        }
+      },
+      {
         "name": "status",
         "type": "status",
         "title": {

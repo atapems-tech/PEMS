@@ -1,0 +1,109 @@
+{
+  "kind": "page",
+  "key": "corp-strategy-action-cost-details",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "جزئیات هزینه‌ی اقدام",
+    "en": "Action cost line: details"
+  },
+  "description": {
+    "fa": "رکورد با جدول‌های زیرمجموعه.",
+    "en": "Record with its child tables."
+  },
+  "payload": {
+    "layout": "detail-page",
+    "route": "corp-strategy-action-cost-details",
+    "regions": {
+      "content": [
+        {
+          "id": "record",
+          "component": "record-view",
+          "options": {
+            "id": "corp-strategy-action-cost-record",
+            "fields": [
+              {
+                "key": "actionName",
+                "label": {
+                  "fa": "اقدام",
+                  "en": "Action"
+                }
+              },
+              {
+                "key": "costTypeName",
+                "label": {
+                  "fa": "نوع هزینه",
+                  "en": "Cost type"
+                }
+              },
+              {
+                "key": "amount",
+                "label": {
+                  "fa": "مبلغ (ریال)",
+                  "en": "Amount (rial)"
+                },
+                "type": "number"
+              },
+              {
+                "key": "note",
+                "label": {
+                  "fa": "توضیح (انگلیسی)",
+                  "en": "Note (English)"
+                },
+                "wide": true
+              },
+              {
+                "key": "noteFa",
+                "label": {
+                  "fa": "توضیح (فارسی)",
+                  "en": "Note (Persian)"
+                },
+                "wide": true
+              },
+              {
+                "key": "isActive",
+                "label": {
+                  "fa": "فعال",
+                  "en": "Active"
+                },
+                "type": "bool"
+              }
+            ]
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/corp-strategy-action-cost-grid",
+              "idField": "id",
+              "id": "{{params.id}}"
+            }
+          }
+        },
+        {
+          "id": "actions",
+          "component": "content-blocks",
+          "options": {
+            "id": "actions",
+            "blocks": [
+              {
+                "type": "link",
+                "href": "/f/corp-strategy-action-cost-edit/{{params.id}}",
+                "text": {
+                  "fa": "ویرایش",
+                  "en": "Edit"
+                }
+              },
+              {
+                "type": "link",
+                "href": "/p/corp-strategy-action-cost",
+                "text": {
+                  "fa": "بازگشت به فهرست",
+                  "en": "Back to the list"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "kind": "reference-data",
+  "key": "corp-strategy-cost-type-rows",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "نوع هزینه‌ی اقدام",
+    "en": "Action cost type"
+  },
+  "description": {
+    "fa": "ردیف‌های پیش‌فرض فهرست مقادیر",
+    "en": "Default rows of the value list"
+  },
+  "payload": {
+    "list": "corp-strategy-cost-type",
+    "recordType": "corp-strategy-cost-type",
+    "owner": "platform",
+    "rows": [
+      {
+        "key": "EXECUTION",
+        "values": {
+          "code": "EXECUTION",
+          "title": "Execution",
+          "titleFa": "هزینه‌ی اجرا",
+          "displayOrder": 10
+        }
+      },
+      {
+        "key": "TRAINING",
+        "values": {
+          "code": "TRAINING",
+          "title": "Training",
+          "titleFa": "هزینه‌ی آموزش",
+          "displayOrder": 20
+        }
+      },
+      {
+        "key": "CONTINGENCY",
+        "values": {
+          "code": "CONTINGENCY",
+          "title": "Contingency",
+          "titleFa": "هزینه‌ی پیش‌بینی‌نشده",
+          "displayOrder": 30
+        }
+      }
+    ]
+  }
+}

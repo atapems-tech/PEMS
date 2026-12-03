@@ -77,6 +77,28 @@
         "required": true,
         "min": 7,
         "max": 21
+      },
+      {
+        "name": "achievedThreshold",
+        "label": {
+          "fa": "آستانه‌ی تحقق (درصد)",
+          "en": "Achieved from (%)"
+        },
+        "kind": "number",
+        "required": true,
+        "min": 0,
+        "max": 120
+      },
+      {
+        "name": "nearThreshold",
+        "label": {
+          "fa": "آستانه‌ی نزدیک به هدف؛ کمتر از آن اقدام اصلاحی (درصد)",
+          "en": "Near target from (%); under it a corrective action"
+        },
+        "kind": "number",
+        "required": true,
+        "min": 0,
+        "max": 120
       }
     ]
   }

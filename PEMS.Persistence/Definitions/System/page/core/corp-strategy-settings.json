@@ -65,6 +65,24 @@
           "type": "number"
         },
         {
+          "key": "achievedThreshold",
+          "header": {
+            "fa": "آستانه‌ی تحقق (درصد)",
+            "en": "Achieved from (%)"
+          },
+          "width": 160,
+          "type": "number"
+        },
+        {
+          "key": "nearThreshold",
+          "header": {
+            "fa": "آستانه‌ی نزدیک به هدف؛ کمتر از آن اقدام اصلاحی (درصد)",
+            "en": "Near target from (%); under it a corrective action"
+          },
+          "width": 160,
+          "type": "number"
+        },
+        {
           "key": "isActive",
           "header": {
             "fa": "فعال",

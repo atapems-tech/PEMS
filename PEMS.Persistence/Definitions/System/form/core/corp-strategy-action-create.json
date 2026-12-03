@@ -149,8 +149,8 @@
       {
         "name": "progress",
         "label": {
-          "fa": "پیشرفت (درصد)",
-          "en": "Progress (%)"
+          "fa": "پیشرفت ثبت‌شده (درصد، برای اقدام بی‌گام)",
+          "en": "Entered progress (%, for an action without steps)"
         },
         "kind": "number",
         "min": 0,

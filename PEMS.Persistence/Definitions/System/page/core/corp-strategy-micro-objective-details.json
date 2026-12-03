@@ -206,10 +206,19 @@
                 "width": 160
               },
               {
-                "key": "progress",
+                "key": "stepWeight",
                 "header": {
-                  "fa": "پیشرفت (درصد)",
-                  "en": "Progress (%)"
+                  "fa": "جمع وزن گام‌ها",
+                  "en": "Sum of step weights"
+                },
+                "width": 160,
+                "type": "number"
+              },
+              {
+                "key": "costTotal",
+                "header": {
+                  "fa": "جمع هزینه‌ها (ریال)",
+                  "en": "Total cost (rial)"
                 },
                 "width": 160,
                 "type": "number"
@@ -281,24 +290,6 @@
                 "type": "number"
               },
               {
-                "key": "actual",
-                "header": {
-                  "fa": "مقدار واقعی",
-                  "en": "Actual"
-                },
-                "width": 160,
-                "type": "number"
-              },
-              {
-                "key": "target",
-                "header": {
-                  "fa": "هدف دوره",
-                  "en": "Target of the period"
-                },
-                "width": 160,
-                "type": "number"
-              },
-              {
                 "key": "achievement",
                 "header": {
                   "fa": "درصد تحقق",
@@ -306,6 +297,23 @@
                 },
                 "width": 160,
                 "type": "number"
+              },
+              {
+                "key": "weightedScore",
+                "header": {
+                  "fa": "امتیاز وزنی (تحقق × وزن)",
+                  "en": "Weighted score (achievement × weight)"
+                },
+                "width": 160,
+                "type": "number"
+              },
+              {
+                "key": "result",
+                "header": {
+                  "fa": "نتیجه (انگلیسی)",
+                  "en": "Result (English)"
+                },
+                "width": 160
               }
             ]
           }

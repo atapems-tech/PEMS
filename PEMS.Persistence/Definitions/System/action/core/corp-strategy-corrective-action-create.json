@@ -26,6 +26,7 @@
               "level": "level",
               "objectiveId": "objectiveId",
               "microObjectiveId": "microObjectiveId",
+              "measurementId": "measurementId",
               "unitCode": "unitCode",
               "unitId": "unitId",
               "periodYear": "periodYear",
