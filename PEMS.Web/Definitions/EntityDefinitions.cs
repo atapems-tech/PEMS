@@ -45,8 +45,13 @@ public sealed class EntityBuilder<T> where T : class
     /// SCRUM-1154: the rows belong to a user. A user reads and writes only the rows whose <paramref name="property"/> holds the user's id (ApplicationUser.Id), unless the user holds
     /// <paramref name="bypassPermission"/>; a new row gets the user's id. <paramref name="sharedWhenEmpty"/>: a row without an owner (null) is shared, everyone reads it, and only the bypass writes it.
     /// </summary>
-    public EntityBuilder<T> Owner(string property, string? bypassPermission = null, bool sharedWhenEmpty = false) { Scope = new EntityOwnerScope(property, bypassPermission, sharedWhenEmpty); return this; }
-    /// <summary>SCRUM-1154: any other row scope (a membership scope, for example); one scope per entity.</summary>
+    public EntityBuilder<T> Owner(string property, string? bypassPermission = null, bool sharedWhenEmpty = false)
+        => Rows(s => { s.Owner(property, stamp: true, sharedWhenEmpty: sharedWhenEmpty); if (bypassPermission is not null) s.Bypass(bypassPermission); });
+    /// <summary>
+    /// SCRUM-1154: a row scope of several rules, ORed: <c>e.Rows(s =&gt; s.Owner("AssignedToEmployeeId", EntityUserKey.EmployeeId).Owner("AssignedByApplicationUserId", stamp: true)
+    /// .Bypass("Tasks.ViewAll", "Tasks.Admin"))</c>. One scope per entity.
+    /// </summary>
+    public EntityBuilder<T> Rows(Action<EntityRowScopeBuilder> configure) { var s = new EntityRowScopeBuilder(); configure(s); Scope = s.Build(); return this; }
     public EntityBuilder<T> Rows(EntityRowScope scope) { Scope = scope; return this; }
 }
 
@@ -89,52 +94,90 @@ internal static class EntityAccess
 }
 
 // SCRUM-1154 (Robust DEC B4, OWASP ASVS V4: access control on the server on every path): the rows of a registered entity a user may see, in the shape of RecordRowAccess (SCRUM-1005) for the
-// entity layer. A registration may name ONE row scope; the engine applies it at one query root (EntityRows.Of) that the grid, its counts and lookups, the options, the record loader, the aggregate
+// entity layer. A registration may name ONE row scope (rules ORed, bypass permissions); the engine applies it at one query root (EntityRows.Of) that the grid, its counts and lookups, the options, the record loader, the aggregate
 // and the writes by id all read from, so no data source or action can go around it. A row the user may not see is "not found", never "forbidden". Without a scope nothing changes.
 
-/// <summary>
-/// The rows of an entity a user may see: those whose <see cref="Property"/> holds one of the user's values (<see cref="ValuesAsync"/>), unless the user holds <see cref="BypassPermission"/>.
-/// A new scope (a discipline membership, for example) is one more subclass with its own values; the engine does the rest.
-/// </summary>
-public abstract record EntityRowScope(string Property, string? BypassPermission)
+/// <summary>SCRUM-1154: which id of the signed-in user a rule compares: the ApplicationUser id or the Employee id linked to the user.</summary>
+public enum EntityUserKey { UserId, EmployeeId }
+
+/// <summary>SCRUM-1154: the signed-in user as the row rules see it; both ids null for no user or an unknown one.</summary>
+public sealed record EntityUser(int? UserId, int? EmployeeId)
 {
-    /// <summary>The values of <see cref="Property"/> the user's rows hold; empty = the user sees no row (fail closed, also for an unknown user).</summary>
-    public abstract Task<IReadOnlyCollection<object>> ValuesAsync(PEMSDbContext db, string? userName, CancellationToken ct);
+    public static readonly EntityUser None = new(null, null);
 
-    /// <summary>The value a new row gets for <see cref="Property"/>; null = the scope sets none (the form does). A scope that stamps refuses a create without a value.</summary>
-    public virtual Task<object?> StampAsync(PEMSDbContext db, string? userName, CancellationToken ct) => Task.FromResult<object?>(null);
+    public int? Of(EntityUserKey key) => key == EntityUserKey.EmployeeId ? EmployeeId : UserId;
 
-    /// <summary>Whether a row without a value (null) is shared: everyone reads it, only the bypass writes it.</summary>
-    public virtual bool SharedWhenEmpty => false;
-
-    /// <summary>Why the scope does not fit the entity type, or null when it does (checked when the catalog is built).</summary>
-    public virtual string? Check(Type type)
+    public static async Task<EntityUser> OfAsync(PEMSDbContext db, string? userName, CancellationToken ct)
     {
-        var pi = type.GetProperty(Property);
-        return pi is null ? $"no property '{Property}' for the row scope." : SharedWhenEmpty && Nullable.GetUnderlyingType(pi.PropertyType) is null && pi.PropertyType.IsValueType ? $"'{Property}' cannot be empty, so no row is shared." : null;
+        if (string.IsNullOrWhiteSpace(userName)) return None;
+        var user = await db.Users.AsNoTracking().Where(u => u.UserName == userName).Select(u => new { u.Id, u.EmployeeId }).FirstOrDefaultAsync(ct);
+        return user is null ? None : new EntityUser(user.Id, user.EmployeeId);
     }
 }
 
-/// <summary>SCRUM-1154: the rows of one user: <see cref="EntityRowScope.Property"/> is an ApplicationUser id, the current user's id is stamped on a new row.</summary>
-public sealed record EntityOwnerScope(string Property, string? BypassPermission, bool Shared = false) : EntityRowScope(Property, BypassPermission)
+/// <summary>SCRUM-1154: what a rule knows when it builds its condition: the database, the user, and whether the rows are for a write (a shared row is read only).</summary>
+public sealed record EntityRowContext(PEMSDbContext Db, EntityUser User, bool ForWrite);
+
+/// <summary>
+/// SCRUM-1154: one rule of a row scope: the rows it lets the user see. The rules of a scope are ORed. A new kind of rule (a membership through a related table, the user's department or
+/// disciplines) is one more subclass; the engine applies it at the same query root.
+/// </summary>
+public abstract record EntityRowRule
 {
-    public override bool SharedWhenEmpty => Shared;
+    /// <summary>The condition over <paramref name="x"/>, or null when the rule lets this user see no row (fail closed).</summary>
+    public abstract Task<Expression?> ConditionAsync(ParameterExpression x, EntityRowContext context, CancellationToken ct);
 
-    public override async Task<IReadOnlyCollection<object>> ValuesAsync(PEMSDbContext db, string? userName, CancellationToken ct)
-        => await UserIdAsync(db, userName, ct) is int id ? new object[] { id } : Array.Empty<object>();
+    /// <summary>Why the rule does not fit the entity type, or null when it does (checked when the catalog is built).</summary>
+    public virtual string? Check(Type type) => null;
+}
 
-    public override async Task<object?> StampAsync(PEMSDbContext db, string? userName, CancellationToken ct) => await UserIdAsync(db, userName, ct);
+/// <summary>
+/// SCRUM-1154: the rows whose <paramref name="Property"/> holds the user's id (<paramref name="Key"/>: the user id or the employee id). <paramref name="Stamp"/>: a new row gets that id, and only
+/// the bypass changes it. <paramref name="SharedWhenEmpty"/>: a row without a value is read by everyone and written only with the bypass.
+/// </summary>
+public sealed record EntityOwnerRule(string Property, EntityUserKey Key = EntityUserKey.UserId, bool Stamp = false, bool SharedWhenEmpty = false) : EntityRowRule
+{
+    public override Task<Expression?> ConditionAsync(ParameterExpression x, EntityRowContext context, CancellationToken ct)
+    {
+        var pi = x.Type.GetProperty(Property)!;
+        Expression member = Expression.Property(x, pi);
+        Expression? own = context.User.Of(Key) is int id ? Expression.Equal(member, Expression.Constant(id, pi.PropertyType)) : null;
+        Expression? shared = SharedWhenEmpty && !context.ForWrite ? Expression.Equal(member, Expression.Constant(null, pi.PropertyType)) : null;
+        return Task.FromResult<Expression?>(own is null ? shared : shared is null ? own : Expression.OrElse(own, shared));
+    }
 
     public override string? Check(Type type)
     {
         var pi = type.GetProperty(Property);
-        if (pi is not null && (Nullable.GetUnderlyingType(pi.PropertyType) ?? pi.PropertyType) != typeof(int)) return $"the owner '{Property}' is not a user id (int).";
-        return base.Check(type);
+        if (pi is null) return $"no property '{Property}' for the row scope.";
+        if ((Nullable.GetUnderlyingType(pi.PropertyType) ?? pi.PropertyType) != typeof(int)) return $"'{Property}' is not a user or employee id (int).";
+        return SharedWhenEmpty && Nullable.GetUnderlyingType(pi.PropertyType) is null ? $"'{Property}' cannot be empty, so no row is shared." : null;
     }
+}
 
-    /// <summary>The ApplicationUser id of the signed-in user name; null for no user or an unknown one.</summary>
-    public static async Task<int?> UserIdAsync(PEMSDbContext db, string? userName, CancellationToken ct)
-        => string.IsNullOrWhiteSpace(userName) ? null : await db.Users.AsNoTracking().Where(u => u.UserName == userName).Select(u => (int?)u.Id).FirstOrDefaultAsync(ct);
+/// <summary>
+/// SCRUM-1154: the rows of a registered entity a user may see and write: those that one of the <paramref name="Rules"/> lets through (ORed), or every row for a user who holds one of the
+/// <paramref name="Bypass"/> permissions.
+/// </summary>
+public sealed record EntityRowScope(IReadOnlyList<EntityRowRule> Rules, IReadOnlyList<string> Bypass)
+{
+    /// <summary>The owner rules that stamp a new row.</summary>
+    public IEnumerable<EntityOwnerRule> Stamped => Rules.OfType<EntityOwnerRule>().Where(r => r.Stamp);
+
+    public string? Check(Type type) => Rules.Count == 0 ? "a row scope needs at least one rule." : Rules.Select(r => r.Check(type)).FirstOrDefault(m => m is not null);
+}
+
+/// <summary>SCRUM-1154: builds a row scope: rules (ORed) and the bypass permissions.</summary>
+public sealed class EntityRowScopeBuilder
+{
+    private readonly List<EntityRowRule> _rules = [];
+    private readonly List<string> _bypass = [];
+
+    public EntityRowScopeBuilder Owner(string property, EntityUserKey key = EntityUserKey.UserId, bool stamp = false, bool sharedWhenEmpty = false) => Rule(new EntityOwnerRule(property, key, stamp, sharedWhenEmpty));
+    public EntityRowScopeBuilder Rule(EntityRowRule rule) { _rules.Add(rule); return this; }
+    /// <summary>Permissions ("Module.Action") that each let the user see and write every row.</summary>
+    public EntityRowScopeBuilder Bypass(params string[] permissions) { _bypass.AddRange(permissions.Where(p => !string.IsNullOrWhiteSpace(p))); return this; }
+    public EntityRowScope Build() => new(_rules.ToList(), _bypass.ToList());
 }
 
 /// <summary>SCRUM-1154: the one query root of the entity layer: every read and every write by id starts from <see cref="Of{T}"/> with the condition of <see cref="VisibleAsync"/>.</summary>
@@ -147,35 +190,41 @@ public static class EntityRows
         return visible is null ? rows : rows.Where((Expression<Func<T, bool>>)visible);
     }
 
+    /// <summary>Whether the user holds one of the bypass permissions of the scope.</summary>
+    public static async Task<bool> BypassesAsync(IServiceProvider services, EntityRowScope scope, IReadOnlyCollection<string> roles, CancellationToken ct)
+    {
+        var access = services.GetRequiredService<IDefinitionAccess>();
+        foreach (var permission in scope.Bypass)
+            if (await access.CanOpenAsync(permission, roles, ct)) return true;
+        return false;
+    }
+
     /// <summary>
-    /// The condition of the rows of <paramref name="entity"/> the user may see (<paramref name="forWrite"/>: may write), or null when there is no row scope or the user holds its bypass permission.
+    /// The condition of the rows of <paramref name="entity"/> the user may see (<paramref name="forWrite"/>: may write): the rules ORed, no row when none lets one through; null when there is no
+    /// row scope or the user holds a bypass permission.
     /// </summary>
     public static async Task<LambdaExpression?> VisibleAsync(IServiceProvider services, PEMSDbContext db, EntityRegistration entity, IReadOnlyCollection<string> roles, string? userName, CancellationToken ct, bool forWrite = false)
     {
-        if (entity.RowScope is not { } scope) return null;
-        if (scope.BypassPermission is not null && await services.GetRequiredService<IDefinitionAccess>().CanOpenAsync(scope.BypassPermission, roles, ct)) return null;
-        return Condition(entity.ClrType, scope.Property, await scope.ValuesAsync(db, userName, ct), scope.SharedWhenEmpty && !forWrite);
+        if (entity.RowScope is not { } scope || await BypassesAsync(services, scope, roles, ct)) return null;
+        var context = new EntityRowContext(db, await EntityUser.OfAsync(db, userName, ct), forWrite);
+        var x = Expression.Parameter(entity.ClrType, "x");
+        Expression? body = null;
+        foreach (var rule in scope.Rules)
+            if (await rule.ConditionAsync(x, context, ct) is { } condition) body = body is null ? condition : Expression.OrElse(body, condition);
+        return Expression.Lambda(typeof(Func<,>).MakeGenericType(entity.ClrType, typeof(bool)), body ?? Expression.Constant(false), x);
     }
 
-    /// <summary><c>x =&gt; values.Contains(x.Property)</c> (or <c>|| x.Property == null</c> with <paramref name="orEmpty"/>); no value = no row.</summary>
-    public static LambdaExpression Condition(Type type, string property, IReadOnlyCollection<object> values, bool orEmpty = false)
+    /// <summary>For a rule: <c>values.Contains(x.Property)</c> over a list of the user's values (a membership); null for no value (no row).</summary>
+    public static Expression? In(ParameterExpression x, string property, IReadOnlyCollection<object> values)
     {
-        var x = Expression.Parameter(type, "x");
-        var pi = type.GetProperty(property)!;
+        if (values.Count == 0) return null;
+        var pi = x.Type.GetProperty(property)!;
         var valueType = Nullable.GetUnderlyingType(pi.PropertyType) ?? pi.PropertyType;
-        var nullable = !valueType.IsValueType || pi.PropertyType != valueType;
+        var list = (System.Collections.IList)Activator.CreateInstance(typeof(List<>).MakeGenericType(valueType))!;
+        foreach (var v in values) list.Add(System.Convert.ChangeType(v, valueType, CultureInfo.InvariantCulture));
         Expression member = Expression.Property(x, pi);
-        Expression body = Expression.Constant(false);
-        if (values.Count > 0)
-        {
-            var list = (System.Collections.IList)Activator.CreateInstance(typeof(List<>).MakeGenericType(valueType))!;
-            foreach (var v in values) list.Add(System.Convert.ChangeType(v, valueType, CultureInfo.InvariantCulture));
-            var read = pi.PropertyType != valueType ? Expression.Property(member, "Value") : member;
-            body = Expression.Call(typeof(Enumerable), nameof(Enumerable.Contains), [valueType], Expression.Constant(list), read);
-            if (pi.PropertyType != valueType) body = Expression.AndAlso(Expression.Property(member, "HasValue"), body);
-        }
-        if (orEmpty && nullable) body = Expression.OrElse(Expression.Equal(member, Expression.Constant(null, pi.PropertyType)), body);
-        return Expression.Lambda(typeof(Func<,>).MakeGenericType(type, typeof(bool)), body, x);
+        Expression body = Expression.Call(typeof(Enumerable), nameof(Enumerable.Contains), [valueType], Expression.Constant(list), pi.PropertyType != valueType ? Expression.Property(member, "Value") : member);
+        return pi.PropertyType != valueType ? Expression.AndAlso(Expression.Property(member, "HasValue"), body) : body;
     }
 }
 
@@ -751,28 +800,32 @@ public abstract class EntityWriteAction(IServiceScopeFactory scopes, EntityCatal
         return EntityJson.Convert(type, id) is EntityJson.NotConvertible or null ? null : await EntityRows.Of<T>(db, visible, tracked: true).FirstOrDefaultAsync(EntityJson.KeyEquals<T>(keyProperty, id), ct);
     }
 
-    /// <summary>SCRUM-1154: whether the user holds the bypass permission of the entity's row scope (false without a scope or a bypass).</summary>
+    /// <summary>SCRUM-1154: whether the user holds a bypass permission of the entity's row scope (false without a scope).</summary>
     protected async Task<bool> BypassesAsync(EntityRegistration entity, ActionInvocation invocation, CancellationToken ct)
     {
-        if (entity.RowScope?.BypassPermission is not { } bypass) return false;
+        if (entity.RowScope is not { } rowScope) return false;
         using var scope = ActionScope.Open(scopes);
-        return await scope.ServiceProvider.GetRequiredService<IDefinitionAccess>().CanOpenAsync(bypass, invocation.Roles, ct);
+        return await EntityRows.BypassesAsync(scope.ServiceProvider, rowScope, invocation.Roles, ct);
     }
 
     private static bool Empty(object? value) => value is null or 0 or "";
 
     /// <summary>
-    /// SCRUM-1154: the owner of a new row. A user without the bypass permission always gets the user's own id; the bypass keeps the value the form or the defaults gave (none: a shared row when the
-    /// scope shares empty rows, else the user's id). Null = it may be written, else the refusal (no user id: nothing is written).
+    /// SCRUM-1154: the owners of a new row (the stamped owner rules). A user without the bypass permission always gets the user's own id; the bypass keeps the value the form or the defaults gave
+    /// (none: a shared row when the rule shares empty rows, else the user's id). Null = it may be written, else the refusal (no id for the user: nothing is written).
     /// </summary>
     protected async Task<ActionOutcome?> StampAsync(PEMSDbContext db, EntityRegistration entity, object row, ActionInvocation invocation, CancellationToken ct)
     {
-        if (entity.RowScope is not { } scope) return null;
-        var pi = entity.ClrType.GetProperty(scope.Property)!;
-        if (await BypassesAsync(entity, invocation, ct) && (!Empty(pi.GetValue(row)) || scope.SharedWhenEmpty)) return null;
-        var value = await scope.StampAsync(db, invocation.UserName, ct);
-        if (value is null) return scope is EntityOwnerScope ? ActionOutcome.Refused(Msg("You may not do this.", "اجازه‌ی انجام این کار را ندارید.")) : null;
-        pi.SetValue(row, System.Convert.ChangeType(value, Nullable.GetUnderlyingType(pi.PropertyType) ?? pi.PropertyType, CultureInfo.InvariantCulture));
+        if (entity.RowScope is not { } scope || !scope.Stamped.Any()) return null;
+        var bypass = await BypassesAsync(entity, invocation, ct);
+        var user = await EntityUser.OfAsync(db, invocation.UserName, ct);
+        foreach (var rule in scope.Stamped)
+        {
+            var pi = entity.ClrType.GetProperty(rule.Property)!;
+            if (bypass && (!Empty(pi.GetValue(row)) || rule.SharedWhenEmpty)) continue;
+            if (user.Of(rule.Key) is not int id) return ActionOutcome.Refused(Msg("You may not do this.", "اجازه‌ی انجام این کار را ندارید."));
+            pi.SetValue(row, id);
+        }
         return null;
     }
 
@@ -827,12 +880,11 @@ public sealed class EntityUpdateAction(IServiceScopeFactory scopes, EntityCatalo
         if (row is null) return NotFound();
         var denied = EntityJson.Denied(p["deny"], entity, row, invocation.Values, invocation.UserName, invocation.Roles);
         if (denied is not null) return ActionOutcome.Refused(denied);
-        var ownerProperty = entity.RowScope is { } rowScope ? entity.ClrType.GetProperty(rowScope.Property) : null;
-        var owner = ownerProperty?.GetValue(row);
+        var owners = entity.RowScope?.Stamped.Select(r => entity.ClrType.GetProperty(r.Property)!).Select(pi => (Property: pi, Value: pi.GetValue(row))).ToList() ?? [];
         var applied = Apply(entity, p, invocation, row);
         if (applied is not null) { db.Entry(row).State = EntityState.Unchanged; return applied; }
-        // SCRUM-1154: the owner stays unless the user holds the bypass permission
-        if (ownerProperty is not null && !Equals(owner, ownerProperty.GetValue(row)) && !await BypassesAsync(entity, invocation, ct)) { db.Entry(row).Reload(); return ActionOutcome.Refused(Msg("You may not do this.", "اجازه‌ی انجام این کار را ندارید.")); }
+        // SCRUM-1154: a stamped owner stays unless the user holds the bypass permission
+        if (owners.Any(o => !Equals(o.Value, o.Property.GetValue(row))) && !await BypassesAsync(entity, invocation, ct)) { db.Entry(row).Reload(); return ActionOutcome.Refused(Msg("You may not do this.", "اجازه‌ی انجام این کار را ندارید.")); }
         var unique = await CheckUniqueAsync(db, entity, p, row, ct);
         if (unique is not null) { db.Entry(row).Reload(); return unique; }
         var validated = await ValidateWithOperationAsync(p, invocation, ct);

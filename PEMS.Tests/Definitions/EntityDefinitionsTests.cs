@@ -218,11 +218,11 @@ public sealed class EntityDefinitionsTests
 
     // ---- row scope (SCRUM-1154): the rows of one user, the bypass permission, one query root for every read and write by id
 
-    /// <summary>The bypass is held by the role "Admin" only: the access of a real user, by role.</summary>
+    /// <summary>The bypass permissions are held by one role each ("Admin", "Manager"): the access of a real user, by role.</summary>
     private sealed class RoleAccess : IDefinitionAccess
     {
         public Task<bool> CanOpenAsync(string? permission, IReadOnlyCollection<string> roles, CancellationToken ct = default)
-            => Task.FromResult(permission != "Correspondence.Admin" || roles.Contains("Admin"));
+            => Task.FromResult(permission switch { "Correspondence.Admin" => roles.Contains("Admin"), "Tasks.ViewAll" => roles.Contains("Manager"), _ => true });
     }
 
     private static readonly EntityCatalog Owned = new EntityCatalog()
@@ -235,7 +235,7 @@ public sealed class EntityDefinitionsTests
         var db = "own-" + Guid.NewGuid();
         var sp = new ServiceCollection().AddScoped(_ => PemsDbContextFactory.CreateInMemory(db)).AddSingleton<IDefinitionAccess>(new RoleAccess()).BuildServiceProvider();
         using var ctx = PemsDbContextFactory.CreateInMemory(db);
-        ctx.Users.AddRange(new ApplicationUser { Id = 1, UserName = "ana", FullName = "Ana" }, new ApplicationUser { Id = 2, UserName = "ben", FullName = "Ben" });
+        ctx.Users.AddRange(new ApplicationUser { Id = 1, UserName = "ana", FullName = "Ana", EmployeeId = 11 }, new ApplicationUser { Id = 2, UserName = "ben", FullName = "Ben", EmployeeId = 12 });
         ctx.LetterContactGroups.AddRange(new LetterContactGroup { LetterContactGroupId = 1, Name = "Ana's", OwnerUserId = 1 }, new LetterContactGroup { LetterContactGroupId = 2, Name = "Ben's", OwnerUserId = 2 },
             new LetterContactGroup { LetterContactGroupId = 3, Name = "Everyone", OwnerUserId = null });
         ctx.LetterReminders.AddRange(new LetterReminder { LetterReminderId = 1, LetterId = 7, OwnerUserId = 1, Note = "a1" }, new LetterReminder { LetterReminderId = 2, LetterId = 7, OwnerUserId = 1, Note = "a2", IsDone = true },
@@ -330,11 +330,40 @@ public sealed class EntityDefinitionsTests
     }
 
     [Fact]
+    public async Task The_rules_of_a_scope_are_ORed_and_an_owner_may_be_matched_by_the_employee_id()
+    {
+        var (scopes, db) = SetupOwned();   // ana: user 1, employee 11; ben: user 2, employee 12
+        using (var ctx = PemsDbContextFactory.CreateInMemory(db))
+        {
+            ctx.TaskItems.AddRange(new TaskItem { TaskItemId = 1, Title = "assigned to ana", AssignedToEmployeeId = 11 }, new TaskItem { TaskItemId = 2, Title = "reported by ana", ReporterEmployeeId = 11 },
+                new TaskItem { TaskItemId = 3, Title = "assigned by ana", AssignedByApplicationUserId = 1 },
+                new TaskItem { TaskItemId = 4, Title = "ben's", AssignedToEmployeeId = 12, ReporterEmployeeId = 12, AssignedByApplicationUserId = 2 }, new TaskItem { TaskItemId = 5, Title = "nobody's" });
+            ctx.SaveChanges();
+        }
+        var catalog = new EntityCatalog().Add<TaskItem>("TaskItemId", e => e.Rows(s => s.Owner("AssignedToEmployeeId", EntityUserKey.EmployeeId).Owner("ReporterEmployeeId", EntityUserKey.EmployeeId)
+            .Owner("AssignedByApplicationUserId", stamp: true).Bypass("Correspondence.Admin", "Tasks.ViewAll")).Readable("Title").Writable("Title", "AssignedToEmployeeId"));
+        async Task<List<string>> Titles(string user, string role) => (await new EntityGridProvider(scopes, catalog).QueryAsync(OwnedGrid("TaskItem", """["Title"]""", user, role), CancellationToken.None)).Items
+            .Cast<Dictionary<string, object?>>().Select(r => (string)r["title"]!).Order().ToList();
+        Assert.Equal(["assigned by ana", "assigned to ana", "reported by ana"], await Titles("ana", "Staff"));
+        Assert.Equal(["ben's"], await Titles("ben", "Staff"));
+        Assert.Equal(5, (await Titles("ben", "Manager")).Count);                   // either bypass permission is enough
+        // the stamped owner is the user id; reassigning the task (an owner rule that does not stamp) is an ordinary write
+        var create = await new EntityCreateAction(scopes, catalog).ExecuteAsync(Act("""{"entity":"TaskItem","map":{"title":"Title"}}""", "ben", ["Staff"], ("title", "new")), CancellationToken.None);
+        Assert.True(create.Ok);
+        var reassign = await new EntityUpdateAction(scopes, catalog).ExecuteAsync(Act("""{"entity":"TaskItem","map":{"to":"AssignedToEmployeeId"}}""", "ana", ["Staff"], ("id", "1"), ("to", "12")), CancellationToken.None);
+        Assert.True(reassign.Ok);
+        using var after = PemsDbContextFactory.CreateInMemory(db);
+        Assert.Equal(2, (await after.TaskItems.SingleAsync(t => t.Title == "new")).AssignedByApplicationUserId);
+        Assert.Equal(12, (await after.TaskItems.SingleAsync(t => t.TaskItemId == 1)).AssignedToEmployeeId);
+    }
+
+    [Fact]
     public void The_catalog_refuses_a_row_scope_that_does_not_fit_the_entity()
     {
         Assert.Throws<InvalidOperationException>(() => new EntityCatalog().Add<LetterReminder>("LetterReminderId", e => e.Owner("Ghost")));
         Assert.Throws<InvalidOperationException>(() => new EntityCatalog().Add<LetterReminder>("LetterReminderId", e => e.Owner("Note")));                          // not a user id
         Assert.Throws<InvalidOperationException>(() => new EntityCatalog().Add<LetterReminder>("LetterReminderId", e => e.Owner("OwnerUserId", sharedWhenEmpty: true)));   // never empty
+        Assert.Throws<InvalidOperationException>(() => new EntityCatalog().Add<LetterReminder>("LetterReminderId", e => e.Rows(s => s.Bypass("Correspondence.Admin"))));            // no rule
         Assert.Null(new EntityCatalog().Add<MaterialUOM>("MaterialUOMId", e => e.Readable("Code")).Get("MaterialUOM")!.RowScope);                                 // no scope: nothing changes
     }
 }
