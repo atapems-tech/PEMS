@@ -98,6 +98,59 @@
           }
         },
         {
+          "id": "state",
+          "component": "record-view",
+          "options": {
+            "id": "warehouse-intake-state",
+            "fields": [
+              {
+                "key": "requestedDate",
+                "label": {
+                  "en": "requested",
+                  "fa": "درخواست در"
+                },
+                "type": "datetime"
+              }
+            ],
+            "notices": [
+              {
+                "text": {
+                  "en": "Waiting for the warehouse",
+                  "fa": "در انتظار انبار"
+                },
+                "when": "isOpen",
+                "tone": "warning",
+                "icon": "bi-hourglass-split"
+              },
+              {
+                "text": {
+                  "en": "All stock lines sourced",
+                  "fa": "همه‌ی ردیف‌های انباری تأمین شده"
+                },
+                "when": "isSourced",
+                "tone": "success",
+                "icon": "bi-check2-circle"
+              },
+              {
+                "text": {
+                  "en": "Not requested",
+                  "fa": "درخواست نشده"
+                },
+                "when": "isNotRequested",
+                "tone": "neutral",
+                "icon": "bi-dash-circle"
+              }
+            ]
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/warehouse-intake-header",
+              "idField": "workOrderId",
+              "id": "{{params.id}}"
+            }
+          }
+        },
+        {
           "id": "hint",
           "component": "content-blocks",
           "options": {
@@ -106,8 +159,8 @@
               {
                 "type": "text",
                 "text": {
-                  "en": "Pick the supplying warehouse yourself; nothing is pre-filled by inference. Each line raises a Draft store requisition and the warehouse task completes when nothing is left.",
-                  "fa": "انبار تأمین‌کننده را خودتان انتخاب کنید؛ چیزی خودکار پر نمی‌شود. هر قلم یک درخواست انبار پیش‌نویس می‌سازد و وقتی چیزی باقی نماند وظیفه‌ی انبار کامل می‌شود."
+                  "en": "Pick the warehouse that supplies the lines. A draft store requisition is raised for that warehouse with each line linked to its work-order line; submit, approve, reserve and issue it as usual. Direct-purchase lines go to procurement, not to the warehouse.",
+                  "fa": "انبار تأمین‌کننده را انتخاب کنید. برای آن انبار یک درخواست انبار پیش‌نویس ساخته می‌شود که هر ردیفش به ردیف دستورکار وصل است؛ ارسال، تأیید، رزرو و تحویل آن مثل همیشه انجام می‌شود. ردیف‌های خرید مستقیم به تدارکات می‌روند، نه انبار."
                 }
               }
             ]
@@ -160,7 +213,12 @@
                   "en": "Supply",
                   "fa": "نوع تأمین"
                 },
-                "width": 130
+                "width": 130,
+                "type": "badge",
+                "tones": {
+                  "Stock": "neutral",
+                  "DirectPurchase": "warning"
+                }
               },
               {
                 "key": "required",
@@ -213,13 +271,49 @@
                       "fa": "تأمین این قلم"
                     },
                     "url": "/f/warehouse-intake-source-line?workOrderId={{params.id}}&workOrderMaterialId={id}&quantity={raw.unsourced}",
-                    "method": "get"
+                    "method": "get",
+                    "showWhen": "row.unsourced > 0"
                   }
                 ]
               }
             ],
             "pageSize": 25,
             "height": 480
+          }
+        },
+        {
+          "id": "after-lines",
+          "component": "record-view",
+          "options": {
+            "id": "warehouse-intake-after",
+            "fields": [],
+            "notices": [
+              {
+                "text": {
+                  "en": "You need the Store Requisition Create permission to source lines.",
+                  "fa": "برای تأمین ردیف‌ها مجوز «ایجاد درخواست انبار» لازم است."
+                },
+                "when": "noPermission",
+                "tone": "neutral",
+                "icon": "bi-lock"
+              },
+              {
+                "text": {
+                  "en": "Every stock line is sourced.",
+                  "fa": "همه‌ی ردیف‌های انباری تأمین شده‌اند."
+                },
+                "when": "nothingLeft",
+                "tone": "success",
+                "icon": "bi-check2-all"
+              }
+            ]
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/warehouse-intake-header",
+              "idField": "workOrderId",
+              "id": "{{params.id}}"
+            }
           }
         }
       ]

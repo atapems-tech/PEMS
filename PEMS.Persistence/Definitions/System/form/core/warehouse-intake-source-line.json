@@ -18,8 +18,8 @@
       "fa": "تأمین یک قلم"
     },
     "submitLabel": {
-      "en": "Source",
-      "fa": "تأمین"
+      "en": "Raise store requisition",
+      "fa": "ساخت درخواست انبار"
     },
     "actionKey": "warehouse-intake-source-line",
     "columns": 1,
@@ -68,7 +68,11 @@
             "fa": "این فیلد الزامی است."
           }
         },
-        "optionsFrom": "warehouse-intake-warehouses"
+        "optionsFrom": "warehouse-intake-warehouses",
+        "placeholder": {
+          "en": "Pick a warehouse",
+          "fa": "انبار را انتخاب کنید"
+        }
       },
       {
         "name": "quantity",
@@ -83,8 +87,13 @@
             "en": "This field is required.",
             "fa": "این فیلد الزامی است."
           }
+        },
+        "helpText": {
+          "en": "Lines left at 0 are not included. You can source the rest later from another warehouse.",
+          "fa": "ردیف‌هایی که مقدارشان ۰ است وارد نمی‌شوند. باقی‌مانده را می‌توانید بعداً از انبار دیگری تأمین کنید."
         }
       }
-    ]
+    ],
+    "openIn": "dialog"
   }
 }
