@@ -3,6 +3,12 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-03 - SCRUM-1035: the layered diagram passes the literal-text gate (hamid)
+
+### Fixed
+
+- `PemsLayeredDiagram` keeps its C# in `@code` helpers (`Title`, `Targets`, `ToneOf`, `FirstLineY`, `Shape`), so the ADR-0008 literal-text gate passes; the drawn diagram does not change.
+
 ## 2026-12-03 - SCRUM-1025: two tests follow the `variant` rename (hamid)
 
 ### Fixed

@@ -7,22 +7,20 @@
 }
 else
 {
-    var d = Shown;
-    var title = Options.Title is { } t ? Locale.Text(t) : Locale.Text(Options.Texts.Summary);
     <figure class="@Join("pems-ld", Options.Css, Options.PageClass)" id="@Options.Id" @attributes="Options.Attributes">
-        <svg class="pems-ld__svg" viewBox="0 0 @LayeredDiagramLayout.N(LayeredDiagramLayout.Width) @LayeredDiagramLayout.N(d.Height)" role="img" aria-labelledby="@(Options.Id)-title" direction="@(Locale.IsRightToLeft ? "rtl" : "ltr")" preserveAspectRatio="xMidYMin meet">
-            <title id="@(Options.Id)-title">@title</title>
+        <svg class="pems-ld__svg" viewBox="0 0 @LayeredDiagramLayout.N(LayeredDiagramLayout.Width) @LayeredDiagramLayout.N(Shown.Height)" role="img" aria-labelledby="@(Options.Id)-title" direction="@(Locale.IsRightToLeft ? "rtl" : "ltr")" preserveAspectRatio="xMidYMin meet">
+            <title id="@(Options.Id)-title">@Title</title>
             <defs>
                 <marker id="@(Options.Id)-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" class="pems-ld__head" /></marker>
             </defs>
-            @foreach (var (layer, i) in d.Layers.Select((l, i) => (l, i)))
+            @foreach (var (layer, i) in Shown.Layers.Select((l, i) => (l, i)))
             {
                 <g class="@(i % 2 == 0 ? "pems-ld__layer" : "pems-ld__layer pems-ld__layer--alt")">
                     <rect x="0" y="@LayeredDiagramLayout.N(layer.Top)" width="@LayeredDiagramLayout.N(LayeredDiagramLayout.Width)" height="@LayeredDiagramLayout.N(layer.Height)" />
                     <text class="pems-ld__layer-title" x="@LayeredDiagramLayout.N(layer.TitleX)" y="@LayeredDiagramLayout.N(layer.Top + layer.Height / 2)" dominant-baseline="middle" text-anchor="start">@Locale.Text(layer.Layer.Title)</text>
                 </g>
             }
-            @foreach (var link in d.Links)
+            @foreach (var link in Shown.Links)
             {
                 <g class="pems-ld__link">
                     <path d="@link.Path" marker-end="url(#@(Options.Id)-arrow)" />
@@ -32,42 +30,31 @@ else
                     }
                 </g>
             }
-            @foreach (var box in d.Boxes)
+            @foreach (var box in Shown.Boxes)
             {
-                var tone = box.Node.Tone is { } tn && Tones.Contains(tn) ? " pems-ld__node--" + tn : "";
-                var first = box.Y - (box.Lines.Count - 1) * LayeredDiagramLayout.LineHeight / 2;
-                RenderFragment shape = @<g class="@("pems-ld__node" + tone)">
-                    <title>@box.Node.Label</title>
-                    <rect x="@LayeredDiagramLayout.N(box.X - box.Width / 2)" y="@LayeredDiagramLayout.N(box.Y - box.Height / 2)" width="@LayeredDiagramLayout.N(box.Width)" height="@LayeredDiagramLayout.N(box.Height)" rx="8" />
-                    @foreach (var (line, k) in box.Lines.Select((l, k) => (l, k)))
-                    {
-                        <g><text x="@LayeredDiagramLayout.N(box.X)" y="@LayeredDiagramLayout.N(first + k * LayeredDiagramLayout.LineHeight)" text-anchor="middle" dominant-baseline="middle">@line</text></g>
-                    }
-                </g>;
-                if (box.Node.Url is { Length: > 0 } url)
+                @if (box.Node.Url is { Length: > 0 })
                 {
-                    <a href="@url" class="pems-ld__link-box" aria-label="@box.Node.Label">@shape</a>
+                    <a href="@box.Node.Url" class="pems-ld__link-box" aria-label="@box.Node.Label">@Shape(box)</a>
                 }
                 else
                 {
-                    @shape
+                    @Shape(box)
                 }
             }
         </svg>
         <figcaption class="pems-ld__list visually-hidden-focusable">
-            <span class="pems-ld__list-title">@title</span>
+            <span class="pems-ld__list-title">@Title</span>
             <ul>
-                @foreach (var layer in d.Layers)
+                @foreach (var layer in Shown.Layers)
                 {
                     <li>
                         @Locale.Text(layer.Layer.Title)
                         <ul>
-                            @foreach (var box in d.Boxes.Where(b => b.Node.Layer == layer.Layer.Key))
+                            @foreach (var box in Shown.Boxes.Where(b => b.Node.Layer == layer.Layer.Key))
                             {
-                                var targets = d.Links.Where(l => l.Link.From == box.Node.Id).Select(l => d.Boxes.First(b => b.Node.Id == l.Link.To).Node.Label + (string.IsNullOrWhiteSpace(l.Link.Label) ? "" : " (" + l.Link.Label + ")")).ToList();
                                 <li>
                                     @if (box.Node.Url is { Length: > 0 } href) { <a href="@href">@box.Node.Label</a> } else { @box.Node.Label }
-                                    @if (targets.Count > 0) { <text>: @Locale.Text(Options.Texts.LeadsTo) @string.Join(Locale.IsRightToLeft ? "، " : ", ", targets)</text> }
+                                    @if (Targets(box) is { Count: > 0 } targets) { <text>: @Locale.Text(Options.Texts.LeadsTo) @string.Join(Locale.IsRightToLeft ? "، " : ", ", targets)</text> }
                                 </li>
                             }
                         </ul>
@@ -86,6 +73,26 @@ else
     private LayeredDiagramLayout.Result Shown => _layout ??= LayeredDiagramLayout.Compute(Options, Locale.IsRightToLeft);
 
     protected override void OnParametersSet() => _layout = null;
+
+    private string Title => Options.Title is { } t ? Locale.Text(t) : Locale.Text(Options.Texts.Summary);
+
+    /// <summary>The labels of the boxes a box leads to, each with its link label, for the text list.</summary>
+    private List<string> Targets(PlacedBox box) => Shown.Links.Where(l => l.Link.From == box.Node.Id)
+        .Select(l => Shown.Boxes.First(b => b.Node.Id == l.Link.To).Node.Label + (string.IsNullOrWhiteSpace(l.Link.Label) ? "" : " (" + l.Link.Label + ")")).ToList();
+
+    private static string ToneOf(PlacedBox box) => box.Node.Tone is { } tn && Tones.Contains(tn) ? " pems-ld__node--" + tn : "";
+
+    private static double FirstLineY(PlacedBox box) => box.Y - (box.Lines.Count - 1) * LayeredDiagramLayout.LineHeight / 2;
+
+    /// <summary>A box: its rectangle, a tooltip and its wrapped lines.</summary>
+    private static RenderFragment Shape(PlacedBox box) => @<g class="@("pems-ld__node" + ToneOf(box))">
+        <title>@box.Node.Label</title>
+        <rect x="@LayeredDiagramLayout.N(box.X - box.Width / 2)" y="@LayeredDiagramLayout.N(box.Y - box.Height / 2)" width="@LayeredDiagramLayout.N(box.Width)" height="@LayeredDiagramLayout.N(box.Height)" rx="8" />
+        @foreach (var (line, k) in box.Lines.Select((l, k) => (l, k)))
+        {
+            <g><text x="@LayeredDiagramLayout.N(box.X)" y="@LayeredDiagramLayout.N(FirstLineY(box) + k * LayeredDiagramLayout.LineHeight)" text-anchor="middle" dominant-baseline="middle">@line</text></g>
+        }
+    </g>;
 
     private static string Join(params string?[] parts) => string.Join(" ", parts.Where(p => !string.IsNullOrWhiteSpace(p)).Select(p => p!.Trim()));
 }
