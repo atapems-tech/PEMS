@@ -220,12 +220,21 @@ public sealed class PageRenderer(IPemsComponentRenderer renderer, ComponentManif
         {
             if (instance["col"] is not JsonObject col) { await FlushRowAsync(); await WriteInstanceAsync(instance, ctx, culture, html, problems, appKey, request, 0, ct); continue; }
             if (instance["row"] is JsonValue rv && rv.GetValueKind() == JsonValueKind.String && (string?)rv == "new") await FlushRowAsync();
-            var inner = new StringBuilder();
-            await WriteInstanceAsync(instance, ctx, culture, inner, problems, appKey, request, 0, ct);
-            if (inner.Length == 0) continue;   // a hidden part leaves no empty column
             var widths = new JsonObject();
             foreach (var name in ColWidths)
                 if (col[name] is JsonValue wv) widths[name == "xs" ? "span" : name] = wv.GetValueKind() == JsonValueKind.String ? (string?)wv : wv.ToJsonString();
+            if (instance["bindings"] is JsonObject eb && eb["each"] is JsonObject)
+            {
+                // R6 (D-944-09): a part repeated per row with a col is a grid of tiles: every row in its own column (and its own card, when the part has one)
+                var pieces = new List<string>();
+                await WritePartAsync(instance, ctx, culture, new StringBuilder(), problems, appKey, request, 0, ct, pieces);
+                foreach (var piece in pieces)
+                    cells.Append(await FrameAsync("col", widths, instance["card"] is JsonObject eachCard ? await CardAsync(eachCard, piece, culture) : piece, culture));
+                continue;
+            }
+            var inner = new StringBuilder();
+            await WriteInstanceAsync(instance, ctx, culture, inner, problems, appKey, request, 0, ct);
+            if (inner.Length == 0) continue;   // a hidden part leaves no empty column
             cells.Append(await FrameAsync("col", widths, inner.ToString(), culture));
         }
         await FlushRowAsync();
@@ -252,12 +261,19 @@ public sealed class PageRenderer(IPemsComponentRenderer renderer, ComponentManif
         var inner = new StringBuilder();
         await WritePartAsync(instance, ctx, culture, inner, problems, appKey, request, depth, ct);
         if (inner.Length == 0) return;
-        var title = ChartText(card["title"], culture);
-        var heading = string.IsNullOrWhiteSpace(title) ? "" : await FrameAsync("heading", new JsonObject { ["level"] = 6, ["css"] = "mb-3" }, WebUtility.HtmlEncode(title), culture);
-        html.Append(await FrameAsync("content-card", new JsonObject(), heading + inner, culture));
+        html.Append(await CardAsync(card, inner.ToString(), culture));
     }
 
-    private async Task WritePartAsync(JsonObject instance, ExpressionContext ctx, CultureInfo culture, StringBuilder html, List<string> problems, string appKey, PipelineRequest request, int depth, CancellationToken ct)
+    /// <summary>The registered content card with the level-6 heading of <c>card.title</c> around markup the renderer already produced.</summary>
+    private async Task<string> CardAsync(JsonObject card, string inner, CultureInfo culture)
+    {
+        var title = ChartText(card["title"], culture);
+        var heading = string.IsNullOrWhiteSpace(title) ? "" : await FrameAsync("heading", new JsonObject { ["level"] = 6, ["css"] = "mb-3" }, WebUtility.HtmlEncode(title), culture);
+        return await FrameAsync("content-card", new JsonObject(), heading + inner, culture);
+    }
+
+    /// <param name="eachPieces">When given, a part with an <c>each</c> binding puts every row it renders here, one entry per row, instead of into <paramref name="html"/>.</param>
+    private async Task WritePartAsync(JsonObject instance, ExpressionContext ctx, CultureInfo culture, StringBuilder html, List<string> problems, string appKey, PipelineRequest request, int depth, CancellationToken ct, List<string>? eachPieces = null)
     {
         var id = (string?)instance["id"] ?? "?";
         try
@@ -289,7 +305,8 @@ public sealed class PageRenderer(IPemsComponentRenderer renderer, ComponentManif
                         return;
                     // `map` feeds named options from row properties (a badge label, a number, a link); without it the whole row goes to `values` (the record view)
                     if (record["map"] is JsonObject map) ApplyMap(options, map, values);
-                    else options["values"] = values;
+                    // R6: a component without a values option (a notice shown by showWhen) gets no row; the record view gets the whole row
+                    else if (ComponentManifestCatalog.Declares(catalog.Get(component), "values")) options["values"] = values;
                 }
             }
             if (instance["bindings"] is JsonObject filterBindings && filterBindings["filterOptions"] is JsonArray filterOptions)
@@ -329,9 +346,10 @@ public sealed class PageRenderer(IPemsComponentRenderer renderer, ComponentManif
                 {
                     var rowOptions = (JsonObject)options.DeepClone();
                     ApplyMap(rowOptions, eachMap, AsText(row));   // as a record: every value is text, so it fits a text option
-                    html.Append(ComponentLook.Stamp(await renderer.RenderAsync(component, catalog.ToParameters(component, rowOptions.ToJsonString()), culture),
+                    var piece = ComponentLook.Stamp(await renderer.RenderAsync(component, catalog.ToParameters(component, rowOptions.ToJsonString()), culture),
                         ComponentManifestCatalog.Declares(eachManifest, ComponentLook.Type) ? null : ComponentLook.Of(rowOptions, ComponentLook.Type),
-                        ComponentManifestCatalog.Declares(eachManifest, ComponentLook.Size) ? null : ComponentLook.Of(rowOptions, ComponentLook.Size)));
+                        ComponentManifestCatalog.Declares(eachManifest, ComponentLook.Size) ? null : ComponentLook.Of(rowOptions, ComponentLook.Size));
+                    if (eachPieces is not null) eachPieces.Add(piece); else html.Append(piece);
                 }
                 return;
             }
