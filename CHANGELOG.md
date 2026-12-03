@@ -17,6 +17,7 @@ and theme and were reconstructed from the git history (initial import 2026-09-05
 - The SCRUM-846 restyle is the general type `minimal` (grid, tab group via `tab.type`, content blocks, page filters, record view, file preview, single-row KPI grid); `strip` on navigation content blocks, `toolbar` on single-row action grids and `icons` on the stepper keep the other looks.
 - New inputs replace id rules and placement rules: grid `fit`, `facets`, `dockLinks`; stepper `orientation` (`vertical`); live tab counters are opt-in with `tab.showCount: true`.
 - The screens that used these looks (equipments, eng-docs, engineering document, VDR and task details, equipment passport, maintenance master data) declare them in their definitions.
+- SCRUM-929: every data grid has Reset columns again (last item of its Columns panel): it forgets the widths, hidden and pinned columns and density the user chose.
 - SCRUM-939: a link to a form opens the form's own page by default, as at the baseline; a form with `"openIn": "dialog"` opens in the shared form dialog (owner decision G-12). A select becomes searchable from 8 choices, as at the baseline, or always with the field input `searchable: true`.
 
 ## 2026-11-29 - SCRUM-845: definition-driven form regions and section surfaces

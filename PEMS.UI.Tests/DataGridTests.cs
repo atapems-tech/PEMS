@@ -200,6 +200,20 @@ public sealed class DataGridTests
     }
 
     [Fact]
+    public void Every_grid_offers_Reset_columns_which_forgets_the_remembered_layout_and_keeps_the_query()
+    {
+        // SCRUM-929: the baseline lists had "Reset columns"; the shared grid puts it last in its Columns panel, in both languages
+        Assert.Equal("Reset columns", (string?)Config(Render(Sample()))["texts"]!["resetColumns"]);
+        Assert.Equal("بازنشانی ستون‌ها", (string?)Config(RenderIn(Sample(), "fa"))["texts"]!["resetColumns"]);
+        var js = Read("PEMS.UI", "wwwroot", "pems-grid.js");
+        Assert.Contains("var defaults = { cols: cols.map(", js);                 // the definition's layout, taken before the remembered one is applied
+        Assert.True(js.IndexOf("var defaults = {", StringComparison.Ordinal) < js.IndexOf("var saved = store(stateKey);", StringComparison.Ordinal));
+        Assert.Contains("window.localStorage.removeItem(stateKey)", js);
+        Assert.Contains("reset.addEventListener('click', resetColumns);", js);
+        Assert.Contains("tpl('dg-menu-choice', { text: T.resetColumns", js);    // a button: keyboard reachable, RTL from the panel
+    }
+
+    [Fact]
     public void The_summary_button_has_a_text_in_each_language_and_the_script_shows_a_docked_strip_only_through_it()
     {
         var options = Sample();
