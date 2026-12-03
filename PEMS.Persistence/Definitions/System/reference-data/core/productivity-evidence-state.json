@@ -1,0 +1,61 @@
+{
+  "kind": "reference-data",
+  "key": "productivity-evidence-state",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Evidence states",
+    "fa": "وضعیت شاهد"
+  },
+  "description": {
+    "en": "Evidence states",
+    "fa": "وضعیت شاهد"
+  },
+  "payload": {
+    "list": "productivity-evidence-state",
+    "recordType": "productivity-option",
+    "owner": "platform",
+    "rows": [
+      {
+        "key": "EVIDENCE_STATE__DEPLOYED",
+        "values": {
+          "list": "evidence-state",
+          "code": "DEPLOYED",
+          "name": "Documented and deployed",
+          "nameFa": "مستند و مستقر",
+          "displayOrder": 10
+        }
+      },
+      {
+        "key": "EVIDENCE_STATE__DOCUMENTED",
+        "values": {
+          "list": "evidence-state",
+          "code": "DOCUMENTED",
+          "name": "Documented, not deployed",
+          "nameFa": "مستند، اجرانشده",
+          "displayOrder": 20
+        }
+      },
+      {
+        "key": "EVIDENCE_STATE__PARTIAL",
+        "values": {
+          "list": "evidence-state",
+          "code": "PARTIAL",
+          "name": "Partial",
+          "nameFa": "بخشی",
+          "displayOrder": 30
+        }
+      },
+      {
+        "key": "EVIDENCE_STATE__NONE",
+        "values": {
+          "list": "evidence-state",
+          "code": "NONE",
+          "name": "No evidence",
+          "nameFa": "بدون شاهد",
+          "displayOrder": 40
+        }
+      }
+    ]
+  }
+}

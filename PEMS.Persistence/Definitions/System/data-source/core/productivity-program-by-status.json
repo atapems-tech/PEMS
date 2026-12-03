@@ -1,0 +1,28 @@
+{
+  "kind": "data-source",
+  "key": "productivity-program-by-status",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Transformation programs by status",
+    "fa": "برنامه‌های تحول بر حسب وضعیت"
+  },
+  "description": {
+    "en": "Counts for the dashboard.",
+    "fa": "شمارش برای داشبورد."
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record-aggregate",
+    "parameters": {
+      "recordType": "productivity-program",
+      "groupBy": "status",
+      "measures": [
+        {
+          "name": "count",
+          "fn": "count"
+        }
+      ]
+    }
+  }
+}

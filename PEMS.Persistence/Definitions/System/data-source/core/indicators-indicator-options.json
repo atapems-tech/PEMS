@@ -1,0 +1,22 @@
+{
+  "kind": "data-source",
+  "key": "indicators-indicator-options",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Indicator bank",
+    "fa": "بانک شاخص"
+  },
+  "description": {
+    "en": "Options: Indicator bank",
+    "fa": "گزینه‌ها: بانک شاخص"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record-options",
+    "parameters": {
+      "recordType": "indicators-indicator",
+      "label": "name"
+    }
+  }
+}

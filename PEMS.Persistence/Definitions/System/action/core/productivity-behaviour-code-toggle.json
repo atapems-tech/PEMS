@@ -1,0 +1,26 @@
+{
+  "kind": "action",
+  "key": "productivity-behaviour-code-toggle",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Activate / deactivate behaviour code",
+    "fa": "فعال / غیرفعال کردن کد رفتاری"
+  },
+  "description": {
+    "en": "Switches the active flag of a row.",
+    "fa": "فعال بودن یک ردیف را تغییر می‌دهد."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.toggle",
+    "parameters": {
+      "recordType": "productivity-behaviour-code"
+    },
+    "success": {
+      "en": "Status changed.",
+      "fa": "وضعیت تغییر کرد."
+    },
+    "redirect": "/p/productivity-behaviour-codes"
+  }
+}

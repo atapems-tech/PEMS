@@ -1,0 +1,45 @@
+{
+  "kind": "reference-data",
+  "key": "productivity-sample-e-inputs",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Sample: improvement inputs",
+    "fa": "نمونه: ورودی‌های بهبود"
+  },
+  "description": {
+    "en": "Synthetic demo rows (applied only where samples are on).",
+    "fa": "ردیف‌های نمایشی ساختگی (فقط جایی که نمونه‌ها روشن است)."
+  },
+  "payload": {
+    "list": "productivity-sample-e-inputs",
+    "recordType": "productivity-input",
+    "owner": "application",
+    "sample": true,
+    "rows": [
+      {
+        "key": "DEMO-IN-1",
+        "values": {
+          "code": "DEMO-IN-001",
+          "inputDate": "2030-02-03",
+          "source": "INPUT_SOURCE__INDICATOR",
+          "unit": "Unit A",
+          "description": "Order-to-dispatch time is above target.",
+          "decision": "PROJECT"
+        }
+      },
+      {
+        "key": "DEMO-IN-2",
+        "values": {
+          "code": "DEMO-IN-002",
+          "inputDate": "2030-02-10",
+          "source": "INPUT_SOURCE__AUDIT",
+          "unit": "Unit B",
+          "description": "A required record is missing in one procedure.",
+          "decision": "REFERRED",
+          "reason": "A broken requirement: it goes to the nonconformity process."
+        }
+      }
+    ]
+  }
+}

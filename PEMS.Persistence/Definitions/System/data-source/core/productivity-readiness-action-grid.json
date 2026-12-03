@@ -1,0 +1,53 @@
+{
+  "kind": "data-source",
+  "key": "productivity-readiness-action-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Readiness actions",
+    "fa": "اقدام‌های آمادگی"
+  },
+  "description": {
+    "en": "Rows of Readiness actions",
+    "fa": "ردیف‌های اقدام‌های آمادگی"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "productivity-readiness-action",
+      "fields": [
+        "readinessId",
+        "action",
+        "component",
+        "owner",
+        "dueDate",
+        "stepStatus",
+        "isActive"
+      ],
+      "search": [
+        "action"
+      ],
+      "sort": [
+        "-readinessId"
+      ],
+      "lookups": [
+        {
+          "name": "readinessIdName",
+          "field": "readinessId",
+          "label": "code"
+        },
+        {
+          "name": "componentName",
+          "field": "component",
+          "label": "name"
+        },
+        {
+          "name": "stepStatusName",
+          "field": "stepStatus",
+          "label": "name"
+        }
+      ]
+    }
+  }
+}

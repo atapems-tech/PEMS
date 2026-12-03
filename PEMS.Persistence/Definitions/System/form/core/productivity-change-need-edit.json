@@ -1,0 +1,111 @@
+{
+  "kind": "form",
+  "key": "productivity-change-need-edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Edit change need",
+    "fa": "ویرایش نیاز به تغییر"
+  },
+  "description": {
+    "en": "Form: edit change need",
+    "fa": "فرم: ویرایش نیاز به تغییر"
+  },
+  "payload": {
+    "id": "productivity-change-need-edit",
+    "openIn": "dialog",
+    "title": {
+      "en": "Edit change need",
+      "fa": "ویرایش نیاز به تغییر"
+    },
+    "submitLabel": {
+      "en": "Save",
+      "fa": "ذخیره"
+    },
+    "actionKey": "productivity-change-need-edit",
+    "columns": 2,
+    "warnOnLeave": true,
+    "fields": [
+      {
+        "name": "sourceType",
+        "label": {
+          "en": "Source type",
+          "fa": "نوع منبع"
+        },
+        "kind": "select",
+        "required": true,
+        "optionsFrom": "productivity-opt-change-source"
+      },
+      {
+        "name": "projectId",
+        "label": {
+          "en": "Project",
+          "fa": "پروژه"
+        },
+        "kind": "select",
+        "optionsFrom": "productivity-project-options"
+      },
+      {
+        "name": "sourceRef",
+        "label": {
+          "en": "Other source reference",
+          "fa": "ارجاع منبع دیگر"
+        },
+        "kind": "text",
+        "maxLength": 60
+      },
+      {
+        "name": "description",
+        "label": {
+          "en": "Description",
+          "fa": "شرح"
+        },
+        "kind": "textarea",
+        "required": true,
+        "span": 2
+      },
+      {
+        "name": "recordedDate",
+        "label": {
+          "en": "Recorded on",
+          "fa": "تاریخ ثبت"
+        },
+        "kind": "date"
+      },
+      {
+        "name": "referralDate",
+        "label": {
+          "en": "Referred on",
+          "fa": "تاریخ ارجاع"
+        },
+        "kind": "date"
+      },
+      {
+        "name": "referralNo",
+        "label": {
+          "en": "Change request number",
+          "fa": "شماره‌ی درخواست تغییر"
+        },
+        "kind": "text",
+        "maxLength": 60
+      },
+      {
+        "name": "result",
+        "label": {
+          "en": "Result",
+          "fa": "نتیجه"
+        },
+        "kind": "select",
+        "optionsFrom": "productivity-opt-change-result"
+      },
+      {
+        "name": "resultDate",
+        "label": {
+          "en": "Result date",
+          "fa": "تاریخ نتیجه"
+        },
+        "kind": "date"
+      }
+    ]
+  }
+}

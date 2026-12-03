@@ -1,0 +1,50 @@
+{
+  "kind": "action",
+  "key": "productivity-evidence-question-edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Edit evidence checklist question",
+    "fa": "ویرایش پرسش چک‌لیست شواهد"
+  },
+  "description": {
+    "en": "Saves a evidence checklist question.",
+    "fa": "ذخیره‌ی پرسش چک‌لیست شواهد."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.update",
+    "parameters": {
+      "recordType": "productivity-evidence-question",
+      "map": {
+        "code": "code",
+        "criterion": "criterion",
+        "question": "question",
+        "questionFa": "questionFa",
+        "evidenceState": "evidenceState",
+        "evidenceRef": "evidenceRef"
+      },
+      "required": [
+        "code",
+        "criterion",
+        "question"
+      ],
+      "unique": [
+        {
+          "fields": [
+            "code"
+          ],
+          "message": {
+            "en": "This code already exists.",
+            "fa": "این کد قبلاً ثبت شده است."
+          }
+        }
+      ]
+    },
+    "success": {
+      "en": "Evidence checklist question saved.",
+      "fa": "پرسش چک‌لیست شواهد ثبت شد."
+    },
+    "redirect": "/p/productivity-evidence-questions"
+  }
+}

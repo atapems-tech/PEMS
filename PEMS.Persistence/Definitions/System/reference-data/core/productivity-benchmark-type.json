@@ -1,0 +1,51 @@
+{
+  "kind": "reference-data",
+  "key": "productivity-benchmark-type",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Benchmarking types",
+    "fa": "نوع هم‌طرازی"
+  },
+  "description": {
+    "en": "Benchmarking types",
+    "fa": "نوع هم‌طرازی"
+  },
+  "payload": {
+    "list": "productivity-benchmark-type",
+    "recordType": "productivity-option",
+    "owner": "platform",
+    "rows": [
+      {
+        "key": "BENCHMARK_TYPE__VISIT",
+        "values": {
+          "list": "benchmark-type",
+          "code": "VISIT",
+          "name": "Visit",
+          "nameFa": "بازدید",
+          "displayOrder": 10
+        }
+      },
+      {
+        "key": "BENCHMARK_TYPE__EXCHANGE",
+        "values": {
+          "list": "benchmark-type",
+          "code": "EXCHANGE",
+          "name": "Experience exchange",
+          "nameFa": "تبادل تجربه",
+          "displayOrder": 20
+        }
+      },
+      {
+        "key": "BENCHMARK_TYPE__AWARD_DATA",
+        "values": {
+          "list": "benchmark-type",
+          "code": "AWARD_DATA",
+          "name": "Award data",
+          "nameFa": "داده‌ی جایزه",
+          "displayOrder": 30
+        }
+      }
+    ]
+  }
+}

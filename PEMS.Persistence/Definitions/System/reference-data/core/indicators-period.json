@@ -1,0 +1,61 @@
+{
+  "kind": "reference-data",
+  "key": "indicators-period",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Measurement periods",
+    "fa": "دوره‌های سنجش"
+  },
+  "description": {
+    "en": "Measurement periods",
+    "fa": "دوره‌های سنجش"
+  },
+  "payload": {
+    "list": "indicators-period",
+    "recordType": "indicators-option",
+    "owner": "platform",
+    "rows": [
+      {
+        "key": "PERIOD__MONTH",
+        "values": {
+          "list": "period",
+          "code": "MONTH",
+          "name": "Monthly",
+          "nameFa": "ماهانه",
+          "displayOrder": 10
+        }
+      },
+      {
+        "key": "PERIOD__QUARTER",
+        "values": {
+          "list": "period",
+          "code": "QUARTER",
+          "name": "Quarterly",
+          "nameFa": "فصلی",
+          "displayOrder": 20
+        }
+      },
+      {
+        "key": "PERIOD__HALF",
+        "values": {
+          "list": "period",
+          "code": "HALF",
+          "name": "Half-yearly",
+          "nameFa": "شش‌ماهه",
+          "displayOrder": 30
+        }
+      },
+      {
+        "key": "PERIOD__YEAR",
+        "values": {
+          "list": "period",
+          "code": "YEAR",
+          "name": "Yearly",
+          "nameFa": "سالانه",
+          "displayOrder": 40
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "kind": "action",
+  "key": "productivity-redesign-edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Edit redesign candidate",
+    "fa": "ویرایش نامزد بازطراحی"
+  },
+  "description": {
+    "en": "Saves a redesign candidate.",
+    "fa": "ذخیره‌ی نامزد بازطراحی."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.update",
+    "parameters": {
+      "recordType": "productivity-redesign",
+      "map": {
+        "processName": "processName",
+        "strategy": "strategy",
+        "gap": "gap",
+        "risk": "risk",
+        "waste": "waste",
+        "effort": "effort",
+        "decision": "decision",
+        "note": "note"
+      },
+      "required": [
+        "processName",
+        "strategy",
+        "gap",
+        "risk",
+        "waste",
+        "effort"
+      ]
+    },
+    "success": {
+      "en": "Redesign candidate saved.",
+      "fa": "نامزد بازطراحی ثبت شد."
+    },
+    "redirect": "/p/productivity-redesigns"
+  }
+}

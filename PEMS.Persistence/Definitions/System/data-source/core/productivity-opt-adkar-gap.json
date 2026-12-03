@@ -1,0 +1,25 @@
+{
+  "kind": "data-source",
+  "key": "productivity-opt-adkar-gap",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "ADKAR main gap",
+    "fa": "شکاف اصلی ADKAR"
+  },
+  "description": {
+    "en": "Options: ADKAR main gap",
+    "fa": "گزینه‌ها: شکاف اصلی ADKAR"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record-options",
+    "parameters": {
+      "recordType": "productivity-option",
+      "label": "name",
+      "where": {
+        "list": "adkar-gap"
+      }
+    }
+  }
+}

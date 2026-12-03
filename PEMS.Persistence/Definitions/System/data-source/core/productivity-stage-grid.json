@@ -1,0 +1,37 @@
+{
+  "kind": "data-source",
+  "key": "productivity-stage-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Project stages",
+    "fa": "مراحل پروژه"
+  },
+  "description": {
+    "en": "Rows of Project stages",
+    "fa": "ردیف‌های مراحل پروژه"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "productivity-stage",
+      "fields": [
+        "code",
+        "approach",
+        "name",
+        "nameFa",
+        "displayOrder",
+        "isActive"
+      ],
+      "search": [
+        "code",
+        "name",
+        "nameFa"
+      ],
+      "sort": [
+        "-code"
+      ]
+    }
+  }
+}

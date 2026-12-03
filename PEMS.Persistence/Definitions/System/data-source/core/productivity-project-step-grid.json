@@ -1,0 +1,48 @@
+{
+  "kind": "data-source",
+  "key": "productivity-project-step-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Project activities",
+    "fa": "فعالیت‌های پروژه"
+  },
+  "description": {
+    "en": "Rows of Project activities",
+    "fa": "ردیف‌های فعالیت‌های پروژه"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "productivity-project-step",
+      "fields": [
+        "projectId",
+        "activity",
+        "owner",
+        "startDate",
+        "endDate",
+        "stepStatus",
+        "isActive"
+      ],
+      "search": [
+        "activity"
+      ],
+      "sort": [
+        "-projectId"
+      ],
+      "lookups": [
+        {
+          "name": "projectIdName",
+          "field": "projectId",
+          "label": "code"
+        },
+        {
+          "name": "stepStatusName",
+          "field": "stepStatus",
+          "label": "name"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "kind": "data-source",
+  "key": "productivity-assessment-service-options",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Assessment services",
+    "fa": "سرویس‌های ارزیابی"
+  },
+  "description": {
+    "en": "Options: Assessment services",
+    "fa": "گزینه‌ها: سرویس‌های ارزیابی"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record-options",
+    "parameters": {
+      "recordType": "productivity-assessment-service",
+      "label": "name"
+    }
+  }
+}

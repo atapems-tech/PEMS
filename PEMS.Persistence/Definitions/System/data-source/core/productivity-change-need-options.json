@@ -1,0 +1,22 @@
+{
+  "kind": "data-source",
+  "key": "productivity-change-need-options",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Change needs",
+    "fa": "نیازهای تغییر"
+  },
+  "description": {
+    "en": "Options: Change needs",
+    "fa": "گزینه‌ها: نیازهای تغییر"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record-options",
+    "parameters": {
+      "recordType": "productivity-change-need",
+      "label": "description"
+    }
+  }
+}

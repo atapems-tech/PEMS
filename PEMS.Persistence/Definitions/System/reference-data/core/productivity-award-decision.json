@@ -1,0 +1,41 @@
+{
+  "kind": "reference-data",
+  "key": "productivity-award-decision",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Award decisions",
+    "fa": "تصمیم جایزه"
+  },
+  "description": {
+    "en": "Award decisions",
+    "fa": "تصمیم جایزه"
+  },
+  "payload": {
+    "list": "productivity-award-decision",
+    "recordType": "productivity-option",
+    "owner": "platform",
+    "rows": [
+      {
+        "key": "AWARD_DECISION__PARTICIPATE",
+        "values": {
+          "list": "award-decision",
+          "code": "PARTICIPATE",
+          "name": "Take part",
+          "nameFa": "مشارکت",
+          "displayOrder": 10
+        }
+      },
+      {
+        "key": "AWARD_DECISION__CONTINUE_INTERNAL",
+        "values": {
+          "list": "award-decision",
+          "code": "CONTINUE_INTERNAL",
+          "name": "Continue internal assessment",
+          "nameFa": "ادامه‌ی ارزیابی داخلی",
+          "displayOrder": 20
+        }
+      }
+    ]
+  }
+}

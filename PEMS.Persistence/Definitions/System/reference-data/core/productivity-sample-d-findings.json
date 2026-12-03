@@ -1,0 +1,45 @@
+{
+  "kind": "reference-data",
+  "key": "productivity-sample-d-findings",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Sample: findings",
+    "fa": "نمونه: یافته‌ها"
+  },
+  "description": {
+    "en": "Synthetic demo rows (applied only where samples are on).",
+    "fa": "ردیف‌های نمایشی ساختگی (فقط جایی که نمونه‌ها روشن است)."
+  },
+  "payload": {
+    "list": "productivity-sample-d-findings",
+    "recordType": "productivity-finding",
+    "owner": "application",
+    "sample": true,
+    "rows": [
+      {
+        "key": "DEMO-OFI-1",
+        "values": {
+          "code": "DEMO-OFI-001",
+          "assessmentId": "DEMO-EA-1",
+          "findingType": "OFI_TYPE__OFI",
+          "finding": "Improvement projects are not tracked in one register.",
+          "route": "OFI_ROUTE__PROJECT",
+          "findingStatus": "FINDING_STATUS__LINKED",
+          "unit": "Unit A"
+        }
+      },
+      {
+        "key": "DEMO-OFI-2",
+        "values": {
+          "code": "DEMO-OFI-002",
+          "assessmentId": "DEMO-EA-1",
+          "findingType": "OFI_TYPE__STRENGTH",
+          "finding": "Values and behaviour codes are published to all staff.",
+          "findingStatus": "FINDING_STATUS__OPEN",
+          "unit": "Unit B"
+        }
+      }
+    ]
+  }
+}

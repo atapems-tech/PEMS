@@ -1,0 +1,49 @@
+{
+  "kind": "reference-data",
+  "key": "indicators-sample-b-values",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Sample: indicator values",
+    "fa": "نمونه: مقادیر شاخص"
+  },
+  "description": {
+    "en": "Synthetic demo rows (applied only where samples are on).",
+    "fa": "ردیف‌های نمایشی ساختگی (فقط جایی که نمونه‌ها روشن است)."
+  },
+  "payload": {
+    "list": "indicators-sample-b-values",
+    "recordType": "indicators-value",
+    "owner": "application",
+    "sample": true,
+    "rows": [
+      {
+        "key": "DEMO-IND-1-2030",
+        "values": {
+          "indicatorId": "DEMO-IND-1",
+          "period": "2030",
+          "value": 210,
+          "enteredBy": "demo.owner1"
+        }
+      },
+      {
+        "key": "DEMO-IND-1-2031",
+        "values": {
+          "indicatorId": "DEMO-IND-1",
+          "period": "2031",
+          "value": 260,
+          "enteredBy": "demo.owner1"
+        }
+      },
+      {
+        "key": "DEMO-IND-2-2030Q4",
+        "values": {
+          "indicatorId": "DEMO-IND-2",
+          "period": "2030-Q4",
+          "value": 70,
+          "enteredBy": "demo.owner1"
+        }
+      }
+    ]
+  }
+}

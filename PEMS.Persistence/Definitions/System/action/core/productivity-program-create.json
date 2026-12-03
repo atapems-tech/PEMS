@@ -1,0 +1,61 @@
+{
+  "kind": "action",
+  "key": "productivity-program-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "New transformation program",
+    "fa": "برنامه‌ی تحول جدید"
+  },
+  "description": {
+    "en": "Creates a transformation program.",
+    "fa": "ثبت برنامه‌ی تحول."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "action.steps",
+    "parameters": {
+      "steps": [
+        {
+          "handler": "record.create",
+          "as": "rec",
+          "parameters": {
+            "recordType": "productivity-program",
+            "map": {
+              "programTitle": "programTitle",
+              "owner": "owner",
+              "members": "members",
+              "programType": "programType",
+              "fromDate": "fromDate",
+              "toDate": "toDate",
+              "needGoal": "needGoal",
+              "risks": "risks",
+              "progress": "progress"
+            },
+            "required": [
+              "programTitle",
+              "owner",
+              "programType",
+              "needGoal"
+            ]
+          }
+        },
+        {
+          "handler": "workflow.start",
+          "values": {
+            "recordId": "step:rec.id"
+          },
+          "parameters": {
+            "workflow": "productivity-program",
+            "recordType": "productivity-program"
+          }
+        }
+      ]
+    },
+    "success": {
+      "en": "Transformation program saved.",
+      "fa": "برنامه‌ی تحول ثبت شد."
+    },
+    "redirect": "/p/productivity-programs"
+  }
+}

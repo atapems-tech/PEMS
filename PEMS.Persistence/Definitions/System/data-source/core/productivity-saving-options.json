@@ -1,0 +1,22 @@
+{
+  "kind": "data-source",
+  "key": "productivity-saving-options",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Saving estimates",
+    "fa": "برآوردهای صرفه"
+  },
+  "description": {
+    "en": "Options: Saving estimates",
+    "fa": "گزینه‌ها: برآوردهای صرفه"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record-options",
+    "parameters": {
+      "recordType": "productivity-saving",
+      "label": "code"
+    }
+  }
+}

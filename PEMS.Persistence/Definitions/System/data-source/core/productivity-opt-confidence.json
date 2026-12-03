@@ -1,0 +1,25 @@
+{
+  "kind": "data-source",
+  "key": "productivity-opt-confidence",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Saving confidence factors",
+    "fa": "ضریب اطمینان صرفه"
+  },
+  "description": {
+    "en": "Options: Saving confidence factors",
+    "fa": "گزینه‌ها: ضریب اطمینان صرفه"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record-options",
+    "parameters": {
+      "recordType": "productivity-option",
+      "label": "name",
+      "where": {
+        "list": "confidence"
+      }
+    }
+  }
+}

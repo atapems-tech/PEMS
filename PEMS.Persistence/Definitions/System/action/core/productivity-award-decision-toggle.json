@@ -1,0 +1,26 @@
+{
+  "kind": "action",
+  "key": "productivity-award-decision-toggle",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Activate / deactivate award decision",
+    "fa": "فعال / غیرفعال کردن تصمیم جایزه"
+  },
+  "description": {
+    "en": "Switches the active flag of a row.",
+    "fa": "فعال بودن یک ردیف را تغییر می‌دهد."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.toggle",
+    "parameters": {
+      "recordType": "productivity-award-decision"
+    },
+    "success": {
+      "en": "Status changed.",
+      "fa": "وضعیت تغییر کرد."
+    },
+    "redirect": "/p/productivity-award-decisions"
+  }
+}

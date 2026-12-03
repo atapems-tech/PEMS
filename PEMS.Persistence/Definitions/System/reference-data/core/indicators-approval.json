@@ -1,0 +1,51 @@
+{
+  "kind": "reference-data",
+  "key": "indicators-approval",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Approval states",
+    "fa": "وضعیت تصویب"
+  },
+  "description": {
+    "en": "Approval states",
+    "fa": "وضعیت تصویب"
+  },
+  "payload": {
+    "list": "indicators-approval",
+    "recordType": "indicators-option",
+    "owner": "platform",
+    "rows": [
+      {
+        "key": "APPROVAL__DRAFT",
+        "values": {
+          "list": "approval",
+          "code": "DRAFT",
+          "name": "Draft",
+          "nameFa": "پیش‌نویس",
+          "displayOrder": 10
+        }
+      },
+      {
+        "key": "APPROVAL__APPROVED",
+        "values": {
+          "list": "approval",
+          "code": "APPROVED",
+          "name": "Approved",
+          "nameFa": "تصویب‌شده",
+          "displayOrder": 20
+        }
+      },
+      {
+        "key": "APPROVAL__RETIRED",
+        "values": {
+          "list": "approval",
+          "code": "RETIRED",
+          "name": "Retired",
+          "nameFa": "کنارگذاشته",
+          "displayOrder": 30
+        }
+      }
+    ]
+  }
+}

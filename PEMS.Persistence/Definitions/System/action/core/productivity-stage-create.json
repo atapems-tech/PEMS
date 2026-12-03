@@ -1,0 +1,49 @@
+{
+  "kind": "action",
+  "key": "productivity-stage-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "New project stage",
+    "fa": "مرحله‌ی پروژه جدید"
+  },
+  "description": {
+    "en": "Creates a project stage.",
+    "fa": "ثبت مرحله‌ی پروژه."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.create",
+    "parameters": {
+      "recordType": "productivity-stage",
+      "map": {
+        "code": "code",
+        "approach": "approach",
+        "name": "name",
+        "nameFa": "nameFa",
+        "displayOrder": "displayOrder"
+      },
+      "required": [
+        "code",
+        "approach",
+        "name"
+      ],
+      "unique": [
+        {
+          "fields": [
+            "code"
+          ],
+          "message": {
+            "en": "This code already exists.",
+            "fa": "این کد قبلاً ثبت شده است."
+          }
+        }
+      ]
+    },
+    "success": {
+      "en": "Project stage saved.",
+      "fa": "مرحله‌ی پروژه ثبت شد."
+    },
+    "redirect": "/p/productivity-stages"
+  }
+}

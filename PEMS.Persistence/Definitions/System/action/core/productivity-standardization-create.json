@@ -1,0 +1,37 @@
+{
+  "kind": "action",
+  "key": "productivity-standardization-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "New standardization action",
+    "fa": "اقدام استانداردسازی جدید"
+  },
+  "description": {
+    "en": "Creates a standardization action.",
+    "fa": "ثبت اقدام استانداردسازی."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.create",
+    "parameters": {
+      "recordType": "productivity-standardization",
+      "map": {
+        "projectId": "projectId",
+        "action": "action",
+        "owner": "owner",
+        "dueDate": "dueDate",
+        "stepStatus": "stepStatus"
+      },
+      "required": [
+        "projectId",
+        "action"
+      ]
+    },
+    "success": {
+      "en": "Standardization action saved.",
+      "fa": "اقدام استانداردسازی ثبت شد."
+    },
+    "redirect": "/p/productivity-standardizations"
+  }
+}

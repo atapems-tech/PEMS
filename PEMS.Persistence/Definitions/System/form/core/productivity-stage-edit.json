@@ -1,0 +1,93 @@
+{
+  "kind": "form",
+  "key": "productivity-stage-edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Edit project stage",
+    "fa": "ویرایش مرحله‌ی پروژه"
+  },
+  "description": {
+    "en": "Form: edit project stage",
+    "fa": "فرم: ویرایش مرحله‌ی پروژه"
+  },
+  "payload": {
+    "id": "productivity-stage-edit",
+    "openIn": "dialog",
+    "title": {
+      "en": "Edit project stage",
+      "fa": "ویرایش مرحله‌ی پروژه"
+    },
+    "submitLabel": {
+      "en": "Save",
+      "fa": "ذخیره"
+    },
+    "actionKey": "productivity-stage-edit",
+    "columns": 2,
+    "warnOnLeave": true,
+    "fields": [
+      {
+        "name": "code",
+        "label": {
+          "en": "Code",
+          "fa": "کد"
+        },
+        "kind": "text",
+        "required": true,
+        "maxLength": 20
+      },
+      {
+        "name": "approach",
+        "label": {
+          "en": "Approach",
+          "fa": "رویکرد"
+        },
+        "kind": "select",
+        "required": true,
+        "options": [
+          {
+            "value": "PDCA",
+            "label": {
+              "en": "PDCA",
+              "fa": "PDCA (طرح، اجرا، بررسی، اقدام)"
+            }
+          },
+          {
+            "value": "DMAIC",
+            "label": {
+              "en": "DMAIC",
+              "fa": "DMAIC (تعریف، اندازه‌گیری، تحلیل، بهبود، کنترل)"
+            }
+          }
+        ]
+      },
+      {
+        "name": "name",
+        "label": {
+          "en": "Name",
+          "fa": "نام"
+        },
+        "kind": "text",
+        "required": true,
+        "maxLength": 100
+      },
+      {
+        "name": "nameFa",
+        "label": {
+          "en": "Name (Persian)",
+          "fa": "نام (فارسی)"
+        },
+        "kind": "text",
+        "maxLength": 100
+      },
+      {
+        "name": "displayOrder",
+        "label": {
+          "en": "Order",
+          "fa": "ترتیب"
+        },
+        "kind": "number"
+      }
+    ]
+  }
+}

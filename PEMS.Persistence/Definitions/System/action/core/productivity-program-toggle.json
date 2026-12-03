@@ -1,0 +1,26 @@
+{
+  "kind": "action",
+  "key": "productivity-program-toggle",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Activate / deactivate transformation program",
+    "fa": "فعال / غیرفعال کردن برنامه‌ی تحول"
+  },
+  "description": {
+    "en": "Switches the active flag of a row.",
+    "fa": "فعال بودن یک ردیف را تغییر می‌دهد."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.toggle",
+    "parameters": {
+      "recordType": "productivity-program"
+    },
+    "success": {
+      "en": "Status changed.",
+      "fa": "وضعیت تغییر کرد."
+    },
+    "redirect": "/p/productivity-programs"
+  }
+}

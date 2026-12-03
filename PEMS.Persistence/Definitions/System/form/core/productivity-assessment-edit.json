@@ -1,0 +1,252 @@
+{
+  "kind": "form",
+  "key": "productivity-assessment-edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Edit criterion self-assessment",
+    "fa": "ویرایش خودارزیابی معیار"
+  },
+  "description": {
+    "en": "Form: edit criterion self-assessment",
+    "fa": "فرم: ویرایش خودارزیابی معیار"
+  },
+  "payload": {
+    "id": "productivity-assessment-edit",
+    "openIn": "dialog",
+    "title": {
+      "en": "Edit criterion self-assessment",
+      "fa": "ویرایش خودارزیابی معیار"
+    },
+    "submitLabel": {
+      "en": "Save",
+      "fa": "ذخیره"
+    },
+    "actionKey": "productivity-assessment-edit",
+    "columns": 2,
+    "warnOnLeave": true,
+    "fields": [
+      {
+        "name": "period",
+        "label": {
+          "en": "Assessment period",
+          "fa": "دوره‌ی ارزیابی"
+        },
+        "kind": "text",
+        "required": true,
+        "maxLength": 20
+      },
+      {
+        "name": "criterion",
+        "label": {
+          "en": "EFQM criterion",
+          "fa": "معیار EFQM"
+        },
+        "kind": "select",
+        "required": true,
+        "options": [
+          {
+            "value": "C1",
+            "label": {
+              "en": "Purpose, vision and strategy",
+              "fa": "مأموریت، چشم‌انداز و استراتژی"
+            }
+          },
+          {
+            "value": "C2",
+            "label": {
+              "en": "Organizational culture and leadership",
+              "fa": "فرهنگ سازمانی و رهبری"
+            }
+          },
+          {
+            "value": "C3",
+            "label": {
+              "en": "Engaging stakeholders",
+              "fa": "درگیرسازی ذی‌نفعان"
+            }
+          },
+          {
+            "value": "C4",
+            "label": {
+              "en": "Creating sustainable value",
+              "fa": "ایجاد ارزش پایدار"
+            }
+          },
+          {
+            "value": "C5",
+            "label": {
+              "en": "Driving performance and transformation",
+              "fa": "هدایت عملکرد و تحول"
+            }
+          },
+          {
+            "value": "C6",
+            "label": {
+              "en": "Stakeholder perceptions",
+              "fa": "برداشت ذی‌نفعان"
+            }
+          },
+          {
+            "value": "C7",
+            "label": {
+              "en": "Strategic and operational performance",
+              "fa": "عملکرد راهبردی و عملیاتی"
+            }
+          }
+        ]
+      },
+      {
+        "name": "workingGroup",
+        "label": {
+          "en": "Working group",
+          "fa": "کارگروه"
+        },
+        "kind": "text",
+        "maxLength": 100
+      },
+      {
+        "name": "scoringDate",
+        "label": {
+          "en": "Scoring date",
+          "fa": "تاریخ نمره‌دهی"
+        },
+        "kind": "date"
+      },
+      {
+        "name": "assessor1",
+        "label": {
+          "en": "Assessor 1",
+          "fa": "ارزیاب ۱"
+        },
+        "kind": "text",
+        "required": true,
+        "maxLength": 256
+      },
+      {
+        "name": "assessor2",
+        "label": {
+          "en": "Assessor 2",
+          "fa": "ارزیاب ۲"
+        },
+        "kind": "text",
+        "required": true,
+        "maxLength": 256
+      },
+      {
+        "name": "s1",
+        "label": {
+          "en": "1. Sound / Scope and relevance (%)",
+          "fa": "1. مستدل / دامنه و ارتباط (٪)"
+        },
+        "kind": "number",
+        "min": 0,
+        "max": 100
+      },
+      {
+        "name": "e1",
+        "label": {
+          "en": "1. Evidence",
+          "fa": "1. شاهد"
+        },
+        "kind": "textarea",
+        "span": 2
+      },
+      {
+        "name": "s2",
+        "label": {
+          "en": "2. Aligned / Usability (%)",
+          "fa": "2. هم‌راستا / قابلیت استفاده (٪)"
+        },
+        "kind": "number",
+        "min": 0,
+        "max": 100
+      },
+      {
+        "name": "e2",
+        "label": {
+          "en": "2. Evidence",
+          "fa": "2. شاهد"
+        },
+        "kind": "textarea",
+        "span": 2
+      },
+      {
+        "name": "s3",
+        "label": {
+          "en": "3. Implemented / Trends (%)",
+          "fa": "3. مستقرشده / روندها (٪)"
+        },
+        "kind": "number",
+        "min": 0,
+        "max": 100
+      },
+      {
+        "name": "e3",
+        "label": {
+          "en": "3. Evidence",
+          "fa": "3. شاهد"
+        },
+        "kind": "textarea",
+        "span": 2
+      },
+      {
+        "name": "s4",
+        "label": {
+          "en": "4. Flexible / Targets (%)",
+          "fa": "4. انعطاف‌پذیر / هدف‌ها (٪)"
+        },
+        "kind": "number",
+        "min": 0,
+        "max": 100
+      },
+      {
+        "name": "e4",
+        "label": {
+          "en": "4. Evidence",
+          "fa": "4. شاهد"
+        },
+        "kind": "textarea",
+        "span": 2
+      },
+      {
+        "name": "s5",
+        "label": {
+          "en": "5. Evaluated and understood / Comparisons (%)",
+          "fa": "5. ارزیابی‌شده و فهم‌شده / مقایسه‌ها (٪)"
+        },
+        "kind": "number",
+        "min": 0,
+        "max": 100
+      },
+      {
+        "name": "e5",
+        "label": {
+          "en": "5. Evidence",
+          "fa": "5. شاهد"
+        },
+        "kind": "textarea",
+        "span": 2
+      },
+      {
+        "name": "s6",
+        "label": {
+          "en": "6. Learn and improve / Future confidence (%)",
+          "fa": "6. یادگیری و بهبود / اطمینان آتی (٪)"
+        },
+        "kind": "number",
+        "min": 0,
+        "max": 100
+      },
+      {
+        "name": "e6",
+        "label": {
+          "en": "6. Evidence",
+          "fa": "6. شاهد"
+        },
+        "kind": "textarea",
+        "span": 2
+      }
+    ]
+  }
+}

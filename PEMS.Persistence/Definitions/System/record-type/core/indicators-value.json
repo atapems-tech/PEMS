@@ -1,0 +1,73 @@
+{
+  "kind": "record-type",
+  "key": "indicators-value",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Indicator value",
+    "fa": "مقدار شاخص"
+  },
+  "description": {
+    "en": "The value of an indicator in one period.",
+    "fa": "مقدار یک شاخص در یک دوره."
+  },
+  "payload": {
+    "titleField": "period",
+    "fields": [
+      {
+        "name": "indicatorId",
+        "type": "lookup",
+        "title": {
+          "en": "Indicator",
+          "fa": "شاخص"
+        },
+        "required": true,
+        "target": "indicators-indicator"
+      },
+      {
+        "name": "period",
+        "type": "text",
+        "title": {
+          "en": "Period",
+          "fa": "دوره"
+        },
+        "maxLength": 20,
+        "required": true
+      },
+      {
+        "name": "value",
+        "type": "decimal",
+        "title": {
+          "en": "Value",
+          "fa": "مقدار"
+        },
+        "precision": 18,
+        "scale": 4,
+        "required": true
+      },
+      {
+        "name": "enteredBy",
+        "type": "user",
+        "title": {
+          "en": "Entered by",
+          "fa": "ثبت‌کننده"
+        }
+      },
+      {
+        "name": "note",
+        "type": "text",
+        "title": {
+          "en": "Note",
+          "fa": "توضیح"
+        },
+        "maxLength": 500
+      }
+    ],
+    "permissions": {
+      "read": "Indicators.View",
+      "create": "Indicators.Edit",
+      "edit": "Indicators.Edit",
+      "delete": "Indicators.Approve"
+    }
+  }
+}

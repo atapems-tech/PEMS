@@ -1,0 +1,22 @@
+{
+  "kind": "data-source",
+  "key": "maturity-assessment-options",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Maturity assessments",
+    "fa": "ارزیابی‌های بلوغ"
+  },
+  "description": {
+    "en": "Options: Maturity assessments",
+    "fa": "گزینه‌ها: ارزیابی‌های بلوغ"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record-options",
+    "parameters": {
+      "recordType": "maturity-assessment",
+      "label": "code"
+    }
+  }
+}

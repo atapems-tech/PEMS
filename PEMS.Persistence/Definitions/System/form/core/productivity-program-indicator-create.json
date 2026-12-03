@@ -1,0 +1,83 @@
+{
+  "kind": "form",
+  "key": "productivity-program-indicator-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "New program indicator",
+    "fa": "شاخص برنامه جدید"
+  },
+  "description": {
+    "en": "Form: new program indicator",
+    "fa": "فرم: شاخص برنامه جدید"
+  },
+  "payload": {
+    "id": "productivity-program-indicator-create",
+    "openIn": "dialog",
+    "title": {
+      "en": "New program indicator",
+      "fa": "شاخص برنامه جدید"
+    },
+    "submitLabel": {
+      "en": "Save",
+      "fa": "ثبت"
+    },
+    "actionKey": "productivity-program-indicator-create",
+    "columns": 2,
+    "fields": [
+      {
+        "name": "programId",
+        "label": {
+          "en": "Program",
+          "fa": "برنامه"
+        },
+        "kind": "select",
+        "required": true,
+        "optionsFrom": "productivity-program-options"
+      },
+      {
+        "name": "indicatorName",
+        "label": {
+          "en": "Indicator",
+          "fa": "شاخص"
+        },
+        "kind": "text",
+        "required": true,
+        "maxLength": 200
+      },
+      {
+        "name": "baseline",
+        "label": {
+          "en": "Baseline",
+          "fa": "مبنا"
+        },
+        "kind": "number"
+      },
+      {
+        "name": "target",
+        "label": {
+          "en": "Target",
+          "fa": "هدف"
+        },
+        "kind": "number"
+      },
+      {
+        "name": "current",
+        "label": {
+          "en": "Current value",
+          "fa": "مقدار فعلی"
+        },
+        "kind": "number"
+      },
+      {
+        "name": "strategicLink",
+        "label": {
+          "en": "Strategic action or goal",
+          "fa": "اقدام یا هدف استراتژیک"
+        },
+        "kind": "text",
+        "maxLength": 100
+      }
+    ]
+  }
+}

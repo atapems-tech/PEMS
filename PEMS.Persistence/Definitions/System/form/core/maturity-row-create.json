@@ -1,0 +1,89 @@
+{
+  "kind": "form",
+  "key": "maturity-row-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "New maturity row",
+    "fa": "سطر ارزیابی بلوغ جدید"
+  },
+  "description": {
+    "en": "Form: new maturity row",
+    "fa": "فرم: سطر ارزیابی بلوغ جدید"
+  },
+  "payload": {
+    "id": "maturity-row-create",
+    "openIn": "dialog",
+    "title": {
+      "en": "New maturity row",
+      "fa": "سطر ارزیابی بلوغ جدید"
+    },
+    "submitLabel": {
+      "en": "Save",
+      "fa": "ثبت"
+    },
+    "actionKey": "maturity-row-create",
+    "columns": 2,
+    "fields": [
+      {
+        "name": "assessmentId",
+        "label": {
+          "en": "Assessment",
+          "fa": "ارزیابی"
+        },
+        "kind": "select",
+        "required": true,
+        "optionsFrom": "maturity-assessment-options"
+      },
+      {
+        "name": "subProcess",
+        "label": {
+          "en": "Sub-process",
+          "fa": "زیرفرآیند"
+        },
+        "kind": "text",
+        "required": true,
+        "maxLength": 200
+      },
+      {
+        "name": "currentLevel",
+        "label": {
+          "en": "Current level",
+          "fa": "سطح فعلی"
+        },
+        "kind": "number",
+        "required": true,
+        "min": 1,
+        "max": 5
+      },
+      {
+        "name": "evidence",
+        "label": {
+          "en": "Evidence (document, record, indicator)",
+          "fa": "شواهد (سند، سابقه، شاخص)"
+        },
+        "kind": "textarea",
+        "span": 2
+      },
+      {
+        "name": "targetLevel",
+        "label": {
+          "en": "Target level",
+          "fa": "سطح هدف"
+        },
+        "kind": "number",
+        "min": 1,
+        "max": 5
+      },
+      {
+        "name": "action",
+        "label": {
+          "en": "Action to rise",
+          "fa": "اقدام ارتقا"
+        },
+        "kind": "textarea",
+        "span": 2
+      }
+    ]
+  }
+}

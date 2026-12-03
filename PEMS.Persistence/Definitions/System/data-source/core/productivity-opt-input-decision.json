@@ -1,0 +1,25 @@
+{
+  "kind": "data-source",
+  "key": "productivity-opt-input-decision",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Screening decisions",
+    "fa": "تصمیم غربال"
+  },
+  "description": {
+    "en": "Options: Screening decisions",
+    "fa": "گزینه‌ها: تصمیم غربال"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record-options",
+    "parameters": {
+      "recordType": "productivity-option",
+      "label": "name",
+      "where": {
+        "list": "input-decision"
+      }
+    }
+  }
+}

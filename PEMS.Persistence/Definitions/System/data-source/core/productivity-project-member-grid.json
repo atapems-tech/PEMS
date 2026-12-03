@@ -1,0 +1,48 @@
+{
+  "kind": "data-source",
+  "key": "productivity-project-member-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Project members",
+    "fa": "اعضای پروژه"
+  },
+  "description": {
+    "en": "Rows of Project members",
+    "fa": "ردیف‌های اعضای پروژه"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "productivity-project-member",
+      "fields": [
+        "projectId",
+        "member",
+        "role",
+        "unit",
+        "tool",
+        "isActive"
+      ],
+      "search": [
+        "role",
+        "unit"
+      ],
+      "sort": [
+        "-projectId"
+      ],
+      "lookups": [
+        {
+          "name": "projectIdName",
+          "field": "projectId",
+          "label": "code"
+        },
+        {
+          "name": "toolName",
+          "field": "tool",
+          "label": "name"
+        }
+      ]
+    }
+  }
+}

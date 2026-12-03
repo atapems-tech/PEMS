@@ -1,0 +1,42 @@
+{
+  "kind": "action",
+  "key": "productivity-finding-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "New strength or opportunity",
+    "fa": "قوت یا فرصت بهبود جدید"
+  },
+  "description": {
+    "en": "Creates a strength or opportunity.",
+    "fa": "ثبت قوت یا فرصت بهبود."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.create",
+    "parameters": {
+      "recordType": "productivity-finding",
+      "map": {
+        "assessmentId": "assessmentId",
+        "findingType": "findingType",
+        "finding": "finding",
+        "evidence": "evidence",
+        "proposedAction": "proposedAction",
+        "unit": "unit",
+        "route": "route",
+        "linkedAction": "linkedAction",
+        "findingStatus": "findingStatus"
+      },
+      "required": [
+        "assessmentId",
+        "findingType",
+        "finding"
+      ]
+    },
+    "success": {
+      "en": "Strength or opportunity saved.",
+      "fa": "قوت یا فرصت بهبود ثبت شد."
+    },
+    "redirect": "/p/productivity-findings"
+  }
+}

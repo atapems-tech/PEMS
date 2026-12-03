@@ -1,0 +1,26 @@
+{
+  "kind": "action",
+  "key": "productivity-project-member-toggle",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Activate / deactivate project member",
+    "fa": "فعال / غیرفعال کردن عضو پروژه"
+  },
+  "description": {
+    "en": "Switches the active flag of a row.",
+    "fa": "فعال بودن یک ردیف را تغییر می‌دهد."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.toggle",
+    "parameters": {
+      "recordType": "productivity-project-member"
+    },
+    "success": {
+      "en": "Status changed.",
+      "fa": "وضعیت تغییر کرد."
+    },
+    "redirect": "/p/productivity-project-members"
+  }
+}

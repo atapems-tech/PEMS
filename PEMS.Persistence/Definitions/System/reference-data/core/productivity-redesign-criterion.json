@@ -1,0 +1,71 @@
+{
+  "kind": "reference-data",
+  "key": "productivity-redesign-criterion",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Redesign priority criteria",
+    "fa": "معیارهای اولویت بازطراحی"
+  },
+  "description": {
+    "en": "Redesign priority criteria",
+    "fa": "معیارهای اولویت بازطراحی"
+  },
+  "payload": {
+    "list": "productivity-redesign-criterion",
+    "recordType": "productivity-option",
+    "owner": "platform",
+    "rows": [
+      {
+        "key": "REDESIGN_CRITERION__STRATEGY",
+        "values": {
+          "list": "redesign-criterion",
+          "code": "STRATEGY",
+          "name": "Impact on strategic goals",
+          "nameFa": "اثر بر هدف‌های استراتژیک",
+          "displayOrder": 10
+        }
+      },
+      {
+        "key": "REDESIGN_CRITERION__GAP",
+        "values": {
+          "list": "redesign-criterion",
+          "code": "GAP",
+          "name": "Performance gap",
+          "nameFa": "شکاف عملکرد",
+          "displayOrder": 20
+        }
+      },
+      {
+        "key": "REDESIGN_CRITERION__RISK",
+        "values": {
+          "list": "redesign-criterion",
+          "code": "RISK",
+          "name": "Risk",
+          "nameFa": "ریسک",
+          "displayOrder": 30
+        }
+      },
+      {
+        "key": "REDESIGN_CRITERION__WASTE",
+        "values": {
+          "list": "redesign-criterion",
+          "code": "WASTE",
+          "name": "Waste and cycle time",
+          "nameFa": "اتلاف و زمان چرخه",
+          "displayOrder": 40
+        }
+      },
+      {
+        "key": "REDESIGN_CRITERION__EFFORT",
+        "values": {
+          "list": "redesign-criterion",
+          "code": "EFFORT",
+          "name": "Difficulty and capacity",
+          "nameFa": "دشواری و ظرفیت اجرا",
+          "displayOrder": 50
+        }
+      }
+    ]
+  }
+}

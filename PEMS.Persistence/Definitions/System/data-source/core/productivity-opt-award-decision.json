@@ -1,0 +1,25 @@
+{
+  "kind": "data-source",
+  "key": "productivity-opt-award-decision",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Award decisions",
+    "fa": "تصمیم جایزه"
+  },
+  "description": {
+    "en": "Options: Award decisions",
+    "fa": "گزینه‌ها: تصمیم جایزه"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record-options",
+    "parameters": {
+      "recordType": "productivity-option",
+      "label": "name",
+      "where": {
+        "list": "award-decision"
+      }
+    }
+  }
+}

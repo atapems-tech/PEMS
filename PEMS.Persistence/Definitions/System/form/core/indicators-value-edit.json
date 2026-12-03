@@ -1,0 +1,78 @@
+{
+  "kind": "form",
+  "key": "indicators-value-edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Edit indicator value",
+    "fa": "ویرایش مقدار شاخص"
+  },
+  "description": {
+    "en": "Form: edit indicator value",
+    "fa": "فرم: ویرایش مقدار شاخص"
+  },
+  "payload": {
+    "id": "indicators-value-edit",
+    "openIn": "dialog",
+    "title": {
+      "en": "Edit indicator value",
+      "fa": "ویرایش مقدار شاخص"
+    },
+    "submitLabel": {
+      "en": "Save",
+      "fa": "ذخیره"
+    },
+    "actionKey": "indicators-value-edit",
+    "columns": 2,
+    "warnOnLeave": true,
+    "fields": [
+      {
+        "name": "indicatorId",
+        "label": {
+          "en": "Indicator",
+          "fa": "شاخص"
+        },
+        "kind": "select",
+        "required": true,
+        "optionsFrom": "indicators-indicator-options"
+      },
+      {
+        "name": "period",
+        "label": {
+          "en": "Period",
+          "fa": "دوره"
+        },
+        "kind": "text",
+        "required": true,
+        "maxLength": 20
+      },
+      {
+        "name": "value",
+        "label": {
+          "en": "Value",
+          "fa": "مقدار"
+        },
+        "kind": "number",
+        "required": true
+      },
+      {
+        "name": "enteredBy",
+        "label": {
+          "en": "Entered by",
+          "fa": "ثبت‌کننده"
+        },
+        "kind": "text",
+        "maxLength": 256
+      },
+      {
+        "name": "note",
+        "label": {
+          "en": "Note",
+          "fa": "توضیح"
+        },
+        "kind": "text",
+        "maxLength": 500
+      }
+    ]
+  }
+}

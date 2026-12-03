@@ -1,0 +1,124 @@
+{
+  "kind": "page",
+  "key": "productivity-program-steps",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Program steps",
+    "fa": "گام‌های برنامه"
+  },
+  "description": {
+    "en": "List of program steps (page definition)",
+    "fa": "فهرست گام‌های برنامه (تعریف صفحه)"
+  },
+  "payload": {
+    "layout": "list-page",
+    "route": "productivity-program-steps",
+    "template": "entity-list",
+    "args": {
+      "id": "productivity-program-steps",
+      "url": "/d/productivity-program-step-grid",
+      "idField": "id",
+      "viewsKey": "productivity-program-steps",
+      "columns": [
+        {
+          "key": "programIdName",
+          "header": {
+            "en": "Program",
+            "fa": "برنامه"
+          },
+          "width": 180
+        },
+        {
+          "key": "kotterStepName",
+          "header": {
+            "en": "Kotter step",
+            "fa": "گام کاتر"
+          },
+          "width": 180
+        },
+        {
+          "key": "activity",
+          "header": {
+            "en": "Activity",
+            "fa": "فعالیت"
+          },
+          "width": 180
+        },
+        {
+          "key": "owner",
+          "header": {
+            "en": "Owner",
+            "fa": "مسئول"
+          },
+          "width": 180
+        },
+        {
+          "key": "dueDate",
+          "header": {
+            "en": "Time",
+            "fa": "زمان"
+          },
+          "width": 120
+        },
+        {
+          "key": "stepStatusName",
+          "header": {
+            "en": "State",
+            "fa": "وضعیت"
+          },
+          "width": 180
+        },
+        {
+          "key": "isActive",
+          "header": {
+            "en": "Active",
+            "fa": "فعال"
+          },
+          "width": 90,
+          "type": "bool"
+        },
+        {
+          "key": "_actions",
+          "header": {
+            "en": "Actions",
+            "fa": "عملیات"
+          },
+          "type": "actions",
+          "width": 260,
+          "sortable": false,
+          "filterable": false,
+          "actions": [
+            {
+              "key": "edit",
+              "label": {
+                "en": "Edit",
+                "fa": "ویرایش"
+              },
+              "url": "/f/productivity-program-step-edit/{id}",
+              "method": "get"
+            },
+            {
+              "key": "toggle",
+              "label": {
+                "en": "Activate / deactivate",
+                "fa": "فعال / غیرفعال"
+              },
+              "url": "/a/productivity-program-step-toggle",
+              "method": "post",
+              "confirm": {
+                "en": "Change the status?",
+                "fa": "وضعیت تغییر کند؟"
+              }
+            }
+          ]
+        }
+      ],
+      "newUrl": "/f/productivity-program-step-create",
+      "newLabel": {
+        "en": "New program step",
+        "fa": "گام برنامه جدید"
+      }
+    }
+  }
+}

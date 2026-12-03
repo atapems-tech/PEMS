@@ -1,0 +1,124 @@
+{
+  "kind": "page",
+  "key": "productivity-project-steps",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Project activities",
+    "fa": "فعالیت‌های پروژه"
+  },
+  "description": {
+    "en": "List of project activities (page definition)",
+    "fa": "فهرست فعالیت‌های پروژه (تعریف صفحه)"
+  },
+  "payload": {
+    "layout": "list-page",
+    "route": "productivity-project-steps",
+    "template": "entity-list",
+    "args": {
+      "id": "productivity-project-steps",
+      "url": "/d/productivity-project-step-grid",
+      "idField": "id",
+      "viewsKey": "productivity-project-steps",
+      "columns": [
+        {
+          "key": "projectIdName",
+          "header": {
+            "en": "Project",
+            "fa": "پروژه"
+          },
+          "width": 180
+        },
+        {
+          "key": "activity",
+          "header": {
+            "en": "Stage or activity",
+            "fa": "مرحله یا فعالیت"
+          },
+          "width": 180
+        },
+        {
+          "key": "owner",
+          "header": {
+            "en": "Owner",
+            "fa": "مسئول"
+          },
+          "width": 180
+        },
+        {
+          "key": "startDate",
+          "header": {
+            "en": "Start",
+            "fa": "شروع"
+          },
+          "width": 120
+        },
+        {
+          "key": "endDate",
+          "header": {
+            "en": "End",
+            "fa": "پایان"
+          },
+          "width": 120
+        },
+        {
+          "key": "stepStatusName",
+          "header": {
+            "en": "State",
+            "fa": "وضعیت"
+          },
+          "width": 180
+        },
+        {
+          "key": "isActive",
+          "header": {
+            "en": "Active",
+            "fa": "فعال"
+          },
+          "width": 90,
+          "type": "bool"
+        },
+        {
+          "key": "_actions",
+          "header": {
+            "en": "Actions",
+            "fa": "عملیات"
+          },
+          "type": "actions",
+          "width": 260,
+          "sortable": false,
+          "filterable": false,
+          "actions": [
+            {
+              "key": "edit",
+              "label": {
+                "en": "Edit",
+                "fa": "ویرایش"
+              },
+              "url": "/f/productivity-project-step-edit/{id}",
+              "method": "get"
+            },
+            {
+              "key": "toggle",
+              "label": {
+                "en": "Activate / deactivate",
+                "fa": "فعال / غیرفعال"
+              },
+              "url": "/a/productivity-project-step-toggle",
+              "method": "post",
+              "confirm": {
+                "en": "Change the status?",
+                "fa": "وضعیت تغییر کند؟"
+              }
+            }
+          ]
+        }
+      ],
+      "newUrl": "/f/productivity-project-step-create",
+      "newLabel": {
+        "en": "New project activity",
+        "fa": "فعالیت پروژه جدید"
+      }
+    }
+  }
+}

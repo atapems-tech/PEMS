@@ -1,0 +1,101 @@
+{
+  "kind": "workflow",
+  "key": "productivity-assessment",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Excellence self-assessment",
+    "fa": "خودارزیابی تعالی"
+  },
+  "description": {
+    "en": "Process of the excellence self-assessment.",
+    "fa": "فرآیند خودارزیابی تعالی."
+  },
+  "payload": {
+    "module": "Productivity",
+    "context": "ExcellenceAssessment",
+    "name": "Excellence self-assessment",
+    "stages": [
+      {
+        "key": "scoring",
+        "name": "Independent scoring",
+        "nameFa": "نمره‌دهی مستقل",
+        "order": 1,
+        "stageType": "Sequential",
+        "responsibleRole": "Productivity.Assessor",
+        "approvalStrategy": "AnyApproval",
+        "isMandatory": true
+      },
+      {
+        "key": "consensus",
+        "name": "Consensus",
+        "nameFa": "اجماع",
+        "order": 2,
+        "stageType": "Sequential",
+        "responsibleRole": "Productivity.Specialist",
+        "approvalStrategy": "AnyApproval",
+        "isMandatory": true
+      },
+      {
+        "key": "approval",
+        "name": "Committee approval",
+        "nameFa": "تأیید کمیته",
+        "order": 3,
+        "stageType": "Sequential",
+        "responsibleRole": "Productivity.Committee",
+        "approvalStrategy": "AnyApproval",
+        "isMandatory": true
+      }
+    ],
+    "transitions": [
+      {
+        "from": null,
+        "to": "scoring",
+        "action": "Start",
+        "priority": 0
+      },
+      {
+        "from": "scoring",
+        "to": "consensus",
+        "action": "Approve",
+        "priority": 0,
+        "label": "Scores recorded",
+        "labelFa": "نمره‌ها ثبت شد"
+      },
+      {
+        "from": "consensus",
+        "to": "approval",
+        "action": "Approve",
+        "priority": 0,
+        "label": "Consensus reached",
+        "labelFa": "اجماع حاصل شد"
+      },
+      {
+        "from": "consensus",
+        "to": "scoring",
+        "action": "Reject",
+        "priority": 0,
+        "label": "Back to scoring",
+        "labelFa": "بازگشت به نمره‌دهی"
+      },
+      {
+        "from": "approval",
+        "to": null,
+        "action": "Approve",
+        "priority": 0,
+        "label": "Approve the result",
+        "labelFa": "تأیید نتیجه",
+        "forbidInitiator": true,
+        "permission": "Productivity.Approve"
+      },
+      {
+        "from": "approval",
+        "to": "consensus",
+        "action": "Reject",
+        "priority": 0,
+        "label": "Return to consensus",
+        "labelFa": "بازگشت به اجماع"
+      }
+    ]
+  }
+}

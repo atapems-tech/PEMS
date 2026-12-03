@@ -1,0 +1,166 @@
+{
+  "kind": "page",
+  "key": "maturity-assessment-details",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Maturity assessment",
+    "fa": "ارزیابی بلوغ"
+  },
+  "description": {
+    "en": "Details of a maturity assessment (page definition)",
+    "fa": "جزئیات ارزیابی بلوغ (تعریف صفحه)"
+  },
+  "payload": {
+    "layout": "detail-page",
+    "route": "maturity-assessment-details",
+    "regions": {
+      "content": [
+        {
+          "id": "record",
+          "component": "record-view",
+          "options": {
+            "id": "maturity-assessment-record",
+            "fields": [
+              {
+                "key": "code",
+                "label": {
+                  "en": "Number",
+                  "fa": "شماره"
+                }
+              },
+              {
+                "key": "process",
+                "label": {
+                  "en": "Process",
+                  "fa": "فرآیند"
+                }
+              },
+              {
+                "key": "period",
+                "label": {
+                  "en": "Period",
+                  "fa": "دوره"
+                }
+              },
+              {
+                "key": "assessDate",
+                "label": {
+                  "en": "Date",
+                  "fa": "تاریخ"
+                }
+              },
+              {
+                "key": "assessor",
+                "label": {
+                  "en": "Assessor",
+                  "fa": "ارزیاب"
+                }
+              },
+              {
+                "key": "approver",
+                "label": {
+                  "en": "Approver",
+                  "fa": "تأییدکننده"
+                }
+              },
+              {
+                "key": "overallLevel",
+                "label": {
+                  "en": "Overall level",
+                  "fa": "سطح کلی"
+                }
+              },
+              {
+                "key": "status",
+                "label": {
+                  "en": "Status",
+                  "fa": "وضعیت"
+                }
+              }
+            ]
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/maturity-assessment-grid",
+              "idField": "id",
+              "id": "{{params.id}}"
+            }
+          }
+        },
+        {
+          "id": "actions",
+          "component": "content-blocks",
+          "options": {
+            "id": "actions",
+            "blocks": [
+              {
+                "type": "link",
+                "href": "/f/maturity-assessment-edit/{{params.id}}",
+                "text": {
+                  "en": "Edit",
+                  "fa": "ویرایش"
+                }
+              },
+              {
+                "type": "link",
+                "href": "/p/maturity-assessments",
+                "text": {
+                  "en": "Back to the list",
+                  "fa": "بازگشت به فهرست"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "maturity-row",
+          "component": "def:related-table",
+          "options": {
+            "id": "maturity-row",
+            "title": {
+              "en": "Sub-processes",
+              "fa": "زیرفرآیندها"
+            },
+            "url": "/d/maturity-row-grid?f.assessmentId={{params.id|url}}",
+            "idField": "id",
+            "columns": [
+              {
+                "key": "subProcess",
+                "header": {
+                  "en": "Sub-process",
+                  "fa": "زیرفرآیند"
+                },
+                "width": 160
+              },
+              {
+                "key": "currentLevel",
+                "header": {
+                  "en": "Current level",
+                  "fa": "سطح فعلی"
+                },
+                "width": 160
+              },
+              {
+                "key": "targetLevel",
+                "header": {
+                  "en": "Target level",
+                  "fa": "سطح هدف"
+                },
+                "width": 160
+              },
+              {
+                "key": "action",
+                "header": {
+                  "en": "Action to rise",
+                  "fa": "اقدام ارتقا"
+                },
+                "width": 160
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

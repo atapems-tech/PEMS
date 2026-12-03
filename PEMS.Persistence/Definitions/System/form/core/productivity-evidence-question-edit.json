@@ -1,0 +1,138 @@
+{
+  "kind": "form",
+  "key": "productivity-evidence-question-edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Edit evidence checklist question",
+    "fa": "ویرایش پرسش چک‌لیست شواهد"
+  },
+  "description": {
+    "en": "Form: edit evidence checklist question",
+    "fa": "فرم: ویرایش پرسش چک‌لیست شواهد"
+  },
+  "payload": {
+    "id": "productivity-evidence-question-edit",
+    "openIn": "dialog",
+    "title": {
+      "en": "Edit evidence checklist question",
+      "fa": "ویرایش پرسش چک‌لیست شواهد"
+    },
+    "submitLabel": {
+      "en": "Save",
+      "fa": "ذخیره"
+    },
+    "actionKey": "productivity-evidence-question-edit",
+    "columns": 2,
+    "warnOnLeave": true,
+    "fields": [
+      {
+        "name": "code",
+        "label": {
+          "en": "Code",
+          "fa": "کد"
+        },
+        "kind": "text",
+        "required": true,
+        "maxLength": 10
+      },
+      {
+        "name": "criterion",
+        "label": {
+          "en": "EFQM criterion",
+          "fa": "معیار EFQM"
+        },
+        "kind": "select",
+        "required": true,
+        "options": [
+          {
+            "value": "C1",
+            "label": {
+              "en": "Purpose, vision and strategy",
+              "fa": "مأموریت، چشم‌انداز و استراتژی"
+            }
+          },
+          {
+            "value": "C2",
+            "label": {
+              "en": "Organizational culture and leadership",
+              "fa": "فرهنگ سازمانی و رهبری"
+            }
+          },
+          {
+            "value": "C3",
+            "label": {
+              "en": "Engaging stakeholders",
+              "fa": "درگیرسازی ذی‌نفعان"
+            }
+          },
+          {
+            "value": "C4",
+            "label": {
+              "en": "Creating sustainable value",
+              "fa": "ایجاد ارزش پایدار"
+            }
+          },
+          {
+            "value": "C5",
+            "label": {
+              "en": "Driving performance and transformation",
+              "fa": "هدایت عملکرد و تحول"
+            }
+          },
+          {
+            "value": "C6",
+            "label": {
+              "en": "Stakeholder perceptions",
+              "fa": "برداشت ذی‌نفعان"
+            }
+          },
+          {
+            "value": "C7",
+            "label": {
+              "en": "Strategic and operational performance",
+              "fa": "عملکرد راهبردی و عملیاتی"
+            }
+          }
+        ]
+      },
+      {
+        "name": "question",
+        "label": {
+          "en": "Question",
+          "fa": "پرسش"
+        },
+        "kind": "text",
+        "required": true,
+        "maxLength": 500
+      },
+      {
+        "name": "questionFa",
+        "label": {
+          "en": "Question (Persian)",
+          "fa": "پرسش (فارسی)"
+        },
+        "kind": "text",
+        "maxLength": 500
+      },
+      {
+        "name": "evidenceState",
+        "label": {
+          "en": "Evidence state",
+          "fa": "وضعیت شاهد"
+        },
+        "kind": "select",
+        "optionsFrom": "productivity-opt-evidence-state"
+      },
+      {
+        "name": "evidenceRef",
+        "label": {
+          "en": "Evidence reference",
+          "fa": "ارجاع شاهد"
+        },
+        "kind": "text",
+        "maxLength": 300
+      }
+    ]
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "kind": "action",
+  "key": "productivity-award-decision-edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Edit award decision",
+    "fa": "ویرایش تصمیم جایزه"
+  },
+  "description": {
+    "en": "Saves a award decision.",
+    "fa": "ذخیره‌ی تصمیم جایزه."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.update",
+    "parameters": {
+      "recordType": "productivity-award-decision",
+      "map": {
+        "period": "period",
+        "targetLevel": "targetLevel",
+        "basis": "basis",
+        "decision": "decision",
+        "decidedBy": "decidedBy",
+        "decisionDate": "decisionDate"
+      },
+      "required": [
+        "period",
+        "decision"
+      ]
+    },
+    "success": {
+      "en": "Award decision saved.",
+      "fa": "تصمیم جایزه ثبت شد."
+    },
+    "redirect": "/p/productivity-award-decisions"
+  }
+}

@@ -1,0 +1,124 @@
+{
+  "kind": "page",
+  "key": "productivity-findings",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Strengths and opportunities",
+    "fa": "قوت‌ها و فرصت‌های بهبود"
+  },
+  "description": {
+    "en": "List of strengths and opportunities (page definition)",
+    "fa": "فهرست قوت‌ها و فرصت‌های بهبود (تعریف صفحه)"
+  },
+  "payload": {
+    "layout": "list-page",
+    "route": "productivity-findings",
+    "template": "entity-list",
+    "args": {
+      "id": "productivity-findings",
+      "url": "/d/productivity-finding-grid",
+      "idField": "id",
+      "viewsKey": "productivity-findings",
+      "columns": [
+        {
+          "key": "code",
+          "header": {
+            "en": "Number",
+            "fa": "شماره"
+          },
+          "width": 180
+        },
+        {
+          "key": "assessmentIdName",
+          "header": {
+            "en": "Self-assessment",
+            "fa": "خودارزیابی"
+          },
+          "width": 180
+        },
+        {
+          "key": "findingTypeName",
+          "header": {
+            "en": "Type",
+            "fa": "نوع"
+          },
+          "width": 180
+        },
+        {
+          "key": "unit",
+          "header": {
+            "en": "Responsible unit",
+            "fa": "واحد مسئول"
+          },
+          "width": 180
+        },
+        {
+          "key": "routeName",
+          "header": {
+            "en": "Route",
+            "fa": "مسیر"
+          },
+          "width": 180
+        },
+        {
+          "key": "findingStatusName",
+          "header": {
+            "en": "State",
+            "fa": "وضعیت"
+          },
+          "width": 180
+        },
+        {
+          "key": "isActive",
+          "header": {
+            "en": "Active",
+            "fa": "فعال"
+          },
+          "width": 90,
+          "type": "bool"
+        },
+        {
+          "key": "_actions",
+          "header": {
+            "en": "Actions",
+            "fa": "عملیات"
+          },
+          "type": "actions",
+          "width": 260,
+          "sortable": false,
+          "filterable": false,
+          "actions": [
+            {
+              "key": "edit",
+              "label": {
+                "en": "Edit",
+                "fa": "ویرایش"
+              },
+              "url": "/f/productivity-finding-edit/{id}",
+              "method": "get"
+            },
+            {
+              "key": "toggle",
+              "label": {
+                "en": "Activate / deactivate",
+                "fa": "فعال / غیرفعال"
+              },
+              "url": "/a/productivity-finding-toggle",
+              "method": "post",
+              "confirm": {
+                "en": "Change the status?",
+                "fa": "وضعیت تغییر کند؟"
+              }
+            }
+          ]
+        }
+      ],
+      "newUrl": "/f/productivity-finding-create",
+      "newLabel": {
+        "en": "New strength or opportunity",
+        "fa": "قوت یا فرصت بهبود جدید"
+      }
+    }
+  }
+}

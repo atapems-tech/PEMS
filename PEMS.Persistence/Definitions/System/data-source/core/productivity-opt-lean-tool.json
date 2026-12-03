@@ -1,0 +1,25 @@
+{
+  "kind": "data-source",
+  "key": "productivity-opt-lean-tool",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Improvement tools",
+    "fa": "ابزارهای بهبود"
+  },
+  "description": {
+    "en": "Options: Improvement tools",
+    "fa": "گزینه‌ها: ابزارهای بهبود"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record-options",
+    "parameters": {
+      "recordType": "productivity-option",
+      "label": "name",
+      "where": {
+        "list": "lean-tool"
+      }
+    }
+  }
+}

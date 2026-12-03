@@ -1,0 +1,61 @@
+{
+  "kind": "reference-data",
+  "key": "productivity-finance-result",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Finance results",
+    "fa": "نتیجه‌ی مالی"
+  },
+  "description": {
+    "en": "Finance results",
+    "fa": "نتیجه‌ی مالی"
+  },
+  "payload": {
+    "list": "productivity-finance-result",
+    "recordType": "productivity-option",
+    "owner": "platform",
+    "rows": [
+      {
+        "key": "FINANCE_RESULT__CONFIRMED",
+        "values": {
+          "list": "finance-result",
+          "code": "CONFIRMED",
+          "name": "Confirmed",
+          "nameFa": "تأییدشده",
+          "displayOrder": 10
+        }
+      },
+      {
+        "key": "FINANCE_RESULT__CORRECTED",
+        "values": {
+          "list": "finance-result",
+          "code": "CORRECTED",
+          "name": "Confirmed with corrected amount",
+          "nameFa": "تأییدشده با اصلاح مبلغ",
+          "displayOrder": 20
+        }
+      },
+      {
+        "key": "FINANCE_RESULT__REJECTED",
+        "values": {
+          "list": "finance-result",
+          "code": "REJECTED",
+          "name": "Rejected with reason",
+          "nameFa": "رد با دلیل",
+          "displayOrder": 30
+        }
+      },
+      {
+        "key": "FINANCE_RESULT__NEEDS_INFO",
+        "values": {
+          "list": "finance-result",
+          "code": "NEEDS_INFO",
+          "name": "Needs information",
+          "nameFa": "نیازمند اطلاعات",
+          "displayOrder": 40
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "kind": "data-source",
+  "key": "productivity-adherence-options",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Adherence results",
+    "fa": "نتایج پایبندی"
+  },
+  "description": {
+    "en": "Options: Adherence results",
+    "fa": "گزینه‌ها: نتایج پایبندی"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record-options",
+    "parameters": {
+      "recordType": "productivity-adherence",
+      "label": "period"
+    }
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "kind": "data-source",
+  "key": "productivity-program-step-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Program steps",
+    "fa": "گام‌های برنامه"
+  },
+  "description": {
+    "en": "Rows of Program steps",
+    "fa": "ردیف‌های گام‌های برنامه"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "productivity-program-step",
+      "fields": [
+        "programId",
+        "kotterStep",
+        "activity",
+        "owner",
+        "dueDate",
+        "output",
+        "stepStatus",
+        "isActive"
+      ],
+      "search": [
+        "activity",
+        "output"
+      ],
+      "sort": [
+        "-programId"
+      ],
+      "lookups": [
+        {
+          "name": "programIdName",
+          "field": "programId",
+          "label": "code"
+        },
+        {
+          "name": "kotterStepName",
+          "field": "kotterStep",
+          "label": "name"
+        },
+        {
+          "name": "stepStatusName",
+          "field": "stepStatus",
+          "label": "name"
+        }
+      ]
+    }
+  }
+}

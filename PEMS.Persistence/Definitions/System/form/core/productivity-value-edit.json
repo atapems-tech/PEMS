@@ -1,0 +1,86 @@
+{
+  "kind": "form",
+  "key": "productivity-value-edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Edit organizational value",
+    "fa": "ویرایش ارزش سازمانی"
+  },
+  "description": {
+    "en": "Form: edit organizational value",
+    "fa": "فرم: ویرایش ارزش سازمانی"
+  },
+  "payload": {
+    "id": "productivity-value-edit",
+    "openIn": "dialog",
+    "title": {
+      "en": "Edit organizational value",
+      "fa": "ویرایش ارزش سازمانی"
+    },
+    "submitLabel": {
+      "en": "Save",
+      "fa": "ذخیره"
+    },
+    "actionKey": "productivity-value-edit",
+    "columns": 2,
+    "warnOnLeave": true,
+    "fields": [
+      {
+        "name": "code",
+        "label": {
+          "en": "Code",
+          "fa": "کد"
+        },
+        "kind": "text",
+        "required": true,
+        "maxLength": 10
+      },
+      {
+        "name": "name",
+        "label": {
+          "en": "Value",
+          "fa": "ارزش"
+        },
+        "kind": "text",
+        "required": true,
+        "maxLength": 200
+      },
+      {
+        "name": "nameFa",
+        "label": {
+          "en": "Value (Persian)",
+          "fa": "ارزش (فارسی)"
+        },
+        "kind": "text",
+        "maxLength": 200
+      },
+      {
+        "name": "description",
+        "label": {
+          "en": "Description",
+          "fa": "شرح"
+        },
+        "kind": "textarea",
+        "span": 2
+      },
+      {
+        "name": "descriptionFa",
+        "label": {
+          "en": "Description (Persian)",
+          "fa": "شرح (فارسی)"
+        },
+        "kind": "textarea",
+        "span": 2
+      },
+      {
+        "name": "displayOrder",
+        "label": {
+          "en": "Order",
+          "fa": "ترتیب"
+        },
+        "kind": "number"
+      }
+    ]
+  }
+}

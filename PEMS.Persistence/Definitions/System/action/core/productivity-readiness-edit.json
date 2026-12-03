@@ -1,0 +1,47 @@
+{
+  "kind": "action",
+  "key": "productivity-readiness-edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Edit readiness assessment",
+    "fa": "ویرایش ارزیابی آمادگی"
+  },
+  "description": {
+    "en": "Saves a readiness assessment.",
+    "fa": "ذخیره‌ی ارزیابی آمادگی."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.update",
+    "parameters": {
+      "recordType": "productivity-readiness",
+      "map": {
+        "programId": "programId",
+        "assessDate": "assessDate",
+        "affectedUnits": "affectedUnits",
+        "people": "people",
+        "assessor": "assessor",
+        "awareness": "awareness",
+        "desire": "desire",
+        "knowledge": "knowledge",
+        "ability": "ability",
+        "reinforcement": "reinforcement",
+        "evidence": "evidence"
+      },
+      "required": [
+        "programId",
+        "awareness",
+        "desire",
+        "knowledge",
+        "ability",
+        "reinforcement"
+      ]
+    },
+    "success": {
+      "en": "Readiness assessment saved.",
+      "fa": "ارزیابی آمادگی ثبت شد."
+    },
+    "redirect": "/p/productivity-readiness"
+  }
+}

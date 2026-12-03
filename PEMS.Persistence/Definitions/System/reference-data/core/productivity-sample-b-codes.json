@@ -1,0 +1,52 @@
+{
+  "kind": "reference-data",
+  "key": "productivity-sample-b-codes",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Sample: behaviour codes",
+    "fa": "نمونه: کدهای رفتاری"
+  },
+  "description": {
+    "en": "Synthetic demo rows (applied only where samples are on).",
+    "fa": "ردیف‌های نمایشی ساختگی (فقط جایی که نمونه‌ها روشن است)."
+  },
+  "payload": {
+    "list": "productivity-sample-b-codes",
+    "recordType": "productivity-behaviour-code",
+    "owner": "application",
+    "sample": true,
+    "rows": [
+      {
+        "key": "DEMO-V1-1",
+        "values": {
+          "valueId": "DEMO-V1",
+          "code": "V1-1",
+          "statement": "We share decisions and their reasons on time.",
+          "statementFa": "تصمیم‌ها و دلیل آن‌ها را به‌موقع به اشتراک می‌گذاریم.",
+          "displayOrder": 10
+        }
+      },
+      {
+        "key": "DEMO-V1-2",
+        "values": {
+          "valueId": "DEMO-V1",
+          "code": "V1-2",
+          "statement": "We report problems early, without blame.",
+          "statementFa": "مشکلات را زود و بدون سرزنش گزارش می‌کنیم.",
+          "displayOrder": 20
+        }
+      },
+      {
+        "key": "DEMO-V2-1",
+        "values": {
+          "valueId": "DEMO-V2",
+          "code": "V2-1",
+          "statement": "We record and reuse what we learn.",
+          "statementFa": "آنچه یاد می‌گیریم را ثبت و دوباره به‌کار می‌بریم.",
+          "displayOrder": 10
+        }
+      }
+    ]
+  }
+}

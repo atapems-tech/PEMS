@@ -1,0 +1,75 @@
+{
+  "kind": "record-type",
+  "key": "productivity-adherence",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Adherence result",
+    "fa": "نتیجه‌ی پایبندی"
+  },
+  "description": {
+    "en": "Adherence to a value per period, from the culture survey.",
+    "fa": "پایبندی به یک ارزش در هر دوره، از نظرسنجی فرهنگ."
+  },
+  "payload": {
+    "titleField": "period",
+    "fields": [
+      {
+        "name": "valueId",
+        "type": "lookup",
+        "title": {
+          "en": "Value",
+          "fa": "ارزش"
+        },
+        "required": true,
+        "target": "productivity-value"
+      },
+      {
+        "name": "period",
+        "type": "text",
+        "title": {
+          "en": "Period",
+          "fa": "دوره"
+        },
+        "maxLength": 20,
+        "required": true
+      },
+      {
+        "name": "scorePct",
+        "type": "decimal",
+        "title": {
+          "en": "Adherence (%)",
+          "fa": "پایبندی (٪)"
+        },
+        "precision": 5,
+        "scale": 1,
+        "min": 0,
+        "max": 100
+      },
+      {
+        "name": "method",
+        "type": "text",
+        "title": {
+          "en": "Method",
+          "fa": "روش"
+        },
+        "maxLength": 200
+      },
+      {
+        "name": "surveyRef",
+        "type": "text",
+        "title": {
+          "en": "Survey reference",
+          "fa": "ارجاع نظرسنجی"
+        },
+        "maxLength": 60
+      }
+    ],
+    "permissions": {
+      "read": "Productivity.View",
+      "create": "Productivity.Edit",
+      "edit": "Productivity.Edit",
+      "delete": "Productivity.Approve"
+    }
+  }
+}

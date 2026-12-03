@@ -1,0 +1,41 @@
+{
+  "kind": "action",
+  "key": "indicators-value-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "New indicator value",
+    "fa": "مقدار شاخص جدید"
+  },
+  "description": {
+    "en": "Creates a indicator value.",
+    "fa": "ثبت مقدار شاخص."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.create",
+    "parameters": {
+      "recordType": "indicators-value",
+      "map": {
+        "indicatorId": "indicatorId",
+        "period": "period",
+        "value": "value",
+        "enteredBy": "enteredBy",
+        "note": "note"
+      },
+      "required": [
+        "indicatorId",
+        "period",
+        "value"
+      ],
+      "defaults": {
+        "enteredBy": "$user"
+      }
+    },
+    "success": {
+      "en": "Indicator value saved.",
+      "fa": "مقدار شاخص ثبت شد."
+    },
+    "redirect": "/p/indicators-values"
+  }
+}

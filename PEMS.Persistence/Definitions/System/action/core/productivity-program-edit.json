@@ -1,0 +1,43 @@
+{
+  "kind": "action",
+  "key": "productivity-program-edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Edit transformation program",
+    "fa": "ویرایش برنامه‌ی تحول"
+  },
+  "description": {
+    "en": "Saves a transformation program.",
+    "fa": "ذخیره‌ی برنامه‌ی تحول."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.update",
+    "parameters": {
+      "recordType": "productivity-program",
+      "map": {
+        "programTitle": "programTitle",
+        "owner": "owner",
+        "members": "members",
+        "programType": "programType",
+        "fromDate": "fromDate",
+        "toDate": "toDate",
+        "needGoal": "needGoal",
+        "risks": "risks",
+        "progress": "progress"
+      },
+      "required": [
+        "programTitle",
+        "owner",
+        "programType",
+        "needGoal"
+      ]
+    },
+    "success": {
+      "en": "Transformation program saved.",
+      "fa": "برنامه‌ی تحول ثبت شد."
+    },
+    "redirect": "/p/productivity-programs"
+  }
+}

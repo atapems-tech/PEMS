@@ -1,0 +1,87 @@
+{
+  "kind": "form",
+  "key": "maturity-assessment-edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Edit maturity assessment",
+    "fa": "ویرایش ارزیابی بلوغ"
+  },
+  "description": {
+    "en": "Form: edit maturity assessment",
+    "fa": "فرم: ویرایش ارزیابی بلوغ"
+  },
+  "payload": {
+    "id": "maturity-assessment-edit",
+    "openIn": "dialog",
+    "title": {
+      "en": "Edit maturity assessment",
+      "fa": "ویرایش ارزیابی بلوغ"
+    },
+    "submitLabel": {
+      "en": "Save",
+      "fa": "ذخیره"
+    },
+    "actionKey": "maturity-assessment-edit",
+    "columns": 2,
+    "warnOnLeave": true,
+    "fields": [
+      {
+        "name": "process",
+        "label": {
+          "en": "Process",
+          "fa": "فرآیند"
+        },
+        "kind": "text",
+        "required": true,
+        "maxLength": 100
+      },
+      {
+        "name": "period",
+        "label": {
+          "en": "Period",
+          "fa": "دوره"
+        },
+        "kind": "text",
+        "required": true,
+        "maxLength": 20
+      },
+      {
+        "name": "assessDate",
+        "label": {
+          "en": "Date",
+          "fa": "تاریخ"
+        },
+        "kind": "date"
+      },
+      {
+        "name": "assessor",
+        "label": {
+          "en": "Assessor",
+          "fa": "ارزیاب"
+        },
+        "kind": "text",
+        "maxLength": 256
+      },
+      {
+        "name": "approver",
+        "label": {
+          "en": "Approver",
+          "fa": "تأییدکننده"
+        },
+        "kind": "text",
+        "maxLength": 256
+      },
+      {
+        "name": "overallLevel",
+        "label": {
+          "en": "Overall level",
+          "fa": "سطح کلی"
+        },
+        "kind": "number",
+        "min": 1,
+        "max": 5
+      }
+    ]
+  }
+}

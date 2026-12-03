@@ -1,0 +1,79 @@
+{
+  "kind": "form",
+  "key": "productivity-adherence-edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Edit adherence result",
+    "fa": "ویرایش نتیجه‌ی پایبندی"
+  },
+  "description": {
+    "en": "Form: edit adherence result",
+    "fa": "فرم: ویرایش نتیجه‌ی پایبندی"
+  },
+  "payload": {
+    "id": "productivity-adherence-edit",
+    "openIn": "dialog",
+    "title": {
+      "en": "Edit adherence result",
+      "fa": "ویرایش نتیجه‌ی پایبندی"
+    },
+    "submitLabel": {
+      "en": "Save",
+      "fa": "ذخیره"
+    },
+    "actionKey": "productivity-adherence-edit",
+    "columns": 2,
+    "warnOnLeave": true,
+    "fields": [
+      {
+        "name": "valueId",
+        "label": {
+          "en": "Value",
+          "fa": "ارزش"
+        },
+        "kind": "select",
+        "required": true,
+        "optionsFrom": "productivity-value-options"
+      },
+      {
+        "name": "period",
+        "label": {
+          "en": "Period",
+          "fa": "دوره"
+        },
+        "kind": "text",
+        "required": true,
+        "maxLength": 20
+      },
+      {
+        "name": "scorePct",
+        "label": {
+          "en": "Adherence (%)",
+          "fa": "پایبندی (٪)"
+        },
+        "kind": "number",
+        "min": 0,
+        "max": 100
+      },
+      {
+        "name": "method",
+        "label": {
+          "en": "Method",
+          "fa": "روش"
+        },
+        "kind": "text",
+        "maxLength": 200
+      },
+      {
+        "name": "surveyRef",
+        "label": {
+          "en": "Survey reference",
+          "fa": "ارجاع نظرسنجی"
+        },
+        "kind": "text",
+        "maxLength": 60
+      }
+    ]
+  }
+}

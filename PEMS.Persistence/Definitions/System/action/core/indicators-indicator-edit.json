@@ -1,0 +1,57 @@
+{
+  "kind": "action",
+  "key": "indicators-indicator-edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Edit indicator",
+    "fa": "ویرایش شاخص"
+  },
+  "description": {
+    "en": "Saves a indicator.",
+    "fa": "ذخیره‌ی شاخص."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.update",
+    "parameters": {
+      "recordType": "indicators-indicator",
+      "map": {
+        "code": "code",
+        "process": "process",
+        "name": "name",
+        "nameFa": "nameFa",
+        "formula": "formula",
+        "uom": "uom",
+        "direction": "direction",
+        "owner": "owner",
+        "period": "period",
+        "target": "target",
+        "source": "source",
+        "approval": "approval"
+      },
+      "required": [
+        "code",
+        "process",
+        "name",
+        "period"
+      ],
+      "unique": [
+        {
+          "fields": [
+            "code"
+          ],
+          "message": {
+            "en": "This code already exists.",
+            "fa": "این کد قبلاً ثبت شده است."
+          }
+        }
+      ]
+    },
+    "success": {
+      "en": "Indicator saved.",
+      "fa": "شاخص ثبت شد."
+    },
+    "redirect": "/p/indicators-indicators"
+  }
+}

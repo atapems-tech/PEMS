@@ -1,0 +1,119 @@
+{
+  "kind": "record-type",
+  "key": "productivity-finding",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Strength or opportunity",
+    "fa": "قوت یا فرصت بهبود"
+  },
+  "description": {
+    "en": "A finding of a self-assessment and the route that turns it into an action.",
+    "fa": "یافته‌ی خودارزیابی و مسیری که آن را به اقدام تبدیل می‌کند."
+  },
+  "payload": {
+    "titleField": "code",
+    "fields": [
+      {
+        "name": "code",
+        "type": "text",
+        "title": {
+          "en": "Number",
+          "fa": "شماره"
+        },
+        "maxLength": 30,
+        "numbering": "OFI-{seq:3}"
+      },
+      {
+        "name": "assessmentId",
+        "type": "lookup",
+        "title": {
+          "en": "Self-assessment",
+          "fa": "خودارزیابی"
+        },
+        "required": true,
+        "target": "productivity-assessment"
+      },
+      {
+        "name": "findingType",
+        "type": "lookup",
+        "title": {
+          "en": "Type",
+          "fa": "نوع"
+        },
+        "target": "productivity-option",
+        "required": true
+      },
+      {
+        "name": "finding",
+        "type": "text",
+        "title": {
+          "en": "Finding",
+          "fa": "یافته"
+        },
+        "multiline": true,
+        "required": true
+      },
+      {
+        "name": "evidence",
+        "type": "text",
+        "title": {
+          "en": "Evidence",
+          "fa": "شاهد"
+        },
+        "multiline": true
+      },
+      {
+        "name": "proposedAction",
+        "type": "text",
+        "title": {
+          "en": "Proposed action",
+          "fa": "اقدام پیشنهادی"
+        },
+        "multiline": true
+      },
+      {
+        "name": "unit",
+        "type": "text",
+        "title": {
+          "en": "Responsible unit",
+          "fa": "واحد مسئول"
+        },
+        "maxLength": 100
+      },
+      {
+        "name": "route",
+        "type": "lookup",
+        "title": {
+          "en": "Route",
+          "fa": "مسیر"
+        },
+        "target": "productivity-option"
+      },
+      {
+        "name": "linkedAction",
+        "type": "text",
+        "title": {
+          "en": "Linked action",
+          "fa": "اقدام پیوندشده"
+        },
+        "maxLength": 60
+      },
+      {
+        "name": "findingStatus",
+        "type": "lookup",
+        "title": {
+          "en": "State",
+          "fa": "وضعیت"
+        },
+        "target": "productivity-option"
+      }
+    ],
+    "permissions": {
+      "read": "Productivity.View",
+      "create": "Productivity.Edit",
+      "edit": "Productivity.Edit",
+      "delete": "Productivity.Approve"
+    }
+  }
+}

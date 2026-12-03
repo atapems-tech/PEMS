@@ -1,0 +1,40 @@
+{
+  "kind": "action",
+  "key": "productivity-program-step-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "New program step",
+    "fa": "گام برنامه جدید"
+  },
+  "description": {
+    "en": "Creates a program step.",
+    "fa": "ثبت گام برنامه."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.create",
+    "parameters": {
+      "recordType": "productivity-program-step",
+      "map": {
+        "programId": "programId",
+        "kotterStep": "kotterStep",
+        "activity": "activity",
+        "owner": "owner",
+        "dueDate": "dueDate",
+        "output": "output",
+        "stepStatus": "stepStatus"
+      },
+      "required": [
+        "programId",
+        "kotterStep",
+        "activity"
+      ]
+    },
+    "success": {
+      "en": "Program step saved.",
+      "fa": "گام برنامه ثبت شد."
+    },
+    "redirect": "/p/productivity-program-steps"
+  }
+}

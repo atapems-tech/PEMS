@@ -1,0 +1,153 @@
+{
+  "kind": "record-type",
+  "key": "productivity-readiness",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Readiness assessment",
+    "fa": "ارزیابی آمادگی"
+  },
+  "description": {
+    "en": "ADKAR readiness of the units affected by a program (form F13); the first component scored 2 or less is the main gap.",
+    "fa": "آمادگی ADKAR واحدهای متأثر از برنامه (فرم F13)؛ نخستین مؤلفه با نمره‌ی ۲ یا کمتر شکاف اصلی است."
+  },
+  "payload": {
+    "titleField": "code",
+    "fields": [
+      {
+        "name": "code",
+        "type": "text",
+        "title": {
+          "en": "Number",
+          "fa": "شماره"
+        },
+        "maxLength": 30,
+        "numbering": "RD-{seq:2}"
+      },
+      {
+        "name": "programId",
+        "type": "lookup",
+        "title": {
+          "en": "Program",
+          "fa": "برنامه"
+        },
+        "required": true,
+        "target": "productivity-program"
+      },
+      {
+        "name": "assessDate",
+        "type": "date",
+        "title": {
+          "en": "Date",
+          "fa": "تاریخ"
+        }
+      },
+      {
+        "name": "affectedUnits",
+        "type": "text",
+        "title": {
+          "en": "Affected units",
+          "fa": "واحدهای متأثر"
+        },
+        "maxLength": 500
+      },
+      {
+        "name": "people",
+        "type": "number",
+        "title": {
+          "en": "People affected",
+          "fa": "تعداد افراد متأثر"
+        },
+        "min": 0
+      },
+      {
+        "name": "assessor",
+        "type": "user",
+        "title": {
+          "en": "Assessor",
+          "fa": "ارزیاب"
+        }
+      },
+      {
+        "name": "awareness",
+        "type": "number",
+        "title": {
+          "en": "Awareness (1-5)",
+          "fa": "آگاهی (۱ تا ۵)"
+        },
+        "required": true,
+        "min": 1,
+        "max": 5
+      },
+      {
+        "name": "desire",
+        "type": "number",
+        "title": {
+          "en": "Desire (1-5)",
+          "fa": "میل (۱ تا ۵)"
+        },
+        "required": true,
+        "min": 1,
+        "max": 5
+      },
+      {
+        "name": "knowledge",
+        "type": "number",
+        "title": {
+          "en": "Knowledge (1-5)",
+          "fa": "دانش (۱ تا ۵)"
+        },
+        "required": true,
+        "min": 1,
+        "max": 5
+      },
+      {
+        "name": "ability",
+        "type": "number",
+        "title": {
+          "en": "Ability (1-5)",
+          "fa": "توانایی (۱ تا ۵)"
+        },
+        "required": true,
+        "min": 1,
+        "max": 5
+      },
+      {
+        "name": "reinforcement",
+        "type": "number",
+        "title": {
+          "en": "Reinforcement (1-5)",
+          "fa": "تقویت (۱ تا ۵)"
+        },
+        "required": true,
+        "min": 1,
+        "max": 5
+      },
+      {
+        "name": "evidence",
+        "type": "text",
+        "title": {
+          "en": "Evidence",
+          "fa": "شواهد"
+        },
+        "multiline": true
+      },
+      {
+        "name": "mainGap",
+        "type": "choice",
+        "title": {
+          "en": "Main gap",
+          "fa": "شکاف اصلی"
+        },
+        "compute": "if(coalesce(values.awareness, 5) <= 2, 'AWARENESS', if(coalesce(values.desire, 5) <= 2, 'DESIRE', if(coalesce(values.knowledge, 5) <= 2, 'KNOWLEDGE', if(coalesce(values.ability, 5) <= 2, 'ABILITY', if(coalesce(values.reinforcement, 5) <= 2, 'REINFORCEMENT', 'NONE')))))",
+        "list": "productivity-adkar-gap"
+      }
+    ],
+    "permissions": {
+      "read": "Productivity.View",
+      "create": "Productivity.Edit",
+      "edit": "Productivity.Edit",
+      "delete": "Productivity.Approve"
+    }
+  }
+}

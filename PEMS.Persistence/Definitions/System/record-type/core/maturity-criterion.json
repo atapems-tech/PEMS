@@ -1,0 +1,74 @@
+{
+  "kind": "record-type",
+  "key": "maturity-criterion",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Maturity criterion",
+    "fa": "معیار بلوغ"
+  },
+  "description": {
+    "en": "What a process or sub-process must show to reach a level (1 Initial to 5 Continuous improvement).",
+    "fa": "آنچه فرآیند یا زیرفرآیند برای رسیدن به یک سطح باید نشان دهد (۱ آغازین تا ۵ بهبود مستمر)."
+  },
+  "payload": {
+    "titleField": "criterion",
+    "fields": [
+      {
+        "name": "process",
+        "type": "text",
+        "title": {
+          "en": "Process",
+          "fa": "فرآیند"
+        },
+        "maxLength": 100,
+        "required": true
+      },
+      {
+        "name": "subProcess",
+        "type": "text",
+        "title": {
+          "en": "Sub-process",
+          "fa": "زیرفرآیند"
+        },
+        "maxLength": 200
+      },
+      {
+        "name": "level",
+        "type": "number",
+        "title": {
+          "en": "Level (1-5)",
+          "fa": "سطح (۱ تا ۵)"
+        },
+        "required": true,
+        "min": 1,
+        "max": 5
+      },
+      {
+        "name": "criterion",
+        "type": "text",
+        "title": {
+          "en": "Criterion",
+          "fa": "معیار"
+        },
+        "maxLength": 1000,
+        "required": true
+      },
+      {
+        "name": "criterionFa",
+        "type": "text",
+        "title": {
+          "en": "Criterion (Persian)",
+          "fa": "معیار (فارسی)"
+        },
+        "maxLength": 1000
+      }
+    ],
+    "permissions": {
+      "read": "Maturity.View",
+      "create": "Maturity.Edit",
+      "edit": "Maturity.Edit",
+      "delete": "Maturity.Approve"
+    }
+  }
+}

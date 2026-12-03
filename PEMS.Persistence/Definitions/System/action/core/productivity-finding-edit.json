@@ -1,0 +1,42 @@
+{
+  "kind": "action",
+  "key": "productivity-finding-edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Edit strength or opportunity",
+    "fa": "ویرایش قوت یا فرصت بهبود"
+  },
+  "description": {
+    "en": "Saves a strength or opportunity.",
+    "fa": "ذخیره‌ی قوت یا فرصت بهبود."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.update",
+    "parameters": {
+      "recordType": "productivity-finding",
+      "map": {
+        "assessmentId": "assessmentId",
+        "findingType": "findingType",
+        "finding": "finding",
+        "evidence": "evidence",
+        "proposedAction": "proposedAction",
+        "unit": "unit",
+        "route": "route",
+        "linkedAction": "linkedAction",
+        "findingStatus": "findingStatus"
+      },
+      "required": [
+        "assessmentId",
+        "findingType",
+        "finding"
+      ]
+    },
+    "success": {
+      "en": "Strength or opportunity saved.",
+      "fa": "قوت یا فرصت بهبود ثبت شد."
+    },
+    "redirect": "/p/productivity-findings"
+  }
+}

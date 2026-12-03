@@ -1,0 +1,57 @@
+{
+  "kind": "workflow",
+  "key": "maturity-assessment",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Maturity assessment",
+    "fa": "ارزیابی بلوغ"
+  },
+  "description": {
+    "en": "Process of the maturity assessment.",
+    "fa": "فرآیند ارزیابی بلوغ."
+  },
+  "payload": {
+    "module": "Maturity",
+    "context": "MaturityAssessment",
+    "name": "Maturity assessment",
+    "stages": [
+      {
+        "key": "approval",
+        "name": "Process owner approval",
+        "nameFa": "تأیید متولی فرآیند",
+        "order": 1,
+        "stageType": "Sequential",
+        "responsibleRole": "Maturity.ProcessOwner",
+        "approvalStrategy": "AnyApproval",
+        "isMandatory": true
+      }
+    ],
+    "transitions": [
+      {
+        "from": null,
+        "to": "approval",
+        "action": "Start",
+        "priority": 0
+      },
+      {
+        "from": "approval",
+        "to": null,
+        "action": "Approve",
+        "priority": 0,
+        "label": "Approve",
+        "labelFa": "تأیید",
+        "forbidInitiator": true,
+        "permission": "Maturity.Approve"
+      },
+      {
+        "from": "approval",
+        "to": null,
+        "action": "Reject",
+        "priority": 0,
+        "label": "Return to the assessor",
+        "labelFa": "بازگشت به ارزیاب"
+      }
+    ]
+  }
+}

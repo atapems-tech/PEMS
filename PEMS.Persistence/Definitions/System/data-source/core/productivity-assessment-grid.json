@@ -1,0 +1,57 @@
+{
+  "kind": "data-source",
+  "key": "productivity-assessment-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Criterion self-assessments",
+    "fa": "خودارزیابی‌های معیار"
+  },
+  "description": {
+    "en": "Rows of Criterion self-assessments",
+    "fa": "ردیف‌های خودارزیابی‌های معیار"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "productivity-assessment",
+      "fields": [
+        "code",
+        "period",
+        "criterion",
+        "workingGroup",
+        "scoringDate",
+        "assessor1",
+        "assessor2",
+        "s1",
+        "e1",
+        "s2",
+        "e2",
+        "s3",
+        "e3",
+        "s4",
+        "e4",
+        "s5",
+        "e5",
+        "s6",
+        "e6",
+        "average",
+        "finalPct",
+        "criterionPoints",
+        "points",
+        "status",
+        "isActive"
+      ],
+      "search": [
+        "code",
+        "period",
+        "workingGroup",
+        "e1"
+      ],
+      "sort": [
+        "-code"
+      ]
+    }
+  }
+}

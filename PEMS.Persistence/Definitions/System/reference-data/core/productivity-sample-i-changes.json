@@ -1,0 +1,35 @@
+{
+  "kind": "reference-data",
+  "key": "productivity-sample-i-changes",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Sample: change needs",
+    "fa": "نمونه: نیازهای تغییر"
+  },
+  "description": {
+    "en": "Synthetic demo rows (applied only where samples are on).",
+    "fa": "ردیف‌های نمایشی ساختگی (فقط جایی که نمونه‌ها روشن است)."
+  },
+  "payload": {
+    "list": "productivity-sample-i-changes",
+    "recordType": "productivity-change-need",
+    "owner": "application",
+    "sample": true,
+    "rows": [
+      {
+        "key": "DEMO-NT-1",
+        "values": {
+          "code": "DEMO-NT-001",
+          "sourceType": "CHANGE_SOURCE__PROJECT",
+          "projectId": "DEMO-BP-1",
+          "description": "Update the dispatch procedure after the pilot.",
+          "recordedDate": "2030-05-28",
+          "referralDate": "2030-06-02",
+          "result": "CHANGE_RESULT__APPROVED",
+          "status": "awaiting-result"
+        }
+      }
+    ]
+  }
+}

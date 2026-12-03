@@ -1,0 +1,221 @@
+{
+  "kind": "menu",
+  "key": "productivity-menu",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Productivity and transformation: menu",
+    "fa": "بهره‌وری و تحول: منو"
+  },
+  "description": {
+    "en": "Sidebar entries of the module.",
+    "fa": "ورودی‌های نوار کناری ماژول."
+  },
+  "payload": {
+    "items": [
+      {
+        "key": "productivity",
+        "kind": "section",
+        "order": 640,
+        "title": {
+          "en": "Productivity and transformation",
+          "fa": "بهره‌وری و تحول"
+        },
+        "icon": "bi-graph-up-arrow",
+        "rule": "Perm:Productivity.View"
+      },
+      {
+        "key": "productivity-assessments",
+        "parent": "productivity",
+        "kind": "link",
+        "order": 1,
+        "title": {
+          "en": "Self-assessments",
+          "fa": "خودارزیابی‌ها"
+        },
+        "page": "productivity-assessments",
+        "rule": "Perm:Productivity.View"
+      },
+      {
+        "key": "productivity-findings",
+        "parent": "productivity",
+        "kind": "link",
+        "order": 2,
+        "title": {
+          "en": "Strengths and opportunities",
+          "fa": "قوت‌ها و فرصت‌ها"
+        },
+        "page": "productivity-findings",
+        "rule": "Perm:Productivity.View"
+      },
+      {
+        "key": "productivity-evidence",
+        "parent": "productivity",
+        "kind": "link",
+        "order": 3,
+        "title": {
+          "en": "Evidence checklist",
+          "fa": "چک‌لیست شواهد"
+        },
+        "page": "productivity-evidence-questions",
+        "rule": "Perm:Productivity.View"
+      },
+      {
+        "key": "productivity-groups",
+        "parent": "productivity",
+        "kind": "link",
+        "order": 4,
+        "title": {
+          "en": "Working groups",
+          "fa": "کارگروه‌ها"
+        },
+        "page": "productivity-working-groups",
+        "rule": "Perm:Productivity.View"
+      },
+      {
+        "key": "productivity-services",
+        "parent": "productivity",
+        "kind": "link",
+        "order": 5,
+        "title": {
+          "en": "Assessment services",
+          "fa": "سرویس‌های ارزیابی"
+        },
+        "page": "productivity-assessment-services",
+        "rule": "Perm:Productivity.View"
+      },
+      {
+        "key": "productivity-benchmarks",
+        "parent": "productivity",
+        "kind": "link",
+        "order": 6,
+        "title": {
+          "en": "Benchmarking",
+          "fa": "هم‌طرازی"
+        },
+        "page": "productivity-benchmarks",
+        "rule": "Perm:Productivity.View"
+      },
+      {
+        "key": "productivity-awards",
+        "parent": "productivity",
+        "kind": "link",
+        "order": 7,
+        "title": {
+          "en": "Award decisions",
+          "fa": "تصمیم‌های جایزه"
+        },
+        "page": "productivity-award-decisions",
+        "rule": "Perm:Productivity.View"
+      },
+      {
+        "key": "productivity-inputs",
+        "parent": "productivity",
+        "kind": "link",
+        "order": 8,
+        "title": {
+          "en": "Improvement inputs",
+          "fa": "ورودی‌های بهبود"
+        },
+        "page": "productivity-inputs",
+        "rule": "Perm:Productivity.View"
+      },
+      {
+        "key": "productivity-projects",
+        "parent": "productivity",
+        "kind": "link",
+        "order": 9,
+        "title": {
+          "en": "Improvement projects",
+          "fa": "پروژه‌های بهبود"
+        },
+        "page": "productivity-projects",
+        "rule": "Perm:Productivity.View"
+      },
+      {
+        "key": "productivity-savings",
+        "parent": "productivity",
+        "kind": "link",
+        "order": 10,
+        "title": {
+          "en": "Saving estimates",
+          "fa": "برآوردهای صرفه"
+        },
+        "page": "productivity-savings",
+        "rule": "Perm:Productivity.View"
+      },
+      {
+        "key": "productivity-changes",
+        "parent": "productivity",
+        "kind": "link",
+        "order": 11,
+        "title": {
+          "en": "Change needs",
+          "fa": "نیازهای تغییر"
+        },
+        "page": "productivity-change-needs",
+        "rule": "Perm:Productivity.View"
+      },
+      {
+        "key": "productivity-programs",
+        "parent": "productivity",
+        "kind": "link",
+        "order": 12,
+        "title": {
+          "en": "Transformation programs",
+          "fa": "برنامه‌های تحول"
+        },
+        "page": "productivity-programs",
+        "rule": "Perm:Productivity.View"
+      },
+      {
+        "key": "productivity-readiness",
+        "parent": "productivity",
+        "kind": "link",
+        "order": 13,
+        "title": {
+          "en": "Readiness assessments",
+          "fa": "ارزیابی‌های آمادگی"
+        },
+        "page": "productivity-readiness",
+        "rule": "Perm:Productivity.View"
+      },
+      {
+        "key": "productivity-values",
+        "parent": "productivity",
+        "kind": "link",
+        "order": 14,
+        "title": {
+          "en": "Values and behaviour codes",
+          "fa": "ارزش‌ها و کدهای رفتاری"
+        },
+        "page": "productivity-values",
+        "rule": "Perm:Productivity.View"
+      },
+      {
+        "key": "productivity-redesign",
+        "parent": "productivity",
+        "kind": "link",
+        "order": 15,
+        "title": {
+          "en": "Redesign priority",
+          "fa": "اولویت بازطراحی"
+        },
+        "page": "productivity-redesigns",
+        "rule": "Perm:Productivity.View"
+      },
+      {
+        "key": "productivity-stages",
+        "parent": "productivity",
+        "kind": "link",
+        "order": 16,
+        "title": {
+          "en": "Project stages",
+          "fa": "مراحل پروژه"
+        },
+        "page": "productivity-stages",
+        "rule": "Perm:Productivity.View"
+      }
+    ]
+  }
+}

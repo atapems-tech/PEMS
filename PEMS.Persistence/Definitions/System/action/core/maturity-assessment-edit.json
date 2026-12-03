@@ -1,0 +1,38 @@
+{
+  "kind": "action",
+  "key": "maturity-assessment-edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Edit maturity assessment",
+    "fa": "ویرایش ارزیابی بلوغ"
+  },
+  "description": {
+    "en": "Saves a maturity assessment.",
+    "fa": "ذخیره‌ی ارزیابی بلوغ."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.update",
+    "parameters": {
+      "recordType": "maturity-assessment",
+      "map": {
+        "process": "process",
+        "period": "period",
+        "assessDate": "assessDate",
+        "assessor": "assessor",
+        "approver": "approver",
+        "overallLevel": "overallLevel"
+      },
+      "required": [
+        "process",
+        "period"
+      ]
+    },
+    "success": {
+      "en": "Maturity assessment saved.",
+      "fa": "ارزیابی بلوغ ثبت شد."
+    },
+    "redirect": "/p/maturity-assessments"
+  }
+}

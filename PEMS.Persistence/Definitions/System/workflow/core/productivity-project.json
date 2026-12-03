@@ -1,0 +1,118 @@
+{
+  "kind": "workflow",
+  "key": "productivity-project",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Improvement project",
+    "fa": "پروژه‌ی بهبود"
+  },
+  "description": {
+    "en": "Process of the improvement project.",
+    "fa": "فرآیند پروژه‌ی بهبود."
+  },
+  "payload": {
+    "module": "Productivity",
+    "context": "ImprovementProject",
+    "name": "Improvement project",
+    "stages": [
+      {
+        "key": "charter-review",
+        "name": "Charter review",
+        "nameFa": "بررسی منشور",
+        "order": 1,
+        "stageType": "Sequential",
+        "responsibleRole": "Productivity.UnitManager",
+        "approvalStrategy": "AnyApproval",
+        "isMandatory": true
+      },
+      {
+        "key": "running",
+        "name": "In progress",
+        "nameFa": "در حال اجرا",
+        "order": 2,
+        "stageType": "Sequential",
+        "responsibleRole": "Productivity.ProjectLeader",
+        "approvalStrategy": "AnyApproval",
+        "isMandatory": true
+      },
+      {
+        "key": "closing-review",
+        "name": "Closing review",
+        "nameFa": "بررسی پایان",
+        "order": 3,
+        "stageType": "Sequential",
+        "responsibleRole": "Productivity.Specialist",
+        "approvalStrategy": "AnyApproval",
+        "isMandatory": true
+      },
+      {
+        "key": "standardization",
+        "name": "Standardization",
+        "nameFa": "استانداردسازی",
+        "order": 4,
+        "stageType": "Sequential",
+        "responsibleRole": "Productivity.Specialist",
+        "approvalStrategy": "AnyApproval",
+        "isMandatory": true
+      }
+    ],
+    "transitions": [
+      {
+        "from": null,
+        "to": "charter-review",
+        "action": "Start",
+        "priority": 0
+      },
+      {
+        "from": "charter-review",
+        "to": "running",
+        "action": "Approve",
+        "priority": 0,
+        "label": "Approve the charter",
+        "labelFa": "تأیید منشور",
+        "forbidInitiator": true
+      },
+      {
+        "from": "charter-review",
+        "to": null,
+        "action": "Reject",
+        "priority": 0,
+        "label": "Reject the charter",
+        "labelFa": "رد منشور"
+      },
+      {
+        "from": "running",
+        "to": "closing-review",
+        "action": "Approve",
+        "priority": 0,
+        "label": "Close the project",
+        "labelFa": "بستن پروژه"
+      },
+      {
+        "from": "closing-review",
+        "to": "standardization",
+        "action": "Approve",
+        "priority": 0,
+        "label": "Accept the result",
+        "labelFa": "پذیرش نتیجه"
+      },
+      {
+        "from": "closing-review",
+        "to": "running",
+        "action": "Reject",
+        "priority": 0,
+        "label": "Back to the project",
+        "labelFa": "بازگشت به پروژه"
+      },
+      {
+        "from": "standardization",
+        "to": null,
+        "action": "Approve",
+        "priority": 0,
+        "label": "Standardized",
+        "labelFa": "استانداردشد"
+      }
+    ]
+  }
+}

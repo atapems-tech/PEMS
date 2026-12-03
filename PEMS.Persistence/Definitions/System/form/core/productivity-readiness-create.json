@@ -1,0 +1,139 @@
+{
+  "kind": "form",
+  "key": "productivity-readiness-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "New readiness assessment",
+    "fa": "ارزیابی آمادگی جدید"
+  },
+  "description": {
+    "en": "Form: new readiness assessment",
+    "fa": "فرم: ارزیابی آمادگی جدید"
+  },
+  "payload": {
+    "id": "productivity-readiness-create",
+    "openIn": "dialog",
+    "title": {
+      "en": "New readiness assessment",
+      "fa": "ارزیابی آمادگی جدید"
+    },
+    "submitLabel": {
+      "en": "Save",
+      "fa": "ثبت"
+    },
+    "actionKey": "productivity-readiness-create",
+    "columns": 2,
+    "fields": [
+      {
+        "name": "programId",
+        "label": {
+          "en": "Program",
+          "fa": "برنامه"
+        },
+        "kind": "select",
+        "required": true,
+        "optionsFrom": "productivity-program-options"
+      },
+      {
+        "name": "assessDate",
+        "label": {
+          "en": "Date",
+          "fa": "تاریخ"
+        },
+        "kind": "date"
+      },
+      {
+        "name": "affectedUnits",
+        "label": {
+          "en": "Affected units",
+          "fa": "واحدهای متأثر"
+        },
+        "kind": "text",
+        "maxLength": 500
+      },
+      {
+        "name": "people",
+        "label": {
+          "en": "People affected",
+          "fa": "تعداد افراد متأثر"
+        },
+        "kind": "number",
+        "min": 0
+      },
+      {
+        "name": "assessor",
+        "label": {
+          "en": "Assessor",
+          "fa": "ارزیاب"
+        },
+        "kind": "text",
+        "maxLength": 256
+      },
+      {
+        "name": "awareness",
+        "label": {
+          "en": "Awareness (1-5)",
+          "fa": "آگاهی (۱ تا ۵)"
+        },
+        "kind": "number",
+        "required": true,
+        "min": 1,
+        "max": 5
+      },
+      {
+        "name": "desire",
+        "label": {
+          "en": "Desire (1-5)",
+          "fa": "میل (۱ تا ۵)"
+        },
+        "kind": "number",
+        "required": true,
+        "min": 1,
+        "max": 5
+      },
+      {
+        "name": "knowledge",
+        "label": {
+          "en": "Knowledge (1-5)",
+          "fa": "دانش (۱ تا ۵)"
+        },
+        "kind": "number",
+        "required": true,
+        "min": 1,
+        "max": 5
+      },
+      {
+        "name": "ability",
+        "label": {
+          "en": "Ability (1-5)",
+          "fa": "توانایی (۱ تا ۵)"
+        },
+        "kind": "number",
+        "required": true,
+        "min": 1,
+        "max": 5
+      },
+      {
+        "name": "reinforcement",
+        "label": {
+          "en": "Reinforcement (1-5)",
+          "fa": "تقویت (۱ تا ۵)"
+        },
+        "kind": "number",
+        "required": true,
+        "min": 1,
+        "max": 5
+      },
+      {
+        "name": "evidence",
+        "label": {
+          "en": "Evidence",
+          "fa": "شواهد"
+        },
+        "kind": "textarea",
+        "span": 2
+      }
+    ]
+  }
+}

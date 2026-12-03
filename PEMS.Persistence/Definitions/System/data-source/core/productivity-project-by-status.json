@@ -1,0 +1,28 @@
+{
+  "kind": "data-source",
+  "key": "productivity-project-by-status",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Improvement projects by status",
+    "fa": "پروژه‌های بهبود بر حسب وضعیت"
+  },
+  "description": {
+    "en": "Counts for the dashboard.",
+    "fa": "شمارش برای داشبورد."
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record-aggregate",
+    "parameters": {
+      "recordType": "productivity-project",
+      "groupBy": "status",
+      "measures": [
+        {
+          "name": "count",
+          "fn": "count"
+        }
+      ]
+    }
+  }
+}

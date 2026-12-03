@@ -1,0 +1,38 @@
+{
+  "kind": "action",
+  "key": "productivity-project-step-edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Edit project activity",
+    "fa": "ویرایش فعالیت پروژه"
+  },
+  "description": {
+    "en": "Saves a project activity.",
+    "fa": "ذخیره‌ی فعالیت پروژه."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.update",
+    "parameters": {
+      "recordType": "productivity-project-step",
+      "map": {
+        "projectId": "projectId",
+        "activity": "activity",
+        "owner": "owner",
+        "startDate": "startDate",
+        "endDate": "endDate",
+        "stepStatus": "stepStatus"
+      },
+      "required": [
+        "projectId",
+        "activity"
+      ]
+    },
+    "success": {
+      "en": "Project activity saved.",
+      "fa": "فعالیت پروژه ثبت شد."
+    },
+    "redirect": "/p/productivity-project-steps"
+  }
+}

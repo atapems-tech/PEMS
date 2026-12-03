@@ -1,0 +1,39 @@
+{
+  "kind": "action",
+  "key": "maturity-row-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "New maturity row",
+    "fa": "سطر ارزیابی بلوغ جدید"
+  },
+  "description": {
+    "en": "Creates a maturity row.",
+    "fa": "ثبت سطر ارزیابی بلوغ."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.create",
+    "parameters": {
+      "recordType": "maturity-row",
+      "map": {
+        "assessmentId": "assessmentId",
+        "subProcess": "subProcess",
+        "currentLevel": "currentLevel",
+        "evidence": "evidence",
+        "targetLevel": "targetLevel",
+        "action": "action"
+      },
+      "required": [
+        "assessmentId",
+        "subProcess",
+        "currentLevel"
+      ]
+    },
+    "success": {
+      "en": "Maturity row saved.",
+      "fa": "سطر ارزیابی بلوغ ثبت شد."
+    },
+    "redirect": "/p/maturity-rows"
+  }
+}

@@ -1,0 +1,163 @@
+{
+  "kind": "form",
+  "key": "productivity-benchmark-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "New benchmarking",
+    "fa": "هم‌طرازی جدید"
+  },
+  "description": {
+    "en": "Form: new benchmarking",
+    "fa": "فرم: هم‌طرازی جدید"
+  },
+  "payload": {
+    "id": "productivity-benchmark-create",
+    "openIn": "dialog",
+    "title": {
+      "en": "New benchmarking",
+      "fa": "هم‌طرازی جدید"
+    },
+    "submitLabel": {
+      "en": "Save",
+      "fa": "ثبت"
+    },
+    "actionKey": "productivity-benchmark-create",
+    "columns": 2,
+    "fields": [
+      {
+        "name": "visitDate",
+        "label": {
+          "en": "Date",
+          "fa": "تاریخ"
+        },
+        "kind": "date"
+      },
+      {
+        "name": "partner",
+        "label": {
+          "en": "Partner",
+          "fa": "شریک هم‌طرازی"
+        },
+        "kind": "text",
+        "required": true,
+        "maxLength": 200
+      },
+      {
+        "name": "benchmarkType",
+        "label": {
+          "en": "Type",
+          "fa": "نوع"
+        },
+        "kind": "select",
+        "required": true,
+        "optionsFrom": "productivity-opt-benchmark-type"
+      },
+      {
+        "name": "subject",
+        "label": {
+          "en": "Subject",
+          "fa": "موضوع"
+        },
+        "kind": "text",
+        "required": true,
+        "maxLength": 300
+      },
+      {
+        "name": "criterion",
+        "label": {
+          "en": "EFQM criterion",
+          "fa": "معیار EFQM"
+        },
+        "kind": "select",
+        "options": [
+          {
+            "value": "C1",
+            "label": {
+              "en": "Purpose, vision and strategy",
+              "fa": "مأموریت، چشم‌انداز و استراتژی"
+            }
+          },
+          {
+            "value": "C2",
+            "label": {
+              "en": "Organizational culture and leadership",
+              "fa": "فرهنگ سازمانی و رهبری"
+            }
+          },
+          {
+            "value": "C3",
+            "label": {
+              "en": "Engaging stakeholders",
+              "fa": "درگیرسازی ذی‌نفعان"
+            }
+          },
+          {
+            "value": "C4",
+            "label": {
+              "en": "Creating sustainable value",
+              "fa": "ایجاد ارزش پایدار"
+            }
+          },
+          {
+            "value": "C5",
+            "label": {
+              "en": "Driving performance and transformation",
+              "fa": "هدایت عملکرد و تحول"
+            }
+          },
+          {
+            "value": "C6",
+            "label": {
+              "en": "Stakeholder perceptions",
+              "fa": "برداشت ذی‌نفعان"
+            }
+          },
+          {
+            "value": "C7",
+            "label": {
+              "en": "Strategic and operational performance",
+              "fa": "عملکرد راهبردی و عملیاتی"
+            }
+          }
+        ]
+      },
+      {
+        "name": "team",
+        "label": {
+          "en": "Team",
+          "fa": "اعضای هیئت"
+        },
+        "kind": "text",
+        "maxLength": 500
+      },
+      {
+        "name": "plan",
+        "label": {
+          "en": "Plan: goal, questions, base opportunity",
+          "fa": "برنامه: هدف، پرسش‌ها، فرصت مبنا"
+        },
+        "kind": "textarea",
+        "span": 2
+      },
+      {
+        "name": "findings",
+        "label": {
+          "en": "Findings",
+          "fa": "یافته‌ها"
+        },
+        "kind": "textarea",
+        "span": 2
+      },
+      {
+        "name": "lessonRef",
+        "label": {
+          "en": "Lesson learned reference",
+          "fa": "ارجاع درس‌آموخته"
+        },
+        "kind": "text",
+        "maxLength": 60
+      }
+    ]
+  }
+}

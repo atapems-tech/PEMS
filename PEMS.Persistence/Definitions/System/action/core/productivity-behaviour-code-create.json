@@ -1,0 +1,49 @@
+{
+  "kind": "action",
+  "key": "productivity-behaviour-code-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "New behaviour code",
+    "fa": "کد رفتاری جدید"
+  },
+  "description": {
+    "en": "Creates a behaviour code.",
+    "fa": "ثبت کد رفتاری."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.create",
+    "parameters": {
+      "recordType": "productivity-behaviour-code",
+      "map": {
+        "valueId": "valueId",
+        "code": "code",
+        "statement": "statement",
+        "statementFa": "statementFa",
+        "displayOrder": "displayOrder"
+      },
+      "required": [
+        "valueId",
+        "code",
+        "statement"
+      ],
+      "unique": [
+        {
+          "fields": [
+            "code"
+          ],
+          "message": {
+            "en": "This code already exists.",
+            "fa": "این کد قبلاً ثبت شده است."
+          }
+        }
+      ]
+    },
+    "success": {
+      "en": "Behaviour code saved.",
+      "fa": "کد رفتاری ثبت شد."
+    },
+    "redirect": "/p/productivity-behaviour-codes"
+  }
+}

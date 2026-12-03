@@ -1,0 +1,70 @@
+{
+  "kind": "record-type",
+  "key": "productivity-standardization",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Standardization action",
+    "fa": "اقدام استانداردسازی"
+  },
+  "description": {
+    "en": "Updated documents, training and the six-month sustainability check of a project.",
+    "fa": "به‌روزرسانی مدارک، آموزش و پایش پایداری شش‌ماهه‌ی پروژه."
+  },
+  "payload": {
+    "titleField": "action",
+    "fields": [
+      {
+        "name": "projectId",
+        "type": "lookup",
+        "title": {
+          "en": "Project",
+          "fa": "پروژه"
+        },
+        "required": true,
+        "target": "productivity-project"
+      },
+      {
+        "name": "action",
+        "type": "text",
+        "title": {
+          "en": "Action",
+          "fa": "اقدام"
+        },
+        "maxLength": 300,
+        "required": true
+      },
+      {
+        "name": "owner",
+        "type": "user",
+        "title": {
+          "en": "Owner",
+          "fa": "مسئول"
+        }
+      },
+      {
+        "name": "dueDate",
+        "type": "date",
+        "title": {
+          "en": "Due date",
+          "fa": "مهلت"
+        }
+      },
+      {
+        "name": "stepStatus",
+        "type": "lookup",
+        "title": {
+          "en": "State",
+          "fa": "وضعیت"
+        },
+        "target": "productivity-option"
+      }
+    ],
+    "permissions": {
+      "read": "Productivity.View",
+      "create": "Productivity.Edit",
+      "edit": "Productivity.Edit",
+      "delete": "Productivity.Approve"
+    }
+  }
+}

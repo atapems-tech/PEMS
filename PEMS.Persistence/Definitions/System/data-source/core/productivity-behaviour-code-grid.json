@@ -1,0 +1,44 @@
+{
+  "kind": "data-source",
+  "key": "productivity-behaviour-code-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Behaviour codes",
+    "fa": "کدهای رفتاری"
+  },
+  "description": {
+    "en": "Rows of Behaviour codes",
+    "fa": "ردیف‌های کدهای رفتاری"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "productivity-behaviour-code",
+      "fields": [
+        "valueId",
+        "code",
+        "statement",
+        "statementFa",
+        "displayOrder",
+        "isActive"
+      ],
+      "search": [
+        "code",
+        "statement",
+        "statementFa"
+      ],
+      "sort": [
+        "-valueId"
+      ],
+      "lookups": [
+        {
+          "name": "valueIdName",
+          "field": "valueId",
+          "label": "name"
+        }
+      ]
+    }
+  }
+}

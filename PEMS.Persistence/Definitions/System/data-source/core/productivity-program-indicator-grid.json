@@ -1,0 +1,44 @@
+{
+  "kind": "data-source",
+  "key": "productivity-program-indicator-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Program indicators",
+    "fa": "شاخص‌های برنامه"
+  },
+  "description": {
+    "en": "Rows of Program indicators",
+    "fa": "ردیف‌های شاخص‌های برنامه"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "productivity-program-indicator",
+      "fields": [
+        "programId",
+        "indicatorName",
+        "baseline",
+        "target",
+        "current",
+        "strategicLink",
+        "isActive"
+      ],
+      "search": [
+        "indicatorName",
+        "strategicLink"
+      ],
+      "sort": [
+        "-programId"
+      ],
+      "lookups": [
+        {
+          "name": "programIdName",
+          "field": "programId",
+          "label": "code"
+        }
+      ]
+    }
+  }
+}

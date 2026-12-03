@@ -1,0 +1,38 @@
+{
+  "kind": "action",
+  "key": "productivity-readiness-action-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "New readiness action",
+    "fa": "اقدام آمادگی جدید"
+  },
+  "description": {
+    "en": "Creates a readiness action.",
+    "fa": "ثبت اقدام آمادگی."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.create",
+    "parameters": {
+      "recordType": "productivity-readiness-action",
+      "map": {
+        "readinessId": "readinessId",
+        "action": "action",
+        "component": "component",
+        "owner": "owner",
+        "dueDate": "dueDate",
+        "stepStatus": "stepStatus"
+      },
+      "required": [
+        "readinessId",
+        "action"
+      ]
+    },
+    "success": {
+      "en": "Readiness action saved.",
+      "fa": "اقدام آمادگی ثبت شد."
+    },
+    "redirect": "/p/productivity-readiness-actions"
+  }
+}

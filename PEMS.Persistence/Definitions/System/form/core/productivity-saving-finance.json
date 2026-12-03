@@ -1,0 +1,64 @@
+{
+  "kind": "form",
+  "key": "productivity-saving-finance",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Finance result",
+    "fa": "نتیجه‌ی مالی"
+  },
+  "description": {
+    "en": "Finance result",
+    "fa": "نتیجه‌ی مالی"
+  },
+  "payload": {
+    "id": "productivity-saving-finance",
+    "openIn": "dialog",
+    "title": {
+      "en": "Finance result",
+      "fa": "نتیجه‌ی مالی"
+    },
+    "submitLabel": {
+      "en": "Save",
+      "fa": "ذخیره"
+    },
+    "actionKey": "productivity-saving-finance",
+    "columns": 2,
+    "fields": [
+      {
+        "name": "financeResult",
+        "label": {
+          "en": "Finance result",
+          "fa": "نتیجه‌ی مالی"
+        },
+        "kind": "select",
+        "optionsFrom": "productivity-opt-finance-result"
+      },
+      {
+        "name": "confirmedAmount",
+        "label": {
+          "en": "Confirmed amount",
+          "fa": "مبلغ تأییدشده"
+        },
+        "kind": "number"
+      },
+      {
+        "name": "financeReason",
+        "label": {
+          "en": "Reason or correction",
+          "fa": "دلیل یا اصلاح"
+        },
+        "kind": "textarea",
+        "span": 2
+      },
+      {
+        "name": "financeDate",
+        "label": {
+          "en": "Finance answer date",
+          "fa": "تاریخ پاسخ مالی"
+        },
+        "kind": "date"
+      }
+    ]
+  }
+}

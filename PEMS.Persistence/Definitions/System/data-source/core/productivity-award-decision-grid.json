@@ -1,0 +1,45 @@
+{
+  "kind": "data-source",
+  "key": "productivity-award-decision-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Award decisions",
+    "fa": "تصمیم‌های جایزه"
+  },
+  "description": {
+    "en": "Rows of Award decisions",
+    "fa": "ردیف‌های تصمیم‌های جایزه"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "productivity-award-decision",
+      "fields": [
+        "period",
+        "targetLevel",
+        "basis",
+        "decision",
+        "decidedBy",
+        "decisionDate",
+        "isActive"
+      ],
+      "search": [
+        "period",
+        "targetLevel",
+        "basis"
+      ],
+      "sort": [
+        "-period"
+      ],
+      "lookups": [
+        {
+          "name": "decisionName",
+          "field": "decision",
+          "label": "name"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "kind": "reference-data",
+  "key": "productivity-ofi-type",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Finding types",
+    "fa": "نوع یافته"
+  },
+  "description": {
+    "en": "Finding types",
+    "fa": "نوع یافته"
+  },
+  "payload": {
+    "list": "productivity-ofi-type",
+    "recordType": "productivity-option",
+    "owner": "platform",
+    "rows": [
+      {
+        "key": "OFI_TYPE__STRENGTH",
+        "values": {
+          "list": "ofi-type",
+          "code": "STRENGTH",
+          "name": "Strength",
+          "nameFa": "نقطه‌ی قوت",
+          "displayOrder": 10
+        }
+      },
+      {
+        "key": "OFI_TYPE__OFI",
+        "values": {
+          "list": "ofi-type",
+          "code": "OFI",
+          "name": "Opportunity for improvement",
+          "nameFa": "فرصت بهبود",
+          "displayOrder": 20
+        }
+      }
+    ]
+  }
+}

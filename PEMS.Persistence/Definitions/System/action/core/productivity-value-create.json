@@ -1,0 +1,49 @@
+{
+  "kind": "action",
+  "key": "productivity-value-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "New organizational value",
+    "fa": "ارزش سازمانی جدید"
+  },
+  "description": {
+    "en": "Creates a organizational value.",
+    "fa": "ثبت ارزش سازمانی."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.create",
+    "parameters": {
+      "recordType": "productivity-value",
+      "map": {
+        "code": "code",
+        "name": "name",
+        "nameFa": "nameFa",
+        "description": "description",
+        "descriptionFa": "descriptionFa",
+        "displayOrder": "displayOrder"
+      },
+      "required": [
+        "code",
+        "name"
+      ],
+      "unique": [
+        {
+          "fields": [
+            "code"
+          ],
+          "message": {
+            "en": "This code already exists.",
+            "fa": "این کد قبلاً ثبت شده است."
+          }
+        }
+      ]
+    },
+    "success": {
+      "en": "Organizational value saved.",
+      "fa": "ارزش سازمانی ثبت شد."
+    },
+    "redirect": "/p/productivity-values"
+  }
+}

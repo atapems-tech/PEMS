@@ -1,0 +1,73 @@
+{
+  "kind": "record-type",
+  "key": "productivity-behaviour-code",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Behaviour code",
+    "fa": "کد رفتاری"
+  },
+  "description": {
+    "en": "Behaviour codes of a value.",
+    "fa": "کدهای رفتاری یک ارزش."
+  },
+  "payload": {
+    "titleField": "statement",
+    "fields": [
+      {
+        "name": "valueId",
+        "type": "lookup",
+        "title": {
+          "en": "Value",
+          "fa": "ارزش"
+        },
+        "required": true,
+        "target": "productivity-value"
+      },
+      {
+        "name": "code",
+        "type": "text",
+        "title": {
+          "en": "Code",
+          "fa": "کد"
+        },
+        "maxLength": 10,
+        "required": true,
+        "unique": true
+      },
+      {
+        "name": "statement",
+        "type": "text",
+        "title": {
+          "en": "Behaviour",
+          "fa": "رفتار"
+        },
+        "maxLength": 500,
+        "required": true
+      },
+      {
+        "name": "statementFa",
+        "type": "text",
+        "title": {
+          "en": "Behaviour (Persian)",
+          "fa": "رفتار (فارسی)"
+        },
+        "maxLength": 500
+      },
+      {
+        "name": "displayOrder",
+        "type": "number",
+        "title": {
+          "en": "Order",
+          "fa": "ترتیب"
+        }
+      }
+    ],
+    "permissions": {
+      "read": "Productivity.View",
+      "create": "Productivity.Edit",
+      "edit": "Productivity.Edit",
+      "delete": "Productivity.Approve"
+    }
+  }
+}

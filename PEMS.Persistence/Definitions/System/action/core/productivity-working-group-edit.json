@@ -1,0 +1,50 @@
+{
+  "kind": "action",
+  "key": "productivity-working-group-edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Edit excellence working group",
+    "fa": "ویرایش کارگروه تعالی"
+  },
+  "description": {
+    "en": "Saves a excellence working group.",
+    "fa": "ذخیره‌ی کارگروه تعالی."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.update",
+    "parameters": {
+      "recordType": "productivity-working-group",
+      "map": {
+        "code": "code",
+        "name": "name",
+        "nameFa": "nameFa",
+        "criterion": "criterion",
+        "secretary": "secretary",
+        "memberUnits": "memberUnits"
+      },
+      "required": [
+        "code",
+        "name",
+        "criterion"
+      ],
+      "unique": [
+        {
+          "fields": [
+            "code"
+          ],
+          "message": {
+            "en": "This code already exists.",
+            "fa": "این کد قبلاً ثبت شده است."
+          }
+        }
+      ]
+    },
+    "success": {
+      "en": "Excellence working group saved.",
+      "fa": "کارگروه تعالی ثبت شد."
+    },
+    "redirect": "/p/productivity-working-groups"
+  }
+}

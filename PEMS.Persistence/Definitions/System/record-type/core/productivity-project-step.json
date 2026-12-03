@@ -1,0 +1,78 @@
+{
+  "kind": "record-type",
+  "key": "productivity-project-step",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Project activity",
+    "fa": "فعالیت پروژه"
+  },
+  "description": {
+    "en": "Stages and schedule of a project.",
+    "fa": "مراحل و زمان‌بندی پروژه."
+  },
+  "payload": {
+    "titleField": "activity",
+    "fields": [
+      {
+        "name": "projectId",
+        "type": "lookup",
+        "title": {
+          "en": "Project",
+          "fa": "پروژه"
+        },
+        "required": true,
+        "target": "productivity-project"
+      },
+      {
+        "name": "activity",
+        "type": "text",
+        "title": {
+          "en": "Stage or activity",
+          "fa": "مرحله یا فعالیت"
+        },
+        "maxLength": 300,
+        "required": true
+      },
+      {
+        "name": "owner",
+        "type": "user",
+        "title": {
+          "en": "Owner",
+          "fa": "مسئول"
+        }
+      },
+      {
+        "name": "startDate",
+        "type": "date",
+        "title": {
+          "en": "Start",
+          "fa": "شروع"
+        }
+      },
+      {
+        "name": "endDate",
+        "type": "date",
+        "title": {
+          "en": "End",
+          "fa": "پایان"
+        }
+      },
+      {
+        "name": "stepStatus",
+        "type": "lookup",
+        "title": {
+          "en": "State",
+          "fa": "وضعیت"
+        },
+        "target": "productivity-option"
+      }
+    ],
+    "permissions": {
+      "read": "Productivity.View",
+      "create": "Productivity.Edit",
+      "edit": "Productivity.Edit",
+      "delete": "Productivity.Approve"
+    }
+  }
+}

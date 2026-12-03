@@ -1,0 +1,113 @@
+{
+  "kind": "form",
+  "key": "productivity-redesign-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "New redesign candidate",
+    "fa": "نامزد بازطراحی جدید"
+  },
+  "description": {
+    "en": "Form: new redesign candidate",
+    "fa": "فرم: نامزد بازطراحی جدید"
+  },
+  "payload": {
+    "id": "productivity-redesign-create",
+    "openIn": "dialog",
+    "title": {
+      "en": "New redesign candidate",
+      "fa": "نامزد بازطراحی جدید"
+    },
+    "submitLabel": {
+      "en": "Save",
+      "fa": "ثبت"
+    },
+    "actionKey": "productivity-redesign-create",
+    "columns": 2,
+    "fields": [
+      {
+        "name": "processName",
+        "label": {
+          "en": "Process",
+          "fa": "فرآیند"
+        },
+        "kind": "text",
+        "required": true,
+        "maxLength": 200
+      },
+      {
+        "name": "strategy",
+        "label": {
+          "en": "Impact on strategic goals (1-5)",
+          "fa": "اثر بر هدف‌های استراتژیک (۱ تا ۵)"
+        },
+        "kind": "number",
+        "required": true,
+        "min": 1,
+        "max": 5
+      },
+      {
+        "name": "gap",
+        "label": {
+          "en": "Performance gap (1-5)",
+          "fa": "شکاف عملکرد (۱ تا ۵)"
+        },
+        "kind": "number",
+        "required": true,
+        "min": 1,
+        "max": 5
+      },
+      {
+        "name": "risk",
+        "label": {
+          "en": "Risk (1-5)",
+          "fa": "ریسک (۱ تا ۵)"
+        },
+        "kind": "number",
+        "required": true,
+        "min": 1,
+        "max": 5
+      },
+      {
+        "name": "waste",
+        "label": {
+          "en": "Waste and cycle time (1-5)",
+          "fa": "اتلاف و زمان چرخه (۱ تا ۵)"
+        },
+        "kind": "number",
+        "required": true,
+        "min": 1,
+        "max": 5
+      },
+      {
+        "name": "effort",
+        "label": {
+          "en": "Difficulty and capacity (1-5)",
+          "fa": "دشواری و ظرفیت اجرا (۱ تا ۵)"
+        },
+        "kind": "number",
+        "required": true,
+        "min": 1,
+        "max": 5
+      },
+      {
+        "name": "decision",
+        "label": {
+          "en": "Decision",
+          "fa": "تصمیم"
+        },
+        "kind": "select",
+        "optionsFrom": "productivity-opt-redesign-decision"
+      },
+      {
+        "name": "note",
+        "label": {
+          "en": "Note",
+          "fa": "توضیح"
+        },
+        "kind": "textarea",
+        "span": 2
+      }
+    ]
+  }
+}

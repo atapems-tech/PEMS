@@ -1,0 +1,50 @@
+{
+  "kind": "action",
+  "key": "productivity-evidence-question-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "New evidence checklist question",
+    "fa": "پرسش چک‌لیست شواهد جدید"
+  },
+  "description": {
+    "en": "Creates a evidence checklist question.",
+    "fa": "ثبت پرسش چک‌لیست شواهد."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.create",
+    "parameters": {
+      "recordType": "productivity-evidence-question",
+      "map": {
+        "code": "code",
+        "criterion": "criterion",
+        "question": "question",
+        "questionFa": "questionFa",
+        "evidenceState": "evidenceState",
+        "evidenceRef": "evidenceRef"
+      },
+      "required": [
+        "code",
+        "criterion",
+        "question"
+      ],
+      "unique": [
+        {
+          "fields": [
+            "code"
+          ],
+          "message": {
+            "en": "This code already exists.",
+            "fa": "این کد قبلاً ثبت شده است."
+          }
+        }
+      ]
+    },
+    "success": {
+      "en": "Evidence checklist question saved.",
+      "fa": "پرسش چک‌لیست شواهد ثبت شد."
+    },
+    "redirect": "/p/productivity-evidence-questions"
+  }
+}

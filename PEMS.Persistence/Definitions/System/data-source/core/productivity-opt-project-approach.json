@@ -1,0 +1,25 @@
+{
+  "kind": "data-source",
+  "key": "productivity-opt-project-approach",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Project approaches",
+    "fa": "رویکرد پروژه"
+  },
+  "description": {
+    "en": "Options: Project approaches",
+    "fa": "گزینه‌ها: رویکرد پروژه"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record-options",
+    "parameters": {
+      "recordType": "productivity-option",
+      "label": "name",
+      "where": {
+        "list": "project-approach"
+      }
+    }
+  }
+}

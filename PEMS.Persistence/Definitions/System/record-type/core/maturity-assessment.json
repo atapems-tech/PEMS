@@ -1,0 +1,98 @@
+{
+  "kind": "record-type",
+  "key": "maturity-assessment",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Maturity assessment",
+    "fa": "ارزیابی بلوغ"
+  },
+  "description": {
+    "en": "Yearly maturity assessment of a process (form F14). Overall level = the lowest level whose criteria are all met.",
+    "fa": "ارزیابی سالانه‌ی بلوغ یک فرآیند (فرم F14). سطح کلی = پایین‌ترین سطحی که همه‌ی معیارهایش احراز شده."
+  },
+  "payload": {
+    "titleField": "code",
+    "fields": [
+      {
+        "name": "code",
+        "type": "text",
+        "title": {
+          "en": "Number",
+          "fa": "شماره"
+        },
+        "maxLength": 30,
+        "numbering": "MA-{jyyyy}-{seq:2}"
+      },
+      {
+        "name": "process",
+        "type": "text",
+        "title": {
+          "en": "Process",
+          "fa": "فرآیند"
+        },
+        "maxLength": 100,
+        "required": true
+      },
+      {
+        "name": "period",
+        "type": "text",
+        "title": {
+          "en": "Period",
+          "fa": "دوره"
+        },
+        "maxLength": 20,
+        "required": true
+      },
+      {
+        "name": "assessDate",
+        "type": "date",
+        "title": {
+          "en": "Date",
+          "fa": "تاریخ"
+        }
+      },
+      {
+        "name": "assessor",
+        "type": "user",
+        "title": {
+          "en": "Assessor",
+          "fa": "ارزیاب"
+        }
+      },
+      {
+        "name": "approver",
+        "type": "user",
+        "title": {
+          "en": "Approver",
+          "fa": "تأییدکننده"
+        }
+      },
+      {
+        "name": "overallLevel",
+        "type": "number",
+        "title": {
+          "en": "Overall level",
+          "fa": "سطح کلی"
+        },
+        "min": 1,
+        "max": 5
+      },
+      {
+        "name": "status",
+        "type": "status",
+        "title": {
+          "en": "Status",
+          "fa": "وضعیت"
+        },
+        "workflow": "maturity-assessment"
+      }
+    ],
+    "permissions": {
+      "read": "Maturity.View",
+      "create": "Maturity.Edit",
+      "edit": "Maturity.Edit",
+      "delete": "Maturity.Approve"
+    }
+  }
+}

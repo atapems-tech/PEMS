@@ -1,0 +1,124 @@
+{
+  "kind": "record-type",
+  "key": "productivity-change-need",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Change need",
+    "fa": "نیاز به تغییر"
+  },
+  "description": {
+    "en": "A change that a project, program, strategic action or risk needs: recorded and referred here, decided in change management.",
+    "fa": "تغییری که پروژه، برنامه، اقدام استراتژیک یا ریسک لازم دارد: این‌جا ثبت و ارجاع و در مدیریت تغییر تصمیم‌گیری می‌شود."
+  },
+  "payload": {
+    "titleField": "description",
+    "fields": [
+      {
+        "name": "code",
+        "type": "text",
+        "title": {
+          "en": "Number",
+          "fa": "شماره"
+        },
+        "maxLength": 30,
+        "numbering": "NT-{seq:3}"
+      },
+      {
+        "name": "sourceType",
+        "type": "lookup",
+        "title": {
+          "en": "Source type",
+          "fa": "نوع منبع"
+        },
+        "target": "productivity-option",
+        "required": true
+      },
+      {
+        "name": "projectId",
+        "type": "lookup",
+        "title": {
+          "en": "Project",
+          "fa": "پروژه"
+        },
+        "target": "productivity-project"
+      },
+      {
+        "name": "sourceRef",
+        "type": "text",
+        "title": {
+          "en": "Other source reference",
+          "fa": "ارجاع منبع دیگر"
+        },
+        "maxLength": 60
+      },
+      {
+        "name": "description",
+        "type": "text",
+        "title": {
+          "en": "Description",
+          "fa": "شرح"
+        },
+        "multiline": true,
+        "required": true
+      },
+      {
+        "name": "recordedDate",
+        "type": "date",
+        "title": {
+          "en": "Recorded on",
+          "fa": "تاریخ ثبت"
+        }
+      },
+      {
+        "name": "referralDate",
+        "type": "date",
+        "title": {
+          "en": "Referred on",
+          "fa": "تاریخ ارجاع"
+        }
+      },
+      {
+        "name": "referralNo",
+        "type": "text",
+        "title": {
+          "en": "Change request number",
+          "fa": "شماره‌ی درخواست تغییر"
+        },
+        "maxLength": 60
+      },
+      {
+        "name": "result",
+        "type": "lookup",
+        "title": {
+          "en": "Result",
+          "fa": "نتیجه"
+        },
+        "target": "productivity-option"
+      },
+      {
+        "name": "resultDate",
+        "type": "date",
+        "title": {
+          "en": "Result date",
+          "fa": "تاریخ نتیجه"
+        }
+      },
+      {
+        "name": "status",
+        "type": "status",
+        "title": {
+          "en": "Status",
+          "fa": "وضعیت"
+        },
+        "workflow": "productivity-change-need"
+      }
+    ],
+    "permissions": {
+      "read": "Productivity.View",
+      "create": "Productivity.Edit",
+      "edit": "Productivity.Edit",
+      "delete": "Productivity.Approve"
+    }
+  }
+}

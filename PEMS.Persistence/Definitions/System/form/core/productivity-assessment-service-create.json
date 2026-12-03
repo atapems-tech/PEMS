@@ -1,0 +1,86 @@
+{
+  "kind": "form",
+  "key": "productivity-assessment-service-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "New assessment service",
+    "fa": "سرویس ارزیابی جدید"
+  },
+  "description": {
+    "en": "Form: new assessment service",
+    "fa": "فرم: سرویس ارزیابی جدید"
+  },
+  "payload": {
+    "id": "productivity-assessment-service-create",
+    "openIn": "dialog",
+    "title": {
+      "en": "New assessment service",
+      "fa": "سرویس ارزیابی جدید"
+    },
+    "submitLabel": {
+      "en": "Save",
+      "fa": "ثبت"
+    },
+    "actionKey": "productivity-assessment-service-create",
+    "columns": 2,
+    "fields": [
+      {
+        "name": "code",
+        "label": {
+          "en": "Code",
+          "fa": "کد"
+        },
+        "kind": "text",
+        "required": true,
+        "maxLength": 10
+      },
+      {
+        "name": "name",
+        "label": {
+          "en": "Name",
+          "fa": "نام"
+        },
+        "kind": "text",
+        "required": true,
+        "maxLength": 200
+      },
+      {
+        "name": "nameFa",
+        "label": {
+          "en": "Name (Persian)",
+          "fa": "نام (فارسی)"
+        },
+        "kind": "text",
+        "maxLength": 200
+      },
+      {
+        "name": "ownerUnit",
+        "label": {
+          "en": "Owner unit",
+          "fa": "واحد مالک"
+        },
+        "kind": "text",
+        "maxLength": 100
+      },
+      {
+        "name": "serviceStatus",
+        "label": {
+          "en": "State",
+          "fa": "وضعیت"
+        },
+        "kind": "select",
+        "optionsFrom": "productivity-opt-service-status"
+      },
+      {
+        "name": "lastResult",
+        "label": {
+          "en": "Last result",
+          "fa": "آخرین نتیجه"
+        },
+        "kind": "text",
+        "maxLength": 300
+      }
+    ]
+  }
+}

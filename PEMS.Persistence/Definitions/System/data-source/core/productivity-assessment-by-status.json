@@ -1,0 +1,28 @@
+{
+  "kind": "data-source",
+  "key": "productivity-assessment-by-status",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Criterion self-assessments by status",
+    "fa": "خودارزیابی‌های معیار بر حسب وضعیت"
+  },
+  "description": {
+    "en": "Counts for the dashboard.",
+    "fa": "شمارش برای داشبورد."
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record-aggregate",
+    "parameters": {
+      "recordType": "productivity-assessment",
+      "groupBy": "status",
+      "measures": [
+        {
+          "name": "count",
+          "fn": "count"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "kind": "action",
+  "key": "productivity-change-need-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "New change need",
+    "fa": "نیاز به تغییر جدید"
+  },
+  "description": {
+    "en": "Creates a change need.",
+    "fa": "ثبت نیاز به تغییر."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "action.steps",
+    "parameters": {
+      "steps": [
+        {
+          "handler": "record.create",
+          "as": "rec",
+          "parameters": {
+            "recordType": "productivity-change-need",
+            "map": {
+              "sourceType": "sourceType",
+              "projectId": "projectId",
+              "sourceRef": "sourceRef",
+              "description": "description",
+              "recordedDate": "recordedDate",
+              "referralDate": "referralDate",
+              "referralNo": "referralNo",
+              "result": "result",
+              "resultDate": "resultDate"
+            },
+            "required": [
+              "sourceType",
+              "description"
+            ],
+            "defaults": {
+              "recordedDate": "$now"
+            }
+          }
+        },
+        {
+          "handler": "workflow.start",
+          "values": {
+            "recordId": "step:rec.id"
+          },
+          "parameters": {
+            "workflow": "productivity-change-need",
+            "recordType": "productivity-change-need"
+          }
+        }
+      ]
+    },
+    "success": {
+      "en": "Change need saved.",
+      "fa": "نیاز به تغییر ثبت شد."
+    },
+    "redirect": "/p/productivity-change-needs"
+  }
+}

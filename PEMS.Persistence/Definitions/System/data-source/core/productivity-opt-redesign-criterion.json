@@ -1,0 +1,25 @@
+{
+  "kind": "data-source",
+  "key": "productivity-opt-redesign-criterion",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Redesign priority criteria",
+    "fa": "معیارهای اولویت بازطراحی"
+  },
+  "description": {
+    "en": "Options: Redesign priority criteria",
+    "fa": "گزینه‌ها: معیارهای اولویت بازطراحی"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record-options",
+    "parameters": {
+      "recordType": "productivity-option",
+      "label": "name",
+      "where": {
+        "list": "redesign-criterion"
+      }
+    }
+  }
+}

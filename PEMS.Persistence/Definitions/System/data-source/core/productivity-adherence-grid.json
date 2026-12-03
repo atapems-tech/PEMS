@@ -1,0 +1,44 @@
+{
+  "kind": "data-source",
+  "key": "productivity-adherence-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Adherence results",
+    "fa": "نتایج پایبندی"
+  },
+  "description": {
+    "en": "Rows of Adherence results",
+    "fa": "ردیف‌های نتایج پایبندی"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "productivity-adherence",
+      "fields": [
+        "valueId",
+        "period",
+        "scorePct",
+        "method",
+        "surveyRef",
+        "isActive"
+      ],
+      "search": [
+        "period",
+        "method",
+        "surveyRef"
+      ],
+      "sort": [
+        "-valueId"
+      ],
+      "lookups": [
+        {
+          "name": "valueIdName",
+          "field": "valueId",
+          "label": "name"
+        }
+      ]
+    }
+  }
+}

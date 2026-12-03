@@ -1,0 +1,67 @@
+{
+  "kind": "data-source",
+  "key": "indicators-indicator-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Indicator bank",
+    "fa": "بانک شاخص"
+  },
+  "description": {
+    "en": "Rows of Indicator bank",
+    "fa": "ردیف‌های بانک شاخص"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "indicators-indicator",
+      "fields": [
+        "code",
+        "process",
+        "name",
+        "nameFa",
+        "formula",
+        "uom",
+        "direction",
+        "owner",
+        "period",
+        "target",
+        "source",
+        "approval",
+        "isActive"
+      ],
+      "search": [
+        "code",
+        "process",
+        "name",
+        "nameFa"
+      ],
+      "sort": [
+        "-code"
+      ],
+      "lookups": [
+        {
+          "name": "directionName",
+          "field": "direction",
+          "label": "name"
+        },
+        {
+          "name": "periodName",
+          "field": "period",
+          "label": "name"
+        },
+        {
+          "name": "sourceName",
+          "field": "source",
+          "label": "name"
+        },
+        {
+          "name": "approvalName",
+          "field": "approval",
+          "label": "name"
+        }
+      ]
+    }
+  }
+}

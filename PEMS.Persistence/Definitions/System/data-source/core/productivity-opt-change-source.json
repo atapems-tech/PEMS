@@ -1,0 +1,25 @@
+{
+  "kind": "data-source",
+  "key": "productivity-opt-change-source",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Change-need sources",
+    "fa": "منبع نیاز به تغییر"
+  },
+  "description": {
+    "en": "Options: Change-need sources",
+    "fa": "گزینه‌ها: منبع نیاز به تغییر"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record-options",
+    "parameters": {
+      "recordType": "productivity-option",
+      "label": "name",
+      "where": {
+        "list": "change-source"
+      }
+    }
+  }
+}

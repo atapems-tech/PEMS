@@ -1,0 +1,99 @@
+{
+  "kind": "record-type",
+  "key": "productivity-input",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Improvement input",
+    "fa": "ورودی بهبود"
+  },
+  "description": {
+    "en": "One register of every improvement input and its screening decision.",
+    "fa": "ثبت واحد همه‌ی ورودی‌های بهبود و تصمیم غربال آن‌ها."
+  },
+  "payload": {
+    "titleField": "description",
+    "fields": [
+      {
+        "name": "code",
+        "type": "text",
+        "title": {
+          "en": "Number",
+          "fa": "شماره"
+        },
+        "maxLength": 30,
+        "numbering": "IN-{seq:3}"
+      },
+      {
+        "name": "inputDate",
+        "type": "date",
+        "title": {
+          "en": "Date",
+          "fa": "تاریخ"
+        }
+      },
+      {
+        "name": "source",
+        "type": "lookup",
+        "title": {
+          "en": "Source",
+          "fa": "منبع"
+        },
+        "target": "productivity-option",
+        "required": true
+      },
+      {
+        "name": "unit",
+        "type": "text",
+        "title": {
+          "en": "Unit",
+          "fa": "واحد"
+        },
+        "maxLength": 100
+      },
+      {
+        "name": "description",
+        "type": "text",
+        "title": {
+          "en": "Description",
+          "fa": "شرح"
+        },
+        "multiline": true,
+        "required": true
+      },
+      {
+        "name": "decision",
+        "type": "choice",
+        "title": {
+          "en": "Screening decision",
+          "fa": "تصمیم غربال"
+        },
+        "list": "productivity-input-decision"
+      },
+      {
+        "name": "reason",
+        "type": "text",
+        "title": {
+          "en": "Reason",
+          "fa": "دلیل"
+        },
+        "multiline": true
+      },
+      {
+        "name": "projectId",
+        "type": "lookup",
+        "title": {
+          "en": "Project",
+          "fa": "پروژه"
+        },
+        "target": "productivity-project"
+      }
+    ],
+    "permissions": {
+      "read": "Productivity.View",
+      "create": "Productivity.Edit",
+      "edit": "Productivity.Edit",
+      "delete": "Productivity.Approve"
+    }
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "kind": "data-source",
+  "key": "productivity-opt-ofi-type",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Finding types",
+    "fa": "نوع یافته"
+  },
+  "description": {
+    "en": "Options: Finding types",
+    "fa": "گزینه‌ها: نوع یافته"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record-options",
+    "parameters": {
+      "recordType": "productivity-option",
+      "label": "name",
+      "where": {
+        "list": "ofi-type"
+      }
+    }
+  }
+}

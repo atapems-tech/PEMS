@@ -1,0 +1,51 @@
+{
+  "kind": "reference-data",
+  "key": "productivity-saving-type",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Saving types",
+    "fa": "نوع صرفه"
+  },
+  "description": {
+    "en": "Saving types",
+    "fa": "نوع صرفه"
+  },
+  "payload": {
+    "list": "productivity-saving-type",
+    "recordType": "productivity-option",
+    "owner": "platform",
+    "rows": [
+      {
+        "key": "SAVING_TYPE__TANGIBLE",
+        "values": {
+          "list": "saving-type",
+          "code": "TANGIBLE",
+          "name": "Tangible",
+          "nameFa": "ملموس",
+          "displayOrder": 10
+        }
+      },
+      {
+        "key": "SAVING_TYPE__AVOIDED",
+        "values": {
+          "list": "saving-type",
+          "code": "AVOIDED",
+          "name": "Avoided",
+          "nameFa": "اجتنابی",
+          "displayOrder": 20
+        }
+      },
+      {
+        "key": "SAVING_TYPE__NON_FINANCIAL",
+        "values": {
+          "list": "saving-type",
+          "code": "NON_FINANCIAL",
+          "name": "Non-financial",
+          "nameFa": "غیرمالی",
+          "displayOrder": 30
+        }
+      }
+    ]
+  }
+}

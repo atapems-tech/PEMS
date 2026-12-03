@@ -1,0 +1,73 @@
+{
+  "kind": "record-type",
+  "key": "productivity-option",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Productivity and transformation: list values",
+    "fa": "مقادیر فهرست‌های بهره‌وری و تحول"
+  },
+  "description": {
+    "en": "Values of the module's selection lists, one row per list and code.",
+    "fa": "مقادیر فهرست‌های انتخابی ماژول، یک ردیف برای هر فهرست و کد."
+  },
+  "payload": {
+    "titleField": "name",
+    "fields": [
+      {
+        "name": "list",
+        "type": "text",
+        "maxLength": 60,
+        "required": true,
+        "title": {
+          "en": "List",
+          "fa": "فهرست"
+        }
+      },
+      {
+        "name": "code",
+        "type": "text",
+        "maxLength": 60,
+        "required": true,
+        "title": {
+          "en": "Code",
+          "fa": "کد"
+        }
+      },
+      {
+        "name": "name",
+        "type": "text",
+        "maxLength": 200,
+        "required": true,
+        "title": {
+          "en": "Name",
+          "fa": "نام"
+        }
+      },
+      {
+        "name": "nameFa",
+        "type": "text",
+        "maxLength": 200,
+        "title": {
+          "en": "Name (Persian)",
+          "fa": "نام (فارسی)"
+        }
+      },
+      {
+        "name": "displayOrder",
+        "type": "number",
+        "default": 0,
+        "title": {
+          "en": "Order",
+          "fa": "ترتیب"
+        }
+      }
+    ],
+    "permissions": {
+      "read": "Productivity.View",
+      "create": "Productivity.Approve",
+      "edit": "Productivity.Approve",
+      "delete": "Productivity.Approve"
+    }
+  }
+}

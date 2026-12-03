@@ -1,0 +1,49 @@
+{
+  "kind": "action",
+  "key": "productivity-stage-edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Edit project stage",
+    "fa": "ویرایش مرحله‌ی پروژه"
+  },
+  "description": {
+    "en": "Saves a project stage.",
+    "fa": "ذخیره‌ی مرحله‌ی پروژه."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.update",
+    "parameters": {
+      "recordType": "productivity-stage",
+      "map": {
+        "code": "code",
+        "approach": "approach",
+        "name": "name",
+        "nameFa": "nameFa",
+        "displayOrder": "displayOrder"
+      },
+      "required": [
+        "code",
+        "approach",
+        "name"
+      ],
+      "unique": [
+        {
+          "fields": [
+            "code"
+          ],
+          "message": {
+            "en": "This code already exists.",
+            "fa": "این کد قبلاً ثبت شده است."
+          }
+        }
+      ]
+    },
+    "success": {
+      "en": "Project stage saved.",
+      "fa": "مرحله‌ی پروژه ثبت شد."
+    },
+    "redirect": "/p/productivity-stages"
+  }
+}

@@ -1,0 +1,79 @@
+{
+  "kind": "record-type",
+  "key": "productivity-readiness-action",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Readiness action",
+    "fa": "اقدام آمادگی"
+  },
+  "description": {
+    "en": "Actions that close the main readiness gap.",
+    "fa": "اقدام‌هایی که شکاف اصلی آمادگی را می‌بندند."
+  },
+  "payload": {
+    "titleField": "action",
+    "fields": [
+      {
+        "name": "readinessId",
+        "type": "lookup",
+        "title": {
+          "en": "Readiness assessment",
+          "fa": "ارزیابی آمادگی"
+        },
+        "required": true,
+        "target": "productivity-readiness"
+      },
+      {
+        "name": "action",
+        "type": "text",
+        "title": {
+          "en": "Action",
+          "fa": "اقدام"
+        },
+        "maxLength": 300,
+        "required": true
+      },
+      {
+        "name": "component",
+        "type": "lookup",
+        "title": {
+          "en": "ADKAR component",
+          "fa": "مؤلفه‌ی ADKAR"
+        },
+        "target": "productivity-option"
+      },
+      {
+        "name": "owner",
+        "type": "user",
+        "title": {
+          "en": "Owner",
+          "fa": "مسئول"
+        }
+      },
+      {
+        "name": "dueDate",
+        "type": "date",
+        "title": {
+          "en": "Due date",
+          "fa": "مهلت"
+        }
+      },
+      {
+        "name": "stepStatus",
+        "type": "lookup",
+        "title": {
+          "en": "State",
+          "fa": "وضعیت"
+        },
+        "target": "productivity-option"
+      }
+    ],
+    "permissions": {
+      "read": "Productivity.View",
+      "create": "Productivity.Edit",
+      "edit": "Productivity.Edit",
+      "delete": "Productivity.Approve"
+    }
+  }
+}

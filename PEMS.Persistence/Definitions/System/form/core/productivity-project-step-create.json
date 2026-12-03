@@ -1,0 +1,84 @@
+{
+  "kind": "form",
+  "key": "productivity-project-step-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "New project activity",
+    "fa": "فعالیت پروژه جدید"
+  },
+  "description": {
+    "en": "Form: new project activity",
+    "fa": "فرم: فعالیت پروژه جدید"
+  },
+  "payload": {
+    "id": "productivity-project-step-create",
+    "openIn": "dialog",
+    "title": {
+      "en": "New project activity",
+      "fa": "فعالیت پروژه جدید"
+    },
+    "submitLabel": {
+      "en": "Save",
+      "fa": "ثبت"
+    },
+    "actionKey": "productivity-project-step-create",
+    "columns": 2,
+    "fields": [
+      {
+        "name": "projectId",
+        "label": {
+          "en": "Project",
+          "fa": "پروژه"
+        },
+        "kind": "select",
+        "required": true,
+        "optionsFrom": "productivity-project-options"
+      },
+      {
+        "name": "activity",
+        "label": {
+          "en": "Stage or activity",
+          "fa": "مرحله یا فعالیت"
+        },
+        "kind": "text",
+        "required": true,
+        "maxLength": 300
+      },
+      {
+        "name": "owner",
+        "label": {
+          "en": "Owner",
+          "fa": "مسئول"
+        },
+        "kind": "text",
+        "maxLength": 256
+      },
+      {
+        "name": "startDate",
+        "label": {
+          "en": "Start",
+          "fa": "شروع"
+        },
+        "kind": "date"
+      },
+      {
+        "name": "endDate",
+        "label": {
+          "en": "End",
+          "fa": "پایان"
+        },
+        "kind": "date"
+      },
+      {
+        "name": "stepStatus",
+        "label": {
+          "en": "State",
+          "fa": "وضعیت"
+        },
+        "kind": "select",
+        "optionsFrom": "productivity-opt-step-status"
+      }
+    ]
+  }
+}

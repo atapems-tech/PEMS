@@ -1,0 +1,46 @@
+{
+  "kind": "data-source",
+  "key": "productivity-evidence-question-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Evidence checklist",
+    "fa": "چک‌لیست شواهد"
+  },
+  "description": {
+    "en": "Rows of Evidence checklist",
+    "fa": "ردیف‌های چک‌لیست شواهد"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "productivity-evidence-question",
+      "fields": [
+        "code",
+        "criterion",
+        "question",
+        "questionFa",
+        "evidenceState",
+        "evidenceRef",
+        "isActive"
+      ],
+      "search": [
+        "code",
+        "question",
+        "questionFa",
+        "evidenceRef"
+      ],
+      "sort": [
+        "-code"
+      ],
+      "lookups": [
+        {
+          "name": "evidenceStateName",
+          "field": "evidenceState",
+          "label": "name"
+        }
+      ]
+    }
+  }
+}

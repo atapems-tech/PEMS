@@ -1,0 +1,61 @@
+{
+  "kind": "reference-data",
+  "key": "productivity-change-source",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Change-need sources",
+    "fa": "منبع نیاز به تغییر"
+  },
+  "description": {
+    "en": "Change-need sources",
+    "fa": "منبع نیاز به تغییر"
+  },
+  "payload": {
+    "list": "productivity-change-source",
+    "recordType": "productivity-option",
+    "owner": "platform",
+    "rows": [
+      {
+        "key": "CHANGE_SOURCE__PROJECT",
+        "values": {
+          "list": "change-source",
+          "code": "PROJECT",
+          "name": "Improvement project",
+          "nameFa": "پروژه‌ی بهبود",
+          "displayOrder": 10
+        }
+      },
+      {
+        "key": "CHANGE_SOURCE__PROGRAM",
+        "values": {
+          "list": "change-source",
+          "code": "PROGRAM",
+          "name": "Transformation program",
+          "nameFa": "برنامه‌ی تحول",
+          "displayOrder": 20
+        }
+      },
+      {
+        "key": "CHANGE_SOURCE__STRATEGY",
+        "values": {
+          "list": "change-source",
+          "code": "STRATEGY",
+          "name": "Strategic action",
+          "nameFa": "اقدام استراتژیک",
+          "displayOrder": 30
+        }
+      },
+      {
+        "key": "CHANGE_SOURCE__RISK",
+        "values": {
+          "list": "change-source",
+          "code": "RISK",
+          "name": "Risk",
+          "nameFa": "ریسک",
+          "displayOrder": 40
+        }
+      }
+    ]
+  }
+}

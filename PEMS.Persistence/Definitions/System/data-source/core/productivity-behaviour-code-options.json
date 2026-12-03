@@ -1,0 +1,22 @@
+{
+  "kind": "data-source",
+  "key": "productivity-behaviour-code-options",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Behaviour codes",
+    "fa": "کدهای رفتاری"
+  },
+  "description": {
+    "en": "Options: Behaviour codes",
+    "fa": "گزینه‌ها: کدهای رفتاری"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record-options",
+    "parameters": {
+      "recordType": "productivity-behaviour-code",
+      "label": "statement"
+    }
+  }
+}

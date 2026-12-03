@@ -1,0 +1,57 @@
+{
+  "kind": "action",
+  "key": "indicators-indicator-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "New indicator",
+    "fa": "شاخص جدید"
+  },
+  "description": {
+    "en": "Creates a indicator.",
+    "fa": "ثبت شاخص."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.create",
+    "parameters": {
+      "recordType": "indicators-indicator",
+      "map": {
+        "code": "code",
+        "process": "process",
+        "name": "name",
+        "nameFa": "nameFa",
+        "formula": "formula",
+        "uom": "uom",
+        "direction": "direction",
+        "owner": "owner",
+        "period": "period",
+        "target": "target",
+        "source": "source",
+        "approval": "approval"
+      },
+      "required": [
+        "code",
+        "process",
+        "name",
+        "period"
+      ],
+      "unique": [
+        {
+          "fields": [
+            "code"
+          ],
+          "message": {
+            "en": "This code already exists.",
+            "fa": "این کد قبلاً ثبت شده است."
+          }
+        }
+      ]
+    },
+    "success": {
+      "en": "Indicator saved.",
+      "fa": "شاخص ثبت شد."
+    },
+    "redirect": "/p/indicators-indicators"
+  }
+}

@@ -1,0 +1,83 @@
+{
+  "kind": "record-type",
+  "key": "productivity-evidence-question",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Evidence checklist question",
+    "fa": "پرسش چک‌لیست شواهد"
+  },
+  "description": {
+    "en": "Questions per criterion and the state of their evidence (no score).",
+    "fa": "پرسش‌های هر معیار و وضعیت شاهد آن‌ها (بدون نمره)."
+  },
+  "payload": {
+    "titleField": "question",
+    "fields": [
+      {
+        "name": "code",
+        "type": "text",
+        "title": {
+          "en": "Code",
+          "fa": "کد"
+        },
+        "maxLength": 10,
+        "required": true,
+        "unique": true
+      },
+      {
+        "name": "criterion",
+        "type": "choice",
+        "title": {
+          "en": "EFQM criterion",
+          "fa": "معیار EFQM"
+        },
+        "required": true,
+        "list": "productivity-efqm-criterion"
+      },
+      {
+        "name": "question",
+        "type": "text",
+        "title": {
+          "en": "Question",
+          "fa": "پرسش"
+        },
+        "maxLength": 500,
+        "required": true
+      },
+      {
+        "name": "questionFa",
+        "type": "text",
+        "title": {
+          "en": "Question (Persian)",
+          "fa": "پرسش (فارسی)"
+        },
+        "maxLength": 500
+      },
+      {
+        "name": "evidenceState",
+        "type": "lookup",
+        "title": {
+          "en": "Evidence state",
+          "fa": "وضعیت شاهد"
+        },
+        "target": "productivity-option"
+      },
+      {
+        "name": "evidenceRef",
+        "type": "text",
+        "title": {
+          "en": "Evidence reference",
+          "fa": "ارجاع شاهد"
+        },
+        "maxLength": 300
+      }
+    ],
+    "permissions": {
+      "read": "Productivity.View",
+      "create": "Productivity.Edit",
+      "edit": "Productivity.Edit",
+      "delete": "Productivity.Approve"
+    }
+  }
+}

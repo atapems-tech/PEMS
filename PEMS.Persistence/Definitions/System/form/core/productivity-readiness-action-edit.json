@@ -1,0 +1,86 @@
+{
+  "kind": "form",
+  "key": "productivity-readiness-action-edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Edit readiness action",
+    "fa": "ویرایش اقدام آمادگی"
+  },
+  "description": {
+    "en": "Form: edit readiness action",
+    "fa": "فرم: ویرایش اقدام آمادگی"
+  },
+  "payload": {
+    "id": "productivity-readiness-action-edit",
+    "openIn": "dialog",
+    "title": {
+      "en": "Edit readiness action",
+      "fa": "ویرایش اقدام آمادگی"
+    },
+    "submitLabel": {
+      "en": "Save",
+      "fa": "ذخیره"
+    },
+    "actionKey": "productivity-readiness-action-edit",
+    "columns": 2,
+    "warnOnLeave": true,
+    "fields": [
+      {
+        "name": "readinessId",
+        "label": {
+          "en": "Readiness assessment",
+          "fa": "ارزیابی آمادگی"
+        },
+        "kind": "select",
+        "required": true,
+        "optionsFrom": "productivity-readiness-options"
+      },
+      {
+        "name": "action",
+        "label": {
+          "en": "Action",
+          "fa": "اقدام"
+        },
+        "kind": "text",
+        "required": true,
+        "maxLength": 300
+      },
+      {
+        "name": "component",
+        "label": {
+          "en": "ADKAR component",
+          "fa": "مؤلفه‌ی ADKAR"
+        },
+        "kind": "select",
+        "optionsFrom": "productivity-opt-adkar-component"
+      },
+      {
+        "name": "owner",
+        "label": {
+          "en": "Owner",
+          "fa": "مسئول"
+        },
+        "kind": "text",
+        "maxLength": 256
+      },
+      {
+        "name": "dueDate",
+        "label": {
+          "en": "Due date",
+          "fa": "مهلت"
+        },
+        "kind": "date"
+      },
+      {
+        "name": "stepStatus",
+        "label": {
+          "en": "State",
+          "fa": "وضعیت"
+        },
+        "kind": "select",
+        "optionsFrom": "productivity-opt-step-status"
+      }
+    ]
+  }
+}

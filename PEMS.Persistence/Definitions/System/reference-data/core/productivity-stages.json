@@ -1,0 +1,111 @@
+{
+  "kind": "reference-data",
+  "key": "productivity-stages",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Project stages",
+    "fa": "مراحل پروژه"
+  },
+  "description": {
+    "en": "PDCA and DMAIC stages.",
+    "fa": "مراحل PDCA و DMAIC."
+  },
+  "payload": {
+    "list": "productivity-stages",
+    "recordType": "productivity-stage",
+    "owner": "platform",
+    "rows": [
+      {
+        "key": "PLAN",
+        "values": {
+          "code": "PLAN",
+          "approach": "PDCA",
+          "name": "Plan",
+          "nameFa": "طرح",
+          "displayOrder": 10
+        }
+      },
+      {
+        "key": "DO",
+        "values": {
+          "code": "DO",
+          "approach": "PDCA",
+          "name": "Do",
+          "nameFa": "اجرا",
+          "displayOrder": 20
+        }
+      },
+      {
+        "key": "CHECK",
+        "values": {
+          "code": "CHECK",
+          "approach": "PDCA",
+          "name": "Check",
+          "nameFa": "بررسی",
+          "displayOrder": 30
+        }
+      },
+      {
+        "key": "ACT",
+        "values": {
+          "code": "ACT",
+          "approach": "PDCA",
+          "name": "Act",
+          "nameFa": "اقدام",
+          "displayOrder": 40
+        }
+      },
+      {
+        "key": "DEFINE",
+        "values": {
+          "code": "DEFINE",
+          "approach": "DMAIC",
+          "name": "Define",
+          "nameFa": "تعریف",
+          "displayOrder": 50
+        }
+      },
+      {
+        "key": "MEASURE",
+        "values": {
+          "code": "MEASURE",
+          "approach": "DMAIC",
+          "name": "Measure",
+          "nameFa": "اندازه‌گیری",
+          "displayOrder": 60
+        }
+      },
+      {
+        "key": "ANALYSE",
+        "values": {
+          "code": "ANALYSE",
+          "approach": "DMAIC",
+          "name": "Analyse",
+          "nameFa": "تحلیل",
+          "displayOrder": 70
+        }
+      },
+      {
+        "key": "IMPROVE",
+        "values": {
+          "code": "IMPROVE",
+          "approach": "DMAIC",
+          "name": "Improve",
+          "nameFa": "بهبود",
+          "displayOrder": 80
+        }
+      },
+      {
+        "key": "CONTROL",
+        "values": {
+          "code": "CONTROL",
+          "approach": "DMAIC",
+          "name": "Control",
+          "nameFa": "کنترل",
+          "displayOrder": 90
+        }
+      }
+    ]
+  }
+}

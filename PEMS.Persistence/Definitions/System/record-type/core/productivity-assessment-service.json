@@ -1,0 +1,82 @@
+{
+  "kind": "record-type",
+  "key": "productivity-assessment-service",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Assessment service",
+    "fa": "سرویس ارزیابی"
+  },
+  "description": {
+    "en": "Assessment services that feed an integrated assessment.",
+    "fa": "سرویس‌های ارزیابی که ارزیابی یکپارچه را تغذیه می‌کنند."
+  },
+  "payload": {
+    "titleField": "name",
+    "fields": [
+      {
+        "name": "code",
+        "type": "text",
+        "title": {
+          "en": "Code",
+          "fa": "کد"
+        },
+        "maxLength": 10,
+        "required": true,
+        "unique": true
+      },
+      {
+        "name": "name",
+        "type": "text",
+        "title": {
+          "en": "Name",
+          "fa": "نام"
+        },
+        "maxLength": 200,
+        "required": true
+      },
+      {
+        "name": "nameFa",
+        "type": "text",
+        "title": {
+          "en": "Name (Persian)",
+          "fa": "نام (فارسی)"
+        },
+        "maxLength": 200
+      },
+      {
+        "name": "ownerUnit",
+        "type": "text",
+        "title": {
+          "en": "Owner unit",
+          "fa": "واحد مالک"
+        },
+        "maxLength": 100
+      },
+      {
+        "name": "serviceStatus",
+        "type": "lookup",
+        "title": {
+          "en": "State",
+          "fa": "وضعیت"
+        },
+        "target": "productivity-option"
+      },
+      {
+        "name": "lastResult",
+        "type": "text",
+        "title": {
+          "en": "Last result",
+          "fa": "آخرین نتیجه"
+        },
+        "maxLength": 300
+      }
+    ],
+    "permissions": {
+      "read": "Productivity.View",
+      "create": "Productivity.Edit",
+      "edit": "Productivity.Edit",
+      "delete": "Productivity.Approve"
+    }
+  }
+}

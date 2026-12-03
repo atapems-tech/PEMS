@@ -1,0 +1,38 @@
+{
+  "kind": "data-source",
+  "key": "maturity-criterion-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Maturity criteria",
+    "fa": "معیارهای بلوغ"
+  },
+  "description": {
+    "en": "Rows of Maturity criteria",
+    "fa": "ردیف‌های معیارهای بلوغ"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "maturity-criterion",
+      "fields": [
+        "process",
+        "subProcess",
+        "level",
+        "criterion",
+        "criterionFa",
+        "isActive"
+      ],
+      "search": [
+        "process",
+        "subProcess",
+        "criterion",
+        "criterionFa"
+      ],
+      "sort": [
+        "-process"
+      ]
+    }
+  }
+}

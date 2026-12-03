@@ -1,0 +1,25 @@
+{
+  "kind": "data-source",
+  "key": "productivity-opt-program-type",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Program types",
+    "fa": "نوع برنامه‌ی تحول"
+  },
+  "description": {
+    "en": "Options: Program types",
+    "fa": "گزینه‌ها: نوع برنامه‌ی تحول"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record-options",
+    "parameters": {
+      "recordType": "productivity-option",
+      "label": "name",
+      "where": {
+        "list": "program-type"
+      }
+    }
+  }
+}

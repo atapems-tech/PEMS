@@ -1,0 +1,25 @@
+{
+  "kind": "data-source",
+  "key": "indicators-opt-approval",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Approval states",
+    "fa": "وضعیت تصویب"
+  },
+  "description": {
+    "en": "Options: Approval states",
+    "fa": "گزینه‌ها: وضعیت تصویب"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record-options",
+    "parameters": {
+      "recordType": "indicators-option",
+      "label": "name",
+      "where": {
+        "list": "approval"
+      }
+    }
+  }
+}

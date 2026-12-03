@@ -1,0 +1,84 @@
+{
+  "kind": "record-type",
+  "key": "productivity-program-indicator",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Program indicator",
+    "fa": "شاخص برنامه"
+  },
+  "description": {
+    "en": "Target indicators of a program.",
+    "fa": "شاخص‌های هدف برنامه."
+  },
+  "payload": {
+    "titleField": "indicatorName",
+    "fields": [
+      {
+        "name": "programId",
+        "type": "lookup",
+        "title": {
+          "en": "Program",
+          "fa": "برنامه"
+        },
+        "required": true,
+        "target": "productivity-program"
+      },
+      {
+        "name": "indicatorName",
+        "type": "text",
+        "title": {
+          "en": "Indicator",
+          "fa": "شاخص"
+        },
+        "maxLength": 200,
+        "required": true
+      },
+      {
+        "name": "baseline",
+        "type": "decimal",
+        "title": {
+          "en": "Baseline",
+          "fa": "مبنا"
+        },
+        "precision": 18,
+        "scale": 2
+      },
+      {
+        "name": "target",
+        "type": "decimal",
+        "title": {
+          "en": "Target",
+          "fa": "هدف"
+        },
+        "precision": 18,
+        "scale": 2
+      },
+      {
+        "name": "current",
+        "type": "decimal",
+        "title": {
+          "en": "Current value",
+          "fa": "مقدار فعلی"
+        },
+        "precision": 18,
+        "scale": 2
+      },
+      {
+        "name": "strategicLink",
+        "type": "text",
+        "title": {
+          "en": "Strategic action or goal",
+          "fa": "اقدام یا هدف استراتژیک"
+        },
+        "maxLength": 100
+      }
+    ],
+    "permissions": {
+      "read": "Productivity.View",
+      "create": "Productivity.Edit",
+      "edit": "Productivity.Edit",
+      "delete": "Productivity.Approve"
+    }
+  }
+}

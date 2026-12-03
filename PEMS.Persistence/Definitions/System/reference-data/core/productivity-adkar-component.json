@@ -1,0 +1,71 @@
+{
+  "kind": "reference-data",
+  "key": "productivity-adkar-component",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "ADKAR components",
+    "fa": "مؤلفه‌های ADKAR"
+  },
+  "description": {
+    "en": "ADKAR components",
+    "fa": "مؤلفه‌های ADKAR"
+  },
+  "payload": {
+    "list": "productivity-adkar-component",
+    "recordType": "productivity-option",
+    "owner": "platform",
+    "rows": [
+      {
+        "key": "ADKAR_COMPONENT__AWARENESS",
+        "values": {
+          "list": "adkar-component",
+          "code": "AWARENESS",
+          "name": "Awareness",
+          "nameFa": "آگاهی",
+          "displayOrder": 10
+        }
+      },
+      {
+        "key": "ADKAR_COMPONENT__DESIRE",
+        "values": {
+          "list": "adkar-component",
+          "code": "DESIRE",
+          "name": "Desire",
+          "nameFa": "میل",
+          "displayOrder": 20
+        }
+      },
+      {
+        "key": "ADKAR_COMPONENT__KNOWLEDGE",
+        "values": {
+          "list": "adkar-component",
+          "code": "KNOWLEDGE",
+          "name": "Knowledge",
+          "nameFa": "دانش",
+          "displayOrder": 30
+        }
+      },
+      {
+        "key": "ADKAR_COMPONENT__ABILITY",
+        "values": {
+          "list": "adkar-component",
+          "code": "ABILITY",
+          "name": "Ability",
+          "nameFa": "توانایی",
+          "displayOrder": 40
+        }
+      },
+      {
+        "key": "ADKAR_COMPONENT__REINFORCEMENT",
+        "values": {
+          "list": "adkar-component",
+          "code": "REINFORCEMENT",
+          "name": "Reinforcement",
+          "nameFa": "تقویت",
+          "displayOrder": 50
+        }
+      }
+    ]
+  }
+}

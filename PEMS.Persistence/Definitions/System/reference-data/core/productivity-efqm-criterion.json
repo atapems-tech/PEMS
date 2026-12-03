@@ -1,0 +1,91 @@
+{
+  "kind": "reference-data",
+  "key": "productivity-efqm-criterion",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "EFQM 2025 criteria",
+    "fa": "معیارهای EFQM 2025"
+  },
+  "description": {
+    "en": "EFQM 2025 criteria",
+    "fa": "معیارهای EFQM 2025"
+  },
+  "payload": {
+    "list": "productivity-efqm-criterion",
+    "recordType": "productivity-option",
+    "owner": "platform",
+    "rows": [
+      {
+        "key": "EFQM_CRITERION__C1",
+        "values": {
+          "list": "efqm-criterion",
+          "code": "C1",
+          "name": "Purpose, vision and strategy",
+          "nameFa": "مأموریت، چشم‌انداز و استراتژی",
+          "displayOrder": 10
+        }
+      },
+      {
+        "key": "EFQM_CRITERION__C2",
+        "values": {
+          "list": "efqm-criterion",
+          "code": "C2",
+          "name": "Organizational culture and leadership",
+          "nameFa": "فرهنگ سازمانی و رهبری",
+          "displayOrder": 20
+        }
+      },
+      {
+        "key": "EFQM_CRITERION__C3",
+        "values": {
+          "list": "efqm-criterion",
+          "code": "C3",
+          "name": "Engaging stakeholders",
+          "nameFa": "درگیرسازی ذی‌نفعان",
+          "displayOrder": 30
+        }
+      },
+      {
+        "key": "EFQM_CRITERION__C4",
+        "values": {
+          "list": "efqm-criterion",
+          "code": "C4",
+          "name": "Creating sustainable value",
+          "nameFa": "ایجاد ارزش پایدار",
+          "displayOrder": 40
+        }
+      },
+      {
+        "key": "EFQM_CRITERION__C5",
+        "values": {
+          "list": "efqm-criterion",
+          "code": "C5",
+          "name": "Driving performance and transformation",
+          "nameFa": "هدایت عملکرد و تحول",
+          "displayOrder": 50
+        }
+      },
+      {
+        "key": "EFQM_CRITERION__C6",
+        "values": {
+          "list": "efqm-criterion",
+          "code": "C6",
+          "name": "Stakeholder perceptions",
+          "nameFa": "برداشت ذی‌نفعان",
+          "displayOrder": 60
+        }
+      },
+      {
+        "key": "EFQM_CRITERION__C7",
+        "values": {
+          "list": "efqm-criterion",
+          "code": "C7",
+          "name": "Strategic and operational performance",
+          "nameFa": "عملکرد راهبردی و عملیاتی",
+          "displayOrder": 70
+        }
+      }
+    ]
+  }
+}

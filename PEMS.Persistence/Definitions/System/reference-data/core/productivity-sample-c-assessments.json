@@ -1,0 +1,68 @@
+{
+  "kind": "reference-data",
+  "key": "productivity-sample-c-assessments",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Sample: self-assessments",
+    "fa": "نمونه: خودارزیابی‌ها"
+  },
+  "description": {
+    "en": "Synthetic demo rows (applied only where samples are on).",
+    "fa": "ردیف‌های نمایشی ساختگی (فقط جایی که نمونه‌ها روشن است)."
+  },
+  "payload": {
+    "list": "productivity-sample-c-assessments",
+    "recordType": "productivity-assessment",
+    "owner": "application",
+    "sample": true,
+    "rows": [
+      {
+        "key": "DEMO-EA-1",
+        "values": {
+          "code": "DEMO-EA-001",
+          "period": "2030",
+          "criterion": "C5",
+          "workingGroup": "Working group 5",
+          "scoringDate": "2030-08-10",
+          "assessor1": "demo.assessor1",
+          "assessor2": "demo.assessor2",
+          "s1": 40,
+          "s2": 30,
+          "s3": 30,
+          "s4": 20,
+          "s5": 20,
+          "s6": 20,
+          "average": 26.7,
+          "finalPct": 26.7,
+          "criterionPoints": 100,
+          "points": 26.7,
+          "status": "completed"
+        }
+      },
+      {
+        "key": "DEMO-EA-2",
+        "values": {
+          "code": "DEMO-EA-002",
+          "period": "2030",
+          "criterion": "C7",
+          "workingGroup": "Working group 7",
+          "scoringDate": "2030-08-12",
+          "assessor1": "demo.assessor3",
+          "assessor2": "demo.assessor4",
+          "s1": 20,
+          "s2": 30,
+          "s3": 30,
+          "s4": 20,
+          "s5": 10,
+          "s6": 20,
+          "average": 21.7,
+          "finalPct": 20,
+          "criterionPoints": 200,
+          "points": 40,
+          "status": "completed"
+        }
+      }
+    ]
+  }
+}

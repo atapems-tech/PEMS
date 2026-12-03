@@ -1,0 +1,47 @@
+{
+  "kind": "action",
+  "key": "productivity-readiness-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "New readiness assessment",
+    "fa": "ارزیابی آمادگی جدید"
+  },
+  "description": {
+    "en": "Creates a readiness assessment.",
+    "fa": "ثبت ارزیابی آمادگی."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.create",
+    "parameters": {
+      "recordType": "productivity-readiness",
+      "map": {
+        "programId": "programId",
+        "assessDate": "assessDate",
+        "affectedUnits": "affectedUnits",
+        "people": "people",
+        "assessor": "assessor",
+        "awareness": "awareness",
+        "desire": "desire",
+        "knowledge": "knowledge",
+        "ability": "ability",
+        "reinforcement": "reinforcement",
+        "evidence": "evidence"
+      },
+      "required": [
+        "programId",
+        "awareness",
+        "desire",
+        "knowledge",
+        "ability",
+        "reinforcement"
+      ]
+    },
+    "success": {
+      "en": "Readiness assessment saved.",
+      "fa": "ارزیابی آمادگی ثبت شد."
+    },
+    "redirect": "/p/productivity-readiness"
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "kind": "action",
+  "key": "productivity-benchmark-edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Edit benchmarking",
+    "fa": "ویرایش هم‌طرازی"
+  },
+  "description": {
+    "en": "Saves a benchmarking.",
+    "fa": "ذخیره‌ی هم‌طرازی."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.update",
+    "parameters": {
+      "recordType": "productivity-benchmark",
+      "map": {
+        "visitDate": "visitDate",
+        "partner": "partner",
+        "benchmarkType": "benchmarkType",
+        "subject": "subject",
+        "criterion": "criterion",
+        "team": "team",
+        "plan": "plan",
+        "findings": "findings",
+        "lessonRef": "lessonRef"
+      },
+      "required": [
+        "partner",
+        "benchmarkType",
+        "subject"
+      ]
+    },
+    "success": {
+      "en": "Benchmarking saved.",
+      "fa": "هم‌طرازی ثبت شد."
+    },
+    "redirect": "/p/productivity-benchmarks"
+  }
+}

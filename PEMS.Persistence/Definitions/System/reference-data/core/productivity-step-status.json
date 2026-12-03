@@ -1,0 +1,61 @@
+{
+  "kind": "reference-data",
+  "key": "productivity-step-status",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Step states",
+    "fa": "وضعیت گام"
+  },
+  "description": {
+    "en": "Step states",
+    "fa": "وضعیت گام"
+  },
+  "payload": {
+    "list": "productivity-step-status",
+    "recordType": "productivity-option",
+    "owner": "platform",
+    "rows": [
+      {
+        "key": "STEP_STATUS__PLANNED",
+        "values": {
+          "list": "step-status",
+          "code": "PLANNED",
+          "name": "Planned",
+          "nameFa": "برنامه‌ریزی‌شده",
+          "displayOrder": 10
+        }
+      },
+      {
+        "key": "STEP_STATUS__RUNNING",
+        "values": {
+          "list": "step-status",
+          "code": "RUNNING",
+          "name": "In progress",
+          "nameFa": "در حال انجام",
+          "displayOrder": 20
+        }
+      },
+      {
+        "key": "STEP_STATUS__DONE",
+        "values": {
+          "list": "step-status",
+          "code": "DONE",
+          "name": "Done",
+          "nameFa": "انجام‌شده",
+          "displayOrder": 30
+        }
+      },
+      {
+        "key": "STEP_STATUS__CANCELLED",
+        "values": {
+          "list": "step-status",
+          "code": "CANCELLED",
+          "name": "Cancelled",
+          "nameFa": "لغوشده",
+          "displayOrder": 40
+        }
+      }
+    ]
+  }
+}

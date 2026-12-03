@@ -1,0 +1,34 @@
+{
+  "kind": "reference-data",
+  "key": "productivity-sample-m-benchmarks",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Sample: benchmarking",
+    "fa": "نمونه: هم‌طرازی"
+  },
+  "description": {
+    "en": "Synthetic demo rows (applied only where samples are on).",
+    "fa": "ردیف‌های نمایشی ساختگی (فقط جایی که نمونه‌ها روشن است)."
+  },
+  "payload": {
+    "list": "productivity-sample-m-benchmarks",
+    "recordType": "productivity-benchmark",
+    "owner": "application",
+    "sample": true,
+    "rows": [
+      {
+        "key": "DEMO-BM-1",
+        "values": {
+          "code": "DEMO-BM-001",
+          "visitDate": "2030-05-20",
+          "partner": "Sample Partner Organization A",
+          "benchmarkType": "BENCHMARK_TYPE__VISIT",
+          "subject": "Suggestion system and improvement projects",
+          "criterion": "C5",
+          "status": "completed"
+        }
+      }
+    ]
+  }
+}

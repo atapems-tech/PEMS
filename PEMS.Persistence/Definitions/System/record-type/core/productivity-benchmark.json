@@ -1,0 +1,127 @@
+{
+  "kind": "record-type",
+  "key": "productivity-benchmark",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Benchmarking",
+    "fa": "هم‌طرازی"
+  },
+  "description": {
+    "en": "Benchmarking plan and report (form F16). Confidential data of the host is never recorded.",
+    "fa": "برنامه و گزارش هم‌طرازی (فرم F16). داده‌ی محرمانه‌ی میزبان ثبت نمی‌شود."
+  },
+  "payload": {
+    "titleField": "subject",
+    "fields": [
+      {
+        "name": "code",
+        "type": "text",
+        "title": {
+          "en": "Number",
+          "fa": "شماره"
+        },
+        "maxLength": 30,
+        "numbering": "BM-{seq:3}"
+      },
+      {
+        "name": "visitDate",
+        "type": "date",
+        "title": {
+          "en": "Date",
+          "fa": "تاریخ"
+        }
+      },
+      {
+        "name": "partner",
+        "type": "text",
+        "title": {
+          "en": "Partner",
+          "fa": "شریک هم‌طرازی"
+        },
+        "maxLength": 200,
+        "required": true
+      },
+      {
+        "name": "benchmarkType",
+        "type": "lookup",
+        "title": {
+          "en": "Type",
+          "fa": "نوع"
+        },
+        "target": "productivity-option",
+        "required": true
+      },
+      {
+        "name": "subject",
+        "type": "text",
+        "title": {
+          "en": "Subject",
+          "fa": "موضوع"
+        },
+        "maxLength": 300,
+        "required": true
+      },
+      {
+        "name": "criterion",
+        "type": "choice",
+        "title": {
+          "en": "EFQM criterion",
+          "fa": "معیار EFQM"
+        },
+        "list": "productivity-efqm-criterion"
+      },
+      {
+        "name": "team",
+        "type": "text",
+        "title": {
+          "en": "Team",
+          "fa": "اعضای هیئت"
+        },
+        "maxLength": 500
+      },
+      {
+        "name": "plan",
+        "type": "text",
+        "title": {
+          "en": "Plan: goal, questions, base opportunity",
+          "fa": "برنامه: هدف، پرسش‌ها، فرصت مبنا"
+        },
+        "multiline": true
+      },
+      {
+        "name": "findings",
+        "type": "text",
+        "title": {
+          "en": "Findings",
+          "fa": "یافته‌ها"
+        },
+        "multiline": true
+      },
+      {
+        "name": "lessonRef",
+        "type": "text",
+        "title": {
+          "en": "Lesson learned reference",
+          "fa": "ارجاع درس‌آموخته"
+        },
+        "maxLength": 60
+      },
+      {
+        "name": "status",
+        "type": "status",
+        "title": {
+          "en": "Status",
+          "fa": "وضعیت"
+        },
+        "workflow": "productivity-benchmark"
+      }
+    ],
+    "permissions": {
+      "read": "Productivity.View",
+      "create": "Productivity.Edit",
+      "edit": "Productivity.Edit",
+      "delete": "Productivity.Approve"
+    }
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "kind": "action",
+  "key": "productivity-redesign-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "New redesign candidate",
+    "fa": "نامزد بازطراحی جدید"
+  },
+  "description": {
+    "en": "Creates a redesign candidate.",
+    "fa": "ثبت نامزد بازطراحی."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.create",
+    "parameters": {
+      "recordType": "productivity-redesign",
+      "map": {
+        "processName": "processName",
+        "strategy": "strategy",
+        "gap": "gap",
+        "risk": "risk",
+        "waste": "waste",
+        "effort": "effort",
+        "decision": "decision",
+        "note": "note"
+      },
+      "required": [
+        "processName",
+        "strategy",
+        "gap",
+        "risk",
+        "waste",
+        "effort"
+      ]
+    },
+    "success": {
+      "en": "Redesign candidate saved.",
+      "fa": "نامزد بازطراحی ثبت شد."
+    },
+    "redirect": "/p/productivity-redesigns"
+  }
+}

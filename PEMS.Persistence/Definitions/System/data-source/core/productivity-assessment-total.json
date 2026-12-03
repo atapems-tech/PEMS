@@ -1,0 +1,33 @@
+{
+  "kind": "data-source",
+  "key": "productivity-assessment-total",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Self-assessment total",
+    "fa": "جمع امتیاز خودارزیابی"
+  },
+  "description": {
+    "en": "Total score out of 1000 per assessment period: the sum of the criterion points.",
+    "fa": "جمع امتیاز از ۱۰۰۰ در هر دوره: مجموع امتیاز معیارها."
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record-aggregate",
+    "parameters": {
+      "recordType": "productivity-assessment",
+      "groupBy": "period",
+      "measures": [
+        {
+          "name": "total",
+          "fn": "sum",
+          "field": "points"
+        },
+        {
+          "name": "criteria",
+          "fn": "count"
+        }
+      ]
+    }
+  }
+}

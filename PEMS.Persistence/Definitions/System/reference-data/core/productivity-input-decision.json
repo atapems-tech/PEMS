@@ -1,0 +1,61 @@
+{
+  "kind": "reference-data",
+  "key": "productivity-input-decision",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Screening decisions",
+    "fa": "تصمیم غربال"
+  },
+  "description": {
+    "en": "Screening decisions",
+    "fa": "تصمیم غربال"
+  },
+  "payload": {
+    "list": "productivity-input-decision",
+    "recordType": "productivity-option",
+    "owner": "platform",
+    "rows": [
+      {
+        "key": "INPUT_DECISION__PROJECT",
+        "values": {
+          "list": "input-decision",
+          "code": "PROJECT",
+          "name": "Make a project",
+          "nameFa": "تبدیل به پروژه",
+          "displayOrder": 10
+        }
+      },
+      {
+        "key": "INPUT_DECISION__QUEUED",
+        "values": {
+          "list": "input-decision",
+          "code": "QUEUED",
+          "name": "Queued",
+          "nameFa": "در صف",
+          "displayOrder": 20
+        }
+      },
+      {
+        "key": "INPUT_DECISION__REFERRED",
+        "values": {
+          "list": "input-decision",
+          "code": "REFERRED",
+          "name": "Referred to another owner",
+          "nameFa": "ارجاع به مالک دیگر",
+          "displayOrder": 30
+        }
+      },
+      {
+        "key": "INPUT_DECISION__REJECTED",
+        "values": {
+          "list": "input-decision",
+          "code": "REJECTED",
+          "name": "Rejected",
+          "nameFa": "ردشده",
+          "displayOrder": 40
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "kind": "data-source",
+  "key": "productivity-saving-by-status",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Saving estimates by status",
+    "fa": "برآوردهای صرفه بر حسب وضعیت"
+  },
+  "description": {
+    "en": "Counts for the dashboard.",
+    "fa": "شمارش برای داشبورد."
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record-aggregate",
+    "parameters": {
+      "recordType": "productivity-saving",
+      "groupBy": "status",
+      "measures": [
+        {
+          "name": "count",
+          "fn": "count"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,153 @@
+{
+  "kind": "permission-set",
+  "key": "productivity-access",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Productivity and transformation: access",
+    "fa": "بهره‌وری و تحول: دسترسی"
+  },
+  "description": {
+    "en": "Permissions, roles and default grants of the module.",
+    "fa": "مجوزها، نقش‌ها و دسترسی‌های پیش‌فرض ماژول."
+  },
+  "payload": {
+    "module": "Productivity",
+    "permissions": [
+      {
+        "name": "Productivity.View",
+        "title": {
+          "en": "View productivity and transformation",
+          "fa": "مشاهده‌ی بهره‌وری و تحول"
+        }
+      },
+      {
+        "name": "Productivity.Edit",
+        "title": {
+          "en": "Record productivity and transformation data",
+          "fa": "ثبت داده‌ی بهره‌وری و تحول"
+        }
+      },
+      {
+        "name": "Productivity.Approve",
+        "title": {
+          "en": "Approve and close records",
+          "fa": "تأیید و بستن رکوردها"
+        }
+      },
+      {
+        "name": "Productivity.Assess",
+        "title": {
+          "en": "Score excellence self-assessments",
+          "fa": "نمره‌دهی خودارزیابی تعالی"
+        }
+      },
+      {
+        "name": "Productivity.Finance",
+        "title": {
+          "en": "Record the finance result of a saving",
+          "fa": "ثبت نتیجه‌ی مالی صرفه"
+        }
+      }
+    ],
+    "roles": [
+      {
+        "name": "Productivity.Specialist",
+        "title": {
+          "en": "Productivity and transformation specialist",
+          "fa": "کارشناس بهره‌وری و تحول"
+        }
+      },
+      {
+        "name": "Productivity.ProcessOwner",
+        "title": {
+          "en": "Process owner",
+          "fa": "متولی فرآیند"
+        }
+      },
+      {
+        "name": "Productivity.Committee",
+        "title": {
+          "en": "Excellence committee member",
+          "fa": "عضو کمیته‌ی تعالی"
+        }
+      },
+      {
+        "name": "Productivity.Assessor",
+        "title": {
+          "en": "Internal assessor",
+          "fa": "ارزیاب داخلی"
+        }
+      },
+      {
+        "name": "Productivity.ProjectLeader",
+        "title": {
+          "en": "Improvement project leader",
+          "fa": "رهبر پروژه‌ی بهبود"
+        }
+      },
+      {
+        "name": "Productivity.UnitManager",
+        "title": {
+          "en": "Unit manager",
+          "fa": "مدیر واحد"
+        }
+      },
+      {
+        "name": "Productivity.FinanceReviewer",
+        "title": {
+          "en": "Finance reviewer",
+          "fa": "کارشناس مالی"
+        }
+      }
+    ],
+    "grants": [
+      {
+        "permission": "Productivity.View",
+        "roles": [
+          "Productivity.Specialist",
+          "Productivity.ProcessOwner",
+          "Productivity.Committee",
+          "Productivity.Assessor",
+          "Productivity.ProjectLeader",
+          "Productivity.UnitManager",
+          "Productivity.FinanceReviewer",
+          "Admin"
+        ]
+      },
+      {
+        "permission": "Productivity.Edit",
+        "roles": [
+          "Productivity.Specialist",
+          "Productivity.ProjectLeader",
+          "Productivity.UnitManager",
+          "Admin"
+        ]
+      },
+      {
+        "permission": "Productivity.Approve",
+        "roles": [
+          "Productivity.Specialist",
+          "Productivity.ProcessOwner",
+          "Productivity.Committee",
+          "Admin"
+        ]
+      },
+      {
+        "permission": "Productivity.Assess",
+        "roles": [
+          "Productivity.Assessor",
+          "Productivity.Specialist",
+          "Admin"
+        ]
+      },
+      {
+        "permission": "Productivity.Finance",
+        "roles": [
+          "Productivity.FinanceReviewer",
+          "Admin"
+        ]
+      }
+    ]
+  }
+}
