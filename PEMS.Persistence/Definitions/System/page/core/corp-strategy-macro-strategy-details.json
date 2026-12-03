@@ -112,6 +112,16 @@
           }
         },
         {
+          "id": "workflow",
+          "component": "def:entity-workflow",
+          "options": {
+            "id": "corp-strategy-macro-strategy-workflow",
+            "url": "/d/corp-strategy-macro-strategy-workflow?f.id={{params.id|url}}",
+            "action": "/a/corp-strategy-macro-strategy-workflow-execute",
+            "history": true
+          }
+        },
+        {
           "id": "actions",
           "component": "content-blocks",
           "options": {

@@ -1,0 +1,27 @@
+{
+  "kind": "action",
+  "key": "corp-strategy-corrective-action-workflow-execute",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "اقدام گردش کار: اقدام اصلاحی",
+    "en": "Workflow action: Corrective action"
+  },
+  "description": {
+    "fa": "تأیید یا رد در گردش کار رکورد",
+    "en": "Approve or reject in the record's workflow"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "workflow.execute",
+    "parameters": {
+      "objectTypes": [
+        "corp-strategy-corrective-action"
+      ]
+    },
+    "success": {
+      "fa": "اقدام ثبت شد.",
+      "en": "Action recorded."
+    }
+  }
+}

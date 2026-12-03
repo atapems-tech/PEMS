@@ -128,6 +128,16 @@
           }
         },
         {
+          "id": "workflow",
+          "component": "def:entity-workflow",
+          "options": {
+            "id": "corp-strategy-objective-workflow",
+            "url": "/d/corp-strategy-objective-workflow?f.id={{params.id|url}}",
+            "action": "/a/corp-strategy-objective-workflow-execute",
+            "history": true
+          }
+        },
+        {
           "id": "actions",
           "component": "content-blocks",
           "options": {
