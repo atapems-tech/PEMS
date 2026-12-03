@@ -38,11 +38,10 @@
       {
         "name": "person",
         "label": {
-          "fa": "کارمند (نام کاربری)",
-          "en": "Employee (user name)"
+          "fa": "کارمند",
+          "en": "Employee"
         },
-        "kind": "text",
-        "maxLength": 256,
+        "kind": "select",
         "required": true,
         "messages": {
           "required": {
@@ -50,7 +49,8 @@
             "en": "This field is required."
           }
         },
-        "visible": "'Knowledge.Hr' in user.roles or 'Knowledge.Specialist' in user.roles or 'Knowledge.ProcessOwner' in user.roles or 'SystemAdmin' in user.roles"
+        "visible": "'Knowledge.Hr' in user.roles or 'Knowledge.Specialist' in user.roles or 'Knowledge.ProcessOwner' in user.roles or 'SystemAdmin' in user.roles",
+        "optionsFrom": "km-user-options"
       },
       {
         "name": "jobTitle",
@@ -136,12 +136,12 @@
       {
         "name": "successor",
         "label": {
-          "fa": "جانشین (نام کاربری)",
-          "en": "Successor (user name)"
+          "fa": "جانشین",
+          "en": "Successor"
         },
-        "kind": "text",
-        "maxLength": 256,
-        "visible": "'Knowledge.Hr' in user.roles or 'Knowledge.Specialist' in user.roles or 'Knowledge.ProcessOwner' in user.roles or 'SystemAdmin' in user.roles"
+        "kind": "select",
+        "visible": "'Knowledge.Hr' in user.roles or 'Knowledge.Specialist' in user.roles or 'Knowledge.ProcessOwner' in user.roles or 'SystemAdmin' in user.roles",
+        "optionsFrom": "km-user-options"
       },
       {
         "name": "transferStatus",

@@ -393,20 +393,20 @@
       {
         "name": "implementer",
         "label": {
-          "fa": "مجری (نام کاربری)",
-          "en": "Implementer (user name)"
+          "fa": "مجری",
+          "en": "Implementer"
         },
-        "kind": "text",
-        "maxLength": 256
+        "kind": "select",
+        "optionsFrom": "km-user-options"
       },
       {
         "name": "followUpMember",
         "label": {
-          "fa": "عضو پیگیری (نام کاربری)",
-          "en": "Follow-up member (user name)"
+          "fa": "عضو پیگیری",
+          "en": "Follow-up member"
         },
-        "kind": "text",
-        "maxLength": 256
+        "kind": "select",
+        "optionsFrom": "km-user-options"
       },
       {
         "name": "dueDate",

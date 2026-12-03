@@ -54,18 +54,18 @@
       {
         "name": "successor",
         "label": {
-          "fa": "جانشین (نام کاربری)",
-          "en": "Successor (user name)"
+          "fa": "جانشین",
+          "en": "Successor"
         },
-        "kind": "text",
-        "maxLength": 256,
+        "kind": "select",
         "required": true,
         "messages": {
           "required": {
             "fa": "این فیلد الزامی است.",
             "en": "This field is required."
           }
-        }
+        },
+        "optionsFrom": "km-user-options"
       },
       {
         "name": "startDate",

@@ -78,18 +78,18 @@
       {
         "name": "reviewer",
         "label": {
-          "fa": "بررسی‌کننده (نام کاربری)",
-          "en": "Reviewer (user name)"
+          "fa": "بررسی‌کننده",
+          "en": "Reviewer"
         },
-        "kind": "text",
-        "maxLength": 256,
+        "kind": "select",
         "required": true,
         "messages": {
           "required": {
             "fa": "این فیلد الزامی است.",
             "en": "This field is required."
           }
-        }
+        },
+        "optionsFrom": "km-user-options"
       },
       {
         "name": "reviewDate",

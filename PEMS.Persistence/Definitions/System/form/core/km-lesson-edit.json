@@ -413,11 +413,11 @@
       {
         "name": "followUpOwner",
         "label": {
-          "fa": "مسئول پیگیری (نام کاربری)",
-          "en": "Follow-up owner (user name)"
+          "fa": "مسئول پیگیری",
+          "en": "Follow-up owner"
         },
-        "kind": "text",
-        "maxLength": 256
+        "kind": "select",
+        "optionsFrom": "km-user-options"
       }
     ]
   }

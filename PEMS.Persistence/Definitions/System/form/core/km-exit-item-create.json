@@ -69,11 +69,11 @@
       {
         "name": "confirmedBy",
         "label": {
-          "fa": "تأییدکننده (نام کاربری)",
-          "en": "Confirmed by (user name)"
+          "fa": "تأییدکننده",
+          "en": "Confirmed by"
         },
-        "kind": "text",
-        "maxLength": 256
+        "kind": "select",
+        "optionsFrom": "km-user-options"
       },
       {
         "name": "confirmedOn",
