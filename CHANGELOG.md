@@ -3,6 +3,12 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-04 - SCRUM-1097: Robust DEC service-method inventory per family (hamid)
+
+### Added
+
+- SCRUM-1097: `tools/definition-audit/service_inventory.py` lists, for each definition family, the definitions that still call a hand-written operation (G1), the `[PemsOperation]` methods they call with their interface and implementing classes, the DbSets those classes touch, and the candidate seeders. It also lists the operations no definition calls. It reads the working tree, or a git ref with `--ref` (so it works in a sparse checkout). The snapshot is `docs/audit-snapshots/SCRUM-1097/`: 1,795 of 5,197 definitions call one of 1,581 operations, and 23 operations are called by none.
+
 ## 2026-12-04 - SCRUM-1096: Robust DEC approach (a) conversion recipe (hamid)
 
 ### Added
