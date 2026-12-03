@@ -229,8 +229,6 @@ public sealed class DocumentPagesOperations(
             string.IsNullOrEmpty(i.SnapshotFileName) ? localizer["Td_NoFile"].Value : i.SnapshotFileName + (string.IsNullOrEmpty(i.SnapshotFileHash) ? "" : " (" + i.SnapshotFileHash[..Math.Min(8, i.SnapshotFileHash.Length)] + "...)"), i.Remarks)).ToList();
     }
 
-    public async Task<List<DocChoice>> TransmittalProjectsAsync() => await context.Projects.AsNoTracking().Where(x => x.IsActive).Select(x => new DocChoice(x.ProjectId.ToString(), x.ProjectName)).ToListAsync();
-
     public async Task<List<DocChoice>> TransmittalDocumentsAsync()
         => (await context.EngineeringDocuments.AsNoTracking().Include(x => x.Discipline).Where(x => x.IsActive && !x.IsOnHold)
             .Select(x => new { x.DocumentId, x.DocumentNo, x.Title, x.RevisionNo, DisciplineName = x.Discipline != null ? x.Discipline.Name : "Unassigned", x.Status }).ToListAsync())

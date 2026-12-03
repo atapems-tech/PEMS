@@ -13,10 +13,16 @@
   },
   "payload": {
     "kind": "grid",
-    "provider": "operation",
+    "provider": "entity",
     "parameters": {
-      "model": "DocumentPage",
-      "action": "TransmittalProjects"
-    }
+      "entity": "Project",
+      "fields": [
+        "ProjectName"
+      ],
+      "where": {
+        "IsActive": true
+      }
+    },
+    "permission": "Transmittal.Create"
   }
 }

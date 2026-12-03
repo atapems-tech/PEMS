@@ -3,6 +3,15 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-04 - SCRUM-1119: transmittal project choices on the generic entity provider (hamid)
+
+### Changed
+
+- SCRUM-1119 (Robust DEC B11, unit transmittal): `transmittal-projects-opts` (the new transmittal form) and `transmittal-projects` read the active `Project` rows through `entity-options` and `entity`, instead of `DocumentPage.TransmittalProjects`.
+  - Both keep the permission the operation checked (`Transmittal.Create`) on the data source.
+  - One visible difference: the form options are now sorted by name.
+  - The unused operation is removed from `IDocumentPagesOperations` and `DocumentPagesOperations`.
+
 ## 2026-12-04 - SCRUM-1099: G3 baseline lowered (hamid)
 
 ### Changed

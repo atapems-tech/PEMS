@@ -110,9 +110,6 @@ public interface IDocumentPagesOperations
     [PEMS.Application.Common.PemsOperation("DocumentPage", "TransmittalItems", "Transmittal.View")]
     Task<List<TransmittalItemRow>> TransmittalItemsAsync(int id);
 
-    [PEMS.Application.Common.PemsOperation("DocumentPage", "TransmittalProjects", "Transmittal.Create")]
-    Task<List<DocChoice>> TransmittalProjectsAsync();
-
     [PEMS.Application.Common.PemsOperation("DocumentPage", "TransmittalDocuments", "Transmittal.Create")]
     Task<List<DocChoice>> TransmittalDocumentsAsync();
 
