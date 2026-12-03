@@ -11,15 +11,12 @@ using PEMS.Web.Security;
 
 namespace PEMS.Web.Services;
 
-public sealed class NavigationMenuPageService(INavigationMenuService menu, IDynamicSidebarAvailability availability, IActionDescriptorCollectionProvider actions, IStringLocalizer<SharedResource> l) : INavigationMenuPageService
+public sealed class NavigationMenuPageService(INavigationMenuService menu, IActionDescriptorCollectionProvider actions, IStringLocalizer<SharedResource> l) : INavigationMenuPageService
 {
-    private static readonly NavigationMenuResult Disabled = NavigationMenuResult.Fail("The dynamic menu is not enabled.");
-
     private string TitleOf(NavigationMenuItemDto i, string? culture) => DynamicSidebarBuilder.Title(i, string.Equals(culture, "fa", StringComparison.OrdinalIgnoreCase), k => l[k]);
 
     public async Task<List<NavigationMenuRowDto>> RowsAsync(string? culture)
     {
-        if (!availability.IsEnabled) return [];
         var all = await menu.GetAllForAdminAsync();
         var byParent = all.ToLookup(i => i.ParentKey ?? "");
         var rows = new List<NavigationMenuRowDto>();
@@ -49,36 +46,32 @@ public sealed class NavigationMenuPageService(INavigationMenuService menu, IDyna
 
     public async Task<List<NavigationOptionRowDto>> ParentOptionsAsync(string? culture)
     {
-        if (!availability.IsEnabled) return [];
         return (await menu.GetAllForAdminAsync()).Where(p => p.Kind != NavigationMenuItemKinds.Link).Select(p => new NavigationOptionRowDto { Value = p.Key, Label = (p.ParentKey != null ? "— " : "") + TitleOf(p, culture) }).ToList();
     }
 
     public async Task<List<NavigationOptionRowDto>> PermissionOptionsAsync()
-        => availability.IsEnabled ? (await menu.GetViewPermissionNamesAsync()).Select(p => new NavigationOptionRowDto { Value = p, Label = p }).ToList() : [];
+        => (await menu.GetViewPermissionNamesAsync()).Select(p => new NavigationOptionRowDto { Value = p, Label = p }).ToList();
 
     public Task<List<NavigationOptionRowDto>> BadgeOptionsAsync()
         => Task.FromResult(NavigationBadges.All.Select(b => new NavigationOptionRowDto { Value = b.Key, Label = l[b.TitleKey] }).ToList());
 
     public async Task<List<NavigationMenuItemFormRowDto>> ItemOfAsync(string key)
     {
-        if (!availability.IsEnabled) return [];
         var item = (await menu.GetAllForAdminAsync()).FirstOrDefault(i => i.Key == key);
         return item == null ? [] : [new NavigationMenuItemFormRowDto { Key = item.Key, ParentKey = item.ParentKey, TitleEn = item.TitleEn, TitleFa = item.TitleFa, Icon = item.Icon, BadgeKey = item.BadgeKey, IsActive = item.IsActive, RowVersion = item.RowVersion }];
     }
 
     public async Task<NavigationMenuResult> SaveAsync(NavigationMenuItemEditInput input)
     {
-        if (!availability.IsEnabled) return Disabled;
         if (input.BadgeKey != null && NavigationBadges.Find(input.BadgeKey) == null) return NavigationMenuResult.Fail("Nav_Err_Badge");
         var result = await menu.UpdateAsync(input);
         return result.Success ? NavigationMenuResult.Ok() with { Error = "Nav_Saved" } : result;
     }
 
-    public async Task<NavigationMenuResult> MoveAsync(string key, bool up) => availability.IsEnabled ? await menu.MoveAsync(key, up) : Disabled;
+    public async Task<NavigationMenuResult> MoveAsync(string key, bool up) => await menu.MoveAsync(key, up);
 
     public async Task<NavigationMenuResult> AddLinkAsync(NavigationMenuCustomLinkInput input)
     {
-        if (!availability.IsEnabled) return Disabled;
         var permissions = await menu.GetViewPermissionNamesAsync();
         var result = await menu.AddCustomLinkAsync(input, p => Task.FromResult(permissions.Contains(p)), RouteExists);
         return result.Success ? NavigationMenuResult.Ok() with { Error = "Nav_Saved" } : result;
@@ -86,7 +79,6 @@ public sealed class NavigationMenuPageService(INavigationMenuService menu, IDyna
 
     public async Task<NavigationMenuResult> DeleteAsync(string key)
     {
-        if (!availability.IsEnabled) return Disabled;
         var result = await menu.DeleteCustomAsync(key);
         return result.Success ? NavigationMenuResult.Ok() with { Error = "Nav_Deleted" } : result;
     }

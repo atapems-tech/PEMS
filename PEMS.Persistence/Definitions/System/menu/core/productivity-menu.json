@@ -22,7 +22,8 @@
           "fa": "بهره‌وری و تحول"
         },
         "icon": "bi-graph-up-arrow",
-        "rule": "Perm:Productivity.View"
+        "rule": "Perm:Productivity.View",
+        "hidden": true
       },
       {
         "key": "productivity-dashboard",

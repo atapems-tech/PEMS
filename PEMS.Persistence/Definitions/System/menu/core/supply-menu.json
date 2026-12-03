@@ -18,7 +18,8 @@
           "en": "Procurement and supply"
         },
         "icon": "bi-truck",
-        "rule": "Perm:Supply.View"
+        "rule": "Perm:Supply.View",
+        "hidden": true
       },
       {
         "key": "supply-dashboard",

@@ -213,9 +213,11 @@ public class ReplenishmentAvailabilityGateTests
     [Fact]
     public void TheSidebar_UsesTheGateBeforeAnyPermissionLookup()
     {
-        var text = File.ReadAllText(Path.Combine(Root(), "PEMS.Web", "Views", "Shared", "_SidebarMenu.cshtml"));
-        Assert.Contains("@inject IReplenishmentAvailability ReplenishmentAvailability", text);
-        Assert.Contains("var canSeeReplenishment = ReplenishmentAvailability.IsEnabled && await PermissionService.HasPermissionAsync(CurrentUserService.Roles, \"ReplenishmentRecommendation\", \"View\");", text);
+        // B12 (SCRUM-1142): the sidebar is the menu definition drawn by the sidebar builder (the former sidebar view is gone)
+        var text = File.ReadAllText(Path.Combine(Root(), "PEMS.Web", "Navigation", "DynamicSidebarBuilder.cs"));
+        Assert.Contains("[\"Replenishment\"] = _replenishment.IsEnabled && await _permissions.HasPermissionAsync(roles, \"ReplenishmentRecommendation\", \"View\")", text);
+        var link = Assert.Single(PEMS.Web.Navigation.NavigationMenuDefaults.All, d => d.ExternalPath == "/p/replenishment");
+        Assert.Contains("Flag:Replenishment", link.VisibilityRule);
     }
 
     private static string Root()
@@ -286,7 +288,18 @@ public sealed class HttpContextCurrentUser : ICurrentUserService
 public class ProbeController : Controller
 {
     public IActionResult Ping() => Content("pong");
-    public IActionResult Sidebar() => PartialView("_SidebarMenu");
+    // B12 (SCRUM-1142): the real sidebar, as the layout draws it: the menu nodes from the sidebar builder rendered by the registered sidebar component
+    public async Task<IActionResult> Sidebar([FromServices] PEMS.Web.Navigation.DynamicSidebarBuilder builder, [FromServices] ICurrentUserService user,
+        [FromServices] PEMS.UI.Rendering.IPemsComponentRenderer renderer)
+    {
+        var nodes = await builder.BuildAsync(User, user.Roles, new PEMS.Web.Navigation.SidebarRouteContext(null, "Probe", "Sidebar", Request.Path.Value),
+            item => item.ExternalPath ?? (item.Controller == null ? null : Url.Action(item.Action ?? "Index", item.Controller, new { area = item.Area ?? "" })), key => key);
+        var html = await renderer.RenderAsync<PEMS.UI.Components.PemsSidebar>(new Dictionary<string, object?>
+        {
+            [nameof(PEMS.UI.Components.PemsSidebar.Options)] = new PEMS.UI.Components.SidebarOptions { Items = nodes.Select(n => n.ToOptions()).ToList() }
+        });
+        return Content(html, "text/html");
+    }
 }
 
 public class AccountController : Controller
@@ -363,6 +376,9 @@ public sealed class GateHost : IAsyncDisposable
         foreach (var role in new[] { RoleCatalog.WarehouseManager, SystemRoles.SystemAdmin, NoPermissionRole })
             Ctx.Roles.Add(new ApplicationRole(role) { NormalizedName = role.ToUpperInvariant() });
         Ctx.RolePermissions.Add(new RolePermission { RoleName = RoleCatalog.WarehouseManager, ModuleName = "ReplenishmentRecommendation", CanView = true, CanCreate = true, CanEdit = true, CreatedDate = DateTime.Now });
+        // B12 (SCRUM-1142): the sidebar links of the warehouse the test compares are permission-gated in the menu definition (Perm:MaterialItem.View, Perm:StoreRequisition.View)
+        foreach (var module in new[] { "MaterialItem", "StoreRequisition" })
+            Ctx.RolePermissions.Add(new RolePermission { RoleName = RoleCatalog.WarehouseManager, ModuleName = module, CanView = true, CreatedDate = DateTime.Now });
         await Ctx.SaveChangesAsync();
 
         // WH.Manager در پیش‌فرض MenuAccess (CmmsIntegration) بخش «Inventory & Materials» سایدبار را نمی‌بیند؛ این Override مدیر
@@ -408,6 +424,11 @@ public sealed class GateHost : IAsyncDisposable
         services.AddSingleton<IRoleModuleActionService>(new RoleModuleActionService(Ctx, access));
         services.AddSingleton<INavigationVisibilityOverrideService>(new NavigationVisibilityOverrideService(Ctx));
         services.AddSingleton<NavigationVisibilityResolver>();
+        // B12 (SCRUM-1142): the sidebar is the menu definition, synced into NavigationMenuItems as at start-up, and drawn by the sidebar builder
+        var menu = new NavigationMenuService(Ctx, new Microsoft.Extensions.Caching.Memory.MemoryCache(new Microsoft.Extensions.Caching.Memory.MemoryCacheOptions()));
+        await menu.SyncDefaultsAsync(PEMS.Web.Navigation.NavigationMenuDefaults.All, default, PEMS.Web.Navigation.NavigationMenuDefaults.RetiredKeys);
+        services.AddSingleton<INavigationMenuService>(menu);
+        services.AddScoped<PEMS.Web.Navigation.DynamicSidebarBuilder>();
         // دروازه‌ی تحت آزمایش، دقیقاً همان ثبت Program.cs
         services.AddSingleton<IReplenishmentAvailability, ReplenishmentAvailability>();
 

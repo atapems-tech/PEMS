@@ -22,7 +22,8 @@
           "en": "Strategic management"
         },
         "icon": "bi-compass",
-        "rule": "Perm:CorpStrategy.View"
+        "rule": "Perm:CorpStrategy.View",
+        "hidden": true
       },
       {
         "key": "corp-strategy-direction",

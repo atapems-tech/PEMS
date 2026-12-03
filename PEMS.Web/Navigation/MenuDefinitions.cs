@@ -22,7 +22,7 @@ public sealed class MenuDefinitionKind : IDefinitionKind
 {
     public const int MaxItems = 200;
     private static readonly Regex KeyShape = new("^[a-z0-9]+([._-][a-z0-9]+)*$", RegexOptions.Compiled);
-    private static readonly HashSet<string> ItemProperties = new(StringComparer.Ordinal) { "key", "parent", "kind", "order", "titleKey", "title", "icon", "rule", "page", "form", "url", "newTab", "badge", "activeControllers", "activeArea" };
+    private static readonly HashSet<string> ItemProperties = new(StringComparer.Ordinal) { "key", "parent", "kind", "order", "titleKey", "title", "icon", "rule", "page", "form", "url", "newTab", "badge", "activeControllers", "activeArea", "hidden" };
     private static readonly Regex Identifier = new("^[A-Za-z][A-Za-z0-9_]*$", RegexOptions.Compiled);
     private static readonly IReadOnlyDictionary<string, string> Kinds = new Dictionary<string, string>(StringComparer.Ordinal)
     {
@@ -76,6 +76,8 @@ public sealed class MenuDefinitionKind : IDefinitionKind
             // B12 (SCRUM-1114): the route names that also mark the item active (comma separated) and the area that marks a section active
             if (item["activeControllers"] is { } ac && (DataSourceDefinitionKind.Str(ac) is not { } acs || acs.Length > 1000 || acs.Split(',').Any(c => !Identifier.IsMatch(c.Trim()))))
                 errors.Add(new($"{at}/activeControllers", "wrong-type", "Def_Err_Type", "activeControllers is a comma separated list of names such as WorkOrder,Permit."));
+            // B12 (SCRUM-1142): an item shipped hidden is inserted switched off; an administrator shows it from the navigation menu page
+            if (item["hidden"] is { } hd && !(hd is JsonValue hv && hv.TryGetValue<bool>(out _))) errors.Add(new($"{at}/hidden", "wrong-type", "Def_Err_Type", "hidden is true or false."));
             if (item["activeArea"] is { } aa && (DataSourceDefinitionKind.Str(aa) is not { } aas || !Identifier.IsMatch(aas)))
                 errors.Add(new($"{at}/activeArea", "wrong-type", "Def_Err_Type", "activeArea is a name such as Admin."));
         }
@@ -119,6 +121,7 @@ public static class MenuDefinitions
                     OpenInNewTab: item["newTab"] is JsonValue nv && nv.TryGetValue<bool>(out var tab) && tab,
                     BadgeKey: DataSourceDefinitionKind.Str(item["badge"]),
                     ExtraActiveControllers: DataSourceDefinitionKind.Str(item["activeControllers"]), ActiveArea: DataSourceDefinitionKind.Str(item["activeArea"]),
+                    HiddenByDefault: item["hidden"] is JsonValue hv && hv.TryGetValue<bool>(out var hidden) && hidden,
                     TitleEn: en, TitleFa: title?.Texts.GetValueOrDefault("fa")));
             }
         }

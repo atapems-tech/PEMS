@@ -22,7 +22,8 @@
           "en": "Knowledge management"
         },
         "icon": "bi-mortarboard",
-        "rule": "Perm:Knowledge.View"
+        "rule": "Perm:Knowledge.View",
+        "hidden": true
       },
       {
         "key": "km-dashboard",

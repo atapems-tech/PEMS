@@ -26,7 +26,6 @@
     "PEMS.Web/Views/Shared/_BkChartStyles.cshtml",
     "PEMS.Web/Views/Shared/_ContextualHelpButton.cshtml",
     "PEMS.Web/Views/Shared/_ContextualHelpDrawer.cshtml",
-    "PEMS.Web/Views/Shared/_DynamicSidebarMenu.cshtml",
     "PEMS.Web/Views/Shared/_EquipmentIdentity.cshtml",
     "PEMS.Web/Views/Shared/_HelpNodeTree.cshtml",
     "PEMS.Web/Views/Shared/_HelpStandardBadges.cshtml",
@@ -37,7 +36,6 @@
     "PEMS.Web/Views/Shared/_Pagination.cshtml",
     "PEMS.Web/Views/Shared/_PemsResourceHeader.cshtml",
     "PEMS.Web/Views/Shared/_RcmErrors.cshtml",
-    "PEMS.Web/Views/Shared/_SidebarMenu.cshtml",
     "PEMS.Web/Views/Shared/_ValidationScriptsPartial.cshtml",
     "PEMS.Web/Views/_ViewImports.cshtml",
     "PEMS.Web/Views/_ViewStart.cshtml"

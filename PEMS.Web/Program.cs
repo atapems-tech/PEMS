@@ -830,8 +830,7 @@ builder.Services.AddScoped<INetDemandService, NetDemandService>();
 builder.Services.AddScoped<IReplenishmentRecommendationService, ReplenishmentRecommendationService>();
 // دروازه‌ی موقت P5: پیش‌فرض غیرفعال تا اعمال Migration تأییدشده؛ فقط Features:ReplenishmentRecommendations:Enabled=true فعال می‌کند
 builder.Services.AddSingleton<PEMS.Web.Security.IReplenishmentAvailability, PEMS.Web.Security.ReplenishmentAvailability>();
-// سایدبار داده‌محور (پشت پرچم Features:DynamicSidebar:Enabled؛ پیش‌فرض سایدبار قدیمی)
-builder.Services.AddSingleton<PEMS.Web.Navigation.IDynamicSidebarAvailability, PEMS.Web.Navigation.DynamicSidebarAvailability>();
+// B12 (SCRUM-1142): the sidebar is data (menu definitions synced into NavigationMenuItems) drawn by the registered sidebar component; the former flag and legacy sidebar are gone
 builder.Services.AddScoped<INavigationMenuService, NavigationMenuService>();
 builder.Services.AddScoped<INavigationCountService, NavigationCountService>();
 builder.Services.AddScoped<PEMS.Web.Navigation.DynamicSidebarBuilder>();
@@ -1333,10 +1332,8 @@ using (var scope = app.Services.CreateScope())
     // SCRUM-40: الگوی فعال پیش‌فرض برای هر سند تدارکاتی که هنوز الگو ندارد (الگوی ویرایش‌شده‌ی مدیر دست نمی‌خورد)
     await PEMS.Persistence.Seed.NumberingSchemeSeeder.SeedAsync(scope.ServiceProvider);
 
-    // سایدبار داده‌محور: همگام‌سازی افزایشی کاتالوگ کد (فقط وقتی پرچم فعال است؛ جدول تا اعمال Migration وجود ندارد)
-    if (scope.ServiceProvider.GetRequiredService<PEMS.Web.Navigation.IDynamicSidebarAvailability>().IsEnabled)
+    // SCRUM-590, B12 (SCRUM-1114, SCRUM-1142): every sidebar item is a published menu definition (the product sidebar is menu/core/sidebar-menu.json); the ownership rule of the sync is unchanged
     {
-        // SCRUM-590, B12 (SCRUM-1114): every sidebar item is a published menu definition (the product sidebar is menu/core/sidebar-menu.json); the ownership rule of the sync is unchanged
         var sidebarMenuItems = PEMS.Web.Navigation.MenuDefinitions.From(await scope.ServiceProvider.GetRequiredService<PEMS.Application.Definitions.IDefinitionStore>().ListPublishedAsync("menu"))
             .GroupBy(f => f.Key, StringComparer.OrdinalIgnoreCase).Select(g => g.First()).ToList();
         await scope.ServiceProvider.GetRequiredService<INavigationMenuService>().SyncDefaultsAsync(sidebarMenuItems, default, PEMS.Web.Navigation.NavigationMenuDefaults.RetiredKeys);

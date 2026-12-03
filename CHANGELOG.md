@@ -3,6 +3,14 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-04 - SCRUM-1142: Robust DEC B12 (G10), the sidebar is a registered component (hamid)
+
+### Changed
+
+- SCRUM-1142: the layout draws the sidebar with the registered `sidebar` component (`<pems-sidebar>`), fed by the sidebar builder from the menu definitions. The markup (sections, subheadings, links, icons, badges, active item, collapse) is the one of the former data-driven view; its script moved to `PEMS.UI/wwwroot/pems-sidebar.js`.
+- SCRUM-1142: the 834-line legacy `_SidebarMenu.cshtml`, `_DynamicSidebarMenu.cshtml` and the `Features:DynamicSidebar:Enabled` flag are removed; the start-up sync and the navigation menu page always run.
+- SCRUM-1142: a menu item takes `"hidden": true`, which inserts it switched off on its first sync (the administrator owns it after that). The eight module menus ship their root section hidden, so the sidebar looks as before; showing them is owner decision SCRUM-1143.
+
 ## 2026-12-04 - SCRUM-1107: Robust DEC B7, the crew role choices on the generic entity-options provider (hamid)
 
 ### Changed
