@@ -1,0 +1,76 @@
+{
+  "kind": "reference-data",
+  "key": "km-sample-8b-maturity-rows",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Sample: knowledge management maturity rows",
+    "fa": "نمونه: سطرهای بلوغ مدیریت دانش"
+  },
+  "description": {
+    "en": "Synthetic demo rows (applied only where samples are on).",
+    "fa": "ردیف‌های نمایشی ساختگی (فقط جایی که نمونه‌ها روشن است)."
+  },
+  "payload": {
+    "list": "km-sample-8b-maturity-rows",
+    "recordType": "maturity-row",
+    "owner": "application",
+    "sample": true,
+    "rows": [
+      {
+        "key": "KM-DEMO-MA-1-R1",
+        "values": {
+          "assessmentId": "KM-DEMO-MA-1",
+          "subProcess": "1 Knowledge strategy and critical knowledge identification",
+          "currentLevel": 1,
+          "targetLevel": 2
+        }
+      },
+      {
+        "key": "KM-DEMO-MA-1-R2",
+        "values": {
+          "assessmentId": "KM-DEMO-MA-1",
+          "subProcess": "2 Knowledge capture and lessons learned",
+          "currentLevel": 2,
+          "targetLevel": 3
+        }
+      },
+      {
+        "key": "KM-DEMO-MA-1-R3",
+        "values": {
+          "assessmentId": "KM-DEMO-MA-1",
+          "subProcess": "3 Knowledge bank organisation and upkeep",
+          "currentLevel": 1,
+          "targetLevel": 2
+        }
+      },
+      {
+        "key": "KM-DEMO-MA-1-R4",
+        "values": {
+          "assessmentId": "KM-DEMO-MA-1",
+          "subProcess": "4 Knowledge sharing and use",
+          "currentLevel": 1,
+          "targetLevel": 2
+        }
+      },
+      {
+        "key": "KM-DEMO-MA-1-R5",
+        "values": {
+          "assessmentId": "KM-DEMO-MA-1",
+          "subProcess": "5 Suggestions and critiques system",
+          "currentLevel": 2,
+          "targetLevel": 3
+        }
+      },
+      {
+        "key": "KM-DEMO-MA-1-R6",
+        "values": {
+          "assessmentId": "KM-DEMO-MA-1",
+          "subProcess": "6 Assessment, maturity and improvement",
+          "currentLevel": 1,
+          "targetLevel": 2
+        }
+      }
+    ]
+  }
+}
