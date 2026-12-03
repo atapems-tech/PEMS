@@ -1,0 +1,126 @@
+{
+  "kind": "page",
+  "key": "erm-initiative",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "اقدام‌های ارتقای بلوغ",
+    "en": "Maturity improvement initiatives"
+  },
+  "description": {
+    "fa": "اقدام‌های هر بُعد بلوغ از ارزیابی سالانه با سطح هدف، تاریخ‌ها و پیشرفت (مسیر استقرار).",
+    "en": "Initiatives per maturity dimension from the yearly assessment, with target level, dates and progress (the roadmap)."
+  },
+  "payload": {
+    "layout": "list-page",
+    "route": "erm-initiative",
+    "template": "entity-list",
+    "args": {
+      "id": "erm-initiative",
+      "url": "/d/erm-initiative-grid",
+      "idField": "id",
+      "viewsKey": "erm-initiative",
+      "columns": [
+        {
+          "key": "code",
+          "header": {
+            "fa": "کد",
+            "en": "Code"
+          },
+          "width": 140
+        },
+        {
+          "key": "dimension",
+          "header": {
+            "fa": "بُعد",
+            "en": "Dimension"
+          },
+          "width": 140
+        },
+        {
+          "key": "title",
+          "header": {
+            "fa": "عنوان (انگلیسی)",
+            "en": "Title (English)"
+          },
+          "width": 280
+        },
+        {
+          "key": "toLevel",
+          "header": {
+            "fa": "سطح هدف",
+            "en": "Target level"
+          },
+          "width": 140,
+          "type": "number"
+        },
+        {
+          "key": "endOn",
+          "header": {
+            "fa": "پایان",
+            "en": "End"
+          },
+          "width": 140,
+          "type": "date"
+        },
+        {
+          "key": "progress",
+          "header": {
+            "fa": "پیشرفت ٪",
+            "en": "Progress %"
+          },
+          "width": 140,
+          "type": "number"
+        },
+        {
+          "key": "initiativeState",
+          "header": {
+            "fa": "وضعیت",
+            "en": "State"
+          },
+          "width": 140
+        },
+        {
+          "key": "_actions",
+          "header": {
+            "fa": "عملیات",
+            "en": "Actions"
+          },
+          "type": "actions",
+          "width": 260,
+          "sortable": false,
+          "filterable": false,
+          "actions": [
+            {
+              "key": "edit",
+              "label": {
+                "fa": "ویرایش",
+                "en": "Edit"
+              },
+              "url": "/f/erm-initiative-edit/{id}",
+              "method": "get"
+            },
+            {
+              "key": "toggle",
+              "label": {
+                "fa": "فعال / غیرفعال",
+                "en": "Activate / deactivate"
+              },
+              "url": "/a/erm-initiative-toggle",
+              "method": "post",
+              "confirm": {
+                "fa": "وضعیت تغییر کند؟",
+                "en": "Change the status?"
+              }
+            }
+          ]
+        }
+      ],
+      "newUrl": "/f/erm-initiative-create",
+      "newLabel": {
+        "fa": "جدید: اقدام‌های ارتقای بلوغ",
+        "en": "New: Maturity improvement initiatives"
+      }
+    }
+  }
+}

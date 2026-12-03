@@ -1,0 +1,56 @@
+{
+  "kind": "action",
+  "key": "erm-initiative-update",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ویرایش: اقدام‌های ارتقای بلوغ",
+    "en": "Edit: Maturity improvement initiatives"
+  },
+  "description": {
+    "fa": "یک ردیف را ویرایش می‌کند (شناسه‌ی ارسالی آن را مشخص می‌کند).",
+    "en": "Updates a row (the posted id names it)."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.update",
+    "parameters": {
+      "recordType": "erm-initiative",
+      "map": {
+        "code": "code",
+        "dimension": "dimension",
+        "title": "title",
+        "titleFa": "titleFa",
+        "unitId": "unitId",
+        "owner": "owner",
+        "fromLevel": "fromLevel",
+        "toLevel": "toLevel",
+        "startOn": "startOn",
+        "endOn": "endOn",
+        "progress": "progress",
+        "initiativeState": "initiativeState"
+      },
+      "required": [
+        "dimension",
+        "title",
+        "titleFa"
+      ],
+      "unique": [
+        {
+          "fields": [
+            "code"
+          ],
+          "message": {
+            "fa": "این کد قبلا ثبت شده است.",
+            "en": "This code already exists."
+          }
+        }
+      ]
+    },
+    "success": {
+      "fa": "ذخیره شد.",
+      "en": "Saved."
+    },
+    "redirect": "/p/erm-initiative"
+  }
+}

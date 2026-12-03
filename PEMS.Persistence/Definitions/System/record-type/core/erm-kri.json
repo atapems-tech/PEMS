@@ -129,6 +129,15 @@
           "fa": "کد در بانک شاخص",
           "en": "Indicator bank code"
         }
+      },
+      {
+        "name": "indicatorId",
+        "type": "lookup",
+        "target": "indicators-indicator",
+        "title": {
+          "fa": "شاخص (بانک شاخص‌ها)",
+          "en": "Indicator (indicator bank)"
+        }
       }
     ],
     "permissions": {

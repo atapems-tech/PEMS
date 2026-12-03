@@ -44,6 +44,13 @@
                 }
               },
               {
+                "key": "indicatorName",
+                "label": {
+                  "fa": "شاخص (بانک شاخص‌ها)",
+                  "en": "Indicator (indicator bank)"
+                }
+              },
+              {
                 "key": "title",
                 "label": {
                   "fa": "عنوان (انگلیسی)",

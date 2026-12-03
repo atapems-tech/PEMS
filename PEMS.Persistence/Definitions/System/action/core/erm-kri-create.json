@@ -33,7 +33,8 @@
               "tolerance": "tolerance",
               "breach": "breach",
               "entryId": "entryId",
-              "bankCode": "bankCode"
+              "bankCode": "bankCode",
+              "indicatorId": "indicatorId"
             },
             "required": [
               "title",

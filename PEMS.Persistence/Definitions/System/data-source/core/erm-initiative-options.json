@@ -1,0 +1,21 @@
+{
+  "kind": "data-source",
+  "key": "erm-initiative-options",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "گزینه‌های اقدام‌های ارتقای بلوغ",
+    "en": "Maturity improvement initiatives options"
+  },
+  "description": {
+    "fa": "گزینه‌ها برای فیلدهای انتخابی.",
+    "en": "Options for select fields."
+  },
+  "payload": {
+    "kind": "provider",
+    "provider": "record-options",
+    "parameters": {
+      "recordType": "erm-initiative"
+    }
+  }
+}

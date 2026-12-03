@@ -251,6 +251,57 @@
         },
         "page": "erm-finding",
         "rule": "Perm:Erm.View"
+      },
+      {
+        "key": "erm-initiative-link",
+        "parent": "erm",
+        "kind": "link",
+        "order": 19,
+        "title": {
+          "fa": "اقدام‌های ارتقای بلوغ",
+          "en": "Maturity improvement initiatives"
+        },
+        "page": "erm-initiative",
+        "rule": "Perm:Erm.View"
+      },
+      {
+        "key": "erm-maturity-link",
+        "parent": "erm",
+        "kind": "link",
+        "order": 50,
+        "title": {
+          "fa": "ارزیابی بلوغ",
+          "en": "Maturity assessment"
+        },
+        "icon": "bi-bar-chart-steps",
+        "rule": "Perm:Maturity.View",
+        "page": "maturity-assessments"
+      },
+      {
+        "key": "erm-maturity-criteria-link",
+        "parent": "erm",
+        "kind": "link",
+        "order": 51,
+        "title": {
+          "fa": "معیارهای بلوغ",
+          "en": "Maturity criteria"
+        },
+        "icon": "bi-list-check",
+        "rule": "Perm:Maturity.View",
+        "page": "maturity-criteria"
+      },
+      {
+        "key": "erm-indicators-link",
+        "parent": "erm",
+        "kind": "link",
+        "order": 52,
+        "title": {
+          "fa": "شاخص‌ها",
+          "en": "Indicators"
+        },
+        "icon": "bi-graph-up",
+        "rule": "Perm:Indicators.View",
+        "page": "indicators-indicators"
       }
     ]
   }

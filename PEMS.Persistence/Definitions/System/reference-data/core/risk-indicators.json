@@ -1,0 +1,126 @@
+{
+  "kind": "reference-data",
+  "key": "risk-indicators",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "شاخص‌های مدیریت ریسک‌های سازمانی",
+    "en": "Enterprise risk management indicators"
+  },
+  "description": {
+    "fa": "ERM-01 تا ERM-07 در بانک شاخص مشترک. هدف‌ها در هر نصب تعیین می‌شوند و هیچ هدفی همراه نیست.",
+    "en": "ERM-01 to ERM-07 in the shared indicator bank. Targets are set per installation; none are shipped."
+  },
+  "payload": {
+    "list": "risk-indicators",
+    "recordType": "indicators-indicator",
+    "owner": "application",
+    "rows": [
+      {
+        "key": "ERM-IND-01",
+        "values": {
+          "code": "ERM-01",
+          "process": "Enterprise risk management",
+          "name": "High risks with an approved treatment plan (%)",
+          "nameFa": "درصد ریسک‌های بالا دارای برنامه‌ی تیمار مصوب",
+          "formula": "High risks with an approved treatment plan / all high risks x 100",
+          "uom": "%",
+          "direction": "DIRECTION__UP",
+          "period": "PERIOD__QUARTER",
+          "source": "SOURCE__PROPOSED",
+          "approval": "APPROVAL__DRAFT"
+        }
+      },
+      {
+        "key": "ERM-IND-02",
+        "values": {
+          "code": "ERM-02",
+          "process": "Enterprise risk management",
+          "name": "Treatment actions done on time (%)",
+          "nameFa": "درصد اقدام‌های تیمار انجام‌شده در موعد",
+          "formula": "Actions done by their due date / actions due in the period x 100",
+          "uom": "%",
+          "direction": "DIRECTION__UP",
+          "period": "PERIOD__QUARTER",
+          "source": "SOURCE__PROPOSED",
+          "approval": "APPROVAL__DRAFT"
+        }
+      },
+      {
+        "key": "ERM-IND-03",
+        "values": {
+          "code": "ERM-03",
+          "process": "Enterprise risk management",
+          "name": "Specialist quarterly reports received on time (%)",
+          "nameFa": "درصد گزارش‌های فصلی مالکان تخصصی دریافتی در موعد",
+          "formula": "Reports received by the deadline / reports due x 100",
+          "uom": "%",
+          "direction": "DIRECTION__UP",
+          "period": "PERIOD__QUARTER",
+          "source": "SOURCE__PROPOSED",
+          "approval": "APPROVAL__DRAFT"
+        }
+      },
+      {
+        "key": "ERM-IND-04",
+        "values": {
+          "code": "ERM-04",
+          "process": "Enterprise risk management",
+          "name": "Committee and working-group meetings held as planned (%)",
+          "nameFa": "درصد جلسات کمیته و کارگروه‌های برگزارشده طبق برنامه",
+          "formula": "Meetings held / meetings planned x 100",
+          "uom": "%",
+          "direction": "DIRECTION__UP",
+          "period": "PERIOD__YEAR",
+          "source": "SOURCE__PROPOSED",
+          "approval": "APPROVAL__DRAFT"
+        }
+      },
+      {
+        "key": "ERM-IND-05",
+        "values": {
+          "code": "ERM-05",
+          "process": "Enterprise risk management",
+          "name": "Risks reviewed in the year (%)",
+          "nameFa": "درصد ریسک‌های بازنگری‌شده در سال",
+          "formula": "Active risks reviewed in the year / all active risks x 100",
+          "uom": "%",
+          "direction": "DIRECTION__UP",
+          "period": "PERIOD__YEAR",
+          "source": "SOURCE__PROPOSED",
+          "approval": "APPROVAL__DRAFT"
+        }
+      },
+      {
+        "key": "ERM-IND-06",
+        "values": {
+          "code": "ERM-06",
+          "process": "Enterprise risk management",
+          "name": "Risk management maturity level",
+          "nameFa": "سطح بلوغ مدیریت ریسک",
+          "formula": "Average level over the six dimensions of the yearly maturity assessment",
+          "uom": "level",
+          "direction": "DIRECTION__UP",
+          "period": "PERIOD__YEAR",
+          "source": "SOURCE__PROPOSED",
+          "approval": "APPROVAL__DRAFT"
+        }
+      },
+      {
+        "key": "ERM-IND-07",
+        "values": {
+          "code": "ERM-07",
+          "process": "Enterprise risk management",
+          "name": "Declared programmes assessed and announced on time (%)",
+          "nameFa": "درصد برنامه‌های اعلام‌شده‌ی ارزیابی و اعلام‌شده در مهلت",
+          "formula": "Programmes assessed and announced by the deadline / programmes declared x 100",
+          "uom": "%",
+          "direction": "DIRECTION__UP",
+          "period": "PERIOD__QUARTER",
+          "source": "SOURCE__PROPOSED",
+          "approval": "APPROVAL__DRAFT"
+        }
+      }
+    ]
+  }
+}

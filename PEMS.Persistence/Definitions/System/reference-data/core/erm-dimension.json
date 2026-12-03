@@ -1,0 +1,75 @@
+{
+  "kind": "reference-data",
+  "key": "erm-dimension",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ابعاد بلوغ",
+    "en": "Maturity dimensions"
+  },
+  "description": {
+    "fa": "مقادیر پیش‌فرض؛ مشتری می‌تواند اضافه، تغییر نام یا غیرفعال کند.",
+    "en": "Shipped values; a customer may add, rename or deactivate."
+  },
+  "payload": {
+    "list": "erm-dimension",
+    "recordType": "erm-dimension",
+    "owner": "platform",
+    "rows": [
+      {
+        "key": "GOVERNANCE",
+        "values": {
+          "code": "GOVERNANCE",
+          "title": "Governance and policy",
+          "titleFa": "حاکمیت و سیاست‌گذاری",
+          "displayOrder": 10
+        }
+      },
+      {
+        "key": "TECHNOLOGY",
+        "values": {
+          "code": "TECHNOLOGY",
+          "title": "Technology",
+          "titleFa": "فناوری",
+          "displayOrder": 20
+        }
+      },
+      {
+        "key": "PEOPLE",
+        "values": {
+          "code": "PEOPLE",
+          "title": "People",
+          "titleFa": "منابع انسانی",
+          "displayOrder": 30
+        }
+      },
+      {
+        "key": "PROCESS",
+        "values": {
+          "code": "PROCESS",
+          "title": "Model and process",
+          "titleFa": "مدل و فرآیند",
+          "displayOrder": 40
+        }
+      },
+      {
+        "key": "DATA",
+        "values": {
+          "code": "DATA",
+          "title": "Valid data",
+          "titleFa": "داده‌ی معتبر",
+          "displayOrder": 50
+        }
+      },
+      {
+        "key": "REPORTING",
+        "values": {
+          "code": "REPORTING",
+          "title": "Management reporting",
+          "titleFa": "گزارش‌های مدیریتی",
+          "displayOrder": 60
+        }
+      }
+    ]
+  }
+}

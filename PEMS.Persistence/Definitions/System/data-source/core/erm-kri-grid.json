@@ -29,6 +29,7 @@
         "breach",
         "entryId",
         "bankCode",
+        "indicatorId",
         "isActive"
       ],
       "search": [
@@ -50,6 +51,11 @@
           "name": "entryCode",
           "field": "entryId",
           "label": "code"
+        },
+        {
+          "name": "indicatorName",
+          "field": "indicatorId",
+          "label": "name"
         }
       ]
     }
