@@ -406,6 +406,16 @@
                 "icon": "bi-check-circle"
               },
               {
+                "key": "notCatalogued",
+                "header": {
+                  "en": "Not catalogued",
+                  "fa": "بدون کد کالا"
+                },
+                "width": 70,
+                "type": "icon",
+                "icon": "bi-slash-circle"
+              },
+              {
                 "key": "_actions",
                 "header": {
                   "en": "Actions",
