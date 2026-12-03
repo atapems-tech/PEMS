@@ -1,0 +1,62 @@
+{
+  "kind": "reference-data",
+  "key": "erm-sample-3-rbs-child",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ردیف‌های نمونه: ساختار شکست ریسک",
+    "en": "Demo rows: Risk breakdown structure"
+  },
+  "description": {
+    "fa": "ردیف‌های نمونه‌ی ساختگی؛ فقط جایی که نمونه‌ها فعال است.",
+    "en": "Synthetic demo rows; applied only where samples are on."
+  },
+  "payload": {
+    "list": "erm-sample-3-rbs-child",
+    "recordType": "erm-rbs",
+    "owner": "application",
+    "sample": true,
+    "rows": [
+      {
+        "key": "RBS-1-01",
+        "values": {
+          "code": "RBS-1-01",
+          "level": 2,
+          "parentId": "RBS-1",
+          "title": "Ethics standards",
+          "titleFa": "استانداردهای اخلاقی"
+        }
+      },
+      {
+        "key": "RBS-2-01",
+        "values": {
+          "code": "RBS-2-01",
+          "level": 2,
+          "parentId": "RBS-2",
+          "title": "Liquidity",
+          "titleFa": "نقدینگی"
+        }
+      },
+      {
+        "key": "RBS-3-01",
+        "values": {
+          "code": "RBS-3-01",
+          "level": 2,
+          "parentId": "RBS-3",
+          "title": "Assets and equipment",
+          "titleFa": "دارایی‌ها و تجهیزات"
+        }
+      },
+      {
+        "key": "RBS-4-01",
+        "values": {
+          "code": "RBS-4-01",
+          "level": 2,
+          "parentId": "RBS-4",
+          "title": "Market and demand",
+          "titleFa": "بازار و تقاضا"
+        }
+      }
+    ]
+  }
+}

@@ -1,6 +1,6 @@
 {
   "kind": "reference-data",
-  "key": "erm-sample-action",
+  "key": "erm-sample-5-action",
   "appKey": "core",
   "version": 1,
   "title": {
@@ -12,7 +12,7 @@
     "en": "Synthetic demo rows; applied only where samples are on."
   },
   "payload": {
-    "list": "erm-sample-action",
+    "list": "erm-sample-5-action",
     "recordType": "erm-action",
     "owner": "application",
     "sample": true,
