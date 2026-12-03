@@ -28,6 +28,10 @@
                 {
                     @RenderSection(section)
                 }
+                @if (PanelsInRegion && region.Key == Definition.PanelsRegion)
+                {
+                    @Panels
+                }
                 </PemsCol>
             }
             </PemsRow>
@@ -43,6 +47,10 @@
     else
     {
         @LegacyFields
+    }
+    @if (Definition.Panels is { Count: > 0 } && !PanelsInRegion)
+    {
+        @Panels
     }
     @if (Definition.StickyActions || Definition.CancelUrl is not null)
     {
@@ -97,6 +105,32 @@
             _ => new() { Span = "12", Lg = span }
         };
     }
+    /// <summary>SCRUM-995: the panels go into their layout region (the side column) when the form has one; otherwise after the fields.</summary>
+    private bool PanelsInRegion => HasSections && Definition.Panels is { Count: > 0 } && Definition.Layout is { } l && l.Regions.Any(r => r.Key == Definition.PanelsRegion);
+    private string PanelId(FormPanel panel) => Definition.Id + "-panel-" + panel.Key;
+    private static Dictionary<string, object> Attrs(params (string Name, string? Value)[] pairs)
+        => pairs.Where(p => p.Value is not null).ToDictionary(p => p.Name, p => (object)p.Value!, StringComparer.Ordinal);
+    /// <summary>SCRUM-995: the side panel as tabs (nav, tab, tab content and tab pane components); pems-form-panels.js fills each pane from the value of its field.</summary>
+    private RenderFragment Panels => @<text>
+    <div class="pems-form-panels" data-pems-form-panels>
+        <PemsNav Options="@(new NavOptions { Css = "pems-form-panels__tabs", Attributes = Attrs(("role", "tablist")) })">
+        @foreach (var (panel, n) in (Definition.Panels ?? []).Select((x, n) => (x, n)))
+        {
+            <PemsTab Options="@(new TabOptions { Target = PanelId(panel), Active = n == 0, Attributes = Attrs(("role", "tab"), ("id", PanelId(panel) + "-tab"), ("aria-controls", PanelId(panel)), ("aria-selected", n == 0 ? "true" : "false")) })">@Locale.Text(panel.Title)</PemsTab>
+        }
+        </PemsNav>
+        <PemsTabContent Options="@(new TabContentOptions { Css = "pems-form-panels__panes" })">
+        @foreach (var (panel, n) in (Definition.Panels ?? []).Select((x, n) => (x, n)))
+        {
+            <PemsTabPane Options="@(new TabPaneOptions { Active = n == 0, Attributes = Attrs(("id", PanelId(panel)), ("role", "tabpanel"), ("aria-labelledby", PanelId(panel) + "-tab"), ("data-pems-panel", panel.Kind), ("data-pems-panel-field", panel.Field), ("data-pems-panel-source", panel.Source), ("data-pems-panel-label", panel.LabelField), ("data-pems-panel-sub", panel.SubField), ("data-pems-panel-href", panel.Href)) })">
+                <div class="pems-form-panels__list" data-pems-panel-list aria-live="polite"></div>
+                <p class="pems-form-panels__empty" data-pems-panel-empty>@(panel.Empty is { } empty ? Locale.Text(empty) : null)</p>
+            </PemsTabPane>
+        }
+        </PemsTabContent>
+    </div>
+    </text>;
+
     private RenderFragment UnsectionedFields => @<text>
     @{ var fields = Definition.Fields.Where(f => !Sectioned.Contains(f.Name)).ToList(); }
     @if (fields.Count > 0)

@@ -3,6 +3,13 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-03 - SCRUM-995: a form side panel and "save and next"
+
+### Added
+
+- A form definition may declare `panels`: tabs beside the fields, each bound to one field. A `files` panel previews the files chosen in a file field (pdf and images in the browser, nothing uploaded before the post); a `rows` panel lists the rows of a `/d/` data source for the field's value (`{value}`), each a link when `href` is given. `panelsRegion` puts the tabs in a region of the form layout (the side column); without it they follow the fields. Without panels the form is unchanged.
+- A submit action with `next` opens the empty form again after it succeeded (the baseline "Register and next"); `keep` names the fields whose values fill the next form (the baseline "keep the sender").
+
 ## 2026-12-03 - SCRUM-889: a KPI tile that opens its rows
 
 ### Added

@@ -86,7 +86,8 @@ public sealed class FormHostController(DefinitionPipeline pipeline, ActionExecut
         var validation = FormEngine.Validate(shown, posted, loaded.Context);
         if (!validation.IsValid) return await Show(key, loaded, posted, validation.Errors, validation.FormErrors);
 
-        var chosen = Request.Form.TryGetValue("__submit", out var picked) ? form.SubmitActions?.FirstOrDefault(a => a.Key == picked.ToString())?.ActionKey : null;   // SCRUM-840: only a button the definition names counts
+        var chosenAction = Request.Form.TryGetValue("__submit", out var picked) ? form.SubmitActions?.FirstOrDefault(a => a.Key == picked.ToString()) : null;   // SCRUM-840: only a button the definition names counts
+        var chosen = chosenAction?.ActionKey;
         var actionKey = chosen ?? form.ActionKey;
         if (string.IsNullOrEmpty(actionKey)) return await Show(key, loaded, posted, validation.Errors, [TranslatableText.Of(("en", "This form has no action."), ("fa", "این فرم کنشی ندارد."))]);
         var result = await actions.RunAsync(actionKey, new ActionInvocation(id is null ? validation.Values : new Dictionary<string, string?>(validation.Values) { ["id"] = id }, CultureInfo.CurrentUICulture.TwoLetterISOLanguageName, loaded.Context.Roles, loaded.Context.UserName, null, HttpContext.Connection.RemoteIpAddress?.ToString(), Request.Headers.UserAgent.ToString(), HostFiles.From(Request)), "core", ct);
@@ -108,6 +109,7 @@ public sealed class FormHostController(DefinitionPipeline pipeline, ActionExecut
             return View("Secret", secret);
         }
         if (result.Message is { IsEmpty: false } message) TempData["Message"] = message.Resolve(CultureInfo.CurrentUICulture);
+        if (chosenAction is { Next: true }) return LocalRedirect(Url.Content("~" + FormEngine.NextAddress(key, Request.Query.Select(q => new KeyValuePair<string, string?>(q.Key, q.Value.ToString())), chosenAction, validation.Values)));   // SCRUM-995: save and next
         var target = result.Redirect;
         return target is not null && Url.IsLocalUrl(target) ? LocalRedirect(target) : RedirectToAction(nameof(Index), new { key, id });
     }

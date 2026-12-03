@@ -83,6 +83,10 @@ public static class FormEngine
 
     private static readonly Regex LocalHref = new(@"^/(?![/\\])[A-Za-z0-9\-._~/?&=%{}]*$", RegexOptions.Compiled);
     private static readonly Regex Placeholder = new(@"\{([A-Za-z][A-Za-z0-9]*)\}", RegexOptions.Compiled);
+    /// <summary>SCRUM-995: the rows of a form panel come from a data source of this host (<c>/d/{key}</c>, its grid query with <c>{value}</c>).</summary>
+    private static readonly Regex PanelSource = new(@"^/d/[a-z0-9][a-z0-9._-]{0,80}(\?[A-Za-z0-9\-._~=&%:,{}]*)?$", RegexOptions.Compiled);
+    private static readonly Regex PanelKey = new("^[a-z][a-z0-9-]{0,40}$", RegexOptions.Compiled);
+    private static readonly Regex ItemName = new("^[A-Za-z][A-Za-z0-9]{0,40}$", RegexOptions.Compiled);
 
     /// <summary>SCRUM-845: the links of the form for these values: a link whose condition is false, or whose address names a field without a value, is left out; the others get the values (encoded) in their address.</summary>
     public static FormDefinition WithLinks(FormDefinition form, IReadOnlyDictionary<string, string?> raw, FormRequestContext request)
@@ -202,6 +206,20 @@ public static class FormEngine
         Required = f.Required, MinLength = f.MinLength, MaxLength = f.MaxLength, Min = f.Min, Max = f.Max, Pattern = f.Pattern,
         Options = f.Options?.Select(o => o.Value).ToList(),
     };
+
+    /// <summary>
+    /// SCRUM-995 (baseline "register and next"): the address of the empty form for the next record after a submit action with <see cref="FormSubmitAction.Next"/>:
+    /// the query the form was opened with, the kept fields' posted values in place of their own (a value of the query pre-fills the field of the same name),
+    /// and never the record id.
+    /// </summary>
+    public static string NextAddress(string key, IEnumerable<KeyValuePair<string, string?>> query, FormSubmitAction action, IReadOnlyDictionary<string, string?> values)
+    {
+        var keep = new HashSet<string>(action.Keep ?? [], StringComparer.Ordinal);
+        var next = query.Where(q => !keep.Contains(q.Key)).ToList();
+        foreach (var name in action.Keep ?? [])
+            if (values.TryGetValue(name, out var v) && !string.IsNullOrEmpty(v)) next.Add(new(name, v));
+        return "/f/" + Uri.EscapeDataString(key) + Microsoft.AspNetCore.Http.QueryString.Create(next).ToUriComponent();
+    }
 
     // ---- checks at load -------------------------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -332,6 +350,39 @@ public static class FormEngine
             foreach (var field in section.Fields)
                 if (!names.Contains(field)) errors.Add(new($"/sections/{i}/fields", "unknown-field", "Def_Err_UnknownField", $"The form has no field '{field}'."));
                 else if (!sectioned.Add(field)) errors.Add(new($"/sections/{i}/fields", "duplicate", "Def_Err_FormFieldDuplicate", $"The field '{field}' occurs in more than one section."));
+        }
+        // SCRUM-995: the side panel and save-and-next
+        var panelKeys = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var (panel, i) in (form.Panels ?? []).Select((x, i) => (x, i)))
+        {
+            var at = $"/panels/{i}";
+            Text(panel.Title, at + "/title"); Text(panel.Empty, at + "/empty");
+            if (!PanelKey.IsMatch(panel.Key ?? "")) errors.Add(new(at + "/key", "pattern", "Def_Err_Pattern", "A panel key uses lowercase letters, digits and hyphens."));
+            else if (!panelKeys.Add(panel.Key)) errors.Add(new(at + "/key", "duplicate", "Def_Err_FormFieldDuplicate", $"The panel key '{panel.Key}' is used twice."));
+            var bound = form.Fields.FirstOrDefault(f => f.Name == panel.Field);
+            if (bound is null) errors.Add(new(at + "/field", "unknown-field", "Def_Err_UnknownField", $"The form has no field '{panel.Field}'."));
+            if (panel.Kind == "files")
+            {
+                if (bound is not null && bound.Kind != FieldKind.File) errors.Add(new(at + "/field", "field-not-allowed", "Def_Err_Type", "A files panel shows the files of a file field."));
+                if (panel.Source is not null || panel.LabelField is not null || panel.SubField is not null || panel.Href is not null) errors.Add(new(at + "/source", "field-not-allowed", "Def_Err_Type", "source, labelField, subField and href belong to a rows panel."));
+            }
+            else if (panel.Kind == "rows")
+            {
+                if (!PanelSource.IsMatch(panel.Source ?? "")) errors.Add(new(at + "/source", "pattern", "Def_Err_Pattern", "A rows panel reads a data source of this host: /d/{key} with its query; {value} takes the field's value."));
+                if (!ItemName.IsMatch(panel.LabelField ?? "")) errors.Add(new(at + "/labelField", "pattern", "Def_Err_Pattern", "labelField names a value of a row (letters and digits)."));
+                if (panel.SubField is not null && !ItemName.IsMatch(panel.SubField)) errors.Add(new(at + "/subField", "pattern", "Def_Err_Pattern", "subField names a value of a row (letters and digits)."));
+                if (panel.Href is not null && !LocalHref.IsMatch(panel.Href)) errors.Add(new(at + "/href", "pattern", "Def_Err_Pattern", "A row link is a local address (/...) and its placeholders are {name} of a value of the row."));
+            }
+            else errors.Add(new(at + "/kind", "pattern", "Def_Err_Pattern", "A panel kind is files or rows."));
+        }
+        if (form.PanelsRegion is { } panelsRegion && (form.Layout is null || !regions.Contains(panelsRegion))) errors.Add(new("/panelsRegion", "unknown-region", "Def_Err_UnknownField", $"The form layout has no region '{panelsRegion}'."));
+        if (form.PanelsRegion is not null && form.Panels is not { Count: > 0 }) errors.Add(new("/panelsRegion", "overlap", "Def_Err_Overlap", "panelsRegion needs panels."));
+        foreach (var (submit, i) in (form.SubmitActions ?? []).Select((x, i) => (x, i)))
+        {
+            if (submit.Keep is { Count: > 0 } && !submit.Next) errors.Add(new($"/submitActions/{i}/keep", "overlap", "Def_Err_Overlap", "keep belongs to a submit action with next."));
+            foreach (var kept in submit.Keep ?? [])
+                if (!names.Contains(kept)) errors.Add(new($"/submitActions/{i}/keep", "unknown-field", "Def_Err_UnknownField", $"The form has no field '{kept}'."));
+                else if (form.Fields.First(f => f.Name == kept).Kind == FieldKind.File) errors.Add(new($"/submitActions/{i}/keep", "field-not-allowed", "Def_Err_Type", "A chosen file cannot be kept for the next form."));
         }
         return errors;
     }

@@ -106,6 +106,47 @@ public sealed class FormEngineRenderTests
         Assert.Contains("data-pems-rules=", html);
     }
 
+    [Fact]
+    public void Side_panels_are_tabs_bound_to_their_fields_after_the_fields_or_in_their_layout_region()
+    {
+        var files = new FormPanel { Key = "files", Title = T("Documents", "اسناد"), Kind = "files", Field = "scan", Empty = T("No file yet.", "هنوز پرونده‌ای نیست.") };
+        var thread = new FormPanel { Key = "thread", Title = T("Thread", "رشته"), Field = "senderId", Source = "/d/party-letters?f.partyId=eq:{value}", LabelField = "subject", SubField = "number", Href = "/p/letter?id={id}" };
+        var plain = Form(1, F("scan") with { Kind = FieldKind.File }, F("senderId")) with { Panels = [files, thread] };
+
+        var html = System.Net.WebUtility.HtmlDecode(Render(plain));
+        Assert.Contains("data-pems-form-panels", html);
+        Assert.Contains("data-bs-target=\"#f-panel-files\"", html);
+        Assert.Contains("id=\"f-panel-thread\"", html);
+        Assert.Contains("data-pems-panel=\"files\" data-pems-panel-field=\"scan\"", html);
+        Assert.Contains("data-pems-panel-source=\"/d/party-letters?f.partyId=eq:{value}\" data-pems-panel-label=\"subject\" data-pems-panel-sub=\"number\" data-pems-panel-href=\"/p/letter?id={id}\"", html);
+        Assert.Contains("No file yet.", html);
+        Assert.True(html.IndexOf("data-pems-form-panels", StringComparison.Ordinal) > html.IndexOf("name=\"senderId\"", StringComparison.Ordinal));
+        Assert.DoesNotContain("data-pems-form-panels", Render(Form(1, F("a"))));   // a form without panels keeps its markup
+
+        var sided = plain with
+        {
+            Layout = new() { Regions = [new() { Key = "main", Span = 8 }, new() { Key = "side", Span = 4 }] },
+            Sections = [new() { Key = "main", Title = T("Main", "اصلی"), Region = "main", Fields = ["scan", "senderId"] }],
+            PanelsRegion = "side"
+        };
+        var inRegion = Render(sided);
+        var side = inRegion.IndexOf("col-12 col-lg-4", StringComparison.Ordinal);
+        Assert.True(side > 0 && inRegion.IndexOf("data-pems-form-panels", StringComparison.Ordinal) > side);
+        Assert.Single(System.Text.RegularExpressions.Regex.Matches(inRegion, "data-pems-form-panels").Cast<System.Text.RegularExpressions.Match>());
+    }
+
+    [Fact]
+    public void The_panels_script_builds_no_markup_from_strings_and_reads_only_local_addresses()
+    {
+        var js = File.ReadAllText(Path.Combine(Root(), "PEMS.UI", "wwwroot", "pems-form-panels.js"));
+        Assert.DoesNotContain("innerHTML", js);
+        Assert.DoesNotContain("insertAdjacentHTML", js);
+        Assert.DoesNotMatch("https?://", js);
+        Assert.Contains("URL.revokeObjectURL", js);
+        foreach (var layout in new[] { "_Layout.cshtml", "_LayoutEmbed.cshtml" })
+            Assert.Contains("pems-form-panels.js", File.ReadAllText(Path.Combine(Root(), "PEMS.Web", "Views", "Shared", layout)));
+    }
+
     private static string RenderButton(string culture)
         => UiTestRenderer.Instance.RenderAsync("action-button", new Dictionary<string, object?> { ["Options"] = System.Text.Json.JsonSerializer.Deserialize<PEMS.UI.Components.ActionButtonOptions>(PEMS.UI.Manifest.ComponentSamples.Get("action-button")!.ToJsonString(), PemsJson.Options) }, new System.Globalization.CultureInfo(culture)).GetAwaiter().GetResult();
 

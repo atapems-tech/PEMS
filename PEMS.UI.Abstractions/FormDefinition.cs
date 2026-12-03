@@ -51,6 +51,34 @@ public sealed record FormDefinition
     /// with its own modal flag.
     /// </summary>
     public string? OpenIn { get; init; }
+    /// <summary>
+    /// SCRUM-995 (TB-10, baseline register-incoming side panel): panes beside the fields, shown as tabs, each fed by the value of one field
+    /// (<see cref="FormPanel"/>: a preview of the chosen files, or related rows read when a value is chosen). Null keeps the baseline form, byte for byte.
+    /// </summary>
+    public IReadOnlyList<FormPanel>? Panels { get; init; }
+    /// <summary>SCRUM-995: the key of a <see cref="FormLayoutDefinition.Regions"/> entry the panels render in (the side column); null renders them after the fields.</summary>
+    public string? PanelsRegion { get; init; }
+}
+
+/// <summary>
+/// SCRUM-995: one pane of a form's side panel, bound to the field <see cref="Field"/>. <see cref="Kind"/> <c>files</c>: a preview of the files chosen in that file
+/// field (pdf and images shown, other files listed by name), nothing is uploaded until the form is posted. <see cref="Kind"/> <c>rows</c>: when the field's value
+/// changes, the local data address <see cref="Source"/> (a <c>/d/{key}</c> data source; <c>{value}</c> takes the value, encoded) is read and its items are listed
+/// by <see cref="LabelField"/> and <see cref="SubField"/>, each a link to <see cref="Href"/> (local; <c>{name}</c> takes a value of the item) when one is given.
+/// <see cref="Empty"/> is shown while there is nothing to show.
+/// </summary>
+public sealed record FormPanel
+{
+    public required string Key { get; init; }
+    public required TranslatableText Title { get; init; }
+    /// <summary><c>files</c> or <c>rows</c>.</summary>
+    public string Kind { get; init; } = "rows";
+    public required string Field { get; init; }
+    public string? Source { get; init; }
+    public string? LabelField { get; init; }
+    public string? SubField { get; init; }
+    public string? Href { get; init; }
+    public TranslatableText? Empty { get; init; }
 }
 
 /// <summary>A background save of a form: every <see cref="Seconds"/> while a value changed, the form is posted with the submit action <see cref="Submit"/> (files are not sent); <see cref="Flag"/> names a hidden field that is "true" in that post only.</summary>
@@ -138,4 +166,8 @@ public sealed record FormSubmitAction
     public required string Key { get; init; }
     public required TranslatableText Label { get; init; }
     public required string ActionKey { get; init; }
+    /// <summary>SCRUM-995 (baseline "register and next"): after the action succeeded the same form opens empty for the next record instead of the action's own address.</summary>
+    public bool Next { get; init; }
+    /// <summary>SCRUM-995: with <see cref="Next"/>, the fields whose posted values fill the next form (the baseline "keep the sender" switch is a field named here).</summary>
+    public IReadOnlyList<string>? Keep { get; init; }
 }
