@@ -1,0 +1,30 @@
+{
+  "kind": "reference-data",
+  "key": "erm-criteria-default",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "معیارهای پیش‌فرض ریسک",
+    "en": "Default risk criteria"
+  },
+  "description": {
+    "fa": "آستانه‌هایی که سطح ریسک تا تصویب معیارهای کمیته به کار می‌برد.",
+    "en": "The thresholds the risk level uses until the committee approves its own criteria row."
+  },
+  "payload": {
+    "list": "erm-criteria-default",
+    "recordType": "erm-criteria",
+    "owner": "application",
+    "rows": [
+      {
+        "key": "ERM-CRIT-DEFAULT",
+        "values": {
+          "title": "Default criteria (5 x 5)",
+          "titleFa": "معیارهای پیش‌فرض (۵ در ۵)",
+          "mediumFrom": 6,
+          "highFrom": 10
+        }
+      }
+    ]
+  }
+}

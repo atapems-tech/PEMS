@@ -82,7 +82,8 @@
           "fa": "سطح",
           "en": "Level"
         },
-        "compute": "values.rpn >= 10 ? 'HIGH' : (values.rpn >= 6 ? 'MEDIUM' : 'LOW')"
+        "compute": "values.rpn >= coalesce(settings.highFrom, 10) ? 'HIGH' : (values.rpn >= coalesce(settings.mediumFrom, 6) ? 'MEDIUM' : 'LOW')",
+        "settings": "erm-criteria"
       },
       {
         "name": "assessor",

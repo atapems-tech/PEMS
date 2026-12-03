@@ -92,6 +92,51 @@
         "compute": "values.score >= 90 ? 'VERY_GOOD' : (values.score >= 80 ? 'GOOD' : (values.score >= 70 ? 'ACCEPTABLE' : (values.score >= 60 ? 'WEAK' : 'INEFFECTIVE')))"
       },
       {
+        "name": "criticalFindings",
+        "type": "number",
+        "title": {
+          "fa": "یافته‌های بحرانی",
+          "en": "Critical findings"
+        },
+        "rollup": {
+          "recordType": "erm-finding",
+          "parent": "auditId",
+          "measure": "count",
+          "where": {
+            "isActive": true,
+            "findingClass": "CRITICAL"
+          }
+        }
+      },
+      {
+        "name": "immediateAction",
+        "type": "bool",
+        "title": {
+          "fa": "نیاز به اقدام فوری",
+          "en": "Immediate action needed"
+        },
+        "compute": "values.criticalFindings > 0"
+      },
+      {
+        "name": "checkAverage",
+        "type": "decimal",
+        "precision": 18,
+        "scale": 2,
+        "title": {
+          "fa": "میانگین چک‌لیست (۰ تا ۴)",
+          "en": "Checklist average (0-4)"
+        },
+        "rollup": {
+          "recordType": "erm-audit-check",
+          "parent": "auditId",
+          "measure": "avg",
+          "field": "score",
+          "where": {
+            "isActive": true
+          }
+        }
+      },
+      {
         "name": "summary",
         "type": "text",
         "multiline": true,

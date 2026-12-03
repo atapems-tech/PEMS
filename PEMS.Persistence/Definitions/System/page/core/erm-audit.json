@@ -72,6 +72,24 @@
           "width": 140
         },
         {
+          "key": "criticalFindings",
+          "header": {
+            "fa": "یافته‌های بحرانی",
+            "en": "Critical findings"
+          },
+          "width": 140,
+          "type": "number"
+        },
+        {
+          "key": "immediateAction",
+          "header": {
+            "fa": "نیاز به اقدام فوری",
+            "en": "Immediate action needed"
+          },
+          "width": 140,
+          "type": "bool"
+        },
+        {
           "key": "status",
           "header": {
             "fa": "وضعیت",

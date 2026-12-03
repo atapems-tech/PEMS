@@ -80,6 +80,27 @@
                 }
               },
               {
+                "key": "criticalFindings",
+                "label": {
+                  "fa": "یافته‌های بحرانی",
+                  "en": "Critical findings"
+                }
+              },
+              {
+                "key": "immediateAction",
+                "label": {
+                  "fa": "نیاز به اقدام فوری",
+                  "en": "Immediate action needed"
+                }
+              },
+              {
+                "key": "checkAverage",
+                "label": {
+                  "fa": "میانگین چک‌لیست (۰ تا ۴)",
+                  "en": "Checklist average (0-4)"
+                }
+              },
+              {
                 "key": "summary",
                 "label": {
                   "fa": "خلاصه",

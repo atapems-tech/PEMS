@@ -356,7 +356,7 @@
                   "fa": "سطح",
                   "en": "Level"
                 },
-                "width": 160
+                "width": 200
               },
               {
                 "key": "count",
@@ -397,7 +397,7 @@
                   "fa": "نوع",
                   "en": "Type"
                 },
-                "width": 160
+                "width": 200
               },
               {
                 "key": "count",
@@ -440,7 +440,7 @@
                   "fa": "راهبرد",
                   "en": "Strategy"
                 },
-                "width": 160
+                "width": 200
               },
               {
                 "key": "count",
@@ -481,7 +481,7 @@
                   "fa": "وضعیت",
                   "en": "State"
                 },
-                "width": 160
+                "width": 200
               },
               {
                 "key": "count",
@@ -499,6 +499,129 @@
                   "en": "Average progress"
                 },
                 "width": 120,
+                "type": "number"
+              }
+            ]
+          }
+        },
+        {
+          "id": "by-unit",
+          "component": "def:related-table",
+          "options": {
+            "id": "by-unit",
+            "title": {
+              "fa": "ریسک‌ها به تفکیک واحد",
+              "en": "Risks by unit"
+            },
+            "url": "/d/erm-by-unit",
+            "idField": "unitId",
+            "columns": [
+              {
+                "key": "unitName",
+                "header": {
+                  "fa": "واحد",
+                  "en": "Unit"
+                },
+                "width": 200
+              },
+              {
+                "key": "count",
+                "header": {
+                  "fa": "تعداد",
+                  "en": "Count"
+                },
+                "width": 90,
+                "type": "number"
+              },
+              {
+                "key": "avgRpn",
+                "header": {
+                  "fa": "میانگین عدد اولویت",
+                  "en": "Average RPN"
+                },
+                "width": 120,
+                "type": "number"
+              }
+            ]
+          }
+        },
+        {
+          "id": "actions-by-unit",
+          "component": "def:related-table",
+          "options": {
+            "id": "actions-by-unit",
+            "title": {
+              "fa": "اقدام‌های تیمار به تفکیک واحد",
+              "en": "Treatment actions by unit"
+            },
+            "url": "/d/erm-actions-by-unit",
+            "idField": "unitId",
+            "columns": [
+              {
+                "key": "unitName",
+                "header": {
+                  "fa": "واحد",
+                  "en": "Unit"
+                },
+                "width": 200
+              },
+              {
+                "key": "count",
+                "header": {
+                  "fa": "تعداد",
+                  "en": "Count"
+                },
+                "width": 90,
+                "type": "number"
+              },
+              {
+                "key": "avgProgress",
+                "header": {
+                  "fa": "میانگین پیشرفت",
+                  "en": "Average progress"
+                },
+                "width": 120,
+                "type": "number"
+              }
+            ]
+          }
+        },
+        {
+          "id": "events-by-risk",
+          "component": "def:related-table",
+          "options": {
+            "id": "events-by-risk",
+            "title": {
+              "fa": "رخدادها و زیان‌ها به تفکیک ریسک",
+              "en": "Events and losses by risk"
+            },
+            "url": "/d/erm-events-by-risk",
+            "idField": "entryId",
+            "columns": [
+              {
+                "key": "entryCode",
+                "header": {
+                  "fa": "ریسک",
+                  "en": "Risk"
+                },
+                "width": 200
+              },
+              {
+                "key": "count",
+                "header": {
+                  "fa": "تعداد",
+                  "en": "Count"
+                },
+                "width": 90,
+                "type": "number"
+              },
+              {
+                "key": "loss",
+                "header": {
+                  "fa": "زیان",
+                  "en": "Loss"
+                },
+                "width": 140,
                 "type": "number"
               }
             ]
