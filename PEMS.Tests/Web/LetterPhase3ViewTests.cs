@@ -81,6 +81,23 @@ public class LetterPhase3ViewTests
         Assert.Empty(await ops.PreviewAsync(12345));
     }
 
+    [Fact]
+    public async Task TemplateTokenCheck_RefusesUnknownTokens_InTheLanguageOfTheUser()
+    {
+        // SCRUM-1068: the entity save runs this check as its validate; the message lists the unknown and the allowed tokens in fa and en
+        var ops = new PEMS.Web.Services.LetterTemplateOperations(new FakeTemplates());
+
+        Assert.True((await ops.CheckTokensAsync("Re {{ParentSubject}}", "<p>{{SenderName}} {{Date}}</p>", "en")).Success);
+        var en = await ops.CheckTokensAsync("Re {{Bogus}}", "<p>{{Other}}</p>", "en");
+        Assert.False(en.Success);
+        Assert.StartsWith("Unknown placeholder: {{Bogus}}, {{Other}}", en.Error);
+        Assert.Contains("{{SenderName}}", en.Error);
+        var fa = await ops.CheckTokensAsync("{{Bogus}}", null, "fa-IR");
+        Assert.False(fa.Success);
+        Assert.Contains("{{Bogus}}", fa.Error);
+        Assert.DoesNotContain("Unknown placeholder", fa.Error);
+    }
+
 
     // ------------------------------------------------------------------ manual reminder run
 
