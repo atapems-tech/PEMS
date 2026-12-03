@@ -18,8 +18,8 @@
       "fa": "دریافت از خط سفارش"
     },
     "submitLabel": {
-      "en": "Receive",
-      "fa": "دریافت"
+      "en": "Add PO lines to this receipt",
+      "fa": "افزودن ردیف‌های PO به این رسید"
     },
     "actionKey": "irn-receive-from-po",
     "columns": 1,
@@ -67,6 +67,10 @@
             "en": "This field is required.",
             "fa": "این فیلد الزامی است."
           }
+        },
+        "helpText": {
+          "en": "Enter the quantity that arrived for each line; leave 0 for lines that did not arrive. More than the open quantity is allowed but reported.",
+          "fa": "مقدار رسیده برای هر ردیف را وارد کنید؛ برای ردیف‌هایی که نرسیده‌اند ۰ بگذارید. بیشتر از مقدار باز مجاز است ولی گزارش می‌شود."
         }
       }
     ]

@@ -86,6 +86,10 @@
         "kind": "textArea",
         "maxLength": 1000
       }
-    ]
+    ],
+    "submitConfirm": {
+      "en": "Record this disposition and start QA approval?",
+      "fa": "این تفکیک ثبت و تأیید کنترل کیفیت شروع شود؟"
+    }
   }
 }

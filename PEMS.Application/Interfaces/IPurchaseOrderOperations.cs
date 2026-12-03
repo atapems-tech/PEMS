@@ -37,6 +37,7 @@ public sealed record PurchaseOrderReceivingRow(int PurchaseOrderLineId, int Line
     public bool InspectionPending => InspectionRequired && InspectionReleasedAt is null;
     public bool InspectionReleased => InspectionRequired && InspectionReleasedAt is not null;
     public bool CanReceive => !string.IsNullOrEmpty(Material);
+    public bool NotCatalogued => !CanReceive;
 }
 
 /// <summary>

@@ -18,8 +18,8 @@
       "fa": "رفع تعلیق"
     },
     "submitLabel": {
-      "en": "Resolve",
-      "fa": "رفع"
+      "en": "Resolve Hold",
+      "fa": "تعیین تکلیف Hold"
     },
     "actionKey": "irn-resolve-hold",
     "columns": 2,
@@ -94,6 +94,10 @@
         "maxLength": 1000,
         "span": 2
       }
-    ]
+    ],
+    "submitConfirm": {
+      "en": "Resolve this Hold? The accepted part is posted to stock.",
+      "fa": "تعیین تکلیف این Hold؟ بخش پذیرفته‌شده به موجودی اضافه می‌شود."
+    }
   }
 }
