@@ -126,14 +126,14 @@ public sealed class FileDefinitionStore : IDefinitionStore, IDefinitionFiles, ID
         return new PublishedDefinition(kind, key, appKey, version, payloadJson, hash, root["title"]?.ToJsonString());
     }
 
-    /// <summary>A translatable text is an object whose keys are all language codes: it must carry both product languages, not empty.</summary>
+    /// <summary>A translatable text is an object whose keys are all language codes and whose values are all strings: it must carry both product languages, not empty. SCRUM-1002: a layout map such as col { "lg": 4 } (numbers) is not a text.</summary>
     private static void CheckTexts(JsonNode? node, string pointer, Action<string, string> bad)
     {
         switch (node)
         {
             case JsonObject o:
                 // the arguments of an operation (name to source, for example { "id": "field:id" }) are not a translatable text even when a name looks like a language code
-                if (o.Count > 0 && !pointer.EndsWith("/args", StringComparison.Ordinal) && !pointer.EndsWith("/optionsArgs", StringComparison.Ordinal) && !pointer.EndsWith("/options", StringComparison.Ordinal) && o.All(p => LanguageKey.IsMatch(p.Key) && p.Value is JsonValue))
+                if (o.Count > 0 && !pointer.EndsWith("/args", StringComparison.Ordinal) && !pointer.EndsWith("/optionsArgs", StringComparison.Ordinal) && !pointer.EndsWith("/options", StringComparison.Ordinal) && o.All(p => LanguageKey.IsMatch(p.Key) && p.Value is JsonValue jv && jv.GetValueKind() == JsonValueKind.String))
                 {
                     foreach (var lang in Languages)
                         if (!(o[lang] is JsonValue v && v.GetValueKind() == JsonValueKind.String && !string.IsNullOrWhiteSpace((string?)v)))
