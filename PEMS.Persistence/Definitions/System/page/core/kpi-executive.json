@@ -105,6 +105,32 @@
           }
         },
         {
+          "id": "overview",
+          "component": "kpi-tile",
+          "options": {
+            "label": "-",
+            "compact": true
+          },
+          "col": {
+            "sm": 6,
+            "lg": 3
+          },
+          "row": "new",
+          "bindings": {
+            "each": {
+              "source": "/d/kpi-overview-grid?f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
+              "top": 4,
+              "map": {
+                "label": "status",
+                "value": "count",
+                "tone": "tone",
+                "icon": "icon",
+                "iconClass": "iconClass"
+              }
+            }
+          }
+        },
+        {
           "id": "h-section-cost",
           "component": "content-blocks",
           "options": {

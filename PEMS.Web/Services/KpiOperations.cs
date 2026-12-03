@@ -49,6 +49,25 @@ public sealed class KpiOperations(IKpiService kpi, IReliabilityService reliabili
             t.Target is null ? "" : (t.Direction == KpiDirections.LowerIsBetter ? "<= " : ">= ") + Number(t.Target.Value, t.Decimals) + Suffix(t.Unit), T("Kpi_Status_" + t.Status), t.Detail ?? "", t.Section, StatusTone(t.Status))).ToList();
     }
 
+    public async Task<List<KpiOverviewRow>> OverviewAsync(DateTime? fromDate = null, DateTime? toDate = null)
+    {
+        var (from, to) = Period(fromDate, toDate);
+        var d = await executive.GetAsync(from, to);
+        return Overview(d.Tiles.Select(t => t.Status), status => T("Kpi_Status_" + status));
+    }
+
+    /// <summary>The overview of the baseline executive page: the count of KPIs met, near, missed and without data, in that order, each with its tone.</summary>
+    public static List<KpiOverviewRow> Overview(IEnumerable<string> statuses, Func<string, string> label)
+    {
+        var all = statuses.ToList();
+        return new (string Status, string Icon, string IconClass)[]
+            {
+                (KpiStatuses.Met, "bi-check-circle", "bg-icon-green"), (KpiStatuses.Near, "bi-exclamation-circle", "bg-icon-amber"),
+                (KpiStatuses.Missed, "bi-x-circle", "bg-icon-red"), (KpiStatuses.NoData, "bi-question-circle", "bg-icon-slate"),
+            }
+            .Select(c => new KpiOverviewRow(c.Status, label(c.Status), all.Count(x => x == c.Status), StatusTone(c.Status), c.Icon, c.IconClass)).ToList();
+    }
+
     /// <summary>The colour of a KPI status as at the baseline tile cards: met green, near amber, missed red, otherwise none.</summary>
     public static string StatusTone(string status) => status switch
     {

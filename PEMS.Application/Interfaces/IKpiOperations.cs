@@ -4,6 +4,9 @@ namespace PEMS.Application.Interfaces;
 /// (success, warning, danger or empty), so a page can lay the tiles out per section and colour them in any language (SCRUM-944).</summary>
 public sealed record KpiTileRow(string Section, string Kpi, string Value, string Target, string Status, string Detail, string SectionKey = "", string Tone = "");
 
+/// <summary>One chip of the executive overview: how many KPIs have a status (met, near, missed, no data), with its label, tone, icon and icon colour as at the baseline (SCRUM-944).</summary>
+public sealed record KpiOverviewRow(string StatusKey, string Status, int Count, string Tone, string Icon, string IconClass);
+
 /// <summary>One KPI target (empty target = no target).</summary>
 public sealed record KpiTargetRow(string Key, string Section, string Direction, string Unit, string Target, string Warn, string Source);
 
@@ -18,6 +21,9 @@ public interface IKpiOperations
 
     [PEMS.Application.Common.PemsOperation("Kpi", "Tiles", "Reliability.View")]
     Task<List<KpiTileRow>> TilesAsync(DateTime? fromDate = null, DateTime? toDate = null);
+
+    [PEMS.Application.Common.PemsOperation("Kpi", "Overview", "Reliability.View")]
+    Task<List<KpiOverviewRow>> OverviewAsync(DateTime? fromDate = null, DateTime? toDate = null);
 
     [PEMS.Application.Common.PemsOperation("Kpi", "Breakdown", "Reliability.View")]
     Task<List<ReportRow>> BreakdownAsync(DateTime? fromDate = null, DateTime? toDate = null);
