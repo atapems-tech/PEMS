@@ -14,65 +14,141 @@
   "payload": {
     "layout": "list-page",
     "route": "navigation-visibility-role",
-    "template": "entity-list",
-    "args": {
-      "id": "navigation-visibility-role",
-      "url": "/d/navigation-visibility-role-rows",
-      "idField": "node",
-      "columns": [
+    "regions": {
+      "content": [
         {
-          "key": "roleName",
-          "header": {
-            "en": "Role (type the exact name)",
-            "fa": "نقش (نام دقیق)"
-          },
-          "width": 240
+          "id": "intro",
+          "component": "content-blocks",
+          "options": {
+            "id": "navvis-role-intro",
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "Choose which sidebar sections a Role sees. This never changes what a Role is allowed to do - only what it sees by default.",
+                  "fa": "انتخاب کنید کدام بخش‌های سایدبار برای یک نقش نمایان باشد. این هرگز کاری که نقش مجاز به انجام آن است را تغییر نمی‌دهد - فقط چیزی که به‌طور پیش‌فرض می‌بیند."
+                }
+              },
+              {
+                "type": "link",
+                "href": "/p/navigation-visibility",
+                "text": {
+                  "en": "By Role",
+                  "fa": "بر اساس نقش"
+                }
+              },
+              {
+                "type": "link",
+                "href": "/p/navigation-visibility-role",
+                "text": {
+                  "en": "Sidebar of a role",
+                  "fa": "سایدبار یک نقش"
+                }
+              },
+              {
+                "type": "link",
+                "href": "/p/navigation-visibility-user",
+                "text": {
+                  "en": "By User",
+                  "fa": "بر اساس کاربر"
+                }
+              }
+            ]
+          }
         },
         {
-          "key": "node",
-          "header": {
-            "en": "Node",
-            "fa": "گره"
+          "id": "filters",
+          "component": "page-filters",
+          "options": {
+            "id": "navvis-role-filters",
+            "resetUrl": "/p/navigation-visibility-role",
+            "fields": [
+              {
+                "name": "roleName",
+                "label": {
+                  "en": "Role",
+                  "fa": "نقش"
+                },
+                "kind": "select",
+                "value": "{{params.roleName}}"
+              }
+            ]
           },
-          "width": 280
+          "bindings": {
+            "filterOptions": [
+              {
+                "field": "roleName",
+                "source": "/d/navigation-visibility-roles",
+                "valueField": "name",
+                "labelField": "displayName"
+              }
+            ]
+          }
         },
         {
-          "key": "defaultVisible",
-          "header": {
-            "en": "Default",
-            "fa": "پیش‌فرض"
-          },
-          "width": 110,
-          "type": "bool",
-          "filterable": false
-        },
-        {
-          "key": "override",
-          "header": {
-            "en": "Override",
-            "fa": "استثنا"
-          },
-          "width": 140,
-          "filterable": false
-        },
-        {
-          "key": "effectiveVisible",
-          "header": {
-            "en": "Effective",
-            "fa": "مؤثر"
-          },
-          "width": 110,
-          "type": "bool",
-          "filterable": false
-        },
-        {
-          "key": "source",
-          "header": {
-            "en": "Source",
-            "fa": "منبع"
-          },
-          "width": 300,
-          "filterable": false
+          "id": "list",
+          "component": "def:entity-list",
+          "options": {
+            "id": "navigation-visibility-role",
+            "url": "/d/navigation-visibility-role-rows?f.roleName=eq:{{params.roleName|url}}",
+            "idField": "node",
+            "columns": [
+              {
+                "key": "roleName",
+                "header": {
+                  "en": "Role",
+                  "fa": "نقش"
+                },
+                "width": 240
+              },
+              {
+                "key": "node",
+                "header": {
+                  "en": "Node",
+                  "fa": "گره"
+                },
+                "width": 280
+              },
+              {
+                "key": "defaultVisible",
+                "header": {
+                  "en": "Default",
+                  "fa": "پیش‌فرض"
+                },
+                "width": 110,
+                "type": "bool",
+                "filterable": false
+              },
+              {
+                "key": "override",
+                "header": {
+                  "en": "Override",
+                  "fa": "استثنا"
+                },
+                "width": 140,
+                "filterable": false
+              },
+              {
+                "key": "effectiveVisible",
+                "header": {
+                  "en": "Effective",
+                  "fa": "مؤثر"
+                },
+                "width": 110,
+                "type": "bool",
+                "filterable": false
+              },
+              {
+                "key": "source",
+                "header": {
+                  "en": "Source",
+                  "fa": "منبع"
+                },
+                "width": 300,
+                "filterable": false
+              }
+            ]
+          }
         }
       ]
     }
