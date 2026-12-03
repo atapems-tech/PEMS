@@ -3,6 +3,12 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-04 - SCRUM-1096: Robust DEC approach (a) conversion recipe (hamid)
+
+### Added
+
+- SCRUM-1096: `docs/how-to/build-a-module-as-data.md` section 5 explains how to convert a legacy family to Robust DEC with approach (a). The reads and writes move from hand-written operations to the generic `entity` providers and `entity.*` handlers over the same tables. Rules move into the definitions, texts are fa+en, the service and its seeders are removed, and engine gaps get their own issues. The `meeting` pilot is the worked example.
+
 ## 2026-12-03 - SCRUM-1039 to 1042: Robust DEC batch B0 (hamid)
 
 ### Changed

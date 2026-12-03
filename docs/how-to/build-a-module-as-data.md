@@ -247,3 +247,100 @@ Write a generic engine or component request (chapter 10 section 4), keep going w
 | Report designer, snapshot and export | `file.export`, `pdf`; designer #59 | export on `main`; #59 planned |
 | Help articles and reference procedures | `help-article` | on `main` (SCRUM-985) |
 | Reuse of another module's record | a `lookup` to its record type (same `appKey` core) | on `main` |
+
+## 5. Converting a legacy family to Robust DEC: approach (a) (SCRUM-1096)
+
+A **legacy family** is a definition-key prefix under `PEMS.Persistence/Definitions/System` (`meeting`, `letter`, `work`, ...) whose screens are already definitions, but whose reads and writes still call hand-written `[PemsOperation]` methods: provider `operation` / `operation-options` / `operation-file`, handler `operation.invoke` (audit SCRUM-1038, gap G1). Approach (a) changes **only where the data comes from**: the same tables, the same rights, the same behaviour, no data move. It is technical only: a domain question (an overlap, a better rule) becomes a backlog issue labelled `domain-decision`, and the conversion goes on as is.
+
+### 5.1 The steps, per family
+
+0. **Inventory.** Run `python tools/definition-audit/service_inventory.py --family <family>` (SCRUM-1097). It lists the family's definitions, the operations they call (model, action, interface, implementing class), the operations nothing calls any more, and the seeders that name the family's entities. One Jira issue and one plan row per family (unit).
+1. **Point the definitions at the generic providers and handlers** over the existing tables (ladder: **Use**):
+
+   | Legacy | Generic | Notes |
+   |---|---|---|
+   | grid `provider: operation` | grid `provider: entity` (`entity`, `fields`, `search`, `sort`, `where`, `lookups`, `counts`, `presets`, `apply`) | column keys are the camel-cased property names (`MeetingDate` -> `meetingDate`); the key property is always returned |
+   | `operation-options` | `entity-options` (`entity`, `value`, `label`, `active`) | |
+   | a total or a chart | `entity-aggregate` | |
+   | child rows of a detail page (`args: { "id": "param:id" }`) | the same `entity` grid with the parent key in `fields`; the page filters it: `/d/<key>?f.<parentKey>=eq:{{params.id\|url}}` | the record-view binding filters by `idField` itself |
+   | `operation.invoke` that inserts a row | handler `entity.create` (`entity`, `map` form field -> property, `required`, `defaults`, `unique`, `deny`, `redirect`) | properties not in `map` keep the entity's own initial values (`Status = "Scheduled"`, `CreatedDate = DateTime.Now`) |
+   | `operation.invoke` that changes a row | handler `entity.update` (row id is the form's route id: `/f/<form>/{id}`) | the form loads the row through the action's `map`; drop the form `load` operation |
+   | `operation.invoke` that deletes | handler `entity.delete` | |
+   | several writes in one go | `action.steps` with `entity.*` steps | |
+
+   If the entity is not in `PEMS.Web/Definitions/EntityCatalogDefaults.cs` yet, **register it** with the permission and roles the old operation or controller checked (none = any signed-in user), `Readable` = what the screens show, `Writable` = what the forms write. Registration is shared engine code: take the **engine lock** from the coordinator first, in its own small slice.
+2. **Move the rules** into the definitions: a check before a write becomes the action's `deny` (`row`, `values`, `user`) or `unique`; a "must exist" becomes `required`; a fixed filter becomes `where` or a preset. A rule with no generic home is an engine gap (step 6).
+3. **Texts fa+en**: every title, label, message and option in both languages. A hard-coded Persian message of the service disappears with the service; one that stays in C# becomes `TranslatableText.Of(("en", ...), ("fa", ...))` (the G3 check refuses a new Persian-only literal, SCRUM-1099).
+4. **Delete the service** when nothing calls it: the `*Operations.cs` class or the `I*Service`, its interface in `PEMS.Application/Interfaces`, its DTO rows and its `Program.cs` registration. Grep first: other services, controllers, AI tools and tests may still use it. Keep only the methods something still calls.
+5. **Seeders**: list the family's `*Seeder.cs` files (the inventory prints them). A value list becomes `reference-data`, demo rows become `reference-data` with `sample: true`, then delete the seeder and its call. A family with no seeder says so in its issue.
+6. **Engine gaps**: when no generic input expresses a read or a write (a computed column, a side effect such as a notification), climb the ladder: **Extend** the closest provider or handler with an optional, backwards-compatible input under the engine lock, or keep that one operation and open a generic engine issue under SCRUM-7 ("a grid column computed from an expression", never "the meeting page needs ..."). Never write a family-specific branch in an engine.
+7. **Check and ship** (no build): `python tools/module-guard/guard.py --base origin/main`, `python tools/definition-audit/audit.py`, `python tools/plan-sync/plan_sync.py check`, a grep that the deleted types have no caller. Tests that need a build go into the QA checklist for the final build; update the tests that named the old operations. The PR body carries `Robust DEC: layer = data; ladder = use; texts fa+en: yes` (with `engine-change: SCRUM-n` for an engine slice).
+
+### 5.2 Worked example: the `meeting` pilot (SCRUM-1100)
+
+Before: 4 data sources and 5 actions call `Meeting.*` on `IMeetingService` and `IMeetingInspectionOperations`. The tables are `Meetings` and `MeetingAttendees`; action items are `TaskItems` with `RelatedType = "Meeting"`.
+
+**Registration** (engine lock, one slice): the operations had no permission, so the registrations have none either.
+
+```csharp
+.Add<Meeting>("MeetingId", e => e
+    .Readable("Title", "MeetingDate", "Location", "OrganizerName", "ProjectId", "Agenda", "MinutesNotes", "Status", "IsActive", "CreatedDate")
+    .Writable("Title", "MeetingDate", "Location", "OrganizerName", "ProjectId", "Agenda", "MinutesNotes", "Status"))
+.Add<MeetingAttendee>("MeetingAttendeeId", e => e
+    .Readable("MeetingId", "EmployeeId", "ExternalName", "IsRequired", "Attended")
+    .Writable("MeetingId", "EmployeeId", "ExternalName", "IsRequired", "Attended"))
+.Add<TaskItem>("TaskItemId", e => e.Readable("RelatedType", "RelatedId", "IsActive"))   // read only: the action-item count of the list
+```
+
+**The list** (`data-source/core/meeting-list.json`), before and after:
+
+```json
+{ "kind": "grid", "provider": "operation", "parameters": { "model": "Meeting", "action": "List" } }
+```
+
+```json
+{ "kind": "grid", "provider": "entity", "parameters": {
+    "entity": "Meeting",
+    "fields": ["Title", "MeetingDate", "Location", "OrganizerName", "ProjectId", "Status"],
+    "search": ["Title", "Location", "OrganizerName"],
+    "sort": ["-MeetingDate"],
+    "where": { "IsActive": true },
+    "lookups": [ { "name": "projectName", "entity": "Project", "foreignKey": "ProjectId", "label": "ProjectName" } ],
+    "counts": [
+      { "name": "attendeeCount", "entity": "MeetingAttendee", "foreignKey": "MeetingId" },
+      { "name": "actionItemCount", "entity": "TaskItem", "foreignKey": "RelatedId", "where": { "RelatedType": "Meeting" } } ] } }
+```
+
+The page `meetings.json` keeps its layout; only the column keys follow the new row: `organizer` -> `organizerName`, `project` -> `projectName` (`meetingId`, `title`, `meetingDate`, `status`, `attendeeCount` and `actionItemCount` stay).
+
+**A child grid** (`meeting-attendees`): the operation took `args: { "id": "param:id" }`; the entity grid exposes the parent key and the page filters it.
+
+```json
+{ "kind": "grid", "provider": "entity", "parameters": {
+    "entity": "MeetingAttendee",
+    "fields": ["MeetingId", "EmployeeId", "ExternalName", "IsRequired", "Attended"],
+    "lookups": [ { "name": "name", "entity": "Employee", "foreignKey": "EmployeeId", "label": ["FirstName", "LastName"], "fallback": "ExternalName" } ] } }
+```
+
+and in `page/core/meeting-details.json`: `"url": "/d/meeting-attendees?f.meetingId=eq:{{params.id|url}}"`, `"idField": "meetingAttendeeId"`. The full name with the external name as fallback is the Extend of SCRUM-1100 (`label` as a list, `fallback`); until it is on `main`, a lookup `label` is one property.
+
+**A create** (`meeting-create`): the map is the form's fields; `Status`, `IsActive` and `CreatedDate` keep the entity's initial values, exactly as the service set them.
+
+```json
+{ "kind": "handler", "handler": "entity.create", "parameters": {
+    "entity": "Meeting",
+    "map": { "title": "Title", "meetingDate": "MeetingDate", "location": "Location", "organizerName": "OrganizerName", "projectId": "ProjectId", "agenda": "Agenda" },
+    "required": ["Title", "MeetingDate"] },
+  "success": { "en": "Meeting scheduled.", "fa": "جلسه برنامه‌ریزی شد." }, "redirect": "/p/meetings" }
+```
+
+**An update** (`meeting-update-minutes`): the form opens as `/f/meeting-update-minutes/{{params.id}}`, so the form host loads the row through the action's `map` and posts the id; the form's `load` operation goes.
+
+```json
+{ "kind": "handler", "handler": "entity.update", "parameters": {
+    "entity": "Meeting", "map": { "minutesNotes": "MinutesNotes", "status": "Status" } } }
+```
+
+**What stays, and why.** Adding an action item calls `ITaskService.CreateAsync`, which also notifies the assignee and records who assigned it; the action-item list shows a computed "overdue" flag. No generic step sends a notification and no entity grid column is computed, so these two `Meeting.*` operations stay (on the task service, the task family's code) and the gap is a generic engine issue. Everything else of `IMeetingService` and `MeetingService` is deleted. `meeting` has no seeder.
+
+**PR line:** `Robust DEC: layer = data; ladder = use (entity, entity.create, entity.update), extend (input: lookup label list, fallback); texts fa+en: yes`.
