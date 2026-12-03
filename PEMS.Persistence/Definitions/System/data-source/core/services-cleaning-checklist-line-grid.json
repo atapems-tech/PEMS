@@ -28,10 +28,11 @@
         "fri",
         "doneDays",
         "remarks",
-        "donePct"
+        "donePct",
+        "itemOrder"
       ],
       "sort": [
-        "itemId"
+        "itemOrder"
       ],
       "lookups": [
         {

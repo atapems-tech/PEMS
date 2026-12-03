@@ -48,7 +48,8 @@
             },
             "map": {
               "id": "criterionId",
-              "maxScore": "maxScore"
+              "maxScore": "maxScore",
+              "displayOrder": "itemOrder"
             },
             "parent": "evaluationId"
           },

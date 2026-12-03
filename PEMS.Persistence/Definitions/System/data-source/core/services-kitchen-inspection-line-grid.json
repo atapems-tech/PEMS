@@ -20,10 +20,11 @@
         "inspectionId",
         "itemId",
         "resultId",
-        "note"
+        "note",
+        "itemOrder"
       ],
       "sort": [
-        "itemId"
+        "itemOrder"
       ],
       "lookups": [
         {

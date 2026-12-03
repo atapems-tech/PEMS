@@ -48,7 +48,8 @@
             },
             "map": {
               "id": "itemId",
-              "frequencyId": "frequencyId"
+              "frequencyId": "frequencyId",
+              "displayOrder": "itemOrder"
             },
             "parent": "checklistId"
           },

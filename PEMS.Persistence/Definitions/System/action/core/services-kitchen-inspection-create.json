@@ -45,7 +45,8 @@
               "order": "displayOrder"
             },
             "map": {
-              "id": "itemId"
+              "id": "itemId",
+              "displayOrder": "itemOrder"
             },
             "parent": "inspectionId"
           },

@@ -61,6 +61,14 @@
         },
         "type": "text",
         "maxLength": 400
+      },
+      {
+        "name": "itemOrder",
+        "type": "number",
+        "title": {
+          "fa": "ترتیب در فهرست",
+          "en": "Order in the list"
+        }
       }
     ],
     "permissions": {

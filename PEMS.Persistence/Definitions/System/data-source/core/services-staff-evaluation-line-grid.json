@@ -21,10 +21,11 @@
         "criterionId",
         "score",
         "maxScore",
-        "note"
+        "note",
+        "itemOrder"
       ],
       "sort": [
-        "criterionId"
+        "itemOrder"
       ],
       "lookups": [
         {
