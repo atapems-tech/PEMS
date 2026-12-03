@@ -3,6 +3,12 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-03 - SCRUM-889: a KPI tile that opens its rows
+
+### Added
+
+- A `kpi-tile` with `items` opens a list of those rows under it when clicked (the baseline "vendors at risk" chip); a page fills the rows from a data source with the `navItems` binding. Without items the tile is unchanged.
+
 ## 2026-12-03 - SCRUM-889: conversation Expand all and Collapse all
 
 ### Added

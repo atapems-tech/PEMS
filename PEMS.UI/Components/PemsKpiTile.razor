@@ -1,7 +1,33 @@
 @namespace PEMS.UI.Components
 @attribute [PEMS.UI.Rendering.PemsComponent("kpi-tile", Category = "display", Icon = "bi-speedometer2")]
 @inject IPemsLocale Locale
-@if (!string.IsNullOrEmpty(Options.Href))
+@if (Options.Items is { Count: > 0 } items)
+{
+    @* R2 of the Typed Baseline: the tile is the summary of a disclosure; its rows open under it (no script) *@
+    <details class="@Join(Css, "kpi-popover")" @attributes="Options.Attributes">
+        <summary class="kpi-popover__summary" title="@(string.IsNullOrEmpty(HintText) ? null : HintText)">@Body</summary>
+        <ul class="kpi-popover__list list-unstyled mb-0">
+            @foreach (var item in items)
+            {
+                <li class="kpi-popover__item">
+                    @if (SafeHref(item.Href) is { } itemHref)
+                    {
+                        <a href="@itemHref">@Locale.Text(item.Label)</a>
+                    }
+                    else
+                    {
+                        <span>@Locale.Text(item.Label)</span>
+                    }
+                    @if (item.Count is { } count)
+                    {
+                        <span class="badge text-bg-light ms-1">@count</span>
+                    }
+                </li>
+            }
+        </ul>
+    </details>
+}
+else if (!string.IsNullOrEmpty(Options.Href))
 {
     <a class="@Css" href="@Options.Href" title="@(string.IsNullOrEmpty(HintText) ? null : HintText)" @attributes="Options.Attributes">@Body</a>
 }
@@ -25,6 +51,9 @@ else
         }
     }
     private string LabelText => Locale.Text(Options.Label);
+    private static string Join(params string?[] parts) => string.Join(" ", parts.Where(p => !string.IsNullOrWhiteSpace(p)).Select(p => p!.Trim()));
+    /// <summary>A row links to a path of this site only.</summary>
+    private static string? SafeHref(string? href) => !string.IsNullOrWhiteSpace(href) && href.StartsWith('/') && !href.StartsWith("//", StringComparison.Ordinal) && !href.Contains('\\') ? href : null;
     private string SubText => Options.Sub is null ? "" : Locale.Text(Options.Sub);
     private string HintText => Options.Hint is null ? "" : Locale.Text(Options.Hint);
     /// <summary>The stored value in its format, or the empty text (a dash by default).</summary>

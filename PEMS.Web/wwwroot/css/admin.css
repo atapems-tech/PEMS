@@ -494,6 +494,12 @@ body {
 
 /* SCRUM-337 KpiTile: small tile on a detail page (<pems-kpi-tile compact>) */
 .kpi-card--compact { padding: 10px 14px; gap: 10px; box-shadow: none; }
+/* R2 of the Typed Baseline: a KPI tile that opens a list of its rows (the baseline "vendors at risk" chip) */
+.kpi-card.kpi-popover { display: block; position: relative; }
+.kpi-popover__summary { display: flex; align-items: center; gap: 14px; cursor: pointer; list-style: none; }
+.kpi-popover__summary::-webkit-details-marker { display: none; }
+.kpi-popover__list { position: absolute; inset-inline-start: 0; top: 100%; z-index: 20; min-width: 100%; margin-top: 4px; padding: .5rem .75rem; background: var(--pems-surface); border: 1px solid var(--pems-surface-border); border-radius: 8px; box-shadow: 0 10px 18px rgba(20,32,51,0.08); }
+.kpi-popover__item + .kpi-popover__item { margin-top: .25rem; }
 .kpi-card--compact:not(.kpi-link):hover { transform: none; box-shadow: none; border-color: var(--pems-surface-border); }
 .kpi-card--compact .kpi-value { font-size: 18px; }
 
