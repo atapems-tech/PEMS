@@ -1,0 +1,22 @@
+{
+  "kind": "data-source",
+  "key": "database-update-status",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Database update status",
+    "fa": "وضعیت به‌روزرسانی پایگاه داده"
+  },
+  "description": {
+    "en": "Database update status",
+    "fa": "وضعیت به‌روزرسانی پایگاه داده"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "operation",
+    "parameters": {
+      "model": "DatabaseUpdate",
+      "action": "Status"
+    }
+  }
+}

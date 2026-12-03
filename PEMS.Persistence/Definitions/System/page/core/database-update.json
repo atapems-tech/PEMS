@@ -14,96 +14,196 @@
   "payload": {
     "layout": "list-page",
     "route": "database-update",
-    "template": "entity-list",
-    "args": {
-      "id": "database-update",
-      "url": "/d/database-update-runs",
-      "idField": "startedAtUtc",
-      "columns": [
-        {
-          "key": "startedAtUtc",
-          "header": {
-            "en": "Started (UTC)",
-            "fa": "شروع (UTC)"
-          },
-          "width": 170,
-          "type": "datetime"
-        },
-        {
-          "key": "trigger",
-          "header": {
-            "en": "Trigger",
-            "fa": "آغازگر"
-          },
-          "width": 100
-        },
-        {
-          "key": "mode",
-          "header": {
-            "en": "Mode",
-            "fa": "حالت"
-          },
-          "width": 100
-        },
-        {
-          "key": "fromMigration",
-          "header": {
-            "en": "From",
-            "fa": "از"
-          },
-          "width": 260
-        },
-        {
-          "key": "toMigration",
-          "header": {
-            "en": "To",
-            "fa": "تا"
-          },
-          "width": 260
-        },
-        {
-          "key": "migrationsApplied",
-          "header": {
-            "en": "Applied",
-            "fa": "اعمال‌شده"
-          },
-          "width": 100,
-          "type": "number"
-        },
-        {
-          "key": "succeeded",
-          "header": {
-            "en": "Succeeded",
-            "fa": "موفق"
-          },
-          "width": 100,
-          "type": "bool"
-        },
-        {
-          "key": "performedBy",
-          "header": {
-            "en": "By",
-            "fa": "توسط"
-          },
-          "width": 140
-        },
-        {
-          "key": "error",
-          "header": {
-            "en": "Error",
-            "fa": "خطا"
-          },
-          "width": 300
-        }
-      ],
-      "newUrl": "/f/database-update-apply",
-      "newLabel": {
-        "en": "Apply pending updates",
-        "fa": "اعمال به‌روزرسانی‌های در انتظار"
-      }
-    },
     "regions": {
       "content": [
+        {
+          "id": "intro",
+          "component": "content-blocks",
+          "options": {
+            "id": "database-update-intro",
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "Database install and update: the schema is built and upgraded from code (migrations). Check the state, then apply.",
+                  "fa": "نصب و به‌روزرسانی پایگاه داده: ساختار پایگاه داده از روی کد (Migration ها) ساخته و ارتقا داده می‌شود. وضعیت را بررسی و سپس اعمال کنید."
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "status",
+          "component": "record-view",
+          "card": {
+            "title": {
+              "en": "State",
+              "fa": "وضعیت"
+            }
+          },
+          "options": {
+            "id": "database-update-status",
+            "fields": [
+              {
+                "key": "state",
+                "label": {
+                  "en": "State",
+                  "fa": "وضعیت"
+                }
+              },
+              {
+                "key": "summary",
+                "label": {
+                  "en": "Summary",
+                  "fa": "خلاصه"
+                }
+              },
+              {
+                "key": "appliedMigrationCount",
+                "label": {
+                  "en": "Migrations applied",
+                  "fa": "Migration های اعمال‌شده"
+                }
+              },
+              {
+                "key": "knownMigrationCount",
+                "label": {
+                  "en": "Migrations in this application",
+                  "fa": "Migration های این نسخه"
+                }
+              },
+              {
+                "key": "lastAppliedMigration",
+                "label": {
+                  "en": "Last applied",
+                  "fa": "آخرین مورد اعمال‌شده"
+                }
+              },
+              {
+                "key": "latestKnownMigration",
+                "label": {
+                  "en": "Latest in this application",
+                  "fa": "آخرین مورد در این نسخه از برنامه"
+                }
+              }
+            ],
+            "type": "minimal"
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/database-update-status",
+              "first": true
+            }
+          }
+        },
+        {
+          "id": "pending-link",
+          "component": "content-blocks",
+          "options": {
+            "id": "database-update-pending-link",
+            "blocks": [
+              {
+                "type": "link",
+                "href": "/p/database-update-pending",
+                "text": {
+                  "en": "Pending migrations",
+                  "fa": "Migration های در انتظار"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "list",
+          "component": "def:entity-list",
+          "options": {
+            "id": "database-update",
+            "url": "/d/database-update-runs",
+            "idField": "startedAtUtc",
+            "columns": [
+              {
+                "key": "startedAtUtc",
+                "header": {
+                  "en": "Started (UTC)",
+                  "fa": "شروع (UTC)"
+                },
+                "width": 170,
+                "type": "datetime"
+              },
+              {
+                "key": "trigger",
+                "header": {
+                  "en": "Trigger",
+                  "fa": "آغازگر"
+                },
+                "width": 100
+              },
+              {
+                "key": "mode",
+                "header": {
+                  "en": "Mode",
+                  "fa": "حالت"
+                },
+                "width": 100
+              },
+              {
+                "key": "fromMigration",
+                "header": {
+                  "en": "From",
+                  "fa": "از"
+                },
+                "width": 260
+              },
+              {
+                "key": "toMigration",
+                "header": {
+                  "en": "To",
+                  "fa": "تا"
+                },
+                "width": 260
+              },
+              {
+                "key": "migrationsApplied",
+                "header": {
+                  "en": "Applied",
+                  "fa": "اعمال‌شده"
+                },
+                "width": 100,
+                "type": "number"
+              },
+              {
+                "key": "succeeded",
+                "header": {
+                  "en": "Succeeded",
+                  "fa": "موفق"
+                },
+                "width": 100,
+                "type": "bool"
+              },
+              {
+                "key": "performedBy",
+                "header": {
+                  "en": "By",
+                  "fa": "توسط"
+                },
+                "width": 140
+              },
+              {
+                "key": "error",
+                "header": {
+                  "en": "Error",
+                  "fa": "خطا"
+                },
+                "width": 300
+              }
+            ],
+            "newUrl": "/f/database-update-apply",
+            "newLabel": {
+              "en": "Apply pending updates",
+              "fa": "اعمال به‌روزرسانی‌های در انتظار"
+            }
+          }
+        },
         {
           "id": "preflight-title",
           "component": "content-blocks",

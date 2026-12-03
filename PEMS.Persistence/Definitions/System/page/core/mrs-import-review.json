@@ -400,16 +400,6 @@
                 "width": 220
               },
               {
-                "key": "metadata",
-                "header": {
-                  "en": "Excel columns",
-                  "fa": "ستون‌های Excel"
-                },
-                "width": 110,
-                "sortable": false,
-                "filterable": false
-              },
-              {
                 "key": "_actions",
                 "header": {
                   "en": "Actions",
@@ -462,37 +452,7 @@
                 "formUrl": "/f/mrs-import-reject?batchId={{params.batchId}}",
                 "tone": "danger"
               }
-            ],
-            "rowDetail": {
-              "key": "metadata",
-              "columns": [
-                {
-                  "key": "originalHeader",
-                  "header": {
-                    "en": "Original Excel Header",
-                    "fa": "سرستون اصلی Excel"
-                  }
-                },
-                {
-                  "key": "canonicalField",
-                  "header": {
-                    "en": "Canonical Field",
-                    "fa": "فیلد استاندارد"
-                  }
-                },
-                {
-                  "key": "value",
-                  "header": {
-                    "en": "Value",
-                    "fa": "مقدار"
-                  }
-                }
-              ],
-              "toggleLabel": {
-                "en": "{0}",
-                "fa": "{0}"
-              }
-            }
+            ]
           }
         }
       ]
