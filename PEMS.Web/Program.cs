@@ -931,7 +931,6 @@ builder.Services.AddScoped<ICmmsReportService, CmmsReportService>();
 
 builder.Services.AddScoped<IProcurementReportService, ProcurementReportService>();
 
-builder.Services.AddScoped<IMeetingService, MeetingService>();
 
 builder.Services.AddScoped<IRichTextSanitizerService, RichTextSanitizerService>();
 
