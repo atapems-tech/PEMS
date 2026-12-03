@@ -33,7 +33,7 @@ DEFS = "PEMS.Persistence/Definitions/System/"
 KINDS_FILE = Path(__file__).with_name("kinds.txt")
 LANGS = ("fa", "en")
 LANG_KEY = re.compile(r"^[a-z]{2}(-[A-Za-z]{2})?$")
-NOT_TEXT_SUFFIXES = ("/args", "/optionsArgs", "/options")
+NOT_TEXT_SUFFIXES = ("/args", "/optionsArgs", "/options", "/map", "/match", "/values", "/defaults", "/where", "/tones")   # SCRUM-1026: the same list as FileDefinitionStore.NotText
 ENVELOPE = {"kind", "key", "appKey", "version", "title", "payload", "description", "$schema"}
 MAX_BYTES = 1_048_576
 MAX_DEPTH = 32
@@ -300,6 +300,10 @@ def self_test() -> int:
     expect(check_definition("form/m/a.json", json.dumps(grid), known, True) == [], "a breakpoint map of numbers is not a text")
     args = dict(good, payload={"args": {"id": "field:id"}})
     expect(check_definition("form/m/a.json", json.dumps(args), known, True) == [], "operation args are not a text")
+    for name in ("map", "match", "values", "defaults", "where", "tones"):   # SCRUM-1026
+        maps = dict(good, payload={"steps": [{name: {"id": "itemId"}}]})
+        expect(check_definition("form/m/a.json", json.dumps(maps), known, True) == [], f"a one-key {name} is not a text")
+    expect(any("no \"en\"" in p for p in check_definition("form/m/a.json", json.dumps(dict(good, payload={"label": {"fa": "ب"}})), known, True)), "a one-language label is still refused")
     # SCRUM-1003 bilingual rule
     known_all = known | {"record-type", "reference-data", "workflow", "help-article"}
     expect(any("/title" in p for p in check_definition("form/m/a.json", json.dumps(dict(good, title="A")), known, True)), "a one-language title refused")

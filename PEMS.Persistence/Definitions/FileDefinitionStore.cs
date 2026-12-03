@@ -127,13 +127,17 @@ public sealed class FileDefinitionStore : IDefinitionStore, IDefinitionFiles, ID
     }
 
     /// <summary>A translatable text is an object whose keys are all language codes and whose values are all strings: it must carry both product languages, not empty. SCRUM-1002: a layout map such as col { "lg": 4 } (numbers) is not a text.</summary>
+    /// <summary>The properties whose object is a map of names, never a translatable text (SCRUM-1026; the same list is NOT_TEXT_SUFFIXES of tools/module-guard/guard.py).</summary>
+    private static readonly string[] NotText = ["/args", "/optionsArgs", "/options", "/map", "/match", "/values", "/defaults", "/where", "/tones"];
+
     private static void CheckTexts(JsonNode? node, string pointer, Action<string, string> bad)
     {
         switch (node)
         {
             case JsonObject o:
-                // the arguments of an operation (name to source, for example { "id": "field:id" }) are not a translatable text even when a name looks like a language code
-                if (o.Count > 0 && !pointer.EndsWith("/args", StringComparison.Ordinal) && !pointer.EndsWith("/optionsArgs", StringComparison.Ordinal) && !pointer.EndsWith("/options", StringComparison.Ordinal) && o.All(p => LanguageKey.IsMatch(p.Key) && p.Value is JsonValue jv && jv.GetValueKind() == JsonValueKind.String))
+                // the arguments of an operation (name to source, for example { "id": "field:id" }) and the name maps of the record engine (a createFrom "map": { "id": "itemId" },
+                // "match", "values", "defaults", a fixed "where", the "tones" of a binding) are not a translatable text even when a name looks like a language code (SCRUM-1026)
+                if (o.Count > 0 && !NotText.Any(s => pointer.EndsWith(s, StringComparison.Ordinal)) && o.All(p => LanguageKey.IsMatch(p.Key) && p.Value is JsonValue jv && jv.GetValueKind() == JsonValueKind.String))
                 {
                     foreach (var lang in Languages)
                         if (!(o[lang] is JsonValue v && v.GetValueKind() == JsonValueKind.String && !string.IsNullOrWhiteSpace((string?)v)))

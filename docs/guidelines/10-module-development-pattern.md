@@ -77,6 +77,7 @@ A controller, a Razor view or page, a static script or style, a domain entity cl
 - A workflow stage has `name` and `nameFa`; a transition `label` comes with `labelFa`.
 - A permission set's permission and role titles, and a help article's title, summary and body, are fa/en texts.
 - Engine messages (refusals, errors) are written with both languages in the code (`TranslatableText.Of(("en", ...), ("fa", ...))`), never one.
+- A text is an object whose keys are language codes and whose values are strings, and it must hold both fa and en. Name maps are never texts even when a key looks like a language code (`"map": { "id": "itemId" }`): the objects under `args`, `optionsArgs`, `options`, `map`, `match`, `values`, `defaults`, `where` and `tones` are skipped by the start check and by `tools/module-guard/guard.py` (SCRUM-1026). Any other name map with two-letter keys needs its property added to both lists.
 
 ## 8. Roles
 

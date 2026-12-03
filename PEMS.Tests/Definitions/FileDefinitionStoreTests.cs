@@ -59,6 +59,28 @@ public sealed class FileDefinitionStoreTests : IDisposable
         Assert.DoesNotContain(store.Problems, p => p.Message.Contains("translation", StringComparison.Ordinal));
     }
 
+    [Theory]   // SCRUM-1026: a one-key name map ({ "id": "itemId" }) of the record engine looked like a text without "en" and stopped the start
+    [InlineData("map")]
+    [InlineData("match")]
+    [InlineData("values")]
+    [InlineData("defaults")]
+    [InlineData("where")]
+    [InlineData("tones")]
+    public void A_one_key_name_map_is_not_a_text(string name)
+    {
+        Write("layout", "demo", Layout(root: "{\"tag\":\"div\",\"children\":[{\"region\":\"content\",\"required\":true}],\"steps\":[{\"" + name + "\":{\"id\":\"itemId\"}}]}"));
+        using var store = Store(failOnInvalid: false);
+        Assert.DoesNotContain(store.Problems, p => p.Message.Contains("translation", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void A_one_language_text_beside_a_name_map_is_still_refused()   // SCRUM-1026: only the named maps are skipped
+    {
+        Write("layout", "demo", Layout(root: "{\"tag\":\"div\",\"children\":[{\"region\":\"content\",\"required\":true}],\"steps\":[{\"map\":{\"id\":\"itemId\"},\"label\":{\"fa\":\"ب\"}}]}"));
+        using var store = Store(failOnInvalid: false);
+        Assert.Contains(store.Problems, p => p.Message.Contains("\"en\" translation", StringComparison.Ordinal));
+    }
+
     [Theory]
     [InlineData("", "Demo")]
     [InlineData("نمونه", "")]
