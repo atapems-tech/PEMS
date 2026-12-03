@@ -70,6 +70,6 @@ Owners:
 | `WorkOrderReviewWorkflowSeeder` | Work order review workflow, 1 stage | platform | Shipped workflow document (SCRUM-517) | slice: one stage, next family to convert (the same shape as the converted ones) | confirmed 2026-11-25 |
 | `WorkRequestWorkflowSeeder` | Work request workflow, definition and binding | platform | Shipped workflow document (SCRUM-517) | slice: also writes permissions and a binding, not part of the shipped document yet | confirmed 2026-11-25 |
 | `WorkflowBindingBackfillSeeder` | Explicit binding of every module workflow (not a list) | platform | Shipped workflow document (SCRUM-517) | stays code: a backfill over the bindings, not workflow content | confirmed 2026-11-25 |
-| `WorkflowManagementSeeder` | Workflow Management role grants | application | Additive grants | not moved | confirmed 2026-11-25 |
+| `WorkflowManagementSeeder` | Workflow Management role grants | application | Additive grants | moved: permission-set/core/workflow-management-access.json (1110) | confirmed 2026-11-25 |
 
 Count: 61 seeder classes (application 18, extensible 18, platform 25).

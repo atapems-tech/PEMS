@@ -29,7 +29,7 @@ public class WorkflowAdministrationTests : IDisposable
         Ctx.SaveChanges();
         var sp = new ServiceCollection().AddSingleton(Ctx).BuildServiceProvider();
         WorkRequestWorkflowSeeder.SeedAsync(sp).GetAwaiter().GetResult();
-        WorkflowManagementSeeder.SeedAsync(sp).GetAwaiter().GetResult();
+        ShippedPermissionSets.ApplyAsync(Ctx).GetAwaiter().GetResult();
         var def = Ctx.WorkflowDefinitions.First(d => d.Module == "WorkRequest");
         WrDefinitionId = def.WorkflowDefinitionId;
         WrVersionId = Ctx.WorkflowVersions.First(v => v.WorkflowDefinitionId == WrDefinitionId).WorkflowVersionId;
