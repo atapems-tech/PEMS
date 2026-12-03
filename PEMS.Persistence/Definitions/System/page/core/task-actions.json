@@ -162,6 +162,12 @@
             "newLabel": {
               "en": "New personal task",
               "fa": "وظیفه‌ی شخصی جدید"
+            },
+            "texts": {
+              "empty": {
+                "en": "No tasks here.",
+                "fa": "وظیفه‌ای وجود ندارد."
+              }
             }
           }
         }

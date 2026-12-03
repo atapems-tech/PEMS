@@ -294,7 +294,13 @@
                 },
                 "formUrl": "/f/tm-all-bulk-archive?spaceKey={{params.spaceKey|url}}"
               }
-            ]
+            ],
+            "texts": {
+              "empty": {
+                "en": "No tasks here.",
+                "fa": "وظیفه‌ای وجود ندارد."
+              }
+            }
           }
         }
       ]
