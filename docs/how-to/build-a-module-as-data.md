@@ -1,6 +1,6 @@
 # How to build a PEMS module as data
 
-For module builders (developers and agents). Rule: [guideline chapter 10](../guidelines/10-module-development-pattern.md), decision: [ADR-0017](../../plan/adr/0017-module-as-data.md). A module is a set of JSON definitions; you write no C#, Razor, script or style.
+For module builders (developers and agents). Pattern: **Robust DEC** (data -> engines -> components; use, extend, create), [guideline chapter 10 section 0](../guidelines/10-module-development-pattern.md#0-robust-dec-the-one-pattern-owner-2026-12-03-scrum-1038); develop with the files hot reload of section 0.6. Rule: [guideline chapter 10](../guidelines/10-module-development-pattern.md), decision: [ADR-0017](../../plan/adr/0017-module-as-data.md). A module is a set of JSON definitions; you write no C#, Razor, script or style.
 
 ## 0. Before you start
 

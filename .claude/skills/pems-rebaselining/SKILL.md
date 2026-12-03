@@ -5,7 +5,7 @@ description: Restore product fidelity after a large refactor by translating a de
 
 # PEMS rebaselining
 
-Rebaselining is a temporary recovery workflow for the current definition-only refactor, and a reusable workflow for another project after a similarly large architectural refactor. It is not the normal development lifecycle. The permanent architecture is **robust flexibility** in guideline 04 section 7.
+Rebaselining is a temporary recovery workflow for the current definition-only refactor, and a reusable workflow for another project after a similarly large architectural refactor. It is not the normal development lifecycle. The permanent architecture is **Robust DEC** (guideline 10 section 0: data -> engines -> components, ladder use -> extend -> create); its ladder is **robust flexibility** in guideline 04 section 7, and Typed Baseline is its Extend step for a look.
 
 ## Outcome
 
