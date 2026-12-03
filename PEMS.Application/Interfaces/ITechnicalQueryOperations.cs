@@ -24,9 +24,6 @@ public interface ITechnicalQueryOperations
     [PEMS.Application.Common.PemsOperation("TechnicalQueryPage", "Attachments")]
     Task<List<TechnicalQueryAttachmentRow>> AttachmentsAsync(int id);
 
-    [PEMS.Application.Common.PemsOperation("TechnicalQueryPage", "ProjectChoices")]
-    Task<List<ReportChoiceRow>> ProjectChoicesAsync();
-
     [PEMS.Application.Common.PemsOperation("TechnicalQueryPage", "DisciplineChoices")]
     Task<List<ReportChoiceRow>> DisciplineChoicesAsync();
 

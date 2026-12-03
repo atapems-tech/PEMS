@@ -3,6 +3,17 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-04 - SCRUM-1118: technical query project choices on the generic entity provider (hamid)
+
+### Changed
+
+- SCRUM-1118 (Robust DEC B11, unit tq): the project choices of the technical queries now read `Project` through the generic providers instead of `TechnicalQueryPage.ProjectChoices`:
+  - `tq-projects`, the raise form's options, uses `entity-options` on active projects.
+  - `tq-projects-filter`, the list page's project filter, uses `entity` with `where IsActive`. The page filter reads `projectId`/`projectName`.
+  - Access is unchanged: the operation checked no permission, and neither does `Project`.
+  - One visible difference: the form options are now sorted by name.
+  - The unused `ProjectChoicesAsync` is removed from `ITechnicalQueryOperations` and `TechnicalQueryOperations`.
+
 ## 2026-12-04 - SCRUM-1055: Robust DEC B10, procurement package project choices on the generic entity-options provider (hamid)
 
 ### Changed

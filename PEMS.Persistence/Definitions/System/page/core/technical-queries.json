@@ -111,8 +111,8 @@
               {
                 "field": "projectId",
                 "source": "/d/tq-projects-filter",
-                "valueField": "value",
-                "labelField": "label"
+                "valueField": "projectId",
+                "labelField": "projectName"
               }
             ]
           }
