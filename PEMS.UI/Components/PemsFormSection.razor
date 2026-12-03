@@ -12,8 +12,9 @@ else
     @Section
 }
 @code {
-    private RenderFragment Section => @<fieldset class="@(Options.Presentation == FormSectionPresentation.Card ? "pems-form-section pems-form-section--card" : "pems-form-section")">
-    <legend class="pems-form-section__title">@Locale.Text(Options.Title)</legend>
+    private RenderFragment Section => @<fieldset class="@(Options.Presentation switch { FormSectionPresentation.Card => "pems-form-section pems-form-section--card", FormSectionPresentation.Tab => "pems-form-section pems-form-section--tab", _ => "pems-form-section" })">
+    @* SCRUM-1015: in a tab the tab names the section; the legend stays for screen readers *@
+    <legend class="@(Options.Presentation == FormSectionPresentation.Tab ? "pems-form-section__title visually-hidden" : "pems-form-section__title")">@Locale.Text(Options.Title)</legend>
     @if (Options.Description is not null)
     {
         <p class="pems-form-section__text">@Locale.Text(Options.Description)</p>

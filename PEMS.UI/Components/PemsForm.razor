@@ -24,10 +24,7 @@
             @foreach (var region in layout.Regions)
             {
                 <PemsCol Options="@RegionOptions(region, layout.Breakpoint)">
-                @foreach (var section in (Definition.Sections ?? []).Where(x => x.Region == region.Key))
-                {
-                    @RenderSection(section)
-                }
+                @RenderSections((Definition.Sections ?? []).Where(x => x.Region == region.Key))
                 @if (PanelsInRegion && region.Key == Definition.PanelsRegion)
                 {
                     @Panels
@@ -38,10 +35,7 @@
         }
         else
         {
-            @foreach (var section in Definition.Sections ?? [])
-            {
-                @RenderSection(section)
-            }
+            @RenderSections(Definition.Sections ?? [])
         }
     }
     else
@@ -92,6 +86,52 @@
     private HashSet<string> Sectioned => (Definition.Sections ?? []).SelectMany(x => x.Fields).ToHashSet(StringComparer.Ordinal);
     private IReadOnlyList<FieldDescriptor> SectionFields(FormSectionDefinition section)
         => section.Fields.Select(name => Definition.Fields.First(f => f.Name == name)).ToList();
+    /// <summary>SCRUM-1015: the sections in order; a run of consecutive <c>tab</c> sections becomes one tab strip, every other section is drawn as before.</summary>
+    private RenderFragment RenderSections(IEnumerable<FormSectionDefinition> sections) => @<text>
+    @foreach (var run in Runs(sections))
+    {
+        @if (run[0].Presentation == FormSectionPresentation.Tab)
+        {
+            @SectionTabs(run)
+        }
+        else
+        {
+            @RenderSection(run[0])
+        }
+    }
+    </text>;
+    private static IEnumerable<IReadOnlyList<FormSectionDefinition>> Runs(IEnumerable<FormSectionDefinition> sections)
+    {
+        var tabs = new List<FormSectionDefinition>();
+        foreach (var section in sections)
+        {
+            if (section.Presentation == FormSectionPresentation.Tab) { tabs.Add(section); continue; }
+            if (tabs.Count > 0) { yield return tabs; tabs = []; }
+            yield return [section];
+        }
+        if (tabs.Count > 0) yield return tabs;
+    }
+    private string SectionId(FormSectionDefinition section) => Definition.Id + "-section-" + section.Key;
+    /// <summary>SCRUM-1015: one tab per section (nav, tab, tab content and tab pane components); the first section with a field error is the open tab, else the first.</summary>
+    private RenderFragment SectionTabs(IReadOnlyList<FormSectionDefinition> run) => @<text>
+    @{ var open = Math.Max(0, run.ToList().FindIndex(s => s.Fields.Any(f => State.ErrorOf(f) is not null))); }
+    <div class="pems-form-tabs" data-pems-section-tabs>
+        <PemsNav Options="@(new NavOptions { Css = "pems-form-tabs__nav", Attributes = Attrs(("role", "tablist")) })">
+        @foreach (var (section, n) in run.Select((x, n) => (x, n)))
+        {
+            <PemsTab Options="@(new TabOptions { Target = SectionId(section), Active = n == open, Attributes = Attrs(("role", "tab"), ("id", SectionId(section) + "-tab"), ("aria-controls", SectionId(section)), ("aria-selected", n == open ? "true" : "false")) })">@Locale.Text(section.Title)</PemsTab>
+        }
+        </PemsNav>
+        <PemsTabContent Options="@(new TabContentOptions { Css = "pems-form-tabs__panes" })">
+        @foreach (var (section, n) in run.Select((x, n) => (x, n)))
+        {
+            <PemsTabPane Options="@(new TabPaneOptions { Active = n == open, Attributes = Attrs(("id", SectionId(section)), ("role", "tabpanel"), ("aria-labelledby", SectionId(section) + "-tab")) })">
+                @RenderSection(section)
+            </PemsTabPane>
+        }
+        </PemsTabContent>
+    </div>
+    </text>;
     private RenderFragment RenderSection(FormSectionDefinition section) => @<PemsFormSection Options="@(new FormSectionOptions { Title = section.Title, Description = section.Description, Fields = SectionFields(section), Columns = section.Columns ?? Definition.Columns, Presentation = section.Presentation })" State="State" />;
     private static ColOptions RegionOptions(FormRegionDefinition region, string breakpoint)
     {

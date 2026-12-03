@@ -131,7 +131,9 @@ public sealed record FormRegionDefinition
     public int Span { get; init; } = 12;
 }
 
-public enum FormSectionPresentation { Plain, Card }
+/// <summary>How a form section is drawn: <c>plain</c> (the baseline), <c>card</c> (a surface), or <c>tab</c> (SCRUM-1015: consecutive tab sections share one tab strip,
+/// one tab per section titled by the section title, as the baseline help article forms had English and Persian tabs).</summary>
+public enum FormSectionPresentation { Plain, Card, Tab }
 
 /// <summary>
 /// The read operation that gives a form its saved values: a model and an action of the operation catalog, and the sources of its arguments (<c>param:id</c> is the id of the address, any other

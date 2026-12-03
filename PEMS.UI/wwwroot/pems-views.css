@@ -113,6 +113,10 @@
 .pems-form-panels__tabs { margin: 0; padding: .25rem .5rem 0; }
 .pems-form-panels__panes { padding: .75rem; max-height: 70vh; overflow: auto; }
 .pems-form-panels__empty { margin: 0; color: var(--pems-text-muted, var(--bs-secondary-color)); font-size: .875rem; }
+/* SCRUM-1015: form sections as tabs (presentation tab) */
+.pems-form-tabs { margin-block: .75rem; }
+.pems-form-tabs__panes { padding-block: .75rem; }
+.pems-form-section--tab { margin: 0; }
 .pems-form-panels__empty:empty { display: none; }
 .pems-form-panels__file { margin: 0 0 .75rem; }
 .pems-form-panels__preview { display: block; width: 100%; min-height: 24rem; border: 1px solid var(--pems-surface-border); border-radius: .25rem; background: var(--pems-surface); }

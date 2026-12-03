@@ -3,6 +3,12 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-03 - SCRUM-1015: form sections as tabs
+
+### Added
+
+- A form section may say `"presentation": "tab"`: consecutive tab sections share one tab strip, one tab per section titled by the section title (the baseline help article forms had English and Persian tabs). The tab with the first field error opens, and a required field in a closed tab opens its tab when the form is sent. Plain and card sections render as before.
+
 ## 2026-12-03 - SCRUM-947: row details in a list
 
 ### Added
