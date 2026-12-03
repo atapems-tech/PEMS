@@ -1050,7 +1050,11 @@
                 "type": "string"
               },
               "seconds": {
-                "type": "integer"
+                "type": [
+                  "string",
+                  "integer"
+                ],
+                "pattern": "^-?(?:0|[1-9]\\d*)$"
               },
               "flag": {
                 "type": [

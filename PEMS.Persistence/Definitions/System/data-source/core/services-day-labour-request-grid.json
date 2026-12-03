@@ -25,7 +25,8 @@
         "toDate",
         "days",
         "requester",
-        "status"
+        "status",
+        "description"
       ],
       "search": [
         "number",
