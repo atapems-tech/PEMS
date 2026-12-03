@@ -1,0 +1,45 @@
+{
+  "kind": "help-article",
+  "key": "help-concept-mtbf-mttr-availability",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "MTBF / MTTR / Availability",
+    "en": "MTBF / MTTR / Availability"
+  },
+  "description": {
+    "fa": "فرمول‌های دقیقِ مهندسیِ قابلیت‌اطمینانی که PEMS محاسبه می‌کند، و چرا حداقل به ۲ رکورد واقعیِ خرابی نیاز دارند تا معنا داشته باشند.",
+    "en": "The exact reliability-engineering formulas PEMS calculates, and why they require at least 2 real failure records to mean anything."
+  },
+  "payload": {
+    "code": "concept-mtbf-mttr-availability",
+    "category": "concepts",
+    "categoryTitle": {
+      "fa": "مفاهیم و واژه‌نامه",
+      "en": "Concepts & Glossary"
+    },
+    "categoryIcon": "bi-book",
+    "categoryOrder": 6,
+    "type": "Concept",
+    "order": 15,
+    "title": {
+      "fa": "MTBF / MTTR / Availability",
+      "en": "MTBF / MTTR / Availability"
+    },
+    "summary": {
+      "fa": "فرمول‌های دقیقِ مهندسیِ قابلیت‌اطمینانی که PEMS محاسبه می‌کند، و چرا حداقل به ۲ رکورد واقعیِ خرابی نیاز دارند تا معنا داشته باشند.",
+      "en": "The exact reliability-engineering formulas PEMS calculates, and why they require at least 2 real failure records to mean anything."
+    },
+    "body": {
+      "en": "<p><strong>Generic meaning:</strong> MTBF (Mean Time Between Failures), MTTR (Mean Time To Repair) and Availability are standard reliability-engineering metrics used across industry to quantify how often equipment fails and how quickly it is restored.</p><p><strong>PEMS implementation (verified, exact formulas):</strong> MTBF = (time span from first to last recorded failure) ÷ (failure count − 1) - requires at least 2 Failure Records for an equipment, otherwise no value is shown. MTTR = the average of actual Work Order repair durations (Start Date to Completion Date) linked to those failures. Availability = MTBF ÷ (MTBF + MTTR) × 100, the standard Inherent Availability formula. All three are calculated live from real data - never manually entered. <strong>Verified limitation:</strong> Availability is not mathematically bounded to 0-100% - PEMS does not currently guard MTTR against an invalid negative Work Order duration.</p>",
+      "fa": "<p><strong>معنای عمومی:</strong> MTBF (میانگین زمان بین خرابی‌ها)، MTTR (میانگین زمان تعمیر) و Availability معیارهای استانداردِ مهندسیِ قابلیت‌اطمینان‌اند که در سراسر صنعت برای کمّی‌کردن این‌که تجهیز چقدر خراب می‌شود و چقدر سریع بازیابی می‌شود استفاده می‌شوند.</p><p><strong>پیاده‌سازی در PEMS (تاییدشده، فرمول‌های دقیق):</strong> MTBF = (بازه‌ی زمانی از اولین تا آخرین خرابیِ ثبت‌شده) ÷ (تعداد خرابی − ۱) - نیازمند حداقل ۲ رکورد خرابی برای یک تجهیز است، وگرنه هیچ مقداری نشان داده نمی‌شود. MTTR = میانگینِ مدت واقعیِ تعمیر دستورهای کارِ مرتبط (تاریخ شروع تا تکمیل). Availability = MTBF ÷ (MTBF + MTTR) × ۱۰۰، فرمول استاندارد Inherent Availability. هر سه به‌صورت زنده از داده‌ی واقعی محاسبه می‌شوند - هرگز دستی وارد نمی‌شوند. <strong>محدودیت تاییدشده:</strong> Availability از نظر ریاضی به بازه‌ی ۰-۱۰۰٪ محدود نیست - PEMS در حال حاضر MTTR را در برابر مدت منفیِ نامعتبرِ دستور کار محافظت نمی‌کند.</p>"
+    },
+    "keywords": {
+      "fa": "mtbf,mttr,availability,معیارهای قابلیت اطمینان",
+      "en": "mtbf,mttr,availability,inherent availability,reliability metrics"
+    },
+    "related": [
+      "reliability-overview"
+    ]
+  }
+}

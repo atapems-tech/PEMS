@@ -1,0 +1,45 @@
+{
+  "kind": "help-article",
+  "key": "help-concept-functional-location",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "موقعیت فنی",
+    "en": "Functional Location"
+  },
+  "description": {
+    "fa": "یک جایگاه/نقش در ساختار واحد - حتی وقتی تجهیز فیزیکیِ نصب‌شده در آن‌جا عوض شود، ثابت می‌ماند.",
+    "en": "A position/role in the plant's structure - stays fixed even when the physical equipment installed there is swapped."
+  },
+  "payload": {
+    "code": "concept-functional-location",
+    "category": "concepts",
+    "categoryTitle": {
+      "fa": "مفاهیم و واژه‌نامه",
+      "en": "Concepts & Glossary"
+    },
+    "categoryIcon": "bi-book",
+    "categoryOrder": 6,
+    "type": "Concept",
+    "order": 13,
+    "title": {
+      "fa": "موقعیت فنی",
+      "en": "Functional Location"
+    },
+    "summary": {
+      "fa": "یک جایگاه/نقش در ساختار واحد - حتی وقتی تجهیز فیزیکیِ نصب‌شده در آن‌جا عوض شود، ثابت می‌ماند.",
+      "en": "A position/role in the plant's structure - stays fixed even when the physical equipment installed there is swapped."
+    },
+    "body": {
+      "fa": "<p><strong>معنای عمومی:</strong> یک جایگاه یا نقش در ساختار فنیِ واحد (یک منطقه، یک سیستم، یک نقطه‌ی نصب)، مستقل از این‌که کدام دارایی فیزیکی فعلاً آن‌جا را اشغال کرده.</p><p><strong>پیاده‌سازی در PEMS (تاییدشده):</strong> تجهیز به‌صورت اختیاری از طریق Equipment.FunctionalLocationId به یک موقعیت فنی وصل می‌شود - خودِ موقعیت فنی هرگز به تجهیز فعلاً نصب‌شده وابسته نیست.</p>",
+      "en": "<p><strong>Generic meaning:</strong> a place or role within a plant's technical structure (an area, a system, an installation point), independent of which physical asset currently occupies it.</p><p><strong>PEMS implementation (verified):</strong> Equipment optionally links to a Functional Location via Equipment.FunctionalLocationId - the Functional Location itself never depends on which equipment is currently installed, so maintenance history/planning tied to \"this position\" survives equipment swaps.</p>"
+    },
+    "keywords": {
+      "fa": "موقعیت فنی",
+      "en": "functional location,fl,plant structure"
+    },
+    "related": [
+      "functional-location-vs-equipment"
+    ]
+  }
+}

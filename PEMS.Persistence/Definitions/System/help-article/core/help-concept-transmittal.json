@@ -1,0 +1,45 @@
+{
+  "kind": "help-article",
+  "key": "help-concept-transmittal",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ترنسمیتال",
+    "en": "Transmittal"
+  },
+  "description": {
+    "fa": "رکورد رسمیِ این‌که چه چیزی، به چه کسی، و چه زمانی ارسال شده - با چرخه‌ی ارسال/پاسخ/تایید مخصوص خودش.",
+    "en": "The formal cover record of what was sent, to whom, and when - with its own sent/response/acknowledge lifecycle."
+  },
+  "payload": {
+    "code": "concept-transmittal",
+    "category": "concepts",
+    "categoryTitle": {
+      "fa": "مفاهیم و واژه‌نامه",
+      "en": "Concepts & Glossary"
+    },
+    "categoryIcon": "bi-book",
+    "categoryOrder": 6,
+    "type": "Concept",
+    "order": 4,
+    "title": {
+      "fa": "ترنسمیتال",
+      "en": "Transmittal"
+    },
+    "summary": {
+      "fa": "رکورد رسمیِ این‌که چه چیزی، به چه کسی، و چه زمانی ارسال شده - با چرخه‌ی ارسال/پاسخ/تایید مخصوص خودش.",
+      "en": "The formal cover record of what was sent, to whom, and when - with its own sent/response/acknowledge lifecycle."
+    },
+    "body": {
+      "fa": "<p><strong>معنای عمومی:</strong> یک مدرک/رکورد رسمیِ همراهِ یک بسته‌ی مدرک که بین طرفین ارسال می‌شود، و ثبت می‌کند چه چیزی، به چه کسی، و چه زمانی ارسال شده، اغلب نیازمند تایید یا پاسخ تا یک تاریخ سررسید.</p><p><strong>پیاده‌سازی در PEMS (تاییدشده):</strong> یک Transmittal ساخته می‌شود، Sent علامت می‌خورد (که تاریخ سررسید پاسخ را بر اساس روزهای کاری محاسبه می‌کند)، می‌تواند Cancelled و بعداً Reissue شود، و جداگانه پاسخ و تاییدِ گیرنده را ثبت می‌کند.</p>",
+      "en": "<p><strong>Generic meaning:</strong> a formal cover document/record accompanying a document package sent between parties, recording what was sent, to whom, and when, often requiring acknowledgement or a response by a due date.</p><p><strong>PEMS implementation (verified):</strong> a Transmittal is created, marked Sent (which sets a response-due date computed in working days), can be Cancelled and later Reissued, and separately records the recipient's Response and Acknowledgement.</p>"
+    },
+    "keywords": {
+      "fa": "ترنسمیتال,ارسال مدرک",
+      "en": "transmittal,cover letter,document transmission"
+    },
+    "related": [
+      "transmittals-overview"
+    ]
+  }
+}

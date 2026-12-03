@@ -38,6 +38,10 @@
     "keywords": {
       "fa": "ابزار دقیق,کالیبراسیون,آلارم,علت و اثر,حلقه کنترل",
       "en": "instrument,calibration,alarm,cause and effect,control loop"
-    }
+    },
+    "related": [
+      "standard-iec-61508",
+      "standard-iec-61511"
+    ]
   }
 }

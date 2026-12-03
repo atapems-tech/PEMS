@@ -1,0 +1,45 @@
+{
+  "kind": "help-article",
+  "key": "help-concept-isolation-loto",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ایزوله‌سازی / LOTO",
+    "en": "Isolation / LOTO"
+  },
+  "description": {
+    "fa": "فرآیند فیزیکیِ ایزوله‌کردن منابع انرژی تجهیز، با یک مرحله‌ی تاییدشده که با تایید پس‌کلید محافظت می‌شود.",
+    "en": "The physical process of isolating equipment energy sources, with its own Verified step gated by a passkey confirmation."
+  },
+  "payload": {
+    "code": "concept-isolation-loto",
+    "category": "concepts",
+    "categoryTitle": {
+      "fa": "مفاهیم و واژه‌نامه",
+      "en": "Concepts & Glossary"
+    },
+    "categoryIcon": "bi-book",
+    "categoryOrder": 6,
+    "type": "Concept",
+    "order": 12,
+    "title": {
+      "fa": "ایزوله‌سازی / LOTO",
+      "en": "Isolation / LOTO"
+    },
+    "summary": {
+      "fa": "فرآیند فیزیکیِ ایزوله‌کردن منابع انرژی تجهیز، با یک مرحله‌ی تاییدشده که با تایید پس‌کلید محافظت می‌شود.",
+      "en": "The physical process of isolating equipment energy sources, with its own Verified step gated by a passkey confirmation."
+    },
+    "body": {
+      "fa": "<p><strong>معنای عمومی:</strong> Lock-Out/Tag-Out - ایزوله‌سازی فیزیکیِ منابع انرژی خطرناک (برق، مکانیکی، فرآیندی) پیش از کار، با قفل و برچسبی که از فعال‌سازی تصادفی جلوگیری می‌کند، و یک مرحله‌ی تایید که واقعاً ایزوله‌بودن را تایید می‌کند.</p><p><strong>پیاده‌سازی در PEMS (تاییدشده):</strong> یک نقطه‌ی ایزوله‌سازی از Requested → Isolated → Verified → Deisolated عبور می‌کند (یا Requested → Cancelled)، تعبیه‌شده در صفحه‌ی جزئیات یک Permit، نه صفحه‌ی مستقل خودش. تایید یک ایزوله‌سازی نیازمند تایید گام دومِ WebAuthn است.</p>",
+      "en": "<p><strong>Generic meaning:</strong> Lock-Out/Tag-Out - the physical isolation of hazardous energy sources (electrical, mechanical, process) before work, with a lock and tag preventing accidental reactivation, and a verification step confirming isolation is genuinely in place.</p><p><strong>PEMS implementation (verified):</strong> an Isolation Point moves Requested → Isolated → Verified → Deisolated (or Requested → Cancelled), embedded within a Permit's Details page rather than having its own standalone page. Verifying an isolation requires a WebAuthn step-up confirmation, not just being logged in.</p>"
+    },
+    "keywords": {
+      "fa": "loto,ایزوله سازی",
+      "en": "loto,lock out tag out,isolation point"
+    },
+    "related": [
+      "permit-details"
+    ]
+  }
+}

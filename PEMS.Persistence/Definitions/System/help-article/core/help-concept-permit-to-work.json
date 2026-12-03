@@ -1,0 +1,45 @@
+{
+  "kind": "help-article",
+  "key": "help-concept-permit-to-work",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "مجوز کار (Permit to Work)",
+    "en": "Permit to Work"
+  },
+  "description": {
+    "fa": "یک مجوز رسمی و قابل‌ممیزی برای کار خطرناک، که پیش از شروع کار از یک زنجیره‌ی تایید واقعی عبور می‌کند.",
+    "en": "A formal, auditable authorization for hazardous work, moving through a real approval chain before work may start."
+  },
+  "payload": {
+    "code": "concept-permit-to-work",
+    "category": "concepts",
+    "categoryTitle": {
+      "fa": "مفاهیم و واژه‌نامه",
+      "en": "Concepts & Glossary"
+    },
+    "categoryIcon": "bi-book",
+    "categoryOrder": 6,
+    "type": "Concept",
+    "order": 11,
+    "title": {
+      "fa": "مجوز کار (Permit to Work)",
+      "en": "Permit to Work"
+    },
+    "summary": {
+      "fa": "یک مجوز رسمی و قابل‌ممیزی برای کار خطرناک، که پیش از شروع کار از یک زنجیره‌ی تایید واقعی عبور می‌کند.",
+      "en": "A formal, auditable authorization for hazardous work, moving through a real approval chain before work may start."
+    },
+    "body": {
+      "fa": "<p><strong>معنای عمومی:</strong> سیستمی رسمی و مستندشده که کار خطرناک مشخصی را در زمان مشخص، تحت اقدامات کنترلی مشخص، توسط افراد مجاز مشخص، مجاز می‌کند - عنصری اصلی در مدیریت ایمنی فرآیند.</p><p><strong>پیاده‌سازی در PEMS (تاییدشده):</strong> Draft → Submitted → Under Review → Approved → Issued → Active → Closed، با خروجی‌های Suspended/Cancelled/Rejected/Revoked، و مسیر بازگشت به Draft برای اصلاح از Under Review. نُه نوع تاییدشده. شروع واقعیِ کار و مسیر بازگشایی اضطراری نیازمند تایید گام دومِ WebAuthn‌اند.</p>",
+      "en": "<p><strong>Generic meaning:</strong> a formal, documented system that authorizes specific hazardous work to be carried out at a specific time, under specific control measures, by specific authorized people - a core element of process safety management.</p><p><strong>PEMS implementation (verified):</strong> Draft → Submitted → Under Review → Approved → Issued → Active → Closed, with Suspended/Cancelled/Rejected/Revoked exits, and a return-to-Draft rework path from Under Review. Nine verified types (Cold Work, Hot Work, Confined Space, Electrical, Excavation, Working at Height, Radiography, Line Breaking, Other). Starting actual work and its emergency-override path require WebAuthn step-up confirmation.</p>"
+    },
+    "keywords": {
+      "fa": "مجوز کار,permit to work",
+      "en": "permit to work,ptw,hot work,confined space"
+    },
+    "related": [
+      "permit-details"
+    ]
+  }
+}

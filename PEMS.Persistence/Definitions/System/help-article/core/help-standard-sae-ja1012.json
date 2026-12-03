@@ -1,0 +1,45 @@
+{
+  "kind": "help-article",
+  "key": "help-standard-sae-ja1012",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "SAE JA1012 — راهنمای استاندارد RCM",
+    "en": "SAE JA1012 — A Guide to the Reliability-Centered Maintenance (RCM) Standard"
+  },
+  "description": {
+    "fa": "راهنمای توضیحیِ همراهِ SAE JA1011 - هر معیار ارزیابی را بسط و روشن می‌کند.",
+    "en": "The companion explanatory guide to SAE JA1011 - amplifies and clarifies each evaluation criterion."
+  },
+  "payload": {
+    "code": "standard-sae-ja1012",
+    "category": "standards",
+    "categoryTitle": {
+      "fa": "مرجع استانداردها",
+      "en": "Standards Reference"
+    },
+    "categoryIcon": "bi-award",
+    "categoryOrder": 7,
+    "type": "StandardReference",
+    "order": 2,
+    "title": {
+      "fa": "SAE JA1012 — راهنمای استاندارد RCM",
+      "en": "SAE JA1012 — A Guide to the Reliability-Centered Maintenance (RCM) Standard"
+    },
+    "summary": {
+      "fa": "راهنمای توضیحیِ همراهِ SAE JA1011 - هر معیار ارزیابی را بسط و روشن می‌کند.",
+      "en": "The companion explanatory guide to SAE JA1011 - amplifies and clarifies each evaluation criterion."
+    },
+    "body": {
+      "fa": "<p><strong>چیست:</strong> SAE JA1012 («راهنمایی برای استاندارد نگهداری متمرکز بر قابلیت‌اطمینان (RCM)») سند همراهِ JA1011 است: هر معیار JA1011 را به زبان ساده توضیح و روشن می‌کند.</p><p><strong>چرا اهمیت دارد:</strong> JA1011 به‌تنهایی موجز است؛ JA1012 راهنمای عملی‌ای است که اکثر متخصصان واقعاً برای اعمال درست آن استفاده می‌کنند.</p><p><strong>ارتباط با PEMS:</strong> این‌جا در کنار JA1011 برای کامل‌بودن ذکر شده - راهنمای توضیحی است، نه مجموعه‌ای جدا از الزامات.</p><p><strong>پوشش فعلی PEMS / خارج از محدوده:</strong> در این افزایش مستقلاً در برابر پیاده‌سازی RCM پی‌ام‌اس ارزیابی نشده - فقط مرجع ذکر شده.</p>",
+      "en": "<p><strong>What it is:</strong> SAE JA1012 (\"A Guide to the Reliability-Centered Maintenance (RCM) Standard\") is the companion document to JA1011: it explains and clarifies each of JA1011's criteria in plain language and addresses additional issues involved in applying RCM successfully.</p><p><strong>Why it matters:</strong> JA1011 alone is terse; JA1012 is the practical guide most practitioners actually use to apply it correctly.</p><p><strong>PEMS relevance:</strong> referenced here alongside JA1011 for completeness - it is explanatory guidance, not a separate set of requirements.</p><p><strong>Current PEMS coverage / outside scope:</strong> not independently assessed against PEMS's RCM implementation in this increment - listed as Reference Only.</p>"
+    },
+    "keywords": {
+      "fa": "sae ja1012,راهنمای rcm",
+      "en": "sae ja1012,rcm guide"
+    },
+    "related": [
+      "standard-sae-ja1011"
+    ]
+  }
+}

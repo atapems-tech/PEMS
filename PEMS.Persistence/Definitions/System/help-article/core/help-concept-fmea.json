@@ -1,0 +1,45 @@
+{
+  "kind": "help-article",
+  "key": "help-concept-fmea",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "FMEA (تحلیل حالات خرابی و اثرات آن)",
+    "en": "FMEA (Failure Mode and Effects Analysis)"
+  },
+  "description": {
+    "fa": "روشی نظام‌مند برای شناسایی حالات خرابی و اولویت‌بندی آن‌ها با عدد اولویت ریسک.",
+    "en": "A systematic method for identifying failure modes and prioritizing them by a Risk Priority Number."
+  },
+  "payload": {
+    "code": "concept-fmea",
+    "category": "concepts",
+    "categoryTitle": {
+      "fa": "مفاهیم و واژه‌نامه",
+      "en": "Concepts & Glossary"
+    },
+    "categoryIcon": "bi-book",
+    "categoryOrder": 6,
+    "type": "Concept",
+    "order": 8,
+    "title": {
+      "fa": "FMEA (تحلیل حالات خرابی و اثرات آن)",
+      "en": "FMEA (Failure Mode and Effects Analysis)"
+    },
+    "summary": {
+      "fa": "روشی نظام‌مند برای شناسایی حالات خرابی و اولویت‌بندی آن‌ها با عدد اولویت ریسک.",
+      "en": "A systematic method for identifying failure modes and prioritizing them by a Risk Priority Number."
+    },
+    "body": {
+      "fa": "<p><strong>معنای عمومی:</strong> روشی مهندسیِ نظام‌مند برای شناسایی حالات خرابیِ بالقوه‌ی یک سیستم/تجهیز، علل و اثرات آن‌ها، و اولویت‌بندی برای توجه - به‌طور گسترده در مهندسی قابلیت‌اطمینان استفاده می‌شود، وابسته به یک استاندارد خاص نیست.</p><p><strong>پیاده‌سازی در PEMS (تاییدشده):</strong> به‌ازای هر کلاس تجهیز ساخته می‌شود (نه هر تجهیز مجزا)؛ هر حالت خرابی یک عدد اولویت ریسک می‌گیرد، محاسبه‌شده (هرگز ذخیره‌نشده) به‌صورت شدت × وقوع × قابلیت‌تشخیص (هرکدام ۱ تا ۱۰). از چرخه‌ی Draft → Under Review → Approved پیروی می‌کند. یک FMEA تاییدشده نقطه‌ی شروع الزامیِ یک تحلیل RCM است.</p>",
+      "en": "<p><strong>Generic meaning:</strong> a systematic engineering method for identifying potential failure modes of a system/equipment, their causes and effects, and prioritizing them for attention - widely used across reliability engineering, not tied to one specific standard.</p><p><strong>PEMS implementation (verified):</strong> built per equipment class (not per individual equipment); each failure mode gets a Risk Priority Number, calculated (never stored) as Severity × Occurrence × Detectability (each 1-10). Follows a Draft → Under Review → Approved lifecycle, superseding the prior approved analysis for that class. An approved FMEA is the required starting point for an RCM analysis.</p>"
+    },
+    "keywords": {
+      "fa": "fmea,fmeca,عدد اولویت ریسک",
+      "en": "fmea,fmeca,risk priority number,rpn,failure mode"
+    },
+    "related": [
+      "rcm-fmea-overview"
+    ]
+  }
+}

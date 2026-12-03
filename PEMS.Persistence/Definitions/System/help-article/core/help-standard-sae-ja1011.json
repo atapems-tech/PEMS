@@ -1,0 +1,46 @@
+{
+  "kind": "help-article",
+  "key": "help-standard-sae-ja1011",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "SAE JA1011 — معیارهای ارزیابیِ فرآیندهای RCM",
+    "en": "SAE JA1011 — Evaluation Criteria for Reliability-Centered Maintenance (RCM) Processes"
+  },
+  "description": {
+    "fa": "حداقل معیارهایی که یک فرآیند باید برآورده کند تا بتوان آن را درست RCM نامید تعریف می‌کند.",
+    "en": "Defines the minimum criteria a process must satisfy before it can properly be called RCM."
+  },
+  "payload": {
+    "code": "standard-sae-ja1011",
+    "category": "standards",
+    "categoryTitle": {
+      "fa": "مرجع استانداردها",
+      "en": "Standards Reference"
+    },
+    "categoryIcon": "bi-award",
+    "categoryOrder": 7,
+    "type": "StandardReference",
+    "order": 1,
+    "title": {
+      "fa": "SAE JA1011 — معیارهای ارزیابیِ فرآیندهای RCM",
+      "en": "SAE JA1011 — Evaluation Criteria for Reliability-Centered Maintenance (RCM) Processes"
+    },
+    "summary": {
+      "fa": "حداقل معیارهایی که یک فرآیند باید برآورده کند تا بتوان آن را درست RCM نامید تعریف می‌کند.",
+      "en": "Defines the minimum criteria a process must satisfy before it can properly be called RCM."
+    },
+    "body": {
+      "fa": "<p><strong>چیست:</strong> SAE JA1011 («معیارهای ارزیابی برای فرآیندهای نگهداری متمرکز بر قابلیت‌اطمینان (RCM)») هفت پرسشی که یک فرآیند RCM باید برای هر دارایی پاسخ دهد (کارکردها، خرابی‌های کارکردی، حالات خرابی، اثرات خرابی، پیامدهای خرابی، وظایف پیشگیرانه، اقدامات پیش‌فرض) را مشخص می‌کند.</p><p><strong>چرا اهمیت دارد:</strong> «RCM» در صنعت برای فرآیندهای متفاوت زیادی به‌طور سست استفاده می‌شود؛ JA1011 نقطه‌ی مرجعِ این‌که چه چیزی واقعاً واجد شرایط است.</p><p><strong>ارتباط با PEMS:</strong> ساختار ماژول RCM پی‌ام‌اس (نیاز کارکردی → خرابی کارکردی → FMEA → تصمیم RCM) مفهوماً همان توالی پرسشیِ JA1011 را دنبال می‌کند.</p><p><strong>پوشش فعلی PEMS:</strong> مدل داده‌ی نیاز-کارکردی/خرابی-کارکردی/تصمیم وجود دارد و برای ساخت تحلیل‌ها و تصمیمات RCM استفاده می‌شود.</p><p><strong>خارج از محدوده‌ی فعلی PEMS:</strong> PEMS رسماً در برابر معیارهای مشخصِ ارزیابیِ JA1011 ممیزی نشده - شباهت ساختاری یک نگاشت مفهومی است، نه گواهی.</p>",
+      "en": "<p><strong>What it is:</strong> SAE JA1011 (\"Evaluation Criteria for Reliability-Centered Maintenance (RCM) Processes\") sets out the seven questions an RCM process must answer for each asset (functions, functional failures, failure modes, failure effects, failure consequences, proactive tasks, default actions) and the criteria a process must meet to be validly called RCM.</p><p><strong>Why it matters:</strong> \"RCM\" is used loosely in industry for many different processes; JA1011 is the reference point for what genuinely qualifies.</p><p><strong>PEMS relevance:</strong> PEMS's RCM module structure (Functional Requirement → Functional Failure → FMEA → RCM Decision) conceptually follows the same question sequence JA1011 describes.</p><p><strong>Current PEMS coverage:</strong> the functional-requirement/functional-failure/decision data model exists and is used to build RCM analyses and decisions.</p><p><strong>Outside current PEMS scope:</strong> PEMS has not been formally audited against JA1011's specific evaluation criteria - the structural similarity is a conceptual mapping, not a certification.</p>"
+    },
+    "keywords": {
+      "fa": "sae ja1011,معیار ارزیابی rcm",
+      "en": "sae ja1011,rcm evaluation criteria,reliability centered maintenance"
+    },
+    "related": [
+      "concept-rcm",
+      "rcm-fmea-overview"
+    ]
+  }
+}

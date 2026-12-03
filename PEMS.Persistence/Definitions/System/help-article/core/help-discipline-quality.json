@@ -1,0 +1,46 @@
+{
+  "kind": "help-article",
+  "key": "help-discipline-quality",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "کیفیت",
+    "en": "Quality"
+  },
+  "description": {
+    "fa": "ITP و NCR، شامل یک دروازه‌ی تایید Critical که مستقیماً در کد به ISO 9001 بند ۸.۷ ارجاع داده شده.",
+    "en": "ITP and NCR, including a real ISO 9001 §8.7-referenced Critical-approval gate cited directly in the code."
+  },
+  "payload": {
+    "code": "discipline-quality",
+    "category": "disciplines",
+    "categoryTitle": {
+      "fa": "راهنمای دیسیپلین‌ها",
+      "en": "Discipline Guides"
+    },
+    "categoryIcon": "bi-diagram-2",
+    "categoryOrder": 8,
+    "type": "DisciplineGuide",
+    "order": 2,
+    "title": {
+      "fa": "کیفیت",
+      "en": "Quality"
+    },
+    "summary": {
+      "fa": "ITP و NCR، شامل یک دروازه‌ی تایید Critical که مستقیماً در کد به ISO 9001 بند ۸.۷ ارجاع داده شده.",
+      "en": "ITP and NCR, including a real ISO 9001 §8.7-referenced Critical-approval gate cited directly in the code."
+    },
+    "body": {
+      "fa": "<p><strong>دغدغه‌های معمول:</strong> برنامه‌ریزی بازرسی و آزمون، نقاط توقف، Disposition و بستن عدم‌انطباق، و KPI های کیفیت.</p><p><strong>عملکرد PEMS (تاییدشده):</strong> برنامه‌های بازرسی و آزمون (Draft → Active) و گزارش‌های عدم‌انطباق (Open → Dispositioned/Pending Approval → Closed). دروازه‌ی تایید NCR بحرانی مستقیماً در کامنت‌های خودِ کد به روح ISO 9001 بند ۸.۷ ارجاع داده شده.</p><p><strong>محدودیت صریح:</strong> این یک تصمیم طراحیِ داخلیِ متاثر از ISO 9001 است، نه پیاده‌سازیِ تاییدشده‌ی یک سیستم مدیریت کیفیت.</p>",
+      "en": "<p><strong>Typical concerns:</strong> inspection and test planning, hold points, non-conformance disposition and closure, and quality KPIs.</p><p><strong>PEMS functionality (verified):</strong> Inspection &amp; Test Plans (Draft → Active, line items Pending → Notified → Passed/Failed) and Non-Conformance Reports (Open → Dispositioned/Pending Approval → Closed). The Critical-severity NCR approval gate is directly cited in the codebase's own comments as implementing the spirit of ISO 9001 §8.7 (independent review before closing a critical nonconformance).</p><p><strong>Explicit limitation:</strong> this reflects an internal design decision informed by ISO 9001, not a certified quality management system implementation.</p>"
+    },
+    "keywords": {
+      "fa": "کیفیت,itp,ncr",
+      "en": "quality,itp,ncr,iso 9001"
+    },
+    "related": [
+      "qc-qa-overview",
+      "ncr-critical-approval-workflow"
+    ]
+  }
+}

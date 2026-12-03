@@ -40,7 +40,8 @@
       "en": "revision,document revision,history"
     },
     "related": [
-      "document-workflow"
+      "document-workflow",
+      "concept-document-revision"
     ]
   }
 }

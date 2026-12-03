@@ -1,0 +1,46 @@
+{
+  "kind": "help-article",
+  "key": "help-discipline-instrumentation-control",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ابزار دقیق و کنترل",
+    "en": "Instrumentation & Control"
+  },
+  "description": {
+    "fa": "کالیبراسیون، آلارم/علت‌واثر، حلقه‌های کنترل و یک مقدار SIL ثبت‌شده - نه مدیریت کامل چرخه‌ی عمر SIS.",
+    "en": "Calibration, alarms/cause-and-effect, control loops and a captured SIL value - not full SIS lifecycle management."
+  },
+  "payload": {
+    "code": "discipline-instrumentation-control",
+    "category": "disciplines",
+    "categoryTitle": {
+      "fa": "راهنمای دیسیپلین‌ها",
+      "en": "Discipline Guides"
+    },
+    "categoryIcon": "bi-diagram-2",
+    "categoryOrder": 8,
+    "type": "DisciplineGuide",
+    "order": 0,
+    "title": {
+      "fa": "ابزار دقیق و کنترل",
+      "en": "Instrumentation & Control"
+    },
+    "summary": {
+      "fa": "کالیبراسیون، آلارم/علت‌واثر، حلقه‌های کنترل و یک مقدار SIL ثبت‌شده - نه مدیریت کامل چرخه‌ی عمر SIS.",
+      "en": "Calibration, alarms/cause-and-effect, control loops and a captured SIL value - not full SIS lifecycle management."
+    },
+    "body": {
+      "fa": "<p><strong>دغدغه‌های معمول:</strong> مشخصه‌گذاری ابزار دقیق میدانی، کالیبراسیون، نقاط تنظیم آلارم/تریپ، منطق علت‌واثر، پیکربندی حلقه‌ی کنترل، و یکپارچگیِ کارکرد ایمنی ابزاری (SIL).</p><p><strong>عملکرد PEMS (تاییدشده):</strong> صفحه‌ی پاسپورت ابزار دقیق - تاریخچه‌ی کالیبراسیونِ فقط-افزایشی با تاریخ‌های سررسید کش‌شده، آلارم‌ها با رکوردهای علت‌واثر (شامل اقدامات Trip/Shutdown)، یک حلقه‌ی کنترل به‌ازای هر ابزار، نقاط I/O، و یک فیلد SIL ثبت‌شده روی رکورد ابزار.</p><p><strong>محدودیت صریح:</strong> PEMS یک مقدار SIL را ثبت می‌کند اما تایید/محاسبه‌ی SIL یا مدیریت کامل چرخه‌ی عمر سیستم ابزاردقیقِ ایمنی طبق روش‌شناسی IEC 61508/61511 را پیاده‌سازی نمی‌کند.</p>",
+      "en": "<p><strong>Typical concerns:</strong> field instrument specification, calibration, alarm/trip setpoints, cause-and-effect logic, control loop configuration, and safety instrumented function integrity (SIL).</p><p><strong>PEMS functionality (verified):</strong> the Instrument Passport page - append-only calibration history with cached next-due dates, alarms with Cause &amp; Effect entries (including Trip/Shutdown actions), one Control Loop per instrument, I/O Points, and a captured SIL field on the instrument record. A Cause &amp; Effect entry can directly raise a Work Request.</p><p><strong>Explicit limitation:</strong> PEMS captures a SIL value but does not implement SIL verification/calculation or full Safety Instrumented System lifecycle management per IEC 61508/61511 methodology - see the linked standard references.</p>"
+    },
+    "keywords": {
+      "fa": "ابزار دقیق,کنترل,sil",
+      "en": "instrumentation,control,sil,calibration,alarm"
+    },
+    "related": [
+      "instrument-passport",
+      "concept-isolation-loto"
+    ]
+  }
+}

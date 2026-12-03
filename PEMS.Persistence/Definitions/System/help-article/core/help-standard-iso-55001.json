@@ -1,0 +1,45 @@
+{
+  "kind": "help-article",
+  "key": "help-standard-iso-55001",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ISO 55001 — مدیریت دارایی، سیستم‌های مدیریت — الزامات",
+    "en": "ISO 55001 — Asset Management, Management Systems — Requirements"
+  },
+  "description": {
+    "fa": "الزامات یک سیستم مدیریت دارایی در سطح کل سازمان را مشخص می‌کند - فراتر از هر ماژول منفردِ PEMS.",
+    "en": "Specifies requirements for an organization-wide asset management system - broader than any single PEMS module."
+  },
+  "payload": {
+    "code": "standard-iso-55001",
+    "category": "standards",
+    "categoryTitle": {
+      "fa": "مرجع استانداردها",
+      "en": "Standards Reference"
+    },
+    "categoryIcon": "bi-award",
+    "categoryOrder": 7,
+    "type": "StandardReference",
+    "order": 3,
+    "title": {
+      "fa": "ISO 55001 — مدیریت دارایی، سیستم‌های مدیریت — الزامات",
+      "en": "ISO 55001 — Asset Management, Management Systems — Requirements"
+    },
+    "summary": {
+      "fa": "الزامات یک سیستم مدیریت دارایی در سطح کل سازمان را مشخص می‌کند - فراتر از هر ماژول منفردِ PEMS.",
+      "en": "Specifies requirements for an organization-wide asset management system - broader than any single PEMS module."
+    },
+    "body": {
+      "fa": "<p><strong>چیست:</strong> ISO 55001 («مدیریت دارایی — سیستم‌های مدیریت — الزامات»، بخشی از خانواده‌ی ISO 55000 در کنار 55000 و 55002) الزامات ایجاد، اجرا، نگهداری و بهبود یک سیستم مدیریت دارایی در سطح کل سازمان را مشخص می‌کند.</p><p><strong>چرا اهمیت دارد:</strong> مدیریت دارایی را به‌عنوان یک سیستم کل‌سازمانی (سیاست، اهداف، ریسک، تخصیص منابع) قاب می‌کند، نه صرفاً یک ابزار نگهداری.</p><p><strong>ارتباط با PEMS:</strong> مدل داده‌ی تجهیز/بحرانی‌بودن/استراتژی نگهداری PEMS از تفکر سبک-مدیریت-دارایی (اولویت‌بندی ریسک‌محور) پشتیبانی می‌کند، اما ISO 55001 یک سیستم مدیریتیِ کل‌سازمانی نیاز دارد که فراتر از چیزی است که یک نرم‌افزار به‌تنهایی می‌تواند فراهم کند.</p><p><strong>پوشش فعلی PEMS:</strong> رجیستر تجهیز، اولویت‌بندیِ بحرانی‌بودن‌محور، و داده‌ی برنامه‌ریزی نگهداری وجود دارد.</p><p><strong>خارج از محدوده‌ی فعلی PEMS:</strong> خودِ سیستم مدیریت داراییِ سازمانی خارج از چیزی است که هر نرم‌افزاری می‌تواند فراهم کند - PEMS یک سیستم مدیریتیِ ISO 55001 نیست و چنین ادعایی هم نمی‌کند.</p>",
+      "en": "<p><strong>What it is:</strong> ISO 55001 (\"Asset management — Management systems — Requirements\", part of the ISO 55000 family alongside 55000 and 55002) specifies requirements for establishing, implementing, maintaining and improving an organization-wide asset management system.</p><p><strong>Why it matters:</strong> it frames asset management as a whole-organization system (policy, objectives, risk, resourcing), not just a maintenance tool.</p><p><strong>PEMS relevance:</strong> PEMS's Equipment/Criticality/Maintenance Strategy data model supports asset-management-style thinking (risk-based prioritization), but ISO 55001 requires an organization-wide management system, which is far broader than what any single application can implement.</p><p><strong>Current PEMS coverage:</strong> equipment register, criticality-based prioritization, and maintenance planning data exist.</p><p><strong>Outside current PEMS scope:</strong> the organizational asset management system itself (policy, strategic asset management plan, leadership commitment) is outside what any software system can provide - PEMS is not, and does not claim to be, an ISO 55001 management system.</p>"
+    },
+    "keywords": {
+      "fa": "iso 55001,iso 55000,مدیریت دارایی",
+      "en": "iso 55001,iso 55000,asset management"
+    },
+    "related": [
+      "concept-criticality"
+    ]
+  }
+}

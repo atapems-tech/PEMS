@@ -1,0 +1,47 @@
+{
+  "kind": "help-article",
+  "key": "help-discipline-reliability-maintenance",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "قابلیت‌اطمینان و نگهداری",
+    "en": "Reliability & Maintenance"
+  },
+  "description": {
+    "fa": "FMEA/RCM/بحرانی‌بودن با یک خط‌لوله‌ی واقعیِ تصمیم‌تاییدشده-تا-استراتژی - روش‌شناسیِ پروژه‌ای، نه پیاده‌سازیِ تاییدشده‌ی یک استاندارد.",
+    "en": "FMEA/RCM/Criticality with a real approved-decision-to-strategy pipeline - a project-defined methodology, not a certified standard implementation."
+  },
+  "payload": {
+    "code": "discipline-reliability-maintenance",
+    "category": "disciplines",
+    "categoryTitle": {
+      "fa": "راهنمای دیسیپلین‌ها",
+      "en": "Discipline Guides"
+    },
+    "categoryIcon": "bi-diagram-2",
+    "categoryOrder": 8,
+    "type": "DisciplineGuide",
+    "order": 1,
+    "title": {
+      "fa": "قابلیت‌اطمینان و نگهداری",
+      "en": "Reliability & Maintenance"
+    },
+    "summary": {
+      "fa": "FMEA/RCM/بحرانی‌بودن با یک خط‌لوله‌ی واقعیِ تصمیم‌تاییدشده-تا-استراتژی - روش‌شناسیِ پروژه‌ای، نه پیاده‌سازیِ تاییدشده‌ی یک استاندارد.",
+      "en": "FMEA/RCM/Criticality with a real approved-decision-to-strategy pipeline - a project-defined methodology, not a certified standard implementation."
+    },
+    "body": {
+      "fa": "<p><strong>دغدغه‌های معمول:</strong> شناسایی حالت خرابی، رتبه‌بندی بحرانی‌بودن، انتخاب استراتژی نگهداری، تاریخچه‌ی قابلیت‌اطمینان تجهیز، و داده‌ی چرخه‌ی عمر دارایی.</p><p><strong>عملکرد PEMS (تاییدشده):</strong> خط‌لوله‌ی کامل FMEA → RCM → تصمیمِ Apply‌شده → استراتژی نگهداری واقعی؛ گردش‌کار ارزیابی بحرانی‌بودن با قاعده‌ی مستندشده‌ی «بدترین بُعد حاکم است»؛ تولید دستور کار از استراتژی/برنامه‌ی نگهداری؛ ماژول قابلیت‌اطمینان (شبیه‌سازی RAM، پایش وضعیت، بینش‌های تولیدشده با AI).</p><p><strong>محدودیت صریح:</strong> روش‌شناسی‌های امتیازدهی (RPN، بحرانی‌بودن) قراردادهای تعریف‌شده‌ی PEMS متاثر از رویه‌ی رایج صنعت‌اند - نه پیاده‌سازیِ تاییدشده‌ی ISO 14224، SAE JA1011/JA1012 یا ISO 55000.</p>",
+      "en": "<p><strong>Typical concerns:</strong> failure mode identification, criticality ranking, maintenance strategy selection, equipment reliability history, and asset lifecycle data.</p><p><strong>PEMS functionality (verified):</strong> a full FMEA → RCM → applied-Decision → real Maintenance Strategy pipeline; a Criticality Assessment workflow with a documented worst-dimension-governs scoring rule (PEMS-CRIT-1.0); Maintenance Strategy/Plan generation of Work Orders; a Reliability module (RAM simulation, condition monitoring, AI-generated insights) covering equipment/class-level KPIs.</p><p><strong>Explicit limitation:</strong> the scoring methodologies (RPN, Criticality) are PEMS-defined conventions informed by common industry practice - not certified implementations of ISO 14224, SAE JA1011/JA1012 or ISO 55000. See the linked standard references for what those actually require.</p>"
+    },
+    "keywords": {
+      "fa": "قابلیت اطمینان,نگهداری,rcm,fmea",
+      "en": "reliability,maintenance,rcm,fmea,criticality"
+    },
+    "related": [
+      "rcm-fmea-overview",
+      "criticality-assessment-overview",
+      "concept-maintenance-strategy"
+    ]
+  }
+}

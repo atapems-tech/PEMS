@@ -1,0 +1,46 @@
+{
+  "kind": "help-article",
+  "key": "help-standard-iso-9001",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ISO 9001 — سیستم‌های مدیریت کیفیت — الزامات",
+    "en": "ISO 9001 — Quality Management Systems — Requirements"
+  },
+  "description": {
+    "fa": "پرکاربردترین استاندارد مدیریت کیفیت در جهان - مستقیماً در کدِ تایید NCR پی‌ام‌اس ارجاع داده شده.",
+    "en": "The globally-used quality management system standard - directly cited in PEMS's own NCR approval code."
+  },
+  "payload": {
+    "code": "standard-iso-9001",
+    "category": "standards",
+    "categoryTitle": {
+      "fa": "مرجع استانداردها",
+      "en": "Standards Reference"
+    },
+    "categoryIcon": "bi-award",
+    "categoryOrder": 7,
+    "type": "StandardReference",
+    "order": 4,
+    "title": {
+      "fa": "ISO 9001 — سیستم‌های مدیریت کیفیت — الزامات",
+      "en": "ISO 9001 — Quality Management Systems — Requirements"
+    },
+    "summary": {
+      "fa": "پرکاربردترین استاندارد مدیریت کیفیت در جهان - مستقیماً در کدِ تایید NCR پی‌ام‌اس ارجاع داده شده.",
+      "en": "The globally-used quality management system standard - directly cited in PEMS's own NCR approval code."
+    },
+    "body": {
+      "fa": "<p><strong>چیست:</strong> ISO 9001 («سیستم‌های مدیریت کیفیت — الزامات») پرکاربردترین استاندارد مدیریت کیفیت در جهان است. بند ۸.۷ کنترل خروجی‌های نامنطبق را پوشش می‌دهد.</p><p><strong>چرا اهمیت دارد:</strong> رایج‌ترین نقطه‌ی مرجعِ مدیریت کیفیتِ بیرونی در سازمان‌های مهندسی/تولیدی است.</p><p><strong>ارتباط با PEMS:</strong> به‌طور منحصربه‌فرد در میان استانداردهای این مجموعه‌ی اولیه، خودِ کد منبع PEMS این استاندارد را با شماره‌ی بند صریحاً ارجاع می‌دهد - کامنت کدِ دروازه‌ی تایید مستقل NCR بحرانی می‌گوید «طبق ISO 9001 بند ۸.۷» وجود دارد.</p><p><strong>پوشش فعلی PEMS:</strong> گردش‌کار Disposition/تایید بحرانیِ NCR و مکانیزم نقطه‌ی توقف ITP رویه‌هایی هم‌راستا با نیت بند ۸.۷ پیاده‌سازی می‌کنند.</p><p><strong>خارج از محدوده‌ی فعلی PEMS:</strong> این یک تاثیر طراحیِ مستندشده روی یک گردش‌کار است، نه یک سیستم مدیریت کیفیتِ تاییدشده برای کل سازمان - PEMS ادعای گواهی ISO 9001 ندارد.</p>",
+      "en": "<p><strong>What it is:</strong> ISO 9001 (\"Quality management systems — Requirements\") is the world's most widely used quality management standard, specifying requirements an organization must meet to consistently provide products/services that satisfy customer and regulatory requirements. Clause 8.7 covers control of nonconforming outputs.</p><p><strong>Why it matters:</strong> it is the most common external quality-management reference point across engineering/manufacturing organizations.</p><p><strong>PEMS relevance:</strong> uniquely among the standards in this initial set, PEMS's own source code explicitly cites this standard by clause number - the NCR Critical-severity independent-approval gate's code comment states it exists \"per ISO 9001 §8.7\".</p><p><strong>Current PEMS coverage:</strong> the NCR disposition/Critical-approval workflow and ITP hold-point mechanism implement practices consistent with §8.7's intent.</p><p><strong>Outside current PEMS scope:</strong> this is a documented design influence on one workflow, not a certified quality management system covering the whole organization - PEMS does not claim ISO 9001 certification.</p>"
+    },
+    "keywords": {
+      "fa": "iso 9001,مدیریت کیفیت,ncr,بند ۸.۷",
+      "en": "iso 9001,quality management,ncr,clause 8.7"
+    },
+    "related": [
+      "concept-ncr",
+      "discipline-quality"
+    ]
+  }
+}

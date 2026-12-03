@@ -1,0 +1,46 @@
+{
+  "kind": "help-article",
+  "key": "help-concept-ncr",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "NCR (گزارش عدم‌انطباق)",
+    "en": "NCR (Non-Conformance Report)"
+  },
+  "description": {
+    "fa": "رکورد یک محصول/فرآیندی که الزامات را برآورده نمی‌کند - شدت Critical نیازمند تایید مستقل اضافه است.",
+    "en": "A record of a product/process that fails to meet requirements - Critical severity requires an extra independent approval."
+  },
+  "payload": {
+    "code": "concept-ncr",
+    "category": "concepts",
+    "categoryTitle": {
+      "fa": "مفاهیم و واژه‌نامه",
+      "en": "Concepts & Glossary"
+    },
+    "categoryIcon": "bi-book",
+    "categoryOrder": 6,
+    "type": "Concept",
+    "order": 6,
+    "title": {
+      "fa": "NCR (گزارش عدم‌انطباق)",
+      "en": "NCR (Non-Conformance Report)"
+    },
+    "summary": {
+      "fa": "رکورد یک محصول/فرآیندی که الزامات را برآورده نمی‌کند - شدت Critical نیازمند تایید مستقل اضافه است.",
+      "en": "A record of a product/process that fails to meet requirements - Critical severity requires an extra independent approval."
+    },
+    "body": {
+      "fa": "<p><strong>معنای عمومی:</strong> رکوردی رسمی که وقتی یک محصول، ماده، یا فرآیند الزامات مشخص‌شده را برآورده نکند ثبت می‌شود، و تا بسته‌شدن از طریق Disposition (چگونگی رسیدگی) ردیابی می‌شود - مفهومی اصلی تحت ISO 9001 بند ۸.۷ («کنترل خروجی‌های نامنطبق»).</p><p><strong>پیاده‌سازی در PEMS (تاییدشده):</strong> Open → (Disposition ثبت می‌شود) → مستقیماً Dispositioned برای شدت Minor/Major، یا از طریق دروازه‌ی تایید مستقل مدیر QA (فقط برای Critical) → Closed.</p>",
+      "en": "<p><strong>Generic meaning:</strong> a formal record raised when a product, material, or process is found not to meet specified requirements, tracked through disposition (how it will be handled) to closure - a core concept under ISO 9001 §8.7 (\"control of nonconforming outputs\").</p><p><strong>PEMS implementation (verified):</strong> Open → (disposition recorded) → Dispositioned directly for Minor/Major severity, or via a Critical-only independent QA Manager approval gate (Pending Approval) for Critical severity → Closed.</p>"
+    },
+    "keywords": {
+      "fa": "ncr,عدم انطباق,disposition",
+      "en": "ncr,non-conformance,disposition,iso 9001"
+    },
+    "related": [
+      "ncr-critical-approval-workflow",
+      "qc-qa-overview"
+    ]
+  }
+}
