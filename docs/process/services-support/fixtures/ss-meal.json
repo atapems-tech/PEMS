@@ -1,0 +1,54 @@
+{
+  "synthetic": true,
+  "note": "Synthetic sample list for the services and support template pack (SCRUM-987). Customer lists replace it.",
+  "kind": "reference-data",
+  "key": "ss-meal",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Meals",
+    "fa": "وعده‌ها"
+  },
+  "description": {
+    "en": "Meals",
+    "fa": "وعده‌ها"
+  },
+  "payload": {
+    "list": "ss-meal",
+    "owner": "application",
+    "rows": [
+      {
+        "key": "BREAKFAST",
+        "values": {
+          "name": "Breakfast",
+          "nameFa": "صبحانه",
+          "displayOrder": 10
+        }
+      },
+      {
+        "key": "LUNCH",
+        "values": {
+          "name": "Lunch",
+          "nameFa": "ناهار",
+          "displayOrder": 20
+        }
+      },
+      {
+        "key": "DINNER",
+        "values": {
+          "name": "Dinner",
+          "nameFa": "شام",
+          "displayOrder": 30
+        }
+      },
+      {
+        "key": "NIGHT",
+        "values": {
+          "name": "Night meal",
+          "nameFa": "وعده‌ی شب",
+          "displayOrder": 40
+        }
+      }
+    ]
+  }
+}

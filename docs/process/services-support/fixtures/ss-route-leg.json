@@ -1,0 +1,54 @@
+{
+  "synthetic": true,
+  "note": "Synthetic sample list for the services and support template pack (SCRUM-987). Customer lists replace it.",
+  "kind": "reference-data",
+  "key": "ss-route-leg",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Route legs",
+    "fa": "مسیرهای رفت و برگشت"
+  },
+  "description": {
+    "en": "Route legs",
+    "fa": "مسیرهای رفت و برگشت"
+  },
+  "payload": {
+    "list": "ss-route-leg",
+    "owner": "application",
+    "rows": [
+      {
+        "key": "OUT1",
+        "values": {
+          "name": "Outbound 1",
+          "nameFa": "رفت ۱",
+          "displayOrder": 10
+        }
+      },
+      {
+        "key": "RET1",
+        "values": {
+          "name": "Return 1",
+          "nameFa": "برگشت ۱",
+          "displayOrder": 20
+        }
+      },
+      {
+        "key": "OUT2",
+        "values": {
+          "name": "Outbound 2",
+          "nameFa": "رفت ۲",
+          "displayOrder": 30
+        }
+      },
+      {
+        "key": "RET2",
+        "values": {
+          "name": "Return 2",
+          "nameFa": "برگشت ۲",
+          "displayOrder": 40
+        }
+      }
+    ]
+  }
+}
