@@ -196,7 +196,8 @@
                 },
                 "hrefTemplate": "/p/contract-details?id={{contractId}}"
               }
-            ]
+            ],
+            "type": "minimal"
           },
           "bindings": {
             "record": {
@@ -211,7 +212,9 @@
               "en": "Overview",
               "fa": "نمای کلی"
             },
-            "icon": "bi-card-text"
+            "icon": "bi-card-text",
+            "type": "minimal",
+            "showCount": true
           }
         },
         {
@@ -299,7 +302,8 @@
               "en": "Files",
               "fa": "فایل‌ها"
             },
-            "icon": "bi-paperclip"
+            "icon": "bi-paperclip",
+            "showCount": true
           }
         },
         {
@@ -516,7 +520,8 @@
               "en": "Revisions",
               "fa": "ویرایش‌ها"
             },
-            "icon": "bi-clock-history"
+            "icon": "bi-clock-history",
+            "showCount": true
           }
         },
         {
@@ -667,7 +672,8 @@
               "en": "Transmittals",
               "fa": "ترنسمیتال‌ها"
             },
-            "icon": "bi-truck"
+            "icon": "bi-truck",
+            "showCount": true
           }
         },
         {
@@ -762,7 +768,8 @@
               "en": "Comments",
               "fa": "کامنت‌ها"
             },
-            "icon": "bi-chat-square-text"
+            "icon": "bi-chat-square-text",
+            "showCount": true
           }
         },
         {
@@ -948,7 +955,8 @@
               "en": "Workflow",
               "fa": "گردش کار"
             },
-            "icon": "bi-diagram-3"
+            "icon": "bi-diagram-3",
+            "showCount": true
           }
         },
         {
@@ -1152,7 +1160,8 @@
               "fa": "بازبینی IDC"
             },
             "icon": "bi-people",
-            "hideWhenEmpty": true
+            "hideWhenEmpty": true,
+            "showCount": true
           }
         },
         {
@@ -1238,7 +1247,8 @@
               "en": "Correspondence & Transmittals",
               "fa": "مکاتبات و ترنسمیتال‌ها"
             },
-            "icon": "bi-envelope"
+            "icon": "bi-envelope",
+            "showCount": true
           }
         },
         {
@@ -1670,7 +1680,8 @@
                   }
                 }
               ]
-            }
+            },
+            "type": "minimal"
           },
           "bindings": {
             "record": {

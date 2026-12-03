@@ -181,7 +181,8 @@
                 },
                 "wide": true
               }
-            ]
+            ],
+            "type": "minimal"
           },
           "bindings": {
             "record": {
@@ -358,7 +359,8 @@
             "label": {
               "en": "Subtasks",
               "fa": "زیروظیفه‌ها"
-            }
+            },
+            "type": "minimal"
           }
         },
         {

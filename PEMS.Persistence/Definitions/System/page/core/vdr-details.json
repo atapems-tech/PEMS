@@ -58,7 +58,8 @@
                   }
                 }
               ]
-            }
+            },
+            "type": "minimal"
           },
           "bindings": {
             "record": {
@@ -176,7 +177,8 @@
                 },
                 "wide": true
               }
-            ]
+            ],
+            "type": "minimal"
           },
           "bindings": {
             "record": {
@@ -192,7 +194,8 @@
               "fa": "نمای کلی"
             },
             "icon": "bi-info-circle",
-            "showCount": false
+            "showCount": false,
+            "type": "minimal"
           }
         },
         {
@@ -478,7 +481,8 @@
               "en": "Submissions",
               "fa": "ارسال‌ها"
             },
-            "icon": "bi-clock-history"
+            "icon": "bi-clock-history",
+            "showCount": true
           }
         },
         {
@@ -687,7 +691,8 @@
               "en": "Files",
               "fa": "فایل‌ها"
             },
-            "icon": "bi-paperclip"
+            "icon": "bi-paperclip",
+            "showCount": true
           }
         },
         {
@@ -1117,7 +1122,8 @@
               "en": "Correspondence",
               "fa": "مکاتبات"
             },
-            "icon": "bi-envelope-paper"
+            "icon": "bi-envelope-paper",
+            "showCount": true
           }
         },
         {

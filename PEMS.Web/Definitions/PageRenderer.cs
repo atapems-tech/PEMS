@@ -77,6 +77,8 @@ public sealed class PageRenderer(IPemsComponentRenderer renderer, ComponentManif
     /// Renders all instances of a region. Instances without a <c>tab</c> property render directly;
     /// instances with <c>"tab": { "key": "...", "label": { "en": "...", "fa": "..." } }</c> are grouped
     /// by key into a standard <c>[data-pems-tabs]</c> tablist/tabpanel container (SCRUM-857).
+    /// Typed Baseline (SCRUM-938): the group has the baseline tab look; <c>"tab": { "type": "minimal" }</c> on any tab of the group gives the whole group that look
+    /// (the first valid type wins), and a tab shows the live row count badge only with <c>"showCount": true</c> (F-03, opt-in; the baseline tabs had no counters).
     /// </summary>
     private async Task WriteRegionInstancesAsync(string regionName, JsonArray instances, ExpressionContext ctx, CultureInfo culture, StringBuilder html, List<string> problems, string appKey, PipelineRequest request, CancellationToken ct)
     {
@@ -84,7 +86,8 @@ public sealed class PageRenderer(IPemsComponentRenderer renderer, ComponentManif
         var tabLabels = new Dictionary<string, string>(StringComparer.Ordinal);
         var tabIcons = new Dictionary<string, string?>(StringComparer.Ordinal);
         var tabHideEmpty = new Dictionary<string, bool>(StringComparer.Ordinal);
-        var tabHideCount = new Dictionary<string, bool>(StringComparer.Ordinal);
+        var tabShowCount = new Dictionary<string, bool>(StringComparer.Ordinal);
+        string? groupType = null;
         var tabItems = new Dictionary<string, List<JsonObject>>(StringComparer.Ordinal);
         string? openTab = null;   // SCRUM-889: the tab with "default": true opens first; none = the first tab
 
@@ -101,9 +104,10 @@ public sealed class PageRenderer(IPemsComponentRenderer renderer, ComponentManif
                     tabLabels[key] = ResolveTabLabel(tabObj["label"], key, culture);
                     tabIcons[key] = tabObj["icon"] is JsonValue iv && iv.GetValueKind() == JsonValueKind.String ? (string?)iv : null;
                     tabHideEmpty[key] = tabObj["hideWhenEmpty"] is JsonValue hv && hv.GetValueKind() == JsonValueKind.True;
-                    tabHideCount[key] = tabObj["showCount"] is JsonValue scv && scv.GetValueKind() == JsonValueKind.False;
+                    tabShowCount[key] = tabObj["showCount"] is JsonValue scv && scv.GetValueKind() == JsonValueKind.True;
                     if (openTab is null && tabObj["default"] is JsonValue dv && dv.GetValueKind() == JsonValueKind.True) openTab = key;
                 }
+                if (groupType is null && ComponentLook.Of(tabObj, ComponentLook.Type) is { } tabType && ComponentLook.IsValid(tabType)) groupType = tabType;
                 list.Add(instance);
             }
             else
@@ -116,7 +120,9 @@ public sealed class PageRenderer(IPemsComponentRenderer renderer, ComponentManif
         openTab ??= tabOrder[0];
 
         var groupId = WebUtility.HtmlEncode("region-tabs-" + regionName);
-        html.Append("<div class=\"pems-tabs mt-3\" id=\"").Append(groupId).Append("\" data-pems-tabs>");
+        html.Append("<div class=\"pems-tabs mt-3\" id=\"").Append(groupId).Append("\" data-pems-tabs");
+        if (groupType is not null) html.Append(' ').Append(ComponentLook.AttributeOf(ComponentLook.Type)).Append("=\"").Append(groupType).Append('"');
+        html.Append('>');
         html.Append("<div class=\"pems-tabs__list\" role=\"tablist\">");
         for (var i = 0; i < tabOrder.Count; i++)
         {
@@ -129,7 +135,7 @@ public sealed class PageRenderer(IPemsComponentRenderer renderer, ComponentManif
                 .Append("\" aria-selected=\"").Append(active ? "true" : "false")
                 .Append("\" tabindex=\"").Append(active ? "0" : "-1").Append('"');
             if (tabHideEmpty.GetValueOrDefault(key)) html.Append(" data-hide-empty=\"1\"");
-            if (tabHideCount.GetValueOrDefault(key)) html.Append(" data-hide-count=\"1\"");
+            if (tabShowCount.GetValueOrDefault(key)) html.Append(" data-show-count=\"1\"");
             html.Append('>');
             if (!string.IsNullOrWhiteSpace(tabIcons.GetValueOrDefault(key)))
                 html.Append("<i class=\"bi ").Append(WebUtility.HtmlEncode(tabIcons[key]!)).Append(" me-1\" aria-hidden=\"true\"></i>");
