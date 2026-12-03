@@ -11,3 +11,4 @@ component
 menu
 reference-data
 record-type
+permission-set
