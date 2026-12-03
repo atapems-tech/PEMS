@@ -1,0 +1,17 @@
+{
+  "kind": "module",
+  "key": "services",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "خدمات و پشتیبانی",
+    "en": "Services and support"
+  },
+  "description": {
+    "fa": "روشن یا خاموش بودن ماژول خدمات و پشتیبانی در این نصب. با enabled برابر false همه‌ی تعریف‌هایی که کلیدشان با «services-» شروع می‌شود پنهان می‌شوند و چیزی حذف نمی‌شود.",
+    "en": "Whether the Services and support module is switched on in this installation. With enabled false every definition whose key starts with \"services-\" is hidden; nothing is deleted."
+  },
+  "payload": {
+    "enabled": true
+  }
+}

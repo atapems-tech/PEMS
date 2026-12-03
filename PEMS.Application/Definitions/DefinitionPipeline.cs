@@ -39,6 +39,7 @@ public sealed class DefinitionOwnership
         // without an owner the runtime store gave nothing for them (no record type, workflow, permission set, reference data or help article reached the engines)
         ["record-type"] = DefinitionOwner.Database, ["reference-data"] = DefinitionOwner.Database, ["permission-set"] = DefinitionOwner.Database,
         ["workflow"] = DefinitionOwner.Database, ["help-article"] = DefinitionOwner.Database, ["theme"] = DefinitionOwner.Database,
+        ["module"] = DefinitionOwner.Database,   // SCRUM-1030: the switch of a module is data
         ["entity"] = DefinitionOwner.Generated, ["workflow-ref"] = DefinitionOwner.Native
     };
 

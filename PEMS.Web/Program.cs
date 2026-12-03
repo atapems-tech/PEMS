@@ -119,8 +119,8 @@ builder.Services.AddSingleton(builder.Configuration.GetSection("Definitions:File
 builder.Services.AddSingleton<PEMS.Persistence.Definitions.FileDefinitionStore>();
 builder.Services.AddSingleton<PEMS.Application.Definitions.IDefinitionFiles>(sp => sp.GetRequiredService<PEMS.Persistence.Definitions.FileDefinitionStore>());
 builder.Services.AddSingleton(new PEMS.Application.Definitions.DefinitionOwnership(builder.Configuration.GetSection("Definitions:Ownership").Get<Dictionary<string, string>>()));
-// SCRUM-1023: modules switched off in this installation (Definitions__Modules__Disabled in env/*.env); their definitions are hidden from the runtime
-builder.Services.AddSingleton(new PEMS.Application.Definitions.ModuleSwitch(builder.Configuration[PEMS.Application.Definitions.ModuleSwitch.Setting]));
+// SCRUM-1023, SCRUM-1030: modules switched off in this installation, read from the module definitions (module/core/{module}.json, enabled); their definitions are hidden from the runtime
+builder.Services.AddSingleton(new PEMS.Application.Definitions.ModuleSwitch());
 // one owner per kind: the routed store serves each kind from its owner (files, database) and nothing for the others
 builder.Services.AddScoped<PEMS.Application.Definitions.IDefinitionStore>(sp => new PEMS.Application.Definitions.ModuleSwitchDefinitionStore(
     new PEMS.Application.Definitions.RoutedDefinitionStore(

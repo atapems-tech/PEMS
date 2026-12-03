@@ -1,0 +1,17 @@
+{
+  "kind": "module",
+  "key": "km",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "مدیریت دانش",
+    "en": "Knowledge management"
+  },
+  "description": {
+    "fa": "روشن یا خاموش بودن ماژول مدیریت دانش در این نصب. با enabled برابر false همه‌ی تعریف‌هایی که کلیدشان با «km-» شروع می‌شود پنهان می‌شوند و چیزی حذف نمی‌شود.",
+    "en": "Whether the Knowledge management module is switched on in this installation. With enabled false every definition whose key starts with \"km-\" is hidden; nothing is deleted."
+  },
+  "payload": {
+    "enabled": true
+  }
+}

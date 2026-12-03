@@ -1,39 +1,75 @@
+using System.Text.Json.Nodes;
+
 namespace PEMS.Application.Definitions;
 
 /// <summary>
-/// SCRUM-1023: the modules that are switched off in this installation (setting Definitions:Modules:Disabled in env/*.env, a list of module keys
-/// separated by commas or semicolons). A module is a set of definitions whose keys start with the module key (ADR-0017), so a switched-off module
-/// is hidden by its key alone: nothing is deleted, and removing the key switches the module on again at the next start.
+/// SCRUM-1023, SCRUM-1030: the modules that are switched off in this installation. A module is a set of definitions whose keys start with the module key (ADR-0017), and its
+/// switch is data of the module: the definition of kind <c>module</c> with the module key (<c>module/core/supply.json</c>, payload <c>{ "enabled": false }</c>), shipped by the
+/// system seeder into the definition tables and changed by an administrator like any definition (a customized one is kept on upgrade). A switched-off module is hidden by its
+/// key alone: nothing is deleted, and publishing <c>enabled: true</c> switches it on again. The list is read from the store at start (after the system seeder, <see cref="Changed"/>)
+/// and then again at most every <see cref="Fresh"/>, so a published change shows without a restart. No setting in env.
 /// </summary>
 public sealed class ModuleSwitch
 {
-    public const string Setting = "Definitions:Modules:Disabled";
+    /// <summary>The definition kind that carries the switch of a module.</summary>
+    public const string Kind = "module";
+
+    /// <summary>How long a read list of switched-off modules is used before it is read again.</summary>
+    public static readonly TimeSpan Fresh = TimeSpan.FromSeconds(30);
 
     /// <summary>The link prefixes of the definition routes (page, form, action, data source).</summary>
     private static readonly string[] RoutePrefixes = ["/p/", "/f/", "/a/", "/d/"];
 
-    private readonly string[] _disabled;
+    private readonly bool _fixed;
+    private readonly SemaphoreSlim _gate = new(1, 1);
+    private volatile string[] _disabled = [];
+    private long _readAtTicks;   // UTC ticks of the last read; 0 = read at the next use
 
+    /// <summary>The switch of the installation: read from the module definitions.</summary>
+    public ModuleSwitch() { }
+
+    /// <summary>A fixed list of switched-off module keys (commas, semicolons or spaces between them), never read from the store: for tests and tools.</summary>
     public ModuleSwitch(string? disabled)
     {
-        _disabled = (disabled ?? "")
-            .Split(new[] { ',', ';', ' ' }, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-            .Select(m => m.ToLowerInvariant())
-            .Distinct()
-            .ToArray();
+        _fixed = true;
+        _disabled = Normalize((disabled ?? "").Split(new[] { ',', ';', ' ' }, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries));
     }
+
+    private static string[] Normalize(IEnumerable<string> keys) => keys.Where(k => !string.IsNullOrWhiteSpace(k)).Select(m => m.Trim().ToLowerInvariant()).Distinct().ToArray();
 
     /// <summary>The switched-off module keys, in lower case.</summary>
     public IReadOnlyList<string> Disabled => _disabled;
 
     public bool Any => _disabled.Length > 0;
 
+    /// <summary>The keys of the module definitions that say <c>"enabled": false</c>; a definition without a readable <c>enabled</c> leaves its module on.</summary>
+    public static IReadOnlyList<string> DisabledOf(IEnumerable<PublishedDefinition> modules)
+        => Normalize(modules.Where(d => JsonNode.Parse(d.PayloadJson) is JsonObject o && o["enabled"] is JsonValue v && v.TryGetValue<bool>(out var on) && !on).Select(d => d.Key));
+
+    /// <summary>Reads the module definitions again from <paramref name="store"/> when the list is older than <see cref="Fresh"/> (or after <see cref="Changed"/>). A fixed list is never read.</summary>
+    public async Task RefreshAsync(IDefinitionStore store, CancellationToken ct = default)
+    {
+        if (_fixed || DateTime.UtcNow.Ticks - Interlocked.Read(ref _readAtTicks) < Fresh.Ticks) return;
+        await _gate.WaitAsync(ct);
+        try
+        {
+            if (DateTime.UtcNow.Ticks - Interlocked.Read(ref _readAtTicks) < Fresh.Ticks) return;
+            _disabled = Normalize(DisabledOf(await store.ListPublishedAsync(Kind, "core", ct)));
+            Interlocked.Exchange(ref _readAtTicks, DateTime.UtcNow.Ticks);
+        }
+        finally { _gate.Release(); }
+    }
+
+    /// <summary>The module definitions changed (the system seeder shipped them, an administrator published one): the next use reads them again.</summary>
+    public void Changed() => Interlocked.Exchange(ref _readAtTicks, 0);
+
     /// <summary>True when the key is a switched-off module key or starts with one followed by a hyphen ("supply" hides "supply-menu", not "supplyx").</summary>
     public bool IsDisabled(string? key)
     {
-        if (_disabled.Length == 0 || string.IsNullOrWhiteSpace(key)) return false;
+        var disabled = _disabled;
+        if (disabled.Length == 0 || string.IsNullOrWhiteSpace(key)) return false;
         var k = key.Trim().ToLowerInvariant();
-        foreach (var m in _disabled)
+        foreach (var m in disabled)
             if (k == m || k.StartsWith(m + "-", StringComparison.Ordinal)) return true;
         return false;
     }
@@ -59,16 +95,20 @@ public sealed class ModuleSwitch
 /// <summary>
 /// SCRUM-1023: the runtime read side without the switched-off modules. A definition of such a module is "not found" (pages, forms, actions and data
 /// sources answer 404) and is left out of every list, so the menu, help-article, reference-data, permission-set, workflow and record-type appliers
-/// do not ship it.
+/// do not ship it. SCRUM-1030: the switch is read from the module definitions of <paramref name="inner"/> first; a module definition itself is never hidden.
 /// </summary>
 public sealed class ModuleSwitchDefinitionStore(IDefinitionStore inner, ModuleSwitch modules) : IDefinitionStore
 {
-    public Task<PublishedDefinition?> GetPublishedAsync(string kind, string key, string appKey = "core", CancellationToken ct = default)
-        => modules.IsDisabled(key) ? Task.FromResult<PublishedDefinition?>(null) : inner.GetPublishedAsync(kind, key, appKey, ct);
+    public async Task<PublishedDefinition?> GetPublishedAsync(string kind, string key, string appKey = "core", CancellationToken ct = default)
+    {
+        await modules.RefreshAsync(inner, ct);
+        return kind != ModuleSwitch.Kind && modules.IsDisabled(key) ? null : await inner.GetPublishedAsync(kind, key, appKey, ct);
+    }
 
     public async Task<IReadOnlyList<PublishedDefinition>> ListPublishedAsync(string kind, string appKey = "core", CancellationToken ct = default)
     {
+        await modules.RefreshAsync(inner, ct);
         var all = await inner.ListPublishedAsync(kind, appKey, ct);
-        return modules.Any ? all.Where(d => !modules.IsDisabled(d.Key)).ToList() : all;
+        return modules.Any && kind != ModuleSwitch.Kind ? all.Where(d => !modules.IsDisabled(d.Key)).ToList() : all;
     }
 }
