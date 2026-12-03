@@ -30,3 +30,18 @@ Method: each baseline view is summarised (texts, actions, fields) and compared w
 | TM-03 | Organization chart: tree, toolbar (expand, collapse, zoom, fit), filters, staffing summary, legend | registered `org-chart` component | none needed | Equivalent |
 | NT-01 | Notifications: list, mark all read, dismiss, dismiss all | the same, plus a read filter and mark one read | none needed | Equivalent |
 | HP-01 | Help: search, categories, articles, related, ask AI | the same pages | none needed | Equivalent |
+
+## Typed Baseline re-audit (2026-12-03, batch R3)
+
+Source: `docs/audit-snapshots/SCRUM-900/screen-drift-audit.md` (31 views, 170 candidate texts, 68 candidate properties), each candidate checked against the baseline view in `wt-old` (`1cb3670a`). The audit sites could not be signed in to in this session, so the browser lines stay open in the QA checklist. Pager and empty texts are the shared grid's (SCRUM-937, R1).
+
+| ID | Baseline item | Current before | Translation | Verdict |
+|---|---|---|---|---|
+| TB-01 | RCM / FMEA class: tabs Functional requirements, FMEA, RCM, each with its own "New" actions | all tables in one column, all links in one block | `tab` on every part; the links split into one block per tab; new grid source `rcm-fmea-functional-requirements` lists the requirements of the class | Restored |
+| TB-02 | Organization diagnostics: one page with master data readiness counts, structure issues, requests waiting, employee / position consistency, legacy position link | five separate list pages; the diagnostics address showed the issues only | `organization-issues` composes them again: readiness as `kpi-tile`s over `organization-readiness-rows`, the issues list, three `def:related-table`s, the intro text and the links; the separate pages stay for their links | Restored |
+| TB-03 | Organization structure: links to Organization Chart, Diagnostics, Import, Discipline Master Data; the Team Supervisor note | list only | content-blocks links and text above the list | Restored |
+| TB-04 | Organization structure: Positions / Tree tabs (tree with expand and collapse) | positions grid only | needs a tree of rows on pages (parent field); asked of R1 | Open (R1) |
+| TB-05 | Organization chart (Admin): position chart with expand, collapse, zoom, fit, vacant and secondary marks, issue marks | a flat grid of chart rows | the registered `org-chart` is team-shaped (team tree, team details); needs inputs for the node source and its links; asked of R1 | Open (R1) |
+| TB-06 | Help create / edit: English and Persian tabs | one form with both languages | needs a tab presentation of form sections; asked of R1 | Open (R1) |
+| TB-07 | Strategy and organization import: preview with rows read, accepted, rejected, the row messages, then Commit valid rows | validate and write in one step with a message | needs an import preview (kept result rows, then commit) in the import operations; proposed as its own Task | Open |
+| TB-08 | Strategy details: assign tag, bulk assign, submit, review, override request and decision, unassign | the same as row actions and forms | none needed (the dialogs follow owner decision G-12 once R1 ships it) | Equivalent |

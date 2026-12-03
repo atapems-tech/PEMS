@@ -116,7 +116,16 @@
                   "en": "Back to the coverage matrix",
                   "fa": "بازگشت به ماتریس پوشش"
                 }
-              },
+              }
+            ]
+          }
+        },
+        {
+          "id": "functional-actions",
+          "component": "content-blocks",
+          "options": {
+            "id": "rcm-functional-actions",
+            "blocks": [
               {
                 "type": "link",
                 "href": "/f/rcm-functional-requirement-create?equipmentClassId={{params.id|url}}",
@@ -132,40 +141,49 @@
                   "en": "New functional failure",
                   "fa": "خرابی کارکردی جدید"
                 }
-              },
-              {
-                "type": "link",
-                "href": "/f/rcm-fmea-create-draft?equipmentClassId={{params.id|url}}",
-                "text": {
-                  "en": "New FMEA draft",
-                  "fa": "پیش‌نویس FMEA جدید"
-                }
-              },
-              {
-                "type": "link",
-                "href": "/f/rcm-fmea-add-item?equipmentClassId={{params.id|url}}",
-                "text": {
-                  "en": "Add an FMEA item",
-                  "fa": "افزودن مورد FMEA"
-                }
-              },
-              {
-                "type": "link",
-                "href": "/f/rcm-create-draft?equipmentClassId={{params.id|url}}",
-                "text": {
-                  "en": "New RCM draft (from an approved FMEA)",
-                  "fa": "پیش‌نویس RCM جدید (از FMEA تاییدشده)"
-                }
-              },
-              {
-                "type": "link",
-                "href": "/f/rcm-add-decision?equipmentClassId={{params.id|url}}",
-                "text": {
-                  "en": "Add an RCM decision",
-                  "fa": "افزودن تصمیم RCM"
-                }
               }
             ]
+          },
+          "tab": {
+            "key": "functional",
+            "label": {
+              "en": "Functional requirements",
+              "fa": "الزامات کارکردی"
+            },
+            "icon": "bi-bullseye",
+            "showCount": false
+          }
+        },
+        {
+          "id": "fr",
+          "component": "def:related-table",
+          "options": {
+            "id": "fr",
+            "title": {
+              "en": "Functional requirements",
+              "fa": "الزامات کارکردی"
+            },
+            "url": "/d/rcm-fmea-functional-requirements?f.id={{params.id|url}}",
+            "idField": "value",
+            "columns": [
+              {
+                "key": "label",
+                "header": {
+                  "en": "Functional requirement",
+                  "fa": "الزام کارکردی"
+                },
+                "width": 420
+              }
+            ]
+          },
+          "tab": {
+            "key": "functional",
+            "label": {
+              "en": "Functional requirements",
+              "fa": "الزامات کارکردی"
+            },
+            "icon": "bi-bullseye",
+            "showCount": false
           }
         },
         {
@@ -213,6 +231,49 @@
                 "width": 320
               }
             ]
+          },
+          "tab": {
+            "key": "functional",
+            "label": {
+              "en": "Functional requirements",
+              "fa": "الزامات کارکردی"
+            },
+            "icon": "bi-bullseye",
+            "showCount": false
+          }
+        },
+        {
+          "id": "fmea-actions",
+          "component": "content-blocks",
+          "options": {
+            "id": "rcm-fmea-actions",
+            "blocks": [
+              {
+                "type": "link",
+                "href": "/f/rcm-fmea-create-draft?equipmentClassId={{params.id|url}}",
+                "text": {
+                  "en": "New FMEA draft",
+                  "fa": "پیش‌نویس FMEA جدید"
+                }
+              },
+              {
+                "type": "link",
+                "href": "/f/rcm-fmea-add-item?equipmentClassId={{params.id|url}}",
+                "text": {
+                  "en": "Add an FMEA item",
+                  "fa": "افزودن مورد FMEA"
+                }
+              }
+            ]
+          },
+          "tab": {
+            "key": "fmea",
+            "label": {
+              "en": "FMEA",
+              "fa": "FMEA"
+            },
+            "icon": "bi-list-check",
+            "showCount": false
           }
         },
         {
@@ -321,6 +382,15 @@
                 ]
               }
             ]
+          },
+          "tab": {
+            "key": "fmea",
+            "label": {
+              "en": "FMEA",
+              "fa": "FMEA"
+            },
+            "icon": "bi-list-check",
+            "showCount": false
           }
         },
         {
@@ -420,6 +490,49 @@
                 "width": 150
               }
             ]
+          },
+          "tab": {
+            "key": "fmea",
+            "label": {
+              "en": "FMEA",
+              "fa": "FMEA"
+            },
+            "icon": "bi-list-check",
+            "showCount": false
+          }
+        },
+        {
+          "id": "rcm-actions",
+          "component": "content-blocks",
+          "options": {
+            "id": "rcm-rcm-actions",
+            "blocks": [
+              {
+                "type": "link",
+                "href": "/f/rcm-create-draft?equipmentClassId={{params.id|url}}",
+                "text": {
+                  "en": "New RCM draft (from an approved FMEA)",
+                  "fa": "پیش‌نویس RCM جدید (از FMEA تاییدشده)"
+                }
+              },
+              {
+                "type": "link",
+                "href": "/f/rcm-add-decision?equipmentClassId={{params.id|url}}",
+                "text": {
+                  "en": "Add an RCM decision",
+                  "fa": "افزودن تصمیم RCM"
+                }
+              }
+            ]
+          },
+          "tab": {
+            "key": "rcm",
+            "label": {
+              "en": "RCM",
+              "fa": "RCM"
+            },
+            "icon": "bi-diagram-3",
+            "showCount": false
           }
         },
         {
@@ -529,6 +642,15 @@
                 ]
               }
             ]
+          },
+          "tab": {
+            "key": "rcm",
+            "label": {
+              "en": "RCM",
+              "fa": "RCM"
+            },
+            "icon": "bi-diagram-3",
+            "showCount": false
           }
         },
         {
@@ -634,6 +756,15 @@
                 ]
               }
             ]
+          },
+          "tab": {
+            "key": "rcm",
+            "label": {
+              "en": "RCM",
+              "fa": "RCM"
+            },
+            "icon": "bi-diagram-3",
+            "showCount": false
           }
         }
       ]
