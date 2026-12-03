@@ -47,7 +47,5 @@ public sealed class WorkImportOperations(IConditionReadingImportService readings
         return (true, null);
     }
 
-    public async Task<(bool Success, string? Error)> HistoryToggleRowAsync(int rowId, bool include) { await history.SetRowIncludeAsync(rowId, include); return (true, null); }
     public async Task<(bool Success, string? Error)> HistoryCommitAsync(int batchId) { await history.CommitBatchAsync(batchId); return (true, null); }
-    public async Task<(bool Success, string? Error)> HistoryDiscardAsync(int batchId) { await history.DiscardBatchAsync(batchId); return (true, null); }
 }

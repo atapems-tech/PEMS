@@ -7,7 +7,8 @@ public sealed record MaintenanceHistoryImportRowItem(int RowId, int RowNumber, s
 /// <summary>
 /// The two staged CMMS workbook imports (SCRUM-675 condition readings, SCRUM-722 maintenance history) as operations, the same shape as the MRS import: the recent batches, one batch, its rows (a status filter), the upload (staged into a
 /// batch), the include toggle of a row, the commit (the highest-risk step: it inserts real records) and the discard. Permissions: ConditionReadingImport and MaintenanceHistoryImport View, Create, Approve and Delete like before.
-/// Since SCRUM-1084 the condition reading row toggle and discard run on entity.update and entity.delete (ConditionReadingImportRow, ConditionReadingImportBatch).
+/// Since SCRUM-1084 the condition reading row toggle and discard run on entity.update and entity.delete (ConditionReadingImportRow, ConditionReadingImportBatch),
+/// and since SCRUM-1085 the maintenance history ones too (MaintenanceHistoryImportRow, MaintenanceHistoryImportBatch).
 /// </summary>
 public interface IWorkImportOperations
 {
@@ -40,12 +41,6 @@ public interface IWorkImportOperations
     [PEMS.Application.Common.PemsOperation("MaintenanceHistoryImport", "Upload", "MaintenanceHistoryImport.Create")]
     Task<(bool Success, string? Error)> HistoryUploadAsync(int? employeeId, byte[] file, string? fileName = null);
 
-    [PEMS.Application.Common.PemsOperation("MaintenanceHistoryImport", "ToggleRow", "MaintenanceHistoryImport.Create")]
-    Task<(bool Success, string? Error)> HistoryToggleRowAsync(int rowId, bool include);
-
     [PEMS.Application.Common.PemsOperation("MaintenanceHistoryImport", "Commit", "MaintenanceHistoryImport.Approve")]
     Task<(bool Success, string? Error)> HistoryCommitAsync(int batchId);
-
-    [PEMS.Application.Common.PemsOperation("MaintenanceHistoryImport", "Discard", "MaintenanceHistoryImport.Delete")]
-    Task<(bool Success, string? Error)> HistoryDiscardAsync(int batchId);
 }
