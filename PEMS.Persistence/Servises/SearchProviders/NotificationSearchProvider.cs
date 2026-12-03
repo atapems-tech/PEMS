@@ -12,11 +12,13 @@ namespace PEMS.Persistence.Services.SearchProviders;
 /// </summary>
 public class NotificationSearchProvider : ISearchableEntityProvider
 {
+    private static string T(string fa, string en) => System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "fa" ? fa : en;
+
     private readonly PEMSDbContext _context;
     private readonly ICurrentUserContext _currentUser;
 
     public string EntityType => "Notification";
-    public string DisplayName => "اعلان‌ها";
+    public string DisplayName => T("اعلان‌ها", "Notification messages");
     // SCRUM-64 security contract: the rule of the page the results open.
     public SearchAccessRule Access => SearchAccessRule.AnyUser(rowScope: "own notifications only");
 

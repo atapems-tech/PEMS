@@ -17,6 +17,8 @@ namespace PEMS.Persistence.Services;
 /// </summary>
 public class WebAuthnService : IWebAuthnService
 {
+    private static string T(string fa, string en) => System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "fa" ? fa : en;
+
     private readonly IFido2 _fido2;
     private readonly PEMSDbContext _context;
 
@@ -60,7 +62,7 @@ public class WebAuthnService : IWebAuthnService
         try
         {
             var attestationResponse = JsonSerializer.Deserialize<AuthenticatorAttestationRawResponse>(attestationResponseJson);
-            if (attestationResponse == null) return (false, "پاسخ نامعتبر است.", null);
+            if (attestationResponse == null) return (false, T("پاسخ نامعتبر است.", "The response is invalid."), null);
 
             var originalOptions = CredentialCreateOptions.FromJson(optionsJson);
 
@@ -98,7 +100,7 @@ public class WebAuthnService : IWebAuthnService
         }
         catch (Exception ex)
         {
-            return (false, $"ثبت Passkey ناموفق بود: {ex.Message}", null);
+            return (false, T($"ثبت Passkey ناموفق بود: {ex.Message}", $"Passkey registration failed: {ex.Message}"), null);
         }
     }
 
@@ -129,13 +131,13 @@ public class WebAuthnService : IWebAuthnService
         try
         {
             var assertionResponse = JsonSerializer.Deserialize<AuthenticatorAssertionRawResponse>(assertionResponseJson);
-            if (assertionResponse == null) return (false, "پاسخ نامعتبر است.", null);
+            if (assertionResponse == null) return (false, T("پاسخ نامعتبر است.", "The response is invalid."), null);
 
             var originalOptions = AssertionOptions.FromJson(optionsJson);
 
             var storedCredential = await _context.WebAuthnCredentials
                 .FirstOrDefaultAsync(x => x.UserId == userId && x.IsActive && x.CredentialId == assertionResponse.RawId);
-            if (storedCredential == null) return (false, "Passkey ثبت‌شده‌ای برای این کاربر یافت نشد.", null);
+            if (storedCredential == null) return (false, T("Passkey ثبت‌شده‌ای برای این کاربر یافت نشد.", "No registered passkey was found for this user."), null);
 
             var result = await _fido2.MakeAssertionAsync(new MakeAssertionParams
             {
@@ -159,7 +161,7 @@ public class WebAuthnService : IWebAuthnService
         }
         catch (Exception ex)
         {
-            return (false, $"تایید Passkey ناموفق بود: {ex.Message}", null);
+            return (false, T($"تایید Passkey ناموفق بود: {ex.Message}", $"Passkey verification failed: {ex.Message}"), null);
         }
     }
 

@@ -19,13 +19,15 @@ namespace PEMS.Persistence.Services.SearchProviders;
 /// </summary>
 public class AttachmentSearchProvider : ISearchableEntityProvider
 {
+    private static string T(string fa, string en) => System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "fa" ? fa : en;
+
     private readonly PEMSDbContext _context;
     private readonly IAccessControlService _accessControlService;
     private readonly IPermissionService _permissionService;
     private readonly ICurrentUserContext _currentUser;
 
     public string EntityType => "Attachment";
-    public string DisplayName => "پیوست‌ها";
+    public string DisplayName => T("پیوست‌ها", "File attachments");
     // SCRUM-64 security contract: the rule of the page the results open.
     public SearchAccessRule Access => SearchAccessRule.AnyUser(rowScope: "parent engineering document discipline and parent letter confidentiality");
 

@@ -14,12 +14,14 @@ namespace PEMS.Persistence.Services.SearchProviders;
 /// </summary>
 public class WorkOrderSearchProvider : ISearchableEntityProvider
 {
+    private static string T(string fa, string en) => System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "fa" ? fa : en;
+
     private readonly PEMSDbContext _context;
     private readonly IPermissionService _permissionService;
     private readonly ICurrentUserContext _currentUser;
 
     public string EntityType => "WorkOrder";
-    public string DisplayName => "دستورکارهای تعمیر و نگهداری (CMMS)";
+    public string DisplayName => T("دستورکارهای تعمیر و نگهداری (CMMS)", "Maintenance work orders (CMMS)");
     // SCRUM-64 security contract: the rule of the page the results open.
     public SearchAccessRule Access => SearchAccessRule.Permission("WorkOrder");
 
