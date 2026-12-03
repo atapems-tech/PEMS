@@ -25,6 +25,22 @@
             "blocks": [
               {
                 "type": "link",
+                "href": "/p/maintenance-calendar?span=day",
+                "text": {
+                  "en": "Day",
+                  "fa": "روز"
+                }
+              },
+              {
+                "type": "link",
+                "href": "/p/maintenance-calendar?span=week",
+                "text": {
+                  "en": "Week",
+                  "fa": "هفته"
+                }
+              },
+              {
+                "type": "link",
                 "href": "/p/maintenance-calendar",
                 "text": {
                   "en": "Month",
@@ -207,6 +223,7 @@
             "groups": [],
             "calendar": "gregorian",
             "weekStart": 1,
+            "span": "{{params.span}}",
             "moveUrl": "/a/work-order-move-day",
             "itemUrl": "/p/work-order-details?id={id}",
             "height": 720
