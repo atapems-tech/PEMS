@@ -20,7 +20,7 @@
 
     var PUNCT = ['==', '!=', '<=', '>=', '&&', '||', '(', ')', '[', ']', ',', '.', '?', ':', '+', '-', '*', '/', '%', '!', '<', '>'];
     var ARITY = {
-        isEmpty: [1, 1], len: [1, 1], contains: [2, 2], startsWith: [2, 2], endsWith: [2, 2], lower: [1, 1], upper: [1, 1], trim: [1, 1], normalize: [1, 1],
+        isEmpty: [1, 1], len: [1, 1], contains: [2, 2], startsWith: [2, 2], endsWith: [2, 2], isLetter: [1, 1], lower: [1, 1], upper: [1, 1], trim: [1, 1], normalize: [1, 1],
         number: [1, 1], text: [1, 1], round: [1, 2], abs: [1, 1], min: [1, Infinity], max: [1, Infinity], sum: [1, 1], coalesce: [1, Infinity], 'if': [3, 3],
         today: [0, 0], year: [1, 1], month: [1, 1], day: [1, 1], addDays: [2, 2], diffDays: [2, 2], jalaliYear: [1, 1], jalaliMonth: [1, 1], jalaliDay: [1, 1]
     };
@@ -311,6 +311,7 @@
                     if (Array.isArray(a[0])) return a[0].some(function (e) { return equal(e, a[1]); });
                     return false;
                 case 'startsWith': return typeof a[0] === 'string' && typeof a[1] === 'string' && a[0].lastIndexOf(a[1], 0) === 0;
+                case 'isLetter': return typeof a[0] === 'string' && a[0].length > 0 && /^\p{L}+$/u.test(a[0]);   // SCRUM-1093: every code point is a letter
                 case 'endsWith': return typeof a[0] === 'string' && typeof a[1] === 'string' && (a[1].length === 0 || (a[0].length >= a[1].length && a[0].slice(a[0].length - a[1].length) === a[1]));
                 case 'lower': return a[0] === null ? null : str(a[0], 'lower').toLowerCase();
                 case 'upper': return a[0] === null ? null : str(a[0], 'upper').toUpperCase();

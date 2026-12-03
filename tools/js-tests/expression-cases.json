@@ -207,6 +207,42 @@
    "expect": true
   },
   {
+   "expr": "isLetter('A')",
+   "expect": true
+  },
+  {
+   "expr": "isLetter('abc')",
+   "expect": true
+  },
+  {
+   "expr": "isLetter('\u067e')",
+   "expect": true
+  },
+  {
+   "expr": "isLetter('7')",
+   "expect": false
+  },
+  {
+   "expr": "isLetter('A1')",
+   "expect": false
+  },
+  {
+   "expr": "isLetter('-')",
+   "expect": false
+  },
+  {
+   "expr": "isLetter('')",
+   "expect": false
+  },
+  {
+   "expr": "isLetter(values.nothing)",
+   "expect": false
+  },
+  {
+   "expr": "isLetter(values.amount)",
+   "expect": false
+  },
+  {
    "expr": "isEmpty(values.empty)",
    "expect": true
   },
