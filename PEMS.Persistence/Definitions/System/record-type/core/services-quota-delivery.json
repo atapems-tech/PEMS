@@ -1,0 +1,110 @@
+{
+  "kind": "record-type",
+  "key": "services-quota-delivery",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "تحویل سهمیه‌ی ماهانه",
+    "en": "Monthly quota delivery"
+  },
+  "description": {
+    "fa": "تحویل سهمیه‌ی ماهانه",
+    "en": "Monthly quota delivery"
+  },
+  "payload": {
+    "titleField": "number",
+    "fields": [
+      {
+        "name": "number",
+        "title": {
+          "fa": "شماره",
+          "en": "Number"
+        },
+        "type": "text",
+        "maxLength": 30,
+        "numbering": "QD-{jyyyy}-{seq:4}"
+      },
+      {
+        "name": "period",
+        "title": {
+          "fa": "ماه (yyyy-mm)",
+          "en": "Month (yyyy-mm)"
+        },
+        "type": "text",
+        "maxLength": 7,
+        "required": true
+      },
+      {
+        "name": "deliveryDate",
+        "title": {
+          "fa": "تاریخ تحویل",
+          "en": "Delivery date"
+        },
+        "type": "date",
+        "default": "$now",
+        "required": true
+      },
+      {
+        "name": "location",
+        "title": {
+          "fa": "محل",
+          "en": "Location"
+        },
+        "type": "text",
+        "maxLength": 150,
+        "required": true
+      },
+      {
+        "name": "receiverName",
+        "title": {
+          "fa": "تحویل‌گیرنده",
+          "en": "Receiver"
+        },
+        "type": "text",
+        "maxLength": 100,
+        "required": true
+      },
+      {
+        "name": "receiver",
+        "title": {
+          "fa": "کاربر تحویل‌گیرنده",
+          "en": "Receiver user"
+        },
+        "type": "user"
+      },
+      {
+        "name": "officer",
+        "title": {
+          "fa": "مسئول اسکان",
+          "en": "Accommodation officer"
+        },
+        "type": "user",
+        "default": "$user"
+      },
+      {
+        "name": "note",
+        "title": {
+          "fa": "توضیح",
+          "en": "Note"
+        },
+        "type": "text",
+        "maxLength": 400
+      },
+      {
+        "name": "status",
+        "title": {
+          "fa": "وضعیت",
+          "en": "Status"
+        },
+        "type": "status",
+        "workflow": "services-quota-delivery-flow"
+      }
+    ],
+    "permissions": {
+      "read": "Services.View",
+      "create": "Services.Accommodation",
+      "edit": "Services.Accommodation",
+      "delete": "Services.Manage"
+    }
+  }
+}

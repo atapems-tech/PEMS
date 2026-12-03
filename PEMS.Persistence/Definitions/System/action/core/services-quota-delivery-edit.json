@@ -1,0 +1,39 @@
+{
+  "kind": "action",
+  "key": "services-quota-delivery-edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ویرایش: تحویل سهمیه‌ی ماهانه",
+    "en": "Edit: monthly quota delivery"
+  },
+  "description": {
+    "fa": "ویرایش: تحویل سهمیه‌ی ماهانه",
+    "en": "Edit: monthly quota delivery"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.update",
+    "parameters": {
+      "recordType": "services-quota-delivery",
+      "map": {
+        "period": "period",
+        "deliveryDate": "deliveryDate",
+        "location": "location",
+        "receiverName": "receiverName",
+        "note": "note"
+      },
+      "required": [
+        "period",
+        "deliveryDate",
+        "location",
+        "receiverName"
+      ]
+    },
+    "success": {
+      "fa": "ذخیره شد.",
+      "en": "Saved."
+    },
+    "redirect": "/p/services-quota-delivery"
+  }
+}

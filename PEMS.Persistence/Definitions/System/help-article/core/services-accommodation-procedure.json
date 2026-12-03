@@ -1,0 +1,48 @@
+{
+  "kind": "help-article",
+  "key": "services-accommodation-procedure",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "روش اجرایی اسکان و سهمیه",
+    "en": "Accommodation and quota procedure"
+  },
+  "description": {
+    "fa": "روش اجرایی اسکان و سهمیه",
+    "en": "Accommodation and quota procedure"
+  },
+  "payload": {
+    "code": "SS-PROC-04",
+    "category": "services",
+    "categoryTitle": {
+      "fa": "خدمات و پشتیبانی",
+      "en": "Services and support"
+    },
+    "categoryIcon": "bi-briefcase",
+    "type": "Workflow",
+    "order": 4,
+    "roles": [
+      "Services.Manager",
+      "Services.AccommodationOfficer"
+    ],
+    "title": {
+      "fa": "روش اجرایی اسکان و سهمیه",
+      "en": "Accommodation and quota procedure"
+    },
+    "summary": {
+      "fa": "تحویل سهمیه‌ی ماهانه با تأیید تحویل‌گیرنده و بازرسی هفتگی اسکان: نقش‌ها، گام‌ها و سوابق.",
+      "en": "Monthly quota delivery with receiver confirmation and weekly accommodation inspection: who does what, steps and records."
+    },
+    "body": {
+      "fa": "<h2>هدف</h2><p>تحویل سهمیه‌ی ماهانه‌ی اقلام مصرفی به ساکنان اسکان با تأیید دریافت، و نگهداری اسکان پاکیزه، ایمن و سالم.</p><h2>نقش‌ها</h2><ul><li>مسئول اسکان: آماده‌سازی و تحویل سهمیه و بازرسی هفتگی بلوک‌ها.</li><li>تحویل‌گیرنده: بررسی اقلام و تأیید هر ردیف.</li><li>مدیر خدمات: بررسی گزارش ماهانه و تصمیم درباره‌ی اقدام اصلاحی.</li></ul><h2>گام‌ها</h2><ol><li>برای ماه، محل و تحویل‌گیرنده یک تحویل سهمیه باز کنید و برای هر قلم یک ردیف با تعداد آن اضافه کنید.</li><li>اقلام را تحویل دهید و «تحویل شد» را بزنید.</li><li>تحویل‌گیرنده هر ردیف را تأیید می‌کند؛ سپس مسئول اسکان دریافت را ثبت می‌کند. کسری، تحویل را برمی‌گرداند.</li><li>هر هفته برای هر بلوک یک بازرسی اسکان باز کنید و برای هر مورد چک‌لیست یک ردیف با منطبق یا نامنطبق اضافه کنید.</li><li>عدم انطباقی که تعمیر لازم دارد به‌صورت درخواست کار تأسیسات ثبت می‌شود.</li><li>گزارش، سهمیه‌ی تحویلی به تفکیک قلم و درصد انطباق بازرسی را نشان می‌دهد.</li></ol>",
+      "en": "<h2>Purpose</h2><p>Deliver the monthly consumable quota to accommodation residents with a confirmed receipt, and keep the accommodation clean, safe and in good repair.</p><h2>Roles</h2><ul><li>Accommodation officer: prepares and delivers the quota and inspects the blocks each week.</li><li>Receiver: checks the items and confirms each row.</li><li>Services manager: reviews the monthly report and decides on corrective work.</li></ul><h2>Steps</h2><ol><li>Open a quota delivery for the month, location and receiver; add one row per item with its quantity.</li><li>Deliver the items and press Delivered.</li><li>The receiver ticks each row as confirmed; the officer then records the receipt. A shortage sends the delivery back.</li><li>Each week, open an accommodation inspection for each block and add one row per checklist item with conform or nonconform.</li><li>A nonconformity that needs repair is raised as a facilities work request.</li><li>The report shows quota delivered by item and inspection conformity.</li></ol>"
+    },
+    "keywords": {
+      "fa": "اسکان، سهمیه، تحویل، بازرسی",
+      "en": "accommodation, quota, delivery, inspection"
+    },
+    "related": [
+      "SS-PROC-03"
+    ]
+  }
+}

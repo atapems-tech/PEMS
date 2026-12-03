@@ -1,0 +1,34 @@
+{
+  "kind": "data-source",
+  "key": "services-accommodation-inspection-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "فهرست بازرسی اسکان",
+    "en": "Accommodation inspection list"
+  },
+  "description": {
+    "fa": "فهرست بازرسی اسکان",
+    "en": "Accommodation inspection list"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "services-accommodation-inspection",
+      "fields": [
+        "inspectionDate",
+        "block",
+        "inspector",
+        "note"
+      ],
+      "search": [
+        "block",
+        "note"
+      ],
+      "sort": [
+        "-inspectionDate"
+      ]
+    }
+  }
+}

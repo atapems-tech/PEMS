@@ -1,0 +1,63 @@
+{
+  "kind": "record-type",
+  "key": "services-accommodation-inspection",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "بازرسی اسکان",
+    "en": "Accommodation inspection"
+  },
+  "description": {
+    "fa": "بازرسی اسکان",
+    "en": "Accommodation inspection"
+  },
+  "payload": {
+    "titleField": "block",
+    "fields": [
+      {
+        "name": "inspectionDate",
+        "title": {
+          "fa": "تاریخ",
+          "en": "Date"
+        },
+        "type": "date",
+        "default": "$now",
+        "required": true
+      },
+      {
+        "name": "block",
+        "title": {
+          "fa": "بلوک یا ساختمان",
+          "en": "Block or building"
+        },
+        "type": "text",
+        "maxLength": 100,
+        "required": true
+      },
+      {
+        "name": "inspector",
+        "title": {
+          "fa": "بازرس",
+          "en": "Inspector"
+        },
+        "type": "user",
+        "default": "$user"
+      },
+      {
+        "name": "note",
+        "title": {
+          "fa": "توضیح",
+          "en": "Note"
+        },
+        "type": "text",
+        "maxLength": 400
+      }
+    ],
+    "permissions": {
+      "read": "Services.View",
+      "create": "Services.Accommodation",
+      "edit": "Services.Accommodation",
+      "delete": "Services.Manage"
+    }
+  }
+}

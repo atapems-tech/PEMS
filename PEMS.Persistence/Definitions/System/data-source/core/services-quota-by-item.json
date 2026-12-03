@@ -1,0 +1,33 @@
+{
+  "kind": "data-source",
+  "key": "services-quota-by-item",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "سهمیه‌ی تحویلی به تفکیک قلم",
+    "en": "Quota delivered by item"
+  },
+  "description": {
+    "fa": "سهمیه‌ی تحویلی به تفکیک قلم",
+    "en": "Quota delivered by item"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record-aggregate",
+    "parameters": {
+      "recordType": "services-quota-delivery-line",
+      "groupBy": "itemId",
+      "measures": [
+        {
+          "name": "deliveries",
+          "fn": "count"
+        },
+        {
+          "name": "quantity",
+          "fn": "sum",
+          "field": "quantity"
+        }
+      ]
+    }
+  }
+}

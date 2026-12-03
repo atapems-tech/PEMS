@@ -1,0 +1,31 @@
+{
+  "kind": "action",
+  "key": "services-quota-delivery-line-delete",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "حذف ردیف: قلم سهمیه‌ی تحویلی",
+    "en": "Delete a row: Quota item delivered"
+  },
+  "description": {
+    "fa": "حذف ردیف: قلم سهمیه‌ی تحویلی",
+    "en": "Delete a row: Quota item delivered"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.delete",
+    "parameters": {
+      "recordType": "services-quota-delivery-line"
+    },
+    "confirm": {
+      "fa": "این ردیف حذف شود؟",
+      "en": "Delete this row?"
+    },
+    "success": {
+      "fa": "ردیف حذف شد.",
+      "en": "Row deleted."
+    },
+    "redirect": "/p/services-quota-delivery",
+    "redirectBack": true
+  }
+}

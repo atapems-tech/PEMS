@@ -56,6 +56,13 @@
           "fa": "اداره‌ی تغذیه: منو، آمار غذا، بازرسی آشپزخانه",
           "en": "Run catering: menu, meal count, kitchen inspection"
         }
+      },
+      {
+        "name": "Services.Accommodation",
+        "title": {
+          "fa": "اداره‌ی اسکان: تحویل سهمیه و بازرسی",
+          "en": "Run accommodation: quota delivery and inspection"
+        }
       }
     ],
     "roles": [
@@ -100,6 +107,13 @@
           "fa": "کارشناس تغذیه و بهداشت",
           "en": "Nutrition and hygiene officer"
         }
+      },
+      {
+        "name": "Services.AccommodationOfficer",
+        "title": {
+          "fa": "مسئول اسکان",
+          "en": "Accommodation officer"
+        }
       }
     ],
     "grants": [
@@ -111,7 +125,8 @@
           "Services.VehicleOfficer",
           "Services.TravelOfficer",
           "Services.CateringSupervisor",
-          "Services.NutritionOfficer"
+          "Services.NutritionOfficer",
+          "Services.AccommodationOfficer"
         ]
       },
       {
@@ -122,7 +137,8 @@
           "Services.VehicleOfficer",
           "Services.TravelOfficer",
           "Services.CateringSupervisor",
-          "Services.NutritionOfficer"
+          "Services.NutritionOfficer",
+          "Services.AccommodationOfficer"
         ]
       },
       {
@@ -151,6 +167,13 @@
           "Services.Manager",
           "Services.CateringSupervisor",
           "Services.NutritionOfficer"
+        ]
+      },
+      {
+        "permission": "Services.Accommodation",
+        "roles": [
+          "Services.Manager",
+          "Services.AccommodationOfficer"
         ]
       }
     ]

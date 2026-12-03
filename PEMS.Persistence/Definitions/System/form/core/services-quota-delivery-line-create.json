@@ -1,0 +1,79 @@
+{
+  "kind": "form",
+  "key": "services-quota-delivery-line-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "افزودن ردیف: قلم سهمیه‌ی تحویلی",
+    "en": "Add a row: Quota item delivered"
+  },
+  "description": {
+    "fa": "افزودن ردیف: قلم سهمیه‌ی تحویلی",
+    "en": "Add a row: Quota item delivered"
+  },
+  "payload": {
+    "id": "services-quota-delivery-line-create",
+    "openIn": "dialog",
+    "title": {
+      "fa": "افزودن ردیف: قلم سهمیه‌ی تحویلی",
+      "en": "Add a row: Quota item delivered"
+    },
+    "submitLabel": {
+      "fa": "افزودن",
+      "en": "Add"
+    },
+    "actionKey": "services-quota-delivery-line-create",
+    "columns": 2,
+    "warnOnLeave": true,
+    "fields": [
+      {
+        "name": "deliveryId",
+        "label": {
+          "fa": "تحویل سهمیه‌ی ماهانه",
+          "en": "Monthly quota delivery"
+        },
+        "kind": "number",
+        "required": true,
+        "hidden": true
+      },
+      {
+        "name": "itemId",
+        "label": {
+          "fa": "قلم",
+          "en": "Item"
+        },
+        "kind": "select",
+        "optionsFrom": "services-quota-item-options",
+        "required": true
+      },
+      {
+        "name": "quantity",
+        "label": {
+          "fa": "تعداد",
+          "en": "Quantity"
+        },
+        "kind": "number",
+        "min": 0,
+        "required": true
+      },
+      {
+        "name": "confirmed",
+        "label": {
+          "fa": "تأیید تحویل‌گیرنده",
+          "en": "Confirmed by the receiver"
+        },
+        "kind": "checkbox"
+      },
+      {
+        "name": "note",
+        "label": {
+          "fa": "توضیح",
+          "en": "Note"
+        },
+        "kind": "text",
+        "maxLength": 400,
+        "span": 2
+      }
+    ]
+  }
+}

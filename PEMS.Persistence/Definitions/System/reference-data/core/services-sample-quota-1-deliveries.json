@@ -1,0 +1,32 @@
+{
+  "kind": "reference-data",
+  "key": "services-sample-quota-1-deliveries",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "تحویل سهمیه‌ی نمونه (ساختگی)",
+    "en": "Sample quota deliveries (synthetic)"
+  },
+  "description": {
+    "fa": "تحویل سهمیه‌ی نمونه (ساختگی)",
+    "en": "Sample quota deliveries (synthetic)"
+  },
+  "payload": {
+    "list": "services-sample-quota-1-deliveries",
+    "recordType": "services-quota-delivery",
+    "owner": "application",
+    "sample": true,
+    "rows": [
+      {
+        "key": "DEMO-QD-001",
+        "values": {
+          "period": "2030-01",
+          "deliveryDate": "2030-01-03",
+          "location": "BLOCK-1",
+          "receiverName": "RESIDENT-A",
+          "officer": "demo.user"
+        }
+      }
+    ]
+  }
+}

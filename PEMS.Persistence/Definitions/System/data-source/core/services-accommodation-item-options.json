@@ -1,0 +1,22 @@
+{
+  "kind": "data-source",
+  "key": "services-accommodation-item-options",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "اقلام بازرسی اسکان (گزینه‌ها)",
+    "en": "Accommodation inspection items (choices)"
+  },
+  "description": {
+    "fa": "اقلام بازرسی اسکان (گزینه‌ها)",
+    "en": "Accommodation inspection items (choices)"
+  },
+  "payload": {
+    "kind": "provider",
+    "provider": "record-options",
+    "parameters": {
+      "recordType": "services-accommodation-item",
+      "label": "title"
+    }
+  }
+}

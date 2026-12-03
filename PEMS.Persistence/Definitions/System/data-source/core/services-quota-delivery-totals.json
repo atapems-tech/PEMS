@@ -1,0 +1,33 @@
+{
+  "kind": "data-source",
+  "key": "services-quota-delivery-totals",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "جمع تحویل سهمیه",
+    "en": "Quota delivery totals"
+  },
+  "description": {
+    "fa": "جمع تحویل سهمیه",
+    "en": "Quota delivery totals"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record-aggregate",
+    "parameters": {
+      "recordType": "services-quota-delivery-line",
+      "groupBy": "confirmed",
+      "measures": [
+        {
+          "name": "items",
+          "fn": "count"
+        },
+        {
+          "name": "quantity",
+          "fn": "sum",
+          "field": "quantity"
+        }
+      ]
+    }
+  }
+}

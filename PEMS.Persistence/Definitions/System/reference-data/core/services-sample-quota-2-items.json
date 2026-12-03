@@ -1,0 +1,49 @@
+{
+  "kind": "reference-data",
+  "key": "services-sample-quota-2-items",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "اقلام سهمیه‌ی نمونه (ساختگی)",
+    "en": "Sample quota items delivered (synthetic)"
+  },
+  "description": {
+    "fa": "اقلام سهمیه‌ی نمونه (ساختگی)",
+    "en": "Sample quota items delivered (synthetic)"
+  },
+  "payload": {
+    "list": "services-sample-quota-2-items",
+    "recordType": "services-quota-delivery-line",
+    "owner": "application",
+    "sample": true,
+    "rows": [
+      {
+        "key": "DEMO-QDL-001",
+        "values": {
+          "deliveryId": "DEMO-QD-001",
+          "itemId": "SHAMPOO",
+          "quantity": 2,
+          "confirmed": true
+        }
+      },
+      {
+        "key": "DEMO-QDL-002",
+        "values": {
+          "deliveryId": "DEMO-QD-001",
+          "itemId": "TISSUE",
+          "quantity": 4,
+          "confirmed": true
+        }
+      },
+      {
+        "key": "DEMO-QDL-003",
+        "values": {
+          "deliveryId": "DEMO-QD-001",
+          "itemId": "TEA",
+          "quantity": 1,
+          "confirmed": false
+        }
+      }
+    ]
+  }
+}

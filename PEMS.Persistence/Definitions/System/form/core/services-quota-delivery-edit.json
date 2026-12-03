@@ -1,0 +1,80 @@
+{
+  "kind": "form",
+  "key": "services-quota-delivery-edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ویرایش: تحویل سهمیه‌ی ماهانه",
+    "en": "Edit: monthly quota delivery"
+  },
+  "description": {
+    "fa": "ویرایش: تحویل سهمیه‌ی ماهانه",
+    "en": "Edit: monthly quota delivery"
+  },
+  "payload": {
+    "id": "services-quota-delivery-edit",
+    "openIn": "dialog",
+    "title": {
+      "fa": "ویرایش: تحویل سهمیه‌ی ماهانه",
+      "en": "Edit: monthly quota delivery"
+    },
+    "submitLabel": {
+      "fa": "ذخیره",
+      "en": "Save"
+    },
+    "actionKey": "services-quota-delivery-edit",
+    "columns": 2,
+    "warnOnLeave": true,
+    "fields": [
+      {
+        "name": "period",
+        "label": {
+          "fa": "ماه (yyyy-mm)",
+          "en": "Month (yyyy-mm)"
+        },
+        "kind": "text",
+        "maxLength": 7,
+        "required": true
+      },
+      {
+        "name": "deliveryDate",
+        "label": {
+          "fa": "تاریخ تحویل",
+          "en": "Delivery date"
+        },
+        "kind": "date",
+        "required": true
+      },
+      {
+        "name": "location",
+        "label": {
+          "fa": "محل",
+          "en": "Location"
+        },
+        "kind": "text",
+        "maxLength": 150,
+        "required": true
+      },
+      {
+        "name": "receiverName",
+        "label": {
+          "fa": "تحویل‌گیرنده",
+          "en": "Receiver"
+        },
+        "kind": "text",
+        "maxLength": 100,
+        "required": true
+      },
+      {
+        "name": "note",
+        "label": {
+          "fa": "توضیح",
+          "en": "Note"
+        },
+        "kind": "text",
+        "maxLength": 400,
+        "span": 2
+      }
+    ]
+  }
+}

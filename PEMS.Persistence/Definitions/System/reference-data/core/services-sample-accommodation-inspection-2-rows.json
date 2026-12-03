@@ -1,0 +1,47 @@
+{
+  "kind": "reference-data",
+  "key": "services-sample-accommodation-inspection-2-rows",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "موارد بازرسی اسکان نمونه (ساختگی)",
+    "en": "Sample accommodation inspection items (synthetic)"
+  },
+  "description": {
+    "fa": "موارد بازرسی اسکان نمونه (ساختگی)",
+    "en": "Sample accommodation inspection items (synthetic)"
+  },
+  "payload": {
+    "list": "services-sample-accommodation-inspection-2-rows",
+    "recordType": "services-accommodation-inspection-line",
+    "owner": "application",
+    "sample": true,
+    "rows": [
+      {
+        "key": "DEMO-AIL-001",
+        "values": {
+          "inspectionId": "DEMO-AI-001",
+          "itemId": "ROOM_CLEAN",
+          "resultId": "CONFORM"
+        }
+      },
+      {
+        "key": "DEMO-AIL-002",
+        "values": {
+          "inspectionId": "DEMO-AI-001",
+          "itemId": "HVAC",
+          "resultId": "NONCONFORM",
+          "note": "HVAC-01"
+        }
+      },
+      {
+        "key": "DEMO-AIL-003",
+        "values": {
+          "inspectionId": "DEMO-AI-001",
+          "itemId": "FIRE_SAFETY",
+          "resultId": "CONFORM"
+        }
+      }
+    ]
+  }
+}

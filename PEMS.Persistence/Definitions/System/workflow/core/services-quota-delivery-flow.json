@@ -1,0 +1,77 @@
+{
+  "kind": "workflow",
+  "key": "services-quota-delivery-flow",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "تحویل سهمیه‌ی ماهانه",
+    "en": "Monthly quota delivery"
+  },
+  "description": {
+    "fa": "تحویل سهمیه‌ی ماهانه",
+    "en": "Monthly quota delivery"
+  },
+  "payload": {
+    "module": "Services",
+    "context": "QuotaDelivery",
+    "name": "Monthly quota delivery",
+    "stages": [
+      {
+        "key": "delivery",
+        "name": "Delivery by the accommodation officer",
+        "nameFa": "تحویل توسط مسئول اسکان",
+        "order": 1,
+        "stageType": "Sequential",
+        "responsibleRole": "Services.AccommodationOfficer",
+        "approvalStrategy": "AnyApproval",
+        "isMandatory": true,
+        "businessStatus": "delivery"
+      },
+      {
+        "key": "receipt",
+        "name": "Receiver confirmation",
+        "nameFa": "تأیید تحویل‌گیرنده",
+        "order": 2,
+        "stageType": "Sequential",
+        "responsibleRole": "Services.AccommodationOfficer",
+        "approvalStrategy": "AnyApproval",
+        "isMandatory": true,
+        "businessStatus": "receipt"
+      }
+    ],
+    "transitions": [
+      {
+        "from": null,
+        "to": "delivery",
+        "action": "Start",
+        "priority": 0,
+        "label": "Start",
+        "labelFa": "شروع"
+      },
+      {
+        "from": "delivery",
+        "to": "receipt",
+        "action": "Approve",
+        "priority": 0,
+        "label": "Delivered",
+        "labelFa": "تحویل شد"
+      },
+      {
+        "from": "receipt",
+        "to": null,
+        "action": "Approve",
+        "priority": 0,
+        "label": "Receipt confirmed",
+        "labelFa": "دریافت تأیید شد"
+      },
+      {
+        "from": "receipt",
+        "to": "delivery",
+        "action": "Reject",
+        "priority": 0,
+        "label": "Not as listed: back to delivery",
+        "labelFa": "مغایرت: بازگشت به تحویل"
+      }
+    ]
+  }
+}

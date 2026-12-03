@@ -1,0 +1,96 @@
+{
+  "kind": "page",
+  "key": "services-accommodation-inspection",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "بازرسی اسکان",
+    "en": "Accommodation inspection"
+  },
+  "description": {
+    "fa": "بازرسی اسکان",
+    "en": "Accommodation inspection"
+  },
+  "payload": {
+    "layout": "list-page",
+    "route": "services-accommodation-inspection",
+    "template": "entity-list",
+    "args": {
+      "id": "services-accommodation-inspection",
+      "url": "/d/services-accommodation-inspection-grid",
+      "idField": "id",
+      "viewsKey": "services-accommodation-inspection",
+      "columns": [
+        {
+          "key": "inspectionDate",
+          "header": {
+            "fa": "تاریخ",
+            "en": "Date"
+          },
+          "width": 120,
+          "type": "date"
+        },
+        {
+          "key": "block",
+          "header": {
+            "fa": "بلوک",
+            "en": "Block"
+          },
+          "width": 160
+        },
+        {
+          "key": "inspector",
+          "header": {
+            "fa": "بازرس",
+            "en": "Inspector"
+          },
+          "width": 160
+        },
+        {
+          "key": "note",
+          "header": {
+            "fa": "توضیح",
+            "en": "Note"
+          },
+          "width": 260
+        },
+        {
+          "key": "_actions",
+          "header": {
+            "fa": "عملیات",
+            "en": "Actions"
+          },
+          "type": "actions",
+          "width": 220,
+          "sortable": false,
+          "filterable": false,
+          "actions": [
+            {
+              "key": "details",
+              "label": {
+                "fa": "ردیف‌ها و جمع",
+                "en": "Rows and totals"
+              },
+              "url": "/p/services-accommodation-inspection-details?id={id}",
+              "method": "get"
+            },
+            {
+              "key": "edit",
+              "label": {
+                "fa": "ویرایش",
+                "en": "Edit"
+              },
+              "url": "/f/services-accommodation-inspection-edit/{id}",
+              "method": "get"
+            }
+          ]
+        }
+      ],
+      "newUrl": "/f/services-accommodation-inspection-create",
+      "newLabel": {
+        "fa": "بازرسی اسکان جدید",
+        "en": "New accommodation inspection"
+      }
+    }
+  }
+}

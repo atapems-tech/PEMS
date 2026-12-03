@@ -1,0 +1,35 @@
+{
+  "kind": "action",
+  "key": "services-accommodation-inspection-edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ویرایش: بازرسی اسکان",
+    "en": "Edit: Accommodation inspection"
+  },
+  "description": {
+    "fa": "ویرایش: بازرسی اسکان",
+    "en": "Edit: Accommodation inspection"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.update",
+    "parameters": {
+      "recordType": "services-accommodation-inspection",
+      "map": {
+        "inspectionDate": "inspectionDate",
+        "block": "block",
+        "note": "note"
+      },
+      "required": [
+        "inspectionDate",
+        "block"
+      ]
+    },
+    "success": {
+      "fa": "ذخیره شد.",
+      "en": "Saved."
+    },
+    "redirect": "/p/services-accommodation-inspection"
+  }
+}
