@@ -46,6 +46,11 @@ public sealed class MenuDefinitionsTests
     [InlineData("""{ "items": [ { "key": "a", "kind": "section", "order": 1, "titleKey": "T", "rule": "Always", "page": "p" } ] }""", "/items/0/page", "target")]
     [InlineData("""{ "items": [ { "key": "a", "parent": "a", "kind": "section", "order": 1, "titleKey": "T", "rule": "Always" } ] }""", "/items/0/parent", "invalid-key")]
     [InlineData("""{ "items": [ { "key": "a", "kind": "section", "order": 1, "titleKey": "T", "rule": "Always", "color": "red" } ] }""", "/items/0/color", "unknown-property")]
+    [InlineData("""{ "items": [ { "key": "a", "kind": "section", "order": 1, "titleKey": "T", "rule": "Always", "activeControllers": "Work Order" } ] }""", "/items/0/activeControllers", "wrong-type")]
+    [InlineData("""{ "items": [ { "key": "a", "kind": "section", "order": 1, "titleKey": "T", "rule": "Always", "activeArea": "a/b" } ] }""", "/items/0/activeArea", "wrong-type")]
+    [InlineData("""{ "items": [ { "key": "a", "kind": "section", "order": 1, "titleKey": "T", "rule": "Always" } ], "visibility": { "modules": [ { "key": "M", "titleKey": "M" } ], "items": [ { "module": "X", "key": "I", "titleKey": "I" } ] } }""", "/visibility/items/0/module", "invalid-key")]
+    [InlineData("""{ "items": [ { "key": "a", "kind": "section", "order": 1, "titleKey": "T", "rule": "Always" } ], "visibility": { "modules": [ { "key": "M" } ] } }""", "/visibility/modules/0/titleKey", "required")]
+    [InlineData("""{ "items": [ { "key": "a", "kind": "section", "order": 1, "titleKey": "T", "rule": "Always" } ], "visibility": { "groups": [] } }""", "/visibility/groups", "unknown-property")]
     public void A_bad_feed_is_refused_with_the_item_and_the_reason(string payload, string pointer, string code)
         => Assert.Contains(Validate(payload), e => e.Pointer == pointer && e.Code == code);
 
@@ -77,5 +82,40 @@ public sealed class MenuDefinitionsTests
         var b = new PublishedDefinition("menu", "a-first", "core", 1, """{ "items": [ { "key": "a", "kind": "section", "order": 1, "titleKey": "A", "rule": "Always" } ] }""", "h1");
         Assert.Equal(["a", "b"], MenuDefinitions.From([a, b]).Select(i => i.Key));
         Assert.Equal(["a", "b"], MenuDefinitions.From([b, a]).Select(i => i.Key));
+    }
+
+    // B12 (SCRUM-1114, audit G10): the sidebar's active matching and the visibility catalogue are data
+    [Fact]
+    public void A_menu_item_carries_the_route_names_and_the_area_that_mark_it_active()
+    {
+        const string payload = """{ "items": [ { "key": "sec", "kind": "section", "order": 1, "titleKey": "S", "rule": "Always", "activeControllers": "WorkOrder,Permit", "activeArea": "Admin" } ] }""";
+        Assert.Empty(Validate(payload));
+        var item = MenuDefinitions.From([new PublishedDefinition("menu", "m", "core", 1, payload, "h")]).Single();
+        Assert.Equal(("WorkOrder,Permit", "Admin"), (item.ExtraActiveControllers, item.ActiveArea));
+    }
+
+    [Fact]
+    public void The_visibility_block_is_read_in_order_and_does_not_become_sidebar_items()
+    {
+        const string payload = """{ "items": [ { "key": "sec", "kind": "section", "order": 1, "titleKey": "S", "rule": "Always" } ], "visibility": { "modules": [ { "key": "Cmms", "titleKey": "CmmsIntegration" }, { "key": "Ops", "titleKey": "Operations" } ], "items": [ { "module": "Cmms", "key": "Equipment", "resource": null, "titleKey": "Equipment" }, { "module": "Cmms", "key": "WorkOrder", "resource": "WorkOrder", "titleKey": "Work Order", "subgroup": "Planning" } ] } }""";
+        Assert.Empty(Validate(payload));
+        var catalog = MenuVisibilityCatalog.From(payload);
+        Assert.Equal(["Cmms", "Ops"], catalog.Modules.Select(m => m.Key));
+        Assert.Equal([("Equipment", (string?)null, (string?)null), ("WorkOrder", "WorkOrder", "Planning")], catalog.Items.Select(i => (i.Key, i.Resource, i.Subgroup)));
+        Assert.Single(MenuDefinitions.From([new PublishedDefinition("menu", "m", "core", 1, payload, "h")]));
+    }
+
+    [Fact]
+    public void The_shipped_sidebar_is_the_menu_definition_and_the_visibility_catalogue_reads_it()
+    {
+        var all = NavigationMenuDefaults.All;
+        Assert.Equal(122, all.Count);
+        Assert.Contains(all, i => i.Key == "sec.admin" && i.ActiveArea == "Admin");
+        Assert.Contains(all, i => i.Key == "cmms.workorder" && i.ExtraActiveControllers == "WorkOrder" && i.BadgeKey == NavigationBadges.WorkOrdersOpen && i.ExternalPath == "/p/work-orders");
+        Assert.Contains(all, i => i.Key == "admin.hangfire" && i.OpenInNewTab && i.ExternalPath == "/hangfire");
+        Assert.Equal(12, PEMS.Web.Security.NavigationCatalog.ModuleKeys.Length);
+        Assert.Equal(26, PEMS.Web.Security.NavigationCatalog.CmmsIntegrationItemOrder.Length);
+        Assert.Equal(["MaintenanceStrategy", "MaintenancePlan", "CmmsOperations", "MaintenanceCalendar"], PEMS.Web.Security.NavigationCatalog.CmmsMaintenancePlanningSubgroupItemKeys);
+        Assert.Equal("Warehouse", PEMS.Web.Security.NavigationCatalog.ModuleDisplayLocalizationKey["Inventory"]);
     }
 }
