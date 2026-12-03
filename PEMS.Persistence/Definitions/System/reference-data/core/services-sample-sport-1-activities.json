@@ -1,0 +1,37 @@
+{
+  "kind": "reference-data",
+  "key": "services-sample-sport-1-activities",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "فعالیت ورزشی نمونه (ساختگی)",
+    "en": "Sample sport activities (synthetic)"
+  },
+  "description": {
+    "fa": "فعالیت ورزشی نمونه (ساختگی)",
+    "en": "Sample sport activities (synthetic)"
+  },
+  "payload": {
+    "list": "services-sample-sport-1-activities",
+    "recordType": "services-sport-activity-plan",
+    "owner": "application",
+    "sample": true,
+    "rows": [
+      {
+        "key": "DEMO-SP-001",
+        "values": {
+          "activityDate": "2030-01-08",
+          "activityId": "CONTEST",
+          "disciplineId": "FUTSAL",
+          "venueId": "HALL",
+          "occasion": "OCC-01",
+          "plannedParticipants": 20,
+          "plannedCost": 1200,
+          "participants": 24,
+          "cost": 1000,
+          "officer": "demo.user"
+        }
+      }
+    ]
+  }
+}

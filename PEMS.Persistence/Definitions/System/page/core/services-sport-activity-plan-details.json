@@ -1,0 +1,207 @@
+{
+  "kind": "page",
+  "key": "services-sport-activity-plan-details",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "برنامه و گزارش فعالیت ورزشی: ردیف‌ها و جمع",
+    "en": "Sport activity plan and log: rows and totals"
+  },
+  "description": {
+    "fa": "برنامه و گزارش فعالیت ورزشی: ردیف‌ها و جمع",
+    "en": "Sport activity plan and log: rows and totals"
+  },
+  "payload": {
+    "layout": "detail-page",
+    "route": "services-sport-activity-plan-details",
+    "permission": "Services.View",
+    "regions": {
+      "content": [
+        {
+          "id": "actions",
+          "component": "content-blocks",
+          "options": {
+            "id": "actions",
+            "blocks": [
+              {
+                "type": "link",
+                "href": "/f/services-sport-registration-create?activityId={{params.id}}",
+                "text": {
+                  "fa": "ثبت‌نام",
+                  "en": "Register"
+                }
+              },
+              {
+                "type": "link",
+                "href": "/p/services-sport-activity-plan",
+                "text": {
+                  "fa": "بازگشت به فهرست",
+                  "en": "Back to the list"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "totals",
+          "component": "def:related-table",
+          "options": {
+            "id": "totals",
+            "title": {
+              "fa": "جمع ثبت‌نام",
+              "en": "Registrations in total"
+            },
+            "url": "/d/services-sport-activity-plan-registrations?f.activityId={{params.id|url}}",
+            "idField": "accepted",
+            "columns": [
+              {
+                "key": "accepted",
+                "header": {
+                  "fa": "پذیرفته",
+                  "en": "Accepted"
+                },
+                "width": 110,
+                "type": "bool"
+              },
+              {
+                "key": "registrations",
+                "header": {
+                  "fa": "ثبت‌نام",
+                  "en": "Registrations"
+                },
+                "width": 110,
+                "type": "number"
+              },
+              {
+                "key": "companions",
+                "header": {
+                  "fa": "همراهان",
+                  "en": "Companions"
+                },
+                "width": 110,
+                "type": "number"
+              }
+            ]
+          }
+        },
+        {
+          "id": "rows",
+          "component": "def:related-table",
+          "options": {
+            "id": "rows",
+            "title": {
+              "fa": "ثبت‌نام‌ها",
+              "en": "Registrations"
+            },
+            "url": "/d/services-sport-registration-grid?f.activityId={{params.id|url}}",
+            "idField": "id",
+            "columns": [
+              {
+                "key": "personName",
+                "header": {
+                  "fa": "شرکت‌کننده",
+                  "en": "Participant"
+                },
+                "width": 170
+              },
+              {
+                "key": "unit",
+                "header": {
+                  "fa": "واحد",
+                  "en": "Unit"
+                },
+                "width": 130
+              },
+              {
+                "key": "disciplineName",
+                "header": {
+                  "fa": "رشته",
+                  "en": "Discipline"
+                },
+                "width": 120
+              },
+              {
+                "key": "contact",
+                "header": {
+                  "fa": "تماس",
+                  "en": "Contact"
+                },
+                "width": 120
+              },
+              {
+                "key": "companions",
+                "header": {
+                  "fa": "همراهان",
+                  "en": "Companions"
+                },
+                "width": 90,
+                "type": "number"
+              },
+              {
+                "key": "accepted",
+                "header": {
+                  "fa": "پذیرفته",
+                  "en": "Accepted"
+                },
+                "width": 90,
+                "type": "bool"
+              },
+              {
+                "key": "note",
+                "header": {
+                  "fa": "توضیح",
+                  "en": "Note"
+                },
+                "width": 160
+              },
+              {
+                "key": "_actions",
+                "header": {
+                  "fa": "عملیات",
+                  "en": "Actions"
+                },
+                "type": "actions",
+                "width": 180,
+                "sortable": false,
+                "filterable": false,
+                "actions": [
+                  {
+                    "key": "accept",
+                    "label": {
+                      "fa": "پذیرش",
+                      "en": "Accept"
+                    },
+                    "url": "/f/services-sport-registration-accept/{id}",
+                    "method": "get"
+                  },
+                  {
+                    "key": "edit",
+                    "label": {
+                      "fa": "ویرایش",
+                      "en": "Edit"
+                    },
+                    "url": "/f/services-sport-registration-edit/{id}",
+                    "method": "get"
+                  },
+                  {
+                    "key": "delete",
+                    "label": {
+                      "fa": "حذف",
+                      "en": "Delete"
+                    },
+                    "url": "/a/services-sport-registration-delete",
+                    "method": "post",
+                    "confirm": {
+                      "fa": "این ردیف حذف شود؟",
+                      "en": "Delete this row?"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

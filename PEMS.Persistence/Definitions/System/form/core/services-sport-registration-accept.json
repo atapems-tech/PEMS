@@ -1,0 +1,49 @@
+{
+  "kind": "form",
+  "key": "services-sport-registration-accept",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "پذیرش یا عدم پذیرش ثبت‌نام",
+    "en": "Accept or decline a registration"
+  },
+  "description": {
+    "fa": "پذیرش یا عدم پذیرش ثبت‌نام",
+    "en": "Accept or decline a registration"
+  },
+  "payload": {
+    "id": "services-sport-registration-accept",
+    "openIn": "dialog",
+    "title": {
+      "fa": "پذیرش یا عدم پذیرش ثبت‌نام",
+      "en": "Accept or decline a registration"
+    },
+    "submitLabel": {
+      "fa": "ذخیره",
+      "en": "Save"
+    },
+    "actionKey": "services-sport-registration-accept",
+    "columns": 2,
+    "warnOnLeave": true,
+    "fields": [
+      {
+        "name": "accepted",
+        "label": {
+          "fa": "پذیرفته",
+          "en": "Accepted"
+        },
+        "kind": "checkbox"
+      },
+      {
+        "name": "note",
+        "label": {
+          "fa": "توضیح",
+          "en": "Note"
+        },
+        "kind": "text",
+        "maxLength": 400,
+        "span": 2
+      }
+    ]
+  }
+}

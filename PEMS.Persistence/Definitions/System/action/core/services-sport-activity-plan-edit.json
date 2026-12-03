@@ -1,0 +1,40 @@
+{
+  "kind": "action",
+  "key": "services-sport-activity-plan-edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ویرایش: برنامه‌ی فعالیت ورزشی",
+    "en": "Edit: sport activity plan"
+  },
+  "description": {
+    "fa": "ویرایش: برنامه‌ی فعالیت ورزشی",
+    "en": "Edit: sport activity plan"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.update",
+    "parameters": {
+      "recordType": "services-sport-activity-plan",
+      "map": {
+        "activityDate": "activityDate",
+        "activityId": "activityId",
+        "disciplineId": "disciplineId",
+        "venueId": "venueId",
+        "occasion": "occasion",
+        "plannedParticipants": "plannedParticipants",
+        "plannedCost": "plannedCost",
+        "note": "note"
+      },
+      "required": [
+        "activityDate",
+        "activityId"
+      ]
+    },
+    "success": {
+      "fa": "ذخیره شد.",
+      "en": "Saved."
+    },
+    "redirect": "/p/services-sport-activity-plan"
+  }
+}

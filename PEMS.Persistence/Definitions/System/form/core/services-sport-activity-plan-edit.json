@@ -1,0 +1,106 @@
+{
+  "kind": "form",
+  "key": "services-sport-activity-plan-edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ویرایش: برنامه‌ی فعالیت ورزشی",
+    "en": "Edit: sport activity plan"
+  },
+  "description": {
+    "fa": "ویرایش: برنامه‌ی فعالیت ورزشی",
+    "en": "Edit: sport activity plan"
+  },
+  "payload": {
+    "id": "services-sport-activity-plan-edit",
+    "openIn": "dialog",
+    "title": {
+      "fa": "ویرایش: برنامه‌ی فعالیت ورزشی",
+      "en": "Edit: sport activity plan"
+    },
+    "submitLabel": {
+      "fa": "ذخیره",
+      "en": "Save"
+    },
+    "actionKey": "services-sport-activity-plan-edit",
+    "columns": 2,
+    "warnOnLeave": true,
+    "fields": [
+      {
+        "name": "activityDate",
+        "label": {
+          "fa": "تاریخ",
+          "en": "Date"
+        },
+        "kind": "date",
+        "required": true
+      },
+      {
+        "name": "activityId",
+        "label": {
+          "fa": "فعالیت",
+          "en": "Activity"
+        },
+        "kind": "select",
+        "optionsFrom": "services-sport-activity-options",
+        "required": true
+      },
+      {
+        "name": "disciplineId",
+        "label": {
+          "fa": "رشته",
+          "en": "Discipline"
+        },
+        "kind": "select",
+        "optionsFrom": "services-sport-discipline-options"
+      },
+      {
+        "name": "venueId",
+        "label": {
+          "fa": "مکان",
+          "en": "Venue"
+        },
+        "kind": "select",
+        "optionsFrom": "services-sport-venue-options"
+      },
+      {
+        "name": "occasion",
+        "label": {
+          "fa": "مناسبت",
+          "en": "Occasion"
+        },
+        "kind": "text",
+        "maxLength": 150,
+        "span": 2
+      },
+      {
+        "name": "plannedParticipants",
+        "label": {
+          "fa": "شرکت‌کننده‌ی پیش‌بینی‌شده",
+          "en": "Planned participants"
+        },
+        "kind": "number",
+        "min": 0
+      },
+      {
+        "name": "plannedCost",
+        "label": {
+          "fa": "هزینه‌ی پیش‌بینی‌شده",
+          "en": "Planned cost"
+        },
+        "kind": "money",
+        "min": 0
+      },
+      {
+        "name": "note",
+        "label": {
+          "fa": "توضیح",
+          "en": "Note"
+        },
+        "kind": "text",
+        "maxLength": 400,
+        "span": 2
+      }
+    ]
+  }
+}

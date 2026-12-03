@@ -1,0 +1,28 @@
+{
+  "kind": "data-source",
+  "key": "services-sport-by-status",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "فعالیت‌های ورزشی به تفکیک وضعیت",
+    "en": "Sport activities by status"
+  },
+  "description": {
+    "fa": "فعالیت‌های ورزشی به تفکیک وضعیت",
+    "en": "Sport activities by status"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record-aggregate",
+    "parameters": {
+      "recordType": "services-sport-activity-plan",
+      "groupBy": "status",
+      "measures": [
+        {
+          "name": "activities",
+          "fn": "count"
+        }
+      ]
+    }
+  }
+}

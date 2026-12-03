@@ -1,0 +1,61 @@
+{
+  "kind": "action",
+  "key": "services-sport-activity-plan-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "برنامه‌ریزی فعالیت ورزشی",
+    "en": "Plan a sport activity"
+  },
+  "description": {
+    "fa": "برنامه‌ریزی فعالیت ورزشی",
+    "en": "Plan a sport activity"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "action.steps",
+    "parameters": {
+      "steps": [
+        {
+          "handler": "record.create",
+          "as": "row",
+          "parameters": {
+            "recordType": "services-sport-activity-plan",
+            "map": {
+              "activityDate": "activityDate",
+              "activityId": "activityId",
+              "disciplineId": "disciplineId",
+              "venueId": "venueId",
+              "occasion": "occasion",
+              "plannedParticipants": "plannedParticipants",
+              "plannedCost": "plannedCost",
+              "note": "note"
+            },
+            "required": [
+              "activityDate",
+              "activityId"
+            ],
+            "defaults": {
+              "officer": "$user"
+            }
+          }
+        },
+        {
+          "handler": "workflow.start",
+          "values": {
+            "recordId": "step:row.id"
+          },
+          "parameters": {
+            "workflow": "services-sport-activity-flow",
+            "recordType": "services-sport-activity-plan"
+          }
+        }
+      ]
+    },
+    "success": {
+      "fa": "برنامه برای مدیر خدمات ارسال شد.",
+      "en": "Plan sent to the services manager."
+    },
+    "redirect": "/p/services-sport-activity-plan"
+  }
+}

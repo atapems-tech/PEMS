@@ -1,0 +1,284 @@
+{
+  "kind": "page",
+  "key": "services-sport-dashboard",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "داشبورد ورزش و رفاه",
+    "en": "Sport and welfare dashboard"
+  },
+  "description": {
+    "fa": "داشبورد ورزش و رفاه",
+    "en": "Sport and welfare dashboard"
+  },
+  "payload": {
+    "layout": "dashboard-page",
+    "route": "services-sport-dashboard",
+    "permission": "Services.View",
+    "regions": {
+      "kpis": [
+        {
+          "id": "activities",
+          "component": "kpi-tile",
+          "options": {
+            "label": {
+              "fa": "فعالیت‌ها",
+              "en": "Activities"
+            },
+            "icon": "bi-trophy"
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/services-total-sport",
+              "first": true,
+              "map": {
+                "value": "value"
+              }
+            }
+          }
+        },
+        {
+          "id": "participants",
+          "component": "kpi-tile",
+          "options": {
+            "label": {
+              "fa": "شرکت‌کنندگان",
+              "en": "Participants"
+            },
+            "icon": "bi-people"
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/services-total-sport",
+              "first": true,
+              "map": {
+                "value": "participants"
+              }
+            }
+          }
+        },
+        {
+          "id": "welfare-cost",
+          "component": "kpi-tile",
+          "options": {
+            "label": {
+              "fa": "هزینه‌ی فعالیت‌های رفاهی",
+              "en": "Welfare activity cost"
+            },
+            "icon": "bi-cash-coin"
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/services-total-sport",
+              "first": true,
+              "map": {
+                "value": "cost"
+              }
+            }
+          }
+        },
+        {
+          "id": "registrations",
+          "component": "kpi-tile",
+          "options": {
+            "label": {
+              "fa": "ثبت‌نام‌ها",
+              "en": "Registrations"
+            },
+            "icon": "bi-pencil-square"
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/services-total-sport-registrations",
+              "first": true,
+              "map": {
+                "value": "value"
+              }
+            }
+          }
+        },
+        {
+          "id": "companions",
+          "component": "kpi-tile",
+          "options": {
+            "label": {
+              "fa": "همراهان خانواده",
+              "en": "Family companions"
+            },
+            "icon": "bi-house-heart"
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/services-total-sport-registrations",
+              "first": true,
+              "map": {
+                "value": "companions"
+              }
+            }
+          }
+        }
+      ],
+      "main": [
+        {
+          "id": "by-activity",
+          "component": "def:related-table",
+          "options": {
+            "id": "by-activity",
+            "title": {
+              "fa": "فعالیت به تفکیک نوع",
+              "en": "Activities by type"
+            },
+            "url": "/d/services-sport-by-activity",
+            "idField": "activityId",
+            "columns": [
+              {
+                "key": "activityId",
+                "header": {
+                  "fa": "فعالیت",
+                  "en": "Activity"
+                },
+                "width": 140
+              },
+              {
+                "key": "activities",
+                "header": {
+                  "fa": "تعداد",
+                  "en": "Activities"
+                },
+                "width": 80,
+                "type": "number"
+              },
+              {
+                "key": "participants",
+                "header": {
+                  "fa": "شرکت‌کننده",
+                  "en": "Participants"
+                },
+                "width": 100,
+                "type": "number"
+              },
+              {
+                "key": "cost",
+                "header": {
+                  "fa": "هزینه",
+                  "en": "Cost"
+                },
+                "width": 120,
+                "type": "number"
+              }
+            ]
+          }
+        }
+      ],
+      "middle": [
+        {
+          "id": "by-venue",
+          "component": "def:related-table",
+          "options": {
+            "id": "by-venue",
+            "title": {
+              "fa": "فعالیت به تفکیک مکان",
+              "en": "Activities by venue"
+            },
+            "url": "/d/services-sport-by-venue",
+            "idField": "venueId",
+            "columns": [
+              {
+                "key": "venueId",
+                "header": {
+                  "fa": "مکان",
+                  "en": "Venue"
+                },
+                "width": 140
+              },
+              {
+                "key": "activities",
+                "header": {
+                  "fa": "تعداد",
+                  "en": "Activities"
+                },
+                "width": 80,
+                "type": "number"
+              },
+              {
+                "key": "cost",
+                "header": {
+                  "fa": "هزینه",
+                  "en": "Cost"
+                },
+                "width": 120,
+                "type": "number"
+              }
+            ]
+          }
+        },
+        {
+          "id": "by-status",
+          "component": "def:related-table",
+          "options": {
+            "id": "by-status",
+            "title": {
+              "fa": "فعالیت به تفکیک وضعیت",
+              "en": "Activities by status"
+            },
+            "url": "/d/services-sport-by-status",
+            "idField": "status",
+            "columns": [
+              {
+                "key": "status",
+                "header": {
+                  "fa": "وضعیت",
+                  "en": "Status"
+                },
+                "width": 160
+              },
+              {
+                "key": "activities",
+                "header": {
+                  "fa": "تعداد",
+                  "en": "Activities"
+                },
+                "width": 80,
+                "type": "number"
+              }
+            ]
+          }
+        }
+      ],
+      "side": [
+        {
+          "id": "by-discipline",
+          "component": "def:related-table",
+          "options": {
+            "id": "by-discipline",
+            "title": {
+              "fa": "ثبت‌نام به تفکیک رشته",
+              "en": "Registrations by discipline"
+            },
+            "url": "/d/services-sport-registrations-by-discipline",
+            "idField": "disciplineId",
+            "columns": [
+              {
+                "key": "disciplineId",
+                "header": {
+                  "fa": "رشته",
+                  "en": "Discipline"
+                },
+                "width": 140
+              },
+              {
+                "key": "registrations",
+                "header": {
+                  "fa": "ثبت‌نام",
+                  "en": "Registrations"
+                },
+                "width": 100,
+                "type": "number"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

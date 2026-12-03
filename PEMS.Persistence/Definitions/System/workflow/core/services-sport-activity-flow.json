@@ -1,0 +1,85 @@
+{
+  "kind": "workflow",
+  "key": "services-sport-activity-flow",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "برنامه و گزارش فعالیت ورزشی",
+    "en": "Sport activity plan and log"
+  },
+  "description": {
+    "fa": "برنامه و گزارش فعالیت ورزشی",
+    "en": "Sport activity plan and log"
+  },
+  "payload": {
+    "module": "Services",
+    "context": "SportActivity",
+    "name": "Sport activity plan and log",
+    "stages": [
+      {
+        "key": "plan-approval",
+        "name": "Plan approval by the services manager",
+        "nameFa": "تأیید برنامه توسط مدیر خدمات",
+        "order": 1,
+        "stageType": "Sequential",
+        "responsibleRole": "Services.Manager",
+        "approvalStrategy": "AnyApproval",
+        "isMandatory": true,
+        "businessStatus": "plan-approval"
+      },
+      {
+        "key": "planned",
+        "name": "Planned: registration and running",
+        "nameFa": "برنامه‌ریزی‌شده: ثبت‌نام و اجرا",
+        "order": 2,
+        "stageType": "Sequential",
+        "responsibleRole": "Services.SportOfficer",
+        "approvalStrategy": "AnyApproval",
+        "isMandatory": true,
+        "businessStatus": "planned"
+      }
+    ],
+    "transitions": [
+      {
+        "from": null,
+        "to": "plan-approval",
+        "action": "Start",
+        "priority": 0,
+        "label": "Submit the plan",
+        "labelFa": "ارسال برنامه"
+      },
+      {
+        "from": "plan-approval",
+        "to": "planned",
+        "action": "Approve",
+        "priority": 0,
+        "label": "Approve the plan",
+        "labelFa": "تأیید برنامه"
+      },
+      {
+        "from": "plan-approval",
+        "to": null,
+        "action": "Reject",
+        "priority": 0,
+        "label": "Reject the plan",
+        "labelFa": "رد برنامه"
+      },
+      {
+        "from": "planned",
+        "to": null,
+        "action": "Approve",
+        "priority": 0,
+        "label": "Done: closed with participants and cost",
+        "labelFa": "انجام شد: بسته با شرکت‌کننده و هزینه"
+      },
+      {
+        "from": "planned",
+        "to": null,
+        "action": "Reject",
+        "priority": 0,
+        "label": "Cancelled",
+        "labelFa": "لغو شد"
+      }
+    ]
+  }
+}

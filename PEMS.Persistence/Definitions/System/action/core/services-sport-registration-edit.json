@@ -1,0 +1,39 @@
+{
+  "kind": "action",
+  "key": "services-sport-registration-edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ویرایش ردیف: ثبت‌نام مسابقات و کلاس‌ها",
+    "en": "Edit a row: Contest and class registration"
+  },
+  "description": {
+    "fa": "ویرایش ردیف: ثبت‌نام مسابقات و کلاس‌ها",
+    "en": "Edit a row: Contest and class registration"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.update",
+    "parameters": {
+      "recordType": "services-sport-registration",
+      "map": {
+        "personName": "personName",
+        "unit": "unit",
+        "disciplineId": "disciplineId",
+        "contact": "contact",
+        "companions": "companions",
+        "note": "note"
+      },
+      "required": [
+        "personName",
+        "unit"
+      ]
+    },
+    "success": {
+      "fa": "ذخیره شد.",
+      "en": "Saved."
+    },
+    "redirect": "/p/services-sport-activity-plan",
+    "redirectBack": true
+  }
+}

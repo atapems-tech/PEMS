@@ -285,6 +285,42 @@
         "page": "services-general-dashboard",
         "icon": "bi-speedometer2",
         "rule": "Perm:Services.View"
+      },
+      {
+        "key": "services-sport",
+        "parent": "services",
+        "kind": "subheading",
+        "order": 60,
+        "title": {
+          "fa": "ورزش و رفاه",
+          "en": "Sport and welfare"
+        },
+        "rule": "Perm:Services.View"
+      },
+      {
+        "key": "services-sport-activity-plan",
+        "parent": "services",
+        "kind": "link",
+        "order": 61,
+        "title": {
+          "fa": "برنامه و گزارش فعالیت ورزشی",
+          "en": "Sport activity plan and log"
+        },
+        "page": "services-sport-activity-plan",
+        "rule": "Perm:Services.View"
+      },
+      {
+        "key": "services-sport-dashboard",
+        "parent": "services",
+        "kind": "link",
+        "order": 62,
+        "title": {
+          "fa": "داشبورد ورزش و رفاه",
+          "en": "Sport and welfare dashboard"
+        },
+        "page": "services-sport-dashboard",
+        "icon": "bi-speedometer2",
+        "rule": "Perm:Services.View"
       }
     ]
   }

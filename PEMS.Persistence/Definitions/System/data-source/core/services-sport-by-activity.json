@@ -1,0 +1,38 @@
+{
+  "kind": "data-source",
+  "key": "services-sport-by-activity",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "فعالیت‌های ورزشی به تفکیک نوع",
+    "en": "Sport activities by type"
+  },
+  "description": {
+    "fa": "فعالیت‌های ورزشی به تفکیک نوع",
+    "en": "Sport activities by type"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record-aggregate",
+    "parameters": {
+      "recordType": "services-sport-activity-plan",
+      "groupBy": "activityId",
+      "measures": [
+        {
+          "name": "activities",
+          "fn": "count"
+        },
+        {
+          "name": "participants",
+          "fn": "sum",
+          "field": "participants"
+        },
+        {
+          "name": "cost",
+          "fn": "sum",
+          "field": "cost"
+        }
+      ]
+    }
+  }
+}

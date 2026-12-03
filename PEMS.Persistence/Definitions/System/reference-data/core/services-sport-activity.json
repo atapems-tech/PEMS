@@ -1,0 +1,66 @@
+{
+  "kind": "reference-data",
+  "key": "services-sport-activity",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "فعالیت‌های ورزشی و رفاهی",
+    "en": "Sport and welfare activities"
+  },
+  "description": {
+    "fa": "فعالیت‌های ورزشی و رفاهی",
+    "en": "Sport and welfare activities"
+  },
+  "payload": {
+    "list": "services-sport-activity",
+    "recordType": "services-sport-activity",
+    "owner": "platform",
+    "rows": [
+      {
+        "key": "MORNING",
+        "values": {
+          "code": "MORNING",
+          "title": "Morning exercise",
+          "titleFa": "ورزش صبحگاهی",
+          "displayOrder": 10
+        }
+      },
+      {
+        "key": "CONTEST",
+        "values": {
+          "code": "CONTEST",
+          "title": "Contest",
+          "titleFa": "مسابقه",
+          "displayOrder": 20
+        }
+      },
+      {
+        "key": "CLASS",
+        "values": {
+          "code": "CLASS",
+          "title": "Class",
+          "titleFa": "کلاس",
+          "displayOrder": 30
+        }
+      },
+      {
+        "key": "VENUE",
+        "values": {
+          "code": "VENUE",
+          "title": "Venue session",
+          "titleFa": "سانس اماکن",
+          "displayOrder": 40
+        }
+      },
+      {
+        "key": "EXCURSION",
+        "values": {
+          "code": "EXCURSION",
+          "title": "Family excursion",
+          "titleFa": "اردو و گردش خانوادگی",
+          "displayOrder": 50
+        }
+      }
+    ]
+  }
+}
