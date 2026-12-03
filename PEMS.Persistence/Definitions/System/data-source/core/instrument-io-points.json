@@ -4,21 +4,39 @@
   "appKey": "core",
   "version": 1,
   "title": {
-    "en": "Instrument iopoints",
-    "fa": "ابزار IoPoints"
+    "en": "Instrument IO points",
+    "fa": "نقاط IO ابزار"
   },
   "description": {
-    "en": "Instrument iopoints",
-    "fa": "ابزار IoPoints"
+    "en": "Instrument IO points",
+    "fa": "نقاط IO ابزار"
   },
   "payload": {
     "kind": "grid",
-    "provider": "operation",
+    "provider": "entity",
     "parameters": {
-      "model": "Instrument",
-      "action": "IoPoints",
-      "args": {
-        "id": "param:id"
+      "entity": "IOPoint",
+      "fields": [
+        "InstrumentId",
+        "TagNumber",
+        "IOType",
+        "SignalType",
+        "PLCName",
+        "Rack",
+        "Slot",
+        "Channel",
+        "Address",
+        "Description",
+        "IsActive"
+      ],
+      "search": [
+        "TagNumber",
+        "PLCName",
+        "Address",
+        "Description"
+      ],
+      "where": {
+        "IsActive": true
       }
     }
   }

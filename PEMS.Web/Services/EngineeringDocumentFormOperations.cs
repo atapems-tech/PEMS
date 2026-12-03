@@ -89,7 +89,6 @@ public sealed class EngineeringDocumentFormOperations(IEngineeringDocumentServic
 
     private static List<EngDocChoice> Pick<T>(IEnumerable<T> rows, Func<T, string> value, Func<T, string> label) => rows.Select(r => new EngDocChoice(value(r), label(r))).ToList();
 
-    public async Task<List<EngDocChoice>> ProjectsAsync() => Pick(await context.Projects.AsNoTracking().Select(x => new { x.ProjectId, x.ProjectName }).ToListAsync(), x => x.ProjectId.ToString(), x => x.ProjectName);
     public async Task<List<EngDocChoice>> DisciplinesAsync() => Pick(await context.Disciplines.AsNoTracking().Select(x => new { x.DisciplineId, x.Name }).ToListAsync(), x => x.DisciplineId.ToString(), x => x.Name);
     public async Task<List<EngDocChoice>> ContractsAsync() => Pick(await context.Contracts.AsNoTracking().Select(x => new { x.ContractId, x.ContractNo }).ToListAsync(), x => x.ContractId.ToString(), x => x.ContractNo);
     public async Task<List<EngDocChoice>> MaterialRequisitionsAsync() => Pick(await context.MaterialRequisitions.AsNoTracking().Select(x => new { x.MRId, x.MRNumber }).ToListAsync(), x => x.MRId.ToString(), x => x.MRNumber);

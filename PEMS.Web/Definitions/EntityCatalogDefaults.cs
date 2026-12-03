@@ -53,7 +53,8 @@ internal static class EntityCatalogDefaults
                 // SCRUM-1095 (Robust DEC B6): every scalar column, so the equipment, maintenance and reliability definitions read the register through the generic providers
                 "EquipmentType", "EquipmentClassId", "ClassificationConfidence", "ClassificationSource", "ProjectId", "DisciplineId", "Manufacturer", "Model", "SerialNumber", "Description",
                 "Area", "PIDNumber", "FunctionalLocationId", "ParentEquipmentId", "InstallationDate", "RelatedMRId", "MRNumberRaw", "PONumberRaw", "CreatedDate").Writable("TagNumber", "Name", "EquipmentType", "ProjectId", "DisciplineId", "Manufacturer", "Model", "SerialNumber", "Description", "Status", "IsActive", "CreatedDate"))   // SCRUM-667: the choices of the AI tag approval form
-        .Add<EngineeringDocument>("DocumentId", e => e.Read("EngineeringDocuments.View").Readable("ProjectId", "DisciplineId"))   // R6 (D-944-07): the Documents count of a project, read as the engineering documents list
+        .Add<EngineeringDocument>("DocumentId", e => e.Read("EngineeringDocuments.View").Readable("ProjectId", "DisciplineId", "DocumentNo", "Title", "Status", "CommentStatus", "IsActive", "CreatedDate",
+            "ApprovedDate", "PlannedDate", "ActualDate"))   // R6 (D-944-07): the Documents count of a project, read as the engineering documents list; B11 (SCRUM-1135): the fields the reports, executive and home figures of B3 read, with the Status/CommentStatus of the PendingApproval, Rejected and ReturnedWithComments rules
         .Add<ApplicationUser>("Id", e => e.Roles(AdminRoles, null).Readable("UserName"))
         .Add<Permission>("PermissionId", e => e.Roles(AdminRoles, null).Readable("Name", "IsActive"))
         .Add<Employee>("EmployeeId", e => e.Roles(OrganizationRoles, OrganizationRoles)   // SCRUM-687: the edit form loads the row and entity.update writes the personal fields (the checks are the Employee.ValidateEdit operation)
@@ -200,5 +201,34 @@ internal static class EntityCatalogDefaults
         // Robust DEC B7 MNT, crews (SCRUM-1107): the maintenance roles, read with Crew.View as CrewAdmin.RoleChoices checked; read only, the role master data stays where it is
         .Add<MaintenanceRole>("MaintenanceRoleId", e => e.Read("Crew.View").Readable("Name", "DisciplineId", "Level", "IsCrewLeadRole", "IsActive", "CreatedDate"))
         // Robust DEC B7 MNT, job plans (SCRUM-1127): the tasks of a job plan, read only, with the view permission of the JobPlanPage operations (JobPlan.View); add and remove stay on the job plan service
-        .Add<MaintenanceTask>("MaintenanceTaskId", e => e.Read("JobPlan.View").Readable("JobPlanId", "TaskNumber", "Title", "Description", "EstimatedDurationMinutes", "IsActive"));
+        .Add<MaintenanceTask>("MaintenanceTaskId", e => e.Read("JobPlan.View").Readable("JobPlanId", "TaskNumber", "Title", "Description", "EstimatedDurationMinutes", "IsActive"))
+        // B2 PRD (Robust DEC, SCRUM-1076): production targets, outputs and losses, read only with Production.View, the permission the production read operations check.
+        // Writes stay on IProductionTargetService and IProductionRunService (outputs post inventory); B3 and the B2 run slices read these through the generic grid and aggregate
+        .Add<ProductionTarget>("ProductionTargetId", e => e.Read("Production.View")
+            .Readable("TargetDate", "ProductionOrderId", "MaterialItemId", "ProductionWorkCenterId", "ShiftDefinitionId", "TargetQuantity", "UomId", "IsActive", "CreatedDate"))
+        .Add<ProductionOutput>("ProductionOutputId", e => e.Read("Production.View")
+            .Readable("ProductionRunId", "MaterialItemId", "ProductionBatchId", "Quantity", "UomId", "OutputClassification", "InventoryTransactionId", "EmployeeId", "TransactionDate", "Notes"))
+        .Add<ProductionLoss>("ProductionLossId", e => e.Read("Production.View")
+            .Readable("ProductionRunId", "Quantity", "UomId", "LossCategory", "EmployeeId", "TransactionDate", "Notes"))
+        // Robust DEC B7 MNT, work orders (SCRUM-1129): the work order and its spare usage, read only, with WorkOrder.View, the permission the WorkOrderPage, WorkOrderDetail and CmmsOperations reads check;
+        // every scalar column of the domain is readable (the reports, calendar and home figures of B3 read them); the writes stay on the work order lifecycle service
+        .Add<WorkOrder>("WorkOrderId", e => e.Read("WorkOrder.View")
+            .Readable("EquipmentId", "MaintenancePlanId", "DueDate", "SourceWorkRequestId", "WorkOrderNumber", "WorkOrderType", "Priority", "Status", "AssignedTo", "AssignedTeamId", "AssignedEmployeeId",
+                "FailureModeCode", "FailureCauseCode", "FailureModeId", "FailureCauseId", "RootCause", "FailureEffect", "IsHseRelated", "DowntimeHours", "ContractorCost", "ContractorName", "StartDate",
+                "CompletionDate", "PlannedStart", "PlannedFinish", "Description", "CreatedDate", "IsActive", "OriginatingOrganization", "OriginatingDisciplineId", "OriginatingRequestedById",
+                "ResponsibleOrganization", "ResponsibleDisciplineId"))
+        .Add<MaintenanceSpareUsage>("MaintenanceSpareUsageId", e => e.Read("WorkOrder.View")
+            .Readable("WorkOrderId", "MaterialItemId", "Quantity", "UnitCost", "TotalCost", "ReturnedQuantity", "UsageDate", "Description", "CreatedDate", "IsActive"))
+        // Robust DEC B11 DOC (SCRUM-1135): the document tables B3's reports, executive dashboard and home figures read, read only, each with the permission its operations check today
+        // (EngDocDetail.Revisions, VdrDetail.Head/Submissions, OcrPage.Queue/Counts, DocumentPage.Transmittal*); the writes stay on their services until the B11 write slices
+        .Add<DocumentRevision>("RevisionId", e => e.Read("EngineeringDocuments.View")
+            .Readable("DocumentId", "RevisionNo", "Status", "IssuedDate", "IsActive"))
+        .Add<VDRItem>("DocumentId", e => e.Read("VDR.View")
+            .Readable("ProjectId", "DisciplineId", "VendorId", "WorkflowStatus", "IsActive", "CreatedDate"))
+        .Add<VDRSubmission>("VDRSubmissionId", e => e.Read("VDR.View")
+            .Readable("VDRItemId", "RevisionNo", "VendorActualIssuedDate", "ReviewCategory", "CreatedDate"))
+        .Add<DocumentAttachment>("AttachmentId", e => e.Read("OCRProcessing.View")
+            .Readable("AIStatus", "IntakeStage", "IsActive"))
+        .Add<Transmittal>("TransmittalId", e => e.Read("Transmittal.View")
+            .Readable("ProjectId", "Status", "TransmittalDate", "IsActive"));
 }

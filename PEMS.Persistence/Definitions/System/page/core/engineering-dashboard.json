@@ -59,8 +59,8 @@
               {
                 "field": "projectId",
                 "source": "/d/eng-dash-projects",
-                "valueField": "value",
-                "labelField": "label"
+                "valueField": "projectId",
+                "labelField": "projectName"
               },
               {
                 "field": "disciplineId",

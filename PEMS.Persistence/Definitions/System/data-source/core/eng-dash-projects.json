@@ -13,11 +13,18 @@
   },
   "payload": {
     "kind": "grid",
-    "provider": "operation",
+    "provider": "entity",
     "parameters": {
-      "model": "EngineeringDashboard",
-      "action": "Projects",
-      "args": {}
+      "entity": "Project",
+      "fields": [
+        "ProjectName"
+      ],
+      "sort": [
+        "ProjectName"
+      ],
+      "where": {
+        "IsActive": true
+      }
     }
   }
 }

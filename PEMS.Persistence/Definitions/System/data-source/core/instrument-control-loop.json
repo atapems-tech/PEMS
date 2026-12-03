@@ -4,21 +4,34 @@
   "appKey": "core",
   "version": 1,
   "title": {
-    "en": "Instrument controlloop",
-    "fa": "ابزار ControlLoop"
+    "en": "Instrument control loop",
+    "fa": "حلقه کنترل ابزار"
   },
   "description": {
-    "en": "Instrument controlloop",
-    "fa": "ابزار ControlLoop"
+    "en": "Instrument control loop",
+    "fa": "حلقه کنترل ابزار"
   },
   "payload": {
     "kind": "grid",
-    "provider": "operation",
+    "provider": "entity",
     "parameters": {
-      "model": "Instrument",
-      "action": "ControlLoop",
-      "args": {
-        "id": "param:id"
+      "entity": "ControlLoop",
+      "fields": [
+        "InstrumentId",
+        "LoopNumber",
+        "Description",
+        "ProcessArea",
+        "ControllerType",
+        "ControllerSystem",
+        "IsActive"
+      ],
+      "search": [
+        "LoopNumber",
+        "Description",
+        "ProcessArea"
+      ],
+      "where": {
+        "IsActive": true
       }
     }
   }

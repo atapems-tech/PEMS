@@ -145,8 +145,6 @@ public sealed class DocumentPagesOperations(
         return d.TopDelayedVendors.Select((v, i) => new VdrRiskVendorRow(i + 1, v.VendorName, ids.FirstOrDefault(x => x.Name == v.VendorName)?.VendorId, v.OverdueCount, v.AverageDelayDays, v.RiskLevel)).ToList();
     }
 
-    public async Task<List<DocChoice>> VdrProjectsAsync() => await context.Projects.AsNoTracking().OrderBy(x => x.ProjectName).Select(x => new DocChoice(x.ProjectId.ToString(), x.ProjectName)).ToListAsync();
-
     public async Task<List<DocChoice>> VdrVendorsAsync() => await context.Vendors.AsNoTracking().OrderBy(x => x.Name).Select(x => new DocChoice(x.VendorId.ToString(), x.Name)).ToListAsync();
 
     public Task<List<DocChoice>> VdrStatusesAsync()
@@ -296,7 +294,6 @@ public sealed class DocumentPagesOperations(
         => await DetailAsync(id) is { } d ? d.Comments.Select(c => new ReviewCommentRow(c.EngineeringDocumentCommentId, c.CommentText, c.RaisedByName, c.RaisedDate, c.ActionStatus, c.ResponseText, string.IsNullOrEmpty(c.ResponseText))).ToList() : [];
 
     // ---------------------------------------------------------------- upload and intelligence
-    public async Task<List<DocChoice>> UploadProjectsAsync() => await context.Projects.AsNoTracking().Where(x => x.IsActive).Select(x => new DocChoice(x.ProjectId.ToString(), x.ProjectName)).ToListAsync();
 
     public async Task<List<IntelligenceCountsRow>> IntelligenceCountsAsync()
     {

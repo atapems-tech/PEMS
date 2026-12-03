@@ -13,10 +13,19 @@
   },
   "payload": {
     "kind": "grid",
-    "provider": "operation",
+    "provider": "entity",
     "parameters": {
-      "model": "MaterialItem",
-      "action": "Categories"
-    }
+      "entity": "MaterialCategory",
+      "fields": [
+        "Name"
+      ],
+      "sort": [
+        "Name"
+      ],
+      "where": {
+        "IsActive": true
+      }
+    },
+    "permission": "MaterialItem.View"
   }
 }

@@ -503,11 +503,11 @@
               "en": "Alarms",
               "fa": "آلارم‌ها"
             },
-            "url": "/d/instrument-alarms?f.id={{params.id|url}}",
-            "idField": "id",
+            "url": "/d/instrument-alarms?f.instrumentId=eq:{{params.id|url}}",
+            "idField": "alarmId",
             "columns": [
               {
-                "key": "id",
+                "key": "alarmId",
                 "header": {
                   "en": "Alarm id",
                   "fa": "شناسه آلارم"
@@ -584,7 +584,7 @@
                 "actions": [
                   {
                     "key": "cause-effect",
-                    "url": "/f/instrument-add-cause-effect?alarmId={id}",
+                    "url": "/f/instrument-add-cause-effect?alarmId={alarmId}",
                     "method": "get",
                     "label": {
                       "en": "Add a cause and effect",
@@ -686,8 +686,8 @@
               "en": "Control loop",
               "fa": "حلقه کنترل"
             },
-            "url": "/d/instrument-control-loop?f.id={{params.id|url}}",
-            "idField": "id",
+            "url": "/d/instrument-control-loop?f.instrumentId=eq:{{params.id|url}}",
+            "idField": "loopId",
             "columns": [
               {
                 "key": "loopNumber",
@@ -741,8 +741,8 @@
               "en": "IO points",
               "fa": "نقاط IO"
             },
-            "url": "/d/instrument-io-points?f.id={{params.id|url}}",
-            "idField": "id",
+            "url": "/d/instrument-io-points?f.instrumentId=eq:{{params.id|url}}",
+            "idField": "iOPointId",
             "columns": [
               {
                 "key": "tagNumber",
@@ -753,7 +753,7 @@
                 "width": 130
               },
               {
-                "key": "ioType",
+                "key": "iOType",
                 "header": {
                   "en": "IO type",
                   "fa": "نوع IO"
@@ -769,7 +769,7 @@
                 "width": 100
               },
               {
-                "key": "plcName",
+                "key": "pLCName",
                 "header": {
                   "en": "PLC",
                   "fa": "PLC"

@@ -13,10 +13,13 @@
   },
   "payload": {
     "kind": "grid",
-    "provider": "operation",
+    "provider": "entity",
     "parameters": {
-      "model": "EngDocForm",
-      "action": "Projects"
-    }
+      "entity": "Project",
+      "fields": [
+        "ProjectName"
+      ]
+    },
+    "permission": "EngineeringDocuments.View"
   }
 }

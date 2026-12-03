@@ -9,6 +9,106 @@ and theme and were reconstructed from the git history (initial import 2026-09-05
 
 - SCRUM-1165: the shared partials nothing renders at run time are deleted: `_BarcodePanel`, `_EquipmentIdentity`, `_RcmErrors`, `_HelpStandardBadges`, `_HelpVisual`, `_HelpNodeTree`, `_PemsResourceHeader`, `_BkChartScripts`, `_BkChartStyles` (pages load the chart bundle with the `script-island` component), the `_PageHeader` and `_Pagination` adapters and the PEMS.UI partials behind them (`_PemsPageHeader`, `_PemsPagination`), with `BarcodePanelViewModel`, `ResourceHeaderViewModel`, `PaginationViewModel`, the types only they used (`PaginationModel`, `PaginationTexts`, `PaginationView`, `PageHeaderModel`, `HelpVisualTreeBuilder`, `HelpNodeTreeItem`). Their golden files and the tests that only checked them are dropped; nothing a user sees changes.
 
+## 2026-12-04 - SCRUM-1154: entity row scope, rules ORed with bypass permissions (hamid)
+
+### Added
+
+- SCRUM-1154 (Robust DEC B4, engine): a registered entity may name ONE row scope, made of rules that are ORed, plus bypass permissions (any one of them lets the user see and write every row).
+  - `Owner("OwnerUserId", "Correspondence.Admin", sharedWhenEmpty: true)` is the short form: one owner rule on the user id that stamps new rows.
+  - `Rows(s => s.Owner("AssignedToEmployeeId", EntityUserKey.EmployeeId).Owner("ReporterEmployeeId", EntityUserKey.EmployeeId).Owner("AssignedByApplicationUserId", stamp: true).Bypass("A.View", "B.View"))` is the long form: an owner rule per field, each matched by the user id or by the user's employee id.
+  - The scope is applied at one query root, `EntityRows.Of`. It covers:
+    - the `entity` grid, with its counts and lookups;
+    - `entity-options`;
+    - the record loader of the edit forms;
+    - `entity-aggregate`;
+    - the writes by id (`entity.update`, `entity.delete`, `entity.toggle`).
+  - A row outside the scope is "not found", never "forbidden". An unknown user matches no owner rule (fail closed). A row without an owner is shared when its rule says so: everyone reads it, and only the bypass writes it.
+  - `entity.create` stamps the user's id into the stamped owner fields. Only the bypass may name another owner or leave a shared row. `entity.update` refuses to change a stamped owner without the bypass; reassigning through an owner rule that does not stamp is an ordinary write.
+  - A unique rule still compares every row. An entity without a scope is unchanged.
+  - `EntityRowRule` is abstract, so membership rules (B11: the user's disciplines; tm: workspace members, watchers) are more subclasses. `EntityRows.In` builds their "value in the user's list" condition.
+
+## 2026-12-04 - SCRUM-1135: the document tables are registered for the generic entity provider (hamid)
+
+### Changed
+
+- SCRUM-1135 (Robust DEC B11): the document tables are readable through the generic `entity` provider, read only, each with the permission its operations check today. B3's reports, executive dashboard and home figures use them.
+  - `EngineeringDocument` (EngineeringDocuments.View) adds DocumentNo, Title, Status, CommentStatus, IsActive, CreatedDate, ApprovedDate, PlannedDate and ActualDate.
+  - New registrations:
+    - `DocumentRevision` (EngineeringDocuments.View);
+    - `VDRItem` and `VDRSubmission` (VDR.View);
+    - `DocumentAttachment` (OCRProcessing.View): AIStatus, IntakeStage;
+    - `Transmittal` (Transmittal.View).
+
+## 2026-12-04 - SCRUM-1062: Robust DEC B9, store requisition warehouse choices on the generic entity-options provider (hamid)
+
+### Changed
+
+- SCRUM-1062: `store-requisition-warehouses` (the warehouse choice of the new store requisition form) reads the active warehouses through `entity-options` over `Warehouse`, by code, with `StoreRequisition.View`, the permission the `StoreRequisition.Warehouses` operation checked. Same rows, same order.
+
+### Removed
+
+- SCRUM-1062: the `StoreRequisition.Warehouses` operation.
+
+## 2026-12-04 - SCRUM-1169: Robust DEC B6, the mechanical equipment active switch on entity.toggle (hamid)
+
+### Changed
+
+- SCRUM-1169 (Robust DEC B6, unit mechanical): the active switch of the mechanical equipment list uses the generic `entity.toggle` on MechanicalEquipment `IsActive` instead of `MechanicalEquipment.ToggleActive`. Access is unchanged: neither the operation nor the entity checks a permission. `ToggleActiveAsync` is removed, and the classification commands return `Mech_Err_*` resource keys in fa and en. Counts, head, the rotating and static lists, and the classification stay on the operation.
+## 2026-12-04 - SCRUM-1061: Robust DEC B9, material category, unit and warehouse choices on the generic providers (hamid)
+
+### Changed
+
+- SCRUM-1061: the category, unit and warehouse choices of the material item and stock forms (`material-item-categories`, `material-item-uoms`, `material-item-warehouses`) read `entity-options` over `MaterialCategory` (by name), `MaterialUOM` (by code) and `Warehouse` (by code), active only. The category filter of the material list (`material-item-categories-filter`) reads the `entity` grid over `MaterialCategory`; the page binding reads `materialCategoryId`/`name`. Each keeps the permission the operations checked (`MaterialItem.View`). Same rows, same order.
+
+### Removed
+
+- SCRUM-1061: the `MaterialItem.Categories`, `MaterialItem.Uoms` and `MaterialItem.Warehouses` operations.
+
+## 2026-12-04 - SCRUM-1135: engineering project choices on the generic entity provider (hamid)
+
+### Changed
+
+- SCRUM-1135 (Robust DEC B11, unit eng): the project choices of the engineering screens read `Project` through the generic providers.
+  - `eng-dash-projects` (the engineering dashboard filter) uses `entity`, active projects sorted by name. Its operation checked no permission, and neither does `Project`. The `engineering-dashboard` page filter reads `projectId`/`projectName`.
+  - `eng-doc-form-projects` uses `entity` and `eng-doc-form-projects-opts` (create and edit engineering document forms) uses `entity-options`. Both list all projects, as before, with the permission `EngineeringDocuments.View`.
+  - The unused `EngineeringDashboard.Projects` and `EngDocForm.Projects` are removed from their interfaces and services.
+
+## 2026-12-04 - SCRUM-1156: Robust DEC B6, instrument passport lists and the active switch on the generic entity providers (hamid)
+
+### Changed
+
+- SCRUM-1156 (Robust DEC B6, unit instrument): the instrument passport reads its alarms, control loop and IO points through the generic `entity` grid instead of `InstrumentOperations`:
+  - The three lists read Alarm, ControlLoop and IOPoint where `IsActive`. The passport page filters them by `f.instrumentId`, and its id fields and column keys follow the entity keys (`alarmId`, `loopId`, `iOPointId`, `iOType`, `pLCName`).
+  - The active switch on the instruments list uses `entity.toggle` on Instrument `IsActive`. Access is unchanged: neither the operation nor the entity checks a permission.
+  - `AlarmsAsync`, `ControlLoopAsync`, `IoPointsAsync` and `ToggleActiveAsync` and their row records are removed.
+  - The kept commands return `Inst_Err_*` resource keys in fa and en.
+  - Calibrations, cause and effect, head, counts, list, the add commands, raise work request and generate calibration work order stay on operations. The engine gaps are tracked in SCRUM-1155.
+## 2026-12-04 - SCRUM-1134: VDR project choices on the generic entity provider (hamid)
+
+### Changed
+
+- SCRUM-1134 (Robust DEC B11, unit vdr): the project choices of the VDR screens read `Project` through the generic providers.
+  - `vdr-projects` (the VDR list filter) uses `entity` sorted by name, all projects as before, with the permission `VDR.View`. The `vdr` page filter reads `projectId`/`projectName`.
+  - `vdr-import-project-options` uses `entity` and `vdr-import-project-options-opts` uses `entity-options`, active projects, with the permission `VDR.View`.
+  - `vdr-project-options` (new VDR form) uses `entity-options`, active projects. Its operation checked no permission, and neither does `Project`.
+  - The unused `DocumentPage.VdrProjects`, `DocImportPage.VdrProjectOptions` (with its private `ProjectsAsync` helper) and `MdbOptions.Projects` are removed.
+
+## 2026-12-04 - SCRUM-1129: Robust DEC B7, WorkOrder and MaintenanceSpareUsage registered for the generic entity provider (hamid)
+
+### Added
+
+- SCRUM-1129: `WorkOrder` and `MaintenanceSpareUsage` are registered for the generic entity provider, read only, with `WorkOrder.View` (the permission of the WorkOrderPage, WorkOrderDetail and CmmsOperations reads). Every scalar column of the domain is readable; the writes stay on the work order lifecycle service. No definition or table changes.
+- Plan row 1164: the engine gap of an `entity.update` step that exposes the row before the change to later steps (status history rows).
+
+## 2026-12-04 - SCRUM-1133: document upload project choices on the generic entity provider (hamid)
+
+### Changed
+
+- SCRUM-1133 (Robust DEC B11, unit document): `document-upload-projects-opts` (the document upload form) and `document-upload-projects` read the active `Project` rows through `entity-options` and `entity`.
+  - Access is unchanged: neither the operation nor `Project` names a permission.
+  - One visible difference: the form options are now sorted by name.
+  - `DocumentPage.UploadProjects` is removed from `IDocumentPagesOperations` and `DocumentPagesOperations`.
+
 ## 2026-12-04 - SCRUM-1131: MDR import project choices on the generic entity provider (hamid)
 
 ### Changed

@@ -13,10 +13,16 @@
   },
   "payload": {
     "kind": "grid",
-    "provider": "operation",
+    "provider": "entity",
     "parameters": {
-      "model": "DocumentPage",
-      "action": "VdrProjects"
-    }
+      "entity": "Project",
+      "fields": [
+        "ProjectName"
+      ],
+      "sort": [
+        "ProjectName"
+      ]
+    },
+    "permission": "VDR.View"
   }
 }

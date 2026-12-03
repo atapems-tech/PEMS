@@ -11,17 +11,11 @@ public sealed record InstrumentHeadRow(int Id, string EquipmentTag, string Instr
 
 public sealed record InstrumentCalibrationRow(int Id, DateTime CalibrationDate, string CalibrationType, string StandardReference, string AsFound, string AsLeft, string Result, string Technician, string CertificateNo, DateTime? NextDue, string Remarks);
 
-public sealed record InstrumentAlarmRow(int Id, string AlarmTag, string AlarmType, string Priority, string SetPoint, string Unit, string Description, string Action);
-
 public sealed record InstrumentCauseEffectRow(int Id, string AlarmTag, string Cause, string Effect, string ActionType, string TripSignal);
 
-public sealed record InstrumentControlLoopRow(int Id, string LoopNumber, string Description, string ProcessArea, string ControllerType, string ControllerSystem);
-
-public sealed record InstrumentIoPointRow(int Id, string TagNumber, string IoType, string SignalType, string PlcName, string Rack, string Slot, string Channel, string Address, string Description);
-
 /// <summary>
-/// The instrument passport as operations (SCRUM-708): the list, the passport head and its calibrations, alarms, cause and effect, control loop and IO points (reads); the calibration, alarm, cause and effect and control loop commands
-/// (append-only calibrations cache the due dates on the instrument); the active switch; and the two commands that make another record from the passport: a work request from a cause and effect and a calibration work order. The
+/// The instrument passport as operations (SCRUM-708): the list, the passport head and its calibrations and cause and effect (reads; the alarm, control loop and IO point lists and the active switch are entity definitions, SCRUM-1156); the calibration, alarm, cause and effect and control loop commands
+/// (append-only calibrations cache the due dates on the instrument); and the two commands that make another record from the passport: a work request from a cause and effect and a calibration work order. The
 /// controller checked no module permission, so the operations carry none (signed-in users only, as before). Create and edit are entity definitions.
 /// </summary>
 public interface IInstrumentOperations
@@ -38,17 +32,8 @@ public interface IInstrumentOperations
     [PEMS.Application.Common.PemsOperation("Instrument", "Calibrations")]
     Task<List<InstrumentCalibrationRow>> CalibrationsAsync(int id);
 
-    [PEMS.Application.Common.PemsOperation("Instrument", "Alarms")]
-    Task<List<InstrumentAlarmRow>> AlarmsAsync(int id);
-
     [PEMS.Application.Common.PemsOperation("Instrument", "CauseEffects")]
     Task<List<InstrumentCauseEffectRow>> CauseEffectsAsync(int id);
-
-    [PEMS.Application.Common.PemsOperation("Instrument", "ControlLoop")]
-    Task<List<InstrumentControlLoopRow>> ControlLoopAsync(int id);
-
-    [PEMS.Application.Common.PemsOperation("Instrument", "IoPoints")]
-    Task<List<InstrumentIoPointRow>> IoPointsAsync(int id);
 
     [PEMS.Application.Common.PemsOperation("Instrument", "AddCalibration")]
     Task<(bool Success, string? Error)> AddCalibrationAsync(int instrumentId, DateTime calibrationDate, string result, string? calibrationType = null, string? standardReference = null, string? asFound = null,
@@ -62,9 +47,6 @@ public interface IInstrumentOperations
 
     [PEMS.Application.Common.PemsOperation("Instrument", "AssignControlLoop")]
     Task<(bool Success, string? Error)> AssignControlLoopAsync(int instrumentId, string loopNumber, string? description = null, string? processArea = null, string? controllerType = null, string? controllerSystem = null);
-
-    [PEMS.Application.Common.PemsOperation("Instrument", "ToggleActive")]
-    Task<(bool Success, string? Error)> ToggleActiveAsync(int id);
 
     [PEMS.Application.Common.PemsOperation("Instrument", "RaiseWorkRequest")]
     Task<(bool Success, string? Error)> RaiseWorkRequestAsync(int causeEffectId);
