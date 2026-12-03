@@ -238,6 +238,19 @@ public sealed class FormEngineRenderTests
     }
 
     [Fact]
+    public void A_first_line_suggestion_is_written_on_its_text_area_and_the_script_asks_only_when_that_line_changes()
+    {
+        // R4: the part request free text is the first line of the attributes text area
+        var area = new FieldDescriptor { Name = "attributes", Label = T("Attributes", "مشخصات"), Kind = FieldKind.TextArea, Suggest = new() { Source = "/d/pc-class-suggestions?text={value}", Fill = new Dictionary<string, string> { ["technicalClassId"] = "id" }, FirstLine = true } };
+        var html = System.Net.WebUtility.HtmlDecode(Render(Form(1, area, F("technicalClassId"))));
+        Assert.Matches("<textarea[^>]*name=\"attributes\"[^>]*data-pems-watch", html);
+        Assert.Contains("\"firstLine\":true", html);
+        Assert.DoesNotContain("firstLine", System.Net.WebUtility.HtmlDecode(Render(Form(1, F("partName") with { Suggest = area.Suggest! with { FirstLine = false } }, F("technicalClassId")))));
+        var js = File.ReadAllText(Path.Combine(Root(), "PEMS.UI", "wwwroot", "pems-field-watch.js"));
+        Assert.Contains("if (firstLine) { var now = current(); if (now === lastLine) return; lastLine = now; }", js);
+    }
+
+    [Fact]
     public void A_suggestion_and_a_check_are_written_on_their_field_only_and_the_script_reads_local_sources_without_markup_strings()
     {
         // SCRUM-947 (R4): the technical-class suggestion and the duplicate check of the part request form

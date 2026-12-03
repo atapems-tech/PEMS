@@ -612,6 +612,9 @@
                     }
                   }
                 ]
+              },
+              "firstLine": {
+                "type": "boolean"
               }
             },
             "required": [

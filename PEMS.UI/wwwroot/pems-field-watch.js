@@ -6,6 +6,7 @@
 //  - suggest: one item fills the fields named in fill (field name to a value of the item); several are shown as candidates under the ambiguous note, a pick fills.
 //  - check: read only; the items are lines of the named columns in the tone of their toneField value, under the found text ({0} the count), or the empty text.
 //    It also runs again when a field named in its source changes, and at once for a field that already has a value.
+//  - suggest.firstLine (a text area): only the first line is the typed text, and only a change of that line asks again.
 // Markup is built with DOM calls only; texts come from the definition.
 (function () {
     'use strict';
@@ -39,9 +40,10 @@
         return c && c.tagName ? c : null;
     }
 
-    function address(source, input) {
+    function address(source, input, value) {
         return source.replace(PLACEHOLDER, function (m, name) {
-            var c = name === 'value' ? input : control(input.form, name);
+            if (name === 'value') return encodeURIComponent(text(value).trim());
+            var c = control(input.form, name);
             return encodeURIComponent(c ? text(c.value).trim() : '');
         });
     }
@@ -72,6 +74,9 @@
         box.hidden = true;
         input.parentNode.insertBefore(box, input.nextSibling);
         var timer = null, seq = 0;
+        var firstLine = !!(suggest && suggest.firstLine);
+        function current() { var v = text(input.value); return firstLine ? v.split(/\r?\n/)[0] : v; }
+        var lastLine = current();
 
         function fill(item) {
             Object.keys(suggest.fill || {}).forEach(function (target) {
@@ -125,10 +130,11 @@
 
         function run() {
             var mine = ++seq;
-            if (!text(input.value).trim()) { box.textContent = ''; box.hidden = true; return; }
+            var value = current();
+            if (!value.trim()) { box.textContent = ''; box.hidden = true; return; }
             var jobs = [
-                suggest ? items(address(suggest.source, input)).catch(function () { return null; }) : Promise.resolve(null),
-                check ? items(address(check.source, input)).catch(function () { return null; }) : Promise.resolve(null)
+                suggest ? items(address(suggest.source, input, value)).catch(function () { return null; }) : Promise.resolve(null),
+                check ? items(address(check.source, input, value)).catch(function () { return null; }) : Promise.resolve(null)
             ];
             Promise.all(jobs).then(function (answers) {
                 if (mine !== seq) return;   // the text changed meanwhile: this answer is old
@@ -140,8 +146,12 @@
         }
 
         function schedule() { clearTimeout(timer); timer = setTimeout(run, DELAY_MS); }
-        input.addEventListener('input', schedule);
-        input.addEventListener('change', schedule);
+        function changed() {
+            if (firstLine) { var now = current(); if (now === lastLine) return; lastLine = now; }   // a change below the first line asks nothing
+            schedule();
+        }
+        input.addEventListener('input', changed);
+        input.addEventListener('change', changed);
         if (check) {
             namesIn(check.source).forEach(function (name) {
                 var c = control(input.form, name);

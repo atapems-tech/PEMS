@@ -50,6 +50,17 @@ public sealed class FormFieldWatchTests
     }
 
     [Fact]
+    public void A_suggestion_may_read_the_first_line_of_a_text_area_only_when_it_says_so()
+    {
+        // R4: the part request free text is the first line of the attributes text area
+        var firstLine = ClassSuggest with { FirstLine = true };
+        Assert.Empty(FormEngine.CheckDefinition(Form(F("attributes", FieldKind.TextArea) with { Suggest = firstLine }, F("classCode"))));
+        Assert.Contains("/fields/0/suggest", PointersOf(Form(F("attributes", FieldKind.TextArea) with { Suggest = ClassSuggest }, F("classCode"))));
+        Assert.Contains("/fields/0/suggest", PointersOf(Form(F("attributes", FieldKind.TextArea) with { Suggest = firstLine, ItemRows = new() { Columns = [new() { Key = "name", Label = T("Name", "نام") }] } }, F("classCode"))));
+        Assert.Empty(FormEngine.CheckDefinition(Form(F("partName") with { Suggest = firstLine }, F("classCode"))));   // a text field has one line anyway
+    }
+
+    [Fact]
     public void A_check_names_values_of_its_items_and_known_tones()
     {
         Assert.Contains("/fields/0/check", PointersOf(Form(F("mpn", FieldKind.TextArea) with { Check = DuplicateCheck }, F("maker"))));

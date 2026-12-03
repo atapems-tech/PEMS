@@ -665,6 +665,9 @@
                           }
                         }
                       ]
+                    },
+                    "firstLine": {
+                      "type": "boolean"
                     }
                   },
                   "required": [
