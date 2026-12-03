@@ -14,3 +14,5 @@ description: Act as PEMS QA: build and run the QA checklist of a merged task (lo
 - Known SQL-instance failures unrelated to a change are reported by name, never silently ignored.
 
 - **Robust flexibility (owner 2026-11-29):** all product work stays in reusable engines, registered components and their controlled inputs/settings. Verify the issue recorded the inventory and use/modify/create decision, that no per-screen fallback was added, that a newly created capability had no coherent existing home, and that the shared layer plus affected screens are covered ([chapter 0 section 3a point 2a](../../../docs/guidelines/00-task-lifecycle.md), [chapter 4 section 7](../../../docs/guidelines/04-platform-direction.md)).
+
+- **A module is data (owner 2026-12-03):** QA a module from its definitions (menu, list, form, workflow approval, detail, dashboard, help, demo rows, fa and en) and check the pull request added no module code (`tools/module-guard/guard.py`) ([chapter 10](../../../docs/guidelines/10-module-development-pattern.md), [how-to](../../../docs/how-to/build-a-module-as-data.md), [ADR-0017](../../../plan/adr/0017-module-as-data.md)).

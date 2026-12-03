@@ -1,0 +1,193 @@
+# How to build a PEMS module as data
+
+For module builders (developers and agents). Rule: [guideline chapter 10](../guidelines/10-module-development-pattern.md), decision: [ADR-0017](../../plan/adr/0017-module-as-data.md). A module is a set of JSON definitions; you write no C#, Razor, script or style.
+
+## 0. Before you start
+
+1. Pick the **module key** (`appKey`): lowercase letters, digits and `-`, for example `tool-loans`. Every file of the module lives in `PEMS.Persistence/Definitions/System/{kind}/{module}/{key}.json`.
+2. Search Jira and `PEMS.Persistence/Definitions/System` for an existing module, list or page that already covers part of it (no overlap with what PEMS has).
+3. Check the kinds you need are on `main` (`record-type`, `permission-set`, `workflow`, `help-article` arrive with SCRUM-34/38, 1000, 999, 985). Until a kind is on `main`, keep its files on your branch: an unknown kind stops the application start.
+
+## 1. The envelope (every file)
+
+```json
+{
+  "kind": "record-type",
+  "key": "loan",
+  "appKey": "tool-loans",
+  "version": 1,
+  "title": { "fa": "امانت ابزار", "en": "Tool loan" },
+  "description": { "fa": "...", "en": "..." },
+  "payload": { }
+}
+```
+
+The path must be `record-type/tool-loans/loan.json`. Unknown envelope properties are refused; every text has `fa` and `en`, not empty. No script, inline style or external address anywhere.
+
+## 2. Worked example: a tool loan register
+
+Requirement: staff borrow tools; a loan is requested, approved by the store keeper and closed on return; a list page, a form, a detail page, a dashboard tile, a menu entry, permissions, a help article and demo rows.
+
+### 2.1 Permissions and roles - `permission-set/tool-loans/access.json` (payload)
+
+```json
+{
+  "module": "ToolLoans",
+  "permissions": [
+    { "name": "ToolLoans.View",    "title": { "fa": "مشاهده امانت‌ها", "en": "View loans" } },
+    { "name": "ToolLoans.Create",  "title": { "fa": "ثبت امانت", "en": "Request a loan" } },
+    { "name": "ToolLoans.Approve", "title": { "fa": "تایید امانت", "en": "Approve a loan" } }
+  ],
+  "roles": [ { "name": "ToolLoans.StoreKeeper", "title": { "fa": "انباردار ابزار", "en": "Tool store keeper" } } ],
+  "grants": [
+    { "permission": "ToolLoans.View",    "roles": ["ToolLoans.StoreKeeper"] },
+    { "permission": "ToolLoans.Approve", "roles": ["ToolLoans.StoreKeeper"] }
+  ]
+}
+```
+
+### 2.2 A value list - `reference-data/tool-loans/tool-category.json` (payload)
+
+```json
+{
+  "list": "tool-loans/tool-category",
+  "recordType": "tool-loans/tool-category",
+  "owner": "application",
+  "rows": [
+    { "key": "HAND", "values": { "code": "HAND", "title": "Hand tools", "titleFa": "ابزار دستی" } },
+    { "key": "POWER", "values": { "code": "POWER", "title": "Power tools", "titleFa": "ابزار برقی" } }
+  ]
+}
+```
+
+(`tool-category` is itself a small `record-type` with `code`, `title`, `titleFa`.)
+
+### 2.3 The records - `record-type/tool-loans/loan.json` (payload)
+
+```json
+{
+  "titleField": "toolName",
+  "fields": [
+    { "name": "code",       "type": "text", "maxLength": 30, "required": true, "unique": true, "title": { "fa": "شماره", "en": "Number" } },
+    { "name": "toolName",   "type": "text", "maxLength": 200, "required": true, "title": { "fa": "ابزار", "en": "Tool" } },
+    { "name": "categoryId", "type": "lookup", "target": "tool-loans/tool-category", "title": { "fa": "گروه", "en": "Category" } },
+    { "name": "borrower",   "type": "user", "required": true, "title": { "fa": "امانت‌گیرنده", "en": "Borrower" } },
+    { "name": "dueDate",    "type": "date", "title": { "fa": "سررسید بازگشت", "en": "Due back" } },
+    { "name": "quantity",   "type": "number", "default": 1, "min": 1, "title": { "fa": "تعداد", "en": "Quantity" } },
+    { "name": "receipt",    "type": "file", "title": { "fa": "رسید", "en": "Receipt" } },
+    { "name": "status",     "type": "status", "workflow": "tool-loans/loan-approval", "title": { "fa": "وضعیت", "en": "Status" } }
+  ],
+  "permissions": { "read": "ToolLoans.View", "create": "ToolLoans.Create", "edit": "ToolLoans.Create", "delete": "ToolLoans.Approve" }
+}
+```
+
+The table `mod.ToolLoans_Loan` with the system columns (`Id`, `RecordKey`, `IsActive`, created and updated stamps, `RowVersion`) is created at start; a new field later adds a column, nothing is ever dropped.
+
+### 2.4 The process - `workflow/tool-loans/loan-approval.json` (payload)
+
+```json
+{
+  "module": "ToolLoans",
+  "context": "LoanApproval",
+  "name": "Tool loan approval",
+  "stages": [
+    { "key": "requested", "name": "Requested", "nameFa": "درخواست شده", "order": 1, "stageType": "Sequential", "responsibleRole": "ToolLoans.StoreKeeper", "approvalStrategy": "AnyApproval", "isMandatory": true },
+    { "key": "on-loan",   "name": "On loan",   "nameFa": "در امانت",    "order": 2, "stageType": "Sequential", "responsibleRole": "ToolLoans.StoreKeeper", "approvalStrategy": "AnyApproval", "isMandatory": true }
+  ],
+  "transitions": [
+    { "from": null,        "to": "requested", "action": "Start",   "priority": 0 },
+    { "from": "requested", "to": "on-loan",   "action": "Approve", "priority": 0 },
+    { "from": "requested", "to": null,        "action": "Reject",  "priority": 0 },
+    { "from": "on-loan",   "to": null,        "action": "Approve", "priority": 0 }
+  ]
+}
+```
+
+### 2.5 Reads - `data-source/tool-loans/loans-grid.json` (payload)
+
+```json
+{ "kind": "grid", "provider": "record",
+  "parameters": { "recordType": "tool-loans/loan", "fields": ["code", "toolName", "borrower", "dueDate", "status", "isActive"], "search": ["code", "toolName", "borrower"], "sort": ["dueDate"] } }
+```
+
+Options for a select: provider `record-options` (`recordType`, `value`, `label`). Counts and sums for a dashboard: provider `record-aggregate` (`recordType`, `groupBy`, `measures`, `where`).
+
+### 2.6 Writes - `action/tool-loans/loans-create.json` (payload)
+
+```json
+{
+  "kind": "handler", "handler": "action.steps",
+  "parameters": { "steps": [
+    { "handler": "file.upload", "as": "receipt", "parameters": { "field": "receipt", "profile": "attachment", "folder": "tool-loans" } },
+    { "handler": "record.create", "as": "loan", "parameters": {
+        "recordType": "tool-loans/loan",
+        "map": { "code": "code", "toolName": "toolName", "categoryId": "categoryId", "dueDate": "dueDate", "quantity": "quantity" },
+        "values": { "borrower": "context:userName", "receipt": "step:receipt.key" },
+        "required": ["code", "toolName"],
+        "unique": [ { "fields": ["code"], "message": { "fa": "این شماره قبلا ثبت شده است.", "en": "This number already exists." } } ] } },
+    { "handler": "workflow.start", "parameters": { "workflow": "tool-loans/loan-approval", "record": "step:loan.id" } }
+  ] },
+  "success": { "fa": "درخواست امانت ثبت شد.", "en": "Loan requested." },
+  "redirect": "/p/tool-loans"
+}
+```
+
+Approve and reject buttons use the existing `workflow.execute` handler (`instanceId`, `actionType`, `comment`). Edit, delete and toggle use `record.update`, `record.delete` with the same `map`, `required`, `unique`, `deny` rules as the `entity.*` handlers (chapter 4 section 7).
+
+### 2.7 The form - `form/tool-loans/loans-create.json` (payload)
+
+```json
+{ "id": "loans-create", "openIn": "dialog", "title": { "fa": "درخواست امانت", "en": "Request a loan" }, "submitLabel": { "fa": "ثبت", "en": "Submit" },
+  "actionKey": "loans-create", "columns": 2,
+  "fields": [
+    { "name": "code", "label": { "fa": "شماره", "en": "Number" }, "kind": "text", "maxLength": 30, "required": true },
+    { "name": "toolName", "label": { "fa": "ابزار", "en": "Tool" }, "kind": "text", "maxLength": 200, "required": true },
+    { "name": "categoryId", "label": { "fa": "گروه", "en": "Category" }, "kind": "select", "optionsFrom": "tool-category-options" },
+    { "name": "dueDate", "label": { "fa": "سررسید بازگشت", "en": "Due back" }, "kind": "date" },
+    { "name": "quantity", "label": { "fa": "تعداد", "en": "Quantity" }, "kind": "number", "min": 1 },
+    { "name": "receipt", "label": { "fa": "رسید", "en": "Receipt" }, "kind": "file", "span": 2 } ] }
+```
+
+### 2.8 The page, the address and the menu
+
+`page/tool-loans/tool-loans.json` uses the list template exactly like `page/core/departments.json` (layout `list-page`, template `entity-list`, `url` = `/d/loans-grid`, columns, `newUrl` = `/f/loans-create`). A detail page uses layout `detail-page` with the status stepper, tabs and attachments components (SCRUM-600). A dashboard page uses layout `dashboard-page` with tiles fed by a `record-aggregate` data source.
+
+`route/tool-loans/tool-loans.json`: `{ "pattern": "ToolLoans/{*rest}", "target": "/p/tool-loans", "permanent": false }` (only when an old address must keep working; `/p/tool-loans` works without a route).
+
+`menu/tool-loans/menu.json`:
+
+```json
+{ "items": [
+  { "key": "tool-loans", "kind": "section", "order": 900, "title": { "fa": "امانت ابزار", "en": "Tool loans" }, "icon": "bi-tools", "rule": "Perm:ToolLoans.View" },
+  { "key": "tool-loans-list", "parent": "tool-loans", "kind": "link", "order": 1, "title": { "fa": "امانت‌ها", "en": "Loans" }, "page": "tool-loans", "rule": "Perm:ToolLoans.View" } ] }
+```
+
+### 2.9 Help - `help-article/tool-loans/procedure.json` (payload)
+
+```json
+{ "category": "tool-loans", "code": "TL-PROC-01", "type": "procedure", "order": 1,
+  "title": { "fa": "روش اجرایی امانت ابزار", "en": "Tool loan procedure" },
+  "summary": { "fa": "...", "en": "..." },
+  "body": { "fa": "## هدف\n...", "en": "## Purpose\n..." },
+  "related": [], "roles": ["ToolLoans.StoreKeeper"] }
+```
+
+### 2.10 Demo rows - `reference-data/tool-loans/sample-loans.json` (payload)
+
+```json
+{ "list": "tool-loans/sample-loans", "recordType": "tool-loans/loan", "owner": "application", "sample": true,
+  "rows": [ { "key": "DEMO-001", "values": { "code": "DEMO-001", "toolName": "Torque wrench 40-200 Nm", "borrower": "demo.user", "quantity": 1 } } ] }
+```
+
+Synthetic only. Applied where `Definitions:Samples:Apply=true` (demo, UAT, development).
+
+## 3. Check and ship
+
+1. `python tools/module-guard/guard.py --base origin/main` (envelope, kinds, languages, no module code).
+2. `python tools/definition-audit/audit.py` shows no new compiled screen.
+3. Pull request: title and branch with the Jira key; description with `definitions:` (the files), `migration: none`, `feed:` none or the package; no `engine-change:` (a module needs none).
+4. QA in the browser (chapter 7): the menu entry, list, form, approval, detail, dashboard tile, help article and demo rows, in fa and en.
+
+## 4. When something is missing
+
+Write a generic engine or component request (chapter 10 section 4), keep going with the rest, and never add module code. Known open engine items are listed in ADR-0017 "Consequences".
