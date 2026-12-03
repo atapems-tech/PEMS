@@ -1,0 +1,223 @@
+{
+  "kind": "page",
+  "key": "corp-strategy-stakeholder-details",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "جزئیات ذی‌نفع",
+    "en": "Stakeholder: details"
+  },
+  "description": {
+    "fa": "رکورد با جدول‌های زیرمجموعه.",
+    "en": "Record with its child tables."
+  },
+  "payload": {
+    "layout": "detail-page",
+    "route": "corp-strategy-stakeholder-details",
+    "regions": {
+      "content": [
+        {
+          "id": "record",
+          "component": "record-view",
+          "options": {
+            "id": "corp-strategy-stakeholder-record",
+            "fields": [
+              {
+                "key": "stakeholderGroupName",
+                "label": {
+                  "fa": "گروه ذی‌نفع",
+                  "en": "Stakeholder group"
+                }
+              },
+              {
+                "key": "title",
+                "label": {
+                  "fa": "عنوان (انگلیسی)",
+                  "en": "Title (English)"
+                }
+              },
+              {
+                "key": "titleFa",
+                "label": {
+                  "fa": "عنوان (فارسی)",
+                  "en": "Title (Persian)"
+                }
+              },
+              {
+                "key": "isKey",
+                "label": {
+                  "fa": "ذی‌نفع کلیدی",
+                  "en": "Key stakeholder"
+                },
+                "type": "bool"
+              },
+              {
+                "key": "priority",
+                "label": {
+                  "fa": "اولویت",
+                  "en": "Priority"
+                },
+                "type": "number"
+              },
+              {
+                "key": "isActive",
+                "label": {
+                  "fa": "فعال",
+                  "en": "Active"
+                },
+                "type": "bool"
+              }
+            ]
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/corp-strategy-stakeholder-grid",
+              "idField": "id",
+              "id": "{{params.id}}"
+            }
+          }
+        },
+        {
+          "id": "actions",
+          "component": "content-blocks",
+          "options": {
+            "id": "actions",
+            "blocks": [
+              {
+                "type": "link",
+                "href": "/f/corp-strategy-stakeholder-edit/{{params.id}}",
+                "text": {
+                  "fa": "ویرایش",
+                  "en": "Edit"
+                }
+              },
+              {
+                "type": "link",
+                "href": "/p/corp-strategy-stakeholder",
+                "text": {
+                  "fa": "بازگشت به فهرست",
+                  "en": "Back to the list"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "stakeholder-item",
+          "component": "def:related-table",
+          "options": {
+            "id": "corp-strategy-stakeholder-stakeholder-item",
+            "title": {
+              "fa": "مورد ذی‌نفع",
+              "en": "Stakeholder item"
+            },
+            "url": "/d/corp-strategy-stakeholder-item-grid?f.stakeholderId={{params.id|url}}",
+            "idField": "id",
+            "columns": [
+              {
+                "key": "itemTypeName",
+                "header": {
+                  "fa": "نوع",
+                  "en": "Type"
+                },
+                "width": 160
+              },
+              {
+                "key": "itemOwner",
+                "header": {
+                  "fa": "متولی",
+                  "en": "Owner"
+                },
+                "width": 160
+              },
+              {
+                "key": "reviewPeriodName",
+                "header": {
+                  "fa": "دوره‌ی بازنگری",
+                  "en": "Review period"
+                },
+                "width": 160
+              }
+            ]
+          }
+        },
+        {
+          "id": "stakeholder-item-new",
+          "component": "content-blocks",
+          "options": {
+            "id": "stakeholder-item-new",
+            "blocks": [
+              {
+                "type": "link",
+                "href": "/f/corp-strategy-stakeholder-item-create?stakeholderId={{params.id|url}}",
+                "text": {
+                  "fa": "جدید: مورد ذی‌نفع",
+                  "en": "New: Stakeholder item"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "stakeholder-review",
+          "component": "def:related-table",
+          "options": {
+            "id": "corp-strategy-stakeholder-stakeholder-review",
+            "title": {
+              "fa": "پایش ذی‌نفع",
+              "en": "Stakeholder review"
+            },
+            "url": "/d/corp-strategy-stakeholder-review-grid?f.stakeholderId={{params.id|url}}",
+            "idField": "id",
+            "columns": [
+              {
+                "key": "reviewYear",
+                "header": {
+                  "fa": "سال",
+                  "en": "Year"
+                },
+                "width": 160,
+                "type": "number"
+              },
+              {
+                "key": "half",
+                "header": {
+                  "fa": "نیمسال",
+                  "en": "Half"
+                },
+                "width": 160,
+                "type": "number"
+              },
+              {
+                "key": "satisfaction",
+                "header": {
+                  "fa": "رضایت",
+                  "en": "Satisfaction"
+                },
+                "width": 160,
+                "type": "number"
+              }
+            ]
+          }
+        },
+        {
+          "id": "stakeholder-review-new",
+          "component": "content-blocks",
+          "options": {
+            "id": "stakeholder-review-new",
+            "blocks": [
+              {
+                "type": "link",
+                "href": "/f/corp-strategy-stakeholder-review-create?stakeholderId={{params.id|url}}",
+                "text": {
+                  "fa": "جدید: پایش ذی‌نفع",
+                  "en": "New: Stakeholder review"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

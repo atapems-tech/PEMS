@@ -1,0 +1,497 @@
+{
+  "kind": "page",
+  "key": "corp-strategy-factor-details",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "جزئیات عامل SWOT",
+    "en": "SWOT factor: details"
+  },
+  "description": {
+    "fa": "رکورد با جدول‌های زیرمجموعه.",
+    "en": "Record with its child tables."
+  },
+  "payload": {
+    "layout": "detail-page",
+    "route": "corp-strategy-factor-details",
+    "regions": {
+      "content": [
+        {
+          "id": "record",
+          "component": "record-view",
+          "options": {
+            "id": "corp-strategy-factor-record",
+            "fields": [
+              {
+                "key": "code",
+                "label": {
+                  "fa": "کد",
+                  "en": "Code"
+                }
+              },
+              {
+                "key": "swotTypeName",
+                "label": {
+                  "fa": "نوع",
+                  "en": "Type"
+                }
+              },
+              {
+                "key": "perspectiveName",
+                "label": {
+                  "fa": "منظر",
+                  "en": "Perspective"
+                }
+              },
+              {
+                "key": "title",
+                "label": {
+                  "fa": "عنوان (انگلیسی)",
+                  "en": "Title (English)"
+                }
+              },
+              {
+                "key": "titleFa",
+                "label": {
+                  "fa": "عنوان (فارسی)",
+                  "en": "Title (Persian)"
+                }
+              },
+              {
+                "key": "source",
+                "label": {
+                  "fa": "منبع شناسایی",
+                  "en": "Source"
+                }
+              },
+              {
+                "key": "evidence",
+                "label": {
+                  "fa": "شواهد (انگلیسی)",
+                  "en": "Evidence (English)"
+                },
+                "wide": true
+              },
+              {
+                "key": "evidenceFa",
+                "label": {
+                  "fa": "شواهد (فارسی)",
+                  "en": "Evidence (Persian)"
+                },
+                "wide": true
+              },
+              {
+                "key": "confirmations",
+                "label": {
+                  "fa": "تعداد تأیید",
+                  "en": "Confirmations"
+                },
+                "type": "number"
+              },
+              {
+                "key": "rating",
+                "label": {
+                  "fa": "رتبه (۱ تا ۴)",
+                  "en": "Rating (1-4)"
+                },
+                "type": "number"
+              },
+              {
+                "key": "isActive",
+                "label": {
+                  "fa": "فعال",
+                  "en": "Active"
+                },
+                "type": "bool"
+              }
+            ]
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/corp-strategy-factor-grid",
+              "idField": "id",
+              "id": "{{params.id}}"
+            }
+          }
+        },
+        {
+          "id": "actions",
+          "component": "content-blocks",
+          "options": {
+            "id": "actions",
+            "blocks": [
+              {
+                "type": "link",
+                "href": "/f/corp-strategy-factor-edit/{{params.id}}",
+                "text": {
+                  "fa": "ویرایش",
+                  "en": "Edit"
+                }
+              },
+              {
+                "type": "link",
+                "href": "/p/corp-strategy-factor",
+                "text": {
+                  "fa": "بازگشت به فهرست",
+                  "en": "Back to the list"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "macro-strategy-internalFactorId",
+          "component": "def:related-table",
+          "options": {
+            "id": "corp-strategy-factor-macro-strategy-internalFactorId",
+            "title": {
+              "fa": "استراتژی کلان (عامل داخلی)",
+              "en": "Macro strategy (Internal factor)"
+            },
+            "url": "/d/corp-strategy-macro-strategy-grid?f.internalFactorId={{params.id|url}}",
+            "idField": "id",
+            "columns": [
+              {
+                "key": "code",
+                "header": {
+                  "fa": "کد",
+                  "en": "Code"
+                },
+                "width": 160
+              },
+              {
+                "key": "strategyTypeName",
+                "header": {
+                  "fa": "نوع",
+                  "en": "Type"
+                },
+                "width": 160
+              },
+              {
+                "key": "perspectiveName",
+                "header": {
+                  "fa": "منظر",
+                  "en": "Perspective"
+                },
+                "width": 160
+              },
+              {
+                "key": "title",
+                "header": {
+                  "fa": "عنوان (انگلیسی)",
+                  "en": "Title (English)"
+                },
+                "width": 160
+              },
+              {
+                "key": "titleFa",
+                "header": {
+                  "fa": "عنوان (فارسی)",
+                  "en": "Title (Persian)"
+                },
+                "width": 160
+              },
+              {
+                "key": "changeStatusName",
+                "header": {
+                  "fa": "وضعیت تغییر",
+                  "en": "Change status"
+                },
+                "width": 160
+              },
+              {
+                "key": "status",
+                "header": {
+                  "fa": "وضعیت تصویب",
+                  "en": "Approval status"
+                },
+                "width": 160
+              }
+            ]
+          }
+        },
+        {
+          "id": "macro-strategy-internalFactorId-new",
+          "component": "content-blocks",
+          "options": {
+            "id": "macro-strategy-internalFactorId-new",
+            "blocks": [
+              {
+                "type": "link",
+                "href": "/f/corp-strategy-macro-strategy-create?internalFactorId={{params.id|url}}",
+                "text": {
+                  "fa": "جدید: استراتژی کلان (عامل داخلی)",
+                  "en": "New: Macro strategy (Internal factor)"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "macro-strategy-externalFactorId",
+          "component": "def:related-table",
+          "options": {
+            "id": "corp-strategy-factor-macro-strategy-externalFactorId",
+            "title": {
+              "fa": "استراتژی کلان (عامل خارجی)",
+              "en": "Macro strategy (External factor)"
+            },
+            "url": "/d/corp-strategy-macro-strategy-grid?f.externalFactorId={{params.id|url}}",
+            "idField": "id",
+            "columns": [
+              {
+                "key": "code",
+                "header": {
+                  "fa": "کد",
+                  "en": "Code"
+                },
+                "width": 160
+              },
+              {
+                "key": "strategyTypeName",
+                "header": {
+                  "fa": "نوع",
+                  "en": "Type"
+                },
+                "width": 160
+              },
+              {
+                "key": "perspectiveName",
+                "header": {
+                  "fa": "منظر",
+                  "en": "Perspective"
+                },
+                "width": 160
+              },
+              {
+                "key": "title",
+                "header": {
+                  "fa": "عنوان (انگلیسی)",
+                  "en": "Title (English)"
+                },
+                "width": 160
+              },
+              {
+                "key": "titleFa",
+                "header": {
+                  "fa": "عنوان (فارسی)",
+                  "en": "Title (Persian)"
+                },
+                "width": 160
+              },
+              {
+                "key": "changeStatusName",
+                "header": {
+                  "fa": "وضعیت تغییر",
+                  "en": "Change status"
+                },
+                "width": 160
+              },
+              {
+                "key": "status",
+                "header": {
+                  "fa": "وضعیت تصویب",
+                  "en": "Approval status"
+                },
+                "width": 160
+              }
+            ]
+          }
+        },
+        {
+          "id": "macro-strategy-externalFactorId-new",
+          "component": "content-blocks",
+          "options": {
+            "id": "macro-strategy-externalFactorId-new",
+            "blocks": [
+              {
+                "type": "link",
+                "href": "/f/corp-strategy-macro-strategy-create?externalFactorId={{params.id|url}}",
+                "text": {
+                  "fa": "جدید: استراتژی کلان (عامل خارجی)",
+                  "en": "New: Macro strategy (External factor)"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "unit-strategy-internalFactorId",
+          "component": "def:related-table",
+          "options": {
+            "id": "corp-strategy-factor-unit-strategy-internalFactorId",
+            "title": {
+              "fa": "استراتژی واحد (عامل داخلی)",
+              "en": "Unit strategy (Internal factor)"
+            },
+            "url": "/d/corp-strategy-unit-strategy-grid?f.internalFactorId={{params.id|url}}",
+            "idField": "id",
+            "columns": [
+              {
+                "key": "code",
+                "header": {
+                  "fa": "کد",
+                  "en": "Code"
+                },
+                "width": 160
+              },
+              {
+                "key": "unitCode",
+                "header": {
+                  "fa": "کد واحد",
+                  "en": "Unit code"
+                },
+                "width": 160
+              },
+              {
+                "key": "strategyTypeName",
+                "header": {
+                  "fa": "نوع",
+                  "en": "Type"
+                },
+                "width": 160
+              },
+              {
+                "key": "title",
+                "header": {
+                  "fa": "عنوان (انگلیسی)",
+                  "en": "Title (English)"
+                },
+                "width": 160
+              },
+              {
+                "key": "titleFa",
+                "header": {
+                  "fa": "عنوان (فارسی)",
+                  "en": "Title (Persian)"
+                },
+                "width": 160
+              },
+              {
+                "key": "horizonName",
+                "header": {
+                  "fa": "افق",
+                  "en": "Horizon"
+                },
+                "width": 160
+              },
+              {
+                "key": "status",
+                "header": {
+                  "fa": "وضعیت تصویب",
+                  "en": "Approval status"
+                },
+                "width": 160
+              }
+            ]
+          }
+        },
+        {
+          "id": "unit-strategy-internalFactorId-new",
+          "component": "content-blocks",
+          "options": {
+            "id": "unit-strategy-internalFactorId-new",
+            "blocks": [
+              {
+                "type": "link",
+                "href": "/f/corp-strategy-unit-strategy-create?internalFactorId={{params.id|url}}",
+                "text": {
+                  "fa": "جدید: استراتژی واحد (عامل داخلی)",
+                  "en": "New: Unit strategy (Internal factor)"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "unit-strategy-externalFactorId",
+          "component": "def:related-table",
+          "options": {
+            "id": "corp-strategy-factor-unit-strategy-externalFactorId",
+            "title": {
+              "fa": "استراتژی واحد (عامل خارجی)",
+              "en": "Unit strategy (External factor)"
+            },
+            "url": "/d/corp-strategy-unit-strategy-grid?f.externalFactorId={{params.id|url}}",
+            "idField": "id",
+            "columns": [
+              {
+                "key": "code",
+                "header": {
+                  "fa": "کد",
+                  "en": "Code"
+                },
+                "width": 160
+              },
+              {
+                "key": "unitCode",
+                "header": {
+                  "fa": "کد واحد",
+                  "en": "Unit code"
+                },
+                "width": 160
+              },
+              {
+                "key": "strategyTypeName",
+                "header": {
+                  "fa": "نوع",
+                  "en": "Type"
+                },
+                "width": 160
+              },
+              {
+                "key": "title",
+                "header": {
+                  "fa": "عنوان (انگلیسی)",
+                  "en": "Title (English)"
+                },
+                "width": 160
+              },
+              {
+                "key": "titleFa",
+                "header": {
+                  "fa": "عنوان (فارسی)",
+                  "en": "Title (Persian)"
+                },
+                "width": 160
+              },
+              {
+                "key": "horizonName",
+                "header": {
+                  "fa": "افق",
+                  "en": "Horizon"
+                },
+                "width": 160
+              },
+              {
+                "key": "status",
+                "header": {
+                  "fa": "وضعیت تصویب",
+                  "en": "Approval status"
+                },
+                "width": 160
+              }
+            ]
+          }
+        },
+        {
+          "id": "unit-strategy-externalFactorId-new",
+          "component": "content-blocks",
+          "options": {
+            "id": "unit-strategy-externalFactorId-new",
+            "blocks": [
+              {
+                "type": "link",
+                "href": "/f/corp-strategy-unit-strategy-create?externalFactorId={{params.id|url}}",
+                "text": {
+                  "fa": "جدید: استراتژی واحد (عامل خارجی)",
+                  "en": "New: Unit strategy (External factor)"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

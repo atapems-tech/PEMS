@@ -1,0 +1,319 @@
+{
+  "kind": "page",
+  "key": "corp-strategy-macro-strategy-details",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "جزئیات استراتژی کلان",
+    "en": "Macro strategy: details"
+  },
+  "description": {
+    "fa": "رکورد با جدول‌های زیرمجموعه.",
+    "en": "Record with its child tables."
+  },
+  "payload": {
+    "layout": "detail-page",
+    "route": "corp-strategy-macro-strategy-details",
+    "regions": {
+      "content": [
+        {
+          "id": "record",
+          "component": "record-view",
+          "options": {
+            "id": "corp-strategy-macro-strategy-record",
+            "fields": [
+              {
+                "key": "code",
+                "label": {
+                  "fa": "کد",
+                  "en": "Code"
+                }
+              },
+              {
+                "key": "strategyTypeName",
+                "label": {
+                  "fa": "نوع",
+                  "en": "Type"
+                }
+              },
+              {
+                "key": "perspectiveName",
+                "label": {
+                  "fa": "منظر",
+                  "en": "Perspective"
+                }
+              },
+              {
+                "key": "internalFactorName",
+                "label": {
+                  "fa": "عامل داخلی",
+                  "en": "Internal factor"
+                }
+              },
+              {
+                "key": "externalFactorName",
+                "label": {
+                  "fa": "عامل خارجی",
+                  "en": "External factor"
+                }
+              },
+              {
+                "key": "macroGoalName",
+                "label": {
+                  "fa": "هدف کلان",
+                  "en": "Macro goal"
+                }
+              },
+              {
+                "key": "changeStatusName",
+                "label": {
+                  "fa": "وضعیت تغییر",
+                  "en": "Change status"
+                }
+              },
+              {
+                "key": "title",
+                "label": {
+                  "fa": "عنوان (انگلیسی)",
+                  "en": "Title (English)"
+                }
+              },
+              {
+                "key": "titleFa",
+                "label": {
+                  "fa": "عنوان (فارسی)",
+                  "en": "Title (Persian)"
+                }
+              },
+              {
+                "key": "status",
+                "label": {
+                  "fa": "وضعیت تصویب",
+                  "en": "Approval status"
+                },
+                "type": "badge"
+              },
+              {
+                "key": "isActive",
+                "label": {
+                  "fa": "فعال",
+                  "en": "Active"
+                },
+                "type": "bool"
+              }
+            ]
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/corp-strategy-macro-strategy-grid",
+              "idField": "id",
+              "id": "{{params.id}}"
+            }
+          }
+        },
+        {
+          "id": "actions",
+          "component": "content-blocks",
+          "options": {
+            "id": "actions",
+            "blocks": [
+              {
+                "type": "link",
+                "href": "/f/corp-strategy-macro-strategy-edit/{{params.id}}",
+                "text": {
+                  "fa": "ویرایش",
+                  "en": "Edit"
+                }
+              },
+              {
+                "type": "link",
+                "href": "/p/corp-strategy-macro-strategy",
+                "text": {
+                  "fa": "بازگشت به فهرست",
+                  "en": "Back to the list"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "objective",
+          "component": "def:related-table",
+          "options": {
+            "id": "corp-strategy-macro-strategy-objective",
+            "title": {
+              "fa": "هدف راهبردی",
+              "en": "Strategic objective"
+            },
+            "url": "/d/corp-strategy-objective-grid?f.macroStrategyId={{params.id|url}}",
+            "idField": "id",
+            "columns": [
+              {
+                "key": "code",
+                "header": {
+                  "fa": "کد",
+                  "en": "Code"
+                },
+                "width": 160
+              },
+              {
+                "key": "perspectiveName",
+                "header": {
+                  "fa": "منظر",
+                  "en": "Perspective"
+                },
+                "width": 160
+              },
+              {
+                "key": "title",
+                "header": {
+                  "fa": "عنوان (انگلیسی)",
+                  "en": "Title (English)"
+                },
+                "width": 160
+              },
+              {
+                "key": "titleFa",
+                "header": {
+                  "fa": "عنوان (فارسی)",
+                  "en": "Title (Persian)"
+                },
+                "width": 160
+              },
+              {
+                "key": "indicatorCode",
+                "header": {
+                  "fa": "کد شاخص",
+                  "en": "Indicator code"
+                },
+                "width": 160
+              },
+              {
+                "key": "approvedWeight",
+                "header": {
+                  "fa": "وزن مصوب",
+                  "en": "Approved weight"
+                },
+                "width": 160,
+                "type": "number"
+              },
+              {
+                "key": "status",
+                "header": {
+                  "fa": "وضعیت تصویب",
+                  "en": "Approval status"
+                },
+                "width": 160
+              }
+            ]
+          }
+        },
+        {
+          "id": "objective-new",
+          "component": "content-blocks",
+          "options": {
+            "id": "objective-new",
+            "blocks": [
+              {
+                "type": "link",
+                "href": "/f/corp-strategy-objective-create?macroStrategyId={{params.id|url}}",
+                "text": {
+                  "fa": "جدید: هدف راهبردی",
+                  "en": "New: Strategic objective"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "unit-strategy",
+          "component": "def:related-table",
+          "options": {
+            "id": "corp-strategy-macro-strategy-unit-strategy",
+            "title": {
+              "fa": "استراتژی واحد",
+              "en": "Unit strategy"
+            },
+            "url": "/d/corp-strategy-unit-strategy-grid?f.macroStrategyId={{params.id|url}}",
+            "idField": "id",
+            "columns": [
+              {
+                "key": "code",
+                "header": {
+                  "fa": "کد",
+                  "en": "Code"
+                },
+                "width": 160
+              },
+              {
+                "key": "unitCode",
+                "header": {
+                  "fa": "کد واحد",
+                  "en": "Unit code"
+                },
+                "width": 160
+              },
+              {
+                "key": "strategyTypeName",
+                "header": {
+                  "fa": "نوع",
+                  "en": "Type"
+                },
+                "width": 160
+              },
+              {
+                "key": "title",
+                "header": {
+                  "fa": "عنوان (انگلیسی)",
+                  "en": "Title (English)"
+                },
+                "width": 160
+              },
+              {
+                "key": "titleFa",
+                "header": {
+                  "fa": "عنوان (فارسی)",
+                  "en": "Title (Persian)"
+                },
+                "width": 160
+              },
+              {
+                "key": "horizonName",
+                "header": {
+                  "fa": "افق",
+                  "en": "Horizon"
+                },
+                "width": 160
+              },
+              {
+                "key": "status",
+                "header": {
+                  "fa": "وضعیت تصویب",
+                  "en": "Approval status"
+                },
+                "width": 160
+              }
+            ]
+          }
+        },
+        {
+          "id": "unit-strategy-new",
+          "component": "content-blocks",
+          "options": {
+            "id": "unit-strategy-new",
+            "blocks": [
+              {
+                "type": "link",
+                "href": "/f/corp-strategy-unit-strategy-create?macroStrategyId={{params.id|url}}",
+                "text": {
+                  "fa": "جدید: استراتژی واحد",
+                  "en": "New: Unit strategy"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

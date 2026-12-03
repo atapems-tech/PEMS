@@ -1,0 +1,193 @@
+{
+  "kind": "page",
+  "key": "corp-strategy-corrective-action-details",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "جزئیات اقدام اصلاحی",
+    "en": "Corrective action: details"
+  },
+  "description": {
+    "fa": "رکورد با جدول‌های زیرمجموعه.",
+    "en": "Record with its child tables."
+  },
+  "payload": {
+    "layout": "detail-page",
+    "route": "corp-strategy-corrective-action-details",
+    "regions": {
+      "content": [
+        {
+          "id": "record",
+          "component": "record-view",
+          "options": {
+            "id": "corp-strategy-corrective-action-record",
+            "fields": [
+              {
+                "key": "code",
+                "label": {
+                  "fa": "کد",
+                  "en": "Code"
+                }
+              },
+              {
+                "key": "levelName",
+                "label": {
+                  "fa": "سطح",
+                  "en": "Level"
+                }
+              },
+              {
+                "key": "objectiveName",
+                "label": {
+                  "fa": "هدف راهبردی",
+                  "en": "Strategic objective"
+                }
+              },
+              {
+                "key": "microObjectiveName",
+                "label": {
+                  "fa": "هدف خرد",
+                  "en": "Micro objective"
+                }
+              },
+              {
+                "key": "unitCode",
+                "label": {
+                  "fa": "کد واحد",
+                  "en": "Unit code"
+                }
+              },
+              {
+                "key": "periodYear",
+                "label": {
+                  "fa": "سال",
+                  "en": "Year"
+                },
+                "type": "number"
+              },
+              {
+                "key": "quarter",
+                "label": {
+                  "fa": "فصل",
+                  "en": "Quarter"
+                },
+                "type": "number"
+              },
+              {
+                "key": "deviation",
+                "label": {
+                  "fa": "انحراف (انگلیسی)",
+                  "en": "Deviation (English)"
+                },
+                "wide": true
+              },
+              {
+                "key": "deviationFa",
+                "label": {
+                  "fa": "انحراف (فارسی)",
+                  "en": "Deviation (Persian)"
+                },
+                "wide": true
+              },
+              {
+                "key": "rootCause",
+                "label": {
+                  "fa": "علت ریشه‌ای (انگلیسی)",
+                  "en": "Root cause (English)"
+                },
+                "wide": true
+              },
+              {
+                "key": "rootCauseFa",
+                "label": {
+                  "fa": "علت ریشه‌ای (فارسی)",
+                  "en": "Root cause (Persian)"
+                },
+                "wide": true
+              },
+              {
+                "key": "remedy",
+                "label": {
+                  "fa": "اقدام (انگلیسی)",
+                  "en": "Action (English)"
+                },
+                "wide": true
+              },
+              {
+                "key": "remedyFa",
+                "label": {
+                  "fa": "اقدام (فارسی)",
+                  "en": "Action (Persian)"
+                },
+                "wide": true
+              },
+              {
+                "key": "caOwner",
+                "label": {
+                  "fa": "مسئول",
+                  "en": "Owner"
+                }
+              },
+              {
+                "key": "dueDate",
+                "label": {
+                  "fa": "موعد",
+                  "en": "Due date"
+                },
+                "type": "date"
+              },
+              {
+                "key": "status",
+                "label": {
+                  "fa": "وضعیت",
+                  "en": "Status"
+                },
+                "type": "badge"
+              },
+              {
+                "key": "isActive",
+                "label": {
+                  "fa": "فعال",
+                  "en": "Active"
+                },
+                "type": "bool"
+              }
+            ]
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/corp-strategy-corrective-action-grid",
+              "idField": "id",
+              "id": "{{params.id}}"
+            }
+          }
+        },
+        {
+          "id": "actions",
+          "component": "content-blocks",
+          "options": {
+            "id": "actions",
+            "blocks": [
+              {
+                "type": "link",
+                "href": "/f/corp-strategy-corrective-action-edit/{{params.id}}",
+                "text": {
+                  "fa": "ویرایش",
+                  "en": "Edit"
+                }
+              },
+              {
+                "type": "link",
+                "href": "/p/corp-strategy-corrective-action",
+                "text": {
+                  "fa": "بازگشت به فهرست",
+                  "en": "Back to the list"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

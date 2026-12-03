@@ -1,0 +1,36 @@
+{
+  "kind": "action",
+  "key": "corp-strategy-map-link-update",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ویرایش: پیوند نقشه‌ی استراتژی",
+    "en": "Edit: Strategy map link"
+  },
+  "description": {
+    "fa": "یک ردیف را ویرایش می‌کند (شناسه‌ی ارسالی آن را مشخص می‌کند).",
+    "en": "Updates a row (the posted id names it)."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.update",
+    "parameters": {
+      "recordType": "corp-strategy-map-link",
+      "map": {
+        "fromObjectiveId": "fromObjectiveId",
+        "toObjectiveId": "toObjectiveId",
+        "logic": "logic",
+        "logicFa": "logicFa"
+      },
+      "required": [
+        "fromObjectiveId",
+        "toObjectiveId"
+      ]
+    },
+    "success": {
+      "fa": "ذخیره شد.",
+      "en": "Saved."
+    },
+    "redirect": "/p/corp-strategy-map-link"
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "kind": "form",
+  "key": "corp-strategy-objective-target-edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ویرایش: هدف سالانه",
+    "en": "Edit: Yearly target"
+  },
+  "description": {
+    "fa": "فرم ویرایش هدف سالانه",
+    "en": "Form to edit a yearly target"
+  },
+  "payload": {
+    "id": "corp-strategy-objective-target-edit",
+    "openIn": "dialog",
+    "title": {
+      "fa": "ویرایش: هدف سالانه",
+      "en": "Edit: Yearly target"
+    },
+    "submitLabel": {
+      "fa": "ذخیره",
+      "en": "Save"
+    },
+    "actionKey": "corp-strategy-objective-target-update",
+    "columns": 2,
+    "warnOnLeave": true,
+    "fields": [
+      {
+        "name": "objectiveId",
+        "label": {
+          "fa": "هدف راهبردی",
+          "en": "Strategic objective"
+        },
+        "kind": "select",
+        "optionsFrom": "corp-strategy-objective-options",
+        "required": true
+      },
+      {
+        "name": "planYear",
+        "label": {
+          "fa": "سال برنامه",
+          "en": "Plan year"
+        },
+        "kind": "number",
+        "required": true
+      },
+      {
+        "name": "target",
+        "label": {
+          "fa": "مقدار هدف",
+          "en": "Target"
+        },
+        "kind": "number",
+        "required": true
+      }
+    ]
+  }
+}

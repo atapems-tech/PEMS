@@ -1,0 +1,122 @@
+{
+  "kind": "page",
+  "key": "corp-strategy-stakeholder-item-details",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "جزئیات مورد ذی‌نفع",
+    "en": "Stakeholder item: details"
+  },
+  "description": {
+    "fa": "رکورد با جدول‌های زیرمجموعه.",
+    "en": "Record with its child tables."
+  },
+  "payload": {
+    "layout": "detail-page",
+    "route": "corp-strategy-stakeholder-item-details",
+    "regions": {
+      "content": [
+        {
+          "id": "record",
+          "component": "record-view",
+          "options": {
+            "id": "corp-strategy-stakeholder-item-record",
+            "fields": [
+              {
+                "key": "stakeholderName",
+                "label": {
+                  "fa": "ذی‌نفع",
+                  "en": "Stakeholder"
+                }
+              },
+              {
+                "key": "itemTypeName",
+                "label": {
+                  "fa": "نوع",
+                  "en": "Type"
+                }
+              },
+              {
+                "key": "text",
+                "label": {
+                  "fa": "شرح (انگلیسی)",
+                  "en": "Description (English)"
+                },
+                "wide": true
+              },
+              {
+                "key": "textFa",
+                "label": {
+                  "fa": "شرح (فارسی)",
+                  "en": "Description (Persian)"
+                },
+                "wide": true
+              },
+              {
+                "key": "itemOwner",
+                "label": {
+                  "fa": "متولی",
+                  "en": "Owner"
+                }
+              },
+              {
+                "key": "reviewPeriodName",
+                "label": {
+                  "fa": "دوره‌ی بازنگری",
+                  "en": "Review period"
+                }
+              },
+              {
+                "key": "mechanism",
+                "label": {
+                  "fa": "سازوکار ارتباط",
+                  "en": "Mechanism"
+                }
+              },
+              {
+                "key": "isActive",
+                "label": {
+                  "fa": "فعال",
+                  "en": "Active"
+                },
+                "type": "bool"
+              }
+            ]
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/corp-strategy-stakeholder-item-grid",
+              "idField": "id",
+              "id": "{{params.id}}"
+            }
+          }
+        },
+        {
+          "id": "actions",
+          "component": "content-blocks",
+          "options": {
+            "id": "actions",
+            "blocks": [
+              {
+                "type": "link",
+                "href": "/f/corp-strategy-stakeholder-item-edit/{{params.id}}",
+                "text": {
+                  "fa": "ویرایش",
+                  "en": "Edit"
+                }
+              },
+              {
+                "type": "link",
+                "href": "/p/corp-strategy-stakeholder-item",
+                "text": {
+                  "fa": "بازگشت به فهرست",
+                  "en": "Back to the list"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

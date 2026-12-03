@@ -1,0 +1,26 @@
+{
+  "kind": "action",
+  "key": "corp-strategy-objective-toggle",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "فعال یا غیرفعال: هدف راهبردی",
+    "en": "Activate or deactivate: Strategic objective"
+  },
+  "description": {
+    "fa": "وضعیت فعال بودن را تغییر می‌دهد.",
+    "en": "Toggles a row."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.toggle",
+    "parameters": {
+      "recordType": "corp-strategy-objective"
+    },
+    "success": {
+      "fa": "وضعیت تغییر کرد.",
+      "en": "Status changed."
+    },
+    "redirect": "/p/corp-strategy-objective"
+  }
+}

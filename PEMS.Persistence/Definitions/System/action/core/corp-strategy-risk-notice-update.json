@@ -1,0 +1,41 @@
+{
+  "kind": "action",
+  "key": "corp-strategy-risk-notice-update",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ویرایش: اعلام برنامه به ریسک",
+    "en": "Edit: Programme risk notice"
+  },
+  "description": {
+    "fa": "یک ردیف را ویرایش می‌کند (شناسه‌ی ارسالی آن را مشخص می‌کند).",
+    "en": "Updates a row (the posted id names it)."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.update",
+    "parameters": {
+      "recordType": "corp-strategy-risk-notice",
+      "map": {
+        "unitStrategyId": "unitStrategyId",
+        "factor1": "factor1",
+        "factor2": "factor2",
+        "factor3": "factor3",
+        "factor4": "factor4",
+        "factor5": "factor5",
+        "factor6": "factor6",
+        "factor7": "factor7",
+        "scorecardShare": "scorecardShare",
+        "sentOn": "sentOn"
+      },
+      "required": [
+        "unitStrategyId"
+      ]
+    },
+    "success": {
+      "fa": "ذخیره شد.",
+      "en": "Saved."
+    },
+    "redirect": "/p/corp-strategy-risk-notice"
+  }
+}

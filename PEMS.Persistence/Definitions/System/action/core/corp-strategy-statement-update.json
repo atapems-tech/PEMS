@@ -1,0 +1,38 @@
+{
+  "kind": "action",
+  "key": "corp-strategy-statement-update",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ویرایش: ارکان جهت‌ساز",
+    "en": "Edit: Direction statement"
+  },
+  "description": {
+    "fa": "یک ردیف را ویرایش می‌کند (شناسه‌ی ارسالی آن را مشخص می‌کند).",
+    "en": "Updates a row (the posted id names it)."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.update",
+    "parameters": {
+      "recordType": "corp-strategy-statement",
+      "map": {
+        "unitCode": "unitCode",
+        "vision": "vision",
+        "visionFa": "visionFa",
+        "mission": "mission",
+        "missionFa": "missionFa",
+        "values": "values",
+        "valuesFa": "valuesFa",
+        "policy": "policy",
+        "policyFa": "policyFa"
+      },
+      "required": []
+    },
+    "success": {
+      "fa": "ذخیره شد.",
+      "en": "Saved."
+    },
+    "redirect": "/p/corp-strategy-statement"
+  }
+}

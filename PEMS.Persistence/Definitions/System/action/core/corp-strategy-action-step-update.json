@@ -1,0 +1,44 @@
+{
+  "kind": "action",
+  "key": "corp-strategy-action-step-update",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ویرایش: گام اقدام",
+    "en": "Edit: Action step"
+  },
+  "description": {
+    "fa": "یک ردیف را ویرایش می‌کند (شناسه‌ی ارسالی آن را مشخص می‌کند).",
+    "en": "Updates a row (the posted id names it)."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.update",
+    "parameters": {
+      "recordType": "corp-strategy-action-step",
+      "map": {
+        "actionId": "actionId",
+        "rowNo": "rowNo",
+        "title": "title",
+        "titleFa": "titleFa",
+        "startDate": "startDate",
+        "endDate": "endDate",
+        "weight": "weight",
+        "doer": "doer",
+        "reportTo": "reportTo",
+        "progress": "progress"
+      },
+      "required": [
+        "actionId",
+        "rowNo",
+        "title",
+        "titleFa"
+      ]
+    },
+    "success": {
+      "fa": "ذخیره شد.",
+      "en": "Saved."
+    },
+    "redirect": "/p/corp-strategy-action-step"
+  }
+}

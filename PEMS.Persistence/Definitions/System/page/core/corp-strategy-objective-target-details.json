@@ -1,0 +1,94 @@
+{
+  "kind": "page",
+  "key": "corp-strategy-objective-target-details",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "جزئیات هدف سالانه",
+    "en": "Yearly target: details"
+  },
+  "description": {
+    "fa": "رکورد با جدول‌های زیرمجموعه.",
+    "en": "Record with its child tables."
+  },
+  "payload": {
+    "layout": "detail-page",
+    "route": "corp-strategy-objective-target-details",
+    "regions": {
+      "content": [
+        {
+          "id": "record",
+          "component": "record-view",
+          "options": {
+            "id": "corp-strategy-objective-target-record",
+            "fields": [
+              {
+                "key": "objectiveName",
+                "label": {
+                  "fa": "هدف راهبردی",
+                  "en": "Strategic objective"
+                }
+              },
+              {
+                "key": "planYear",
+                "label": {
+                  "fa": "سال برنامه",
+                  "en": "Plan year"
+                },
+                "type": "number"
+              },
+              {
+                "key": "target",
+                "label": {
+                  "fa": "مقدار هدف",
+                  "en": "Target"
+                },
+                "type": "number"
+              },
+              {
+                "key": "isActive",
+                "label": {
+                  "fa": "فعال",
+                  "en": "Active"
+                },
+                "type": "bool"
+              }
+            ]
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/corp-strategy-objective-target-grid",
+              "idField": "id",
+              "id": "{{params.id}}"
+            }
+          }
+        },
+        {
+          "id": "actions",
+          "component": "content-blocks",
+          "options": {
+            "id": "actions",
+            "blocks": [
+              {
+                "type": "link",
+                "href": "/f/corp-strategy-objective-target-edit/{{params.id}}",
+                "text": {
+                  "fa": "ویرایش",
+                  "en": "Edit"
+                }
+              },
+              {
+                "type": "link",
+                "href": "/p/corp-strategy-objective-target",
+                "text": {
+                  "fa": "بازگشت به فهرست",
+                  "en": "Back to the list"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "kind": "action",
+  "key": "corp-strategy-body-member-update",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ویرایش: عضو نهاد",
+    "en": "Edit: Body member"
+  },
+  "description": {
+    "fa": "یک ردیف را ویرایش می‌کند (شناسه‌ی ارسالی آن را مشخص می‌کند).",
+    "en": "Updates a row (the posted id names it)."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.update",
+    "parameters": {
+      "recordType": "corp-strategy-body-member",
+      "map": {
+        "body": "body",
+        "post": "post",
+        "postFa": "postFa",
+        "bodyRole": "bodyRole",
+        "bodyRoleFa": "bodyRoleFa"
+      },
+      "required": [
+        "body",
+        "post",
+        "postFa"
+      ]
+    },
+    "success": {
+      "fa": "ذخیره شد.",
+      "en": "Saved."
+    },
+    "redirect": "/p/corp-strategy-body-member"
+  }
+}

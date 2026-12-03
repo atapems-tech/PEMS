@@ -1,0 +1,59 @@
+{
+  "kind": "action",
+  "key": "corp-strategy-corrective-action-update",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ویرایش: اقدام اصلاحی",
+    "en": "Edit: Corrective action"
+  },
+  "description": {
+    "fa": "یک ردیف را ویرایش می‌کند (شناسه‌ی ارسالی آن را مشخص می‌کند).",
+    "en": "Updates a row (the posted id names it)."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.update",
+    "parameters": {
+      "recordType": "corp-strategy-corrective-action",
+      "map": {
+        "code": "code",
+        "level": "level",
+        "objectiveId": "objectiveId",
+        "microObjectiveId": "microObjectiveId",
+        "unitCode": "unitCode",
+        "periodYear": "periodYear",
+        "quarter": "quarter",
+        "deviation": "deviation",
+        "deviationFa": "deviationFa",
+        "rootCause": "rootCause",
+        "rootCauseFa": "rootCauseFa",
+        "remedy": "remedy",
+        "remedyFa": "remedyFa",
+        "caOwner": "caOwner",
+        "dueDate": "dueDate"
+      },
+      "required": [
+        "level",
+        "deviation",
+        "deviationFa"
+      ],
+      "unique": [
+        {
+          "fields": [
+            "code"
+          ],
+          "message": {
+            "fa": "این کد قبلاً ثبت شده است.",
+            "en": "This code already exists."
+          }
+        }
+      ]
+    },
+    "success": {
+      "fa": "ذخیره شد.",
+      "en": "Saved."
+    },
+    "redirect": "/p/corp-strategy-corrective-action"
+  }
+}

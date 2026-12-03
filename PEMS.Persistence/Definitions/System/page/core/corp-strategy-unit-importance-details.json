@@ -1,0 +1,93 @@
+{
+  "kind": "page",
+  "key": "corp-strategy-unit-importance-details",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "جزئیات اهمیت هدف از دید واحد",
+    "en": "Objective importance by unit: details"
+  },
+  "description": {
+    "fa": "رکورد با جدول‌های زیرمجموعه.",
+    "en": "Record with its child tables."
+  },
+  "payload": {
+    "layout": "detail-page",
+    "route": "corp-strategy-unit-importance-details",
+    "regions": {
+      "content": [
+        {
+          "id": "record",
+          "component": "record-view",
+          "options": {
+            "id": "corp-strategy-unit-importance-record",
+            "fields": [
+              {
+                "key": "objectiveName",
+                "label": {
+                  "fa": "هدف راهبردی",
+                  "en": "Strategic objective"
+                }
+              },
+              {
+                "key": "unitCode",
+                "label": {
+                  "fa": "کد واحد",
+                  "en": "Unit code"
+                }
+              },
+              {
+                "key": "score",
+                "label": {
+                  "fa": "امتیاز اهمیت (۱ تا ۵)",
+                  "en": "Importance (1-5)"
+                },
+                "type": "number"
+              },
+              {
+                "key": "isActive",
+                "label": {
+                  "fa": "فعال",
+                  "en": "Active"
+                },
+                "type": "bool"
+              }
+            ]
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/corp-strategy-unit-importance-grid",
+              "idField": "id",
+              "id": "{{params.id}}"
+            }
+          }
+        },
+        {
+          "id": "actions",
+          "component": "content-blocks",
+          "options": {
+            "id": "actions",
+            "blocks": [
+              {
+                "type": "link",
+                "href": "/f/corp-strategy-unit-importance-edit/{{params.id}}",
+                "text": {
+                  "fa": "ویرایش",
+                  "en": "Edit"
+                }
+              },
+              {
+                "type": "link",
+                "href": "/p/corp-strategy-unit-importance",
+                "text": {
+                  "fa": "بازگشت به فهرست",
+                  "en": "Back to the list"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}
