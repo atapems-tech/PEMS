@@ -3,6 +3,16 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-03 - SCRUM-944: page engine layout, card, each, showWhen and chart inputs
+
+### Added
+
+- A page part may set `col` (widths by screen: `xs`, `sm`, `md`, `lg`, `xl`, `xxl`) so parts share a row of the page grid, as at the baseline; `"row": "new"` starts a new row. A hidden part leaves no empty column.
+- A page part may set `card: { title }` to sit in a content card with a heading.
+- The new `each` binding repeats a part once per row of a data source, with `map` feeding its options (for example one KPI tile per discipline).
+- A record binding may set `showWhen`, an expression over `record`, to hide the part (for example a card with no failures).
+- The chart binding takes `kind: "gauge"` with `valueField`, `unit`, `decimals` and `centerLabel`, plus `monthly`, `colors` (palette tokens by label), `centerLabel` and `othersLabel` (fold the rows after `top`). The entity chart passes them on.
+
 ## 2026-12-03 - SCRUM-937: the baseline grid pager
 
 ### Fixed

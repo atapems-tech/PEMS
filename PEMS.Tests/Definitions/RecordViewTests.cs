@@ -214,6 +214,59 @@ public sealed class RecordViewTests : IDisposable
     }
 
     [Fact]
+    public async Task Each_repeats_a_part_per_row_with_mapped_options_and_url_encoded_templates()
+    {
+        // SCRUM-944 (R6, R3): one KPI tile or chip per row of a data source, with a link built from the row
+        var page = Page("{\"layout\":\"list-page\",\"regions\":{\"content\":[{\"id\":\"tiles\",\"component\":\"kpi-tile\",\"options\":{\"label\":\"-\"}," +
+                        "\"bindings\":{\"each\":{\"source\":\"/d/things-grid\",\"top\":4,\"map\":{\"label\":\"code\",\"value\":\"thingId\",\"href\":\"/p/things?f.code={code}\",\"sub\":\"{code} ({thingId})\"}}}}]}}");
+        Assert.Empty(_pageKind.Validate(page.Payload.ToJsonString(), new DefinitionLimits()));
+        var result = await _renderer.RenderAsync(page, Request(null), En);
+        Assert.Empty(result.Problems);
+        Assert.Contains(">T-7<", result.Html);
+        Assert.Contains("href=\"/p/things?f.code=T-7\"", result.Html);
+        Assert.Contains("T-7 (7)", result.Html);                                                                         // a text template is not encoded
+        Assert.Equal(4, Assert.Single(_rows.Requests).Grid.PageSize);
+        Assert.Contains(_pageKind.Validate("{\"layout\":\"list-page\",\"regions\":{\"content\":[{\"id\":\"t\",\"component\":\"kpi-tile\",\"bindings\":{\"each\":{\"source\":\"/d/a\"}}}]}}", new DefinitionLimits()), e => e.Pointer.EndsWith("/each/map"));
+    }
+
+    [Fact]
+    public async Task ShowWhen_hides_a_record_part_by_its_record_and_templates_in_map_build_links_from_it()
+    {
+        // SCRUM-944 (R6 D-944-06, D-945-01; R3): the baseline hid a card when its record said so, and linked a button to the record
+        string Part(string when) => "{\"layout\":\"list-page\",\"regions\":{\"content\":[{\"id\":\"a\",\"component\":\"button\",\"options\":{\"label\":\"Open\"}," +
+            "\"bindings\":{\"record\":{\"source\":\"/d/things-grid\",\"first\":true,\"showWhen\":" + System.Text.Json.JsonSerializer.Serialize(when) + ",\"map\":{\"href\":\"/p/thing-details?id={thingId}\"}}}}]}}";
+        var shown = await _renderer.RenderAsync(Page(Part("record.thingId > 5 && record.isActive")), Request(null), En);
+        Assert.Empty(shown.Problems);
+        Assert.Contains("href=\"/p/thing-details?id=7\"", shown.Html);
+        var hidden = await _renderer.RenderAsync(Page(Part("record.thingId > 9")), Request(null), En);
+        Assert.Empty(hidden.Problems);
+        Assert.DoesNotContain("thing-details", hidden.Html);
+        Assert.Empty(_pageKind.Validate(Part("record.thingId > 9"), new DefinitionLimits()));
+        Assert.Contains(_pageKind.Validate(Part("nope.x > 1"), new DefinitionLimits()), e => e.Pointer.EndsWith("/showWhen"));
+    }
+
+    [Fact]
+    public async Task The_chart_binding_takes_a_gauge_month_names_colours_by_label_and_a_centre_caption()
+    {
+        // SCRUM-944 (R6): the baseline report charts used BkChartSpec's monthly labels, priority colours, the donut caption and gauges
+        Ship("entity-chart");
+        string Chart(string args) => "{\"layout\":\"list-page\",\"regions\":{\"content\":[{\"id\":\"c\",\"component\":\"def:entity-chart\",\"options\":{\"url\":\"/d/things-grid\",\"ariaLabel\":\"Chart\"," + args + "}}]}}";
+        var gauge = await _renderer.RenderAsync(Page(Chart("\"kind\":\"gauge\",\"valueField\":\"thingId\",\"unit\":\"%\",\"decimals\":1,\"centerLabel\":{\"en\":\"Compliance\",\"fa\":\"انطباق\"}")), Request(null), En);
+        Assert.Empty(gauge.Problems);
+        var g = System.Net.WebUtility.HtmlDecode(gauge.Html);
+        Assert.Contains("\"kind\":\"gauge\"", g); Assert.Contains("\"value\":7", g); Assert.Contains("\"centerLabel\":\"Compliance\"", g); Assert.Contains("\"decimals\":1", g);
+
+        var donut = await _renderer.RenderAsync(Page(Chart("\"kind\":\"donut\",\"labelField\":\"code\",\"series\":[{\"field\":\"thingId\"}],\"monthly\":true,\"colors\":{\"T-7\":\"negative\"},\"centerLabel\":\"Total\"")), Request(null), En);
+        Assert.Empty(donut.Problems);
+        var d = System.Net.WebUtility.HtmlDecode(donut.Html);
+        Assert.Contains("\"monthly\":true", d); Assert.Contains("var(--pems-chart-negative", d); Assert.Contains("\"centerLabel\":\"Total\"", d);
+
+        string Bound(string chart) => "{\"layout\":\"list-page\",\"regions\":{\"content\":[{\"id\":\"c\",\"component\":\"chart\",\"options\":{},\"bindings\":{\"chart\":" + chart + "}}]}}";
+        Assert.Contains(_pageKind.Validate(Bound("{\"source\":\"/d/a\",\"kind\":\"gauge\"}"), new DefinitionLimits()), e => e.Pointer.EndsWith("/valueField"));
+        Assert.Contains(_pageKind.Validate(Bound("{\"source\":\"/d/a\",\"labelField\":\"l\",\"series\":[{\"field\":\"n\"}],\"colors\":{\"Low\":\"red\"}}"), new DefinitionLimits()), e => e.Pointer.EndsWith("/colors"));
+    }
+
+    [Fact]
     public async Task The_entity_matrix_builds_cells_from_the_source_and_posts_edits_only_with_an_action()
     {
         Ship("entity-matrix");

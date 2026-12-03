@@ -136,6 +136,34 @@ public sealed class PageRendererTests : IDisposable
     }
 
     [Fact]
+    public async Task Parts_with_col_share_a_registered_row_a_new_row_starts_on_request_and_a_card_frames_a_part_with_its_heading()
+    {
+        // SCRUM-944 (R6): the baseline reports laid KPI tiles and charts out in rows of columns, each chart in a card with a small heading
+        string Col(string id, string col, string extra = "") => Alert(id, id + "-en", id + "-fa").TrimEnd('}') + ",\"col\":" + col + extra + "}";
+        var page = Page("{\"content\":["
+            + Alert("top", "Top", "بالا") + ","
+            + Col("a", "{\"sm\":6,\"md\":2}") + ","
+            + Col("b", "{\"lg\":8}") + ","
+            + Col("c", "{\"lg\":4}", ",\"row\":\"new\",\"card\":{\"title\":{\"en\":\"By Priority\",\"fa\":\"بر اساس اولویت\"}}") + ","
+            + Col("gone", "{\"lg\":4}", ",\"visible\":\"false\"")
+            + "]}");
+        var en = await _renderer.RenderAsync(page, Request(), En);
+        Assert.Empty(en.Problems);
+        Assert.Equal(2, System.Text.RegularExpressions.Regex.Matches(en.Html, "class=\"row g-3 mb-3\"").Count);   // a, b in one row; c starts the second
+        Assert.Contains("class=\"col-sm-6 col-md-2\"", en.Html);
+        Assert.Contains("class=\"col-lg-8\"", en.Html);
+        Assert.Equal(1, System.Text.RegularExpressions.Regex.Matches(en.Html, "class=\"col-lg-4\"").Count);       // the hidden part leaves no empty column
+        Assert.True(en.Html.IndexOf("Top", StringComparison.Ordinal) < en.Html.IndexOf("class=\"row g-3", StringComparison.Ordinal));
+        Assert.Contains("<h6 class=\"mb-3\">By Priority</h6>", en.Html);
+        Assert.Contains("class=\"content-card\"", en.Html);
+        Assert.Contains("<h6 class=\"mb-3\">بر اساس اولویت</h6>", (await _renderer.RenderAsync(page, Request(), Fa)).Html);
+
+        var plain = await _renderer.RenderAsync(Page("{\"content\":[" + Alert("x", "X", "ایکس") + "]}"), Request(), En);
+        Assert.DoesNotContain("class=\"row", plain.Html);                                                             // without col nothing changes
+        Assert.DoesNotContain("content-card", plain.Html);
+    }
+
+    [Fact]
     public async Task Tabbed_instances_in_a_region_render_as_a_pems_tabs_group()
     {
         var page = Page("{\"content\":["

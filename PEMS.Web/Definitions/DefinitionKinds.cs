@@ -109,7 +109,7 @@ public sealed class PageDefinitionKind : IDefinitionKind
     /// <summary>The variables an expression of a page can read: the signed-in user, the request (culture, route values), the hydrated values of the page and the current item.</summary>
     internal static readonly string[] PageExpressionRoots = ["user", "request", "values", "item", "params"];
 
-    private static readonly HashSet<string> AllowedInstance = new(StringComparer.Ordinal) { "id", "component", "options", "visible", "bindings", "tab" };
+    private static readonly HashSet<string> AllowedInstance = new(StringComparer.Ordinal) { "id", "component", "options", "visible", "bindings", "tab", "col", "row", "card" };
 
     private readonly IPemsComponentRegistry _registry;
     private readonly ComponentManifestCatalog _catalog;
@@ -171,6 +171,30 @@ public sealed class PageDefinitionKind : IDefinitionKind
                             errors.Add(new(at + "/visible", ex!.Code, "Def_Err_Expression", ex.Message));
                     }
                     else errors.Add(new(at + "/visible", "wrong-type", "Def_Err_Type", "visible is an expression (text)."));
+                }
+
+                // SCRUM-944: the layout grid (col, row) and the card frame of a part
+                if (inst["col"] is { } col)
+                {
+                    if (col is not JsonObject co || co.Count == 0) errors.Add(new(at + "/col", "wrong-type", "Def_Err_Type", "col is an object of widths: xs, sm, md, lg, xl, xxl."));
+                    else
+                        foreach (var (bp, width) in co)
+                            if (!PageRenderer.ColWidths.Contains(bp)) errors.Add(new(at + "/col/" + bp, "unknown-property", "Def_Err_UnknownProperty", $"'{bp}' is not a breakpoint (xs, sm, md, lg, xl, xxl)."));
+                            else if (!(width is JsonValue wv && (wv.TryGetValue<int>(out var w) && w is >= 1 and <= 12 || wv.GetValueKind() == JsonValueKind.String && (string?)wv is "auto" or "")))
+                                errors.Add(new(at + "/col/" + bp, "invalid", "Def_Err_Type", "A width is 1 to 12, \"auto\" or \"\" (equal)."));
+                }
+                if (inst["row"] is { } rowStart && !(rowStart is JsonValue rsv && rsv.GetValueKind() == JsonValueKind.String && (string?)rsv == "new"))
+                    errors.Add(new(at + "/row", "invalid", "Def_Err_Type", "row is \"new\": the part starts a new row."));
+                if (inst["row"] is not null && inst["col"] is null) errors.Add(new(at + "/row", "overlap", "Def_Err_Overlap", "row needs col."));
+                if (inst["card"] is { } cardNode)
+                {
+                    if (cardNode is not JsonObject cardObj) errors.Add(new(at + "/card", "wrong-type", "Def_Err_Type", "card is an object: { title }."));
+                    else
+                    {
+                        foreach (var extra in cardObj.Select(x => x.Key).Where(k => k != "title")) errors.Add(new(at + "/card/" + extra, "unknown-property", "Def_Err_UnknownProperty", $"'{extra}' is not a property of a card."));
+                        if (cardObj["title"] is { } cardTitle && !(cardTitle is JsonValue ctv && ctv.GetValueKind() == JsonValueKind.String || cardTitle is JsonObject cto && cto.All(x => x.Value is JsonValue xv && xv.GetValueKind() == JsonValueKind.String)))
+                            errors.Add(new(at + "/card/title", "wrong-type", "Def_Err_Type", "title is a text: { \"en\": ..., \"fa\": ... }."));
+                    }
                 }
 
                 // SCRUM-600: bindings.record reads one row of a grid data source for a details part
@@ -235,16 +259,35 @@ public sealed class PageDefinitionKind : IDefinitionKind
                                 }
                                 continue;
                             }
+                            if (bname == "each")
+                            {
+                                // SCRUM-944: the part once per row of a grid data source; map feeds its options
+                                if (bnode is not JsonObject ea) { errors.Add(new(at + "/bindings/each", "wrong-type", "Def_Err_Type", "each is an object (source, map, top, sort).")); continue; }
+                                var esrc = ea["source"] is JsonValue es && es.GetValueKind() == JsonValueKind.String ? (string?)es : null;
+                                if (esrc is null || !System.Text.RegularExpressions.Regex.IsMatch(esrc, "^/d/[a-z0-9][a-z0-9._-]*([?].*)?$")) errors.Add(new(at + "/bindings/each/source", "invalid", "Def_Err_Binding", "source is /d/{key} of a grid data source."));
+                                if (!(ea["map"] is JsonObject em && em.Count > 0 && em.All(x => x.Value is JsonValue xv && xv.GetValueKind() == JsonValueKind.String))) errors.Add(new(at + "/bindings/each/map", "required", "Def_Err_Required", "map is an object: option name to row property or template."));
+                                if (ea["top"] is { } etop && !(etop is JsonValue etv && etv.TryGetValue<int>(out var en) && en is >= 1 and <= 200)) errors.Add(new(at + "/bindings/each/top", "invalid", "Def_Err_Type", "top is 1 to 200."));
+                                foreach (var extra in ea.Select(x => x.Key).Where(k => k is not ("source" or "map" or "top" or "sort"))) errors.Add(new(at + "/bindings/each/" + extra, "unknown-property", "Def_Err_UnknownProperty", $"'{extra}' is not a property of an each binding."));
+                                continue;
+                            }
                             if (bname == "chart")
                             {
                                 if (bnode is not JsonObject ch) { errors.Add(new(at + "/bindings/chart", "wrong-type", "Def_Err_Type", "chart is an object (source, labelField, series).")); continue; }
                                 var csrc = ch["source"] is JsonValue cs && cs.GetValueKind() == JsonValueKind.String ? (string?)cs : null;
                                 if (csrc is null || !System.Text.RegularExpressions.Regex.IsMatch(csrc, "^/d/[a-z0-9][a-z0-9._-]*([?].*)?$")) errors.Add(new(at + "/bindings/chart/source", "invalid", "Def_Err_Binding", "source is /d/{key} of a grid data source."));
+                                if (ch["kind"] is JsonValue gk && gk.GetValueKind() == JsonValueKind.String && (string?)gk == "gauge")
+                                {
+                                    // SCRUM-944: a gauge reads one number of the first row
+                                    if (!(ch["valueField"] is JsonValue gvf && gvf.GetValueKind() == JsonValueKind.String && !string.IsNullOrWhiteSpace((string?)gvf))) errors.Add(new(at + "/bindings/chart/valueField", "required", "Def_Err_Required", "A gauge needs valueField, the row property of its number."));
+                                    continue;
+                                }
+                                if (ch["colors"] is { } cmap && !(cmap is JsonObject cmo && cmo.All(x => x.Value is JsonValue xv && xv.GetValueKind() == JsonValueKind.String && PageRenderer.ChartColor((string)xv!) is not null)))
+                                    errors.Add(new(at + "/bindings/chart/colors", "invalid", "Def_Err_Type", "colors maps a label to primary, secondary, tertiary, positive, negative, warning, neutral or accent."));
                                 if (!(ch["labelField"] is JsonValue lf && lf.GetValueKind() == JsonValueKind.String && !string.IsNullOrWhiteSpace((string?)lf))) errors.Add(new(at + "/bindings/chart/labelField", "required", "Def_Err_Required", "labelField names the row property of the labels."));
                                 if (ch["series"] is not JsonArray sa || sa.Count == 0 || sa.Any(x => !(x is JsonObject xo && xo["field"] is JsonValue xf && xf.GetValueKind() == JsonValueKind.String))) errors.Add(new(at + "/bindings/chart/series", "required", "Def_Err_Required", "series is a list of { field, name, color }."));
                                 continue;
                             }
-                            if (bname != "record") { errors.Add(new(at + "/bindings/" + bname, "unknown-property", "Def_Err_UnknownProperty", $"'{bname}' is not a binding (record, chart, matrix, steps, filterOptions, navItems, threadItems)." )); continue; }
+                            if (bname != "record") { errors.Add(new(at + "/bindings/" + bname, "unknown-property", "Def_Err_UnknownProperty", $"'{bname}' is not a binding (record, chart, each, matrix, steps, filterOptions, navItems, threadItems)." )); continue; }
                             if (bnode is not JsonObject rec) { errors.Add(new(at + "/bindings/record", "wrong-type", "Def_Err_Type", "record is an object (source, idField, id).")); continue; }
                             var src = rec["source"] is JsonValue sv && sv.GetValueKind() == JsonValueKind.String ? (string?)sv : null;
                             if (src is null || !System.Text.RegularExpressions.Regex.IsMatch(src, "^/d/[a-z0-9][a-z0-9._-]*([?].*)?$")) errors.Add(new(at + "/bindings/record/source", "invalid", "Def_Err_Binding", "source is /d/{key} of a grid data source."));
@@ -252,13 +295,22 @@ public sealed class PageDefinitionKind : IDefinitionKind
                             if (!firstRow && !(rec["idField"] is JsonValue iv && iv.GetValueKind() == JsonValueKind.String && !string.IsNullOrWhiteSpace((string?)iv))) errors.Add(new(at + "/bindings/record/idField", "required", "Def_Err_Required", "idField names the row property of the id."));
                             if (!firstRow && !(rec["id"] is JsonValue idv2 && idv2.GetValueKind() == JsonValueKind.String)) errors.Add(new(at + "/bindings/record/id", "required", "Def_Err_Required", "id is text, usually {{params.id}}."));
                             if (rec["map"] is { } map && !(map is JsonObject mo && mo.All(m => m.Value is JsonValue mv && mv.GetValueKind() == JsonValueKind.String))) errors.Add(new(at + "/bindings/record/map", "wrong-type", "Def_Err_Type", "map is an object: option name to row property."));
-                            foreach (var extra in rec.Select(x => x.Key).Where(k => k is not ("source" or "idField" or "id" or "map" or "first"))) errors.Add(new(at + "/bindings/record/" + extra, "unknown-property", "Def_Err_UnknownProperty", $"'{extra}' is not a property of a record binding."));
+                            if (rec["showWhen"] is { } showWhen)
+                            {
+                                if (showWhen is JsonValue swv && swv.GetValueKind() == JsonValueKind.String)
+                                {
+                                    if (!PEMS.Application.Expressions.ExpressionCompiler.TryCompile((string)swv!, out _, out var swEx, PageRenderer.RecordExpressionRoots))
+                                        errors.Add(new(at + "/bindings/record/showWhen", swEx!.Code, "Def_Err_Expression", swEx.Message));
+                                }
+                                else errors.Add(new(at + "/bindings/record/showWhen", "wrong-type", "Def_Err_Type", "showWhen is an expression (text) over record."));
+                            }
+                            foreach (var extra in rec.Select(x => x.Key).Where(k => k is not ("source" or "idField" or "id" or "map" or "first" or "showWhen"))) errors.Add(new(at + "/bindings/record/" + extra, "unknown-property", "Def_Err_UnknownProperty", $"'{extra}' is not a property of a record binding."));
                         }
                 }
 
                 var options = inst["options"] ?? new JsonObject();
                 if (options is not JsonObject) { errors.Add(new(at + "/options", "wrong-type", "Def_Err_Type", "The options are an object.")); continue; }
-                var supplied = new List<string>(); if (inst["bindings"] is JsonObject bnds) { if (bnds.ContainsKey("steps")) supplied.Add("steps"); if (bnds.ContainsKey("navItems")) supplied.Add("items"); if (bnds.ContainsKey("threadItems")) supplied.Add("comments"); if (bnds.ContainsKey("matrix")) { supplied.Add("rows"); supplied.Add("columns"); } }
+                var supplied = new List<string>(); if (inst["bindings"] is JsonObject bnds) { if (bnds.ContainsKey("steps")) supplied.Add("steps"); if (bnds.ContainsKey("navItems")) supplied.Add("items"); if (bnds.ContainsKey("threadItems")) supplied.Add("comments"); if (bnds.ContainsKey("matrix")) { supplied.Add("rows"); supplied.Add("columns"); } if (bnds["each"]?["map"] is JsonObject eachMap) supplied.AddRange(eachMap.Select(x => x.Key.Split('.')[0])); }
                 foreach (var e in _catalog.Validate(component, options.ToJsonString(), supplied).Errors)
                     errors.Add(new(at + "/options" + e.Pointer, e.Code, e.MessageKey, e.Message));
             }
