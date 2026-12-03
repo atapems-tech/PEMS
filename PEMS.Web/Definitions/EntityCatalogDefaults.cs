@@ -49,7 +49,10 @@ internal static class EntityCatalogDefaults
         .Add<StorageProvider>("StorageProviderId", e => e.Roles(AdminRoles, null).Readable("Name", "Code", "ProviderType", "Host", "Port", "Username", "RootPath", "BaseUrl", "UseSsl", "UsePassiveMode", "AllowRead", "AllowWrite", "AllowDelete", "IsEnabled", "IsDefault", "LastHealthStatus", "LastHealthCheckAt"))
         // read-only registrations used for related counts and labels
         .Add<Equipment>("EquipmentId", e => e.Read("Equipment.View").Create("Equipment.Create")   // SCRUM-692: the create form writes the new equipment (the permission EquipmentController checked)
-            .Readable("TagNumber", "Name", "IsActive", "Status").Writable("TagNumber", "Name", "EquipmentType", "ProjectId", "DisciplineId", "Manufacturer", "Model", "SerialNumber", "Description", "Status", "IsActive", "CreatedDate"))   // SCRUM-667: the choices of the AI tag approval form
+            .Readable("TagNumber", "Name", "IsActive", "Status",
+                // SCRUM-1095 (Robust DEC B6): every scalar column, so the equipment, maintenance and reliability definitions read the register through the generic providers
+                "EquipmentType", "EquipmentClassId", "ClassificationConfidence", "ClassificationSource", "ProjectId", "DisciplineId", "Manufacturer", "Model", "SerialNumber", "Description",
+                "Area", "PIDNumber", "FunctionalLocationId", "ParentEquipmentId", "InstallationDate", "RelatedMRId", "MRNumberRaw", "PONumberRaw", "CreatedDate").Writable("TagNumber", "Name", "EquipmentType", "ProjectId", "DisciplineId", "Manufacturer", "Model", "SerialNumber", "Description", "Status", "IsActive", "CreatedDate"))   // SCRUM-667: the choices of the AI tag approval form
         .Add<EngineeringDocument>("DocumentId", e => e.Read("EngineeringDocuments.View").Readable("ProjectId"))   // R6 (D-944-07): the Documents count of a project, read as the engineering documents list
         .Add<ApplicationUser>("Id", e => e.Roles(AdminRoles, null).Readable("UserName"))
         .Add<Permission>("PermissionId", e => e.Roles(AdminRoles, null).Readable("Name", "IsActive"))
@@ -100,5 +103,55 @@ internal static class EntityCatalogDefaults
         // B5 PPL (SCRUM-1108): maintenance teams and nodes, with the permissions TeamOperations checks (Team.View, Team.Create, Team.Edit). Read only for now; the writes stay on the Team operations,
         // which also keep a user without SystemAdmin or EngineeringManager to the teams of their own discipline, until the team slice moves that scope into definitions
         .Add<Team>("TeamId", e => e.Read("Team.View").Create("Team.Create").Edit("Team.Edit")
-            .Readable("Code", "Name", "MaintenanceGroupId", "SupervisorEmployeeId", "Shift", "ParentTeamId", "NodeKind", "IsActive", "CreatedDate"));
+            .Readable("Code", "Name", "MaintenanceGroupId", "SupervisorEmployeeId", "Shift", "ParentTeamId", "NodeKind", "IsActive", "CreatedDate"))
+        // SCRUM-1095 (Robust DEC B6): the shared equipment and asset tables for the generic entity provider. The permissions are the ones the operations check today; Writable is what
+        // the create operations write plus the active switch. Maintenance master data: MaintenanceMasterData.View / Create / Edit
+        .Add<EquipmentClass>("EquipmentClassId", e => e.Read("MaintenanceMasterData.View").Create("MaintenanceMasterData.Create").Edit("MaintenanceMasterData.Edit")
+            .Readable("Code", "Name", "NameFa", "Description", "ParentEquipmentClassId", "IsSystemDefault", "IsActive", "DisplayOrder", "CreatedDate")
+            .Writable("Code", "Name", "NameFa", "Description", "IsSystemDefault", "IsActive", "CreatedDate"))
+        .Add<MaintenanceType>("MaintenanceTypeId", e => e.Read("MaintenanceMasterData.View").Create("MaintenanceMasterData.Create").Edit("MaintenanceMasterData.Edit")
+            .Readable("Code", "Name", "NameFa", "Description", "IsSystemDefault", "IsActive", "DisplayOrder", "CreatedDate")
+            .Writable("Code", "Name", "NameFa", "Description", "IsSystemDefault", "IsActive", "CreatedDate"))
+        .Add<MaintenanceStrategyType>("MaintenanceStrategyTypeId", e => e.Read("MaintenanceMasterData.View").Create("MaintenanceMasterData.Create").Edit("MaintenanceMasterData.Edit")
+            .Readable("Code", "Name", "NameFa", "Description", "IsSystemDefault", "IsActive", "DisplayOrder", "CreatedDate")
+            .Writable("Code", "Name", "NameFa", "Description", "IsSystemDefault", "IsActive", "CreatedDate"))
+        .Add<MaintenanceActivity>("MaintenanceActivityId", e => e.Read("MaintenanceMasterData.View").Create("MaintenanceMasterData.Create").Edit("MaintenanceMasterData.Edit")
+            .Readable("Code", "Name", "NameFa", "Description", "MaintenanceGroupId", "MaintenanceTypeId", "IsSystemDefault", "IsActive", "DisplayOrder", "CreatedDate")
+            .Writable("Code", "Name", "NameFa", "Description", "MaintenanceGroupId", "MaintenanceTypeId", "IsSystemDefault", "IsActive", "CreatedDate"))
+        .Add<FailureMode>("FailureModeId", e => e.Read("MaintenanceMasterData.View").Create("MaintenanceMasterData.Create").Edit("MaintenanceMasterData.Edit")
+            .Readable("Code", "Name", "NameFa", "Description", "EquipmentClassId", "FailureEffectId", "FailureConsequenceId", "IsSystemDefault", "IsActive", "DisplayOrder", "CreatedDate")
+            .Writable("Code", "Name", "NameFa", "Description", "EquipmentClassId", "IsSystemDefault", "IsActive", "CreatedDate"))   // the fields FailureModeCatalogService.Save writes
+        .Add<PMTemplate>("PMTemplateId", e => e.Read("MaintenanceMasterData.View").Create("MaintenanceMasterData.Create").Edit("MaintenanceMasterData.Edit")
+            .Readable("Code", "Name", "NameFa", "Description", "EquipmentClassId", "MaintenanceStrategyTypeId", "MaintenanceTypeId", "JobPlanId", "TriggerType", "IntervalDays", "MeterType", "MeterInterval",
+                "ApplicableCriticalityClasses", "StandardReferenceId", "IsSystemDefault", "IsActive", "DisplayOrder", "CreatedDate")
+            .Writable("IsActive"))
+        .Add<StandardReference>("StandardReferenceId", e => e.Read("MaintenanceMasterData.View").Create("MaintenanceMasterData.Create").Edit("MaintenanceMasterData.Edit")
+            .Readable("Code", "Organization", "StandardNumber", "Title", "TitleFa", "Category", "Description", "IsSystemDefault", "IsActive", "Edition", "PublishedDate", "EffectiveFrom", "EffectiveTo", "Status", "CreatedDate")
+            .Writable("Code", "Organization", "StandardNumber", "Title", "Category", "Description", "IsSystemDefault", "IsActive", "CreatedDate"))
+        .Add<Certification>("CertificationId", e => e.Read("MaintenanceMasterData.View").Create("MaintenanceMasterData.Create").Edit("MaintenanceMasterData.Edit")
+            .Readable("Name", "DisciplineId", "Description", "IsActive", "CreatedDate").Writable("Name", "DisciplineId", "Description", "IsActive", "CreatedDate"))
+        .Add<EvaluationProfile>("EvaluationProfileId", e => e.Read("MaintenanceMasterData.View").Create("MaintenanceMasterData.Create").Edit("MaintenanceMasterData.Edit")
+            .Readable("Code", "Name", "NameFa", "StandardReferenceId", "EquipmentClassId", "VariableType", "OperatingCondition", "Version", "EffectiveFrom", "EffectiveTo", "IsActive", "CreatedDate")
+            .Writable("Code", "Name", "NameFa", "StandardReferenceId", "EquipmentClassId", "VariableType", "OperatingCondition", "Version", "EffectiveFrom", "IsActive", "CreatedDate"))
+        .Add<EvaluationLimit>("EvaluationLimitId", e => e.Read("MaintenanceMasterData.View").Create("MaintenanceMasterData.Create").Edit("MaintenanceMasterData.Edit")
+            .Readable("EvaluationProfileId", "Status", "LowValue", "HighValue", "LowInclusive", "HighInclusive", "IsActive", "CreatedDate")
+            .Writable("EvaluationProfileId", "Status", "LowValue", "HighValue", "LowInclusive", "HighInclusive", "IsActive", "CreatedDate"))
+        .Add<ConditionPriorityMapping>("ConditionPriorityMappingId", e => e.Read("MaintenanceMasterData.View").Create("MaintenanceMasterData.Create").Edit("MaintenanceMasterData.Edit")
+            .Readable("Condition", "Priority", "IsSystemDefault", "IsActive", "CreatedDate").Writable("Condition", "Priority", "IsSystemDefault", "IsActive", "CreatedDate"))
+        // Instrument children: read only, no permission beyond signing in (as Instrument)
+        .Add<Alarm>("AlarmId", e => e.Readable("InstrumentId", "AlarmTag", "AlarmType", "Priority", "SetPoint", "Unit", "Description", "Action", "CreatedDate", "IsActive"))
+        .Add<CalibrationHistory>("CalibrationHistoryId", e => e.Readable("InstrumentId", "CalibrationDate", "CalibrationType", "StandardReference", "RangeUnit", "AsFound", "AsLeft", "Result",
+            "TechnicianEmployeeId", "CertificateNo", "NextDue", "Remarks", "CreatedDate"))
+        .Add<CauseEffect>("CauseEffectId", e => e.Readable("AlarmId", "Cause", "Effect", "ActionType", "TripSignal", "Description", "CreatedDate", "IsActive"))
+        .Add<ControlLoop>("LoopId", e => e.Readable("LoopNumber", "Description", "ProcessArea", "ControllerType", "ControllerSystem", "InstrumentId", "CreatedDate", "IsActive"))
+        .Add<IOPoint>("IOPointId", e => e.Readable("InstrumentId", "TagNumber", "IOType", "SignalType", "PLCName", "Rack", "Slot", "Channel", "Address", "Description", "CreatedDate", "IsActive"))
+        // Barcodes and criticality: read only, with the view permission of their operations
+        .Add<BarcodeIdentity>("BarcodeIdentityId", e => e.Read("Barcode.View").Readable("Code", "Symbology", "TargetType", "TargetId", "Status", "CreatedById", "CreatedDate", "PrintCount", "LastPrintedDate",
+            "DisabledDate", "DisabledById", "DisableReason", "RevokedDate", "RevokedById", "RevokeReason", "ReplacedByBarcodeIdentityId", "ReplacesBarcodeIdentityId"))
+        .Add<CriticalityAssessment>("CriticalityAssessmentId", e => e.Read("CriticalityAssessment.View").Readable("EquipmentId", "FrameworkVersion", "Status", "AssessmentDate", "PreparedBy", "ReviewedBy",
+            "ApprovedBy", "ApprovedAt", "SupersededByAssessmentId", "SafetyScore", "ProductionScore", "EnvironmentScore", "Rationale", "ReasonForChange", "IsActive", "CreatedDate"))
+        .Add<CriticalityAssessmentEvidence>("CriticalityAssessmentEvidenceId", e => e.Read("CriticalityAssessment.View").Readable("CriticalityAssessmentId", "SourceType", "SourceIdentifier", "Reference",
+            "Description", "CreatedBy", "CreatedDate"))
+        .Add<EquipmentCriticality>("EquipmentCriticalityId", e => e.Read("EquipmentCriticality.View").Readable("EquipmentId", "CriticalityClass", "RiskLevel", "SafetyImpact", "ProductionImpact",
+            "EnvironmentImpact", "Description", "CreatedDate", "IsActive"));
 }

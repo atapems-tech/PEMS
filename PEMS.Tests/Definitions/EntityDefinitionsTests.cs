@@ -174,4 +174,44 @@ public sealed class EntityDefinitionsTests
         Assert.Empty(actions.Validate("""{"kind":"handler","handler":"entity.create","parameters":{"entity":"Warehouse","map":{"code":"Code"}}}""", new DefinitionLimits()));
         Assert.Contains("unknown-entity", actions.Validate("""{"kind":"handler","handler":"entity.create","parameters":{"entity":"Users","map":{"a":"B"}}}""", new DefinitionLimits()).Select(e => e.Code));
     }
+
+    [Theory]   // SCRUM-1095: the shared equipment and asset tables are registered with the permissions their operations check
+    [InlineData("EquipmentClass", "MaintenanceMasterData.View", "MaintenanceMasterData.Create", "MaintenanceMasterData.Edit")]
+    [InlineData("MaintenanceType", "MaintenanceMasterData.View", "MaintenanceMasterData.Create", "MaintenanceMasterData.Edit")]
+    [InlineData("MaintenanceStrategyType", "MaintenanceMasterData.View", "MaintenanceMasterData.Create", "MaintenanceMasterData.Edit")]
+    [InlineData("MaintenanceActivity", "MaintenanceMasterData.View", "MaintenanceMasterData.Create", "MaintenanceMasterData.Edit")]
+    [InlineData("FailureMode", "MaintenanceMasterData.View", "MaintenanceMasterData.Create", "MaintenanceMasterData.Edit")]
+    [InlineData("PMTemplate", "MaintenanceMasterData.View", "MaintenanceMasterData.Create", "MaintenanceMasterData.Edit")]
+    [InlineData("StandardReference", "MaintenanceMasterData.View", "MaintenanceMasterData.Create", "MaintenanceMasterData.Edit")]
+    [InlineData("Certification", "MaintenanceMasterData.View", "MaintenanceMasterData.Create", "MaintenanceMasterData.Edit")]
+    [InlineData("EvaluationProfile", "MaintenanceMasterData.View", "MaintenanceMasterData.Create", "MaintenanceMasterData.Edit")]
+    [InlineData("EvaluationLimit", "MaintenanceMasterData.View", "MaintenanceMasterData.Create", "MaintenanceMasterData.Edit")]
+    [InlineData("ConditionPriorityMapping", "MaintenanceMasterData.View", "MaintenanceMasterData.Create", "MaintenanceMasterData.Edit")]
+    [InlineData("Alarm", null, null, null)]
+    [InlineData("CalibrationHistory", null, null, null)]
+    [InlineData("CauseEffect", null, null, null)]
+    [InlineData("ControlLoop", null, null, null)]
+    [InlineData("IOPoint", null, null, null)]
+    [InlineData("BarcodeIdentity", "Barcode.View", null, null)]
+    [InlineData("CriticalityAssessment", "CriticalityAssessment.View", null, null)]
+    [InlineData("CriticalityAssessmentEvidence", "CriticalityAssessment.View", null, null)]
+    [InlineData("EquipmentCriticality", "EquipmentCriticality.View", null, null)]
+    public void The_equipment_and_asset_tables_are_registered_with_the_permissions_of_their_operations(string entity, string? read, string? create, string? edit)
+    {
+        var e = Catalog.Get(entity);
+        Assert.NotNull(e);
+        Assert.Equal(read, e!.ReadPermission);
+        Assert.Equal(create, e.CreatePermission);
+        Assert.Equal(edit, e.EditPermission);
+        if (create is null) Assert.Empty(e.Writable);
+    }
+
+    [Fact]
+    public void Equipment_reads_its_class_location_and_parent_for_the_maintenance_and_reliability_definitions()
+    {
+        var e = Catalog.Get("Equipment")!;
+        foreach (var name in new[] { "EquipmentClassId", "FunctionalLocationId", "ParentEquipmentId", "DisciplineId", "ProjectId", "Area", "InstallationDate" })
+            Assert.Contains(name, e.Readable);
+        Assert.Equal("Equipment.View", e.ReadPermission);
+    }
 }
