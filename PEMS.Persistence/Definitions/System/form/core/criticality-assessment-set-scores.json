@@ -17,6 +17,7 @@
       "en": "Set dimension scores",
       "fa": "ثبت امتیازها"
     },
+    "openIn": "dialog",
     "submitLabel": {
       "en": "Save",
       "fa": "ذخیره"

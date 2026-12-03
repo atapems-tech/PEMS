@@ -17,6 +17,7 @@
       "en": "CreateQualification",
       "fa": "CreateQualification"
     },
+    "openIn": "dialog",
     "submitLabel": {
       "en": "Submit",
       "fa": "ثبت"

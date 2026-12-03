@@ -17,6 +17,7 @@
       "en": "Import employees (xlsx: code, first name, last name, position, email, phone, department, discipline)",
       "fa": "ایمپورت کارمندان (xlsx: کد، نام، نام خانوادگی، سمت، ایمیل، تلفن، دپارتمان، دیسیپلین)"
     },
+    "openIn": "dialog",
     "submitLabel": {
       "en": "Import",
       "fa": "ایمپورت"

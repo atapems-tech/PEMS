@@ -17,6 +17,7 @@
       "en": "Edit spare part",
       "fa": "ویرایش قطعه‌ی یدکی"
     },
+    "openIn": "dialog",
     "submitLabel": {
       "en": "Save",
       "fa": "ذخیره"

@@ -142,7 +142,12 @@
               "en": "PM Compliance",
               "fa": "انطباق PM"
             },
-            "icon": "bi-calendar-check"
+            "icon": "bi-calendar-check",
+            "format": "percent",
+            "emptyText": {
+              "en": "N/A",
+              "fa": "نامشخص"
+            }
           },
           "bindings": {
             "record": {
@@ -163,7 +168,12 @@
               "en": "Corrective Work %",
               "fa": "درصد کار اصلاحی"
             },
-            "icon": "bi-wrench"
+            "icon": "bi-wrench",
+            "format": "percent",
+            "emptyText": {
+              "en": "N/A",
+              "fa": "نامشخص"
+            }
           },
           "bindings": {
             "record": {
@@ -183,7 +193,12 @@
               "en": "Emergency Work %",
               "fa": "درصد کار اضطراری"
             },
-            "icon": "bi-lightning"
+            "icon": "bi-lightning",
+            "format": "percent",
+            "emptyText": {
+              "en": "N/A",
+              "fa": "نامشخص"
+            }
           },
           "bindings": {
             "record": {
@@ -203,7 +218,11 @@
               "en": "Repeat Failure Groups",
               "fa": "گروه‌های خرابی تکراری"
             },
-            "icon": "bi-arrow-repeat"
+            "icon": "bi-arrow-repeat",
+            "emptyText": {
+              "en": "N/A",
+              "fa": "نامشخص"
+            }
           },
           "bindings": {
             "record": {
@@ -322,8 +341,7 @@
               "fa": "انطباق PM"
             },
             "icon": "bi-calendar-check",
-            "default": true,
-            "showCount": false
+            "default": true
           }
         },
         {
@@ -397,8 +415,7 @@
               "en": "Maintenance Type",
               "fa": "نوع نگهداری"
             },
-            "icon": "bi-tags",
-            "showCount": false
+            "icon": "bi-tags"
           }
         },
         {
@@ -454,8 +471,7 @@
               "en": "Maintenance Type",
               "fa": "نوع نگهداری"
             },
-            "icon": "bi-tags",
-            "showCount": false
+            "icon": "bi-tags"
           }
         },
         {
@@ -528,8 +544,7 @@
               "en": "Repeat Failures",
               "fa": "خرابی‌های تکراری"
             },
-            "icon": "bi-arrow-repeat",
-            "showCount": false
+            "icon": "bi-arrow-repeat"
           }
         },
         {
@@ -673,8 +688,7 @@
               "en": "Effectiveness",
               "fa": "اثربخشی"
             },
-            "icon": "bi-speedometer2",
-            "showCount": false
+            "icon": "bi-speedometer2"
           }
         },
         {
@@ -757,8 +771,7 @@
               "en": "Criticality Matrix",
               "fa": "ماتریس بحرانیت"
             },
-            "icon": "bi-grid-3x3",
-            "showCount": false
+            "icon": "bi-grid-3x3"
           }
         },
         {
@@ -868,8 +881,7 @@
               "en": "Criticality × Maintenance/RCM",
               "fa": "بحرانیت × نگهداری/RCM"
             },
-            "icon": "bi-grid-3x3-gap",
-            "showCount": false
+            "icon": "bi-grid-3x3-gap"
           }
         }
       ]

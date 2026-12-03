@@ -227,8 +227,7 @@
               "fa": "امتیاز ابعاد"
             },
             "icon": "bi-sliders",
-            "default": true,
-            "showCount": false
+            "default": true
           }
         },
         {
@@ -300,7 +299,8 @@
               "en": "Evidence",
               "fa": "شواهد"
             },
-            "icon": "bi-paperclip"
+            "icon": "bi-paperclip",
+            "showCount": true
           }
         },
         {
@@ -386,7 +386,8 @@
               "en": "History",
               "fa": "تاریخچه"
             },
-            "icon": "bi-clock-history"
+            "icon": "bi-clock-history",
+            "showCount": true
           }
         }
       ]

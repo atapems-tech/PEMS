@@ -17,6 +17,7 @@
       "en": "Import departments (.xlsx: Code, Name, Description)",
       "fa": "ایمپورت دپارتمان‌ها (xlsx: کد، نام، توضیحات)"
     },
+    "openIn": "dialog",
     "submitLabel": {
       "en": "Import",
       "fa": "ایمپورت"

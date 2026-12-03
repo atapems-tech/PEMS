@@ -180,7 +180,19 @@
                   "fa": "وضعیت"
                 },
                 "width": 110,
-                "type": "badge"
+                "type": "badge",
+                "tones": {
+                  "Active": "success",
+                  "Closed": "neutral",
+                  "Rejected": "danger",
+                  "Cancelled": "danger",
+                  "Revoked": "danger",
+                  "Suspended": "warning",
+                  "Approved": "info",
+                  "Issued": "info",
+                  "Draft": "info",
+                  "Submitted": "info"
+                }
               },
               {
                 "key": "currentStage",

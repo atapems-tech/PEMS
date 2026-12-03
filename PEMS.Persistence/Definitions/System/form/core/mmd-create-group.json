@@ -17,6 +17,7 @@
       "en": "CreateGroup",
       "fa": "CreateGroup"
     },
+    "openIn": "dialog",
     "submitLabel": {
       "en": "Submit",
       "fa": "ثبت"

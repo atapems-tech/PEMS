@@ -99,7 +99,12 @@
                   "fa": "وضعیت"
                 },
                 "width": 110,
-                "type": "badge"
+                "type": "badge",
+                "tones": {
+                  "Alert": "danger",
+                  "Normal": "success",
+                  "N/A": "neutral"
+                }
               },
               {
                 "key": "nextInspectionDate",
@@ -117,7 +122,13 @@
                   "fa": "وضعیت سررسید"
                 },
                 "width": 100,
-                "type": "badge"
+                "type": "badge",
+                "tones": {
+                  "Overdue": "danger",
+                  "DueSoon": "warning",
+                  "OK": "success",
+                  "N/A": "neutral"
+                }
               },
               {
                 "key": "_actions",

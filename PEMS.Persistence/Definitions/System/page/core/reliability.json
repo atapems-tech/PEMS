@@ -254,8 +254,7 @@
               "fa": "ناوگان"
             },
             "icon": "bi-truck",
-            "default": true,
-            "showCount": false
+            "default": true
           }
         },
         {
@@ -386,8 +385,7 @@
               "en": "By Equipment Class",
               "fa": "بر اساس کلاس تجهیز"
             },
-            "icon": "bi-diagram-3",
-            "showCount": false
+            "icon": "bi-diagram-3"
           }
         },
         {
@@ -443,8 +441,7 @@
               "en": "Failure Pareto",
               "fa": "پارتوی خرابی"
             },
-            "icon": "bi-bar-chart-steps",
-            "showCount": false
+            "icon": "bi-bar-chart-steps"
           }
         },
         {
@@ -500,8 +497,7 @@
               "en": "Failure Pareto",
               "fa": "پارتوی خرابی"
             },
-            "icon": "bi-bar-chart-steps",
-            "showCount": false
+            "icon": "bi-bar-chart-steps"
           }
         },
         {
@@ -616,8 +612,7 @@
               "en": "Bad Actors",
               "fa": "تجهیزات مشکل‌ساز"
             },
-            "icon": "bi-exclamation-octagon",
-            "showCount": false
+            "icon": "bi-exclamation-octagon"
           }
         },
         {
@@ -673,8 +668,7 @@
               "en": "Trend",
               "fa": "روند"
             },
-            "icon": "bi-graph-up",
-            "showCount": false
+            "icon": "bi-graph-up"
           }
         }
       ]

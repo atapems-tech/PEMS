@@ -17,6 +17,7 @@
       "en": "Assess criticality",
       "fa": "ثبت تحلیل بحرانی‌بودن"
     },
+    "openIn": "dialog",
     "submitLabel": {
       "en": "Save",
       "fa": "ذخیره"
