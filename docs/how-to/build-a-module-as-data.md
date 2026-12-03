@@ -174,6 +174,8 @@ A step's `values` add posted values for that step (`field:name`, `literal:text`,
   { "key": "tool-loans-list", "parent": "tool-loans", "kind": "link", "order": 1, "title": { "fa": "امانت‌ها", "en": "Loans" }, "page": "tool-loans", "rule": "Perm:ToolLoans.View" } ] }
 ```
 
+An item may take `"hidden": true` (SCRUM-1142): the start-up sync inserts it switched off, so it and its children are not shown, and an administrator shows it from the navigation menu page. It applies on the first insert only; after that the row belongs to the administrator and later syncs never switch it on or off. Leave it out (or `false`) for an entry that should show at once. Other optional item inputs: `newTab`, `badge`, `activeControllers` and `activeArea` (the route names and area that mark the entry active).
+
 ### 2.9 Help - `help-article/core/tool-loans-procedure.json` (payload)
 
 ```json

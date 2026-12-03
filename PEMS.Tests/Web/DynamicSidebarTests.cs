@@ -211,6 +211,25 @@ public class DynamicSidebarTests
     private static HashSet<string> Keys(List<SidebarNode> roots) => Flat(roots).Select(n => n.Key).ToHashSet();
 
     [Fact]
+    public async Task AnInactiveSection_HidesItsChildren_EvenWhenTheChildRowsAreActive()
+    {
+        // B12 (SCRUM-1142): a module menu shipped "hidden" inserts only its root switched off; the sidebar never reaches the children
+        var env = await EnvAsync(nameof(AnInactiveSection_HidesItsChildren_EvenWhenTheChildRowsAreActive));
+        await env.Menu.SyncDefaultsAsync(new List<NavigationMenuItemDefinition>
+        {
+            new("hidden.mod", null, NavigationMenuItemKinds.Section, 5000, "Hidden module", "bi-box", "Always", HiddenByDefault: true),
+            new("hidden.mod.list", "hidden.mod", NavigationMenuItemKinds.Link, 1, "Hidden list", "bi-list", "Always", ExternalPath: "/p/hidden-list"),
+        });
+        Assert.True(env.Ctx.NavigationMenuItems.Single(i => i.Key == "hidden.mod.list").IsActive);
+        Assert.False(env.Ctx.NavigationMenuItems.Single(i => i.Key == "hidden.mod").IsActive);
+
+        var keys = Keys(await BuildAsync(env, new[] { SystemRoles.SystemAdmin }));
+        Assert.Contains("home", keys);
+        Assert.DoesNotContain("hidden.mod", keys);
+        Assert.DoesNotContain("hidden.mod.list", keys);
+    }
+
+    [Fact]
     public async Task UserWithoutRoles_SeesOnlyDashboardAndMyWork()
     {
         var env = await EnvAsync(nameof(UserWithoutRoles_SeesOnlyDashboardAndMyWork));

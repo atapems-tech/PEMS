@@ -128,7 +128,8 @@ public sealed class MenuDefinitionsTests
             { "items": [
                 { "key": "mod", "kind": "section", "order": 1, "titleKey": "T", "rule": "Always", "hidden": true },
                 { "key": "mod.list", "parent": "mod", "kind": "link", "order": 1, "titleKey": "L", "rule": "Always", "page": "mod-list" },
-                { "key": "other", "kind": "section", "order": 2, "titleKey": "O", "rule": "Always", "hidden": false }
+                { "key": "other", "kind": "section", "order": 2, "titleKey": "O", "rule": "Always", "hidden": false },
+                { "key": "shown", "kind": "section", "order": 3, "titleKey": "S", "rule": "Always", "hidden": true }
             ] }
             """;
         Assert.Empty(Validate(payload));
@@ -138,17 +139,39 @@ public sealed class MenuDefinitionsTests
         Assert.False(items.Single(i => i.Key == "other").HiddenByDefault);
 
         var ctx = PEMS.Tests.TestSupport.PemsDbContextFactory.CreateInMemory("MenuHidden_" + Guid.NewGuid());
+        // a row that already exists active (synced before "hidden" was shipped) is never switched off
+        ctx.NavigationMenuItems.Add(new NavigationMenuItem { Key = "shown", Kind = "section", SortOrder = 3, TitleKey = "S", VisibilityRule = "Always", IsActive = true, IsSystem = true, CreatedDate = DateTime.Now });
+        await ctx.SaveChangesAsync();
         var menu = new PEMS.Persistence.Services.NavigationMenuService(ctx, new Microsoft.Extensions.Caching.Memory.MemoryCache(new Microsoft.Extensions.Caching.Memory.MemoryCacheOptions()));
         await menu.SyncDefaultsAsync(items);
         Assert.False(ctx.NavigationMenuItems.Single(i => i.Key == "mod").IsActive);
+        Assert.True(ctx.NavigationMenuItems.Single(i => i.Key == "mod.list").IsActive);
         Assert.True(ctx.NavigationMenuItems.Single(i => i.Key == "other").IsActive);
-        Assert.DoesNotContain(await menu.GetMenuAsync(), i => i.Key == "mod");
+        Assert.True(ctx.NavigationMenuItems.Single(i => i.Key == "shown").IsActive);
+        var shownMenu = await menu.GetMenuAsync();
+        Assert.DoesNotContain(shownMenu, i => i.Key == "mod");
+        Assert.Contains(shownMenu, i => i.Key == "shown");
 
         // the administrator shows it; a later sync does not switch it off again
         ctx.NavigationMenuItems.Single(i => i.Key == "mod").IsActive = true;
         await ctx.SaveChangesAsync();
         await menu.SyncDefaultsAsync(items);
         Assert.True(ctx.NavigationMenuItems.Single(i => i.Key == "mod").IsActive);
+    }
+
+    [Fact]
+    public async Task A_menu_without_hidden_maps_and_syncs_exactly_as_before()
+    {
+        // B12 (SCRUM-1142): "hidden" is additive; a feed that does not name it gives the same records, and the sync inserts every row switched on
+        var items = MenuDefinitions.From([new PublishedDefinition("menu", "m", "core", 1, Feed, "h")]);
+        Assert.Equal(4, items.Count);
+        Assert.All(items, i => Assert.False(i.HiddenByDefault));
+        Assert.DoesNotContain(NavigationMenuDefaults.All, i => i.HiddenByDefault);   // the product sidebar ships nothing hidden
+        var ctx = PEMS.Tests.TestSupport.PemsDbContextFactory.CreateInMemory("MenuNoHidden_" + Guid.NewGuid());
+        var menu = new PEMS.Persistence.Services.NavigationMenuService(ctx, new Microsoft.Extensions.Caching.Memory.MemoryCache(new Microsoft.Extensions.Caching.Memory.MemoryCacheOptions()));
+        await menu.SyncDefaultsAsync(items);
+        Assert.All(ctx.NavigationMenuItems.ToList(), r => Assert.True(r.IsActive, r.Key));
+        Assert.Equal(items.Select(i => i.Key).OrderBy(k => k), (await menu.GetMenuAsync()).Select(i => i.Key).OrderBy(k => k));
     }
 
     [Theory]
