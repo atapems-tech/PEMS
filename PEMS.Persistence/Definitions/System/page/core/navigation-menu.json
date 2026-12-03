@@ -197,6 +197,95 @@
               "en": "Add a custom link",
               "fa": "افزودن پیوند سفارشی"
             }
+          },
+          "tab": {
+            "key": "items",
+            "label": {
+              "en": "Items",
+              "fa": "آیتم‌ها"
+            },
+            "icon": "bi-list-ul"
+          }
+        },
+        {
+          "id": "tree",
+          "component": "data-view",
+          "options": {
+            "id": "navigation-menu-tree",
+            "url": "/d/navigation-menu-rows",
+            "view": "tree",
+            "itemUrl": "/f/navigation-menu-edit/{id}",
+            "pageSize": 500,
+            "height": 560,
+            "fields": {
+              "id": "key",
+              "parent": "parentKey",
+              "title": "title",
+              "subtitle": "route",
+              "badge": "kind"
+            },
+            "texts": {
+              "loading": {
+                "en": "Loading the menu...",
+                "fa": "در حال بارگذاری منو..."
+              },
+              "empty": {
+                "en": "No menu items.",
+                "fa": "آیتمی در منو نیست."
+              },
+              "error": {
+                "en": "Could not load the menu.",
+                "fa": "بارگذاری منو با خطا مواجه شد."
+              },
+              "more": {
+                "en": "Load more",
+                "fa": "بارگذاری بیشتر"
+              },
+              "today": {
+                "en": "Today",
+                "fa": "امروز"
+              },
+              "previous": {
+                "en": "Previous",
+                "fa": "قبلی"
+              },
+              "next": {
+                "en": "Next",
+                "fa": "بعدی"
+              },
+              "jalali": {
+                "en": "Jalali",
+                "fa": "شمسی"
+              },
+              "gregorian": {
+                "en": "Gregorian",
+                "fa": "میلادی"
+              },
+              "uncategorized": {
+                "en": "Uncategorized",
+                "fa": "دسته‌بندی نشده"
+              },
+              "moreItems": {
+                "en": "and {0} more",
+                "fa": "و {0} مورد دیگر"
+              },
+              "collapse": {
+                "en": "Collapse",
+                "fa": "بستن"
+              },
+              "expand": {
+                "en": "Expand",
+                "fa": "باز کردن"
+              }
+            }
+          },
+          "tab": {
+            "key": "tree",
+            "label": {
+              "en": "Tree",
+              "fa": "درخت"
+            },
+            "icon": "bi-diagram-3"
           }
         }
       ]
