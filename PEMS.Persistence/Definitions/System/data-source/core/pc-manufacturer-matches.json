@@ -1,0 +1,26 @@
+{
+  "kind": "data-source",
+  "key": "pc-manufacturer-matches",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Part Catalogue: manufacturers with the same or a similar name",
+    "fa": "کاتالوگ قطعه: سازنده‌های هم‌نام یا مشابه"
+  },
+  "description": {
+    "en": "Part Catalogue: manufacturers with the same or a similar name (SCRUM-947)",
+    "fa": "کاتالوگ قطعه: سازنده‌های هم‌نام یا مشابه"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "operation",
+    "parameters": {
+      "model": "PartCatalogueLookup",
+      "action": "ManufacturerMatches",
+      "args": {
+        "userRoles": "context:roles",
+        "name": "param:name"
+      }
+    }
+  }
+}

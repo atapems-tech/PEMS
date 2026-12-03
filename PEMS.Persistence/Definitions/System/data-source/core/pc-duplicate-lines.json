@@ -1,0 +1,30 @@
+{
+  "kind": "data-source",
+  "key": "pc-duplicate-lines",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Part Catalogue: existing parts with the same part numbers",
+    "fa": "کاتالوگ قطعه: قطعه‌های موجود با شماره‌ی یکسان"
+  },
+  "description": {
+    "en": "Part Catalogue: existing parts with the same part numbers (SCRUM-947)",
+    "fa": "کاتالوگ قطعه: قطعه‌های موجود با شماره‌ی یکسان"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "operation",
+    "parameters": {
+      "model": "PartCatalogueDedup",
+      "action": "DuplicateLines",
+      "args": {
+        "userRoles": "context:roles",
+        "manufacturerPartNumber": "param:manufacturerPartNumber",
+        "supplierPartNumber": "param:supplierPartNumber",
+        "manufacturerId": "param:manufacturerId",
+        "newManufacturerName": "param:newManufacturerName",
+        "excludeRequestId": "param:excludeRequestId"
+      }
+    }
+  }
+}

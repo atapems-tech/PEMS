@@ -1,7 +1,9 @@
 using System.Globalization;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Localization;
 using PEMS.Application.DTOs;
 using PEMS.Application.Interfaces;
+using PEMS.Persistence.Context;
 using PEMS.Web.Areas.Warehouse.Models;
 using PEMS.Web.Resources;
 
@@ -9,7 +11,7 @@ namespace PEMS.Web.Services;
 
 /// <summary>SCRUM-658: what PartCatalogueAdminController showed and did, as operations over the Part Catalogue admin, lookup and settings services.</summary>
 public sealed class PartCatalogueAdminOperations(IPartCatalogueAdminService admin, IPartCatalogueLookupService lookups, IPartCatalogueSettingsService settings, IRoleModuleActionService actions,
-    IStringLocalizer<SharedResource> localizer) : IPartCatalogueAdminOperations
+    IStringLocalizer<SharedResource> localizer, PEMSDbContext context) : IPartCatalogueAdminOperations
 {
     private const long MaxImportBytes = 15L * 1024 * 1024;
 
@@ -67,6 +69,34 @@ public sealed class PartCatalogueAdminOperations(IPartCatalogueAdminService admi
 
     public async Task<List<ReportChoiceRow>> SectionChoicesAsync(List<string> userRoles, int? employeeId, int? userId)
         => (await OverviewAsync(userRoles, employeeId, userId)).Sections.Select(s => new ReportChoiceRow(s.SectionId.ToString(CultureInfo.InvariantCulture), s.Code)).ToList();
+
+    public async Task<List<PcAdminPreviewLine>> PreviewLinesAsync(List<string> userRoles, int? employeeId, int? userId, string? key = null, int? requesterEmployeeId = null, int? commodityGroupId = null)
+    {
+        var actor = await ActorAsync(userRoles, employeeId, userId);
+        if (string.IsNullOrWhiteSpace(key) || requesterEmployeeId is not > 0) return [];
+        var r = await admin.PreviewResolutionAsync(key, requesterEmployeeId.Value, commodityGroupId, actor);
+        if (r is null) return [];
+        var detail = string.Join(" · ", new[] { r.Detail, r.SkipReason, r.OrganizationIssue }.Where(x => !string.IsNullOrWhiteSpace(x)));
+        var lines = new List<PcAdminPreviewLine> { new("State", r.State, detail) };
+        lines.AddRange(r.Candidates.Select(c => new PcAdminPreviewLine(r.SelectedEmployeeIds.Contains(c.EmployeeId) ? "Selected" : "Eligible", c.EmployeeName, c.Reason)));
+        lines.AddRange(r.Excluded.Select(x => new PcAdminPreviewLine("Excluded", x.EmployeeName, $"{x.Code}: {x.Detail}")));
+        return lines;
+    }
+
+    public async Task<List<ReportChoiceRow>> EmployeeChoicesAsync(List<string> userRoles, int? employeeId, int? userId)
+    {
+        await ActorAsync(userRoles, employeeId, userId);
+        // every active employee (the baseline picked the requester with a search over all of them)
+        var rows = await context.Employees.AsNoTracking().Where(e => e.IsActive).OrderBy(e => e.LastName).ThenBy(e => e.FirstName).Select(e => new { e.EmployeeId, e.FirstName, e.LastName, e.PersonnelCode }).ToListAsync();
+        return rows.Select(e => new ReportChoiceRow(e.EmployeeId.ToString(CultureInfo.InvariantCulture), string.IsNullOrEmpty(e.PersonnelCode) ? $"{e.FirstName} {e.LastName}" : $"{e.PersonnelCode} - {e.FirstName} {e.LastName}")).ToList();
+    }
+
+    public async Task<List<ReportChoiceRow>> CommodityGroupChoicesAsync(List<string> userRoles, int? employeeId, int? userId)
+    {
+        await ActorAsync(userRoles, employeeId, userId);
+        var groups = await context.PartCatalogueCommodityGroups.AsNoTracking().Where(x => x.IsActive).OrderBy(x => x.Code).Select(x => new { x.CommodityGroupId, x.Code, x.Description }).ToListAsync();
+        return groups.Select(g => new ReportChoiceRow(g.CommodityGroupId.ToString(CultureInfo.InvariantCulture), $"{g.Code} - {g.Description}")).ToList();
+    }
 
     public async Task<object?> PreviewAsync(List<string> userRoles, int? employeeId, int? userId, string key, int requesterEmployeeId, int? commodityGroupId = null)
         => await admin.PreviewResolutionAsync(key, requesterEmployeeId, commodityGroupId, await ActorAsync(userRoles, employeeId, userId));

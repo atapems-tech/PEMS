@@ -40,6 +40,33 @@ public sealed class PartCatalogueOperations(IPartCatalogueLookupService lookups,
     public async Task<object?> Group1Async(List<string> userRoles, int? sectionId = null) { await RequireAsync(userRoles, AnyAction); return await lookups.GetCommodityGroup1Async(sectionId); }
     public async Task<object?> Group2Async(List<string> userRoles, int? group1Id = null) { await RequireAsync(userRoles, AnyAction); return await lookups.GetCommodityGroup2Async(group1Id); }
 
+    // SCRUM-947: the same answers as rows, for the form field suggest and check inputs (GridPage items)
+    public async Task<List<PcClassSuggestionRow>> ClassSuggestionsAsync(List<string> userRoles, string? text = null)
+    {
+        await RequireAsync(userRoles, AnyAction);
+        if (string.IsNullOrWhiteSpace(text)) return [];
+        var max = PEMS.Application.PartCatalogue.TechnicalClassMatcher.MaxTextLength;
+        var r = await lookups.ResolveTechnicalClassAsync(text.Length > max ? text[..max] : text);
+        var items = r.Resolved is not null ? new List<PcLookupItem> { r.Resolved } : r.Candidates;
+        return items.Select(c => new PcClassSuggestionRow(c.Id, c.Code, c.Text)).ToList();
+    }
+
+    public async Task<List<PcManufacturerMatchLine>> ManufacturerMatchesAsync(List<string> userRoles, string? name = null)
+    {
+        await RequireAsync(userRoles, AnyAction);
+        if (string.IsNullOrWhiteSpace(name) || name.Trim().Length < 2) return [];
+        var (exact, similar) = await lookups.CheckManufacturerNameAsync(name.Trim());
+        return exact.Select(x => new PcManufacturerMatchLine(x, "Exact")).Concat(similar.Select(x => new PcManufacturerMatchLine(x, "Similar"))).ToList();
+    }
+
+    public async Task<List<PcDuplicateLine>> DuplicateLinesAsync(List<string> userRoles, string? manufacturerPartNumber = null, string? supplierPartNumber = null, int? manufacturerId = null, string? newManufacturerName = null, int? excludeRequestId = null)
+    {
+        await RequireAsync(userRoles, AnyAction);
+        if (string.IsNullOrWhiteSpace(manufacturerPartNumber) && string.IsNullOrWhiteSpace(supplierPartNumber)) return [];
+        var r = await duplicates.FindDuplicateCandidatesAsync(new PcDuplicateProbe { ManufacturerPartNumber = manufacturerPartNumber, SupplierPartNumber = supplierPartNumber, ManufacturerId = manufacturerId, NewManufacturerName = newManufacturerName, ExcludeRequestId = excludeRequestId });
+        return r.Candidates.Select(h => new PcDuplicateLine(h.PartNumber, h.MatchedOn, h.Description ?? "", h.ManufacturerName ?? "", h.ManufacturerPartNumber ?? "", h.Source)).ToList();
+    }
+
     public async Task<object?> CheckManufacturerAsync(List<string> userRoles, string? name = null)
     {
         await RequireAsync(userRoles, AnyAction);

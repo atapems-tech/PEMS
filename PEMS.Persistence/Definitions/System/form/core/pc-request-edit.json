@@ -286,6 +286,21 @@
         "placeholder": {
           "en": "Latin uppercase name",
           "fa": "نام با حروف بزرگ لاتین"
+        },
+        "check": {
+          "source": "/d/pc-manufacturer-matches?name={value}",
+          "columns": [
+            "name"
+          ],
+          "toneField": "match",
+          "tones": {
+            "Exact": "danger",
+            "Similar": "warning"
+          },
+          "found": {
+            "en": "This manufacturer already exists, or similar manufacturers exist:",
+            "fa": "این سازنده قبلاً وجود دارد یا سازنده‌های مشابه موجود است:"
+          }
         }
       },
       {
@@ -295,7 +310,25 @@
           "fa": "شماره قطعه سازنده"
         },
         "kind": "text",
-        "maxLength": 100
+        "maxLength": 100,
+        "check": {
+          "source": "/d/pc-duplicate-lines?manufacturerPartNumber={value}&supplierPartNumber={supplierPartNumber}&manufacturerId={manufacturerId}&newManufacturerName={newManufacturerName}&excludeRequestId={id}",
+          "columns": [
+            "partNumber",
+            "matchedOn",
+            "manufacturer",
+            "description"
+          ],
+          "toneField": "source",
+          "tones": {
+            "CatalogueRequest": "warning",
+            "MaterialItem": "warning"
+          },
+          "found": {
+            "en": "{0} existing parts match these part numbers (nothing is merged; check before you submit):",
+            "fa": "{0} قطعه‌ی موجود با این شماره‌ها مطابقت دارد (چیزی ادغام نمی‌شود؛ پیش از ارسال بررسی کنید):"
+          }
+        }
       },
       {
         "name": "supplierId",

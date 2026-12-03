@@ -1,0 +1,27 @@
+{
+  "kind": "data-source",
+  "key": "pc-admin-group-choices",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Part Catalogue: commodity groups",
+    "fa": "کاتالوگ قطعه: گروه‌های کالایی"
+  },
+  "description": {
+    "en": "Part Catalogue: commodity groups (SCRUM-947)",
+    "fa": "کاتالوگ قطعه: گروه‌های کالایی"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "operation",
+    "parameters": {
+      "model": "PartCatalogueAdmin",
+      "action": "CommodityGroupChoices",
+      "args": {
+        "userRoles": "context:roles",
+        "employeeId": "context:employeeId",
+        "userId": "context:userId"
+      }
+    }
+  }
+}
