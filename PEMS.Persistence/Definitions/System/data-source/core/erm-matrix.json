@@ -8,8 +8,8 @@
     "en": "Risks by severity and probability"
   },
   "description": {
-    "fa": "یک ردیف برای هر جفت شدت و احتمال با تعداد، برای ماتریس ریسک.",
-    "en": "One row per severity and probability pair with the count, for the risk matrix."
+    "fa": "یک ردیف برای هر جفت شدت و احتمال با تعداد، برای نقشه‌ی حرارتی.",
+    "en": "One row per severity and probability pair with the count, for the heat map."
   },
   "payload": {
     "kind": "grid",
@@ -32,7 +32,8 @@
         }
       ],
       "where": {
-        "isActive": true
+        "isActive": true,
+        "entryType": "RISK"
       }
     }
   }

@@ -17,7 +17,7 @@
     "template": "entity-list",
     "args": {
       "id": "erm-entry",
-      "url": "/d/erm-entry-grid",
+      "url": "/d/erm-entry-grid?f.severity={{params.severity|url}}&f.probability={{params.probability|url}}&f.level={{params.level|url}}&f.entryType={{params.entryType|url}}",
       "idField": "id",
       "viewsKey": "erm-entry",
       "columns": [

@@ -1,0 +1,189 @@
+{
+  "kind": "reference-data",
+  "key": "erm-checklist",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "الگوی چک‌لیست ممیزی",
+    "en": "Audit checklist template"
+  },
+  "description": {
+    "fa": "پرسش‌های عمومی درباره‌ی اصول، چارچوب و فرآیند مدیریت ریسک که در هر ممیزی جدید کپی می‌شوند. در هر نصب قابل ویرایش و افزودن‌اند.",
+    "en": "Neutral questions on the principles, framework and process of risk management, copied into each new audit. Edit or extend them per installation."
+  },
+  "payload": {
+    "list": "erm-checklist",
+    "recordType": "erm-checklist-item",
+    "owner": "application",
+    "rows": [
+      {
+        "key": "CHK-01",
+        "values": {
+          "sortOrder": 10,
+          "area": "Leadership",
+          "areaFa": "رهبری",
+          "question": "The risk policy is approved, communicated and reviewed on schedule.",
+          "questionFa": "خط‌مشی ریسک تصویب، ابلاغ و طبق برنامه بازنگری شده است.",
+          "guide": "0 not in place, 1 started, 2 partly in place, 3 mostly in place, 4 fully in place with evidence",
+          "guideFa": "۰ وجود ندارد، ۱ آغاز شده، ۲ تا حدی برقرار، ۳ عمدتاً برقرار، ۴ کاملاً برقرار با شواهد"
+        }
+      },
+      {
+        "key": "CHK-02",
+        "values": {
+          "sortOrder": 20,
+          "area": "Integration",
+          "areaFa": "یکپارچگی",
+          "question": "Risks are considered in the plans and decisions of the unit.",
+          "questionFa": "ریسک‌ها در برنامه‌ها و تصمیم‌های واحد در نظر گرفته می‌شوند.",
+          "guide": "0 not in place, 1 started, 2 partly in place, 3 mostly in place, 4 fully in place with evidence",
+          "guideFa": "۰ وجود ندارد، ۱ آغاز شده، ۲ تا حدی برقرار، ۳ عمدتاً برقرار، ۴ کاملاً برقرار با شواهد"
+        }
+      },
+      {
+        "key": "CHK-03",
+        "values": {
+          "sortOrder": 30,
+          "area": "Roles",
+          "areaFa": "نقش‌ها",
+          "question": "Every registered risk has a named owner.",
+          "questionFa": "هر ریسک ثبت‌شده مالک مشخص دارد.",
+          "guide": "0 not in place, 1 started, 2 partly in place, 3 mostly in place, 4 fully in place with evidence",
+          "guideFa": "۰ وجود ندارد، ۱ آغاز شده، ۲ تا حدی برقرار، ۳ عمدتاً برقرار، ۴ کاملاً برقرار با شواهد"
+        }
+      },
+      {
+        "key": "CHK-04",
+        "values": {
+          "sortOrder": 40,
+          "area": "Context and criteria",
+          "areaFa": "زمینه و معیارها",
+          "question": "Internal and external context and risk criteria are documented and current.",
+          "questionFa": "زمینه‌ی درونی و بیرونی و معیارهای ریسک مستند و به‌روز است.",
+          "guide": "0 not in place, 1 started, 2 partly in place, 3 mostly in place, 4 fully in place with evidence",
+          "guideFa": "۰ وجود ندارد، ۱ آغاز شده، ۲ تا حدی برقرار، ۳ عمدتاً برقرار، ۴ کاملاً برقرار با شواهد"
+        }
+      },
+      {
+        "key": "CHK-05",
+        "values": {
+          "sortOrder": 50,
+          "area": "Identification",
+          "areaFa": "شناسایی",
+          "question": "The register of the unit is complete and was reviewed in the period.",
+          "questionFa": "ثبت ریسک واحد کامل است و در دوره بازنگری شده است.",
+          "guide": "0 not in place, 1 started, 2 partly in place, 3 mostly in place, 4 fully in place with evidence",
+          "guideFa": "۰ وجود ندارد، ۱ آغاز شده، ۲ تا حدی برقرار، ۳ عمدتاً برقرار، ۴ کاملاً برقرار با شواهد"
+        }
+      },
+      {
+        "key": "CHK-06",
+        "values": {
+          "sortOrder": 60,
+          "area": "Analysis",
+          "areaFa": "تحلیل",
+          "question": "Severity and probability are scored with the approved scales and supported by evidence.",
+          "questionFa": "شدت و احتمال با مقیاس‌های مصوب و با پشتوانه‌ی شواهد امتیازدهی شده‌اند.",
+          "guide": "0 not in place, 1 started, 2 partly in place, 3 mostly in place, 4 fully in place with evidence",
+          "guideFa": "۰ وجود ندارد، ۱ آغاز شده، ۲ تا حدی برقرار، ۳ عمدتاً برقرار، ۴ کاملاً برقرار با شواهد"
+        }
+      },
+      {
+        "key": "CHK-07",
+        "values": {
+          "sortOrder": 70,
+          "area": "Evaluation",
+          "areaFa": "ارزیابی",
+          "question": "Risks above the appetite are escalated to the committee.",
+          "questionFa": "ریسک‌های فراتر از اشتها به کمیته ارجاع می‌شوند.",
+          "guide": "0 not in place, 1 started, 2 partly in place, 3 mostly in place, 4 fully in place with evidence",
+          "guideFa": "۰ وجود ندارد، ۱ آغاز شده، ۲ تا حدی برقرار، ۳ عمدتاً برقرار، ۴ کاملاً برقرار با شواهد"
+        }
+      },
+      {
+        "key": "CHK-08",
+        "values": {
+          "sortOrder": 80,
+          "area": "Treatment",
+          "areaFa": "تیمار",
+          "question": "Every high risk has an approved treatment plan with owners and dates.",
+          "questionFa": "هر ریسک بالا برنامه‌ی تیمار مصوب با مسئول و تاریخ دارد.",
+          "guide": "0 not in place, 1 started, 2 partly in place, 3 mostly in place, 4 fully in place with evidence",
+          "guideFa": "۰ وجود ندارد، ۱ آغاز شده، ۲ تا حدی برقرار، ۳ عمدتاً برقرار، ۴ کاملاً برقرار با شواهد"
+        }
+      },
+      {
+        "key": "CHK-09",
+        "values": {
+          "sortOrder": 90,
+          "area": "Treatment follow-up",
+          "areaFa": "پیگیری تیمار",
+          "question": "Treatment actions are done on time and the residual risk is reassessed.",
+          "questionFa": "اقدام‌های تیمار در موعد انجام و ریسک باقیمانده دوباره ارزیابی می‌شود.",
+          "guide": "0 not in place, 1 started, 2 partly in place, 3 mostly in place, 4 fully in place with evidence",
+          "guideFa": "۰ وجود ندارد، ۱ آغاز شده، ۲ تا حدی برقرار، ۳ عمدتاً برقرار، ۴ کاملاً برقرار با شواهد"
+        }
+      },
+      {
+        "key": "CHK-10",
+        "values": {
+          "sortOrder": 100,
+          "area": "Monitoring",
+          "areaFa": "پایش",
+          "question": "Key risk indicators are measured on schedule and breaches are reported.",
+          "questionFa": "شاخص‌های کلیدی ریسک طبق برنامه اندازه‌گیری و نقض حدود گزارش می‌شود.",
+          "guide": "0 not in place, 1 started, 2 partly in place, 3 mostly in place, 4 fully in place with evidence",
+          "guideFa": "۰ وجود ندارد، ۱ آغاز شده، ۲ تا حدی برقرار، ۳ عمدتاً برقرار، ۴ کاملاً برقرار با شواهد"
+        }
+      },
+      {
+        "key": "CHK-11",
+        "values": {
+          "sortOrder": 110,
+          "area": "Events and lessons",
+          "areaFa": "رخدادها و درس‌ها",
+          "question": "Risk events and losses are recorded and analysed for lessons.",
+          "questionFa": "رخدادها و زیان‌ها ثبت و برای درس‌آموخته تحلیل می‌شوند.",
+          "guide": "0 not in place, 1 started, 2 partly in place, 3 mostly in place, 4 fully in place with evidence",
+          "guideFa": "۰ وجود ندارد، ۱ آغاز شده، ۲ تا حدی برقرار، ۳ عمدتاً برقرار، ۴ کاملاً برقرار با شواهد"
+        }
+      },
+      {
+        "key": "CHK-12",
+        "values": {
+          "sortOrder": 120,
+          "area": "Reporting",
+          "areaFa": "گزارش‌دهی",
+          "question": "Periodic risk reports reach the committee on time.",
+          "questionFa": "گزارش‌های دوره‌ای ریسک به‌موقع به کمیته می‌رسد.",
+          "guide": "0 not in place, 1 started, 2 partly in place, 3 mostly in place, 4 fully in place with evidence",
+          "guideFa": "۰ وجود ندارد، ۱ آغاز شده، ۲ تا حدی برقرار، ۳ عمدتاً برقرار، ۴ کاملاً برقرار با شواهد"
+        }
+      },
+      {
+        "key": "CHK-13",
+        "values": {
+          "sortOrder": 130,
+          "area": "Records",
+          "areaFa": "سوابق",
+          "question": "Risk records are kept, traceable and protected.",
+          "questionFa": "سوابق ریسک نگهداری، قابل ردیابی و محافظت‌شده است.",
+          "guide": "0 not in place, 1 started, 2 partly in place, 3 mostly in place, 4 fully in place with evidence",
+          "guideFa": "۰ وجود ندارد، ۱ آغاز شده، ۲ تا حدی برقرار، ۳ عمدتاً برقرار، ۴ کاملاً برقرار با شواهد"
+        }
+      },
+      {
+        "key": "CHK-14",
+        "values": {
+          "sortOrder": 140,
+          "area": "Improvement",
+          "areaFa": "بهبود",
+          "question": "Findings of earlier audits are closed by their deadlines.",
+          "questionFa": "یافته‌های ممیزی‌های قبلی در مهلت خود بسته شده‌اند.",
+          "guide": "0 not in place, 1 started, 2 partly in place, 3 mostly in place, 4 fully in place with evidence",
+          "guideFa": "۰ وجود ندارد، ۱ آغاز شده، ۲ تا حدی برقرار، ۳ عمدتاً برقرار، ۴ کاملاً برقرار با شواهد"
+        }
+      }
+    ]
+  }
+}

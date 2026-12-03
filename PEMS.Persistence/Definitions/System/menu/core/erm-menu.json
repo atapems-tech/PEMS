@@ -253,10 +253,34 @@
         "rule": "Perm:Erm.View"
       },
       {
-        "key": "erm-initiative-link",
+        "key": "erm-checklist-item-link",
         "parent": "erm",
         "kind": "link",
         "order": 19,
+        "title": {
+          "fa": "الگوی چک‌لیست ممیزی",
+          "en": "Audit checklist template"
+        },
+        "page": "erm-checklist-item",
+        "rule": "Perm:Erm.View"
+      },
+      {
+        "key": "erm-audit-check-link",
+        "parent": "erm",
+        "kind": "link",
+        "order": 20,
+        "title": {
+          "fa": "ردیف‌های چک‌لیست ممیزی",
+          "en": "Audit checklist rows"
+        },
+        "page": "erm-audit-check",
+        "rule": "Perm:Erm.View"
+      },
+      {
+        "key": "erm-initiative-link",
+        "parent": "erm",
+        "kind": "link",
+        "order": 21,
         "title": {
           "fa": "اقدام‌های ارتقای بلوغ",
           "en": "Maturity improvement initiatives"

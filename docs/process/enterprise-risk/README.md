@@ -41,8 +41,8 @@ Verdicts: **covered** (reuse, nothing new), **partial** (reuse plus an addition 
 | KRIs, events and losses | `KpiTarget` = fixed system KPIs only; shared indicator bank (SCRUM-956) | new, built as definitions; a KRI links an indicator of the bank; the process indicators are rows of the bank | #964 |
 | Programme risk declaration, quarterly specialist report, report register | - | new, built as definitions | #971 |
 | Maturity model, initiatives, roadmap | Generic maturity model (SCRUM-954: assessments, rows, criteria) | partial: ERM criteria as rows of the generic model; initiatives and roadmap new as definitions | #972 |
-| Internal audit and ISO 31000 audit | Findings fit NCR/CAPA (#232) | new (audit, findings) + partial (CAPA reference) | #972, #232 |
-| Monthly report, profile document, dashboards | KPI tiles, charts, export on main | partial: dashboard page and aggregate reads shipped; heat map waits for SCRUM-1008, snapshot for #59 | #973 |
+| Internal audit and ISO 31000 audit | Findings fit NCR/CAPA (#232); `record.createFrom` (SCRUM-1004) | new (audit, checklist, findings) + partial (CAPA reference) | #972, #232 |
+| Monthly report, profile document, dashboards | KPI tiles, charts, export, heat map (SCRUM-1008) on main | partial: dashboard with risk and opportunity heat maps shipped; snapshot of the monthly report waits for #59 | #973 |
 | Current workbook data (live register and actions) | - | **not transferred** (no real data); synthetic demo rows + a customer import path | #974 |
 | Master plan, work plan and status report of the unit | - | out of product | - |
 | Corporate governance regulation, top-management commitment statement | Organizational documents | out of product (summarised in 01 and 06) | - |
@@ -55,15 +55,17 @@ All files are `PEMS.Persistence/Definitions/System/{kind}/core/erm-*.json` (appK
 |---|---|
 | Permissions and roles | `permission-set/erm-access`: `Erm.View`, `Erm.Identify`, `Erm.Manage`, `Erm.Approve`, `Erm.Audit`, `Erm.Configure`; roles `Erm.RiskManager`, `Erm.RiskExpert`, `Erm.RiskOwner`, `Erm.Committee`, `Erm.Auditor` |
 | Value lists (16) | `erm-entry-type`, `-origin`, `-level`, `-strategy`, `-assessment-kind`, `-control-type`, `-action-state`, `-period`, `-direction`, `-appetite-level`, `-audit-kind`, `-audit-result`, `-finding-class`, `-report-validity`, `-declaration-result`, `-dimension` (record type + rows + options) |
-| Records (19) | `erm-unit`, `-rbs`, `-objective`, `-criteria`, `-appetite`, `-entry`, `-assessment`, `-control`, `-action`, `-kri`, `-kri-value`, `-event`, `-body`, `-programme`, `-quarterly`, `-report`, `-audit`, `-finding`, `-initiative`; each with a list read, options, create/edit forms and actions, activate/deactivate and a list page |
+| Records (21) | `erm-unit`, `-rbs`, `-objective`, `-criteria`, `-appetite`, `-entry`, `-assessment`, `-control`, `-action`, `-kri`, `-kri-value`, `-event`, `-body`, `-programme`, `-quarterly`, `-report`, `-audit`, `-finding`, `-initiative`, `-checklist-item` (template), `-audit-check`; each with a list read, options, create/edit forms and actions, activate/deactivate and a list page |
 | Computed and numbered | RPN = severity x probability; level from RPN (6 / 10); audit result class from the score; codes `RSK-`, `ACT-`, `EVT-`, `AUD-`, `RPT-` per Jalali year, `KRI-` |
 | Processes | `erm-identification`, `erm-approval` (the author cannot approve), `erm-audit`, `erm-event-review` |
-| Detail pages | `erm-entry-details` (assessments, controls, actions, KRIs, events), `erm-audit-details` (findings), `erm-kri-details` (values) |
-| Dashboard | `erm-dashboard` (menu: first link): tiles for active risks, high risks, average RPN, actions in progress, their average progress, events and total loss; tables by level, type, strategy and action state |
+| Detail pages | `erm-entry-details` (assessments, controls, actions, KRIs, events), `erm-audit-details` (checklist rows, findings), `erm-kri-details` (values) |
+| Audit checklist | `reference-data/erm-checklist`: 14 neutral questions with the 0-4 guide (template, editable); creating an audit copies the active rows into `erm-audit-check` (`record.createFrom`, SCRUM-1004) |
+| Dashboard | `erm-dashboard` (menu: first link): two heat maps, tiles for active risks, high risks, average RPN, actions in progress, their average progress, events and total loss; tables by level, type, strategy and action state |
 | Dashboard reads | `erm-total-entries`, `-total-high`, `-total-actions-open`, `-total-events`; `erm-by-level`, `-by-unit`, `-by-type`, `-by-strategy`, `-actions-by-state`, `-actions-by-unit`, `-events-by-risk` (active rows only) |
 | Maturity (on the generic model) | `reference-data/erm-maturity-criteria`: 6 dimensions x 5 levels for `maturity-criterion`; assessments and rows are the generic `maturity-assessments` pages; `erm-initiative` (INI- per Jalali year) is the improvement roadmap |
 | Indicators (on the shared bank) | `reference-data/risk-indicators`: ERM-01..07 as `indicators-indicator` rows, no targets (the key sorts after the `indicators-*` option lists it names); `erm-kri.indicatorId` links a KRI to a bank indicator |
-| Risk matrix read | `erm-matrix`: count and share per severity and probability (two group fields, SCRUM-1009), the data of the future heat map |
+| Exports | `erm-entry-export`, `erm-action-export`: xlsx of the register and the treatment actions for the monthly report, buttons on the dashboard |
+| Heat maps | `erm-matrix` (risks) and `erm-matrix-opportunity`: count and share per severity and probability (SCRUM-1009); on `erm-dashboard` as `def:entity-matrix` heat maps (SCRUM-1008), bands by severity x probability (10 and above danger, 6 to 9 warning), a cell opens the register filtered by it |
 | Pickers (SCRUM-1006) | every person field is a select from `erm-user-options` (`user-options`); `erm-unit.departmentId` links a risk unit to the platform Department (`entity:Department`, options `erm-department-options`; the name shows only to users who may read departments) |
 | Menu, Help | `erm-menu` (also links Maturity assessment, Maturity criteria, Indicators); `erm-procedure-01..07` |
 | Demo rows | `erm-sample-*` (`sample: true`), synthetic |
@@ -72,14 +74,13 @@ All files are `PEMS.Persistence/Definitions/System/{kind}/core/erm-*.json` (appK
 
 | Need | Waits for |
 |---|---|
-| Thresholds of the level as settings (today 6 and 10 in the expression) | SCRUM-1007 |
-| 5 by 5 heat map from records | SCRUM-1008 |
+| Thresholds of the level as settings (today 6 and 10 in the expression and the heat-map bands) | a `compute` that reads a settings row; SCRUM-1007 `rules` only refuse a save |
 | Group label of a lookup field in an aggregate read (risks by unit, events by risk show the row id today, so they stay off the dashboard) | not in SCRUM-1009 (#863); asked on SCRUM-1009 |
 | Lookup from a governance body to Meeting (not yet in the entity catalog) | Meeting registered in the entity catalog (follow-up of SCRUM-1006) |
 | Overdue and due reminders, escalation | #61 |
-| Tree editing of RBS / OBS | SCRUM-783 |
+| Tree editing of RBS / OBS (today a parent lookup in a list) | SCRUM-783 tree editor input as a form field (no definition input on main yet) |
 | Monthly report snapshot | #59 |
-| Checklist rows of an audit from a template | SCRUM-1004 |
+| Import of a customer's own register and actions (staging, row report, idempotent) | #25 import designer |
 | KRI status colour from the limits, audit result "immediate action" after a critical finding (values of other records) | generic request: compute over a parent or child record |
 
 ## Rules for this folder / قواعد این پوشه

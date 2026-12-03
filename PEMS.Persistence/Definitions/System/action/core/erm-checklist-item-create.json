@@ -1,0 +1,50 @@
+{
+  "kind": "action",
+  "key": "erm-checklist-item-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ثبت: الگوی چک‌لیست ممیزی",
+    "en": "Create: Audit checklist template"
+  },
+  "description": {
+    "fa": "یک ردیف ثبت می‌کند.",
+    "en": "Creates a row."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "action.steps",
+    "parameters": {
+      "steps": [
+        {
+          "handler": "record.create",
+          "as": "row",
+          "parameters": {
+            "recordType": "erm-checklist-item",
+            "map": {
+              "sortOrder": "sortOrder",
+              "area": "area",
+              "areaFa": "areaFa",
+              "question": "question",
+              "questionFa": "questionFa",
+              "guide": "guide",
+              "guideFa": "guideFa"
+            },
+            "required": [
+              "area",
+              "areaFa",
+              "question",
+              "questionFa"
+            ],
+            "unique": []
+          }
+        }
+      ]
+    },
+    "success": {
+      "fa": "ذخیره شد.",
+      "en": "Saved."
+    },
+    "redirect": "/p/erm-checklist-item"
+  }
+}

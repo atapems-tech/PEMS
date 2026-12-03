@@ -1,0 +1,21 @@
+{
+  "kind": "data-source",
+  "key": "erm-checklist-item-options",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "گزینه‌های الگوی چک‌لیست ممیزی",
+    "en": "Audit checklist template options"
+  },
+  "description": {
+    "fa": "گزینه‌ها برای فیلدهای انتخابی.",
+    "en": "Options for select fields."
+  },
+  "payload": {
+    "kind": "provider",
+    "provider": "record-options",
+    "parameters": {
+      "recordType": "erm-checklist-item"
+    }
+  }
+}

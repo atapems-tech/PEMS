@@ -1,0 +1,21 @@
+{
+  "kind": "data-source",
+  "key": "erm-audit-check-options",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "گزینه‌های ردیف‌های چک‌لیست ممیزی",
+    "en": "Audit checklist rows options"
+  },
+  "description": {
+    "fa": "گزینه‌ها برای فیلدهای انتخابی.",
+    "en": "Options for select fields."
+  },
+  "payload": {
+    "kind": "provider",
+    "provider": "record-options",
+    "parameters": {
+      "recordType": "erm-audit-check"
+    }
+  }
+}

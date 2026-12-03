@@ -1,0 +1,101 @@
+{
+  "kind": "page",
+  "key": "erm-checklist-item",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "الگوی چک‌لیست ممیزی",
+    "en": "Audit checklist template"
+  },
+  "description": {
+    "fa": "پرسش‌هایی که در هر ممیزی جدید کپی می‌شوند، با راهنمای امتیاز ۰ تا ۴.",
+    "en": "Questions copied into every new audit, with the 0-4 scoring guide."
+  },
+  "payload": {
+    "layout": "list-page",
+    "route": "erm-checklist-item",
+    "template": "entity-list",
+    "args": {
+      "id": "erm-checklist-item",
+      "url": "/d/erm-checklist-item-grid",
+      "idField": "id",
+      "viewsKey": "erm-checklist-item",
+      "columns": [
+        {
+          "key": "sortOrder",
+          "header": {
+            "fa": "ترتیب",
+            "en": "Order"
+          },
+          "width": 140,
+          "type": "number"
+        },
+        {
+          "key": "area",
+          "header": {
+            "fa": "حوزه (انگلیسی)",
+            "en": "Area (English)"
+          },
+          "width": 280
+        },
+        {
+          "key": "question",
+          "header": {
+            "fa": "پرسش (انگلیسی)",
+            "en": "Question (English)"
+          },
+          "width": 140
+        },
+        {
+          "key": "isActive",
+          "header": {
+            "fa": "فعال",
+            "en": "Active"
+          },
+          "width": 140,
+          "type": "bool"
+        },
+        {
+          "key": "_actions",
+          "header": {
+            "fa": "عملیات",
+            "en": "Actions"
+          },
+          "type": "actions",
+          "width": 260,
+          "sortable": false,
+          "filterable": false,
+          "actions": [
+            {
+              "key": "edit",
+              "label": {
+                "fa": "ویرایش",
+                "en": "Edit"
+              },
+              "url": "/f/erm-checklist-item-edit/{id}",
+              "method": "get"
+            },
+            {
+              "key": "toggle",
+              "label": {
+                "fa": "فعال / غیرفعال",
+                "en": "Activate / deactivate"
+              },
+              "url": "/a/erm-checklist-item-toggle",
+              "method": "post",
+              "confirm": {
+                "fa": "وضعیت تغییر کند؟",
+                "en": "Change the status?"
+              }
+            }
+          ]
+        }
+      ],
+      "newUrl": "/f/erm-checklist-item-create",
+      "newLabel": {
+        "fa": "جدید: الگوی چک‌لیست ممیزی",
+        "en": "New: Audit checklist template"
+      }
+    }
+  }
+}

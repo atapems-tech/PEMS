@@ -1,0 +1,125 @@
+{
+  "kind": "form",
+  "key": "erm-audit-check-edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ویرایش: ردیف‌های چک‌لیست ممیزی",
+    "en": "Edit: Audit checklist rows"
+  },
+  "description": {
+    "fa": "فرم رکورد.",
+    "en": "Form of the record."
+  },
+  "payload": {
+    "id": "erm-audit-check-edit",
+    "openIn": "dialog",
+    "title": {
+      "fa": "ویرایش: ردیف‌های چک‌لیست ممیزی",
+      "en": "Edit: Audit checklist rows"
+    },
+    "submitLabel": {
+      "fa": "ذخیره",
+      "en": "Save"
+    },
+    "actionKey": "erm-audit-check-update",
+    "columns": 2,
+    "warnOnLeave": true,
+    "fields": [
+      {
+        "name": "auditId",
+        "label": {
+          "fa": "ممیزی",
+          "en": "Audit"
+        },
+        "kind": "select",
+        "required": true,
+        "optionsFrom": "erm-audit-options"
+      },
+      {
+        "name": "sortOrder",
+        "label": {
+          "fa": "ترتیب",
+          "en": "Order"
+        },
+        "kind": "number",
+        "min": 0
+      },
+      {
+        "name": "area",
+        "label": {
+          "fa": "حوزه (انگلیسی)",
+          "en": "Area (English)"
+        },
+        "kind": "text",
+        "maxLength": 100
+      },
+      {
+        "name": "areaFa",
+        "label": {
+          "fa": "حوزه (فارسی)",
+          "en": "Area (Persian)"
+        },
+        "kind": "text",
+        "maxLength": 100
+      },
+      {
+        "name": "question",
+        "label": {
+          "fa": "پرسش (انگلیسی)",
+          "en": "Question (English)"
+        },
+        "kind": "text",
+        "required": true,
+        "maxLength": 500
+      },
+      {
+        "name": "questionFa",
+        "label": {
+          "fa": "پرسش (فارسی)",
+          "en": "Question (Persian)"
+        },
+        "kind": "text",
+        "required": true,
+        "maxLength": 500
+      },
+      {
+        "name": "guide",
+        "label": {
+          "fa": "راهنمای امتیاز (انگلیسی)",
+          "en": "Scoring guide (English)"
+        },
+        "kind": "text",
+        "maxLength": 300
+      },
+      {
+        "name": "guideFa",
+        "label": {
+          "fa": "راهنمای امتیاز (فارسی)",
+          "en": "Scoring guide (Persian)"
+        },
+        "kind": "text",
+        "maxLength": 300
+      },
+      {
+        "name": "score",
+        "label": {
+          "fa": "امتیاز (۰ تا ۴)",
+          "en": "Score (0-4)"
+        },
+        "kind": "number",
+        "min": 0,
+        "max": 4
+      },
+      {
+        "name": "evidence",
+        "label": {
+          "fa": "شواهد و یادداشت",
+          "en": "Evidence and notes"
+        },
+        "kind": "textArea",
+        "span": 2
+      }
+    ]
+  }
+}

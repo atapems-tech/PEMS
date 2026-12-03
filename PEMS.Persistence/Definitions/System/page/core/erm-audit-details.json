@@ -154,6 +154,72 @@
           }
         },
         {
+          "id": "audit-check",
+          "component": "def:related-table",
+          "options": {
+            "id": "erm-audit-audit-check",
+            "title": {
+              "fa": "ردیف‌های چک‌لیست ممیزی",
+              "en": "Audit checklist rows"
+            },
+            "url": "/d/erm-audit-check-grid?f.auditId={{params.id|url}}",
+            "idField": "id",
+            "columns": [
+              {
+                "key": "sortOrder",
+                "header": {
+                  "fa": "ترتیب",
+                  "en": "Order"
+                },
+                "width": 140,
+                "type": "number"
+              },
+              {
+                "key": "area",
+                "header": {
+                  "fa": "حوزه (انگلیسی)",
+                  "en": "Area (English)"
+                },
+                "width": 280
+              },
+              {
+                "key": "question",
+                "header": {
+                  "fa": "پرسش (انگلیسی)",
+                  "en": "Question (English)"
+                },
+                "width": 140
+              },
+              {
+                "key": "score",
+                "header": {
+                  "fa": "امتیاز (۰ تا ۴)",
+                  "en": "Score (0-4)"
+                },
+                "width": 140,
+                "type": "number"
+              }
+            ]
+          }
+        },
+        {
+          "id": "audit-check-new",
+          "component": "content-blocks",
+          "options": {
+            "id": "audit-check-new",
+            "blocks": [
+              {
+                "type": "link",
+                "href": "/f/erm-audit-check-create?auditId={{params.id|url}}",
+                "text": {
+                  "fa": "جدید: ردیف‌های چک‌لیست ممیزی",
+                  "en": "New: Audit checklist rows"
+                }
+              }
+            ]
+          }
+        },
+        {
           "id": "finding",
           "component": "def:related-table",
           "options": {
