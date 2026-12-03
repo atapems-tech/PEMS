@@ -96,7 +96,13 @@
                   "fa": "وضعیت"
                 },
                 "width": 110,
-                "type": "badge"
+                "type": "badge",
+                "tones": {
+                  "Closed": "success",
+                  "Open": "neutral",
+                  "InProgress": "warning",
+                  "Answered": "warning"
+                }
               },
               {
                 "key": "mrs",

@@ -63,7 +63,12 @@
                   "fa": "سطح ریسک"
                 },
                 "width": 100,
-                "type": "badge"
+                "type": "badge",
+                "tones": {
+                  "Low": "success",
+                  "Medium": "warning",
+                  "High": "danger"
+                }
               },
               {
                 "key": "riskScore",

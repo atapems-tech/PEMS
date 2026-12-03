@@ -147,7 +147,19 @@
                   "en": "Status",
                   "fa": "وضعیت"
                 },
-                "width": 140
+                "width": 140,
+                "type": "badge",
+                "tones": {
+                  "Closed": "success",
+                  "Issued": "success",
+                  "Rejected": "danger",
+                  "Cancelled": "danger",
+                  "Draft": "neutral",
+                  "Submitted": "warning",
+                  "Approved": "warning",
+                  "Reserved": "warning",
+                  "PartiallyIssued": "warning"
+                }
               },
               {
                 "key": "warehouse",

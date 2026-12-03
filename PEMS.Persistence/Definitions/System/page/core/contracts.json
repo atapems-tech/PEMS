@@ -90,7 +90,20 @@
                   "fa": "وضعیت"
                 },
                 "width": 120,
-                "type": "badge"
+                "type": "badge",
+                "tones": {
+                  "Signed": "success",
+                  "Effective": "success",
+                  "Completed": "info",
+                  "Closed": "info",
+                  "UnderReview": "warning",
+                  "Terminated": "danger",
+                  "Cancelled": "danger",
+                  "Draft": "neutral",
+                  "Approved": "neutral",
+                  "Rejected": "neutral",
+                  "Pending": "neutral"
+                }
               },
               {
                 "key": "purchaseOrdersCount",
