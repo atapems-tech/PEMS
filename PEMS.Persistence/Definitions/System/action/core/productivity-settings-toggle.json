@@ -1,0 +1,26 @@
+{
+  "kind": "action",
+  "key": "productivity-settings-toggle",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Activate or deactivate settings",
+    "fa": "فعال یا غیرفعال کردن تنظیمات"
+  },
+  "description": {
+    "en": "Activates or deactivates a settings row.",
+    "fa": "فعال یا غیرفعال کردن یک ردیف تنظیمات."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.toggle",
+    "parameters": {
+      "recordType": "productivity-settings"
+    },
+    "success": {
+      "en": "Status changed.",
+      "fa": "وضعیت تغییر کرد."
+    },
+    "redirect": "/p/productivity-settings"
+  }
+}

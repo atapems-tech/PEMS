@@ -1,0 +1,201 @@
+{
+  "kind": "page",
+  "key": "productivity-settings",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Productivity settings",
+    "fa": "تنظیمات بهره‌وری"
+  },
+  "description": {
+    "en": "Criterion points, confidence factors and thresholds used by the productivity computations (page definition)",
+    "fa": "امتیاز معیارها، ضریب‌های اطمینان و آستانه‌های محاسبات بهره‌وری (تعریف صفحه)"
+  },
+  "payload": {
+    "layout": "list-page",
+    "route": "productivity-settings",
+    "template": "entity-list",
+    "args": {
+      "id": "productivity-settings",
+      "url": "/d/productivity-settings-grid",
+      "idField": "id",
+      "viewsKey": "productivity-settings",
+      "columns": [
+        {
+          "key": "title",
+          "header": {
+            "en": "Title",
+            "fa": "عنوان"
+          },
+          "width": 200
+        },
+        {
+          "key": "pointsC1",
+          "header": {
+            "en": "Points of C1: Purpose, vision and strategy",
+            "fa": "امتیاز C1: هدف، چشم‌انداز و راهبرد"
+          },
+          "width": 120,
+          "type": "number"
+        },
+        {
+          "key": "pointsC2",
+          "header": {
+            "en": "Points of C2: Organizational culture and leadership",
+            "fa": "امتیاز C2: فرهنگ سازمانی و رهبری"
+          },
+          "width": 120,
+          "type": "number"
+        },
+        {
+          "key": "pointsC3",
+          "header": {
+            "en": "Points of C3: Engaging stakeholders",
+            "fa": "امتیاز C3: مشارکت ذی‌نفعان"
+          },
+          "width": 120,
+          "type": "number"
+        },
+        {
+          "key": "pointsC4",
+          "header": {
+            "en": "Points of C4: Creating sustainable value",
+            "fa": "امتیاز C4: خلق ارزش پایدار"
+          },
+          "width": 120,
+          "type": "number"
+        },
+        {
+          "key": "pointsC5",
+          "header": {
+            "en": "Points of C5: Driving performance and transformation",
+            "fa": "امتیاز C5: پیشبرد عملکرد و تحول"
+          },
+          "width": 120,
+          "type": "number"
+        },
+        {
+          "key": "pointsC6",
+          "header": {
+            "en": "Points of C6: Stakeholder perceptions",
+            "fa": "امتیاز C6: ادراک ذی‌نفعان"
+          },
+          "width": 120,
+          "type": "number"
+        },
+        {
+          "key": "pointsC7",
+          "header": {
+            "en": "Points of C7: Strategic and operational performance",
+            "fa": "امتیاز C7: عملکرد راهبردی و عملیاتی"
+          },
+          "width": 120,
+          "type": "number"
+        },
+        {
+          "key": "successPct",
+          "header": {
+            "en": "Project success: attainment at least (%)",
+            "fa": "موفقیت پروژه: تحقق دست‌کم (٪)"
+          },
+          "width": 120,
+          "type": "number"
+        },
+        {
+          "key": "factorConfirmed",
+          "header": {
+            "en": "Confidence factor: confirmed by finance",
+            "fa": "ضریب اطمینان: تأییدشده‌ی مالی"
+          },
+          "width": 120,
+          "type": "number"
+        },
+        {
+          "key": "factorExpert",
+          "header": {
+            "en": "Confidence factor: expert estimate",
+            "fa": "ضریب اطمینان: برآورد کارشناسی"
+          },
+          "width": 120,
+          "type": "number"
+        },
+        {
+          "key": "factorAssumed",
+          "header": {
+            "en": "Confidence factor: assumption",
+            "fa": "ضریب اطمینان: فرض"
+          },
+          "width": 120,
+          "type": "number"
+        },
+        {
+          "key": "horizonYears",
+          "header": {
+            "en": "Saving horizon when not given (years)",
+            "fa": "افق صرفه در صورت خالی بودن (سال)"
+          },
+          "width": 120,
+          "type": "number"
+        },
+        {
+          "key": "gapLevel",
+          "header": {
+            "en": "ADKAR gap: score at most",
+            "fa": "شکاف ADKAR: امتیاز حداکثر"
+          },
+          "width": 120,
+          "type": "number"
+        },
+        {
+          "key": "isActive",
+          "header": {
+            "en": "Active",
+            "fa": "فعال"
+          },
+          "width": 90,
+          "type": "bool"
+        },
+        {
+          "key": "_actions",
+          "header": {
+            "en": "Actions",
+            "fa": "عملیات"
+          },
+          "type": "actions",
+          "width": 220,
+          "sortable": false,
+          "filterable": false,
+          "actions": [
+            {
+              "key": "edit",
+              "label": {
+                "en": "Edit",
+                "fa": "ویرایش"
+              },
+              "url": "/f/productivity-settings-edit/{id}",
+              "method": "get"
+            },
+            {
+              "key": "toggle",
+              "label": {
+                "en": "Activate / deactivate",
+                "fa": "فعال / غیرفعال"
+              },
+              "url": "/a/productivity-settings-toggle",
+              "method": "post",
+              "confirm": {
+                "en": "Change the status?",
+                "fa": "وضعیت تغییر کند؟"
+              }
+            }
+          ]
+        }
+      ],
+      "newUrl": "/f/productivity-settings-create",
+      "newLabel": {
+        "en": "New settings row",
+        "fa": "ردیف تنظیمات جدید"
+      }
+    }
+  }
+}

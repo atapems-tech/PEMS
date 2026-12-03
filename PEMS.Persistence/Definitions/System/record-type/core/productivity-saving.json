@@ -157,7 +157,8 @@
         },
         "precision": 4,
         "scale": 2,
-        "compute": "if(values.confidence == 'CONFIRMED', 1, if(values.confidence == 'EXPERT', 0.8, 0.5))"
+        "compute": "if(values.confidence == 'CONFIRMED', settings.factorConfirmed, if(values.confidence == 'EXPERT', settings.factorExpert, settings.factorAssumed))",
+        "settings": "productivity-settings"
       },
       {
         "name": "gross",
@@ -221,9 +222,10 @@
           "en": "Horizon saving",
           "fa": "صرفه‌ی افق"
         },
-        "compute": "values.adjusted * coalesce(values.horizonYears, 3) - coalesce(values.oneOffCost, 0)",
+        "compute": "values.adjusted * coalesce(values.horizonYears, settings.horizonYears) - coalesce(values.oneOffCost, 0)",
         "precision": 18,
-        "scale": 2
+        "scale": 2,
+        "settings": "productivity-settings"
       },
       {
         "name": "savingType",

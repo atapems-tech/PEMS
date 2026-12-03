@@ -1,0 +1,46 @@
+{
+  "kind": "data-source",
+  "key": "productivity-settings-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Productivity settings",
+    "fa": "تنظیمات بهره‌وری"
+  },
+  "description": {
+    "en": "Settings rows (grid).",
+    "fa": "ردیف‌های تنظیمات (جدول)."
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "productivity-settings",
+      "fields": [
+        "title",
+        "titleFa",
+        "pointsC1",
+        "pointsC2",
+        "pointsC3",
+        "pointsC4",
+        "pointsC5",
+        "pointsC6",
+        "pointsC7",
+        "successPct",
+        "factorConfirmed",
+        "factorExpert",
+        "factorAssumed",
+        "horizonYears",
+        "gapLevel",
+        "note",
+        "isActive"
+      ],
+      "search": [
+        "title"
+      ],
+      "sort": [
+        "title"
+      ]
+    }
+  }
+}
