@@ -106,7 +106,8 @@ public sealed class RecordTypeKind : IDefinitionKind
                 if (type != "decimal" || precision is < 1 or > 38 || scale < 0 || scale > precision) errors.Add(new($"{at}/precision", "range", "Def_Err_Range", "precision (1 to 38) and scale (0 to precision) are for a decimal field."));
             }
             foreach (var flag in new[] { "required", "unique" }) if (f[flag] is { } b && !Bool(b).HasValue) errors.Add(new($"{at}/{flag}", "wrong-type", "Def_Err_Type", $"{flag} is true or false."));
-            if (type == "lookup" && (EntityJson.Str(f["target"]) is not { } target || !RecordSql.TypeKey.IsMatch(target))) errors.Add(new($"{at}/target", "required", "Def_Err_Required", "A lookup field names the record type it points to (target)."));
+            // SCRUM-1006: or a platform entity of the catalog, "entity:Department"
+            if (type == "lookup" && (EntityJson.Str(f["target"]) is not { } target || !(RecordSql.TypeKey.IsMatch(target) || RecordEntityLookups.EntityTarget.IsMatch(target)))) errors.Add(new($"{at}/target", "required", "Def_Err_Required", "A lookup field names the record type it points to, or entity:{Name} for a platform entity (target)."));
             if (type != "lookup" && f["target"] is not null) errors.Add(new($"{at}/target", "wrong-type", "Def_Err_Type", "target is for a lookup field."));
             if (type == "choice" && (EntityJson.Str(f["list"]) is not { } list || list.Length is 0 or > 80)) errors.Add(new($"{at}/list", "required", "Def_Err_Required", "A choice field names its value list (list)."));
             if (type != "choice" && f["list"] is not null) errors.Add(new($"{at}/list", "wrong-type", "Def_Err_Type", "list is for a choice field."));
@@ -157,7 +158,7 @@ public sealed class RecordTypeKind : IDefinitionKind
         var refs = new List<DefinitionRef>();
         foreach (var f in fields.OfType<JsonObject>())
         {
-            if (EntityJson.Str(f["target"]) is { } target) refs.Add(new("record-type", target, "lookup"));
+            if (EntityJson.Str(f["target"]) is { } target && RecordEntityLookups.EntityName(target) is null) refs.Add(new("record-type", target, "lookup"));
             if (EntityJson.Str(f["workflow"]) is { } workflow) refs.Add(new("workflow", workflow, "status"));
             if (EntityJson.Str(f["list"]) is { } list) refs.Add(new("reference-data", list, "choice"));
         }
