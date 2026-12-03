@@ -47,6 +47,18 @@ public sealed class FileDefinitionStoreTests : IDisposable
         Assert.Null(await store.GetPublishedAsync("layout", "missing"));
     }
 
+    [Fact]
+    public void A_layout_map_of_numbers_under_language_like_keys_is_not_a_text()
+    {
+        // SCRUM-1002: page instances carry "col": { "lg": 4 }; "lg" looks like a language code, but a text has string values only
+        var dir = new DirectoryInfo(AppContext.BaseDirectory);
+        while (dir != null && !File.Exists(Path.Combine(dir.FullName, "PEMS.Persistence", "Definitions", "System", "page", "core", "kpi.json"))) dir = dir.Parent;
+        Assert.NotNull(dir);
+        Write("page", "kpi", File.ReadAllText(Path.Combine(dir!.FullName, "PEMS.Persistence", "Definitions", "System", "page", "core", "kpi.json")));
+        using var store = Store(failOnInvalid: false);
+        Assert.DoesNotContain(store.Problems, p => p.Message.Contains("translation", StringComparison.Ordinal));
+    }
+
     [Theory]
     [InlineData("", "Demo")]
     [InlineData("نمونه", "")]
