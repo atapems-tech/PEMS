@@ -91,10 +91,10 @@ Source: `docs/audit-snapshots/SCRUM-900/screen-drift-audit.md` (27 views, 58 can
 | ID | Baseline item | Current before | Translation | Verdict |
 |---|---|---|---|---|
 | TB-01 | Equipment list KPI strip: total, active, inactive | none | three `kpi-tile` instances bound to new `entity-aggregate` sources `equipment-count-total`, `-active`, `-inactive` (Equipment grouped by `IsActive`, fixed `where`) | Restored |
-| TB-02 | Equipment list KPI: the four largest disciplines as chips | none | needs a KPI strip fed by rows (one chip per row, top N); asked of SCRUM-938 (R1) | Open (R1) |
+| TB-02 | Equipment list KPI: the four largest disciplines as chips | none | SCRUM-944 `each` binding: kpi-tile `k-disciplines` repeated per row of `/d/equipment-discipline-counts` (already sorted by count, largest first), `top: 4`, map label `disciplineName`, value `count` | Restored |
 | TB-03 | Equipment list filters: project, discipline, type, status | grid column filters on the same columns | none needed | Equivalent |
 | TB-04 | Instrument and mechanical lists: counts as KPI chips | one-row data grids | `kpi-tile` instances bound to the same count sources (instruments: total, overdue in danger tone, due within 30 days; mechanical: total, rotating, static, unclassified) | Restored |
-| TB-05 | Passport maintenance tab: reliability card (MTBF, MTTR, availability, failure count) and Failure history | none | `record-view` bound to `rel-equipment` with a heading; link to `/p/reliability-equipment?id=` | Restored (the card shows also when there is no failure: no instance-level condition exists) |
+| TB-05 | Passport maintenance tab: reliability card (MTBF, MTTR, availability, failure count) and Failure history | none | `record-view` bound to `rel-equipment` in a `card` titled Reliability (SCRUM-944), hidden with `showWhen: "record.failureCount > 0"` as at the baseline; link to `/p/reliability-equipment?id=` | Restored |
 | TB-06 | Passport classification tab: class, confidence and source | a "Maintenance intelligence" table in the maintenance tab | the table moves to the classification tab, titled Classification | Restored |
 | TB-07 | Passport classification tab: applicable activities, candidate PM templates, failure modes, standard references | none | four `def:related-table` instances over new operation sources `equipment-intel-*` (`MaintenanceIntelligence` with `path`) | Restored |
 | TB-08 | MDB list: hard copy "Shipped" and soft copy "Delivered" as pills | plain text | column `type: badge` | Restored |

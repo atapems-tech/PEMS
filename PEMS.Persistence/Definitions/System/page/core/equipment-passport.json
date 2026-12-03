@@ -1246,35 +1246,14 @@
           }
         },
         {
-          "id": "reliability-title",
-          "component": "content-blocks",
-          "options": {
-            "id": "reliability-title",
-            "blocks": [
-              {
-                "type": "heading",
-                "level": 6,
-                "text": {
-                  "en": "Reliability",
-                  "fa": "قابلیت اطمینان"
-                }
-              }
-            ]
-          },
-          "tab": {
-            "key": "maintenance",
-            "label": {
-              "en": "Maintenance",
-              "fa": "نگهداری و تعمیرات"
-            },
-            "icon": "bi-tools",
-            "showCount": true,
-            "countInTab": false
-          }
-        },
-        {
           "id": "reliability",
           "component": "record-view",
+          "card": {
+            "title": {
+              "en": "Reliability",
+              "fa": "قابلیت اطمینان"
+            }
+          },
           "options": {
             "id": "reliability",
             "fields": [
@@ -1313,7 +1292,8 @@
             "record": {
               "source": "/d/rel-equipment",
               "idField": "id",
-              "id": "{{params.id}}"
+              "id": "{{params.id}}",
+              "showWhen": "record.failureCount > 0"
             }
           },
           "tab": {
