@@ -208,5 +208,14 @@ internal static class EntityCatalogDefaults
         .Add<ProductionOutput>("ProductionOutputId", e => e.Read("Production.View")
             .Readable("ProductionRunId", "MaterialItemId", "ProductionBatchId", "Quantity", "UomId", "OutputClassification", "InventoryTransactionId", "EmployeeId", "TransactionDate", "Notes"))
         .Add<ProductionLoss>("ProductionLossId", e => e.Read("Production.View")
-            .Readable("ProductionRunId", "Quantity", "UomId", "LossCategory", "EmployeeId", "TransactionDate", "Notes"));
+            .Readable("ProductionRunId", "Quantity", "UomId", "LossCategory", "EmployeeId", "TransactionDate", "Notes"))
+        // Robust DEC B7 MNT, work orders (SCRUM-1129): the work order and its spare usage, read only, with WorkOrder.View, the permission the WorkOrderPage, WorkOrderDetail and CmmsOperations reads check;
+        // every scalar column of the domain is readable (the reports, calendar and home figures of B3 read them); the writes stay on the work order lifecycle service
+        .Add<WorkOrder>("WorkOrderId", e => e.Read("WorkOrder.View")
+            .Readable("EquipmentId", "MaintenancePlanId", "DueDate", "SourceWorkRequestId", "WorkOrderNumber", "WorkOrderType", "Priority", "Status", "AssignedTo", "AssignedTeamId", "AssignedEmployeeId",
+                "FailureModeCode", "FailureCauseCode", "FailureModeId", "FailureCauseId", "RootCause", "FailureEffect", "IsHseRelated", "DowntimeHours", "ContractorCost", "ContractorName", "StartDate",
+                "CompletionDate", "PlannedStart", "PlannedFinish", "Description", "CreatedDate", "IsActive", "OriginatingOrganization", "OriginatingDisciplineId", "OriginatingRequestedById",
+                "ResponsibleOrganization", "ResponsibleDisciplineId"))
+        .Add<MaintenanceSpareUsage>("MaintenanceSpareUsageId", e => e.Read("WorkOrder.View")
+            .Readable("WorkOrderId", "MaterialItemId", "Quantity", "UnitCost", "TotalCost", "ReturnedQuantity", "UsageDate", "Description", "CreatedDate", "IsActive"));
 }
