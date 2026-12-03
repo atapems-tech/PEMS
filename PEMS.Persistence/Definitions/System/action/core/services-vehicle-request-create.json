@@ -36,7 +36,11 @@
               "useFrom",
               "origin",
               "destination"
-            ]
+            ],
+            "defaults": {
+              "requestDate": "$now",
+              "requester": "$user"
+            }
           }
         },
         {

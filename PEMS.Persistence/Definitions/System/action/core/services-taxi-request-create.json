@@ -38,7 +38,11 @@
               "outOrigin",
               "outDestination",
               "outAt"
-            ]
+            ],
+            "defaults": {
+              "requestDate": "$now",
+              "requester": "$user"
+            }
           }
         },
         {

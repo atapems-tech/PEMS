@@ -39,7 +39,10 @@
               "route",
               "flightDate",
               "resultId"
-            ]
+            ],
+            "defaults": {
+              "registerDate": "$now"
+            }
           }
         }
       ]
