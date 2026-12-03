@@ -116,50 +116,25 @@ public sealed class RebaseliningOptionsTests
         Assert.DoesNotContain("data-pems-orientation", await Render("stepper", Stages(null)));
         var vertical = await Render("stepper", Stages("icons") with { Orientation = "vertical" });
         Assert.Contains("data-pems-type=\"icons\" data-pems-orientation=\"vertical\"", vertical);
-        var css = File.ReadAllText(Path.Combine(Root(), "PEMS.UI", "wwwroot", "pems-ui.css")).Replace("
-", "
-");
+        var css = File.ReadAllText(Path.Combine(Root(), "PEMS.UI", "wwwroot", "pems-ui.css")).Replace("\r\n", "\n");
         Assert.Contains(".pems-stepper[data-pems-orientation=\"vertical\"] .pems-stepper__list", css);
-        Assert.DoesNotContain("
-aside .pems-stepper__list", css);
+        Assert.DoesNotContain("\naside .pems-stepper__list", css);
     }
 
     [Fact]
     public void The_SCRUM_846_restyle_is_scoped_to_its_types_and_the_baseline_rules_are_the_default()
     {
         // SCRUM-938 S-01, S-05, F-03: no unscoped restyle rule changes a screen that did not choose a type
-        var css = File.ReadAllText(Path.Combine(Root(), "PEMS.UI", "wwwroot", "pems-ui.css")).Replace("
-", "
-");
-        Assert.Contains("
-.pems-tabs__tab { padding-block: .5rem;", css);   // the baseline tab
-        foreach (var unscoped in new[] { "
-.pems-tabs__tab {
-", "
-.pems-tabs__list {
-", "
-.pems-content-blocks a", "
-.pems-content-blocks {
-", "
-.pems-page-filters {
-",
-                     "
-.pems-record-view {
-", "
-.pems-stepper {
-", "
-.pems-grid--single-row {", "
-.pems-grid--single-row .", "
-aside .pems-grid--single-row .pems-grid__row", "
-.pems-file-preview__bar {
-" })
+        var css = File.ReadAllText(Path.Combine(Root(), "PEMS.UI", "wwwroot", "pems-ui.css")).Replace("\r\n", "\n");
+        Assert.Contains("\n.pems-tabs__tab { padding-block: .5rem;", css);   // the baseline tab
+        foreach (var unscoped in new[] { "\n.pems-tabs__tab {\n", "\n.pems-tabs__list {\n", "\n.pems-content-blocks a", "\n.pems-content-blocks {\n", "\n.pems-page-filters {\n",
+                     "\n.pems-record-view {\n", "\n.pems-stepper {\n", "\n.pems-grid--single-row {", "\n.pems-grid--single-row .", "\naside .pems-grid--single-row .pems-grid__row", "\n.pems-file-preview__bar {\n" })
             Assert.DoesNotContain(unscoped, css);
         foreach (var typed in new[] { ".pems-tabs[data-pems-type=\"minimal\"] .pems-tabs__tab", ".pems-content-blocks[data-pems-type=\"strip\"]", ".pems-page-filters[data-pems-type=\"minimal\"]",
                      ".pems-record-view[data-pems-type=\"minimal\"]", ".pems-stepper[data-pems-type=\"icons\"] .pems-stepper__mark", ".pems-grid--single-row[data-pems-type=\"minimal\"]",
                      "aside .pems-grid--single-row[data-pems-type=\"toolbar\"]", ".pems-file-preview[data-pems-type=\"minimal\"]" })
             Assert.Contains(typed, css);
-        Assert.Contains("
-.pems-tabs__tab[data-count]::after", css);   // the counter badge itself styles every look; the counter is opt-in
+        Assert.Contains("\n.pems-tabs__tab[data-count]::after", css);   // the counter badge itself styles every look; the counter is opt-in
         var grid = File.ReadAllText(Path.Combine(Root(), "PEMS.UI", "wwwroot", "pems-grid.js"));
         Assert.Contains("getAttribute('data-show-count') === '1'", grid);
         Assert.DoesNotContain("data-hide-count", grid);
