@@ -1,0 +1,36 @@
+{
+  "kind": "action",
+  "key": "services-accommodation-inspection-line-edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ویرایش ردیف: مورد بازرسی اسکان",
+    "en": "Edit a row: Accommodation inspection item"
+  },
+  "description": {
+    "fa": "ویرایش ردیف: مورد بازرسی اسکان",
+    "en": "Edit a row: Accommodation inspection item"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.update",
+    "parameters": {
+      "recordType": "services-accommodation-inspection-line",
+      "map": {
+        "itemId": "itemId",
+        "resultId": "resultId",
+        "note": "note"
+      },
+      "required": [
+        "itemId",
+        "resultId"
+      ]
+    },
+    "success": {
+      "fa": "ذخیره شد.",
+      "en": "Saved."
+    },
+    "redirect": "/p/services-accommodation-inspection",
+    "redirectBack": true
+  }
+}

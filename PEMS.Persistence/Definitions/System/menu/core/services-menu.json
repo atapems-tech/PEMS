@@ -166,6 +166,41 @@
         "page": "services-travel-dashboard",
         "icon": "bi-speedometer2",
         "rule": "Perm:Services.View"
+      },
+      {
+        "key": "services-accommodation",
+        "parent": "services",
+        "kind": "subheading",
+        "order": 40,
+        "title": {
+          "fa": "اسکان",
+          "en": "Accommodation"
+        },
+        "rule": "Perm:Services.View"
+      },
+      {
+        "key": "services-quota-delivery",
+        "parent": "services",
+        "kind": "link",
+        "order": 41,
+        "title": {
+          "fa": "تحویل سهمیه‌ی ماهانه",
+          "en": "Monthly quota delivery"
+        },
+        "page": "services-quota-delivery",
+        "rule": "Perm:Services.View"
+      },
+      {
+        "key": "services-accommodation-inspection",
+        "parent": "services",
+        "kind": "link",
+        "order": 42,
+        "title": {
+          "fa": "بازرسی اسکان",
+          "en": "Accommodation inspection"
+        },
+        "page": "services-accommodation-inspection",
+        "rule": "Perm:Services.View"
       }
     ]
   }

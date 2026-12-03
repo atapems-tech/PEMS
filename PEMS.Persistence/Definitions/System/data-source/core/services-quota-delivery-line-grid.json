@@ -1,0 +1,38 @@
+{
+  "kind": "data-source",
+  "key": "services-quota-delivery-line-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ردیف‌های قلم سهمیه‌ی تحویلی",
+    "en": "Quota item delivered rows"
+  },
+  "description": {
+    "fa": "ردیف‌های قلم سهمیه‌ی تحویلی",
+    "en": "Quota item delivered rows"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "services-quota-delivery-line",
+      "fields": [
+        "deliveryId",
+        "itemId",
+        "quantity",
+        "confirmed",
+        "note"
+      ],
+      "sort": [
+        "itemId"
+      ],
+      "lookups": [
+        {
+          "name": "itemName",
+          "field": "itemId",
+          "label": "title"
+        }
+      ]
+    }
+  }
+}

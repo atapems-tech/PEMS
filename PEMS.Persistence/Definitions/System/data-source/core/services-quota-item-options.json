@@ -1,0 +1,22 @@
+{
+  "kind": "data-source",
+  "key": "services-quota-item-options",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "اقلام سهمیه‌ی ماهانه (گزینه‌ها)",
+    "en": "Monthly quota items (choices)"
+  },
+  "description": {
+    "fa": "اقلام سهمیه‌ی ماهانه (گزینه‌ها)",
+    "en": "Monthly quota items (choices)"
+  },
+  "payload": {
+    "kind": "provider",
+    "provider": "record-options",
+    "parameters": {
+      "recordType": "services-quota-item",
+      "label": "title"
+    }
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "kind": "action",
+  "key": "services-accommodation-inspection-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ثبت: بازرسی اسکان",
+    "en": "Create: Accommodation inspection"
+  },
+  "description": {
+    "fa": "ثبت: بازرسی اسکان",
+    "en": "Create: Accommodation inspection"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.create",
+    "parameters": {
+      "recordType": "services-accommodation-inspection",
+      "map": {
+        "inspectionDate": "inspectionDate",
+        "block": "block",
+        "note": "note"
+      },
+      "required": [
+        "inspectionDate",
+        "block"
+      ],
+      "defaults": {
+        "inspector": "$user"
+      }
+    },
+    "success": {
+      "fa": "ثبت شد.",
+      "en": "Saved."
+    },
+    "redirect": "/p/services-accommodation-inspection"
+  }
+}

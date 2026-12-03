@@ -1,0 +1,73 @@
+{
+  "kind": "record-type",
+  "key": "services-quota-delivery-line",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "قلم سهمیه‌ی تحویلی",
+    "en": "Quota item delivered"
+  },
+  "description": {
+    "fa": "قلم سهمیه‌ی تحویلی",
+    "en": "Quota item delivered"
+  },
+  "payload": {
+    "titleField": "note",
+    "fields": [
+      {
+        "name": "deliveryId",
+        "title": {
+          "fa": "تحویل سهمیه",
+          "en": "Quota delivery"
+        },
+        "type": "lookup",
+        "target": "services-quota-delivery",
+        "required": true
+      },
+      {
+        "name": "itemId",
+        "title": {
+          "fa": "قلم",
+          "en": "Item"
+        },
+        "type": "lookup",
+        "target": "services-quota-item",
+        "required": true
+      },
+      {
+        "name": "quantity",
+        "title": {
+          "fa": "تعداد",
+          "en": "Quantity"
+        },
+        "type": "number",
+        "min": 0,
+        "required": true
+      },
+      {
+        "name": "confirmed",
+        "title": {
+          "fa": "تأیید تحویل‌گیرنده",
+          "en": "Confirmed by the receiver"
+        },
+        "type": "bool",
+        "default": false
+      },
+      {
+        "name": "note",
+        "title": {
+          "fa": "توضیح",
+          "en": "Note"
+        },
+        "type": "text",
+        "maxLength": 400
+      }
+    ],
+    "permissions": {
+      "read": "Services.View",
+      "create": "Services.Accommodation",
+      "edit": "Services.Request",
+      "delete": "Services.Accommodation"
+    }
+  }
+}

@@ -1,0 +1,93 @@
+{
+  "kind": "reference-data",
+  "key": "services-quota-item",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "اقلام سهمیه‌ی ماهانه",
+    "en": "Monthly quota items"
+  },
+  "description": {
+    "fa": "اقلام سهمیه‌ی ماهانه",
+    "en": "Monthly quota items"
+  },
+  "payload": {
+    "list": "services-quota-item",
+    "recordType": "services-quota-item",
+    "owner": "platform",
+    "rows": [
+      {
+        "key": "SHAMPOO",
+        "values": {
+          "code": "SHAMPOO",
+          "title": "Shampoo",
+          "titleFa": "شامپو",
+          "displayOrder": 10
+        }
+      },
+      {
+        "key": "BODY_WASH",
+        "values": {
+          "code": "BODY_WASH",
+          "title": "Body wash",
+          "titleFa": "شامپوی بدن",
+          "displayOrder": 20
+        }
+      },
+      {
+        "key": "DISH_LIQUID",
+        "values": {
+          "code": "DISH_LIQUID",
+          "title": "Dish liquid",
+          "titleFa": "مایع ظرفشویی",
+          "displayOrder": 30
+        }
+      },
+      {
+        "key": "LAUNDRY",
+        "values": {
+          "code": "LAUNDRY",
+          "title": "Laundry powder",
+          "titleFa": "پودر لباسشویی",
+          "displayOrder": 40
+        }
+      },
+      {
+        "key": "TISSUE",
+        "values": {
+          "code": "TISSUE",
+          "title": "Tissues",
+          "titleFa": "دستمال کاغذی",
+          "displayOrder": 50
+        }
+      },
+      {
+        "key": "TOILET_PAPER",
+        "values": {
+          "code": "TOILET_PAPER",
+          "title": "Toilet paper",
+          "titleFa": "دستمال توالت",
+          "displayOrder": 60
+        }
+      },
+      {
+        "key": "TEA",
+        "values": {
+          "code": "TEA",
+          "title": "Tea",
+          "titleFa": "چای",
+          "displayOrder": 70
+        }
+      },
+      {
+        "key": "SUGAR",
+        "values": {
+          "code": "SUGAR",
+          "title": "Sugar",
+          "titleFa": "قند و شکر",
+          "displayOrder": 80
+        }
+      }
+    ]
+  }
+}

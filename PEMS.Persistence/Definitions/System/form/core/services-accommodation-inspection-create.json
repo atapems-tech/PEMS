@@ -1,0 +1,60 @@
+{
+  "kind": "form",
+  "key": "services-accommodation-inspection-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "بازرسی اسکان جدید",
+    "en": "New accommodation inspection"
+  },
+  "description": {
+    "fa": "بازرسی اسکان جدید",
+    "en": "New accommodation inspection"
+  },
+  "payload": {
+    "id": "services-accommodation-inspection-create",
+    "openIn": "dialog",
+    "title": {
+      "fa": "بازرسی اسکان جدید",
+      "en": "New accommodation inspection"
+    },
+    "submitLabel": {
+      "fa": "ثبت",
+      "en": "Submit"
+    },
+    "actionKey": "services-accommodation-inspection-create",
+    "columns": 2,
+    "warnOnLeave": true,
+    "fields": [
+      {
+        "name": "inspectionDate",
+        "label": {
+          "fa": "تاریخ",
+          "en": "Date"
+        },
+        "kind": "date",
+        "required": true
+      },
+      {
+        "name": "block",
+        "label": {
+          "fa": "بلوک یا ساختمان",
+          "en": "Block or building"
+        },
+        "kind": "text",
+        "maxLength": 100,
+        "required": true
+      },
+      {
+        "name": "note",
+        "label": {
+          "fa": "توضیح",
+          "en": "Note"
+        },
+        "kind": "text",
+        "maxLength": 400,
+        "span": 2
+      }
+    ]
+  }
+}

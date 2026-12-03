@@ -1,0 +1,38 @@
+{
+  "kind": "action",
+  "key": "services-accommodation-inspection-line-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "افزودن ردیف: مورد بازرسی اسکان",
+    "en": "Add a row: Accommodation inspection item"
+  },
+  "description": {
+    "fa": "افزودن ردیف: مورد بازرسی اسکان",
+    "en": "Add a row: Accommodation inspection item"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.create",
+    "parameters": {
+      "recordType": "services-accommodation-inspection-line",
+      "map": {
+        "inspectionId": "inspectionId",
+        "itemId": "itemId",
+        "resultId": "resultId",
+        "note": "note"
+      },
+      "required": [
+        "inspectionId",
+        "itemId",
+        "resultId"
+      ]
+    },
+    "success": {
+      "fa": "ردیف اضافه شد.",
+      "en": "Row added."
+    },
+    "redirect": "/p/services-accommodation-inspection",
+    "redirectBack": true
+  }
+}

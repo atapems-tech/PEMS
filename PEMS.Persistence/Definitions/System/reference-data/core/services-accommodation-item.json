@@ -1,0 +1,111 @@
+{
+  "kind": "reference-data",
+  "key": "services-accommodation-item",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "اقلام بازرسی اسکان",
+    "en": "Accommodation inspection items"
+  },
+  "description": {
+    "fa": "اقلام بازرسی اسکان",
+    "en": "Accommodation inspection items"
+  },
+  "payload": {
+    "list": "services-accommodation-item",
+    "recordType": "services-accommodation-item",
+    "owner": "platform",
+    "rows": [
+      {
+        "key": "ROOM_CLEAN",
+        "values": {
+          "code": "ROOM_CLEAN",
+          "title": "Room cleanliness",
+          "titleFa": "نظافت اتاق",
+          "displayOrder": 10
+        }
+      },
+      {
+        "key": "BEDDING",
+        "values": {
+          "code": "BEDDING",
+          "title": "Bedding and linen",
+          "titleFa": "ملحفه و رختخواب",
+          "displayOrder": 20
+        }
+      },
+      {
+        "key": "BATHROOM",
+        "values": {
+          "code": "BATHROOM",
+          "title": "Bathroom and toilet hygiene",
+          "titleFa": "بهداشت حمام و سرویس",
+          "displayOrder": 30
+        }
+      },
+      {
+        "key": "HVAC",
+        "values": {
+          "code": "HVAC",
+          "title": "Heating and cooling",
+          "titleFa": "گرمایش و سرمایش",
+          "displayOrder": 40
+        }
+      },
+      {
+        "key": "LIGHTING",
+        "values": {
+          "code": "LIGHTING",
+          "title": "Lighting and electrical",
+          "titleFa": "روشنایی و برق",
+          "displayOrder": 50
+        }
+      },
+      {
+        "key": "FURNITURE",
+        "values": {
+          "code": "FURNITURE",
+          "title": "Furniture and fittings",
+          "titleFa": "مبلمان و تجهیزات",
+          "displayOrder": 60
+        }
+      },
+      {
+        "key": "FIRE_SAFETY",
+        "values": {
+          "code": "FIRE_SAFETY",
+          "title": "Fire safety equipment",
+          "titleFa": "تجهیزات ایمنی و آتش‌نشانی",
+          "displayOrder": 70
+        }
+      },
+      {
+        "key": "PEST",
+        "values": {
+          "code": "PEST",
+          "title": "Pest control",
+          "titleFa": "کنترل حشرات و جوندگان",
+          "displayOrder": 80
+        }
+      },
+      {
+        "key": "WATER",
+        "values": {
+          "code": "WATER",
+          "title": "Drinking water",
+          "titleFa": "آب آشامیدنی",
+          "displayOrder": 90
+        }
+      },
+      {
+        "key": "COMMON_AREA",
+        "values": {
+          "code": "COMMON_AREA",
+          "title": "Common areas",
+          "titleFa": "فضاهای مشترک",
+          "displayOrder": 100
+        }
+      }
+    ]
+  }
+}
