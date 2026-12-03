@@ -3,6 +3,14 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-04 - SCRUM-1130: DCC incoming project choices on the generic entity provider (hamid)
+
+### Changed
+
+- SCRUM-1130 (Robust DEC B11, unit dcc): `dcc-incoming-projects-opts` (the register-incoming form) and `dcc-incoming-projects` read the active `Project` rows, sorted by name, through `entity-options` and `entity`.
+  - Both keep the operation's permission `Correspondence.Create` on the data source.
+  - `DccIncoming.Projects` is removed from `IDccIncomingOperations` and `DccIncomingOperations`.
+
 ## 2026-12-04 - SCRUM-1142: Robust DEC B12 (G10), the sidebar is a registered component (hamid)
 
 ### Changed
