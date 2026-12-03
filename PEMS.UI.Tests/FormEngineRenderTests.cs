@@ -147,6 +147,38 @@ public sealed class FormEngineRenderTests
             Assert.Contains("pems-form-panels.js", File.ReadAllText(Path.Combine(Root(), "PEMS.Web", "Views", "Shared", layout)));
     }
 
+    [Fact]
+    public void An_item_rows_textarea_carries_its_columns_and_texts_for_the_script_and_keeps_its_name()
+    {
+        var items = F("items") with
+        {
+            Kind = FieldKind.TextArea,
+            ItemRows = new()
+            {
+                Columns = [new() { Key = "description", Label = T("Description", "شرح") }, new() { Key = "part", Label = T("Part", "قطعه"), Kind = "lookup", Source = "/d/mr-part-lookup?q={q}", ValueField = "partNumber", Fill = new Dictionary<string, string> { ["description"] = "description" } }]
+            }
+        };
+        var html = System.Net.WebUtility.HtmlDecode(Render(Form(1, items)));
+        Assert.Contains("<textarea", html);
+        Assert.Contains("name=\"items\"", html);
+        Assert.Contains("\"key\":\"part\",\"label\":\"Part\",\"kind\":\"lookup\"", html);
+        Assert.Contains("\"add\":\"Add item\"", html);
+        Assert.Contains("(not catalogued)", html);
+        Assert.DoesNotContain("data-pems-item-rows", Render(Form(1, F("notes") with { Kind = FieldKind.TextArea })));   // a plain textarea is unchanged
+    }
+
+    [Fact]
+    public void The_item_rows_script_builds_no_markup_from_strings_keeps_the_line_format_and_reads_only_local_addresses()
+    {
+        var js = File.ReadAllText(Path.Combine(Root(), "PEMS.UI", "wwwroot", "pems-item-rows.js"));
+        Assert.DoesNotContain("innerHTML", js);
+        Assert.DoesNotContain("insertAdjacentHTML", js);
+        Assert.DoesNotMatch("https?://", js);
+        Assert.Contains("join(' | ')", js);
+        foreach (var layout in new[] { "_Layout.cshtml", "_LayoutEmbed.cshtml" })
+            Assert.Contains("pems-item-rows.js", File.ReadAllText(Path.Combine(Root(), "PEMS.Web", "Views", "Shared", layout)));
+    }
+
     private static string RenderButton(string culture)
         => UiTestRenderer.Instance.RenderAsync("action-button", new Dictionary<string, object?> { ["Options"] = System.Text.Json.JsonSerializer.Deserialize<PEMS.UI.Components.ActionButtonOptions>(PEMS.UI.Manifest.ComponentSamples.Get("action-button")!.ToJsonString(), PemsJson.Options) }, new System.Globalization.CultureInfo(culture)).GetAwaiter().GetResult();
 

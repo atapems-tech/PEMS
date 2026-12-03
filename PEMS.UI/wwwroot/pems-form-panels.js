@@ -132,9 +132,18 @@
     }
 
     function init(root) {
-        Array.prototype.forEach.call((root || document).querySelectorAll('form'), function (form) {
-            panesOf(form).forEach(function (pane) { render(form, pane); });
-        });
+        root = root || document;
+        var forms = root.querySelectorAll ? Array.prototype.slice.call(root.querySelectorAll('form')) : [];
+        if (root.matches && root.matches('form')) forms.push(root);
+        forms.forEach(function (form) { panesOf(form).forEach(function (pane) { render(form, pane); }); });
+    }
+
+    function start() {
+        init();
+        // a form opened later (the shared form dialog) fills its panes too (SCRUM-996)
+        new MutationObserver(function (mutations) {
+            mutations.forEach(function (m) { m.addedNodes.forEach(function (n) { if (n.nodeType === 1 && (n.matches('form') || n.querySelector('[data-pems-form-panels]'))) init(n.closest('form') || n); }); });
+        }).observe(document.body, { childList: true, subtree: true });
     }
 
     document.addEventListener('change', function (e) {
@@ -145,5 +154,5 @@
     });
 
     window.PemsFormPanels = { init: init };
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { init(); }); else init();
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();

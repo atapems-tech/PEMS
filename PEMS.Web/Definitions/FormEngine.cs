@@ -85,6 +85,7 @@ public static class FormEngine
     private static readonly Regex Placeholder = new(@"\{([A-Za-z][A-Za-z0-9]*)\}", RegexOptions.Compiled);
     /// <summary>SCRUM-995: the rows of a form panel come from a data source of this host (<c>/d/{key}</c>, its grid query with <c>{value}</c>).</summary>
     private static readonly Regex PanelSource = new(@"^/d/[a-z0-9][a-z0-9._-]{0,80}(\?[A-Za-z0-9\-._~=&%:,{}]*)?$", RegexOptions.Compiled);
+    private static readonly Regex ItemColumnKey = new("^[a-z][A-Za-z0-9]{0,40}$", RegexOptions.Compiled);
     private static readonly Regex PanelKey = new("^[a-z][a-z0-9-]{0,40}$", RegexOptions.Compiled);
     private static readonly Regex ItemName = new("^[A-Za-z][A-Za-z0-9]{0,40}$", RegexOptions.Compiled);
 
@@ -333,7 +334,33 @@ public static class FormEngine
                 catch (ArgumentException) { errors.Add(new(at + "/pattern", "invalid-pattern", "Def_Err_Pattern", "The pattern is not a regular expression.")); }
             }
             if (f.Min is { } lo && f.Max is { } hi && lo > hi) errors.Add(new(at + "/min", "range", "Def_Err_Range", "min is larger than max."));
+            if (f.ItemRows is { } itemRows) ItemRows(f, itemRows, at + "/itemRows");
         }
+        // SCRUM-996: the columns of an item-rows textarea
+        void ItemRows(FieldDescriptor f, FieldItemRows rows, string at)
+        {
+            if (f.Kind != FieldKind.TextArea) errors.Add(new(at, "field-not-allowed", "Def_Err_Type", "itemRows belongs to a textArea field."));
+            if (rows.Columns is not { Count: > 0 and <= 8 }) errors.Add(new(at + "/columns", "range", "Def_Err_Range", "itemRows has 1 to 8 columns."));
+            Text(rows.Add, at + "/add"); Text(rows.Remove, at + "/remove"); Text(rows.NotCatalogued, at + "/notCatalogued");
+            var keys = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var (column, j) in (rows.Columns ?? []).Select((x, j) => (x, j)))
+            {
+                var c = $"{at}/columns/{j}";
+                Text(column.Label, c + "/label");
+                if (!ItemColumnKey.IsMatch(column.Key ?? "")) errors.Add(new(c + "/key", "pattern", "Def_Err_Pattern", "A column key is a lowercase letter followed by letters and digits."));
+                else if (!keys.Add(column.Key)) errors.Add(new(c + "/key", "duplicate", "Def_Err_FormFieldDuplicate", $"The column key '{column.Key}' is used twice."));
+                if (column.Kind is not ("text" or "number" or "lookup")) errors.Add(new(c + "/kind", "pattern", "Def_Err_Pattern", "A column kind is text, number or lookup."));
+                var lookup = column.Kind == "lookup";
+                if (lookup && (!PanelSource.IsMatch(column.Source ?? "") || !column.Source!.Contains("{q}", StringComparison.Ordinal))) errors.Add(new(c + "/source", "pattern", "Def_Err_Pattern", "A lookup column reads a data source of this host: /d/{key} with its query; {q} takes the typed text."));
+                if (lookup && !ItemName.IsMatch(column.ValueField ?? "")) errors.Add(new(c + "/valueField", "pattern", "Def_Err_Pattern", "valueField names a value of an item (letters and digits)."));
+                if (lookup && column.LabelField is not null && !ItemName.IsMatch(column.LabelField)) errors.Add(new(c + "/labelField", "pattern", "Def_Err_Pattern", "labelField names a value of an item (letters and digits)."));
+                if (!lookup && (column.Source is not null || column.ValueField is not null || column.LabelField is not null || column.Fill is not null)) errors.Add(new(c + "/source", "field-not-allowed", "Def_Err_Type", "source, valueField, labelField and fill belong to a lookup column."));
+            }
+            foreach (var (column, j) in (rows.Columns ?? []).Select((x, j) => (x, j)))
+                foreach (var (target, itemValue) in column.Fill ?? new Dictionary<string, string>())
+                    if (!keys.Contains(target) || target == column.Key || !ItemName.IsMatch(itemValue ?? "")) errors.Add(new($"{at}/columns/{j}/fill", "unknown-field", "Def_Err_UnknownField", $"fill maps another column of the field ('{target}') to a value of the item."));
+        }
+
         Rules(form.Rules, "/rules");
         Text(form.Title, "/title");
         Text(form.SubmitLabel, "/submitLabel");

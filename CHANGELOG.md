@@ -3,6 +3,16 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-03 - SCRUM-996: item rows for a textarea field
+
+### Added
+
+- A `textArea` field may declare `itemRows`: its lines are edited as a table of rows with Add item and Remove (the baseline MR item rows). Columns are `text`, `number` or `lookup`; a lookup column suggests the items of a local `/d/` data source for the typed text (`{q}`), keeps a value that is not an item and marks it "not catalogued", and fills the empty columns named in `fill` when an item is chosen. The post is unchanged (one line per row, values joined by ` | `), and without script the textarea stays. Without `itemRows` the field is unchanged.
+
+### Changed
+
+- The form side panel (SCRUM-995) also fills the panes of a form opened later in the shared form dialog.
+
 ## 2026-12-03 - SCRUM-995: a form side panel and "save and next"
 
 ### Added
