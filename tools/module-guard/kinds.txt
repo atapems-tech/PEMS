@@ -1,0 +1,12 @@
+# Definition kinds registered on main (AddPemsDefinitionKinds). An engine pull request that registers a kind adds it here in the same change (SCRUM-998).
+form
+page
+layout
+view
+theme
+data-source
+action
+route
+component
+menu
+reference-data
