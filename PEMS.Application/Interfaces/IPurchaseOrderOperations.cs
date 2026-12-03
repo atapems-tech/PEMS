@@ -5,7 +5,25 @@ public sealed record PurchaseOrderRow(int PoId, string PoNumber, string Project,
 
 /// <summary>The head of one purchase order with its approval route (one row).</summary>
 public sealed record PurchaseOrderDetailRow(int PoId, string PoNumber, string Project, string Vendor, string Contract, string Description, decimal? Value, string Status, string Currency, decimal Total, string Requisition,
-    string ApproverRole, int? AuthorityLevel, DateTime? SubmittedAt, string SubmittedBy, DateTime? ApprovedAt, string ApprovedBy, string RejectionReason, string CreatedBy, bool RouteInvalid, bool ResponsibleNotSet);
+    string ApproverRole, int? AuthorityLevel, DateTime? SubmittedAt, string SubmittedBy, DateTime? ApprovedAt, string ApprovedBy, string RejectionReason, string CreatedBy, bool RouteInvalid, bool ResponsibleNotSet,
+    int? MaterialRequisitionId = null, PurchaseOrderDetailFlags? Flags = null)
+{
+    // SCRUM-940 (Typed Baseline): the baseline details page offered each command only to the user and in the status it belongs to; the record view gates its actions on these.
+    public bool CanEditLines => Flags?.CanEditLines ?? false;
+    public bool CanAddFromMr => Flags?.CanAddFromMr ?? false;
+    public bool CanSubmit => Flags?.CanSubmit ?? false;
+    public bool CanRoute => Flags?.CanRoute ?? false;
+    public bool CanApprove => Flags?.CanApprove ?? false;
+    public bool CanReject => Flags?.CanReject ?? false;
+    public bool CanIssue => Flags?.CanIssue ?? false;
+    /// <summary>The user created or submitted this order and holds the approver role: the separation-of-duties note replaces Approve.</summary>
+    public bool OwnOrderNote => Flags?.OwnOrderNote ?? false;
+    /// <summary>The reason of the last rejection, shown on a Draft order only.</summary>
+    public string ReturnedBecause => Status == "Draft" ? RejectionReason : "";
+}
+
+/// <summary>SCRUM-940: what the current user may do on one purchase order (computed by the Detail operation from the roles, the user name and the approval route).</summary>
+public sealed record PurchaseOrderDetailFlags(bool CanEditLines, bool CanAddFromMr, bool CanSubmit, bool CanRoute, bool CanApprove, bool CanReject, bool CanIssue, bool OwnOrderNote);
 
 /// <summary>One line of the order.</summary>
 public sealed record PurchaseOrderLineRow(int PurchaseOrderLineId, int LineNo, string Description, string PartNumber, bool InCatalogue, decimal Quantity, string Unit, decimal UnitPrice, decimal LineAmount, DateTime? RequiredDate,
@@ -26,7 +44,7 @@ public interface IPurchaseOrderOperations
     Task<List<PurchaseOrderRow>> ListAsync();
 
     [PEMS.Application.Common.PemsOperation("PurchaseOrder", "Detail", "PurchaseOrder.View")]
-    Task<List<PurchaseOrderDetailRow>> DetailAsync(int id);
+    Task<List<PurchaseOrderDetailRow>> DetailAsync(int id, List<string>? userRoles = null, string? userName = null);
 
     [PEMS.Application.Common.PemsOperation("PurchaseOrder", "Lines", "PurchaseOrder.View")]
     Task<List<PurchaseOrderLineRow>> LinesAsync(int id);

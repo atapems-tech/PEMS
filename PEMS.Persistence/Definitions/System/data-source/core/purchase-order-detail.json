@@ -18,7 +18,9 @@
       "model": "PurchaseOrder",
       "action": "Detail",
       "args": {
-        "id": "param:id"
+        "id": "param:id",
+        "userRoles": "context:roles",
+        "userName": "context:userName"
       }
     }
   }
