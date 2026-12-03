@@ -737,9 +737,10 @@
                     else text = String(v);
                 }
                 cell = tpl('dg-cell', { text: text });
-                // SCRUM-835: a column with href shows its value as a link; {value} and {id} are replaced (a KPI count that opens the filtered list)
-                if (c.href && item && text) {
-                    cell = tpl('dg-cell-link', { text: { text: text, attrs: { href: c.href.replace('{value}', encodeURIComponent(String(v))).replace('{id}', encodeURIComponent(String(item[cfg.idField]))) } } });
+                // SCRUM-835: a column with href shows its value as a link; {value}, {id} and (R2 of the Typed Baseline) {raw.field}, another value of the row, are replaced, as in a row action
+                var cellHref = c.href && item && text ? actionUrl({ url: c.href.split('{value}').join(encodeURIComponent(String(v))) }, item) : '';
+                if (cellHref) {
+                    cell = tpl('dg-cell-link', { text: { text: text, attrs: { href: cellHref } } });
                 }
                 if (text && (c.type === 'datetime' || c.type === 'date' || /^\.[a-z0-9]{2,5}$/i.test(text) || (/^[A-Za-z0-9\/][A-Za-z0-9._\/\-() ?=&]+$/.test(text) && /[-_/.]/.test(text)))) {
                     if (!c.pinned) cell.setAttribute('dir', 'ltr');

@@ -15,7 +15,7 @@
             @if (field.Kind == "select")
             {
                 <select class="form-select form-select-sm" id="@InputId(field)" name="@field.Name">
-                    <option value="">@Locale.Text(Options.All)</option>
+                    <option value="">@Locale.Text(field.AllText ?? Options.All)</option>
                     @foreach (var option in field.Options)
                     {
                         <option value="@option.Value" selected="@(option.Value == field.Value)">@Locale.Text(option.Label)</option>

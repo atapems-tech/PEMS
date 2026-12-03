@@ -22,6 +22,8 @@ public sealed record PageFilterField
     public string Kind { get; init; } = "select";
     public string? Value { get; init; }
     public IReadOnlyList<PageFilterOption> Options { get; init; } = [];
+    /// <summary>The empty choice of this select (the baseline "All projects"); null uses the bar's <see cref="PageFiltersOptions.All"/>.</summary>
+    public TranslatableText? AllText { get; init; }
 }
 
 /// <summary>Inputs of <see cref="PemsPageFilters"/>. <see cref="ResetUrl"/> is the page without a query.</summary>
