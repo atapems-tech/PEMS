@@ -13,12 +13,12 @@
   },
   "payload": {
     "kind": "provider",
-    "provider": "operation-options",
+    "provider": "entity-options",
     "parameters": {
-      "model": "CrewAdmin",
-      "action": "RoleChoices",
-      "value": "value",
-      "label": "label"
+      "entity": "MaintenanceRole",
+      "value": "MaintenanceRoleId",
+      "label": "Name",
+      "active": "IsActive"
     }
   }
 }
