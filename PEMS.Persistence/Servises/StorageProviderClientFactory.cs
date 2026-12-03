@@ -13,6 +13,8 @@ namespace PEMS.Persistence.Services;
 /// </summary>
 public class StorageProviderClientFactory : IStorageProviderClientFactory
 {
+    private static string T(string fa, string en) => System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "fa" ? fa : en;
+
     private readonly ICredentialProtector _credentialProtector;
 
     public StorageProviderClientFactory(ICredentialProtector credentialProtector)
@@ -42,7 +44,7 @@ public class StorageProviderClientFactory : IStorageProviderClientFactory
                     password, provider.RootPath),
 
             _ => throw new StorageException(StorageErrorCodes.StorageConfigurationInvalid,
-                $"نوع Provider «{provider.ProviderType}» پشتیبانی نمی‌شود.")
+                T($"نوع Provider «{provider.ProviderType}» پشتیبانی نمی‌شود.", $"The provider type «{provider.ProviderType}» is not supported."))
         };
     }
 }

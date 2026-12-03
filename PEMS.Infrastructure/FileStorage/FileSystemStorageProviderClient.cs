@@ -15,6 +15,8 @@ namespace PEMS.Infrastructure.FileStorage;
 /// </summary>
 public class FileSystemStorageProviderClient : IStorageProviderClient
 {
+    private static string T(string fa, string en) => System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "fa" ? fa : en;
+
     private readonly string _rootPath;
 
     public FileSystemStorageProviderClient(string rootPath)
@@ -34,11 +36,11 @@ public class FileSystemStorageProviderClient : IStorageProviderClient
         }
         catch (UnauthorizedAccessException ex)
         {
-            throw new StorageException(StorageErrorCodes.StoragePermissionDenied, "دسترسی نوشتن به مسیر ذخیره‌سازی وجود ندارد.", ex);
+            throw new StorageException(StorageErrorCodes.StoragePermissionDenied, T("دسترسی نوشتن به مسیر ذخیره‌سازی وجود ندارد.", "No write access to the storage path."), ex);
         }
         catch (IOException ex)
         {
-            throw new StorageException(StorageErrorCodes.StorageWriteFailed, "نوشتن فایل روی ذخیره‌سازی ناموفق بود.", ex);
+            throw new StorageException(StorageErrorCodes.StorageWriteFailed, T("نوشتن فایل روی ذخیره‌سازی ناموفق بود.", "Writing the file to storage failed."), ex);
         }
     }
 
@@ -46,7 +48,7 @@ public class FileSystemStorageProviderClient : IStorageProviderClient
     {
         var physicalPath = ResolvePhysicalPath(relativePath);
         if (!File.Exists(physicalPath))
-            throw new StorageException(StorageErrorCodes.StorageReadFailed, "فایل درخواستی روی ذخیره‌سازی یافت نشد.");
+            throw new StorageException(StorageErrorCodes.StorageReadFailed, T("فایل درخواستی روی ذخیره‌سازی یافت نشد.", "The requested file was not found in storage."));
 
         try
         {
@@ -55,11 +57,11 @@ public class FileSystemStorageProviderClient : IStorageProviderClient
         }
         catch (UnauthorizedAccessException ex)
         {
-            throw new StorageException(StorageErrorCodes.StoragePermissionDenied, "دسترسی خواندن از مسیر ذخیره‌سازی وجود ندارد.", ex);
+            throw new StorageException(StorageErrorCodes.StoragePermissionDenied, T("دسترسی خواندن از مسیر ذخیره‌سازی وجود ندارد.", "No read access to the storage path."), ex);
         }
         catch (IOException ex)
         {
-            throw new StorageException(StorageErrorCodes.StorageReadFailed, "خواندن فایل از ذخیره‌سازی ناموفق بود.", ex);
+            throw new StorageException(StorageErrorCodes.StorageReadFailed, T("خواندن فایل از ذخیره‌سازی ناموفق بود.", "Reading the file from storage failed."), ex);
         }
     }
 
@@ -76,11 +78,11 @@ public class FileSystemStorageProviderClient : IStorageProviderClient
         }
         catch (UnauthorizedAccessException ex)
         {
-            throw new StorageException(StorageErrorCodes.StoragePermissionDenied, "دسترسی حذف از مسیر ذخیره‌سازی وجود ندارد.", ex);
+            throw new StorageException(StorageErrorCodes.StoragePermissionDenied, T("دسترسی حذف از مسیر ذخیره‌سازی وجود ندارد.", "No delete access to the storage path."), ex);
         }
         catch (IOException ex)
         {
-            throw new StorageException(StorageErrorCodes.StorageDeleteFailed, "حذف فایل از ذخیره‌سازی ناموفق بود.", ex);
+            throw new StorageException(StorageErrorCodes.StorageDeleteFailed, T("حذف فایل از ذخیره‌سازی ناموفق بود.", "Deleting the file from storage failed."), ex);
         }
     }
 
@@ -101,7 +103,7 @@ public class FileSystemStorageProviderClient : IStorageProviderClient
         {
             result.Steps.Add(new StorageHealthStepResultDto { Step = "Connection", Pass = false, Detail = ex.Message });
             result.OverallStatus = Domain.Entities.StorageHealthStatuses.Offline;
-            result.Message = "مسیر ریشه در دسترس نیست.";
+            result.Message = T("مسیر ریشه در دسترس نیست.", "The root path is not reachable.");
             return result;
         }
 
@@ -115,7 +117,7 @@ public class FileSystemStorageProviderClient : IStorageProviderClient
         {
             result.Steps.Add(new StorageHealthStepResultDto { Step = "Write", Pass = false, Detail = ex.Message });
             result.OverallStatus = Domain.Entities.StorageHealthStatuses.PermissionDenied;
-            result.Message = "نوشتن آزمایشی ناموفق بود.";
+            result.Message = T("نوشتن آزمایشی ناموفق بود.", "The test write failed.");
             return result;
         }
 
@@ -154,7 +156,7 @@ public class FileSystemStorageProviderClient : IStorageProviderClient
         var rootFull = Path.GetFullPath(_rootPath);
 
         if (!combined.StartsWith(rootFull, StringComparison.OrdinalIgnoreCase))
-            throw new StorageException(StorageErrorCodes.StoragePathInvalid, "مسیر فایل درخواستی خارج از محدوده‌ی مجاز ذخیره‌سازی است.");
+            throw new StorageException(StorageErrorCodes.StoragePathInvalid, T("مسیر فایل درخواستی خارج از محدوده‌ی مجاز ذخیره‌سازی است.", "The requested file path is outside the allowed storage area."));
 
         return combined;
     }

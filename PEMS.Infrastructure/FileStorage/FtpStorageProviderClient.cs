@@ -15,6 +15,8 @@ namespace PEMS.Infrastructure.FileStorage;
 /// </summary>
 public class FtpStorageProviderClient : IStorageProviderClient
 {
+    private static string T(string fa, string en) => System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "fa" ? fa : en;
+
     private readonly string _host;
     private readonly int _port;
     private readonly string _username;
@@ -49,7 +51,7 @@ public class FtpStorageProviderClient : IStorageProviderClient
         // طبق بند ۱۰/۳۰: همان قاعده‌ی Path Traversal - هرگز به مسیر بیرون از RootPath اجازه نمی‌دهیم
         var normalized = relativePath.Replace('\\', '/').TrimStart('/');
         if (normalized.Contains(".."))
-            throw new StorageException(StorageErrorCodes.StoragePathInvalid, "مسیر فایل درخواستی نامعتبر است.");
+            throw new StorageException(StorageErrorCodes.StoragePathInvalid, T("مسیر فایل درخواستی نامعتبر است.", "The requested file path is invalid."));
 
         return $"{_rootPath.TrimEnd('/')}/{normalized}";
     }
@@ -63,16 +65,16 @@ public class FtpStorageProviderClient : IStorageProviderClient
             var remotePath = ResolveRemotePath(relativePath);
             var status = await client.UploadStream(content, remotePath, FtpRemoteExists.Overwrite, createRemoteDir: true, token: cancellationToken);
             if (status != FtpStatus.Success)
-                throw new StorageException(StorageErrorCodes.StorageWriteFailed, "آپلود فایل روی FTP ناموفق بود.");
+                throw new StorageException(StorageErrorCodes.StorageWriteFailed, T("آپلود فایل روی FTP ناموفق بود.", "Uploading the file to FTP failed."));
         }
         catch (FtpAuthenticationException ex)
         {
-            throw new StorageException(StorageErrorCodes.StorageAuthenticationFailed, "احراز هویت FTP ناموفق بود.", ex);
+            throw new StorageException(StorageErrorCodes.StorageAuthenticationFailed, T("احراز هویت FTP ناموفق بود.", "FTP authentication failed."), ex);
         }
         catch (StorageException) { throw; }
         catch (Exception ex)
         {
-            throw new StorageException(StorageErrorCodes.StorageUnavailable, "اتصال به سرور FTP ناموفق بود.", ex);
+            throw new StorageException(StorageErrorCodes.StorageUnavailable, T("اتصال به سرور FTP ناموفق بود.", "Connecting to the FTP server failed."), ex);
         }
         finally
         {
@@ -96,20 +98,20 @@ public class FtpStorageProviderClient : IStorageProviderClient
             {
                 var status = await client.DownloadStream(tempStream, remotePath, token: cancellationToken);
                 if (!status)
-                    throw new StorageException(StorageErrorCodes.StorageReadFailed, "دانلود فایل از FTP ناموفق بود.");
+                    throw new StorageException(StorageErrorCodes.StorageReadFailed, T("دانلود فایل از FTP ناموفق بود.", "Downloading the file from FTP failed."));
             }
 
             return new FileStream(tempPath, FileMode.Open, FileAccess.Read, FileShare.Read, 4096, FileOptions.DeleteOnClose);
         }
         catch (FtpAuthenticationException ex)
         {
-            throw new StorageException(StorageErrorCodes.StorageAuthenticationFailed, "احراز هویت FTP ناموفق بود.", ex);
+            throw new StorageException(StorageErrorCodes.StorageAuthenticationFailed, T("احراز هویت FTP ناموفق بود.", "FTP authentication failed."), ex);
         }
         catch (StorageException) { throw; }
         catch (Exception ex)
         {
             if (File.Exists(tempPath)) File.Delete(tempPath);
-            throw new StorageException(StorageErrorCodes.StorageUnavailable, "اتصال به سرور FTP ناموفق بود.", ex);
+            throw new StorageException(StorageErrorCodes.StorageUnavailable, T("اتصال به سرور FTP ناموفق بود.", "Connecting to the FTP server failed."), ex);
         }
         finally
         {
@@ -127,7 +129,7 @@ public class FtpStorageProviderClient : IStorageProviderClient
         }
         catch (Exception ex)
         {
-            throw new StorageException(StorageErrorCodes.StorageUnavailable, "اتصال به سرور FTP ناموفق بود.", ex);
+            throw new StorageException(StorageErrorCodes.StorageUnavailable, T("اتصال به سرور FTP ناموفق بود.", "Connecting to the FTP server failed."), ex);
         }
         finally
         {
@@ -147,7 +149,7 @@ public class FtpStorageProviderClient : IStorageProviderClient
         }
         catch (Exception ex)
         {
-            throw new StorageException(StorageErrorCodes.StorageDeleteFailed, "حذف فایل از FTP ناموفق بود.", ex);
+            throw new StorageException(StorageErrorCodes.StorageDeleteFailed, T("حذف فایل از FTP ناموفق بود.", "Deleting the file from FTP failed."), ex);
         }
         finally
         {
@@ -169,16 +171,16 @@ public class FtpStorageProviderClient : IStorageProviderClient
         catch (FtpAuthenticationException ex)
         {
             result.Steps.Add(new StorageHealthStepResultDto { Step = "Connection", Pass = true });
-            result.Steps.Add(new StorageHealthStepResultDto { Step = "Authentication", Pass = false, Detail = "نام کاربری/رمز عبور نادرست است." });
+            result.Steps.Add(new StorageHealthStepResultDto { Step = "Authentication", Pass = false, Detail = T("نام کاربری/رمز عبور نادرست است.", "The user name or password is wrong.") });
             result.OverallStatus = StorageHealthStatuses.AuthenticationFailed;
-            result.Message = "احراز هویت ناموفق بود.";
+            result.Message = T("احراز هویت ناموفق بود.", "Authentication failed.");
             return result;
         }
         catch (Exception ex)
         {
-            result.Steps.Add(new StorageHealthStepResultDto { Step = "Connection", Pass = false, Detail = "سرور در دسترس نیست یا زمان اتصال به پایان رسید." });
+            result.Steps.Add(new StorageHealthStepResultDto { Step = "Connection", Pass = false, Detail = T("سرور در دسترس نیست یا زمان اتصال به پایان رسید.", "The server is unreachable or the connection timed out.") });
             result.OverallStatus = StorageHealthStatuses.Offline;
-            result.Message = "اتصال به سرور FTP ناموفق بود.";
+            result.Message = T("اتصال به سرور FTP ناموفق بود.", "Connecting to the FTP server failed.");
             return result;
         }
 
@@ -189,7 +191,7 @@ public class FtpStorageProviderClient : IStorageProviderClient
             if (!rootExists)
             {
                 result.OverallStatus = StorageHealthStatuses.PermissionDenied;
-                result.Message = "مسیر ریشه‌ی پیکربندی‌شده روی سرور یافت نشد.";
+                result.Message = T("مسیر ریشه‌ی پیکربندی‌شده روی سرور یافت نشد.", "The configured root path was not found on the server.");
                 await client.Disconnect(cancellationToken);
                 return result;
             }
