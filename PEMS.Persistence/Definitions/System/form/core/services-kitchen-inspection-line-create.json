@@ -1,0 +1,71 @@
+{
+  "kind": "form",
+  "key": "services-kitchen-inspection-line-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "افزودن ردیف: مورد بازرسی",
+    "en": "Add a row: Inspection item"
+  },
+  "description": {
+    "fa": "افزودن ردیف: مورد بازرسی",
+    "en": "Add a row: Inspection item"
+  },
+  "payload": {
+    "id": "services-kitchen-inspection-line-create",
+    "openIn": "dialog",
+    "title": {
+      "fa": "افزودن ردیف: مورد بازرسی",
+      "en": "Add a row: Inspection item"
+    },
+    "submitLabel": {
+      "fa": "افزودن",
+      "en": "Add"
+    },
+    "actionKey": "services-kitchen-inspection-line-create",
+    "columns": 2,
+    "warnOnLeave": true,
+    "fields": [
+      {
+        "name": "inspectionId",
+        "label": {
+          "fa": "بازرسی آشپزخانه و سالن",
+          "en": "Kitchen and dining-hall inspection"
+        },
+        "kind": "number",
+        "required": true,
+        "hidden": true
+      },
+      {
+        "name": "itemId",
+        "label": {
+          "fa": "مورد",
+          "en": "Item"
+        },
+        "kind": "select",
+        "optionsFrom": "services-kitchen-item-options",
+        "required": true
+      },
+      {
+        "name": "resultId",
+        "label": {
+          "fa": "نتیجه",
+          "en": "Result"
+        },
+        "kind": "select",
+        "optionsFrom": "services-conformity-options",
+        "required": true
+      },
+      {
+        "name": "note",
+        "label": {
+          "fa": "توضیح",
+          "en": "Note"
+        },
+        "kind": "text",
+        "maxLength": 400,
+        "span": 2
+      }
+    ]
+  }
+}

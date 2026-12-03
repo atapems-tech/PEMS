@@ -1,0 +1,133 @@
+{
+  "kind": "form",
+  "key": "services-meal-count-line-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "افزودن ردیف: آمار غذای واحد",
+    "en": "Add a row: Meal count of a unit"
+  },
+  "description": {
+    "fa": "افزودن ردیف: آمار غذای واحد",
+    "en": "Add a row: Meal count of a unit"
+  },
+  "payload": {
+    "id": "services-meal-count-line-create",
+    "openIn": "dialog",
+    "title": {
+      "fa": "افزودن ردیف: آمار غذای واحد",
+      "en": "Add a row: Meal count of a unit"
+    },
+    "submitLabel": {
+      "fa": "افزودن",
+      "en": "Add"
+    },
+    "actionKey": "services-meal-count-line-create",
+    "columns": 2,
+    "warnOnLeave": true,
+    "fields": [
+      {
+        "name": "countId",
+        "label": {
+          "fa": "آمار روزانه‌ی غذا",
+          "en": "Daily meal count"
+        },
+        "kind": "number",
+        "required": true,
+        "hidden": true
+      },
+      {
+        "name": "unit",
+        "label": {
+          "fa": "واحد",
+          "en": "Unit"
+        },
+        "kind": "text",
+        "maxLength": 100,
+        "required": true
+      },
+      {
+        "name": "headcount",
+        "label": {
+          "fa": "تعداد نفرات",
+          "en": "Headcount"
+        },
+        "kind": "number",
+        "min": 0
+      },
+      {
+        "name": "siteBreakfast",
+        "label": {
+          "fa": "صبحانه‌ی سایت",
+          "en": "Site breakfast"
+        },
+        "kind": "number",
+        "min": 0
+      },
+      {
+        "name": "siteLunch",
+        "label": {
+          "fa": "ناهار سایت",
+          "en": "Site lunch"
+        },
+        "kind": "number",
+        "min": 0
+      },
+      {
+        "name": "siteDinner",
+        "label": {
+          "fa": "شام سایت",
+          "en": "Site dinner"
+        },
+        "kind": "number",
+        "min": 0
+      },
+      {
+        "name": "siteNight",
+        "label": {
+          "fa": "وعده‌ی شب سایت",
+          "en": "Site night meal"
+        },
+        "kind": "number",
+        "min": 0
+      },
+      {
+        "name": "accBreakfast",
+        "label": {
+          "fa": "صبحانه‌ی اسکان",
+          "en": "Accommodation breakfast"
+        },
+        "kind": "number",
+        "min": 0
+      },
+      {
+        "name": "accLunch",
+        "label": {
+          "fa": "ناهار اسکان",
+          "en": "Accommodation lunch"
+        },
+        "kind": "number",
+        "min": 0
+      },
+      {
+        "name": "accDinner",
+        "label": {
+          "fa": "شام اسکان",
+          "en": "Accommodation dinner"
+        },
+        "kind": "number",
+        "min": 0
+      },
+      {
+        "name": "note",
+        "label": {
+          "fa": "توضیح",
+          "en": "Note"
+        },
+        "kind": "text",
+        "maxLength": 400,
+        "span": 2
+      }
+    ]
+  }
+}

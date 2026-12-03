@@ -1,0 +1,62 @@
+{
+  "kind": "record-type",
+  "key": "services-kitchen-inspection",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "بازرسی آشپزخانه و سالن",
+    "en": "Kitchen and dining-hall inspection"
+  },
+  "description": {
+    "fa": "بازرسی آشپزخانه و سالن",
+    "en": "Kitchen and dining-hall inspection"
+  },
+  "payload": {
+    "titleField": "inspectionDate",
+    "fields": [
+      {
+        "name": "inspectionDate",
+        "title": {
+          "fa": "تاریخ",
+          "en": "Date"
+        },
+        "type": "date",
+        "required": true
+      },
+      {
+        "name": "mealId",
+        "title": {
+          "fa": "وعده",
+          "en": "Meal"
+        },
+        "type": "lookup",
+        "target": "services-meal",
+        "required": true
+      },
+      {
+        "name": "inspector",
+        "title": {
+          "fa": "بازرس",
+          "en": "Inspector"
+        },
+        "type": "user",
+        "default": "$user"
+      },
+      {
+        "name": "note",
+        "title": {
+          "fa": "توضیح",
+          "en": "Note"
+        },
+        "type": "text",
+        "maxLength": 400
+      }
+    ],
+    "permissions": {
+      "read": "Services.View",
+      "create": "Services.Catering",
+      "edit": "Services.Catering",
+      "delete": "Services.Manage"
+    }
+  }
+}

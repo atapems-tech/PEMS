@@ -1,0 +1,64 @@
+{
+  "kind": "record-type",
+  "key": "services-kitchen-inspection-line",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "مورد بازرسی",
+    "en": "Inspection item"
+  },
+  "description": {
+    "fa": "مورد بازرسی",
+    "en": "Inspection item"
+  },
+  "payload": {
+    "titleField": "note",
+    "fields": [
+      {
+        "name": "inspectionId",
+        "title": {
+          "fa": "بازرسی",
+          "en": "Inspection"
+        },
+        "type": "lookup",
+        "target": "services-kitchen-inspection",
+        "required": true
+      },
+      {
+        "name": "itemId",
+        "title": {
+          "fa": "مورد",
+          "en": "Item"
+        },
+        "type": "lookup",
+        "target": "services-kitchen-item",
+        "required": true
+      },
+      {
+        "name": "resultId",
+        "title": {
+          "fa": "نتیجه",
+          "en": "Result"
+        },
+        "type": "lookup",
+        "target": "services-conformity",
+        "required": true
+      },
+      {
+        "name": "note",
+        "title": {
+          "fa": "توضیح",
+          "en": "Note"
+        },
+        "type": "text",
+        "maxLength": 400
+      }
+    ],
+    "permissions": {
+      "read": "Services.View",
+      "create": "Services.Catering",
+      "edit": "Services.Catering",
+      "delete": "Services.Manage"
+    }
+  }
+}

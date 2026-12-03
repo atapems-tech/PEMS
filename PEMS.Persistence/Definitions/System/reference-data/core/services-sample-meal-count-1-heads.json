@@ -1,0 +1,29 @@
+{
+  "kind": "reference-data",
+  "key": "services-sample-meal-count-1-heads",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "آمار غذای نمونه (ساختگی)",
+    "en": "Sample daily meal counts (synthetic)"
+  },
+  "description": {
+    "fa": "آمار غذای نمونه (ساختگی)",
+    "en": "Sample daily meal counts (synthetic)"
+  },
+  "payload": {
+    "list": "services-sample-meal-count-1-heads",
+    "recordType": "services-meal-count",
+    "owner": "application",
+    "sample": true,
+    "rows": [
+      {
+        "key": "DEMO-MC-001",
+        "values": {
+          "countDate": "2030-01-05",
+          "supervisor": "demo.user"
+        }
+      }
+    ]
+  }
+}

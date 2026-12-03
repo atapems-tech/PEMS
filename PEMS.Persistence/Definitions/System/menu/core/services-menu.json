@@ -106,6 +106,53 @@
         },
         "page": "services-travel-cost-claim",
         "rule": "Perm:Services.View"
+      },
+      {
+        "key": "services-catering",
+        "parent": "services",
+        "kind": "subheading",
+        "order": 30,
+        "title": {
+          "fa": "تغذیه",
+          "en": "Catering"
+        },
+        "rule": "Perm:Services.View"
+      },
+      {
+        "key": "services-menu-plan",
+        "parent": "services",
+        "kind": "link",
+        "order": 31,
+        "title": {
+          "fa": "برنامه‌ی غذایی",
+          "en": "Menu plan"
+        },
+        "page": "services-menu-plan",
+        "rule": "Perm:Services.View"
+      },
+      {
+        "key": "services-meal-count",
+        "parent": "services",
+        "kind": "link",
+        "order": 32,
+        "title": {
+          "fa": "آمار روزانه‌ی غذا",
+          "en": "Daily meal count"
+        },
+        "page": "services-meal-count",
+        "rule": "Perm:Services.View"
+      },
+      {
+        "key": "services-kitchen-inspection",
+        "parent": "services",
+        "kind": "link",
+        "order": 33,
+        "title": {
+          "fa": "بازرسی آشپزخانه و سالن",
+          "en": "Kitchen and dining-hall inspection"
+        },
+        "page": "services-kitchen-inspection",
+        "rule": "Perm:Services.View"
       }
     ]
   }

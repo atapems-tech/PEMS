@@ -1,0 +1,35 @@
+{
+  "kind": "action",
+  "key": "services-kitchen-inspection-edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ویرایش: بازرسی آشپزخانه و سالن",
+    "en": "Edit: Kitchen and dining-hall inspection"
+  },
+  "description": {
+    "fa": "ویرایش: بازرسی آشپزخانه و سالن",
+    "en": "Edit: Kitchen and dining-hall inspection"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.update",
+    "parameters": {
+      "recordType": "services-kitchen-inspection",
+      "map": {
+        "inspectionDate": "inspectionDate",
+        "mealId": "mealId",
+        "note": "note"
+      },
+      "required": [
+        "inspectionDate",
+        "mealId"
+      ]
+    },
+    "success": {
+      "fa": "ذخیره شد.",
+      "en": "Saved."
+    },
+    "redirect": "/p/services-kitchen-inspection"
+  }
+}

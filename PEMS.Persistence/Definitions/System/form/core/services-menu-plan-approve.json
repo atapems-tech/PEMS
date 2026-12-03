@@ -1,0 +1,51 @@
+{
+  "kind": "form",
+  "key": "services-menu-plan-approve",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "تأیید ردیف منو",
+    "en": "Approve a menu row"
+  },
+  "description": {
+    "fa": "تأیید ردیف منو",
+    "en": "Approve a menu row"
+  },
+  "payload": {
+    "id": "services-menu-plan-approve",
+    "openIn": "dialog",
+    "title": {
+      "fa": "تأیید ردیف منو",
+      "en": "Approve a menu row"
+    },
+    "submitLabel": {
+      "fa": "ذخیره",
+      "en": "Save"
+    },
+    "actionKey": "services-menu-plan-approve",
+    "columns": 2,
+    "warnOnLeave": true,
+    "fields": [
+      {
+        "name": "approvalId",
+        "label": {
+          "fa": "تأیید",
+          "en": "Approval"
+        },
+        "kind": "select",
+        "optionsFrom": "services-menu-approval-options",
+        "required": true
+      },
+      {
+        "name": "note",
+        "label": {
+          "fa": "توضیح",
+          "en": "Note"
+        },
+        "kind": "text",
+        "maxLength": 400,
+        "span": 2
+      }
+    ]
+  }
+}

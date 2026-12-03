@@ -1,0 +1,283 @@
+{
+  "kind": "page",
+  "key": "services-meal-count-details",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "آمار روزانه‌ی غذا: ردیف‌ها و جمع",
+    "en": "Daily meal count: rows and totals"
+  },
+  "description": {
+    "fa": "آمار روزانه‌ی غذا: ردیف‌ها و جمع",
+    "en": "Daily meal count: rows and totals"
+  },
+  "payload": {
+    "layout": "detail-page",
+    "route": "services-meal-count-details",
+    "permission": "Services.View",
+    "regions": {
+      "content": [
+        {
+          "id": "actions",
+          "component": "content-blocks",
+          "options": {
+            "id": "actions",
+            "blocks": [
+              {
+                "type": "link",
+                "href": "/f/services-meal-count-line-create?countId={{params.id}}",
+                "text": {
+                  "fa": "افزودن ردیف",
+                  "en": "Add a row"
+                }
+              },
+              {
+                "type": "link",
+                "href": "/p/services-meal-count",
+                "text": {
+                  "fa": "بازگشت به فهرست",
+                  "en": "Back to the list"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "totals",
+          "component": "def:related-table",
+          "options": {
+            "id": "totals",
+            "title": {
+              "fa": "جمع",
+              "en": "Totals"
+            },
+            "url": "/d/services-meal-count-totals?f.countId={{params.id|url}}",
+            "idField": "countId",
+            "columns": [
+              {
+                "key": "units",
+                "header": {
+                  "fa": "واحدها",
+                  "en": "Units"
+                },
+                "width": 90,
+                "type": "number"
+              },
+              {
+                "key": "headcount",
+                "header": {
+                  "fa": "نفرات",
+                  "en": "Headcount"
+                },
+                "width": 100,
+                "type": "number"
+              },
+              {
+                "key": "siteBreakfast",
+                "header": {
+                  "fa": "صبحانه‌ی سایت",
+                  "en": "Site breakfast"
+                },
+                "width": 110,
+                "type": "number"
+              },
+              {
+                "key": "siteLunch",
+                "header": {
+                  "fa": "ناهار سایت",
+                  "en": "Site lunch"
+                },
+                "width": 110,
+                "type": "number"
+              },
+              {
+                "key": "siteDinner",
+                "header": {
+                  "fa": "شام سایت",
+                  "en": "Site dinner"
+                },
+                "width": 110,
+                "type": "number"
+              },
+              {
+                "key": "siteNight",
+                "header": {
+                  "fa": "وعده‌ی شب سایت",
+                  "en": "Site night meal"
+                },
+                "width": 110,
+                "type": "number"
+              },
+              {
+                "key": "accBreakfast",
+                "header": {
+                  "fa": "صبحانه‌ی اسکان",
+                  "en": "Accommodation breakfast"
+                },
+                "width": 110,
+                "type": "number"
+              },
+              {
+                "key": "accLunch",
+                "header": {
+                  "fa": "ناهار اسکان",
+                  "en": "Accommodation lunch"
+                },
+                "width": 110,
+                "type": "number"
+              },
+              {
+                "key": "mealsTotal",
+                "header": {
+                  "fa": "جمع وعده‌ها",
+                  "en": "Meals in total"
+                },
+                "width": 130,
+                "type": "number"
+              }
+            ]
+          }
+        },
+        {
+          "id": "rows",
+          "component": "def:related-table",
+          "options": {
+            "id": "rows",
+            "title": {
+              "fa": "ردیف‌ها",
+              "en": "Rows"
+            },
+            "url": "/d/services-meal-count-line-grid?f.countId={{params.id|url}}",
+            "idField": "id",
+            "columns": [
+              {
+                "key": "unit",
+                "header": {
+                  "fa": "واحد",
+                  "en": "Unit"
+                },
+                "width": 150
+              },
+              {
+                "key": "headcount",
+                "header": {
+                  "fa": "نفرات",
+                  "en": "Headcount"
+                },
+                "width": 100,
+                "type": "number"
+              },
+              {
+                "key": "siteBreakfast",
+                "header": {
+                  "fa": "صبحانه‌ی سایت",
+                  "en": "Site breakfast"
+                },
+                "width": 110,
+                "type": "number"
+              },
+              {
+                "key": "siteLunch",
+                "header": {
+                  "fa": "ناهار سایت",
+                  "en": "Site lunch"
+                },
+                "width": 110,
+                "type": "number"
+              },
+              {
+                "key": "siteDinner",
+                "header": {
+                  "fa": "شام سایت",
+                  "en": "Site dinner"
+                },
+                "width": 110,
+                "type": "number"
+              },
+              {
+                "key": "siteNight",
+                "header": {
+                  "fa": "وعده‌ی شب سایت",
+                  "en": "Site night meal"
+                },
+                "width": 110,
+                "type": "number"
+              },
+              {
+                "key": "accBreakfast",
+                "header": {
+                  "fa": "صبحانه‌ی اسکان",
+                  "en": "Accommodation breakfast"
+                },
+                "width": 110,
+                "type": "number"
+              },
+              {
+                "key": "accLunch",
+                "header": {
+                  "fa": "ناهار اسکان",
+                  "en": "Accommodation lunch"
+                },
+                "width": 110,
+                "type": "number"
+              },
+              {
+                "key": "accDinner",
+                "header": {
+                  "fa": "شام اسکان",
+                  "en": "Accommodation dinner"
+                },
+                "width": 110,
+                "type": "number"
+              },
+              {
+                "key": "mealsTotal",
+                "header": {
+                  "fa": "جمع",
+                  "en": "Total"
+                },
+                "width": 100,
+                "type": "number"
+              },
+              {
+                "key": "_actions",
+                "header": {
+                  "fa": "عملیات",
+                  "en": "Actions"
+                },
+                "type": "actions",
+                "width": 180,
+                "sortable": false,
+                "filterable": false,
+                "actions": [
+                  {
+                    "key": "edit",
+                    "label": {
+                      "fa": "ویرایش",
+                      "en": "Edit"
+                    },
+                    "url": "/f/services-meal-count-line-edit/{id}",
+                    "method": "get"
+                  },
+                  {
+                    "key": "delete",
+                    "label": {
+                      "fa": "حذف",
+                      "en": "Delete"
+                    },
+                    "url": "/a/services-meal-count-line-delete",
+                    "method": "post",
+                    "confirm": {
+                      "fa": "این ردیف حذف شود؟",
+                      "en": "Delete this row?"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

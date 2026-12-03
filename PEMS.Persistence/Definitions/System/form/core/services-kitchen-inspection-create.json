@@ -1,0 +1,60 @@
+{
+  "kind": "form",
+  "key": "services-kitchen-inspection-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "بازرسی جدید",
+    "en": "New inspection"
+  },
+  "description": {
+    "fa": "بازرسی جدید",
+    "en": "New inspection"
+  },
+  "payload": {
+    "id": "services-kitchen-inspection-create",
+    "openIn": "dialog",
+    "title": {
+      "fa": "بازرسی جدید",
+      "en": "New inspection"
+    },
+    "submitLabel": {
+      "fa": "ثبت",
+      "en": "Submit"
+    },
+    "actionKey": "services-kitchen-inspection-create",
+    "columns": 2,
+    "warnOnLeave": true,
+    "fields": [
+      {
+        "name": "inspectionDate",
+        "label": {
+          "fa": "تاریخ",
+          "en": "Date"
+        },
+        "kind": "date",
+        "required": true
+      },
+      {
+        "name": "mealId",
+        "label": {
+          "fa": "وعده",
+          "en": "Meal"
+        },
+        "kind": "select",
+        "optionsFrom": "services-meal-options",
+        "required": true
+      },
+      {
+        "name": "note",
+        "label": {
+          "fa": "توضیح",
+          "en": "Note"
+        },
+        "kind": "text",
+        "maxLength": 400,
+        "span": 2
+      }
+    ]
+  }
+}

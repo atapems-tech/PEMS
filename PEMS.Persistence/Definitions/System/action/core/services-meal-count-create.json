@@ -1,0 +1,36 @@
+{
+  "kind": "action",
+  "key": "services-meal-count-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ثبت: آمار روزانه‌ی غذا",
+    "en": "Create: Daily meal count"
+  },
+  "description": {
+    "fa": "ثبت: آمار روزانه‌ی غذا",
+    "en": "Create: Daily meal count"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.create",
+    "parameters": {
+      "recordType": "services-meal-count",
+      "map": {
+        "countDate": "countDate",
+        "note": "note"
+      },
+      "required": [
+        "countDate"
+      ],
+      "defaults": {
+        "supervisor": "$user"
+      }
+    },
+    "success": {
+      "fa": "ثبت شد.",
+      "en": "Saved."
+    },
+    "redirect": "/p/services-meal-count"
+  }
+}

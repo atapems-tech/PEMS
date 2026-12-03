@@ -1,0 +1,154 @@
+{
+  "kind": "page",
+  "key": "services-kitchen-inspection-details",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "بازرسی آشپزخانه و سالن: ردیف‌ها و جمع",
+    "en": "Kitchen and dining-hall inspection: rows and totals"
+  },
+  "description": {
+    "fa": "بازرسی آشپزخانه و سالن: ردیف‌ها و جمع",
+    "en": "Kitchen and dining-hall inspection: rows and totals"
+  },
+  "payload": {
+    "layout": "detail-page",
+    "route": "services-kitchen-inspection-details",
+    "permission": "Services.View",
+    "regions": {
+      "content": [
+        {
+          "id": "actions",
+          "component": "content-blocks",
+          "options": {
+            "id": "actions",
+            "blocks": [
+              {
+                "type": "link",
+                "href": "/f/services-kitchen-inspection-line-create?inspectionId={{params.id}}",
+                "text": {
+                  "fa": "افزودن ردیف",
+                  "en": "Add a row"
+                }
+              },
+              {
+                "type": "link",
+                "href": "/p/services-kitchen-inspection",
+                "text": {
+                  "fa": "بازگشت به فهرست",
+                  "en": "Back to the list"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "totals",
+          "component": "def:related-table",
+          "options": {
+            "id": "totals",
+            "title": {
+              "fa": "جمع",
+              "en": "Totals"
+            },
+            "url": "/d/services-kitchen-inspection-results?f.inspectionId={{params.id|url}}",
+            "idField": "resultId",
+            "columns": [
+              {
+                "key": "resultId",
+                "header": {
+                  "fa": "نتیجه",
+                  "en": "Result"
+                },
+                "width": 160
+              },
+              {
+                "key": "items",
+                "header": {
+                  "fa": "تعداد",
+                  "en": "Items"
+                },
+                "width": 100,
+                "type": "number"
+              }
+            ]
+          }
+        },
+        {
+          "id": "rows",
+          "component": "def:related-table",
+          "options": {
+            "id": "rows",
+            "title": {
+              "fa": "ردیف‌ها",
+              "en": "Rows"
+            },
+            "url": "/d/services-kitchen-inspection-line-grid?f.inspectionId={{params.id|url}}",
+            "idField": "id",
+            "columns": [
+              {
+                "key": "itemName",
+                "header": {
+                  "fa": "مورد",
+                  "en": "Item"
+                },
+                "width": 260
+              },
+              {
+                "key": "resultName",
+                "header": {
+                  "fa": "نتیجه",
+                  "en": "Result"
+                },
+                "width": 130
+              },
+              {
+                "key": "note",
+                "header": {
+                  "fa": "توضیح",
+                  "en": "Note"
+                },
+                "width": 260
+              },
+              {
+                "key": "_actions",
+                "header": {
+                  "fa": "عملیات",
+                  "en": "Actions"
+                },
+                "type": "actions",
+                "width": 180,
+                "sortable": false,
+                "filterable": false,
+                "actions": [
+                  {
+                    "key": "edit",
+                    "label": {
+                      "fa": "ویرایش",
+                      "en": "Edit"
+                    },
+                    "url": "/f/services-kitchen-inspection-line-edit/{id}",
+                    "method": "get"
+                  },
+                  {
+                    "key": "delete",
+                    "label": {
+                      "fa": "حذف",
+                      "en": "Delete"
+                    },
+                    "url": "/a/services-kitchen-inspection-line-delete",
+                    "method": "post",
+                    "confirm": {
+                      "fa": "این ردیف حذف شود؟",
+                      "en": "Delete this row?"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

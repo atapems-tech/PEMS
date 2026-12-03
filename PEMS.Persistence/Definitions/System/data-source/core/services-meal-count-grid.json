@@ -1,0 +1,32 @@
+{
+  "kind": "data-source",
+  "key": "services-meal-count-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "فهرست آمار روزانه‌ی غذا",
+    "en": "Daily meal count list"
+  },
+  "description": {
+    "fa": "فهرست آمار روزانه‌ی غذا",
+    "en": "Daily meal count list"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "services-meal-count",
+      "fields": [
+        "countDate",
+        "supervisor",
+        "note"
+      ],
+      "search": [
+        "note"
+      ],
+      "sort": [
+        "-countDate"
+      ]
+    }
+  }
+}

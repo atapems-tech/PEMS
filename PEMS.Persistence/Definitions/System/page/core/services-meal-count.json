@@ -1,0 +1,88 @@
+{
+  "kind": "page",
+  "key": "services-meal-count",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "آمار روزانه‌ی غذا",
+    "en": "Daily meal count"
+  },
+  "description": {
+    "fa": "آمار روزانه‌ی غذا",
+    "en": "Daily meal count"
+  },
+  "payload": {
+    "layout": "list-page",
+    "route": "services-meal-count",
+    "template": "entity-list",
+    "args": {
+      "id": "services-meal-count",
+      "url": "/d/services-meal-count-grid",
+      "idField": "id",
+      "viewsKey": "services-meal-count",
+      "columns": [
+        {
+          "key": "countDate",
+          "header": {
+            "fa": "تاریخ",
+            "en": "Date"
+          },
+          "width": 130,
+          "type": "date"
+        },
+        {
+          "key": "supervisor",
+          "header": {
+            "fa": "ناظر",
+            "en": "Supervisor"
+          },
+          "width": 160
+        },
+        {
+          "key": "note",
+          "header": {
+            "fa": "توضیح",
+            "en": "Note"
+          },
+          "width": 260
+        },
+        {
+          "key": "_actions",
+          "header": {
+            "fa": "عملیات",
+            "en": "Actions"
+          },
+          "type": "actions",
+          "width": 220,
+          "sortable": false,
+          "filterable": false,
+          "actions": [
+            {
+              "key": "details",
+              "label": {
+                "fa": "ردیف‌ها و جمع",
+                "en": "Rows and totals"
+              },
+              "url": "/p/services-meal-count-details?id={id}",
+              "method": "get"
+            },
+            {
+              "key": "edit",
+              "label": {
+                "fa": "ویرایش",
+                "en": "Edit"
+              },
+              "url": "/f/services-meal-count-edit/{id}",
+              "method": "get"
+            }
+          ]
+        }
+      ],
+      "newUrl": "/f/services-meal-count-create",
+      "newLabel": {
+        "fa": "آمار روزانه‌ی جدید",
+        "en": "New daily meal count"
+      }
+    }
+  }
+}

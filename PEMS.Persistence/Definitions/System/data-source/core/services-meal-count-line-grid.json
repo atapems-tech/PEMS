@@ -1,0 +1,38 @@
+{
+  "kind": "data-source",
+  "key": "services-meal-count-line-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ردیف‌های آمار غذای واحد",
+    "en": "Meal count of a unit rows"
+  },
+  "description": {
+    "fa": "ردیف‌های آمار غذای واحد",
+    "en": "Meal count of a unit rows"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "services-meal-count-line",
+      "fields": [
+        "countId",
+        "unit",
+        "headcount",
+        "siteBreakfast",
+        "siteLunch",
+        "siteDinner",
+        "siteNight",
+        "accBreakfast",
+        "accLunch",
+        "accDinner",
+        "mealsTotal",
+        "note"
+      ],
+      "sort": [
+        "unit"
+      ]
+    }
+  }
+}
