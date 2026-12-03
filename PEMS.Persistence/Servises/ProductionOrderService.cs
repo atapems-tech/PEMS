@@ -92,6 +92,7 @@ public class ProductionOrderService : IProductionOrderService
             .Include(x => x.Uom)
             .Include(x => x.ProductionWorkCenter)
             .Include(x => x.Equipment)
+            .Include(x => x.ProductionProduct)
             .Include(x => x.ResponsibleEmployee)
             .Include(x => x.ProductionRuns)
             .ThenInclude(r => r.Outputs)
@@ -106,6 +107,8 @@ public class ProductionOrderService : IProductionOrderService
             ProductionOrderId = order.ProductionOrderId,
             OrderNumber = order.OrderNumber,
             MaterialItemId = order.MaterialItemId,
+            ProductionProductId = order.ProductionProductId,
+            CatalogProduct = order.ProductionProduct is { } product ? product.Code + " - " + product.Name : null,
             MaterialCode = order.MaterialItem?.MaterialCode ?? "",
             MaterialDescription = order.MaterialItem?.Description ?? "",
             PlannedQuantity = order.PlannedQuantity,
@@ -244,7 +247,7 @@ public class ProductionOrderService : IProductionOrderService
     public async Task<(bool Success, string? Error, int? ProductionOrderId)> CreateAsync(
         int materialItemId, decimal plannedQuantity, int? uomId, int productionWorkCenterId,
         DateTime? plannedStartDate, DateTime? plannedFinishDate, int? equipmentId,
-        int? responsibleEmployeeId, string? notes, int? createdByEmployeeId)
+        int? responsibleEmployeeId, string? notes, int? createdByEmployeeId, int? productionProductId = null)
     {
         if (plannedQuantity <= 0) return (false, "مقدار برنامه‌ریزی‌شده باید بزرگ‌تر از صفر باشد.", null);
 
@@ -257,12 +260,17 @@ public class ProductionOrderService : IProductionOrderService
         if (plannedStartDate.HasValue && plannedFinishDate.HasValue && plannedFinishDate.Value < plannedStartDate.Value)
             return (false, "تاریخ پایان برنامه‌ریزی‌شده نمی‌تواند قبل از تاریخ شروع باشد.", null);
 
+        if (productionProductId is int productId &&
+            !await _context.ProductionProducts.AnyAsync(x => x.ProductionProductId == productId && x.IsActive))
+            return (false, "محصول تولیدی انتخاب‌شده فعال یا معتبر نیست.", null);
+
         var orderNumber = await _numberingService.GetNextNumberAsync("ProductionOrder");
 
         var order = new ProductionOrder
         {
             OrderNumber = orderNumber,
             MaterialItemId = materialItemId,
+            ProductionProductId = productionProductId,
             PlannedQuantity = plannedQuantity,
             UomId = uomId,
             ProductionWorkCenterId = productionWorkCenterId,

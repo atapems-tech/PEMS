@@ -4,15 +4,15 @@
   "appKey": "core",
   "version": 1,
   "title": {
-    "en": "Procurement Packages",
-    "fa": "بسته‌های تدارکات"
+    "en": "Procurement packages",
+    "fa": "بسته‌های خرید"
   },
   "description": {
     "en": "MR, MRQ, vendor inquiries, clarifications and approvals in one package (page definition)",
     "fa": "MR، MRQ، استعلام فروشنده، شفاف‌سازی و تأییدها در یک بسته (تعریف صفحه)"
   },
   "payload": {
-    "layout": "detail-page",
+    "layout": "list-page",
     "route": "procurement-packages",
     "regions": {
       "content": [
@@ -22,14 +22,6 @@
           "options": {
             "id": "go",
             "blocks": [
-              {
-                "type": "link",
-                "href": "/f/procurement-package-create",
-                "text": {
-                  "en": "New procurement package",
-                  "fa": "بسته‌ی تدارکات جدید"
-                }
-              },
               {
                 "type": "link",
                 "href": "/p/material-requisitions",
@@ -51,7 +43,7 @@
         },
         {
           "id": "packages",
-          "component": "data-grid",
+          "component": "def:entity-list",
           "options": {
             "id": "packages",
             "url": "/d/procurement-packages-grid",
@@ -103,7 +95,8 @@
                   "en": "Status",
                   "fa": "وضعیت"
                 },
-                "width": 110
+                "width": 110,
+                "type": "badge"
               },
               {
                 "key": "mrs",
@@ -126,8 +119,8 @@
               {
                 "key": "openCommunications",
                 "header": {
-                  "en": "Open clarifications",
-                  "fa": "شفاف‌سازی باز"
+                  "en": "Open communications",
+                  "fa": "مکاتبات باز"
                 },
                 "width": 140,
                 "type": "number"
@@ -165,7 +158,13 @@
               }
             ],
             "pageSize": 25,
-            "height": 560
+            "height": 560,
+            "viewsKey": "procurement-packages",
+            "newUrl": "/f/procurement-package-create",
+            "newLabel": {
+              "en": "New procurement package",
+              "fa": "بسته‌ی تدارکات جدید"
+            }
           }
         }
       ]

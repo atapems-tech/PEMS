@@ -20,7 +20,7 @@ public interface IProductionOrderService
     Task<(bool Success, string? Error, int? ProductionOrderId)> CreateAsync(
         int materialItemId, decimal plannedQuantity, int? uomId, int productionWorkCenterId,
         DateTime? plannedStartDate, DateTime? plannedFinishDate, int? equipmentId,
-        int? responsibleEmployeeId, string? notes, int? createdByEmployeeId);
+        int? responsibleEmployeeId, string? notes, int? createdByEmployeeId, int? productionProductId = null);
 
     [PEMS.Application.Common.PemsOperation("ProductionOrder", "Plan", "Production.Edit")]
     Task<(bool Success, string? Error)> PlanAsync(int productionOrderId, int? actorEmployeeId);

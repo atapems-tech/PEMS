@@ -12,30 +12,13 @@
     "fa": "قراردادها با وضعیت و مبلغ (تعریف صفحه)"
   },
   "payload": {
-    "layout": "detail-page",
+    "layout": "list-page",
     "route": "contracts",
     "regions": {
       "content": [
         {
-          "id": "new",
-          "component": "content-blocks",
-          "options": {
-            "id": "new",
-            "blocks": [
-              {
-                "type": "link",
-                "href": "/f/contract-create",
-                "text": {
-                  "en": "New contract",
-                  "fa": "قرارداد جدید"
-                }
-              }
-            ]
-          }
-        },
-        {
           "id": "contracts",
-          "component": "data-grid",
+          "component": "def:entity-list",
           "options": {
             "id": "contracts",
             "url": "/d/contract-list",
@@ -44,8 +27,8 @@
               {
                 "key": "contractNo",
                 "header": {
-                  "en": "Contract",
-                  "fa": "قرارداد"
+                  "en": "Contract no",
+                  "fa": "شماره قرارداد"
                 },
                 "width": 140
               },
@@ -106,7 +89,8 @@
                   "en": "Status",
                   "fa": "وضعیت"
                 },
-                "width": 120
+                "width": 120,
+                "type": "badge"
               },
               {
                 "key": "purchaseOrdersCount",
@@ -150,7 +134,13 @@
               }
             ],
             "pageSize": 25,
-            "height": 520
+            "height": 520,
+            "viewsKey": "contracts",
+            "newUrl": "/f/contract-create",
+            "newLabel": {
+              "en": "New contract",
+              "fa": "قرارداد جدید"
+            }
           }
         }
       ]

@@ -44,6 +44,13 @@
                 }
               },
               {
+                "key": "catalogProduct",
+                "label": {
+                  "en": "Product (Operations catalog)",
+                  "fa": "محصول تولیدی (بهره‌برداری)"
+                }
+              },
+              {
                 "key": "plannedQuantity",
                 "label": {
                   "en": "Planned quantity",

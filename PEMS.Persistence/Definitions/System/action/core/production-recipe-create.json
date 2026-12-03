@@ -20,6 +20,7 @@
       "args": {
         "code": "field:code",
         "name": "field:name",
+        "productionProductId": "field:productionProductId",
         "productCode": "field:productCode",
         "productName": "field:productName",
         "versionNumber": "field:versionNumber",

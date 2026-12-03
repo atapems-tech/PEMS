@@ -39,7 +39,8 @@
               "fa": "گروه‌های تعمیراتی"
             },
             "icon": "bi-diagram-3",
-            "default": true
+            "default": true,
+            "showCount": true
           }
         },
         {
@@ -183,7 +184,8 @@
               "en": "Skills",
               "fa": "مهارت‌ها"
             },
-            "icon": "bi-mortarboard"
+            "icon": "bi-mortarboard",
+            "showCount": true
           }
         },
         {
@@ -309,7 +311,8 @@
               "en": "Qualifications",
               "fa": "صلاحیت‌ها"
             },
-            "icon": "bi-patch-check"
+            "icon": "bi-patch-check",
+            "showCount": true
           }
         },
         {
@@ -435,7 +438,8 @@
               "en": "Certifications",
               "fa": "گواهینامه‌ها"
             },
-            "icon": "bi-award"
+            "icon": "bi-award",
+            "showCount": true
           }
         },
         {
@@ -561,7 +565,8 @@
               "en": "Maintenance Types",
               "fa": "انواع نگهداری"
             },
-            "icon": "bi-tags"
+            "icon": "bi-tags",
+            "showCount": true
           }
         },
         {
@@ -687,7 +692,8 @@
               "en": "Strategy Types",
               "fa": "انواع استراتژی"
             },
-            "icon": "bi-diagram-2"
+            "icon": "bi-diagram-2",
+            "showCount": true
           }
         },
         {
@@ -813,7 +819,8 @@
               "en": "Equipment Classes",
               "fa": "کلاس‌های تجهیز"
             },
-            "icon": "bi-gear"
+            "icon": "bi-gear",
+            "showCount": true
           }
         },
         {
@@ -939,7 +946,8 @@
               "en": "Standard References",
               "fa": "مراجع استاندارد"
             },
-            "icon": "bi-journal-check"
+            "icon": "bi-journal-check",
+            "showCount": true
           }
         },
         {
@@ -1065,7 +1073,8 @@
               "en": "Activities",
               "fa": "فعالیت‌ها"
             },
-            "icon": "bi-list-task"
+            "icon": "bi-list-task",
+            "showCount": true
           }
         },
         {
@@ -1191,7 +1200,8 @@
               "en": "Failure Modes",
               "fa": "حالت‌های خرابی"
             },
-            "icon": "bi-exclamation-triangle"
+            "icon": "bi-exclamation-triangle",
+            "showCount": true
           }
         },
         {
@@ -1292,7 +1302,8 @@
               "en": "PM Templates",
               "fa": "قالب‌های PM"
             },
-            "icon": "bi-calendar-check"
+            "icon": "bi-calendar-check",
+            "showCount": true
           }
         },
         {
@@ -1393,7 +1404,8 @@
               "en": "Evaluation Profiles",
               "fa": "پروفایل‌های ارزیابی"
             },
-            "icon": "bi-sliders"
+            "icon": "bi-sliders",
+            "showCount": true
           }
         },
         {
@@ -1629,7 +1641,8 @@
               "en": "Priority Mapping",
               "fa": "نگاشت اولویت"
             },
-            "icon": "bi-flag"
+            "icon": "bi-flag",
+            "showCount": true
           }
         },
         {

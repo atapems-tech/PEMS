@@ -9,6 +9,15 @@ and theme and were reconstructed from the git history (initial import 2026-09-05
 
 - The strategy, tag assignment and organization imports validate first and open the import preview page (rows read, accepted, rejected, the row messages); the valid rows are committed from the kept file by a token, as in the baseline. Other imports can join by registering one more preview kind.
 
+## 2026-12-03 - SCRUM-937, SCRUM-938: Typed Baseline, components back to their baseline look
+
+### Changed
+
+- The data grid, region tabs, content blocks, page filters, record view, file preview, single-row grids and the stepper render as at the baseline (1cb3670a) when no type is set.
+- The SCRUM-846 restyle is the general type `minimal` (grid, tab group via `tab.type`, content blocks, page filters, record view, file preview, single-row KPI grid); `strip` on navigation content blocks, `toolbar` on single-row action grids and `icons` on the stepper keep the other looks.
+- New inputs replace id rules and placement rules: grid `fit`, `facets`, `dockLinks`; stepper `orientation` (`vertical`); live tab counters are opt-in with `tab.showCount: true`.
+- The screens that used these looks (equipments, eng-docs, engineering document, VDR and task details, equipment passport, maintenance master data) declare them in their definitions.
+
 ## 2026-11-29 - SCRUM-845: definition-driven form regions and section surfaces
 
 ### Changed
