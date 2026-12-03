@@ -1,6 +1,75 @@
-# 10. Module development pattern - a module is data
+# 10. Robust DEC - the development pattern of PEMS (a module is data)
 
-Status: v1.0 - 2026-12-03 (owner decision, [ADR-0017](../../plan/adr/0017-module-as-data.md), SCRUM-997). Read it **before any work on a new module or a new process**, and before any change to an engine or the component library.
+Status: v2.0 - 2026-12-03 (owner decisions 2026-11-19, 2026-11-28/29, 2026-12-02 and 2026-12-03; [ADR-0017](../../plan/adr/0017-module-as-data.md), SCRUM-997, SCRUM-1038). **Section 0 is the one pattern every change follows**, a screen, a bug fix, a module, an engine or a component change; sections 1 to 8 apply it to a module. Read it before any task that changes product behaviour.
+
+## 0. Robust DEC: the one pattern (owner 2026-12-03, SCRUM-1038)
+
+**Robust DEC** = **D**ata -> **E**ngines -> **C**omponents, made **robust** by the robust-flexibility ladder **Use -> Extend -> Create**. It is the one name for what the guidelines wrote under four names; those names stay as the names of its parts (0.4).
+
+### 0.1 The flow
+
+```
+Database (definitions + records)  ->  Engines (page, form, data, action, workflow, file/PDF, access)  ->  Registered components (PEMS.UI)  ->  the screen
+```
+
+### 0.2 The seven rules
+
+1. **The database holds everything**: page, form, dashboard, workflow, menu, route, data-source, action, permission and reference-data definitions, record types and their fields, access rules, and the records. JSON files are only the **install package**: `SystemDefinitionSeeder` writes `PEMS.Persistence/Definitions/System/{kind}/{appKey}/{key}.json` into the definition tables at every start, the migrator package does the same for a customer (section 5).
+2. **The engines read only the database and know no module.** No module key, screen key, route or entity name in engine code; a module differs from another only by its definitions.
+3. **The engines build the page, form, dashboard or flow by choosing a registered component** from the library and passing it the inputs the definition gives.
+4. **Nothing is hard-coded.** A list, menu item, label, threshold, role, status, workflow stage or layout that a user or a customer could want different is data. A change is a change of data, not of code.
+5. **The ladder, in this order, for every need** (robust flexibility):
+   - a. **Use** an existing engine capability or registered component as it is (inventory first: absence is proved, not assumed);
+   - b. **Extend** the closest one with a named, optional, backwards-compatible input: a `variant` or `size` for a look (Typed Baseline, chapter 2 section 1), a controlling input named for what it controls (`columns`, `orientation`, `facets`, ...) for layout or behaviour; the default stays what every existing caller gets; then select it in the definition;
+   - c. **Create** a new registered generic engine capability or component only as the last option, after recording in Jira which candidates were considered and why extending them would distort them.
+6. **Code grows only in the engines and the component library**, generically, with tests, registry row and documentation (`engine-change: SCRUM-n` in the PR). A module, a screen or a customer never gets its own code.
+7. **Every text is in fa and en**: definition texts `{ "fa", "en" }`, record texts `x`/`xFa`, engine messages `TranslatableText` (section 7a). A text with one language stops the start and fails the module guard.
+
+### 0.3 Where a need goes
+
+| The need | The layer | How |
+|---|---|---|
+| A new screen, form, dashboard, list, report or menu entry | data | `page`, `form`, `layout`, `menu`, `route` definitions over existing components |
+| A new read or write | data | `data-source` (`record`, `record-options`, `record-aggregate`, `entity`, ...) and `action` (`record.*`, `action.steps`, `workflow.*`, `file.*`) definitions |
+| A table of records, a value list, demo rows | data | `record-type`, `reference-data` (section 2) |
+| A process, an approval, a state | data | `workflow` definition and `workflow.start` / `workflow.execute` steps |
+| Who sees or does what | data | `permission-set`, `DefinitionGrants`, record-type `rowAccess`, menu `rule` |
+| A rule over values, thresholds, counts | data | record-type `rules`; thresholds in a settings record type the customer edits |
+| A screen that must look different | component, Extend | `variant` / `size` on the instance (Typed Baseline); a new general-named variant if none fits |
+| A component lacks a layout or behaviour | component, Extend or Create | a named input with a baseline default; a new registered component last |
+| An engine cannot express the need | engine, Extend or Create | a generic input, kind, provider or handler, asked as a generic Jira issue (section 4) |
+| A text | data | in the definition, fa and en |
+| An installation setting (connection, limits, keys) | setting | `env/*.env`, secrets in `*.secrets.env`; never a product rule |
+
+### 0.4 The parts and where they are written
+
+| Part (earlier name) | Written in | What it covers |
+|---|---|---|
+| Data: the **definition-only model** (2026-11-19) | chapter 4 section 7 | hosts, kinds, ownership of fields, publish, packages, the definition catalogue |
+| The ladder: **robust flexibility** (2026-11-28/29) | this section 0.2 rule 5; for UI chapter 2 section 1; for a bug chapter 0 section 3a step 2a | use, extend, create; no fallback |
+| The Extend step for a look: **Typed Baseline** (2026-12-02/03) | chapter 2 section 1 | `variant` and `size` on every component, the default is the baseline |
+| Data for a module: **a module is data** (ADR-0017) | sections 1 to 8 below, the how-to | record types, lists, workflows, permissions, help, switch |
+| Restoring the baseline: **rebaselining** | chapter 7 section 6a, skill `pems-rebaselining` | Robust DEC applied to bring back every baseline capability |
+
+### 0.5 Never (there is no fallback)
+
+A controller, Razor view, script, style or handler written for one screen; `if (key == "...")` or a route, controller or screen check inside an engine or component; a definition workaround for a missing engine feature; a copy or fork of a near-fit component; a module entity, DbSet, migration, seeder, service or provider; a list, menu item, label, threshold or role written in code; a text in one language. Each of these is a Bug of the layer that should have carried it (chapter 0 section 3a step 2a).
+
+### 0.6 The development loop (improvement for development)
+
+- **Production, test, demo and customer installations: the database is the only source.** Every kind is owned by `database` (`DefinitionOwnership.Defaults`, `PEMS.Application/Definitions/DefinitionPipeline.cs`); an administrator changes a definition in the workbench and designers (draft, impact, publish, roll back), never in a file.
+- **Development only: hot reload from the files.** To edit a definition without a build or a restart, set in your own `env/local.secrets.env` (never committed) `Definitions__Files__Folder=<repo>/PEMS.Persistence/Definitions/System` and `Definitions__Ownership__{kind}=files` for the kinds you are editing (`page`, `form`, `data-source`, ...). `FileDefinitionStore` watches the folder: save the JSON, reload the browser. A file that becomes invalid keeps its last good version and is listed with its pointer. One owner per kind: a kind set to `files` is not read from the database at all.
+- **Before the pull request, prove the database path:** remove the overrides and start once with the defaults, so the seeder ships your file into the tables and the start check (envelope, kind validation, fa and en) runs on it.
+- **Checks that need no build:** `python tools/module-guard/guard.py --base origin/main` (module code, engine-change declaration, envelopes, bilingual texts) and `python tools/definition-audit/audit.py` (inventory). Inventory for the ladder: the `PEMS.UI` registry (`UiKeys`, `grep -rn "HtmlTargetElement" PEMS.UI/TagHelpers`), the handler and provider keys (`DefinitionKinds`, `DefinitionActions`), `graphify query`.
+- **Never** set `files` ownership in a committed `env/*.env`, a deployment or a customer installation (an automatic refusal outside Development is backlog, see the audit snapshot).
+
+### 0.7 One line in every pull request
+
+`Robust DEC: layer = data | component | engine; ladder = use | extend (input: ...) | create (candidates: ...); texts fa+en: yes` - next to the change manifest (`migration:`, `feed:`, `definitions:`, `engine-change:`). The reviewer refuses a PR without it or with a fallback of 0.5.
+
+### 0.8 Measuring it
+
+The state of `main` against Robust DEC is the audit snapshot [docs/audit-snapshots/SCRUM-1038/robust-dec-audit.md](../audit-snapshots/SCRUM-1038/robust-dec-audit.md): what follows the pattern, what does not yet (with counts) and the backlog that closes each gap. The ratchet (`DefinitionRatchetTests`), the module guard and the bilingual start check only ever lower the numbers; a new snapshot is written when a gap class closes.
 
 ## 1. The rule in one paragraph
 
@@ -36,7 +105,7 @@ A controller, a Razor view or page, a static script or style, a domain entity cl
 ## 4. When the engines or the library cannot express what you need
 
 1. **Inventory first**: the kinds above, `python tools/definition-audit/audit.py`, the component registry (`PEMS.UI`, `UiKeys`), the handler and provider keys (`DefinitionKinds`, `DefinitionActions`), chapter 4 section 7.
-2. **Use** an existing capability; **modify** the closest one with an optional, backwards-compatible input; **create** a new generic capability only when nothing fits (chapter 2 section 1, chapter 4 section 7).
+2. Climb the Robust DEC ladder (section 0.2 rule 5): **use** an existing capability; **extend** the closest one with an optional, backwards-compatible input (a `variant`/`size` for a look); **create** a new generic capability only when nothing fits (chapter 2 section 1, chapter 4 section 7).
 3. **Ask** with a Jira issue under the engine epic (SCRUM-7), worded generically ("a grid column that shows a progress bar", never "the strategy page needs ..."), listing the consumers. Search first; add yourself as a consumer of an existing issue (rule 28).
 4. **Continue** with everything that can already be expressed; never wait idle and never work around the gap with module code (chapter 0, dependency rule).
 5. The engine or library change is its own branch and pull request, declared with `engine-change: SCRUM-n` in the description, with tests (run at the owner's go) and a registry/manifest row where the library requires one.
