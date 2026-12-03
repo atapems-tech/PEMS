@@ -120,7 +120,8 @@
           "fa": "اعلام الزامی",
           "en": "Mandatory notice"
         },
-        "compute": "values.total >= 15 or (values.factor6 == 3 and values.factor7 == 3) or coalesce(values.scorecardShare, 0) >= 15"
+        "compute": "values.total >= settings.mandatoryTotal or (values.factor6 == 3 and values.factor7 == 3) or coalesce(values.scorecardShare, 0) >= settings.mandatoryShare",
+        "settings": "corp-strategy-settings"
       },
       {
         "name": "watch",
@@ -129,7 +130,8 @@
           "fa": "تحت نظر",
           "en": "Watch"
         },
-        "compute": "not values.mandatory and values.total >= 13"
+        "compute": "not values.mandatory and values.total >= settings.watchTotal",
+        "settings": "corp-strategy-settings"
       },
       {
         "name": "sentOn",

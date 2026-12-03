@@ -1,0 +1,22 @@
+{
+  "kind": "data-source",
+  "key": "corp-strategy-settings-options",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "گزینه‌های تنظیمات استراتژی",
+    "en": "Strategy settings options"
+  },
+  "description": {
+    "fa": "گزینه‌های انتخاب تنظیمات استراتژی",
+    "en": "Choices of strategy settings"
+  },
+  "payload": {
+    "kind": "provider",
+    "provider": "record-options",
+    "parameters": {
+      "recordType": "corp-strategy-settings",
+      "label": "title"
+    }
+  }
+}

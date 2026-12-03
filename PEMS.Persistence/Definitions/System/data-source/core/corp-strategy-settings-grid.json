@@ -1,0 +1,36 @@
+{
+  "kind": "data-source",
+  "key": "corp-strategy-settings-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ردیف‌های تنظیمات استراتژی",
+    "en": "Strategy settings rows"
+  },
+  "description": {
+    "fa": "خواندن جدول تنظیمات استراتژی",
+    "en": "Reads the strategy settings table"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "corp-strategy-settings",
+      "fields": [
+        "title",
+        "titleFa",
+        "mandatoryTotal",
+        "mandatoryShare",
+        "watchTotal",
+        "isActive"
+      ],
+      "search": [
+        "title",
+        "titleFa"
+      ],
+      "sort": [
+        "title"
+      ]
+    }
+  }
+}

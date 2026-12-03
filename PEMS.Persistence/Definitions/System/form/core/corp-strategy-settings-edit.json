@@ -1,0 +1,84 @@
+{
+  "kind": "form",
+  "key": "corp-strategy-settings-edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ویرایش: تنظیمات استراتژی",
+    "en": "Edit: Strategy settings"
+  },
+  "description": {
+    "fa": "فرم ویرایش تنظیمات استراتژی",
+    "en": "Form to edit a strategy settings"
+  },
+  "payload": {
+    "id": "corp-strategy-settings-edit",
+    "openIn": "dialog",
+    "title": {
+      "fa": "ویرایش: تنظیمات استراتژی",
+      "en": "Edit: Strategy settings"
+    },
+    "submitLabel": {
+      "fa": "ذخیره",
+      "en": "Save"
+    },
+    "actionKey": "corp-strategy-settings-update",
+    "columns": 2,
+    "warnOnLeave": true,
+    "fields": [
+      {
+        "name": "title",
+        "label": {
+          "fa": "عنوان (انگلیسی)",
+          "en": "Title (English)"
+        },
+        "kind": "text",
+        "required": true,
+        "maxLength": 400
+      },
+      {
+        "name": "titleFa",
+        "label": {
+          "fa": "عنوان (فارسی)",
+          "en": "Title (Persian)"
+        },
+        "kind": "text",
+        "required": true,
+        "maxLength": 400
+      },
+      {
+        "name": "mandatoryTotal",
+        "label": {
+          "fa": "آستانه‌ی جمع امتیاز برای اعلام الزامی",
+          "en": "Total score for a mandatory notice"
+        },
+        "kind": "number",
+        "required": true,
+        "min": 7,
+        "max": 21
+      },
+      {
+        "name": "mandatoryShare",
+        "label": {
+          "fa": "آستانه‌ی سهم وزن کارت برای اعلام الزامی (درصد)",
+          "en": "Scorecard share for a mandatory notice (%)"
+        },
+        "kind": "number",
+        "required": true,
+        "min": 0,
+        "max": 100
+      },
+      {
+        "name": "watchTotal",
+        "label": {
+          "fa": "آستانه‌ی جمع امتیاز برای تحت نظر",
+          "en": "Total score for watch"
+        },
+        "kind": "number",
+        "required": true,
+        "min": 7,
+        "max": 21
+      }
+    ]
+  }
+}

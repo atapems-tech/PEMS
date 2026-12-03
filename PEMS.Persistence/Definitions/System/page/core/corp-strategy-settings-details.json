@@ -1,0 +1,109 @@
+{
+  "kind": "page",
+  "key": "corp-strategy-settings-details",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "جزئیات تنظیمات استراتژی",
+    "en": "Strategy settings: details"
+  },
+  "description": {
+    "fa": "رکورد با جدول‌های زیرمجموعه.",
+    "en": "Record with its child tables."
+  },
+  "payload": {
+    "layout": "detail-page",
+    "route": "corp-strategy-settings-details",
+    "regions": {
+      "content": [
+        {
+          "id": "record",
+          "component": "record-view",
+          "options": {
+            "id": "corp-strategy-settings-record",
+            "fields": [
+              {
+                "key": "title",
+                "label": {
+                  "fa": "عنوان (انگلیسی)",
+                  "en": "Title (English)"
+                }
+              },
+              {
+                "key": "titleFa",
+                "label": {
+                  "fa": "عنوان (فارسی)",
+                  "en": "Title (Persian)"
+                }
+              },
+              {
+                "key": "mandatoryTotal",
+                "label": {
+                  "fa": "آستانه‌ی جمع امتیاز برای اعلام الزامی",
+                  "en": "Total score for a mandatory notice"
+                },
+                "type": "number"
+              },
+              {
+                "key": "mandatoryShare",
+                "label": {
+                  "fa": "آستانه‌ی سهم وزن کارت برای اعلام الزامی (درصد)",
+                  "en": "Scorecard share for a mandatory notice (%)"
+                },
+                "type": "number"
+              },
+              {
+                "key": "watchTotal",
+                "label": {
+                  "fa": "آستانه‌ی جمع امتیاز برای تحت نظر",
+                  "en": "Total score for watch"
+                },
+                "type": "number"
+              },
+              {
+                "key": "isActive",
+                "label": {
+                  "fa": "فعال",
+                  "en": "Active"
+                },
+                "type": "bool"
+              }
+            ]
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/corp-strategy-settings-grid",
+              "idField": "id",
+              "id": "{{params.id}}"
+            }
+          }
+        },
+        {
+          "id": "actions",
+          "component": "content-blocks",
+          "options": {
+            "id": "actions",
+            "blocks": [
+              {
+                "type": "link",
+                "href": "/f/corp-strategy-settings-edit/{{params.id}}",
+                "text": {
+                  "fa": "ویرایش",
+                  "en": "Edit"
+                }
+              },
+              {
+                "type": "link",
+                "href": "/p/corp-strategy-settings",
+                "text": {
+                  "fa": "بازگشت به فهرست",
+                  "en": "Back to the list"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}
