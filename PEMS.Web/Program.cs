@@ -1351,11 +1351,10 @@ using (var scope = app.Services.CreateScope())
     // سایدبار داده‌محور: همگام‌سازی افزایشی کاتالوگ کد (فقط وقتی پرچم فعال است؛ جدول تا اعمال Migration وجود ندارد)
     if (scope.ServiceProvider.GetRequiredService<PEMS.Web.Navigation.IDynamicSidebarAvailability>().IsEnabled)
     {
-        // SCRUM-590: the items shipped as menu definitions join the code defaults; one key is owned by one of them (the code default wins), the same ownership rule applies to both
-        var defaults = PEMS.Web.Navigation.NavigationMenuDefaults.All;
-        var fed = PEMS.Web.Navigation.MenuDefinitions.From(await scope.ServiceProvider.GetRequiredService<PEMS.Application.Definitions.IDefinitionStore>().ListPublishedAsync("menu"))
-            .Where(f => !defaults.Any(d => string.Equals(d.Key, f.Key, StringComparison.OrdinalIgnoreCase))).ToList();
-        await scope.ServiceProvider.GetRequiredService<INavigationMenuService>().SyncDefaultsAsync(defaults.Concat(fed).ToList(), default, PEMS.Web.Navigation.NavigationMenuDefaults.RetiredKeys);
+        // SCRUM-590, B12 (SCRUM-1114): every sidebar item is a published menu definition (the product sidebar is menu/core/sidebar-menu.json); the ownership rule of the sync is unchanged
+        var sidebarMenuItems = PEMS.Web.Navigation.MenuDefinitions.From(await scope.ServiceProvider.GetRequiredService<PEMS.Application.Definitions.IDefinitionStore>().ListPublishedAsync("menu"))
+            .GroupBy(f => f.Key, StringComparer.OrdinalIgnoreCase).Select(g => g.First()).ToList();
+        await scope.ServiceProvider.GetRequiredService<INavigationMenuService>().SyncDefaultsAsync(sidebarMenuItems, default, PEMS.Web.Navigation.NavigationMenuDefaults.RetiredKeys);
     }
 }
 
