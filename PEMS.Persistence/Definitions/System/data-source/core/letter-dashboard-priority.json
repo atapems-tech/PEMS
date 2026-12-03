@@ -1,0 +1,22 @@
+{
+  "kind": "data-source",
+  "key": "letter-dashboard-priority",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "By priority",
+    "fa": "بر اساس اولویت"
+  },
+  "description": {
+    "en": "By priority",
+    "fa": "بر اساس اولویت"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "operation",
+    "parameters": {
+      "model": "LetterPage",
+      "action": "DashboardPriority"
+    }
+  }
+}
