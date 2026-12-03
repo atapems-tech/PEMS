@@ -72,6 +72,23 @@
           }
         },
         {
+          "id": "h-summary",
+          "component": "content-blocks",
+          "options": {
+            "id": "h-summary",
+            "blocks": [
+              {
+                "type": "heading",
+                "level": 6,
+                "text": {
+                  "en": "Executive Summary",
+                  "fa": "خلاصه مدیریتی"
+                }
+              }
+            ]
+          }
+        },
+        {
           "id": "t-total",
           "component": "kpi-tile",
           "options": {
@@ -79,7 +96,8 @@
               "en": "Total",
               "fa": "کل"
             },
-            "icon": "bi-file-earmark-text"
+            "icon": "bi-file-earmark-text",
+            "iconClass": "bg-icon-slate"
           },
           "bindings": {
             "record": {
@@ -100,7 +118,8 @@
               "fa": "تأیید شده"
             },
             "icon": "bi-check-circle",
-            "tone": "success"
+            "tone": "success",
+            "iconClass": "bg-icon-green"
           },
           "bindings": {
             "record": {
@@ -121,7 +140,8 @@
               "fa": "در انتظار بررسی"
             },
             "icon": "bi-hourglass-split",
-            "tone": "warning"
+            "tone": "warning",
+            "iconClass": "bg-icon-amber"
           },
           "bindings": {
             "record": {
@@ -142,7 +162,8 @@
               "fa": "ردشده"
             },
             "icon": "bi-x-circle",
-            "tone": "danger"
+            "tone": "danger",
+            "iconClass": "bg-icon-red"
           },
           "bindings": {
             "record": {
@@ -162,7 +183,8 @@
               "en": "Frozen",
               "fa": "منجمد"
             },
-            "icon": "bi-snow"
+            "icon": "bi-snow",
+            "iconClass": "bg-icon-blue"
           },
           "bindings": {
             "record": {
@@ -183,7 +205,8 @@
               "fa": "دارای تأخیر"
             },
             "icon": "bi-exclamation-triangle",
-            "tone": "warning"
+            "tone": "warning",
+            "iconClass": "bg-icon-purple"
           },
           "bindings": {
             "record": {
@@ -203,7 +226,8 @@
               "en": "Engineering health (0-100)",
               "fa": "سلامت مهندسی (۰ تا ۱۰۰)"
             },
-            "icon": "bi-shield-check"
+            "icon": "bi-shield-check",
+            "iconClass": "bg-icon-teal"
           },
           "bindings": {
             "record": {
@@ -216,6 +240,31 @@
           }
         },
         {
+          "id": "h-quality",
+          "component": "content-blocks",
+          "options": {
+            "id": "h-quality",
+            "blocks": [
+              {
+                "type": "heading",
+                "level": 6,
+                "text": {
+                  "en": "Quality & Review",
+                  "fa": "کیفیت و بازبینی"
+                }
+              },
+              {
+                "type": "text",
+                "css": "text-muted small",
+                "text": {
+                  "en": "Percentage of documents whose earliest review cycle was approved without rejection.",
+                  "fa": "درصد مدارکی که در اولین چرخه‌ی بازبینی، بدون رد شدن، تایید شده‌اند."
+                }
+              }
+            ]
+          }
+        },
+        {
           "id": "t-first-pass",
           "component": "kpi-tile",
           "options": {
@@ -223,7 +272,8 @@
               "en": "First-pass approval rate",
               "fa": "نرخ تأیید در اولین بار"
             },
-            "icon": "bi-graph-up-arrow"
+            "icon": "bi-graph-up-arrow",
+            "iconClass": "bg-icon-teal"
           },
           "bindings": {
             "record": {
@@ -243,7 +293,8 @@
               "en": "Approved rate",
               "fa": "نرخ تأیید"
             },
-            "icon": "bi-percent"
+            "icon": "bi-percent",
+            "iconClass": "bg-icon-teal"
           },
           "bindings": {
             "record": {
@@ -375,8 +426,16 @@
                 "type": "heading",
                 "level": 6,
                 "text": {
-                  "en": "Revision pressure",
-                  "fa": "فشار بازنگری"
+                  "en": "Revision & Resubmission Pressure",
+                  "fa": "فشار رویژن و ارسال مجدد"
+                }
+              },
+              {
+                "type": "text",
+                "css": "text-muted small",
+                "text": {
+                  "en": "Documents with the most revisions beyond the initial issue (Rev 00).",
+                  "fa": "مدارکی که بیشترین تعداد رویژن (بعد از صدور اولیه، رویژن ۰۰) را دارند."
                 }
               }
             ]
@@ -473,6 +532,23 @@
             ],
             "pageSize": 10,
             "height": 360
+          }
+        },
+        {
+          "id": "mdr-link",
+          "component": "content-blocks",
+          "options": {
+            "id": "mdr-link",
+            "blocks": [
+              {
+                "type": "link",
+                "href": "/p/eng-docs?minRevisionCount={{params.minRevisionCount|url}}",
+                "text": {
+                  "en": "View all in MDR",
+                  "fa": "مشاهده‌ی همه در MDR"
+                }
+              }
+            ]
           }
         },
         {

@@ -1,0 +1,29 @@
+{
+  "kind": "data-source",
+  "key": "kpi-cost-by-type",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Maintenance cost by maintenance type",
+    "fa": "هزینه نگهداری به تفکیک نوع نگهداری"
+  },
+  "description": {
+    "en": "Maintenance cost by maintenance type",
+    "fa": "هزینه نگهداری به تفکیک نوع نگهداری"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "operation",
+    "parameters": {
+      "model": "Kpi",
+      "action": "Dashboard",
+      "args": {
+        "fromDate": "param:fromDate",
+        "toDate": "param:toDate"
+      },
+      "where": {
+        "key": "CostByMaintenanceType"
+      }
+    }
+  }
+}

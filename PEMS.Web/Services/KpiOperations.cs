@@ -24,9 +24,17 @@ public sealed class KpiOperations(IKpiService kpi, IReliabilityService reliabili
         rows.AddRange(ReportReads.Flatten(cost, Label).Select(r => r with { Section = T("Rpt_Cost") }));
         rows.AddRange(ReportReads.Flatten(maintenance, Label).Select(r => r with { Section = T("Rpt_Maintenance") }));
         var withAvailability = fleet.Where(x => x.AvailabilityPercent.HasValue).ToList();
-        rows.Add(new(T("Rpt_Reliability"), T("Rpt_EquipmentWithFailures"), fleet.Count.ToString(Inv)));
-        rows.Add(new(T("Rpt_Reliability"), T("Rpt_TotalFailureCount"), fleet.Sum(x => x.FailureCount).ToString(Inv)));
-        rows.Add(new(T("Rpt_Reliability"), T("Rpt_AverageAvailabilityPercent"), withAvailability.Count > 0 ? withAvailability.Average(x => x.AvailabilityPercent!.Value).ToString("N1", Inv) : ""));
+        rows.Add(new(T("Rpt_Reliability"), T("Rpt_EquipmentWithFailures"), fleet.Count.ToString(Inv), "Summary", fleet.Count, Field: "EquipmentWithFailuresCount"));
+        rows.Add(new(T("Rpt_Reliability"), T("Rpt_TotalFailureCount"), fleet.Sum(x => x.FailureCount).ToString(Inv), "Summary", fleet.Sum(x => x.FailureCount), Field: "TotalFailureCount"));
+        rows.Add(new(T("Rpt_Reliability"), T("Rpt_AverageAvailabilityPercent"), withAvailability.Count > 0 ? withAvailability.Average(x => x.AvailabilityPercent!.Value).ToString("N1", Inv) : "", "Summary",
+            withAvailability.Count > 0 ? withAvailability.Average(x => x.AvailabilityPercent!.Value) : null, Field: "AverageAvailabilityPercent"));
+        // SCRUM-944: the two splits the baseline drew as donuts (cost by cost type, work mix), one row per slice under a stable key
+        rows.Add(new(T("Rpt_Cost"), T("Labor Cost"), cost.LaborCost.ToString("N0", Inv), "CostSplit", (double)cost.LaborCost));
+        rows.Add(new(T("Rpt_Cost"), T("Material Cost"), cost.MaterialCost.ToString("N0", Inv), "CostSplit", (double)cost.MaterialCost));
+        rows.Add(new(T("Rpt_Cost"), T("Contractor Cost"), cost.ContractorCost.ToString("N0", Inv), "CostSplit", (double)cost.ContractorCost));
+        rows.Add(new(T("Rpt_Maintenance"), T("Planned (Preventive)"), maintenance.PlannedPercent.ToString("N1", Inv), "WorkMix", maintenance.PlannedPercent));
+        rows.Add(new(T("Rpt_Maintenance"), T("Unplanned (Corrective)"), maintenance.UnplannedPercent.ToString("N1", Inv), "WorkMix", maintenance.UnplannedPercent));
+        rows.Add(new(T("Rpt_Maintenance"), T("Emergency"), maintenance.EmergencyPercent.ToString("N1", Inv), "WorkMix", maintenance.EmergencyPercent));
         rows.AddRange(cost.TopEquipmentByCost.Select(e => new ReportRow(T("Rpt_TopEquipmentByCost"), e.TagNumber, e.Cost.ToString("N0", Inv), "TopEquipmentByCost", (double)e.Cost)));
         rows.AddRange(cost.CostByFunctionalLocation.Select(e => new ReportRow(T("Rpt_CostByFunctionalLocation"), e.GroupName, e.Cost.ToString("N0", Inv), "CostByFunctionalLocation", (double)e.Cost)));
         rows.AddRange(cost.CostByMaintenanceType.Select(e => new ReportRow(T("Rpt_CostByMaintenanceType"), e.GroupName, e.Cost.ToString("N0", Inv), "CostByMaintenanceType", (double)e.Cost)));

@@ -17,7 +17,7 @@
     "template": "entity-list",
     "args": {
       "id": "my-work",
-      "url": "/d/my-work-grid",
+      "url": "/d/my-work-grid?f.isPersonal={{params.isPersonal|url}}&f.isOverdue={{params.isOverdue|url}}&f.module={{params.module|url}}",
       "idField": "workflowInstanceStageId",
       "columns": [
         {
@@ -103,6 +103,271 @@
               "showWhen": "row.recordPath != ''"
             }
           ]
+        }
+      ],
+      "texts": {
+        "search": {
+          "en": "Search",
+          "fa": "جستجو"
+        },
+        "columns": {
+          "en": "Columns",
+          "fa": "ستون‌ها"
+        },
+        "density": {
+          "en": "Density",
+          "fa": "تراکم"
+        },
+        "compact": {
+          "en": "Compact",
+          "fa": "فشرده"
+        },
+        "comfortable": {
+          "en": "Comfortable",
+          "fa": "راحت"
+        },
+        "export": {
+          "en": "Export",
+          "fa": "خروجی"
+        },
+        "views": {
+          "en": "Views",
+          "fa": "نماها"
+        },
+        "saveView": {
+          "en": "Save view",
+          "fa": "ذخیره نما"
+        },
+        "viewName": {
+          "en": "View name",
+          "fa": "نام نما"
+        },
+        "loading": {
+          "en": "Loading",
+          "fa": "در حال بارگذاری"
+        },
+        "empty": {
+          "en": "Nothing is waiting for your action.",
+          "fa": "موردی منتظر اقدام شما نیست."
+        },
+        "error": {
+          "en": "Could not load",
+          "fa": "بارگذاری نشد"
+        },
+        "rows": {
+          "en": "{0} rows",
+          "fa": "{0} ردیف"
+        },
+        "selected": {
+          "en": "{0} selected",
+          "fa": "{0} انتخاب شد"
+        },
+        "selectAllMatching": {
+          "en": "Select all {0}",
+          "fa": "انتخاب همه {0}"
+        },
+        "clearSelection": {
+          "en": "Clear",
+          "fa": "پاک کردن"
+        },
+        "filter": {
+          "en": "Filter",
+          "fa": "فیلتر"
+        },
+        "delete": {
+          "en": "Delete",
+          "fa": "حذف"
+        }
+      },
+      "filters": [
+        {
+          "name": "module",
+          "label": {
+            "en": "Module",
+            "fa": "ماژول"
+          },
+          "kind": "text",
+          "value": "{{params.module}}"
+        },
+        {
+          "name": "isPersonal",
+          "label": {
+            "en": "Assigned to me",
+            "fa": "ارجاع شخصی"
+          },
+          "kind": "select",
+          "value": "{{params.isPersonal}}",
+          "options": [
+            {
+              "value": "true",
+              "label": {
+                "en": "Yes",
+                "fa": "بله"
+              }
+            }
+          ]
+        },
+        {
+          "name": "isOverdue",
+          "label": {
+            "en": "Overdue",
+            "fa": "معوق"
+          },
+          "kind": "select",
+          "value": "{{params.isOverdue}}",
+          "options": [
+            {
+              "value": "true",
+              "label": {
+                "en": "Yes",
+                "fa": "بله"
+              }
+            }
+          ]
+        }
+      ],
+      "filtersResetUrl": "/p/my-work"
+    },
+    "regions": {
+      "header": [
+        {
+          "id": "approvals-heading",
+          "component": "content-blocks",
+          "options": {
+            "id": "approvals-heading",
+            "blocks": [
+              {
+                "type": "heading",
+                "level": 5,
+                "text": {
+                  "en": "Approvals awaiting my action",
+                  "fa": "کارهای منتظر اقدام من"
+                }
+              },
+              {
+                "type": "text",
+                "css": "text-muted small",
+                "text": {
+                  "en": "Notifications are informational: reading or dismissing one never completes or approves anything. Open the record to act.",
+                  "fa": "اعلان‌ها فقط اطلاع‌رسانی هستند: خواندن یا بستن آن‌ها هیچ کاری را تکمیل یا تأیید نمی‌کند. برای اقدام، رکورد را باز کنید."
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "kpis": [
+        {
+          "id": "kpi-total",
+          "component": "kpi-tile",
+          "options": {
+            "label": {
+              "en": "All",
+              "fa": "همه"
+            },
+            "icon": "bi-inbox",
+            "iconClass": "bg-icon-slate",
+            "compact": true
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/my-work-summary",
+              "first": true,
+              "map": {
+                "value": "total"
+              }
+            }
+          }
+        },
+        {
+          "id": "kpi-personal",
+          "component": "kpi-tile",
+          "options": {
+            "label": {
+              "en": "Assigned to me",
+              "fa": "ارجاع شخصی"
+            },
+            "icon": "bi-person-check",
+            "iconClass": "bg-icon-blue",
+            "compact": true
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/my-work-summary",
+              "first": true,
+              "map": {
+                "value": "personal"
+              }
+            }
+          }
+        },
+        {
+          "id": "kpi-overdue",
+          "component": "kpi-tile",
+          "options": {
+            "label": {
+              "en": "Overdue",
+              "fa": "معوق"
+            },
+            "icon": "bi-exclamation-triangle",
+            "iconClass": "bg-icon-red",
+            "compact": true
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/my-work-summary",
+              "first": true,
+              "map": {
+                "value": "overdue"
+              }
+            }
+          }
+        },
+        {
+          "id": "kpi-notifications",
+          "component": "kpi-tile",
+          "options": {
+            "label": {
+              "en": "Notifications",
+              "fa": "اعلان‌ها"
+            },
+            "icon": "bi-bell",
+            "iconClass": "bg-icon-amber",
+            "compact": true,
+            "href": "/p/notifications"
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/my-work-summary",
+              "first": true,
+              "map": {
+                "value": "unreadNotifications"
+              }
+            }
+          }
+        },
+        {
+          "id": "kpi-action-items",
+          "component": "kpi-tile",
+          "options": {
+            "label": {
+              "en": "Action items",
+              "fa": "اقدامات"
+            },
+            "icon": "bi-check2-square",
+            "iconClass": "bg-icon-green",
+            "compact": true,
+            "href": "/p/task-actions"
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/my-work-summary",
+              "first": true,
+              "map": {
+                "value": "openActionItems"
+              }
+            }
+          }
         }
       ]
     }

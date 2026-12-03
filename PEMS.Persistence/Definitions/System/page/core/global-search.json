@@ -67,6 +67,27 @@
           ]
         }
       ]
+    },
+    "regions": {
+      "header": [
+        {
+          "id": "tip",
+          "component": "content-blocks",
+          "options": {
+            "id": "tip",
+            "blocks": [
+              {
+                "type": "text",
+                "css": "text-muted small",
+                "text": {
+                  "en": "Tip: press Ctrl+K on any page to open the command palette.",
+                  "fa": "نکته: در هر صفحه Ctrl+K را بزنید تا فرمان‌یاب باز شود."
+                }
+              }
+            ]
+          }
+        }
+      ]
     }
   }
 }

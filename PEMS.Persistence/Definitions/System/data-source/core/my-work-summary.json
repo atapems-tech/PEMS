@@ -1,0 +1,27 @@
+{
+  "kind": "data-source",
+  "key": "my-work-summary",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "My Work counters",
+    "fa": "شمارنده‌های کارتابل من"
+  },
+  "description": {
+    "en": "Approvals waiting (all, personal, overdue), unread notifications and open action items of the signed-in user",
+    "fa": "کارهای منتظر اقدام (همه، شخصی، معوق)، اعلان‌های خوانده‌نشده و اقدامات باز کاربر"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "operation",
+    "parameters": {
+      "model": "MyWork",
+      "action": "Summary",
+      "args": {
+        "employeeId": "context:employeeId",
+        "userId": "context:userId",
+        "roles": "context:roles"
+      }
+    }
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "kind": "data-source",
+  "key": "kpi-cost-split",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Maintenance cost by cost type",
+    "fa": "هزینه نگهداری به تفکیک نوع هزینه"
+  },
+  "description": {
+    "en": "Maintenance cost by cost type",
+    "fa": "هزینه نگهداری به تفکیک نوع هزینه"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "operation",
+    "parameters": {
+      "model": "Kpi",
+      "action": "Dashboard",
+      "args": {
+        "fromDate": "param:fromDate",
+        "toDate": "param:toDate"
+      },
+      "where": {
+        "key": "CostSplit"
+      }
+    }
+  }
+}

@@ -23,7 +23,10 @@
         "location": "Location",
         "startDate": "StartDate",
         "endDate": "EndDate",
-        "status": "Status"
+        "status": "Status",
+        "plantCode": "PlantCode",
+        "unitCode": "UnitCode",
+        "jobNumber": "JobNumber"
       },
       "required": [
         "ProjectCode",

@@ -18,6 +18,23 @@
     "regions": {
       "content": [
         {
+          "id": "title",
+          "component": "content-blocks",
+          "options": {
+            "id": "title",
+            "blocks": [
+              {
+                "type": "heading",
+                "level": 5,
+                "text": {
+                  "en": "Maintenance & Cost KPI Dashboard",
+                  "fa": "داشبورد شاخص‌های نگهداری و هزینه"
+                }
+              }
+            ]
+          }
+        },
+        {
           "id": "links",
           "component": "content-blocks",
           "options": {
@@ -29,14 +46,6 @@
                 "text": {
                   "en": "Executive KPI dashboard",
                   "fa": "داشبورد KPI مدیریتی"
-                }
-              },
-              {
-                "type": "link",
-                "href": "/p/reliability",
-                "text": {
-                  "en": "Full reliability details (MTBF/MTTR per equipment)",
-                  "fa": "جزئیات کامل Reliability (MTBF/MTTR در سطح تجهیز)"
                 }
               }
             ]
@@ -71,40 +80,620 @@
           }
         },
         {
-          "id": "kpi-rows",
-          "component": "data-grid",
+          "id": "h-cost",
+          "component": "content-blocks",
           "options": {
-            "id": "kpi-rows",
-            "url": "/d/kpi-dashboard-grid?f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
-            "idField": "name",
-            "columns": [
+            "id": "h-cost",
+            "blocks": [
               {
-                "key": "section",
-                "header": {
-                  "en": "Section",
-                  "fa": "بخش"
-                },
-                "width": 240
-              },
+                "type": "heading",
+                "level": 6,
+                "text": {
+                  "en": "Cost KPIs",
+                  "fa": "شاخص‌های هزینه"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "h-cost-split",
+          "component": "content-blocks",
+          "options": {
+            "id": "h-cost-split",
+            "blocks": [
               {
-                "key": "name",
-                "header": {
-                  "en": "Name",
-                  "fa": "نام"
-                },
-                "width": 300
-              },
+                "type": "heading",
+                "level": 6,
+                "text": {
+                  "en": "Cost by Cost Type",
+                  "fa": "هزینه به تفکیک نوع هزینه"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "chart-cost-split",
+          "component": "def:entity-chart",
+          "options": {
+            "url": "/d/kpi-cost-split?f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
+            "labelField": "name",
+            "series": [
               {
-                "key": "value",
-                "header": {
-                  "en": "Value",
-                  "fa": "مقدار"
-                },
-                "width": 200
+                "field": "number",
+                "name": {
+                  "en": "Cost",
+                  "fa": "هزینه"
+                }
               }
             ],
-            "pageSize": 50,
-            "height": 560
+            "kind": "donut",
+            "ariaLabel": {
+              "en": "Maintenance cost by cost type",
+              "fa": "هزینه نگهداری به تفکیک نوع هزینه"
+            },
+            "emptyText": {
+              "en": "No data for this period",
+              "fa": "برای این دوره داده‌ای نیست"
+            }
+          }
+        },
+        {
+          "id": "kpi-TotalCost",
+          "component": "kpi-tile",
+          "options": {
+            "label": {
+              "en": "Total Maintenance Cost",
+              "fa": "کل هزینه نگهداری"
+            },
+            "icon": "bi-cash-coin",
+            "iconClass": "bg-icon-slate"
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/kpi-dashboard-grid?f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
+              "idField": "field",
+              "id": "TotalCost",
+              "map": {
+                "value": "value"
+              }
+            }
+          }
+        },
+        {
+          "id": "kpi-LaborCost",
+          "component": "kpi-tile",
+          "options": {
+            "label": {
+              "en": "Labor Cost",
+              "fa": "هزینه نیروی کار"
+            },
+            "icon": "bi-person-gear",
+            "iconClass": "bg-icon-blue"
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/kpi-dashboard-grid?f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
+              "idField": "field",
+              "id": "LaborCost",
+              "map": {
+                "value": "value"
+              }
+            }
+          }
+        },
+        {
+          "id": "kpi-MaterialCost",
+          "component": "kpi-tile",
+          "options": {
+            "label": {
+              "en": "Material Cost",
+              "fa": "هزینه مواد"
+            },
+            "icon": "bi-box-seam",
+            "iconClass": "bg-icon-amber"
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/kpi-dashboard-grid?f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
+              "idField": "field",
+              "id": "MaterialCost",
+              "map": {
+                "value": "value"
+              }
+            }
+          }
+        },
+        {
+          "id": "kpi-ContractorCost",
+          "component": "kpi-tile",
+          "options": {
+            "label": {
+              "en": "Contractor Cost",
+              "fa": "هزینه پیمانکار"
+            },
+            "icon": "bi-briefcase",
+            "iconClass": "bg-icon-purple"
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/kpi-dashboard-grid?f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
+              "idField": "field",
+              "id": "ContractorCost",
+              "map": {
+                "value": "value"
+              }
+            }
+          }
+        },
+        {
+          "id": "h-top-equipment",
+          "component": "content-blocks",
+          "options": {
+            "id": "h-top-equipment",
+            "blocks": [
+              {
+                "type": "heading",
+                "level": 6,
+                "text": {
+                  "en": "Top Equipment by Cost",
+                  "fa": "تجهیزات پرهزینه"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "chart-top-equipment",
+          "component": "def:entity-chart",
+          "options": {
+            "url": "/d/kpi-dashboard-top-equipment?f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
+            "labelField": "name",
+            "series": [
+              {
+                "field": "number",
+                "name": {
+                  "en": "Cost",
+                  "fa": "هزینه"
+                }
+              }
+            ],
+            "kind": "hbar",
+            "ariaLabel": {
+              "en": "Top equipment by maintenance cost",
+              "fa": "تجهیزات پرهزینه"
+            },
+            "emptyText": {
+              "en": "No data for this period",
+              "fa": "برای این دوره داده‌ای نیست"
+            },
+            "top": 10,
+            "sort": "-number"
+          }
+        },
+        {
+          "id": "h-cost-by-location",
+          "component": "content-blocks",
+          "options": {
+            "id": "h-cost-by-location",
+            "blocks": [
+              {
+                "type": "heading",
+                "level": 6,
+                "text": {
+                  "en": "Cost by Functional Location",
+                  "fa": "هزینه به تفکیک محل عملکردی"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "chart-cost-by-location",
+          "component": "def:entity-chart",
+          "options": {
+            "url": "/d/kpi-cost-by-location?f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
+            "labelField": "name",
+            "series": [
+              {
+                "field": "number",
+                "name": {
+                  "en": "Cost",
+                  "fa": "هزینه"
+                }
+              }
+            ],
+            "kind": "hbar",
+            "ariaLabel": {
+              "en": "Maintenance cost by functional location",
+              "fa": "هزینه نگهداری به تفکیک محل عملکردی"
+            },
+            "emptyText": {
+              "en": "No data for this period",
+              "fa": "برای این دوره داده‌ای نیست"
+            },
+            "top": 10,
+            "sort": "-number"
+          }
+        },
+        {
+          "id": "h-cost-by-type",
+          "component": "content-blocks",
+          "options": {
+            "id": "h-cost-by-type",
+            "blocks": [
+              {
+                "type": "heading",
+                "level": 6,
+                "text": {
+                  "en": "Cost by Maintenance Type",
+                  "fa": "هزینه به تفکیک نوع نگهداری"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "chart-cost-by-type",
+          "component": "def:entity-chart",
+          "options": {
+            "url": "/d/kpi-cost-by-type?f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
+            "labelField": "name",
+            "series": [
+              {
+                "field": "number",
+                "name": {
+                  "en": "Cost",
+                  "fa": "هزینه"
+                }
+              }
+            ],
+            "kind": "donut",
+            "ariaLabel": {
+              "en": "Maintenance cost by maintenance type",
+              "fa": "هزینه نگهداری به تفکیک نوع نگهداری"
+            },
+            "emptyText": {
+              "en": "No data for this period",
+              "fa": "برای این دوره داده‌ای نیست"
+            }
+          }
+        },
+        {
+          "id": "h-maintenance",
+          "component": "content-blocks",
+          "options": {
+            "id": "h-maintenance",
+            "blocks": [
+              {
+                "type": "heading",
+                "level": 6,
+                "text": {
+                  "en": "Maintenance KPIs",
+                  "fa": "شاخص‌های نگهداری"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "kpi-PmCompliancePercent",
+          "component": "kpi-tile",
+          "options": {
+            "label": {
+              "en": "PM Compliance (%)",
+              "fa": "انطباق PM (%)"
+            },
+            "icon": "bi-calendar-check",
+            "iconClass": "bg-icon-green"
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/kpi-dashboard-grid?f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
+              "idField": "field",
+              "id": "PmCompliancePercent",
+              "map": {
+                "value": "value"
+              }
+            }
+          }
+        },
+        {
+          "id": "kpi-PmOverdueCount",
+          "component": "kpi-tile",
+          "options": {
+            "label": {
+              "en": "PM Overdue",
+              "fa": "PM معوق"
+            },
+            "icon": "bi-exclamation-triangle",
+            "iconClass": "bg-icon-red"
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/kpi-dashboard-grid?f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
+              "idField": "field",
+              "id": "PmOverdueCount",
+              "map": {
+                "value": "value"
+              }
+            }
+          }
+        },
+        {
+          "id": "kpi-PmActivePlanCount",
+          "component": "kpi-tile",
+          "options": {
+            "label": {
+              "en": "Active PM plans",
+              "fa": "برنامه‌های PM فعال"
+            },
+            "icon": "bi-list-check",
+            "iconClass": "bg-icon-slate"
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/kpi-dashboard-grid?f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
+              "idField": "field",
+              "id": "PmActivePlanCount",
+              "map": {
+                "value": "value"
+              }
+            }
+          }
+        },
+        {
+          "id": "kpi-WorkOrderCompletionRatePercent",
+          "component": "kpi-tile",
+          "options": {
+            "label": {
+              "en": "Completion Rate (%)",
+              "fa": "نرخ تکمیل (%)"
+            },
+            "icon": "bi-check-circle",
+            "iconClass": "bg-icon-green"
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/kpi-dashboard-grid?f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
+              "idField": "field",
+              "id": "WorkOrderCompletionRatePercent",
+              "map": {
+                "value": "value"
+              }
+            }
+          }
+        },
+        {
+          "id": "kpi-WorkOrderAgingDays",
+          "component": "kpi-tile",
+          "options": {
+            "label": {
+              "en": "WO Aging (avg days)",
+              "fa": "عمر دستورکار (میانگین روز)"
+            },
+            "icon": "bi-hourglass-split",
+            "iconClass": "bg-icon-amber"
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/kpi-dashboard-grid?f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
+              "idField": "field",
+              "id": "WorkOrderAgingDays",
+              "map": {
+                "value": "value"
+              }
+            }
+          }
+        },
+        {
+          "id": "h-work-mix",
+          "component": "content-blocks",
+          "options": {
+            "id": "h-work-mix",
+            "blocks": [
+              {
+                "type": "heading",
+                "level": 6,
+                "text": {
+                  "en": "Work Mix",
+                  "fa": "ترکیب کار"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "chart-work-mix",
+          "component": "def:entity-chart",
+          "options": {
+            "url": "/d/kpi-work-mix?f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
+            "labelField": "name",
+            "series": [
+              {
+                "field": "number",
+                "name": {
+                  "en": "%",
+                  "fa": "%"
+                }
+              }
+            ],
+            "kind": "donut",
+            "ariaLabel": {
+              "en": "Work mix: planned, unplanned and emergency",
+              "fa": "ترکیب کار: برنامه‌ریزی‌شده، اصلاحی و اضطراری"
+            },
+            "emptyText": {
+              "en": "No data for this period",
+              "fa": "برای این دوره داده‌ای نیست"
+            }
+          }
+        },
+        {
+          "id": "kpi-BacklogCount",
+          "component": "kpi-tile",
+          "options": {
+            "label": {
+              "en": "Backlog",
+              "fa": "کار عقب‌افتاده"
+            },
+            "icon": "bi-inboxes",
+            "iconClass": "bg-icon-purple"
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/kpi-dashboard-grid?f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
+              "idField": "field",
+              "id": "BacklogCount",
+              "map": {
+                "value": "value"
+              }
+            }
+          }
+        },
+        {
+          "id": "kpi-BacklogHours",
+          "component": "kpi-tile",
+          "options": {
+            "label": {
+              "en": "Backlog Hours",
+              "fa": "ساعات کار عقب‌افتاده"
+            },
+            "icon": "bi-clock-history",
+            "iconClass": "bg-icon-teal"
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/kpi-dashboard-grid?f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
+              "idField": "field",
+              "id": "BacklogHours",
+              "map": {
+                "value": "value"
+              }
+            }
+          }
+        },
+        {
+          "id": "kpi-TotalWorkOrdersInPeriod",
+          "component": "kpi-tile",
+          "options": {
+            "label": {
+              "en": "Work orders in the period",
+              "fa": "دستورکارهای این بازه"
+            },
+            "icon": "bi-clipboard-check",
+            "iconClass": "bg-icon-slate"
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/kpi-dashboard-grid?f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
+              "idField": "field",
+              "id": "TotalWorkOrdersInPeriod",
+              "map": {
+                "value": "value"
+              }
+            }
+          }
+        },
+        {
+          "id": "h-reliability",
+          "component": "content-blocks",
+          "options": {
+            "id": "h-reliability",
+            "blocks": [
+              {
+                "type": "heading",
+                "level": 6,
+                "text": {
+                  "en": "Reliability Summary",
+                  "fa": "خلاصه قابلیت اطمینان"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "kpi-EquipmentWithFailuresCount",
+          "component": "kpi-tile",
+          "options": {
+            "label": {
+              "en": "Equipment with Failures",
+              "fa": "تجهیزات دارای خرابی"
+            },
+            "icon": "bi-exclamation-octagon",
+            "iconClass": "bg-icon-red"
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/kpi-dashboard-grid?f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
+              "idField": "field",
+              "id": "EquipmentWithFailuresCount",
+              "map": {
+                "value": "value"
+              }
+            }
+          }
+        },
+        {
+          "id": "kpi-TotalFailureCount",
+          "component": "kpi-tile",
+          "options": {
+            "label": {
+              "en": "Total Failures",
+              "fa": "کل خرابی‌ها"
+            },
+            "icon": "bi-x-octagon",
+            "iconClass": "bg-icon-amber"
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/kpi-dashboard-grid?f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
+              "idField": "field",
+              "id": "TotalFailureCount",
+              "map": {
+                "value": "value"
+              }
+            }
+          }
+        },
+        {
+          "id": "kpi-AverageAvailabilityPercent",
+          "component": "kpi-tile",
+          "options": {
+            "label": {
+              "en": "Avg. Availability (%)",
+              "fa": "میانگین دسترس‌پذیری (%)"
+            },
+            "icon": "bi-graph-up-arrow",
+            "iconClass": "bg-icon-green"
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/kpi-dashboard-grid?f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
+              "idField": "field",
+              "id": "AverageAvailabilityPercent",
+              "map": {
+                "value": "value"
+              }
+            }
+          }
+        },
+        {
+          "id": "reliability-link",
+          "component": "content-blocks",
+          "options": {
+            "id": "reliability-link",
+            "blocks": [
+              {
+                "type": "link",
+                "href": "/p/reliability",
+                "text": {
+                  "en": "Full reliability details (MTBF/MTTR per equipment)",
+                  "fa": "جزئیات کامل Reliability (MTBF/MTTR در سطح تجهیز)"
+                }
+              }
+            ]
           }
         }
       ]
