@@ -72,11 +72,13 @@ public sealed class LetterPagesOperations(ILetterService letters, ILetterReferra
     public async Task<List<LetterDashboardRow>> DashboardAsync()
     {
         var d = await WorkspaceAsync();
-        return [new LetterDashboardRow(1, d.TotalActive, d.OpenLetters, d.ReceivedLast30Days, d.IssuedLast30Days, d.OpenReferrals, d.OverdueReferrals, d.OverdueResponses, d.AwaitingApproval, d.MyDrafts, d.MyReturnedForRevision, d.MyOpenReferrals)];
+        return [new LetterDashboardRow(1, d.TotalActive, d.OpenLetters, d.ReceivedLast30Days, d.IssuedLast30Days, d.OpenReferrals, d.OverdueReferrals, d.OverdueResponses, d.AwaitingApproval, d.MyDrafts, d.MyReturnedForRevision, d.MyOpenReferrals, currentUser.Roles.Contains("SystemAdmin"))];
     }
 
     public async Task<List<LetterBreakdownRow>> DashboardStatusAsync() => (await WorkspaceAsync()).ByStatus.Select(x => new LetterBreakdownRow(x.Key, x.Value)).ToList();
     public async Task<List<LetterBreakdownRow>> DashboardTypeAsync() => (await WorkspaceAsync()).ByType.Select(x => new LetterBreakdownRow(x.Key, x.Value)).ToList();
+    public async Task<List<LetterBreakdownRow>> DashboardPriorityAsync() => (await WorkspaceAsync()).ByPriority.OrderByDescending(x => x.Value).Select(x => new LetterBreakdownRow(x.Key, x.Value)).ToList();
+
     public async Task<List<LetterBreakdownRow>> DashboardAgingAsync() => (await WorkspaceAsync()).Aging.Select(x => new LetterBreakdownRow(x.Key, x.Count)).ToList();
     public async Task<List<LetterAttentionRow>> AttentionAsync() => (await WorkspaceAsync()).NeedsAttention.Select(a => new LetterAttentionRow(a.LetterId, a.LetterNumber, a.Subject, a.Reason, a.DueDate, a.DaysOverdue)).ToList();
 

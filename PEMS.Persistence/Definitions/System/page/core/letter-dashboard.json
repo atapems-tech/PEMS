@@ -149,6 +149,49 @@
                   "en": "My open referrals",
                   "fa": "ارجاع‌های باز من"
                 }
+              },
+              {
+                "key": "_actions",
+                "type": "actions",
+                "width": 220,
+                "sortable": false,
+                "filterable": false,
+                "header": {
+                  "en": "Actions",
+                  "fa": "عملیات"
+                },
+                "actions": [
+                  {
+                    "key": "remind",
+                    "url": "/a/letter-send-reminders",
+                    "method": "post",
+                    "showWhen": "row.canRunReminders == true",
+                    "confirm": {
+                      "en": "Send overdue reminders now? Reminders already sent today are not repeated.",
+                      "fa": "یادآوری‌های معوق اکنون ارسال شود؟ یادآوری‌هایی که امروز فرستاده شده‌اند تکرار نمی‌شوند."
+                    },
+                    "label": {
+                      "en": "Send overdue reminders now",
+                      "fa": "ارسال یادآوری‌های معوق"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "scope-note",
+          "component": "content-blocks",
+          "options": {
+            "id": "scope-note",
+            "blocks": [
+              {
+                "type": "paragraph",
+                "text": {
+                  "en": "Counts include only the letters you are allowed to see.",
+                  "fa": "شمارش‌ها فقط نامه‌هایی را شامل می‌شوند که اجازه‌ی دیدنشان را دارید."
+                }
               }
             ]
           }
@@ -244,6 +287,52 @@
           }
         },
         {
+          "id": "h-priority",
+          "component": "content-blocks",
+          "options": {
+            "id": "h-priority",
+            "blocks": [
+              {
+                "type": "heading",
+                "level": 6,
+                "text": {
+                  "en": "By priority",
+                  "fa": "بر اساس اولویت"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "priority",
+          "component": "def:related-table",
+          "options": {
+            "id": "priority",
+            "url": "/d/letter-dashboard-priority",
+            "idField": "id",
+            "columns": [
+              {
+                "key": "key",
+                "width": 220,
+                "href": "/p/letters?folder=All&priority={value}",
+                "header": {
+                  "en": "Key",
+                  "fa": "کلید"
+                }
+              },
+              {
+                "key": "count",
+                "width": 100,
+                "type": "number",
+                "header": {
+                  "en": "Count",
+                  "fa": "تعداد"
+                }
+              }
+            ]
+          }
+        },
+        {
           "id": "h-aging",
           "component": "content-blocks",
           "options": {
@@ -255,6 +344,13 @@
                 "text": {
                   "en": "Aging",
                   "fa": "سن نامه‌ها"
+                }
+              },
+              {
+                "type": "paragraph",
+                "text": {
+                  "en": "Days since the letter date; closed, rejected and issued letters are excluded.",
+                  "fa": "روزهای گذشته از تاریخ نامه؛ نامه‌های بسته، ردشده و صادرشده حساب نمی‌شوند."
                 }
               }
             ]
