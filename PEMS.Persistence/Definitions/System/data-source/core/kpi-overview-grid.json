@@ -1,0 +1,26 @@
+{
+  "kind": "data-source",
+  "key": "kpi-overview-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Executive KPI overview",
+    "fa": "خلاصه‌ی وضعیت شاخص‌ها"
+  },
+  "description": {
+    "en": "How many executive KPIs are met, near, missed or without data",
+    "fa": "تعداد شاخص‌های محقق‌شده، نزدیک، محقق‌نشده و بدون داده"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "operation",
+    "parameters": {
+      "model": "Kpi",
+      "action": "Overview",
+      "args": {
+        "fromDate": "param:fromDate",
+        "toDate": "param:toDate"
+      }
+    }
+  }
+}
