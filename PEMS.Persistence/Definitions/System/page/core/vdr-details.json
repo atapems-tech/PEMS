@@ -516,7 +516,8 @@
                 "header": {
                   "en": "Client Transmittal",
                   "fa": "ترنسمیتال کارفرما"
-                }
+                },
+                "href": "/p/transmittal-details?id={raw.clientTransmittalId}"
               },
               {
                 "key": "vendorIssued",
@@ -592,16 +593,6 @@
                 "sortable": false,
                 "filterable": false,
                 "actions": [
-                  {
-                    "key": "client-transmittal",
-                    "url": "/p/transmittal-details?id={raw.clientTransmittalId}",
-                    "method": "get",
-                    "showWhen": "row.clientTransmittalId != null",
-                    "label": {
-                      "en": "Client transmittal",
-                      "fa": "ترنسمیتال کارفرما"
-                    }
-                  },
                   {
                     "key": "upload-ftp",
                     "url": "/f/vdr-upload-ftp?vdrItemId={{params.id}}&submissionId={id}",
