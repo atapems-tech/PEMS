@@ -196,6 +196,46 @@
               }
             ]
           }
+        },
+        {
+          "id": "macro-strategy-goal",
+          "component": "def:related-table",
+          "options": {
+            "id": "corp-strategy-macro-goal-macro-strategy-goal",
+            "title": {
+              "fa": "پیوند استراتژی و هدف کلان",
+              "en": "Macro strategy and goal link"
+            },
+            "url": "/d/corp-strategy-macro-strategy-goal-grid?f.macroGoalId={{params.id|url}}",
+            "idField": "id",
+            "columns": [
+              {
+                "key": "macroStrategyName",
+                "header": {
+                  "fa": "استراتژی کلان",
+                  "en": "Macro strategy"
+                },
+                "width": 160
+              }
+            ]
+          }
+        },
+        {
+          "id": "macro-strategy-goal-new",
+          "component": "content-blocks",
+          "options": {
+            "id": "macro-strategy-goal-new",
+            "blocks": [
+              {
+                "type": "link",
+                "href": "/f/corp-strategy-macro-strategy-goal-create?macroGoalId={{params.id|url}}",
+                "text": {
+                  "fa": "جدید: پیوند استراتژی و هدف کلان",
+                  "en": "New: Macro strategy and goal link"
+                }
+              }
+            ]
+          }
         }
       ]
     }

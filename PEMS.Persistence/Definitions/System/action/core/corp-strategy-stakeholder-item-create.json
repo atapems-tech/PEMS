@@ -28,7 +28,8 @@
               "textFa": "textFa",
               "itemOwner": "itemOwner",
               "reviewPeriod": "reviewPeriod",
-              "mechanism": "mechanism"
+              "mechanism": "mechanism",
+              "priority": "priority"
             },
             "required": [
               "stakeholderId",

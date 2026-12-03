@@ -37,6 +37,13 @@
                 }
               },
               {
+                "key": "kpiPrefix",
+                "label": {
+                  "fa": "پیشوند بانک شاخص واحد",
+                  "en": "Indicator bank prefix of the unit"
+                }
+              },
+              {
                 "key": "vision",
                 "label": {
                   "fa": "چشم‌انداز (انگلیسی)",

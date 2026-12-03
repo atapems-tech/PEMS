@@ -137,6 +137,15 @@
                   "en": "Review period"
                 },
                 "width": 160
+              },
+              {
+                "key": "priority",
+                "header": {
+                  "fa": "اولویت",
+                  "en": "Priority"
+                },
+                "width": 160,
+                "type": "number"
               }
             ]
           }
@@ -196,6 +205,14 @@
                 },
                 "width": 160,
                 "type": "number"
+              },
+              {
+                "key": "trendName",
+                "header": {
+                  "fa": "روند",
+                  "en": "Trend"
+                },
+                "width": 160
               }
             ]
           }

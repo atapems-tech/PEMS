@@ -54,6 +54,13 @@
                 "type": "number"
               },
               {
+                "key": "trendName",
+                "label": {
+                  "fa": "روند",
+                  "en": "Trend"
+                }
+              },
+              {
                 "key": "finding",
                 "label": {
                   "fa": "یافته (انگلیسی)",

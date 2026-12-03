@@ -21,6 +21,7 @@
         "reviewYear",
         "half",
         "satisfaction",
+        "trend",
         "finding",
         "findingFa",
         "followUp",
@@ -37,6 +38,11 @@
         {
           "name": "stakeholderName",
           "field": "stakeholderId",
+          "label": "title"
+        },
+        {
+          "name": "trendName",
+          "field": "trend",
           "label": "title"
         }
       ]

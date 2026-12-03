@@ -1,0 +1,51 @@
+{
+  "kind": "form",
+  "key": "corp-strategy-macro-strategy-goal-edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ویرایش: پیوند استراتژی و هدف کلان",
+    "en": "Edit: Macro strategy and goal link"
+  },
+  "description": {
+    "fa": "فرم ویرایش پیوند استراتژی و هدف کلان",
+    "en": "Form to edit a macro strategy and goal link"
+  },
+  "payload": {
+    "id": "corp-strategy-macro-strategy-goal-edit",
+    "openIn": "dialog",
+    "title": {
+      "fa": "ویرایش: پیوند استراتژی و هدف کلان",
+      "en": "Edit: Macro strategy and goal link"
+    },
+    "submitLabel": {
+      "fa": "ذخیره",
+      "en": "Save"
+    },
+    "actionKey": "corp-strategy-macro-strategy-goal-update",
+    "columns": 2,
+    "warnOnLeave": true,
+    "fields": [
+      {
+        "name": "macroStrategyId",
+        "label": {
+          "fa": "استراتژی کلان",
+          "en": "Macro strategy"
+        },
+        "kind": "select",
+        "optionsFrom": "corp-strategy-macro-strategy-options",
+        "required": true
+      },
+      {
+        "name": "macroGoalId",
+        "label": {
+          "fa": "هدف کلان",
+          "en": "Macro goal"
+        },
+        "kind": "select",
+        "optionsFrom": "corp-strategy-macro-goal-options",
+        "required": true
+      }
+    ]
+  }
+}

@@ -45,6 +45,15 @@
         "optionsFrom": "corp-strategy-department-options"
       },
       {
+        "name": "kpiPrefix",
+        "label": {
+          "fa": "پیشوند بانک شاخص واحد",
+          "en": "Indicator bank prefix of the unit"
+        },
+        "kind": "text",
+        "maxLength": 20
+      },
+      {
         "name": "vision",
         "label": {
           "fa": "چشم‌انداز (انگلیسی)",

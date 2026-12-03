@@ -1,0 +1,34 @@
+{
+  "kind": "action",
+  "key": "corp-strategy-macro-strategy-goal-update",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ویرایش: پیوند استراتژی و هدف کلان",
+    "en": "Edit: Macro strategy and goal link"
+  },
+  "description": {
+    "fa": "یک ردیف را ویرایش می‌کند (شناسه‌ی ارسالی آن را مشخص می‌کند).",
+    "en": "Updates a row (the posted id names it)."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.update",
+    "parameters": {
+      "recordType": "corp-strategy-macro-strategy-goal",
+      "map": {
+        "macroStrategyId": "macroStrategyId",
+        "macroGoalId": "macroGoalId"
+      },
+      "required": [
+        "macroStrategyId",
+        "macroGoalId"
+      ]
+    },
+    "success": {
+      "fa": "ذخیره شد.",
+      "en": "Saved."
+    },
+    "redirect": "/p/corp-strategy-macro-strategy-goal"
+  }
+}
