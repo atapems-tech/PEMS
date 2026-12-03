@@ -27,7 +27,8 @@
               "titleFa": "titleFa",
               "category": "category",
               "categoryFa": "categoryFa",
-              "specialistOwner": "specialistOwner"
+              "specialistOwner": "specialistOwner",
+              "departmentId": "departmentId"
             },
             "required": [
               "code",

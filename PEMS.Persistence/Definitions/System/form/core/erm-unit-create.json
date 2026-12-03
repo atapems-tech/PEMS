@@ -80,7 +80,17 @@
           "fa": "مالک تخصصی",
           "en": "Specialist owner"
         },
-        "kind": "text"
+        "kind": "select",
+        "optionsFrom": "erm-user-options"
+      },
+      {
+        "name": "departmentId",
+        "label": {
+          "fa": "واحد سازمانی",
+          "en": "Organization department"
+        },
+        "kind": "select",
+        "optionsFrom": "erm-department-options"
       }
     ]
   }

@@ -69,7 +69,8 @@
           "fa": "مالک",
           "en": "Owner"
         },
-        "kind": "text"
+        "kind": "select",
+        "optionsFrom": "erm-user-options"
       },
       {
         "name": "effectiveness",

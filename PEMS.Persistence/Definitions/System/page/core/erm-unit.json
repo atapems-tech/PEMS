@@ -46,6 +46,14 @@
           "width": 140
         },
         {
+          "key": "departmentName",
+          "header": {
+            "fa": "واحد سازمانی",
+            "en": "Organization department"
+          },
+          "width": 140
+        },
+        {
           "key": "specialistOwner",
           "header": {
             "fa": "مالک تخصصی",

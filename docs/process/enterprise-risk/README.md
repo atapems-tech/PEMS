@@ -33,7 +33,7 @@ Verdicts: **covered** (reuse, nothing new), **partial** (reuse plus an addition 
 | Umbrella procedure, policy, appetite document, process card | Help Center | new: neutral reference text here and as Help articles | this folder, `erm-procedure-*` |
 | Work instructions and forms of the source process | - | rewritten as neutral fa/en procedures; forms became record types and forms; no logo, name, code prefix or real data | this folder |
 | Risk committee charter, working-group instructions | Documents fit document control (DCC) | covered (as documents) + reference text | #971 |
-| Committee and working-group meetings, minutes | `Meeting` (platform entity) | covered; the lookup from a governance body waits for SCRUM-1006 | #971 |
+| Committee and working-group meetings, minutes | `Meeting` (platform entity) | covered; the lookup from a governance body waits until Meeting is in the entity catalog (SCRUM-1006 covers catalog entities only) | #971 |
 | Domain risk (MOC, work request, vendor, asset criticality, RCM/FMEA) | Exists | covered (different subject, untouched) | - |
 | Units, categories, RBS/OBS, criteria, appetite | - | new, built as definitions | #953 |
 | Identification form, register, assessments, controls | - | new, built as definitions | #960 |
@@ -64,6 +64,7 @@ All files are `PEMS.Persistence/Definitions/System/{kind}/core/erm-*.json` (appK
 | Maturity (on the generic model) | `reference-data/erm-maturity-criteria`: 6 dimensions x 5 levels for `maturity-criterion`; assessments and rows are the generic `maturity-assessments` pages; `erm-initiative` (INI- per Jalali year) is the improvement roadmap |
 | Indicators (on the shared bank) | `reference-data/risk-indicators`: ERM-01..07 as `indicators-indicator` rows, no targets (the key sorts after the `indicators-*` option lists it names); `erm-kri.indicatorId` links a KRI to a bank indicator |
 | Risk matrix read | `erm-matrix`: count and share per severity and probability (two group fields, SCRUM-1009), the data of the future heat map |
+| Pickers (SCRUM-1006) | every person field is a select from `erm-user-options` (`user-options`); `erm-unit.departmentId` links a risk unit to the platform Department (`entity:Department`, options `erm-department-options`; the name shows only to users who may read departments) |
 | Menu, Help | `erm-menu` (also links Maturity assessment, Maturity criteria, Indicators); `erm-procedure-01..07` |
 | Demo rows | `erm-sample-*` (`sample: true`), synthetic |
 
@@ -74,7 +75,7 @@ All files are `PEMS.Persistence/Definitions/System/{kind}/core/erm-*.json` (appK
 | Thresholds of the level as settings (today 6 and 10 in the expression) | SCRUM-1007 |
 | 5 by 5 heat map from records | SCRUM-1008 |
 | Group label of a lookup field in an aggregate read (risks by unit, events by risk show the row id today, so they stay off the dashboard) | not in SCRUM-1009 (#863); asked on SCRUM-1009 |
-| Lookup to platform entities (org unit, person, Meeting) | SCRUM-1006 |
+| Lookup from a governance body to Meeting (not yet in the entity catalog) | Meeting registered in the entity catalog (follow-up of SCRUM-1006) |
 | Overdue and due reminders, escalation | #61 |
 | Tree editing of RBS / OBS | SCRUM-783 |
 | Monthly report snapshot | #59 |

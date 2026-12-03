@@ -114,7 +114,8 @@
           "fa": "مالک ریسک",
           "en": "Risk owner"
         },
-        "kind": "text"
+        "kind": "select",
+        "optionsFrom": "erm-user-options"
       }
     ]
   }

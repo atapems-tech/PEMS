@@ -70,6 +70,15 @@
           "fa": "مالک تخصصی",
           "en": "Specialist owner"
         }
+      },
+      {
+        "name": "departmentId",
+        "type": "lookup",
+        "target": "entity:Department",
+        "title": {
+          "fa": "واحد سازمانی",
+          "en": "Organization department"
+        }
       }
     ],
     "permissions": {
