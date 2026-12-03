@@ -27,7 +27,8 @@
         "thu",
         "fri",
         "doneDays",
-        "remarks"
+        "remarks",
+        "donePct"
       ],
       "sort": [
         "itemId"

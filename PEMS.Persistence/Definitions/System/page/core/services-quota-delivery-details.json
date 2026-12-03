@@ -80,6 +80,15 @@
                 },
                 "width": 100,
                 "type": "number"
+              },
+              {
+                "key": "share",
+                "header": {
+                  "fa": "سهم از اقلام (۰ تا ۱)",
+                  "en": "Share of items (0 to 1)"
+                },
+                "width": 150,
+                "type": "number"
               }
             ]
           }

@@ -1,0 +1,468 @@
+{
+  "kind": "page",
+  "key": "services-report",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "گزارش خدمات و پشتیبانی",
+    "en": "Services and support report"
+  },
+  "description": {
+    "fa": "گزارش خدمات و پشتیبانی",
+    "en": "Services and support report"
+  },
+  "payload": {
+    "layout": "dashboard-page",
+    "route": "services-report",
+    "permission": "Services.View",
+    "regions": {
+      "kpis": [
+        {
+          "id": "vehicle-requests",
+          "component": "kpi-tile",
+          "options": {
+            "label": {
+              "fa": "درخواست‌های خودرو",
+              "en": "Vehicle requests"
+            },
+            "icon": "bi-car-front"
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/services-total-vehicle-requests",
+              "first": true,
+              "map": {
+                "value": "value"
+              }
+            }
+          }
+        },
+        {
+          "id": "travel-cost",
+          "component": "kpi-tile",
+          "options": {
+            "label": {
+              "fa": "هزینه‌ی ایاب‌وذهاب",
+              "en": "Travel cost"
+            },
+            "icon": "bi-cash-coin"
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/services-total-travel-cost",
+              "first": true,
+              "map": {
+                "value": "value"
+              }
+            }
+          }
+        },
+        {
+          "id": "cleaning-pct",
+          "component": "kpi-tile",
+          "options": {
+            "label": {
+              "fa": "درصد انجام نظافت",
+              "en": "Cleaning done %"
+            },
+            "icon": "bi-percent"
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/services-total-cleaning",
+              "first": true,
+              "map": {
+                "value": "donePct"
+              }
+            }
+          }
+        },
+        {
+          "id": "pantry-rating",
+          "component": "kpi-tile",
+          "options": {
+            "label": {
+              "fa": "میانگین آبدارخانه (از ۴)",
+              "en": "Pantry average (of 4)"
+            },
+            "icon": "bi-cup-hot"
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/services-total-pantry",
+              "first": true,
+              "map": {
+                "value": "value"
+              }
+            }
+          }
+        },
+        {
+          "id": "day-labour",
+          "component": "kpi-tile",
+          "options": {
+            "label": {
+              "fa": "درخواست‌های روزمزد",
+              "en": "Day-labour requests"
+            },
+            "icon": "bi-people"
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/services-total-day-labour",
+              "first": true,
+              "map": {
+                "value": "value"
+              }
+            }
+          }
+        },
+        {
+          "id": "welfare-cost",
+          "component": "kpi-tile",
+          "options": {
+            "label": {
+              "fa": "هزینه‌ی فعالیت‌های رفاهی",
+              "en": "Welfare activity cost"
+            },
+            "icon": "bi-trophy"
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/services-total-sport",
+              "first": true,
+              "map": {
+                "value": "cost"
+              }
+            }
+          }
+        }
+      ],
+      "main": [
+        {
+          "id": "kitchen-conformity",
+          "component": "def:related-table",
+          "options": {
+            "id": "kitchen-conformity",
+            "title": {
+              "fa": "انطباق بازرسی آشپزخانه",
+              "en": "Kitchen inspection conformity"
+            },
+            "url": "/d/services-inspection-conformity",
+            "idField": "resultId",
+            "columns": [
+              {
+                "key": "resultId",
+                "header": {
+                  "fa": "نتیجه",
+                  "en": "Result"
+                },
+                "width": 140
+              },
+              {
+                "key": "items",
+                "header": {
+                  "fa": "اقلام",
+                  "en": "Items"
+                },
+                "width": 90,
+                "type": "number"
+              },
+              {
+                "key": "share",
+                "header": {
+                  "fa": "سهم از اقلام (۰ تا ۱)",
+                  "en": "Share of items (0 to 1)"
+                },
+                "width": 150,
+                "type": "number"
+              }
+            ]
+          }
+        },
+        {
+          "id": "accommodation-conformity",
+          "component": "def:related-table",
+          "options": {
+            "id": "accommodation-conformity",
+            "title": {
+              "fa": "انطباق بازرسی اسکان",
+              "en": "Accommodation inspection conformity"
+            },
+            "url": "/d/services-accommodation-conformity",
+            "idField": "resultId",
+            "columns": [
+              {
+                "key": "resultId",
+                "header": {
+                  "fa": "نتیجه",
+                  "en": "Result"
+                },
+                "width": 140
+              },
+              {
+                "key": "items",
+                "header": {
+                  "fa": "اقلام",
+                  "en": "Items"
+                },
+                "width": 90,
+                "type": "number"
+              },
+              {
+                "key": "share",
+                "header": {
+                  "fa": "سهم از اقلام (۰ تا ۱)",
+                  "en": "Share of items (0 to 1)"
+                },
+                "width": 150,
+                "type": "number"
+              }
+            ]
+          }
+        },
+        {
+          "id": "meals-by-unit",
+          "component": "def:related-table",
+          "options": {
+            "id": "meals-by-unit",
+            "title": {
+              "fa": "وعده‌ها به تفکیک واحد",
+              "en": "Meals by unit"
+            },
+            "url": "/d/services-meals-by-unit",
+            "idField": "unit",
+            "columns": [
+              {
+                "key": "unit",
+                "header": {
+                  "fa": "واحد",
+                  "en": "Unit"
+                },
+                "width": 140
+              },
+              {
+                "key": "days",
+                "header": {
+                  "fa": "روز",
+                  "en": "Days"
+                },
+                "width": 90,
+                "type": "number"
+              },
+              {
+                "key": "mealsTotal",
+                "header": {
+                  "fa": "وعده",
+                  "en": "Meals"
+                },
+                "width": 90,
+                "type": "number"
+              }
+            ]
+          }
+        }
+      ],
+      "middle": [
+        {
+          "id": "quota-by-item",
+          "component": "def:related-table",
+          "options": {
+            "id": "quota-by-item",
+            "title": {
+              "fa": "سهمیه‌ی تحویلی به تفکیک قلم",
+              "en": "Quota delivered by item"
+            },
+            "url": "/d/services-quota-by-item",
+            "idField": "itemId",
+            "columns": [
+              {
+                "key": "itemId",
+                "header": {
+                  "fa": "قلم",
+                  "en": "Item"
+                },
+                "width": 140
+              },
+              {
+                "key": "deliveries",
+                "header": {
+                  "fa": "تحویل",
+                  "en": "Deliveries"
+                },
+                "width": 90,
+                "type": "number"
+              },
+              {
+                "key": "quantity",
+                "header": {
+                  "fa": "تعداد",
+                  "en": "Quantity"
+                },
+                "width": 90,
+                "type": "number"
+              }
+            ]
+          }
+        },
+        {
+          "id": "staff-by-criterion",
+          "component": "def:related-table",
+          "options": {
+            "id": "staff-by-criterion",
+            "title": {
+              "fa": "ارزیابی نیروها به تفکیک معیار",
+              "en": "Staff evaluation by criterion"
+            },
+            "url": "/d/services-staff-evaluation-by-criterion",
+            "idField": "criterionId",
+            "columns": [
+              {
+                "key": "criterionId",
+                "header": {
+                  "fa": "معیار",
+                  "en": "Criterion"
+                },
+                "width": 140
+              },
+              {
+                "key": "rows",
+                "header": {
+                  "fa": "ردیف",
+                  "en": "Rows"
+                },
+                "width": 90,
+                "type": "number"
+              },
+              {
+                "key": "avgScore",
+                "header": {
+                  "fa": "میانگین امتیاز",
+                  "en": "Average score"
+                },
+                "width": 120,
+                "type": "number"
+              }
+            ]
+          }
+        },
+        {
+          "id": "labour-by-status",
+          "component": "def:related-table",
+          "options": {
+            "id": "labour-by-status",
+            "title": {
+              "fa": "روزمزد به تفکیک وضعیت",
+              "en": "Day-labour requests by status"
+            },
+            "url": "/d/services-day-labour-by-status",
+            "idField": "status",
+            "columns": [
+              {
+                "key": "status",
+                "header": {
+                  "fa": "وضعیت",
+                  "en": "Status"
+                },
+                "width": 160
+              },
+              {
+                "key": "requests",
+                "header": {
+                  "fa": "تعداد",
+                  "en": "Requests"
+                },
+                "width": 90,
+                "type": "number"
+              }
+            ]
+          }
+        }
+      ],
+      "side": [
+        {
+          "id": "sport-by-activity",
+          "component": "def:related-table",
+          "options": {
+            "id": "sport-by-activity",
+            "title": {
+              "fa": "فعالیت ورزشی به تفکیک نوع",
+              "en": "Sport activities by type"
+            },
+            "url": "/d/services-sport-by-activity",
+            "idField": "activityId",
+            "columns": [
+              {
+                "key": "activityId",
+                "header": {
+                  "fa": "فعالیت",
+                  "en": "Activity"
+                },
+                "width": 120
+              },
+              {
+                "key": "activities",
+                "header": {
+                  "fa": "تعداد",
+                  "en": "Activities"
+                },
+                "width": 90,
+                "type": "number"
+              },
+              {
+                "key": "participants",
+                "header": {
+                  "fa": "شرکت‌کننده",
+                  "en": "Participants"
+                },
+                "width": 90,
+                "type": "number"
+              },
+              {
+                "key": "cost",
+                "header": {
+                  "fa": "هزینه",
+                  "en": "Cost"
+                },
+                "width": 110,
+                "type": "number"
+              }
+            ]
+          }
+        },
+        {
+          "id": "flights-by-result",
+          "component": "def:related-table",
+          "options": {
+            "id": "flights-by-result",
+            "title": {
+              "fa": "پروازها به تفکیک نتیجه",
+              "en": "Flights by result"
+            },
+            "url": "/d/services-flights-by-result",
+            "idField": "resultId",
+            "columns": [
+              {
+                "key": "resultId",
+                "header": {
+                  "fa": "نتیجه",
+                  "en": "Result"
+                },
+                "width": 120
+              },
+              {
+                "key": "flights",
+                "header": {
+                  "fa": "تعداد",
+                  "en": "Flights"
+                },
+                "width": 90,
+                "type": "number"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}
