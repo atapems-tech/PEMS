@@ -1,0 +1,25 @@
+{
+  "kind": "data-source",
+  "key": "procurement-package-stages",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Procurement package: stages",
+    "fa": "پکیج تدارکات: مراحل"
+  },
+  "description": {
+    "en": "Procurement package: stages",
+    "fa": "پکیج تدارکات: مراحل"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "operation",
+    "parameters": {
+      "model": "ProcurementPackage",
+      "action": "Stages",
+      "args": {
+        "id": "param:id"
+      }
+    }
+  }
+}

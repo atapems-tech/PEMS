@@ -64,7 +64,8 @@
                 "label": {
                   "en": "Status",
                   "fa": "وضعیت"
-                }
+                },
+                "type": "badge"
               },
               {
                 "key": "mrs",
@@ -98,7 +99,103 @@
                 },
                 "type": "date"
               }
-            ]
+            ],
+            "hero": {
+              "titleKey": "packageNumber",
+              "subtitleKey": "title",
+              "metaTemplate": "{{project}} · {{discipline}}",
+              "badges": [
+                {
+                  "key": "status",
+                  "tone": "warning",
+                  "tones": {
+                    "Closed": "success",
+                    "Cancelled": "neutral"
+                  }
+                },
+                {
+                  "key": "stage",
+                  "tone": "info"
+                }
+              ],
+              "actions": [
+                {
+                  "label": {
+                    "en": "Relationships",
+                    "fa": "روابط"
+                  },
+                  "href": "/p/relationship-explorer?kind=package&id={{procurementPackageId}}",
+                  "icon": "bi-diagram-3"
+                },
+                {
+                  "label": {
+                    "en": "Tenders",
+                    "fa": "مناقصه‌ها"
+                  },
+                  "href": "/p/tenders?procurementPackageId={{procurementPackageId}}",
+                  "icon": "bi-list-ul"
+                },
+                {
+                  "label": {
+                    "en": "New tender",
+                    "fa": "مناقصه‌ی جدید"
+                  },
+                  "href": "/f/tender-create?procurementPackageId={{procurementPackageId}}",
+                  "icon": "bi-plus-lg"
+                },
+                {
+                  "label": {
+                    "en": "Move to a stage",
+                    "fa": "انتقال به مرحله"
+                  },
+                  "href": "/f/procurement-package-advance?packageId={{procurementPackageId}}",
+                  "icon": "bi-arrow-right-circle",
+                  "modal": true,
+                  "when": "isOpen"
+                },
+                {
+                  "label": {
+                    "en": "Link existing MR",
+                    "fa": "پیوند MR موجود"
+                  },
+                  "href": "/f/procurement-package-link-mr?packageId={{procurementPackageId}}",
+                  "icon": "bi-link-45deg",
+                  "modal": true,
+                  "when": "isOpen"
+                },
+                {
+                  "label": {
+                    "en": "Add clarification",
+                    "fa": "افزودن شفاف‌سازی"
+                  },
+                  "href": "/f/procurement-package-add-communication?packageId={{procurementPackageId}}",
+                  "icon": "bi-chat-left-text",
+                  "modal": true,
+                  "when": "isOpen"
+                },
+                {
+                  "label": {
+                    "en": "Record approval",
+                    "fa": "ثبت تأیید"
+                  },
+                  "href": "/f/procurement-package-approve?packageId={{procurementPackageId}}",
+                  "icon": "bi-check2-square",
+                  "modal": true,
+                  "when": "isOpen"
+                },
+                {
+                  "label": {
+                    "en": "Close out package",
+                    "fa": "بستن پکیج"
+                  },
+                  "href": "/f/procurement-package-closeout?packageId={{procurementPackageId}}",
+                  "icon": "bi-flag",
+                  "primary": true,
+                  "modal": true,
+                  "when": "canCloseout"
+                }
+              ]
+            }
           },
           "bindings": {
             "record": {
@@ -109,66 +206,83 @@
           }
         },
         {
-          "id": "actions",
-          "component": "content-blocks",
+          "id": "stages",
+          "component": "stepper",
           "options": {
-            "id": "actions",
-            "blocks": [
+            "label": {
+              "en": "Package stages",
+              "fa": "مراحل پکیج"
+            }
+          },
+          "bindings": {
+            "steps": {
+              "source": "/d/procurement-package-stages?f.id={{params.id|url}}",
+              "labelField": "stepLabel",
+              "stateField": "step"
+            }
+          }
+        },
+        {
+          "id": "pkgTenders",
+          "component": "def:related-table",
+          "options": {
+            "id": "pkgTenders",
+            "title": {
+              "en": "Tenders, awards and contracts",
+              "fa": "مناقصه‌ها، برنده‌ها و قراردادها"
+            },
+            "url": "/d/procurement-package-tenders?f.id={{params.id|url}}",
+            "idField": "tenderId",
+            "columns": [
               {
-                "type": "link",
-                "href": "/f/procurement-package-advance?packageId={{params.id}}",
-                "text": {
-                  "en": "Move to a stage",
-                  "fa": "رفتن به مرحله"
-                }
+                "key": "tenderNumber",
+                "header": {
+                  "en": "Tender",
+                  "fa": "مناقصه"
+                },
+                "width": 140
               },
               {
-                "type": "link",
-                "href": "/f/procurement-package-link-mr?packageId={{params.id}}",
-                "text": {
-                  "en": "Link an MR",
-                  "fa": "پیوند MR"
-                }
+                "key": "title",
+                "header": {
+                  "en": "Title",
+                  "fa": "عنوان"
+                },
+                "width": 260
               },
               {
-                "type": "link",
-                "href": "/f/procurement-package-add-communication?packageId={{params.id}}",
-                "text": {
-                  "en": "Add a clarification",
-                  "fa": "افزودن شفاف‌سازی"
-                }
+                "key": "status",
+                "header": {
+                  "en": "Status",
+                  "fa": "وضعیت"
+                },
+                "width": 120
               },
               {
-                "type": "link",
-                "href": "/f/procurement-package-approve?packageId={{params.id}}",
-                "text": {
-                  "en": "Record an approval decision",
-                  "fa": "ثبت تصمیم تأیید"
-                }
+                "key": "awardedVendor",
+                "header": {
+                  "en": "Awarded to",
+                  "fa": "برنده"
+                },
+                "width": 180
               },
               {
-                "type": "link",
-                "href": "/f/procurement-package-closeout?packageId={{params.id}}",
-                "text": {
-                  "en": "Close out the package",
-                  "fa": "بستن بسته"
-                }
+                "key": "awardedDate",
+                "header": {
+                  "en": "Awarded",
+                  "fa": "تاریخ"
+                },
+                "width": 130,
+                "type": "date"
               },
               {
-                "type": "link",
-                "href": "/p/tenders?procurementPackageId={{params.id}}",
-                "text": {
-                  "en": "Tenders of this package",
-                  "fa": "مناقصه‌های این بسته"
-                }
-              },
-              {
-                "type": "link",
-                "href": "/p/procurement-packages",
-                "text": {
-                  "en": "Back to the list",
-                  "fa": "بازگشت به فهرست"
-                }
+                "key": "contractId",
+                "header": {
+                  "en": "Contract id",
+                  "fa": "قرارداد"
+                },
+                "width": 110,
+                "type": "number"
               }
             ]
           }
@@ -462,71 +576,6 @@
                 },
                 "width": 140,
                 "type": "date"
-              }
-            ]
-          }
-        },
-        {
-          "id": "pkgTenders",
-          "component": "def:related-table",
-          "options": {
-            "id": "pkgTenders",
-            "title": {
-              "en": "Tenders, awards and contracts",
-              "fa": "مناقصه‌ها، برنده‌ها و قراردادها"
-            },
-            "url": "/d/procurement-package-tenders?f.id={{params.id|url}}",
-            "idField": "tenderId",
-            "columns": [
-              {
-                "key": "tenderNumber",
-                "header": {
-                  "en": "Tender",
-                  "fa": "مناقصه"
-                },
-                "width": 140
-              },
-              {
-                "key": "title",
-                "header": {
-                  "en": "Title",
-                  "fa": "عنوان"
-                },
-                "width": 260
-              },
-              {
-                "key": "status",
-                "header": {
-                  "en": "Status",
-                  "fa": "وضعیت"
-                },
-                "width": 120
-              },
-              {
-                "key": "awardedVendor",
-                "header": {
-                  "en": "Awarded to",
-                  "fa": "برنده"
-                },
-                "width": 180
-              },
-              {
-                "key": "awardedDate",
-                "header": {
-                  "en": "Awarded",
-                  "fa": "تاریخ"
-                },
-                "width": 130,
-                "type": "date"
-              },
-              {
-                "key": "contractId",
-                "header": {
-                  "en": "Contract id",
-                  "fa": "قرارداد"
-                },
-                "width": 110,
-                "type": "number"
               }
             ]
           }

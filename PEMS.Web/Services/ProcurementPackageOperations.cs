@@ -17,6 +17,16 @@ public sealed class ProcurementPackageOperations(IProcurementPackageService serv
 
     public async Task<List<ProcurementPackageRow>> DetailAsync(int id) => (await service.GetDetailAsync(id)) is { } d ? [Row(d.Summary)] : [];
 
+    private static readonly string[] Stages = ["MR", "VendorInquiry", "TechnicalClarification", "MRQ", "Response", "Approval", "Closeout"];
+
+    public async Task<List<ProcurementPackageStageRow>> StagesAsync(int id)
+    {
+        if (await service.GetDetailAsync(id) is not { } d) return [];
+        var current = Array.IndexOf(Stages, d.Summary.Stage);
+        var closed = d.Summary.Status == "Closed";
+        return Stages.Select((stage, i) => new ProcurementPackageStageRow(stage, closed || i < current ? "done" : i == current ? "current" : "upcoming", stage)).ToList();
+    }
+
     public async Task<List<MaterialRequisitionRow>> MrsAsync(int id)
         => (await service.GetDetailAsync(id))?.MaterialRequisitions.Select(m => new MaterialRequisitionRow(m.MRId, m.MRNumber, m.ProjectName, m.DisciplineName, m.Description, m.RequiredDate, m.Status, m.CreatedDate, m.QuotationsCount)).ToList() ?? [];
 
