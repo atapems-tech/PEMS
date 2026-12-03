@@ -15,10 +15,12 @@ namespace PEMS.Persistence.Services.SearchProviders;
 /// </summary>
 public class HelpArticleSearchProvider : ISearchableEntityProvider
 {
+    private static string T(string fa, string en) => System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "fa" ? fa : en;
+
     private readonly PEMSDbContext _context;
 
     public string EntityType => "HelpArticle";
-    public string DisplayName => "راهنما";
+    public string DisplayName => T("راهنما", "Help articles");
     // SCRUM-64 security contract: the rule of the page the results open.
     public SearchAccessRule Access => SearchAccessRule.AnyUser(rowScope: "published articles only");
 

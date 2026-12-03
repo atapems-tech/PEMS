@@ -9,6 +9,24 @@ and theme and were reconstructed from the git history (initial import 2026-09-05
 
 - SCRUM-1165: the shared partials nothing renders at run time are deleted: `_BarcodePanel`, `_EquipmentIdentity`, `_RcmErrors`, `_HelpStandardBadges`, `_HelpVisual`, `_HelpNodeTree`, `_PemsResourceHeader`, `_BkChartScripts`, `_BkChartStyles` (pages load the chart bundle with the `script-island` component), the `_PageHeader` and `_Pagination` adapters and the PEMS.UI partials behind them (`_PemsPageHeader`, `_PemsPagination`), with `BarcodePanelViewModel`, `ResourceHeaderViewModel`, `PaginationViewModel`, the types only they used (`PaginationModel`, `PaginationTexts`, `PaginationView`, `PageHeaderModel`, `HelpVisualTreeBuilder`, `HelpNodeTreeItem`). Their golden files and the tests that only checked them are dropped; nothing a user sees changes.
 
+## 2026-12-04 - SCRUM-1131: MDR import project choices on the generic entity provider (hamid)
+
+### Changed
+
+- SCRUM-1131 (Robust DEC B11, unit mdr): `mdr-import-project-options-opts` (the upload, rematch and fix-statuses forms) and `mdr-import-project-options` read the active `Project` rows, sorted by name, through `entity-options` and `entity`.
+  - Both keep the operation's permission `MDRImport.View`.
+  - `DocImportPage.MdrProjectOptions` is removed from `IDocImportPagesOperations` and `DocImportPagesOperations`.
+
+## 2026-12-04 - SCRUM-1127: Robust DEC B7, the job plan tasks on the generic entity grid (hamid)
+
+### Changed
+
+- SCRUM-1127: `job-plan-tasks` (the tasks on the job plan details page) is an entity grid over `MaintenanceTasks` (active tasks, by task number), filtered by the page on `jobPlanId`, instead of the `JobPlanPage.Tasks` operation. Same rows and columns. `MaintenanceTask` is registered read only with `JobPlan.View`.
+
+### Removed
+
+- SCRUM-1127: the `JobPlanPage.Tasks` operation and the uncalled `JobPlanPage.Skills` and `JobPlanPage.Materials` (listed as uncalled by the SCRUM-1097 inventory), with their row records.
+
 ## 2026-12-04 - SCRUM-1060: Robust DEC B9, intake project choices on the generic entity-options provider (hamid)
 
 ### Changed

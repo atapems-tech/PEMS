@@ -13,12 +13,21 @@
   },
   "payload": {
     "kind": "grid",
-    "provider": "operation",
+    "provider": "entity",
     "parameters": {
-      "model": "JobPlanPage",
-      "action": "Tasks",
-      "args": {
-        "id": "param:id"
+      "entity": "MaintenanceTask",
+      "fields": [
+        "JobPlanId",
+        "TaskNumber",
+        "Title",
+        "Description",
+        "EstimatedDurationMinutes"
+      ],
+      "sort": [
+        "TaskNumber"
+      ],
+      "where": {
+        "IsActive": true
       }
     }
   }

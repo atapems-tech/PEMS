@@ -155,8 +155,8 @@
               "en": "Tasks",
               "fa": "مراحل"
             },
-            "url": "/d/job-plan-tasks?f.id={{params.id|url}}",
-            "idField": "id",
+            "url": "/d/job-plan-tasks?f.jobPlanId=eq:{{params.id|url}}",
+            "idField": "maintenanceTaskId",
             "columns": [
               {
                 "key": "taskNumber",

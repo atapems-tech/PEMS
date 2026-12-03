@@ -44,5 +44,4 @@ public sealed class DocImportPagesOperations(IVDRImportService vdr, IMDRImportSe
             r.ValidationStatus, r.ValidationMessage, r.IsDuplicate ? "Update existing" : "New", staged && !r.IncludeInCommit, staged && r.IncludeInCommit)).ToList();
     }
 
-    public Task<List<DocImportChoice>> MdrProjectOptionsAsync() => ProjectsAsync();
 }

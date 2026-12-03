@@ -15,6 +15,8 @@ namespace PEMS.Persistence.Services;
 /// </summary>
 public class GlobalSearchService : IGlobalSearchService
 {
+    private static string T(string fa, string en) => System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "fa" ? fa : en;
+
     private readonly IEnumerable<ISearchableEntityProvider> _providers;
     private readonly IPermissionService _permissions;
     private readonly ICurrentUserContext _currentUser;
@@ -100,7 +102,7 @@ public class GlobalSearchService : IGlobalSearchService
             // طبق اصل "بدون شکست خاموش": نوع موجودیت ناشناخته باید صریح مشخص باشد، نه فقط
             // یک نتیجه‌ی خالی که کاربر فکر کند جستجویش نتیجه‌ای نداشته
             throw new InvalidOperationException(
-                $"نوع موجودیت «{entityType}» در Global Search Framework ثبت نشده است. Providerهای موجود: " +
+                T($"نوع موجودیت «{entityType}» در Global Search Framework ثبت نشده است. Providerهای موجود: ", $"The entity type «{entityType}» is not registered in the global search. Registered providers: ") +
                 string.Join(", ", _providers.Select(p => p.EntityType)));
         }
 

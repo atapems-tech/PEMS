@@ -13,10 +13,19 @@
   },
   "payload": {
     "kind": "grid",
-    "provider": "operation",
+    "provider": "entity",
     "parameters": {
-      "model": "DocImportPage",
-      "action": "MdrProjectOptions"
-    }
+      "entity": "Project",
+      "fields": [
+        "ProjectName"
+      ],
+      "sort": [
+        "ProjectName"
+      ],
+      "where": {
+        "IsActive": true
+      }
+    },
+    "permission": "MDRImport.View"
   }
 }

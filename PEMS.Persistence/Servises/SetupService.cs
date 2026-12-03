@@ -16,6 +16,8 @@ namespace PEMS.Persistence.Services;
 /// </summary>
 public class SetupService : ISetupService
 {
+    private static string T(string fa, string en) => System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "fa" ? fa : en;
+
     private readonly PEMSDbContext _context;
     private readonly IConfiguration _configuration;
 
@@ -49,11 +51,11 @@ public class SetupService : ISetupService
         {
             Key = "Organization",
             Title = "Organization",
-            Description = "پروژه‌ها و دپارتمان‌های سازمان - پایه‌ی همه‌ی داده‌های دیگر.",
+            Description = T("پروژه‌ها و دپارتمان‌های سازمان - پایه‌ی همه‌ی داده‌های دیگر.", "The organization projects and departments - the base of all other data."),
             Status = (hasProject && hasDepartment) ? SetupStepStatus.Complete : SetupStepStatus.NotStarted,
             MissingDependencies = BuildMissing(
-                (hasProject, "حداقل یک پروژه‌ی فعال"),
-                (hasDepartment, "حداقل یک دپارتمان فعال")),
+                (hasProject, T("حداقل یک پروژه‌ی فعال", "At least one active project")),
+                (hasDepartment, T("حداقل یک دپارتمان فعال", "At least one active department"))),
             ActionController = "Projects",
             ActionAction = "Index",
             ActionLabel = "Manage Projects"
@@ -67,7 +69,7 @@ public class SetupService : ISetupService
         {
             Key = "Disciplines",
             Title = "Disciplines",
-            Description = "دیسیپلین‌های مهندسی/تعمیرات - از طریق Seed داخلی سیستم مقداردهی می‌شوند.",
+            Description = T("دیسیپلین‌های مهندسی/تعمیرات - از طریق Seed داخلی سیستم مقداردهی می‌شوند.", "Engineering/maintenance disciplines - filled by the built-in system seed."),
             Status = hasDiscipline ? SetupStepStatus.Complete : SetupStepStatus.NotStarted,
             MissingDependencies = new List<string>(),
             ActionController = "Discipline",
@@ -80,7 +82,7 @@ public class SetupService : ISetupService
         {
             Key = "Employees",
             Title = "Employees",
-            Description = "پرسنل سازمان - هر کارمند به یک Department و یک Discipline نیاز دارد.",
+            Description = T("پرسنل سازمان - هر کارمند به یک Department و یک Discipline نیاز دارد.", "The organization staff - each employee needs a Department and a Discipline."),
             Status = !hasDepartment || !hasDiscipline
                 ? SetupStepStatus.Blocked
                 : (hasEmployee ? SetupStepStatus.Complete : SetupStepStatus.NotStarted),
@@ -97,11 +99,11 @@ public class SetupService : ISetupService
         {
             Key = "Teams",
             Title = "Teams",
-            Description = "تیم‌های تعمیرونگهداری - هر تیم به یک Maintenance Group (زیر یک Discipline) نیاز دارد.",
+            Description = T("تیم‌های تعمیرونگهداری - هر تیم به یک Maintenance Group (زیر یک Discipline) نیاز دارد.", "Maintenance teams - each team needs a Maintenance Group (under a Discipline)."),
             Status = !hasMaintenanceGroup
                 ? SetupStepStatus.Blocked
                 : (hasTeam ? SetupStepStatus.Complete : SetupStepStatus.NotStarted),
-            MissingDependencies = BuildMissing((hasMaintenanceGroup, "Maintenance Group (زیر Maintenance Master Data)")),
+            MissingDependencies = BuildMissing((hasMaintenanceGroup, T("Maintenance Group (زیر Maintenance Master Data)", "Maintenance Group (under Maintenance Master Data)"))),
             ActionController = hasMaintenanceGroup ? "Team" : "MaintenanceMasterData",
             ActionAction = "Index",
             ActionLabel = hasMaintenanceGroup ? "Manage Teams" : "Configure Maintenance Groups"
@@ -112,7 +114,7 @@ public class SetupService : ISetupService
         {
             Key = "Equipment",
             Title = "Equipment",
-            Description = "رجیستر تجهیزات - هر تجهیز به یک Project و یک Discipline نیاز دارد.",
+            Description = T("رجیستر تجهیزات - هر تجهیز به یک Project و یک Discipline نیاز دارد.", "The equipment register - each item needs a Project and a Discipline."),
             Status = !hasProject || !hasDiscipline
                 ? SetupStepStatus.Blocked
                 : (hasEquipment ? SetupStepStatus.Complete : SetupStepStatus.NotStarted),
@@ -129,7 +131,7 @@ public class SetupService : ISetupService
         {
             Key = "MaterialMaster",
             Title = "Material Master",
-            Description = "کالاهای مرجع انبار - به Material Category و Unit of Measure نیاز دارد.",
+            Description = T("کالاهای مرجع انبار - به Material Category و Unit of Measure نیاز دارد.", "Warehouse reference items - need a Material Category and a Unit of Measure."),
             Status = !hasMaterialCategory || !hasMaterialUom
                 ? SetupStepStatus.Blocked
                 : (hasMaterialItem ? SetupStepStatus.Complete : SetupStepStatus.NotStarted),
@@ -146,7 +148,7 @@ public class SetupService : ISetupService
         {
             Key = "EngineeringDocuments",
             Title = "Engineering Documents",
-            Description = "رجیستر مدارک مهندسی - به یک Project فعال نیاز دارد.",
+            Description = T("رجیستر مدارک مهندسی - به یک Project فعال نیاز دارد.", "The engineering document register - needs an active Project."),
             Status = !hasProject
                 ? SetupStepStatus.Blocked
                 : (hasEngineeringDocument ? SetupStepStatus.Complete : SetupStepStatus.NotStarted),
@@ -163,7 +165,7 @@ public class SetupService : ISetupService
         {
             Key = "Permissions",
             Title = "Permissions",
-            Description = "پیکربندی پیش‌فرض مجوزها - به‌صورت خودکار در هر استارتاپ سیستم Seed می‌شود.",
+            Description = T("پیکربندی پیش‌فرض مجوزها - به‌صورت خودکار در هر استارتاپ سیستم Seed می‌شود.", "The default permission setup - seeded automatically at every system start."),
             Status = hasRolePermission ? SetupStepStatus.Complete : SetupStepStatus.NotStarted,
             MissingDependencies = new List<string>(),
             ActionController = "PermissionMatrix",
@@ -182,7 +184,7 @@ public class SetupService : ISetupService
         {
             Key = "AIConfiguration",
             Title = "AI Configuration",
-            Description = "آدرس و مدل Ollama برای پردازش هوش مصنوعی محلی. (فقط پیکربندی بررسی می‌شود، نه اتصال زنده.)",
+            Description = T("آدرس و مدل Ollama برای پردازش هوش مصنوعی محلی. (فقط پیکربندی بررسی می‌شود، نه اتصال زنده.)", "The Ollama address and model for local AI processing. (Only the configuration is checked, not a live connection.)"),
             Status = aiConfigured ? SetupStepStatus.Complete : SetupStepStatus.NotStarted,
             MissingDependencies = new List<string>(),
             ActionController = "RoutingRules",
