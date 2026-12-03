@@ -63,10 +63,17 @@
             }
           },
           {
-            "value": "Unacceptable",
+            "value": "Reject",
             "label": {
-              "en": "Unacceptable",
-              "fa": "غیرقابل قبول"
+              "en": "Reject",
+              "fa": "رد"
+            }
+          },
+          {
+            "value": "Warning",
+            "label": {
+              "en": "Warning",
+              "fa": "هشدار"
             }
           }
         ]

@@ -40,7 +40,7 @@ public sealed class QcOperations(PEMSDbContext context, IWorkflowRuntime runtime
     {
         var i = await context.InspectionTestPlans.AsNoTracking().Include(x => x.QCDiscipline).Include(x => x.Equipment).Include(x => x.ProcurementPackage).Include(x => x.Contract).FirstOrDefaultAsync(x => x.InspectionTestPlanId == id);
         return i == null ? [] : [new(i.InspectionTestPlanId, i.ITPNumber, i.Title, i.Status, i.Revision, i.QCDiscipline?.Name ?? "", i.Equipment?.TagNumber ?? "", i.ProcurementPackage?.PackageNumber ?? "", i.Contract?.ContractNo ?? "",
-            i.ReferenceCodeStandard ?? "", i.Description ?? "", i.ApprovedDate)];
+            i.ReferenceCodeStandard ?? "", i.Description ?? "", i.ApprovedDate, i.ProcurementPackageId, i.ContractId)];
     }
 
     public async Task<List<QcLineItemRow>> ItpLineItemsAsync(int id)

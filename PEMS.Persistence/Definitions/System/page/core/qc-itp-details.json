@@ -69,14 +69,16 @@
                 "label": {
                   "en": "Procurement package",
                   "fa": "پکیج"
-                }
+                },
+                "hrefTemplate": "/p/procurement-package-details?id={{packageId}}"
               },
               {
                 "key": "contract",
                 "label": {
                   "en": "Contract",
                   "fa": "قرارداد"
-                }
+                },
+                "hrefTemplate": "/p/contract-details?id={{contractId}}"
               },
               {
                 "key": "referenceCodeStandard",

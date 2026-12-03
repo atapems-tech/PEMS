@@ -2,7 +2,7 @@ namespace PEMS.Application.Interfaces;
 
 public sealed record QcSummaryRow(int OpenNcrCount, int ActiveItpCount);
 public sealed record QcItpRow(int Id, string ItpNumber, string Title, string Discipline, string Equipment, string Status, int Revision, DateTime CreatedDate);
-public sealed record QcItpHeadRow(int Id, string ItpNumber, string Title, string Status, int Revision, string Discipline, string Equipment, string Package, string Contract, string ReferenceCodeStandard, string Description, DateTime? ApprovedDate);
+public sealed record QcItpHeadRow(int Id, string ItpNumber, string Title, string Status, int Revision, string Discipline, string Equipment, string Package, string Contract, string ReferenceCodeStandard, string Description, DateTime? ApprovedDate, int? PackageId = null, int? ContractId = null);
 public sealed record QcLineItemRow(int Id, int SequenceNo, string Activity, string Discipline, string InspectionCategory, string AcceptanceCriteria, string ReferenceCodeStandard, string ResponsibleParty, string Status, DateTime? NotifiedDate);
 public sealed record QcNcrRow(int Id, string NcrNumber, string Discipline, string Equipment, string Severity, string Status, string Disposition, DateTime RaisedDate, DateTime? ClosedDate);
 public sealed record QcNcrHeadRow(int Id, string NcrNumber, string Discipline, string Equipment, string Severity, string Status, string Description, string Disposition, string RootCause, string CorrectiveAction, string PreventiveAction, DateTime RaisedDate, DateTime? DispositionedDate, DateTime? ClosedDate, string LineItem);
