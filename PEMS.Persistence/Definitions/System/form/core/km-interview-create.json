@@ -63,18 +63,18 @@
       {
         "name": "interviewer",
         "label": {
-          "fa": "مصاحبه‌کننده (نام کاربری)",
-          "en": "Interviewer (user name)"
+          "fa": "مصاحبه‌کننده",
+          "en": "Interviewer"
         },
-        "kind": "text",
-        "maxLength": 256,
+        "kind": "select",
         "required": true,
         "messages": {
           "required": {
             "fa": "این فیلد الزامی است.",
             "en": "This field is required."
           }
-        }
+        },
+        "optionsFrom": "km-user-options"
       },
       {
         "name": "interviewDate",

@@ -1,0 +1,21 @@
+{
+  "kind": "data-source",
+  "key": "km-user-options",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "کاربران",
+    "en": "Users"
+  },
+  "description": {
+    "fa": "کاربران فعال برای فیلدهای شخص در فرم‌های مدیریت دانش.",
+    "en": "Active users for the person fields of the knowledge management forms."
+  },
+  "payload": {
+    "kind": "provider",
+    "provider": "user-options",
+    "parameters": {
+      "activeOnly": true
+    }
+  }
+}
