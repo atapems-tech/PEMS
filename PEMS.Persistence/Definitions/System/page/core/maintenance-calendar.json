@@ -180,7 +180,9 @@
               "subtitle": "subtitle",
               "badge": "badge",
               "date": "date",
-              "end": "end"
+              "end": "end",
+              "flags": "flags",
+              "group": "team"
             },
             "texts": {
               "loading": {
@@ -234,7 +236,34 @@
             "span": "{{params.span}}",
             "moveUrl": "/a/work-order-move-day",
             "itemUrl": "/p/work-order-details?id={id}",
-            "height": 720
+            "height": 720,
+            "flags": [
+              {
+                "value": "overdue",
+                "label": {
+                  "en": "Overdue",
+                  "fa": "عقب‌افتاده"
+                },
+                "tone": "danger",
+                "dayCount": {
+                  "en": "{0} Overdue",
+                  "fa": "{0} عقب‌افتاده"
+                }
+              },
+              {
+                "value": "conflict",
+                "label": {
+                  "en": "Conflict",
+                  "fa": "تداخل"
+                },
+                "tone": "warning",
+                "dayCount": {
+                  "en": "{0} Conflict",
+                  "fa": "{0} تداخل"
+                }
+              }
+            ],
+            "lanes": true
           }
         },
         {
@@ -251,7 +280,8 @@
               "subtitle": "subtitle",
               "badge": "badge",
               "date": "date",
-              "end": "end"
+              "end": "end",
+              "flags": "flags"
             },
             "texts": {
               "loading": {
@@ -302,7 +332,33 @@
             "groups": [],
             "moveUrl": "/a/work-order-set-schedule",
             "itemUrl": "/p/work-order-details?id={id}",
-            "height": 720
+            "height": 720,
+            "flags": [
+              {
+                "value": "overdue",
+                "label": {
+                  "en": "Overdue",
+                  "fa": "عقب‌افتاده"
+                },
+                "tone": "danger",
+                "dayCount": {
+                  "en": "{0} Overdue",
+                  "fa": "{0} عقب‌افتاده"
+                }
+              },
+              {
+                "value": "conflict",
+                "label": {
+                  "en": "Conflict",
+                  "fa": "تداخل"
+                },
+                "tone": "warning",
+                "dayCount": {
+                  "en": "{0} Conflict",
+                  "fa": "{0} تداخل"
+                }
+              }
+            ]
           }
         },
         {

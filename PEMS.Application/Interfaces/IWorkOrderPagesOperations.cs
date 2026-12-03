@@ -4,7 +4,11 @@ public sealed record WorkOrderListRow(int Id, string WorkOrderNumber, string? Eq
 public sealed record WorkOrderCountsRow(int Id, int Open, int InProgress, int Completed, int CriticalOpen);
 public sealed record WorkOrderChoice(string Value, string Label);
 
-public sealed record WorkOrderCalendarRow(int Id, string Title, string Subtitle, string Badge, DateTime Date, DateTime End, string WorkOrderType, string Status, bool Conflict, bool Overdue, string? Team);
+public sealed record WorkOrderCalendarRow(int Id, string Title, string Subtitle, string Badge, DateTime Date, DateTime End, string WorkOrderType, string Status, bool Conflict, bool Overdue, string? Team)
+{
+    /// <summary>SCRUM-890 (baseline calendar Overdue badge and conflict mark): the data-view flags of the row, "overdue" and/or "conflict".</summary>
+    public string Flags => string.Join(",", new[] { Overdue ? "overdue" : null, Conflict ? "conflict" : null }.Where(x => x != null));
+}
 public sealed record WorkOrderUnscheduledRow(int Id, string WorkOrderNumber, string? Equipment, string Priority, string WorkOrderType, string? Team);
 
 /// <summary>The answer of the new work order command: <c>NewId</c> opens the new work order (redirect with {result}).</summary>
