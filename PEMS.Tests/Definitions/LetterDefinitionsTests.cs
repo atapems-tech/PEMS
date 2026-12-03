@@ -14,12 +14,12 @@ public sealed class LetterDefinitionsTests
         Assert.Equal("mailbox-page", (string?)payload["layout"]);
         Assert.Contains(regions["side"]!.AsArray(), x => (string?)x!["component"] == "side-panel-nav");
         Assert.Equal(["actions"], Ids(regions["toolbar"]));
-        Assert.Equal(["letter-counts"], Ids(regions["kpis"]));
+        Assert.Empty(Ids(regions["kpis"]));   // SCRUM-845: the folder counts live in the side panel (folders, workflow), as in the baseline
         Assert.Equal(["letters-filters"], Ids(regions["filters"]));
         Assert.Equal(["exports"], Ids(regions["footer"]));
         var list = regions["content"]!.AsArray().Select(x => x!.AsObject()).Single(x => (string?)x["id"] == "list");
         Assert.True((bool?)list["options"]?["selectable"]);
-        Assert.Equal("archive", (string?)list["options"]?["bulkActions"]?[0]?["key"]);
+        Assert.Contains(list["options"]!["bulkActions"]!.AsArray(), b => (string?)b!["key"] == "archive");   // SCRUM-845: the baseline bulk actions (read, star, archive ...) come first
         Assert.NotNull(list["options"]?["texts"]?["empty"]);
         Assert.Contains("f.view=", (string?)list["options"]?["url"]);
 
@@ -48,7 +48,7 @@ public sealed class LetterDefinitionsTests
             var field = fields.Single(x => (string?)x["name"] == name);
             Assert.Equal("multiSelect", (string?)field["kind"]);
             Assert.Equal("Employee", (string?)field["searchSource"]);
-            Assert.Null(field["optionsFrom"]);
+            Assert.Equal("letter-compose-employees-opts", (string?)field["optionsFrom"]);   // SCRUM-845: the chosen recipients show their names again (remote search plus their labels)
         }
     }
 
@@ -60,10 +60,10 @@ public sealed class LetterDefinitionsTests
         Assert.Equal("/p/letters?folder=Drafts", (string?)payload["cancelUrl"]);
         Assert.NotNull(payload["cancelLabel"]?["en"]);
         Assert.Equal(["draft", "preview"], payload["submitActions"]!.AsArray().Select(x => (string?)x!["key"]));
-        Assert.Equal(["sender", "recipients", "message", "details", "response", "approval"], payload["sections"]!.AsArray().Select(x => (string?)x!["key"]));
+        Assert.Equal(["sender", "recipients", "message", "attachments", "details", "response", "approval"], payload["sections"]!.AsArray().Select(x => (string?)x!["key"]));
         Assert.Equal([("main", 8), ("aside", 4)], payload["layout"]!["regions"]!.AsArray().Select(x => ((string)x!["key"]!, (int)x["span"]!)));
         Assert.All(payload["sections"]!.AsArray(), section => Assert.Equal("card", (string?)section!["presentation"]));
-        Assert.Equal(["main", "main", "main", "aside", "aside", "aside"], payload["sections"]!.AsArray().Select(x => (string?)x!["region"]));
+        Assert.Equal(["main", "main", "main", "main", "aside", "aside", "aside"], payload["sections"]!.AsArray().Select(x => (string?)x!["region"]));
 
         var sectionFields = payload["sections"]!.AsArray().SelectMany(x => x!["fields"]!.AsArray()).Select(x => (string?)x).ToList();
         Assert.Contains("senderName", sectionFields);
@@ -129,7 +129,7 @@ public sealed class LetterDefinitionsTests
         Assert.Equal("1", (string?)args["rowId"]);
 
         var tiles = args["tiles"]!.AsArray().Select(x => x!.AsObject()).ToList();
-        Assert.Equal(7, tiles.Count);
+        Assert.Equal(11, tiles.Count);   // SCRUM-845: the baseline report tiles (response required, response days, overdue, on time) are back
         Assert.Contains(tiles, x => (string?)x["key"] == "received");
         Assert.Contains(tiles, x => (string?)x["key"] == "completedReferrals");
         Assert.Contains(tiles, x => (string?)x["key"] == "avgReferralDays");

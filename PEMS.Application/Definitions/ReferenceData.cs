@@ -22,7 +22,7 @@ public static class DataOwners
 public sealed class ReferenceDataKind : IDefinitionKind
 {
     public const int MaxRows = 5000;
-    private static readonly Regex KeyShape = new("^[A-Za-z0-9]+([._-][A-Za-z0-9]+)*$", RegexOptions.Compiled);
+    private static readonly Regex KeyShape = new("^[A-Za-z0-9]+([._-]+[A-Za-z0-9]+)*$", RegexOptions.Compiled);   // SCRUM-1018: a run of separators is allowed (LIST__VALUE keys of the shipped option lists)
     private static readonly Regex RecordTypeKey = new("^[a-z][a-z0-9]*(-[a-z0-9]+)*$", RegexOptions.Compiled);
 
     /// <summary>SCRUM-1001: the record type the rows go to (null: a platform list bound in ReferenceDataCatalog) and whether the list is sample data.</summary>

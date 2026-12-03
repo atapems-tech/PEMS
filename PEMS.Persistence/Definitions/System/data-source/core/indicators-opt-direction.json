@@ -12,7 +12,7 @@
     "fa": "گزینه‌ها: جهت مطلوب"
   },
   "payload": {
-    "kind": "grid",
+    "kind": "provider",
     "provider": "record-options",
     "parameters": {
       "recordType": "indicators-option",

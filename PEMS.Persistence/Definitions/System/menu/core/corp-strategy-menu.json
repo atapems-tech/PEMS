@@ -27,8 +27,8 @@
       {
         "key": "corp-strategy-direction",
         "parent": "corp-strategy",
-        "kind": "group",
-        "order": 1,
+        "kind": "subheading",
+        "order": 10,
         "title": {
           "fa": "ارکان و استراتژی‌های کلان",
           "en": "Direction and macro strategies"
@@ -38,9 +38,9 @@
       },
       {
         "key": "corp-strategy-statement-link",
-        "parent": "corp-strategy-direction",
+        "parent": "corp-strategy",
         "kind": "link",
-        "order": 1,
+        "order": 11,
         "title": {
           "fa": "ارکان جهت‌ساز",
           "en": "Direction statement"
@@ -50,9 +50,9 @@
       },
       {
         "key": "corp-strategy-macro-goal-link",
-        "parent": "corp-strategy-direction",
+        "parent": "corp-strategy",
         "kind": "link",
-        "order": 2,
+        "order": 12,
         "title": {
           "fa": "هدف کلان",
           "en": "Macro goal"
@@ -62,9 +62,9 @@
       },
       {
         "key": "corp-strategy-macro-strategy-link",
-        "parent": "corp-strategy-direction",
+        "parent": "corp-strategy",
         "kind": "link",
-        "order": 3,
+        "order": 13,
         "title": {
           "fa": "استراتژی کلان",
           "en": "Macro strategy"
@@ -74,9 +74,9 @@
       },
       {
         "key": "corp-strategy-body-member-link",
-        "parent": "corp-strategy-direction",
+        "parent": "corp-strategy",
         "kind": "link",
-        "order": 4,
+        "order": 14,
         "title": {
           "fa": "عضو نهاد",
           "en": "Body member"
@@ -87,8 +87,8 @@
       {
         "key": "corp-strategy-analysis",
         "parent": "corp-strategy",
-        "kind": "group",
-        "order": 2,
+        "kind": "subheading",
+        "order": 20,
         "title": {
           "fa": "ذی‌نفعان و تحلیل SWOT",
           "en": "Stakeholders and SWOT"
@@ -98,9 +98,9 @@
       },
       {
         "key": "corp-strategy-stakeholder-link",
-        "parent": "corp-strategy-analysis",
+        "parent": "corp-strategy",
         "kind": "link",
-        "order": 1,
+        "order": 21,
         "title": {
           "fa": "ذی‌نفع",
           "en": "Stakeholder"
@@ -110,9 +110,9 @@
       },
       {
         "key": "corp-strategy-stakeholder-item-link",
-        "parent": "corp-strategy-analysis",
+        "parent": "corp-strategy",
         "kind": "link",
-        "order": 2,
+        "order": 22,
         "title": {
           "fa": "مورد ذی‌نفع",
           "en": "Stakeholder item"
@@ -122,9 +122,9 @@
       },
       {
         "key": "corp-strategy-stakeholder-review-link",
-        "parent": "corp-strategy-analysis",
+        "parent": "corp-strategy",
         "kind": "link",
-        "order": 3,
+        "order": 23,
         "title": {
           "fa": "پایش ذی‌نفع",
           "en": "Stakeholder review"
@@ -134,9 +134,9 @@
       },
       {
         "key": "corp-strategy-factor-link",
-        "parent": "corp-strategy-analysis",
+        "parent": "corp-strategy",
         "kind": "link",
-        "order": 4,
+        "order": 24,
         "title": {
           "fa": "عامل SWOT",
           "en": "SWOT factor"
@@ -147,8 +147,8 @@
       {
         "key": "corp-strategy-scorecard",
         "parent": "corp-strategy",
-        "kind": "group",
-        "order": 3,
+        "kind": "subheading",
+        "order": 30,
         "title": {
           "fa": "کارت امتیازی و نقشه",
           "en": "Scorecard and map"
@@ -158,9 +158,9 @@
       },
       {
         "key": "corp-strategy-objective-link",
-        "parent": "corp-strategy-scorecard",
+        "parent": "corp-strategy",
         "kind": "link",
-        "order": 1,
+        "order": 31,
         "title": {
           "fa": "هدف راهبردی",
           "en": "Strategic objective"
@@ -170,9 +170,9 @@
       },
       {
         "key": "corp-strategy-objective-target-link",
-        "parent": "corp-strategy-scorecard",
+        "parent": "corp-strategy",
         "kind": "link",
-        "order": 2,
+        "order": 32,
         "title": {
           "fa": "هدف سالانه",
           "en": "Yearly target"
@@ -182,9 +182,9 @@
       },
       {
         "key": "corp-strategy-unit-importance-link",
-        "parent": "corp-strategy-scorecard",
+        "parent": "corp-strategy",
         "kind": "link",
-        "order": 3,
+        "order": 33,
         "title": {
           "fa": "اهمیت هدف از دید واحد",
           "en": "Objective importance by unit"
@@ -194,9 +194,9 @@
       },
       {
         "key": "corp-strategy-map-link-link",
-        "parent": "corp-strategy-scorecard",
+        "parent": "corp-strategy",
         "kind": "link",
-        "order": 4,
+        "order": 34,
         "title": {
           "fa": "پیوند نقشه‌ی استراتژی",
           "en": "Strategy map link"
@@ -207,8 +207,8 @@
       {
         "key": "corp-strategy-units",
         "parent": "corp-strategy",
-        "kind": "group",
-        "order": 4,
+        "kind": "subheading",
+        "order": 40,
         "title": {
           "fa": "برنامه‌های واحدها",
           "en": "Unit programmes"
@@ -218,9 +218,9 @@
       },
       {
         "key": "corp-strategy-unit-strategy-link",
-        "parent": "corp-strategy-units",
+        "parent": "corp-strategy",
         "kind": "link",
-        "order": 1,
+        "order": 41,
         "title": {
           "fa": "استراتژی واحد",
           "en": "Unit strategy"
@@ -230,9 +230,9 @@
       },
       {
         "key": "corp-strategy-micro-objective-link",
-        "parent": "corp-strategy-units",
+        "parent": "corp-strategy",
         "kind": "link",
-        "order": 2,
+        "order": 42,
         "title": {
           "fa": "هدف خرد",
           "en": "Micro objective"
@@ -242,9 +242,9 @@
       },
       {
         "key": "corp-strategy-action-link",
-        "parent": "corp-strategy-units",
+        "parent": "corp-strategy",
         "kind": "link",
-        "order": 3,
+        "order": 43,
         "title": {
           "fa": "اقدام",
           "en": "Action"
@@ -254,9 +254,9 @@
       },
       {
         "key": "corp-strategy-action-step-link",
-        "parent": "corp-strategy-units",
+        "parent": "corp-strategy",
         "kind": "link",
-        "order": 4,
+        "order": 44,
         "title": {
           "fa": "گام اقدام",
           "en": "Action step"
@@ -266,9 +266,9 @@
       },
       {
         "key": "corp-strategy-risk-notice-link",
-        "parent": "corp-strategy-units",
+        "parent": "corp-strategy",
         "kind": "link",
-        "order": 5,
+        "order": 45,
         "title": {
           "fa": "اعلام برنامه به ریسک",
           "en": "Programme risk notice"
@@ -279,8 +279,8 @@
       {
         "key": "corp-strategy-monitoring",
         "parent": "corp-strategy",
-        "kind": "group",
-        "order": 5,
+        "kind": "subheading",
+        "order": 50,
         "title": {
           "fa": "پایش و اقدام اصلاحی",
           "en": "Monitoring and corrective action"
@@ -290,9 +290,9 @@
       },
       {
         "key": "corp-strategy-measurement-link",
-        "parent": "corp-strategy-monitoring",
+        "parent": "corp-strategy",
         "kind": "link",
-        "order": 1,
+        "order": 51,
         "title": {
           "fa": "مقدار شاخص",
           "en": "Indicator value"
@@ -302,9 +302,9 @@
       },
       {
         "key": "corp-strategy-corrective-action-link",
-        "parent": "corp-strategy-monitoring",
+        "parent": "corp-strategy",
         "kind": "link",
-        "order": 2,
+        "order": 52,
         "title": {
           "fa": "اقدام اصلاحی",
           "en": "Corrective action"

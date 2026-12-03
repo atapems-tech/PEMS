@@ -12,7 +12,7 @@
     "fa": "گزینه‌ها: کارگروه‌های تعالی"
   },
   "payload": {
-    "kind": "grid",
+    "kind": "provider",
     "provider": "record-options",
     "parameters": {
       "recordType": "productivity-working-group",

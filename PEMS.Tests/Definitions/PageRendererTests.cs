@@ -139,7 +139,7 @@ public sealed class PageRendererTests : IDisposable
     public async Task Parts_with_col_share_a_registered_row_a_new_row_starts_on_request_and_a_card_frames_a_part_with_its_heading()
     {
         // SCRUM-944 (R6): the baseline reports laid KPI tiles and charts out in rows of columns, each chart in a card with a small heading
-        string Col(string id, string col, string extra = "") => Alert(id, id + "-en", id + "-fa").TrimEnd('}') + ",\"col\":" + col + extra + "}";
+        string Col(string id, string col, string extra = "") => Alert(id, id + "-en", id + "-fa")[..^1] + ",\"col\":" + col + extra + "}";   // only the instance's closing brace (TrimEnd took the options' one too)
         var page = Page("{\"content\":["
             + Alert("top", "Top", "بالا") + ","
             + Col("a", "{\"sm\":6,\"md\":2}") + ","
