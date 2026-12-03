@@ -157,6 +157,12 @@
             "newLabel": {
               "en": "New MR",
               "fa": "MR جدید"
+            },
+            "texts": {
+              "empty": {
+                "en": "No material requisitions yet.",
+                "fa": "هنوز درخواست خرید کالایی ثبت نشده است."
+              }
             }
           }
         }

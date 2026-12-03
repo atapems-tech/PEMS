@@ -67,7 +67,11 @@
                       "fa": "لغوشده"
                     }
                   }
-                ]
+                ],
+                "allText": {
+                  "en": "All statuses",
+                  "fa": "همه‌ی وضعیت‌ها"
+                }
               }
             ]
           }
@@ -195,7 +199,13 @@
               }
             ],
             "pageSize": 25,
-            "height": 560
+            "height": 560,
+            "texts": {
+              "empty": {
+                "en": "No incoming receipts found.",
+                "fa": "رسید ورودی یافت نشد."
+              }
+            }
           }
         }
       ]
