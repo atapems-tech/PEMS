@@ -14,12 +14,14 @@ namespace PEMS.Web.Definitions;
 // article the product stopped shipping is unpublished, never deleted. The body is rich text and goes through the same sanitizer as an article written in the Help Center.
 
 /// <summary>The <c>help-article</c> definition kind: <c>{ "code": "TL-PROC-01", "category": "tool-loans", "categoryTitle": { fa, en }, "type": "Workflow", "helpKey": null, "order": 1, "roles": [],
-/// "title": { fa, en }, "summary": { fa, en }, "body": { fa, en }, "keywords": { fa, en }, "related": ["TL-PROC-02"] }</c>.</summary>
+/// "title": { fa, en }, "summary": { fa, en }, "body": { fa, en }, "keywords": { fa, en }, "related": ["TL-PROC-02"] }</c>. SCRUM-1137: optional "categoryOrder" (the order of a category the applier creates) and
+/// "visuals" ([ { "type", "order", "sourceModule", "sourceCategory", "definition": { Nodes, Edges }, "caption": { fa, en }, "legend": { fa, en }, "accessibility": { fa, en } } ]).</summary>
 public sealed class HelpArticleKind : IDefinitionKind
 {
     public static readonly Regex Code = new("^[A-Za-z0-9]+([._-][A-Za-z0-9]+)*$", RegexOptions.Compiled);
     public static readonly IReadOnlySet<string> Types = new HashSet<string>(StringComparer.Ordinal) { "Module", "Page", "Field", "Action", "Workflow", "Faq", "Glossary", "Troubleshooting", "RoleGuide", "Concept", "DisciplineGuide", "StandardReference" };
-    private static readonly HashSet<string> Allowed = new(StringComparer.Ordinal) { "$schema", "code", "category", "categoryTitle", "categoryIcon", "type", "helpKey", "order", "roles", "title", "summary", "body", "keywords", "related" };
+    private static readonly HashSet<string> Allowed = new(StringComparer.Ordinal) { "$schema", "code", "category", "categoryTitle", "categoryIcon", "type", "helpKey", "order", "roles", "title", "summary", "body", "keywords", "related", "categoryOrder", "visuals" };
+    private static readonly HashSet<string> VisualAllowed = new(StringComparer.Ordinal) { "type", "order", "sourceModule", "sourceCategory", "definition", "caption", "legend", "accessibility" };
 
     public string Key => "help-article";
 
@@ -36,6 +38,23 @@ public sealed class HelpArticleKind : IDefinitionKind
         if (root["order"] is { } o && !(o is JsonValue ov && ov.TryGetValue<int>(out _))) errors.Add(new("/order", "wrong-type", "Def_Err_Type", "order is a whole number."));
         if (root["roles"] is { } r && (r is not JsonArray roles || roles.Any(x => string.IsNullOrWhiteSpace(EntityJson.Str(x))))) errors.Add(new("/roles", "wrong-type", "Def_Err_Type", "roles is a list of role names."));
         if (root["related"] is { } rel && (rel is not JsonArray related || related.Any(x => !Code.IsMatch(EntityJson.Str(x) ?? "")))) errors.Add(new("/related", "wrong-type", "Def_Err_Type", "related is a list of article codes."));
+        if (root["categoryOrder"] is { } co && !(co is JsonValue cov && cov.TryGetValue<int>(out _))) errors.Add(new("/categoryOrder", "wrong-type", "Def_Err_Type", "categoryOrder is a whole number."));
+        if (root["visuals"] is { } vs)
+        {
+            if (vs is not JsonArray visuals) errors.Add(new("/visuals", "wrong-type", "Def_Err_Type", "visuals is a list."));
+            else for (var i = 0; i < visuals.Count; i++)
+            {
+                var at = $"/visuals/{i}";
+                if (visuals[i] is not JsonObject v) { errors.Add(new(at, "wrong-type", "Def_Err_Type", "A visual is an object.")); continue; }
+                foreach (var p in v) if (!VisualAllowed.Contains(p.Key)) errors.Add(new($"{at}/{p.Key}", "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a property of a visual."));
+                if (EntityJson.Str(v["type"]) is not { } type || !Code.IsMatch(type) || type.Length > 50) errors.Add(new($"{at}/type", "invalid-key", "Def_Err_Key", "type is the visual type (letters and digits, at most 50)."));
+                if (v["order"] is { } vo && !(vo is JsonValue vov && vov.TryGetValue<int>(out _))) errors.Add(new($"{at}/order", "wrong-type", "Def_Err_Type", "order is a whole number."));
+                if (v["definition"] is { } d && d is not JsonObject) errors.Add(new($"{at}/definition", "wrong-type", "Def_Err_Type", "definition is the diagram object (Nodes, Edges)."));
+                DataSourceDefinitionKind.CheckLabel(v["caption"], $"{at}/caption", errors);
+                DataSourceDefinitionKind.CheckLabel(v["accessibility"], $"{at}/accessibility", errors);
+                if (v["legend"] is { } legend) DataSourceDefinitionKind.CheckLabel(legend, $"{at}/legend", errors);
+            }
+        }
         return errors;
     }
 
@@ -137,7 +156,35 @@ public static class HelpArticleApplier
                 if (!await db.HelpRelatedArticles.AnyAsync(x => x.HelpArticleId == from && x.RelatedHelpArticleId == to, ct)) db.HelpRelatedArticles.Add(new HelpRelatedArticle { HelpArticleId = from, RelatedHelpArticleId = to });
             }
         await db.SaveChangesAsync(ct);
-        log?.LogInformation("Help articles: {Added} added, {Updated} updated, {Retired} unpublished.", added, updated, retired);
+
+        // SCRUM-1137: the visuals of an article: a missing one (same article, type and English caption) is added and published; none is changed or removed (an administrator may have edited them)
+        var visuals = 0;
+        foreach (var (code, root) in byCode)
+        {
+            if (root["visuals"] is not JsonArray list || !ids.TryGetValue(code, out var articleId)) continue;
+            foreach (var v in list.OfType<JsonObject>())
+            {
+                var type = EntityJson.Str(v["type"]) ?? "WorkflowDiagram";
+                var caption = v["caption"] as JsonObject;
+                var captionEn = EntityJson.Str(caption?["en"]) ?? "";
+                if (await db.HelpVisuals.AnyAsync(x => x.HelpArticleId == articleId && x.VisualType == type && x.CaptionEn == captionEn, ct)) continue;
+                var legend = v["legend"] as JsonObject;
+                var accessibility = v["accessibility"] as JsonObject;
+                db.HelpVisuals.Add(new HelpVisual
+                {
+                    HelpArticleId = articleId, VisualType = type, IsPublished = true, CreatedDate = DateTime.Now,
+                    DisplayOrder = v["order"] is JsonValue o && o.TryGetValue<int>(out var visualOrder) ? visualOrder : 0,
+                    SourceWorkflowModule = EntityJson.Str(v["sourceModule"]), SourceWorkflowCategory = EntityJson.Str(v["sourceCategory"]),
+                    DefinitionJson = (v["definition"] as JsonObject)?.ToJsonString(),
+                    CaptionEn = captionEn, CaptionFa = EntityJson.Str(caption?["fa"]) ?? "",
+                    LegendEn = EntityJson.Str(legend?["en"]), LegendFa = EntityJson.Str(legend?["fa"]),
+                    AccessibilityDescriptionEn = EntityJson.Str(accessibility?["en"]) ?? "", AccessibilityDescriptionFa = EntityJson.Str(accessibility?["fa"]) ?? "",
+                });
+                visuals++;
+            }
+        }
+        if (visuals > 0) await db.SaveChangesAsync(ct);
+        log?.LogInformation("Help articles: {Added} added, {Updated} updated, {Retired} unpublished, {Visuals} visuals added.", added, updated, retired, visuals);
         foreach (var p in problems) log?.LogWarning("Help article: {Problem}", p);
         return problems;
     }
@@ -168,7 +215,8 @@ public static class HelpArticleApplier
             category = new HelpCategory
             {
                 Code = categoryCode, NameEn = EntityJson.Str(title?["en"]) ?? categoryCode, NameFa = EntityJson.Str(title?["fa"]) ?? categoryCode,
-                IconCssClass = EntityJson.Str(root["categoryIcon"]) ?? "bi-journal-text", DisplayOrder = 900, IsActive = true, CreatedBy = "system",
+                IconCssClass = EntityJson.Str(root["categoryIcon"]) ?? "bi-journal-text", IsActive = true, CreatedBy = "system",
+                DisplayOrder = root["categoryOrder"] is JsonValue co && co.TryGetValue<int>(out var categoryOrder) ? categoryOrder : 900,   // SCRUM-1137: 900 without it
             };
             db.HelpCategories.Add(category);
             await db.SaveChangesAsync(ct);
