@@ -20,7 +20,6 @@ public sealed class FindingOperations(PEMSDbContext context, IWorkRequestService
     }
 
     public async Task<List<ReportChoiceRow>> FailureModeChoicesAsync() => (await context.FailureModes.AsNoTracking().Where(x => x.IsActive).OrderBy(x => x.Name).Select(x => new { x.FailureModeId, x.Name }).ToListAsync()).Select(x => new ReportChoiceRow(x.FailureModeId.ToString(CultureInfo.InvariantCulture), x.Name)).ToList();
-    public async Task<List<ReportChoiceRow>> FailureCauseChoicesAsync() => (await context.FailureCauses.AsNoTracking().Where(x => x.IsActive).OrderBy(x => x.Name).Select(x => new { x.FailureCauseId, x.Name }).ToListAsync()).Select(x => new ReportChoiceRow(x.FailureCauseId.ToString(CultureInfo.InvariantCulture), x.Name)).ToList();
 
     public async Task<(bool Success, string? Error)> CreateFromReadingAsync(int conditionReadingId, string description, string? recommendedAction = null, int? failureModeId = null, int? failureCauseId = null)
     {
@@ -46,15 +45,6 @@ public sealed class FindingOperations(PEMSDbContext context, IWorkRequestService
             EquipmentId = inspection.EquipmentId, InspectionRecordId = inspectionRecordId, ObservedAt = inspection.InspectionDate, Description = description.Trim(), RecommendedAction = recommendedAction,
             Condition = inspection.Condition ?? inspection.Result ?? "Unknown", FailureModeId = failureModeId, FailureCauseId = failureCauseId, Status = "Open", IsActive = true, CreatedDate = DateTime.Now
         });
-        await context.SaveChangesAsync();
-        return (true, null);
-    }
-
-    public async Task<(bool Success, string? Error)> CloseAsync(int id)
-    {
-        var finding = await context.Findings.FirstOrDefaultAsync(x => x.FindingId == id);
-        if (finding is null) return (false, "NotFound");
-        finding.Status = "Closed";
         await context.SaveChangesAsync();
         return (true, null);
     }

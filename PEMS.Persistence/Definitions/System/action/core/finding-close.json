@@ -13,13 +13,24 @@
   },
   "payload": {
     "kind": "handler",
-    "handler": "operation.invoke",
+    "handler": "entity.update",
     "parameters": {
-      "model": "Finding",
-      "action": "Close",
-      "args": {
-        "id": "field:id"
-      }
+      "entity": "Finding",
+      "map": {
+        "status": "Status"
+      },
+      "required": [
+        "Status"
+      ],
+      "deny": [
+        {
+          "when": "not (values.status == 'Closed')",
+          "message": {
+            "en": "A finding can only be closed here.",
+            "fa": "در این فرم فقط می‌توان یافته را بست."
+          }
+        }
+      ]
     },
     "success": {
       "en": "The finding was closed.",

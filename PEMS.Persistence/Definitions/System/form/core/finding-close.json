@@ -46,6 +46,16 @@
           "fa": "شناسه‌ی تجهیز"
         },
         "kind": "number"
+      },
+      {
+        "name": "status",
+        "label": {
+          "en": "Status",
+          "fa": "وضعیت"
+        },
+        "kind": "text",
+        "hidden": true,
+        "default": "Closed"
       }
     ]
   }
