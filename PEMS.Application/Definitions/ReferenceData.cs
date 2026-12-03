@@ -23,6 +23,11 @@ public sealed class ReferenceDataKind : IDefinitionKind
 {
     public const int MaxRows = 5000;
     private static readonly Regex KeyShape = new("^[A-Za-z0-9]+([._-][A-Za-z0-9]+)*$", RegexOptions.Compiled);
+    private static readonly Regex RecordTypeKey = new("^[a-z][a-z0-9]*(-[a-z0-9]+)*$", RegexOptions.Compiled);
+
+    /// <summary>SCRUM-1001: the record type the rows go to (null: a platform list bound in ReferenceDataCatalog) and whether the list is sample data.</summary>
+    public static (string? RecordType, bool Sample) Target(string payloadJson)
+        => JsonNode.Parse(payloadJson) is JsonObject root ? (Str(root["recordType"]), root["sample"] is JsonValue v && v.TryGetValue<bool>(out var b) && b) : (null, false);
 
     public string Key => "reference-data";
 
@@ -30,7 +35,11 @@ public sealed class ReferenceDataKind : IDefinitionKind
     {
         var errors = new List<DefinitionFieldError>();
         if (JsonNode.Parse(payloadJson) is not JsonObject root) return [new("", "wrong-type", "Def_Err_Type", "A reference data list is an object.")];
-        foreach (var p in root) if (p.Key is not ("list" or "owner" or "rows")) errors.Add(new("/" + p.Key, "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a property of a reference data list."));
+        foreach (var p in root) if (p.Key is not ("$schema" or "list" or "owner" or "rows" or "recordType" or "sample")) errors.Add(new("/" + p.Key, "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a property of a reference data list."));
+        // SCRUM-1001 (ADR-0017): the rows of a list may go to a record type of a module (no catalog line), and a list may be synthetic sample data (applied only where samples are switched on)
+        if (root["recordType"] is { } rt && (Str(rt) is not { } recordType || !RecordTypeKey.IsMatch(recordType) || recordType.Length > 100)) errors.Add(new("/recordType", "invalid-key", "Def_Err_Key", "recordType is the key of a record type (small letters, digits and -)."));
+        if (root["sample"] is { } sample && !(sample is JsonValue sv && sv.TryGetValue<bool>(out _))) errors.Add(new("/sample", "wrong-type", "Def_Err_Type", "sample is true or false."));
+        if (root["sample"] is JsonValue sf && sf.TryGetValue<bool>(out var isSample) && isSample && root["recordType"] is null) errors.Add(new("/sample", "needs-record-type", "Def_Err_Type", "Sample rows go to a record type (recordType)."));
 
         if (Str(root["list"]) is not { } list || !KeyShape.IsMatch(list) || list.Length > 80) errors.Add(new("/list", "invalid-key", "Def_Err_Key", "list is the key of the list (letters, digits and . _ -)."));
         if (!DataOwners.IsOwner(Str(root["owner"]))) errors.Add(new("/owner", "unknown-owner", "Def_Err_Type", "owner is platform or application."));

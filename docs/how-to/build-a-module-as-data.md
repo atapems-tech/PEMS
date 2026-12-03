@@ -6,7 +6,7 @@ For module builders (developers and agents). Rule: [guideline chapter 10](../gui
 
 1. Pick the **module key**: lowercase letters, digits and `-`, for example `tool-loans`. Every file of the module lives in `PEMS.Persistence/Definitions/System/{kind}/core/{module}-{name}.json`: `appKey` stays `core` (the hosts `/p`, `/f`, `/a`, `/d` resolve `core`) and every key starts with `{module}-`.
 2. Search Jira and `PEMS.Persistence/Definitions/System` for an existing module, list or page that already covers part of it (no overlap with what PEMS has).
-3. Check the kinds you need are on `main`: `record-type` with its providers and handlers (SCRUM-34/38), `permission-set` (SCRUM-1000) and `workflow` with `workflow.start` (SCRUM-999) are there; `help-article` and `reference-data` with `recordType`/`sample` arrive with SCRUM-985 and 1001. Until a kind is on `main`, keep its files on your branch: an unknown kind stops the application start.
+3. Check the kinds you need are on `main`: `record-type` with its providers and handlers (SCRUM-34/38), `permission-set` (SCRUM-1000), `workflow` with `workflow.start` (SCRUM-999) and `reference-data` with `recordType`/`sample` (SCRUM-1001) are there; `help-article` arrives with SCRUM-985. Until a kind is on `main`, keep its files on your branch: an unknown kind stops the application start.
 
 ## 1. The envelope (every file)
 
@@ -54,7 +54,7 @@ Every permission and role name starts with `module` and a dot. A set grants only
 {
   "list": "tool-loans-tool-category",
   "recordType": "tool-loans-tool-category",
-  "owner": "application",
+  "owner": "platform",
   "rows": [
     { "key": "HAND", "values": { "code": "HAND", "title": "Hand tools", "titleFa": "ابزار دستی" } },
     { "key": "POWER", "values": { "code": "POWER", "title": "Power tools", "titleFa": "ابزار برقی" } }
@@ -62,7 +62,7 @@ Every permission and role name starts with `module` and a dot. A set grants only
 }
 ```
 
-(`tool-loans-tool-category` is itself a small `record-type` with `code`, `title`, `titleFa`.)
+(`tool-loans-tool-category` is itself a small `record-type` with `code`, `title`, `titleFa`.) The row `key` becomes the record's `RecordKey`. `owner: platform` rows are updated by later releases while nobody edited them; an edited row, an `application` row and a row the customer added are never overwritten; a row the product stops shipping is made inactive, never deleted.
 
 ### 2.3 The records - `record-type/core/tool-loans-loan.json` (payload)
 
@@ -183,7 +183,7 @@ A step's `values` add posted values for that step (`field:name`, `literal:text`,
   "rows": [ { "key": "DEMO-001", "values": { "code": "DEMO-001", "toolName": "Torque wrench 40-200 Nm", "borrower": "demo.user", "quantity": 1 } } ] }
 ```
 
-Synthetic only. Applied where `Definitions:Samples:Apply=true` (demo, UAT, development).
+Synthetic only. Applied where `Definitions__Samples__Apply=true` (demo, UAT, local). A lookup value may name the target row's key (`"categoryId": "HAND"`); it is stored as that row's id. Value lists are applied before sample lists.
 
 ## 3. Check and ship
 

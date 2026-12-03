@@ -1,0 +1,157 @@
+using System.Globalization;
+using Microsoft.EntityFrameworkCore;
+using PEMS.Application.Definitions;
+using PEMS.Domain.Entities;
+using PEMS.Persistence.Context;
+
+namespace PEMS.Web.Definitions;
+
+// SCRUM-1001 (ADR-0017): value lists and sample records of a module as reference data. A reference-data definition with "recordType" writes its rows into that record type's table, by the same rule as the
+// platform lists (ReferenceDataSync.Plan, SCRUM-516/803): the product's rows are inserted and, while nobody edited them, updated; a row the customer owns or edited is never written; a row the product stopped
+// shipping is made inactive, never deleted. The row key is the record's RecordKey; what the product wrote is remembered in ReferenceDataRowStates. A lookup value may name the RecordKey of the target row
+// ("categoryId": "HAND"); it is stored as that row's Id. A list with "sample": true is synthetic demo data and is applied only where Definitions:Samples:Apply is true (demo, UAT, development).
+
+public static class RecordReferenceDataApplier
+{
+    public const string SamplesSetting = "Definitions:Samples:Apply";
+
+    public static async Task<IReadOnlyList<string>> ApplyAsync(IServiceProvider services, CancellationToken ct = default)
+    {
+        var log = services.GetService<ILoggerFactory>()?.CreateLogger("RecordReferenceDataApplier");
+        var db = services.GetRequiredService<PEMSDbContext>();
+        var problems = new List<string>();
+        if (!db.Database.IsSqlServer()) return problems;
+        var samplesOn = string.Equals(services.GetService<IConfiguration>()?[SamplesSetting], "true", StringComparison.OrdinalIgnoreCase);
+        var registry = new RecordTypeRegistry(services.GetRequiredService<IDefinitionStore>());
+        var lists = (await services.GetRequiredService<IDefinitionStore>().ListPublishedAsync("reference-data", "core", ct))
+            .Select(d => (Definition: d, Target: ReferenceDataKind.Target(d.PayloadJson))).Where(l => l.Target.RecordType is not null && (samplesOn || !l.Target.Sample))
+            .OrderBy(l => l.Target.Sample).ThenBy(l => l.Definition.Key, StringComparer.Ordinal).ToList();
+        int inserted = 0, updated = 0, retired = 0;
+        foreach (var (definition, (recordTypeKey, _)) in lists)
+        {
+            var type = await registry.GetAsync(recordTypeKey, ct);
+            if (type is null) { problems.Add($"reference-data {definition.Key}: the record type '{recordTypeKey}' does not exist."); continue; }
+            var rows = ReferenceDataKind.Rows(definition.PayloadJson);
+            if (rows.SelectMany(r => r.Values.Keys).FirstOrDefault(n => type.Field(n) is null && n != "isActive") is { } unknown) { problems.Add($"reference-data {definition.Key}: '{unknown}' is not a field of {type.Key}."); continue; }
+            try
+            {
+                var shipped = new List<ShippedRow>();
+                foreach (var r in rows) shipped.Add(r with { Values = await CanonicalAsync(db, registry, type, r, problems, definition.Key, ct) });
+                var names = shipped.SelectMany(r => r.Values.Keys).Distinct(StringComparer.Ordinal).ToList();
+                var stored = await StoredAsync(db, type, definition.Key, names, ct);
+                foreach (var step in ReferenceDataSync.Plan(shipped, stored))
+                {
+                    var row = shipped.FirstOrDefault(r => r.Key == step.Key);
+                    switch (step.Action)
+                    {
+                        case RowAction.Insert:
+                            await InsertAsync(db, type, row!, ct);
+                            db.ReferenceDataRowStates.Add(State(definition.Key, row!));
+                            inserted++;
+                            break;
+                        case RowAction.Update:
+                            await UpdateAsync(db, type, row!, ct);
+                            var state = await db.ReferenceDataRowStates.FirstAsync(s => s.ListKey == definition.Key && s.RowKey == step.Key, ct);
+                            state.ShippedHash = ReferenceDataSync.Fingerprint(row!.Values);
+                            state.Owner = row.Owner;
+                            state.UpdatedAtUtc = DateTime.UtcNow;
+                            updated++;
+                            break;
+                        case RowAction.Unchanged:
+                            if (!await db.ReferenceDataRowStates.AnyAsync(s => s.ListKey == definition.Key && s.RowKey == step.Key, ct)) db.ReferenceDataRowStates.Add(State(definition.Key, row!));
+                            break;
+                        case RowAction.UpstreamChanged:
+                            problems.Add($"reference-data {definition.Key}: row {step.Key} was changed by the customer and is kept ({string.Join(", ", step.ChangedFields)}).");
+                            break;
+                        case RowAction.Retire:
+                            await RecordDb.ExecuteAsync(db, $"UPDATE {RecordSql.Quoted(type.Key)} SET [IsActive] = 0, [UpdatedAtUtc] = SYSUTCDATETIME(), [UpdatedBy] = N'system' WHERE [RecordKey] = @p0;", [step.Key], ct);
+                            retired++;
+                            break;
+                    }
+                }
+                if (db.ChangeTracker.HasChanges()) await db.SaveChangesAsync(ct);
+            }
+            catch (Exception ex) when (ex is System.Data.Common.DbException or GridQueryException or ArgumentException) { problems.Add($"reference-data {definition.Key}: {ex.Message}"); }
+        }
+        log?.LogInformation("Record reference data: {Lists} lists, {Inserted} rows added, {Updated} updated, {Retired} retired (samples {Samples}).", lists.Count, inserted, updated, retired, samplesOn ? "on" : "off");
+        foreach (var p in problems) log?.LogWarning("Record reference data: {Problem}", p);
+        return problems;
+    }
+
+    /// <summary>The shipped values as the table stores them (a lookup by row key resolved to the target's Id), so a comparison never fails on "1" against "1.0".</summary>
+    private static async Task<IReadOnlyDictionary<string, string?>> CanonicalAsync(PEMSDbContext db, RecordTypeRegistry registry, RecordType type, ShippedRow row, List<string> problems, string list, CancellationToken ct)
+    {
+        var values = new SortedDictionary<string, string?>(StringComparer.Ordinal);
+        foreach (var (name, text) in row.Values)
+        {
+            var field = RecordFields.Of(type, name)!;
+            if (field.Type == "lookup" && text is not null && !int.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out _))
+            {
+                var target = await registry.GetAsync(field.Target, ct);
+                var id = target is null ? null : await RecordDb.ScalarAsync(db, $"SELECT [Id] FROM {RecordSql.Quoted(target.Key)} WHERE [RecordKey] = @p0;", [text], ct);
+                if (id is null) problems.Add($"reference-data {list}: row {row.Key}: '{text}' is not a row key of {field.Target}.");
+                values[name] = id is null ? null : Canon(id);
+                continue;
+            }
+            if (!RecordValues.TryConvert(field, text, "system", out var value)) throw new ArgumentException($"row {row.Key}: the value of '{name}' does not fit its field.");
+            values[name] = Canon(value);
+        }
+        return values;
+    }
+
+    private static async Task<List<StoredRow>> StoredAsync(PEMSDbContext db, RecordType type, string list, IReadOnlyList<string> names, CancellationToken ct)
+    {
+        var columns = names.Append("recordKey").Append("isActive").Distinct(StringComparer.Ordinal).ToList();
+        var rows = await RecordDb.RowsAsync(db, $"SELECT {string.Join(", ", columns.Select(c => RecordSql.Column(type, c)))} FROM {RecordSql.Quoted(type.Key)} WHERE [RecordKey] IS NOT NULL;", [], columns, ct);
+        var states = (await db.ReferenceDataRowStates.Where(s => s.ListKey == list).ToListAsync(ct)).ToDictionary(s => s.RowKey, StringComparer.Ordinal);
+        return rows.Select(r =>
+        {
+            var key = (string)r["recordKey"]!;
+            states.TryGetValue(key, out var state);
+            return new StoredRow(key, state?.Owner ?? DataOwners.Application, names.ToDictionary(n => n, n => Canon(r[n]), StringComparer.Ordinal), state?.ShippedHash, r["isActive"] is not false, state is not null);
+        }).ToList();
+    }
+
+    private static async Task InsertAsync(PEMSDbContext db, RecordType type, ShippedRow row, CancellationToken ct)
+    {
+        var parameters = new List<object?> { row.Key };
+        var columns = new List<string> { "[RecordKey]", "[CreatedBy]" };
+        var values = new List<string> { "@p0", "N'system'" };
+        foreach (var (name, text) in row.Values)
+        {
+            parameters.Add(Value(type, name, text));
+            columns.Add(RecordSql.Column(type, name));
+            values.Add("@p" + (parameters.Count - 1).ToString(CultureInfo.InvariantCulture));
+        }
+        await RecordDb.ExecuteAsync(db, $"INSERT INTO {RecordSql.Quoted(type.Key)} ({string.Join(", ", columns)}) VALUES ({string.Join(", ", values)});", parameters, ct);
+    }
+
+    private static async Task UpdateAsync(PEMSDbContext db, RecordType type, ShippedRow row, CancellationToken ct)
+    {
+        var parameters = new List<object?> { row.Key };
+        var sets = new List<string> { "[UpdatedAtUtc] = SYSUTCDATETIME()", "[UpdatedBy] = N'system'" };
+        foreach (var (name, text) in row.Values)
+        {
+            parameters.Add(Value(type, name, text));
+            sets.Add($"{RecordSql.Column(type, name)} = @p{(parameters.Count - 1).ToString(CultureInfo.InvariantCulture)}");
+        }
+        await RecordDb.ExecuteAsync(db, $"UPDATE {RecordSql.Quoted(type.Key)} SET {string.Join(", ", sets)} WHERE [RecordKey] = @p0;", parameters, ct);
+    }
+
+    private static object? Value(RecordType type, string name, string? canonical)
+        => RecordValues.TryConvert(RecordFields.Of(type, name)!, canonical, "system", out var v) ? v : null;
+
+    private static ReferenceDataRowState State(string list, ShippedRow row)
+        => new() { ListKey = list, RowKey = row.Key, Owner = row.Owner, ShippedHash = ReferenceDataSync.Fingerprint(row.Values), UpdatedAtUtc = DateTime.UtcNow };
+
+    /// <summary>A value as the text the comparison uses: dates as ISO text, numbers without trailing zeros, booleans in lower case.</summary>
+    public static string? Canon(object? value) => value switch
+    {
+        null or DBNull => null,
+        bool b => b ? "true" : "false",
+        DateTime d => d.ToString("s", CultureInfo.InvariantCulture),
+        decimal m => m.ToString("G29", CultureInfo.InvariantCulture),
+        IFormattable f => f.ToString(null, CultureInfo.InvariantCulture),
+        _ => value.ToString(),
+    };
+}

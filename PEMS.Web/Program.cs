@@ -1137,6 +1137,8 @@ using (var scope = app.Services.CreateScope())
     await PEMS.Web.Definitions.RecordSchemaApplier.ApplyAsync(scope.ServiceProvider);
     // SCRUM-1000 (ADR-0017): the permission sets of the modules (permissions, roles, default grants), additive only; a grant an administrator switched off stays off
     await PEMS.Web.Definitions.PermissionSetApplier.ApplyAsync(scope.ServiceProvider);
+    // SCRUM-1001 (ADR-0017): value lists and sample rows of the modules into their record types (same ownership rule as the platform lists; samples only where Definitions:Samples:Apply is true)
+    await PEMS.Web.Definitions.RecordReferenceDataApplier.ApplyAsync(scope.ServiceProvider);
     // SCRUM-999 (ADR-0017): the workflow definitions of the modules, through the same shipper as the embedded workflow documents (new: published; changed: upstream draft for review)
     await PEMS.Persistence.Workflow.WorkflowDefinitionApplier.ApplyAsync(scope.ServiceProvider);
 
