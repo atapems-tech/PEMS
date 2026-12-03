@@ -99,6 +99,15 @@
           "filterable": false,
           "actions": [
             {
+              "key": "legs",
+              "label": {
+                "fa": "مسیرها",
+                "en": "Route legs"
+              },
+              "url": "/p/services-taxi-request-details?id={id}",
+              "method": "get"
+            },
+            {
               "key": "edit",
               "label": {
                 "fa": "ویرایش",

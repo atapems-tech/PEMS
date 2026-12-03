@@ -1,0 +1,40 @@
+{
+  "kind": "data-source",
+  "key": "services-taxi-leg-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "مسیرهای آژانس",
+    "en": "Taxi route legs"
+  },
+  "description": {
+    "fa": "مسیرهای آژانس",
+    "en": "Taxi route legs"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "services-taxi-leg",
+      "fields": [
+        "taxiRequestId",
+        "legId",
+        "origin",
+        "destination",
+        "timeFrom",
+        "timeTo",
+        "note"
+      ],
+      "sort": [
+        "legId"
+      ],
+      "lookups": [
+        {
+          "name": "legName",
+          "field": "legId",
+          "label": "title"
+        }
+      ]
+    }
+  }
+}

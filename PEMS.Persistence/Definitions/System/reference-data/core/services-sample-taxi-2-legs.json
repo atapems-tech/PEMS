@@ -1,0 +1,44 @@
+{
+  "kind": "reference-data",
+  "key": "services-sample-taxi-2-legs",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "مسیرهای آژانس نمونه (ساختگی)",
+    "en": "Sample taxi route legs (synthetic)"
+  },
+  "description": {
+    "fa": "مسیرهای آژانس نمونه (ساختگی)",
+    "en": "Sample taxi route legs (synthetic)"
+  },
+  "payload": {
+    "list": "services-sample-taxi-2-legs",
+    "recordType": "services-taxi-leg",
+    "owner": "application",
+    "sample": true,
+    "rows": [
+      {
+        "key": "DEMO-TXL-001",
+        "values": {
+          "taxiRequestId": "DEMO-TX-001",
+          "legId": "OUT1",
+          "origin": "LOC-01",
+          "destination": "LOC-04",
+          "timeFrom": "08:00",
+          "timeTo": "08:40"
+        }
+      },
+      {
+        "key": "DEMO-TXL-002",
+        "values": {
+          "taxiRequestId": "DEMO-TX-001",
+          "legId": "RET1",
+          "origin": "LOC-04",
+          "destination": "LOC-01",
+          "timeFrom": "13:00",
+          "timeTo": "13:40"
+        }
+      }
+    ]
+  }
+}

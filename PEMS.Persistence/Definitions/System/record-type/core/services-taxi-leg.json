@@ -1,0 +1,92 @@
+{
+  "kind": "record-type",
+  "key": "services-taxi-leg",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "مسیر آژانس",
+    "en": "Taxi route leg"
+  },
+  "description": {
+    "fa": "مسیر آژانس",
+    "en": "Taxi route leg"
+  },
+  "payload": {
+    "titleField": "destination",
+    "fields": [
+      {
+        "name": "taxiRequestId",
+        "type": "lookup",
+        "target": "services-taxi-request",
+        "required": true,
+        "title": {
+          "fa": "درخواست آژانس",
+          "en": "Taxi request"
+        }
+      },
+      {
+        "name": "legId",
+        "type": "lookup",
+        "target": "services-route-leg",
+        "required": true,
+        "title": {
+          "fa": "مسیر",
+          "en": "Leg"
+        }
+      },
+      {
+        "name": "origin",
+        "type": "text",
+        "maxLength": 200,
+        "required": true,
+        "title": {
+          "fa": "مبدأ",
+          "en": "Origin"
+        }
+      },
+      {
+        "name": "destination",
+        "type": "text",
+        "maxLength": 200,
+        "required": true,
+        "title": {
+          "fa": "مقصد",
+          "en": "Destination"
+        }
+      },
+      {
+        "name": "timeFrom",
+        "type": "text",
+        "maxLength": 5,
+        "title": {
+          "fa": "از ساعت",
+          "en": "Time from"
+        }
+      },
+      {
+        "name": "timeTo",
+        "type": "text",
+        "maxLength": 5,
+        "title": {
+          "fa": "تا ساعت",
+          "en": "Time to"
+        }
+      },
+      {
+        "name": "note",
+        "type": "text",
+        "maxLength": 400,
+        "title": {
+          "fa": "توضیح",
+          "en": "Note"
+        }
+      }
+    ],
+    "permissions": {
+      "read": "Services.View",
+      "create": "Services.Request",
+      "edit": "Services.Request",
+      "delete": "Services.Request"
+    }
+  }
+}

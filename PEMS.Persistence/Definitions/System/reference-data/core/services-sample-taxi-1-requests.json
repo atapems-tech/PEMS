@@ -1,0 +1,35 @@
+{
+  "kind": "reference-data",
+  "key": "services-sample-taxi-1-requests",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "درخواست‌های آژانس نمونه (ساختگی)",
+    "en": "Sample taxi requests (synthetic)"
+  },
+  "description": {
+    "fa": "درخواست‌های آژانس نمونه (ساختگی)",
+    "en": "Sample taxi requests (synthetic)"
+  },
+  "payload": {
+    "list": "services-sample-taxi-1-requests",
+    "recordType": "services-taxi-request",
+    "owner": "application",
+    "sample": true,
+    "rows": [
+      {
+        "key": "DEMO-TX-001",
+        "values": {
+          "number": "DEMO-TX-001",
+          "requestDate": "2030-01-06",
+          "forPerson": "PRS-05",
+          "unit": "U-02",
+          "requester": "demo.user",
+          "outOrigin": "LOC-01",
+          "outDestination": "LOC-04",
+          "outAt": "2030-01-07T08:00:00"
+        }
+      }
+    ]
+  }
+}

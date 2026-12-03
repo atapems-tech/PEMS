@@ -1,0 +1,87 @@
+{
+  "kind": "form",
+  "key": "services-taxi-leg-edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ویرایش مسیر",
+    "en": "Edit a route leg"
+  },
+  "description": {
+    "fa": "ویرایش مسیر",
+    "en": "Edit a route leg"
+  },
+  "payload": {
+    "id": "services-taxi-leg-edit",
+    "openIn": "dialog",
+    "title": {
+      "fa": "ویرایش مسیر",
+      "en": "Edit a route leg"
+    },
+    "submitLabel": {
+      "fa": "ذخیره",
+      "en": "Save"
+    },
+    "actionKey": "services-taxi-leg-edit",
+    "columns": 2,
+    "warnOnLeave": true,
+    "fields": [
+      {
+        "name": "legId",
+        "label": {
+          "fa": "مسیر",
+          "en": "Leg"
+        },
+        "kind": "select",
+        "optionsFrom": "services-route-leg-options",
+        "required": true
+      },
+      {
+        "name": "origin",
+        "label": {
+          "fa": "مبدأ",
+          "en": "Origin"
+        },
+        "kind": "text",
+        "maxLength": 200,
+        "required": true
+      },
+      {
+        "name": "destination",
+        "label": {
+          "fa": "مقصد",
+          "en": "Destination"
+        },
+        "kind": "text",
+        "maxLength": 200,
+        "required": true
+      },
+      {
+        "name": "timeFrom",
+        "label": {
+          "fa": "از ساعت",
+          "en": "Time from"
+        },
+        "kind": "time"
+      },
+      {
+        "name": "timeTo",
+        "label": {
+          "fa": "تا ساعت",
+          "en": "Time to"
+        },
+        "kind": "time"
+      },
+      {
+        "name": "note",
+        "label": {
+          "fa": "توضیح",
+          "en": "Note"
+        },
+        "kind": "text",
+        "maxLength": 400,
+        "span": 2
+      }
+    ]
+  }
+}

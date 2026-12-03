@@ -1,0 +1,31 @@
+{
+  "kind": "data-source",
+  "key": "services-total-flights",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "پروازها (کل)",
+    "en": "Flights (total)"
+  },
+  "description": {
+    "fa": "پروازها (کل)",
+    "en": "Flights (total)"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record-aggregate",
+    "parameters": {
+      "recordType": "services-flight-request",
+      "groupBy": "isActive",
+      "measures": [
+        {
+          "name": "value",
+          "fn": "count"
+        }
+      ],
+      "where": {
+        "isActive": true
+      }
+    }
+  }
+}

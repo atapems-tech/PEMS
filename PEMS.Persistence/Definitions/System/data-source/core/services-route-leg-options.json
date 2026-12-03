@@ -1,0 +1,22 @@
+{
+  "kind": "data-source",
+  "key": "services-route-leg-options",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "مسیرهای رفت و برگشت (گزینه‌ها)",
+    "en": "Route legs (choices)"
+  },
+  "description": {
+    "fa": "مسیرهای رفت و برگشت (گزینه‌ها)",
+    "en": "Route legs (choices)"
+  },
+  "payload": {
+    "kind": "provider",
+    "provider": "record-options",
+    "parameters": {
+      "recordType": "services-route-leg",
+      "label": "title"
+    }
+  }
+}

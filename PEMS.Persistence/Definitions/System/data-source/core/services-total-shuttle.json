@@ -1,0 +1,41 @@
+{
+  "kind": "data-source",
+  "key": "services-total-shuttle",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "سرویس‌ها (کل)",
+    "en": "Shuttle runs (total)"
+  },
+  "description": {
+    "fa": "سرویس‌ها (کل)",
+    "en": "Shuttle runs (total)"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record-aggregate",
+    "parameters": {
+      "recordType": "services-shuttle-log",
+      "groupBy": "isActive",
+      "measures": [
+        {
+          "name": "value",
+          "fn": "count"
+        },
+        {
+          "name": "delay",
+          "fn": "sum",
+          "field": "delayMinutes"
+        },
+        {
+          "name": "passengers",
+          "fn": "sum",
+          "field": "passengers"
+        }
+      ],
+      "where": {
+        "isActive": true
+      }
+    }
+  }
+}
