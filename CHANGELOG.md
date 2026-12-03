@@ -3,6 +3,12 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-04 - SCRUM-1099: G3 ratchet on Persian-only C# literals (hamid)
+
+### Added
+
+- SCRUM-1099: `tools/module-guard/g3_literals.py` runs in the module-guard workflow. It counts, per product C# file (tests, EF migrations and generated files excluded), the string literals that hold Persian letters and are not paired with English. A pair is a `"fa"` key, a `TranslatableText`, a `xFa =` twin, or an English literal on the same line. The check fails when a file goes above its row in `tools/module-guard/g3-baseline.json`: 2,587 literals in 215 files today. `--update` only lowers the baseline, and `--report` lists the files.
+
 ## 2026-12-04 - SCRUM-1097: Robust DEC service-method inventory per family (hamid)
 
 ### Added
