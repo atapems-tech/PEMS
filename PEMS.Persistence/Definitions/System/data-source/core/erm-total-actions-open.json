@@ -1,0 +1,37 @@
+{
+  "kind": "data-source",
+  "key": "erm-total-actions-open",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "اقدام‌های تیمار در جریان",
+    "en": "Treatment actions in progress"
+  },
+  "description": {
+    "fa": "یک جمع برای داشبورد ریسک سازمانی.",
+    "en": "A total for the enterprise risk dashboard."
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record-aggregate",
+    "parameters": {
+      "recordType": "erm-action",
+      "groupBy": "actionState",
+      "measures": [
+        {
+          "name": "value",
+          "fn": "count"
+        },
+        {
+          "name": "avgProgress",
+          "fn": "avg",
+          "field": "progress"
+        }
+      ],
+      "where": {
+        "actionState": "IN_PROGRESS",
+        "isActive": true
+      }
+    }
+  }
+}

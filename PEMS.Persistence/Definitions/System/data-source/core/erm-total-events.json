@@ -1,0 +1,36 @@
+{
+  "kind": "data-source",
+  "key": "erm-total-events",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "رخدادها و زیان‌ها",
+    "en": "Events and losses"
+  },
+  "description": {
+    "fa": "یک جمع برای داشبورد ریسک سازمانی.",
+    "en": "A total for the enterprise risk dashboard."
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record-aggregate",
+    "parameters": {
+      "recordType": "erm-event",
+      "groupBy": "isActive",
+      "measures": [
+        {
+          "name": "value",
+          "fn": "count"
+        },
+        {
+          "name": "loss",
+          "fn": "sum",
+          "field": "loss"
+        }
+      ],
+      "where": {
+        "isActive": true
+      }
+    }
+  }
+}

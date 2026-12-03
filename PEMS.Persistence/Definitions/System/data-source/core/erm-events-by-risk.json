@@ -27,7 +27,10 @@
           "fn": "sum",
           "field": "loss"
         }
-      ]
+      ],
+      "where": {
+        "isActive": true
+      }
     }
   }
 }

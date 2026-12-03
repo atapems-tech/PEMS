@@ -42,7 +42,7 @@ Verdicts: **covered** (reuse, nothing new), **partial** (reuse plus an addition 
 | Programme risk declaration, quarterly specialist report, report register | - | new, built as definitions | #971 |
 | Maturity model, initiatives, roadmap | - | other process: the generic maturity model SCRUM-954 | #972 consumes SCRUM-954 |
 | Internal audit and ISO 31000 audit | Findings fit NCR/CAPA (#232) | new (audit, findings) + partial (CAPA reference) | #972, #232 |
-| Monthly report, profile document, dashboards | KPI tiles, charts, export on main | partial: aggregate reads shipped; heat map waits for SCRUM-1008, snapshot for #59 | #973 |
+| Monthly report, profile document, dashboards | KPI tiles, charts, export on main | partial: dashboard page and aggregate reads shipped; heat map waits for SCRUM-1008, snapshot for #59 | #973 |
 | Current workbook data (live register and actions) | - | **not transferred** (no real data); synthetic demo rows + a customer import path | #974 |
 | Master plan, work plan and status report of the unit | - | out of product | - |
 | Corporate governance regulation, top-management commitment statement | Organizational documents | out of product (summarised in 01 and 06) | - |
@@ -59,7 +59,8 @@ All files are `PEMS.Persistence/Definitions/System/{kind}/core/erm-*.json` (appK
 | Computed and numbered | RPN = severity x probability; level from RPN (6 / 10); audit result class from the score; codes `RSK-`, `ACT-`, `EVT-`, `AUD-`, `RPT-` per Jalali year, `KRI-` |
 | Processes | `erm-identification`, `erm-approval` (the author cannot approve), `erm-audit`, `erm-event-review` |
 | Detail pages | `erm-entry-details` (assessments, controls, actions, KRIs, events), `erm-audit-details` (findings), `erm-kri-details` (values) |
-| Dashboard reads | `erm-by-level`, `-by-unit`, `-by-type`, `-by-strategy`, `-actions-by-state`, `-actions-by-unit`, `-events-by-risk` |
+| Dashboard | `erm-dashboard` (menu: first link): tiles for active risks, high risks, average RPN, actions in progress, their average progress, events and total loss; tables by level, type, strategy and action state |
+| Dashboard reads | `erm-total-entries`, `-total-high`, `-total-actions-open`, `-total-events`; `erm-by-level`, `-by-unit`, `-by-type`, `-by-strategy`, `-actions-by-state`, `-actions-by-unit`, `-events-by-risk` (active rows only) |
 | Menu, Help | `erm-menu`; `erm-procedure-01..07` |
 | Demo rows | `erm-sample-*` (`sample: true`), synthetic |
 
@@ -69,6 +70,7 @@ All files are `PEMS.Persistence/Definitions/System/{kind}/core/erm-*.json` (appK
 |---|---|
 | Thresholds of the level as settings (today 6 and 10 in the expression) | SCRUM-1007 |
 | 5 by 5 heat map from records | SCRUM-1008 |
+| Group label of a lookup field in an aggregate read (risks by unit, events by risk show the row id today, so they stay off the dashboard) | SCRUM-1009 |
 | Lookup to platform entities (org unit, person, Meeting) | SCRUM-1006 |
 | Overdue and due reminders, escalation | #61 |
 | Tree editing of RBS / OBS | SCRUM-783 |
