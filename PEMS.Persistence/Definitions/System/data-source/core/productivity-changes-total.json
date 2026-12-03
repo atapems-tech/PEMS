@@ -1,0 +1,31 @@
+{
+  "kind": "data-source",
+  "key": "productivity-changes-total",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Change need count",
+    "fa": "تعداد نیازهای تغییر"
+  },
+  "description": {
+    "en": "Change need count (dashboard).",
+    "fa": "تعداد نیازهای تغییر (داشبورد)."
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record-aggregate",
+    "parameters": {
+      "recordType": "productivity-change-need",
+      "groupBy": "isActive",
+      "measures": [
+        {
+          "name": "value",
+          "fn": "count"
+        }
+      ],
+      "where": {
+        "isActive": true
+      }
+    }
+  }
+}

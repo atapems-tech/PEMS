@@ -25,6 +25,18 @@
         "rule": "Perm:Productivity.View"
       },
       {
+        "key": "productivity-dashboard",
+        "parent": "productivity",
+        "kind": "link",
+        "order": 0,
+        "title": {
+          "en": "Dashboard",
+          "fa": "داشبورد"
+        },
+        "page": "productivity-dashboard",
+        "rule": "Perm:Productivity.View"
+      },
+      {
         "key": "productivity-assessments",
         "parent": "productivity",
         "kind": "link",

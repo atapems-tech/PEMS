@@ -1,0 +1,37 @@
+{
+  "kind": "data-source",
+  "key": "productivity-savings-total",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Saving totals",
+    "fa": "جمع صرفه‌ها"
+  },
+  "description": {
+    "en": "Saving totals (dashboard).",
+    "fa": "جمع صرفه‌ها (داشبورد)."
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record-aggregate",
+    "parameters": {
+      "recordType": "productivity-saving",
+      "groupBy": "isActive",
+      "measures": [
+        {
+          "name": "adjusted",
+          "fn": "sum",
+          "field": "adjusted"
+        },
+        {
+          "name": "confirmed",
+          "fn": "sum",
+          "field": "confirmedAmount"
+        }
+      ],
+      "where": {
+        "isActive": true
+      }
+    }
+  }
+}

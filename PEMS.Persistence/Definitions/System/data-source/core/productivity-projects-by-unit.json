@@ -1,0 +1,36 @@
+{
+  "kind": "data-source",
+  "key": "productivity-projects-by-unit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Improvement projects by unit",
+    "fa": "پروژه‌های بهبود به تفکیک واحد"
+  },
+  "description": {
+    "en": "Improvement projects by unit (dashboard).",
+    "fa": "پروژه‌های بهبود به تفکیک واحد (داشبورد)."
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record-aggregate",
+    "parameters": {
+      "recordType": "productivity-project",
+      "groupBy": "unit",
+      "measures": [
+        {
+          "name": "projects",
+          "fn": "count"
+        },
+        {
+          "name": "attainment",
+          "fn": "avg",
+          "field": "attainment"
+        }
+      ],
+      "where": {
+        "isActive": true
+      }
+    }
+  }
+}
