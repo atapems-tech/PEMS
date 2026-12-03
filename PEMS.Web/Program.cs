@@ -1133,6 +1133,8 @@ using (var scope = app.Services.CreateScope())
 
     // SCRUM-38 (ADR-0017): the tables of the record types (schema mod), additive only; then the data sources and actions that name them are checked. Problems are logged, never a drop.
     await PEMS.Web.Definitions.RecordSchemaApplier.ApplyAsync(scope.ServiceProvider);
+    // SCRUM-1000 (ADR-0017): the permission sets of the modules (permissions, roles, default grants), additive only; a grant an administrator switched off stays off
+    await PEMS.Web.Definitions.PermissionSetApplier.ApplyAsync(scope.ServiceProvider);
 
     // طبق «PEMS Phase 6B Closure Validation» بند ۳: مکانیزم Development-only برای بازنشانی
     // رمز کاربر admin به مقدار پیش‌فرض مستندشده - فقط وقتی IsDevelopment() و

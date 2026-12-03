@@ -6,7 +6,7 @@ For module builders (developers and agents). Rule: [guideline chapter 10](../gui
 
 1. Pick the **module key**: lowercase letters, digits and `-`, for example `tool-loans`. Every file of the module lives in `PEMS.Persistence/Definitions/System/{kind}/core/{module}-{name}.json`: `appKey` stays `core` (the hosts `/p`, `/f`, `/a`, `/d` resolve `core`) and every key starts with `{module}-`.
 2. Search Jira and `PEMS.Persistence/Definitions/System` for an existing module, list or page that already covers part of it (no overlap with what PEMS has).
-3. Check the kinds you need are on `main`: `record-type` with its providers and handlers is there (SCRUM-34/38); `permission-set`, `workflow`, `help-article` and `reference-data` with `recordType`/`sample` arrive with SCRUM-1000, 999, 985 and 1001. Until a kind is on `main`, keep its files on your branch: an unknown kind stops the application start.
+3. Check the kinds you need are on `main`: `record-type` with its providers and handlers (SCRUM-34/38) and `permission-set` (SCRUM-1000) are there; `workflow`, `help-article` and `reference-data` with `recordType`/`sample` arrive with SCRUM-999, 985 and 1001. Until a kind is on `main`, keep its files on your branch: an unknown kind stops the application start.
 
 ## 1. The envelope (every file)
 
@@ -45,6 +45,8 @@ Requirement: staff borrow tools; a loan is requested, approved by the store keep
   ]
 }
 ```
+
+Every permission and role name starts with `module` and a dot. A set grants only the permissions it declares, to its own roles or to roles that already exist (for example `Admin`). At start the permissions, roles and grants that are missing are added; nothing is renamed or removed, and a grant an administrator switched off stays off.
 
 ### 2.2 A value list - `reference-data/core/tool-loans-tool-category.json` (payload)
 

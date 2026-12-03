@@ -1,0 +1,146 @@
+using System.Text.Json.Nodes;
+using System.Text.RegularExpressions;
+using Microsoft.EntityFrameworkCore;
+using PEMS.Application.Definitions;
+using PEMS.Domain.Entities;
+using PEMS.Persistence.Context;
+using PEMS.Persistence.Identity;
+
+namespace PEMS.Web.Definitions;
+
+// SCRUM-1000, ADR-0017: the permissions and roles of a module as a definition, instead of a C# seeder per module. A permission set declares the module's permissions (Module.Action), its roles and the
+// default grants; PermissionSetApplier writes them at start, additive only: a missing permission or role is created, a missing grant is added; nothing is renamed, deactivated or removed, and a grant an
+// administrator switched off stays off. A set may grant only its own permissions (it cannot widen access to anything else), to its own roles or to roles that already exist (Admin, a platform role).
+
+/// <summary>The <c>permission-set</c> definition kind: <c>{ "module": "ToolLoans", "permissions": [ { "name": "ToolLoans.View", "title": { fa, en }, "destructive": false } ],
+/// "roles": [ { "name": "ToolLoans.StoreKeeper", "title": { fa, en }, "description": { fa, en } } ], "grants": [ { "permission": "ToolLoans.View", "roles": ["ToolLoans.StoreKeeper"] } ] }</c>.</summary>
+public sealed class PermissionSetKind : IDefinitionKind
+{
+    public static readonly Regex ModuleName = new("^[A-Z][A-Za-z0-9]{1,63}$", RegexOptions.Compiled);
+    public static readonly Regex Name = new("^[A-Z][A-Za-z0-9]*\\.[A-Za-z][A-Za-z0-9]{0,63}$", RegexOptions.Compiled);
+    public static readonly Regex RoleName = new("^[A-Za-z][A-Za-z0-9]*(\\.[A-Za-z][A-Za-z0-9]*){0,3}$", RegexOptions.Compiled);
+
+    public string Key => "permission-set";
+
+    public IReadOnlyList<DefinitionFieldError> Validate(string payloadJson, DefinitionLimits limits)
+    {
+        var errors = new List<DefinitionFieldError>();
+        if (JsonNode.Parse(payloadJson) is not JsonObject root) return [new("", "wrong-type", "Def_Err_Type", "A permission set is an object.")];
+        foreach (var p in root) if (p.Key is not ("$schema" or "module" or "permissions" or "roles" or "grants")) errors.Add(new("/" + p.Key, "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a property of a permission set."));
+        var module = EntityJson.Str(root["module"]);
+        if (module is null || !ModuleName.IsMatch(module)) { errors.Add(new("/module", "required", "Def_Err_Required", "module is the module name in PascalCase (the first part of every permission and role name).")); return errors; }
+
+        var declared = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        if (root["permissions"] is not JsonArray permissions || permissions.Count == 0) errors.Add(new("/permissions", "required", "Def_Err_Required", "A permission set declares at least one permission."));
+        else for (var i = 0; i < permissions.Count; i++)
+        {
+            var at = $"/permissions/{i}";
+            if (permissions[i] is not JsonObject p) { errors.Add(new(at, "wrong-type", "Def_Err_Type", "A permission is an object { name, title, destructive }.")); continue; }
+            foreach (var x in p) if (x.Key is not ("name" or "title" or "description" or "destructive")) errors.Add(new($"{at}/{x.Key}", "unknown-property", "Def_Err_UnknownProperty", $"'{x.Key}' is not a property of a permission."));
+            var name = EntityJson.Str(p["name"]);
+            if (name is null || !Name.IsMatch(name) || !name.StartsWith(module + ".", StringComparison.Ordinal)) errors.Add(new($"{at}/name", "invalid-name", "Def_Err_Key", $"A permission is named {module}.Action."));
+            else if (!declared.Add(name)) errors.Add(new($"{at}/name", "duplicate", "Def_Err_Duplicate", $"The permission '{name}' is declared twice."));
+            DataSourceDefinitionKind.CheckLabel(p["title"], $"{at}/title", errors);
+            if (p["description"] is { } d) DataSourceDefinitionKind.CheckLabel(d, $"{at}/description", errors);
+            if (p["destructive"] is { } b && !(b is JsonValue bv && bv.TryGetValue<bool>(out _))) errors.Add(new($"{at}/destructive", "wrong-type", "Def_Err_Type", "destructive is true or false."));
+        }
+
+        var roles = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        if (root["roles"] is { } r)
+        {
+            if (r is not JsonArray list) errors.Add(new("/roles", "wrong-type", "Def_Err_Type", "roles is a list."));
+            else for (var i = 0; i < list.Count; i++)
+            {
+                var at = $"/roles/{i}";
+                if (list[i] is not JsonObject role) { errors.Add(new(at, "wrong-type", "Def_Err_Type", "A role is an object { name, title, description }.")); continue; }
+                foreach (var x in role) if (x.Key is not ("name" or "title" or "description")) errors.Add(new($"{at}/{x.Key}", "unknown-property", "Def_Err_UnknownProperty", $"'{x.Key}' is not a property of a role."));
+                var name = EntityJson.Str(role["name"]);
+                if (name is null || !RoleName.IsMatch(name) || !name.StartsWith(module + ".", StringComparison.Ordinal)) errors.Add(new($"{at}/name", "invalid-name", "Def_Err_Key", $"A role of the module is named {module}.Role."));
+                else if (!roles.Add(name)) errors.Add(new($"{at}/name", "duplicate", "Def_Err_Duplicate", $"The role '{name}' is declared twice."));
+                DataSourceDefinitionKind.CheckLabel(role["title"], $"{at}/title", errors);
+                if (role["description"] is { } d) DataSourceDefinitionKind.CheckLabel(d, $"{at}/description", errors);
+            }
+        }
+
+        if (root["grants"] is { } g)
+        {
+            if (g is not JsonArray grants) errors.Add(new("/grants", "wrong-type", "Def_Err_Type", "grants is a list."));
+            else for (var i = 0; i < grants.Count; i++)
+            {
+                var at = $"/grants/{i}";
+                if (grants[i] is not JsonObject grant) { errors.Add(new(at, "wrong-type", "Def_Err_Type", "A grant is an object { permission, roles }.")); continue; }
+                foreach (var x in grant) if (x.Key is not ("permission" or "roles")) errors.Add(new($"{at}/{x.Key}", "unknown-property", "Def_Err_UnknownProperty", $"'{x.Key}' is not a property of a grant."));
+                if (!declared.Contains(EntityJson.Str(grant["permission"]) ?? "")) errors.Add(new($"{at}/permission", "not-declared", "Def_Err_Unknown", "A set grants only the permissions it declares."));
+                var names = EntityJson.Names(grant["roles"]);
+                if (names.Count == 0 || names.Any(n => !RoleName.IsMatch(n))) errors.Add(new($"{at}/roles", "required", "Def_Err_Required", "A grant names one or more roles (of this set or existing ones)."));
+            }
+        }
+        return errors;
+    }
+
+    public IReadOnlyList<DefinitionRef> References(string payloadJson) => [];
+}
+
+/// <summary>Writes the permission sets into the permission and role tables at start (after the record schema, before reference data; ADR-0017 point 2). Idempotent and additive only.</summary>
+public static class PermissionSetApplier
+{
+    public static async Task<IReadOnlyList<string>> ApplyAsync(IServiceProvider services, CancellationToken ct = default)
+    {
+        var log = services.GetService<ILoggerFactory>()?.CreateLogger("PermissionSetApplier");
+        var store = services.GetRequiredService<IDefinitionStore>();
+        var db = services.GetRequiredService<PEMSDbContext>();
+        var problems = new List<string>();
+        int permissions = 0, roles = 0, grants = 0;
+        foreach (var set in await store.ListPublishedAsync("permission-set", "core", ct))
+        {
+            if (JsonNode.Parse(set.PayloadJson) is not JsonObject root) continue;
+            var declared = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var p in (root["permissions"] as JsonArray ?? []).OfType<JsonObject>())
+            {
+                var name = EntityJson.Str(p["name"]);
+                if (name is null || !PermissionSetKind.Name.IsMatch(name)) continue;
+                declared.Add(name);
+                if (await db.Permissions.AnyAsync(x => x.Name == name, ct)) continue;
+                var dot = name.IndexOf('.');
+                db.Permissions.Add(new Permission
+                {
+                    Name = name, ResourceName = name[..dot], ActionName = name[(dot + 1)..], IsActive = true, CreatedDate = DateTime.Now,
+                    IsDestructive = p["destructive"] is JsonValue d && d.TryGetValue<bool>(out var destructive) && destructive,
+                    Description = Text(p["description"] ?? p["title"], "en"),
+                });
+                permissions++;
+            }
+            foreach (var r in (root["roles"] as JsonArray ?? []).OfType<JsonObject>())
+            {
+                var name = EntityJson.Str(r["name"]);
+                if (name is null || !PermissionSetKind.RoleName.IsMatch(name) || await db.Roles.AnyAsync(x => x.Name == name, ct)) continue;
+                db.Roles.Add(new ApplicationRole(name) { NormalizedName = name.ToUpperInvariant(), DisplayName = Text(r["title"], "fa"), Description = Text(r["description"], "fa"), Category = "Functional" });
+                roles++;
+            }
+            await db.SaveChangesAsync(ct);
+            foreach (var g in (root["grants"] as JsonArray ?? []).OfType<JsonObject>())
+            {
+                var permissionName = EntityJson.Str(g["permission"]);
+                if (permissionName is null || !declared.Contains(permissionName)) { problems.Add($"permission-set {set.Key}: '{permissionName}' is not declared by the set; not granted."); continue; }
+                var permissionId = await db.Permissions.Where(x => x.Name == permissionName).Select(x => (int?)x.PermissionId).FirstOrDefaultAsync(ct);
+                if (permissionId is null) continue;
+                foreach (var roleName in EntityJson.Names(g["roles"]))
+                {
+                    var roleId = await db.Roles.Where(x => x.Name == roleName).Select(x => (int?)x.Id).FirstOrDefaultAsync(ct);
+                    if (roleId is null) { problems.Add($"permission-set {set.Key}: the role '{roleName}' does not exist; '{permissionName}' is not granted to it."); continue; }
+                    // any grant row, active or not: a grant an administrator switched off stays off
+                    if (await db.RolePermissionGrants.AnyAsync(x => x.RoleId == roleId && x.PermissionId == permissionId, ct)) continue;
+                    db.RolePermissionGrants.Add(new RolePermissionGrant { RoleId = roleId.Value, PermissionId = permissionId.Value, IsActive = true, CreatedDate = DateTime.Now });
+                    grants++;
+                }
+            }
+            await db.SaveChangesAsync(ct);
+        }
+        log?.LogInformation("Permission sets: {Permissions} permissions, {Roles} roles and {Grants} grants added.", permissions, roles, grants);
+        foreach (var p in problems) log?.LogWarning("Permission set problem: {Problem}", p);
+        return problems;
+    }
+
+    private static string? Text(JsonNode? text, string language)
+        => text is JsonObject o ? EntityJson.Str(o[language]) ?? o.Select(x => EntityJson.Str(x.Value)).FirstOrDefault(x => x is not null) : null;
+}
