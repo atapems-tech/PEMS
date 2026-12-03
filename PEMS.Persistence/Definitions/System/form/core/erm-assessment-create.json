@@ -83,7 +83,8 @@
           "fa": "ارزیاب",
           "en": "Assessor"
         },
-        "kind": "text"
+        "kind": "select",
+        "optionsFrom": "erm-user-options"
       }
     ]
   }

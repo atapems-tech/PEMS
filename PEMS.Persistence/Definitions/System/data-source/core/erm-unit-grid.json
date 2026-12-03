@@ -23,6 +23,7 @@
         "category",
         "categoryFa",
         "specialistOwner",
+        "departmentId",
         "isActive"
       ],
       "search": [
@@ -33,6 +34,13 @@
       ],
       "sort": [
         "code"
+      ],
+      "lookups": [
+        {
+          "name": "departmentName",
+          "field": "departmentId",
+          "label": "Name"
+        }
       ]
     }
   }

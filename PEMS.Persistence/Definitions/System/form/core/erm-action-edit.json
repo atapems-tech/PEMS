@@ -78,7 +78,8 @@
           "fa": "انجام‌دهنده",
           "en": "Doer"
         },
-        "kind": "text"
+        "kind": "select",
+        "optionsFrom": "erm-user-options"
       },
       {
         "name": "followUpOwner",
@@ -86,7 +87,8 @@
           "fa": "مسئول پیگیری",
           "en": "Follow-up owner"
         },
-        "kind": "text"
+        "kind": "select",
+        "optionsFrom": "erm-user-options"
       },
       {
         "name": "startOn",

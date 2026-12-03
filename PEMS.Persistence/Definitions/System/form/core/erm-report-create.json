@@ -69,7 +69,8 @@
           "fa": "تهیه‌کننده",
           "en": "Author"
         },
-        "kind": "text"
+        "kind": "select",
+        "optionsFrom": "erm-user-options"
       },
       {
         "name": "framework",
