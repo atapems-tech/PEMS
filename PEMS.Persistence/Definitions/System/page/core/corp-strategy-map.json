@@ -1,0 +1,78 @@
+{
+  "kind": "page",
+  "key": "corp-strategy-map",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "نقشه‌ی استراتژی",
+    "en": "Strategy map"
+  },
+  "description": {
+    "fa": "اهداف راهبردی در لایه‌های منظر با پیوندهای علت و معلولی",
+    "en": "Strategic objectives in perspective layers with their cause-and-effect links"
+  },
+  "payload": {
+    "layout": "dashboard-page",
+    "route": "corp-strategy-map",
+    "regions": {
+      "main": [
+        {
+          "id": "strategy-map",
+          "component": "def:entity-layered-diagram",
+          "options": {
+            "id": "corp-strategy-strategy-map",
+            "title": {
+              "fa": "نقشه‌ی استراتژی",
+              "en": "Strategy map"
+            },
+            "layers": [
+              {
+                "key": "FINANCIAL",
+                "title": {
+                  "fa": "مالی",
+                  "en": "Financial"
+                }
+              },
+              {
+                "key": "STAKEHOLDER",
+                "title": {
+                  "fa": "ذی‌نفعان و بازار",
+                  "en": "Stakeholders and market"
+                }
+              },
+              {
+                "key": "INTERNAL",
+                "title": {
+                  "fa": "فرآیندهای داخلی",
+                  "en": "Internal processes"
+                }
+              },
+              {
+                "key": "LEARNING",
+                "title": {
+                  "fa": "رشد و یادگیری",
+                  "en": "Learning and growth"
+                }
+              }
+            ],
+            "url": "/d/corp-strategy-map-objectives",
+            "idField": "id",
+            "layerField": "perspectiveCode",
+            "labelField": "title",
+            "toneField": "perspectiveCode",
+            "tones": {
+              "FINANCIAL": "primary",
+              "STAKEHOLDER": "success",
+              "INTERNAL": "warning",
+              "LEARNING": "info"
+            },
+            "nodeUrl": "/p/corp-strategy-objective-details?id={id}",
+            "linksUrl": "/d/corp-strategy-map-link-grid",
+            "fromField": "fromObjectiveId",
+            "toField": "toObjectiveId"
+          }
+        }
+      ]
+    }
+  }
+}

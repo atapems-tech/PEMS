@@ -205,6 +205,18 @@
         "rule": "Perm:CorpStrategy.View"
       },
       {
+        "key": "corp-strategy-map-link",
+        "parent": "corp-strategy",
+        "kind": "link",
+        "order": 35,
+        "title": {
+          "fa": "نقشه‌ی استراتژی",
+          "en": "Strategy map"
+        },
+        "page": "corp-strategy-map",
+        "rule": "Perm:CorpStrategy.View"
+      },
+      {
         "key": "corp-strategy-units",
         "parent": "corp-strategy",
         "kind": "subheading",
