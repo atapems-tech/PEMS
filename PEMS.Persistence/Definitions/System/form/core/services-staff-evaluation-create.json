@@ -1,0 +1,71 @@
+{
+  "kind": "form",
+  "key": "services-staff-evaluation-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ارزیابی جدید",
+    "en": "New staff evaluation"
+  },
+  "description": {
+    "fa": "ارزیابی جدید",
+    "en": "New staff evaluation"
+  },
+  "payload": {
+    "id": "services-staff-evaluation-create",
+    "openIn": "dialog",
+    "title": {
+      "fa": "ارزیابی جدید",
+      "en": "New staff evaluation"
+    },
+    "submitLabel": {
+      "fa": "ثبت",
+      "en": "Submit"
+    },
+    "actionKey": "services-staff-evaluation-create",
+    "columns": 2,
+    "warnOnLeave": true,
+    "fields": [
+      {
+        "name": "period",
+        "label": {
+          "fa": "ماه (yyyy-mm)",
+          "en": "Month (yyyy-mm)"
+        },
+        "kind": "text",
+        "maxLength": 7,
+        "required": true
+      },
+      {
+        "name": "staffName",
+        "label": {
+          "fa": "نیروی خدماتی",
+          "en": "Staff member"
+        },
+        "kind": "text",
+        "maxLength": 100,
+        "required": true
+      },
+      {
+        "name": "positionId",
+        "label": {
+          "fa": "سمت",
+          "en": "Position"
+        },
+        "kind": "select",
+        "optionsFrom": "services-staff-position-options",
+        "required": true
+      },
+      {
+        "name": "note",
+        "label": {
+          "fa": "توضیح",
+          "en": "Note"
+        },
+        "kind": "text",
+        "maxLength": 400,
+        "span": 2
+      }
+    ]
+  }
+}

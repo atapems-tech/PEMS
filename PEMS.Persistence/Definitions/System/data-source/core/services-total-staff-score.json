@@ -1,0 +1,32 @@
+{
+  "kind": "data-source",
+  "key": "services-total-staff-score",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "امتیاز ارزیابی نیروها (میانگین)",
+    "en": "Staff evaluation score rows (average)"
+  },
+  "description": {
+    "fa": "امتیاز ارزیابی نیروها (میانگین)",
+    "en": "Staff evaluation score rows (average)"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record-aggregate",
+    "parameters": {
+      "recordType": "services-staff-evaluation-line",
+      "groupBy": "isActive",
+      "measures": [
+        {
+          "name": "value",
+          "fn": "avg",
+          "field": "score"
+        }
+      ],
+      "where": {
+        "isActive": true
+      }
+    }
+  }
+}

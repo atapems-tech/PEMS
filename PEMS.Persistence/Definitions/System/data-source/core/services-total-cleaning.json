@@ -1,0 +1,36 @@
+{
+  "kind": "data-source",
+  "key": "services-total-cleaning",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "چک‌لیست نظافت (کل)",
+    "en": "Cleaning checklists (total)"
+  },
+  "description": {
+    "fa": "چک‌لیست نظافت (کل)",
+    "en": "Cleaning checklists (total)"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record-aggregate",
+    "parameters": {
+      "recordType": "services-cleaning-checklist-line",
+      "groupBy": "isActive",
+      "measures": [
+        {
+          "name": "items",
+          "fn": "count"
+        },
+        {
+          "name": "value",
+          "fn": "sum",
+          "field": "doneDays"
+        }
+      ],
+      "where": {
+        "isActive": true
+      }
+    }
+  }
+}

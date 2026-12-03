@@ -1,0 +1,40 @@
+{
+  "kind": "reference-data",
+  "key": "services-sample-pantry-2-rows",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ردیف‌های چک‌لیست آبدارخانه‌ی نمونه (ساختگی)",
+    "en": "Sample pantry checklist rows (synthetic)"
+  },
+  "description": {
+    "fa": "ردیف‌های چک‌لیست آبدارخانه‌ی نمونه (ساختگی)",
+    "en": "Sample pantry checklist rows (synthetic)"
+  },
+  "payload": {
+    "list": "services-sample-pantry-2-rows",
+    "recordType": "services-pantry-checklist-line",
+    "owner": "application",
+    "sample": true,
+    "rows": [
+      {
+        "key": "DEMO-PCL-001",
+        "values": {
+          "checklistId": "DEMO-PC-001",
+          "itemId": "TEA",
+          "frequencyId": "DAILY",
+          "rating": 4
+        }
+      },
+      {
+        "key": "DEMO-PCL-002",
+        "values": {
+          "checklistId": "DEMO-PC-001",
+          "itemId": "FRIDGE",
+          "frequencyId": "WEEKLY",
+          "rating": 3
+        }
+      }
+    ]
+  }
+}

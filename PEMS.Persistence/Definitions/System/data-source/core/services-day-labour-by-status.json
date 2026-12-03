@@ -1,0 +1,28 @@
+{
+  "kind": "data-source",
+  "key": "services-day-labour-by-status",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "درخواست‌های روزمزد به تفکیک وضعیت",
+    "en": "Day-labour requests by status"
+  },
+  "description": {
+    "fa": "درخواست‌های روزمزد به تفکیک وضعیت",
+    "en": "Day-labour requests by status"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record-aggregate",
+    "parameters": {
+      "recordType": "services-day-labour-request",
+      "groupBy": "status",
+      "measures": [
+        {
+          "name": "requests",
+          "fn": "count"
+        }
+      ]
+    }
+  }
+}

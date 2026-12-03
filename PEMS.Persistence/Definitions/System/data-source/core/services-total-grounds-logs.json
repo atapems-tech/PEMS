@@ -1,0 +1,31 @@
+{
+  "kind": "data-source",
+  "key": "services-total-grounds-logs",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "گزارش‌های فضای سبز (کل)",
+    "en": "Grounds logs (total)"
+  },
+  "description": {
+    "fa": "گزارش‌های فضای سبز (کل)",
+    "en": "Grounds logs (total)"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record-aggregate",
+    "parameters": {
+      "recordType": "services-grounds-log",
+      "groupBy": "isActive",
+      "measures": [
+        {
+          "name": "value",
+          "fn": "count"
+        }
+      ],
+      "where": {
+        "isActive": true
+      }
+    }
+  }
+}

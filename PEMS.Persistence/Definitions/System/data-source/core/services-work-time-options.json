@@ -1,0 +1,22 @@
+{
+  "kind": "data-source",
+  "key": "services-work-time-options",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "زمان کار و نرخ دستمزد (گزینه‌ها)",
+    "en": "Work times and wage rates (choices)"
+  },
+  "description": {
+    "fa": "زمان کار و نرخ دستمزد (گزینه‌ها)",
+    "en": "Work times and wage rates (choices)"
+  },
+  "payload": {
+    "kind": "provider",
+    "provider": "record-options",
+    "parameters": {
+      "recordType": "services-work-time",
+      "label": "title"
+    }
+  }
+}

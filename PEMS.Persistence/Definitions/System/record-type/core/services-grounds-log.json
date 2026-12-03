@@ -1,0 +1,100 @@
+{
+  "kind": "record-type",
+  "key": "services-grounds-log",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "گزارش روزانه‌ی فضای سبز",
+    "en": "Grounds daily log"
+  },
+  "description": {
+    "fa": "گزارش روزانه‌ی فضای سبز",
+    "en": "Grounds daily log"
+  },
+  "payload": {
+    "titleField": "area",
+    "fields": [
+      {
+        "name": "logDate",
+        "title": {
+          "fa": "تاریخ",
+          "en": "Date"
+        },
+        "type": "date",
+        "default": "$now",
+        "required": true
+      },
+      {
+        "name": "area",
+        "title": {
+          "fa": "محدوده",
+          "en": "Area"
+        },
+        "type": "text",
+        "maxLength": 150,
+        "required": true
+      },
+      {
+        "name": "activityId",
+        "title": {
+          "fa": "فعالیت",
+          "en": "Activity"
+        },
+        "type": "lookup",
+        "target": "services-grounds-activity",
+        "required": true
+      },
+      {
+        "name": "quantityDone",
+        "title": {
+          "fa": "مقدار انجام‌شده",
+          "en": "Quantity done"
+        },
+        "type": "text",
+        "maxLength": 100
+      },
+      {
+        "name": "workers",
+        "title": {
+          "fa": "تعداد کارگر",
+          "en": "Workers"
+        },
+        "type": "number",
+        "min": 0
+      },
+      {
+        "name": "supervisorCheckId",
+        "title": {
+          "fa": "کنترل ناظر",
+          "en": "Supervisor check"
+        },
+        "type": "lookup",
+        "target": "services-conformity"
+      },
+      {
+        "name": "officer",
+        "title": {
+          "fa": "مسئول فضای سبز",
+          "en": "Grounds officer"
+        },
+        "type": "user",
+        "default": "$user"
+      },
+      {
+        "name": "note",
+        "title": {
+          "fa": "توضیح",
+          "en": "Note"
+        },
+        "type": "text",
+        "maxLength": 400
+      }
+    ],
+    "permissions": {
+      "read": "Services.View",
+      "create": "Services.General",
+      "edit": "Services.General",
+      "delete": "Services.Manage"
+    }
+  }
+}

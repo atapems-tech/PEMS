@@ -201,6 +201,90 @@
         },
         "page": "services-accommodation-inspection",
         "rule": "Perm:Services.View"
+      },
+      {
+        "key": "services-general",
+        "parent": "services",
+        "kind": "subheading",
+        "order": 50,
+        "title": {
+          "fa": "خدمات عمومی و فضای سبز",
+          "en": "General services and grounds"
+        },
+        "rule": "Perm:Services.View"
+      },
+      {
+        "key": "services-cleaning-checklist",
+        "parent": "services",
+        "kind": "link",
+        "order": 51,
+        "title": {
+          "fa": "چک‌لیست نظافت",
+          "en": "Cleaning checklist"
+        },
+        "page": "services-cleaning-checklist",
+        "rule": "Perm:Services.View"
+      },
+      {
+        "key": "services-pantry-checklist",
+        "parent": "services",
+        "kind": "link",
+        "order": 52,
+        "title": {
+          "fa": "چک‌لیست آبدارخانه",
+          "en": "Pantry checklist"
+        },
+        "page": "services-pantry-checklist",
+        "rule": "Perm:Services.View"
+      },
+      {
+        "key": "services-day-labour-request",
+        "parent": "services",
+        "kind": "link",
+        "order": 53,
+        "title": {
+          "fa": "درخواست نیروی روزمزد",
+          "en": "Day-labour request"
+        },
+        "page": "services-day-labour-request",
+        "rule": "Perm:Services.View"
+      },
+      {
+        "key": "services-staff-evaluation",
+        "parent": "services",
+        "kind": "link",
+        "order": 54,
+        "title": {
+          "fa": "ارزیابی ماهانه‌ی نیروی خدماتی",
+          "en": "Service-staff monthly evaluation"
+        },
+        "page": "services-staff-evaluation",
+        "rule": "Perm:Services.View"
+      },
+      {
+        "key": "services-grounds-log",
+        "parent": "services",
+        "kind": "link",
+        "order": 55,
+        "title": {
+          "fa": "گزارش روزانه‌ی فضای سبز",
+          "en": "Grounds daily log"
+        },
+        "page": "services-grounds-log",
+        "rule": "Perm:Services.View"
+      },
+      {
+        "key": "services-general-dashboard",
+        "parent": "services",
+        "kind": "link",
+        "order": 56,
+        "title": {
+          "fa": "داشبورد خدمات عمومی",
+          "en": "General services dashboard"
+        },
+        "page": "services-general-dashboard",
+        "icon": "bi-speedometer2",
+        "rule": "Perm:Services.View"
       }
     ]
   }

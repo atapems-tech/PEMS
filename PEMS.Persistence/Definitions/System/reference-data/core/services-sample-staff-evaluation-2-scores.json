@@ -1,0 +1,62 @@
+{
+  "kind": "reference-data",
+  "key": "services-sample-staff-evaluation-2-scores",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "امتیازهای ارزیابی نمونه (ساختگی)",
+    "en": "Sample evaluation scores (synthetic)"
+  },
+  "description": {
+    "fa": "امتیازهای ارزیابی نمونه (ساختگی)",
+    "en": "Sample evaluation scores (synthetic)"
+  },
+  "payload": {
+    "list": "services-sample-staff-evaluation-2-scores",
+    "recordType": "services-staff-evaluation-line",
+    "owner": "application",
+    "sample": true,
+    "rows": [
+      {
+        "key": "DEMO-SEL-001",
+        "values": {
+          "evaluationId": "DEMO-SE-001",
+          "criterionId": "DISCIPLINE",
+          "score": 18
+        }
+      },
+      {
+        "key": "DEMO-SEL-002",
+        "values": {
+          "evaluationId": "DEMO-SE-001",
+          "criterionId": "CHECKLIST",
+          "score": 34
+        }
+      },
+      {
+        "key": "DEMO-SEL-003",
+        "values": {
+          "evaluationId": "DEMO-SE-001",
+          "criterionId": "QUALITY",
+          "score": 17
+        }
+      },
+      {
+        "key": "DEMO-SEL-004",
+        "values": {
+          "evaluationId": "DEMO-SE-001",
+          "criterionId": "BEHAVIOUR",
+          "score": 9
+        }
+      },
+      {
+        "key": "DEMO-SEL-005",
+        "values": {
+          "evaluationId": "DEMO-SE-001",
+          "criterionId": "COOPERATION",
+          "score": 8
+        }
+      }
+    ]
+  }
+}

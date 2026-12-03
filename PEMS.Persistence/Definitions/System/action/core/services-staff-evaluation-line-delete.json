@@ -1,0 +1,31 @@
+{
+  "kind": "action",
+  "key": "services-staff-evaluation-line-delete",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "حذف ردیف: امتیاز معیار ارزیابی",
+    "en": "Delete a row: Evaluation criterion score"
+  },
+  "description": {
+    "fa": "حذف ردیف: امتیاز معیار ارزیابی",
+    "en": "Delete a row: Evaluation criterion score"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.delete",
+    "parameters": {
+      "recordType": "services-staff-evaluation-line"
+    },
+    "confirm": {
+      "fa": "این ردیف حذف شود؟",
+      "en": "Delete this row?"
+    },
+    "success": {
+      "fa": "ردیف حذف شد.",
+      "en": "Row deleted."
+    },
+    "redirect": "/p/services-staff-evaluation",
+    "redirectBack": true
+  }
+}

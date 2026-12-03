@@ -1,0 +1,36 @@
+{
+  "kind": "data-source",
+  "key": "services-pantry-checklist-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "فهرست چک‌لیست آبدارخانه",
+    "en": "Pantry checklist list"
+  },
+  "description": {
+    "fa": "فهرست چک‌لیست آبدارخانه",
+    "en": "Pantry checklist list"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "services-pantry-checklist",
+      "fields": [
+        "period",
+        "staffName",
+        "pantry",
+        "officer",
+        "note"
+      ],
+      "search": [
+        "staffName",
+        "pantry",
+        "period"
+      ],
+      "sort": [
+        "-period"
+      ]
+    }
+  }
+}

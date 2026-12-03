@@ -1,0 +1,39 @@
+{
+  "kind": "reference-data",
+  "key": "services-staff-position",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "سمت‌های نیروی خدماتی",
+    "en": "Service-staff positions"
+  },
+  "description": {
+    "fa": "سمت‌های نیروی خدماتی",
+    "en": "Service-staff positions"
+  },
+  "payload": {
+    "list": "services-staff-position",
+    "recordType": "services-staff-position",
+    "owner": "platform",
+    "rows": [
+      {
+        "key": "CLEANER",
+        "values": {
+          "code": "CLEANER",
+          "title": "Cleaner",
+          "titleFa": "نظافت",
+          "displayOrder": 10
+        }
+      },
+      {
+        "key": "PANTRY",
+        "values": {
+          "code": "PANTRY",
+          "title": "Pantry",
+          "titleFa": "آبدارخانه",
+          "displayOrder": 20
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "kind": "action",
+  "key": "services-grounds-log-edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ویرایش: گزارش روزانه‌ی فضای سبز",
+    "en": "Edit: Grounds daily log"
+  },
+  "description": {
+    "fa": "ویرایش: گزارش روزانه‌ی فضای سبز",
+    "en": "Edit: Grounds daily log"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.update",
+    "parameters": {
+      "recordType": "services-grounds-log",
+      "map": {
+        "logDate": "logDate",
+        "area": "area",
+        "activityId": "activityId",
+        "quantityDone": "quantityDone",
+        "workers": "workers",
+        "supervisorCheckId": "supervisorCheckId",
+        "note": "note"
+      },
+      "required": [
+        "logDate",
+        "area",
+        "activityId"
+      ]
+    },
+    "success": {
+      "fa": "ذخیره شد.",
+      "en": "Saved."
+    },
+    "redirect": "/p/services-grounds-log"
+  }
+}

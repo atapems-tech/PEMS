@@ -1,0 +1,89 @@
+{
+  "kind": "form",
+  "key": "services-day-labour-request-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "درخواست نیروی روزمزد جدید",
+    "en": "New day-labour request"
+  },
+  "description": {
+    "fa": "درخواست نیروی روزمزد جدید",
+    "en": "New day-labour request"
+  },
+  "payload": {
+    "id": "services-day-labour-request-create",
+    "openIn": "dialog",
+    "title": {
+      "fa": "درخواست نیروی روزمزد جدید",
+      "en": "New day-labour request"
+    },
+    "submitLabel": {
+      "fa": "ثبت",
+      "en": "Submit"
+    },
+    "actionKey": "services-day-labour-request-create",
+    "columns": 2,
+    "warnOnLeave": true,
+    "fields": [
+      {
+        "name": "unit",
+        "label": {
+          "fa": "واحد متقاضی",
+          "en": "Requesting unit"
+        },
+        "kind": "text",
+        "maxLength": 100,
+        "required": true
+      },
+      {
+        "name": "workerCount",
+        "label": {
+          "fa": "تعداد نیرو",
+          "en": "Workers needed"
+        },
+        "kind": "number",
+        "min": 1,
+        "required": true
+      },
+      {
+        "name": "fromDate",
+        "label": {
+          "fa": "از تاریخ",
+          "en": "From"
+        },
+        "kind": "date",
+        "required": true
+      },
+      {
+        "name": "toDate",
+        "label": {
+          "fa": "تا تاریخ",
+          "en": "To"
+        },
+        "kind": "date",
+        "required": true
+      },
+      {
+        "name": "workTimeId",
+        "label": {
+          "fa": "کار روز یا شب",
+          "en": "Day or night work"
+        },
+        "kind": "select",
+        "optionsFrom": "services-work-time-options",
+        "required": true
+      },
+      {
+        "name": "description",
+        "label": {
+          "fa": "شرح کار",
+          "en": "Work description"
+        },
+        "kind": "textarea",
+        "required": true,
+        "span": 2
+      }
+    ]
+  }
+}

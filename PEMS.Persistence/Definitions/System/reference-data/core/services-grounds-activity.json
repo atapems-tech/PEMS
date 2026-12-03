@@ -1,0 +1,84 @@
+{
+  "kind": "reference-data",
+  "key": "services-grounds-activity",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "فعالیت‌های فضای سبز",
+    "en": "Grounds activities"
+  },
+  "description": {
+    "fa": "فعالیت‌های فضای سبز",
+    "en": "Grounds activities"
+  },
+  "payload": {
+    "list": "services-grounds-activity",
+    "recordType": "services-grounds-activity",
+    "owner": "platform",
+    "rows": [
+      {
+        "key": "IRRIGATION",
+        "values": {
+          "code": "IRRIGATION",
+          "title": "Irrigation",
+          "titleFa": "آبیاری",
+          "displayOrder": 10
+        }
+      },
+      {
+        "key": "MOWING",
+        "values": {
+          "code": "MOWING",
+          "title": "Mowing",
+          "titleFa": "چمن‌زنی",
+          "displayOrder": 20
+        }
+      },
+      {
+        "key": "FERTILIZING",
+        "values": {
+          "code": "FERTILIZING",
+          "title": "Fertilizing",
+          "titleFa": "کوددهی",
+          "displayOrder": 30
+        }
+      },
+      {
+        "key": "PRUNING",
+        "values": {
+          "code": "PRUNING",
+          "title": "Pruning",
+          "titleFa": "هرس",
+          "displayOrder": 40
+        }
+      },
+      {
+        "key": "PLANTING",
+        "values": {
+          "code": "PLANTING",
+          "title": "Planting",
+          "titleFa": "کاشت",
+          "displayOrder": 50
+        }
+      },
+      {
+        "key": "CLEANING",
+        "values": {
+          "code": "CLEANING",
+          "title": "Grounds cleaning",
+          "titleFa": "نظافت محوطه",
+          "displayOrder": 60
+        }
+      },
+      {
+        "key": "PEST",
+        "values": {
+          "code": "PEST",
+          "title": "Pest control",
+          "titleFa": "سم‌پاشی",
+          "displayOrder": 70
+        }
+      }
+    ]
+  }
+}

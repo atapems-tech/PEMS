@@ -1,0 +1,173 @@
+{
+  "kind": "page",
+  "key": "services-pantry-checklist-details",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "چک‌لیست آبدارخانه: ردیف‌ها و جمع",
+    "en": "Pantry checklist: rows and totals"
+  },
+  "description": {
+    "fa": "چک‌لیست آبدارخانه: ردیف‌ها و جمع",
+    "en": "Pantry checklist: rows and totals"
+  },
+  "payload": {
+    "layout": "detail-page",
+    "route": "services-pantry-checklist-details",
+    "permission": "Services.View",
+    "regions": {
+      "content": [
+        {
+          "id": "actions",
+          "component": "content-blocks",
+          "options": {
+            "id": "actions",
+            "blocks": [
+              {
+                "type": "link",
+                "href": "/f/services-pantry-checklist-line-create?checklistId={{params.id}}",
+                "text": {
+                  "fa": "افزودن ردیف",
+                  "en": "Add a row"
+                }
+              },
+              {
+                "type": "link",
+                "href": "/p/services-pantry-checklist",
+                "text": {
+                  "fa": "بازگشت به فهرست",
+                  "en": "Back to the list"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "totals",
+          "component": "def:related-table",
+          "options": {
+            "id": "totals",
+            "title": {
+              "fa": "جمع",
+              "en": "Totals"
+            },
+            "url": "/d/services-pantry-checklist-totals?f.checklistId={{params.id|url}}",
+            "idField": "checklistId",
+            "columns": [
+              {
+                "key": "items",
+                "header": {
+                  "fa": "اقلام",
+                  "en": "Items"
+                },
+                "width": 90,
+                "type": "number"
+              },
+              {
+                "key": "avgRating",
+                "header": {
+                  "fa": "میانگین امتیاز",
+                  "en": "Average rating"
+                },
+                "width": 130,
+                "type": "number"
+              },
+              {
+                "key": "minRating",
+                "header": {
+                  "fa": "کمترین امتیاز",
+                  "en": "Lowest rating"
+                },
+                "width": 120,
+                "type": "number"
+              }
+            ]
+          }
+        },
+        {
+          "id": "rows",
+          "component": "def:related-table",
+          "options": {
+            "id": "rows",
+            "title": {
+              "fa": "ردیف‌ها",
+              "en": "Rows"
+            },
+            "url": "/d/services-pantry-checklist-line-grid?f.checklistId={{params.id|url}}",
+            "idField": "id",
+            "columns": [
+              {
+                "key": "itemName",
+                "header": {
+                  "fa": "مورد خدمت",
+                  "en": "Service item"
+                },
+                "width": 220
+              },
+              {
+                "key": "frequencyName",
+                "header": {
+                  "fa": "تناوب",
+                  "en": "Frequency"
+                },
+                "width": 110
+              },
+              {
+                "key": "rating",
+                "header": {
+                  "fa": "امتیاز",
+                  "en": "Rating"
+                },
+                "width": 90,
+                "type": "number"
+              },
+              {
+                "key": "remarks",
+                "header": {
+                  "fa": "ملاحظات",
+                  "en": "Remarks"
+                },
+                "width": 220
+              },
+              {
+                "key": "_actions",
+                "header": {
+                  "fa": "عملیات",
+                  "en": "Actions"
+                },
+                "type": "actions",
+                "width": 180,
+                "sortable": false,
+                "filterable": false,
+                "actions": [
+                  {
+                    "key": "edit",
+                    "label": {
+                      "fa": "ویرایش",
+                      "en": "Edit"
+                    },
+                    "url": "/f/services-pantry-checklist-line-edit/{id}",
+                    "method": "get"
+                  },
+                  {
+                    "key": "delete",
+                    "label": {
+                      "fa": "حذف",
+                      "en": "Delete"
+                    },
+                    "url": "/a/services-pantry-checklist-line-delete",
+                    "method": "post",
+                    "confirm": {
+                      "fa": "این ردیف حذف شود؟",
+                      "en": "Delete this row?"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

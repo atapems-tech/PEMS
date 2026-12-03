@@ -1,0 +1,38 @@
+{
+  "kind": "data-source",
+  "key": "services-pantry-checklist-totals",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "جمع چک‌لیست آبدارخانه",
+    "en": "Pantry checklist totals"
+  },
+  "description": {
+    "fa": "جمع چک‌لیست آبدارخانه",
+    "en": "Pantry checklist totals"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record-aggregate",
+    "parameters": {
+      "recordType": "services-pantry-checklist-line",
+      "groupBy": "checklistId",
+      "measures": [
+        {
+          "name": "items",
+          "fn": "count"
+        },
+        {
+          "name": "avgRating",
+          "fn": "avg",
+          "field": "rating"
+        },
+        {
+          "name": "minRating",
+          "fn": "min",
+          "field": "rating"
+        }
+      ]
+    }
+  }
+}

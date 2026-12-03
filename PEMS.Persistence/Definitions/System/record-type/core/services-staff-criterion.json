@@ -1,0 +1,72 @@
+{
+  "kind": "record-type",
+  "key": "services-staff-criterion",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "معیارهای ارزیابی نیروی خدماتی",
+    "en": "Service-staff evaluation criteria"
+  },
+  "description": {
+    "fa": "معیارهای ارزیابی نیروی خدماتی",
+    "en": "Service-staff evaluation criteria"
+  },
+  "payload": {
+    "titleField": "title",
+    "fields": [
+      {
+        "name": "code",
+        "type": "text",
+        "maxLength": 30,
+        "required": true,
+        "unique": true,
+        "title": {
+          "fa": "کد",
+          "en": "Code"
+        }
+      },
+      {
+        "name": "title",
+        "type": "text",
+        "maxLength": 100,
+        "required": true,
+        "title": {
+          "fa": "عنوان",
+          "en": "Title"
+        }
+      },
+      {
+        "name": "titleFa",
+        "type": "text",
+        "maxLength": 100,
+        "title": {
+          "fa": "عنوان فارسی",
+          "en": "Persian title"
+        }
+      },
+      {
+        "name": "displayOrder",
+        "type": "number",
+        "title": {
+          "fa": "ترتیب",
+          "en": "Order"
+        }
+      },
+      {
+        "name": "maxScore",
+        "type": "number",
+        "min": 0,
+        "title": {
+          "fa": "حداکثر امتیاز (وزن)",
+          "en": "Maximum score (weight)"
+        }
+      }
+    ],
+    "permissions": {
+      "read": "Services.View",
+      "create": "Services.Manage",
+      "edit": "Services.Manage",
+      "delete": "Services.Manage"
+    }
+  }
+}

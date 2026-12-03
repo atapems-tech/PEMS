@@ -1,0 +1,40 @@
+{
+  "kind": "action",
+  "key": "services-pantry-checklist-line-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "افزودن ردیف: مورد چک‌لیست آبدارخانه",
+    "en": "Add a row: Pantry checklist item"
+  },
+  "description": {
+    "fa": "افزودن ردیف: مورد چک‌لیست آبدارخانه",
+    "en": "Add a row: Pantry checklist item"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.create",
+    "parameters": {
+      "recordType": "services-pantry-checklist-line",
+      "map": {
+        "checklistId": "checklistId",
+        "itemId": "itemId",
+        "frequencyId": "frequencyId",
+        "rating": "rating",
+        "remarks": "remarks"
+      },
+      "required": [
+        "checklistId",
+        "itemId",
+        "frequencyId",
+        "rating"
+      ]
+    },
+    "success": {
+      "fa": "ردیف اضافه شد.",
+      "en": "Row added."
+    },
+    "redirect": "/p/services-pantry-checklist",
+    "redirectBack": true
+  }
+}

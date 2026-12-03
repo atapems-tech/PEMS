@@ -1,0 +1,22 @@
+{
+  "kind": "data-source",
+  "key": "services-staff-criterion-options",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "معیارهای ارزیابی نیروی خدماتی (گزینه‌ها)",
+    "en": "Service-staff evaluation criteria (choices)"
+  },
+  "description": {
+    "fa": "معیارهای ارزیابی نیروی خدماتی (گزینه‌ها)",
+    "en": "Service-staff evaluation criteria (choices)"
+  },
+  "payload": {
+    "kind": "provider",
+    "provider": "record-options",
+    "parameters": {
+      "recordType": "services-staff-criterion",
+      "label": "title"
+    }
+  }
+}

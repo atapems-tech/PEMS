@@ -1,0 +1,50 @@
+{
+  "kind": "help-article",
+  "key": "services-general-services-procedure",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "روش اجرایی خدمات عمومی",
+    "en": "General services procedure"
+  },
+  "description": {
+    "fa": "روش اجرایی خدمات عمومی",
+    "en": "General services procedure"
+  },
+  "payload": {
+    "code": "SS-PROC-05",
+    "category": "services",
+    "categoryTitle": {
+      "fa": "خدمات و پشتیبانی",
+      "en": "Services and support"
+    },
+    "categoryIcon": "bi-briefcase",
+    "type": "Workflow",
+    "order": 5,
+    "roles": [
+      "Services.Manager",
+      "Services.GeneralServicesOfficer",
+      "Services.Security"
+    ],
+    "title": {
+      "fa": "روش اجرایی خدمات عمومی",
+      "en": "General services procedure"
+    },
+    "summary": {
+      "fa": "چک‌لیست نظافت و آبدارخانه، درخواست روزمزد و ارزیابی ماهانه‌ی نیروها: نقش‌ها، گام‌ها و سوابق.",
+      "en": "Cleaning and pantry checklists, day-labour request and monthly staff evaluation: who does what, steps and records."
+    },
+    "body": {
+      "fa": "<h2>هدف</h2><p>نظافت و نظم محیط کار: نظافت، آبدارخانه، نیروی روزمزد و ارزیابی نیروهای خدماتی.</p><h2>نقش‌ها</h2><ul><li>مدیر خدمات: تأیید ارزیابی‌ها و درخواست‌های روزمزد.</li><li>مسئول خدمات عمومی: کنترل روزانه، امتیازدهی ماهانه به نیروها و تأیید حضور نیروی روزمزد.</li><li>نیروی نظافت و آبدارخانه: تکمیل چک‌لیست‌ها.</li><li>واحدهای متقاضی: درخواست نیروی روزمزد.</li><li>حراست: تأیید ورود نیروی روزمزد.</li></ul><h2>گام‌ها</h2><ol><li>هر هفته برای هر نفر و محدوده یک چک‌لیست نظافت باز کنید و هر مورد را برای هر روز هفته علامت بزنید.</li><li>هر ماه برای هر نفر و آبدارخانه یک چک‌لیست آبدارخانه باز کنید و به هر مورد از ۱ تا ۴ امتیاز دهید.</li><li>نوشت‌افزار فقط با درخواست کالای تأییدشده از انبار تحویل می‌شود.</li><li>نیروی روزمزد: واحد درخواست می‌دهد؛ خدمات تأیید می‌کند؛ حراست ورود را تأیید می‌کند؛ مسئول، کارگران، روزها و نرخ مصوب را ثبت، حضور را تأیید و درخواست را می‌بندد.</li><li>هر ماه یک ارزیابی باز کنید و برای هر معیار یک امتیاز ثبت کنید؛ جمع از ۱۰۰ است و مدیر خدمات تأیید می‌کند.</li><li>نظرسنجی رضایت از نیروهای خدماتی سالی دو بار اجرا می‌شود (موتور نظرسنجی).</li><li>داشبورد خدمات عمومی روزهای انجام نظافت، میانگین آبدارخانه، ارزیابی‌ها و روزمزد را نشان می‌دهد.</li></ol>",
+      "en": "<h2>Purpose</h2><p>Keep the workplace clean and orderly: cleaning, pantries, day labour and evaluation of the service staff.</p><h2>Roles</h2><ul><li>Services manager: approves evaluations and day-labour requests.</li><li>General services officer: checks the work daily, scores the staff monthly and confirms day-labour attendance.</li><li>Cleaning and pantry staff: fill their checklists.</li><li>Requesting units: ask for day labour.</li><li>Security: approves entry of day labourers.</li></ul><h2>Steps</h2><ol><li>Each week, open a cleaning checklist per person and area; tick each item per weekday.</li><li>Each month, open a pantry checklist per person and pantry; rate each item from 1 to 4.</li><li>Stationery is issued only against an approved store requisition.</li><li>Day labour: the unit submits the request; services approves; security approves the entry; the officer adds the workers, days and the approved rate, confirms attendance and closes it.</li><li>Each month, open a staff evaluation and add one score per criterion; the total is out of 100. The services manager approves it.</li><li>The service-staff satisfaction survey runs twice a year (survey engine).</li><li>The general services dashboard shows cleaning days done, pantry average, evaluations and day labour.</li></ol>"
+    },
+    "keywords": {
+      "fa": "نظافت، آبدارخانه، روزمزد، ارزیابی",
+      "en": "cleaning, pantry, day labour, evaluation"
+    },
+    "related": [
+      "SS-PROC-04",
+      "SS-PROC-06"
+    ]
+  }
+}

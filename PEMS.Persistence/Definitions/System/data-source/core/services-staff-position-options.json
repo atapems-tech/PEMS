@@ -1,0 +1,22 @@
+{
+  "kind": "data-source",
+  "key": "services-staff-position-options",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "سمت‌های نیروی خدماتی (گزینه‌ها)",
+    "en": "Service-staff positions (choices)"
+  },
+  "description": {
+    "fa": "سمت‌های نیروی خدماتی (گزینه‌ها)",
+    "en": "Service-staff positions (choices)"
+  },
+  "payload": {
+    "kind": "provider",
+    "provider": "record-options",
+    "parameters": {
+      "recordType": "services-staff-position",
+      "label": "title"
+    }
+  }
+}

@@ -1,0 +1,75 @@
+{
+  "kind": "record-type",
+  "key": "services-pantry-checklist-line",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "مورد چک‌لیست آبدارخانه",
+    "en": "Pantry checklist item"
+  },
+  "description": {
+    "fa": "مورد چک‌لیست آبدارخانه",
+    "en": "Pantry checklist item"
+  },
+  "payload": {
+    "titleField": "remarks",
+    "fields": [
+      {
+        "name": "checklistId",
+        "title": {
+          "fa": "چک‌لیست آبدارخانه",
+          "en": "Pantry checklist"
+        },
+        "type": "lookup",
+        "target": "services-pantry-checklist",
+        "required": true
+      },
+      {
+        "name": "itemId",
+        "title": {
+          "fa": "مورد خدمت",
+          "en": "Service item"
+        },
+        "type": "lookup",
+        "target": "services-pantry-item",
+        "required": true
+      },
+      {
+        "name": "frequencyId",
+        "title": {
+          "fa": "تناوب",
+          "en": "Frequency"
+        },
+        "type": "lookup",
+        "target": "services-frequency",
+        "required": true
+      },
+      {
+        "name": "rating",
+        "title": {
+          "fa": "امتیاز (۱ ضعیف تا ۴ عالی)",
+          "en": "Rating (1 poor to 4 excellent)"
+        },
+        "type": "number",
+        "min": 1,
+        "max": 4,
+        "required": true
+      },
+      {
+        "name": "remarks",
+        "title": {
+          "fa": "ملاحظات",
+          "en": "Remarks"
+        },
+        "type": "text",
+        "maxLength": 400
+      }
+    ],
+    "permissions": {
+      "read": "Services.View",
+      "create": "Services.General",
+      "edit": "Services.General",
+      "delete": "Services.Manage"
+    }
+  }
+}

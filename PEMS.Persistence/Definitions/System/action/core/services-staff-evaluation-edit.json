@@ -1,0 +1,37 @@
+{
+  "kind": "action",
+  "key": "services-staff-evaluation-edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ویرایش: ارزیابی ماهانه‌ی نیروی خدماتی",
+    "en": "Edit: Service-staff monthly evaluation"
+  },
+  "description": {
+    "fa": "ویرایش: ارزیابی ماهانه‌ی نیروی خدماتی",
+    "en": "Edit: Service-staff monthly evaluation"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.update",
+    "parameters": {
+      "recordType": "services-staff-evaluation",
+      "map": {
+        "period": "period",
+        "staffName": "staffName",
+        "positionId": "positionId",
+        "note": "note"
+      },
+      "required": [
+        "period",
+        "staffName",
+        "positionId"
+      ]
+    },
+    "success": {
+      "fa": "ذخیره شد.",
+      "en": "Saved."
+    },
+    "redirect": "/p/services-staff-evaluation"
+  }
+}

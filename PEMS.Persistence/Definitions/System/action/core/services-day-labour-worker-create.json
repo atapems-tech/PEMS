@@ -1,0 +1,39 @@
+{
+  "kind": "action",
+  "key": "services-day-labour-worker-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "افزودن ردیف: کارگر روزمزد",
+    "en": "Add a row: Day labourer"
+  },
+  "description": {
+    "fa": "افزودن ردیف: کارگر روزمزد",
+    "en": "Add a row: Day labourer"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.create",
+    "parameters": {
+      "recordType": "services-day-labour-worker",
+      "map": {
+        "requestId": "requestId",
+        "workerName": "workerName",
+        "daysWorked": "daysWorked",
+        "rate": "rate",
+        "attendanceConfirmed": "attendanceConfirmed",
+        "note": "note"
+      },
+      "required": [
+        "requestId",
+        "workerName"
+      ]
+    },
+    "success": {
+      "fa": "ردیف اضافه شد.",
+      "en": "Row added."
+    },
+    "redirect": "/p/services-day-labour-request",
+    "redirectBack": true
+  }
+}

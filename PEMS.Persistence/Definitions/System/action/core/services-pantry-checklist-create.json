@@ -1,0 +1,40 @@
+{
+  "kind": "action",
+  "key": "services-pantry-checklist-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ثبت: چک‌لیست آبدارخانه",
+    "en": "Create: Pantry checklist"
+  },
+  "description": {
+    "fa": "ثبت: چک‌لیست آبدارخانه",
+    "en": "Create: Pantry checklist"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.create",
+    "parameters": {
+      "recordType": "services-pantry-checklist",
+      "map": {
+        "period": "period",
+        "staffName": "staffName",
+        "pantry": "pantry",
+        "note": "note"
+      },
+      "required": [
+        "period",
+        "staffName",
+        "pantry"
+      ],
+      "defaults": {
+        "officer": "$user"
+      }
+    },
+    "success": {
+      "fa": "ثبت شد.",
+      "en": "Saved."
+    },
+    "redirect": "/p/services-pantry-checklist"
+  }
+}

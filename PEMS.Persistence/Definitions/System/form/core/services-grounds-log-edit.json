@@ -1,0 +1,97 @@
+{
+  "kind": "form",
+  "key": "services-grounds-log-edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ویرایش: گزارش روزانه‌ی فضای سبز",
+    "en": "Edit: Grounds daily log"
+  },
+  "description": {
+    "fa": "ویرایش: گزارش روزانه‌ی فضای سبز",
+    "en": "Edit: Grounds daily log"
+  },
+  "payload": {
+    "id": "services-grounds-log-edit",
+    "openIn": "dialog",
+    "title": {
+      "fa": "ویرایش: گزارش روزانه‌ی فضای سبز",
+      "en": "Edit: Grounds daily log"
+    },
+    "submitLabel": {
+      "fa": "ذخیره",
+      "en": "Save"
+    },
+    "actionKey": "services-grounds-log-edit",
+    "columns": 2,
+    "warnOnLeave": true,
+    "fields": [
+      {
+        "name": "logDate",
+        "label": {
+          "fa": "تاریخ",
+          "en": "Date"
+        },
+        "kind": "date",
+        "required": true
+      },
+      {
+        "name": "area",
+        "label": {
+          "fa": "محدوده",
+          "en": "Area"
+        },
+        "kind": "text",
+        "maxLength": 150,
+        "required": true
+      },
+      {
+        "name": "activityId",
+        "label": {
+          "fa": "فعالیت",
+          "en": "Activity"
+        },
+        "kind": "select",
+        "optionsFrom": "services-grounds-activity-options",
+        "required": true
+      },
+      {
+        "name": "quantityDone",
+        "label": {
+          "fa": "مقدار انجام‌شده",
+          "en": "Quantity done"
+        },
+        "kind": "text",
+        "maxLength": 100
+      },
+      {
+        "name": "workers",
+        "label": {
+          "fa": "تعداد کارگر",
+          "en": "Workers"
+        },
+        "kind": "number",
+        "min": 0
+      },
+      {
+        "name": "supervisorCheckId",
+        "label": {
+          "fa": "کنترل ناظر",
+          "en": "Supervisor check"
+        },
+        "kind": "select",
+        "optionsFrom": "services-conformity-options"
+      },
+      {
+        "name": "note",
+        "label": {
+          "fa": "توضیح",
+          "en": "Note"
+        },
+        "kind": "text",
+        "maxLength": 400,
+        "span": 2
+      }
+    ]
+  }
+}

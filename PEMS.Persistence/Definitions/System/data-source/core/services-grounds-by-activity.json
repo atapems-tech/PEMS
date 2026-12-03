@@ -1,0 +1,33 @@
+{
+  "kind": "data-source",
+  "key": "services-grounds-by-activity",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "کار فضای سبز به تفکیک فعالیت",
+    "en": "Grounds work by activity"
+  },
+  "description": {
+    "fa": "کار فضای سبز به تفکیک فعالیت",
+    "en": "Grounds work by activity"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record-aggregate",
+    "parameters": {
+      "recordType": "services-grounds-log",
+      "groupBy": "activityId",
+      "measures": [
+        {
+          "name": "logs",
+          "fn": "count"
+        },
+        {
+          "name": "workers",
+          "fn": "sum",
+          "field": "workers"
+        }
+      ]
+    }
+  }
+}

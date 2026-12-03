@@ -1,0 +1,40 @@
+{
+  "kind": "action",
+  "key": "services-cleaning-checklist-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ثبت: چک‌لیست نظافت",
+    "en": "Create: Cleaning checklist"
+  },
+  "description": {
+    "fa": "ثبت: چک‌لیست نظافت",
+    "en": "Create: Cleaning checklist"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.create",
+    "parameters": {
+      "recordType": "services-cleaning-checklist",
+      "map": {
+        "weekStart": "weekStart",
+        "staffName": "staffName",
+        "area": "area",
+        "note": "note"
+      },
+      "required": [
+        "weekStart",
+        "staffName",
+        "area"
+      ],
+      "defaults": {
+        "officer": "$user"
+      }
+    },
+    "success": {
+      "fa": "ثبت شد.",
+      "en": "Saved."
+    },
+    "redirect": "/p/services-cleaning-checklist"
+  }
+}

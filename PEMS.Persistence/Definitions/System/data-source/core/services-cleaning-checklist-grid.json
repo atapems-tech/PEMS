@@ -1,0 +1,35 @@
+{
+  "kind": "data-source",
+  "key": "services-cleaning-checklist-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "فهرست چک‌لیست نظافت",
+    "en": "Cleaning checklist list"
+  },
+  "description": {
+    "fa": "فهرست چک‌لیست نظافت",
+    "en": "Cleaning checklist list"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "services-cleaning-checklist",
+      "fields": [
+        "weekStart",
+        "staffName",
+        "area",
+        "officer",
+        "note"
+      ],
+      "search": [
+        "staffName",
+        "area"
+      ],
+      "sort": [
+        "-weekStart"
+      ]
+    }
+  }
+}

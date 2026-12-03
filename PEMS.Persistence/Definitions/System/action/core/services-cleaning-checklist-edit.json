@@ -1,0 +1,37 @@
+{
+  "kind": "action",
+  "key": "services-cleaning-checklist-edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ویرایش: چک‌لیست نظافت",
+    "en": "Edit: Cleaning checklist"
+  },
+  "description": {
+    "fa": "ویرایش: چک‌لیست نظافت",
+    "en": "Edit: Cleaning checklist"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.update",
+    "parameters": {
+      "recordType": "services-cleaning-checklist",
+      "map": {
+        "weekStart": "weekStart",
+        "staffName": "staffName",
+        "area": "area",
+        "note": "note"
+      },
+      "required": [
+        "weekStart",
+        "staffName",
+        "area"
+      ]
+    },
+    "success": {
+      "fa": "ذخیره شد.",
+      "en": "Saved."
+    },
+    "redirect": "/p/services-cleaning-checklist"
+  }
+}

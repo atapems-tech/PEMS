@@ -1,0 +1,82 @@
+{
+  "kind": "form",
+  "key": "services-pantry-checklist-line-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "افزودن ردیف: مورد چک‌لیست آبدارخانه",
+    "en": "Add a row: Pantry checklist item"
+  },
+  "description": {
+    "fa": "افزودن ردیف: مورد چک‌لیست آبدارخانه",
+    "en": "Add a row: Pantry checklist item"
+  },
+  "payload": {
+    "id": "services-pantry-checklist-line-create",
+    "openIn": "dialog",
+    "title": {
+      "fa": "افزودن ردیف: مورد چک‌لیست آبدارخانه",
+      "en": "Add a row: Pantry checklist item"
+    },
+    "submitLabel": {
+      "fa": "افزودن",
+      "en": "Add"
+    },
+    "actionKey": "services-pantry-checklist-line-create",
+    "columns": 2,
+    "warnOnLeave": true,
+    "fields": [
+      {
+        "name": "checklistId",
+        "label": {
+          "fa": "چک‌لیست آبدارخانه",
+          "en": "Pantry checklist"
+        },
+        "kind": "number",
+        "required": true,
+        "hidden": true
+      },
+      {
+        "name": "itemId",
+        "label": {
+          "fa": "مورد خدمت",
+          "en": "Service item"
+        },
+        "kind": "select",
+        "optionsFrom": "services-pantry-item-options",
+        "required": true
+      },
+      {
+        "name": "frequencyId",
+        "label": {
+          "fa": "تناوب",
+          "en": "Frequency"
+        },
+        "kind": "select",
+        "optionsFrom": "services-frequency-options",
+        "required": true
+      },
+      {
+        "name": "rating",
+        "label": {
+          "fa": "امتیاز (۱ ضعیف تا ۴ عالی)",
+          "en": "Rating (1 poor to 4 excellent)"
+        },
+        "kind": "number",
+        "min": 1,
+        "max": 4,
+        "required": true
+      },
+      {
+        "name": "remarks",
+        "label": {
+          "fa": "ملاحظات",
+          "en": "Remarks"
+        },
+        "kind": "text",
+        "maxLength": 400,
+        "span": 2
+      }
+    ]
+  }
+}

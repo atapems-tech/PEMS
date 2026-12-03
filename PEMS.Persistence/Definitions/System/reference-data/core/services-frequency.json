@@ -1,0 +1,66 @@
+{
+  "kind": "reference-data",
+  "key": "services-frequency",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "تناوب‌ها",
+    "en": "Frequencies"
+  },
+  "description": {
+    "fa": "تناوب‌ها",
+    "en": "Frequencies"
+  },
+  "payload": {
+    "list": "services-frequency",
+    "recordType": "services-frequency",
+    "owner": "platform",
+    "rows": [
+      {
+        "key": "DAILY",
+        "values": {
+          "code": "DAILY",
+          "title": "Daily",
+          "titleFa": "روزانه",
+          "displayOrder": 10
+        }
+      },
+      {
+        "key": "WEEKLY",
+        "values": {
+          "code": "WEEKLY",
+          "title": "Weekly",
+          "titleFa": "هفتگی",
+          "displayOrder": 20
+        }
+      },
+      {
+        "key": "MONTHLY",
+        "values": {
+          "code": "MONTHLY",
+          "title": "Monthly",
+          "titleFa": "ماهانه",
+          "displayOrder": 30
+        }
+      },
+      {
+        "key": "YEARLY",
+        "values": {
+          "code": "YEARLY",
+          "title": "Yearly",
+          "titleFa": "سالانه",
+          "displayOrder": 40
+        }
+      },
+      {
+        "key": "AD_HOC",
+        "values": {
+          "code": "AD_HOC",
+          "title": "Ad hoc",
+          "titleFa": "موردی",
+          "displayOrder": 50
+        }
+      }
+    ]
+  }
+}

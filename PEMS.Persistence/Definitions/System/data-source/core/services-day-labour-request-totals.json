@@ -1,0 +1,38 @@
+{
+  "kind": "data-source",
+  "key": "services-day-labour-request-totals",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "جمع درخواست نیروی روزمزد",
+    "en": "Day-labour request totals"
+  },
+  "description": {
+    "fa": "جمع درخواست نیروی روزمزد",
+    "en": "Day-labour request totals"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record-aggregate",
+    "parameters": {
+      "recordType": "services-day-labour-worker",
+      "groupBy": "requestId",
+      "measures": [
+        {
+          "name": "workers",
+          "fn": "count"
+        },
+        {
+          "name": "daysWorked",
+          "fn": "sum",
+          "field": "daysWorked"
+        },
+        {
+          "name": "amount",
+          "fn": "sum",
+          "field": "amount"
+        }
+      ]
+    }
+  }
+}

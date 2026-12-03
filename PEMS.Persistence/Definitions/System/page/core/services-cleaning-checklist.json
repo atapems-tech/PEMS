@@ -1,0 +1,96 @@
+{
+  "kind": "page",
+  "key": "services-cleaning-checklist",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "چک‌لیست نظافت",
+    "en": "Cleaning checklist"
+  },
+  "description": {
+    "fa": "چک‌لیست نظافت",
+    "en": "Cleaning checklist"
+  },
+  "payload": {
+    "layout": "list-page",
+    "route": "services-cleaning-checklist",
+    "template": "entity-list",
+    "args": {
+      "id": "services-cleaning-checklist",
+      "url": "/d/services-cleaning-checklist-grid",
+      "idField": "id",
+      "viewsKey": "services-cleaning-checklist",
+      "columns": [
+        {
+          "key": "weekStart",
+          "header": {
+            "fa": "شروع هفته",
+            "en": "Week start"
+          },
+          "width": 120,
+          "type": "date"
+        },
+        {
+          "key": "staffName",
+          "header": {
+            "fa": "نیروی نظافت",
+            "en": "Cleaning staff"
+          },
+          "width": 160
+        },
+        {
+          "key": "area",
+          "header": {
+            "fa": "محدوده",
+            "en": "Area"
+          },
+          "width": 180
+        },
+        {
+          "key": "officer",
+          "header": {
+            "fa": "مسئول",
+            "en": "Officer"
+          },
+          "width": 140
+        },
+        {
+          "key": "_actions",
+          "header": {
+            "fa": "عملیات",
+            "en": "Actions"
+          },
+          "type": "actions",
+          "width": 220,
+          "sortable": false,
+          "filterable": false,
+          "actions": [
+            {
+              "key": "details",
+              "label": {
+                "fa": "ردیف‌ها و جمع",
+                "en": "Rows and totals"
+              },
+              "url": "/p/services-cleaning-checklist-details?id={id}",
+              "method": "get"
+            },
+            {
+              "key": "edit",
+              "label": {
+                "fa": "ویرایش",
+                "en": "Edit"
+              },
+              "url": "/f/services-cleaning-checklist-edit/{id}",
+              "method": "get"
+            }
+          ]
+        }
+      ],
+      "newUrl": "/f/services-cleaning-checklist-create",
+      "newLabel": {
+        "fa": "چک‌لیست نظافت جدید",
+        "en": "New cleaning checklist"
+      }
+    }
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "kind": "data-source",
+  "key": "services-total-day-labour-amount",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "مبلغ روزمزد (کل)",
+    "en": "Day-labour amount (total)"
+  },
+  "description": {
+    "fa": "مبلغ روزمزد (کل)",
+    "en": "Day-labour amount (total)"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record-aggregate",
+    "parameters": {
+      "recordType": "services-day-labour-worker",
+      "groupBy": "isActive",
+      "measures": [
+        {
+          "name": "value",
+          "fn": "sum",
+          "field": "amount"
+        }
+      ],
+      "where": {
+        "isActive": true
+      }
+    }
+  }
+}

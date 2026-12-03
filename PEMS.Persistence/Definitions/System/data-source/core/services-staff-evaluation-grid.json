@@ -1,0 +1,37 @@
+{
+  "kind": "data-source",
+  "key": "services-staff-evaluation-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "فهرست ارزیابی ماهانه‌ی نیروی خدماتی",
+    "en": "Service-staff monthly evaluation list"
+  },
+  "description": {
+    "fa": "فهرست ارزیابی ماهانه‌ی نیروی خدماتی",
+    "en": "Service-staff monthly evaluation list"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "services-staff-evaluation",
+      "fields": [
+        "number",
+        "period",
+        "staffName",
+        "positionId",
+        "evaluator",
+        "status"
+      ],
+      "search": [
+        "number",
+        "staffName",
+        "period"
+      ],
+      "sort": [
+        "-period"
+      ]
+    }
+  }
+}

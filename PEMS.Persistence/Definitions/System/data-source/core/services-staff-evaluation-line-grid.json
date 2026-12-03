@@ -1,0 +1,37 @@
+{
+  "kind": "data-source",
+  "key": "services-staff-evaluation-line-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ردیف‌های امتیاز معیار ارزیابی",
+    "en": "Evaluation criterion score rows"
+  },
+  "description": {
+    "fa": "ردیف‌های امتیاز معیار ارزیابی",
+    "en": "Evaluation criterion score rows"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "services-staff-evaluation-line",
+      "fields": [
+        "evaluationId",
+        "criterionId",
+        "score",
+        "note"
+      ],
+      "sort": [
+        "criterionId"
+      ],
+      "lookups": [
+        {
+          "name": "criterionName",
+          "field": "criterionId",
+          "label": "title"
+        }
+      ]
+    }
+  }
+}

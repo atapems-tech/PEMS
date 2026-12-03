@@ -1,0 +1,43 @@
+{
+  "kind": "data-source",
+  "key": "services-pantry-checklist-line-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ردیف‌های مورد چک‌لیست آبدارخانه",
+    "en": "Pantry checklist item rows"
+  },
+  "description": {
+    "fa": "ردیف‌های مورد چک‌لیست آبدارخانه",
+    "en": "Pantry checklist item rows"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "services-pantry-checklist-line",
+      "fields": [
+        "checklistId",
+        "itemId",
+        "frequencyId",
+        "rating",
+        "remarks"
+      ],
+      "sort": [
+        "itemId"
+      ],
+      "lookups": [
+        {
+          "name": "itemName",
+          "field": "itemId",
+          "label": "title"
+        },
+        {
+          "name": "frequencyName",
+          "field": "frequencyId",
+          "label": "title"
+        }
+      ]
+    }
+  }
+}
