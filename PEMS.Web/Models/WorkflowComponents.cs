@@ -69,10 +69,10 @@ public static class WorkflowComponents
         }).ToList();
 
     /// <summary>The same for the compact summary of the runtime view.</summary>
-    public static IReadOnlyList<WorkflowHistoryEntry> History(IEnumerable<WorkflowHistorySummaryItem> history, bool fa, Func<int?, string?>? actor = null)
+    public static IReadOnlyList<WorkflowHistoryEntry> History(IEnumerable<WorkflowHistorySummaryItem> history, bool fa, Func<int?, string?>? actor = null, Func<string?, string?>? stage = null)
         => history.Select(h =>
         {
             var (title, tone) = Describe(h.ActionType, fa);
-            return new WorkflowHistoryEntry { Title = title, Tone = tone, Detail = Route(h.FromStageName, h.ToStageName), Actor = actor?.Invoke(h.UserId), Comment = h.Comment, When = h.ActionDate };
+            return new WorkflowHistoryEntry { Title = title, Tone = tone, Detail = Route(stage is null ? h.FromStageName : stage(h.FromStageName), stage is null ? h.ToStageName : stage(h.ToStageName)), Actor = actor?.Invoke(h.UserId), Comment = h.Comment, When = h.ActionDate };
         }).ToList();
 }

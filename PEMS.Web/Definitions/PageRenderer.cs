@@ -18,8 +18,20 @@ public sealed record RenderedPage(string Html, string? Title, IReadOnlyList<stri
 /// around the regions; every region holds component instances that are evaluated (<c>visible</c>, ADR-0015) and rendered by the component registry with the options of the
 /// definition. Nothing about the page lives in code: a changed definition is a changed page.
 /// </summary>
-public sealed class PageRenderer(IPemsComponentRenderer renderer, ComponentManifestCatalog catalog, IDefinitionStore store, DataSourceExecutor? data = null)
+public sealed class PageRenderer(IPemsComponentRenderer renderer, ComponentManifestCatalog catalog, IDefinitionStore store, DataSourceExecutor? data = null,
+    Microsoft.AspNetCore.Antiforgery.IAntiforgery? antiforgery = null, Microsoft.AspNetCore.Http.IHttpContextAccessor? http = null)
 {
+    /// <summary>
+    /// SCRUM-1012: the antiforgery field of the request for a component that posts a form (it declares an <c>antiforgery</c> option and the definition gives none),
+    /// so a definition page can hold a form that posts to <c>/a/{key}</c>; null outside a request (tests, the preview).
+    /// </summary>
+    private JsonObject? AntiforgeryField()
+    {
+        if (antiforgery is null || http?.HttpContext is not { } context) return null;
+        var tokens = antiforgery.GetAndStoreTokens(context);
+        return tokens.RequestToken is null ? null : new JsonObject { ["name"] = tokens.FormFieldName ?? "__RequestVerificationToken", ["token"] = tokens.RequestToken };
+    }
+
     public async Task<RenderedPage> RenderAsync(ResolvedDefinition page, PipelineRequest request, CultureInfo culture, CancellationToken ct = default)
     {
         var problems = new List<string>();
@@ -295,6 +307,7 @@ public sealed class PageRenderer(IPemsComponentRenderer renderer, ComponentManif
             var options = RuntimeValues.Substitute((instance["options"] ?? new JsonObject()).DeepClone(), request) as JsonObject ?? new JsonObject();
             if (options.ContainsKey(ComponentLook.LegacyVariant))
                 ComponentLook.ReadLegacy(options, ComponentManifestCatalog.Declares(catalog.Get(component), ComponentLook.LegacyVariant));   // SCRUM-1024: a legacy type is the variant
+            if (options["antiforgery"] is null && ComponentManifestCatalog.Declares(catalog.Get(component), "antiforgery") && AntiforgeryField() is { } field) options["antiforgery"] = field;   // SCRUM-1012
             if (instance["bindings"] is JsonObject bindings && bindings["record"] is JsonObject record)
             {
                 var values = await ReadRecordAsync(record, request, appKey, id, problems, ct);
@@ -340,6 +353,14 @@ public sealed class PageRenderer(IPemsComponentRenderer renderer, ComponentManif
             if (instance["bindings"] is JsonObject diagramBindings && diagramBindings["diagram"] is JsonObject diagram)
             {
                 if (!await ApplyDiagramAsync(diagram, options, request, appKey, id, problems, ct)) return;   // SCRUM-1010; not allowed or invalid: the part is hidden
+            }
+            if (instance["bindings"] is JsonObject actionBindings && actionBindings["workflowActions"] is JsonObject workflowActions)
+            {
+                if (!await ApplyWorkflowActionsAsync(workflowActions, options, request, appKey, id, problems, ct)) return;   // SCRUM-1012; not allowed or invalid: the part is hidden
+            }
+            if (instance["bindings"] is JsonObject historyBindings && historyBindings["workflowHistory"] is JsonObject workflowHistory)
+            {
+                if (!await ApplyWorkflowHistoryAsync(workflowHistory, options, request, appKey, id, problems, ct)) return;   // SCRUM-1012; not allowed or invalid: the part is hidden
             }
             if (instance["bindings"] is JsonObject eachBindings && eachBindings["each"] is JsonObject each)
             {
@@ -706,6 +727,71 @@ public sealed class PageRenderer(IPemsComponentRenderer renderer, ComponentManif
         if (!fixedCols) options["columns"] = cols;
         options["cells"] = cells;
         return true;
+    }
+
+    /// <summary>
+    /// SCRUM-1012: the buttons of a <c>workflow-action-bar</c> from the <c>action</c> rows of a <c>record-workflow</c> data source:
+    /// <c>{ "source": "/d/km-article-workflow?f.id={{params.id|url}}&amp;f.part=actions" }</c>. The bar posts <c>instanceId</c>, <c>actionType</c> and <c>comment</c> to its
+    /// <c>action</c> (a <c>workflow.execute</c> action definition, <c>/a/{key}</c>) and comes back to this page. Without rows (no workflow, or no action for this user) the bar shows its <c>none</c> text.
+    /// </summary>
+    private async Task<bool> ApplyWorkflowActionsAsync(JsonObject binding, JsonObject options, PipelineRequest request, string appKey, string id, List<string> problems, CancellationToken ct)
+    {
+        var rows = await ReadRowsAsync(binding, request, appKey, id, "workflow actions", 50, problems, ct);
+        if (rows is null) return false;
+        var actions = new JsonArray();
+        string? instanceId = null;
+        foreach (var row in rows.Where(r => Cell(r, "part") is "action" or ""))
+        {
+            if (Cell(row, "actionType") is not { Length: > 0 } actionType) continue;
+            instanceId ??= Cell(row, "instanceId");
+            var item = new JsonObject
+            {
+                ["actionType"] = actionType, ["label"] = Cell(row, "label") is { Length: > 0 } label ? label : actionType,
+                ["tone"] = Cell(row, "tone") is "primary" or "success" or "danger" or "warning" or "secondary" ? Cell(row, "tone") : "primary",
+                ["allowed"] = Cell(row, "allowed") is not ("false" or "False"), ["requireComment"] = Cell(row, "requireComment") is "true" or "True",
+            };
+            if (Cell(row, "deniedReason") is { Length: > 0 } denied) item["deniedReason"] = denied;
+            if (Cell(row, "target") is { Length: > 0 } target) item["target"] = target;
+            if (Cell(row, "confirm") is { Length: > 0 } confirm) item["confirm"] = confirm;
+            actions.Add(item);
+        }
+        options["actions"] = actions;
+        var fields = options["fields"] as JsonObject ?? new JsonObject();
+        if (instanceId is { Length: > 0 }) fields["instanceId"] = instanceId;
+        fields["returnUrl"] ??= PagePath(request);
+        options["fields"] = fields;
+        return true;
+    }
+
+    /// <summary>
+    /// SCRUM-1012: the entries of a <c>workflow-history</c> from the <c>history</c> rows of a <c>record-workflow</c> data source (title, detail, actor, comment, when, tone):
+    /// <c>{ "source": "/d/km-article-workflow?f.id={{params.id|url}}&amp;f.part=history" }</c>; newest first, at most 100.
+    /// </summary>
+    private async Task<bool> ApplyWorkflowHistoryAsync(JsonObject binding, JsonObject options, PipelineRequest request, string appKey, string id, List<string> problems, CancellationToken ct)
+    {
+        var rows = await ReadRowsAsync(binding, request, appKey, id, "workflow history", 100, problems, ct);
+        if (rows is null) return false;
+        var entries = new JsonArray();
+        foreach (var row in rows.Where(r => Cell(r, "part") is "history" or ""))
+        {
+            if (Cell(row, "title") is not { Length: > 0 } title) continue;
+            // the engine keeps local times without an offset; the component's date-time needs one
+            var when = DateTimeOffset.TryParse(Cell(row, "when"), CultureInfo.InvariantCulture, DateTimeStyles.AssumeLocal, out var at) ? at.ToString("o", CultureInfo.InvariantCulture) : null;
+            if (when is null) continue;
+            var entry = new JsonObject { ["title"] = title, ["when"] = when, ["tone"] = Cell(row, "tone") is { Length: > 0 } tone ? tone : "neutral" };
+            foreach (var name in new[] { "detail", "actor", "comment" }) if (Cell(row, name) is { Length: > 0 } text) entry[name] = text;
+            entries.Add(entry);
+        }
+        options["entries"] = entries;
+        return true;
+    }
+
+    /// <summary>The local address of the page being rendered, with its parameters (where a posted form comes back to).</summary>
+    internal static string PagePath(PipelineRequest request)
+    {
+        var path = "/p/" + Uri.EscapeDataString(request.Key);
+        var query = (request.Parameters ?? new Dictionary<string, string>()).Where(p => !string.IsNullOrEmpty(p.Value)).Select(p => Uri.EscapeDataString(p.Key) + "=" + Uri.EscapeDataString(p.Value)).ToList();
+        return query.Count == 0 ? path : path + "?" + string.Join("&", query);
     }
 
     /// <summary>

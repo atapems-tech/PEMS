@@ -1,0 +1,60 @@
+{
+  "kind": "component",
+  "key": "entity-workflow",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Workflow of a record",
+    "fa": "گردش‌کار یک رکورد"
+  },
+  "description": {
+    "en": "The workflow of the record of a detail page: the stage stepper, the buttons of the actions the engine offers the signed-in user (with a comment box) and the history. Fed by a record-workflow data source (permission-checked); the buttons post to a workflow.execute action and come back to the page.",
+    "fa": "گردش‌کار رکورد یک صفحه‌ی جزئیات: مراحل، دکمه‌های اقدام‌هایی که موتور به کاربر واردشده پیشنهاد می‌دهد (با جعبه‌ی توضیح) و تاریخچه. از یک منبع داده‌ی record-workflow خوانده می‌شود (با بررسی دسترسی)؛ دکمه‌ها به یک کنش workflow.execute ارسال می‌شوند و به همین صفحه برمی‌گردند."
+  },
+  "payload": {
+    "parameters": {
+      "id": { "type": "string", "required": true },
+      "url": { "type": "string", "required": true, "description": "The record-workflow data source with the record id: /d/{key}?f.id={{params.id|url}}" },
+      "action": { "type": "string", "description": "The workflow.execute action the buttons post to: /a/{key}. Without it the buttons are not shown." },
+      "history": { "type": "boolean", "default": true, "description": "Show the history" }
+    },
+    "instances": [
+      {
+        "id": "stages",
+        "component": "stepper",
+        "options": {
+          "label": { "en": "Stages", "fa": "مراحل" }
+        },
+        "bindings": {
+          "steps": { "source": "${url}&f.part=stages", "labelField": "label", "stateField": "state" }
+        }
+      },
+      {
+        "if": "${action}",
+        "id": "actions",
+        "component": "workflow-action-bar",
+        "options": {
+          "action": "${action}",
+          "commentLabel": { "en": "Comment", "fa": "توضیح" },
+          "commentHint": { "en": "Required to reject, return, hold or cancel", "fa": "برای رد، برگشت، توقف یا لغو لازم است" },
+          "none": { "en": "No action is waiting for you on this record.", "fa": "اقدامی در این رکورد منتظر شما نیست." }
+        },
+        "bindings": {
+          "workflowActions": { "source": "${url}&f.part=actions" }
+        }
+      },
+      {
+        "if": "${history}",
+        "id": "history",
+        "component": "workflow-history",
+        "options": {
+          "id": "${id}-history",
+          "empty": { "en": "No history yet", "fa": "هنوز تاریخچه‌ای نیست" }
+        },
+        "bindings": {
+          "workflowHistory": { "source": "${url}&f.part=history" }
+        }
+      }
+    ]
+  }
+}
