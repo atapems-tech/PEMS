@@ -13,6 +13,7 @@
   },
   "payload": {
     "id": "strategy-override-request",
+    "openIn": "dialog",
     "title": {
       "en": "Request an override",
       "fa": "درخواست Override"

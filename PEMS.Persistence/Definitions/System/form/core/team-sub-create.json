@@ -13,6 +13,7 @@
   },
   "payload": {
     "id": "team-sub-create",
+    "openIn": "dialog",
     "title": {
       "en": "Create a sub-team or shift",
       "fa": "ساخت زیرتیم یا شیفت"

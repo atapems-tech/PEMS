@@ -13,6 +13,7 @@
   },
   "payload": {
     "id": "inspection-create",
+    "openIn": "dialog",
     "title": {
       "en": "New inspection",
       "fa": "بازرسی جدید"

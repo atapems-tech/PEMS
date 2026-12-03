@@ -13,6 +13,7 @@
   },
   "payload": {
     "id": "rcm-decision-apply",
+    "openIn": "dialog",
     "title": {
       "en": "Apply the RCM decision to equipment",
       "fa": "اعمال تصمیم RCM روی تجهیز"

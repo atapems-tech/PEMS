@@ -13,6 +13,7 @@
   },
   "payload": {
     "id": "tag-create",
+    "openIn": "dialog",
     "title": {
       "en": "New tag",
       "fa": "برچسب جدید"

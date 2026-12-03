@@ -13,6 +13,7 @@
   },
   "payload": {
     "id": "departments-create",
+    "openIn": "dialog",
     "title": {
       "en": "New department",
       "fa": "دپارتمان جدید"

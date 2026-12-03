@@ -13,6 +13,7 @@
   },
   "payload": {
     "id": "team-create",
+    "openIn": "dialog",
     "title": {
       "en": "Create a team",
       "fa": "ساخت تیم"

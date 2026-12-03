@@ -13,6 +13,7 @@
   },
   "payload": {
     "id": "team-position-create",
+    "openIn": "dialog",
     "title": {
       "en": "Create a position",
       "fa": "ساخت سمت"

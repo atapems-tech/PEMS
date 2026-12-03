@@ -13,6 +13,7 @@
   },
   "payload": {
     "id": "employee-qualification-add",
+    "openIn": "dialog",
     "title": {
       "en": "Qualification",
       "fa": "صلاحیت"

@@ -13,6 +13,7 @@
   },
   "payload": {
     "id": "departments-edit",
+    "openIn": "dialog",
     "title": {
       "en": "Edit department",
       "fa": "ویرایش دپارتمان"

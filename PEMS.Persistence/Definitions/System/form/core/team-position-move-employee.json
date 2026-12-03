@@ -13,6 +13,7 @@
   },
   "payload": {
     "id": "team-position-move-employee",
+    "openIn": "dialog",
     "title": {
       "en": "Move an employee between positions",
       "fa": "جابه‌جایی کارمند بین سمت‌ها"
