@@ -87,6 +87,8 @@ Every permission and role name starts with `module` and a dot. A set grants only
 
 The table `mod.tool_loans_loan` with the system columns (`Id`, `RecordKey`, `IsActive`, created and updated stamps, `RowVersion`) is created at start; a new field later adds a column, nothing is ever dropped.
 
+**Numbers and computed values (SCRUM-35).** `"numbering": "TL-{jyyyy}-{seq:4}"` on a text field: when the form leaves it empty, `record.create` writes the next number of that prefix (`TL-1405-0001`, restarting each Jalali year; `{yyyy}` `{mm}` `{jyyyy}` `{jmm}` and fixed letters, digits, `- / . _`, ending with `{seq:N}`), under a lock so two users never get the same number; required is not checked for it. `"compute": "values.likelihood * values.impact"` on a text, number, decimal, date, bool or choice field: worked out on every create and update from the record's values (ADR-0015 expressions, root `values`; a later computed field sees the earlier ones; a posted value is replaced). Use a computed field for a score, a level (`values.score >= 15 ? 'high' : 'low'`) or a total of the record's own values; a total over child records is a `record-aggregate` read.
+
 ### 2.4 The process - `workflow/core/tool-loans-loan-approval.json` (payload)
 
 ```json

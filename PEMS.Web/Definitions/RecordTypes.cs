@@ -4,6 +4,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using PEMS.Application.Definitions;
+using PEMS.Application.Expressions;
 
 namespace PEMS.Web.Definitions;
 
@@ -26,6 +27,12 @@ public sealed record RecordField(string Name, string Type, int? MaxLength, bool 
     };
 
     public bool IsText => ClrType == typeof(string);
+
+    /// <summary>SCRUM-35: an expression (ADR-0015, root <c>values</c>: the record's fields) the engine works out on every create and update; a posted value is replaced.</summary>
+    public string? Compute { get; init; }
+
+    /// <summary>SCRUM-35: the number pattern of a text field (<c>RSK-{jyyyy}-{seq:4}</c>) the engine fills on create when the value is empty; see <see cref="RecordNumbering"/>.</summary>
+    public string? Numbering { get; init; }
 
     /// <summary>The SQL Server column type; every field column allows null (a column added later has no value in the old rows; required is the handlers' rule).</summary>
     public string SqlType => Type switch
@@ -65,7 +72,7 @@ public sealed class RecordTypeKind : IDefinitionKind
 {
     public const int MaxFields = 200;
     public static readonly IReadOnlySet<string> FieldTypes = new HashSet<string>(StringComparer.Ordinal) { "text", "number", "decimal", "date", "datetime", "bool", "choice", "lookup", "user", "file", "status" };
-    private static readonly HashSet<string> FieldProperties = new(StringComparer.Ordinal) { "name", "type", "title", "description", "maxLength", "multiline", "precision", "scale", "required", "unique", "target", "list", "workflow", "default", "min", "max" };
+    private static readonly HashSet<string> FieldProperties = new(StringComparer.Ordinal) { "name", "type", "title", "description", "maxLength", "multiline", "precision", "scale", "required", "unique", "target", "list", "workflow", "default", "min", "max", "compute", "numbering" };
 
     public string Key => "record-type";
 
@@ -104,6 +111,17 @@ public sealed class RecordTypeKind : IDefinitionKind
             if (type == "choice" && (EntityJson.Str(f["list"]) is not { } list || list.Length is 0 or > 80)) errors.Add(new($"{at}/list", "required", "Def_Err_Required", "A choice field names its value list (list)."));
             if (type != "choice" && f["list"] is not null) errors.Add(new($"{at}/list", "wrong-type", "Def_Err_Type", "list is for a choice field."));
             if (f["workflow"] is not null && (type != "status" || EntityJson.Str(f["workflow"]) is null)) errors.Add(new($"{at}/workflow", "wrong-type", "Def_Err_Type", "workflow is the key of a workflow, for a status field."));
+            // SCRUM-35: a computed field (an expression over values) and a numbered text field
+            if (f["compute"] is { } compute)
+            {
+                if (type is "lookup" or "file" or "status" or "user") errors.Add(new($"{at}/compute", "wrong-type", "Def_Err_Type", "compute is for a text, number, decimal, date, datetime, bool or choice field."));
+                else if (EntityJson.Str(compute) is not { } source || !ExpressionCompiler.TryCompile(source, out _, out _, RecordComputed.Roots)) errors.Add(new($"{at}/compute", "invalid-expression", "Def_Err_Type", $"compute is an expression over values: {(EntityJson.Str(compute) is null ? "a text" : "it does not compile")}."));
+            }
+            if (f["numbering"] is { } numbering)
+            {
+                if (type != "text" || EntityJson.Str(numbering) is not { } pattern || !RecordNumbering.Pattern.IsMatch(pattern)) errors.Add(new($"{at}/numbering", "invalid-pattern", "Def_Err_Pattern", "numbering is for a text field: fixed letters, digits and - / . _ with {yyyy} {jyyyy} {mm} {jmm}, ending with {seq:N} (N 1 to 9)."));
+                else if (f["compute"] is not null) errors.Add(new($"{at}/numbering", "overlap", "Def_Err_Overlap", "A field is computed or numbered, not both."));
+            }
             foreach (var bound in new[] { "min", "max" })
                 if (f[bound] is { } b && (type is not ("number" or "decimal") || !(b is JsonValue bv && bv.TryGetValue<decimal>(out _)))) errors.Add(new($"{at}/{bound}", "wrong-type", "Def_Err_Type", $"{bound} is a number, for a number or decimal field."));
             if (f["default"] is { } d && name is not null && model.Field(name) is { } parsed && d is JsonValue dv && dv.GetValueKind() != JsonValueKind.Null
@@ -154,7 +172,7 @@ public sealed class RecordTypeKind : IDefinitionKind
         var fields = (root["fields"] as JsonArray ?? []).OfType<JsonObject>().Where(f => EntityJson.Str(f["name"]) is not null && EntityJson.Str(f["type"]) is not null).Select(f => new RecordField(
             EntityJson.Str(f["name"])!, EntityJson.Str(f["type"])!, Int(f["maxLength"]), Bool(f["multiline"]) ?? false, Int(f["precision"]) ?? 18, Int(f["scale"]) ?? 2,
             Bool(f["required"]) ?? false, Bool(f["unique"]) ?? false, EntityJson.Str(f["target"]), EntityJson.Str(f["list"]), EntityJson.Str(f["workflow"]), f["default"]?.DeepClone(),
-            Dec(f["min"]), Dec(f["max"]))).ToList();
+            Dec(f["min"]), Dec(f["max"])) { Compute = EntityJson.Str(f["compute"]), Numbering = EntityJson.Str(f["numbering"]) }).ToList();
         var perms = root["permissions"] as JsonObject;
         var roles = root["roles"] as JsonObject;
         IReadOnlyCollection<string>? Roles(string k) => roles?[k] is JsonArray a ? a.Select(EntityJson.Str).OfType<string>().ToList() : null;
@@ -164,6 +182,70 @@ public sealed class RecordTypeKind : IDefinitionKind
     private static bool? Bool(JsonNode? n) => n is JsonValue v && v.TryGetValue<bool>(out var b) ? b : null;
     private static int? Int(JsonNode? n) => n is JsonValue v && v.TryGetValue<int>(out var i) ? i : null;
     private static decimal? Dec(JsonNode? n) => n is JsonValue v && v.TryGetValue<decimal>(out var d) ? d : null;
+}
+
+/// <summary>SCRUM-35: computed fields of a record type: expressions (ADR-0015) whose only root is <c>values</c>, the record's fields as the deny rules see them (dates as ISO text, numbers).</summary>
+public static class RecordComputed
+{
+    public static readonly IReadOnlyCollection<string> Roots = ["values"];
+
+    /// <summary>Works out the computed fields of <paramref name="type"/> in declaration order (a later one sees the earlier results) into <paramref name="row"/>; the name of the first field whose result does not fit, else null.</summary>
+    public static string? Apply(RecordType type, Dictionary<string, object?> row, string? userName, DateTime now)
+    {
+        foreach (var field in type.Fields.Where(f => f.Compute is not null))
+        {
+            object? result;
+            try
+            {
+                var values = row.ToDictionary(r => r.Key, r => r.Value is DateTime d ? (object?)d.ToString("s", CultureInfo.InvariantCulture) : r.Value, StringComparer.Ordinal);
+                result = ExpressionCompiler.Compile(field.Compute!, Roots).Evaluate(new ExpressionContext(new Dictionary<string, object?> { ["values"] = values }, now));
+            }
+            catch (ExpressionException) { return field.Name; }
+            var text = result switch
+            {
+                null => null,
+                double n => n.ToString("R", CultureInfo.InvariantCulture),
+                bool b => b ? "true" : "false",
+                string s => s,
+                _ => null,
+            };
+            var value = RecordValues.Convert(field, text, userName);
+            if (value is EntityJson.NotConvertible) return field.Name;
+            row[field.Name] = value;
+        }
+        return null;
+    }
+}
+
+/// <summary>
+/// SCRUM-35: number patterns of text fields. A pattern is fixed text (letters, digits, <c>- / . _</c>) with the date parts <c>{yyyy}</c> <c>{mm}</c> (Gregorian) and <c>{jyyyy}</c> <c>{jmm}</c> (Jalali), ending with
+/// <c>{seq:N}</c>: the next number among the rows that share the same prefix (so <c>{jyyyy}</c> restarts every Jalali year), at least N digits. The record engine works the number out inside the insert,
+/// under an update lock, so two users never get the same number.
+/// </summary>
+public static class RecordNumbering
+{
+    public static readonly Regex Pattern = new(@"^([A-Za-z0-9/._-]|\{(yyyy|mm|jyyyy|jmm)\})*\{seq:[1-9]\}$", RegexOptions.Compiled);
+    private static readonly System.Globalization.PersianCalendar Jalali = new();
+
+    /// <summary>The prefix of a pattern on <paramref name="now"/> (everything before {seq:N}).</summary>
+    public static string Prefix(string pattern, DateTime now)
+        => pattern[..pattern.LastIndexOf("{seq:", StringComparison.Ordinal)]
+            .Replace("{yyyy}", now.Year.ToString("0000", CultureInfo.InvariantCulture), StringComparison.Ordinal)
+            .Replace("{mm}", now.Month.ToString("00", CultureInfo.InvariantCulture), StringComparison.Ordinal)
+            .Replace("{jyyyy}", Jalali.GetYear(now).ToString("0000", CultureInfo.InvariantCulture), StringComparison.Ordinal)
+            .Replace("{jmm}", Jalali.GetMonth(now).ToString("00", CultureInfo.InvariantCulture), StringComparison.Ordinal);
+
+    /// <summary>The least number of digits of the sequence.</summary>
+    public static int Width(string pattern) => pattern[^2] - '0';
+
+    /// <summary>The SQL expression of the next number (prefix in parameter <paramref name="prefixParam"/>), read under an update lock; used inside the INSERT of record.create.</summary>
+    public static string NextSql(RecordType type, RecordField field, string prefixParam, int prefixLength)
+    {
+        var column = RecordSql.Column(type, field.Name);
+        var seq = $"CAST((SELECT ISNULL(MAX(TRY_CONVERT(bigint, SUBSTRING({column}, {prefixLength + 1}, 18))), 0) + 1 FROM {RecordSql.Quoted(type.Key)} WITH (UPDLOCK, HOLDLOCK) WHERE LEFT({column}, {prefixLength}) = {prefixParam} AND LEN({column}) > {prefixLength}) AS nvarchar(20))";
+        var width = Width(field.Numbering!);
+        return $"{prefixParam} + RIGHT(REPLICATE(N'0', {width}) + {seq}, CASE WHEN LEN({seq}) > {width} THEN LEN({seq}) ELSE {width} END)";
+    }
 }
 
 /// <summary>The SQL of the record engine (SQL Server). Every identifier comes from a validated record type and is bracket-quoted; every value is a parameter.</summary>
