@@ -1,0 +1,32 @@
+{
+  "kind": "action",
+  "key": "letter-row-read",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Mark a letter of the list as read",
+    "fa": "علامت خوانده‌شده برای نامه‌ی فهرست"
+  },
+  "description": {
+    "en": "Mark a letter of the list as read (also run quietly when a user who chose it opens the letter)",
+    "fa": "علامت خوانده‌شده برای نامه‌ی فهرست (هنگام باز کردن نامه هم، اگر کاربر انتخاب کرده باشد، اجرا می‌شود)"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "operation.invoke",
+    "parameters": {
+      "model": "Letter",
+      "action": "Bulk",
+      "args": {
+        "op": "literal:read",
+        "ids": "field:id"
+      }
+    },
+    "success": {
+      "en": "Done.",
+      "fa": "انجام شد."
+    },
+    "redirect": "/p/letters",
+    "redirectBack": true
+  }
+}
