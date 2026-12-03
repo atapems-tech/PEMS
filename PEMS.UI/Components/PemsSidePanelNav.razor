@@ -3,9 +3,8 @@
 @inject IPemsLocale Locale
 <nav class="pems-sidenav" aria-label="@Locale.Text(Options.Label)">
     <ul class="pems-sidenav__list">
-        @foreach (var each in Options.Items)
+        @foreach (var item in Options.Items.Select(WithCurrent))
         {
-            var item = each with { Active = each.Active || (!string.IsNullOrEmpty(Options.Current) && string.Equals(each.Key, Options.Current, StringComparison.OrdinalIgnoreCase)) };
             <li>
                 <a class="@(item.Active ? "pems-sidenav__item pems-sidenav__item--active" : "pems-sidenav__item")" href="@item.Href" aria-current="@(item.Active ? "page" : null)">
                     <span>@Locale.Text(item.Label)</span>
@@ -19,5 +18,6 @@
     </ul>
 </nav>
 @code {
+    private NavItem WithCurrent(NavItem each) => each with { Active = each.Active || (!string.IsNullOrEmpty(Options.Current) && string.Equals(each.Key, Options.Current, StringComparison.OrdinalIgnoreCase)) };
     [Parameter, EditorRequired] public SidePanelNavOptions Options { get; set; } = default!;
 }

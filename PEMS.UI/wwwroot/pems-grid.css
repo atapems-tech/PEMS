@@ -69,7 +69,7 @@
 .pems-grid__row { align-items: center; border-block-end: 1px solid var(--pems-surface-border); background: var(--pems-surface); }
 .pems-grid__row:hover { background: var(--pems-hover, rgba(127, 127, 127, .1)); }
 
-/* Type minimal: the SCRUM-846 modern-minimal surface (#616 and earlier), scoped to the grids that ask for it. */
+/* Type minimal: the SCRUM-846 modern-minimal surface (PR 616 and earlier), scoped to the grids that ask for it. */
 .pems-grid[data-pems-type="minimal"] {
     --grid-border: color-mix(in srgb, var(--pems-surface-border) 72%, transparent);
     --grid-border-strong: color-mix(in srgb, var(--pems-surface-border) 92%, transparent);
@@ -95,12 +95,12 @@
 .pems-grid[data-pems-type="minimal"] .pems-grid__row.is-selected { background: color-mix(in srgb, var(--pems-primary) 8%, var(--pems-surface)); box-shadow: inset 3px 0 0 var(--pems-primary); }
 .pems-grid__row.is-emphasis .pems-grid__cell { font-weight: 600; }
 .pems-grid__subtitle { font-size: .75em; color: var(--bs-secondary-color); font-weight: 400; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.pems-grid__row.is-cursor { box-shadow: inset 3px 0 0 var(--pems-primary, #0d6efd); background: var(--pems-row-hover, rgba(13, 110, 253, .06)); }
-[dir="rtl"] .pems-grid__row.is-cursor { box-shadow: inset -3px 0 0 var(--pems-primary, #0d6efd); }
+.pems-grid__row.is-cursor { box-shadow: inset 3px 0 0 var(--pems-primary); background: var(--pems-row-hover, rgba(13, 110, 253, .06)); }
+[dir="rtl"] .pems-grid__row.is-cursor { box-shadow: inset -3px 0 0 var(--pems-primary); }
 .pems-grid__key-item { display: flex; gap: .75rem; align-items: center; padding: .25rem .5rem; }
 .pems-grid__key-item kbd { min-inline-size: 2.5rem; text-align: center; }
-.pems-grid__icon-on { color: var(--pems-warning, #d39e00); }
-.pems-grid__icon-off { color: var(--pems-muted, #adb5bd); }
+.pems-grid__icon-on { color: var(--bs-warning); }
+.pems-grid__icon-off { color: var(--pems-text-muted); }
 .pems-grid__row.is-selected { background: var(--pems-hover, rgba(127, 127, 127, .18)); }
 .pems-grid__row.is-loading .pems-grid__cell { background: linear-gradient(90deg, transparent, var(--pems-hover, rgba(127, 127, 127, .15)), transparent); background-size: 200% 100%; animation: pems-grid-shimmer 1.2s linear infinite; }
 @keyframes pems-grid-shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
@@ -719,7 +719,7 @@
     color: var(--pems-primary);
     background: color-mix(in srgb, var(--pems-primary) 8%, var(--pems-surface));
 }
-/* G-13, type facets on a one-row strip: its counts look clickable (SCRUM-846 #622 had this on every docked strip). */
+/* G-13, type facets on a one-row strip: its counts look clickable (SCRUM-846 PR 622 had this on every docked strip). */
 .pems-grid[data-pems-type="facets"] .pems-grid__cell {
     cursor: pointer;
     border-radius: .35rem;
