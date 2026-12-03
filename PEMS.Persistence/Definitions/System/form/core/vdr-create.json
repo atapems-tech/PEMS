@@ -135,7 +135,15 @@
           "en": "Material code",
           "fa": "کد متریال"
         },
-        "kind": "text"
+        "kind": "text",
+        "placeholder": {
+          "en": "e.g. 0611",
+          "fa": "مثلاً 0611"
+        },
+        "helpText": {
+          "en": "Appendix 4, official numbering",
+          "fa": "پیوست ۴، شماره‌گذاری رسمی"
+        }
       },
       {
         "name": "typologyCode",
@@ -143,7 +151,15 @@
           "en": "Typology code",
           "fa": "کد تایپولوژی"
         },
-        "kind": "text"
+        "kind": "text",
+        "placeholder": {
+          "en": "e.g. GS, LG, IS ...",
+          "fa": "مثلاً GS، LG، IS ..."
+        },
+        "helpText": {
+          "en": "Appendix 3, vendor-format numbering",
+          "fa": "پیوست ۳، شماره‌گذاری با قالب فروشنده"
+        }
       },
       {
         "name": "documentDescription",

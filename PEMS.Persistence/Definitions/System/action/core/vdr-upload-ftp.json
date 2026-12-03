@@ -1,0 +1,36 @@
+{
+  "kind": "action",
+  "key": "vdr-upload-ftp",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Upload to FTP",
+    "fa": "بارگذاری روی FTP"
+  },
+  "description": {
+    "en": "Upload to FTP",
+    "fa": "بارگذاری روی FTP"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "operation.invoke",
+    "parameters": {
+      "model": "VdrFiles",
+      "action": "UploadToFtp",
+      "args": {
+        "vdrItemId": "field:vdrItemId",
+        "submissionId": "field:submissionId",
+        "file": "file:file"
+      },
+      "upload": {
+        "profile": "attachment",
+        "maxFileMb": 50
+      }
+    },
+    "success": {
+      "en": "Uploaded to FTP.",
+      "fa": "روی FTP بارگذاری شد."
+    },
+    "redirect": "/p/vdr-details?id={vdrItemId}"
+  }
+}

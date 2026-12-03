@@ -23,6 +23,10 @@ public interface IDocumentFileOperations
     [PemsOperation("VdrFiles", "UploadSubmissionFile", "VDR.Edit")]
     Task<(bool Success, string? Error)> UploadVdrSubmissionFileAsync(int vdrItemId, int submissionId, string kind, OperationFile? file);
 
+    /// <summary>SCRUM-889 (baseline VDRController.UploadToFtp): sends the vendor file of a submission to the configured FTP server; the item's FTP folder (or project/vendor/document) is kept, and the submission records the date and remote path. PEMS keeps no copy.</summary>
+    [PemsOperation("VdrFiles", "UploadToFtp", "VDR.Edit")]
+    Task<(bool Success, string? Error)> UploadVdrToFtpAsync(int vdrItemId, int submissionId, OperationFile? file);
+
     [PemsOperation("VdrFiles", "UploadCommentSheet")]
     Task<(bool Success, string? Error)> UploadVdrCommentSheetAsync(int submissionId, OperationFile file);
 
