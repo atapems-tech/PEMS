@@ -13,12 +13,13 @@
   },
   "payload": {
     "kind": "provider",
-    "provider": "operation-options",
+    "provider": "entity-options",
     "parameters": {
-      "model": "DccIncoming",
-      "action": "Projects",
-      "value": "value",
-      "label": "label"
-    }
+      "entity": "Project",
+      "value": "ProjectId",
+      "label": "ProjectName",
+      "active": "IsActive"
+    },
+    "permission": "Correspondence.Create"
   }
 }
