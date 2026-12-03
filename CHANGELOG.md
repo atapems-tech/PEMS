@@ -3,6 +3,12 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-03 - SCRUM-1037: the definition kind harness knows the module kind (hamid)
+
+### Fixed
+
+- `DefinitionKindHarnessTests` maps `ModuleDefinitionKind` to `module`; its sample is the shipped `module/core` definitions.
+
 ## 2026-12-03 - SCRUM-1036: the org chart test follows the d3 rebuild (hamid)
 
 ### Fixed

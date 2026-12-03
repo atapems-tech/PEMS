@@ -49,6 +49,7 @@ public sealed class DefinitionKindHarnessTests
         nameof(PermissionSetKind) => "permission-set",
         nameof(WorkflowDefinitionKind) => "workflow",
         nameof(HelpArticleKind) => "help-article",
+        nameof(ModuleDefinitionKind) => "module",   // SCRUM-1030; shipped in module/core (SCRUM-1037)
         _ => throw new InvalidOperationException($"The harness does not know the key of {kind.Name}: add it to KeyOf and give the kind a sample."),
     };
 
