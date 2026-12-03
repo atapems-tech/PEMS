@@ -29,9 +29,6 @@ public interface IStoreRequisitionOperations
     [PEMS.Application.Common.PemsOperation("StoreRequisition", "History", "StoreRequisition.View")]
     Task<List<StoreRequisitionHistoryRow>> HistoryAsync(int id);
 
-    [PEMS.Application.Common.PemsOperation("StoreRequisition", "Warehouses", "StoreRequisition.View")]
-    Task<List<ReportChoiceRow>> WarehousesAsync();
-
     [PEMS.Application.Common.PemsOperation("StoreRequisition", "StockMaterials", "StoreRequisition.View")]
     Task<List<ReportChoiceRow>> StockMaterialsAsync();
 

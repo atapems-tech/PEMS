@@ -47,10 +47,6 @@ public sealed class StoreRequisitionOperations(PEMSDbContext context, IStoreRequ
         => (await context.StoreRequisitionStatusHistories.AsNoTracking().Include(x => x.ChangedBy).Where(x => x.StoreRequisitionId == id).OrderByDescending(x => x.ChangedDate).ToListAsync())
             .Select(h => new StoreRequisitionHistoryRow(h.StoreRequisitionStatusHistoryId, h.ChangedDate, h.FromStatus, h.ToStatus, h.ChangedBy is null ? "" : $"{h.ChangedBy.FirstName} {h.ChangedBy.LastName}".Trim(), h.Reason ?? "")).ToList();
 
-    public async Task<List<ReportChoiceRow>> WarehousesAsync()
-        => (await context.Warehouses.AsNoTracking().Where(x => x.IsActive).OrderBy(x => x.Code).Select(x => new { x.WarehouseId, x.Code }).ToListAsync())
-            .Select(x => new ReportChoiceRow(x.WarehouseId.ToString(CultureInfo.InvariantCulture), x.Code)).ToList();
-
     public async Task<List<ReportChoiceRow>> StockMaterialsAsync()
         => (await context.MaterialItems.AsNoTracking().Where(x => x.IsActive && x.IsStockItem).OrderBy(x => x.MaterialCode).Select(x => new { x.MaterialItemId, x.MaterialCode, x.Description }).Take(5000).ToListAsync())
             .Select(x => new ReportChoiceRow(x.MaterialItemId.ToString(CultureInfo.InvariantCulture), $"{x.MaterialCode} - {x.Description}")).ToList();
