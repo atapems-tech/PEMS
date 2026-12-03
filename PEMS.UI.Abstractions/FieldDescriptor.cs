@@ -104,6 +104,11 @@ public sealed record FieldDescriptor
     public string? UploadUrl { get; init; }
     /// <summary>SCRUM-845: a <see cref="FieldKind.MultiSelect"/> whose order counts (an approval chain): shown as the searchable list instead of checkboxes; the chosen values are posted in the order they were chosen.</summary>
     public bool Ordered { get; init; }
+    /// <summary>
+    /// SCRUM-939 (F-01, Typed Baseline): a Select shown as the searchable dropdown whatever its number of choices. Without it a select becomes searchable only from
+    /// 8 choices, as at the baseline (a short list stays the plain browser select).
+    /// </summary>
+    public bool Searchable { get; init; }
     /// <summary>SCRUM-830: a File field that takes several files (the action reads them as a list).</summary>
     public bool Multiple { get; init; }
     /// <summary>SCRUM-830: a File field offers only these extensions in the file dialog (<c>.pdf,.xlsx</c>); the upload profile of the action still decides what is accepted.</summary>

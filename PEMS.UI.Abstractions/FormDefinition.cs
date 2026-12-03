@@ -45,6 +45,12 @@ public sealed record FormDefinition
     public string? Type { get; init; }
     /// <summary>SCRUM-934, Typed Baseline: the scale of this form (<c>sm</c>, <c>md</c>, <c>lg</c>), carried as <c>data-pems-size</c>. Null keeps the baseline form.</summary>
     public string? Size { get; init; }
+    /// <summary>
+    /// SCRUM-939, G-12 (owner decision 2026-12-03): where a link to this form (<c>/f/{key}</c>) opens. <c>page</c> or null (the default, as at the baseline): the form
+    /// opens as its own page; <c>dialog</c>: a link to it opens the shared form dialog over the page that links to it. A single link can still ask for the dialog
+    /// with its own modal flag.
+    /// </summary>
+    public string? OpenIn { get; init; }
 }
 
 /// <summary>A background save of a form: every <see cref="Seconds"/> while a value changed, the form is posted with the submit action <see cref="Submit"/> (files are not sent); <see cref="Flag"/> names a hidden field that is "true" in that post only.</summary>

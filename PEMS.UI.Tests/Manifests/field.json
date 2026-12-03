@@ -402,6 +402,9 @@
           "ordered": {
             "type": "boolean"
           },
+          "searchable": {
+            "type": "boolean"
+          },
           "multiple": {
             "type": "boolean"
           },

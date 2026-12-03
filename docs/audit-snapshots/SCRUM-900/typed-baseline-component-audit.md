@@ -34,7 +34,7 @@ Owner decision 2026-12-02. The approach is called **Typed Baseline** (guideline 
 | G-09 | Page filters are docked as a toolbar icon and the KPI strip into the footer. | #616 | Restore + Type | Default: the baseline places them (filters above, KPIs above). `type: "minimal"` docks them. |
 | G-10 | Pagination footer (pager, page size). | #616, #620 | Keep | Parity with the baseline MVC lists (`_Pagination`). The pager Bugs 868, 869 and 871 are kept. |
 | G-11 | Filter chips, semantic status badges. | #616 | Keep | Improvement; recheck the badge colours against the baseline badges per screen. |
-| G-12 | A split primary action plus a popover menu; grouped More actions. | #616, #622 | Owner | It changes how row actions look on every list. The baseline lists showed icon/text actions. |
+| G-12 | A split primary action plus a popover menu; grouped More actions. | #616, #622 | Owner: answered 2026-12-03 | Where a form opens is the form setting `openIn`: `page` (the default, as at the baseline) or `dialog`. A link to any other form navigates. The split action stays as an addition (L-02 rule). Done in SCRUM-939. |
 | G-13 | A clickable summary dock and clickable counts on every grid. | #622 | Type | `type: "facets"` on the KPI strip; default: the baseline static counts. |
 | G-14 | Opaque sticky header, horizontal-overflow fix, max-content tracks. | #612, #616 | Keep | Bug fixes (860). |
 | G-15 | Row opens details, icon row actions, emphasis rows, icon columns, subtitle, keyboard keys, cursor row. | #604, #663, #666, #668 | Keep | These are opt-in inputs that restore baseline functions. |
@@ -70,7 +70,7 @@ Owner decision 2026-12-02. The approach is called **Typed Baseline** (guideline 
 | ID | Change since baseline | PR | Verdict | Target |
 |---|---|---|---|---|
 | L-01 | Sidebar links re-pointed from controllers to `/p/*` definition pages. | batches | Keep | Functional; the active-link fix is 884. |
-| L-02 | Industrial login redesign (`_AuthLayout`, `auth.css`). | #480 | Owner | A product redesign after the baseline. Keep it only with the owner's yes. |
+| L-02 | Industrial login redesign (`_AuthLayout`, `auth.css`). | #480 | Owner: Keep (2026-12-03) | The owner said yes. Rule for every row: an improvement or an addition made since the baseline stays, translated into the current pattern; an anti-pattern is never kept. |
 | L-03 | Per-view scripts deleted (letter compose, permission matrix, user permissions, ...). | batches | Screen audit | Their functions are audited per screen Task (845, 893), not here. |
 
 ## Follow-up issues

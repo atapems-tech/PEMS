@@ -43,12 +43,10 @@ R1 in detail:
 * SCRUM-927 (calendar Week and Day spans), SCRUM-929 (Reset columns) and SCRUM-932 (matrix toggles).
 * Bugs SCRUM-894 (summary actions lose the document) and SCRUM-931 (shared audit environment).
 
-## Owner decisions still open
+## Owner decisions (answered 2026-12-03)
 
-* **G-12.** The split primary action with a popover menu on every list.
-* **L-02.** The industrial login redesign.
-
-Until the owner answers, both stay as they are. They are listed in the parity manifests as `Owner`.
+* **G-12.** Where a form opens is a setting of every form: `"openIn": "page"` (a new page, the default, as at the baseline) or `"openIn": "dialog"` (the shared form dialog). The owner's words: "should be a settings in every form settings, both new window, and pop up can be selevtable, but default be new window as baseline." Done in SCRUM-939: `FormDefinition.OpenIn`, the layout lists the dialog forms, and the grid script opens the dialog only for them or for a link with its own modal flag. The split primary action itself stays, as an addition (L-02 rule).
+* **L-02.** The industrial login page stays. The owner's words: "yes, and all new changes that are improved, or add something, stay but tranlate to new pattern. np anti pattern." So an improvement or an addition made since the baseline is kept, but it is translated into the current pattern (engines, registered components, types and inputs). An anti-pattern is never kept.
 
 ## Status of the earlier rebaselining Tasks
 

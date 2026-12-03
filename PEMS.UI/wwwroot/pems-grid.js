@@ -1006,6 +1006,16 @@
         document.body.appendChild(modal);
         if (closeBtn && closeBtn.focus) closeBtn.focus();
     }
+    function dialogForms() {
+        var list = (document.body.getAttribute('data-pems-dialog-forms') || '').split(' ');
+        var set = {};
+        list.forEach(function (k) { if (k) set[k] = true; });
+        return set;
+    }
+    function opensInDialog(href) {
+        var m = /^\/f\/([^\/?#]+)/.exec(href || '');
+        try { return !!(m && dialogForms()[decodeURIComponent(m[1])]); } catch (e) { return false; }
+    }
     function wireGlobalFormModals() {
         if (document.body.dataset.pemsFormModalWired) return;
         document.body.dataset.pemsFormModalWired = '1';
@@ -1022,7 +1032,10 @@
                     return;
                 }
             }
+            // SCRUM-939, G-12 (owner decision 2026-12-03): a link to a form opens the form's own page, as at the baseline, unless the form says
+            // "openIn": "dialog" (its key is in <body data-pems-dialog-forms>) or the link itself asks for the dialog (data-pems-modal="1")
             var a = ev.target.closest('a[href^="/f/"], a[data-pems-modal="1"]');
+            if (a && a.getAttribute('data-pems-modal') !== '1' && !opensInDialog(a.getAttribute('href'))) a = null;
             if (a && !ev.metaKey && !ev.ctrlKey && !ev.shiftKey && a.target !== '_blank' && !a.hasAttribute('data-pems-modal-wired')) {
                 ev.preventDefault();
                 var href = a.getAttribute('href');
