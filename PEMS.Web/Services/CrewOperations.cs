@@ -26,7 +26,6 @@ public sealed class CrewOperations(PEMSDbContext context, ICrewService crews, IW
     }
 
     public async Task<List<ReportChoiceRow>> EmployeeChoicesAsync() => (await context.Employees.AsNoTracking().Where(x => x.IsActive).Select(x => new { x.EmployeeId, x.FirstName, x.LastName }).ToListAsync()).Select(x => new ReportChoiceRow(S(x.EmployeeId), x.FirstName + " " + x.LastName)).ToList();
-    public async Task<List<ReportChoiceRow>> RoleChoicesAsync() => (await context.MaintenanceRoles.AsNoTracking().Where(x => x.IsActive).Select(x => new { x.MaintenanceRoleId, x.Name }).ToListAsync()).Select(x => new ReportChoiceRow(S(x.MaintenanceRoleId), x.Name)).ToList();
     public async Task<List<ReportChoiceRow>> WorkOrderChoicesAsync() => (await context.WorkOrders.AsNoTracking().Where(x => x.IsActive && x.Status != "Closed").OrderByDescending(x => x.CreatedDate).Select(x => new { x.WorkOrderId, x.WorkOrderNumber }).ToListAsync()).Select(x => new ReportChoiceRow(S(x.WorkOrderId), x.WorkOrderNumber)).ToList();
 
     // the work order section guard (phase and permission) for a crew tied to a work order; the denial text is the answer

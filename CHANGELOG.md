@@ -3,6 +3,17 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-04 - SCRUM-1107: Robust DEC B7, the crew role choices on the generic entity-options provider (hamid)
+
+### Changed
+
+- SCRUM-1107: `crew-roles` (the role choice of the add-member form) reads the active maintenance roles through `entity-options` over `MaintenanceRole` instead of the `CrewAdmin.RoleChoices` operation. Same rows; the choices are now ordered by name. `MaintenanceRole` is registered read only with `Crew.View`, the permission the operation checked.
+- Plan rows 1152 and 1153: two engine gaps found by B7 (a step that inserts one child row per matching row of other entities; a grid column that joins child rows into one text).
+
+### Removed
+
+- SCRUM-1107: the `CrewAdmin.RoleChoices` operation.
+
 ## 2026-12-04 - SCRUM-1099: G3 baseline lowered (hamid)
 
 ### Changed

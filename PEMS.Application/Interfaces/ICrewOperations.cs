@@ -4,7 +4,7 @@ public sealed record CrewRow(int CrewId, string Code, string Name, string WorkOr
 public sealed record CrewMemberRow(int CrewMemberId, string Crew, string Employee, string Role);
 
 /// <summary>
-/// The crews (SCRUM-677) as operations: the crew list with its active members, the member lines, the employee, role and work order choices, and the three commands of CrewController (a new crew, add or reactivate a member,
+/// The crews (SCRUM-677) as operations: the crew list with its active members, the member lines, the employee and work order choices (the role choices are the entity-options source crew-roles), and the three commands of CrewController (a new crew, add or reactivate a member,
 /// remove a member). A crew tied to a work order goes through the work order section guard (phase, permission) and records its change like before; the guard answer is the error text. Permissions: Crew.View, Crew.Create, Crew.Edit.
 /// </summary>
 public interface ICrewOperations
@@ -17,9 +17,6 @@ public interface ICrewOperations
 
     [PEMS.Application.Common.PemsOperation("CrewAdmin", "EmployeeChoices", "Crew.View")]
     Task<List<ReportChoiceRow>> EmployeeChoicesAsync();
-
-    [PEMS.Application.Common.PemsOperation("CrewAdmin", "RoleChoices", "Crew.View")]
-    Task<List<ReportChoiceRow>> RoleChoicesAsync();
 
     [PEMS.Application.Common.PemsOperation("CrewAdmin", "WorkOrderChoices", "Crew.View")]
     Task<List<ReportChoiceRow>> WorkOrderChoicesAsync();
