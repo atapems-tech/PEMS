@@ -95,10 +95,11 @@
         "name": "quotaPeriod",
         "type": "text",
         "title": {
-          "fa": "دوره‌ی سهمیه",
-          "en": "Quota period"
+          "fa": "سال سهمیه",
+          "en": "Quota year"
         },
-        "maxLength": 20
+        "maxLength": 20,
+        "compute": "text(jalaliYear(values.flightDate))"
       },
       {
         "name": "notes",
@@ -115,6 +116,26 @@
       "create": "Services.Travel",
       "edit": "Services.Travel",
       "delete": "Services.Manage"
-    }
+    },
+    "rules": [
+      {
+        "when": "settings.flightQuotaPerYear != null && counts.used >= settings.flightQuotaPerYear",
+        "field": "flightDate",
+        "settings": "services-settings",
+        "counts": {
+          "used": {
+            "recordType": "services-flight-request",
+            "match": {
+              "person": "person",
+              "quotaPeriod": "quotaPeriod"
+            }
+          }
+        },
+        "message": {
+          "fa": "سهمیه‌ی پرواز سالانه‌ی این شخص تمام شده است.",
+          "en": "This person has used the flight quota of the year."
+        }
+      }
+    ]
   }
 }

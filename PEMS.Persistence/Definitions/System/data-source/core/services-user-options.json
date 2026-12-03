@@ -1,0 +1,21 @@
+{
+  "kind": "data-source",
+  "key": "services-user-options",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "کاربران (گزینه‌ها)",
+    "en": "Users (choices)"
+  },
+  "description": {
+    "fa": "کاربران (گزینه‌ها)",
+    "en": "Users (choices)"
+  },
+  "payload": {
+    "kind": "provider",
+    "provider": "user-options",
+    "parameters": {
+      "activeOnly": true
+    }
+  }
+}

@@ -13,27 +13,55 @@
   },
   "payload": {
     "kind": "handler",
-    "handler": "record.create",
+    "handler": "action.steps",
     "parameters": {
-      "recordType": "services-pantry-checklist",
-      "map": {
-        "period": "period",
-        "staffName": "staffName",
-        "pantry": "pantry",
-        "note": "note"
-      },
-      "required": [
-        "period",
-        "staffName",
-        "pantry"
-      ],
-      "defaults": {
-        "officer": "$user"
-      }
+      "steps": [
+        {
+          "handler": "record.create",
+          "as": "head",
+          "parameters": {
+            "recordType": "services-pantry-checklist",
+            "map": {
+              "period": "period",
+              "staffName": "staffName",
+              "pantry": "pantry",
+              "note": "note"
+            },
+            "required": [
+              "period",
+              "staffName",
+              "pantry"
+            ],
+            "defaults": {
+              "officer": "$user"
+            }
+          }
+        },
+        {
+          "handler": "record.createFrom",
+          "as": "items",
+          "parameters": {
+            "recordType": "services-pantry-checklist-line",
+            "source": {
+              "recordType": "services-pantry-item",
+              "order": "displayOrder"
+            },
+            "map": {
+              "id": "itemId",
+              "frequencyId": "frequencyId",
+              "displayOrder": "itemOrder"
+            },
+            "parent": "checklistId"
+          },
+          "values": {
+            "parentId": "step:head.id"
+          }
+        }
+      ]
     },
     "success": {
-      "fa": "ثبت شد.",
-      "en": "Saved."
+      "fa": "ثبت شد. ردیف‌ها از فهرست اقلام اضافه شد؛ از «ردیف‌ها و جمع» تکمیل کنید.",
+      "en": "Saved. The rows were added from the item list; fill them in from Rows and totals."
     },
     "redirect": "/p/services-pantry-checklist"
   }

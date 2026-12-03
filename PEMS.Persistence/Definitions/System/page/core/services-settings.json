@@ -1,0 +1,79 @@
+{
+  "kind": "page",
+  "key": "services-settings",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "تنظیمات خدمات",
+    "en": "Services settings"
+  },
+  "description": {
+    "fa": "تنظیمات خدمات",
+    "en": "Services settings"
+  },
+  "payload": {
+    "layout": "list-page",
+    "route": "services-settings",
+    "template": "entity-list",
+    "args": {
+      "id": "services-settings",
+      "url": "/d/services-settings-grid",
+      "idField": "id",
+      "viewsKey": "services-settings",
+      "columns": [
+        {
+          "key": "title",
+          "header": {
+            "fa": "عنوان",
+            "en": "Title"
+          },
+          "width": 200
+        },
+        {
+          "key": "flightQuotaPerYear",
+          "header": {
+            "fa": "سهمیه‌ی پرواز در سال",
+            "en": "Flight quota per year"
+          },
+          "width": 160,
+          "type": "number"
+        },
+        {
+          "key": "note",
+          "header": {
+            "fa": "توضیح",
+            "en": "Note"
+          },
+          "width": 260
+        },
+        {
+          "key": "_actions",
+          "header": {
+            "fa": "عملیات",
+            "en": "Actions"
+          },
+          "type": "actions",
+          "width": 220,
+          "sortable": false,
+          "filterable": false,
+          "actions": [
+            {
+              "key": "edit",
+              "label": {
+                "fa": "ویرایش",
+                "en": "Edit"
+              },
+              "url": "/f/services-settings-edit/{id}",
+              "method": "get"
+            }
+          ]
+        }
+      ],
+      "newUrl": "/f/services-settings-create",
+      "newLabel": {
+        "fa": "ردیف تنظیمات جدید",
+        "en": "New settings row"
+      }
+    }
+  }
+}

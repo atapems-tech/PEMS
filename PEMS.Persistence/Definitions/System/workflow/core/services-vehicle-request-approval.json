@@ -17,10 +17,24 @@
     "name": "Vehicle request approval",
     "stages": [
       {
+        "key": "manager-approval",
+        "name": "Direct manager approval",
+        "nameFa": "تأیید مدیر مستقیم",
+        "order": 1,
+        "stageType": "Sequential",
+        "approvalStrategy": "AnyApproval",
+        "isMandatory": true,
+        "businessStatus": "manager-approval",
+        "responsible": {
+          "kind": "requester-manager",
+          "level": 1
+        }
+      },
+      {
         "key": "head-approval",
         "name": "Services head approval",
         "nameFa": "تأیید رئیس خدمات",
-        "order": 1,
+        "order": 2,
         "stageType": "Sequential",
         "responsibleRole": "Services.Manager",
         "approvalStrategy": "AnyApproval",
@@ -31,7 +45,7 @@
         "key": "allocation",
         "name": "Vehicle allocation",
         "nameFa": "تخصیص خودرو",
-        "order": 2,
+        "order": 3,
         "stageType": "Sequential",
         "responsibleRole": "Services.VehicleOfficer",
         "approvalStrategy": "AnyApproval",
@@ -42,7 +56,7 @@
         "key": "in-use",
         "name": "In use",
         "nameFa": "در اختیار",
-        "order": 3,
+        "order": 4,
         "stageType": "Sequential",
         "responsibleRole": "Services.VehicleOfficer",
         "approvalStrategy": "AnyApproval",
@@ -53,11 +67,27 @@
     "transitions": [
       {
         "from": null,
-        "to": "head-approval",
+        "to": "manager-approval",
         "action": "Start",
         "priority": 0,
         "label": "Submit",
         "labelFa": "ارسال"
+      },
+      {
+        "from": "manager-approval",
+        "to": "head-approval",
+        "action": "Approve",
+        "priority": 0,
+        "label": "Approve",
+        "labelFa": "تأیید"
+      },
+      {
+        "from": "manager-approval",
+        "to": null,
+        "action": "Reject",
+        "priority": 0,
+        "label": "Reject",
+        "labelFa": "رد"
       },
       {
         "from": "head-approval",

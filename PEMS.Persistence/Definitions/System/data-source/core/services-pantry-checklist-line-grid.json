@@ -21,10 +21,11 @@
         "itemId",
         "frequencyId",
         "rating",
-        "remarks"
+        "remarks",
+        "itemOrder"
       ],
       "sort": [
-        "itemId"
+        "itemOrder"
       ],
       "lookups": [
         {

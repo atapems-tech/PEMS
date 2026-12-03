@@ -51,6 +51,15 @@
           "fa": "ترتیب",
           "en": "Order"
         }
+      },
+      {
+        "name": "frequencyId",
+        "type": "lookup",
+        "target": "services-frequency",
+        "title": {
+          "fa": "تناوب معمول",
+          "en": "Usual frequency"
+        }
       }
     ],
     "permissions": {

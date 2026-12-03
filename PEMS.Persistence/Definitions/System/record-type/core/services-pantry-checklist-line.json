@@ -41,8 +41,7 @@
           "en": "Frequency"
         },
         "type": "lookup",
-        "target": "services-frequency",
-        "required": true
+        "target": "services-frequency"
       },
       {
         "name": "rating",
@@ -52,8 +51,7 @@
         },
         "type": "number",
         "min": 1,
-        "max": 4,
-        "required": true
+        "max": 4
       },
       {
         "name": "remarks",
@@ -63,6 +61,14 @@
         },
         "type": "text",
         "maxLength": 400
+      },
+      {
+        "name": "itemOrder",
+        "type": "number",
+        "title": {
+          "fa": "ترتیب در فهرست",
+          "en": "Order in the list"
+        }
       }
     ],
     "permissions": {

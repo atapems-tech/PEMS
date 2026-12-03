@@ -38,6 +38,26 @@
           }
         },
         {
+          "handler": "record.createFrom",
+          "as": "items",
+          "parameters": {
+            "recordType": "services-staff-evaluation-line",
+            "source": {
+              "recordType": "services-staff-criterion",
+              "order": "displayOrder"
+            },
+            "map": {
+              "id": "criterionId",
+              "maxScore": "maxScore",
+              "displayOrder": "itemOrder"
+            },
+            "parent": "evaluationId"
+          },
+          "values": {
+            "parentId": "step:row.id"
+          }
+        },
+        {
           "handler": "workflow.start",
           "values": {
             "recordId": "step:row.id"
@@ -50,8 +70,8 @@
       ]
     },
     "success": {
-      "fa": "ثبت شد. برای هر معیار یک ردیف امتیاز اضافه کنید.",
-      "en": "Saved. Add a score row per criterion."
+      "fa": "ثبت شد. برای هر معیار یک ردیف امتیاز اضافه شد؛ از «ردیف‌ها و جمع» امتیاز دهید.",
+      "en": "Saved. A score row per criterion was added; score them from Rows and totals."
     },
     "redirect": "/p/services-staff-evaluation"
   }

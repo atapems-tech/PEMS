@@ -26,13 +26,15 @@
               "deliveryDate": "deliveryDate",
               "location": "location",
               "receiverName": "receiverName",
-              "note": "note"
+              "note": "note",
+              "receiver": "receiver"
             },
             "required": [
               "period",
               "deliveryDate",
               "location",
-              "receiverName"
+              "receiverName",
+              "receiver"
             ],
             "defaults": {
               "officer": "$user"

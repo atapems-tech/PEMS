@@ -13,25 +13,52 @@
   },
   "payload": {
     "kind": "handler",
-    "handler": "record.create",
+    "handler": "action.steps",
     "parameters": {
-      "recordType": "services-kitchen-inspection",
-      "map": {
-        "inspectionDate": "inspectionDate",
-        "mealId": "mealId",
-        "note": "note"
-      },
-      "required": [
-        "inspectionDate",
-        "mealId"
-      ],
-      "defaults": {
-        "inspector": "$user"
-      }
+      "steps": [
+        {
+          "handler": "record.create",
+          "as": "head",
+          "parameters": {
+            "recordType": "services-kitchen-inspection",
+            "map": {
+              "inspectionDate": "inspectionDate",
+              "mealId": "mealId",
+              "note": "note"
+            },
+            "required": [
+              "inspectionDate",
+              "mealId"
+            ],
+            "defaults": {
+              "inspector": "$user"
+            }
+          }
+        },
+        {
+          "handler": "record.createFrom",
+          "as": "items",
+          "parameters": {
+            "recordType": "services-kitchen-inspection-line",
+            "source": {
+              "recordType": "services-kitchen-item",
+              "order": "displayOrder"
+            },
+            "map": {
+              "id": "itemId",
+              "displayOrder": "itemOrder"
+            },
+            "parent": "inspectionId"
+          },
+          "values": {
+            "parentId": "step:head.id"
+          }
+        }
+      ]
     },
     "success": {
-      "fa": "ثبت شد.",
-      "en": "Saved."
+      "fa": "ثبت شد. ردیف‌ها از فهرست اقلام اضافه شد؛ از «ردیف‌ها و جمع» تکمیل کنید.",
+      "en": "Saved. The rows were added from the item list; fill them in from Rows and totals."
     },
     "redirect": "/p/services-kitchen-inspection"
   }

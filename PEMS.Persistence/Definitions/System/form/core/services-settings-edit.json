@@ -1,0 +1,69 @@
+{
+  "kind": "form",
+  "key": "services-settings-edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ویرایش: تنظیمات خدمات",
+    "en": "Edit: Services settings"
+  },
+  "description": {
+    "fa": "ویرایش: تنظیمات خدمات",
+    "en": "Edit: Services settings"
+  },
+  "payload": {
+    "id": "services-settings-edit",
+    "openIn": "dialog",
+    "title": {
+      "fa": "ویرایش: تنظیمات خدمات",
+      "en": "Edit: Services settings"
+    },
+    "submitLabel": {
+      "fa": "ذخیره",
+      "en": "Save"
+    },
+    "actionKey": "services-settings-edit",
+    "columns": 2,
+    "warnOnLeave": true,
+    "fields": [
+      {
+        "name": "title",
+        "label": {
+          "fa": "عنوان",
+          "en": "Title"
+        },
+        "kind": "text",
+        "maxLength": 100,
+        "required": true
+      },
+      {
+        "name": "titleFa",
+        "label": {
+          "fa": "عنوان فارسی",
+          "en": "Persian title"
+        },
+        "kind": "text",
+        "maxLength": 100
+      },
+      {
+        "name": "flightQuotaPerYear",
+        "label": {
+          "fa": "سهمیه‌ی پرواز هر نفر در سال",
+          "en": "Flights per person per year (quota)"
+        },
+        "kind": "number",
+        "min": 0
+      },
+      {
+        "name": "note",
+        "label": {
+          "fa": "توضیح",
+          "en": "Note"
+        },
+        "kind": "text",
+        "maxLength": 400,
+        "span": 2
+      }
+    ]
+  }
+}

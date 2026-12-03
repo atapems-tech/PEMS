@@ -33,10 +33,13 @@
         "nameFa": "تأیید تحویل‌گیرنده",
         "order": 2,
         "stageType": "Sequential",
-        "responsibleRole": "Services.AccommodationOfficer",
         "approvalStrategy": "AnyApproval",
         "isMandatory": true,
-        "businessStatus": "receipt"
+        "businessStatus": "receipt",
+        "responsible": {
+          "kind": "record-field",
+          "field": "receiver"
+        }
       }
     ],
     "transitions": [

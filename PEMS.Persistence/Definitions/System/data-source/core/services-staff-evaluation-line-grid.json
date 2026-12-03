@@ -20,10 +20,12 @@
         "evaluationId",
         "criterionId",
         "score",
-        "note"
+        "maxScore",
+        "note",
+        "itemOrder"
       ],
       "sort": [
-        "criterionId"
+        "itemOrder"
       ],
       "lookups": [
         {

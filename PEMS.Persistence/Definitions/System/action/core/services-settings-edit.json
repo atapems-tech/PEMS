@@ -1,0 +1,35 @@
+{
+  "kind": "action",
+  "key": "services-settings-edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ویرایش: تنظیمات خدمات",
+    "en": "Edit: Services settings"
+  },
+  "description": {
+    "fa": "ویرایش: تنظیمات خدمات",
+    "en": "Edit: Services settings"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.update",
+    "parameters": {
+      "recordType": "services-settings",
+      "map": {
+        "title": "title",
+        "titleFa": "titleFa",
+        "flightQuotaPerYear": "flightQuotaPerYear",
+        "note": "note"
+      },
+      "required": [
+        "title"
+      ]
+    },
+    "success": {
+      "fa": "ذخیره شد.",
+      "en": "Saved."
+    },
+    "redirect": "/p/services-settings"
+  }
+}

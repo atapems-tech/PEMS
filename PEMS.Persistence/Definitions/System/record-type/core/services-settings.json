@@ -1,0 +1,62 @@
+{
+  "kind": "record-type",
+  "key": "services-settings",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "تنظیمات خدمات",
+    "en": "Services settings"
+  },
+  "description": {
+    "fa": "تنظیمات خدمات",
+    "en": "Services settings"
+  },
+  "payload": {
+    "titleField": "title",
+    "fields": [
+      {
+        "name": "title",
+        "title": {
+          "fa": "عنوان",
+          "en": "Title"
+        },
+        "type": "text",
+        "maxLength": 100,
+        "required": true
+      },
+      {
+        "name": "titleFa",
+        "title": {
+          "fa": "عنوان فارسی",
+          "en": "Persian title"
+        },
+        "type": "text",
+        "maxLength": 100
+      },
+      {
+        "name": "flightQuotaPerYear",
+        "title": {
+          "fa": "سهمیه‌ی پرواز هر نفر در سال",
+          "en": "Flights per person per year (quota)"
+        },
+        "type": "number",
+        "min": 0
+      },
+      {
+        "name": "note",
+        "title": {
+          "fa": "توضیح",
+          "en": "Note"
+        },
+        "type": "text",
+        "maxLength": 400
+      }
+    ],
+    "permissions": {
+      "read": "Services.View",
+      "create": "Services.Manage",
+      "edit": "Services.Manage",
+      "delete": "Services.Manage"
+    }
+  }
+}

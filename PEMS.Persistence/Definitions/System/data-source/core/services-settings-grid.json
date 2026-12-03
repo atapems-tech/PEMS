@@ -1,0 +1,33 @@
+{
+  "kind": "data-source",
+  "key": "services-settings-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "فهرست تنظیمات خدمات",
+    "en": "Services settings list"
+  },
+  "description": {
+    "fa": "فهرست تنظیمات خدمات",
+    "en": "Services settings list"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "services-settings",
+      "fields": [
+        "title",
+        "titleFa",
+        "flightQuotaPerYear",
+        "note"
+      ],
+      "search": [
+        "title"
+      ],
+      "sort": [
+        "title"
+      ]
+    }
+  }
+}

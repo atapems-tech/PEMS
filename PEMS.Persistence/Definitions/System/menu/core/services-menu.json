@@ -334,6 +334,19 @@
         "page": "services-report",
         "icon": "bi-clipboard-data",
         "rule": "Perm:Services.View"
+      },
+      {
+        "key": "services-settings",
+        "parent": "services",
+        "kind": "link",
+        "order": 90,
+        "title": {
+          "fa": "تنظیمات خدمات",
+          "en": "Services settings"
+        },
+        "page": "services-settings",
+        "icon": "bi-sliders",
+        "rule": "Perm:Services.Manage"
       }
     ]
   }

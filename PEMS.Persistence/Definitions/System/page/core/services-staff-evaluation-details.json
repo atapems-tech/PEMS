@@ -105,6 +105,15 @@
                 "type": "number"
               },
               {
+                "key": "maxScore",
+                "header": {
+                  "fa": "وزن",
+                  "en": "Weight"
+                },
+                "width": 80,
+                "type": "number"
+              },
+              {
                 "key": "note",
                 "header": {
                   "fa": "توضیح",
