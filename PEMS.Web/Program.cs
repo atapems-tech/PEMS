@@ -1141,6 +1141,8 @@ using (var scope = app.Services.CreateScope())
     await PEMS.Web.Definitions.RecordReferenceDataApplier.ApplyAsync(scope.ServiceProvider);
     // SCRUM-999 (ADR-0017): the workflow definitions of the modules, through the same shipper as the embedded workflow documents (new: published; changed: upstream draft for review)
     await PEMS.Persistence.Workflow.WorkflowDefinitionApplier.ApplyAsync(scope.ServiceProvider);
+    // SCRUM-985 (ADR-0017): help articles and reference procedures of the modules into the Help Center (product rows updated while unedited, customer edits kept, dropped ones unpublished)
+    await PEMS.Web.Definitions.HelpArticleApplier.ApplyAsync(scope.ServiceProvider);
 
     // طبق «PEMS Phase 6B Closure Validation» بند ۳: مکانیزم Development-only برای بازنشانی
     // رمز کاربر admin به مقدار پیش‌فرض مستندشده - فقط وقتی IsDevelopment() و

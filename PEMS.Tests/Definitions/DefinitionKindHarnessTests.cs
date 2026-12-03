@@ -20,6 +20,7 @@ public sealed class DefinitionKindHarnessTests
         ["record-type"] = typeof(RecordTypeTests),
         ["permission-set"] = typeof(PermissionSetTests),
         ["workflow"] = typeof(WorkflowDefinitionKindTests),
+        ["help-article"] = typeof(HelpArticleKindTests),
     };
 
     private static List<string> RegisteredKinds()
@@ -47,6 +48,7 @@ public sealed class DefinitionKindHarnessTests
         nameof(RecordTypeKind) => "record-type",
         nameof(PermissionSetKind) => "permission-set",
         nameof(WorkflowDefinitionKind) => "workflow",
+        nameof(HelpArticleKind) => "help-article",
         _ => throw new InvalidOperationException($"The harness does not know the key of {kind.Name}: add it to KeyOf and give the kind a sample."),
     };
 

@@ -1,0 +1,47 @@
+using System.Text.Json.Nodes;
+using PEMS.Application.Definitions;
+using PEMS.Web.Definitions;
+
+namespace PEMS.Tests.Definitions;
+
+/// <summary>SCRUM-985 (ADR-0017): the help-article kind (the sample of the harness): both languages required, a known type, stable codes, and the values the applier compares.</summary>
+public sealed class HelpArticleKindTests
+{
+    private const string Sample = """
+        { "code": "TL-PROC-01", "category": "tool-loans", "categoryTitle": { "fa": "امانت ابزار", "en": "Tool loans" }, "type": "Procedure", "order": 1, "roles": ["ToolLoans.StoreKeeper"],
+          "title": { "fa": "روش اجرایی امانت ابزار", "en": "Tool loan procedure" },
+          "summary": { "fa": "چگونه ابزار امانت گرفته و بازگردانده می‌شود.", "en": "How a tool is borrowed and returned." },
+          "body": { "fa": "<h2>هدف</h2><p>...</p>", "en": "<h2>Purpose</h2><p>...</p>" },
+          "keywords": { "fa": "امانت، ابزار", "en": "loan, tool" }, "related": ["TL-PROC-02"] }
+        """;
+
+    private static IReadOnlyList<DefinitionFieldError> Check(string payload) => new HelpArticleKind().Validate(payload, new DefinitionLimits());
+
+    [Fact]
+    public void The_sample_is_valid_and_points_to_its_related_articles()
+    {
+        Assert.Empty(Check(Sample));
+        Assert.Contains(new HelpArticleKind().References(Sample), r => r.ToKind == "help-article" && r.ToKey == "TL-PROC-02");
+    }
+
+    [Fact]
+    public void A_wrong_article_is_refused()
+    {
+        Assert.Contains(Check(Sample.Replace("\"en\": \"Tool loan procedure\"", "\"en\": \"\"")), e => e.Pointer == "/title");
+        Assert.Contains(Check(Sample.Replace(", \"en\": \"<h2>Purpose</h2><p>...</p>\"", "")), e => e.Pointer == "/body");
+        Assert.Contains(Check(Sample.Replace("\"Procedure\"", "\"Essay\"")), e => e.Pointer == "/type");
+        Assert.Contains(Check(Sample.Replace("\"TL-PROC-01\"", "\"TL PROC 01\"")), e => e.Pointer == "/code");
+        Assert.Contains(Check(Sample.Replace("\"order\": 1,", "\"order\": 1, \"logo\": \"x.png\",")), e => e.Pointer == "/logo");
+    }
+
+    [Fact]
+    public void The_applier_compares_every_text_per_language()
+    {
+        var values = HelpArticleKind.Values((JsonObject)JsonNode.Parse(Sample)!);
+        Assert.Equal("Tool loan procedure", values["title.en"]);
+        Assert.Equal("روش اجرایی امانت ابزار", values["title.fa"]);
+        Assert.Equal("ToolLoans.StoreKeeper", values["roles"]);
+        Assert.Equal("1", values["order"]);
+        Assert.Equal("tool-loans", values["category"]);
+    }
+}

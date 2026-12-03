@@ -36,6 +36,8 @@ public static class DefinitionKindExtensions
         services.AddSingleton<IDefinitionKind, PermissionSetKind>();
         // SCRUM-999 (ADR-0017): the process of a module (the shipped workflow document as a definition)
         services.AddSingleton<IDefinitionKind, WorkflowDefinitionKind>();
+        // SCRUM-985 (ADR-0017): help and reference procedures of a module (Help Center articles in fa and en)
+        services.AddSingleton<IDefinitionKind, HelpArticleKind>();
         services.AddScoped<RouteTable>();
         // posted values of a stored form are cleaned before use: rich-text HTML sanitized, undeclared names dropped (SCRUM-59)
         services.AddScoped<FormValueSanitizer>();
