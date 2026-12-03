@@ -3,6 +3,15 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-04 - SCRUM-1121: MDB project choices on the generic entity provider (hamid)
+
+### Changed
+
+- SCRUM-1121 (Robust DEC B11, unit mdb): the project choices of the MDB screens read the active `Project` rows through the generic providers.
+  - `mdb-project-options` (new MDB form) uses `entity-options`. Its operation checked no permission, and neither does `Project`.
+  - `mdb-projects` (the list filter) uses `entity` with the permission `MDB.View`. The `mdb` page filter reads `projectId`/`projectName`.
+  - The unused `DocumentPage.MdbProjects` is removed from `IDocumentPagesOperations` and `DocumentPagesOperations`.
+
 ## 2026-12-04 - SCRUM-1058: Robust DEC B9, inventory ledger warehouse filter on the generic entity grid (hamid)
 
 ### Changed

@@ -48,7 +48,8 @@
               {
                 "field": "projectId",
                 "source": "/d/mdb-projects",
-                "valueField": "value"
+                "valueField": "projectId",
+                "labelField": "projectName"
               },
               {
                 "field": "vendorId",
