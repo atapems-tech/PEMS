@@ -3,6 +3,12 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-03 - SCRUM-889: conversation Expand all and Collapse all
+
+### Added
+
+- A comments thread with `collapsible: true` folds every message to its head line (open at first) and has Expand all and Collapse all above it, as the baseline conversation view. The buttons are a new generic page action, `open-all`, that opens or closes the folded parts it names.
+
 ## 2026-12-03 - SCRUM-944: the report switch marks the current report
 
 ### Changed

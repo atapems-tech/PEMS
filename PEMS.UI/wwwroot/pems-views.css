@@ -93,6 +93,9 @@
 .pems-thread__item--reply { margin-block-start: .5rem; background: var(--pems-hover, rgba(127, 127, 127, .06)); }
 .pems-thread__replies { margin-block-start: .5rem; padding-inline-start: 1rem; border-inline-start: 2px solid var(--pems-surface-border); }
 .pems-thread__head { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+/* R2 of the Typed Baseline: a folded message opens and closes on its head line */
+.pems-thread summary.pems-thread__head { cursor: pointer; list-style: none; }
+.pems-thread summary.pems-thread__head::-webkit-details-marker { display: none; }
 .pems-thread__when { font-size: .85rem; color: var(--pems-text-muted); }
 .pems-thread__status { padding: .05rem .5rem; font-size: .8rem; border: 1px solid var(--pems-surface-border); border-radius: 999px; }
 .pems-thread__status--success { border-color: var(--bs-success, var(--pems-primary)); }
