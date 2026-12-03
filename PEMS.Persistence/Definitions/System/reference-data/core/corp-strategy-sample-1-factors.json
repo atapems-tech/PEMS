@@ -22,6 +22,7 @@
         "values": {
           "code": "S1",
           "swotType": "S",
+          "side": "INTERNAL",
           "perspective": "LEARNING",
           "title": "Motivated, trainable staff",
           "titleFa": "کارکنان باانگیزه و آموزش‌پذیر",
@@ -34,6 +35,7 @@
         "values": {
           "code": "S2",
           "swotType": "S",
+          "side": "INTERNAL",
           "perspective": "INTERNAL",
           "title": "Fairly new production equipment",
           "titleFa": "تجهیزات تولید نسبتاً جدید",
@@ -46,6 +48,7 @@
         "values": {
           "code": "W1",
           "swotType": "W",
+          "side": "INTERNAL",
           "perspective": "INTERNAL",
           "title": "No integrated production planning system",
           "titleFa": "نبود سامانه‌ی یکپارچه‌ی برنامه‌ریزی تولید",
@@ -58,6 +61,7 @@
         "values": {
           "code": "W2",
           "swotType": "W",
+          "side": "INTERNAL",
           "perspective": "STAKEHOLDER",
           "title": "Limited insight into new customers' needs",
           "titleFa": "شناخت ناکافی از نیاز مشتریان جدید",
@@ -70,6 +74,7 @@
         "values": {
           "code": "O1",
           "swotType": "O",
+          "side": "EXTERNAL",
           "perspective": "STAKEHOLDER",
           "title": "Growing demand in regional markets",
           "titleFa": "رشد تقاضا در بازارهای منطقه",
@@ -82,6 +87,7 @@
         "values": {
           "code": "O2",
           "swotType": "O",
+          "side": "EXTERNAL",
           "perspective": "LEARNING",
           "title": "Access to specialised training",
           "titleFa": "دسترسی به دوره‌های آموزشی تخصصی",
@@ -94,6 +100,7 @@
         "values": {
           "code": "T1",
           "swotType": "T",
+          "side": "EXTERNAL",
           "perspective": "FINANCIAL",
           "title": "Volatile raw material prices",
           "titleFa": "نوسان قیمت مواد اولیه",
@@ -106,6 +113,7 @@
         "values": {
           "code": "T2",
           "swotType": "T",
+          "side": "EXTERNAL",
           "perspective": "STAKEHOLDER",
           "title": "New competitors entering",
           "titleFa": "ورود رقبای جدید",

@@ -1,0 +1,45 @@
+{
+  "kind": "action",
+  "key": "corp-strategy-survey-response-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ثبت پاسخ نظرسنجی SWOT",
+    "en": "Add swot survey answer"
+  },
+  "description": {
+    "fa": "ذخیره‌ی پاسخ نظرسنجی SWOT جدید",
+    "en": "Saves a new swot survey answer"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "action.steps",
+    "parameters": {
+      "steps": [
+        {
+          "handler": "record.create",
+          "as": "rec",
+          "parameters": {
+            "recordType": "corp-strategy-survey-response",
+            "map": {
+              "factorId": "factorId",
+              "respondentGroup": "respondentGroup",
+              "respondent": "respondent",
+              "agree": "agree",
+              "rating": "rating"
+            },
+            "required": [
+              "factorId",
+              "respondentGroup"
+            ]
+          }
+        }
+      ]
+    },
+    "success": {
+      "fa": "پاسخ نظرسنجی SWOT ثبت شد.",
+      "en": "SWOT survey answer saved."
+    },
+    "redirect": "/p/corp-strategy-survey-response"
+  }
+}

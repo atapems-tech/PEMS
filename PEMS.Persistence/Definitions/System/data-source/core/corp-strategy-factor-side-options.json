@@ -1,0 +1,23 @@
+{
+  "kind": "data-source",
+  "key": "corp-strategy-factor-side-options",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "گزینه‌های سمت عامل",
+    "en": "Factor side options"
+  },
+  "description": {
+    "fa": "گزینه‌های فهرست مقادیر",
+    "en": "Choices of a value list"
+  },
+  "payload": {
+    "kind": "provider",
+    "provider": "record-options",
+    "parameters": {
+      "recordType": "corp-strategy-factor-side",
+      "label": "title",
+      "order": "displayOrder"
+    }
+  }
+}

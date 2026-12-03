@@ -1,0 +1,47 @@
+{
+  "kind": "data-source",
+  "key": "corp-strategy-survey-response-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ردیف‌های پاسخ نظرسنجی SWOT",
+    "en": "SWOT survey answer rows"
+  },
+  "description": {
+    "fa": "خواندن جدول پاسخ نظرسنجی SWOT",
+    "en": "Reads the swot survey answer table"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "corp-strategy-survey-response",
+      "fields": [
+        "factorId",
+        "respondentGroup",
+        "respondent",
+        "agree",
+        "rating",
+        "isActive"
+      ],
+      "search": [
+        "factorId"
+      ],
+      "sort": [
+        "factorId"
+      ],
+      "lookups": [
+        {
+          "name": "factorName",
+          "field": "factorId",
+          "label": "title"
+        },
+        {
+          "name": "respondentGroupName",
+          "field": "respondentGroup",
+          "label": "title"
+        }
+      ]
+    }
+  }
+}

@@ -47,6 +47,25 @@
         "required": true
       },
       {
+        "name": "side",
+        "label": {
+          "fa": "سمت (داخلی یا خارجی)",
+          "en": "Side (internal or external)"
+        },
+        "kind": "select",
+        "optionsFrom": "corp-strategy-factor-side-options",
+        "required": true
+      },
+      {
+        "name": "cycleId",
+        "label": {
+          "fa": "دوره‌ی برنامه‌ریزی",
+          "en": "Planning cycle"
+        },
+        "kind": "select",
+        "optionsFrom": "corp-strategy-cycle-options"
+      },
+      {
         "name": "perspective",
         "label": {
           "fa": "منظر",
@@ -55,6 +74,24 @@
         "kind": "select",
         "optionsFrom": "corp-strategy-perspective-options",
         "required": true
+      },
+      {
+        "name": "factorGroup",
+        "label": {
+          "fa": "گروه عامل (انگلیسی)",
+          "en": "Factor group (English)"
+        },
+        "kind": "text",
+        "maxLength": 100
+      },
+      {
+        "name": "factorGroupFa",
+        "label": {
+          "fa": "گروه عامل (فارسی)",
+          "en": "Factor group (Persian)"
+        },
+        "kind": "text",
+        "maxLength": 100
       },
       {
         "name": "title",
@@ -108,8 +145,8 @@
       {
         "name": "confirmations",
         "label": {
-          "fa": "تعداد تأیید",
-          "en": "Confirmations"
+          "fa": "تعداد تأیید (تأییدشده)",
+          "en": "Confirmations (confirmed)"
         },
         "kind": "number",
         "min": 0
@@ -117,8 +154,8 @@
       {
         "name": "rating",
         "label": {
-          "fa": "رتبه (۱ تا ۴)",
-          "en": "Rating (1-4)"
+          "fa": "رتبه‌ی تأییدشده (۱ تا ۴)",
+          "en": "Confirmed rating (1-4)"
         },
         "kind": "number",
         "min": 1,

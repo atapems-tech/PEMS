@@ -1,0 +1,26 @@
+{
+  "kind": "action",
+  "key": "corp-strategy-survey-response-toggle",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "فعال یا غیرفعال: پاسخ نظرسنجی SWOT",
+    "en": "Activate or deactivate: SWOT survey answer"
+  },
+  "description": {
+    "fa": "وضعیت فعال بودن را تغییر می‌دهد.",
+    "en": "Toggles a row."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.toggle",
+    "parameters": {
+      "recordType": "corp-strategy-survey-response"
+    },
+    "success": {
+      "fa": "وضعیت تغییر کرد.",
+      "en": "Status changed."
+    },
+    "redirect": "/p/corp-strategy-survey-response"
+  }
+}

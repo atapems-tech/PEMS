@@ -37,6 +37,14 @@
                 "width": 160
               },
               {
+                "key": "sideName",
+                "header": {
+                  "fa": "سمت (داخلی یا خارجی)",
+                  "en": "Side (internal or external)"
+                },
+                "width": 160
+              },
+              {
                 "key": "perspectiveName",
                 "header": {
                   "fa": "منظر",
@@ -63,8 +71,8 @@
               {
                 "key": "confirmations",
                 "header": {
-                  "fa": "تعداد تأیید",
-                  "en": "Confirmations"
+                  "fa": "تعداد تأیید (تأییدشده)",
+                  "en": "Confirmations (confirmed)"
                 },
                 "width": 160,
                 "type": "number"
@@ -72,8 +80,8 @@
               {
                 "key": "rating",
                 "header": {
-                  "fa": "رتبه (۱ تا ۴)",
-                  "en": "Rating (1-4)"
+                  "fa": "رتبه‌ی تأییدشده (۱ تا ۴)",
+                  "en": "Confirmed rating (1-4)"
                 },
                 "width": 160,
                 "type": "number"
@@ -102,6 +110,14 @@
                 "width": 160
               },
               {
+                "key": "sideName",
+                "header": {
+                  "fa": "سمت (داخلی یا خارجی)",
+                  "en": "Side (internal or external)"
+                },
+                "width": 160
+              },
+              {
                 "key": "perspectiveName",
                 "header": {
                   "fa": "منظر",
@@ -128,8 +144,8 @@
               {
                 "key": "confirmations",
                 "header": {
-                  "fa": "تعداد تأیید",
-                  "en": "Confirmations"
+                  "fa": "تعداد تأیید (تأییدشده)",
+                  "en": "Confirmations (confirmed)"
                 },
                 "width": 160,
                 "type": "number"
@@ -137,8 +153,8 @@
               {
                 "key": "rating",
                 "header": {
-                  "fa": "رتبه (۱ تا ۴)",
-                  "en": "Rating (1-4)"
+                  "fa": "رتبه‌ی تأییدشده (۱ تا ۴)",
+                  "en": "Confirmed rating (1-4)"
                 },
                 "width": 160,
                 "type": "number"
@@ -167,6 +183,14 @@
                 "width": 160
               },
               {
+                "key": "sideName",
+                "header": {
+                  "fa": "سمت (داخلی یا خارجی)",
+                  "en": "Side (internal or external)"
+                },
+                "width": 160
+              },
+              {
                 "key": "perspectiveName",
                 "header": {
                   "fa": "منظر",
@@ -193,8 +217,8 @@
               {
                 "key": "confirmations",
                 "header": {
-                  "fa": "تعداد تأیید",
-                  "en": "Confirmations"
+                  "fa": "تعداد تأیید (تأییدشده)",
+                  "en": "Confirmations (confirmed)"
                 },
                 "width": 160,
                 "type": "number"
@@ -202,8 +226,8 @@
               {
                 "key": "rating",
                 "header": {
-                  "fa": "رتبه (۱ تا ۴)",
-                  "en": "Rating (1-4)"
+                  "fa": "رتبه‌ی تأییدشده (۱ تا ۴)",
+                  "en": "Confirmed rating (1-4)"
                 },
                 "width": 160,
                 "type": "number"
@@ -232,6 +256,14 @@
                 "width": 160
               },
               {
+                "key": "sideName",
+                "header": {
+                  "fa": "سمت (داخلی یا خارجی)",
+                  "en": "Side (internal or external)"
+                },
+                "width": 160
+              },
+              {
                 "key": "perspectiveName",
                 "header": {
                   "fa": "منظر",
@@ -258,8 +290,8 @@
               {
                 "key": "confirmations",
                 "header": {
-                  "fa": "تعداد تأیید",
-                  "en": "Confirmations"
+                  "fa": "تعداد تأیید (تأییدشده)",
+                  "en": "Confirmations (confirmed)"
                 },
                 "width": 160,
                 "type": "number"
@@ -267,8 +299,8 @@
               {
                 "key": "rating",
                 "header": {
-                  "fa": "رتبه (۱ تا ۴)",
-                  "en": "Rating (1-4)"
+                  "fa": "رتبه‌ی تأییدشده (۱ تا ۴)",
+                  "en": "Confirmed rating (1-4)"
                 },
                 "width": 160,
                 "type": "number"

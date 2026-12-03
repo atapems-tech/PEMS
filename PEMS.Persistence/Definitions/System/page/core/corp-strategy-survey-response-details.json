@@ -1,0 +1,108 @@
+{
+  "kind": "page",
+  "key": "corp-strategy-survey-response-details",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "جزئیات پاسخ نظرسنجی SWOT",
+    "en": "SWOT survey answer: details"
+  },
+  "description": {
+    "fa": "رکورد با جدول‌های زیرمجموعه.",
+    "en": "Record with its child tables."
+  },
+  "payload": {
+    "layout": "detail-page",
+    "route": "corp-strategy-survey-response-details",
+    "regions": {
+      "content": [
+        {
+          "id": "record",
+          "component": "record-view",
+          "options": {
+            "id": "corp-strategy-survey-response-record",
+            "fields": [
+              {
+                "key": "factorName",
+                "label": {
+                  "fa": "عامل SWOT",
+                  "en": "SWOT factor"
+                }
+              },
+              {
+                "key": "respondentGroupName",
+                "label": {
+                  "fa": "گروه پاسخ‌دهنده",
+                  "en": "Respondent group"
+                }
+              },
+              {
+                "key": "respondent",
+                "label": {
+                  "fa": "پاسخ‌دهنده (کد یا نام)",
+                  "en": "Respondent (code or name)"
+                }
+              },
+              {
+                "key": "agree",
+                "label": {
+                  "fa": "عامل را تأیید می‌کند",
+                  "en": "Agrees with the factor"
+                },
+                "type": "bool"
+              },
+              {
+                "key": "rating",
+                "label": {
+                  "fa": "رتبه (۱ تا ۴)",
+                  "en": "Rating (1-4)"
+                },
+                "type": "number"
+              },
+              {
+                "key": "isActive",
+                "label": {
+                  "fa": "فعال",
+                  "en": "Active"
+                },
+                "type": "bool"
+              }
+            ]
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/corp-strategy-survey-response-grid",
+              "idField": "id",
+              "id": "{{params.id}}"
+            }
+          }
+        },
+        {
+          "id": "actions",
+          "component": "content-blocks",
+          "options": {
+            "id": "actions",
+            "blocks": [
+              {
+                "type": "link",
+                "href": "/f/corp-strategy-survey-response-edit/{{params.id}}",
+                "text": {
+                  "fa": "ویرایش",
+                  "en": "Edit"
+                }
+              },
+              {
+                "type": "link",
+                "href": "/p/corp-strategy-survey-response",
+                "text": {
+                  "fa": "بازگشت به فهرست",
+                  "en": "Back to the list"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

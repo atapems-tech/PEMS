@@ -1,0 +1,219 @@
+{
+  "kind": "record-type",
+  "key": "corp-strategy-cycle",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "دوره‌ی برنامه‌ریزی",
+    "en": "Planning cycle"
+  },
+  "description": {
+    "fa": "جدول دوره‌ی برنامه‌ریزی",
+    "en": "Table of planning cycle records"
+  },
+  "payload": {
+    "titleField": "title",
+    "fields": [
+      {
+        "name": "code",
+        "type": "text",
+        "title": {
+          "fa": "کد",
+          "en": "Code"
+        },
+        "maxLength": 10,
+        "required": true,
+        "unique": true
+      },
+      {
+        "name": "title",
+        "type": "text",
+        "title": {
+          "fa": "عنوان (انگلیسی)",
+          "en": "Title (English)"
+        },
+        "maxLength": 400,
+        "required": true
+      },
+      {
+        "name": "titleFa",
+        "type": "text",
+        "title": {
+          "fa": "عنوان (فارسی)",
+          "en": "Title (Persian)"
+        },
+        "maxLength": 400,
+        "required": true
+      },
+      {
+        "name": "startYear",
+        "type": "number",
+        "title": {
+          "fa": "سال شروع",
+          "en": "Start year"
+        },
+        "required": true
+      },
+      {
+        "name": "endYear",
+        "type": "number",
+        "title": {
+          "fa": "سال پایان",
+          "en": "End year"
+        },
+        "required": true
+      },
+      {
+        "name": "internalScore",
+        "type": "decimal",
+        "title": {
+          "fa": "جمع امتیاز وزنی داخلی",
+          "en": "Internal weighted sum"
+        },
+        "precision": 18,
+        "scale": 4,
+        "rollup": {
+          "recordType": "corp-strategy-factor",
+          "parent": "cycleId",
+          "measure": "sum",
+          "field": "weightedBase",
+          "where": {
+            "side": "INTERNAL",
+            "isActive": true
+          }
+        }
+      },
+      {
+        "name": "internalConfirmations",
+        "type": "number",
+        "title": {
+          "fa": "جمع تأیید عوامل داخلی",
+          "en": "Internal confirmations"
+        },
+        "rollup": {
+          "recordType": "corp-strategy-factor",
+          "parent": "cycleId",
+          "measure": "sum",
+          "field": "confirmations",
+          "where": {
+            "side": "INTERNAL",
+            "isActive": true
+          }
+        }
+      },
+      {
+        "name": "externalScore",
+        "type": "decimal",
+        "title": {
+          "fa": "جمع امتیاز وزنی خارجی",
+          "en": "External weighted sum"
+        },
+        "precision": 18,
+        "scale": 4,
+        "rollup": {
+          "recordType": "corp-strategy-factor",
+          "parent": "cycleId",
+          "measure": "sum",
+          "field": "weightedBase",
+          "where": {
+            "side": "EXTERNAL",
+            "isActive": true
+          }
+        }
+      },
+      {
+        "name": "externalConfirmations",
+        "type": "number",
+        "title": {
+          "fa": "جمع تأیید عوامل خارجی",
+          "en": "External confirmations"
+        },
+        "rollup": {
+          "recordType": "corp-strategy-factor",
+          "parent": "cycleId",
+          "measure": "sum",
+          "field": "confirmations",
+          "where": {
+            "side": "EXTERNAL",
+            "isActive": true
+          }
+        }
+      },
+      {
+        "name": "ife",
+        "type": "decimal",
+        "title": {
+          "fa": "امتیاز IFE",
+          "en": "IFE score"
+        },
+        "precision": 5,
+        "scale": 2,
+        "compute": "coalesce(values.internalConfirmations, 0) > 0 ? round(values.internalScore / values.internalConfirmations, 2) : null"
+      },
+      {
+        "name": "efe",
+        "type": "decimal",
+        "title": {
+          "fa": "امتیاز EFE",
+          "en": "EFE score"
+        },
+        "precision": 5,
+        "scale": 2,
+        "compute": "coalesce(values.externalConfirmations, 0) > 0 ? round(values.externalScore / values.externalConfirmations, 2) : null"
+      },
+      {
+        "name": "ieColumn",
+        "type": "number",
+        "title": {
+          "fa": "ستون IE (۱ قوی تا ۳ ضعیف)",
+          "en": "IE column (1 strong to 3 weak)"
+        },
+        "compute": "values.ife == null ? null : (values.ife >= 3 ? 1 : (values.ife >= 2 ? 2 : 3))"
+      },
+      {
+        "name": "ieRow",
+        "type": "number",
+        "title": {
+          "fa": "سطر IE (۱ زیاد تا ۳ کم)",
+          "en": "IE row (1 high to 3 low)"
+        },
+        "compute": "values.efe == null ? null : (values.efe >= 3 ? 1 : (values.efe >= 2 ? 2 : 3))"
+      },
+      {
+        "name": "ieCell",
+        "type": "number",
+        "title": {
+          "fa": "خانه‌ی IE (۱ تا ۹)",
+          "en": "IE cell (1 to 9)"
+        },
+        "compute": "values.ieRow == null or values.ieColumn == null ? null : (values.ieRow - 1) * 3 + values.ieColumn"
+      },
+      {
+        "name": "zone",
+        "type": "text",
+        "title": {
+          "fa": "راهبرد خانه (انگلیسی)",
+          "en": "Cell strategy (English)"
+        },
+        "maxLength": 60,
+        "compute": "values.ieCell == null ? null : ((values.ieCell == 1 or values.ieCell == 2 or values.ieCell == 4) ? 'Grow and build' : ((values.ieCell == 3 or values.ieCell == 5 or values.ieCell == 7) ? 'Hold and maintain' : 'Harvest or divest'))"
+      },
+      {
+        "name": "zoneFa",
+        "type": "text",
+        "title": {
+          "fa": "راهبرد خانه (فارسی)",
+          "en": "Cell strategy (Persian)"
+        },
+        "maxLength": 60,
+        "compute": "values.ieCell == null ? null : ((values.ieCell == 1 or values.ieCell == 2 or values.ieCell == 4) ? 'رشد و توسعه' : ((values.ieCell == 3 or values.ieCell == 5 or values.ieCell == 7) ? 'حفظ و نگهداری' : 'برداشت یا واگذاری'))"
+      }
+    ],
+    "permissions": {
+      "read": "CorpStrategy.View",
+      "create": "CorpStrategy.Edit",
+      "edit": "CorpStrategy.Edit",
+      "delete": "CorpStrategy.Edit"
+    }
+  }
+}

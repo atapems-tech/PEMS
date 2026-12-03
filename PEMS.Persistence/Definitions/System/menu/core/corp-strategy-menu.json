@@ -145,10 +145,22 @@
         "rule": "Perm:CorpStrategy.View"
       },
       {
-        "key": "corp-strategy-factor-link",
+        "key": "corp-strategy-cycle-link",
         "parent": "corp-strategy",
         "kind": "link",
         "order": 24,
+        "title": {
+          "fa": "دوره‌ی برنامه‌ریزی",
+          "en": "Planning cycle"
+        },
+        "page": "corp-strategy-cycle",
+        "rule": "Perm:CorpStrategy.View"
+      },
+      {
+        "key": "corp-strategy-factor-link",
+        "parent": "corp-strategy",
+        "kind": "link",
+        "order": 25,
         "title": {
           "fa": "عامل SWOT",
           "en": "SWOT factor"
@@ -157,15 +169,39 @@
         "rule": "Perm:CorpStrategy.View"
       },
       {
+        "key": "corp-strategy-survey-response-link",
+        "parent": "corp-strategy",
+        "kind": "link",
+        "order": 26,
+        "title": {
+          "fa": "پاسخ نظرسنجی SWOT",
+          "en": "SWOT survey answer"
+        },
+        "page": "corp-strategy-survey-response",
+        "rule": "Perm:CorpStrategy.View"
+      },
+      {
         "key": "corp-strategy-swot-link",
         "parent": "corp-strategy",
         "kind": "link",
-        "order": 25,
+        "order": 27,
         "title": {
           "fa": "ماتریس SWOT",
           "en": "SWOT matrix"
         },
         "page": "corp-strategy-swot",
+        "rule": "Perm:CorpStrategy.View"
+      },
+      {
+        "key": "corp-strategy-ife-efe-link",
+        "parent": "corp-strategy",
+        "kind": "link",
+        "order": 28,
+        "title": {
+          "fa": "ماتریس‌های IFE، EFE و IE",
+          "en": "IFE, EFE and IE matrices"
+        },
+        "page": "corp-strategy-ife-efe",
         "rule": "Perm:CorpStrategy.View"
       },
       {

@@ -1,0 +1,23 @@
+{
+  "kind": "data-source",
+  "key": "corp-strategy-respondent-group-options",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "گزینه‌های گروه پاسخ‌دهنده",
+    "en": "Respondent group options"
+  },
+  "description": {
+    "fa": "گزینه‌های فهرست مقادیر",
+    "en": "Choices of a value list"
+  },
+  "payload": {
+    "kind": "provider",
+    "provider": "record-options",
+    "parameters": {
+      "recordType": "corp-strategy-respondent-group",
+      "label": "title",
+      "order": "displayOrder"
+    }
+  }
+}

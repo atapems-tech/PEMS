@@ -1,0 +1,154 @@
+{
+  "kind": "page",
+  "key": "corp-strategy-cycle",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "دوره‌ی برنامه‌ریزی",
+    "en": "Planning cycle"
+  },
+  "description": {
+    "fa": "فهرست دوره‌ی برنامه‌ریزی (تعریف صفحه)",
+    "en": "Planning cycle list (page definition)"
+  },
+  "payload": {
+    "layout": "list-page",
+    "route": "corp-strategy-cycle",
+    "template": "entity-list",
+    "args": {
+      "id": "corp-strategy-cycle",
+      "url": "/d/corp-strategy-cycle-grid",
+      "idField": "id",
+      "viewsKey": "corp-strategy-cycle",
+      "columns": [
+        {
+          "key": "code",
+          "header": {
+            "fa": "کد",
+            "en": "Code"
+          },
+          "width": 160
+        },
+        {
+          "key": "title",
+          "header": {
+            "fa": "عنوان (انگلیسی)",
+            "en": "Title (English)"
+          },
+          "width": 160
+        },
+        {
+          "key": "titleFa",
+          "header": {
+            "fa": "عنوان (فارسی)",
+            "en": "Title (Persian)"
+          },
+          "width": 160
+        },
+        {
+          "key": "startYear",
+          "header": {
+            "fa": "سال شروع",
+            "en": "Start year"
+          },
+          "width": 160,
+          "type": "number"
+        },
+        {
+          "key": "endYear",
+          "header": {
+            "fa": "سال پایان",
+            "en": "End year"
+          },
+          "width": 160,
+          "type": "number"
+        },
+        {
+          "key": "ife",
+          "header": {
+            "fa": "امتیاز IFE",
+            "en": "IFE score"
+          },
+          "width": 160,
+          "type": "number"
+        },
+        {
+          "key": "efe",
+          "header": {
+            "fa": "امتیاز EFE",
+            "en": "EFE score"
+          },
+          "width": 160,
+          "type": "number"
+        },
+        {
+          "key": "ieCell",
+          "header": {
+            "fa": "خانه‌ی IE (۱ تا ۹)",
+            "en": "IE cell (1 to 9)"
+          },
+          "width": 160,
+          "type": "number"
+        },
+        {
+          "key": "isActive",
+          "header": {
+            "fa": "فعال",
+            "en": "Active"
+          },
+          "width": 90,
+          "type": "bool"
+        },
+        {
+          "key": "_actions",
+          "header": {
+            "fa": "عملیات",
+            "en": "Actions"
+          },
+          "type": "actions",
+          "width": 260,
+          "sortable": false,
+          "filterable": false,
+          "actions": [
+            {
+              "key": "open",
+              "label": {
+                "fa": "باز کردن",
+                "en": "Open"
+              },
+              "url": "/p/corp-strategy-cycle-details?id={id}",
+              "method": "get"
+            },
+            {
+              "key": "edit",
+              "label": {
+                "fa": "ویرایش",
+                "en": "Edit"
+              },
+              "url": "/f/corp-strategy-cycle-edit/{id}",
+              "method": "get"
+            },
+            {
+              "key": "toggle",
+              "label": {
+                "fa": "فعال / غیرفعال",
+                "en": "Activate / deactivate"
+              },
+              "url": "/a/corp-strategy-cycle-toggle",
+              "method": "post",
+              "confirm": {
+                "fa": "وضعیت تغییر کند؟",
+                "en": "Change the status?"
+              }
+            }
+          ]
+        }
+      ],
+      "newUrl": "/f/corp-strategy-cycle-create",
+      "newLabel": {
+        "fa": "دوره‌ی برنامه‌ریزی جدید",
+        "en": "New planning cycle"
+      }
+    }
+  }
+}

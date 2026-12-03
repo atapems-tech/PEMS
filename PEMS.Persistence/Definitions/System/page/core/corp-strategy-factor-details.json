@@ -37,10 +37,38 @@
                 }
               },
               {
+                "key": "sideName",
+                "label": {
+                  "fa": "سمت (داخلی یا خارجی)",
+                  "en": "Side (internal or external)"
+                }
+              },
+              {
+                "key": "cycleName",
+                "label": {
+                  "fa": "دوره‌ی برنامه‌ریزی",
+                  "en": "Planning cycle"
+                }
+              },
+              {
                 "key": "perspectiveName",
                 "label": {
                   "fa": "منظر",
                   "en": "Perspective"
+                }
+              },
+              {
+                "key": "factorGroup",
+                "label": {
+                  "fa": "گروه عامل (انگلیسی)",
+                  "en": "Factor group (English)"
+                }
+              },
+              {
+                "key": "factorGroupFa",
+                "label": {
+                  "fa": "گروه عامل (فارسی)",
+                  "en": "Factor group (Persian)"
                 }
               },
               {
@@ -83,16 +111,48 @@
               {
                 "key": "confirmations",
                 "label": {
-                  "fa": "تعداد تأیید",
-                  "en": "Confirmations"
+                  "fa": "تعداد تأیید (تأییدشده)",
+                  "en": "Confirmations (confirmed)"
                 },
                 "type": "number"
               },
               {
                 "key": "rating",
                 "label": {
-                  "fa": "رتبه (۱ تا ۴)",
-                  "en": "Rating (1-4)"
+                  "fa": "رتبه‌ی تأییدشده (۱ تا ۴)",
+                  "en": "Confirmed rating (1-4)"
+                },
+                "type": "number"
+              },
+              {
+                "key": "weightedBase",
+                "label": {
+                  "fa": "تأیید × رتبه",
+                  "en": "Confirmations × rating"
+                },
+                "type": "number"
+              },
+              {
+                "key": "surveyResponses",
+                "label": {
+                  "fa": "تعداد پاسخ نظرسنجی",
+                  "en": "Survey answers"
+                },
+                "type": "number"
+              },
+              {
+                "key": "surveyAgree",
+                "label": {
+                  "fa": "تأیید در نظرسنجی",
+                  "en": "Agreeing answers"
+                },
+                "type": "number"
+              },
+              {
+                "key": "surveyMean",
+                "label": {
+                  "fa": "میانگین رتبه‌ی نظرسنجی",
+                  "en": "Survey mean rating"
                 },
                 "type": "number"
               },
@@ -134,6 +194,72 @@
                 "text": {
                   "fa": "بازگشت به فهرست",
                   "en": "Back to the list"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "survey-response",
+          "component": "def:related-table",
+          "options": {
+            "id": "corp-strategy-factor-survey-response",
+            "title": {
+              "fa": "پاسخ نظرسنجی SWOT",
+              "en": "SWOT survey answer"
+            },
+            "url": "/d/corp-strategy-survey-response-grid?f.factorId={{params.id|url}}",
+            "idField": "id",
+            "columns": [
+              {
+                "key": "respondentGroupName",
+                "header": {
+                  "fa": "گروه پاسخ‌دهنده",
+                  "en": "Respondent group"
+                },
+                "width": 160
+              },
+              {
+                "key": "respondent",
+                "header": {
+                  "fa": "پاسخ‌دهنده (کد یا نام)",
+                  "en": "Respondent (code or name)"
+                },
+                "width": 160
+              },
+              {
+                "key": "agree",
+                "header": {
+                  "fa": "عامل را تأیید می‌کند",
+                  "en": "Agrees with the factor"
+                },
+                "width": 160,
+                "type": "bool"
+              },
+              {
+                "key": "rating",
+                "header": {
+                  "fa": "رتبه (۱ تا ۴)",
+                  "en": "Rating (1-4)"
+                },
+                "width": 160,
+                "type": "number"
+              }
+            ]
+          }
+        },
+        {
+          "id": "survey-response-new",
+          "component": "content-blocks",
+          "options": {
+            "id": "survey-response-new",
+            "blocks": [
+              {
+                "type": "link",
+                "href": "/f/corp-strategy-survey-response-create?factorId={{params.id|url}}",
+                "text": {
+                  "fa": "جدید: پاسخ نظرسنجی SWOT",
+                  "en": "New: SWOT survey answer"
                 }
               }
             ]

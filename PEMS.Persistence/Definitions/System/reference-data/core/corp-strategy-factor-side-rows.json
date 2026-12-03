@@ -1,0 +1,39 @@
+{
+  "kind": "reference-data",
+  "key": "corp-strategy-factor-side-rows",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "سمت عامل",
+    "en": "Factor side"
+  },
+  "description": {
+    "fa": "ردیف‌های پیش‌فرض فهرست مقادیر",
+    "en": "Default rows of the value list"
+  },
+  "payload": {
+    "list": "corp-strategy-factor-side",
+    "recordType": "corp-strategy-factor-side",
+    "owner": "platform",
+    "rows": [
+      {
+        "key": "INTERNAL",
+        "values": {
+          "code": "INTERNAL",
+          "title": "Internal",
+          "titleFa": "داخلی",
+          "displayOrder": 10
+        }
+      },
+      {
+        "key": "EXTERNAL",
+        "values": {
+          "code": "EXTERNAL",
+          "title": "External",
+          "titleFa": "خارجی",
+          "displayOrder": 20
+        }
+      }
+    ]
+  }
+}

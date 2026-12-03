@@ -1,0 +1,190 @@
+{
+  "kind": "page",
+  "key": "corp-strategy-ife-efe",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ماتریس‌های IFE، EFE و IE",
+    "en": "IFE, EFE and IE matrices"
+  },
+  "description": {
+    "fa": "امتیاز IFE و EFE، وزن هر عامل و خانه‌ی IE دوره‌ها",
+    "en": "IFE and EFE scores, the weight of each factor and the IE cell of the cycles"
+  },
+  "payload": {
+    "layout": "dashboard-page",
+    "route": "corp-strategy-ife-efe",
+    "regions": {
+      "kpis": [
+        {
+          "id": "ife",
+          "component": "kpi-tile",
+          "options": {
+            "label": {
+              "fa": "امتیاز IFE",
+              "en": "IFE score"
+            },
+            "icon": "bi-building"
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/corp-strategy-ife-total",
+              "first": true,
+              "map": {
+                "value": "value"
+              }
+            }
+          }
+        },
+        {
+          "id": "efe",
+          "component": "kpi-tile",
+          "options": {
+            "label": {
+              "fa": "امتیاز EFE",
+              "en": "EFE score"
+            },
+            "icon": "bi-globe"
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/corp-strategy-efe-total",
+              "first": true,
+              "map": {
+                "value": "value"
+              }
+            }
+          }
+        }
+      ],
+      "main": [
+        {
+          "id": "ife-factors",
+          "component": "def:related-table",
+          "options": {
+            "id": "corp-strategy-ife-factors",
+            "title": {
+              "fa": "عوامل داخلی (IFE)",
+              "en": "Internal factors (IFE)"
+            },
+            "url": "/d/corp-strategy-ife-factors",
+            "idField": "code",
+            "columns": [
+              {
+                "key": "code",
+                "header": {
+                  "fa": "کد",
+                  "en": "Code"
+                },
+                "width": 100
+              },
+              {
+                "key": "confirmations",
+                "header": {
+                  "fa": "تأیید",
+                  "en": "Confirmations"
+                },
+                "width": 120,
+                "type": "number"
+              },
+              {
+                "key": "weight",
+                "header": {
+                  "fa": "وزن (درصد)",
+                  "en": "Weight (%)"
+                },
+                "width": 120,
+                "type": "number"
+              },
+              {
+                "key": "rating",
+                "header": {
+                  "fa": "رتبه",
+                  "en": "Rating"
+                },
+                "width": 100,
+                "type": "number"
+              }
+            ]
+          }
+        },
+        {
+          "id": "efe-factors",
+          "component": "def:related-table",
+          "options": {
+            "id": "corp-strategy-efe-factors",
+            "title": {
+              "fa": "عوامل خارجی (EFE)",
+              "en": "External factors (EFE)"
+            },
+            "url": "/d/corp-strategy-efe-factors",
+            "idField": "code",
+            "columns": [
+              {
+                "key": "code",
+                "header": {
+                  "fa": "کد",
+                  "en": "Code"
+                },
+                "width": 100
+              },
+              {
+                "key": "confirmations",
+                "header": {
+                  "fa": "تأیید",
+                  "en": "Confirmations"
+                },
+                "width": 120,
+                "type": "number"
+              },
+              {
+                "key": "weight",
+                "header": {
+                  "fa": "وزن (درصد)",
+                  "en": "Weight (%)"
+                },
+                "width": 120,
+                "type": "number"
+              },
+              {
+                "key": "rating",
+                "header": {
+                  "fa": "رتبه",
+                  "en": "Rating"
+                },
+                "width": 100,
+                "type": "number"
+              }
+            ]
+          }
+        }
+      ],
+      "side": [
+        {
+          "id": "ie-guide",
+          "component": "content-blocks",
+          "options": {
+            "id": "ie-guide",
+            "blocks": [
+              {
+                "type": "paragraph",
+                "text": {
+                  "fa": "IFE روی محور افقی و EFE روی محور عمودی است؛ آستانه‌ها ۲ و ۳. خانه‌های ۱، ۲ و ۴: رشد و توسعه؛ ۳، ۵ و ۷: حفظ و نگهداری؛ ۶، ۸ و ۹: برداشت یا واگذاری.",
+                  "en": "IFE is on the horizontal axis and EFE on the vertical axis; the thresholds are 2 and 3. Cells 1, 2 and 4: grow and build; 3, 5 and 7: hold and maintain; 6, 8 and 9: harvest or divest."
+                }
+              },
+              {
+                "type": "link",
+                "href": "/p/corp-strategy-cycle",
+                "text": {
+                  "fa": "خانه‌ی IE هر دوره",
+                  "en": "IE cell of each cycle"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}
