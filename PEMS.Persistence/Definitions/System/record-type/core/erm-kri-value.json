@@ -1,0 +1,65 @@
+{
+  "kind": "record-type",
+  "key": "erm-kri-value",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "مقادیر شاخص‌ها",
+    "en": "KRI values"
+  },
+  "description": {
+    "fa": "مقادیر دوره‌ای یک شاخص.",
+    "en": "Periodic values of a KRI."
+  },
+  "payload": {
+    "titleField": "period",
+    "fields": [
+      {
+        "name": "kriId",
+        "type": "lookup",
+        "target": "erm-kri",
+        "title": {
+          "fa": "شاخص",
+          "en": "KRI"
+        },
+        "required": true
+      },
+      {
+        "name": "period",
+        "type": "text",
+        "maxLength": 20,
+        "title": {
+          "fa": "دوره (مثلا ۱۴۰۴-۰۱)",
+          "en": "Period (e.g. 1404-01)"
+        },
+        "required": true
+      },
+      {
+        "name": "value",
+        "type": "decimal",
+        "precision": 18,
+        "scale": 2,
+        "title": {
+          "fa": "مقدار",
+          "en": "Value"
+        },
+        "required": true
+      },
+      {
+        "name": "verified",
+        "type": "bool",
+        "title": {
+          "fa": "تأییدشده",
+          "en": "Verified"
+        },
+        "default": false
+      }
+    ],
+    "permissions": {
+      "read": "Erm.View",
+      "create": "Erm.Manage",
+      "edit": "Erm.Manage",
+      "delete": "Erm.Manage"
+    }
+  }
+}

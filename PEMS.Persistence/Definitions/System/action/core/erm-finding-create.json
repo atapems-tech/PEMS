@@ -1,0 +1,47 @@
+{
+  "kind": "action",
+  "key": "erm-finding-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ثبت: یافته‌های ممیزی",
+    "en": "Create: Audit findings"
+  },
+  "description": {
+    "fa": "یک ردیف ثبت می‌کند.",
+    "en": "Creates a row."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "action.steps",
+    "parameters": {
+      "steps": [
+        {
+          "handler": "record.create",
+          "as": "row",
+          "parameters": {
+            "recordType": "erm-finding",
+            "map": {
+              "auditId": "auditId",
+              "findingClass": "findingClass",
+              "text": "text",
+              "textFa": "textFa",
+              "dueOn": "dueOn",
+              "capaRef": "capaRef"
+            },
+            "required": [
+              "auditId",
+              "findingClass"
+            ],
+            "unique": []
+          }
+        }
+      ]
+    },
+    "success": {
+      "fa": "ذخیره شد.",
+      "en": "Saved."
+    },
+    "redirect": "/p/erm-finding"
+  }
+}

@@ -1,0 +1,80 @@
+{
+  "kind": "form",
+  "key": "erm-rbs-edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ویرایش: ساختار شکست ریسک",
+    "en": "Edit: Risk breakdown structure"
+  },
+  "description": {
+    "fa": "فرم رکورد.",
+    "en": "Form of the record."
+  },
+  "payload": {
+    "id": "erm-rbs-edit",
+    "openIn": "dialog",
+    "title": {
+      "fa": "ویرایش: ساختار شکست ریسک",
+      "en": "Edit: Risk breakdown structure"
+    },
+    "submitLabel": {
+      "fa": "ذخیره",
+      "en": "Save"
+    },
+    "actionKey": "erm-rbs-update",
+    "columns": 2,
+    "warnOnLeave": true,
+    "fields": [
+      {
+        "name": "code",
+        "label": {
+          "fa": "کد",
+          "en": "Code"
+        },
+        "kind": "text",
+        "required": true,
+        "maxLength": 20
+      },
+      {
+        "name": "title",
+        "label": {
+          "fa": "عنوان (انگلیسی)",
+          "en": "Title (English)"
+        },
+        "kind": "text",
+        "required": true,
+        "maxLength": 200
+      },
+      {
+        "name": "titleFa",
+        "label": {
+          "fa": "عنوان (فارسی)",
+          "en": "Title (Persian)"
+        },
+        "kind": "text",
+        "required": true,
+        "maxLength": 200
+      },
+      {
+        "name": "parentId",
+        "label": {
+          "fa": "والد",
+          "en": "Parent"
+        },
+        "kind": "select",
+        "optionsFrom": "erm-rbs-options"
+      },
+      {
+        "name": "level",
+        "label": {
+          "fa": "سطح",
+          "en": "Level"
+        },
+        "kind": "number",
+        "min": 1,
+        "max": 3
+      }
+    ]
+  }
+}

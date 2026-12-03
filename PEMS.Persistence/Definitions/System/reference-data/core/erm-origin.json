@@ -1,0 +1,75 @@
+{
+  "kind": "reference-data",
+  "key": "erm-origin",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "منشأ ریسک",
+    "en": "Risk origins"
+  },
+  "description": {
+    "fa": "مقادیر پیش‌فرض؛ مشتری می‌تواند اضافه، تغییر نام یا غیرفعال کند.",
+    "en": "Shipped values; a customer may add, rename or deactivate."
+  },
+  "payload": {
+    "list": "erm-origin",
+    "recordType": "erm-origin",
+    "owner": "platform",
+    "rows": [
+      {
+        "key": "TECHNICAL",
+        "values": {
+          "code": "TECHNICAL",
+          "title": "Technical",
+          "titleFa": "فنی",
+          "displayOrder": 10
+        }
+      },
+      {
+        "key": "MANAGERIAL",
+        "values": {
+          "code": "MANAGERIAL",
+          "title": "Managerial and organizational",
+          "titleFa": "مدیریتی و سازمانی",
+          "displayOrder": 20
+        }
+      },
+      {
+        "key": "LEGAL",
+        "values": {
+          "code": "LEGAL",
+          "title": "Legal",
+          "titleFa": "قانونی",
+          "displayOrder": 30
+        }
+      },
+      {
+        "key": "ENVIRONMENTAL",
+        "values": {
+          "code": "ENVIRONMENTAL",
+          "title": "Environmental",
+          "titleFa": "زیست‌محیطی",
+          "displayOrder": 40
+        }
+      },
+      {
+        "key": "HUMAN",
+        "values": {
+          "code": "HUMAN",
+          "title": "Human",
+          "titleFa": "انسانی",
+          "displayOrder": 50
+        }
+      },
+      {
+        "key": "EXTERNAL",
+        "values": {
+          "code": "EXTERNAL",
+          "title": "External",
+          "titleFa": "بیرونی",
+          "displayOrder": 60
+        }
+      }
+    ]
+  }
+}

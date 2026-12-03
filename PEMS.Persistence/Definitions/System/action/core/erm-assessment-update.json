@@ -1,0 +1,42 @@
+{
+  "kind": "action",
+  "key": "erm-assessment-update",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ویرایش: ارزیابی‌ها",
+    "en": "Edit: Assessments"
+  },
+  "description": {
+    "fa": "یک ردیف را ویرایش می‌کند (شناسه‌ی ارسالی آن را مشخص می‌کند).",
+    "en": "Updates a row (the posted id names it)."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.update",
+    "parameters": {
+      "recordType": "erm-assessment",
+      "map": {
+        "entryId": "entryId",
+        "assessedOn": "assessedOn",
+        "kind": "kind",
+        "severity": "severity",
+        "probability": "probability",
+        "assessor": "assessor"
+      },
+      "required": [
+        "entryId",
+        "assessedOn",
+        "kind",
+        "severity",
+        "probability"
+      ],
+      "unique": []
+    },
+    "success": {
+      "fa": "ذخیره شد.",
+      "en": "Saved."
+    },
+    "redirect": "/p/erm-assessment"
+  }
+}

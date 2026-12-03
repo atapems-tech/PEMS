@@ -1,0 +1,141 @@
+{
+  "kind": "page",
+  "key": "erm-entry",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ثبت ریسک‌ها و فرصت‌ها",
+    "en": "Risk and opportunity register"
+  },
+  "description": {
+    "fa": "یک ردیف برای هر ریسک یا فرصت با آخرین امتیاز.",
+    "en": "One row per risk or opportunity with its latest score."
+  },
+  "payload": {
+    "layout": "list-page",
+    "route": "erm-entry",
+    "template": "entity-list",
+    "args": {
+      "id": "erm-entry",
+      "url": "/d/erm-entry-grid",
+      "idField": "id",
+      "viewsKey": "erm-entry",
+      "columns": [
+        {
+          "key": "code",
+          "header": {
+            "fa": "کد",
+            "en": "Code"
+          },
+          "width": 140
+        },
+        {
+          "key": "unitName",
+          "header": {
+            "fa": "واحد",
+            "en": "Unit"
+          },
+          "width": 140
+        },
+        {
+          "key": "entryType",
+          "header": {
+            "fa": "نوع",
+            "en": "Type"
+          },
+          "width": 140
+        },
+        {
+          "key": "description",
+          "header": {
+            "fa": "شرح (انگلیسی)",
+            "en": "Description (English)"
+          },
+          "width": 280
+        },
+        {
+          "key": "rpn",
+          "header": {
+            "fa": "عدد اولویت (شدت در احتمال)",
+            "en": "RPN (severity x probability)"
+          },
+          "width": 140,
+          "type": "number"
+        },
+        {
+          "key": "level",
+          "header": {
+            "fa": "سطح",
+            "en": "Level"
+          },
+          "width": 140
+        },
+        {
+          "key": "strategy",
+          "header": {
+            "fa": "راهبرد",
+            "en": "Strategy"
+          },
+          "width": 140
+        },
+        {
+          "key": "status",
+          "header": {
+            "fa": "وضعیت",
+            "en": "Status"
+          },
+          "width": 140
+        },
+        {
+          "key": "_actions",
+          "header": {
+            "fa": "عملیات",
+            "en": "Actions"
+          },
+          "type": "actions",
+          "width": 260,
+          "sortable": false,
+          "filterable": false,
+          "actions": [
+            {
+              "key": "open",
+              "label": {
+                "fa": "باز کردن",
+                "en": "Open"
+              },
+              "url": "/p/erm-entry-details?id={id}",
+              "method": "get"
+            },
+            {
+              "key": "edit",
+              "label": {
+                "fa": "ویرایش",
+                "en": "Edit"
+              },
+              "url": "/f/erm-entry-edit/{id}",
+              "method": "get"
+            },
+            {
+              "key": "toggle",
+              "label": {
+                "fa": "فعال / غیرفعال",
+                "en": "Activate / deactivate"
+              },
+              "url": "/a/erm-entry-toggle",
+              "method": "post",
+              "confirm": {
+                "fa": "وضعیت تغییر کند؟",
+                "en": "Change the status?"
+              }
+            }
+          ]
+        }
+      ],
+      "newUrl": "/f/erm-entry-create",
+      "newLabel": {
+        "fa": "جدید: ثبت ریسک‌ها و فرصت‌ها",
+        "en": "New: Risk and opportunity register"
+      }
+    }
+  }
+}

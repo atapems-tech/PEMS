@@ -1,0 +1,117 @@
+{
+  "kind": "page",
+  "key": "erm-event",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "رخدادها و زیان‌ها",
+    "en": "Risk events and losses"
+  },
+  "description": {
+    "fa": "رخدادهای گزارش‌شده با پیامد، زیان و درس‌آموخته.",
+    "en": "Reported events with consequence, loss and lesson learned."
+  },
+  "payload": {
+    "layout": "list-page",
+    "route": "erm-event",
+    "template": "entity-list",
+    "args": {
+      "id": "erm-event",
+      "url": "/d/erm-event-grid",
+      "idField": "id",
+      "viewsKey": "erm-event",
+      "columns": [
+        {
+          "key": "code",
+          "header": {
+            "fa": "کد",
+            "en": "Code"
+          },
+          "width": 140
+        },
+        {
+          "key": "occurredOn",
+          "header": {
+            "fa": "تاریخ رخداد",
+            "en": "Occurred on"
+          },
+          "width": 140,
+          "type": "date"
+        },
+        {
+          "key": "entryCode",
+          "header": {
+            "fa": "ریسک",
+            "en": "Risk"
+          },
+          "width": 140
+        },
+        {
+          "key": "description",
+          "header": {
+            "fa": "شرح (انگلیسی)",
+            "en": "Description (English)"
+          },
+          "width": 280
+        },
+        {
+          "key": "loss",
+          "header": {
+            "fa": "مبلغ زیان",
+            "en": "Loss amount"
+          },
+          "width": 140,
+          "type": "number"
+        },
+        {
+          "key": "status",
+          "header": {
+            "fa": "وضعیت",
+            "en": "Status"
+          },
+          "width": 140
+        },
+        {
+          "key": "_actions",
+          "header": {
+            "fa": "عملیات",
+            "en": "Actions"
+          },
+          "type": "actions",
+          "width": 260,
+          "sortable": false,
+          "filterable": false,
+          "actions": [
+            {
+              "key": "edit",
+              "label": {
+                "fa": "ویرایش",
+                "en": "Edit"
+              },
+              "url": "/f/erm-event-edit/{id}",
+              "method": "get"
+            },
+            {
+              "key": "toggle",
+              "label": {
+                "fa": "فعال / غیرفعال",
+                "en": "Activate / deactivate"
+              },
+              "url": "/a/erm-event-toggle",
+              "method": "post",
+              "confirm": {
+                "fa": "وضعیت تغییر کند؟",
+                "en": "Change the status?"
+              }
+            }
+          ]
+        }
+      ],
+      "newUrl": "/f/erm-event-create",
+      "newLabel": {
+        "fa": "جدید: رخدادها و زیان‌ها",
+        "en": "New: Risk events and losses"
+      }
+    }
+  }
+}

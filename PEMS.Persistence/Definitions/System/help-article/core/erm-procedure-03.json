@@ -1,0 +1,53 @@
+{
+  "kind": "help-article",
+  "key": "erm-procedure-03",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "شناسایی و ارزیابی",
+    "en": "Identification and assessment"
+  },
+  "description": {
+    "fa": "روش مرجع مدیریت ریسک‌های سازمانی (عمومی).",
+    "en": "Reference procedure of enterprise risk management (generic)."
+  },
+  "payload": {
+    "code": "ERM-PROC-03",
+    "category": "erm",
+    "categoryTitle": {
+      "fa": "ریسک سازمانی",
+      "en": "Enterprise risk"
+    },
+    "categoryIcon": "bi-shield-exclamation",
+    "type": "Workflow",
+    "order": 3,
+    "roles": [
+      "Erm.RiskManager",
+      "Erm.RiskExpert",
+      "Erm.RiskOwner",
+      "Erm.Committee",
+      "Erm.Auditor"
+    ],
+    "title": {
+      "fa": "شناسایی و ارزیابی",
+      "en": "Identification and assessment"
+    },
+    "summary": {
+      "fa": "چه کسی. مالکان فرآیند و مدیران واحد با تیم خود؛ کارشناس ریسک تجمیع می‌کند؛ کارگروه‌ها حوزه‌ی خود را بررسی می‌کنند.",
+      "en": "Who. Process owners and unit managers with their teams; the risk expert consolidates; working groups review their area."
+    },
+    "body": {
+      "fa": "<p><strong>چه کسی.</strong> مالکان فرآیند و مدیران واحد با تیم خود؛ کارشناس ریسک تجمیع می‌کند؛ کارگروه‌ها حوزه‌ی خود را بررسی می‌کنند.</p><p><strong>چه زمانی.</strong> بازنگری سالانه‌ی همه‌ی ریسک‌ها؛ بازنگری فوق‌العاده پس از تغییر مهم، حادثه، شکایت‌های تکراری، الزام تازه، یافته‌ی ممیزی یا نقض یک KRI. برنامه‌های اصلی اعلام‌شده از دفتر راهبرد در مهلت تعیین‌شده ارزیابی می‌شوند.</p><p><strong>گام‌های شناسایی.</strong></p><ol><li>تعیین اهداف و نتایج مورد انتظار حوزه (شاخص‌های فرآیند، مأموریت، خروجی‌ها، نیاز ذی‌نفعان).</li><li>فهرست رویدادها یا تغییراتی که می‌توانند بر این اهداف اثر مثبت (فرصت) یا منفی (ریسک) بگذارند.</li><li>برای هر رویداد ثبت علت یا علت‌ها (فقط علت‌های مستقیم) و پیامد (بزرگ‌ترین اثر ملاک است).</li><li>طبقه‌بندی: نوع (ریسک یا فرصت)، منشأ (فنی، مدیریتی و سازمانی، قانونی، زیست‌محیطی، انسانی، بیرونی)، سطح ۱ و ۲ RBS، فرآیند و هدف مرتبط.</li><li>رویدادهای گسترده یا بلندمدت به‌عنوان موضوع سازمانی به واحد مدیریت ریسک ارجاع می‌شوند.</li><li>فنون: طوفان ذهنی، حل مسئله، درخت خطا، درخت رویداد، دلفی، تحلیل عدم‌انطباق‌ها، گزارش‌های ممیزی، شکایت‌ها و حوادث، نیاز ذی‌نفعان از جمله عدم رعایت الزامات قانونی.</li></ol><p><strong>فیلدهای فرم شناسایی.</strong> واحد، ردیف، منشأ، سطح ۱ RBS، سطح ۲ RBS، تاریخ شناسایی، نوع، شرح، علت، پیامد، توضیحات، شدت، احتمال، RPN، کنترل‌های موجود، اقدام پیشنهادی.</p><p><strong>تحلیل و ارزشیابی.</strong></p><ol><li>امتیاز شدت برای هر بُعد اثر (بیشترین ملاک است) و احتمال برای هر علت مستقل (مقیاس‌های ۰۲).</li><li>RPN = شدت × احتمال؛ سطح از آستانه‌ها.</li><li>ثبت ارزیابی با تاریخ و ارزیاب؛ نگهداری سابقه (ذاتی و پس از تیمار، باقیمانده).</li><li>ثبت کنترل‌های موجود با نوع (پیشگیرانه، کشف‌کننده، اصلاحی)، مالک و اثربخشی (۰ بی‌اثر تا ۴ کاملاً اثربخش).</li><li>مقایسه با اشتهای حوزه؛ ریسک‌های فراتر از اشتها به کمیته می‌روند.</li><li>تیم ارزیابی با تأیید واحد مدیریت ریسک می‌تواند پارامتر اضافه کند.</li></ol><p><strong>قواعد ثبت.</strong> هر ردیف یک کد تولیدشده (الگوی نمونه: کد واحد به‌اضافه‌ی شماره‌ی ترتیبی). هر ردیف واحد معتبر و مالک دارد. ردیف‌های تکراری دوره‌های بعد با «همان ردیف» پیوند می‌خورند و هر دو کد می‌مانند. ردیف‌های بسته‌شده برای سابقه می‌مانند.</p><p><strong>ریسک برنامه‌ها.</strong> دفتر راهبرد برنامه‌های اصلی خود را اعلام می‌کند (الزامی، تحت نظر). کارشناس ریسک ریسک‌های هر برنامه‌ی الزامی را در مهلت ثبت و ارزیابی می‌کند، بالاترین سطح و مالک را تعیین و نتیجه را به کارگروه راهبردی اعلام می‌کند.</p>",
+      "en": "<p><strong>Who.</strong> Process owners and unit managers with their teams; the risk expert consolidates; working groups review their area.</p><p><strong>When.</strong> Yearly review of every risk; extra review after major change, incidents, repeated complaints, new requirements, audit findings or a breached KRI. Strategic programmes declared by the strategy office are assessed within the set deadline.</p><p><strong>Identification steps.</strong></p><ol><li>State the objectives and expected results of the area (process indicators, mission, outputs, stakeholder needs).</li><li>List events or changes that could affect these objectives positively (opportunity) or negatively (risk).</li><li>For each event record the cause or causes (direct causes only) and the consequence (the largest effect counts).</li><li>Classify: type (risk or opportunity), origin (technical, managerial and organizational, legal, environmental, human, external), RBS level 1 and 2, linked process and objective.</li><li>Wide or long-term events go to the risk management unit as an enterprise item.</li><li>Techniques: brainstorming, problem solving, fault tree, event tree, Delphi, analysis of nonconformities, audit reports, complaints and incidents, stakeholder needs including legal non-compliance.</li></ol><p><strong>Identification form fields.</strong> Unit, row number, origin, RBS level 1, RBS level 2, identification date, type, description, cause, consequence, notes, severity, probability, RPN, existing controls, proposed action.</p><p><strong>Analysis and evaluation.</strong></p><ol><li>Score severity per impact dimension (highest counts) and probability per independent cause (02 scales).</li><li>RPN = severity × probability; level from the thresholds.</li><li>Record the assessment with date and assessor; keep history (inherent and, after treatment, residual).</li><li>Record existing controls with type (preventive, detective, corrective), owner and effectiveness (0 none to 4 fully effective).</li><li>Compare with the appetite of the area; beyond-appetite risks go to the committee.</li><li>The assessment team may add parameters with the approval of the risk management unit.</li></ol><p><strong>Register rules.</strong> One code per row, generated (example pattern: unit code plus serial). Each row has a valid unit and an owner. Duplicates found in later rounds are linked as \"same as\" and keep both codes. Closed rows stay for history.</p><p><strong>Programme risk.</strong> The strategy office declares its main programmes (mandatory, watch). The risk expert records and assesses the risks of each mandatory programme within the deadline, sets the highest level and owner, and announces the result to the strategic working group.</p>"
+    },
+    "keywords": {
+      "fa": "ریسک، ریسک سازمانی، ISO 31000",
+      "en": "risk, enterprise risk, ISO 31000"
+    },
+    "related": [
+      "ERM-PROC-01",
+      "ERM-PROC-02",
+      "ERM-PROC-04"
+    ]
+  }
+}

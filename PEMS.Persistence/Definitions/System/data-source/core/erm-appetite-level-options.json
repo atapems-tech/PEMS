@@ -1,0 +1,23 @@
+{
+  "kind": "data-source",
+  "key": "erm-appetite-level-options",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "گزینه‌های سطح اشتها",
+    "en": "Appetite levels options"
+  },
+  "description": {
+    "fa": "گزینه‌ها برای فیلدهای انتخابی.",
+    "en": "Options for choice fields."
+  },
+  "payload": {
+    "kind": "provider",
+    "provider": "record-options",
+    "parameters": {
+      "recordType": "erm-appetite-level",
+      "value": "code",
+      "label": "title"
+    }
+  }
+}

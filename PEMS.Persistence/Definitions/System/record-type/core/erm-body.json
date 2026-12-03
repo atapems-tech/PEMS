@@ -1,0 +1,93 @@
+{
+  "kind": "record-type",
+  "key": "erm-body",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ارکان حاکمیتی",
+    "en": "Governance bodies"
+  },
+  "description": {
+    "fa": "کمیته و کارگروه‌های ریسک؛ جلسات آن‌ها با رکورد جلسه ثبت می‌شود.",
+    "en": "Risk committee and working groups; their meetings use the Meeting record."
+  },
+  "payload": {
+    "titleField": "title",
+    "fields": [
+      {
+        "name": "code",
+        "type": "text",
+        "maxLength": 20,
+        "unique": true,
+        "title": {
+          "fa": "کد",
+          "en": "Code"
+        },
+        "required": true
+      },
+      {
+        "name": "title",
+        "type": "text",
+        "title": {
+          "fa": "عنوان (انگلیسی)",
+          "en": "Title (English)"
+        },
+        "maxLength": 200,
+        "required": true
+      },
+      {
+        "name": "titleFa",
+        "type": "text",
+        "title": {
+          "fa": "عنوان (فارسی)",
+          "en": "Title (Persian)"
+        },
+        "maxLength": 200,
+        "required": true
+      },
+      {
+        "name": "chairRole",
+        "type": "text",
+        "title": {
+          "fa": "نقش رئیس (انگلیسی)",
+          "en": "Chair role (English)"
+        },
+        "maxLength": 200
+      },
+      {
+        "name": "chairRoleFa",
+        "type": "text",
+        "title": {
+          "fa": "نقش رئیس (فارسی)",
+          "en": "Chair role (Persian)"
+        },
+        "maxLength": 200
+      },
+      {
+        "name": "meetingsPerYear",
+        "type": "number",
+        "title": {
+          "fa": "جلسات در سال",
+          "en": "Meetings per year"
+        },
+        "min": 0,
+        "max": 52
+      },
+      {
+        "name": "documentRef",
+        "type": "text",
+        "maxLength": 100,
+        "title": {
+          "fa": "منشور یا دستورالعمل",
+          "en": "Charter or instruction"
+        }
+      }
+    ],
+    "permissions": {
+      "read": "Erm.View",
+      "create": "Erm.Configure",
+      "edit": "Erm.Configure",
+      "delete": "Erm.Configure"
+    }
+  }
+}

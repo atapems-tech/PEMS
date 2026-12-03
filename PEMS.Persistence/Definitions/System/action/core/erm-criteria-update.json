@@ -1,0 +1,38 @@
+{
+  "kind": "action",
+  "key": "erm-criteria-update",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ویرایش: معیارهای ریسک",
+    "en": "Edit: Risk criteria"
+  },
+  "description": {
+    "fa": "یک ردیف را ویرایش می‌کند (شناسه‌ی ارسالی آن را مشخص می‌کند).",
+    "en": "Updates a row (the posted id names it)."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.update",
+    "parameters": {
+      "recordType": "erm-criteria",
+      "map": {
+        "title": "title",
+        "titleFa": "titleFa",
+        "mediumFrom": "mediumFrom",
+        "highFrom": "highFrom",
+        "approvedOn": "approvedOn"
+      },
+      "required": [
+        "title",
+        "titleFa"
+      ],
+      "unique": []
+    },
+    "success": {
+      "fa": "ذخیره شد.",
+      "en": "Saved."
+    },
+    "redirect": "/p/erm-criteria"
+  }
+}

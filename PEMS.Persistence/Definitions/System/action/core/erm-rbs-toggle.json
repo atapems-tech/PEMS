@@ -1,0 +1,26 @@
+{
+  "kind": "action",
+  "key": "erm-rbs-toggle",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "فعال یا غیرفعال: ساختار شکست ریسک",
+    "en": "Activate or deactivate: Risk breakdown structure"
+  },
+  "description": {
+    "fa": "وضعیت فعال بودن را تغییر می‌دهد.",
+    "en": "Toggles a row."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.toggle",
+    "parameters": {
+      "recordType": "erm-rbs"
+    },
+    "success": {
+      "fa": "وضعیت تغییر کرد.",
+      "en": "Status changed."
+    },
+    "redirect": "/p/erm-rbs"
+  }
+}

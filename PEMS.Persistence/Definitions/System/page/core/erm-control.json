@@ -1,0 +1,109 @@
+{
+  "kind": "page",
+  "key": "erm-control",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "کنترل‌های موجود",
+    "en": "Existing controls"
+  },
+  "description": {
+    "fa": "کنترل‌های یک ریسک با نوع، مالک و اثربخشی.",
+    "en": "Controls of a risk with type, owner and effectiveness."
+  },
+  "payload": {
+    "layout": "list-page",
+    "route": "erm-control",
+    "template": "entity-list",
+    "args": {
+      "id": "erm-control",
+      "url": "/d/erm-control-grid",
+      "idField": "id",
+      "viewsKey": "erm-control",
+      "columns": [
+        {
+          "key": "entryCode",
+          "header": {
+            "fa": "ریسک",
+            "en": "Risk"
+          },
+          "width": 140
+        },
+        {
+          "key": "description",
+          "header": {
+            "fa": "شرح (انگلیسی)",
+            "en": "Description (English)"
+          },
+          "width": 280
+        },
+        {
+          "key": "controlType",
+          "header": {
+            "fa": "نوع",
+            "en": "Type"
+          },
+          "width": 140
+        },
+        {
+          "key": "effectiveness",
+          "header": {
+            "fa": "اثربخشی (۰ تا ۴)",
+            "en": "Effectiveness (0-4)"
+          },
+          "width": 140,
+          "type": "number"
+        },
+        {
+          "key": "isActive",
+          "header": {
+            "fa": "فعال",
+            "en": "Active"
+          },
+          "width": 140,
+          "type": "bool"
+        },
+        {
+          "key": "_actions",
+          "header": {
+            "fa": "عملیات",
+            "en": "Actions"
+          },
+          "type": "actions",
+          "width": 260,
+          "sortable": false,
+          "filterable": false,
+          "actions": [
+            {
+              "key": "edit",
+              "label": {
+                "fa": "ویرایش",
+                "en": "Edit"
+              },
+              "url": "/f/erm-control-edit/{id}",
+              "method": "get"
+            },
+            {
+              "key": "toggle",
+              "label": {
+                "fa": "فعال / غیرفعال",
+                "en": "Activate / deactivate"
+              },
+              "url": "/a/erm-control-toggle",
+              "method": "post",
+              "confirm": {
+                "fa": "وضعیت تغییر کند؟",
+                "en": "Change the status?"
+              }
+            }
+          ]
+        }
+      ],
+      "newUrl": "/f/erm-control-create",
+      "newLabel": {
+        "fa": "جدید: کنترل‌های موجود",
+        "en": "New: Existing controls"
+      }
+    }
+  }
+}

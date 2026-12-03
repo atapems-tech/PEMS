@@ -1,0 +1,23 @@
+{
+  "kind": "data-source",
+  "key": "erm-audit-result-options",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "گزینه‌های طبقه‌ی نتیجه‌ی ممیزی",
+    "en": "Audit result classes options"
+  },
+  "description": {
+    "fa": "گزینه‌ها برای فیلدهای انتخابی.",
+    "en": "Options for choice fields."
+  },
+  "payload": {
+    "kind": "provider",
+    "provider": "record-options",
+    "parameters": {
+      "recordType": "erm-audit-result",
+      "value": "code",
+      "label": "title"
+    }
+  }
+}

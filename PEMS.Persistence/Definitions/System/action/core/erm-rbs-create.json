@@ -1,0 +1,57 @@
+{
+  "kind": "action",
+  "key": "erm-rbs-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ثبت: ساختار شکست ریسک",
+    "en": "Create: Risk breakdown structure"
+  },
+  "description": {
+    "fa": "یک ردیف ثبت می‌کند.",
+    "en": "Creates a row."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "action.steps",
+    "parameters": {
+      "steps": [
+        {
+          "handler": "record.create",
+          "as": "row",
+          "parameters": {
+            "recordType": "erm-rbs",
+            "map": {
+              "code": "code",
+              "title": "title",
+              "titleFa": "titleFa",
+              "parentId": "parentId",
+              "level": "level"
+            },
+            "required": [
+              "code",
+              "title",
+              "titleFa"
+            ],
+            "unique": [
+              {
+                "fields": [
+                  "code"
+                ],
+                "message": {
+                  "fa": "این کد قبلا ثبت شده است.",
+                  "en": "This code already exists."
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "success": {
+      "fa": "ذخیره شد.",
+      "en": "Saved."
+    },
+    "redirect": "/p/erm-rbs"
+  }
+}

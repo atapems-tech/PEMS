@@ -1,0 +1,50 @@
+{
+  "kind": "action",
+  "key": "erm-assessment-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ثبت: ارزیابی‌ها",
+    "en": "Create: Assessments"
+  },
+  "description": {
+    "fa": "یک ردیف ثبت می‌کند.",
+    "en": "Creates a row."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "action.steps",
+    "parameters": {
+      "steps": [
+        {
+          "handler": "record.create",
+          "as": "row",
+          "parameters": {
+            "recordType": "erm-assessment",
+            "map": {
+              "entryId": "entryId",
+              "assessedOn": "assessedOn",
+              "kind": "kind",
+              "severity": "severity",
+              "probability": "probability",
+              "assessor": "assessor"
+            },
+            "required": [
+              "entryId",
+              "assessedOn",
+              "kind",
+              "severity",
+              "probability"
+            ],
+            "unique": []
+          }
+        }
+      ]
+    },
+    "success": {
+      "fa": "ذخیره شد.",
+      "en": "Saved."
+    },
+    "redirect": "/p/erm-assessment"
+  }
+}

@@ -1,0 +1,86 @@
+{
+  "kind": "form",
+  "key": "erm-finding-edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ویرایش: یافته‌های ممیزی",
+    "en": "Edit: Audit findings"
+  },
+  "description": {
+    "fa": "فرم رکورد.",
+    "en": "Form of the record."
+  },
+  "payload": {
+    "id": "erm-finding-edit",
+    "openIn": "dialog",
+    "title": {
+      "fa": "ویرایش: یافته‌های ممیزی",
+      "en": "Edit: Audit findings"
+    },
+    "submitLabel": {
+      "fa": "ذخیره",
+      "en": "Save"
+    },
+    "actionKey": "erm-finding-update",
+    "columns": 2,
+    "warnOnLeave": true,
+    "fields": [
+      {
+        "name": "auditId",
+        "label": {
+          "fa": "ممیزی",
+          "en": "Audit"
+        },
+        "kind": "select",
+        "required": true,
+        "optionsFrom": "erm-audit-options"
+      },
+      {
+        "name": "findingClass",
+        "label": {
+          "fa": "طبقه",
+          "en": "Class"
+        },
+        "kind": "select",
+        "required": true,
+        "optionsFrom": "erm-finding-class-options"
+      },
+      {
+        "name": "text",
+        "label": {
+          "fa": "یافته (انگلیسی)",
+          "en": "Finding (English)"
+        },
+        "kind": "text",
+        "maxLength": 1000
+      },
+      {
+        "name": "textFa",
+        "label": {
+          "fa": "یافته (فارسی)",
+          "en": "Finding (Persian)"
+        },
+        "kind": "text",
+        "maxLength": 1000
+      },
+      {
+        "name": "dueOn",
+        "label": {
+          "fa": "مهلت",
+          "en": "Deadline"
+        },
+        "kind": "date"
+      },
+      {
+        "name": "capaRef",
+        "label": {
+          "fa": "شماره‌ی NCR/CAPA",
+          "en": "NCR/CAPA reference"
+        },
+        "kind": "text",
+        "maxLength": 40
+      }
+    ]
+  }
+}

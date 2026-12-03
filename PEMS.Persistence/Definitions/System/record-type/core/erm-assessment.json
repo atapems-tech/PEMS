@@ -1,0 +1,103 @@
+{
+  "kind": "record-type",
+  "key": "erm-assessment",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ارزیابی‌ها",
+    "en": "Assessments"
+  },
+  "description": {
+    "fa": "امتیازهای ذاتی و باقیمانده‌ی تاریخ‌دار یک ردیف.",
+    "en": "Dated inherent and residual scores of a register row."
+  },
+  "payload": {
+    "titleField": "kind",
+    "fields": [
+      {
+        "name": "entryId",
+        "type": "lookup",
+        "target": "erm-entry",
+        "title": {
+          "fa": "ریسک",
+          "en": "Risk"
+        },
+        "required": true
+      },
+      {
+        "name": "assessedOn",
+        "type": "date",
+        "title": {
+          "fa": "تاریخ ارزیابی",
+          "en": "Assessed on"
+        },
+        "required": true
+      },
+      {
+        "name": "kind",
+        "type": "choice",
+        "list": "erm-assessment-kind",
+        "title": {
+          "fa": "نوع",
+          "en": "Kind"
+        },
+        "required": true
+      },
+      {
+        "name": "severity",
+        "type": "number",
+        "title": {
+          "fa": "شدت",
+          "en": "Severity"
+        },
+        "required": true,
+        "min": 1,
+        "max": 5
+      },
+      {
+        "name": "probability",
+        "type": "number",
+        "title": {
+          "fa": "احتمال",
+          "en": "Probability"
+        },
+        "required": true,
+        "min": 1,
+        "max": 5
+      },
+      {
+        "name": "rpn",
+        "type": "number",
+        "title": {
+          "fa": "عدد اولویت (شدت در احتمال)",
+          "en": "RPN (severity x probability)"
+        },
+        "compute": "values.severity * values.probability"
+      },
+      {
+        "name": "level",
+        "type": "choice",
+        "list": "erm-level",
+        "title": {
+          "fa": "سطح",
+          "en": "Level"
+        },
+        "compute": "values.rpn >= 10 ? 'HIGH' : (values.rpn >= 6 ? 'MEDIUM' : 'LOW')"
+      },
+      {
+        "name": "assessor",
+        "type": "user",
+        "title": {
+          "fa": "ارزیاب",
+          "en": "Assessor"
+        }
+      }
+    ],
+    "permissions": {
+      "read": "Erm.View",
+      "create": "Erm.Manage",
+      "edit": "Erm.Manage",
+      "delete": "Erm.Manage"
+    }
+  }
+}

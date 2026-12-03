@@ -1,0 +1,245 @@
+{
+  "kind": "menu",
+  "key": "erm-menu",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "منوی ریسک سازمانی",
+    "en": "Enterprise risk menu"
+  },
+  "description": {
+    "fa": "ورودی‌های منوی ماژول ریسک سازمانی.",
+    "en": "Menu entries of the enterprise risk module."
+  },
+  "payload": {
+    "items": [
+      {
+        "key": "erm",
+        "kind": "section",
+        "order": 910,
+        "title": {
+          "fa": "ریسک سازمانی",
+          "en": "Enterprise risk"
+        },
+        "icon": "bi-shield-exclamation",
+        "rule": "Perm:Erm.View"
+      },
+      {
+        "key": "erm-unit-link",
+        "parent": "erm",
+        "kind": "link",
+        "order": 1,
+        "title": {
+          "fa": "واحدهای ثبت‌کننده",
+          "en": "Registering units"
+        },
+        "page": "erm-unit",
+        "rule": "Perm:Erm.View"
+      },
+      {
+        "key": "erm-rbs-link",
+        "parent": "erm",
+        "kind": "link",
+        "order": 2,
+        "title": {
+          "fa": "ساختار شکست ریسک",
+          "en": "Risk breakdown structure"
+        },
+        "page": "erm-rbs",
+        "rule": "Perm:Erm.View"
+      },
+      {
+        "key": "erm-objective-link",
+        "parent": "erm",
+        "kind": "link",
+        "order": 3,
+        "title": {
+          "fa": "ساختار شکست اهداف",
+          "en": "Objective breakdown structure"
+        },
+        "page": "erm-objective",
+        "rule": "Perm:Erm.View"
+      },
+      {
+        "key": "erm-criteria-link",
+        "parent": "erm",
+        "kind": "link",
+        "order": 4,
+        "title": {
+          "fa": "معیارهای ریسک",
+          "en": "Risk criteria"
+        },
+        "page": "erm-criteria",
+        "rule": "Perm:Erm.View"
+      },
+      {
+        "key": "erm-appetite-link",
+        "parent": "erm",
+        "kind": "link",
+        "order": 5,
+        "title": {
+          "fa": "اشتهای ریسک",
+          "en": "Risk appetite"
+        },
+        "page": "erm-appetite",
+        "rule": "Perm:Erm.View"
+      },
+      {
+        "key": "erm-entry-link",
+        "parent": "erm",
+        "kind": "link",
+        "order": 6,
+        "title": {
+          "fa": "ثبت ریسک‌ها و فرصت‌ها",
+          "en": "Risk and opportunity register"
+        },
+        "page": "erm-entry",
+        "rule": "Perm:Erm.View"
+      },
+      {
+        "key": "erm-assessment-link",
+        "parent": "erm",
+        "kind": "link",
+        "order": 7,
+        "title": {
+          "fa": "ارزیابی‌ها",
+          "en": "Assessments"
+        },
+        "page": "erm-assessment",
+        "rule": "Perm:Erm.View"
+      },
+      {
+        "key": "erm-control-link",
+        "parent": "erm",
+        "kind": "link",
+        "order": 8,
+        "title": {
+          "fa": "کنترل‌های موجود",
+          "en": "Existing controls"
+        },
+        "page": "erm-control",
+        "rule": "Perm:Erm.View"
+      },
+      {
+        "key": "erm-action-link",
+        "parent": "erm",
+        "kind": "link",
+        "order": 9,
+        "title": {
+          "fa": "اقدام‌های تیمار",
+          "en": "Treatment actions"
+        },
+        "page": "erm-action",
+        "rule": "Perm:Erm.View"
+      },
+      {
+        "key": "erm-kri-link",
+        "parent": "erm",
+        "kind": "link",
+        "order": 10,
+        "title": {
+          "fa": "شاخص‌های کلیدی ریسک",
+          "en": "Key risk indicators"
+        },
+        "page": "erm-kri",
+        "rule": "Perm:Erm.View"
+      },
+      {
+        "key": "erm-kri-value-link",
+        "parent": "erm",
+        "kind": "link",
+        "order": 11,
+        "title": {
+          "fa": "مقادیر شاخص‌ها",
+          "en": "KRI values"
+        },
+        "page": "erm-kri-value",
+        "rule": "Perm:Erm.View"
+      },
+      {
+        "key": "erm-event-link",
+        "parent": "erm",
+        "kind": "link",
+        "order": 12,
+        "title": {
+          "fa": "رخدادها و زیان‌ها",
+          "en": "Risk events and losses"
+        },
+        "page": "erm-event",
+        "rule": "Perm:Erm.View"
+      },
+      {
+        "key": "erm-body-link",
+        "parent": "erm",
+        "kind": "link",
+        "order": 13,
+        "title": {
+          "fa": "ارکان حاکمیتی",
+          "en": "Governance bodies"
+        },
+        "page": "erm-body",
+        "rule": "Perm:Erm.View"
+      },
+      {
+        "key": "erm-programme-link",
+        "parent": "erm",
+        "kind": "link",
+        "order": 14,
+        "title": {
+          "fa": "اعلام ریسک برنامه‌ها",
+          "en": "Programme risk declarations"
+        },
+        "page": "erm-programme",
+        "rule": "Perm:Erm.View"
+      },
+      {
+        "key": "erm-quarterly-link",
+        "parent": "erm",
+        "kind": "link",
+        "order": 15,
+        "title": {
+          "fa": "گزارش‌های فصلی تخصصی",
+          "en": "Specialist quarterly reports"
+        },
+        "page": "erm-quarterly",
+        "rule": "Perm:Erm.View"
+      },
+      {
+        "key": "erm-report-link",
+        "parent": "erm",
+        "kind": "link",
+        "order": 16,
+        "title": {
+          "fa": "فهرست گزارش‌های ریسک",
+          "en": "Risk report register"
+        },
+        "page": "erm-report",
+        "rule": "Perm:Erm.View"
+      },
+      {
+        "key": "erm-audit-link",
+        "parent": "erm",
+        "kind": "link",
+        "order": 17,
+        "title": {
+          "fa": "ممیزی‌های ریسک",
+          "en": "Risk audits"
+        },
+        "page": "erm-audit",
+        "rule": "Perm:Erm.View"
+      },
+      {
+        "key": "erm-finding-link",
+        "parent": "erm",
+        "kind": "link",
+        "order": 18,
+        "title": {
+          "fa": "یافته‌های ممیزی",
+          "en": "Audit findings"
+        },
+        "page": "erm-finding",
+        "rule": "Perm:Erm.View"
+      }
+    ]
+  }
+}

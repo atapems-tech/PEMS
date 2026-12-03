@@ -1,0 +1,130 @@
+{
+  "kind": "form",
+  "key": "erm-audit-edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ویرایش: ممیزی‌های ریسک",
+    "en": "Edit: Risk audits"
+  },
+  "description": {
+    "fa": "فرم رکورد.",
+    "en": "Form of the record."
+  },
+  "payload": {
+    "id": "erm-audit-edit",
+    "openIn": "dialog",
+    "title": {
+      "fa": "ویرایش: ممیزی‌های ریسک",
+      "en": "Edit: Risk audits"
+    },
+    "submitLabel": {
+      "fa": "ذخیره",
+      "en": "Save"
+    },
+    "actionKey": "erm-audit-update",
+    "columns": 2,
+    "warnOnLeave": true,
+    "fields": [
+      {
+        "name": "code",
+        "label": {
+          "fa": "کد",
+          "en": "Code"
+        },
+        "kind": "text",
+        "maxLength": 20
+      },
+      {
+        "name": "auditKind",
+        "label": {
+          "fa": "نوع",
+          "en": "Kind"
+        },
+        "kind": "select",
+        "required": true,
+        "optionsFrom": "erm-audit-kind-options"
+      },
+      {
+        "name": "unitId",
+        "label": {
+          "fa": "واحد ممیزی‌شونده",
+          "en": "Auditee unit"
+        },
+        "kind": "select",
+        "optionsFrom": "erm-unit-options"
+      },
+      {
+        "name": "auditor",
+        "label": {
+          "fa": "ممیز",
+          "en": "Auditor"
+        },
+        "kind": "text"
+      },
+      {
+        "name": "auditedOn",
+        "label": {
+          "fa": "تاریخ ممیزی",
+          "en": "Audit date"
+        },
+        "kind": "date"
+      },
+      {
+        "name": "criteria",
+        "label": {
+          "fa": "معیار",
+          "en": "Criteria"
+        },
+        "kind": "text",
+        "maxLength": 200
+      },
+      {
+        "name": "score",
+        "label": {
+          "fa": "امتیاز (۰ تا ۱۰۰)",
+          "en": "Score (0-100)"
+        },
+        "kind": "number",
+        "min": 0,
+        "max": 100
+      },
+      {
+        "name": "summary",
+        "label": {
+          "fa": "خلاصه",
+          "en": "Summary"
+        },
+        "kind": "textArea",
+        "span": 2
+      },
+      {
+        "name": "strengths",
+        "label": {
+          "fa": "نقاط قوت",
+          "en": "Strengths"
+        },
+        "kind": "textArea",
+        "span": 2
+      },
+      {
+        "name": "weaknesses",
+        "label": {
+          "fa": "نقاط ضعف",
+          "en": "Weaknesses"
+        },
+        "kind": "textArea",
+        "span": 2
+      },
+      {
+        "name": "recommendations",
+        "label": {
+          "fa": "توصیه‌ها",
+          "en": "Recommendations"
+        },
+        "kind": "textArea",
+        "span": 2
+      }
+    ]
+  }
+}

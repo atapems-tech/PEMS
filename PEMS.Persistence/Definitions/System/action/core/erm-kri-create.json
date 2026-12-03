@@ -1,0 +1,63 @@
+{
+  "kind": "action",
+  "key": "erm-kri-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ثبت: شاخص‌های کلیدی ریسک",
+    "en": "Create: Key risk indicators"
+  },
+  "description": {
+    "fa": "یک ردیف ثبت می‌کند.",
+    "en": "Creates a row."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "action.steps",
+    "parameters": {
+      "steps": [
+        {
+          "handler": "record.create",
+          "as": "row",
+          "parameters": {
+            "recordType": "erm-kri",
+            "map": {
+              "code": "code",
+              "title": "title",
+              "titleFa": "titleFa",
+              "unitId": "unitId",
+              "period": "period",
+              "direction": "direction",
+              "target": "target",
+              "warning": "warning",
+              "tolerance": "tolerance",
+              "breach": "breach",
+              "entryId": "entryId",
+              "bankCode": "bankCode"
+            },
+            "required": [
+              "title",
+              "titleFa"
+            ],
+            "unique": [
+              {
+                "fields": [
+                  "code"
+                ],
+                "message": {
+                  "fa": "این کد قبلا ثبت شده است.",
+                  "en": "This code already exists."
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "success": {
+      "fa": "ذخیره شد.",
+      "en": "Saved."
+    },
+    "redirect": "/p/erm-kri"
+  }
+}

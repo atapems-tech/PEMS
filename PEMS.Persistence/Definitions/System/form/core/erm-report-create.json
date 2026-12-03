@@ -1,0 +1,112 @@
+{
+  "kind": "form",
+  "key": "erm-report-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "جدید: فهرست گزارش‌های ریسک",
+    "en": "New: Risk report register"
+  },
+  "description": {
+    "fa": "فرم رکورد.",
+    "en": "Form of the record."
+  },
+  "payload": {
+    "id": "erm-report-create",
+    "openIn": "dialog",
+    "title": {
+      "fa": "جدید: فهرست گزارش‌های ریسک",
+      "en": "New: Risk report register"
+    },
+    "submitLabel": {
+      "fa": "ذخیره",
+      "en": "Save"
+    },
+    "actionKey": "erm-report-create",
+    "columns": 2,
+    "warnOnLeave": true,
+    "fields": [
+      {
+        "name": "code",
+        "label": {
+          "fa": "کد",
+          "en": "Code"
+        },
+        "kind": "text",
+        "maxLength": 20
+      },
+      {
+        "name": "title",
+        "label": {
+          "fa": "عنوان (انگلیسی)",
+          "en": "Title (English)"
+        },
+        "kind": "text",
+        "required": true,
+        "maxLength": 300
+      },
+      {
+        "name": "titleFa",
+        "label": {
+          "fa": "عنوان (فارسی)",
+          "en": "Title (Persian)"
+        },
+        "kind": "text",
+        "required": true,
+        "maxLength": 300
+      },
+      {
+        "name": "reportDate",
+        "label": {
+          "fa": "تاریخ",
+          "en": "Date"
+        },
+        "kind": "date"
+      },
+      {
+        "name": "author",
+        "label": {
+          "fa": "تهیه‌کننده",
+          "en": "Author"
+        },
+        "kind": "text"
+      },
+      {
+        "name": "framework",
+        "label": {
+          "fa": "چارچوب",
+          "en": "Framework"
+        },
+        "kind": "text",
+        "maxLength": 100
+      },
+      {
+        "name": "file",
+        "label": {
+          "fa": "فایل",
+          "en": "File"
+        },
+        "kind": "file",
+        "span": 2
+      },
+      {
+        "name": "validity",
+        "label": {
+          "fa": "اعتبار",
+          "en": "Validity"
+        },
+        "kind": "select",
+        "optionsFrom": "erm-report-validity-options"
+      },
+      {
+        "name": "remark",
+        "label": {
+          "fa": "ملاحظه",
+          "en": "Remark"
+        },
+        "kind": "textArea",
+        "span": 2
+      }
+    ]
+  }
+}

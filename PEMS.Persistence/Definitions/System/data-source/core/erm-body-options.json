@@ -1,0 +1,21 @@
+{
+  "kind": "data-source",
+  "key": "erm-body-options",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "گزینه‌های ارکان حاکمیتی",
+    "en": "Governance bodies options"
+  },
+  "description": {
+    "fa": "گزینه‌ها برای فیلدهای انتخابی.",
+    "en": "Options for select fields."
+  },
+  "payload": {
+    "kind": "provider",
+    "provider": "record-options",
+    "parameters": {
+      "recordType": "erm-body"
+    }
+  }
+}

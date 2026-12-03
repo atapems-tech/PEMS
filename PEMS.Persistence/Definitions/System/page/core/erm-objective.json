@@ -1,0 +1,100 @@
+{
+  "kind": "page",
+  "key": "erm-objective",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ساختار شکست اهداف",
+    "en": "Objective breakdown structure"
+  },
+  "description": {
+    "fa": "اهدافی که ریسک‌ها به آن‌ها پیوند می‌خورند.",
+    "en": "Objectives that risks are linked to."
+  },
+  "payload": {
+    "layout": "list-page",
+    "route": "erm-objective",
+    "template": "entity-list",
+    "args": {
+      "id": "erm-objective",
+      "url": "/d/erm-objective-grid",
+      "idField": "id",
+      "viewsKey": "erm-objective",
+      "columns": [
+        {
+          "key": "code",
+          "header": {
+            "fa": "کد",
+            "en": "Code"
+          },
+          "width": 140
+        },
+        {
+          "key": "title",
+          "header": {
+            "fa": "عنوان (انگلیسی)",
+            "en": "Title (English)"
+          },
+          "width": 280
+        },
+        {
+          "key": "parentName",
+          "header": {
+            "fa": "والد",
+            "en": "Parent"
+          },
+          "width": 140
+        },
+        {
+          "key": "isActive",
+          "header": {
+            "fa": "فعال",
+            "en": "Active"
+          },
+          "width": 140,
+          "type": "bool"
+        },
+        {
+          "key": "_actions",
+          "header": {
+            "fa": "عملیات",
+            "en": "Actions"
+          },
+          "type": "actions",
+          "width": 260,
+          "sortable": false,
+          "filterable": false,
+          "actions": [
+            {
+              "key": "edit",
+              "label": {
+                "fa": "ویرایش",
+                "en": "Edit"
+              },
+              "url": "/f/erm-objective-edit/{id}",
+              "method": "get"
+            },
+            {
+              "key": "toggle",
+              "label": {
+                "fa": "فعال / غیرفعال",
+                "en": "Activate / deactivate"
+              },
+              "url": "/a/erm-objective-toggle",
+              "method": "post",
+              "confirm": {
+                "fa": "وضعیت تغییر کند؟",
+                "en": "Change the status?"
+              }
+            }
+          ]
+        }
+      ],
+      "newUrl": "/f/erm-objective-create",
+      "newLabel": {
+        "fa": "جدید: ساختار شکست اهداف",
+        "en": "New: Objective breakdown structure"
+      }
+    }
+  }
+}

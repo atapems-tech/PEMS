@@ -1,0 +1,46 @@
+{
+  "kind": "data-source",
+  "key": "erm-quarterly-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "فهرست گزارش‌های فصلی تخصصی",
+    "en": "Specialist quarterly reports list"
+  },
+  "description": {
+    "fa": "خواندن فهرست برای صفحه.",
+    "en": "List read for the page."
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "erm-quarterly",
+      "fields": [
+        "quarter",
+        "unitId",
+        "reporter",
+        "highRisks",
+        "openActions",
+        "notes",
+        "status",
+        "isActive"
+      ],
+      "search": [
+        "quarter",
+        "highRisks",
+        "openActions"
+      ],
+      "sort": [
+        "quarter"
+      ],
+      "lookups": [
+        {
+          "name": "unitName",
+          "field": "unitId",
+          "label": "title"
+        }
+      ]
+    }
+  }
+}

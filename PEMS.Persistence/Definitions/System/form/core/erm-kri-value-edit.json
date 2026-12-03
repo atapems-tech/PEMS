@@ -1,0 +1,68 @@
+{
+  "kind": "form",
+  "key": "erm-kri-value-edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ویرایش: مقادیر شاخص‌ها",
+    "en": "Edit: KRI values"
+  },
+  "description": {
+    "fa": "فرم رکورد.",
+    "en": "Form of the record."
+  },
+  "payload": {
+    "id": "erm-kri-value-edit",
+    "openIn": "dialog",
+    "title": {
+      "fa": "ویرایش: مقادیر شاخص‌ها",
+      "en": "Edit: KRI values"
+    },
+    "submitLabel": {
+      "fa": "ذخیره",
+      "en": "Save"
+    },
+    "actionKey": "erm-kri-value-update",
+    "columns": 2,
+    "warnOnLeave": true,
+    "fields": [
+      {
+        "name": "kriId",
+        "label": {
+          "fa": "شاخص",
+          "en": "KRI"
+        },
+        "kind": "select",
+        "required": true,
+        "optionsFrom": "erm-kri-options"
+      },
+      {
+        "name": "period",
+        "label": {
+          "fa": "دوره (مثلا ۱۴۰۴-۰۱)",
+          "en": "Period (e.g. 1404-01)"
+        },
+        "kind": "text",
+        "required": true,
+        "maxLength": 20
+      },
+      {
+        "name": "value",
+        "label": {
+          "fa": "مقدار",
+          "en": "Value"
+        },
+        "kind": "number",
+        "required": true
+      },
+      {
+        "name": "verified",
+        "label": {
+          "fa": "تأییدشده",
+          "en": "Verified"
+        },
+        "kind": "checkbox"
+      }
+    ]
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "kind": "data-source",
+  "key": "erm-report-validity-options",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "گزینه‌های اعتبار گزارش",
+    "en": "Report validity options"
+  },
+  "description": {
+    "fa": "گزینه‌ها برای فیلدهای انتخابی.",
+    "en": "Options for choice fields."
+  },
+  "payload": {
+    "kind": "provider",
+    "provider": "record-options",
+    "parameters": {
+      "recordType": "erm-report-validity",
+      "value": "code",
+      "label": "title"
+    }
+  }
+}

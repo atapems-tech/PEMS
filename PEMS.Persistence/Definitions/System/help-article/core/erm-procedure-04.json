@@ -1,0 +1,53 @@
+{
+  "kind": "help-article",
+  "key": "erm-procedure-04",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "تیمار ریسک",
+    "en": "Risk treatment"
+  },
+  "description": {
+    "fa": "روش مرجع مدیریت ریسک‌های سازمانی (عمومی).",
+    "en": "Reference procedure of enterprise risk management (generic)."
+  },
+  "payload": {
+    "code": "ERM-PROC-04",
+    "category": "erm",
+    "categoryTitle": {
+      "fa": "ریسک سازمانی",
+      "en": "Enterprise risk"
+    },
+    "categoryIcon": "bi-shield-exclamation",
+    "type": "Workflow",
+    "order": 4,
+    "roles": [
+      "Erm.RiskManager",
+      "Erm.RiskExpert",
+      "Erm.RiskOwner",
+      "Erm.Committee",
+      "Erm.Auditor"
+    ],
+    "title": {
+      "fa": "تیمار ریسک",
+      "en": "Risk treatment"
+    },
+    "summary": {
+      "fa": "راهبردهای ریسک. پذیرش (بدون اقدام خاص، پایش)؛ انتقال یا مشارکت (بیمه، برون‌سپاری، شرایط قرارداد)؛ اجتناب یا حذف (حذف منبع با روش مهندسی یا فناوری)؛ کاهش (اقدام‌هایی که احتمال یا شدت را کم کنند).",
+      "en": "Strategies for risks. Accept (no specific action, monitor); transfer or share (insurance, outsourcing, contract terms); avoid or eliminate (remove the source by engineering or technology); reduce (actions that lower probability or severity)."
+    },
+    "body": {
+      "fa": "<p><strong>راهبردهای ریسک.</strong> پذیرش (بدون اقدام خاص، پایش)؛ انتقال یا مشارکت (بیمه، برون‌سپاری، شرایط قرارداد)؛ اجتناب یا حذف (حذف منبع با روش مهندسی یا فناوری)؛ کاهش (اقدام‌هایی که احتمال یا شدت را کم کنند).</p><p><strong>راهبردهای فرصت.</strong> بهره‌برداری (اطمینان از تحقق)؛ افزایش (بالا بردن احتمال یا منفعت)؛ مشارکت (همکاری برای بهره‌گیری)؛ پذیرش (ثبت، با اقدام کم یا بدون اقدام).</p><p><strong>گام‌ها.</strong></p><ol><li>مالک ریسک راهبرد و اقدام‌ها را پیشنهاد می‌کند؛ کارگروه (سطح متوسط) یا کمیته (سطح بالا) تأیید می‌کند.</li><li>هر اقدام شرح، واحد مسئول، انجام‌دهنده، مسئول پیگیری، تاریخ شروع، مدت، سررسید، پیشرفت و مستند دارد.</li><li>سطح باقیمانده‌ی هدف هنگام برنامه‌ریزی تعیین و پس از اقدام‌ها در بازنگری بعدی تأیید می‌شود.</li><li>مسئول پیگیری دست‌کم فصلی پیشرفت را به‌روز می‌کند؛ اقدام‌های سررسیدگذشته به مدیر واحد و سپس کارگروه ارجاع می‌شوند (فاصله‌ها قابل تنظیم).</li><li>پس از انجام اقدام‌ها، مالک ریسک دوباره ارزیابی می‌کند (باقیمانده) و سطح باقیمانده را با نام و تاریخ می‌پذیرد.</li><li>ریسک‌های اختلال شدید، برنامه‌ی تداوم کسب‌وکار از مالک تخصصی خود نیز می‌گیرند.</li><li>مصوبات کمیته یا کارگروه که اقدام لازم دارند، به اقدام تیمار پیوسته به ریسک تبدیل می‌شوند.</li></ol><p><strong>وضعیت‌های اقدام.</strong> برنامه‌ریزی‌شده، در جریان، انجام‌شده، لغوشده؛ «سررسیدگذشته» از تاریخ سررسید محاسبه می‌شود.</p>",
+      "en": "<p><strong>Strategies for risks.</strong> Accept (no specific action, monitor); transfer or share (insurance, outsourcing, contract terms); avoid or eliminate (remove the source by engineering or technology); reduce (actions that lower probability or severity).</p><p><strong>Strategies for opportunities.</strong> Exploit (make sure it happens); enhance (raise probability or benefit); share (partner to use it); accept (record, little or no action).</p><p><strong>Steps.</strong></p><ol><li>The risk owner proposes the strategy and actions; the working group (medium) or the committee (high) approves.</li><li>Each action has a description, responsible unit, doer, follow-up owner, start date, duration, due date, progress and evidence.</li><li>The target residual level is set at planning time and confirmed after the actions at the next review.</li><li>The follow-up owner updates progress at least quarterly; overdue actions are escalated to the unit manager, then the working group (escalation delays are settings).</li><li>When the actions are done, the risk owner reassesses (residual) and accepts the residual level by name and date.</li><li>Severe-disruption risks also get a business continuity plan from their specialist owner.</li><li>Committee or working-group decisions that require action become treatment actions linked to the risk.</li></ol><p><strong>Action states.</strong> Planned, in progress, done, cancelled; overdue is computed from the due date.</p>"
+    },
+    "keywords": {
+      "fa": "ریسک، ریسک سازمانی، ISO 31000",
+      "en": "risk, enterprise risk, ISO 31000"
+    },
+    "related": [
+      "ERM-PROC-01",
+      "ERM-PROC-02",
+      "ERM-PROC-03"
+    ]
+  }
+}

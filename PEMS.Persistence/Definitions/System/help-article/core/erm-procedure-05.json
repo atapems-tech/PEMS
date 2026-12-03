@@ -1,0 +1,53 @@
+{
+  "kind": "help-article",
+  "key": "erm-procedure-05",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "پایش و گزارش‌دهی",
+    "en": "Monitoring and reporting"
+  },
+  "description": {
+    "fa": "روش مرجع مدیریت ریسک‌های سازمانی (عمومی).",
+    "en": "Reference procedure of enterprise risk management (generic)."
+  },
+  "payload": {
+    "code": "ERM-PROC-05",
+    "category": "erm",
+    "categoryTitle": {
+      "fa": "ریسک سازمانی",
+      "en": "Enterprise risk"
+    },
+    "categoryIcon": "bi-shield-exclamation",
+    "type": "Workflow",
+    "order": 5,
+    "roles": [
+      "Erm.RiskManager",
+      "Erm.RiskExpert",
+      "Erm.RiskOwner",
+      "Erm.Committee",
+      "Erm.Auditor"
+    ],
+    "title": {
+      "fa": "پایش و گزارش‌دهی",
+      "en": "Monitoring and reporting"
+    },
+    "summary": {
+      "fa": "شاخص‌های کلیدی ریسک (KRI). برای ریسک‌های بالا تعیین می‌شوند. هر KRI واحد مالک، دوره، جهت (افزایش بد یا خوب)، هدف، حد هشدار، حد تحمل و حد نقض (۰۲) و ریسک‌های مرتبط دارد. مقادیر برای هر دوره ثبت می‌شود؛ رنگ وضعیت از حدود می‌آید؛ نقض حد، مالک و کارشناس ریسک را آگاه می‌کند و بازنگری ریسک‌های مرتبط را آغ",
+      "en": "Key risk indicators (KRIs). Set for high risks. Each KRI has an owner unit, period, direction (increase is bad or good), target, warning, tolerance and breach limits (02), and linked risks. Values are recorded per period; the status colour follows the limits; a breach notifies the owner and the risk"
+    },
+    "body": {
+      "fa": "<p><strong>شاخص‌های کلیدی ریسک (KRI).</strong> برای ریسک‌های بالا تعیین می‌شوند. هر KRI واحد مالک، دوره، جهت (افزایش بد یا خوب)، هدف، حد هشدار، حد تحمل و حد نقض (۰۲) و ریسک‌های مرتبط دارد. مقادیر برای هر دوره ثبت می‌شود؛ رنگ وضعیت از حدود می‌آید؛ نقض حد، مالک و کارشناس ریسک را آگاه می‌کند و بازنگری ریسک‌های مرتبط را آغاز می‌کند.</p><p><strong>رخدادها و زیان‌ها.</strong> هر کارمند می‌تواند رخداد ریسکی را گزارش کند: تاریخ، ریسک مرتبط، شرح، پیامد، مبلغ زیان، گزارش‌دهنده، درس‌آموخته. کارشناس ریسک آن را بررسی و در صورت نیاز ریسک مرتبط را دوباره ارزیابی می‌کند.</p><p><strong>گزارش فصلی مالکان تخصصی.</strong> هر مالک تخصصی گزارش فصلی ریسک‌های بالای حوزه، اقدام‌های باز، رخدادهای مهم و نکات را می‌فرستد.</p><p><strong>گزارش ماهانه‌ی ریسک سازمانی.</strong> کارشناس ریسک هر ماه از ثبت تهیه می‌کند: خلاصه‌ی مدیریتی، ماتریس ریسک و فرصت، ریسک‌های برتر، ریسک‌ها به تفکیک واحد و دسته، وضعیت تیمار به تفکیک واحد، وضعیت KRI، رخدادها؛ با توضیح برای هر بخش، تأیید مدیر ریسک و ارسال به کمیته.</p><p><strong>سند پروفایل ریسک (سالانه).</strong> بخش‌ها: مقدمه و چکیده؛ مدل مرجع و روش (ISO 31000، COSO ERM)؛ حاکمیت و فرهنگ؛ راهبرد، اشتها و معیارها؛ وضعیت ریسک (خلاصه، ماتریس‌ها، ریسک‌های برتر، به تفکیک واحد و دسته، تیمار، کنترل‌ها، تداوم کسب‌وکار)؛ پایش (KRI، بلوغ، ممیزی، مسیر استقرار)؛ کارهای باز فرآیند؛ ارزیابی بلوغ؛ تحلیل شکاف؛ جمع‌بندی؛ پیوست وضعیت داده‌ها.</p><p><strong>فهرست گزارش‌ها.</strong> هر گزارش ریسک یا بحران با کد، عنوان، تاریخ، تهیه‌کننده، نوع، چارچوب، فایل، وضعیت اعتبار (جاری، نیازمند بازبینی، جایگزین‌شده) و محل ورود داده‌اش به ثبت فهرست می‌شود.</p>",
+      "en": "<p><strong>Key risk indicators (KRIs).</strong> Set for high risks. Each KRI has an owner unit, period, direction (increase is bad or good), target, warning, tolerance and breach limits (02), and linked risks. Values are recorded per period; the status colour follows the limits; a breach notifies the owner and the risk expert and triggers a review of the linked risks.</p><p><strong>Events and losses.</strong> Any employee may report a risk event: date, linked risk, description, consequence, loss amount, reporter, lesson learned. The risk expert reviews it and, if needed, reassesses the linked risk.</p><p><strong>Specialist quarterly report.</strong> Each specialist owner sends a quarterly report of the high risks of the area, open actions, important events and notes.</p><p><strong>Monthly enterprise risk report.</strong> Prepared each month by the risk expert from the register: management summary, risk and opportunity matrices, top risks, risks by unit and category, treatment status by unit, KRI status, events; with commentary per section, approved by the risk manager, sent to the committee.</p><p><strong>Risk profile document (yearly).</strong> Sections: introduction and summary; reference model and method (ISO 31000, COSO ERM); governance and culture; strategy, appetite and criteria; risk status (summary, matrices, top risks, by unit, by category, treatment, controls, business continuity); monitoring (KRIs, maturity, audit, roadmap); open tasks of the process; maturity assessment; gap analysis; conclusion; appendix on data status.</p><p><strong>Report register.</strong> Each risk or crisis report is listed with code, title, date, author, type, framework, file, validity status (current, needs review, superseded) and where its data entered the register.</p>"
+    },
+    "keywords": {
+      "fa": "ریسک، ریسک سازمانی، ISO 31000",
+      "en": "risk, enterprise risk, ISO 31000"
+    },
+    "related": [
+      "ERM-PROC-01",
+      "ERM-PROC-02",
+      "ERM-PROC-03"
+    ]
+  }
+}

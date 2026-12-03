@@ -1,0 +1,60 @@
+{
+  "kind": "action",
+  "key": "erm-appetite-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ثبت: اشتهای ریسک",
+    "en": "Create: Risk appetite"
+  },
+  "description": {
+    "fa": "یک ردیف ثبت می‌کند.",
+    "en": "Creates a row."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "action.steps",
+    "parameters": {
+      "steps": [
+        {
+          "handler": "record.create",
+          "as": "row",
+          "parameters": {
+            "recordType": "erm-appetite",
+            "map": {
+              "area": "area",
+              "areaFa": "areaFa",
+              "level": "level",
+              "statement": "statement",
+              "statementFa": "statementFa",
+              "indicator": "indicator",
+              "indicatorFa": "indicatorFa",
+              "approvedOn": "approvedOn"
+            },
+            "required": [
+              "area",
+              "areaFa",
+              "level"
+            ],
+            "unique": []
+          }
+        },
+        {
+          "handler": "workflow.start",
+          "values": {
+            "recordId": "step:row.id"
+          },
+          "parameters": {
+            "workflow": "erm-approval",
+            "recordType": "erm-appetite"
+          }
+        }
+      ]
+    },
+    "success": {
+      "fa": "ذخیره شد.",
+      "en": "Saved."
+    },
+    "redirect": "/p/erm-appetite"
+  }
+}

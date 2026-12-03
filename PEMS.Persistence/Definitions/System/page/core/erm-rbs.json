@@ -1,0 +1,109 @@
+{
+  "kind": "page",
+  "key": "erm-rbs",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ساختار شکست ریسک",
+    "en": "Risk breakdown structure"
+  },
+  "description": {
+    "fa": "درخت RBS: دسته‌های سطح ۱ و گروه‌ها و عنوان‌های آن.",
+    "en": "RBS tree: level 1 categories and their groups and titles."
+  },
+  "payload": {
+    "layout": "list-page",
+    "route": "erm-rbs",
+    "template": "entity-list",
+    "args": {
+      "id": "erm-rbs",
+      "url": "/d/erm-rbs-grid",
+      "idField": "id",
+      "viewsKey": "erm-rbs",
+      "columns": [
+        {
+          "key": "code",
+          "header": {
+            "fa": "کد",
+            "en": "Code"
+          },
+          "width": 140
+        },
+        {
+          "key": "title",
+          "header": {
+            "fa": "عنوان (انگلیسی)",
+            "en": "Title (English)"
+          },
+          "width": 280
+        },
+        {
+          "key": "parentName",
+          "header": {
+            "fa": "والد",
+            "en": "Parent"
+          },
+          "width": 140
+        },
+        {
+          "key": "level",
+          "header": {
+            "fa": "سطح",
+            "en": "Level"
+          },
+          "width": 140,
+          "type": "number"
+        },
+        {
+          "key": "isActive",
+          "header": {
+            "fa": "فعال",
+            "en": "Active"
+          },
+          "width": 140,
+          "type": "bool"
+        },
+        {
+          "key": "_actions",
+          "header": {
+            "fa": "عملیات",
+            "en": "Actions"
+          },
+          "type": "actions",
+          "width": 260,
+          "sortable": false,
+          "filterable": false,
+          "actions": [
+            {
+              "key": "edit",
+              "label": {
+                "fa": "ویرایش",
+                "en": "Edit"
+              },
+              "url": "/f/erm-rbs-edit/{id}",
+              "method": "get"
+            },
+            {
+              "key": "toggle",
+              "label": {
+                "fa": "فعال / غیرفعال",
+                "en": "Activate / deactivate"
+              },
+              "url": "/a/erm-rbs-toggle",
+              "method": "post",
+              "confirm": {
+                "fa": "وضعیت تغییر کند؟",
+                "en": "Change the status?"
+              }
+            }
+          ]
+        }
+      ],
+      "newUrl": "/f/erm-rbs-create",
+      "newLabel": {
+        "fa": "جدید: ساختار شکست ریسک",
+        "en": "New: Risk breakdown structure"
+      }
+    }
+  }
+}

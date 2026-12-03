@@ -1,0 +1,101 @@
+{
+  "kind": "page",
+  "key": "erm-kri-value",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "مقادیر شاخص‌ها",
+    "en": "KRI values"
+  },
+  "description": {
+    "fa": "مقادیر دوره‌ای یک شاخص.",
+    "en": "Periodic values of a KRI."
+  },
+  "payload": {
+    "layout": "list-page",
+    "route": "erm-kri-value",
+    "template": "entity-list",
+    "args": {
+      "id": "erm-kri-value",
+      "url": "/d/erm-kri-value-grid",
+      "idField": "id",
+      "viewsKey": "erm-kri-value",
+      "columns": [
+        {
+          "key": "kriCode",
+          "header": {
+            "fa": "شاخص",
+            "en": "KRI"
+          },
+          "width": 140
+        },
+        {
+          "key": "period",
+          "header": {
+            "fa": "دوره (مثلا ۱۴۰۴-۰۱)",
+            "en": "Period (e.g. 1404-01)"
+          },
+          "width": 140
+        },
+        {
+          "key": "value",
+          "header": {
+            "fa": "مقدار",
+            "en": "Value"
+          },
+          "width": 140,
+          "type": "number"
+        },
+        {
+          "key": "verified",
+          "header": {
+            "fa": "تأییدشده",
+            "en": "Verified"
+          },
+          "width": 140,
+          "type": "bool"
+        },
+        {
+          "key": "_actions",
+          "header": {
+            "fa": "عملیات",
+            "en": "Actions"
+          },
+          "type": "actions",
+          "width": 260,
+          "sortable": false,
+          "filterable": false,
+          "actions": [
+            {
+              "key": "edit",
+              "label": {
+                "fa": "ویرایش",
+                "en": "Edit"
+              },
+              "url": "/f/erm-kri-value-edit/{id}",
+              "method": "get"
+            },
+            {
+              "key": "toggle",
+              "label": {
+                "fa": "فعال / غیرفعال",
+                "en": "Activate / deactivate"
+              },
+              "url": "/a/erm-kri-value-toggle",
+              "method": "post",
+              "confirm": {
+                "fa": "وضعیت تغییر کند؟",
+                "en": "Change the status?"
+              }
+            }
+          ]
+        }
+      ],
+      "newUrl": "/f/erm-kri-value-create",
+      "newLabel": {
+        "fa": "جدید: مقادیر شاخص‌ها",
+        "en": "New: KRI values"
+      }
+    }
+  }
+}

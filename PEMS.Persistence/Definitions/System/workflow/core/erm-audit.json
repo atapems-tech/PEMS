@@ -1,0 +1,97 @@
+{
+  "kind": "workflow",
+  "key": "erm-audit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ممیزی ریسک",
+    "en": "Risk audit"
+  },
+  "description": {
+    "fa": "برنامه‌ریزی، اجرا و گزارش ممیزی داخلی ریسک.",
+    "en": "Plan, run and report an internal risk audit."
+  },
+  "payload": {
+    "module": "Erm",
+    "context": "Audit",
+    "name": "Risk audit",
+    "stages": [
+      {
+        "key": "planned",
+        "name": "Planned",
+        "nameFa": "برنامه‌ریزی‌شده",
+        "order": 1,
+        "stageType": "Sequential",
+        "responsibleRole": "Erm.Auditor",
+        "approvalStrategy": "AnyApproval",
+        "isMandatory": true
+      },
+      {
+        "key": "in-progress",
+        "name": "In progress",
+        "nameFa": "در جریان",
+        "order": 2,
+        "stageType": "Sequential",
+        "responsibleRole": "Erm.Auditor",
+        "approvalStrategy": "AnyApproval",
+        "isMandatory": true
+      },
+      {
+        "key": "reported",
+        "name": "Reported",
+        "nameFa": "گزارش‌شده",
+        "order": 3,
+        "stageType": "Sequential",
+        "responsibleRole": "Erm.RiskManager",
+        "approvalStrategy": "AnyApproval",
+        "isMandatory": true
+      }
+    ],
+    "transitions": [
+      {
+        "from": null,
+        "to": "planned",
+        "action": "Start",
+        "priority": 0,
+        "label": "Plan",
+        "labelFa": "برنامه‌ریزی"
+      },
+      {
+        "from": "planned",
+        "to": "in-progress",
+        "action": "Approve",
+        "priority": 0,
+        "label": "Start the audit",
+        "labelFa": "شروع ممیزی",
+        "permission": "Erm.Audit"
+      },
+      {
+        "from": "in-progress",
+        "to": "reported",
+        "action": "Approve",
+        "priority": 0,
+        "label": "Issue the report",
+        "labelFa": "صدور گزارش",
+        "permission": "Erm.Audit"
+      },
+      {
+        "from": "reported",
+        "to": null,
+        "action": "Approve",
+        "priority": 0,
+        "label": "Close",
+        "labelFa": "بستن",
+        "permission": "Erm.Manage"
+      },
+      {
+        "from": "planned",
+        "to": null,
+        "action": "Reject",
+        "priority": 0,
+        "label": "Cancel",
+        "labelFa": "لغو",
+        "permission": "Erm.Audit"
+      }
+    ]
+  }
+}

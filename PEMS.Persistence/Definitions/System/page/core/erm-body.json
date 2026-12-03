@@ -1,0 +1,109 @@
+{
+  "kind": "page",
+  "key": "erm-body",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ارکان حاکمیتی",
+    "en": "Governance bodies"
+  },
+  "description": {
+    "fa": "کمیته و کارگروه‌های ریسک؛ جلسات آن‌ها با رکورد جلسه ثبت می‌شود.",
+    "en": "Risk committee and working groups; their meetings use the Meeting record."
+  },
+  "payload": {
+    "layout": "list-page",
+    "route": "erm-body",
+    "template": "entity-list",
+    "args": {
+      "id": "erm-body",
+      "url": "/d/erm-body-grid",
+      "idField": "id",
+      "viewsKey": "erm-body",
+      "columns": [
+        {
+          "key": "code",
+          "header": {
+            "fa": "کد",
+            "en": "Code"
+          },
+          "width": 140
+        },
+        {
+          "key": "title",
+          "header": {
+            "fa": "عنوان (انگلیسی)",
+            "en": "Title (English)"
+          },
+          "width": 280
+        },
+        {
+          "key": "chairRole",
+          "header": {
+            "fa": "نقش رئیس (انگلیسی)",
+            "en": "Chair role (English)"
+          },
+          "width": 140
+        },
+        {
+          "key": "meetingsPerYear",
+          "header": {
+            "fa": "جلسات در سال",
+            "en": "Meetings per year"
+          },
+          "width": 140,
+          "type": "number"
+        },
+        {
+          "key": "isActive",
+          "header": {
+            "fa": "فعال",
+            "en": "Active"
+          },
+          "width": 140,
+          "type": "bool"
+        },
+        {
+          "key": "_actions",
+          "header": {
+            "fa": "عملیات",
+            "en": "Actions"
+          },
+          "type": "actions",
+          "width": 260,
+          "sortable": false,
+          "filterable": false,
+          "actions": [
+            {
+              "key": "edit",
+              "label": {
+                "fa": "ویرایش",
+                "en": "Edit"
+              },
+              "url": "/f/erm-body-edit/{id}",
+              "method": "get"
+            },
+            {
+              "key": "toggle",
+              "label": {
+                "fa": "فعال / غیرفعال",
+                "en": "Activate / deactivate"
+              },
+              "url": "/a/erm-body-toggle",
+              "method": "post",
+              "confirm": {
+                "fa": "وضعیت تغییر کند؟",
+                "en": "Change the status?"
+              }
+            }
+          ]
+        }
+      ],
+      "newUrl": "/f/erm-body-create",
+      "newLabel": {
+        "fa": "جدید: ارکان حاکمیتی",
+        "en": "New: Governance bodies"
+      }
+    }
+  }
+}

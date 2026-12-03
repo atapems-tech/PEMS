@@ -1,0 +1,99 @@
+{
+  "kind": "page",
+  "key": "erm-quarterly",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "گزارش‌های فصلی تخصصی",
+    "en": "Specialist quarterly reports"
+  },
+  "description": {
+    "fa": "ریسک‌های بالا، اقدام‌های باز و رخدادهای یک حوزه‌ی تخصصی در هر فصل.",
+    "en": "High risks, open actions and events of a specialist area per quarter."
+  },
+  "payload": {
+    "layout": "list-page",
+    "route": "erm-quarterly",
+    "template": "entity-list",
+    "args": {
+      "id": "erm-quarterly",
+      "url": "/d/erm-quarterly-grid",
+      "idField": "id",
+      "viewsKey": "erm-quarterly",
+      "columns": [
+        {
+          "key": "quarter",
+          "header": {
+            "fa": "فصل (مثلا ۱۴۰۴-۱)",
+            "en": "Quarter (e.g. 1404-Q1)"
+          },
+          "width": 140
+        },
+        {
+          "key": "unitName",
+          "header": {
+            "fa": "واحد",
+            "en": "Unit"
+          },
+          "width": 140
+        },
+        {
+          "key": "reporter",
+          "header": {
+            "fa": "گزارش‌دهنده",
+            "en": "Reporter"
+          },
+          "width": 140
+        },
+        {
+          "key": "status",
+          "header": {
+            "fa": "وضعیت",
+            "en": "Status"
+          },
+          "width": 140
+        },
+        {
+          "key": "_actions",
+          "header": {
+            "fa": "عملیات",
+            "en": "Actions"
+          },
+          "type": "actions",
+          "width": 260,
+          "sortable": false,
+          "filterable": false,
+          "actions": [
+            {
+              "key": "edit",
+              "label": {
+                "fa": "ویرایش",
+                "en": "Edit"
+              },
+              "url": "/f/erm-quarterly-edit/{id}",
+              "method": "get"
+            },
+            {
+              "key": "toggle",
+              "label": {
+                "fa": "فعال / غیرفعال",
+                "en": "Activate / deactivate"
+              },
+              "url": "/a/erm-quarterly-toggle",
+              "method": "post",
+              "confirm": {
+                "fa": "وضعیت تغییر کند؟",
+                "en": "Change the status?"
+              }
+            }
+          ]
+        }
+      ],
+      "newUrl": "/f/erm-quarterly-create",
+      "newLabel": {
+        "fa": "جدید: گزارش‌های فصلی تخصصی",
+        "en": "New: Specialist quarterly reports"
+      }
+    }
+  }
+}

@@ -1,0 +1,98 @@
+{
+  "kind": "form",
+  "key": "erm-body-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "جدید: ارکان حاکمیتی",
+    "en": "New: Governance bodies"
+  },
+  "description": {
+    "fa": "فرم رکورد.",
+    "en": "Form of the record."
+  },
+  "payload": {
+    "id": "erm-body-create",
+    "openIn": "dialog",
+    "title": {
+      "fa": "جدید: ارکان حاکمیتی",
+      "en": "New: Governance bodies"
+    },
+    "submitLabel": {
+      "fa": "ذخیره",
+      "en": "Save"
+    },
+    "actionKey": "erm-body-create",
+    "columns": 2,
+    "warnOnLeave": true,
+    "fields": [
+      {
+        "name": "code",
+        "label": {
+          "fa": "کد",
+          "en": "Code"
+        },
+        "kind": "text",
+        "required": true,
+        "maxLength": 20
+      },
+      {
+        "name": "title",
+        "label": {
+          "fa": "عنوان (انگلیسی)",
+          "en": "Title (English)"
+        },
+        "kind": "text",
+        "required": true,
+        "maxLength": 200
+      },
+      {
+        "name": "titleFa",
+        "label": {
+          "fa": "عنوان (فارسی)",
+          "en": "Title (Persian)"
+        },
+        "kind": "text",
+        "required": true,
+        "maxLength": 200
+      },
+      {
+        "name": "chairRole",
+        "label": {
+          "fa": "نقش رئیس (انگلیسی)",
+          "en": "Chair role (English)"
+        },
+        "kind": "text",
+        "maxLength": 200
+      },
+      {
+        "name": "chairRoleFa",
+        "label": {
+          "fa": "نقش رئیس (فارسی)",
+          "en": "Chair role (Persian)"
+        },
+        "kind": "text",
+        "maxLength": 200
+      },
+      {
+        "name": "meetingsPerYear",
+        "label": {
+          "fa": "جلسات در سال",
+          "en": "Meetings per year"
+        },
+        "kind": "number",
+        "min": 0,
+        "max": 52
+      },
+      {
+        "name": "documentRef",
+        "label": {
+          "fa": "منشور یا دستورالعمل",
+          "en": "Charter or instruction"
+        },
+        "kind": "text",
+        "maxLength": 100
+      }
+    ]
+  }
+}

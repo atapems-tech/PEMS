@@ -1,0 +1,57 @@
+{
+  "kind": "reference-data",
+  "key": "erm-action-state",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "وضعیت اقدام",
+    "en": "Action states"
+  },
+  "description": {
+    "fa": "مقادیر پیش‌فرض؛ مشتری می‌تواند اضافه، تغییر نام یا غیرفعال کند.",
+    "en": "Shipped values; a customer may add, rename or deactivate."
+  },
+  "payload": {
+    "list": "erm-action-state",
+    "recordType": "erm-action-state",
+    "owner": "platform",
+    "rows": [
+      {
+        "key": "PLANNED",
+        "values": {
+          "code": "PLANNED",
+          "title": "Planned",
+          "titleFa": "برنامه‌ریزی‌شده",
+          "displayOrder": 10
+        }
+      },
+      {
+        "key": "IN_PROGRESS",
+        "values": {
+          "code": "IN_PROGRESS",
+          "title": "In progress",
+          "titleFa": "در جریان",
+          "displayOrder": 20
+        }
+      },
+      {
+        "key": "DONE",
+        "values": {
+          "code": "DONE",
+          "title": "Done",
+          "titleFa": "انجام‌شده",
+          "displayOrder": 30
+        }
+      },
+      {
+        "key": "CANCELLED",
+        "values": {
+          "code": "CANCELLED",
+          "title": "Cancelled",
+          "titleFa": "لغوشده",
+          "displayOrder": 40
+        }
+      }
+    ]
+  }
+}

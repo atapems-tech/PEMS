@@ -1,0 +1,84 @@
+{
+  "kind": "record-type",
+  "key": "erm-criteria",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "معیارهای ریسک",
+    "en": "Risk criteria"
+  },
+  "description": {
+    "fa": "آستانه‌های امتیاز یک نسخه از معیارها؛ مقیاس‌ها در روش مرجع آمده است.",
+    "en": "Scoring thresholds of a criteria version; the scales are in the reference procedure."
+  },
+  "payload": {
+    "titleField": "title",
+    "fields": [
+      {
+        "name": "title",
+        "type": "text",
+        "title": {
+          "fa": "عنوان نسخه (انگلیسی)",
+          "en": "Version title (English)"
+        },
+        "maxLength": 200,
+        "required": true
+      },
+      {
+        "name": "titleFa",
+        "type": "text",
+        "title": {
+          "fa": "عنوان نسخه (فارسی)",
+          "en": "Version title (Persian)"
+        },
+        "maxLength": 200,
+        "required": true
+      },
+      {
+        "name": "mediumFrom",
+        "type": "number",
+        "title": {
+          "fa": "متوسط از عدد اولویت",
+          "en": "Medium from RPN"
+        },
+        "min": 1,
+        "max": 25,
+        "default": 6
+      },
+      {
+        "name": "highFrom",
+        "type": "number",
+        "title": {
+          "fa": "بالا از عدد اولویت",
+          "en": "High from RPN"
+        },
+        "min": 1,
+        "max": 25,
+        "default": 10
+      },
+      {
+        "name": "approvedOn",
+        "type": "date",
+        "title": {
+          "fa": "تاریخ تصویب",
+          "en": "Approved on"
+        }
+      },
+      {
+        "name": "status",
+        "type": "status",
+        "workflow": "erm-approval",
+        "title": {
+          "fa": "وضعیت",
+          "en": "Status"
+        }
+      }
+    ],
+    "permissions": {
+      "read": "Erm.View",
+      "create": "Erm.Configure",
+      "edit": "Erm.Configure",
+      "delete": "Erm.Configure"
+    }
+  }
+}

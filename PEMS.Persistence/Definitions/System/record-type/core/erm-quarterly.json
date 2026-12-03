@@ -1,0 +1,89 @@
+{
+  "kind": "record-type",
+  "key": "erm-quarterly",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "گزارش‌های فصلی تخصصی",
+    "en": "Specialist quarterly reports"
+  },
+  "description": {
+    "fa": "ریسک‌های بالا، اقدام‌های باز و رخدادهای یک حوزه‌ی تخصصی در هر فصل.",
+    "en": "High risks, open actions and events of a specialist area per quarter."
+  },
+  "payload": {
+    "titleField": "quarter",
+    "fields": [
+      {
+        "name": "quarter",
+        "type": "text",
+        "maxLength": 20,
+        "title": {
+          "fa": "فصل (مثلا ۱۴۰۴-۱)",
+          "en": "Quarter (e.g. 1404-Q1)"
+        },
+        "required": true
+      },
+      {
+        "name": "unitId",
+        "type": "lookup",
+        "target": "erm-unit",
+        "title": {
+          "fa": "حوزه‌ی تخصصی",
+          "en": "Specialist area"
+        },
+        "required": true
+      },
+      {
+        "name": "reporter",
+        "type": "user",
+        "title": {
+          "fa": "گزارش‌دهنده",
+          "en": "Reporter"
+        }
+      },
+      {
+        "name": "highRisks",
+        "type": "text",
+        "multiline": true,
+        "title": {
+          "fa": "ریسک‌های بالا",
+          "en": "High risks"
+        }
+      },
+      {
+        "name": "openActions",
+        "type": "text",
+        "multiline": true,
+        "title": {
+          "fa": "اقدام‌های باز",
+          "en": "Open actions"
+        }
+      },
+      {
+        "name": "notes",
+        "type": "text",
+        "multiline": true,
+        "title": {
+          "fa": "رخدادها و نکات",
+          "en": "Events and notes"
+        }
+      },
+      {
+        "name": "status",
+        "type": "status",
+        "workflow": "erm-approval",
+        "title": {
+          "fa": "وضعیت",
+          "en": "Status"
+        }
+      }
+    ],
+    "permissions": {
+      "read": "Erm.View",
+      "create": "Erm.Identify",
+      "edit": "Erm.Identify",
+      "delete": "Erm.Manage"
+    }
+  }
+}

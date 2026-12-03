@@ -1,0 +1,102 @@
+{
+  "kind": "reference-data",
+  "key": "erm-sample-entry",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ردیف‌های نمونه: ثبت ریسک‌ها و فرصت‌ها",
+    "en": "Demo rows: Risk and opportunity register"
+  },
+  "description": {
+    "fa": "ردیف‌های نمونه‌ی ساختگی؛ فقط جایی که نمونه‌ها فعال است.",
+    "en": "Synthetic demo rows; applied only where samples are on."
+  },
+  "payload": {
+    "list": "erm-sample-entry",
+    "recordType": "erm-entry",
+    "owner": "application",
+    "sample": true,
+    "rows": [
+      {
+        "key": "PRD-001",
+        "values": {
+          "code": "PRD-001",
+          "unitId": "PRD",
+          "entryType": "RISK",
+          "origin": "TECHNICAL",
+          "identifiedOn": "2025-01-10",
+          "strategy": "REDUCE",
+          "rbsId": "RBS-3-01",
+          "severity": 4,
+          "probability": 3,
+          "description": "Unplanned stop of a key line",
+          "descriptionFa": "توقف برنامه‌ریزی‌نشده‌ی یک خط کلیدی",
+          "cause": "Ageing equipment",
+          "causeFa": "فرسودگی تجهیزات",
+          "consequence": "Lost output",
+          "consequenceFa": "کاهش تولید"
+        }
+      },
+      {
+        "key": "FIN-001",
+        "values": {
+          "code": "FIN-001",
+          "unitId": "FIN",
+          "entryType": "RISK",
+          "origin": "EXTERNAL",
+          "identifiedOn": "2025-01-10",
+          "strategy": "TRANSFER",
+          "rbsId": "RBS-2-01",
+          "severity": 3,
+          "probability": 3,
+          "description": "Late customer payments",
+          "descriptionFa": "تأخیر در وصول مطالبات",
+          "cause": "Market slowdown",
+          "causeFa": "رکود بازار",
+          "consequence": "Cash shortage",
+          "consequenceFa": "کمبود نقدینگی"
+        }
+      },
+      {
+        "key": "ITS-001",
+        "values": {
+          "code": "ITS-001",
+          "unitId": "ITS",
+          "entryType": "RISK",
+          "origin": "TECHNICAL",
+          "identifiedOn": "2025-01-10",
+          "strategy": "REDUCE",
+          "rbsId": "RBS-3-01",
+          "severity": 5,
+          "probability": 2,
+          "description": "Loss of a central server",
+          "descriptionFa": "از کار افتادن سرور مرکزی",
+          "cause": "No tested backup",
+          "causeFa": "نبود پشتیبان آزموده",
+          "consequence": "Service outage",
+          "consequenceFa": "قطع خدمت"
+        }
+      },
+      {
+        "key": "MNT-001",
+        "values": {
+          "code": "MNT-001",
+          "unitId": "MNT",
+          "entryType": "OPPORTUNITY",
+          "origin": "MANAGERIAL",
+          "identifiedOn": "2025-01-10",
+          "strategy": "EXPLOIT",
+          "rbsId": "RBS-3-01",
+          "severity": 3,
+          "probability": 4,
+          "description": "Condition monitoring on pumps",
+          "descriptionFa": "پایش وضعیت پمپ‌ها",
+          "cause": "New sensors available",
+          "causeFa": "در دسترس بودن حسگرهای تازه",
+          "consequence": "Fewer failures",
+          "consequenceFa": "خرابی کمتر"
+        }
+      }
+    ]
+  }
+}

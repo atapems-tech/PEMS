@@ -1,0 +1,21 @@
+{
+  "kind": "data-source",
+  "key": "erm-unit-options",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "گزینه‌های واحدهای ثبت‌کننده",
+    "en": "Registering units options"
+  },
+  "description": {
+    "fa": "گزینه‌ها برای فیلدهای انتخابی.",
+    "en": "Options for select fields."
+  },
+  "payload": {
+    "kind": "provider",
+    "provider": "record-options",
+    "parameters": {
+      "recordType": "erm-unit"
+    }
+  }
+}

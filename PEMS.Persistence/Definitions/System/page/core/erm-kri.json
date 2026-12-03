@@ -1,0 +1,144 @@
+{
+  "kind": "page",
+  "key": "erm-kri",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "شاخص‌های کلیدی ریسک",
+    "en": "Key risk indicators"
+  },
+  "description": {
+    "fa": "شاخص‌های ریسک‌های بالا با هدف و حدود.",
+    "en": "KRIs of high risks with target and limits."
+  },
+  "payload": {
+    "layout": "list-page",
+    "route": "erm-kri",
+    "template": "entity-list",
+    "args": {
+      "id": "erm-kri",
+      "url": "/d/erm-kri-grid",
+      "idField": "id",
+      "viewsKey": "erm-kri",
+      "columns": [
+        {
+          "key": "code",
+          "header": {
+            "fa": "کد",
+            "en": "Code"
+          },
+          "width": 140
+        },
+        {
+          "key": "title",
+          "header": {
+            "fa": "عنوان (انگلیسی)",
+            "en": "Title (English)"
+          },
+          "width": 280
+        },
+        {
+          "key": "unitName",
+          "header": {
+            "fa": "واحد",
+            "en": "Unit"
+          },
+          "width": 140
+        },
+        {
+          "key": "period",
+          "header": {
+            "fa": "دوره",
+            "en": "Period"
+          },
+          "width": 140
+        },
+        {
+          "key": "target",
+          "header": {
+            "fa": "هدف",
+            "en": "Target"
+          },
+          "width": 140,
+          "type": "number"
+        },
+        {
+          "key": "warning",
+          "header": {
+            "fa": "حد هشدار",
+            "en": "Warning limit"
+          },
+          "width": 140,
+          "type": "number"
+        },
+        {
+          "key": "tolerance",
+          "header": {
+            "fa": "حد تحمل",
+            "en": "Tolerance limit"
+          },
+          "width": 140,
+          "type": "number"
+        },
+        {
+          "key": "breach",
+          "header": {
+            "fa": "حد نقض",
+            "en": "Breach limit"
+          },
+          "width": 140,
+          "type": "number"
+        },
+        {
+          "key": "_actions",
+          "header": {
+            "fa": "عملیات",
+            "en": "Actions"
+          },
+          "type": "actions",
+          "width": 260,
+          "sortable": false,
+          "filterable": false,
+          "actions": [
+            {
+              "key": "open",
+              "label": {
+                "fa": "باز کردن",
+                "en": "Open"
+              },
+              "url": "/p/erm-kri-details?id={id}",
+              "method": "get"
+            },
+            {
+              "key": "edit",
+              "label": {
+                "fa": "ویرایش",
+                "en": "Edit"
+              },
+              "url": "/f/erm-kri-edit/{id}",
+              "method": "get"
+            },
+            {
+              "key": "toggle",
+              "label": {
+                "fa": "فعال / غیرفعال",
+                "en": "Activate / deactivate"
+              },
+              "url": "/a/erm-kri-toggle",
+              "method": "post",
+              "confirm": {
+                "fa": "وضعیت تغییر کند؟",
+                "en": "Change the status?"
+              }
+            }
+          ]
+        }
+      ],
+      "newUrl": "/f/erm-kri-create",
+      "newLabel": {
+        "fa": "جدید: شاخص‌های کلیدی ریسک",
+        "en": "New: Key risk indicators"
+      }
+    }
+  }
+}

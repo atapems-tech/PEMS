@@ -1,0 +1,33 @@
+{
+  "kind": "data-source",
+  "key": "erm-events-by-risk",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "رخدادها و زیان‌ها به تفکیک ریسک",
+    "en": "Events and losses by risk"
+  },
+  "description": {
+    "fa": "شمارش‌ها برای داشبورد ریسک سازمانی.",
+    "en": "Counts for the enterprise risk dashboard."
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record-aggregate",
+    "parameters": {
+      "recordType": "erm-event",
+      "groupBy": "entryId",
+      "measures": [
+        {
+          "name": "count",
+          "fn": "count"
+        },
+        {
+          "name": "loss",
+          "fn": "sum",
+          "field": "loss"
+        }
+      ]
+    }
+  }
+}

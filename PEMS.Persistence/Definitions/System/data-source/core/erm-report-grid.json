@@ -1,0 +1,41 @@
+{
+  "kind": "data-source",
+  "key": "erm-report-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "فهرست فهرست گزارش‌های ریسک",
+    "en": "Risk report register list"
+  },
+  "description": {
+    "fa": "خواندن فهرست برای صفحه.",
+    "en": "List read for the page."
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "erm-report",
+      "fields": [
+        "code",
+        "title",
+        "titleFa",
+        "reportDate",
+        "author",
+        "framework",
+        "validity",
+        "remark",
+        "isActive"
+      ],
+      "search": [
+        "code",
+        "title",
+        "framework",
+        "titleFa"
+      ],
+      "sort": [
+        "code"
+      ]
+    }
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "kind": "action",
+  "key": "erm-finding-update",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ویرایش: یافته‌های ممیزی",
+    "en": "Edit: Audit findings"
+  },
+  "description": {
+    "fa": "یک ردیف را ویرایش می‌کند (شناسه‌ی ارسالی آن را مشخص می‌کند).",
+    "en": "Updates a row (the posted id names it)."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.update",
+    "parameters": {
+      "recordType": "erm-finding",
+      "map": {
+        "auditId": "auditId",
+        "findingClass": "findingClass",
+        "text": "text",
+        "textFa": "textFa",
+        "dueOn": "dueOn",
+        "capaRef": "capaRef"
+      },
+      "required": [
+        "auditId",
+        "findingClass"
+      ],
+      "unique": []
+    },
+    "success": {
+      "fa": "ذخیره شد.",
+      "en": "Saved."
+    },
+    "redirect": "/p/erm-finding"
+  }
+}

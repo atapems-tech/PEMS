@@ -1,0 +1,128 @@
+{
+  "kind": "form",
+  "key": "erm-event-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "جدید: رخدادها و زیان‌ها",
+    "en": "New: Risk events and losses"
+  },
+  "description": {
+    "fa": "فرم رکورد.",
+    "en": "Form of the record."
+  },
+  "payload": {
+    "id": "erm-event-create",
+    "openIn": "dialog",
+    "title": {
+      "fa": "جدید: رخدادها و زیان‌ها",
+      "en": "New: Risk events and losses"
+    },
+    "submitLabel": {
+      "fa": "ذخیره",
+      "en": "Save"
+    },
+    "actionKey": "erm-event-create",
+    "columns": 2,
+    "warnOnLeave": true,
+    "fields": [
+      {
+        "name": "code",
+        "label": {
+          "fa": "کد",
+          "en": "Code"
+        },
+        "kind": "text",
+        "maxLength": 30
+      },
+      {
+        "name": "occurredOn",
+        "label": {
+          "fa": "تاریخ رخداد",
+          "en": "Occurred on"
+        },
+        "kind": "date",
+        "required": true
+      },
+      {
+        "name": "entryId",
+        "label": {
+          "fa": "ریسک مرتبط",
+          "en": "Linked risk"
+        },
+        "kind": "select",
+        "optionsFrom": "erm-entry-options"
+      },
+      {
+        "name": "description",
+        "label": {
+          "fa": "شرح (انگلیسی)",
+          "en": "Description (English)"
+        },
+        "kind": "text",
+        "maxLength": 500
+      },
+      {
+        "name": "descriptionFa",
+        "label": {
+          "fa": "شرح (فارسی)",
+          "en": "Description (Persian)"
+        },
+        "kind": "text",
+        "maxLength": 500
+      },
+      {
+        "name": "consequence",
+        "label": {
+          "fa": "پیامد (انگلیسی)",
+          "en": "Consequence (English)"
+        },
+        "kind": "textArea",
+        "span": 2
+      },
+      {
+        "name": "consequenceFa",
+        "label": {
+          "fa": "پیامد (فارسی)",
+          "en": "Consequence (Persian)"
+        },
+        "kind": "textArea",
+        "span": 2
+      },
+      {
+        "name": "loss",
+        "label": {
+          "fa": "مبلغ زیان",
+          "en": "Loss amount"
+        },
+        "kind": "number"
+      },
+      {
+        "name": "reporter",
+        "label": {
+          "fa": "گزارش‌دهنده",
+          "en": "Reporter"
+        },
+        "kind": "text"
+      },
+      {
+        "name": "lesson",
+        "label": {
+          "fa": "درس‌آموخته (انگلیسی)",
+          "en": "Lesson learned (English)"
+        },
+        "kind": "textArea",
+        "span": 2
+      },
+      {
+        "name": "lessonFa",
+        "label": {
+          "fa": "درس‌آموخته (فارسی)",
+          "en": "Lesson learned (Persian)"
+        },
+        "kind": "textArea",
+        "span": 2
+      }
+    ]
+  }
+}

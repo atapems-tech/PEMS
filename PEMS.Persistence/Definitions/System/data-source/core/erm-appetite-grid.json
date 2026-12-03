@@ -1,0 +1,42 @@
+{
+  "kind": "data-source",
+  "key": "erm-appetite-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "فهرست اشتهای ریسک",
+    "en": "Risk appetite list"
+  },
+  "description": {
+    "fa": "خواندن فهرست برای صفحه.",
+    "en": "List read for the page."
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "erm-appetite",
+      "fields": [
+        "area",
+        "areaFa",
+        "level",
+        "statement",
+        "statementFa",
+        "indicator",
+        "indicatorFa",
+        "approvedOn",
+        "status",
+        "isActive"
+      ],
+      "search": [
+        "area",
+        "statement",
+        "indicator",
+        "areaFa"
+      ],
+      "sort": [
+        "area"
+      ]
+    }
+  }
+}

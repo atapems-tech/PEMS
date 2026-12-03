@@ -1,0 +1,52 @@
+{
+  "kind": "data-source",
+  "key": "erm-event-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "فهرست رخدادها و زیان‌ها",
+    "en": "Risk events and losses list"
+  },
+  "description": {
+    "fa": "خواندن فهرست برای صفحه.",
+    "en": "List read for the page."
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "erm-event",
+      "fields": [
+        "code",
+        "occurredOn",
+        "entryId",
+        "description",
+        "descriptionFa",
+        "consequence",
+        "consequenceFa",
+        "loss",
+        "reporter",
+        "lesson",
+        "lessonFa",
+        "status",
+        "isActive"
+      ],
+      "search": [
+        "code",
+        "description",
+        "consequence",
+        "descriptionFa"
+      ],
+      "sort": [
+        "code"
+      ],
+      "lookups": [
+        {
+          "name": "entryCode",
+          "field": "entryId",
+          "label": "code"
+        }
+      ]
+    }
+  }
+}

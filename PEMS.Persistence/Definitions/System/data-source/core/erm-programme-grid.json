@@ -1,0 +1,43 @@
+{
+  "kind": "data-source",
+  "key": "erm-programme-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "فهرست اعلام ریسک برنامه‌ها",
+    "en": "Programme risk declarations list"
+  },
+  "description": {
+    "fa": "خواندن فهرست برای صفحه.",
+    "en": "List read for the page."
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "erm-programme",
+      "fields": [
+        "code",
+        "title",
+        "titleFa",
+        "perspective",
+        "perspectiveFa",
+        "declarationResult",
+        "declaredOn",
+        "assessedOn",
+        "highestLevel",
+        "owner",
+        "isActive"
+      ],
+      "search": [
+        "code",
+        "title",
+        "perspective",
+        "titleFa"
+      ],
+      "sort": [
+        "code"
+      ]
+    }
+  }
+}

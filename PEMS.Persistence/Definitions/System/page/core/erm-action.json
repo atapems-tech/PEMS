@@ -1,0 +1,125 @@
+{
+  "kind": "page",
+  "key": "erm-action",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "اقدام‌های تیمار",
+    "en": "Treatment actions"
+  },
+  "description": {
+    "fa": "اقدام‌های برنامه‌ی تیمار با انجام‌دهنده، مسئول پیگیری، سررسید و پیشرفت.",
+    "en": "Actions of a treatment plan with doer, follow-up owner, due date and progress."
+  },
+  "payload": {
+    "layout": "list-page",
+    "route": "erm-action",
+    "template": "entity-list",
+    "args": {
+      "id": "erm-action",
+      "url": "/d/erm-action-grid",
+      "idField": "id",
+      "viewsKey": "erm-action",
+      "columns": [
+        {
+          "key": "code",
+          "header": {
+            "fa": "کد",
+            "en": "Code"
+          },
+          "width": 140
+        },
+        {
+          "key": "entryCode",
+          "header": {
+            "fa": "ریسک",
+            "en": "Risk"
+          },
+          "width": 140
+        },
+        {
+          "key": "description",
+          "header": {
+            "fa": "شرح (انگلیسی)",
+            "en": "Description (English)"
+          },
+          "width": 280
+        },
+        {
+          "key": "doer",
+          "header": {
+            "fa": "انجام‌دهنده",
+            "en": "Doer"
+          },
+          "width": 140
+        },
+        {
+          "key": "dueOn",
+          "header": {
+            "fa": "سررسید",
+            "en": "Due"
+          },
+          "width": 140,
+          "type": "date"
+        },
+        {
+          "key": "progress",
+          "header": {
+            "fa": "پیشرفت ٪",
+            "en": "Progress %"
+          },
+          "width": 140,
+          "type": "number"
+        },
+        {
+          "key": "actionState",
+          "header": {
+            "fa": "وضعیت",
+            "en": "State"
+          },
+          "width": 140
+        },
+        {
+          "key": "_actions",
+          "header": {
+            "fa": "عملیات",
+            "en": "Actions"
+          },
+          "type": "actions",
+          "width": 260,
+          "sortable": false,
+          "filterable": false,
+          "actions": [
+            {
+              "key": "edit",
+              "label": {
+                "fa": "ویرایش",
+                "en": "Edit"
+              },
+              "url": "/f/erm-action-edit/{id}",
+              "method": "get"
+            },
+            {
+              "key": "toggle",
+              "label": {
+                "fa": "فعال / غیرفعال",
+                "en": "Activate / deactivate"
+              },
+              "url": "/a/erm-action-toggle",
+              "method": "post",
+              "confirm": {
+                "fa": "وضعیت تغییر کند؟",
+                "en": "Change the status?"
+              }
+            }
+          ]
+        }
+      ],
+      "newUrl": "/f/erm-action-create",
+      "newLabel": {
+        "fa": "جدید: اقدام‌های تیمار",
+        "en": "New: Treatment actions"
+      }
+    }
+  }
+}

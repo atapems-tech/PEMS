@@ -1,0 +1,39 @@
+{
+  "kind": "reference-data",
+  "key": "erm-assessment-kind",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "نوع ارزیابی",
+    "en": "Assessment kinds"
+  },
+  "description": {
+    "fa": "مقادیر پیش‌فرض؛ مشتری می‌تواند اضافه، تغییر نام یا غیرفعال کند.",
+    "en": "Shipped values; a customer may add, rename or deactivate."
+  },
+  "payload": {
+    "list": "erm-assessment-kind",
+    "recordType": "erm-assessment-kind",
+    "owner": "platform",
+    "rows": [
+      {
+        "key": "INHERENT",
+        "values": {
+          "code": "INHERENT",
+          "title": "Inherent",
+          "titleFa": "ذاتی",
+          "displayOrder": 10
+        }
+      },
+      {
+        "key": "RESIDUAL",
+        "values": {
+          "code": "RESIDUAL",
+          "title": "Residual",
+          "titleFa": "باقیمانده",
+          "displayOrder": 20
+        }
+      }
+    ]
+  }
+}

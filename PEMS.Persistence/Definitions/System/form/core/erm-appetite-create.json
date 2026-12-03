@@ -1,0 +1,105 @@
+{
+  "kind": "form",
+  "key": "erm-appetite-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "جدید: اشتهای ریسک",
+    "en": "New: Risk appetite"
+  },
+  "description": {
+    "fa": "فرم رکورد.",
+    "en": "Form of the record."
+  },
+  "payload": {
+    "id": "erm-appetite-create",
+    "openIn": "dialog",
+    "title": {
+      "fa": "جدید: اشتهای ریسک",
+      "en": "New: Risk appetite"
+    },
+    "submitLabel": {
+      "fa": "ذخیره",
+      "en": "Save"
+    },
+    "actionKey": "erm-appetite-create",
+    "columns": 2,
+    "warnOnLeave": true,
+    "fields": [
+      {
+        "name": "area",
+        "label": {
+          "fa": "حوزه (انگلیسی)",
+          "en": "Area (English)"
+        },
+        "kind": "text",
+        "required": true,
+        "maxLength": 200
+      },
+      {
+        "name": "areaFa",
+        "label": {
+          "fa": "حوزه (فارسی)",
+          "en": "Area (Persian)"
+        },
+        "kind": "text",
+        "required": true,
+        "maxLength": 200
+      },
+      {
+        "name": "level",
+        "label": {
+          "fa": "سطح اشتها",
+          "en": "Appetite level"
+        },
+        "kind": "select",
+        "required": true,
+        "optionsFrom": "erm-appetite-level-options"
+      },
+      {
+        "name": "statement",
+        "label": {
+          "fa": "بیانیه (انگلیسی)",
+          "en": "Statement (English)"
+        },
+        "kind": "textArea",
+        "span": 2
+      },
+      {
+        "name": "statementFa",
+        "label": {
+          "fa": "بیانیه (فارسی)",
+          "en": "Statement (Persian)"
+        },
+        "kind": "textArea",
+        "span": 2
+      },
+      {
+        "name": "indicator",
+        "label": {
+          "fa": "شاخص پذیرش (انگلیسی)",
+          "en": "Acceptance indicator (English)"
+        },
+        "kind": "text",
+        "maxLength": 400
+      },
+      {
+        "name": "indicatorFa",
+        "label": {
+          "fa": "شاخص پذیرش (فارسی)",
+          "en": "Acceptance indicator (Persian)"
+        },
+        "kind": "text",
+        "maxLength": 400
+      },
+      {
+        "name": "approvedOn",
+        "label": {
+          "fa": "تاریخ تصویب",
+          "en": "Approved on"
+        },
+        "kind": "date"
+      }
+    ]
+  }
+}

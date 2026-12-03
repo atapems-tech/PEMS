@@ -1,0 +1,43 @@
+{
+  "kind": "data-source",
+  "key": "erm-assessment-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "فهرست ارزیابی‌ها",
+    "en": "Assessments list"
+  },
+  "description": {
+    "fa": "خواندن فهرست برای صفحه.",
+    "en": "List read for the page."
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "erm-assessment",
+      "fields": [
+        "entryId",
+        "assessedOn",
+        "kind",
+        "severity",
+        "probability",
+        "rpn",
+        "level",
+        "assessor",
+        "isActive"
+      ],
+      "search": [],
+      "sort": [
+        "entryId"
+      ],
+      "lookups": [
+        {
+          "name": "entryCode",
+          "field": "entryId",
+          "label": "code"
+        }
+      ]
+    }
+  }
+}

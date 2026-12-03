@@ -1,0 +1,53 @@
+{
+  "kind": "help-article",
+  "key": "erm-procedure-06",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "حاکمیت و ارتباطات",
+    "en": "Governance and communication"
+  },
+  "description": {
+    "fa": "روش مرجع مدیریت ریسک‌های سازمانی (عمومی).",
+    "en": "Reference procedure of enterprise risk management (generic)."
+  },
+  "payload": {
+    "code": "ERM-PROC-06",
+    "category": "erm",
+    "categoryTitle": {
+      "fa": "ریسک سازمانی",
+      "en": "Enterprise risk"
+    },
+    "categoryIcon": "bi-shield-exclamation",
+    "type": "Workflow",
+    "order": 6,
+    "roles": [
+      "Erm.RiskManager",
+      "Erm.RiskExpert",
+      "Erm.RiskOwner",
+      "Erm.Committee",
+      "Erm.Auditor"
+    ],
+    "title": {
+      "fa": "حاکمیت و ارتباطات",
+      "en": "Governance and communication"
+    },
+    "summary": {
+      "fa": "کمیته‌ی ریسک. هدف: مشاوره و کمک به نظارت هیئت‌مدیره بر ریسک و اطمینان معقول از: خط‌مشی ریسک؛ فرآیندهای شناسایی، ارزیابی، تحلیل و پاسخ؛ سامانه‌های گزارش‌دهی؛ مدیریت مؤثر ریسک؛ اشتهای ریسک. اعضا (نمونه): رئیس (مدیر ارشد، یک عضو هیئت‌مدیره یا نماینده‌ی ایشان)؛ دبیر (رئیس برنامه‌ریزی، رئیس کارگروه راهبر",
+      "en": "Risk committee. Purpose: advise and support the board's oversight of risk and give reasonable assurance on: risk policy; processes for identification, assessment, analysis and response; reporting systems; effective risk management; risk appetite. Members (example): chair (chief executive, a board me"
+    },
+    "body": {
+      "fa": "<p><strong>کمیته‌ی ریسک.</strong> هدف: مشاوره و کمک به نظارت هیئت‌مدیره بر ریسک و اطمینان معقول از: خط‌مشی ریسک؛ فرآیندهای شناسایی، ارزیابی، تحلیل و پاسخ؛ سامانه‌های گزارش‌دهی؛ مدیریت مؤثر ریسک؛ اشتهای ریسک. <em>اعضا (نمونه)</em>: رئیس (مدیر ارشد، یک عضو هیئت‌مدیره یا نماینده‌ی ایشان)؛ دبیر (رئیس برنامه‌ریزی، رئیس کارگروه راهبردی)؛ رؤسای کارگروه‌های عملیاتی، گزارشگری و مالی، و تطبیق؛ حداکثر دو عضو متغیر به دعوت رئیس (مثلاً HSE، فناوری اطلاعات، منابع انسانی، بازرگانی، حراست، مهندسی). <em>وظایف</em>: بررسی مدیریت ریسک؛ بررسی ریسک‌ها در برابر اشتها و پیشنهاد پاسخ؛ پیشنهاد رویکردها و خط‌مشی‌ها به هیئت‌مدیره؛ نظارت بر چارچوب؛ نظارت بر واحد مدیریت ریسک؛ گزارش نارسایی‌ها؛ پرهیز از شکاف و همپوشانی با سایر کمیته‌ها؛ ارتقای آگاهی ریسک؛ گزارش منظم همه‌ی انواع ریسک؛ بررسی سالانه‌ی اثربخشی؛ دریافت گزارش‌های ریسک از ذی‌نفعان؛ تصویب برنامه‌های ریسک‌های کلان؛ تعیین اشتها و تحمل؛ غربال ریسک‌ها و فرصت‌های شناسایی‌شده. <em>اختیارات</em>: دسترسی به اطلاعات لازم؛ استفاده از مشاور بیرونی در صورت نیاز. <em>جلسات (نمونه)</em>: دست‌کم هر چهار ماه؛ حد نصاب و صورت‌جلسه طبق منشور؛ دبیر دستور جلسه را تهیه، مصوبات را ابلاغ و پیگیری و عدم اجرا را گزارش می‌کند.</p><p><strong>کارگروه‌ها.</strong> راهبردی، عملیاتی، تطبیق، گزارشگری و مالی. <em>اعضا</em>: رئیس (مدیر حوزه‌ی مرتبط)، دبیر، اعضایی که واحد برنامه‌ریزی پیشنهاد و کمیته تأیید می‌کند؛ دعوت از کارشناسان بیرونی ممکن است. <em>قواعد (نمونه، قابل تنظیم)</em>: جلسه دست‌کم هر دو ماه طبق تقویم ابتدای سال؛ حد نصاب = رئیس، دبیر و دست‌کم سه عضو؛ جانشین‌ها در ابتدای سال معرفی می‌شوند؛ رئیس گزارش‌های ریسک حوزه و کفایت برنامه‌های اقدام را تأیید می‌کند؛ دبیر صورت‌جلسه را تهیه و اقدام‌ها را پیگیری می‌کند. <em>وظایف</em>: ارزیابی ریسک‌های حوزه (شناسایی، تحلیل، ارزشیابی)، تصمیم درباره‌ی نیاز به تیمار و پیشنهاد گزینه‌ها، بررسی نتیجه‌ی ارزیابی ریسک برنامه‌ها (کارگروه راهبردی)، گزارش به کمیته. دامنه‌ی نمونه‌ی کارگروه راهبردی: ریسک اهداف بلندمدت (اقتصاد، سیاست، صنعت، بازار، تحریم، بحران‌های منطقه‌ای)، ریسک راهبردها و برنامه‌ها، طرح‌های توسعه، ادغام و واگذاری، سیاست سرمایه‌ی انسانی، تأمین راهبردی خوراک و یوتیلیتی، سبد محصول، روابط عمومی و مسئولیت اجتماعی، مدل‌های تعالی و نظام‌های مدیریتی.</p><p><strong>ارتباط و مشورت.</strong> اهداف: گردآوردن تخصص‌ها در هر گام؛ لحاظ دیدگاه‌های مختلف در تعیین معیارها و ارزشیابی؛ اطلاعات کافی برای نظارت و تصمیم؛ ایجاد حس مالکیت.</p><table><thead><tr><th>حوزه</th><th>ماهیت</th><th>منبع</th><th>پیام</th><th>کانال</th><th>گیرنده</th></tr></thead><tbody><tr><td>داخلی</td><td>مشورت</td><td>شورای راهبردی</td><td>گزارش‌های راهبردی</td><td>اتوماسیون اداری</td><td>کمیته‌ی ریسک</td></tr><tr><td>داخلی</td><td>ارتباط</td><td>کمیته‌ی ریسک</td><td>برنامه‌ها و اقدام‌ها</td><td>جلسات</td><td>واحدها</td></tr><tr><td>داخلی</td><td>مشورت</td><td>واحد مدیریت ریسک</td><td>معیارها، نتایج ارزشیابی</td><td>جلسات، اتوماسیون</td><td>اعضای کمیته</td></tr><tr><td>داخلی</td><td>ارتباط</td><td>واحدها</td><td>گزارش‌های تحلیل و ارزیابی</td><td>اتوماسیون</td><td>واحد مدیریت ریسک</td></tr><tr><td>بیرونی</td><td>مشورت</td><td>نهادهای قانونی، مشتریان</td><td>الزامات، انتظارات، تغییر قوانین</td><td>نامه، وب‌سایت</td><td>واحد مدیریت ریسک</td></tr><tr><td>داخلی</td><td>ارتباط</td><td>دفتر راهبرد</td><td>برنامه‌های اصلی اعلام‌شده</td><td>فرم اعلام</td><td>کارگروه راهبردی</td></tr><tr><td>داخلی</td><td>ارتباط</td><td>کارشناس ریسک</td><td>نتیجه‌ی ریسک برنامه‌ها</td><td>اتوماسیون</td><td>کارگروه راهبردی</td></tr></tbody></table><p><strong>آموزش.</strong> دوره‌های سالانه (مدیریت ریسک سازمانی عمومی، ریسک راهبردی، فنون ارزیابی، KRI) در فرآیند آموزش برنامه‌ریزی و حضور همان‌جا ثبت می‌شود.</p>",
+      "en": "<p><strong>Risk committee.</strong> Purpose: advise and support the board's oversight of risk and give reasonable assurance on: risk policy; processes for identification, assessment, analysis and response; reporting systems; effective risk management; risk appetite. <em>Members (example)</em>: chair (chief executive, a board member or their delegate); secretary (head of planning, also chair of the strategic working group); chairs of the operational, reporting and financial, and compliance working groups; up to two variable members invited by the chair (for example HSE, IT, HR, commercial, security, engineering). <em>Duties</em>: review risk management; review risks against appetite and propose responses; propose approaches and policies to the board; oversee the framework; oversee the risk management unit; report weaknesses; avoid gaps and overlaps with other board committees; raise risk awareness; report regularly on all risk types; review effectiveness yearly; collect risk reports from stakeholders; approve programmes for major risks; set appetite and tolerance; screen identified risks and opportunities. <em>Authority</em>: access to the information needed; external advisers when needed. <em>Meetings (example)</em>: at least every four months; quorum and minutes per the charter; the secretary prepares the agenda, issues and follows up decisions and reports non-execution.</p><p><strong>Working groups.</strong> Strategic, operational, compliance, reporting and financial. <em>Members</em>: chair (head of the related function), secretary, members proposed by the planning unit and approved by the committee; external experts may be invited. <em>Rules (examples, settings)</em>: meeting at least every two months on a calendar set at the start of the year; quorum = chair, secretary and at least three members; substitutes named at the start of the year; the chair approves the area's risk reports and the adequacy of action plans; the secretary prepares minutes and follows up actions. <em>Duties</em>: assess the area's risks (identify, analyse, evaluate), decide whether treatment is needed and propose options, review the result of programme risk assessments (strategic group), report to the committee. Example scope of the strategic group: long-term objective risks (economy, politics, industry, market, sanctions, regional crises), strategy and programme risks, development projects, mergers and divestments, human capital policy, strategic supply of feed and utilities, product portfolio, public relations and social responsibility, excellence models and management systems.</p><p><strong>Communication and consultation.</strong> Purposes: bring expertise together at each step; include different views when setting criteria and evaluating risks; give enough information for oversight and decisions; build ownership.</p><table><thead><tr><th>Area</th><th>Kind</th><th>From</th><th>Message</th><th>Channel</th><th>To</th></tr></thead><tbody><tr><td>internal</td><td>consultation</td><td>strategy council</td><td>strategic reports</td><td>office automation</td><td>risk committee</td></tr><tr><td>internal</td><td>communication</td><td>risk committee</td><td>programmes and actions</td><td>meetings</td><td>units</td></tr><tr><td>internal</td><td>consultation</td><td>risk management unit</td><td>criteria, evaluation results</td><td>meetings, automation</td><td>committee members</td></tr><tr><td>internal</td><td>communication</td><td>units</td><td>analysis and assessment reports</td><td>automation</td><td>risk management unit</td></tr><tr><td>external</td><td>consultation</td><td>regulators, customers</td><td>requirements, expectations, changes in law</td><td>letters, website</td><td>risk management unit</td></tr><tr><td>internal</td><td>communication</td><td>strategy office</td><td>declared main programmes</td><td>declaration form</td><td>strategic working group</td></tr><tr><td>internal</td><td>communication</td><td>risk expert</td><td>programme risk results</td><td>automation</td><td>strategic working group</td></tr></tbody></table><p><strong>Training.</strong> Yearly courses (general ERM, strategic risk, risk assessment techniques, KRIs) are planned in the training process; attendance is recorded there.</p>"
+    },
+    "keywords": {
+      "fa": "ریسک، ریسک سازمانی، ISO 31000",
+      "en": "risk, enterprise risk, ISO 31000"
+    },
+    "related": [
+      "ERM-PROC-01",
+      "ERM-PROC-02",
+      "ERM-PROC-03"
+    ]
+  }
+}

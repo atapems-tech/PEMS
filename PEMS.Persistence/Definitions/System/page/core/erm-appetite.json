@@ -1,0 +1,99 @@
+{
+  "kind": "page",
+  "key": "erm-appetite",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "اشتهای ریسک",
+    "en": "Risk appetite"
+  },
+  "description": {
+    "fa": "بیانیه‌ی اشتها برای هر حوزه با سطح و شاخص پذیرش.",
+    "en": "Appetite statement per area with level and acceptance indicator."
+  },
+  "payload": {
+    "layout": "list-page",
+    "route": "erm-appetite",
+    "template": "entity-list",
+    "args": {
+      "id": "erm-appetite",
+      "url": "/d/erm-appetite-grid",
+      "idField": "id",
+      "viewsKey": "erm-appetite",
+      "columns": [
+        {
+          "key": "area",
+          "header": {
+            "fa": "حوزه (انگلیسی)",
+            "en": "Area (English)"
+          },
+          "width": 280
+        },
+        {
+          "key": "level",
+          "header": {
+            "fa": "سطح اشتها",
+            "en": "Appetite level"
+          },
+          "width": 140
+        },
+        {
+          "key": "indicator",
+          "header": {
+            "fa": "شاخص پذیرش (انگلیسی)",
+            "en": "Acceptance indicator (English)"
+          },
+          "width": 140
+        },
+        {
+          "key": "status",
+          "header": {
+            "fa": "وضعیت",
+            "en": "Status"
+          },
+          "width": 140
+        },
+        {
+          "key": "_actions",
+          "header": {
+            "fa": "عملیات",
+            "en": "Actions"
+          },
+          "type": "actions",
+          "width": 260,
+          "sortable": false,
+          "filterable": false,
+          "actions": [
+            {
+              "key": "edit",
+              "label": {
+                "fa": "ویرایش",
+                "en": "Edit"
+              },
+              "url": "/f/erm-appetite-edit/{id}",
+              "method": "get"
+            },
+            {
+              "key": "toggle",
+              "label": {
+                "fa": "فعال / غیرفعال",
+                "en": "Activate / deactivate"
+              },
+              "url": "/a/erm-appetite-toggle",
+              "method": "post",
+              "confirm": {
+                "fa": "وضعیت تغییر کند؟",
+                "en": "Change the status?"
+              }
+            }
+          ]
+        }
+      ],
+      "newUrl": "/f/erm-appetite-create",
+      "newLabel": {
+        "fa": "جدید: اشتهای ریسک",
+        "en": "New: Risk appetite"
+      }
+    }
+  }
+}

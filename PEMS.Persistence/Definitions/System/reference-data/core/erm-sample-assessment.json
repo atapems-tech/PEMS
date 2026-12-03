@@ -1,0 +1,72 @@
+{
+  "kind": "reference-data",
+  "key": "erm-sample-assessment",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ردیف‌های نمونه: ارزیابی‌ها",
+    "en": "Demo rows: Assessments"
+  },
+  "description": {
+    "fa": "ردیف‌های نمونه‌ی ساختگی؛ فقط جایی که نمونه‌ها فعال است.",
+    "en": "Synthetic demo rows; applied only where samples are on."
+  },
+  "payload": {
+    "list": "erm-sample-assessment",
+    "recordType": "erm-assessment",
+    "owner": "application",
+    "sample": true,
+    "rows": [
+      {
+        "key": "ASM-001",
+        "values": {
+          "entryId": "PRD-001",
+          "assessedOn": "2025-01-15",
+          "kind": "INHERENT",
+          "severity": 4,
+          "probability": 3
+        }
+      },
+      {
+        "key": "ASM-002",
+        "values": {
+          "entryId": "PRD-001",
+          "assessedOn": "2025-07-15",
+          "kind": "RESIDUAL",
+          "severity": 4,
+          "probability": 2
+        }
+      },
+      {
+        "key": "ASM-003",
+        "values": {
+          "entryId": "FIN-001",
+          "assessedOn": "2025-02-01",
+          "kind": "INHERENT",
+          "severity": 3,
+          "probability": 3
+        }
+      },
+      {
+        "key": "ASM-004",
+        "values": {
+          "entryId": "ITS-001",
+          "assessedOn": "2025-03-10",
+          "kind": "INHERENT",
+          "severity": 5,
+          "probability": 2
+        }
+      },
+      {
+        "key": "ASM-005",
+        "values": {
+          "entryId": "MNT-001",
+          "assessedOn": "2025-04-05",
+          "kind": "INHERENT",
+          "severity": 3,
+          "probability": 4
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,145 @@
+{
+  "kind": "permission-set",
+  "key": "erm-access",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "دسترسی مدیریت ریسک‌های سازمانی",
+    "en": "Enterprise risk management access"
+  },
+  "description": {
+    "fa": "مجوزها، نقش‌ها و اعطاهای پیش‌فرض ماژول مدیریت ریسک‌های سازمانی.",
+    "en": "Permissions, roles and default grants of the enterprise risk module."
+  },
+  "payload": {
+    "module": "Erm",
+    "permissions": [
+      {
+        "name": "Erm.View",
+        "title": {
+          "fa": "مشاهده‌ی ریسک‌های سازمانی",
+          "en": "View enterprise risks"
+        }
+      },
+      {
+        "name": "Erm.Identify",
+        "title": {
+          "fa": "ثبت ریسک، رخداد و گزارش",
+          "en": "Submit risks, events and reports"
+        }
+      },
+      {
+        "name": "Erm.Manage",
+        "title": {
+          "fa": "مدیریت ثبت ریسک",
+          "en": "Manage the risk register"
+        }
+      },
+      {
+        "name": "Erm.Approve",
+        "title": {
+          "fa": "تصویب معیارها، اشتها و گزارش‌ها",
+          "en": "Approve criteria, appetite and reports"
+        }
+      },
+      {
+        "name": "Erm.Audit",
+        "title": {
+          "fa": "اجرای ممیزی ریسک",
+          "en": "Run risk audits"
+        }
+      },
+      {
+        "name": "Erm.Configure",
+        "title": {
+          "fa": "پیکربندی چارچوب ریسک",
+          "en": "Configure the risk framework"
+        }
+      }
+    ],
+    "roles": [
+      {
+        "name": "Erm.RiskManager",
+        "title": {
+          "fa": "مدیر ریسک",
+          "en": "Risk manager"
+        }
+      },
+      {
+        "name": "Erm.RiskExpert",
+        "title": {
+          "fa": "کارشناس ریسک",
+          "en": "Risk expert"
+        }
+      },
+      {
+        "name": "Erm.RiskOwner",
+        "title": {
+          "fa": "مالک ریسک",
+          "en": "Risk owner"
+        }
+      },
+      {
+        "name": "Erm.Committee",
+        "title": {
+          "fa": "عضو کمیته‌ی ریسک",
+          "en": "Risk committee member"
+        }
+      },
+      {
+        "name": "Erm.Auditor",
+        "title": {
+          "fa": "ممیز ریسک",
+          "en": "Risk auditor"
+        }
+      }
+    ],
+    "grants": [
+      {
+        "permission": "Erm.View",
+        "roles": [
+          "Erm.RiskManager",
+          "Erm.RiskExpert",
+          "Erm.RiskOwner",
+          "Erm.Committee",
+          "Erm.Auditor"
+        ]
+      },
+      {
+        "permission": "Erm.Identify",
+        "roles": [
+          "Erm.RiskOwner",
+          "Erm.RiskExpert",
+          "Erm.RiskManager"
+        ]
+      },
+      {
+        "permission": "Erm.Manage",
+        "roles": [
+          "Erm.RiskExpert",
+          "Erm.RiskManager"
+        ]
+      },
+      {
+        "permission": "Erm.Approve",
+        "roles": [
+          "Erm.Committee",
+          "Erm.RiskManager"
+        ]
+      },
+      {
+        "permission": "Erm.Audit",
+        "roles": [
+          "Erm.Auditor",
+          "Erm.RiskExpert"
+        ]
+      },
+      {
+        "permission": "Erm.Configure",
+        "roles": [
+          "Erm.RiskManager"
+        ]
+      }
+    ]
+  }
+}

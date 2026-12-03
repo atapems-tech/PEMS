@@ -1,0 +1,44 @@
+{
+  "kind": "data-source",
+  "key": "erm-rbs-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "فهرست ساختار شکست ریسک",
+    "en": "Risk breakdown structure list"
+  },
+  "description": {
+    "fa": "خواندن فهرست برای صفحه.",
+    "en": "List read for the page."
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "erm-rbs",
+      "fields": [
+        "code",
+        "title",
+        "titleFa",
+        "parentId",
+        "level",
+        "isActive"
+      ],
+      "search": [
+        "code",
+        "title",
+        "titleFa"
+      ],
+      "sort": [
+        "code"
+      ],
+      "lookups": [
+        {
+          "name": "parentName",
+          "field": "parentId",
+          "label": "title"
+        }
+      ]
+    }
+  }
+}

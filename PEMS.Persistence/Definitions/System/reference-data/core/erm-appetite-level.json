@@ -1,0 +1,57 @@
+{
+  "kind": "reference-data",
+  "key": "erm-appetite-level",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "سطح اشتها",
+    "en": "Appetite levels"
+  },
+  "description": {
+    "fa": "مقادیر پیش‌فرض؛ مشتری می‌تواند اضافه، تغییر نام یا غیرفعال کند.",
+    "en": "Shipped values; a customer may add, rename or deactivate."
+  },
+  "payload": {
+    "list": "erm-appetite-level",
+    "recordType": "erm-appetite-level",
+    "owner": "platform",
+    "rows": [
+      {
+        "key": "AVERSE",
+        "values": {
+          "code": "AVERSE",
+          "title": "Very low (risk-averse)",
+          "titleFa": "بسیار پایین (ریسک‌گریز)",
+          "displayOrder": 10
+        }
+      },
+      {
+        "key": "LOW",
+        "values": {
+          "code": "LOW",
+          "title": "Low",
+          "titleFa": "پایین",
+          "displayOrder": 20
+        }
+      },
+      {
+        "key": "MODERATE",
+        "values": {
+          "code": "MODERATE",
+          "title": "Moderate",
+          "titleFa": "متوسط",
+          "displayOrder": 30
+        }
+      },
+      {
+        "key": "HIGH",
+        "values": {
+          "code": "HIGH",
+          "title": "High",
+          "titleFa": "بالا",
+          "displayOrder": 40
+        }
+      }
+    ]
+  }
+}

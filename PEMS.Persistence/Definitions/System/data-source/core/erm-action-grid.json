@@ -1,0 +1,55 @@
+{
+  "kind": "data-source",
+  "key": "erm-action-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "فهرست اقدام‌های تیمار",
+    "en": "Treatment actions list"
+  },
+  "description": {
+    "fa": "خواندن فهرست برای صفحه.",
+    "en": "List read for the page."
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "erm-action",
+      "fields": [
+        "code",
+        "entryId",
+        "description",
+        "descriptionFa",
+        "unitId",
+        "doer",
+        "followUpOwner",
+        "startOn",
+        "dueOn",
+        "progress",
+        "actionState",
+        "isActive"
+      ],
+      "search": [
+        "code",
+        "description",
+        "descriptionFa"
+      ],
+      "sort": [
+        "code"
+      ],
+      "lookups": [
+        {
+          "name": "entryCode",
+          "field": "entryId",
+          "label": "code"
+        },
+        {
+          "name": "unitName",
+          "field": "unitId",
+          "label": "title"
+        }
+      ]
+    }
+  }
+}
