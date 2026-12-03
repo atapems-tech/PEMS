@@ -3,6 +3,12 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-04 - SCRUM-1055: Robust DEC B10, procurement package project choices on the generic entity-options provider (hamid)
+
+### Changed
+
+- The project choice of the new procurement package form (`procurement-package-projects`) reads the active projects through the generic `entity-options` provider over `Project` instead of the `ProcurementPackage.Projects` operation. Same rows (active projects, id and name); the choices are now ordered by name. The other procurement reads and writes wait for the queued engine inputs.
+
 ## 2026-12-04 - SCRUM-1052: Robust DEC B10, PO project choices on the generic entity-options provider (hamid)
 
 ### Changed
