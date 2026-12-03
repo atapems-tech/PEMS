@@ -2,11 +2,13 @@
 @attribute [PEMS.UI.Rendering.PemsComponent("org-chart", Category = "content", Icon = "bi-diagram-3")]
 @inject IPemsLocale Locale
 @* SCRUM-841: the organization chart. The markup is the shell of the old Team/OrganizationChart view; pems-org-chart.js (read the tree, draw it, filter, zoom) and pems-org-chart.css belong to the component. *@
-@{ var t = Options.Texts; string X(PEMS.UI.Abstractions.TranslatableText x) => Locale.Text(x); var rows = RowsSource; }
+@{ var t = Options.Texts; string X(PEMS.UI.Abstractions.TranslatableText x) => Locale.Text(x); var rows = RowsSource; var presentation = Options.Presentation ?? new(); }
 <div @attributes="Options.Attributes" class="@Join("pems-orgchart-page", Options.PageClass)" id="pemsOrgChartRoot"
      data-tree-url="@(rows is null ? Options.TreeUrl : null)" data-disciplines-url="@(rows is null ? Options.DisciplinesUrl : null)" data-rows-url="@rows?.Url" data-rows="@RowsJson(rows)" data-details-url-template="@Options.DetailsUrl"
+     data-presentation="@PresentationJson(presentation)"
      data-empty-text="@X(t.Empty)" data-error-text="@X(t.Error)" data-vacant-text="@X(t.Vacant)" data-positions-text="@X(t.Positions)" data-members-text="@X(t.Members)"
-     data-view-details-text="@X(t.ViewDetails)" data-filter-empty-text="@X(t.FilterEmpty)" data-no-discipline-text="@X(t.NoDiscipline)" data-all-disciplines-text="@X(t.AllDisciplines)">
+     data-view-details-text="@X(t.ViewDetails)" data-filter-empty-text="@X(t.FilterEmpty)" data-no-discipline-text="@X(t.NoDiscipline)" data-all-disciplines-text="@X(t.AllDisciplines)"
+     data-search-text="@X(t.Search)" data-compact-text="@X(t.Compact)" data-fullscreen-text="@X(t.Fullscreen)" data-export-image-text="@X(t.ExportImage)" data-export-svg-text="@X(t.ExportSvg)">
 
     <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
         <div class="d-flex align-items-center gap-2 flex-wrap">
@@ -17,12 +19,20 @@
             </select>
         </div>
         <div class="d-flex align-items-center gap-1" role="toolbar" aria-label="@X(t.Toolbar)">
+            <input class="form-control form-control-sm pems-w-170" type="search" id="orgChartSearch" hidden="@(!presentation.Search)" placeholder="@X(t.Search)" aria-label="@X(t.Search)" autocomplete="off" />
+            <select class="form-select form-select-sm pems-minw-200" id="orgChartLayout" aria-label="@X(t.Layout)" data-pems-select="off">
+                <option value="top" selected="@(presentation.Layout == "top")">@X(t.Top)</option><option value="bottom" selected="@(presentation.Layout == "bottom")">@X(t.Bottom)</option><option value="left" selected="@(presentation.Layout == "left")">@X(t.Left)</option><option value="right" selected="@(presentation.Layout == "right")">@X(t.Right)</option>
+            </select>
+            <button class="btn btn-sm btn-outline-secondary" type="button" id="orgChartCompact" title="@X(t.Compact)" aria-label="@X(t.Compact)" aria-pressed="@presentation.Compact.ToString().ToLowerInvariant()"><i class="bi bi-distribute-horizontal" aria-hidden="true"></i></button>
             <button class="btn btn-sm btn-outline-secondary" type="button" id="orgChartExpandAll" title="@X(t.ExpandAll)" aria-label="@X(t.ExpandAll)"><i class="bi bi-arrows-expand" aria-hidden="true"></i></button>
             <button class="btn btn-sm btn-outline-secondary" type="button" id="orgChartCollapseAll" title="@X(t.CollapseAll)" aria-label="@X(t.CollapseAll)"><i class="bi bi-arrows-collapse" aria-hidden="true"></i></button>
             <div class="vr mx-1"></div>
             <button class="btn btn-sm btn-outline-secondary" type="button" id="orgChartZoomOut" title="@X(t.ZoomOut)" aria-label="@X(t.ZoomOut)"><i class="bi bi-zoom-out" aria-hidden="true"></i></button>
             <button class="btn btn-sm btn-outline-secondary" type="button" id="orgChartZoomIn" title="@X(t.ZoomIn)" aria-label="@X(t.ZoomIn)"><i class="bi bi-zoom-in" aria-hidden="true"></i></button>
             <button class="btn btn-sm btn-outline-secondary" type="button" id="orgChartFit" title="@X(t.Fit)" aria-label="@X(t.Fit)"><i class="bi bi-aspect-ratio" aria-hidden="true"></i></button>
+            <button class="btn btn-sm btn-outline-secondary" type="button" id="orgChartFullscreen" hidden="@(!presentation.Fullscreen)" title="@X(t.Fullscreen)" aria-label="@X(t.Fullscreen)"><i class="bi bi-arrows-fullscreen" aria-hidden="true"></i></button>
+            <button class="btn btn-sm btn-outline-secondary" type="button" id="orgChartExportImage" hidden="@(!presentation.Export)" title="@X(t.ExportImage)" aria-label="@X(t.ExportImage)"><i class="bi bi-file-earmark-image" aria-hidden="true"></i></button>
+            <button class="btn btn-sm btn-outline-secondary" type="button" id="orgChartExportSvg" hidden="@(!presentation.Export)" title="@X(t.ExportSvg)" aria-label="@X(t.ExportSvg)"><i class="bi bi-filetype-svg" aria-hidden="true"></i></button>
         </div>
     </div>
 
@@ -98,6 +108,18 @@
         id = r.Id, parent = r.Parent, title = r.Title, subtitle = r.Subtitle, badge = r.Badge,
         itemUrl = r.ItemUrl is { Length: > 1 } u && u[0] == '/' && u[1] != '/' && u[1] != '\\' ? u : null,
         kind = r.Kind is null ? null : Locale.Text(r.Kind)
+    });
+    private static string PresentationJson(OrgChartPresentation p) => System.Text.Json.JsonSerializer.Serialize(new
+    {
+        layout = p.Layout is "top" or "bottom" or "left" or "right" ? p.Layout : "top",
+        compact = p.Compact,
+        initialExpandLevel = Math.Clamp(p.InitialExpandLevel, 1, 20),
+        pagingStep = Math.Clamp(p.PagingStep, 1, 100),
+        nodeWidth = Math.Clamp(p.NodeWidth, 120, 600),
+        nodeHeight = Math.Clamp(p.NodeHeight, 44, 600),
+        duration = Math.Clamp(p.Duration, 0, 3000),
+        imageName = string.IsNullOrWhiteSpace(p.ImageName) ? "organization-chart" : p.ImageName,
+        connections = (p.Connections ?? Array.Empty<OrgChartConnection>()).Where(c => !string.IsNullOrWhiteSpace(c.From) && !string.IsNullOrWhiteSpace(c.To)).Select(c => new { from = c.From, to = c.To, label = c.Label })
     });
     private static string Join(params string?[] parts) => string.Join(" ", parts.Where(p => !string.IsNullOrWhiteSpace(p)).Select(p => p!.Trim()));
 }

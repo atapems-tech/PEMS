@@ -1,599 +1,168 @@
-// PEMS Dynamic Maintenance Organization — Phase 6A: Graphical Organization Chart.
-// طبق سند: فقط visualize -> select -> inspect -> navigate. بدون Drag & Drop، بدون جهش
-// ساختاری از این نمودار. داده فقط از Team/OrganizationTree (JSON، خواندنی) خوانده می‌شود.
+// Registered org-chart component. Both team trees and flat row sources use the vendored d3-org-chart runtime.
 (function () {
     "use strict";
-
     var root = document.getElementById("pemsOrgChartRoot");
     if (!root) return;
-
-    // SCRUM-841: the choices of the discipline filter come from the address of the component (a list of { value, label }), then the chart starts
-    var disciplinesUrl = root.getAttribute("data-disciplines-url");
-    var filterSelect = document.getElementById("orgChartDisciplineFilter");
-    if (disciplinesUrl && filterSelect) {
-        fetch(disciplinesUrl, { credentials: "same-origin", headers: { "Accept": "application/json" } })
-            .then(function (r) { return r.ok ? r.json() : []; })
-            .catch(function () { return []; })
-            .then(function (list) {
-                (list || []).forEach(function (d) { filterSelect.appendChild(new Option(d.label, d.value)); });
-                start();
-            });
-    } else start();
-
-    function start() {
-
-    var treeUrl = root.getAttribute("data-tree-url");
-    var detailsUrlTemplate = root.getAttribute("data-details-url-template");
-    var emptyText = root.getAttribute("data-empty-text");
-    var errorText = root.getAttribute("data-error-text");
-    var vacantText = root.getAttribute("data-vacant-text");
-    var positionsText = root.getAttribute("data-positions-text");
-    var membersText = root.getAttribute("data-members-text");
-    var viewDetailsText = root.getAttribute("data-view-details-text");
-    var filterEmptyText = root.getAttribute("data-filter-empty-text");
-    var noDisciplineText = root.getAttribute("data-no-discipline-text");
-    var allDisciplinesText = root.getAttribute("data-all-disciplines-text");
-
-    // Pure helpers (summary, vacancy filter, discipline search) live in pems-org-chart-logic.js
+    var E = function (id) { return document.getElementById(id); };
+    var Tpl = window.PemsTemplate, canvas = E("orgChartCanvas"), viewport = E("orgChartViewport");
+    var loading = E("orgChartLoading"), error = E("orgChartError"), empty = E("orgChartEmpty");
+    var errorText = E("orgChartErrorText"), emptyText = E("orgChartEmptyText"), detailPanel = E("orgChartDetailContent"), noSelection = E("orgChartNoSelection");
+    var presentation = parse(root.getAttribute("data-presentation"), {}), rows = parse(root.getAttribute("data-rows"), null);
+    var chart, nodes = [], byId = {}, compact = presentation.compact !== false, rawTree = [], filterMode = "all", disciplineOptions = [];
     var Logic = window.PemsOrgChartLogic;
+    var detailsUrl = root.getAttribute("data-details-url-template"), vacant = root.getAttribute("data-vacant-text"), viewDetails = root.getAttribute("data-view-details-text");
 
-    var loadingEl = document.getElementById("orgChartLoading");
-    var errorEl = document.getElementById("orgChartError");
-    var errorTextEl = document.getElementById("orgChartErrorText");
-    var emptyEl = document.getElementById("orgChartEmpty");
-    var emptyTextEl = document.getElementById("orgChartEmptyText");
-    var viewportEl = document.getElementById("orgChartViewport");
-    var canvasEl = document.getElementById("orgChartCanvas");
-    var retryBtn = document.getElementById("orgChartRetry");
-    var disciplineFilter = document.getElementById("orgChartDisciplineFilter");
-    var disciplineSearch = document.getElementById("orgChartDisciplineSearch");
-    var summaryEl = document.getElementById("orgChartSummary");
-
-    // SCRUM-1016: a chart from the flat rows of a data source; the team-only staffing summary is not shown then
-    var rowsUrl = root.getAttribute("data-rows-url");
-    var rowsCfg = null;
-    if (rowsUrl) { try { rowsCfg = JSON.parse(root.getAttribute("data-rows") || "{}"); } catch (e) { rowsCfg = null; } }
-    if (!rowsCfg || !rowsCfg.title) rowsUrl = null;
-    if (rowsUrl) summaryEl = null;
-
-    var noSelectionEl = document.getElementById("orgChartNoSelection");
-    var detailContentEl = document.getElementById("orgChartDetailContent");
-
-    var rawTree = [];          // last tree from the server (unfiltered); the vacancy filter redraws from this
-    var filterMode = "all";    // all | filled | vacant
-
-    var zoom = 1;
-    var MIN_ZOOM = 0.4, MAX_ZOOM = 2, ZOOM_STEP = 0.15;
-
-    // keepSummary: the staffing summary stays visible when the chart is empty only because of the vacancy filter
-    function showState(state, keepSummary) {
-        loadingEl.hidden = state !== "loading";
-        errorEl.hidden = state !== "error";
-        emptyEl.hidden = state !== "empty";
-        viewportEl.hidden = state !== "ready";
-        if (summaryEl) summaryEl.hidden = !(state === "ready" || keepSummary === true);
-    }
-
-    // markup comes from the page's registered templates (script-templates component, pems-template.js), never from a string in this file
-    var Tpl = window.PemsTemplate;
-    function tpl(name, values) { return Tpl.fill(Tpl.clone(name), values || {}); }
-    function nodeEl(kind, icon, kindText, name) {
-        return tpl("org-node", { root: { attrs: { "data-kind": kind } }, icon: { addClass: icon }, kind: kindText, name: name });
-    }
-    function vacantBadge(icon, text) { return tpl("org-badge-vacant", { icon: icon ? { addClass: icon } : null, text: text }); }
-    function metaText(text) { return tpl("org-meta-text", { text: text }); }
-    // a detail panel: title, sub line, rows [term, value]; a value is text or a list of nodes / strings
-    function detail(title, sub, rows, link) {
-        var f = Tpl.fill(Tpl.fragment("org-detail"), { title: title, sub: sub });
-        var dl = f.querySelector("dl");
-        rows.forEach(function (r) {
-            var row = Tpl.fill(Tpl.fragment("org-detail-row"), { term: r[0] });
-            var dd = row.querySelector("dd");
-            dd.replaceChildren.apply(dd, [].concat(r[1]));
-            dl.appendChild(row);
-        });
-        if (link) f.appendChild(Tpl.fill(Tpl.clone("org-detail-link"), { link: { attrs: { href: link.href } }, label: link.label }));
-        return f;
-    }
-
-    // ---- Node kind → icon/label (kind comes verbatim from Team.NodeKind; never inferred from name) ----
-    function teamKindIcon(nodeKind) {
-        switch (nodeKind) {
-            case "Shift": return "bi-clock-history";
-            case "SubTeam": return "bi-diagram-2";
-            case "Unit": return "bi-hdd-network";
-            default: return "bi-people-fill";
-        }
-    }
-
-    function buildGroupNode(group) {
-        var li = tpl("org-item");
-        var hasChildren = (group.children && group.children.length) || (group.teams && group.teams.length);
-
-        li.appendChild(buildToggle(hasChildren));
-
-        var node = nodeEl("Group", "bi-diagram-3", groupKindLabel(group), group.name);
-        if (!group.isActive) node.setAttribute("data-inactive", "true");
-        node.querySelector("[data-slot=meta]").textContent = (group.code == null ? "" : group.code) + (group.disciplineName ? " · " + group.disciplineName : "");
-
-        node.addEventListener("click", function () { selectGroup(group, node); });
-        node.addEventListener("keydown", onNodeKeydown);
-        li.appendChild(node);
-
-        if (hasChildren) {
-            var ul = tpl("org-group-list");
-            (group.children || []).forEach(function (child) { ul.appendChild(buildGroupNode(child)); });
-            (group.teams || []).forEach(function (team) { ul.appendChild(buildTeamNode(team)); });
-            li.appendChild(ul);
-        } else {
-            li.classList.add("pems-org-leaf");
-        }
-
-        return li;
-    }
-
-    function groupKindLabel(group) {
-        // طبق بند ۳ سند: تمایز بصری Group/Sub-Group - بدون فیلد جداگانه‌ی سرور، از وجود
-        // ParentMaintenanceGroupId استفاده می‌شود (خودِ ساختار داده، نه حدس از روی نام).
-        return group.parentMaintenanceGroupId ? "Sub-Group" : "Maintenance Group";
-    }
-
-    function buildTeamNode(team) {
-        var li = tpl("org-item");
-        var hasChildren = (team.children && team.children.length) || (team.positions && team.positions.length);
-
-        li.appendChild(buildToggle(hasChildren));
-
-        var node = nodeEl(team.nodeKind || "Team", teamKindIcon(team.nodeKind), team.nodeKind || "Team", team.name);
-        if (!team.isActive) node.setAttribute("data-inactive", "true");
-        var meta = node.querySelector("[data-slot=meta]");
-        meta.appendChild(metaText(membersText + ": " + (team.memberCount || 0)));
-        meta.appendChild(metaText(positionsText + ": " + (team.positionCount || 0)));
-        if (team.vacantPositionCount > 0) meta.appendChild(vacantBadge("bi-exclamation-circle", String(team.vacantPositionCount)));
-
-        node.addEventListener("click", function () { selectTeam(team, node); });
-        node.addEventListener("keydown", onNodeKeydown);
-        li.appendChild(node);
-
-        if (hasChildren) {
-            var ul = tpl("org-group-list");
-            (team.children || []).forEach(function (child) { ul.appendChild(buildTeamNode(child)); });
-            (team.positions || []).forEach(function (position) { ul.appendChild(buildPositionNode(position)); });
-            li.appendChild(ul);
-        } else {
-            li.classList.add("pems-org-leaf");
-        }
-
-        return li;
-    }
-
-    function buildPositionNode(position) {
-        var li = tpl("org-item");
-        li.classList.add("pems-org-leaf");
-
-        var node = nodeEl(position.isVacant ? "Position-Vacant" : "Position-Occupied", "bi-person-badge", "Position", position.title);
-        if (!position.isActive) node.setAttribute("data-inactive", "true");
-        node.querySelector("[data-slot=meta]").appendChild(position.isVacant
-            ? vacantBadge("bi-person-dash", vacantText)
-            : tpl("org-occupant", { name: position.currentAssignment.employeeName }));
-
-        node.addEventListener("click", function () { selectPosition(position, node); });
-        node.addEventListener("keydown", onNodeKeydown);
-        li.appendChild(node);
-        return li;
-    }
-
-    // ---- SCRUM-1016: nodes from rows (id, parent, title, subtitle, badge) ----
+    function parse(value, fallback) { try { return JSON.parse(value || ""); } catch (_) { return fallback; } }
+    function text(value) { return value === null || value === undefined ? "" : String(value); }
     function field(row, name) {
         if (!row || !name) return "";
-        var v = row[name];
-        if (v === undefined) {
-            var lower = String(name).toLowerCase();
-            for (var k in row) if (Object.prototype.hasOwnProperty.call(row, k) && k.toLowerCase() === lower) { v = row[k]; break; }
+        if (row[name] !== undefined && row[name] !== null) return text(row[name]);
+        var wanted = name.toLowerCase(), keys = Object.keys(row);
+        for (var i = 0; i < keys.length; i++) if (keys[i].toLowerCase() === wanted) return text(row[keys[i]]);
+        return "";
+    }
+    function state(name) {
+        loading.hidden = name !== "loading"; error.hidden = name !== "error"; empty.hidden = name !== "empty"; viewport.hidden = name !== "ready";
+    }
+    function template(name, values) { return Tpl.fill(Tpl.clone(name), values || {}); }
+    function add(node) { byId[node.id] = node; nodes.push(node); }
+    function virtualRoot() { return { id: "__pems_org_root__", parentId: null, title: "Organization", kind: "Group", virtual: true }; }
+
+    // The existing nested maintenance data is flattened, not changed; d3 owns layout, paging and zoom.
+    function flattenTeam(tree) {
+        var top = virtualRoot(); add(top);
+        function group(g, parent) {
+            var node = { id: "group-" + g.maintenanceGroupId, parentId: parent, title: text(g.name), subtitle: text(g.code), badge: text(g.disciplineName), kind: "Group", raw: g };
+            add(node); (g.children || []).forEach(function (x) { group(x, node.id); }); (g.teams || []).forEach(function (x) { team(x, node.id); });
         }
-        return v === null || v === undefined ? "" : String(v);
-    }
-
-    // the rows as a forest: a row whose parent is empty, unknown or itself is a root; a cycle is broken at its first row
-    function rowsForest(items) {
-        var byId = {}, roots = [], seen = {};
-        items.forEach(function (row) { var id = field(row, rowsCfg.id); if (id !== "" && !byId[id]) byId[id] = { id: id, row: row, children: [], parent: null }; });
-        items.forEach(function (row) {
-            var n = byId[field(row, rowsCfg.id)];
-            if (!n || n.row !== row) return;
-            var p = byId[field(row, rowsCfg.parent)];
-            if (p && p !== n) { p.children.push(n); n.parent = p; } else roots.push(n);
-        });
-        function mark(n) { if (seen[n.id]) return; seen[n.id] = true; n.children.forEach(mark); }
-        roots.forEach(mark);
-        items.forEach(function (row) {
-            var n = byId[field(row, rowsCfg.id)];
-            if (!n || n.row !== row || seen[n.id]) return;
-            if (n.parent) n.parent.children = n.parent.children.filter(function (c) { return c !== n; });
-            n.parent = null;
-            roots.push(n);
-            mark(n);
-        });
-        return roots;
-    }
-
-    function buildRowNode(n) {
-        var li = tpl("org-item");
-        var hasChildren = n.children.length > 0;
-        li.appendChild(buildToggle(hasChildren));
-        var title = field(n.row, rowsCfg.title), sub = rowsCfg.subtitle ? field(n.row, rowsCfg.subtitle) : "", badge = rowsCfg.badge ? field(n.row, rowsCfg.badge) : "";
-        var node = nodeEl(rowsCfg.subtitle ? (sub ? "Position-Occupied" : "Position-Vacant") : "Team", "bi-person-badge", rowsCfg.kind || "", title);
-        var meta = node.querySelector("[data-slot=meta]");
-        if (rowsCfg.subtitle) meta.appendChild(sub ? tpl("org-occupant", { name: sub }) : vacantBadge("bi-person-dash", vacantText));
-        if (badge) meta.appendChild(metaText((rowsCfg.subtitle ? " · " : "") + badge));
-        node.addEventListener("click", function () { selectRow(n, node, title, sub, badge); });
-        node.addEventListener("keydown", onNodeKeydown);
-        li.appendChild(node);
-        if (hasChildren) {
-            var ul = tpl("org-group-list");
-            n.children.forEach(function (child) { ul.appendChild(buildRowNode(child)); });
-            li.appendChild(ul);
-        } else {
-            li.classList.add("pems-org-leaf");
+        function team(t, parent) {
+            var node = { id: "team-" + t.teamId, parentId: parent, title: text(t.name), subtitle: text(t.supervisorName), badge: text(t.positionCount || 0) + " " + root.getAttribute("data-positions-text"), kind: text(t.nodeKind || "Team"), raw: t };
+            add(node); (t.children || []).forEach(function (x) { team(x, node.id); }); (t.positions || []).forEach(function (x, index) { position(x, node.id, index); });
         }
-        return li;
-    }
-
-    function selectRow(n, node, title, sub, badge) {
-        markSelected(node);
-        var line = [rowsCfg.subtitle ? (sub || vacantText) : "", badge].filter(function (x) { return x; }).join(" · ");
-        var href = rowsCfg.itemUrl ? rowsCfg.itemUrl.split("{id}").join(encodeURIComponent(n.id)) : null;
-        showDetail(detail(title, line, [], href ? { href: href, label: viewDetailsText } : null));
-    }
-
-    function renderRows(items) {
-        var roots = rowsForest(items || []);
-        canvasEl.replaceChildren();
-        resetDetail();
-        if (roots.length === 0) {
-            emptyTextEl.textContent = emptyText;
-            showState("empty");
-            return;
+        function position(p, parent, index) {
+            add({ id: "position-" + parent + "-" + index, parentId: parent, title: text(p.title), subtitle: p.isVacant ? "" : text(p.currentAssignment && p.currentAssignment.employeeName), badge: p.isVacant ? vacant : "", kind: p.isVacant ? "Position-Vacant" : "Position-Occupied", raw: p });
         }
-        var ul = tpl("org-tree");
-        roots.forEach(function (n) { ul.appendChild(buildRowNode(n)); });
-        canvasEl.appendChild(ul);
-        showState("ready");
-        zoom = 1;
-        applyZoom();
+        (tree || []).forEach(function (g) { group(g, top.id); });
     }
-
-    function buildToggle(hasChildren) {
-        if (!hasChildren) return tpl("org-toggle-empty");
-        var span = tpl("org-toggle"); span.setAttribute("aria-label", "Toggle");
-        span.addEventListener("click", function (e) {
-            e.stopPropagation();
-            var li = span.closest("li");
-            li.classList.toggle("pems-org-children-hidden");
-            var icon = span.querySelector("i");
-            icon.className = li.classList.contains("pems-org-children-hidden") ? "bi bi-plus" : "bi bi-dash";
+    // Missing parents and cycles are safely anchored at the virtual root.
+    function flattenRows(items) {
+        var top = virtualRoot(); add(top); var index = {}, parent = {}, ids = {};
+        (items || []).forEach(function (row, i) { var key = field(row, rows.id) || "row-" + i; if (!ids[key]) { ids[key] = true; index[key] = row; parent[key] = field(row, rows.parent); } });
+        Object.keys(index).forEach(function (key) {
+            var seen = {}, p = parent[key];
+            while (p && index[p] && !seen[p]) { seen[p] = true; p = parent[p]; }
+            var valid = parent[key] && index[parent[key]] && parent[key] !== key && !seen[key], sub = rows.subtitle ? field(index[key], rows.subtitle) : "";
+            add({ id: key, parentId: valid ? parent[key] : top.id, title: field(index[key], rows.title), subtitle: sub, badge: rows.badge ? field(index[key], rows.badge) : "", kind: rows.kind || (rows.subtitle ? (sub ? "Position-Occupied" : "Position-Vacant") : "Team"), raw: index[key], rowId: key });
         });
-        return span;
     }
-
-    // ---- Selection / detail panel ----
-
-    function clearSelection() {
-        var prev = canvasEl.querySelector(".pems-org-node-selected");
-        if (prev) prev.classList.remove("pems-org-node-selected");
+    // d3 requires an HTML string, so the registered template is cloned and serialised; no handwritten node markup.
+    function nodeHtml(d) {
+        var n = d.data || d, el = template("org-node", { root: { attrs: { "data-kind": n.kind || "Team" } }, icon: { addClass: n.kind === "Position-Vacant" ? "bi-person-dash" : "bi-diagram-3" }, kind: n.kind || "", name: n.title || "" });
+        var meta = el.querySelector("[data-slot=meta]");
+        if (n.subtitle) meta.appendChild(template("org-occupant", { name: n.subtitle }));
+        else if (n.kind === "Position-Vacant") meta.appendChild(template("org-badge-vacant", { icon: { addClass: "bi-person-dash" }, text: n.badge || vacant }));
+        else if (n.badge) meta.textContent = n.badge;
+        return el.outerHTML;
     }
-
-    function markSelected(node) {
-        clearSelection();
-        node.classList.add("pems-org-node-selected");
-        node.focus();
+    function buttonHtml(o) {
+        var el = template("org-toggle", {}), icon = el.querySelector("i");
+        if (icon) icon.className = "bi " + (o.node && o.node.children ? "bi-dash" : "bi-plus");
+        return el.outerHTML;
     }
-
-    function showDetail(content) {
-        noSelectionEl.hidden = true;
-        detailContentEl.hidden = false;
-        detailContentEl.replaceChildren(content);
-    }
-
-    function selectGroup(group, node) {
-        markSelected(node);
-        showDetail(detail(group.name, groupKindLabel(group), [
-            ["Code", group.code == null ? "" : String(group.code)],
-            ["Discipline", group.disciplineName || "—"],
-            ["Status", group.isActive ? "Active" : "Inactive"],
-            ["Sub-groups", String((group.children || []).length)],
-            ["Teams", String((group.teams || []).length)]
-        ]));
-    }
-
-    function selectTeam(team, node) {
-        markSelected(node);
-        // طبق «PEMS Dynamic Maintenance Organization — Phase 6B» بند ۳: بعد از افزوده‌شدن
-        // صفحه‌ی جزئیات واقعی (Team/TeamDetails)، این لینک به آن‌جا می‌رود، نه صرفاً
-        // Highlight کردن کارت در Team/Index (که هنوز به‌عنوان راه جایگزین کار می‌کند).
-        var detailsUrl = detailsUrlTemplate + "?teamId=" + encodeURIComponent(team.teamId);
-        showDetail(detail(team.name, team.nodeKind || "Team", [
-            ["Code", team.code == null ? "" : String(team.code)],
-            ["Parent", team.parentTeamId ? ("#" + team.parentTeamId) : "—"],
-            ["Status", team.isActive ? "Active" : "Inactive"],
-            ["Supervisor", team.supervisorName || "—"],
-            [membersText, String(team.memberCount || 0)],
-            [positionsText, team.vacantPositionCount
-                ? [String(team.positionCount || 0), " ", vacantBadge(null, "(" + team.vacantPositionCount + " " + vacantText + ")")]
-                : String(team.positionCount || 0)],
-            ["Child nodes", String((team.children || []).length)]
-        ], { href: detailsUrl, label: viewDetailsText }));
-    }
-
-    function selectPosition(position, node) {
-        markSelected(node);
-        var occupantRows = position.isVacant
-            ? [["Occupant", vacantBadge(null, vacantText)]]
-            : [["Occupant", position.currentAssignment.employeeName],
-               ["Since", new Date(position.currentAssignment.startDate).toLocaleDateString()]];
-
-        showDetail(detail(position.title, "Position", [["Status", position.isActive ? "Active" : "Inactive"]].concat(occupantRows)));
-    }
-
-    // ---- Keyboard navigation (roving focus across visible nodes) ----
-
-    function visibleNodes() {
-        return Array.prototype.slice.call(canvasEl.querySelectorAll(".pems-org-node"))
-            .filter(function (n) { return n.offsetParent !== null; });
-    }
-
-    function onNodeKeydown(e) {
-        var nodes = visibleNodes();
-        var idx = nodes.indexOf(e.currentTarget);
-        if (idx === -1) return;
-
-        if (e.key === "ArrowDown") { e.preventDefault(); if (nodes[idx + 1]) nodes[idx + 1].focus(); }
-        else if (e.key === "ArrowUp") { e.preventDefault(); if (nodes[idx - 1]) nodes[idx - 1].focus(); }
-        else if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.currentTarget.click(); }
-        else if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
-            var li = e.currentTarget.closest("li");
-            var isCollapsed = li.classList.contains("pems-org-children-hidden");
-            var wantExpand = e.key === "ArrowRight";
-            if (li.querySelector(":scope > ul") && isCollapsed === wantExpand) {
-                var toggle = li.querySelector(":scope > .pems-org-toggle");
-                if (toggle) toggle.click();
-            }
-        }
-    }
-
-    // ---- Expand all / collapse all ----
-
-    document.getElementById("orgChartExpandAll").addEventListener("click", function () {
-        canvasEl.querySelectorAll("li.pems-org-children-hidden").forEach(function (li) {
-            li.classList.remove("pems-org-children-hidden");
-            var icon = li.querySelector(":scope > .pems-org-toggle i");
-            if (icon) icon.className = "bi bi-dash";
-        });
-    });
-
-    document.getElementById("orgChartCollapseAll").addEventListener("click", function () {
-        canvasEl.querySelectorAll("li").forEach(function (li) {
-            if (li.querySelector(":scope > ul")) {
-                li.classList.add("pems-org-children-hidden");
-                var icon = li.querySelector(":scope > .pems-org-toggle i");
-                if (icon) icon.className = "bi bi-plus";
-            }
-        });
-    });
-
-    // ---- Zoom / Fit ----
-
-    function applyZoom() {
-        canvasEl.style.transform = "scale(" + zoom.toFixed(2) + ")";
-    }
-
-    document.getElementById("orgChartZoomIn").addEventListener("click", function () {
-        zoom = Math.min(MAX_ZOOM, zoom + ZOOM_STEP);
-        applyZoom();
-    });
-    document.getElementById("orgChartZoomOut").addEventListener("click", function () {
-        zoom = Math.max(MIN_ZOOM, zoom - ZOOM_STEP);
-        applyZoom();
-    });
-    document.getElementById("orgChartFit").addEventListener("click", function () {
-        zoom = 1;
-        applyZoom();
-        viewportEl.scrollLeft = (canvasEl.scrollWidth - viewportEl.clientWidth) / 2;
-        viewportEl.scrollTop = 0;
-    });
-
-    viewportEl.addEventListener("wheel", function (e) {
-        if (!e.ctrlKey) return; // پیمایش عادی صفحه دست‌نخورده می‌ماند؛ فقط Ctrl+Wheel بزرگ‌نمایی می‌کند
-        e.preventDefault();
-        zoom = e.deltaY < 0 ? Math.min(MAX_ZOOM, zoom + 0.08) : Math.max(MIN_ZOOM, zoom - 0.08);
-        applyZoom();
-    }, { passive: false });
-
-    // ---- Pan (drag) ----
-
-    var panning = false, panStartX = 0, panStartY = 0, scrollStartX = 0, scrollStartY = 0;
-
-    viewportEl.addEventListener("mousedown", function (e) {
-        if (e.target.closest(".pems-org-node") || e.target.closest(".pems-org-toggle")) return;
-        panning = true;
-        viewportEl.classList.add("pems-orgchart-panning");
-        panStartX = e.clientX; panStartY = e.clientY;
-        scrollStartX = viewportEl.scrollLeft; scrollStartY = viewportEl.scrollTop;
-    });
-    window.addEventListener("mousemove", function (e) {
-        if (!panning) return;
-        viewportEl.scrollLeft = scrollStartX - (e.clientX - panStartX);
-        viewportEl.scrollTop = scrollStartY - (e.clientY - panStartY);
-    });
-    window.addEventListener("mouseup", function () {
-        panning = false;
-        viewportEl.classList.remove("pems-orgchart-panning");
-    });
-
-    // ---- Load ----
-
-    function setText(id, value) {
-        var el = document.getElementById(id);
-        if (el) el.textContent = value;
-    }
-
-    function updateSummary(s) {
-        setText("orgChartStatTotal", s.total);
-        setText("orgChartStatFilled", s.filled);
-        setText("orgChartStatVacant", s.vacant);
-        setText("orgChartStatOccupancy", s.occupancyPercent + "%");
-        setText("orgChartFilterFilled", s.filled);
-        setText("orgChartFilterVacant", s.vacant);
-
-        var filledPct = s.total === 0 ? 0 : (s.filled * 100) / s.total;
-        var filledBar = document.getElementById("orgChartProgressFilled");
-        var vacantBar = document.getElementById("orgChartProgressVacant");
-        if (filledBar) filledBar.style.width = filledPct.toFixed(1) + "%";
-        if (vacantBar) vacantBar.style.width = (s.total === 0 ? 0 : 100 - filledPct).toFixed(1) + "%";
-
-        var progress = document.getElementById("orgChartProgress");
-        if (progress) {
-            var label = progress.getAttribute("data-base-label") || progress.getAttribute("aria-label") || "";
-            progress.setAttribute("data-base-label", label);
-            progress.setAttribute("aria-label", label + ": " + s.occupancyPercent + "% (" + s.filled + "/" + s.total + ")");
-            progress.title = s.occupancyPercent + "%";
-        }
-    }
-
-    function resetDetail() {
-        detailContentEl.hidden = true;
-        detailContentEl.replaceChildren();
-        noSelectionEl.hidden = false;
-    }
-
-    // Draws the tree for the current vacancy filter. Filtering prunes the data (see pems-org-chart-logic.js) rather
-    // than hiding nodes, because the connector lines depend on real first/last children.
     function draw() {
-        canvasEl.replaceChildren();
-        resetDetail();
-
-        var shown = Logic.filterTree(rawTree, filterMode);
-        if (shown.length === 0) {
-            emptyTextEl.textContent = filterEmptyText;
-            showState("empty", true);
-            return;
-        }
-
-        var ul = tpl("org-tree");
-        shown.forEach(function (group) { ul.appendChild(buildGroupNode(group)); });
-        canvasEl.appendChild(ul);
-
-        showState("ready");
-        zoom = 1;
-        applyZoom();
+        if (!nodes.length) { emptyText.textContent = root.getAttribute("data-empty-text"); state("empty"); return; }
+        state("ready"); canvas.replaceChildren();
+        chart = new d3.OrgChart()
+            .container(canvas).data(nodes).nodeId(function (d) { return d.id; }).parentNodeId(function (d) { return d.parentId; })
+            .svgHeight(canvas.clientHeight || 520).nodeWidth(function () { return presentation.nodeWidth || 230; }).nodeHeight(function () { return presentation.nodeHeight || 118; })
+            .duration(presentation.duration || 350).layout(presentation.layout || "top").compact(compact).pagingStep(function () { return presentation.pagingStep || 5; })
+            .initialExpandLevel(presentation.initialExpandLevel || 2).connections((presentation.connections || []).map(function (c) { return { from: c.from, to: c.to, label: c.label || "" }; }))
+            .nodeContent(nodeHtml).buttonContent(buttonHtml).onNodeClick(function (d) { select((d.data || d).id); }).render();
+        chart.fit();
     }
-
-    function render(tree) {
-        rawTree = tree || [];
-        if (rawTree.length === 0) {
-            canvasEl.replaceChildren();
-            emptyTextEl.textContent = emptyText;
-            showState("empty");
-            return;
-        }
-        updateSummary(Logic.summarize(rawTree));
+    function updateSummary(tree) {
+        var summary = E("orgChartSummary");
+        if (!summary || !Logic) return;
+        var totals = Logic.summarize(tree);
+        E("orgChartStatTotal").textContent = totals.total;
+        E("orgChartStatFilled").textContent = totals.filled;
+        E("orgChartStatVacant").textContent = totals.vacant;
+        E("orgChartStatOccupancy").textContent = totals.occupancyPercent + "%";
+        E("orgChartFilterFilled").textContent = totals.filled;
+        E("orgChartFilterVacant").textContent = totals.vacant;
+        E("orgChartProgressFilled").style.width = totals.occupancyPercent + "%";
+        E("orgChartProgressVacant").style.width = (100 - totals.occupancyPercent) + "%";
+        summary.hidden = false;
+    }
+    function redrawTeam() {
+        nodes = []; byId = {};
+        flattenTeam(Logic ? Logic.filterTree(rawTree, filterMode) : rawTree);
         draw();
     }
-
+    function select(nodeId) {
+        var n = byId[nodeId]; if (!n || n.virtual) return;
+        noSelection.hidden = true; detailPanel.hidden = false;
+        var link = rows && rows.itemUrl ? rows.itemUrl.split("{id}").join(encodeURIComponent(n.rowId || nodeId)) : (n.raw && n.raw.teamId ? detailsUrl + "?teamId=" + encodeURIComponent(n.raw.teamId) : null);
+        var fragment = Tpl.fill(Tpl.fragment("org-detail"), { title: n.title, sub: [n.subtitle || (n.kind === "Position-Vacant" ? vacant : ""), n.badge].filter(Boolean).join(" · ") });
+        if (link) fragment.appendChild(Tpl.fill(Tpl.clone("org-detail-link"), { link: { attrs: { href: link } }, label: viewDetails }));
+        detailPanel.replaceChildren(fragment);
+        chart.clearHighlighting().setHighlighted(nodeId).render().setCentered(nodeId).render();
+    }
+    function bind(id, action) { var el = E(id); if (el) el.addEventListener("click", action); }
+    function search(value) {
+        if (!chart) return; var q = text(value).trim().toLowerCase(); chart.clearHighlighting();
+        if (!q) { chart.render(); return; }
+        var hit = nodes.find(function (n) { return !n.virtual && [n.title, n.subtitle, n.badge, n.kind].join(" ").toLowerCase().indexOf(q) >= 0; });
+        if (hit) select(hit.id); else chart.render();
+    }
+    function wire() {
+        bind("orgChartFit", function () { chart && chart.fit(); }); bind("orgChartZoomIn", function () { chart && chart.zoomIn(); }); bind("orgChartZoomOut", function () { chart && chart.zoomOut(); });
+        bind("orgChartExpandAll", function () { if (chart) { chart.expandAll().render(); chart.fit(); } });
+        bind("orgChartCollapseAll", function () { if (chart) { chart.collapseAll().setExpanded("__pems_org_root__", true).render(); chart.fit(); } });
+        bind("orgChartFullscreen", function () { chart && chart.fullscreen(E("orgChartViewport")); });
+        bind("orgChartExportImage", function () { if (chart) chart.imageName(presentation.imageName || "organization-chart").exportImg({ full: true }); });
+        bind("orgChartExportSvg", function () { if (chart) chart.imageName(presentation.imageName || "organization-chart").exportSvg(); });
+        bind("orgChartCompact", function (e) { compact = !compact; e.currentTarget.setAttribute("aria-pressed", String(compact)); if (chart) chart.compact(compact).render().fit(); });
+        var layout = E("orgChartLayout"); if (layout) layout.addEventListener("change", function () { if (chart) chart.layout(layout.value).render().fit(); });
+        var input = E("orgChartSearch"); if (input) input.addEventListener("input", function () { search(input.value); });
+        var discipline = E("orgChartDisciplineFilter");
+        if (discipline) discipline.addEventListener("change", load);
+        var disciplineSearch = E("orgChartDisciplineSearch");
+        if (disciplineSearch && Logic) disciplineSearch.addEventListener("input", function () {
+            var selected = E("orgChartDisciplineFilter").value, available = Logic.filterOptions(disciplineOptions, disciplineSearch.value, selected), select = E("orgChartDisciplineFilter");
+            Array.prototype.slice.call(select.options, 1).forEach(function (option) { option.remove(); });
+            available.forEach(function (option) { select.appendChild(new Option(option.text, option.value)); });
+        });
+        Array.prototype.slice.call(document.querySelectorAll("#orgChartVacancyFilter [data-filter]")).forEach(function (button) {
+            button.addEventListener("click", function () {
+                filterMode = button.getAttribute("data-filter");
+                Array.prototype.slice.call(document.querySelectorAll("#orgChartVacancyFilter [data-filter]")).forEach(function (item) { item.classList.toggle("active", item === button); item.setAttribute("aria-pressed", String(item === button)); });
+                if (!rows) redrawTeam();
+            });
+        });
+        var retry = E("orgChartRetry"); if (retry) retry.addEventListener("click", load);
+    }
     function load() {
-        showState("loading");
-        if (rowsUrl) {
-            fetch(rowsUrl + (rowsUrl.indexOf("?") < 0 ? "?" : "&") + "page=1&pageSize=500", { credentials: "same-origin", headers: { "Accept": "application/json" } })
-                .then(function (resp) {
-                    if (resp.status === 403) throw new Error("unauthorized");
-                    if (!resp.ok) throw new Error("http-" + resp.status);
-                    return resp.json();
-                })
-                .then(function (data) { renderRows(Array.isArray(data) ? data : (data && Array.isArray(data.items) ? data.items : [])); })
-                .catch(function () { errorTextEl.textContent = errorText; showState("error"); });
-            return;
-        }
-        var url = treeUrl;
-        var disciplineId = disciplineFilter.value;
-        if (disciplineId) url += "?disciplineId=" + encodeURIComponent(disciplineId);
-
-        fetch(url, { headers: { "X-Requested-With": "XMLHttpRequest" } })
-            .then(function (resp) {
-                if (resp.status === 403) throw new Error("unauthorized");
-                if (!resp.ok) throw new Error("http-" + resp.status);
-                return resp.json();
+        state("loading"); nodes = []; byId = {};
+        var url = root.getAttribute(rows ? "data-rows-url" : "data-tree-url");
+        if (!url) { emptyText.textContent = root.getAttribute("data-empty-text"); state("empty"); return; }
+        if (rows) url += (url.indexOf("?") >= 0 ? "&" : "?") + "page=1&pageSize=500";
+        else { var discipline = E("orgChartDisciplineFilter"); if (discipline && discipline.value) url += (url.indexOf("?") >= 0 ? "&" : "?") + "disciplineId=" + encodeURIComponent(discipline.value); }
+        fetch(url, { credentials: "same-origin", headers: { Accept: "application/json" } })
+            .then(function (r) { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
+            .then(function (data) {
+                if (rows) flattenRows(Array.isArray(data) ? data : (data.items || []));
+                else { rawTree = Array.isArray(data) ? data : (data.items || []); updateSummary(rawTree); flattenTeam(Logic ? Logic.filterTree(rawTree, filterMode) : rawTree); }
+                draw();
             })
-            .then(function (data) { render(data); })
-            .catch(function (err) {
-                errorTextEl.textContent = err && err.message === "unauthorized"
-                    ? "You do not have permission to view the organization chart."
-                    : errorText;
-                showState("error");
-            });
+            .catch(function () { errorText.textContent = root.getAttribute("data-error-text"); state("error"); });
     }
-
-    retryBtn.addEventListener("click", load);
-    disciplineFilter.addEventListener("change", load);
-
-    // ---- Vacancy filter (all / filled / vacant) ----
-
-    var filterButtons = Array.prototype.slice.call(document.querySelectorAll("#orgChartVacancyFilter button"));
-    filterButtons.forEach(function (btn) {
-        btn.addEventListener("click", function () {
-            filterMode = btn.getAttribute("data-filter");
-            filterButtons.forEach(function (b) {
-                var on = b === btn;
-                b.classList.toggle("active", on);
-                b.setAttribute("aria-pressed", on ? "true" : "false");
-            });
-            if (rawTree.length) draw();
-        });
-    });
-
-    // ---- Searchable discipline filter ----
-    // The <select> stays the source of truth (load() reads its value); the search box only narrows its options.
-    // The selected option is always kept so typing never changes the active filter by itself.
-
-    var disciplineOptions = Array.prototype.slice.call(disciplineFilter.options)
-        .filter(function (o) { return o.value !== ""; })
-        .map(function (o) { return { value: o.value, text: o.textContent }; });
-
-    function addOption(value, text, disabled) {
-        var o = new Option(text, value);
-        if (disabled) o.disabled = true;
-        disciplineFilter.appendChild(o);
-    }
-
-    function rebuildDisciplineOptions() {
-        var selected = disciplineFilter.value;
-        var query = disciplineSearch.value;
-        var matches = Logic.filterOptions(disciplineOptions, query, selected);
-
-        while (disciplineFilter.firstChild) disciplineFilter.removeChild(disciplineFilter.firstChild);
-        addOption("", allDisciplinesText, false);
-        matches.forEach(function (m) { addOption(m.value, m.text, false); });
-        if (Logic.normalize(query) && Logic.filterOptions(disciplineOptions, query, null).length === 0)
-            addOption("", noDisciplineText, true);
-        disciplineFilter.value = selected;
-    }
-
-    if (disciplineSearch) {
-        disciplineSearch.addEventListener("input", rebuildDisciplineOptions);
-        disciplineSearch.addEventListener("keydown", function (e) {
-            if (e.key === "Escape") {
-                disciplineSearch.value = "";
-                rebuildDisciplineOptions();
-            } else if (e.key === "Enter") {
-                e.preventDefault();
-                var only = Logic.filterOptions(disciplineOptions, disciplineSearch.value, null);
-                if (only.length === 1 && disciplineSearch.value.trim()) {
-                    disciplineFilter.value = only[0].value;
-                    disciplineFilter.dispatchEvent(new Event("change"));
-                }
-            }
-        });
-    }
-
-    load();
-    }
+    if (!window.d3 || !d3.OrgChart || !Tpl) { errorText.textContent = root.getAttribute("data-error-text"); state("error"); return; }
+    wire();
+    var disciplinesUrl = root.getAttribute("data-disciplines-url"), disciplineSelect = E("orgChartDisciplineFilter");
+    if (disciplinesUrl && disciplineSelect) {
+        fetch(disciplinesUrl, { credentials: "same-origin", headers: { Accept: "application/json" } })
+            .then(function (r) { return r.ok ? r.json() : []; }).catch(function () { return []; })
+            .then(function (items) { disciplineOptions = (items || []).map(function (item) { return { value: item.value, text: item.label }; }); disciplineOptions.forEach(function (item) { disciplineSelect.appendChild(new Option(item.text, item.value)); }); load(); });
+    } else load();
 })();
