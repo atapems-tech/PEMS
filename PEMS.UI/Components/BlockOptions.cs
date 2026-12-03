@@ -110,6 +110,10 @@ public sealed record KpiTileOptions
     public string? Tone { get; init; }
     public string? CssClass { get; init; }
     public IReadOnlyDictionary<string, object>? Attributes { get; init; }
+    /// <summary>How <see cref="Value"/> is shown: empty as given; <c>percent</c> adds a percent sign (the baseline reliability KPIs).</summary>
+    public string? Format { get; init; }
+    /// <summary>The text when there is no value (N/A); empty shows a dash, as before.</summary>
+    public PEMS.UI.Abstractions.TranslatableText? EmptyText { get; init; }
 }
 
 /// <summary>The page scripts whose markup <see cref="PemsScriptTemplates"/> serves as inert templates (SCRUM-508 item 6).</summary>
