@@ -1,0 +1,128 @@
+{
+  "kind": "form",
+  "key": "corp-strategy-factor-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "عامل SWOT جدید",
+    "en": "New swot factor"
+  },
+  "description": {
+    "fa": "فرم ثبت عامل SWOT",
+    "en": "Form to add a swot factor"
+  },
+  "payload": {
+    "id": "corp-strategy-factor-create",
+    "openIn": "dialog",
+    "title": {
+      "fa": "عامل SWOT جدید",
+      "en": "New swot factor"
+    },
+    "submitLabel": {
+      "fa": "ثبت",
+      "en": "Save"
+    },
+    "actionKey": "corp-strategy-factor-create",
+    "columns": 2,
+    "fields": [
+      {
+        "name": "code",
+        "label": {
+          "fa": "کد",
+          "en": "Code"
+        },
+        "kind": "text",
+        "required": true,
+        "maxLength": 10
+      },
+      {
+        "name": "swotType",
+        "label": {
+          "fa": "نوع",
+          "en": "Type"
+        },
+        "kind": "select",
+        "optionsFrom": "corp-strategy-swot-type-options",
+        "required": true
+      },
+      {
+        "name": "perspective",
+        "label": {
+          "fa": "منظر",
+          "en": "Perspective"
+        },
+        "kind": "select",
+        "optionsFrom": "corp-strategy-perspective-options",
+        "required": true
+      },
+      {
+        "name": "title",
+        "label": {
+          "fa": "عنوان (انگلیسی)",
+          "en": "Title (English)"
+        },
+        "kind": "text",
+        "required": true,
+        "maxLength": 400
+      },
+      {
+        "name": "titleFa",
+        "label": {
+          "fa": "عنوان (فارسی)",
+          "en": "Title (Persian)"
+        },
+        "kind": "text",
+        "required": true,
+        "maxLength": 400
+      },
+      {
+        "name": "source",
+        "label": {
+          "fa": "منبع شناسایی",
+          "en": "Source"
+        },
+        "kind": "text",
+        "maxLength": 400
+      },
+      {
+        "name": "evidence",
+        "label": {
+          "fa": "شواهد (انگلیسی)",
+          "en": "Evidence (English)"
+        },
+        "kind": "textarea",
+        "span": 2,
+        "maxLength": 2000
+      },
+      {
+        "name": "evidenceFa",
+        "label": {
+          "fa": "شواهد (فارسی)",
+          "en": "Evidence (Persian)"
+        },
+        "kind": "textarea",
+        "span": 2,
+        "maxLength": 2000
+      },
+      {
+        "name": "confirmations",
+        "label": {
+          "fa": "تعداد تأیید",
+          "en": "Confirmations"
+        },
+        "kind": "number",
+        "min": 0
+      },
+      {
+        "name": "rating",
+        "label": {
+          "fa": "رتبه (۱ تا ۴)",
+          "en": "Rating (1-4)"
+        },
+        "kind": "number",
+        "min": 1,
+        "max": 4
+      }
+    ]
+  }
+}

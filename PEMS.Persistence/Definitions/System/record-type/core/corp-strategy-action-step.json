@@ -1,0 +1,118 @@
+{
+  "kind": "record-type",
+  "key": "corp-strategy-action-step",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "گام اقدام",
+    "en": "Action step"
+  },
+  "description": {
+    "fa": "جدول گام اقدام",
+    "en": "Table of action step records"
+  },
+  "payload": {
+    "titleField": "title",
+    "fields": [
+      {
+        "name": "actionId",
+        "type": "lookup",
+        "title": {
+          "fa": "اقدام",
+          "en": "Action"
+        },
+        "target": "corp-strategy-action",
+        "required": true
+      },
+      {
+        "name": "rowNo",
+        "type": "number",
+        "title": {
+          "fa": "ردیف",
+          "en": "Row"
+        },
+        "required": true
+      },
+      {
+        "name": "title",
+        "type": "text",
+        "title": {
+          "fa": "عنوان (انگلیسی)",
+          "en": "Title (English)"
+        },
+        "maxLength": 400,
+        "required": true
+      },
+      {
+        "name": "titleFa",
+        "type": "text",
+        "title": {
+          "fa": "عنوان (فارسی)",
+          "en": "Title (Persian)"
+        },
+        "maxLength": 400,
+        "required": true
+      },
+      {
+        "name": "startDate",
+        "type": "date",
+        "title": {
+          "fa": "شروع",
+          "en": "Start"
+        }
+      },
+      {
+        "name": "endDate",
+        "type": "date",
+        "title": {
+          "fa": "پایان",
+          "en": "End"
+        }
+      },
+      {
+        "name": "weight",
+        "type": "number",
+        "title": {
+          "fa": "وزن",
+          "en": "Weight"
+        },
+        "min": 0,
+        "max": 100
+      },
+      {
+        "name": "doer",
+        "type": "user",
+        "title": {
+          "fa": "مجری",
+          "en": "Doer"
+        }
+      },
+      {
+        "name": "reportTo",
+        "type": "user",
+        "title": {
+          "fa": "گزارش‌گیرنده",
+          "en": "Report to"
+        }
+      },
+      {
+        "name": "progress",
+        "type": "decimal",
+        "title": {
+          "fa": "پیشرفت (درصد)",
+          "en": "Progress (%)"
+        },
+        "precision": 5,
+        "scale": 2,
+        "min": 0,
+        "max": 100
+      }
+    ],
+    "permissions": {
+      "read": "CorpStrategy.View",
+      "create": "CorpStrategy.UnitEdit",
+      "edit": "CorpStrategy.UnitEdit",
+      "delete": "CorpStrategy.Edit"
+    }
+  }
+}

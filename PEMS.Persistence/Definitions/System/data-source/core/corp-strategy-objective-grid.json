@@ -1,0 +1,61 @@
+{
+  "kind": "data-source",
+  "key": "corp-strategy-objective-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ردیف‌های هدف راهبردی",
+    "en": "Strategic objective rows"
+  },
+  "description": {
+    "fa": "خواندن جدول هدف راهبردی",
+    "en": "Reads the strategic objective table"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "corp-strategy-objective",
+      "fields": [
+        "code",
+        "perspective",
+        "title",
+        "titleFa",
+        "macroStrategyId",
+        "indicatorCode",
+        "unitOfMeasure",
+        "direction",
+        "baseline",
+        "approvedWeight",
+        "status",
+        "isActive"
+      ],
+      "search": [
+        "code",
+        "title",
+        "titleFa",
+        "indicatorCode"
+      ],
+      "sort": [
+        "code"
+      ],
+      "lookups": [
+        {
+          "name": "perspectiveName",
+          "field": "perspective",
+          "label": "title"
+        },
+        {
+          "name": "macroStrategyName",
+          "field": "macroStrategyId",
+          "label": "title"
+        },
+        {
+          "name": "directionName",
+          "field": "direction",
+          "label": "title"
+        }
+      ]
+    }
+  }
+}

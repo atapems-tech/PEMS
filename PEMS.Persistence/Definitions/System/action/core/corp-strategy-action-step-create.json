@@ -1,0 +1,52 @@
+{
+  "kind": "action",
+  "key": "corp-strategy-action-step-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ثبت گام اقدام",
+    "en": "Add action step"
+  },
+  "description": {
+    "fa": "ذخیره‌ی گام اقدام جدید",
+    "en": "Saves a new action step"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "action.steps",
+    "parameters": {
+      "steps": [
+        {
+          "handler": "record.create",
+          "as": "rec",
+          "parameters": {
+            "recordType": "corp-strategy-action-step",
+            "map": {
+              "actionId": "actionId",
+              "rowNo": "rowNo",
+              "title": "title",
+              "titleFa": "titleFa",
+              "startDate": "startDate",
+              "endDate": "endDate",
+              "weight": "weight",
+              "doer": "doer",
+              "reportTo": "reportTo",
+              "progress": "progress"
+            },
+            "required": [
+              "actionId",
+              "rowNo",
+              "title",
+              "titleFa"
+            ]
+          }
+        }
+      ]
+    },
+    "success": {
+      "fa": "گام اقدام ثبت شد.",
+      "en": "Action step saved."
+    },
+    "redirect": "/p/corp-strategy-action-step"
+  }
+}

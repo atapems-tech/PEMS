@@ -1,0 +1,57 @@
+{
+  "kind": "reference-data",
+  "key": "corp-strategy-swot-type-rows",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "نوع عامل SWOT",
+    "en": "SWOT factor type"
+  },
+  "description": {
+    "fa": "ردیف‌های پیش‌فرض فهرست مقادیر",
+    "en": "Default rows of the value list"
+  },
+  "payload": {
+    "list": "corp-strategy-swot-type",
+    "recordType": "corp-strategy-swot-type",
+    "owner": "platform",
+    "rows": [
+      {
+        "key": "S",
+        "values": {
+          "code": "S",
+          "title": "Strength",
+          "titleFa": "قوت",
+          "displayOrder": 10
+        }
+      },
+      {
+        "key": "W",
+        "values": {
+          "code": "W",
+          "title": "Weakness",
+          "titleFa": "ضعف",
+          "displayOrder": 20
+        }
+      },
+      {
+        "key": "O",
+        "values": {
+          "code": "O",
+          "title": "Opportunity",
+          "titleFa": "فرصت",
+          "displayOrder": 30
+        }
+      },
+      {
+        "key": "T",
+        "values": {
+          "code": "T",
+          "title": "Threat",
+          "titleFa": "تهدید",
+          "displayOrder": 40
+        }
+      }
+    ]
+  }
+}

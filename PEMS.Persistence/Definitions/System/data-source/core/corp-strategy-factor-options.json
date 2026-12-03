@@ -1,0 +1,22 @@
+{
+  "kind": "data-source",
+  "key": "corp-strategy-factor-options",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "گزینه‌های عامل SWOT",
+    "en": "SWOT factor options"
+  },
+  "description": {
+    "fa": "گزینه‌های انتخاب عامل SWOT",
+    "en": "Choices of swot factor"
+  },
+  "payload": {
+    "kind": "provider",
+    "provider": "record-options",
+    "parameters": {
+      "recordType": "corp-strategy-factor",
+      "label": "title"
+    }
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "kind": "reference-data",
+  "key": "corp-strategy-sample-macro-goals",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "نمونه: اهداف کلان",
+    "en": "Sample: Macro goals"
+  },
+  "description": {
+    "fa": "داده‌ی نمونه‌ی ساختگی برای نمایش و آزمون",
+    "en": "Synthetic demo rows for demo and testing"
+  },
+  "payload": {
+    "list": "corp-strategy-sample-macro-goals",
+    "recordType": "corp-strategy-macro-goal",
+    "owner": "application",
+    "sample": true,
+    "rows": [
+      {
+        "key": "MO1",
+        "values": {
+          "code": "MO1",
+          "perspective": "STAKEHOLDER",
+          "title": "Grow market share in target markets",
+          "titleFa": "افزایش سهم بازار در بازارهای هدف",
+          "startYear": 2030,
+          "endYear": 2034
+        }
+      },
+      {
+        "key": "MO2",
+        "values": {
+          "code": "MO2",
+          "perspective": "INTERNAL",
+          "title": "Stable production with consistent quality",
+          "titleFa": "تولید پایدار با کیفیت یکنواخت",
+          "startYear": 2030,
+          "endYear": 2034
+        }
+      },
+      {
+        "key": "MO3",
+        "values": {
+          "code": "MO3",
+          "perspective": "LEARNING",
+          "title": "Develop key staff competencies",
+          "titleFa": "توسعه‌ی شایستگی‌های کلیدی کارکنان",
+          "startYear": 2030,
+          "endYear": 2034
+        }
+      },
+      {
+        "key": "MO4",
+        "values": {
+          "code": "MO4",
+          "perspective": "FINANCIAL",
+          "title": "Improve profitability and control costs",
+          "titleFa": "بهبود سودآوری و کنترل هزینه‌ها",
+          "startYear": 2030,
+          "endYear": 2034
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "kind": "action",
+  "key": "corp-strategy-unit-importance-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ثبت اهمیت هدف از دید واحد",
+    "en": "Add objective importance by unit"
+  },
+  "description": {
+    "fa": "ذخیره‌ی اهمیت هدف از دید واحد جدید",
+    "en": "Saves a new objective importance by unit"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "action.steps",
+    "parameters": {
+      "steps": [
+        {
+          "handler": "record.create",
+          "as": "rec",
+          "parameters": {
+            "recordType": "corp-strategy-unit-importance",
+            "map": {
+              "objectiveId": "objectiveId",
+              "unitCode": "unitCode",
+              "score": "score"
+            },
+            "required": [
+              "objectiveId",
+              "score"
+            ]
+          }
+        }
+      ]
+    },
+    "success": {
+      "fa": "اهمیت هدف از دید واحد ثبت شد.",
+      "en": "Objective importance by unit saved."
+    },
+    "redirect": "/p/corp-strategy-unit-importance"
+  }
+}

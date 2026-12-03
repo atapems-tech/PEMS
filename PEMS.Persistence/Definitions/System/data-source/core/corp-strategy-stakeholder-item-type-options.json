@@ -1,0 +1,22 @@
+{
+  "kind": "data-source",
+  "key": "corp-strategy-stakeholder-item-type-options",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "گزینه‌های نوع مورد ذی‌نفع",
+    "en": "Stakeholder item type options"
+  },
+  "description": {
+    "fa": "گزینه‌های فهرست مقادیر",
+    "en": "Choices of a value list"
+  },
+  "payload": {
+    "kind": "provider",
+    "provider": "record-options",
+    "parameters": {
+      "recordType": "corp-strategy-stakeholder-item-type",
+      "label": "title"
+    }
+  }
+}

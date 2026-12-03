@@ -1,0 +1,39 @@
+{
+  "kind": "reference-data",
+  "key": "corp-strategy-ca-level-rows",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "سطح اقدام اصلاحی",
+    "en": "Corrective action level"
+  },
+  "description": {
+    "fa": "ردیف‌های پیش‌فرض فهرست مقادیر",
+    "en": "Default rows of the value list"
+  },
+  "payload": {
+    "list": "corp-strategy-ca-level",
+    "recordType": "corp-strategy-ca-level",
+    "owner": "platform",
+    "rows": [
+      {
+        "key": "ORGANISATION",
+        "values": {
+          "code": "ORGANISATION",
+          "title": "Organisation",
+          "titleFa": "سازمان",
+          "displayOrder": 10
+        }
+      },
+      {
+        "key": "UNIT",
+        "values": {
+          "code": "UNIT",
+          "title": "Unit",
+          "titleFa": "واحد",
+          "displayOrder": 20
+        }
+      }
+    ]
+  }
+}

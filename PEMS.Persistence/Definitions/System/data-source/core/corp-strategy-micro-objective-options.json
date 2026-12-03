@@ -1,0 +1,22 @@
+{
+  "kind": "data-source",
+  "key": "corp-strategy-micro-objective-options",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "گزینه‌های هدف خرد",
+    "en": "Micro objective options"
+  },
+  "description": {
+    "fa": "گزینه‌های انتخاب هدف خرد",
+    "en": "Choices of micro objective"
+  },
+  "payload": {
+    "kind": "provider",
+    "provider": "record-options",
+    "parameters": {
+      "recordType": "corp-strategy-micro-objective",
+      "label": "code"
+    }
+  }
+}

@@ -1,0 +1,121 @@
+{
+  "kind": "record-type",
+  "key": "corp-strategy-measurement",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "مقدار شاخص",
+    "en": "Indicator value"
+  },
+  "description": {
+    "fa": "جدول مقدار شاخص",
+    "en": "Table of indicator value records"
+  },
+  "payload": {
+    "titleField": "indicatorCode",
+    "fields": [
+      {
+        "name": "indicatorCode",
+        "type": "text",
+        "title": {
+          "fa": "کد شاخص",
+          "en": "Indicator code"
+        },
+        "maxLength": 40,
+        "required": true
+      },
+      {
+        "name": "objectiveId",
+        "type": "lookup",
+        "title": {
+          "fa": "هدف راهبردی",
+          "en": "Strategic objective"
+        },
+        "target": "corp-strategy-objective"
+      },
+      {
+        "name": "microObjectiveId",
+        "type": "lookup",
+        "title": {
+          "fa": "هدف خرد",
+          "en": "Micro objective"
+        },
+        "target": "corp-strategy-micro-objective"
+      },
+      {
+        "name": "periodYear",
+        "type": "number",
+        "title": {
+          "fa": "سال",
+          "en": "Year"
+        },
+        "required": true
+      },
+      {
+        "name": "quarter",
+        "type": "number",
+        "title": {
+          "fa": "فصل",
+          "en": "Quarter"
+        },
+        "min": 1,
+        "max": 4
+      },
+      {
+        "name": "actual",
+        "type": "decimal",
+        "title": {
+          "fa": "مقدار واقعی",
+          "en": "Actual"
+        },
+        "precision": 18,
+        "scale": 4,
+        "required": true
+      },
+      {
+        "name": "target",
+        "type": "decimal",
+        "title": {
+          "fa": "هدف دوره",
+          "en": "Target of the period"
+        },
+        "precision": 18,
+        "scale": 4
+      },
+      {
+        "name": "decreasing",
+        "type": "bool",
+        "title": {
+          "fa": "شاخص کاهشی",
+          "en": "Decreasing indicator"
+        },
+        "default": false
+      },
+      {
+        "name": "achievement",
+        "type": "decimal",
+        "title": {
+          "fa": "درصد تحقق",
+          "en": "Achievement (%)"
+        },
+        "precision": 7,
+        "scale": 2,
+        "compute": "values.actual == null or values.target == null or values.actual == 0 or values.target == 0 ? null : min(120, (values.decreasing == true ? values.target / values.actual : values.actual / values.target) * 100)"
+      },
+      {
+        "name": "recordedBy",
+        "type": "user",
+        "title": {
+          "fa": "ثبت‌کننده",
+          "en": "Recorded by"
+        }
+      }
+    ],
+    "permissions": {
+      "read": "CorpStrategy.View",
+      "create": "CorpStrategy.UnitEdit",
+      "edit": "CorpStrategy.UnitEdit",
+      "delete": "CorpStrategy.Edit"
+    }
+  }
+}

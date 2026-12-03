@@ -1,0 +1,114 @@
+{
+  "kind": "record-type",
+  "key": "corp-strategy-statement",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ارکان جهت‌ساز",
+    "en": "Direction statement"
+  },
+  "description": {
+    "fa": "جدول ارکان جهت‌ساز",
+    "en": "Table of direction statement records"
+  },
+  "payload": {
+    "titleField": "unitCode",
+    "fields": [
+      {
+        "name": "unitCode",
+        "type": "text",
+        "title": {
+          "fa": "کد واحد",
+          "en": "Unit code"
+        },
+        "maxLength": 30
+      },
+      {
+        "name": "vision",
+        "type": "text",
+        "title": {
+          "fa": "چشم‌انداز (انگلیسی)",
+          "en": "Vision (English)"
+        },
+        "multiline": true,
+        "maxLength": 2000
+      },
+      {
+        "name": "visionFa",
+        "type": "text",
+        "title": {
+          "fa": "چشم‌انداز (فارسی)",
+          "en": "Vision (Persian)"
+        },
+        "multiline": true,
+        "maxLength": 2000
+      },
+      {
+        "name": "mission",
+        "type": "text",
+        "title": {
+          "fa": "مأموریت (انگلیسی)",
+          "en": "Mission (English)"
+        },
+        "multiline": true,
+        "maxLength": 2000
+      },
+      {
+        "name": "missionFa",
+        "type": "text",
+        "title": {
+          "fa": "مأموریت (فارسی)",
+          "en": "Mission (Persian)"
+        },
+        "multiline": true,
+        "maxLength": 2000
+      },
+      {
+        "name": "values",
+        "type": "text",
+        "title": {
+          "fa": "ارزش‌ها (انگلیسی)",
+          "en": "Values (English)"
+        },
+        "multiline": true,
+        "maxLength": 2000
+      },
+      {
+        "name": "valuesFa",
+        "type": "text",
+        "title": {
+          "fa": "ارزش‌ها (فارسی)",
+          "en": "Values (Persian)"
+        },
+        "multiline": true,
+        "maxLength": 2000
+      },
+      {
+        "name": "policy",
+        "type": "text",
+        "title": {
+          "fa": "خط‌مشی (انگلیسی)",
+          "en": "Policy (English)"
+        },
+        "multiline": true,
+        "maxLength": 2000
+      },
+      {
+        "name": "policyFa",
+        "type": "text",
+        "title": {
+          "fa": "خط‌مشی (فارسی)",
+          "en": "Policy (Persian)"
+        },
+        "multiline": true,
+        "maxLength": 2000
+      }
+    ],
+    "permissions": {
+      "read": "CorpStrategy.View",
+      "create": "CorpStrategy.Edit",
+      "edit": "CorpStrategy.Edit",
+      "delete": "CorpStrategy.Edit"
+    }
+  }
+}

@@ -1,0 +1,126 @@
+{
+  "kind": "record-type",
+  "key": "corp-strategy-factor",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "عامل SWOT",
+    "en": "SWOT factor"
+  },
+  "description": {
+    "fa": "جدول عامل SWOT",
+    "en": "Table of swot factor records"
+  },
+  "payload": {
+    "titleField": "title",
+    "fields": [
+      {
+        "name": "code",
+        "type": "text",
+        "title": {
+          "fa": "کد",
+          "en": "Code"
+        },
+        "maxLength": 10,
+        "required": true,
+        "unique": true
+      },
+      {
+        "name": "swotType",
+        "type": "lookup",
+        "title": {
+          "fa": "نوع",
+          "en": "Type"
+        },
+        "target": "corp-strategy-swot-type",
+        "required": true
+      },
+      {
+        "name": "perspective",
+        "type": "lookup",
+        "title": {
+          "fa": "منظر",
+          "en": "Perspective"
+        },
+        "target": "corp-strategy-perspective",
+        "required": true
+      },
+      {
+        "name": "title",
+        "type": "text",
+        "title": {
+          "fa": "عنوان (انگلیسی)",
+          "en": "Title (English)"
+        },
+        "maxLength": 400,
+        "required": true
+      },
+      {
+        "name": "titleFa",
+        "type": "text",
+        "title": {
+          "fa": "عنوان (فارسی)",
+          "en": "Title (Persian)"
+        },
+        "maxLength": 400,
+        "required": true
+      },
+      {
+        "name": "source",
+        "type": "text",
+        "title": {
+          "fa": "منبع شناسایی",
+          "en": "Source"
+        },
+        "maxLength": 400
+      },
+      {
+        "name": "evidence",
+        "type": "text",
+        "title": {
+          "fa": "شواهد (انگلیسی)",
+          "en": "Evidence (English)"
+        },
+        "multiline": true,
+        "maxLength": 2000
+      },
+      {
+        "name": "evidenceFa",
+        "type": "text",
+        "title": {
+          "fa": "شواهد (فارسی)",
+          "en": "Evidence (Persian)"
+        },
+        "multiline": true,
+        "maxLength": 2000
+      },
+      {
+        "name": "confirmations",
+        "type": "number",
+        "title": {
+          "fa": "تعداد تأیید",
+          "en": "Confirmations"
+        },
+        "min": 0
+      },
+      {
+        "name": "rating",
+        "type": "decimal",
+        "title": {
+          "fa": "رتبه (۱ تا ۴)",
+          "en": "Rating (1-4)"
+        },
+        "precision": 4,
+        "scale": 2,
+        "min": 1,
+        "max": 4
+      }
+    ],
+    "permissions": {
+      "read": "CorpStrategy.View",
+      "create": "CorpStrategy.Edit",
+      "edit": "CorpStrategy.Edit",
+      "delete": "CorpStrategy.Edit"
+    }
+  }
+}

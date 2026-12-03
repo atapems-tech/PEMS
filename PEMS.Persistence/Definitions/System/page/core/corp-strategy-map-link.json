@@ -1,0 +1,57 @@
+{
+  "kind": "page",
+  "key": "corp-strategy-map-link",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "پیوند نقشه‌ی استراتژی",
+    "en": "Strategy map link"
+  },
+  "description": {
+    "fa": "فهرست پیوند نقشه‌ی استراتژی (تعریف صفحه)",
+    "en": "Strategy map link list (page definition)"
+  },
+  "payload": {
+    "layout": "list-page",
+    "route": "corp-strategy-map-link",
+    "template": "entity-list",
+    "args": {
+      "id": "corp-strategy-map-link",
+      "url": "/d/corp-strategy-map-link-grid",
+      "idField": "id",
+      "viewsKey": "corp-strategy-map-link",
+      "columns": [
+        {
+          "key": "fromObjectiveName",
+          "header": {
+            "fa": "از هدف",
+            "en": "From objective"
+          },
+          "width": 160
+        },
+        {
+          "key": "toObjectiveName",
+          "header": {
+            "fa": "به هدف",
+            "en": "To objective"
+          },
+          "width": 160
+        },
+        {
+          "key": "isActive",
+          "header": {
+            "fa": "فعال",
+            "en": "Active"
+          },
+          "width": 90,
+          "type": "bool"
+        }
+      ],
+      "newUrl": "/f/corp-strategy-map-link-create",
+      "newLabel": {
+        "fa": "پیوند نقشه‌ی استراتژی جدید",
+        "en": "New strategy map link"
+      }
+    }
+  }
+}

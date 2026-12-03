@@ -1,0 +1,22 @@
+{
+  "kind": "data-source",
+  "key": "corp-strategy-map-link-options",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "گزینه‌های پیوند نقشه‌ی استراتژی",
+    "en": "Strategy map link options"
+  },
+  "description": {
+    "fa": "گزینه‌های انتخاب پیوند نقشه‌ی استراتژی",
+    "en": "Choices of strategy map link"
+  },
+  "payload": {
+    "kind": "provider",
+    "provider": "record-options",
+    "parameters": {
+      "recordType": "corp-strategy-map-link",
+      "label": "logic"
+    }
+  }
+}

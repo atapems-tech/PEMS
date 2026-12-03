@@ -1,0 +1,57 @@
+{
+  "kind": "reference-data",
+  "key": "corp-strategy-stakeholder-item-type-rows",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "نوع مورد ذی‌نفع",
+    "en": "Stakeholder item type"
+  },
+  "description": {
+    "fa": "ردیف‌های پیش‌فرض فهرست مقادیر",
+    "en": "Default rows of the value list"
+  },
+  "payload": {
+    "list": "corp-strategy-stakeholder-item-type",
+    "recordType": "corp-strategy-stakeholder-item-type",
+    "owner": "platform",
+    "rows": [
+      {
+        "key": "INFO",
+        "values": {
+          "code": "INFO",
+          "title": "Information",
+          "titleFa": "اطلاعات",
+          "displayOrder": 10
+        }
+      },
+      {
+        "key": "COMM",
+        "values": {
+          "code": "COMM",
+          "title": "Communication",
+          "titleFa": "ارتباط",
+          "displayOrder": 20
+        }
+      },
+      {
+        "key": "REQUIREMENT",
+        "values": {
+          "code": "REQUIREMENT",
+          "title": "Requirement",
+          "titleFa": "الزام",
+          "displayOrder": 30
+        }
+      },
+      {
+        "key": "EXPECTATION",
+        "values": {
+          "code": "EXPECTATION",
+          "title": "Expectation",
+          "titleFa": "انتظار",
+          "displayOrder": 40
+        }
+      }
+    ]
+  }
+}

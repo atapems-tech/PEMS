@@ -1,0 +1,48 @@
+{
+  "kind": "reference-data",
+  "key": "corp-strategy-sample-actions",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "نمونه: اقدامات",
+    "en": "Sample: Actions"
+  },
+  "description": {
+    "fa": "داده‌ی نمونه‌ی ساختگی برای نمایش و آزمون",
+    "en": "Synthetic demo rows for demo and testing"
+  },
+  "payload": {
+    "list": "corp-strategy-sample-actions",
+    "recordType": "corp-strategy-action",
+    "owner": "application",
+    "sample": true,
+    "rows": [
+      {
+        "key": "MKT-01-A01",
+        "values": {
+          "code": "MKT-01-A01",
+          "microObjectiveId": "MKT-01-G01",
+          "title": "Market study and list of prospects",
+          "titleFa": "مطالعه‌ی بازار و فهرست مشتریان بالقوه",
+          "startDate": "2030-01-01",
+          "endDate": "2030-06-28",
+          "weight": 50,
+          "progress": 0
+        }
+      },
+      {
+        "key": "OPS-01-A01",
+        "values": {
+          "code": "OPS-01-A01",
+          "microObjectiveId": "OPS-01-G01",
+          "title": "Train production planners",
+          "titleFa": "آموزش برنامه‌ریزان تولید",
+          "startDate": "2030-01-01",
+          "endDate": "2030-09-28",
+          "weight": 40,
+          "progress": 0
+        }
+      }
+    ]
+  }
+}

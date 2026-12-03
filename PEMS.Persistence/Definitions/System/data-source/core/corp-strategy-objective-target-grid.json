@@ -1,0 +1,40 @@
+{
+  "kind": "data-source",
+  "key": "corp-strategy-objective-target-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ردیف‌های هدف سالانه",
+    "en": "Yearly target rows"
+  },
+  "description": {
+    "fa": "خواندن جدول هدف سالانه",
+    "en": "Reads the yearly target table"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "corp-strategy-objective-target",
+      "fields": [
+        "objectiveId",
+        "planYear",
+        "target",
+        "isActive"
+      ],
+      "search": [
+        "objectiveId"
+      ],
+      "sort": [
+        "objectiveId"
+      ],
+      "lookups": [
+        {
+          "name": "objectiveName",
+          "field": "objectiveId",
+          "label": "title"
+        }
+      ]
+    }
+  }
+}

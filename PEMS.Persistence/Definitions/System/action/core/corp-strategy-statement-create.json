@@ -1,0 +1,46 @@
+{
+  "kind": "action",
+  "key": "corp-strategy-statement-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ثبت ارکان جهت‌ساز",
+    "en": "Add direction statement"
+  },
+  "description": {
+    "fa": "ذخیره‌ی ارکان جهت‌ساز جدید",
+    "en": "Saves a new direction statement"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "action.steps",
+    "parameters": {
+      "steps": [
+        {
+          "handler": "record.create",
+          "as": "rec",
+          "parameters": {
+            "recordType": "corp-strategy-statement",
+            "map": {
+              "unitCode": "unitCode",
+              "vision": "vision",
+              "visionFa": "visionFa",
+              "mission": "mission",
+              "missionFa": "missionFa",
+              "values": "values",
+              "valuesFa": "valuesFa",
+              "policy": "policy",
+              "policyFa": "policyFa"
+            },
+            "required": []
+          }
+        }
+      ]
+    },
+    "success": {
+      "fa": "ارکان جهت‌ساز ثبت شد.",
+      "en": "Direction statement saved."
+    },
+    "redirect": "/p/corp-strategy-statement"
+  }
+}

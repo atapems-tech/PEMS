@@ -1,0 +1,22 @@
+{
+  "kind": "data-source",
+  "key": "corp-strategy-unit-importance-options",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "گزینه‌های اهمیت هدف از دید واحد",
+    "en": "Objective importance by unit options"
+  },
+  "description": {
+    "fa": "گزینه‌های انتخاب اهمیت هدف از دید واحد",
+    "en": "Choices of objective importance by unit"
+  },
+  "payload": {
+    "kind": "provider",
+    "provider": "record-options",
+    "parameters": {
+      "recordType": "corp-strategy-unit-importance",
+      "label": "objectiveId"
+    }
+  }
+}

@@ -1,0 +1,81 @@
+{
+  "kind": "page",
+  "key": "corp-strategy-body-member",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "عضو نهاد",
+    "en": "Body member"
+  },
+  "description": {
+    "fa": "فهرست عضو نهاد (تعریف صفحه)",
+    "en": "Body member list (page definition)"
+  },
+  "payload": {
+    "layout": "list-page",
+    "route": "corp-strategy-body-member",
+    "template": "entity-list",
+    "args": {
+      "id": "corp-strategy-body-member",
+      "url": "/d/corp-strategy-body-member-grid",
+      "idField": "id",
+      "viewsKey": "corp-strategy-body-member",
+      "columns": [
+        {
+          "key": "bodyName",
+          "header": {
+            "fa": "نهاد",
+            "en": "Body"
+          },
+          "width": 160
+        },
+        {
+          "key": "post",
+          "header": {
+            "fa": "سمت (انگلیسی)",
+            "en": "Post (English)"
+          },
+          "width": 160
+        },
+        {
+          "key": "postFa",
+          "header": {
+            "fa": "سمت (فارسی)",
+            "en": "Post (Persian)"
+          },
+          "width": 160
+        },
+        {
+          "key": "bodyRole",
+          "header": {
+            "fa": "نقش (انگلیسی)",
+            "en": "Role (English)"
+          },
+          "width": 160
+        },
+        {
+          "key": "bodyRoleFa",
+          "header": {
+            "fa": "نقش (فارسی)",
+            "en": "Role (Persian)"
+          },
+          "width": 160
+        },
+        {
+          "key": "isActive",
+          "header": {
+            "fa": "فعال",
+            "en": "Active"
+          },
+          "width": 90,
+          "type": "bool"
+        }
+      ],
+      "newUrl": "/f/corp-strategy-body-member-create",
+      "newLabel": {
+        "fa": "عضو نهاد جدید",
+        "en": "New body member"
+      }
+    }
+  }
+}

@@ -1,0 +1,317 @@
+{
+  "kind": "menu",
+  "key": "corp-strategy-menu",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "منوی مدیریت استراتژیک",
+    "en": "Strategic management menu"
+  },
+  "description": {
+    "fa": "ورودی‌های منوی ماژول",
+    "en": "Menu entries of the module"
+  },
+  "payload": {
+    "items": [
+      {
+        "key": "corp-strategy",
+        "kind": "section",
+        "order": 910,
+        "title": {
+          "fa": "مدیریت استراتژیک",
+          "en": "Strategic management"
+        },
+        "icon": "bi-compass",
+        "rule": "Perm:CorpStrategy.View"
+      },
+      {
+        "key": "corp-strategy-direction",
+        "parent": "corp-strategy",
+        "kind": "group",
+        "order": 1,
+        "title": {
+          "fa": "ارکان و استراتژی‌های کلان",
+          "en": "Direction and macro strategies"
+        },
+        "icon": "bi-flag",
+        "rule": "Perm:CorpStrategy.View"
+      },
+      {
+        "key": "corp-strategy-statement-link",
+        "parent": "corp-strategy-direction",
+        "kind": "link",
+        "order": 1,
+        "title": {
+          "fa": "ارکان جهت‌ساز",
+          "en": "Direction statement"
+        },
+        "page": "corp-strategy-statement",
+        "rule": "Perm:CorpStrategy.View"
+      },
+      {
+        "key": "corp-strategy-macro-goal-link",
+        "parent": "corp-strategy-direction",
+        "kind": "link",
+        "order": 2,
+        "title": {
+          "fa": "هدف کلان",
+          "en": "Macro goal"
+        },
+        "page": "corp-strategy-macro-goal",
+        "rule": "Perm:CorpStrategy.View"
+      },
+      {
+        "key": "corp-strategy-macro-strategy-link",
+        "parent": "corp-strategy-direction",
+        "kind": "link",
+        "order": 3,
+        "title": {
+          "fa": "استراتژی کلان",
+          "en": "Macro strategy"
+        },
+        "page": "corp-strategy-macro-strategy",
+        "rule": "Perm:CorpStrategy.View"
+      },
+      {
+        "key": "corp-strategy-body-member-link",
+        "parent": "corp-strategy-direction",
+        "kind": "link",
+        "order": 4,
+        "title": {
+          "fa": "عضو نهاد",
+          "en": "Body member"
+        },
+        "page": "corp-strategy-body-member",
+        "rule": "Perm:CorpStrategy.View"
+      },
+      {
+        "key": "corp-strategy-analysis",
+        "parent": "corp-strategy",
+        "kind": "group",
+        "order": 2,
+        "title": {
+          "fa": "ذی‌نفعان و تحلیل SWOT",
+          "en": "Stakeholders and SWOT"
+        },
+        "icon": "bi-grid",
+        "rule": "Perm:CorpStrategy.View"
+      },
+      {
+        "key": "corp-strategy-stakeholder-link",
+        "parent": "corp-strategy-analysis",
+        "kind": "link",
+        "order": 1,
+        "title": {
+          "fa": "ذی‌نفع",
+          "en": "Stakeholder"
+        },
+        "page": "corp-strategy-stakeholder",
+        "rule": "Perm:CorpStrategy.View"
+      },
+      {
+        "key": "corp-strategy-stakeholder-item-link",
+        "parent": "corp-strategy-analysis",
+        "kind": "link",
+        "order": 2,
+        "title": {
+          "fa": "مورد ذی‌نفع",
+          "en": "Stakeholder item"
+        },
+        "page": "corp-strategy-stakeholder-item",
+        "rule": "Perm:CorpStrategy.View"
+      },
+      {
+        "key": "corp-strategy-stakeholder-review-link",
+        "parent": "corp-strategy-analysis",
+        "kind": "link",
+        "order": 3,
+        "title": {
+          "fa": "پایش ذی‌نفع",
+          "en": "Stakeholder review"
+        },
+        "page": "corp-strategy-stakeholder-review",
+        "rule": "Perm:CorpStrategy.View"
+      },
+      {
+        "key": "corp-strategy-factor-link",
+        "parent": "corp-strategy-analysis",
+        "kind": "link",
+        "order": 4,
+        "title": {
+          "fa": "عامل SWOT",
+          "en": "SWOT factor"
+        },
+        "page": "corp-strategy-factor",
+        "rule": "Perm:CorpStrategy.View"
+      },
+      {
+        "key": "corp-strategy-scorecard",
+        "parent": "corp-strategy",
+        "kind": "group",
+        "order": 3,
+        "title": {
+          "fa": "کارت امتیازی و نقشه",
+          "en": "Scorecard and map"
+        },
+        "icon": "bi-bullseye",
+        "rule": "Perm:CorpStrategy.View"
+      },
+      {
+        "key": "corp-strategy-objective-link",
+        "parent": "corp-strategy-scorecard",
+        "kind": "link",
+        "order": 1,
+        "title": {
+          "fa": "هدف راهبردی",
+          "en": "Strategic objective"
+        },
+        "page": "corp-strategy-objective",
+        "rule": "Perm:CorpStrategy.View"
+      },
+      {
+        "key": "corp-strategy-objective-target-link",
+        "parent": "corp-strategy-scorecard",
+        "kind": "link",
+        "order": 2,
+        "title": {
+          "fa": "هدف سالانه",
+          "en": "Yearly target"
+        },
+        "page": "corp-strategy-objective-target",
+        "rule": "Perm:CorpStrategy.View"
+      },
+      {
+        "key": "corp-strategy-unit-importance-link",
+        "parent": "corp-strategy-scorecard",
+        "kind": "link",
+        "order": 3,
+        "title": {
+          "fa": "اهمیت هدف از دید واحد",
+          "en": "Objective importance by unit"
+        },
+        "page": "corp-strategy-unit-importance",
+        "rule": "Perm:CorpStrategy.View"
+      },
+      {
+        "key": "corp-strategy-map-link-link",
+        "parent": "corp-strategy-scorecard",
+        "kind": "link",
+        "order": 4,
+        "title": {
+          "fa": "پیوند نقشه‌ی استراتژی",
+          "en": "Strategy map link"
+        },
+        "page": "corp-strategy-map-link",
+        "rule": "Perm:CorpStrategy.View"
+      },
+      {
+        "key": "corp-strategy-units",
+        "parent": "corp-strategy",
+        "kind": "group",
+        "order": 4,
+        "title": {
+          "fa": "برنامه‌های واحدها",
+          "en": "Unit programmes"
+        },
+        "icon": "bi-diagram-3",
+        "rule": "Perm:CorpStrategy.View"
+      },
+      {
+        "key": "corp-strategy-unit-strategy-link",
+        "parent": "corp-strategy-units",
+        "kind": "link",
+        "order": 1,
+        "title": {
+          "fa": "استراتژی واحد",
+          "en": "Unit strategy"
+        },
+        "page": "corp-strategy-unit-strategy",
+        "rule": "Perm:CorpStrategy.View"
+      },
+      {
+        "key": "corp-strategy-micro-objective-link",
+        "parent": "corp-strategy-units",
+        "kind": "link",
+        "order": 2,
+        "title": {
+          "fa": "هدف خرد",
+          "en": "Micro objective"
+        },
+        "page": "corp-strategy-micro-objective",
+        "rule": "Perm:CorpStrategy.View"
+      },
+      {
+        "key": "corp-strategy-action-link",
+        "parent": "corp-strategy-units",
+        "kind": "link",
+        "order": 3,
+        "title": {
+          "fa": "اقدام",
+          "en": "Action"
+        },
+        "page": "corp-strategy-action",
+        "rule": "Perm:CorpStrategy.View"
+      },
+      {
+        "key": "corp-strategy-action-step-link",
+        "parent": "corp-strategy-units",
+        "kind": "link",
+        "order": 4,
+        "title": {
+          "fa": "گام اقدام",
+          "en": "Action step"
+        },
+        "page": "corp-strategy-action-step",
+        "rule": "Perm:CorpStrategy.View"
+      },
+      {
+        "key": "corp-strategy-risk-notice-link",
+        "parent": "corp-strategy-units",
+        "kind": "link",
+        "order": 5,
+        "title": {
+          "fa": "اعلام برنامه به ریسک",
+          "en": "Programme risk notice"
+        },
+        "page": "corp-strategy-risk-notice",
+        "rule": "Perm:CorpStrategy.View"
+      },
+      {
+        "key": "corp-strategy-monitoring",
+        "parent": "corp-strategy",
+        "kind": "group",
+        "order": 5,
+        "title": {
+          "fa": "پایش و اقدام اصلاحی",
+          "en": "Monitoring and corrective action"
+        },
+        "icon": "bi-graph-up",
+        "rule": "Perm:CorpStrategy.View"
+      },
+      {
+        "key": "corp-strategy-measurement-link",
+        "parent": "corp-strategy-monitoring",
+        "kind": "link",
+        "order": 1,
+        "title": {
+          "fa": "مقدار شاخص",
+          "en": "Indicator value"
+        },
+        "page": "corp-strategy-measurement",
+        "rule": "Perm:CorpStrategy.View"
+      },
+      {
+        "key": "corp-strategy-corrective-action-link",
+        "parent": "corp-strategy-monitoring",
+        "kind": "link",
+        "order": 2,
+        "title": {
+          "fa": "اقدام اصلاحی",
+          "en": "Corrective action"
+        },
+        "page": "corp-strategy-corrective-action",
+        "rule": "Perm:CorpStrategy.View"
+      }
+    ]
+  }
+}

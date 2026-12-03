@@ -1,0 +1,53 @@
+{
+  "kind": "data-source",
+  "key": "corp-strategy-action-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ردیف‌های اقدام",
+    "en": "Action rows"
+  },
+  "description": {
+    "fa": "خواندن جدول اقدام",
+    "en": "Reads the action table"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "corp-strategy-action",
+      "fields": [
+        "code",
+        "microObjectiveId",
+        "title",
+        "titleFa",
+        "aim",
+        "aimFa",
+        "startDate",
+        "endDate",
+        "actionOwner",
+        "coWorker",
+        "reporter",
+        "budget",
+        "weight",
+        "progress",
+        "isActive"
+      ],
+      "search": [
+        "code",
+        "title",
+        "titleFa"
+      ],
+      "sort": [
+        "code"
+      ],
+      "lookups": [
+        {
+          "name": "microObjectiveName",
+          "field": "microObjectiveId",
+          "label": "code"
+        }
+      ]
+    }
+  }
+}

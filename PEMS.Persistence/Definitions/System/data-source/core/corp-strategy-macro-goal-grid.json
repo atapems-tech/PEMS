@@ -1,0 +1,45 @@
+{
+  "kind": "data-source",
+  "key": "corp-strategy-macro-goal-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ردیف‌های هدف کلان",
+    "en": "Macro goal rows"
+  },
+  "description": {
+    "fa": "خواندن جدول هدف کلان",
+    "en": "Reads the macro goal table"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "corp-strategy-macro-goal",
+      "fields": [
+        "code",
+        "perspective",
+        "title",
+        "titleFa",
+        "startYear",
+        "endYear",
+        "isActive"
+      ],
+      "search": [
+        "code",
+        "title",
+        "titleFa"
+      ],
+      "sort": [
+        "code"
+      ],
+      "lookups": [
+        {
+          "name": "perspectiveName",
+          "field": "perspective",
+          "label": "title"
+        }
+      ]
+    }
+  }
+}

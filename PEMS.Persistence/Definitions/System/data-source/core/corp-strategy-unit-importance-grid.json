@@ -1,0 +1,40 @@
+{
+  "kind": "data-source",
+  "key": "corp-strategy-unit-importance-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ردیف‌های اهمیت هدف از دید واحد",
+    "en": "Objective importance by unit rows"
+  },
+  "description": {
+    "fa": "خواندن جدول اهمیت هدف از دید واحد",
+    "en": "Reads the objective importance by unit table"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "corp-strategy-unit-importance",
+      "fields": [
+        "objectiveId",
+        "unitCode",
+        "score",
+        "isActive"
+      ],
+      "search": [
+        "unitCode"
+      ],
+      "sort": [
+        "objectiveId"
+      ],
+      "lookups": [
+        {
+          "name": "objectiveName",
+          "field": "objectiveId",
+          "label": "title"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "kind": "help-article",
+  "key": "corp-strategy-help-wi-unit-programmes",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "دستورالعمل تدوین استراتژی‌ها، اهداف خرد و برنامه‌های عملیاتی واحدها",
+    "en": "Work instruction: unit strategies, micro objectives and action programmes"
+  },
+  "description": {
+    "fa": "از اهداف مصوب تا استراتژی‌ها، اهداف خرد، اقدامات و شناسنامه‌ی اقدام هر واحد، تصویب آن‌ها و اعلام برنامه‌های اصلی به مدیریت ریسک.",
+    "en": "From approved goals to each unit's strategies, micro objectives, actions and action profiles, their approval, and notice of main programmes to risk management."
+  },
+  "payload": {
+    "code": "ST-WI-02",
+    "category": "corp-strategy",
+    "categoryTitle": {
+      "fa": "مدیریت استراتژیک",
+      "en": "Strategic management"
+    },
+    "categoryIcon": "bi-compass",
+    "type": "Workflow",
+    "order": 2,
+    "roles": [
+      "CorpStrategy.Office",
+      "CorpStrategy.Council",
+      "CorpStrategy.Committee",
+      "CorpStrategy.UnitManager",
+      "CorpStrategy.UnitRep",
+      "CorpStrategy.Viewer"
+    ],
+    "title": {
+      "fa": "دستورالعمل تدوین استراتژی‌ها، اهداف خرد و برنامه‌های عملیاتی واحدها",
+      "en": "Work instruction: unit strategies, micro objectives and action programmes"
+    },
+    "summary": {
+      "fa": "از اهداف مصوب تا استراتژی‌ها، اهداف خرد، اقدامات و شناسنامه‌ی اقدام هر واحد، تصویب آن‌ها و اعلام برنامه‌های اصلی به مدیریت ریسک.",
+      "en": "From approved goals to each unit's strategies, micro objectives, actions and action profiles, their approval, and notice of main programmes to risk management."
+    },
+    "body": {
+      "fa": "<h3>۱. ابلاغ اهداف به واحدها</h3><p>پس از تصویب نقشه‌ی استراتژی و اهداف کلان در شورا، دفتر استراتژی آن‌ها را همراه با عوامل و استراتژی‌های کلان مرتبط به هر واحد ابلاغ می‌کند.</p><h3>۲. پیشنهاد واحد</h3><p>نماینده‌ی تعالی و مدیر واحد، به تفکیک منظر BSC، استراتژی‌های وظیفه‌ای واحد (هر یک با جفت عامل و استراتژی کلان)، اهداف خرد هر استراتژی (شاخص از بانک، جهت، مبنا، هدف، دوره، وزن) و اقدامات هر هدف (شرح، شروع، پایان، مسئول، همکار، گزارش‌دهنده، بودجه، وزن) را تهیه می‌کنند.</p><h3>۳. شناسنامه‌ی اقدام</h3><p>هر اقدام مهم (چندمرحله‌ای یا دارای بودجه) شناسنامه دارد: هدف و منافع مورد انتظار، اقلام هزینه (اجرا، آموزش، پیش‌بینی‌نشده) و گام‌ها با شروع، پایان، وزن، مجری و گزارش‌گیرنده. پیشرفت وزنی گام‌ها، پیشرفت اقدام است.</p><h3>۴. بررسی هم‌راستایی</h3><p>دفتر استراتژی هر پیشنهاد را با نقشه‌ی استراتژی و عوامل مقایسه می‌کند: هر استراتژی جفت عامل و استراتژی کلان دارد، هر هدف شاخص دارد و هر عامل دست‌کم با یک استراتژی پوشش داده شده است. کمبودها به واحد برمی‌گردد.</p><h3>۵. تصویب و ابلاغ</h3><p>پس از تأیید مدیر واحد، برنامه‌های تجمیع‌شده به شورای راهبردی می‌رود. استراتژی‌ها، اهداف و اقدامات مصوب به تفکیک منظر ثبت و به واحدها ابلاغ می‌شود.</p><h3>۶. اعلام برنامه‌های اصلی به مدیریت ریسک</h3><p>هر برنامه‌ی اصلی با هفت عامل امتیاز می‌گیرد (هر عامل ۱ تا ۳، جمع ۷ تا ۲۱)؛ پنج عامل از داده محاسبه می‌شود و دو عامل (وابستگی بیرونی، پیامد شکست) را دفتر استراتژی برآورد و کمیته تأیید می‌کند. جمع ۱۵ یا بیشتر، یا وابستگی بیرونی و پیامد هر دو ۳، یا سهم وزن کارت امتیازی ۱۵٪ یا بیشتر: <b>اعلام الزامی</b>. جمع ۱۳ یا ۱۴: <b>تحت نظر</b> (اطلاع به مدیریت ریسک و بازسنجی در بازنگری شش‌ماهه). سایر موارد اعلام نمی‌شود. اگر تعداد اعلام‌های الزامی خارج از بازه‌ی معمول باشد، کمیته آستانه‌ها را بازنگری می‌کند.</p><h3>کدگذاری رکوردها</h3><p>استراتژی واحد: کد واحد و شماره‌ی دورقمی. هدف خرد: کد استراتژی، G و شماره‌ی دورقمی. اقدام: کد استراتژی، A و شماره‌ی دورقمی.</p>",
+      "en": "<h3>1. Communicate goals to units</h3><p>After the council approves the strategy map and macro goals, the strategy office sends them to every unit with the factors and macro strategies that concern it.</p><h3>2. Unit proposal</h3><p>The unit's excellence representative and the unit manager prepare, per BSC perspective, the unit's functional strategies (each linked to a factor pair and a macro strategy), the micro objectives of each strategy (indicator from the bank, direction, baseline, target, period, weight) and the actions of each objective (description, start, end, owner, co-worker, reporter, budget, weight).</p><h3>3. Action profile</h3><p>Each important action (multi-step or with a budget) gets a profile: aim and expected benefit, cost lines (execution, training, contingency) and steps with start, end, weight, doer and report receiver. The weighted progress of the steps is the action's progress.</p><h3>4. Alignment check</h3><p>The strategy office checks each proposal against the strategy map and the factors: every strategy has a factor pair and a macro strategy, every objective has an indicator, every factor is covered by at least one strategy. Gaps go back to the unit.</p><h3>5. Approval and release</h3><p>After the unit manager's approval, the consolidated programmes go to the strategy council. Approved strategies, objectives and actions are recorded per perspective and released to the units.</p><h3>6. Notice of main programmes to risk management</h3><p>Each main programme is scored on seven factors (1 to 3 each, total 7 to 21); five are computed from the data, two (external dependency, consequence of failure) are estimated by the strategy office and confirmed by the committee. Total 15 or more, or both external dependency and consequence at 3, or a scorecard weight share of 15% or more: <b>mandatory notice</b>. Total 13 or 14: <b>watch</b> (inform risk management, reassess at the half-year review). Otherwise no notice. If the number of mandatory notices falls outside the usual range, the committee reviews the thresholds.</p><h3>Record codes</h3><p>Unit strategy: unit code and a two-digit number. Micro objective: strategy code, G and a two-digit number. Action: strategy code, A and a two-digit number.</p>"
+    },
+    "keywords": {
+      "fa": "استراتژی وظیفه‌ای، هدف خرد، اقدام، شناسنامه اقدام، برنامه، اعلام به ریسک",
+      "en": "functional strategy, micro objective, action, action profile, programme, risk notice"
+    },
+    "related": [
+      "ST-PROC-01",
+      "ST-WI-03"
+    ]
+  }
+}

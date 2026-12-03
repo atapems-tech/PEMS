@@ -1,0 +1,46 @@
+{
+  "kind": "action",
+  "key": "corp-strategy-stakeholder-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ثبت ذی‌نفع",
+    "en": "Add stakeholder"
+  },
+  "description": {
+    "fa": "ذخیره‌ی ذی‌نفع جدید",
+    "en": "Saves a new stakeholder"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "action.steps",
+    "parameters": {
+      "steps": [
+        {
+          "handler": "record.create",
+          "as": "rec",
+          "parameters": {
+            "recordType": "corp-strategy-stakeholder",
+            "map": {
+              "stakeholderGroup": "stakeholderGroup",
+              "title": "title",
+              "titleFa": "titleFa",
+              "isKey": "isKey",
+              "priority": "priority"
+            },
+            "required": [
+              "stakeholderGroup",
+              "title",
+              "titleFa"
+            ]
+          }
+        }
+      ]
+    },
+    "success": {
+      "fa": "ذی‌نفع ثبت شد.",
+      "en": "Stakeholder saved."
+    },
+    "redirect": "/p/corp-strategy-stakeholder"
+  }
+}

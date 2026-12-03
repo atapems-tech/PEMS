@@ -1,0 +1,97 @@
+{
+  "kind": "page",
+  "key": "corp-strategy-macro-strategy",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "استراتژی کلان",
+    "en": "Macro strategy"
+  },
+  "description": {
+    "fa": "فهرست استراتژی کلان (تعریف صفحه)",
+    "en": "Macro strategy list (page definition)"
+  },
+  "payload": {
+    "layout": "list-page",
+    "route": "corp-strategy-macro-strategy",
+    "template": "entity-list",
+    "args": {
+      "id": "corp-strategy-macro-strategy",
+      "url": "/d/corp-strategy-macro-strategy-grid",
+      "idField": "id",
+      "viewsKey": "corp-strategy-macro-strategy",
+      "columns": [
+        {
+          "key": "code",
+          "header": {
+            "fa": "کد",
+            "en": "Code"
+          },
+          "width": 160
+        },
+        {
+          "key": "strategyTypeName",
+          "header": {
+            "fa": "نوع",
+            "en": "Type"
+          },
+          "width": 160
+        },
+        {
+          "key": "perspectiveName",
+          "header": {
+            "fa": "منظر",
+            "en": "Perspective"
+          },
+          "width": 160
+        },
+        {
+          "key": "title",
+          "header": {
+            "fa": "عنوان (انگلیسی)",
+            "en": "Title (English)"
+          },
+          "width": 160
+        },
+        {
+          "key": "titleFa",
+          "header": {
+            "fa": "عنوان (فارسی)",
+            "en": "Title (Persian)"
+          },
+          "width": 160
+        },
+        {
+          "key": "changeStatusName",
+          "header": {
+            "fa": "وضعیت تغییر",
+            "en": "Change status"
+          },
+          "width": 160
+        },
+        {
+          "key": "status",
+          "header": {
+            "fa": "وضعیت تصویب",
+            "en": "Approval status"
+          },
+          "width": 160
+        },
+        {
+          "key": "isActive",
+          "header": {
+            "fa": "فعال",
+            "en": "Active"
+          },
+          "width": 90,
+          "type": "bool"
+        }
+      ],
+      "newUrl": "/f/corp-strategy-macro-strategy-create",
+      "newLabel": {
+        "fa": "استراتژی کلان جدید",
+        "en": "New macro strategy"
+      }
+    }
+  }
+}

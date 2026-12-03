@@ -1,0 +1,22 @@
+{
+  "kind": "data-source",
+  "key": "corp-strategy-action-options",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "گزینه‌های اقدام",
+    "en": "Action options"
+  },
+  "description": {
+    "fa": "گزینه‌های انتخاب اقدام",
+    "en": "Choices of action"
+  },
+  "payload": {
+    "kind": "provider",
+    "provider": "record-options",
+    "parameters": {
+      "recordType": "corp-strategy-action",
+      "label": "title"
+    }
+  }
+}

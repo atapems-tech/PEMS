@@ -1,0 +1,99 @@
+{
+  "kind": "page",
+  "key": "corp-strategy-factor",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "عامل SWOT",
+    "en": "SWOT factor"
+  },
+  "description": {
+    "fa": "فهرست عامل SWOT (تعریف صفحه)",
+    "en": "SWOT factor list (page definition)"
+  },
+  "payload": {
+    "layout": "list-page",
+    "route": "corp-strategy-factor",
+    "template": "entity-list",
+    "args": {
+      "id": "corp-strategy-factor",
+      "url": "/d/corp-strategy-factor-grid",
+      "idField": "id",
+      "viewsKey": "corp-strategy-factor",
+      "columns": [
+        {
+          "key": "code",
+          "header": {
+            "fa": "کد",
+            "en": "Code"
+          },
+          "width": 160
+        },
+        {
+          "key": "swotTypeName",
+          "header": {
+            "fa": "نوع",
+            "en": "Type"
+          },
+          "width": 160
+        },
+        {
+          "key": "perspectiveName",
+          "header": {
+            "fa": "منظر",
+            "en": "Perspective"
+          },
+          "width": 160
+        },
+        {
+          "key": "title",
+          "header": {
+            "fa": "عنوان (انگلیسی)",
+            "en": "Title (English)"
+          },
+          "width": 160
+        },
+        {
+          "key": "titleFa",
+          "header": {
+            "fa": "عنوان (فارسی)",
+            "en": "Title (Persian)"
+          },
+          "width": 160
+        },
+        {
+          "key": "confirmations",
+          "header": {
+            "fa": "تعداد تأیید",
+            "en": "Confirmations"
+          },
+          "width": 160,
+          "type": "number"
+        },
+        {
+          "key": "rating",
+          "header": {
+            "fa": "رتبه (۱ تا ۴)",
+            "en": "Rating (1-4)"
+          },
+          "width": 160,
+          "type": "number"
+        },
+        {
+          "key": "isActive",
+          "header": {
+            "fa": "فعال",
+            "en": "Active"
+          },
+          "width": 90,
+          "type": "bool"
+        }
+      ],
+      "newUrl": "/f/corp-strategy-factor-create",
+      "newLabel": {
+        "fa": "عامل SWOT جدید",
+        "en": "New swot factor"
+      }
+    }
+  }
+}

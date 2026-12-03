@@ -1,0 +1,101 @@
+{
+  "kind": "page",
+  "key": "corp-strategy-action-step",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "گام اقدام",
+    "en": "Action step"
+  },
+  "description": {
+    "fa": "فهرست گام اقدام (تعریف صفحه)",
+    "en": "Action step list (page definition)"
+  },
+  "payload": {
+    "layout": "list-page",
+    "route": "corp-strategy-action-step",
+    "template": "entity-list",
+    "args": {
+      "id": "corp-strategy-action-step",
+      "url": "/d/corp-strategy-action-step-grid",
+      "idField": "id",
+      "viewsKey": "corp-strategy-action-step",
+      "columns": [
+        {
+          "key": "actionName",
+          "header": {
+            "fa": "اقدام",
+            "en": "Action"
+          },
+          "width": 160
+        },
+        {
+          "key": "rowNo",
+          "header": {
+            "fa": "ردیف",
+            "en": "Row"
+          },
+          "width": 160,
+          "type": "number"
+        },
+        {
+          "key": "title",
+          "header": {
+            "fa": "عنوان (انگلیسی)",
+            "en": "Title (English)"
+          },
+          "width": 160
+        },
+        {
+          "key": "titleFa",
+          "header": {
+            "fa": "عنوان (فارسی)",
+            "en": "Title (Persian)"
+          },
+          "width": 160
+        },
+        {
+          "key": "startDate",
+          "header": {
+            "fa": "شروع",
+            "en": "Start"
+          },
+          "width": 160,
+          "type": "date"
+        },
+        {
+          "key": "endDate",
+          "header": {
+            "fa": "پایان",
+            "en": "End"
+          },
+          "width": 160,
+          "type": "date"
+        },
+        {
+          "key": "weight",
+          "header": {
+            "fa": "وزن",
+            "en": "Weight"
+          },
+          "width": 160,
+          "type": "number"
+        },
+        {
+          "key": "isActive",
+          "header": {
+            "fa": "فعال",
+            "en": "Active"
+          },
+          "width": 90,
+          "type": "bool"
+        }
+      ],
+      "newUrl": "/f/corp-strategy-action-step-create",
+      "newLabel": {
+        "fa": "گام اقدام جدید",
+        "en": "New action step"
+      }
+    }
+  }
+}

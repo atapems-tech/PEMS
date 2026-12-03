@@ -1,0 +1,22 @@
+{
+  "kind": "data-source",
+  "key": "corp-strategy-measurement-options",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "گزینه‌های مقدار شاخص",
+    "en": "Indicator value options"
+  },
+  "description": {
+    "fa": "گزینه‌های انتخاب مقدار شاخص",
+    "en": "Choices of indicator value"
+  },
+  "payload": {
+    "kind": "provider",
+    "provider": "record-options",
+    "parameters": {
+      "recordType": "corp-strategy-measurement",
+      "label": "indicatorCode"
+    }
+  }
+}

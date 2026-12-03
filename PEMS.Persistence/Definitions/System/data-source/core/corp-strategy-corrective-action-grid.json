@@ -1,0 +1,64 @@
+{
+  "kind": "data-source",
+  "key": "corp-strategy-corrective-action-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ردیف‌های اقدام اصلاحی",
+    "en": "Corrective action rows"
+  },
+  "description": {
+    "fa": "خواندن جدول اقدام اصلاحی",
+    "en": "Reads the corrective action table"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "corp-strategy-corrective-action",
+      "fields": [
+        "code",
+        "level",
+        "objectiveId",
+        "microObjectiveId",
+        "unitCode",
+        "periodYear",
+        "quarter",
+        "deviation",
+        "deviationFa",
+        "rootCause",
+        "rootCauseFa",
+        "remedy",
+        "remedyFa",
+        "caOwner",
+        "dueDate",
+        "status",
+        "isActive"
+      ],
+      "search": [
+        "code",
+        "unitCode"
+      ],
+      "sort": [
+        "code"
+      ],
+      "lookups": [
+        {
+          "name": "levelName",
+          "field": "level",
+          "label": "title"
+        },
+        {
+          "name": "objectiveName",
+          "field": "objectiveId",
+          "label": "title"
+        },
+        {
+          "name": "microObjectiveName",
+          "field": "microObjectiveId",
+          "label": "code"
+        }
+      ]
+    }
+  }
+}

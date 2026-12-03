@@ -1,0 +1,22 @@
+{
+  "kind": "data-source",
+  "key": "corp-strategy-stakeholder-options",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "گزینه‌های ذی‌نفع",
+    "en": "Stakeholder options"
+  },
+  "description": {
+    "fa": "گزینه‌های انتخاب ذی‌نفع",
+    "en": "Choices of stakeholder"
+  },
+  "payload": {
+    "kind": "provider",
+    "provider": "record-options",
+    "parameters": {
+      "recordType": "corp-strategy-stakeholder",
+      "label": "title"
+    }
+  }
+}

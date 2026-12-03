@@ -1,0 +1,22 @@
+{
+  "kind": "data-source",
+  "key": "corp-strategy-stakeholder-review-options",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "گزینه‌های پایش ذی‌نفع",
+    "en": "Stakeholder review options"
+  },
+  "description": {
+    "fa": "گزینه‌های انتخاب پایش ذی‌نفع",
+    "en": "Choices of stakeholder review"
+  },
+  "payload": {
+    "kind": "provider",
+    "provider": "record-options",
+    "parameters": {
+      "recordType": "corp-strategy-stakeholder-review",
+      "label": "stakeholderId"
+    }
+  }
+}

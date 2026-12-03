@@ -1,0 +1,107 @@
+{
+  "kind": "workflow",
+  "key": "corp-strategy-unit-programme-approval",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "تصویب برنامه‌ی واحد",
+    "en": "Unit programme approval"
+  },
+  "description": {
+    "fa": "گردش کار ماژول مدیریت استراتژیک",
+    "en": "Workflow of the strategic management module"
+  },
+  "payload": {
+    "module": "CorpStrategy",
+    "context": "UnitProgrammeApproval",
+    "name": "Unit programme approval",
+    "stages": [
+      {
+        "key": "unit-manager-approval",
+        "name": "Unit manager approval",
+        "nameFa": "تأیید مدیر واحد",
+        "order": 1,
+        "stageType": "Sequential",
+        "responsibleRole": "CorpStrategy.UnitManager",
+        "approvalStrategy": "AnyApproval",
+        "isMandatory": true
+      },
+      {
+        "key": "alignment-check",
+        "name": "Alignment check",
+        "nameFa": "بررسی هم‌راستایی",
+        "order": 2,
+        "stageType": "Sequential",
+        "responsibleRole": "CorpStrategy.Office",
+        "approvalStrategy": "AnyApproval",
+        "isMandatory": true
+      },
+      {
+        "key": "council-approval",
+        "name": "Council approval",
+        "nameFa": "تصویب شورا",
+        "order": 3,
+        "stageType": "Sequential",
+        "responsibleRole": "CorpStrategy.Council",
+        "approvalStrategy": "AnyApproval",
+        "isMandatory": true
+      }
+    ],
+    "transitions": [
+      {
+        "from": null,
+        "to": "unit-manager-approval",
+        "action": "Start",
+        "priority": 0
+      },
+      {
+        "from": "unit-manager-approval",
+        "to": "alignment-check",
+        "action": "Approve",
+        "priority": 0,
+        "label": "Approve",
+        "labelFa": "تأیید"
+      },
+      {
+        "from": "unit-manager-approval",
+        "to": null,
+        "action": "Reject",
+        "priority": 0,
+        "label": "Reject",
+        "labelFa": "رد"
+      },
+      {
+        "from": "alignment-check",
+        "to": "council-approval",
+        "action": "Approve",
+        "priority": 0,
+        "label": "Approve",
+        "labelFa": "تأیید"
+      },
+      {
+        "from": "alignment-check",
+        "to": null,
+        "action": "Reject",
+        "priority": 0,
+        "label": "Reject",
+        "labelFa": "رد"
+      },
+      {
+        "from": "council-approval",
+        "to": null,
+        "action": "Approve",
+        "priority": 0,
+        "label": "Approve",
+        "labelFa": "تأیید"
+      },
+      {
+        "from": "council-approval",
+        "to": null,
+        "action": "Reject",
+        "priority": 0,
+        "label": "Reject",
+        "labelFa": "رد"
+      }
+    ]
+  }
+}

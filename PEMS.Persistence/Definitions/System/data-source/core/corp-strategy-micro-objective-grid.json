@@ -1,0 +1,61 @@
+{
+  "kind": "data-source",
+  "key": "corp-strategy-micro-objective-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ردیف‌های هدف خرد",
+    "en": "Micro objective rows"
+  },
+  "description": {
+    "fa": "خواندن جدول هدف خرد",
+    "en": "Reads the micro objective table"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "corp-strategy-micro-objective",
+      "fields": [
+        "code",
+        "unitStrategyId",
+        "title",
+        "titleFa",
+        "indicatorCode",
+        "period",
+        "direction",
+        "baseline",
+        "target",
+        "unitOfMeasure",
+        "weight",
+        "isActive"
+      ],
+      "search": [
+        "code",
+        "title",
+        "titleFa",
+        "indicatorCode"
+      ],
+      "sort": [
+        "code"
+      ],
+      "lookups": [
+        {
+          "name": "unitStrategyName",
+          "field": "unitStrategyId",
+          "label": "title"
+        },
+        {
+          "name": "periodName",
+          "field": "period",
+          "label": "title"
+        },
+        {
+          "name": "directionName",
+          "field": "direction",
+          "label": "title"
+        }
+      ]
+    }
+  }
+}

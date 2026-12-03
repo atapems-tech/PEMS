@@ -1,0 +1,75 @@
+{
+  "kind": "action",
+  "key": "corp-strategy-macro-strategy-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ثبت استراتژی کلان",
+    "en": "Add macro strategy"
+  },
+  "description": {
+    "fa": "ذخیره‌ی استراتژی کلان جدید",
+    "en": "Saves a new macro strategy"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "action.steps",
+    "parameters": {
+      "steps": [
+        {
+          "handler": "record.create",
+          "as": "rec",
+          "parameters": {
+            "recordType": "corp-strategy-macro-strategy",
+            "map": {
+              "code": "code",
+              "strategyType": "strategyType",
+              "perspective": "perspective",
+              "internalFactorId": "internalFactorId",
+              "externalFactorId": "externalFactorId",
+              "macroGoalId": "macroGoalId",
+              "changeStatus": "changeStatus",
+              "title": "title",
+              "titleFa": "titleFa"
+            },
+            "required": [
+              "code",
+              "strategyType",
+              "perspective",
+              "internalFactorId",
+              "externalFactorId",
+              "title",
+              "titleFa"
+            ],
+            "unique": [
+              {
+                "fields": [
+                  "code"
+                ],
+                "message": {
+                  "fa": "این کد قبلاً ثبت شده است.",
+                  "en": "This code already exists."
+                }
+              }
+            ]
+          }
+        },
+        {
+          "handler": "workflow.start",
+          "values": {
+            "recordId": "step:rec.id"
+          },
+          "parameters": {
+            "workflow": "corp-strategy-macro-approval",
+            "recordType": "corp-strategy-macro-strategy"
+          }
+        }
+      ]
+    },
+    "success": {
+      "fa": "استراتژی کلان ثبت شد.",
+      "en": "Macro strategy saved."
+    },
+    "redirect": "/p/corp-strategy-macro-strategy"
+  }
+}

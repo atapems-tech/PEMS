@@ -1,0 +1,74 @@
+{
+  "kind": "data-source",
+  "key": "corp-strategy-macro-strategy-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ردیف‌های استراتژی کلان",
+    "en": "Macro strategy rows"
+  },
+  "description": {
+    "fa": "خواندن جدول استراتژی کلان",
+    "en": "Reads the macro strategy table"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "corp-strategy-macro-strategy",
+      "fields": [
+        "code",
+        "strategyType",
+        "perspective",
+        "internalFactorId",
+        "externalFactorId",
+        "macroGoalId",
+        "changeStatus",
+        "title",
+        "titleFa",
+        "status",
+        "isActive"
+      ],
+      "search": [
+        "code",
+        "title",
+        "titleFa"
+      ],
+      "sort": [
+        "code"
+      ],
+      "lookups": [
+        {
+          "name": "strategyTypeName",
+          "field": "strategyType",
+          "label": "title"
+        },
+        {
+          "name": "perspectiveName",
+          "field": "perspective",
+          "label": "title"
+        },
+        {
+          "name": "internalFactorName",
+          "field": "internalFactorId",
+          "label": "title"
+        },
+        {
+          "name": "externalFactorName",
+          "field": "externalFactorId",
+          "label": "title"
+        },
+        {
+          "name": "macroGoalName",
+          "field": "macroGoalId",
+          "label": "title"
+        },
+        {
+          "name": "changeStatusName",
+          "field": "changeStatus",
+          "label": "title"
+        }
+      ]
+    }
+  }
+}

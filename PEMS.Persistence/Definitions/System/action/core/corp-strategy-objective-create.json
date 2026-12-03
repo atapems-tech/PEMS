@@ -1,0 +1,74 @@
+{
+  "kind": "action",
+  "key": "corp-strategy-objective-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ثبت هدف راهبردی",
+    "en": "Add strategic objective"
+  },
+  "description": {
+    "fa": "ذخیره‌ی هدف راهبردی جدید",
+    "en": "Saves a new strategic objective"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "action.steps",
+    "parameters": {
+      "steps": [
+        {
+          "handler": "record.create",
+          "as": "rec",
+          "parameters": {
+            "recordType": "corp-strategy-objective",
+            "map": {
+              "code": "code",
+              "perspective": "perspective",
+              "title": "title",
+              "titleFa": "titleFa",
+              "macroStrategyId": "macroStrategyId",
+              "indicatorCode": "indicatorCode",
+              "unitOfMeasure": "unitOfMeasure",
+              "direction": "direction",
+              "baseline": "baseline",
+              "approvedWeight": "approvedWeight"
+            },
+            "required": [
+              "code",
+              "perspective",
+              "title",
+              "titleFa",
+              "direction"
+            ],
+            "unique": [
+              {
+                "fields": [
+                  "code"
+                ],
+                "message": {
+                  "fa": "این کد قبلاً ثبت شده است.",
+                  "en": "This code already exists."
+                }
+              }
+            ]
+          }
+        },
+        {
+          "handler": "workflow.start",
+          "values": {
+            "recordId": "step:rec.id"
+          },
+          "parameters": {
+            "workflow": "corp-strategy-scorecard-approval",
+            "recordType": "corp-strategy-objective"
+          }
+        }
+      ]
+    },
+    "success": {
+      "fa": "هدف راهبردی ثبت شد.",
+      "en": "Strategic objective saved."
+    },
+    "redirect": "/p/corp-strategy-objective"
+  }
+}

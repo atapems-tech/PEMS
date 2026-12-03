@@ -1,0 +1,44 @@
+{
+  "kind": "action",
+  "key": "corp-strategy-objective-target-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ثبت هدف سالانه",
+    "en": "Add yearly target"
+  },
+  "description": {
+    "fa": "ذخیره‌ی هدف سالانه جدید",
+    "en": "Saves a new yearly target"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "action.steps",
+    "parameters": {
+      "steps": [
+        {
+          "handler": "record.create",
+          "as": "rec",
+          "parameters": {
+            "recordType": "corp-strategy-objective-target",
+            "map": {
+              "objectiveId": "objectiveId",
+              "planYear": "planYear",
+              "target": "target"
+            },
+            "required": [
+              "objectiveId",
+              "planYear",
+              "target"
+            ]
+          }
+        }
+      ]
+    },
+    "success": {
+      "fa": "هدف سالانه ثبت شد.",
+      "en": "Yearly target saved."
+    },
+    "redirect": "/p/corp-strategy-objective-target"
+  }
+}

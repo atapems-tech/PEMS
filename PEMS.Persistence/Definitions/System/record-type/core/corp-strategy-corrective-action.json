@@ -1,0 +1,178 @@
+{
+  "kind": "record-type",
+  "key": "corp-strategy-corrective-action",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "اقدام اصلاحی",
+    "en": "Corrective action"
+  },
+  "description": {
+    "fa": "جدول اقدام اصلاحی",
+    "en": "Table of corrective action records"
+  },
+  "payload": {
+    "titleField": "code",
+    "fields": [
+      {
+        "name": "code",
+        "type": "text",
+        "title": {
+          "fa": "کد",
+          "en": "Code"
+        },
+        "maxLength": 20,
+        "unique": true,
+        "numbering": "CA-{jyyyy}-{seq:3}"
+      },
+      {
+        "name": "level",
+        "type": "lookup",
+        "title": {
+          "fa": "سطح",
+          "en": "Level"
+        },
+        "target": "corp-strategy-ca-level",
+        "required": true
+      },
+      {
+        "name": "objectiveId",
+        "type": "lookup",
+        "title": {
+          "fa": "هدف راهبردی",
+          "en": "Strategic objective"
+        },
+        "target": "corp-strategy-objective"
+      },
+      {
+        "name": "microObjectiveId",
+        "type": "lookup",
+        "title": {
+          "fa": "هدف خرد",
+          "en": "Micro objective"
+        },
+        "target": "corp-strategy-micro-objective"
+      },
+      {
+        "name": "unitCode",
+        "type": "text",
+        "title": {
+          "fa": "کد واحد",
+          "en": "Unit code"
+        },
+        "maxLength": 30
+      },
+      {
+        "name": "periodYear",
+        "type": "number",
+        "title": {
+          "fa": "سال",
+          "en": "Year"
+        }
+      },
+      {
+        "name": "quarter",
+        "type": "number",
+        "title": {
+          "fa": "فصل",
+          "en": "Quarter"
+        },
+        "min": 1,
+        "max": 4
+      },
+      {
+        "name": "deviation",
+        "type": "text",
+        "title": {
+          "fa": "انحراف (انگلیسی)",
+          "en": "Deviation (English)"
+        },
+        "multiline": true,
+        "maxLength": 2000,
+        "required": true
+      },
+      {
+        "name": "deviationFa",
+        "type": "text",
+        "title": {
+          "fa": "انحراف (فارسی)",
+          "en": "Deviation (Persian)"
+        },
+        "multiline": true,
+        "maxLength": 2000,
+        "required": true
+      },
+      {
+        "name": "rootCause",
+        "type": "text",
+        "title": {
+          "fa": "علت ریشه‌ای (انگلیسی)",
+          "en": "Root cause (English)"
+        },
+        "multiline": true,
+        "maxLength": 2000
+      },
+      {
+        "name": "rootCauseFa",
+        "type": "text",
+        "title": {
+          "fa": "علت ریشه‌ای (فارسی)",
+          "en": "Root cause (Persian)"
+        },
+        "multiline": true,
+        "maxLength": 2000
+      },
+      {
+        "name": "remedy",
+        "type": "text",
+        "title": {
+          "fa": "اقدام (انگلیسی)",
+          "en": "Action (English)"
+        },
+        "multiline": true,
+        "maxLength": 2000
+      },
+      {
+        "name": "remedyFa",
+        "type": "text",
+        "title": {
+          "fa": "اقدام (فارسی)",
+          "en": "Action (Persian)"
+        },
+        "multiline": true,
+        "maxLength": 2000
+      },
+      {
+        "name": "caOwner",
+        "type": "user",
+        "title": {
+          "fa": "مسئول",
+          "en": "Owner"
+        }
+      },
+      {
+        "name": "dueDate",
+        "type": "date",
+        "title": {
+          "fa": "موعد",
+          "en": "Due date"
+        }
+      },
+      {
+        "name": "status",
+        "type": "status",
+        "title": {
+          "fa": "وضعیت",
+          "en": "Status"
+        },
+        "workflow": "corp-strategy-corrective-action"
+      }
+    ],
+    "permissions": {
+      "read": "CorpStrategy.View",
+      "create": "CorpStrategy.UnitEdit",
+      "edit": "CorpStrategy.UnitEdit",
+      "delete": "CorpStrategy.Edit"
+    }
+  }
+}

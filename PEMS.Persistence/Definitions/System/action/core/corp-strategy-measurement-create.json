@@ -1,0 +1,50 @@
+{
+  "kind": "action",
+  "key": "corp-strategy-measurement-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ثبت مقدار شاخص",
+    "en": "Add indicator value"
+  },
+  "description": {
+    "fa": "ذخیره‌ی مقدار شاخص جدید",
+    "en": "Saves a new indicator value"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "action.steps",
+    "parameters": {
+      "steps": [
+        {
+          "handler": "record.create",
+          "as": "rec",
+          "parameters": {
+            "recordType": "corp-strategy-measurement",
+            "map": {
+              "indicatorCode": "indicatorCode",
+              "objectiveId": "objectiveId",
+              "microObjectiveId": "microObjectiveId",
+              "periodYear": "periodYear",
+              "quarter": "quarter",
+              "actual": "actual",
+              "target": "target",
+              "decreasing": "decreasing",
+              "recordedBy": "recordedBy"
+            },
+            "required": [
+              "indicatorCode",
+              "periodYear",
+              "actual"
+            ]
+          }
+        }
+      ]
+    },
+    "success": {
+      "fa": "مقدار شاخص ثبت شد.",
+      "en": "Indicator value saved."
+    },
+    "redirect": "/p/corp-strategy-measurement"
+  }
+}

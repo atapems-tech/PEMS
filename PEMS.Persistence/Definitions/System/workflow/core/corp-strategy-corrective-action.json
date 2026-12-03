@@ -1,0 +1,81 @@
+{
+  "kind": "workflow",
+  "key": "corp-strategy-corrective-action",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "اقدام اصلاحی استراتژیک",
+    "en": "Strategic corrective action"
+  },
+  "description": {
+    "fa": "گردش کار ماژول مدیریت استراتژیک",
+    "en": "Workflow of the strategic management module"
+  },
+  "payload": {
+    "module": "CorpStrategy",
+    "context": "CorrectiveAction",
+    "name": "Strategic corrective action",
+    "stages": [
+      {
+        "key": "in-progress",
+        "name": "In progress",
+        "nameFa": "در جریان",
+        "order": 1,
+        "stageType": "Sequential",
+        "responsibleRole": "CorpStrategy.UnitRep",
+        "approvalStrategy": "AnyApproval",
+        "isMandatory": true
+      },
+      {
+        "key": "effectiveness-check",
+        "name": "Effectiveness check",
+        "nameFa": "بررسی اثربخشی",
+        "order": 2,
+        "stageType": "Sequential",
+        "responsibleRole": "CorpStrategy.Committee",
+        "approvalStrategy": "AnyApproval",
+        "isMandatory": true
+      }
+    ],
+    "transitions": [
+      {
+        "from": null,
+        "to": "in-progress",
+        "action": "Start",
+        "priority": 0
+      },
+      {
+        "from": "in-progress",
+        "to": "effectiveness-check",
+        "action": "Approve",
+        "priority": 0,
+        "label": "Approve",
+        "labelFa": "تأیید"
+      },
+      {
+        "from": "in-progress",
+        "to": null,
+        "action": "Reject",
+        "priority": 0,
+        "label": "Reject",
+        "labelFa": "رد"
+      },
+      {
+        "from": "effectiveness-check",
+        "to": null,
+        "action": "Approve",
+        "priority": 0,
+        "label": "Approve",
+        "labelFa": "تأیید"
+      },
+      {
+        "from": "effectiveness-check",
+        "to": null,
+        "action": "Reject",
+        "priority": 0,
+        "label": "Reject",
+        "labelFa": "رد"
+      }
+    ]
+  }
+}

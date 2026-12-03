@@ -1,0 +1,121 @@
+{
+  "kind": "form",
+  "key": "corp-strategy-action-step-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "گام اقدام جدید",
+    "en": "New action step"
+  },
+  "description": {
+    "fa": "فرم ثبت گام اقدام",
+    "en": "Form to add a action step"
+  },
+  "payload": {
+    "id": "corp-strategy-action-step-create",
+    "openIn": "dialog",
+    "title": {
+      "fa": "گام اقدام جدید",
+      "en": "New action step"
+    },
+    "submitLabel": {
+      "fa": "ثبت",
+      "en": "Save"
+    },
+    "actionKey": "corp-strategy-action-step-create",
+    "columns": 2,
+    "fields": [
+      {
+        "name": "actionId",
+        "label": {
+          "fa": "اقدام",
+          "en": "Action"
+        },
+        "kind": "select",
+        "optionsFrom": "corp-strategy-action-options",
+        "required": true
+      },
+      {
+        "name": "rowNo",
+        "label": {
+          "fa": "ردیف",
+          "en": "Row"
+        },
+        "kind": "number",
+        "required": true
+      },
+      {
+        "name": "title",
+        "label": {
+          "fa": "عنوان (انگلیسی)",
+          "en": "Title (English)"
+        },
+        "kind": "text",
+        "required": true,
+        "maxLength": 400
+      },
+      {
+        "name": "titleFa",
+        "label": {
+          "fa": "عنوان (فارسی)",
+          "en": "Title (Persian)"
+        },
+        "kind": "text",
+        "required": true,
+        "maxLength": 400
+      },
+      {
+        "name": "startDate",
+        "label": {
+          "fa": "شروع",
+          "en": "Start"
+        },
+        "kind": "date"
+      },
+      {
+        "name": "endDate",
+        "label": {
+          "fa": "پایان",
+          "en": "End"
+        },
+        "kind": "date"
+      },
+      {
+        "name": "weight",
+        "label": {
+          "fa": "وزن",
+          "en": "Weight"
+        },
+        "kind": "number",
+        "min": 0,
+        "max": 100
+      },
+      {
+        "name": "doer",
+        "label": {
+          "fa": "مجری",
+          "en": "Doer"
+        },
+        "kind": "text"
+      },
+      {
+        "name": "reportTo",
+        "label": {
+          "fa": "گزارش‌گیرنده",
+          "en": "Report to"
+        },
+        "kind": "text"
+      },
+      {
+        "name": "progress",
+        "label": {
+          "fa": "پیشرفت (درصد)",
+          "en": "Progress (%)"
+        },
+        "kind": "number",
+        "min": 0,
+        "max": 100
+      }
+    ]
+  }
+}

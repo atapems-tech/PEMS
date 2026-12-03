@@ -1,0 +1,118 @@
+{
+  "kind": "form",
+  "key": "corp-strategy-macro-strategy-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "استراتژی کلان جدید",
+    "en": "New macro strategy"
+  },
+  "description": {
+    "fa": "فرم ثبت استراتژی کلان",
+    "en": "Form to add a macro strategy"
+  },
+  "payload": {
+    "id": "corp-strategy-macro-strategy-create",
+    "openIn": "dialog",
+    "title": {
+      "fa": "استراتژی کلان جدید",
+      "en": "New macro strategy"
+    },
+    "submitLabel": {
+      "fa": "ثبت",
+      "en": "Save"
+    },
+    "actionKey": "corp-strategy-macro-strategy-create",
+    "columns": 2,
+    "fields": [
+      {
+        "name": "code",
+        "label": {
+          "fa": "کد",
+          "en": "Code"
+        },
+        "kind": "text",
+        "required": true,
+        "maxLength": 10
+      },
+      {
+        "name": "strategyType",
+        "label": {
+          "fa": "نوع",
+          "en": "Type"
+        },
+        "kind": "select",
+        "optionsFrom": "corp-strategy-strategy-type-options",
+        "required": true
+      },
+      {
+        "name": "perspective",
+        "label": {
+          "fa": "منظر",
+          "en": "Perspective"
+        },
+        "kind": "select",
+        "optionsFrom": "corp-strategy-perspective-options",
+        "required": true
+      },
+      {
+        "name": "internalFactorId",
+        "label": {
+          "fa": "عامل داخلی",
+          "en": "Internal factor"
+        },
+        "kind": "select",
+        "optionsFrom": "corp-strategy-factor-options",
+        "required": true
+      },
+      {
+        "name": "externalFactorId",
+        "label": {
+          "fa": "عامل خارجی",
+          "en": "External factor"
+        },
+        "kind": "select",
+        "optionsFrom": "corp-strategy-factor-options",
+        "required": true
+      },
+      {
+        "name": "macroGoalId",
+        "label": {
+          "fa": "هدف کلان",
+          "en": "Macro goal"
+        },
+        "kind": "select",
+        "optionsFrom": "corp-strategy-macro-goal-options"
+      },
+      {
+        "name": "changeStatus",
+        "label": {
+          "fa": "وضعیت تغییر",
+          "en": "Change status"
+        },
+        "kind": "select",
+        "optionsFrom": "corp-strategy-change-status-options"
+      },
+      {
+        "name": "title",
+        "label": {
+          "fa": "عنوان (انگلیسی)",
+          "en": "Title (English)"
+        },
+        "kind": "text",
+        "required": true,
+        "maxLength": 400
+      },
+      {
+        "name": "titleFa",
+        "label": {
+          "fa": "عنوان (فارسی)",
+          "en": "Title (Persian)"
+        },
+        "kind": "text",
+        "required": true,
+        "maxLength": 400
+      }
+    ]
+  }
+}

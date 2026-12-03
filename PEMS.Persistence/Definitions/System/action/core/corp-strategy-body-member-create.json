@@ -1,0 +1,46 @@
+{
+  "kind": "action",
+  "key": "corp-strategy-body-member-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ثبت عضو نهاد",
+    "en": "Add body member"
+  },
+  "description": {
+    "fa": "ذخیره‌ی عضو نهاد جدید",
+    "en": "Saves a new body member"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "action.steps",
+    "parameters": {
+      "steps": [
+        {
+          "handler": "record.create",
+          "as": "rec",
+          "parameters": {
+            "recordType": "corp-strategy-body-member",
+            "map": {
+              "body": "body",
+              "post": "post",
+              "postFa": "postFa",
+              "bodyRole": "bodyRole",
+              "bodyRoleFa": "bodyRoleFa"
+            },
+            "required": [
+              "body",
+              "post",
+              "postFa"
+            ]
+          }
+        }
+      ]
+    },
+    "success": {
+      "fa": "عضو نهاد ثبت شد.",
+      "en": "Body member saved."
+    },
+    "redirect": "/p/corp-strategy-body-member"
+  }
+}

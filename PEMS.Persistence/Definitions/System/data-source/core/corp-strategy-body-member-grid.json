@@ -1,0 +1,42 @@
+{
+  "kind": "data-source",
+  "key": "corp-strategy-body-member-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ردیف‌های عضو نهاد",
+    "en": "Body member rows"
+  },
+  "description": {
+    "fa": "خواندن جدول عضو نهاد",
+    "en": "Reads the body member table"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "corp-strategy-body-member",
+      "fields": [
+        "body",
+        "post",
+        "postFa",
+        "bodyRole",
+        "bodyRoleFa",
+        "isActive"
+      ],
+      "search": [
+        "body"
+      ],
+      "sort": [
+        "body"
+      ],
+      "lookups": [
+        {
+          "name": "bodyName",
+          "field": "body",
+          "label": "title"
+        }
+      ]
+    }
+  }
+}

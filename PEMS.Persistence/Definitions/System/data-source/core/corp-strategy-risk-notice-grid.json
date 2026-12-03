@@ -1,0 +1,50 @@
+{
+  "kind": "data-source",
+  "key": "corp-strategy-risk-notice-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ردیف‌های اعلام برنامه به ریسک",
+    "en": "Programme risk notice rows"
+  },
+  "description": {
+    "fa": "خواندن جدول اعلام برنامه به ریسک",
+    "en": "Reads the programme risk notice table"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "corp-strategy-risk-notice",
+      "fields": [
+        "unitStrategyId",
+        "factor1",
+        "factor2",
+        "factor3",
+        "factor4",
+        "factor5",
+        "factor6",
+        "factor7",
+        "scorecardShare",
+        "total",
+        "mandatory",
+        "watch",
+        "sentOn",
+        "isActive"
+      ],
+      "search": [
+        "unitStrategyId"
+      ],
+      "sort": [
+        "unitStrategyId"
+      ],
+      "lookups": [
+        {
+          "name": "unitStrategyName",
+          "field": "unitStrategyId",
+          "label": "title"
+        }
+      ]
+    }
+  }
+}

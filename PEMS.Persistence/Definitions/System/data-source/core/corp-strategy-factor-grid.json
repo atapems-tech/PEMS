@@ -1,0 +1,54 @@
+{
+  "kind": "data-source",
+  "key": "corp-strategy-factor-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ردیف‌های عامل SWOT",
+    "en": "SWOT factor rows"
+  },
+  "description": {
+    "fa": "خواندن جدول عامل SWOT",
+    "en": "Reads the swot factor table"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "corp-strategy-factor",
+      "fields": [
+        "code",
+        "swotType",
+        "perspective",
+        "title",
+        "titleFa",
+        "source",
+        "evidence",
+        "evidenceFa",
+        "confirmations",
+        "rating",
+        "isActive"
+      ],
+      "search": [
+        "code",
+        "title",
+        "titleFa"
+      ],
+      "sort": [
+        "code"
+      ],
+      "lookups": [
+        {
+          "name": "swotTypeName",
+          "field": "swotType",
+          "label": "title"
+        },
+        {
+          "name": "perspectiveName",
+          "field": "perspective",
+          "label": "title"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,102 @@
+{
+  "kind": "page",
+  "key": "corp-strategy-measurement",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "مقدار شاخص",
+    "en": "Indicator value"
+  },
+  "description": {
+    "fa": "فهرست مقدار شاخص (تعریف صفحه)",
+    "en": "Indicator value list (page definition)"
+  },
+  "payload": {
+    "layout": "list-page",
+    "route": "corp-strategy-measurement",
+    "template": "entity-list",
+    "args": {
+      "id": "corp-strategy-measurement",
+      "url": "/d/corp-strategy-measurement-grid",
+      "idField": "id",
+      "viewsKey": "corp-strategy-measurement",
+      "columns": [
+        {
+          "key": "indicatorCode",
+          "header": {
+            "fa": "کد شاخص",
+            "en": "Indicator code"
+          },
+          "width": 160
+        },
+        {
+          "key": "objectiveName",
+          "header": {
+            "fa": "هدف راهبردی",
+            "en": "Strategic objective"
+          },
+          "width": 160
+        },
+        {
+          "key": "periodYear",
+          "header": {
+            "fa": "سال",
+            "en": "Year"
+          },
+          "width": 160,
+          "type": "number"
+        },
+        {
+          "key": "quarter",
+          "header": {
+            "fa": "فصل",
+            "en": "Quarter"
+          },
+          "width": 160,
+          "type": "number"
+        },
+        {
+          "key": "actual",
+          "header": {
+            "fa": "مقدار واقعی",
+            "en": "Actual"
+          },
+          "width": 160,
+          "type": "number"
+        },
+        {
+          "key": "target",
+          "header": {
+            "fa": "هدف دوره",
+            "en": "Target of the period"
+          },
+          "width": 160,
+          "type": "number"
+        },
+        {
+          "key": "achievement",
+          "header": {
+            "fa": "درصد تحقق",
+            "en": "Achievement (%)"
+          },
+          "width": 160,
+          "type": "number"
+        },
+        {
+          "key": "isActive",
+          "header": {
+            "fa": "فعال",
+            "en": "Active"
+          },
+          "width": 90,
+          "type": "bool"
+        }
+      ],
+      "newUrl": "/f/corp-strategy-measurement-create",
+      "newLabel": {
+        "fa": "مقدار شاخص جدید",
+        "en": "New indicator value"
+      }
+    }
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "kind": "reference-data",
+  "key": "corp-strategy-stakeholder-group-rows",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "گروه ذی‌نفع",
+    "en": "Stakeholder group"
+  },
+  "description": {
+    "fa": "ردیف‌های پیش‌فرض فهرست مقادیر",
+    "en": "Default rows of the value list"
+  },
+  "payload": {
+    "list": "corp-strategy-stakeholder-group",
+    "recordType": "corp-strategy-stakeholder-group",
+    "owner": "platform",
+    "rows": [
+      {
+        "key": "SOCIETY",
+        "values": {
+          "code": "SOCIETY",
+          "title": "Society and regulators",
+          "titleFa": "جامعه و نهادهای قانونی",
+          "displayOrder": 10
+        }
+      },
+      {
+        "key": "CUSTOMERS",
+        "values": {
+          "code": "CUSTOMERS",
+          "title": "Customers",
+          "titleFa": "مشتریان",
+          "displayOrder": 20
+        }
+      },
+      {
+        "key": "EMPLOYEES",
+        "values": {
+          "code": "EMPLOYEES",
+          "title": "Employees",
+          "titleFa": "کارکنان",
+          "displayOrder": 30
+        }
+      },
+      {
+        "key": "SUPPLIERS",
+        "values": {
+          "code": "SUPPLIERS",
+          "title": "Contractors and suppliers",
+          "titleFa": "پیمانکاران و تأمین‌کنندگان",
+          "displayOrder": 40
+        }
+      },
+      {
+        "key": "SHAREHOLDERS",
+        "values": {
+          "code": "SHAREHOLDERS",
+          "title": "Shareholders",
+          "titleFa": "سهامداران",
+          "displayOrder": 50
+        }
+      }
+    ]
+  }
+}

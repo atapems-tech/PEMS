@@ -1,0 +1,57 @@
+{
+  "kind": "reference-data",
+  "key": "corp-strategy-strategy-type-rows",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "نوع استراتژی",
+    "en": "Strategy type"
+  },
+  "description": {
+    "fa": "ردیف‌های پیش‌فرض فهرست مقادیر",
+    "en": "Default rows of the value list"
+  },
+  "payload": {
+    "list": "corp-strategy-strategy-type",
+    "recordType": "corp-strategy-strategy-type",
+    "owner": "platform",
+    "rows": [
+      {
+        "key": "SO",
+        "values": {
+          "code": "SO",
+          "title": "SO - strengths and opportunities",
+          "titleFa": "SO - قوت و فرصت",
+          "displayOrder": 10
+        }
+      },
+      {
+        "key": "WO",
+        "values": {
+          "code": "WO",
+          "title": "WO - weaknesses and opportunities",
+          "titleFa": "WO - ضعف و فرصت",
+          "displayOrder": 20
+        }
+      },
+      {
+        "key": "ST",
+        "values": {
+          "code": "ST",
+          "title": "ST - strengths and threats",
+          "titleFa": "ST - قوت و تهدید",
+          "displayOrder": 30
+        }
+      },
+      {
+        "key": "WT",
+        "values": {
+          "code": "WT",
+          "title": "WT - weaknesses and threats",
+          "titleFa": "WT - ضعف و تهدید",
+          "displayOrder": 40
+        }
+      }
+    ]
+  }
+}

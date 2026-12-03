@@ -1,0 +1,39 @@
+{
+  "kind": "data-source",
+  "key": "corp-strategy-statement-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ردیف‌های ارکان جهت‌ساز",
+    "en": "Direction statement rows"
+  },
+  "description": {
+    "fa": "خواندن جدول ارکان جهت‌ساز",
+    "en": "Reads the direction statement table"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "corp-strategy-statement",
+      "fields": [
+        "unitCode",
+        "vision",
+        "visionFa",
+        "mission",
+        "missionFa",
+        "values",
+        "valuesFa",
+        "policy",
+        "policyFa",
+        "isActive"
+      ],
+      "search": [
+        "unitCode"
+      ],
+      "sort": [
+        "unitCode"
+      ]
+    }
+  }
+}

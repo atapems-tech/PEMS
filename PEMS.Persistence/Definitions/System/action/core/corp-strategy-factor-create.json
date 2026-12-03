@@ -1,0 +1,64 @@
+{
+  "kind": "action",
+  "key": "corp-strategy-factor-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ثبت عامل SWOT",
+    "en": "Add swot factor"
+  },
+  "description": {
+    "fa": "ذخیره‌ی عامل SWOT جدید",
+    "en": "Saves a new swot factor"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "action.steps",
+    "parameters": {
+      "steps": [
+        {
+          "handler": "record.create",
+          "as": "rec",
+          "parameters": {
+            "recordType": "corp-strategy-factor",
+            "map": {
+              "code": "code",
+              "swotType": "swotType",
+              "perspective": "perspective",
+              "title": "title",
+              "titleFa": "titleFa",
+              "source": "source",
+              "evidence": "evidence",
+              "evidenceFa": "evidenceFa",
+              "confirmations": "confirmations",
+              "rating": "rating"
+            },
+            "required": [
+              "code",
+              "swotType",
+              "perspective",
+              "title",
+              "titleFa"
+            ],
+            "unique": [
+              {
+                "fields": [
+                  "code"
+                ],
+                "message": {
+                  "fa": "این کد قبلاً ثبت شده است.",
+                  "en": "This code already exists."
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "success": {
+      "fa": "عامل SWOT ثبت شد.",
+      "en": "SWOT factor saved."
+    },
+    "redirect": "/p/corp-strategy-factor"
+  }
+}

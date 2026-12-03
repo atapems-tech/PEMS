@@ -1,0 +1,91 @@
+{
+  "kind": "page",
+  "key": "corp-strategy-macro-goal",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "هدف کلان",
+    "en": "Macro goal"
+  },
+  "description": {
+    "fa": "فهرست هدف کلان (تعریف صفحه)",
+    "en": "Macro goal list (page definition)"
+  },
+  "payload": {
+    "layout": "list-page",
+    "route": "corp-strategy-macro-goal",
+    "template": "entity-list",
+    "args": {
+      "id": "corp-strategy-macro-goal",
+      "url": "/d/corp-strategy-macro-goal-grid",
+      "idField": "id",
+      "viewsKey": "corp-strategy-macro-goal",
+      "columns": [
+        {
+          "key": "code",
+          "header": {
+            "fa": "کد",
+            "en": "Code"
+          },
+          "width": 160
+        },
+        {
+          "key": "perspectiveName",
+          "header": {
+            "fa": "منظر",
+            "en": "Perspective"
+          },
+          "width": 160
+        },
+        {
+          "key": "title",
+          "header": {
+            "fa": "عنوان (انگلیسی)",
+            "en": "Title (English)"
+          },
+          "width": 160
+        },
+        {
+          "key": "titleFa",
+          "header": {
+            "fa": "عنوان (فارسی)",
+            "en": "Title (Persian)"
+          },
+          "width": 160
+        },
+        {
+          "key": "startYear",
+          "header": {
+            "fa": "سال شروع",
+            "en": "Start year"
+          },
+          "width": 160,
+          "type": "number"
+        },
+        {
+          "key": "endYear",
+          "header": {
+            "fa": "سال پایان",
+            "en": "End year"
+          },
+          "width": 160,
+          "type": "number"
+        },
+        {
+          "key": "isActive",
+          "header": {
+            "fa": "فعال",
+            "en": "Active"
+          },
+          "width": 90,
+          "type": "bool"
+        }
+      ],
+      "newUrl": "/f/corp-strategy-macro-goal-create",
+      "newLabel": {
+        "fa": "هدف کلان جدید",
+        "en": "New macro goal"
+      }
+    }
+  }
+}

@@ -1,0 +1,94 @@
+{
+  "kind": "record-type",
+  "key": "corp-strategy-stakeholder-item",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "مورد ذی‌نفع",
+    "en": "Stakeholder item"
+  },
+  "description": {
+    "fa": "جدول مورد ذی‌نفع",
+    "en": "Table of stakeholder item records"
+  },
+  "payload": {
+    "titleField": "text",
+    "fields": [
+      {
+        "name": "stakeholderId",
+        "type": "lookup",
+        "title": {
+          "fa": "ذی‌نفع",
+          "en": "Stakeholder"
+        },
+        "target": "corp-strategy-stakeholder",
+        "required": true
+      },
+      {
+        "name": "itemType",
+        "type": "lookup",
+        "title": {
+          "fa": "نوع",
+          "en": "Type"
+        },
+        "target": "corp-strategy-stakeholder-item-type",
+        "required": true
+      },
+      {
+        "name": "text",
+        "type": "text",
+        "title": {
+          "fa": "شرح (انگلیسی)",
+          "en": "Description (English)"
+        },
+        "multiline": true,
+        "maxLength": 2000,
+        "required": true
+      },
+      {
+        "name": "textFa",
+        "type": "text",
+        "title": {
+          "fa": "شرح (فارسی)",
+          "en": "Description (Persian)"
+        },
+        "multiline": true,
+        "maxLength": 2000,
+        "required": true
+      },
+      {
+        "name": "itemOwner",
+        "type": "text",
+        "title": {
+          "fa": "متولی",
+          "en": "Owner"
+        },
+        "maxLength": 200
+      },
+      {
+        "name": "reviewPeriod",
+        "type": "lookup",
+        "title": {
+          "fa": "دوره‌ی بازنگری",
+          "en": "Review period"
+        },
+        "target": "corp-strategy-period"
+      },
+      {
+        "name": "mechanism",
+        "type": "text",
+        "title": {
+          "fa": "سازوکار ارتباط",
+          "en": "Mechanism"
+        },
+        "maxLength": 400
+      }
+    ],
+    "permissions": {
+      "read": "CorpStrategy.View",
+      "create": "CorpStrategy.Edit",
+      "edit": "CorpStrategy.Edit",
+      "delete": "CorpStrategy.Edit"
+    }
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "kind": "help-article",
+  "key": "corp-strategy-help-governance-bodies",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "شورای راهبردی و کمیته اجرایی استراتژی",
+    "en": "Strategy council and strategy executive committee"
+  },
+  "description": {
+    "fa": "ترکیب، وظایف و جلسات دو نهاد فرآیند مدیریت استراتژیک.",
+    "en": "Composition, duties and meetings of the two bodies of the strategic management process."
+  },
+  "payload": {
+    "code": "ST-ROLE-01",
+    "category": "corp-strategy",
+    "categoryTitle": {
+      "fa": "مدیریت استراتژیک",
+      "en": "Strategic management"
+    },
+    "categoryIcon": "bi-compass",
+    "type": "RoleGuide",
+    "order": 4,
+    "roles": [
+      "CorpStrategy.Office",
+      "CorpStrategy.Council",
+      "CorpStrategy.Committee",
+      "CorpStrategy.UnitManager",
+      "CorpStrategy.UnitRep",
+      "CorpStrategy.Viewer"
+    ],
+    "title": {
+      "fa": "شورای راهبردی و کمیته اجرایی استراتژی",
+      "en": "Strategy council and strategy executive committee"
+    },
+    "summary": {
+      "fa": "ترکیب، وظایف و جلسات دو نهاد فرآیند مدیریت استراتژیک.",
+      "en": "Composition, duties and meetings of the two bodies of the strategic management process."
+    },
+    "body": {
+      "fa": "<h3>شورای راهبردی</h3><p>بالاترین نهاد تصمیم‌گیری فرآیند، به ریاست مدیر ارشد اجرایی، با عضویت مدیران ارشد و یک دبیر که دستور جلسه را صادر و مصوبات را ثبت و ابلاغ می‌کند. وظایف: بازبینی ارکان جهت‌ساز؛ تأیید رتبه‌ی عوامل بدون نظرسنجی و موقعیت IE؛ تصویب استراتژی‌ها و اهداف کلان؛ تصویب اهداف راهبردی، شاخص، مبنا، هدف، وزن و نقشه‌ی استراتژی؛ تصویب نهایی استراتژی‌ها، اهداف خرد، شناسنامه‌ی اقدام و بودجه‌ی واحدها؛ بررسی پایش فصلی و تصمیم درباره‌ی تغییرات؛ بازنگری شش‌ماهه؛ تأیید بازنگری سالانه یا فوق‌العاده‌ی وزن و هدف. نتایج آن ورودی بازنگری مدیریت است.</p><h3>کمیته اجرایی استراتژی</h3><p>نهاد کارشناسی و پیگیری، به ریاست مالک فرآیند و با عضویت نماینده‌ی تعالی هر واحد. وظایف: تحلیل و نظرسنجی SWOT، تحلیل ذی‌نفعان، هم‌راستاسازی پیشنهادهای واحدها، بررسی فصلی پیشرفت برنامه‌ها و داده‌ی شاخص‌ها، پیگیری اقدامات اصلاحی، امتیازدهی برنامه‌های اصلی برای اعلام به ریسک، آماده‌سازی تصمیم‌های شورا. جلسات دست‌کم فصلی است و صورت‌جلسات از سوابق فرآیند است.</p>",
+      "en": "<h3>Strategy council</h3><p>The highest decision body of the process, chaired by the chief executive, with the senior managers as members and a secretary who issues the agenda, records and communicates the resolutions. Duties: review the direction statements; confirm ratings of unsurveyed factors and the IE position; approve macro strategies and macro goals; approve strategic objectives, indicators, baselines, targets, weights and the strategy map; give final approval to unit strategies, micro objectives, action profiles and budgets; review quarterly monitoring and decide on changes; hold the half-yearly review; approve yearly or extraordinary weight and target reviews. Its results are an input to the management review.</p><h3>Strategy executive committee</h3><p>The expert and follow-up body, chaired by the process owner, with the excellence representative of each unit as members. Duties: SWOT analysis and survey, stakeholder analysis, alignment of unit proposals, review of programme progress and indicator data every quarter, follow-up of corrective actions, scoring of main programmes for the risk notice, preparation of the council's decisions. Meetings are at least quarterly; minutes are records of the process.</p>"
+    },
+    "keywords": {
+      "fa": "شورای راهبردی، کمیته اجرایی، حاکمیت، نقش‌ها، جلسات",
+      "en": "strategy council, executive committee, governance, roles, meetings"
+    },
+    "related": [
+      "ST-PROC-01"
+    ]
+  }
+}

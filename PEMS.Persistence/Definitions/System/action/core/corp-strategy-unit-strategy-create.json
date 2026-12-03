@@ -1,0 +1,75 @@
+{
+  "kind": "action",
+  "key": "corp-strategy-unit-strategy-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ثبت استراتژی واحد",
+    "en": "Add unit strategy"
+  },
+  "description": {
+    "fa": "ذخیره‌ی استراتژی واحد جدید",
+    "en": "Saves a new unit strategy"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "action.steps",
+    "parameters": {
+      "steps": [
+        {
+          "handler": "record.create",
+          "as": "rec",
+          "parameters": {
+            "recordType": "corp-strategy-unit-strategy",
+            "map": {
+              "code": "code",
+              "unitCode": "unitCode",
+              "strategyType": "strategyType",
+              "internalFactorId": "internalFactorId",
+              "externalFactorId": "externalFactorId",
+              "macroStrategyId": "macroStrategyId",
+              "changeStatus": "changeStatus",
+              "horizon": "horizon",
+              "perspective": "perspective",
+              "title": "title",
+              "titleFa": "titleFa"
+            },
+            "required": [
+              "code",
+              "strategyType",
+              "perspective",
+              "title",
+              "titleFa"
+            ],
+            "unique": [
+              {
+                "fields": [
+                  "code"
+                ],
+                "message": {
+                  "fa": "این کد قبلاً ثبت شده است.",
+                  "en": "This code already exists."
+                }
+              }
+            ]
+          }
+        },
+        {
+          "handler": "workflow.start",
+          "values": {
+            "recordId": "step:rec.id"
+          },
+          "parameters": {
+            "workflow": "corp-strategy-unit-programme-approval",
+            "recordType": "corp-strategy-unit-strategy"
+          }
+        }
+      ]
+    },
+    "success": {
+      "fa": "استراتژی واحد ثبت شد.",
+      "en": "Unit strategy saved."
+    },
+    "redirect": "/p/corp-strategy-unit-strategy"
+  }
+}

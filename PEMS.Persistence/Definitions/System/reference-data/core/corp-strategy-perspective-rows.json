@@ -1,0 +1,57 @@
+{
+  "kind": "reference-data",
+  "key": "corp-strategy-perspective-rows",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "منظرهای کارت امتیازی",
+    "en": "Scorecard perspectives"
+  },
+  "description": {
+    "fa": "ردیف‌های پیش‌فرض فهرست مقادیر",
+    "en": "Default rows of the value list"
+  },
+  "payload": {
+    "list": "corp-strategy-perspective",
+    "recordType": "corp-strategy-perspective",
+    "owner": "platform",
+    "rows": [
+      {
+        "key": "FINANCIAL",
+        "values": {
+          "code": "FINANCIAL",
+          "title": "Financial",
+          "titleFa": "مالی",
+          "displayOrder": 10
+        }
+      },
+      {
+        "key": "STAKEHOLDER",
+        "values": {
+          "code": "STAKEHOLDER",
+          "title": "Stakeholders and market",
+          "titleFa": "ذی‌نفعان و بازار",
+          "displayOrder": 20
+        }
+      },
+      {
+        "key": "INTERNAL",
+        "values": {
+          "code": "INTERNAL",
+          "title": "Internal processes",
+          "titleFa": "فرآیندهای داخلی",
+          "displayOrder": 30
+        }
+      },
+      {
+        "key": "LEARNING",
+        "values": {
+          "code": "LEARNING",
+          "title": "Learning and growth",
+          "titleFa": "رشد و یادگیری",
+          "displayOrder": 40
+        }
+      }
+    ]
+  }
+}

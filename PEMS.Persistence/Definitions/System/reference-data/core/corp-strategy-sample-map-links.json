@@ -1,0 +1,49 @@
+{
+  "kind": "reference-data",
+  "key": "corp-strategy-sample-map-links",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "نمونه: پیوندهای نقشه",
+    "en": "Sample: Map links"
+  },
+  "description": {
+    "fa": "داده‌ی نمونه‌ی ساختگی برای نمایش و آزمون",
+    "en": "Synthetic demo rows for demo and testing"
+  },
+  "payload": {
+    "list": "corp-strategy-sample-map-links",
+    "recordType": "corp-strategy-map-link",
+    "owner": "application",
+    "sample": true,
+    "rows": [
+      {
+        "key": "L1-P1",
+        "values": {
+          "fromObjectiveId": "L1",
+          "toObjectiveId": "P1",
+          "logic": "More competent staff produce less scrap.",
+          "logicFa": "کارکنان شایسته‌تر ضایعات کمتری ایجاد می‌کنند."
+        }
+      },
+      {
+        "key": "P1-C1",
+        "values": {
+          "fromObjectiveId": "P1",
+          "toObjectiveId": "C1",
+          "logic": "Consistent quality raises sales.",
+          "logicFa": "کیفیت یکنواخت فروش را افزایش می‌دهد."
+        }
+      },
+      {
+        "key": "C1-F1",
+        "values": {
+          "fromObjectiveId": "C1",
+          "toObjectiveId": "F1",
+          "logic": "Higher sales improve the margin.",
+          "logicFa": "فروش بیشتر حاشیه‌ی سود را بهبود می‌دهد."
+        }
+      }
+    ]
+  }
+}

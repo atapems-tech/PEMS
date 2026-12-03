@@ -1,0 +1,39 @@
+{
+  "kind": "reference-data",
+  "key": "corp-strategy-direction-rows",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "جهت شاخص",
+    "en": "Indicator direction"
+  },
+  "description": {
+    "fa": "ردیف‌های پیش‌فرض فهرست مقادیر",
+    "en": "Default rows of the value list"
+  },
+  "payload": {
+    "list": "corp-strategy-direction",
+    "recordType": "corp-strategy-direction",
+    "owner": "platform",
+    "rows": [
+      {
+        "key": "UP",
+        "values": {
+          "code": "UP",
+          "title": "Increasing",
+          "titleFa": "افزایشی",
+          "displayOrder": 10
+        }
+      },
+      {
+        "key": "DOWN",
+        "values": {
+          "code": "DOWN",
+          "title": "Decreasing",
+          "titleFa": "کاهشی",
+          "displayOrder": 20
+        }
+      }
+    ]
+  }
+}

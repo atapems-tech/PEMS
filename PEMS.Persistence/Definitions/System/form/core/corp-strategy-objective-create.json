@@ -1,0 +1,125 @@
+{
+  "kind": "form",
+  "key": "corp-strategy-objective-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "هدف راهبردی جدید",
+    "en": "New strategic objective"
+  },
+  "description": {
+    "fa": "فرم ثبت هدف راهبردی",
+    "en": "Form to add a strategic objective"
+  },
+  "payload": {
+    "id": "corp-strategy-objective-create",
+    "openIn": "dialog",
+    "title": {
+      "fa": "هدف راهبردی جدید",
+      "en": "New strategic objective"
+    },
+    "submitLabel": {
+      "fa": "ثبت",
+      "en": "Save"
+    },
+    "actionKey": "corp-strategy-objective-create",
+    "columns": 2,
+    "fields": [
+      {
+        "name": "code",
+        "label": {
+          "fa": "کد",
+          "en": "Code"
+        },
+        "kind": "text",
+        "required": true,
+        "maxLength": 10
+      },
+      {
+        "name": "perspective",
+        "label": {
+          "fa": "منظر",
+          "en": "Perspective"
+        },
+        "kind": "select",
+        "optionsFrom": "corp-strategy-perspective-options",
+        "required": true
+      },
+      {
+        "name": "title",
+        "label": {
+          "fa": "عنوان (انگلیسی)",
+          "en": "Title (English)"
+        },
+        "kind": "text",
+        "required": true,
+        "maxLength": 400
+      },
+      {
+        "name": "titleFa",
+        "label": {
+          "fa": "عنوان (فارسی)",
+          "en": "Title (Persian)"
+        },
+        "kind": "text",
+        "required": true,
+        "maxLength": 400
+      },
+      {
+        "name": "macroStrategyId",
+        "label": {
+          "fa": "استراتژی کلان",
+          "en": "Macro strategy"
+        },
+        "kind": "select",
+        "optionsFrom": "corp-strategy-macro-strategy-options"
+      },
+      {
+        "name": "indicatorCode",
+        "label": {
+          "fa": "کد شاخص",
+          "en": "Indicator code"
+        },
+        "kind": "text",
+        "maxLength": 40
+      },
+      {
+        "name": "unitOfMeasure",
+        "label": {
+          "fa": "واحد اندازه‌گیری",
+          "en": "Unit of measure"
+        },
+        "kind": "text",
+        "maxLength": 20
+      },
+      {
+        "name": "direction",
+        "label": {
+          "fa": "جهت",
+          "en": "Direction"
+        },
+        "kind": "select",
+        "optionsFrom": "corp-strategy-direction-options",
+        "required": true
+      },
+      {
+        "name": "baseline",
+        "label": {
+          "fa": "مبنا",
+          "en": "Baseline"
+        },
+        "kind": "number"
+      },
+      {
+        "name": "approvedWeight",
+        "label": {
+          "fa": "وزن مصوب",
+          "en": "Approved weight"
+        },
+        "kind": "number",
+        "min": 0,
+        "max": 100
+      }
+    ]
+  }
+}

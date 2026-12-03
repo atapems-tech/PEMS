@@ -1,0 +1,59 @@
+{
+  "kind": "action",
+  "key": "corp-strategy-macro-goal-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ثبت هدف کلان",
+    "en": "Add macro goal"
+  },
+  "description": {
+    "fa": "ذخیره‌ی هدف کلان جدید",
+    "en": "Saves a new macro goal"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "action.steps",
+    "parameters": {
+      "steps": [
+        {
+          "handler": "record.create",
+          "as": "rec",
+          "parameters": {
+            "recordType": "corp-strategy-macro-goal",
+            "map": {
+              "code": "code",
+              "perspective": "perspective",
+              "title": "title",
+              "titleFa": "titleFa",
+              "startYear": "startYear",
+              "endYear": "endYear"
+            },
+            "required": [
+              "code",
+              "perspective",
+              "title",
+              "titleFa"
+            ],
+            "unique": [
+              {
+                "fields": [
+                  "code"
+                ],
+                "message": {
+                  "fa": "این کد قبلاً ثبت شده است.",
+                  "en": "This code already exists."
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "success": {
+      "fa": "هدف کلان ثبت شد.",
+      "en": "Macro goal saved."
+    },
+    "redirect": "/p/corp-strategy-macro-goal"
+  }
+}

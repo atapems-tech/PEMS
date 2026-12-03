@@ -1,0 +1,57 @@
+{
+  "kind": "reference-data",
+  "key": "corp-strategy-change-status-rows",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "وضعیت تغییر استراتژی",
+    "en": "Strategy change status"
+  },
+  "description": {
+    "fa": "ردیف‌های پیش‌فرض فهرست مقادیر",
+    "en": "Default rows of the value list"
+  },
+  "payload": {
+    "list": "corp-strategy-change-status",
+    "recordType": "corp-strategy-change-status",
+    "owner": "platform",
+    "rows": [
+      {
+        "key": "KEPT",
+        "values": {
+          "code": "KEPT",
+          "title": "Kept",
+          "titleFa": "نگه‌داشته‌شده",
+          "displayOrder": 10
+        }
+      },
+      {
+        "key": "REVISED",
+        "values": {
+          "code": "REVISED",
+          "title": "Revised",
+          "titleFa": "اصلاح‌شده",
+          "displayOrder": 20
+        }
+      },
+      {
+        "key": "NEW",
+        "values": {
+          "code": "NEW",
+          "title": "New",
+          "titleFa": "جدید",
+          "displayOrder": 30
+        }
+      },
+      {
+        "key": "RETIRED",
+        "values": {
+          "code": "RETIRED",
+          "title": "Retired",
+          "titleFa": "کنارگذاشته",
+          "displayOrder": 40
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "kind": "page",
+  "key": "corp-strategy-objective-target",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "هدف سالانه",
+    "en": "Yearly target"
+  },
+  "description": {
+    "fa": "فهرست هدف سالانه (تعریف صفحه)",
+    "en": "Yearly target list (page definition)"
+  },
+  "payload": {
+    "layout": "list-page",
+    "route": "corp-strategy-objective-target",
+    "template": "entity-list",
+    "args": {
+      "id": "corp-strategy-objective-target",
+      "url": "/d/corp-strategy-objective-target-grid",
+      "idField": "id",
+      "viewsKey": "corp-strategy-objective-target",
+      "columns": [
+        {
+          "key": "objectiveName",
+          "header": {
+            "fa": "هدف راهبردی",
+            "en": "Strategic objective"
+          },
+          "width": 160
+        },
+        {
+          "key": "planYear",
+          "header": {
+            "fa": "سال برنامه",
+            "en": "Plan year"
+          },
+          "width": 160,
+          "type": "number"
+        },
+        {
+          "key": "target",
+          "header": {
+            "fa": "مقدار هدف",
+            "en": "Target"
+          },
+          "width": 160,
+          "type": "number"
+        },
+        {
+          "key": "isActive",
+          "header": {
+            "fa": "فعال",
+            "en": "Active"
+          },
+          "width": 90,
+          "type": "bool"
+        }
+      ],
+      "newUrl": "/f/corp-strategy-objective-target-create",
+      "newLabel": {
+        "fa": "هدف سالانه جدید",
+        "en": "New yearly target"
+      }
+    }
+  }
+}

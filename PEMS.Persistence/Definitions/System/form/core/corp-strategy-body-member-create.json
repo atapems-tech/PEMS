@@ -1,0 +1,78 @@
+{
+  "kind": "form",
+  "key": "corp-strategy-body-member-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "عضو نهاد جدید",
+    "en": "New body member"
+  },
+  "description": {
+    "fa": "فرم ثبت عضو نهاد",
+    "en": "Form to add a body member"
+  },
+  "payload": {
+    "id": "corp-strategy-body-member-create",
+    "openIn": "dialog",
+    "title": {
+      "fa": "عضو نهاد جدید",
+      "en": "New body member"
+    },
+    "submitLabel": {
+      "fa": "ثبت",
+      "en": "Save"
+    },
+    "actionKey": "corp-strategy-body-member-create",
+    "columns": 2,
+    "fields": [
+      {
+        "name": "body",
+        "label": {
+          "fa": "نهاد",
+          "en": "Body"
+        },
+        "kind": "select",
+        "optionsFrom": "corp-strategy-governance-body-options",
+        "required": true
+      },
+      {
+        "name": "post",
+        "label": {
+          "fa": "سمت (انگلیسی)",
+          "en": "Post (English)"
+        },
+        "kind": "text",
+        "required": true,
+        "maxLength": 200
+      },
+      {
+        "name": "postFa",
+        "label": {
+          "fa": "سمت (فارسی)",
+          "en": "Post (Persian)"
+        },
+        "kind": "text",
+        "required": true,
+        "maxLength": 200
+      },
+      {
+        "name": "bodyRole",
+        "label": {
+          "fa": "نقش (انگلیسی)",
+          "en": "Role (English)"
+        },
+        "kind": "text",
+        "maxLength": 100
+      },
+      {
+        "name": "bodyRoleFa",
+        "label": {
+          "fa": "نقش (فارسی)",
+          "en": "Role (Persian)"
+        },
+        "kind": "text",
+        "maxLength": 100
+      }
+    ]
+  }
+}
