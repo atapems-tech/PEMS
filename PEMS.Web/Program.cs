@@ -584,6 +584,7 @@ builder.Services.AddScoped<IWorkflowInstanceControl>(sp => (IWorkflowInstanceCon
 builder.Services.AddScoped<PEMS.Application.ActorResolution.IEnterpriseActorResolver, PEMS.Persistence.Services.EnterpriseActorResolver>();
 builder.Services.AddScoped<IWorkflowActorResolutionHook, PEMS.Persistence.Workflow.ActorResolutionWorkflowHook>();
 builder.Services.AddScoped<IWorkflowBusinessContextProvider, PEMS.Persistence.Workflow.PartCatalogueWorkflowContextProvider>();
+builder.Services.AddScoped<IWorkflowBusinessContextProvider, PEMS.Web.Definitions.RecordWorkflowFacts>();   // SCRUM-1019
 
 // Phase 1 Hardening: نسخه‌بندی/Binding/اعتبارسنجی/رجیستری/مدل خواندنی. IWorkflowRuntime بدون تغییر امضا؛
 // پارامترهای اختیاری سازنده‌ی WorkflowRuntimeService از همین ثبت‌ها پر می‌شوند.

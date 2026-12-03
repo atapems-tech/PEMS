@@ -21,7 +21,7 @@ public sealed class WorkflowDefinitionKind : IDefinitionKind
     private static readonly Regex StageKey = new("^[a-z][a-z0-9]*(-[a-z0-9]+)*$", RegexOptions.Compiled);
     private static readonly HashSet<string> Root = new(StringComparer.Ordinal) { "$schema", "module", "context", "name", "description", "stages", "transitions" };
     private static readonly HashSet<string> Stage = new(StringComparer.Ordinal) { "key", "name", "nameFa", "order", "stageType", "responsibleRole", "approvalStrategy", "minimumApprovalCount", "isMandatory", "isSkippable",
-        "isDelegatable", "isEscalatable", "timeoutHours", "escalationRole", "notificationKey", "description", "businessStatus", "responsibilityKey", "entryCondition" };
+        "isDelegatable", "isEscalatable", "timeoutHours", "escalationRole", "notificationKey", "description", "businessStatus", "responsibilityKey", "entryCondition", "responsible" };
     private static readonly HashSet<string> Transition = new(StringComparer.Ordinal) { "from", "to", "action", "condition", "priority", "permission", "forbidInitiator", "label", "labelFa" };
 
     public string Key => "workflow";
@@ -133,5 +133,25 @@ public sealed class RecordStatusEventSink(IServiceScopeFactory scopes) : IWorkfl
         };
         if (status is null) return;
         await RecordDb.ExecuteAsync(db, $"UPDATE {RecordSql.Quoted(type!.Key)} SET {RecordSql.Column(type, field.Name)} = @p0, [UpdatedAtUtc] = SYSUTCDATETIME() WHERE [Id] = @p1;", [status.Length > 100 ? status[..100] : status, evt.BusinessObjectId], ct);
+    }
+}
+
+/// <summary>
+/// SCRUM-1019: the facts of a record behind a workflow: <c>record.{field}</c> for each field of the record type (dates as ISO text). The actor resolver reads a record-field owner from them, and an entry
+/// or transition condition may test them. Only record types (a lowercase key the registry knows) are served; other business objects keep their own providers.
+/// </summary>
+public sealed class RecordWorkflowFacts(RecordTypeRegistry registry, PEMSDbContext db) : IWorkflowBusinessContextProvider
+{
+    public IReadOnlyCollection<string> SupportedFields => [];
+
+    public bool Supports(string module, string businessObjectType) => RecordSql.TypeKey.IsMatch(businessObjectType ?? "");
+
+    public async Task<IReadOnlyDictionary<string, string?>> GetFactsAsync(string module, string businessObjectType, int businessObjectId, CancellationToken ct = default)
+    {
+        var facts = new Dictionary<string, string?>(StringComparer.Ordinal);
+        if (!db.Database.IsSqlServer()) return facts;   // record tables live on SQL Server only
+        if (await registry.GetAsync(businessObjectType, ct) is not { } type || await RecordFields.RowAsync(db, type, businessObjectId, ct) is not { } row) return facts;
+        foreach (var f in type.Fields) facts["record." + f.Name] = row.GetValueOrDefault(f.Name) is { } v ? EntityJson.Show(RecordValues.Shown(v)) : null;
+        return facts;
     }
 }
