@@ -195,7 +195,12 @@
                 "value": "value"
               }
             }
-          }
+          },
+          "col": {
+            "sm": 6,
+            "md": 2
+          },
+          "row": "new"
         },
         {
           "id": "kpi-AcceptedQuantity",
@@ -217,6 +222,10 @@
                 "value": "value"
               }
             }
+          },
+          "col": {
+            "sm": 6,
+            "md": 2
           }
         },
         {
@@ -239,6 +248,10 @@
                 "value": "value"
               }
             }
+          },
+          "col": {
+            "sm": 6,
+            "md": 2
           }
         },
         {
@@ -261,6 +274,10 @@
                 "value": "value"
               }
             }
+          },
+          "col": {
+            "sm": 6,
+            "md": 2
           }
         },
         {
@@ -283,6 +300,10 @@
                 "value": "value"
               }
             }
+          },
+          "col": {
+            "sm": 6,
+            "md": 2
           }
         },
         {
@@ -305,6 +326,10 @@
                 "value": "value"
               }
             }
+          },
+          "col": {
+            "sm": 6,
+            "md": 2
           }
         },
         {
@@ -343,7 +368,12 @@
                 "value": "value"
               }
             }
-          }
+          },
+          "col": {
+            "sm": 6,
+            "md": 2
+          },
+          "row": "new"
         },
         {
           "id": "ta-TotalOutputQuantity",
@@ -364,6 +394,10 @@
                 "value": "value"
               }
             }
+          },
+          "col": {
+            "sm": 6,
+            "md": 2
           }
         },
         {
@@ -385,6 +419,10 @@
                 "value": "value"
               }
             }
+          },
+          "col": {
+            "sm": 6,
+            "md": 2
           }
         },
         {

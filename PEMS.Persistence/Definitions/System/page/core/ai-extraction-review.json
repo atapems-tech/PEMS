@@ -95,6 +95,33 @@
           }
         },
         {
+          "id": "back-document",
+          "component": "content-blocks",
+          "options": {
+            "id": "back-document",
+            "blocks": [
+              {
+                "type": "link",
+                "href": "/p/eng-docs",
+                "text": {
+                  "en": "Back to Document",
+                  "fa": "بازگشت به سند"
+                }
+              }
+            ]
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/ai-extraction-review?f.id={{params.id|url}}",
+              "first": true,
+              "showWhen": "record.documentId > 0",
+              "map": {
+                "blocks.0.href": "/p/eng-doc-details?id={documentId}"
+              }
+            }
+          }
+        },
+        {
           "id": "h-tags",
           "component": "content-blocks",
           "options": {

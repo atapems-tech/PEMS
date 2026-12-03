@@ -85,15 +85,6 @@
             "fa": "نشانی IP"
           },
           "width": 130
-        },
-        {
-          "key": "forwardedToSiemAt",
-          "header": {
-            "en": "Forwarded",
-            "fa": "ارسال‌شده"
-          },
-          "width": 170,
-          "type": "datetime"
         }
       ],
       "texts": {

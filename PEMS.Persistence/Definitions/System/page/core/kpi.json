@@ -97,23 +97,6 @@
           }
         },
         {
-          "id": "h-cost-split",
-          "component": "content-blocks",
-          "options": {
-            "id": "h-cost-split",
-            "blocks": [
-              {
-                "type": "heading",
-                "level": 6,
-                "text": {
-                  "en": "Cost by Cost Type",
-                  "fa": "هزینه به تفکیک نوع هزینه"
-                }
-              }
-            ]
-          }
-        },
-        {
           "id": "chart-cost-split",
           "component": "def:entity-chart",
           "options": {
@@ -136,6 +119,22 @@
             "emptyText": {
               "en": "No data for this period",
               "fa": "برای این دوره داده‌ای نیست"
+            },
+            "colors": {
+              "Labor Cost": "primary",
+              "هزینه نیروی کار": "primary",
+              "Material Cost": "warning",
+              "Contractor Cost": "secondary",
+              "هزینه پیمانکار": "secondary"
+            }
+          },
+          "col": {
+            "lg": 4
+          },
+          "card": {
+            "title": {
+              "en": "Cost by Cost Type",
+              "fa": "هزینه به تفکیک نوع هزینه"
             }
           }
         },
@@ -159,6 +158,10 @@
                 "value": "value"
               }
             }
+          },
+          "col": {
+            "sm": 6,
+            "lg": 2
           }
         },
         {
@@ -181,6 +184,10 @@
                 "value": "value"
               }
             }
+          },
+          "col": {
+            "sm": 6,
+            "lg": 2
           }
         },
         {
@@ -203,6 +210,10 @@
                 "value": "value"
               }
             }
+          },
+          "col": {
+            "sm": 6,
+            "lg": 2
           }
         },
         {
@@ -225,23 +236,10 @@
                 "value": "value"
               }
             }
-          }
-        },
-        {
-          "id": "h-top-equipment",
-          "component": "content-blocks",
-          "options": {
-            "id": "h-top-equipment",
-            "blocks": [
-              {
-                "type": "heading",
-                "level": 6,
-                "text": {
-                  "en": "Top Equipment by Cost",
-                  "fa": "تجهیزات پرهزینه"
-                }
-              }
-            ]
+          },
+          "col": {
+            "sm": 6,
+            "lg": 2
           }
         },
         {
@@ -270,24 +268,17 @@
             },
             "top": 10,
             "sort": "-number"
-          }
-        },
-        {
-          "id": "h-cost-by-location",
-          "component": "content-blocks",
-          "options": {
-            "id": "h-cost-by-location",
-            "blocks": [
-              {
-                "type": "heading",
-                "level": 6,
-                "text": {
-                  "en": "Cost by Functional Location",
-                  "fa": "هزینه به تفکیک محل عملکردی"
-                }
-              }
-            ]
-          }
+          },
+          "col": {
+            "lg": 4
+          },
+          "card": {
+            "title": {
+              "en": "Top Equipment by Cost",
+              "fa": "تجهیزات پرهزینه"
+            }
+          },
+          "row": "new"
         },
         {
           "id": "chart-cost-by-location",
@@ -315,23 +306,15 @@
             },
             "top": 10,
             "sort": "-number"
-          }
-        },
-        {
-          "id": "h-cost-by-type",
-          "component": "content-blocks",
-          "options": {
-            "id": "h-cost-by-type",
-            "blocks": [
-              {
-                "type": "heading",
-                "level": 6,
-                "text": {
-                  "en": "Cost by Maintenance Type",
-                  "fa": "هزینه به تفکیک نوع نگهداری"
-                }
-              }
-            ]
+          },
+          "col": {
+            "lg": 4
+          },
+          "card": {
+            "title": {
+              "en": "Cost by Functional Location",
+              "fa": "هزینه به تفکیک محل عملکردی"
+            }
           }
         },
         {
@@ -358,6 +341,15 @@
               "en": "No data for this period",
               "fa": "برای این دوره داده‌ای نیست"
             }
+          },
+          "col": {
+            "lg": 4
+          },
+          "card": {
+            "title": {
+              "en": "Cost by Maintenance Type",
+              "fa": "هزینه به تفکیک نوع نگهداری"
+            }
           }
         },
         {
@@ -378,140 +370,69 @@
           }
         },
         {
-          "id": "kpi-PmCompliancePercent",
-          "component": "kpi-tile",
+          "id": "gauge-pm-compliance",
+          "component": "def:entity-chart",
           "options": {
-            "label": {
-              "en": "PM Compliance (%)",
-              "fa": "انطباق PM (%)"
+            "url": "/d/kpi-dashboard-grid?f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}&f.field=PmCompliancePercent",
+            "kind": "gauge",
+            "valueField": "number",
+            "unit": "%",
+            "decimals": 1,
+            "centerLabel": {
+              "en": "PM Compliance",
+              "fa": "پایبندی به PM"
             },
-            "icon": "bi-calendar-check",
-            "iconClass": "bg-icon-green",
-            "format": "percent",
+            "ariaLabel": {
+              "en": "PM Compliance",
+              "fa": "پایبندی به PM"
+            },
             "emptyText": {
               "en": "No data for this period",
               "fa": "برای این بازه داده‌ای نیست"
             }
           },
-          "bindings": {
-            "record": {
-              "source": "/d/kpi-dashboard-grid?f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
-              "idField": "field",
-              "id": "PmCompliancePercent",
-              "map": {
-                "value": "value"
-              }
-            }
-          }
-        },
-        {
-          "id": "kpi-PmOverdueCount",
-          "component": "kpi-tile",
-          "options": {
-            "label": {
-              "en": "PM Overdue",
-              "fa": "PM معوق"
-            },
-            "icon": "bi-exclamation-triangle",
-            "iconClass": "bg-icon-red"
+          "col": {
+            "sm": 6,
+            "lg": 3
           },
-          "bindings": {
-            "record": {
-              "source": "/d/kpi-dashboard-grid?f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
-              "idField": "field",
-              "id": "PmOverdueCount",
-              "map": {
-                "value": "value"
-              }
+          "card": {
+            "title": {
+              "en": "PM Compliance",
+              "fa": "پایبندی به PM"
             }
           }
         },
         {
-          "id": "kpi-PmActivePlanCount",
-          "component": "kpi-tile",
+          "id": "gauge-completion-rate",
+          "component": "def:entity-chart",
           "options": {
-            "label": {
-              "en": "Active PM plans",
-              "fa": "برنامه‌های PM فعال"
+            "url": "/d/kpi-dashboard-grid?f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}&f.field=WorkOrderCompletionRatePercent",
+            "kind": "gauge",
+            "valueField": "number",
+            "unit": "%",
+            "decimals": 1,
+            "centerLabel": {
+              "en": "Completion Rate",
+              "fa": "نرخ تکمیل"
             },
-            "icon": "bi-list-check",
-            "iconClass": "bg-icon-slate"
-          },
-          "bindings": {
-            "record": {
-              "source": "/d/kpi-dashboard-grid?f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
-              "idField": "field",
-              "id": "PmActivePlanCount",
-              "map": {
-                "value": "value"
-              }
-            }
-          }
-        },
-        {
-          "id": "kpi-WorkOrderCompletionRatePercent",
-          "component": "kpi-tile",
-          "options": {
-            "label": {
-              "en": "Completion Rate (%)",
-              "fa": "نرخ تکمیل (%)"
+            "ariaLabel": {
+              "en": "Completion Rate",
+              "fa": "نرخ تکمیل"
             },
-            "icon": "bi-check-circle",
-            "iconClass": "bg-icon-green",
-            "format": "percent",
             "emptyText": {
               "en": "No data for this period",
               "fa": "برای این بازه داده‌ای نیست"
             }
           },
-          "bindings": {
-            "record": {
-              "source": "/d/kpi-dashboard-grid?f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
-              "idField": "field",
-              "id": "WorkOrderCompletionRatePercent",
-              "map": {
-                "value": "value"
-              }
-            }
-          }
-        },
-        {
-          "id": "kpi-WorkOrderAgingDays",
-          "component": "kpi-tile",
-          "options": {
-            "label": {
-              "en": "WO Aging (avg days)",
-              "fa": "عمر دستورکار (میانگین روز)"
-            },
-            "icon": "bi-hourglass-split",
-            "iconClass": "bg-icon-amber"
+          "col": {
+            "sm": 6,
+            "lg": 3
           },
-          "bindings": {
-            "record": {
-              "source": "/d/kpi-dashboard-grid?f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
-              "idField": "field",
-              "id": "WorkOrderAgingDays",
-              "map": {
-                "value": "value"
-              }
+          "card": {
+            "title": {
+              "en": "Completion Rate",
+              "fa": "نرخ تکمیل"
             }
-          }
-        },
-        {
-          "id": "h-work-mix",
-          "component": "content-blocks",
-          "options": {
-            "id": "h-work-mix",
-            "blocks": [
-              {
-                "type": "heading",
-                "level": 6,
-                "text": {
-                  "en": "Work Mix",
-                  "fa": "ترکیب کار"
-                }
-              }
-            ]
           }
         },
         {
@@ -537,6 +458,23 @@
             "emptyText": {
               "en": "No data for this period",
               "fa": "برای این دوره داده‌ای نیست"
+            },
+            "colors": {
+              "Planned (Preventive)": "positive",
+              "Unplanned (Corrective)": "warning",
+              "Emergency": "negative",
+              "اضطراری": "negative"
+            },
+            "centerLabel": "%"
+          },
+          "col": {
+            "sm": 6,
+            "lg": 3
+          },
+          "card": {
+            "title": {
+              "en": "Work Mix",
+              "fa": "ترکیب کار"
             }
           }
         },
@@ -560,6 +498,10 @@
                 "value": "value"
               }
             }
+          },
+          "col": {
+            "sm": 6,
+            "lg": 3
           }
         },
         {
@@ -582,6 +524,89 @@
                 "value": "value"
               }
             }
+          },
+          "col": {
+            "sm": 6,
+            "lg": 3
+          },
+          "row": "new"
+        },
+        {
+          "id": "kpi-PmOverdueCount",
+          "component": "kpi-tile",
+          "options": {
+            "label": {
+              "en": "PM Overdue",
+              "fa": "PM معوق"
+            },
+            "icon": "bi-exclamation-triangle",
+            "iconClass": "bg-icon-red"
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/kpi-dashboard-grid?f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
+              "idField": "field",
+              "id": "PmOverdueCount",
+              "map": {
+                "value": "value"
+              }
+            }
+          },
+          "col": {
+            "sm": 6,
+            "lg": 3
+          }
+        },
+        {
+          "id": "kpi-PmActivePlanCount",
+          "component": "kpi-tile",
+          "options": {
+            "label": {
+              "en": "Active PM plans",
+              "fa": "برنامه‌های PM فعال"
+            },
+            "icon": "bi-list-check",
+            "iconClass": "bg-icon-slate"
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/kpi-dashboard-grid?f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
+              "idField": "field",
+              "id": "PmActivePlanCount",
+              "map": {
+                "value": "value"
+              }
+            }
+          },
+          "col": {
+            "sm": 6,
+            "lg": 3
+          }
+        },
+        {
+          "id": "kpi-WorkOrderAgingDays",
+          "component": "kpi-tile",
+          "options": {
+            "label": {
+              "en": "WO Aging (avg days)",
+              "fa": "عمر دستورکار (میانگین روز)"
+            },
+            "icon": "bi-hourglass-split",
+            "iconClass": "bg-icon-amber"
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/kpi-dashboard-grid?f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
+              "idField": "field",
+              "id": "WorkOrderAgingDays",
+              "map": {
+                "value": "value"
+              }
+            }
+          },
+          "col": {
+            "sm": 6,
+            "lg": 3
           }
         },
         {
@@ -604,7 +629,12 @@
                 "value": "value"
               }
             }
-          }
+          },
+          "col": {
+            "sm": 6,
+            "lg": 3
+          },
+          "row": "new"
         },
         {
           "id": "h-reliability",
@@ -643,6 +673,10 @@
                 "value": "value"
               }
             }
+          },
+          "col": {
+            "sm": 6,
+            "lg": 3
           }
         },
         {
@@ -665,32 +699,41 @@
                 "value": "value"
               }
             }
+          },
+          "col": {
+            "sm": 6,
+            "lg": 3
           }
         },
         {
-          "id": "kpi-AverageAvailabilityPercent",
-          "component": "kpi-tile",
+          "id": "gauge-availability",
+          "component": "def:entity-chart",
           "options": {
-            "label": {
-              "en": "Avg. Availability (%)",
-              "fa": "میانگین دسترس‌پذیری (%)"
+            "url": "/d/kpi-dashboard-grid?f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}&f.field=AverageAvailabilityPercent",
+            "kind": "gauge",
+            "valueField": "number",
+            "unit": "%",
+            "decimals": 1,
+            "centerLabel": {
+              "en": "Avg. Availability",
+              "fa": "میانگین دسترس‌پذیری"
             },
-            "icon": "bi-graph-up-arrow",
-            "iconClass": "bg-icon-green",
-            "format": "percent",
+            "ariaLabel": {
+              "en": "Avg. Availability",
+              "fa": "میانگین دسترس‌پذیری"
+            },
             "emptyText": {
               "en": "No data for this period",
               "fa": "برای این بازه داده‌ای نیست"
             }
           },
-          "bindings": {
-            "record": {
-              "source": "/d/kpi-dashboard-grid?f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
-              "idField": "field",
-              "id": "AverageAvailabilityPercent",
-              "map": {
-                "value": "value"
-              }
+          "col": {
+            "lg": 6
+          },
+          "card": {
+            "title": {
+              "en": "Avg. Availability",
+              "fa": "میانگین دسترس‌پذیری"
             }
           }
         },

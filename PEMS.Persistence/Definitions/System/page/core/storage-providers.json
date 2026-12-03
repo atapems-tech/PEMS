@@ -54,15 +54,6 @@
           "width": 260
         },
         {
-          "key": "activeRouteCount",
-          "header": {
-            "en": "Routes",
-            "fa": "مسیرها"
-          },
-          "width": 90,
-          "type": "number"
-        },
-        {
           "key": "isEnabled",
           "header": {
             "en": "Enabled",

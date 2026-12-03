@@ -24,8 +24,7 @@
         "FailureReason",
         "ActorUserName",
         "TargetUserName",
-        "IpAddress",
-        "ForwardedToSiemAt"
+        "IpAddress"
       ],
       "search": [
         "EventType",

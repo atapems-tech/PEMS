@@ -235,7 +235,12 @@
                 "value": "value"
               }
             }
-          }
+          },
+          "col": {
+            "sm": 6,
+            "md": 2
+          },
+          "row": "new"
         },
         {
           "id": "kpi-OpenCount",
@@ -257,6 +262,10 @@
                 "value": "value"
               }
             }
+          },
+          "col": {
+            "sm": 6,
+            "md": 2
           }
         },
         {
@@ -279,6 +288,10 @@
                 "value": "value"
               }
             }
+          },
+          "col": {
+            "sm": 6,
+            "md": 2
           }
         },
         {
@@ -301,6 +314,10 @@
                 "value": "value"
               }
             }
+          },
+          "col": {
+            "sm": 6,
+            "md": 2
           }
         },
         {
@@ -323,6 +340,10 @@
                 "value": "value"
               }
             }
+          },
+          "col": {
+            "sm": 6,
+            "md": 2
           }
         },
         {
@@ -345,23 +366,10 @@
                 "value": "value"
               }
             }
-          }
-        },
-        {
-          "id": "h-chart-volume-by-month",
-          "component": "content-blocks",
-          "options": {
-            "id": "h-chart-volume-by-month",
-            "blocks": [
-              {
-                "type": "heading",
-                "level": 6,
-                "text": {
-                  "en": "Work Orders (last 12 months)",
-                  "fa": "دستورکارها (۱۲ ماه اخیر)"
-                }
-              }
-            ]
+          },
+          "col": {
+            "sm": 6,
+            "md": 2
           }
         },
         {
@@ -387,24 +395,18 @@
             "emptyText": {
               "en": "No data for this period",
               "fa": "برای این دوره داده‌ای نیست"
+            },
+            "monthly": true
+          },
+          "col": {
+            "lg": 8
+          },
+          "row": "new",
+          "card": {
+            "title": {
+              "en": "Work Orders (last 12 months)",
+              "fa": "دستورکارها (۱۲ ماه اخیر)"
             }
-          }
-        },
-        {
-          "id": "h-chart-by-priority",
-          "component": "content-blocks",
-          "options": {
-            "id": "h-chart-by-priority",
-            "blocks": [
-              {
-                "type": "heading",
-                "level": 6,
-                "text": {
-                  "en": "By Priority",
-                  "fa": "بر اساس اولویت"
-                }
-              }
-            ]
           }
         },
         {
@@ -430,24 +432,26 @@
             "emptyText": {
               "en": "No data for this period",
               "fa": "برای این دوره داده‌ای نیست"
+            },
+            "centerLabel": {
+              "en": "Total",
+              "fa": "مجموع"
+            },
+            "colors": {
+              "Low": "neutral",
+              "Medium": "primary",
+              "High": "warning",
+              "Critical": "negative"
             }
-          }
-        },
-        {
-          "id": "h-chart-by-type",
-          "component": "content-blocks",
-          "options": {
-            "id": "h-chart-by-type",
-            "blocks": [
-              {
-                "type": "heading",
-                "level": 6,
-                "text": {
-                  "en": "By Type",
-                  "fa": "بر اساس نوع"
-                }
-              }
-            ]
+          },
+          "col": {
+            "lg": 4
+          },
+          "card": {
+            "title": {
+              "en": "By Priority",
+              "fa": "بر اساس اولویت"
+            }
           }
         },
         {
@@ -475,24 +479,20 @@
               "fa": "برای این دوره داده‌ای نیست"
             },
             "top": 10,
-            "sort": "-number"
-          }
-        },
-        {
-          "id": "h-top-equipment",
-          "component": "content-blocks",
-          "options": {
-            "id": "h-top-equipment",
-            "blocks": [
-              {
-                "type": "heading",
-                "level": 6,
-                "text": {
-                  "en": "Top Equipment (by Work Order count)",
-                  "fa": "تجهیزات برتر (بر اساس تعداد دستورکار)"
-                }
-              }
-            ]
+            "sort": "-number",
+            "othersLabel": {
+              "en": "Other",
+              "fa": "سایر"
+            }
+          },
+          "col": {
+            "lg": 6
+          },
+          "card": {
+            "title": {
+              "en": "By Type",
+              "fa": "بر اساس نوع"
+            }
           }
         },
         {
@@ -523,6 +523,15 @@
             ],
             "pageSize": 10,
             "height": 360
+          },
+          "col": {
+            "lg": 6
+          },
+          "card": {
+            "title": {
+              "en": "Top Equipment (by Work Order count)",
+              "fa": "تجهیزات برتر (بر اساس تعداد دستورکار)"
+            }
           }
         }
       ]
