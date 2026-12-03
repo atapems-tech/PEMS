@@ -90,6 +90,7 @@ public sealed class PageRenderer(IPemsComponentRenderer renderer, ComponentManif
         string? groupType = null;
         var tabItems = new Dictionary<string, List<JsonObject>>(StringComparer.Ordinal);
         string? openTab = null;   // SCRUM-889: the tab with "default": true opens first; none = the first tab
+        var plain = new List<JsonObject>();
 
         foreach (var instance in instances.OfType<JsonObject>())
         {
@@ -110,11 +111,9 @@ public sealed class PageRenderer(IPemsComponentRenderer renderer, ComponentManif
                 if (groupType is null && ComponentLook.Of(tabObj, ComponentLook.Type) is { } tabType && ComponentLook.IsValid(tabType)) groupType = tabType;
                 list.Add(instance);
             }
-            else
-            {
-                await WriteInstanceAsync(instance, ctx, culture, html, problems, appKey, request, 0, ct);
-            }
+            else plain.Add(instance);
         }
+        await WriteInstanceListAsync(plain, ctx, culture, html, problems, appKey, request, ct);
 
         if (tabOrder.Count == 0) return;
         openTab ??= tabOrder[0];
@@ -151,13 +150,15 @@ public sealed class PageRenderer(IPemsComponentRenderer renderer, ComponentManif
                 .Append("\" class=\"pems-tabs__panel\" aria-labelledby=\"").Append(groupId).Append("-tab-").Append(encKey).Append('"');
             if (!active) html.Append(" hidden");
             html.Append('>');
-            foreach (var inst in tabItems[key])
-            {
-                var skipCount = inst["tab"] is JsonObject instTab && instTab["countInTab"] is JsonValue cv && cv.GetValueKind() == JsonValueKind.False;
-                if (skipCount) html.Append("<div data-skip-tab-count=\"1\">");
-                await WriteInstanceAsync(inst, ctx, culture, html, problems, appKey, request, 0, ct);
-                if (skipCount) html.Append("</div>");
-            }
+            if (tabItems[key].Any(t => t["col"] is JsonObject)) await WriteInstanceListAsync(tabItems[key], ctx, culture, html, problems, appKey, request, ct);   // a tab laid out in columns
+            else
+                foreach (var inst in tabItems[key])
+                {
+                    var skipCount = inst["tab"] is JsonObject instTab && instTab["countInTab"] is JsonValue cv && cv.GetValueKind() == JsonValueKind.False;
+                    if (skipCount) html.Append("<div data-skip-tab-count=\"1\">");
+                    await WriteInstanceAsync(inst, ctx, culture, html, problems, appKey, request, 0, ct);
+                    if (skipCount) html.Append("</div>");
+                }
             html.Append("</div>");
         }
         html.Append("</div>");
@@ -202,7 +203,61 @@ public sealed class PageRenderer(IPemsComponentRenderer renderer, ComponentManif
         return regions;
     }
 
+    /// <summary>
+    /// SCRUM-944 (R6, baseline report and dashboard grids): consecutive instances with <c>"col": { "sm": 6, "md": 2, "lg": 8 }</c> share one registered <c>row</c>, each in a
+    /// registered <c>col</c> with those widths; <c>"row": "new"</c> starts a new row. An instance without <c>col</c> is written as before, so a page without them is unchanged.
+    /// </summary>
+    private async Task WriteInstanceListAsync(IReadOnlyList<JsonObject> instances, ExpressionContext ctx, CultureInfo culture, StringBuilder html, List<string> problems, string appKey, PipelineRequest request, CancellationToken ct)
+    {
+        var cells = new StringBuilder();
+        async Task FlushRowAsync()
+        {
+            if (cells.Length == 0) return;
+            html.Append(await FrameAsync("row", new JsonObject { ["gap"] = "3", ["css"] = "mb-3" }, cells.ToString(), culture));
+            cells.Clear();
+        }
+        foreach (var instance in instances)
+        {
+            if (instance["col"] is not JsonObject col) { await FlushRowAsync(); await WriteInstanceAsync(instance, ctx, culture, html, problems, appKey, request, 0, ct); continue; }
+            if (instance["row"] is JsonValue rv && rv.GetValueKind() == JsonValueKind.String && (string?)rv == "new") await FlushRowAsync();
+            var inner = new StringBuilder();
+            await WriteInstanceAsync(instance, ctx, culture, inner, problems, appKey, request, 0, ct);
+            if (inner.Length == 0) continue;   // a hidden part leaves no empty column
+            var widths = new JsonObject();
+            foreach (var name in ColWidths)
+                if (col[name] is JsonValue wv) widths[name == "xs" ? "span" : name] = wv.GetValueKind() == JsonValueKind.String ? (string?)wv : wv.ToJsonString();
+            cells.Append(await FrameAsync("col", widths, inner.ToString(), culture));
+        }
+        await FlushRowAsync();
+    }
+
+    /// <summary>The breakpoints of <c>col</c>: xs is the width on the smallest screens.</summary>
+    internal static readonly string[] ColWidths = ["xs", "sm", "md", "lg", "xl", "xxl"];
+
+    /// <summary>A registered layout component (<c>row</c>, <c>col</c>, <c>content-card</c>, <c>heading</c>) around markup the renderer already produced: no hand-written frame markup.</summary>
+    private async Task<string> FrameAsync(string component, JsonObject options, string inner, CultureInfo culture)
+    {
+        var parameters = catalog.ToParameters(component, options.ToJsonString());
+        parameters["ChildContent"] = (Microsoft.AspNetCore.Components.RenderFragment)(b => b.AddMarkupContent(0, inner));
+        return await renderer.RenderAsync(component, parameters, culture);
+    }
+
+    /// <summary>
+    /// SCRUM-944 (R6): <c>"card": { "title": { "en": "...", "fa": "..." } }</c> puts the rendered part in the registered content card with a level-6 heading, as the baseline
+    /// reports framed each chart and list; a part that renders nothing (hidden, not allowed) leaves no empty card.
+    /// </summary>
     private async Task WriteInstanceAsync(JsonObject instance, ExpressionContext ctx, CultureInfo culture, StringBuilder html, List<string> problems, string appKey, PipelineRequest request, int depth, CancellationToken ct)
+    {
+        if (instance["card"] is not JsonObject card) { await WritePartAsync(instance, ctx, culture, html, problems, appKey, request, depth, ct); return; }
+        var inner = new StringBuilder();
+        await WritePartAsync(instance, ctx, culture, inner, problems, appKey, request, depth, ct);
+        if (inner.Length == 0) return;
+        var title = ChartText(card["title"], culture);
+        var heading = string.IsNullOrWhiteSpace(title) ? "" : await FrameAsync("heading", new JsonObject { ["level"] = 6, ["css"] = "mb-3" }, WebUtility.HtmlEncode(title), culture);
+        html.Append(await FrameAsync("content-card", new JsonObject(), heading + inner, culture));
+    }
+
+    private async Task WritePartAsync(JsonObject instance, ExpressionContext ctx, CultureInfo culture, StringBuilder html, List<string> problems, string appKey, PipelineRequest request, int depth, CancellationToken ct)
     {
         var id = (string?)instance["id"] ?? "?";
         try
@@ -228,12 +283,12 @@ public sealed class PageRenderer(IPemsComponentRenderer renderer, ComponentManif
                 if (values is null && problems.Any(p => p.StartsWith($"Instance \"{id}\": the record", StringComparison.Ordinal))) return;   // not allowed or invalid: the part is hidden
                 if (values is not null)
                 {
+                    // SCRUM-944: "showWhen" decides over the record whether the part shows at all (the baseline hid a card without failures, a block for an empty list)
+                    if (record["showWhen"] is JsonValue sw && sw.GetValueKind() == JsonValueKind.String
+                        && !ExpressionCompiler.Compile((string)sw!, RecordExpressionRoots).EvaluateCondition(WithRecord(ctx, values)))
+                        return;
                     // `map` feeds named options from row properties (a badge label, a number, a link); without it the whole row goes to `values` (the record view)
-                    if (record["map"] is JsonObject map)
-                    {
-                        foreach (var (option, property) in map)
-                            if (property is JsonValue pv && pv.GetValueKind() == JsonValueKind.String && values[(string)pv!] is { } cell) SetOption(options, option, cell.DeepClone());
-                    }
+                    if (record["map"] is JsonObject map) ApplyMap(options, map, values);
                     else options["values"] = values;
                 }
             }
@@ -263,6 +318,23 @@ public sealed class PageRenderer(IPemsComponentRenderer renderer, ComponentManif
             {
                 if (!await ApplyMatrixAsync(matrix, options, request, appKey, id, problems, ct)) return;   // not allowed or invalid: the part is hidden
             }
+            if (instance["bindings"] is JsonObject eachBindings && eachBindings["each"] is JsonObject each)
+            {
+                // SCRUM-944: the part once per row of a grid data source, its options fed by `map` (a KPI tile per discipline, a chip per sub-type, a name + count line)
+                var rows = await ReadRowsAsync(each, request, appKey, id, "rows", 20, problems, ct);
+                if (rows is null) return;   // not allowed or invalid: the part is hidden
+                if (each["map"] is not JsonObject eachMap) { problems.Add($"Instance \"{id}\": the each binding needs a map."); return; }
+                var eachManifest = catalog.Get(component);
+                foreach (var row in rows)
+                {
+                    var rowOptions = (JsonObject)options.DeepClone();
+                    ApplyMap(rowOptions, eachMap, AsText(row));   // as a record: every value is text, so it fits a text option
+                    html.Append(ComponentLook.Stamp(await renderer.RenderAsync(component, catalog.ToParameters(component, rowOptions.ToJsonString()), culture),
+                        ComponentManifestCatalog.Declares(eachManifest, ComponentLook.Type) ? null : ComponentLook.Of(rowOptions, ComponentLook.Type),
+                        ComponentManifestCatalog.Declares(eachManifest, ComponentLook.Size) ? null : ComponentLook.Of(rowOptions, ComponentLook.Size)));
+                }
+                return;
+            }
             var parameters = catalog.ToParameters(component, options.ToJsonString());
             // SCRUM-934, Typed Baseline: the type and size of the instance go on the component's root (a component that declares them handles them itself)
             var manifest = catalog.Get(component);
@@ -281,29 +353,42 @@ public sealed class PageRenderer(IPemsComponentRenderer renderer, ComponentManif
     /// </summary>
     private async Task<JsonObject?> BuildChartAsync(JsonObject chart, PipelineRequest request, CultureInfo culture, string appKey, string id, List<string> problems, CancellationToken ct)
     {
-        if (data is null) { problems.Add($"Instance \"{id}\": the chart cannot be read here."); return null; }
-        // batch 5: the source may carry the filters of the page (<c>/d/key?f.fromDate={{params.fromDate|url}}</c>), the same way the url of a grid does
-        var source = RuntimeValues.Substitute(chart["source"]?.DeepClone(), request) is JsonValue sv0 && sv0.GetValueKind() == JsonValueKind.String ? (string?)sv0 : null;
-        var sourceQuery = "";
-        if (source is not null && source.IndexOf('?') is var qi and >= 0) { sourceQuery = source[(qi + 1)..]; source = source[..qi]; }
-        var key = source is not null && System.Text.RegularExpressions.Regex.Match(source, "^/d/([a-z0-9][a-z0-9._-]*)$") is { Success: true } m ? m.Groups[1].Value : null;
+        var kind = chart["kind"] is JsonValue kv && kv.GetValueKind() == JsonValueKind.String ? (string)kv! : "bar";
         var labelField = (string?)chart["labelField"];
-        if (key is null || string.IsNullOrWhiteSpace(labelField) || chart["series"] is not JsonArray series || series.Count == 0)
-        { problems.Add($"Instance \"{id}\": the chart binding needs a /d/ source, a labelField and series."); return null; }
-        var top = chart["top"] is JsonValue tv && tv.TryGetValue<int>(out var t) ? Math.Clamp(t, 1, 200) : 50;
-        var query = new List<KeyValuePair<string, string?>> { new("page", "1"), new("pageSize", top.ToString(CultureInfo.InvariantCulture)) };
-        if (chart["sort"] is JsonValue sv && sv.GetValueKind() == JsonValueKind.String) query.Add(new("sort", (string)sv!));
-        var extra = System.Web.HttpUtility.ParseQueryString(sourceQuery);
-        foreach (var name in extra.AllKeys.Where(n => n is not null && n.StartsWith("f.", StringComparison.Ordinal))) if (!string.IsNullOrEmpty(extra[name])) query.Add(new(name!, extra[name]));
-        var result = await data.QueryAsync(key, query, request.Culture, request.Roles, request.UserName, appKey, ct);
-        switch (result.Status)
+        var series = chart["series"] as JsonArray;
+        // SCRUM-944: a gauge shows one number of the first row (valueField), with its unit, decimals and caption (centerLabel)
+        if (kind == "gauge")
         {
-            case DataStatus.Forbidden: problems.Add($"Instance \"{id}\": the chart data is not allowed for this user."); return null;
-            case DataStatus.NotFound: problems.Add($"Instance \"{id}\": the chart source \"{key}\" does not exist."); return null;
-            case DataStatus.Invalid: problems.Add($"Instance \"{id}\": the chart request is invalid: {result.Error}"); return null;
+            var valueField = chart["valueField"] is JsonValue vf && vf.GetValueKind() == JsonValueKind.String ? (string?)vf : null;
+            if (string.IsNullOrWhiteSpace(valueField)) { problems.Add($"Instance \"{id}\": a gauge needs a valueField."); return null; }
+            var gaugeRows = await ReadRowsAsync(chart, request, appKey, id, "chart", 1, problems, ct);
+            if (gaugeRows is null) return null;
+            var gauge = new JsonObject
+            {
+                ["kind"] = "gauge", ["ariaLabel"] = ChartText(chart["ariaLabel"], culture) ?? "", ["emptyText"] = ChartText(chart["emptyText"], culture) ?? "-",
+                ["labels"] = new JsonArray(), ["series"] = new JsonArray(), ["stacked"] = false,
+                ["centerLabel"] = ChartText(chart["centerLabel"], culture) ?? "",
+                ["unit"] = chart["unit"] is JsonValue uv && uv.GetValueKind() == JsonValueKind.String ? (string?)uv : "%"
+            };
+            if (chart["decimals"] is JsonValue dv && dv.TryGetValue<int>(out var decimals)) gauge["decimals"] = Math.Clamp(decimals, 0, 4);
+            if (gaugeRows.Count > 0 && double.TryParse(Cell(gaugeRows[0], valueField), NumberStyles.Float, CultureInfo.InvariantCulture, out var gv)) gauge["value"] = gv;
+            return gauge;
         }
-        var rows = (result.Items ?? []).Select(i => JsonSerializer.SerializeToNode(i) as JsonObject).Where(r => r is not null).Cast<JsonObject>().ToList();
-        string Cell(JsonObject row, string field) => row[field] is JsonValue v ? (v.GetValueKind() == JsonValueKind.String ? (string?)v ?? "" : v.ToJsonString().Trim('"')) : "";
+        if (string.IsNullOrWhiteSpace(labelField) || series is null || series.Count == 0)
+        { problems.Add($"Instance \"{id}\": the chart binding needs a /d/ source, a labelField and series."); return null; }
+        // SCRUM-944: othersLabel folds the rows past `top` into one "Other" (the baseline TopWithOthers); all rows (at most 200) are read for it
+        var othersLabel = ChartText(chart["othersLabel"], culture);
+        var top = chart["top"] is JsonValue tv && tv.TryGetValue<int>(out var t) ? Math.Clamp(t, 1, 200) : 50;
+        var rows = await ReadRowsAsync(chart, request, appKey, id, "chart", othersLabel is null ? top : 200, problems, ct, othersLabel is null ? null : 200);
+        if (rows is null) return null;
+        if (othersLabel is not null && series.Count == 1 && rows.Count > top && (string?)series[0]?["field"] is { Length: > 0 } foldField)
+        {
+            double Number(JsonObject r) => double.TryParse(Cell(r, foldField), NumberStyles.Float, CultureInfo.InvariantCulture, out var d) ? d : 0d;
+            var ordered = rows.OrderByDescending(Number).ToList();
+            var rest = ordered.Skip(top).Sum(Number);
+            rows = ordered.Take(top).ToList();
+            if (rest > 0) rows.Add(new JsonObject { [labelField] = othersLabel, [foldField] = rest });
+        }
         var labels = new JsonArray();
         foreach (var r in rows) labels.Add(Cell(r, labelField));
         var outSeries = new JsonArray();
@@ -317,15 +402,105 @@ public sealed class PageRenderer(IPemsComponentRenderer renderer, ComponentManif
             if (sd["color"] is JsonValue cv && cv.GetValueKind() == JsonValueKind.String) entry["color"] = (string)cv!;
             outSeries.Add(entry);
         }
-        var kind = chart["kind"] is JsonValue kv && kv.GetValueKind() == JsonValueKind.String ? (string)kv! : "bar";
         var spec = new JsonObject
         {
             ["kind"] = kind, ["ariaLabel"] = ChartText(chart["ariaLabel"], culture) ?? "", ["emptyText"] = ChartText(chart["emptyText"], culture) ?? "-",
             ["labels"] = labels, ["series"] = outSeries,
             ["stacked"] = chart["stacked"] is JsonValue st && st.GetValueKind() == JsonValueKind.True
         };
-        if (kind == "donut" && outSeries.Count > 0) spec["centerLabel"] = (string?)outSeries[0]!["name"];
+        if (kind == "donut" && outSeries.Count > 0) spec["centerLabel"] = ChartText(chart["centerLabel"], culture) ?? (string?)outSeries[0]!["name"];
+        // SCRUM-944: labels "yyyy-MM" shown as month names (Jalali in Persian); a colour per label from the chart palette (Low neutral, Critical negative)
+        if (chart["monthly"] is JsonValue mv && mv.GetValueKind() == JsonValueKind.True) spec["monthly"] = true;
+        if (chart["colors"] is JsonObject colorMap)
+        {
+            var colors = new JsonArray();
+            foreach (var label in labels) colors.Add(colorMap[(string?)label ?? ""] is JsonValue cv && cv.GetValueKind() == JsonValueKind.String ? ChartColor((string)cv!) : null);
+            spec["colors"] = colors;
+        }
         return spec;
+    }
+
+    private static string Cell(JsonObject row, string field) => row[field] is JsonValue v ? (v.GetValueKind() == JsonValueKind.String ? (string?)v ?? "" : v.ToJsonString().Trim('"')) : "";
+
+    /// <summary>A colour of the chart palette by its token (primary, secondary, tertiary, positive, negative, warning, neutral, accent); another value is used as given only when it is a CSS variable.</summary>
+    internal static string? ChartColor(string token) => token switch
+    {
+        "primary" => PEMS.Web.Models.BkChartSpec.Primary,
+        "secondary" => PEMS.Web.Models.BkChartSpec.Secondary,
+        "tertiary" => PEMS.Web.Models.BkChartSpec.Tertiary,
+        "positive" => PEMS.Web.Models.BkChartSpec.Positive,
+        "negative" => PEMS.Web.Models.BkChartSpec.Negative,
+        "warning" => PEMS.Web.Models.BkChartSpec.Warning,
+        "neutral" => PEMS.Web.Models.BkChartSpec.Neutral,
+        "accent" => PEMS.Web.Models.BkChartSpec.Accent,
+        _ when token.StartsWith("var(--", StringComparison.Ordinal) && token.EndsWith(')') && !token.Contains(';') => token,
+        _ => null
+    };
+
+    /// <summary>
+    /// The rows of a grid data source for a binding (<c>source</c> with the page's filters, <c>sort</c>, <c>top</c>), read through the same resolve and authorize steps as the grid;
+    /// null when the source is wrong or not allowed (the problem is recorded and the part is hidden).
+    /// </summary>
+    private async Task<List<JsonObject>?> ReadRowsAsync(JsonObject binding, PipelineRequest request, string appKey, string id, string what, int defaultTop, List<string> problems, CancellationToken ct, int? pageSize = null)
+    {
+        if (data is null) { problems.Add($"Instance \"{id}\": the {what} cannot be read here."); return null; }
+        // batch 5: the source may carry the filters of the page (<c>/d/key?f.fromDate={{params.fromDate|url}}</c>), the same way the url of a grid does
+        var source = RuntimeValues.Substitute(binding["source"]?.DeepClone(), request) is JsonValue sv0 && sv0.GetValueKind() == JsonValueKind.String ? (string?)sv0 : null;
+        var sourceQuery = "";
+        if (source is not null && source.IndexOf('?') is var qi and >= 0) { sourceQuery = source[(qi + 1)..]; source = source[..qi]; }
+        var key = source is not null && System.Text.RegularExpressions.Regex.Match(source, "^/d/([a-z0-9][a-z0-9._-]*)$") is { Success: true } m ? m.Groups[1].Value : null;
+        if (key is null) { problems.Add($"Instance \"{id}\": the {what} binding needs a /d/ source."); return null; }
+        var top = pageSize ?? (binding["top"] is JsonValue tv && tv.TryGetValue<int>(out var t) ? Math.Clamp(t, 1, 200) : defaultTop);
+        var query = new List<KeyValuePair<string, string?>> { new("page", "1"), new("pageSize", top.ToString(CultureInfo.InvariantCulture)) };
+        if (binding["sort"] is JsonValue sv && sv.GetValueKind() == JsonValueKind.String) query.Add(new("sort", (string)sv!));
+        var extra = System.Web.HttpUtility.ParseQueryString(sourceQuery);
+        foreach (var name in extra.AllKeys.Where(n => n is not null && n.StartsWith("f.", StringComparison.Ordinal))) if (!string.IsNullOrEmpty(extra[name])) query.Add(new(name!, extra[name]));
+        var result = await data.QueryAsync(key, query, request.Culture, request.Roles, request.UserName, appKey, ct);
+        switch (result.Status)
+        {
+            case DataStatus.Forbidden: problems.Add($"Instance \"{id}\": the {what} data is not allowed for this user."); return null;
+            case DataStatus.NotFound: problems.Add($"Instance \"{id}\": the {what} source \"{key}\" does not exist."); return null;
+            case DataStatus.Invalid: problems.Add($"Instance \"{id}\": the {what} request is invalid: {result.Error}"); return null;
+        }
+        return (result.Items ?? []).Select(i => JsonSerializer.SerializeToNode(i) as JsonObject).Where(r => r is not null).Cast<JsonObject>().ToList();
+    }
+
+    /// <summary>
+    /// Options from a row (SCRUM-600, SCRUM-944): <c>"option": "field"</c> takes the field's value; a value with <c>{field}</c> in it is a template, its fields replaced
+    /// (URL-encoded when the template is a path, <c>/p/x?id={id}</c>); the option may be a path into the options (<c>blocks.0.href</c>).
+    /// </summary>
+    internal static void ApplyMap(JsonObject options, JsonObject map, JsonObject row)
+    {
+        foreach (var (option, property) in map)
+        {
+            if (property is not JsonValue pv || pv.GetValueKind() != JsonValueKind.String) continue;
+            var text = (string)pv!;
+            if (text.Contains('{'))
+            {
+                var path = text.StartsWith('/');
+                SetOption(options, option, JsonValue.Create(MapField.Replace(text, m => { var v = Cell(row, m.Groups[1].Value); return path ? Uri.EscapeDataString(v) : v; }))!);
+            }
+            else if (row[text] is { } cell) SetOption(options, option, cell.DeepClone());
+        }
+    }
+
+    private static readonly System.Text.RegularExpressions.Regex MapField = new("\\{([A-Za-z_][A-Za-z0-9_]*)\\}", System.Text.RegularExpressions.RegexOptions.CultureInvariant);
+
+    /// <summary>The roots a record binding's <c>showWhen</c> may read: the page's and <c>record</c>.</summary>
+    internal static readonly string[] RecordExpressionRoots = [.. PageDefinitionKind.PageExpressionRoots, "record"];
+
+    /// <summary>The page context with the record as <c>record</c>: numbers and true/false become values, an empty text is null.</summary>
+    private static ExpressionContext WithRecord(ExpressionContext ctx, JsonObject values)
+    {
+        var record = new Dictionary<string, object?>(StringComparer.Ordinal);
+        foreach (var (name, node) in values)
+        {
+            var text = node is JsonValue v && v.GetValueKind() == JsonValueKind.String ? (string?)v : node?.ToJsonString();
+            record[name] = string.IsNullOrEmpty(text) ? null
+                : text is "true" or "True" ? true : text is "false" or "False" ? false
+                : double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out var d) ? d : text;
+        }
+        return new ExpressionContext(new Dictionary<string, object?>(ctx.Roots) { ["record"] = record }, ctx.Now);
     }
 
     /// <summary>
@@ -595,6 +770,12 @@ public sealed class PageRenderer(IPemsComponentRenderer renderer, ComponentManif
         if (result.Items is not { Count: > 0 }) return null;
         var row = JsonSerializer.SerializeToNode(result.Items[0]) as JsonObject;
         if (row is null) return null;
+        return AsText(row);
+    }
+
+    /// <summary>A row with every value as text (null is empty), as the record of a details part sees it.</summary>
+    private static JsonObject AsText(JsonObject row)
+    {
         var values = new JsonObject();
         foreach (var (name, node) in row)
             values[name] = node is null ? "" : node is JsonValue jv && jv.GetValueKind() == JsonValueKind.String ? (string?)jv : node.ToJsonString().Trim('"');

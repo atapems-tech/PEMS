@@ -8,7 +8,7 @@
     "fa": "نمودار روی منبع داده"
   },
   "description": {
-    "en": "A bar, horizontal bar, line or donut chart whose numbers come from the rows of a grid data source, read with the permission of the source.",
+    "en": "A bar, horizontal bar, line, donut or gauge chart whose numbers come from the rows of a grid data source, read with the permission of the source.",
     "fa": "نمودار میله‌ای، خطی یا حلقه‌ای از ردیف‌های یک منبع داده."
   },
   "payload": {
@@ -20,18 +20,16 @@
       },
       "labelField": {
         "type": "string",
-        "required": true,
-        "description": "The row property of the labels"
+        "description": "The row property of the labels (not for a gauge)"
       },
       "series": {
         "type": "array",
-        "required": true,
-        "description": "The series: { field, name, color }"
+        "description": "The series: { field, name, color } (not for a gauge)"
       },
       "kind": {
         "type": "string",
         "default": "bar",
-        "description": "bar, hbar, line or donut"
+        "description": "bar, hbar, line, donut or gauge"
       },
       "stacked": {
         "type": "boolean",
@@ -54,6 +52,35 @@
       "emptyText": {
         "type": "text",
         "description": "Shown when there are no rows"
+      },
+      "monthly": {
+        "type": "boolean",
+        "default": false,
+        "description": "Labels are yyyy-MM and show as month names (Jalali in Persian)"
+      },
+      "colors": {
+        "type": "object",
+        "description": "A colour per label: primary, secondary, tertiary, positive, negative, warning, neutral or accent"
+      },
+      "centerLabel": {
+        "type": "text",
+        "description": "The caption in the middle of a donut or under a gauge"
+      },
+      "othersLabel": {
+        "type": "text",
+        "description": "Rows past top fold into one bar with this label"
+      },
+      "valueField": {
+        "type": "string",
+        "description": "A gauge: the row property of its number (first row)"
+      },
+      "unit": {
+        "type": "string",
+        "description": "A gauge: the unit after the number (default %)"
+      },
+      "decimals": {
+        "type": "number",
+        "description": "A gauge: the fraction digits"
       }
     },
     "instances": [
@@ -71,7 +98,14 @@
             "top": "${top}",
             "sort": "${sort}",
             "ariaLabel": "${ariaLabel}",
-            "emptyText": "${emptyText}"
+            "emptyText": "${emptyText}",
+            "monthly": "${monthly}",
+            "colors": "${colors}",
+            "centerLabel": "${centerLabel}",
+            "othersLabel": "${othersLabel}",
+            "valueField": "${valueField}",
+            "unit": "${unit}",
+            "decimals": "${decimals}"
           }
         }
       }
