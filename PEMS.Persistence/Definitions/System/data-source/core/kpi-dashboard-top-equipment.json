@@ -1,0 +1,29 @@
+{
+  "kind": "data-source",
+  "key": "kpi-dashboard-top-equipment",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Top equipment by maintenance cost",
+    "fa": "تجهیزات پرهزینه"
+  },
+  "description": {
+    "en": "Top equipment by maintenance cost",
+    "fa": "تجهیزات پرهزینه"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "operation",
+    "parameters": {
+      "model": "Kpi",
+      "action": "Dashboard",
+      "args": {
+        "fromDate": "param:fromDate",
+        "toDate": "param:toDate"
+      },
+      "where": {
+        "key": "TopEquipmentByCost"
+      }
+    }
+  }
+}

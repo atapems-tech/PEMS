@@ -18,6 +18,48 @@
     "regions": {
       "content": [
         {
+          "id": "title",
+          "component": "content-blocks",
+          "options": {
+            "id": "title",
+            "blocks": [
+              {
+                "type": "heading",
+                "level": 5,
+                "text": {
+                  "en": "Executive KPI Dashboard",
+                  "fa": "داشبورد مدیریتی شاخص‌ها (KPI)"
+                }
+              },
+              {
+                "type": "text",
+                "css": "text-muted small",
+                "text": {
+                  "en": "Only indicators that PEMS actually records are shown. Where there is not enough data a tile says so instead of showing zero; categories PEMS has no data for are listed at the bottom.",
+                  "fa": "فقط شاخص‌هایی نمایش داده می‌شوند که PEMS واقعاً ثبت می‌کند. اگر داده‌ی کافی نباشد، به‌جای صفر همین را اعلام می‌کند؛ دسته‌هایی که PEMS برایشان داده ندارد در پایین فهرست شده‌اند."
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "links",
+          "component": "content-blocks",
+          "options": {
+            "id": "links",
+            "blocks": [
+              {
+                "type": "link",
+                "href": "/p/kpi",
+                "text": {
+                  "en": "Maintenance & cost KPIs",
+                  "fa": "شاخص‌های نگهداری و هزینه"
+                }
+              }
+            ]
+          }
+        },
+        {
           "id": "filters",
           "component": "page-filters",
           "options": {
@@ -46,25 +88,17 @@
           }
         },
         {
-          "id": "links",
+          "id": "h-tiles",
           "component": "content-blocks",
           "options": {
-            "id": "links",
+            "id": "h-tiles",
             "blocks": [
               {
-                "type": "link",
-                "href": "/p/kpi",
+                "type": "heading",
+                "level": 6,
                 "text": {
-                  "en": "Classic KPI dashboard",
-                  "fa": "داشبورد کلاسیک KPI"
-                }
-              },
-              {
-                "type": "link",
-                "href": "/f/kpi-target",
-                "text": {
-                  "en": "Change a target",
-                  "fa": "تغییر هدف"
+                  "en": "Status against targets",
+                  "fa": "وضعیت نسبت به هدف"
                 }
               }
             ]
@@ -128,7 +162,98 @@
               }
             ],
             "pageSize": 50,
-            "height": 460
+            "height": 460,
+            "texts": {
+              "search": {
+                "en": "Search",
+                "fa": "جستجو"
+              },
+              "columns": {
+                "en": "Columns",
+                "fa": "ستون‌ها"
+              },
+              "density": {
+                "en": "Density",
+                "fa": "تراکم"
+              },
+              "compact": {
+                "en": "Compact",
+                "fa": "فشرده"
+              },
+              "comfortable": {
+                "en": "Comfortable",
+                "fa": "راحت"
+              },
+              "export": {
+                "en": "Export",
+                "fa": "خروجی"
+              },
+              "views": {
+                "en": "Views",
+                "fa": "نماها"
+              },
+              "saveView": {
+                "en": "Save view",
+                "fa": "ذخیره نما"
+              },
+              "viewName": {
+                "en": "View name",
+                "fa": "نام نما"
+              },
+              "loading": {
+                "en": "Loading",
+                "fa": "در حال بارگذاری"
+              },
+              "empty": {
+                "en": "Not enough data to calculate.",
+                "fa": "داده‌ی کافی برای محاسبه نیست."
+              },
+              "error": {
+                "en": "Could not load",
+                "fa": "بارگذاری نشد"
+              },
+              "rows": {
+                "en": "{0} rows",
+                "fa": "{0} ردیف"
+              },
+              "selected": {
+                "en": "{0} selected",
+                "fa": "{0} انتخاب شد"
+              },
+              "selectAllMatching": {
+                "en": "Select all {0}",
+                "fa": "انتخاب همه {0}"
+              },
+              "clearSelection": {
+                "en": "Clear",
+                "fa": "پاک کردن"
+              },
+              "filter": {
+                "en": "Filter",
+                "fa": "فیلتر"
+              },
+              "delete": {
+                "en": "Delete",
+                "fa": "حذف"
+              }
+            }
+          }
+        },
+        {
+          "id": "h-equipment-by-status",
+          "component": "content-blocks",
+          "options": {
+            "id": "h-equipment-by-status",
+            "blocks": [
+              {
+                "type": "heading",
+                "level": 6,
+                "text": {
+                  "en": "Equipment by status",
+                  "fa": "تجهیزات بر اساس وضعیت"
+                }
+              }
+            ]
           }
         },
         {
@@ -151,6 +276,23 @@
               "en": "Equipment by status",
               "fa": "تجهیزات بر اساس وضعیت"
             }
+          }
+        },
+        {
+          "id": "h-top-cost",
+          "component": "content-blocks",
+          "options": {
+            "id": "h-top-cost",
+            "blocks": [
+              {
+                "type": "heading",
+                "level": 6,
+                "text": {
+                  "en": "Top equipment by cost",
+                  "fa": "پرهزینه‌ترین تجهیزها"
+                }
+              }
+            ]
           }
         },
         {
@@ -213,6 +355,72 @@
           }
         },
         {
+          "id": "not-tracked",
+          "component": "content-blocks",
+          "options": {
+            "id": "not-tracked",
+            "blocks": [
+              {
+                "type": "heading",
+                "level": 6,
+                "text": {
+                  "en": "Not tracked in PEMS yet",
+                  "fa": "هنوز در PEMS ردیابی نمی‌شود"
+                }
+              },
+              {
+                "type": "text",
+                "css": "text-muted small",
+                "text": {
+                  "en": "The KPI framework lists these, but PEMS has no data source for them, so they are not shown with sample values.",
+                  "fa": "چارچوب KPI این موارد را فهرست کرده، اما PEMS منبع داده‌ای برایشان ندارد؛ پس با مقدار نمونه نمایش داده نمی‌شوند."
+                }
+              },
+              {
+                "type": "list",
+                "items": [
+                  {
+                    "en": "Budget, variance and forecast - needs an annual maintenance budget per cost center",
+                    "fa": "بودجه، انحراف و پیش‌بینی - به بودجه‌ی سالانه‌ی نگهداری به تفکیک مرکز هزینه نیاز دارد"
+                  },
+                  {
+                    "en": "Safety incidents and near misses - needs an incident / near-miss log (only the permit workflow exists)",
+                    "fa": "حوادث ایمنی و شبه‌حادثه - به ثبت حوادث و شبه‌حادثه نیاز دارد (فقط گردش‌کار مجوز کار وجود دارد)"
+                  },
+                  {
+                    "en": "Energy and environment - needs meter readings and waste records",
+                    "fa": "انرژی و محیط‌زیست - به قرائت کنتور و ثبت پسماند نیاز دارد"
+                  },
+                  {
+                    "en": "Workforce: attendance, turnover, training - needs attendance, training and performance records",
+                    "fa": "نیروی انسانی: حضور، جابه‌جایی، آموزش - به سوابق حضور، آموزش و ارزیابی عملکرد نیاز دارد"
+                  },
+                  {
+                    "en": "Customer satisfaction / NPS - needs survey results",
+                    "fa": "رضایت مشتری / NPS - به نتایج نظرسنجی نیاز دارد"
+                  },
+                  {
+                    "en": "Enterprise risk register - needs a risk register (only equipment criticality and RCM exist)",
+                    "fa": "ثبت ریسک سازمانی - به دفتر ثبت ریسک نیاز دارد (فقط بحرانیت تجهیز و RCM وجود دارد)"
+                  },
+                  {
+                    "en": "Project earned value (SPI / CPI) - needs project cost baselines and progress",
+                    "fa": "ارزش کسب‌شده‌ی پروژه (SPI / CPI) - به خط مبنای هزینه و پیشرفت پروژه نیاز دارد"
+                  },
+                  {
+                    "en": "OEE (availability x performance x quality) - needs ideal rates and good/total counts per machine",
+                    "fa": "OEE (دسترس‌پذیری × عملکرد × کیفیت) - به نرخ ایده‌آل و تعداد سالم/کل هر ماشین نیاز دارد"
+                  },
+                  {
+                    "en": "Preventive maintenance ROI - avoided failure cost cannot be measured from the recorded data",
+                    "fa": "بازگشت سرمایه‌ی نگهداری پیشگیرانه - هزینه‌ی خرابی‌های اجتناب‌شده از داده‌ی ثبت‌شده قابل اندازه‌گیری نیست"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
           "id": "targets-title",
           "component": "content-blocks",
           "options": {
@@ -222,8 +430,24 @@
                 "type": "heading",
                 "level": 6,
                 "text": {
-                  "en": "Targets",
-                  "fa": "اهداف"
+                  "en": "Edit targets",
+                  "fa": "ویرایش اهداف"
+                }
+              },
+              {
+                "type": "text",
+                "css": "text-muted small",
+                "text": {
+                  "en": "Clear the target to remove it. 'Near target' marks values that miss the target but pass this threshold.",
+                  "fa": "برای حذف هدف، آن را خالی بگذارید. «نزدیک به هدف» مقادیری است که هدف را برآورده نمی‌کنند اما از این آستانه عبور کرده‌اند."
+                }
+              },
+              {
+                "type": "link",
+                "href": "/f/kpi-target",
+                "text": {
+                  "en": "Change a target",
+                  "fa": "تغییر هدف"
                 }
               }
             ]
@@ -256,8 +480,8 @@
               {
                 "key": "direction",
                 "header": {
-                  "en": "Direction",
-                  "fa": "جهت"
+                  "en": "Better when",
+                  "fa": "بهتر وقتی"
                 },
                 "width": 140
               },
@@ -280,8 +504,8 @@
               {
                 "key": "warn",
                 "header": {
-                  "en": "Warn",
-                  "fa": "هشدار"
+                  "en": "Near target",
+                  "fa": "نزدیک به هدف"
                 },
                 "width": 100
               },

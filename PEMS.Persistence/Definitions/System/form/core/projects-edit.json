@@ -135,6 +135,45 @@
             "fa": "وضعیت الزامی است."
           }
         }
+      },
+      {
+        "name": "plantCode",
+        "label": {
+          "en": "Plant Code",
+          "fa": "کد پلنت"
+        },
+        "kind": "text",
+        "maxLength": 10,
+        "description": {
+          "en": "e.g. J - VDR document numbering",
+          "fa": "مثلاً J - شماره‌گذاری مدارک VDR"
+        }
+      },
+      {
+        "name": "unitCode",
+        "label": {
+          "en": "Unit Code",
+          "fa": "کد واحد"
+        },
+        "kind": "text",
+        "maxLength": 10,
+        "description": {
+          "en": "e.g. 85 - transmittal/VDR numbering",
+          "fa": "مثلاً 85 - شماره‌گذاری ترانسمیتال/VDR"
+        }
+      },
+      {
+        "name": "jobNumber",
+        "label": {
+          "en": "Job Number",
+          "fa": "شماره کار"
+        },
+        "kind": "text",
+        "maxLength": 20,
+        "description": {
+          "en": "e.g. 3863 - Vendor-format VDR numbering",
+          "fa": "مثلاً 3863 - شماره‌گذاری VDR با قالب فروشنده"
+        }
       }
     ]
   }

@@ -1,0 +1,29 @@
+{
+  "kind": "data-source",
+  "key": "kpi-work-mix",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Work mix: planned, unplanned and emergency",
+    "fa": "ترکیب کار: برنامه‌ریزی‌شده، اصلاحی و اضطراری"
+  },
+  "description": {
+    "en": "Work mix: planned, unplanned and emergency",
+    "fa": "ترکیب کار: برنامه‌ریزی‌شده، اصلاحی و اضطراری"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "operation",
+    "parameters": {
+      "model": "Kpi",
+      "action": "Dashboard",
+      "args": {
+        "fromDate": "param:fromDate",
+        "toDate": "param:toDate"
+      },
+      "where": {
+        "key": "WorkMix"
+      }
+    }
+  }
+}

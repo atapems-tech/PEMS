@@ -8,7 +8,7 @@ using PEMS.Web.Resources;
 namespace PEMS.Web.Services;
 
 /// <summary>SCRUM-730: the My Work approvals as rows: the same service, the same order (overdue first, then personal), the same record links as the former page, labels in the language of the user.</summary>
-public sealed class MyWorkOperations(IMyWorkService myWork, IStringLocalizer<SharedResource> localizer) : IMyWorkOperations
+public sealed class MyWorkOperations(IMyWorkService myWork, INotificationService notifications, ITaskService tasks, IStringLocalizer<SharedResource> localizer) : IMyWorkOperations
 {
     public const int PageSize = 100;
     public const int MaxPages = 50;
@@ -26,6 +26,15 @@ public sealed class MyWorkOperations(IMyWorkService myWork, IStringLocalizer<Sha
             if (result.Page.Items.Count == 0 || rows.Count >= result.Page.TotalCount) break;
         }
         return rows;
+    }
+
+    /// <summary>SCRUM-944: the counters of the former page (MyWorkController.Index): the approval summary of the service, the unread notifications and the open action items of the user.</summary>
+    public async Task<MyWorkSummaryRow> SummaryAsync(int? employeeId = null, int? userId = null, IReadOnlyList<string>? roles = null)
+    {
+        var summary = await myWork.GetSummaryAsync(employeeId ?? 0, roles ?? []);
+        var unread = userId is { } u ? await notifications.GetUnreadCountAsync(u) : 0;
+        var open = userId is { } a ? await tasks.GetOpenActionItemCountAsync(a) : 0;
+        return new MyWorkSummaryRow(1, summary.Total, summary.Personal, summary.Overdue, summary.WithSla, unread, open);
     }
 
     private string Stage(MyApprovalItemDto t, bool fa, string? culture)
