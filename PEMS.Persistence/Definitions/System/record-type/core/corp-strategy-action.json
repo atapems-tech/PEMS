@@ -139,13 +139,49 @@
         "name": "progress",
         "type": "decimal",
         "title": {
-          "fa": "پیشرفت (درصد)",
-          "en": "Progress (%)"
+          "fa": "پیشرفت ثبت‌شده (درصد، برای اقدام بی‌گام)",
+          "en": "Entered progress (%, for an action without steps)"
         },
         "precision": 5,
         "scale": 2,
         "min": 0,
         "max": 100
+      },
+      {
+        "name": "stepWeight",
+        "type": "number",
+        "title": {
+          "fa": "جمع وزن گام‌ها",
+          "en": "Sum of step weights"
+        },
+        "rollup": {
+          "recordType": "corp-strategy-action-step",
+          "parent": "actionId",
+          "measure": "sum",
+          "field": "weight",
+          "where": {
+            "isActive": true
+          }
+        }
+      },
+      {
+        "name": "costTotal",
+        "type": "decimal",
+        "title": {
+          "fa": "جمع هزینه‌ها (ریال)",
+          "en": "Total cost (rial)"
+        },
+        "precision": 18,
+        "scale": 2,
+        "rollup": {
+          "recordType": "corp-strategy-action-cost",
+          "parent": "actionId",
+          "measure": "sum",
+          "field": "amount",
+          "where": {
+            "isActive": true
+          }
+        }
       }
     ],
     "permissions": {

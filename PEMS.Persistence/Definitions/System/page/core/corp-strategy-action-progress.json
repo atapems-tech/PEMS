@@ -1,0 +1,63 @@
+{
+  "kind": "page",
+  "key": "corp-strategy-action-progress",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "پیشرفت وزنی اقدامات",
+    "en": "Weighted progress of actions"
+  },
+  "description": {
+    "fa": "پیشرفت هر اقدام از پیشرفت وزنی گام‌هایش",
+    "en": "Each action's progress from the weighted progress of its steps"
+  },
+  "payload": {
+    "layout": "dashboard-page",
+    "route": "corp-strategy-action-progress",
+    "regions": {
+      "main": [
+        {
+          "id": "action-progress",
+          "component": "def:related-table",
+          "options": {
+            "id": "corp-strategy-action-progress",
+            "title": {
+              "fa": "پیشرفت اقدامات",
+              "en": "Action progress"
+            },
+            "url": "/d/corp-strategy-action-progress",
+            "idField": "actionId",
+            "columns": [
+              {
+                "key": "actionCode",
+                "header": {
+                  "fa": "اقدام",
+                  "en": "Action"
+                },
+                "width": 140
+              },
+              {
+                "key": "weight",
+                "header": {
+                  "fa": "جمع وزن گام‌ها",
+                  "en": "Sum of step weights"
+                },
+                "width": 130,
+                "type": "number"
+              },
+              {
+                "key": "progress",
+                "header": {
+                  "fa": "پیشرفت وزنی (درصد)",
+                  "en": "Weighted progress (%)"
+                },
+                "width": 130,
+                "type": "number"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

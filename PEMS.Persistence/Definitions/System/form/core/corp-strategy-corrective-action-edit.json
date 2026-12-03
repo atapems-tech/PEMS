@@ -64,6 +64,15 @@
         "optionsFrom": "corp-strategy-micro-objective-options"
       },
       {
+        "name": "measurementId",
+        "label": {
+          "fa": "مقدار شاخص (انحراف)",
+          "en": "Indicator value (deviation)"
+        },
+        "kind": "select",
+        "optionsFrom": "corp-strategy-measurement-options"
+      },
+      {
         "name": "unitCode",
         "label": {
           "fa": "کد واحد",

@@ -1,0 +1,22 @@
+{
+  "kind": "data-source",
+  "key": "corp-strategy-action-cost-options",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "گزینه‌های هزینه‌ی اقدام",
+    "en": "Action cost line options"
+  },
+  "description": {
+    "fa": "گزینه‌های انتخاب هزینه‌ی اقدام",
+    "en": "Choices of action cost line"
+  },
+  "payload": {
+    "kind": "provider",
+    "provider": "record-options",
+    "parameters": {
+      "recordType": "corp-strategy-action-cost",
+      "label": "actionId"
+    }
+  }
+}

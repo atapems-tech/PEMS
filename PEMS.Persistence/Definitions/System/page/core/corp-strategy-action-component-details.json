@@ -1,0 +1,117 @@
+{
+  "kind": "page",
+  "key": "corp-strategy-action-component-details",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "جزئیات جزء اقدام",
+    "en": "Action component: details"
+  },
+  "description": {
+    "fa": "رکورد با جدول‌های زیرمجموعه.",
+    "en": "Record with its child tables."
+  },
+  "payload": {
+    "layout": "detail-page",
+    "route": "corp-strategy-action-component-details",
+    "regions": {
+      "content": [
+        {
+          "id": "record",
+          "component": "record-view",
+          "options": {
+            "id": "corp-strategy-action-component-record",
+            "fields": [
+              {
+                "key": "actionName",
+                "label": {
+                  "fa": "اقدام",
+                  "en": "Action"
+                }
+              },
+              {
+                "key": "componentTypeName",
+                "label": {
+                  "fa": "نوع جزء",
+                  "en": "Component type"
+                }
+              },
+              {
+                "key": "description",
+                "label": {
+                  "fa": "شرح (نام و نقش، عنوان آموزش یا ریسک اجرا) (انگلیسی)",
+                  "en": "Description (name and role, training or execution risk) (English)"
+                },
+                "wide": true
+              },
+              {
+                "key": "descriptionFa",
+                "label": {
+                  "fa": "شرح (نام و نقش، عنوان آموزش یا ریسک اجرا) (فارسی)",
+                  "en": "Description (name and role, training or execution risk) (Persian)"
+                },
+                "wide": true
+              },
+              {
+                "key": "detail",
+                "label": {
+                  "fa": "توضیح (ساعت آموزش یا اقدام جبرانی) (انگلیسی)",
+                  "en": "Detail (training hours or mitigation) (English)"
+                },
+                "wide": true
+              },
+              {
+                "key": "detailFa",
+                "label": {
+                  "fa": "توضیح (ساعت آموزش یا اقدام جبرانی) (فارسی)",
+                  "en": "Detail (training hours or mitigation) (Persian)"
+                },
+                "wide": true
+              },
+              {
+                "key": "isActive",
+                "label": {
+                  "fa": "فعال",
+                  "en": "Active"
+                },
+                "type": "bool"
+              }
+            ]
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/corp-strategy-action-component-grid",
+              "idField": "id",
+              "id": "{{params.id}}"
+            }
+          }
+        },
+        {
+          "id": "actions",
+          "component": "content-blocks",
+          "options": {
+            "id": "actions",
+            "blocks": [
+              {
+                "type": "link",
+                "href": "/f/corp-strategy-action-component-edit/{{params.id}}",
+                "text": {
+                  "fa": "ویرایش",
+                  "en": "Edit"
+                }
+              },
+              {
+                "type": "link",
+                "href": "/p/corp-strategy-action-component",
+                "text": {
+                  "fa": "بازگشت به فهرست",
+                  "en": "Back to the list"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

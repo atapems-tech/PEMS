@@ -1,0 +1,81 @@
+{
+  "kind": "form",
+  "key": "corp-strategy-action-cost-edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ویرایش: هزینه‌ی اقدام",
+    "en": "Edit: Action cost line"
+  },
+  "description": {
+    "fa": "فرم ویرایش هزینه‌ی اقدام",
+    "en": "Form to edit a action cost line"
+  },
+  "payload": {
+    "id": "corp-strategy-action-cost-edit",
+    "openIn": "dialog",
+    "title": {
+      "fa": "ویرایش: هزینه‌ی اقدام",
+      "en": "Edit: Action cost line"
+    },
+    "submitLabel": {
+      "fa": "ذخیره",
+      "en": "Save"
+    },
+    "actionKey": "corp-strategy-action-cost-update",
+    "columns": 2,
+    "warnOnLeave": true,
+    "fields": [
+      {
+        "name": "actionId",
+        "label": {
+          "fa": "اقدام",
+          "en": "Action"
+        },
+        "kind": "select",
+        "optionsFrom": "corp-strategy-action-options",
+        "required": true
+      },
+      {
+        "name": "costType",
+        "label": {
+          "fa": "نوع هزینه",
+          "en": "Cost type"
+        },
+        "kind": "select",
+        "optionsFrom": "corp-strategy-cost-type-options",
+        "required": true
+      },
+      {
+        "name": "amount",
+        "label": {
+          "fa": "مبلغ (ریال)",
+          "en": "Amount (rial)"
+        },
+        "kind": "number",
+        "required": true,
+        "min": 0
+      },
+      {
+        "name": "note",
+        "label": {
+          "fa": "توضیح (انگلیسی)",
+          "en": "Note (English)"
+        },
+        "kind": "textarea",
+        "span": 2,
+        "maxLength": 2000
+      },
+      {
+        "name": "noteFa",
+        "label": {
+          "fa": "توضیح (فارسی)",
+          "en": "Note (Persian)"
+        },
+        "kind": "textarea",
+        "span": 2,
+        "maxLength": 2000
+      }
+    ]
+  }
+}

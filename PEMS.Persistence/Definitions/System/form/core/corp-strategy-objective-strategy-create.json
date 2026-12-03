@@ -1,0 +1,50 @@
+{
+  "kind": "form",
+  "key": "corp-strategy-objective-strategy-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "پیوند هدف راهبردی و استراتژی کلان جدید",
+    "en": "New objective and macro strategy link"
+  },
+  "description": {
+    "fa": "فرم ثبت پیوند هدف راهبردی و استراتژی کلان",
+    "en": "Form to add a objective and macro strategy link"
+  },
+  "payload": {
+    "id": "corp-strategy-objective-strategy-create",
+    "openIn": "dialog",
+    "title": {
+      "fa": "پیوند هدف راهبردی و استراتژی کلان جدید",
+      "en": "New objective and macro strategy link"
+    },
+    "submitLabel": {
+      "fa": "ثبت",
+      "en": "Save"
+    },
+    "actionKey": "corp-strategy-objective-strategy-create",
+    "columns": 2,
+    "fields": [
+      {
+        "name": "objectiveId",
+        "label": {
+          "fa": "هدف راهبردی",
+          "en": "Strategic objective"
+        },
+        "kind": "select",
+        "optionsFrom": "corp-strategy-objective-options",
+        "required": true
+      },
+      {
+        "name": "macroStrategyId",
+        "label": {
+          "fa": "استراتژی کلان",
+          "en": "Macro strategy"
+        },
+        "kind": "select",
+        "optionsFrom": "corp-strategy-macro-strategy-options",
+        "required": true
+      }
+    ]
+  }
+}

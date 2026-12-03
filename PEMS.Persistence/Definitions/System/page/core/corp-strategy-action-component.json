@@ -1,0 +1,101 @@
+{
+  "kind": "page",
+  "key": "corp-strategy-action-component",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "جزء اقدام",
+    "en": "Action component"
+  },
+  "description": {
+    "fa": "فهرست جزء اقدام (تعریف صفحه)",
+    "en": "Action component list (page definition)"
+  },
+  "payload": {
+    "layout": "list-page",
+    "route": "corp-strategy-action-component",
+    "template": "entity-list",
+    "args": {
+      "id": "corp-strategy-action-component",
+      "url": "/d/corp-strategy-action-component-grid",
+      "idField": "id",
+      "viewsKey": "corp-strategy-action-component",
+      "columns": [
+        {
+          "key": "actionName",
+          "header": {
+            "fa": "اقدام",
+            "en": "Action"
+          },
+          "width": 160
+        },
+        {
+          "key": "componentTypeName",
+          "header": {
+            "fa": "نوع جزء",
+            "en": "Component type"
+          },
+          "width": 160
+        },
+        {
+          "key": "isActive",
+          "header": {
+            "fa": "فعال",
+            "en": "Active"
+          },
+          "width": 90,
+          "type": "bool"
+        },
+        {
+          "key": "_actions",
+          "header": {
+            "fa": "عملیات",
+            "en": "Actions"
+          },
+          "type": "actions",
+          "width": 260,
+          "sortable": false,
+          "filterable": false,
+          "actions": [
+            {
+              "key": "open",
+              "label": {
+                "fa": "باز کردن",
+                "en": "Open"
+              },
+              "url": "/p/corp-strategy-action-component-details?id={id}",
+              "method": "get"
+            },
+            {
+              "key": "edit",
+              "label": {
+                "fa": "ویرایش",
+                "en": "Edit"
+              },
+              "url": "/f/corp-strategy-action-component-edit/{id}",
+              "method": "get"
+            },
+            {
+              "key": "toggle",
+              "label": {
+                "fa": "فعال / غیرفعال",
+                "en": "Activate / deactivate"
+              },
+              "url": "/a/corp-strategy-action-component-toggle",
+              "method": "post",
+              "confirm": {
+                "fa": "وضعیت تغییر کند؟",
+                "en": "Change the status?"
+              }
+            }
+          ]
+        }
+      ],
+      "newUrl": "/f/corp-strategy-action-component-create",
+      "newLabel": {
+        "fa": "جزء اقدام جدید",
+        "en": "New action component"
+      }
+    }
+  }
+}

@@ -107,6 +107,25 @@
         "kind": "checkbox"
       },
       {
+        "name": "unitId",
+        "label": {
+          "fa": "واحد سازمانی",
+          "en": "Organisation unit"
+        },
+        "kind": "select",
+        "optionsFrom": "corp-strategy-department-options"
+      },
+      {
+        "name": "weight",
+        "label": {
+          "fa": "وزن مصوب هدف",
+          "en": "Approved weight of the objective"
+        },
+        "kind": "number",
+        "min": 0,
+        "max": 100
+      },
+      {
         "name": "recordedBy",
         "label": {
           "fa": "ثبت‌کننده",

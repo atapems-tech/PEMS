@@ -106,6 +106,17 @@
         "scale": 2,
         "min": 0,
         "max": 100
+      },
+      {
+        "name": "weightedProgress",
+        "type": "decimal",
+        "title": {
+          "fa": "وزن × پیشرفت",
+          "en": "Weight × progress"
+        },
+        "precision": 18,
+        "scale": 4,
+        "compute": "coalesce(values.weight, 0) * coalesce(values.progress, 0)"
       }
     ],
     "permissions": {

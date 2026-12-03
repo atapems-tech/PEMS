@@ -31,6 +31,8 @@
               "actual": "actual",
               "target": "target",
               "decreasing": "decreasing",
+              "unitId": "unitId",
+              "weight": "weight",
               "recordedBy": "recordedBy"
             },
             "required": [

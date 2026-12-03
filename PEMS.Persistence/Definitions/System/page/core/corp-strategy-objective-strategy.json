@@ -1,0 +1,101 @@
+{
+  "kind": "page",
+  "key": "corp-strategy-objective-strategy",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "پیوند هدف راهبردی و استراتژی کلان",
+    "en": "Objective and macro strategy link"
+  },
+  "description": {
+    "fa": "فهرست پیوند هدف راهبردی و استراتژی کلان (تعریف صفحه)",
+    "en": "Objective and macro strategy link list (page definition)"
+  },
+  "payload": {
+    "layout": "list-page",
+    "route": "corp-strategy-objective-strategy",
+    "template": "entity-list",
+    "args": {
+      "id": "corp-strategy-objective-strategy",
+      "url": "/d/corp-strategy-objective-strategy-grid",
+      "idField": "id",
+      "viewsKey": "corp-strategy-objective-strategy",
+      "columns": [
+        {
+          "key": "objectiveName",
+          "header": {
+            "fa": "هدف راهبردی",
+            "en": "Strategic objective"
+          },
+          "width": 160
+        },
+        {
+          "key": "macroStrategyName",
+          "header": {
+            "fa": "استراتژی کلان",
+            "en": "Macro strategy"
+          },
+          "width": 160
+        },
+        {
+          "key": "isActive",
+          "header": {
+            "fa": "فعال",
+            "en": "Active"
+          },
+          "width": 90,
+          "type": "bool"
+        },
+        {
+          "key": "_actions",
+          "header": {
+            "fa": "عملیات",
+            "en": "Actions"
+          },
+          "type": "actions",
+          "width": 260,
+          "sortable": false,
+          "filterable": false,
+          "actions": [
+            {
+              "key": "open",
+              "label": {
+                "fa": "باز کردن",
+                "en": "Open"
+              },
+              "url": "/p/corp-strategy-objective-strategy-details?id={id}",
+              "method": "get"
+            },
+            {
+              "key": "edit",
+              "label": {
+                "fa": "ویرایش",
+                "en": "Edit"
+              },
+              "url": "/f/corp-strategy-objective-strategy-edit/{id}",
+              "method": "get"
+            },
+            {
+              "key": "toggle",
+              "label": {
+                "fa": "فعال / غیرفعال",
+                "en": "Activate / deactivate"
+              },
+              "url": "/a/corp-strategy-objective-strategy-toggle",
+              "method": "post",
+              "confirm": {
+                "fa": "وضعیت تغییر کند؟",
+                "en": "Change the status?"
+              }
+            }
+          ]
+        }
+      ],
+      "newUrl": "/f/corp-strategy-objective-strategy-create",
+      "newLabel": {
+        "fa": "پیوند هدف راهبردی و استراتژی کلان جدید",
+        "en": "New objective and macro strategy link"
+      }
+    }
+  }
+}

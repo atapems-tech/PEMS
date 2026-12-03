@@ -1,0 +1,40 @@
+{
+  "kind": "action",
+  "key": "corp-strategy-action-component-update",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ویرایش: جزء اقدام",
+    "en": "Edit: Action component"
+  },
+  "description": {
+    "fa": "یک ردیف را ویرایش می‌کند (شناسه‌ی ارسالی آن را مشخص می‌کند).",
+    "en": "Updates a row (the posted id names it)."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.update",
+    "parameters": {
+      "recordType": "corp-strategy-action-component",
+      "map": {
+        "actionId": "actionId",
+        "componentType": "componentType",
+        "description": "description",
+        "descriptionFa": "descriptionFa",
+        "detail": "detail",
+        "detailFa": "detailFa"
+      },
+      "required": [
+        "actionId",
+        "componentType",
+        "description",
+        "descriptionFa"
+      ]
+    },
+    "success": {
+      "fa": "ذخیره شد.",
+      "en": "Saved."
+    },
+    "redirect": "/p/corp-strategy-action-component"
+  }
+}

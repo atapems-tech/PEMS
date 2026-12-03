@@ -1,0 +1,42 @@
+{
+  "kind": "action",
+  "key": "corp-strategy-objective-strategy-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ثبت پیوند هدف راهبردی و استراتژی کلان",
+    "en": "Add objective and macro strategy link"
+  },
+  "description": {
+    "fa": "ذخیره‌ی پیوند هدف راهبردی و استراتژی کلان جدید",
+    "en": "Saves a new objective and macro strategy link"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "action.steps",
+    "parameters": {
+      "steps": [
+        {
+          "handler": "record.create",
+          "as": "rec",
+          "parameters": {
+            "recordType": "corp-strategy-objective-strategy",
+            "map": {
+              "objectiveId": "objectiveId",
+              "macroStrategyId": "macroStrategyId"
+            },
+            "required": [
+              "objectiveId",
+              "macroStrategyId"
+            ]
+          }
+        }
+      ]
+    },
+    "success": {
+      "fa": "پیوند هدف راهبردی و استراتژی کلان ثبت شد.",
+      "en": "Objective and macro strategy link saved."
+    },
+    "redirect": "/p/corp-strategy-objective-strategy"
+  }
+}

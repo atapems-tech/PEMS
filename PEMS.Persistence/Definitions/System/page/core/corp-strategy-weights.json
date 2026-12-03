@@ -1,0 +1,90 @@
+{
+  "kind": "page",
+  "key": "corp-strategy-weights",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "وزن اهداف راهبردی",
+    "en": "Strategic objective weights"
+  },
+  "description": {
+    "fa": "سهم اهمیت SWOT و اهمیت واحدها در کنار وزن مصوب هر هدف",
+    "en": "Share of SWOT importance and of unit importance beside the approved weight of each objective"
+  },
+  "payload": {
+    "layout": "dashboard-page",
+    "route": "corp-strategy-weights",
+    "regions": {
+      "main": [
+        {
+          "id": "objective-weights",
+          "component": "def:related-table",
+          "options": {
+            "id": "corp-strategy-objective-weights",
+            "title": {
+              "fa": "وزن هر هدف",
+              "en": "Weight of each objective"
+            },
+            "url": "/d/corp-strategy-objective-weights",
+            "idField": "code",
+            "columns": [
+              {
+                "key": "code",
+                "header": {
+                  "fa": "کد",
+                  "en": "Code"
+                },
+                "width": 100
+              },
+              {
+                "key": "swotShare",
+                "header": {
+                  "fa": "سهم اهمیت SWOT (درصد)",
+                  "en": "SWOT importance share (%)"
+                },
+                "width": 130,
+                "type": "number"
+              },
+              {
+                "key": "unitShare",
+                "header": {
+                  "fa": "سهم اهمیت واحدها (درصد)",
+                  "en": "Unit importance share (%)"
+                },
+                "width": 130,
+                "type": "number"
+              },
+              {
+                "key": "approved",
+                "header": {
+                  "fa": "وزن مصوب",
+                  "en": "Approved weight"
+                },
+                "width": 130,
+                "type": "number"
+              }
+            ]
+          }
+        }
+      ],
+      "side": [
+        {
+          "id": "weights-guide",
+          "component": "content-blocks",
+          "options": {
+            "id": "weights-guide",
+            "blocks": [
+              {
+                "type": "paragraph",
+                "text": {
+                  "fa": "وزن محاسبه‌شده = α × سهم اهمیت SWOT + (۱ − α) × سهم اهمیت واحدها؛ α در دوره‌ی برنامه‌ریزی ثبت می‌شود (پیش‌فرض ۵۰٪). وزن‌های مصوب عدد صحیح با جمع ۱۰۰ هستند.",
+                  "en": "Computed weight = α × SWOT importance share + (1 − α) × unit importance share; α is kept on the planning cycle (default 50%). Approved weights are whole numbers summing to 100."
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

@@ -23,7 +23,9 @@
           "titleFa": "تنظیمات پیش‌فرض",
           "mandatoryTotal": 15,
           "mandatoryShare": 15,
-          "watchTotal": 13
+          "watchTotal": 13,
+          "achievedThreshold": 100,
+          "nearThreshold": 90
         }
       }
     ]

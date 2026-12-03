@@ -102,6 +102,22 @@
                 "type": "number"
               },
               {
+                "key": "swotImportance",
+                "label": {
+                  "fa": "اهمیت SWOT (جمع وزن عوامل پوشش‌داده‌شده)",
+                  "en": "SWOT importance (sum of the weights of the factors addressed)"
+                },
+                "type": "number"
+              },
+              {
+                "key": "unitImportance",
+                "label": {
+                  "fa": "میانگین اهمیت از دید واحدها",
+                  "en": "Mean importance by the units"
+                },
+                "type": "number"
+              },
+              {
                 "key": "status",
                 "label": {
                   "fa": "وضعیت تصویب",
@@ -157,6 +173,86 @@
                 "text": {
                   "fa": "بازگشت به فهرست",
                   "en": "Back to the list"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "objective-goal",
+          "component": "def:related-table",
+          "options": {
+            "id": "corp-strategy-objective-objective-goal",
+            "title": {
+              "fa": "پیوند هدف راهبردی و هدف کلان",
+              "en": "Objective and macro goal link"
+            },
+            "url": "/d/corp-strategy-objective-goal-grid?f.objectiveId={{params.id|url}}",
+            "idField": "id",
+            "columns": [
+              {
+                "key": "macroGoalName",
+                "header": {
+                  "fa": "هدف کلان",
+                  "en": "Macro goal"
+                },
+                "width": 160
+              }
+            ]
+          }
+        },
+        {
+          "id": "objective-goal-new",
+          "component": "content-blocks",
+          "options": {
+            "id": "objective-goal-new",
+            "blocks": [
+              {
+                "type": "link",
+                "href": "/f/corp-strategy-objective-goal-create?objectiveId={{params.id|url}}",
+                "text": {
+                  "fa": "جدید: پیوند هدف راهبردی و هدف کلان",
+                  "en": "New: Objective and macro goal link"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "objective-strategy",
+          "component": "def:related-table",
+          "options": {
+            "id": "corp-strategy-objective-objective-strategy",
+            "title": {
+              "fa": "پیوند هدف راهبردی و استراتژی کلان",
+              "en": "Objective and macro strategy link"
+            },
+            "url": "/d/corp-strategy-objective-strategy-grid?f.objectiveId={{params.id|url}}",
+            "idField": "id",
+            "columns": [
+              {
+                "key": "macroStrategyName",
+                "header": {
+                  "fa": "استراتژی کلان",
+                  "en": "Macro strategy"
+                },
+                "width": 160
+              }
+            ]
+          }
+        },
+        {
+          "id": "objective-strategy-new",
+          "component": "content-blocks",
+          "options": {
+            "id": "objective-strategy-new",
+            "blocks": [
+              {
+                "type": "link",
+                "href": "/f/corp-strategy-objective-strategy-create?objectiveId={{params.id|url}}",
+                "text": {
+                  "fa": "جدید: پیوند هدف راهبردی و استراتژی کلان",
+                  "en": "New: Objective and macro strategy link"
                 }
               }
             ]
@@ -388,24 +484,6 @@
                 "type": "number"
               },
               {
-                "key": "actual",
-                "header": {
-                  "fa": "مقدار واقعی",
-                  "en": "Actual"
-                },
-                "width": 160,
-                "type": "number"
-              },
-              {
-                "key": "target",
-                "header": {
-                  "fa": "هدف دوره",
-                  "en": "Target of the period"
-                },
-                "width": 160,
-                "type": "number"
-              },
-              {
                 "key": "achievement",
                 "header": {
                   "fa": "درصد تحقق",
@@ -413,6 +491,23 @@
                 },
                 "width": 160,
                 "type": "number"
+              },
+              {
+                "key": "weightedScore",
+                "header": {
+                  "fa": "امتیاز وزنی (تحقق × وزن)",
+                  "en": "Weighted score (achievement × weight)"
+                },
+                "width": 160,
+                "type": "number"
+              },
+              {
+                "key": "result",
+                "header": {
+                  "fa": "نتیجه (انگلیسی)",
+                  "en": "Result (English)"
+                },
+                "width": 160
               }
             ]
           }

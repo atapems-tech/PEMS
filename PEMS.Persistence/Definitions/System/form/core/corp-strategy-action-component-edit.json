@@ -1,0 +1,93 @@
+{
+  "kind": "form",
+  "key": "corp-strategy-action-component-edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ویرایش: جزء اقدام",
+    "en": "Edit: Action component"
+  },
+  "description": {
+    "fa": "فرم ویرایش جزء اقدام",
+    "en": "Form to edit a action component"
+  },
+  "payload": {
+    "id": "corp-strategy-action-component-edit",
+    "openIn": "dialog",
+    "title": {
+      "fa": "ویرایش: جزء اقدام",
+      "en": "Edit: Action component"
+    },
+    "submitLabel": {
+      "fa": "ذخیره",
+      "en": "Save"
+    },
+    "actionKey": "corp-strategy-action-component-update",
+    "columns": 2,
+    "warnOnLeave": true,
+    "fields": [
+      {
+        "name": "actionId",
+        "label": {
+          "fa": "اقدام",
+          "en": "Action"
+        },
+        "kind": "select",
+        "optionsFrom": "corp-strategy-action-options",
+        "required": true
+      },
+      {
+        "name": "componentType",
+        "label": {
+          "fa": "نوع جزء",
+          "en": "Component type"
+        },
+        "kind": "select",
+        "optionsFrom": "corp-strategy-component-type-options",
+        "required": true
+      },
+      {
+        "name": "description",
+        "label": {
+          "fa": "شرح (نام و نقش، عنوان آموزش یا ریسک اجرا) (انگلیسی)",
+          "en": "Description (name and role, training or execution risk) (English)"
+        },
+        "kind": "textarea",
+        "span": 2,
+        "required": true,
+        "maxLength": 2000
+      },
+      {
+        "name": "descriptionFa",
+        "label": {
+          "fa": "شرح (نام و نقش، عنوان آموزش یا ریسک اجرا) (فارسی)",
+          "en": "Description (name and role, training or execution risk) (Persian)"
+        },
+        "kind": "textarea",
+        "span": 2,
+        "required": true,
+        "maxLength": 2000
+      },
+      {
+        "name": "detail",
+        "label": {
+          "fa": "توضیح (ساعت آموزش یا اقدام جبرانی) (انگلیسی)",
+          "en": "Detail (training hours or mitigation) (English)"
+        },
+        "kind": "textarea",
+        "span": 2,
+        "maxLength": 2000
+      },
+      {
+        "name": "detailFa",
+        "label": {
+          "fa": "توضیح (ساعت آموزش یا اقدام جبرانی) (فارسی)",
+          "en": "Detail (training hours or mitigation) (Persian)"
+        },
+        "kind": "textarea",
+        "span": 2,
+        "maxLength": 2000
+      }
+    ]
+  }
+}

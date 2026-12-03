@@ -71,6 +71,15 @@
           "type": "number"
         },
         {
+          "key": "unitImportance",
+          "header": {
+            "fa": "میانگین اهمیت از دید واحدها",
+            "en": "Mean importance by the units"
+          },
+          "width": 160,
+          "type": "number"
+        },
+        {
           "key": "status",
           "header": {
             "fa": "وضعیت تصویب",

@@ -1,0 +1,48 @@
+{
+  "kind": "action",
+  "key": "corp-strategy-action-component-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ثبت جزء اقدام",
+    "en": "Add action component"
+  },
+  "description": {
+    "fa": "ذخیره‌ی جزء اقدام جدید",
+    "en": "Saves a new action component"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "action.steps",
+    "parameters": {
+      "steps": [
+        {
+          "handler": "record.create",
+          "as": "rec",
+          "parameters": {
+            "recordType": "corp-strategy-action-component",
+            "map": {
+              "actionId": "actionId",
+              "componentType": "componentType",
+              "description": "description",
+              "descriptionFa": "descriptionFa",
+              "detail": "detail",
+              "detailFa": "detailFa"
+            },
+            "required": [
+              "actionId",
+              "componentType",
+              "description",
+              "descriptionFa"
+            ]
+          }
+        }
+      ]
+    },
+    "success": {
+      "fa": "جزء اقدام ثبت شد.",
+      "en": "Action component saved."
+    },
+    "redirect": "/p/corp-strategy-action-component"
+  }
+}

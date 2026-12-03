@@ -27,6 +27,7 @@
         "doer",
         "reportTo",
         "progress",
+        "weightedProgress",
         "isActive"
       ],
       "search": [

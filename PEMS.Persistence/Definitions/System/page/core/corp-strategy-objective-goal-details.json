@@ -1,0 +1,85 @@
+{
+  "kind": "page",
+  "key": "corp-strategy-objective-goal-details",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "جزئیات پیوند هدف راهبردی و هدف کلان",
+    "en": "Objective and macro goal link: details"
+  },
+  "description": {
+    "fa": "رکورد با جدول‌های زیرمجموعه.",
+    "en": "Record with its child tables."
+  },
+  "payload": {
+    "layout": "detail-page",
+    "route": "corp-strategy-objective-goal-details",
+    "regions": {
+      "content": [
+        {
+          "id": "record",
+          "component": "record-view",
+          "options": {
+            "id": "corp-strategy-objective-goal-record",
+            "fields": [
+              {
+                "key": "objectiveName",
+                "label": {
+                  "fa": "هدف راهبردی",
+                  "en": "Strategic objective"
+                }
+              },
+              {
+                "key": "macroGoalName",
+                "label": {
+                  "fa": "هدف کلان",
+                  "en": "Macro goal"
+                }
+              },
+              {
+                "key": "isActive",
+                "label": {
+                  "fa": "فعال",
+                  "en": "Active"
+                },
+                "type": "bool"
+              }
+            ]
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/corp-strategy-objective-goal-grid",
+              "idField": "id",
+              "id": "{{params.id}}"
+            }
+          }
+        },
+        {
+          "id": "actions",
+          "component": "content-blocks",
+          "options": {
+            "id": "actions",
+            "blocks": [
+              {
+                "type": "link",
+                "href": "/f/corp-strategy-objective-goal-edit/{{params.id}}",
+                "text": {
+                  "fa": "ویرایش",
+                  "en": "Edit"
+                }
+              },
+              {
+                "type": "link",
+                "href": "/p/corp-strategy-objective-goal",
+                "text": {
+                  "fa": "بازگشت به فهرست",
+                  "en": "Back to the list"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

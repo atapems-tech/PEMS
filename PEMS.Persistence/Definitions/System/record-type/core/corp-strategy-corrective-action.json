@@ -54,6 +54,15 @@
         "target": "corp-strategy-micro-objective"
       },
       {
+        "name": "measurementId",
+        "type": "lookup",
+        "title": {
+          "fa": "مقدار شاخص (انحراف)",
+          "en": "Indicator value (deviation)"
+        },
+        "target": "corp-strategy-measurement"
+      },
+      {
         "name": "unitCode",
         "type": "text",
         "title": {

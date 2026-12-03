@@ -1,0 +1,23 @@
+{
+  "kind": "data-source",
+  "key": "corp-strategy-component-type-options",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "گزینه‌های نوع جزء اقدام",
+    "en": "Action component type options"
+  },
+  "description": {
+    "fa": "گزینه‌های فهرست مقادیر",
+    "en": "Choices of a value list"
+  },
+  "payload": {
+    "kind": "provider",
+    "provider": "record-options",
+    "parameters": {
+      "recordType": "corp-strategy-component-type",
+      "label": "title",
+      "order": "displayOrder"
+    }
+  }
+}

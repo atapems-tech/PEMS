@@ -129,6 +129,15 @@
         "kind": "number",
         "min": 0,
         "max": 100
+      },
+      {
+        "name": "swotImportance",
+        "label": {
+          "fa": "اهمیت SWOT (جمع وزن عوامل پوشش‌داده‌شده)",
+          "en": "SWOT importance (sum of the weights of the factors addressed)"
+        },
+        "kind": "number",
+        "min": 0
       }
     ]
   }

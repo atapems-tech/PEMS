@@ -99,6 +99,51 @@
                 "type": "number"
               },
               {
+                "key": "unitName",
+                "label": {
+                  "fa": "واحد سازمانی",
+                  "en": "Organisation unit"
+                }
+              },
+              {
+                "key": "weight",
+                "label": {
+                  "fa": "وزن مصوب هدف",
+                  "en": "Approved weight of the objective"
+                },
+                "type": "number"
+              },
+              {
+                "key": "weightedScore",
+                "label": {
+                  "fa": "امتیاز وزنی (تحقق × وزن)",
+                  "en": "Weighted score (achievement × weight)"
+                },
+                "type": "number"
+              },
+              {
+                "key": "result",
+                "label": {
+                  "fa": "نتیجه (انگلیسی)",
+                  "en": "Result (English)"
+                }
+              },
+              {
+                "key": "resultFa",
+                "label": {
+                  "fa": "نتیجه (فارسی)",
+                  "en": "Result (Persian)"
+                }
+              },
+              {
+                "key": "needsAction",
+                "label": {
+                  "fa": "پیشنهاد اقدام اصلاحی",
+                  "en": "Corrective action proposed"
+                },
+                "type": "bool"
+              },
+              {
                 "key": "recordedBy",
                 "label": {
                   "fa": "ثبت‌کننده",
@@ -143,6 +188,95 @@
                 "text": {
                   "fa": "بازگشت به فهرست",
                   "en": "Back to the list"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "corrective-action",
+          "component": "def:related-table",
+          "options": {
+            "id": "corp-strategy-measurement-corrective-action",
+            "title": {
+              "fa": "اقدام اصلاحی",
+              "en": "Corrective action"
+            },
+            "url": "/d/corp-strategy-corrective-action-grid?f.measurementId={{params.id|url}}",
+            "idField": "id",
+            "columns": [
+              {
+                "key": "code",
+                "header": {
+                  "fa": "کد",
+                  "en": "Code"
+                },
+                "width": 160
+              },
+              {
+                "key": "levelName",
+                "header": {
+                  "fa": "سطح",
+                  "en": "Level"
+                },
+                "width": 160
+              },
+              {
+                "key": "objectiveName",
+                "header": {
+                  "fa": "هدف راهبردی",
+                  "en": "Strategic objective"
+                },
+                "width": 160
+              },
+              {
+                "key": "unitCode",
+                "header": {
+                  "fa": "کد واحد",
+                  "en": "Unit code"
+                },
+                "width": 160
+              },
+              {
+                "key": "caOwner",
+                "header": {
+                  "fa": "مسئول",
+                  "en": "Owner"
+                },
+                "width": 160
+              },
+              {
+                "key": "dueDate",
+                "header": {
+                  "fa": "موعد",
+                  "en": "Due date"
+                },
+                "width": 160,
+                "type": "date"
+              },
+              {
+                "key": "status",
+                "header": {
+                  "fa": "وضعیت",
+                  "en": "Status"
+                },
+                "width": 160
+              }
+            ]
+          }
+        },
+        {
+          "id": "corrective-action-new",
+          "component": "content-blocks",
+          "options": {
+            "id": "corrective-action-new",
+            "blocks": [
+              {
+                "type": "link",
+                "href": "/f/corp-strategy-corrective-action-create?measurementId={{params.id|url}}",
+                "text": {
+                  "fa": "جدید: اقدام اصلاحی",
+                  "en": "New: Corrective action"
                 }
               }
             ]
