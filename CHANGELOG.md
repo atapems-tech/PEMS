@@ -3,6 +3,13 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-03 - SCRUM-947: a suggestion and a check under a field
+
+### Added
+
+- A text field may declare `suggest` (`source`, `fill`, `labelField`, `ambiguous`): once the user stops typing it reads a local `/d/` source (`{value}` the text, `{name}` another field) and fills the fields named in `fill` from the one item found, or lists several as candidates to pick under the "ambiguous" note (the baseline technical-class suggestion). A late answer for older text is dropped.
+- A text, number, date or select field may declare `check` (`source`, `columns`, `toneField`, `tones`, `found`, `empty`): a read-only result under the field, the items found as lines in the tone of their value, refreshed when the field or a field named in the source changes (the baseline duplicate, part-number and manufacturer checks and the part-number format preview). It never writes a value. A field without either is unchanged.
+
 ## 2026-12-03 - SCRUM-845: personal settings of a list and a reading pane
 
 ### Added

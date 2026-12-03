@@ -191,6 +191,28 @@ public sealed class FormEngineRenderTests
         Assert.Contains("searchParams.set(field.name, field.value)", js);
     }
 
+    [Fact]
+    public void A_suggestion_and_a_check_are_written_on_their_field_only_and_the_script_reads_local_sources_without_markup_strings()
+    {
+        // SCRUM-947 (R4): the technical-class suggestion and the duplicate check of the part request form
+        var name = F("partName") with { Suggest = new() { Source = "/d/technical-classes?q={value}", Fill = new Dictionary<string, string> { ["classCode"] = "code" }, LabelField = "title" } };
+        var mpn = F("mpn") with { Check = new() { Source = "/d/part-duplicates?mpn={value}&maker={maker}", Columns = ["code", "matchKind"], ToneField = "matchKind", Tones = new Dictionary<string, string> { ["exact"] = "danger" } } };
+        var html = System.Net.WebUtility.HtmlDecode(Render(Form(1, name, F("classCode"), mpn, F("maker"))));
+        Assert.Equal(2, System.Text.RegularExpressions.Regex.Matches(html, "data-pems-watch").Count);
+        Assert.Matches("name=\"partName\"[^>]*data-pems-watch", html);
+        Assert.Contains("\"fill\":{\"classCode\":\"code\"}", html);
+        Assert.Contains("\"ambiguous\":\"{0} matches: choose one\"", html);
+        Assert.Contains("\"tones\":{\"exact\":\"danger\"}", html);
+        Assert.DoesNotContain("data-pems-watch", Render(Form(1, F("partName"))));   // a field without them is unchanged
+        var js = File.ReadAllText(Path.Combine(Root(), "PEMS.UI", "wwwroot", "pems-field-watch.js"));
+        Assert.DoesNotContain("innerHTML", js);
+        Assert.DoesNotMatch("https?://", js);
+        Assert.Contains("href.indexOf('/d/') === 0", js);
+        Assert.Contains("if (mine !== seq) return;", js);   // a late answer for older text is dropped
+        foreach (var layout in new[] { "_Layout.cshtml", "_LayoutEmbed.cshtml" })
+            Assert.Contains("pems-field-watch.js", File.ReadAllText(Path.Combine(Root(), "PEMS.Web", "Views", "Shared", layout)));
+    }
+
     private static string RenderButton(string culture)
         => UiTestRenderer.Instance.RenderAsync("action-button", new Dictionary<string, object?> { ["Options"] = System.Text.Json.JsonSerializer.Deserialize<PEMS.UI.Components.ActionButtonOptions>(PEMS.UI.Manifest.ComponentSamples.Get("action-button")!.ToJsonString(), PemsJson.Options) }, new System.Globalization.CultureInfo(culture)).GetAwaiter().GetResult();
 

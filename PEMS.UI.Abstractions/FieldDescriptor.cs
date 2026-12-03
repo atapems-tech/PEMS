@@ -147,6 +147,44 @@ public sealed record FieldDescriptor
     /// so the action reads it as before and the textarea stays the fallback without script. Null keeps the textarea.
     /// </summary>
     public FieldItemRows? ItemRows { get; init; }
+    /// <summary>
+    /// SCRUM-947 (R4, the baseline technical-class suggestion): a text field that, once the user stops typing, asks a data source for its text and fills other fields
+    /// with the one item found, or shows the items found as candidates to pick when there are several. Null: no suggestion.
+    /// </summary>
+    public FieldSuggest? Suggest { get; init; }
+    /// <summary>
+    /// SCRUM-947 (R4, the baseline duplicate / part-number / manufacturer checks and the part-number format preview): a read-only result under the field, read from a data source
+    /// with the field's value and other values of the form, refreshed when they change. It never writes a value. Null: no check.
+    /// </summary>
+    public FieldCheck? Check { get; init; }
+}
+
+/// <summary>
+/// SCRUM-947: <see cref="Source"/> is a data source of this host (<c>/d/{key}</c> with its query; <c>{value}</c> is the typed text, <c>{name}</c> another field of the form). One item
+/// fills the fields named in <see cref="Fill"/> (field name to a value of the item); several are listed by <see cref="LabelField"/> (else the first fill value) under
+/// <see cref="Ambiguous"/> (<c>{0}</c> is the count) and the one the user picks fills them. A late answer for older text is dropped.
+/// </summary>
+public sealed record FieldSuggest
+{
+    public required string Source { get; init; }
+    public required IReadOnlyDictionary<string, string> Fill { get; init; }
+    public string? LabelField { get; init; }
+    public TranslatableText? Ambiguous { get; init; }
+}
+
+/// <summary>
+/// SCRUM-947: <see cref="Source"/> as in <see cref="FieldSuggest"/>. Each item is one line of the values named in <see cref="Columns"/> (e.g. code, match kind, description), in the tone
+/// that <see cref="Tones"/> gives the item's <see cref="ToneField"/> value (success, danger, warning, info); <see cref="Found"/> (<c>{0}</c> the count) heads the lines and
+/// <see cref="Empty"/> shows when nothing is found (nothing shown when null).
+/// </summary>
+public sealed record FieldCheck
+{
+    public required string Source { get; init; }
+    public IReadOnlyList<string>? Columns { get; init; }
+    public string? ToneField { get; init; }
+    public IReadOnlyDictionary<string, string>? Tones { get; init; }
+    public TranslatableText? Found { get; init; }
+    public TranslatableText? Empty { get; init; }
 }
 
 /// <summary>SCRUM-996: the columns and texts of an item-rows field (<see cref="FieldDescriptor.ItemRows"/>). Null texts use the library's (Add item, Remove, "{0} (not catalogued)").</summary>

@@ -23,6 +23,12 @@
             notCatalogued = Locale.Text(ir.NotCatalogued ?? ItemRowsTexts.NotCatalogued)
         })
         : null;
+    // SCRUM-947: the suggestion and the check of the field as JSON for pems-field-watch.js (neither: no attribute, the output is unchanged)
+    string? watchAttr = Descriptor.Suggest is null && Descriptor.Check is null ? null : System.Text.Json.JsonSerializer.Serialize(new
+    {
+        suggest = Descriptor.Suggest is { } sg ? new { source = sg.Source, fill = sg.Fill, labelField = sg.LabelField, ambiguous = Locale.Text(sg.Ambiguous ?? FieldWatchTexts.Ambiguous) } : null,
+        check = Descriptor.Check is { } ck ? new { source = ck.Source, columns = ck.Columns, toneField = ck.ToneField, tones = ck.Tones, found = ck.Found is null ? null : Locale.Text(ck.Found), empty = ck.Empty is null ? null : Locale.Text(ck.Empty) } : null
+    }, new System.Text.Json.JsonSerializerOptions { DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull });
 }
 @if (Descriptor.Hidden)
 {
@@ -175,7 +181,7 @@ else
                           aria-describedby="@state.DescribedBy" aria-invalid="@(state.Invalid ? "true" : null)">@Value</textarea>
                 break;
             case FieldKind.Select:
-                <select id="@state.Id" name="@Descriptor.Name" class="@state.InputCss" required="@Descriptor.Required" data-pems-select-source="@Descriptor.SearchSource" data-pems-select="@(!string.IsNullOrEmpty(Descriptor.DependsOn) ? "off" : Descriptor.Searchable ? "" : null)" data-pems-depends-on="@Descriptor.DependsOn" data-pems-depends-source="@Descriptor.DependsSource" data-pems-depends-arg="@Descriptor.DependsArg" data-pems-reload="@(Descriptor.Reload ? "" : null)"
+                <select id="@state.Id" name="@Descriptor.Name" class="@state.InputCss" required="@Descriptor.Required" data-pems-select-source="@Descriptor.SearchSource" data-pems-select="@(!string.IsNullOrEmpty(Descriptor.DependsOn) ? "off" : Descriptor.Searchable ? "" : null)" data-pems-depends-on="@Descriptor.DependsOn" data-pems-depends-source="@Descriptor.DependsSource" data-pems-depends-arg="@Descriptor.DependsArg" data-pems-reload="@(Descriptor.Reload ? "" : null)" data-pems-watch="@watchAttr"
                         disabled="@Descriptor.ReadOnly" aria-describedby="@state.DescribedBy" aria-invalid="@(state.Invalid ? "true" : null)">
                     @if (!Descriptor.Required && (Descriptor.Options ?? []).All(x => !string.IsNullOrEmpty(x.Value)))
                     {
@@ -197,7 +203,7 @@ else
                 break;
             default:
                 <input type="@InputType" id="@state.Id" name="@Descriptor.Name" class="@state.InputCss" value="@(Descriptor.Kind == FieldKind.Password ? null : Value)"
-                       inputmode="@(Descriptor.InputMode ?? (Descriptor.Kind == FieldKind.Money ? "decimal" : (Descriptor.Mask is not null && FieldMask.IsAllDigits(Descriptor.Mask) ? "numeric" : null)))" data-pems-mask="@Descriptor.Mask" dir="@(Descriptor.Kind == FieldKind.Money || Descriptor.Mask is not null ? "ltr" : null)" autocomplete="@(Descriptor.Kind == FieldKind.Password ? "new-password" : null)" data-pems-tags="@(Descriptor.Kind == FieldKind.Tags ? "," : null)"
+                       inputmode="@(Descriptor.InputMode ?? (Descriptor.Kind == FieldKind.Money ? "decimal" : (Descriptor.Mask is not null && FieldMask.IsAllDigits(Descriptor.Mask) ? "numeric" : null)))" data-pems-mask="@Descriptor.Mask" dir="@(Descriptor.Kind == FieldKind.Money || Descriptor.Mask is not null ? "ltr" : null)" autocomplete="@(Descriptor.Kind == FieldKind.Password ? "new-password" : null)" data-pems-tags="@(Descriptor.Kind == FieldKind.Tags ? "," : null)" data-pems-watch="@watchAttr"
                        maxlength="@Descriptor.MaxLength" step="@Descriptor.Step" placeholder="@placeholderAttr" required="@Descriptor.Required" readonly="@Descriptor.ReadOnly"
                        aria-describedby="@state.DescribedBy" aria-invalid="@(state.Invalid ? "true" : null)" />
                 break;

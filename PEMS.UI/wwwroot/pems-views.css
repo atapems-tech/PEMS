@@ -129,6 +129,13 @@ img.pems-form-panels__preview { min-height: 0; height: auto; object-fit: contain
 .pems-item-rows__tools { width: 1%; white-space: nowrap; }
 .pems-item-rows__flag { display: block; margin-block-start: .15rem; color: var(--bs-warning-text-emphasis, var(--pems-text)); font-size: .75rem; }
 .pems-item-rows__flag[hidden] { display: none; }
+/* SCRUM-947: the suggestion and the check under a field (pems-field-watch.js) */
+.pems-field-watch { margin-block-start: .25rem; font-size: .8125rem; }
+.pems-field-watch[hidden] { display: none; }
+.pems-field-watch__note { margin-block-end: .15rem; }
+.pems-field-watch__candidates { display: flex; flex-wrap: wrap; gap: .25rem; }
+.pems-field-watch__lines { margin: 0; padding-inline-start: 1.1rem; }
+.pems-field-watch__line { margin-block: .1rem; }
 
 /* SCRUM-339: the comments thread and the audit trail. */
 .pems-thread, .pems-thread__replies { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .75rem; }
