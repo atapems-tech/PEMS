@@ -13,12 +13,13 @@
   },
   "payload": {
     "kind": "provider",
-    "provider": "operation-options",
+    "provider": "entity-options",
     "parameters": {
-      "model": "MaterialItem",
-      "action": "Categories",
-      "value": "value",
-      "label": "label"
-    }
+      "entity": "MaterialCategory",
+      "value": "MaterialCategoryId",
+      "label": "Name",
+      "active": "IsActive"
+    },
+    "permission": "MaterialItem.View"
   }
 }

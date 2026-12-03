@@ -89,8 +89,8 @@
               {
                 "field": "categoryId",
                 "source": "/d/material-item-categories-filter",
-                "valueField": "value",
-                "labelField": "label"
+                "valueField": "materialCategoryId",
+                "labelField": "name"
               }
             ]
           }

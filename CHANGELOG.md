@@ -3,6 +3,16 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-04 - SCRUM-1061: Robust DEC B9, material category, unit and warehouse choices on the generic providers (hamid)
+
+### Changed
+
+- SCRUM-1061: the category, unit and warehouse choices of the material item and stock forms (`material-item-categories`, `material-item-uoms`, `material-item-warehouses`) read `entity-options` over `MaterialCategory` (by name), `MaterialUOM` (by code) and `Warehouse` (by code), active only. The category filter of the material list (`material-item-categories-filter`) reads the `entity` grid over `MaterialCategory`; the page binding reads `materialCategoryId`/`name`. Each keeps the permission the operations checked (`MaterialItem.View`). Same rows, same order.
+
+### Removed
+
+- SCRUM-1061: the `MaterialItem.Categories`, `MaterialItem.Uoms` and `MaterialItem.Warehouses` operations.
+
 ## 2026-12-04 - SCRUM-1135: engineering project choices on the generic entity provider (hamid)
 
 ### Changed
