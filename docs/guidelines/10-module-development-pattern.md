@@ -4,7 +4,7 @@ Status: v1.0 - 2026-12-03 (owner decision, [ADR-0017](../../plan/adr/0017-module
 
 ## 1. The rule in one paragraph
 
-A new PEMS module is **only definitions**: JSON files under `PEMS.Persistence/Definitions/System/{kind}/{module}/{key}.json` that the system seeder ships into the database tables at every start (and the migrator package ships to a customer). Its records, value lists, sample records, forms, pages, reads, writes, routes, menu, process, permissions and help are all definitions. **Code changes are allowed only in the component library and the engines**, and only when no existing capability can express the need; every such change is generic and serves every module. Edits and creations for a module are limited to the **inputs** of components and engines that come from those definitions.
+A new PEMS module is **only definitions**: JSON files under `PEMS.Persistence/Definitions/System/{kind}/core/{module}-{name}.json`: `appKey` stays `core` (the page, form, action, data and file hosts resolve `core`) and the **module key** (lowercase letters, digits and `-`, for example `strategy`) is the prefix of every key, so `{module}-` names the module's files, addresses (`/p/{module}-...`) and record types that the system seeder ships into the database tables at every start (and the migrator package ships to a customer). Its records, value lists, sample records, forms, pages, reads, writes, routes, menu, process, permissions and help are all definitions. **Code changes are allowed only in the component library and the engines**, and only when no existing capability can express the need; every such change is generic and serves every module. Edits and creations for a module are limited to the **inputs** of components and engines that come from those definitions.
 
 ## 2. What a module is made of
 
@@ -50,7 +50,7 @@ A controller, a Razor view or page, a static script or style, a domain entity cl
 
 - `python tools/module-guard/guard.py --base origin/main` runs on every pull request (`.github/workflows/module-guard.yml`): it fails on a new module-code file (section 3), asks for `engine-change: SCRUM-n` when engine or library code is added, and checks every definition (envelope, path = `kind/appKey/key.json`, known kind, both `fa` and `en` in every translatable text, no script, inline style or external address). Run it locally before you push; `--self-test` checks the guard itself.
 - The ratchet test (SCRUM-611) still fails a new view or controller action when the build runs.
-- Reviewers refuse a module pull request that changes anything outside `PEMS.Persistence/Definitions/System/*/{module}/`, the plan, docs and tests.
+- Reviewers refuse a module pull request that changes anything outside `PEMS.Persistence/Definitions/System/*/core/{module}-*.json`, the plan, docs and tests.
 
 ## 7. Data and content rules
 
