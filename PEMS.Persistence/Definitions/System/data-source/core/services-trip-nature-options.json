@@ -1,0 +1,22 @@
+{
+  "kind": "data-source",
+  "key": "services-trip-nature-options",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ماهیت سفر (گزینه‌ها)",
+    "en": "Trip nature (choices)"
+  },
+  "description": {
+    "fa": "ماهیت سفر (گزینه‌ها)",
+    "en": "Trip nature (choices)"
+  },
+  "payload": {
+    "kind": "provider",
+    "provider": "record-options",
+    "parameters": {
+      "recordType": "services-trip-nature",
+      "label": "title"
+    }
+  }
+}

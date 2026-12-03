@@ -1,0 +1,36 @@
+{
+  "kind": "action",
+  "key": "services-travel-cost-claim-edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ویرایش: هزینه‌ی ایاب‌وذهاب",
+    "en": "Edit: travel cost claim"
+  },
+  "description": {
+    "fa": "ویرایش: هزینه‌ی ایاب‌وذهاب",
+    "en": "Edit: travel cost claim"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.update",
+    "parameters": {
+      "recordType": "services-travel-cost-claim",
+      "map": {
+        "unit": "unit",
+        "travelKindId": "travelKindId",
+        "payee": "payee",
+        "notes": "notes"
+      },
+      "required": [
+        "unit",
+        "travelKindId"
+      ]
+    },
+    "success": {
+      "fa": "ذخیره شد.",
+      "en": "Saved."
+    },
+    "redirect": "/p/services-travel-cost-claim"
+  }
+}

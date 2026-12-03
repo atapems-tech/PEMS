@@ -1,0 +1,120 @@
+{
+  "kind": "page",
+  "key": "services-travel-cost-claim",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "هزینه‌ی ایاب‌وذهاب",
+    "en": "Travel cost claim"
+  },
+  "description": {
+    "fa": "هزینه‌ی ایاب‌وذهاب",
+    "en": "Travel cost claim"
+  },
+  "payload": {
+    "layout": "list-page",
+    "route": "services-travel-cost-claim",
+    "template": "entity-list",
+    "args": {
+      "id": "services-travel-cost-claim",
+      "url": "/d/services-travel-cost-claim-grid",
+      "idField": "id",
+      "viewsKey": "services-travel-cost-claim",
+      "columns": [
+        {
+          "key": "number",
+          "header": {
+            "fa": "شماره",
+            "en": "Number"
+          },
+          "width": 140
+        },
+        {
+          "key": "claimDate",
+          "header": {
+            "fa": "تاریخ",
+            "en": "Date"
+          },
+          "width": 120,
+          "type": "date"
+        },
+        {
+          "key": "unit",
+          "header": {
+            "fa": "واحد",
+            "en": "Unit"
+          },
+          "width": 150
+        },
+        {
+          "key": "travelKindName",
+          "header": {
+            "fa": "نوع سفر",
+            "en": "Travel kind"
+          },
+          "width": 120
+        },
+        {
+          "key": "payee",
+          "header": {
+            "fa": "دریافت‌کننده",
+            "en": "Payee"
+          },
+          "width": 150
+        },
+        {
+          "key": "requester",
+          "header": {
+            "fa": "درخواست‌کننده",
+            "en": "Requester"
+          },
+          "width": 140
+        },
+        {
+          "key": "status",
+          "header": {
+            "fa": "وضعیت",
+            "en": "Status"
+          },
+          "width": 140
+        },
+        {
+          "key": "_actions",
+          "header": {
+            "fa": "عملیات",
+            "en": "Actions"
+          },
+          "type": "actions",
+          "width": 220,
+          "sortable": false,
+          "filterable": false,
+          "actions": [
+            {
+              "key": "details",
+              "label": {
+                "fa": "ردیف‌ها و جمع",
+                "en": "Rows and total"
+              },
+              "url": "/p/services-travel-cost-claim-details?id={id}",
+              "method": "get"
+            },
+            {
+              "key": "edit",
+              "label": {
+                "fa": "ویرایش",
+                "en": "Edit"
+              },
+              "url": "/f/services-travel-cost-claim-edit/{id}",
+              "method": "get"
+            }
+          ]
+        }
+      ],
+      "newUrl": "/f/services-travel-cost-claim-create",
+      "newLabel": {
+        "fa": "هزینه‌ی ایاب‌وذهاب جدید",
+        "en": "New travel cost claim"
+      }
+    }
+  }
+}

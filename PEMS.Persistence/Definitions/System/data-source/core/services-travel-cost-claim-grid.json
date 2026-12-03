@@ -1,0 +1,45 @@
+{
+  "kind": "data-source",
+  "key": "services-travel-cost-claim-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "فهرست هزینه‌ی ایاب‌وذهاب",
+    "en": "Travel cost claim list"
+  },
+  "description": {
+    "fa": "فهرست هزینه‌ی ایاب‌وذهاب",
+    "en": "Travel cost claim list"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "services-travel-cost-claim",
+      "fields": [
+        "number",
+        "claimDate",
+        "unit",
+        "travelKindId",
+        "payee",
+        "requester",
+        "status"
+      ],
+      "search": [
+        "number",
+        "unit",
+        "payee"
+      ],
+      "sort": [
+        "-claimDate"
+      ],
+      "lookups": [
+        {
+          "name": "travelKindName",
+          "field": "travelKindId",
+          "label": "title"
+        }
+      ]
+    }
+  }
+}

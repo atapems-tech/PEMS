@@ -1,0 +1,33 @@
+{
+  "kind": "data-source",
+  "key": "services-travel-cost-claim-total",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "جمع هزینه‌ی ایاب‌وذهاب",
+    "en": "Travel cost claim total"
+  },
+  "description": {
+    "fa": "جمع هزینه‌ی ایاب‌وذهاب",
+    "en": "Travel cost claim total"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record-aggregate",
+    "parameters": {
+      "recordType": "services-travel-cost-line",
+      "groupBy": "claimId",
+      "measures": [
+        {
+          "name": "rows",
+          "fn": "count"
+        },
+        {
+          "name": "total",
+          "fn": "sum",
+          "field": "amount"
+        }
+      ]
+    }
+  }
+}

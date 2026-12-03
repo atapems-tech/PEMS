@@ -1,0 +1,33 @@
+{
+  "kind": "data-source",
+  "key": "services-travel-cost-by-kind",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "هزینه‌ی سفر به تفکیک ماهیت",
+    "en": "Travel cost by nature"
+  },
+  "description": {
+    "fa": "هزینه‌ی سفر به تفکیک ماهیت",
+    "en": "Travel cost by nature"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record-aggregate",
+    "parameters": {
+      "recordType": "services-travel-cost-line",
+      "groupBy": "natureId",
+      "measures": [
+        {
+          "name": "rows",
+          "fn": "count"
+        },
+        {
+          "name": "total",
+          "fn": "sum",
+          "field": "amount"
+        }
+      ]
+    }
+  }
+}

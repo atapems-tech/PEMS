@@ -1,0 +1,22 @@
+{
+  "kind": "data-source",
+  "key": "services-travel-kind-options",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "نوع سفر (گزینه‌ها)",
+    "en": "Travel kinds (choices)"
+  },
+  "description": {
+    "fa": "نوع سفر (گزینه‌ها)",
+    "en": "Travel kinds (choices)"
+  },
+  "payload": {
+    "kind": "provider",
+    "provider": "record-options",
+    "parameters": {
+      "recordType": "services-travel-kind",
+      "label": "title"
+    }
+  }
+}

@@ -1,0 +1,101 @@
+{
+  "kind": "record-type",
+  "key": "services-travel-cost-claim",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "هزینه‌ی ایاب‌وذهاب",
+    "en": "Travel cost claim"
+  },
+  "description": {
+    "fa": "هزینه‌ی ایاب‌وذهاب",
+    "en": "Travel cost claim"
+  },
+  "payload": {
+    "titleField": "number",
+    "fields": [
+      {
+        "name": "number",
+        "type": "text",
+        "maxLength": 30,
+        "numbering": "TC-{jyyyy}-{seq:4}",
+        "unique": true,
+        "title": {
+          "fa": "شماره",
+          "en": "Number"
+        }
+      },
+      {
+        "name": "claimDate",
+        "type": "date",
+        "default": "$now",
+        "title": {
+          "fa": "تاریخ",
+          "en": "Claim date"
+        }
+      },
+      {
+        "name": "unit",
+        "type": "text",
+        "maxLength": 100,
+        "required": true,
+        "title": {
+          "fa": "واحد",
+          "en": "Unit"
+        }
+      },
+      {
+        "name": "travelKindId",
+        "type": "lookup",
+        "target": "services-travel-kind",
+        "required": true,
+        "title": {
+          "fa": "نوع سفر",
+          "en": "Travel kind"
+        }
+      },
+      {
+        "name": "payee",
+        "type": "text",
+        "maxLength": 100,
+        "title": {
+          "fa": "دریافت‌کننده",
+          "en": "Payee"
+        }
+      },
+      {
+        "name": "requester",
+        "type": "user",
+        "default": "$user",
+        "title": {
+          "fa": "درخواست‌کننده",
+          "en": "Requester"
+        }
+      },
+      {
+        "name": "notes",
+        "type": "text",
+        "multiline": true,
+        "title": {
+          "fa": "توضیحات",
+          "en": "Notes"
+        }
+      },
+      {
+        "name": "status",
+        "type": "status",
+        "workflow": "services-travel-cost-approval",
+        "title": {
+          "fa": "وضعیت",
+          "en": "Status"
+        }
+      }
+    ],
+    "permissions": {
+      "read": "Services.View",
+      "create": "Services.Request",
+      "edit": "Services.Request",
+      "delete": "Services.Manage"
+    }
+  }
+}

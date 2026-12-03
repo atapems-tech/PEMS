@@ -1,0 +1,104 @@
+{
+  "kind": "workflow",
+  "key": "services-travel-cost-approval",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "تأیید هزینه‌ی ایاب‌وذهاب",
+    "en": "Travel cost claim approval"
+  },
+  "description": {
+    "fa": "تأیید هزینه‌ی ایاب‌وذهاب",
+    "en": "Travel cost claim approval"
+  },
+  "payload": {
+    "module": "Services",
+    "context": "TravelCostClaim",
+    "name": "Travel cost claim approval",
+    "stages": [
+      {
+        "key": "travel-check",
+        "name": "Travel officer check",
+        "nameFa": "بررسی مسئول سفر",
+        "order": 1,
+        "stageType": "Sequential",
+        "responsibleRole": "Services.TravelOfficer",
+        "approvalStrategy": "AnyApproval",
+        "isMandatory": true,
+        "businessStatus": "travel-check"
+      },
+      {
+        "key": "head-approval",
+        "name": "Services head approval",
+        "nameFa": "تأیید رئیس خدمات",
+        "order": 2,
+        "stageType": "Sequential",
+        "responsibleRole": "Services.Manager",
+        "approvalStrategy": "AnyApproval",
+        "isMandatory": true,
+        "businessStatus": "head-approval"
+      },
+      {
+        "key": "finance-handoff",
+        "name": "Sent to finance",
+        "nameFa": "ارسال به مالی",
+        "order": 3,
+        "stageType": "Sequential",
+        "responsibleRole": "Services.Manager",
+        "approvalStrategy": "AnyApproval",
+        "isMandatory": true,
+        "businessStatus": "finance-handoff"
+      }
+    ],
+    "transitions": [
+      {
+        "from": null,
+        "to": "travel-check",
+        "action": "Start",
+        "priority": 0,
+        "label": "Submit",
+        "labelFa": "ارسال"
+      },
+      {
+        "from": "travel-check",
+        "to": "head-approval",
+        "action": "Approve",
+        "priority": 0,
+        "label": "Checked",
+        "labelFa": "بررسی شد"
+      },
+      {
+        "from": "travel-check",
+        "to": null,
+        "action": "Reject",
+        "priority": 0,
+        "label": "Reject",
+        "labelFa": "رد"
+      },
+      {
+        "from": "head-approval",
+        "to": "finance-handoff",
+        "action": "Approve",
+        "priority": 0,
+        "label": "Approve and send to finance",
+        "labelFa": "تأیید و ارسال به مالی"
+      },
+      {
+        "from": "head-approval",
+        "to": null,
+        "action": "Reject",
+        "priority": 0,
+        "label": "Reject",
+        "labelFa": "رد"
+      },
+      {
+        "from": "finance-handoff",
+        "to": null,
+        "action": "Approve",
+        "priority": 0,
+        "label": "Paid by finance",
+        "labelFa": "پرداخت شد"
+      }
+    ]
+  }
+}

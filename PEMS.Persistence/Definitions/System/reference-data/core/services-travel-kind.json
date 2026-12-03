@@ -1,0 +1,39 @@
+{
+  "kind": "reference-data",
+  "key": "services-travel-kind",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "نوع سفر",
+    "en": "Travel kinds"
+  },
+  "description": {
+    "fa": "نوع سفر",
+    "en": "Travel kinds"
+  },
+  "payload": {
+    "list": "services-travel-kind",
+    "recordType": "services-travel-kind",
+    "owner": "platform",
+    "rows": [
+      {
+        "key": "AIR",
+        "values": {
+          "code": "AIR",
+          "title": "Air",
+          "titleFa": "هوایی",
+          "displayOrder": 10
+        }
+      },
+      {
+        "key": "LAND",
+        "values": {
+          "code": "LAND",
+          "title": "Land",
+          "titleFa": "زمینی",
+          "displayOrder": 20
+        }
+      }
+    ]
+  }
+}

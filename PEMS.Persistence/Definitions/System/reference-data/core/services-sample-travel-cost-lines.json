@@ -1,0 +1,46 @@
+{
+  "kind": "reference-data",
+  "key": "services-sample-travel-cost-lines",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ردیف‌های هزینه‌ی نمونه (ساختگی)",
+    "en": "Sample travel cost rows (synthetic)"
+  },
+  "description": {
+    "fa": "ردیف‌های هزینه‌ی نمونه (ساختگی)",
+    "en": "Sample travel cost rows (synthetic)"
+  },
+  "payload": {
+    "list": "services-sample-travel-cost-lines",
+    "recordType": "services-travel-cost-line",
+    "owner": "application",
+    "sample": true,
+    "rows": [
+      {
+        "key": "DEMO-TCL-001",
+        "values": {
+          "claimId": "DEMO-TC-001",
+          "tripDate": "2030-01-06",
+          "person": "PRS-01",
+          "origin": "LOC-01",
+          "destination": "LOC-02",
+          "natureId": "MISSION",
+          "amount": 450000
+        }
+      },
+      {
+        "key": "DEMO-TCL-002",
+        "values": {
+          "claimId": "DEMO-TC-001",
+          "tripDate": "2030-01-07",
+          "person": "PRS-02",
+          "origin": "LOC-02",
+          "destination": "LOC-01",
+          "natureId": "GUEST",
+          "amount": 300000
+        }
+      }
+    ]
+  }
+}

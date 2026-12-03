@@ -1,0 +1,39 @@
+{
+  "kind": "reference-data",
+  "key": "services-trip-nature",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ماهیت سفر",
+    "en": "Trip nature"
+  },
+  "description": {
+    "fa": "ماهیت سفر",
+    "en": "Trip nature"
+  },
+  "payload": {
+    "list": "services-trip-nature",
+    "recordType": "services-trip-nature",
+    "owner": "platform",
+    "rows": [
+      {
+        "key": "MISSION",
+        "values": {
+          "code": "MISSION",
+          "title": "Business mission",
+          "titleFa": "مأموریت",
+          "displayOrder": 10
+        }
+      },
+      {
+        "key": "GUEST",
+        "values": {
+          "code": "GUEST",
+          "title": "Guest",
+          "titleFa": "مهمان",
+          "displayOrder": 20
+        }
+      }
+    ]
+  }
+}
