@@ -12,6 +12,7 @@
     "fa": "اصلاح و ارسال مجدد"
   },
   "payload": {
+    "openIn": "dialog",
     "id": "eng-doc-revise-resubmit",
     "title": {
       "en": "Revise and resubmit",

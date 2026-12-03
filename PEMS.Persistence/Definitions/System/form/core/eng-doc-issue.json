@@ -12,6 +12,7 @@
     "fa": "صدور مدرک"
   },
   "payload": {
+    "openIn": "dialog",
     "id": "eng-doc-issue",
     "title": {
       "en": "Issue the document",

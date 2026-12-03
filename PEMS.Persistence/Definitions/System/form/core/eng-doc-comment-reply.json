@@ -12,6 +12,7 @@
     "fa": "پاسخ به نظر"
   },
   "payload": {
+    "openIn": "dialog",
     "id": "eng-doc-comment-reply",
     "title": {
       "en": "Reply to the comment",

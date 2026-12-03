@@ -12,6 +12,7 @@
     "fa": "ویرایش جزئیات"
   },
   "payload": {
+    "openIn": "dialog",
     "id": "vdr-update-details",
     "title": {
       "en": "Edit the details",
