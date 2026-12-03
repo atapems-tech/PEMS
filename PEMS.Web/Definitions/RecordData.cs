@@ -540,6 +540,9 @@ public static class RecordSchemaApplier
                 foreach (var f in t.Fields)
                     if (f.Type == "lookup" && RecordEntityLookups.EntityName(f.Target) is { } entityName && RecordEntityLookups.Problem(catalog, entityName) is { } problem)
                         problems.Add($"record-type {t.Key}: the field '{f.Name}': {problem}");
+        // SCRUM-1007: the settings and counted record types of the save rules exist and have the names the rules use
+        var typesByKey = types.ToDictionary(t => t.Key, StringComparer.Ordinal);
+        foreach (var t in types) problems.AddRange(RecordRules.Problems(t, typesByKey));
         log?.LogInformation("Record types: {Types} read, {Created} tables created, {Added} columns added.", types.Count, created, added);
         foreach (var p in problems) log?.LogError("Record type problem: {Problem}", p);
         return problems;

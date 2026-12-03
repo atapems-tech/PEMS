@@ -58,6 +58,9 @@ public sealed record RecordType(string Key, IReadOnlyList<RecordField> Fields, s
     /// <summary>SCRUM-1005: the row access rules (null = the table-wide read and write roles only); see <see cref="RecordRowAccess"/>.</summary>
     public IReadOnlyList<RowAccessRule>? RowAccess { get; init; }
 
+    /// <summary>SCRUM-1007: the save rules over values, settings and counts (null = none); see <see cref="RecordRules"/>.</summary>
+    public IReadOnlyList<RecordRule>? Rules { get; init; }
+
     public RecordField? Field(string? name) => name is null ? null : Fields.FirstOrDefault(f => string.Equals(f.Name, name, StringComparison.Ordinal));
 
     /// <summary>SCRUM-1003 (bilingual rule): the Persian twin of a text field: the text field <c>{name}Fa</c> next to the text field <c>{name}</c> (English). The record engines show the twin to a
@@ -84,7 +87,7 @@ public sealed class RecordTypeKind : IDefinitionKind
         var errors = new List<DefinitionFieldError>();
         if (JsonNode.Parse(payloadJson) is not JsonObject root) return [new("", "wrong-type", "Def_Err_Type", "A record type is an object.")];
         foreach (var p in root)
-            if (p.Key is not ("$schema" or "titleField" or "fields" or "permissions" or "roles" or "rowAccess")) errors.Add(new("/" + p.Key, "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a property of a record type."));
+            if (p.Key is not ("$schema" or "titleField" or "fields" or "permissions" or "roles" or "rowAccess" or "rules")) errors.Add(new("/" + p.Key, "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a property of a record type."));
         if (root["fields"] is not JsonArray fields || fields.Count == 0) { errors.Add(new("/fields", "required", "Def_Err_Required", "A record type has at least one field.")); return errors; }
         if (fields.Count > MaxFields) errors.Add(new("/fields", "too-many", "Def_Err_Range", $"A record type has at most {MaxFields} fields."));
         var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -138,6 +141,7 @@ public sealed class RecordTypeKind : IDefinitionKind
                 && !fields.OfType<JsonObject>().Any(o => EntityJson.Str(o["name"]) == twinName[..^2] && EntityJson.Str(o["type"]) == "text"))
                 errors.Add(new($"/fields/{i}/name", "missing-translation", "Def_Err_Translation", $"'{twinName}' is the Persian twin of the text field '{twinName[..^2]}', which is missing."));
         RecordRowAccess.Validate(root["rowAccess"], model, errors);   // SCRUM-1005
+        RecordRules.Validate(root["rules"], model, errors);   // SCRUM-1007
         if (root["titleField"] is { } tf && (EntityJson.Str(tf) is not { } title || !names.Contains(title))) errors.Add(new("/titleField", "unknown-field", "Def_Err_UnknownField", "titleField is one of the fields."));
         if (root["permissions"] is { } perms)
         {
@@ -182,7 +186,7 @@ public sealed class RecordTypeKind : IDefinitionKind
         var roles = root["roles"] as JsonObject;
         IReadOnlyCollection<string>? Roles(string k) => roles?[k] is JsonArray a ? a.Select(EntityJson.Str).OfType<string>().ToList() : null;
         return new RecordType(key, fields, EntityJson.Str(root["titleField"]), EntityJson.Str(perms?["read"]), EntityJson.Str(perms?["create"]), EntityJson.Str(perms?["edit"]), EntityJson.Str(perms?["delete"]), Roles("read"), Roles("write"))
-            { RowAccess = RecordRowAccess.Parse(root["rowAccess"]) };
+            { RowAccess = RecordRowAccess.Parse(root["rowAccess"]), Rules = RecordRules.Parse(root["rules"]) };
     }
 
     private static bool? Bool(JsonNode? n) => n is JsonValue v && v.TryGetValue<bool>(out var b) ? b : null;

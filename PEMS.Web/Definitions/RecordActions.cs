@@ -145,6 +145,13 @@ public abstract class RecordWriteAction(IServiceScopeFactory scopes, string key)
             ? ActionOutcome.Refused(Msg($"The computed value '{field}' could not be worked out.", $"مقدار محاسبه‌ای «{field}» به دست نیامد."))
             : null;
 
+    /// <summary>SCRUM-1007: the refusal of a broken record rule, on the form field that carries the rule's field when the form maps it.</summary>
+    protected static ActionOutcome Refusal(JsonObject p, RecordRule rule)
+    {
+        var formField = rule.Field is null ? null : (p["map"] as JsonObject ?? []).FirstOrDefault(m => EntityJson.Str(m.Value) == rule.Field).Key;
+        return formField is null ? ActionOutcome.Refused(RecordRules.MessageOf(rule)) : ActionOutcome.Refused(formField, RecordRules.MessageOf(rule));
+    }
+
     /// <summary>A row as the deny rules and the returned values see it: dates as ISO text, numbers as numbers.</summary>
     protected static IReadOnlyDictionary<string, object?> Shown(Dictionary<string, object?> row) => row.ToDictionary(r => r.Key, r => RecordValues.Shown(r.Value), StringComparer.Ordinal);
 }
@@ -172,6 +179,7 @@ public sealed class RecordCreateAction(IServiceScopeFactory scopes) : RecordWrit
         if (Compute(type, row, invocation.UserName) is { } uncomputable) return uncomputable;
         if (CheckRequired(type, p, row, onlyMapped: false) is { } missing) return missing;
         if (EntityJson.Denied(p["deny"], (IReadOnlyDictionary<string, object?>?)null, invocation.Values, invocation.UserName, invocation.Roles) is { } denied) return ActionOutcome.Refused(denied);
+        if (await RecordRules.CheckAsync(services, db, type, row, null, invocation.UserName, ct) is { } broken) return Refusal(p, broken);   // SCRUM-1007
         if (await CheckUniqueAsync(db, type, p, row, null, invocation.UserName, ct) is { } duplicate) return duplicate;
         await InsertAsync(db, type, row, invocation.UserName, ct);
         var returned = Shown(row).ToDictionary(r => r.Key, r => (string?)EntityJson.Show(r.Value), StringComparer.Ordinal);
@@ -317,6 +325,7 @@ public sealed class RecordCreateFromAction(IServiceScopeFactory scopes) : Record
                 if (row.GetValueOrDefault(f.Name) is null or "") row[f.Name] = Fitting(RecordValues.Default(f, f.Default, invocation.UserName));
             if (Compute(type, row, invocation.UserName) is { } uncomputable) return uncomputable;
             if (CheckRequired(type, p, row, onlyMapped: false) is { } missing) return missing;
+            if (await RecordRules.CheckAsync(services, db, type, row, null, invocation.UserName, ct) is { } broken) return Refusal(p, broken);   // SCRUM-1007
             if (await CheckUniqueAsync(db, type, p, row, null, invocation.UserName, ct) is { } duplicate) return duplicate;
             await RecordCreateAction.InsertAsync(db, type, row, invocation.UserName, ct);
         }
@@ -342,6 +351,7 @@ public sealed class RecordUpdateAction(IServiceScopeFactory scopes) : RecordWrit
         // SCRUM-35: the computed fields follow the changed values
         if (Compute(type, merged, invocation.UserName) is { } uncomputable) return uncomputable;
         foreach (var f in type.Fields.Where(f => f.Compute is not null)) changes[f.Name] = merged[f.Name];
+        if (await RecordRules.CheckAsync(services, db, type, merged, id, invocation.UserName, ct) is { } broken) return Refusal(p, broken);   // SCRUM-1007
         if (await CheckUniqueAsync(db, type, p, merged, id, invocation.UserName, ct) is { } duplicate) return duplicate;
         var parameters = new List<object?> { invocation.UserName, id };
         var sets = new List<string> { "[UpdatedAtUtc] = SYSUTCDATETIME()", "[UpdatedBy] = @p0" };
