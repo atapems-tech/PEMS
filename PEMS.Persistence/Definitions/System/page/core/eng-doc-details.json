@@ -136,6 +136,15 @@
                 "section": {
                   "en": "Engineering & approval",
                   "fa": "مهندسی و تأیید"
+                },
+                "emptyText": {
+                  "en": "Not set",
+                  "fa": "تعیین نشده"
+                },
+                "emptyHref": "/f/eng-doc-edit?id={{id}}",
+                "emptyLabel": {
+                  "en": "Assign",
+                  "fa": "تعیین"
                 }
               },
               {
@@ -147,6 +156,27 @@
                 "section": {
                   "en": "Engineering & approval",
                   "fa": "مهندسی و تأیید"
+                },
+                "emptyText": {
+                  "en": "Not set",
+                  "fa": "تعیین نشده"
+                },
+                "emptyHref": "/f/eng-doc-edit?id={{id}}",
+                "emptyLabel": {
+                  "en": "Assign",
+                  "fa": "تعیین"
+                }
+              },
+              {
+                "key": "checkedSignature",
+                "label": {
+                  "en": "Checker signature",
+                  "fa": "امضای بررسی‌کننده"
+                },
+                "type": "image",
+                "section": {
+                  "en": "Engineering & approval",
+                  "fa": "مهندسی و تأیید"
                 }
               },
               {
@@ -155,6 +185,18 @@
                   "en": "Approved by",
                   "fa": "تأییدکننده"
                 },
+                "section": {
+                  "en": "Engineering & approval",
+                  "fa": "مهندسی و تأیید"
+                }
+              },
+              {
+                "key": "approvedSignature",
+                "label": {
+                  "en": "Approver signature",
+                  "fa": "امضای تأییدکننده"
+                },
+                "type": "image",
                 "section": {
                   "en": "Engineering & approval",
                   "fa": "مهندسی و تأیید"
@@ -244,6 +286,13 @@
                           "en": "+ Add Comment",
                           "fa": "+ افزودن نظر"
                         }
+                      },
+                      {
+                        "label": {
+                          "en": "View all",
+                          "fa": "مشاهده‌ی همه"
+                        },
+                        "tab": "comments"
                       }
                     ]
                   },
@@ -264,6 +313,13 @@
                           "en": "Upload file",
                           "fa": "بارگذاری فایل"
                         }
+                      },
+                      {
+                        "label": {
+                          "en": "View all",
+                          "fa": "مشاهده‌ی همه"
+                        },
+                        "tab": "files"
                       }
                     ]
                   }
