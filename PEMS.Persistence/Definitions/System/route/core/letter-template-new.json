@@ -13,7 +13,7 @@
   },
   "payload": {
     "pattern": "LetterTemplate/Edit",
-    "target": "/f/letter-template-edit",
+    "target": "/f/letter-template-create",
     "permanent": false
   }
 }

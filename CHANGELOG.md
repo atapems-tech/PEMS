@@ -3,6 +3,12 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-04 - SCRUM-1068: letter templates on the generic entity provider (hamid)
+
+### Changed
+
+- SCRUM-1068 (Robust DEC B4, approach (a)): the letter template list, the edit form, the save and the activate/deactivate switch run on the generic `entity` grid and the `entity.create`/`entity.update`/`entity.toggle` handlers over the existing `LetterTemplates` table (entity `LetterTemplate`, Correspondence.Approve as before). The save rules of `LetterTemplateService` are definition `required`, `unique` (name per letter type) and `deny` rules with fa+en messages. A new template opens `/f/letter-template-create`; the old `LetterTemplate/Edit` address goes there. The status column reads `isActive`. The token check (`LetterTemplatePage.CheckTokens`, run as the handlers' `validate`) and the sample preview stay operations: no generic input expresses them yet. `LetterTemplateSeeder` stays: a reference-data binding needs a stable key the table does not have.
+
 ## 2026-12-04 - SCRUM-1119: transmittal project choices on the generic entity provider (hamid)
 
 ### Changed

@@ -13,14 +13,19 @@
   },
   "payload": {
     "kind": "handler",
-    "handler": "operation.invoke",
+    "handler": "entity.toggle",
     "parameters": {
-      "model": "LetterTemplatePage",
-      "action": "SetActive",
-      "args": {
-        "id": "field:id",
-        "active": "literal:true"
-      }
+      "entity": "LetterTemplate",
+      "property": "IsActive",
+      "deny": [
+        {
+          "when": "row.IsActive == true",
+          "message": {
+            "en": "The template is already active.",
+            "fa": "قالب از قبل فعال است."
+          }
+        }
+      ]
     },
     "success": {
       "en": "Template activated.",

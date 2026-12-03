@@ -1,16 +1,13 @@
-using PEMS.Application.DTOs;
+using System.Globalization;
+using PEMS.Application.Common;
 using PEMS.Application.Interfaces;
+using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Services;
 
-/// <summary>SCRUM-717: the letter template list, load, save and switch of LetterTemplateController (same service, same order and messages).</summary>
+/// <summary>SCRUM-717: the letter template operations. SCRUM-1068: the list, load, save and switch moved to the generic entity provider and handlers; the preview and the token check stay.</summary>
 public sealed class LetterTemplateOperations(ILetterTemplateService templates) : ILetterTemplateOperations
 {
-    public async Task<List<LetterTemplateRow>> TemplatesAsync()
-        => (await templates.ListAsync(null, includeInactive: true)).Select(t => new LetterTemplateRow(t.LetterTemplateId, t.Name, t.LetterType ?? "", t.Subject, t.Priority, t.ConfidentialityLevel, t.IsActive, t.IsActive ? "Active" : "Inactive")).ToList();
-
-    public Task<LetterTemplateDto?> TemplateAsync(int id) => templates.GetAsync(id);
-
     public async Task<List<LetterTemplatePreviewRow>> PreviewAsync(int id)
     {
         var t = await templates.GetAsync(id);
@@ -20,18 +17,16 @@ public sealed class LetterTemplateOperations(ILetterTemplateService templates) :
             ["Date"] = DateTime.Today.ToString("yyyy-MM-dd"), ["UserName"] = "Sample User", ["LetterType"] = t.LetterType ?? "Outgoing", ["ParentNumber"] = "LTR-0001", ["ParentSubject"] = "Sample subject",
             ["ParentDate"] = DateTime.Today.ToString("yyyy-MM-dd"), ["Counterparty"] = "Sample Company", ["ParentProject"] = "Sample Project"
         };
-        return [new LetterTemplatePreviewRow(t.LetterTemplateId, t.Name, t.LetterType ?? "", t.Priority, t.ConfidentialityLevel, PEMS.Application.Common.LetterTemplatePlaceholders.Apply(t.Subject, sample, htmlEncode: false), PEMS.Application.Common.LetterTemplatePlaceholders.Apply(t.Body, sample, htmlEncode: true) ?? "")];
+        return [new LetterTemplatePreviewRow(t.LetterTemplateId, t.Name, t.LetterType ?? "", t.Priority, t.ConfidentialityLevel, LetterTemplatePlaceholders.Apply(t.Subject, sample, htmlEncode: false), LetterTemplatePlaceholders.Apply(t.Body, sample, htmlEncode: true) ?? "")];
     }
 
-    public async Task<(bool Success, string? Error)> SaveAsync(int? id, string name, string? letterType, string subject, string? body, string priority, string confidentialityLevel, bool isActive = true)
+    public Task<(bool Success, string? Error)> CheckTokensAsync(string? subject, string? body, string? culture = null)
     {
-        var (success, error, _) = await templates.SaveAsync(new LetterTemplateDto
-        {
-            LetterTemplateId = id ?? 0, Name = name, LetterType = string.IsNullOrWhiteSpace(letterType) ? null : letterType, Subject = subject, Body = body, Priority = priority, ConfidentialityLevel = confidentialityLevel, IsActive = isActive
-        });
-        return (success, error);
+        var unknown = LetterTemplatePlaceholders.Unknown(subject).Concat(LetterTemplatePlaceholders.Unknown(body)).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        if (unknown.Count == 0) return Task.FromResult<(bool, string?)>((true, null));
+        var found = string.Join(", ", unknown.Select(u => "{{" + u + "}}"));
+        var allowed = string.Join(", ", LetterTemplatePlaceholders.All.Select(a => "{{" + a + "}}"));
+        var message = TranslatableText.Of(("en", $"Unknown placeholder: {found} - allowed placeholders: {allowed}"), ("fa", $"نشانه‌ی جایگزینی ناشناخته: {found} - نشانه‌های مجاز: {allowed}"));
+        return Task.FromResult<(bool, string?)>((false, message.Resolve(CultureInfo.InvariantCulture, string.IsNullOrWhiteSpace(culture) ? "fa" : culture)));
     }
-
-    public async Task<(bool Success, string? Error)> SetActiveAsync(int id, bool active)
-        => await templates.SetActiveAsync(id, active) ? (true, null) : (false, "Template not found.");
 }

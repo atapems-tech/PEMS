@@ -1,0 +1,211 @@
+{
+  "kind": "form",
+  "key": "letter-template-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "New letter template",
+    "fa": "قالب نامه‌ی جدید"
+  },
+  "description": {
+    "en": "New letter template",
+    "fa": "قالب نامه‌ی جدید"
+  },
+  "payload": {
+    "id": "letter-template-create",
+    "title": {
+      "en": "Letter template",
+      "fa": "قالب نامه"
+    },
+    "submitLabel": {
+      "en": "Save",
+      "fa": "ذخیره"
+    },
+    "actionKey": "letter-template-create",
+    "columns": 2,
+    "permission": "Correspondence.Approve",
+    "fields": [
+      {
+        "name": "name",
+        "label": {
+          "en": "Template name",
+          "fa": "نام قالب"
+        },
+        "kind": "text",
+        "required": true,
+        "messages": {
+          "required": {
+            "en": "This field is required.",
+            "fa": "این فیلد الزامی است."
+          }
+        },
+        "maxLength": 150
+      },
+      {
+        "name": "letterType",
+        "label": {
+          "en": "Type",
+          "fa": "نوع"
+        },
+        "kind": "select",
+        "options": [
+          {
+            "value": "",
+            "label": {
+              "en": "All types",
+              "fa": "همه‌ی انواع"
+            }
+          },
+          {
+            "value": "Incoming",
+            "label": {
+              "en": "Incoming",
+              "fa": "وارده"
+            }
+          },
+          {
+            "value": "Outgoing",
+            "label": {
+              "en": "Outgoing",
+              "fa": "صادره"
+            }
+          },
+          {
+            "value": "Internal",
+            "label": {
+              "en": "Internal",
+              "fa": "داخلی"
+            }
+          }
+        ]
+      },
+      {
+        "name": "subject",
+        "label": {
+          "en": "Subject",
+          "fa": "موضوع"
+        },
+        "kind": "text",
+        "required": true,
+        "messages": {
+          "required": {
+            "en": "This field is required.",
+            "fa": "این فیلد الزامی است."
+          }
+        },
+        "maxLength": 300,
+        "span": 2
+      },
+      {
+        "name": "body",
+        "label": {
+          "en": "Body",
+          "fa": "متن"
+        },
+        "kind": "richText",
+        "span": 2,
+        "helpText": {
+          "en": "Placeholders you can use. Type a token such as {{Date}} in the subject or body; it is replaced when the template is applied. Unknown tokens are rejected when you save. {{Date}} today's date; {{UserName}} your full name; {{LetterType}} Incoming, Outgoing or Internal; {{SenderName}} your full name; {{SenderTitle}} your job title; {{SenderDepartment}} your department. Only filled on the Reply screen (left as typed when creating a new letter): {{ParentNumber}} number of the letter being answered; {{ParentSubject}} subject of the letter being answered; {{ParentDate}} date of the letter being answered; {{Counterparty}} the other party of that letter; {{ParentProject}} project of that letter.",
+          "fa": "نشانه‌های قابل استفاده. نشانه‌ای مانند {{Date}} را در موضوع یا متن بنویسید؛ هنگام اعمال قالب جایگزین می‌شود. نشانه‌ی ناشناخته هنگام ذخیره رد می‌شود. {{Date}} تاریخ امروز؛ {{UserName}} نام کامل شما؛ {{LetterType}} نوع نامه (Incoming/Outgoing/Internal)؛ {{SenderName}} نام کامل شما؛ {{SenderTitle}} سمت شما؛ {{SenderDepartment}} واحد سازمانی شما. فقط در صفحه‌ی پاسخ مقدار می‌گیرند (در ایجاد نامه‌ی جدید همان‌طور که تایپ شده می‌مانند): {{ParentNumber}} شماره‌ی نامه‌ای که به آن پاسخ می‌دهید؛ {{ParentSubject}} موضوع نامه‌ای که به آن پاسخ می‌دهید؛ {{ParentDate}} تاریخ نامه‌ای که به آن پاسخ می‌دهید؛ {{Counterparty}} طرف مقابل آن نامه؛ {{ParentProject}} پروژه‌ی آن نامه."
+        }
+      },
+      {
+        "name": "priority",
+        "label": {
+          "en": "Priority",
+          "fa": "اولویت"
+        },
+        "kind": "select",
+        "required": true,
+        "messages": {
+          "required": {
+            "en": "This field is required.",
+            "fa": "این فیلد الزامی است."
+          }
+        },
+        "options": [
+          {
+            "value": "Normal",
+            "label": {
+              "en": "Normal",
+              "fa": "عادی"
+            }
+          },
+          {
+            "value": "Low",
+            "label": {
+              "en": "Low",
+              "fa": "کم"
+            }
+          },
+          {
+            "value": "High",
+            "label": {
+              "en": "High",
+              "fa": "زیاد"
+            }
+          },
+          {
+            "value": "Urgent",
+            "label": {
+              "en": "Urgent",
+              "fa": "فوری"
+            }
+          }
+        ]
+      },
+      {
+        "name": "confidentialityLevel",
+        "label": {
+          "en": "Confidentiality",
+          "fa": "محرمانگی"
+        },
+        "kind": "select",
+        "required": true,
+        "messages": {
+          "required": {
+            "en": "This field is required.",
+            "fa": "این فیلد الزامی است."
+          }
+        },
+        "options": [
+          {
+            "value": "Internal",
+            "label": {
+              "en": "Internal",
+              "fa": "Internal"
+            }
+          },
+          {
+            "value": "Public",
+            "label": {
+              "en": "Public",
+              "fa": "Public"
+            }
+          },
+          {
+            "value": "Confidential",
+            "label": {
+              "en": "Confidential",
+              "fa": "Confidential"
+            }
+          },
+          {
+            "value": "Restricted",
+            "label": {
+              "en": "Restricted",
+              "fa": "Restricted"
+            }
+          },
+          {
+            "value": "HighlyConfidential",
+            "label": {
+              "en": "HighlyConfidential",
+              "fa": "HighlyConfidential"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -24,10 +24,6 @@
     "actionKey": "letter-template-save",
     "columns": 2,
     "permission": "Correspondence.Approve",
-    "load": {
-      "model": "LetterTemplatePage",
-      "action": "One"
-    },
     "fields": [
       {
         "name": "name",
