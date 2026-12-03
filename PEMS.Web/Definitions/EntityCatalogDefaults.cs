@@ -200,5 +200,13 @@ internal static class EntityCatalogDefaults
         // Robust DEC B7 MNT, crews (SCRUM-1107): the maintenance roles, read with Crew.View as CrewAdmin.RoleChoices checked; read only, the role master data stays where it is
         .Add<MaintenanceRole>("MaintenanceRoleId", e => e.Read("Crew.View").Readable("Name", "DisciplineId", "Level", "IsCrewLeadRole", "IsActive", "CreatedDate"))
         // Robust DEC B7 MNT, job plans (SCRUM-1127): the tasks of a job plan, read only, with the view permission of the JobPlanPage operations (JobPlan.View); add and remove stay on the job plan service
-        .Add<MaintenanceTask>("MaintenanceTaskId", e => e.Read("JobPlan.View").Readable("JobPlanId", "TaskNumber", "Title", "Description", "EstimatedDurationMinutes", "IsActive"));
+        .Add<MaintenanceTask>("MaintenanceTaskId", e => e.Read("JobPlan.View").Readable("JobPlanId", "TaskNumber", "Title", "Description", "EstimatedDurationMinutes", "IsActive"))
+        // B2 PRD (Robust DEC, SCRUM-1076): production targets, outputs and losses, read only with Production.View, the permission the production read operations check.
+        // Writes stay on IProductionTargetService and IProductionRunService (outputs post inventory); B3 and the B2 run slices read these through the generic grid and aggregate
+        .Add<ProductionTarget>("ProductionTargetId", e => e.Read("Production.View")
+            .Readable("TargetDate", "ProductionOrderId", "MaterialItemId", "ProductionWorkCenterId", "ShiftDefinitionId", "TargetQuantity", "UomId", "IsActive", "CreatedDate"))
+        .Add<ProductionOutput>("ProductionOutputId", e => e.Read("Production.View")
+            .Readable("ProductionRunId", "MaterialItemId", "ProductionBatchId", "Quantity", "UomId", "OutputClassification", "InventoryTransactionId", "EmployeeId", "TransactionDate", "Notes"))
+        .Add<ProductionLoss>("ProductionLossId", e => e.Read("Production.View")
+            .Readable("ProductionRunId", "Quantity", "UomId", "LossCategory", "EmployeeId", "TransactionDate", "Notes"));
 }
