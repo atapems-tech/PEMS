@@ -509,6 +509,7 @@ public static class RecordSchemaApplier
         if (types.Count == 0) return problems;
         await RecordDb.ExecuteAsync(db, RecordSql.EnsureSchema, [], ct);
         int created = 0, added = 0;
+        var addedRollups = new Dictionary<RecordType, List<string>>();   // SCRUM-35: rollup columns added to a table that has rows
         foreach (var type in types)
         {
             try
@@ -526,7 +527,13 @@ public static class RecordSchemaApplier
                 var declared = columns.ToDictionary(c => (string)c["name"]!, c => RecordSql.Declared((string)c["type"]!, Convert.ToInt32(c["max"], CultureInfo.InvariantCulture), Convert.ToInt32(c["precision"], CultureInfo.InvariantCulture), Convert.ToInt32(c["scale"], CultureInfo.InvariantCulture)), StringComparer.OrdinalIgnoreCase);
                 foreach (var field in type.Fields)
                 {
-                    if (!declared.TryGetValue(field.Name, out var existing)) { await RecordDb.ExecuteAsync(db, RecordSql.AddColumn(type, field), [], ct); added++; continue; }
+                    if (!declared.TryGetValue(field.Name, out var existing))
+                    {
+                        await RecordDb.ExecuteAsync(db, RecordSql.AddColumn(type, field), [], ct);
+                        added++;
+                        if (field.Rollup is not null) (addedRollups.TryGetValue(type, out var list) ? list : addedRollups[type] = []).Add(field.Name);
+                        continue;
+                    }
                     if (!string.Equals(existing, field.SqlType, StringComparison.OrdinalIgnoreCase))
                         problems.Add($"record-type {type.Key}: the column '{field.Name}' is {existing}, the definition says {field.SqlType}; it is kept as it is until the schema-change planner moves it.");
                 }
@@ -543,6 +550,13 @@ public static class RecordSchemaApplier
         // SCRUM-1007: the settings and counted record types of the save rules exist and have the names the rules use
         var typesByKey = types.ToDictionary(t => t.Key, StringComparer.Ordinal);
         foreach (var t in types) problems.AddRange(RecordRules.Problems(t, typesByKey));
+        // SCRUM-35: the child record types of the rollup fields exist and point back; a rollup column just added is worked out for the rows the table has
+        foreach (var t in types) problems.AddRange(RecordRollups.Problems(t, typesByKey));
+        foreach (var (t, names) in addedRollups)
+        {
+            try { await RecordRollups.RecomputeAsync(db, t, names, typesByKey, ct); }
+            catch (DbException ex) { problems.Add($"record-type {t.Key}: the rollup fields could not be worked out: {ex.Message}"); }
+        }
         log?.LogInformation("Record types: {Types} read, {Created} tables created, {Added} columns added.", types.Count, created, added);
         foreach (var p in problems) log?.LogError("Record type problem: {Problem}", p);
         return problems;

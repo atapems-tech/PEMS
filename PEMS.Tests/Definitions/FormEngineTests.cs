@@ -285,9 +285,9 @@ public sealed class FormEngineTests
     public void A_form_type_takes_the_same_name_check_as_a_component_type()   // SCRUM-936
     {
         var kind = new FormDefinitionKind();
-        string With(string? type) => JsonSerializer.Serialize(Form(F("a")) with { ActionKey = "generate", Type = type }, PemsJson.Options);
+        string With(string? type) => JsonSerializer.Serialize(Form(F("a")) with { ActionKey = "generate", Variant = type }, PemsJson.Options);
         Assert.Empty(kind.Validate(With("compact"), new DefinitionLimits()));
         Assert.Empty(kind.Validate(With(null), new DefinitionLimits()));
-        Assert.Contains(kind.Validate(With("Strategy Edit"), new DefinitionLimits()), e => e.Pointer == "/type" && e.Code == "pattern");
+        Assert.Contains(kind.Validate(With("Strategy Edit"), new DefinitionLimits()), e => e.Pointer == "/variant" && e.Code == "pattern");
     }
 }

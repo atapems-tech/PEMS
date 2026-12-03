@@ -34,6 +34,9 @@ public sealed record RecordField(string Name, string Type, int? MaxLength, bool 
     /// <summary>SCRUM-35: the number pattern of a text field (<c>RSK-{jyyyy}-{seq:4}</c>) the engine fills on create when the value is empty; see <see cref="RecordNumbering"/>.</summary>
     public string? Numbering { get; init; }
 
+    /// <summary>SCRUM-35: the total of child records this field keeps (null = an ordinary field); the engine writes it, see <see cref="RecordRollups"/>.</summary>
+    public RecordRollup? Rollup { get; init; }
+
     /// <summary>The SQL Server column type; every field column allows null (a column added later has no value in the old rows; required is the handlers' rule).</summary>
     public string SqlType => Type switch
     {
@@ -78,7 +81,7 @@ public sealed class RecordTypeKind : IDefinitionKind
 {
     public const int MaxFields = 200;
     public static readonly IReadOnlySet<string> FieldTypes = new HashSet<string>(StringComparer.Ordinal) { "text", "number", "decimal", "date", "datetime", "bool", "choice", "lookup", "user", "file", "status" };
-    private static readonly HashSet<string> FieldProperties = new(StringComparer.Ordinal) { "name", "type", "title", "description", "maxLength", "multiline", "precision", "scale", "required", "unique", "target", "list", "workflow", "default", "min", "max", "compute", "numbering" };
+    private static readonly HashSet<string> FieldProperties = new(StringComparer.Ordinal) { "name", "type", "title", "description", "maxLength", "multiline", "precision", "scale", "required", "unique", "target", "list", "workflow", "default", "min", "max", "compute", "numbering", "rollup" };
 
     public string Key => "record-type";
 
@@ -129,6 +132,7 @@ public sealed class RecordTypeKind : IDefinitionKind
                 if (type != "text" || EntityJson.Str(numbering) is not { } pattern || !RecordNumbering.Pattern.IsMatch(pattern)) errors.Add(new($"{at}/numbering", "invalid-pattern", "Def_Err_Pattern", "numbering is for a text field: fixed letters, digits and - / . _ with {yyyy} {jyyyy} {mm} {jmm}, ending with {seq:N} (N 1 to 9)."));
                 else if (f["compute"] is not null) errors.Add(new($"{at}/numbering", "overlap", "Def_Err_Overlap", "A field is computed or numbered, not both."));
             }
+            RecordRollups.Validate(f, type, at, errors);   // SCRUM-35
             foreach (var bound in new[] { "min", "max" })
                 if (f[bound] is { } b && (type is not ("number" or "decimal") || !(b is JsonValue bv && bv.TryGetValue<decimal>(out _)))) errors.Add(new($"{at}/{bound}", "wrong-type", "Def_Err_Type", $"{bound} is a number, for a number or decimal field."));
             if (f["default"] is { } d && name is not null && model.Field(name) is { } parsed && d is JsonValue dv && dv.GetValueKind() != JsonValueKind.Null
@@ -181,7 +185,7 @@ public sealed class RecordTypeKind : IDefinitionKind
         var fields = (root["fields"] as JsonArray ?? []).OfType<JsonObject>().Where(f => EntityJson.Str(f["name"]) is not null && EntityJson.Str(f["type"]) is not null).Select(f => new RecordField(
             EntityJson.Str(f["name"])!, EntityJson.Str(f["type"])!, Int(f["maxLength"]), Bool(f["multiline"]) ?? false, Int(f["precision"]) ?? 18, Int(f["scale"]) ?? 2,
             Bool(f["required"]) ?? false, Bool(f["unique"]) ?? false, EntityJson.Str(f["target"]), EntityJson.Str(f["list"]), EntityJson.Str(f["workflow"]), f["default"]?.DeepClone(),
-            Dec(f["min"]), Dec(f["max"])) { Compute = EntityJson.Str(f["compute"]), Numbering = EntityJson.Str(f["numbering"]) }).ToList();
+            Dec(f["min"]), Dec(f["max"])) { Compute = EntityJson.Str(f["compute"]), Numbering = EntityJson.Str(f["numbering"]), Rollup = RecordRollups.Parse(f["rollup"]) }).ToList();
         var perms = root["permissions"] as JsonObject;
         var roles = root["roles"] as JsonObject;
         IReadOnlyCollection<string>? Roles(string k) => roles?[k] is JsonArray a ? a.Select(EntityJson.Str).OfType<string>().ToList() : null;
