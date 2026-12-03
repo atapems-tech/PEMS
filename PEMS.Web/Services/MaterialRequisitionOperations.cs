@@ -41,9 +41,6 @@ public sealed class MaterialRequisitionOperations(IMaterialRequisitionService se
     public async Task<List<MaterialRequisitionPartRow>> PartLookupAsync(string? q = null)
         => (await parts.SearchExistingPartsAsync(q)).Select(h => new MaterialRequisitionPartRow(h.PartNumber, string.IsNullOrWhiteSpace(h.Description) ? h.PartNumber : $"{h.PartNumber} — {h.Description}", h.Description ?? "", h.Unit ?? "")).ToList();
 
-    public async Task<List<ReportChoiceRow>> ProjectsAsync()
-        => (await context.Projects.AsNoTracking().Where(x => x.IsActive).Select(x => new { x.ProjectId, x.ProjectName }).ToListAsync()).Select(x => new ReportChoiceRow(x.ProjectId.ToString(CultureInfo.InvariantCulture), x.ProjectName)).ToList();
-
     public async Task<List<ReportChoiceRow>> DisciplinesAsync()
         => (await context.Disciplines.AsNoTracking().Where(x => x.IsActive).Select(x => new { x.DisciplineId, x.Name }).ToListAsync()).Select(x => new ReportChoiceRow(x.DisciplineId.ToString(CultureInfo.InvariantCulture), x.Name)).ToList();
 
