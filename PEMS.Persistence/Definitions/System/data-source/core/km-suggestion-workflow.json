@@ -1,0 +1,22 @@
+{
+  "kind": "data-source",
+  "key": "km-suggestion-workflow",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "گردش‌کار پیشنهاد",
+    "en": "Workflow of the suggestion"
+  },
+  "description": {
+    "fa": "مراحل، اقدام‌های در انتظار و تاریخچه‌ی گردش‌کار یک پیشنهاد.",
+    "en": "Stages, waiting actions and history of the workflow of one suggestion."
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record-workflow",
+    "parameters": {
+      "recordType": "km-suggestion",
+      "workflow": "km-suggestion"
+    }
+  }
+}

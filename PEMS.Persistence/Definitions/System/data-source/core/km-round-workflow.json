@@ -1,0 +1,22 @@
+{
+  "kind": "data-source",
+  "key": "km-round-workflow",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "گردش‌کار دور شناسایی",
+    "en": "Workflow of the identification round"
+  },
+  "description": {
+    "fa": "مراحل، اقدام‌های در انتظار و تاریخچه‌ی گردش‌کار یک دور شناسایی.",
+    "en": "Stages, waiting actions and history of the workflow of one identification round."
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record-workflow",
+    "parameters": {
+      "recordType": "km-round",
+      "workflow": "km-round-approval"
+    }
+  }
+}

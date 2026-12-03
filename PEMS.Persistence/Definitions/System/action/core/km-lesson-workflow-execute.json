@@ -1,0 +1,27 @@
+{
+  "kind": "action",
+  "key": "km-lesson-workflow-execute",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "اقدام گردش‌کار درس‌آموخته",
+    "en": "Workflow action on the lesson learned"
+  },
+  "description": {
+    "fa": "یک اقدام (تأیید، برگشت، رد) را روی گردش‌کار رکورد اجرا می‌کند.",
+    "en": "Runs one action (approve, return, reject) on the workflow of the record."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "workflow.execute",
+    "parameters": {
+      "objectTypes": [
+        "km-lesson"
+      ]
+    },
+    "success": {
+      "fa": "اقدام ثبت شد.",
+      "en": "Action recorded."
+    }
+  }
+}

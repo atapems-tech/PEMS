@@ -1,0 +1,22 @@
+{
+  "kind": "data-source",
+  "key": "km-lesson-workflow",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "گردش‌کار درس‌آموخته",
+    "en": "Workflow of the lesson learned"
+  },
+  "description": {
+    "fa": "مراحل، اقدام‌های در انتظار و تاریخچه‌ی گردش‌کار یک درس‌آموخته.",
+    "en": "Stages, waiting actions and history of the workflow of one lesson learned."
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record-workflow",
+    "parameters": {
+      "recordType": "km-lesson",
+      "workflow": "km-lesson-review"
+    }
+  }
+}
