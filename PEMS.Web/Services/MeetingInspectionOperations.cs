@@ -5,22 +5,20 @@ using PEMS.Web.Security;
 
 namespace PEMS.Web.Services;
 
-/// <summary>SCRUM-707, 728: the meeting and inspection controllers over their services.</summary>
-public sealed class MeetingInspectionOperations(IMeetingService meetings, ITaskService tasks, IInspectionService inspections, IWorkRequestService workRequests, PEMSDbContext context, ICurrentUserService currentUser) : IMeetingInspectionOperations
+/// <summary>SCRUM-707, 728: the meeting attendees and action items and the inspection controllers over their services (SCRUM-1100: the rest of the meetings is generic entity definitions).</summary>
+public sealed class MeetingInspectionOperations(ITaskService tasks, IInspectionService inspections, IWorkRequestService workRequests, PEMSDbContext context, ICurrentUserService currentUser) : IMeetingInspectionOperations
 {
-    public async Task<List<MeetingRow>> MeetingsAsync() => (await meetings.GetAllAsync()).Select(m => new MeetingRow(m.MeetingId, m.Title, m.MeetingDate, m.Location ?? "", m.OrganizerName ?? "", m.ProjectName ?? "", m.Status, m.AttendeeCount, m.ActionItemCount)).ToList();
-
-    public async Task<List<MeetingHeadRow>> MeetingHeadAsync(int id)
+    // the attendees of the meeting, named as the meeting detail named them: the employee's full name, else the external name, else "-"
+    public async Task<List<MeetingAttendeeRow>> MeetingAttendeesAsync(int id)
     {
-        var d = await meetings.GetDetailAsync(id);
-        if (d is null) return [];
-        var m = d.Meeting;
-        return [new MeetingHeadRow(m.MeetingId, m.Title, m.MeetingDate, m.Location ?? "", m.OrganizerName ?? "", m.ProjectName ?? "", m.Status, d.Agenda ?? "", d.MinutesNotes ?? "")];
+        if (!await context.Meetings.AnyAsync(x => x.MeetingId == id)) return [];
+        return (await context.MeetingAttendees.AsNoTracking().Include(x => x.Employee).Where(x => x.MeetingId == id).ToListAsync())
+            .Select(a => new MeetingAttendeeRow(a.MeetingAttendeeId, a.Employee != null ? a.Employee.FirstName + " " + a.Employee.LastName : a.ExternalName ?? "-", a.IsRequired, a.Attended)).ToList();
     }
 
-    public async Task<List<MeetingAttendeeRow>> MeetingAttendeesAsync(int id) => (await meetings.GetDetailAsync(id))?.Attendees.Select(a => new MeetingAttendeeRow(a.MeetingAttendeeId, a.DisplayName, a.IsRequired, a.Attended)).ToList() ?? [];
-
-    public async Task<List<MeetingActionItemRow>> MeetingActionItemsAsync(int id) => (await meetings.GetDetailAsync(id))?.ActionItems.Select(t => new MeetingActionItemRow(t.TaskItemId, t.Title, t.AssignedToEmployeeName ?? "", t.DueDate, t.Priority, t.Status, t.IsOverdue)).ToList() ?? [];
+    // the tasks related to the meeting (the same read the meeting detail used: active, newest first, with the assignee's name and the overdue flag)
+    public async Task<List<MeetingActionItemRow>> MeetingActionItemsAsync(int id) => (await tasks.GetForRelatedAsync("Meeting", id))
+        .Select(t => new MeetingActionItemRow(t.TaskItemId, t.Title, t.AssignedToEmployeeName ?? "", t.DueDate, t.Priority, t.Status, t.IsOverdue)).ToList();
 
     public async Task<(bool Success, string? Error)> AddMeetingActionItemAsync(int meetingId, string title, int? assignedToEmployeeId = null, DateTime? dueDate = null)
     {

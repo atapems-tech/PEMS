@@ -13,15 +13,19 @@
   },
   "payload": {
     "kind": "handler",
-    "handler": "operation.invoke",
+    "handler": "entity.create",
     "parameters": {
-      "model": "Meeting",
-      "action": "AddAttendee",
-      "args": {
-        "meetingId": "field:meetingId",
-        "employeeId": "field:employeeId",
-        "externalName": "field:externalName",
-        "isRequired": "literal:true"
+      "entity": "MeetingAttendee",
+      "map": {
+        "meetingId": "MeetingId",
+        "employeeId": "EmployeeId",
+        "externalName": "ExternalName"
+      },
+      "required": [
+        "MeetingId"
+      ],
+      "defaults": {
+        "IsRequired": true
       }
     },
     "success": {

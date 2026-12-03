@@ -13,18 +13,21 @@
   },
   "payload": {
     "kind": "handler",
-    "handler": "operation.invoke",
+    "handler": "entity.create",
     "parameters": {
-      "model": "Meeting",
-      "action": "Create",
-      "args": {
-        "title": "field:title",
-        "meetingDate": "field:meetingDate",
-        "location": "field:location",
-        "organizerName": "field:organizerName",
-        "projectId": "field:projectId",
-        "agenda": "field:agenda"
-      }
+      "entity": "Meeting",
+      "map": {
+        "title": "Title",
+        "meetingDate": "MeetingDate",
+        "location": "Location",
+        "organizerName": "OrganizerName",
+        "projectId": "ProjectId",
+        "agenda": "Agenda"
+      },
+      "required": [
+        "Title",
+        "MeetingDate"
+      ]
     },
     "success": {
       "en": "Meeting scheduled.",

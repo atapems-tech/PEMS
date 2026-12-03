@@ -52,14 +52,14 @@
                 }
               },
               {
-                "key": "organizer",
+                "key": "organizerName",
                 "label": {
                   "en": "Organizer",
                   "fa": "برگزارکننده"
                 }
               },
               {
-                "key": "project",
+                "key": "projectName",
                 "label": {
                   "en": "Project",
                   "fa": "پروژه"
@@ -99,7 +99,7 @@
             "blocks": [
               {
                 "type": "link",
-                "href": "/f/meeting-update-minutes?meetingId={{params.id}}",
+                "href": "/f/meeting-update-minutes/{{params.id}}?meetingId={{params.id}}",
                 "text": {
                   "en": "Minutes and status",
                   "fa": "صورتجلسه و وضعیت"
@@ -179,7 +179,7 @@
                       "en": "Mark attendance",
                       "fa": "ثبت حضور"
                     },
-                    "url": "/f/meeting-mark-attended?meetingAttendeeId={id}&meetingId={{params.id}}&attended=true",
+                    "url": "/f/meeting-mark-attended/{id}?meetingId={{params.id}}&attended=true",
                     "method": "get"
                   }
                 ]

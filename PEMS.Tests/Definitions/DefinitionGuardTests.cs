@@ -30,7 +30,7 @@ public class DefinitionGuardTests
     // guarded inside the service (the roles go in as an argument) or open to any signed-in user, exactly as the controllers they replaced
     private static readonly HashSet<string> GuardedInTheService = new(StringComparer.Ordinal)
     {
-        "Meeting.Create", "Meeting.UpdateMinutes", "Meeting.AddAttendee", "Meeting.MarkAttended", "Meeting.AddActionItem",
+        "Meeting.AddActionItem",   // SCRUM-1100: the other meeting writes are entity.create / entity.update
         "TechnicalQuery.Raise", "TechnicalQuery.Respond", "TechnicalQuery.Confirm", "TechnicalQuery.Reopen"
     };
 
