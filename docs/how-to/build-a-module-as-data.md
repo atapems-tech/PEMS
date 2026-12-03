@@ -202,3 +202,31 @@ Synthetic only. Applied where `Definitions__Samples__Apply=true` (demo, UAT, loc
 ## 4. When something is missing
 
 Write a generic engine or component request (chapter 10 section 4), keep going with the rest, and never add module code. Known open engine items are listed in ADR-0017 "Consequences".
+
+### 4.1 Capability map (2026-12-03): what a process module asks for and where it lives
+
+| Need | Use | Status |
+|---|---|---|
+| Records with text, number, decimal, Jalali date, choice, lookup, person (`user`), file, status | `record-type` (dates show in Jalali in fa through the date component) | on `main` (SCRUM-34/38) |
+| Value lists without C# | `reference-data` with `recordType` (twins `name`/`nameFa`) | on `main` (SCRUM-1001) |
+| Child rows (lines, actions, controls) | a child `record-type` with a `lookup` to the parent; the detail page lists them with a `record` grid filtered by the parent id; quick lines inside one form: `itemRows` field (SCRUM-996) | on `main` |
+| Totals of child rows | `record-aggregate` read filtered by the parent; a total of the record's own values: `compute` | on `main` |
+| Computed fields (score, level, saving) | record-type field `compute` | on `main` (SCRUM-35 slice 1) |
+| Auto-numbering (RSK-1405-0001) | record-type text field `numbering` | on `main` (SCRUM-35 slice 1) |
+| Dependent select (list B filtered by A) | form field `dependsOn`, `dependsSource`, `dependsArg` | on `main` |
+| Field visible, required or read-only per workflow state or role | form field `visible`, `requiredWhen`, `readOnlyWhen` (roots `values`, `user.roles`; put `status` in the form as a hidden field) and, for enforcement, the action's `deny` rules (roots `row`, `values`, `user`) | on `main`; designer UI and state-scoped validation: #47, #460 |
+| Workflow guards, separation of duties | transition `permission`, `condition`, `forbidInitiator`; action `deny` | on `main` (SCRUM-999) |
+| "My rows" filter | data-source `where` with `"$user"` | on `main` |
+| Row access by level or unit for every read and write | record-type `rowAccess` | SCRUM-1005 |
+| Checklist rows generated from a template list | step `record.createFrom` | SCRUM-1004 |
+| Lookup to a platform entity (Meeting, unit, employee) | `lookup` with `target: "entity:..."` | SCRUM-1006 |
+| Thresholds as settings; count against a setting | record-type `rules` with `settings` and `counts` | SCRUM-1007 |
+| Scoring grid, weekday matrix (editable) | `matrix` component (SCRUM-782, SCRUM-932) | on `main` |
+| 5 by 5 heat map, matrix from records | `matrix` with data binding and `type: "heatmap"` | SCRUM-1008 |
+| KPI strip, dashboard, monthly report page | `kpi-tile`, `stat-grid`, `chart` with `record-aggregate`; `file.export`, `pdf` | on `main` |
+| Indicator bank, maturity model, survey | SCRUM-956, SCRUM-954, SCRUM-984 | planned |
+| Hierarchy (RBS, OBS, knowledge tree) | record type with a `parentId` lookup to itself; tree editor input SCRUM-783 | on `main` / In Review |
+| Time-based reminders and escalations | workflow stage `timeoutHours`/`escalationRole`; notification designer #61 | stage timeout on `main`; #61 planned |
+| Report designer, snapshot and export | `file.export`, `pdf`; designer #59 | export on `main`; #59 planned |
+| Help articles and reference procedures | `help-article` | on `main` (SCRUM-985) |
+| Reuse of another module's record | a `lookup` to its record type (same `appKey` core) | on `main` |
