@@ -16,6 +16,17 @@ public static class RecordReferenceDataApplier
 {
     public const string SamplesSetting = "Definitions:Samples:Apply";
 
+    /// <summary>
+    /// SCRUM-1039: a list that writes into a record type of another module (its key does not start with the record type's module prefix, as <c>erm-risk-indicators</c> writing into
+    /// <c>indicators-indicator</c>) is applied after the lists of that module, so the option lists its rows name exist first. Order: shipped before samples, own before foreign, then by key.
+    /// </summary>
+    public static bool IsForeign(string listKey, string recordTypeKey)
+    {
+        var dash = recordTypeKey.IndexOf('-');
+        var prefix = dash > 0 ? recordTypeKey[..(dash + 1)] : recordTypeKey + "-";
+        return !listKey.StartsWith(prefix, StringComparison.Ordinal);
+    }
+
     public static async Task<IReadOnlyList<string>> ApplyAsync(IServiceProvider services, CancellationToken ct = default)
     {
         var log = services.GetService<ILoggerFactory>()?.CreateLogger("RecordReferenceDataApplier");
@@ -26,7 +37,7 @@ public static class RecordReferenceDataApplier
         var registry = new RecordTypeRegistry(services.GetRequiredService<IDefinitionStore>());
         var lists = (await services.GetRequiredService<IDefinitionStore>().ListPublishedAsync("reference-data", "core", ct))
             .Select(d => (Definition: d, Target: ReferenceDataKind.Target(d.PayloadJson))).Where(l => l.Target.RecordType is not null && (samplesOn || !l.Target.Sample))
-            .OrderBy(l => l.Target.Sample).ThenBy(l => l.Definition.Key, StringComparer.Ordinal).ToList();
+            .OrderBy(l => l.Target.Sample).ThenBy(l => IsForeign(l.Definition.Key, l.Target.RecordType!)).ThenBy(l => l.Definition.Key, StringComparer.Ordinal).ToList();
         int inserted = 0, updated = 0, retired = 0;
         foreach (var (definition, (recordTypeKey, _)) in lists)
         {

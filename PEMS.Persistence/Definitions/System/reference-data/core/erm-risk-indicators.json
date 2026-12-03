@@ -1,6 +1,6 @@
 {
   "kind": "reference-data",
-  "key": "risk-indicators",
+  "key": "erm-risk-indicators",
   "appKey": "core",
   "version": 1,
   "title": {
@@ -12,7 +12,7 @@
     "en": "ERM-01 to ERM-07 in the shared indicator bank. Targets are set per installation; none are shipped."
   },
   "payload": {
-    "list": "risk-indicators",
+    "list": "erm-risk-indicators",
     "recordType": "indicators-indicator",
     "owner": "application",
     "rows": [

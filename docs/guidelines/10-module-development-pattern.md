@@ -61,7 +61,7 @@ A controller, Razor view, script, style or handler written for one screen; `if (
 - **Development only: hot reload from the files.** To edit a definition without a build or a restart, set in your own `env/local.secrets.env` (never committed) `Definitions__Files__Folder=<repo>/PEMS.Persistence/Definitions/System` and `Definitions__Ownership__{kind}=files` for the kinds you are editing (`page`, `form`, `data-source`, ...). `FileDefinitionStore` watches the folder: save the JSON, reload the browser. A file that becomes invalid keeps its last good version and is listed with its pointer. One owner per kind: a kind set to `files` is not read from the database at all.
 - **Before the pull request, prove the database path:** remove the overrides and start once with the defaults, so the seeder ships your file into the tables and the start check (envelope, kind validation, fa and en) runs on it.
 - **Checks that need no build:** `python tools/module-guard/guard.py --base origin/main` (module code, engine-change declaration, envelopes, bilingual texts) and `python tools/definition-audit/audit.py` (inventory). Inventory for the ladder: the `PEMS.UI` registry (`UiKeys`, `grep -rn "HtmlTargetElement" PEMS.UI/TagHelpers`), the handler and provider keys (`DefinitionKinds`, `DefinitionActions`), `graphify query`.
-- **Never** set `files` ownership in a committed `env/*.env`, a deployment or a customer installation (an automatic refusal outside Development is backlog, see the audit snapshot).
+- **Never** set `files` ownership in a committed `env/*.env`, a deployment or a customer installation: outside the Development environment the start refuses it and names the kinds (`DefinitionOwnership.EnsureAllowedIn`, SCRUM-1040).
 
 ### 0.7 One line in every pull request
 

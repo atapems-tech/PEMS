@@ -3,6 +3,18 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-03 - SCRUM-1039 to 1042: Robust DEC batch B0 (hamid)
+
+### Changed
+
+- SCRUM-1039: a reference list that writes into another module's record type (its key does not start with that record type's module prefix) is applied after that module's lists. The ERM indicator rows ship as `erm-risk-indicators`, so switching `erm` off hides them. The maturity criteria lists of corp-strategy and erm now also apply after the `maturity-*` lists.
+- SCRUM-1040: outside the Development environment the start refuses `Definitions:Ownership:{kind}=files` and names the kinds (fa and en); hot reload from files stays a development tool.
+
+### Removed
+
+- SCRUM-1041: 40 per-screen scripts and styles that no view, component, definition, C# file or test loads any more: 28 under `js/views` and 12 under `css/` and `js/`, left over from the converted letter, equipment, work order, warehouse, team, DCC and admin screens.
+- SCRUM-1042: the stray `WebApplication1/` Razor Pages template (not in the solution). `legacy-trash/` stays as retired reference material.
+
 ## 2026-12-03 - SCRUM-1037: the definition kind harness knows the module kind (hamid)
 
 ### Fixed
