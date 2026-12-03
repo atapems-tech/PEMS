@@ -59,6 +59,31 @@
       "actionUrl": {
         "type": "string",
         "description": "A stored action (/a/{key}) that saves an edited cell; read only without it"
+      },
+      "type": {
+        "type": "string",
+        "description": "Typed Baseline: none is the grid of values; heatmap reads only and tones each cell by its band (SCRUM-1008)"
+      },
+      "bands": {
+        "type": "array",
+        "description": "Heat-map bands { from, to, tone } (tone success, info, warning, danger, primary, secondary, light or dark); the first match wins"
+      },
+      "bandBy": {
+        "type": "string",
+        "default": "value",
+        "description": "value (the cell) or product (row key times column key, a likelihood by impact score)"
+      },
+      "cellUrl": {
+        "type": "string",
+        "description": "A link per heat-map cell with {row} and {column}, for example the list filtered by that cell"
+      },
+      "rows": {
+        "type": "array",
+        "description": "Fixed rows { key, label } (for example a 5 to 1 scale); without them the rows come from the data"
+      },
+      "columns": {
+        "type": "array",
+        "description": "Fixed columns { key, label }; without them the columns come from the data"
       }
     },
     "instances": [
@@ -69,7 +94,13 @@
           "id": "${id}",
           "cellType": "${cellType}",
           "choices": "${choices}",
-          "actionUrl": "${actionUrl}"
+          "actionUrl": "${actionUrl}",
+          "type": "${type}",
+          "bands": "${bands}",
+          "bandBy": "${bandBy}",
+          "cellUrl": "${cellUrl}",
+          "rows": "${rows}",
+          "columns": "${columns}"
         },
         "bindings": {
           "matrix": {

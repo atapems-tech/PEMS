@@ -682,19 +682,23 @@ public sealed class PageRenderer(IPemsComponentRenderer renderer, ComponentManif
             case DataStatus.Invalid: problems.Add($"Instance \"{id}\": the matrix request is invalid: {result.Error}"); return false;
         }
         string Cell(JsonObject row, string? field) => field is not null && row[field] is JsonValue v ? (v.GetValueKind() == JsonValueKind.String ? (string?)v ?? "" : v.ToJsonString().Trim('"')) : "";
+        // SCRUM-1008: rows or columns the definition fixes (a 1 to 5 scale) are kept, so an empty cell still shows; otherwise they come from the rows read
+        var fixedRows = options["rows"] is JsonArray fr && fr.Count > 0; var fixedCols = options["columns"] is JsonArray fc && fc.Count > 0;
         var rows = new JsonArray(); var cols = new JsonArray(); var cells = new JsonObject();
         var seenRows = new HashSet<string>(StringComparer.Ordinal); var seenCols = new HashSet<string>(StringComparer.Ordinal);
         foreach (var item in (result.Items ?? []).Select(i => JsonSerializer.SerializeToNode(i) as JsonObject).Where(r => r is not null).Cast<JsonObject>())
         {
             var rk = Cell(item, rowField); var ck = Cell(item, colField);
             if (rk.Length == 0 || ck.Length == 0) continue;
-            if (seenRows.Add(rk)) rows.Add(new JsonObject { ["key"] = rk, ["label"] = Cell(item, F("rowLabelField") ?? rowField) });
-            if (seenCols.Add(ck)) cols.Add(new JsonObject { ["key"] = ck, ["label"] = Cell(item, F("columnLabelField") ?? colField) });
+            if (!fixedRows && seenRows.Add(rk)) rows.Add(new JsonObject { ["key"] = rk, ["label"] = Cell(item, F("rowLabelField") ?? rowField) });
+            if (!fixedCols && seenCols.Add(ck)) cols.Add(new JsonObject { ["key"] = ck, ["label"] = Cell(item, F("columnLabelField") ?? colField) });
             var cell = new JsonObject { ["value"] = Cell(item, valueField) };
             if (F("idField") is { } idField) cell["id"] = Cell(item, idField);
             cells[rk + "|" + ck] = cell;
         }
-        options["rows"] = rows; options["columns"] = cols; options["cells"] = cells;
+        if (!fixedRows) options["rows"] = rows;
+        if (!fixedCols) options["columns"] = cols;
+        options["cells"] = cells;
         return true;
     }
 

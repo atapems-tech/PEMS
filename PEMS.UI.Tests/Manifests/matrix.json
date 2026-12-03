@@ -179,6 +179,52 @@
           "null"
         ]
       },
+      "type": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "bands": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "from": {
+              "type": [
+                "string",
+                "number",
+                "null"
+              ],
+              "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$"
+            },
+            "to": {
+              "type": [
+                "string",
+                "number",
+                "null"
+              ],
+              "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$"
+            },
+            "tone": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "tone"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "bandBy": {
+        "type": "string"
+      },
+      "cellUrl": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
       "pageClass": {
         "type": [
           "string",

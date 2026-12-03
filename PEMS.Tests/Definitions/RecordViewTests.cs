@@ -311,5 +311,16 @@ public sealed class RecordViewTests : IDisposable
         Assert.Empty(readOnly.Problems);
         Assert.DoesNotContain("data-row=", readOnly.Html);
 
+        // SCRUM-1008: a heat map keeps the rows the definition fixes (an empty row still shows), tones a cell by its band and links it; it never posts
+        var heat = await _renderer.RenderAsync(Page(Matrix(",\"actionUrl\":\"/a/fmea-cell\",\"type\":\"heatmap\",\"bands\":[{\"from\":5,\"to\":10,\"tone\":\"danger\"},{\"to\":4,\"tone\":\"success\"}]," +
+            "\"cellUrl\":\"/p/things?f.code={row}\",\"rows\":[{\"key\":\"T-7\",\"label\":\"T-7\"},{\"key\":\"T-8\",\"label\":\"T-8\"}]")), Request(null), En);
+        Assert.Empty(heat.Problems);
+        Assert.Contains("pems-matrix--heatmap", heat.Html);
+        Assert.Contains("text-bg-danger", heat.Html);                      // 7 is in 5..10
+        Assert.Contains("T-8", heat.Html);                                 // a fixed row without data
+        Assert.Contains("/p/things?f.code=T-7", System.Net.WebUtility.HtmlDecode(heat.Html));
+        Assert.DoesNotContain("data-row=", heat.Html);
+        Assert.Contains("data-pems-matrix=\"\"", heat.Html);
+
     }
 }

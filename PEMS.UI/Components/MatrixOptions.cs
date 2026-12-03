@@ -19,6 +19,14 @@ public sealed record MatrixCell
     public string? Id { get; init; }
 }
 
+/// <summary>SCRUM-1008: a value band of a heat map: from (inclusive) to (inclusive), either end open, and the theme tone of its cells (success, info, warning, danger, primary, secondary, light, dark).</summary>
+public sealed record MatrixBand
+{
+    public decimal? From { get; init; }
+    public decimal? To { get; init; }
+    public required string Tone { get; init; }
+}
+
 /// <summary>A choice of a select cell.</summary>
 public sealed record MatrixChoice
 {
@@ -48,4 +56,12 @@ public sealed record MatrixOptions : FrameOptions
     public string? ActionUrl { get; init; }
     public MatrixTexts Texts { get; init; } = new();
     public string? Css { get; init; }
+    /// <summary>Typed Baseline (SCRUM-1008): null is the grid of values (editable with an action); <c>heatmap</c> reads only and gives each cell the tone of its band.</summary>
+    public string? Type { get; init; }
+    /// <summary>The bands of a heat map, first match wins; tones come from the theme, never a colour.</summary>
+    public IReadOnlyList<MatrixBand> Bands { get; init; } = [];
+    /// <summary>What a band reads: <c>value</c> (the cell, for example a count) or <c>product</c> (row key times column key, for example likelihood times impact).</summary>
+    public string BandBy { get; init; } = "value";
+    /// <summary>A link per cell of a heat map, with {row} and {column} put in (URL-encoded), for example the list filtered by that cell.</summary>
+    public string? CellUrl { get; init; }
 }
