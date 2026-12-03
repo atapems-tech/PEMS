@@ -26,6 +26,11 @@ and theme and were reconstructed from the git history (initial import 2026-09-05
 ### Added
 
 - SCRUM-1096: `docs/how-to/build-a-module-as-data.md` section 5 explains how to convert a legacy family to Robust DEC with approach (a). The reads and writes move from hand-written operations to the generic `entity` providers and `entity.*` handlers over the same tables. Rules move into the definitions, texts are fa+en, the service and its seeders are removed, and engine gaps get their own issues. The `meeting` pilot is the worked example.
+## 2026-12-04 - SCRUM-1095: Robust DEC B6, the equipment and asset entities for the generic provider (hamid)
+
+### Changed
+
+- SCRUM-1095: the entity catalog reads every scalar column of `Equipment` and registers the maintenance master data tables (equipment classes, maintenance types, strategy types, activities, failure modes, PM templates, standard references, certifications, evaluation profiles and limits, condition priorities) with the MaintenanceMasterData permissions, and the instrument alarms, calibrations, cause and effect rows, control loops, I/O points, barcodes, criticality assessments, their evidence and the equipment criticality as read-only entities with the view permission of their operations. No definition or table changes.
 
 ## 2026-12-03 - SCRUM-1039 to 1042: Robust DEC batch B0 (hamid)
 
