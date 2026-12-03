@@ -324,6 +324,14 @@
                 "width": 140
               },
               {
+                "key": "warehouse",
+                "header": {
+                  "en": "Delivery warehouse",
+                  "fa": "انبار تحویل"
+                },
+                "width": 130
+              },
+              {
                 "key": "ordered",
                 "header": {
                   "en": "Ordered",
@@ -378,6 +386,26 @@
                 "type": "number"
               },
               {
+                "key": "inspectionPending",
+                "header": {
+                  "en": "Inspection required, not released",
+                  "fa": "بازرسی لازم است، آزاد نشده"
+                },
+                "width": 70,
+                "type": "icon",
+                "icon": "bi-hourglass-split"
+              },
+              {
+                "key": "inspectionReleased",
+                "header": {
+                  "en": "Released",
+                  "fa": "آزاد شده"
+                },
+                "width": 70,
+                "type": "icon",
+                "icon": "bi-check-circle"
+              },
+              {
                 "key": "_actions",
                 "header": {
                   "en": "Actions",
@@ -395,7 +423,8 @@
                       "fa": "دریافت این خط"
                     },
                     "url": "/f/irn-receive-from-po?id={{params.id}}&purchaseOrderLineId={id}&quantity={raw.outstanding}",
-                    "method": "get"
+                    "method": "get",
+                    "showWhen": "row.canReceive == true"
                   }
                 ]
               }

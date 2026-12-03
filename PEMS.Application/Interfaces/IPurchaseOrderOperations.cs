@@ -31,7 +31,13 @@ public sealed record PurchaseOrderLineRow(int PurchaseOrderLineId, int LineNo, s
 
 /// <summary>One line with what was received against it.</summary>
 public sealed record PurchaseOrderReceivingRow(int PurchaseOrderLineId, int LineNo, string Description, string Material, string Warehouse, decimal Ordered, decimal Received, decimal InQc, decimal Accepted, decimal OnHold,
-    decimal Outstanding, decimal OverReceived, bool InspectionRequired, DateTime? InspectionReleasedAt, string InspectionPlan);
+    decimal Outstanding, decimal OverReceived, bool InspectionRequired, DateTime? InspectionReleasedAt, string InspectionPlan)
+{
+    /// <summary>SCRUM-947: the baseline receiving table showed whether a line waits for its inspection release, and refused receipt of a line without a catalogued material.</summary>
+    public bool InspectionPending => InspectionRequired && InspectionReleasedAt is null;
+    public bool InspectionReleased => InspectionRequired && InspectionReleasedAt is not null;
+    public bool CanReceive => !string.IsNullOrEmpty(Material);
+}
 
 /// <summary>
 /// The purchase order (SCRUM-741) as operations: the reads are what PurchaseOrderController showed (list, head with the approval route, lines, receiving) and the lookups of its forms; the create commands keep the
