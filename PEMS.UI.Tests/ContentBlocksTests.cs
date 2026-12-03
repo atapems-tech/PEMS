@@ -73,4 +73,30 @@ public sealed class ContentBlocksTests
     [Fact]
     public void No_blocks_shows_the_empty_text()
         => Assert.Contains("Nothing to show", Render(new ContentBlocksOptions()));
+    [Fact]
+    public void A_card_link_with_a_tab_selects_that_tab_of_the_page_and_a_bad_tab_key_is_ignored()
+    {
+        // R2 of the Typed Baseline: the "View all" of a summary card opens its tab
+        ContentBlocksOptions Cards(string? tab, string? href) => new()
+        {
+            Blocks = [new ContentBlock { Type = "cards", Cards = [new ContentCard { Title = "Comments", Links = [new ContentLink { Tab = tab, Href = href, Label = "View all" }] }] }]
+        };
+        Assert.Contains("href=\"#\" data-goto-tab=\"comments\"", Render(Cards("comments", null)));
+        var bad = Render(Cards("x\"]", "/p/x"));
+        Assert.DoesNotContain("data-goto-tab", bad);
+        Assert.Contains("href=\"/p/x\"", bad);
+    }
+
+    [Fact]
+    public void A_run_of_links_is_tabs_by_default_and_buttons_with_the_buttons_type()
+    {
+        // R6 of the Typed Baseline: the quick actions of a report were buttons, the module navigation tabs
+        var links = new ContentBlocksOptions { Blocks = [new ContentBlock { Type = "link", Text = "Run", Href = "/p/a" }, new ContentBlock { Type = "link", Text = "Export", Href = "/p/b" }] };
+        var tabs = Render(links);
+        Assert.Contains("nav nav-tabs", tabs); Assert.DoesNotContain("btn-primary", tabs);
+        var buttons = Render(links with { Type = "buttons" });
+        Assert.DoesNotContain("nav-tabs", buttons);
+        Assert.Contains("<a class=\"btn btn-sm btn-primary\" href=\"/p/a\">Run</a>", buttons);
+        Assert.Contains("<a class=\"btn btn-sm btn-outline-secondary\" href=\"/p/b\">Export</a>", buttons);
+    }
 }

@@ -3,6 +3,15 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-03 - SCRUM-889: card tab links, link buttons, record notices and empty fields
+
+### Added
+
+- A card link of `content-blocks` may name a `tab` of the page: the link selects that tab (the baseline "View all" of a summary card).
+- `content-blocks` with `type: "buttons"` draws a run of links as a row of buttons, the first one primary (the baseline quick actions); without it the run stays tabs.
+- A record-view notice may have a fixed `text` and a `when` record property that must be true (the baseline "Email is off" note); a record view without a hero takes `notices` too.
+- A record-view field may set `emptyText`, and `emptyHref` with `emptyLabel` for a link to fill it (the baseline "No preview yet. Upload a file").
+
 ## 2026-12-03 - SCRUM-937: partial grid texts, column links by row value, filter "All" per select
 
 ### Changed
