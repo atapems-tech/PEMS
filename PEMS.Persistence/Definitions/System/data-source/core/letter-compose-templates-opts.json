@@ -1,0 +1,24 @@
+{
+  "kind": "data-source",
+  "key": "letter-compose-templates-opts",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Letter templates",
+    "fa": "قالب‌های نامه"
+  },
+  "description": {
+    "en": "Letter templates",
+    "fa": "قالب‌های نامه"
+  },
+  "payload": {
+    "kind": "provider",
+    "provider": "operation-options",
+    "parameters": {
+      "model": "LetterCompose",
+      "action": "Templates",
+      "value": "value",
+      "label": "label"
+    }
+  }
+}

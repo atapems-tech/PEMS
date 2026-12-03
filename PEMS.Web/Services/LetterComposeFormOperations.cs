@@ -254,6 +254,9 @@ public sealed class LetterComposeFormOperations(ILetterComposeService compose, I
     public async Task<List<LetterOption>> ApproversAsync()
         => (await compose.GetApproverOptionsAsync(currentUser.UserId)).Select(a => new LetterOption(a.UserId.ToString(CultureInfo.InvariantCulture), a.FullName + (string.IsNullOrWhiteSpace(a.Position) ? "" : " - " + a.Position))).ToList();
 
+    public async Task<List<LetterOption>> TemplatesAsync(string? letterType = null)
+        => templates is null ? [] : (await templates.ListAsync(string.IsNullOrWhiteSpace(letterType) ? null : letterType, includeInactive: false)).Select(t => new LetterOption(t.LetterTemplateId.ToString(), t.Name)).ToList();
+
     public async Task<List<LetterOption>> ProjectsAsync()
         => (await context.Projects.AsNoTracking().Where(x => x.IsActive).OrderBy(x => x.ProjectName).Select(x => new { x.ProjectId, x.ProjectName }).ToListAsync()).Select(x => new LetterOption(x.ProjectId.ToString(CultureInfo.InvariantCulture), x.ProjectName)).ToList();
 
