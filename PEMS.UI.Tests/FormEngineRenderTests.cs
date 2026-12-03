@@ -213,6 +213,18 @@ public sealed class FormEngineRenderTests
             Assert.Contains("pems-field-watch.js", File.ReadAllText(Path.Combine(Root(), "PEMS.Web", "Views", "Shared", layout)));
     }
 
+    [Fact]
+    public void A_form_that_saves_each_change_says_so_to_the_form_script_and_the_others_do_not()
+    {
+        // SCRUM-893 (TB-05b): the baseline permission matrix saved each tick at once
+        var auto = new FormAutoSave { Submit = "save", Saved = T("Saved {0}", "ذخیره {0}"), Failed = T("Not saved", "ذخیره نشد") };
+        Assert.Contains("data-pems-autosave-change", Render(Form(1, F("cells")) with { AutoSave = auto with { OnChange = true } }));
+        Assert.DoesNotContain("data-pems-autosave-change", Render(Form(1, F("cells")) with { AutoSave = auto }));
+        var js = File.ReadAllText(Path.Combine(Root(), "PEMS.UI", "wwwroot", "pems-form.js"));
+        Assert.Contains("form.hasAttribute('data-pems-autosave-change')", js);
+        Assert.Contains("if (onChange && state.changes !== at) soon();", js);   // a change made during a save is saved right after it
+    }
+
     private static string RenderButton(string culture)
         => UiTestRenderer.Instance.RenderAsync("action-button", new Dictionary<string, object?> { ["Options"] = System.Text.Json.JsonSerializer.Deserialize<PEMS.UI.Components.ActionButtonOptions>(PEMS.UI.Manifest.ComponentSamples.Get("action-button")!.ToJsonString(), PemsJson.Options) }, new System.Globalization.CultureInfo(culture)).GetAwaiter().GetResult();
 

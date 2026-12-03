@@ -91,6 +91,8 @@ public sealed record FormAutoSave
     public required TranslatableText Saved { get; init; }
     /// <summary>Shown when a background save did not go through (the form keeps its changes).</summary>
     public required TranslatableText Failed { get; init; }
+    /// <summary>SCRUM-893 (TB-05b, the baseline permission matrix saved each tick at once): the form is also saved shortly after each change, not only every <see cref="Seconds"/>. Off by default.</summary>
+    public bool OnChange { get; init; }
 }
 
 /// <summary>A link of a form: <see cref="Href"/> is a local address whose <c>{field}</c> placeholders take the current values (encoded); <see cref="Visible"/> is a condition over the values, like a field's.</summary>

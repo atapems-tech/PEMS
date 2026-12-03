@@ -1081,6 +1081,9 @@
                     }
                   }
                 ]
+              },
+              "onChange": {
+                "type": "boolean"
               }
             },
             "required": [
