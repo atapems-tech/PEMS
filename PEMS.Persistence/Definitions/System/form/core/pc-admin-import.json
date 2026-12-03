@@ -14,8 +14,8 @@
   "payload": {
     "id": "pc-admin-import",
     "title": {
-      "en": "Import a reference workbook",
-      "fa": "ورود فایل مرجع"
+      "en": "Import reference data",
+      "fa": "Import داده‌های مرجع"
     },
     "submitLabel": {
       "en": "Submit",
@@ -89,6 +89,10 @@
             "en": "This field is required.",
             "fa": "این فیلد الزامی است."
           }
+        },
+        "helpText": {
+          "en": "Upload an IFS .xlsx file. Rows are matched by code: new rows are added, existing rows updated; nothing is deleted.",
+          "fa": "فایل .xlsx مرجع IFS را بارگذاری کنید. ردیف‌ها بر اساس کد تطبیق می‌شوند: جدیدها افزوده و موجودها به‌روز می‌شوند؛ چیزی حذف نمی‌شود."
         }
       }
     ]

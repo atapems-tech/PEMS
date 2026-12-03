@@ -78,7 +78,8 @@
                   "fa": "افزودن مسئول گروه کالا"
                 }
               }
-            ]
+            ],
+            "type": "buttons"
           }
         },
         {
@@ -137,10 +138,24 @@
               {
                 "type": "heading",
                 "text": {
-                  "en": "Part number settings",
-                  "fa": "تنظیمات شماره‌ی قطعه"
+                  "en": "Part number generation",
+                  "fa": "تولید شماره‌ی قطعه"
                 },
                 "level": 3
+              },
+              {
+                "type": "text",
+                "text": {
+                  "en": "Choose how part numbers are produced for catalogue requests.",
+                  "fa": "نحوه‌ی تولید شماره‌ی قطعه برای درخواست‌های کاتالوگ را مشخص کنید."
+                }
+              },
+              {
+                "type": "text",
+                "text": {
+                  "en": "This only saves the setting. Part numbers are still entered manually until automatic generation is available (Phase 2).",
+                  "fa": "این‌جا فقط تنظیم ذخیره می‌شود. تا زمان آماده‌شدن تولید خودکار (فاز ۲)، شماره‌ی قطعه همچنان دستی وارد می‌شود."
+                }
               }
             ]
           }
@@ -164,16 +179,16 @@
               {
                 "key": "partNoFormat",
                 "header": {
-                  "en": "Format",
-                  "fa": "قالب"
+                  "en": "Part number format",
+                  "fa": "قالب شماره‌ی قطعه"
                 },
                 "width": 200
               },
               {
                 "key": "modifiedDate",
                 "header": {
-                  "en": "Modified",
-                  "fa": "ویرایش"
+                  "en": "Last changed",
+                  "fa": "آخرین تغییر"
                 },
                 "width": 140,
                 "type": "date"
@@ -201,6 +216,47 @@
           }
         },
         {
+          "id": "h-org",
+          "component": "content-blocks",
+          "options": {
+            "id": "h-org",
+            "blocks": [
+              {
+                "type": "heading",
+                "level": 6,
+                "text": {
+                  "en": "Direct Manager",
+                  "fa": "مدیر مستقیم"
+                }
+              },
+              {
+                "type": "text",
+                "text": {
+                  "en": "The Direct Manager and Superior Manager for this module come only from the central Organization hierarchy (Employee → Primary Position → Parent Position → Position Holder). The old module-local manager links are deprecated and no longer used.",
+                  "fa": "مدیر مستقیم و مدیر ارشد این ماژول فقط از سلسله‌مراتب سازمانی مرکزی (کارمند ← سمت اصلی ← سمت مافوق ← دارنده‌ی سمت) تعیین می‌شود. لینک‌های مدیرِ محلی ماژول منسوخ شده و دیگر استفاده نمی‌شوند."
+                }
+              },
+              {
+                "type": "link",
+                "href": "/p/organization-chart",
+                "text": {
+                  "en": "Organization Structure",
+                  "fa": "ساختار سازمانی"
+                }
+              },
+              {
+                "type": "link",
+                "href": "/p/organization-issues",
+                "text": {
+                  "en": "Organization Diagnostics",
+                  "fa": "عیب‌یابی سازمان"
+                }
+              }
+            ],
+            "type": "buttons"
+          }
+        },
+        {
           "id": "h-sections",
           "component": "content-blocks",
           "options": {
@@ -209,10 +265,17 @@
               {
                 "type": "heading",
                 "text": {
-                  "en": "Sections",
-                  "fa": "بخش‌ها"
+                  "en": "Section mapping",
+                  "fa": "نگاشت بخش‌ها"
                 },
                 "level": 3
+              },
+              {
+                "type": "text",
+                "text": {
+                  "en": "Restrict Commodity Group 1 per Section and mark Sections that need spare-parts review.",
+                  "fa": "گروه کالایی ۱ هر بخش را محدود کنید و بخش‌های نیازمند بررسی قطعات را علامت بزنید."
+                }
               }
             ]
           }
@@ -462,6 +525,21 @@
                   "fa": "گام‌های مسیر"
                 },
                 "level": 3
+              },
+              {
+                "type": "text",
+                "text": {
+                  "en": "Stages are defined in the shared workflow engine (PEMS.WorkflowPlatform). Edit stages and entry conditions in the workflow designer.",
+                  "fa": "مراحل در موتور مشترک گردش‌کار (PEMS.WorkflowPlatform) تعریف شده‌اند. مراحل و شرط‌های ورود را در طراح گردش‌کار ویرایش کنید."
+                }
+              },
+              {
+                "type": "link",
+                "href": "/p/workflow-management",
+                "text": {
+                  "en": "Open workflow designer",
+                  "fa": "باز کردن طراح گردش‌کار"
+                }
               }
             ]
           }
@@ -594,10 +672,17 @@
               {
                 "type": "heading",
                 "text": {
-                  "en": "Step approvers",
-                  "fa": "تأییدکنندگان گام‌ها"
+                  "en": "Step approvers (legacy source)",
+                  "fa": "تأییدکنندگان گام‌ها (منبع قدیمی)"
                 },
                 "level": 3
+              },
+              {
+                "type": "text",
+                "text": {
+                  "en": "People who may act on each step. Review/Approve permission is also required.",
+                  "fa": "افرادی که می‌توانند روی هر گام اقدام کنند. مجوز Review/Approve نیز لازم است."
+                }
               }
             ]
           }
@@ -650,7 +735,13 @@
               }
             ],
             "pageSize": 15,
-            "height": 360
+            "height": 360,
+            "texts": {
+              "empty": {
+                "en": "No approver assigned",
+                "fa": "تأییدکننده‌ای تعیین نشده"
+              }
+            }
           }
         },
         {
@@ -662,10 +753,17 @@
               {
                 "type": "heading",
                 "text": {
-                  "en": "Responsibilities",
-                  "fa": "مسئولیت‌ها"
+                  "en": "Approval responsibilities",
+                  "fa": "مسئولیت‌های تأیید"
                 },
                 "level": 3
+              },
+              {
+                "type": "text",
+                "text": {
+                  "en": "Each workflow stage resolves its approvers from a responsibility: position(s), optional role, organization scope and (for commodity review) the commodity group mapping. Nobody is hard-coded.",
+                  "fa": "هر مرحله‌ی گردش‌کار تأییدکنندگانش را از یک مسئولیت حل می‌کند: سمت(ها)، نقش اختیاری، محدوده‌ی سازمانی و (برای بازبینی گروه کالایی) نگاشت گروه کالایی. هیچ فردی ثابت‌نویسی نشده است."
+                }
               }
             ]
           }
@@ -705,16 +803,16 @@
               {
                 "key": "requiredAction",
                 "header": {
-                  "en": "Action",
-                  "fa": "اقدام"
+                  "en": "Required permission",
+                  "fa": "مجوز لازم"
                 },
                 "width": 110
               },
               {
                 "key": "role",
                 "header": {
-                  "en": "Role",
-                  "fa": "نقش"
+                  "en": "Role (optional)",
+                  "fa": "نقش (اختیاری)"
                 },
                 "width": 130
               },
@@ -729,8 +827,8 @@
               {
                 "key": "scopeValue",
                 "header": {
-                  "en": "Scope value",
-                  "fa": "مقدار محدوده"
+                  "en": "Scope ids",
+                  "fa": "شناسه‌های محدوده"
                 },
                 "width": 130
               },
@@ -813,10 +911,17 @@
               {
                 "type": "heading",
                 "text": {
-                  "en": "Commodity responsibles",
-                  "fa": "مسئولان گروه کالا"
+                  "en": "Commodity group responsibility",
+                  "fa": "مسئولیت گروه کالایی"
                 },
                 "level": 3
+              },
+              {
+                "type": "text",
+                "text": {
+                  "en": "Map a commodity group to the position (preferred) or, as an audited override, an employee. Only for responsibilities of source 'Commodity responsible'.",
+                  "fa": "یک گروه کالایی را به سمت (ترجیحی) یا به‌عنوان Override قابل‌ممیزی به یک کارمند نگاشت کنید. فقط برای مسئولیت‌های با منبع «مسئول گروه کالایی»."
+                }
               }
             ]
           }
@@ -903,7 +1008,13 @@
               }
             ],
             "pageSize": 15,
-            "height": 420
+            "height": 420,
+            "texts": {
+              "empty": {
+                "en": "No commodity responsibility mapping yet.",
+                "fa": "هنوز نگاشتی برای مسئولیت گروه کالایی ثبت نشده است."
+              }
+            }
           }
         },
         {
@@ -915,8 +1026,8 @@
               {
                 "type": "heading",
                 "text": {
-                  "en": "Configuration findings",
-                  "fa": "یافته‌های پیکربندی"
+                  "en": "Configuration data quality",
+                  "fa": "کیفیت داده‌ی پیکربندی"
                 },
                 "level": 3
               }
@@ -965,7 +1076,13 @@
               }
             ],
             "pageSize": 15,
-            "height": 360
+            "height": 360,
+            "texts": {
+              "empty": {
+                "en": "No configuration problems detected.",
+                "fa": "مشکلی در پیکربندی یافت نشد."
+              }
+            }
           }
         },
         {
