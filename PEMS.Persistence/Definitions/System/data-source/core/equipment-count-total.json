@@ -1,0 +1,31 @@
+{
+  "kind": "data-source",
+  "key": "equipment-count-total",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Equipment count",
+    "fa": "تعداد تجهیزات"
+  },
+  "description": {
+    "en": "Equipment count",
+    "fa": "تعداد تجهیزات"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "entity-aggregate",
+    "parameters": {
+      "entity": "Equipment",
+      "groupBy": "IsActive",
+      "measures": [
+        {
+          "name": "count",
+          "fn": "count"
+        }
+      ],
+      "where": {
+        "IsActive": true
+      }
+    }
+  }
+}

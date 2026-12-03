@@ -1,0 +1,26 @@
+{
+  "kind": "data-source",
+  "key": "equipment-intel-activities",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Applicable activities",
+    "fa": "فعالیت‌های قابل اعمال"
+  },
+  "description": {
+    "en": "Applicable activities",
+    "fa": "فعالیت‌های قابل اعمال"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "operation",
+    "parameters": {
+      "model": "EquipmentPage",
+      "action": "MaintenanceIntelligence",
+      "args": {
+        "id": "param:id"
+      },
+      "path": "ApplicableActivities"
+    }
+  }
+}

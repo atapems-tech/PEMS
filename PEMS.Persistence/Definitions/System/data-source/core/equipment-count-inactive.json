@@ -1,0 +1,32 @@
+{
+  "kind": "data-source",
+  "key": "equipment-count-inactive",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Inactive equipment count",
+    "fa": "تعداد تجهیزات غیرفعال"
+  },
+  "description": {
+    "en": "Inactive equipment count",
+    "fa": "تعداد تجهیزات غیرفعال"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "entity-aggregate",
+    "parameters": {
+      "entity": "Equipment",
+      "groupBy": "IsActive",
+      "measures": [
+        {
+          "name": "count",
+          "fn": "count"
+        }
+      ],
+      "where": {
+        "IsActive": true,
+        "Status": "Inactive"
+      }
+    }
+  }
+}

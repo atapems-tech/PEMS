@@ -39,8 +39,8 @@
         {
           "key": "letterCount",
           "header": {
-            "en": "Letters",
-            "fa": "نامه‌ها"
+            "en": "Used on",
+            "fa": "استفاده در"
           },
           "width": 110,
           "type": "number"
