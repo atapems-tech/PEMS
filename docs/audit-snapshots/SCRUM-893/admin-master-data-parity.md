@@ -25,3 +25,16 @@ Evidence: reference pages read over HTTP; current pages read from their page def
 
 - Page `departments`: the employee count column links to the employees list filtered by department. JSON only.
 - QA lines (open): current site after restart, `/p/departments`: click the count of Engineering, expect the employees page with 4 rows filtered to Engineering.
+
+## Typed Baseline re-audit (2026-12-03, batch R3)
+
+Source: `docs/audit-snapshots/SCRUM-900/screen-drift-audit.md` (25 views, 150 candidate texts, 79 candidate properties), each candidate checked against the baseline view in `wt-old` (`1cb3670a`). Warehouse, inventory and part catalogue moved to SCRUM-947. The audit sites could not be signed in to in this session, so the browser lines stay open.
+
+| ID | Baseline item | Current before | Translation | Verdict |
+|---|---|---|---|---|
+| TB-01 | User details tabs: Overview, Organization, Roles, Access & Authorization, Audit | every part stacked on one page, no tabs | `tab` on every part; the user record split into an overview view and an organization view over the same `users-summary` binding; Roles has the role list, the note "Role assignment itself is changed from the Edit page." with the Edit link, and the assignments; headings above the access grids | Restored |
+| TB-02 | User details access: editable effective permissions, the role's matrix rows, the in-page simulator | read-only grid and a link to the generic simulator | SCRUM-933 (AD-10) | Open (SCRUM-933) |
+| TB-03 | Numbering: entry to the VDR document numbers tool | the `numbering-vdr` page existed but nothing linked it | link above the scheme list | Restored |
+| TB-04 | Navigation menu: add link, edit, move up / down, hide, badges | the same actions and forms | none needed | Equivalent |
+| TB-05 | Permission matrix: module search, configured filter, expand / collapse, toggle a whole row or column, autosave | matrix page | SCRUM-932 (R1) | Open (R1) |
+| TB-06 | Create dialogs (users, employees, employee details: profile, skill, qualification, certification, rate) | forms on their own page | owner decision G-12: per-form setting built by R1, then these forms set pop-up | Open (R1) |
