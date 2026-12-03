@@ -24,6 +24,13 @@
             "id": "vdr-import-links",
             "blocks": [
               {
+                "type": "paragraph",
+                "text": {
+                  "en": "Upload your existing VDR Excel register - it is validated and staged first; nothing enters the main register until you confirm.",
+                  "fa": "فایل اکسل رجیستر VDR فعلی را آپلود کنید - ابتدا اعتبارسنجی و مرحله‌بندی می‌شود؛ تا تایید شما هیچ داده‌ای وارد رجیستر اصلی نمی‌شود."
+                }
+              },
+              {
                 "type": "link",
                 "href": "/f/vdr-import-upload",
                 "text": {
@@ -37,6 +44,23 @@
                 "text": {
                   "en": "Import center",
                   "fa": "مرکز ورود داده"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "h-batches",
+          "component": "content-blocks",
+          "options": {
+            "id": "h-batches",
+            "blocks": [
+              {
+                "type": "heading",
+                "level": 6,
+                "text": {
+                  "en": "Recent import batches",
+                  "fa": "آخرین بسته‌های ایمپورت"
                 }
               }
             ]
