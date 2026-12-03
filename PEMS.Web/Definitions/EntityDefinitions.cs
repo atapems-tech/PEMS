@@ -19,7 +19,7 @@ namespace PEMS.Web.Definitions;
 
 /// <summary>A registered entity: its CLR type, who may read and write it, and the properties a definition may use.</summary>
 public sealed record EntityRegistration(string Name, Type ClrType, string KeyProperty, string? ReadPermission, string? CreatePermission, string? EditPermission, string? DeletePermission,
-    IReadOnlyCollection<string>? ReadRoles, IReadOnlyCollection<string>? WriteRoles, IReadOnlySet<string> Readable, IReadOnlySet<string> Writable, Action<object>? BeforeCreate);
+    IReadOnlyCollection<string>? ReadRoles, IReadOnlyCollection<string>? WriteRoles, IReadOnlySet<string> Readable, IReadOnlySet<string> Writable, Action<object>? BeforeCreate, EntityRowScope? RowScope = null);
 
 /// <summary>Fluent registration of one entity: <c>.Add&lt;Department&gt;("DepartmentId", e => e.Create("Module.Create").Roles(["Admin"]).Readable("Code","Name").Writable("Code","Name"))</c>.</summary>
 public sealed class EntityBuilder<T> where T : class
@@ -28,6 +28,7 @@ public sealed class EntityBuilder<T> where T : class
     internal IReadOnlyCollection<string>? ReadRoles, WriteRoles;
     internal readonly List<string> ReadableNames = [], WritableNames = [];
     internal Action<T>? Hook;
+    internal EntityRowScope? Scope;
 
     /// <summary>"Module.Action" needed to read; null = any signed-in user.</summary>
     public EntityBuilder<T> Read(string? permission) { ReadPermission = permission; return this; }
@@ -40,6 +41,13 @@ public sealed class EntityBuilder<T> where T : class
     public EntityBuilder<T> Writable(params string[] names) { WritableNames.AddRange(names); return this; }
     /// <summary>A technical step for a row before it is saved (a normalized name the framework needs); not a business rule.</summary>
     public EntityBuilder<T> BeforeCreate(Action<T> hook) { Hook = hook; return this; }
+    /// <summary>
+    /// SCRUM-1154: the rows belong to a user. A user reads and writes only the rows whose <paramref name="property"/> holds the user's id (ApplicationUser.Id), unless the user holds
+    /// <paramref name="bypassPermission"/>; a new row gets the user's id. <paramref name="sharedWhenEmpty"/>: a row without an owner (null) is shared, everyone reads it, and only the bypass writes it.
+    /// </summary>
+    public EntityBuilder<T> Owner(string property, string? bypassPermission = null, bool sharedWhenEmpty = false) { Scope = new EntityOwnerScope(property, bypassPermission, sharedWhenEmpty); return this; }
+    /// <summary>SCRUM-1154: any other row scope (a membership scope, for example); one scope per entity.</summary>
+    public EntityBuilder<T> Rows(EntityRowScope scope) { Scope = scope; return this; }
 }
 
 public sealed class EntityCatalog
@@ -53,10 +61,11 @@ public sealed class EntityCatalog
         var props = typeof(T).GetProperties(BindingFlags.Public | BindingFlags.Instance).Select(p => p.Name).ToHashSet(StringComparer.Ordinal);
         foreach (var name in b.ReadableNames.Concat(b.WritableNames).Append(keyProperty))
             if (!props.Contains(name)) throw new InvalidOperationException($"{typeof(T).Name} has no property '{name}'.");
+        if (b.Scope is not null && b.Scope.Check(typeof(T)) is { } wrong) throw new InvalidOperationException($"{typeof(T).Name}: {wrong}");
         var readable = b.ReadableNames.Append(keyProperty).ToHashSet(StringComparer.Ordinal);
         var entityName = typeof(T).Name.Split('`')[0];
         _entities[entityName] = new EntityRegistration(entityName, typeof(T), keyProperty, b.ReadPermission, b.CreatePermission, b.EditPermission, b.DeletePermission, b.ReadRoles, b.WriteRoles,
-            readable, b.WritableNames.ToHashSet(StringComparer.Ordinal), b.Hook is null ? null : o => b.Hook((T)o));
+            readable, b.WritableNames.ToHashSet(StringComparer.Ordinal), b.Hook is null ? null : o => b.Hook((T)o), b.Scope);
         return this;
     }
 
@@ -77,6 +86,97 @@ internal static class EntityAccess
 
     public static async Task<bool> CanWriteAsync(IServiceProvider scope, EntityRegistration e, string? permission, IReadOnlyCollection<string> roles, CancellationToken ct)
         => (e.WriteRoles is null || e.WriteRoles.Any(r => roles.Contains(r, StringComparer.OrdinalIgnoreCase))) && await scope.GetRequiredService<IDefinitionAccess>().CanOpenAsync(permission, roles, ct);
+}
+
+// SCRUM-1154 (Robust DEC B4, OWASP ASVS V4: access control on the server on every path): the rows of a registered entity a user may see, in the shape of RecordRowAccess (SCRUM-1005) for the
+// entity layer. A registration may name ONE row scope; the engine applies it at one query root (EntityRows.Of) that the grid, its counts and lookups, the options, the record loader, the aggregate
+// and the writes by id all read from, so no data source or action can go around it. A row the user may not see is "not found", never "forbidden". Without a scope nothing changes.
+
+/// <summary>
+/// The rows of an entity a user may see: those whose <see cref="Property"/> holds one of the user's values (<see cref="ValuesAsync"/>), unless the user holds <see cref="BypassPermission"/>.
+/// A new scope (a discipline membership, for example) is one more subclass with its own values; the engine does the rest.
+/// </summary>
+public abstract record EntityRowScope(string Property, string? BypassPermission)
+{
+    /// <summary>The values of <see cref="Property"/> the user's rows hold; empty = the user sees no row (fail closed, also for an unknown user).</summary>
+    public abstract Task<IReadOnlyCollection<object>> ValuesAsync(PEMSDbContext db, string? userName, CancellationToken ct);
+
+    /// <summary>The value a new row gets for <see cref="Property"/>; null = the scope sets none (the form does). A scope that stamps refuses a create without a value.</summary>
+    public virtual Task<object?> StampAsync(PEMSDbContext db, string? userName, CancellationToken ct) => Task.FromResult<object?>(null);
+
+    /// <summary>Whether a row without a value (null) is shared: everyone reads it, only the bypass writes it.</summary>
+    public virtual bool SharedWhenEmpty => false;
+
+    /// <summary>Why the scope does not fit the entity type, or null when it does (checked when the catalog is built).</summary>
+    public virtual string? Check(Type type)
+    {
+        var pi = type.GetProperty(Property);
+        return pi is null ? $"no property '{Property}' for the row scope." : SharedWhenEmpty && Nullable.GetUnderlyingType(pi.PropertyType) is null && pi.PropertyType.IsValueType ? $"'{Property}' cannot be empty, so no row is shared." : null;
+    }
+}
+
+/// <summary>SCRUM-1154: the rows of one user: <see cref="EntityRowScope.Property"/> is an ApplicationUser id, the current user's id is stamped on a new row.</summary>
+public sealed record EntityOwnerScope(string Property, string? BypassPermission, bool Shared = false) : EntityRowScope(Property, BypassPermission)
+{
+    public override bool SharedWhenEmpty => Shared;
+
+    public override async Task<IReadOnlyCollection<object>> ValuesAsync(PEMSDbContext db, string? userName, CancellationToken ct)
+        => await UserIdAsync(db, userName, ct) is int id ? new object[] { id } : Array.Empty<object>();
+
+    public override async Task<object?> StampAsync(PEMSDbContext db, string? userName, CancellationToken ct) => await UserIdAsync(db, userName, ct);
+
+    public override string? Check(Type type)
+    {
+        var pi = type.GetProperty(Property);
+        if (pi is not null && (Nullable.GetUnderlyingType(pi.PropertyType) ?? pi.PropertyType) != typeof(int)) return $"the owner '{Property}' is not a user id (int).";
+        return base.Check(type);
+    }
+
+    /// <summary>The ApplicationUser id of the signed-in user name; null for no user or an unknown one.</summary>
+    public static async Task<int?> UserIdAsync(PEMSDbContext db, string? userName, CancellationToken ct)
+        => string.IsNullOrWhiteSpace(userName) ? null : await db.Users.AsNoTracking().Where(u => u.UserName == userName).Select(u => (int?)u.Id).FirstOrDefaultAsync(ct);
+}
+
+/// <summary>SCRUM-1154: the one query root of the entity layer: every read and every write by id starts from <see cref="Of{T}"/> with the condition of <see cref="VisibleAsync"/>.</summary>
+public static class EntityRows
+{
+    /// <summary>The rows of <typeparamref name="T"/> the condition lets through (all of them for null); tracked for a write.</summary>
+    public static IQueryable<T> Of<T>(PEMSDbContext db, LambdaExpression? visible, bool tracked = false) where T : class
+    {
+        IQueryable<T> rows = tracked ? db.Set<T>() : db.Set<T>().AsNoTracking();
+        return visible is null ? rows : rows.Where((Expression<Func<T, bool>>)visible);
+    }
+
+    /// <summary>
+    /// The condition of the rows of <paramref name="entity"/> the user may see (<paramref name="forWrite"/>: may write), or null when there is no row scope or the user holds its bypass permission.
+    /// </summary>
+    public static async Task<LambdaExpression?> VisibleAsync(IServiceProvider services, PEMSDbContext db, EntityRegistration entity, IReadOnlyCollection<string> roles, string? userName, CancellationToken ct, bool forWrite = false)
+    {
+        if (entity.RowScope is not { } scope) return null;
+        if (scope.BypassPermission is not null && await services.GetRequiredService<IDefinitionAccess>().CanOpenAsync(scope.BypassPermission, roles, ct)) return null;
+        return Condition(entity.ClrType, scope.Property, await scope.ValuesAsync(db, userName, ct), scope.SharedWhenEmpty && !forWrite);
+    }
+
+    /// <summary><c>x =&gt; values.Contains(x.Property)</c> (or <c>|| x.Property == null</c> with <paramref name="orEmpty"/>); no value = no row.</summary>
+    public static LambdaExpression Condition(Type type, string property, IReadOnlyCollection<object> values, bool orEmpty = false)
+    {
+        var x = Expression.Parameter(type, "x");
+        var pi = type.GetProperty(property)!;
+        var valueType = Nullable.GetUnderlyingType(pi.PropertyType) ?? pi.PropertyType;
+        var nullable = !valueType.IsValueType || pi.PropertyType != valueType;
+        Expression member = Expression.Property(x, pi);
+        Expression body = Expression.Constant(false);
+        if (values.Count > 0)
+        {
+            var list = (System.Collections.IList)Activator.CreateInstance(typeof(List<>).MakeGenericType(valueType))!;
+            foreach (var v in values) list.Add(System.Convert.ChangeType(v, valueType, CultureInfo.InvariantCulture));
+            var read = pi.PropertyType != valueType ? Expression.Property(member, "Value") : member;
+            body = Expression.Call(typeof(Enumerable), nameof(Enumerable.Contains), [valueType], Expression.Constant(list), read);
+            if (pi.PropertyType != valueType) body = Expression.AndAlso(Expression.Property(member, "HasValue"), body);
+        }
+        if (orEmpty && nullable) body = Expression.OrElse(Expression.Equal(member, Expression.Constant(null, pi.PropertyType)), body);
+        return Expression.Lambda(typeof(Func<,>).MakeGenericType(type, typeof(bool)), body, x);
+    }
 }
 
 internal static class EntityJson
@@ -257,12 +357,13 @@ public sealed class EntityGridProvider(IServiceScopeFactory scopes, EntityCatalo
         using var scope = scopes.CreateScope();
         if (!await EntityAccess.CanReadAsync(scope.ServiceProvider, entity, request.Roles, ct)) throw new UnauthorizedAccessException();
         var db = scope.ServiceProvider.GetRequiredService<PEMSDbContext>();
+        var visible = await EntityRows.VisibleAsync(scope.ServiceProvider, db, entity, request.Roles, request.UserName, ct);   // SCRUM-1154
         string[] Names(string key) => (JsonNode.Parse(request.Parameters.GetValueOrDefault(key) ?? "[]") as JsonArray ?? []).Select(x => EntityJson.Str(x) ?? "").ToArray();
         var fields = Names("fields");
         var grid = request.Grid.Sort.Count == 0 && Names("sort").Length > 0
             ? request.Grid with { Sort = Names("sort").Select(s => new GridSort(EntityCatalog.Camel(s.TrimStart('-')), s.StartsWith('-'))).ToList() } : request.Grid;
         var method = typeof(EntityGridProvider).GetMethod(nameof(Query), BindingFlags.NonPublic | BindingFlags.Static)!.MakeGenericMethod(entity.ClrType);
-        var (items, total) = await (Task<(List<Dictionary<string, object?>>, int)>)method.Invoke(null, [db, grid, fields, Names("search").ToHashSet(StringComparer.Ordinal), entity, request.Parameters.GetValueOrDefault("where"), request.Parameters.GetValueOrDefault("presets"), Names("apply"), ct])!;
+        var (items, total) = await (Task<(List<Dictionary<string, object?>>, int)>)method.Invoke(null, [db, grid, fields, Names("search").ToHashSet(StringComparer.Ordinal), entity, request.Parameters.GetValueOrDefault("where"), request.Parameters.GetValueOrDefault("presets"), Names("apply"), visible, ct])!;
 
         // related counts: one grouped query per count for the rows of this page only
         if (JsonNode.Parse(request.Parameters.GetValueOrDefault("counts") ?? "[]") is JsonArray counts && counts.Count > 0 && items.Count > 0)
@@ -273,7 +374,8 @@ public sealed class EntityGridProvider(IServiceScopeFactory scopes, EntityCatalo
                 var keyName = EntityCatalog.Camel(EntityJson.Str(c["parentKey"]) ?? entity.KeyProperty);   // SCRUM-932: a relation kept by another field (a name)
                 var keys = items.Select(r => r[keyName]!).ToList();
                 var cm = typeof(EntityGridProvider).GetMethod(nameof(Counts), BindingFlags.NonPublic | BindingFlags.Static)!.MakeGenericMethod(related.ClrType);
-                var map = await (Task<Dictionary<string, int>>)cm.Invoke(null, [db, keys, EntityJson.Str(c["foreignKey"])!, c["where"] as JsonObject, ct])!;
+                var relatedVisible = await EntityRows.VisibleAsync(scope.ServiceProvider, db, related, request.Roles, request.UserName, ct);
+                var map = await (Task<Dictionary<string, int>>)cm.Invoke(null, [db, keys, EntityJson.Str(c["foreignKey"])!, c["where"] as JsonObject, relatedVisible, ct])!;
                 foreach (var row in items) row[EntityJson.Str(c["name"])!] = map.GetValueOrDefault(EntityJson.Show(row[keyName]));
             }
         // lookups: the label of a related row (a department name for a department id), one query per lookup for the ids of this page
@@ -286,13 +388,14 @@ public sealed class EntityGridProvider(IServiceScopeFactory scopes, EntityCatalo
                 var fkName = EntityCatalog.Camel(EntityJson.Str(l["foreignKey"])!);
                 var ids = items.Select(r => r.GetValueOrDefault(fkName)).Where(v => v is not null).Distinct().ToList();
                 var lm = typeof(EntityGridProvider).GetMethod(nameof(Labels), BindingFlags.NonPublic | BindingFlags.Static)!.MakeGenericMethod(target.ClrType);
-                var labels = await (Task<Dictionary<string, string>>)lm.Invoke(null, [db, ids!, target.KeyProperty, EntityJson.Str(l["label"])!, ct])!;
+                var targetVisible = await EntityRows.VisibleAsync(scope.ServiceProvider, db, target, request.Roles, request.UserName, ct);
+                var labels = await (Task<Dictionary<string, string>>)lm.Invoke(null, [db, ids!, target.KeyProperty, EntityJson.Str(l["label"])!, targetVisible, ct])!;
                 foreach (var row in items) row[column] = row.GetValueOrDefault(fkName) is { } v ? labels.GetValueOrDefault(EntityJson.Show(v)) : null;
             }
         return (items.Cast<object>().ToList(), total);
     }
 
-    internal static async Task<Dictionary<string, string>> Labels<T>(PEMSDbContext db, List<object> ids, string keyProperty, string labelProperty, CancellationToken ct) where T : class
+    internal static async Task<Dictionary<string, string>> Labels<T>(PEMSDbContext db, List<object> ids, string keyProperty, string labelProperty, LambdaExpression? visible, CancellationToken ct) where T : class
     {
         var x = Expression.Parameter(typeof(T), "x");
         var key = typeof(T).GetProperty(keyProperty)!;
@@ -302,12 +405,12 @@ public sealed class EntityGridProvider(IServiceScopeFactory scopes, EntityCatalo
         Expression member = Expression.Property(x, key);
         if (key.PropertyType != keyType) member = Expression.Property(member, "Value");
         var predicate = Expression.Call(typeof(Enumerable), nameof(Enumerable.Contains), [keyType], Expression.Constant(list), member);
-        var rows = await db.Set<T>().AsNoTracking().Where(Expression.Lambda<Func<T, bool>>(predicate, x)).ToListAsync(ct);
+        var rows = await EntityRows.Of<T>(db, visible).Where(Expression.Lambda<Func<T, bool>>(predicate, x)).ToListAsync(ct);
         var label = typeof(T).GetProperty(labelProperty)!;
         return rows.ToDictionary(r => EntityJson.Show(key.GetValue(r)), r => EntityJson.Show(label.GetValue(r)));
     }
 
-    private static async Task<(List<Dictionary<string, object?>> Items, int Total)> Query<T>(PEMSDbContext db, GridRequest request, string[] fields, HashSet<string> search, EntityRegistration entity, string? whereJson, string? presetsJson, string[] apply, CancellationToken ct) where T : class
+    private static async Task<(List<Dictionary<string, object?>> Items, int Total)> Query<T>(PEMSDbContext db, GridRequest request, string[] fields, HashSet<string> search, EntityRegistration entity, string? whereJson, string? presetsJson, string[] apply, LambdaExpression? visible, CancellationToken ct) where T : class
     {
         var gridFields = new GridFields<T>();
         var add = typeof(GridFields<T>).GetMethod("Add")!;
@@ -318,7 +421,7 @@ public sealed class EntityGridProvider(IServiceScopeFactory scopes, EntityCatalo
             add.MakeGenericMethod(pi.PropertyType).Invoke(gridFields, [EntityCatalog.Camel(name), Expression.Lambda(Expression.Property(p, pi), p), search.Contains(name)]);
         }
         gridFields.TieBreak(EntityCatalog.Camel(entity.KeyProperty));
-        IQueryable<T> query = db.Set<T>().AsNoTracking();
+        IQueryable<T> query = EntityRows.Of<T>(db, visible);
         // fixed filters of the data source (where) and the presets it always applies (apply): both are definition data
         var x = Expression.Parameter(typeof(T), "x");
         Expression? fixedPredicate = null;
@@ -354,7 +457,7 @@ public sealed class EntityGridProvider(IServiceScopeFactory scopes, EntityCatalo
         return (items, total);
     }
 
-    private static async Task<Dictionary<string, int>> Counts<T>(PEMSDbContext db, List<object> keys, string foreignKey, JsonObject? where, CancellationToken ct) where T : class
+    private static async Task<Dictionary<string, int>> Counts<T>(PEMSDbContext db, List<object> keys, string foreignKey, JsonObject? where, LambdaExpression? visible, CancellationToken ct) where T : class
     {
         var x = Expression.Parameter(typeof(T), "x");
         var fk = typeof(T).GetProperty(foreignKey)!;
@@ -371,7 +474,7 @@ public sealed class EntityGridProvider(IServiceScopeFactory scopes, EntityCatalo
                 var pi = typeof(T).GetProperty(name)!;
                 predicate = Expression.AndAlso(predicate, Expression.Equal(Expression.Property(x, pi), Expression.Constant(EntityJson.Convert(pi.PropertyType, v), pi.PropertyType)));
             }
-        var rows = await db.Set<T>().AsNoTracking().Where(Expression.Lambda<Func<T, bool>>(predicate, x)).Select(Expression.Lambda<Func<T, object>>(Expression.Convert(member, typeof(object)), x)).ToListAsync(ct);
+        var rows = await EntityRows.Of<T>(db, visible).Where(Expression.Lambda<Func<T, bool>>(predicate, x)).Select(Expression.Lambda<Func<T, object>>(Expression.Convert(member, typeof(object)), x)).ToListAsync(ct);
         return rows.GroupBy(r => EntityJson.Show(r)).ToDictionary(g => g.Key, g => g.Count());
     }
 }
@@ -399,13 +502,14 @@ public sealed class EntityOptionsProvider(IServiceScopeFactory scopes, EntityCat
         using var scope = scopes.CreateScope();
         if (!await EntityAccess.CanReadAsync(scope.ServiceProvider, entity, request.Roles, ct)) return [];
         var db = scope.ServiceProvider.GetRequiredService<PEMSDbContext>();
+        var visible = await EntityRows.VisibleAsync(scope.ServiceProvider, db, entity, request.Roles, request.UserName, ct);   // SCRUM-1154
         var method = typeof(EntityOptionsProvider).GetMethod(nameof(Load), BindingFlags.NonPublic | BindingFlags.Static)!.MakeGenericMethod(entity.ClrType);
-        return await (Task<IReadOnlyList<FieldOption>>)method.Invoke(null, [db, request.Parameters.GetValueOrDefault("value")!, request.Parameters.GetValueOrDefault("label")!, request.Parameters.GetValueOrDefault("active"), ct])!;
+        return await (Task<IReadOnlyList<FieldOption>>)method.Invoke(null, [db, request.Parameters.GetValueOrDefault("value")!, request.Parameters.GetValueOrDefault("label")!, request.Parameters.GetValueOrDefault("active"), visible, ct])!;
     }
 
-    private static async Task<IReadOnlyList<FieldOption>> Load<T>(PEMSDbContext db, string value, string label, string? active, CancellationToken ct) where T : class
+    private static async Task<IReadOnlyList<FieldOption>> Load<T>(PEMSDbContext db, string value, string label, string? active, LambdaExpression? visible, CancellationToken ct) where T : class
     {
-        IQueryable<T> query = db.Set<T>().AsNoTracking();
+        IQueryable<T> query = EntityRows.Of<T>(db, visible);
         if (!string.IsNullOrEmpty(active))
         {
             var p = Expression.Parameter(typeof(T), "x");
@@ -421,8 +525,8 @@ public sealed class EntityOptionsProvider(IServiceScopeFactory scopes, EntityCat
 /// <summary>Loads the current values of one row for an edit form: the form's action names the entity and maps form fields to properties; the values come back by form field name.</summary>
 public sealed class EntityRecordLoader(IServiceScopeFactory scopes, EntityCatalog catalog, OperationReader? operations = null, RecordFormLoader? recordForms = null)
 {
-    /// <summary>Null when the row does not exist or the user may not read it.</summary>
-    public async Task<IReadOnlyDictionary<string, string?>?> LoadAsync(JsonObject? actionParameters, string id, IReadOnlyCollection<string> roles, CancellationToken ct)
+    /// <summary>Null when the row does not exist or the user may not read it (SCRUM-1154: also a row outside the entity's row scope for <paramref name="userName"/>).</summary>
+    public async Task<IReadOnlyDictionary<string, string?>?> LoadAsync(JsonObject? actionParameters, string id, IReadOnlyCollection<string> roles, CancellationToken ct, string? userName = null)
     {
         // an operation-backed action (operation.invoke) names its source in "load": { entity, map, defaults } (SCRUM-645); an entity action names it at the top
         var source = actionParameters?["load"] as JsonObject ?? actionParameters;
@@ -441,18 +545,19 @@ public sealed class EntityRecordLoader(IServiceScopeFactory scopes, EntityCatalo
         using var scope = scopes.CreateScope();
         if (!await EntityAccess.CanReadAsync(scope.ServiceProvider, entity, roles, ct)) return null;
         var db = scope.ServiceProvider.GetRequiredService<PEMSDbContext>();
+        var visible = await EntityRows.VisibleAsync(scope.ServiceProvider, db, entity, roles, userName, ct);   // SCRUM-1154
         var method = typeof(EntityRecordLoader).GetMethod(nameof(Find), BindingFlags.NonPublic | BindingFlags.Static)!.MakeGenericMethod(entity.ClrType);
-        var row = await (Task<object?>)method.Invoke(null, [db, entity.KeyProperty, id, ct])!;
+        var row = await (Task<object?>)method.Invoke(null, [db, entity.KeyProperty, id, visible, ct])!;
         // a settings row that does not exist yet (created on first save) shows the defaults of the definition
         if (row is null && source["defaults"] is JsonObject defaults) return map.ToDictionary(m => m.Key, m => defaults[m.Key] is { } d ? EntityJson.Show(EntityJson.Convert(typeof(string), d)) : null, StringComparer.Ordinal);
         if (row is null) return null;
         return map.ToDictionary(m => m.Key, m => (string?)EntityJson.Show(entity.ClrType.GetProperty(EntityJson.Str(m.Value)!)!.GetValue(row)), StringComparer.Ordinal);
     }
 
-    private static async Task<object?> Find<T>(PEMSDbContext db, string keyProperty, string id, CancellationToken ct) where T : class
+    private static async Task<object?> Find<T>(PEMSDbContext db, string keyProperty, string id, LambdaExpression? visible, CancellationToken ct) where T : class
     {
         if (!EntityJson.Supported(typeof(T).GetProperty(keyProperty)!.PropertyType) || EntityJson.Convert(typeof(T).GetProperty(keyProperty)!.PropertyType, id) is EntityJson.NotConvertible) return null;
-        return await db.Set<T>().AsNoTracking().FirstOrDefaultAsync(EntityJson.KeyEquals<T>(keyProperty, id), ct);
+        return await EntityRows.Of<T>(db, visible).FirstOrDefaultAsync(EntityJson.KeyEquals<T>(keyProperty, id), ct);
     }
 }
 
@@ -622,16 +727,53 @@ public abstract class EntityWriteAction(IServiceScopeFactory scopes, EntityCatal
         var self = key.GetValue(row);
         var isNew = self is null || System.Convert.ToDouble(self, CultureInfo.InvariantCulture) == 0;
         if (!isNew) all = Expression.AndAlso(all, Expression.NotEqual(Expression.Property(x, key), Expression.Constant(self, key.PropertyType)));
+        // SCRUM-1154: compared over every row, not the user's row scope: a unique value is unique for everyone (a rule that is per owner names the owner property in its fields)
         return await db.Set<T>().AnyAsync(Expression.Lambda<Func<T, bool>>(all, x), ct);
     }
 
-    protected static async Task<object?> FindAsync(PEMSDbContext db, EntityRegistration entity, string? id, CancellationToken ct)
-        => string.IsNullOrWhiteSpace(id) ? null : await (Task<object?>)typeof(EntityWriteAction).GetMethod(nameof(Find), BindingFlags.NonPublic | BindingFlags.Static)!.MakeGenericMethod(entity.ClrType).Invoke(null, [db, entity.KeyProperty, id, ct])!;
+    /// <summary>The row of the form's <c>id</c>, tracked; null when there is none or (SCRUM-1154) it is outside the rows the user may write.</summary>
+    protected async Task<object?> FindAsync(PEMSDbContext db, EntityRegistration entity, ActionInvocation invocation, CancellationToken ct)
+    {
+        var id = invocation.Values.GetValueOrDefault("id");
+        if (string.IsNullOrWhiteSpace(id)) return null;
+        LambdaExpression? visible = null;
+        if (entity.RowScope is not null)
+        {
+            using var scope = ActionScope.Open(scopes);
+            visible = await EntityRows.VisibleAsync(scope.ServiceProvider, db, entity, invocation.Roles, invocation.UserName, ct, forWrite: true);
+        }
+        return await (Task<object?>)typeof(EntityWriteAction).GetMethod(nameof(Find), BindingFlags.NonPublic | BindingFlags.Static)!.MakeGenericMethod(entity.ClrType).Invoke(null, [db, entity.KeyProperty, id, visible, ct])!;
+    }
 
-    private static async Task<object?> Find<T>(PEMSDbContext db, string keyProperty, string id, CancellationToken ct) where T : class
+    private static async Task<object?> Find<T>(PEMSDbContext db, string keyProperty, string id, LambdaExpression? visible, CancellationToken ct) where T : class
     {
         var type = typeof(T).GetProperty(keyProperty)!.PropertyType;
-        return EntityJson.Convert(type, id) is EntityJson.NotConvertible or null ? null : await db.Set<T>().FirstOrDefaultAsync(EntityJson.KeyEquals<T>(keyProperty, id), ct);
+        return EntityJson.Convert(type, id) is EntityJson.NotConvertible or null ? null : await EntityRows.Of<T>(db, visible, tracked: true).FirstOrDefaultAsync(EntityJson.KeyEquals<T>(keyProperty, id), ct);
+    }
+
+    /// <summary>SCRUM-1154: whether the user holds the bypass permission of the entity's row scope (false without a scope or a bypass).</summary>
+    protected async Task<bool> BypassesAsync(EntityRegistration entity, ActionInvocation invocation, CancellationToken ct)
+    {
+        if (entity.RowScope?.BypassPermission is not { } bypass) return false;
+        using var scope = ActionScope.Open(scopes);
+        return await scope.ServiceProvider.GetRequiredService<IDefinitionAccess>().CanOpenAsync(bypass, invocation.Roles, ct);
+    }
+
+    private static bool Empty(object? value) => value is null or 0 or "";
+
+    /// <summary>
+    /// SCRUM-1154: the owner of a new row. A user without the bypass permission always gets the user's own id; the bypass keeps the value the form or the defaults gave (none: a shared row when the
+    /// scope shares empty rows, else the user's id). Null = it may be written, else the refusal (no user id: nothing is written).
+    /// </summary>
+    protected async Task<ActionOutcome?> StampAsync(PEMSDbContext db, EntityRegistration entity, object row, ActionInvocation invocation, CancellationToken ct)
+    {
+        if (entity.RowScope is not { } scope) return null;
+        var pi = entity.ClrType.GetProperty(scope.Property)!;
+        if (await BypassesAsync(entity, invocation, ct) && (!Empty(pi.GetValue(row)) || scope.SharedWhenEmpty)) return null;
+        var value = await scope.StampAsync(db, invocation.UserName, ct);
+        if (value is null) return scope is EntityOwnerScope ? ActionOutcome.Refused(Msg("You may not do this.", "اجازه‌ی انجام این کار را ندارید.")) : null;
+        pi.SetValue(row, System.Convert.ChangeType(value, Nullable.GetUnderlyingType(pi.PropertyType) ?? pi.PropertyType, CultureInfo.InvariantCulture));
+        return null;
     }
 
     protected static ActionOutcome NotFound() => ActionOutcome.Refused(Msg("The record no longer exists.", "رکورد دیگر وجود ندارد."));
@@ -655,6 +797,7 @@ public sealed class EntityCreateAction(IServiceScopeFactory scopes, EntityCatalo
         if (applied is not null) return applied;
         if (p["defaults"] is JsonObject defaults)
             foreach (var (name, v) in defaults) { var pi = entity.ClrType.GetProperty(name)!; EntityJson.SetValue(pi, row, EntityJson.Convert(pi.PropertyType, v)); }
+        if (await StampAsync(db, entity, row, invocation, ct) is { } unowned) return unowned;
         var denied = EntityJson.Denied(p["deny"], entity, null, invocation.Values, invocation.UserName, invocation.Roles);
         if (denied is not null) return ActionOutcome.Refused(denied);
         var unique = await CheckUniqueAsync(db, entity, p, row, ct);
@@ -680,12 +823,16 @@ public sealed class EntityUpdateAction(IServiceScopeFactory scopes, EntityCatalo
 
     protected override async Task<ActionOutcome> RunAsync(PEMSDbContext db, EntityRegistration entity, JsonObject p, ActionInvocation invocation, CancellationToken ct)
     {
-        var row = await FindAsync(db, entity, invocation.Values.GetValueOrDefault("id"), ct);
+        var row = await FindAsync(db, entity, invocation, ct);
         if (row is null) return NotFound();
         var denied = EntityJson.Denied(p["deny"], entity, row, invocation.Values, invocation.UserName, invocation.Roles);
         if (denied is not null) return ActionOutcome.Refused(denied);
+        var ownerProperty = entity.RowScope is { } rowScope ? entity.ClrType.GetProperty(rowScope.Property) : null;
+        var owner = ownerProperty?.GetValue(row);
         var applied = Apply(entity, p, invocation, row);
         if (applied is not null) { db.Entry(row).State = EntityState.Unchanged; return applied; }
+        // SCRUM-1154: the owner stays unless the user holds the bypass permission
+        if (ownerProperty is not null && !Equals(owner, ownerProperty.GetValue(row)) && !await BypassesAsync(entity, invocation, ct)) { db.Entry(row).Reload(); return ActionOutcome.Refused(Msg("You may not do this.", "اجازه‌ی انجام این کار را ندارید.")); }
         var unique = await CheckUniqueAsync(db, entity, p, row, ct);
         if (unique is not null) { db.Entry(row).Reload(); return unique; }
         var validated = await ValidateWithOperationAsync(p, invocation, ct);
@@ -712,7 +859,7 @@ public sealed class EntityDeleteAction(IServiceScopeFactory scopes, EntityCatalo
 
     protected override async Task<ActionOutcome> RunAsync(PEMSDbContext db, EntityRegistration entity, JsonObject p, ActionInvocation invocation, CancellationToken ct)
     {
-        var row = await FindAsync(db, entity, invocation.Values.GetValueOrDefault("id"), ct);
+        var row = await FindAsync(db, entity, invocation, ct);
         if (row is null) return NotFound();
         var denied = EntityJson.Denied(p["deny"], entity, row, invocation.Values, invocation.UserName, invocation.Roles);
         if (denied is not null) return ActionOutcome.Refused(denied);
@@ -740,7 +887,7 @@ public sealed class EntityToggleAction(IServiceScopeFactory scopes, EntityCatalo
 
     protected override async Task<ActionOutcome> RunAsync(PEMSDbContext db, EntityRegistration entity, JsonObject p, ActionInvocation invocation, CancellationToken ct)
     {
-        var row = await FindAsync(db, entity, invocation.Values.GetValueOrDefault("id"), ct);
+        var row = await FindAsync(db, entity, invocation, ct);
         if (row is null) return NotFound();
         var denied = EntityJson.Denied(p["deny"], entity, row, invocation.Values, invocation.UserName, invocation.Roles);
         if (denied is not null) return ActionOutcome.Refused(denied);

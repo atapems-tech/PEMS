@@ -3,6 +3,17 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-04 - SCRUM-1154: entity row scope, an owner field plus a bypass permission (hamid)
+
+### Added
+
+- SCRUM-1154 (Robust DEC B4, engine): a registered entity may name ONE row scope. `Owner("OwnerUserId", "Correspondence.Admin", sharedWhenEmpty: true)` limits each user to the rows that hold the user's id (ApplicationUser.Id); a user with the bypass permission sees and writes every row.
+  - The scope is applied at one query root, `EntityRows.Of`: the `entity` grid (with its counts and lookups), `entity-options`, the record loader of the edit forms, `entity-aggregate`, and the writes by id (`entity.update`, `entity.delete`, `entity.toggle`).
+  - A row outside the scope is "not found", never "forbidden". An unknown user sees no row of their own (fail closed). A row without an owner is shared when the scope says so: everyone reads it, only the bypass writes it.
+  - `entity.create` stamps the user's id as the owner; only the bypass may name another owner or leave a shared row. `entity.update` refuses to hand a row to another owner without the bypass.
+  - A unique rule still compares every row. An entity without a scope is unchanged.
+  - `EntityRowScope` is abstract, so a membership scope (B11: the user's disciplines unless ViewAllDisciplines) is one more subclass, registered with `Rows(...)`.
+
 ## 2026-12-04 - SCRUM-1135: the document tables are registered for the generic entity provider (hamid)
 
 ### Changed

@@ -6,6 +6,7 @@ using PEMS.Application.Definitions;
 using PEMS.Application.Grids;
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
+using PEMS.Persistence.Identity;
 using PEMS.Tests.TestSupport;
 using PEMS.Web.Definitions;
 
@@ -213,5 +214,127 @@ public sealed class EntityDefinitionsTests
         foreach (var name in new[] { "EquipmentClassId", "FunctionalLocationId", "ParentEquipmentId", "DisciplineId", "ProjectId", "Area", "InstallationDate" })
             Assert.Contains(name, e.Readable);
         Assert.Equal("Equipment.View", e.ReadPermission);
+    }
+
+    // ---- row scope (SCRUM-1154): the rows of one user, the bypass permission, one query root for every read and write by id
+
+    /// <summary>The bypass is held by the role "Admin" only: the access of a real user, by role.</summary>
+    private sealed class RoleAccess : IDefinitionAccess
+    {
+        public Task<bool> CanOpenAsync(string? permission, IReadOnlyCollection<string> roles, CancellationToken ct = default)
+            => Task.FromResult(permission != "Correspondence.Admin" || roles.Contains("Admin"));
+    }
+
+    private static readonly EntityCatalog Owned = new EntityCatalog()
+        .Add<LetterContactGroup>("LetterContactGroupId", e => e.Owner("OwnerUserId", "Correspondence.Admin", sharedWhenEmpty: true)
+            .Readable("Name", "OwnerUserId", "IsActive").Writable("Name", "OwnerUserId", "IsActive"))
+        .Add<LetterReminder>("LetterReminderId", e => e.Owner("OwnerUserId", "Correspondence.Admin").Readable("LetterId", "OwnerUserId", "IsDone", "Note").Writable("Note", "IsDone"));
+
+    private static (IServiceScopeFactory Scopes, string Db) SetupOwned()
+    {
+        var db = "own-" + Guid.NewGuid();
+        var sp = new ServiceCollection().AddScoped(_ => PemsDbContextFactory.CreateInMemory(db)).AddSingleton<IDefinitionAccess>(new RoleAccess()).BuildServiceProvider();
+        using var ctx = PemsDbContextFactory.CreateInMemory(db);
+        ctx.Users.AddRange(new ApplicationUser { Id = 1, UserName = "ana", FullName = "Ana" }, new ApplicationUser { Id = 2, UserName = "ben", FullName = "Ben" });
+        ctx.LetterContactGroups.AddRange(new LetterContactGroup { LetterContactGroupId = 1, Name = "Ana's", OwnerUserId = 1 }, new LetterContactGroup { LetterContactGroupId = 2, Name = "Ben's", OwnerUserId = 2 },
+            new LetterContactGroup { LetterContactGroupId = 3, Name = "Everyone", OwnerUserId = null });
+        ctx.LetterReminders.AddRange(new LetterReminder { LetterReminderId = 1, LetterId = 7, OwnerUserId = 1, Note = "a1" }, new LetterReminder { LetterReminderId = 2, LetterId = 7, OwnerUserId = 1, Note = "a2", IsDone = true },
+            new LetterReminder { LetterReminderId = 3, LetterId = 8, OwnerUserId = 2, Note = "b1" });
+        ctx.SaveChanges();
+        return (sp.GetRequiredService<IServiceScopeFactory>(), db);
+    }
+
+    private static GridDataRequest OwnedGrid(string entity, string fields, string? user, params string[] roles)
+        => new(GridRequest.FromQuery([]), "en", roles, user, new Dictionary<string, string?> { ["entity"] = entity, ["fields"] = fields, ["search"] = "[]" });
+
+    private static async Task<List<string>> Names(IServiceScopeFactory scopes, string? user, params string[] roles)
+        => (await new EntityGridProvider(scopes, Owned).QueryAsync(OwnedGrid("LetterContactGroup", """["Name"]""", user, roles), CancellationToken.None)).Items
+            .Cast<Dictionary<string, object?>>().Select(r => (string)r["name"]!).Order().ToList();
+
+    private static ActionInvocation Act(string json, string? user, string[] roles, params (string, string?)[] values)
+        => new(values.ToDictionary(v => v.Item1, v => v.Item2), "en", roles, user, JsonNode.Parse(json)!.AsObject());
+
+    [Fact]
+    public async Task A_row_scope_shows_the_own_rows_and_the_shared_ones_and_the_bypass_shows_all()
+    {
+        var (scopes, _) = SetupOwned();
+        Assert.Equal(["Ana's", "Everyone"], await Names(scopes, "ana", "Staff"));
+        Assert.Equal(["Ben's", "Everyone"], await Names(scopes, "ben", "Staff"));
+        Assert.Equal(["Everyone"], await Names(scopes, "nobody", "Staff"));        // an unknown user has no rows of their own (fail closed)
+        Assert.Equal(["Everyone"], await Names(scopes, null, "Staff"));
+        Assert.Equal(["Ana's", "Ben's", "Everyone"], await Names(scopes, "ana", "Admin"));   // the bypass permission
+        // without shared rows nothing is visible to an unknown user
+        var reminders = await new EntityGridProvider(scopes, Owned).QueryAsync(OwnedGrid("LetterReminder", """["Note"]""", "nobody", "Staff"), CancellationToken.None);
+        Assert.Equal(0, reminders.Total);
+    }
+
+    [Fact]
+    public async Task The_options_and_the_record_loader_read_only_the_rows_of_the_scope()
+    {
+        var (scopes, _) = SetupOwned();
+        var options = await new EntityOptionsProvider(scopes, Owned).LoadAsync(new DataSourceRequest("en", ["Staff"], "ben", new Dictionary<string, string?> { ["entity"] = "LetterReminder", ["value"] = "LetterReminderId", ["label"] = "Note" }), CancellationToken.None);
+        Assert.Equal(["b1"], options.Select(o => o.Label.Resolve(new CultureInfo("en"))));
+        var loader = new EntityRecordLoader(scopes, Owned);
+        var edit = JsonNode.Parse("""{"entity":"LetterReminder","map":{"note":"Note"}}""")!.AsObject();
+        Assert.Null(await loader.LoadAsync(edit, "3", ["Staff"], CancellationToken.None, "ana"));                 // ben's row: not found for ana
+        Assert.Equal("b1", (await loader.LoadAsync(edit, "3", ["Staff"], CancellationToken.None, "ben"))!["note"]);
+        Assert.Null(await loader.LoadAsync(edit, "3", ["Staff"], CancellationToken.None));                         // no user: no row
+        Assert.Equal("b1", (await loader.LoadAsync(edit, "3", ["Admin"], CancellationToken.None, "ana"))!["note"]);
+    }
+
+    [Fact]
+    public async Task The_aggregate_counts_only_the_rows_of_the_scope()
+    {
+        var (scopes, _) = SetupOwned();
+        var aggregate = new EntityAggregateProvider(scopes, Owned);
+        GridDataRequest Count(string user, string role) => new(GridRequest.FromQuery([]), "en", [role], user,
+            new Dictionary<string, string?> { ["entity"] = "LetterReminder", ["groupBy"] = "LetterId", ["measures"] = """[{"name":"reminders","fn":"count"}]""" });
+        async Task<List<(int, int)>> Groups(string user, string role) => (await aggregate.QueryAsync(Count(user, role), CancellationToken.None)).Items.Cast<Dictionary<string, object?>>()
+            .Select(r => (System.Convert.ToInt32(r["letterId"], CultureInfo.InvariantCulture), (int)r["reminders"]!)).ToList();
+        Assert.Equal([(7, 2)], await Groups("ana", "Staff"));             // ana's two reminders, on letter 7
+        Assert.Equal([(8, 1)], await Groups("ben", "Staff"));
+        Assert.Equal([(7, 2), (8, 1)], await Groups("ana", "Admin"));     // the bypass: every row
+    }
+
+    [Fact]
+    public async Task A_write_by_id_outside_the_scope_is_not_found_and_changes_nothing()
+    {
+        var (scopes, db) = SetupOwned();
+        const string update = """{"entity":"LetterContactGroup","map":{"name":"Name"}}""", toggle = """{"entity":"LetterContactGroup","property":"IsActive"}""", delete = """{"entity":"LetterContactGroup"}""";
+        Assert.False((await new EntityUpdateAction(scopes, Owned).ExecuteAsync(Act(update, "ana", ["Staff"], ("id", "2"), ("name", "Mine now")), CancellationToken.None)).Ok);
+        Assert.False((await new EntityToggleAction(scopes, Owned).ExecuteAsync(Act(toggle, "ana", ["Staff"], ("id", "2")), CancellationToken.None)).Ok);
+        Assert.False((await new EntityDeleteAction(scopes, Owned).ExecuteAsync(Act(delete, "ana", ["Staff"], ("id", "2")), CancellationToken.None)).Ok);
+        Assert.False((await new EntityUpdateAction(scopes, Owned).ExecuteAsync(Act(update, "ana", ["Staff"], ("id", "3"), ("name", "Mine now")), CancellationToken.None)).Ok);   // a shared row is read only
+        Assert.True((await new EntityUpdateAction(scopes, Owned).ExecuteAsync(Act(update, "ana", ["Staff"], ("id", "1"), ("name", "Ana's list")), CancellationToken.None)).Ok);
+        Assert.True((await new EntityUpdateAction(scopes, Owned).ExecuteAsync(Act(update, "ana", ["Admin"], ("id", "3"), ("name", "All of us")), CancellationToken.None)).Ok);   // the bypass writes it
+        // the owner cannot be handed to another user without the bypass
+        var handOver = await new EntityUpdateAction(scopes, Owned).ExecuteAsync(Act("""{"entity":"LetterContactGroup","map":{"owner":"OwnerUserId"}}""", "ana", ["Staff"], ("id", "1"), ("owner", "2")), CancellationToken.None);
+        Assert.False(handOver.Ok);
+        using var ctx = PemsDbContextFactory.CreateInMemory(db);
+        var rows = await ctx.LetterContactGroups.OrderBy(g => g.LetterContactGroupId).ToListAsync();
+        Assert.Equal([("Ana's list", (int?)1, true), ("Ben's", 2, true), ("All of us", null, true)], rows.Select(r => (r.Name, r.OwnerUserId, r.IsActive)));
+    }
+
+    [Fact]
+    public async Task A_create_gets_the_owner_of_the_user_and_the_bypass_may_create_a_shared_row()
+    {
+        var (scopes, db) = SetupOwned();
+        const string create = """{"entity":"LetterContactGroup","map":{"name":"Name","owner":"OwnerUserId"}}""";
+        var action = new EntityCreateAction(scopes, Owned);
+        Assert.True((await action.ExecuteAsync(Act(create, "ben", ["Staff"], ("name", "Ben 2"), ("owner", "1")), CancellationToken.None)).Ok);   // the posted owner is ignored: ben's own id
+        Assert.True((await action.ExecuteAsync(Act(create, "ana", ["Admin"], ("name", "Team")), CancellationToken.None)).Ok);                  // the bypass, no owner: a shared row
+        Assert.True((await action.ExecuteAsync(Act(create, "ana", ["Admin"], ("name", "For Ben"), ("owner", "2")), CancellationToken.None)).Ok); // the bypass names the owner
+        Assert.False((await action.ExecuteAsync(Act(create, "nobody", ["Staff"], ("name", "Ghost")), CancellationToken.None)).Ok);             // no user id: nothing is written
+        using var ctx = PemsDbContextFactory.CreateInMemory(db);
+        Assert.Equal([("Ben 2", (int?)2), ("Team", null), ("For Ben", 2)], await ctx.LetterContactGroups.Where(g => g.LetterContactGroupId > 3).OrderBy(g => g.LetterContactGroupId).Select(g => ValueTuple.Create(g.Name, g.OwnerUserId)).ToListAsync());
+    }
+
+    [Fact]
+    public void The_catalog_refuses_a_row_scope_that_does_not_fit_the_entity()
+    {
+        Assert.Throws<InvalidOperationException>(() => new EntityCatalog().Add<LetterReminder>("LetterReminderId", e => e.Owner("Ghost")));
+        Assert.Throws<InvalidOperationException>(() => new EntityCatalog().Add<LetterReminder>("LetterReminderId", e => e.Owner("Note")));                          // not a user id
+        Assert.Throws<InvalidOperationException>(() => new EntityCatalog().Add<LetterReminder>("LetterReminderId", e => e.Owner("OwnerUserId", sharedWhenEmpty: true)));   // never empty
+        Assert.Null(new EntityCatalog().Add<MaterialUOM>("MaterialUOMId", e => e.Readable("Code")).Get("MaterialUOM")!.RowScope);                                 // no scope: nothing changes
     }
 }
