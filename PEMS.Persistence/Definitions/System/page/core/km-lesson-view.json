@@ -139,6 +139,16 @@
           }
         },
         {
+          "id": "workflow",
+          "component": "def:entity-workflow",
+          "options": {
+            "id": "km-lesson-workflow",
+            "url": "/d/km-lesson-workflow?f.id={{params.id|url}}",
+            "action": "/a/km-lesson-workflow-execute",
+            "history": false
+          }
+        },
+        {
           "id": "actions",
           "component": "content-blocks",
           "options": {

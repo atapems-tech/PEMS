@@ -1,0 +1,22 @@
+{
+  "kind": "data-source",
+  "key": "km-interview-workflow",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "گردش‌کار مصاحبه",
+    "en": "Workflow of the interview"
+  },
+  "description": {
+    "fa": "مراحل، اقدام‌های در انتظار و تاریخچه‌ی گردش‌کار یک مصاحبه.",
+    "en": "Stages, waiting actions and history of the workflow of one interview."
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record-workflow",
+    "parameters": {
+      "recordType": "km-interview",
+      "workflow": "km-interview"
+    }
+  }
+}

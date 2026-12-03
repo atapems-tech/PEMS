@@ -1,0 +1,122 @@
+{
+  "kind": "page",
+  "key": "km-round-view",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "دور شناسایی دانش",
+    "en": "Knowledge identification round"
+  },
+  "description": {
+    "fa": "جزئیات یک دور شناسایی سالانه با مراحل تأیید و تاریخچه.",
+    "en": "One yearly identification round with its approval stages and history."
+  },
+  "payload": {
+    "layout": "detail-page",
+    "route": "km-round-view",
+    "regions": {
+      "content": [
+        {
+          "id": "record",
+          "component": "record-view",
+          "options": {
+            "id": "km-round-record",
+            "fields": [
+              {
+                "key": "code",
+                "label": {
+                  "fa": "کد",
+                  "en": "Code"
+                }
+              },
+              {
+                "key": "unit",
+                "label": {
+                  "fa": "واحد",
+                  "en": "Unit"
+                }
+              },
+              {
+                "key": "roundYear",
+                "label": {
+                  "fa": "سال (شمسی)",
+                  "en": "Year (Jalali)"
+                }
+              },
+              {
+                "key": "reviewer",
+                "label": {
+                  "fa": "بررسی‌کننده (نام کاربری)",
+                  "en": "Reviewer (user name)"
+                }
+              },
+              {
+                "key": "reviewDate",
+                "label": {
+                  "fa": "تاریخ بررسی",
+                  "en": "Review date"
+                }
+              },
+              {
+                "key": "notes",
+                "label": {
+                  "fa": "یادداشت",
+                  "en": "Notes"
+                }
+              },
+              {
+                "key": "status",
+                "label": {
+                  "fa": "وضعیت",
+                  "en": "Status"
+                }
+              }
+            ]
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/km-round-grid",
+              "idField": "id",
+              "id": "{{params.id}}"
+            }
+          }
+        },
+        {
+          "id": "workflow",
+          "component": "def:entity-workflow",
+          "options": {
+            "id": "km-round-workflow",
+            "url": "/d/km-round-workflow?f.id={{params.id|url}}",
+            "action": "/a/km-round-workflow-execute",
+            "history": true
+          }
+        },
+        {
+          "id": "actions",
+          "component": "content-blocks",
+          "options": {
+            "id": "actions",
+            "blocks": [
+              {
+                "type": "link",
+                "href": "/f/km-round-edit/{{params.id}}",
+                "text": {
+                  "fa": "ویرایش",
+                  "en": "Edit"
+                }
+              },
+              {
+                "type": "link",
+                "href": "/p/km-rounds",
+                "text": {
+                  "fa": "بازگشت به فهرست",
+                  "en": "Back to the list"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

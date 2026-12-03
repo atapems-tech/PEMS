@@ -1,0 +1,27 @@
+{
+  "kind": "action",
+  "key": "km-round-workflow-execute",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "اقدام گردش‌کار دور شناسایی",
+    "en": "Workflow action on the identification round"
+  },
+  "description": {
+    "fa": "یک اقدام (تأیید، برگشت، رد) را روی گردش‌کار رکورد اجرا می‌کند.",
+    "en": "Runs one action (approve, return, reject) on the workflow of the record."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "workflow.execute",
+    "parameters": {
+      "objectTypes": [
+        "km-round"
+      ]
+    },
+    "success": {
+      "fa": "اقدام ثبت شد.",
+      "en": "Action recorded."
+    }
+  }
+}

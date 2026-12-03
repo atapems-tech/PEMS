@@ -1,0 +1,27 @@
+{
+  "kind": "action",
+  "key": "km-suggestion-workflow-execute",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "اقدام گردش‌کار پیشنهاد",
+    "en": "Workflow action on the suggestion"
+  },
+  "description": {
+    "fa": "یک اقدام (تأیید، برگشت، رد) را روی گردش‌کار رکورد اجرا می‌کند.",
+    "en": "Runs one action (approve, return, reject) on the workflow of the record."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "workflow.execute",
+    "parameters": {
+      "objectTypes": [
+        "km-suggestion"
+      ]
+    },
+    "success": {
+      "fa": "اقدام ثبت شد.",
+      "en": "Action recorded."
+    }
+  }
+}

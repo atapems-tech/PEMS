@@ -90,6 +90,16 @@
           }
         },
         {
+          "id": "workflow",
+          "component": "def:entity-workflow",
+          "options": {
+            "id": "km-interview-workflow",
+            "url": "/d/km-interview-workflow?f.id={{params.id|url}}",
+            "action": "/a/km-interview-workflow-execute",
+            "history": true
+          }
+        },
+        {
           "id": "actions",
           "component": "content-blocks",
           "options": {
