@@ -1,0 +1,33 @@
+{
+  "kind": "data-source",
+  "key": "services-sport-activity-plan-registrations",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ثبت‌نام‌های فعالیت",
+    "en": "Registrations of an activity"
+  },
+  "description": {
+    "fa": "ثبت‌نام‌های فعالیت",
+    "en": "Registrations of an activity"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record-aggregate",
+    "parameters": {
+      "recordType": "services-sport-registration",
+      "groupBy": "accepted",
+      "measures": [
+        {
+          "name": "registrations",
+          "fn": "count"
+        },
+        {
+          "name": "companions",
+          "fn": "sum",
+          "field": "companions"
+        }
+      ]
+    }
+  }
+}

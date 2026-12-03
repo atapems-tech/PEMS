@@ -1,0 +1,148 @@
+{
+  "kind": "record-type",
+  "key": "services-sport-activity-plan",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "برنامه و گزارش فعالیت ورزشی",
+    "en": "Sport activity plan and log"
+  },
+  "description": {
+    "fa": "برنامه و گزارش فعالیت ورزشی",
+    "en": "Sport activity plan and log"
+  },
+  "payload": {
+    "titleField": "number",
+    "fields": [
+      {
+        "name": "number",
+        "title": {
+          "fa": "شماره",
+          "en": "Number"
+        },
+        "type": "text",
+        "maxLength": 30,
+        "numbering": "SP-{jyyyy}-{seq:4}"
+      },
+      {
+        "name": "activityDate",
+        "title": {
+          "fa": "تاریخ",
+          "en": "Date"
+        },
+        "type": "date",
+        "required": true
+      },
+      {
+        "name": "activityId",
+        "title": {
+          "fa": "فعالیت",
+          "en": "Activity"
+        },
+        "type": "lookup",
+        "target": "services-sport-activity",
+        "required": true
+      },
+      {
+        "name": "disciplineId",
+        "title": {
+          "fa": "رشته",
+          "en": "Discipline"
+        },
+        "type": "lookup",
+        "target": "services-sport-discipline"
+      },
+      {
+        "name": "venueId",
+        "title": {
+          "fa": "مکان",
+          "en": "Venue"
+        },
+        "type": "lookup",
+        "target": "services-sport-venue"
+      },
+      {
+        "name": "occasion",
+        "title": {
+          "fa": "مناسبت",
+          "en": "Occasion"
+        },
+        "type": "text",
+        "maxLength": 150
+      },
+      {
+        "name": "plannedParticipants",
+        "title": {
+          "fa": "شرکت‌کننده‌ی پیش‌بینی‌شده",
+          "en": "Planned participants"
+        },
+        "type": "number",
+        "min": 0
+      },
+      {
+        "name": "plannedCost",
+        "title": {
+          "fa": "هزینه‌ی پیش‌بینی‌شده",
+          "en": "Planned cost"
+        },
+        "type": "decimal",
+        "precision": 18,
+        "scale": 0,
+        "min": 0
+      },
+      {
+        "name": "participants",
+        "title": {
+          "fa": "شرکت‌کننده (واقعی)",
+          "en": "Participants (actual)"
+        },
+        "type": "number",
+        "min": 0
+      },
+      {
+        "name": "cost",
+        "title": {
+          "fa": "هزینه (واقعی)",
+          "en": "Cost (actual)"
+        },
+        "type": "decimal",
+        "precision": 18,
+        "scale": 0,
+        "min": 0
+      },
+      {
+        "name": "officer",
+        "title": {
+          "fa": "مسئول ورزش",
+          "en": "Sport officer"
+        },
+        "type": "user",
+        "default": "$user"
+      },
+      {
+        "name": "note",
+        "title": {
+          "fa": "توضیح",
+          "en": "Note"
+        },
+        "type": "text",
+        "maxLength": 400
+      },
+      {
+        "name": "status",
+        "title": {
+          "fa": "وضعیت",
+          "en": "Status"
+        },
+        "type": "status",
+        "workflow": "services-sport-activity-flow"
+      }
+    ],
+    "permissions": {
+      "read": "Services.View",
+      "create": "Services.Sport",
+      "edit": "Services.Sport",
+      "delete": "Services.Manage"
+    }
+  }
+}

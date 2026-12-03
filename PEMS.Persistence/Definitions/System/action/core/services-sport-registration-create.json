@@ -1,0 +1,45 @@
+{
+  "kind": "action",
+  "key": "services-sport-registration-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "افزودن ردیف: ثبت‌نام مسابقات و کلاس‌ها",
+    "en": "Add a row: Contest and class registration"
+  },
+  "description": {
+    "fa": "افزودن ردیف: ثبت‌نام مسابقات و کلاس‌ها",
+    "en": "Add a row: Contest and class registration"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.create",
+    "parameters": {
+      "recordType": "services-sport-registration",
+      "map": {
+        "activityId": "activityId",
+        "personName": "personName",
+        "unit": "unit",
+        "disciplineId": "disciplineId",
+        "contact": "contact",
+        "companions": "companions",
+        "note": "note"
+      },
+      "required": [
+        "activityId",
+        "personName",
+        "unit"
+      ],
+      "defaults": {
+        "registeredBy": "$user"
+      }
+    },
+    "success": {
+      "fa": "ثبت‌نام شد. مسئول ورزش آن را می‌پذیرد.",
+      "en": "Registered. The sport officer will accept it."
+    },
+    "redirect": "/p/services-sport-activity-plan",
+    "redirectBack": true,
+    "permission": "Services.Request"
+  }
+}

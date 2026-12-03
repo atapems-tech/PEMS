@@ -1,0 +1,88 @@
+{
+  "kind": "form",
+  "key": "services-sport-registration-edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ویرایش ردیف: ثبت‌نام مسابقات و کلاس‌ها",
+    "en": "Edit a row: Contest and class registration"
+  },
+  "description": {
+    "fa": "ویرایش ردیف: ثبت‌نام مسابقات و کلاس‌ها",
+    "en": "Edit a row: Contest and class registration"
+  },
+  "payload": {
+    "id": "services-sport-registration-edit",
+    "openIn": "dialog",
+    "title": {
+      "fa": "ویرایش ردیف: ثبت‌نام مسابقات و کلاس‌ها",
+      "en": "Edit a row: Contest and class registration"
+    },
+    "submitLabel": {
+      "fa": "ذخیره",
+      "en": "Save"
+    },
+    "actionKey": "services-sport-registration-edit",
+    "columns": 2,
+    "warnOnLeave": true,
+    "fields": [
+      {
+        "name": "personName",
+        "label": {
+          "fa": "شرکت‌کننده",
+          "en": "Participant"
+        },
+        "kind": "text",
+        "maxLength": 100,
+        "required": true
+      },
+      {
+        "name": "unit",
+        "label": {
+          "fa": "واحد",
+          "en": "Unit"
+        },
+        "kind": "text",
+        "maxLength": 100,
+        "required": true
+      },
+      {
+        "name": "disciplineId",
+        "label": {
+          "fa": "رشته",
+          "en": "Discipline"
+        },
+        "kind": "select",
+        "optionsFrom": "services-sport-discipline-options"
+      },
+      {
+        "name": "contact",
+        "label": {
+          "fa": "شماره‌ی تماس",
+          "en": "Contact number"
+        },
+        "kind": "text",
+        "maxLength": 30
+      },
+      {
+        "name": "companions",
+        "label": {
+          "fa": "همراهان خانواده",
+          "en": "Family companions"
+        },
+        "kind": "number",
+        "min": 0
+      },
+      {
+        "name": "note",
+        "label": {
+          "fa": "توضیح",
+          "en": "Note"
+        },
+        "kind": "text",
+        "maxLength": 400,
+        "span": 2
+      }
+    ]
+  }
+}

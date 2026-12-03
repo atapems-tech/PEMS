@@ -1,0 +1,61 @@
+{
+  "kind": "form",
+  "key": "services-sport-activity-plan-log",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ثبت شرکت‌کننده و هزینه",
+    "en": "Record participants and cost"
+  },
+  "description": {
+    "fa": "ثبت شرکت‌کننده و هزینه",
+    "en": "Record participants and cost"
+  },
+  "payload": {
+    "id": "services-sport-activity-plan-log",
+    "openIn": "dialog",
+    "title": {
+      "fa": "ثبت شرکت‌کننده و هزینه",
+      "en": "Record participants and cost"
+    },
+    "submitLabel": {
+      "fa": "ذخیره",
+      "en": "Save"
+    },
+    "actionKey": "services-sport-activity-plan-log",
+    "columns": 2,
+    "warnOnLeave": true,
+    "fields": [
+      {
+        "name": "participants",
+        "label": {
+          "fa": "شرکت‌کننده (واقعی)",
+          "en": "Participants (actual)"
+        },
+        "kind": "number",
+        "min": 0,
+        "required": true
+      },
+      {
+        "name": "cost",
+        "label": {
+          "fa": "هزینه (واقعی)",
+          "en": "Cost (actual)"
+        },
+        "kind": "money",
+        "min": 0,
+        "required": true
+      },
+      {
+        "name": "note",
+        "label": {
+          "fa": "توضیح",
+          "en": "Note"
+        },
+        "kind": "text",
+        "maxLength": 400,
+        "span": 2
+      }
+    ]
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "kind": "data-source",
+  "key": "services-sport-by-venue",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "فعالیت‌های ورزشی به تفکیک مکان",
+    "en": "Sport activities by venue"
+  },
+  "description": {
+    "fa": "فعالیت‌های ورزشی به تفکیک مکان",
+    "en": "Sport activities by venue"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record-aggregate",
+    "parameters": {
+      "recordType": "services-sport-activity-plan",
+      "groupBy": "venueId",
+      "measures": [
+        {
+          "name": "activities",
+          "fn": "count"
+        },
+        {
+          "name": "cost",
+          "fn": "sum",
+          "field": "cost"
+        }
+      ]
+    }
+  }
+}

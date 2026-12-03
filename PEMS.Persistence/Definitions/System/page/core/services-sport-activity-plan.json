@@ -1,0 +1,156 @@
+{
+  "kind": "page",
+  "key": "services-sport-activity-plan",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "برنامه و گزارش فعالیت ورزشی",
+    "en": "Sport activity plan and log"
+  },
+  "description": {
+    "fa": "برنامه و گزارش فعالیت ورزشی",
+    "en": "Sport activity plan and log"
+  },
+  "payload": {
+    "layout": "list-page",
+    "route": "services-sport-activity-plan",
+    "template": "entity-list",
+    "args": {
+      "id": "services-sport-activity-plan",
+      "url": "/d/services-sport-activity-plan-grid",
+      "idField": "id",
+      "viewsKey": "services-sport-activity-plan",
+      "columns": [
+        {
+          "key": "number",
+          "header": {
+            "fa": "شماره",
+            "en": "Number"
+          },
+          "width": 130
+        },
+        {
+          "key": "activityDate",
+          "header": {
+            "fa": "تاریخ",
+            "en": "Date"
+          },
+          "width": 110,
+          "type": "date"
+        },
+        {
+          "key": "activityName",
+          "header": {
+            "fa": "فعالیت",
+            "en": "Activity"
+          },
+          "width": 130
+        },
+        {
+          "key": "disciplineName",
+          "header": {
+            "fa": "رشته",
+            "en": "Discipline"
+          },
+          "width": 120
+        },
+        {
+          "key": "venueName",
+          "header": {
+            "fa": "مکان",
+            "en": "Venue"
+          },
+          "width": 130
+        },
+        {
+          "key": "occasion",
+          "header": {
+            "fa": "مناسبت",
+            "en": "Occasion"
+          },
+          "width": 150
+        },
+        {
+          "key": "plannedParticipants",
+          "header": {
+            "fa": "پیش‌بینی",
+            "en": "Planned"
+          },
+          "width": 90,
+          "type": "number"
+        },
+        {
+          "key": "participants",
+          "header": {
+            "fa": "شرکت‌کننده",
+            "en": "Participants"
+          },
+          "width": 100,
+          "type": "number"
+        },
+        {
+          "key": "cost",
+          "header": {
+            "fa": "هزینه",
+            "en": "Cost"
+          },
+          "width": 120,
+          "type": "number"
+        },
+        {
+          "key": "status",
+          "header": {
+            "fa": "وضعیت",
+            "en": "Status"
+          },
+          "width": 150
+        },
+        {
+          "key": "_actions",
+          "header": {
+            "fa": "عملیات",
+            "en": "Actions"
+          },
+          "type": "actions",
+          "width": 280,
+          "sortable": false,
+          "filterable": false,
+          "actions": [
+            {
+              "key": "details",
+              "label": {
+                "fa": "ثبت‌نام‌ها",
+                "en": "Registrations"
+              },
+              "url": "/p/services-sport-activity-plan-details?id={id}",
+              "method": "get"
+            },
+            {
+              "key": "log",
+              "label": {
+                "fa": "شرکت‌کننده و هزینه",
+                "en": "Participants and cost"
+              },
+              "url": "/f/services-sport-activity-plan-log/{id}",
+              "method": "get"
+            },
+            {
+              "key": "edit",
+              "label": {
+                "fa": "ویرایش",
+                "en": "Edit"
+              },
+              "url": "/f/services-sport-activity-plan-edit/{id}",
+              "method": "get"
+            }
+          ]
+        }
+      ],
+      "newUrl": "/f/services-sport-activity-plan-create",
+      "newLabel": {
+        "fa": "برنامه‌ی فعالیت ورزشی جدید",
+        "en": "New sport activity plan"
+      }
+    }
+  }
+}

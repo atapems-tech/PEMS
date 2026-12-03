@@ -1,0 +1,57 @@
+{
+  "kind": "data-source",
+  "key": "services-sport-activity-plan-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "فهرست فعالیت‌های ورزشی",
+    "en": "Sport activity list"
+  },
+  "description": {
+    "fa": "فهرست فعالیت‌های ورزشی",
+    "en": "Sport activity list"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "services-sport-activity-plan",
+      "fields": [
+        "number",
+        "activityDate",
+        "activityId",
+        "disciplineId",
+        "venueId",
+        "occasion",
+        "plannedParticipants",
+        "participants",
+        "cost",
+        "status"
+      ],
+      "search": [
+        "number",
+        "occasion"
+      ],
+      "sort": [
+        "-activityDate"
+      ],
+      "lookups": [
+        {
+          "name": "activityName",
+          "field": "activityId",
+          "label": "title"
+        },
+        {
+          "name": "disciplineName",
+          "field": "disciplineId",
+          "label": "title"
+        },
+        {
+          "name": "venueName",
+          "field": "venueId",
+          "label": "title"
+        }
+      ]
+    }
+  }
+}

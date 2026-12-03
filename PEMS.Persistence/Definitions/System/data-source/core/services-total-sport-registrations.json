@@ -1,0 +1,36 @@
+{
+  "kind": "data-source",
+  "key": "services-total-sport-registrations",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ثبت‌نام‌های ورزشی (کل)",
+    "en": "Sport registrations (total)"
+  },
+  "description": {
+    "fa": "ثبت‌نام‌های ورزشی (کل)",
+    "en": "Sport registrations (total)"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record-aggregate",
+    "parameters": {
+      "recordType": "services-sport-registration",
+      "groupBy": "isActive",
+      "measures": [
+        {
+          "name": "value",
+          "fn": "count"
+        },
+        {
+          "name": "companions",
+          "fn": "sum",
+          "field": "companions"
+        }
+      ],
+      "where": {
+        "isActive": true
+      }
+    }
+  }
+}

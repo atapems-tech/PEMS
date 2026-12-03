@@ -1,0 +1,110 @@
+{
+  "kind": "record-type",
+  "key": "services-sport-registration",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ثبت‌نام مسابقات و کلاس‌ها",
+    "en": "Contest and class registration"
+  },
+  "description": {
+    "fa": "ثبت‌نام مسابقات و کلاس‌ها",
+    "en": "Contest and class registration"
+  },
+  "payload": {
+    "titleField": "personName",
+    "fields": [
+      {
+        "name": "activityId",
+        "title": {
+          "fa": "فعالیت",
+          "en": "Activity"
+        },
+        "type": "lookup",
+        "target": "services-sport-activity-plan",
+        "required": true
+      },
+      {
+        "name": "personName",
+        "title": {
+          "fa": "شرکت‌کننده",
+          "en": "Participant"
+        },
+        "type": "text",
+        "maxLength": 100,
+        "required": true
+      },
+      {
+        "name": "unit",
+        "title": {
+          "fa": "واحد",
+          "en": "Unit"
+        },
+        "type": "text",
+        "maxLength": 100,
+        "required": true
+      },
+      {
+        "name": "disciplineId",
+        "title": {
+          "fa": "رشته",
+          "en": "Discipline"
+        },
+        "type": "lookup",
+        "target": "services-sport-discipline"
+      },
+      {
+        "name": "contact",
+        "title": {
+          "fa": "شماره‌ی تماس",
+          "en": "Contact number"
+        },
+        "type": "text",
+        "maxLength": 30
+      },
+      {
+        "name": "companions",
+        "title": {
+          "fa": "همراهان خانواده",
+          "en": "Family companions"
+        },
+        "type": "number",
+        "min": 0,
+        "default": 0
+      },
+      {
+        "name": "registeredBy",
+        "title": {
+          "fa": "ثبت‌کننده",
+          "en": "Registered by"
+        },
+        "type": "user",
+        "default": "$user"
+      },
+      {
+        "name": "accepted",
+        "title": {
+          "fa": "پذیرفته",
+          "en": "Accepted"
+        },
+        "type": "bool",
+        "default": false
+      },
+      {
+        "name": "note",
+        "title": {
+          "fa": "توضیح",
+          "en": "Note"
+        },
+        "type": "text",
+        "maxLength": 400
+      }
+    ],
+    "permissions": {
+      "read": "Services.View",
+      "create": "Services.Request",
+      "edit": "Services.Sport",
+      "delete": "Services.Sport"
+    }
+  }
+}

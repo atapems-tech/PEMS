@@ -1,0 +1,46 @@
+{
+  "kind": "reference-data",
+  "key": "services-sample-sport-2-registrations",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ثبت‌نام ورزشی نمونه (ساختگی)",
+    "en": "Sample sport registrations (synthetic)"
+  },
+  "description": {
+    "fa": "ثبت‌نام ورزشی نمونه (ساختگی)",
+    "en": "Sample sport registrations (synthetic)"
+  },
+  "payload": {
+    "list": "services-sample-sport-2-registrations",
+    "recordType": "services-sport-registration",
+    "owner": "application",
+    "sample": true,
+    "rows": [
+      {
+        "key": "DEMO-SR-001",
+        "values": {
+          "activityId": "DEMO-SP-001",
+          "personName": "PRS-01",
+          "unit": "U-01",
+          "disciplineId": "FUTSAL",
+          "companions": 0,
+          "accepted": true,
+          "registeredBy": "demo.user"
+        }
+      },
+      {
+        "key": "DEMO-SR-002",
+        "values": {
+          "activityId": "DEMO-SP-001",
+          "personName": "PRS-02",
+          "unit": "U-02",
+          "disciplineId": "FUTSAL",
+          "companions": 2,
+          "accepted": false,
+          "registeredBy": "demo.user"
+        }
+      }
+    ]
+  }
+}

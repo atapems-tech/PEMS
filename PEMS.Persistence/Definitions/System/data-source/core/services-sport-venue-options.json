@@ -1,0 +1,22 @@
+{
+  "kind": "data-source",
+  "key": "services-sport-venue-options",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "اماکن ورزشی (گزینه‌ها)",
+    "en": "Sport venues (choices)"
+  },
+  "description": {
+    "fa": "اماکن ورزشی (گزینه‌ها)",
+    "en": "Sport venues (choices)"
+  },
+  "payload": {
+    "kind": "provider",
+    "provider": "record-options",
+    "parameters": {
+      "recordType": "services-sport-venue",
+      "label": "title"
+    }
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "kind": "reference-data",
+  "key": "services-sport-venue",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "اماکن ورزشی",
+    "en": "Sport venues"
+  },
+  "description": {
+    "fa": "اماکن ورزشی",
+    "en": "Sport venues"
+  },
+  "payload": {
+    "list": "services-sport-venue",
+    "recordType": "services-sport-venue",
+    "owner": "platform",
+    "rows": [
+      {
+        "key": "HALL",
+        "values": {
+          "code": "HALL",
+          "title": "Sports hall",
+          "titleFa": "سالن ورزشی",
+          "displayOrder": 10
+        }
+      },
+      {
+        "key": "POOL",
+        "values": {
+          "code": "POOL",
+          "title": "Swimming pool",
+          "titleFa": "استخر",
+          "displayOrder": 20
+        }
+      },
+      {
+        "key": "FIELD",
+        "values": {
+          "code": "FIELD",
+          "title": "Outdoor field",
+          "titleFa": "زمین روباز",
+          "displayOrder": 30
+        }
+      },
+      {
+        "key": "GYM",
+        "values": {
+          "code": "GYM",
+          "title": "Fitness gym",
+          "titleFa": "باشگاه بدنسازی",
+          "displayOrder": 40
+        }
+      },
+      {
+        "key": "OTHER",
+        "values": {
+          "code": "OTHER",
+          "title": "Other venue",
+          "titleFa": "سایر اماکن",
+          "displayOrder": 50
+        }
+      }
+    ]
+  }
+}

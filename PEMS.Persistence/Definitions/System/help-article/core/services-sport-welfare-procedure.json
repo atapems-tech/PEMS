@@ -1,0 +1,48 @@
+{
+  "kind": "help-article",
+  "key": "services-sport-welfare-procedure",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "روش اجرایی ورزش و رفاه",
+    "en": "Sport and welfare procedure"
+  },
+  "description": {
+    "fa": "روش اجرایی ورزش و رفاه",
+    "en": "Sport and welfare procedure"
+  },
+  "payload": {
+    "code": "SS-PROC-07",
+    "category": "services",
+    "categoryTitle": {
+      "fa": "خدمات و پشتیبانی",
+      "en": "Services and support"
+    },
+    "categoryIcon": "bi-briefcase",
+    "type": "Workflow",
+    "order": 7,
+    "roles": [
+      "Services.Manager",
+      "Services.SportOfficer"
+    ],
+    "title": {
+      "fa": "روش اجرایی ورزش و رفاه",
+      "en": "Sport and welfare procedure"
+    },
+    "summary": {
+      "fa": "برنامه و گزارش فعالیت، ثبت‌نام مسابقات و کلاس‌ها، شرکت‌کنندگان و هزینه‌ی رفاهی.",
+      "en": "Activity plan and log, registration for contests and classes, participants and welfare cost."
+    },
+    "body": {
+      "fa": "<h2>هدف</h2><p>برنامه‌ریزی و اجرای فعالیت‌های ورزشی و رفاهی برای کارکنان و خانواده‌ها.</p><h2>نقش‌ها</h2><ul><li>مدیر خدمات: تأیید هر برنامه‌ی فعالیت و بودجه‌ی آن.</li><li>مسئول ورزش: برنامه‌ریزی فعالیت‌ها، تأمین اماکن از مسیر تأمین، پذیرش ثبت‌نام‌ها، ثبت شرکت‌کننده و هزینه.</li><li>کارکنان: ثبت‌نام در مسابقات و کلاس‌ها.</li></ul><h2>گام‌ها</h2><ol><li>مسئول ورزش برنامه‌ی فعالیت (تاریخ، فعالیت، رشته، مکان، شرکت‌کننده و هزینه‌ی پیش‌بینی‌شده) را ثبت و مدیر خدمات آن را تأیید می‌کند.</li><li>قرارداد اماکن از مسیر فرآیند تأمین انجام می‌شود.</li><li>کارکنان ثبت‌نام‌های فعالیت را باز و ثبت‌نام می‌کنند، در صورت امکان با همراهان خانواده؛ مسئول ورزش هر ثبت‌نام را می‌پذیرد.</li><li>پس از اجرا، مسئول ورزش شرکت‌کننده و هزینه‌ی واقعی را ثبت و فعالیت را «انجام شد» (یا لغو) می‌بندد.</li><li>داشبورد ورزش و رفاه، فعالیت‌ها، شرکت‌کنندگان، هزینه‌ی رفاهی و ثبت‌نام‌ها را نشان می‌دهد.</li></ol>",
+      "en": "<h2>Purpose</h2><p>Plan and run sport and welfare activities for staff and their families.</p><h2>Roles</h2><ul><li>Services manager: approves each activity plan and its budget.</li><li>Sport officer: plans activities, arranges venues through procurement, accepts registrations, records participants and cost.</li><li>Staff: register for contests and classes.</li></ul><h2>Steps</h2><ol><li>The sport officer enters the activity plan (date, activity, discipline, venue, planned participants and cost); the services manager approves it.</li><li>Venue contracts go through the procurement process.</li><li>Staff open the activity's registrations and register, with family companions if allowed; the sport officer accepts each registration.</li><li>After the activity, the officer records the actual participants and cost and closes it as done (or cancelled).</li><li>The sport and welfare dashboard shows activities, participants, welfare cost and registrations.</li></ol>"
+    },
+    "keywords": {
+      "fa": "ورزش، رفاه، مسابقه، کلاس، ثبت‌نام",
+      "en": "sport, welfare, contest, class, registration"
+    },
+    "related": [
+      "SS-PROC-05"
+    ]
+  }
+}

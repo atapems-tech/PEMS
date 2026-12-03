@@ -1,0 +1,93 @@
+{
+  "kind": "reference-data",
+  "key": "services-sport-discipline",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "رشته‌های ورزشی",
+    "en": "Sport disciplines"
+  },
+  "description": {
+    "fa": "رشته‌های ورزشی",
+    "en": "Sport disciplines"
+  },
+  "payload": {
+    "list": "services-sport-discipline",
+    "recordType": "services-sport-discipline",
+    "owner": "platform",
+    "rows": [
+      {
+        "key": "FOOTBALL",
+        "values": {
+          "code": "FOOTBALL",
+          "title": "Football",
+          "titleFa": "فوتبال",
+          "displayOrder": 10
+        }
+      },
+      {
+        "key": "FUTSAL",
+        "values": {
+          "code": "FUTSAL",
+          "title": "Futsal",
+          "titleFa": "فوتسال",
+          "displayOrder": 20
+        }
+      },
+      {
+        "key": "VOLLEYBALL",
+        "values": {
+          "code": "VOLLEYBALL",
+          "title": "Volleyball",
+          "titleFa": "والیبال",
+          "displayOrder": 30
+        }
+      },
+      {
+        "key": "SWIMMING",
+        "values": {
+          "code": "SWIMMING",
+          "title": "Swimming",
+          "titleFa": "شنا",
+          "displayOrder": 40
+        }
+      },
+      {
+        "key": "TABLE_TENNIS",
+        "values": {
+          "code": "TABLE_TENNIS",
+          "title": "Table tennis",
+          "titleFa": "تنیس روی میز",
+          "displayOrder": 50
+        }
+      },
+      {
+        "key": "CHESS",
+        "values": {
+          "code": "CHESS",
+          "title": "Chess",
+          "titleFa": "شطرنج",
+          "displayOrder": 60
+        }
+      },
+      {
+        "key": "FITNESS",
+        "values": {
+          "code": "FITNESS",
+          "title": "Fitness",
+          "titleFa": "آمادگی جسمانی",
+          "displayOrder": 70
+        }
+      },
+      {
+        "key": "MOUNTAINEERING",
+        "values": {
+          "code": "MOUNTAINEERING",
+          "title": "Mountaineering",
+          "titleFa": "کوهنوردی",
+          "displayOrder": 80
+        }
+      }
+    ]
+  }
+}

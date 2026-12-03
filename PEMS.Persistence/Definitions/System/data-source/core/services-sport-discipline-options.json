@@ -1,0 +1,22 @@
+{
+  "kind": "data-source",
+  "key": "services-sport-discipline-options",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "رشته‌های ورزشی (گزینه‌ها)",
+    "en": "Sport disciplines (choices)"
+  },
+  "description": {
+    "fa": "رشته‌های ورزشی (گزینه‌ها)",
+    "en": "Sport disciplines (choices)"
+  },
+  "payload": {
+    "kind": "provider",
+    "provider": "record-options",
+    "parameters": {
+      "recordType": "services-sport-discipline",
+      "label": "title"
+    }
+  }
+}

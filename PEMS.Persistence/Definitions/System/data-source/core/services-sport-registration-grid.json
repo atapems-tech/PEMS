@@ -1,0 +1,41 @@
+{
+  "kind": "data-source",
+  "key": "services-sport-registration-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ردیف‌های ثبت‌نام مسابقات و کلاس‌ها",
+    "en": "Contest and class registration rows"
+  },
+  "description": {
+    "fa": "ردیف‌های ثبت‌نام مسابقات و کلاس‌ها",
+    "en": "Contest and class registration rows"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "services-sport-registration",
+      "fields": [
+        "activityId",
+        "personName",
+        "unit",
+        "disciplineId",
+        "contact",
+        "companions",
+        "accepted",
+        "note"
+      ],
+      "sort": [
+        "personName"
+      ],
+      "lookups": [
+        {
+          "name": "disciplineName",
+          "field": "disciplineId",
+          "label": "title"
+        }
+      ]
+    }
+  }
+}

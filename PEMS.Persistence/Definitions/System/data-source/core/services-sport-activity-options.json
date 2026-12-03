@@ -1,0 +1,22 @@
+{
+  "kind": "data-source",
+  "key": "services-sport-activity-options",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "فعالیت‌های ورزشی و رفاهی (گزینه‌ها)",
+    "en": "Sport and welfare activities (choices)"
+  },
+  "description": {
+    "fa": "فعالیت‌های ورزشی و رفاهی (گزینه‌ها)",
+    "en": "Sport and welfare activities (choices)"
+  },
+  "payload": {
+    "kind": "provider",
+    "provider": "record-options",
+    "parameters": {
+      "recordType": "services-sport-activity",
+      "label": "title"
+    }
+  }
+}

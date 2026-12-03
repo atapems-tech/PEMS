@@ -1,0 +1,32 @@
+{
+  "kind": "action",
+  "key": "services-sport-registration-accept",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "پذیرش یا عدم پذیرش ثبت‌نام",
+    "en": "Accept or decline a registration"
+  },
+  "description": {
+    "fa": "پذیرش یا عدم پذیرش ثبت‌نام",
+    "en": "Accept or decline a registration"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.update",
+    "permission": "Services.Sport",
+    "parameters": {
+      "recordType": "services-sport-registration",
+      "map": {
+        "accepted": "accepted",
+        "note": "note"
+      }
+    },
+    "success": {
+      "fa": "ذخیره شد.",
+      "en": "Saved."
+    },
+    "redirect": "/p/services-sport-activity-plan",
+    "redirectBack": true
+  }
+}

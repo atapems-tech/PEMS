@@ -70,6 +70,13 @@
           "fa": "اداره‌ی خدمات عمومی: چک‌لیست‌ها، ارزیابی نیروها، فضای سبز",
           "en": "Run general services: checklists, staff evaluation, grounds"
         }
+      },
+      {
+        "name": "Services.Sport",
+        "title": {
+          "fa": "اداره‌ی ورزش و رفاه: فعالیت‌ها و ثبت‌نام‌ها",
+          "en": "Run sport and welfare: activities and registrations"
+        }
       }
     ],
     "roles": [
@@ -142,6 +149,13 @@
           "fa": "حراست (تأیید ورود)",
           "en": "Security (entry approval)"
         }
+      },
+      {
+        "name": "Services.SportOfficer",
+        "title": {
+          "fa": "مسئول ورزش",
+          "en": "Sport officer"
+        }
       }
     ],
     "grants": [
@@ -157,7 +171,8 @@
           "Services.AccommodationOfficer",
           "Services.GeneralServicesOfficer",
           "Services.GroundsOfficer",
-          "Services.Security"
+          "Services.Security",
+          "Services.SportOfficer"
         ]
       },
       {
@@ -172,7 +187,8 @@
           "Services.AccommodationOfficer",
           "Services.GeneralServicesOfficer",
           "Services.GroundsOfficer",
-          "Services.Security"
+          "Services.Security",
+          "Services.SportOfficer"
         ]
       },
       {
@@ -216,6 +232,13 @@
           "Services.Manager",
           "Services.GeneralServicesOfficer",
           "Services.GroundsOfficer"
+        ]
+      },
+      {
+        "permission": "Services.Sport",
+        "roles": [
+          "Services.Manager",
+          "Services.SportOfficer"
         ]
       }
     ]

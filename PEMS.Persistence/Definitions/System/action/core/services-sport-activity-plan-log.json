@@ -1,0 +1,36 @@
+{
+  "kind": "action",
+  "key": "services-sport-activity-plan-log",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ثبت شرکت‌کننده و هزینه",
+    "en": "Record participants and cost"
+  },
+  "description": {
+    "fa": "ثبت شرکت‌کننده و هزینه",
+    "en": "Record participants and cost"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.update",
+    "permission": "Services.Sport",
+    "parameters": {
+      "recordType": "services-sport-activity-plan",
+      "map": {
+        "participants": "participants",
+        "cost": "cost",
+        "note": "note"
+      },
+      "required": [
+        "participants",
+        "cost"
+      ]
+    },
+    "success": {
+      "fa": "ذخیره شد. فعالیت را از کارتابل «انجام شد» ببندید.",
+      "en": "Saved. Close the activity as done from the cartable."
+    },
+    "redirect": "/p/services-sport-activity-plan"
+  }
+}
