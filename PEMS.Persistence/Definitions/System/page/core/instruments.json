@@ -17,61 +17,65 @@
     "regions": {
       "content": [
         {
-          "id": "instruments-counts",
-          "component": "data-grid",
+          "id": "k-total",
+          "component": "kpi-tile",
           "options": {
-            "id": "instruments-counts",
-            "url": "/d/instrument-counts",
-            "idField": "total",
-            "pageSize": 1,
-            "height": 90,
-            "columns": [
-              {
-                "key": "total",
-                "header": {
-                  "en": "Instruments",
-                  "fa": "ابزار دقیق"
-                },
-                "width": 120,
-                "type": "number"
+            "label": {
+              "en": "Total",
+              "fa": "کل"
+            },
+            "icon": "bi-collection"
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/instrument-counts",
+              "map": {
+                "value": "total"
               },
-              {
-                "key": "overdue",
-                "header": {
-                  "en": "Calibration overdue",
-                  "fa": "کالیبراسیون عقب‌افتاده"
-                },
-                "width": 170,
-                "type": "number"
+              "first": true
+            }
+          }
+        },
+        {
+          "id": "k-overdue",
+          "component": "kpi-tile",
+          "options": {
+            "label": {
+              "en": "Calibration overdue",
+              "fa": "کالیبراسیون عقب‌افتاده"
+            },
+            "icon": "bi-clock-history",
+            "tone": "danger"
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/instrument-counts",
+              "map": {
+                "value": "overdue"
               },
-              {
-                "key": "dueSoon",
-                "header": {
-                  "en": "Due soon",
-                  "fa": "نزدیک سررسید"
-                },
-                "width": 120,
-                "type": "number"
+              "first": true
+            }
+          }
+        },
+        {
+          "id": "k-due-soon",
+          "component": "kpi-tile",
+          "options": {
+            "label": {
+              "en": "Due within 30 days",
+              "fa": "سررسید تا ۳۰ روز"
+            },
+            "icon": "bi-hourglass-split",
+            "tone": "warning"
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/instrument-counts",
+              "map": {
+                "value": "dueSoon"
               },
-              {
-                "key": "ok",
-                "header": {
-                  "en": "OK",
-                  "fa": "سالم"
-                },
-                "width": 120,
-                "type": "number"
-              },
-              {
-                "key": "unknown",
-                "header": {
-                  "en": "Unknown",
-                  "fa": "نامشخص"
-                },
-                "width": 120,
-                "type": "number"
-              }
-            ]
+              "first": true
+            }
           }
         },
         {

@@ -17,52 +17,83 @@
     "regions": {
       "content": [
         {
-          "id": "mechanical-equipments-counts",
-          "component": "data-grid",
+          "id": "k-total",
+          "component": "kpi-tile",
           "options": {
-            "id": "mechanical-equipments-counts",
-            "url": "/d/mechanical-equipment-counts",
-            "idField": "total",
-            "pageSize": 1,
-            "height": 90,
-            "columns": [
-              {
-                "key": "total",
-                "header": {
-                  "en": "Mechanical equipment",
-                  "fa": "تجهیز مکانیکی"
-                },
-                "width": 160,
-                "type": "number"
+            "label": {
+              "en": "Total",
+              "fa": "کل"
+            },
+            "icon": "bi-collection"
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/mechanical-equipment-counts",
+              "map": {
+                "value": "total"
               },
-              {
-                "key": "rotating",
-                "header": {
-                  "en": "Rotating",
-                  "fa": "دوار"
-                },
-                "width": 120,
-                "type": "number"
+              "first": true
+            }
+          }
+        },
+        {
+          "id": "k-rotating",
+          "component": "kpi-tile",
+          "options": {
+            "label": {
+              "en": "Rotating",
+              "fa": "دوار"
+            },
+            "icon": "bi-arrow-repeat"
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/mechanical-equipment-counts",
+              "map": {
+                "value": "rotating"
               },
-              {
-                "key": "static",
-                "header": {
-                  "en": "Static",
-                  "fa": "ثابت"
-                },
-                "width": 120,
-                "type": "number"
+              "first": true
+            }
+          }
+        },
+        {
+          "id": "k-static",
+          "component": "kpi-tile",
+          "options": {
+            "label": {
+              "en": "Static",
+              "fa": "ثابت"
+            },
+            "icon": "bi-box"
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/mechanical-equipment-counts",
+              "map": {
+                "value": "static"
               },
-              {
-                "key": "unclassified",
-                "header": {
-                  "en": "Unclassified",
-                  "fa": "طبقه‌بندی‌نشده"
-                },
-                "width": 120,
-                "type": "number"
-              }
-            ]
+              "first": true
+            }
+          }
+        },
+        {
+          "id": "k-unclassified",
+          "component": "kpi-tile",
+          "options": {
+            "label": {
+              "en": "Unclassified",
+              "fa": "طبقه‌بندی‌نشده"
+            },
+            "icon": "bi-question-circle"
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/mechanical-equipment-counts",
+              "map": {
+                "value": "unclassified"
+              },
+              "first": true
+            }
           }
         },
         {

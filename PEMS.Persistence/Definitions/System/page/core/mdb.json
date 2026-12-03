@@ -146,7 +146,8 @@
                 "header": {
                   "en": "Hard copy",
                   "fa": "نسخه‌ی کاغذی"
-                }
+                },
+                "type": "badge"
               },
               {
                 "key": "softCopy",
@@ -154,7 +155,8 @@
                 "header": {
                   "en": "Soft copy",
                   "fa": "نسخه‌ی نرم"
-                }
+                },
+                "type": "badge"
               },
               {
                 "key": "_actions",

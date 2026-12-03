@@ -1242,6 +1242,87 @@
           }
         },
         {
+          "id": "reliability-title",
+          "component": "content-blocks",
+          "options": {
+            "id": "reliability-title",
+            "blocks": [
+              {
+                "type": "heading",
+                "level": 6,
+                "text": {
+                  "en": "Reliability",
+                  "fa": "قابلیت اطمینان"
+                }
+              }
+            ]
+          },
+          "tab": {
+            "key": "maintenance",
+            "label": {
+              "en": "Maintenance",
+              "fa": "نگهداری و تعمیرات"
+            },
+            "icon": "bi-tools",
+            "showCount": true,
+            "countInTab": false
+          }
+        },
+        {
+          "id": "reliability",
+          "component": "record-view",
+          "options": {
+            "id": "reliability",
+            "fields": [
+              {
+                "key": "mtbfHours",
+                "label": {
+                  "en": "MTBF (h)",
+                  "fa": "MTBF (ساعت)"
+                }
+              },
+              {
+                "key": "mttrHours",
+                "label": {
+                  "en": "MTTR (h)",
+                  "fa": "MTTR (ساعت)"
+                }
+              },
+              {
+                "key": "availabilityPercent",
+                "label": {
+                  "en": "Availability (%)",
+                  "fa": "دسترس‌پذیری (٪)"
+                }
+              },
+              {
+                "key": "failureCount",
+                "label": {
+                  "en": "Failure count",
+                  "fa": "تعداد خرابی"
+                }
+              }
+            ]
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/rel-equipment",
+              "idField": "id",
+              "id": "{{params.id}}"
+            }
+          },
+          "tab": {
+            "key": "maintenance",
+            "label": {
+              "en": "Maintenance",
+              "fa": "نگهداری و تعمیرات"
+            },
+            "icon": "bi-tools",
+            "showCount": true,
+            "countInTab": false
+          }
+        },
+        {
           "id": "work-orders",
           "component": "def:related-table",
           "options": {
@@ -1514,71 +1595,6 @@
           }
         },
         {
-          "id": "intelligence",
-          "component": "def:related-table",
-          "options": {
-            "id": "intelligence",
-            "title": {
-              "en": "Maintenance intelligence",
-              "fa": "هوشمندی نگهداری"
-            },
-            "url": "/d/equipment-maintenance-intelligence?f.id={{params.id|url}}",
-            "idField": "equipmentId",
-            "columns": [
-              {
-                "key": "tagNumber",
-                "header": {
-                  "en": "Tag",
-                  "fa": "تگ"
-                },
-                "width": 120
-              },
-              {
-                "key": "equipmentType",
-                "header": {
-                  "en": "Type",
-                  "fa": "نوع"
-                },
-                "width": 120
-              },
-              {
-                "key": "equipmentClassName",
-                "header": {
-                  "en": "Class",
-                  "fa": "کلاس"
-                },
-                "width": 180
-              },
-              {
-                "key": "classificationConfidence",
-                "header": {
-                  "en": "Confidence",
-                  "fa": "اطمینان"
-                },
-                "width": 100
-              },
-              {
-                "key": "classificationSource",
-                "header": {
-                  "en": "Source",
-                  "fa": "منبع"
-                },
-                "width": 100
-              }
-            ]
-          },
-          "tab": {
-            "key": "maintenance",
-            "label": {
-              "en": "Maintenance",
-              "fa": "نگهداری و تعمیرات"
-            },
-            "icon": "bi-tools",
-            "showCount": true,
-            "countInTab": false
-          }
-        },
-        {
           "id": "maintenance-actions",
           "component": "content-blocks",
           "options": {
@@ -1598,6 +1614,14 @@
                 "text": {
                   "en": "Reliability Profile",
                   "fa": "هوشمندی تجهیز"
+                }
+              },
+              {
+                "type": "link",
+                "href": "/p/reliability-equipment?id={{params.id}}",
+                "text": {
+                  "en": "Failure history",
+                  "fa": "تاریخچه خرابی"
                 }
               },
               {
@@ -2053,6 +2077,71 @@
           }
         },
         {
+          "id": "intelligence",
+          "component": "def:related-table",
+          "options": {
+            "id": "intelligence",
+            "title": {
+              "en": "Classification",
+              "fa": "طبقه‌بندی"
+            },
+            "url": "/d/equipment-maintenance-intelligence?f.id={{params.id|url}}",
+            "idField": "equipmentId",
+            "columns": [
+              {
+                "key": "tagNumber",
+                "header": {
+                  "en": "Tag",
+                  "fa": "تگ"
+                },
+                "width": 120
+              },
+              {
+                "key": "equipmentType",
+                "header": {
+                  "en": "Type",
+                  "fa": "نوع"
+                },
+                "width": 120
+              },
+              {
+                "key": "equipmentClassName",
+                "header": {
+                  "en": "Class",
+                  "fa": "کلاس"
+                },
+                "width": 180
+              },
+              {
+                "key": "classificationConfidence",
+                "header": {
+                  "en": "Confidence",
+                  "fa": "اطمینان"
+                },
+                "width": 100
+              },
+              {
+                "key": "classificationSource",
+                "header": {
+                  "en": "Source",
+                  "fa": "منبع"
+                },
+                "width": 100
+              }
+            ]
+          },
+          "tab": {
+            "key": "classification",
+            "label": {
+              "en": "Classification",
+              "fa": "طبقه‌بندی"
+            },
+            "icon": "bi-diagram-3-fill",
+            "showCount": false,
+            "countInTab": false
+          }
+        },
+        {
           "id": "suggestion",
           "component": "def:related-table",
           "options": {
@@ -2200,6 +2289,227 @@
                 "header": {
                   "en": "Class",
                   "fa": "کلاس"
+                },
+                "width": 120
+              }
+            ]
+          },
+          "tab": {
+            "key": "classification",
+            "label": {
+              "en": "Classification",
+              "fa": "طبقه‌بندی"
+            },
+            "icon": "bi-diagram-3-fill",
+            "showCount": false,
+            "countInTab": false
+          }
+        },
+        {
+          "id": "intel-activities",
+          "component": "def:related-table",
+          "options": {
+            "id": "intel-activities",
+            "title": {
+              "en": "Applicable activities",
+              "fa": "فعالیت‌های قابل اعمال"
+            },
+            "url": "/d/equipment-intel-activities?f.id={{params.id|url}}",
+            "idField": "maintenanceActivityId",
+            "columns": [
+              {
+                "key": "code",
+                "header": {
+                  "en": "Code",
+                  "fa": "کد"
+                },
+                "width": 110
+              },
+              {
+                "key": "name",
+                "header": {
+                  "en": "Name",
+                  "fa": "نام"
+                },
+                "width": 240
+              },
+              {
+                "key": "maintenanceGroupName",
+                "header": {
+                  "en": "Group",
+                  "fa": "گروه"
+                },
+                "width": 150
+              },
+              {
+                "key": "source",
+                "header": {
+                  "en": "Source",
+                  "fa": "منبع"
+                },
+                "width": 120
+              }
+            ]
+          },
+          "tab": {
+            "key": "classification",
+            "label": {
+              "en": "Classification",
+              "fa": "طبقه‌بندی"
+            },
+            "icon": "bi-diagram-3-fill",
+            "showCount": false,
+            "countInTab": false
+          }
+        },
+        {
+          "id": "intel-pm-templates",
+          "component": "def:related-table",
+          "options": {
+            "id": "intel-pm-templates",
+            "title": {
+              "en": "Candidate PM templates",
+              "fa": "قالب‌های PM پیشنهادی"
+            },
+            "url": "/d/equipment-intel-pm-templates?f.id={{params.id|url}}",
+            "idField": "pmTemplateId",
+            "columns": [
+              {
+                "key": "code",
+                "header": {
+                  "en": "Code",
+                  "fa": "کد"
+                },
+                "width": 110
+              },
+              {
+                "key": "name",
+                "header": {
+                  "en": "Name",
+                  "fa": "نام"
+                },
+                "width": 240
+              },
+              {
+                "key": "triggerType",
+                "header": {
+                  "en": "Trigger",
+                  "fa": "محرک"
+                },
+                "width": 110
+              },
+              {
+                "key": "intervalDays",
+                "header": {
+                  "en": "Interval (days)",
+                  "fa": "بازه (روز)"
+                },
+                "width": 110,
+                "type": "number"
+              },
+              {
+                "key": "source",
+                "header": {
+                  "en": "Source",
+                  "fa": "منبع"
+                },
+                "width": 120
+              }
+            ]
+          },
+          "tab": {
+            "key": "classification",
+            "label": {
+              "en": "Classification",
+              "fa": "طبقه‌بندی"
+            },
+            "icon": "bi-diagram-3-fill",
+            "showCount": false,
+            "countInTab": false
+          }
+        },
+        {
+          "id": "intel-failure-modes",
+          "component": "def:related-table",
+          "options": {
+            "id": "intel-failure-modes",
+            "title": {
+              "en": "Applicable failure modes",
+              "fa": "حالت‌های خرابی قابل اعمال"
+            },
+            "url": "/d/equipment-intel-failure-modes?f.id={{params.id|url}}",
+            "idField": "id",
+            "columns": [
+              {
+                "key": "code",
+                "header": {
+                  "en": "Code",
+                  "fa": "کد"
+                },
+                "width": 110
+              },
+              {
+                "key": "name",
+                "header": {
+                  "en": "Name",
+                  "fa": "نام"
+                },
+                "width": 240
+              },
+              {
+                "key": "source",
+                "header": {
+                  "en": "Source",
+                  "fa": "منبع"
+                },
+                "width": 120
+              }
+            ]
+          },
+          "tab": {
+            "key": "classification",
+            "label": {
+              "en": "Classification",
+              "fa": "طبقه‌بندی"
+            },
+            "icon": "bi-diagram-3-fill",
+            "showCount": false,
+            "countInTab": false
+          }
+        },
+        {
+          "id": "intel-standard-refs",
+          "component": "def:related-table",
+          "options": {
+            "id": "intel-standard-refs",
+            "title": {
+              "en": "Standard references",
+              "fa": "مراجع استاندارد"
+            },
+            "url": "/d/equipment-intel-standard-refs?f.id={{params.id|url}}",
+            "idField": "id",
+            "columns": [
+              {
+                "key": "name",
+                "header": {
+                  "en": "Name",
+                  "fa": "نام"
+                },
+                "width": 240
+              },
+              {
+                "key": "code",
+                "header": {
+                  "en": "Code",
+                  "fa": "کد"
+                },
+                "width": 110
+              },
+              {
+                "key": "source",
+                "header": {
+                  "en": "Source",
+                  "fa": "منبع"
                 },
                 "width": 120
               }

@@ -83,3 +83,21 @@ Method: each baseline view is summarised (texts, actions, fields) and compared w
 | BC-03 | Verify and resolve error pages | verify and scan pages with the resolution and its problem | none needed | Equivalent |
 
 Out of scope found on the way: `fl-import-commit` redirects to the old `/FunctionalLocation/Index` (functional locations, not this task's screens).
+
+## Typed Baseline re-audit (2026-12-03, batch R3)
+
+Source: `docs/audit-snapshots/SCRUM-900/screen-drift-audit.md` (27 views, 58 candidate texts, 46 candidate properties), each candidate checked against the baseline view in `wt-old` (`1cb3670a`). The audit sites could not be signed in to in this session, so the browser lines stay open in the QA checklist. The pager and empty texts ("First", "Last", "Rows per page", "Showing {0}-{1} of {2} records", "No results found.") are the shared data grid's, restored by SCRUM-937 (R1), not per screen.
+
+| ID | Baseline item | Current before | Translation | Verdict |
+|---|---|---|---|---|
+| TB-01 | Equipment list KPI strip: total, active, inactive | none | three `kpi-tile` instances bound to new `entity-aggregate` sources `equipment-count-total`, `-active`, `-inactive` (Equipment grouped by `IsActive`, fixed `where`) | Restored |
+| TB-02 | Equipment list KPI: the four largest disciplines as chips | none | needs a KPI strip fed by rows (one chip per row, top N); asked of SCRUM-938 (R1) | Open (R1) |
+| TB-03 | Equipment list filters: project, discipline, type, status | grid column filters on the same columns | none needed | Equivalent |
+| TB-04 | Instrument and mechanical lists: counts as KPI chips | one-row data grids | `kpi-tile` instances bound to the same count sources (instruments: total, overdue in danger tone, due within 30 days; mechanical: total, rotating, static, unclassified) | Restored |
+| TB-05 | Passport maintenance tab: reliability card (MTBF, MTTR, availability, failure count) and Failure history | none | `record-view` bound to `rel-equipment` with a heading; link to `/p/reliability-equipment?id=` | Restored (the card shows also when there is no failure: no instance-level condition exists) |
+| TB-06 | Passport classification tab: class, confidence and source | a "Maintenance intelligence" table in the maintenance tab | the table moves to the classification tab, titled Classification | Restored |
+| TB-07 | Passport classification tab: applicable activities, candidate PM templates, failure modes, standard references | none | four `def:related-table` instances over new operation sources `equipment-intel-*` (`MaintenanceIntelligence` with `path`) | Restored |
+| TB-08 | MDB list: hard copy "Shipped" and soft copy "Delivered" as pills | plain text | column `type: badge` | Restored |
+| TB-09 | Tag list column "Used on" | "Letters" | header text | Restored |
+| TB-10 | DCC register incoming: side panel with file preview and the correspondence thread of the chosen party (two tabs), "Register and next" keeping the sender | none | needs a form side panel bound to field values and a save-and-next submit; asked of R1 | Open (R1) |
+| TB-11 | Create dialogs (equipment, instrument, mechanical, tag) | create forms on their own page | owner decision G-12 (2026-12-03): a per-form setting, new window by default; R1 builds it, then these forms set pop-up | Open (R1) |

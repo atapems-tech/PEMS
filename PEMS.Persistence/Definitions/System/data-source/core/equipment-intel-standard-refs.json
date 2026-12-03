@@ -1,0 +1,26 @@
+{
+  "kind": "data-source",
+  "key": "equipment-intel-standard-refs",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Standard references",
+    "fa": "مراجع استاندارد"
+  },
+  "description": {
+    "en": "Standard references",
+    "fa": "مراجع استاندارد"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "operation",
+    "parameters": {
+      "model": "EquipmentPage",
+      "action": "MaintenanceIntelligence",
+      "args": {
+        "id": "param:id"
+      },
+      "path": "ApplicableStandardReferences"
+    }
+  }
+}

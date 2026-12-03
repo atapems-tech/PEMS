@@ -1,0 +1,26 @@
+{
+  "kind": "data-source",
+  "key": "equipment-intel-failure-modes",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Applicable failure modes",
+    "fa": "حالت‌های خرابی قابل اعمال"
+  },
+  "description": {
+    "en": "Applicable failure modes",
+    "fa": "حالت‌های خرابی قابل اعمال"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "operation",
+    "parameters": {
+      "model": "EquipmentPage",
+      "action": "MaintenanceIntelligence",
+      "args": {
+        "id": "param:id"
+      },
+      "path": "ApplicableFailureModes"
+    }
+  }
+}

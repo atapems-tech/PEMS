@@ -1,0 +1,26 @@
+{
+  "kind": "data-source",
+  "key": "equipment-intel-pm-templates",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Candidate PM templates",
+    "fa": "قالب‌های PM پیشنهادی"
+  },
+  "description": {
+    "en": "Candidate PM templates",
+    "fa": "قالب‌های PM پیشنهادی"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "operation",
+    "parameters": {
+      "model": "EquipmentPage",
+      "action": "MaintenanceIntelligence",
+      "args": {
+        "id": "param:id"
+      },
+      "path": "CandidatePMTemplates"
+    }
+  }
+}
