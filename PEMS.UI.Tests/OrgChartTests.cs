@@ -44,9 +44,9 @@ public sealed class OrgChartTests
     public void The_discipline_search_the_chart_states_and_the_toolbar_are_there()
     {
         var html = Render();
-        foreach (var id in new[] { "orgChartDisciplineSearch", "orgChartDisciplineFilter", "orgChartLoading", "orgChartError", "orgChartEmpty", "orgChartViewport", "orgChartCanvas", "orgChartExpandAll", "orgChartCollapseAll", "orgChartZoomIn", "orgChartZoomOut", "orgChartFit", "orgChartRetry" })
+        foreach (var id in new[] { "orgChartDisciplineSearch", "orgChartDisciplineFilter", "orgChartSearch", "orgChartLayout", "orgChartCompact", "orgChartLoading", "orgChartError", "orgChartEmpty", "orgChartViewport", "orgChartCanvas", "orgChartExpandAll", "orgChartCollapseAll", "orgChartZoomIn", "orgChartZoomOut", "orgChartFit", "orgChartFullscreen", "orgChartExportImage", "orgChartExportSvg", "orgChartRetry" })
             Assert.Contains($"id=\"{id}\"", html);
-        Assert.Equal(1, Regex.Matches(html, @"<option").Count);   // the choices come from the address, only "all" is written
+        Assert.Equal(5, Regex.Matches(html, @"<option").Count);   // one discipline placeholder plus four generic d3 layouts
     }
 
     [Fact]
@@ -94,14 +94,17 @@ public sealed class OrgChartTests
     }
 
     [Fact]
-    public void The_script_builds_the_tree_from_the_rows_and_breaks_a_cycle()
+    public void The_script_uses_d3_org_chart_for_both_data_shapes_and_breaks_row_cycles()
     {
         var js = File.ReadAllText(Path.Combine(Root(), "PEMS.UI", "wwwroot", "pems-org-chart.js"));
-        Assert.Contains("function rowsForest(items)", js);
-        Assert.Contains("if (p && p !== n) { p.children.push(n); n.parent = p; } else roots.push(n);", js);
-        Assert.Contains("if (n.parent) n.parent.children = n.parent.children.filter(function (c) { return c !== n; });", js);   // a cycle is broken at its first row
-        Assert.Contains("\"page=1&pageSize=500\"", js);
-        Assert.Contains("if (rowsUrl) summaryEl = null;", js);
+        Assert.Contains("new d3.OrgChart()", js);
+        Assert.Contains("function flattenTeam(tree)", js);
+        Assert.Contains("function flattenRows(items)", js);
+        Assert.Contains("while (p && index[p] && !seen[p])", js); // a cycle is anchored at the virtual root
+        Assert.Contains(".layout(presentation.layout || \"top\")", js);
+        Assert.Contains(".connections((presentation.connections || [])", js);
+        Assert.Contains("chart.exportImg", js);
+        Assert.Contains("chart.exportSvg", js);
     }
 
     private static string Root([System.Runtime.CompilerServices.CallerFilePath] string here = "") => Path.GetFullPath(Path.Combine(Path.GetDirectoryName(here)!, ".."));

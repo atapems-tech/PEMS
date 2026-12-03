@@ -45,6 +45,16 @@ public sealed record OrgChartTexts
     public TranslatableText Occupied { get; init; } = T("Filled position", "سمت تکمیل‌شده");
     public TranslatableText VacantPosition { get; init; } = T("Vacant position", "سمت خالی");
     public TranslatableText NoSelection { get; init; } = T("Click a node to see its details.", "روی یک گره کلیک کنید تا جزئیاتش را ببینید.");
+    public TranslatableText Search { get; init; } = T("Search chart...", "جستجو در نمودار...");
+    public TranslatableText Layout { get; init; } = T("Layout", "چیدمان");
+    public TranslatableText Compact { get; init; } = T("Compact layout", "چیدمان فشرده");
+    public TranslatableText Fullscreen { get; init; } = T("Fullscreen", "تمام‌صفحه");
+    public TranslatableText ExportImage { get; init; } = T("Export image", "خروجی تصویر");
+    public TranslatableText ExportSvg { get; init; } = T("Export SVG", "خروجی SVG");
+    public TranslatableText Top { get; init; } = T("Top to bottom", "از بالا به پایین");
+    public TranslatableText Bottom { get; init; } = T("Bottom to top", "از پایین به بالا");
+    public TranslatableText Left { get; init; } = T("Left to right", "از چپ به راست");
+    public TranslatableText Right { get; init; } = T("Right to left", "از راست به چپ");
 }
 
 /// <summary>Inputs of <see cref="PemsOrgChart"/>.</summary>
@@ -59,9 +69,37 @@ public sealed record OrgChartOptions : FrameOptions
     public string DetailsUrl { get; init; } = "/p/team-details";
     public string BackUrl { get; init; } = "/p/teams";
     public OrgChartTexts Texts { get; init; } = new();
+    /// <summary>Generic d3-org-chart presentation settings. They apply identically to tree and rows data.</summary>
+    public OrgChartPresentation Presentation { get; init; } = new();
     /// <summary>SCRUM-1016 (R3 of the Typed Baseline, the baseline Admin position chart): the chart is drawn from the flat rows of a data source instead of the team tree;
     /// null keeps the team tree of <see cref="TreeUrl"/>.</summary>
     public OrgChartRows? Rows { get; init; }
+}
+
+/// <summary>Read-only d3-org-chart settings exposed by the registered component, never by a page-specific script.</summary>
+public sealed record OrgChartPresentation
+{
+    /// <summary><c>top</c>, <c>bottom</c>, <c>left</c>, or <c>right</c>.</summary>
+    public string Layout { get; init; } = "top";
+    public bool Compact { get; init; } = true;
+    public int InitialExpandLevel { get; init; } = 2;
+    public int PagingStep { get; init; } = 5;
+    public int NodeWidth { get; init; } = 230;
+    public int NodeHeight { get; init; } = 118;
+    public int Duration { get; init; } = 350;
+    public bool Search { get; init; } = true;
+    public bool Fullscreen { get; init; } = true;
+    public bool Export { get; init; } = true;
+    public string ImageName { get; init; } = "organization-chart";
+    public IReadOnlyList<OrgChartConnection> Connections { get; init; } = Array.Empty<OrgChartConnection>();
+}
+
+/// <summary>A read-only non-hierarchical d3-org-chart connection between two node identifiers.</summary>
+public sealed record OrgChartConnection
+{
+    public required string From { get; init; }
+    public required string To { get; init; }
+    public string? Label { get; init; }
 }
 
 /// <summary>
