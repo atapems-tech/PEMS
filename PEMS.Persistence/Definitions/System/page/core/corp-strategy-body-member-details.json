@@ -58,6 +58,22 @@
                 }
               },
               {
+                "key": "basis",
+                "label": {
+                  "fa": "مبنای عضویت (انگلیسی)",
+                  "en": "Basis of membership (English)"
+                },
+                "wide": true
+              },
+              {
+                "key": "basisFa",
+                "label": {
+                  "fa": "مبنای عضویت (فارسی)",
+                  "en": "Basis of membership (Persian)"
+                },
+                "wide": true
+              },
+              {
                 "key": "isActive",
                 "label": {
                   "fa": "فعال",

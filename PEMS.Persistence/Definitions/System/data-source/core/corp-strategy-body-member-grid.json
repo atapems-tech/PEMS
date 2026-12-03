@@ -22,6 +22,8 @@
         "postFa",
         "bodyRole",
         "bodyRoleFa",
+        "basis",
+        "basisFa",
         "isActive"
       ],
       "search": [

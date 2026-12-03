@@ -33,6 +33,15 @@
         "target": "entity:Department"
       },
       {
+        "name": "kpiPrefix",
+        "type": "text",
+        "title": {
+          "fa": "پیشوند بانک شاخص واحد",
+          "en": "Indicator bank prefix of the unit"
+        },
+        "maxLength": 20
+      },
+      {
         "name": "vision",
         "type": "text",
         "title": {

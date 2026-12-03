@@ -82,6 +82,16 @@
           "en": "Mechanism"
         },
         "maxLength": 400
+      },
+      {
+        "name": "priority",
+        "type": "number",
+        "title": {
+          "fa": "اولویت",
+          "en": "Priority"
+        },
+        "min": 1,
+        "max": 5
       }
     ],
     "permissions": {

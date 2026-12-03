@@ -55,6 +55,15 @@
         "max": 5
       },
       {
+        "name": "trend",
+        "type": "lookup",
+        "title": {
+          "fa": "روند",
+          "en": "Trend"
+        },
+        "target": "corp-strategy-trend"
+      },
+      {
         "name": "finding",
         "type": "text",
         "title": {

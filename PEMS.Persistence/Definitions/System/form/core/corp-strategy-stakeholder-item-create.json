@@ -93,6 +93,16 @@
         },
         "kind": "text",
         "maxLength": 400
+      },
+      {
+        "name": "priority",
+        "label": {
+          "fa": "اولویت",
+          "en": "Priority"
+        },
+        "kind": "number",
+        "min": 1,
+        "max": 5
       }
     ]
   }

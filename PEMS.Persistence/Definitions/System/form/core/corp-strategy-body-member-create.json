@@ -72,6 +72,26 @@
         },
         "kind": "text",
         "maxLength": 100
+      },
+      {
+        "name": "basis",
+        "label": {
+          "fa": "مبنای عضویت (انگلیسی)",
+          "en": "Basis of membership (English)"
+        },
+        "kind": "textarea",
+        "span": 2,
+        "maxLength": 2000
+      },
+      {
+        "name": "basisFa",
+        "label": {
+          "fa": "مبنای عضویت (فارسی)",
+          "en": "Basis of membership (Persian)"
+        },
+        "kind": "textarea",
+        "span": 2,
+        "maxLength": 2000
       }
     ]
   }

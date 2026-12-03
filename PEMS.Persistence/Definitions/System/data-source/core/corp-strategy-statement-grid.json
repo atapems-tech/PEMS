@@ -19,6 +19,7 @@
       "fields": [
         "unitCode",
         "unitId",
+        "kpiPrefix",
         "vision",
         "visionFa",
         "mission",

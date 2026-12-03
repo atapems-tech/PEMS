@@ -1,0 +1,48 @@
+{
+  "kind": "reference-data",
+  "key": "corp-strategy-trend-rows",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "روند",
+    "en": "Trend"
+  },
+  "description": {
+    "fa": "ردیف‌های پیش‌فرض فهرست مقادیر",
+    "en": "Default rows of the value list"
+  },
+  "payload": {
+    "list": "corp-strategy-trend",
+    "recordType": "corp-strategy-trend",
+    "owner": "platform",
+    "rows": [
+      {
+        "key": "IMPROVING",
+        "values": {
+          "code": "IMPROVING",
+          "title": "Improving",
+          "titleFa": "رو به بهبود",
+          "displayOrder": 10
+        }
+      },
+      {
+        "key": "STABLE",
+        "values": {
+          "code": "STABLE",
+          "title": "Stable",
+          "titleFa": "پایدار",
+          "displayOrder": 20
+        }
+      },
+      {
+        "key": "DECLINING",
+        "values": {
+          "code": "DECLINING",
+          "title": "Declining",
+          "titleFa": "رو به کاهش",
+          "displayOrder": 30
+        }
+      }
+    ]
+  }
+}

@@ -15,6 +15,23 @@
     "layout": "list-page",
     "route": "corp-strategy-stakeholder",
     "template": "entity-list",
+    "regions": {
+      "toolbar": [
+        {
+          "id": "export",
+          "component": "action-button",
+          "options": {
+            "action": "corp-strategy-stakeholder-export",
+            "label": {
+              "fa": "خروجی اکسل",
+              "en": "Excel export"
+            },
+            "tone": "neutral",
+            "icon": "bi-download"
+          }
+        }
+      ]
+    },
     "args": {
       "id": "corp-strategy-stakeholder",
       "url": "/d/corp-strategy-stakeholder-grid",

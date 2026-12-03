@@ -15,6 +15,23 @@
     "layout": "list-page",
     "route": "corp-strategy-stakeholder-review",
     "template": "entity-list",
+    "regions": {
+      "toolbar": [
+        {
+          "id": "export",
+          "component": "action-button",
+          "options": {
+            "action": "corp-strategy-stakeholder-review-export",
+            "label": {
+              "fa": "خروجی اکسل",
+              "en": "Excel export"
+            },
+            "tone": "neutral",
+            "icon": "bi-download"
+          }
+        }
+      ]
+    },
     "args": {
       "id": "corp-strategy-stakeholder-review",
       "url": "/d/corp-strategy-stakeholder-review-grid",
@@ -55,6 +72,14 @@
           },
           "width": 160,
           "type": "number"
+        },
+        {
+          "key": "trendName",
+          "header": {
+            "fa": "روند",
+            "en": "Trend"
+          },
+          "width": 160
         },
         {
           "key": "isActive",

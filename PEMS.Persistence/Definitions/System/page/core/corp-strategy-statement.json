@@ -30,6 +30,22 @@
           "width": 160
         },
         {
+          "key": "unitName",
+          "header": {
+            "fa": "واحد سازمانی",
+            "en": "Organisation unit"
+          },
+          "width": 160
+        },
+        {
+          "key": "kpiPrefix",
+          "header": {
+            "fa": "پیشوند بانک شاخص واحد",
+            "en": "Indicator bank prefix of the unit"
+          },
+          "width": 160
+        },
+        {
           "key": "isActive",
           "header": {
             "fa": "فعال",

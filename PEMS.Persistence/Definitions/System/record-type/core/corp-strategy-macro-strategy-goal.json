@@ -1,0 +1,45 @@
+{
+  "kind": "record-type",
+  "key": "corp-strategy-macro-strategy-goal",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "پیوند استراتژی و هدف کلان",
+    "en": "Macro strategy and goal link"
+  },
+  "description": {
+    "fa": "جدول پیوند استراتژی و هدف کلان",
+    "en": "Table of macro strategy and goal link records"
+  },
+  "payload": {
+    "titleField": "macroStrategyId",
+    "fields": [
+      {
+        "name": "macroStrategyId",
+        "type": "lookup",
+        "title": {
+          "fa": "استراتژی کلان",
+          "en": "Macro strategy"
+        },
+        "target": "corp-strategy-macro-strategy",
+        "required": true
+      },
+      {
+        "name": "macroGoalId",
+        "type": "lookup",
+        "title": {
+          "fa": "هدف کلان",
+          "en": "Macro goal"
+        },
+        "target": "corp-strategy-macro-goal",
+        "required": true
+      }
+    ],
+    "permissions": {
+      "read": "CorpStrategy.View",
+      "create": "CorpStrategy.Edit",
+      "edit": "CorpStrategy.Edit",
+      "delete": "CorpStrategy.Edit"
+    }
+  }
+}

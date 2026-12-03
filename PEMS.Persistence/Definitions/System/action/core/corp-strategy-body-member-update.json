@@ -21,7 +21,9 @@
         "post": "post",
         "postFa": "postFa",
         "bodyRole": "bodyRole",
-        "bodyRoleFa": "bodyRoleFa"
+        "bodyRoleFa": "bodyRoleFa",
+        "basis": "basis",
+        "basisFa": "basisFa"
       },
       "required": [
         "body",

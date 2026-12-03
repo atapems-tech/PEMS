@@ -1,0 +1,67 @@
+{
+  "kind": "action",
+  "key": "corp-strategy-stakeholder-export",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "خروجی اکسل: ذی‌نفع",
+    "en": "Excel export: Stakeholder"
+  },
+  "description": {
+    "fa": "فایل اکسل فهرست ذی‌نفع",
+    "en": "Excel file of the stakeholder list"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "file.export",
+    "parameters": {
+      "dataSource": "corp-strategy-stakeholder-grid",
+      "format": "xlsx",
+      "fileName": "Stakeholder",
+      "columns": [
+        {
+          "field": "stakeholderGroupName",
+          "header": {
+            "fa": "گروه ذی‌نفع",
+            "en": "Stakeholder group"
+          }
+        },
+        {
+          "field": "title",
+          "header": {
+            "fa": "عنوان (انگلیسی)",
+            "en": "Title (English)"
+          }
+        },
+        {
+          "field": "titleFa",
+          "header": {
+            "fa": "عنوان (فارسی)",
+            "en": "Title (Persian)"
+          }
+        },
+        {
+          "field": "isKey",
+          "header": {
+            "fa": "ذی‌نفع کلیدی",
+            "en": "Key stakeholder"
+          }
+        },
+        {
+          "field": "priority",
+          "header": {
+            "fa": "اولویت",
+            "en": "Priority"
+          }
+        },
+        {
+          "field": "isActive",
+          "header": {
+            "fa": "فعال",
+            "en": "Active"
+          }
+        }
+      ]
+    }
+  }
+}

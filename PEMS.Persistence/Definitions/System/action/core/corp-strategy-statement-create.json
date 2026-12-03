@@ -24,6 +24,7 @@
             "map": {
               "unitCode": "unitCode",
               "unitId": "unitId",
+              "kpiPrefix": "kpiPrefix",
               "vision": "vision",
               "visionFa": "visionFa",
               "mission": "mission",

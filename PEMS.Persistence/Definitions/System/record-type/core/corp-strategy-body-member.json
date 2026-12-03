@@ -61,6 +61,26 @@
           "en": "Role (Persian)"
         },
         "maxLength": 100
+      },
+      {
+        "name": "basis",
+        "type": "text",
+        "title": {
+          "fa": "مبنای عضویت (انگلیسی)",
+          "en": "Basis of membership (English)"
+        },
+        "multiline": true,
+        "maxLength": 2000
+      },
+      {
+        "name": "basisFa",
+        "type": "text",
+        "title": {
+          "fa": "مبنای عضویت (فارسی)",
+          "en": "Basis of membership (Persian)"
+        },
+        "multiline": true,
+        "maxLength": 2000
       }
     ],
     "permissions": {

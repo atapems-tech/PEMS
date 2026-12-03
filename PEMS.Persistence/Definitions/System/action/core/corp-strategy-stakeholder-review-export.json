@@ -1,0 +1,67 @@
+{
+  "kind": "action",
+  "key": "corp-strategy-stakeholder-review-export",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "خروجی اکسل: پایش ذی‌نفع",
+    "en": "Excel export: Stakeholder review"
+  },
+  "description": {
+    "fa": "فایل اکسل فهرست پایش ذی‌نفع",
+    "en": "Excel file of the stakeholder review list"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "file.export",
+    "parameters": {
+      "dataSource": "corp-strategy-stakeholder-review-grid",
+      "format": "xlsx",
+      "fileName": "StakeholderReview",
+      "columns": [
+        {
+          "field": "stakeholderName",
+          "header": {
+            "fa": "ذی‌نفع",
+            "en": "Stakeholder"
+          }
+        },
+        {
+          "field": "reviewYear",
+          "header": {
+            "fa": "سال",
+            "en": "Year"
+          }
+        },
+        {
+          "field": "half",
+          "header": {
+            "fa": "نیمسال",
+            "en": "Half"
+          }
+        },
+        {
+          "field": "satisfaction",
+          "header": {
+            "fa": "رضایت",
+            "en": "Satisfaction"
+          }
+        },
+        {
+          "field": "trendName",
+          "header": {
+            "fa": "روند",
+            "en": "Trend"
+          }
+        },
+        {
+          "field": "isActive",
+          "header": {
+            "fa": "فعال",
+            "en": "Active"
+          }
+        }
+      ]
+    }
+  }
+}

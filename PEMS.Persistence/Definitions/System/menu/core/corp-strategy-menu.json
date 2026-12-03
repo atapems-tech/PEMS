@@ -85,6 +85,18 @@
         "rule": "Perm:CorpStrategy.View"
       },
       {
+        "key": "corp-strategy-macro-strategy-goal-link",
+        "parent": "corp-strategy",
+        "kind": "link",
+        "order": 15,
+        "title": {
+          "fa": "پیوند استراتژی و هدف کلان",
+          "en": "Macro strategy and goal link"
+        },
+        "page": "corp-strategy-macro-strategy-goal",
+        "rule": "Perm:CorpStrategy.View"
+      },
+      {
         "key": "corp-strategy-analysis",
         "parent": "corp-strategy",
         "kind": "subheading",

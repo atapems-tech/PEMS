@@ -1,0 +1,67 @@
+{
+  "kind": "action",
+  "key": "corp-strategy-stakeholder-item-export",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "خروجی اکسل: مورد ذی‌نفع",
+    "en": "Excel export: Stakeholder item"
+  },
+  "description": {
+    "fa": "فایل اکسل فهرست مورد ذی‌نفع",
+    "en": "Excel file of the stakeholder item list"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "file.export",
+    "parameters": {
+      "dataSource": "corp-strategy-stakeholder-item-grid",
+      "format": "xlsx",
+      "fileName": "StakeholderItem",
+      "columns": [
+        {
+          "field": "stakeholderName",
+          "header": {
+            "fa": "ذی‌نفع",
+            "en": "Stakeholder"
+          }
+        },
+        {
+          "field": "itemTypeName",
+          "header": {
+            "fa": "نوع",
+            "en": "Type"
+          }
+        },
+        {
+          "field": "itemOwner",
+          "header": {
+            "fa": "متولی",
+            "en": "Owner"
+          }
+        },
+        {
+          "field": "reviewPeriodName",
+          "header": {
+            "fa": "دوره‌ی بازنگری",
+            "en": "Review period"
+          }
+        },
+        {
+          "field": "priority",
+          "header": {
+            "fa": "اولویت",
+            "en": "Priority"
+          }
+        },
+        {
+          "field": "isActive",
+          "header": {
+            "fa": "فعال",
+            "en": "Active"
+          }
+        }
+      ]
+    }
+  }
+}

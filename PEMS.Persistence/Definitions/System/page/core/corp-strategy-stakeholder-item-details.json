@@ -74,6 +74,14 @@
                 }
               },
               {
+                "key": "priority",
+                "label": {
+                  "fa": "اولویت",
+                  "en": "Priority"
+                },
+                "type": "number"
+              },
+              {
                 "key": "isActive",
                 "label": {
                   "fa": "فعال",

@@ -67,6 +67,15 @@
         "max": 5
       },
       {
+        "name": "trend",
+        "label": {
+          "fa": "روند",
+          "en": "Trend"
+        },
+        "kind": "select",
+        "optionsFrom": "corp-strategy-trend-options"
+      },
+      {
         "name": "finding",
         "label": {
           "fa": "یافته (انگلیسی)",
