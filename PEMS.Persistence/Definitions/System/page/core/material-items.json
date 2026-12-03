@@ -40,7 +40,11 @@
                 },
                 "kind": "select",
                 "value": "{{params.categoryId}}",
-                "options": []
+                "options": [],
+                "allText": {
+                  "en": "All categories",
+                  "fa": "همه‌ی گروه‌ها"
+                }
               },
               {
                 "name": "lowStockOnly",

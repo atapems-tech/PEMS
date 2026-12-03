@@ -91,7 +91,11 @@
                       "fa": "آزادسازی رزرو"
                     }
                   }
-                ]
+                ],
+                "allText": {
+                  "en": "All types",
+                  "fa": "همه‌ی نوع‌ها"
+                }
               },
               {
                 "name": "fromDate",
@@ -200,7 +204,13 @@
               }
             ],
             "pageSize": 30,
-            "height": 620
+            "height": 620,
+            "texts": {
+              "empty": {
+                "en": "No transactions match the filters.",
+                "fa": "تراکنشی با این فیلترها یافت نشد."
+              }
+            }
           }
         }
       ]

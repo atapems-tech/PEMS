@@ -60,7 +60,11 @@
                       "fa": "ردشده / برگشتی"
                     }
                   }
-                ]
+                ],
+                "allText": {
+                  "en": "All statuses",
+                  "fa": "همه‌ی وضعیت‌ها"
+                }
               },
               {
                 "name": "source",
@@ -92,7 +96,11 @@
                       "fa": "MR مهندسی"
                     }
                   }
-                ]
+                ],
+                "allText": {
+                  "en": "All sources",
+                  "fa": "همه‌ی منابع"
+                }
               }
             ]
           }
@@ -213,7 +221,13 @@
             ],
             "pageSize": 25,
             "height": 560,
-            "viewsKey": "pre-procurement"
+            "viewsKey": "pre-procurement",
+            "texts": {
+              "empty": {
+                "en": "Nothing in the queue.",
+                "fa": "صف خالی است."
+              }
+            }
           }
         }
       ]

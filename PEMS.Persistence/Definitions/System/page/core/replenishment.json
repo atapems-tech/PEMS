@@ -85,7 +85,11 @@
                       "fa": "تبدیل‌شده"
                     }
                   }
-                ]
+                ],
+                "allText": {
+                  "en": "All statuses",
+                  "fa": "همه‌ی وضعیت‌ها"
+                }
               },
               {
                 "name": "definitiveOnly",
@@ -464,7 +468,13 @@
               }
             ],
             "pageSize": 25,
-            "height": 520
+            "height": 520,
+            "texts": {
+              "empty": {
+                "en": "No recommendations.",
+                "fa": "توصیه‌ای وجود ندارد."
+              }
+            }
           }
         }
       ]
