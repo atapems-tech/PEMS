@@ -82,11 +82,6 @@ public sealed class ProductionOperations(IProductionOrderService orders, IProduc
             ? [new ProductionRecipeHeadRow(r.ProductionRecipeId, r.Code, r.Name, r.ProductCode ?? "", r.ProductName ?? "", r.VersionNumber, r.ManufacturingMode, r.BaseOutputQuantity, r.BaseOutputUnit, r.IsActive ? "Active" : "Inactive", r.Notes ?? "", r.IsActive, DateTime.UtcNow, r.CatalogProduct)]
             : [];
 
-    public async Task<List<ProductionRecipeItemRow>> RecipeItemsAsync(int id)
-        => (await recipes.GetItemsAsync(id))
-            .Select(i => new ProductionRecipeItemRow(i.ProductionRecipeItemId, i.ProductionRecipeId, i.SequenceNo, i.MaterialCode, i.MaterialName, i.ItemType, i.StandardQuantityPerBase, i.Unit, i.ScrapAllowancePercent, i.IsCritical, i.Notes ?? ""))
-            .ToList();
-
     public async Task<List<ProductionRunVarianceRow>> RunVarianceAsync(int id)
     {
         var run = await runs.GetByIdAsync(id);

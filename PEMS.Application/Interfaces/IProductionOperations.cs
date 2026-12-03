@@ -15,7 +15,6 @@ public sealed record ProductionBatchRow(int ProductionBatchId, string BatchNumbe
     string QualityStatusReason, DateTime? QualityStatusChangedDate, string QualityStatusChangedBy, string Notes);
 public sealed record ProductionRecipeRow(int ProductionRecipeId, string Code, string Name, string ProductCode, string ProductName, int VersionNumber, string ManufacturingMode, decimal BaseOutputQuantity, string BaseOutputUnit, string Status, int ItemCount, bool IsActive);
 public sealed record ProductionRecipeHeadRow(int ProductionRecipeId, string Code, string Name, string ProductCode, string ProductName, int VersionNumber, string ManufacturingMode, decimal BaseOutputQuantity, string BaseOutputUnit, string Status, string Notes, bool IsActive, DateTime CreatedDate, string? CatalogProduct = null);
-public sealed record ProductionRecipeItemRow(int ProductionRecipeItemId, int ProductionRecipeId, int Sequence, string ComponentCode, string ComponentName, string ItemType, decimal QuantityPerBaseOutput, string Unit, decimal ScrapAllowancePercent, bool IsCritical, string Notes);
 public sealed record ProductionRunVarianceRow(string MaterialCode, string MaterialName, string Unit, decimal PlannedGrossQuantity, decimal ActualInputQuantity, decimal VarianceQuantity, decimal? VariancePercent, string Status);
 public sealed record ProductionWorkCenterRow(int ProductionWorkCenterId, string Code, string Name, string FunctionalLocation, string Equipment, string Description, bool IsActive, DateTime CreatedDate);
 
@@ -87,9 +86,6 @@ public interface IProductionOperations
 
     [PEMS.Application.Common.PemsOperation("Production", "RecipeHead", "Production.View")]
     Task<List<ProductionRecipeHeadRow>> RecipeHeadAsync(int id);
-
-    [PEMS.Application.Common.PemsOperation("Production", "RecipeItems", "Production.View")]
-    Task<List<ProductionRecipeItemRow>> RecipeItemsAsync(int id);
 
     [PEMS.Application.Common.PemsOperation("Production", "RunVariance", "Production.View")]
     Task<List<ProductionRunVarianceRow>> RunVarianceAsync(int id);
