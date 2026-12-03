@@ -35,6 +35,21 @@ public sealed class HelpArticleKindTests
     }
 
     [Fact]
+    public void SCRUM_1137_category_order_and_visuals_are_accepted_and_checked()
+    {
+        const string visual = "\"visuals\": [ { \"type\": \"LifecycleDiagram\", \"order\": 0, \"definition\": { \"Nodes\": [], \"Edges\": [] }, " +
+            "\"caption\": { \"fa\": \"چرخه\", \"en\": \"Lifecycle\" }, \"accessibility\": { \"fa\": \"نمودار چرخه\", \"en\": \"Lifecycle diagram\" } } ], ";
+        var withBoth = Sample.Replace("\"order\": 1,", "\"order\": 1, \"categoryOrder\": 3, " + visual);
+        Assert.Empty(Check(withBoth));
+        Assert.Contains(Check(withBoth.Replace("\"categoryOrder\": 3", "\"categoryOrder\": \"three\"")), e => e.Pointer == "/categoryOrder");
+        Assert.Contains(Check(withBoth.Replace("\"en\": \"Lifecycle\"", "\"en\": \"\"")), e => e.Pointer == "/visuals/0/caption");
+        Assert.Contains(Check(withBoth.Replace("\"type\": \"LifecycleDiagram\",", "\"type\": \"LifecycleDiagram\", \"colour\": \"red\",")), e => e.Pointer == "/visuals/0/colour");
+        Assert.Contains(Check(withBoth.Replace("\"definition\": { \"Nodes\": [], \"Edges\": [] }", "\"definition\": \"x\"")), e => e.Pointer == "/visuals/0/definition");
+        // the visuals and the category order are not compared values: an article keeps its fingerprint
+        Assert.Equal(HelpArticleKind.Values((JsonObject)JsonNode.Parse(Sample)!), HelpArticleKind.Values((JsonObject)JsonNode.Parse(withBoth)!));
+    }
+
+    [Fact]
     public void The_applier_compares_every_text_per_language()
     {
         var values = HelpArticleKind.Values((JsonObject)JsonNode.Parse(Sample)!);
