@@ -1,0 +1,46 @@
+{
+  "kind": "help-article",
+  "key": "help-store-requisitions-overview",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "درخواست انبار",
+    "en": "Store Requisitions"
+  },
+  "description": {
+    "fa": "چرخه‌ی تاییدشده‌ی Draft تا Closed، و این‌که چرا «رزرو» و «صدور» دو گام جدا و مجزا هستند.",
+    "en": "The verified Draft-to-Closed flow, and why \"Reserved\" and \"Issued\" are two distinct, separately-tracked steps."
+  },
+  "payload": {
+    "code": "store-requisitions-overview",
+    "category": "cmms",
+    "categoryTitle": {
+      "fa": "نگهداری و تعمیرات",
+      "en": "CMMS"
+    },
+    "categoryIcon": "bi-tools",
+    "categoryOrder": 2,
+    "type": "Workflow",
+    "helpKey": "StoreRequisition.Index",
+    "order": 25,
+    "title": {
+      "fa": "درخواست انبار",
+      "en": "Store Requisitions"
+    },
+    "summary": {
+      "fa": "چرخه‌ی تاییدشده‌ی Draft تا Closed، و این‌که چرا «رزرو» و «صدور» دو گام جدا و مجزا هستند.",
+      "en": "The verified Draft-to-Closed flow, and why \"Reserved\" and \"Issued\" are two distinct, separately-tracked steps."
+    },
+    "body": {
+      "fa": "<p>چرخه‌ی وضعیت تاییدشده‌ی یک درخواست انبار کاملاً خطی است: <strong>Draft</strong> → <strong>Submitted</strong> → <strong>Approved</strong> → <strong>Reserved</strong> → <strong>Issued</strong> → <strong>Closed</strong>، با Reject/Cancel به‌عنوان خروجی‌های استثنایی.</p><p><strong>تاییدشده و عمدی:</strong> رزرو (Reserved) و صدور (Issued) یک چیز نیستند. رسیدن به <strong>Reserved</strong> فقط مقدار رزروشده‌ی هر ردیف درخواستی را در برابر موجودی انبار بالا می‌برد (و اگر واقعاً موجودی کافی برای رزرو در دسترس نباشد، با خطای روشن شکست می‌خورد) - هنوز موجودی واقعیِ در دست را کم نمی‌کند. فقط رسیدن به <strong>Issued</strong> واقعاً مقدار در دست را کم می‌کند. هر دو گام یک رکورد تراکنش موجودی می‌سازند، پس موجودی هرگز بدون یک تراکنشِ قابل‌ردیابی تغییر نمی‌کند؛ یک Reject یا Cancel در هر نقطه هر رزروِ قبلاً انجام‌شده را آزاد می‌کند. هر تغییر وضعیت در یک تاریخچه‌ی کاملِ از/به/چه‌کسی/چه‌زمانی/دلیل ثبت می‌شود.</p>",
+      "en": "<p>A Store Requisition's verified status flow is strictly linear: <strong>Draft</strong> → <strong>Submitted</strong> → <strong>Approved</strong> → <strong>Reserved</strong> → <strong>Issued</strong> → <strong>Closed</strong>, with Reject/Cancel as exception exits.</p><p><strong>Verified and deliberate:</strong> Reserved and Issued are not the same thing. Reaching <strong>Reserved</strong> only raises each requested line's Reserved Quantity against warehouse stock (and fails with a clear error if not enough is actually available to reserve) - it does not yet reduce real on-hand stock. Only reaching <strong>Issued</strong> actually reduces on-hand quantity. Both steps create an Inventory Transaction record, so stock never changes without a traceable transaction; a Reject or Cancel at any point releases any reservation already made. Every status change is recorded in a full from/to/who/when/reason history.</p>"
+    },
+    "keywords": {
+      "fa": "درخواست انبار,رزرو,صدور,تراکنش موجودی",
+      "en": "store requisition,reserve,issue,inventory transaction"
+    },
+    "related": [
+      "material-items-overview"
+    ]
+  }
+}

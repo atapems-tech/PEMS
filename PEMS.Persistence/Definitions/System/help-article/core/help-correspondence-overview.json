@@ -1,0 +1,43 @@
+{
+  "kind": "help-article",
+  "key": "help-correspondence-overview",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "مکاتبات",
+    "en": "Correspondence"
+  },
+  "description": {
+    "fa": "چرخه‌ی تاییدشده‌ی نامه از Draft تا Closed، و این‌که Refer دقیقاً به چه معناست (و به چه معنایی نیست).",
+    "en": "The verified letter lifecycle from Draft to Closed, and what Refer does (and does not) mean."
+  },
+  "payload": {
+    "code": "correspondence-overview",
+    "category": "engineering",
+    "categoryTitle": {
+      "fa": "مهندسی",
+      "en": "Engineering"
+    },
+    "categoryIcon": "bi-file-earmark-text",
+    "categoryOrder": 1,
+    "type": "Workflow",
+    "helpKey": "Letter.Index",
+    "order": 14,
+    "title": {
+      "fa": "مکاتبات",
+      "en": "Correspondence"
+    },
+    "summary": {
+      "fa": "چرخه‌ی تاییدشده‌ی نامه از Draft تا Closed، و این‌که Refer دقیقاً به چه معناست (و به چه معنایی نیست).",
+      "en": "The verified letter lifecycle from Draft to Closed, and what Refer does (and does not) mean."
+    },
+    "body": {
+      "fa": "<p>چرخه‌ی وضعیت تاییدشده‌ی یک نامه: <strong>Draft</strong> (پیش‌نویس فقط وقتی Draft یا ReturnedForRevision باشد قابل‌ذخیره است) → <strong>Pending Approval</strong> → یا <strong>Approved</strong> یا <strong>Returned For Revision</strong> (که فقط قابل ارسال دوباره است و به Pending Approval برمی‌گردد) یا <strong>Rejected</strong>. نامه‌ی تاییدشده سپس <strong>Issued</strong> و در نهایت <strong>Closed</strong> می‌شود.</p><p><strong>ارجاع (Refer)</strong> نامه به کارمند دیگر مفهومی جدا و موازی از این چرخه‌ی وضعیت است - یک ارجاعِ مختص به هر گیرنده (با ردگیری خواندن/تکمیل خودش) می‌سازد بدون این‌که وضعیت خودِ نامه را تغییر دهد. نامه‌ی پاسخ به والدش وصل است، و ساختن آن والد را «ارجاع‌شده» علامت می‌زند.</p>",
+      "en": "<p>A letter's verified status flow is: <strong>Draft</strong> (a draft can only be saved while it is Draft or ReturnedForRevision) → <strong>Pending Approval</strong> → either <strong>Approved</strong> or <strong>Returned For Revision</strong> (which can only be resubmitted, sending it back to Pending Approval) or <strong>Rejected</strong>. An approved letter is then <strong>Issued</strong> and finally <strong>Closed</strong>.</p><p><strong>Referring</strong> a letter to another employee is a separate, parallel concept from this status flow - it creates a per-recipient referral (with its own read/completion tracking) without changing the letter's own status. A reply letter is linked to its parent, and creating one marks the parent as \"Referred\".</p>"
+    },
+    "keywords": {
+      "fa": "مکاتبات,نامه,ارجاع,تایید",
+      "en": "correspondence,letter,referral,approval"
+    }
+  }
+}

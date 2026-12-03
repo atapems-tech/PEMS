@@ -1,0 +1,46 @@
+{
+  "kind": "help-article",
+  "key": "help-cmms-overview",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "معرفی CMMS",
+    "en": "CMMS Overview"
+  },
+  "description": {
+    "fa": "ماژول CMMS (نگهداری و تعمیرات) چه چیزهایی را مدیریت می‌کند و اشیای اصلی آن کدام‌اند.",
+    "en": "What the CMMS (maintenance) module manages and its core objects."
+  },
+  "payload": {
+    "code": "cmms-overview",
+    "category": "cmms",
+    "categoryTitle": {
+      "fa": "نگهداری و تعمیرات",
+      "en": "CMMS"
+    },
+    "categoryIcon": "bi-tools",
+    "categoryOrder": 2,
+    "type": "Module",
+    "order": 0,
+    "title": {
+      "fa": "معرفی CMMS",
+      "en": "CMMS Overview"
+    },
+    "summary": {
+      "fa": "ماژول CMMS (نگهداری و تعمیرات) چه چیزهایی را مدیریت می‌کند و اشیای اصلی آن کدام‌اند.",
+      "en": "What the CMMS (maintenance) module manages and its core objects."
+    },
+    "body": {
+      "fa": "<p>CMMS مدیریت تجهیزات و نگهداری‌وتعمیرات را پوشش می‌دهد: رجیستر تجهیزات، موقعیت‌های فنی، استراتژی‌های نگهداری، درخواست‌های کار، دستورهای کار، مجوزهای کار، و تاریخچه‌ی نگهداری‌وتعمیرات. این ماژول برای برنامه‌ریزی، مجازسازی، اجرا و ثبت قابل‌ردیابیِ کارهای نگهداری‌وتعمیرات، و تفکیک کار برنامه‌ریزی‌شده/پیشگیرانه از کار واکنشی/اصلاحی وجود دارد.</p>",
+      "en": "<p>CMMS covers equipment and maintenance management: the equipment register, functional locations, maintenance strategies, work requests, work orders, permits, and maintenance history. It exists to plan, authorize, execute and record maintenance work in a traceable way, and to distinguish planned/preventive work from reactive/corrective work.</p>"
+    },
+    "keywords": {
+      "fa": "cmms,نگهداری و تعمیرات,معرفی",
+      "en": "cmms,maintenance,overview"
+    },
+    "related": [
+      "functional-location-vs-equipment",
+      "work-request-vs-work-order"
+    ]
+  }
+}

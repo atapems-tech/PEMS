@@ -1,0 +1,48 @@
+{
+  "kind": "help-article",
+  "key": "help-engineering-documents-details",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "جزئیات مدرک مهندسی",
+    "en": "Engineering Document Details"
+  },
+  "description": {
+    "fa": "صفحه‌ی خود مدرک: تب‌ها، دکمه‌های اقدام، و این‌که دکمه‌های هر مرحله‌ی گردش‌کار واقعاً چه می‌کنند.",
+    "en": "The document's own page: tabs, action buttons, and what each workflow stage's buttons actually do."
+  },
+  "payload": {
+    "code": "engineering-documents-details",
+    "category": "engineering",
+    "categoryTitle": {
+      "fa": "مهندسی",
+      "en": "Engineering"
+    },
+    "categoryIcon": "bi-file-earmark-text",
+    "categoryOrder": 1,
+    "type": "Page",
+    "helpKey": "EngineeringDocuments.Details",
+    "order": 2,
+    "title": {
+      "fa": "جزئیات مدرک مهندسی",
+      "en": "Engineering Document Details"
+    },
+    "summary": {
+      "fa": "صفحه‌ی خود مدرک: تب‌ها، دکمه‌های اقدام، و این‌که دکمه‌های هر مرحله‌ی گردش‌کار واقعاً چه می‌کنند.",
+      "en": "The document's own page: tabs, action buttons, and what each workflow stage's buttons actually do."
+    },
+    "body": {
+      "fa": "<p>صفحه‌ی جزئیات، کارت هویت مدرک (شماره، وضعیت فعلی، ویرایش) را بالای صفحه نشان می‌دهد، با تب‌های Overview، پیوست‌ها، IDC، ویرایش‌ها، تاریخچه‌ی گردش‌کار و مکاتبات. دکمه‌های اقدام بالای صفحه همیشه با مرحله‌ی <em>فعلی</em> گردش‌کار مدرک منطبق‌اند - مثلاً در وضعیت «Submitted» دکمه‌های Check/Reject/Revise &amp; Resubmit را می‌بینید؛ در «IDC Review» دکمه‌های بازبینی دیسیپلین خودتان را می‌بینید (اگر بازبینی معلق داشته باشید)؛ در «Checked» اقدامات رسمی Approve/Reject/Revise &amp; Resubmit را می‌بینید.</p><p><strong>نکته‌ی مهم:</strong> دکمه‌های بازبینی IDC (با برچسب «My IDC Review») فقط نظر دیسیپلین خودتان را ثبت می‌کنند - به‌تنهایی کل مدرک را تایید یا رد نمی‌کنند. تصمیم رسمی همیشه جداگانه، بعد از پاسخ همه‌ی دیسیپلین‌های ارجاع‌شده، توسط کسی که اختیار مرحله‌ی Approval را دارد گرفته می‌شود.</p>",
+      "en": "<p>The Details page shows the document's identity card (number, current status, revision) at the top, with tabs for Overview, Attachments, IDC, Revisions, Workflow History and Correspondence. The action buttons shown at the top always match the document's <em>current</em> workflow stage - e.g. at \"Submitted\" you'll see Check/Reject/Revise &amp; Resubmit; at \"IDC Review\" you'll see your own discipline's review buttons (if you have a pending review); at \"Checked\" you'll see the formal Approve/Reject/Revise &amp; Resubmit actions.</p><p><strong>Important:</strong> the IDC review buttons (labelled \"My IDC Review\") record only your own discipline's opinion - they do not by themselves approve or reject the whole document. The formal decision is always made separately, after all referred disciplines have responded, by whoever has Approval-stage authority.</p>"
+    },
+    "keywords": {
+      "fa": "جزئیات مدرک,دکمه‌های گردش‌کار,بازبینی idc,تب‌ها",
+      "en": "document details,workflow buttons,idc review,tabs"
+    },
+    "related": [
+      "document-workflow",
+      "idc-inter-discipline-check",
+      "document-revision-concept"
+    ]
+  }
+}

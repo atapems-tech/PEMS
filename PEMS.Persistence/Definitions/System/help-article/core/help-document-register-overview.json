@@ -1,0 +1,46 @@
+{
+  "kind": "help-article",
+  "key": "help-document-register-overview",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "رجیستر مدارک",
+    "en": "Document Register"
+  },
+  "description": {
+    "fa": "رجیستری از مدارک مهندسی با فیلتر پروژه/دیسیپلین - جدا از فهرست اصلیِ ماژول مدارک مهندسی.",
+    "en": "A project/discipline-filtered register of engineering documents, distinct from the main Engineering Documents list."
+  },
+  "payload": {
+    "code": "document-register-overview",
+    "category": "engineering",
+    "categoryTitle": {
+      "fa": "مهندسی",
+      "en": "Engineering"
+    },
+    "categoryIcon": "bi-file-earmark-text",
+    "categoryOrder": 1,
+    "type": "Page",
+    "helpKey": "DocumentRegister.Index",
+    "order": 9,
+    "title": {
+      "fa": "رجیستر مدارک",
+      "en": "Document Register"
+    },
+    "summary": {
+      "fa": "رجیستری از مدارک مهندسی با فیلتر پروژه/دیسیپلین - جدا از فهرست اصلیِ ماژول مدارک مهندسی.",
+      "en": "A project/discipline-filtered register of engineering documents, distinct from the main Engineering Documents list."
+    },
+    "body": {
+      "fa": "<p>رجیستر مدارک، یک رجیستر قابل‌فیلتر (بر اساس پروژه، دیسیپلین، وضعیت، متن جستجو) از مدارک مهندسی است - به‌عنوان یک نمای رجیستری‌شکل در کنار فهرست خودِ ماژول مدارک مهندسی وجود دارد، برای دیدی گسترده و چندپروژه‌ای از وضعیت مدارک مفید است.</p>",
+      "en": "<p>The Document Register is a filterable register (by project, discipline, status, search text) of engineering documents - it exists as a register-style view alongside the Engineering Documents module's own list, useful for a broad, cross-project view of document status.</p>"
+    },
+    "keywords": {
+      "fa": "رجیستر مدارک,رجیستر",
+      "en": "document register,register"
+    },
+    "related": [
+      "engineering-documents-overview"
+    ]
+  }
+}

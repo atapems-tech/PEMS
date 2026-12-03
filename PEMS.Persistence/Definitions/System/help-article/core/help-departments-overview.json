@@ -1,0 +1,46 @@
+{
+  "kind": "help-article",
+  "key": "help-departments-overview",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "دپارتمان‌ها",
+    "en": "Departments"
+  },
+  "description": {
+    "fa": "سلسله‌مراتب سازمانی که کارمندان و سمت‌ها به آن وصل‌اند.",
+    "en": "The organizational hierarchy that Employees and Positions are attached to."
+  },
+  "payload": {
+    "code": "departments-overview",
+    "category": "administration",
+    "categoryTitle": {
+      "fa": "مدیریت سامانه",
+      "en": "Administration"
+    },
+    "categoryIcon": "bi-shield-lock",
+    "categoryOrder": 4,
+    "type": "Page",
+    "helpKey": "Departments.Index",
+    "order": 15,
+    "title": {
+      "fa": "دپارتمان‌ها",
+      "en": "Departments"
+    },
+    "summary": {
+      "fa": "سلسله‌مراتب سازمانی که کارمندان و سمت‌ها به آن وصل‌اند.",
+      "en": "The organizational hierarchy that Employees and Positions are attached to."
+    },
+    "body": {
+      "fa": "<p>دپارتمان‌ها یک سلسله‌مراتب سازمانیِ واقعی و قابل‌تنظیم تشکیل می‌دهند (یک دپارتمان می‌تواند دپارتمان والد داشته باشد) - این همان چیزی است که فیلد دپارتمان خودِ کارمند، و سمت‌ها، به آن وصل‌اند. مستقل از دیسیپلین است، که تخصص فنی را دسته‌بندی می‌کند نه خط گزارش‌دهی سازمانی را.</p>",
+      "en": "<p>Departments form a real, configurable organizational hierarchy (a department may have a parent department) - this is what an Employee's own Department field, and Positions, are attached to. It is independent of Discipline, which classifies technical specialty rather than organizational reporting line.</p>"
+    },
+    "keywords": {
+      "fa": "دپارتمان,سازمان,سلسله مراتب",
+      "en": "department,organization,hierarchy"
+    },
+    "related": [
+      "employee-profile-overview"
+    ]
+  }
+}

@@ -1,0 +1,280 @@
+{
+  "kind": "help-article",
+  "key": "help-work-request-vs-work-order",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "درخواست کار در برابر دستور کار",
+    "en": "Work Request vs. Work Order"
+  },
+  "description": {
+    "fa": "درخواست کار پیشنهاد انجام کار است؛ پس از تایید و برنامه‌ریزی، به دستور کار برای اجرا تبدیل می‌شود.",
+    "en": "A Work Request is a proposal for work; once approved and planned it converts into a Work Order for execution."
+  },
+  "payload": {
+    "code": "work-request-vs-work-order",
+    "category": "cmms",
+    "categoryTitle": {
+      "fa": "نگهداری و تعمیرات",
+      "en": "CMMS"
+    },
+    "categoryIcon": "bi-tools",
+    "categoryOrder": 2,
+    "type": "Workflow",
+    "helpKey": "WorkRequests.Index",
+    "order": 2,
+    "title": {
+      "fa": "درخواست کار در برابر دستور کار",
+      "en": "Work Request vs. Work Order"
+    },
+    "summary": {
+      "fa": "درخواست کار پیشنهاد انجام کار است؛ پس از تایید و برنامه‌ریزی، به دستور کار برای اجرا تبدیل می‌شود.",
+      "en": "A Work Request is a proposal for work; once approved and planned it converts into a Work Order for execution."
+    },
+    "body": {
+      "fa": "<p><strong>درخواست کار (Work Request)</strong> نحوه‌ی پیشنهاد کار نگهداری‌وتعمیرات است: مراحل Draft → Submitted → Under Review → Approved → Planned → Converted را طی می‌کند (یا در مسیر به Rejected/Cancelled می‌رود). پس از برنامه‌ریزی و تبدیل، به <strong>دستور کار (Work Order)</strong> تبدیل می‌شود - رکوردی که واقعاً اجرا می‌شود و چرخه‌ی وضعیت جداگانه‌ی خودش را دارد: Open → Assigned → In Progress → Completed → Closed.</p><p>این تفکیک وجود دارد تا «این کار پیشنهاد شد و بازبینی/مجاز شد» (درخواست کار) از «این کاری است که همین الان واقعاً در حال انجام است» (دستور کار) جدا بماند - برای برنامه‌ریزی، اولویت‌بندی، و گزارش‌گیری اصلاحی در برابر پیشگیرانه مفید است.</p>",
+      "en": "<p>A <strong>Work Request</strong> is how maintenance work gets proposed: it moves through Draft → Submitted → Under Review → Approved → Planned → Converted (or Rejected/Cancelled along the way). Once planned and converted, it becomes a <strong>Work Order</strong> - the record that actually gets executed, which has its own separate status flow: Open → Assigned → In Progress → Completed → Closed.</p><p>This separation exists so that \"someone proposed this work and it was reviewed/authorized\" (Work Request) stays distinct from \"this is the work actually being carried out right now\" (Work Order) - useful for planning, prioritization, and for corrective vs. preventive reporting.</p>"
+    },
+    "keywords": {
+      "fa": "درخواست کار,دستور کار,برنامه‌ریزی نگهداری",
+      "en": "work request,work order,maintenance planning"
+    },
+    "related": [
+      "cmms-overview"
+    ],
+    "visuals": [
+      {
+        "type": "LifecycleDiagram",
+        "order": 0,
+        "definition": {
+          "Nodes": [
+            {
+              "Id": "draft",
+              "LabelEn": "Draft",
+              "LabelFa": "پیش‌نویس",
+              "IconCssClass": null,
+              "ChildNodeIds": null
+            },
+            {
+              "Id": "submitted",
+              "LabelEn": "Submitted",
+              "LabelFa": "ارسال‌شده",
+              "IconCssClass": null,
+              "ChildNodeIds": null
+            },
+            {
+              "Id": "review",
+              "LabelEn": "Under Review",
+              "LabelFa": "در حال بازبینی",
+              "IconCssClass": null,
+              "ChildNodeIds": null
+            },
+            {
+              "Id": "approved",
+              "LabelEn": "Approved",
+              "LabelFa": "تاییدشده",
+              "IconCssClass": null,
+              "ChildNodeIds": null
+            },
+            {
+              "Id": "planned",
+              "LabelEn": "Planned",
+              "LabelFa": "برنامه‌ریزی‌شده",
+              "IconCssClass": null,
+              "ChildNodeIds": null
+            },
+            {
+              "Id": "converted",
+              "LabelEn": "Converted",
+              "LabelFa": "تبدیل‌شده",
+              "IconCssClass": null,
+              "ChildNodeIds": null
+            },
+            {
+              "Id": "rejected",
+              "LabelEn": "Rejected",
+              "LabelFa": "رد شده",
+              "IconCssClass": null,
+              "ChildNodeIds": null
+            },
+            {
+              "Id": "cancelled",
+              "LabelEn": "Cancelled",
+              "LabelFa": "لغوشده",
+              "IconCssClass": null,
+              "ChildNodeIds": null
+            },
+            {
+              "Id": "wo_open",
+              "LabelEn": "Work Order: Open",
+              "LabelFa": "دستور کار: باز",
+              "IconCssClass": null,
+              "ChildNodeIds": null
+            },
+            {
+              "Id": "wo_assigned",
+              "LabelEn": "Assigned",
+              "LabelFa": "واگذارشده",
+              "IconCssClass": null,
+              "ChildNodeIds": null
+            },
+            {
+              "Id": "wo_inprogress",
+              "LabelEn": "In Progress",
+              "LabelFa": "در حال انجام",
+              "IconCssClass": null,
+              "ChildNodeIds": null
+            },
+            {
+              "Id": "wo_completed",
+              "LabelEn": "Completed",
+              "LabelFa": "تکمیل‌شده",
+              "IconCssClass": null,
+              "ChildNodeIds": null
+            },
+            {
+              "Id": "wo_closed",
+              "LabelEn": "Closed",
+              "LabelFa": "بسته‌شده",
+              "IconCssClass": null,
+              "ChildNodeIds": null
+            }
+          ],
+          "Edges": [
+            {
+              "FromNodeId": "draft",
+              "ToNodeId": "submitted",
+              "LabelEn": "Submit",
+              "LabelFa": "ارسال",
+              "Kind": "normal"
+            },
+            {
+              "FromNodeId": "submitted",
+              "ToNodeId": "review",
+              "LabelEn": "Start Review",
+              "LabelFa": "شروع بازبینی",
+              "Kind": "normal"
+            },
+            {
+              "FromNodeId": "review",
+              "ToNodeId": "approved",
+              "LabelEn": "Approve",
+              "LabelFa": "تایید",
+              "Kind": "normal"
+            },
+            {
+              "FromNodeId": "approved",
+              "ToNodeId": "planned",
+              "LabelEn": "Plan",
+              "LabelFa": "برنامه‌ریزی",
+              "Kind": "normal"
+            },
+            {
+              "FromNodeId": "planned",
+              "ToNodeId": "converted",
+              "LabelEn": "Convert (only from Planned)",
+              "LabelFa": "تبدیل (فقط از Planned)",
+              "Kind": "normal"
+            },
+            {
+              "FromNodeId": "converted",
+              "ToNodeId": "wo_open",
+              "LabelEn": "Work Order created",
+              "LabelFa": "دستور کار ایجاد شد",
+              "Kind": "normal"
+            },
+            {
+              "FromNodeId": "wo_open",
+              "ToNodeId": "wo_assigned",
+              "LabelEn": "Assign",
+              "LabelFa": "واگذاری",
+              "Kind": "normal"
+            },
+            {
+              "FromNodeId": "wo_assigned",
+              "ToNodeId": "wo_inprogress",
+              "LabelEn": "Start",
+              "LabelFa": "شروع",
+              "Kind": "normal"
+            },
+            {
+              "FromNodeId": "wo_inprogress",
+              "ToNodeId": "wo_completed",
+              "LabelEn": "Complete",
+              "LabelFa": "تکمیل",
+              "Kind": "normal"
+            },
+            {
+              "FromNodeId": "wo_completed",
+              "ToNodeId": "wo_closed",
+              "LabelEn": "Close",
+              "LabelFa": "بستن",
+              "Kind": "normal"
+            },
+            {
+              "FromNodeId": "review",
+              "ToNodeId": "rejected",
+              "LabelEn": "Reject",
+              "LabelFa": "رد",
+              "Kind": "reject"
+            },
+            {
+              "FromNodeId": "approved",
+              "ToNodeId": "rejected",
+              "LabelEn": "Reject",
+              "LabelFa": "رد",
+              "Kind": "reject"
+            },
+            {
+              "FromNodeId": "draft",
+              "ToNodeId": "cancelled",
+              "LabelEn": "Cancel",
+              "LabelFa": "لغو",
+              "Kind": "terminal"
+            },
+            {
+              "FromNodeId": "submitted",
+              "ToNodeId": "cancelled",
+              "LabelEn": "Cancel",
+              "LabelFa": "لغو",
+              "Kind": "terminal"
+            },
+            {
+              "FromNodeId": "review",
+              "ToNodeId": "cancelled",
+              "LabelEn": "Cancel",
+              "LabelFa": "لغو",
+              "Kind": "terminal"
+            },
+            {
+              "FromNodeId": "approved",
+              "ToNodeId": "cancelled",
+              "LabelEn": "Cancel",
+              "LabelFa": "لغو",
+              "Kind": "terminal"
+            },
+            {
+              "FromNodeId": "planned",
+              "ToNodeId": "cancelled",
+              "LabelEn": "Cancel",
+              "LabelFa": "لغو",
+              "Kind": "terminal"
+            }
+          ]
+        },
+        "caption": {
+          "fa": "چرخه‌ی کامل وضعیت درخواست کار ← دستور کار (تاییدشده در برابر کد واقعی)",
+          "en": "Full Work Request → Work Order status lifecycle (verified against the actual code)"
+        },
+        "legend": {
+          "fa": "مسیر اصلی = روند عادی. شاخه‌های «رد»/«لغو» فقط از همان مراحلی که نشان داده شده وجود دارند - در برابر قواعد گذار وضعیتِ WorkRequestService تاییدشده.",
+          "en": "Solid path = normal progress. \"Reject\"/\"Cancel\" branches only exist from the stages actually shown - verified against WorkRequestService's status-transition rules."
+        },
+        "accessibility": {
+          "fa": "نموداری که وضعیت‌های درخواست کار (Draft، Submitted، Under Review، Approved، Planned، Converted)، نقاطی که رد یا لغو مجاز است، و این‌که چگونه یک درخواست کارِ Converted به دستور کاری تبدیل می‌شود که سپس از Open، Assigned، In Progress، Completed و Closed عبور می‌کند را نشان می‌دهد.",
+          "en": "Diagram showing the Work Request statuses Draft, Submitted, Under Review, Approved, Planned and Converted, the points where Reject or Cancel are allowed, and how a Converted Work Request becomes a Work Order that then moves through Open, Assigned, In Progress, Completed and Closed."
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "kind": "help-article",
+  "key": "help-admin-users-overview",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "مدیریت کاربران",
+    "en": "User Administration"
+  },
+  "description": {
+    "fa": "مدیریت حساب‌های ورود، جدا از مدیریت رکوردهای کارمند.",
+    "en": "Managing login accounts, distinct from managing Employee records."
+  },
+  "payload": {
+    "code": "admin-users-overview",
+    "category": "administration",
+    "categoryTitle": {
+      "fa": "مدیریت سامانه",
+      "en": "Administration"
+    },
+    "categoryIcon": "bi-shield-lock",
+    "categoryOrder": 4,
+    "type": "Page",
+    "helpKey": "Admin.Users.Index",
+    "order": 17,
+    "title": {
+      "fa": "مدیریت کاربران",
+      "en": "User Administration"
+    },
+    "summary": {
+      "fa": "مدیریت حساب‌های ورود، جدا از مدیریت رکوردهای کارمند.",
+      "en": "Managing login accounts, distinct from managing Employee records."
+    },
+    "body": {
+      "fa": "<p>این صفحه حساب‌های ورود برنامه (نام کاربری، نقش‌ها، فعال/غیرفعال) را مدیریت می‌کند - جدا از صفحه‌ی کارمندان که رکوردهای پرسنلی را مدیریت می‌کند. یک حساب کاربری به‌صورت اختیاری به یک رکورد کارمند وصل می‌شود (یک کارمند می‌تواند بدون نیاز به ورود وجود داشته باشد، مثلاً یک تکنسین صرفاً میدانی که فقط برای هزینه‌ی نیروی کار ردیابی می‌شود).</p>",
+      "en": "<p>This page manages application login accounts (username, roles, active/inactive) - distinct from the Employees page, which manages personnel records. A user account is optionally linked to an Employee record (an Employee can exist without ever needing a login, e.g. a purely field-based technician tracked only for labor-cost purposes).</p>"
+    },
+    "keywords": {
+      "fa": "کاربران,مدیریت کاربران,حساب ورود",
+      "en": "users,user administration,login accounts"
+    },
+    "related": [
+      "users-roles-permissions-overview",
+      "employee-profile-overview"
+    ]
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "kind": "help-article",
+  "key": "help-vdr-overview",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "رجیستر مدارک فروشنده (VDR)",
+    "en": "Vendor Document Register (VDR)"
+  },
+  "description": {
+    "fa": "چگونه مدارک ارسالی فروشنده‌ها جدا از مدارک مهندسیِ داخلی ردیابی می‌شوند.",
+    "en": "How vendor-submitted documents are tracked separately from internally-authored engineering documents."
+  },
+  "payload": {
+    "code": "vdr-overview",
+    "category": "engineering",
+    "categoryTitle": {
+      "fa": "مهندسی",
+      "en": "Engineering"
+    },
+    "categoryIcon": "bi-file-earmark-text",
+    "categoryOrder": 1,
+    "type": "Page",
+    "helpKey": "VDR.Index",
+    "order": 11,
+    "title": {
+      "fa": "رجیستر مدارک فروشنده (VDR)",
+      "en": "Vendor Document Register (VDR)"
+    },
+    "summary": {
+      "fa": "چگونه مدارک ارسالی فروشنده‌ها جدا از مدارک مهندسیِ داخلی ردیابی می‌شوند.",
+      "en": "How vendor-submitted documents are tracked separately from internally-authored engineering documents."
+    },
+    "body": {
+      "fa": "<p>رجیستر مدارک فروشنده (VDR) مدارک ارسالی توسط فروشنده‌ها/پیمانکاران را (برخلاف مدارکی که داخلاً در ماژول مدارک مهندسی تهیه می‌شوند) ردیابی می‌کند. هر آیتم VDR وضعیت گردش‌کار خودش را دارد - Planned، Submitted، Under Review، Pending Resubmission، یا Closed - که چرخه‌ی ارسال و بازبینیِ فروشنده را نشان می‌دهد و با فیلد وضعیت مشترکِ استفاده‌شده در کل پلتفرم هماهنگ نگه داشته می‌شود.</p>",
+      "en": "<p>The Vendor Document Register (VDR) tracks documents submitted by vendors/contractors (as opposed to documents authored internally in the Engineering Documents module). Each VDR item has its own workflow status - Planned, Submitted, Under Review, Pending Resubmission, or Closed - reflecting the vendor submission and review cycle, kept in step with the shared document status field used across the platform.</p>"
+    },
+    "keywords": {
+      "fa": "vdr,رجیستر مدارک فروشنده,ارسال فروشنده",
+      "en": "vdr,vendor document register,vendor submission"
+    },
+    "related": [
+      "document-register-overview"
+    ],
+    "visuals": [
+      {
+        "type": "WorkflowDiagram",
+        "order": 0,
+        "sourceModule": "VendorDocument",
+        "sourceCategory": "Review",
+        "caption": {
+          "fa": "گردش‌کار بازبینی مدرک وندور (تولیدشده از پیکربندی زنده‌ی گردش‌کار)",
+          "en": "Vendor document review workflow (generated from the live workflow configuration)"
+        },
+        "legend": {
+          "fa": "کدهای اقدام پایانی (AP/NC/AC/CO/RE) دقیقاً همان‌گونه که در سیستم ثبت می‌شوند نمایش داده شده‌اند؛ بسط کامل آن‌ها در کد مستند نشده و عمداً این‌جا حدس زده نشده.",
+          "en": "Terminal action codes (AP/NC/AC/CO/RE) are shown exactly as recorded in the system; their full expansion is not documented in the codebase and is intentionally not guessed here."
+        },
+        "accessibility": {
+          "fa": "نموداری از مراحل و گذارهای گردش‌کار بازبینی مدرک وندور، تولیدشده به‌صورت زنده از پیکربندی موتور گردش‌کار.",
+          "en": "Diagram of the vendor document review workflow stages and transitions, generated live from the workflow engine configuration."
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "kind": "help-article",
+  "key": "help-help-center-usage",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "استفاده از مرکز راهنما",
+    "en": "Using the Help Center"
+  },
+  "description": {
+    "fa": "چگونه مقالات را مرور/جستجو کنید و هنگام کار راهنمای زمینه‌ای بگیرید.",
+    "en": "How to browse, search, and get contextual help while you work."
+  },
+  "payload": {
+    "code": "help-center-usage",
+    "category": "general",
+    "categoryTitle": {
+      "fa": "عمومی",
+      "en": "General"
+    },
+    "categoryIcon": "bi-info-circle",
+    "categoryOrder": 0,
+    "type": "Module",
+    "order": 2,
+    "title": {
+      "fa": "استفاده از مرکز راهنما",
+      "en": "Using the Help Center"
+    },
+    "summary": {
+      "fa": "چگونه مقالات را مرور/جستجو کنید و هنگام کار راهنمای زمینه‌ای بگیرید.",
+      "en": "How to browse, search, and get contextual help while you work."
+    },
+    "body": {
+      "fa": "<p>مرکز راهنمای کامل را از آیکون راهنما در نوار بالا باز کنید. می‌توانید مقالات را بر اساس ماژول/دسته مرور کنید، یا با کلیدواژه به انگلیسی یا فارسی جستجو کنید - جستجو به یک زبان همچنان می‌تواند مقاله‌ای را که عمدتاً به زبان دیگر نوشته شده نشان دهد، اگر اصطلاح جستجو با آن مطابقت داشته باشد.</p><p>در صفحات پشتیبانی‌شده، دکمه‌ی راهنمای زمینه‌ای یک پنل کوتاه مخصوص همان صفحه باز می‌کند - این صفحه برای چیست، فیلدهای مهم، اقدامات موجود و مقالات مرتبط - بدون این‌که کار جاری‌تان را ترک کنید. اگر دستیار هوش مصنوعی فعال باشد، می‌توانید درباره‌ی همان مقاله‌ی باز‌شده سوال بپرسید؛ پاسخ فقط از محتوای واقعی همان مقاله ساخته می‌شود و اگر چیزی هنوز مستند نشده، سیستم صریحاً همین را می‌گوید، نه این‌که حدس بزند.</p>",
+      "en": "<p>Open the full Help Center from the topbar Help icon. You can browse articles by module/category, or search by keyword in either English or Persian - searching in one language can still surface an article written primarily for the other language if the term matches.</p><p>On supported pages, a contextual Help button opens a short panel specific to that page - what it's for, key fields, available actions and related articles - without leaving your current task. Where the AI assistant is available, you can also ask a follow-up question about the open article; the answer is generated only from that article's actual content, and the system will say so explicitly if something isn't documented yet rather than guessing.</p>"
+    },
+    "keywords": {
+      "fa": "مرکز راهنما,جستجو,راهنمای زمینه‌ای,پرسش از هوش مصنوعی",
+      "en": "help center,search,contextual help,ask ai"
+    },
+    "related": [
+      "welcome-to-pems"
+    ]
+  }
+}

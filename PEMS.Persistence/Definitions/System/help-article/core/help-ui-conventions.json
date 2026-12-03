@@ -1,0 +1,45 @@
+{
+  "kind": "help-article",
+  "key": "help-ui-conventions",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "چیدمان صفحه‌ها و قراردادهای نمایش وضعیت",
+    "en": "Screen layout and status conventions"
+  },
+  "description": {
+    "fa": "چگونه صفحه‌ها، جستجو، فیلترها، وضعیت‌ها و دکمه‌های عملیات در همه‌ی PEMS یکسان چیده شده‌اند.",
+    "en": "How pages, search, filters, statuses and action buttons are laid out consistently across PEMS."
+  },
+  "payload": {
+    "code": "ui-conventions",
+    "category": "general",
+    "categoryTitle": {
+      "fa": "عمومی",
+      "en": "General"
+    },
+    "categoryIcon": "bi-info-circle",
+    "categoryOrder": 0,
+    "type": "Module",
+    "order": 3,
+    "title": {
+      "fa": "چیدمان صفحه‌ها و قراردادهای نمایش وضعیت",
+      "en": "Screen layout and status conventions"
+    },
+    "summary": {
+      "fa": "چگونه صفحه‌ها، جستجو، فیلترها، وضعیت‌ها و دکمه‌های عملیات در همه‌ی PEMS یکسان چیده شده‌اند.",
+      "en": "How pages, search, filters, statuses and action buttons are laid out consistently across PEMS."
+    },
+    "body": {
+      "fa": "<p>همه‌ی صفحه‌های PEMS چیدمان یکسانی دارند. عنوان صفحه در یک ردیف فشرده در بالا قرار دارد (نام ماژول کنارش) و بالای آن مسیر یا آدرس فنی نمایش داده نمی‌شود - برای جابه‌جایی بین ماژول‌ها از نوار کناری استفاده کنید. نوار کناری فقط آیکون نشان می‌دهد، با رفتن ماوس روی آن باز می‌شود و با دور شدن ماوس بسته می‌شود.</p><p>هر فهرست یک کادر جستجو دارد؛ معیارهای بیشتر پشت دکمه‌ی «فیلترها» هستند و پس از اعمال به‌شکل چیپ‌های قابل‌حذف دیده می‌شوند. هر صفحه یک عملیات اصلی (پُر) دارد؛ عملیات فرعی به‌صورت خط‌دار و عملیات مخرب مانند حذف جدا شده و تأیید می‌خواهند.</p><p>وضعیت همیشه با آیکون + متن + رنگ نشان داده می‌شود و هرگز فقط رنگ نیست: سبز با تیک یعنی تأییدشده/تکمیل‌شده/فعال، قرمز با ضربدر یعنی ردشده/بحرانی/عقب‌افتاده، کهربایی با مثلث یعنی نیازمند توجه/متوقف، آبی یعنی در جریان یا اطلاع‌رسانی، خاکستری یعنی پیش‌نویس/غیرفعال/لغوشده. یک وضعیت در همه‌ی ماژول‌ها یکسان دیده می‌شود. شناسه‌هایی مانند شماره‌ی تگ، شماره‌ی مدرک، ویرایش و تاریخ همیشه چپ‌به‌راست خوانده می‌شوند، حتی در صفحه‌های فارسی.</p>",
+      "en": "<p>Every PEMS page follows the same layout. The page title sits in one compact row at the top (with the module name beside it); there is no address bar-style path above it - use the sidebar to move between modules. The sidebar shows icons only and slides open when you move the mouse over it, and closes when you move away.</p><p>Lists have one search box; extra criteria live behind the Filters button and appear as removable chips once applied. Each page has one main (filled) action; secondary actions are outlined, and destructive actions such as Delete are separated and ask for confirmation.</p><p>A status is always shown as icon + text + colour - never colour alone: green with a check means approved/completed/active, red with a cross means rejected/critical/overdue, amber with a triangle means attention/on hold, blue means in progress or informational, grey means draft/inactive/cancelled. The same status looks the same in every module. Identifiers such as tag numbers, document numbers, revisions and dates always read left-to-right, even on Persian pages.</p>"
+    },
+    "keywords": {
+      "fa": "چیدمان,وضعیت,رنگ,جستجو,فیلتر,نوار کناری",
+      "en": "layout,status,colors,search,filters,sidebar,rtl"
+    },
+    "related": [
+      "help-center-usage"
+    ]
+  }
+}

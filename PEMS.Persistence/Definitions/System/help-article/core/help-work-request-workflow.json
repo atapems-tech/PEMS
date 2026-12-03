@@ -1,0 +1,46 @@
+{
+  "kind": "help-article",
+  "key": "help-work-request-workflow",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "مسیر گردش‌کار درخواست کار",
+    "en": "How a Work Request moves through the workflow"
+  },
+  "description": {
+    "fa": "مسیر تأیید درخواست کار در پلتفرم مرکزی گردش‌کار پیکربندی می‌شود؛ صفحه دقیقاً همان مراحل پیکربندی را نشان می‌دهد.",
+    "en": "The approval flow of a Work Request is configured in the central Workflow Platform; the page shows whatever stages that configuration defines."
+  },
+  "payload": {
+    "code": "work-request-workflow",
+    "category": "cmms",
+    "categoryTitle": {
+      "fa": "نگهداری و تعمیرات",
+      "en": "CMMS"
+    },
+    "categoryIcon": "bi-tools",
+    "categoryOrder": 2,
+    "type": "Workflow",
+    "helpKey": "WorkRequests.Details",
+    "order": 3,
+    "title": {
+      "fa": "مسیر گردش‌کار درخواست کار",
+      "en": "How a Work Request moves through the workflow"
+    },
+    "summary": {
+      "fa": "مسیر تأیید درخواست کار در پلتفرم مرکزی گردش‌کار پیکربندی می‌شود؛ صفحه دقیقاً همان مراحل پیکربندی را نشان می‌دهد.",
+      "en": "The approval flow of a Work Request is configured in the central Workflow Platform; the page shows whatever stages that configuration defines."
+    },
+    "body": {
+      "fa": "<p>درخواست کار ابتدا به‌صورت <strong>پیش‌نویس</strong> ساخته می‌شود. دکمه‌ی <em>ارسال به گردش‌کار</em> یک نمونه‌ی گردش‌کار را با گردش‌کاری که به‌صورت صریح برای درخواست‌های جدید متصل شده شروع می‌کند. نوار مراحل در صفحه‌ی درخواست کار، مراحل همان نسخه‌ی گردش‌کار را فهرست می‌کند، مرحله‌ی جاری را مشخص می‌کند و نشان می‌دهد چه کسانی می‌توانند اقدام کنند.</p><p>دکمه‌های بخش <em>عملیات</em> همان اقدام‌هایی هستند که گردش‌کار برای مرحله‌ی جاری ارائه می‌دهد. اقدامی که مجوزش را ندارید غیرفعال نمایش داده می‌شود و سرور هنگام زدن دکمه دوباره مجوز شما را بررسی می‌کند. <em>تبدیل به دستور کار</em> یک اقدام کسب‌وکاری درخواست کار است (نیازمند تجهیز مرتبط و مرحله‌ی برنامه‌ریزی‌شده).</p><p><strong>نسخه‌ها:</strong> وقتی مدیر نسخه‌ی جدیدی از گردش‌کار (مثلاً با یک مرحله‌ی بازبینی اضافه) منتشر و متصل می‌کند، فقط درخواست‌هایی که بعد از آن ارسال می‌شوند از آن استفاده می‌کنند. درخواست‌های در جریان، روی نسخه‌ای که با آن شروع شده‌اند می‌مانند و همان مراحل را نشان می‌دهند. درخواست‌هایی که پیش از معرفی پلتفرم گردش‌کار در جریان بوده‌اند نمونه‌ی گردش‌کار ندارند، به‌عنوان رکورد قدیمی علامت‌گذاری می‌شوند و با دکمه‌های وضعیت قبلی ادامه می‌دهند.</p><p><strong>تاریخچه:</strong> <em>تاریخچه گردش‌کار</em> اقدام‌های گردش‌کار را فهرست می‌کند و <em>ممیزی کسب‌وکاری</em> تغییر وضعیت خود درخواست کار را.</p>",
+      "en": "<p>A Work Request is created as a <strong>Draft</strong>. <em>Submit to Workflow</em> starts a workflow instance using the Work Request workflow that is explicitly bound for new requests. The timeline on the Work Request page lists the stages of that workflow version, highlights the current stage and shows who can act on it.</p><p>The buttons under <em>Actions</em> are the actions the workflow offers for the current stage. An action that you are not permitted to perform is shown disabled, and the server checks your permission again when you press it. <em>Convert to Work Order</em> is a Work Request business action (it needs a linked equipment and the Planned stage).</p><p><strong>Versions:</strong> when an administrator publishes a new workflow version (for example one that adds a review stage) and binds it, only Work Requests submitted afterwards use it. Requests already in progress stay on the version they started with and keep showing its stages. Requests that were in progress before the workflow platform was introduced have no workflow instance and are marked as legacy records; they continue with the previous status buttons.</p><p><strong>History:</strong> <em>Workflow History</em> lists workflow actions; <em>Business Audit</em> lists status changes of the Work Request itself.</p>"
+    },
+    "keywords": {
+      "fa": "درخواست کار,گردش‌کار,تأیید,نوار مراحل",
+      "en": "work request,workflow,approval,timeline"
+    },
+    "related": [
+      "work-request-vs-work-order"
+    ]
+  }
+}

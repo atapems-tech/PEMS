@@ -1,0 +1,46 @@
+{
+  "kind": "help-article",
+  "key": "help-job-plans-overview",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "برنامه‌های کار (Job Plan)",
+    "en": "Job Plans"
+  },
+  "description": {
+    "fa": "قالب‌های کار قابل‌استفاده‌ی مجدد، و این‌که چگونه به یک برنامه‌ی نگهداری وصل می‌شوند، نه مستقیم به دستور کار.",
+    "en": "Reusable work templates, and how they attach to a Maintenance Plan rather than directly to a Work Order."
+  },
+  "payload": {
+    "code": "job-plans-overview",
+    "category": "cmms",
+    "categoryTitle": {
+      "fa": "نگهداری و تعمیرات",
+      "en": "CMMS"
+    },
+    "categoryIcon": "bi-tools",
+    "categoryOrder": 2,
+    "type": "Page",
+    "helpKey": "JobPlan.Index",
+    "order": 24,
+    "title": {
+      "fa": "برنامه‌های کار (Job Plan)",
+      "en": "Job Plans"
+    },
+    "summary": {
+      "fa": "قالب‌های کار قابل‌استفاده‌ی مجدد، و این‌که چگونه به یک برنامه‌ی نگهداری وصل می‌شوند، نه مستقیم به دستور کار.",
+      "en": "Reusable work templates, and how they attach to a Maintenance Plan rather than directly to a Work Order."
+    },
+    "body": {
+      "fa": "<p>Job Plan یک قالب قابل‌استفاده‌ی مجدد است - محدوده، مدت‌زمان تخمینی، الزامات ایمنی، فهرست وظایف، و مهارت‌ها/مواد لازم - بدون هیچ وضعیت یا گردش‌کار تاییدی برای خودش؛ برای استانداردسازیِ این‌که یک کار تکرارشونده چگونه باید انجام شود وجود دارد.</p><p><strong>پیوند تاییدشده:</strong> یک Job Plan (به‌صورت اختیاری) به یک برنامه‌ی نگهداری وصل می‌شود، نه مستقیم به یک دستور کار. وقتی برنامه‌ی نگهداری‌ای که به یک Job Plan ارجاع می‌دهد یک دستور کار می‌سازد، این‌طوری محتوای قالب به اجرای واقعی می‌رسد.</p>",
+      "en": "<p>A Job Plan is a reusable template - scope, estimated duration, safety requirements, a list of tasks, and required skills/materials - with no status or approval workflow of its own; it exists to standardize how a recurring job should be carried out.</p><p><strong>Verified linkage:</strong> a Job Plan attaches to a Maintenance Plan (optionally), not directly to a Work Order. When a Maintenance Plan that references a Job Plan generates a Work Order, that is how the template's content reaches actual execution.</p>"
+    },
+    "keywords": {
+      "fa": "برنامه کار,قالب کار,برنامه نگهداری",
+      "en": "job plan,work template,maintenance plan"
+    },
+    "related": [
+      "maintenance-plans-overview"
+    ]
+  }
+}
