@@ -88,6 +88,101 @@
           "width": 130,
           "type": "bool"
         }
+      ],
+      "texts": {
+        "search": {
+          "en": "Search",
+          "fa": "جستجو"
+        },
+        "columns": {
+          "en": "Columns",
+          "fa": "ستون‌ها"
+        },
+        "density": {
+          "en": "Density",
+          "fa": "تراکم"
+        },
+        "compact": {
+          "en": "Compact",
+          "fa": "فشرده"
+        },
+        "comfortable": {
+          "en": "Comfortable",
+          "fa": "راحت"
+        },
+        "export": {
+          "en": "Export",
+          "fa": "خروجی"
+        },
+        "views": {
+          "en": "Views",
+          "fa": "نماها"
+        },
+        "saveView": {
+          "en": "Save view",
+          "fa": "ذخیره نما"
+        },
+        "viewName": {
+          "en": "View name",
+          "fa": "نام نما"
+        },
+        "loading": {
+          "en": "Loading",
+          "fa": "در حال بارگذاری"
+        },
+        "empty": {
+          "en": "No audit entries found. Try changing the filters.",
+          "fa": "رکورد ممیزی یافت نشد. فیلترها را تغییر دهید."
+        },
+        "error": {
+          "en": "Could not load",
+          "fa": "بارگذاری نشد"
+        },
+        "rows": {
+          "en": "{0} rows",
+          "fa": "{0} ردیف"
+        },
+        "selected": {
+          "en": "{0} selected",
+          "fa": "{0} انتخاب شد"
+        },
+        "selectAllMatching": {
+          "en": "Select all {0}",
+          "fa": "انتخاب همه {0}"
+        },
+        "clearSelection": {
+          "en": "Clear",
+          "fa": "پاک کردن"
+        },
+        "filter": {
+          "en": "Filter",
+          "fa": "فیلتر"
+        },
+        "delete": {
+          "en": "Delete",
+          "fa": "حذف"
+        }
+      }
+    },
+    "regions": {
+      "header": [
+        {
+          "id": "audit-log-intro",
+          "component": "content-blocks",
+          "options": {
+            "id": "audit-log-intro",
+            "blocks": [
+              {
+                "type": "text",
+                "css": "text-muted small",
+                "text": {
+                  "en": "Administrative changes with user, entity, action and time.",
+                  "fa": "تغییرات مدیریتی با کاربر، موجودیت، اقدام و زمان."
+                }
+              }
+            ]
+          }
+        }
       ]
     }
   }

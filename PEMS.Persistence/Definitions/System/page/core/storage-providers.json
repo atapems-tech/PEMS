@@ -184,7 +184,102 @@
       "newLabel": {
         "en": "New storage provider",
         "fa": "ارائه‌دهنده‌ی ذخیره‌سازی جدید"
+      },
+      "texts": {
+        "search": {
+          "en": "Search",
+          "fa": "جستجو"
+        },
+        "columns": {
+          "en": "Columns",
+          "fa": "ستون‌ها"
+        },
+        "density": {
+          "en": "Density",
+          "fa": "تراکم"
+        },
+        "compact": {
+          "en": "Compact",
+          "fa": "فشرده"
+        },
+        "comfortable": {
+          "en": "Comfortable",
+          "fa": "راحت"
+        },
+        "export": {
+          "en": "Export",
+          "fa": "خروجی"
+        },
+        "views": {
+          "en": "Views",
+          "fa": "نماها"
+        },
+        "saveView": {
+          "en": "Save view",
+          "fa": "ذخیره نما"
+        },
+        "viewName": {
+          "en": "View name",
+          "fa": "نام نما"
+        },
+        "loading": {
+          "en": "Loading",
+          "fa": "در حال بارگذاری"
+        },
+        "empty": {
+          "en": "No storage providers configured yet.",
+          "fa": "هنوز محل ذخیره‌سازی تعریف نشده است."
+        },
+        "error": {
+          "en": "Could not load",
+          "fa": "بارگذاری نشد"
+        },
+        "rows": {
+          "en": "{0} rows",
+          "fa": "{0} ردیف"
+        },
+        "selected": {
+          "en": "{0} selected",
+          "fa": "{0} انتخاب شد"
+        },
+        "selectAllMatching": {
+          "en": "Select all {0}",
+          "fa": "انتخاب همه {0}"
+        },
+        "clearSelection": {
+          "en": "Clear",
+          "fa": "پاک کردن"
+        },
+        "filter": {
+          "en": "Filter",
+          "fa": "فیلتر"
+        },
+        "delete": {
+          "en": "Delete",
+          "fa": "حذف"
+        }
       }
+    },
+    "regions": {
+      "header": [
+        {
+          "id": "storage-providers-intro",
+          "component": "content-blocks",
+          "options": {
+            "id": "storage-providers-intro",
+            "blocks": [
+              {
+                "type": "text",
+                "css": "text-muted small",
+                "text": {
+                  "en": "Local, network share, FTP and SFTP storage destinations that the administrator configures.",
+                  "fa": "محل‌های ذخیره‌سازی محلی، اشتراک شبکه، FTP و SFTP که مدیر سیستم تعریف می‌کند."
+                }
+              }
+            ]
+          }
+        }
+      ]
     }
   }
 }
