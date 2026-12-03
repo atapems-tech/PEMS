@@ -230,6 +230,36 @@ public sealed class RecordViewTests : IDisposable
     }
 
     [Fact]
+    public async Task Each_with_a_col_puts_every_row_in_its_own_column_and_card()
+    {
+        // R6 (D-944-09): the executive KPI tiles were a grid, one column per tile
+        var page = Page("{\"layout\":\"list-page\",\"regions\":{\"content\":[{\"id\":\"tiles\",\"component\":\"kpi-tile\",\"options\":{\"label\":\"-\"},\"col\":{\"md\":3},\"card\":{\"title\":\"Tile\"}," +
+                        "\"bindings\":{\"each\":{\"source\":\"/d/things-grid\",\"map\":{\"label\":\"code\",\"value\":\"thingId\"}}}}]}}");
+        Assert.Empty(_pageKind.Validate(page.Payload.ToJsonString(), new DefinitionLimits()));
+        var result = await _renderer.RenderAsync(page, Request(null), En);
+        Assert.Empty(result.Problems);
+        var col = result.Html.IndexOf("class=\"col-md-3\"", StringComparison.Ordinal);
+        var card = result.Html.IndexOf("content-card", StringComparison.Ordinal);
+        var tile = result.Html.IndexOf(">T-7<", StringComparison.Ordinal);
+        Assert.True(col >= 0 && col < card && card < tile, "the row is a column holding a card holding the tile");
+        Assert.Contains("class=\"row g-3 mb-3\"", result.Html);
+    }
+
+    [Fact]
+    public async Task ShowWhen_without_a_map_shows_a_part_that_takes_no_values_and_gives_it_no_row()
+    {
+        // R6: the My Work "no SLA" notice is a content block shown by its record, not fed by it
+        string Part(string when) => "{\"layout\":\"list-page\",\"regions\":{\"content\":[{\"id\":\"n\",\"component\":\"content-blocks\",\"options\":{\"blocks\":[{\"type\":\"alert\",\"text\":\"No SLA\"}]}," +
+            "\"bindings\":{\"record\":{\"source\":\"/d/things-grid\",\"first\":true,\"showWhen\":" + System.Text.Json.JsonSerializer.Serialize(when) + "}}}]}}";
+        var shown = await _renderer.RenderAsync(Page(Part("record.isActive")), Request(null), En);
+        Assert.Empty(shown.Problems);
+        Assert.Contains("No SLA", shown.Html);
+        var hidden = await _renderer.RenderAsync(Page(Part("record.thingId > 9")), Request(null), En);
+        Assert.Empty(hidden.Problems);
+        Assert.DoesNotContain("No SLA", hidden.Html);
+    }
+
+    [Fact]
     public async Task ShowWhen_hides_a_record_part_by_its_record_and_templates_in_map_build_links_from_it()
     {
         // SCRUM-944 (R6 D-944-06, D-945-01; R3): the baseline hid a card when its record said so, and linked a button to the record

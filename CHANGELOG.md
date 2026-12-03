@@ -3,6 +3,17 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-03 - SCRUM-944: tile grids by row, notices by record, entity fields for reports
+
+### Changed
+
+- A page part with both `each` and `col` puts every row in its own column (and its own card), so repeated tiles form a grid as at the baseline.
+- A record binding without `map` gives the row to the part only when the component takes `values` (the record view); a content block shown by `showWhen` no longer fails.
+
+### Added
+
+- Definitions may read the Forwarded time of a security event, whether a storage route is active, and the project of an engineering document (for the Documents count of a project), with the permissions of their lists.
+
 ## 2026-12-03 - SCRUM-889: card tab links, link buttons, record notices and empty fields
 
 ### Added
