@@ -1,0 +1,33 @@
+{
+  "kind": "data-source",
+  "key": "supply-stats-expediting",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "پیشرفت پیگیری",
+    "en": "Expediting progress"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record-aggregate",
+    "parameters": {
+      "recordType": "supply-expediting-report",
+      "measures": [
+        {
+          "name": "count",
+          "fn": "count"
+        },
+        {
+          "name": "progress",
+          "fn": "avg",
+          "field": "weightedProgress"
+        },
+        {
+          "name": "delay",
+          "fn": "avg",
+          "field": "delayDays"
+        }
+      ]
+    }
+  }
+}

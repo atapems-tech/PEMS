@@ -1,0 +1,50 @@
+{
+  "kind": "help-article",
+  "key": "supply-ref-04",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "مناقصه و معاملات عمده",
+    "en": "Tenders and major deals"
+  },
+  "payload": {
+    "code": "SUP-REF-04",
+    "category": "process-references",
+    "categoryTitle": {
+      "fa": "مراجع فرآیندها",
+      "en": "Process references"
+    },
+    "categoryIcon": "bi-journal-text",
+    "type": "Workflow",
+    "order": 5,
+    "roles": [
+      "Supply.ProcessOwner",
+      "Supply.Manager",
+      "Supply.Buyer",
+      "Supply.Expeditor",
+      "Supply.Planner",
+      "Supply.Committee",
+      "Supply.Evaluator",
+      "Supply.FinanceGuarantee"
+    ],
+    "title": {
+      "fa": "مناقصه و معاملات عمده",
+      "en": "Tenders and major deals"
+    },
+    "summary": {
+      "fa": "هدف. انجام معاملات عمده با مناقصه‌ی کنترل‌شده، یا با استثنای مستند و مصوب.",
+      "en": "Purpose. Run major deals through a controlled tender, or through a documented and approved exemption."
+    },
+    "body": {
+      "fa": "<p><strong>هدف.</strong> انجام معاملات عمده با مناقصه‌ی کنترل‌شده، یا با استثنای مستند و مصوب.</p><p><strong>تعاریف.</strong></p><ul><li><em>مناقصه‌ی عمومی / محدود</em>: یا فراخوان عمومی، یا دعوت فقط از تأمین‌کنندگان مجاز.</li><li><em>یک یا دو مرحله‌ای</em>:</li><li>یک مرحله: پیشنهادها در کمیسیون گشوده می‌شود؛</li><li>دو مرحله: پیشنهاد فنی نخست بدون قیمت ارزیابی می‌شود.</li><li><em>استثنا</em>: معامله بدون مناقصه، فقط در مواردی که مقررات سازمان می‌شمارد و با تصویب.</li><li><em>پاکت‌ها</em>: الف ضمانت‌نامه‌ی شرکت در مناقصه، ب پیشنهاد فنی، ج پیشنهاد مالی.</li></ul><table><thead><tr><th>#</th><th>فعالیت</th><th>نقش</th><th>ورودی</th><th>خروجی</th><th>در PEMS</th></tr></thead><tbody><tr><td>1</td><td>تأمین اعتبار و تأیید برآورد</td><td>مدیر واحد متقاضی، امور مالی</td><td>درخواست، برآورد</td><td>اعتبار تأییدشده</td><td>SCRUM-986 (بررسی)</td></tr><tr><td>2</td><td>پیشنهاد روش (نوع مناقصه یا استثنا) به مرجع تصویب</td><td>مدیر تدارکات</td><td>فرم پیشنهاد روش</td><td>روش مصوب</td><td>SCRUM-986</td></tr><tr><td>3</td><td>تهیه‌ی اسناد و دعوت‌نامه یا فراخوان</td><td>واحد متقاضی، کارشناس خرید</td><td>اسناد</td><td>دعوت‌نامه‌ها</td><td><code>Tender</code>، <code>TenderInvitedVendor</code>، <code>TenderInvitationDispatch</code> (پوشش دارد)</td></tr><tr><td>4</td><td>دو مرحله‌ای: ارزیابی فنی - بازرگانی بدون قیمت</td><td>کمیته‌ی فنی - بازرگانی</td><td>پیشنهادهای فنی</td><td>نتیجه‌ی فنی، صورتجلسه</td><td><code>BidEvaluation</code> (پوشش دارد)؛ صورتجلسه در SCRUM-988</td></tr><tr><td>5</td><td>گشایش در کمیسیون، ارزیابی شکلی و کامل بودن، ارزیابی مالی</td><td>کمیسیون معاملات، ناظر</td><td>پاکت‌های مهروموم</td><td>صورتجلسه‌ی گشایش</td><td>SCRUM-988</td></tr><tr><td>6</td><td>تعیین و تصویب برنده</td><td>کمیسیون، مدیریت ارشد</td><td>ارزیابی</td><td>برنده‌ی مصوب</td><td><code>tender-select-winner</code> (پوشش دارد)؛ سابقه‌ی تعیین برنده و تصویب در SCRUM-988</td></tr></tbody></table><p><strong>قواعد.</strong></p><ul><li>ضمانت‌نامه‌ی شرکت در مناقصه پیش از گشایش پاکت‌های دیگر بررسی می‌شود (تضامین: SCRUM-989).</li><li>مناقصه با پیشنهاد معتبر کمتر از حد لازم تجدید می‌شود، یا تصمیم مستند گرفته می‌شود.</li><li>استثنا توجیه کتبی، تأیید کمیسیون و تصویب مدیریت ارشد لازم دارد.</li></ul><p><strong>سوابق.</strong> پیشنهاد روش، اسناد مناقصه، دعوت‌نامه‌ها، صورتجلسه‌ی کمیته، صورتجلسه‌ی گشایش، صورتجلسه‌ی تعیین برنده.</p>",
+      "en": "<p><strong>Purpose.</strong> Run major deals through a controlled tender, or through a documented and approved exemption.</p><p><strong>Definitions.</strong></p><ul><li><em>Public / limited tender</em>: either a public call, or an invitation to approved suppliers only.</li><li><em>One-stage / two-stage tender</em>:</li><li>one stage: the offers are opened at the committee;</li><li>two stages: the technical offers are evaluated first, without prices.</li><li><em>Exemption</em>: a deal without a tender, allowed only in the cases the organisation's regulation lists, with approval.</li><li><em>Envelopes</em>: A holds the bid guarantee, B the technical offer, C the financial offer.</li></ul><table><thead><tr><th>#</th><th>Activity</th><th>Role</th><th>Input</th><th>Output</th><th>PEMS</th></tr></thead><tbody><tr><td>1</td><td>Approve the budget and the estimate</td><td>Requesting unit manager, finance</td><td>request, estimate</td><td>approved budget</td><td>SCRUM-986 (review)</td></tr><tr><td>2</td><td>Propose the method (tender type or exemption) to the approving authority</td><td>Procurement manager</td><td>method proposal</td><td>approved method</td><td>SCRUM-986</td></tr><tr><td>3</td><td>Prepare tender documents and the invitation or public call</td><td>Requesting unit, buyer</td><td>documents</td><td>invitations</td><td><code>Tender</code>, <code>TenderInvitedVendor</code>, <code>TenderInvitationDispatch</code> (covered)</td></tr><tr><td>4</td><td>Two-stage: technical-commercial evaluation without prices</td><td>Technical-commercial committee</td><td>technical offers</td><td>technical result, committee minutes</td><td><code>BidEvaluation</code> (covered); minutes in SCRUM-988</td></tr><tr><td>5</td><td>Open the offers at the committee, check form and completeness, evaluate the financial offers</td><td>Tender committee, witness</td><td>sealed offers</td><td>opening minutes</td><td>SCRUM-988</td></tr><tr><td>6</td><td>Decide and approve the winner</td><td>Tender committee, top management</td><td>evaluation</td><td>approved winner</td><td><code>tender-select-winner</code> (covered); award record and approval in SCRUM-988</td></tr></tbody></table><p><strong>Rules.</strong></p><ul><li>The bid guarantee is checked before the other envelopes are opened (guarantees: SCRUM-989).</li><li>A tender with too few valid offers is repeated, or a documented decision is taken.</li><li>An exemption needs a written justification, the committee's approval and approval by top management.</li></ul><p><strong>Records.</strong> Method proposal, tender documents, invitations, committee minutes, opening minutes, winner minutes.</p>"
+    },
+    "keywords": {
+      "fa": "تأمین، تدارکات، خرید، تأمین‌کننده، مناقصه، پیگیری",
+      "en": "procurement, supply, purchase, supplier, tender, expediting"
+    },
+    "related": [
+      "SUP-REF-00"
+    ]
+  }
+}

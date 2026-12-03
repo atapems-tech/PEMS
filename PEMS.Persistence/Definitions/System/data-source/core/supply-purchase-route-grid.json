@@ -1,0 +1,45 @@
+{
+  "kind": "data-source",
+  "key": "supply-purchase-route-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "فهرست مسیر خرید",
+    "en": "Purchase route list"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "supply-purchase-route",
+      "fields": [
+        "code",
+        "requestReference",
+        "subject",
+        "purchaseModelId",
+        "estimatedValue",
+        "dealLevel",
+        "sealedOpening",
+        "splitSuspected",
+        "buyer",
+        "status",
+        "isActive"
+      ],
+      "search": [
+        "code",
+        "requestReference",
+        "subject"
+      ],
+      "sort": [
+        "-code"
+      ],
+      "lookups": [
+        {
+          "name": "purchaseModelIdName",
+          "field": "purchaseModelId",
+          "label": "title"
+        }
+      ]
+    }
+  }
+}

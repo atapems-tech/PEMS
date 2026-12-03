@@ -1,0 +1,73 @@
+{
+  "kind": "form",
+  "key": "supply-code-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "کد تأمین جدید",
+    "en": "New procurement code"
+  },
+  "payload": {
+    "id": "supply-code-create",
+    "openIn": "dialog",
+    "title": {
+      "fa": "کد تأمین جدید",
+      "en": "New procurement code"
+    },
+    "submitLabel": {
+      "fa": "ثبت",
+      "en": "Save"
+    },
+    "actionKey": "supply-code-create",
+    "columns": 2,
+    "fields": [
+      {
+        "name": "listKey",
+        "label": {
+          "fa": "فهرست",
+          "en": "List"
+        },
+        "kind": "text",
+        "maxLength": 40,
+        "required": true
+      },
+      {
+        "name": "code",
+        "label": {
+          "fa": "کد",
+          "en": "Code"
+        },
+        "kind": "text",
+        "maxLength": 30,
+        "required": true
+      },
+      {
+        "name": "title",
+        "label": {
+          "fa": "عنوان",
+          "en": "Title"
+        },
+        "kind": "text",
+        "maxLength": 150,
+        "required": true
+      },
+      {
+        "name": "titleFa",
+        "label": {
+          "fa": "عنوان فارسی",
+          "en": "Persian title"
+        },
+        "kind": "text",
+        "maxLength": 150
+      },
+      {
+        "name": "sortOrder",
+        "label": {
+          "fa": "ترتیب",
+          "en": "Order"
+        },
+        "kind": "number"
+      }
+    ]
+  }
+}

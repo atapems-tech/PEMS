@@ -1,0 +1,50 @@
+{
+  "kind": "help-article",
+  "key": "supply-ref-03",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "خریدهای جزئی و متوسط",
+    "en": "Minor and medium purchases"
+  },
+  "payload": {
+    "code": "SUP-REF-03",
+    "category": "process-references",
+    "categoryTitle": {
+      "fa": "مراجع فرآیندها",
+      "en": "Process references"
+    },
+    "categoryIcon": "bi-journal-text",
+    "type": "Workflow",
+    "order": 4,
+    "roles": [
+      "Supply.ProcessOwner",
+      "Supply.Manager",
+      "Supply.Buyer",
+      "Supply.Expeditor",
+      "Supply.Planner",
+      "Supply.Committee",
+      "Supply.Evaluator",
+      "Supply.FinanceGuarantee"
+    ],
+    "title": {
+      "fa": "خریدهای جزئی و متوسط",
+      "en": "Minor and medium purchases"
+    },
+    "summary": {
+      "fa": "هدف. خرید شفاف معاملات جزئی و متوسط: پیشنهاد از دست‌کم حداقل تأمین‌کننده‌ی مجاز، مقایسه‌ی ثبت‌شده و انتخاب تأییدشده.",
+      "en": "Purpose. Buy minor and medium deals transparently: quotations from at least the minimum number of approved suppliers, a recorded comparison, and an approved selection."
+    },
+    "body": {
+      "fa": "<p><strong>هدف.</strong> خرید شفاف معاملات جزئی و متوسط: پیشنهاد از دست‌کم حداقل تأمین‌کننده‌ی مجاز، مقایسه‌ی ثبت‌شده و انتخاب تأییدشده.</p><table><thead><tr><th>#</th><th>فعالیت</th><th>نقش</th><th>ورودی</th><th>خروجی</th><th>در PEMS</th></tr></thead><tbody><tr><td>1</td><td>استعلام از دست‌کم حداقل تأمین‌کننده‌ی مجاز (استعلام کالا یا خدمت)</td><td>کارشناس خرید، مامور خرید</td><td>فرم استعلام</td><td>پیشنهادها</td><td><code>MaterialRequisitionQuotation</code>، RFQ با <code>Tender</code> (پوشش دارد)</td></tr><tr><td>2</td><td>بررسی فنی پیشنهادها</td><td>واحد متقاضی</td><td>پیشنهادها</td><td>تأیید فنی</td><td><code>BidEvaluation</code> (پوشش دارد)</td></tr><tr><td>3</td><td>معامله‌ی متوسط: گشایش پاکت‌های مالی با حضور ناظر و ثبت صورتجلسه</td><td>سرپرست تدارکات، ناظر مستقل</td><td>پاکت‌های مهروموم</td><td>صورتجلسه‌ی گشایش</td><td>SCRUM-988</td></tr><tr><td>4</td><td>مقایسه‌ی قیمت و انتخاب تأمین‌کننده</td><td>مدیر تدارکات، مدیر واحد متقاضی</td><td>جدول مقایسه</td><td>تأمین‌کننده‌ی منتخب</td><td>پوشش دارد (مقایسه‌ی پیشنهاد)؛ قاعده‌ی حداقل پیشنهاد در SCRUM-986</td></tr><tr><td>5</td><td>ثبت انتخاب؛ معامله‌ی متوسط با تصویب مدیریت ارشد</td><td>سرپرست تدارکات</td><td>صورتجلسه‌ی انتخاب</td><td>انتخاب مصوب</td><td>SCRUM-988</td></tr><tr><td>6</td><td>خرید تنخواهی (مبلغ کم)</td><td>مامور خرید</td><td>فرم تنخواه، رسید</td><td>سابقه‌ی خرید تنخواهی</td><td>SCRUM-986 (مسیر)، SCRUM-914 (پرداخت)</td></tr></tbody></table><p><strong>قواعد.</strong></p><ul><li>تأمین‌کننده‌ی خارج از فهرست مجاز نخست ارزیابی می‌شود (دستورالعمل ۰۱).</li><li>اگر کمتر از حداقل پیشنهاد برسد، دلیل آن ثبت و تأیید می‌شود.</li><li>مامور خرید سند هزینه را امضا می‌کند و قید می‌کند که خرید با کمترین بهای ممکن انجام شده است.</li><li>معاملات متوسط هر ماه به کمیسیون معاملات گزارش می‌شود.</li></ul><p><strong>سوابق.</strong> استعلام‌ها و پیشنهادها، جدول مقایسه، صورتجلسه‌ی گشایش، صورتجلسه‌ی انتخاب، سابقه‌ی تنخواه، فاکتور.</p>",
+      "en": "<p><strong>Purpose.</strong> Buy minor and medium deals transparently: quotations from at least the minimum number of approved suppliers, a recorded comparison, and an approved selection.</p><table><thead><tr><th>#</th><th>Activity</th><th>Role</th><th>Input</th><th>Output</th><th>PEMS</th></tr></thead><tbody><tr><td>1</td><td>Request quotations from at least the minimum number of approved suppliers (goods or service inquiry)</td><td>Buyer, purchasing agent</td><td>inquiry forms</td><td>quotations</td><td><code>MaterialRequisitionQuotation</code>, RFQ through <code>Tender</code> (covered)</td></tr><tr><td>2</td><td>Technical review of the offers</td><td>Requesting unit</td><td>offers</td><td>technical approval</td><td><code>BidEvaluation</code> (covered)</td></tr><tr><td>3</td><td>Medium deals: open the sealed financial offers before a witness and record the minutes</td><td>Procurement lead, independent witness</td><td>sealed offers</td><td>opening minutes</td><td>SCRUM-988</td></tr><tr><td>4</td><td>Compare prices and select the supplier</td><td>Procurement manager, requesting unit manager</td><td>comparison sheet</td><td>selected supplier</td><td>covered (bid comparison); minimum-quotation rule in SCRUM-986</td></tr><tr><td>5</td><td>Record the selection; medium deals need approval by top management</td><td>Procurement lead</td><td>selection minutes</td><td>approved selection</td><td>SCRUM-988</td></tr><tr><td>6</td><td>Petty-cash purchase (low value)</td><td>Purchasing agent</td><td>petty-cash form, receipt</td><td>petty-cash record</td><td>SCRUM-986 (route), SCRUM-914 (payment)</td></tr></tbody></table><p><strong>Rules.</strong></p><ul><li>A supplier that is not on the approved list is first evaluated (WI 01).</li><li>When fewer quotations than the minimum are received, the reason is recorded and approved.</li><li>The purchasing agent signs the expense document, stating that the purchase was made at the lowest available price.</li><li>Medium deals are reported monthly to the tender committee.</li></ul><p><strong>Records.</strong> Inquiries and quotations, comparison sheet, opening minutes, selection minutes, petty-cash record, invoice.</p>"
+    },
+    "keywords": {
+      "fa": "تأمین، تدارکات، خرید، تأمین‌کننده، مناقصه، پیگیری",
+      "en": "procurement, supply, purchase, supplier, tender, expediting"
+    },
+    "related": [
+      "SUP-REF-00"
+    ]
+  }
+}

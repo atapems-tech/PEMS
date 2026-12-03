@@ -1,0 +1,44 @@
+{
+  "kind": "action",
+  "key": "supply-guarantee-edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ویرایش ضمانت‌نامه",
+    "en": "Edit guarantee"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.update",
+    "parameters": {
+      "recordType": "supply-guarantee",
+      "map": {
+        "typeId": "typeId",
+        "vendorId": "vendorId",
+        "purchaseOrderId": "purchaseOrderId",
+        "routeId": "routeId",
+        "issuer": "issuer",
+        "guaranteeNumber": "guaranteeNumber",
+        "amount": "amount",
+        "issueDate": "issueDate",
+        "expiryDate": "expiryDate",
+        "stateId": "stateId",
+        "note": "note"
+      },
+      "required": [
+        "typeId",
+        "vendorId",
+        "issuer",
+        "guaranteeNumber",
+        "amount",
+        "expiryDate",
+        "stateId"
+      ]
+    },
+    "success": {
+      "fa": "ضمانت‌نامه ذخیره شد.",
+      "en": "Guarantee saved."
+    },
+    "redirect": "/p/supply-guarantees"
+  }
+}

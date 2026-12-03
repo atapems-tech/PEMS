@@ -1,0 +1,36 @@
+{
+  "kind": "action",
+  "key": "supply-audit-finding-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "یافته‌ی ممیزی تأمین‌کننده جدید",
+    "en": "New supplier audit finding"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.create",
+    "parameters": {
+      "recordType": "supply-audit-finding",
+      "map": {
+        "auditId": "auditId",
+        "finding": "finding",
+        "severityId": "severityId",
+        "action": "action",
+        "actionOwner": "actionOwner",
+        "dueDate": "dueDate",
+        "closed": "closed"
+      },
+      "required": [
+        "auditId",
+        "finding",
+        "severityId"
+      ]
+    },
+    "success": {
+      "fa": "یافته‌ی ممیزی تأمین‌کننده ثبت شد.",
+      "en": "Supplier audit finding saved."
+    },
+    "redirect": "/p/supply-audit-findings"
+  }
+}

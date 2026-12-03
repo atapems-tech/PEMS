@@ -1,0 +1,128 @@
+{
+  "kind": "record-type",
+  "key": "supply-purchase-route",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "مسیر خرید",
+    "en": "Purchase route"
+  },
+  "payload": {
+    "titleField": "code",
+    "fields": [
+      {
+        "name": "code",
+        "type": "text",
+        "title": {
+          "fa": "شماره",
+          "en": "Number"
+        },
+        "maxLength": 30,
+        "unique": true,
+        "numbering": "RT-{jyyyy}-{seq:4}"
+      },
+      {
+        "name": "requestReference",
+        "type": "text",
+        "title": {
+          "fa": "شماره‌ی درخواست",
+          "en": "Request number"
+        },
+        "maxLength": 60,
+        "required": true
+      },
+      {
+        "name": "subject",
+        "type": "text",
+        "title": {
+          "fa": "موضوع",
+          "en": "Subject"
+        },
+        "maxLength": 200,
+        "required": true
+      },
+      {
+        "name": "purchaseModelId",
+        "type": "lookup",
+        "title": {
+          "fa": "مدل خرید",
+          "en": "Purchase model"
+        },
+        "target": "supply-purchase-model",
+        "required": true
+      },
+      {
+        "name": "estimatedValue",
+        "type": "decimal",
+        "title": {
+          "fa": "مبلغ برآوردی",
+          "en": "Estimated value"
+        },
+        "precision": 18,
+        "scale": 2,
+        "required": true,
+        "min": 0
+      },
+      {
+        "name": "dealLevel",
+        "type": "text",
+        "title": {
+          "fa": "سطح معامله",
+          "en": "Deal level"
+        },
+        "maxLength": 20,
+        "compute": "values.estimatedValue <= 50000 ? 'MINOR' : values.estimatedValue <= 500000 ? 'MEDIUM' : 'MAJOR'"
+      },
+      {
+        "name": "sealedOpening",
+        "type": "bool",
+        "title": {
+          "fa": "نیاز به بازگشایی پاکات",
+          "en": "Sealed opening needed"
+        },
+        "compute": "values.estimatedValue > 50000"
+      },
+      {
+        "name": "splitSuspected",
+        "type": "bool",
+        "title": {
+          "fa": "احتمال خرد کردن معامله",
+          "en": "Possible split purchase"
+        },
+        "default": false
+      },
+      {
+        "name": "splitNote",
+        "type": "text",
+        "title": {
+          "fa": "توضیح بررسی خرد کردن",
+          "en": "Split check note"
+        },
+        "multiline": true
+      },
+      {
+        "name": "buyer",
+        "type": "user",
+        "title": {
+          "fa": "کارشناس خرید",
+          "en": "Buyer"
+        }
+      },
+      {
+        "name": "status",
+        "type": "status",
+        "title": {
+          "fa": "وضعیت",
+          "en": "Status"
+        },
+        "workflow": "supply-route-approval"
+      }
+    ],
+    "permissions": {
+      "read": "Supply.View",
+      "create": "Supply.Route",
+      "edit": "Supply.Route",
+      "delete": "Supply.Approve"
+    }
+  }
+}

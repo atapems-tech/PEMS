@@ -1,0 +1,36 @@
+{
+  "kind": "action",
+  "key": "supply-audit-finding-edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ویرایش یافته‌ی ممیزی تأمین‌کننده",
+    "en": "Edit supplier audit finding"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.update",
+    "parameters": {
+      "recordType": "supply-audit-finding",
+      "map": {
+        "auditId": "auditId",
+        "finding": "finding",
+        "severityId": "severityId",
+        "action": "action",
+        "actionOwner": "actionOwner",
+        "dueDate": "dueDate",
+        "closed": "closed"
+      },
+      "required": [
+        "auditId",
+        "finding",
+        "severityId"
+      ]
+    },
+    "success": {
+      "fa": "یافته‌ی ممیزی تأمین‌کننده ذخیره شد.",
+      "en": "Supplier audit finding saved."
+    },
+    "redirect": "/p/supply-audit-findings"
+  }
+}

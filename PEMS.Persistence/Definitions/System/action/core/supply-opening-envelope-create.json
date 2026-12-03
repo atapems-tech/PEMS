@@ -1,0 +1,35 @@
+{
+  "kind": "action",
+  "key": "supply-opening-envelope-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "پیشنهاد بازگشایی‌شده جدید",
+    "en": "New opened offer"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.create",
+    "parameters": {
+      "recordType": "supply-opening-envelope",
+      "map": {
+        "minutesId": "minutesId",
+        "vendorId": "vendorId",
+        "receivedDate": "receivedDate",
+        "sealIntact": "sealIntact",
+        "offerAmount": "offerAmount",
+        "guaranteeId": "guaranteeId",
+        "note": "note"
+      },
+      "required": [
+        "minutesId",
+        "vendorId"
+      ]
+    },
+    "success": {
+      "fa": "پیشنهاد بازگشایی‌شده ثبت شد.",
+      "en": "Opened offer saved."
+    },
+    "redirect": "/p/supply-opened-offers"
+  }
+}

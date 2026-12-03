@@ -1,0 +1,66 @@
+{
+  "kind": "form",
+  "key": "supply-annual-plan-edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ویرایش برنامه‌ی سالانه‌ی تأمین",
+    "en": "Edit annual procurement plan"
+  },
+  "payload": {
+    "id": "supply-annual-plan-edit",
+    "openIn": "dialog",
+    "title": {
+      "fa": "ویرایش برنامه‌ی سالانه‌ی تأمین",
+      "en": "Edit annual procurement plan"
+    },
+    "submitLabel": {
+      "fa": "ذخیره",
+      "en": "Save"
+    },
+    "actionKey": "supply-annual-plan-edit",
+    "columns": 2,
+    "warnOnLeave": true,
+    "fields": [
+      {
+        "name": "planYear",
+        "label": {
+          "fa": "سال",
+          "en": "Year"
+        },
+        "kind": "number",
+        "min": 1300,
+        "max": 2100,
+        "required": true
+      },
+      {
+        "name": "title",
+        "label": {
+          "fa": "عنوان",
+          "en": "Title"
+        },
+        "kind": "text",
+        "maxLength": 200,
+        "required": true
+      },
+      {
+        "name": "titleFa",
+        "label": {
+          "fa": "عنوان فارسی",
+          "en": "Persian title"
+        },
+        "kind": "text",
+        "maxLength": 200
+      },
+      {
+        "name": "basis",
+        "label": {
+          "fa": "مبنای برنامه‌ریزی",
+          "en": "Planning basis"
+        },
+        "kind": "textArea",
+        "span": 2
+      }
+    ]
+  }
+}

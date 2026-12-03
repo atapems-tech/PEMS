@@ -1,0 +1,45 @@
+{
+  "kind": "action",
+  "key": "supply-plan-package-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "بسته‌ی برنامه‌ی تأمین جدید",
+    "en": "New plan package"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.create",
+    "parameters": {
+      "recordType": "supply-plan-package",
+      "map": {
+        "planId": "planId",
+        "title": "title",
+        "titleFa": "titleFa",
+        "purchaseModelId": "purchaseModelId",
+        "dealLevelId": "dealLevelId",
+        "estimatedValue": "estimatedValue",
+        "needDate": "needDate",
+        "leadTimeDays": "leadTimeDays",
+        "safetyMarginDays": "safetyMarginDays",
+        "owner": "owner",
+        "unitName": "unitName",
+        "stateId": "stateId"
+      },
+      "required": [
+        "planId",
+        "title",
+        "needDate",
+        "leadTimeDays"
+      ],
+      "defaults": {
+        "owner": "$user"
+      }
+    },
+    "success": {
+      "fa": "بسته‌ی برنامه‌ی تأمین ثبت شد.",
+      "en": "Plan package saved."
+    },
+    "redirect": "/p/supply-plan-packages"
+  }
+}

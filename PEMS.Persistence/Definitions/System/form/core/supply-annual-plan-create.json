@@ -1,0 +1,65 @@
+{
+  "kind": "form",
+  "key": "supply-annual-plan-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "برنامه‌ی سالانه‌ی تأمین جدید",
+    "en": "New annual procurement plan"
+  },
+  "payload": {
+    "id": "supply-annual-plan-create",
+    "openIn": "dialog",
+    "title": {
+      "fa": "برنامه‌ی سالانه‌ی تأمین جدید",
+      "en": "New annual procurement plan"
+    },
+    "submitLabel": {
+      "fa": "ثبت",
+      "en": "Save"
+    },
+    "actionKey": "supply-annual-plan-create",
+    "columns": 2,
+    "fields": [
+      {
+        "name": "planYear",
+        "label": {
+          "fa": "سال",
+          "en": "Year"
+        },
+        "kind": "number",
+        "min": 1300,
+        "max": 2100,
+        "required": true
+      },
+      {
+        "name": "title",
+        "label": {
+          "fa": "عنوان",
+          "en": "Title"
+        },
+        "kind": "text",
+        "maxLength": 200,
+        "required": true
+      },
+      {
+        "name": "titleFa",
+        "label": {
+          "fa": "عنوان فارسی",
+          "en": "Persian title"
+        },
+        "kind": "text",
+        "maxLength": 200
+      },
+      {
+        "name": "basis",
+        "label": {
+          "fa": "مبنای برنامه‌ریزی",
+          "en": "Planning basis"
+        },
+        "kind": "textArea",
+        "span": 2
+      }
+    ]
+  }
+}

@@ -1,0 +1,101 @@
+{
+  "kind": "form",
+  "key": "supply-progress-step-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "گام پیشرفت جدید",
+    "en": "New progress step"
+  },
+  "payload": {
+    "id": "supply-progress-step-create",
+    "openIn": "dialog",
+    "title": {
+      "fa": "گام پیشرفت جدید",
+      "en": "New progress step"
+    },
+    "submitLabel": {
+      "fa": "ثبت",
+      "en": "Save"
+    },
+    "actionKey": "supply-progress-step-create",
+    "columns": 2,
+    "fields": [
+      {
+        "name": "code",
+        "label": {
+          "fa": "کد",
+          "en": "Code"
+        },
+        "kind": "text",
+        "maxLength": 30,
+        "required": true
+      },
+      {
+        "name": "title",
+        "label": {
+          "fa": "عنوان",
+          "en": "Title"
+        },
+        "kind": "text",
+        "maxLength": 100,
+        "required": true
+      },
+      {
+        "name": "titleFa",
+        "label": {
+          "fa": "عنوان فارسی",
+          "en": "Persian title"
+        },
+        "kind": "text",
+        "maxLength": 100
+      },
+      {
+        "name": "phase",
+        "label": {
+          "fa": "بسته‌ی کاری",
+          "en": "Work package"
+        },
+        "kind": "text",
+        "maxLength": 100
+      },
+      {
+        "name": "phaseFa",
+        "label": {
+          "fa": "بسته‌ی کاری (فارسی)",
+          "en": "Work package (fa)"
+        },
+        "kind": "text",
+        "maxLength": 100
+      },
+      {
+        "name": "phaseWeight",
+        "label": {
+          "fa": "وزن بسته",
+          "en": "Work package weight"
+        },
+        "kind": "number",
+        "min": 0,
+        "max": 1
+      },
+      {
+        "name": "stepWeight",
+        "label": {
+          "fa": "وزن گام در بسته",
+          "en": "Step weight in its package"
+        },
+        "kind": "number",
+        "min": 0,
+        "max": 1
+      },
+      {
+        "name": "sortOrder",
+        "label": {
+          "fa": "ترتیب",
+          "en": "Order"
+        },
+        "kind": "number"
+      }
+    ]
+  }
+}

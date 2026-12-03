@@ -1,0 +1,69 @@
+{
+  "kind": "workflow",
+  "key": "supply-blocking",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "مسدودسازی تأمین‌کننده",
+    "en": "Supplier blocking"
+  },
+  "payload": {
+    "module": "Supply",
+    "context": "SupplierBlocking",
+    "name": "Supplier blocking",
+    "stages": [
+      {
+        "key": "proposed",
+        "name": "Blocking proposed",
+        "nameFa": "مسدودسازی پیشنهادشده",
+        "order": 1,
+        "stageType": "Sequential",
+        "responsibleRole": "Supply.ProcessOwner",
+        "approvalStrategy": "AnyApproval",
+        "isMandatory": true
+      },
+      {
+        "key": "active",
+        "name": "Blocked (approve = lift)",
+        "nameFa": "مسدود (تأیید = رفع)",
+        "order": 2,
+        "stageType": "Sequential",
+        "responsibleRole": "Supply.ProcessOwner",
+        "approvalStrategy": "AnyApproval",
+        "isMandatory": true
+      }
+    ],
+    "transitions": [
+      {
+        "from": null,
+        "to": "proposed",
+        "action": "Start",
+        "priority": 0
+      },
+      {
+        "from": "proposed",
+        "to": "active",
+        "action": "Approve",
+        "priority": 0
+      },
+      {
+        "from": "proposed",
+        "to": null,
+        "action": "Reject",
+        "priority": 0
+      },
+      {
+        "from": "active",
+        "to": null,
+        "action": "Approve",
+        "priority": 0
+      },
+      {
+        "from": "active",
+        "to": null,
+        "action": "Reject",
+        "priority": 0
+      }
+    ]
+  }
+}

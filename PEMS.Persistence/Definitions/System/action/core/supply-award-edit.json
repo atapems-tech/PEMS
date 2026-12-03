@@ -1,0 +1,37 @@
+{
+  "kind": "action",
+  "key": "supply-award-edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ویرایش تصمیم انتخاب برنده",
+    "en": "Edit award decision"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.update",
+    "parameters": {
+      "recordType": "supply-award",
+      "map": {
+        "routeId": "routeId",
+        "minutesId": "minutesId",
+        "committeeDate": "committeeDate",
+        "decisionId": "decisionId",
+        "winnerVendorId": "winnerVendorId",
+        "awardAmount": "awardAmount",
+        "reasons": "reasons",
+        "letterDate": "letterDate"
+      },
+      "required": [
+        "committeeDate",
+        "decisionId",
+        "reasons"
+      ]
+    },
+    "success": {
+      "fa": "تصمیم انتخاب برنده ذخیره شد.",
+      "en": "Award decision saved."
+    },
+    "redirect": "/p/supply-awards"
+  }
+}

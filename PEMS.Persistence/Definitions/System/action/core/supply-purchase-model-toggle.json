@@ -1,0 +1,22 @@
+{
+  "kind": "action",
+  "key": "supply-purchase-model-toggle",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "فعال یا غیرفعال کردن مدل خرید",
+    "en": "Activate or deactivate purchase model"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.toggle",
+    "parameters": {
+      "recordType": "supply-purchase-model"
+    },
+    "success": {
+      "fa": "وضعیت تغییر کرد.",
+      "en": "Status changed."
+    },
+    "redirect": "/p/supply-purchase-models"
+  }
+}

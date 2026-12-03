@@ -1,0 +1,282 @@
+{
+  "kind": "page",
+  "key": "supply-dashboard",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "داشبورد تأمین",
+    "en": "Procurement dashboard"
+  },
+  "payload": {
+    "layout": "dashboard-page",
+    "route": "supply-dashboard",
+    "permission": "Supply.View",
+    "regions": {
+      "content": [
+        {
+          "id": "routes",
+          "component": "kpi-tile",
+          "options": {
+            "label": {
+              "fa": "درخواست‌های مسیردهی‌شده",
+              "en": "Routed requests"
+            },
+            "icon": "bi-signpost-split"
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/supply-stats-routes",
+              "first": true,
+              "map": {
+                "value": "count"
+              }
+            }
+          }
+        },
+        {
+          "id": "routes-value",
+          "component": "kpi-tile",
+          "options": {
+            "label": {
+              "fa": "مبلغ برآوردی",
+              "en": "Estimated value"
+            },
+            "icon": "bi-cash-stack"
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/supply-stats-routes",
+              "first": true,
+              "map": {
+                "value": "value"
+              }
+            }
+          }
+        },
+        {
+          "id": "evaluations",
+          "component": "kpi-tile",
+          "options": {
+            "label": {
+              "fa": "ارزیابی تأمین‌کنندگان",
+              "en": "Supplier evaluations"
+            },
+            "icon": "bi-clipboard-check"
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/supply-stats-evaluations",
+              "first": true,
+              "map": {
+                "value": "count"
+              }
+            }
+          }
+        },
+        {
+          "id": "evaluation-average",
+          "component": "kpi-tile",
+          "options": {
+            "label": {
+              "fa": "میانگین امتیاز ارزیابی",
+              "en": "Average evaluation score"
+            },
+            "icon": "bi-star-half"
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/supply-stats-evaluations",
+              "first": true,
+              "map": {
+                "value": "average"
+              }
+            }
+          }
+        },
+        {
+          "id": "progress",
+          "component": "kpi-tile",
+          "options": {
+            "label": {
+              "fa": "میانگین پیشرفت وزنی ٪",
+              "en": "Average weighted progress %"
+            },
+            "icon": "bi-graph-up"
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/supply-stats-expediting",
+              "first": true,
+              "map": {
+                "value": "progress"
+              }
+            }
+          }
+        },
+        {
+          "id": "delay",
+          "component": "kpi-tile",
+          "options": {
+            "label": {
+              "fa": "میانگین تأخیر پیش‌بینی (روز)",
+              "en": "Average forecast delay (days)"
+            },
+            "icon": "bi-hourglass-split"
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/supply-stats-expediting",
+              "first": true,
+              "map": {
+                "value": "delay"
+              }
+            }
+          }
+        },
+        {
+          "id": "guarantees",
+          "component": "kpi-tile",
+          "options": {
+            "label": {
+              "fa": "ضمانت‌نامه‌ها",
+              "en": "Guarantees"
+            },
+            "icon": "bi-shield-check"
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/supply-stats-guarantees",
+              "first": true,
+              "map": {
+                "value": "count"
+              }
+            }
+          }
+        },
+        {
+          "id": "guarantee-amount",
+          "component": "kpi-tile",
+          "options": {
+            "label": {
+              "fa": "مبلغ ضمانت‌نامه‌ها",
+              "en": "Guarantee amount"
+            },
+            "icon": "bi-safe"
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/supply-stats-guarantees",
+              "first": true,
+              "map": {
+                "value": "amount"
+              }
+            }
+          }
+        },
+        {
+          "id": "h-levels",
+          "component": "content-blocks",
+          "options": {
+            "id": "h-levels",
+            "blocks": [
+              {
+                "type": "heading",
+                "level": 6,
+                "text": {
+                  "fa": "درخواست‌ها به تفکیک سطح معامله",
+                  "en": "Requests by deal level"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "by-level",
+          "component": "data-grid",
+          "options": {
+            "id": "supply-by-level",
+            "url": "/d/supply-stats-routes-by-level",
+            "idField": "dealLevel",
+            "pageSize": 10,
+            "height": 260,
+            "columns": [
+              {
+                "key": "dealLevel",
+                "header": {
+                  "fa": "سطح معامله",
+                  "en": "Deal level"
+                },
+                "width": 160
+              },
+              {
+                "key": "count",
+                "header": {
+                  "fa": "تعداد",
+                  "en": "Requests"
+                },
+                "width": 160,
+                "type": "number"
+              },
+              {
+                "key": "value",
+                "header": {
+                  "fa": "مبلغ برآوردی",
+                  "en": "Estimated value"
+                },
+                "width": 160,
+                "type": "number"
+              }
+            ]
+          }
+        },
+        {
+          "id": "h-bands",
+          "component": "content-blocks",
+          "options": {
+            "id": "h-bands",
+            "blocks": [
+              {
+                "type": "heading",
+                "level": 6,
+                "text": {
+                  "fa": "ارزیابی‌ها به تفکیک سطح تأمین‌کننده",
+                  "en": "Evaluations by supplier level"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "by-band",
+          "component": "data-grid",
+          "options": {
+            "id": "supply-by-band",
+            "url": "/d/supply-stats-evaluations-by-level",
+            "idField": "band",
+            "pageSize": 10,
+            "height": 260,
+            "columns": [
+              {
+                "key": "band",
+                "header": {
+                  "fa": "سطح",
+                  "en": "Level"
+                },
+                "width": 160
+              },
+              {
+                "key": "count",
+                "header": {
+                  "fa": "تعداد",
+                  "en": "Evaluations"
+                },
+                "width": 160,
+                "type": "number"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

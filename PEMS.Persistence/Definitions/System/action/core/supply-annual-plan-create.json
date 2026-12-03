@@ -1,0 +1,50 @@
+{
+  "kind": "action",
+  "key": "supply-annual-plan-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "برنامه‌ی سالانه‌ی تأمین جدید",
+    "en": "New annual procurement plan"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "action.steps",
+    "parameters": {
+      "steps": [
+        {
+          "handler": "record.create",
+          "as": "rec",
+          "parameters": {
+            "recordType": "supply-annual-plan",
+            "map": {
+              "planYear": "planYear",
+              "title": "title",
+              "titleFa": "titleFa",
+              "basis": "basis"
+            },
+            "required": [
+              "planYear",
+              "title"
+            ]
+          }
+        },
+        {
+          "handler": "workflow.start",
+          "values": {
+            "recordId": "step:rec.id"
+          },
+          "parameters": {
+            "workflow": "supply-plan-approval",
+            "recordType": "supply-annual-plan"
+          }
+        }
+      ]
+    },
+    "success": {
+      "fa": "برنامه‌ی سالانه‌ی تأمین ثبت شد.",
+      "en": "Annual procurement plan saved."
+    },
+    "redirect": "/p/supply-annual-plans"
+  }
+}

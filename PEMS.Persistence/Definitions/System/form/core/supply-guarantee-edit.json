@@ -1,0 +1,131 @@
+{
+  "kind": "form",
+  "key": "supply-guarantee-edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ویرایش ضمانت‌نامه",
+    "en": "Edit guarantee"
+  },
+  "payload": {
+    "id": "supply-guarantee-edit",
+    "openIn": "dialog",
+    "title": {
+      "fa": "ویرایش ضمانت‌نامه",
+      "en": "Edit guarantee"
+    },
+    "submitLabel": {
+      "fa": "ذخیره",
+      "en": "Save"
+    },
+    "actionKey": "supply-guarantee-edit",
+    "columns": 2,
+    "warnOnLeave": true,
+    "fields": [
+      {
+        "name": "typeId",
+        "label": {
+          "fa": "نوع ضمانت‌نامه",
+          "en": "Guarantee type"
+        },
+        "kind": "select",
+        "optionsFrom": "supply-code-guarantee-type-options",
+        "required": true
+      },
+      {
+        "name": "vendorId",
+        "label": {
+          "fa": "تأمین‌کننده",
+          "en": "Supplier"
+        },
+        "kind": "select",
+        "optionsFrom": "po-vendors",
+        "required": true
+      },
+      {
+        "name": "purchaseOrderId",
+        "label": {
+          "fa": "سفارش خرید",
+          "en": "Purchase order"
+        },
+        "kind": "select",
+        "optionsFrom": "irn-purchase-orders"
+      },
+      {
+        "name": "routeId",
+        "label": {
+          "fa": "مسیر خرید",
+          "en": "Purchase route"
+        },
+        "kind": "select",
+        "optionsFrom": "supply-purchase-route-options"
+      },
+      {
+        "name": "issuer",
+        "label": {
+          "fa": "صادرکننده",
+          "en": "Issuer"
+        },
+        "kind": "text",
+        "maxLength": 150,
+        "required": true
+      },
+      {
+        "name": "guaranteeNumber",
+        "label": {
+          "fa": "شماره‌ی ضمانت‌نامه",
+          "en": "Guarantee number"
+        },
+        "kind": "text",
+        "maxLength": 60,
+        "required": true
+      },
+      {
+        "name": "amount",
+        "label": {
+          "fa": "مبلغ",
+          "en": "Amount"
+        },
+        "kind": "number",
+        "min": 0,
+        "required": true
+      },
+      {
+        "name": "issueDate",
+        "label": {
+          "fa": "تاریخ صدور",
+          "en": "Issue date"
+        },
+        "kind": "date"
+      },
+      {
+        "name": "expiryDate",
+        "label": {
+          "fa": "تاریخ سررسید",
+          "en": "Expiry date"
+        },
+        "kind": "date",
+        "required": true
+      },
+      {
+        "name": "stateId",
+        "label": {
+          "fa": "وضعیت ضمانت‌نامه",
+          "en": "State"
+        },
+        "kind": "select",
+        "optionsFrom": "supply-code-guarantee-state-options",
+        "required": true
+      },
+      {
+        "name": "note",
+        "label": {
+          "fa": "یادداشت",
+          "en": "Note"
+        },
+        "kind": "textArea",
+        "span": 2
+      }
+    ]
+  }
+}

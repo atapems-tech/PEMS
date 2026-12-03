@@ -1,0 +1,125 @@
+{
+  "kind": "page",
+  "key": "supply-audits",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ممیزی تأمین‌کنندگان",
+    "en": "Supplier audits"
+  },
+  "payload": {
+    "layout": "list-page",
+    "route": "supply-audits",
+    "permission": "Supply.View",
+    "template": "entity-list",
+    "args": {
+      "id": "supply-audits",
+      "url": "/d/supply-supplier-audit-grid",
+      "idField": "id",
+      "viewsKey": "supply-audits",
+      "columns": [
+        {
+          "key": "code",
+          "header": {
+            "fa": "شماره",
+            "en": "Number"
+          },
+          "width": 200
+        },
+        {
+          "key": "vendorId",
+          "header": {
+            "fa": "تأمین‌کننده",
+            "en": "Supplier"
+          },
+          "width": 160,
+          "type": "number"
+        },
+        {
+          "key": "auditDate",
+          "header": {
+            "fa": "تاریخ ممیزی",
+            "en": "Audit date"
+          },
+          "width": 160,
+          "type": "date"
+        },
+        {
+          "key": "leadAuditor",
+          "header": {
+            "fa": "سرممیز",
+            "en": "Lead auditor"
+          },
+          "width": 200
+        },
+        {
+          "key": "resultScore",
+          "header": {
+            "fa": "امتیاز نتیجه",
+            "en": "Result score"
+          },
+          "width": 160,
+          "type": "number"
+        },
+        {
+          "key": "isActive",
+          "header": {
+            "fa": "فعال",
+            "en": "Active"
+          },
+          "width": 90,
+          "type": "bool"
+        },
+        {
+          "key": "_actions",
+          "header": {
+            "fa": "عملیات",
+            "en": "Actions"
+          },
+          "type": "actions",
+          "width": 240,
+          "sortable": false,
+          "filterable": false,
+          "actions": [
+            {
+              "key": "open",
+              "label": {
+                "fa": "باز کردن",
+                "en": "Open"
+              },
+              "url": "/p/supply-audit?id={id}",
+              "method": "get"
+            },
+            {
+              "key": "edit",
+              "label": {
+                "fa": "ویرایش",
+                "en": "Edit"
+              },
+              "url": "/f/supply-supplier-audit-edit/{id}",
+              "method": "get"
+            },
+            {
+              "key": "toggle",
+              "label": {
+                "fa": "فعال / غیرفعال",
+                "en": "Activate / deactivate"
+              },
+              "url": "/a/supply-supplier-audit-toggle",
+              "method": "post",
+              "confirm": {
+                "fa": "وضعیت تغییر کند؟",
+                "en": "Change the status?"
+              }
+            }
+          ]
+        }
+      ],
+      "newUrl": "/f/supply-supplier-audit-create",
+      "newLabel": {
+        "fa": "جدید",
+        "en": "New"
+      }
+    }
+  }
+}

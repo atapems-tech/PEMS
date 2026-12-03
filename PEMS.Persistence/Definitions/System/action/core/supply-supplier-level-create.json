@@ -1,0 +1,40 @@
+{
+  "kind": "action",
+  "key": "supply-supplier-level-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "تغییر سطح تأمین‌کننده جدید",
+    "en": "New supplier level change"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.create",
+    "parameters": {
+      "recordType": "supply-supplier-level",
+      "map": {
+        "vendorId": "vendorId",
+        "levelId": "levelId",
+        "effectiveFrom": "effectiveFrom",
+        "reasonId": "reasonId",
+        "evaluationId": "evaluationId",
+        "decidedBy": "decidedBy",
+        "note": "note"
+      },
+      "required": [
+        "vendorId",
+        "levelId",
+        "effectiveFrom",
+        "reasonId"
+      ],
+      "defaults": {
+        "decidedBy": "$user"
+      }
+    },
+    "success": {
+      "fa": "تغییر سطح تأمین‌کننده ثبت شد.",
+      "en": "Supplier level change saved."
+    },
+    "redirect": "/p/supply-supplier-levels"
+  }
+}

@@ -1,0 +1,110 @@
+{
+  "kind": "record-type",
+  "key": "supply-demand-line",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "نیاز سالانه‌ی واحد",
+    "en": "Unit annual demand"
+  },
+  "payload": {
+    "titleField": "item",
+    "fields": [
+      {
+        "name": "planId",
+        "type": "lookup",
+        "title": {
+          "fa": "برنامه",
+          "en": "Plan"
+        },
+        "target": "supply-annual-plan",
+        "required": true
+      },
+      {
+        "name": "unitName",
+        "type": "text",
+        "title": {
+          "fa": "واحد",
+          "en": "Unit"
+        },
+        "maxLength": 150,
+        "required": true
+      },
+      {
+        "name": "item",
+        "type": "text",
+        "title": {
+          "fa": "کالا یا خدمت",
+          "en": "Item or service"
+        },
+        "maxLength": 200,
+        "required": true
+      },
+      {
+        "name": "quantity",
+        "type": "decimal",
+        "title": {
+          "fa": "مقدار",
+          "en": "Quantity"
+        },
+        "precision": 18,
+        "scale": 3,
+        "min": 0
+      },
+      {
+        "name": "unitOfMeasure",
+        "type": "text",
+        "title": {
+          "fa": "واحد سنجش",
+          "en": "Unit of measure"
+        },
+        "maxLength": 30
+      },
+      {
+        "name": "needDate",
+        "type": "date",
+        "title": {
+          "fa": "تاریخ نیاز",
+          "en": "Need date"
+        }
+      },
+      {
+        "name": "estimatedValue",
+        "type": "decimal",
+        "title": {
+          "fa": "مبلغ برآوردی",
+          "en": "Estimated value"
+        },
+        "precision": 18,
+        "scale": 2,
+        "min": 0
+      },
+      {
+        "name": "priority",
+        "type": "number",
+        "title": {
+          "fa": "اولویت (۱ بالا - ۳ پایین)",
+          "en": "Priority (1 high - 3 low)"
+        },
+        "min": 1,
+        "max": 3,
+        "default": 2
+      },
+      {
+        "name": "packageId",
+        "type": "lookup",
+        "title": {
+          "fa": "بسته‌ی برنامه",
+          "en": "Plan package"
+        },
+        "target": "supply-plan-package"
+      }
+    ],
+    "permissions": {
+      "read": "Supply.View",
+      "create": "Supply.Plan",
+      "edit": "Supply.Plan",
+      "delete": "Supply.Plan"
+    }
+  }
+}

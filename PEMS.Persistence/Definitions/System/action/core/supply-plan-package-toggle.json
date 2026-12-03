@@ -1,0 +1,22 @@
+{
+  "kind": "action",
+  "key": "supply-plan-package-toggle",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "فعال یا غیرفعال کردن بسته‌ی برنامه‌ی تأمین",
+    "en": "Activate or deactivate plan package"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.toggle",
+    "parameters": {
+      "recordType": "supply-plan-package"
+    },
+    "success": {
+      "fa": "وضعیت تغییر کرد.",
+      "en": "Status changed."
+    },
+    "redirect": "/p/supply-plan-packages"
+  }
+}

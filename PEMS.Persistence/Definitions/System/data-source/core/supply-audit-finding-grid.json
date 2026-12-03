@@ -1,0 +1,37 @@
+{
+  "kind": "data-source",
+  "key": "supply-audit-finding-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "فهرست یافته‌ی ممیزی تأمین‌کننده",
+    "en": "Supplier audit finding list"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "supply-audit-finding",
+      "fields": [
+        "auditId",
+        "severityId",
+        "actionOwner",
+        "dueDate",
+        "closed",
+        "isActive"
+      ],
+      "lookups": [
+        {
+          "name": "auditIdName",
+          "field": "auditId",
+          "label": "code"
+        },
+        {
+          "name": "severityIdName",
+          "field": "severityId",
+          "label": "title"
+        }
+      ]
+    }
+  }
+}

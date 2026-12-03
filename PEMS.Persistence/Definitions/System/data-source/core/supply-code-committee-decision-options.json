@@ -1,0 +1,21 @@
+{
+  "kind": "data-source",
+  "key": "supply-code-committee-decision-options",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "گزینه‌های تصمیم کمیسیون",
+    "en": "Committee decision options"
+  },
+  "payload": {
+    "kind": "provider",
+    "provider": "record-options",
+    "parameters": {
+      "recordType": "supply-code",
+      "value": "id",
+      "where": {
+        "listKey": "committee-decision"
+      }
+    }
+  }
+}

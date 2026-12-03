@@ -1,0 +1,28 @@
+{
+  "kind": "data-source",
+  "key": "supply-stats-guarantees",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ضمانت‌نامه‌های موجود",
+    "en": "Guarantees held"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record-aggregate",
+    "parameters": {
+      "recordType": "supply-guarantee",
+      "measures": [
+        {
+          "name": "count",
+          "fn": "count"
+        },
+        {
+          "name": "amount",
+          "fn": "sum",
+          "field": "amount"
+        }
+      ]
+    }
+  }
+}

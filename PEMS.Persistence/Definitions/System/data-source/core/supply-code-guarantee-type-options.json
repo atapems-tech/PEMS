@@ -1,0 +1,21 @@
+{
+  "kind": "data-source",
+  "key": "supply-code-guarantee-type-options",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "گزینه‌های نوع ضمانت‌نامه",
+    "en": "Guarantee type options"
+  },
+  "payload": {
+    "kind": "provider",
+    "provider": "record-options",
+    "parameters": {
+      "recordType": "supply-code",
+      "value": "id",
+      "where": {
+        "listKey": "guarantee-type"
+      }
+    }
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "kind": "data-source",
+  "key": "supply-code-overall-status-options",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "گزینه‌های وضعیت کلی",
+    "en": "Overall status options"
+  },
+  "payload": {
+    "kind": "provider",
+    "provider": "record-options",
+    "parameters": {
+      "recordType": "supply-code",
+      "value": "id",
+      "where": {
+        "listKey": "overall-status"
+      }
+    }
+  }
+}

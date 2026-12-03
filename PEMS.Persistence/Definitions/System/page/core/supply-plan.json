@@ -1,0 +1,316 @@
+{
+  "kind": "page",
+  "key": "supply-plan",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "برنامه‌ی سالانه‌ی تأمین",
+    "en": "Annual procurement plan"
+  },
+  "payload": {
+    "layout": "detail-page",
+    "route": "supply-plan",
+    "permission": "Supply.View",
+    "regions": {
+      "content": [
+        {
+          "id": "code",
+          "component": "kpi-tile",
+          "options": {
+            "label": {
+              "fa": "شماره",
+              "en": "Number"
+            },
+            "icon": "bi-hash"
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/supply-annual-plan-grid?f.id={{params.id|url}}",
+              "first": true,
+              "map": {
+                "value": "code"
+              }
+            }
+          }
+        },
+        {
+          "id": "year",
+          "component": "kpi-tile",
+          "options": {
+            "label": {
+              "fa": "سال",
+              "en": "Year"
+            },
+            "icon": "bi-calendar3"
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/supply-annual-plan-grid?f.id={{params.id|url}}",
+              "first": true,
+              "map": {
+                "value": "planYear"
+              }
+            }
+          }
+        },
+        {
+          "id": "status",
+          "component": "kpi-tile",
+          "options": {
+            "label": {
+              "fa": "وضعیت",
+              "en": "Status"
+            },
+            "icon": "bi-flag"
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/supply-annual-plan-grid?f.id={{params.id|url}}",
+              "first": true,
+              "map": {
+                "value": "status"
+              }
+            }
+          }
+        },
+        {
+          "id": "h-packages",
+          "component": "content-blocks",
+          "options": {
+            "id": "h-packages",
+            "blocks": [
+              {
+                "type": "heading",
+                "level": 6,
+                "text": {
+                  "fa": "بسته‌های برنامه",
+                  "en": "Plan packages"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "new-package",
+          "component": "button",
+          "options": {
+            "label": {
+              "fa": "بسته‌ی جدید",
+              "en": "New package"
+            },
+            "tone": "primary",
+            "href": "/f/supply-plan-package-create"
+          }
+        },
+        {
+          "id": "packages",
+          "component": "data-grid",
+          "options": {
+            "id": "supply-packages",
+            "url": "/d/supply-plan-package-grid?f.planId={{params.id|url}}",
+            "idField": "id",
+            "pageSize": 25,
+            "height": 360,
+            "columns": [
+              {
+                "key": "title",
+                "header": {
+                  "fa": "بسته",
+                  "en": "Package"
+                },
+                "width": 160
+              },
+              {
+                "key": "titleFa",
+                "header": {
+                  "fa": "بسته (فارسی)",
+                  "en": "Package (fa)"
+                },
+                "width": 160
+              },
+              {
+                "key": "purchaseModelIdName",
+                "header": {
+                  "fa": "مدل خرید",
+                  "en": "Purchase model"
+                },
+                "width": 160
+              },
+              {
+                "key": "dealLevelIdName",
+                "header": {
+                  "fa": "سطح معامله",
+                  "en": "Deal level"
+                },
+                "width": 160
+              },
+              {
+                "key": "estimatedValue",
+                "header": {
+                  "fa": "مبلغ برآوردی",
+                  "en": "Estimated value"
+                },
+                "width": 160,
+                "type": "number"
+              },
+              {
+                "key": "needDate",
+                "header": {
+                  "fa": "تاریخ نیاز",
+                  "en": "Need date"
+                },
+                "width": 160,
+                "type": "date"
+              },
+              {
+                "key": "leadTimeDays",
+                "header": {
+                  "fa": "زمان تدارک (روز)",
+                  "en": "Lead time (days)"
+                },
+                "width": 160,
+                "type": "number"
+              },
+              {
+                "key": "safetyMarginDays",
+                "header": {
+                  "fa": "حاشیه‌ی اطمینان (روز)",
+                  "en": "Safety margin (days)"
+                },
+                "width": 160,
+                "type": "number"
+              }
+            ]
+          }
+        },
+        {
+          "id": "h-demand",
+          "component": "content-blocks",
+          "options": {
+            "id": "h-demand",
+            "blocks": [
+              {
+                "type": "heading",
+                "level": 6,
+                "text": {
+                  "fa": "نیاز سالانه‌ی واحدها",
+                  "en": "Unit annual demand"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "new-demand",
+          "component": "button",
+          "options": {
+            "label": {
+              "fa": "ردیف نیاز جدید",
+              "en": "New demand line"
+            },
+            "tone": "primary",
+            "href": "/f/supply-demand-line-create"
+          }
+        },
+        {
+          "id": "demand",
+          "component": "data-grid",
+          "options": {
+            "id": "supply-demand",
+            "url": "/d/supply-demand-line-grid?f.planId={{params.id|url}}",
+            "idField": "id",
+            "pageSize": 25,
+            "height": 360,
+            "columns": [
+              {
+                "key": "unitName",
+                "header": {
+                  "fa": "واحد",
+                  "en": "Unit"
+                },
+                "width": 160
+              },
+              {
+                "key": "item",
+                "header": {
+                  "fa": "کالا یا خدمت",
+                  "en": "Item or service"
+                },
+                "width": 160
+              },
+              {
+                "key": "quantity",
+                "header": {
+                  "fa": "مقدار",
+                  "en": "Quantity"
+                },
+                "width": 160,
+                "type": "number"
+              },
+              {
+                "key": "unitOfMeasure",
+                "header": {
+                  "fa": "واحد سنجش",
+                  "en": "Unit of measure"
+                },
+                "width": 160
+              },
+              {
+                "key": "needDate",
+                "header": {
+                  "fa": "تاریخ نیاز",
+                  "en": "Need date"
+                },
+                "width": 160,
+                "type": "date"
+              },
+              {
+                "key": "estimatedValue",
+                "header": {
+                  "fa": "مبلغ برآوردی",
+                  "en": "Estimated value"
+                },
+                "width": 160,
+                "type": "number"
+              },
+              {
+                "key": "priority",
+                "header": {
+                  "fa": "اولویت (۱ بالا - ۳ پایین)",
+                  "en": "Priority (1 high - 3 low)"
+                },
+                "width": 160,
+                "type": "number"
+              },
+              {
+                "key": "packageIdName",
+                "header": {
+                  "fa": "بسته‌ی برنامه",
+                  "en": "Plan package"
+                },
+                "width": 160
+              }
+            ]
+          }
+        },
+        {
+          "id": "back",
+          "component": "content-blocks",
+          "options": {
+            "id": "back",
+            "blocks": [
+              {
+                "type": "link",
+                "href": "/p/supply-annual-plans",
+                "text": {
+                  "fa": "بازگشت به فهرست",
+                  "en": "Back to the list"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "kind": "action",
+  "key": "supply-supplier-evaluation-edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ویرایش ارزیابی عملکرد تأمین‌کننده",
+    "en": "Edit supplier performance evaluation"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.update",
+    "parameters": {
+      "recordType": "supply-supplier-evaluation",
+      "map": {
+        "vendorId": "vendorId",
+        "purchaseOrderId": "purchaseOrderId",
+        "kindId": "kindId",
+        "evaluationDate": "evaluationDate",
+        "evaluator": "evaluator",
+        "qualityScore": "qualityScore",
+        "deliveryScore": "deliveryScore",
+        "commercialScore": "commercialScore",
+        "serviceScore": "serviceScore",
+        "documentationScore": "documentationScore",
+        "hseScore": "hseScore",
+        "surveyScore": "surveyScore",
+        "strengths": "strengths",
+        "improvements": "improvements"
+      },
+      "required": [
+        "vendorId",
+        "kindId",
+        "evaluationDate",
+        "qualityScore",
+        "deliveryScore",
+        "commercialScore",
+        "serviceScore",
+        "documentationScore",
+        "hseScore"
+      ]
+    },
+    "success": {
+      "fa": "ارزیابی عملکرد تأمین‌کننده ذخیره شد.",
+      "en": "Supplier performance evaluation saved."
+    },
+    "redirect": "/p/supply-evaluations"
+  }
+}

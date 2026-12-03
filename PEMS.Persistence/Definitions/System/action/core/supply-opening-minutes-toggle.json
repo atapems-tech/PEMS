@@ -1,0 +1,22 @@
+{
+  "kind": "action",
+  "key": "supply-opening-minutes-toggle",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "فعال یا غیرفعال کردن صورتجلسه‌ی بازگشایی",
+    "en": "Activate or deactivate opening minutes"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.toggle",
+    "parameters": {
+      "recordType": "supply-opening-minutes"
+    },
+    "success": {
+      "fa": "وضعیت تغییر کرد.",
+      "en": "Status changed."
+    },
+    "redirect": "/p/supply-openings"
+  }
+}

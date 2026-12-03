@@ -1,0 +1,43 @@
+{
+  "kind": "data-source",
+  "key": "supply-supplier-level-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "فهرست تغییر سطح تأمین‌کننده",
+    "en": "Supplier level change list"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "supply-supplier-level",
+      "fields": [
+        "vendorId",
+        "levelId",
+        "effectiveFrom",
+        "reasonId",
+        "evaluationId",
+        "decidedBy",
+        "isActive"
+      ],
+      "lookups": [
+        {
+          "name": "levelIdName",
+          "field": "levelId",
+          "label": "title"
+        },
+        {
+          "name": "reasonIdName",
+          "field": "reasonId",
+          "label": "title"
+        },
+        {
+          "name": "evaluationIdName",
+          "field": "evaluationId",
+          "label": "code"
+        }
+      ]
+    }
+  }
+}

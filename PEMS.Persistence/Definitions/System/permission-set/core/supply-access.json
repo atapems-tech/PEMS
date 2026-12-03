@@ -1,0 +1,229 @@
+{
+  "kind": "permission-set",
+  "key": "supply-access",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "دسترسی تأمین و تدارکات",
+    "en": "Procurement and supply access"
+  },
+  "payload": {
+    "module": "Supply",
+    "permissions": [
+      {
+        "name": "Supply.View",
+        "title": {
+          "fa": "مشاهده‌ی تأمین و تدارکات",
+          "en": "View procurement and supply"
+        }
+      },
+      {
+        "name": "Supply.Evaluate",
+        "title": {
+          "fa": "ارزیابی تأمین‌کنندگان",
+          "en": "Evaluate suppliers"
+        }
+      },
+      {
+        "name": "Supply.Suppliers",
+        "title": {
+          "fa": "مدیریت سطح، مسدودسازی و ممیزی تأمین‌کنندگان",
+          "en": "Manage supplier levels, blocking and audits"
+        }
+      },
+      {
+        "name": "Supply.Route",
+        "title": {
+          "fa": "مسیردهی درخواست‌های خرید",
+          "en": "Route purchase requests"
+        }
+      },
+      {
+        "name": "Supply.Tender",
+        "title": {
+          "fa": "ثبت بازگشایی و انتخاب برنده",
+          "en": "Record openings and awards"
+        }
+      },
+      {
+        "name": "Supply.Approve",
+        "title": {
+          "fa": "تأیید تصمیم‌های تأمین",
+          "en": "Approve procurement decisions"
+        }
+      },
+      {
+        "name": "Supply.Guarantee",
+        "title": {
+          "fa": "مدیریت ضمانت‌نامه‌ها",
+          "en": "Manage guarantees"
+        }
+      },
+      {
+        "name": "Supply.Expedite",
+        "title": {
+          "fa": "ثبت گزارش‌های پیگیری",
+          "en": "Record expediting reports"
+        }
+      },
+      {
+        "name": "Supply.Plan",
+        "title": {
+          "fa": "تهیه‌ی برنامه‌ی سالانه‌ی تأمین",
+          "en": "Prepare the annual procurement plan"
+        }
+      },
+      {
+        "name": "Supply.Admin",
+        "title": {
+          "fa": "مدیریت فهرست‌های مقادیر تأمین",
+          "en": "Manage procurement value lists"
+        }
+      }
+    ],
+    "roles": [
+      {
+        "name": "Supply.ProcessOwner",
+        "title": {
+          "fa": "متولی فرآیند تأمین",
+          "en": "Procurement process owner"
+        }
+      },
+      {
+        "name": "Supply.Manager",
+        "title": {
+          "fa": "مدیر تأمین",
+          "en": "Procurement manager"
+        }
+      },
+      {
+        "name": "Supply.Buyer",
+        "title": {
+          "fa": "کارشناس خرید",
+          "en": "Buyer"
+        }
+      },
+      {
+        "name": "Supply.Expeditor",
+        "title": {
+          "fa": "کارشناس پیگیری",
+          "en": "Expeditor"
+        }
+      },
+      {
+        "name": "Supply.Planner",
+        "title": {
+          "fa": "کارشناس برنامه‌ریزی تأمین",
+          "en": "Procurement planner"
+        }
+      },
+      {
+        "name": "Supply.Committee",
+        "title": {
+          "fa": "عضو کمیسیون معاملات",
+          "en": "Deals committee member"
+        }
+      },
+      {
+        "name": "Supply.Evaluator",
+        "title": {
+          "fa": "ارزیاب تأمین‌کننده",
+          "en": "Supplier evaluator"
+        }
+      },
+      {
+        "name": "Supply.FinanceGuarantee",
+        "title": {
+          "fa": "کارشناس مالی ضمانت‌نامه‌ها",
+          "en": "Finance officer for guarantees"
+        }
+      }
+    ],
+    "grants": [
+      {
+        "permission": "Supply.View",
+        "roles": [
+          "Supply.ProcessOwner",
+          "Supply.Manager",
+          "Supply.Buyer",
+          "Supply.Expeditor",
+          "Supply.Planner",
+          "Supply.Committee",
+          "Supply.Evaluator",
+          "Supply.FinanceGuarantee"
+        ]
+      },
+      {
+        "permission": "Supply.Evaluate",
+        "roles": [
+          "Supply.ProcessOwner",
+          "Supply.Manager",
+          "Supply.Evaluator"
+        ]
+      },
+      {
+        "permission": "Supply.Suppliers",
+        "roles": [
+          "Supply.ProcessOwner",
+          "Supply.Manager"
+        ]
+      },
+      {
+        "permission": "Supply.Route",
+        "roles": [
+          "Supply.ProcessOwner",
+          "Supply.Manager",
+          "Supply.Buyer"
+        ]
+      },
+      {
+        "permission": "Supply.Tender",
+        "roles": [
+          "Supply.ProcessOwner",
+          "Supply.Manager",
+          "Supply.Buyer",
+          "Supply.Committee"
+        ]
+      },
+      {
+        "permission": "Supply.Approve",
+        "roles": [
+          "Supply.ProcessOwner",
+          "Supply.Manager"
+        ]
+      },
+      {
+        "permission": "Supply.Guarantee",
+        "roles": [
+          "Supply.ProcessOwner",
+          "Supply.Manager",
+          "Supply.Buyer",
+          "Supply.FinanceGuarantee"
+        ]
+      },
+      {
+        "permission": "Supply.Expedite",
+        "roles": [
+          "Supply.ProcessOwner",
+          "Supply.Manager",
+          "Supply.Expeditor"
+        ]
+      },
+      {
+        "permission": "Supply.Plan",
+        "roles": [
+          "Supply.ProcessOwner",
+          "Supply.Manager",
+          "Supply.Planner"
+        ]
+      },
+      {
+        "permission": "Supply.Admin",
+        "roles": [
+          "Supply.ProcessOwner",
+          "Admin"
+        ]
+      }
+    ]
+  }
+}

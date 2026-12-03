@@ -1,0 +1,50 @@
+{
+  "kind": "help-article",
+  "key": "supply-ref-05",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ابلاغ برنده، سفارش و قرارداد",
+    "en": "Award, order and contract"
+  },
+  "payload": {
+    "code": "SUP-REF-05",
+    "category": "process-references",
+    "categoryTitle": {
+      "fa": "مراجع فرآیندها",
+      "en": "Process references"
+    },
+    "categoryIcon": "bi-journal-text",
+    "type": "Workflow",
+    "order": 6,
+    "roles": [
+      "Supply.ProcessOwner",
+      "Supply.Manager",
+      "Supply.Buyer",
+      "Supply.Expeditor",
+      "Supply.Planner",
+      "Supply.Committee",
+      "Supply.Evaluator",
+      "Supply.FinanceGuarantee"
+    ],
+    "title": {
+      "fa": "ابلاغ برنده، سفارش و قرارداد",
+      "en": "Award, order and contract"
+    },
+    "summary": {
+      "fa": "هدف. تبدیل انتخاب مصوب به تعهد الزام‌آور (ابلاغ، سفارش یا قرارداد، تضامین و جلسه‌ی آغاز)، سپس ارسال درخواست پرداخت به امور مالی و نگهداری وضعیت مالی هر بسته.",
+      "en": "Purpose. Turn the approved selection into a binding commitment: award notification, purchase order or contract, guarantees and kick-off. Then pass payment requests to finance and keep each package's financial status."
+    },
+    "body": {
+      "fa": "<p><strong>هدف.</strong> تبدیل انتخاب مصوب به تعهد الزام‌آور (ابلاغ، سفارش یا قرارداد، تضامین و جلسه‌ی آغاز)، سپس ارسال درخواست پرداخت به امور مالی و نگهداری وضعیت مالی هر بسته.</p><p><strong>نامه‌ی ابلاغ.</strong> پیشنهاد برنده را قطعی می‌کند و این موارد را می‌نویسد:</p><ul><li>شماره و تاریخ پیشنهاد؛</li><li>مبلغ کل بدون مالیات و واحد پول؛</li><li>ترم تحویل (مثلاً تحویل در سایت خریدار) و مدت تحویل؛</li><li>ثابت بودن قیمت؛</li><li>نحوه‌ی پرداخت؛</li><li>مسئول حمل؛</li><li>لزوم امضا و بازگرداندن یک نسخه.</li></ul><p><strong>شرایط پرداخت</strong> (نمونه؛ همیشه داده‌ی سفارش یا قرارداد):</p><ul><li>۱۰۰٪ همزمان با حمل پس از گواهی ترخیص بازرسی؛</li><li>یا پیش‌پرداخت در قبال ضمانت‌نامه + درصد پس از تحویل + درصد حسن انجام کار که پس از پذیرش پرداخت می‌شود.</li></ul><table><thead><tr><th>#</th><th>فعالیت</th><th>نقش</th><th>ورودی</th><th>خروجی</th><th>در PEMS</th></tr></thead><tbody><tr><td>1</td><td>تهیه و ارسال نامه‌ی ابلاغ و دریافت نسخه‌ی امضاشده</td><td>کارشناس خرید</td><td>انتخاب مصوب</td><td>برنده‌ی ابلاغ‌شده</td><td>SCRUM-988 (نامه از قالب)</td></tr><tr><td>2</td><td>صدور سفارش یا قرارداد و تأیید در سطح اختیار امضاکننده</td><td>کارشناس خرید، مدیر تدارکات</td><td>ابلاغ</td><td>سفارش تأییدشده</td><td><code>PurchaseOrder</code>، <code>PurchaseOrderAuthorityRule</code>، <code>Contract</code> (پوشش دارد)</td></tr><tr><td>3</td><td>دریافت و ثبت تضامین (شرکت در مناقصه، پیش‌پرداخت، انجام تعهدات، حسن انجام کار)</td><td>کارشناس خرید</td><td>ضمانت‌نامه‌ها</td><td>تضامین معتبر</td><td>SCRUM-989</td></tr><tr><td>4</td><td>جلسه‌ی آغاز برای قراردادهای مهم: حاضران، مدارک کلیدی، تاریخ‌ها</td><td>کارشناس خرید</td><td>قرارداد</td><td>صورتجلسه‌ی آغاز</td><td><code>contract-schedule-kickoff</code> (پوشش دارد)</td></tr><tr><td>5</td><td>درخواست پرداخت به امور مالی با مدارک (پیش‌پرداخت، میان‌پرداخت، تحویل، تسویه)</td><td>کارشناس خرید</td><td>مدارک</td><td>درخواست پرداخت</td><td>SCRUM-914 (افزوده‌ی دامنه)</td></tr><tr><td>6</td><td>به‌روزرسانی وضعیت مالی بسته</td><td>کارشناس خرید</td><td>پرداخت‌ها</td><td>وضعیت به‌روز</td><td>SCRUM-914</td></tr></tbody></table><p><strong>وضعیت مالی بسته:</strong></p><ul><li>برآورد بودجه؛</li><li>مبلغ کل خرید (کالا + مالیات)؛</li><li>ارز قرارداد؛</li><li>مبلغ پرداخت‌شده؛</li><li>مبلغ درخواست‌شده از امور مالی؛</li><li>شماره‌ی آخرین درخواست؛</li><li>مبلغ باقی‌مانده.</li></ul><p><strong>سوابق.</strong> نامه‌ی ابلاغ و نسخه‌ی امضاشده، سفارش یا قرارداد، ثبت تضامین، صورتجلسه‌ی آغاز، درخواست‌های پرداخت، وضعیت مالی.</p>",
+      "en": "<p><strong>Purpose.</strong> Turn the approved selection into a binding commitment: award notification, purchase order or contract, guarantees and kick-off. Then pass payment requests to finance and keep each package's financial status.</p><p><strong>Award notification.</strong> It fixes the winning offer and states:</p><ul><li>offer reference and date;</li><li>total amount without tax, and currency;</li><li>delivery term (for example delivered to the buyer's site) and delivery period;</li><li>firm price;</li><li>payment terms;</li><li>who arranges transport;</li><li>the requirement to sign and return a copy.</li></ul><p><strong>Payment terms</strong> (examples; always data on the order or contract):</p><ul><li>100% at shipment after the inspection release;</li><li>or advance % against an advance-payment guarantee + on-delivery % + retention % paid after acceptance.</li></ul><table><thead><tr><th>#</th><th>Activity</th><th>Role</th><th>Input</th><th>Output</th><th>PEMS</th></tr></thead><tbody><tr><td>1</td><td>Prepare and send the award notification, receive the signed copy</td><td>Buyer</td><td>approved selection</td><td>notified winner</td><td>SCRUM-988 (letter from a template)</td></tr><tr><td>2</td><td>Issue the purchase order or contract; approve it at the signer's authority level</td><td>Buyer, procurement manager</td><td>award</td><td>approved order</td><td><code>PurchaseOrder</code>, <code>PurchaseOrderAuthorityRule</code>, <code>Contract</code> (covered)</td></tr><tr><td>3</td><td>Receive and record the guarantees (bid, advance, performance, warranty)</td><td>Buyer</td><td>guarantees</td><td>valid guarantees</td><td>SCRUM-989</td></tr><tr><td>4</td><td>Kick-off meeting for important contracts: attendees, key documents, dates</td><td>Buyer</td><td>contract</td><td>kick-off minutes</td><td><code>contract-schedule-kickoff</code> (covered)</td></tr><tr><td>5</td><td>Payment request to finance with its evidence (advance, interim, on delivery, final)</td><td>Buyer</td><td>evidence</td><td>payment request</td><td>SCRUM-914 (scope comment)</td></tr><tr><td>6</td><td>Update the package financial status</td><td>Buyer</td><td>payments</td><td>current status</td><td>SCRUM-914</td></tr></tbody></table><p><strong>Financial status of a package:</strong></p><ul><li>budget estimate;</li><li>total purchase amount (goods + tax);</li><li>contract currency;</li><li>amount paid;</li><li>amount requested from finance;</li><li>last request reference;</li><li>remaining amount.</li></ul><p><strong>Records.</strong> Award notification and signed copy, order or contract, guarantee register, kick-off minutes, payment requests, financial status.</p>"
+    },
+    "keywords": {
+      "fa": "تأمین، تدارکات، خرید، تأمین‌کننده، مناقصه، پیگیری",
+      "en": "procurement, supply, purchase, supplier, tender, expediting"
+    },
+    "related": [
+      "SUP-REF-00"
+    ]
+  }
+}

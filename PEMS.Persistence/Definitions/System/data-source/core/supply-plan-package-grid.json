@@ -1,0 +1,60 @@
+{
+  "kind": "data-source",
+  "key": "supply-plan-package-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "فهرست بسته‌ی برنامه‌ی تأمین",
+    "en": "Plan package list"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "supply-plan-package",
+      "fields": [
+        "planId",
+        "title",
+        "titleFa",
+        "purchaseModelId",
+        "dealLevelId",
+        "estimatedValue",
+        "needDate",
+        "leadTimeDays",
+        "safetyMarginDays",
+        "plannedStart",
+        "owner",
+        "unitName",
+        "stateId",
+        "isActive"
+      ],
+      "search": [
+        "title",
+        "titleFa",
+        "unitName"
+      ],
+      "lookups": [
+        {
+          "name": "planIdName",
+          "field": "planId",
+          "label": "title"
+        },
+        {
+          "name": "purchaseModelIdName",
+          "field": "purchaseModelId",
+          "label": "title"
+        },
+        {
+          "name": "dealLevelIdName",
+          "field": "dealLevelId",
+          "label": "title"
+        },
+        {
+          "name": "stateIdName",
+          "field": "stateId",
+          "label": "title"
+        }
+      ]
+    }
+  }
+}

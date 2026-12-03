@@ -1,0 +1,115 @@
+{
+  "kind": "form",
+  "key": "supply-deal-level-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "سطح معامله جدید",
+    "en": "New deal level"
+  },
+  "payload": {
+    "id": "supply-deal-level-create",
+    "openIn": "dialog",
+    "title": {
+      "fa": "سطح معامله جدید",
+      "en": "New deal level"
+    },
+    "submitLabel": {
+      "fa": "ثبت",
+      "en": "Save"
+    },
+    "actionKey": "supply-deal-level-create",
+    "columns": 2,
+    "fields": [
+      {
+        "name": "code",
+        "label": {
+          "fa": "کد",
+          "en": "Code"
+        },
+        "kind": "text",
+        "maxLength": 20,
+        "required": true
+      },
+      {
+        "name": "title",
+        "label": {
+          "fa": "عنوان",
+          "en": "Title"
+        },
+        "kind": "text",
+        "maxLength": 100,
+        "required": true
+      },
+      {
+        "name": "titleFa",
+        "label": {
+          "fa": "عنوان فارسی",
+          "en": "Persian title"
+        },
+        "kind": "text",
+        "maxLength": 100
+      },
+      {
+        "name": "upperLimit",
+        "label": {
+          "fa": "سقف مبلغ (خالی = بدون سقف)",
+          "en": "Upper limit (empty = open)"
+        },
+        "kind": "number"
+      },
+      {
+        "name": "minQuotations",
+        "label": {
+          "fa": "حداقل تعداد استعلام",
+          "en": "Minimum quotations"
+        },
+        "kind": "number",
+        "min": 0
+      },
+      {
+        "name": "sealedOpening",
+        "label": {
+          "fa": "بازگشایی پاکات",
+          "en": "Sealed opening"
+        },
+        "kind": "checkbox"
+      },
+      {
+        "name": "route",
+        "label": {
+          "fa": "مسیر خرید",
+          "en": "Buying route"
+        },
+        "kind": "text",
+        "maxLength": 200
+      },
+      {
+        "name": "routeFa",
+        "label": {
+          "fa": "مسیر خرید (فارسی)",
+          "en": "Buying route (fa)"
+        },
+        "kind": "text",
+        "maxLength": 200
+      },
+      {
+        "name": "leadTimeDays",
+        "label": {
+          "fa": "زمان تدارک از درخواست تا سفارش (روز)",
+          "en": "Lead time, request to order (days)"
+        },
+        "kind": "number",
+        "min": 0
+      },
+      {
+        "name": "sortOrder",
+        "label": {
+          "fa": "ترتیب",
+          "en": "Order"
+        },
+        "kind": "number"
+      }
+    ]
+  }
+}

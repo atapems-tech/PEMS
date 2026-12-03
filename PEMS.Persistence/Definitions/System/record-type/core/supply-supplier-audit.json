@@ -1,0 +1,89 @@
+{
+  "kind": "record-type",
+  "key": "supply-supplier-audit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ممیزی تأمین‌کننده",
+    "en": "Supplier audit"
+  },
+  "payload": {
+    "titleField": "code",
+    "fields": [
+      {
+        "name": "code",
+        "type": "text",
+        "title": {
+          "fa": "شماره",
+          "en": "Number"
+        },
+        "maxLength": 30,
+        "unique": true,
+        "numbering": "SA-{jyyyy}-{seq:4}"
+      },
+      {
+        "name": "vendorId",
+        "type": "number",
+        "title": {
+          "fa": "تأمین‌کننده",
+          "en": "Supplier"
+        },
+        "required": true
+      },
+      {
+        "name": "auditDate",
+        "type": "date",
+        "title": {
+          "fa": "تاریخ ممیزی",
+          "en": "Audit date"
+        },
+        "required": true
+      },
+      {
+        "name": "leadAuditor",
+        "type": "user",
+        "title": {
+          "fa": "سرممیز",
+          "en": "Lead auditor"
+        }
+      },
+      {
+        "name": "scope",
+        "type": "text",
+        "title": {
+          "fa": "دامنه",
+          "en": "Scope"
+        },
+        "multiline": true,
+        "required": true
+      },
+      {
+        "name": "resultScore",
+        "type": "decimal",
+        "title": {
+          "fa": "امتیاز نتیجه",
+          "en": "Result score"
+        },
+        "precision": 5,
+        "scale": 2,
+        "min": 0,
+        "max": 100
+      },
+      {
+        "name": "conclusion",
+        "type": "text",
+        "title": {
+          "fa": "جمع‌بندی",
+          "en": "Conclusion"
+        },
+        "multiline": true
+      }
+    ],
+    "permissions": {
+      "read": "Supply.View",
+      "create": "Supply.Suppliers",
+      "edit": "Supply.Suppliers",
+      "delete": "Supply.Suppliers"
+    }
+  }
+}

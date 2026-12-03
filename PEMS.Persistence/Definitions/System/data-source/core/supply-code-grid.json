@@ -1,0 +1,33 @@
+{
+  "kind": "data-source",
+  "key": "supply-code-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "فهرست کد تأمین",
+    "en": "Procurement code list"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "supply-code",
+      "fields": [
+        "listKey",
+        "code",
+        "title",
+        "titleFa",
+        "sortOrder",
+        "isActive"
+      ],
+      "search": [
+        "listKey",
+        "code",
+        "title"
+      ],
+      "sort": [
+        "-code"
+      ]
+    }
+  }
+}

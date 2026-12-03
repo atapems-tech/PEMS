@@ -1,0 +1,18 @@
+{
+  "kind": "data-source",
+  "key": "supply-supplier-evaluation-options",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "گزینه‌های ارزیابی عملکرد تأمین‌کننده",
+    "en": "Supplier performance evaluation options"
+  },
+  "payload": {
+    "kind": "provider",
+    "provider": "record-options",
+    "parameters": {
+      "recordType": "supply-supplier-evaluation",
+      "value": "id"
+    }
+  }
+}

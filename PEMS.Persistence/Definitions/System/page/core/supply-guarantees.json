@@ -1,0 +1,166 @@
+{
+  "kind": "page",
+  "key": "supply-guarantees",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ضمانت‌نامه‌ها",
+    "en": "Guarantees"
+  },
+  "payload": {
+    "layout": "list-page",
+    "route": "supply-guarantees",
+    "permission": "Supply.View",
+    "template": "entity-list",
+    "args": {
+      "id": "supply-guarantees",
+      "url": "/d/supply-guarantee-grid",
+      "idField": "id",
+      "viewsKey": "supply-guarantees",
+      "columns": [
+        {
+          "key": "code",
+          "header": {
+            "fa": "شماره",
+            "en": "Number"
+          },
+          "width": 200
+        },
+        {
+          "key": "typeIdName",
+          "header": {
+            "fa": "نوع ضمانت‌نامه",
+            "en": "Guarantee type"
+          },
+          "width": 200
+        },
+        {
+          "key": "vendorId",
+          "header": {
+            "fa": "تأمین‌کننده",
+            "en": "Supplier"
+          },
+          "width": 160,
+          "type": "number"
+        },
+        {
+          "key": "purchaseOrderId",
+          "header": {
+            "fa": "سفارش خرید",
+            "en": "Purchase order"
+          },
+          "width": 160,
+          "type": "number"
+        },
+        {
+          "key": "routeIdName",
+          "header": {
+            "fa": "مسیر خرید",
+            "en": "Purchase route"
+          },
+          "width": 200
+        },
+        {
+          "key": "issuer",
+          "header": {
+            "fa": "صادرکننده",
+            "en": "Issuer"
+          },
+          "width": 200
+        },
+        {
+          "key": "guaranteeNumber",
+          "header": {
+            "fa": "شماره‌ی ضمانت‌نامه",
+            "en": "Guarantee number"
+          },
+          "width": 200
+        },
+        {
+          "key": "amount",
+          "header": {
+            "fa": "مبلغ",
+            "en": "Amount"
+          },
+          "width": 160,
+          "type": "number"
+        },
+        {
+          "key": "issueDate",
+          "header": {
+            "fa": "تاریخ صدور",
+            "en": "Issue date"
+          },
+          "width": 160,
+          "type": "date"
+        },
+        {
+          "key": "expiryDate",
+          "header": {
+            "fa": "تاریخ سررسید",
+            "en": "Expiry date"
+          },
+          "width": 160,
+          "type": "date"
+        },
+        {
+          "key": "stateIdName",
+          "header": {
+            "fa": "وضعیت ضمانت‌نامه",
+            "en": "State"
+          },
+          "width": 200
+        },
+        {
+          "key": "isActive",
+          "header": {
+            "fa": "فعال",
+            "en": "Active"
+          },
+          "width": 90,
+          "type": "bool"
+        },
+        {
+          "key": "_actions",
+          "header": {
+            "fa": "عملیات",
+            "en": "Actions"
+          },
+          "type": "actions",
+          "width": 240,
+          "sortable": false,
+          "filterable": false,
+          "actions": [
+            {
+              "key": "edit",
+              "label": {
+                "fa": "ویرایش",
+                "en": "Edit"
+              },
+              "url": "/f/supply-guarantee-edit/{id}",
+              "method": "get"
+            },
+            {
+              "key": "toggle",
+              "label": {
+                "fa": "فعال / غیرفعال",
+                "en": "Activate / deactivate"
+              },
+              "url": "/a/supply-guarantee-toggle",
+              "method": "post",
+              "confirm": {
+                "fa": "وضعیت تغییر کند؟",
+                "en": "Change the status?"
+              }
+            }
+          ]
+        }
+      ],
+      "newUrl": "/f/supply-guarantee-create",
+      "newLabel": {
+        "fa": "جدید",
+        "en": "New"
+      }
+    }
+  }
+}

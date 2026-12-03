@@ -1,0 +1,50 @@
+{
+  "kind": "help-article",
+  "key": "supply-ref-06",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "پیگیری، بازرسی و تحویل",
+    "en": "Expediting, inspection and delivery"
+  },
+  "payload": {
+    "code": "SUP-REF-06",
+    "category": "process-references",
+    "categoryTitle": {
+      "fa": "مراجع فرآیندها",
+      "en": "Process references"
+    },
+    "categoryIcon": "bi-journal-text",
+    "type": "Workflow",
+    "order": 7,
+    "roles": [
+      "Supply.ProcessOwner",
+      "Supply.Manager",
+      "Supply.Buyer",
+      "Supply.Expeditor",
+      "Supply.Planner",
+      "Supply.Committee",
+      "Supply.Evaluator",
+      "Supply.FinanceGuarantee"
+    ],
+    "title": {
+      "fa": "پیگیری، بازرسی و تحویل",
+      "en": "Expediting, inspection and delivery"
+    },
+    "summary": {
+      "fa": "هدف. پیگیری هر بسته‌ی سفارش‌داده‌شده تا تحویل و تسویه، در این مرحله‌ها:",
+      "en": "Purpose. Follow every ordered package to delivery and settlement through these stages:"
+    },
+    "body": {
+      "fa": "<p><strong>هدف.</strong> پیگیری هر بسته‌ی سفارش‌داده‌شده تا تحویل و تسویه، در این مرحله‌ها:</p><ul><li>گزارش وضعیت دوره‌ای؛</li><li>پیشرفت وزنی؛</li><li>بازرسی پیش از حمل؛</li><li>حمل و دریافت؛</li><li>کارشناسی پذیرش؛</li><li>بستن بسته.</li></ul><p><strong>تعاریف.</strong></p><ul><li><em>پیگیری (Expediting)</em>: رصد و پیشبرد بسته تا تحویل و تسویه.</li><li><em>نوت بازرسی</em>: درخواست رسمی بازرسی از فروشنده یا شرکت بازرسی، بر پایه‌ی فهرست بسته‌بندی و طرح بازرسی و آزمون تأییدشده.</li><li><em>گلوگاه</em>: مانع اصلی پیشرفت بسته که از فهرست ثابت انتخاب می‌شود.</li><li><em>پیشرفت وزنی</em>: پیشرفت با گام‌های وزنی در سه بسته‌ی کاری (پیش از سفارش، پس از سفارش، تکمیلی).</li></ul><p><strong>قاعده‌های پیشرفت وزنی</strong> (گام‌ها و وزن‌ها داده است؛ نمونه‌ی ساختگی را ببینید):</p><ul><li>پیشرفت بسته‌ی کاری = جمع (وزن گام × پیشرفت گام ۰ تا ۱)، رُند به بالا و حداکثر ۱.</li><li>پیشرفت کل = جمع (وزن بسته‌ی کاری × پیشرفت آن)، با همان رُند و سقف.</li><li>سهم بسته = مبلغ بسته / جمع مبلغ بسته‌های حذف‌نشده.</li><li>وزن کسب‌شده = سهم × پیشرفت کل.</li><li>گام جاری = نخستین گام ناکامل به ترتیب گام‌ها.</li></ul><table><thead><tr><th>#</th><th>فعالیت</th><th>نقش</th><th>ورودی</th><th>خروجی</th><th>در PEMS</th></tr></thead><tbody><tr><td>1</td><td>به‌روزرسانی دوره‌ای هر بسته‌ی باز: وضعیت، پرداخت در انتظار، تاریخ‌ها، گلوگاه، اقدام بعدی و تاریخ آن</td><td>کارشناس پیگیری</td><td>فرم وضعیت</td><td>ردیف وضعیت، سابقه</td><td>SCRUM-990</td></tr><tr><td>2</td><td>ثبت پیشرفت وزنی هر گام</td><td>کارشناس پیگیری</td><td>فرم پیشرفت</td><td>پیشرفت</td><td>SCRUM-990</td></tr><tr><td>3</td><td>صدور نوت بازرسی و ثبت نتیجه</td><td>کارشناس خرید</td><td>فهرست بسته‌بندی، طرح بازرسی</td><td>مجوز حمل</td><td><code>InspectionTestPlan</code> (پوشش دارد)؛ اتصال نوت به ردیف سفارش در SCRUM-990</td></tr><tr><td>4</td><td>ثبت گزارش بازرسی و گواهی ترخیص شرکت بازرسی</td><td>کارشناس خرید</td><td>گزارش بیرونی</td><td>سابقه‌ی ترخیص</td><td><code>IrnReceipt</code> (پوشش دارد)</td></tr><tr><td>5</td><td>هماهنگی حمل و تحویل، ثبت رسید انبار</td><td>کارشناس خرید، مامور خرید</td><td>مدارک تحویل</td><td>رسید</td><td><code>IrnReceipt</code>، <code>warehouse-intake</code> (پوشش دارد)</td></tr><tr><td>6</td><td>کارشناسی کالا هنگام تخلیه، پذیرش یا رد</td><td>کارشناس فنی / کنترل کیفیت</td><td>مجوز تخلیه</td><td>پذیرش یا برگشت</td><td><code>irn-osd</code>، سوابق بازرسی (پوشش دارد)</td></tr><tr><td>7</td><td>اعلام تسویه، بستن بسته، ارزیابی تأمین‌کننده</td><td>کارشناس خرید</td><td>پذیرش</td><td>بسته‌ی بسته‌شده</td><td><code>procurement-package-closeout</code> (پوشش دارد)؛ ارزیابی در SCRUM-979</td></tr></tbody></table><p><strong>قواعد.</strong></p><ul><li>حمل فقط پس از ترخیص بازرسی آغاز می‌شود.</li><li>کالای ردشده با ثبت دلیل به تأمین‌کننده برمی‌گردد.</li><li>ردیف‌های تکراری وضعیت (درخواست، موضوع و تاریخ یکسان) یکی می‌شود.</li><li>هر به‌روزرسانی یک سابقه‌ی تاریخ‌دار نگه می‌دارد.</li></ul><p><strong>سوابق.</strong> ردیف‌های وضعیت و سابقه، پیشرفت وزنی، نوت‌های بازرسی، گزارش و گواهی ترخیص بیرونی، رسیدها، کارشناسی تخلیه، بستن بسته.</p>",
+      "en": "<p><strong>Purpose.</strong> Follow every ordered package to delivery and settlement through these stages:</p><ul><li>periodic status reporting;</li><li>weighted progress;</li><li>inspection before shipment;</li><li>shipping and receipt;</li><li>the acceptance check;</li><li>close-out.</li></ul><p><strong>Definitions.</strong></p><ul><li><em>Expediting</em>: monitoring a package and pushing it forward until delivery and settlement.</li><li><em>Inspection notice</em>: the formal request to the vendor or the inspection body to inspect, based on the packing list and the approved inspection and test plan.</li><li><em>Bottleneck</em>: the main obstacle of a package, chosen from a fixed list.</li><li><em>Weighted progress</em>: progress measured by weighted steps in three work packages (before order, after order, completion).</li></ul><p><strong>Weighted progress rules</strong> (the steps and weights are data; see the synthetic sample):</p><ul><li>Work-package progress = sum (step weight x step progress 0-1), rounded up, capped at 1.</li><li>Overall progress = sum (work-package weight x work-package progress), with the same rounding and cap.</li><li>Package share = package amount / total amount of the packages that are not cancelled.</li><li>Earned weight = share x overall progress.</li><li>Current step = the first incomplete step, in step order.</li></ul><table><thead><tr><th>#</th><th>Activity</th><th>Role</th><th>Input</th><th>Output</th><th>PEMS</th></tr></thead><tbody><tr><td>1</td><td>Periodic update of every open package: status, payment waiting, dates, bottleneck, next action and date</td><td>Expeditor</td><td>status form</td><td>status line, history entry</td><td>SCRUM-990</td></tr><tr><td>2</td><td>Record weighted progress per step</td><td>Expeditor</td><td>progress form</td><td>progress</td><td>SCRUM-990</td></tr><tr><td>3</td><td>Issue the inspection notice and record the result</td><td>Buyer</td><td>packing list, inspection plan</td><td>shipment release</td><td><code>InspectionTestPlan</code> (covered); notice linked to order lines in SCRUM-990</td></tr><tr><td>4</td><td>Record the inspection report and release note from the inspection body</td><td>Buyer</td><td>external report</td><td>release record</td><td><code>IrnReceipt</code> (covered)</td></tr><tr><td>5</td><td>Coordinate shipping and delivery; record the warehouse receipt</td><td>Buyer, purchasing agent</td><td>delivery documents</td><td>receipt</td><td><code>IrnReceipt</code>, <code>warehouse-intake</code> (covered)</td></tr><tr><td>6</td><td>Check goods on unloading; accept or reject</td><td>Technical / QC expert</td><td>unloading permit</td><td>acceptance or return</td><td><code>irn-osd</code>, inspection records (covered)</td></tr><tr><td>7</td><td>Request final settlement, close the package, evaluate the supplier</td><td>Buyer</td><td>acceptance</td><td>closed package</td><td><code>procurement-package-closeout</code> (covered); evaluation in SCRUM-979</td></tr></tbody></table><p><strong>Rules.</strong></p><ul><li>Shipment starts only after the inspection release.</li><li>Rejected goods are returned to the supplier, and the reason is recorded.</li><li>Duplicate status rows (same request, subject and date) are merged.</li><li>Each status update keeps a dated history entry.</li></ul><p><strong>Records.</strong> Status lines and history, weighted progress, inspection notices, external inspection reports and release notes, receipts, unloading checks, close-out.</p>"
+    },
+    "keywords": {
+      "fa": "تأمین، تدارکات، خرید، تأمین‌کننده، مناقصه، پیگیری",
+      "en": "procurement, supply, purchase, supplier, tender, expediting"
+    },
+    "related": [
+      "SUP-REF-00"
+    ]
+  }
+}

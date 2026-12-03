@@ -1,0 +1,182 @@
+{
+  "kind": "page",
+  "key": "supply-plan-packages",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "بسته‌های برنامه",
+    "en": "Plan packages"
+  },
+  "payload": {
+    "layout": "list-page",
+    "route": "supply-plan-packages",
+    "permission": "Supply.View",
+    "template": "entity-list",
+    "args": {
+      "id": "supply-plan-packages",
+      "url": "/d/supply-plan-package-grid",
+      "idField": "id",
+      "viewsKey": "supply-plan-packages",
+      "columns": [
+        {
+          "key": "planIdName",
+          "header": {
+            "fa": "برنامه",
+            "en": "Plan"
+          },
+          "width": 200
+        },
+        {
+          "key": "title",
+          "header": {
+            "fa": "بسته",
+            "en": "Package"
+          },
+          "width": 200
+        },
+        {
+          "key": "titleFa",
+          "header": {
+            "fa": "بسته (فارسی)",
+            "en": "Package (fa)"
+          },
+          "width": 200
+        },
+        {
+          "key": "purchaseModelIdName",
+          "header": {
+            "fa": "مدل خرید",
+            "en": "Purchase model"
+          },
+          "width": 200
+        },
+        {
+          "key": "dealLevelIdName",
+          "header": {
+            "fa": "سطح معامله",
+            "en": "Deal level"
+          },
+          "width": 200
+        },
+        {
+          "key": "estimatedValue",
+          "header": {
+            "fa": "مبلغ برآوردی",
+            "en": "Estimated value"
+          },
+          "width": 160,
+          "type": "number"
+        },
+        {
+          "key": "needDate",
+          "header": {
+            "fa": "تاریخ نیاز",
+            "en": "Need date"
+          },
+          "width": 160,
+          "type": "date"
+        },
+        {
+          "key": "leadTimeDays",
+          "header": {
+            "fa": "زمان تدارک (روز)",
+            "en": "Lead time (days)"
+          },
+          "width": 160,
+          "type": "number"
+        },
+        {
+          "key": "safetyMarginDays",
+          "header": {
+            "fa": "حاشیه‌ی اطمینان (روز)",
+            "en": "Safety margin (days)"
+          },
+          "width": 160,
+          "type": "number"
+        },
+        {
+          "key": "plannedStart",
+          "header": {
+            "fa": "شروع برنامه‌ریزی‌شده",
+            "en": "Planned start"
+          },
+          "width": 160,
+          "type": "date"
+        },
+        {
+          "key": "owner",
+          "header": {
+            "fa": "مسئول",
+            "en": "Owner"
+          },
+          "width": 200
+        },
+        {
+          "key": "unitName",
+          "header": {
+            "fa": "واحد درخواست‌کننده",
+            "en": "Requesting unit"
+          },
+          "width": 200
+        },
+        {
+          "key": "stateIdName",
+          "header": {
+            "fa": "وضعیت",
+            "en": "State"
+          },
+          "width": 200
+        },
+        {
+          "key": "isActive",
+          "header": {
+            "fa": "فعال",
+            "en": "Active"
+          },
+          "width": 90,
+          "type": "bool"
+        },
+        {
+          "key": "_actions",
+          "header": {
+            "fa": "عملیات",
+            "en": "Actions"
+          },
+          "type": "actions",
+          "width": 240,
+          "sortable": false,
+          "filterable": false,
+          "actions": [
+            {
+              "key": "edit",
+              "label": {
+                "fa": "ویرایش",
+                "en": "Edit"
+              },
+              "url": "/f/supply-plan-package-edit/{id}",
+              "method": "get"
+            },
+            {
+              "key": "toggle",
+              "label": {
+                "fa": "فعال / غیرفعال",
+                "en": "Activate / deactivate"
+              },
+              "url": "/a/supply-plan-package-toggle",
+              "method": "post",
+              "confirm": {
+                "fa": "وضعیت تغییر کند؟",
+                "en": "Change the status?"
+              }
+            }
+          ]
+        }
+      ],
+      "newUrl": "/f/supply-plan-package-create",
+      "newLabel": {
+        "fa": "جدید",
+        "en": "New"
+      }
+    }
+  }
+}

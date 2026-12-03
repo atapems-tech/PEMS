@@ -1,0 +1,123 @@
+{
+  "kind": "record-type",
+  "key": "supply-award",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "تصمیم انتخاب برنده",
+    "en": "Award decision"
+  },
+  "payload": {
+    "titleField": "code",
+    "fields": [
+      {
+        "name": "code",
+        "type": "text",
+        "title": {
+          "fa": "شماره",
+          "en": "Number"
+        },
+        "maxLength": 30,
+        "unique": true,
+        "numbering": "AW-{jyyyy}-{seq:4}"
+      },
+      {
+        "name": "routeId",
+        "type": "lookup",
+        "title": {
+          "fa": "مسیر خرید",
+          "en": "Purchase route"
+        },
+        "target": "supply-purchase-route"
+      },
+      {
+        "name": "minutesId",
+        "type": "lookup",
+        "title": {
+          "fa": "صورتجلسه‌ی بازگشایی",
+          "en": "Opening minutes"
+        },
+        "target": "supply-opening-minutes"
+      },
+      {
+        "name": "committeeDate",
+        "type": "date",
+        "title": {
+          "fa": "تاریخ کمیسیون",
+          "en": "Committee date"
+        },
+        "required": true
+      },
+      {
+        "name": "decisionId",
+        "type": "lookup",
+        "title": {
+          "fa": "تصمیم کمیسیون",
+          "en": "Committee decision"
+        },
+        "target": "supply-code",
+        "required": true
+      },
+      {
+        "name": "winnerVendorId",
+        "type": "number",
+        "title": {
+          "fa": "برنده",
+          "en": "Winner"
+        }
+      },
+      {
+        "name": "awardAmount",
+        "type": "decimal",
+        "title": {
+          "fa": "مبلغ قرارداد/سفارش",
+          "en": "Award amount"
+        },
+        "precision": 18,
+        "scale": 2,
+        "min": 0
+      },
+      {
+        "name": "reasons",
+        "type": "text",
+        "title": {
+          "fa": "دلایل",
+          "en": "Reasons"
+        },
+        "multiline": true,
+        "required": true
+      },
+      {
+        "name": "letterDate",
+        "type": "date",
+        "title": {
+          "fa": "تاریخ ابلاغ برنده",
+          "en": "Award letter date"
+        }
+      },
+      {
+        "name": "signedLetter",
+        "type": "file",
+        "title": {
+          "fa": "نامه‌ی ابلاغ امضاشده",
+          "en": "Signed award letter"
+        }
+      },
+      {
+        "name": "status",
+        "type": "status",
+        "title": {
+          "fa": "وضعیت",
+          "en": "Status"
+        },
+        "workflow": "supply-award-approval"
+      }
+    ],
+    "permissions": {
+      "read": "Supply.View",
+      "create": "Supply.Tender",
+      "edit": "Supply.Tender",
+      "delete": "Supply.Approve"
+    }
+  }
+}

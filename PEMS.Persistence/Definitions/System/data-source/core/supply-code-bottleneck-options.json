@@ -1,0 +1,21 @@
+{
+  "kind": "data-source",
+  "key": "supply-code-bottleneck-options",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "گزینه‌های گلوگاه",
+    "en": "Bottleneck options"
+  },
+  "payload": {
+    "kind": "provider",
+    "provider": "record-options",
+    "parameters": {
+      "recordType": "supply-code",
+      "value": "id",
+      "where": {
+        "listKey": "bottleneck"
+      }
+    }
+  }
+}

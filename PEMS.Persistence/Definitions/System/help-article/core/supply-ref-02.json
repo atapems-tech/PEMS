@@ -1,0 +1,50 @@
+{
+  "kind": "help-article",
+  "key": "supply-ref-02",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "بررسی درخواست خرید و تعیین مسیر خرید",
+    "en": "Purchase request review and buying route"
+  },
+  "payload": {
+    "code": "SUP-REF-02",
+    "category": "process-references",
+    "categoryTitle": {
+      "fa": "مراجع فرآیندها",
+      "en": "Process references"
+    },
+    "categoryIcon": "bi-journal-text",
+    "type": "Workflow",
+    "order": 3,
+    "roles": [
+      "Supply.ProcessOwner",
+      "Supply.Manager",
+      "Supply.Buyer",
+      "Supply.Expeditor",
+      "Supply.Planner",
+      "Supply.Committee",
+      "Supply.Evaluator",
+      "Supply.FinanceGuarantee"
+    ],
+    "title": {
+      "fa": "بررسی درخواست خرید و تعیین مسیر خرید",
+      "en": "Purchase request review and buying route"
+    },
+    "summary": {
+      "fa": "هدف. هر خرید از یک درخواست تأییدشده شروع می‌شود. درخواست بررسی می‌شود و سپس سطح معامله و مسیر خرید آن تعیین می‌شود.",
+      "en": "Purpose. Every purchase starts from an approved request. The request is reviewed, then its deal level and buying route are set."
+    },
+    "body": {
+      "fa": "<p><strong>هدف.</strong> هر خرید از یک درخواست تأییدشده شروع می‌شود. درخواست بررسی می‌شود و سپس سطح معامله و مسیر خرید آن تعیین می‌شود.</p><p><strong>تعاریف.</strong></p><ul><li><em>درخواست خرید (ایندنت / MR)</em>: درخواست رسمی با شماره‌ی یکتا. این شماره کلید همه‌ی اسناد بعدی همان خرید است.</li><li><em>بررسی موجودی</em>: برای کالا، انبار نخست نبودِ موجودی قابل‌استفاده را تأیید می‌کند.</li><li><em>سطح معامله</em>: جزئی، متوسط یا عمده. با مبلغ ملاک و نصاب‌های سالانه تعیین می‌شود:</li><li>ملاک در جزئی و متوسط پیش‌فاکتور فروشنده است؛</li><li>ملاک در عمده برآورد متقاضی است.</li><li><em>تقسیم معامله</em>: خرد کردن یک معامله برای پایین آوردن سطح آن. ممنوع است.</li></ul><p><strong>مدل‌های خرید</strong> (هر کدام مدارک و گردش خود را دارد):</p><table><thead><tr><th>مدل</th><th>مبنا</th><th>مدرک اصلی</th></tr></thead><tbody><tr><td>MR پروژه‌ای</td><td>درخواست مواد مهندسی</td><td>MR، دیتاشیت، طرح بازرسی و آزمون</td></tr><tr><td>ایندنت انبار</td><td>درخواست انبار در نبود موجودی</td><td>ایندنت، بررسی موجودی</td></tr><tr><td>خدمت</td><td>درخواست خدمت</td><td>شرح کار</td></tr><tr><td>ویژه / استثنا</td><td>منبع انحصاری، فوریت یا محدودیت</td><td>توجیه و تصویب مرجع</td></tr><tr><td>تنخواه</td><td>نیاز کم‌هزینه‌ی واحد</td><td>فرم تنخواه، سه پیشنهاد، رسید</td></tr></tbody></table><p><strong>مسیر بر پایه‌ی سطح معامله</strong> (نصاب‌ها را هر سازمان تعیین می‌کند؛ نمونه‌ها ساختگی است):</p><table><thead><tr><th>سطح</th><th>مسیر</th><th>تصمیم</th></tr></thead><tbody><tr><td>جزئی</td><td>خرید مستقیم با دست‌کم حداقل پیشنهاد، یا تنخواه</td><td>مدیر تدارکات و مدیر واحد متقاضی</td></tr><tr><td>متوسط</td><td>استعلام پاکت‌بسته از دست‌کم حداقل تأمین‌کننده‌ی مجاز</td><td>همان، با تصویب مدیریت ارشد</td></tr><tr><td>عمده</td><td>مناقصه‌ی عمومی یا محدود؛ استثنا فقط با تصویب</td><td>کمیسیون معاملات و مدیریت ارشد</td></tr></tbody></table><table><thead><tr><th>#</th><th>فعالیت</th><th>نقش</th><th>ورودی</th><th>خروجی</th><th>در PEMS</th></tr></thead><tbody><tr><td>1</td><td>دریافت درخواست (کالا: همراه بررسی موجودی)</td><td>واحد متقاضی، انبار</td><td>فرم درخواست</td><td>درخواست ثبت‌شده</td><td><code>MaterialRequisition</code>، <code>StoreRequisition</code> (پوشش دارد)</td></tr><tr><td>2</td><td>ثبت و بررسی مشخصات و موجودی</td><td>کارشناس خرید</td><td>درخواست</td><td>درخواست بررسی‌شده</td><td>پوشش دارد</td></tr><tr><td>3</td><td>بررسی اعتبار و مبلغ ملاک</td><td>کارشناس خرید</td><td>فرم بررسی</td><td>مبلغ ملاک</td><td>SCRUM-986</td></tr><tr><td>4</td><td>تعیین سطح معامله و بررسی تقسیم</td><td>کارشناس خرید</td><td>فرم بررسی</td><td>سطح معامله</td><td>SCRUM-986</td></tr><tr><td>5</td><td>تأیید مسیر</td><td>سرپرست تدارکات</td><td>فرم بررسی</td><td>مسیر</td><td>SCRUM-986</td></tr><tr><td>6</td><td>ارجاع به دستورالعمل ۰۳ یا ۰۴</td><td>کارشناس خرید</td><td>-</td><td>شروع خرید</td><td>پوشش دارد (بسته، مناقصه)</td></tr></tbody></table><p><strong>پرونده‌ی خرید.</strong> همه‌ی اسناد یک خرید زیر شماره‌ی درخواست و در گروه‌های ثابت نگهداری می‌شود:</p><ul><li>درخواست و بررسی؛</li><li>استعلام و پیشنهادها؛</li><li>تصمیم و تعیین برنده؛</li><li>ابلاغ، سفارش و قرارداد؛</li><li>پرداخت؛</li><li>پیگیری، بازرسی و حمل؛</li><li>تحویل و پذیرش؛</li><li>مکاتبات.</li></ul><p>نام فایل به این الگوست: «نوع سند - شماره‌ی درخواست - شرح کوتاه». در PEMS این همان رکورد بسته‌ی خرید با اسناد و مکاتبات آن است (پوشش دارد).</p>",
+      "en": "<p><strong>Purpose.</strong> Every purchase starts from an approved request. The request is reviewed, then its deal level and buying route are set.</p><p><strong>Definitions.</strong></p><ul><li><em>Purchase request (indent / MR)</em>: the formal request with a unique number. That number is the key of every later document of the purchase.</li><li><em>Stock check</em>: for goods, the warehouse first confirms there is no usable stock.</li><li><em>Deal level</em>: minor, medium or major. It is set by the basis amount against yearly thresholds:</li><li>the basis is the supplier's quotation for minor and medium deals;</li><li>the basis is the requester's estimate for major deals.</li><li><em>Deal splitting</em>: breaking one deal into smaller ones to lower its level. Forbidden.</li></ul><p><strong>Purchase models</strong> (each has its own documents and flow):</p><table><thead><tr><th>Model</th><th>Basis</th><th>Main documents</th></tr></thead><tbody><tr><td>Project MR</td><td>engineering material requisition</td><td>MR, data sheet, inspection and test plan</td></tr><tr><td>Stock indent</td><td>warehouse request with no stock</td><td>indent, stock check</td></tr><tr><td>Service</td><td>service request</td><td>scope of work</td></tr><tr><td>Special / exempt</td><td>sole source, urgency or restriction</td><td>justification and approval by the authority</td></tr><tr><td>Petty cash</td><td>low-value need of a unit</td><td>petty-cash form, three quotations, receipt</td></tr></tbody></table><p><strong>Route by deal level</strong> (thresholds are set by each organisation; see the synthetic samples):</p><table><thead><tr><th>Level</th><th>Route</th><th>Decision</th></tr></thead><tbody><tr><td>Minor</td><td>direct purchase with at least the minimum number of quotations, or petty cash</td><td>procurement manager and requesting unit manager</td></tr><tr><td>Medium</td><td>sealed quotations from at least the minimum number of qualified suppliers</td><td>the same, approved by top management</td></tr><tr><td>Major</td><td>public or limited tender; exemption only by approval</td><td>tender committee and top management</td></tr></tbody></table><table><thead><tr><th>#</th><th>Activity</th><th>Role</th><th>Input</th><th>Output</th><th>PEMS</th></tr></thead><tbody><tr><td>1</td><td>Receive the request (goods: with the stock check)</td><td>Requesting unit, warehouse</td><td>request form</td><td>registered request</td><td><code>MaterialRequisition</code>, <code>StoreRequisition</code> (covered)</td></tr><tr><td>2</td><td>Register it, check the specification and stock</td><td>Buyer</td><td>request</td><td>checked request</td><td>covered</td></tr><tr><td>3</td><td>Check the budget and the basis amount</td><td>Buyer</td><td>review form</td><td>basis amount</td><td>SCRUM-986</td></tr><tr><td>4</td><td>Set the deal level, check for splitting</td><td>Buyer</td><td>review form</td><td>deal level</td><td>SCRUM-986</td></tr><tr><td>5</td><td>Approve the route</td><td>Procurement lead</td><td>review form</td><td>route</td><td>SCRUM-986</td></tr><tr><td>6</td><td>Hand over to WI 03 or WI 04</td><td>Buyer</td><td>-</td><td>purchase starts</td><td>covered (package, tender)</td></tr></tbody></table><p><strong>Purchase file.</strong> All documents of one purchase are kept under the request number, in fixed groups:</p><ul><li>request and review;</li><li>quotations and offers;</li><li>decision and award;</li><li>notification, order and contract;</li><li>payment;</li><li>expediting, inspection and shipping;</li><li>delivery and acceptance;</li><li>correspondence.</li></ul><p>File names follow the pattern \"document type - request number - short description\". In PEMS this is the procurement package record with its documents and communications (covered).</p>"
+    },
+    "keywords": {
+      "fa": "تأمین، تدارکات، خرید، تأمین‌کننده، مناقصه، پیگیری",
+      "en": "procurement, supply, purchase, supplier, tender, expediting"
+    },
+    "related": [
+      "SUP-REF-00"
+    ]
+  }
+}

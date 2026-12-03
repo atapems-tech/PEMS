@@ -1,0 +1,38 @@
+{
+  "kind": "action",
+  "key": "supply-deal-level-edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ویرایش سطح معامله",
+    "en": "Edit deal level"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.update",
+    "parameters": {
+      "recordType": "supply-deal-level",
+      "map": {
+        "code": "code",
+        "title": "title",
+        "titleFa": "titleFa",
+        "upperLimit": "upperLimit",
+        "minQuotations": "minQuotations",
+        "sealedOpening": "sealedOpening",
+        "route": "route",
+        "routeFa": "routeFa",
+        "leadTimeDays": "leadTimeDays",
+        "sortOrder": "sortOrder"
+      },
+      "required": [
+        "code",
+        "title"
+      ]
+    },
+    "success": {
+      "fa": "سطح معامله ذخیره شد.",
+      "en": "Deal level saved."
+    },
+    "redirect": "/p/supply-deal-levels"
+  }
+}

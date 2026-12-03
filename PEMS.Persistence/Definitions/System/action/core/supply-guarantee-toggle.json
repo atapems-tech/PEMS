@@ -1,0 +1,22 @@
+{
+  "kind": "action",
+  "key": "supply-guarantee-toggle",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "فعال یا غیرفعال کردن ضمانت‌نامه",
+    "en": "Activate or deactivate guarantee"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.toggle",
+    "parameters": {
+      "recordType": "supply-guarantee"
+    },
+    "success": {
+      "fa": "وضعیت تغییر کرد.",
+      "en": "Status changed."
+    },
+    "redirect": "/p/supply-guarantees"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "kind": "data-source",
+  "key": "supply-supplier-audit-options",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "گزینه‌های ممیزی تأمین‌کننده",
+    "en": "Supplier audit options"
+  },
+  "payload": {
+    "kind": "provider",
+    "provider": "record-options",
+    "parameters": {
+      "recordType": "supply-supplier-audit",
+      "value": "id"
+    }
+  }
+}

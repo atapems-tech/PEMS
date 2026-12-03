@@ -1,0 +1,46 @@
+{
+  "kind": "data-source",
+  "key": "supply-demand-line-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "فهرست نیاز سالانه‌ی واحد",
+    "en": "Unit annual demand list"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "supply-demand-line",
+      "fields": [
+        "planId",
+        "unitName",
+        "item",
+        "quantity",
+        "unitOfMeasure",
+        "needDate",
+        "estimatedValue",
+        "priority",
+        "packageId",
+        "isActive"
+      ],
+      "search": [
+        "unitName",
+        "item",
+        "unitOfMeasure"
+      ],
+      "lookups": [
+        {
+          "name": "planIdName",
+          "field": "planId",
+          "label": "title"
+        },
+        {
+          "name": "packageIdName",
+          "field": "packageId",
+          "label": "title"
+        }
+      ]
+    }
+  }
+}

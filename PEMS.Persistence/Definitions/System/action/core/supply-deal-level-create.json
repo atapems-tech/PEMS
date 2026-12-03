@@ -1,0 +1,38 @@
+{
+  "kind": "action",
+  "key": "supply-deal-level-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "سطح معامله جدید",
+    "en": "New deal level"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.create",
+    "parameters": {
+      "recordType": "supply-deal-level",
+      "map": {
+        "code": "code",
+        "title": "title",
+        "titleFa": "titleFa",
+        "upperLimit": "upperLimit",
+        "minQuotations": "minQuotations",
+        "sealedOpening": "sealedOpening",
+        "route": "route",
+        "routeFa": "routeFa",
+        "leadTimeDays": "leadTimeDays",
+        "sortOrder": "sortOrder"
+      },
+      "required": [
+        "code",
+        "title"
+      ]
+    },
+    "success": {
+      "fa": "سطح معامله ثبت شد.",
+      "en": "Deal level saved."
+    },
+    "redirect": "/p/supply-deal-levels"
+  }
+}

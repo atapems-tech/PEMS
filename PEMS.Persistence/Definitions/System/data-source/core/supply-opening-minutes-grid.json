@@ -1,0 +1,40 @@
+{
+  "kind": "data-source",
+  "key": "supply-opening-minutes-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "فهرست صورتجلسه‌ی بازگشایی",
+    "en": "Opening minutes list"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "supply-opening-minutes",
+      "fields": [
+        "code",
+        "tenderReference",
+        "routeId",
+        "openingDate",
+        "secretary",
+        "status",
+        "isActive"
+      ],
+      "search": [
+        "code",
+        "tenderReference"
+      ],
+      "sort": [
+        "-code"
+      ],
+      "lookups": [
+        {
+          "name": "routeIdName",
+          "field": "routeId",
+          "label": "code"
+        }
+      ]
+    }
+  }
+}

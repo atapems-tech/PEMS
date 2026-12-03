@@ -1,0 +1,113 @@
+{
+  "kind": "record-type",
+  "key": "supply-deal-level",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "سطح معامله",
+    "en": "Deal level"
+  },
+  "payload": {
+    "titleField": "title",
+    "fields": [
+      {
+        "name": "code",
+        "type": "text",
+        "title": {
+          "fa": "کد",
+          "en": "Code"
+        },
+        "maxLength": 20,
+        "required": true,
+        "unique": true
+      },
+      {
+        "name": "title",
+        "type": "text",
+        "title": {
+          "fa": "عنوان",
+          "en": "Title"
+        },
+        "maxLength": 100,
+        "required": true
+      },
+      {
+        "name": "titleFa",
+        "type": "text",
+        "title": {
+          "fa": "عنوان فارسی",
+          "en": "Persian title"
+        },
+        "maxLength": 100
+      },
+      {
+        "name": "upperLimit",
+        "type": "decimal",
+        "title": {
+          "fa": "سقف مبلغ (خالی = بدون سقف)",
+          "en": "Upper limit (empty = open)"
+        },
+        "precision": 18,
+        "scale": 2
+      },
+      {
+        "name": "minQuotations",
+        "type": "number",
+        "title": {
+          "fa": "حداقل تعداد استعلام",
+          "en": "Minimum quotations"
+        },
+        "min": 0
+      },
+      {
+        "name": "sealedOpening",
+        "type": "bool",
+        "title": {
+          "fa": "بازگشایی پاکات",
+          "en": "Sealed opening"
+        }
+      },
+      {
+        "name": "route",
+        "type": "text",
+        "title": {
+          "fa": "مسیر خرید",
+          "en": "Buying route"
+        },
+        "maxLength": 200
+      },
+      {
+        "name": "routeFa",
+        "type": "text",
+        "title": {
+          "fa": "مسیر خرید (فارسی)",
+          "en": "Buying route (fa)"
+        },
+        "maxLength": 200
+      },
+      {
+        "name": "leadTimeDays",
+        "type": "number",
+        "title": {
+          "fa": "زمان تدارک از درخواست تا سفارش (روز)",
+          "en": "Lead time, request to order (days)"
+        },
+        "min": 0
+      },
+      {
+        "name": "sortOrder",
+        "type": "number",
+        "title": {
+          "fa": "ترتیب",
+          "en": "Order"
+        }
+      }
+    ],
+    "permissions": {
+      "read": "Supply.View",
+      "create": "Supply.Admin",
+      "edit": "Supply.Admin",
+      "delete": "Supply.Admin"
+    }
+  }
+}

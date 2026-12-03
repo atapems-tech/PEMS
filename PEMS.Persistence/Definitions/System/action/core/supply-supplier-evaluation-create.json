@@ -1,0 +1,70 @@
+{
+  "kind": "action",
+  "key": "supply-supplier-evaluation-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ارزیابی عملکرد تأمین‌کننده جدید",
+    "en": "New supplier performance evaluation"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "action.steps",
+    "parameters": {
+      "steps": [
+        {
+          "handler": "record.create",
+          "as": "rec",
+          "parameters": {
+            "recordType": "supply-supplier-evaluation",
+            "map": {
+              "vendorId": "vendorId",
+              "purchaseOrderId": "purchaseOrderId",
+              "kindId": "kindId",
+              "evaluationDate": "evaluationDate",
+              "evaluator": "evaluator",
+              "qualityScore": "qualityScore",
+              "deliveryScore": "deliveryScore",
+              "commercialScore": "commercialScore",
+              "serviceScore": "serviceScore",
+              "documentationScore": "documentationScore",
+              "hseScore": "hseScore",
+              "surveyScore": "surveyScore",
+              "strengths": "strengths",
+              "improvements": "improvements"
+            },
+            "required": [
+              "vendorId",
+              "kindId",
+              "evaluationDate",
+              "qualityScore",
+              "deliveryScore",
+              "commercialScore",
+              "serviceScore",
+              "documentationScore",
+              "hseScore"
+            ],
+            "defaults": {
+              "evaluator": "$user"
+            }
+          }
+        },
+        {
+          "handler": "workflow.start",
+          "values": {
+            "recordId": "step:rec.id"
+          },
+          "parameters": {
+            "workflow": "supply-evaluation-approval",
+            "recordType": "supply-supplier-evaluation"
+          }
+        }
+      ]
+    },
+    "success": {
+      "fa": "ارزیابی عملکرد تأمین‌کننده ثبت شد.",
+      "en": "Supplier performance evaluation saved."
+    },
+    "redirect": "/p/supply-evaluations"
+  }
+}

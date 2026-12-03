@@ -1,0 +1,18 @@
+{
+  "kind": "data-source",
+  "key": "supply-plan-package-options",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "گزینه‌های بسته‌ی برنامه‌ی تأمین",
+    "en": "Plan package options"
+  },
+  "payload": {
+    "kind": "provider",
+    "provider": "record-options",
+    "parameters": {
+      "recordType": "supply-plan-package",
+      "value": "id"
+    }
+  }
+}

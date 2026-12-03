@@ -1,0 +1,56 @@
+{
+  "kind": "data-source",
+  "key": "supply-guarantee-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "فهرست ضمانت‌نامه",
+    "en": "Guarantee list"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "supply-guarantee",
+      "fields": [
+        "code",
+        "typeId",
+        "vendorId",
+        "purchaseOrderId",
+        "routeId",
+        "issuer",
+        "guaranteeNumber",
+        "amount",
+        "issueDate",
+        "expiryDate",
+        "stateId",
+        "isActive"
+      ],
+      "search": [
+        "code",
+        "issuer",
+        "guaranteeNumber"
+      ],
+      "sort": [
+        "-code"
+      ],
+      "lookups": [
+        {
+          "name": "typeIdName",
+          "field": "typeId",
+          "label": "title"
+        },
+        {
+          "name": "routeIdName",
+          "field": "routeId",
+          "label": "code"
+        },
+        {
+          "name": "stateIdName",
+          "field": "stateId",
+          "label": "title"
+        }
+      ]
+    }
+  }
+}

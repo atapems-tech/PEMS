@@ -1,0 +1,22 @@
+{
+  "kind": "action",
+  "key": "supply-purchase-route-toggle",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "فعال یا غیرفعال کردن مسیر خرید",
+    "en": "Activate or deactivate purchase route"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.toggle",
+    "parameters": {
+      "recordType": "supply-purchase-route"
+    },
+    "success": {
+      "fa": "وضعیت تغییر کرد.",
+      "en": "Status changed."
+    },
+    "redirect": "/p/supply-routes"
+  }
+}

@@ -1,0 +1,91 @@
+{
+  "kind": "workflow",
+  "key": "supply-award-approval",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "تأیید انتخاب برنده",
+    "en": "Award approval"
+  },
+  "payload": {
+    "module": "Supply",
+    "context": "Award",
+    "name": "Award approval",
+    "stages": [
+      {
+        "key": "proposed",
+        "name": "Proposed by the committee",
+        "nameFa": "پیشنهاد کمیسیون",
+        "order": 1,
+        "stageType": "Sequential",
+        "responsibleRole": "Supply.Committee",
+        "approvalStrategy": "AnyApproval",
+        "isMandatory": true
+      },
+      {
+        "key": "approval",
+        "name": "Approval by authority",
+        "nameFa": "تأیید مرجع مجاز",
+        "order": 2,
+        "stageType": "Sequential",
+        "responsibleRole": "Supply.Manager",
+        "approvalStrategy": "AnyApproval",
+        "isMandatory": true
+      },
+      {
+        "key": "notification",
+        "name": "Award letter",
+        "nameFa": "ابلاغ برنده",
+        "order": 3,
+        "stageType": "Sequential",
+        "responsibleRole": "Supply.Buyer",
+        "approvalStrategy": "AnyApproval",
+        "isMandatory": true
+      }
+    ],
+    "transitions": [
+      {
+        "from": null,
+        "to": "proposed",
+        "action": "Start",
+        "priority": 0
+      },
+      {
+        "from": "proposed",
+        "to": "approval",
+        "action": "Approve",
+        "priority": 0
+      },
+      {
+        "from": "proposed",
+        "to": null,
+        "action": "Reject",
+        "priority": 0
+      },
+      {
+        "from": "approval",
+        "to": "notification",
+        "action": "Approve",
+        "priority": 0
+      },
+      {
+        "from": "approval",
+        "to": null,
+        "action": "Reject",
+        "priority": 0
+      },
+      {
+        "from": "notification",
+        "to": null,
+        "action": "Approve",
+        "priority": 0
+      },
+      {
+        "from": "notification",
+        "to": null,
+        "action": "Reject",
+        "priority": 0
+      }
+    ]
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "kind": "action",
+  "key": "supply-plan-package-edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ویرایش بسته‌ی برنامه‌ی تأمین",
+    "en": "Edit plan package"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.update",
+    "parameters": {
+      "recordType": "supply-plan-package",
+      "map": {
+        "planId": "planId",
+        "title": "title",
+        "titleFa": "titleFa",
+        "purchaseModelId": "purchaseModelId",
+        "dealLevelId": "dealLevelId",
+        "estimatedValue": "estimatedValue",
+        "needDate": "needDate",
+        "leadTimeDays": "leadTimeDays",
+        "safetyMarginDays": "safetyMarginDays",
+        "owner": "owner",
+        "unitName": "unitName",
+        "stateId": "stateId"
+      },
+      "required": [
+        "planId",
+        "title",
+        "needDate",
+        "leadTimeDays"
+      ]
+    },
+    "success": {
+      "fa": "بسته‌ی برنامه‌ی تأمین ذخیره شد.",
+      "en": "Plan package saved."
+    },
+    "redirect": "/p/supply-plan-packages"
+  }
+}

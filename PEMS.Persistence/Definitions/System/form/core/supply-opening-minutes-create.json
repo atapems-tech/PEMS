@@ -1,0 +1,81 @@
+{
+  "kind": "form",
+  "key": "supply-opening-minutes-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "صورتجلسه‌ی بازگشایی جدید",
+    "en": "New opening minutes"
+  },
+  "payload": {
+    "id": "supply-opening-minutes-create",
+    "openIn": "dialog",
+    "title": {
+      "fa": "صورتجلسه‌ی بازگشایی جدید",
+      "en": "New opening minutes"
+    },
+    "submitLabel": {
+      "fa": "ثبت",
+      "en": "Save"
+    },
+    "actionKey": "supply-opening-minutes-create",
+    "columns": 2,
+    "fields": [
+      {
+        "name": "tenderReference",
+        "label": {
+          "fa": "شماره‌ی مناقصه یا استعلام",
+          "en": "Tender or inquiry number"
+        },
+        "kind": "text",
+        "maxLength": 60,
+        "required": true
+      },
+      {
+        "name": "routeId",
+        "label": {
+          "fa": "مسیر خرید",
+          "en": "Purchase route"
+        },
+        "kind": "select",
+        "optionsFrom": "supply-purchase-route-options"
+      },
+      {
+        "name": "openingDate",
+        "label": {
+          "fa": "تاریخ بازگشایی",
+          "en": "Opening date"
+        },
+        "kind": "date",
+        "required": true
+      },
+      {
+        "name": "secretary",
+        "label": {
+          "fa": "دبیر",
+          "en": "Secretary"
+        },
+        "kind": "text"
+      },
+      {
+        "name": "members",
+        "label": {
+          "fa": "اعضای حاضر",
+          "en": "Members present"
+        },
+        "kind": "textArea",
+        "span": 2,
+        "required": true
+      },
+      {
+        "name": "notes",
+        "label": {
+          "fa": "توضیحات",
+          "en": "Notes"
+        },
+        "kind": "textArea",
+        "span": 2
+      }
+    ]
+  }
+}

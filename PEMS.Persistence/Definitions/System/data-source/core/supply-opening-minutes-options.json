@@ -1,0 +1,18 @@
+{
+  "kind": "data-source",
+  "key": "supply-opening-minutes-options",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "گزینه‌های صورتجلسه‌ی بازگشایی",
+    "en": "Opening minutes options"
+  },
+  "payload": {
+    "kind": "provider",
+    "provider": "record-options",
+    "parameters": {
+      "recordType": "supply-opening-minutes",
+      "value": "id"
+    }
+  }
+}

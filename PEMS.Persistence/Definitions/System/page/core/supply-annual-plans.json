@@ -1,0 +1,123 @@
+{
+  "kind": "page",
+  "key": "supply-annual-plans",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "برنامه‌های سالانه",
+    "en": "Annual plans"
+  },
+  "payload": {
+    "layout": "list-page",
+    "route": "supply-annual-plans",
+    "permission": "Supply.View",
+    "template": "entity-list",
+    "args": {
+      "id": "supply-annual-plans",
+      "url": "/d/supply-annual-plan-grid",
+      "idField": "id",
+      "viewsKey": "supply-annual-plans",
+      "columns": [
+        {
+          "key": "code",
+          "header": {
+            "fa": "شماره",
+            "en": "Number"
+          },
+          "width": 200
+        },
+        {
+          "key": "planYear",
+          "header": {
+            "fa": "سال",
+            "en": "Year"
+          },
+          "width": 160,
+          "type": "number"
+        },
+        {
+          "key": "title",
+          "header": {
+            "fa": "عنوان",
+            "en": "Title"
+          },
+          "width": 200
+        },
+        {
+          "key": "titleFa",
+          "header": {
+            "fa": "عنوان فارسی",
+            "en": "Persian title"
+          },
+          "width": 200
+        },
+        {
+          "key": "status",
+          "header": {
+            "fa": "وضعیت",
+            "en": "Status"
+          },
+          "width": 200
+        },
+        {
+          "key": "isActive",
+          "header": {
+            "fa": "فعال",
+            "en": "Active"
+          },
+          "width": 90,
+          "type": "bool"
+        },
+        {
+          "key": "_actions",
+          "header": {
+            "fa": "عملیات",
+            "en": "Actions"
+          },
+          "type": "actions",
+          "width": 240,
+          "sortable": false,
+          "filterable": false,
+          "actions": [
+            {
+              "key": "open",
+              "label": {
+                "fa": "باز کردن",
+                "en": "Open"
+              },
+              "url": "/p/supply-plan?id={id}",
+              "method": "get"
+            },
+            {
+              "key": "edit",
+              "label": {
+                "fa": "ویرایش",
+                "en": "Edit"
+              },
+              "url": "/f/supply-annual-plan-edit/{id}",
+              "method": "get"
+            },
+            {
+              "key": "toggle",
+              "label": {
+                "fa": "فعال / غیرفعال",
+                "en": "Activate / deactivate"
+              },
+              "url": "/a/supply-annual-plan-toggle",
+              "method": "post",
+              "confirm": {
+                "fa": "وضعیت تغییر کند؟",
+                "en": "Change the status?"
+              }
+            }
+          ]
+        }
+      ],
+      "newUrl": "/f/supply-annual-plan-create",
+      "newLabel": {
+        "fa": "جدید",
+        "en": "New"
+      }
+    }
+  }
+}

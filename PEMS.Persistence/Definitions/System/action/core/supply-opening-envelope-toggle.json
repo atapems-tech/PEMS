@@ -1,0 +1,22 @@
+{
+  "kind": "action",
+  "key": "supply-opening-envelope-toggle",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "فعال یا غیرفعال کردن پیشنهاد بازگشایی‌شده",
+    "en": "Activate or deactivate opened offer"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.toggle",
+    "parameters": {
+      "recordType": "supply-opening-envelope"
+    },
+    "success": {
+      "fa": "وضعیت تغییر کرد.",
+      "en": "Status changed."
+    },
+    "redirect": "/p/supply-opened-offers"
+  }
+}

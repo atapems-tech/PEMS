@@ -1,0 +1,86 @@
+{
+  "kind": "record-type",
+  "key": "supply-opening-envelope",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "پیشنهاد بازگشایی‌شده",
+    "en": "Opened offer"
+  },
+  "payload": {
+    "titleField": "note",
+    "fields": [
+      {
+        "name": "minutesId",
+        "type": "lookup",
+        "title": {
+          "fa": "صورتجلسه‌ی بازگشایی",
+          "en": "Opening minutes"
+        },
+        "target": "supply-opening-minutes",
+        "required": true
+      },
+      {
+        "name": "vendorId",
+        "type": "number",
+        "title": {
+          "fa": "پیشنهاددهنده",
+          "en": "Bidder"
+        },
+        "required": true
+      },
+      {
+        "name": "receivedDate",
+        "type": "date",
+        "title": {
+          "fa": "تاریخ دریافت",
+          "en": "Received"
+        }
+      },
+      {
+        "name": "sealIntact",
+        "type": "bool",
+        "title": {
+          "fa": "پاکت سالم و لاک‌شده",
+          "en": "Seal intact"
+        },
+        "default": true
+      },
+      {
+        "name": "offerAmount",
+        "type": "decimal",
+        "title": {
+          "fa": "مبلغ پیشنهاد",
+          "en": "Offer amount"
+        },
+        "precision": 18,
+        "scale": 2,
+        "min": 0
+      },
+      {
+        "name": "guaranteeId",
+        "type": "lookup",
+        "title": {
+          "fa": "ضمانت‌نامه‌ی شرکت در مناقصه",
+          "en": "Bid guarantee"
+        },
+        "target": "supply-guarantee"
+      },
+      {
+        "name": "note",
+        "type": "text",
+        "title": {
+          "fa": "یادداشت",
+          "en": "Note"
+        },
+        "maxLength": 400
+      }
+    ],
+    "permissions": {
+      "read": "Supply.View",
+      "create": "Supply.Tender",
+      "edit": "Supply.Tender",
+      "delete": "Supply.Approve"
+    }
+  }
+}

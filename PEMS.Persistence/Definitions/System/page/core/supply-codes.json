@@ -1,0 +1,114 @@
+{
+  "kind": "page",
+  "key": "supply-codes",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "کدهای تأمین",
+    "en": "Procurement codes"
+  },
+  "payload": {
+    "layout": "list-page",
+    "route": "supply-codes",
+    "permission": "Supply.View",
+    "template": "entity-list",
+    "args": {
+      "id": "supply-codes",
+      "url": "/d/supply-code-grid",
+      "idField": "id",
+      "viewsKey": "supply-codes",
+      "columns": [
+        {
+          "key": "listKey",
+          "header": {
+            "fa": "فهرست",
+            "en": "List"
+          },
+          "width": 200
+        },
+        {
+          "key": "code",
+          "header": {
+            "fa": "کد",
+            "en": "Code"
+          },
+          "width": 200
+        },
+        {
+          "key": "title",
+          "header": {
+            "fa": "عنوان",
+            "en": "Title"
+          },
+          "width": 200
+        },
+        {
+          "key": "titleFa",
+          "header": {
+            "fa": "عنوان فارسی",
+            "en": "Persian title"
+          },
+          "width": 200
+        },
+        {
+          "key": "sortOrder",
+          "header": {
+            "fa": "ترتیب",
+            "en": "Order"
+          },
+          "width": 160,
+          "type": "number"
+        },
+        {
+          "key": "isActive",
+          "header": {
+            "fa": "فعال",
+            "en": "Active"
+          },
+          "width": 90,
+          "type": "bool"
+        },
+        {
+          "key": "_actions",
+          "header": {
+            "fa": "عملیات",
+            "en": "Actions"
+          },
+          "type": "actions",
+          "width": 240,
+          "sortable": false,
+          "filterable": false,
+          "actions": [
+            {
+              "key": "edit",
+              "label": {
+                "fa": "ویرایش",
+                "en": "Edit"
+              },
+              "url": "/f/supply-code-edit/{id}",
+              "method": "get"
+            },
+            {
+              "key": "toggle",
+              "label": {
+                "fa": "فعال / غیرفعال",
+                "en": "Activate / deactivate"
+              },
+              "url": "/a/supply-code-toggle",
+              "method": "post",
+              "confirm": {
+                "fa": "وضعیت تغییر کند؟",
+                "en": "Change the status?"
+              }
+            }
+          ]
+        }
+      ],
+      "newUrl": "/f/supply-code-create",
+      "newLabel": {
+        "fa": "جدید",
+        "en": "New"
+      }
+    }
+  }
+}

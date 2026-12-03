@@ -1,0 +1,37 @@
+{
+  "kind": "action",
+  "key": "supply-supplier-level-edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ویرایش تغییر سطح تأمین‌کننده",
+    "en": "Edit supplier level change"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.update",
+    "parameters": {
+      "recordType": "supply-supplier-level",
+      "map": {
+        "vendorId": "vendorId",
+        "levelId": "levelId",
+        "effectiveFrom": "effectiveFrom",
+        "reasonId": "reasonId",
+        "evaluationId": "evaluationId",
+        "decidedBy": "decidedBy",
+        "note": "note"
+      },
+      "required": [
+        "vendorId",
+        "levelId",
+        "effectiveFrom",
+        "reasonId"
+      ]
+    },
+    "success": {
+      "fa": "تغییر سطح تأمین‌کننده ذخیره شد.",
+      "en": "Supplier level change saved."
+    },
+    "redirect": "/p/supply-supplier-levels"
+  }
+}

@@ -1,0 +1,149 @@
+{
+  "kind": "page",
+  "key": "supply-awards",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "تصمیم‌های انتخاب برنده",
+    "en": "Award decisions"
+  },
+  "payload": {
+    "layout": "list-page",
+    "route": "supply-awards",
+    "permission": "Supply.View",
+    "template": "entity-list",
+    "args": {
+      "id": "supply-awards",
+      "url": "/d/supply-award-grid",
+      "idField": "id",
+      "viewsKey": "supply-awards",
+      "columns": [
+        {
+          "key": "code",
+          "header": {
+            "fa": "شماره",
+            "en": "Number"
+          },
+          "width": 200
+        },
+        {
+          "key": "routeIdName",
+          "header": {
+            "fa": "مسیر خرید",
+            "en": "Purchase route"
+          },
+          "width": 200
+        },
+        {
+          "key": "minutesIdName",
+          "header": {
+            "fa": "صورتجلسه‌ی بازگشایی",
+            "en": "Opening minutes"
+          },
+          "width": 200
+        },
+        {
+          "key": "committeeDate",
+          "header": {
+            "fa": "تاریخ کمیسیون",
+            "en": "Committee date"
+          },
+          "width": 160,
+          "type": "date"
+        },
+        {
+          "key": "decisionIdName",
+          "header": {
+            "fa": "تصمیم کمیسیون",
+            "en": "Committee decision"
+          },
+          "width": 200
+        },
+        {
+          "key": "winnerVendorId",
+          "header": {
+            "fa": "برنده",
+            "en": "Winner"
+          },
+          "width": 160,
+          "type": "number"
+        },
+        {
+          "key": "awardAmount",
+          "header": {
+            "fa": "مبلغ قرارداد/سفارش",
+            "en": "Award amount"
+          },
+          "width": 160,
+          "type": "number"
+        },
+        {
+          "key": "letterDate",
+          "header": {
+            "fa": "تاریخ ابلاغ برنده",
+            "en": "Award letter date"
+          },
+          "width": 160,
+          "type": "date"
+        },
+        {
+          "key": "status",
+          "header": {
+            "fa": "وضعیت",
+            "en": "Status"
+          },
+          "width": 200
+        },
+        {
+          "key": "isActive",
+          "header": {
+            "fa": "فعال",
+            "en": "Active"
+          },
+          "width": 90,
+          "type": "bool"
+        },
+        {
+          "key": "_actions",
+          "header": {
+            "fa": "عملیات",
+            "en": "Actions"
+          },
+          "type": "actions",
+          "width": 240,
+          "sortable": false,
+          "filterable": false,
+          "actions": [
+            {
+              "key": "edit",
+              "label": {
+                "fa": "ویرایش",
+                "en": "Edit"
+              },
+              "url": "/f/supply-award-edit/{id}",
+              "method": "get"
+            },
+            {
+              "key": "toggle",
+              "label": {
+                "fa": "فعال / غیرفعال",
+                "en": "Activate / deactivate"
+              },
+              "url": "/a/supply-award-toggle",
+              "method": "post",
+              "confirm": {
+                "fa": "وضعیت تغییر کند؟",
+                "en": "Change the status?"
+              }
+            }
+          ]
+        }
+      ],
+      "newUrl": "/f/supply-award-create",
+      "newLabel": {
+        "fa": "جدید",
+        "en": "New"
+      }
+    }
+  }
+}
