@@ -255,8 +255,8 @@ public sealed class DataGridTests
         Assert.Equal("خلاصه آمار", (string?)Config(fa)["texts"]!["summary"]);
         var js = Read("PEMS.UI", "wwwroot", "pems-grid.js");
         Assert.Contains("kpi.hidden = true", js);
-        Assert.Contains("summaryBtn && kpiType.summaryToggle", js);   // Typed Baseline 2026-12-02: only a strip of type collapsible starts hidden
-        Assert.Contains("var TYPES = { minimal: { iconTools: true, filterToggle: true, searchIcon: true, dock: true }, collapsible: { summaryToggle: true }, toolbar: {}, facets: {} };", js);
+        Assert.Contains("summaryBtn && kpiVariant.summaryToggle", js);   // Typed Baseline 2026-12-02: only a strip of variant collapsible starts hidden (SCRUM-1024)
+        Assert.Contains("var VARIANTS = { minimal: { iconTools: true, filterToggle: true, searchIcon: true, dock: true }, collapsible: { summaryToggle: true }, toolbar: {}, facets: {} };", js);
         Assert.Contains("kind === 'summary'", js);
         Assert.Contains("!isActionStrip(kpi)", js);   // an action bar is never docked as the summary strip
         Assert.Contains("c.type === 'actions'", js);
