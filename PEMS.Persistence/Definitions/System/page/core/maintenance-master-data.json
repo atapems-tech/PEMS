@@ -31,6 +31,15 @@
                 "level": 3
               }
             ]
+          },
+          "tab": {
+            "key": "groups",
+            "label": {
+              "en": "Maintenance Groups",
+              "fa": "گروه‌های تعمیراتی"
+            },
+            "icon": "bi-diagram-3",
+            "default": true
           }
         },
         {
@@ -64,6 +73,15 @@
                 }
               }
             ]
+          },
+          "tab": {
+            "key": "groups",
+            "label": {
+              "en": "Maintenance Groups",
+              "fa": "گروه‌های تعمیراتی"
+            },
+            "icon": "bi-diagram-3",
+            "default": true
           }
         },
         {
@@ -132,6 +150,15 @@
             ],
             "pageSize": 15,
             "height": 360
+          },
+          "tab": {
+            "key": "groups",
+            "label": {
+              "en": "Maintenance Groups",
+              "fa": "گروه‌های تعمیراتی"
+            },
+            "icon": "bi-diagram-3",
+            "default": true
           }
         },
         {
@@ -149,6 +176,14 @@
                 "level": 3
               }
             ]
+          },
+          "tab": {
+            "key": "skills",
+            "label": {
+              "en": "Skills",
+              "fa": "مهارت‌ها"
+            },
+            "icon": "bi-mortarboard"
           }
         },
         {
@@ -166,6 +201,14 @@
                 }
               }
             ]
+          },
+          "tab": {
+            "key": "skills",
+            "label": {
+              "en": "Skills",
+              "fa": "مهارت‌ها"
+            },
+            "icon": "bi-mortarboard"
           }
         },
         {
@@ -234,6 +277,14 @@
             ],
             "pageSize": 15,
             "height": 360
+          },
+          "tab": {
+            "key": "skills",
+            "label": {
+              "en": "Skills",
+              "fa": "مهارت‌ها"
+            },
+            "icon": "bi-mortarboard"
           }
         },
         {
@@ -251,6 +302,14 @@
                 "level": 3
               }
             ]
+          },
+          "tab": {
+            "key": "qualifications",
+            "label": {
+              "en": "Qualifications",
+              "fa": "صلاحیت‌ها"
+            },
+            "icon": "bi-patch-check"
           }
         },
         {
@@ -268,6 +327,14 @@
                 }
               }
             ]
+          },
+          "tab": {
+            "key": "qualifications",
+            "label": {
+              "en": "Qualifications",
+              "fa": "صلاحیت‌ها"
+            },
+            "icon": "bi-patch-check"
           }
         },
         {
@@ -336,6 +403,14 @@
             ],
             "pageSize": 15,
             "height": 360
+          },
+          "tab": {
+            "key": "qualifications",
+            "label": {
+              "en": "Qualifications",
+              "fa": "صلاحیت‌ها"
+            },
+            "icon": "bi-patch-check"
           }
         },
         {
@@ -353,6 +428,14 @@
                 "level": 3
               }
             ]
+          },
+          "tab": {
+            "key": "certifications",
+            "label": {
+              "en": "Certifications",
+              "fa": "گواهینامه‌ها"
+            },
+            "icon": "bi-award"
           }
         },
         {
@@ -370,6 +453,14 @@
                 }
               }
             ]
+          },
+          "tab": {
+            "key": "certifications",
+            "label": {
+              "en": "Certifications",
+              "fa": "گواهینامه‌ها"
+            },
+            "icon": "bi-award"
           }
         },
         {
@@ -438,6 +529,14 @@
             ],
             "pageSize": 15,
             "height": 360
+          },
+          "tab": {
+            "key": "certifications",
+            "label": {
+              "en": "Certifications",
+              "fa": "گواهینامه‌ها"
+            },
+            "icon": "bi-award"
           }
         },
         {
@@ -455,6 +554,14 @@
                 "level": 3
               }
             ]
+          },
+          "tab": {
+            "key": "maintenance-types",
+            "label": {
+              "en": "Maintenance Types",
+              "fa": "انواع نگهداری"
+            },
+            "icon": "bi-tags"
           }
         },
         {
@@ -472,6 +579,14 @@
                 }
               }
             ]
+          },
+          "tab": {
+            "key": "maintenance-types",
+            "label": {
+              "en": "Maintenance Types",
+              "fa": "انواع نگهداری"
+            },
+            "icon": "bi-tags"
           }
         },
         {
@@ -540,6 +655,14 @@
             ],
             "pageSize": 15,
             "height": 360
+          },
+          "tab": {
+            "key": "maintenance-types",
+            "label": {
+              "en": "Maintenance Types",
+              "fa": "انواع نگهداری"
+            },
+            "icon": "bi-tags"
           }
         },
         {
@@ -557,6 +680,14 @@
                 "level": 3
               }
             ]
+          },
+          "tab": {
+            "key": "strategy-types",
+            "label": {
+              "en": "Strategy Types",
+              "fa": "انواع استراتژی"
+            },
+            "icon": "bi-diagram-2"
           }
         },
         {
@@ -574,6 +705,14 @@
                 }
               }
             ]
+          },
+          "tab": {
+            "key": "strategy-types",
+            "label": {
+              "en": "Strategy Types",
+              "fa": "انواع استراتژی"
+            },
+            "icon": "bi-diagram-2"
           }
         },
         {
@@ -642,6 +781,14 @@
             ],
             "pageSize": 15,
             "height": 360
+          },
+          "tab": {
+            "key": "strategy-types",
+            "label": {
+              "en": "Strategy Types",
+              "fa": "انواع استراتژی"
+            },
+            "icon": "bi-diagram-2"
           }
         },
         {
@@ -659,6 +806,14 @@
                 "level": 3
               }
             ]
+          },
+          "tab": {
+            "key": "equipment-classes",
+            "label": {
+              "en": "Equipment Classes",
+              "fa": "کلاس‌های تجهیز"
+            },
+            "icon": "bi-gear"
           }
         },
         {
@@ -676,6 +831,14 @@
                 }
               }
             ]
+          },
+          "tab": {
+            "key": "equipment-classes",
+            "label": {
+              "en": "Equipment Classes",
+              "fa": "کلاس‌های تجهیز"
+            },
+            "icon": "bi-gear"
           }
         },
         {
@@ -744,6 +907,14 @@
             ],
             "pageSize": 15,
             "height": 360
+          },
+          "tab": {
+            "key": "equipment-classes",
+            "label": {
+              "en": "Equipment Classes",
+              "fa": "کلاس‌های تجهیز"
+            },
+            "icon": "bi-gear"
           }
         },
         {
@@ -761,6 +932,14 @@
                 "level": 3
               }
             ]
+          },
+          "tab": {
+            "key": "standards",
+            "label": {
+              "en": "Standard References",
+              "fa": "مراجع استاندارد"
+            },
+            "icon": "bi-journal-check"
           }
         },
         {
@@ -778,6 +957,14 @@
                 }
               }
             ]
+          },
+          "tab": {
+            "key": "standards",
+            "label": {
+              "en": "Standard References",
+              "fa": "مراجع استاندارد"
+            },
+            "icon": "bi-journal-check"
           }
         },
         {
@@ -846,6 +1033,14 @@
             ],
             "pageSize": 15,
             "height": 360
+          },
+          "tab": {
+            "key": "standards",
+            "label": {
+              "en": "Standard References",
+              "fa": "مراجع استاندارد"
+            },
+            "icon": "bi-journal-check"
           }
         },
         {
@@ -863,6 +1058,14 @@
                 "level": 3
               }
             ]
+          },
+          "tab": {
+            "key": "activities",
+            "label": {
+              "en": "Activities",
+              "fa": "فعالیت‌ها"
+            },
+            "icon": "bi-list-task"
           }
         },
         {
@@ -880,6 +1083,14 @@
                 }
               }
             ]
+          },
+          "tab": {
+            "key": "activities",
+            "label": {
+              "en": "Activities",
+              "fa": "فعالیت‌ها"
+            },
+            "icon": "bi-list-task"
           }
         },
         {
@@ -948,6 +1159,14 @@
             ],
             "pageSize": 15,
             "height": 360
+          },
+          "tab": {
+            "key": "activities",
+            "label": {
+              "en": "Activities",
+              "fa": "فعالیت‌ها"
+            },
+            "icon": "bi-list-task"
           }
         },
         {
@@ -965,6 +1184,14 @@
                 "level": 3
               }
             ]
+          },
+          "tab": {
+            "key": "failure-modes",
+            "label": {
+              "en": "Failure Modes",
+              "fa": "حالت‌های خرابی"
+            },
+            "icon": "bi-exclamation-triangle"
           }
         },
         {
@@ -1033,6 +1260,14 @@
             ],
             "pageSize": 15,
             "height": 360
+          },
+          "tab": {
+            "key": "failure-modes",
+            "label": {
+              "en": "Failure Modes",
+              "fa": "حالت‌های خرابی"
+            },
+            "icon": "bi-exclamation-triangle"
           }
         },
         {
@@ -1050,6 +1285,14 @@
                 "level": 3
               }
             ]
+          },
+          "tab": {
+            "key": "pm-templates",
+            "label": {
+              "en": "PM Templates",
+              "fa": "قالب‌های PM"
+            },
+            "icon": "bi-calendar-check"
           }
         },
         {
@@ -1118,6 +1361,14 @@
             ],
             "pageSize": 15,
             "height": 360
+          },
+          "tab": {
+            "key": "pm-templates",
+            "label": {
+              "en": "PM Templates",
+              "fa": "قالب‌های PM"
+            },
+            "icon": "bi-calendar-check"
           }
         },
         {
@@ -1135,6 +1386,14 @@
                 "level": 3
               }
             ]
+          },
+          "tab": {
+            "key": "evaluation-profiles",
+            "label": {
+              "en": "Evaluation Profiles",
+              "fa": "پروفایل‌های ارزیابی"
+            },
+            "icon": "bi-sliders"
           }
         },
         {
@@ -1160,6 +1419,14 @@
                 }
               }
             ]
+          },
+          "tab": {
+            "key": "evaluation-profiles",
+            "label": {
+              "en": "Evaluation Profiles",
+              "fa": "پروفایل‌های ارزیابی"
+            },
+            "icon": "bi-sliders"
           }
         },
         {
@@ -1228,6 +1495,14 @@
             ],
             "pageSize": 15,
             "height": 360
+          },
+          "tab": {
+            "key": "evaluation-profiles",
+            "label": {
+              "en": "Evaluation Profiles",
+              "fa": "پروفایل‌های ارزیابی"
+            },
+            "icon": "bi-sliders"
           }
         },
         {
@@ -1245,6 +1520,14 @@
                 "level": 3
               }
             ]
+          },
+          "tab": {
+            "key": "evaluation-profiles",
+            "label": {
+              "en": "Evaluation Profiles",
+              "fa": "پروفایل‌های ارزیابی"
+            },
+            "icon": "bi-sliders"
           }
         },
         {
@@ -1313,6 +1596,15 @@
             ],
             "pageSize": 15,
             "height": 360
+          },
+          "tab": {
+            "key": "evaluation-profiles",
+            "label": {
+              "en": "Evaluation Profiles",
+              "fa": "پروفایل‌های ارزیابی"
+            },
+            "icon": "bi-sliders",
+            "countInTab": false
           }
         },
         {
@@ -1330,6 +1622,14 @@
                 "level": 3
               }
             ]
+          },
+          "tab": {
+            "key": "priority-mappings",
+            "label": {
+              "en": "Priority Mapping",
+              "fa": "نگاشت اولویت"
+            },
+            "icon": "bi-flag"
           }
         },
         {
@@ -1355,6 +1655,14 @@
                 }
               }
             ]
+          },
+          "tab": {
+            "key": "priority-mappings",
+            "label": {
+              "en": "Priority Mapping",
+              "fa": "نگاشت اولویت"
+            },
+            "icon": "bi-flag"
           }
         },
         {
@@ -1423,6 +1731,14 @@
             ],
             "pageSize": 15,
             "height": 360
+          },
+          "tab": {
+            "key": "priority-mappings",
+            "label": {
+              "en": "Priority Mapping",
+              "fa": "نگاشت اولویت"
+            },
+            "icon": "bi-flag"
           }
         }
       ]

@@ -152,8 +152,8 @@
               {
                 "key": "permitNumber",
                 "header": {
-                  "en": "Permit",
-                  "fa": "مجوز"
+                  "en": "Permit no.",
+                  "fa": "شماره مجوز"
                 },
                 "width": 140
               },
@@ -179,7 +179,25 @@
                   "en": "Status",
                   "fa": "وضعیت"
                 },
-                "width": 110
+                "width": 110,
+                "type": "badge"
+              },
+              {
+                "key": "currentStage",
+                "header": {
+                  "en": "Current stage",
+                  "fa": "مرحله‌ی جاری"
+                },
+                "width": 150
+              },
+              {
+                "key": "waitingSince",
+                "header": {
+                  "en": "Waiting since",
+                  "fa": "در انتظار از"
+                },
+                "width": 170,
+                "type": "datetime"
               },
               {
                 "key": "priority",
