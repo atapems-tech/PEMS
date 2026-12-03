@@ -1,0 +1,112 @@
+{
+  "kind": "page",
+  "key": "services-vehicle-handover",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "تحویل خودرو",
+    "en": "Vehicle handover"
+  },
+  "description": {
+    "fa": "تحویل خودرو",
+    "en": "Vehicle handover"
+  },
+  "payload": {
+    "layout": "list-page",
+    "route": "services-vehicle-handover",
+    "template": "entity-list",
+    "args": {
+      "id": "services-vehicle-handover",
+      "url": "/d/services-vehicle-handover-grid",
+      "idField": "id",
+      "viewsKey": "services-vehicle-handover",
+      "columns": [
+        {
+          "key": "handoverAt",
+          "header": {
+            "fa": "تاریخ و ساعت",
+            "en": "Date and time"
+          },
+          "width": 150,
+          "type": "datetime"
+        },
+        {
+          "key": "directionName",
+          "header": {
+            "fa": "تحویل یا عودت",
+            "en": "Handover or return"
+          },
+          "width": 130
+        },
+        {
+          "key": "vehicleRequest",
+          "header": {
+            "fa": "درخواست",
+            "en": "Request"
+          },
+          "width": 130
+        },
+        {
+          "key": "vehicle",
+          "header": {
+            "fa": "خودرو",
+            "en": "Vehicle"
+          },
+          "width": 150
+        },
+        {
+          "key": "plate",
+          "header": {
+            "fa": "پلاک",
+            "en": "Plate"
+          },
+          "width": 110
+        },
+        {
+          "key": "odometerKm",
+          "header": {
+            "fa": "کیلومتر",
+            "en": "Odometer (km)"
+          },
+          "width": 120,
+          "type": "number"
+        },
+        {
+          "key": "receiver",
+          "header": {
+            "fa": "تحویل‌گیرنده",
+            "en": "Receiver"
+          },
+          "width": 150
+        },
+        {
+          "key": "_actions",
+          "header": {
+            "fa": "عملیات",
+            "en": "Actions"
+          },
+          "type": "actions",
+          "width": 160,
+          "sortable": false,
+          "filterable": false,
+          "actions": [
+            {
+              "key": "edit",
+              "label": {
+                "fa": "ویرایش",
+                "en": "Edit"
+              },
+              "url": "/f/services-vehicle-handover-edit/{id}",
+              "method": "get"
+            }
+          ]
+        }
+      ],
+      "newUrl": "/f/services-vehicle-handover-create",
+      "newLabel": {
+        "fa": "تحویل جدید",
+        "en": "New handover"
+      }
+    }
+  }
+}

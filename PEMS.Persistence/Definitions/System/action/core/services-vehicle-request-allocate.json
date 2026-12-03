@@ -1,0 +1,35 @@
+{
+  "kind": "action",
+  "key": "services-vehicle-request-allocate",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "تخصیص خودرو",
+    "en": "Allocate a vehicle"
+  },
+  "description": {
+    "fa": "تخصیص خودرو",
+    "en": "Allocate a vehicle"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.update",
+    "permission": "Services.Vehicle",
+    "parameters": {
+      "recordType": "services-vehicle-request",
+      "map": {
+        "feasibilityId": "feasibilityId",
+        "plate": "plate",
+        "driver": "driver"
+      },
+      "required": [
+        "feasibilityId"
+      ]
+    },
+    "success": {
+      "fa": "ذخیره شد.",
+      "en": "Saved."
+    },
+    "redirect": "/p/services-vehicle-request"
+  }
+}

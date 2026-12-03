@@ -1,0 +1,58 @@
+{
+  "kind": "workflow",
+  "key": "services-taxi-request-approval",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "تأیید درخواست آژانس",
+    "en": "Taxi request approval"
+  },
+  "description": {
+    "fa": "تأیید درخواست آژانس",
+    "en": "Taxi request approval"
+  },
+  "payload": {
+    "module": "Services",
+    "context": "TaxiRequest",
+    "name": "Taxi request approval",
+    "stages": [
+      {
+        "key": "head-approval",
+        "name": "Services head approval",
+        "nameFa": "تأیید رئیس خدمات",
+        "order": 1,
+        "stageType": "Sequential",
+        "responsibleRole": "Services.Manager",
+        "approvalStrategy": "AnyApproval",
+        "isMandatory": true,
+        "businessStatus": "head-approval"
+      }
+    ],
+    "transitions": [
+      {
+        "from": null,
+        "to": "head-approval",
+        "action": "Start",
+        "priority": 0,
+        "label": "Submit",
+        "labelFa": "ارسال"
+      },
+      {
+        "from": "head-approval",
+        "to": null,
+        "action": "Approve",
+        "priority": 0,
+        "label": "Approve",
+        "labelFa": "تأیید"
+      },
+      {
+        "from": "head-approval",
+        "to": null,
+        "action": "Reject",
+        "priority": 0,
+        "label": "Reject",
+        "labelFa": "رد"
+      }
+    ]
+  }
+}

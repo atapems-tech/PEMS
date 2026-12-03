@@ -1,0 +1,47 @@
+{
+  "kind": "data-source",
+  "key": "services-shuttle-log-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "فهرست گزارش سرویس",
+    "en": "Shuttle log list"
+  },
+  "description": {
+    "fa": "فهرست گزارش سرویس",
+    "en": "Shuttle log list"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "services-shuttle-log",
+      "fields": [
+        "logDate",
+        "route",
+        "shiftId",
+        "vehicle",
+        "driver",
+        "plannedTime",
+        "departureTime",
+        "passengers",
+        "delayMinutes"
+      ],
+      "search": [
+        "route",
+        "vehicle",
+        "driver"
+      ],
+      "sort": [
+        "-logDate"
+      ],
+      "lookups": [
+        {
+          "name": "shiftName",
+          "field": "shiftId",
+          "label": "title"
+        }
+      ]
+    }
+  }
+}

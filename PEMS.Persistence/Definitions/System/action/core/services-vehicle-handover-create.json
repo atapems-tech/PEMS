@@ -1,0 +1,52 @@
+{
+  "kind": "action",
+  "key": "services-vehicle-handover-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ثبت: تحویل خودرو",
+    "en": "Create: Vehicle handover"
+  },
+  "description": {
+    "fa": "ثبت: تحویل خودرو",
+    "en": "Create: Vehicle handover"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "action.steps",
+    "parameters": {
+      "steps": [
+        {
+          "handler": "record.create",
+          "as": "row",
+          "parameters": {
+            "recordType": "services-vehicle-handover",
+            "map": {
+              "directionId": "directionId",
+              "vehicleRequest": "vehicleRequest",
+              "vehicle": "vehicle",
+              "modelYear": "modelYear",
+              "plate": "plate",
+              "odometerKm": "odometerKm",
+              "receiver": "receiver",
+              "handoverAt": "handoverAt"
+            },
+            "required": [
+              "directionId",
+              "vehicle",
+              "plate",
+              "odometerKm",
+              "receiver",
+              "handoverAt"
+            ]
+          }
+        }
+      ]
+    },
+    "success": {
+      "fa": "ثبت شد.",
+      "en": "Saved."
+    },
+    "redirect": "/p/services-vehicle-handover"
+  }
+}

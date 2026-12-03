@@ -1,0 +1,40 @@
+{
+  "kind": "data-source",
+  "key": "services-taxi-request-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "فهرست درخواست آژانس",
+    "en": "Taxi request list"
+  },
+  "description": {
+    "fa": "فهرست درخواست آژانس",
+    "en": "Taxi request list"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "services-taxi-request",
+      "fields": [
+        "number",
+        "requestDate",
+        "forPerson",
+        "unit",
+        "outOrigin",
+        "outDestination",
+        "outAt",
+        "status"
+      ],
+      "search": [
+        "number",
+        "forPerson",
+        "unit",
+        "outDestination"
+      ],
+      "sort": [
+        "-requestDate"
+      ]
+    }
+  }
+}

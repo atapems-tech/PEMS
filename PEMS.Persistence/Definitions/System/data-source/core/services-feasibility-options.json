@@ -1,0 +1,22 @@
+{
+  "kind": "data-source",
+  "key": "services-feasibility-options",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "پاسخ درخواست (گزینه‌ها)",
+    "en": "Request answers (choices)"
+  },
+  "description": {
+    "fa": "پاسخ درخواست (گزینه‌ها)",
+    "en": "Request answers (choices)"
+  },
+  "payload": {
+    "kind": "provider",
+    "provider": "record-options",
+    "parameters": {
+      "recordType": "services-feasibility",
+      "label": "title"
+    }
+  }
+}

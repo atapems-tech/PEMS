@@ -1,0 +1,28 @@
+{
+  "kind": "data-source",
+  "key": "services-flights-by-result",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "پروازها به تفکیک نتیجه",
+    "en": "Flights by result"
+  },
+  "description": {
+    "fa": "پروازها به تفکیک نتیجه",
+    "en": "Flights by result"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record-aggregate",
+    "parameters": {
+      "recordType": "services-flight-request",
+      "groupBy": "resultId",
+      "measures": [
+        {
+          "name": "flights",
+          "fn": "count"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "kind": "data-source",
+  "key": "services-handover-direction-options",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "نوع تحویل (گزینه‌ها)",
+    "en": "Handover directions (choices)"
+  },
+  "description": {
+    "fa": "نوع تحویل (گزینه‌ها)",
+    "en": "Handover directions (choices)"
+  },
+  "payload": {
+    "kind": "provider",
+    "provider": "record-options",
+    "parameters": {
+      "recordType": "services-handover-direction",
+      "label": "title"
+    }
+  }
+}

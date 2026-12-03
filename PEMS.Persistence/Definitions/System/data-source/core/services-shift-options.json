@@ -1,0 +1,22 @@
+{
+  "kind": "data-source",
+  "key": "services-shift-options",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "نوبت کاری (گزینه‌ها)",
+    "en": "Shifts (choices)"
+  },
+  "description": {
+    "fa": "نوبت کاری (گزینه‌ها)",
+    "en": "Shifts (choices)"
+  },
+  "payload": {
+    "kind": "provider",
+    "provider": "record-options",
+    "parameters": {
+      "recordType": "services-shift",
+      "label": "title"
+    }
+  }
+}

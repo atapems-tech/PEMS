@@ -1,0 +1,118 @@
+{
+  "kind": "record-type",
+  "key": "services-shuttle-log",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "گزارش سرویس",
+    "en": "Shuttle log"
+  },
+  "description": {
+    "fa": "گزارش سرویس",
+    "en": "Shuttle log"
+  },
+  "payload": {
+    "titleField": "route",
+    "fields": [
+      {
+        "name": "logDate",
+        "type": "date",
+        "title": {
+          "fa": "تاریخ",
+          "en": "Date"
+        },
+        "default": "$now",
+        "required": true
+      },
+      {
+        "name": "route",
+        "type": "text",
+        "title": {
+          "fa": "مسیر",
+          "en": "Route"
+        },
+        "maxLength": 200,
+        "required": true
+      },
+      {
+        "name": "shiftId",
+        "type": "lookup",
+        "target": "services-shift",
+        "title": {
+          "fa": "نوبت",
+          "en": "Shift"
+        },
+        "required": true
+      },
+      {
+        "name": "vehicle",
+        "type": "text",
+        "title": {
+          "fa": "خودرو",
+          "en": "Vehicle"
+        },
+        "maxLength": 100
+      },
+      {
+        "name": "driver",
+        "type": "text",
+        "title": {
+          "fa": "راننده",
+          "en": "Driver"
+        },
+        "maxLength": 100
+      },
+      {
+        "name": "plannedTime",
+        "type": "text",
+        "title": {
+          "fa": "ساعت برنامه",
+          "en": "Planned time"
+        },
+        "maxLength": 5
+      },
+      {
+        "name": "departureTime",
+        "type": "text",
+        "title": {
+          "fa": "ساعت حرکت",
+          "en": "Departure time"
+        },
+        "maxLength": 5
+      },
+      {
+        "name": "passengers",
+        "type": "number",
+        "title": {
+          "fa": "تعداد مسافر",
+          "en": "Passengers"
+        },
+        "min": 0
+      },
+      {
+        "name": "delayMinutes",
+        "type": "number",
+        "title": {
+          "fa": "تأخیر (دقیقه)",
+          "en": "Delay (minutes)"
+        },
+        "min": 0
+      },
+      {
+        "name": "problem",
+        "type": "text",
+        "title": {
+          "fa": "مشکل یا علت تأخیر",
+          "en": "Problem or delay reason"
+        },
+        "multiline": true
+      }
+    ],
+    "permissions": {
+      "read": "Services.View",
+      "create": "Services.Vehicle",
+      "edit": "Services.Vehicle",
+      "delete": "Services.Manage"
+    }
+  }
+}

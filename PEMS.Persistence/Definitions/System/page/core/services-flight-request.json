@@ -1,0 +1,120 @@
+{
+  "kind": "page",
+  "key": "services-flight-request",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ثبت پرواز",
+    "en": "Flight register"
+  },
+  "description": {
+    "fa": "ثبت پرواز",
+    "en": "Flight register"
+  },
+  "payload": {
+    "layout": "list-page",
+    "route": "services-flight-request",
+    "template": "entity-list",
+    "args": {
+      "id": "services-flight-request",
+      "url": "/d/services-flight-request-grid",
+      "idField": "id",
+      "viewsKey": "services-flight-request",
+      "columns": [
+        {
+          "key": "registerDate",
+          "header": {
+            "fa": "تاریخ ثبت",
+            "en": "Registered"
+          },
+          "width": 120,
+          "type": "date"
+        },
+        {
+          "key": "person",
+          "header": {
+            "fa": "شخص",
+            "en": "Person"
+          },
+          "width": 150
+        },
+        {
+          "key": "personGroupName",
+          "header": {
+            "fa": "گروه پرسنلی",
+            "en": "Person group"
+          },
+          "width": 150
+        },
+        {
+          "key": "travellerName",
+          "header": {
+            "fa": "مسافر",
+            "en": "Traveller"
+          },
+          "width": 110
+        },
+        {
+          "key": "route",
+          "header": {
+            "fa": "مسیر",
+            "en": "Route"
+          },
+          "width": 180
+        },
+        {
+          "key": "flightDate",
+          "header": {
+            "fa": "تاریخ پرواز",
+            "en": "Flight date"
+          },
+          "width": 120,
+          "type": "date"
+        },
+        {
+          "key": "resultName",
+          "header": {
+            "fa": "نتیجه",
+            "en": "Result"
+          },
+          "width": 120
+        },
+        {
+          "key": "quotaPeriod",
+          "header": {
+            "fa": "دوره‌ی سهمیه",
+            "en": "Quota period"
+          },
+          "width": 120
+        },
+        {
+          "key": "_actions",
+          "header": {
+            "fa": "عملیات",
+            "en": "Actions"
+          },
+          "type": "actions",
+          "width": 160,
+          "sortable": false,
+          "filterable": false,
+          "actions": [
+            {
+              "key": "edit",
+              "label": {
+                "fa": "ویرایش",
+                "en": "Edit"
+              },
+              "url": "/f/services-flight-request-edit/{id}",
+              "method": "get"
+            }
+          ]
+        }
+      ],
+      "newUrl": "/f/services-flight-request-create",
+      "newLabel": {
+        "fa": "ثبت پرواز",
+        "en": "New flight"
+      }
+    }
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "kind": "data-source",
+  "key": "services-vehicle-type-options",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "انواع خودرو (گزینه‌ها)",
+    "en": "Vehicle types (choices)"
+  },
+  "description": {
+    "fa": "انواع خودرو (گزینه‌ها)",
+    "en": "Vehicle types (choices)"
+  },
+  "payload": {
+    "kind": "provider",
+    "provider": "record-options",
+    "parameters": {
+      "recordType": "services-vehicle-type",
+      "label": "title"
+    }
+  }
+}

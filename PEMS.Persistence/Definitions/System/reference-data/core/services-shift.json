@@ -1,0 +1,39 @@
+{
+  "kind": "reference-data",
+  "key": "services-shift",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "نوبت کاری",
+    "en": "Shifts"
+  },
+  "description": {
+    "fa": "نوبت کاری",
+    "en": "Shifts"
+  },
+  "payload": {
+    "list": "services-shift",
+    "recordType": "services-shift",
+    "owner": "platform",
+    "rows": [
+      {
+        "key": "DAY",
+        "values": {
+          "code": "DAY",
+          "title": "Day work",
+          "titleFa": "روزکار",
+          "displayOrder": 10
+        }
+      },
+      {
+        "key": "SHIFT",
+        "values": {
+          "code": "SHIFT",
+          "title": "Shift work",
+          "titleFa": "نوبت‌کار",
+          "displayOrder": 20
+        }
+      }
+    ]
+  }
+}

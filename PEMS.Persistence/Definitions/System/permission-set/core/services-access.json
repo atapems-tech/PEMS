@@ -1,0 +1,125 @@
+{
+  "kind": "permission-set",
+  "key": "services-access",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "خدمات و پشتیبانی: مجوزها",
+    "en": "Services and support: permissions"
+  },
+  "description": {
+    "fa": "خدمات و پشتیبانی: مجوزها",
+    "en": "Services and support: permissions"
+  },
+  "payload": {
+    "module": "Services",
+    "permissions": [
+      {
+        "name": "Services.View",
+        "title": {
+          "fa": "مشاهده‌ی خدمات و پشتیبانی",
+          "en": "View services and support"
+        }
+      },
+      {
+        "name": "Services.Request",
+        "title": {
+          "fa": "ثبت درخواست خدمت",
+          "en": "Request a service"
+        }
+      },
+      {
+        "name": "Services.Vehicle",
+        "title": {
+          "fa": "تخصیص خودرو و ثبت سرویس",
+          "en": "Allocate vehicles and log shuttles"
+        }
+      },
+      {
+        "name": "Services.Travel",
+        "title": {
+          "fa": "ثبت پرواز و سفر",
+          "en": "Register flights and travel"
+        }
+      },
+      {
+        "name": "Services.Manage",
+        "title": {
+          "fa": "مدیریت خدمات و پشتیبانی",
+          "en": "Manage services and support"
+        },
+        "destructive": true
+      }
+    ],
+    "roles": [
+      {
+        "name": "Services.Manager",
+        "title": {
+          "fa": "مدیر خدمات",
+          "en": "Services manager"
+        }
+      },
+      {
+        "name": "Services.Analyst",
+        "title": {
+          "fa": "کارشناس خدمات",
+          "en": "Services analyst"
+        }
+      },
+      {
+        "name": "Services.VehicleOfficer",
+        "title": {
+          "fa": "مسئول نقلیه",
+          "en": "Vehicle officer"
+        }
+      },
+      {
+        "name": "Services.TravelOfficer",
+        "title": {
+          "fa": "مسئول سفر",
+          "en": "Travel officer"
+        }
+      }
+    ],
+    "grants": [
+      {
+        "permission": "Services.View",
+        "roles": [
+          "Services.Manager",
+          "Services.Analyst",
+          "Services.VehicleOfficer",
+          "Services.TravelOfficer"
+        ]
+      },
+      {
+        "permission": "Services.Request",
+        "roles": [
+          "Services.Manager",
+          "Services.Analyst",
+          "Services.VehicleOfficer",
+          "Services.TravelOfficer"
+        ]
+      },
+      {
+        "permission": "Services.Vehicle",
+        "roles": [
+          "Services.Manager",
+          "Services.VehicleOfficer"
+        ]
+      },
+      {
+        "permission": "Services.Travel",
+        "roles": [
+          "Services.Manager",
+          "Services.TravelOfficer"
+        ]
+      },
+      {
+        "permission": "Services.Manage",
+        "roles": [
+          "Services.Manager"
+        ]
+      }
+    ]
+  }
+}

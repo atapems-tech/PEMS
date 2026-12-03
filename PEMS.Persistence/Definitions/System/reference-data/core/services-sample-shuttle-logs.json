@@ -1,0 +1,50 @@
+{
+  "kind": "reference-data",
+  "key": "services-sample-shuttle-logs",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "گزارش سرویس نمونه (ساختگی)",
+    "en": "Sample shuttle logs (synthetic)"
+  },
+  "description": {
+    "fa": "گزارش سرویس نمونه (ساختگی)",
+    "en": "Sample shuttle logs (synthetic)"
+  },
+  "payload": {
+    "list": "services-sample-shuttle-logs",
+    "recordType": "services-shuttle-log",
+    "owner": "application",
+    "sample": true,
+    "rows": [
+      {
+        "key": "DEMO-SH-001",
+        "values": {
+          "logDate": "2030-01-05",
+          "route": "RT-01",
+          "shiftId": "DAY",
+          "vehicle": "BUS-01",
+          "driver": "DRV-02",
+          "plannedTime": "06:30",
+          "departureTime": "06:35",
+          "passengers": 32,
+          "delayMinutes": 5
+        }
+      },
+      {
+        "key": "DEMO-SH-002",
+        "values": {
+          "logDate": "2030-01-05",
+          "route": "RT-02",
+          "shiftId": "SHIFT",
+          "vehicle": "BUS-02",
+          "driver": "DRV-03",
+          "plannedTime": "18:00",
+          "departureTime": "18:00",
+          "passengers": 27,
+          "delayMinutes": 0
+        }
+      }
+    ]
+  }
+}

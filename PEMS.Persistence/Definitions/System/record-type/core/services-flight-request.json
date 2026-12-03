@@ -1,0 +1,120 @@
+{
+  "kind": "record-type",
+  "key": "services-flight-request",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ثبت پرواز",
+    "en": "Flight register"
+  },
+  "description": {
+    "fa": "ثبت پرواز",
+    "en": "Flight register"
+  },
+  "payload": {
+    "titleField": "person",
+    "fields": [
+      {
+        "name": "registerDate",
+        "type": "date",
+        "title": {
+          "fa": "تاریخ ثبت",
+          "en": "Register date"
+        },
+        "default": "$now"
+      },
+      {
+        "name": "person",
+        "type": "text",
+        "title": {
+          "fa": "شخص",
+          "en": "Person"
+        },
+        "maxLength": 100,
+        "required": true
+      },
+      {
+        "name": "personGroupId",
+        "type": "lookup",
+        "target": "services-person-group",
+        "title": {
+          "fa": "گروه پرسنلی",
+          "en": "Person group"
+        },
+        "required": true
+      },
+      {
+        "name": "travellerId",
+        "type": "lookup",
+        "target": "services-traveller",
+        "title": {
+          "fa": "مسافر",
+          "en": "Traveller"
+        },
+        "required": true
+      },
+      {
+        "name": "route",
+        "type": "text",
+        "title": {
+          "fa": "مسیر",
+          "en": "Route"
+        },
+        "maxLength": 200,
+        "required": true
+      },
+      {
+        "name": "flightDate",
+        "type": "date",
+        "title": {
+          "fa": "تاریخ پرواز",
+          "en": "Flight date"
+        },
+        "required": true
+      },
+      {
+        "name": "externalRequestNo",
+        "type": "text",
+        "title": {
+          "fa": "شماره‌ی درخواست (سامانه‌ی منابع انسانی یا سفر)",
+          "en": "Request number (HR or travel system)"
+        },
+        "maxLength": 50
+      },
+      {
+        "name": "resultId",
+        "type": "lookup",
+        "target": "services-flight-result",
+        "title": {
+          "fa": "نتیجه",
+          "en": "Result"
+        },
+        "required": true
+      },
+      {
+        "name": "quotaPeriod",
+        "type": "text",
+        "title": {
+          "fa": "دوره‌ی سهمیه",
+          "en": "Quota period"
+        },
+        "maxLength": 20
+      },
+      {
+        "name": "notes",
+        "type": "text",
+        "title": {
+          "fa": "توضیحات",
+          "en": "Notes"
+        },
+        "multiline": true
+      }
+    ],
+    "permissions": {
+      "read": "Services.View",
+      "create": "Services.Travel",
+      "edit": "Services.Travel",
+      "delete": "Services.Manage"
+    }
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "kind": "form",
+  "key": "services-vehicle-request-allocate",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "تخصیص خودرو",
+    "en": "Allocate a vehicle"
+  },
+  "description": {
+    "fa": "تخصیص خودرو",
+    "en": "Allocate a vehicle"
+  },
+  "payload": {
+    "id": "services-vehicle-request-allocate",
+    "openIn": "dialog",
+    "title": {
+      "fa": "تخصیص خودرو",
+      "en": "Allocate a vehicle"
+    },
+    "submitLabel": {
+      "fa": "ذخیره",
+      "en": "Save"
+    },
+    "actionKey": "services-vehicle-request-allocate",
+    "columns": 2,
+    "warnOnLeave": true,
+    "fields": [
+      {
+        "name": "feasibilityId",
+        "label": {
+          "fa": "پاسخ",
+          "en": "Answer"
+        },
+        "kind": "select",
+        "optionsFrom": "services-feasibility-options",
+        "required": true
+      },
+      {
+        "name": "plate",
+        "label": {
+          "fa": "پلاک",
+          "en": "Plate"
+        },
+        "kind": "text",
+        "maxLength": 20
+      },
+      {
+        "name": "driver",
+        "label": {
+          "fa": "راننده",
+          "en": "Driver"
+        },
+        "kind": "text",
+        "maxLength": 100
+      }
+    ]
+  }
+}

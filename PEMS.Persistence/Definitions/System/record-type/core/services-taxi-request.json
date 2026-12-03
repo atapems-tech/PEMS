@@ -1,0 +1,147 @@
+{
+  "kind": "record-type",
+  "key": "services-taxi-request",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "درخواست آژانس",
+    "en": "Taxi request"
+  },
+  "description": {
+    "fa": "درخواست آژانس",
+    "en": "Taxi request"
+  },
+  "payload": {
+    "titleField": "number",
+    "fields": [
+      {
+        "name": "number",
+        "type": "text",
+        "title": {
+          "fa": "شماره",
+          "en": "Number"
+        },
+        "maxLength": 30,
+        "numbering": "TX-{jyyyy}-{seq:4}",
+        "unique": true
+      },
+      {
+        "name": "requestDate",
+        "type": "date",
+        "title": {
+          "fa": "تاریخ درخواست",
+          "en": "Request date"
+        },
+        "default": "$now"
+      },
+      {
+        "name": "forPerson",
+        "type": "text",
+        "title": {
+          "fa": "برای شخص",
+          "en": "For person"
+        },
+        "maxLength": 100,
+        "required": true
+      },
+      {
+        "name": "unit",
+        "type": "text",
+        "title": {
+          "fa": "واحد",
+          "en": "Unit"
+        },
+        "maxLength": 100,
+        "required": true
+      },
+      {
+        "name": "requester",
+        "type": "user",
+        "title": {
+          "fa": "درخواست‌کننده",
+          "en": "Requester"
+        },
+        "default": "$user"
+      },
+      {
+        "name": "outOrigin",
+        "type": "text",
+        "title": {
+          "fa": "مبدأ رفت",
+          "en": "Outbound origin"
+        },
+        "maxLength": 200,
+        "required": true
+      },
+      {
+        "name": "outDestination",
+        "type": "text",
+        "title": {
+          "fa": "مقصد رفت",
+          "en": "Outbound destination"
+        },
+        "maxLength": 200,
+        "required": true
+      },
+      {
+        "name": "outAt",
+        "type": "datetime",
+        "title": {
+          "fa": "زمان رفت",
+          "en": "Outbound time"
+        },
+        "required": true
+      },
+      {
+        "name": "returnOrigin",
+        "type": "text",
+        "title": {
+          "fa": "مبدأ برگشت",
+          "en": "Return origin"
+        },
+        "maxLength": 200
+      },
+      {
+        "name": "returnDestination",
+        "type": "text",
+        "title": {
+          "fa": "مقصد برگشت",
+          "en": "Return destination"
+        },
+        "maxLength": 200
+      },
+      {
+        "name": "returnAt",
+        "type": "datetime",
+        "title": {
+          "fa": "زمان برگشت",
+          "en": "Return time"
+        }
+      },
+      {
+        "name": "notes",
+        "type": "text",
+        "title": {
+          "fa": "توضیحات",
+          "en": "Notes"
+        },
+        "multiline": true
+      },
+      {
+        "name": "status",
+        "type": "status",
+        "title": {
+          "fa": "وضعیت",
+          "en": "Status"
+        },
+        "workflow": "services-taxi-request-approval"
+      }
+    ],
+    "permissions": {
+      "read": "Services.View",
+      "create": "Services.Request",
+      "edit": "Services.Request",
+      "delete": "Services.Manage"
+    }
+  }
+}

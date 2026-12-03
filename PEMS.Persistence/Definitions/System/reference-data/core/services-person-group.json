@@ -1,0 +1,48 @@
+{
+  "kind": "reference-data",
+  "key": "services-person-group",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "گروه پرسنلی (سهمیه)",
+    "en": "Person groups (quota)"
+  },
+  "description": {
+    "fa": "گروه پرسنلی (سهمیه)",
+    "en": "Person groups (quota)"
+  },
+  "payload": {
+    "list": "services-person-group",
+    "recordType": "services-person-group",
+    "owner": "platform",
+    "rows": [
+      {
+        "key": "ROTATING",
+        "values": {
+          "code": "ROTATING",
+          "title": "Rotating shift",
+          "titleFa": "نوبت‌کاری چرخشی",
+          "displayOrder": 10
+        }
+      },
+      {
+        "key": "DAY_LOCAL",
+        "values": {
+          "code": "DAY_LOCAL",
+          "title": "Day work, local",
+          "titleFa": "روزکار بومی",
+          "displayOrder": 20
+        }
+      },
+      {
+        "key": "DAY_NONLOCAL",
+        "values": {
+          "code": "DAY_NONLOCAL",
+          "title": "Day work, non-local",
+          "titleFa": "روزکار غیربومی",
+          "displayOrder": 30
+        }
+      }
+    ]
+  }
+}

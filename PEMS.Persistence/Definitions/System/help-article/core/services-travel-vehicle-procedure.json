@@ -1,0 +1,46 @@
+{
+  "kind": "help-article",
+  "key": "services-travel-vehicle-procedure",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "روش اجرایی سفر و نقلیه",
+    "en": "Travel and vehicle procedure"
+  },
+  "description": {
+    "fa": "روش اجرایی سفر و نقلیه",
+    "en": "Travel and vehicle procedure"
+  },
+  "payload": {
+    "code": "SS-PROC-02",
+    "category": "services",
+    "categoryTitle": {
+      "fa": "خدمات و پشتیبانی",
+      "en": "Services and support"
+    },
+    "categoryIcon": "bi-briefcase",
+    "type": "Workflow",
+    "order": 2,
+    "roles": [
+      "Services.Manager",
+      "Services.VehicleOfficer",
+      "Services.TravelOfficer"
+    ],
+    "title": {
+      "fa": "روش اجرایی سفر و نقلیه",
+      "en": "Travel and vehicle procedure"
+    },
+    "summary": {
+      "fa": "درخواست خودرو، آژانس، سرویس و پرواز: نقش‌ها، گام‌ها و سوابق.",
+      "en": "Vehicle, taxi, shuttle and flight requests: who does what, steps and records."
+    },
+    "body": {
+      "fa": "<h2>هدف</h2><p>تأمین خودرو، آژانس، سرویس رفت‌وآمد و پرواز مأموریت در سقف سهمیه برای کارکنان و واحدها.</p><h2>نقش‌ها</h2><ul><li>مدیر خدمات: تأیید درخواست‌ها و موارد خارج از سهمیه.</li><li>مسئول نقلیه: تخصیص خودرو و راننده، ثبت تحویل، عودت و سرویس‌ها.</li><li>مسئول سفر: بررسی درخواست پرواز با سهمیه و ثبت نتیجه.</li><li>درخواست‌کننده: ثبت درخواست.</li></ul><h2>گام‌ها</h2><ol><li>درخواست‌کننده درخواست خودرو یا آژانس را ثبت می‌کند.</li><li>رئیس خدمات آن را تأیید یا رد می‌کند.</li><li>مسئول نقلیه پاسخ، پلاک و راننده را ثبت می‌کند یا «امکان‌پذیر نیست» اعلام می‌کند.</li><li>تحویل و عودت با کیلومتر ثبت می‌شود.</li><li>مسئول سفر هر درخواست پرواز را با نتیجه و دوره‌ی سهمیه ثبت می‌کند.</li><li>سرویس طبق برنامه اجرا و هر حرکت با تعداد مسافر و تأخیر ثبت می‌شود.</li><li>گزارش ماهانه درخواست‌ها به تفکیک نوع خودرو، درصد پاسخ مثبت، پروازهای تأییدشده و تأخیر سرویس را نشان می‌دهد.</li></ol><h2>سوابق</h2><p>درخواست خودرو، تحویل خودرو، درخواست آژانس، ثبت پرواز، گزارش سرویس.</p>",
+      "en": "<h2>Purpose</h2><p>Serve staff and units with vehicles, taxi rides, shuttles and business-travel flights within the travel quota.</p><h2>Roles</h2><ul><li>Services manager: approves requests and out-of-quota cases.</li><li>Vehicle officer: allocates vehicle and driver, records handover, return and shuttle runs.</li><li>Travel officer: checks flight requests against the quota and records the result.</li><li>Requester: files the request.</li></ul><h2>Steps</h2><ol><li>The requester files a vehicle or taxi request.</li><li>The services head approves or rejects it.</li><li>The vehicle officer records the answer, the plate and the driver, or answers not feasible.</li><li>Handover and return are recorded with the odometer.</li><li>The travel officer registers each flight request with its result and quota period.</li><li>The shuttle runs by plan; each run is logged with passengers and delay.</li><li>The monthly report shows requests by vehicle type, the positive-answer rate, approved flights and shuttle delays.</li></ol><h2>Records</h2><p>Vehicle request, vehicle handover, taxi request, flight register, shuttle log.</p>"
+    },
+    "keywords": {
+      "fa": "خودرو، آژانس، سرویس، پرواز، سهمیه، سفر",
+      "en": "vehicle, taxi, shuttle, flight, quota, travel"
+    }
+  }
+}

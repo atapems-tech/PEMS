@@ -1,0 +1,104 @@
+{
+  "kind": "record-type",
+  "key": "services-vehicle-handover",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "تحویل خودرو",
+    "en": "Vehicle handover"
+  },
+  "description": {
+    "fa": "تحویل خودرو",
+    "en": "Vehicle handover"
+  },
+  "payload": {
+    "titleField": "plate",
+    "fields": [
+      {
+        "name": "directionId",
+        "type": "lookup",
+        "target": "services-handover-direction",
+        "title": {
+          "fa": "تحویل یا عودت",
+          "en": "Handover or return"
+        },
+        "required": true
+      },
+      {
+        "name": "vehicle",
+        "type": "text",
+        "title": {
+          "fa": "خودرو",
+          "en": "Vehicle"
+        },
+        "maxLength": 100,
+        "required": true
+      },
+      {
+        "name": "modelYear",
+        "type": "number",
+        "title": {
+          "fa": "سال ساخت",
+          "en": "Model year"
+        },
+        "min": 1900,
+        "max": 2200
+      },
+      {
+        "name": "plate",
+        "type": "text",
+        "title": {
+          "fa": "پلاک",
+          "en": "Plate"
+        },
+        "maxLength": 20,
+        "required": true
+      },
+      {
+        "name": "odometerKm",
+        "type": "number",
+        "title": {
+          "fa": "کیلومتر",
+          "en": "Odometer (km)"
+        },
+        "min": 0,
+        "required": true
+      },
+      {
+        "name": "receiver",
+        "type": "text",
+        "title": {
+          "fa": "تحویل‌گیرنده",
+          "en": "Receiver"
+        },
+        "maxLength": 100,
+        "required": true
+      },
+      {
+        "name": "handoverAt",
+        "type": "datetime",
+        "title": {
+          "fa": "تاریخ و ساعت",
+          "en": "Date and time"
+        },
+        "default": "$now",
+        "required": true
+      },
+      {
+        "name": "vehicleRequest",
+        "type": "text",
+        "title": {
+          "fa": "شماره‌ی درخواست خودرو",
+          "en": "Vehicle request number"
+        },
+        "maxLength": 30
+      }
+    ],
+    "permissions": {
+      "read": "Services.View",
+      "create": "Services.Vehicle",
+      "edit": "Services.Vehicle",
+      "delete": "Services.Manage"
+    }
+  }
+}

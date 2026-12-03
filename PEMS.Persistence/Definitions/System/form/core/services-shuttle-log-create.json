@@ -1,0 +1,121 @@
+{
+  "kind": "form",
+  "key": "services-shuttle-log-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "گزارش سرویس جدید",
+    "en": "New shuttle log"
+  },
+  "description": {
+    "fa": "گزارش سرویس جدید",
+    "en": "New shuttle log"
+  },
+  "payload": {
+    "id": "services-shuttle-log-create",
+    "openIn": "dialog",
+    "title": {
+      "fa": "گزارش سرویس جدید",
+      "en": "New shuttle log"
+    },
+    "submitLabel": {
+      "fa": "ثبت",
+      "en": "Submit"
+    },
+    "actionKey": "services-shuttle-log-create",
+    "columns": 2,
+    "warnOnLeave": true,
+    "fields": [
+      {
+        "name": "logDate",
+        "label": {
+          "fa": "تاریخ",
+          "en": "Date"
+        },
+        "kind": "date",
+        "required": true
+      },
+      {
+        "name": "route",
+        "label": {
+          "fa": "مسیر",
+          "en": "Route"
+        },
+        "kind": "text",
+        "maxLength": 200,
+        "required": true
+      },
+      {
+        "name": "shiftId",
+        "label": {
+          "fa": "نوبت",
+          "en": "Shift"
+        },
+        "kind": "select",
+        "optionsFrom": "services-shift-options",
+        "required": true
+      },
+      {
+        "name": "vehicle",
+        "label": {
+          "fa": "خودرو",
+          "en": "Vehicle"
+        },
+        "kind": "text",
+        "maxLength": 100
+      },
+      {
+        "name": "driver",
+        "label": {
+          "fa": "راننده",
+          "en": "Driver"
+        },
+        "kind": "text",
+        "maxLength": 100
+      },
+      {
+        "name": "plannedTime",
+        "label": {
+          "fa": "ساعت برنامه",
+          "en": "Planned time"
+        },
+        "kind": "time"
+      },
+      {
+        "name": "departureTime",
+        "label": {
+          "fa": "ساعت حرکت",
+          "en": "Departure time"
+        },
+        "kind": "time"
+      },
+      {
+        "name": "passengers",
+        "label": {
+          "fa": "تعداد مسافر",
+          "en": "Passengers"
+        },
+        "kind": "number",
+        "min": 0
+      },
+      {
+        "name": "delayMinutes",
+        "label": {
+          "fa": "تأخیر (دقیقه)",
+          "en": "Delay (minutes)"
+        },
+        "kind": "number",
+        "min": 0
+      },
+      {
+        "name": "problem",
+        "label": {
+          "fa": "مشکل یا علت تأخیر",
+          "en": "Problem or delay reason"
+        },
+        "kind": "textarea",
+        "span": 2
+      }
+    ]
+  }
+}

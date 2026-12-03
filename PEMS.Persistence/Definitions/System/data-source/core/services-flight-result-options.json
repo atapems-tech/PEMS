@@ -1,0 +1,22 @@
+{
+  "kind": "data-source",
+  "key": "services-flight-result-options",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "نتیجه‌ی درخواست پرواز (گزینه‌ها)",
+    "en": "Flight request results (choices)"
+  },
+  "description": {
+    "fa": "نتیجه‌ی درخواست پرواز (گزینه‌ها)",
+    "en": "Flight request results (choices)"
+  },
+  "payload": {
+    "kind": "provider",
+    "provider": "record-options",
+    "parameters": {
+      "recordType": "services-flight-result",
+      "label": "title"
+    }
+  }
+}
