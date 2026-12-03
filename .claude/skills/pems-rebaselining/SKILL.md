@@ -61,6 +61,13 @@ So the two owner gates are **exception gates, not start gates**:
 - Keep the reference source and build immutable. Reuse the build while the declared baseline hash is unchanged; never migrate its database with current code.
 - Rebuild current code for every relevant slice. Reuse its dedicated seeded rebaseline database only while its schema version and fixture integrity are known; record both. Recreate it from the recorded seed when uncertain.
 - Keep reference and current ports, databases, fixture identities, roles, languages and viewports separate and stable so later rebaselining tasks do not repeat setup.
+- **One environment per session (SCRUM-931).** Start the comparison from your own worktree with `npm run rebaseline:local`. Your session (the worktree folder name, or `-Session`) gets:
+  - its own ports;
+  - its own current database `PEMS_AUDIT_REBASE_<SESSION>`;
+  - its own state and logs;
+  - its own host names `<session>-old.localhost` and `<session>-new.localhost`. Open these, not `127.0.0.1`, so the two sign-ins do not push each other out.
+
+  Stop it with `npm run rebaseline:stop` from the same worktree: it stops only your apps. Never stop or reuse another session's apps, ports or database. Details are in `tools/rebaseline/README.md`.
 - Before a comparison, prove that both sides use the intended SHA, database, role, language, viewport and equivalent data. Otherwise the verdict is `Not comparable`.
 
 ## Work one bounded capability or integration corner at a time

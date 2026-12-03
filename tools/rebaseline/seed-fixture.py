@@ -173,7 +173,8 @@ def main():
     parser.add_argument("--secrets", default=os.path.join(HERE, "..", "..", "env", "local.secrets.env"),
                         help="secrets file with Rebaseline__AuditPassword (the password of the audit admin); never printed")
     a = parser.parse_args()
-    if a.database not in SAFE_DATABASES and not a.any_database:
+    # SCRUM-931: a session copy of the current database (PEMS_AUDIT_REBASE_<SESSION>) is an audit database too
+    if a.database not in SAFE_DATABASES and not a.database.startswith("PEMS_AUDIT_REBASE_") and not a.any_database:
         raise SystemExit(f"refusing to seed {a.database}: only {', '.join(SAFE_DATABASES)} (use --any-database for another audit copy)")
     fixture = json.load(open(a.fixture, encoding="utf-8"))
     audit_password = os.environ.get("Rebaseline__AuditPassword") or read_secret(a.secrets, "Rebaseline__AuditPassword")

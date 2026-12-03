@@ -3,6 +3,12 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-03 - SCRUM-931: one rebaselining audit environment per session
+
+### Changed
+
+- Developer tooling only. `npm run rebaseline:local` now gives each worktree (session) its own ports (the first free pair from 5102), its own copy of the current audit database (`PEMS_AUDIT_REBASE_<SESSION>`), its own state and logs, and its own host names (`<session>-old.localhost`, `<session>-new.localhost`). Parallel sessions no longer overwrite each other's definitions or sign-ins. `npm run rebaseline:stop` stops only the apps of its own session (`-All` stops every session, `-DropDatabase` drops the copy).
+
 ## 2026-12-03 - SCRUM-894: links into forms carry the values the form reads
 
 ### Fixed
