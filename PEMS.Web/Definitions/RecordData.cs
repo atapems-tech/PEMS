@@ -554,7 +554,10 @@ public static class RecordSchemaApplier
             if ((root["parameters"] as JsonObject)?["steps"] is JsonArray s) steps.AddRange(s.OfType<JsonObject>());
             foreach (var step in steps)
                 if (EntityJson.Str(step["handler"]) is { } h && h.StartsWith("record.", StringComparison.Ordinal))
+                {
                     problems.AddRange(Usage($"action {d.Key}", step["parameters"] as JsonObject, byKey));
+                    problems.AddRange(SourceUsage($"action {d.Key}", step["parameters"] as JsonObject, byKey));   // SCRUM-1004
+                }
         }
         return problems;
     }
@@ -575,5 +578,19 @@ public static class RecordSchemaApplier
         if (parameters["measures"] is JsonArray measures) foreach (var m in measures.OfType<JsonObject>()) if (EntityJson.Str(m["field"]) is { } f) names.Add(f);
         foreach (var n in names.Distinct(StringComparer.Ordinal))
             if (RecordFields.Of(type, n) is null) yield return $"{where}: '{n}' is not a field of the record type {type.Key}.";
+    }
+
+    /// <summary>SCRUM-1004: the names record.createFrom reads from its source record type (the keys of map, where, match, and order).</summary>
+    public static IEnumerable<string> SourceUsage(string where, JsonObject? parameters, IReadOnlyDictionary<string, RecordType> types)
+    {
+        if (parameters?["source"] is not JsonObject source) yield break;
+        var key = EntityJson.Str(source["recordType"]);
+        if (key is null || !types.TryGetValue(key, out var type)) { yield return $"{where}: the source record type '{key}' does not exist."; yield break; }
+        var names = new List<string>();
+        if (parameters["map"] is JsonObject map) names.AddRange(map.Select(m => m.Key));
+        foreach (var o in new[] { "where", "match" }) if (source[o] is JsonObject obj) names.AddRange(obj.Select(x => x.Key));
+        if (EntityJson.Str(source["order"]) is { } order) names.Add(order);
+        foreach (var n in names.Distinct(StringComparer.Ordinal))
+            if (RecordFields.Of(type, n) is null) yield return $"{where}: '{n}' is not a field of the source record type {type.Key}.";
     }
 }
