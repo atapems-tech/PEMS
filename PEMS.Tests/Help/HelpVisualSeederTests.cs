@@ -1,6 +1,4 @@
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.DependencyInjection;
-using PEMS.Persistence.Seed;
 using PEMS.Tests.TestSupport;
 
 namespace PEMS.Tests.Help;
@@ -16,14 +14,8 @@ public class HelpVisualSeederTests
     private static PEMS.Persistence.Context.PEMSDbContext CreateContext(string dbName) =>
         PemsDbContextFactory.CreateInMemory($"HelpVisualSeeder_{dbName}");
 
-    private static async Task SeedAllAsync(PEMS.Persistence.Context.PEMSDbContext ctx)
-    {
-        var services = new ServiceCollection();
-        services.AddSingleton(ctx);
-        var provider = services.BuildServiceProvider();
-        await HelpContentSeeder.SeedAsync(provider);
-        await HelpVisualSeeder.SeedAsync(provider);
-    }
+    // SCRUM-1138: the articles and their visuals are the shipped help-article definitions now (both seeders were removed); applied the way the start does
+    private static Task SeedAllAsync(PEMS.Persistence.Context.PEMSDbContext ctx) => ShippedHelpArticles.ApplyAsync(ctx);
 
     [Fact]
     public async Task SeedAsync_RunTwice_DoesNotCreateDuplicateVisuals()

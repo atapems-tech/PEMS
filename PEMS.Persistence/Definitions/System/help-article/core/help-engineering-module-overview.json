@@ -1,0 +1,47 @@
+{
+  "kind": "help-article",
+  "key": "help-engineering-module-overview",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "معرفی ماژول مهندسی",
+    "en": "Engineering Module Overview"
+  },
+  "description": {
+    "fa": "ماژول مهندسی چه چیزهایی را پوشش می‌دهد و اجزای آن چگونه به هم وصل‌اند.",
+    "en": "What the Engineering module covers and how its pieces connect."
+  },
+  "payload": {
+    "code": "engineering-module-overview",
+    "category": "engineering",
+    "categoryTitle": {
+      "fa": "مهندسی",
+      "en": "Engineering"
+    },
+    "categoryIcon": "bi-file-earmark-text",
+    "categoryOrder": 1,
+    "type": "Module",
+    "order": 0,
+    "title": {
+      "fa": "معرفی ماژول مهندسی",
+      "en": "Engineering Module Overview"
+    },
+    "summary": {
+      "fa": "ماژول مهندسی چه چیزهایی را پوشش می‌دهد و اجزای آن چگونه به هم وصل‌اند.",
+      "en": "What the Engineering module covers and how its pieces connect."
+    },
+    "body": {
+      "fa": "<p>ماژول مهندسی چرخه‌ی عمر مدارک مهندسی را مدیریت می‌کند: ایجاد، بازبینی داخلی (Check → IDC → Approval → Issue)، ویرایش‌ها، نامه‌ی ارسال مدارک (Transmittal) به طرف‌های بیرونی، و ارتباط با رکوردهای مرتبط (تجهیز، قرارداد، فروشنده). این ماژول وجود دارد تا هر مدرک فنی صادرشده یک تاریخچه‌ی قابل‌ردیابی و مجاز داشته باشد - چه کسی تهیه کرد، چه کسی بررسی کرد، چه کسی تایید کرد، و تحت کدام ویرایش صادر شد.</p><p>مفاهیم کلیدی: <strong>مدرک (Document)</strong> رکورد پایدار است (شماره، عنوان، دیسیپلین، وضعیت فعلی)؛ <strong>ویرایش (Revision)</strong> نسخه‌ی مشخصی از محتوای همان مدرک است، با وضعیت و نتیجه‌ی بازبینی کارفرمای مخصوص به خودش؛ <strong>IDC</strong> (بازبینی بین‌دیسیپلینی) بازبینی داخلی و مشورتیِ سایر دیسیپلین‌های مهندسی پیش از تایید رسمی است.</p>",
+      "en": "<p>The Engineering module manages the lifecycle of engineering documents: creation, internal review (Check → IDC → Approval → Issue), revisions, transmittals to external parties, and links to related records (equipment, contracts, vendors). It exists so that every issued technical document has a traceable, authorized history - who prepared it, who checked it, who approved it, and under what revision it was issued.</p><p>Key concepts: a <strong>Document</strong> is the persistent record (number, title, discipline, current status); a <strong>Revision</strong> is a specific version of that document's content, with its own status and its own client-review outcome; <strong>IDC</strong> (Inter-Discipline Check) is the internal, advisory review by other engineering disciplines before formal approval.</p>"
+    },
+    "keywords": {
+      "fa": "مهندسی,ماژول,معرفی,چرخه عمر مدرک",
+      "en": "engineering,module,overview,document lifecycle"
+    },
+    "related": [
+      "engineering-documents-overview",
+      "document-workflow",
+      "idc-inter-discipline-check"
+    ]
+  }
+}

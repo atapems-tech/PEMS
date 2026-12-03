@@ -1,0 +1,43 @@
+{
+  "kind": "help-article",
+  "key": "help-material-requisitions-overview",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "درخواست مواد (MR)",
+    "en": "Material Requisitions (MR)"
+  },
+  "description": {
+    "fa": "چگونه یک نیاز به مواد از درخواست تا تدارکات پیش می‌رود.",
+    "en": "How a material need moves from request to procurement."
+  },
+  "payload": {
+    "code": "material-requisitions-overview",
+    "category": "cmms",
+    "categoryTitle": {
+      "fa": "نگهداری و تعمیرات",
+      "en": "CMMS"
+    },
+    "categoryIcon": "bi-tools",
+    "categoryOrder": 2,
+    "type": "Page",
+    "helpKey": "MaterialRequisitions.Index",
+    "order": 12,
+    "title": {
+      "fa": "درخواست مواد (MR)",
+      "en": "Material Requisitions (MR)"
+    },
+    "summary": {
+      "fa": "چگونه یک نیاز به مواد از درخواست تا تدارکات پیش می‌رود.",
+      "en": "How a material need moves from request to procurement."
+    },
+    "body": {
+      "fa": "<p>درخواست مواد (MR) نیاز به مواد/قطعات یدکی را ثبت می‌کند و مراحل Draft → Submitted → Under Technical Review → Approved → Issued to Procurement → Closed را طی می‌کند (یا در مسیر به Cancelled می‌رود). این پل بین تشخیص نیاز به مواد توسط نگهداری/مهندسی و تامین واقعیِ آن توسط تدارکات است.</p>",
+      "en": "<p>A Material Requisition (MR) records a need for material/spare parts and moves through Draft → Submitted → Under Technical Review → Approved → Issued to Procurement → Closed (or Cancelled along the way). This is the bridge between maintenance/engineering identifying a material need and procurement actually sourcing it.</p>"
+    },
+    "keywords": {
+      "fa": "درخواست مواد,mr,تدارکات",
+      "en": "material requisition,mr,mrq,procurement"
+    }
+  }
+}

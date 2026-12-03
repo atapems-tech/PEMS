@@ -1,0 +1,48 @@
+{
+  "kind": "help-article",
+  "key": "help-admin-roles-overview",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "مدیریت نقش‌ها",
+    "en": "Role Administration"
+  },
+  "description": {
+    "fa": "فهرست نقش‌های سیستمی که مجوزها و اختیار گردش‌کار روی آن‌ها ساخته شده.",
+    "en": "The list of system roles that permissions and workflow authority are built on."
+  },
+  "payload": {
+    "code": "admin-roles-overview",
+    "category": "administration",
+    "categoryTitle": {
+      "fa": "مدیریت سامانه",
+      "en": "Administration"
+    },
+    "categoryIcon": "bi-shield-lock",
+    "categoryOrder": 4,
+    "type": "Page",
+    "helpKey": "Admin.Roles.Index",
+    "order": 18,
+    "title": {
+      "fa": "مدیریت نقش‌ها",
+      "en": "Role Administration"
+    },
+    "summary": {
+      "fa": "فهرست نقش‌های سیستمی که مجوزها و اختیار گردش‌کار روی آن‌ها ساخته شده.",
+      "en": "The list of system roles that permissions and workflow authority are built on."
+    },
+    "body": {
+      "fa": "<p>این صفحه نقش‌های سیستم را فهرست می‌کند - همان نقش‌هایی که در سراسر PEMS هم برای بررسی‌های ثابت نقش (مثلاً چه کسی می‌تواند Check یک مدرک مهندسی را انجام دهد) و، در جاهایی که استفاده می‌شود، مجوزهای پویای ماژول ارجاع داده می‌شوند. تخصیص یک نقش به کاربر همان چیزی است که تعیین می‌کند به کدام صفحات، اقدامات و مراحل گردش‌کار دسترسی دارد.</p>",
+      "en": "<p>This page lists the system's roles - the same roles referenced throughout PEMS for both static role checks (e.g. who can perform a Check on an engineering document) and, where used, dynamic module permissions. Assigning a role to a user is what determines which pages, actions and workflow stages they can reach.</p>"
+    },
+    "keywords": {
+      "fa": "نقش‌ها,مدیریت نقش,نقش سیستمی",
+      "en": "roles,role administration,system roles"
+    },
+    "related": [
+      "users-roles-permissions-overview",
+      "admin-users-overview",
+      "admin-permission-matrix-overview"
+    ]
+  }
+}

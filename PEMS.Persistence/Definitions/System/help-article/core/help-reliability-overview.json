@@ -1,0 +1,48 @@
+{
+  "kind": "help-article",
+  "key": "help-reliability-overview",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "تحلیل قابلیت‌اطمینان (MTBF / MTTR / Availability / Bad Actors)",
+    "en": "Reliability Analysis (MTBF / MTTR / Availability / Bad Actors)"
+  },
+  "description": {
+    "fa": "فرمول‌هایی که PEMS واقعاً محاسبه می‌کند، و همان یک عادتِ ثبت داده که همه‌ی این‌ها بی‌صدا به آن وابسته‌اند.",
+    "en": "The exact formulas PEMS actually calculates, and the one data-entry habit they silently depend on."
+  },
+  "payload": {
+    "code": "reliability-overview",
+    "category": "cmms",
+    "categoryTitle": {
+      "fa": "نگهداری و تعمیرات",
+      "en": "CMMS"
+    },
+    "categoryIcon": "bi-tools",
+    "categoryOrder": 2,
+    "type": "Workflow",
+    "helpKey": "Reliability.Overview",
+    "order": 27,
+    "title": {
+      "fa": "تحلیل قابلیت‌اطمینان (MTBF / MTTR / Availability / Bad Actors)",
+      "en": "Reliability Analysis (MTBF / MTTR / Availability / Bad Actors)"
+    },
+    "summary": {
+      "fa": "فرمول‌هایی که PEMS واقعاً محاسبه می‌کند، و همان یک عادتِ ثبت داده که همه‌ی این‌ها بی‌صدا به آن وابسته‌اند.",
+      "en": "The exact formulas PEMS actually calculates, and the one data-entry habit they silently depend on."
+    },
+    "body": {
+      "fa": "<p>این صفحه (و داشبورد سازمانیِ غنی‌تر، که همین محتوای راهنما را به اشتراک می‌گذارد) معیارهای قابلیت‌اطمینان در سطح ناوگان و کلاس را نشان می‌دهد که <strong>کاملاً از روی رکوردهای واقعیِ خرابی</strong> محاسبه شده‌اند - هیچ‌کدام دستی وارد یا تخمین زده نشده‌اند.</p><p><strong>فرمول‌های تاییدشده (دقیق، از خودِ کد محاسبه):</strong></p><ul><li><strong>MTBF</strong> (میانگین زمان بین خرابی‌ها) نیازمند حداقل ۲ رکورد خرابی برای یک تجهیز است: بازه‌ی زمانی از اولین تا آخرین خرابیِ ثبت‌شده، تقسیم‌بر (تعداد خرابی − ۱). تجهیزی با ۰ یا ۱ رکورد خرابی مقدار MTBF ندارد.</li><li><strong>MTTR</strong> (میانگین زمان تعمیر) میانگینِ مدت واقعیِ تعمیر دستورهای کار (تاریخ شروع تا تاریخ تکمیل) مرتبط با آن خرابی‌هاست - فقط خرابی‌هایی که یک دستور کارِ تکمیل‌شده‌ی مرتبط دارند سهیم‌اند.</li><li><strong>Availability</strong> = MTBF / (MTBF + MTTR) × ۱۰۰ - فرمول استاندارد Inherent Availability، فقط وقتی هر دو MTBF و MTTR در دسترس باشند محاسبه می‌شود. <strong>محدودیت تاییدشده:</strong> این نتیجه از نظر ریاضی به بازه‌ی ۰-۱۰۰٪ محدود نیست - اگر دستور کارِ مرتبط مدت نامعتبری داشته باشد (تاریخ تکمیل قبل از تاریخ شروع ثبت شده باشد)، MTTR می‌تواند منفی شود و Availability را بالای ۱۰۰٪ ببرد؛ PEMS در حال حاضر در برابر این حالت محافظتی ندارد.</li><li><strong>Bad Actors</strong> (بدترین N تجهیز) بر اساس تعداد خرابی، سپس ساعات توقف، در بازه‌ی زمانیِ انتخاب‌شده رتبه‌بندی می‌شوند؛ تعداد «خرابیِ تکراری» هر کدام از یک قاعده‌ی تاییدشده‌ی پنجره‌ی ۹۰روزه استفاده می‌کند - تکرار همان حالت خرابی درون ۹۰ روز، تکراری شمرده می‌شود.</li></ul><p><strong>محدودیت تاییدشده:</strong> نمودارهای Pareto حالت خرابی و علت خرابی در این صفحه، و شاخص پوشش طبقه‌بندیِ خرابی (Failure Taxonomy Coverage) در صفحه‌ی کیفیت داده، به یک فیلد طبقه‌بندیِ ساختاریافته‌ی حالت/علت خرابی وابسته‌اند که در حال حاضر توسط هیچ روندی در PEMS پر نمی‌شود. این نمودارها و این شاخص ممکن است داده‌ی کم یا هیچ نشان دهند حتی وقتی فیلد متنیِ حالت/علت خرابی (که Bad Actors بالا از آن استفاده می‌کند) کاملاً پر شده باشد - این یک شکاف در اتصال داده است، نه نشانه‌ی سلامت یا ناسلامتیِ ناوگان.</p><p><strong>واقعیت حیاتیِ یکپارچگیِ داده (تاییدشده):</strong> یک رکورد خرابی <em>هرگز</em> از طریق فرم مخصوص خودش ساخته نمی‌شود. فقط وقتی یک دستور کار با فیلدهای کدگذاریِ خرابیِ ISO 14224 خودش (کد حالت خرابی، کد علت خرابی، علت ریشه‌ای، ساعات توقف) پرشده تکمیل شود، به‌صورت خودکار همگام می‌شود - عمداً، تا رکورد خرابی هرگز منبع حقیقتِ دومِ مستقلاً قابل‌ویرایش نباشد. یعنی: اگر تکنسین‌ها هنگام بستن یک دستور کار اصلاحی/اضطراری آن فیلدها را رد کنند، آن خرابی برای همه‌ی معیارهای این صفحه نامرئی می‌ماند - MTBF، MTTR، Availability و Bad Actors بی‌صدا تصویر واقعی آن تجهیز را کم‌تر از واقع نشان می‌دهند، بدون هیچ خطا یا هشداری.</p>",
+      "en": "<p>This page (and the richer Enterprise Dashboard, which shares this same Help content) shows fleet- and class-level reliability metrics computed <strong>entirely from real Failure Records</strong> - nothing here is manually entered or estimated.</p><p><strong>Verified formulas (exact, from the calculation code):</strong></p><ul><li><strong>MTBF</strong> (Mean Time Between Failures) requires at least 2 failure records for a piece of equipment: it is the time span from the first to the last recorded failure, divided by (failure count − 1). An equipment with 0 or 1 failure record has no MTBF value.</li><li><strong>MTTR</strong> (Mean Time To Repair) is the average of the actual Work Order repair durations (Start Date to Completion Date) for the Work Orders linked to those failures - only failures with a linked, completed Work Order contribute.</li><li><strong>Availability</strong> = MTBF / (MTBF + MTTR) × 100 - the standard Inherent Availability formula, calculated only when both MTBF and MTTR are available. <strong>Verified limitation:</strong> this result is not mathematically bounded to 0-100% - if a linked Work Order has an invalid duration (Completion Date recorded before Start Date), MTTR can go negative and push Availability above 100%; PEMS does not currently guard against this.</li><li><strong>Bad Actors</strong> (top-N worst equipment) are ranked by failure count, then downtime hours, within the selected date range; each one's \"repeat failure\" count uses a verified 90-day window rule - the same failure mode recurring within 90 days counts as a repeat.</li></ul><p><strong>Known limitation (verified):</strong> the Failure Mode and Failure Cause Pareto charts on this page, and the Failure Taxonomy Coverage indicator on the Data Quality page, rely on a structured failure-mode/cause classification field that is not currently populated by any PEMS workflow. These charts and this indicator may show little or no data even when the free-text failure mode/cause used by Bad Actors above is fully populated - this is a data-wiring gap, not a sign of a healthy or unhealthy fleet.</p><p><strong>Critical data-integrity fact (verified):</strong> a Failure Record is <em>never</em> created through its own form. It is automatically synced only when a Work Order is completed with its ISO 14224 failure-coding fields (Failure Mode Code, Failure Cause Code, Root Cause, Downtime Hours) filled in - by design, so Failure Record is never a second, independently-editable source of truth. This means: if technicians skip those fields when closing a Corrective/Emergency Work Order, that failure is invisible to every metric on this page - MTBF, MTTR, Availability and Bad Actors will silently understate the real picture for that equipment, with no error or warning shown anywhere.</p>"
+    },
+    "keywords": {
+      "fa": "قابلیت اطمینان,mtbf,mttr,availability,bad actor,رکورد خرابی",
+      "en": "reliability,mtbf,mttr,availability,bad actor,failure record"
+    },
+    "related": [
+      "rcm-fmea-overview",
+      "criticality-assessment-overview",
+      "maintenance-strategy-overview"
+    ]
+  }
+}

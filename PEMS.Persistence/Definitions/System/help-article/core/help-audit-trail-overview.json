@@ -1,0 +1,42 @@
+{
+  "kind": "help-article",
+  "key": "help-audit-trail-overview",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ردگیری رویدادها (Audit Trail)",
+    "en": "Audit Trail"
+  },
+  "description": {
+    "fa": "PEMS چگونه به‌صورت خودکار ثبت می‌کند چه کسی چه چیزی را تغییر داده، برای هر رکورد ردگیری‌شده.",
+    "en": "How PEMS records who changed what, automatically, for every tracked record."
+  },
+  "payload": {
+    "code": "audit-trail-overview",
+    "category": "administration",
+    "categoryTitle": {
+      "fa": "مدیریت سامانه",
+      "en": "Administration"
+    },
+    "categoryIcon": "bi-shield-lock",
+    "categoryOrder": 4,
+    "type": "Module",
+    "order": 1,
+    "title": {
+      "fa": "ردگیری رویدادها (Audit Trail)",
+      "en": "Audit Trail"
+    },
+    "summary": {
+      "fa": "PEMS چگونه به‌صورت خودکار ثبت می‌کند چه کسی چه چیزی را تغییر داده، برای هر رکورد ردگیری‌شده.",
+      "en": "How PEMS records who changed what, automatically, for every tracked record."
+    },
+    "body": {
+      "fa": "<p>هر رکورد مهم در PEMS به‌صورت خودکار توسط گزارش ممیزی (Audit Log) پوشش داده می‌شود: وقتی رکوردی ساخته، ویرایش یا حذف می‌شود، سیستم ثبت می‌کند چه کسی تغییر را انجام داده، چه زمانی، و (برای ویرایش‌ها) کدام فیلدها تغییر کرده‌اند - بدون نیاز به هیچ اقدام اضافه از سازنده‌ی آن ویژگی. این جدا از، و علاوه‌بر، هر تاریخچه‌ی مخصوص گردش‌کار (مثل جدول زمانی Check/IDC/Approval/Issue خودِ یک مدرک مهندسی) است.</p>",
+      "en": "<p>Every significant record in PEMS is automatically covered by the audit log: when a record is created, modified or deleted, the system captures who made the change, when, and (for edits) which fields changed - with no extra action needed from whoever built that feature. This is separate from, and in addition to, any workflow-specific history (such as an engineering document's own Check/IDC/Approval/Issue timeline).</p>"
+    },
+    "keywords": {
+      "fa": "گزارش ممیزی,ردگیری رویدادها,تاریخچه تغییرات",
+      "en": "audit log,audit trail,change history"
+    }
+  }
+}

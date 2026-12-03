@@ -1,0 +1,42 @@
+{
+  "kind": "help-article",
+  "key": "help-users-roles-permissions-overview",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "کاربران، نقش‌ها و مجوزها",
+    "en": "Users, Roles and Permissions"
+  },
+  "description": {
+    "fa": "کنترل دسترسی در PEMS چگونه کار می‌کند: نقش‌ها، و تفاوت بین یک نقش و یک مجوز مشخص.",
+    "en": "How access control works in PEMS: roles, and the difference between a role and a specific permission."
+  },
+  "payload": {
+    "code": "users-roles-permissions-overview",
+    "category": "administration",
+    "categoryTitle": {
+      "fa": "مدیریت سامانه",
+      "en": "Administration"
+    },
+    "categoryIcon": "bi-shield-lock",
+    "categoryOrder": 4,
+    "type": "Module",
+    "order": 0,
+    "title": {
+      "fa": "کاربران، نقش‌ها و مجوزها",
+      "en": "Users, Roles and Permissions"
+    },
+    "summary": {
+      "fa": "کنترل دسترسی در PEMS چگونه کار می‌کند: نقش‌ها، و تفاوت بین یک نقش و یک مجوز مشخص.",
+      "en": "How access control works in PEMS: roles, and the difference between a role and a specific permission."
+    },
+    "body": {
+      "fa": "<p>به هر کاربر یک یا چند نقش تخصیص داده می‌شود (مثلاً System Admin، Engineering Manager، Engineering Supervisor، Document Controller). برخی اقدامات صرفاً با عضویت در یک نقش مجاز می‌شوند؛ برخی دیگر از یک بررسی مجوزِ داده‌محورتر برای یک ماژول و اقدام مشخص عبور می‌کنند (مثلاً این‌که آیا نقش شما اجازه‌ی Create/Edit رکوردهای یک ماژول خاص را دارد)، و برخی اقدامات حساس (مثل تایید رسمی یک مدرک) قاعده‌ی تفکیک وظایف را هم اجرا می‌کنند - نمی‌توانید چیزی را که خودتان ساخته یا ویرایش کرده‌اید تایید کنید.</p><p>محتوای راهنما در جاهایی که مفید است نقش‌آگاه است (یک مقاله می‌تواند نشان دهد بیشتر برای کدام نقش‌ها مرتبط است)، اما این فقط یک ابزار برچسب‌گذاری/راهنمایی است - هرگز جایگزین یا دورزنِ بررسی‌های واقعی مجوز که سیستم اجرا می‌کند نیست.</p>",
+      "en": "<p>Every user is assigned one or more roles (e.g. System Admin, Engineering Manager, Engineering Supervisor, Document Controller). Some actions are gated simply by role membership; others go through a more specific, data-driven permission check for a given module and action (for example, whether your role can Create/Edit a particular module's records), and some sensitive actions (like formally approving a document) also enforce a segregation-of-duties rule - you cannot approve something you created or edited yourself.</p><p>Help content is role-aware where useful (an article can indicate which roles it's most relevant to), but this is only a labeling/guidance aid - it never substitutes for or bypasses the actual permission checks enforced by the system.</p>"
+    },
+    "keywords": {
+      "fa": "کاربران,نقش‌ها,مجوزها,کنترل دسترسی,تفکیک وظایف",
+      "en": "users,roles,permissions,rbac,segregation of duties"
+    }
+  }
+}

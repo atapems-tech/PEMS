@@ -1,0 +1,46 @@
+{
+  "kind": "help-article",
+  "key": "help-transmittals-overview",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "نامه‌ی ارسال مدارک (Transmittal)",
+    "en": "Document Transmittals"
+  },
+  "description": {
+    "fa": "چگونه مدارک به‌صورت رسمی برای طرف‌های دیگر ارسال می‌شوند، و یک Transmittal چه چیزی را ثبت می‌کند.",
+    "en": "How documents are formally sent to other parties, and what a transmittal records."
+  },
+  "payload": {
+    "code": "transmittals-overview",
+    "category": "engineering",
+    "categoryTitle": {
+      "fa": "مهندسی",
+      "en": "Engineering"
+    },
+    "categoryIcon": "bi-file-earmark-text",
+    "categoryOrder": 1,
+    "type": "Page",
+    "helpKey": "Transmittals.Index",
+    "order": 10,
+    "title": {
+      "fa": "نامه‌ی ارسال مدارک (Transmittal)",
+      "en": "Document Transmittals"
+    },
+    "summary": {
+      "fa": "چگونه مدارک به‌صورت رسمی برای طرف‌های دیگر ارسال می‌شوند، و یک Transmittal چه چیزی را ثبت می‌کند.",
+      "en": "How documents are formally sent to other parties, and what a transmittal records."
+    },
+    "body": {
+      "fa": "<p>Transmittal رکورد رسمیِ ارسال مدارک از یک طرف به طرف دیگر (از/به) است، با یک هدف مشخص (پیش‌فرض «برای اطلاع») و وضعیت خودش که از Draft شروع می‌شود. این مفهوم وجود دارد تا تحویل مدرک، رکورد قابل‌ممیزی و شماره‌دار خودش را داشته باشد - جدا از گردش‌کار داخلیِ خودِ مدرک (Check/IDC/Approval/Issue).</p>",
+      "en": "<p>A Transmittal is the formal record of documents being sent from one party to another (From/To), with a stated Purpose (default \"For Information\") and its own status starting at Draft. It exists to give document delivery its own auditable, numbered record - separate from the document's own internal Check/IDC/Approval/Issue workflow.</p>"
+    },
+    "keywords": {
+      "fa": "نامه ارسال مدارک,ترانسمیتال,برای اطلاع",
+      "en": "transmittal,document transmittal,for information"
+    },
+    "related": [
+      "document-workflow"
+    ]
+  }
+}

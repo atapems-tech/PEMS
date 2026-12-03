@@ -1,0 +1,46 @@
+{
+  "kind": "help-article",
+  "key": "help-material-items-overview",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "شناسنامه‌ی مواد / موجودی",
+    "en": "Material Master / Inventory"
+  },
+  "description": {
+    "fa": "فهرست اصلی اقلام مواد، با فیلتر موجودی کم و اقلام بحرانی.",
+    "en": "The master list of material items, with low-stock and critical filters."
+  },
+  "payload": {
+    "code": "material-items-overview",
+    "category": "cmms",
+    "categoryTitle": {
+      "fa": "نگهداری و تعمیرات",
+      "en": "CMMS"
+    },
+    "categoryIcon": "bi-tools",
+    "categoryOrder": 2,
+    "type": "Page",
+    "helpKey": "MaterialItems.Index",
+    "order": 14,
+    "title": {
+      "fa": "شناسنامه‌ی مواد / موجودی",
+      "en": "Material Master / Inventory"
+    },
+    "summary": {
+      "fa": "فهرست اصلی اقلام مواد، با فیلتر موجودی کم و اقلام بحرانی.",
+      "en": "The master list of material items, with low-stock and critical filters."
+    },
+    "body": {
+      "fa": "<p>صفحه‌ی شناسنامه‌ی مواد، اقلام مواد/قطعات یدکی را با فیلتر جستجوی متنی، دسته، فقط اقلام با موجودی کم، و فقط اقلام بحرانی فهرست می‌کند. این همان داده‌ی مرجعی است که درخواست‌های مواد، مصرف قطعه‌یدکی روی دستورهای کار، و تراکنش‌های موجودی همگی به آن ارجاع می‌دهند.</p>",
+      "en": "<p>The Material Master page lists material/spare-part items with filters for a text search, category, low-stock items only, and critical items only. This is the master data that Material Requisitions, spare part usage on work orders, and inventory transactions all reference.</p>"
+    },
+    "keywords": {
+      "fa": "شناسنامه مواد,موجودی,قطعات یدکی,موجودی کم",
+      "en": "material master,inventory,spare parts,low stock"
+    },
+    "related": [
+      "material-requisitions-overview"
+    ]
+  }
+}

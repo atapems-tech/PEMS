@@ -1,0 +1,252 @@
+{
+  "kind": "help-article",
+  "key": "help-permit-details",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "جزئیات مجوز کار - ایزوله‌سازی، تست گاز و زنجیره‌ی تایید",
+    "en": "Permit Details - Isolation, Gas Test and the Approval Chain"
+  },
+  "description": {
+    "fa": "این‌که وضعیت خودِ مجوز، گردش‌کار تایید داخلی آن، و داده‌ی ایمنیِ تعبیه‌شده‌ی ایزوله‌سازی/تست گاز چگونه کنار هم می‌آیند.",
+    "en": "How the Permit's own status, its internal approval workflow, and its embedded Isolation/Gas Test safety data fit together."
+  },
+  "payload": {
+    "code": "permit-details",
+    "category": "cmms",
+    "categoryTitle": {
+      "fa": "نگهداری و تعمیرات",
+      "en": "CMMS"
+    },
+    "categoryIcon": "bi-tools",
+    "categoryOrder": 2,
+    "type": "Page",
+    "helpKey": "Permit.Details",
+    "order": 19,
+    "title": {
+      "fa": "جزئیات مجوز کار - ایزوله‌سازی، تست گاز و زنجیره‌ی تایید",
+      "en": "Permit Details - Isolation, Gas Test and the Approval Chain"
+    },
+    "summary": {
+      "fa": "این‌که وضعیت خودِ مجوز، گردش‌کار تایید داخلی آن، و داده‌ی ایمنیِ تعبیه‌شده‌ی ایزوله‌سازی/تست گاز چگونه کنار هم می‌آیند.",
+      "en": "How the Permit's own status, its internal approval workflow, and its embedded Isolation/Gas Test safety data fit together."
+    },
+    "body": {
+      "fa": "<p>چرخه‌ی وضعیت تاییدشده‌ی خودِ مجوز: <strong>Draft</strong> → <strong>Submitted</strong> → <strong>Under Review</strong> → <strong>Approved</strong> → <strong>Issued</strong> → <strong>Active</strong> → <strong>Closed</strong>، با <strong>Suspended</strong> که از Active قابل‌دسترس است (و به Active برمی‌گردد)، و خروجی‌های استثنایی <strong>Cancelled</strong> (از Draft/Submitted)، <strong>Rejected</strong> (از Under Review، که می‌تواند آن را برای اصلاح به <strong>Draft</strong> هم برگرداند، نه فقط رد نهایی)، و <strong>Revoked</strong> (از Approved/Issued/Active). نُه نوع مجوز تاییدشده: Cold Work، Hot Work، Confined Space، Electrical، Excavation، Working at Height، Radiography، Line Breaking و Other.</p><p>وقتی مجوز در Under Review است، یک زنجیره‌ی تایید چندمرحله‌ای جدا (HSE Review → Maintenance Approval → Operations Approval - نمودار گردش‌کار اختصاصی خودش را ببینید) واقعاً روی موتور گردش‌کار اجرا می‌شود؛ صفحه‌ی جزئیات پیشرفت و تاریخچه‌ی زنده‌ی آن زنجیره را نشان می‌دهد.</p><p>این صفحه همچنین دو زیرفرآیند ایمنیِ تاییدشده را به‌جای صفحه‌ی جداگانه، تعبیه‌شده نشان می‌دهد: <strong>نقاط ایزوله‌سازی (Isolation Points / LOTO)</strong> هرکدام از <strong>Requested</strong> → <strong>Isolated</strong> → <strong>Verified</strong> → <strong>Deisolated</strong> عبور می‌کنند (به‌علاوه‌ی Requested → Cancelled) - تایید یک ایزوله‌سازی نیازمند تاییدِ گام دومِ WebAuthn (پس‌کلید) است، نه صرفاً واردشدن به سیستم، چون این همان تایید ایمنی‌بحرانیِ واقعاً ایزوله‌بودن یک نقطه است. <strong>تست‌های گاز</strong> در برابر مجوز ثبت می‌شوند و قابل‌ابطال‌اند. شروع واقعیِ کار زیرِ مجوز، و مسیر بازگشایی اضطراری آن، هم به همین دلیل با WebAuthn محافظت می‌شوند.</p>",
+      "en": "<p>A permit's own verified status flow is: <strong>Draft</strong> → <strong>Submitted</strong> → <strong>Under Review</strong> → <strong>Approved</strong> → <strong>Issued</strong> → <strong>Active</strong> → <strong>Closed</strong>, with <strong>Suspended</strong> reachable from Active (and returning to Active), and exception exits <strong>Cancelled</strong> (from Draft/Submitted), <strong>Rejected</strong> (from Under Review, which can also send it back to <strong>Draft</strong> for rework rather than a final rejection), and <strong>Revoked</strong> (from Approved/Issued/Active). The nine verified permit types are Cold Work, Hot Work, Confined Space, Electrical, Excavation, Working at Height, Radiography, Line Breaking and Other.</p><p>While a permit is Under Review, a separate multi-stage approval chain (HSE Review → Maintenance Approval → Operations Approval - see its own workflow diagram) actually runs on the workflow engine; the Details page shows that chain's live progress and history.</p><p>This page also embeds two verified safety sub-processes rather than having their own separate pages: <strong>Isolation Points</strong> (Lock-Out/Tag-Out) each move through <strong>Requested</strong> → <strong>Isolated</strong> → <strong>Verified</strong> → <strong>Deisolated</strong> (plus Requested → Cancelled) - verifying an isolation requires a WebAuthn (passkey) step-up confirmation, not just being logged in, since it is the safety-critical confirmation that a point is genuinely isolated. <strong>Gas Tests</strong> are recorded against the permit and can be invalidated. Starting actual work under the permit, and its emergency-override path, are also WebAuthn-gated for the same reason.</p>"
+    },
+    "keywords": {
+      "fa": "مجوز کار,ایزوله سازی,loto,تست گاز,webauthn,simops",
+      "en": "permit,isolation,loto,gas test,webauthn,simops"
+    },
+    "related": [
+      "permits-overview"
+    ],
+    "visuals": [
+      {
+        "type": "LifecycleDiagram",
+        "order": 0,
+        "definition": {
+          "Nodes": [
+            {
+              "Id": "draft",
+              "LabelEn": "Draft",
+              "LabelFa": "پیش‌نویس",
+              "IconCssClass": null,
+              "ChildNodeIds": null
+            },
+            {
+              "Id": "submitted",
+              "LabelEn": "Submitted",
+              "LabelFa": "ارسال‌شده",
+              "IconCssClass": null,
+              "ChildNodeIds": null
+            },
+            {
+              "Id": "review",
+              "LabelEn": "Under Review",
+              "LabelFa": "در حال بازبینی",
+              "IconCssClass": null,
+              "ChildNodeIds": null
+            },
+            {
+              "Id": "approved",
+              "LabelEn": "Approved",
+              "LabelFa": "تاییدشده",
+              "IconCssClass": null,
+              "ChildNodeIds": null
+            },
+            {
+              "Id": "issued",
+              "LabelEn": "Issued",
+              "LabelFa": "صادرشده",
+              "IconCssClass": null,
+              "ChildNodeIds": null
+            },
+            {
+              "Id": "active",
+              "LabelEn": "Active",
+              "LabelFa": "فعال",
+              "IconCssClass": null,
+              "ChildNodeIds": null
+            },
+            {
+              "Id": "suspended",
+              "LabelEn": "Suspended",
+              "LabelFa": "معلق",
+              "IconCssClass": null,
+              "ChildNodeIds": null
+            },
+            {
+              "Id": "closed",
+              "LabelEn": "Closed",
+              "LabelFa": "بسته‌شده",
+              "IconCssClass": null,
+              "ChildNodeIds": null
+            },
+            {
+              "Id": "cancelled",
+              "LabelEn": "Cancelled",
+              "LabelFa": "لغوشده",
+              "IconCssClass": null,
+              "ChildNodeIds": null
+            },
+            {
+              "Id": "rejected",
+              "LabelEn": "Rejected",
+              "LabelFa": "رد شده",
+              "IconCssClass": null,
+              "ChildNodeIds": null
+            },
+            {
+              "Id": "revoked",
+              "LabelEn": "Revoked",
+              "LabelFa": "باطل‌شده",
+              "IconCssClass": null,
+              "ChildNodeIds": null
+            }
+          ],
+          "Edges": [
+            {
+              "FromNodeId": "draft",
+              "ToNodeId": "submitted",
+              "LabelEn": "Submit",
+              "LabelFa": "ارسال",
+              "Kind": "normal"
+            },
+            {
+              "FromNodeId": "draft",
+              "ToNodeId": "cancelled",
+              "LabelEn": "Cancel",
+              "LabelFa": "لغو",
+              "Kind": "terminal"
+            },
+            {
+              "FromNodeId": "submitted",
+              "ToNodeId": "review",
+              "LabelEn": "Start Review",
+              "LabelFa": "شروع بازبینی",
+              "Kind": "normal"
+            },
+            {
+              "FromNodeId": "submitted",
+              "ToNodeId": "cancelled",
+              "LabelEn": "Cancel",
+              "LabelFa": "لغو",
+              "Kind": "terminal"
+            },
+            {
+              "FromNodeId": "review",
+              "ToNodeId": "approved",
+              "LabelEn": "Approve",
+              "LabelFa": "تایید",
+              "Kind": "normal"
+            },
+            {
+              "FromNodeId": "review",
+              "ToNodeId": "rejected",
+              "LabelEn": "Reject",
+              "LabelFa": "رد",
+              "Kind": "reject"
+            },
+            {
+              "FromNodeId": "review",
+              "ToNodeId": "draft",
+              "LabelEn": "Return for rework",
+              "LabelFa": "بازگشت برای اصلاح",
+              "Kind": "normal"
+            },
+            {
+              "FromNodeId": "approved",
+              "ToNodeId": "issued",
+              "LabelEn": "Issue",
+              "LabelFa": "صدور",
+              "Kind": "normal"
+            },
+            {
+              "FromNodeId": "approved",
+              "ToNodeId": "revoked",
+              "LabelEn": "Revoke",
+              "LabelFa": "ابطال",
+              "Kind": "terminal"
+            },
+            {
+              "FromNodeId": "issued",
+              "ToNodeId": "active",
+              "LabelEn": "Start",
+              "LabelFa": "شروع",
+              "Kind": "normal"
+            },
+            {
+              "FromNodeId": "issued",
+              "ToNodeId": "revoked",
+              "LabelEn": "Revoke",
+              "LabelFa": "ابطال",
+              "Kind": "terminal"
+            },
+            {
+              "FromNodeId": "active",
+              "ToNodeId": "suspended",
+              "LabelEn": "Suspend",
+              "LabelFa": "تعلیق",
+              "Kind": "normal"
+            },
+            {
+              "FromNodeId": "active",
+              "ToNodeId": "closed",
+              "LabelEn": "Close",
+              "LabelFa": "بستن",
+              "Kind": "terminal"
+            },
+            {
+              "FromNodeId": "active",
+              "ToNodeId": "revoked",
+              "LabelEn": "Revoke",
+              "LabelFa": "ابطال",
+              "Kind": "terminal"
+            },
+            {
+              "FromNodeId": "suspended",
+              "ToNodeId": "active",
+              "LabelEn": "Resume",
+              "LabelFa": "از سرگیری",
+              "Kind": "normal"
+            }
+          ]
+        },
+        "caption": {
+          "fa": "چرخه‌ی کامل وضعیت مجوز کار (تاییدشده در برابر PermitService.LegalTransitions)",
+          "en": "Full Permit status lifecycle (verified against PermitService.LegalTransitions)"
+        },
+        "legend": {
+          "fa": "این وضعیت بیرونیِ خودِ مجوز است - زنجیره‌ی تایید داخلی HSE/نگهداری/عملیات که در طول Under Review اجرا می‌شود نمودار زنده‌ی تولیدشده‌ی جداگانه‌ی خودش را دارد.",
+          "en": "This is the permit's own outer status - the internal HSE/Maintenance/Operations approval chain that runs during Under Review has its own separate live-generated diagram."
+        },
+        "accessibility": {
+          "fa": "نموداری که وضعیت‌های مجوز (Draft، Submitted، Under Review، Approved، Issued، Active، Suspended، Closed) و نقاط دقیقی که Cancelled، Rejected (شامل بازگشت به Draft برای اصلاح) و Revoked قابل‌دسترس‌اند را نشان می‌دهد، تاییدشده در برابر جدول گذار خودِ سرویس.",
+          "en": "Diagram showing the permit statuses Draft, Submitted, Under Review, Approved, Issued, Active, Suspended and Closed, and the exact points where Cancelled, Rejected (including the return to Draft for rework) and Revoked are reachable, verified against the service's own transition table."
+        }
+      }
+    ]
+  }
+}

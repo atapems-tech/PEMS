@@ -1,0 +1,47 @@
+{
+  "kind": "help-article",
+  "key": "help-engineering-documents-overview",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "مدارک مهندسی — رجیستر مدارک",
+    "en": "Engineering Documents — Document Register"
+  },
+  "description": {
+    "fa": "صفحه‌ی رجیستر اصلی: چه فیلترهایی دارید و روی هر ردیف چه اقداماتی ممکن است.",
+    "en": "The main register page: what you can filter, and what actions are available per row."
+  },
+  "payload": {
+    "code": "engineering-documents-overview",
+    "category": "engineering",
+    "categoryTitle": {
+      "fa": "مهندسی",
+      "en": "Engineering"
+    },
+    "categoryIcon": "bi-file-earmark-text",
+    "categoryOrder": 1,
+    "type": "Page",
+    "helpKey": "EngineeringDocuments.Index",
+    "order": 1,
+    "title": {
+      "fa": "مدارک مهندسی — رجیستر مدارک",
+      "en": "Engineering Documents — Document Register"
+    },
+    "summary": {
+      "fa": "صفحه‌ی رجیستر اصلی: چه فیلترهایی دارید و روی هر ردیف چه اقداماتی ممکن است.",
+      "en": "The main register page: what you can filter, and what actions are available per row."
+    },
+    "body": {
+      "fa": "<p>این صفحه همه‌ی مدارک مهندسی را با فیلتر (پروژه، دیسیپلین، وضعیت، نوع مدرک) و یک جدول قابل‌جستجو فهرست می‌کند. از این‌جا می‌توانید جزئیات یک مدرک را باز کنید، مدرک جدید بسازید (اگر مجوز ایجاد داشته باشید)، و وضعیت فعلی هر مدرک را در یک نگاه ببینید.</p><p><strong>اشتباه رایج:</strong> نشان (Badge) روی یک مدرک وضعیت داخلی گردش‌کار آن را نشان می‌دهد (مثلاً «Checked»)، که با این‌که آیا واقعاً به کارفرما تحویل شده یکی نیست - تحویل/پاسخ کارفرما جداگانه و بعد از این‌که مدرک به وضعیت «Issued» رسید ردیابی می‌شود.</p>",
+      "en": "<p>This page lists all engineering documents with filters (project, discipline, status, document type) and a searchable grid. From here you can open a document's details, create a new document (if you have Create permission), and see each document's current status at a glance.</p><p><strong>Common mistake:</strong> a document's badge shows its internal workflow status (e.g. \"Checked\"), which is not the same as whether it has actually been delivered to a client - client delivery/response is tracked separately, after the document reaches \"Issued\".</p>"
+    },
+    "keywords": {
+      "fa": "رجیستر مدارک,مدارک مهندسی,فهرست",
+      "en": "document register,engineering documents,index,list"
+    },
+    "related": [
+      "engineering-documents-details",
+      "document-workflow"
+    ]
+  }
+}

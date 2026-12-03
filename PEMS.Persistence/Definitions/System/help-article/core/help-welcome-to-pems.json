@@ -1,0 +1,45 @@
+{
+  "kind": "help-article",
+  "key": "help-welcome-to-pems",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "به PEMS خوش آمدید",
+    "en": "Welcome to PEMS"
+  },
+  "description": {
+    "fa": "PEMS چیست و این سامانه‌ی راهنما چگونه سازمان‌دهی شده است.",
+    "en": "What PEMS is and how this Help system is organized."
+  },
+  "payload": {
+    "code": "welcome-to-pems",
+    "category": "general",
+    "categoryTitle": {
+      "fa": "عمومی",
+      "en": "General"
+    },
+    "categoryIcon": "bi-info-circle",
+    "categoryOrder": 0,
+    "type": "Module",
+    "order": 0,
+    "title": {
+      "fa": "به PEMS خوش آمدید",
+      "en": "Welcome to PEMS"
+    },
+    "summary": {
+      "fa": "PEMS چیست و این سامانه‌ی راهنما چگونه سازمان‌دهی شده است.",
+      "en": "What PEMS is and how this Help system is organized."
+    },
+    "body": {
+      "fa": "<p>PEMS (سامانه‌ی مدیریت مهندسی پروژه) یک بستر یکپارچه برای کنترل مدارک مهندسی، CMMS (نگهداری و تعمیرات) و عملیات سازمانی پروژه‌های نفت و گاز/پتروشیمی است. این سامانه بازبینی و تایید مدارک مهندسی، مدیریت تجهیزات و نگهداری‌وتعمیرات، پایش عملیات/تولید و مدیریت سامانه (کاربران، نقش‌ها، مجوزها) را در یک سیستم واحد با ردگیری کامل رویدادها (Audit Trail) گرد هم می‌آورد.</p><p>این مرکز راهنما بر اساس ماژول (مهندسی، CMMS، عملیات، مدیریت سامانه) و نوع محتوا (معرفی ماژول، راهنمای صفحه، توضیح فیلد، راهنمای گردش‌کار، رفع اشکال) سازمان‌دهی شده است. هر مقاله به هر دو زبان انگلیسی و فارسی موجود است.</p><p><strong>نکته:</strong> راهنما توضیح می‌دهد سامانه چگونه کار می‌کند و نقش شما چه اختیاراتی دارد - اما خودش هرگز دسترسی اعطا نمی‌کند. آنچه واقعاً می‌بینید و می‌توانید انجام دهید همیشه توسط سیستم واقعی مجوزها تعیین می‌شود، نه این محتوای راهنما.</p>",
+      "en": "<p>PEMS (Project Engineering Management System) is an integrated platform for engineering document control, CMMS (maintenance) and enterprise operations for oil &amp; gas / petrochemical projects. It brings together engineering document review and approval, equipment and maintenance management, production/operations tracking, and administration (users, roles, permissions) in one system with a consistent audit trail.</p><p>This Help Center is organized by module (Engineering, CMMS, Operations, Administration) and by content type: module overviews, page guides, field explanations, workflow guides and troubleshooting articles. Every article exists in both English and Persian.</p><p><strong>Note:</strong> Help explains how PEMS works and what your role can do - it never grants access by itself. What you can actually see and do is always enforced by the real permission system, not by this Help content.</p>"
+    },
+    "keywords": {
+      "fa": "خوش آمدید,پمز,معرفی,راهنما",
+      "en": "welcome,pems,introduction,help"
+    },
+    "related": [
+      "getting-started"
+    ]
+  }
+}

@@ -1,0 +1,111 @@
+{
+  "kind": "help-article",
+  "key": "help-idc-inter-discipline-check",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "IDC — بازبینی بین‌دیسیپلینی",
+    "en": "IDC — Inter-Discipline Check"
+  },
+  "description": {
+    "fa": "IDC یک بازبینی داخلی و مشورتی است. نتیجه‌ی بازبینی یک دیسیپلین هرگز به‌تنهایی مدرک را رد نمی‌کند.",
+    "en": "IDC is an internal, advisory review. A discipline's review result never by itself rejects the document."
+  },
+  "payload": {
+    "code": "idc-inter-discipline-check",
+    "category": "engineering",
+    "categoryTitle": {
+      "fa": "مهندسی",
+      "en": "Engineering"
+    },
+    "categoryIcon": "bi-file-earmark-text",
+    "categoryOrder": 1,
+    "type": "Workflow",
+    "order": 5,
+    "title": {
+      "fa": "IDC — بازبینی بین‌دیسیپلینی",
+      "en": "IDC — Inter-Discipline Check"
+    },
+    "summary": {
+      "fa": "IDC یک بازبینی داخلی و مشورتی است. نتیجه‌ی بازبینی یک دیسیپلین هرگز به‌تنهایی مدرک را رد نمی‌کند.",
+      "en": "IDC is an internal, advisory review. A discipline's review result never by itself rejects the document."
+    },
+    "body": {
+      "fa": "<p>وقتی مدرکی Submit می‌شود، دیسیپلین سازنده می‌تواند سایر دیسیپلین‌ها (مثلاً مکانیک، پایپینگ، برق، ابزاردقیق، عمران) را برای بازبینی موازی معرفی کند. هر دیسیپلینِ معرفی‌شده یکی از سه نتیجه را برای بازبینی خودش ثبت می‌کند: <strong>بدون نظر</strong> (تایید)، <strong>تایید همراه با نظر</strong>، یا <strong>نیازمند اصلاح</strong>.</p><p><strong>این مهم‌ترین قاعده‌ی IDC است:</strong> نتیجه‌ی بازبینی هیچ دیسیپلین به‌تنهایی - حتی «نیازمند اصلاح» - وضعیت خودِ مدرک را مستقیماً Rejected نمی‌کند. نتیجه‌ی هر دیسیپلین مستقل ثبت می‌شود و در تب IDC (همراه با نظر و تاریخ پاسخ بازبین) قابل‌مشاهده است. وقتی همه‌ی دیسیپلین‌های معرفی‌شده پاسخ دادند، مدرک به مرحله‌ی رسمی <strong>Approval</strong> می‌رود (وضعیت «Checked»)، جایی که سازنده/تأییدکننده‌ی واقعی مدرک با دیدن مجموع نظرات IDC، تصمیم واقعی را می‌گیرد: تایید، رد رسمی، یا بازگشت برای اصلاح.</p><p>بازبینی که هنوز پاسخ نداده، «در انتظار» نشان داده می‌شود - هرگز به‌صورت خاموش به‌عنوان تایید در نظر گرفته نمی‌شود.</p>",
+      "en": "<p>When a document is submitted, the originating discipline can nominate other disciplines (e.g. Mechanical, Piping, Electrical, Instrumentation, Civil) to review it in parallel. Each nominated discipline records one of three outcomes for its own review: <strong>No Comment</strong> (approve), <strong>Approve with Comments</strong>, or <strong>Revision Required</strong>.</p><p><strong>This is the single most important rule of IDC:</strong> no individual discipline's review result - including \"Revision Required\" - directly sets the document's own status to Rejected. Every discipline's result is recorded independently and visible in the IDC tab (with the reviewer's comment and response date). Once every nominated discipline has responded, the document moves to the formal <strong>Approval</strong> stage (status \"Checked\"), where the actual document owner/approver reviews the consolidated IDC input and makes the real decision: approve, formally reject, or return for revision.</p><p>A reviewer who has not yet responded is shown as pending - it is never silently treated as an approval.</p>"
+    },
+    "keywords": {
+      "fa": "idc,بازبینی بین دیسیپلینی,بازبینی دیسیپلین,نیازمند اصلاح",
+      "en": "idc,inter-discipline check,discipline review,revision required"
+    },
+    "related": [
+      "document-workflow",
+      "engineering-documents-details"
+    ],
+    "visuals": [
+      {
+        "type": "WorkflowDiagram",
+        "order": 0,
+        "sourceModule": "EngineeringDocument",
+        "sourceCategory": "Approval",
+        "caption": {
+          "fa": "جایگاه IDC در کل گردش‌کار تایید مدرک",
+          "en": "Where IDC sits within the overall document approval workflow"
+        },
+        "legend": {
+          "fa": "همان گردش‌کار زنده‌ی مقاله‌ی «گردش‌کار مدرک» - این‌جا با تمرکز روی مرحله‌ی IDC/Check نمایش داده شده.",
+          "en": "Same live workflow as the main document-workflow article - shown here focused on the IDC/Check stage."
+        },
+        "accessibility": {
+          "fa": "نموداری از کل گردش‌کار تایید مدرک، تولیدشده به‌صورت زنده از پیکربندی موتور گردش‌کار، برای نشان‌دادن جایگاه مرحله‌ی IDC/Check نسبت به Approval و Issue.",
+          "en": "Diagram of the full document approval workflow, generated live from the workflow engine configuration, to show where the IDC/Check stage fits relative to Approval and Issue."
+        }
+      },
+      {
+        "type": "StepGuide",
+        "order": 1,
+        "definition": {
+          "Nodes": [
+            {
+              "Id": "step1",
+              "LabelEn": "Document submitted; originating discipline nominates other disciplines to review in parallel",
+              "LabelFa": "مدرک ارسال می‌شود؛ دیسیپلین سازنده سایر دیسیپلین‌ها را برای بازبینی موازی معرفی می‌کند",
+              "IconCssClass": null,
+              "ChildNodeIds": null
+            },
+            {
+              "Id": "step2",
+              "LabelEn": "Each nominated discipline independently records: No Comment, Approve with Comments, or Revision Required",
+              "LabelFa": "هر دیسیپلین معرفی‌شده مستقلاً ثبت می‌کند: بدون نظر، تایید همراه با نظر، یا نیازمند اصلاح",
+              "IconCssClass": null,
+              "ChildNodeIds": null
+            },
+            {
+              "Id": "step3",
+              "LabelEn": "No single discipline's result sets the document to Rejected - once all have responded, the document moves to the Approval stage",
+              "LabelFa": "نتیجه‌ی هیچ دیسیپلینی به‌تنهایی مدرک را Rejected نمی‌کند - پس از پاسخ همه، مدرک به مرحله‌ی Approval می‌رود",
+              "IconCssClass": null,
+              "ChildNodeIds": null
+            },
+            {
+              "Id": "step4",
+              "LabelEn": "The approver reviews the consolidated IDC input and makes the real decision: approve, reject, or return for revision",
+              "LabelFa": "تاییدکننده با دیدن مجموع نظرات IDC، تصمیم واقعی را می‌گیرد: تایید، رد، یا بازگشت برای اصلاح",
+              "IconCssClass": null,
+              "ChildNodeIds": null
+            }
+          ],
+          "Edges": []
+        },
+        "caption": {
+          "fa": "چگونه بازبینی IDC به یک تصمیم می‌رسد",
+          "en": "How an IDC review reaches a decision"
+        },
+        "accessibility": {
+          "fa": "گام‌به‌گام: مدرک ارسال می‌شود و دیسیپلین‌ها برای بازبینی موازی معرفی می‌شوند؛ هر دیسیپلین مستقلاً یکی از «بدون نظر»، «تایید همراه با نظر» یا «نیازمند اصلاح» را ثبت می‌کند؛ پس از پاسخ همه‌ی دیسیپلین‌های معرفی‌شده، مدرک به مرحله‌ی رسمی Approval می‌رود؛ تاییدکننده با دیدن مجموع نظرات IDC، تصمیم واقعی را می‌گیرد.",
+          "en": "Step by step: the document is submitted and disciplines are nominated for parallel review; each discipline independently records No Comment, Approve with Comments, or Revision Required; once every nominated discipline has responded, the document moves to the formal Approval stage; the approver reviews the consolidated IDC input and makes the real decision."
+        }
+      }
+    ]
+  }
+}

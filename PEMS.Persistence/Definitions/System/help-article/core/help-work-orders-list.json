@@ -1,0 +1,46 @@
+{
+  "kind": "help-article",
+  "key": "help-work-orders-list",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "دستورهای کار — فهرست",
+    "en": "Work Orders — List"
+  },
+  "description": {
+    "fa": "فیلتر بر اساس وضعیت، تجهیز، یا فقط دستورهای کاری که به شما تخصیص یافته.",
+    "en": "Filtering by status, by equipment, or to only your own assigned orders."
+  },
+  "payload": {
+    "code": "work-orders-list",
+    "category": "cmms",
+    "categoryTitle": {
+      "fa": "نگهداری و تعمیرات",
+      "en": "CMMS"
+    },
+    "categoryIcon": "bi-tools",
+    "categoryOrder": 2,
+    "type": "Page",
+    "helpKey": "WorkOrders.Index",
+    "order": 6,
+    "title": {
+      "fa": "دستورهای کار — فهرست",
+      "en": "Work Orders — List"
+    },
+    "summary": {
+      "fa": "فیلتر بر اساس وضعیت، تجهیز، یا فقط دستورهای کاری که به شما تخصیص یافته.",
+      "en": "Filtering by status, by equipment, or to only your own assigned orders."
+    },
+    "body": {
+      "fa": "<p>این صفحه دستورهای کار را با فیلتر وضعیت، یک تجهیز مشخص، و یک کلید «تخصیص‌یافته به من» که فهرست را به دستورهای کاریِ تخصیص‌یافته به کاربر جاری محدود می‌کند، فهرست می‌کند. برای این‌که دستور کار چگونه ساخته می‌شود و چرخه‌ی وضعیتش (Open → Assigned → In Progress → Completed → Closed) مقاله‌ی «درخواست کار در برابر دستور کار» را ببینید.</p>",
+      "en": "<p>This page lists work orders with filters for status, a specific equipment, and an \"assigned to me\" toggle that narrows the list to work orders assigned to the current user. See the Work Request vs. Work Order article for how a work order comes to exist and its status flow (Open → Assigned → In Progress → Completed → Closed).</p>"
+    },
+    "keywords": {
+      "fa": "دستور کار,فهرست دستور کار,تخصیص به من",
+      "en": "work orders,work order list,assigned to me"
+    },
+    "related": [
+      "work-request-vs-work-order"
+    ]
+  }
+}

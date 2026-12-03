@@ -1,0 +1,43 @@
+{
+  "kind": "help-article",
+  "key": "help-operations-production-overview",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "معرفی عملیات و تولید",
+    "en": "Operations & Production Overview"
+  },
+  "description": {
+    "fa": "دستور تولید، اجرا و بچ چگونه به هم مرتبط‌اند، و کیفیت خروجی چگونه ارسال به موجودی را دروازه‌بانی می‌کند.",
+    "en": "How Production Orders, Runs and Batches relate, and how output quality gates inventory posting."
+  },
+  "payload": {
+    "code": "operations-production-overview",
+    "category": "operations",
+    "categoryTitle": {
+      "fa": "عملیات و تولید",
+      "en": "Operations & Production"
+    },
+    "categoryIcon": "bi-diagram-3",
+    "categoryOrder": 3,
+    "type": "Module",
+    "helpKey": "Production.Dashboard",
+    "order": 0,
+    "title": {
+      "fa": "معرفی عملیات و تولید",
+      "en": "Operations & Production Overview"
+    },
+    "summary": {
+      "fa": "دستور تولید، اجرا و بچ چگونه به هم مرتبط‌اند، و کیفیت خروجی چگونه ارسال به موجودی را دروازه‌بانی می‌کند.",
+      "en": "How Production Orders, Runs and Batches relate, and how output quality gates inventory posting."
+    },
+    "body": {
+      "fa": "<p>ماژول عملیات و تولید اجرای تولید را ردیابی می‌کند: <strong>دستور تولید (Production Order)</strong> برنامه است (چه چیزی باید تولید شود)؛ <strong>اجرای تولید (Production Run)</strong> اجرای واقعیِ آن برنامه است و خروجی‌ها، ضایعات و رویدادهای توقف را ثبت می‌کند؛ هر خروجی یک <strong>بچ تولید (Production Batch)</strong> می‌سازد یا به آن اضافه می‌شود، که وضعیت کیفیِ خودش را دارد.</p><p><strong>دروازه‌ی کیفیِ تاییدشده:</strong> خروجی یک بچ فقط زمانی می‌تواند به موجودی ارسال شود که وضعیت کیفی آن <strong>Released</strong> باشد - بچی که هنوز Produced، Awaiting QC، Blocked یا Rejected است قابل‌ارسال نیست، و سیستم این اقدام را صراحتاً مسدود می‌کند، نه این‌که اجازه دهد ماده‌ی هنوز آزادنشده وارد موجودیِ در دسترس شود.</p>",
+      "en": "<p>The Operations &amp; Production module tracks manufacturing execution: a <strong>Production Order</strong> is the plan (what should be produced); a <strong>Production Run</strong> is the actual execution against that plan and records outputs, losses and downtime events; each output creates or adds to a <strong>Production Batch</strong>, which carries its own quality status.</p><p><strong>Verified quality gate:</strong> a batch's output can only be posted into inventory once its quality status is <strong>Released</strong> - a batch that is still Produced, Awaiting QC, Blocked or Rejected cannot be posted, and the system blocks that action explicitly rather than allowing unreleased material to become available stock.</p>"
+    },
+    "keywords": {
+      "fa": "تولید,عملیات,بچ,وضعیت کیفیت,ارسال به موجودی",
+      "en": "production,operations,batch,quality status,inventory posting"
+    }
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "kind": "help-article",
+  "key": "help-moc-overview",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "مدیریت تغییر (MOC)",
+    "en": "Management of Change (MOC)"
+  },
+  "description": {
+    "fa": "چرخه‌ی تاییدشده‌ی MOC: ارزیابی ریسک، تایید، تایید ارشد (فقط ریسک بالا)، و بستنی که مشروط است.",
+    "en": "The verified MOC lifecycle: Risk Assessment, Approval, a risk-based Senior Approval, and a gated Closure."
+  },
+  "payload": {
+    "code": "moc-overview",
+    "category": "engineering",
+    "categoryTitle": {
+      "fa": "مهندسی",
+      "en": "Engineering"
+    },
+    "categoryIcon": "bi-file-earmark-text",
+    "categoryOrder": 1,
+    "type": "Workflow",
+    "helpKey": "MOC.Index",
+    "order": 12,
+    "title": {
+      "fa": "مدیریت تغییر (MOC)",
+      "en": "Management of Change (MOC)"
+    },
+    "summary": {
+      "fa": "چرخه‌ی تاییدشده‌ی MOC: ارزیابی ریسک، تایید، تایید ارشد (فقط ریسک بالا)، و بستنی که مشروط است.",
+      "en": "The verified MOC lifecycle: Risk Assessment, Approval, a risk-based Senior Approval, and a gated Closure."
+    },
+    "body": {
+      "fa": "<p>یک درخواست <strong>مدیریت تغییر (MOC)</strong> برای یک پروژه/دیسیپلین ثبت می‌شود، به‌صورت اختیاری به یک مدرک مهندسی یا تجهیز مرتبط وصل می‌شود، و یک <strong>سطح ریسک</strong> <strong>Low</strong>، <strong>Medium</strong> یا <strong>High</strong> می‌گیرد. چرخه‌ی وضعیت تاییدشده‌ی آن: <strong>Pending Risk Assessment</strong> ← (ارزیابی ریسک ثبت می‌شود) → <strong>Pending Approval</strong> → <strong>Approved</strong>. اگر و فقط اگر سطح ریسک <strong>High</strong> باشد، تایید به پایان گردش‌کار نمی‌رسد - در عوض به مرحله‌ی اختصاصی <strong>Pending Senior Approval</strong> می‌رود که نیازمند تصمیم مستقل System Admin/Engineering Manager است. MOC های با ریسک Low/Medium این مرحله را به‌صورت خودکار رد می‌کنند.</p><p>تایید (از هر نوع) می‌تواند به‌جای آن به <strong>Rejected</strong> ختم شود. پس از تایید، اجرا ثبت می‌شود (وضعیت <strong>Pending Closure</strong>)، و تاییدشده است که <strong>Close</strong> توسط سیستم مسدود می‌شود مگر این‌که مدارک متاثر واقعاً به‌روزرسانی‌شده علامت‌گذاری شده باشند، و - اگر MOC نیازمند آموزش علامت‌گذاری شده بود - مگر این‌که آن آموزش واقعاً تکمیل‌شده علامت‌گذاری شده باشد.</p>",
+      "en": "<p>A <strong>Management of Change (MOC)</strong> request is raised against a project/discipline, optionally linked to a related engineering document or piece of equipment, and given a <strong>Risk Level</strong> of <strong>Low</strong>, <strong>Medium</strong> or <strong>High</strong>. Its verified status flow is: <strong>Pending Risk Assessment</strong> → (risk assessment recorded) → <strong>Pending Approval</strong> → <strong>Approved</strong>. If, and only if, the Risk Level is <strong>High</strong>, approval does not finish the workflow - it instead moves to a dedicated <strong>Pending Senior Approval</strong> stage requiring an independent System Admin/Engineering Manager decision. Low/Medium-risk MOCs skip that stage automatically.</p><p>Approval (of either kind) can instead end in <strong>Rejected</strong>. Once approved, implementation is recorded (status <strong>Pending Closure</strong>), and <strong>Close</strong> is verified to be blocked by the system unless the affected documents have actually been marked updated, and - if the MOC was flagged as requiring training - unless that training has actually been marked complete.</p>"
+    },
+    "keywords": {
+      "fa": "moc,مدیریت تغییر,ارزیابی ریسک,تایید ارشد",
+      "en": "moc,management of change,risk assessment,senior approval"
+    },
+    "related": [
+      "document-workflow"
+    ],
+    "visuals": [
+      {
+        "type": "WorkflowDiagram",
+        "order": 0,
+        "sourceModule": "MOC",
+        "sourceCategory": "ChangeApproval",
+        "caption": {
+          "fa": "گردش‌کار تایید تغییر MOC (تولیدشده از پیکربندی زنده‌ی گردش‌کار)",
+          "en": "MOC change-approval workflow (generated from the live workflow configuration)"
+        },
+        "legend": {
+          "fa": "مرحله‌ی Senior Approval فقط برای MOC های با ریسک High واقعاً اجرا می‌شود - برای ریسک Low/Medium به‌صورت خودکار توسط موتور گردش‌کار رد می‌شود.",
+          "en": "The Senior Approval stage only actually runs for High-risk MOCs - for Low/Medium risk it is skipped automatically by the workflow engine."
+        },
+        "accessibility": {
+          "fa": "نموداری از مراحل گردش‌کار تایید تغییر MOC (ارزیابی ریسک، تایید، تایید ارشد، بستن) و گذارهای میان آن‌ها، تولیدشده به‌صورت زنده از پیکربندی موتور گردش‌کار.",
+          "en": "Diagram of the MOC change-approval workflow stages (Risk Assessment, Approval, Senior Approval, Closure) and the transitions between them, generated live from the workflow engine configuration."
+        }
+      }
+    ]
+  }
+}

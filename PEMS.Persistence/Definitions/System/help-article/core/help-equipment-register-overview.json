@@ -1,0 +1,47 @@
+{
+  "kind": "help-article",
+  "key": "help-equipment-register-overview",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "رجیستر تجهیزات",
+    "en": "Equipment Register"
+  },
+  "description": {
+    "fa": "فهرست اصلی همه‌ی تجهیزات: فیلترها، و این‌که فهرست در یک نگاه چه چیزی نشان می‌دهد.",
+    "en": "The master list of all equipment: filters, and what the list shows at a glance."
+  },
+  "payload": {
+    "code": "equipment-register-overview",
+    "category": "cmms",
+    "categoryTitle": {
+      "fa": "نگهداری و تعمیرات",
+      "en": "CMMS"
+    },
+    "categoryIcon": "bi-tools",
+    "categoryOrder": 2,
+    "type": "Page",
+    "helpKey": "Equipment.Index",
+    "order": 4,
+    "title": {
+      "fa": "رجیستر تجهیزات",
+      "en": "Equipment Register"
+    },
+    "summary": {
+      "fa": "فهرست اصلی همه‌ی تجهیزات: فیلترها، و این‌که فهرست در یک نگاه چه چیزی نشان می‌دهد.",
+      "en": "The master list of all equipment: filters, and what the list shows at a glance."
+    },
+    "body": {
+      "fa": "<p>رجیستر تجهیزات همه‌ی تجهیزات ثبت‌شده را با فیلتر پروژه، دیسیپلین، نوع تجهیز و وضعیت، به‌همراه جستجوی آزاد فهرست می‌کند. از این‌جا صفحه‌ی خود تجهیز («شناسنامه‌ی دیجیتال تجهیز») را برای جزئیات کامل باز می‌کنید، یا رکورد تجهیز جدید می‌سازید.</p><p>یک رکورد تجهیز می‌تواند به‌صورت اختیاری به یک موقعیت فنی وصل شود تا محل نصب فعلی‌اش ثبت شود - رجیستر هم خودِ تجهیز و هم، در صورت تنظیم، موقعیت فعلی‌اش را نشان می‌دهد.</p>",
+      "en": "<p>The Equipment Register lists every registered piece of equipment with filters for project, discipline, equipment type and status, plus free-text search. From here you open an equipment's own page (its \"Digital Equipment Passport\") for full details, or start a new equipment record.</p><p>An equipment record can optionally be linked to a Functional Location to record where it is currently installed - the register shows both the equipment itself and, where set, its current position.</p>"
+    },
+    "keywords": {
+      "fa": "تجهیز,رجیستر تجهیزات,فهرست تجهیزات",
+      "en": "equipment,equipment register,equipment list"
+    },
+    "related": [
+      "functional-location-vs-equipment",
+      "equipment-passport"
+    ]
+  }
+}

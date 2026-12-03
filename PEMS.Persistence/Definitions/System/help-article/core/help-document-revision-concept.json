@@ -1,0 +1,46 @@
+{
+  "kind": "help-article",
+  "key": "help-document-revision-concept",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ویرایش مدرک",
+    "en": "Document Revision"
+  },
+  "description": {
+    "fa": "ویرایش چیست، شماره‌ی ویرایش چگونه تغییر می‌کند، و بر سر ویرایش‌های قدیمی چه می‌آید.",
+    "en": "What a revision is, how the revision number changes, and what happens to old revisions."
+  },
+  "payload": {
+    "code": "document-revision-concept",
+    "category": "engineering",
+    "categoryTitle": {
+      "fa": "مهندسی",
+      "en": "Engineering"
+    },
+    "categoryIcon": "bi-file-earmark-text",
+    "categoryOrder": 1,
+    "type": "Field",
+    "helpKey": "EngineeringDocuments.Details.Field.Revision",
+    "order": 3,
+    "title": {
+      "fa": "ویرایش مدرک",
+      "en": "Document Revision"
+    },
+    "summary": {
+      "fa": "ویرایش چیست، شماره‌ی ویرایش چگونه تغییر می‌کند، و بر سر ویرایش‌های قدیمی چه می‌آید.",
+      "en": "What a revision is, how the revision number changes, and what happens to old revisions."
+    },
+    "body": {
+      "fa": "<p><strong>ویرایش (Revision)</strong> یک نسخه‌ی مشخص از محتوای مدرک را نشان می‌دهد. ساخت ویرایش جدید، شماره‌ی ویرایش را افزایش می‌دهد، وضعیت ویرایش جدید را Draft می‌کند، و ویرایش قبلی را Superseded علامت می‌زند - ویرایش قبلی حذف نمی‌شود، بلکه حفظ می‌شود تا تاریخچه‌اش (از جمله هر بازبینی کارفرمایی که دریافت کرده) در دسترس بماند.</p><p>وضعیت بازبینی کارفرما به‌ازای هر ویرایش (نه کل مدرک) ردیابی می‌شود - این نکته وقتی مهم می‌شود که یک مدرک بیش از یک چرخه‌ی بازبینی با کارفرما داشته باشد، چون پاسخ کارفرما برای هر ویرایش درست به همان ویرایش متصل می‌ماند.</p>",
+      "en": "<p>A document's <strong>Revision</strong> represents a specific version of its content. Creating a new revision increases the revision number, sets the new revision's status to Draft, and marks the previous revision as Superseded - the previous revision is preserved, not deleted, so its history (including any client review it received) remains available.</p><p>Client review status is tracked per revision, not on the document as a whole - this matters if a document goes through more than one revision cycle with the client, since each revision's own client response stays correctly attached to it.</p>"
+    },
+    "keywords": {
+      "fa": "ویرایش,ریویژن,جایگزینی",
+      "en": "revision,document revision,supersede"
+    },
+    "related": [
+      "engineering-documents-details"
+    ]
+  }
+}

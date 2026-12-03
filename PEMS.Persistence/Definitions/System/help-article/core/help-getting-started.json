@@ -1,0 +1,46 @@
+{
+  "kind": "help-article",
+  "key": "help-getting-started",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "شروع کار: پیمایش اصلی",
+    "en": "Getting Started: Main Navigation"
+  },
+  "description": {
+    "fa": "منوی کناری، نوار بالا، جستجو و مرکز راهنما چگونه در کنار هم کار می‌کنند.",
+    "en": "How the sidebar, top bar, search and Help Center fit together."
+  },
+  "payload": {
+    "code": "getting-started",
+    "category": "general",
+    "categoryTitle": {
+      "fa": "عمومی",
+      "en": "General"
+    },
+    "categoryIcon": "bi-info-circle",
+    "categoryOrder": 0,
+    "type": "Module",
+    "order": 1,
+    "title": {
+      "fa": "شروع کار: پیمایش اصلی",
+      "en": "Getting Started: Main Navigation"
+    },
+    "summary": {
+      "fa": "منوی کناری، نوار بالا، جستجو و مرکز راهنما چگونه در کنار هم کار می‌کنند.",
+      "en": "How the sidebar, top bar, search and Help Center fit together."
+    },
+    "body": {
+      "fa": "<p>منوی کناری (سمت چپ/راست بسته به جهت) صفحات را در بخش‌های جمع‌شونده بر اساس ماژول گروه‌بندی می‌کند - مهندسی، CMMS، عملیات، مدیریت سامانه و غیره؛ این‌که کدام بخش‌ها را می‌بینید به نقش شما بستگی دارد. نوار بالا (همیشه قابل‌مشاهده) شامل این‌هاست: کادر جستجوی سراسری، تعویض پوسته، تعویض زبان (انگلیسی/فارسی)، اعلان‌ها، آیکون راهنما و منوی کاربر شما.</p><p>تعویض زبان (آیکون زبان در نوار بالا) هم متن رابط کاربری و هم جهت صفحه را تغییر می‌دهد: انگلیسی از چپ‌به‌راست و فارسی از راست‌به‌چپ نمایش داده می‌شود. تاریخ‌ها و مقادیر عددی عمداً در هر دو زبان به همان قالب باقی می‌مانند، تا رکوردها صرف‌نظر از زبان نمایش، یکسان و قابل‌مقایسه بمانند.</p>",
+      "en": "<p>The sidebar (left) groups pages into collapsible sections by module - Engineering, CMMS, Operations, Administration and so on; which sections you see depends on your role. The top bar (always visible) has: a global search box, a theme switcher, a language switcher (English/Persian), notifications, the Help icon, and your user menu.</p><p>Switching language (topbar language icon) changes both the interface text and the page direction: English renders left-to-right, Persian renders right-to-left. Dates and numeric values stay in the same format in both languages by design, so records remain consistent regardless of which language you're viewing them in.</p>"
+    },
+    "keywords": {
+      "fa": "پیمایش,منو,نوار بالا,شروع کار",
+      "en": "navigation,sidebar,topbar,getting started"
+    },
+    "related": [
+      "welcome-to-pems",
+      "help-center-usage"
+    ]
+  }
+}

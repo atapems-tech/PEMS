@@ -1,0 +1,46 @@
+{
+  "kind": "help-article",
+  "key": "help-cannot-perform-workflow-action",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "نمی‌توانم روی یک مدرک/رکورد اقدامی انجام دهم",
+    "en": "I can't perform an action on a document/record"
+  },
+  "description": {
+    "fa": "راهنمای عمومی وقتی یک دکمه وجود ندارد، غیرفعال است، یا اقدام رد می‌شود.",
+    "en": "General guidance when a button is missing, disabled, or the action is refused."
+  },
+  "payload": {
+    "code": "cannot-perform-workflow-action",
+    "category": "troubleshooting",
+    "categoryTitle": {
+      "fa": "رفع اشکال",
+      "en": "Troubleshooting"
+    },
+    "categoryIcon": "bi-life-preserver",
+    "categoryOrder": 5,
+    "type": "Troubleshooting",
+    "order": 0,
+    "title": {
+      "fa": "نمی‌توانم روی یک مدرک/رکورد اقدامی انجام دهم",
+      "en": "I can't perform an action on a document/record"
+    },
+    "summary": {
+      "fa": "راهنمای عمومی وقتی یک دکمه وجود ندارد، غیرفعال است، یا اقدام رد می‌شود.",
+      "en": "General guidance when a button is missing, disabled, or the action is refused."
+    },
+    "body": {
+      "fa": "<p>اگر یک دکمه‌ی اقدام موردانتظار (مثلاً Approve، Issue، Edit) دیده نمی‌شود، رایج‌ترین دلایل این‌هاست: (۱) رکورد در حال حاضر در مرحله‌ی گردش‌کاری که آن اقدام برایش معنا دارد نیست - اقدامات فقط برای مرحله‌ی فعلی نمایش داده می‌شوند؛ (۲) نقش شما مجوز لازم برای همان اقدام مشخص را ندارد؛ (۳) برای اقدامات نوع تایید، ممکن است قاعده‌ی تفکیک وظایف به‌طور خاص شما را مسدود کند چون خودتان قبلاً همان رکورد را ساخته یا ویرایش کرده‌اید. اگر اقدامی انجام و با پیام رد شود، پیام را بخوانید - PEMS دلیل مشخص را توضیح می‌دهد (مثلاً وضعیت فعلی نادرست، مجوز ناقص، یا تعارض تفکیک وظایف)، نه یک خطای عمومی.</p>",
+      "en": "<p>If an expected action button (e.g. Approve, Issue, Edit) isn't visible, the most common reasons are: (1) the record isn't currently at the workflow stage that action applies to - actions are shown only for the current stage; (2) your role doesn't have the required permission for that specific action; (3) for approval-type actions, a segregation-of-duties rule may block you specifically because you created or edited that same record earlier. If an action is attempted and refused with a message, read the message - PEMS explains the specific reason (e.g. wrong current status, missing permission, or a segregation-of-duties conflict) rather than a generic error.</p>"
+    },
+    "keywords": {
+      "fa": "امکان تایید نیست,دکمه وجود ندارد,دسترسی رد شد,تفکیک وظایف",
+      "en": "cannot approve,action missing,permission denied,segregation of duties"
+    },
+    "related": [
+      "engineering-documents-details",
+      "users-roles-permissions-overview"
+    ]
+  }
+}
