@@ -3,6 +3,12 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-04 - SCRUM-1052: Robust DEC B10, PO project choices on the generic entity-options provider (hamid)
+
+### Changed
+
+- SCRUM-1052: `po-projects` (the project choice of the new purchase order form) reads the active projects through `entity-options` over `Project` instead of the `PurchaseOrder.Projects` operation. Same rows; the choices are now ordered by name. The other PO reads and writes wait for the generic engine inputs (vendor read grant, label template, conditional counts) and stay on their operations until then.
+
 ## 2026-12-04 - SCRUM-1100: meetings on the generic entity layer (hamid)
 
 ### Changed
