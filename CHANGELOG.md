@@ -3,6 +3,12 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-04 - SCRUM-1165: Robust DEC B12 (LIB) 3a, dead shared partials removed (hamid)
+
+### Removed
+
+- SCRUM-1165: the shared partials nothing renders at run time are deleted: `_BarcodePanel`, `_EquipmentIdentity`, `_RcmErrors`, `_HelpStandardBadges`, `_HelpVisual`, `_HelpNodeTree`, `_PemsResourceHeader`, `_BkChartScripts`, `_BkChartStyles` (pages load the chart bundle with the `script-island` component), the `_PageHeader` and `_Pagination` adapters and the PEMS.UI partials behind them (`_PemsPageHeader`, `_PemsPagination`), with `BarcodePanelViewModel`, `ResourceHeaderViewModel`, `PaginationViewModel`, the types only they used (`PaginationModel`, `PaginationTexts`, `PaginationView`, `PageHeaderModel`, `HelpVisualTreeBuilder`, `HelpNodeTreeItem`). Their golden files and the tests that only checked them are dropped; nothing a user sees changes.
+
 ## 2026-12-04 - SCRUM-1154: entity row scope, rules ORed with bypass permissions (hamid)
 
 ### Added
