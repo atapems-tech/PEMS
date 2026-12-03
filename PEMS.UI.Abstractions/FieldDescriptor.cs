@@ -135,6 +135,38 @@ public sealed record FieldDescriptor
     /// choosing one inserts <c>{{value}}</c> at the cursor. The tokens are plain text: a record-view template (<c>RecordViewField.Template</c>) replaces them by the values of the record.
     /// </summary>
     public IReadOnlyList<FieldOption>? MergeFields { get; init; }
+    /// <summary>
+    /// SCRUM-996 (baseline MR item rows): a <see cref="FieldKind.TextArea"/> whose lines are rows of columns (<c>description | part | qty | unit</c>) is edited as a table
+    /// of rows with Add and Remove (pems-item-rows.js). The post is unchanged: one line per row, the column values joined by <c>" | "</c> in the order of the columns,
+    /// so the action reads it as before and the textarea stays the fallback without script. Null keeps the textarea.
+    /// </summary>
+    public FieldItemRows? ItemRows { get; init; }
+}
+
+/// <summary>SCRUM-996: the columns and texts of an item-rows field (<see cref="FieldDescriptor.ItemRows"/>). Null texts use the library's (Add item, Remove, "{0} (not catalogued)").</summary>
+public sealed record FieldItemRows
+{
+    public required IReadOnlyList<FieldItemColumn> Columns { get; init; }
+    public TranslatableText? Add { get; init; }
+    public TranslatableText? Remove { get; init; }
+    /// <summary>Shown under a lookup value that is not one of the source's items (the baseline "Use {0} (not catalogued)"); <c>{0}</c> is the value.</summary>
+    public TranslatableText? NotCatalogued { get; init; }
+}
+
+/// <summary>
+/// SCRUM-996: one column of an item-rows field. <see cref="Kind"/> <c>text</c>, <c>number</c> or <c>lookup</c>: a text box that suggests the items of the local data
+/// source <see cref="Source"/> (<c>/d/{key}</c> with its query; <c>{q}</c> takes the typed text) by <see cref="ValueField"/> and <see cref="LabelField"/>. A typed value
+/// that is not an item is kept and marked not catalogued; choosing an item fills the empty columns named in <see cref="Fill"/> (column key to a value of the item).
+/// </summary>
+public sealed record FieldItemColumn
+{
+    public required string Key { get; init; }
+    public required TranslatableText Label { get; init; }
+    public string Kind { get; init; } = "text";
+    public string? Source { get; init; }
+    public string? ValueField { get; init; }
+    public string? LabelField { get; init; }
+    public IReadOnlyDictionary<string, string>? Fill { get; init; }
 }
 
 /// <summary>A rule of a field or of the whole form: <see cref="Expression"/> must be true, otherwise <see cref="Message"/> is shown (on <see cref="Field"/> of a form rule, else on the form).</summary>

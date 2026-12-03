@@ -99,6 +99,13 @@ img.pems-form-panels__preview { min-height: 0; height: auto; object-fit: contain
 .pems-form-panels__row { display: flex; flex-direction: column; padding: .4rem 0; border-block-end: 1px solid var(--pems-surface-border); }
 .pems-form-panels__row:last-child { border-block-end: 0; }
 .pems-form-panels__sub { color: var(--pems-text-muted, var(--bs-secondary-color)); font-size: .8125rem; }
+/* SCRUM-996: a textarea field edited as item rows (pems-item-rows.js) */
+.pems-item-rows { margin-block-start: .25rem; }
+.pems-item-rows__table { margin-block-end: .5rem; }
+.pems-item-rows__table th { font-size: .8125rem; font-weight: 600; white-space: nowrap; }
+.pems-item-rows__tools { width: 1%; white-space: nowrap; }
+.pems-item-rows__flag { display: block; margin-block-start: .15rem; color: var(--bs-warning-text-emphasis, var(--pems-text)); font-size: .75rem; }
+.pems-item-rows__flag[hidden] { display: none; }
 
 /* SCRUM-339: the comments thread and the audit trail. */
 .pems-thread, .pems-thread__replies { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .75rem; }

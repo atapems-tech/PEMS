@@ -13,6 +13,16 @@
     string? mergeAttr = Descriptor.Kind == FieldKind.RichText && Descriptor.MergeFields is { Count: > 0 } mf
         ? System.Text.Json.JsonSerializer.Serialize(mf.Select(m => new { name = m.Value, label = Locale.Text(m.Label) }))
         : null;
+    // SCRUM-996: the columns and texts of an item-rows textarea as JSON for pems-item-rows.js (no item rows: no attribute, the output is unchanged)
+    string? itemRowsAttr = Descriptor.Kind == FieldKind.TextArea && Descriptor.ItemRows is { Columns.Count: > 0 } ir
+        ? System.Text.Json.JsonSerializer.Serialize(new
+        {
+            columns = ir.Columns.Select(c => new { key = c.Key, label = Locale.Text(c.Label), kind = c.Kind, source = c.Source, valueField = c.ValueField, labelField = c.LabelField, fill = c.Fill }),
+            add = Locale.Text(ir.Add ?? ItemRowsTexts.Add),
+            remove = Locale.Text(ir.Remove ?? ItemRowsTexts.Remove),
+            notCatalogued = Locale.Text(ir.NotCatalogued ?? ItemRowsTexts.NotCatalogued)
+        })
+        : null;
 }
 @if (Descriptor.Hidden)
 {
@@ -154,7 +164,7 @@ else
         @switch (Descriptor.Kind)
         {
             case FieldKind.TextArea:
-                <textarea id="@state.Id" name="@Descriptor.Name" class="@state.InputCss" maxlength="@Descriptor.MaxLength"
+                <textarea id="@state.Id" name="@Descriptor.Name" class="@state.InputCss" maxlength="@Descriptor.MaxLength" data-pems-item-rows="@itemRowsAttr"
                           placeholder="@placeholderAttr" required="@Descriptor.Required" readonly="@Descriptor.ReadOnly"
                           aria-describedby="@state.DescribedBy" aria-invalid="@(state.Invalid ? "true" : null)">@Value</textarea>
                 break;
