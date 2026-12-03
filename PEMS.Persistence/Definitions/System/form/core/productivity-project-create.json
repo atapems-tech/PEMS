@@ -95,7 +95,10 @@
           "fa": "مرحله‌ی جاری"
         },
         "kind": "select",
-        "optionsFrom": "productivity-stage-options"
+        "optionsFrom": "productivity-stage-options",
+        "dependsOn": "approach",
+        "dependsSource": "productivity-stage-by-approach",
+        "dependsArg": "approach"
       },
       {
         "name": "problem",

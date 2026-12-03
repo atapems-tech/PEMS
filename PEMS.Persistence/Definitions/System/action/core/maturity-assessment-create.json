@@ -39,6 +39,35 @@
           }
         },
         {
+          "handler": "record.createFrom",
+          "as": "rows",
+          "values": {
+            "parentId": "step:rec.id"
+          },
+          "parameters": {
+            "recordType": "maturity-row",
+            "source": {
+              "recordType": "maturity-criterion",
+              "where": {
+                "isActive": true,
+                "level": 1
+              },
+              "match": {
+                "process": "process"
+              },
+              "order": "subProcess"
+            },
+            "map": {
+              "subProcess": "subProcess"
+            },
+            "parent": "assessmentId",
+            "defaults": {
+              "currentLevel": 1
+            },
+            "limit": 100
+          }
+        },
+        {
           "handler": "workflow.start",
           "values": {
             "recordId": "step:rec.id"
@@ -51,8 +80,8 @@
       ]
     },
     "success": {
-      "en": "Maturity assessment saved.",
-      "fa": "ارزیابی بلوغ ثبت شد."
+      "en": "Maturity assessment saved with one row per sub-process of its process; set the current and target level of each row.",
+      "fa": "ارزیابی بلوغ با یک ردیف برای هر زیرفرآیند فرآیندش ثبت شد؛ سطح فعلی و هدف هر ردیف را تعیین کنید."
     },
     "redirect": "/p/maturity-assessments"
   }

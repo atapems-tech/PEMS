@@ -16,7 +16,8 @@
     "provider": "record-options",
     "parameters": {
       "recordType": "productivity-stage",
-      "label": "name"
+      "label": "name",
+      "order": "displayOrder"
     }
   }
 }
