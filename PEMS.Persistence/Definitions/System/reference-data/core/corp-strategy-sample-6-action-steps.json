@@ -1,6 +1,6 @@
 {
   "kind": "reference-data",
-  "key": "corp-strategy-sample-action-steps",
+  "key": "corp-strategy-sample-6-action-steps",
   "appKey": "core",
   "version": 1,
   "title": {
@@ -12,7 +12,7 @@
     "en": "Synthetic demo rows for demo and testing"
   },
   "payload": {
-    "list": "corp-strategy-sample-action-steps",
+    "list": "corp-strategy-sample-6-action-steps",
     "recordType": "corp-strategy-action-step",
     "owner": "application",
     "sample": true,
