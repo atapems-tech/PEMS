@@ -12,3 +12,4 @@ menu
 reference-data
 record-type
 permission-set
+workflow
