@@ -30,6 +30,13 @@
                 }
               },
               {
+                "key": "indicatorName",
+                "label": {
+                  "fa": "شاخص (بانک شاخص‌ها)",
+                  "en": "Indicator (indicator bank)"
+                }
+              },
+              {
                 "key": "objectiveName",
                 "label": {
                   "fa": "هدف راهبردی",

@@ -18,6 +18,7 @@
       "recordType": "corp-strategy-measurement",
       "fields": [
         "indicatorCode",
+        "indicatorId",
         "objectiveId",
         "microObjectiveId",
         "periodYear",
@@ -36,6 +37,11 @@
         "indicatorCode"
       ],
       "lookups": [
+        {
+          "name": "indicatorName",
+          "field": "indicatorId",
+          "label": "name"
+        },
         {
           "name": "objectiveName",
           "field": "objectiveId",

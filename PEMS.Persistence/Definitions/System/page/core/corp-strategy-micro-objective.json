@@ -62,18 +62,18 @@
           "width": 160
         },
         {
-          "key": "periodName",
+          "key": "indicatorName",
           "header": {
-            "fa": "دوره‌ی پایش",
-            "en": "Monitoring period"
+            "fa": "شاخص (بانک شاخص‌ها)",
+            "en": "Indicator (indicator bank)"
           },
           "width": 160
         },
         {
-          "key": "directionName",
+          "key": "periodName",
           "header": {
-            "fa": "جهت",
-            "en": "Direction"
+            "fa": "دوره‌ی پایش",
+            "en": "Monitoring period"
           },
           "width": 160
         },

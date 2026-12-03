@@ -65,6 +65,13 @@
                 }
               },
               {
+                "key": "indicatorName",
+                "label": {
+                  "fa": "شاخص (بانک شاخص‌ها)",
+                  "en": "Indicator (indicator bank)"
+                }
+              },
+              {
                 "key": "unitOfMeasure",
                 "label": {
                   "fa": "واحد اندازه‌گیری",

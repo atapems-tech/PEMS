@@ -23,6 +23,7 @@
             "recordType": "corp-strategy-measurement",
             "map": {
               "indicatorCode": "indicatorCode",
+              "indicatorId": "indicatorId",
               "objectiveId": "objectiveId",
               "microObjectiveId": "microObjectiveId",
               "periodYear": "periodYear",

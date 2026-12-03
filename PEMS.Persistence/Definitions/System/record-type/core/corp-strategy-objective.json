@@ -74,6 +74,15 @@
         "maxLength": 40
       },
       {
+        "name": "indicatorId",
+        "type": "lookup",
+        "title": {
+          "fa": "شاخص (بانک شاخص‌ها)",
+          "en": "Indicator (indicator bank)"
+        },
+        "target": "indicators-indicator"
+      },
+      {
         "name": "unitOfMeasure",
         "type": "text",
         "title": {

@@ -23,6 +23,7 @@
         "titleFa",
         "macroStrategyId",
         "indicatorCode",
+        "indicatorId",
         "unitOfMeasure",
         "direction",
         "baseline",
@@ -49,6 +50,11 @@
           "name": "macroStrategyName",
           "field": "macroStrategyId",
           "label": "title"
+        },
+        {
+          "name": "indicatorName",
+          "field": "indicatorId",
+          "label": "name"
         },
         {
           "name": "directionName",

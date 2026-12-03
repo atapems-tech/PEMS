@@ -1,0 +1,66 @@
+{
+  "kind": "reference-data",
+  "key": "corp-strategy-maturity-criteria",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "معیارهای بلوغ مدیریت استراتژیک",
+    "en": "Maturity criteria of strategic management"
+  },
+  "description": {
+    "fa": "معیار هر سطح بلوغ فرآیند مدیریت استراتژیک برای ارزیابی بلوغ عمومی",
+    "en": "The criterion of each maturity level of the strategic management process, for the generic maturity assessment"
+  },
+  "payload": {
+    "list": "corp-strategy-maturity-criteria",
+    "recordType": "maturity-criterion",
+    "owner": "platform",
+    "rows": [
+      {
+        "key": "L1",
+        "values": {
+          "process": "Strategic management",
+          "level": 1,
+          "criterion": "Initial: the strategy is implicit or scattered; there is no written method and no link between unit objectives and the organisation strategy.",
+          "criterionFa": "آغازین: استراتژی ضمنی یا پراکنده است؛ روش مدون و پیوند اهداف واحدها با استراتژی سازمان وجود ندارد."
+        }
+      },
+      {
+        "key": "L2",
+        "values": {
+          "process": "Strategic management",
+          "level": 2,
+          "criterion": "Documented: procedure, instructions and forms are approved; the strategy map, indicators and goals are defined and communicated; no full cycle with real data yet.",
+          "criterionFa": "مستندسازی اولیه: روش اجرایی، دستورالعمل‌ها و فرم‌ها تصویب شده‌اند؛ نقشه‌ی استراتژی، شاخص‌ها و اهداف تعریف و ابلاغ شده‌اند؛ هنوز چرخه‌ی کاملی با داده‌ی واقعی اجرا نشده است."
+        }
+      },
+      {
+        "key": "L3",
+        "values": {
+          "process": "Strategic management",
+          "level": 3,
+          "criterion": "Systematically deployed: at least one full yearly cycle (analysis, approval, release to units, quarterly monitoring) with real data; actual values recorded for at least 70% of scorecard indicators; council and committee meet as planned.",
+          "criterionFa": "استقرار نظام‌مند: دست‌کم یک چرخه‌ی کامل سالانه (تحلیل، تصویب، ابلاغ به واحدها، پایش فصلی) با داده‌ی واقعی؛ مقدار واقعی دست‌کم ۷۰٪ شاخص‌های کارت امتیازی ثبت شده؛ شورا و کمیته طبق برنامه جلسه دارند."
+        }
+      },
+      {
+        "key": "L4",
+        "values": {
+          "process": "Strategic management",
+          "level": 4,
+          "criterion": "Managed and measured: at least two consecutive cycles; deviations are analysed and corrective actions followed; unit alignment and the effect of actions on indicators are measured.",
+          "criterionFa": "مدیریت‌شده و اندازه‌گیری‌شده: دست‌کم دو چرخه‌ی متوالی؛ انحراف‌ها تحلیل و اقدامات اصلاحی پیگیری می‌شود؛ هم‌راستایی واحدها و اثر اقدامات بر شاخص‌ها اندازه‌گیری می‌شود."
+        }
+      },
+      {
+        "key": "L5",
+        "values": {
+          "process": "Strategic management",
+          "level": 5,
+          "criterion": "Continual improvement: the strategy is reviewed on learning, scenarios and external comparison; the improvement due to strategic management can be shown.",
+          "criterionFa": "بهبود مستمر و تعالی: استراتژی بر پایه‌ی یادگیری، سناریوها و مقایسه‌ی بیرونی بازنگری می‌شود؛ بهبود ناشی از مدیریت استراتژیک قابل اثبات است."
+        }
+      }
+    ]
+  }
+}
