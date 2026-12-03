@@ -7,20 +7,38 @@ using PEMS.Persistence.Context;
 namespace PEMS.Web.Services;
 
 /// <summary>SCRUM-741: what PurchaseOrderController showed and did on create, as operations over the purchase-order services.</summary>
-public sealed class PurchaseOrderOperations(IPurchaseOrderService orders, IPurchaseOrderApprovalService approval, IPurchaseOrderReceivingService receiving, IAccessControlService access, PEMSDbContext context) : IPurchaseOrderOperations
+public sealed class PurchaseOrderOperations(IPurchaseOrderService orders, IPurchaseOrderApprovalService approval, IPurchaseOrderReceivingService receiving, IAccessControlService access, PEMSDbContext context, IPermissionService permissions) : IPurchaseOrderOperations
 {
     private static ReportChoiceRow Choice(int id, string label) => new(id.ToString(CultureInfo.InvariantCulture), label);
 
     public async Task<List<PurchaseOrderRow>> ListAsync()
         => (await orders.GetAllAsync()).Select(p => new PurchaseOrderRow(p.PoId, p.PoNumber, p.ProjectName, p.VendorName, p.ContractNo ?? "", p.Description ?? "", p.Value, p.Status, p.VDRItemsCount)).ToList();
 
-    public async Task<List<PurchaseOrderDetailRow>> DetailAsync(int id)
+    public async Task<List<PurchaseOrderDetailRow>> DetailAsync(int id, List<string>? userRoles = null, string? userName = null)
     {
         var p = await orders.GetByIdAsync(id);
         if (p is null) return [];
         var a = await approval.GetAsync(id);
         return [new PurchaseOrderDetailRow(p.PoId, p.PoNumber, p.ProjectName, p.VendorName, p.ContractNo ?? "", p.Description ?? "", p.Value, p.Status, a?.Currency ?? "", a?.Total ?? 0m, a?.MaterialRequisitionNumber ?? "",
-            a?.ApproverRole ?? "", a?.AuthorityRuleLevel, a?.SubmittedAt, a?.SubmittedBy ?? "", a?.ApprovedAt, a?.ApprovedBy ?? "", a?.RejectionReason ?? "", a?.CreatedBy ?? "", a?.RouteInvalid ?? false, a?.ResponsibleNotSet ?? false)];
+            a?.ApproverRole ?? "", a?.AuthorityRuleLevel, a?.SubmittedAt, a?.SubmittedBy ?? "", a?.ApprovedAt, a?.ApprovedBy ?? "", a?.RejectionReason ?? "", a?.CreatedBy ?? "", a?.RouteInvalid ?? false, a?.ResponsibleNotSet ?? false,
+            a?.MaterialRequisitionId, await FlagsAsync(p.Status, a, userRoles, userName))];
+    }
+
+    /// <summary>SCRUM-940: the rules of the baseline PurchaseOrder/Details view and controller (CanEdit, CanIssue, the approver role, the separation of duties), unchanged.</summary>
+    private async Task<PurchaseOrderDetailFlags?> FlagsAsync(string status, PoApprovalView? a, List<string>? roles, string? userName)
+    {
+        if (roles is null) return null;
+        var canIssue = status == "Approved" && await permissions.HasPermissionAsync(roles, "PurchaseOrder", "Approve");
+        if (a is null) return new(false, false, false, false, false, false, canIssue, false);
+        var canEdit = await permissions.HasPermissionAsync(roles, "PurchaseOrder", "Edit");
+        var isDraft = a.Status == "Draft";
+        var isSubmitted = a.Status == "Submitted";
+        var holdsRole = a.ApproverRole is not null && roles.Contains(a.ApproverRole, StringComparer.OrdinalIgnoreCase);
+        var isOwn = !string.IsNullOrEmpty(userName) && (string.Equals(userName, a.CreatedBy, StringComparison.OrdinalIgnoreCase) || string.Equals(userName, a.SubmittedBy, StringComparison.OrdinalIgnoreCase));
+        var stuck = a.ResponsibleNotSet || a.RouteInvalid;
+        var canAddFromMr = isDraft && canEdit && (await approval.GetRequisitionsForPoAsync()).Count > 0;
+        return new(isDraft && canEdit, canAddFromMr, isDraft && canEdit && a.Lines.Count > 0, stuck && canEdit, isSubmitted && holdsRole && !isOwn,
+            isSubmitted && (holdsRole || (stuck && canEdit)), canIssue, isSubmitted && holdsRole && isOwn);
     }
 
     public async Task<List<PurchaseOrderLineRow>> LinesAsync(int id)

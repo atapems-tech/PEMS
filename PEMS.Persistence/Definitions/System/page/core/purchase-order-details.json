@@ -28,14 +28,12 @@
                   "en": "PO",
                   "fa": "سفارش"
                 },
-                "mono": true
-              },
-              {
-                "key": "status",
-                "label": {
-                  "en": "Status",
-                  "fa": "وضعیت"
-                }
+                "mono": true,
+                "section": {
+                  "en": "Purchase order",
+                  "fa": "سفارش خرید"
+                },
+                "sectionIcon": "bi-receipt"
               },
               {
                 "key": "project",
@@ -59,11 +57,12 @@
                 }
               },
               {
-                "key": "requisition",
+                "key": "value",
                 "label": {
-                  "en": "MR",
-                  "fa": "MR"
-                }
+                  "en": "Value",
+                  "fa": "مبلغ"
+                },
+                "type": "number"
               },
               {
                 "key": "currency",
@@ -73,20 +72,20 @@
                 }
               },
               {
-                "key": "total",
+                "key": "status",
                 "label": {
-                  "en": "Total",
-                  "fa": "جمع"
+                  "en": "Status",
+                  "fa": "وضعیت"
                 },
-                "type": "number"
+                "type": "badge"
               },
               {
-                "key": "value",
+                "key": "requisition",
                 "label": {
-                  "en": "Value",
-                  "fa": "مبلغ"
+                  "en": "MR",
+                  "fa": "MR"
                 },
-                "type": "number"
+                "hrefTemplate": "/p/mr-details?id={{materialRequisitionId}}"
               },
               {
                 "key": "description",
@@ -95,6 +94,19 @@
                   "fa": "شرح"
                 },
                 "wide": true
+              },
+              {
+                "key": "total",
+                "label": {
+                  "en": "Total",
+                  "fa": "جمع"
+                },
+                "type": "number",
+                "section": {
+                  "en": "Approval",
+                  "fa": "تأیید"
+                },
+                "sectionIcon": "bi-shield-check"
               },
               {
                 "key": "approverRole",
@@ -142,14 +154,6 @@
                 "type": "date"
               },
               {
-                "key": "rejectionReason",
-                "label": {
-                  "en": "Rejection reason",
-                  "fa": "دلیل رد"
-                },
-                "wide": true
-              },
-              {
                 "key": "createdBy",
                 "label": {
                   "en": "Created by",
@@ -172,7 +176,102 @@
                 },
                 "type": "bool"
               }
-            ]
+            ],
+            "hero": {
+              "titleKey": "poNumber",
+              "subtitleKey": "vendor",
+              "metaTemplate": "{{project}} · {{contract}}",
+              "badges": [
+                {
+                  "key": "status",
+                  "tone": "info",
+                  "tones": {
+                    "Draft": "neutral",
+                    "Submitted": "warning",
+                    "Approved": "success",
+                    "Issued": "success",
+                    "Closed": "neutral",
+                    "Cancelled": "danger"
+                  }
+                }
+              ],
+              "notices": [
+                {
+                  "key": "returnedBecause",
+                  "tone": "warning",
+                  "icon": "bi-arrow-counterclockwise",
+                  "prefix": {
+                    "en": "Returned to draft:",
+                    "fa": "برگشت به پیش‌نویس:"
+                  }
+                }
+              ],
+              "actions": [
+                {
+                  "label": {
+                    "en": "Add lines from MR",
+                    "fa": "افزودن اقلام از MR"
+                  },
+                  "href": "/f/po-add-lines?id={{poId}}",
+                  "icon": "bi-plus",
+                  "modal": true,
+                  "when": "canAddFromMr"
+                },
+                {
+                  "label": {
+                    "en": "Submit for approval",
+                    "fa": "ارسال برای تأیید"
+                  },
+                  "href": "/f/po-submit?id={{poId}}",
+                  "icon": "bi-send",
+                  "primary": true,
+                  "modal": true,
+                  "when": "canSubmit"
+                },
+                {
+                  "label": {
+                    "en": "Route again",
+                    "fa": "مسیردهی دوباره"
+                  },
+                  "href": "/f/po-route?id={{poId}}",
+                  "icon": "bi-arrow-repeat",
+                  "modal": true,
+                  "when": "canRoute"
+                },
+                {
+                  "label": {
+                    "en": "Approve",
+                    "fa": "تأیید"
+                  },
+                  "href": "/f/po-approve?id={{poId}}",
+                  "icon": "bi-check2-circle",
+                  "primary": true,
+                  "modal": true,
+                  "when": "canApprove"
+                },
+                {
+                  "label": {
+                    "en": "Return to draft",
+                    "fa": "برگشت به پیش‌نویس"
+                  },
+                  "href": "/f/po-reject?id={{poId}}",
+                  "icon": "bi-arrow-counterclockwise",
+                  "modal": true,
+                  "when": "canReject"
+                },
+                {
+                  "label": {
+                    "en": "Issue",
+                    "fa": "صدور"
+                  },
+                  "href": "/f/po-issue?id={{poId}}",
+                  "icon": "bi-box-arrow-up-right",
+                  "primary": true,
+                  "modal": true,
+                  "when": "canIssue"
+                }
+              ]
+            }
           },
           "bindings": {
             "record": {
@@ -180,71 +279,6 @@
               "idField": "poId",
               "id": "{{params.id}}"
             }
-          }
-        },
-        {
-          "id": "actions",
-          "component": "content-blocks",
-          "options": {
-            "id": "actions",
-            "blocks": [
-              {
-                "type": "link",
-                "href": "/f/po-add-lines?id={{params.id}}",
-                "text": {
-                  "en": "Add the lines of an MR",
-                  "fa": "افزودن اقلام یک MR"
-                }
-              },
-              {
-                "type": "link",
-                "href": "/f/po-submit?id={{params.id}}",
-                "text": {
-                  "en": "Submit for approval",
-                  "fa": "ارسال برای تأیید"
-                }
-              },
-              {
-                "type": "link",
-                "href": "/f/po-route?id={{params.id}}",
-                "text": {
-                  "en": "Route again",
-                  "fa": "مسیریابی دوباره"
-                }
-              },
-              {
-                "type": "link",
-                "href": "/f/po-approve?id={{params.id}}",
-                "text": {
-                  "en": "Approve",
-                  "fa": "تأیید"
-                }
-              },
-              {
-                "type": "link",
-                "href": "/f/po-reject?id={{params.id}}",
-                "text": {
-                  "en": "Reject",
-                  "fa": "رد"
-                }
-              },
-              {
-                "type": "link",
-                "href": "/f/po-issue?id={{params.id}}",
-                "text": {
-                  "en": "Issue (approved orders, Approve permission)",
-                  "fa": "صدور (سفارش تأییدشده، مجوز Approve)"
-                }
-              },
-              {
-                "type": "link",
-                "href": "/p/purchase-orders",
-                "text": {
-                  "en": "Back to the list",
-                  "fa": "بازگشت به فهرست"
-                }
-              }
-            ]
           }
         },
         {
