@@ -43,7 +43,7 @@ else
 
     private MatrixCell? Get(MatrixAxis r, MatrixAxis c) => Options.Cells.GetValueOrDefault(r.Key + "|" + c.Key);
 
-    private bool Heatmap => Options.Type == "heatmap";
+    private bool Heatmap => Options.Variant == "heatmap";
     private static readonly HashSet<string> Tones = new(StringComparer.Ordinal) { "success", "info", "warning", "danger", "primary", "secondary", "light", "dark" };
 
     private static decimal? Number(string? text) => decimal.TryParse(text, System.Globalization.NumberStyles.Number, System.Globalization.CultureInfo.InvariantCulture, out var n) ? n : null;

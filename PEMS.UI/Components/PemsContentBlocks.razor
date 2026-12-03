@@ -9,7 +9,7 @@
 }
 else
 {
-    <div class="@Join("pems-content-blocks", Options.Css, Options.PageClass)" id="@Options.Id" @attributes="Options.Attributes">
+    <div class="@Join("pems-content-blocks", Options.Css, Options.PageClass)" id="@Options.Id" data-pems-variant="@PEMS.UI.Rendering.ComponentLook.Named(Options.Variant)" @attributes="Options.Attributes">
         @foreach (var (block, bi) in Indexed())
         {
             @switch (block.Type)
@@ -43,7 +43,7 @@ else
                 case "code":
                     <pre class="@Join("pems-content-blocks__code", "mb-3", block.Css)"><code>@Locale.Text(block.Text)</code></pre>
                     break;
-                case "link" when IsTabRun(bi) && Options.Type == "buttons":
+                case "link" when IsTabRun(bi) && Options.Variant == "buttons":
                     @if (IsRunStart(bi))
                     {
                         @* Typed Baseline: the run as a row of buttons; the one of this page is primary (the baseline report switch), the first one when none is this page (quick actions) *@

@@ -156,6 +156,12 @@ public static class ComponentTemplate
     {
         var bound = new Dictionary<string, JsonNode?>(StringComparer.Ordinal);
         var declared = definition["parameters"] as JsonObject ?? new JsonObject();
+        // SCRUM-1024: a use written before the rename passes the look as type; it is the variant of a definition that declares variant and not type
+        if (args is not null && !declared.ContainsKey(PEMS.UI.Rendering.ComponentLook.LegacyVariant) && declared.ContainsKey(PEMS.UI.Rendering.ComponentLook.Variant) && args.ContainsKey(PEMS.UI.Rendering.ComponentLook.LegacyVariant))
+        {
+            args = (JsonObject)args.DeepClone();
+            PEMS.UI.Rendering.ComponentLook.ReadLegacy(args, declaresType: false);
+        }
         if (args is not null)
             foreach (var (name, _) in args)
                 if (!declared.ContainsKey(name)) throw new ComponentTemplateException($"'{name}' is not a parameter of this component.");

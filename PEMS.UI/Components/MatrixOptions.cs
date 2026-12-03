@@ -56,8 +56,8 @@ public sealed record MatrixOptions : FrameOptions
     public string? ActionUrl { get; init; }
     public MatrixTexts Texts { get; init; } = new();
     public string? Css { get; init; }
-    /// <summary>Typed Baseline (SCRUM-1008): null is the grid of values (editable with an action); <c>heatmap</c> reads only and gives each cell the tone of its band.</summary>
-    public string? Type { get; init; }
+    /// <summary>Typed Baseline (SCRUM-1008; SCRUM-1024: variant): null or <c>default</c> is the grid of values (editable with an action); <c>heatmap</c> reads only and gives each cell the tone of its band.</summary>
+    public string? Variant { get; init; }
     /// <summary>The bands of a heat map, first match wins; tones come from the theme, never a colour.</summary>
     public IReadOnlyList<MatrixBand> Bands { get; init; } = [];
     /// <summary>What a band reads: <c>value</c> (the cell, for example a count) or <c>product</c> (row key times column key, for example likelihood times impact).</summary>

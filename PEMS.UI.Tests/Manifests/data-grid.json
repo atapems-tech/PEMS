@@ -637,7 +637,7 @@
       "density": {
         "type": "string"
       },
-      "type": {
+      "variant": {
         "type": [
           "string",
           "null"

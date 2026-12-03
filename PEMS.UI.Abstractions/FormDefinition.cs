@@ -41,8 +41,8 @@ public sealed record FormDefinition
     public IReadOnlyList<FormLink>? Links { get; init; }
     /// <summary>SCRUM-845: saves the form in the background while it has unsaved changes (a draft), through one of its <see cref="SubmitActions"/>; the answer's hidden values (the new id, the version) replace the page's.</summary>
     public FormAutoSave? AutoSave { get; init; }
-    /// <summary>SCRUM-934, Typed Baseline (owner decision 2026-12-02): the general look this form chooses (<c>compact</c>, <c>card</c>, never a form key); the form root carries it as <c>data-pems-type</c>. Null keeps the baseline form, byte for byte.</summary>
-    public string? Type { get; init; }
+    /// <summary>SCRUM-934, Typed Baseline (owner decision 2026-12-02; SCRUM-1024: variant): the general look this form chooses (<c>compact</c>, <c>card</c>, never a form key); the form root carries it as <c>data-pems-variant</c>. Null or <c>default</c> keeps the baseline form, byte for byte.</summary>
+    public string? Variant { get; init; }
     /// <summary>SCRUM-934, Typed Baseline: the scale of this form (<c>sm</c>, <c>md</c>, <c>lg</c>), carried as <c>data-pems-size</c>. Null keeps the baseline form.</summary>
     public string? Size { get; init; }
     /// <summary>

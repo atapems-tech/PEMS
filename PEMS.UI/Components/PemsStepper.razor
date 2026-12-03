@@ -1,7 +1,7 @@
 @namespace PEMS.UI.Components
 @attribute [PEMS.UI.Rendering.PemsComponent("stepper", Category = "navigation", Icon = "bi-diagram-2")]
 @inject IPemsLocale Locale
-<nav class="pems-stepper" aria-label="@Locale.Text(Options.Label)" data-pems-type="@Options.Type" data-pems-orientation="@Options.Orientation">
+<nav class="pems-stepper" aria-label="@Locale.Text(Options.Label)" data-pems-variant="@PEMS.UI.Rendering.ComponentLook.Named(Options.Variant)" data-pems-orientation="@Options.Orientation">
     <ol class="pems-stepper__list">
         @foreach (var step in Options.Steps)
         {
@@ -32,7 +32,7 @@
 </nav>
 @code {
     [Parameter, EditorRequired] public StepperOptions Options { get; set; } = default!;
-    private StepperTypes.Look Look => StepperTypes.Of(Options.Type);
+    private StepperVariants.Look Look => StepperVariants.Of(Options.Variant);
     private static string StateOf(Step step) => step.State.ToString().ToLowerInvariant();
     /// <summary>The mark of a stage: a check for a done one, a cross for a rejected one, an arrow for the current one, nothing for one to come.</summary>
     private static string? IconOf(Step step) => step.State switch { StepState.Done => "bi-check-lg", StepState.Rejected => "bi-x-lg", StepState.Current => "bi-arrow-right-short", _ => null };

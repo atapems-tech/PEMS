@@ -87,7 +87,7 @@
                 }
               }
             ],
-            "type": "buttons"
+            "variant": "buttons"
           }
         },
         {
@@ -261,7 +261,7 @@
                 }
               }
             ],
-            "type": "buttons"
+            "variant": "buttons"
           }
         },
         {

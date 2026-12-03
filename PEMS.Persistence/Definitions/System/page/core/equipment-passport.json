@@ -150,7 +150,7 @@
                 }
               ]
             },
-            "type": "minimal"
+            "variant": "minimal"
           },
           "bindings": {
             "record": {
@@ -170,7 +170,7 @@
             },
             "icon": "bi-info-circle",
             "showCount": false,
-            "type": "minimal"
+            "variant": "minimal"
           },
           "options": {
             "id": "equipment-overview-chips",
@@ -246,7 +246,7 @@
                 "tab": "quality"
               }
             ],
-            "type": "minimal"
+            "variant": "minimal"
           },
           "bindings": {
             "record": {
@@ -900,7 +900,7 @@
                 "type": "date"
               }
             ],
-            "type": "minimal"
+            "variant": "minimal"
           },
           "bindings": {
             "record": {
@@ -1286,7 +1286,7 @@
                 }
               }
             ],
-            "type": "minimal"
+            "variant": "minimal"
           },
           "bindings": {
             "record": {

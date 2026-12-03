@@ -3,6 +3,16 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-03 - SCRUM-1024: the component look input is `variant`, base variant `default` (hamid)
+
+### Changed
+
+- Typed Baseline: the look input every component and form takes is `variant` (was `type`), written as `data-pems-variant`; `variant: "default"`, or no variant, is the baseline look byte for byte.
+- Data grid, matrix, stepper (`StepperVariants`), content blocks and form definitions name their look property `Variant`; the grid script maps `VARIANTS`, the CSS scopes by `[data-pems-variant]`.
+- Every page definition, region tab group and the entity-list / entity-matrix component definitions write `variant`.
+- A definition written before the rename keeps its look: a look `type` on a component that gives `type` no meaning of its own (not a button) is read as `variant`.
+- Guideline 02 section 1, chapter 7, AGENTS.md and the rebaselining skill say `variant`; a rebaselining look gap is closed by a variant.
+
 ## 2026-12-03 - SCRUM-1021: the Typed Baseline final build is green
 
 ### Fixed

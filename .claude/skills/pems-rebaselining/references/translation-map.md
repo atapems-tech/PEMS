@@ -43,7 +43,7 @@ Open the baseline source in `../wt-old` (or `git show 1cb3670a:<path>`) beside t
 | Charts | Registered chart component over a data source | |
 | Inline script that builds markup | Registered component or script template (`pems-*` scripts, `Tpl.fill`) | |
 | Modal with a form | Shared form dialog (`/f/<key>` in a dialog) | SCRUM-895, 896 are open losses of the dialog. |
-| Screen-specific layout or look (CSS in the view, a different stepper, a strip that starts hidden, a wider column, a smaller toolbar) | The component's default restored to its baseline look; a screen that differed sets the component's `type` (general look name: `minimal`, `outline`, `toolbar`, `icons`, ...) and `size` (`sm`, `md`, `lg`) in its definition; the type table and `[data-pems-type]`/`[data-pems-size]` CSS hold the look | Typed Baseline, owner decision 2026-12-02. Never a screen name; check the other consumers after the slice. |
+| Screen-specific layout or look (CSS in the view, a different stepper, a strip that starts hidden, a wider column, a smaller toolbar) | The component's default restored to its baseline look; a screen that differed sets the component's `variant` (general look name: `minimal`, `outline`, `toolbar`, `icons`, ...; `default` or none is the baseline) and `size` (`sm`, `md`, `lg`) in its definition; the variant table and `[data-pems-variant]`/`[data-pems-size]` CSS hold the look; no variant fits: add a general-named one to the component | Typed Baseline, owner decisions 2026-12-02 and 2026-12-03 (SCRUM-1024: `type` renamed `variant`). Never a screen name; check the other consumers after the slice. |
 | Localized text in the view (`@Localizer["Key"]`) | `TranslatableText` `{en, fa}` in the definition | |
 
 ## 3. When no row fits

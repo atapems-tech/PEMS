@@ -179,7 +179,7 @@
           "null"
         ]
       },
-      "type": {
+      "variant": {
         "type": [
           "string",
           "null"

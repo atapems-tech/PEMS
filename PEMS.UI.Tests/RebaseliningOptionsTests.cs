@@ -46,9 +46,9 @@ public sealed class RebaseliningOptionsTests
         Assert.DoesNotContain("pems-ws-pill", html);
     }
 
-    private static StepperOptions Stages(string? type) => new()
+    private static StepperOptions Stages(string? variant) => new()
     {
-        Type = type,
+        Variant = variant,
         Label = TranslatableText.Of(("en", "Stages")),
         Steps =
         [
@@ -58,17 +58,18 @@ public sealed class RebaseliningOptionsTests
     };
 
     [Fact]
-    public async Task A_stepper_without_a_type_keeps_its_baseline_markup()
+    public async Task A_stepper_without_a_variant_keeps_its_baseline_markup()
     {
-        // Typed Baseline 2026-12-02: a look is behind a general type, so every other stepper (work order details) is unchanged
+        // Typed Baseline 2026-12-02: a look is behind a general variant (SCRUM-1024), so every other stepper (work order details) is unchanged
         var html = await Render("stepper", Stages(null));
         Assert.Contains("<span class=\"pems-stepper__mark\" aria-hidden=\"true\"></span>", html);
         Assert.DoesNotContain("pems-stepper__text", html);
         Assert.DoesNotContain("bi-check-lg", html);
-        Assert.DoesNotContain("data-pems-type", html);
+        Assert.DoesNotContain("data-pems-variant", html);
         var unknown = await Render("stepper", Stages("outline"));
         Assert.DoesNotContain("bi-check-lg", unknown);
-        Assert.Contains("data-pems-type=\"outline\"", unknown);
+        Assert.Contains("data-pems-variant=\"outline\"", unknown);
+        Assert.Equal(html, await Render("stepper", Stages("default")));   // SCRUM-1024: the base variant is the baseline stepper
     }
 
     [Fact]
@@ -76,7 +77,7 @@ public sealed class RebaseliningOptionsTests
     {
         var o = new StepperOptions
         {
-            Type = "icons",
+            Variant = "icons",
             Label = TranslatableText.Of(("en", "Stages")),
             Steps =
             [
@@ -92,10 +93,10 @@ public sealed class RebaseliningOptionsTests
         Assert.Contains("bi-check-lg", html);
         Assert.Contains("bi-arrow-right-short", html);
         Assert.Contains("bi-x-lg", html);
-        Assert.Contains("data-pems-type=\"icons\"", html);
-        Assert.True(StepperTypes.Of("icons").Marks);
-        Assert.False(StepperTypes.Of(null).Marks);
-        Assert.False(StepperTypes.Of("vdr-details").Marks);   // never a screen name
+        Assert.Contains("data-pems-variant=\"icons\"", html);
+        Assert.True(StepperVariants.Of("icons").Marks);
+        Assert.False(StepperVariants.Of(null).Marks);
+        Assert.False(StepperVariants.Of("vdr-details").Marks);   // never a screen name
     }
 
     [Fact]
@@ -103,10 +104,10 @@ public sealed class RebaseliningOptionsTests
     {
         var css = File.ReadAllText(Path.Combine(Root(), "PEMS.UI", "wwwroot", "pems-ui.css"));
         Assert.DoesNotContain("\n.pems-stepper__list { flex-wrap: nowrap", css.Replace("\r\n", "\n"));
-        Assert.Contains(".pems-stepper[data-pems-type=\"icons\"] .pems-stepper__list", css);
+        Assert.Contains(".pems-stepper[data-pems-variant=\"icons\"] .pems-stepper__list", css);
         var grid = File.ReadAllText(Path.Combine(Root(), "PEMS.UI", "wwwroot", "pems-grid.css"));
         Assert.DoesNotContain("\n.pems-grid--action-bar { position: relative; z-index: 20; }", grid.Replace("\r\n", "\n"));
-        Assert.Contains(".pems-grid--action-bar[data-pems-type=\"toolbar\"]", grid);
+        Assert.Contains(".pems-grid--action-bar[data-pems-variant=\"toolbar\"]", grid);
     }
 
     [Fact]
@@ -115,7 +116,7 @@ public sealed class RebaseliningOptionsTests
         // SCRUM-938 S-03: the vertical stepper was a rule for any stepper inside an aside; it is now orientation "vertical", with any type
         Assert.DoesNotContain("data-pems-orientation", await Render("stepper", Stages(null)));
         var vertical = await Render("stepper", Stages("icons") with { Orientation = "vertical" });
-        Assert.Contains("data-pems-type=\"icons\" data-pems-orientation=\"vertical\"", vertical);
+        Assert.Contains("data-pems-variant=\"icons\" data-pems-orientation=\"vertical\"", vertical);
         var css = File.ReadAllText(Path.Combine(Root(), "PEMS.UI", "wwwroot", "pems-ui.css")).Replace("\r\n", "\n");
         Assert.Contains(".pems-stepper[data-pems-orientation=\"vertical\"] .pems-stepper__list", css);
         Assert.DoesNotContain("\naside .pems-stepper__list", css);
@@ -130,9 +131,9 @@ public sealed class RebaseliningOptionsTests
         foreach (var unscoped in new[] { "\n.pems-tabs__tab {\n", "\n.pems-tabs__list {\n", "\n.pems-content-blocks a", "\n.pems-content-blocks {\n", "\n.pems-page-filters {\n",
                      "\n.pems-record-view {\n", "\n.pems-stepper {\n", "\n.pems-grid--single-row {", "\n.pems-grid--single-row .", "\naside .pems-grid--single-row .pems-grid__row", "\n.pems-file-preview__bar {\n" })
             Assert.DoesNotContain(unscoped, css);
-        foreach (var typed in new[] { ".pems-tabs[data-pems-type=\"minimal\"] .pems-tabs__tab", ".pems-content-blocks[data-pems-type=\"strip\"]", ".pems-page-filters[data-pems-type=\"minimal\"]",
-                     ".pems-record-view[data-pems-type=\"minimal\"]", ".pems-stepper[data-pems-type=\"icons\"] .pems-stepper__mark", ".pems-grid--single-row[data-pems-type=\"minimal\"]",
-                     "aside .pems-grid--single-row[data-pems-type=\"toolbar\"]", ".pems-file-preview[data-pems-type=\"minimal\"]" })
+        foreach (var typed in new[] { ".pems-tabs[data-pems-variant=\"minimal\"] .pems-tabs__tab", ".pems-content-blocks[data-pems-variant=\"strip\"]", ".pems-page-filters[data-pems-variant=\"minimal\"]",
+                     ".pems-record-view[data-pems-variant=\"minimal\"]", ".pems-stepper[data-pems-variant=\"icons\"] .pems-stepper__mark", ".pems-grid--single-row[data-pems-variant=\"minimal\"]",
+                     "aside .pems-grid--single-row[data-pems-variant=\"toolbar\"]", ".pems-file-preview[data-pems-variant=\"minimal\"]" })
             Assert.Contains(typed, css);
         Assert.Contains("\n.pems-tabs__tab[data-count]::after", css);   // the counter badge itself styles every look; the counter is opt-in
         var grid = File.ReadAllText(Path.Combine(Root(), "PEMS.UI", "wwwroot", "pems-grid.js"));

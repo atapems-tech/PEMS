@@ -55,7 +55,7 @@
                 }
               }
             ],
-            "type": "strip"
+            "variant": "strip"
           }
         },
         {
@@ -102,7 +102,7 @@
                 "value": "{{params.area}}"
               }
             ],
-            "type": "minimal"
+            "variant": "minimal"
           },
           "bindings": {
             "filterOptions": [
@@ -124,7 +124,7 @@
           "component": "data-grid",
           "options": {
             "id": "eng-docs-counts",
-            "type": "collapsible",
+            "variant": "collapsible",
             "url": "/d/eng-docs-counts",
             "idField": "id",
             "pageSize": 1,
@@ -351,7 +351,7 @@
                 }
               }
             ],
-            "type": "minimal",
+            "variant": "minimal",
             "fit": "viewport"
           }
         }
