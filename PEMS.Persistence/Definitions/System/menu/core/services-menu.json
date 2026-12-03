@@ -347,6 +347,19 @@
         "page": "services-settings",
         "icon": "bi-sliders",
         "rule": "Perm:Services.Manage"
+      },
+      {
+        "key": "services-person-group",
+        "parent": "services",
+        "kind": "link",
+        "order": 91,
+        "title": {
+          "fa": "گروه‌های پرسنلی و سهمیه‌ی پرواز",
+          "en": "Person groups and flight quota"
+        },
+        "page": "services-person-group",
+        "icon": "bi-people",
+        "rule": "Perm:Services.Manage"
       }
     ]
   }

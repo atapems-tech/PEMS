@@ -51,6 +51,15 @@
           "fa": "ترتیب",
           "en": "Order"
         }
+      },
+      {
+        "name": "flightQuotaPerYear",
+        "type": "number",
+        "min": 0,
+        "title": {
+          "fa": "سهمیه‌ی پرواز هر نفر در سال (خالی: تنظیمات خدمات)",
+          "en": "Flights per person per year (empty: the services setting)"
+        }
       }
     ],
     "permissions": {

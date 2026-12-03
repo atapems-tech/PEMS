@@ -1,0 +1,87 @@
+{
+  "kind": "page",
+  "key": "services-person-group",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "گروه‌های پرسنلی و سهمیه‌ی پرواز",
+    "en": "Person groups and flight quota"
+  },
+  "description": {
+    "fa": "گروه‌های پرسنلی و سهمیه‌ی پرواز",
+    "en": "Person groups and flight quota"
+  },
+  "payload": {
+    "layout": "list-page",
+    "route": "services-person-group",
+    "template": "entity-list",
+    "args": {
+      "id": "services-person-group",
+      "url": "/d/services-person-group-grid",
+      "idField": "id",
+      "viewsKey": "services-person-group",
+      "columns": [
+        {
+          "key": "code",
+          "header": {
+            "fa": "کد",
+            "en": "Code"
+          },
+          "width": 120
+        },
+        {
+          "key": "title",
+          "header": {
+            "fa": "عنوان",
+            "en": "Title"
+          },
+          "width": 200
+        },
+        {
+          "key": "titleFa",
+          "header": {
+            "fa": "عنوان فارسی",
+            "en": "Persian title"
+          },
+          "width": 200
+        },
+        {
+          "key": "flightQuotaPerYear",
+          "header": {
+            "fa": "سهمیه‌ی پرواز در سال",
+            "en": "Flight quota per year"
+          },
+          "width": 160,
+          "type": "number"
+        },
+        {
+          "key": "_actions",
+          "header": {
+            "fa": "عملیات",
+            "en": "Actions"
+          },
+          "type": "actions",
+          "width": 220,
+          "sortable": false,
+          "filterable": false,
+          "actions": [
+            {
+              "key": "edit",
+              "label": {
+                "fa": "ویرایش",
+                "en": "Edit"
+              },
+              "url": "/f/services-person-group-edit/{id}",
+              "method": "get"
+            }
+          ]
+        }
+      ],
+      "newUrl": "/f/services-person-group-create",
+      "newLabel": {
+        "fa": "گروه پرسنلی جدید",
+        "en": "New person group"
+      }
+    }
+  }
+}
