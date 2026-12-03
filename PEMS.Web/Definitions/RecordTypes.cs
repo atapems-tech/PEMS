@@ -50,6 +50,11 @@ public sealed record RecordType(string Key, IReadOnlyList<RecordField> Fields, s
 
     public RecordField? Field(string? name) => name is null ? null : Fields.FirstOrDefault(f => string.Equals(f.Name, name, StringComparison.Ordinal));
 
+    /// <summary>SCRUM-1003 (bilingual rule): the Persian twin of a text field: the text field <c>{name}Fa</c> next to the text field <c>{name}</c> (English). The record engines show the twin to a
+    /// Persian reader when it is not empty; a shipped row that fills one fills both.</summary>
+    public RecordField? Twin(string? name)
+        => name is null || name.EndsWith("Fa", StringComparison.Ordinal) || Field(name) is not { Type: "text" } || Field(name + "Fa") is not { Type: "text" } twin ? null : twin;
+
     /// <summary>A name a definition may read: a field or a system column (by its camel-case name).</summary>
     public bool Readable(string? name) => name is not null && (Field(name) is not null || RecordSql.SystemColumns.ContainsKey(name));
 }
@@ -105,6 +110,11 @@ public sealed class RecordTypeKind : IDefinitionKind
                 && (EntityJson.Str(d) is not ("$now" or "$utcnow" or "$user")) && EntityJson.Convert(parsed.ClrType, d) is EntityJson.NotConvertible)
                 errors.Add(new($"{at}/default", "wrong-type", "Def_Err_Type", "The default does not fit the type of the field."));
         }
+        // SCRUM-1003 (bilingual rule): a Persian text field {x}Fa has its English text field {x}, so every user-visible text of a record exists in fa and en
+        for (var i = 0; i < fields.Count; i++)
+            if (fields[i] is JsonObject tw && EntityJson.Str(tw["name"]) is { Length: > 2 } twinName && twinName.EndsWith("Fa", StringComparison.Ordinal) && EntityJson.Str(tw["type"]) == "text"
+                && !fields.OfType<JsonObject>().Any(o => EntityJson.Str(o["name"]) == twinName[..^2] && EntityJson.Str(o["type"]) == "text"))
+                errors.Add(new($"/fields/{i}/name", "missing-translation", "Def_Err_Translation", $"'{twinName}' is the Persian twin of the text field '{twinName[..^2]}', which is missing."));
         if (root["titleField"] is { } tf && (EntityJson.Str(tf) is not { } title || !names.Contains(title))) errors.Add(new("/titleField", "unknown-field", "Def_Err_UnknownField", "titleField is one of the fields."));
         if (root["permissions"] is { } perms)
         {

@@ -9,6 +9,9 @@ Checks a branch against its base:
   3. definitions     - every file under PEMS.Persistence/Definitions/System has the ADR-0014 envelope, the path kind/appKey/key.json,
                        a registered kind (tools/module-guard/kinds.txt), fa and en in every translatable text; changed files also carry
                        no script, event handler, inline style or external address.
+  4. bilingual       - (SCRUM-1003) the envelope title is a fa/en text; a Persian twin {x}Fa has its English {x} (record-type text fields,
+                       list rows; a list of a record type fills both of every twin); a workflow stage has name and nameFa, a transition
+                       label and labelFa together; a help article has title, summary and body in fa and en.
 
 Standard library only. Usage:
   python tools/module-guard/guard.py --base origin/main [--body-file pr.md]   (PR description also read from $PR_BODY)
@@ -131,7 +134,55 @@ def check_unsafe(node, pointer: str, bad) -> None:
                 bad(pointer, f"contains {what}")
 
 
-def check_definition(rel: str, text: str, known: set[str], content: bool) -> list[str]:
+def _filled(v) -> bool:
+    return isinstance(v, str) and v.strip() != ""
+
+
+def _is_twin(name) -> bool:
+    return isinstance(name, str) and len(name) > 2 and name.endswith("Fa")
+
+
+def record_twins(payload: dict) -> set[str]:
+    """The English names of the Persian twins of a record type: text fields x and xFa."""
+    text = {f.get("name") for f in payload.get("fields", []) if isinstance(f, dict) and f.get("type") == "text"}
+    return {n[:-2] for n in text if _is_twin(n) and n[:-2] in text}
+
+
+def check_bilingual(kind: str, payload: dict, bad, twins: dict[str, set[str]]) -> None:
+    """SCRUM-1003: texts kept as plain strings come in fa and en (texts written as { fa, en } are checked by check_texts)."""
+    if kind == "record-type":
+        fields = [f for f in payload.get("fields", []) if isinstance(f, dict)]
+        text = {f.get("name") for f in fields if f.get("type") == "text"}
+        for i, f in enumerate(fields):
+            if f.get("type") == "text" and _is_twin(f.get("name")) and f["name"][:-2] not in text:
+                bad(f"/payload/fields/{i}/name", f"'{f['name']}' is the Persian twin of the text field '{f['name'][:-2]}', which is missing")
+    elif kind == "reference-data":
+        pairs = twins.get(payload.get("recordType") or "", set())
+        for i, row in enumerate(payload.get("rows", [])):
+            values = row.get("values") if isinstance(row, dict) else None
+            if not isinstance(values, dict):
+                continue
+            for k, v in values.items():
+                if _is_twin(k) and not (_filled(v) and _filled(values.get(k[:-2]))):
+                    bad(f"/payload/rows/{i}/values/{k}", f"'{k}' and '{k[:-2]}' are the fa and en of one text: both are filled")
+            for x in sorted(pairs):
+                if _filled(values.get(x)) and not _filled(values.get(x + "Fa")):
+                    bad(f"/payload/rows/{i}/values/{x}Fa", f"'{x}' has no Persian '{x}Fa' (fa and en are both required)")
+    elif kind == "workflow":
+        for i, st in enumerate(payload.get("stages", [])):
+            for name in ("name", "nameFa"):
+                if isinstance(st, dict) and not _filled(st.get(name)):
+                    bad(f"/payload/stages/{i}/{name}", "a stage has name (en) and nameFa (fa)")
+        for i, t in enumerate(payload.get("transitions", [])):
+            if isinstance(t, dict) and _filled(t.get("label")) != _filled(t.get("labelFa")):
+                bad(f"/payload/transitions/{i}/labelFa", "label (en) and labelFa (fa) are given together")
+    elif kind == "help-article":
+        for name in ("title", "summary", "body"):
+            if not isinstance(payload.get(name), dict):
+                bad(f"/payload/{name}", f"{name} is a text in fa and en")
+
+
+def check_definition(rel: str, text: str, known: set[str], content: bool, twins: dict[str, set[str]] | None = None) -> list[str]:
     out = []
 
     def bad(pointer: str, message: str) -> None:
@@ -163,14 +214,16 @@ def check_definition(rel: str, text: str, known: set[str], content: bool) -> lis
     if kind not in known:
         bad("/kind", f'"{kind}" is not a registered definition kind on main (tools/module-guard/kinds.txt); '
                      "an engine pull request registers a kind before a module uses it")
-    if "title" not in root:
-        bad("/title", "title is required (fa and en)")
+    if not isinstance(root.get("title"), dict):
+        bad("/title", "title is required as a text in fa and en")
     if not isinstance(root.get("payload"), dict):
         bad("/payload", "payload must be an object")
     for name in root:
         if name not in ENVELOPE:
             bad("/" + name, f'"{name}" is not a property of the envelope')
     check_texts(root, "", bad)
+    if isinstance(root.get("payload"), dict):
+        check_bilingual(kind, root["payload"], bad, twins or {})
     if content:
         check_unsafe(root.get("payload"), "/payload", bad)
     return out
@@ -180,9 +233,17 @@ def check_definitions(changed: set[str]) -> list[str]:
     known = kinds()
     problems = []
     base = ROOT / DEFS
-    for path in sorted(base.rglob("*.json")):
-        rel = path.relative_to(base).as_posix()
-        problems += check_definition(rel, path.read_text(encoding="utf-8-sig"), known, (DEFS + rel) in changed)
+    files = {path.relative_to(base).as_posix(): path.read_text(encoding="utf-8-sig") for path in sorted(base.rglob("*.json"))}
+    twins: dict[str, set[str]] = {}
+    for rel, text in files.items():
+        if rel.startswith("record-type/"):
+            try:
+                doc = json.loads(text)
+                twins[doc["key"]] = record_twins(doc["payload"])
+            except (json.JSONDecodeError, KeyError, TypeError, AttributeError):
+                pass   # reported by check_definition
+    for rel, text in files.items():
+        problems += check_definition(rel, text, known, (DEFS + rel) in changed, twins)
     return problems
 
 
@@ -239,6 +300,20 @@ def self_test() -> int:
     expect(check_definition("form/m/a.json", json.dumps(grid), known, True) == [], "a breakpoint map of numbers is not a text")
     args = dict(good, payload={"args": {"id": "field:id"}})
     expect(check_definition("form/m/a.json", json.dumps(args), known, True) == [], "operation args are not a text")
+    # SCRUM-1003 bilingual rule
+    known_all = known | {"record-type", "reference-data", "workflow", "help-article"}
+    expect(any("/title" in p for p in check_definition("form/m/a.json", json.dumps(dict(good, title="A")), known, True)), "a one-language title refused")
+    rt = dict(good, kind="record-type", payload={"fields": [{"name": "titleFa", "type": "text", "title": {"fa": "ع", "en": "T"}}]})
+    expect(any("twin" in p for p in check_definition("record-type/m/a.json", json.dumps(rt), known_all, True)), "a Persian twin without its English field refused")
+    rows = lambda values: dict(good, kind="reference-data", payload={"list": "x", "recordType": "m-cat", "owner": "platform", "rows": [{"key": "A", "values": values}]})
+    tw = {"m-cat": {"title"}}
+    expect(check_definition("reference-data/m/a.json", json.dumps(rows({"title": "Hand", "titleFa": "دستی"})), known_all, True, tw) == [], "a row with both languages passes")
+    expect(any("titleFa" in p for p in check_definition("reference-data/m/a.json", json.dumps(rows({"title": "Hand"})), known_all, True, tw)), "a row without the Persian twin refused")
+    expect(any("both are filled" in p for p in check_definition("reference-data/m/a.json", json.dumps(rows({"nameFa": "دستی"})), known_all, True)), "a Persian value without English refused")
+    wf = dict(good, kind="workflow", payload={"stages": [{"key": "a", "name": "A"}], "transitions": [{"label": "Go"}]})
+    expect(len(check_definition("workflow/m/a.json", json.dumps(wf), known_all, True)) == 2, "stage nameFa and transition labelFa refused")
+    ha = dict(good, kind="help-article", payload={"title": {"fa": "ع", "en": "T"}, "summary": "only one language", "body": {"fa": "ب", "en": "B"}})
+    expect(any("/summary" in p for p in check_definition("help-article/m/a.json", json.dumps(ha), known_all, True)), "a help text in one language refused")
     for f in fails:
         print("SELF-TEST FAIL:", f)
     print("self-test:", "ok" if not fails else f"{len(fails)} failure(s)")

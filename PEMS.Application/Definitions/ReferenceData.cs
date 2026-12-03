@@ -56,7 +56,14 @@ public sealed class ReferenceDataKind : IDefinitionKind
             else if (!keys.Add(key)) errors.Add(new($"{at}/key", "duplicate", "Def_Err_Duplicate", $"The row key '{key}' is used twice."));
             if (row["owner"] is { } owner && !DataOwners.IsOwner(Str(owner))) errors.Add(new($"{at}/owner", "unknown-owner", "Def_Err_Type", "owner is platform or application."));
             if (row["values"] is not JsonObject values || values.Count == 0) errors.Add(new($"{at}/values", "required", "Def_Err_Required", "A row has values."));
-            else foreach (var v in values) if (v.Value is not null && !(v.Value is JsonValue)) errors.Add(new($"{at}/values/{v.Key}", "wrong-type", "Def_Err_Type", "A value is text, a number, true or false."));
+            else
+            {
+                foreach (var v in values) if (v.Value is not null && !(v.Value is JsonValue)) errors.Add(new($"{at}/values/{v.Key}", "wrong-type", "Def_Err_Type", "A value is text, a number, true or false."));
+                // SCRUM-1003 (bilingual rule): a Persian value {x}Fa comes with its English value {x}, both filled (the platform lists' name/nameFa and the record types' twins)
+                foreach (var v in values)
+                    if (v.Key.Length > 2 && v.Key.EndsWith("Fa", StringComparison.Ordinal) && (string.IsNullOrWhiteSpace(Str(v.Value)) || string.IsNullOrWhiteSpace(Str(values[v.Key[..^2]]))))
+                        errors.Add(new($"{at}/values/{v.Key}", "missing-translation", "Def_Err_Translation", $"'{v.Key}' and '{v.Key[..^2]}' are the fa and en of one text: both are filled."));
+            }
         }
         return errors;
     }
