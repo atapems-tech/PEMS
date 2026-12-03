@@ -1,5 +1,5 @@
 @namespace PEMS.UI.Components
-@attribute [PEMS.UI.Rendering.PemsComponent("org-chart", Category = "content", Icon = "bi-diagram-3")]
+@attribute [PEMS.UI.Rendering.PemsComponent("pems-org-chart", Category = "content", Icon = "bi-diagram-3")]
 @inject IPemsLocale Locale
 @* SCRUM-841: the organization chart. The markup is the shell of the old Team/OrganizationChart view; pems-org-chart.js (read the tree, draw it, filter, zoom) and pems-org-chart.css belong to the component. *@
 @{ var t = Options.Texts; string X(PEMS.UI.Abstractions.TranslatableText x) => Locale.Text(x); var rows = RowsSource; var presentation = Options.Presentation ?? new(); }

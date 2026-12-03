@@ -39,7 +39,7 @@ and theme and were reconstructed from the git history (initial import 2026-09-05
 
 ### Added
 
-- The registered `org-chart` component now uses the vendored MIT `d3-org-chart` runtime for both team and flat `rows` data. Its generic `presentation` input exposes layout direction, compact layout, initial expansion, paging, search/highlight/centering, pan/zoom/fit, expand/collapse, fullscreen, SVG/image export and non-hierarchical connections; it remains read-only. An empty row subtitle shows the vacant badge, and `treeUrl` remains optional for rows.
+- The registered `pems-org-chart` component now uses the vendored MIT `d3-org-chart` runtime for both team and flat `rows` data. Its generic `presentation` input exposes layout direction, compact layout, initial expansion, paging, search/highlight/centering, pan/zoom/fit, expand/collapse, fullscreen, SVG/image export and non-hierarchical connections; it remains read-only. An empty row subtitle shows the vacant badge, and `treeUrl` remains optional for rows.
 
 ## 2026-12-03 - SCRUM-1015: form sections as tabs
 

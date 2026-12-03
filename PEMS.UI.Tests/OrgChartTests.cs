@@ -12,8 +12,8 @@ public sealed class OrgChartTests
 {
     private static string Render(string culture = "en", string? json = null)
     {
-        var options = JsonSerializer.Deserialize<OrgChartOptions>(json ?? ComponentSamples.Get("org-chart")!.ToJsonString(), PemsJson.Options);
-        return UiTestRenderer.Instance.RenderAsync("org-chart", new Dictionary<string, object?> { ["Options"] = options }, new CultureInfo(culture)).GetAwaiter().GetResult();
+        var options = JsonSerializer.Deserialize<OrgChartOptions>(json ?? ComponentSamples.Get("pems-org-chart")!.ToJsonString(), PemsJson.Options);
+        return UiTestRenderer.Instance.RenderAsync("pems-org-chart", new Dictionary<string, object?> { ["Options"] = options }, new CultureInfo(culture)).GetAwaiter().GetResult();
     }
 
     [Fact]

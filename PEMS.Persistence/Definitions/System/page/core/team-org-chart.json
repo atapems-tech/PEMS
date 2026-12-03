@@ -18,7 +18,7 @@
       "content": [
         {
           "id": "chart",
-          "component": "org-chart",
+          "component": "pems-org-chart",
           "options": {
             "treeUrl": "/x/team-organization-tree",
             "disciplinesUrl": "/x/team-chart-disciplines",

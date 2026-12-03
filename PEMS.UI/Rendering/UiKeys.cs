@@ -69,7 +69,7 @@ public static class UiKeys
     public const string Chart = "chart";
     public const string SignaturePad = "signature-pad";
     public const string ChatPanel = "chat-panel";
-    public const string OrgChart = "org-chart";
+    public const string OrgChart = "pems-org-chart";
     public const string StatusPanel = "status-panel";
     public const string NotificationList = "notification-list";
     public const string Image = "image";

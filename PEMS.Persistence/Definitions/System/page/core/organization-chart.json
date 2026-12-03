@@ -18,7 +18,7 @@
       "content": [
         {
           "id": "chart",
-          "component": "org-chart",
+          "component": "pems-org-chart",
           "options": {
             "id": "organizationPositionChart",
             "backUrl": "/p/organization-positions",

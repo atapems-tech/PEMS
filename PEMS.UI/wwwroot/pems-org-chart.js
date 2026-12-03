@@ -1,4 +1,4 @@
-// Registered org-chart component. Both team trees and flat row sources use the vendored d3-org-chart runtime.
+// Registered pems-org-chart component. Both team trees and flat row sources use the vendored d3-org-chart runtime.
 (function () {
     "use strict";
     var root = document.getElementById("pemsOrgChartRoot");
