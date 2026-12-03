@@ -594,6 +594,18 @@
                 },
                 "actionKey": {
                   "type": "string"
+                },
+                "next": {
+                  "type": "boolean"
+                },
+                "keep": {
+                  "type": [
+                    "array",
+                    "null"
+                  ],
+                  "items": {
+                    "type": "string"
+                  }
                 }
               },
               "required": [
@@ -865,6 +877,90 @@
             ]
           },
           "openIn": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "panels": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string"
+                },
+                "title": {
+                  "oneOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "object",
+                      "minProperties": 1,
+                      "additionalProperties": {
+                        "type": "string"
+                      }
+                    }
+                  ]
+                },
+                "kind": {
+                  "type": "string"
+                },
+                "field": {
+                  "type": "string"
+                },
+                "source": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "labelField": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "subField": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "href": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "empty": {
+                  "oneOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "object",
+                      "minProperties": 1,
+                      "additionalProperties": {
+                        "type": "string"
+                      }
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "key",
+                "title",
+                "field"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "panelsRegion": {
             "type": [
               "string",
               "null"
