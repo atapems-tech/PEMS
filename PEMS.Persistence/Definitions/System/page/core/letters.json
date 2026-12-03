@@ -494,6 +494,7 @@
               { "key": "?", "command": "help", "label": { "en": "Keyboard shortcuts", "fa": "میان‌برهای صفحه‌کلید" } }
             ],
             "viewsKey": "letters",
+            "settings": { "previewUrl": "/p/letter-details?id={id}", "markReadAction": "read", "confirmAction": "trash", "pageSizes": [20, 50, 100] },
             "selectable": true,
             "bulkActions": [
               { "key": "read", "label": { "en": "Mark as read", "fa": "علامت خوانده‌شده" }, "url": "/a/letter-bulk" },
@@ -627,6 +628,7 @@
                   },
                   { "key": "reply", "url": "/f/letter-compose?replyTo={id}", "method": "get", "icon": "bi-reply", "label": { "en": "Reply", "fa": "پاسخ" } },
                   { "key": "refer", "url": "/f/letter-refer?letterId={id}", "method": "get", "icon": "bi-forward", "label": { "en": "Refer", "fa": "ارجاع" } },
+                  { "key": "read", "url": "/a/letter-row-read", "method": "post", "icon": "bi-envelope-open", "showWhen": "row.unread", "label": { "en": "Mark as read", "fa": "علامت خوانده‌شده" } },
                   { "key": "star", "url": "/a/letter-row-star", "method": "post", "icon": "bi-star", "label": { "en": "Star", "fa": "ستاره" } },
                   { "key": "remind", "url": "/f/cartable-reminder-add?letterId={id}", "method": "get", "icon": "bi-bell", "label": { "en": "Remind me", "fa": "یادآوری" } },
                   { "key": "archiveme", "url": "/a/letter-row-archive-me", "method": "post", "icon": "bi-archive", "label": { "en": "Archive for me", "fa": "بایگانی برای من" } },
