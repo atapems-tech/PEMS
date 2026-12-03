@@ -1,0 +1,28 @@
+{
+  "kind": "data-source",
+  "key": "supply-stats-routes",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "درخواست‌های مسیردهی‌شده",
+    "en": "Routed requests"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record-aggregate",
+    "parameters": {
+      "recordType": "supply-purchase-route",
+      "measures": [
+        {
+          "name": "count",
+          "fn": "count"
+        },
+        {
+          "name": "value",
+          "fn": "sum",
+          "field": "estimatedValue"
+        }
+      ]
+    }
+  }
+}

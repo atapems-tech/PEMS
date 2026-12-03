@@ -1,0 +1,82 @@
+{
+  "kind": "form",
+  "key": "supply-supplier-audit-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ممیزی تأمین‌کننده جدید",
+    "en": "New supplier audit"
+  },
+  "payload": {
+    "id": "supply-supplier-audit-create",
+    "openIn": "dialog",
+    "title": {
+      "fa": "ممیزی تأمین‌کننده جدید",
+      "en": "New supplier audit"
+    },
+    "submitLabel": {
+      "fa": "ثبت",
+      "en": "Save"
+    },
+    "actionKey": "supply-supplier-audit-create",
+    "columns": 2,
+    "fields": [
+      {
+        "name": "vendorId",
+        "label": {
+          "fa": "تأمین‌کننده",
+          "en": "Supplier"
+        },
+        "kind": "select",
+        "optionsFrom": "po-vendors",
+        "required": true
+      },
+      {
+        "name": "auditDate",
+        "label": {
+          "fa": "تاریخ ممیزی",
+          "en": "Audit date"
+        },
+        "kind": "date",
+        "required": true
+      },
+      {
+        "name": "leadAuditor",
+        "label": {
+          "fa": "سرممیز",
+          "en": "Lead auditor"
+        },
+        "kind": "text"
+      },
+      {
+        "name": "scope",
+        "label": {
+          "fa": "دامنه",
+          "en": "Scope"
+        },
+        "kind": "textArea",
+        "span": 2,
+        "required": true
+      },
+      {
+        "name": "resultScore",
+        "label": {
+          "fa": "امتیاز نتیجه",
+          "en": "Result score"
+        },
+        "kind": "number",
+        "min": 0,
+        "max": 100
+      },
+      {
+        "name": "conclusion",
+        "label": {
+          "fa": "جمع‌بندی",
+          "en": "Conclusion"
+        },
+        "kind": "textArea",
+        "span": 2
+      }
+    ]
+  }
+}

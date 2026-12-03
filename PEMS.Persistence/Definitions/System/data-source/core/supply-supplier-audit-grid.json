@@ -1,0 +1,31 @@
+{
+  "kind": "data-source",
+  "key": "supply-supplier-audit-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "فهرست ممیزی تأمین‌کننده",
+    "en": "Supplier audit list"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "supply-supplier-audit",
+      "fields": [
+        "code",
+        "vendorId",
+        "auditDate",
+        "leadAuditor",
+        "resultScore",
+        "isActive"
+      ],
+      "search": [
+        "code"
+      ],
+      "sort": [
+        "-code"
+      ]
+    }
+  }
+}

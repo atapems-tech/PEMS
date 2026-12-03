@@ -1,0 +1,34 @@
+{
+  "kind": "action",
+  "key": "supply-code-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "کد تأمین جدید",
+    "en": "New procurement code"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.create",
+    "parameters": {
+      "recordType": "supply-code",
+      "map": {
+        "listKey": "listKey",
+        "code": "code",
+        "title": "title",
+        "titleFa": "titleFa",
+        "sortOrder": "sortOrder"
+      },
+      "required": [
+        "listKey",
+        "code",
+        "title"
+      ]
+    },
+    "success": {
+      "fa": "کد تأمین ثبت شد.",
+      "en": "Procurement code saved."
+    },
+    "redirect": "/p/supply-codes"
+  }
+}

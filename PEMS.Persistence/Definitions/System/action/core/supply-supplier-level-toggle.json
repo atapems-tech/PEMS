@@ -1,0 +1,22 @@
+{
+  "kind": "action",
+  "key": "supply-supplier-level-toggle",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "فعال یا غیرفعال کردن تغییر سطح تأمین‌کننده",
+    "en": "Activate or deactivate supplier level change"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.toggle",
+    "parameters": {
+      "recordType": "supply-supplier-level"
+    },
+    "success": {
+      "fa": "وضعیت تغییر کرد.",
+      "en": "Status changed."
+    },
+    "redirect": "/p/supply-supplier-levels"
+  }
+}

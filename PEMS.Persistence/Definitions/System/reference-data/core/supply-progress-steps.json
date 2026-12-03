@@ -1,0 +1,186 @@
+{
+  "kind": "reference-data",
+  "key": "supply-progress-steps",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "گام‌های پیشرفت وزنی",
+    "en": "Weighted progress steps"
+  },
+  "payload": {
+    "list": "supply-progress-steps",
+    "recordType": "supply-progress-step",
+    "owner": "platform",
+    "rows": [
+      {
+        "key": "BEFORE_ORDER.SOURCES",
+        "values": {
+          "code": "BEFORE_ORDER.SOURCES",
+          "title": "Supplier sources",
+          "titleFa": "شناسایی منابع",
+          "phase": "Before order",
+          "phaseFa": "پیش از سفارش",
+          "phaseWeight": 0.2,
+          "stepWeight": 0.1,
+          "sortOrder": 1
+        }
+      },
+      {
+        "key": "BEFORE_ORDER.RFQ",
+        "values": {
+          "code": "BEFORE_ORDER.RFQ",
+          "title": "Request for quotation",
+          "titleFa": "استعلام",
+          "phase": "Before order",
+          "phaseFa": "پیش از سفارش",
+          "phaseWeight": 0.2,
+          "stepWeight": 0.2,
+          "sortOrder": 2
+        }
+      },
+      {
+        "key": "BEFORE_ORDER.TECH_EVAL",
+        "values": {
+          "code": "BEFORE_ORDER.TECH_EVAL",
+          "title": "Technical evaluation",
+          "titleFa": "ارزیابی فنی",
+          "phase": "Before order",
+          "phaseFa": "پیش از سفارش",
+          "phaseWeight": 0.2,
+          "stepWeight": 0.2,
+          "sortOrder": 3
+        }
+      },
+      {
+        "key": "BEFORE_ORDER.COMMERCIAL",
+        "values": {
+          "code": "BEFORE_ORDER.COMMERCIAL",
+          "title": "Commercial offer and decision",
+          "titleFa": "پیشنهاد مالی و تصمیم",
+          "phase": "Before order",
+          "phaseFa": "پیش از سفارش",
+          "phaseWeight": 0.2,
+          "stepWeight": 0.2,
+          "sortOrder": 4
+        }
+      },
+      {
+        "key": "BEFORE_ORDER.CONTRACT",
+        "values": {
+          "code": "BEFORE_ORDER.CONTRACT",
+          "title": "Contract or order",
+          "titleFa": "قرارداد یا سفارش",
+          "phase": "Before order",
+          "phaseFa": "پیش از سفارش",
+          "phaseWeight": 0.2,
+          "stepWeight": 0.2,
+          "sortOrder": 5
+        }
+      },
+      {
+        "key": "BEFORE_ORDER.GUARANTEE",
+        "values": {
+          "code": "BEFORE_ORDER.GUARANTEE",
+          "title": "Guarantees received",
+          "titleFa": "دریافت تضامین",
+          "phase": "Before order",
+          "phaseFa": "پیش از سفارش",
+          "phaseWeight": 0.2,
+          "stepWeight": 0.1,
+          "sortOrder": 6
+        }
+      },
+      {
+        "key": "AFTER_ORDER.VENDOR_DOCS",
+        "values": {
+          "code": "AFTER_ORDER.VENDOR_DOCS",
+          "title": "Vendor documents approved",
+          "titleFa": "تأیید مدارک فروشنده",
+          "phase": "After order",
+          "phaseFa": "پس از سفارش",
+          "phaseWeight": 0.7,
+          "stepWeight": 0.15,
+          "sortOrder": 7
+        }
+      },
+      {
+        "key": "AFTER_ORDER.SUB_ORDERS",
+        "values": {
+          "code": "AFTER_ORDER.SUB_ORDERS",
+          "title": "Materials and sub-orders placed",
+          "titleFa": "سفارش مواد و زیرسفارش‌ها",
+          "phase": "After order",
+          "phaseFa": "پس از سفارش",
+          "phaseWeight": 0.7,
+          "stepWeight": 0.15,
+          "sortOrder": 8
+        }
+      },
+      {
+        "key": "AFTER_ORDER.MANUFACTURE",
+        "values": {
+          "code": "AFTER_ORDER.MANUFACTURE",
+          "title": "Manufacturing",
+          "titleFa": "ساخت",
+          "phase": "After order",
+          "phaseFa": "پس از سفارش",
+          "phaseWeight": 0.7,
+          "stepWeight": 0.4,
+          "sortOrder": 9
+        }
+      },
+      {
+        "key": "AFTER_ORDER.INSPECTION",
+        "values": {
+          "code": "AFTER_ORDER.INSPECTION",
+          "title": "Inspection and release",
+          "titleFa": "بازرسی و ترخیص",
+          "phase": "After order",
+          "phaseFa": "پس از سفارش",
+          "phaseWeight": 0.7,
+          "stepWeight": 0.1,
+          "sortOrder": 10
+        }
+      },
+      {
+        "key": "AFTER_ORDER.DELIVERY",
+        "values": {
+          "code": "AFTER_ORDER.DELIVERY",
+          "title": "Delivered to site",
+          "titleFa": "تحویل در سایت",
+          "phase": "After order",
+          "phaseFa": "پس از سفارش",
+          "phaseWeight": 0.7,
+          "stepWeight": 0.2,
+          "sortOrder": 11
+        }
+      },
+      {
+        "key": "COMPLETION.SPARES",
+        "values": {
+          "code": "COMPLETION.SPARES",
+          "title": "Spare parts",
+          "titleFa": "قطعات یدکی",
+          "phase": "Completion",
+          "phaseFa": "تکمیلی",
+          "phaseWeight": 0.1,
+          "stepWeight": 0.5,
+          "sortOrder": 12
+        }
+      },
+      {
+        "key": "COMPLETION.FINAL_DOCS",
+        "values": {
+          "code": "COMPLETION.FINAL_DOCS",
+          "title": "Final documentation",
+          "titleFa": "مدارک نهایی",
+          "phase": "Completion",
+          "phaseFa": "تکمیلی",
+          "phaseWeight": 0.1,
+          "stepWeight": 0.5,
+          "sortOrder": 13
+        }
+      }
+    ]
+  }
+}

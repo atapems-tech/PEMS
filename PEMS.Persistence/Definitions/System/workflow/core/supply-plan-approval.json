@@ -1,0 +1,69 @@
+{
+  "kind": "workflow",
+  "key": "supply-plan-approval",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "تصویب برنامه‌ی سالانه",
+    "en": "Annual plan approval"
+  },
+  "payload": {
+    "module": "Supply",
+    "context": "AnnualPlan",
+    "name": "Annual plan approval",
+    "stages": [
+      {
+        "key": "draft",
+        "name": "Draft review",
+        "nameFa": "بررسی پیش‌نویس",
+        "order": 1,
+        "stageType": "Sequential",
+        "responsibleRole": "Supply.Manager",
+        "approvalStrategy": "AnyApproval",
+        "isMandatory": true
+      },
+      {
+        "key": "approval",
+        "name": "Approval",
+        "nameFa": "تصویب",
+        "order": 2,
+        "stageType": "Sequential",
+        "responsibleRole": "Supply.ProcessOwner",
+        "approvalStrategy": "AnyApproval",
+        "isMandatory": true
+      }
+    ],
+    "transitions": [
+      {
+        "from": null,
+        "to": "draft",
+        "action": "Start",
+        "priority": 0
+      },
+      {
+        "from": "draft",
+        "to": "approval",
+        "action": "Approve",
+        "priority": 0
+      },
+      {
+        "from": "draft",
+        "to": null,
+        "action": "Reject",
+        "priority": 0
+      },
+      {
+        "from": "approval",
+        "to": null,
+        "action": "Approve",
+        "priority": 0
+      },
+      {
+        "from": "approval",
+        "to": null,
+        "action": "Reject",
+        "priority": 0
+      }
+    ]
+  }
+}

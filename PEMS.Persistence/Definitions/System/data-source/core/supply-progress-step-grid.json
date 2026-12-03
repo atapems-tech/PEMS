@@ -1,0 +1,36 @@
+{
+  "kind": "data-source",
+  "key": "supply-progress-step-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "فهرست گام پیشرفت",
+    "en": "Progress step list"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "supply-progress-step",
+      "fields": [
+        "code",
+        "title",
+        "titleFa",
+        "phase",
+        "phaseFa",
+        "phaseWeight",
+        "stepWeight",
+        "sortOrder",
+        "isActive"
+      ],
+      "search": [
+        "code",
+        "title",
+        "titleFa"
+      ],
+      "sort": [
+        "-code"
+      ]
+    }
+  }
+}

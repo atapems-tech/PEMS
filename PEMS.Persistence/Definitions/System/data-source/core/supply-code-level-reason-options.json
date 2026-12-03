@@ -1,0 +1,21 @@
+{
+  "kind": "data-source",
+  "key": "supply-code-level-reason-options",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "گزینه‌های دلیل تغییر سطح",
+    "en": "Level change reason options"
+  },
+  "payload": {
+    "kind": "provider",
+    "provider": "record-options",
+    "parameters": {
+      "recordType": "supply-code",
+      "value": "id",
+      "where": {
+        "listKey": "level-reason"
+      }
+    }
+  }
+}

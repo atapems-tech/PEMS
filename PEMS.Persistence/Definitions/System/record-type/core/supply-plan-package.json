@@ -1,0 +1,143 @@
+{
+  "kind": "record-type",
+  "key": "supply-plan-package",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "بسته‌ی برنامه‌ی تأمین",
+    "en": "Plan package"
+  },
+  "payload": {
+    "titleField": "title",
+    "fields": [
+      {
+        "name": "planId",
+        "type": "lookup",
+        "title": {
+          "fa": "برنامه",
+          "en": "Plan"
+        },
+        "target": "supply-annual-plan",
+        "required": true
+      },
+      {
+        "name": "title",
+        "type": "text",
+        "title": {
+          "fa": "بسته",
+          "en": "Package"
+        },
+        "maxLength": 200,
+        "required": true
+      },
+      {
+        "name": "titleFa",
+        "type": "text",
+        "title": {
+          "fa": "بسته (فارسی)",
+          "en": "Package (fa)"
+        },
+        "maxLength": 200
+      },
+      {
+        "name": "purchaseModelId",
+        "type": "lookup",
+        "title": {
+          "fa": "مدل خرید",
+          "en": "Purchase model"
+        },
+        "target": "supply-purchase-model"
+      },
+      {
+        "name": "dealLevelId",
+        "type": "lookup",
+        "title": {
+          "fa": "سطح معامله",
+          "en": "Deal level"
+        },
+        "target": "supply-deal-level"
+      },
+      {
+        "name": "estimatedValue",
+        "type": "decimal",
+        "title": {
+          "fa": "مبلغ برآوردی",
+          "en": "Estimated value"
+        },
+        "precision": 18,
+        "scale": 2,
+        "min": 0
+      },
+      {
+        "name": "needDate",
+        "type": "date",
+        "title": {
+          "fa": "تاریخ نیاز",
+          "en": "Need date"
+        },
+        "required": true
+      },
+      {
+        "name": "leadTimeDays",
+        "type": "number",
+        "title": {
+          "fa": "زمان تدارک (روز)",
+          "en": "Lead time (days)"
+        },
+        "required": true,
+        "min": 0
+      },
+      {
+        "name": "safetyMarginDays",
+        "type": "number",
+        "title": {
+          "fa": "حاشیه‌ی اطمینان (روز)",
+          "en": "Safety margin (days)"
+        },
+        "default": 14,
+        "min": 0
+      },
+      {
+        "name": "plannedStart",
+        "type": "date",
+        "title": {
+          "fa": "شروع برنامه‌ریزی‌شده",
+          "en": "Planned start"
+        },
+        "compute": "addDays(values.needDate, 0 - values.leadTimeDays - coalesce(values.safetyMarginDays, 0))"
+      },
+      {
+        "name": "owner",
+        "type": "user",
+        "title": {
+          "fa": "مسئول",
+          "en": "Owner"
+        }
+      },
+      {
+        "name": "unitName",
+        "type": "text",
+        "title": {
+          "fa": "واحد درخواست‌کننده",
+          "en": "Requesting unit"
+        },
+        "maxLength": 150
+      },
+      {
+        "name": "stateId",
+        "type": "lookup",
+        "title": {
+          "fa": "وضعیت",
+          "en": "State"
+        },
+        "target": "supply-code"
+      }
+    ],
+    "permissions": {
+      "read": "Supply.View",
+      "create": "Supply.Plan",
+      "edit": "Supply.Plan",
+      "delete": "Supply.Plan"
+    }
+  }
+}

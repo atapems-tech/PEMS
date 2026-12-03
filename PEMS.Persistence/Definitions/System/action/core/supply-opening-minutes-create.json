@@ -1,0 +1,56 @@
+{
+  "kind": "action",
+  "key": "supply-opening-minutes-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "صورتجلسه‌ی بازگشایی جدید",
+    "en": "New opening minutes"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "action.steps",
+    "parameters": {
+      "steps": [
+        {
+          "handler": "record.create",
+          "as": "rec",
+          "parameters": {
+            "recordType": "supply-opening-minutes",
+            "map": {
+              "tenderReference": "tenderReference",
+              "routeId": "routeId",
+              "openingDate": "openingDate",
+              "secretary": "secretary",
+              "members": "members",
+              "notes": "notes"
+            },
+            "required": [
+              "tenderReference",
+              "openingDate",
+              "members"
+            ],
+            "defaults": {
+              "secretary": "$user"
+            }
+          }
+        },
+        {
+          "handler": "workflow.start",
+          "values": {
+            "recordId": "step:rec.id"
+          },
+          "parameters": {
+            "workflow": "supply-opening-signoff",
+            "recordType": "supply-opening-minutes"
+          }
+        }
+      ]
+    },
+    "success": {
+      "fa": "صورتجلسه‌ی بازگشایی ثبت شد.",
+      "en": "Opening minutes saved."
+    },
+    "redirect": "/p/supply-openings"
+  }
+}

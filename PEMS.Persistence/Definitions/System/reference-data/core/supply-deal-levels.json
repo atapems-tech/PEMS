@@ -1,0 +1,65 @@
+{
+  "kind": "reference-data",
+  "key": "supply-deal-levels",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "سطوح معامله",
+    "en": "Deal levels"
+  },
+  "description": {
+    "fa": "آستانه‌های پیش‌فرض محصول با ارز آزمایشی خنثی؛ هر نصب مقدار خود را تعیین می‌کند.",
+    "en": "Product default thresholds in a neutral test currency; each installation sets its own."
+  },
+  "payload": {
+    "list": "supply-deal-levels",
+    "recordType": "supply-deal-level",
+    "owner": "platform",
+    "rows": [
+      {
+        "key": "MINOR",
+        "values": {
+          "code": "MINOR",
+          "title": "Minor",
+          "titleFa": "جزئی",
+          "upperLimit": 50000,
+          "minQuotations": 3,
+          "sealedOpening": false,
+          "route": "Direct purchase after quotations",
+          "routeFa": "خرید مستقیم پس از استعلام",
+          "leadTimeDays": 20,
+          "sortOrder": 1
+        }
+      },
+      {
+        "key": "MEDIUM",
+        "values": {
+          "code": "MEDIUM",
+          "title": "Medium",
+          "titleFa": "متوسط",
+          "upperLimit": 500000,
+          "minQuotations": 3,
+          "sealedOpening": true,
+          "route": "Sealed written inquiry",
+          "routeFa": "استعلام کتبی با پاکات لاک‌شده",
+          "leadTimeDays": 45,
+          "sortOrder": 2
+        }
+      },
+      {
+        "key": "MAJOR",
+        "values": {
+          "code": "MAJOR",
+          "title": "Major",
+          "titleFa": "عمده",
+          "minQuotations": 3,
+          "sealedOpening": true,
+          "route": "Tender",
+          "routeFa": "مناقصه",
+          "leadTimeDays": 90,
+          "sortOrder": 3
+        }
+      }
+    ]
+  }
+}

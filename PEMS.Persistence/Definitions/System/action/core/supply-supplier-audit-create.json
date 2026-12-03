@@ -1,0 +1,38 @@
+{
+  "kind": "action",
+  "key": "supply-supplier-audit-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ممیزی تأمین‌کننده جدید",
+    "en": "New supplier audit"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.create",
+    "parameters": {
+      "recordType": "supply-supplier-audit",
+      "map": {
+        "vendorId": "vendorId",
+        "auditDate": "auditDate",
+        "leadAuditor": "leadAuditor",
+        "scope": "scope",
+        "resultScore": "resultScore",
+        "conclusion": "conclusion"
+      },
+      "required": [
+        "vendorId",
+        "auditDate",
+        "scope"
+      ],
+      "defaults": {
+        "leadAuditor": "$user"
+      }
+    },
+    "success": {
+      "fa": "ممیزی تأمین‌کننده ثبت شد.",
+      "en": "Supplier audit saved."
+    },
+    "redirect": "/p/supply-audits"
+  }
+}

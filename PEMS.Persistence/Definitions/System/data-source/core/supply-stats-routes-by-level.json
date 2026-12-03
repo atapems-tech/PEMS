@@ -1,0 +1,29 @@
+{
+  "kind": "data-source",
+  "key": "supply-stats-routes-by-level",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "درخواست‌ها به تفکیک سطح معامله",
+    "en": "Requests by deal level"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record-aggregate",
+    "parameters": {
+      "recordType": "supply-purchase-route",
+      "measures": [
+        {
+          "name": "count",
+          "fn": "count"
+        },
+        {
+          "name": "value",
+          "fn": "sum",
+          "field": "estimatedValue"
+        }
+      ],
+      "groupBy": "dealLevel"
+    }
+  }
+}

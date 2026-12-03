@@ -1,0 +1,156 @@
+{
+  "kind": "page",
+  "key": "supply-routes",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "مسیرهای خرید",
+    "en": "Purchase routes"
+  },
+  "payload": {
+    "layout": "list-page",
+    "route": "supply-routes",
+    "permission": "Supply.View",
+    "template": "entity-list",
+    "args": {
+      "id": "supply-routes",
+      "url": "/d/supply-purchase-route-grid",
+      "idField": "id",
+      "viewsKey": "supply-routes",
+      "columns": [
+        {
+          "key": "code",
+          "header": {
+            "fa": "شماره",
+            "en": "Number"
+          },
+          "width": 200
+        },
+        {
+          "key": "requestReference",
+          "header": {
+            "fa": "شماره‌ی درخواست",
+            "en": "Request number"
+          },
+          "width": 200
+        },
+        {
+          "key": "subject",
+          "header": {
+            "fa": "موضوع",
+            "en": "Subject"
+          },
+          "width": 200
+        },
+        {
+          "key": "purchaseModelIdName",
+          "header": {
+            "fa": "مدل خرید",
+            "en": "Purchase model"
+          },
+          "width": 200
+        },
+        {
+          "key": "estimatedValue",
+          "header": {
+            "fa": "مبلغ برآوردی",
+            "en": "Estimated value"
+          },
+          "width": 160,
+          "type": "number"
+        },
+        {
+          "key": "dealLevel",
+          "header": {
+            "fa": "سطح معامله",
+            "en": "Deal level"
+          },
+          "width": 200
+        },
+        {
+          "key": "sealedOpening",
+          "header": {
+            "fa": "نیاز به بازگشایی پاکات",
+            "en": "Sealed opening needed"
+          },
+          "width": 160,
+          "type": "bool"
+        },
+        {
+          "key": "splitSuspected",
+          "header": {
+            "fa": "احتمال خرد کردن معامله",
+            "en": "Possible split purchase"
+          },
+          "width": 160,
+          "type": "bool"
+        },
+        {
+          "key": "buyer",
+          "header": {
+            "fa": "کارشناس خرید",
+            "en": "Buyer"
+          },
+          "width": 200
+        },
+        {
+          "key": "status",
+          "header": {
+            "fa": "وضعیت",
+            "en": "Status"
+          },
+          "width": 200
+        },
+        {
+          "key": "isActive",
+          "header": {
+            "fa": "فعال",
+            "en": "Active"
+          },
+          "width": 90,
+          "type": "bool"
+        },
+        {
+          "key": "_actions",
+          "header": {
+            "fa": "عملیات",
+            "en": "Actions"
+          },
+          "type": "actions",
+          "width": 240,
+          "sortable": false,
+          "filterable": false,
+          "actions": [
+            {
+              "key": "edit",
+              "label": {
+                "fa": "ویرایش",
+                "en": "Edit"
+              },
+              "url": "/f/supply-purchase-route-edit/{id}",
+              "method": "get"
+            },
+            {
+              "key": "toggle",
+              "label": {
+                "fa": "فعال / غیرفعال",
+                "en": "Activate / deactivate"
+              },
+              "url": "/a/supply-purchase-route-toggle",
+              "method": "post",
+              "confirm": {
+                "fa": "وضعیت تغییر کند؟",
+                "en": "Change the status?"
+              }
+            }
+          ]
+        }
+      ],
+      "newUrl": "/f/supply-purchase-route-create",
+      "newLabel": {
+        "fa": "جدید",
+        "en": "New"
+      }
+    }
+  }
+}

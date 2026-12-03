@@ -1,0 +1,68 @@
+{
+  "kind": "record-type",
+  "key": "supply-code",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "کد تأمین",
+    "en": "Procurement code"
+  },
+  "payload": {
+    "titleField": "title",
+    "fields": [
+      {
+        "name": "listKey",
+        "type": "text",
+        "title": {
+          "fa": "فهرست",
+          "en": "List"
+        },
+        "maxLength": 40,
+        "required": true
+      },
+      {
+        "name": "code",
+        "type": "text",
+        "title": {
+          "fa": "کد",
+          "en": "Code"
+        },
+        "maxLength": 30,
+        "required": true
+      },
+      {
+        "name": "title",
+        "type": "text",
+        "title": {
+          "fa": "عنوان",
+          "en": "Title"
+        },
+        "maxLength": 150,
+        "required": true
+      },
+      {
+        "name": "titleFa",
+        "type": "text",
+        "title": {
+          "fa": "عنوان فارسی",
+          "en": "Persian title"
+        },
+        "maxLength": 150
+      },
+      {
+        "name": "sortOrder",
+        "type": "number",
+        "title": {
+          "fa": "ترتیب",
+          "en": "Order"
+        }
+      }
+    ],
+    "permissions": {
+      "read": "Supply.View",
+      "create": "Supply.Admin",
+      "edit": "Supply.Admin",
+      "delete": "Supply.Admin"
+    }
+  }
+}

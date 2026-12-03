@@ -1,0 +1,21 @@
+{
+  "kind": "data-source",
+  "key": "supply-code-evaluation-kind-options",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "گزینه‌های نوع ارزیابی",
+    "en": "Evaluation kind options"
+  },
+  "payload": {
+    "kind": "provider",
+    "provider": "record-options",
+    "parameters": {
+      "recordType": "supply-code",
+      "value": "id",
+      "where": {
+        "listKey": "evaluation-kind"
+      }
+    }
+  }
+}

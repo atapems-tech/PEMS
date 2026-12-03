@@ -1,0 +1,38 @@
+{
+  "kind": "data-source",
+  "key": "supply-deal-level-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "فهرست سطح معامله",
+    "en": "Deal level list"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "supply-deal-level",
+      "fields": [
+        "code",
+        "title",
+        "titleFa",
+        "upperLimit",
+        "minQuotations",
+        "sealedOpening",
+        "route",
+        "routeFa",
+        "leadTimeDays",
+        "sortOrder",
+        "isActive"
+      ],
+      "search": [
+        "code",
+        "title",
+        "titleFa"
+      ],
+      "sort": [
+        "-code"
+      ]
+    }
+  }
+}

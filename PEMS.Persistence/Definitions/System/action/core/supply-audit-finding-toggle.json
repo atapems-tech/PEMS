@@ -1,0 +1,22 @@
+{
+  "kind": "action",
+  "key": "supply-audit-finding-toggle",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "فعال یا غیرفعال کردن یافته‌ی ممیزی تأمین‌کننده",
+    "en": "Activate or deactivate supplier audit finding"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.toggle",
+    "parameters": {
+      "recordType": "supply-audit-finding"
+    },
+    "success": {
+      "fa": "وضعیت تغییر کرد.",
+      "en": "Status changed."
+    },
+    "redirect": "/p/supply-audit-findings"
+  }
+}

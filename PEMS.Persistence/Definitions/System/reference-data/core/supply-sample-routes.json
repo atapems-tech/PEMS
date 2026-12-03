@@ -1,0 +1,60 @@
+{
+  "kind": "reference-data",
+  "key": "supply-sample-routes",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "مسیرهای خرید نمونه",
+    "en": "Sample purchase routes"
+  },
+  "payload": {
+    "list": "supply-sample-routes",
+    "recordType": "supply-purchase-route",
+    "owner": "application",
+    "sample": true,
+    "rows": [
+      {
+        "key": "DEMO-RT-1",
+        "values": {
+          "code": "DEMO-RT-1",
+          "requestReference": "REQ-0001",
+          "subject": "Sample consumables indent",
+          "purchaseModelId": "STOCK_INDENT",
+          "estimatedValue": 12000,
+          "dealLevel": "MINOR",
+          "sealedOpening": false,
+          "splitSuspected": false,
+          "buyer": "demo.user"
+        }
+      },
+      {
+        "key": "DEMO-RT-2",
+        "values": {
+          "code": "DEMO-RT-2",
+          "requestReference": "REQ-0002",
+          "subject": "Sample process equipment package",
+          "purchaseModelId": "PROJECT_MR",
+          "estimatedValue": 850000,
+          "dealLevel": "MAJOR",
+          "sealedOpening": true,
+          "splitSuspected": false,
+          "buyer": "demo.user"
+        }
+      },
+      {
+        "key": "DEMO-RT-3",
+        "values": {
+          "code": "DEMO-RT-3",
+          "requestReference": "REQ-0003",
+          "subject": "Sample maintenance service",
+          "purchaseModelId": "SERVICE",
+          "estimatedValue": 140000,
+          "dealLevel": "MEDIUM",
+          "sealedOpening": true,
+          "splitSuspected": false,
+          "buyer": "demo.user"
+        }
+      }
+    ]
+  }
+}

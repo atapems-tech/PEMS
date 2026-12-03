@@ -1,0 +1,33 @@
+{
+  "kind": "action",
+  "key": "supply-blocked-supplier-edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ویرایش تأمین‌کننده‌ی مسدود",
+    "en": "Edit blocked supplier"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.update",
+    "parameters": {
+      "recordType": "supply-blocked-supplier",
+      "map": {
+        "vendorId": "vendorId",
+        "reason": "reason",
+        "fromDate": "fromDate",
+        "untilDate": "untilDate"
+      },
+      "required": [
+        "vendorId",
+        "reason",
+        "fromDate"
+      ]
+    },
+    "success": {
+      "fa": "تأمین‌کننده‌ی مسدود ذخیره شد.",
+      "en": "Blocked supplier saved."
+    },
+    "redirect": "/p/supply-blocked-suppliers"
+  }
+}

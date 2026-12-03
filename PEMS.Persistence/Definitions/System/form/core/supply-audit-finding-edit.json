@@ -1,0 +1,90 @@
+{
+  "kind": "form",
+  "key": "supply-audit-finding-edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ویرایش یافته‌ی ممیزی تأمین‌کننده",
+    "en": "Edit supplier audit finding"
+  },
+  "payload": {
+    "id": "supply-audit-finding-edit",
+    "openIn": "dialog",
+    "title": {
+      "fa": "ویرایش یافته‌ی ممیزی تأمین‌کننده",
+      "en": "Edit supplier audit finding"
+    },
+    "submitLabel": {
+      "fa": "ذخیره",
+      "en": "Save"
+    },
+    "actionKey": "supply-audit-finding-edit",
+    "columns": 2,
+    "warnOnLeave": true,
+    "fields": [
+      {
+        "name": "auditId",
+        "label": {
+          "fa": "ممیزی",
+          "en": "Audit"
+        },
+        "kind": "select",
+        "optionsFrom": "supply-supplier-audit-options",
+        "required": true
+      },
+      {
+        "name": "finding",
+        "label": {
+          "fa": "یافته",
+          "en": "Finding"
+        },
+        "kind": "textArea",
+        "span": 2,
+        "required": true
+      },
+      {
+        "name": "severityId",
+        "label": {
+          "fa": "شدت",
+          "en": "Severity"
+        },
+        "kind": "select",
+        "optionsFrom": "supply-code-finding-severity-options",
+        "required": true
+      },
+      {
+        "name": "action",
+        "label": {
+          "fa": "اقدام اصلاحی",
+          "en": "Corrective action"
+        },
+        "kind": "textArea",
+        "span": 2
+      },
+      {
+        "name": "actionOwner",
+        "label": {
+          "fa": "مسئول اقدام",
+          "en": "Action owner"
+        },
+        "kind": "text"
+      },
+      {
+        "name": "dueDate",
+        "label": {
+          "fa": "مهلت",
+          "en": "Due date"
+        },
+        "kind": "date"
+      },
+      {
+        "name": "closed",
+        "label": {
+          "fa": "بسته‌شده",
+          "en": "Closed"
+        },
+        "kind": "checkbox"
+      }
+    ]
+  }
+}

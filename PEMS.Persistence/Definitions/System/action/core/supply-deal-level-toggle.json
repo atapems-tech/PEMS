@@ -1,0 +1,22 @@
+{
+  "kind": "action",
+  "key": "supply-deal-level-toggle",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "فعال یا غیرفعال کردن سطح معامله",
+    "en": "Activate or deactivate deal level"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.toggle",
+    "parameters": {
+      "recordType": "supply-deal-level"
+    },
+    "success": {
+      "fa": "وضعیت تغییر کرد.",
+      "en": "Status changed."
+    },
+    "redirect": "/p/supply-deal-levels"
+  }
+}

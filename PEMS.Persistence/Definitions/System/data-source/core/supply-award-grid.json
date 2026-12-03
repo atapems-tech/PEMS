@@ -1,0 +1,52 @@
+{
+  "kind": "data-source",
+  "key": "supply-award-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "فهرست تصمیم انتخاب برنده",
+    "en": "Award decision list"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "supply-award",
+      "fields": [
+        "code",
+        "routeId",
+        "minutesId",
+        "committeeDate",
+        "decisionId",
+        "winnerVendorId",
+        "awardAmount",
+        "letterDate",
+        "status",
+        "isActive"
+      ],
+      "search": [
+        "code"
+      ],
+      "sort": [
+        "-code"
+      ],
+      "lookups": [
+        {
+          "name": "routeIdName",
+          "field": "routeId",
+          "label": "code"
+        },
+        {
+          "name": "minutesIdName",
+          "field": "minutesId",
+          "label": "code"
+        },
+        {
+          "name": "decisionIdName",
+          "field": "decisionId",
+          "label": "title"
+        }
+      ]
+    }
+  }
+}

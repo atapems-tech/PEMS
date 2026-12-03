@@ -1,0 +1,22 @@
+{
+  "kind": "action",
+  "key": "supply-expediting-report-toggle",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "فعال یا غیرفعال کردن گزارش پیگیری سفارش",
+    "en": "Activate or deactivate expediting report"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.toggle",
+    "parameters": {
+      "recordType": "supply-expediting-report"
+    },
+    "success": {
+      "fa": "وضعیت تغییر کرد.",
+      "en": "Status changed."
+    },
+    "redirect": "/p/supply-expediting"
+  }
+}

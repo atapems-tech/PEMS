@@ -1,0 +1,18 @@
+{
+  "kind": "data-source",
+  "key": "supply-deal-level-options",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "گزینه‌های سطح معامله",
+    "en": "Deal level options"
+  },
+  "payload": {
+    "kind": "provider",
+    "provider": "record-options",
+    "parameters": {
+      "recordType": "supply-deal-level",
+      "value": "id"
+    }
+  }
+}

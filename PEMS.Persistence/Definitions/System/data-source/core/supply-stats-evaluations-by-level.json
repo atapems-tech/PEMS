@@ -1,0 +1,24 @@
+{
+  "kind": "data-source",
+  "key": "supply-stats-evaluations-by-level",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ارزیابی‌ها به تفکیک سطح",
+    "en": "Evaluations by level"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record-aggregate",
+    "parameters": {
+      "recordType": "supply-supplier-evaluation",
+      "measures": [
+        {
+          "name": "count",
+          "fn": "count"
+        }
+      ],
+      "groupBy": "band"
+    }
+  }
+}

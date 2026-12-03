@@ -1,0 +1,65 @@
+{
+  "kind": "action",
+  "key": "supply-guarantee-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ضمانت‌نامه جدید",
+    "en": "New guarantee"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "action.steps",
+    "parameters": {
+      "steps": [
+        {
+          "handler": "file.upload",
+          "as": "document",
+          "parameters": {
+            "field": "document",
+            "profile": "attachment",
+            "folder": "supply-guarantee"
+          }
+        },
+        {
+          "handler": "record.create",
+          "as": "rec",
+          "parameters": {
+            "recordType": "supply-guarantee",
+            "map": {
+              "typeId": "typeId",
+              "vendorId": "vendorId",
+              "purchaseOrderId": "purchaseOrderId",
+              "routeId": "routeId",
+              "issuer": "issuer",
+              "guaranteeNumber": "guaranteeNumber",
+              "amount": "amount",
+              "issueDate": "issueDate",
+              "expiryDate": "expiryDate",
+              "stateId": "stateId",
+              "note": "note",
+              "documentKey": "document"
+            },
+            "required": [
+              "typeId",
+              "vendorId",
+              "issuer",
+              "guaranteeNumber",
+              "amount",
+              "expiryDate",
+              "stateId"
+            ]
+          },
+          "values": {
+            "documentKey": "step:document.key"
+          }
+        }
+      ]
+    },
+    "success": {
+      "fa": "ضمانت‌نامه ثبت شد.",
+      "en": "Guarantee saved."
+    },
+    "redirect": "/p/supply-guarantees"
+  }
+}

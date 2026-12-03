@@ -1,0 +1,68 @@
+{
+  "kind": "action",
+  "key": "supply-award-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "تصمیم انتخاب برنده جدید",
+    "en": "New award decision"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "action.steps",
+    "parameters": {
+      "steps": [
+        {
+          "handler": "file.upload",
+          "as": "signedLetter",
+          "parameters": {
+            "field": "signedLetter",
+            "profile": "attachment",
+            "folder": "supply-award"
+          }
+        },
+        {
+          "handler": "record.create",
+          "as": "rec",
+          "parameters": {
+            "recordType": "supply-award",
+            "map": {
+              "routeId": "routeId",
+              "minutesId": "minutesId",
+              "committeeDate": "committeeDate",
+              "decisionId": "decisionId",
+              "winnerVendorId": "winnerVendorId",
+              "awardAmount": "awardAmount",
+              "reasons": "reasons",
+              "letterDate": "letterDate",
+              "signedLetterKey": "signedLetter"
+            },
+            "required": [
+              "committeeDate",
+              "decisionId",
+              "reasons"
+            ]
+          },
+          "values": {
+            "signedLetterKey": "step:signedLetter.key"
+          }
+        },
+        {
+          "handler": "workflow.start",
+          "values": {
+            "recordId": "step:rec.id"
+          },
+          "parameters": {
+            "workflow": "supply-award-approval",
+            "recordType": "supply-award"
+          }
+        }
+      ]
+    },
+    "success": {
+      "fa": "تصمیم انتخاب برنده ثبت شد.",
+      "en": "Award decision saved."
+    },
+    "redirect": "/p/supply-awards"
+  }
+}

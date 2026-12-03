@@ -1,0 +1,214 @@
+{
+  "kind": "record-type",
+  "key": "supply-supplier-evaluation",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ارزیابی عملکرد تأمین‌کننده",
+    "en": "Supplier performance evaluation"
+  },
+  "payload": {
+    "titleField": "code",
+    "fields": [
+      {
+        "name": "code",
+        "type": "text",
+        "title": {
+          "fa": "شماره",
+          "en": "Number"
+        },
+        "maxLength": 30,
+        "unique": true,
+        "numbering": "SE-{jyyyy}-{seq:4}"
+      },
+      {
+        "name": "vendorId",
+        "type": "number",
+        "title": {
+          "fa": "تأمین‌کننده",
+          "en": "Supplier"
+        },
+        "required": true
+      },
+      {
+        "name": "purchaseOrderId",
+        "type": "number",
+        "title": {
+          "fa": "سفارش خرید",
+          "en": "Purchase order"
+        }
+      },
+      {
+        "name": "kindId",
+        "type": "lookup",
+        "title": {
+          "fa": "نوع ارزیابی",
+          "en": "Evaluation kind"
+        },
+        "target": "supply-code",
+        "required": true
+      },
+      {
+        "name": "evaluationDate",
+        "type": "date",
+        "title": {
+          "fa": "تاریخ ارزیابی",
+          "en": "Evaluation date"
+        },
+        "required": true
+      },
+      {
+        "name": "evaluator",
+        "type": "user",
+        "title": {
+          "fa": "ارزیاب",
+          "en": "Evaluator"
+        }
+      },
+      {
+        "name": "qualityScore",
+        "type": "decimal",
+        "title": {
+          "fa": "کیفیت (۳۰٪)",
+          "en": "Quality (30%)"
+        },
+        "precision": 5,
+        "scale": 2,
+        "min": 0,
+        "max": 100,
+        "required": true
+      },
+      {
+        "name": "deliveryScore",
+        "type": "decimal",
+        "title": {
+          "fa": "زمان تحویل (۲۵٪)",
+          "en": "Delivery time (25%)"
+        },
+        "precision": 5,
+        "scale": 2,
+        "min": 0,
+        "max": 100,
+        "required": true
+      },
+      {
+        "name": "commercialScore",
+        "type": "decimal",
+        "title": {
+          "fa": "شرایط تجاری (۱۵٪)",
+          "en": "Commercial terms (15%)"
+        },
+        "precision": 5,
+        "scale": 2,
+        "min": 0,
+        "max": 100,
+        "required": true
+      },
+      {
+        "name": "serviceScore",
+        "type": "decimal",
+        "title": {
+          "fa": "خدمات و پاسخ‌گویی (۱۵٪)",
+          "en": "Service and response (15%)"
+        },
+        "precision": 5,
+        "scale": 2,
+        "min": 0,
+        "max": 100,
+        "required": true
+      },
+      {
+        "name": "documentationScore",
+        "type": "decimal",
+        "title": {
+          "fa": "مدارک (۱۰٪)",
+          "en": "Documents (10%)"
+        },
+        "precision": 5,
+        "scale": 2,
+        "min": 0,
+        "max": 100,
+        "required": true
+      },
+      {
+        "name": "hseScore",
+        "type": "decimal",
+        "title": {
+          "fa": "ایمنی و محیط‌زیست (۵٪)",
+          "en": "Safety and environment (5%)"
+        },
+        "precision": 5,
+        "scale": 2,
+        "min": 0,
+        "max": 100,
+        "required": true
+      },
+      {
+        "name": "surveyScore",
+        "type": "decimal",
+        "title": {
+          "fa": "امتیاز نظرسنجی (اطلاعاتی)",
+          "en": "Survey score (information)"
+        },
+        "precision": 5,
+        "scale": 2,
+        "min": 0,
+        "max": 100
+      },
+      {
+        "name": "totalScore",
+        "type": "decimal",
+        "title": {
+          "fa": "امتیاز وزنی",
+          "en": "Weighted score"
+        },
+        "precision": 5,
+        "scale": 2,
+        "compute": "values.qualityScore * 0.30 + values.deliveryScore * 0.25 + values.commercialScore * 0.15 + values.serviceScore * 0.15 + values.documentationScore * 0.10 + values.hseScore * 0.05"
+      },
+      {
+        "name": "band",
+        "type": "text",
+        "title": {
+          "fa": "سطح",
+          "en": "Level"
+        },
+        "maxLength": 2,
+        "compute": "values.totalScore >= 85 ? 'A' : values.totalScore >= 70 ? 'B' : values.totalScore >= 45 ? 'C' : 'D'"
+      },
+      {
+        "name": "strengths",
+        "type": "text",
+        "title": {
+          "fa": "نقاط قوت",
+          "en": "Strengths"
+        },
+        "multiline": true
+      },
+      {
+        "name": "improvements",
+        "type": "text",
+        "title": {
+          "fa": "نیازهای بهبود",
+          "en": "Improvement needs"
+        },
+        "multiline": true
+      },
+      {
+        "name": "status",
+        "type": "status",
+        "title": {
+          "fa": "وضعیت",
+          "en": "Status"
+        },
+        "workflow": "supply-evaluation-approval"
+      }
+    ],
+    "permissions": {
+      "read": "Supply.View",
+      "create": "Supply.Evaluate",
+      "edit": "Supply.Evaluate",
+      "delete": "Supply.Approve"
+    }
+  }
+}

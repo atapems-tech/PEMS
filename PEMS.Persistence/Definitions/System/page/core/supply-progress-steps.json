@@ -1,0 +1,140 @@
+{
+  "kind": "page",
+  "key": "supply-progress-steps",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "گام‌های پیشرفت",
+    "en": "Progress steps"
+  },
+  "payload": {
+    "layout": "list-page",
+    "route": "supply-progress-steps",
+    "permission": "Supply.View",
+    "template": "entity-list",
+    "args": {
+      "id": "supply-progress-steps",
+      "url": "/d/supply-progress-step-grid",
+      "idField": "id",
+      "viewsKey": "supply-progress-steps",
+      "columns": [
+        {
+          "key": "code",
+          "header": {
+            "fa": "کد",
+            "en": "Code"
+          },
+          "width": 200
+        },
+        {
+          "key": "title",
+          "header": {
+            "fa": "عنوان",
+            "en": "Title"
+          },
+          "width": 200
+        },
+        {
+          "key": "titleFa",
+          "header": {
+            "fa": "عنوان فارسی",
+            "en": "Persian title"
+          },
+          "width": 200
+        },
+        {
+          "key": "phase",
+          "header": {
+            "fa": "بسته‌ی کاری",
+            "en": "Work package"
+          },
+          "width": 200
+        },
+        {
+          "key": "phaseFa",
+          "header": {
+            "fa": "بسته‌ی کاری (فارسی)",
+            "en": "Work package (fa)"
+          },
+          "width": 200
+        },
+        {
+          "key": "phaseWeight",
+          "header": {
+            "fa": "وزن بسته",
+            "en": "Work package weight"
+          },
+          "width": 160,
+          "type": "number"
+        },
+        {
+          "key": "stepWeight",
+          "header": {
+            "fa": "وزن گام در بسته",
+            "en": "Step weight in its package"
+          },
+          "width": 160,
+          "type": "number"
+        },
+        {
+          "key": "sortOrder",
+          "header": {
+            "fa": "ترتیب",
+            "en": "Order"
+          },
+          "width": 160,
+          "type": "number"
+        },
+        {
+          "key": "isActive",
+          "header": {
+            "fa": "فعال",
+            "en": "Active"
+          },
+          "width": 90,
+          "type": "bool"
+        },
+        {
+          "key": "_actions",
+          "header": {
+            "fa": "عملیات",
+            "en": "Actions"
+          },
+          "type": "actions",
+          "width": 240,
+          "sortable": false,
+          "filterable": false,
+          "actions": [
+            {
+              "key": "edit",
+              "label": {
+                "fa": "ویرایش",
+                "en": "Edit"
+              },
+              "url": "/f/supply-progress-step-edit/{id}",
+              "method": "get"
+            },
+            {
+              "key": "toggle",
+              "label": {
+                "fa": "فعال / غیرفعال",
+                "en": "Activate / deactivate"
+              },
+              "url": "/a/supply-progress-step-toggle",
+              "method": "post",
+              "confirm": {
+                "fa": "وضعیت تغییر کند؟",
+                "en": "Change the status?"
+              }
+            }
+          ]
+        }
+      ],
+      "newUrl": "/f/supply-progress-step-create",
+      "newLabel": {
+        "fa": "جدید",
+        "en": "New"
+      }
+    }
+  }
+}

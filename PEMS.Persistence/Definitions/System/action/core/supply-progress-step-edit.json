@@ -1,0 +1,36 @@
+{
+  "kind": "action",
+  "key": "supply-progress-step-edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ویرایش گام پیشرفت",
+    "en": "Edit progress step"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.update",
+    "parameters": {
+      "recordType": "supply-progress-step",
+      "map": {
+        "code": "code",
+        "title": "title",
+        "titleFa": "titleFa",
+        "phase": "phase",
+        "phaseFa": "phaseFa",
+        "phaseWeight": "phaseWeight",
+        "stepWeight": "stepWeight",
+        "sortOrder": "sortOrder"
+      },
+      "required": [
+        "code",
+        "title"
+      ]
+    },
+    "success": {
+      "fa": "گام پیشرفت ذخیره شد.",
+      "en": "Progress step saved."
+    },
+    "redirect": "/p/supply-progress-steps"
+  }
+}

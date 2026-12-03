@@ -1,0 +1,34 @@
+{
+  "kind": "action",
+  "key": "supply-code-edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ویرایش کد تأمین",
+    "en": "Edit procurement code"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.update",
+    "parameters": {
+      "recordType": "supply-code",
+      "map": {
+        "listKey": "listKey",
+        "code": "code",
+        "title": "title",
+        "titleFa": "titleFa",
+        "sortOrder": "sortOrder"
+      },
+      "required": [
+        "listKey",
+        "code",
+        "title"
+      ]
+    },
+    "success": {
+      "fa": "کد تأمین ذخیره شد.",
+      "en": "Procurement code saved."
+    },
+    "redirect": "/p/supply-codes"
+  }
+}

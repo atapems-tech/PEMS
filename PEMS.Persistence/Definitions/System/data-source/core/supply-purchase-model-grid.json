@@ -1,0 +1,34 @@
+{
+  "kind": "data-source",
+  "key": "supply-purchase-model-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "فهرست مدل خرید",
+    "en": "Purchase model list"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "supply-purchase-model",
+      "fields": [
+        "code",
+        "title",
+        "titleFa",
+        "documents",
+        "documentsFa",
+        "sortOrder",
+        "isActive"
+      ],
+      "search": [
+        "code",
+        "title",
+        "titleFa"
+      ],
+      "sort": [
+        "-code"
+      ]
+    }
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "kind": "data-source",
+  "key": "supply-stats-evaluations",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "میانگین ارزیابی",
+    "en": "Evaluation average"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record-aggregate",
+    "parameters": {
+      "recordType": "supply-supplier-evaluation",
+      "measures": [
+        {
+          "name": "count",
+          "fn": "count"
+        },
+        {
+          "name": "average",
+          "fn": "avg",
+          "field": "totalScore"
+        }
+      ]
+    }
+  }
+}

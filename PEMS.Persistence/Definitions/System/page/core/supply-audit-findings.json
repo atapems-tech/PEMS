@@ -1,0 +1,115 @@
+{
+  "kind": "page",
+  "key": "supply-audit-findings",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "یافته‌های ممیزی",
+    "en": "Audit findings"
+  },
+  "payload": {
+    "layout": "list-page",
+    "route": "supply-audit-findings",
+    "permission": "Supply.View",
+    "template": "entity-list",
+    "args": {
+      "id": "supply-audit-findings",
+      "url": "/d/supply-audit-finding-grid",
+      "idField": "id",
+      "viewsKey": "supply-audit-findings",
+      "columns": [
+        {
+          "key": "auditIdName",
+          "header": {
+            "fa": "ممیزی",
+            "en": "Audit"
+          },
+          "width": 200
+        },
+        {
+          "key": "severityIdName",
+          "header": {
+            "fa": "شدت",
+            "en": "Severity"
+          },
+          "width": 200
+        },
+        {
+          "key": "actionOwner",
+          "header": {
+            "fa": "مسئول اقدام",
+            "en": "Action owner"
+          },
+          "width": 200
+        },
+        {
+          "key": "dueDate",
+          "header": {
+            "fa": "مهلت",
+            "en": "Due date"
+          },
+          "width": 160,
+          "type": "date"
+        },
+        {
+          "key": "closed",
+          "header": {
+            "fa": "بسته‌شده",
+            "en": "Closed"
+          },
+          "width": 160,
+          "type": "bool"
+        },
+        {
+          "key": "isActive",
+          "header": {
+            "fa": "فعال",
+            "en": "Active"
+          },
+          "width": 90,
+          "type": "bool"
+        },
+        {
+          "key": "_actions",
+          "header": {
+            "fa": "عملیات",
+            "en": "Actions"
+          },
+          "type": "actions",
+          "width": 240,
+          "sortable": false,
+          "filterable": false,
+          "actions": [
+            {
+              "key": "edit",
+              "label": {
+                "fa": "ویرایش",
+                "en": "Edit"
+              },
+              "url": "/f/supply-audit-finding-edit/{id}",
+              "method": "get"
+            },
+            {
+              "key": "toggle",
+              "label": {
+                "fa": "فعال / غیرفعال",
+                "en": "Activate / deactivate"
+              },
+              "url": "/a/supply-audit-finding-toggle",
+              "method": "post",
+              "confirm": {
+                "fa": "وضعیت تغییر کند؟",
+                "en": "Change the status?"
+              }
+            }
+          ]
+        }
+      ],
+      "newUrl": "/f/supply-audit-finding-create",
+      "newLabel": {
+        "fa": "جدید",
+        "en": "New"
+      }
+    }
+  }
+}

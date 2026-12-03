@@ -1,0 +1,85 @@
+{
+  "kind": "record-type",
+  "key": "supply-audit-finding",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "یافته‌ی ممیزی تأمین‌کننده",
+    "en": "Supplier audit finding"
+  },
+  "payload": {
+    "titleField": "finding",
+    "fields": [
+      {
+        "name": "auditId",
+        "type": "lookup",
+        "title": {
+          "fa": "ممیزی",
+          "en": "Audit"
+        },
+        "target": "supply-supplier-audit",
+        "required": true
+      },
+      {
+        "name": "finding",
+        "type": "text",
+        "title": {
+          "fa": "یافته",
+          "en": "Finding"
+        },
+        "multiline": true,
+        "required": true
+      },
+      {
+        "name": "severityId",
+        "type": "lookup",
+        "title": {
+          "fa": "شدت",
+          "en": "Severity"
+        },
+        "target": "supply-code",
+        "required": true
+      },
+      {
+        "name": "action",
+        "type": "text",
+        "title": {
+          "fa": "اقدام اصلاحی",
+          "en": "Corrective action"
+        },
+        "multiline": true
+      },
+      {
+        "name": "actionOwner",
+        "type": "user",
+        "title": {
+          "fa": "مسئول اقدام",
+          "en": "Action owner"
+        }
+      },
+      {
+        "name": "dueDate",
+        "type": "date",
+        "title": {
+          "fa": "مهلت",
+          "en": "Due date"
+        }
+      },
+      {
+        "name": "closed",
+        "type": "bool",
+        "title": {
+          "fa": "بسته‌شده",
+          "en": "Closed"
+        },
+        "default": false
+      }
+    ],
+    "permissions": {
+      "read": "Supply.View",
+      "create": "Supply.Suppliers",
+      "edit": "Supply.Suppliers",
+      "delete": "Supply.Suppliers"
+    }
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "kind": "data-source",
+  "key": "supply-expediting-report-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "فهرست گزارش پیگیری سفارش",
+    "en": "Expediting report list"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "supply-expediting-report",
+      "fields": [
+        "code",
+        "purchaseOrderId",
+        "reportDate",
+        "overallStatusId",
+        "beforeOrderPct",
+        "afterOrderPct",
+        "completionPct",
+        "weightedProgress",
+        "bottleneckId",
+        "contractualDelivery",
+        "forecastDelivery",
+        "delayDays",
+        "inspectionNoticeDate",
+        "expeditor",
+        "isActive"
+      ],
+      "search": [
+        "code"
+      ],
+      "sort": [
+        "-code"
+      ],
+      "lookups": [
+        {
+          "name": "overallStatusIdName",
+          "field": "overallStatusId",
+          "label": "title"
+        },
+        {
+          "name": "bottleneckIdName",
+          "field": "bottleneckId",
+          "label": "title"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,100 @@
+{
+  "kind": "form",
+  "key": "supply-award-edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ویرایش تصمیم انتخاب برنده",
+    "en": "Edit award decision"
+  },
+  "payload": {
+    "id": "supply-award-edit",
+    "openIn": "dialog",
+    "title": {
+      "fa": "ویرایش تصمیم انتخاب برنده",
+      "en": "Edit award decision"
+    },
+    "submitLabel": {
+      "fa": "ذخیره",
+      "en": "Save"
+    },
+    "actionKey": "supply-award-edit",
+    "columns": 2,
+    "warnOnLeave": true,
+    "fields": [
+      {
+        "name": "routeId",
+        "label": {
+          "fa": "مسیر خرید",
+          "en": "Purchase route"
+        },
+        "kind": "select",
+        "optionsFrom": "supply-purchase-route-options"
+      },
+      {
+        "name": "minutesId",
+        "label": {
+          "fa": "صورتجلسه‌ی بازگشایی",
+          "en": "Opening minutes"
+        },
+        "kind": "select",
+        "optionsFrom": "supply-opening-minutes-options"
+      },
+      {
+        "name": "committeeDate",
+        "label": {
+          "fa": "تاریخ کمیسیون",
+          "en": "Committee date"
+        },
+        "kind": "date",
+        "required": true
+      },
+      {
+        "name": "decisionId",
+        "label": {
+          "fa": "تصمیم کمیسیون",
+          "en": "Committee decision"
+        },
+        "kind": "select",
+        "optionsFrom": "supply-code-committee-decision-options",
+        "required": true
+      },
+      {
+        "name": "winnerVendorId",
+        "label": {
+          "fa": "برنده",
+          "en": "Winner"
+        },
+        "kind": "select",
+        "optionsFrom": "po-vendors"
+      },
+      {
+        "name": "awardAmount",
+        "label": {
+          "fa": "مبلغ قرارداد/سفارش",
+          "en": "Award amount"
+        },
+        "kind": "number",
+        "min": 0
+      },
+      {
+        "name": "reasons",
+        "label": {
+          "fa": "دلایل",
+          "en": "Reasons"
+        },
+        "kind": "textArea",
+        "span": 2,
+        "required": true
+      },
+      {
+        "name": "letterDate",
+        "label": {
+          "fa": "تاریخ ابلاغ برنده",
+          "en": "Award letter date"
+        },
+        "kind": "date"
+      }
+    ]
+  }
+}

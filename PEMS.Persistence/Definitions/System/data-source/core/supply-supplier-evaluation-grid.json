@@ -1,0 +1,50 @@
+{
+  "kind": "data-source",
+  "key": "supply-supplier-evaluation-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "فهرست ارزیابی عملکرد تأمین‌کننده",
+    "en": "Supplier performance evaluation list"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "supply-supplier-evaluation",
+      "fields": [
+        "code",
+        "vendorId",
+        "purchaseOrderId",
+        "kindId",
+        "evaluationDate",
+        "evaluator",
+        "qualityScore",
+        "deliveryScore",
+        "commercialScore",
+        "serviceScore",
+        "documentationScore",
+        "hseScore",
+        "surveyScore",
+        "totalScore",
+        "band",
+        "status",
+        "isActive"
+      ],
+      "search": [
+        "code",
+        "band"
+      ],
+      "sort": [
+        "-code"
+      ],
+      "lookups": [
+        {
+          "name": "kindIdName",
+          "field": "kindId",
+          "label": "title"
+        }
+      ]
+    }
+  }
+}

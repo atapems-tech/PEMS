@@ -1,0 +1,116 @@
+{
+  "kind": "page",
+  "key": "supply-blocked-suppliers",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "تأمین‌کنندگان مسدود",
+    "en": "Blocked suppliers"
+  },
+  "payload": {
+    "layout": "list-page",
+    "route": "supply-blocked-suppliers",
+    "permission": "Supply.View",
+    "template": "entity-list",
+    "args": {
+      "id": "supply-blocked-suppliers",
+      "url": "/d/supply-blocked-supplier-grid",
+      "idField": "id",
+      "viewsKey": "supply-blocked-suppliers",
+      "columns": [
+        {
+          "key": "code",
+          "header": {
+            "fa": "شماره",
+            "en": "Number"
+          },
+          "width": 200
+        },
+        {
+          "key": "vendorId",
+          "header": {
+            "fa": "تأمین‌کننده",
+            "en": "Supplier"
+          },
+          "width": 160,
+          "type": "number"
+        },
+        {
+          "key": "fromDate",
+          "header": {
+            "fa": "از تاریخ",
+            "en": "From"
+          },
+          "width": 160,
+          "type": "date"
+        },
+        {
+          "key": "untilDate",
+          "header": {
+            "fa": "تا تاریخ (خالی = نامحدود)",
+            "en": "Until (empty = open)"
+          },
+          "width": 160,
+          "type": "date"
+        },
+        {
+          "key": "status",
+          "header": {
+            "fa": "وضعیت",
+            "en": "Status"
+          },
+          "width": 200
+        },
+        {
+          "key": "isActive",
+          "header": {
+            "fa": "فعال",
+            "en": "Active"
+          },
+          "width": 90,
+          "type": "bool"
+        },
+        {
+          "key": "_actions",
+          "header": {
+            "fa": "عملیات",
+            "en": "Actions"
+          },
+          "type": "actions",
+          "width": 240,
+          "sortable": false,
+          "filterable": false,
+          "actions": [
+            {
+              "key": "edit",
+              "label": {
+                "fa": "ویرایش",
+                "en": "Edit"
+              },
+              "url": "/f/supply-blocked-supplier-edit/{id}",
+              "method": "get"
+            },
+            {
+              "key": "toggle",
+              "label": {
+                "fa": "فعال / غیرفعال",
+                "en": "Activate / deactivate"
+              },
+              "url": "/a/supply-blocked-supplier-toggle",
+              "method": "post",
+              "confirm": {
+                "fa": "وضعیت تغییر کند؟",
+                "en": "Change the status?"
+              }
+            }
+          ]
+        }
+      ],
+      "newUrl": "/f/supply-blocked-supplier-create",
+      "newLabel": {
+        "fa": "جدید",
+        "en": "New"
+      }
+    }
+  }
+}

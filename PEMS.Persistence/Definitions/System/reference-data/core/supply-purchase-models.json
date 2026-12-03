@@ -1,0 +1,72 @@
+{
+  "kind": "reference-data",
+  "key": "supply-purchase-models",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "مدل‌های خرید",
+    "en": "Purchase models"
+  },
+  "payload": {
+    "list": "supply-purchase-models",
+    "recordType": "supply-purchase-model",
+    "owner": "platform",
+    "rows": [
+      {
+        "key": "PROJECT_MR",
+        "values": {
+          "code": "PROJECT_MR",
+          "title": "Project material requisition",
+          "titleFa": "درخواست مواد پروژه",
+          "documents": "MR, data sheet, inspection and test plan",
+          "documentsFa": "درخواست مواد، برگه‌ی مشخصات، طرح بازرسی و آزمون",
+          "sortOrder": 1
+        }
+      },
+      {
+        "key": "STOCK_INDENT",
+        "values": {
+          "code": "STOCK_INDENT",
+          "title": "Stock indent",
+          "titleFa": "ایندنت انبار",
+          "documents": "Indent, stock check",
+          "documentsFa": "ایندنت، کنترل موجودی",
+          "sortOrder": 2
+        }
+      },
+      {
+        "key": "SERVICE",
+        "values": {
+          "code": "SERVICE",
+          "title": "Service",
+          "titleFa": "خدمت",
+          "documents": "Scope of work",
+          "documentsFa": "شرح کار",
+          "sortOrder": 3
+        }
+      },
+      {
+        "key": "SPECIAL",
+        "values": {
+          "code": "SPECIAL",
+          "title": "Special or exempt",
+          "titleFa": "ویژه یا استثنا",
+          "documents": "Justification, approval",
+          "documentsFa": "توجیه، تأییدیه",
+          "sortOrder": 4
+        }
+      },
+      {
+        "key": "PETTY_CASH",
+        "values": {
+          "code": "PETTY_CASH",
+          "title": "Petty cash",
+          "titleFa": "تنخواه",
+          "documents": "Petty-cash form, three quotations, receipt",
+          "documentsFa": "فرم تنخواه، سه استعلام، رسید",
+          "sortOrder": 5
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "kind": "data-source",
+  "key": "supply-guarantee-options",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "گزینه‌های ضمانت‌نامه",
+    "en": "Guarantee options"
+  },
+  "payload": {
+    "kind": "provider",
+    "provider": "record-options",
+    "parameters": {
+      "recordType": "supply-guarantee",
+      "value": "id"
+    }
+  }
+}

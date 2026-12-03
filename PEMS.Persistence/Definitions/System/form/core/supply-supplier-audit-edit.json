@@ -1,0 +1,83 @@
+{
+  "kind": "form",
+  "key": "supply-supplier-audit-edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ویرایش ممیزی تأمین‌کننده",
+    "en": "Edit supplier audit"
+  },
+  "payload": {
+    "id": "supply-supplier-audit-edit",
+    "openIn": "dialog",
+    "title": {
+      "fa": "ویرایش ممیزی تأمین‌کننده",
+      "en": "Edit supplier audit"
+    },
+    "submitLabel": {
+      "fa": "ذخیره",
+      "en": "Save"
+    },
+    "actionKey": "supply-supplier-audit-edit",
+    "columns": 2,
+    "warnOnLeave": true,
+    "fields": [
+      {
+        "name": "vendorId",
+        "label": {
+          "fa": "تأمین‌کننده",
+          "en": "Supplier"
+        },
+        "kind": "select",
+        "optionsFrom": "po-vendors",
+        "required": true
+      },
+      {
+        "name": "auditDate",
+        "label": {
+          "fa": "تاریخ ممیزی",
+          "en": "Audit date"
+        },
+        "kind": "date",
+        "required": true
+      },
+      {
+        "name": "leadAuditor",
+        "label": {
+          "fa": "سرممیز",
+          "en": "Lead auditor"
+        },
+        "kind": "text"
+      },
+      {
+        "name": "scope",
+        "label": {
+          "fa": "دامنه",
+          "en": "Scope"
+        },
+        "kind": "textArea",
+        "span": 2,
+        "required": true
+      },
+      {
+        "name": "resultScore",
+        "label": {
+          "fa": "امتیاز نتیجه",
+          "en": "Result score"
+        },
+        "kind": "number",
+        "min": 0,
+        "max": 100
+      },
+      {
+        "name": "conclusion",
+        "label": {
+          "fa": "جمع‌بندی",
+          "en": "Conclusion"
+        },
+        "kind": "textArea",
+        "span": 2
+      }
+    ]
+  }
+}

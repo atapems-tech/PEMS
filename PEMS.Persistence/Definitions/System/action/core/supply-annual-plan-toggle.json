@@ -1,0 +1,22 @@
+{
+  "kind": "action",
+  "key": "supply-annual-plan-toggle",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "فعال یا غیرفعال کردن برنامه‌ی سالانه‌ی تأمین",
+    "en": "Activate or deactivate annual procurement plan"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.toggle",
+    "parameters": {
+      "recordType": "supply-annual-plan"
+    },
+    "success": {
+      "fa": "وضعیت تغییر کرد.",
+      "en": "Status changed."
+    },
+    "redirect": "/p/supply-annual-plans"
+  }
+}

@@ -1,0 +1,166 @@
+{
+  "kind": "form",
+  "key": "supply-supplier-evaluation-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ارزیابی عملکرد تأمین‌کننده جدید",
+    "en": "New supplier performance evaluation"
+  },
+  "payload": {
+    "id": "supply-supplier-evaluation-create",
+    "openIn": "dialog",
+    "title": {
+      "fa": "ارزیابی عملکرد تأمین‌کننده جدید",
+      "en": "New supplier performance evaluation"
+    },
+    "submitLabel": {
+      "fa": "ثبت",
+      "en": "Save"
+    },
+    "actionKey": "supply-supplier-evaluation-create",
+    "columns": 2,
+    "fields": [
+      {
+        "name": "vendorId",
+        "label": {
+          "fa": "تأمین‌کننده",
+          "en": "Supplier"
+        },
+        "kind": "select",
+        "optionsFrom": "po-vendors",
+        "required": true
+      },
+      {
+        "name": "purchaseOrderId",
+        "label": {
+          "fa": "سفارش خرید",
+          "en": "Purchase order"
+        },
+        "kind": "select",
+        "optionsFrom": "irn-purchase-orders"
+      },
+      {
+        "name": "kindId",
+        "label": {
+          "fa": "نوع ارزیابی",
+          "en": "Evaluation kind"
+        },
+        "kind": "select",
+        "optionsFrom": "supply-code-evaluation-kind-options",
+        "required": true
+      },
+      {
+        "name": "evaluationDate",
+        "label": {
+          "fa": "تاریخ ارزیابی",
+          "en": "Evaluation date"
+        },
+        "kind": "date",
+        "required": true
+      },
+      {
+        "name": "evaluator",
+        "label": {
+          "fa": "ارزیاب",
+          "en": "Evaluator"
+        },
+        "kind": "text"
+      },
+      {
+        "name": "qualityScore",
+        "label": {
+          "fa": "کیفیت (۳۰٪)",
+          "en": "Quality (30%)"
+        },
+        "kind": "number",
+        "min": 0,
+        "max": 100,
+        "required": true
+      },
+      {
+        "name": "deliveryScore",
+        "label": {
+          "fa": "زمان تحویل (۲۵٪)",
+          "en": "Delivery time (25%)"
+        },
+        "kind": "number",
+        "min": 0,
+        "max": 100,
+        "required": true
+      },
+      {
+        "name": "commercialScore",
+        "label": {
+          "fa": "شرایط تجاری (۱۵٪)",
+          "en": "Commercial terms (15%)"
+        },
+        "kind": "number",
+        "min": 0,
+        "max": 100,
+        "required": true
+      },
+      {
+        "name": "serviceScore",
+        "label": {
+          "fa": "خدمات و پاسخ‌گویی (۱۵٪)",
+          "en": "Service and response (15%)"
+        },
+        "kind": "number",
+        "min": 0,
+        "max": 100,
+        "required": true
+      },
+      {
+        "name": "documentationScore",
+        "label": {
+          "fa": "مدارک (۱۰٪)",
+          "en": "Documents (10%)"
+        },
+        "kind": "number",
+        "min": 0,
+        "max": 100,
+        "required": true
+      },
+      {
+        "name": "hseScore",
+        "label": {
+          "fa": "ایمنی و محیط‌زیست (۵٪)",
+          "en": "Safety and environment (5%)"
+        },
+        "kind": "number",
+        "min": 0,
+        "max": 100,
+        "required": true
+      },
+      {
+        "name": "surveyScore",
+        "label": {
+          "fa": "امتیاز نظرسنجی (اطلاعاتی)",
+          "en": "Survey score (information)"
+        },
+        "kind": "number",
+        "min": 0,
+        "max": 100
+      },
+      {
+        "name": "strengths",
+        "label": {
+          "fa": "نقاط قوت",
+          "en": "Strengths"
+        },
+        "kind": "textArea",
+        "span": 2
+      },
+      {
+        "name": "improvements",
+        "label": {
+          "fa": "نیازهای بهبود",
+          "en": "Improvement needs"
+        },
+        "kind": "textArea",
+        "span": 2
+      }
+    ]
+  }
+}

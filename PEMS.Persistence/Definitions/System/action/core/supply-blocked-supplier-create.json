@@ -1,0 +1,64 @@
+{
+  "kind": "action",
+  "key": "supply-blocked-supplier-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "تأمین‌کننده‌ی مسدود جدید",
+    "en": "New blocked supplier"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "action.steps",
+    "parameters": {
+      "steps": [
+        {
+          "handler": "file.upload",
+          "as": "evidence",
+          "parameters": {
+            "field": "evidence",
+            "profile": "attachment",
+            "folder": "supply-blocked-supplier"
+          }
+        },
+        {
+          "handler": "record.create",
+          "as": "rec",
+          "parameters": {
+            "recordType": "supply-blocked-supplier",
+            "map": {
+              "vendorId": "vendorId",
+              "reason": "reason",
+              "fromDate": "fromDate",
+              "untilDate": "untilDate",
+              "evidenceKey": "evidence"
+            },
+            "required": [
+              "vendorId",
+              "reason",
+              "fromDate"
+            ]
+          },
+          "values": {
+            "evidenceKey": "step:evidence.key"
+          }
+        },
+        {
+          "handler": "workflow.start",
+          "values": {
+            "recordId": "step:rec.id"
+          },
+          "parameters": {
+            "workflow": "supply-blocking",
+            "recordType": "supply-blocked-supplier"
+          }
+        }
+      ]
+    },
+    "success": {
+      "fa": "تأمین‌کننده‌ی مسدود ثبت شد.",
+      "en": "Blocked supplier saved."
+    },
+    "redirect": "/p/supply-blocked-suppliers"
+  }
+}

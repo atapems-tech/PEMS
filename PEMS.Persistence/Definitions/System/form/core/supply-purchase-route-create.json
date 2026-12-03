@@ -1,0 +1,91 @@
+{
+  "kind": "form",
+  "key": "supply-purchase-route-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "مسیر خرید جدید",
+    "en": "New purchase route"
+  },
+  "payload": {
+    "id": "supply-purchase-route-create",
+    "openIn": "dialog",
+    "title": {
+      "fa": "مسیر خرید جدید",
+      "en": "New purchase route"
+    },
+    "submitLabel": {
+      "fa": "ثبت",
+      "en": "Save"
+    },
+    "actionKey": "supply-purchase-route-create",
+    "columns": 2,
+    "fields": [
+      {
+        "name": "requestReference",
+        "label": {
+          "fa": "شماره‌ی درخواست",
+          "en": "Request number"
+        },
+        "kind": "text",
+        "maxLength": 60,
+        "required": true
+      },
+      {
+        "name": "subject",
+        "label": {
+          "fa": "موضوع",
+          "en": "Subject"
+        },
+        "kind": "text",
+        "maxLength": 200,
+        "required": true
+      },
+      {
+        "name": "purchaseModelId",
+        "label": {
+          "fa": "مدل خرید",
+          "en": "Purchase model"
+        },
+        "kind": "select",
+        "optionsFrom": "supply-purchase-model-options",
+        "required": true
+      },
+      {
+        "name": "estimatedValue",
+        "label": {
+          "fa": "مبلغ برآوردی",
+          "en": "Estimated value"
+        },
+        "kind": "number",
+        "min": 0,
+        "required": true
+      },
+      {
+        "name": "splitSuspected",
+        "label": {
+          "fa": "احتمال خرد کردن معامله",
+          "en": "Possible split purchase"
+        },
+        "kind": "checkbox"
+      },
+      {
+        "name": "splitNote",
+        "label": {
+          "fa": "توضیح بررسی خرد کردن",
+          "en": "Split check note"
+        },
+        "kind": "textArea",
+        "span": 2
+      },
+      {
+        "name": "buyer",
+        "label": {
+          "fa": "کارشناس خرید",
+          "en": "Buyer"
+        },
+        "kind": "text"
+      }
+    ]
+  }
+}

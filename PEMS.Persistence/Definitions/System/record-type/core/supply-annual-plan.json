@@ -1,0 +1,80 @@
+{
+  "kind": "record-type",
+  "key": "supply-annual-plan",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "برنامه‌ی سالانه‌ی تأمین",
+    "en": "Annual procurement plan"
+  },
+  "payload": {
+    "titleField": "title",
+    "fields": [
+      {
+        "name": "code",
+        "type": "text",
+        "title": {
+          "fa": "شماره",
+          "en": "Number"
+        },
+        "maxLength": 30,
+        "unique": true,
+        "numbering": "AP-{jyyyy}-{seq:4}"
+      },
+      {
+        "name": "planYear",
+        "type": "number",
+        "title": {
+          "fa": "سال",
+          "en": "Year"
+        },
+        "required": true,
+        "min": 1300,
+        "max": 2100
+      },
+      {
+        "name": "title",
+        "type": "text",
+        "title": {
+          "fa": "عنوان",
+          "en": "Title"
+        },
+        "maxLength": 200,
+        "required": true
+      },
+      {
+        "name": "titleFa",
+        "type": "text",
+        "title": {
+          "fa": "عنوان فارسی",
+          "en": "Persian title"
+        },
+        "maxLength": 200
+      },
+      {
+        "name": "basis",
+        "type": "text",
+        "title": {
+          "fa": "مبنای برنامه‌ریزی",
+          "en": "Planning basis"
+        },
+        "multiline": true
+      },
+      {
+        "name": "status",
+        "type": "status",
+        "title": {
+          "fa": "وضعیت",
+          "en": "Status"
+        },
+        "workflow": "supply-plan-approval"
+      }
+    ],
+    "permissions": {
+      "read": "Supply.View",
+      "create": "Supply.Plan",
+      "edit": "Supply.Plan",
+      "delete": "Supply.Approve"
+    }
+  }
+}

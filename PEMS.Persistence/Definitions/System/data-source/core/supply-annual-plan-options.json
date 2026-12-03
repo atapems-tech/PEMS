@@ -1,0 +1,18 @@
+{
+  "kind": "data-source",
+  "key": "supply-annual-plan-options",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "گزینه‌های برنامه‌ی سالانه‌ی تأمین",
+    "en": "Annual procurement plan options"
+  },
+  "payload": {
+    "kind": "provider",
+    "provider": "record-options",
+    "parameters": {
+      "recordType": "supply-annual-plan",
+      "value": "id"
+    }
+  }
+}

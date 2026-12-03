@@ -1,0 +1,37 @@
+{
+  "kind": "action",
+  "key": "supply-purchase-route-edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ویرایش مسیر خرید",
+    "en": "Edit purchase route"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.update",
+    "parameters": {
+      "recordType": "supply-purchase-route",
+      "map": {
+        "requestReference": "requestReference",
+        "subject": "subject",
+        "purchaseModelId": "purchaseModelId",
+        "estimatedValue": "estimatedValue",
+        "splitSuspected": "splitSuspected",
+        "splitNote": "splitNote",
+        "buyer": "buyer"
+      },
+      "required": [
+        "requestReference",
+        "subject",
+        "purchaseModelId",
+        "estimatedValue"
+      ]
+    },
+    "success": {
+      "fa": "مسیر خرید ذخیره شد.",
+      "en": "Purchase route saved."
+    },
+    "redirect": "/p/supply-routes"
+  }
+}

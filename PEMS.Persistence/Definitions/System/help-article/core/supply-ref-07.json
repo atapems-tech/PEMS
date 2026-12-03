@@ -1,0 +1,50 @@
+{
+  "kind": "help-article",
+  "key": "supply-ref-07",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "برنامه‌ریزی سالانه‌ی تأمین",
+    "en": "Annual procurement planning"
+  },
+  "payload": {
+    "code": "SUP-REF-07",
+    "category": "process-references",
+    "categoryTitle": {
+      "fa": "مراجع فرآیندها",
+      "en": "Process references"
+    },
+    "categoryIcon": "bi-journal-text",
+    "type": "Workflow",
+    "order": 8,
+    "roles": [
+      "Supply.ProcessOwner",
+      "Supply.Manager",
+      "Supply.Buyer",
+      "Supply.Expeditor",
+      "Supply.Planner",
+      "Supply.Committee",
+      "Supply.Evaluator",
+      "Supply.FinanceGuarantee"
+    ],
+    "title": {
+      "fa": "برنامه‌ریزی سالانه‌ی تأمین",
+      "en": "Annual procurement planning"
+    },
+    "summary": {
+      "fa": "هدف. برنامه‌ریزی خریدهای سال از روی نیاز اعلام‌شده‌ی واحدها، تا هر درخواست به‌موقع ثبت شود و کالا یا خدمت پیش از تاریخ نیاز برسد.",
+      "en": "Purpose. Plan the year's purchases ahead from the units' declared needs. Each request is then registered in time for the goods or service to arrive before the need date."
+    },
+    "body": {
+      "fa": "<p><strong>هدف.</strong> برنامه‌ریزی خریدهای سال از روی نیاز اعلام‌شده‌ی واحدها، تا هر درخواست به‌موقع ثبت شود و کالا یا خدمت پیش از تاریخ نیاز برسد.</p><p><strong>تعاریف.</strong></p><ul><li><em>اعلام نیاز سالانه</em>: فرم واحد برای نیازهای سال آینده، با تاریخ نیاز و برآورد.</li><li><em>بسته‌ی برنامه</em>: یک یا چند نیاز هم‌گروه که با یک راهبرد خرید پیش می‌رود. جمع کردن نیازها برنامه‌ریزی است؛ خرد کردن یک معامله برای پایین آوردن سطح آن مجاز نیست.</li><li><em>زمان‌بندی معکوس</em>: تاریخ‌ها از تاریخ نیاز به عقب برنامه‌ریزی می‌شود:</li></ul><ol><li>تحویل برنامه، یعنی تاریخ نیاز منهای حاشیه‌ی اطمینان؛</li><li>تاریخ برنامه‌ی سفارش، یعنی تحویل منهای مدت تأمین؛</li><li>تاریخ برنامه‌ی ثبت درخواست، یعنی سفارش منهای مدت خرید متناسب با سطح معامله.</li></ol><ul><li><em>کالای با زمان تأمین طولانی</em>: قلمی که ساخت، حمل یا مناقصه‌ی آن از چرخه‌ی عادی طولانی‌تر است و بسته‌ی زودهنگام جدا می‌گیرد.</li></ul><table><thead><tr><th>#</th><th>فعالیت</th><th>نقش</th><th>ورودی</th><th>خروجی</th><th>در PEMS</th></tr></thead><tbody><tr><td>1</td><td>اعلام نیاز سالانه با تأیید مدیر واحد</td><td>واحد متقاضی</td><td>فرم اعلام نیاز</td><td>نیازها</td><td>SCRUM-991</td></tr><tr><td>2</td><td>جمع‌بندی با موجودی، تشکیل بسته‌ها، تعیین مدل و سطح معامله‌ی پیش‌بینی</td><td>کارشناس خرید</td><td>نیازها</td><td>بسته‌های برنامه</td><td>SCRUM-991، SCRUM-986</td></tr><tr><td>3</td><td>زمان‌بندی معکوس تاریخ ثبت درخواست، سفارش و تحویل</td><td>کارشناس خرید</td><td>مدت‌های مبنا</td><td>تاریخ‌های برنامه</td><td>SCRUM-991</td></tr><tr><td>4</td><td>بررسی، تصویب و ابلاغ برنامه</td><td>سرپرست تدارکات، مدیر تدارکات</td><td>برنامه</td><td>برنامه‌ی مصوب</td><td>SCRUM-991</td></tr><tr><td>5</td><td>ثبت درخواست هر بسته تا موعد و اتصال آن به برنامه</td><td>واحد متقاضی، کارشناس خرید</td><td>برنامه</td><td>درخواست متصل</td><td>SCRUM-991 (اتصال به درخواست‌ها)</td></tr><tr><td>6</td><td>پایش ماهانه و بازنگری فصلی</td><td>کارشناس خرید، سرپرست تدارکات</td><td>برنامه، درخواست‌ها</td><td>گزارش پایش</td><td>SCRUM-991، SCRUM-992</td></tr></tbody></table><p><strong>مدت‌های مبنا.</strong></p><ul><li>مدت‌های مبنا داده است و برای هر مرحله و سطح معامله نگهداری می‌شود.</li><li>در آغاز برآوردی است.</li><li>پس از ثبت چرخه‌های واقعی کافی، با میانگین اندازه‌گیری‌شده جایگزین می‌شود.</li></ul><p><strong>سوابق.</strong> فرم‌های اعلام نیاز، برنامه‌ی سالانه و بازنگری‌های آن، گزارش‌های پایش.</p>",
+      "en": "<p><strong>Purpose.</strong> Plan the year's purchases ahead from the units' declared needs. Each request is then registered in time for the goods or service to arrive before the need date.</p><p><strong>Definitions.</strong></p><ul><li><em>Annual demand</em>: a unit's declaration of next year's needs, with need date and estimate.</li><li><em>Plan package</em>: one or more needs of the same group bought with one strategy. Joining needs into one package is planning; splitting one deal to lower its level is not allowed.</li><li><em>Reverse scheduling</em>: the dates are planned backwards from the need date:</li></ul><ol><li>planned delivery, which is the need date minus a safety margin;</li><li>planned order date, which is delivery minus the supply lead time;</li><li>planned request date, which is the order date minus the buying lead time for the deal level.</li></ol><ul><li><em>Long-lead item</em>: an item whose making, shipping or tender time is longer than the normal cycle. It gets its own early package.</li></ul><table><thead><tr><th>#</th><th>Activity</th><th>Role</th><th>Input</th><th>Output</th><th>PEMS</th></tr></thead><tbody><tr><td>1</td><td>Declare annual demand, approved by the unit manager</td><td>Requesting unit</td><td>annual demand form</td><td>needs</td><td>SCRUM-991</td></tr><tr><td>2</td><td>Consolidate needs against stock, form packages, set the expected model and deal level</td><td>Buyer</td><td>needs</td><td>plan packages</td><td>SCRUM-991, SCRUM-986</td></tr><tr><td>3</td><td>Reverse-schedule request, order and delivery dates</td><td>Buyer</td><td>lead times</td><td>planned dates</td><td>SCRUM-991</td></tr><tr><td>4</td><td>Review, approve and publish the plan</td><td>Procurement lead, procurement manager</td><td>plan</td><td>approved plan</td><td>SCRUM-991</td></tr><tr><td>5</td><td>Register each package's request by its planned date and link it to the plan</td><td>Requesting unit, buyer</td><td>plan</td><td>linked request</td><td>SCRUM-991 (link to requisitions)</td></tr><tr><td>6</td><td>Monthly monitoring, quarterly revision</td><td>Buyer, procurement lead</td><td>plan, requests</td><td>monitoring report</td><td>SCRUM-991, SCRUM-992</td></tr></tbody></table><p><strong>Lead times.</strong></p><ul><li>The lead times are data, kept per stage and deal level.</li><li>Start with estimates.</li><li>Replace them with measured averages once enough real cycles are recorded.</li></ul><p><strong>Records.</strong> Annual demand forms, the annual plan and its revisions, monitoring reports.</p>"
+    },
+    "keywords": {
+      "fa": "تأمین، تدارکات، خرید، تأمین‌کننده، مناقصه، پیگیری",
+      "en": "procurement, supply, purchase, supplier, tender, expediting"
+    },
+    "related": [
+      "SUP-REF-00"
+    ]
+  }
+}

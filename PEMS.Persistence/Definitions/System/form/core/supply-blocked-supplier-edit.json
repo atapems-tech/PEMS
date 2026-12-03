@@ -1,0 +1,64 @@
+{
+  "kind": "form",
+  "key": "supply-blocked-supplier-edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ویرایش تأمین‌کننده‌ی مسدود",
+    "en": "Edit blocked supplier"
+  },
+  "payload": {
+    "id": "supply-blocked-supplier-edit",
+    "openIn": "dialog",
+    "title": {
+      "fa": "ویرایش تأمین‌کننده‌ی مسدود",
+      "en": "Edit blocked supplier"
+    },
+    "submitLabel": {
+      "fa": "ذخیره",
+      "en": "Save"
+    },
+    "actionKey": "supply-blocked-supplier-edit",
+    "columns": 2,
+    "warnOnLeave": true,
+    "fields": [
+      {
+        "name": "vendorId",
+        "label": {
+          "fa": "تأمین‌کننده",
+          "en": "Supplier"
+        },
+        "kind": "select",
+        "optionsFrom": "po-vendors",
+        "required": true
+      },
+      {
+        "name": "reason",
+        "label": {
+          "fa": "دلیل",
+          "en": "Reason"
+        },
+        "kind": "textArea",
+        "span": 2,
+        "required": true
+      },
+      {
+        "name": "fromDate",
+        "label": {
+          "fa": "از تاریخ",
+          "en": "From"
+        },
+        "kind": "date",
+        "required": true
+      },
+      {
+        "name": "untilDate",
+        "label": {
+          "fa": "تا تاریخ (خالی = نامحدود)",
+          "en": "Until (empty = open)"
+        },
+        "kind": "date"
+      }
+    ]
+  }
+}

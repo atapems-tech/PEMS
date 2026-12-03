@@ -1,0 +1,34 @@
+{
+  "kind": "action",
+  "key": "supply-purchase-model-edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ویرایش مدل خرید",
+    "en": "Edit purchase model"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.update",
+    "parameters": {
+      "recordType": "supply-purchase-model",
+      "map": {
+        "code": "code",
+        "title": "title",
+        "titleFa": "titleFa",
+        "documents": "documents",
+        "documentsFa": "documentsFa",
+        "sortOrder": "sortOrder"
+      },
+      "required": [
+        "code",
+        "title"
+      ]
+    },
+    "success": {
+      "fa": "مدل خرید ذخیره شد.",
+      "en": "Purchase model saved."
+    },
+    "redirect": "/p/supply-purchase-models"
+  }
+}

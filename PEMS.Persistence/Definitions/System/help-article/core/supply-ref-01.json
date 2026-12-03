@@ -1,0 +1,50 @@
+{
+  "kind": "help-article",
+  "key": "supply-ref-01",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ارزیابی و انتخاب تأمین‌کنندگان",
+    "en": "Supplier evaluation and selection"
+  },
+  "payload": {
+    "code": "SUP-REF-01",
+    "category": "process-references",
+    "categoryTitle": {
+      "fa": "مراجع فرآیندها",
+      "en": "Process references"
+    },
+    "categoryIcon": "bi-journal-text",
+    "type": "Workflow",
+    "order": 2,
+    "roles": [
+      "Supply.ProcessOwner",
+      "Supply.Manager",
+      "Supply.Buyer",
+      "Supply.Expeditor",
+      "Supply.Planner",
+      "Supply.Committee",
+      "Supply.Evaluator",
+      "Supply.FinanceGuarantee"
+    ],
+    "title": {
+      "fa": "ارزیابی و انتخاب تأمین‌کنندگان",
+      "en": "Supplier evaluation and selection"
+    },
+    "summary": {
+      "fa": "هدف. خرید فقط از تأمین‌کنندگانی که توان آن‌ها ثابت شده است. برای این کار تأمین‌کنندگان و پیمانکاران شناسایی، تعیین صلاحیت، سطح‌بندی و پایش می‌شوند و در صورت نیاز سطح آن‌ها کاهش می‌یابد یا غیرمجاز می‌شوند.",
+      "en": "Purpose. Buy only from suppliers whose capability is proven. To do that, identify, qualify, grade, monitor and, when needed, downgrade or block suppliers and contractors."
+    },
+    "body": {
+      "fa": "<p><strong>هدف.</strong> خرید فقط از تأمین‌کنندگانی که توان آن‌ها ثابت شده است. برای این کار تأمین‌کنندگان و پیمانکاران شناسایی، تعیین صلاحیت، سطح‌بندی و پایش می‌شوند و در صورت نیاز سطح آن‌ها کاهش می‌یابد یا غیرمجاز می‌شوند.</p><p><strong>تعاریف.</strong></p><ul><li><em>تأمین‌کننده‌ی مجاز</em>: تأمین‌کننده‌ای که صلاحیت او تأیید و در فهرست مجاز ثبت شده است.</li><li><em>تعیین صلاحیت</em>: ارزیابی اولیه با معیارهای وزنی با جمع وزن ۱۰۰.</li><li><em>ارزیابی عملکرد</em>: ارزیابی حین اجرا (دوره‌ای) و در پایان کار.</li><li><em>سطح تأمین‌کننده</em>: درجه‌ای مثل A تا D بر پایه‌ی بازه‌های قابل‌تنظیم امتیاز.</li></ul><p><strong>معیارهای تعیین صلاحیت</strong> (قالب نمونه؛ وزن‌ها انتخاب سازمان است):</p><ul><li>تطابق فنی و کیفی محصول؛</li><li>مسافت و لجستیک؛</li><li>قیمت؛</li><li>زمان تحویل؛</li><li>خدمات پس از فروش؛</li><li>گواهی‌نامه‌ها؛</li><li>توان مالی؛</li><li>سابقه و معرف.</li></ul><p><strong>تصمیم بر پایه‌ی امتیاز صلاحیت</strong> (بازه‌های نمونه):</p><ul><li>بالاتر از بازه‌ی پذیرش: قابل قبول؛</li><li>پایین‌تر از بازه‌ی رد: غیرمجاز؛</li><li>در میانه: یک گام تکمیلی لازم است، یا استعلام از کارفرمایان قبلی یا ارزیابی در محل با دست‌کم دو کارشناس فنی.</li></ul><p><strong>سطح‌ها</strong> (بازه‌های نمونه؛ تعیین با سازمان):</p><ul><li><strong>A</strong>: در اولویت.</li><li><strong>B</strong>: قابل قبول، با نیاز به بهبود.</li><li><strong>C</strong>: فقط در موارد ویژه.</li><li><strong>D</strong>: همکاری نمی‌شود.</li></ul><p>سطح از امتیاز صلاحیت و میانگین ارزیابی‌ها دوباره محاسبه می‌شود.</p><table><thead><tr><th>#</th><th>فعالیت</th><th>نقش</th><th>ورودی</th><th>خروجی</th><th>در PEMS</th></tr></thead><tbody><tr><td>1</td><td>شناسایی و ثبت اطلاعات پایه</td><td>کارشناس خرید</td><td>اطلاعات تأمین‌کننده</td><td>رکورد تأمین‌کننده</td><td><code>Vendor</code> (پوشش دارد)</td></tr><tr><td>2</td><td>تعیین صلاحیت با قالب معیارها</td><td>کارشناس خرید</td><td>فرم تعیین صلاحیت</td><td>امتیاز و نتیجه</td><td><code>VendorQualificationHistory</code> (پوشش دارد)</td></tr><tr><td>3</td><td>استعلام از کارفرما یا ارزیابی در محل (بازه‌ی میانه)</td><td>کارشناس خرید، کارشناسان فنی</td><td>فرم استعلام یا بازدید</td><td>نتیجه‌ی تکمیلی</td><td>SCRUM-979</td></tr><tr><td>4</td><td>ثبت در فهرست مجاز یا غیرمجاز و اعلام</td><td>مدیر تدارکات</td><td>نتیجه</td><td>وضعیت تأمین‌کننده</td><td>وضعیت <code>Vendor</code> (پوشش دارد)؛ فهرست غیرمجاز با دلیل در SCRUM-979</td></tr><tr><td>5</td><td>ارزیابی عملکرد حین اجرا (دوره‌ای)</td><td>مجری قرارداد</td><td>فرم ارزیابی</td><td>امتیاز</td><td>SCRUM-979</td></tr><tr><td>6</td><td>ارزیابی پایان کار و تعیین سطح</td><td>مجری قرارداد، مدیر واحد</td><td>فرم ارزیابی</td><td>سطح</td><td>SCRUM-979</td></tr><tr><td>7</td><td>بررسی اختلاف ارزیابی‌ها، کاهش سطح</td><td>کمیته‌ی بررسی ارزیابی‌ها</td><td>فرم کاهش سطح</td><td>تصمیم</td><td>SCRUM-979</td></tr><tr><td>8</td><td>بازرسی از تأمین‌کننده، مغایرت‌ها و پیگیری</td><td>کارشناس خرید</td><td>فرم بازرسی</td><td>مغایرت‌ها</td><td>SCRUM-979</td></tr><tr><td>9</td><td>نظرسنجی سالانه (مقیاس ۱ تا ۵)</td><td>کارشناس خرید</td><td>فرم نظرسنجی</td><td>میانگین رضایت</td><td>SCRUM-979</td></tr></tbody></table><p><strong>قواعد.</strong></p><ul><li>تعیین صلاحیت هر دو سال، یا زودتر به درخواست، تکرار می‌شود.</li><li>نتیجه‌ی عالی پایان کار اولویت تأمین‌کننده را بالا می‌برد.</li><li>نتیجه‌های ضعیف تکراری سطح را پایین می‌آورد یا تأمین‌کننده را غیرمجاز می‌کند. تأمین‌کننده‌ی غیرمجاز تا بازنگری دعوت نمی‌شود و برنده نمی‌شود.</li></ul><p><strong>سوابق.</strong> فهرست مجاز، فهرست غیرمجاز، تعیین صلاحیت، استعلام از کارفرما، ارزیابی حین و پایان کار، کاهش سطح، بازرسی، نظرسنجی.</p>",
+      "en": "<p><strong>Purpose.</strong> Buy only from suppliers whose capability is proven. To do that, identify, qualify, grade, monitor and, when needed, downgrade or block suppliers and contractors.</p><p><strong>Definitions.</strong></p><ul><li><em>Approved supplier</em>: a supplier whose qualification is accepted and recorded in the approved list.</li><li><em>Qualification</em>: the first evaluation against weighted criteria, with a total weight of 100.</li><li><em>Performance evaluation</em>: an evaluation during the work (periodic) and at the end of the work.</li><li><em>Supplier level</em>: a grade such as A-D from configurable score bands.</li></ul><p><strong>Qualification criteria</strong> (example template; the weights are the organisation's choice):</p><ul><li>technical and quality fit of the product;</li><li>distance and logistics;</li><li>price;</li><li>delivery time;</li><li>after-sales service;</li><li>certificates;</li><li>financial standing;</li><li>reputation and references.</li></ul><p><strong>Decision on the qualification score</strong> (sample bands):</p><ul><li>above the acceptance band: accepted;</li><li>below the rejection band: blocked;</li><li>in between: one more step is needed, either a reference check with former clients or an on-site evaluation by at least two technical experts.</li></ul><p><strong>Levels</strong> (sample bands; set by the organisation):</p><ul><li><strong>A</strong>: preferred.</li><li><strong>B</strong>: acceptable, with improvement areas.</li><li><strong>C</strong>: use only in special cases.</li><li><strong>D</strong>: not used.</li></ul><p>The level is recalculated from the qualification score and the evaluation averages.</p><table><thead><tr><th>#</th><th>Activity</th><th>Role</th><th>Input</th><th>Output</th><th>PEMS</th></tr></thead><tbody><tr><td>1</td><td>Identify the supplier and record basic data</td><td>Buyer</td><td>supplier data</td><td>supplier record</td><td><code>Vendor</code> (covered)</td></tr><tr><td>2</td><td>Qualification against the criteria template</td><td>Buyer</td><td>qualification form</td><td>score, result</td><td><code>VendorQualificationHistory</code> (covered)</td></tr><tr><td>3</td><td>Reference check or on-site evaluation (middle band)</td><td>Buyer, technical experts</td><td>reference / site form</td><td>added result</td><td>SCRUM-979</td></tr><tr><td>4</td><td>Record in the approved or blocked list and announce it</td><td>Procurement manager</td><td>result</td><td>supplier status</td><td><code>Vendor</code> status (covered); blocked list with reason in SCRUM-979</td></tr><tr><td>5</td><td>Interim performance evaluation (periodic)</td><td>Contract owner</td><td>evaluation form</td><td>score</td><td>SCRUM-979</td></tr><tr><td>6</td><td>End-of-work evaluation and level</td><td>Contract owner, unit manager</td><td>evaluation form</td><td>level</td><td>SCRUM-979</td></tr><tr><td>7</td><td>Review of conflicting evaluations, level reduction</td><td>Evaluation review committee</td><td>reduction form</td><td>decision</td><td>SCRUM-979</td></tr><tr><td>8</td><td>Supplier audit or inspection, findings and follow-up</td><td>Buyer</td><td>audit form</td><td>findings</td><td>SCRUM-979</td></tr><tr><td>9</td><td>Annual supplier survey (1-5 scale)</td><td>Buyer</td><td>survey form</td><td>mean satisfaction</td><td>SCRUM-979</td></tr></tbody></table><p><strong>Rules.</strong></p><ul><li>Re-qualify every two years, or earlier on request.</li><li>An excellent end-of-work result raises the supplier's priority.</li><li>Repeated poor results lower the level or block the supplier. A blocked supplier is not invited, and is not awarded until reviewed.</li></ul><p><strong>Records.</strong> Approved list, blocked list, qualification, reference check, interim and end evaluations, level reductions, audits, surveys.</p>"
+    },
+    "keywords": {
+      "fa": "تأمین، تدارکات، خرید، تأمین‌کننده، مناقصه، پیگیری",
+      "en": "procurement, supply, purchase, supplier, tender, expediting"
+    },
+    "related": [
+      "SUP-REF-00"
+    ]
+  }
+}

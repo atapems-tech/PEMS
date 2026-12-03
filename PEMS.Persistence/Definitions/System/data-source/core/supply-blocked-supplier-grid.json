@@ -1,0 +1,31 @@
+{
+  "kind": "data-source",
+  "key": "supply-blocked-supplier-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "فهرست تأمین‌کننده‌ی مسدود",
+    "en": "Blocked supplier list"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "supply-blocked-supplier",
+      "fields": [
+        "code",
+        "vendorId",
+        "fromDate",
+        "untilDate",
+        "status",
+        "isActive"
+      ],
+      "search": [
+        "code"
+      ],
+      "sort": [
+        "-code"
+      ]
+    }
+  }
+}

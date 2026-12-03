@@ -1,0 +1,18 @@
+{
+  "kind": "data-source",
+  "key": "supply-purchase-model-options",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "گزینه‌های مدل خرید",
+    "en": "Purchase model options"
+  },
+  "payload": {
+    "kind": "provider",
+    "provider": "record-options",
+    "parameters": {
+      "recordType": "supply-purchase-model",
+      "value": "id"
+    }
+  }
+}

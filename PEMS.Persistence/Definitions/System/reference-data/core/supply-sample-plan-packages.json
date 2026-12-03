@@ -1,0 +1,54 @@
+{
+  "kind": "reference-data",
+  "key": "supply-sample-plan-packages",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "بسته‌های برنامه‌ی نمونه",
+    "en": "Sample plan packages"
+  },
+  "payload": {
+    "list": "supply-sample-plan-packages",
+    "recordType": "supply-plan-package",
+    "owner": "application",
+    "sample": true,
+    "rows": [
+      {
+        "key": "DEMO-PK-1",
+        "values": {
+          "planId": "DEMO-AP-1",
+          "title": "Sample pumps package",
+          "titleFa": "بسته‌ی نمونه‌ی پمپ‌ها",
+          "purchaseModelId": "PROJECT_MR",
+          "dealLevelId": "MAJOR",
+          "estimatedValue": 600000,
+          "needDate": "2026-09-01",
+          "leadTimeDays": 90,
+          "safetyMarginDays": 14,
+          "plannedStart": "2026-05-20",
+          "owner": "demo.user",
+          "unitName": "Sample unit A",
+          "stateId": "overall-status.SOURCING"
+        }
+      },
+      {
+        "key": "DEMO-PK-2",
+        "values": {
+          "planId": "DEMO-AP-1",
+          "title": "Sample lubricants package",
+          "titleFa": "بسته‌ی نمونه‌ی روان‌کارها",
+          "purchaseModelId": "STOCK_INDENT",
+          "dealLevelId": "MINOR",
+          "estimatedValue": 30000,
+          "needDate": "2026-05-01",
+          "leadTimeDays": 20,
+          "safetyMarginDays": 14,
+          "plannedStart": "2026-03-28",
+          "owner": "demo.user",
+          "unitName": "Sample unit B",
+          "stateId": "overall-status.SOURCING"
+        }
+      }
+    ]
+  }
+}

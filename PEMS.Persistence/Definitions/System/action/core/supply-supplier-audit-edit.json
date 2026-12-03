@@ -1,0 +1,35 @@
+{
+  "kind": "action",
+  "key": "supply-supplier-audit-edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ویرایش ممیزی تأمین‌کننده",
+    "en": "Edit supplier audit"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.update",
+    "parameters": {
+      "recordType": "supply-supplier-audit",
+      "map": {
+        "vendorId": "vendorId",
+        "auditDate": "auditDate",
+        "leadAuditor": "leadAuditor",
+        "scope": "scope",
+        "resultScore": "resultScore",
+        "conclusion": "conclusion"
+      },
+      "required": [
+        "vendorId",
+        "auditDate",
+        "scope"
+      ]
+    },
+    "success": {
+      "fa": "ممیزی تأمین‌کننده ذخیره شد.",
+      "en": "Supplier audit saved."
+    },
+    "redirect": "/p/supply-audits"
+  }
+}

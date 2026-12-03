@@ -1,0 +1,58 @@
+{
+  "kind": "action",
+  "key": "supply-purchase-route-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "مسیر خرید جدید",
+    "en": "New purchase route"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "action.steps",
+    "parameters": {
+      "steps": [
+        {
+          "handler": "record.create",
+          "as": "rec",
+          "parameters": {
+            "recordType": "supply-purchase-route",
+            "map": {
+              "requestReference": "requestReference",
+              "subject": "subject",
+              "purchaseModelId": "purchaseModelId",
+              "estimatedValue": "estimatedValue",
+              "splitSuspected": "splitSuspected",
+              "splitNote": "splitNote",
+              "buyer": "buyer"
+            },
+            "required": [
+              "requestReference",
+              "subject",
+              "purchaseModelId",
+              "estimatedValue"
+            ],
+            "defaults": {
+              "buyer": "$user"
+            }
+          }
+        },
+        {
+          "handler": "workflow.start",
+          "values": {
+            "recordId": "step:rec.id"
+          },
+          "parameters": {
+            "workflow": "supply-route-approval",
+            "recordType": "supply-purchase-route"
+          }
+        }
+      ]
+    },
+    "success": {
+      "fa": "مسیر خرید ثبت شد.",
+      "en": "Purchase route saved."
+    },
+    "redirect": "/p/supply-routes"
+  }
+}

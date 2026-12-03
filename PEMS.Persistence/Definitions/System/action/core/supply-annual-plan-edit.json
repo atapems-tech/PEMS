@@ -1,0 +1,32 @@
+{
+  "kind": "action",
+  "key": "supply-annual-plan-edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ویرایش برنامه‌ی سالانه‌ی تأمین",
+    "en": "Edit annual procurement plan"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.update",
+    "parameters": {
+      "recordType": "supply-annual-plan",
+      "map": {
+        "planYear": "planYear",
+        "title": "title",
+        "titleFa": "titleFa",
+        "basis": "basis"
+      },
+      "required": [
+        "planYear",
+        "title"
+      ]
+    },
+    "success": {
+      "fa": "برنامه‌ی سالانه‌ی تأمین ذخیره شد.",
+      "en": "Annual procurement plan saved."
+    },
+    "redirect": "/p/supply-annual-plans"
+  }
+}

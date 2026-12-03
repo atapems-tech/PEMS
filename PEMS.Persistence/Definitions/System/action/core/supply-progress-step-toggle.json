@@ -1,0 +1,22 @@
+{
+  "kind": "action",
+  "key": "supply-progress-step-toggle",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "فعال یا غیرفعال کردن گام پیشرفت",
+    "en": "Activate or deactivate progress step"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.toggle",
+    "parameters": {
+      "recordType": "supply-progress-step"
+    },
+    "success": {
+      "fa": "وضعیت تغییر کرد.",
+      "en": "Status changed."
+    },
+    "redirect": "/p/supply-progress-steps"
+  }
+}

@@ -1,0 +1,138 @@
+{
+  "kind": "form",
+  "key": "supply-expediting-report-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "گزارش پیگیری سفارش جدید",
+    "en": "New expediting report"
+  },
+  "payload": {
+    "id": "supply-expediting-report-create",
+    "openIn": "dialog",
+    "title": {
+      "fa": "گزارش پیگیری سفارش جدید",
+      "en": "New expediting report"
+    },
+    "submitLabel": {
+      "fa": "ثبت",
+      "en": "Save"
+    },
+    "actionKey": "supply-expediting-report-create",
+    "columns": 2,
+    "fields": [
+      {
+        "name": "purchaseOrderId",
+        "label": {
+          "fa": "سفارش خرید",
+          "en": "Purchase order"
+        },
+        "kind": "select",
+        "optionsFrom": "irn-purchase-orders",
+        "required": true
+      },
+      {
+        "name": "reportDate",
+        "label": {
+          "fa": "تاریخ گزارش",
+          "en": "Report date"
+        },
+        "kind": "date",
+        "required": true
+      },
+      {
+        "name": "overallStatusId",
+        "label": {
+          "fa": "وضعیت کلی",
+          "en": "Overall status"
+        },
+        "kind": "select",
+        "optionsFrom": "supply-code-overall-status-options",
+        "required": true
+      },
+      {
+        "name": "beforeOrderPct",
+        "label": {
+          "fa": "پیشرفت پیش از سفارش (۲۰٪)",
+          "en": "Before order progress (20%)"
+        },
+        "kind": "number",
+        "min": 0,
+        "max": 100,
+        "required": true
+      },
+      {
+        "name": "afterOrderPct",
+        "label": {
+          "fa": "پیشرفت پس از سفارش (۷۰٪)",
+          "en": "After order progress (70%)"
+        },
+        "kind": "number",
+        "min": 0,
+        "max": 100,
+        "required": true
+      },
+      {
+        "name": "completionPct",
+        "label": {
+          "fa": "پیشرفت تکمیلی (۱۰٪)",
+          "en": "Completion progress (10%)"
+        },
+        "kind": "number",
+        "min": 0,
+        "max": 100,
+        "required": true
+      },
+      {
+        "name": "bottleneckId",
+        "label": {
+          "fa": "گلوگاه",
+          "en": "Bottleneck"
+        },
+        "kind": "select",
+        "optionsFrom": "supply-code-bottleneck-options"
+      },
+      {
+        "name": "contractualDelivery",
+        "label": {
+          "fa": "تاریخ تحویل قراردادی",
+          "en": "Contractual delivery"
+        },
+        "kind": "date"
+      },
+      {
+        "name": "forecastDelivery",
+        "label": {
+          "fa": "تاریخ تحویل پیش‌بینی",
+          "en": "Forecast delivery"
+        },
+        "kind": "date"
+      },
+      {
+        "name": "inspectionNoticeDate",
+        "label": {
+          "fa": "تاریخ اعلام آمادگی بازرسی",
+          "en": "Inspection notice date"
+        },
+        "kind": "date"
+      },
+      {
+        "name": "expeditor",
+        "label": {
+          "fa": "کارشناس پیگیری",
+          "en": "Expeditor"
+        },
+        "kind": "text"
+      },
+      {
+        "name": "note",
+        "label": {
+          "fa": "یادداشت",
+          "en": "Note"
+        },
+        "kind": "textArea",
+        "span": 2
+      }
+    ]
+  }
+}

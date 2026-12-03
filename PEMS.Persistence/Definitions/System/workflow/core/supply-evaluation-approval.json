@@ -1,0 +1,47 @@
+{
+  "kind": "workflow",
+  "key": "supply-evaluation-approval",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "تأیید ارزیابی تأمین‌کننده",
+    "en": "Supplier evaluation approval"
+  },
+  "payload": {
+    "module": "Supply",
+    "context": "SupplierEvaluation",
+    "name": "Supplier evaluation approval",
+    "stages": [
+      {
+        "key": "submitted",
+        "name": "Submitted for approval",
+        "nameFa": "ارسال برای تأیید",
+        "order": 1,
+        "stageType": "Sequential",
+        "responsibleRole": "Supply.Manager",
+        "approvalStrategy": "AnyApproval",
+        "isMandatory": true
+      }
+    ],
+    "transitions": [
+      {
+        "from": null,
+        "to": "submitted",
+        "action": "Start",
+        "priority": 0
+      },
+      {
+        "from": "submitted",
+        "to": null,
+        "action": "Approve",
+        "priority": 0
+      },
+      {
+        "from": "submitted",
+        "to": null,
+        "action": "Reject",
+        "priority": 0
+      }
+    ]
+  }
+}

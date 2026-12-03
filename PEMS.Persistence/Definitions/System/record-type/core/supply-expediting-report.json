@@ -1,0 +1,169 @@
+{
+  "kind": "record-type",
+  "key": "supply-expediting-report",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "گزارش پیگیری سفارش",
+    "en": "Expediting report"
+  },
+  "payload": {
+    "titleField": "code",
+    "fields": [
+      {
+        "name": "code",
+        "type": "text",
+        "title": {
+          "fa": "شماره",
+          "en": "Number"
+        },
+        "maxLength": 30,
+        "unique": true,
+        "numbering": "EX-{jyyyy}-{seq:4}"
+      },
+      {
+        "name": "purchaseOrderId",
+        "type": "number",
+        "title": {
+          "fa": "سفارش خرید",
+          "en": "Purchase order"
+        },
+        "required": true
+      },
+      {
+        "name": "reportDate",
+        "type": "date",
+        "title": {
+          "fa": "تاریخ گزارش",
+          "en": "Report date"
+        },
+        "required": true
+      },
+      {
+        "name": "overallStatusId",
+        "type": "lookup",
+        "title": {
+          "fa": "وضعیت کلی",
+          "en": "Overall status"
+        },
+        "target": "supply-code",
+        "required": true
+      },
+      {
+        "name": "beforeOrderPct",
+        "type": "decimal",
+        "title": {
+          "fa": "پیشرفت پیش از سفارش (۲۰٪)",
+          "en": "Before order progress (20%)"
+        },
+        "precision": 5,
+        "scale": 2,
+        "min": 0,
+        "max": 100,
+        "required": true
+      },
+      {
+        "name": "afterOrderPct",
+        "type": "decimal",
+        "title": {
+          "fa": "پیشرفت پس از سفارش (۷۰٪)",
+          "en": "After order progress (70%)"
+        },
+        "precision": 5,
+        "scale": 2,
+        "min": 0,
+        "max": 100,
+        "required": true
+      },
+      {
+        "name": "completionPct",
+        "type": "decimal",
+        "title": {
+          "fa": "پیشرفت تکمیلی (۱۰٪)",
+          "en": "Completion progress (10%)"
+        },
+        "precision": 5,
+        "scale": 2,
+        "min": 0,
+        "max": 100,
+        "required": true
+      },
+      {
+        "name": "weightedProgress",
+        "type": "decimal",
+        "title": {
+          "fa": "پیشرفت وزنی ٪",
+          "en": "Weighted progress %"
+        },
+        "precision": 5,
+        "scale": 2,
+        "compute": "values.beforeOrderPct * 0.2 + values.afterOrderPct * 0.7 + values.completionPct * 0.1"
+      },
+      {
+        "name": "bottleneckId",
+        "type": "lookup",
+        "title": {
+          "fa": "گلوگاه",
+          "en": "Bottleneck"
+        },
+        "target": "supply-code"
+      },
+      {
+        "name": "contractualDelivery",
+        "type": "date",
+        "title": {
+          "fa": "تاریخ تحویل قراردادی",
+          "en": "Contractual delivery"
+        }
+      },
+      {
+        "name": "forecastDelivery",
+        "type": "date",
+        "title": {
+          "fa": "تاریخ تحویل پیش‌بینی",
+          "en": "Forecast delivery"
+        }
+      },
+      {
+        "name": "delayDays",
+        "type": "number",
+        "title": {
+          "fa": "تأخیر پیش‌بینی (روز)",
+          "en": "Forecast delay (days)"
+        },
+        "compute": "diffDays(values.forecastDelivery, values.contractualDelivery)"
+      },
+      {
+        "name": "inspectionNoticeDate",
+        "type": "date",
+        "title": {
+          "fa": "تاریخ اعلام آمادگی بازرسی",
+          "en": "Inspection notice date"
+        }
+      },
+      {
+        "name": "expeditor",
+        "type": "user",
+        "title": {
+          "fa": "کارشناس پیگیری",
+          "en": "Expeditor"
+        }
+      },
+      {
+        "name": "note",
+        "type": "text",
+        "title": {
+          "fa": "یادداشت",
+          "en": "Note"
+        },
+        "multiline": true
+      }
+    ],
+    "permissions": {
+      "read": "Supply.View",
+      "create": "Supply.Expedite",
+      "edit": "Supply.Expedite",
+      "delete": "Supply.Expedite"
+    }
+  }
+}

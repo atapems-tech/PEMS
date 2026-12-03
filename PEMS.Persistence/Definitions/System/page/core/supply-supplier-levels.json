@@ -1,0 +1,123 @@
+{
+  "kind": "page",
+  "key": "supply-supplier-levels",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "سطح تأمین‌کنندگان",
+    "en": "Supplier levels"
+  },
+  "payload": {
+    "layout": "list-page",
+    "route": "supply-supplier-levels",
+    "permission": "Supply.View",
+    "template": "entity-list",
+    "args": {
+      "id": "supply-supplier-levels",
+      "url": "/d/supply-supplier-level-grid",
+      "idField": "id",
+      "viewsKey": "supply-supplier-levels",
+      "columns": [
+        {
+          "key": "vendorId",
+          "header": {
+            "fa": "تأمین‌کننده",
+            "en": "Supplier"
+          },
+          "width": 160,
+          "type": "number"
+        },
+        {
+          "key": "levelIdName",
+          "header": {
+            "fa": "سطح",
+            "en": "Level"
+          },
+          "width": 200
+        },
+        {
+          "key": "effectiveFrom",
+          "header": {
+            "fa": "از تاریخ",
+            "en": "Effective from"
+          },
+          "width": 160,
+          "type": "date"
+        },
+        {
+          "key": "reasonIdName",
+          "header": {
+            "fa": "دلیل",
+            "en": "Reason"
+          },
+          "width": 200
+        },
+        {
+          "key": "evaluationIdName",
+          "header": {
+            "fa": "ارزیابی",
+            "en": "Evaluation"
+          },
+          "width": 200
+        },
+        {
+          "key": "decidedBy",
+          "header": {
+            "fa": "تصمیم‌گیرنده",
+            "en": "Decided by"
+          },
+          "width": 200
+        },
+        {
+          "key": "isActive",
+          "header": {
+            "fa": "فعال",
+            "en": "Active"
+          },
+          "width": 90,
+          "type": "bool"
+        },
+        {
+          "key": "_actions",
+          "header": {
+            "fa": "عملیات",
+            "en": "Actions"
+          },
+          "type": "actions",
+          "width": 240,
+          "sortable": false,
+          "filterable": false,
+          "actions": [
+            {
+              "key": "edit",
+              "label": {
+                "fa": "ویرایش",
+                "en": "Edit"
+              },
+              "url": "/f/supply-supplier-level-edit/{id}",
+              "method": "get"
+            },
+            {
+              "key": "toggle",
+              "label": {
+                "fa": "فعال / غیرفعال",
+                "en": "Activate / deactivate"
+              },
+              "url": "/a/supply-supplier-level-toggle",
+              "method": "post",
+              "confirm": {
+                "fa": "وضعیت تغییر کند؟",
+                "en": "Change the status?"
+              }
+            }
+          ]
+        }
+      ],
+      "newUrl": "/f/supply-supplier-level-create",
+      "newLabel": {
+        "fa": "جدید",
+        "en": "New"
+      }
+    }
+  }
+}

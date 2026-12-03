@@ -1,0 +1,85 @@
+{
+  "kind": "record-type",
+  "key": "supply-supplier-level",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "تغییر سطح تأمین‌کننده",
+    "en": "Supplier level change"
+  },
+  "payload": {
+    "titleField": "effectiveFrom",
+    "fields": [
+      {
+        "name": "vendorId",
+        "type": "number",
+        "title": {
+          "fa": "تأمین‌کننده",
+          "en": "Supplier"
+        },
+        "required": true
+      },
+      {
+        "name": "levelId",
+        "type": "lookup",
+        "title": {
+          "fa": "سطح",
+          "en": "Level"
+        },
+        "target": "supply-code",
+        "required": true
+      },
+      {
+        "name": "effectiveFrom",
+        "type": "date",
+        "title": {
+          "fa": "از تاریخ",
+          "en": "Effective from"
+        },
+        "required": true
+      },
+      {
+        "name": "reasonId",
+        "type": "lookup",
+        "title": {
+          "fa": "دلیل",
+          "en": "Reason"
+        },
+        "target": "supply-code",
+        "required": true
+      },
+      {
+        "name": "evaluationId",
+        "type": "lookup",
+        "title": {
+          "fa": "ارزیابی",
+          "en": "Evaluation"
+        },
+        "target": "supply-supplier-evaluation"
+      },
+      {
+        "name": "decidedBy",
+        "type": "user",
+        "title": {
+          "fa": "تصمیم‌گیرنده",
+          "en": "Decided by"
+        }
+      },
+      {
+        "name": "note",
+        "type": "text",
+        "title": {
+          "fa": "یادداشت",
+          "en": "Note"
+        },
+        "multiline": true
+      }
+    ],
+    "permissions": {
+      "read": "Supply.View",
+      "create": "Supply.Suppliers",
+      "edit": "Supply.Suppliers",
+      "delete": "Supply.Suppliers"
+    }
+  }
+}

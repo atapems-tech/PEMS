@@ -1,0 +1,133 @@
+{
+  "kind": "page",
+  "key": "supply-opened-offers",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "پیشنهادهای بازگشایی‌شده",
+    "en": "Opened offers"
+  },
+  "payload": {
+    "layout": "list-page",
+    "route": "supply-opened-offers",
+    "permission": "Supply.View",
+    "template": "entity-list",
+    "args": {
+      "id": "supply-opened-offers",
+      "url": "/d/supply-opening-envelope-grid",
+      "idField": "id",
+      "viewsKey": "supply-opened-offers",
+      "columns": [
+        {
+          "key": "minutesIdName",
+          "header": {
+            "fa": "صورتجلسه‌ی بازگشایی",
+            "en": "Opening minutes"
+          },
+          "width": 200
+        },
+        {
+          "key": "vendorId",
+          "header": {
+            "fa": "پیشنهاددهنده",
+            "en": "Bidder"
+          },
+          "width": 160,
+          "type": "number"
+        },
+        {
+          "key": "receivedDate",
+          "header": {
+            "fa": "تاریخ دریافت",
+            "en": "Received"
+          },
+          "width": 160,
+          "type": "date"
+        },
+        {
+          "key": "sealIntact",
+          "header": {
+            "fa": "پاکت سالم و لاک‌شده",
+            "en": "Seal intact"
+          },
+          "width": 160,
+          "type": "bool"
+        },
+        {
+          "key": "offerAmount",
+          "header": {
+            "fa": "مبلغ پیشنهاد",
+            "en": "Offer amount"
+          },
+          "width": 160,
+          "type": "number"
+        },
+        {
+          "key": "guaranteeIdName",
+          "header": {
+            "fa": "ضمانت‌نامه‌ی شرکت در مناقصه",
+            "en": "Bid guarantee"
+          },
+          "width": 200
+        },
+        {
+          "key": "note",
+          "header": {
+            "fa": "یادداشت",
+            "en": "Note"
+          },
+          "width": 200
+        },
+        {
+          "key": "isActive",
+          "header": {
+            "fa": "فعال",
+            "en": "Active"
+          },
+          "width": 90,
+          "type": "bool"
+        },
+        {
+          "key": "_actions",
+          "header": {
+            "fa": "عملیات",
+            "en": "Actions"
+          },
+          "type": "actions",
+          "width": 240,
+          "sortable": false,
+          "filterable": false,
+          "actions": [
+            {
+              "key": "edit",
+              "label": {
+                "fa": "ویرایش",
+                "en": "Edit"
+              },
+              "url": "/f/supply-opening-envelope-edit/{id}",
+              "method": "get"
+            },
+            {
+              "key": "toggle",
+              "label": {
+                "fa": "فعال / غیرفعال",
+                "en": "Activate / deactivate"
+              },
+              "url": "/a/supply-opening-envelope-toggle",
+              "method": "post",
+              "confirm": {
+                "fa": "وضعیت تغییر کند؟",
+                "en": "Change the status?"
+              }
+            }
+          ]
+        }
+      ],
+      "newUrl": "/f/supply-opening-envelope-create",
+      "newLabel": {
+        "fa": "جدید",
+        "en": "New"
+      }
+    }
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "kind": "action",
+  "key": "supply-expediting-report-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "گزارش پیگیری سفارش جدید",
+    "en": "New expediting report"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.create",
+    "parameters": {
+      "recordType": "supply-expediting-report",
+      "map": {
+        "purchaseOrderId": "purchaseOrderId",
+        "reportDate": "reportDate",
+        "overallStatusId": "overallStatusId",
+        "beforeOrderPct": "beforeOrderPct",
+        "afterOrderPct": "afterOrderPct",
+        "completionPct": "completionPct",
+        "bottleneckId": "bottleneckId",
+        "contractualDelivery": "contractualDelivery",
+        "forecastDelivery": "forecastDelivery",
+        "inspectionNoticeDate": "inspectionNoticeDate",
+        "expeditor": "expeditor",
+        "note": "note"
+      },
+      "required": [
+        "purchaseOrderId",
+        "reportDate",
+        "overallStatusId",
+        "beforeOrderPct",
+        "afterOrderPct",
+        "completionPct"
+      ],
+      "defaults": {
+        "expeditor": "$user"
+      }
+    },
+    "success": {
+      "fa": "گزارش پیگیری سفارش ثبت شد.",
+      "en": "Expediting report saved."
+    },
+    "redirect": "/p/supply-expediting"
+  }
+}

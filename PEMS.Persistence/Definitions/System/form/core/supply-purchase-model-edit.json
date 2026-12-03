@@ -1,0 +1,82 @@
+{
+  "kind": "form",
+  "key": "supply-purchase-model-edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ویرایش مدل خرید",
+    "en": "Edit purchase model"
+  },
+  "payload": {
+    "id": "supply-purchase-model-edit",
+    "openIn": "dialog",
+    "title": {
+      "fa": "ویرایش مدل خرید",
+      "en": "Edit purchase model"
+    },
+    "submitLabel": {
+      "fa": "ذخیره",
+      "en": "Save"
+    },
+    "actionKey": "supply-purchase-model-edit",
+    "columns": 2,
+    "warnOnLeave": true,
+    "fields": [
+      {
+        "name": "code",
+        "label": {
+          "fa": "کد",
+          "en": "Code"
+        },
+        "kind": "text",
+        "maxLength": 30,
+        "required": true
+      },
+      {
+        "name": "title",
+        "label": {
+          "fa": "عنوان",
+          "en": "Title"
+        },
+        "kind": "text",
+        "maxLength": 100,
+        "required": true
+      },
+      {
+        "name": "titleFa",
+        "label": {
+          "fa": "عنوان فارسی",
+          "en": "Persian title"
+        },
+        "kind": "text",
+        "maxLength": 100
+      },
+      {
+        "name": "documents",
+        "label": {
+          "fa": "مدارک لازم",
+          "en": "Required documents"
+        },
+        "kind": "text",
+        "maxLength": 400
+      },
+      {
+        "name": "documentsFa",
+        "label": {
+          "fa": "مدارک لازم (فارسی)",
+          "en": "Required documents (fa)"
+        },
+        "kind": "text",
+        "maxLength": 400
+      },
+      {
+        "name": "sortOrder",
+        "label": {
+          "fa": "ترتیب",
+          "en": "Order"
+        },
+        "kind": "number"
+      }
+    ]
+  }
+}

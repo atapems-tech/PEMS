@@ -1,0 +1,38 @@
+{
+  "kind": "action",
+  "key": "supply-demand-line-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "نیاز سالانه‌ی واحد جدید",
+    "en": "New unit annual demand"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.create",
+    "parameters": {
+      "recordType": "supply-demand-line",
+      "map": {
+        "planId": "planId",
+        "unitName": "unitName",
+        "item": "item",
+        "quantity": "quantity",
+        "unitOfMeasure": "unitOfMeasure",
+        "needDate": "needDate",
+        "estimatedValue": "estimatedValue",
+        "priority": "priority",
+        "packageId": "packageId"
+      },
+      "required": [
+        "planId",
+        "unitName",
+        "item"
+      ]
+    },
+    "success": {
+      "fa": "نیاز سالانه‌ی واحد ثبت شد.",
+      "en": "Unit annual demand saved."
+    },
+    "redirect": "/p/supply-demand"
+  }
+}

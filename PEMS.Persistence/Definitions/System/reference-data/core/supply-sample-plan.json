@@ -1,0 +1,28 @@
+{
+  "kind": "reference-data",
+  "key": "supply-sample-plan",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "برنامه‌ی سالانه‌ی نمونه",
+    "en": "Sample annual plan"
+  },
+  "payload": {
+    "list": "supply-sample-plan",
+    "recordType": "supply-annual-plan",
+    "owner": "application",
+    "sample": true,
+    "rows": [
+      {
+        "key": "DEMO-AP-1",
+        "values": {
+          "code": "DEMO-AP-1",
+          "planYear": 1405,
+          "title": "Sample annual procurement plan",
+          "titleFa": "برنامه‌ی سالانه‌ی تأمین نمونه",
+          "basis": "Synthetic demo data"
+        }
+      }
+    ]
+  }
+}

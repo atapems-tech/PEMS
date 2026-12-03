@@ -1,0 +1,195 @@
+{
+  "kind": "page",
+  "key": "supply-expediting",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "پیگیری سفارش‌ها",
+    "en": "Expediting"
+  },
+  "payload": {
+    "layout": "list-page",
+    "route": "supply-expediting",
+    "permission": "Supply.View",
+    "template": "entity-list",
+    "args": {
+      "id": "supply-expediting",
+      "url": "/d/supply-expediting-report-grid",
+      "idField": "id",
+      "viewsKey": "supply-expediting",
+      "columns": [
+        {
+          "key": "code",
+          "header": {
+            "fa": "شماره",
+            "en": "Number"
+          },
+          "width": 200
+        },
+        {
+          "key": "purchaseOrderId",
+          "header": {
+            "fa": "سفارش خرید",
+            "en": "Purchase order"
+          },
+          "width": 160,
+          "type": "number"
+        },
+        {
+          "key": "reportDate",
+          "header": {
+            "fa": "تاریخ گزارش",
+            "en": "Report date"
+          },
+          "width": 160,
+          "type": "date"
+        },
+        {
+          "key": "overallStatusIdName",
+          "header": {
+            "fa": "وضعیت کلی",
+            "en": "Overall status"
+          },
+          "width": 200
+        },
+        {
+          "key": "beforeOrderPct",
+          "header": {
+            "fa": "پیشرفت پیش از سفارش (۲۰٪)",
+            "en": "Before order progress (20%)"
+          },
+          "width": 160,
+          "type": "number"
+        },
+        {
+          "key": "afterOrderPct",
+          "header": {
+            "fa": "پیشرفت پس از سفارش (۷۰٪)",
+            "en": "After order progress (70%)"
+          },
+          "width": 160,
+          "type": "number"
+        },
+        {
+          "key": "completionPct",
+          "header": {
+            "fa": "پیشرفت تکمیلی (۱۰٪)",
+            "en": "Completion progress (10%)"
+          },
+          "width": 160,
+          "type": "number"
+        },
+        {
+          "key": "weightedProgress",
+          "header": {
+            "fa": "پیشرفت وزنی ٪",
+            "en": "Weighted progress %"
+          },
+          "width": 160,
+          "type": "number"
+        },
+        {
+          "key": "bottleneckIdName",
+          "header": {
+            "fa": "گلوگاه",
+            "en": "Bottleneck"
+          },
+          "width": 200
+        },
+        {
+          "key": "contractualDelivery",
+          "header": {
+            "fa": "تاریخ تحویل قراردادی",
+            "en": "Contractual delivery"
+          },
+          "width": 160,
+          "type": "date"
+        },
+        {
+          "key": "forecastDelivery",
+          "header": {
+            "fa": "تاریخ تحویل پیش‌بینی",
+            "en": "Forecast delivery"
+          },
+          "width": 160,
+          "type": "date"
+        },
+        {
+          "key": "delayDays",
+          "header": {
+            "fa": "تأخیر پیش‌بینی (روز)",
+            "en": "Forecast delay (days)"
+          },
+          "width": 160,
+          "type": "number"
+        },
+        {
+          "key": "inspectionNoticeDate",
+          "header": {
+            "fa": "تاریخ اعلام آمادگی بازرسی",
+            "en": "Inspection notice date"
+          },
+          "width": 160,
+          "type": "date"
+        },
+        {
+          "key": "expeditor",
+          "header": {
+            "fa": "کارشناس پیگیری",
+            "en": "Expeditor"
+          },
+          "width": 200
+        },
+        {
+          "key": "isActive",
+          "header": {
+            "fa": "فعال",
+            "en": "Active"
+          },
+          "width": 90,
+          "type": "bool"
+        },
+        {
+          "key": "_actions",
+          "header": {
+            "fa": "عملیات",
+            "en": "Actions"
+          },
+          "type": "actions",
+          "width": 240,
+          "sortable": false,
+          "filterable": false,
+          "actions": [
+            {
+              "key": "edit",
+              "label": {
+                "fa": "ویرایش",
+                "en": "Edit"
+              },
+              "url": "/f/supply-expediting-report-edit/{id}",
+              "method": "get"
+            },
+            {
+              "key": "toggle",
+              "label": {
+                "fa": "فعال / غیرفعال",
+                "en": "Activate / deactivate"
+              },
+              "url": "/a/supply-expediting-report-toggle",
+              "method": "post",
+              "confirm": {
+                "fa": "وضعیت تغییر کند؟",
+                "en": "Change the status?"
+              }
+            }
+          ]
+        }
+      ],
+      "newUrl": "/f/supply-expediting-report-create",
+      "newLabel": {
+        "fa": "جدید",
+        "en": "New"
+      }
+    }
+  }
+}

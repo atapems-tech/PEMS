@@ -1,0 +1,22 @@
+{
+  "kind": "action",
+  "key": "supply-supplier-audit-toggle",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "فعال یا غیرفعال کردن ممیزی تأمین‌کننده",
+    "en": "Activate or deactivate supplier audit"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.toggle",
+    "parameters": {
+      "recordType": "supply-supplier-audit"
+    },
+    "success": {
+      "fa": "وضعیت تغییر کرد.",
+      "en": "Status changed."
+    },
+    "redirect": "/p/supply-audits"
+  }
+}

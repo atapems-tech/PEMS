@@ -1,0 +1,101 @@
+{
+  "kind": "record-type",
+  "key": "supply-progress-step",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "گام پیشرفت",
+    "en": "Progress step"
+  },
+  "payload": {
+    "titleField": "title",
+    "fields": [
+      {
+        "name": "code",
+        "type": "text",
+        "title": {
+          "fa": "کد",
+          "en": "Code"
+        },
+        "maxLength": 30,
+        "required": true,
+        "unique": true
+      },
+      {
+        "name": "title",
+        "type": "text",
+        "title": {
+          "fa": "عنوان",
+          "en": "Title"
+        },
+        "maxLength": 100,
+        "required": true
+      },
+      {
+        "name": "titleFa",
+        "type": "text",
+        "title": {
+          "fa": "عنوان فارسی",
+          "en": "Persian title"
+        },
+        "maxLength": 100
+      },
+      {
+        "name": "phase",
+        "type": "text",
+        "title": {
+          "fa": "بسته‌ی کاری",
+          "en": "Work package"
+        },
+        "maxLength": 100
+      },
+      {
+        "name": "phaseFa",
+        "type": "text",
+        "title": {
+          "fa": "بسته‌ی کاری (فارسی)",
+          "en": "Work package (fa)"
+        },
+        "maxLength": 100
+      },
+      {
+        "name": "phaseWeight",
+        "type": "decimal",
+        "title": {
+          "fa": "وزن بسته",
+          "en": "Work package weight"
+        },
+        "precision": 5,
+        "scale": 4,
+        "min": 0,
+        "max": 1
+      },
+      {
+        "name": "stepWeight",
+        "type": "decimal",
+        "title": {
+          "fa": "وزن گام در بسته",
+          "en": "Step weight in its package"
+        },
+        "precision": 5,
+        "scale": 4,
+        "min": 0,
+        "max": 1
+      },
+      {
+        "name": "sortOrder",
+        "type": "number",
+        "title": {
+          "fa": "ترتیب",
+          "en": "Order"
+        }
+      }
+    ],
+    "permissions": {
+      "read": "Supply.View",
+      "create": "Supply.Admin",
+      "edit": "Supply.Admin",
+      "delete": "Supply.Admin"
+    }
+  }
+}

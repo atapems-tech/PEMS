@@ -1,0 +1,212 @@
+{
+  "kind": "page",
+  "key": "supply-evaluations",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ارزیابی تأمین‌کنندگان",
+    "en": "Supplier evaluations"
+  },
+  "payload": {
+    "layout": "list-page",
+    "route": "supply-evaluations",
+    "permission": "Supply.View",
+    "template": "entity-list",
+    "args": {
+      "id": "supply-evaluations",
+      "url": "/d/supply-supplier-evaluation-grid",
+      "idField": "id",
+      "viewsKey": "supply-evaluations",
+      "columns": [
+        {
+          "key": "code",
+          "header": {
+            "fa": "شماره",
+            "en": "Number"
+          },
+          "width": 200
+        },
+        {
+          "key": "vendorId",
+          "header": {
+            "fa": "تأمین‌کننده",
+            "en": "Supplier"
+          },
+          "width": 160,
+          "type": "number"
+        },
+        {
+          "key": "purchaseOrderId",
+          "header": {
+            "fa": "سفارش خرید",
+            "en": "Purchase order"
+          },
+          "width": 160,
+          "type": "number"
+        },
+        {
+          "key": "kindIdName",
+          "header": {
+            "fa": "نوع ارزیابی",
+            "en": "Evaluation kind"
+          },
+          "width": 200
+        },
+        {
+          "key": "evaluationDate",
+          "header": {
+            "fa": "تاریخ ارزیابی",
+            "en": "Evaluation date"
+          },
+          "width": 160,
+          "type": "date"
+        },
+        {
+          "key": "evaluator",
+          "header": {
+            "fa": "ارزیاب",
+            "en": "Evaluator"
+          },
+          "width": 200
+        },
+        {
+          "key": "qualityScore",
+          "header": {
+            "fa": "کیفیت (۳۰٪)",
+            "en": "Quality (30%)"
+          },
+          "width": 160,
+          "type": "number"
+        },
+        {
+          "key": "deliveryScore",
+          "header": {
+            "fa": "زمان تحویل (۲۵٪)",
+            "en": "Delivery time (25%)"
+          },
+          "width": 160,
+          "type": "number"
+        },
+        {
+          "key": "commercialScore",
+          "header": {
+            "fa": "شرایط تجاری (۱۵٪)",
+            "en": "Commercial terms (15%)"
+          },
+          "width": 160,
+          "type": "number"
+        },
+        {
+          "key": "serviceScore",
+          "header": {
+            "fa": "خدمات و پاسخ‌گویی (۱۵٪)",
+            "en": "Service and response (15%)"
+          },
+          "width": 160,
+          "type": "number"
+        },
+        {
+          "key": "documentationScore",
+          "header": {
+            "fa": "مدارک (۱۰٪)",
+            "en": "Documents (10%)"
+          },
+          "width": 160,
+          "type": "number"
+        },
+        {
+          "key": "hseScore",
+          "header": {
+            "fa": "ایمنی و محیط‌زیست (۵٪)",
+            "en": "Safety and environment (5%)"
+          },
+          "width": 160,
+          "type": "number"
+        },
+        {
+          "key": "surveyScore",
+          "header": {
+            "fa": "امتیاز نظرسنجی (اطلاعاتی)",
+            "en": "Survey score (information)"
+          },
+          "width": 160,
+          "type": "number"
+        },
+        {
+          "key": "totalScore",
+          "header": {
+            "fa": "امتیاز وزنی",
+            "en": "Weighted score"
+          },
+          "width": 160,
+          "type": "number"
+        },
+        {
+          "key": "band",
+          "header": {
+            "fa": "سطح",
+            "en": "Level"
+          },
+          "width": 200
+        },
+        {
+          "key": "status",
+          "header": {
+            "fa": "وضعیت",
+            "en": "Status"
+          },
+          "width": 200
+        },
+        {
+          "key": "isActive",
+          "header": {
+            "fa": "فعال",
+            "en": "Active"
+          },
+          "width": 90,
+          "type": "bool"
+        },
+        {
+          "key": "_actions",
+          "header": {
+            "fa": "عملیات",
+            "en": "Actions"
+          },
+          "type": "actions",
+          "width": 240,
+          "sortable": false,
+          "filterable": false,
+          "actions": [
+            {
+              "key": "edit",
+              "label": {
+                "fa": "ویرایش",
+                "en": "Edit"
+              },
+              "url": "/f/supply-supplier-evaluation-edit/{id}",
+              "method": "get"
+            },
+            {
+              "key": "toggle",
+              "label": {
+                "fa": "فعال / غیرفعال",
+                "en": "Activate / deactivate"
+              },
+              "url": "/a/supply-supplier-evaluation-toggle",
+              "method": "post",
+              "confirm": {
+                "fa": "وضعیت تغییر کند؟",
+                "en": "Change the status?"
+              }
+            }
+          ]
+        }
+      ],
+      "newUrl": "/f/supply-supplier-evaluation-create",
+      "newLabel": {
+        "fa": "جدید",
+        "en": "New"
+      }
+    }
+  }
+}

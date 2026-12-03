@@ -1,0 +1,33 @@
+{
+  "kind": "data-source",
+  "key": "supply-annual-plan-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "فهرست برنامه‌ی سالانه‌ی تأمین",
+    "en": "Annual procurement plan list"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "supply-annual-plan",
+      "fields": [
+        "code",
+        "planYear",
+        "title",
+        "titleFa",
+        "status",
+        "isActive"
+      ],
+      "search": [
+        "code",
+        "title",
+        "titleFa"
+      ],
+      "sort": [
+        "-code"
+      ]
+    }
+  }
+}

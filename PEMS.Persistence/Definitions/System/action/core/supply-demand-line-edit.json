@@ -1,0 +1,38 @@
+{
+  "kind": "action",
+  "key": "supply-demand-line-edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ویرایش نیاز سالانه‌ی واحد",
+    "en": "Edit unit annual demand"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.update",
+    "parameters": {
+      "recordType": "supply-demand-line",
+      "map": {
+        "planId": "planId",
+        "unitName": "unitName",
+        "item": "item",
+        "quantity": "quantity",
+        "unitOfMeasure": "unitOfMeasure",
+        "needDate": "needDate",
+        "estimatedValue": "estimatedValue",
+        "priority": "priority",
+        "packageId": "packageId"
+      },
+      "required": [
+        "planId",
+        "unitName",
+        "item"
+      ]
+    },
+    "success": {
+      "fa": "نیاز سالانه‌ی واحد ذخیره شد.",
+      "en": "Unit annual demand saved."
+    },
+    "redirect": "/p/supply-demand"
+  }
+}

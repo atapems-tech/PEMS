@@ -1,0 +1,44 @@
+{
+  "kind": "action",
+  "key": "supply-expediting-report-edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ویرایش گزارش پیگیری سفارش",
+    "en": "Edit expediting report"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.update",
+    "parameters": {
+      "recordType": "supply-expediting-report",
+      "map": {
+        "purchaseOrderId": "purchaseOrderId",
+        "reportDate": "reportDate",
+        "overallStatusId": "overallStatusId",
+        "beforeOrderPct": "beforeOrderPct",
+        "afterOrderPct": "afterOrderPct",
+        "completionPct": "completionPct",
+        "bottleneckId": "bottleneckId",
+        "contractualDelivery": "contractualDelivery",
+        "forecastDelivery": "forecastDelivery",
+        "inspectionNoticeDate": "inspectionNoticeDate",
+        "expeditor": "expeditor",
+        "note": "note"
+      },
+      "required": [
+        "purchaseOrderId",
+        "reportDate",
+        "overallStatusId",
+        "beforeOrderPct",
+        "afterOrderPct",
+        "completionPct"
+      ]
+    },
+    "success": {
+      "fa": "گزارش پیگیری سفارش ذخیره شد.",
+      "en": "Expediting report saved."
+    },
+    "redirect": "/p/supply-expediting"
+  }
+}

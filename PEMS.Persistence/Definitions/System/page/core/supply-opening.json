@@ -1,0 +1,210 @@
+{
+  "kind": "page",
+  "key": "supply-opening",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "صورتجلسه‌ی بازگشایی",
+    "en": "Opening minutes"
+  },
+  "payload": {
+    "layout": "detail-page",
+    "route": "supply-opening",
+    "permission": "Supply.View",
+    "regions": {
+      "content": [
+        {
+          "id": "code",
+          "component": "kpi-tile",
+          "options": {
+            "label": {
+              "fa": "شماره",
+              "en": "Number"
+            },
+            "icon": "bi-hash"
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/supply-opening-minutes-grid?f.id={{params.id|url}}",
+              "first": true,
+              "map": {
+                "value": "code"
+              }
+            }
+          }
+        },
+        {
+          "id": "tender",
+          "component": "kpi-tile",
+          "options": {
+            "label": {
+              "fa": "مناقصه یا استعلام",
+              "en": "Tender or inquiry"
+            },
+            "icon": "bi-briefcase"
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/supply-opening-minutes-grid?f.id={{params.id|url}}",
+              "first": true,
+              "map": {
+                "value": "tenderReference"
+              }
+            }
+          }
+        },
+        {
+          "id": "date",
+          "component": "kpi-tile",
+          "options": {
+            "label": {
+              "fa": "تاریخ بازگشایی",
+              "en": "Opening date"
+            },
+            "icon": "bi-calendar"
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/supply-opening-minutes-grid?f.id={{params.id|url}}",
+              "first": true,
+              "map": {
+                "value": "openingDate"
+              }
+            }
+          }
+        },
+        {
+          "id": "status",
+          "component": "kpi-tile",
+          "options": {
+            "label": {
+              "fa": "وضعیت",
+              "en": "Status"
+            },
+            "icon": "bi-flag"
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/supply-opening-minutes-grid?f.id={{params.id|url}}",
+              "first": true,
+              "map": {
+                "value": "status"
+              }
+            }
+          }
+        },
+        {
+          "id": "h-offers",
+          "component": "content-blocks",
+          "options": {
+            "id": "h-offers",
+            "blocks": [
+              {
+                "type": "heading",
+                "level": 6,
+                "text": {
+                  "fa": "پیشنهادهای بازگشایی‌شده",
+                  "en": "Opened offers"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "new-offer",
+          "component": "button",
+          "options": {
+            "label": {
+              "fa": "ثبت پیشنهاد",
+              "en": "Record an offer"
+            },
+            "tone": "primary",
+            "href": "/f/supply-opening-envelope-create"
+          }
+        },
+        {
+          "id": "offers",
+          "component": "data-grid",
+          "options": {
+            "id": "supply-offers",
+            "url": "/d/supply-opening-envelope-grid?f.minutesId={{params.id|url}}",
+            "idField": "id",
+            "pageSize": 25,
+            "height": 360,
+            "columns": [
+              {
+                "key": "vendorId",
+                "header": {
+                  "fa": "پیشنهاددهنده",
+                  "en": "Bidder"
+                },
+                "width": 160,
+                "type": "number"
+              },
+              {
+                "key": "receivedDate",
+                "header": {
+                  "fa": "تاریخ دریافت",
+                  "en": "Received"
+                },
+                "width": 160,
+                "type": "date"
+              },
+              {
+                "key": "sealIntact",
+                "header": {
+                  "fa": "پاکت سالم و لاک‌شده",
+                  "en": "Seal intact"
+                },
+                "width": 160,
+                "type": "bool"
+              },
+              {
+                "key": "offerAmount",
+                "header": {
+                  "fa": "مبلغ پیشنهاد",
+                  "en": "Offer amount"
+                },
+                "width": 160,
+                "type": "number"
+              },
+              {
+                "key": "guaranteeIdName",
+                "header": {
+                  "fa": "ضمانت‌نامه‌ی شرکت در مناقصه",
+                  "en": "Bid guarantee"
+                },
+                "width": 160
+              },
+              {
+                "key": "note",
+                "header": {
+                  "fa": "یادداشت",
+                  "en": "Note"
+                },
+                "width": 160
+              }
+            ]
+          }
+        },
+        {
+          "id": "back",
+          "component": "content-blocks",
+          "options": {
+            "id": "back",
+            "blocks": [
+              {
+                "type": "link",
+                "href": "/p/supply-openings",
+                "text": {
+                  "fa": "بازگشت به فهرست",
+                  "en": "Back to the list"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

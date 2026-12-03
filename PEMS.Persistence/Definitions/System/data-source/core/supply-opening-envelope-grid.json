@@ -1,0 +1,42 @@
+{
+  "kind": "data-source",
+  "key": "supply-opening-envelope-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "فهرست پیشنهاد بازگشایی‌شده",
+    "en": "Opened offer list"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "supply-opening-envelope",
+      "fields": [
+        "minutesId",
+        "vendorId",
+        "receivedDate",
+        "sealIntact",
+        "offerAmount",
+        "guaranteeId",
+        "note",
+        "isActive"
+      ],
+      "search": [
+        "note"
+      ],
+      "lookups": [
+        {
+          "name": "minutesIdName",
+          "field": "minutesId",
+          "label": "code"
+        },
+        {
+          "name": "guaranteeIdName",
+          "field": "guaranteeId",
+          "label": "code"
+        }
+      ]
+    }
+  }
+}
