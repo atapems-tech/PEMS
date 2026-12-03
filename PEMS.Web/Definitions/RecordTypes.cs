@@ -31,6 +31,9 @@ public sealed record RecordField(string Name, string Type, int? MaxLength, bool 
     /// <summary>SCRUM-35: an expression (ADR-0015, root <c>values</c>: the record's fields) the engine works out on every create and update; a posted value is replaced.</summary>
     public string? Compute { get; init; }
 
+    /// <summary>SCRUM-1027: the settings record type a computed field reads as <c>settings.x</c> (its newest active row); null = the expression reads values only.</summary>
+    public string? ComputeSettings { get; init; }
+
     /// <summary>SCRUM-35: the number pattern of a text field (<c>RSK-{jyyyy}-{seq:4}</c>) the engine fills on create when the value is empty; see <see cref="RecordNumbering"/>.</summary>
     public string? Numbering { get; init; }
 
@@ -81,7 +84,7 @@ public sealed class RecordTypeKind : IDefinitionKind
 {
     public const int MaxFields = 200;
     public static readonly IReadOnlySet<string> FieldTypes = new HashSet<string>(StringComparer.Ordinal) { "text", "number", "decimal", "date", "datetime", "bool", "choice", "lookup", "user", "file", "status" };
-    private static readonly HashSet<string> FieldProperties = new(StringComparer.Ordinal) { "name", "type", "title", "description", "maxLength", "multiline", "precision", "scale", "required", "unique", "target", "list", "workflow", "default", "min", "max", "compute", "numbering", "rollup" };
+    private static readonly HashSet<string> FieldProperties = new(StringComparer.Ordinal) { "name", "type", "title", "description", "maxLength", "multiline", "precision", "scale", "required", "unique", "target", "list", "workflow", "default", "min", "max", "compute", "numbering", "rollup", "settings" };
 
     public string Key => "record-type";
 
@@ -125,8 +128,12 @@ public sealed class RecordTypeKind : IDefinitionKind
             if (f["compute"] is { } compute)
             {
                 if (type is "lookup" or "file" or "status" or "user") errors.Add(new($"{at}/compute", "wrong-type", "Def_Err_Type", "compute is for a text, number, decimal, date, datetime, bool or choice field."));
-                else if (EntityJson.Str(compute) is not { } source || !ExpressionCompiler.TryCompile(source, out _, out _, RecordComputed.Roots)) errors.Add(new($"{at}/compute", "invalid-expression", "Def_Err_Type", $"compute is an expression over values: {(EntityJson.Str(compute) is null ? "a text" : "it does not compile")}."));
+                else if (EntityJson.Str(compute) is not { } source || !ExpressionCompiler.TryCompile(source, out _, out _, RecordComputed.Roots)) errors.Add(new($"{at}/compute", "invalid-expression", "Def_Err_Type", $"compute is an expression over values and settings: {(EntityJson.Str(compute) is null ? "a text" : "it does not compile")}."));
+                else if (source.Contains("settings.", StringComparison.Ordinal) && f["settings"] is null) errors.Add(new($"{at}/settings", "required", "Def_Err_Required", "The computed field reads settings, so it names the settings record type (settings)."));
             }
+            // SCRUM-1027: the settings record type of a computed field
+            if (f["settings"] is { } fieldSettings && (f["compute"] is null || EntityJson.Str(fieldSettings) is not { } settingsKey || !RecordSql.TypeKey.IsMatch(settingsKey)))
+                errors.Add(new($"{at}/settings", "wrong-type", "Def_Err_Type", "settings is the key of the settings record type, for a computed field."));
             if (f["numbering"] is { } numbering)
             {
                 if (type != "text" || EntityJson.Str(numbering) is not { } pattern || !RecordNumbering.Pattern.IsMatch(pattern)) errors.Add(new($"{at}/numbering", "invalid-pattern", "Def_Err_Pattern", "numbering is for a text field: fixed letters, digits and - / . _ with {yyyy} {jyyyy} {mm} {jmm}, ending with {seq:N} (N 1 to 9)."));
@@ -185,7 +192,7 @@ public sealed class RecordTypeKind : IDefinitionKind
         var fields = (root["fields"] as JsonArray ?? []).OfType<JsonObject>().Where(f => EntityJson.Str(f["name"]) is not null && EntityJson.Str(f["type"]) is not null).Select(f => new RecordField(
             EntityJson.Str(f["name"])!, EntityJson.Str(f["type"])!, Int(f["maxLength"]), Bool(f["multiline"]) ?? false, Int(f["precision"]) ?? 18, Int(f["scale"]) ?? 2,
             Bool(f["required"]) ?? false, Bool(f["unique"]) ?? false, EntityJson.Str(f["target"]), EntityJson.Str(f["list"]), EntityJson.Str(f["workflow"]), f["default"]?.DeepClone(),
-            Dec(f["min"]), Dec(f["max"])) { Compute = EntityJson.Str(f["compute"]), Numbering = EntityJson.Str(f["numbering"]), Rollup = RecordRollups.Parse(f["rollup"]) }).ToList();
+            Dec(f["min"]), Dec(f["max"])) { Compute = EntityJson.Str(f["compute"]), ComputeSettings = EntityJson.Str(f["settings"]), Numbering = EntityJson.Str(f["numbering"]), Rollup = RecordRollups.Parse(f["rollup"]) }).ToList();
         var perms = root["permissions"] as JsonObject;
         var roles = root["roles"] as JsonObject;
         IReadOnlyCollection<string>? Roles(string k) => roles?[k] is JsonArray a ? a.Select(EntityJson.Str).OfType<string>().ToList() : null;
@@ -198,21 +205,28 @@ public sealed class RecordTypeKind : IDefinitionKind
     private static decimal? Dec(JsonNode? n) => n is JsonValue v && v.TryGetValue<decimal>(out var d) ? d : null;
 }
 
-/// <summary>SCRUM-35: computed fields of a record type: expressions (ADR-0015) whose only root is <c>values</c>, the record's fields as the deny rules see them (dates as ISO text, numbers).</summary>
+/// <summary>
+/// SCRUM-35: computed fields of a record type: expressions (ADR-0015) over <c>values</c>, the record's fields as the deny rules see them (dates as ISO text, numbers), and (SCRUM-1027)
+/// <c>settings</c>, the newest active row of the settings record type the field names (<c>"settings": "x-settings"</c>); while that row is missing the field is left empty.
+/// </summary>
 public static class RecordComputed
 {
-    public static readonly IReadOnlyCollection<string> Roots = ["values"];
+    public static readonly IReadOnlyCollection<string> Roots = ["values", "settings"];
 
-    /// <summary>Works out the computed fields of <paramref name="type"/> in declaration order (a later one sees the earlier results) into <paramref name="row"/>; the name of the first field whose result does not fit, else null.</summary>
-    public static string? Apply(RecordType type, Dictionary<string, object?> row, string? userName, DateTime now)
+    /// <summary>Works out the computed fields of <paramref name="type"/> in declaration order (a later one sees the earlier results) into <paramref name="row"/>; the name of the first field whose result does not fit, else null.
+    /// <paramref name="settings"/> holds the settings rows by record type key (<see cref="RecordRules.SettingsAsync"/>).</summary>
+    public static string? Apply(RecordType type, Dictionary<string, object?> row, string? userName, DateTime now, IReadOnlyDictionary<string, IReadOnlyDictionary<string, object?>>? settings = null)
     {
         foreach (var field in type.Fields.Where(f => f.Compute is not null))
         {
             object? result;
+            IReadOnlyDictionary<string, object?>? settingsRow = null;
+            if (field.ComputeSettings is { } settingsKey && (settings is null || !settings.TryGetValue(settingsKey, out settingsRow))) { row[field.Name] = null; continue; }
             try
             {
                 var values = row.ToDictionary(r => r.Key, r => r.Value is DateTime d ? (object?)d.ToString("s", CultureInfo.InvariantCulture) : r.Value, StringComparer.Ordinal);
-                result = ExpressionCompiler.Compile(field.Compute!, Roots).Evaluate(new ExpressionContext(new Dictionary<string, object?> { ["values"] = values }, now));
+                result = ExpressionCompiler.Compile(field.Compute!, Roots).Evaluate(new ExpressionContext(new Dictionary<string, object?>
+                    { ["values"] = values, ["settings"] = settingsRow is null ? new Dictionary<string, object?>() : RecordRules.Shown(settingsRow) }, now));
             }
             catch (ExpressionException) { return field.Name; }
             var text = result switch

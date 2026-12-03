@@ -74,7 +74,7 @@ internal static class RecordDb
 }
 
 /// <summary>A WHERE clause built from definition data and the grid request: names are checked against the record type, values are parameters.</summary>
-internal sealed class RecordFilter(RecordType type, List<object?> parameters)
+public sealed class RecordFilter(RecordType type, List<object?> parameters)
 {
     private readonly List<string> _conditions = [];
 
@@ -84,7 +84,10 @@ internal sealed class RecordFilter(RecordType type, List<object?> parameters)
 
     public void Add(string condition) => _conditions.Add(condition);
 
-    /// <summary>The fixed filters of a definition (<c>where</c>): name to value; <c>"$user"</c> is the signed-in user name.</summary>
+    /// <summary>
+    /// The fixed filters of a definition (<c>where</c>): name to value; <c>"$user"</c> is the signed-in user name. SCRUM-1027: a text on a lookup field to a record type is the row key
+    /// (RecordKey) of the target row, as in reference data (<c>"group": "STAFF"</c>); no such row matches nothing.
+    /// </summary>
     public void Fixed(JsonObject? where, string? userName)
     {
         if (where is null) return;
@@ -92,6 +95,12 @@ internal sealed class RecordFilter(RecordType type, List<object?> parameters)
         {
             var field = RecordFields.Of(type, name) ?? throw new GridQueryException($"'{name}' is not a field of {type.Key}.");
             if (v is null) { Add(RecordSql.Column(type, name) + " IS NULL"); continue; }
+            if (field.Type == "lookup" && field.Target is { } target && RecordSql.TypeKey.IsMatch(target) && EntityJson.Str(v) is { } rowKey
+                && !int.TryParse(rowKey, NumberStyles.None, CultureInfo.InvariantCulture, out _) && rowKey != "$user")
+            {
+                Add($"{RecordSql.Column(type, name)} = (SELECT TOP (1) [Id] FROM {RecordSql.Quoted(target)} WHERE [RecordKey] = {Param(rowKey)})");
+                continue;
+            }
             var value = RecordValues.Convert(field, EntityJson.Str(v) ?? v.ToJsonString(), userName);
             if (value is EntityJson.NotConvertible) throw new GridQueryException($"The value of '{name}' does not fit its type.");
             Add(value is null ? RecordSql.Column(type, name) + " IS NULL" : RecordSql.Column(type, name) + " = " + Param(value));
