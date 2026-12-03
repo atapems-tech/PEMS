@@ -55,21 +55,9 @@ public sealed class InstrumentOperations(PEMSDbContext context, IInstrumentServi
             .Select(c => new InstrumentCalibrationRow(c.CalibrationHistoryId, c.CalibrationDate, c.CalibrationType, c.StandardReference ?? "", c.AsFound ?? "", c.AsLeft ?? "", c.Result,
                 c.Technician != null ? c.Technician.FirstName + " " + c.Technician.LastName : "", c.CertificateNo ?? "", c.NextDue, c.Remarks ?? "")).ToListAsync();
 
-    public async Task<List<InstrumentAlarmRow>> AlarmsAsync(int id)
-        => (await context.Alarms.AsNoTracking().Where(x => x.InstrumentId == id && x.IsActive).OrderBy(x => x.AlarmType).ToListAsync())
-            .Select(a => new InstrumentAlarmRow(a.AlarmId, a.AlarmTag, a.AlarmType, a.Priority, a.SetPoint?.ToString() ?? "", a.Unit ?? "", a.Description ?? "", a.Action ?? "")).ToList();
-
     public async Task<List<InstrumentCauseEffectRow>> CauseEffectsAsync(int id)
         => await context.CauseEffects.AsNoTracking().Include(x => x.Alarm).Where(x => x.Alarm!.InstrumentId == id && x.Alarm.IsActive && x.IsActive)
             .Select(c => new InstrumentCauseEffectRow(c.CauseEffectId, c.Alarm!.AlarmTag, c.Cause, c.Effect, c.ActionType ?? "", c.TripSignal ?? "")).ToListAsync();
-
-    public async Task<List<InstrumentControlLoopRow>> ControlLoopAsync(int id)
-        => await context.ControlLoops.AsNoTracking().Where(x => x.InstrumentId == id && x.IsActive)
-            .Select(l => new InstrumentControlLoopRow(l.LoopId, l.LoopNumber, l.Description ?? "", l.ProcessArea ?? "", l.ControllerType ?? "", l.ControllerSystem ?? "")).ToListAsync();
-
-    public async Task<List<InstrumentIoPointRow>> IoPointsAsync(int id)
-        => await context.IOPoints.AsNoTracking().Where(x => x.InstrumentId == id && x.IsActive)
-            .Select(p => new InstrumentIoPointRow(p.IOPointId, p.TagNumber, p.IOType, p.SignalType ?? "", p.PLCName ?? "", p.Rack ?? "", p.Slot ?? "", p.Channel ?? "", p.Address ?? "", p.Description ?? "")).ToListAsync();
 
     // ---- commands
     // append-only like CalibrationHistory: no update or delete of an earlier record; the due dates are cached on the instrument for the master list
@@ -77,7 +65,7 @@ public sealed class InstrumentOperations(PEMSDbContext context, IInstrumentServi
         string? asLeft = null, int? technicianEmployeeId = null, string? certificateNo = null, string? remarks = null)
     {
         var instrument = await context.Instruments.FirstOrDefaultAsync(x => x.InstrumentId == instrumentId);
-        if (instrument == null) return (false, "Instrument not found.");
+        if (instrument == null) return (false, "Inst_Err_InstrumentNotFound");
 
         DateTime? nextDue = instrument.CalibrationInterval.HasValue ? calibrationDate.AddDays(instrument.CalibrationInterval.Value) : null;
         await context.CalibrationHistories.AddAsync(new CalibrationHistory
@@ -94,7 +82,7 @@ public sealed class InstrumentOperations(PEMSDbContext context, IInstrumentServi
 
     public async Task<(bool Success, string? Error)> AddAlarmAsync(int instrumentId, string alarmTag, string alarmType, string priority, decimal? setPoint = null, string? unit = null, string? description = null, string? action = null)
     {
-        if (!await context.Instruments.AnyAsync(x => x.InstrumentId == instrumentId)) return (false, "Instrument not found.");
+        if (!await context.Instruments.AnyAsync(x => x.InstrumentId == instrumentId)) return (false, "Inst_Err_InstrumentNotFound");
         await context.Alarms.AddAsync(new Alarm
         {
             InstrumentId = instrumentId, AlarmTag = alarmTag, AlarmType = alarmType, Priority = priority, SetPoint = setPoint, Unit = unit, Description = description, Action = action, IsActive = true, CreatedDate = DateTime.Now
@@ -105,7 +93,7 @@ public sealed class InstrumentOperations(PEMSDbContext context, IInstrumentServi
 
     public async Task<(bool Success, string? Error)> AddCauseEffectAsync(int alarmId, string cause, string effect, string? actionType = null, string? tripSignal = null, string? description = null)
     {
-        if (!await context.Alarms.AnyAsync(x => x.AlarmId == alarmId)) return (false, "Alarm not found.");
+        if (!await context.Alarms.AnyAsync(x => x.AlarmId == alarmId)) return (false, "Inst_Err_AlarmNotFound");
         await context.CauseEffects.AddAsync(new CauseEffect
         {
             AlarmId = alarmId, Cause = cause, Effect = effect, ActionType = actionType, TripSignal = tripSignal, Description = description, IsActive = true, CreatedDate = DateTime.Now
@@ -117,8 +105,8 @@ public sealed class InstrumentOperations(PEMSDbContext context, IInstrumentServi
     // one main control loop per instrument, like the one-to-one instrument and equipment
     public async Task<(bool Success, string? Error)> AssignControlLoopAsync(int instrumentId, string loopNumber, string? description = null, string? processArea = null, string? controllerType = null, string? controllerSystem = null)
     {
-        if (!await context.Instruments.AnyAsync(x => x.InstrumentId == instrumentId)) return (false, "Instrument not found.");
-        if (await context.ControlLoops.AnyAsync(x => x.InstrumentId == instrumentId && x.IsActive)) return (false, "این Instrument از قبل به یک Control Loop وصل است.");
+        if (!await context.Instruments.AnyAsync(x => x.InstrumentId == instrumentId)) return (false, "Inst_Err_InstrumentNotFound");
+        if (await context.ControlLoops.AnyAsync(x => x.InstrumentId == instrumentId && x.IsActive)) return (false, "Inst_Err_LoopAlreadyAssigned");
         await context.ControlLoops.AddAsync(new ControlLoop
         {
             LoopNumber = loopNumber, Description = description, ProcessArea = processArea, ControllerType = controllerType, ControllerSystem = controllerSystem, InstrumentId = instrumentId, IsActive = true, CreatedDate = DateTime.Now
@@ -127,23 +115,14 @@ public sealed class InstrumentOperations(PEMSDbContext context, IInstrumentServi
         return (true, null);
     }
 
-    public async Task<(bool Success, string? Error)> ToggleActiveAsync(int id)
-    {
-        var instrument = await context.Instruments.FirstOrDefaultAsync(x => x.InstrumentId == id);
-        if (instrument == null) return (false, "Instrument not found.");
-        instrument.IsActive = !instrument.IsActive;
-        await context.SaveChangesAsync();
-        return (true, null);
-    }
-
     // one human click, like Alert to WorkRequest in the inspection module: there is no live event source (SCADA/DCS feed) to raise a work request from
     public async Task<(bool Success, string? Error)> RaiseWorkRequestAsync(int causeEffectId)
     {
         var causeEffect = await context.CauseEffects.Include(x => x.Alarm).ThenInclude(a => a!.Instrument).ThenInclude(i => i!.Equipment).FirstOrDefaultAsync(x => x.CauseEffectId == causeEffectId);
-        if (causeEffect?.Alarm?.Instrument == null) return (false, "Cause and effect not found.");
+        if (causeEffect?.Alarm?.Instrument == null) return (false, "Inst_Err_CauseEffectNotFound");
 
         var employeeId = await EmployeeIdAsync();
-        if (!employeeId.HasValue) return (false, "کارمند مرتبط با این کاربر پیدا نشد.");
+        if (!employeeId.HasValue) return (false, "Inst_Err_NoEmployee");
 
         var instrument = causeEffect.Alarm.Instrument;
         var title = $"I&C Alarm/Trip - {causeEffect.Alarm.AlarmTag} - Equipment #{instrument.EquipmentId}";
@@ -159,7 +138,7 @@ public sealed class InstrumentOperations(PEMSDbContext context, IInstrumentServi
     public async Task<(bool Success, string? Error)> GenerateCalibrationWorkOrderAsync(int instrumentId)
     {
         var instrument = await context.Instruments.Include(x => x.Equipment).FirstOrDefaultAsync(x => x.InstrumentId == instrumentId);
-        if (instrument == null) return (false, "Instrument not found.");
+        if (instrument == null) return (false, "Inst_Err_InstrumentNotFound");
 
         var workOrderNumber = await numbering.GetNextNumberAsync("WorkOrder");
         await context.WorkOrders.AddAsync(new WorkOrder
