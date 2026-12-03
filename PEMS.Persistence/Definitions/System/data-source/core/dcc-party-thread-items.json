@@ -1,0 +1,26 @@
+{
+  "kind": "data-source",
+  "key": "dcc-party-thread-items",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Correspondence thread of a party",
+    "fa": "سابقه مکاتبات طرف مکاتبه"
+  },
+  "description": {
+    "en": "Correspondence thread of a party",
+    "fa": "سابقه مکاتبات طرف مکاتبه"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "operation",
+    "parameters": {
+      "model": "Dcc",
+      "action": "PartyThread",
+      "args": {
+        "partyId": "param:partyId"
+      },
+      "path": "Items"
+    }
+  }
+}
