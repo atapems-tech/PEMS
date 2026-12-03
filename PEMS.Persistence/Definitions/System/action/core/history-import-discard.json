@@ -13,13 +13,9 @@
   },
   "payload": {
     "kind": "handler",
-    "handler": "operation.invoke",
+    "handler": "entity.delete",
     "parameters": {
-      "model": "MaintenanceHistoryImport",
-      "action": "Discard",
-      "args": {
-        "batchId": "field:batchId"
-      }
+      "entity": "MaintenanceHistoryImportBatch"
     },
     "success": {
       "en": "The batch was discarded.",

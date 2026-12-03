@@ -88,7 +88,7 @@
               },
               {
                 "type": "link",
-                "href": "/f/history-import-discard?batchId={{params.batchId}}",
+                "href": "/f/history-import-discard?id={{params.batchId}}",
                 "text": {
                   "en": "Discard the batch",
                   "fa": "دور ریختن دسته"
@@ -321,7 +321,7 @@
                       "en": "Include / exclude",
                       "fa": "شمول / حذف"
                     },
-                    "url": "/f/history-import-toggle-row?rowId={id}&batchId={{params.batchId}}&include={raw.includeInCommit}",
+                    "url": "/f/history-import-toggle-row?id={id}&batchId={{params.batchId}}&include={raw.includeInCommit}",
                     "method": "get"
                   }
                 ]

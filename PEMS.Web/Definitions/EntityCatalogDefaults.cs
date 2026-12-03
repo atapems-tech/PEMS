@@ -174,6 +174,10 @@ internal static class EntityCatalogDefaults
         .Add<ConditionReadingImportBatch>("ConditionReadingImportBatchId", e => e.Read("ConditionReadingImport.View").Delete("ConditionReadingImport.Delete").Readable("FileName", "ImportDate", "Status"))   // the rows go with the batch (cascade)
         .Add<ConditionReadingImportRow>("ConditionReadingImportRowId", e => e.Read("ConditionReadingImport.View").Edit("ConditionReadingImport.Create")
             .Readable("ConditionReadingImportBatchId", "RowNumber", "IncludeInCommit", "ValidationStatus", "Status").Writable("IncludeInCommit"))
+        // Robust DEC B8 REL (SCRUM-1085): the maintenance history import, the same way (toggle MaintenanceHistoryImport.Create, discard MaintenanceHistoryImport.Delete); lists, upload and commit stay on the operations
+        .Add<MaintenanceHistoryImportBatch>("MaintenanceHistoryImportBatchId", e => e.Read("MaintenanceHistoryImport.View").Delete("MaintenanceHistoryImport.Delete").Readable("FileName", "ImportDate", "Status"))   // the rows go with the batch (cascade)
+        .Add<MaintenanceHistoryImportRow>("MaintenanceHistoryImportRowId", e => e.Read("MaintenanceHistoryImport.View").Edit("MaintenanceHistoryImport.Create")
+            .Readable("MaintenanceHistoryImportBatchId", "RowNumber", "IncludeInCommit", "ValidationStatus", "Status").Writable("IncludeInCommit"))
         // Robust DEC B7 MNT, shift handovers (SCRUM-1109): the carried items of a handover, read only, with the view permission of the ShiftHandoverPage operations (ShiftHandover.View);
         // the prepare command still writes them through the shift handover service
         .Add<ShiftHandoverItem>("ShiftHandoverItemId", e => e.Read("ShiftHandover.View").Readable("ShiftHandoverId", "ItemType", "ReferenceType", "ReferenceId", "Description", "CreatedDate"))
