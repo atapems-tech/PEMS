@@ -355,7 +355,8 @@ public static class FormEngine
         }
         void Suggest(FieldDescriptor f, FieldSuggest suggest, string at)
         {
-            if (f.Kind != FieldKind.Text || f.Hidden) errors.Add(new(at, "field-not-allowed", "Def_Err_Type", "suggest belongs to a shown text field."));
+            var onFirstLine = f.Kind == FieldKind.TextArea && suggest.FirstLine && f.ItemRows is null;   // R4: the first line of a plain text area
+            if ((f.Kind != FieldKind.Text && !onFirstLine) || f.Hidden) errors.Add(new(at, "field-not-allowed", "Def_Err_Type", "suggest belongs to a shown text field, or to a text area (without item rows) with firstLine."));
             WatchSource(suggest.Source, at + "/source");
             if (suggest.Fill is not { Count: > 0 }) errors.Add(new(at + "/fill", "required", "Def_Err_Required", "suggest fills at least one field."));
             foreach (var (target, itemValue) in suggest.Fill ?? new Dictionary<string, string>())

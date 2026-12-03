@@ -170,6 +170,9 @@ public sealed record FieldSuggest
     public required IReadOnlyDictionary<string, string> Fill { get; init; }
     public string? LabelField { get; init; }
     public TranslatableText? Ambiguous { get; init; }
+    /// <summary>R4 (the baseline part request: the free text is the first line of the attributes text area): on a text area, only its first line is the typed text
+    /// (<c>{value}</c>) and only a change of that line asks again. False: the whole value, on a text field.</summary>
+    public bool FirstLine { get; init; }
 }
 
 /// <summary>

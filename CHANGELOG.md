@@ -3,6 +3,12 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-03 - SCRUM-947: a suggestion on the first line of a text area
+
+### Added
+
+- `suggest.firstLine: true` lets a suggestion sit on a text area (one without item rows): only its first line is the typed text (`{value}`), and only a change of that line asks again (the baseline part request read its free text from the first line of the attributes). Other suggestions are unchanged.
+
 ## 2026-12-03 - SCRUM-1016: an organization chart from rows
 
 ### Added
