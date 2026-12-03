@@ -170,6 +170,18 @@
         "helpText": {
           "en": "FREE FORMAT TEXT is mandatory and must be a single line.",
           "fa": "FREE FORMAT TEXT الزامی و باید تک‌خطی باشد."
+        },
+        "suggest": {
+          "source": "/d/pc-class-suggestions?text={value}",
+          "fill": {
+            "technicalClassId": "id"
+          },
+          "labelField": "text",
+          "firstLine": true,
+          "ambiguous": {
+            "en": "Several technical classes fit this description. Pick one explicitly:",
+            "fa": "چند کلاس فنی با این توضیحات سازگار است. یکی را به‌صراحت انتخاب کنید:"
+          }
         }
       },
       {
