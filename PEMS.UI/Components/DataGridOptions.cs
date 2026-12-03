@@ -28,6 +28,9 @@ public sealed record GridColumn
     public string? IconOff { get; init; }
     /// <summary>SCRUM-889: a row property shown under the value as a smaller second line (the project under a document title); empty draws the value alone.</summary>
     public string? SubtitleKey { get; init; }
+    /// <summary>For a column of type <c>badge</c>: the tone by value (<c>Alert</c> to danger, <c>DueSoon</c> to warning); success, danger, warning, info or neutral.
+    /// A value without an entry keeps the tone guessed from its word, as before.</summary>
+    public IReadOnlyDictionary<string, string>? Tones { get; init; }
 }
 
 /// <summary>A button of the bulk bar: it posts the selected ids (or "all matching" with the query) as JSON to <see cref="Url"/>.</summary>

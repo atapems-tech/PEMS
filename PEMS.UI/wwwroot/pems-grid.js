@@ -48,7 +48,7 @@
         var stateKey = 'PemsGrid.state.' + root.id;
         var viewsKey = cfg.viewsKey ? 'PemsGrid.views.' + cfg.viewsKey : null;
 
-        var cols = cfg.columns.map(function (c) { return { key: c.key, actions: c.actions || [], header: c.header, type: c.type || 'text', width: c.width || 140, sortable: c.sortable !== false, filterable: c.filterable !== false, visible: !c.hidden, pinned: c.pinned || (c.type === 'actions' && cfg.pageSize !== 1 && (c.width || 140) <= 220 ? 'end' : null), align: c.align || null, href: c.href || null, icon: c.icon || null, iconOff: c.iconOff || null, subtitleKey: c.subtitleKey || null }; });
+        var cols = cfg.columns.map(function (c) { return { key: c.key, actions: c.actions || [], header: c.header, type: c.type || 'text', width: c.width || 140, sortable: c.sortable !== false, filterable: c.filterable !== false, visible: !c.hidden, pinned: c.pinned || (c.type === 'actions' && cfg.pageSize !== 1 && (c.width || 140) <= 220 ? 'end' : null), align: c.align || null, href: c.href || null, icon: c.icon || null, iconOff: c.iconOff || null, subtitleKey: c.subtitleKey || null, tones: c.tones || null }; });
         var state = { sort: [], filters: {}, search: '', density: cfg.density || 'comfortable' };
         // SCRUM-929: the definition's layout, brought back by Reset columns
         var defaults = { cols: cols.map(function (c) { return { key: c.key, visible: c.visible, pinned: c.pinned, width: c.width }; }), density: state.density };
@@ -701,7 +701,9 @@
             }
             if (item && c.type === 'badge' && v != null && v !== '') {
                 cell = tpl('dg-cell-badge', { text: String(v) });
-                var tone = badgeTone(String(v));
+                // a column's own tone map wins over the guess from the word (neutral: no colour)
+                var tone = c.tones && Object.prototype.hasOwnProperty.call(c.tones, String(v)) ? c.tones[String(v)] : badgeTone(String(v));
+                if (!/^(success|danger|warning|info)$/.test(tone || '')) tone = '';
                 if (tone) { var b = cell.querySelector('.badge'); if (b) b.classList.add('pems-grid__badge--' + tone); }
             }
             else {

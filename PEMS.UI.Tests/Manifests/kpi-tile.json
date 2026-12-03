@@ -76,6 +76,26 @@
           "object",
           "null"
         ]
+      },
+      "format": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "emptyText": {
+        "oneOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "object",
+            "minProperties": 1,
+            "additionalProperties": {
+              "type": "string"
+            }
+          }
+        ]
       }
     },
     "required": [

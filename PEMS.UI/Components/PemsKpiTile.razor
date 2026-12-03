@@ -27,6 +27,10 @@ else
     private string LabelText => Locale.Text(Options.Label);
     private string SubText => Options.Sub is null ? "" : Locale.Text(Options.Sub);
     private string HintText => Options.Hint is null ? "" : Locale.Text(Options.Hint);
+    /// <summary>The stored value in its format, or the empty text (a dash by default).</summary>
+    private string ValueText => string.IsNullOrWhiteSpace(Options.Value)
+        ? (Options.EmptyText is null ? "-" : Locale.Text(Options.EmptyText))
+        : Options.Format == "percent" && !Options.Value.TrimEnd().EndsWith('%') ? Options.Value.Trim() + "%" : Options.Value;
     private string ValueCss => Options.Tone is "danger" or "success" or "warning" ? "kpi-value text-" + Options.Tone : "kpi-value";
     private RenderFragment Body => b =>
     {
@@ -43,7 +47,7 @@ else
         b.OpenElement(5, "div");
         b.OpenElement(6, "div");
         b.AddAttribute(7, "class", ValueCss);
-        if (Empty || ChildContent is null) b.AddContent(8, string.IsNullOrEmpty(Options.Value) ? "-" : Options.Value); else b.AddContent(9, ChildContent);
+        if (Empty || ChildContent is null) b.AddContent(8, ValueText); else b.AddContent(9, ChildContent);
         b.CloseElement();
         b.OpenElement(10, "div");
         b.AddAttribute(11, "class", "kpi-label");

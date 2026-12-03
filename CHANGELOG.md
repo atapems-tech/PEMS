@@ -3,6 +3,13 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-03 - SCRUM-942, SCRUM-943: badge tones by value and kpi tile format
+
+### Added
+
+- Data grid badge columns take `tones` (value to success, danger, warning, info or neutral), as the record view badges do. Without a map, a badge keeps the tone guessed from its word.
+- The kpi tile takes `format` (`percent` adds the sign to a stored value) and `emptyText` (for example N/A instead of the dash). Without them the tile is unchanged.
+
 ## 2026-12-03 - SCRUM-931: one rebaselining audit environment per session
 
 ### Changed

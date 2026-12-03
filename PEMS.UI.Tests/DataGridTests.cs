@@ -214,6 +214,21 @@ public sealed class DataGridTests
     }
 
     [Fact]
+    public void A_badge_column_may_map_each_value_to_a_tone_and_without_a_map_keeps_the_guess_from_the_word()
+    {
+        // SCRUM-942, SCRUM-943: the baseline inspections and permits coloured Alert, Normal and DueSoon by value, which no word guess can know
+        var header = PEMS.UI.Abstractions.TranslatableText.Of(("en", "Status"), ("fa", "وضعیت"));
+        var tones = new Dictionary<string, string> { ["Alert"] = "danger", ["DueSoon"] = "warning", ["Normal"] = "success" };
+        var config = Config(Render(Sample() with { Columns = [new GridColumn { Key = "status", Header = header, Type = "badge", Tones = tones }, new GridColumn { Key = "plain", Header = header, Type = "badge" }] }));
+        Assert.Equal("danger", (string?)config["columns"]![0]!["tones"]!["Alert"]);
+        Assert.Null(config["columns"]![1]!["tones"]);
+        var js = Read("PEMS.UI", "wwwroot", "pems-grid.js");
+        Assert.Contains("tones: c.tones || null", js);
+        Assert.Contains("Object.prototype.hasOwnProperty.call(c.tones, String(v)) ? c.tones[String(v)] : badgeTone(String(v))", js);
+        Assert.Contains("if (!/^(success|danger|warning|info)$/.test(tone || '')) tone = '';", js);   // neutral or an unknown word: no colour
+    }
+
+    [Fact]
     public void The_summary_button_has_a_text_in_each_language_and_the_script_shows_a_docked_strip_only_through_it()
     {
         var options = Sample();
