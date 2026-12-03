@@ -109,6 +109,7 @@
         "columns": 1,
         "presentation": "card",
         "fields": [
+          "templateId",
           "parentReference",
           "subject",
           "body"
@@ -414,6 +415,22 @@
             }
           }
         ]
+      },
+      {
+        "name": "templateId",
+        "label": {
+          "en": "Start from a template",
+          "fa": "شروع از روی یک قالب"
+        },
+        "kind": "select",
+        "optionsFrom": "letter-compose-templates-opts",
+        "reload": true,
+        "visible": "isEmpty(values.letterId)",
+        "span": 2,
+        "helpText": {
+          "en": "Choose before typing: the template fills the letter.",
+          "fa": "پیش از نوشتن انتخاب کنید: قالب نامه را پر می‌کند."
+        }
       },
       {
         "name": "parentReference",
@@ -803,14 +820,6 @@
       "fa": "این نامه ارسال شود؟ نامه ارسال می‌شود، یا اگر تایید لازم باشد برای تایید فرستاده می‌شود. پیش از آن گیرندگان، به‌ویژه گیرندگان بیرون از سازمان، را بررسی کنید."
     },
     "links": [
-      {
-        "label": {
-          "en": "Start from a template",
-          "fa": "شروع از یک قالب"
-        },
-        "href": "/p/letter-templates",
-        "visible": "isEmpty(values.letterId)"
-      },
       {
         "label": {
           "en": "View the original",

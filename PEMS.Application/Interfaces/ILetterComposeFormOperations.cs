@@ -52,6 +52,10 @@ public interface ILetterComposeFormOperations
     [PEMS.Application.Common.PemsOperation("LetterCompose", "Approvers", "Correspondence.Create")]
     Task<List<LetterOption>> ApproversAsync();
 
+    /// <summary>SCRUM-845 (baseline Letter/Create "Use template"): the active templates of a letter type, for the compose picker that reopens the form with the template.</summary>
+    [PEMS.Application.Common.PemsOperation("LetterCompose", "Templates", "Correspondence.Create")]
+    Task<List<LetterOption>> TemplatesAsync(string? letterType = null);
+
     [PEMS.Application.Common.PemsOperation("LetterCompose", "Projects", "Correspondence.Create")]
     Task<List<LetterOption>> ProjectsAsync();
 
