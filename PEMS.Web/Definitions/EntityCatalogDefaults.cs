@@ -159,5 +159,9 @@ internal static class EntityCatalogDefaults
             .Writable("Title", "MeetingDate", "Location", "OrganizerName", "ProjectId", "Agenda", "MinutesNotes", "Status"))
         .Add<MeetingAttendee>("MeetingAttendeeId", e => e.Readable("MeetingId", "EmployeeId", "ExternalName", "IsRequired", "Attended")
             .Writable("MeetingId", "EmployeeId", "ExternalName", "IsRequired", "Attended"))
-        .Add<TaskItem>("TaskItemId", e => e.Readable("RelatedType", "RelatedId"));   // only counted by the meeting list (its action items)
+        .Add<TaskItem>("TaskItemId", e => e.Readable("RelatedType", "RelatedId"))   // only counted by the meeting list (its action items)
+        // Production product catalog (SCRUM-1064, Robust DEC B2): the Production.Products / ProductChoices operations checked Production.View, ProductionProduct.Create checked Production.Create;
+        // IsActive and CreatedDate keep the entity's initial values on create, as the service set them
+        .Add<ProductionProduct>("ProductionProductId", e => e.Read("Production.View").Create("Production.Create").Edit("Production.Edit").Delete("Production.Delete")
+            .Readable("Code", "Name", "Grade", "Category", "DefaultUnit", "IsActive", "Notes", "CreatedDate").Writable("Code", "Name", "Grade", "Category", "DefaultUnit", "Notes"));
 }

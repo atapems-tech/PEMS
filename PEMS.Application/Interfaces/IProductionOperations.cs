@@ -112,9 +112,6 @@ public interface IProductionOperations
     [PEMS.Application.Common.PemsOperation("Production", "Oee", "Production.View")]
     Task<List<WorkCenterOeeRowDto>> OeeAsync(DateTime? from = null, DateTime? to = null, int? workCenterId = null);
 
-    [PEMS.Application.Common.PemsOperation("Production", "Products", "Production.View")]
-    Task<List<ProductionProductDto>> ProductsAsync(string? search = null, string? category = null);
-
     [PEMS.Application.Common.PemsOperation("Production", "ProductChoices", "Production.View")]
     Task<List<ReportChoiceRow>> ProductChoicesAsync();
 

@@ -77,7 +77,7 @@
           "component": "data-grid",
           "options": {
             "id": "products",
-            "url": "/d/production-products?f.category={{params.category|url}}&f.search={{params.search|url}}",
+            "url": "/d/production-products?f.category={{params.category|url}}&q={{params.search|url}}",
             "idField": "productionProductId",
             "columns": [
               { "key": "code", "header": { "en": "Code", "fa": "کد محصول" }, "width": 140 },
