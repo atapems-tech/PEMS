@@ -1,0 +1,95 @@
+{
+  "kind": "action",
+  "key": "erm-entry-export",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "خروجی: ثبت ریسک‌ها",
+    "en": "Export: Risk register"
+  },
+  "description": {
+    "fa": "فایل اکسل فهرست برای گزارش ماهانه.",
+    "en": "Excel file of the list for the monthly report."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "file.export",
+    "parameters": {
+      "dataSource": "erm-entry-grid",
+      "format": "xlsx",
+      "fileName": "RiskRegister",
+      "columns": [
+        {
+          "field": "code",
+          "header": {
+            "fa": "کد",
+            "en": "Code"
+          }
+        },
+        {
+          "field": "unitName",
+          "header": {
+            "fa": "واحد",
+            "en": "Unit"
+          }
+        },
+        {
+          "field": "entryType",
+          "header": {
+            "fa": "نوع",
+            "en": "Type"
+          }
+        },
+        {
+          "field": "description",
+          "header": {
+            "fa": "شرح (انگلیسی)",
+            "en": "Description (English)"
+          }
+        },
+        {
+          "field": "severity",
+          "header": {
+            "fa": "شدت",
+            "en": "Severity"
+          }
+        },
+        {
+          "field": "probability",
+          "header": {
+            "fa": "احتمال",
+            "en": "Probability"
+          }
+        },
+        {
+          "field": "rpn",
+          "header": {
+            "fa": "عدد اولویت (شدت در احتمال)",
+            "en": "RPN (severity x probability)"
+          }
+        },
+        {
+          "field": "level",
+          "header": {
+            "fa": "سطح",
+            "en": "Level"
+          }
+        },
+        {
+          "field": "strategy",
+          "header": {
+            "fa": "راهبرد",
+            "en": "Strategy"
+          }
+        },
+        {
+          "field": "status",
+          "header": {
+            "fa": "وضعیت",
+            "en": "Status"
+          }
+        }
+      ]
+    }
+  }
+}

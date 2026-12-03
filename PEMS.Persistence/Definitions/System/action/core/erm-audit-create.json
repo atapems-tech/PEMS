@@ -64,6 +64,34 @@
           }
         },
         {
+          "as": "checks",
+          "handler": "record.createFrom",
+          "values": {
+            "parentId": "step:row.id"
+          },
+          "parameters": {
+            "recordType": "erm-audit-check",
+            "source": {
+              "recordType": "erm-checklist-item",
+              "where": {
+                "isActive": true
+              },
+              "order": "sortOrder"
+            },
+            "map": {
+              "sortOrder": "sortOrder",
+              "area": "area",
+              "areaFa": "areaFa",
+              "question": "question",
+              "questionFa": "questionFa",
+              "guide": "guide",
+              "guideFa": "guideFa"
+            },
+            "parent": "auditId",
+            "limit": 200
+          }
+        },
+        {
           "handler": "workflow.start",
           "values": {
             "recordId": "step:row.id"

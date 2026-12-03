@@ -1,0 +1,44 @@
+{
+  "kind": "action",
+  "key": "erm-audit-check-update",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ویرایش: ردیف‌های چک‌لیست ممیزی",
+    "en": "Edit: Audit checklist rows"
+  },
+  "description": {
+    "fa": "یک ردیف را ویرایش می‌کند (شناسه‌ی ارسالی آن را مشخص می‌کند).",
+    "en": "Updates a row (the posted id names it)."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.update",
+    "parameters": {
+      "recordType": "erm-audit-check",
+      "map": {
+        "auditId": "auditId",
+        "sortOrder": "sortOrder",
+        "area": "area",
+        "areaFa": "areaFa",
+        "question": "question",
+        "questionFa": "questionFa",
+        "guide": "guide",
+        "guideFa": "guideFa",
+        "score": "score",
+        "evidence": "evidence"
+      },
+      "required": [
+        "auditId",
+        "question",
+        "questionFa"
+      ],
+      "unique": []
+    },
+    "success": {
+      "fa": "ذخیره شد.",
+      "en": "Saved."
+    },
+    "redirect": "/p/erm-audit-check"
+  }
+}

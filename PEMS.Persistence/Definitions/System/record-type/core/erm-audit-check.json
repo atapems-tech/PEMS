@@ -1,0 +1,119 @@
+{
+  "kind": "record-type",
+  "key": "erm-audit-check",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ردیف‌های چک‌لیست ممیزی",
+    "en": "Audit checklist rows"
+  },
+  "description": {
+    "fa": "چک‌لیست یک ممیزی: هنگام ثبت ممیزی از الگو کپی و سپس با شواهد از ۰ تا ۴ امتیاز داده می‌شود.",
+    "en": "The checklist of one audit: copied from the template when the audit is created, then scored 0-4 with evidence."
+  },
+  "payload": {
+    "titleField": "question",
+    "fields": [
+      {
+        "name": "auditId",
+        "type": "lookup",
+        "target": "erm-audit",
+        "title": {
+          "fa": "ممیزی",
+          "en": "Audit"
+        },
+        "required": true
+      },
+      {
+        "name": "sortOrder",
+        "type": "number",
+        "title": {
+          "fa": "ترتیب",
+          "en": "Order"
+        },
+        "min": 0
+      },
+      {
+        "name": "area",
+        "type": "text",
+        "title": {
+          "fa": "حوزه (انگلیسی)",
+          "en": "Area (English)"
+        },
+        "maxLength": 100
+      },
+      {
+        "name": "areaFa",
+        "type": "text",
+        "title": {
+          "fa": "حوزه (فارسی)",
+          "en": "Area (Persian)"
+        },
+        "maxLength": 100
+      },
+      {
+        "name": "question",
+        "type": "text",
+        "title": {
+          "fa": "پرسش (انگلیسی)",
+          "en": "Question (English)"
+        },
+        "maxLength": 500,
+        "required": true
+      },
+      {
+        "name": "questionFa",
+        "type": "text",
+        "title": {
+          "fa": "پرسش (فارسی)",
+          "en": "Question (Persian)"
+        },
+        "maxLength": 500,
+        "required": true
+      },
+      {
+        "name": "guide",
+        "type": "text",
+        "title": {
+          "fa": "راهنمای امتیاز (انگلیسی)",
+          "en": "Scoring guide (English)"
+        },
+        "maxLength": 300
+      },
+      {
+        "name": "guideFa",
+        "type": "text",
+        "title": {
+          "fa": "راهنمای امتیاز (فارسی)",
+          "en": "Scoring guide (Persian)"
+        },
+        "maxLength": 300
+      },
+      {
+        "name": "score",
+        "type": "number",
+        "title": {
+          "fa": "امتیاز (۰ تا ۴)",
+          "en": "Score (0-4)"
+        },
+        "min": 0,
+        "max": 4
+      },
+      {
+        "name": "evidence",
+        "type": "text",
+        "multiline": true,
+        "title": {
+          "fa": "شواهد و یادداشت",
+          "en": "Evidence and notes"
+        }
+      }
+    ],
+    "permissions": {
+      "read": "Erm.View",
+      "create": "Erm.Audit",
+      "edit": "Erm.Audit",
+      "delete": "Erm.Manage"
+    }
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "kind": "action",
+  "key": "erm-audit-check-toggle",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "فعال یا غیرفعال: ردیف‌های چک‌لیست ممیزی",
+    "en": "Activate or deactivate: Audit checklist rows"
+  },
+  "description": {
+    "fa": "وضعیت فعال بودن را تغییر می‌دهد.",
+    "en": "Toggles a row."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.toggle",
+    "parameters": {
+      "recordType": "erm-audit-check"
+    },
+    "success": {
+      "fa": "وضعیت تغییر کرد.",
+      "en": "Status changed."
+    },
+    "redirect": "/p/erm-audit-check"
+  }
+}

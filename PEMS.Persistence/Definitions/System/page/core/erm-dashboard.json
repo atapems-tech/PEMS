@@ -159,6 +159,186 @@
       ],
       "main": [
         {
+          "id": "heat-risk-title",
+          "component": "content-blocks",
+          "options": {
+            "id": "heat-risk-title",
+            "blocks": [
+              {
+                "type": "heading",
+                "level": 5,
+                "text": {
+                  "fa": "نقشه‌ی حرارتی ریسک (شدت در احتمال)",
+                  "en": "Risk heat map (severity by probability)"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "heat-risk",
+          "component": "def:entity-matrix",
+          "options": {
+            "id": "heat-risk",
+            "url": "/d/erm-matrix",
+            "rowField": "severity",
+            "columnField": "probability",
+            "valueField": "count",
+            "variant": "heatmap",
+            "bandBy": "product",
+            "bands": [
+              {
+                "from": 10,
+                "tone": "danger"
+              },
+              {
+                "from": 6,
+                "to": 9,
+                "tone": "warning"
+              },
+              {
+                "to": 5,
+                "tone": "success"
+              }
+            ],
+            "rows": [
+              {
+                "key": "5",
+                "label": "5"
+              },
+              {
+                "key": "4",
+                "label": "4"
+              },
+              {
+                "key": "3",
+                "label": "3"
+              },
+              {
+                "key": "2",
+                "label": "2"
+              },
+              {
+                "key": "1",
+                "label": "1"
+              }
+            ],
+            "columns": [
+              {
+                "key": "1",
+                "label": "1"
+              },
+              {
+                "key": "2",
+                "label": "2"
+              },
+              {
+                "key": "3",
+                "label": "3"
+              },
+              {
+                "key": "4",
+                "label": "4"
+              },
+              {
+                "key": "5",
+                "label": "5"
+              }
+            ],
+            "cellUrl": "/p/erm-entry?entryType=RISK&severity={row}&probability={column}"
+          }
+        },
+        {
+          "id": "heat-opportunity-title",
+          "component": "content-blocks",
+          "options": {
+            "id": "heat-opportunity-title",
+            "blocks": [
+              {
+                "type": "heading",
+                "level": 5,
+                "text": {
+                  "fa": "نقشه‌ی حرارتی فرصت (منفعت در احتمال)",
+                  "en": "Opportunity heat map (benefit by probability)"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "heat-opportunity",
+          "component": "def:entity-matrix",
+          "options": {
+            "id": "heat-opportunity",
+            "url": "/d/erm-matrix-opportunity",
+            "rowField": "severity",
+            "columnField": "probability",
+            "valueField": "count",
+            "variant": "heatmap",
+            "bandBy": "product",
+            "bands": [
+              {
+                "from": 10,
+                "tone": "danger"
+              },
+              {
+                "from": 6,
+                "to": 9,
+                "tone": "warning"
+              },
+              {
+                "to": 5,
+                "tone": "success"
+              }
+            ],
+            "rows": [
+              {
+                "key": "5",
+                "label": "5"
+              },
+              {
+                "key": "4",
+                "label": "4"
+              },
+              {
+                "key": "3",
+                "label": "3"
+              },
+              {
+                "key": "2",
+                "label": "2"
+              },
+              {
+                "key": "1",
+                "label": "1"
+              }
+            ],
+            "columns": [
+              {
+                "key": "1",
+                "label": "1"
+              },
+              {
+                "key": "2",
+                "label": "2"
+              },
+              {
+                "key": "3",
+                "label": "3"
+              },
+              {
+                "key": "4",
+                "label": "4"
+              },
+              {
+                "key": "5",
+                "label": "5"
+              }
+            ],
+            "cellUrl": "/p/erm-entry?entryType=OPPORTUNITY&severity={row}&probability={column}"
+          }
+        },
+        {
           "id": "by-level",
           "component": "def:related-table",
           "options": {
@@ -326,6 +506,32 @@
         }
       ],
       "side": [
+        {
+          "id": "export-entry",
+          "component": "action-button",
+          "options": {
+            "action": "erm-entry-export",
+            "label": {
+              "fa": "خروجی: ثبت ریسک‌ها",
+              "en": "Export: Risk register"
+            },
+            "tone": "neutral",
+            "icon": "bi-download"
+          }
+        },
+        {
+          "id": "export-action",
+          "component": "action-button",
+          "options": {
+            "action": "erm-action-export",
+            "label": {
+              "fa": "خروجی: اقدام‌های تیمار",
+              "en": "Export: Treatment actions"
+            },
+            "tone": "neutral",
+            "icon": "bi-download"
+          }
+        },
         {
           "id": "links",
           "component": "content-blocks",

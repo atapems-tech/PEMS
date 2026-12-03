@@ -1,0 +1,40 @@
+{
+  "kind": "data-source",
+  "key": "erm-checklist-item-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "فهرست الگوی چک‌لیست ممیزی",
+    "en": "Audit checklist template list"
+  },
+  "description": {
+    "fa": "خواندن فهرست برای صفحه.",
+    "en": "List read for the page."
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "erm-checklist-item",
+      "fields": [
+        "sortOrder",
+        "area",
+        "areaFa",
+        "question",
+        "questionFa",
+        "guide",
+        "guideFa",
+        "isActive"
+      ],
+      "search": [
+        "area",
+        "question",
+        "guide",
+        "areaFa"
+      ],
+      "sort": [
+        "sortOrder"
+      ]
+    }
+  }
+}

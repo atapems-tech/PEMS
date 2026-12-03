@@ -1,0 +1,92 @@
+{
+  "kind": "record-type",
+  "key": "erm-checklist-item",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "الگوی چک‌لیست ممیزی",
+    "en": "Audit checklist template"
+  },
+  "description": {
+    "fa": "پرسش‌هایی که در هر ممیزی جدید کپی می‌شوند، با راهنمای امتیاز ۰ تا ۴.",
+    "en": "Questions copied into every new audit, with the 0-4 scoring guide."
+  },
+  "payload": {
+    "titleField": "question",
+    "fields": [
+      {
+        "name": "sortOrder",
+        "type": "number",
+        "title": {
+          "fa": "ترتیب",
+          "en": "Order"
+        },
+        "min": 0
+      },
+      {
+        "name": "area",
+        "type": "text",
+        "title": {
+          "fa": "حوزه (انگلیسی)",
+          "en": "Area (English)"
+        },
+        "maxLength": 100,
+        "required": true
+      },
+      {
+        "name": "areaFa",
+        "type": "text",
+        "title": {
+          "fa": "حوزه (فارسی)",
+          "en": "Area (Persian)"
+        },
+        "maxLength": 100,
+        "required": true
+      },
+      {
+        "name": "question",
+        "type": "text",
+        "title": {
+          "fa": "پرسش (انگلیسی)",
+          "en": "Question (English)"
+        },
+        "maxLength": 500,
+        "required": true
+      },
+      {
+        "name": "questionFa",
+        "type": "text",
+        "title": {
+          "fa": "پرسش (فارسی)",
+          "en": "Question (Persian)"
+        },
+        "maxLength": 500,
+        "required": true
+      },
+      {
+        "name": "guide",
+        "type": "text",
+        "title": {
+          "fa": "راهنمای امتیاز (انگلیسی)",
+          "en": "Scoring guide (English)"
+        },
+        "maxLength": 300
+      },
+      {
+        "name": "guideFa",
+        "type": "text",
+        "title": {
+          "fa": "راهنمای امتیاز (فارسی)",
+          "en": "Scoring guide (Persian)"
+        },
+        "maxLength": 300
+      }
+    ],
+    "permissions": {
+      "read": "Erm.View",
+      "create": "Erm.Configure",
+      "edit": "Erm.Configure",
+      "delete": "Erm.Configure"
+    }
+  }
+}

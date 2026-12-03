@@ -1,0 +1,74 @@
+{
+  "kind": "action",
+  "key": "erm-action-export",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "خروجی: اقدام‌های تیمار",
+    "en": "Export: Treatment actions"
+  },
+  "description": {
+    "fa": "فایل اکسل فهرست برای گزارش ماهانه.",
+    "en": "Excel file of the list for the monthly report."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "file.export",
+    "parameters": {
+      "dataSource": "erm-action-grid",
+      "format": "xlsx",
+      "fileName": "TreatmentActions",
+      "columns": [
+        {
+          "field": "code",
+          "header": {
+            "fa": "کد",
+            "en": "Code"
+          }
+        },
+        {
+          "field": "entryCode",
+          "header": {
+            "fa": "ریسک",
+            "en": "Risk"
+          }
+        },
+        {
+          "field": "description",
+          "header": {
+            "fa": "شرح (انگلیسی)",
+            "en": "Description (English)"
+          }
+        },
+        {
+          "field": "doer",
+          "header": {
+            "fa": "انجام‌دهنده",
+            "en": "Doer"
+          }
+        },
+        {
+          "field": "dueOn",
+          "header": {
+            "fa": "سررسید",
+            "en": "Due"
+          }
+        },
+        {
+          "field": "progress",
+          "header": {
+            "fa": "پیشرفت ٪",
+            "en": "Progress %"
+          }
+        },
+        {
+          "field": "actionState",
+          "header": {
+            "fa": "وضعیت",
+            "en": "State"
+          }
+        }
+      ]
+    }
+  }
+}

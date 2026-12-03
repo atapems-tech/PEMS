@@ -1,0 +1,98 @@
+{
+  "kind": "form",
+  "key": "erm-checklist-item-edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ویرایش: الگوی چک‌لیست ممیزی",
+    "en": "Edit: Audit checklist template"
+  },
+  "description": {
+    "fa": "فرم رکورد.",
+    "en": "Form of the record."
+  },
+  "payload": {
+    "id": "erm-checklist-item-edit",
+    "openIn": "dialog",
+    "title": {
+      "fa": "ویرایش: الگوی چک‌لیست ممیزی",
+      "en": "Edit: Audit checklist template"
+    },
+    "submitLabel": {
+      "fa": "ذخیره",
+      "en": "Save"
+    },
+    "actionKey": "erm-checklist-item-update",
+    "columns": 2,
+    "warnOnLeave": true,
+    "fields": [
+      {
+        "name": "sortOrder",
+        "label": {
+          "fa": "ترتیب",
+          "en": "Order"
+        },
+        "kind": "number",
+        "min": 0
+      },
+      {
+        "name": "area",
+        "label": {
+          "fa": "حوزه (انگلیسی)",
+          "en": "Area (English)"
+        },
+        "kind": "text",
+        "required": true,
+        "maxLength": 100
+      },
+      {
+        "name": "areaFa",
+        "label": {
+          "fa": "حوزه (فارسی)",
+          "en": "Area (Persian)"
+        },
+        "kind": "text",
+        "required": true,
+        "maxLength": 100
+      },
+      {
+        "name": "question",
+        "label": {
+          "fa": "پرسش (انگلیسی)",
+          "en": "Question (English)"
+        },
+        "kind": "text",
+        "required": true,
+        "maxLength": 500
+      },
+      {
+        "name": "questionFa",
+        "label": {
+          "fa": "پرسش (فارسی)",
+          "en": "Question (Persian)"
+        },
+        "kind": "text",
+        "required": true,
+        "maxLength": 500
+      },
+      {
+        "name": "guide",
+        "label": {
+          "fa": "راهنمای امتیاز (انگلیسی)",
+          "en": "Scoring guide (English)"
+        },
+        "kind": "text",
+        "maxLength": 300
+      },
+      {
+        "name": "guideFa",
+        "label": {
+          "fa": "راهنمای امتیاز (فارسی)",
+          "en": "Scoring guide (Persian)"
+        },
+        "kind": "text",
+        "maxLength": 300
+      }
+    ]
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "kind": "data-source",
+  "key": "erm-matrix-opportunity",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "فرصت‌ها به تفکیک منفعت و احتمال",
+    "en": "Opportunities by benefit and probability"
+  },
+  "description": {
+    "fa": "یک ردیف برای هر جفت شدت و احتمال با تعداد، برای نقشه‌ی حرارتی.",
+    "en": "One row per severity and probability pair with the count, for the heat map."
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record-aggregate",
+    "parameters": {
+      "recordType": "erm-entry",
+      "groupBy": [
+        "severity",
+        "probability"
+      ],
+      "measures": [
+        {
+          "name": "count",
+          "fn": "count"
+        },
+        {
+          "name": "share",
+          "fn": "share",
+          "of": "count"
+        }
+      ],
+      "where": {
+        "isActive": true,
+        "entryType": "OPPORTUNITY"
+      }
+    }
+  }
+}

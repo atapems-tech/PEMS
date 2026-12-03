@@ -1,0 +1,50 @@
+{
+  "kind": "data-source",
+  "key": "erm-audit-check-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "فهرست ردیف‌های چک‌لیست ممیزی",
+    "en": "Audit checklist rows list"
+  },
+  "description": {
+    "fa": "خواندن فهرست برای صفحه.",
+    "en": "List read for the page."
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "erm-audit-check",
+      "fields": [
+        "auditId",
+        "sortOrder",
+        "area",
+        "areaFa",
+        "question",
+        "questionFa",
+        "guide",
+        "guideFa",
+        "score",
+        "evidence",
+        "isActive"
+      ],
+      "search": [
+        "area",
+        "question",
+        "guide",
+        "areaFa"
+      ],
+      "sort": [
+        "auditId"
+      ],
+      "lookups": [
+        {
+          "name": "auditCode",
+          "field": "auditId",
+          "label": "code"
+        }
+      ]
+    }
+  }
+}
