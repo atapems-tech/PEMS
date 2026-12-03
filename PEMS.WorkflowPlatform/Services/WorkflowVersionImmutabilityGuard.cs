@@ -18,6 +18,8 @@ public class WorkflowImmutableVersionException : InvalidOperationException
 /// </summary>
 public static class WorkflowVersionImmutabilityGuard
 {
+    private static string T(string fa, string en) => System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "fa" ? fa : en;
+
     private static readonly HashSet<string> RetireAllowedProps = new() { nameof(WorkflowVersion.Status), nameof(WorkflowVersion.RetiredDate) };
 
     public static void Enforce(DbContext ctx)
@@ -89,16 +91,16 @@ public static class WorkflowVersionImmutabilityGuard
                 if (!WorkflowVersionStatus.IsImmutable(before)) continue;
 
                 if (e.State == EntityState.Deleted)
-                    throw new WorkflowImmutableVersionException($"نسخه‌ی {before} «{v.WorkflowVersionId}» قابل حذف نیست.");
+                    throw new WorkflowImmutableVersionException(T($"نسخه‌ی {before} «{v.WorkflowVersionId}» قابل حذف نیست.", $"The {before} version «{v.WorkflowVersionId}» cannot be deleted."));
 
                 var changed = e.Properties.Where(p => p.IsModified).Select(p => p.Metadata.Name).ToList();
                 if (changed.Count == 0) continue;
                 var statusChanged = changed.Contains(nameof(WorkflowVersion.Status)) && v.Status != before;
                 if (statusChanged && !(before == WorkflowVersionStatus.Published && v.Status == WorkflowVersionStatus.Retired))
-                    throw new WorkflowImmutableVersionException($"نسخه‌ی {before} فقط می‌تواند به Retired برود؛ تغییر به «{v.Status}» مجاز نیست.");
+                    throw new WorkflowImmutableVersionException(T($"نسخه‌ی {before} فقط می‌تواند به Retired برود؛ تغییر به «{v.Status}» مجاز نیست.", $"A {before} version can only move to Retired; a change to «{v.Status}» is not allowed."));
                 var illegal = changed.Where(c => !RetireAllowedProps.Contains(c)).ToList();
                 if (illegal.Count > 0)
-                    throw new WorkflowImmutableVersionException($"نسخه‌ی {before} «{v.WorkflowVersionId}» تغییرناپذیر است (فیلدهای {string.Join(", ", illegal)}).");
+                    throw new WorkflowImmutableVersionException(T($"نسخه‌ی {before} «{v.WorkflowVersionId}» تغییرناپذیر است (فیلدهای {string.Join(", ", illegal)}).", $"The {before} version «{v.WorkflowVersionId}» cannot be changed (fields {string.Join(", ", illegal)})."));
                 continue;
             }
 
@@ -108,7 +110,7 @@ public static class WorkflowVersionImmutabilityGuard
                 var status = StatusBefore(id);
                 if (WorkflowVersionStatus.IsImmutable(status))
                     throw new WorkflowImmutableVersionException(
-                        $"نسخه‌ی گردش‌کار {id} در وضعیت {status} است و مراحل/گذارهای آن تغییرناپذیر است. یک Draft جدید بسازید.");
+                        T($"نسخه‌ی گردش‌کار {id} در وضعیت {status} است و مراحل/گذارهای آن تغییرناپذیر است. یک Draft جدید بسازید.", $"Workflow version {id} is {status}; its stages and transitions cannot be changed. Create a new Draft."));
             }
         }
     }
