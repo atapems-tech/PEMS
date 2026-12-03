@@ -123,7 +123,48 @@
         },
         "kind": "textArea",
         "maxLength": 4000,
-        "span": 2
+        "span": 2,
+        "itemRows": {
+          "columns": [
+            {
+              "key": "description",
+              "label": {
+                "en": "Description",
+                "fa": "شرح"
+              }
+            },
+            {
+              "key": "part",
+              "label": {
+                "en": "Part number",
+                "fa": "شماره قطعه"
+              },
+              "kind": "lookup",
+              "source": "/d/mr-part-lookup?pageSize=20&q={q}",
+              "valueField": "partNumber",
+              "labelField": "text",
+              "fill": {
+                "description": "description",
+                "unit": "unit"
+              }
+            },
+            {
+              "key": "qty",
+              "label": {
+                "en": "Quantity",
+                "fa": "تعداد"
+              },
+              "kind": "number"
+            },
+            {
+              "key": "unit",
+              "label": {
+                "en": "Unit",
+                "fa": "واحد"
+              }
+            }
+          ]
+        }
       }
     ]
   }
