@@ -49,6 +49,13 @@
     var disciplineSearch = document.getElementById("orgChartDisciplineSearch");
     var summaryEl = document.getElementById("orgChartSummary");
 
+    // SCRUM-1016: a chart from the flat rows of a data source; the team-only staffing summary is not shown then
+    var rowsUrl = root.getAttribute("data-rows-url");
+    var rowsCfg = null;
+    if (rowsUrl) { try { rowsCfg = JSON.parse(root.getAttribute("data-rows") || "{}"); } catch (e) { rowsCfg = null; } }
+    if (!rowsCfg || !rowsCfg.title) rowsUrl = null;
+    if (rowsUrl) summaryEl = null;
+
     var noSelectionEl = document.getElementById("orgChartNoSelection");
     var detailContentEl = document.getElementById("orgChartDetailContent");
 
@@ -174,6 +181,86 @@
         node.addEventListener("keydown", onNodeKeydown);
         li.appendChild(node);
         return li;
+    }
+
+    // ---- SCRUM-1016: nodes from rows (id, parent, title, subtitle, badge) ----
+    function field(row, name) {
+        if (!row || !name) return "";
+        var v = row[name];
+        if (v === undefined) {
+            var lower = String(name).toLowerCase();
+            for (var k in row) if (Object.prototype.hasOwnProperty.call(row, k) && k.toLowerCase() === lower) { v = row[k]; break; }
+        }
+        return v === null || v === undefined ? "" : String(v);
+    }
+
+    // the rows as a forest: a row whose parent is empty, unknown or itself is a root; a cycle is broken at its first row
+    function rowsForest(items) {
+        var byId = {}, roots = [], seen = {};
+        items.forEach(function (row) { var id = field(row, rowsCfg.id); if (id !== "" && !byId[id]) byId[id] = { id: id, row: row, children: [], parent: null }; });
+        items.forEach(function (row) {
+            var n = byId[field(row, rowsCfg.id)];
+            if (!n || n.row !== row) return;
+            var p = byId[field(row, rowsCfg.parent)];
+            if (p && p !== n) { p.children.push(n); n.parent = p; } else roots.push(n);
+        });
+        function mark(n) { if (seen[n.id]) return; seen[n.id] = true; n.children.forEach(mark); }
+        roots.forEach(mark);
+        items.forEach(function (row) {
+            var n = byId[field(row, rowsCfg.id)];
+            if (!n || n.row !== row || seen[n.id]) return;
+            if (n.parent) n.parent.children = n.parent.children.filter(function (c) { return c !== n; });
+            n.parent = null;
+            roots.push(n);
+            mark(n);
+        });
+        return roots;
+    }
+
+    function buildRowNode(n) {
+        var li = tpl("org-item");
+        var hasChildren = n.children.length > 0;
+        li.appendChild(buildToggle(hasChildren));
+        var title = field(n.row, rowsCfg.title), sub = rowsCfg.subtitle ? field(n.row, rowsCfg.subtitle) : "", badge = rowsCfg.badge ? field(n.row, rowsCfg.badge) : "";
+        var node = nodeEl(rowsCfg.subtitle ? (sub ? "Position-Occupied" : "Position-Vacant") : "Team", "bi-person-badge", rowsCfg.kind || "", title);
+        var meta = node.querySelector("[data-slot=meta]");
+        if (rowsCfg.subtitle) meta.appendChild(sub ? tpl("org-occupant", { name: sub }) : vacantBadge("bi-person-dash", vacantText));
+        if (badge) meta.appendChild(metaText((rowsCfg.subtitle ? " · " : "") + badge));
+        node.addEventListener("click", function () { selectRow(n, node, title, sub, badge); });
+        node.addEventListener("keydown", onNodeKeydown);
+        li.appendChild(node);
+        if (hasChildren) {
+            var ul = tpl("org-group-list");
+            n.children.forEach(function (child) { ul.appendChild(buildRowNode(child)); });
+            li.appendChild(ul);
+        } else {
+            li.classList.add("pems-org-leaf");
+        }
+        return li;
+    }
+
+    function selectRow(n, node, title, sub, badge) {
+        markSelected(node);
+        var line = [rowsCfg.subtitle ? (sub || vacantText) : "", badge].filter(function (x) { return x; }).join(" · ");
+        var href = rowsCfg.itemUrl ? rowsCfg.itemUrl.split("{id}").join(encodeURIComponent(n.id)) : null;
+        showDetail(detail(title, line, [], href ? { href: href, label: viewDetailsText } : null));
+    }
+
+    function renderRows(items) {
+        var roots = rowsForest(items || []);
+        canvasEl.replaceChildren();
+        resetDetail();
+        if (roots.length === 0) {
+            emptyTextEl.textContent = emptyText;
+            showState("empty");
+            return;
+        }
+        var ul = tpl("org-tree");
+        roots.forEach(function (n) { ul.appendChild(buildRowNode(n)); });
+        canvasEl.appendChild(ul);
+        showState("ready");
+        zoom = 1;
+        applyZoom();
     }
 
     function buildToggle(hasChildren) {
@@ -415,6 +502,17 @@
 
     function load() {
         showState("loading");
+        if (rowsUrl) {
+            fetch(rowsUrl + (rowsUrl.indexOf("?") < 0 ? "?" : "&") + "page=1&pageSize=500", { credentials: "same-origin", headers: { "Accept": "application/json" } })
+                .then(function (resp) {
+                    if (resp.status === 403) throw new Error("unauthorized");
+                    if (!resp.ok) throw new Error("http-" + resp.status);
+                    return resp.json();
+                })
+                .then(function (data) { renderRows(Array.isArray(data) ? data : (data && Array.isArray(data.items) ? data.items : [])); })
+                .catch(function () { errorTextEl.textContent = errorText; showState("error"); });
+            return;
+        }
         var url = treeUrl;
         var disciplineId = disciplineFilter.value;
         if (disciplineId) url += "?disciplineId=" + encodeURIComponent(disciplineId);

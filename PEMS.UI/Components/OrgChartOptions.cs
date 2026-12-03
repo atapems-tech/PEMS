@@ -51,12 +51,33 @@ public sealed record OrgChartTexts
 public sealed record OrgChartOptions : FrameOptions
 {
     public string Id { get; init; } = "pemsOrgChartRoot";
-    /// <summary>The address of the JSON tree (a file-host source, <c>?disciplineId=</c> narrows it).</summary>
-    public required string TreeUrl { get; init; }
+    /// <summary>The address of the JSON tree (a file-host source, <c>?disciplineId=</c> narrows it). Not used when <see cref="Rows"/> is given.</summary>
+    public string? TreeUrl { get; init; }
     /// <summary>The address of the list of disciplines as <c>[{ value, label }]</c>; without it the discipline filter has no choices.</summary>
     public string? DisciplinesUrl { get; init; }
     /// <summary>The page of a team; the chart adds <c>?teamId=</c>.</summary>
     public string DetailsUrl { get; init; } = "/p/team-details";
     public string BackUrl { get; init; } = "/p/teams";
     public OrgChartTexts Texts { get; init; } = new();
+    /// <summary>SCRUM-1016 (R3 of the Typed Baseline, the baseline Admin position chart): the chart is drawn from the flat rows of a data source instead of the team tree;
+    /// null keeps the team tree of <see cref="TreeUrl"/>.</summary>
+    public OrgChartRows? Rows { get; init; }
+}
+
+/// <summary>
+/// SCRUM-1016: a chart from the rows of a local data source (<c>/d/{key}</c>, at most 500 rows). <see cref="Id"/> and <see cref="Parent"/> name the row fields that make the tree
+/// (a row whose parent is empty or unknown is a root); a node shows <see cref="Title"/>, <see cref="Subtitle"/> (when that field is named and empty, the vacant badge: a position nobody holds)
+/// and <see cref="Badge"/>; a selected node links to <see cref="ItemUrl"/> (<c>{id}</c> replaced; a path of this site). The team-only parts (discipline filter, staffing summary, legend) are not shown.
+/// </summary>
+public sealed record OrgChartRows
+{
+    public required string Url { get; init; }
+    public string Id { get; init; } = "id";
+    public string Parent { get; init; } = "parentId";
+    public required string Title { get; init; }
+    public string? Subtitle { get; init; }
+    public string? Badge { get; init; }
+    public string? ItemUrl { get; init; }
+    /// <summary>The kind written on each node (e.g. Position); null writes none.</summary>
+    public TranslatableText? Kind { get; init; }
 }

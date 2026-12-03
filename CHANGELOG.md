@@ -3,6 +3,12 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-03 - SCRUM-1016: an organization chart from rows
+
+### Added
+
+- The `org-chart` input `rows` (`url` of a local data source, `id`, `parent`, `title`, `subtitle`, `badge`, `itemUrl`, `kind`) draws the chart from flat rows by their parent field, with expand, collapse, zoom and fit (the baseline Admin position chart). An empty subtitle shows the vacant badge. The discipline filter, staffing summary and legend of the team chart are not shown then, and `treeUrl` is optional. A chart without `rows` is unchanged.
+
 ## 2026-12-03 - SCRUM-1015: form sections as tabs
 
 ### Added

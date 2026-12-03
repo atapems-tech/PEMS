@@ -55,4 +55,54 @@ public sealed class OrgChartTests
         Assert.Contains("بازگشت به تیم‌ها", System.Net.WebUtility.HtmlDecode(Render("fa")));
         Assert.Contains("Back to the teams", Render("en"));
     }
+
+    private const string RowsChart = """{"rows":{"url":"/d/organization-chart-rows","id":"id","parent":"parentId","title":"positionTitle","subtitle":"employeeName","badge":"lifecycle","itemUrl":"/p/position-details?id={id}","kind":{"en":"Position","fa":"سمت"}}}""";
+
+    [Fact]
+    public void A_chart_from_rows_names_its_source_and_fields_and_hides_the_team_only_parts()
+    {
+        // SCRUM-1016 (R3, the baseline Admin position chart): flat rows with a parent field instead of the team tree
+        var html = System.Net.WebUtility.HtmlDecode(Render("en", RowsChart));
+        Assert.Contains("data-rows-url=\"/d/organization-chart-rows\"", html);
+        Assert.DoesNotContain("data-tree-url=", html);
+        Assert.Contains("\"parent\":\"parentId\"", html);
+        Assert.Contains("\"itemUrl\":\"/p/position-details?id={id}\"", html);
+        Assert.Contains("\"kind\":\"Position\"", html);
+        Assert.Matches(new Regex(@"id=""orgChartDisciplineFilter""[^>]*hidden|hidden[^>]*id=""orgChartDisciplineFilter"""), html);
+        Assert.Matches(new Regex(@"class=""pems-org-legend""[^>]*hidden"), html);
+        foreach (var id in new[] { "orgChartExpandAll", "orgChartCollapseAll", "orgChartZoomIn", "orgChartZoomOut", "orgChartFit" })
+            Assert.Contains($"id=\"{id}\"", html);
+    }
+
+    [Theory]
+    [InlineData("https://evil.example/d/rows", "/p/x?id={id}")]
+    [InlineData("/x/team-organization-tree", "/p/x?id={id}")]
+    public void A_rows_source_is_a_data_source_of_this_site_or_the_chart_keeps_the_team_tree(string url, string itemUrl)
+    {
+        var json = $$"""{"treeUrl":"/x/team-organization-tree","rows":{"url":"{{url}}","title":"positionTitle","itemUrl":"{{itemUrl}}"}}""";
+        var html = System.Net.WebUtility.HtmlDecode(Render("en", json));
+        Assert.DoesNotContain("data-rows-url=", html);
+        Assert.Contains("data-tree-url=\"/x/team-organization-tree\"", html);
+    }
+
+    [Fact]
+    public void An_item_link_is_only_a_path_of_this_site()
+    {
+        var html = System.Net.WebUtility.HtmlDecode(Render("en", """{"rows":{"url":"/d/organization-chart-rows","title":"positionTitle","itemUrl":"//evil.example/p"}}"""));
+        Assert.Contains("data-rows-url=\"/d/organization-chart-rows\"", html);
+        Assert.DoesNotContain("evil.example", html);
+    }
+
+    [Fact]
+    public void The_script_builds_the_tree_from_the_rows_and_breaks_a_cycle()
+    {
+        var js = File.ReadAllText(Path.Combine(Root(), "PEMS.UI", "wwwroot", "pems-org-chart.js"));
+        Assert.Contains("function rowsForest(items)", js);
+        Assert.Contains("if (p && p !== n) { p.children.push(n); n.parent = p; } else roots.push(n);", js);
+        Assert.Contains("if (n.parent) n.parent.children = n.parent.children.filter(function (c) { return c !== n; });", js);   // a cycle is broken at its first row
+        Assert.Contains("\"page=1&pageSize=500\"", js);
+        Assert.Contains("if (rowsUrl) summaryEl = null;", js);
+    }
+
+    private static string Root([System.Runtime.CompilerServices.CallerFilePath] string here = "") => Path.GetFullPath(Path.Combine(Path.GetDirectoryName(here)!, ".."));
 }
