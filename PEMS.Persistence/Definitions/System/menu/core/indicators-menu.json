@@ -25,6 +25,18 @@
         "rule": "Perm:Indicators.View"
       },
       {
+        "key": "indicators-dashboard",
+        "parent": "indicators",
+        "kind": "link",
+        "order": 0,
+        "title": {
+          "en": "Dashboard",
+          "fa": "داشبورد"
+        },
+        "page": "indicators-dashboard",
+        "rule": "Perm:Indicators.View"
+      },
+      {
         "key": "indicators-bank",
         "parent": "indicators",
         "kind": "link",

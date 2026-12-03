@@ -1,0 +1,31 @@
+{
+  "kind": "data-source",
+  "key": "indicators-values-total",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Indicator value count",
+    "fa": "تعداد مقادیر شاخص"
+  },
+  "description": {
+    "en": "Indicator value count (dashboard).",
+    "fa": "تعداد مقادیر شاخص (داشبورد)."
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record-aggregate",
+    "parameters": {
+      "recordType": "indicators-value",
+      "groupBy": "isActive",
+      "measures": [
+        {
+          "name": "value",
+          "fn": "count"
+        }
+      ],
+      "where": {
+        "isActive": true
+      }
+    }
+  }
+}

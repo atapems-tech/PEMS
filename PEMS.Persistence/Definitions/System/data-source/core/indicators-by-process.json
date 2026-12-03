@@ -1,0 +1,31 @@
+{
+  "kind": "data-source",
+  "key": "indicators-by-process",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Indicators by process",
+    "fa": "شاخص‌ها به تفکیک فرآیند"
+  },
+  "description": {
+    "en": "Indicators by process (dashboard).",
+    "fa": "شاخص‌ها به تفکیک فرآیند (داشبورد)."
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record-aggregate",
+    "parameters": {
+      "recordType": "indicators-indicator",
+      "groupBy": "process",
+      "measures": [
+        {
+          "name": "indicators",
+          "fn": "count"
+        }
+      ],
+      "where": {
+        "isActive": true
+      }
+    }
+  }
+}

@@ -36,6 +36,7 @@
         "success",
         "risks",
         "actualEnd",
+        "delayDays",
         "changeNeeded",
         "lessons",
         "status",
