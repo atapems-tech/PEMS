@@ -1,0 +1,47 @@
+{
+  "kind": "help-article",
+  "key": "help-tender-and-contract-finalization",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "مناقصه، ارزیابی پیشنهاد و نهایی‌سازی قرارداد",
+    "en": "Tender, Bid Evaluation and Contract Finalization"
+  },
+  "description": {
+    "fa": "چگونه یک Procurement Package از مناقصه تا انتخاب برنده و رسیدن به یک قرارداد امضاشده و اثربخش پیش می‌رود.",
+    "en": "How a Procurement Package moves from tender through winner selection to an effective, signed contract."
+  },
+  "payload": {
+    "code": "tender-and-contract-finalization",
+    "category": "engineering",
+    "categoryTitle": {
+      "fa": "مهندسی",
+      "en": "Engineering"
+    },
+    "categoryIcon": "bi-file-earmark-text",
+    "categoryOrder": 1,
+    "type": "Workflow",
+    "helpKey": "Tender.Index",
+    "order": 18,
+    "title": {
+      "fa": "مناقصه، ارزیابی پیشنهاد و نهایی‌سازی قرارداد",
+      "en": "Tender, Bid Evaluation and Contract Finalization"
+    },
+    "summary": {
+      "fa": "چگونه یک Procurement Package از مناقصه تا انتخاب برنده و رسیدن به یک قرارداد امضاشده و اثربخش پیش می‌رود.",
+      "en": "How a Procurement Package moves from tender through winner selection to an effective, signed contract."
+    },
+    "body": {
+      "fa": "<p>یک <strong>مناقصه (Tender)</strong> متعلق به یک Procurement Package است و یک مرحله‌ی رسمی و چند-فروشنده‌ای به آن اضافه می‌کند که یک استعلام تک-فروشنده‌ی Procurement Package/MRQ آن را ندارد. فروشندگان باید پیش از پیشنهاد دادن دعوت شوند؛ اگر مناقصه <strong>نیازمند صلاحیت فروشنده</strong> علامت‌گذاری شده باشد، فقط فروشندگانی که صلاحیتشان <em>در لحظه‌ی دعوت</em> تایید شده بود می‌توانند دعوت شوند یا پیشنهاد بدهند - صلاحیت‌سنجی بعدیِ یک فروشنده، مناقصه‌ی از قبل موجود را بازگشایی نمی‌کند.</p><p>پس از باز شدن، فروشندگان دعوت‌شده یک <strong>پیشنهاد (Bid)</strong> ثبت می‌کنند. مقدار اصلی ثبت‌شده هرگز بازنویسی نمی‌شود: یک مذاکره‌ی بعدی ردیف مستقل خودش را با جفت مقدار قبلی/مذاکره‌شده ثبت می‌کند، و فقط فیلد جداگانه‌ی «مقدار مذاکره‌شده» روی پیشنهاد به‌روز می‌شود - مقدار اصلی برای ممیزی دست‌نخورده می‌ماند. ارزیابی <strong>فنی</strong> و <strong>تجاری</strong> همیشه مستقل‌اند: یک پیشنهاد باید تصمیم Passed را روی <em>هر دو</em>، جداگانه ثبت‌شده، داشته باشد پیش از این‌که به‌عنوان برنده انتخاب شود - یک ارزیابی موفق هرگز جای دیگری را نمی‌گیرد.</p><p>انتخاب برنده یک <strong>قرارداد (Contract)</strong> در وضعیت Draft می‌سازد که از قبل با فروشنده و ارزش نهاییِ پیشنهاد برنده پر شده. از آن‌جا قرارداد یک چرخه‌ی واقعی و اجراشونده را طی می‌کند - <strong>Draft → Under Review → Approved → Signed → Effective</strong> - هر گذار با مجوز، و برای مرحله‌ی بازبینی، با ثبت مستقل Approve یا Reject توسط هر رشته‌ی الزامی (مهندسی، بازرسی فنی، حقوقی، مالی، تدارکات، HSE) پیش از رسیدن به تایید نهایی، کنترل می‌شود. کاربری که قرارداد را ایجاد یا ویرایش کرده نمی‌تواند همان قرارداد را تایید کند - این توسط بررسی تفکیک وظایف سمت-سرور اجرا می‌شود، نه فقط پنهان‌شده در رابط کاربری.</p><p>دو اقدام فقط پس از رسیدن قرارداد به Signed یا Effective در دسترس‌اند: صدور <strong>NTP (اخطار شروع به کار)</strong>، و برنامه‌ریزی <strong>جلسه‌ی Kick-off</strong> (که از همان قابلیت Meeting موجود در جاهای دیگر PEMS استفاده می‌کند، نه یک Entity جدا). هیچ‌کدام برای قراردادی که هنوز به آن وضعیت نرسیده قابل ثبت نیستند. تغییرات ارزش پس از امضا (Variation/Change Order) جداگانه درخواست و تایید می‌شوند - ارزش اصلی قرارداد حفظ می‌شود و فقط «ارزش جاری» آن پس از تایید یک تغییر به‌روز می‌شود.</p><p>از وضعیت Effective، قرارداد به یکی از دو شکل پایان می‌یابد. <strong>تکمیل‌شده (Completed)</strong> آن را به‌صورت عادی می‌بندد - اگر قرارداد <strong>نیازمند بازرسی</strong> علامت‌گذاری شده باشد، این کار تا زمانی که حداقل یک برنامه‌ی بازرسی و آزمون (ITP) وصل‌شده وجود نداشته باشد و همه‌ی ردیف‌های آن بسته نشده باشند، مسدود می‌ماند؛ قراردادی که نیاز به بازرسی ندارد بدون آن هم می‌تواند تکمیل شود. <strong>فسخ‌شده (Terminated)</strong> آن را زودتر با ذکر دلیل پایان می‌دهد و فقط تا پیش از رسیدن قرارداد به Completed یا Terminated ممکن است. صفحه‌ی جزئیات قرارداد <strong>خاستگاه تدارکات</strong> آن (Package، مناقصه و پیشنهاد برنده‌ای که از آن‌ها ریشه می‌گیرد) را همراه با اقلام اجرایی‌اش (NTP، جلسه‌ی Kick-off، ITP های وصل‌شده) نشان می‌دهد، و کاوشگر روابط (Relationship Explorer) را می‌توان مستقیماً از یک Procurement Package یا یک قرارداد باز کرد تا همان زنجیره‌ی Package ← مناقصه ← پیشنهاد ← قرارداد ← NTP ← Kick-off ← ITP دیده شود.</p>",
+      "en": "<p>A <strong>Tender</strong> belongs to a Procurement Package and adds a formal, multi-vendor bidding stage that a single Procurement Package/MRQ inquiry does not provide. Vendors must be invited before they can bid; if the tender is marked <strong>Requires Vendor Qualification</strong>, only vendors whose qualification was confirmed <em>at the moment of invitation</em> can be invited or bid - qualifying a vendor afterward does not retroactively unlock an existing tender.</p><p>Once opened, invited vendors submit a <strong>Bid</strong>. The original submitted value is never overwritten: a later negotiation records its own row with a previous/negotiated value pair, and only the bid's separate \"negotiated value\" field is updated - the original stays intact for audit. <strong>Technical</strong> and <strong>Commercial</strong> evaluation are always independent: a bid needs a Passed decision on <em>both</em>, recorded separately, before it can be selected as the winner - one passing evaluation never substitutes for the other.</p><p>Selecting a winner creates a <strong>Contract</strong> in Draft status pre-filled with the winning bid's vendor and final value. From there the contract moves through a real, enforced lifecycle - <strong>Draft → Under Review → Approved → Signed → Effective</strong> - each transition gated by permission and, for the review stage, by every required discipline (Engineering, Technical Inspection, Legal, Finance, Procurement, HSE) independently recording Approve or Reject before the package can move to final approval. A user who created or edited a contract cannot approve that same contract - this is enforced server-side by the Separation-of-Duties check, not just hidden in the UI.</p><p>Two actions are only available once a contract reaches Signed or Effective: issuing an <strong>NTP (Notice to Proceed)</strong>, and scheduling the <strong>Kick-off meeting</strong> (which reuses the same Meeting feature used elsewhere in PEMS, not a separate entity). Neither can be recorded against a contract that hasn't reached that state yet. Value changes after signing (variations/change orders) are requested and approved separately - the contract's original value is preserved and only its \"current value\" is updated once a change is approved.</p><p>From Effective, a contract ends one of two ways. <strong>Completed</strong> closes it out normally - if the contract is marked <strong>Requires Inspection</strong>, this is blocked until at least one linked Inspection &amp; Test Plan (ITP) exists and every one of its line items has closed; a contract with no inspection requirement can complete without one. <strong>Terminated</strong> ends it early with a reason, and is only possible while the contract has not already reached Completed or Terminated. The Contract Details page shows its <strong>Procurement Origin</strong> (the Package, Tender and winning Bid it traces back to) and its execution items (NTP, Kick-off, linked ITPs) together, and the Relationship Explorer can be opened directly from either a Procurement Package or a Contract to see the same Package → Tender → Bid → Contract → NTP → Kick-off → ITP chain.</p>"
+    },
+    "keywords": {
+      "fa": "مناقصه,پیشنهاد,ارزیابی,مذاکره,انتخاب برنده,قرارداد,ntp,kick-off,صلاحیت فروشنده,تکمیل,فسخ,بازرسی,itp,خاستگاه تدارکات",
+      "en": "tender,bid,evaluation,negotiation,winner selection,contract,ntp,kick-off,vendor qualification,completed,terminated,inspection,itp,procurement origin"
+    },
+    "related": [
+      "contracts-overview",
+      "vendors-overview"
+    ]
+  }
+}

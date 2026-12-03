@@ -1,0 +1,47 @@
+{
+  "kind": "help-article",
+  "key": "help-equipment-passport",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "شناسنامه‌ی دیجیتال تجهیز",
+    "en": "Digital Equipment Passport"
+  },
+  "description": {
+    "fa": "صفحه‌ی خودِ تجهیز: هویت، مشخصات، و ارتباط آن با نگهداری و موقعیت.",
+    "en": "The equipment's own page: identity, specifications, and its links to maintenance and location."
+  },
+  "payload": {
+    "code": "equipment-passport",
+    "category": "cmms",
+    "categoryTitle": {
+      "fa": "نگهداری و تعمیرات",
+      "en": "CMMS"
+    },
+    "categoryIcon": "bi-tools",
+    "categoryOrder": 2,
+    "type": "Page",
+    "helpKey": "Equipment.Details",
+    "order": 5,
+    "title": {
+      "fa": "شناسنامه‌ی دیجیتال تجهیز",
+      "en": "Digital Equipment Passport"
+    },
+    "summary": {
+      "fa": "صفحه‌ی خودِ تجهیز: هویت، مشخصات، و ارتباط آن با نگهداری و موقعیت.",
+      "en": "The equipment's own page: identity, specifications, and its links to maintenance and location."
+    },
+    "body": {
+      "fa": "<p>شناسنامه‌ی دیجیتال تجهیز، رکورد کامل یک تجهیز مشخص است: هویت (شماره‌ی تگ، نوع، سازنده، مدل، شماره‌ی سریال)، موقعیت فنی فعلی‌اش (در صورت اتصال)، و داده‌های نگهداری مرتبط (استراتژی‌ها، برنامه‌ها، تاریخچه) که از همان صفحه قابل‌دسترس‌اند.</p><p>این همان رکوردی است که یک استراتژی نگهداری به آن وصل می‌شود (مقاله‌ی استراتژی نگهداری را ببینید) - پس شناسنامه‌ی تجهیز نقطه‌ی شروع طبیعی برای فهمیدن این است که چه کار نگهداری تکرارشونده‌ای روی آن اعمال می‌شود.</p>",
+      "en": "<p>The Digital Equipment Passport is a single equipment's full record: identity (tag number, type, manufacturer, model, serial number), its current Functional Location (if linked), and its related maintenance data (strategies, plans, history) reachable from the same page.</p><p>This is the record that a Maintenance Strategy attaches to (see the Maintenance Strategy article) - so an equipment's passport is the natural starting point for understanding what recurring maintenance work applies to it.</p>"
+    },
+    "keywords": {
+      "fa": "شناسنامه تجهیز,پاسپورت دیجیتال,جزئیات تجهیز",
+      "en": "equipment passport,digital passport,equipment details"
+    },
+    "related": [
+      "equipment-register-overview",
+      "maintenance-strategy-overview"
+    ]
+  }
+}

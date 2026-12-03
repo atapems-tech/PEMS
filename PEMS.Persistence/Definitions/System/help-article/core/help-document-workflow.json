@@ -1,0 +1,67 @@
+{
+  "kind": "help-article",
+  "key": "help-document-workflow",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "گردش‌کار مدرک مهندسی",
+    "en": "Engineering Document Workflow"
+  },
+  "description": {
+    "fa": "چرخه‌ی تاییدشده‌ی مرحله‌به‌مرحله: Draft → Submitted → IDC Review → Checked → Approved → Issued.",
+    "en": "The verified stage-by-stage lifecycle: Draft → Submitted → IDC Review → Checked → Approved → Issued."
+  },
+  "payload": {
+    "code": "document-workflow",
+    "category": "engineering",
+    "categoryTitle": {
+      "fa": "مهندسی",
+      "en": "Engineering"
+    },
+    "categoryIcon": "bi-file-earmark-text",
+    "categoryOrder": 1,
+    "type": "Workflow",
+    "order": 4,
+    "title": {
+      "fa": "گردش‌کار مدرک مهندسی",
+      "en": "Engineering Document Workflow"
+    },
+    "summary": {
+      "fa": "چرخه‌ی تاییدشده‌ی مرحله‌به‌مرحله: Draft → Submitted → IDC Review → Checked → Approved → Issued.",
+      "en": "The verified stage-by-stage lifecycle: Draft → Submitted → IDC Review → Checked → Approved → Issued."
+    },
+    "body": {
+      "fa": "<p>وضعیت مدرک از این مراحل عبور می‌کند: <strong>Draft</strong> (در حال آماده‌سازی) → <strong>Submitted</strong> (ارسال‌شده برای Check) → <strong>Checked</strong> (Check گذرانده‌شده؛ اگر بازبینی بین‌دیسیپلینی درخواست شده باشد، مدرک در این میان در وضعیت <strong>IDC Review</strong> می‌ماند تا همه‌ی دیسیپلین‌های ارجاع‌شده پاسخ دهند) → <strong>Approved</strong> → <strong>Issued</strong>. مدرک همچنین می‌تواند در مرحله‌ی Check یا Approval به <strong>Rejected</strong> یا <strong>Revise &amp; Resubmit</strong> برود - حالت دوم رد نهایی نیست، صریحاً امکان ارسال دوباره بعد از اصلاح را می‌دهد.</p><p><strong>چه کسی چه کاری می‌تواند بکند</strong> (بر اساس محدودیت‌های نقشِ واقعی سیستم تاییدشده): مرحله‌ی Check توسط نقش‌های Engineering Supervisor/Manager/System Admin انجام می‌شود؛ مرحله‌ی تایید رسمی (Approval) علاوه‌بر آن نیاز دارد تاییدکننده خودش سازنده/ویرایشگر همان مدرک نباشد (قاعده‌ی تفکیک وظایف)؛ Issue توسط نقش‌های Document Controller/Engineering Manager/System Admin انجام می‌شود.</p><p>IDC (بازبینی بین‌دیسیپلینی) یک زیرفرآیند مجزا و مشورتی درون همین گردش‌کار است - برای این‌که چگونه کار می‌کند و مهم‌تر، چه کاری <em>انجام نمی‌دهد</em>، مقاله‌ی اختصاصی IDC را ببینید.</p>",
+      "en": "<p>A document's status moves through these stages: <strong>Draft</strong> (being prepared) → <strong>Submitted</strong> (sent for Check) → <strong>Checked</strong> (Check passed; if inter-discipline review was requested, the document sits at <strong>IDC Review</strong> in between until all referred disciplines respond) → <strong>Approved</strong> → <strong>Issued</strong>. A document can also be moved to <strong>Rejected</strong> or <strong>Revise &amp; Resubmit</strong> at the Check or Approval stage - the latter is not a final rejection, it explicitly allows resubmission after correction.</p><p><strong>Who can do what</strong> (verified against the system's actual role gates): the Check stage is performed by Engineering Supervisor/Manager/System Admin roles; the formal Approval stage additionally requires that the approver did not themselves create or edit that same document (a segregation-of-duties rule); Issue is performed by Document Controller/Engineering Manager/System Admin roles.</p><p>IDC (Inter-Discipline Check) is a separate, advisory sub-process within this workflow - see the dedicated IDC article for how it works and, importantly, what it does <em>not</em> do.</p>"
+    },
+    "keywords": {
+      "fa": "گردش کار,وضعیت مدرک,چک,تایید,ابلاغ,رد",
+      "en": "workflow,document status,check,approval,issue,reject"
+    },
+    "related": [
+      "idc-inter-discipline-check",
+      "engineering-documents-details",
+      "concept-document-revision"
+    ],
+    "visuals": [
+      {
+        "type": "WorkflowDiagram",
+        "order": 0,
+        "sourceModule": "EngineeringDocument",
+        "sourceCategory": "Approval",
+        "caption": {
+          "fa": "گردش‌کار تایید مدرک مهندسی (تولیدشده از پیکربندی زنده‌ی گردش‌کار)",
+          "en": "Engineering document approval workflow (generated from the live workflow configuration)"
+        },
+        "legend": {
+          "fa": "مراحل نمایش‌داده‌شده همان پیکربندی واقعیِ منتشرشده‌ی فعلیِ مراحل/گذارها هستند - هرگز یک نسخه‌ی دستیِ جداگانه نیست.",
+          "en": "Stages shown are the actual, currently-published stage/transition configuration - never a manually maintained copy."
+        },
+        "accessibility": {
+          "fa": "نموداری از مراحل گردش‌کار تایید مدرک مهندسی و گذارهای میان آن‌ها، تولیدشده به‌صورت زنده از پیکربندی موتور گردش‌کار.",
+          "en": "Diagram of the engineering document approval workflow stages and the transitions between them, generated live from the workflow engine configuration."
+        }
+      }
+    ]
+  }
+}

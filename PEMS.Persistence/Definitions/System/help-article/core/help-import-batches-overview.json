@@ -1,0 +1,43 @@
+{
+  "kind": "help-article",
+  "key": "help-import-batches-overview",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "واردات مرحله‌ای چگونه کار می‌کند",
+    "en": "How Staged Imports Work"
+  },
+  "description": {
+    "fa": "الگوی جهانیِ Batch مرحله‌ای که هر Import‌کننده‌ی اکسل/داده در PEMS به اشتراک می‌گذارد: آپلود، بازبینی، سپس Commit یا Discard.",
+    "en": "The universal staged-batch pattern shared by every Excel/data importer in PEMS: upload, review, then commit or discard."
+  },
+  "payload": {
+    "code": "import-batches-overview",
+    "category": "cmms",
+    "categoryTitle": {
+      "fa": "نگهداری و تعمیرات",
+      "en": "CMMS"
+    },
+    "categoryIcon": "bi-tools",
+    "categoryOrder": 2,
+    "type": "Concept",
+    "helpKey": "Imports.StagedBatchOverview",
+    "order": 26,
+    "title": {
+      "fa": "واردات مرحله‌ای چگونه کار می‌کند",
+      "en": "How Staged Imports Work"
+    },
+    "summary": {
+      "fa": "الگوی جهانیِ Batch مرحله‌ای که هر Import‌کننده‌ی اکسل/داده در PEMS به اشتراک می‌گذارد: آپلود، بازبینی، سپس Commit یا Discard.",
+      "en": "The universal staged-batch pattern shared by every Excel/data importer in PEMS: upload, review, then commit or discard."
+    },
+    "body": {
+      "fa": "<p>این الگو روی هر Import‌کننده‌ی مرحله‌ای در PEMS اعمال می‌شود (تجهیز، موقعیت فنی، MDR، VDR، تاریخچه‌ی نگهداری، و - با یک تفاوت تاییدشده که پایین ذکر شده - MRS/مواد). آپلود یک فایل هرگز مستقیم در رکوردهای واقعی نمی‌نویسد؛ یک <strong>Batch</strong> در وضعیت <strong>Staging</strong> با یک ردیف به‌ازای هر ردیف تجزیه‌شده‌ی صفحه‌گسترده می‌سازد. هر ردیف یک وضعیت اعتبارسنجی می‌گیرد، و ردیف‌هایی که Import‌کننده به‌صورت خودکار به‌عنوان تکراری درون همان فایل تشخیص می‌دهد، پیش‌فرض از Commit <strong>مستثنی</strong> می‌شوند - بازبین انسانی باید پس از بررسی، صریحاً آن‌ها را شامل کند، هرگز خودکار Commit نمی‌شوند.</p><p>در صفحه‌ی بازبینی، هر ردیف می‌تواند جداگانه شامل یا مستثنی شود («Toggle Row»). <strong>Commit</strong> فقط ردیف‌های شامل‌شده را پردازش می‌کند: ردیفی که با یک رکورد موجود مطابقت دارد (برای تجهیز، تاییدشده با ترکیب شماره‌ی تگ + توضیح) <strong>به‌روزرسانی</strong> می‌شود؛ ردیفی بدون تطابق تازه <strong>ساخته</strong> می‌شود؛ ردیفی با داده‌ی الزامیِ ناقص <strong>رد</strong> می‌شود - نتیجه‌ی Commit شمارش دقیق ساخته/به‌روزرسانی/ردشده را گزارش می‌دهد. <strong>Discard</strong> کل Batch را به‌جای آن کنار می‌گذارد. فیلدهای مرجع خام گرفته‌شده از فایل (مثل شماره‌ی MR یا PO روی یک ایمپورت تجهیز) فقط به‌صورت متن ساده ذخیره می‌شوند - هیچ رکورد دیگری به‌صورت خودکار از آن‌ها ساخته یا وصل نمی‌شود؛ پیوندهای واقعی بعداً توسط یک انسان، از طریق کاوشگر روابط، ساخته می‌شوند.</p><p><strong>تفاوت تاییدشده:</strong> Import‌کننده‌ی MRS/مواد یک روند بازبینیِ کمی متفاوت استفاده می‌کند - ردیف‌ها یک فیلتر وضعیت تطابق دارند و به‌صورت گروهی با انتخاب صریح Commit یا رد می‌شوند، نه الگوی شامل/مستثنی-به‌ازای-هر-ردیف-سپس-یک-Commit که بقیه‌ی Import‌کننده‌ها استفاده می‌کنند. جدول بازبینی صفحه‌بندی‌شده است (مثل هر فهرست بزرگ دیگر در PEMS)، پس آپلود یک فایل بزرگ هرگز نیازمند تقسیم دستی نیست - از فیلتر Match Status (New / Matched / Duplicate / Invalid) و دکمه‌های «Commit ALL ... in entire batch» / «Reject ALL ... in entire batch» آن برای اقدام روی همه‌ی ردیف‌های آن دسته در کل فایل با یک اقدام استفاده کنید، یا برای بازبینی دقیق‌تر، ردیف‌ها را تک‌تک در همان صفحه انتخاب کنید.</p><p><strong>Import VDR - تعارض داده‌ی مرجع Vendor:</strong> Vendor هر ردیف VDR فقط از روی نام تطبیق داده می‌شود (بعد از Trim، بی‌تفاوت به بزرگی/کوچکی حروف) - همان قاعده‌ی هویتی که در همه‌جای دیگر PEMS برای تطبیق خودکار Vendor استفاده می‌شود. اگر بیش از یک رکورد Vendor موجود با همان نام باشد، Import‌کننده حدس نمی‌زند کدام را استفاده کند - آن ردیف Skip می‌شود و ستون Validation پیام تعارض داده‌ی مرجع Vendor را با شناسه‌ی رکوردهای تکراری نشان می‌دهد. ابتدا رکوردهای تکراری Vendor را برطرف کنید، سپس دوباره Import بزنید.</p>",
+      "en": "<p>This applies to every staged importer in PEMS (Equipment, Functional Location, MDR, VDR, Maintenance History, and - with one verified difference noted below - MRS/Material). Uploading a file never writes directly into real records; it creates a <strong>Batch</strong> in a <strong>Staging</strong> status with one row per parsed spreadsheet row. Each row gets a validation status, and rows the importer auto-detects as duplicates within the same file default to <strong>excluded</strong> from commit - the human reviewer must explicitly include them after checking, they are never auto-committed.</p><p>On the Review screen, each row can be individually included or excluded (\"Toggle Row\"). <strong>Commit</strong> processes only the included rows: a row matches an existing record (verified, for Equipment, by Tag Number + Description together) is <strong>updated</strong>; a row with no match is <strong>created</strong> new; a row missing required data is <strong>skipped</strong> - the commit result reports exact created/updated/skipped counts. <strong>Discard</strong> abandons the whole batch instead. Raw reference fields captured from the file (such as an MR or PO number on an equipment import) are stored as plain text only - no other record is automatically created or linked from them; real links are made later by a human, through the Relationship Explorer.</p><p><strong>Verified difference:</strong> the MRS/Material importer uses a slightly different reviewer flow - rows carry a match-status filter and are committed or rejected in bulk by explicit selection, rather than the per-row include/exclude-then-single-commit pattern the other importers use. The review grid is paginated (like every large PEMS list) so uploading a large file never requires splitting it manually - use the Match Status filter (New / Matched / Duplicate / Invalid) and its \"Commit ALL ... in entire batch\" / \"Reject ALL ... in entire batch\" buttons to act on every row of that category across the whole file in one action, or select rows individually on the current page for finer-grained review.</p><p><strong>VDR import - Vendor master-data conflict:</strong> a VDR row's Vendor is resolved by name only (trimmed, case-insensitive), the same identity rule used everywhere else Vendors are auto-matched in PEMS. If more than one existing Vendor record already shares that name, the importer does not guess which one to use - that row is skipped and its Validation column shows a Vendor master-data conflict message naming the duplicate Vendor IDs. Resolve the duplicate Vendor records first, then re-import.</p>"
+    },
+    "keywords": {
+      "fa": "ایمپورت,مرحله بندی,batch,commit,discard,ایمپورت mdr,ایمپورت vdr,ایمپورت تجهیز",
+      "en": "import,staging,batch,commit,discard,mdr import,vdr import,equipment import"
+    }
+  }
+}

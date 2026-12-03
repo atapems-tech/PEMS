@@ -22,9 +22,10 @@ public class HelpKnowledgeSeederTests
         var provider = services.BuildServiceProvider();
         // طبق بخش ۷ سند (Reverse Cross-Link Closure): پیوندهای معکوس به مقالات پایه (مثلاً
         // maintenance-strategy-overview) نیاز دارند آن مقالات از قبل وجود داشته باشند - پس
-        // HelpContentSeeder هم باید قبل از HelpKnowledgeSeeder اجرا شود، دقیقاً همان الگوی
-        // HelpVisualSeederTests.
-        await HelpContentSeeder.SeedAsync(provider);
+        // محتوای پایه (SCRUM-1138: تعریف‌های help-article به‌جای HelpContentSeeder) هم باید قبل از HelpKnowledgeSeeder اعمال شود.
+        // The base content (SCRUM-1138: the help-article definitions in place of HelpContentSeeder) is applied before HelpKnowledgeSeeder.
+        // SCRUM-1139: the knowledge articles are help-article definitions too; the seeder adds only the standard records.
+        await ShippedHelpArticles.ApplyAsync(ctx);
         await HelpKnowledgeSeeder.SeedAsync(provider);
     }
 

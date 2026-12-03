@@ -1,0 +1,66 @@
+{
+  "kind": "help-article",
+  "key": "help-ncr-critical-approval-workflow",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "بستن و تایید NCR بحرانی",
+    "en": "NCR Disposition and Critical Approval"
+  },
+  "description": {
+    "fa": "چرخه‌ی تاییدشده‌ی NCR، و مرحله‌ی تایید مستقل اضافه که فقط برای شدت Critical لازم است.",
+    "en": "The verified NCR lifecycle, and the extra independent-approval step required only for Critical severity."
+  },
+  "payload": {
+    "code": "ncr-critical-approval-workflow",
+    "category": "cmms",
+    "categoryTitle": {
+      "fa": "نگهداری و تعمیرات",
+      "en": "CMMS"
+    },
+    "categoryIcon": "bi-tools",
+    "categoryOrder": 2,
+    "type": "Workflow",
+    "order": 18,
+    "title": {
+      "fa": "بستن و تایید NCR بحرانی",
+      "en": "NCR Disposition and Critical Approval"
+    },
+    "summary": {
+      "fa": "چرخه‌ی تاییدشده‌ی NCR، و مرحله‌ی تایید مستقل اضافه که فقط برای شدت Critical لازم است.",
+      "en": "The verified NCR lifecycle, and the extra independent-approval step required only for Critical severity."
+    },
+    "body": {
+      "fa": "<p>چرخه‌ی وضعیت تاییدشده‌ی یک گزارش عدم‌انطباق: <strong>Open</strong> → (یک Disposition ثبت می‌شود) → برای شدت <strong>Minor</strong>/<strong>Major</strong>، مستقیماً به <strong>Dispositioned</strong>؛ برای شدت <strong>Critical</strong>، ابتدا به <strong>Pending Approval</strong>، که نیازمند تصمیم مستقل مدیر QA/System Admin پیش از رسیدن به <strong>Dispositioned</strong> است (رد آن را به <strong>Open</strong> برمی‌گرداند، نه به Dispositioned). فقط پس از <strong>Dispositioned</strong> است که یک NCR می‌تواند <strong>Closed</strong> شود. این دروازه‌ی تایید اضافه، طبق استدلال خودِ کد، وجود دارد تا یک عدم‌انطباق بحرانی نتواند صرفاً با اختیار همان کسی که Disposition آن را ثبت کرده بسته شود.</p>",
+      "en": "<p>A Non-Conformance Report's verified status flow is: <strong>Open</strong> → (a disposition is recorded) → for <strong>Minor</strong>/<strong>Major</strong> severity, directly to <strong>Dispositioned</strong>; for <strong>Critical</strong> severity, first to <strong>Pending Approval</strong>, requiring an independent QA Manager/System Admin decision before it can reach <strong>Dispositioned</strong> (a Reject sends it back to <strong>Open</strong>, not to Dispositioned). Only once <strong>Dispositioned</strong> can an NCR be <strong>Closed</strong>. This extra approval gate exists, per the code's own reasoning, so a critical non-conformance cannot be closed out on the sole authority of the person who recorded its disposition.</p>"
+    },
+    "keywords": {
+      "fa": "ncr,عدم انطباق,disposition,بحرانی,تایید qa",
+      "en": "ncr,non-conformance,disposition,critical,qa approval"
+    },
+    "related": [
+      "qc-qa-overview",
+      "standard-iso-9001"
+    ],
+    "visuals": [
+      {
+        "type": "WorkflowDiagram",
+        "order": 0,
+        "sourceModule": "NCR",
+        "sourceCategory": "CriticalApproval",
+        "caption": {
+          "fa": "گردش‌کار تایید NCR بحرانی (تولیدشده از پیکربندی زنده‌ی گردش‌کار)",
+          "en": "NCR critical-approval workflow (generated from the live workflow configuration)"
+        },
+        "legend": {
+          "fa": "این گردش‌کار تک‌مرحله‌ای فقط برای NCR هایی با Severity=Critical فراخوانی می‌شود - NCR های Minor/Major بدون آن Disposition و بسته می‌شوند.",
+          "en": "This single-stage workflow is only invoked for NCRs with Severity=Critical - Minor/Major NCRs are dispositioned and closed without it."
+        },
+        "accessibility": {
+          "fa": "نموداری از مرحله‌ی گردش‌کار تایید NCR بحرانی، تولیدشده به‌صورت زنده از پیکربندی موتور گردش‌کار.",
+          "en": "Diagram of the NCR critical-approval workflow stage, generated live from the workflow engine configuration."
+        }
+      }
+    ]
+  }
+}

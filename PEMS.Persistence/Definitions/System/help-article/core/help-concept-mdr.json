@@ -1,0 +1,45 @@
+{
+  "kind": "help-article",
+  "key": "help-concept-mdr",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "MDR",
+    "en": "MDR"
+  },
+  "description": {
+    "fa": "معمولاً «Master Document Register» طبق قرارداد صنعتی - خودِ PEMS این عبارت را عیناً استفاده می‌کند بدون تعریف بسط آن در کد.",
+    "en": "Commonly \"Master Document Register\" industry-wide - PEMS itself uses the term literally without defining an expansion in code."
+  },
+  "payload": {
+    "code": "concept-mdr",
+    "category": "concepts",
+    "categoryTitle": {
+      "fa": "مفاهیم و واژه‌نامه",
+      "en": "Concepts & Glossary"
+    },
+    "categoryIcon": "bi-book",
+    "categoryOrder": 6,
+    "type": "Concept",
+    "order": 1,
+    "title": {
+      "fa": "MDR",
+      "en": "MDR"
+    },
+    "summary": {
+      "fa": "معمولاً «Master Document Register» طبق قرارداد صنعتی - خودِ PEMS این عبارت را عیناً استفاده می‌کند بدون تعریف بسط آن در کد.",
+      "en": "Commonly \"Master Document Register\" industry-wide - PEMS itself uses the term literally without defining an expansion in code."
+    },
+    "body": {
+      "fa": "<p><strong>معنای عمومی:</strong> در کنترل مدارک مهندسی، MDR معمولاً به «Master Document Register» (یا «Master Deliverables Register») اشاره دارد - فهرست اصلی همه‌ی مدارک/تحویل‌دادنی‌هایی که یک پروژه باید تولید کند.</p><p><strong>پیاده‌سازی در PEMS (تاییدشده):</strong> یک Import‌کننده‌ی مرحله‌ای اکسل (MDRImportController/MDRImportService) که یک صفحه‌گسترده‌ی MDR را بارگذاری، ردیف‌ها را با دیسیپلین‌ها تطبیق، و طبق همان الگوی Batch مرحله‌ای بقیه‌ی Import‌کننده‌های PEMS Commit می‌کند. خودِ کد هرگز بسط را ننوشته - این صفحه معنای رایج صنعتی را صریحاً به‌عنوان قرارداد بیرونی بیان می‌کند، نه تعریف داخلی PEMS.</p>",
+      "en": "<p><strong>Generic meaning:</strong> in engineering document control, MDR commonly stands for \"Master Document Register\" (or \"Master Deliverables Register\") - the master list of all documents/deliverables a project must produce, with their planned and actual issue status.</p><p><strong>PEMS implementation (verified):</strong> a staged Excel importer (MDRImportController/MDRImportService) that loads an MDR spreadsheet, matches rows to disciplines, and commits them following the same staged batch pattern as every other PEMS importer (see \"How Staged Imports Work\"). The codebase never spells out the expansion itself - this page states the common industry meaning explicitly as external convention, not as a PEMS-internal definition.</p>"
+    },
+    "keywords": {
+      "fa": "mdr,ثبت اصلی مدارک",
+      "en": "mdr,master document register,document control"
+    },
+    "related": [
+      "import-batches-overview"
+    ]
+  }
+}

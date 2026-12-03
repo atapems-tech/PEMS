@@ -1,0 +1,46 @@
+{
+  "kind": "help-article",
+  "key": "help-concept-maintenance-strategy",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "استراتژی نگهداری",
+    "en": "Maintenance Strategy"
+  },
+  "description": {
+    "fa": "پیوند میان یک تجهیز و برنامه‌ی نگهداری تکرارشونده‌اش - می‌تواند دستی نوشته شود یا از یک تصمیم تاییدشده‌ی RCM تولید شود.",
+    "en": "The link between an equipment and its recurring maintenance plan - can be authored manually or produced by an approved RCM decision."
+  },
+  "payload": {
+    "code": "concept-maintenance-strategy",
+    "category": "concepts",
+    "categoryTitle": {
+      "fa": "مفاهیم و واژه‌نامه",
+      "en": "Concepts & Glossary"
+    },
+    "categoryIcon": "bi-book",
+    "categoryOrder": 6,
+    "type": "Concept",
+    "order": 14,
+    "title": {
+      "fa": "استراتژی نگهداری",
+      "en": "Maintenance Strategy"
+    },
+    "summary": {
+      "fa": "پیوند میان یک تجهیز و برنامه‌ی نگهداری تکرارشونده‌اش - می‌تواند دستی نوشته شود یا از یک تصمیم تاییدشده‌ی RCM تولید شود.",
+      "en": "The link between an equipment and its recurring maintenance plan - can be authored manually or produced by an approved RCM decision."
+    },
+    "body": {
+      "fa": "<p><strong>معنای عمومی:</strong> رویکرد تعریف‌شده (پیشگیرانه/پیش‌بینانه/اصلاحی، و محرک‌های آن) برای نگهداری یک تجهیز مشخص، در برابر تکیه بر کار واکنشیِ موردی.</p><p><strong>پیاده‌سازی در PEMS (تاییدشده):</strong> به‌ازای هر تجهیز تعریف می‌شود - نوع استراتژی، نوع محرک، دوره‌ی بازبینی، و به‌صورت اختیاری حالت خرابی/دسته‌ی پیامد. می‌تواند مستقیم توسط کاربر ساخته شود، یا وقتی یک Decision تاییدشده‌ی RCM روی یک تجهیز مشخص Apply می‌شود، خودکار تولید شود.</p>",
+      "en": "<p><strong>Generic meaning:</strong> the defined approach (preventive/predictive/corrective, and its triggers) for maintaining a specific piece of equipment, as opposed to relying on ad-hoc reactive work.</p><p><strong>PEMS implementation (verified):</strong> defined per equipment - strategy type, trigger type (e.g. calendar-based), review frequency, and optionally the failure mode/consequence category it addresses. Can be created directly by a user, or generated automatically when an approved RCM Decision is Applied to a specific equipment instance.</p>"
+    },
+    "keywords": {
+      "fa": "استراتژی نگهداری",
+      "en": "maintenance strategy,preventive maintenance,trigger"
+    },
+    "related": [
+      "maintenance-strategy-overview",
+      "rcm-fmea-overview"
+    ]
+  }
+}

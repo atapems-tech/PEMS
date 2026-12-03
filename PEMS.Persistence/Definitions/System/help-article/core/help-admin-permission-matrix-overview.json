@@ -1,0 +1,47 @@
+{
+  "kind": "help-article",
+  "key": "help-admin-permission-matrix-overview",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ماتریس مجوزها",
+    "en": "Permission Matrix"
+  },
+  "description": {
+    "fa": "نمای یک‌صفحه‌ای از این‌که کدام نقش کدام اقدام را در کدام ماژول می‌تواند انجام دهد.",
+    "en": "A single-screen view of which role can do which action, across modules."
+  },
+  "payload": {
+    "code": "admin-permission-matrix-overview",
+    "category": "administration",
+    "categoryTitle": {
+      "fa": "مدیریت سامانه",
+      "en": "Administration"
+    },
+    "categoryIcon": "bi-shield-lock",
+    "categoryOrder": 4,
+    "type": "Page",
+    "helpKey": "Admin.PermissionMatrix.Index",
+    "order": 19,
+    "title": {
+      "fa": "ماتریس مجوزها",
+      "en": "Permission Matrix"
+    },
+    "summary": {
+      "fa": "نمای یک‌صفحه‌ای از این‌که کدام نقش کدام اقدام را در کدام ماژول می‌تواند انجام دهد.",
+      "en": "A single-screen view of which role can do which action, across modules."
+    },
+    "body": {
+      "fa": "<p>ماتریس مجوزها یک نمای یک‌صفحه‌ای از اعطای مجوزهای پویا و ماژول‌محور ارائه می‌دهد (کدام نقش می‌تواند View/Create/Edit/Delete/... را در کدام ماژول انجام دهد) - برای ممیزی دسترسی در یک نگاه، به‌جای بررسی جداگانه‌ی تنظیمات هر ماژول، مفید است.</p>",
+      "en": "<p>The Permission Matrix gives a single-screen view of the dynamic, module-based permission grants (which role can View/Create/Edit/Delete/etc. in which module) - useful for auditing access at a glance instead of checking each module's configuration separately.</p>"
+    },
+    "keywords": {
+      "fa": "ماتریس مجوز,مجوزها,کنترل دسترسی",
+      "en": "permission matrix,permissions,access control"
+    },
+    "related": [
+      "users-roles-permissions-overview",
+      "admin-roles-overview"
+    ]
+  }
+}

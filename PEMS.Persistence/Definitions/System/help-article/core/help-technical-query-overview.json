@@ -1,0 +1,62 @@
+{
+  "kind": "help-article",
+  "key": "help-technical-query-overview",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "TQ / TSR / RFI",
+    "en": "TQ / TSR / RFI"
+  },
+  "description": {
+    "fa": "چرخه‌ی تاییدشده‌ی پرسش-پاسخ، شامل حلقه‌ی بازگشتی Reopen به دیسیپلین پاسخ‌دهنده.",
+    "en": "The verified query-response lifecycle, including the Reopen loop back to the responding discipline."
+  },
+  "payload": {
+    "code": "technical-query-overview",
+    "category": "engineering",
+    "categoryTitle": {
+      "fa": "مهندسی",
+      "en": "Engineering"
+    },
+    "categoryIcon": "bi-file-earmark-text",
+    "categoryOrder": 1,
+    "type": "Workflow",
+    "helpKey": "TechnicalQuery.Index",
+    "order": 13,
+    "title": {
+      "fa": "TQ / TSR / RFI",
+      "en": "TQ / TSR / RFI"
+    },
+    "summary": {
+      "fa": "چرخه‌ی تاییدشده‌ی پرسش-پاسخ، شامل حلقه‌ی بازگشتی Reopen به دیسیپلین پاسخ‌دهنده.",
+      "en": "The verified query-response lifecycle, including the Reopen loop back to the responding discipline."
+    },
+    "body": {
+      "fa": "<p>یک پرسش با یکی از سه نوع تاییدشده - <strong>TQ</strong>، <strong>TSR</strong> یا <strong>RFI</strong> (کد پایه TQ را «Technical Query» تعریف می‌کند؛ بسطی برای TSR در کد تعریف نشده، پس همین‌طور که هست نمایش داده می‌شود، نه حدس‌زده) - برای یک پروژه و دیسیپلین ثبت می‌شود. چرخه‌ی وضعیت تاییدشده‌ی آن: <strong>Open</strong> → (دیسیپلین مسئول پاسخ می‌دهد) → <strong>Pending Confirmation</strong> → یا <strong>Closed</strong> (ثبت‌کننده پاسخ را تایید می‌کند) یا <strong>Reopened</strong> (ثبت‌کننده پاسخ را رد می‌کند، که آن را برای پاسخ دوباره به دیسیپلین پاسخ‌دهنده برمی‌گرداند).</p>",
+      "en": "<p>A query is raised with one of three verified types - <strong>TQ</strong>, <strong>TSR</strong> or <strong>RFI</strong> (the codebase defines TQ as \"Technical Query\"; it does not define an expansion for TSR, so it is shown here as-is rather than guessed) - against a project and discipline. Its verified status flow is: <strong>Open</strong> → (the responsible discipline responds) → <strong>Pending Confirmation</strong> → either <strong>Closed</strong> (the raiser confirms the response) or <strong>Reopened</strong> (the raiser rejects the response, which sends it back to the responding discipline for another answer).</p>"
+    },
+    "keywords": {
+      "fa": "tq,tsr,rfi,پرسش فنی,بازگشایی",
+      "en": "tq,tsr,rfi,technical query,reopen"
+    },
+    "related": [
+      "engineering-documents-overview"
+    ],
+    "visuals": [
+      {
+        "type": "WorkflowDiagram",
+        "order": 0,
+        "sourceModule": "TechnicalQuery",
+        "sourceCategory": "Response",
+        "caption": {
+          "fa": "گردش‌کار پاسخ‌دهی TQ/TSR/RFI (تولیدشده از پیکربندی زنده‌ی گردش‌کار)",
+          "en": "TQ/TSR/RFI response workflow (generated from the live workflow configuration)"
+        },
+        "accessibility": {
+          "fa": "نموداری از مراحل و گذارهای گردش‌کار پاسخ‌دهی پرسش فنی، شامل حلقه‌ی بازگشتی Reopen به دیسیپلین پاسخ‌دهنده، تولیدشده به‌صورت زنده از پیکربندی موتور گردش‌کار.",
+          "en": "Diagram of the technical query response workflow stages and transitions, including the Reopen loop back to the responding discipline, generated live from the workflow engine configuration."
+        }
+      }
+    ]
+  }
+}

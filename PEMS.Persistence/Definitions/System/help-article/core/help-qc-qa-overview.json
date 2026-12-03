@@ -1,0 +1,47 @@
+{
+  "kind": "help-article",
+  "key": "help-qc-qa-overview",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "QC / QA",
+    "en": "QC / QA"
+  },
+  "description": {
+    "fa": "برنامه‌ی بازرسی و آزمون (ITP) و گزارش عدم‌انطباق (NCR) - هرکدام برای چه چیزی است.",
+    "en": "Inspection & Test Plans and Non-Conformance Reports - what each one is for."
+  },
+  "payload": {
+    "code": "qc-qa-overview",
+    "category": "cmms",
+    "categoryTitle": {
+      "fa": "نگهداری و تعمیرات",
+      "en": "CMMS"
+    },
+    "categoryIcon": "bi-tools",
+    "categoryOrder": 2,
+    "type": "Module",
+    "helpKey": "QC.Index",
+    "order": 17,
+    "title": {
+      "fa": "QC / QA",
+      "en": "QC / QA"
+    },
+    "summary": {
+      "fa": "برنامه‌ی بازرسی و آزمون (ITP) و گزارش عدم‌انطباق (NCR) - هرکدام برای چه چیزی است.",
+      "en": "Inspection & Test Plans and Non-Conformance Reports - what each one is for."
+    },
+    "body": {
+      "fa": "<p>مرکز QC/QA دو نوع شیء تاییدشده را پوشش می‌دهد. <strong>برنامه‌ی بازرسی و آزمون (ITP)</strong> به‌صورت <strong>Draft</strong> شروع می‌شود، با تایید به <strong>Active</strong> می‌رود، و آیتم‌های خط آن از <strong>Pending</strong> به <strong>Notified</strong> (یک نقطه‌ی توقف اعلام شده) و سپس با ثبت نتیجه‌ی بازرسی به <strong>Passed</strong> یا <strong>Failed</strong> می‌روند. <strong>گزارش عدم‌انطباق (NCR)</strong> با یک <strong>شدت (Severity)</strong> <strong>Minor</strong>، <strong>Major</strong> یا <strong>Critical</strong> و یک دیسیپلین QC (مفهومی جدا از دیسیپلین‌های مهندسی) ثبت می‌شود - برای گردش‌کار تاییدشده‌ی Disposition/بستن آن، شامل مرحله‌ی تایید اضافه‌ای که فقط برای NCR های Critical اعمال می‌شود، مقاله‌ی اختصاصی NCR را ببینید.</p>",
+      "en": "<p>The QC/QA hub covers two verified object types. An <strong>Inspection &amp; Test Plan (ITP)</strong> starts as <strong>Draft</strong>, is approved to become <strong>Active</strong>, and its individual line items move from <strong>Pending</strong> to <strong>Notified</strong> (a hold point has been raised) to either <strong>Passed</strong> or <strong>Failed</strong> once an inspection result is recorded. A <strong>Non-Conformance Report (NCR)</strong> is raised with a <strong>Severity</strong> of <strong>Minor</strong>, <strong>Major</strong> or <strong>Critical</strong> and a QC discipline (a separate concept from engineering disciplines) - see the dedicated NCR article for its verified disposition/closure workflow, including the extra approval step that only applies to Critical NCRs.</p>"
+    },
+    "keywords": {
+      "fa": "qc,qa,itp,ncr,برنامه بازرسی و آزمون",
+      "en": "qc,qa,itp,ncr,inspection and test plan"
+    },
+    "related": [
+      "ncr-critical-approval-workflow",
+      "standard-iso-9001"
+    ]
+  }
+}

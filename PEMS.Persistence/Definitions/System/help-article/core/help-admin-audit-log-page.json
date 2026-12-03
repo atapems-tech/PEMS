@@ -1,0 +1,46 @@
+{
+  "kind": "help-article",
+  "key": "help-admin-audit-log-page",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "گزارش ممیزی — راهنمای صفحه",
+    "en": "Audit Log — Screen Guide"
+  },
+  "description": {
+    "fa": "چگونه گزارش ممیزی را بر اساس موجودیت یا کاربر فیلتر کنید.",
+    "en": "How to filter the audit log by entity or by user."
+  },
+  "payload": {
+    "code": "admin-audit-log-page",
+    "category": "administration",
+    "categoryTitle": {
+      "fa": "مدیریت سامانه",
+      "en": "Administration"
+    },
+    "categoryIcon": "bi-shield-lock",
+    "categoryOrder": 4,
+    "type": "Page",
+    "helpKey": "Admin.AuditLog.Index",
+    "order": 20,
+    "title": {
+      "fa": "گزارش ممیزی — راهنمای صفحه",
+      "en": "Audit Log — Screen Guide"
+    },
+    "summary": {
+      "fa": "چگونه گزارش ممیزی را بر اساس موجودیت یا کاربر فیلتر کنید.",
+      "en": "How to filter the audit log by entity or by user."
+    },
+    "body": {
+      "fa": "<p>این صفحه به شما اجازه می‌دهد ردگیری خودکار رویدادها را بر اساس نام موجودیت و کاربری که تغییر را انجام داده فیلتر کنید، با صفحه‌بندی برای نتایج بزرگ. برای این‌که چه چیزی ثبت می‌شود و چرا، مقاله‌ی عمومی «ردگیری رویدادها» را ببینید.</p>",
+      "en": "<p>This screen lets you filter the automatic audit trail by entity name and by the user who made the change, with paging for large result sets. See the general Audit Trail article for what gets recorded and why.</p>"
+    },
+    "keywords": {
+      "fa": "صفحه گزارش ممیزی,فیلتر ممیزی",
+      "en": "audit log screen,filter audit log"
+    },
+    "related": [
+      "audit-trail-overview"
+    ]
+  }
+}

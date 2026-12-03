@@ -1,0 +1,46 @@
+{
+  "kind": "help-article",
+  "key": "help-maintenance-plans-overview",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "برنامه‌های نگهداری",
+    "en": "Maintenance Plans"
+  },
+  "description": {
+    "fa": "برنامه‌ی نگهداری چگونه کار تکرارشونده را از یک استراتژی نگهداری زمان‌بندی می‌کند.",
+    "en": "How a Maintenance Plan schedules recurring work from a Maintenance Strategy."
+  },
+  "payload": {
+    "code": "maintenance-plans-overview",
+    "category": "cmms",
+    "categoryTitle": {
+      "fa": "نگهداری و تعمیرات",
+      "en": "CMMS"
+    },
+    "categoryIcon": "bi-tools",
+    "categoryOrder": 2,
+    "type": "Page",
+    "helpKey": "MaintenancePlans.Index",
+    "order": 8,
+    "title": {
+      "fa": "برنامه‌های نگهداری",
+      "en": "Maintenance Plans"
+    },
+    "summary": {
+      "fa": "برنامه‌ی نگهداری چگونه کار تکرارشونده را از یک استراتژی نگهداری زمان‌بندی می‌کند.",
+      "en": "How a Maintenance Plan schedules recurring work from a Maintenance Strategy."
+    },
+    "body": {
+      "fa": "<p>برنامه‌ی نگهداری، لایه‌ی قابل‌زمان‌بندیِ ساخته‌شده روی یک استراتژی نگهداری است - می‌تواند بر اساس تقویم، بر اساس کارکرد/مصرف، یا هر دو فعال شود، و تاریخ سررسید بعدی را ردیابی می‌کند. این صفحه همه‌ی برنامه‌ها را فهرست می‌کند؛ زمان‌بندی هر برنامه همان چیزی است که نهایتاً کار نگهداریِ تکرارشونده را برای تجهیزش تولید می‌کند.</p>",
+      "en": "<p>A Maintenance Plan is the schedulable layer built on top of a Maintenance Strategy - it can trigger on a calendar basis, a meter/usage basis, or both, and tracks the next due date. This page lists all plans; each plan's schedule is what eventually generates recurring maintenance work for its equipment.</p>"
+    },
+    "keywords": {
+      "fa": "برنامه نگهداری,زمان‌بندی pm,تاریخ سررسید",
+      "en": "maintenance plan,pm schedule,next due date"
+    },
+    "related": [
+      "maintenance-strategy-overview"
+    ]
+  }
+}

@@ -26,9 +26,9 @@ Owners:
 | `FailureMechanismSeeder` | Failure mechanisms | extensible | ISO 14224 baseline plus customer codes | moved: reference-data/core/failure-mechanism.json (803) | confirmed 2026-11-25 |
 | `FailureModeSeeder` | Failure modes per equipment class, mode to cause links | extensible | ISO 14224 baseline plus customer codes | not moved | confirmed 2026-11-25 |
 | `GasTestSeeder` | Gas parameter limits, gas test validity rule | application | Safety limits the customer sets; common industry defaults only | not moved | confirmed 2026-11-25 |
-| `HelpContentSeeder` | Help articles and categories | platform | Product documentation, updated with every release | not moved | confirmed 2026-11-25 |
-| `HelpKnowledgeSeeder` | Help knowledge layer (concepts, standard references) | platform | Product documentation | not moved | confirmed 2026-11-25 |
-| `HelpVisualSeeder` | Help visuals | platform | Product documentation | not moved | confirmed 2026-11-25 |
+| `HelpContentSeeder` | Help articles and categories | platform | Product documentation, updated with every release | moved: help-article/core/help-*.json, 61 articles (1138) | confirmed 2026-11-25 |
+| `HelpKnowledgeSeeder` | Help knowledge layer (concepts, standard references) | platform | Product documentation | moved: help-article/core/help-concept-*, help-discipline-*, help-standard-*, 29 articles (1139); the 8 standard records stay in the seeder (official addresses, decision 1141) | confirmed 2026-11-25 |
+| `HelpVisualSeeder` | Help visuals | platform | Product documentation | moved: the "visuals" of help-article/core/help-*.json, 12 visuals (1137, 1138) | confirmed 2026-11-25 |
 | `IrnDispositionWorkflowSeeder` | Workflow: irn-disposition | platform | Shipped workflow document (SCRUM-517); a customised workflow keeps its version and shows the upstream diff | moved: Workflow/Shipped/irn-disposition.workflow.json (804) | confirmed 2026-11-25 |
 | `IrnHoldResolutionWorkflowSeeder` | Workflow: irn-hold-resolution | platform | Shipped workflow document (SCRUM-517); a customised workflow keeps its version and shows the upstream diff | moved: Workflow/Shipped/irn-hold-resolution.workflow.json (804) | confirmed 2026-11-25 |
 | `LetterTemplateSeeder` | Internal letter templates | extensible | Templates ship; customers copy and edit them (their edit must survive) | not moved | confirmed 2026-11-25 |

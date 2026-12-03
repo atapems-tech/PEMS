@@ -1,0 +1,43 @@
+{
+  "kind": "help-article",
+  "key": "help-inspections-overview",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "بازرسی‌ها",
+    "en": "Inspections"
+  },
+  "description": {
+    "fa": "فعالیت بازرسی ثبت‌شده، جدا از یک دستور کار کامل نگهداری.",
+    "en": "Recorded inspection activity, distinct from a full maintenance work order."
+  },
+  "payload": {
+    "code": "inspections-overview",
+    "category": "cmms",
+    "categoryTitle": {
+      "fa": "نگهداری و تعمیرات",
+      "en": "CMMS"
+    },
+    "categoryIcon": "bi-tools",
+    "categoryOrder": 2,
+    "type": "Page",
+    "helpKey": "Inspections.Index",
+    "order": 16,
+    "title": {
+      "fa": "بازرسی‌ها",
+      "en": "Inspections"
+    },
+    "summary": {
+      "fa": "فعالیت بازرسی ثبت‌شده، جدا از یک دستور کار کامل نگهداری.",
+      "en": "Recorded inspection activity, distinct from a full maintenance work order."
+    },
+    "body": {
+      "fa": "<p>این صفحه رکوردهای بازرسی را فهرست می‌کند - فعالیتی سبک‌تر از یک دستور کار کامل نگهداری، برای ثبت فعالیت بررسی وضعیت روی تجهیزات/دارایی‌ها.</p>",
+      "en": "<p>This page lists inspection records - a lighter-weight activity than a full maintenance work order, used to record condition-checking activity on equipment/assets.</p>"
+    },
+    "keywords": {
+      "fa": "بازرسی,بازرسی‌ها",
+      "en": "inspection,inspections"
+    }
+  }
+}

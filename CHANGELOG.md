@@ -11,6 +11,12 @@ and theme and were reconstructed from the git history (initial import 2026-09-05
 - SCRUM-1114: the visibility catalogue of the navigation visibility page (12 modules, 26 CmmsIntegration items with their permission resource, label, order and the Maintenance Planning subgroup) is the `visibility` block of the same definition; `NavigationCatalog` keeps its members and reads it.
 - SCRUM-1114: the `menu` kind takes `activeControllers` and `activeArea` on an item and an optional `visibility` block; existing menu definitions are unchanged.
 
+## 2026-12-04 - SCRUM-1108: Team registered for the generic entity provider (hamid)
+
+### Added
+
+- SCRUM-1108 (Robust DEC B5): `Team` is registered in `EntityCatalogDefaults` with the permissions the Team operations check (read `Team.View`, create `Team.Create`, edit `Team.Edit`). Its readable fields are Code, Name, MaintenanceGroupId, SupervisorEmployeeId, Shift, ParentTeamId, NodeKind, IsActive and CreatedDate. Nothing is writable yet. Definitions may now read teams with `entity` and `entity-options` (for example a team choice), and no existing definition changes.
+
 ## 2026-12-04 - SCRUM-1099: G3 ratchet on Persian-only C# literals (hamid)
 
 ### Added

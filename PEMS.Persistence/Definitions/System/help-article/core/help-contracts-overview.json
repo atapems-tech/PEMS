@@ -1,0 +1,46 @@
+{
+  "kind": "help-article",
+  "key": "help-contracts-overview",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "قراردادها",
+    "en": "Contracts"
+  },
+  "description": {
+    "fa": "یک رکورد قرارداد چه چیزی را ردیابی می‌کند، و مجموعه‌ی وضعیتِ تاییدشده‌ای که رابط کاربری ارائه می‌دهد.",
+    "en": "What a contract record tracks, and the verified status set offered by the UI."
+  },
+  "payload": {
+    "code": "contracts-overview",
+    "category": "engineering",
+    "categoryTitle": {
+      "fa": "مهندسی",
+      "en": "Engineering"
+    },
+    "categoryIcon": "bi-file-earmark-text",
+    "categoryOrder": 1,
+    "type": "Page",
+    "helpKey": "Contract.Index",
+    "order": 15,
+    "title": {
+      "fa": "قراردادها",
+      "en": "Contracts"
+    },
+    "summary": {
+      "fa": "یک رکورد قرارداد چه چیزی را ردیابی می‌کند، و مجموعه‌ی وضعیتِ تاییدشده‌ای که رابط کاربری ارائه می‌دهد.",
+      "en": "What a contract record tracks, and the verified status set offered by the UI."
+    },
+    "body": {
+      "fa": "<p>یک قرارداد یک پروژه را به یک وندور وصل می‌کند و شماره‌ی قرارداد، محدوده‌ی کار، ارزش/ارز، و تاریخ‌های شروع/پایان را ثبت می‌کند. وضعیت آن از طریق یک منوی کشویی با دقیقاً چهار مقدار تاییدشده تغییر می‌کند - <strong>Draft</strong>، <strong>Active</strong>، <strong>Completed</strong>، <strong>Terminated</strong> - و، برخلاف بیشتر چرخه‌های دیگر PEMS در این راهنما، سیستم در حال حاضر ترتیب سخت‌گیرانه‌ای بین آن‌ها اجرا نمی‌کند؛ هر کدام از این چهار مورد از هر مورد دیگری قابل‌انتخاب است. تغییر وضعیت نیازمند مجوز «Contracts / Approve» است.</p>",
+      "en": "<p>A contract links a project to a vendor and records the contract number, scope of work, value/currency, and start/end dates. Its status is changed via a dropdown offering exactly four verified values - <strong>Draft</strong>, <strong>Active</strong>, <strong>Completed</strong>, <strong>Terminated</strong> - and, unlike most other PEMS lifecycles in this Help system, the system does not currently enforce a strict order between them; any of the four can be selected from any other. Changing status requires the \"Contracts / Approve\" permission.</p>"
+    },
+    "keywords": {
+      "fa": "قرارداد,وندور,محدوده کار",
+      "en": "contract,vendor,scope of work"
+    },
+    "related": [
+      "vendors-overview"
+    ]
+  }
+}

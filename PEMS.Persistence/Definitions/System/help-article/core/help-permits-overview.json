@@ -1,0 +1,63 @@
+{
+  "kind": "help-article",
+  "key": "help-permits-overview",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "مجوز انجام کار (Permit to Work)",
+    "en": "Permit to Work"
+  },
+  "description": {
+    "fa": "چرخه‌ی عمر مجوز، و این‌که ایزوله‌سازی تجهیز (LOTO) چگونه در آن جای می‌گیرد.",
+    "en": "The permit lifecycle, and how equipment isolation (LOTO) fits into it."
+  },
+  "payload": {
+    "code": "permits-overview",
+    "category": "cmms",
+    "categoryTitle": {
+      "fa": "نگهداری و تعمیرات",
+      "en": "CMMS"
+    },
+    "categoryIcon": "bi-tools",
+    "categoryOrder": 2,
+    "type": "Workflow",
+    "helpKey": "Permits.Index",
+    "order": 13,
+    "title": {
+      "fa": "مجوز انجام کار (Permit to Work)",
+      "en": "Permit to Work"
+    },
+    "summary": {
+      "fa": "چرخه‌ی عمر مجوز، و این‌که ایزوله‌سازی تجهیز (LOTO) چگونه در آن جای می‌گیرد.",
+      "en": "The permit lifecycle, and how equipment isolation (LOTO) fits into it."
+    },
+    "body": {
+      "fa": "<p>مجوز انجام کار مراحل Draft → Submitted → Under Review → Approved → Issued → Active → (در صورت نیاز Suspended) → Closed - یا Cancelled/Rejected/Revoked را طی می‌کند. جایی که ایزوله‌سازی انرژی خطرناک لازم است، نقاط ایزوله به‌عنوان بخشی از خودِ مجوز مدیریت می‌شوند (علامت‌گذاری ایزوله ← تایید ← رفع ایزوله بعد از اتمام کار) - نه به‌عنوان یک ماژول مستقل جدا - پس وضعیت ایزوله همیشه به یک مجوز مشخص وصل است.</p>",
+      "en": "<p>A Permit to Work moves through Draft → Submitted → Under Review → Approved → Issued → Active → (Suspended if needed) → Closed - or Cancelled/Rejected/Revoked. Where hazardous energy isolation is required, isolation points are managed as part of the permit itself (mark isolated → verify → de-isolate when work is complete) rather than as a separate standalone module - so isolation status is always tied to a specific permit.</p>"
+    },
+    "keywords": {
+      "fa": "مجوز کار,ایزوله سازی,قفل گذاری و برچسب گذاری",
+      "en": "permit,permit to work,isolation,loto,lockout tagout"
+    },
+    "related": [
+      "concept-permit-to-work",
+      "concept-isolation-loto"
+    ],
+    "visuals": [
+      {
+        "type": "WorkflowDiagram",
+        "order": 0,
+        "sourceModule": "Permit",
+        "sourceCategory": "PermitApproval",
+        "caption": {
+          "fa": "گردش‌کار تایید مجوز کار (تولیدشده از پیکربندی زنده‌ی گردش‌کار)",
+          "en": "Permit approval workflow (generated from the live workflow configuration)"
+        },
+        "accessibility": {
+          "fa": "نموداری از مراحل گردش‌کار تایید مجوز کار (بازبینی HSE، تایید نگهداری‌وتعمیرات، تایید عملیات) و گذارهای میان آن‌ها، تولیدشده به‌صورت زنده از پیکربندی موتور گردش‌کار.",
+          "en": "Diagram of the permit approval workflow stages (HSE Review, Maintenance Approval, Operations Approval) and the transitions between them, generated live from the workflow engine configuration."
+        }
+      }
+    ]
+  }
+}

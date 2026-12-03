@@ -1,0 +1,47 @@
+{
+  "kind": "help-article",
+  "key": "help-vendors-overview",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "وندورها و امتیاز ریسک",
+    "en": "Vendors and Risk Score"
+  },
+  "description": {
+    "fa": "امتیاز ریسک یک وندور واقعاً چگونه محاسبه می‌شود - کاملاً بر اساس تاریخچه‌ی ارسال VDR آن.",
+    "en": "How a vendor's Risk Score is actually calculated - entirely from its VDR submission history."
+  },
+  "payload": {
+    "code": "vendors-overview",
+    "category": "engineering",
+    "categoryTitle": {
+      "fa": "مهندسی",
+      "en": "Engineering"
+    },
+    "categoryIcon": "bi-file-earmark-text",
+    "categoryOrder": 1,
+    "type": "Page",
+    "helpKey": "Vendor.Index",
+    "order": 16,
+    "title": {
+      "fa": "وندورها و امتیاز ریسک",
+      "en": "Vendors and Risk Score"
+    },
+    "summary": {
+      "fa": "امتیاز ریسک یک وندور واقعاً چگونه محاسبه می‌شود - کاملاً بر اساس تاریخچه‌ی ارسال VDR آن.",
+      "en": "How a vendor's Risk Score is actually calculated - entirely from its VDR submission history."
+    },
+    "body": {
+      "fa": "<p><strong>امتیاز ریسک (Risk Score)</strong> یک وندور (۰ = کم‌ترین ریسک، ۱ = بیشترین ریسک) یک فرمول وزن‌دار و تاییدشده است: <strong>۴۰٪</strong> نرخ تاخیر ارسال در آیتم‌های VDR آن وندور، <strong>۴۰٪</strong> نرخ اصلاح دوباره (چند بار یک ارسالِ بازبینی‌شده نیازمند ارسال دوباره تشخیص داده شده)، و <strong>۲۰٪</strong> معکوسِ نرخ بسته‌شدن آیتم‌های VDR آن. امتیاز نهایی به <strong>سطح ریسک</strong> <strong>Low</strong> (&lt; 0.25)، <strong>Medium</strong> (&lt; 0.55) یا <strong>High</strong> (≥ 0.55) نگاشت می‌شود. وندوری که اصلاً آیتم VDR ندارد <strong>Unknown</strong> نمایش داده می‌شود، نه کم‌ریسک. این یعنی امتیاز فقط عملکرد مدارک VDR را نشان می‌دهد - یک رتبه‌بندی کلی کیفیت یا مالی وندور نیست.</p>",
+      "en": "<p>A vendor's <strong>Risk Score</strong> (0 = lowest risk, 1 = highest) is a weighted, verified formula: <strong>40%</strong> the vendor's overdue-submission rate across its Vendor Document Register (VDR) items, <strong>40%</strong> its resubmission rate (how often a reviewed submission was found to require resubmission), and <strong>20%</strong> the inverse of its VDR item closure rate. The resulting score maps to a <strong>Risk Level</strong> of <strong>Low</strong> (&lt; 0.25), <strong>Medium</strong> (&lt; 0.55) or <strong>High</strong> (≥ 0.55). A vendor with no VDR items at all is shown as <strong>Unknown</strong>, not as low-risk. This means the score reflects only VDR document performance - it is not a general vendor quality or financial rating.</p>"
+    },
+    "keywords": {
+      "fa": "وندور,امتیاز ریسک,vdr,اصلاح دوباره",
+      "en": "vendor,risk score,vdr,resubmission"
+    },
+    "related": [
+      "vdr-overview",
+      "contracts-overview"
+    ]
+  }
+}

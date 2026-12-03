@@ -1,0 +1,46 @@
+{
+  "kind": "help-article",
+  "key": "help-concept-idc",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "IDC (بازبینی بین‌دیسیپلینی)",
+    "en": "IDC (Inter-Discipline Check)"
+  },
+  "description": {
+    "fa": "یک مرحله‌ی بازبینی داخلی و مشورتی - نتیجه‌ی هیچ دیسیپلینی به‌تنهایی نمی‌تواند مدرک را رد کند.",
+    "en": "An internal, advisory review step - no single discipline's result can reject a document by itself."
+  },
+  "payload": {
+    "code": "concept-idc",
+    "category": "concepts",
+    "categoryTitle": {
+      "fa": "مفاهیم و واژه‌نامه",
+      "en": "Concepts & Glossary"
+    },
+    "categoryIcon": "bi-book",
+    "categoryOrder": 6,
+    "type": "Concept",
+    "order": 0,
+    "title": {
+      "fa": "IDC (بازبینی بین‌دیسیپلینی)",
+      "en": "IDC (Inter-Discipline Check)"
+    },
+    "summary": {
+      "fa": "یک مرحله‌ی بازبینی داخلی و مشورتی - نتیجه‌ی هیچ دیسیپلینی به‌تنهایی نمی‌تواند مدرک را رد کند.",
+      "en": "An internal, advisory review step - no single discipline's result can reject a document by itself."
+    },
+    "body": {
+      "fa": "<p><strong>معنای عمومی:</strong> بازبینی یک مدرک مهندسی توسط سایر دیسیپلین‌های متاثر، پیش از تایید رسمی.</p><p><strong>پیاده‌سازی در PEMS (تاییدشده):</strong> دیسیپلین سازنده سایر دیسیپلین‌ها را برای بازبینی موازی مدرک ارسال‌شده معرفی می‌کند؛ هر کدام مستقل بدون نظر/تایید با نظر/نیازمند اصلاح را ثبت می‌کند. هیچ نتیجه‌ی منفردی وضعیت خودِ مدرک را Rejected نمی‌کند - فقط پس از پاسخ همه، مدرک به مرحله‌ی رسمی Approval می‌رسد.</p>",
+      "en": "<p><strong>Generic meaning:</strong> a review of an engineering document by other disciplines it affects, before formal approval.</p><p><strong>PEMS implementation (verified):</strong> the originating discipline nominates other disciplines to review a submitted document in parallel; each records No Comment / Approve with Comments / Revision Required independently. No individual result sets the document's own status to Rejected - only after every nominated discipline has responded does the document reach the formal Approval stage, where the real decision is made.</p>"
+    },
+    "keywords": {
+      "fa": "idc,بازبینی بین دیسیپلینی",
+      "en": "idc,inter-discipline check,discipline review"
+    },
+    "related": [
+      "document-workflow",
+      "idc-inter-discipline-check"
+    ]
+  }
+}

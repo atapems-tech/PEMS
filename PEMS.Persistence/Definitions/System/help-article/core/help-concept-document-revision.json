@@ -1,0 +1,46 @@
+{
+  "kind": "help-article",
+  "key": "help-concept-document-revision",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "بازنگری مدرک",
+    "en": "Document Revision"
+  },
+  "description": {
+    "fa": "یک تغییر ردگیری‌شده روی مدرک مهندسی، که فقط از طریق گردش‌کار خودِ مدرک ساخته می‌شود - نه مستقیم.",
+    "en": "A tracked change to an engineering document, created only through the document's own workflow - never directly."
+  },
+  "payload": {
+    "code": "concept-document-revision",
+    "category": "concepts",
+    "categoryTitle": {
+      "fa": "مفاهیم و واژه‌نامه",
+      "en": "Concepts & Glossary"
+    },
+    "categoryIcon": "bi-book",
+    "categoryOrder": 6,
+    "type": "Concept",
+    "order": 3,
+    "title": {
+      "fa": "بازنگری مدرک",
+      "en": "Document Revision"
+    },
+    "summary": {
+      "fa": "یک تغییر ردگیری‌شده روی مدرک مهندسی، که فقط از طریق گردش‌کار خودِ مدرک ساخته می‌شود - نه مستقیم.",
+      "en": "A tracked change to an engineering document, created only through the document's own workflow - never directly."
+    },
+    "body": {
+      "fa": "<p><strong>معنای عمومی:</strong> یک نسخه‌ی متمایز و شماره‌گذاری‌شده‌ی مدرک مهندسی که پس از تغییرات صادر می‌شود و نسخه‌ی قبلی را جایگزین می‌کند.</p><p><strong>پیاده‌سازی در PEMS (تاییدشده):</strong> بازنگری‌ها منحصراً از طریق «Create New Revision» روی صفحه‌ی جزئیات خودِ مدرک ساخته می‌شوند، که به‌درستی شماره‌گذاری می‌کند، سازنده را ثبت می‌کند، و بازنگری قبلی را جایگزین می‌کند. یک مسیر مستقیمِ قبلاً یتیم پیدا و غیرفعال شد - چون این را دور می‌زد. در حال حاضر قابلیت مقایسه/Diff بازنگری وجود ندارد.</p>",
+      "en": "<p><strong>Generic meaning:</strong> a distinct, numbered version of an engineering document issued after changes, superseding the previous version.</p><p><strong>PEMS implementation (verified):</strong> revisions are created exclusively via \"Create New Revision\" on the document's own Details page, which correctly numbers it, records who created it, and supersedes the prior revision. A previously-orphaned direct-create path was found and disabled - it bypassed this and let status/numbering be set arbitrarily. No revision comparison/diff feature currently exists.</p>"
+    },
+    "keywords": {
+      "fa": "بازنگری مدرک,تاریخچه بازنگری",
+      "en": "document revision,revision history,baseline"
+    },
+    "related": [
+      "document-revisions-overview",
+      "document-workflow"
+    ]
+  }
+}

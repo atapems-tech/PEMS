@@ -1,0 +1,50 @@
+{
+  "kind": "help-article",
+  "key": "help-maintenance-strategy-overview",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "استراتژی نگهداری",
+    "en": "Maintenance Strategy"
+  },
+  "description": {
+    "fa": "استراتژی چگونه به یک تجهیز مشخص وصل می‌شود و زمان سررسید نگهداری را تعیین می‌کند.",
+    "en": "How a strategy attaches to a specific equipment and drives when maintenance is due."
+  },
+  "payload": {
+    "code": "maintenance-strategy-overview",
+    "category": "cmms",
+    "categoryTitle": {
+      "fa": "نگهداری و تعمیرات",
+      "en": "CMMS"
+    },
+    "categoryIcon": "bi-tools",
+    "categoryOrder": 2,
+    "type": "Field",
+    "helpKey": "MaintenanceStrategies.Index",
+    "order": 3,
+    "title": {
+      "fa": "استراتژی نگهداری",
+      "en": "Maintenance Strategy"
+    },
+    "summary": {
+      "fa": "استراتژی چگونه به یک تجهیز مشخص وصل می‌شود و زمان سررسید نگهداری را تعیین می‌کند.",
+      "en": "How a strategy attaches to a specific equipment and drives when maintenance is due."
+    },
+    "body": {
+      "fa": "<p>استراتژی نگهداری به‌ازای هر تجهیز تعریف می‌شود و شامل نوع استراتژی، نوع محرکی که زمان سررسید کار را تعیین می‌کند (مثلاً بر اساس تقویم)، دوره‌ی بازبینی، و - در صورت لزوم - حالت خرابی و دسته‌ی پیامدی که پوشش می‌دهد می‌باشد. این همان چیزی است که یک تجهیز را به یک برنامه‌ی نگهداری تکرارشونده وصل می‌کند، به‌جای این‌که فقط به درخواست‌های کار موردی متکی باشد.</p>",
+      "en": "<p>A Maintenance Strategy is defined per equipment and records the strategy type, the trigger type that determines when work is due (e.g. Calendar-based), the review frequency, and - where relevant - the failure mode and consequence category it addresses. This is what ties a piece of equipment to a recurring maintenance plan rather than relying on ad-hoc work requests alone.</p>"
+    },
+    "keywords": {
+      "fa": "استراتژی نگهداری,نگهداری پیشگیرانه,محرک",
+      "en": "maintenance strategy,preventive maintenance,trigger"
+    },
+    "related": [
+      "cmms-overview",
+      "concept-rcm",
+      "standard-iso-14224",
+      "standard-sae-ja1011",
+      "reliability-overview"
+    ]
+  }
+}

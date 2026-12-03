@@ -1,0 +1,43 @@
+{
+  "kind": "help-article",
+  "key": "help-employee-profile-overview",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "پروفایل کارمند",
+    "en": "Employee Profile"
+  },
+  "description": {
+    "fa": "صفحه‌ی جزئیات کارمند چه چیزهایی نشان می‌دهد، و کدام فیلدها امروز داده‌ی واقعی پشت خود دارند.",
+    "en": "What the Employee Details page shows, and which fields are backed by real data today."
+  },
+  "payload": {
+    "code": "employee-profile-overview",
+    "category": "administration",
+    "categoryTitle": {
+      "fa": "مدیریت سامانه",
+      "en": "Administration"
+    },
+    "categoryIcon": "bi-shield-lock",
+    "categoryOrder": 4,
+    "type": "Page",
+    "helpKey": "Employee.Details",
+    "order": 0,
+    "title": {
+      "fa": "پروفایل کارمند",
+      "en": "Employee Profile"
+    },
+    "summary": {
+      "fa": "صفحه‌ی جزئیات کارمند چه چیزهایی نشان می‌دهد، و کدام فیلدها امروز داده‌ی واقعی پشت خود دارند.",
+      "en": "What the Employee Details page shows, and which fields are backed by real data today."
+    },
+    "body": {
+      "fa": "<p>پروفایل کارمند این موارد را کنار هم می‌آورد: جزئیات استخدام (نقش، دپارتمان، دیسیپلین، نوع پرسنل - Internal/Contractor/External/Temporary)، عضویت فعلی در تیم (با سرپرست تیم که به‌عنوان «سرپرست تیم» نمایش داده می‌شود)، «مدیر مستقیم» که از سلسله‌مراتب سازمانی تعیین می‌شود، اطلاعات تماس، و تاریخچه‌ی مهارت‌ها/صلاحیت‌ها/گواهینامه‌ها/نرخ دستمزد.</p><p><strong>سرپرست تیم</strong> یک نقش عملیاتی است و از عضویت فعال فعلی کارمند در تیم مشتق می‌شود؛ «مدیر مستقیم» نیست. <strong>مدیر مستقیم</strong> فقط از ساختار سازمانی می‌آید (مقاله‌ی «ساختار سازمانی»): دارنده‌ی سمتِ مافوقِ سمت اصلی کارمند. وقتی قابل‌تعیین نباشد، پروفایل دلیل را نشان می‌دهد و حدس نمی‌زند.</p>",
+      "en": "<p>An employee's profile brings together: employment details (role, department, discipline, personnel type - Internal/Contractor/External/Temporary), their current team membership (with the team's supervisor shown as \"Team Supervisor\"), the Direct Manager resolved from the organization hierarchy, contact information, and skills/qualifications/certifications/labor rate history.</p><p>The <strong>Team Supervisor</strong> is an operational team role, derived from the employee's current active team membership. It is NOT the Direct Manager. The <strong>Direct Manager</strong> comes only from the organization structure (see the Organization Structure article): the holder of the parent of the employee's primary position. When it cannot be determined, the profile says why instead of guessing.</p>"
+    },
+    "keywords": {
+      "fa": "کارمند,پروفایل,سرپرست تیم,مدیر مستقیم,تیم,نوع پرسنل",
+      "en": "employee,profile,team supervisor,direct manager,team,personnel type"
+    }
+  }
+}

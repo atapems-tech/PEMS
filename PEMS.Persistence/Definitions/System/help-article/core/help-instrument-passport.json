@@ -1,0 +1,47 @@
+{
+  "kind": "help-article",
+  "key": "help-instrument-passport",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "پاسپورت ابزار دقیق",
+    "en": "Instrument Passport"
+  },
+  "description": {
+    "fa": "رکورد کامل ابزار دقیق: تاریخچه‌ی کالیبراسیون، آلارم‌ها با علت و اثر، حلقه‌ی کنترل، و مسیر مستقیم ثبت درخواست کار.",
+    "en": "The full instrumentation record: calibration history, alarms with cause-and-effect, control loop, and a direct path to raise a Work Request."
+  },
+  "payload": {
+    "code": "instrument-passport",
+    "category": "cmms",
+    "categoryTitle": {
+      "fa": "نگهداری و تعمیرات",
+      "en": "CMMS"
+    },
+    "categoryIcon": "bi-tools",
+    "categoryOrder": 2,
+    "type": "Page",
+    "helpKey": "Instrument.Passport",
+    "order": 22,
+    "title": {
+      "fa": "پاسپورت ابزار دقیق",
+      "en": "Instrument Passport"
+    },
+    "summary": {
+      "fa": "رکورد کامل ابزار دقیق: تاریخچه‌ی کالیبراسیون، آلارم‌ها با علت و اثر، حلقه‌ی کنترل، و مسیر مستقیم ثبت درخواست کار.",
+      "en": "The full instrumentation record: calibration history, alarms with cause-and-effect, control loop, and a direct path to raise a Work Request."
+    },
+    "body": {
+      "fa": "<p>صفحه‌ی پاسپورت یک ابزار دقیق، تاریخچه‌ی کامل آن را در یک‌جا کنار هم می‌آورد: <strong>تاریخچه‌ی کالیبراسیون</strong> فقط-افزایشی (هر کالیبراسیون جدید تاریخ‌های کش‌شده‌ی آخرین/بعدی سررسید کالیبراسیون ابزار را هم تازه می‌کند - هرگز پس از ثبت ویرایش یا حذف نمی‌شود)، آخرین تاریخچه‌ی نگهداری، <strong>حلقه‌ی کنترل (Control Loop)</strong> تخصیص‌یافته‌اش (تاییدشده حداکثر یکی به‌ازای هر ابزار)، نقاط I/O، و <strong>آلارم‌های</strong> آن - هرکدام می‌توانند یک یا چند رکورد <strong>علت و اثر</strong> داشته باشند (علت → اثر → اقدام، شامل اقدامات Trip/Shutdown و یک سیگنال Trip اختیاری).</p><p><strong>پیوند بین‌ماژولیِ تاییدشده:</strong> یک رکورد علت و اثر می‌تواند مستقیماً یک درخواست کار در برابر تجهیز متصل به ابزار ثبت کند - عنوان، توضیح و اولویت درخواست از همان داده‌ی آلارم/علت/اثر ساخته می‌شود (اولویت آلارم Critical یا High به‌عنوان اولویت High روی درخواست کار نتیجه منتقل می‌شود).</p>",
+      "en": "<p>An instrument's Passport page brings together its full history in one place: append-only <strong>Calibration History</strong> (each new calibration also refreshes the instrument's cached Last/Next Calibration Due dates - never edited or deleted after the fact), latest maintenance history, its assigned <strong>Control Loop</strong> (verified as at most one per instrument), I/O Points, and its <strong>Alarms</strong> - each of which can have one or more <strong>Cause &amp; Effect</strong> entries (cause → effect → action, including Trip/Shutdown actions and an optional trip signal).</p><p><strong>Verified cross-module link:</strong> a Cause &amp; Effect entry can directly raise a Work Request against the instrument's linked equipment - the request's title, description and priority are generated from that alarm/cause/effect data (Critical or High alarm priority carries through as High priority on the resulting Work Request).</p>"
+    },
+    "keywords": {
+      "fa": "ابزار دقیق,کالیبراسیون,آلارم,علت و اثر,حلقه کنترل",
+      "en": "instrument,calibration,alarm,cause and effect,control loop"
+    },
+    "related": [
+      "standard-iec-61508",
+      "standard-iec-61511"
+    ]
+  }
+}

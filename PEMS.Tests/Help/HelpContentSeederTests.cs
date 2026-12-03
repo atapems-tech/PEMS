@@ -1,6 +1,4 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.DependencyInjection;
-using PEMS.Persistence.Seed;
 using PEMS.Tests.TestSupport;
 
 namespace PEMS.Tests.Help;
@@ -14,13 +12,8 @@ public class HelpContentSeederTests
     private static PEMS.Persistence.Context.PEMSDbContext CreateContext(string dbName) =>
         PemsDbContextFactory.CreateInMemory($"HelpSeeder_{dbName}");
 
-    private static async Task SeedAsync(PEMS.Persistence.Context.PEMSDbContext ctx)
-    {
-        var services = new ServiceCollection();
-        services.AddSingleton(ctx);
-        var provider = services.BuildServiceProvider();
-        await HelpContentSeeder.SeedAsync(provider);
-    }
+    // SCRUM-1138: the content library is the shipped help-article definitions now (the seeder was removed); applied the way the start does
+    private static Task SeedAsync(PEMS.Persistence.Context.PEMSDbContext ctx) => ShippedHelpArticles.ApplyAsync(ctx);
 
     [Fact]
     public async Task SeedAsync_RunTwice_DoesNotCreateDuplicateArticles()

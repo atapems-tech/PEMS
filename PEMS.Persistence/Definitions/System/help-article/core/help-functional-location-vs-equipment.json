@@ -1,0 +1,88 @@
+{
+  "kind": "help-article",
+  "key": "help-functional-location-vs-equipment",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "موقعیت فنی در برابر تجهیز",
+    "en": "Functional Location vs. Equipment"
+  },
+  "description": {
+    "fa": "موقعیت فنی یک جایگاه/نقش در واحد است؛ تجهیز یک دارایی فیزیکی است که می‌تواند در آن‌جا نصب شود.",
+    "en": "A Functional Location is a place/role in the plant; Equipment is a physical asset that can be installed there."
+  },
+  "payload": {
+    "code": "functional-location-vs-equipment",
+    "category": "cmms",
+    "categoryTitle": {
+      "fa": "نگهداری و تعمیرات",
+      "en": "CMMS"
+    },
+    "categoryIcon": "bi-tools",
+    "categoryOrder": 2,
+    "type": "Field",
+    "helpKey": "FunctionalLocations.Index",
+    "order": 1,
+    "title": {
+      "fa": "موقعیت فنی در برابر تجهیز",
+      "en": "Functional Location vs. Equipment"
+    },
+    "summary": {
+      "fa": "موقعیت فنی یک جایگاه/نقش در واحد است؛ تجهیز یک دارایی فیزیکی است که می‌تواند در آن‌جا نصب شود.",
+      "en": "A Functional Location is a place/role in the plant; Equipment is a physical asset that can be installed there."
+    },
+    "body": {
+      "fa": "<p><strong>موقعیت فنی (Functional Location)</strong> یک جایگاه یا نقش در ساختار واحد را نشان می‌دهد (یک منطقه، یک سیستم، یک نقطه‌ی نصب مشخص) - حتی اگر تجهیز فیزیکی نصب‌شده در آن‌جا عوض شود، همچنان ثابت می‌ماند. <strong>تجهیز (Equipment)</strong> خودِ دارایی فیزیکی است، و می‌تواند به‌صورت اختیاری به یک موقعیت فنی وصل شود تا محل نصب فعلی‌اش ثبت شود.</p><p>جدانگه‌داشتن این دو باعث می‌شود تاریخچه و برنامه‌ریزی نگهداری حتی در تعویض تجهیز به «این جایگاه در واحد» وصل بماند، در حالی‌که تاریخچه‌ی مخصوص تجهیز (شماره‌ی سریال، سازنده، استراتژی نگهداری) به خودِ واحد فیزیکی وصل می‌ماند.</p>",
+      "en": "<p>A <strong>Functional Location</strong> represents a position or role within the plant's structure (an area, a system, a specific installation point) - it stays the same even if the physical equipment installed there is replaced. <strong>Equipment</strong> is the physical asset itself, and can optionally be linked to a Functional Location to record where it is currently installed.</p><p>Keeping these separate lets maintenance history and planning stay attached to \"this position in the plant\" even across equipment swaps, while equipment-specific history (serial number, manufacturer, maintenance strategy) stays attached to the physical unit itself.</p>"
+    },
+    "keywords": {
+      "fa": "موقعیت فنی,تجهیز,دارایی",
+      "en": "functional location,equipment,asset"
+    },
+    "related": [
+      "cmms-overview",
+      "concept-functional-location"
+    ],
+    "visuals": [
+      {
+        "type": "EntityRelationship",
+        "order": 0,
+        "definition": {
+          "Nodes": [
+            {
+              "Id": "fl",
+              "LabelEn": "Functional Location",
+              "LabelFa": "موقعیت فنی",
+              "IconCssClass": null,
+              "ChildNodeIds": null
+            },
+            {
+              "Id": "eq",
+              "LabelEn": "Equipment",
+              "LabelFa": "تجهیز",
+              "IconCssClass": null,
+              "ChildNodeIds": null
+            }
+          ],
+          "Edges": [
+            {
+              "FromNodeId": "eq",
+              "ToNodeId": "fl",
+              "LabelEn": "optionally installed at (Equipment.FunctionalLocationId)",
+              "LabelFa": "به‌صورت اختیاری نصب‌شده در (Equipment.FunctionalLocationId)",
+              "Kind": "normal"
+            }
+          ]
+        },
+        "caption": {
+          "fa": "رابطه‌ی موقعیت فنی ↔ تجهیز",
+          "en": "Functional Location ↔ Equipment relationship"
+        },
+        "accessibility": {
+          "fa": "نموداری که نشان می‌دهد یک موقعیت فنی می‌تواند به‌صورت اختیاری یک تجهیز نصب‌شده در خود داشته باشد، از طریق پیوند اختیاری خودِ تجهیز به موقعیت فنی - خودِ موقعیت فنی به این‌که کدام تجهیز فعلاً نصب است وابسته نیست.",
+          "en": "Diagram showing that a Functional Location can optionally have an Equipment record installed at it, via Equipment's own optional link to a Functional Location - the Functional Location itself does not depend on which equipment is currently installed."
+        }
+      }
+    ]
+  }
+}

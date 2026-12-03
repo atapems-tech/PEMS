@@ -1,0 +1,45 @@
+{
+  "kind": "help-article",
+  "key": "help-search-returns-no-results",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "جستجو نتیجه‌ای برنمی‌گرداند",
+    "en": "Search returns no results"
+  },
+  "description": {
+    "fa": "چرا یک جستجو (جستجوی سراسری، جستجوی راهنما، یا یک فیلد انتخاب‌گر) ممکن است خالی برگردد.",
+    "en": "Why a search (global search, Help search, or a picker field) might come back empty."
+  },
+  "payload": {
+    "code": "search-returns-no-results",
+    "category": "troubleshooting",
+    "categoryTitle": {
+      "fa": "رفع اشکال",
+      "en": "Troubleshooting"
+    },
+    "categoryIcon": "bi-life-preserver",
+    "categoryOrder": 5,
+    "type": "Troubleshooting",
+    "order": 2,
+    "title": {
+      "fa": "جستجو نتیجه‌ای برنمی‌گرداند",
+      "en": "Search returns no results"
+    },
+    "summary": {
+      "fa": "چرا یک جستجو (جستجوی سراسری، جستجوی راهنما، یا یک فیلد انتخاب‌گر) ممکن است خالی برگردد.",
+      "en": "Why a search (global search, Help search, or a picker field) might come back empty."
+    },
+    "body": {
+      "fa": "<p>جستجو در PEMS روی فیلدهای مشخصی تطبیق می‌دهد (مثلاً نام/کد/ایمیل برای افراد، یا عنوان/کلیدواژه برای مقالات راهنما) - همه‌ی فیلدهای همه‌ی رکوردها را جستجو نمی‌کند. اگر عبارتی که انتظار تطبیق دارید نتیجه‌ای نمی‌دهد، یک بخش کوتاه‌تر یا دقیق‌تر امتحان کنید، املا را بررسی کنید، یا به زبان دیگر جستجو کنید (جستجوی راهنما هم محتوای انگلیسی و هم فارسی را بررسی می‌کند). به‌طور خاص برای جستجوی راهنما، فقط مقالات منتشرشده برگردانده می‌شوند - مقاله‌ای که وجود دارد اما هنوز توسط مدیر منتشر نشده نمایش داده نمی‌شود.</p>",
+      "en": "<p>Search in PEMS matches on specific fields (for example, name/code/email for people, or title/keywords for Help articles) - it does not search every field of every record. If a term you expect to match doesn't return anything, try a shorter or more specific fragment, check spelling, or search in the other language (Help search checks both English and Persian content). For Help search specifically, only published articles are returned - an article that exists but hasn't been published by an administrator will not appear.</p>"
+    },
+    "keywords": {
+      "fa": "جستجو,بدون نتیجه,جستجوی خالی",
+      "en": "search,no results,empty search"
+    },
+    "related": [
+      "help-center-usage"
+    ]
+  }
+}

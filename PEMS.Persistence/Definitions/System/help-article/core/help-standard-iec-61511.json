@@ -1,0 +1,46 @@
+{
+  "kind": "help-article",
+  "key": "help-standard-iec-61511",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "IEC 61511 — ایمنی کارکردی: سیستم‌های ابزاردقیقِ ایمنی برای بخش صنعت فرآیندی",
+    "en": "IEC 61511 — Functional Safety: Safety Instrumented Systems for the Process Industry Sector"
+  },
+  "description": {
+    "fa": "کاربردِ مخصوصِ صنعت فرآیندیِ IEC 61508 - در PEMS به‌عنوان یک قابلیتِ مدیریت‌شده‌ی چرخه‌عمر پیاده‌سازی نشده.",
+    "en": "The process-industry-specific application of IEC 61508 - not implemented as a lifecycle-managed capability in PEMS."
+  },
+  "payload": {
+    "code": "standard-iec-61511",
+    "category": "standards",
+    "categoryTitle": {
+      "fa": "مرجع استانداردها",
+      "en": "Standards Reference"
+    },
+    "categoryIcon": "bi-award",
+    "categoryOrder": 7,
+    "type": "StandardReference",
+    "order": 7,
+    "title": {
+      "fa": "IEC 61511 — ایمنی کارکردی: سیستم‌های ابزاردقیقِ ایمنی برای بخش صنعت فرآیندی",
+      "en": "IEC 61511 — Functional Safety: Safety Instrumented Systems for the Process Industry Sector"
+    },
+    "summary": {
+      "fa": "کاربردِ مخصوصِ صنعت فرآیندیِ IEC 61508 - در PEMS به‌عنوان یک قابلیتِ مدیریت‌شده‌ی چرخه‌عمر پیاده‌سازی نشده.",
+      "en": "The process-industry-specific application of IEC 61508 - not implemented as a lifecycle-managed capability in PEMS."
+    },
+    "body": {
+      "fa": "<p><strong>چیست:</strong> IEC 61511 («ایمنی کارکردی — سیستم‌های ابزاردقیقِ ایمنی برای بخش صنعت فرآیندی») استاندارد بخشیِ اعمال چارچوب IEC 61508 روی سیستم‌های ابزاردقیقِ ایمنی (SIS) در صنعت فرآیندی است.</p><p><strong>چرا اهمیت دارد:</strong> استانداردی است که کارخانه‌های فرآیندی برای طراحی، تایید و نگهداریِ کارکردهای ابزاردقیقِ ایمنی (مثلاً سیستم‌های توقف اضطراری) استفاده می‌کنند.</p><p><strong>ارتباط با PEMS:</strong> مدل داده‌ی ابزار دقیق/آلارم/علت‌واثرِ PEMS همان حوزه‌ی موضوعی (منطق Trip، آلارم‌های ایمنی‌محور) را لمس می‌کند اما به‌عنوان یک قابلیت اختصاصیِ مدیریت چرخه‌عمر SIS ساخته نشده.</p><p><strong>پوشش فعلی PEMS:</strong> آلارم‌ها با علت‌واثر (شامل انواع اقدام Trip/Shutdown) و یک فیلد SIL ثبت‌شده روی ابزارها.</p><p><strong>خارج از محدوده‌ی فعلی PEMS:</strong> زمان‌بندی/ردگیری تست اثبات در برابر اهداف SIL، مستندسازیِ چرخه‌عمر SIS، و تاییدِ مخصوصِ IEC 61511 پیاده‌سازی نشده‌اند.</p>",
+      "en": "<p><strong>What it is:</strong> IEC 61511 (\"Functional safety — Safety instrumented systems for the process industry sector\") is the sector-specific standard applying IEC 61508's framework to Safety Instrumented Systems (SIS) in the process industry - covering the full SIS lifecycle from design through operation and maintenance.</p><p><strong>Why it matters:</strong> it is the standard process plants use to design, verify and maintain safety instrumented functions (e.g. emergency shutdown systems).</p><p><strong>PEMS relevance:</strong> PEMS's Instrument/Alarm/Cause &amp; Effect data model touches the same subject area (trip logic, safety-related alarms) but was not built as a dedicated SIS lifecycle management capability.</p><p><strong>Current PEMS coverage:</strong> alarms with Cause &amp; Effect (including Trip/Shutdown action types) and a captured SIL field on instruments.</p><p><strong>Outside current PEMS scope:</strong> proof-test scheduling/tracking against SIL targets, SIS lifecycle documentation, and IEC 61511-specific verification are not implemented.</p>"
+    },
+    "keywords": {
+      "fa": "iec 61511,sis,سیستم ابزاردقیق ایمنی",
+      "en": "iec 61511,sis,safety instrumented system,process industry"
+    },
+    "related": [
+      "standard-iec-61508",
+      "discipline-instrumentation-control"
+    ]
+  }
+}

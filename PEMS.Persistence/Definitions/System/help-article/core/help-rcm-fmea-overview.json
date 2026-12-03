@@ -1,0 +1,50 @@
+{
+  "kind": "help-article",
+  "key": "help-rcm-fmea-overview",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "RCM / FMEA / FMECA",
+    "en": "RCM / FMEA / FMECA"
+  },
+  "description": {
+    "fa": "چگونه یک FMEA در سطح کلاس یک تحلیل RCM را تغذیه می‌کند، و چگونه یک تصمیم تاییدشده‌ی RCM به یک استراتژی نگهداری واقعی تبدیل می‌شود.",
+    "en": "How a class-level FMEA feeds an RCM analysis, and how an approved RCM decision becomes a real Maintenance Strategy."
+  },
+  "payload": {
+    "code": "rcm-fmea-overview",
+    "category": "cmms",
+    "categoryTitle": {
+      "fa": "نگهداری و تعمیرات",
+      "en": "CMMS"
+    },
+    "categoryIcon": "bi-tools",
+    "categoryOrder": 2,
+    "type": "Workflow",
+    "helpKey": "RcmFmea.Index",
+    "order": 21,
+    "title": {
+      "fa": "RCM / FMEA / FMECA",
+      "en": "RCM / FMEA / FMECA"
+    },
+    "summary": {
+      "fa": "چگونه یک FMEA در سطح کلاس یک تحلیل RCM را تغذیه می‌کند، و چگونه یک تصمیم تاییدشده‌ی RCM به یک استراتژی نگهداری واقعی تبدیل می‌شود.",
+      "en": "How a class-level FMEA feeds an RCM analysis, and how an approved RCM decision becomes a real Maintenance Strategy."
+    },
+    "body": {
+      "fa": "<p><strong>FMEA</strong> (تحلیل حالات خرابی و اثرات آن) به‌ازای هر <strong>کلاس تجهیز</strong> ساخته می‌شود (نه به‌ازای هر تجهیز مجزا). هر حالت خرابیِ تحلیل‌شده یک <strong>عدد اولویت ریسک (RPN)</strong> می‌گیرد، محاسبه‌شده (هرگز ذخیره نشده، پس هرگز کهنه نمی‌شود) به‌عنوان فرمول کلاسیک <strong>شدت × وقوع × قابلیت‌تشخیص</strong>، هرکدام توسط یک مهندس از ۱ تا ۱۰ نمره‌گذاری می‌شود - یک قرارداد رایج FMEA، نه ادعای انطباق رسمی با ISO/SAE. یک آیتم FMEA می‌تواند به‌صورت اختیاری به یک رکورد Standard Reference (از Maintenance Master Data) که به آن کمک کرده اشاره کند - این یک مرجع پیکربندی‌شده توسط ادمین است، نه شاهدی بر این‌که خودِ PEMS آن استاندارد را پیاده‌سازی می‌کند. چرخه‌ی وضعیت خودِ FMEA با الگوی تاییدشده‌ی Draft → Under Review → Approved (یا بازگشت به Draft) مطابقت دارد، و تحلیل Approved قبلیِ همان کلاس را جایگزین می‌کند.</p><p>تحلیل <strong>RCM</strong> (نگهداری متمرکز بر قابلیت‌اطمینان) فقط از یک FMEA <strong>Approved</strong> قابل‌شروع است، و همان الگوی Draft/Submit/Approve را هم در سطح کل تحلیل و هم برای هر <strong>تصمیم</strong> منفردِ کار نگهداری درون آن دنبال می‌کند (که از تاکسونومی موجود Maintenance Strategy Type استفاده می‌کند، نه تاکسونومی جدید). <strong>Apply کردن</strong> یک تصمیم تاییدشده‌ی RCM همان پل تاییدشده به برنامه‌ریزی نگهداری واقعی است: یک استراتژی نگهداری واقعی برای یک تجهیز مشخص در آن کلاس می‌سازد.</p>",
+      "en": "<p>An <strong>FMEA</strong> (Failure Mode and Effects Analysis) is built per <strong>equipment class</strong> (not per individual equipment). Each analyzed failure mode gets a <strong>Risk Priority Number</strong>, calculated (never stored, so it is never stale) as the classic <strong>Severity × Occurrence × Detectability</strong> formula, each scored 1-10 by an engineer - a widely-used FMEA convention, not a claim of formal ISO/SAE compliance. An FMEA item can optionally cite a Standard Reference record (from Maintenance Master Data) that informed it - this is an admin-configured reference, not evidence that PEMS itself implements that standard. An FMEA's own status flow matches the verified Draft → Under Review → Approved (or back to Draft) pattern, superseding the previous Approved analysis for that class.</p><p>An <strong>RCM</strong> (Reliability-Centered Maintenance) analysis can only be started from an <strong>Approved</strong> FMEA, and follows the same Draft/Submit/Approve pattern at both the whole-analysis level and for each individual maintenance-task <strong>Decision</strong> within it (which reuses the existing Maintenance Strategy Type taxonomy, not a new one). <strong>Applying</strong> an approved RCM decision is the verified bridge to real maintenance planning: it creates an actual Maintenance Strategy for one specific piece of equipment in that class.</p>"
+    },
+    "keywords": {
+      "fa": "rcm,fmea,fmeca,عدد اولویت ریسک,نگهداری متمرکز بر قابلیت اطمینان",
+      "en": "rcm,fmea,fmeca,risk priority number,reliability centered maintenance"
+    },
+    "related": [
+      "maintenance-strategy-overview",
+      "standard-iso-14224",
+      "standard-sae-ja1011",
+      "standard-sae-ja1012",
+      "reliability-overview"
+    ]
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "kind": "help-article",
+  "key": "help-standard-iec-61508",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "IEC 61508 — ایمنی کارکردیِ سیستم‌های الکتریکی/الکترونیکی/الکترونیکِ قابل‌برنامه‌ریزی",
+    "en": "IEC 61508 — Functional Safety of Electrical/Electronic/Programmable Electronic Safety-Related Systems"
+  },
+  "description": {
+    "fa": "چارچوب عمومیِ ایمنی کارکردی پشتِ SIL - PEMS یک مقدار SIL را ثبت می‌کند بدون پیاده‌سازیِ روش‌شناسیِ تایید آن.",
+    "en": "The generic functional-safety framework behind SIL - PEMS captures a SIL value without implementing the verification methodology."
+  },
+  "payload": {
+    "code": "standard-iec-61508",
+    "category": "standards",
+    "categoryTitle": {
+      "fa": "مرجع استانداردها",
+      "en": "Standards Reference"
+    },
+    "categoryIcon": "bi-award",
+    "categoryOrder": 7,
+    "type": "StandardReference",
+    "order": 6,
+    "title": {
+      "fa": "IEC 61508 — ایمنی کارکردیِ سیستم‌های الکتریکی/الکترونیکی/الکترونیکِ قابل‌برنامه‌ریزی",
+      "en": "IEC 61508 — Functional Safety of Electrical/Electronic/Programmable Electronic Safety-Related Systems"
+    },
+    "summary": {
+      "fa": "چارچوب عمومیِ ایمنی کارکردی پشتِ SIL - PEMS یک مقدار SIL را ثبت می‌کند بدون پیاده‌سازیِ روش‌شناسیِ تایید آن.",
+      "en": "The generic functional-safety framework behind SIL - PEMS captures a SIL value without implementing the verification methodology."
+    },
+    "body": {
+      "fa": "<p><strong>چیست:</strong> IEC 61508 («ایمنی کارکردیِ سیستم‌های ایمنی‌محورِ الکتریکی/الکترونیکی/الکترونیکِ قابل‌برنامه‌ریزی») چارچوب پایه‌ای و عمومیِ ایمنی کارکردی است، سطوح یکپارچگیِ ایمنی (SIL ۱ تا ۴) را تعریف می‌کند.</p><p><strong>چرا اهمیت دارد:</strong> پایه‌ی استانداردهای بخشیِ مثل IEC 61511 (صنعت فرآیندی) است - SIL مفهومی است که این‌جا تعریف می‌شود.</p><p><strong>ارتباط با PEMS:</strong> رکورد ابزار دقیق یک فیلد SIL را ثبت می‌کند، مستقیماً از یک فرم ادمین/مهندسی.</p><p><strong>پوشش فعلی PEMS:</strong> یک مقدار SIL می‌تواند به‌ازای هر ابزار ثبت و نمایش داده شود.</p><p><strong>خارج از محدوده‌ی فعلی PEMS:</strong> PEMS فرآیند تعیین SIL (مثلاً LOPA، محاسبات تاییدِ SIL) یا چرخه‌ی عمر ایمنیِ گسترده‌تری که IEC 61508 نیاز دارد را محاسبه، تایید، یا مدیریت نمی‌کند - فیلد یک مقدار ذخیره‌شده است، نه محاسبه‌شده یا تاییدشده.</p>",
+      "en": "<p><strong>What it is:</strong> IEC 61508 (\"Functional safety of electrical/electronic/programmable electronic safety-related systems\") is the foundational, generic framework for functional safety, defining Safety Integrity Levels (SIL 1-4) and the lifecycle activities required to achieve them.</p><p><strong>Why it matters:</strong> it underlies sector-specific standards like IEC 61511 (process industry) - SIL is a concept defined here.</p><p><strong>PEMS relevance:</strong> the Instrument record captures a SIL field, set directly from an admin/engineering form.</p><p><strong>Current PEMS coverage:</strong> a SIL value can be recorded and displayed per instrument.</p><p><strong>Outside current PEMS scope:</strong> PEMS does not calculate, verify, or manage the SIL determination process (e.g. LOPA, SIL verification calculations) or the broader safety lifecycle IEC 61508 requires - the field is a stored value, not a computed or verified one.</p>"
+    },
+    "keywords": {
+      "fa": "iec 61508,ایمنی کارکردی,sil",
+      "en": "iec 61508,functional safety,sil"
+    },
+    "related": [
+      "discipline-instrumentation-control"
+    ]
+  }
+}

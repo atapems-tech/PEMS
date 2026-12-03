@@ -1,0 +1,69 @@
+{
+  "kind": "help-article",
+  "key": "help-work-order-details",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "جزئیات دستور کار",
+    "en": "Work Order Details"
+  },
+  "description": {
+    "fa": "صفحه‌ی خودِ دستور کار: چه چیزی را ردیابی می‌کند و چگونه به فیلدهای خرابی ISO 14224 مرتبط است.",
+    "en": "The work order's own page: what it tracks and how it relates to ISO 14224 failure fields."
+  },
+  "payload": {
+    "code": "work-order-details",
+    "category": "cmms",
+    "categoryTitle": {
+      "fa": "نگهداری و تعمیرات",
+      "en": "CMMS"
+    },
+    "categoryIcon": "bi-tools",
+    "categoryOrder": 2,
+    "type": "Page",
+    "helpKey": "WorkOrders.Details",
+    "order": 7,
+    "title": {
+      "fa": "جزئیات دستور کار",
+      "en": "Work Order Details"
+    },
+    "summary": {
+      "fa": "صفحه‌ی خودِ دستور کار: چه چیزی را ردیابی می‌کند و چگونه به فیلدهای خرابی ISO 14224 مرتبط است.",
+      "en": "The work order's own page: what it tracks and how it relates to ISO 14224 failure fields."
+    },
+    "body": {
+      "fa": "<p>صفحه‌ی جزئیات یک دستور کار، اجرای واقعیِ کار نگهداری روی یک تجهیز را ردیابی می‌کند، شامل نیروی کار (از طریق رکوردهای نیروی کار دستور کار) و، برای کار اصلاحی/اضطراری، فیلدهای خرابیِ منطبق با ISO 14224 (کد حالت خرابی، کد علت خرابی، ریشه‌ی خرابی، ساعات توقف) که برای تحلیل قابلیت‌اطمینان مثل MTBF و تشخیص الگوی خرابی تکرارشونده لازم است.</p>",
+      "en": "<p>A work order's details page tracks the actual execution of maintenance work against an equipment, including labor (via work order labor records) and, for corrective/emergency work, the ISO 14224-aligned failure fields (failure mode code, failure cause code, root cause, downtime hours) required for reliability analysis such as MTBF and recurring-failure-pattern detection.</p>"
+    },
+    "keywords": {
+      "fa": "جزئیات دستور کار,iso 14224,حالت خرابی,زمان توقف",
+      "en": "work order details,iso 14224,failure mode,downtime"
+    },
+    "related": [
+      "work-orders-list",
+      "work-request-vs-work-order",
+      "standard-iso-14224",
+      "concept-maintenance-strategy"
+    ],
+    "visuals": [
+      {
+        "type": "WorkflowDiagram",
+        "order": 0,
+        "sourceModule": "WorkOrder",
+        "sourceCategory": "MultiDisciplineReview",
+        "caption": {
+          "fa": "بازبینی چند-دیسیپلینی دستور کار (تولیدشده از پیکربندی زنده‌ی گردش‌کار)",
+          "en": "Work order multi-discipline review (generated from the live workflow configuration)"
+        },
+        "legend": {
+          "fa": "این یک مرحله‌ی منفرد و موازی در پیکربندی زنده است - نه یک زنجیره‌ی چندمرحله‌ای.",
+          "en": "This is a single, parallel review stage in the live configuration - not a multi-stage chain."
+        },
+        "accessibility": {
+          "fa": "نموداری از مرحله‌ی بازبینی دیسیپلینیِ دستور کار، تولیدشده به‌صورت زنده از پیکربندی موتور گردش‌کار.",
+          "en": "Diagram of the work order's discipline-review workflow stage, generated live from the workflow engine configuration."
+        }
+      }
+    ]
+  }
+}

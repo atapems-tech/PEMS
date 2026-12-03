@@ -1,0 +1,48 @@
+{
+  "kind": "help-article",
+  "key": "help-criticality-assessment-overview",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ارزیابی بحرانی‌بودن",
+    "en": "Criticality Assessment"
+  },
+  "description": {
+    "fa": "قاعده‌ی امتیازدهیِ تاییدشده - بدترین بُعد حاکم است، نه میانگین - و این‌که تایید چگونه بحرانی‌بودن واقعیِ تجهیز را به‌روزرسانی می‌کند.",
+    "en": "The verified scoring rule - the worst dimension governs, not the average - and how approval updates the equipment's real criticality."
+  },
+  "payload": {
+    "code": "criticality-assessment-overview",
+    "category": "cmms",
+    "categoryTitle": {
+      "fa": "نگهداری و تعمیرات",
+      "en": "CMMS"
+    },
+    "categoryIcon": "bi-tools",
+    "categoryOrder": 2,
+    "type": "Workflow",
+    "helpKey": "CriticalityAssessment.Dashboard",
+    "order": 20,
+    "title": {
+      "fa": "ارزیابی بحرانی‌بودن",
+      "en": "Criticality Assessment"
+    },
+    "summary": {
+      "fa": "قاعده‌ی امتیازدهیِ تاییدشده - بدترین بُعد حاکم است، نه میانگین - و این‌که تایید چگونه بحرانی‌بودن واقعیِ تجهیز را به‌روزرسانی می‌کند.",
+      "en": "The verified scoring rule - the worst dimension governs, not the average - and how approval updates the equipment's real criticality."
+    },
+    "body": {
+      "fa": "<p>یک ارزیابی یک تجهیز را در سه بُعد نمره‌گذاری می‌کند - <strong>ایمنی</strong>، <strong>تولید</strong> و <strong>محیط‌زیست</strong> - هرکدام از ۱ تا ۵. قاعده‌ی تاییدشده‌ی آن: کلاس نهایی از <strong>بیشینه</strong>ی سه امتیاز می‌آید، نه میانگین آن‌ها، پس تجهیزی با پیامد ایمنیِ شدید هرگز به‌خاطر پیامد پایین تولید/محیط‌زیست کم‌رنگ نمی‌شود. امتیاز ۵ یا ۴ → کلاس A، امتیاز ۳ → کلاس B، امتیاز ۱ یا ۲ → کلاس C. این روش‌شناسی (PEMS-CRIT-1.0) یک قرارداد امتیازدهیِ پروژه‌ای متاثر از رویه‌ی رایج ارزیابی ریسک است - به‌عنوان انطباق تاییدشده با یک استاندارد بیرونی مشخص ارائه نمی‌شود.</p><p>چرخه‌ی وضعیت تاییدشده‌ی آن: <strong>Draft</strong> (فقط یک ارزیابی Draft/Under-Review در هر لحظه برای هر تجهیز مجاز است؛ پیش از ارسال باید هر سه امتیاز ست شده باشند) → <strong>Under Review</strong> → <strong>Approved</strong> یا بازگشت به <strong>Draft</strong> (Reject). <strong>تایید همان چیزی است که کلاس بحرانی‌بودن واقعیِ تجهیز را به‌روزرسانی می‌کند</strong> - همچنین به‌صورت خودکار هر ارزیابیِ قبلیِ Approved همان تجهیز را جایگزین می‌کند، تا دقیقاً یک ارزیابیِ تاییدشده‌ی جاری برای هر تجهیز باقی بماند.</p>",
+      "en": "<p>An assessment scores a piece of equipment on three dimensions - <strong>Safety</strong>, <strong>Production</strong> and <strong>Environment</strong> - each from 1 to 5. Its verified rule: the resulting class comes from the <strong>maximum</strong> of the three scores, not their average, so an equipment with a severe safety consequence is never diluted by low production/environmental impact. Score 5 or 4 → Class A, score 3 → Class B, score 1 or 2 → Class C. This methodology (PEMS-CRIT-1.0) is a project-defined scoring convention informed by common risk-assessment practice - it is not presented as certified compliance with a specific external standard.</p><p>Its verified status flow is: <strong>Draft</strong> (only one Draft/Under-Review assessment is allowed per equipment at a time; all three scores must be set before it can be submitted) → <strong>Under Review</strong> → <strong>Approved</strong> or back to <strong>Draft</strong> (Reject). <strong>Approving is what actually updates the equipment's real Criticality Class</strong> - it also automatically supersedes whichever previous assessment was Approved for that equipment, keeping exactly one current approved assessment per equipment.</p>"
+    },
+    "keywords": {
+      "fa": "بحرانی بودن,ارزیابی بحرانی بودن,امتیاز ایمنی,کلاس a,کلاس b,کلاس c",
+      "en": "criticality,criticality assessment,safety score,class a,class b,class c"
+    },
+    "related": [
+      "equipment-register-overview",
+      "standard-iso-55001",
+      "reliability-overview"
+    ]
+  }
+}

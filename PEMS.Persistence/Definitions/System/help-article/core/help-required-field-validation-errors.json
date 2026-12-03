@@ -1,0 +1,42 @@
+{
+  "kind": "help-article",
+  "key": "help-required-field-validation-errors",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "خطای فیلد الزامی / اعتبارسنجی هنگام ذخیره",
+    "en": "Required field / validation errors when saving"
+  },
+  "description": {
+    "fa": "چگونه پیام خطای اعتبارسنجی را بخوانید و رفع کنید.",
+    "en": "How to read and resolve a validation error message."
+  },
+  "payload": {
+    "code": "required-field-validation-errors",
+    "category": "troubleshooting",
+    "categoryTitle": {
+      "fa": "رفع اشکال",
+      "en": "Troubleshooting"
+    },
+    "categoryIcon": "bi-life-preserver",
+    "categoryOrder": 5,
+    "type": "Troubleshooting",
+    "order": 1,
+    "title": {
+      "fa": "خطای فیلد الزامی / اعتبارسنجی هنگام ذخیره",
+      "en": "Required field / validation errors when saving"
+    },
+    "summary": {
+      "fa": "چگونه پیام خطای اعتبارسنجی را بخوانید و رفع کنید.",
+      "en": "How to read and resolve a validation error message."
+    },
+    "body": {
+      "fa": "<p>وقتی ذخیره‌سازی رد می‌شود، PEMS دلیل مشخص را نشان می‌دهد - یک فیلد الزامیِ خالی، مقدار نامعتبر، یا یک قاعده‌ی کسب‌وکار (مثل کدی که باید یکتا باشد اما تکراری است). پیام، فیلد یا شرط واقعی را نام می‌برد؛ هیچ لایه‌ی اعتبارسنجیِ جداگانه و مستندنشده‌ای وجود ندارد - اگر ذخیره ناموفق باشد، پیام نمایش‌داده‌شده دلیل کامل است.</p>",
+      "en": "<p>When a save is rejected, PEMS shows the specific reason - a missing required field, an invalid value, or a business rule (such as a duplicate code that must be unique). The message names the actual field or condition; there is no separate, undocumented validation layer - if a save fails, the displayed message is the complete reason.</p>"
+    },
+    "keywords": {
+      "fa": "خطای اعتبارسنجی,فیلد الزامی,کد تکراری",
+      "en": "validation error,required field,duplicate code"
+    }
+  }
+}

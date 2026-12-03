@@ -1,0 +1,43 @@
+{
+  "kind": "help-article",
+  "key": "help-spare-parts-overview",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "قطعات یدکی",
+    "en": "Spare Parts"
+  },
+  "description": {
+    "fa": "یک کاتالوگ مستقل قطعات با سطح موجودی خودش - تاییدشده که هنوز به تجهیز یا مصرف قطعه‌ی دستور کار وصل نیست.",
+    "en": "A standalone parts catalog with its own stock levels - verified as not yet linked to Equipment or to Work Order spare consumption."
+  },
+  "payload": {
+    "code": "spare-parts-overview",
+    "category": "cmms",
+    "categoryTitle": {
+      "fa": "نگهداری و تعمیرات",
+      "en": "CMMS"
+    },
+    "categoryIcon": "bi-tools",
+    "categoryOrder": 2,
+    "type": "Page",
+    "helpKey": "SparePart.Index",
+    "order": 23,
+    "title": {
+      "fa": "قطعات یدکی",
+      "en": "Spare Parts"
+    },
+    "summary": {
+      "fa": "یک کاتالوگ مستقل قطعات با سطح موجودی خودش - تاییدشده که هنوز به تجهیز یا مصرف قطعه‌ی دستور کار وصل نیست.",
+      "en": "A standalone parts catalog with its own stock levels - verified as not yet linked to Equipment or to Work Order spare consumption."
+    },
+    "body": {
+      "fa": "<p>رجیستر قطعات یدکی یک کاتالوگ قطعه را با فیلدهای موجودیِ واقعی ردیابی می‌کند - <strong>موجودی فعلی (Quantity On Hand)</strong>، <strong>حداقل سطح موجودی</strong>، و یک <strong>نقطه‌ی سفارش مجدد</strong> (قطعه‌ای کمبود موجودی علامت می‌خورد وقتی موجودی فعلی‌اش به نقطه‌ی سفارش مجدد برسد یا کمتر شود).</p><p><strong>نکته‌ی تاییدشده‌ی قابل‌توجه:</strong> یک رکورد قطعه‌ی یدکی در حال حاضر هیچ پیوندی به یک رکورد تجهیز مشخص ندارد، و وقتی یک دستور کار مصرف قطعه ثبت می‌کند («Add Spare Usage»)، از <strong>اقلام مواد (Material Items)</strong> (ماژول موجودی و مواد) استفاده می‌کند، نه از این کاتالوگ قطعات یدکی. این صفحه را امروز به‌عنوان یک مرجع مستقل کاتالوگ/موجودی قطعات در نظر بگیرید، نه منبع واقعیِ مصرف‌شده توسط اجرای دستور کار.</p>",
+      "en": "<p>The Spare Parts register tracks a part catalog with real stock fields - <strong>Quantity On Hand</strong>, <strong>Minimum Stock Level</strong>, and a <strong>Reorder Point</strong> (a part is flagged Low Stock once its Quantity On Hand falls to or below its Reorder Point).</p><p><strong>Verified gap worth knowing:</strong> a Spare Part record currently has no link to a specific Equipment record, and when a Work Order records spare-part consumption (\"Add Spare Usage\"), it draws from <strong>Material Items</strong> (the Inventory &amp; Materials module) rather than from this Spare Parts catalog. Treat this page as an independent parts-catalog/stock reference today, not as the source actually consumed by work order execution.</p>"
+    },
+    "keywords": {
+      "fa": "قطعه یدکی,موجودی,نقطه سفارش مجدد,موجودی فعلی",
+      "en": "spare part,stock,reorder point,quantity on hand"
+    }
+  }
+}

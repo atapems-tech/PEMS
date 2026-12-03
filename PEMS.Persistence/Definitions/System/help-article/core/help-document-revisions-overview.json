@@ -1,0 +1,47 @@
+{
+  "kind": "help-article",
+  "key": "help-document-revisions-overview",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "تاریخچه‌ی بازنگری مدرک",
+    "en": "Document Revision History"
+  },
+  "description": {
+    "fa": "یک مرورگر بازنگری بین‌مدرکی - و این‌که چرا بازنگری‌های جدید جای دیگری ساخته می‌شوند، نه این‌جا.",
+    "en": "A cross-document revision browser - and why new revisions are created elsewhere, not here."
+  },
+  "payload": {
+    "code": "document-revisions-overview",
+    "category": "engineering",
+    "categoryTitle": {
+      "fa": "مهندسی",
+      "en": "Engineering"
+    },
+    "categoryIcon": "bi-file-earmark-text",
+    "categoryOrder": 1,
+    "type": "Page",
+    "helpKey": "DocumentRevisions.Index",
+    "order": 17,
+    "title": {
+      "fa": "تاریخچه‌ی بازنگری مدرک",
+      "en": "Document Revision History"
+    },
+    "summary": {
+      "fa": "یک مرورگر بازنگری بین‌مدرکی - و این‌که چرا بازنگری‌های جدید جای دیگری ساخته می‌شوند، نه این‌جا.",
+      "en": "A cross-document revision browser - and why new revisions are created elsewhere, not here."
+    },
+    "body": {
+      "fa": "<p>این صفحه یک تاریخچه‌ی فقط-خواندنی و قابل‌فیلتر از بازنگری‌ها در همه‌ی مدارک مهندسی است (یا، وقتی از یک مدرک مشخص باز شود، فقط بازنگری‌های همان مدرک) - شماره‌ی بازنگری، شماره‌ی بازنگری قبلی، وضعیت، هدف صدور، تاریخ بازنگری، و این‌که چه کسی آن را تهیه/بررسی/تایید کرده.</p><p><strong>عمداً تاییدشده:</strong> این صفحه اجازه‌ی ساخت مستقیم یک بازنگری جدید را نمی‌دهد - تلاش برای این کار به بازگشت به صفحه‌ی جزئیات خودِ مدرک با پیامی که به اقدام «Create New Revision» همان‌جا اشاره می‌کند ختم می‌شود. این عمدی است: ساخت بازنگری از طریق گردش‌کار خودِ مدرک است که به‌درستی شماره‌گذاری می‌کند، ثبت می‌کند چه کسی ساخته، و بازنگری قبلی را جایگزین می‌کند - میان‌بری که این را دور می‌زد پیدا و بسته شد. در حال حاضر قابلیت مقایسه/Diff بازنگری‌ها وجود ندارد.</p>",
+      "en": "<p>This page is a read-only, filterable history of revisions across all engineering documents (or, when opened from a specific document, just that document's own revisions) - revision number, previous revision number, status, issue purpose, revision date, and who prepared/checked/approved it.</p><p><strong>Verified deliberately:</strong> this page does not let you create a new revision directly - attempting to reaches a redirect back to the document's own Details page with a message pointing to the \"Create New Revision\" action there instead. That is by design: creating a revision through the document's own workflow is what correctly numbers it, records who created it, and supersedes the previous revision - a shortcut that bypassed this was found and closed. There is currently no revision comparison/diff feature.</p>"
+    },
+    "keywords": {
+      "fa": "بازنگری,بازنگری مدرک,تاریخچه",
+      "en": "revision,document revision,history"
+    },
+    "related": [
+      "document-workflow",
+      "concept-document-revision"
+    ]
+  }
+}
