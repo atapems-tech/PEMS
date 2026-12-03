@@ -1,0 +1,31 @@
+{
+  "kind": "data-source",
+  "key": "report-engineering-top-projects",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Top Projects",
+    "fa": "پروژه‌های برتر"
+  },
+  "description": {
+    "en": "Top Projects",
+    "fa": "پروژه‌های برتر"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "operation",
+    "parameters": {
+      "model": "Report",
+      "action": "Engineering",
+      "args": {
+        "projectId": "param:projectId",
+        "disciplineId": "param:disciplineId",
+        "fromDate": "param:fromDate",
+        "toDate": "param:toDate"
+      },
+      "where": {
+        "key": "ByProject"
+      }
+    }
+  }
+}

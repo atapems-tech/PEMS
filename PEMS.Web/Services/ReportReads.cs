@@ -87,7 +87,7 @@ public sealed class ReportReads(ICorrespondenceReportService correspondence, IEn
                         rows.Add(new ReportRow(words, Show(tuple[0]), string.Join(" / ", Enumerable.Range(1, tuple.Length - 1).Select(i => Show(tuple[i]))), property.Name,
                             Numbers(tuple).ElementAtOrDefault(0), Numbers(tuple).ElementAtOrDefault(1)));
             }
-            else rows.Add(new ReportRow(label is null ? "Summary" : label("Summary"), words, Show(value), "Summary", Num(value)));
+            else rows.Add(new ReportRow(label is null ? "Summary" : label("Summary"), words, Show(value), "Summary", Num(value), Field: property.Name));
         }
         return rows;
     }

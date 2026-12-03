@@ -1,0 +1,31 @@
+{
+  "kind": "data-source",
+  "key": "report-correspondence-top-senders",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Top Senders",
+    "fa": "فرستندگان برتر"
+  },
+  "description": {
+    "en": "Top Senders",
+    "fa": "فرستندگان برتر"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "operation",
+    "parameters": {
+      "model": "Report",
+      "action": "Correspondence",
+      "args": {
+        "projectId": "param:projectId",
+        "disciplineId": "param:disciplineId",
+        "fromDate": "param:fromDate",
+        "toDate": "param:toDate"
+      },
+      "where": {
+        "key": "TopSenders"
+      }
+    }
+  }
+}

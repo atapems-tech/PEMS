@@ -1,0 +1,31 @@
+{
+  "kind": "data-source",
+  "key": "report-vdr-top-vendors",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Top Vendors",
+    "fa": "فروشندگان برتر"
+  },
+  "description": {
+    "en": "Top Vendors",
+    "fa": "فروشندگان برتر"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "operation",
+    "parameters": {
+      "model": "Report",
+      "action": "Vdr",
+      "args": {
+        "projectId": "param:projectId",
+        "disciplineId": "param:disciplineId",
+        "fromDate": "param:fromDate",
+        "toDate": "param:toDate"
+      },
+      "where": {
+        "key": "ByVendor"
+      }
+    }
+  }
+}

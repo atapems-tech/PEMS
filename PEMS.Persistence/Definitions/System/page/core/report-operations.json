@@ -17,6 +17,71 @@
     "regions": {
       "content": [
         {
+          "id": "report-nav",
+          "component": "content-blocks",
+          "options": {
+            "id": "report-nav",
+            "blocks": [
+              {
+                "type": "link",
+                "href": "/p/report-correspondence",
+                "text": {
+                  "en": "Correspondence",
+                  "fa": "مکاتبات"
+                }
+              },
+              {
+                "type": "link",
+                "href": "/p/report-engineering",
+                "text": {
+                  "en": "Engineering Documents",
+                  "fa": "مدارک مهندسی"
+                }
+              },
+              {
+                "type": "link",
+                "href": "/p/report-vdr",
+                "text": {
+                  "en": "VDR",
+                  "fa": "VDR"
+                }
+              },
+              {
+                "type": "link",
+                "href": "/p/report-procurement",
+                "text": {
+                  "en": "Procurement",
+                  "fa": "تدارکات"
+                }
+              },
+              {
+                "type": "link",
+                "href": "/p/report-cmms",
+                "text": {
+                  "en": "CMMS",
+                  "fa": "CMMS"
+                }
+              },
+              {
+                "type": "link",
+                "href": "/p/report-operations",
+                "text": {
+                  "en": "Operations",
+                  "fa": "عملیات"
+                }
+              },
+              {
+                "type": "link",
+                "href": "/p/pc-report",
+                "text": {
+                  "en": "Part Catalogue",
+                  "fa": "کاتالوگ قطعات"
+                }
+              }
+            ]
+          }
+        },
+        {
           "id": "filters",
           "component": "page-filters",
           "options": {
@@ -111,40 +176,232 @@
           }
         },
         {
-          "id": "report-operations-rows",
-          "component": "data-grid",
+          "id": "kpi-TotalOutputQuantity",
+          "component": "kpi-tile",
           "options": {
-            "id": "report-operations-rows",
-            "url": "/d/report-operations-grid?f.periodType={{params.periodType|url}}&f.anchorOrFrom={{params.anchorOrFrom|url}}&f.toDate={{params.toDate|url}}&f.productionWorkCenterId={{params.productionWorkCenterId|url}}&f.materialItemId={{params.materialItemId|url}}",
-            "idField": "name",
-            "columns": [
-              {
-                "key": "section",
-                "header": {
-                  "en": "Section",
-                  "fa": "بخش"
-                },
-                "width": 260
-              },
-              {
-                "key": "name",
-                "header": {
-                  "en": "Name",
-                  "fa": "نام"
-                },
-                "width": 320
-              },
-              {
-                "key": "value",
-                "header": {
-                  "en": "Value",
-                  "fa": "مقدار"
-                },
-                "width": 220
+            "label": {
+              "en": "Total Output",
+              "fa": "کل تولید"
+            },
+            "icon": "bi-box-seam",
+            "iconClass": "bg-icon-slate"
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/report-operations-grid?f.periodType={{params.periodType|url}}&f.anchorOrFrom={{params.anchorOrFrom|url}}&f.toDate={{params.toDate|url}}&f.productionWorkCenterId={{params.productionWorkCenterId|url}}&f.materialItemId={{params.materialItemId|url}}",
+              "idField": "field",
+              "id": "TotalOutputQuantity",
+              "map": {
+                "value": "value"
               }
-            ],
-            "pageSize": 50,
-            "height": 360
+            }
+          }
+        },
+        {
+          "id": "kpi-AcceptedQuantity",
+          "component": "kpi-tile",
+          "options": {
+            "label": {
+              "en": "Accepted",
+              "fa": "پذیرفته‌شده"
+            },
+            "icon": "bi-check-circle",
+            "iconClass": "bg-icon-green"
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/report-operations-grid?f.periodType={{params.periodType|url}}&f.anchorOrFrom={{params.anchorOrFrom|url}}&f.toDate={{params.toDate|url}}&f.productionWorkCenterId={{params.productionWorkCenterId|url}}&f.materialItemId={{params.materialItemId|url}}",
+              "idField": "field",
+              "id": "AcceptedQuantity",
+              "map": {
+                "value": "value"
+              }
+            }
+          }
+        },
+        {
+          "id": "kpi-RejectedQuantity",
+          "component": "kpi-tile",
+          "options": {
+            "label": {
+              "en": "Rejected",
+              "fa": "ردشده"
+            },
+            "icon": "bi-x-circle",
+            "iconClass": "bg-icon-red"
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/report-operations-grid?f.periodType={{params.periodType|url}}&f.anchorOrFrom={{params.anchorOrFrom|url}}&f.toDate={{params.toDate|url}}&f.productionWorkCenterId={{params.productionWorkCenterId|url}}&f.materialItemId={{params.materialItemId|url}}",
+              "idField": "field",
+              "id": "RejectedQuantity",
+              "map": {
+                "value": "value"
+              }
+            }
+          }
+        },
+        {
+          "id": "kpi-PendingQcQuantity",
+          "component": "kpi-tile",
+          "options": {
+            "label": {
+              "en": "Awaiting QC",
+              "fa": "در انتظار QC"
+            },
+            "icon": "bi-hourglass-split",
+            "iconClass": "bg-icon-amber"
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/report-operations-grid?f.periodType={{params.periodType|url}}&f.anchorOrFrom={{params.anchorOrFrom|url}}&f.toDate={{params.toDate|url}}&f.productionWorkCenterId={{params.productionWorkCenterId|url}}&f.materialItemId={{params.materialItemId|url}}",
+              "idField": "field",
+              "id": "PendingQcQuantity",
+              "map": {
+                "value": "value"
+              }
+            }
+          }
+        },
+        {
+          "id": "kpi-BlockedQuantity",
+          "component": "kpi-tile",
+          "options": {
+            "label": {
+              "en": "Blocked",
+              "fa": "مسدود"
+            },
+            "icon": "bi-slash-circle",
+            "iconClass": "bg-icon-purple"
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/report-operations-grid?f.periodType={{params.periodType|url}}&f.anchorOrFrom={{params.anchorOrFrom|url}}&f.toDate={{params.toDate|url}}&f.productionWorkCenterId={{params.productionWorkCenterId|url}}&f.materialItemId={{params.materialItemId|url}}",
+              "idField": "field",
+              "id": "BlockedQuantity",
+              "map": {
+                "value": "value"
+              }
+            }
+          }
+        },
+        {
+          "id": "kpi-TotalLossQuantity",
+          "component": "kpi-tile",
+          "options": {
+            "label": {
+              "en": "Loss",
+              "fa": "تلفات"
+            },
+            "icon": "bi-dash-circle",
+            "iconClass": "bg-icon-teal"
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/report-operations-grid?f.periodType={{params.periodType|url}}&f.anchorOrFrom={{params.anchorOrFrom|url}}&f.toDate={{params.toDate|url}}&f.productionWorkCenterId={{params.productionWorkCenterId|url}}&f.materialItemId={{params.materialItemId|url}}",
+              "idField": "field",
+              "id": "TotalLossQuantity",
+              "map": {
+                "value": "value"
+              }
+            }
+          }
+        },
+        {
+          "id": "h-target-actual",
+          "component": "content-blocks",
+          "options": {
+            "id": "h-target-actual",
+            "blocks": [
+              {
+                "type": "heading",
+                "level": 6,
+                "text": {
+                  "en": "Target vs. Actual",
+                  "fa": "هدف در برابر واقعی"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "ta-TotalTargetQuantity",
+          "component": "kpi-tile",
+          "options": {
+            "label": {
+              "en": "Target",
+              "fa": "هدف"
+            },
+            "compact": true
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/report-operations-grid?f.periodType={{params.periodType|url}}&f.anchorOrFrom={{params.anchorOrFrom|url}}&f.toDate={{params.toDate|url}}&f.productionWorkCenterId={{params.productionWorkCenterId|url}}&f.materialItemId={{params.materialItemId|url}}",
+              "idField": "field",
+              "id": "TotalTargetQuantity",
+              "map": {
+                "value": "value"
+              }
+            }
+          }
+        },
+        {
+          "id": "ta-TotalOutputQuantity",
+          "component": "kpi-tile",
+          "options": {
+            "label": {
+              "en": "Actual",
+              "fa": "واقعی"
+            },
+            "compact": true
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/report-operations-grid?f.periodType={{params.periodType|url}}&f.anchorOrFrom={{params.anchorOrFrom|url}}&f.toDate={{params.toDate|url}}&f.productionWorkCenterId={{params.productionWorkCenterId|url}}&f.materialItemId={{params.materialItemId|url}}",
+              "idField": "field",
+              "id": "TotalOutputQuantity",
+              "map": {
+                "value": "value"
+              }
+            }
+          }
+        },
+        {
+          "id": "ta-VarianceQuantity",
+          "component": "kpi-tile",
+          "options": {
+            "label": {
+              "en": "Variance",
+              "fa": "انحراف"
+            },
+            "compact": true
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/report-operations-grid?f.periodType={{params.periodType|url}}&f.anchorOrFrom={{params.anchorOrFrom|url}}&f.toDate={{params.toDate|url}}&f.productionWorkCenterId={{params.productionWorkCenterId|url}}&f.materialItemId={{params.materialItemId|url}}",
+              "idField": "field",
+              "id": "VarianceQuantity",
+              "map": {
+                "value": "value"
+              }
+            }
+          }
+        },
+        {
+          "id": "target-note",
+          "component": "content-blocks",
+          "options": {
+            "id": "target-note",
+            "blocks": [
+              {
+                "type": "text",
+                "css": "text-muted small",
+                "text": {
+                  "en": "When no production target is recorded for this period/scope the variance is not shown (never shown as zero to avoid a misleading number).",
+                  "fa": "وقتی برای این دوره/محدوده هدف تولید ثبت نشده باشد، انحراف نمایش داده نمی‌شود (هرگز صفر نشان داده نمی‌شود تا عدد گمراه‌کننده نباشد)."
+                }
+              }
+            ]
           }
         }
       ]
