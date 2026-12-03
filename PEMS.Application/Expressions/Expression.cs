@@ -326,7 +326,7 @@ public static class ExpressionCompiler
     {
         public static readonly Dictionary<string, (int Min, int Max)> Arity = new(StringComparer.Ordinal)
         {
-            ["isEmpty"] = (1, 1), ["len"] = (1, 1), ["contains"] = (2, 2), ["startsWith"] = (2, 2), ["endsWith"] = (2, 2),
+            ["isEmpty"] = (1, 1), ["len"] = (1, 1), ["contains"] = (2, 2), ["startsWith"] = (2, 2), ["endsWith"] = (2, 2), ["isLetter"] = (1, 1),
             ["lower"] = (1, 1), ["upper"] = (1, 1), ["trim"] = (1, 1), ["normalize"] = (1, 1), ["number"] = (1, 1), ["text"] = (1, 1),
             ["round"] = (1, 2), ["abs"] = (1, 1), ["min"] = (1, int.MaxValue), ["max"] = (1, int.MaxValue), ["sum"] = (1, 1),
             ["coalesce"] = (1, int.MaxValue), ["if"] = (3, 3),
@@ -491,6 +491,8 @@ public static class ExpressionCompiler
                     return false;
                 case "startsWith": return args[0] is string a1 && args[1] is string b1 && a1.StartsWith(b1, StringComparison.Ordinal);
                 case "endsWith": return args[0] is string a2 && args[1] is string b2 && a2.EndsWith(b2, StringComparison.Ordinal);
+                // SCRUM-1093: a non-empty text whose every character (Unicode code point) is a letter, in any script
+                case "isLetter": return args[0] is string il && il.Length > 0 && il.EnumerateRunes().All(System.Text.Rune.IsLetter);
                 case "lower": return args[0] is null ? null : Str(args[0], "lower").ToLowerInvariant();
                 case "upper": return args[0] is null ? null : Str(args[0], "upper").ToUpperInvariant();
                 case "trim": return args[0] is null ? null : Str(args[0], "trim").Trim();

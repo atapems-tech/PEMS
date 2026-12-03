@@ -3,6 +3,16 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-04 - SCRUM-1093: discipline fields for the generic entity layer, isLetter in the expression language (hamid)
+
+### Added
+
+- SCRUM-1093 (Robust DEC B5): the expression language has `isLetter(text)`. It is true when the text is not empty and every code point is a letter, in any script. It is the same on the server (`Expression.cs`) and in the browser (`pems-expr.js`), and is proven by nine shared cases in `tools/js-tests/expression-cases.json`. The discipline definitions use it for the one-letter transmittal code.
+
+### Changed
+
+- SCRUM-1093: the `Discipline` registration also writes `IsActive` (activate and deactivate through `entity.toggle`) and `CreatedDate` (set by `entity.create`). `EngineeringDocument` also reads `DisciplineId`, for the documents count of the discipline list. No existing definition changes yet.
+
 ## 2026-12-04 - SCRUM-1109: Robust DEC B7, the carried items of a shift handover on the generic entity grid (hamid)
 
 ### Changed
