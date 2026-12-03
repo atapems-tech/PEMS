@@ -298,6 +298,16 @@
                 "width": 110
               }
             ]
+          },
+          "tab": {
+            "key": "stock",
+            "label": {
+              "en": "Stock",
+              "fa": "موجودی"
+            },
+            "icon": "bi-boxes",
+            "default": true,
+            "showCount": true
           }
         },
         {
@@ -371,6 +381,14 @@
                 "width": 240
               }
             ]
+          },
+          "tab": {
+            "key": "tx",
+            "label": {
+              "en": "Recent Transactions",
+              "fa": "تراکنش‌های اخیر"
+            },
+            "icon": "bi-list-ul"
           }
         },
         {
@@ -428,6 +446,16 @@
                 "width": 140
               }
             ]
+          },
+          "tab": {
+            "key": "source",
+            "label": {
+              "en": "Source Imports",
+              "fa": "منابع ورود"
+            },
+            "icon": "bi-file-earmark-excel",
+            "showCount": true,
+            "hideWhenEmpty": true
           }
         },
         {
@@ -527,6 +555,14 @@
               "source": "/d/barcode-active?f.targetType=MaterialItem&f.targetId={{params.id|url}}",
               "first": true
             }
+          },
+          "tab": {
+            "key": "barcode",
+            "label": {
+              "en": "Barcode",
+              "fa": "بارکد"
+            },
+            "icon": "bi-upc-scan"
           }
         },
         {
@@ -544,6 +580,14 @@
                 }
               }
             ]
+          },
+          "tab": {
+            "key": "barcode",
+            "label": {
+              "en": "Barcode",
+              "fa": "بارکد"
+            },
+            "icon": "bi-upc-scan"
           }
         }
       ]

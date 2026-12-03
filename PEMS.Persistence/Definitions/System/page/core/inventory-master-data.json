@@ -17,49 +17,267 @@
     "regions": {
       "content": [
         {
-          "id": "intro",
+          "id": "new-categories",
           "component": "content-blocks",
           "options": {
-            "id": "intro",
+            "id": "new-categories",
             "blocks": [
               {
-                "type": "text",
+                "type": "link",
+                "href": "/f/material-categories-create",
                 "text": {
-                  "en": "Each list below is a definition page with its own create, edit and activate / deactivate commands.",
-                  "fa": "هر فهرست زیر یک صفحه‌ی تعریفی با دستورهای ایجاد، ویرایش و فعال / غیرفعال است."
+                  "en": "New material category",
+                  "fa": "دسته‌بندی مواد جدید"
                 }
               }
             ]
+          },
+          "tab": {
+            "key": "categories",
+            "label": {
+              "en": "Categories",
+              "fa": "دسته‌بندی‌ها"
+            },
+            "icon": "bi-diagram-3",
+            "default": true,
+            "showCount": true
           }
         },
         {
-          "id": "go",
+          "id": "g-categories",
+          "component": "data-grid",
+          "options": {
+            "id": "imd-categories",
+            "url": "/d/material-categories-grid",
+            "idField": "materialCategoryId",
+            "columns": [
+              {
+                "key": "code",
+                "header": {
+                  "en": "Code",
+                  "fa": "کد"
+                },
+                "width": 140
+              },
+              {
+                "key": "name",
+                "header": {
+                  "en": "Name",
+                  "fa": "نام"
+                },
+                "width": 240
+              },
+              {
+                "key": "description",
+                "header": {
+                  "en": "Description",
+                  "fa": "توضیحات"
+                },
+                "width": 300
+              },
+              {
+                "key": "parentCategoryId",
+                "header": {
+                  "en": "Parent",
+                  "fa": "والد"
+                },
+                "width": 100,
+                "type": "number"
+              },
+              {
+                "key": "isActive",
+                "header": {
+                  "en": "Active",
+                  "fa": "فعال"
+                },
+                "width": 100,
+                "type": "bool"
+              },
+              {
+                "key": "_actions",
+                "header": {
+                  "en": "Actions",
+                  "fa": "عملیات"
+                },
+                "type": "actions",
+                "width": 280,
+                "sortable": false,
+                "filterable": false,
+                "actions": [
+                  {
+                    "key": "edit",
+                    "label": {
+                      "en": "Edit",
+                      "fa": "ویرایش"
+                    },
+                    "url": "/f/material-categories-edit/{id}",
+                    "method": "get"
+                  },
+                  {
+                    "key": "toggle",
+                    "label": {
+                      "en": "Activate / deactivate",
+                      "fa": "فعال / غیرفعال"
+                    },
+                    "url": "/a/material-categories-toggle",
+                    "method": "post",
+                    "confirm": {
+                      "en": "Change the status?",
+                      "fa": "وضعیت تغییر کند؟"
+                    }
+                  }
+                ]
+              }
+            ],
+            "pageSize": 15,
+            "height": 420
+          },
+          "tab": {
+            "key": "categories",
+            "label": {
+              "en": "Categories",
+              "fa": "دسته‌بندی‌ها"
+            },
+            "icon": "bi-diagram-3",
+            "default": true
+          }
+        },
+        {
+          "id": "new-uoms",
           "component": "content-blocks",
           "options": {
-            "id": "go",
+            "id": "new-uoms",
             "blocks": [
               {
                 "type": "link",
-                "href": "/p/material-categories",
+                "href": "/f/uoms-create",
                 "text": {
-                  "en": "Material categories",
-                  "fa": "دسته‌بندی مواد"
+                  "en": "New unit of measure",
+                  "fa": "واحد اندازه‌گیری جدید"
                 }
+              }
+            ]
+          },
+          "tab": {
+            "key": "uoms",
+            "label": {
+              "en": "Units of Measure",
+              "fa": "واحدهای اندازه‌گیری"
+            },
+            "icon": "bi-rulers",
+            "showCount": true
+          }
+        },
+        {
+          "id": "g-uoms",
+          "component": "data-grid",
+          "options": {
+            "id": "imd-uoms",
+            "url": "/d/uoms-grid",
+            "idField": "materialUOMId",
+            "columns": [
+              {
+                "key": "code",
+                "header": {
+                  "en": "Code",
+                  "fa": "کد"
+                },
+                "width": 140
               },
               {
-                "type": "link",
-                "href": "/p/uoms",
-                "text": {
-                  "en": "Units of measure",
-                  "fa": "واحدهای اندازه‌گیری"
-                }
+                "key": "name",
+                "header": {
+                  "en": "Name",
+                  "fa": "نام"
+                },
+                "width": 240
               },
               {
+                "key": "description",
+                "header": {
+                  "en": "Description",
+                  "fa": "توضیحات"
+                },
+                "width": 300
+              },
+              {
+                "key": "conversionFactor",
+                "header": {
+                  "en": "Conversion factor",
+                  "fa": "ضریب تبدیل"
+                },
+                "width": 140,
+                "type": "number"
+              },
+              {
+                "key": "isActive",
+                "header": {
+                  "en": "Active",
+                  "fa": "فعال"
+                },
+                "width": 100,
+                "type": "bool"
+              },
+              {
+                "key": "_actions",
+                "header": {
+                  "en": "Actions",
+                  "fa": "عملیات"
+                },
+                "type": "actions",
+                "width": 280,
+                "sortable": false,
+                "filterable": false,
+                "actions": [
+                  {
+                    "key": "edit",
+                    "label": {
+                      "en": "Edit",
+                      "fa": "ویرایش"
+                    },
+                    "url": "/f/uoms-edit/{id}",
+                    "method": "get"
+                  },
+                  {
+                    "key": "toggle",
+                    "label": {
+                      "en": "Activate / deactivate",
+                      "fa": "فعال / غیرفعال"
+                    },
+                    "url": "/a/uoms-toggle",
+                    "method": "post",
+                    "confirm": {
+                      "en": "Change the status?",
+                      "fa": "وضعیت تغییر کند؟"
+                    }
+                  }
+                ]
+              }
+            ],
+            "pageSize": 15,
+            "height": 420
+          },
+          "tab": {
+            "key": "uoms",
+            "label": {
+              "en": "Units of Measure",
+              "fa": "واحدهای اندازه‌گیری"
+            },
+            "icon": "bi-rulers"
+          }
+        },
+        {
+          "id": "new-warehouses",
+          "component": "content-blocks",
+          "options": {
+            "id": "new-warehouses",
+            "blocks": [
+              {
                 "type": "link",
-                "href": "/p/warehouses",
+                "href": "/f/warehouses-create",
                 "text": {
-                  "en": "Warehouses",
-                  "fa": "انبارها"
+                  "en": "New warehouse",
+                  "fa": "انبار جدید"
                 }
               },
               {
@@ -71,6 +289,104 @@
                 }
               }
             ]
+          },
+          "tab": {
+            "key": "warehouses",
+            "label": {
+              "en": "Warehouses",
+              "fa": "انبارها"
+            },
+            "icon": "bi-building",
+            "showCount": true
+          }
+        },
+        {
+          "id": "g-warehouses",
+          "component": "data-grid",
+          "options": {
+            "id": "imd-warehouses",
+            "url": "/d/warehouses-grid",
+            "idField": "warehouseId",
+            "columns": [
+              {
+                "key": "code",
+                "header": {
+                  "en": "Code",
+                  "fa": "کد"
+                },
+                "width": 140
+              },
+              {
+                "key": "name",
+                "header": {
+                  "en": "Name",
+                  "fa": "نام"
+                },
+                "width": 240
+              },
+              {
+                "key": "description",
+                "header": {
+                  "en": "Description",
+                  "fa": "توضیحات"
+                },
+                "width": 300
+              },
+              {
+                "key": "isActive",
+                "header": {
+                  "en": "Active",
+                  "fa": "فعال"
+                },
+                "width": 100,
+                "type": "bool"
+              },
+              {
+                "key": "_actions",
+                "header": {
+                  "en": "Actions",
+                  "fa": "عملیات"
+                },
+                "type": "actions",
+                "width": 280,
+                "sortable": false,
+                "filterable": false,
+                "actions": [
+                  {
+                    "key": "edit",
+                    "label": {
+                      "en": "Edit",
+                      "fa": "ویرایش"
+                    },
+                    "url": "/f/warehouses-edit/{id}",
+                    "method": "get"
+                  },
+                  {
+                    "key": "toggle",
+                    "label": {
+                      "en": "Activate / deactivate",
+                      "fa": "فعال / غیرفعال"
+                    },
+                    "url": "/a/warehouses-toggle",
+                    "method": "post",
+                    "confirm": {
+                      "en": "Change the status?",
+                      "fa": "وضعیت تغییر کند؟"
+                    }
+                  }
+                ]
+              }
+            ],
+            "pageSize": 15,
+            "height": 420
+          },
+          "tab": {
+            "key": "warehouses",
+            "label": {
+              "en": "Warehouses",
+              "fa": "انبارها"
+            },
+            "icon": "bi-building"
           }
         }
       ]
