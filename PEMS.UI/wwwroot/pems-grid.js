@@ -62,6 +62,10 @@
         var viewsKey = cfg.viewsKey ? 'PemsGrid.views.' + cfg.viewsKey : null;
 
         var cols = cfg.columns.map(function (c) { return { key: c.key, actions: c.actions || [], header: c.header, type: c.type || 'text', width: c.width || 140, sortable: c.sortable !== false, filterable: c.filterable !== false, visible: !c.hidden, pinned: c.pinned || (c.type === 'actions' && cfg.pageSize !== 1 && (c.width || 140) <= 220 ? 'end' : null), align: c.align || null, href: c.href || null, icon: c.icon || null, iconOff: c.iconOff || null, subtitleKey: c.subtitleKey || null, tones: c.tones || null }; });
+        // SCRUM-947 (R4): a count button per row that opens a small table of the items of an array value of the row; its column is neither sorted nor filtered
+        var detail = cfg.rowDetail && cfg.rowDetail.key && Array.isArray(cfg.rowDetail.columns) && cfg.rowDetail.columns.length ? cfg.rowDetail : null;
+        if (detail) cols.forEach(function (c) { if (c.key === detail.column) { c.sortable = false; c.filterable = false; } });
+        var opened = {};                // SCRUM-947: row index -> { id, h } of an opened detail table (h: its measured height)
         var state = { sort: [], filters: {}, search: '', density: cfg.density || 'comfortable' };
         // SCRUM-929: the definition's layout, brought back by Reset columns
         var defaults = { cols: cols.map(function (c) { return { key: c.key, visible: c.visible, pinned: c.pinned, width: c.width }; }), density: state.density };
@@ -585,7 +589,7 @@
                 .then(function () { delete inflight[n]; });
         }
         function reload(keepSelection) {
-            generation++; pages = {}; inflight = {}; total = null; failed = false;
+            generation++; pages = {}; inflight = {}; total = null; failed = false; opened = {};
             logicalPage = 1;
             if (!keepSelection) clearSelection();
             scroller.scrollTop = 0;
@@ -596,14 +600,63 @@
 
         // ---- the window of rows
         function rowAt(i) { var n = Math.floor(i / cfg.pageSize) + 1, page = pages[n]; if (!page) { fetchPage(n); return null; } return page[i % cfg.pageSize] || null; }
+        // ---- SCRUM-947: the row detail tables
+        function detailItems(item) { var v = item && detail ? item[detail.key] : null; return Array.isArray(v) ? v : []; }
+        function extraBefore(i) { var y = 0; Object.keys(opened).forEach(function (k) { if (+k < i) y += opened[k].h || 0; }); return y; }
+        function valueIn(entry, key) {
+            if (entry === null || typeof entry !== 'object') return key === detail.columns[0].key ? entry : '';
+            if (Object.prototype.hasOwnProperty.call(entry, key)) return entry[key];
+            var lower = String(key).toLowerCase();
+            for (var k in entry) if (Object.prototype.hasOwnProperty.call(entry, k) && k.toLowerCase() === lower) return entry[k];
+            return '';
+        }
+        function detailCell(c, item, at) {
+            var cell = tpl('dg-cell', { text: '' }), list = detailItems(item);
+            if (list.length) {
+                var id = String(item[cfg.idField]), open = !!(opened[at] && opened[at].id === id), label = fmt(detail.toggle, list.length);
+                var btn = slot(tpl('dg-detail-toggle', { button: { text: label, attrs: { 'aria-expanded': open ? 'true' : 'false', 'aria-label': (c.header ? c.header + ': ' : '') + label, title: c.header || '' } } }), 'button');
+                btn.addEventListener('click', function (e) {
+                    e.stopPropagation();
+                    if (opened[at] && opened[at].id === id) delete opened[at]; else opened[at] = { id: id, h: 0 };
+                    draw();
+                });
+                cell.appendChild(btn);
+            }
+            cell.classList.add('is-align-' + alignOf(c));
+            pinCell(cell, c);
+            return cell;
+        }
+        function detailTable(item, at) {
+            var box = tpl('dg-detail');
+            box.setAttribute('data-detail-at', String(at));
+            box.style.inlineSize = scroller.clientWidth + 'px';   // the table stays in view when the list scrolls sideways
+            var headRow = slot(box, 'head'), body = slot(box, 'body');
+            detail.columns.forEach(function (dc) { headRow.appendChild(tpl('dg-detail-hcell', { text: dc.header || dc.key })); });
+            detailItems(item).forEach(function (entry) {
+                var tr = tpl('dg-detail-row');
+                detail.columns.forEach(function (dc) { var v = valueIn(entry, dc.key); tr.appendChild(tpl('dg-detail-cell', { text: v === null || v === undefined ? '' : String(v) })); });
+                body.appendChild(tr);
+            });
+            return box;
+        }
+        function measureDetails() {
+            var changed = false;
+            Array.prototype.forEach.call(rowsBox.querySelectorAll('[data-detail-at]'), function (d) {
+                var k = d.getAttribute('data-detail-at'), h = d.offsetHeight;
+                if (opened[k] && opened[k].h !== h) { opened[k].h = h; changed = true; }
+            });
+            if (changed) requestAnimationFrame(draw);   // the window is laid out again once with the real heights
+        }
         function draw() {
             var rh = rowHeight(), count = total === null ? 0 : total;
-            spacer.style.blockSize = (count * rh) + 'px';
-            var first = Math.max(0, Math.floor(scroller.scrollTop / rh) - OVERSCAN);
+            spacer.style.blockSize = (count * rh + extraBefore(Infinity)) + 'px';
+            var top = Math.floor(scroller.scrollTop / rh);
+            while (top > 0 && top * rh + extraBefore(top) > scroller.scrollTop) top--;   // SCRUM-947: opened detail tables push the rows down
+            var first = Math.max(0, top - OVERSCAN);
             var last = Math.min(count - 1, Math.ceil((scroller.scrollTop + scroller.clientHeight) / rh) + OVERSCAN);
             if (!singleRow && count > 0 && count <= 8) { first = 0; last = count - 1; }
             rowsBox.textContent = '';
-            rowsBox.style.transform = 'translateY(' + (first * rh) + 'px)';
+            rowsBox.style.transform = 'translateY(' + (first * rh + extraBefore(first)) + 'px)';
             var vc = visibleCols();
             for (var i = first; i <= last; i++) {
                 var item = rowAt(i), id = item ? String(item[cfg.idField]) : null;
@@ -620,11 +673,13 @@
                     if (item) { cb.checked = !!selection[id] || allMatching; cb.addEventListener('change', (function (rid) { return function (e) { setSelected(rid, e.target.checked); }; })(id)); } else cb.disabled = true;
                     row.appendChild(box);
                 }
-                vc.forEach(function (c) { row.appendChild(cellFor(c, item)); });
+                vc.forEach(function (c) { row.appendChild(cellFor(c, item, i)); });
                 var target = rowTarget(item);
                 if (target || paneOn(item)) { row.classList.add('is-clickable'); row.addEventListener('click', (function (it, at) { return function (e) { if (e.target.closest('a, button, input, select, label, summary, details, .pems-grid__actions')) return; openRow(it, at); }; })(item, i)); }
                 rowsBox.appendChild(row);
+                if (detail && item && opened[i] && opened[i].id === id) rowsBox.appendChild(detailTable(item, i));
             }
+            measureDetails();
             var shown = failed ? T.error : total === null ? T.loading : total === 0 ? T.empty : fmt(T.rows, total);
             statusEl.textContent = shown;
             // Auto-height for small tables (<= 8 rows) so sub-tables do not leave blank white space
@@ -844,8 +899,9 @@
             if (/draft|open|new|progress|assigned|پیش‌نویس|پیشنویس|باز|جدید|در حال/.test(s)) return 'info';
             return '';
         }
-        function cellFor(c, item) {
+        function cellFor(c, item, at) {
             if (c.type === 'actions') return actionsCell(c, item);
+            if (detail && item && c.key === detail.column) return detailCell(c, item, at);
             var v = item ? item[c.key] : null, cell;
             if (c.type === 'icon') {
                 // SCRUM-845: an icon for a true value (icon) or a false one (iconOff), the header as its accessible name

@@ -163,6 +163,9 @@ public sealed record DataGridOptions : FrameOptions
     /// <summary>SCRUM-845 (R2 F-e, the baseline cartable settings): the personal settings of this list (reading pane, mark read on open, confirm before a delete, page size, density,
     /// shortcuts, chosen and frozen columns) behind a Settings button; null shows no button and the grid behaves as before.</summary>
     public GridSettings? Settings { get; init; }
+    /// <summary>SCRUM-947 (R4, the baseline MRS import review "original Excel headers"): a button in each row with the count of the items of an array value of the row,
+    /// which opens and closes a small table of those items under the row; null shows no such button and the grid behaves as before.</summary>
+    public GridRowDetail? RowDetail { get; init; }
 }
 
 /// <summary>
@@ -202,6 +205,27 @@ public sealed record GridSettingsTexts
     public TranslatableText Shortcuts { get; init; } = TranslatableText.Of(("en", "Keyboard shortcuts"), ("fa", "میان‌برهای صفحه‌کلید"));
     public TranslatableText OpenPage { get; init; } = TranslatableText.Of(("en", "Open in its page"), ("fa", "باز کردن در صفحه خودش"));
     public TranslatableText Close { get; init; } = TranslatableText.Of(("en", "Close the reading pane"), ("fa", "بستن پنل خواندن"));
+}
+
+/// <summary>
+/// SCRUM-947 (R4 of the Typed Baseline): the items of the array value <see cref="Key"/> of a row (e.g. <c>metadata</c>, a list of objects) shown as a small table
+/// under the row, one line per item and one column per <see cref="Columns"/> entry. The toggle button is drawn in the cell of the column <see cref="Column"/>
+/// (default: the column named <see cref="Key"/>), with <see cref="ToggleLabel"/> (<c>{0}</c> the count); a row without items shows no button. That column is
+/// neither sorted nor filtered. Opened tables close when the list is loaded again (search, sort, filter).
+/// </summary>
+public sealed record GridRowDetail
+{
+    public required string Key { get; init; }
+    public string? Column { get; init; }
+    public required IReadOnlyList<GridDetailColumn> Columns { get; init; }
+    public TranslatableText ToggleLabel { get; init; } = TranslatableText.Of(("en", "{0}"), ("fa", "{0}"));
+}
+
+/// <summary>SCRUM-947: one column of a row detail table, <see cref="Key"/> a property of the items (matched without regard to case).</summary>
+public sealed record GridDetailColumn
+{
+    public required string Key { get; init; }
+    public required TranslatableText Header { get; init; }
 }
 
 /// <summary>SCRUM-937: count pills over one column. <see cref="Source"/> is a local data source (<c>/d/{key}</c>) whose rows carry <see cref="Field"/> and <c>count</c>;

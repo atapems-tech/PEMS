@@ -44,6 +44,10 @@
             dockLinks = Options.DockLinks is { } dl ? new { from = dl.From, to = dl.To, nav = dl.Nav, icons = dl.Icons } : null,
             // SCRUM-845 (R2 F-e): written only when the list has personal settings, so a grid without them keeps its configuration byte for byte
             settings = Options.Settings is { } st ? Settings(st) : null,
+            // SCRUM-947 (R4): written only when the list has row details, so a grid without them keeps its configuration byte for byte
+            rowDetail = Options.RowDetail is { Columns.Count: > 0 } rd && !string.IsNullOrWhiteSpace(rd.Key)
+                ? new { key = rd.Key, column = string.IsNullOrWhiteSpace(rd.Column) ? rd.Key : rd.Column, columns = rd.Columns.Select(c => new { key = c.Key, header = T(c.Header) }), toggle = T(rd.ToggleLabel) }
+                : null,
             texts = new
             {
                 search = T(t.Search), columns = T(t.Columns), density = T(t.Density), compact = T(t.Compact), comfortable = T(t.Comfortable), export = T(t.Export), views = T(t.Views),

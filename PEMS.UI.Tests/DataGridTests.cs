@@ -363,4 +363,47 @@ public sealed class DataGridTests
             Assert.Contains($"data-pems-template=\"{name}\"", templates);
         }
     }
+
+    [Fact]
+    public void A_grid_without_row_details_keeps_its_configuration_and_a_grid_with_them_names_the_items_and_their_columns()
+    {
+        // SCRUM-947 (R4, the baseline MRS import review): a count button per row opens the original Excel headers of the row under it
+        Assert.Null(Config(Render(Sample()))["rowDetail"]);
+        var options = Sample() with
+        {
+            RowDetail = new GridRowDetail
+            {
+                Key = "metadata",
+                Columns =
+                [
+                    new GridDetailColumn { Key = "originalHeader", Header = PEMS.UI.Abstractions.TranslatableText.Of(("en", "Original Excel header"), ("fa", "سرستون اصلی اکسل")) },
+                    new GridDetailColumn { Key = "canonicalField", Header = PEMS.UI.Abstractions.TranslatableText.Of(("en", "Canonical field"), ("fa", "فیلد استاندارد")) },
+                    new GridDetailColumn { Key = "value", Header = PEMS.UI.Abstractions.TranslatableText.Of(("en", "Value"), ("fa", "مقدار")) }
+                ]
+            }
+        };
+        var d = Config(Render(options))["rowDetail"]!;
+        Assert.Equal(("metadata", "metadata", "{0}"), ((string?)d["key"], (string?)d["column"], (string?)d["toggle"]));   // the button sits in the column of the same name
+        Assert.Equal(new[] { "originalHeader", "canonicalField", "value" }, ((JsonArray)d["columns"]!).Select(c => (string?)c!["key"]));
+        Assert.Equal("سرستون اصلی اکسل", (string?)Config(RenderIn(options, "fa"))["rowDetail"]!["columns"]![0]!["header"]);
+        Assert.Equal("status", (string?)Config(Render(options with { RowDetail = options.RowDetail! with { Column = "status" } }))["rowDetail"]!["column"]);
+        Assert.Null(Config(Render(options with { RowDetail = options.RowDetail! with { Columns = [] } }))["rowDetail"]);   // nothing to show: no button
+        Assert.True(new ComponentManifestCatalog(new PEMS.UI.Rendering.PemsComponentRegistry()).Validate("data-grid", System.Text.Json.JsonSerializer.Serialize(options, PEMS.UI.Abstractions.PemsJson.Options)).IsValid);
+    }
+
+    [Fact]
+    public void The_script_opens_a_row_detail_under_its_row_from_templates_and_keeps_the_scroll_window_right()
+    {
+        var js = Read("PEMS.UI", "wwwroot", "pems-grid.js");
+        Assert.Contains("if (detail && item && c.key === detail.column) return detailCell(c, item, at);", js);
+        Assert.Contains("spacer.style.blockSize = (count * rh + extraBefore(Infinity)) + 'px';", js);    // opened tables lengthen the list
+        Assert.Contains("rowsBox.style.transform = 'translateY(' + (first * rh + extraBefore(first)) + 'px)';", js);
+        Assert.Contains("opened = {};", js);                                                       // a new search or sort closes them
+        var templates = Read("PEMS.UI", "Components", "PemsScriptTemplates.razor");
+        foreach (var name in new[] { "dg-detail-toggle", "dg-detail", "dg-detail-hcell", "dg-detail-row", "dg-detail-cell" })
+        {
+            Assert.Contains("'" + name + "'", js);
+            Assert.Contains($"data-pems-template=\"{name}\"", templates);
+        }
+    }
 }
