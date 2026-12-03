@@ -1,0 +1,46 @@
+{
+  "kind": "data-source",
+  "key": "corp-strategy-map-objectives",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "اهداف نقشه‌ی استراتژی",
+    "en": "Strategy map objectives"
+  },
+  "description": {
+    "fa": "اهداف فعال با کد منظرشان برای لایه‌های نقشه",
+    "en": "Active objectives with their perspective code for the map layers"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "corp-strategy-objective",
+      "fields": [
+        "code",
+        "title",
+        "titleFa",
+        "perspective",
+        "isActive"
+      ],
+      "search": [
+        "code",
+        "title",
+        "titleFa"
+      ],
+      "sort": [
+        "code"
+      ],
+      "where": {
+        "isActive": true
+      },
+      "lookups": [
+        {
+          "name": "perspectiveCode",
+          "field": "perspective",
+          "label": "code"
+        }
+      ]
+    }
+  }
+}
