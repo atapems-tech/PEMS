@@ -242,7 +242,7 @@ Write a generic engine or component request (chapter 10 section 4), keep going w
 | User picker for a `user` field; lookup to Department | a `user` field with options `{ "kind": "provider", "provider": "user-options", "parameters": { "activeOnly": true } }` (value the user name, label the full name); `entity:Department` lookup | on `main` (SCRUM-1006) |
 | KPI strip, dashboard, monthly report page | `kpi-tile`, `stat-grid`, `chart` with `record-aggregate`; `file.export`, `pdf` | on `main` |
 | Indicator bank, maturity model, survey | SCRUM-956, SCRUM-954, SCRUM-984 | planned |
-| Hierarchy (RBS, OBS, knowledge tree) | record type with a `parentId` lookup to itself; tree editor input SCRUM-783 | on `main` / In Review |
+| Hierarchy (RBS, OBS, knowledge tree) | record type with a `parentId` lookup to itself, shown as a grid with the parent as a lookup label column, and "add under this node" as a link to the create form with the parent prefilled (`/f/{form}?parentId={id}`). The SCRUM-783 tree pattern (rows in tree order with depth, indented titles, move up/down) exists only for the menu editor; a tree-order read of a record type is backlog SCRUM-1034 | flat grid on `main`; tree order backlog |
 | Time-based reminders and escalations | workflow stage `timeoutHours`/`escalationRole`; notification designer #61 | stage timeout on `main`; #61 planned |
 | Report designer, snapshot and export | `file.export`, `pdf`; designer #59 | export on `main`; #59 planned |
 | Help articles and reference procedures | `help-article` | on `main` (SCRUM-985) |
