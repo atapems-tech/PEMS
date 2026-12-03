@@ -13,14 +13,12 @@
   },
   "payload": {
     "kind": "grid",
-    "provider": "operation",
+    "provider": "entity",
     "parameters": {
-      "model": "Production",
-      "action": "Products",
-      "args": {
-        "search": "param:search",
-        "category": "param:category"
-      }
+      "entity": "ProductionProduct",
+      "fields": ["Code", "Name", "Grade", "Category", "DefaultUnit", "IsActive", "Notes", "CreatedDate"],
+      "search": ["Code", "Name", "Grade"],
+      "sort": ["Code"]
     }
   }
 }

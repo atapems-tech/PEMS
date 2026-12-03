@@ -158,9 +158,6 @@ public sealed class ProductionOperations(IProductionOrderService orders, IProduc
         return planning.GetOeeSummaryAsync(start, end, workCenterId);
     }
 
-    public Task<List<ProductionProductDto>> ProductsAsync(string? search = null, string? category = null)
-        => products.ListAsync(search, category);
-
     public async Task<List<ReportChoiceRow>> ProductChoicesAsync()
         => (await products.ListAsync())
             .Where(p => p.IsActive)
