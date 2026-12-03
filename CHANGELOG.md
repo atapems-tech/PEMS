@@ -3,6 +3,16 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-04 - SCRUM-1060: Robust DEC B9, intake project choices on the generic entity-options provider (hamid)
+
+### Changed
+
+- SCRUM-1060: `intake-projects` (the project choice of the intake route form) reads the active projects through `entity-options` over `Project` instead of the `Intake.Projects` operation. The operation checked no permission, and neither does `Project`. Same rows; the choices are now ordered by name.
+
+### Removed
+
+- SCRUM-1060: the `Intake.Projects` operation.
+
 ## 2026-12-04 - SCRUM-1130: DCC incoming project choices on the generic entity provider (hamid)
 
 ### Changed

@@ -19,9 +19,6 @@ public interface IIntakeOperations
     [PEMS.Application.Common.PemsOperation("Intake", "Detail")]
     Task<List<IntakeDetailRow>> DetailAsync(int id);
 
-    [PEMS.Application.Common.PemsOperation("Intake", "Projects")]
-    Task<List<ReportChoiceRow>> ProjectsAsync();
-
     [PEMS.Application.Common.PemsOperation("Intake", "Disciplines")]
     Task<List<ReportChoiceRow>> DisciplinesAsync();
 

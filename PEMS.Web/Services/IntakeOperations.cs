@@ -22,10 +22,6 @@ public sealed class IntakeOperations(IIntakeService intake, PEMSDbContext contex
             d.PredictedMRNumber ?? "", d.PredictedEquipmentTagNumber ?? "", d.ConfidenceScore.ToString("P0", CultureInfo.InvariantCulture), d.ConfidenceLevel, d.SuggestedTargetModule ?? "", d.ReviewStatus)];
     }
 
-    public async Task<List<ReportChoiceRow>> ProjectsAsync()
-        => (await context.Projects.AsNoTracking().Where(x => x.IsActive).Select(x => new { x.ProjectId, x.ProjectName }).ToListAsync())
-            .Select(x => new ReportChoiceRow(x.ProjectId.ToString(CultureInfo.InvariantCulture), x.ProjectName)).ToList();
-
     public async Task<List<ReportChoiceRow>> DisciplinesAsync()
         => (await context.Disciplines.AsNoTracking().Where(x => x.IsActive).Select(x => new { x.Code, x.Name }).ToListAsync()).Select(x => new ReportChoiceRow(x.Code, x.Name)).ToList();
 
