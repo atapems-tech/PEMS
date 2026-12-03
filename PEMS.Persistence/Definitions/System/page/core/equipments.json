@@ -229,6 +229,12 @@
             "newLabel": {
               "en": "New equipment",
               "fa": "تجهیز جدید"
+            },
+            "type": "minimal",
+            "fit": "viewport",
+            "facets": {
+              "field": "disciplineName",
+              "source": "/d/equipment-discipline-counts"
             }
           }
         }

@@ -157,6 +157,49 @@ public sealed class DataGridTests
     }
 
     [Fact]
+    public void A_grid_without_a_type_is_the_baseline_grid_and_the_SCRUM_846_look_is_the_type_minimal()
+    {
+        // SCRUM-937, Typed Baseline: text toolbar buttons, the filter row shown, the plain search box, nothing docked, the declared height
+        var plain = Config(Render(Sample()));
+        Assert.Null(plain["fit"]);
+        Assert.Null(plain["facets"]);
+        Assert.Null(plain["dockLinks"]);
+        var js = Read("PEMS.UI", "wwwroot", "pems-grid.js");
+        Assert.Contains("if (!look.iconTools)", js);
+        Assert.Contains("if (!look.filterToggle) { filterRow.hidden = false;", js);
+        Assert.Contains("if (!look.searchIcon)", js);
+        Assert.Contains("if (host && look.dock)", js);
+        Assert.Contains("var fitViewport = cfg.fit === 'viewport';", js);
+        // no screen or id exceptions in the shared script and sheet (G-05..G-08)
+        foreach (var exception in new[] { "root.id === 'equipments'", "equipment-discipline-counts", "#eng-doc-op-summary", "querySelector('#nav')", "#actions:not", "'جدید'" }) Assert.DoesNotContain(exception, js);
+        var css = Read("PEMS.UI", "wwwroot", "pems-grid.css");
+        Assert.DoesNotContain("#nav", css);
+        Assert.Contains("[data-pems-type=\"strip\"]", css);
+        Assert.Contains(".pems-grid[data-pems-type=\"minimal\"] .pems-grid__hcell { color: var(--grid-muted); font-size: .78rem; text-transform: uppercase; }", css);
+        Assert.Contains(".pems-grid[data-pems-type=\"facets\"] .pems-grid__cell", css);
+        Assert.DoesNotContain(".pems-grid__summary-dock .pems-grid__cell:hover", css);
+    }
+
+    [Fact]
+    public void Fit_facets_and_docked_links_are_declared_inputs_that_reach_the_client_configuration()
+    {
+        var options = Sample() with
+        {
+            Fit = "viewport",
+            Facets = new GridFacets { Field = "disciplineName", Source = "/d/equipment-discipline-counts" },
+            DockLinks = new GridDockLinks { From = "actions", To = "nav", Icons = ["plus", "excel"] },
+        };
+        var config = Config(Render(options));
+        Assert.Equal("viewport", (string?)config["fit"]);
+        Assert.Equal(("disciplineName", "/d/equipment-discipline-counts"), ((string?)config["facets"]!["field"], (string?)config["facets"]!["source"]));
+        Assert.Equal(("actions", "nav", "nav"), ((string?)config["dockLinks"]!["from"], (string?)config["dockLinks"]!["to"], (string?)config["dockLinks"]!["nav"]));
+        Assert.Equal("excel", (string?)config["dockLinks"]!["icons"]![1]);
+        Assert.Equal("All", (string?)config["texts"]!["all"]);
+        Assert.Equal("همه", (string?)Config(RenderIn(options, "fa"))["texts"]!["all"]);
+        Assert.True(new ComponentManifestCatalog(new PEMS.UI.Rendering.PemsComponentRegistry()).Validate("data-grid", System.Text.Json.JsonSerializer.Serialize(options, PEMS.UI.Abstractions.PemsJson.Options)).IsValid);
+    }
+
+    [Fact]
     public void The_summary_button_has_a_text_in_each_language_and_the_script_shows_a_docked_strip_only_through_it()
     {
         var options = Sample();
@@ -167,7 +210,7 @@ public sealed class DataGridTests
         var js = Read("PEMS.UI", "wwwroot", "pems-grid.js");
         Assert.Contains("kpi.hidden = true", js);
         Assert.Contains("summaryBtn && kpiType.summaryToggle", js);   // Typed Baseline 2026-12-02: only a strip of type collapsible starts hidden
-        Assert.Contains("var TYPES = { collapsible: { summaryToggle: true }, toolbar: {} };", js);
+        Assert.Contains("var TYPES = { minimal: { iconTools: true, filterToggle: true, searchIcon: true, dock: true }, collapsible: { summaryToggle: true }, toolbar: {}, facets: {} };", js);
         Assert.Contains("kind === 'summary'", js);
         Assert.Contains("!isActionStrip(kpi)", js);   // an action bar is never docked as the summary strip
         Assert.Contains("c.type === 'actions'", js);

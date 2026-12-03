@@ -530,6 +530,20 @@
                 }
               }
             ]
+          },
+          "all": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "object",
+                "minProperties": 1,
+                "additionalProperties": {
+                  "type": "string"
+                }
+              }
+            ]
           }
         },
         "required": [
@@ -714,6 +728,58 @@
           ],
           "additionalProperties": false
         }
+      },
+      "fit": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "facets": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "field": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "field",
+          "source"
+        ],
+        "additionalProperties": false
+      },
+      "dockLinks": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "from": {
+            "type": "string"
+          },
+          "to": {
+            "type": "string"
+          },
+          "nav": {
+            "type": "string"
+          },
+          "icons": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "from"
+        ],
+        "additionalProperties": false
       },
       "pageClass": {
         "type": [
