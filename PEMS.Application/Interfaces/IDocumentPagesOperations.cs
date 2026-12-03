@@ -66,9 +66,6 @@ public interface IDocumentPagesOperations
     [PEMS.Application.Common.PemsOperation("DocumentPage", "VdrVendorsAtRisk", "VDR.View")]
     Task<List<VdrRiskVendorRow>> VdrVendorsAtRiskAsync(string? projectId = null);
 
-    [PEMS.Application.Common.PemsOperation("DocumentPage", "VdrProjects", "VDR.View")]
-    Task<List<DocChoice>> VdrProjectsAsync();
-
     [PEMS.Application.Common.PemsOperation("DocumentPage", "VdrVendors", "VDR.View")]
     Task<List<DocChoice>> VdrVendorsAsync();
 

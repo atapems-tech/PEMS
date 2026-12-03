@@ -3,6 +3,16 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-04 - SCRUM-1134: VDR project choices on the generic entity provider (hamid)
+
+### Changed
+
+- SCRUM-1134 (Robust DEC B11, unit vdr): the project choices of the VDR screens read `Project` through the generic providers.
+  - `vdr-projects` (the VDR list filter) uses `entity` sorted by name, all projects as before, with the permission `VDR.View`. The `vdr` page filter reads `projectId`/`projectName`.
+  - `vdr-import-project-options` uses `entity` and `vdr-import-project-options-opts` uses `entity-options`, active projects, with the permission `VDR.View`.
+  - `vdr-project-options` (new VDR form) uses `entity-options`, active projects. Its operation checked no permission, and neither does `Project`.
+  - The unused `DocumentPage.VdrProjects`, `DocImportPage.VdrProjectOptions` (with its private `ProjectsAsync` helper) and `MdbOptions.Projects` are removed.
+
 ## 2026-12-04 - SCRUM-1129: Robust DEC B7, WorkOrder and MaintenanceSpareUsage registered for the generic entity provider (hamid)
 
 ### Added

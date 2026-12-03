@@ -108,7 +108,8 @@
               {
                 "field": "projectId",
                 "source": "/d/vdr-projects",
-                "valueField": "value"
+                "valueField": "projectId",
+                "labelField": "projectName"
               },
               {
                 "field": "vendorId",
