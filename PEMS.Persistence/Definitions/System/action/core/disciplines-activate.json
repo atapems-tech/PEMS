@@ -13,13 +13,19 @@
   },
   "payload": {
     "kind": "handler",
-    "handler": "operation.invoke",
+    "handler": "entity.update",
     "parameters": {
-      "model": "DisciplineMaster",
-      "action": "SetActive",
-      "args": {
-        "disciplineId": "field:id",
-        "isActive": "literal:true"
+      "entity": "Discipline",
+      "map": {
+        "isActive": "IsActive"
+      },
+      "transform": {
+        "IsActive": [
+          {
+            "kind": "default",
+            "value": true
+          }
+        ]
       }
     },
     "success": {

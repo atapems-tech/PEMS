@@ -1126,6 +1126,16 @@ public abstract class EntityWriteAction(IServiceScopeFactory scopes, EntityCatal
                 if (unique[i] is not JsonObject u) { errors.Add(new($"/unique/{i}", "wrong-type", "Def_Err_Type", "A unique rule is an object.")); continue; }
                 foreach (var f in EntityJson.Names(u["fields"])) if (entity.ClrType.GetProperty(f) is null) errors.Add(new($"/unique/{i}/fields", "unknown-field", "Def_Err_UnknownField", $"'{f}' is not a property of {entity.Name}."));
                 if (u["symmetric"] is not null && EntityJson.Names(u["fields"]).Count != 2) errors.Add(new($"/unique/{i}/symmetric", "wrong-fields", "Def_Err_Type", "symmetric needs exactly two fields."));
+                if (u["separator"] is { } separator)
+                {
+                    // SCRUM-1093 (B5): a separated list: each item of the one field is compared with the against properties of the other rows
+                    if (EntityJson.Str(separator) is not { Length: > 0 } || EntityJson.Names(u["fields"]).Count != 1 || entity.ClrType.GetProperty(EntityJson.Names(u["fields"])[0])?.PropertyType != typeof(string))
+                        errors.Add(new($"/unique/{i}/separator", "wrong-fields", "Def_Err_Type", "separator is text, with exactly one text field (the list)."));
+                    var against = EntityJson.Names(u["against"]);
+                    if (against.Count == 0 || against.Any(a => entity.ClrType.GetProperty(a)?.PropertyType != typeof(string)))
+                        errors.Add(new($"/unique/{i}/against", "unknown-field", "Def_Err_UnknownField", $"against lists text properties of {entity.Name}."));
+                }
+                else if (u["against"] is not null) errors.Add(new($"/unique/{i}/against", "wrong-fields", "Def_Err_Type", "against needs a separator."));
                 if (u["where"] is JsonObject uw)
                     foreach (var (wn, wv) in uw)
                     {
@@ -1174,8 +1184,8 @@ public abstract class EntityWriteAction(IServiceScopeFactory scopes, EntityCatal
             ? EntityFilters.FitsUserValue(Nullable.GetUnderlyingType(pi.PropertyType) ?? pi.PropertyType, (string)value!)
             : EntityJson.Convert(pi.PropertyType, value) is not EntityJson.NotConvertible;
 
-    /// <summary>SCRUM-1064: the kinds of a <c>transform</c> step. B5 adds its normalize kinds here.</summary>
-    private static readonly string[] TransformKinds = ["default"];
+    /// <summary>SCRUM-1064: the kinds of a <c>transform</c> step. SCRUM-1093 (B5): <c>upper</c>, <c>lower</c> and <c>list</c> normalize a text property.</summary>
+    private static readonly string[] TransformKinds = ["default", "upper", "lower", "list"];
 
     /// <summary>SCRUM-1064: checks <c>transform</c>: an object of settable properties, each with a list of steps of a known kind.</summary>
     private static IEnumerable<DefinitionFieldError> CheckTransform(JsonNode? transform, EntityRegistration entity)
@@ -1193,6 +1203,14 @@ public abstract class EntityWriteAction(IServiceScopeFactory scopes, EntityCatal
                 if (steps[i] is not JsonObject step) { yield return new DefinitionFieldError($"{at}/{i}", "wrong-type", "Def_Err_Type", "A step is an object { kind, ... }."); continue; }
                 var kind = EntityJson.Str(step["kind"]);
                 if (kind is null || !TransformKinds.Contains(kind)) { yield return new DefinitionFieldError($"{at}/{i}/kind", "unknown-kind", "Def_Err_Type", $"kind is one of: {string.Join(", ", TransformKinds)}."); continue; }
+                if (kind != "default")
+                {
+                    // SCRUM-1093 (B5): upper, lower and list read and write text; a list names its separator (and may name the text that joins its items)
+                    if (pi.PropertyType != typeof(string)) yield return new DefinitionFieldError($"{at}/{i}/kind", "wrong-type", "Def_Err_Type", $"A {kind} step is for a text property.");
+                    if (kind == "list" && EntityJson.Str(step["separator"]) is not { Length: > 0 }) yield return new DefinitionFieldError($"{at}/{i}/separator", "required", "Def_Err_Required", "A list step needs a separator.");
+                    if (kind == "list" && step["join"] is { } join && EntityJson.Str(join) is not { Length: > 0 }) yield return new DefinitionFieldError($"{at}/{i}/join", "wrong-type", "Def_Err_Type", "join is text.");
+                    continue;
+                }
                 if (step["value"] is not { } value) yield return new DefinitionFieldError($"{at}/{i}/value", "required", "Def_Err_Required", "A default step needs a value.");
                 else if (!FitsValue(pi, value)) yield return new DefinitionFieldError($"{at}/{i}/value", "wrong-type", "Def_Err_Type", $"The value of '{name}' does not fit its type.");
                 if (step["blankBelow"] is { } below && (!IsNumber(pi.PropertyType) || below is not JsonValue bv || bv.GetValueKind() != JsonValueKind.Number))
@@ -1247,7 +1265,14 @@ public abstract class EntityWriteAction(IServiceScopeFactory scopes, EntityCatal
             var postedBlank = field is not null && string.IsNullOrWhiteSpace(invocation.Values.GetValueOrDefault(field));
             foreach (var step in (list as JsonArray ?? []).OfType<JsonObject>())
             {
-                if (EntityJson.Str(step["kind"]) != "default") continue;
+                var kind = EntityJson.Str(step["kind"]);
+                if (kind is "upper" or "lower" or "list")
+                {
+                    // SCRUM-1093 (B5): normalizes the text the map or an earlier step set; a blank value stays as it is
+                    if (pi.GetValue(row) is string value && !string.IsNullOrWhiteSpace(value)) EntityJson.SetValue(pi, row, Normalize(kind, value, step, pi.PropertyType));
+                    continue;
+                }
+                if (kind != "default") continue;
                 var current = pi.GetValue(row);
                 var blank = postedBlank || current is null || current is string text && string.IsNullOrWhiteSpace(text);
                 if (!blank && step["blankBelow"] is JsonValue below && below.TryGetValue<decimal>(out var limit) && current is IConvertible number)
@@ -1260,6 +1285,23 @@ public abstract class EntityWriteAction(IServiceScopeFactory scopes, EntityCatal
         }
         return ran;
     }
+
+    /// <summary>
+    /// SCRUM-1093 (B5): the text of an <c>upper</c>, <c>lower</c> or <c>list</c> step. A list is split on its <c>separator</c>, each item trimmed, empty and repeated items (case ignored) dropped,
+    /// and joined with <c>join</c> (default: the separator); with no item left the property is blank (null when it may be null).
+    /// </summary>
+    private static string? Normalize(string kind, string value, JsonObject step, Type type)
+    {
+        if (kind == "upper") return value.ToUpperInvariant();
+        if (kind == "lower") return value.ToLowerInvariant();
+        var separator = EntityJson.Str(step["separator"])!;
+        var items = Items(value, separator);
+        return items.Count > 0 ? string.Join(EntityJson.Str(step["join"]) ?? separator, items) : EntityJson.Convert(type, (string?)null) as string;
+    }
+
+    /// <summary>SCRUM-1093 (B5): the items of a separated list: trimmed, without empty ones, each once (case ignored), in their order.</summary>
+    private static List<string> Items(string? value, string separator)
+        => (value ?? "").Split(separator, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
 
     /// <summary>
     /// Applies the mapped form values to a row; the first value that does not fit refuses on its field. SCRUM-1064: then the <c>transform</c> steps run, before <c>required</c>; the signed-in
@@ -1299,7 +1341,9 @@ public abstract class EntityWriteAction(IServiceScopeFactory scopes, EntityCatal
                 && fields.Any(f => entity.ClrType.GetProperty(f)!.GetValue(row) is null or "")) continue;
             var symmetric = u["symmetric"] is JsonValue sy && sy.TryGetValue<bool>(out var pair) && pair && fields.Count == 2;
             var scope = (u["where"] as JsonObject)?.Select(w => (w.Key, entity.ClrType.GetProperty(w.Key)!.PropertyType, w.Value is JsonValue jv && jv.TryGetValue<string>(out var text) ? text : w.Value!.ToJsonString())).ToList() ?? [];
-            var exists = await (Task<bool>)typeof(EntityWriteAction).GetMethod(nameof(Exists), BindingFlags.NonPublic | BindingFlags.Static)!.MakeGenericMethod(entity.ClrType).Invoke(null, [db, row, fields, entity.KeyProperty, symmetric, scope, ct])!;
+            var exists = EntityJson.Str(u["separator"]) is { Length: > 0 } separator   // SCRUM-1093 (B5): a separated list against other properties
+                ? await (Task<bool>)typeof(EntityWriteAction).GetMethod(nameof(ListTaken), BindingFlags.NonPublic | BindingFlags.Static)!.MakeGenericMethod(entity.ClrType).Invoke(null, [db, row, fields[0], separator, EntityJson.Names(u["against"]), entity.KeyProperty, scope, ct])!
+                : await (Task<bool>)typeof(EntityWriteAction).GetMethod(nameof(Exists), BindingFlags.NonPublic | BindingFlags.Static)!.MakeGenericMethod(entity.ClrType).Invoke(null, [db, row, fields, entity.KeyProperty, symmetric, scope, ct])!;
             if (!exists) continue;
             var message = u["message"]?.Deserialize<TranslatableText>(PemsJson.Options) ?? Msg("This already exists.", "این مورد از قبل وجود دارد.");
             var field = map.FirstOrDefault(m => fields.Contains(EntityJson.Str(m.Value) ?? "")).Key;
@@ -1342,6 +1386,46 @@ public abstract class EntityWriteAction(IServiceScopeFactory scopes, EntityCatal
         if (!isNew) all = Expression.AndAlso(all, Expression.NotEqual(Expression.Property(x, key), Expression.Constant(self, key.PropertyType)));
         // SCRUM-1154: compared over every row, not the user's row scope: a unique value is unique for everyone (a rule that is per owner names the owner property in its fields)
         return await db.Set<T>().AnyAsync(Expression.Lambda<Func<T, bool>>(all, x), ct);
+    }
+
+    /// <summary>
+    /// SCRUM-1093 (B5): whether an item of the separated list in <paramref name="field"/> is taken by another row: equal (case ignored) to one of its <paramref name="against"/> properties, or to
+    /// an item of it when that property is the list itself. The database narrows the rows with a contains test; the items are then compared whole. Over every row, as <see cref="Exists{T}"/>.
+    /// </summary>
+    private static async Task<bool> ListTaken<T>(PEMSDbContext db, object row, string field, string separator, IReadOnlyList<string> against, string keyProperty,
+        List<(string Name, Type Type, string Raw)> scope, CancellationToken ct) where T : class
+    {
+        var items = Items(typeof(T).GetProperty(field)!.GetValue(row) as string, separator).Select(i => i.ToLowerInvariant()).Distinct(StringComparer.Ordinal).ToList();
+        if (items.Count == 0 || against.Count == 0) return false;
+        var x = Expression.Parameter(typeof(T), "x");
+        var toLower = typeof(string).GetMethod(nameof(string.ToLower), Type.EmptyTypes)!;
+        var contains = typeof(string).GetMethod(nameof(string.Contains), [typeof(string)])!;
+        Expression? any = null;
+        foreach (var name in against)
+        {
+            var text = Expression.Call(Expression.Coalesce(Expression.Property(x, typeof(T).GetProperty(name)!), Expression.Constant("")), toLower);
+            foreach (var item in items)
+            {
+                Expression test = Expression.Call(text, contains, Expression.Constant(item));
+                any = any is null ? test : Expression.OrElse(any, test);
+            }
+        }
+        var all = any!;
+        foreach (var (name, type, raw) in scope)
+        {
+            var pi = typeof(T).GetProperty(name)!;
+            all = Expression.AndAlso(all, Expression.Equal(Expression.Property(x, pi), Expression.Constant(EntityJson.Convert(type, raw), pi.PropertyType)));
+        }
+        var key = typeof(T).GetProperty(keyProperty)!;
+        var self = key.GetValue(row);
+        var isNew = self is null || System.Convert.ToDouble(self, CultureInfo.InvariantCulture) == 0;
+        if (!isNew) all = Expression.AndAlso(all, Expression.NotEqual(Expression.Property(x, key), Expression.Constant(self, key.PropertyType)));
+        var candidates = await db.Set<T>().AsNoTracking().Where(Expression.Lambda<Func<T, bool>>(all, x)).ToListAsync(ct);
+        var taken = candidates.SelectMany(c => against.SelectMany(name => typeof(T).GetProperty(name)!.GetValue(c) is string v
+                ? (name == field ? Items(v, separator) : new List<string> { v.Trim() })
+                : new List<string>()))
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+        return items.Any(taken.Contains);
     }
 
     /// <summary>The row of the form's <c>id</c>, tracked; null when there is none or (SCRUM-1154) it is outside the rows the user may write.</summary>
