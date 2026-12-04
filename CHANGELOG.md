@@ -3,6 +3,12 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-04 - SCRUM-1177: Robust DEC B9, the optional grid url filter `opt:` (hamid)
+
+### Added
+
+- SCRUM-1177: a grid url filter `f.x=opt:value` is an equality when the value is given and no filter when it is blank (a select left empty). `eq:`, `ne:` and `in:` keep their meaning for blank values, so detail pages filtered by `eq:{{params.id}}` never widen to every row.
+
 ## 2026-12-04 - SCRUM-1129: Robust DEC B7, the work order discipline, skill and material choices on entity-options (hamid)
 
 ### Changed

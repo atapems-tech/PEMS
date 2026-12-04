@@ -85,6 +85,31 @@ public sealed class GridQueryTests
     }
 
     [Fact]
+    public void An_optional_filter_is_eq_when_given()
+    {
+        Assert.Contains(new GridFilter("age", "eq", "18"), Req("f.age=opt:18").Filters);   // SCRUM-1177: read as a plain eq
+        Assert.Equal(new[] { 2, 3 }, Ids("f.age=opt:18"));
+        Assert.Equal(new[] { 1 }, Ids("f.name=opt:pump%20a"));               // text: equals (any case), not contains
+    }
+
+    [Fact]
+    public void An_optional_filter_is_no_filter_when_blank()
+    {
+        Assert.Empty(Req("f.age=opt:&f.name=opt:%20").Filters);
+        Assert.Equal(new[] { 1, 2, 3, 4, 5 }, Ids("f.age=opt:"));
+        Assert.Equal(new[] { 1, 2, 3, 4, 5 }, Ids("f.name=opt:%20"));
+    }
+
+    [Fact]
+    public void A_blank_eq_ne_or_in_keeps_its_meaning()
+    {
+        Assert.Empty(Ids("f.name=eq:"));                                     // equals empty: no name is blank
+        Assert.Equal(new[] { 1, 2, 3, 4, 5 }, Ids("f.name=ne:"));             // not empty
+        Assert.Empty(Ids("f.id=in:"));                                       // an empty list matches nothing
+        Assert.Throws<GridQueryException>(() => Ids("f.age=eq:"));            // a blank number is not a value
+    }
+
+    [Fact]
     public void An_unknown_column_a_bad_value_or_a_wrong_operator_is_refused()
     {
         Assert.Throws<GridQueryException>(() => Ids("f.secret=1"));
