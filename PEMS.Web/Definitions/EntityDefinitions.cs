@@ -610,9 +610,8 @@ public sealed class EntityGridProvider(IServiceScopeFactory scopes, EntityCatalo
             if (entity.ClrType.GetProperty(s)?.PropertyType != typeof(string)) errors.Add(new("/search", "not-text", "Def_Err_Type", $"'{s}' is not a text property; only text properties are searched."));
         foreach (var s in EntityJson.Names(parameters["sort"]))
             if (!fields.Contains(s.TrimStart('-'))) errors.Add(new("/sort", "not-exposed", "Def_Err_NotReadable", $"The default sort '{s}' must be one of the fields."));
-        if (parameters["where"] is JsonObject fixedWhere)
-            foreach (var (name, v) in fixedWhere)
-                if (!entity.Readable.Contains(name) || EntityJson.Convert(entity.ClrType.GetProperty(name)!.PropertyType, v) is EntityJson.NotConvertible) errors.Add(new($"/where/{name}", "not-readable", "Def_Err_NotReadable", $"'{name}' is not a readable property of {entity.Name} or the value does not fit."));
+        // SCRUM-1177 (3c): the fixed where speaks the shared EntityFilters grammar (operators, a path through a reference, the signed-in user's values, a computed comparison)
+        if (parameters["where"] is JsonObject fixedWhere) errors.AddRange(EntityFilters.Validate(entity, fixedWhere, "/where", catalog));
         var presetNames = new HashSet<string>(StringComparer.Ordinal);
         if (parameters["presets"] is JsonObject presets)
             foreach (var (pname, pv) in presets)
@@ -672,7 +671,8 @@ public sealed class EntityGridProvider(IServiceScopeFactory scopes, EntityCatalo
         var grid = request.Grid.Sort.Count == 0 && Names("sort").Length > 0
             ? request.Grid with { Sort = Names("sort").Select(s => new GridSort(EntityCatalog.Camel(s.TrimStart('-')), s.StartsWith('-'))).ToList() } : request.Grid;
         var method = typeof(EntityGridProvider).GetMethod(nameof(Query), BindingFlags.NonPublic | BindingFlags.Static)!.MakeGenericMethod(entity.ClrType);
-        var (items, total) = await (Task<(List<Dictionary<string, object?>>, int)>)method.Invoke(null, [db, grid, fields, Names("search").ToHashSet(StringComparer.Ordinal), entity, request.Parameters.GetValueOrDefault("where"), request.Parameters.GetValueOrDefault("presets"), Names("apply"), visible, ct])!;
+        var (items, total) = await (Task<(List<Dictionary<string, object?>>, int)>)method.Invoke(null, [db, grid, fields, Names("search").ToHashSet(StringComparer.Ordinal), entity, request.Parameters.GetValueOrDefault("where"), request.Parameters.GetValueOrDefault("presets"), Names("apply"), visible,
+            catalog, readable, SignedInUser.From(scope.ServiceProvider, request.UserName), ct])!;
 
         // related counts: one grouped query per count for the rows of this page only
         if (JsonNode.Parse(request.Parameters.GetValueOrDefault("counts") ?? "[]") is JsonArray counts && counts.Count > 0 && items.Count > 0)
@@ -707,11 +707,16 @@ public sealed class EntityGridProvider(IServiceScopeFactory scopes, EntityCatalo
         return (items.Cast<object>().ToList(), total);
     }
 
-    /// <summary>SCRUM-1171: the properties a grid request reads: its fields, search, fixed where and both sides of the presets it applies (a read grant must cover them all).</summary>
+    /// <summary>
+    /// SCRUM-1171: the properties a grid request reads: its fields, search, fixed where and both sides of the presets it applies (a read grant must cover them all). SCRUM-1177: a path
+    /// (<c>Crew.IsActive</c>) and a computed comparison (<c>$expr</c>) are not names of this entity; <see cref="EntityFilters.Apply{T}"/> holds them to the same readable set (a path is refused
+    /// under a read grant, and the comparison reads only the granted fields).
+    /// </summary>
     private static IEnumerable<string> Used(IReadOnlyDictionary<string, string?> parameters, string[] fields, string[] search, string[] apply)
     {
         var names = fields.Concat(search).ToList();
-        if (JsonNode.Parse(parameters.GetValueOrDefault("where") ?? "{}") is JsonObject where) names.AddRange(where.Select(w => w.Key));
+        if (JsonNode.Parse(parameters.GetValueOrDefault("where") ?? "{}") is JsonObject where)
+            names.AddRange(where.Select(w => w.Key).Where(k => k != EntityFilters.ComputedKey && !k.Contains('.')));
         if (apply.Length > 0 && JsonNode.Parse(parameters.GetValueOrDefault("presets") ?? "{}") is JsonObject presets)
             foreach (var name in apply)
                 if (presets[name] is JsonObject preset) names.AddRange([EntityJson.Str(preset["left"]) ?? "", EntityJson.Str(preset["right"]) ?? ""]);
@@ -733,7 +738,8 @@ public sealed class EntityGridProvider(IServiceScopeFactory scopes, EntityCatalo
         return rows.ToDictionary(r => EntityJson.Show(key.GetValue(r)), r => EntityJson.Show(label.GetValue(r)));
     }
 
-    private static async Task<(List<Dictionary<string, object?>> Items, int Total)> Query<T>(PEMSDbContext db, GridRequest request, string[] fields, HashSet<string> search, EntityRegistration entity, string? whereJson, string? presetsJson, string[] apply, LambdaExpression? visible, CancellationToken ct) where T : class
+    private static async Task<(List<Dictionary<string, object?>> Items, int Total)> Query<T>(PEMSDbContext db, GridRequest request, string[] fields, HashSet<string> search, EntityRegistration entity, string? whereJson, string? presetsJson, string[] apply, LambdaExpression? visible,
+        EntityCatalog entities, IReadOnlySet<string> readable, SignedInUser user, CancellationToken ct) where T : class
     {
         var gridFields = new GridFields<T>();
         var add = typeof(GridFields<T>).GetMethod("Add")!;
@@ -748,8 +754,9 @@ public sealed class EntityGridProvider(IServiceScopeFactory scopes, EntityCatalo
         // fixed filters of the data source (where) and the presets it always applies (apply): both are definition data
         var x = Expression.Parameter(typeof(T), "x");
         Expression? fixedPredicate = null;
-        if (JsonNode.Parse(whereJson ?? "{}") is JsonObject where)
-            foreach (var (name, v) in where)
+        var where = JsonNode.Parse(whereJson ?? "{}") as JsonObject;
+        if (where is not null)
+            foreach (var (name, v) in where.Where(w => !EntityFilters.IsFilterForm(w.Key, w.Value)))   // a plain value stays equality; the other forms go through EntityFilters below
             {
                 var pi = typeof(T).GetProperty(name)!;
                 var eq = Expression.Equal(Expression.Property(x, pi), Expression.Constant(EntityJson.Convert(pi.PropertyType, v), pi.PropertyType));
@@ -768,6 +775,8 @@ public sealed class EntityGridProvider(IServiceScopeFactory scopes, EntityCatalo
                 fixedPredicate = fixedPredicate is null ? cmp : Expression.AndAlso(fixedPredicate, cmp);
             }
         if (fixedPredicate is not null) query = query.Where(Expression.Lambda<Func<T, bool>>(fixedPredicate, x));
+        // SCRUM-1177 (3c): operators, a path, the signed-in user's values and a computed comparison, over the user's readable set
+        query = EntityFilters.Apply(query, entity, EntityFilters.FromWhere(where, user), entities, readable);
         var total = await query.ApplyGridFilters(request, gridFields).CountAsync(ct);
         var rows = await query.ApplyGridFilters(request, gridFields).ApplyGridSort(request, gridFields).Paged(request).ToListAsync(ct);
         var props = fields.Append(entity.KeyProperty).Distinct().Select(f => (Name: EntityCatalog.Camel(f), Prop: typeof(T).GetProperty(f)!)).ToList();

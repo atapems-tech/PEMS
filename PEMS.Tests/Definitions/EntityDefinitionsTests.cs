@@ -644,4 +644,69 @@ public sealed class EntityDefinitionsTests
         var ok = new EntityCatalog().Add<Letter>("LetterId", e => e.Rows(s => s.All(g => g.Where("""{ "Status": "Sent" }""").Empty("RegisteredById"))).Readable("Subject", "Status"));
         Assert.IsType<EntityAllRule>(ok.Get("Letter")!.RowScope!.Rules.Single());
     }
+
+    // ---- SCRUM-1177 (3c): the grid's fixed where speaks the shared EntityFilters grammar
+
+    private static readonly EntityCatalog Stocked = new EntityCatalog()
+        .Add<MaterialStock>("MaterialStockId", e => e.Read("Stock.View").Readable("OnHandQuantity", "ReservedQuantity", "ReorderPoint", "IsActive").ReadFields("Stock.Count", "OnHandQuantity", "ReservedQuantity"))
+        .Add<Crew>("CrewId", e => e.Readable("Code", "IsActive"))
+        .Add<CrewMember>("CrewMemberId", e => e.Readable("CrewId", "EmployeeId", "IsActive"));
+
+    private static void SeedStockAndCrews(string db)
+    {
+        using var ctx = PemsDbContextFactory.CreateInMemory(db);
+        ctx.MaterialStocks.AddRange(
+            new MaterialStock { MaterialStockId = 1, MaterialItemId = 1, WarehouseId = 1, OnHandQuantity = 10m, ReservedQuantity = 2m, ReorderPoint = 5m },    // 8 available: above the reorder point
+            new MaterialStock { MaterialStockId = 2, MaterialItemId = 2, WarehouseId = 1, OnHandQuantity = 6m, ReservedQuantity = 3m, ReorderPoint = 5m },     // 3: at or below
+            new MaterialStock { MaterialStockId = 3, MaterialItemId = 3, WarehouseId = 1, OnHandQuantity = 4m, ReservedQuantity = 0m, ReorderPoint = null }); // no reorder point
+        ctx.Crews.AddRange(new Crew { CrewId = 1, Code = "C1", Name = "One", IsActive = true }, new Crew { CrewId = 2, Code = "C2", Name = "Two", IsActive = false });
+        ctx.CrewMembers.AddRange(new CrewMember { CrewMemberId = 1, CrewId = 1, EmployeeId = 7, RoleId = 1 }, new CrewMember { CrewMemberId = 2, CrewId = 2, EmployeeId = 8, RoleId = 1 });
+        ctx.SaveChanges();
+    }
+
+    private static GridDataRequest WhereGrid(string entity, string fields, string where, string? user = "x")
+        => new(GridRequest.FromQuery([]), "en", ["Admin"], user, new Dictionary<string, string?> { ["entity"] = entity, ["fields"] = fields, ["search"] = "[]", ["where"] = where });
+
+    private static async Task<int[]> WhereIds(EntityGridProvider grid, string entity, string key, string where, string? user = "x")
+        => (await grid.QueryAsync(WhereGrid(entity, """["IsActive"]""", where, user), CancellationToken.None)).Items
+            .Cast<Dictionary<string, object?>>().Select(r => (int)r[key]!).Order().ToArray();
+
+    [Fact]
+    public async Task The_grid_where_takes_operators_a_parent_path_the_signed_in_user_and_a_computed_comparison()
+    {
+        var (scopes, db) = Setup(); SeedStockAndCrews(db);
+        var grid = new EntityGridProvider(scopes, Stocked);
+        // a computed comparison of two columns of the row (low stock), next to a plain equality and an operator
+        Assert.Equal([2], await WhereIds(grid, "MaterialStock", "materialStockId", """{ "$expr": "OnHandQuantity - ReservedQuantity <= ReorderPoint", "IsActive": true }"""));
+        Assert.Equal([1, 2], await WhereIds(grid, "MaterialStock", "materialStockId", """{ "OnHandQuantity": { "gte": 6 } }"""));
+        // a field of the parent row: members of active crews
+        Assert.Equal([1], await WhereIds(grid, "CrewMember", "crewMemberId", """{ "Crew.IsActive": true }"""));
+        // the signed-in user's values come from the request on the server; without the value nothing matches
+        Assert.Equal([2], await WhereIds(grid, "Crew", "crewId", """{ "Code": "$user.name" }""", user: "C2"));
+        Assert.Empty(await WhereIds(grid, "Crew", "crewId", """{ "Code": "$user.name" }""", user: null));
+        Assert.Empty(await WhereIds(grid, "CrewMember", "crewMemberId", """{ "EmployeeId": "$user.employeeId" }"""));   // no employee linked here
+    }
+
+    [Fact]
+    public async Task Under_a_read_grant_the_grid_where_reads_only_the_granted_fields()
+    {
+        var (scopes, db) = Setup(permission => permission != "Stock.View");   // Stock.Count, not the stock's own read
+        SeedStockAndCrews(db);
+        var grid = new EntityGridProvider(scopes, Stocked);
+        Assert.Equal(1, (await grid.QueryAsync(WhereGrid("MaterialStock", """["OnHandQuantity"]""", """{ "$expr": "OnHandQuantity - ReservedQuantity > 5" }"""), CancellationToken.None)).Total);
+        await Assert.ThrowsAsync<GridQueryException>(() => grid.QueryAsync(WhereGrid("MaterialStock", """["OnHandQuantity"]""", """{ "$expr": "OnHandQuantity <= ReorderPoint" }"""), CancellationToken.None));
+    }
+
+    [Fact]
+    public void The_grid_where_is_checked_at_load_with_the_shared_grammar()
+    {
+        var grid = new EntityGridProvider(null!, Stocked);
+        string[] Codes(string entity, string where)
+            => grid.ValidateParameters(JsonNode.Parse($$"""{ "entity": "{{entity}}", "fields": ["IsActive"], "where": {{where}} }""")!.AsObject()).Select(e => e.Pointer + " " + e.Code).ToArray();
+        Assert.Empty(Codes("MaterialStock", """{ "$expr": "OnHandQuantity - ReservedQuantity <= ReorderPoint", "IsActive": true, "OnHandQuantity": { "gte": 1 } }"""));
+        Assert.Empty(Codes("CrewMember", """{ "Crew.IsActive": true, "EmployeeId": "$user.employeeId" }"""));
+        Assert.Equal(["/where/$expr not-translatable"], Codes("MaterialStock", """{ "$expr": "OnHandQuantity % 2 == 0" }"""));
+        Assert.Equal(["/where/Nope not-readable"], Codes("MaterialStock", """{ "Nope": 1 }"""));
+        Assert.Equal(["/where/Crew.Name not-readable"], Codes("CrewMember", """{ "Crew.Name": "One" }"""));
+    }
 }
