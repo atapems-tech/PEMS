@@ -2,7 +2,7 @@
   "kind": "page",
   "key": "contract-details",
   "appKey": "core",
-  "version": 1,
+  "version": 2,
   "title": {
     "en": "Contract",
     "fa": "قرارداد"
@@ -486,8 +486,8 @@
               "en": "Documents",
               "fa": "اسناد"
             },
-            "url": "/d/contract-documents?f.id={{params.id|url}}",
-            "idField": "id",
+            "url": "/d/contract-documents?f.contractId=eq:{{params.id|url}}",
+            "idField": "documentId",
             "columns": [
               {
                 "key": "documentNo",
@@ -550,11 +550,11 @@
               "en": "NTPs",
               "fa": "NTPها"
             },
-            "url": "/d/contract-ntps?f.id={{params.id|url}}",
-            "idField": "id",
+            "url": "/d/contract-ntps?f.contractId=eq:{{params.id|url}}",
+            "idField": "contractNTPId",
             "columns": [
               {
-                "key": "ntpNumber",
+                "key": "nTPNumber",
                 "header": {
                   "en": "NTP",
                   "fa": "NTP"

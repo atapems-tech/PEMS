@@ -3,6 +3,12 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-04 - SCRUM-1057: Robust DEC B10, contracts registered; contract documents and NTPs on the entity grid (hamid)
+
+### Changed
+
+- `Contract`, `ContractNTP` and `ContractDocument` are registered in the entity catalog, read only with `Contracts.View` (the permission of the ContractPage list, head, NTP and document operations). The contract documents and NTPs on the contract details page read through the generic entity grid, filtered by the contract, newest first; `Contracts.View` stays on both data sources. `CurrentValue` is not readable (no contract screen under Contracts.View shows it).
+
 ## 2026-12-04 - SCRUM-1054: Robust DEC B10 engine turn, label template, entity-options where/orderBy/limit and $user.id (hamid)
 
 ### Added

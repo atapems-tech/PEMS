@@ -2,24 +2,32 @@
   "kind": "data-source",
   "key": "contract-ntps",
   "appKey": "core",
-  "version": 1,
+  "version": 2,
   "title": {
     "en": "Contract: NTPs",
-    "fa": "قرارداد: NTPs"
+    "fa": "قرارداد: NTPها"
   },
   "description": {
     "en": "Contract: NTPs",
-    "fa": "قرارداد: NTPs"
+    "fa": "قرارداد: NTPها"
   },
   "payload": {
     "kind": "grid",
-    "provider": "operation",
+    "provider": "entity",
+    "permission": "Contracts.View",
     "parameters": {
-      "model": "ContractPage",
-      "action": "Ntps",
-      "args": {
-        "id": "param:id"
-      }
+      "entity": "ContractNTP",
+      "fields": [
+        "ContractId",
+        "NTPNumber",
+        "IssuedDate",
+        "EffectiveStartDate",
+        "Status"
+      ],
+      "search": [],
+      "sort": [
+        "-IssuedDate"
+      ]
     }
   }
 }

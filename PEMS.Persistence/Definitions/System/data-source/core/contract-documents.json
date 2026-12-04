@@ -2,24 +2,34 @@
   "kind": "data-source",
   "key": "contract-documents",
   "appKey": "core",
-  "version": 1,
+  "version": 2,
   "title": {
     "en": "Contract: Documents",
-    "fa": "قرارداد: Documents"
+    "fa": "قرارداد: اسناد"
   },
   "description": {
     "en": "Contract: Documents",
-    "fa": "قرارداد: Documents"
+    "fa": "قرارداد: اسناد"
   },
   "payload": {
     "kind": "grid",
-    "provider": "operation",
+    "provider": "entity",
+    "permission": "Contracts.View",
     "parameters": {
-      "model": "ContractPage",
-      "action": "Documents",
-      "args": {
-        "id": "param:id"
-      }
+      "entity": "ContractDocument",
+      "fields": [
+        "ContractId",
+        "DocumentNo",
+        "Title",
+        "DocumentType",
+        "ClauseReference",
+        "Status",
+        "CreatedDate"
+      ],
+      "search": [],
+      "sort": [
+        "-CreatedDate"
+      ]
     }
   }
 }
