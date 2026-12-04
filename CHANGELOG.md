@@ -3,6 +3,15 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-04 - SCRUM-1121: MDB vendor filter on the generic entity provider (hamid)
+
+### Changed
+
+- SCRUM-1121 (Robust DEC B11, unit mdb): the vendor filter of the MDB list reads the active `Vendor` rows through the generic `entity` provider.
+  - `mdb-vendors` uses `entity` with the permission `MDB.View`, and the `mdb` page filter reads `vendorId`/`name`.
+  - `Vendor` gets the read grant `MDB.View` → `Name`, `IsActive` (B10, the owner, agrees). A user with MDB.View reads only these fields, just as with the operation today.
+  - The unused `DocumentPage.MdbVendors` is removed from `IDocumentPagesOperations` and `DocumentPagesOperations`.
+
 ## 2026-12-04 - SCRUM-1180: Robust DEC B7, the required materials of a job plan on the generic entity grid (hamid)
 
 ### Fixed

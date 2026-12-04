@@ -102,6 +102,8 @@ internal static class EntityCatalogDefaults
             .Readable("Name", "VendorCode", "Country", "ContactName", "ContactEmail", "ContactPhone", "IsActive", "CreatedDate").Writable("Name", "VendorCode", "Country", "ContactName", "ContactEmail", "ContactPhone", "IsActive", "CreatedDate")
             // SCRUM-1171: the vendor choices of the purchase order, IRN, procurement package and tender forms (B10)
             .ReadFields("PurchaseOrder.Create", "Name", "IsActive").ReadFields("IRN.Create", "Name", "IsActive").ReadFields("ProcurementPackage.Edit", "Name", "IsActive").ReadFields("Tender.Edit", "Name", "IsActive")
+            // SCRUM-1121: the vendor filter of the MDB list (B11; B10 agrees)
+            .ReadFields("MDB.View", "Name", "IsActive")
             // SCRUM-1181: the employee form choices of B5 (roles)
             .ReadFieldsForRoles(OrganizationRoles, "Name", "IsActive"))
         // Spare parts (W2): the controller has no permission check beyond signing in
