@@ -111,8 +111,6 @@ public sealed class DocumentPagesOperations(
         return [new EngDocCountsRow(1, c.Total, c.Approved, c.Pending, c.Rejected, c.Frozen, c.Overdue)];
     }
 
-    public async Task<List<DocChoice>> EngDocsDisciplinesAsync() => await context.Disciplines.AsNoTracking().Where(x => x.IsActive).OrderBy(x => x.Name).Select(x => new DocChoice(x.DisciplineId.ToString(), x.Name)).ToListAsync();
-
     public Task<List<DocChoice>> EngDocsStatusesAsync()
         => Task.FromResult(new[] { "Draft", "Submitted", "IDC Review", "Checked", "Approved", "Issued", "Rejected", "Revise & Resubmit", "Client Approved" }.Select(s => new DocChoice(s, StatusText(s))).ToList());
 

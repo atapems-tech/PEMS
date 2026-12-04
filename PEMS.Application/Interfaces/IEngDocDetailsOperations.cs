@@ -60,12 +60,6 @@ public interface IEngDocDetailsOperations
     [PEMS.Application.Common.PemsOperation("EngDocDetail", "SubmitDisciplines", "EngineeringDocuments.View")]
     Task<List<EngDocOption>> SubmitDisciplinesAsync(int id);
 
-    [PEMS.Application.Common.PemsOperation("EngDocDetail", "AllDisciplines", "EngineeringDocuments.View")]
-    Task<List<EngDocOption>> AllDisciplinesAsync();
-
-    [PEMS.Application.Common.PemsOperation("EngDocDetail", "Departments", "EngineeringDocuments.View")]
-    Task<List<EngDocOption>> DepartmentsAsync();
-
     [PEMS.Application.Common.PemsOperation("EngDocDetail", "IncomingLetters", "EngineeringDocuments.View")]
     Task<List<EngDocOption>> IncomingLettersAsync(int id);
 

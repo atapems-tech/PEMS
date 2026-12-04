@@ -116,9 +116,6 @@ public interface IDocumentPagesOperations
     [PEMS.Application.Common.PemsOperation("DocumentPage", "EngDocsCounts", "EngineeringDocuments.View")]
     Task<List<EngDocCountsRow>> EngDocsCountsAsync();
 
-    [PEMS.Application.Common.PemsOperation("DocumentPage", "EngDocsDisciplines", "EngineeringDocuments.View")]
-    Task<List<DocChoice>> EngDocsDisciplinesAsync();
-
     [PEMS.Application.Common.PemsOperation("DocumentPage", "EngDocsStatuses", "EngineeringDocuments.View")]
     Task<List<DocChoice>> EngDocsStatusesAsync();
 
