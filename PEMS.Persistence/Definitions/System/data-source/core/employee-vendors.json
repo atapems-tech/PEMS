@@ -13,12 +13,12 @@
   },
   "payload": {
     "kind": "provider",
-    "provider": "operation-options",
+    "provider": "entity-options",
     "parameters": {
-      "model": "Employee",
-      "action": "Vendors",
-      "value": "value",
-      "label": "label"
+      "entity": "Vendor",
+      "value": "VendorId",
+      "label": "Name",
+      "active": "IsActive"
     }
   }
 }

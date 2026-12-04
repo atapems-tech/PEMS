@@ -13,12 +13,12 @@
   },
   "payload": {
     "kind": "provider",
-    "provider": "operation-options",
+    "provider": "entity-options",
     "parameters": {
-      "model": "Employee",
-      "action": "QualificationChoices",
-      "value": "value",
-      "label": "label"
+      "entity": "Qualification",
+      "value": "QualificationId",
+      "label": "Name",
+      "active": "IsActive"
     }
   }
 }

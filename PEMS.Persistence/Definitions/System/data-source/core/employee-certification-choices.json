@@ -13,12 +13,12 @@
   },
   "payload": {
     "kind": "provider",
-    "provider": "operation-options",
+    "provider": "entity-options",
     "parameters": {
-      "model": "Employee",
-      "action": "CertificationChoices",
-      "value": "value",
-      "label": "label"
+      "entity": "Certification",
+      "value": "CertificationId",
+      "label": "Name",
+      "active": "IsActive"
     }
   }
 }

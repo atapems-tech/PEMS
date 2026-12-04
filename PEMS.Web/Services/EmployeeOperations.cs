@@ -81,26 +81,8 @@ public sealed class EmployeeOperations(PEMSDbContext context, UserManager<Applic
 
     private static string Id(int value) => value.ToString(CultureInfo.InvariantCulture);
 
-    public async Task<List<EmployeeChoiceRow>> DepartmentsAsync()
-        => (await context.Departments.AsNoTracking().Where(x => x.IsActive).OrderBy(x => x.Name).Select(x => new { x.DepartmentId, x.Name }).ToListAsync()).Select(x => new EmployeeChoiceRow(Id(x.DepartmentId), x.Name)).ToList();
-
-    public async Task<List<EmployeeChoiceRow>> DisciplinesAsync()
-        => (await context.Disciplines.AsNoTracking().Where(x => x.IsActive).OrderBy(x => x.Name).Select(x => new { x.DisciplineId, x.Name }).ToListAsync()).Select(x => new EmployeeChoiceRow(Id(x.DisciplineId), x.Name)).ToList();
-
-    public async Task<List<EmployeeChoiceRow>> VendorsAsync()
-        => (await context.Vendors.AsNoTracking().Where(x => x.IsActive).OrderBy(x => x.Name).Select(x => new { x.VendorId, x.Name }).ToListAsync()).Select(x => new EmployeeChoiceRow(Id(x.VendorId), x.Name)).ToList();
-
     public async Task<List<EmployeeChoiceRow>> VacantPositionsAsync()
         => (await hierarchy.GetVacantPositionsAsync()).Select(x => new EmployeeChoiceRow(Id(x.PositionId), x.Label)).ToList();
-
-    public async Task<List<EmployeeChoiceRow>> SkillChoicesAsync()
-        => (await context.Skills.AsNoTracking().Where(x => x.IsActive).OrderBy(x => x.Name).Select(x => new { x.SkillId, x.Name }).ToListAsync()).Select(x => new EmployeeChoiceRow(Id(x.SkillId), x.Name)).ToList();
-
-    public async Task<List<EmployeeChoiceRow>> QualificationChoicesAsync()
-        => (await context.Qualifications.AsNoTracking().Where(x => x.IsActive).OrderBy(x => x.Name).Select(x => new { x.QualificationId, x.Name }).ToListAsync()).Select(x => new EmployeeChoiceRow(Id(x.QualificationId), x.Name)).ToList();
-
-    public async Task<List<EmployeeChoiceRow>> CertificationChoicesAsync()
-        => (await context.Certifications.AsNoTracking().Where(x => x.IsActive).OrderBy(x => x.Name).Select(x => new { x.CertificationId, x.Name }).ToListAsync()).Select(x => new EmployeeChoiceRow(Id(x.CertificationId), x.Name)).ToList();
 
     /// <summary>The checks shared by create and edit: the personnel type, the vendor of non-internal personnel, and an active department and discipline (unchanged ones of the current employee are accepted).</summary>
     private async Task<string?> CheckAsync(string? personnelType, int? vendorId, int departmentId, int disciplineId, Employee? current)

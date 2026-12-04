@@ -13,11 +13,18 @@
   },
   "payload": {
     "kind": "grid",
-    "provider": "operation",
+    "provider": "entity",
     "parameters": {
-      "model": "Employee",
-      "action": "Departments",
-      "args": {}
+      "entity": "Department",
+      "fields": [
+        "Name"
+      ],
+      "where": {
+        "IsActive": true
+      },
+      "sort": [
+        "Name"
+      ]
     }
   }
 }
