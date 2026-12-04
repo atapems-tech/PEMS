@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text;
+using Lx = System.Linq.Expressions;
 
 namespace PEMS.Application.Expressions;
 
@@ -531,6 +532,161 @@ public static class ExpressionCompiler
             throw new ExpressionException("unknown-function", $"\"{c.Name}\" is not a function.");
         }
     }
+
+    // SCRUM-1177 (B9): the database form of an expression, for a filter over a table ("OnHandQuantity - ReservedQuantity <= ReorderPoint"). It gives what Eval gives, part for part:
+    // numbers are double? (a whole-number or decimal field is read as one, as ExpressionValues.Normalize reads it), null runs through + - * / and a minus, == and != are null-safe and
+    // strict about kinds, an ordering with a null side is false, and null counts as false in and/or/not. Only the parts the database answers the same way are translated: literals,
+    // fields, + - * /, a minus, == != < <= > >=, and/or/not, coalesce, abs, min and max. Anything else is "not-translatable": a list, an index, ?: and if, in, %, a division by anything
+    // but a number other than zero, an ordering of texts (a database orders by its collation), a field that is not a number, a text or a yes/no, the other functions, and a mix of
+    // kinds whose answer would depend on a null (Eval would give a value for null and a "type" error otherwise).
+    internal static class Linq
+    {
+        private enum Kind { Null, Number, Text, YesNo }
+
+        private readonly record struct Part(Lx.Expression E, Kind Kind);
+
+        private static readonly Part Nothing = new(Lx.Expression.Constant(null, typeof(object)), Kind.Null);
+
+        public static Lx.Expression Translate(Node root, Func<string, Lx.Expression?> property) => Of(root, property).E;
+
+        private static ExpressionException No(string what) => new("not-translatable", $"{what} cannot be part of a database filter.");
+
+        private static Part Of(Node n, Func<string, Lx.Expression?> property) => n switch
+        {
+            Literal { Value: null } => Nothing,
+            Literal { Value: double d } => new(Lx.Expression.Constant(d, typeof(double?)), Kind.Number),
+            Literal { Value: string s } => new(Lx.Expression.Constant(s, typeof(string)), Kind.Text),
+            Literal { Value: bool b } => new(Lx.Expression.Constant(b, typeof(bool?)), Kind.YesNo),
+            Ident or Member => Field(n, property),
+            Unary u => OfUnary(u.Op, Of(u.Operand, property)),
+            Binary b => OfBinary(b.Op, Of(b.Left, property), Of(b.Right, property)),
+            Call c => OfCall(c.Name, c.Args.Select(a => Of(a, property)).ToList()),
+            Index => throw No("An index ([...])"),
+            ArrayLit => throw No("A list"),
+            Ternary => throw No("A choice (?:)"),
+            _ => throw No("This part"),
+        };
+
+        // a name (or a dotted name) is the field the caller gives for it, read as a number (double?), a text or a yes/no (bool?)
+        private static Part Field(Node n, Func<string, Lx.Expression?> property)
+        {
+            var path = Path(n) ?? throw No("A field of an index or a call");
+            var e = property(path) ?? throw No($"\"{path}\"");
+            var type = Nullable.GetUnderlyingType(e.Type) ?? e.Type;
+            if (type == typeof(string)) return new(e, Kind.Text);
+            if (type == typeof(bool)) return new(e.Type == typeof(bool?) ? e : Lx.Expression.Convert(e, typeof(bool?)), Kind.YesNo);
+            if (type == typeof(double)) return new(e.Type == typeof(double?) ? e : Lx.Expression.Convert(e, typeof(double?)), Kind.Number);
+            if (type == typeof(int) || type == typeof(long) || type == typeof(short) || type == typeof(byte) || type == typeof(float) || type == typeof(decimal))
+                return new(Lx.Expression.Convert(e.Type == type ? Lx.Expression.Convert(e, typeof(double)) : e, typeof(double?)), Kind.Number);
+            throw No($"\"{path}\" ({type.Name})");
+        }
+
+        private static string? Path(Node n) => n switch
+        {
+            Ident i => i.Name,
+            Member m when Path(m.Target) is { } target => target + "." + m.Name,
+            _ => null,
+        };
+
+        private static Part OfUnary(string op, Part a) => (op, a.Kind) switch
+        {
+            ("neg", Kind.Null) => Nothing,
+            ("neg", Kind.Number) when a.E is Lx.ConstantExpression { Value: double d } => new(Lx.Expression.Constant(-d, typeof(double?)), Kind.Number),
+            ("neg", Kind.Number) => new(Lx.Expression.Negate(a.E), Kind.Number),
+            ("not", Kind.Null or Kind.YesNo) => YesNo(Lx.Expression.Not(Truth(a))),
+            _ => throw No(op == "not" ? "\"not\" of a number or a text" : "A minus of a text or a yes/no"),
+        };
+
+        private static Part OfBinary(string op, Part l, Part r)
+        {
+            switch (op)
+            {
+                case "and" or "or":
+                    if (l.Kind is Kind.Number or Kind.Text || r.Kind is Kind.Number or Kind.Text) throw No($"\"{op}\" of a number or a text");
+                    return YesNo(op == "and" ? Lx.Expression.AndAlso(Truth(l), Truth(r)) : Lx.Expression.OrElse(Truth(l), Truth(r)));
+                case "==": return YesNo(Same(l, r));
+                case "!=": return YesNo(Lx.Expression.Not(Same(l, r)));
+                case "<" or "<=" or ">" or ">=":
+                    if (l.Kind == Kind.Null || r.Kind == Kind.Null) return YesNo(Lx.Expression.Constant(false));
+                    if (l.Kind != Kind.Number || r.Kind != Kind.Number) throw No("An ordering of anything but two numbers");
+                    var order = op switch
+                    {
+                        "<" => Lx.Expression.LessThan(l.E, r.E),
+                        "<=" => Lx.Expression.LessThanOrEqual(l.E, r.E),
+                        ">" => Lx.Expression.GreaterThan(l.E, r.E),
+                        _ => Lx.Expression.GreaterThanOrEqual(l.E, r.E),
+                    };
+                    // false when a side is null, written out so that a "not" around it keeps that answer in the database too
+                    return YesNo(Lx.Expression.AndAlso(HasValue(l), Lx.Expression.AndAlso(HasValue(r), order)));
+                case "+" or "-" or "*" or "/":
+                    if (l.Kind == Kind.Null || r.Kind == Kind.Null) return Nothing;
+                    if (op == "+" && l.Kind == Kind.Text && r.Kind == Kind.Text)
+                        return new(Lx.Expression.Condition(Lx.Expression.OrElse(IsNull(l), IsNull(r)), Lx.Expression.Constant(null, typeof(string)),
+                            Lx.Expression.Call(typeof(string).GetMethod(nameof(string.Concat), [typeof(string), typeof(string)])!, l.E, r.E)), Kind.Text);
+                    if (l.Kind != Kind.Number || r.Kind != Kind.Number) throw No($"\"{op}\" of anything but two numbers (or two texts for +)");
+                    if (op == "/" && !(r.E is Lx.ConstantExpression { Value: double divisor } && divisor != 0)) throw No("A division by anything but a number other than zero");
+                    return new(op switch
+                    {
+                        "+" => Lx.Expression.Add(l.E, r.E),
+                        "-" => Lx.Expression.Subtract(l.E, r.E),
+                        "*" => Lx.Expression.Multiply(l.E, r.E),
+                        _ => Lx.Expression.Divide(l.E, r.E),
+                    }, Kind.Number);
+                default: throw No($"\"{op}\"");   // in, %
+            }
+        }
+
+        private static Part OfCall(string name, List<Part> args)
+        {
+            var given = args.Where(a => a.Kind != Kind.Null).ToList();   // a null literal is never the answer of coalesce, min or max
+            switch (name)
+            {
+                case "coalesce":
+                    if (given.Count == 0) return Nothing;
+                    if (given.Any(a => a.Kind != given[0].Kind)) throw No("coalesce of values of different kinds");
+                    return new(given.Take(given.Count - 1).Reverse().Aggregate(given[^1].E, (rest, a) => Lx.Expression.Coalesce(a.E, rest)), given[0].Kind);
+                case "abs":
+                    if (args[0].Kind == Kind.Null) return Nothing;
+                    if (args[0].Kind != Kind.Number) throw No("abs of anything but a number");
+                    return new(Lx.Expression.Condition(IsNull(args[0]), Lx.Expression.Constant(null, typeof(double?)),
+                        Lx.Expression.Convert(Lx.Expression.Call(typeof(Math).GetMethod(nameof(Math.Abs), [typeof(double)])!, Lx.Expression.Property(args[0].E, nameof(Nullable<double>.Value))), typeof(double?))), Kind.Number);
+                case "min" or "max":
+                    if (given.Count == 0) return Nothing;
+                    if (given.Any(a => a.Kind != Kind.Number)) throw No($"{name} of anything but numbers");
+                    if (given.Count > 4) throw No($"{name} of more than 4 values");   // each value is repeated in the comparisons that follow it
+                    return new(given.Skip(1).Aggregate(given[0].E, (best, a) => Pick(best, a.E, name == "min")), Kind.Number);
+                default: throw No($"The function {name}");
+            }
+        }
+
+        // the smaller (or larger) of two numbers; a null one is passed over, as Eval passes over nulls
+        private static Lx.Expression Pick(Lx.Expression a, Lx.Expression b, bool min)
+        {
+            var none = Lx.Expression.Constant(null, typeof(double?));
+            return Lx.Expression.Condition(Lx.Expression.Equal(a, none), b,
+                Lx.Expression.Condition(Lx.Expression.Equal(b, none), a,
+                    Lx.Expression.Condition(min ? Lx.Expression.LessThanOrEqual(a, b) : Lx.Expression.GreaterThanOrEqual(a, b), a, b)));
+        }
+
+        // == as Eval.Equal: null equals null only, and values of two kinds are never equal (so only when both are null)
+        private static Lx.Expression Same(Part l, Part r)
+        {
+            if (l.Kind == Kind.Null && r.Kind == Kind.Null) return Lx.Expression.Constant(true);
+            if (l.Kind == Kind.Null) return IsNull(r);
+            if (r.Kind == Kind.Null) return IsNull(l);
+            if (l.Kind != r.Kind) return Lx.Expression.AndAlso(IsNull(l), IsNull(r));
+            return Lx.Expression.Equal(l.E, r.E);
+        }
+
+        // a condition as Eval.Truth reads it: true is true, null and false are false
+        private static Lx.Expression Truth(Part a) => a.Kind == Kind.Null ? Lx.Expression.Constant(false) : Lx.Expression.Equal(a.E, Lx.Expression.Constant(true, typeof(bool?)));
+
+        private static Part YesNo(Lx.Expression test) => new(Lx.Expression.Convert(test, typeof(bool?)), Kind.YesNo);
+
+        private static Lx.Expression IsNull(Part a) => Lx.Expression.Equal(a.E, Lx.Expression.Constant(null, a.E.Type));
+
+        private static Lx.Expression HasValue(Part a) => Lx.Expression.NotEqual(a.E, Lx.Expression.Constant(null, a.E.Type));
+    }
 }
 
 /// <summary>A checked expression, ready to run against a context any number of times.</summary>
@@ -551,6 +707,14 @@ public sealed class CompiledExpression
     /// <summary>Runs the expression. Whole numbers come back as <see cref="double"/>; lists as <see cref="List{T}"/>; an expression that breaks a rule or a limit throws <see cref="ExpressionException"/>.</summary>
     public object? Evaluate(ExpressionContext context)
         => ExpressionCompiler.Eval.Eval1(_root, new ExpressionCompiler.Eval.Run(context, _limits));
+
+    /// <summary>
+    /// SCRUM-1177: the expression as a LINQ expression a database can run, for a filter over a table. <paramref name="property"/> gives the field a name stands for (<c>"OnHandQuantity"</c>,
+    /// or <c>"values.amount"</c> for a dotted name), or null when there is none. The result is a <see cref="Nullable{Double}"/> (a number), a <see cref="string"/>, a
+    /// <see cref="Nullable{Boolean}"/> (a condition; null counts as false) or a null constant, and it gives what <see cref="Evaluate"/> gives over the same values. A part without such a form
+    /// throws <see cref="ExpressionException"/> with the code <c>not-translatable</c>; call it when the definition is checked, so the error comes before any request does.
+    /// </summary>
+    public Lx.Expression ToLinq(Func<string, Lx.Expression?> property) => ExpressionCompiler.Linq.Translate(_root, property);
 
     /// <summary>For conditions (visible, required, readonly): true, false or nothing (= false); any other result is an error.</summary>
     public bool EvaluateCondition(ExpressionContext context)

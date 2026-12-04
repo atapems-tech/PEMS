@@ -140,4 +140,167 @@ public sealed class EntityFiltersTests
         Assert.Equal(["/where/Submissions/none wrong-type"], Codes("""{ "Submissions": { "none": false } }""", Vdr));
         Assert.Equal(["/where/Submissions/none wrong-type"], Codes("""{ "Submissions": { "none": { } } }""", Vdr));
     }
+
+    // SCRUM-1177: a path through a reference (B7's crew members of active crews) and the signed-in user's values (B5's "my" rows)
+    private static readonly EntityCatalog Crews = new EntityCatalog()
+        .Add<Crew>("CrewId", e => e.Readable("Code", "IsActive"))                              // Name is a property of Crew this registration does not make readable
+        .Add<CrewMember>("CrewMemberId", e => e.Readable("CrewId", "EmployeeId", "IsActive"));
+
+    private static readonly EntityRegistration Members = Crews.Get("CrewMember")!;
+
+    private static readonly Crew ActiveCrew = new() { CrewId = 1, Code = "C1", Name = "One", IsActive = true };
+    private static readonly Crew RetiredCrew = new() { CrewId = 2, Code = "C2", Name = "Two", IsActive = false };
+
+    private static readonly List<CrewMember> CrewRows =
+    [
+        new() { CrewMemberId = 1, CrewId = 1, Crew = ActiveCrew, EmployeeId = 7, IsActive = true },
+        new() { CrewMemberId = 2, CrewId = 1, Crew = ActiveCrew, EmployeeId = 8, IsActive = true },
+        new() { CrewMemberId = 3, CrewId = 2, Crew = RetiredCrew, EmployeeId = 7, IsActive = true },
+    ];
+
+    private static int[] MemberIds(IEnumerable<CrewMember> rows) => rows.Select(m => m.CrewMemberId).Order().ToArray();
+
+    [Fact]
+    public void A_path_goes_through_a_reference_to_a_registered_entity_and_filters_on_its_readable_field()
+    {
+        var active = EntityFilters.FromWhere(JsonNode.Parse("""{ "Crew.IsActive": true, "IsActive": true }""") as JsonObject);
+        Assert.Equal(new GridFilter("Crew.IsActive", "eq", "true"), Assert.Single(active));   // the plain IsActive stays the caller's equality
+        Assert.Equal([1, 2], MemberIds(EntityFilters.Apply(CrewRows.AsQueryable(), Members, active, Crews)));
+        var notC1 = EntityFilters.FromWhere(JsonNode.Parse("""{ "Crew.Code": { "ne": "C1" } }""") as JsonObject);
+        Assert.Equal([3], MemberIds(EntityFilters.Apply(CrewRows.AsQueryable(), Members, notC1, Crews)));
+        // the grid address may name a path as well (f.crew.isActive=eq:false); it is held to the same readable fields
+        Assert.Equal([3], MemberIds(EntityFilters.Apply(CrewRows.AsQueryable(), Members, [new GridFilter("crew.isActive", "eq", "false")], Crews)));
+        // the predicate (a filtered count) selects the same rows
+        var predicate = EntityFilters.Predicate<CrewMember>(Members, active, Crews)!.Compile();
+        Assert.Equal([1, 2], MemberIds(CrewRows.Where(predicate)));
+        Assert.True(EntityFilters.IsFilterForm("Crew.IsActive", JsonValue.Create(true)));
+        Assert.False(EntityFilters.IsFilterForm("IsActive", JsonValue.Create(true)));
+    }
+
+    [Fact]
+    public void A_path_is_refused_unless_the_key_is_readable_here_the_field_is_readable_there_and_the_entity_is_registered()
+    {
+        var keyHidden = new EntityCatalog().Add<Crew>("CrewId", e => e.Readable("IsActive")).Add<CrewMember>("CrewMemberId", e => e.Readable("EmployeeId"));
+        var membersOnly = new EntityCatalog().Add<CrewMember>("CrewMemberId", e => e.Readable("CrewId"));
+        // a field the related registration does not make readable
+        Assert.Throws<GridQueryException>(() => EntityFilters.Apply(CrewRows.AsQueryable(), Members, [new GridFilter("Crew.Name", "eq", "One")], Crews).ToList());
+        // the key of the reference (CrewId) is not readable on the member
+        Assert.Throws<GridQueryException>(() => EntityFilters.Apply(CrewRows.AsQueryable(), keyHidden.Get("CrewMember")!, [new GridFilter("Crew.IsActive", "eq", "true")], keyHidden).ToList());
+        // the related entity is not registered
+        Assert.Throws<GridQueryException>(() => EntityFilters.Apply(CrewRows.AsQueryable(), membersOnly.Get("CrewMember")!, [new GridFilter("Crew.IsActive", "eq", "true")], membersOnly).ToList());
+        // not a reference
+        Assert.Throws<GridQueryException>(() => EntityFilters.Apply(CrewRows.AsQueryable(), Members, [new GridFilter("IsActive.Value", "eq", "true")], Crews).ToList());
+
+        string[] Codes(string json, EntityCatalog catalog) => EntityFilters.Validate(catalog.Get("CrewMember")!, JsonNode.Parse(json) as JsonObject, "/where", catalog).Select(e => e.Pointer + " " + e.Code).ToArray();
+        Assert.Empty(Codes("""{ "Crew.IsActive": true, "Crew.Code": { "in": ["C1", "C2"] } }""", Crews));
+        Assert.Equal(["/where/Crew.Name not-readable"], Codes("""{ "Crew.Name": "One" }""", Crews));
+        Assert.Equal(["/where/Crew.IsActive/gt wrong-type"], Codes("""{ "Crew.IsActive": { "gt": true } }""", Crews));
+        Assert.Equal(["/where/Crew.IsActive not-readable"], Codes("""{ "Crew.IsActive": true }""", keyHidden));
+        Assert.Equal(["/where/Crew.IsActive not-readable"], Codes("""{ "Crew.IsActive": true }""", membersOnly));
+    }
+
+    [Fact]
+    public void Signed_in_user_values_are_resolved_on_the_server_and_an_address_filter_cannot_supply_or_widen_them()
+    {
+        var mine = JsonNode.Parse("""{ "EmployeeId": "$user.employeeId", "IsActive": true }""") as JsonObject;
+        var seven = new SignedInUser(7, "user7");
+        var filters = EntityFilters.FromWhere(mine, seven);
+        Assert.Equal(new GridFilter("EmployeeId", "eq", "7"), Assert.Single(filters));
+        Assert.Equal([1, 3], MemberIds(EntityFilters.Apply(CrewRows.AsQueryable(), Members, filters, Crews)));
+        // an address filter is added to the fixed ones, so it can only narrow them: asking for another employee gives nothing
+        Assert.Empty(EntityFilters.Apply(CrewRows.AsQueryable(), Members, [.. filters, new GridFilter("employeeId", "eq", "8")], Crews));
+        // the address cannot name the user value: there "$user.employeeId" is plain text, which is not a whole number
+        Assert.Throws<GridQueryException>(() => EntityFilters.Apply(CrewRows.AsQueryable(), Members, [new GridFilter("employeeId", "eq", EntityFilters.UserEmployeeId)], Crews).ToList());
+
+        // a user without an employee (or no user at all): eq keeps nothing, ne keeps every row
+        var guest = new SignedInUser(null, "guest");
+        Assert.Empty(EntityFilters.Apply(CrewRows.AsQueryable(), Members, EntityFilters.FromWhere(mine, guest), Crews));
+        Assert.Empty(EntityFilters.Apply(CrewRows.AsQueryable(), Members, EntityFilters.FromWhere(mine), Crews));
+        Assert.Empty(CrewRows.Where(EntityFilters.Predicate<CrewMember>(Members, EntityFilters.FromWhere(mine, guest), Crews)!.Compile()));
+        var notMine = JsonNode.Parse("""{ "EmployeeId": { "ne": "$user.employeeId" } }""") as JsonObject;
+        Assert.Equal([2], MemberIds(EntityFilters.Apply(CrewRows.AsQueryable(), Members, EntityFilters.FromWhere(notMine, seven), Crews)));
+        Assert.Equal([1, 2, 3], MemberIds(EntityFilters.Apply(CrewRows.AsQueryable(), Members, EntityFilters.FromWhere(notMine, guest), Crews)));
+        Assert.True(EntityFilters.IsFilterForm("EmployeeId", JsonValue.Create(EntityFilters.UserEmployeeId)));
+        Assert.Equal("user7", seven.Value(EntityFilters.UserName));
+
+        // the employee id fits a whole-number property, the user name a text one; only eq and ne take them
+        string[] Codes(string json) => EntityFilters.Validate(Members, JsonNode.Parse(json) as JsonObject, "/where", Crews).Select(e => e.Pointer + " " + e.Code).ToArray();
+        Assert.Empty(Codes("""{ "EmployeeId": "$user.employeeId", "Crew.Code": { "ne": "$user.name" } }"""));
+        Assert.Equal(["/where/EmployeeId wrong-type"], Codes("""{ "EmployeeId": "$user.name" }"""));
+        Assert.Equal(["/where/EmployeeId/gt wrong-type"], Codes("""{ "EmployeeId": { "gt": "$user.employeeId" } }"""));
+    }
+
+    [Fact]
+    public void A_read_grant_filters_on_its_fields_only()   // SCRUM-1171: Fields<T> treats the granted fields, and only them, as readable
+    {
+        var granted = new EntityCatalog().Add<Project>("ProjectId", e => e.Read("Project.View").Readable("ProjectName", "Status", "IsActive", "CreatedDate").ReadFields("Report.View", "Status")).Get("Project")!;
+        var fields = granted.ReadGrants![0].Fields;
+        Assert.Equal(["ProjectId", "Status"], fields.Order(StringComparer.Ordinal));
+        Assert.Equal([1, 2, 4], Ids(EntityFilters.Apply(Rows.AsQueryable(), granted, [new GridFilter("status", "in", "Open,Closed")], readable: fields)));
+        Assert.Throws<GridQueryException>(() => EntityFilters.Apply(Rows.AsQueryable(), granted, [new GridFilter("createdDate", "gte", "2026-03-01")], readable: fields).ToList());
+        Assert.Throws<GridQueryException>(() => EntityFilters.Predicate<Project>(granted, [new GridFilter("isActive", "eq", "true")], readable: fields));
+        Assert.NotNull(EntityFilters.Predicate<Project>(granted, [new GridFilter("status", "ne", "Open")], readable: fields));
+        Assert.Equal([4], Ids(EntityFilters.Apply(Rows.AsQueryable(), granted, [new GridFilter("createdDate", "gte", "2026-03-01"), new GridFilter("isActive", "eq", "true")])));   // the full read: unchanged
+        // a path (SCRUM-1177) goes through a navigation, which a grant never covers
+        var crews = new EntityCatalog().Add<Crew>("CrewId", e => e.Readable("Code", "IsActive"))
+            .Add<CrewMember>("CrewMemberId", e => e.Read("Crews.View").Readable("CrewId", "EmployeeId", "IsActive").ReadFields("WorkOrder.View", "CrewId", "IsActive"));
+        var member = crews.Get("CrewMember")!;
+        Assert.Throws<GridQueryException>(() => EntityFilters.Apply(CrewRows.AsQueryable(), member, [new GridFilter("Crew.IsActive", "eq", "true")], crews, member.ReadGrants![0].Fields).ToList());
+        Assert.Equal([1, 2], MemberIds(EntityFilters.Apply(CrewRows.AsQueryable(), member, [new GridFilter("Crew.IsActive", "eq", "true")], crews)));   // the full read: unchanged
+    }
+
+    // SCRUM-1177: a computed comparison of fields of the same row (MinimumQuantity is a property this registration does not make readable)
+    private static readonly EntityCatalog Stocks = new EntityCatalog()
+        .Add<MaterialStock>("MaterialStockId", e => e.Readable("OnHandQuantity", "ReservedQuantity", "ReorderPoint", "IsActive"));
+
+    private static readonly EntityRegistration Stock = Stocks.Get("MaterialStock")!;
+
+    private static readonly List<MaterialStock> StockRows =
+    [
+        new() { MaterialStockId = 1, OnHandQuantity = 10m, ReservedQuantity = 2m, ReorderPoint = 5m, IsActive = true },     // 8 available: above the reorder point
+        new() { MaterialStockId = 2, OnHandQuantity = 6m, ReservedQuantity = 3m, ReorderPoint = 5m, IsActive = true },      // 3: at or below
+        new() { MaterialStockId = 3, OnHandQuantity = 4m, ReservedQuantity = 0m, ReorderPoint = null, IsActive = true },    // no reorder point: the comparison is false
+        new() { MaterialStockId = 4, OnHandQuantity = 1m, ReservedQuantity = 0m, ReorderPoint = 2m, IsActive = false },
+    ];
+
+    private static int[] StockIds(IEnumerable<MaterialStock> rows) => rows.Select(s => s.MaterialStockId).Order().ToArray();
+
+    [Fact]
+    public void A_computed_comparison_of_readable_fields_filters_the_rows_the_expression_engine_would_keep()
+    {
+        var low = EntityFilters.FromWhere(JsonNode.Parse("""{ "$expr": "OnHandQuantity - ReservedQuantity <= ReorderPoint", "IsActive": true }""") as JsonObject);
+        Assert.Equal(new GridFilter("$expr", "computed", "OnHandQuantity - ReservedQuantity <= ReorderPoint"), Assert.Single(low));   // the plain IsActive stays the caller's equality
+        Assert.Equal([2, 4], StockIds(EntityFilters.Apply(StockRows.AsQueryable(), Stock, low, Stocks)));
+        Assert.Equal([2], StockIds(EntityFilters.Apply(StockRows.AsQueryable(), Stock, [.. low, new GridFilter("isActive", "eq", "true")], Stocks)));
+        Assert.Equal([2, 4], StockIds(StockRows.Where(EntityFilters.Predicate<MaterialStock>(Stock, low, Stocks)!.Compile())));
+        // a "not" around a comparison with a null side keeps the row, as the engine's "not false" does; names are matched in any case
+        var notLow = EntityFilters.FromWhere(JsonNode.Parse("""{ "$expr": "not (onHandQuantity - reservedQuantity <= reorderPoint)" }""") as JsonObject);
+        Assert.Equal([1, 3], StockIds(EntityFilters.Apply(StockRows.AsQueryable(), Stock, notLow, Stocks)));
+        Assert.True(EntityFilters.IsFilterForm("$expr", JsonValue.Create("IsActive")));
+
+        // under a read grant the expression reads the granted fields only
+        var granted = new HashSet<string>(["OnHandQuantity", "ReservedQuantity"]);
+        Assert.Throws<GridQueryException>(() => EntityFilters.Apply(StockRows.AsQueryable(), Stock, low, Stocks, granted).ToList());
+        // the address cannot name a computed comparison: there "$expr" is an unknown field
+        Assert.Throws<GridQueryException>(() => EntityFilters.Apply(StockRows.AsQueryable(), Stock, [new GridFilter("$expr", "eq", "IsActive")], Stocks).ToList());
+        // a path reaches the related row's fields: crews that are not active
+        var retired = EntityFilters.FromWhere(JsonNode.Parse("""{ "Crew.$expr": "IsActive == false" }""") as JsonObject);
+        Assert.Equal([3], MemberIds(EntityFilters.Apply(CrewRows.AsQueryable(), Members, retired, Crews)));
+    }
+
+    [Fact]
+    public void A_computed_comparison_is_checked_with_the_definition_and_refused_when_the_database_cannot_run_it()
+    {
+        string[] Codes(string json, EntityRegistration entity, EntityCatalog catalog)
+            => EntityFilters.Validate(entity, JsonNode.Parse(json) as JsonObject, "/where", catalog).Select(e => e.Pointer + " " + e.Code).ToArray();
+        Assert.Empty(Codes("""{ "$expr": "OnHandQuantity - ReservedQuantity <= coalesce(ReorderPoint, 0) and IsActive" }""", Stock, Stocks));
+        Assert.Equal(["/where/$expr unknown-variable"], Codes("""{ "$expr": "MinimumQuantity > 0" }""", Stock, Stocks));
+        Assert.Equal(["/where/$expr not-translatable"], Codes("""{ "$expr": "OnHandQuantity % 2 == 0" }""", Stock, Stocks));
+        Assert.Equal(["/where/$expr not-translatable"], Codes("""{ "$expr": "OnHandQuantity / ReservedQuantity > 1" }""", Stock, Stocks));
+        Assert.Equal(["/where/$expr type"], Codes("""{ "$expr": "OnHandQuantity + 1" }""", Stock, Stocks));
+        Assert.Equal(["/where/$expr syntax"], Codes("""{ "$expr": "OnHandQuantity >" }""", Stock, Stocks));
+        Assert.Equal(["/where/$expr wrong-type"], Codes("""{ "$expr": 5 }""", Stock, Stocks));
+        Assert.Empty(Codes("""{ "Crew.$expr": "IsActive and Code != 'C1'" }""", Members, Crews));
+        Assert.Equal(["/where/Crew.$expr unknown-variable"], Codes("""{ "Crew.$expr": "Name == 'One'" }""", Members, Crews));
+    }
 }

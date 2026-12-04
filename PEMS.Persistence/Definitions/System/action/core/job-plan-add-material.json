@@ -13,15 +13,40 @@
   },
   "payload": {
     "kind": "handler",
-    "handler": "operation.invoke",
+    "handler": "entity.create",
     "parameters": {
-      "model": "JobPlan",
-      "action": "AddRequiredMaterial",
-      "args": {
-        "jobPlanId": "field:jobPlanId",
-        "materialItemId": "field:materialItemId",
-        "requiredQuantity": "field:requiredQuantity"
-      }
+      "entity": "JobPlanRequiredMaterial",
+      "map": {
+        "jobPlanId": "JobPlanId",
+        "materialItemId": "MaterialItemId",
+        "requiredQuantity": "RequiredQuantity"
+      },
+      "required": [
+        "JobPlanId",
+        "MaterialItemId",
+        "RequiredQuantity"
+      ],
+      "deny": [
+        {
+          "when": "number(values.requiredQuantity) != null and number(values.requiredQuantity) <= 0",
+          "message": {
+            "en": "The quantity must be greater than zero.",
+            "fa": "مقدار باید بزرگ‌تر از صفر باشد."
+          }
+        }
+      ],
+      "unique": [
+        {
+          "fields": [
+            "JobPlanId",
+            "MaterialItemId"
+          ],
+          "message": {
+            "en": "This material is already added.",
+            "fa": "این متریال قبلاً اضافه شده است."
+          }
+        }
+      ]
     },
     "success": {
       "en": "The material was added.",

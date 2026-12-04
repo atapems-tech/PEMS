@@ -1,0 +1,35 @@
+{
+  "kind": "data-source",
+  "key": "job-plan-required-skills",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Job plan: required skills",
+    "fa": "طرح کار: مهارت‌های لازم"
+  },
+  "description": {
+    "en": "The skills a job plan requires, with the minimum proficiency and the planned hours",
+    "fa": "مهارت‌های لازم یک طرح کار، با حداقل تسلط و ساعت برنامه‌ریزی‌شده"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "entity",
+    "parameters": {
+      "entity": "JobPlanRequiredSkill",
+      "fields": [
+        "JobPlanId",
+        "SkillId",
+        "MinimumProficiencyLevel",
+        "PlannedHours"
+      ],
+      "lookups": [
+        {
+          "name": "skill",
+          "entity": "Skill",
+          "foreignKey": "SkillId",
+          "label": "Name"
+        }
+      ]
+    }
+  }
+}

@@ -209,8 +209,13 @@
                       "en": "Remove",
                       "fa": "حذف"
                     },
-                    "url": "/f/job-plan-remove-task?maintenanceTaskId={id}&jobPlanId={{params.id}}",
-                    "method": "get"
+                    "url": "/a/job-plan-remove-task",
+                    "method": "post",
+                    "tone": "danger",
+                    "confirm": {
+                      "en": "Remove this task?",
+                      "fa": "این مرحله حذف شود؟"
+                    }
                   }
                 ]
               }
@@ -226,8 +231,8 @@
               "en": "Required skills",
               "fa": "مهارت‌های لازم"
             },
-            "url": "/d/job-plan-skills?f.id={{params.id|url}}",
-            "idField": "id",
+            "url": "/d/job-plan-required-skills?f.jobPlanId=eq:{{params.id|url}}",
+            "idField": "jobPlanRequiredSkillId",
             "columns": [
               {
                 "key": "skill",
@@ -238,7 +243,7 @@
                 "width": 220
               },
               {
-                "key": "minimumProficiency",
+                "key": "minimumProficiencyLevel",
                 "header": {
                   "en": "Minimum proficiency",
                   "fa": "حداقل تسلط"
@@ -271,8 +276,13 @@
                       "en": "Remove",
                       "fa": "حذف"
                     },
-                    "url": "/f/job-plan-remove-skill?jobPlanRequiredSkillId={id}&jobPlanId={{params.id}}",
-                    "method": "get"
+                    "url": "/a/job-plan-remove-skill",
+                    "method": "post",
+                    "tone": "danger",
+                    "confirm": {
+                      "en": "Remove this skill?",
+                      "fa": "این مهارت حذف شود؟"
+                    }
                   }
                 ]
               }
@@ -288,8 +298,8 @@
               "en": "Required materials",
               "fa": "مواد لازم"
             },
-            "url": "/d/job-plan-materials?f.id={{params.id|url}}",
-            "idField": "id",
+            "url": "/d/job-plan-required-materials?f.jobPlanId=eq:{{params.id|url}}",
+            "idField": "jobPlanRequiredMaterialId",
             "columns": [
               {
                 "key": "materialCode",
@@ -333,8 +343,13 @@
                       "en": "Remove",
                       "fa": "حذف"
                     },
-                    "url": "/f/job-plan-remove-material?jobPlanRequiredMaterialId={id}&jobPlanId={{params.id}}",
-                    "method": "get"
+                    "url": "/a/job-plan-remove-material",
+                    "method": "post",
+                    "tone": "danger",
+                    "confirm": {
+                      "en": "Remove this material?",
+                      "fa": "این متریال حذف شود؟"
+                    }
                   }
                 ]
               }

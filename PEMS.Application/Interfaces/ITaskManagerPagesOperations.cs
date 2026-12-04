@@ -59,9 +59,6 @@ public interface ITaskManagerPagesOperations
     [PEMS.Application.Common.PemsOperation("TaskManagerPage", "SprintOptions", "Task.Create")]
     Task<List<TaskChoice>> SprintOptionsAsync(int id);
 
-    [PEMS.Application.Common.PemsOperation("TaskManagerPage", "PriorityOptions", "Task.Create")]
-    Task<List<TaskChoice>> PriorityOptionsAsync();
-
     /// <summary>The backlog of a space (the key in the address): the header with the rights, the sprints with their commands, every task in the order of the old panels (sprints first, then the backlog), and the choice lists of the bulk forms.</summary>
     [PEMS.Application.Common.PemsOperation("TaskManagerPage", "BacklogHead", "Task.View")]
     Task<List<TaskBacklogHeadRow>> BacklogHeadAsync(string? key = null);
@@ -98,9 +95,6 @@ public interface ITaskManagerPagesOperations
     [PEMS.Application.Common.PemsOperation("TaskManagerPage", "AllWorkAssigneeOptions", "Task.View")]
     Task<List<TaskChoice>> AllWorkAssigneeOptionsAsync();
 
-    [PEMS.Application.Common.PemsOperation("TaskManagerPage", "StatusCategoryOptions", "Task.View")]
-    Task<List<TaskChoice>> StatusCategoryOptionsAsync();
-
     /// <summary>The space administration pages (system administrators only; another user is refused like the old pages did).</summary>
     [PEMS.Application.Common.PemsOperation("TaskManagerPage", "AdminSpaces", "Task.View")]
     Task<List<TaskAdminSpaceRow>> AdminSpacesAsync();
@@ -126,12 +120,6 @@ public interface ITaskManagerPagesOperations
     [PEMS.Application.Common.PemsOperation("TaskManagerPage", "NewMemberOptions", "Task.View")]
     Task<List<TaskChoice>> NewMemberOptionsAsync(int id);
 
-    [PEMS.Application.Common.PemsOperation("TaskManagerPage", "RoleOptions", "Task.View")]
-    Task<List<TaskChoice>> RoleOptionsAsync();
-
-    [PEMS.Application.Common.PemsOperation("TaskManagerPage", "CategoryOptions", "Task.View")]
-    Task<List<TaskChoice>> CategoryOptionsAsync();
-
     /// <summary>The details page of a task (personal, legacy or of a space): the head with every flag, the subtasks, links, comments, history and the choice lists of the forms. A task the user may not see gives no rows.</summary>
     [PEMS.Application.Common.PemsOperation("TaskManagerPage", "TaskHead", "Task.View")]
     Task<List<TaskHeadRow>> TaskHeadAsync(int id);
@@ -156,7 +144,4 @@ public interface ITaskManagerPagesOperations
 
     [PEMS.Application.Common.PemsOperation("TaskManagerPage", "TaskTransitionOptions", "Task.View")]
     Task<List<TaskChoice>> TaskTransitionOptionsAsync(int id);
-
-    [PEMS.Application.Common.PemsOperation("TaskManagerPage", "LinkTypeOptions", "Task.View")]
-    Task<List<TaskChoice>> LinkTypeOptionsAsync();
 }

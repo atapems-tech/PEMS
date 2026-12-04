@@ -13,16 +13,31 @@
   },
   "payload": {
     "kind": "handler",
-    "handler": "operation.invoke",
+    "handler": "entity.create",
     "parameters": {
-      "model": "JobPlan",
-      "action": "AddRequiredSkill",
-      "args": {
-        "jobPlanId": "field:jobPlanId",
-        "skillId": "field:skillId",
-        "minimumProficiencyLevel": "field:minimumProficiencyLevel",
-        "plannedHours": "field:plannedHours"
-      }
+      "entity": "JobPlanRequiredSkill",
+      "map": {
+        "jobPlanId": "JobPlanId",
+        "skillId": "SkillId",
+        "minimumProficiencyLevel": "MinimumProficiencyLevel",
+        "plannedHours": "PlannedHours"
+      },
+      "required": [
+        "JobPlanId",
+        "SkillId"
+      ],
+      "unique": [
+        {
+          "fields": [
+            "JobPlanId",
+            "SkillId"
+          ],
+          "message": {
+            "en": "This skill is already added.",
+            "fa": "این مهارت قبلاً اضافه شده است."
+          }
+        }
+      ]
     },
     "success": {
       "en": "The skill was added.",

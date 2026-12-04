@@ -9,6 +9,123 @@ and theme and were reconstructed from the git history (initial import 2026-09-05
 
 - Per-screen files nothing loads any more: `css/pems-kpi-dashboard.css`, `css/pems-permission-matrix.css`, `css/pems-part-catalogue.css`, `js/pems-part-catalogue-dedup.js`, `js/pems-maintenance-calendar.js`, `js/pems-task-manager.js`, `js/pems-cartable.js`, `js/pems-cartable-settings.js`, `js/pems-part-catalogue.js` (with the whole `part-catalogue` script-template set: its nine `pc-*`/`pcd-*` templates, the `ScriptTemplateSet.PartCatalogue` value, and the `.pc-lookup-list` skip in `pems-ui.js`), and `js/pdfjs-loader.js` with the vendored `lib/pdfjs` (the PDF previews are the registered `file-preview` component). Only the test rows that read them are dropped; README M-17 checks the file preview now.
 
+## 2026-12-04 - SCRUM-1182: Robust DEC B4, entity row scope groups, conditions and a role bypass (hamid)
+
+### Added
+
+- SCRUM-1182: the row scope of a registered entity (SCRUM-1154, SCRUM-1176) can now group and condition its rules:
+  - `All(...)` (AND) and `Any(...)` (OR inside a group);
+  - `Where(...)`, a field-value condition in the entity layer's where grammar over readable fields;
+  - `Empty(property)`;
+  - `Permission(perm)`, a condition on the user.
+  A part that lets no row through makes its AND group let none through (fail closed). The catalog refuses a condition on a field that is not readable, a path, a user value, an empty group, or a bypass inside a group.
+- A scope may name bypass roles. An entity registered with `Roles(read, ...)` and `Rows(...)` now reads as "read role OR a row rule": the read roles see every row, and the other users see the rows of the scope. An entity with roles and no row scope is unchanged, and write roles still decide every write.
+- Tests mirror the letter visibility case by case, check that a shared row is written only with the permission and never another user's own row, and cover the Employee "my profile" case, the unchanged roles-only entity and the catalog refusals. No definition uses the new rules yet: Letter, contact groups and tags follow in the B4 slices.
+
+## 2026-12-04 - SCRUM-1121: MDB vendor filter on the generic entity provider (hamid)
+
+### Changed
+
+- SCRUM-1121 (Robust DEC B11, unit mdb): the vendor filter of the MDB list reads the active `Vendor` rows through the generic `entity` provider.
+  - `mdb-vendors` uses `entity` with the permission `MDB.View`, and the `mdb` page filter reads `vendorId`/`name`.
+  - `Vendor` gets the read grant `MDB.View` → `Name`, `IsActive` (B10, the owner, agrees). A user with MDB.View reads only these fields, just as with the operation today.
+  - The unused `DocumentPage.MdbVendors` is removed from `IDocumentPagesOperations` and `DocumentPagesOperations`.
+
+## 2026-12-04 - SCRUM-1180: Robust DEC B7, the required materials of a job plan on the generic entity grid (hamid)
+
+### Fixed
+
+- SCRUM-1180: the "Required materials" table of the job plan page read the material choice list (`job-plan-materials`) since PR 451. It now reads the new entity grid `job-plan-required-materials` over `JobPlanRequiredMaterial`: the material code and description (lookups on `MaterialItem`) and the required quantity, as the page did before PR 451; the remove button posts the row's own key.
+- `MaterialItem` grants MaterialCode, Description, IsStockItem and IsActive to `JobPlan.View` (agreed with B9, the owner), as it does to `IRN.Create`. The material choices of "Add material" stay on their operation until the "code - description" label template lands.
+
+## 2026-12-04 - SCRUM-1052: Robust DEC B10, PurchaseOrder registered for the generic entity providers (hamid)
+
+### Added
+
+- `PurchaseOrder` is registered in the entity catalog, read only with `PurchaseOrder.View` (the permission the PurchaseOrder list and detail operations check): PoNumber, ProjectId, VendorId, ContractId, Description, Value, Currency, Status, IsActive, CreatedDate. Nothing reads it yet; the procurement reports (B3) and the PO list conversion build on it. Writes stay on the PurchaseOrder operations.
+
+## 2026-12-04 - SCRUM-1127, SCRUM-1180: Robust DEC B7, the required skills of a job plan and the skill choices on the generic entity providers (hamid)
+
+### Fixed
+
+- SCRUM-1180: the "Required skills" table of the job plan page read the skill choice list (`job-plan-skills`, an option list) since the page became a definition (PR 451). It now reads the new entity grid `job-plan-required-skills` over `JobPlanRequiredSkill`, which shows each required skill (its name through a lookup on `Skill`), the minimum proficiency and the planned hours, as the page did before PR 451. The remove button posts the row's own key.
+
+### Changed
+
+- SCRUM-1127: the skill choices of "Add skill" (`job-plan-skills`) are `entity-options` over `Skill` (active ones, by name), read under the `JobPlan.View` grant of SCRUM-1181; the `JobPlanPage.SkillChoices` operation is removed. The materials table and the class and material choices wait: material code and description are not readable under `JobPlan.View` yet, and the "code - description" labels need the label template.
+
+## 2026-12-04 - SCRUM-1115: Robust DEC B5, the task manager's fixed choices are inline fa+en options (hamid)
+
+### Changed
+
+- The task manager's fixed choice lists move into their definitions, with the same values, order and fa+en labels as the resource texts. Priority is in tm-create-item, tm-update-item and the All Work filter. Status category is in tm-add-status, tm-edit-status and the All Work status filter, with its "Any" choice. Link type is in tm-add-link. Member role is in tm-add-member and tm-set-member. The nine data sources that read them through operations are removed (four were used by nobody), and so are the operations TaskManagerPage.PriorityOptions, StatusCategoryOptions, RoleOptions, CategoryOptions and LinkTypeOptions. No screen changes.
+
+## 2026-12-04 - SCRUM-1177: computed comparison in entity filters (hamid)
+
+### Added
+
+- SCRUM-1177 (Robust DEC B9, slice 2): a fixed `where` of the shared `EntityFilters` grammar takes `"$expr"`, an expression that compares fields of the same row (`"OnHandQuantity - ReservedQuantity <= ReorderPoint"`).
+  - It reads the readable properties only, and only the granted ones under a read grant; `"Crew.$expr"` compares fields of the related row.
+  - `CompiledExpression.ToLinq` turns the expression into a query predicate with the answer `Evaluate` gives. A part it cannot run the same way is refused at definition validation (`not-translatable`).
+  - No new function and no grammar change: pems-expr.js and expression-cases.json are untouched. ExpressionLinqTests runs every translatable shared case both ways.
+
+## 2026-12-04 - SCRUM-1181: role read grants and the people grants (hamid)
+
+### Added
+
+- SCRUM-1181 (Robust DEC B11): `.ReadFieldsForRoles(roles, fields...)`, a narrow read grant held through a role. It is for the lists that today check a role rather than a permission.
+- New grants:
+  - `Employee` names (FirstName, LastName, IsActive) under WorkOrder.View, Crew.View, ShiftHandover.View and Team.View;
+  - `Skill` under JobPlan.View (SCRUM-1180);
+  - `MaintenanceGroup` and the `Discipline` name under Team.View;
+  - Name and IsActive of `Discipline`, `Vendor`, `Skill`, `Qualification` and `Certification` for SystemAdmin and EngineeringManager.
+
+## 2026-12-04 - SCRUM-1176: membership row rules for registered entities (hamid)
+
+### Added
+
+- SCRUM-1176 (Robust DEC B11): row-scope rules for membership.
+  - `Member<TMember>(property, memberProperty, memberUser, key, where, sharedWhenEmpty)`: a row is visible when the user has a row in a related table, e.g. a workspace member, a task watcher or a letter approver. The member rows can be limited to an active membership or a role.
+  - `Attribute(property, employeeProperty)`: a row is visible when it matches an attribute of the user's employee, e.g. the department or the discipline.
+  - Both fail closed (no user or no membership: no row), are checked when the catalog is built, and combine with the other rules of a row scope.
+
+## 2026-12-04 - SCRUM-1171: narrow read grants for registered entities (hamid)
+
+### Added
+
+- SCRUM-1171 (Robust DEC B11): `.ReadFields(permission, fields...)` on an entity registration. A user who holds that permission, but not the entity's own read, reads only the named fields and the key.
+  - It applies on every read path of the generic entity layer: grid, counts, lookups, options, record loader, aggregate and filters.
+  - The full read is unchanged. A grant opens no write and never bypasses the row scope.
+  - Registered grants:
+    - `Vendor` (PurchaseOrder.Create, IRN.Create, ProcurementPackage.Edit, Tender.Edit);
+    - `Discipline` (PreProcurement.View, ProcurementPackage.Create, ProcurementPackage.View);
+    - `MaterialItem` (IRN.Create);
+    - `Equipment` and `Team` (WorkOrder.View);
+    - `MaterialRequisition` (PreProcurement.View, ProcurementPackage.Edit).
+  - Under a grant, a fixed `where` "none" test (SCRUM-1051) is refused, because a navigation is never granted.
+
+## 2026-12-04 - SCRUM-1127: Robust DEC B7, the job plan tasks, skills and materials added and removed on the generic entity actions (hamid)
+
+### Changed
+
+- SCRUM-1127: `MaintenanceTask` (B7's entry) now also takes writes, and `JobPlanRequiredSkill` and `JobPlanRequiredMaterial` are registered: read with `JobPlan.View`, created, edited and deleted with `JobPlan.Edit`, the permission the `JobPlan.*` operations checked.
+- `job-plan-add-task`, `job-plan-add-skill` and `job-plan-add-material` run `entity.create`; the checks of the service are definition rules in fa+en: the task number is unique among the active tasks of the plan, a skill and a material only once per plan, and the quantity must be greater than zero.
+- `job-plan-remove-task` (`entity.delete` that clears IsActive, as the service did), `job-plan-remove-skill` and `job-plan-remove-material` (`entity.delete`) are row buttons of the job plan page with a confirm; the three id-only remove forms are deleted.
+- `IJobPlanService` loses AddTask, RemoveTask, AddRequiredSkill, RemoveRequiredSkill, AddRequiredMaterial and RemoveRequiredMaterial; the G3 baseline of `JobPlanService.cs` drops from 8 to 3. Create and Update stay on the service (job plan numbering).
+
+## 2026-12-04 - SCRUM-1177: Robust DEC B9, entity filters take a parent property path and the signed-in user's values (hamid)
+
+### Added
+
+- SCRUM-1177: the shared `EntityFilters` grammar takes a path through a reference to a registered entity, such as `"Crew.IsActive": true` on `CrewMember` or `"Crew.Code": { "ne": "C1" }`. The navigation's key must be readable on the entity and the field readable on the related entity; anything else is refused, never ignored.
+- SCRUM-1177: a fixed `where` takes the signed-in user's values `"$user.employeeId"` and `"$user.name"` (plain, `eq` or `ne`). They are resolved on the server by one shared resolver, `SignedInUser`, which the write sources can reuse. They never come from the address, and an address filter only narrows. A user without the value matches nothing (`eq`) or every row (`ne`). `entity-aggregate` passes the signed-in user to its `where` and measure `where`.
+- Tests in `EntityFiltersTests`; two rows in how-to section 4.1.
+
+## 2026-12-04 - SCRUM-1179: plan row for the equipment read permission decision (hamid)
+
+### Added
+
+- SCRUM-1179 (Robust DEC B6 domain decision): plan row 1179. The equipment page reads are open to every signed-in user while the Equipment entity needs Equipment.View; the owner decides which access is meant before the reads move to the generic providers.
 ## 2026-12-04 - SCRUM-1172: Robust DEC B12 (LIB) 3b, the contextual help button and drawer are registered components (hamid)
 
 ### Changed

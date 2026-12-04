@@ -109,7 +109,7 @@ public sealed class EntityAggregateProvider(IServiceScopeFactory scopes, EntityC
     {
         var entity = catalog.Get(request.Parameters.GetValueOrDefault("entity")) ?? throw new GridQueryException("unknown entity");
         using var scope = ActionScope.Open(scopes);
-        if (!await EntityAccess.CanReadAsync(scope.ServiceProvider, entity, request.Roles, ct)) throw new UnauthorizedAccessException();
+        var readable = await EntityAccess.ReadableAsync(scope.ServiceProvider, entity, request.Roles, ct) ?? throw new UnauthorizedAccessException();   // SCRUM-1171: the full read or a read grant
         var db = scope.ServiceProvider.GetRequiredService<PEMSDbContext>();
         var visible = await EntityRows.VisibleAsync(scope.ServiceProvider, db, entity, request.Roles, request.UserName, ct);   // SCRUM-1154: the rows the user may see, as in the grid
 
@@ -123,14 +123,17 @@ public sealed class EntityAggregateProvider(IServiceScopeFactory scopes, EntityC
             EntityJson.Str(m["fn"]) == "count" ? null : valueProperties.IndexOf(EntityJson.Str(m["property"])!) + 1,
             m["where"] is JsonObject w ? 1 + valueProperties.Count + measureFilters.IndexOf(w.ToJsonString()) : null)).ToList();
         var whereObject = JsonNode.Parse(request.Parameters.GetValueOrDefault("where") ?? "{}") as JsonObject;
-        var where = whereObject?.Where(w => !EntityFilters.IsOperatorForm(w.Value))
+        var where = whereObject?.Where(w => !EntityFilters.IsFilterForm(w.Key, w.Value))
             .ToDictionary(w => w.Key, w => w.Value is JsonValue jv && jv.TryGetValue<string>(out var text) ? text : w.Value?.ToJsonString(), StringComparer.Ordinal) ?? new Dictionary<string, string?>(StringComparer.Ordinal);
-        var filters = EntityFilters.FromWhere(whereObject).Concat(request.Grid.Filters).ToList();
+        var user = SignedInUser.From(scope.ServiceProvider, request.UserName);   // SCRUM-1177: "$user.employeeId" and "$user.name" of the fixed where and the measure where, never from the address
+        var filters = EntityFilters.FromWhere(whereObject, user).Concat(request.Grid.Filters).ToList();
+        // SCRUM-1171: under a read grant the group, the measured values and the plain where are granted fields; the filters are checked against the same set (EntityFilters.Fields)
+        if (!EntityAccess.Covers(readable, entity, valueProperties.Concat(where.Keys).Concat(groupBy is null ? Array.Empty<string>() : [groupBy]))) throw new UnauthorizedAccessException();
         var maxRows = int.TryParse(request.Parameters.GetValueOrDefault("maxRows"), CultureInfo.InvariantCulture, out var configured) ? Math.Clamp(configured, 1, AbsoluteMaxRows) : DefaultMaxRows;
 
         var load = typeof(EntityAggregateProvider).GetMethod(nameof(Load), BindingFlags.NonPublic | BindingFlags.Static)!.MakeGenericMethod(entity.ClrType);
-        var rows = await (Task<List<object?[]>>)load.Invoke(null, [db, entity, visible, groupBy, valueProperties, where, filters,
-            measureFilters.Select(f => (IReadOnlyList<GridFilter>)EntityFilters.FromWhere(JsonNode.Parse(f) as JsonObject).Concat(Plain(JsonNode.Parse(f) as JsonObject)).ToList()).ToList(), maxRows, ct])!;
+        var rows = await (Task<List<object?[]>>)load.Invoke(null, [db, entity, readable, visible, groupBy, valueProperties, where, filters,
+            measureFilters.Select(f => (IReadOnlyList<GridFilter>)EntityFilters.FromWhere(JsonNode.Parse(f) as JsonObject, user).Concat(Plain(JsonNode.Parse(f) as JsonObject)).ToList()).ToList(), maxRows, ct])!;
         List<Dictionary<string, object?>> grouped;
         if (groupBy is null) grouped = [Totals(rows, measures)];
         else if (request.Parameters.GetValueOrDefault("bucket") == "month")
@@ -149,7 +152,7 @@ public sealed class EntityAggregateProvider(IServiceScopeFactory scopes, EntityC
                 var target = catalog.Get(EntityJson.Str(l["entity"]))!;
                 var column = EntityJson.Str(l["name"])!;
                 var labels = new Dictionary<string, string>(StringComparer.Ordinal);
-                if (ids.Count > 0 && await EntityAccess.CanReadAsync(scope.ServiceProvider, target, request.Roles, ct))
+                if (ids.Count > 0 && await EntityAccess.ReadableAsync(scope.ServiceProvider, target, request.Roles, ct) is { } targetReadable && EntityAccess.Covers(targetReadable, target, [EntityJson.Str(l["label"]) ?? ""]))
                 {
                     var lm = typeof(EntityGridProvider).GetMethod(nameof(EntityGridProvider.Labels), BindingFlags.NonPublic | BindingFlags.Static)!.MakeGenericMethod(target.ClrType);
                     var targetVisible = await EntityRows.VisibleAsync(scope.ServiceProvider, db, target, request.Roles, request.UserName, ct);
@@ -176,13 +179,13 @@ public sealed class EntityAggregateProvider(IServiceScopeFactory scopes, EntityC
 
     /// <summary>The plain (equality) entries of a measure where as eq filters, so a measure where speaks one grammar.</summary>
     private static IEnumerable<GridFilter> Plain(JsonObject? where)
-        => where is null ? [] : where.Where(w => !EntityFilters.IsOperatorForm(w.Value)).Select(w => new GridFilter(w.Key, "eq", w.Value is JsonValue jv && jv.TryGetValue<string>(out var t) ? t : w.Value?.ToJsonString() ?? ""));
+        => where is null ? [] : where.Where(w => !EntityFilters.IsFilterForm(w.Key, w.Value)).Select(w => new GridFilter(w.Key, "eq", w.Value is JsonValue jv && jv.TryGetValue<string>(out var t) ? t : w.Value?.ToJsonString() ?? ""));
 
     /// <summary>
     /// Reads the group column (or nothing, as null, for totals), the value columns and one yes/no column per filtered measure, of the rows that pass the fixed filters and the grid filters,
     /// at most <paramref name="maxRows"/> of them.
     /// </summary>
-    private static async Task<List<object?[]>> Load<T>(PEMSDbContext db, EntityRegistration entity, LambdaExpression? visible, string? groupBy, IReadOnlyList<string> valueProperties, IReadOnlyDictionary<string, string?> where,
+    private static async Task<List<object?[]>> Load<T>(PEMSDbContext db, EntityRegistration entity, IReadOnlySet<string> readable, LambdaExpression? visible, string? groupBy, IReadOnlyList<string> valueProperties, IReadOnlyDictionary<string, string?> where,
         IReadOnlyList<GridFilter> filters, IReadOnlyList<IReadOnlyList<GridFilter>> measureFilters, int maxRows, CancellationToken ct) where T : class
     {
         var x = Expression.Parameter(typeof(T), "x");
@@ -197,11 +200,11 @@ public sealed class EntityAggregateProvider(IServiceScopeFactory scopes, EntityC
         var columns = new List<Expression> { groupBy is null ? (Expression)Expression.Constant(null, typeof(object)) : Expression.Convert(Expression.Property(x, groupBy), typeof(object)) };
         columns.AddRange(valueProperties.Select(v => (Expression)Expression.Convert(Expression.Property(x, v), typeof(object))));
         foreach (var measureFilter in measureFilters)
-            columns.Add(Expression.Convert(EntityFilters.Inline(EntityFilters.Predicate<T>(entity, measureFilter)!, x), typeof(object)));
+            columns.Add(Expression.Convert(EntityFilters.Inline(EntityFilters.Predicate<T>(entity, measureFilter, readable: readable)!, x), typeof(object)));
         var selector = Expression.Lambda<Func<T, object?[]>>(Expression.NewArrayInit(typeof(object), columns), x);
         IQueryable<T> query = EntityRows.Of<T>(db, visible);
         if (predicate is not null) query = query.Where(Expression.Lambda<Func<T, bool>>(predicate, x));
-        query = EntityFilters.Apply(query, entity, filters);
+        query = EntityFilters.Apply(query, entity, filters, readable: readable);
         return await query.Take(maxRows).Select(selector).ToListAsync(ct);
     }
 

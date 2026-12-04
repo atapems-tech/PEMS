@@ -19,7 +19,15 @@ namespace PEMS.Web.Definitions;
 
 /// <summary>A registered entity: its CLR type, who may read and write it, and the properties a definition may use.</summary>
 public sealed record EntityRegistration(string Name, Type ClrType, string KeyProperty, string? ReadPermission, string? CreatePermission, string? EditPermission, string? DeletePermission,
-    IReadOnlyCollection<string>? ReadRoles, IReadOnlyCollection<string>? WriteRoles, IReadOnlySet<string> Readable, IReadOnlySet<string> Writable, Action<object>? BeforeCreate, EntityRowScope? RowScope = null);
+    IReadOnlyCollection<string>? ReadRoles, IReadOnlyCollection<string>? WriteRoles, IReadOnlySet<string> Readable, IReadOnlySet<string> Writable, Action<object>? BeforeCreate, EntityRowScope? RowScope = null,
+    IReadOnlyList<EntityReadGrant>? ReadGrants = null);
+
+/// <summary>
+/// SCRUM-1171: a narrow read grant: a user who holds <paramref name="Permission"/> (and not the entity's own read) may read only <paramref name="Fields"/> (the key included), on every
+/// read path (grid, counts, lookups, options, record loader, aggregate, filters), within the entity's row scope. Read only: it never opens a write.
+/// </summary>
+/// <remarks>SCRUM-1181: a grant held through a role names <paramref name="Roles"/> (matched like <see cref="EntityBuilder{T}.Roles"/>) instead of a permission.</remarks>
+public sealed record EntityReadGrant(string? Permission, IReadOnlySet<string> Fields, IReadOnlyCollection<string>? Roles = null);
 
 /// <summary>Fluent registration of one entity: <c>.Add&lt;Department&gt;("DepartmentId", e => e.Create("Module.Create").Roles(["Admin"]).Readable("Code","Name").Writable("Code","Name"))</c>.</summary>
 public sealed class EntityBuilder<T> where T : class
@@ -29,6 +37,7 @@ public sealed class EntityBuilder<T> where T : class
     internal readonly List<string> ReadableNames = [], WritableNames = [];
     internal Action<T>? Hook;
     internal EntityRowScope? Scope;
+    internal readonly List<(string? Permission, string[]? Roles, string[] Fields)> Grants = [];
 
     /// <summary>"Module.Action" needed to read; null = any signed-in user.</summary>
     public EntityBuilder<T> Read(string? permission) { ReadPermission = permission; return this; }
@@ -39,6 +48,13 @@ public sealed class EntityBuilder<T> where T : class
     public EntityBuilder<T> Roles(string[]? read, string[]? write) { ReadRoles = read; WriteRoles = write; return this; }
     public EntityBuilder<T> Readable(params string[] names) { ReadableNames.AddRange(names); return this; }
     public EntityBuilder<T> Writable(params string[] names) { WritableNames.AddRange(names); return this; }
+    /// <summary>
+    /// SCRUM-1171: a user with <paramref name="permission"/> reads only <paramref name="fields"/> (each one of <see cref="Readable"/>; the key is always added), for the option lists and labels another
+    /// module shows today under its own permission. Additive: several grants per entity; the readers of the full permission are unchanged; no write is opened.
+    /// </summary>
+    public EntityBuilder<T> ReadFields(string permission, params string[] fields) { Grants.Add((permission, null, fields)); return this; }
+    /// <summary>SCRUM-1181: the same narrow read for a user in one of <paramref name="roles"/> (for the lists that today check a role, not a permission).</summary>
+    public EntityBuilder<T> ReadFieldsForRoles(string[] roles, params string[] fields) { Grants.Add((null, roles, fields)); return this; }
     /// <summary>A technical step for a row before it is saved (a normalized name the framework needs); not a business rule.</summary>
     public EntityBuilder<T> BeforeCreate(Action<T> hook) { Hook = hook; return this; }
     /// <summary>
@@ -68,9 +84,21 @@ public sealed class EntityCatalog
             if (!props.Contains(name)) throw new InvalidOperationException($"{typeof(T).Name} has no property '{name}'.");
         if (b.Scope is not null && b.Scope.Check(typeof(T)) is { } wrong) throw new InvalidOperationException($"{typeof(T).Name}: {wrong}");
         var readable = b.ReadableNames.Append(keyProperty).ToHashSet(StringComparer.Ordinal);
+        foreach (var (permission, grantRoles, fields) in b.Grants)   // SCRUM-1171: a grant names a permission (SCRUM-1181: or roles) and readable fields only
+        {
+            var holder = permission is null ? grantRoles is { Length: > 0 } r && r.All(x => !string.IsNullOrWhiteSpace(x)) : !string.IsNullOrWhiteSpace(permission);
+            if (!holder || fields.Length == 0) throw new InvalidOperationException($"{typeof(T).Name}: a read grant needs a permission or roles and at least one field.");
+            foreach (var f in fields)
+                if (!readable.Contains(f)) throw new InvalidOperationException($"{typeof(T).Name}: the read grant of {permission ?? string.Join(",", grantRoles!)} names '{f}', which is not readable.");
+        }
+        var grants = b.Grants.Select(g => new EntityReadGrant(g.Permission, g.Fields.Append(keyProperty).ToHashSet(StringComparer.Ordinal), g.Roles)).ToList();
         var entityName = typeof(T).Name.Split('`')[0];
-        _entities[entityName] = new EntityRegistration(entityName, typeof(T), keyProperty, b.ReadPermission, b.CreatePermission, b.EditPermission, b.DeletePermission, b.ReadRoles, b.WriteRoles,
-            readable, b.WritableNames.ToHashSet(StringComparer.Ordinal), b.Hook is null ? null : o => b.Hook((T)o), b.Scope);
+        // SCRUM-1182: with a row scope the read roles are a bypass of the scope ("read role OR a row rule"), see EntityAccess.CanReadAsync
+        var rowScope = b.Scope is not null && b.ReadRoles is { Count: > 0 } readRoles ? b.Scope with { BypassRoles = b.Scope.BypassRoles.Concat(readRoles).Distinct(StringComparer.OrdinalIgnoreCase).ToList() } : b.Scope;
+        var registration = new EntityRegistration(entityName, typeof(T), keyProperty, b.ReadPermission, b.CreatePermission, b.EditPermission, b.DeletePermission, b.ReadRoles, b.WriteRoles,
+            readable, b.WritableNames.ToHashSet(StringComparer.Ordinal), b.Hook is null ? null : o => b.Hook((T)o), rowScope, grants);
+        if (rowScope?.Check(registration) is { } wrongRule) throw new InvalidOperationException($"{typeof(T).Name}: {wrongRule}");
+        _entities[entityName] = registration;
         return this;
     }
 
@@ -86,11 +114,34 @@ public sealed class EntityCatalog
 /// <summary>The access check shared by every generic provider and handler: the catalog's permission and roles, never the definition's say-so.</summary>
 internal static class EntityAccess
 {
+    /// <remarks>
+    /// SCRUM-1182: with a row scope the read roles do not shut the other users out: they bypass the scope (the catalog adds them to its bypass roles), and the other users read the rows the
+    /// scope's rules let through ("read role OR a row rule"). Without a row scope the read roles gate the entity exactly as before.
+    /// </remarks>
     public static async Task<bool> CanReadAsync(IServiceProvider scope, EntityRegistration e, IReadOnlyCollection<string> roles, CancellationToken ct)
-        => (e.ReadRoles is null || e.ReadRoles.Any(r => roles.Contains(r, StringComparer.OrdinalIgnoreCase))) && await scope.GetRequiredService<IDefinitionAccess>().CanOpenAsync(e.ReadPermission, roles, ct);
+        => (e.ReadRoles is null || e.RowScope is not null || e.ReadRoles.Any(r => roles.Contains(r, StringComparer.OrdinalIgnoreCase))) && await scope.GetRequiredService<IDefinitionAccess>().CanOpenAsync(e.ReadPermission, roles, ct);
 
     public static async Task<bool> CanWriteAsync(IServiceProvider scope, EntityRegistration e, string? permission, IReadOnlyCollection<string> roles, CancellationToken ct)
         => (e.WriteRoles is null || e.WriteRoles.Any(r => roles.Contains(r, StringComparer.OrdinalIgnoreCase))) && await scope.GetRequiredService<IDefinitionAccess>().CanOpenAsync(permission, roles, ct);
+
+    /// <summary>
+    /// SCRUM-1171: the properties this user may read: every readable one with the entity's read permission and roles (<see cref="EntityRegistration.Readable"/> itself), else the fields of the read
+    /// grants whose permission (SCRUM-1181: or one of whose roles) the user holds (the roles of the full read do not apply to a grant), else null (nothing).
+    /// </summary>
+    public static async Task<IReadOnlySet<string>?> ReadableAsync(IServiceProvider scope, EntityRegistration e, IReadOnlyCollection<string> roles, CancellationToken ct)
+    {
+        if (await CanReadAsync(scope, e, roles, ct)) return e.Readable;
+        if (e.ReadGrants is not { Count: > 0 } grants) return null;
+        var access = scope.GetRequiredService<IDefinitionAccess>();
+        HashSet<string>? granted = null;
+        foreach (var grant in grants)
+            if (grant.Roles is { } grantRoles ? grantRoles.Any(r => roles.Contains(r, StringComparer.OrdinalIgnoreCase)) : await access.CanOpenAsync(grant.Permission, roles, ct))
+                (granted ??= new HashSet<string>(StringComparer.Ordinal)).UnionWith(grant.Fields);
+        return granted;
+    }
+
+    /// <summary>SCRUM-1171: whether <paramref name="readable"/> covers every name a read uses; the full read covers all, as before (its names are checked when the definition loads).</summary>
+    public static bool Covers(IReadOnlySet<string> readable, EntityRegistration e, IEnumerable<string> names) => ReferenceEquals(readable, e.Readable) || names.All(readable.Contains);
 }
 
 // SCRUM-1154 (Robust DEC B4, OWASP ASVS V4: access control on the server on every path): the rows of a registered entity a user may see, in the shape of RecordRowAccess (SCRUM-1005) for the
@@ -115,8 +166,16 @@ public sealed record EntityUser(int? UserId, int? EmployeeId)
     }
 }
 
-/// <summary>SCRUM-1154: what a rule knows when it builds its condition: the database, the user, and whether the rows are for a write (a shared row is read only).</summary>
-public sealed record EntityRowContext(PEMSDbContext Db, EntityUser User, bool ForWrite);
+/// <summary>
+/// SCRUM-1154: what a rule knows when it builds its condition: the database, the user, and whether the rows are for a write (a shared row is read only). SCRUM-1182: the user's roles and the
+/// services (for a permission condition) and the entity (for a field-value condition).
+/// </summary>
+public sealed record EntityRowContext(PEMSDbContext Db, EntityUser User, bool ForWrite)
+{
+    public IReadOnlyCollection<string> Roles { get; init; } = [];
+    public IServiceProvider? Services { get; init; }
+    public EntityRegistration? Entity { get; init; }
+}
 
 /// <summary>
 /// SCRUM-1154: one rule of a row scope: the rows it lets the user see. The rules of a scope are ORed. A new kind of rule (a membership through a related table, the user's department or
@@ -129,6 +188,9 @@ public abstract record EntityRowRule
 
     /// <summary>Why the rule does not fit the entity type, or null when it does (checked when the catalog is built).</summary>
     public virtual string? Check(Type type) => null;
+
+    /// <summary>SCRUM-1182: why the rule does not fit the registration (a field-value condition on a field that is not readable), or null; checked when the catalog is built.</summary>
+    public virtual string? Check(EntityRegistration entity) => null;
 }
 
 /// <summary>
@@ -156,15 +218,180 @@ public sealed record EntityOwnerRule(string Property, EntityUserKey Key = Entity
 }
 
 /// <summary>
+/// SCRUM-1176: a membership through a related table: the rows whose <paramref name="Property"/> is one of the <paramref name="MemberProperty"/> values of the <paramref name="Member"/> rows whose
+/// <paramref name="MemberUser"/> holds the user's id (<paramref name="Key"/>), counting only the member rows whose properties hold one of the values of <paramref name="MemberWhere"/> (an active
+/// membership, a role). Over <see cref="PEMS.Domain.Entities.Employee"/> by EmployeeId it matches an attribute of the user (DepartmentId, DisciplineId): see <see cref="EntityRowScopeBuilder.Attribute"/>.
+/// No user or no member row: no row (fail closed). <paramref name="SharedWhenEmpty"/>: a row without a value is read by everyone and written only with the bypass. Like every rule it returns a
+/// plain condition, so it composes with the other rules of a scope.
+/// </summary>
+public sealed record EntityMemberRule(string Property, Type Member, string MemberProperty, string MemberUser, EntityUserKey Key = EntityUserKey.EmployeeId,
+    IReadOnlyDictionary<string, object[]>? MemberWhere = null, bool SharedWhenEmpty = false) : EntityRowRule
+{
+    public override async Task<Expression?> ConditionAsync(ParameterExpression x, EntityRowContext context, CancellationToken ct)
+    {
+        Expression? member = null;
+        if (context.User.Of(Key) is int id)
+        {
+            var values = typeof(EntityMemberRule).GetMethod(nameof(ValuesAsync), BindingFlags.NonPublic | BindingFlags.Instance)!.MakeGenericMethod(Member, Member.GetProperty(MemberProperty)!.PropertyType);
+            member = EntityRows.In(x, Property, await (Task<List<object>>)values.Invoke(this, [context.Db, id, ct])!);
+        }
+        var pi = x.Type.GetProperty(Property)!;
+        Expression? shared = SharedWhenEmpty && !context.ForWrite ? Expression.Equal(Expression.Property(x, pi), Expression.Constant(null, pi.PropertyType)) : null;
+        return member is null ? shared : shared is null ? member : Expression.OrElse(member, shared);
+    }
+
+    /// <summary>The distinct member values of the user (one small query; the rows are then matched with <see cref="EntityRows.In"/>).</summary>
+    private async Task<List<object>> ValuesAsync<TMember, TValue>(PEMSDbContext db, int id, CancellationToken ct) where TMember : class
+    {
+        var m = Expression.Parameter(typeof(TMember), "m");
+        var user = typeof(TMember).GetProperty(MemberUser)!;
+        Expression body = Expression.Equal(Expression.Property(m, user), Expression.Constant(id, user.PropertyType));
+        foreach (var (name, allowed) in MemberWhere ?? new Dictionary<string, object[]>())
+            body = Expression.AndAlso(body, EntityRows.In(m, name, allowed) ?? Expression.Constant(false));
+        var value = Expression.Lambda<Func<TMember, TValue>>(Expression.Property(m, MemberProperty), m);
+        var rows = await db.Set<TMember>().AsNoTracking().Where(Expression.Lambda<Func<TMember, bool>>(body, m)).Select(value).Distinct().ToListAsync(ct);
+        return rows.Where(v => v is not null).Select(v => (object)v!).ToList();
+    }
+
+    public override string? Check(Type type)
+    {
+        static Type Plain(Type t) => Nullable.GetUnderlyingType(t) ?? t;
+        var pi = type.GetProperty(Property);
+        if (pi is null) return $"no property '{Property}' for the row scope.";
+        var value = Member.GetProperty(MemberProperty);
+        var user = Member.GetProperty(MemberUser);
+        if (value is null || user is null) return $"{Member.Name} has no property '{MemberProperty}' or '{MemberUser}'.";
+        if (Plain(user.PropertyType) != typeof(int)) return $"'{Member.Name}.{MemberUser}' is not a user or employee id (int).";
+        if (Plain(value.PropertyType) != Plain(pi.PropertyType)) return $"'{Member.Name}.{MemberProperty}' and '{Property}' are not of the same type.";
+        foreach (var (name, allowed) in MemberWhere ?? new Dictionary<string, object[]>())
+            if (Member.GetProperty(name) is null || allowed.Length == 0) return $"the member condition '{name}' needs a property of {Member.Name} and at least one value.";
+        return SharedWhenEmpty && pi.PropertyType.IsValueType && Nullable.GetUnderlyingType(pi.PropertyType) is null ? $"'{Property}' cannot be empty, so no row is shared." : null;
+    }
+}
+
+/// <summary>
+/// SCRUM-1182: an AND group: the rows that every one of <paramref name="Rules"/> lets through. A part that lets no row through (null) makes the group let none through (fail closed).
+/// </summary>
+public sealed record EntityAllRule(IReadOnlyList<EntityRowRule> Rules) : EntityRowRule
+{
+    public override async Task<Expression?> ConditionAsync(ParameterExpression x, EntityRowContext context, CancellationToken ct)
+    {
+        Expression? body = null;
+        foreach (var rule in Rules)
+        {
+            if (await rule.ConditionAsync(x, context, ct) is not { } part) return null;
+            body = body is null ? part : Expression.AndAlso(body, part);
+        }
+        return body;
+    }
+
+    public override string? Check(Type type) => Rules.Count == 0 ? "an AND group needs at least one rule." : Rules.Select(r => r.Check(type)).FirstOrDefault(m => m is not null);
+    public override string? Check(EntityRegistration entity) => Rules.Select(r => r.Check(entity)).FirstOrDefault(m => m is not null);
+}
+
+/// <summary>SCRUM-1182: an OR group, for a choice inside an AND group: the rows that one of <paramref name="Rules"/> lets through; none when none does.</summary>
+public sealed record EntityAnyRule(IReadOnlyList<EntityRowRule> Rules) : EntityRowRule
+{
+    public override async Task<Expression?> ConditionAsync(ParameterExpression x, EntityRowContext context, CancellationToken ct)
+    {
+        Expression? body = null;
+        foreach (var rule in Rules)
+            if (await rule.ConditionAsync(x, context, ct) is { } part) body = body is null ? part : Expression.OrElse(body, part);
+        return body;
+    }
+
+    public override string? Check(Type type) => Rules.Count == 0 ? "an OR group needs at least one rule." : Rules.Select(r => r.Check(type)).FirstOrDefault(m => m is not null);
+    public override string? Check(EntityRegistration entity) => Rules.Select(r => r.Check(entity)).FirstOrDefault(m => m is not null);
+}
+
+/// <summary>
+/// SCRUM-1182: a field-value condition in the fixed <c>where</c> grammar of the entity layer (<see cref="EntityFilters"/>): <c>{ "Status": { "notIn": ["Draft"] }, "ConfidentialityLevel": { "in":
+/// ["Public", "Internal"] } }</c>; a plain value is <c>eq</c>. Over the entity's readable properties only; no path, no related-rows test and no user value (an owner or membership rule is the
+/// user's part). Checked when the catalog is built.
+/// </summary>
+public sealed record EntityWhereRule(JsonObject Where) : EntityRowRule
+{
+    /// <summary>The where with every plain value as <c>eq</c> (a computed comparison <c>"$expr"</c> as it is), the form <see cref="EntityFilters.FromWhere"/> turns into filters.</summary>
+    private JsonObject Operators()
+    {
+        var where = new JsonObject();
+        foreach (var (name, node) in Where) where[name] = node is JsonObject || name == EntityFilters.ComputedKey ? node!.DeepClone() : new JsonObject { ["eq"] = node?.DeepClone() };   // "$expr" stays a computed comparison
+        return where;
+    }
+
+    public override Task<Expression?> ConditionAsync(ParameterExpression x, EntityRowContext context, CancellationToken ct)
+    {
+        if (context.Entity is not { } entity) return Task.FromResult<Expression?>(null);
+        var predicate = (LambdaExpression?)typeof(EntityFilters).GetMethod(nameof(EntityFilters.Predicate))!.MakeGenericMethod(x.Type)
+            .Invoke(null, [entity, EntityFilters.FromWhere(Operators()), null, null]);
+        return Task.FromResult<Expression?>(predicate is null ? Expression.Constant(true) : new EntityParameterSwap(predicate.Parameters[0], x).Visit(predicate.Body));
+    }
+
+    public override string? Check(Type type) => Where.Count == 0 ? "a field-value condition needs at least one field." : null;
+
+    public override string? Check(EntityRegistration entity)
+    {
+        foreach (var (name, node) in Where)
+        {
+            if (name.Contains('.')) return $"the field-value condition '{name}' is a path; a row rule names the entity's own fields.";
+            if (node is JsonObject ops && ops.ContainsKey(EntityFilters.None)) return $"the field-value condition '{name}' tests related rows; a membership rule does that.";
+            if (EntityFilters.IsUserValue(node) || node is JsonObject o && o.Any(op => EntityFilters.IsUserValue(op.Value))) return $"the field-value condition '{name}' names the user; an owner rule does that.";
+        }
+        return EntityFilters.Validate(entity, Operators(), "/rows").Select(e => e.Message).FirstOrDefault();
+    }
+}
+
+/// <summary>SCRUM-1182: the rows whose <paramref name="Property"/> holds no value (a shared row), e.g. inside an AND group with a permission.</summary>
+public sealed record EntityEmptyRule(string Property) : EntityRowRule
+{
+    public override Task<Expression?> ConditionAsync(ParameterExpression x, EntityRowContext context, CancellationToken ct)
+    {
+        var pi = x.Type.GetProperty(Property)!;
+        return Task.FromResult<Expression?>(Expression.Equal(Expression.Property(x, pi), Expression.Constant(null, pi.PropertyType)));
+    }
+
+    public override string? Check(Type type)
+    {
+        var pi = type.GetProperty(Property);
+        if (pi is null) return $"no property '{Property}' for the row scope.";
+        return pi.PropertyType.IsValueType && Nullable.GetUnderlyingType(pi.PropertyType) is null ? $"'{Property}' cannot be empty." : null;
+    }
+}
+
+/// <summary>
+/// SCRUM-1182: every row for a user who holds <paramref name="Permission"/>, none for the others: a condition on the user, for an AND group (a shared row written only with the permission).
+/// Unlike the bypass of the scope it lets through only what the rest of its group lets through.
+/// </summary>
+public sealed record EntityPermissionRule(string Permission) : EntityRowRule
+{
+    public override async Task<Expression?> ConditionAsync(ParameterExpression x, EntityRowContext context, CancellationToken ct)
+        => context.Services?.GetService<IDefinitionAccess>() is { } access && await access.CanOpenAsync(Permission, context.Roles, ct) ? Expression.Constant(true) : null;
+
+    public override string? Check(Type type) => string.IsNullOrWhiteSpace(Permission) || Permission.LastIndexOf('.') <= 0 ? $"'{Permission}' is not a permission (Module.Action)." : null;
+}
+
+/// <summary>SCRUM-1182: puts the parameter of a where predicate in place of another (the row of the scope).</summary>
+internal sealed class EntityParameterSwap(ParameterExpression from, Expression to) : ExpressionVisitor
+{
+    protected override Expression VisitParameter(ParameterExpression node) => node == from ? to : base.VisitParameter(node);
+}
+
+/// <summary>
 /// SCRUM-1154: the rows of a registered entity a user may see and write: those that one of the <paramref name="Rules"/> lets through (ORed), or every row for a user who holds one of the
 /// <paramref name="Bypass"/> permissions.
 /// </summary>
 public sealed record EntityRowScope(IReadOnlyList<EntityRowRule> Rules, IReadOnlyList<string> Bypass)
 {
-    /// <summary>The owner rules that stamp a new row.</summary>
+    /// <summary>SCRUM-1182: roles that each let the user see and write every row (an entity's read roles join them, see <see cref="EntityAccess.CanReadAsync"/>).</summary>
+    public IReadOnlyList<string> BypassRoles { get; init; } = [];
+
+    /// <summary>The owner rules that stamp a new row (top-level ones; a rule inside a group never stamps).</summary>
     public IEnumerable<EntityOwnerRule> Stamped => Rules.OfType<EntityOwnerRule>().Where(r => r.Stamp);
 
     public string? Check(Type type) => Rules.Count == 0 ? "a row scope needs at least one rule." : Rules.Select(r => r.Check(type)).FirstOrDefault(m => m is not null);
+
+    /// <summary>SCRUM-1182: the checks that need the registration (the readable fields of a field-value condition).</summary>
+    public string? Check(EntityRegistration entity) => Rules.Select(r => r.Check(entity)).FirstOrDefault(m => m is not null);
 }
 
 /// <summary>SCRUM-1154: builds a row scope: rules (ORed) and the bypass permissions.</summary>
@@ -172,12 +399,43 @@ public sealed class EntityRowScopeBuilder
 {
     private readonly List<EntityRowRule> _rules = [];
     private readonly List<string> _bypass = [];
+    private readonly List<string> _bypassRoles = [];
 
     public EntityRowScopeBuilder Owner(string property, EntityUserKey key = EntityUserKey.UserId, bool stamp = false, bool sharedWhenEmpty = false) => Rule(new EntityOwnerRule(property, key, stamp, sharedWhenEmpty));
     public EntityRowScopeBuilder Rule(EntityRowRule rule) { _rules.Add(rule); return this; }
+    /// <summary>
+    /// SCRUM-1176: the rows whose <paramref name="property"/> is a <paramref name="memberProperty"/> of the <typeparamref name="TMember"/> rows of the user (<paramref name="memberUser"/> = the user's
+    /// id), e.g. <c>Member&lt;WorkSpaceMember&gt;("WorkSpaceId", "WorkSpaceId", "EmployeeId", where: new Dictionary&lt;string, object[]&gt; { ["IsActive"] = [true] })</c>.
+    /// </summary>
+    public EntityRowScopeBuilder Member<TMember>(string property, string memberProperty, string memberUser, EntityUserKey key = EntityUserKey.EmployeeId,
+        IReadOnlyDictionary<string, object[]>? where = null, bool sharedWhenEmpty = false) where TMember : class
+        => Rule(new EntityMemberRule(property, typeof(TMember), memberProperty, memberUser, key, where, sharedWhenEmpty));
+    /// <summary>SCRUM-1176: the rows whose <paramref name="property"/> equals the <paramref name="employeeProperty"/> of the user's employee, e.g. <c>Attribute("OwnerDepartmentId", "DepartmentId")</c>.</summary>
+    public EntityRowScopeBuilder Attribute(string property, string employeeProperty, bool sharedWhenEmpty = false)
+        => Member<PEMS.Domain.Entities.Employee>(property, employeeProperty, nameof(PEMS.Domain.Entities.Employee.EmployeeId), EntityUserKey.EmployeeId, null, sharedWhenEmpty);
     /// <summary>Permissions ("Module.Action") that each let the user see and write every row.</summary>
     public EntityRowScopeBuilder Bypass(params string[] permissions) { _bypass.AddRange(permissions.Where(p => !string.IsNullOrWhiteSpace(p))); return this; }
-    public EntityRowScope Build() => new(_rules.ToList(), _bypass.ToList());
+    /// <summary>SCRUM-1182: roles that each let the user see and write every row.</summary>
+    public EntityRowScopeBuilder BypassRoles(params string[] roles) { _bypassRoles.AddRange(roles.Where(r => !string.IsNullOrWhiteSpace(r))); return this; }
+    /// <summary>SCRUM-1182: an AND group: <c>s.All(g =&gt; g.Where(...).Any(a =&gt; a.Member&lt;...&gt;(...).Member&lt;...&gt;(...)))</c>.</summary>
+    public EntityRowScopeBuilder All(Action<EntityRowScopeBuilder> group) => Rule(new EntityAllRule(Group(group)));
+    /// <summary>SCRUM-1182: an OR group (inside an AND group; the rules of the scope itself are ORed already).</summary>
+    public EntityRowScopeBuilder Any(Action<EntityRowScopeBuilder> group) => Rule(new EntityAnyRule(Group(group)));
+    /// <summary>SCRUM-1182: a field-value condition in the where grammar of the entity layer, e.g. <c>Where("""{ "Status": { "notIn": ["Draft"] } }""")</c>.</summary>
+    public EntityRowScopeBuilder Where(string where) => Rule(new EntityWhereRule(JsonNode.Parse(where) as JsonObject ?? throw new InvalidOperationException("A row condition is a JSON object.")));
+    /// <summary>SCRUM-1182: the rows whose <paramref name="property"/> holds no value.</summary>
+    public EntityRowScopeBuilder Empty(string property) => Rule(new EntityEmptyRule(property));
+    /// <summary>SCRUM-1182: a condition on the user: they hold <paramref name="permission"/> (inside an AND group).</summary>
+    public EntityRowScopeBuilder Permission(string permission) => Rule(new EntityPermissionRule(permission));
+    public EntityRowScope Build() => new(_rules.ToList(), _bypass.ToList()) { BypassRoles = _bypassRoles.ToList() };
+
+    private static List<EntityRowRule> Group(Action<EntityRowScopeBuilder> group)
+    {
+        var inner = new EntityRowScopeBuilder();
+        group(inner);
+        if (inner._bypass.Count > 0 || inner._bypassRoles.Count > 0) throw new InvalidOperationException("A bypass belongs to the scope, not to a group.");
+        return inner._rules.ToList();
+    }
 }
 
 /// <summary>SCRUM-1154: the one query root of the entity layer: every read and every write by id starts from <see cref="Of{T}"/> with the condition of <see cref="VisibleAsync"/>.</summary>
@@ -190,9 +448,10 @@ public static class EntityRows
         return visible is null ? rows : rows.Where((Expression<Func<T, bool>>)visible);
     }
 
-    /// <summary>Whether the user holds one of the bypass permissions of the scope.</summary>
+    /// <summary>Whether the user holds one of the bypass roles (SCRUM-1182) or bypass permissions of the scope.</summary>
     public static async Task<bool> BypassesAsync(IServiceProvider services, EntityRowScope scope, IReadOnlyCollection<string> roles, CancellationToken ct)
     {
+        if (scope.BypassRoles.Any(r => roles.Contains(r, StringComparer.OrdinalIgnoreCase))) return true;
         var access = services.GetRequiredService<IDefinitionAccess>();
         foreach (var permission in scope.Bypass)
             if (await access.CanOpenAsync(permission, roles, ct)) return true;
@@ -206,7 +465,7 @@ public static class EntityRows
     public static async Task<LambdaExpression?> VisibleAsync(IServiceProvider services, PEMSDbContext db, EntityRegistration entity, IReadOnlyCollection<string> roles, string? userName, CancellationToken ct, bool forWrite = false)
     {
         if (entity.RowScope is not { } scope || await BypassesAsync(services, scope, roles, ct)) return null;
-        var context = new EntityRowContext(db, await EntityUser.OfAsync(db, userName, ct), forWrite);
+        var context = new EntityRowContext(db, await EntityUser.OfAsync(db, userName, ct), forWrite) { Roles = roles, Services = services, Entity = entity };
         var x = Expression.Parameter(entity.ClrType, "x");
         Expression? body = null;
         foreach (var rule in scope.Rules)
@@ -404,11 +663,12 @@ public sealed class EntityGridProvider(IServiceScopeFactory scopes, EntityCatalo
     {
         var entity = catalog.Get(request.Parameters.GetValueOrDefault("entity")) ?? throw new GridQueryException("unknown entity");
         using var scope = scopes.CreateScope();
-        if (!await EntityAccess.CanReadAsync(scope.ServiceProvider, entity, request.Roles, ct)) throw new UnauthorizedAccessException();
+        var readable = await EntityAccess.ReadableAsync(scope.ServiceProvider, entity, request.Roles, ct) ?? throw new UnauthorizedAccessException();   // SCRUM-1171: the full read or a read grant
         var db = scope.ServiceProvider.GetRequiredService<PEMSDbContext>();
         var visible = await EntityRows.VisibleAsync(scope.ServiceProvider, db, entity, request.Roles, request.UserName, ct);   // SCRUM-1154
         string[] Names(string key) => (JsonNode.Parse(request.Parameters.GetValueOrDefault(key) ?? "[]") as JsonArray ?? []).Select(x => EntityJson.Str(x) ?? "").ToArray();
         var fields = Names("fields");
+        if (!EntityAccess.Covers(readable, entity, Used(request.Parameters, fields, Names("search"), Names("apply")))) throw new UnauthorizedAccessException();
         var grid = request.Grid.Sort.Count == 0 && Names("sort").Length > 0
             ? request.Grid with { Sort = Names("sort").Select(s => new GridSort(EntityCatalog.Camel(s.TrimStart('-')), s.StartsWith('-'))).ToList() } : request.Grid;
         var method = typeof(EntityGridProvider).GetMethod(nameof(Query), BindingFlags.NonPublic | BindingFlags.Static)!.MakeGenericMethod(entity.ClrType);
@@ -419,7 +679,9 @@ public sealed class EntityGridProvider(IServiceScopeFactory scopes, EntityCatalo
             foreach (var c in counts.OfType<JsonObject>())
             {
                 var related = catalog.Get(EntityJson.Str(c["entity"]))!;
-                if (!await EntityAccess.CanReadAsync(scope.ServiceProvider, related, request.Roles, ct)) { foreach (var row in items) row[EntityJson.Str(c["name"])!] = null; continue; }
+                var relatedReadable = await EntityAccess.ReadableAsync(scope.ServiceProvider, related, request.Roles, ct);   // SCRUM-1171: the count reads its foreign key and where under the related entity's rights
+                if (relatedReadable is null || !EntityAccess.Covers(relatedReadable, related, ((c["where"] as JsonObject)?.Select(w => w.Key) ?? []).Append(EntityJson.Str(c["foreignKey"])!)))
+                { foreach (var row in items) row[EntityJson.Str(c["name"])!] = null; continue; }
                 var keyName = EntityCatalog.Camel(EntityJson.Str(c["parentKey"]) ?? entity.KeyProperty);   // SCRUM-932: a relation kept by another field (a name)
                 var keys = items.Select(r => r[keyName]!).ToList();
                 var cm = typeof(EntityGridProvider).GetMethod(nameof(Counts), BindingFlags.NonPublic | BindingFlags.Static)!.MakeGenericMethod(related.ClrType);
@@ -433,7 +695,8 @@ public sealed class EntityGridProvider(IServiceScopeFactory scopes, EntityCatalo
             {
                 var target = catalog.Get(EntityJson.Str(l["entity"]))!;
                 var column = EntityJson.Str(l["name"])!;
-                if (!await EntityAccess.CanReadAsync(scope.ServiceProvider, target, request.Roles, ct)) { foreach (var row in items) row[column] = null; continue; }
+                var targetReadable = await EntityAccess.ReadableAsync(scope.ServiceProvider, target, request.Roles, ct);   // SCRUM-1171: the label under the target's rights (a grant may cover it)
+                if (targetReadable is null || !EntityAccess.Covers(targetReadable, target, [EntityJson.Str(l["label"]) ?? ""])) { foreach (var row in items) row[column] = null; continue; }
                 var fkName = EntityCatalog.Camel(EntityJson.Str(l["foreignKey"])!);
                 var ids = items.Select(r => r.GetValueOrDefault(fkName)).Where(v => v is not null).Distinct().ToList();
                 var lm = typeof(EntityGridProvider).GetMethod(nameof(Labels), BindingFlags.NonPublic | BindingFlags.Static)!.MakeGenericMethod(target.ClrType);
@@ -442,6 +705,17 @@ public sealed class EntityGridProvider(IServiceScopeFactory scopes, EntityCatalo
                 foreach (var row in items) row[column] = row.GetValueOrDefault(fkName) is { } v ? labels.GetValueOrDefault(EntityJson.Show(v)) : null;
             }
         return (items.Cast<object>().ToList(), total);
+    }
+
+    /// <summary>SCRUM-1171: the properties a grid request reads: its fields, search, fixed where and both sides of the presets it applies (a read grant must cover them all).</summary>
+    private static IEnumerable<string> Used(IReadOnlyDictionary<string, string?> parameters, string[] fields, string[] search, string[] apply)
+    {
+        var names = fields.Concat(search).ToList();
+        if (JsonNode.Parse(parameters.GetValueOrDefault("where") ?? "{}") is JsonObject where) names.AddRange(where.Select(w => w.Key));
+        if (apply.Length > 0 && JsonNode.Parse(parameters.GetValueOrDefault("presets") ?? "{}") is JsonObject presets)
+            foreach (var name in apply)
+                if (presets[name] is JsonObject preset) names.AddRange([EntityJson.Str(preset["left"]) ?? "", EntityJson.Str(preset["right"]) ?? ""]);
+        return names;
     }
 
     internal static async Task<Dictionary<string, string>> Labels<T>(PEMSDbContext db, List<object> ids, string keyProperty, string labelProperty, LambdaExpression? visible, CancellationToken ct) where T : class
@@ -549,7 +823,9 @@ public sealed class EntityOptionsProvider(IServiceScopeFactory scopes, EntityCat
     {
         var entity = catalog.Get(request.Parameters.GetValueOrDefault("entity")) ?? throw new InvalidOperationException("unknown entity");
         using var scope = scopes.CreateScope();
-        if (!await EntityAccess.CanReadAsync(scope.ServiceProvider, entity, request.Roles, ct)) return [];
+        var readable = await EntityAccess.ReadableAsync(scope.ServiceProvider, entity, request.Roles, ct);   // SCRUM-1171: the full read or a read grant that covers value, label and active
+        string?[] used = [request.Parameters.GetValueOrDefault("value"), request.Parameters.GetValueOrDefault("label"), request.Parameters.GetValueOrDefault("active")];
+        if (readable is null || !EntityAccess.Covers(readable, entity, used.OfType<string>().Where(u => u.Length > 0))) return [];
         var db = scope.ServiceProvider.GetRequiredService<PEMSDbContext>();
         var visible = await EntityRows.VisibleAsync(scope.ServiceProvider, db, entity, request.Roles, request.UserName, ct);   // SCRUM-1154
         var method = typeof(EntityOptionsProvider).GetMethod(nameof(Load), BindingFlags.NonPublic | BindingFlags.Static)!.MakeGenericMethod(entity.ClrType);
@@ -592,7 +868,8 @@ public sealed class EntityRecordLoader(IServiceScopeFactory scopes, EntityCatalo
         var entity = catalog.Get(EntityJson.Str(source?["entity"]));
         if (entity is null || source!["map"] is not JsonObject map) return null;
         using var scope = scopes.CreateScope();
-        if (!await EntityAccess.CanReadAsync(scope.ServiceProvider, entity, roles, ct)) return null;
+        var readable = await EntityAccess.ReadableAsync(scope.ServiceProvider, entity, roles, ct);   // SCRUM-1171: a read grant loads only the fields it covers
+        if (readable is null || !EntityAccess.Covers(readable, entity, map.Select(m => EntityJson.Str(m.Value) ?? ""))) return null;
         var db = scope.ServiceProvider.GetRequiredService<PEMSDbContext>();
         var visible = await EntityRows.VisibleAsync(scope.ServiceProvider, db, entity, roles, userName, ct);   // SCRUM-1154
         var method = typeof(EntityRecordLoader).GetMethod(nameof(Find), BindingFlags.NonPublic | BindingFlags.Static)!.MakeGenericMethod(entity.ClrType);

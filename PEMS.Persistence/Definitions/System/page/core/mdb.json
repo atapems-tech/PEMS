@@ -54,7 +54,8 @@
               {
                 "field": "vendorId",
                 "source": "/d/mdb-vendors",
-                "valueField": "value"
+                "valueField": "vendorId",
+                "labelField": "name"
               }
             ]
           }

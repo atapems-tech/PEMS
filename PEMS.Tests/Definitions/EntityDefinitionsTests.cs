@@ -222,7 +222,10 @@ public sealed class EntityDefinitionsTests
     private sealed class RoleAccess : IDefinitionAccess
     {
         public Task<bool> CanOpenAsync(string? permission, IReadOnlyCollection<string> roles, CancellationToken ct = default)
-            => Task.FromResult(permission switch { "Correspondence.Admin" => roles.Contains("Admin"), "Tasks.ViewAll" => roles.Contains("Manager"), _ => true });
+            => Task.FromResult(permission switch
+            {
+                "Correspondence.Admin" => roles.Contains("Admin"), "Tasks.ViewAll" => roles.Contains("Manager"), "Correspondence.Approve" => roles.Contains("Approver"), _ => true
+            });
     }
 
     private static readonly EntityCatalog Owned = new EntityCatalog()
@@ -365,5 +368,280 @@ public sealed class EntityDefinitionsTests
         Assert.Throws<InvalidOperationException>(() => new EntityCatalog().Add<LetterReminder>("LetterReminderId", e => e.Owner("OwnerUserId", sharedWhenEmpty: true)));   // never empty
         Assert.Throws<InvalidOperationException>(() => new EntityCatalog().Add<LetterReminder>("LetterReminderId", e => e.Rows(s => s.Bypass("Correspondence.Admin"))));            // no rule
         Assert.Null(new EntityCatalog().Add<MaterialUOM>("MaterialUOMId", e => e.Readable("Code")).Get("MaterialUOM")!.RowScope);                                 // no scope: nothing changes
+    }
+
+    // ---- SCRUM-1171: narrow read grants (.ReadFields)
+
+    private static readonly EntityCatalog Granted = new EntityCatalog().Add<MaterialUOM>("MaterialUOMId", e => e.Read("Units.View")
+        .Readable("Code", "Name", "Description", "IsActive", "CreatedDate").ReadFields("Orders.Create", "Name", "IsActive"));
+
+    [Fact]
+    public async Task A_read_grant_reads_only_its_fields_on_every_read_path()
+    {
+        var (scopes, db) = Setup(permission => permission != "Units.View");   // Orders.Create, not the units' own read
+        SeedUnits(db);
+        var grid = new EntityGridProvider(scopes, Granted);
+        Assert.Equal(2, (await grid.QueryAsync(Grid("MaterialUOM", """["Name","IsActive"]""", """["Name"]""", ("f.isActive", "eq:true")), CancellationToken.None)).Total);
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(() => grid.QueryAsync(Grid("MaterialUOM", """["Name","Code"]""", "[]"), CancellationToken.None));     // Code is not granted
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(() => grid.QueryAsync(Grid("MaterialUOM", """["Name"]""", """["Description"]"""), CancellationToken.None));   // nor searched
+
+        var options = new EntityOptionsProvider(scopes, Granted);
+        DataSourceRequest Options(string label) => new("en", ["x"], "x", new Dictionary<string, string?> { ["entity"] = "MaterialUOM", ["value"] = "MaterialUOMId", ["label"] = label, ["active"] = "IsActive" });
+        Assert.Equal(["Kilogram", "Metre"], (await options.LoadAsync(Options("Name"), CancellationToken.None)).Select(o => o.Label.Resolve(new CultureInfo("en"))));
+        Assert.Empty(await options.LoadAsync(Options("Code"), CancellationToken.None));
+
+        var aggregate = new EntityAggregateProvider(scopes, Granted);
+        GridDataRequest Count(string groupBy) => new(GridRequest.FromQuery([]), "en", ["x"], "x",
+            new Dictionary<string, string?> { ["entity"] = "MaterialUOM", ["groupBy"] = groupBy, ["measures"] = """[{"name":"units","fn":"count"}]""" });
+        Assert.Equal(3, (await aggregate.QueryAsync(Count("Name"), CancellationToken.None)).Items.Count);
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(() => aggregate.QueryAsync(Count("Code"), CancellationToken.None));
+
+        int kg; using (var ctx = PemsDbContextFactory.CreateInMemory(db)) kg = ctx.MaterialUOMs.Single(u => u.Code == "KG").MaterialUOMId;
+        var loader = new EntityRecordLoader(scopes, Granted);
+        Assert.Equal("Kilogram", (await loader.LoadAsync(JsonNode.Parse("""{"entity":"MaterialUOM","map":{"name":"Name"}}""")!.AsObject(), kg.ToString(CultureInfo.InvariantCulture), ["x"], CancellationToken.None))!["name"]);
+        Assert.Null(await loader.LoadAsync(JsonNode.Parse("""{"entity":"MaterialUOM","map":{"code":"Code"}}""")!.AsObject(), kg.ToString(CultureInfo.InvariantCulture), ["x"], CancellationToken.None));
+
+        var (none, noneDb) = Setup(_ => false);   // neither the read nor the grant
+        SeedUnits(noneDb);
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(() => new EntityGridProvider(none, Granted).QueryAsync(Grid("MaterialUOM", """["Name"]""", "[]"), CancellationToken.None));
+        var (full, fullDb) = Setup();   // the full read: every readable field, unchanged
+        SeedUnits(fullDb);
+        Assert.Equal(3, (await new EntityGridProvider(full, Granted).QueryAsync(Grid("MaterialUOM", """["Name","Code"]""", "[]"), CancellationToken.None)).Total);
+    }
+
+    [Fact]
+    public void The_catalog_refuses_a_read_grant_outside_the_readable_fields()
+    {
+        Assert.Throws<InvalidOperationException>(() => new EntityCatalog().Add<MaterialUOM>("MaterialUOMId", e => e.Readable("Code", "Name").ReadFields("Orders.Create", "Description")));
+        Assert.Throws<InvalidOperationException>(() => new EntityCatalog().Add<MaterialUOM>("MaterialUOMId", e => e.Readable("Code", "Name").ReadFields(" ", "Name")));
+        Assert.Throws<InvalidOperationException>(() => new EntityCatalog().Add<MaterialUOM>("MaterialUOMId", e => e.Readable("Code", "Name").ReadFields("Orders.Create")));
+        Assert.Empty(new EntityCatalog().Add<MaterialUOM>("MaterialUOMId", e => e.Readable("Code")).Get("MaterialUOM")!.ReadGrants!);
+        Assert.Equal(["MaterialUOMId", "Name"], Granted.Get("MaterialUOM")!.ReadGrants!.Single().Fields.Where(f => f != "IsActive").Order(StringComparer.Ordinal));   // the key is added
+    }
+
+    [Fact]
+    public void The_agreed_read_grants_are_registered()
+    {
+        string[] Fields(string entity, string permission) => Catalog.Get(entity)!.ReadGrants!.Single(g => g.Permission == permission).Fields.Order(StringComparer.Ordinal).ToArray();
+        Assert.Equal(["IsActive", "Name", "VendorId"], Fields("Vendor", "PurchaseOrder.Create"));
+        Assert.Equal(["IsActive", "Name", "VendorId"], Fields("Vendor", "Tender.Edit"));
+        Assert.Equal(["Code", "DisciplineId", "IsActive", "Name"], Fields("Discipline", "PreProcurement.View"));
+        Assert.Equal(["DisciplineId", "Name"], Fields("Discipline", "ProcurementPackage.View"));
+        Assert.Equal(["Description", "IsActive", "IsStockItem", "MaterialCode", "MaterialItemId"], Fields("MaterialItem", "IRN.Create"));
+        Assert.Equal(["Description", "EquipmentId", "TagNumber"], Fields("Equipment", "WorkOrder.View"));
+        Assert.Equal(["Name", "TeamId"], Fields("Team", "WorkOrder.View"));
+        // SCRUM-1181
+        Assert.Equal(["EmployeeId", "FirstName", "IsActive", "LastName"], Fields("Employee", "ShiftHandover.View"));
+        Assert.Equal(["EmployeeId", "FirstName", "IsActive", "LastName"], Fields("Employee", "Team.View"));
+        Assert.Equal(["DisciplineId", "IsActive", "MaintenanceGroupId", "Name"], Fields("MaintenanceGroup", "Team.View"));
+        Assert.Equal(["IsActive", "Name", "SkillId"], Fields("Skill", "JobPlan.View"));
+        Assert.Equal(["DisciplineId", "Name"], Fields("Discipline", "Team.View"));
+        foreach (var entity in new[] { "Discipline", "Vendor", "Skill", "Qualification", "Certification" })
+        {
+            var byRole = Catalog.Get(entity)!.ReadGrants!.Single(g => g.Roles is not null);
+            Assert.Equal(["EngineeringManager", "SystemAdmin"], byRole.Roles!.Order(StringComparer.Ordinal));
+            Assert.Equal(["IsActive", "Name"], byRole.Fields.Where(f => f != Catalog.Get(entity)!.KeyProperty).Order(StringComparer.Ordinal));
+        }
+        Assert.Equal(["Description", "IsActive", "MRId", "MRNumber", "ProcurementPackageId", "Status"], Fields("MaterialRequisition", "ProcurementPackage.Edit"));
+    }
+
+    // ---- SCRUM-1176: membership rules (a related membership table, an attribute of the user's employee)
+
+    private static async Task<List<string>> Read(IServiceScopeFactory scopes, EntityCatalog catalog, string entity, string field, string? user, string role = "Staff")
+        => (await new EntityGridProvider(scopes, catalog).QueryAsync(OwnedGrid(entity, $"[\"{field}\"]", user, role), CancellationToken.None)).Items
+            .Cast<Dictionary<string, object?>>().Select(r => (string)r[char.ToLowerInvariant(field[0]) + field[1..]]!).Order().ToList();
+
+    [Fact]
+    public async Task A_membership_rule_shows_the_rows_of_the_user_s_memberships_and_watches()
+    {
+        var (scopes, db) = SetupOwned();   // ana: user 1, employee 11; ben: user 2, employee 12
+        using (var ctx = PemsDbContextFactory.CreateInMemory(db))
+        {
+            ctx.WorkSpaceMembers.AddRange(new WorkSpaceMember { WorkSpaceMemberId = 1, WorkSpaceId = 1, EmployeeId = 11 }, new WorkSpaceMember { WorkSpaceMemberId = 2, WorkSpaceId = 2, EmployeeId = 11, IsActive = false },
+                new WorkSpaceMember { WorkSpaceMemberId = 3, WorkSpaceId = 2, EmployeeId = 12, Role = WorkSpaceMemberRoles.Lead });
+            ctx.WorkItemWatchers.Add(new WorkItemWatcher { WorkItemWatcherId = 1, TaskItemId = 3, EmployeeId = 11 });
+            ctx.TaskItems.AddRange(new TaskItem { TaskItemId = 1, Title = "in 1", WorkSpaceId = 1 }, new TaskItem { TaskItemId = 2, Title = "in 2", WorkSpaceId = 2 },
+                new TaskItem { TaskItemId = 3, Title = "watched", WorkSpaceId = 3 }, new TaskItem { TaskItemId = 4, Title = "no space" });
+            ctx.SaveChanges();
+        }
+        var active = new Dictionary<string, object[]> { ["IsActive"] = [true] };
+        EntityCatalog Tasks(IReadOnlyDictionary<string, object[]> where, bool shared = false) => new EntityCatalog().Add<TaskItem>("TaskItemId", e => e.Rows(s => s
+            .Member<WorkSpaceMember>("WorkSpaceId", "WorkSpaceId", "EmployeeId", where: where, sharedWhenEmpty: shared).Member<WorkItemWatcher>("TaskItemId", "TaskItemId", "EmployeeId")
+            .Bypass("Tasks.ViewAll")).Readable("Title"));
+        var members = Tasks(active);
+        Assert.Equal(["in 1", "watched"], await Read(scopes, members, "TaskItem", "Title", "ana"));   // the active membership of space 1 and the watched task, not the inactive membership of space 2
+        Assert.Equal(["in 2"], await Read(scopes, members, "TaskItem", "Title", "ben"));
+        Assert.Empty(await Read(scopes, members, "TaskItem", "Title", "nobody"));                    // no user: no row
+        Assert.Equal(4, (await Read(scopes, members, "TaskItem", "Title", "ana", "Manager")).Count);   // the bypass
+        var leads = Tasks(new Dictionary<string, object[]> { ["IsActive"] = [true], ["Role"] = [WorkSpaceMemberRoles.Lead] });
+        Assert.Equal(["watched"], await Read(scopes, leads, "TaskItem", "Title", "ana"));             // a role filter on the membership
+        Assert.Equal(["in 2"], await Read(scopes, leads, "TaskItem", "Title", "ben"));
+        Assert.Equal(["in 1", "no space", "watched"], await Read(scopes, Tasks(active, shared: true), "TaskItem", "Title", "ana"));   // a task without a space is shared
+    }
+
+    [Fact]
+    public async Task An_attribute_rule_matches_the_user_s_employee_and_a_membership_may_be_keyed_by_the_user_id()
+    {
+        var (scopes, db) = SetupOwned();
+        using (var ctx = PemsDbContextFactory.CreateInMemory(db))
+        {
+            ctx.Employees.AddRange(new Employee { EmployeeId = 11, FirstName = "Ana", LastName = "A", DepartmentId = 5, DisciplineId = 1 },
+                new Employee { EmployeeId = 12, FirstName = "Ben", LastName = "B", DepartmentId = 6, DisciplineId = 2 });
+            ctx.WorkSpaces.AddRange(new WorkSpace { WorkSpaceId = 1, Key = "ONE", Name = "Dept 5", OwnerDepartmentId = 5 }, new WorkSpace { WorkSpaceId = 2, Key = "TWO", Name = "Dept 6", OwnerDepartmentId = 6 },
+                new WorkSpace { WorkSpaceId = 3, Key = "ALL", Name = "No owner" });
+            ctx.Letters.AddRange(new Letter { LetterId = 7, Subject = "seven" }, new Letter { LetterId = 8, Subject = "eight" });
+            ctx.LetterApprovalSteps.Add(new LetterApprovalStep { LetterApprovalStepId = 1, LetterId = 8, ApproverUserId = 1, Status = "Approved" });
+            ctx.SaveChanges();
+        }
+        var catalog = new EntityCatalog()
+            .Add<WorkSpace>("WorkSpaceId", e => e.Rows(s => s.Attribute("OwnerDepartmentId", "DepartmentId")).Readable("Name"))
+            .Add<Letter>("LetterId", e => e.Rows(s => s.Member<LetterApprovalStep>("LetterId", "LetterId", "ApproverUserId", EntityUserKey.UserId)).Readable("Subject"));
+        Assert.Equal(["Dept 5"], await Read(scopes, catalog, "WorkSpace", "Name", "ana"));
+        Assert.Equal(["Dept 6"], await Read(scopes, catalog, "WorkSpace", "Name", "ben"));
+        Assert.Empty(await Read(scopes, catalog, "WorkSpace", "Name", "nobody"));
+        Assert.Equal(["eight"], await Read(scopes, catalog, "Letter", "Subject", "ana"));   // ana (user 1) is an approver of letter 8, whatever the step's status
+        Assert.Empty(await Read(scopes, catalog, "Letter", "Subject", "ben"));
+    }
+
+    [Fact]
+    public void The_catalog_refuses_a_membership_rule_that_does_not_fit()
+    {
+        void Refused(Action<EntityRowScopeBuilder> rows) => Assert.Throws<InvalidOperationException>(() => new EntityCatalog().Add<TaskItem>("TaskItemId", e => e.Rows(rows).Readable("Title")));
+        Refused(s => s.Member<WorkSpaceMember>("Nope", "WorkSpaceId", "EmployeeId"));                     // no such property on the row
+        Refused(s => s.Member<WorkSpaceMember>("WorkSpaceId", "Nope", "EmployeeId"));                     // nor on the member
+        Refused(s => s.Member<WorkSpaceMember>("WorkSpaceId", "WorkSpaceId", "Role"));                    // the member user is not an id
+        Refused(s => s.Member<WorkSpaceMember>("Title", "WorkSpaceId", "EmployeeId"));                    // not the same type
+        Refused(s => s.Member<WorkSpaceMember>("WorkSpaceId", "WorkSpaceId", "EmployeeId", where: new Dictionary<string, object[]> { ["Nope"] = [true] }));
+        Refused(s => s.Member<WorkItemWatcher>("TaskItemId", "TaskItemId", "EmployeeId", sharedWhenEmpty: true));   // the key is never empty
+        Refused(s => s.Attribute("Title", "DepartmentId"));
+        Assert.IsType<EntityMemberRule>(new EntityCatalog().Add<TaskItem>("TaskItemId", e => e.Rows(s => s.Attribute("WorkSpaceId", "DepartmentId")).Readable("Title")).Get("TaskItem")!.RowScope!.Rules.Single());
+    }
+
+    [Fact]
+    public async Task A_role_read_grant_reads_its_fields_for_the_roles_only()   // SCRUM-1181
+    {
+        var (scopes, db) = Setup(_ => false);   // no permission at all: only the role decides
+        SeedUnits(db);
+        var catalog = new EntityCatalog().Add<MaterialUOM>("MaterialUOMId", e => e.Read("Units.View").Readable("Code", "Name", "IsActive").ReadFieldsForRoles(["Planner"], "Name", "IsActive"));
+        var options = new EntityOptionsProvider(scopes, catalog);
+        DataSourceRequest Options(string label, params string[] roles) => new("en", roles, "x", new Dictionary<string, string?> { ["entity"] = "MaterialUOM", ["value"] = "MaterialUOMId", ["label"] = label, ["active"] = "IsActive" });
+        Assert.Equal(["Kilogram", "Metre"], (await options.LoadAsync(Options("Name", "planner"), CancellationToken.None)).Select(o => o.Label.Resolve(new CultureInfo("en"))));   // roles match without regard to case
+        Assert.Empty(await options.LoadAsync(Options("Name", "Staff"), CancellationToken.None));
+        Assert.Empty(await options.LoadAsync(Options("Code", "Planner"), CancellationToken.None));   // Code is not granted
+        Assert.Throws<InvalidOperationException>(() => new EntityCatalog().Add<MaterialUOM>("MaterialUOMId", e => e.Readable("Name").ReadFieldsForRoles([], "Name")));
+        Assert.Throws<InvalidOperationException>(() => new EntityCatalog().Add<MaterialUOM>("MaterialUOMId", e => e.Readable("Name").ReadFieldsForRoles([" "], "Name")));
+        Assert.Throws<InvalidOperationException>(() => new EntityCatalog().Add<MaterialUOM>("MaterialUOMId", e => e.Readable("Name").ReadFieldsForRoles(["Planner"], "Code")));
+    }
+
+    // ---- AND/OR groups, field-value, empty and permission conditions, the role bypass (SCRUM-1182)
+
+    /// <summary>LetterVisibility as row rules: the author, an approver at any status; after sending, Public/Internal or a recipient or referral target; Correspondence.Approve sees all.</summary>
+    private static readonly EntityCatalog Letters = new EntityCatalog().Add<Letter>("LetterId", e => e.Rows(s => s
+            .Owner("RegisteredById")
+            .Member<LetterApprovalStep>("LetterId", "LetterId", "ApproverUserId", EntityUserKey.UserId)
+            .All(g => g.Where("""{ "Status": { "notIn": ["Draft", "PendingApproval", "ReturnedForRevision", "Approved", "Rejected"] } }""")
+                .Any(a => a.Where("""{ "ConfidentialityLevel": { "in": ["Public", "Internal"] } }""")
+                    .Member<LetterReferral>("LetterId", "LetterId", "ReferredToEmployeeId")
+                    .Member<LetterRecipient>("LetterId", "LetterId", "EmployeeId")))
+            .Bypass("Correspondence.Approve"))
+        .Readable("Subject", "Status", "ConfidentialityLevel"));
+
+    [Fact]
+    public async Task An_and_group_of_a_field_value_condition_and_memberships_mirrors_the_letter_visibility_case_by_case()
+    {
+        var (scopes, db) = SetupOwned();   // ana: user 1, employee 11; ben: user 2, employee 12
+        using (var ctx = PemsDbContextFactory.CreateInMemory(db))
+        {
+            ctx.Users.AddRange(new ApplicationUser { Id = 3, UserName = "cy", FullName = "Cy", EmployeeId = 13 }, new ApplicationUser { Id = 4, UserName = "dee", FullName = "Dee" });
+            ctx.Letters.AddRange(
+                new Letter { LetterId = 1, Subject = "own draft", Status = "Draft", ConfidentialityLevel = "Confidential", RegisteredById = 1 },
+                new Letter { LetterId = 2, Subject = "to approve", Status = "PendingApproval", ConfidentialityLevel = "Internal", RegisteredById = 2 },
+                new Letter { LetterId = 3, Subject = "internal sent", Status = "Registered", ConfidentialityLevel = "Internal", RegisteredById = 2 },
+                new Letter { LetterId = 4, Subject = "to ana", Status = "Sent", ConfidentialityLevel = "Confidential", RegisteredById = 2 },
+                new Letter { LetterId = 5, Subject = "referred to cy", Status = "Sent", ConfidentialityLevel = "Confidential", RegisteredById = 2 },
+                new Letter { LetterId = 6, Subject = "draft to cy", Status = "Draft", ConfidentialityLevel = "Confidential", RegisteredById = 2 },
+                new Letter { LetterId = 7, Subject = "public", Status = "Sent", ConfidentialityLevel = "Public", RegisteredById = 2 });
+            ctx.LetterApprovalSteps.Add(new LetterApprovalStep { LetterApprovalStepId = 1, LetterId = 2, ApproverUserId = 1 });
+            ctx.LetterRecipients.AddRange(new LetterRecipient { LetterRecipientId = 1, LetterId = 4, EmployeeId = 11 }, new LetterRecipient { LetterRecipientId = 2, LetterId = 6, EmployeeId = 13 });
+            ctx.LetterReferrals.Add(new LetterReferral { LetterReferralId = 1, LetterId = 5, ReferredToEmployeeId = 13 });
+            ctx.SaveChanges();
+        }
+        // ana: her draft (author), the letter she approves while it is pending, the sent Internal and Public ones, the sent Confidential one she receives
+        Assert.Equal(["internal sent", "own draft", "public", "to ana", "to approve"], await Read(scopes, Letters, "Letter", "Subject", "ana"));
+        // ben is the author of the others, whatever their status and confidentiality
+        Assert.Equal(["draft to cy", "internal sent", "public", "referred to cy", "to ana", "to approve"], await Read(scopes, Letters, "Letter", "Subject", "ben"));
+        // cy: the sent Confidential letter referred to him, not the draft he is a recipient of (a recipient sees a letter only once it is sent), not the pending Internal one
+        Assert.Equal(["internal sent", "public", "referred to cy"], await Read(scopes, Letters, "Letter", "Subject", "cy"));
+        // a user without an employee and an unknown user: the sent Public and Internal letters only
+        Assert.Equal(["internal sent", "public"], await Read(scopes, Letters, "Letter", "Subject", "dee"));
+        Assert.Equal(["internal sent", "public"], await Read(scopes, Letters, "Letter", "Subject", "nobody"));
+        // Correspondence.Approve sees every letter
+        Assert.Equal(7, (await Read(scopes, Letters, "Letter", "Subject", "cy", "Approver")).Count);
+    }
+
+    [Fact]
+    public async Task A_shared_row_is_written_only_with_the_permission_of_its_group_and_never_another_user_s_own_row()
+    {
+        var (scopes, db) = SetupOwned();   // groups: 1 ana's, 2 ben's, 3 shared
+        var groups = new EntityCatalog().Add<LetterContactGroup>("LetterContactGroupId", e => e.Rows(s => s.Owner("OwnerUserId", stamp: true, sharedWhenEmpty: true)
+            .All(g => g.Empty("OwnerUserId").Permission("Correspondence.Approve"))).Readable("Name", "OwnerUserId", "IsActive").Writable("Name", "IsActive"));
+        Assert.Equal(["Ana's", "Everyone"], await Read(scopes, groups, "LetterContactGroup", "Name", "ana"));
+        Assert.Equal(["Ana's", "Everyone"], await Read(scopes, groups, "LetterContactGroup", "Name", "ana", "Approver"));   // the permission is no bypass: ben's own group stays his
+        const string delete = """{"entity":"LetterContactGroup","deactivate":"IsActive"}""";
+        async Task<bool> Delete(string user, string role, string id) => (await new EntityDeleteAction(scopes, groups).ExecuteAsync(Act(delete, user, [role], ("id", id)), CancellationToken.None)).Ok;
+        Assert.False(await Delete("ana", "Staff", "3"));      // a shared group needs the permission
+        Assert.False(await Delete("ana", "Approver", "2"));   // the permission never reaches another user's own group
+        Assert.True(await Delete("ana", "Approver", "3"));
+        Assert.True(await Delete("ana", "Staff", "1"));
+        using var ctx = PemsDbContextFactory.CreateInMemory(db);
+        Assert.Equal([(1, false), (2, true), (3, false)], (await ctx.LetterContactGroups.OrderBy(g => g.LetterContactGroupId).ToListAsync()).Select(g => (g.LetterContactGroupId, g.IsActive)));
+    }
+
+    [Fact]
+    public async Task An_entity_with_read_roles_and_a_row_scope_reads_as_a_read_role_or_a_row_rule_and_roles_alone_are_unchanged()
+    {
+        var (scopes, db) = SetupOwned();   // ana: employee 11; ben: employee 12
+        using (var ctx = PemsDbContextFactory.CreateInMemory(db))
+        {
+            ctx.Employees.AddRange(new Employee { EmployeeId = 11, FirstName = "Ana", LastName = "A" }, new Employee { EmployeeId = 12, FirstName = "Ben", LastName = "B" });
+            ctx.SaveChanges();
+        }
+        string[] readers = ["SystemAdmin", "EngineeringManager"];
+        // roles alone: exactly as before, a user without a read role reads nothing
+        var rolesOnly = new EntityCatalog().Add<Employee>("EmployeeId", e => e.Roles(readers, ["SystemAdmin"]).Readable("FirstName"));
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(() => Read(scopes, rolesOnly, "Employee", "FirstName", "ana"));
+        Assert.Equal(["Ana", "Ben"], await Read(scopes, rolesOnly, "Employee", "FirstName", "ana", "EngineeringManager"));
+        Assert.Null(rolesOnly.Get("Employee")!.RowScope);
+        // my profile: the read roles read every row, every other user reads their own row
+        var profile = new EntityCatalog().Add<Employee>("EmployeeId", e => e.Roles(readers, ["SystemAdmin"]).Rows(s => s.Owner("EmployeeId", EntityUserKey.EmployeeId)).Readable("FirstName"));
+        Assert.Equal(["Ana"], await Read(scopes, profile, "Employee", "FirstName", "ana"));
+        Assert.Equal(["Ben"], await Read(scopes, profile, "Employee", "FirstName", "ben"));
+        Assert.Empty(await Read(scopes, profile, "Employee", "FirstName", "nobody"));
+        Assert.Equal(["Ana", "Ben"], await Read(scopes, profile, "Employee", "FirstName", "ben", "SystemAdmin"));
+        Assert.Equal(["Ana", "Ben"], await Read(scopes, profile, "Employee", "FirstName", "ana", "EngineeringManager"));
+        Assert.Equal(readers, profile.Get("Employee")!.RowScope!.BypassRoles);
+        // the write roles still decide who writes: the scope opens no write to a reader of their own row
+        var rename = await new EntityUpdateAction(scopes, profile).ExecuteAsync(Act("""{"entity":"Employee","map":{"name":"FirstName"}}""", "ana", ["Staff"], ("id", "11"), ("name", "Anna")), CancellationToken.None);
+        Assert.False(rename.Ok);
+    }
+
+    [Fact]
+    public void The_catalog_refuses_a_group_or_condition_that_does_not_fit()
+    {
+        void Refused(Action<EntityRowScopeBuilder> rows) => Assert.Throws<InvalidOperationException>(() => new EntityCatalog().Add<Letter>("LetterId", e => e.Rows(rows).Readable("Subject", "Status")));
+        Refused(s => s.All(_ => { }));                                                    // an empty group
+        Refused(s => s.Any(_ => { }));
+        Refused(s => s.All(g => g.Owner("RegisteredById").Bypass("Correspondence.Approve")));   // a bypass belongs to the scope
+        Refused(s => s.Where("""{ "Body": "x" }"""));                                     // not readable
+        Refused(s => s.Where("""{ "Nope": "x" }"""));                                     // no such property
+        Refused(s => s.Where("""{ "Status": { "like": "x" } }"""));                       // no such operator
+        Refused(s => s.Where("""{ "Project.Name": "x" }"""));                             // a path
+        Refused(s => s.Where("""{ "Status": "$user.name" }"""));                          // a user value (an owner rule's part)
+        Refused(s => s.Where("{}"));
+        Refused(s => s.Empty("LetterId"));                                                // never empty
+        Refused(s => s.Permission("Approve"));                                            // not Module.Action
+        Refused(s => s.All(g => g.Where("""{ "Nope": "x" }""").Owner("RegisteredById")));   // a wrong part inside a group
+        var ok = new EntityCatalog().Add<Letter>("LetterId", e => e.Rows(s => s.All(g => g.Where("""{ "Status": "Sent" }""").Empty("RegisteredById"))).Readable("Subject", "Status"));
+        Assert.IsType<EntityAllRule>(ok.Get("Letter")!.RowScope!.Rules.Single());
     }
 }

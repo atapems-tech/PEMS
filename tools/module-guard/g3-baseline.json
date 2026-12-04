@@ -67,7 +67,7 @@
  "PEMS.Persistence/Servises/IntakeService.cs": 6,
  "PEMS.Persistence/Servises/IrnReceiptService.cs": 13,
  "PEMS.Persistence/Servises/IsolationService.cs": 5,
- "PEMS.Persistence/Servises/JobPlanService.cs": 8,
+ "PEMS.Persistence/Servises/JobPlanService.cs": 3,
  "PEMS.Persistence/Servises/LetterCartableService.cs": 1,
  "PEMS.Persistence/Servises/LetterComposeService.cs": 3,
  "PEMS.Persistence/Servises/LetterDelegationService.cs": 1,

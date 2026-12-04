@@ -78,7 +78,6 @@ public sealed class TaskManagerPagesOperations(ITaskManagerService tasks, IWorkS
         return [new TaskChoice("", localizer["Tm_Backlog"].Value), .. view?.Sprints.Select(s => new TaskChoice(s.Id.ToString(), s.Name)) ?? []];
     }
 
-    public Task<List<TaskChoice>> PriorityOptionsAsync() => Task.FromResult(TaskItemPriorities.All.Select(p => new TaskChoice(p, TaskManagerUi.Priority(localizer, p))).ToList());
     public async Task<List<TaskBacklogHeadRow>> BacklogHeadAsync(string? key = null)
     {
         if (string.IsNullOrWhiteSpace(key)) return [];
@@ -176,9 +175,6 @@ public sealed class TaskManagerPagesOperations(ITaskManagerService tasks, IWorkS
         => [new TaskChoice("", localizer["Tm_Any"].Value), new TaskChoice("me", localizer["Tm_Me"].Value), new TaskChoice("unassigned", localizer["Tm_Unassigned"].Value),
             .. (await tasks.GetEligibleAssigneesAsync(null, await ActorAsync())).Candidates.Select(e => new TaskChoice(e.EmployeeId.ToString(), e.Name))];
 
-    public Task<List<TaskChoice>> StatusCategoryOptionsAsync()
-        => Task.FromResult(new[] { "", "NotDone", "ToDo", "InProgress", "Done" }.Select(c => new TaskChoice(c, c == "" ? localizer["Tm_Any"].Value : localizer["Tm_Category_" + c].Value)).ToList());
-
     // the admin pages: system administrators only (the old controller answered Forbid)
     private async Task<TaskActor> AdminActorAsync()
     {
@@ -227,10 +223,6 @@ public sealed class TaskManagerPagesOperations(ITaskManagerService tasks, IWorkS
         var members = (await spaces.GetAdminAsync(id, actor))?.Members.Select(m => m.EmployeeId).ToHashSet() ?? [];
         return (await spaces.GetActiveEmployeesAsync()).Where(e => !members.Contains(e.EmployeeId)).Select(e => new TaskChoice(e.EmployeeId.ToString(), e.Name)).ToList();
     }
-
-    public Task<List<TaskChoice>> RoleOptionsAsync() => Task.FromResult(WorkSpaceMemberRoles.All.Select(r => new TaskChoice(r, localizer["Tm_Role_" + r].Value)).ToList());
-
-    public Task<List<TaskChoice>> CategoryOptionsAsync() => Task.FromResult(WorkItemStatusCategories.All.Select(c => new TaskChoice(c, localizer["Tm_Category_" + c].Value)).ToList());
 
     private async Task<WorkItemDetailDto?> DetailAsync(int id) => await tasks.GetDetailAsync(id, await ActorAsync());
 
@@ -290,6 +282,4 @@ public sealed class TaskManagerPagesOperations(ITaskManagerService tasks, IWorkS
         return d.IsLegacy ? d.AllowedTransitions.Select(o => new TaskChoice(o.Value, TaskManagerUi.LegacyStatus(localizer, o.Value))).ToList()
             : d.AllowedTransitions.Select(o => new TaskChoice((o.StatusId ?? 0).ToString(), TaskManagerUi.Name(o.Name, o.NameFa))).ToList();
     }
-
-    public Task<List<TaskChoice>> LinkTypeOptionsAsync() => Task.FromResult(WorkItemLinkTypes.All.Select(lt => new TaskChoice(lt, TaskManagerUi.LinkType(localizer, lt, true))).ToList());
 }
