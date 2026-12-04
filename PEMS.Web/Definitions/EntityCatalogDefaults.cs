@@ -76,7 +76,9 @@ internal static class EntityCatalogDefaults
             .Writable("PersonnelCode", "FirstName", "LastName", "Email", "Phone", "DepartmentId", "DisciplineId", "PersonnelType", "VendorId", "HireDate", "Location", "Shift", "HomeAddress")
             // SCRUM-1181: the "First Last" of work orders, crews, shift handovers (B7) and team members (B5)
             .ReadFields("WorkOrder.View", "FirstName", "LastName", "IsActive").ReadFields("Crew.View", "FirstName", "LastName", "IsActive")
-            .ReadFields("ShiftHandover.View", "FirstName", "LastName", "IsActive").ReadFields("Team.View", "FirstName", "LastName", "IsActive"))
+            .ReadFields("ShiftHandover.View", "FirstName", "LastName", "IsActive").ReadFields("Team.View", "FirstName", "LastName", "IsActive")
+            // B5 PPL (SCRUM-1105): the "First Last" of the discipline workspace forms (the DisciplineWorkspace.Employees operation checked DisciplineWorkspace.View)
+            .ReadFields("DisciplineWorkspace.View", "FirstName", "LastName", "IsActive"))
         .Add<IdentityUserRole<int>>("RoleId", e => e.Roles(AdminRoles, null).Readable("UserId", "RoleId"))
         .Add<RolePermissionGrant>("RolePermissionGrantId", e => e.Roles(AdminRoles, null).Readable("RoleId", "IsActive"))
         // SCRUM-932: the module rows of the permission matrix (one per role and module), read only, for the configured-module count of the role list

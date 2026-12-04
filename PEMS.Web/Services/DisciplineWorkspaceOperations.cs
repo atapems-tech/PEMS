@@ -34,10 +34,6 @@ public sealed class DisciplineWorkspaceOperations(IDisciplineWorkspaceService se
         => (await context.Projects.AsNoTracking().Where(x => x.IsActive).OrderBy(x => x.ProjectName).Select(x => new { x.ProjectId, x.ProjectName }).ToListAsync())
             .Select(x => new DisciplineChoiceRow(x.ProjectId.ToString(CultureInfo.InvariantCulture), x.ProjectName)).ToList();
 
-    public async Task<List<DisciplineChoiceRow>> EmployeesAsync()
-        => (await context.Employees.AsNoTracking().Where(x => x.IsActive).OrderBy(x => x.FirstName).ThenBy(x => x.LastName).Select(x => new { x.EmployeeId, Name = x.FirstName + " " + x.LastName }).ToListAsync())
-            .Select(x => new DisciplineChoiceRow(x.EmployeeId.ToString(CultureInfo.InvariantCulture), x.Name)).ToList();
-
     public async Task<List<DisciplineChoiceRow>> DisciplinesAsync()
         => (await context.Disciplines.AsNoTracking().Where(x => x.IsActive).OrderBy(x => x.Name).Select(x => new { x.DisciplineId, x.Name }).ToListAsync())
             .Select(x => new DisciplineChoiceRow(x.DisciplineId.ToString(CultureInfo.InvariantCulture), x.Name)).ToList();
