@@ -6,6 +6,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using PEMS.Application.Definitions;
 using PEMS.Application.Grids;
+using PEMS.Application.Interfaces;
 
 namespace PEMS.Web.Definitions;
 
@@ -18,6 +19,10 @@ namespace PEMS.Web.Definitions;
 /// SCRUM-1051 (E1): <c>"none"</c> on a list navigation keeps the rows that have no related rows (<c>"Submissions": { "none": true }</c>), or none that match conditions on the related rows
 /// (<c>"Submissions": { "none": { "ReviewCategory": "A" } }</c>). The related entity must be registered, and its conditions use the same grammar over <b>its</b> readable properties only.
 /// It comes only from a definition's fixed <c>where</c> (the grid's address grammar has no such operator).
+/// SCRUM-1177 (B9): a name may be a path through a reference navigation to a registered entity, <c>"Crew.IsActive": true</c> on CrewMember; it is allowed only when the navigation's key
+/// (<c>CrewId</c>) is readable on this entity and the field is readable on the related one, and the rest of the path speaks this grammar over the related entity. The signed-in user's
+/// values <c>"$user.employeeId"</c> and <c>"$user.name"</c> are allowed as the value of a fixed <c>where</c> (plain, <c>eq</c> or <c>ne</c>): they are resolved on the server
+/// (<see cref="SignedInUser"/>), never read from the address, and a user without the value matches nothing (<c>eq</c>) or everything (<c>ne</c>).
 /// </summary>
 public static class EntityFilters
 {
@@ -26,6 +31,12 @@ public static class EntityFilters
 
     /// <summary>SCRUM-1051: the "has no related rows" test on a list navigation; it stands alone in its object.</summary>
     public const string None = "none";
+
+    /// <summary>SCRUM-1177: the signed-in user's employee id and user name as a value of a fixed <c>where</c>, resolved on the server by <see cref="SignedInUser"/>.</summary>
+    public const string UserEmployeeId = "$user.employeeId", UserName = "$user.name";
+
+    // SCRUM-1177: the filter a fixed where gives for a signed-in user value the user does not have; it keeps no row. FromWhere makes it; it is not an operator a definition can name
+    internal const string Nothing = "nothing";
 
     // the catalog the related entity of a "none" test is looked up in when the caller passes none: the product's (the one the providers are built with)
     private static readonly Lazy<EntityCatalog> ProductCatalog = new(EntityCatalog.Default);
@@ -53,9 +64,11 @@ public static class EntityFilters
     public static IQueryable<T> Apply<T>(IQueryable<T> query, EntityRegistration entity, IReadOnlyList<GridFilter> filters, EntityCatalog? catalog = null) where T : class
     {
         if (filters.Count == 0) return query;
-        var grid = filters.Where(f => f.Op != None).ToList();
+        if (filters.Any(f => f.Op == Nothing)) return query.Where(Expression.Lambda<Func<T, bool>>(Expression.Constant(false), Expression.Parameter(typeof(T), "x")));
+        var grid = filters.Where(f => f.Op != None && !IsPath(f.Field)).ToList();
         if (grid.Count > 0) query = query.ApplyGridFilters(new GridRequest(1, 1, [], grid, null), Fields<T>(entity));
-        foreach (var f in filters.Where(f => f.Op == None)) query = query.Where(NoRelated<T>(entity, f, catalog));
+        foreach (var f in filters.Where(f => IsPath(f.Field))) query = query.Where(Through<T>(entity, f, catalog));
+        foreach (var f in filters.Where(f => f.Op == None && !IsPath(f.Field))) query = query.Where(NoRelated<T>(entity, f, catalog));
         return query;
     }
 
@@ -84,23 +97,30 @@ public static class EntityFilters
     public static Expression Inline<T>(Expression<Func<T, bool>> predicate, ParameterExpression x) => new Rebind(predicate.Parameters[0], x).Visit(predicate.Body);
 
     /// <summary>
-    /// The object-form conditions of a fixed <c>where</c> as filters (<c>{ "Status": { "notIn": ["Closed", "Completed"] } }</c> becomes two <c>ne</c> filters); plain values are left to the caller's
-    /// equality, exactly as before. Call <see cref="Validate"/> first: this assumes a valid object.
+    /// The conditions of a fixed <c>where</c> that this grammar applies, as filters: the object form (<c>{ "Status": { "notIn": ["Closed", "Completed"] } }</c> becomes two <c>ne</c> filters),
+    /// and (SCRUM-1177) a plain value on a path (<c>"Crew.IsActive": true</c>) or a signed-in user value (<c>"EmployeeId": "$user.employeeId"</c>) as <c>eq</c>. The other plain values are left
+    /// to the caller's equality, exactly as before (<see cref="IsFilterForm"/> tells them apart). The user values come from <paramref name="user"/>; without it they match nothing.
+    /// Call <see cref="Validate"/> first: this assumes a valid object.
     /// </summary>
-    public static IReadOnlyList<GridFilter> FromWhere(JsonObject? where)
+    public static IReadOnlyList<GridFilter> FromWhere(JsonObject? where, SignedInUser? user = null)
     {
         var filters = new List<GridFilter>();
         if (where is null) return filters;
         foreach (var (name, node) in where)
         {
-            if (node is not JsonObject ops) continue;
+            if (node is not JsonObject ops)
+            {
+                if (IsUserValue(node) || IsPath(name)) Add(filters, name, "eq", Text(node), user);
+                continue;
+            }
             foreach (var (op, value) in ops)
                 switch (op)
                 {
                     case "in": filters.Add(new GridFilter(name, "in", string.Join(',', Values(value)))); break;
                     case "notIn": filters.AddRange(Values(value).Select(v => new GridFilter(name, "ne", v))); break;
-                    case None: filters.Add(new GridFilter(name, None, value is JsonObject conditions ? conditions.ToJsonString() : "")); break;   // the conditions on the related rows, read by NoRelated
-                    default: filters.Add(new GridFilter(name, op, Text(value) is "$now" ? DateTime.Now.ToString("o", CultureInfo.InvariantCulture) : Text(value))); break;
+                    // the conditions on the related rows, read by NoRelated; the user values in them are resolved here (NoRelated has no user)
+                    case None: filters.Add(new GridFilter(name, None, value is JsonObject conditions ? WithUser(conditions, user).ToJsonString() : "")); break;
+                    default: Add(filters, name, op, Text(value), user); break;
                 }
         }
         return filters;
@@ -108,6 +128,41 @@ public static class EntityFilters
 
     /// <summary>True when the value of a fixed <c>where</c> entry is the object form (operators) rather than a plain value.</summary>
     public static bool IsOperatorForm(JsonNode? node) => node is JsonObject;
+
+    /// <summary>
+    /// SCRUM-1177: true when <see cref="FromWhere"/> turns the entry into filters: the object form, a path (<c>Crew.IsActive</c>) or a signed-in user value. A caller that applies the other
+    /// plain values as equality itself skips these.
+    /// </summary>
+    public static bool IsFilterForm(string name, JsonNode? node) => node is JsonObject || IsPath(name) || IsUserValue(node);
+
+    /// <summary>SCRUM-1177: true for the value <c>"$user.employeeId"</c> or <c>"$user.name"</c>.</summary>
+    public static bool IsUserValue(JsonNode? node) => node is JsonValue v && v.GetValueKind() == JsonValueKind.String && (string)v! is UserEmployeeId or UserName;
+
+    private static bool IsPath(string name) => name.Contains('.');
+
+    // one value of a fixed where: "$now" is the time of the read; a user value is the signed-in user's, and a user without it gets the filter that keeps nothing (eq) or no filter (ne)
+    private static void Add(List<GridFilter> filters, string name, string op, string text, SignedInUser? user)
+    {
+        if (text is "$now") { filters.Add(new GridFilter(name, op, DateTime.Now.ToString("o", CultureInfo.InvariantCulture))); return; }
+        if (text is not (UserEmployeeId or UserName)) { filters.Add(new GridFilter(name, op, text)); return; }
+        var value = user?.Value(text);
+        if (value is not null) filters.Add(new GridFilter(name, op, value));
+        else if (op != "ne") filters.Add(new GridFilter(name, Nothing, ""));
+    }
+
+    // the conditions of a "none" test with the user values the user has written in (the ones the user does not have stay, and match nothing there)
+    private static JsonObject WithUser(JsonObject conditions, SignedInUser? user)
+    {
+        var copy = (JsonObject)conditions.DeepClone();
+        foreach (var (name, node) in conditions)
+        {
+            if (IsUserValue(node) && user?.Value((string)node!) is { } plain) copy[name] = plain;
+            else if (node is JsonObject ops)
+                foreach (var (op, value) in ops)
+                    if (IsUserValue(value) && user?.Value((string)value!) is { } v) ((JsonObject)copy[name]!)[op] = v;
+        }
+        return copy;
+    }
 
     /// <summary>
     /// Checks a fixed <c>where</c>: every name a readable property, a plain value that fits its type, an object form with known operators, a list for <c>in</c>/<c>notIn</c> (1 to 100 values without a comma),
@@ -120,13 +175,15 @@ public static class EntityFilters
         foreach (var (name, node) in where)
         {
             var at = $"{pointer}/{name}";
+            if (IsPath(name)) { errors.AddRange(ValidatePath(entity, name, node, at, catalog)); continue; }
             if (node is JsonObject test && test.ContainsKey(None)) { errors.AddRange(ValidateNone(entity, name, test, at, catalog)); continue; }
             var pi = entity.Readable.Contains(name) ? entity.ClrType.GetProperty(name) : null;
             if (pi is null) { errors.Add(new(at, "not-readable", "Def_Err_NotReadable", $"'{name}' is not a readable property of {entity.Name}.")); continue; }
             var under = Nullable.GetUnderlyingType(pi.PropertyType) ?? pi.PropertyType;
             if (node is not JsonObject ops)
             {
-                if (EntityJson.Convert(pi.PropertyType, node) is EntityJson.NotConvertible) errors.Add(new(at, "not-readable", "Def_Err_NotReadable", $"The value of '{name}' does not fit its type."));
+                if (IsUserValue(node)) { if (!FitsUserValue(under, (string)node!)) errors.Add(UserValueError(at, name, (string)node!)); }
+                else if (EntityJson.Convert(pi.PropertyType, node) is EntityJson.NotConvertible) errors.Add(new(at, "not-readable", "Def_Err_NotReadable", $"The value of '{name}' does not fit its type."));
                 continue;
             }
             if (ops.Count == 0) errors.Add(new(at, "required", "Def_Err_Required", "An operator object needs at least one operator."));
@@ -144,11 +201,77 @@ public static class EntityFilters
                     else if (Values(list).Any(v => EntityJson.Convert(pi.PropertyType, v) is EntityJson.NotConvertible or null))
                         errors.Add(new(opAt, "not-readable", "Def_Err_NotReadable", $"A value of '{op}' does not fit the type of '{name}'."));
                 }
+                else if (IsUserValue(value))
+                {
+                    if (op is not ("eq" or "ne")) errors.Add(new(opAt, "wrong-type", "Def_Err_Type", $"A signed-in user value goes with 'eq' or 'ne', not '{op}'."));
+                    else if (!FitsUserValue(under, (string)value!)) errors.Add(UserValueError(opAt, name, (string)value!));
+                }
                 else if (value is not JsonValue || EntityJson.Convert(pi.PropertyType, value) is EntityJson.NotConvertible or null)
                     errors.Add(new(opAt, "not-readable", "Def_Err_NotReadable", $"The value of '{op}' does not fit the type of '{name}'."));
             }
         }
         return errors;
+    }
+
+    // the employee id goes into a whole-number property, the user name into a text property
+    private static bool FitsUserValue(Type under, string value) => value is UserEmployeeId ? under == typeof(int) || under == typeof(long) : under == typeof(string);
+
+    private static DefinitionFieldError UserValueError(string at, string name, string value)
+        => new(at, "wrong-type", "Def_Err_Type", $"'{value}' does not fit the type of '{name}' ({(value is UserEmployeeId ? "a whole number" : "a text")} is needed).");
+
+    /// <summary>
+    /// SCRUM-1177: checks a path entry (<c>"Crew.IsActive": true</c>): the first part a reference navigation to an entity of the catalog whose key is readable here, and the rest a valid
+    /// entry of the related entity's fixed <c>where</c> (its readable properties only; a longer path goes on the same way).
+    /// </summary>
+    private static IEnumerable<DefinitionFieldError> ValidatePath(EntityRegistration entity, string name, JsonNode? node, string at, EntityCatalog? catalog)
+    {
+        var dot = name.IndexOf('.');
+        var (head, rest) = (name[..dot], name[(dot + 1)..]);
+        var related = Parent(entity, head, catalog, out _);
+        if (related is null || rest.Length == 0)
+            return [new(at, "not-readable", "Def_Err_NotReadable", $"'{head}' is not a reference of {entity.Name} to a registered entity whose key is readable here.")];
+        // the related entry is checked under its own name ({at}/{rest}); its errors are reported under this one ({at})
+        return Validate(related, new JsonObject { [rest] = node?.DeepClone() }, at, catalog)
+            .Select(e => e with { Pointer = at + e.Pointer[(at.Length + 1 + rest.Length)..] }).ToList();
+    }
+
+    /// <summary>
+    /// SCRUM-1177: the registration of the row a reference navigation of <paramref name="entity"/> points to (<c>CrewMember.Crew</c>), or null when it is not one, the related entity is not
+    /// registered, or the navigation's key (<c>CrewId</c>, or the name its <c>[ForeignKey]</c> gives) is not readable on <paramref name="entity"/>.
+    /// </summary>
+    private static EntityRegistration? Parent(EntityRegistration entity, string name, EntityCatalog? catalog, out PropertyInfo? navigation)
+    {
+        navigation = entity.ClrType.GetProperty(name, BindingFlags.Public | BindingFlags.Instance | BindingFlags.IgnoreCase);
+        var type = navigation?.PropertyType;
+        if (type is null || !type.IsClass || type == typeof(string) || typeof(System.Collections.IEnumerable).IsAssignableFrom(type)) return null;
+        var entities = catalog ?? ProductCatalog.Value;
+        var related = entities.Names.Select(entities.Get).FirstOrDefault(e => e!.ClrType == type);
+        if (related is null) return null;
+        var nav = navigation!;
+        var keys = new List<string> { nav.Name + "Id" };
+        if (nav.GetCustomAttribute<System.ComponentModel.DataAnnotations.Schema.ForeignKeyAttribute>() is { } fk) keys.Add(fk.Name);
+        keys.AddRange(entity.ClrType.GetProperties().Where(p => p.GetCustomAttribute<System.ComponentModel.DataAnnotations.Schema.ForeignKeyAttribute>()?.Name == nav.Name).Select(p => p.Name));
+        return keys.Any(entity.Readable.Contains) ? related : null;
+    }
+
+    /// <summary>SCRUM-1177: <c>x =&gt; x.Crew != null &amp;&amp; (the rest of the filter over the related entity)</c>.</summary>
+    private static Expression<Func<T, bool>> Through<T>(EntityRegistration entity, GridFilter filter, EntityCatalog? catalog) where T : class
+    {
+        var dot = filter.Field.IndexOf('.');
+        var related = Parent(entity, filter.Field[..dot], catalog, out var navigation);
+        if (related is null || dot == filter.Field.Length - 1)
+            throw new GridQueryException($"\"{filter.Field}\" does not go through a reference of {entity.Name} to a registered entity whose key is readable.");
+        LambdaExpression condition;
+        try
+        {
+            condition = (LambdaExpression?)typeof(EntityFilters).GetMethod(nameof(Predicate))!.MakeGenericMethod(related.ClrType)
+                .Invoke(null, [related, new List<GridFilter> { filter with { Field = filter.Field[(dot + 1)..] } }, catalog])
+                ?? throw new GridQueryException($"\"{filter.Field}\" has no condition.");
+        }
+        catch (TargetInvocationException e) when (e.InnerException is not null) { ExceptionDispatchInfo.Capture(e.InnerException).Throw(); throw; }   // a refused condition stays a GridQueryException
+        var x = Expression.Parameter(typeof(T), "x");
+        var parent = Expression.Property(x, navigation!);
+        return Expression.Lambda<Func<T, bool>>(Expression.AndAlso(Expression.NotEqual(parent, Expression.Constant(null, parent.Type)), new Rebind(condition.Parameters[0], parent).Visit(condition.Body)), x);
     }
 
     /// <summary>
@@ -191,7 +314,7 @@ public static class EntityFilters
         if (!string.IsNullOrEmpty(test.Value))
         {
             var conditions = JsonNode.Parse(test.Value) as JsonObject ?? throw new GridQueryException("The conditions of 'none' are an object.");
-            var filters = FromWhere(conditions).Concat(conditions.Where(c => !IsOperatorForm(c.Value)).Select(c => new GridFilter(c.Key, "eq", Text(c.Value)))).ToList();
+            var filters = FromWhere(conditions).Concat(conditions.Where(c => !IsFilterForm(c.Key, c.Value)).Select(c => new GridFilter(c.Key, "eq", Text(c.Value)))).ToList();
             try { condition = (LambdaExpression?)typeof(EntityFilters).GetMethod(nameof(Predicate))!.MakeGenericMethod(related.ClrType).Invoke(null, [related, filters, catalog]); }
             catch (TargetInvocationException e) when (e.InnerException is not null) { ExceptionDispatchInfo.Capture(e.InnerException).Throw(); throw; }   // a refused condition stays a GridQueryException
         }
@@ -214,4 +337,23 @@ public static class EntityFilters
     {
         protected override Expression VisitParameter(ParameterExpression node) => node == from ? to : base.VisitParameter(node);
     }
+}
+
+/// <summary>
+/// SCRUM-1177: the signed-in user's values a definition may name, resolved on the server only: <c>"$user.employeeId"</c> (the employee linked to the user account) and <c>"$user.name"</c>
+/// (the user name). One resolver for every place that needs them (the fixed <c>where</c> of the entity providers; B2's <c>currentEmployee</c> write source): a value never comes from the address.
+/// </summary>
+public sealed record SignedInUser(int? EmployeeId, string? Name)
+{
+    /// <summary>The signed-in user of the request the <paramref name="services"/> belong to; <paramref name="userName"/> is the request's user name.</summary>
+    public static SignedInUser From(IServiceProvider services, string? userName)
+        => new((services.GetService(typeof(ICurrentUserContext)) as ICurrentUserContext)?.EmployeeId, string.IsNullOrEmpty(userName) ? null : userName);
+
+    /// <summary>The value of <c>"$user.employeeId"</c> or <c>"$user.name"</c> as filter text, or null when the user has none.</summary>
+    public string? Value(string token) => token switch
+    {
+        EntityFilters.UserEmployeeId => EmployeeId?.ToString(CultureInfo.InvariantCulture),
+        EntityFilters.UserName => Name,
+        _ => null,
+    };
 }

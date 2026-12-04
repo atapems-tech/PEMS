@@ -123,14 +123,15 @@ public sealed class EntityAggregateProvider(IServiceScopeFactory scopes, EntityC
             EntityJson.Str(m["fn"]) == "count" ? null : valueProperties.IndexOf(EntityJson.Str(m["property"])!) + 1,
             m["where"] is JsonObject w ? 1 + valueProperties.Count + measureFilters.IndexOf(w.ToJsonString()) : null)).ToList();
         var whereObject = JsonNode.Parse(request.Parameters.GetValueOrDefault("where") ?? "{}") as JsonObject;
-        var where = whereObject?.Where(w => !EntityFilters.IsOperatorForm(w.Value))
+        var where = whereObject?.Where(w => !EntityFilters.IsFilterForm(w.Key, w.Value))
             .ToDictionary(w => w.Key, w => w.Value is JsonValue jv && jv.TryGetValue<string>(out var text) ? text : w.Value?.ToJsonString(), StringComparer.Ordinal) ?? new Dictionary<string, string?>(StringComparer.Ordinal);
-        var filters = EntityFilters.FromWhere(whereObject).Concat(request.Grid.Filters).ToList();
+        var user = SignedInUser.From(scope.ServiceProvider, request.UserName);   // SCRUM-1177: "$user.employeeId" and "$user.name" of the fixed where and the measure where, never from the address
+        var filters = EntityFilters.FromWhere(whereObject, user).Concat(request.Grid.Filters).ToList();
         var maxRows = int.TryParse(request.Parameters.GetValueOrDefault("maxRows"), CultureInfo.InvariantCulture, out var configured) ? Math.Clamp(configured, 1, AbsoluteMaxRows) : DefaultMaxRows;
 
         var load = typeof(EntityAggregateProvider).GetMethod(nameof(Load), BindingFlags.NonPublic | BindingFlags.Static)!.MakeGenericMethod(entity.ClrType);
         var rows = await (Task<List<object?[]>>)load.Invoke(null, [db, entity, visible, groupBy, valueProperties, where, filters,
-            measureFilters.Select(f => (IReadOnlyList<GridFilter>)EntityFilters.FromWhere(JsonNode.Parse(f) as JsonObject).Concat(Plain(JsonNode.Parse(f) as JsonObject)).ToList()).ToList(), maxRows, ct])!;
+            measureFilters.Select(f => (IReadOnlyList<GridFilter>)EntityFilters.FromWhere(JsonNode.Parse(f) as JsonObject, user).Concat(Plain(JsonNode.Parse(f) as JsonObject)).ToList()).ToList(), maxRows, ct])!;
         List<Dictionary<string, object?>> grouped;
         if (groupBy is null) grouped = [Totals(rows, measures)];
         else if (request.Parameters.GetValueOrDefault("bucket") == "month")
@@ -176,7 +177,7 @@ public sealed class EntityAggregateProvider(IServiceScopeFactory scopes, EntityC
 
     /// <summary>The plain (equality) entries of a measure where as eq filters, so a measure where speaks one grammar.</summary>
     private static IEnumerable<GridFilter> Plain(JsonObject? where)
-        => where is null ? [] : where.Where(w => !EntityFilters.IsOperatorForm(w.Value)).Select(w => new GridFilter(w.Key, "eq", w.Value is JsonValue jv && jv.TryGetValue<string>(out var t) ? t : w.Value?.ToJsonString() ?? ""));
+        => where is null ? [] : where.Where(w => !EntityFilters.IsFilterForm(w.Key, w.Value)).Select(w => new GridFilter(w.Key, "eq", w.Value is JsonValue jv && jv.TryGetValue<string>(out var t) ? t : w.Value?.ToJsonString() ?? ""));
 
     /// <summary>
     /// Reads the group column (or nothing, as null, for totals), the value columns and one yes/no column per filtered measure, of the rows that pass the fixed filters and the grid filters,

@@ -3,6 +3,14 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-04 - SCRUM-1177: Robust DEC B9, entity filters take a parent property path and the signed-in user's values (hamid)
+
+### Added
+
+- SCRUM-1177: the shared `EntityFilters` grammar takes a path through a reference to a registered entity, such as `"Crew.IsActive": true` on `CrewMember` or `"Crew.Code": { "ne": "C1" }`. The navigation's key must be readable on the entity and the field readable on the related entity; anything else is refused, never ignored.
+- SCRUM-1177: a fixed `where` takes the signed-in user's values `"$user.employeeId"` and `"$user.name"` (plain, `eq` or `ne`). They are resolved on the server by one shared resolver, `SignedInUser`, which the write sources can reuse. They never come from the address, and an address filter only narrows. A user without the value matches nothing (`eq`) or every row (`ne`). `entity-aggregate` passes the signed-in user to its `where` and measure `where`.
+- Tests in `EntityFiltersTests`; two rows in how-to section 4.1.
+
 ## 2026-12-04 - SCRUM-1179: plan row for the equipment read permission decision (hamid)
 
 ### Added
