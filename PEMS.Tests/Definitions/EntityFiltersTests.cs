@@ -231,6 +231,29 @@ public sealed class EntityFiltersTests
     }
 
     [Fact]
+    public void The_application_user_id_is_a_signed_in_user_value_too()   // SCRUM-1054 (B10): "$user.id", the application user id (B5: AssignedByApplicationUserId = my user id)
+    {
+        var mine = JsonNode.Parse("""{ "EmployeeId": "$user.id" }""") as JsonObject;
+        var user7 = new SignedInUser(null, "user7", 7);
+        Assert.Equal(new GridFilter("EmployeeId", "eq", "7"), Assert.Single(EntityFilters.FromWhere(mine, user7)));
+        Assert.Equal([1, 3], MemberIds(EntityFilters.Apply(CrewRows.AsQueryable(), Members, EntityFilters.FromWhere(mine, user7), Crews)));
+        Assert.Equal("7", user7.Value(EntityFilters.UserId));
+        Assert.True(EntityFilters.IsUserValue(JsonValue.Create(EntityFilters.UserId)));
+        // a user without an id (or no user): eq keeps nothing, ne keeps every row; the address cannot name it (plain text there, not a whole number)
+        Assert.Empty(EntityFilters.Apply(CrewRows.AsQueryable(), Members, EntityFilters.FromWhere(mine, new SignedInUser(7, "user7")), Crews));
+        Assert.Empty(EntityFilters.Apply(CrewRows.AsQueryable(), Members, EntityFilters.FromWhere(mine), Crews));
+        var notMine = JsonNode.Parse("""{ "EmployeeId": { "ne": "$user.id" } }""") as JsonObject;
+        Assert.Equal([2], MemberIds(EntityFilters.Apply(CrewRows.AsQueryable(), Members, EntityFilters.FromWhere(notMine, user7), Crews)));
+        Assert.Equal([1, 2, 3], MemberIds(EntityFilters.Apply(CrewRows.AsQueryable(), Members, EntityFilters.FromWhere(notMine, new SignedInUser(7, "user7")), Crews)));
+        Assert.Throws<GridQueryException>(() => EntityFilters.Apply(CrewRows.AsQueryable(), Members, [new GridFilter("employeeId", "eq", EntityFilters.UserId)], Crews).ToList());
+        // it fits a whole-number property only, with eq and ne only
+        string[] Codes(string json) => EntityFilters.Validate(Members, JsonNode.Parse(json) as JsonObject, "/where", Crews).Select(e => e.Pointer + " " + e.Code).ToArray();
+        Assert.Empty(Codes("""{ "EmployeeId": "$user.id" }"""));
+        Assert.Equal(["/where/Crew.Code wrong-type"], Codes("""{ "Crew.Code": "$user.id" }"""));
+        Assert.Equal(["/where/EmployeeId/lt wrong-type"], Codes("""{ "EmployeeId": { "lt": "$user.id" } }"""));
+    }
+
+    [Fact]
     public void A_read_grant_filters_on_its_fields_only()   // SCRUM-1171: Fields<T> treats the granted fields, and only them, as readable
     {
         var granted = new EntityCatalog().Add<Project>("ProjectId", e => e.Read("Project.View").Readable("ProjectName", "Status", "IsActive", "CreatedDate").ReadFields("Report.View", "Status")).Get("Project")!;

@@ -100,6 +100,79 @@ public sealed class EntityDefinitionsTests
         Assert.Contains("not-bool", options.ValidateParameters(JsonNode.Parse("""{"entity":"MaterialUOM","value":"MaterialUOMId","label":"Name","active":"Name"}""")!.AsObject()).Select(e => e.Code));
     }
 
+    // ---- SCRUM-1054: the label template (E2) and the options' where, order and cap (E4)
+
+    [Fact]
+    public void A_label_is_a_property_or_a_template_whose_empty_parts_drop_with_their_joining_text()
+    {
+        string Show(string label, Dictionary<string, string?> row, string? fallback = null) => EntityLabel.Format(label, f => row.GetValueOrDefault(f), fallback);
+        var unit = new Dictionary<string, string?> { ["Code"] = "KG", ["Name"] = "Kilogram", ["Description"] = "Mass" };
+        Assert.Equal("Kilogram", Show("Name", unit));                                                   // a property name, as before
+        Assert.Equal("KG - Kilogram", Show("{Code} - {Name}", unit));
+        Assert.Equal("Kilogram", Show("{Code} - {Name}", new() { ["Code"] = "", ["Name"] = "Kilogram" }));   // no code: the code and its " - " go
+        Assert.Equal("KG", Show("{Code} - {Name}", new() { ["Code"] = "KG" }));
+        Assert.Equal("Kilogram", Show("{Name} ({Code})", new() { ["Name"] = "Kilogram" }));              // the closing text belongs to the last part
+        Assert.Equal("KG Mass", Show("{Code} {Name} {Description}", new() { ["Code"] = "KG", ["Description"] = "Mass" }));
+        Assert.Equal("Mass", Show("{Code} - {Name}", new() { ["Description"] = "Mass" }, fallback: "Description"));   // nothing shown: the fallback
+        Assert.Equal("", Show("{Code} - {Name}", new()));
+        Assert.Equal(["Code", "Name"], EntityLabel.Fields("{Code} - {Name} ({Code})"));
+        Assert.Equal(["Name"], EntityLabel.Fields("Name"));
+        Assert.True(EntityLabel.IsWellFormed("{Code} - {Name}"));
+        Assert.True(EntityLabel.IsWellFormed("Name"));
+        Assert.False(EntityLabel.IsWellFormed("{Code"));
+        Assert.False(EntityLabel.IsWellFormed("{}"));
+        Assert.False(EntityLabel.IsWellFormed(" "));
+    }
+
+    private static DataSourceRequest UnitOptions(params (string Key, string Value)[] extra)
+    {
+        var parameters = new Dictionary<string, string?> { ["entity"] = "MaterialUOM", ["value"] = "MaterialUOMId", ["label"] = "Name" };
+        foreach (var (k, v) in extra) parameters[k] = v;
+        return new DataSourceRequest("en", ["x"], "x", parameters);
+    }
+
+    private static async Task<string[]> Labels(EntityOptionsProvider options, params (string Key, string Value)[] extra)
+        => (await options.LoadAsync(UnitOptions(extra), CancellationToken.None)).Select(o => o.Label.Resolve(new CultureInfo("en"))).ToArray();
+
+    [Fact]
+    public async Task The_options_take_a_label_template_a_where_an_order_and_a_cap()
+    {
+        var (scopes, db) = Setup(); SeedUnits(db);
+        var options = new EntityOptionsProvider(scopes, Catalog);
+        Assert.Equal(["KG - Kilogram", "M - Metre"], await Labels(options, ("label", "{Code} - {Name}"), ("active", "IsActive")));
+        Assert.Equal(["Mass", "Metre", "Old unit"], await Labels(options, ("label", "{Description}"), ("labelFallback", "Name")));
+        // where: a plain value is equality, an operator goes through the grid's filters
+        Assert.Equal(["Metre"], await Labels(options, ("where", """{ "Code": "M" }""")));
+        Assert.Equal(["Kilogram", "Old unit"], await Labels(options, ("where", """{ "Code": { "ne": "M" } }""")));
+        // orderBy keeps its order instead of the label's; limit caps the rows
+        Assert.Equal(["Old unit", "Metre", "Kilogram"], await Labels(options, ("orderBy", """["-CreatedDate"]""")));
+        Assert.Equal(["Kilogram", "Metre"], await Labels(options, ("orderBy", "CreatedDate"), ("limit", "2")));
+        Assert.Equal(["Old unit"], await Labels(options, ("orderBy", """["IsActive","Name"]"""), ("limit", "1")));
+
+        IEnumerable<string> Errors(string json) => options.ValidateParameters(JsonNode.Parse(json)!.AsObject()).Select(e => e.Pointer + " " + e.Code);
+        Assert.Empty(Errors("""{"entity":"MaterialUOM","value":"MaterialUOMId","label":"{Code} - {Name}","labelFallback":"Name","where":{"IsActive":true},"orderBy":["-CreatedDate"],"limit":200}"""));
+        Assert.Contains("/label not-readable", Errors("""{"entity":"MaterialUOM","value":"MaterialUOMId","label":"{Code} - {Nope}"}"""));
+        Assert.Contains("/label not-readable", Errors("""{"entity":"MaterialUOM","value":"MaterialUOMId","label":"{Code"}"""));
+        Assert.Contains("/labelFallback not-readable", Errors("""{"entity":"MaterialUOM","value":"MaterialUOMId","label":"Name","labelFallback":"Nope"}"""));
+        Assert.Contains("/orderBy not-readable", Errors("""{"entity":"MaterialUOM","value":"MaterialUOMId","label":"Name","orderBy":["-Nope"]}"""));
+        Assert.Contains("/limit wrong-type", Errors("""{"entity":"MaterialUOM","value":"MaterialUOMId","label":"Name","limit":0}"""));
+        Assert.Contains("/limit wrong-type", Errors("""{"entity":"MaterialUOM","value":"MaterialUOMId","label":"Name","limit":5000}"""));
+        Assert.NotEmpty(Errors("""{"entity":"MaterialUOM","value":"MaterialUOMId","label":"Name","where":{"Nope":1}}"""));
+    }
+
+    [Fact]
+    public async Task Under_a_read_grant_the_options_read_only_granted_fields_in_the_label_where_and_order()
+    {
+        var (scopes, db) = Setup(permission => permission != "Units.View");   // Orders.Create grants Name and IsActive only
+        SeedUnits(db);
+        var options = new EntityOptionsProvider(scopes, Granted);
+        Assert.Equal(["Kilogram", "Metre"], await Labels(options, ("label", "{Name}"), ("where", """{ "IsActive": true }"""), ("orderBy", "Name")));
+        Assert.Empty(await Labels(options, ("label", "{Code} - {Name}")));            // Code is not granted
+        Assert.Empty(await Labels(options, ("labelFallback", "Code")));
+        Assert.Empty(await Labels(options, ("where", """{ "Code": "M" }""")));
+        Assert.Empty(await Labels(options, ("orderBy", "-CreatedDate")));
+    }
+
     // ---- create
 
     private const string UomParameters = """{"entity":"MaterialUOM","map":{"code":"Code","name":"Name","conversionFactor":"ConversionFactor"},"required":["Code","Name"],"defaults":{"IsActive":true,"CreatedDate":"$now"},"unique":[{"fields":["Code"],"message":{"en":"Code taken.","fa":"کد تکراری است."}}]}""";
@@ -695,6 +768,50 @@ public sealed class EntityDefinitionsTests
         var grid = new EntityGridProvider(scopes, Stocked);
         Assert.Equal(1, (await grid.QueryAsync(WhereGrid("MaterialStock", """["OnHandQuantity"]""", """{ "$expr": "OnHandQuantity - ReservedQuantity > 5" }"""), CancellationToken.None)).Total);
         await Assert.ThrowsAsync<GridQueryException>(() => grid.QueryAsync(WhereGrid("MaterialStock", """["OnHandQuantity"]""", """{ "$expr": "OnHandQuantity <= ReorderPoint" }"""), CancellationToken.None));
+    }
+
+    // ---- SCRUM-1054 (E2): a lookup label template and a composed label column on the grid
+
+    private static readonly EntityCatalog Labelled = new EntityCatalog()
+        .Add<Crew>("CrewId", e => e.Read("Crews.View").Readable("Code", "Name", "IsActive").ReadFields("Crews.Pick", "Name"))
+        .Add<CrewMember>("CrewMemberId", e => e.Readable("CrewId", "EmployeeId", "IsActive"));
+
+    [Fact]
+    public async Task A_lookup_label_and_a_label_column_are_composed_from_readable_fields()
+    {
+        var (scopes, db) = Setup(); SeedStockAndCrews(db);
+        using (var ctx = PemsDbContextFactory.CreateInMemory(db))
+        {
+            ctx.Crews.Add(new Crew { CrewId = 3, Code = "", Name = "Three", IsActive = true });
+            ctx.CrewMembers.Add(new CrewMember { CrewMemberId = 3, CrewId = 3, EmployeeId = 9, RoleId = 1 });
+            ctx.SaveChanges();
+        }
+        var grid = new EntityGridProvider(scopes, Labelled);
+        GridDataRequest Members(string lookup) => new(GridRequest.FromQuery([new KeyValuePair<string, string?>("sort", "crewMemberId")]), "en", ["Admin"], "x",
+            new Dictionary<string, string?> { ["entity"] = "CrewMember", ["fields"] = """["CrewId"]""", ["search"] = "[]", ["lookups"] = $"[{lookup}]" });
+        async Task<string?[]> Crews(string lookup) => (await grid.QueryAsync(Members(lookup), CancellationToken.None)).Items.Cast<Dictionary<string, object?>>().Select(r => (string?)r["crew"]).ToArray();
+        Assert.Equal(["C1 - One", "C2 - Two", "Three"], await Crews("""{"name":"crew","entity":"Crew","foreignKey":"CrewId","label":"{Code} - {Name}"}"""));
+        Assert.Equal(["C1", "C2", "Three"], await Crews("""{"name":"crew","entity":"Crew","foreignKey":"CrewId","label":"Code","labelFallback":"Name"}"""));
+        Assert.Equal(["One", "Two", "Three"], await Crews("""{"name":"crew","entity":"Crew","foreignKey":"CrewId","label":"Name"}"""));   // a plain label, as before
+
+        var crews = await grid.QueryAsync(new GridDataRequest(GridRequest.FromQuery([new KeyValuePair<string, string?>("sort", "code")]), "en", ["Admin"], "x", new Dictionary<string, string?>
+            { ["entity"] = "Crew", ["fields"] = """["Code","Name"]""", ["search"] = "[]", ["labels"] = """[{"name":"title","template":"{Code} {Name}"}]""" }), CancellationToken.None);
+        Assert.Equal(["Three", "C1 One", "C2 Two"], crews.Items.Cast<Dictionary<string, object?>>().Select(r => (string?)r["title"]));
+
+        // under a read grant (Name only) the code in a template leaves the lookup empty, as a plain label it may not read does
+        var (granted, grantedDb) = Setup(permission => permission != "Crews.View");
+        SeedStockAndCrews(grantedDb);
+        var narrow = new EntityGridProvider(granted, Labelled);
+        async Task<string?[]> NarrowCrews(string lookup) => (await narrow.QueryAsync(Members(lookup), CancellationToken.None)).Items.Cast<Dictionary<string, object?>>().Select(r => (string?)r["crew"]).ToArray();
+        Assert.Equal(["One", "Two"], await NarrowCrews("""{"name":"crew","entity":"Crew","foreignKey":"CrewId","label":"{Name}"}"""));
+        Assert.Equal([null, null], await NarrowCrews("""{"name":"crew","entity":"Crew","foreignKey":"CrewId","label":"{Code} - {Name}"}"""));
+
+        IEnumerable<string> Errors(string json) => grid.ValidateParameters(JsonNode.Parse(json)!.AsObject()).Select(e => e.Pointer + " " + e.Code);
+        Assert.Empty(Errors("""{"entity":"Crew","fields":["Code","Name"],"labels":[{"name":"title","template":"{Code} {Name}"}]}"""));
+        Assert.Contains("/labels/0/template not-exposed", Errors("""{"entity":"Crew","fields":["Code"],"labels":[{"name":"title","template":"{Code} {Name}"}]}"""));
+        Assert.Contains("/labels/0/name required", Errors("""{"entity":"Crew","fields":["Code"],"labels":[{"template":"{Code}"}]}"""));
+        Assert.Contains("/lookups/0/label not-readable", Errors("""{"entity":"CrewMember","fields":["CrewId"],"lookups":[{"name":"crew","entity":"Crew","foreignKey":"CrewId","label":"{Code} - {Nope}"}]}"""));
+        Assert.Contains("/lookups/0/labelFallback not-readable", Errors("""{"entity":"CrewMember","fields":["CrewId"],"lookups":[{"name":"crew","entity":"Crew","foreignKey":"CrewId","label":"Code","labelFallback":"Nope"}]}"""));
     }
 
     [Fact]
