@@ -3,6 +3,12 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-04 - SCRUM-1109: Robust DEC B7, shift handover employee choices on entity-options (hamid)
+
+### Changed
+
+- SCRUM-1109: the people choices of the shift handover form (`shift-handover-employees`) are `entity-options` over `Employee` (the active employees by first name, label `{FirstName} {LastName}`), as `ShiftHandoverPage.EmployeeChoices` listed them; the operation is removed and `ShiftHandoverOperations` no longer takes the database context. Employee FirstName, LastName and IsActive are granted to `ShiftHandover.View` (B11).
+
 ## 2026-12-04 - SCRUM-1062: Robust DEC B9, store requisition stock material choices on the generic entity-options provider (hamid)
 
 ### Changed

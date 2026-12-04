@@ -5,7 +5,7 @@ public sealed record ShiftHandoverHeadRow(int ShiftHandoverId, string Outgoing, 
 public sealed record ShiftHandoverHistoryRow(string FromStatus, string ToStatus, string ChangedBy, DateTime ChangedDate, string Reason);
 
 /// <summary>
-/// Shift handovers (SCRUM-749) as read operations (list with a status filter, head and the status history, the people choices; the carried items are the entity grid shift-handover-items). The create, prepare, acknowledge and complete commands are attributes on
+/// Shift handovers (SCRUM-749) as read operations (list with a status filter, head and the status history; the carried items are the entity grid shift-handover-items and the people choices the entity-options source shift-handover-employees, SCRUM-1109). The create, prepare, acknowledge and complete commands are attributes on
 /// IShiftHandoverService (permissions ShiftHandover.Create, Prepare, Acknowledge, Complete, as before).
 /// </summary>
 public interface IShiftHandoverOperations
@@ -18,7 +18,4 @@ public interface IShiftHandoverOperations
 
     [PEMS.Application.Common.PemsOperation("ShiftHandoverPage", "History", "ShiftHandover.View")]
     Task<List<ShiftHandoverHistoryRow>> HistoryAsync(int id);
-
-    [PEMS.Application.Common.PemsOperation("ShiftHandoverPage", "EmployeeChoices", "ShiftHandover.View")]
-    Task<List<ReportChoiceRow>> EmployeeChoicesAsync();
 }
