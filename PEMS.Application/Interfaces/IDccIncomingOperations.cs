@@ -18,9 +18,6 @@ public interface IDccIncomingOperations
     [PemsOperation("DccIncoming", "Parties", "Correspondence.Create")]
     Task<List<DccChoice>> PartiesAsync();
 
-    [PemsOperation("DccIncoming", "Disciplines", "Correspondence.Create")]
-    Task<List<DccChoice>> DisciplinesAsync();
-
     [PemsOperation("DccIncoming", "Employees", "Correspondence.Create")]
     Task<List<DccChoice>> EmployeesAsync();
 }
