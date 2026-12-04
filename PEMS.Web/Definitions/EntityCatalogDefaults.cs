@@ -310,6 +310,20 @@ internal static class EntityCatalogDefaults
         // deletes them, with no bypass, as the Cartable operations had it (they checked no permission: the signed-in user and the owner decide). The lists, add and save stay operations
         .Add<LetterReminder>("LetterReminderId", e => e.Owner("OwnerUserId").Readable("IsDone").Writable("IsDone"))
         .Add<LetterRoutingRule>("LetterRoutingRuleId", e => e.Owner("OwnerUserId").Readable("Name", "IsActive").Writable("IsActive"))
+        // Robust DEC B4 COR (SCRUM-1079): letters, read with Correspondence.View (the letter pages' permission) through the rule of LetterVisibility / LetterAccessRules.CanView
+        // (SCRUM-1182): the author, an approver at any status, and after sending (not a pre-send status) a Public/Internal letter or one the user receives or is referred;
+        // Correspondence.Approve (and SystemAdmin) reads every letter. Read only: the lifecycle, compose and numbering stay operations (U5, U6). The fields the lists and B3's reports read
+        .Add<Letter>("LetterId", e => e.Read("Correspondence.View")
+            .Rows(s => s
+                .Owner("RegisteredById")
+                .Member<LetterApprovalStep>("LetterId", "LetterId", "ApproverUserId", EntityUserKey.UserId)
+                .All(g => g.Where("""{ "Status": { "notIn": ["Draft", "PendingApproval", "ReturnedForRevision", "Approved", "Rejected"] } }""")
+                    .Any(a => a.Where("""{ "ConfidentialityLevel": { "in": ["Public", "Internal"] } }""")
+                        .Member<LetterReferral>("LetterId", "LetterId", "ReferredToEmployeeId")
+                        .Member<LetterRecipient>("LetterId", "LetterId", "EmployeeId")))
+                .Bypass("Correspondence.Approve"))
+            .Readable("LetterNumber", "LetterType", "LetterDate", "Subject", "Status", "ConfidentialityLevel", "Priority", "Sender", "ProjectId", "DisciplineId", "ParentLetterId",
+                "ResponseRequired", "ResponseDueDate", "IsActive"))
         // Robust DEC B10 PUR (SCRUM-1052): purchase orders, read only with PurchaseOrder.View, the permission the PurchaseOrder list and detail operations checked; the fields the list
         // and detail show and the procurement reports read (B3). Create, approval, issue and lines stay on the PurchaseOrder operations (lifecycle, recipe step 6)
         .Add<PurchaseOrder>("PoId", e => e.Read("PurchaseOrder.View")

@@ -3,6 +3,16 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-04 - SCRUM-1079: Robust DEC B4, letters registered on the generic entity layer (hamid)
+
+### Added
+
+- SCRUM-1079: `Letter` is a registered entity, read with `Correspondence.View` through the row rule of `LetterVisibility`:
+  - the author and an approver at any status;
+  - after sending, a Public/Internal letter, or one the user receives or is referred;
+  - `Correspondence.Approve` (and SystemAdmin) reads every letter.
+- Read only. The lists, the lifecycle and compose stay operations for now (U4 to U6). The readable fields are those the letter lists and the correspondence reports (B3) read.
+
 ## 2026-12-04 - SCRUM-1113: Robust DEC B5, the task manager space registered read only (hamid)
 
 ### Added
