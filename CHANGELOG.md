@@ -3,6 +3,18 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-04 - SCRUM-1075, SCRUM-1174: Robust DEC B4, the delegation revoke on the generic entity layer (hamid)
+
+### Changed
+
+- SCRUM-1075: `LetterDelegation` is a registered entity, owned by the user who gave it (`DelegatorUserId`, no bypass). The action `cartable-delegation-revoke` runs on `entity.update`:
+  - a `compute` step always turns `IsActive` off;
+  - a `default` step stamps `RevokedDate` with `$now`, the server time with its time of day;
+  - a deny rule refuses a revoked delegation with the old text "The delegation was not found." (fa+en);
+  - `map` names IsActive only because entity.update needs a map; whatever is posted for it, the compute step overrides it, and RevokedDate is not mapped, so the client never sets it.
+- The operation `Cartable.RevokeDelegation` is removed. The service method stays, because the cartable service tests use it.
+- SCRUM-1174 (set fixed values and $now on update) is covered by the write transform (SCRUM-1064, SCRUM-1083) without new engine code. `compute` gives no time of day (`today()` is date only), so `$now` comes from a `default` step on the blank RevokedDate.
+
 ## 2026-12-04 - SCRUM-1108: Robust DEC B5, the maintenance group choices of the team forms on entity-options (hamid)
 
 ### Changed

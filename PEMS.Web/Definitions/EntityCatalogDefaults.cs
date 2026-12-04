@@ -372,6 +372,9 @@ internal static class EntityCatalogDefaults
                 .Owner("OwnerUserId", sharedWhenEmpty: true)
                 .All(g => g.Empty("OwnerUserId").Permission("Correspondence.Approve")))
             .Readable("Name", "OwnerUserId", "IsActive").Writable("IsActive"))
+        // Robust DEC B4 COR (SCRUM-1075): a letter delegation belongs to the user who gave it (DelegatorUserId): only they revoke it, as LetterDelegationService.RevokeAsync had it
+        // (no permission). The revoke turns IsActive off and stamps RevokedDate with the server time (entity.update transform). The lists and the create stay operations
+        .Add<LetterDelegation>("LetterDelegationId", e => e.Owner("DelegatorUserId").Readable("IsActive", "RevokedDate").Writable("IsActive"))
         // Robust DEC B4 COR (SCRUM-1079): letters, read with Correspondence.View (the letter pages' permission) through the rule of LetterVisibility / LetterAccessRules.CanView
         // (SCRUM-1182): the author, an approver at any status, and after sending (not a pre-send status) a Public/Internal letter or one the user receives or is referred;
         // Correspondence.Approve (and SystemAdmin) reads every letter. Read only: the lifecycle, compose and numbering stay operations (U5, U6). The fields the lists and B3's reports read
