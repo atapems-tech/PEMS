@@ -13,10 +13,69 @@
   },
   "payload": {
     "kind": "grid",
-    "provider": "operation",
+    "provider": "entity",
     "parameters": {
-      "model": "Production",
-      "action": "ActiveOrders"
+      "entity": "ProductionOrder",
+      "fields": [
+        "ProductionOrderId",
+        "OrderNumber",
+        "MaterialItemId",
+        "PlannedQuantity",
+        "UomId",
+        "Status",
+        "ProductionWorkCenterId",
+        "PlannedStartDate",
+        "PlannedFinishDate",
+        "IsActive"
+      ],
+      "where": {
+        "IsActive": true,
+        "Status": {
+          "in": [
+            "Planned",
+            "Released",
+            "InProgress",
+            "OnHold"
+          ]
+        }
+      },
+      "sort": [
+        "-ProductionOrderId"
+      ],
+      "limit": 20,
+      "lookups": [
+        {
+          "name": "materialCode",
+          "entity": "MaterialItem",
+          "foreignKey": "MaterialItemId",
+          "label": "MaterialCode"
+        },
+        {
+          "name": "materialDescription",
+          "entity": "MaterialItem",
+          "foreignKey": "MaterialItemId",
+          "label": "Description"
+        },
+        {
+          "name": "uom",
+          "entity": "MaterialUOM",
+          "foreignKey": "UomId",
+          "label": "Code"
+        },
+        {
+          "name": "workCenter",
+          "entity": "ProductionWorkCenter",
+          "foreignKey": "ProductionWorkCenterId",
+          "label": "Code"
+        }
+      ],
+      "counts": [
+        {
+          "name": "runCount",
+          "entity": "ProductionRun",
+          "foreignKey": "ProductionOrderId"
+        }
+      ]
     }
   }
 }

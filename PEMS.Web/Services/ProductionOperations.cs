@@ -10,7 +10,6 @@ namespace PEMS.Web.Services;
 public sealed class ProductionOperations(IProductionOrderService orders, IProductionRunService runs, IProductionRecipeService recipes, IProductionPlanningService planning, PEMSDbContext context) : IProductionOperations
 {
     private static ProductionOrderRow Row(ProductionOrderListDto o) => new(o.ProductionOrderId, o.OrderNumber, o.MaterialCode, o.MaterialDescription, o.PlannedQuantity, o.UomCode ?? "", o.Status, o.WorkCenterCode, o.PlannedStartDate, o.PlannedFinishDate, o.RunCount);
-    private static ProductionLossRow Row(ProductionLossDto l) => new(l.ProductionLossId, l.Quantity, l.UomCode ?? "", l.LossCategory, l.EmployeeName ?? "", l.TransactionDate, l.Notes ?? "");
     private static ProductionBatchRow Row(ProductionBatchDto b) => new(b.ProductionBatchId, b.BatchNumber, b.ProductionOrderId, b.OrderNumber, b.ProductionRunId, b.RunNumber, b.MaterialCode + " " + b.MaterialDescription, b.Quantity, b.UomCode ?? "", b.ProducedDate, b.QualityStatus,
         b.QualityStatusReason ?? "", b.QualityStatusChangedDate, b.QualityStatusChangedByName ?? "", b.Notes ?? "");
 
@@ -20,9 +19,6 @@ public sealed class ProductionOperations(IProductionOrderService orders, IProduc
         return [new ProductionSummaryRow(d.ActiveOrderCount, d.ReleasedOrderCount, d.ActiveRunCount, d.HeldRunCount, d.TodaysOutputQuantity, d.TodaysLossQuantity, d.UnresolvedReconciliationIssueCount)];
     }
 
-    public async Task<List<ProductionOrderRow>> ActiveOrdersAsync() => (await orders.GetDashboardAsync()).ActiveOrders.Select(Row).ToList();
-    public async Task<List<ProductionBatchRow>> RecentBatchesAsync() => (await orders.GetDashboardAsync()).RecentBatches.Select(Row).ToList();
-    public async Task<List<ProductionLossRow>> RecentLossesAsync() => (await orders.GetDashboardAsync()).RecentLosses.Select(Row).ToList();
     public async Task<List<ProductionOrderRow>> OrdersAsync(string? status = null, string? search = null) => (await orders.GetListAsync(1, 500, status, search)).Items.Select(Row).ToList();
 
     public async Task<List<ProductionOrderHeadRow>> OrderHeadAsync(int id)
