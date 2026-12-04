@@ -29,9 +29,6 @@ public interface IMaintenancePlanOperations
     [PEMS.Application.Common.PemsOperation("MaintenancePlanPage", "GenerateDueWorkOrders", "MaintenancePlan.Edit")]
     Task<(bool Success, string? Error)> GenerateDueWorkOrdersAsync(List<string> userRoles, int? employeeId);
 
-    [PEMS.Application.Common.PemsOperation("MaintenancePlanPage", "Deactivate", "MaintenancePlan.Edit")]
-    Task<(bool Success, string? Error)> DeactivateAsync(int planId);
-
     /// <summary>SCRUM-817: the assignments a plan can be created from (the choice step of the create page); optionally limited to one tag or strategy.</summary>
     [PEMS.Application.Common.PemsOperation("MaintenancePlanPage", "AssignmentChoices", "MaintenancePlan.Create")]
     Task<List<MaintenancePlanAssignmentRow>> AssignmentChoicesAsync(int? equipmentId = null, int? strategyId = null);
@@ -39,9 +36,6 @@ public interface IMaintenancePlanOperations
     /// <summary>SCRUM-817: the form of one assignment (the tag is read-only and comes from the assignment, never from the client).</summary>
     [PEMS.Application.Common.PemsOperation("MaintenancePlanPage", "FormOf", "MaintenancePlan.Create")]
     Task<List<MaintenancePlanFormRow>> FormOfAsync(int id);
-
-    [PEMS.Application.Common.PemsOperation("MaintenancePlanPage", "JobPlanChoices", "MaintenancePlan.Create")]
-    Task<List<ReportChoiceRow>> JobPlanChoicesAsync();
 
     /// <summary>SCRUM-817: creates the plan from an assignment; the equipment is derived on the server from the assignment, never accepted from the client.</summary>
     [PEMS.Application.Common.PemsOperation("MaintenancePlanPage", "Create", "MaintenancePlan.Create")]

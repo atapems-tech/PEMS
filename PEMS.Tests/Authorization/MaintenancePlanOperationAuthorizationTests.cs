@@ -78,7 +78,7 @@ public class MaintenancePlanOperationAuthorizationTests
     public void The_create_operations_require_the_permission_the_controller_checked_and_the_engine_checks_it_before_the_call()
     {
         var catalog = PEMS.Web.Definitions.OperationCatalog.Scan(typeof(PEMS.Application.Common.PemsOperationAttribute).Assembly);
-        foreach (var action in new[] { "Create", "FormOf", "AssignmentChoices", "JobPlanChoices" })
+        foreach (var action in new[] { "Create", "FormOf", "AssignmentChoices" })   // SCRUM-1128: the job plan choices are entity-options (JobPlan granted to MaintenancePlan.Create)
             Assert.Equal("MaintenancePlan.Create", catalog.Get("MaintenancePlanPage", action)!.Permission);
     }
 

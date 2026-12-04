@@ -49,15 +49,6 @@ public sealed class MaintenancePlanOperations(IMaintenancePlanService plans, IPM
         return governError is null ? (true, null) : (false, governError);
     }
 
-    public async Task<(bool Success, string? Error)> DeactivateAsync(int planId)
-    {
-        var plan = await context.MaintenancePlans.FirstOrDefaultAsync(x => x.MaintenancePlanId == planId);
-        if (plan is null) return (false, "NotFound");
-        plan.IsActive = false;
-        await context.SaveChangesAsync();
-        return (true, null);
-    }
-
     public async Task<List<MaintenancePlanAssignmentRow>> AssignmentChoicesAsync(int? equipmentId = null, int? strategyId = null) =>
         (await assignments.GetPlanEligibleAssignmentsAsync(equipmentId, strategyId)).Select(c => new MaintenancePlanAssignmentRow(c.AssignmentId, c.Tag, c.StrategyType,
             string.IsNullOrWhiteSpace(c.FailureModeName) ? (c.FailureModeNameFa ?? "") : c.FailureModeName, c.StrategyVersion, c.EquipmentClassName ?? "")).ToList();
@@ -70,10 +61,6 @@ public sealed class MaintenancePlanOperations(IMaintenancePlanService plans, IPM
             c.SuggestedTitle ?? "", c.RecommendedTriggerType ?? "", c.SuggestedIntervalDays,
             c.SuggestedIntervalDays.HasValue ? $"{c.SuggestedIntervalDays.Value} ({c.Equipment.CriticalityClass ?? "-"})" : "", PEMS.Domain.Common.RcmCodes.ScheduleMode.Fixed)];
     }
-
-    public async Task<List<ReportChoiceRow>> JobPlanChoicesAsync() =>
-        (await context.JobPlans.AsNoTracking().Where(x => x.IsActive).OrderBy(x => x.JobPlanNumber).Select(x => new { x.JobPlanId, x.JobPlanNumber, x.Title }).ToListAsync())
-            .Select(x => new ReportChoiceRow(x.JobPlanId.ToString(System.Globalization.CultureInfo.InvariantCulture), x.JobPlanNumber + " - " + x.Title)).ToList();
 
     public async Task<MaintenancePlanCreateStep> CreateAsync(PlanInputDto input, List<string> userRoles, int? employeeId, string? userName)
     {

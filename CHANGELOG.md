@@ -3,6 +3,13 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-04 - SCRUM-1128: Robust DEC B7, maintenance plan job plan choices and deactivate on the generic entity providers (hamid)
+
+### Changed
+
+- SCRUM-1128: the job plan choices of the maintenance plan form (`maintenance-plan-job-plans`) are `entity-options` over `JobPlan` (active, by number, label `{JobPlanNumber} - {Title}`), as `MaintenancePlanPage.JobPlanChoices` listed them; `JobPlan` grants JobPlanNumber, Title and IsActive to `MaintenancePlan.Create`.
+- Deactivating a plan (`maintenance-plan-deactivate`) is `entity.delete` with `deactivate: IsActive`, posted from the plans grid with a confirmation (the one-field confirm form is removed); `MaintenancePlan` gets Create/Edit/Delete permissions (MaintenancePlan.Create/Edit/Edit) and writes only IsActive. `MaintenancePlanPage.Deactivate` and `JobPlanChoices` are removed. The success text is fully Persian.
+
 ## 2026-12-04 - SCRUM-1191: a page or form parameter in the fixed where of the entity grid and entity-options (hamid)
 
 ### Added
