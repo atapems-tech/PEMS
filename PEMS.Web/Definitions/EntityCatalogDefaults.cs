@@ -513,5 +513,9 @@ internal static class EntityCatalogDefaults
         .Add<PartCatalogueTypeDesignation>("TypeDesignationId", e => e.Readable("Code", "SortOrder", "IsActive"))
         .Add<PartCatalogueTechnicalClass>("TechnicalClassId", e => e.Readable("Code", "Description", "IsActive"))
         .Add<PartCatalogueManufacturer>("ManufacturerId", e => e.Readable("Name", "IsLocal", "IsWrong", "IsActive"))
-        .Add<PartCatalogueSupplier>("SupplierId", e => e.Readable("Name", "IsActive"));
+        .Add<PartCatalogueSupplier>("SupplierId", e => e.Readable("Name", "IsActive"))
+        // B2 PRD (Robust DEC, SCRUM-1072): production recipes, list and head with Production.View and create with Production.Create, the permissions the recipe operations checked
+        .Add<ProductionRecipe>("ProductionRecipeId", e => e.Read("Production.View").Create("Production.Create")
+            .Readable("Code", "Name", "ProductionProductId", "ProductCode", "ProductName", "VersionNumber", "ManufacturingMode", "BaseOutputQuantity", "BaseOutputUnit", "IsActive", "Notes")
+            .Writable("Code", "Name", "ProductionProductId", "ProductCode", "ProductName", "VersionNumber", "ManufacturingMode", "BaseOutputQuantity", "BaseOutputUnit", "Notes"));
 }

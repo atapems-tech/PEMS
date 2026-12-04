@@ -4,7 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using PEMS.Application.Common;
 using PEMS.Application.Definitions;
-using PEMS.Application.Exceptions;
+using PEMS.Application.Grids;
 using PEMS.Application.Interfaces;
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
@@ -18,6 +18,7 @@ namespace PEMS.Tests.Definitions;
 public sealed class ProductionCreateDefinitionsTests
 {
     private static readonly OperationCatalog Catalog = OperationCatalog.Scan(typeof(PemsOperationAttribute).Assembly);
+    private static readonly EntityCatalog Entities = EntityCatalog.Default();
 
     [Fact]
     public async Task Order_create_from_shipped_action_keeps_equipment_warehouse_material_and_catalog_product_separate()
@@ -60,16 +61,47 @@ public sealed class ProductionCreateDefinitionsTests
         db.ProductionProducts.Add(product);
         await db.SaveChangesAsync();
 
-        Assert.True(await Submit(host, "production-recipe-create", ("code", "R-1"), ("name", "Recipe"),
+        var created = await CreateRecipe(host, ("code", " R-1 "), ("name", "Recipe"),
             ("baseOutputQuantity", "10"), ("productionProductId", Id(product.ProductionProductId)),
-            ("productCode", "OLD-SKU"), ("productName", "Historical label")));
+            ("productCode", "OLD-SKU"), ("productName", "Historical label"));
+        Assert.True(created.Ok, created.FormError?.ToString());
 
         var saved = await db.ProductionRecipes.AsNoTracking().SingleAsync();
         Assert.Equal(product.ProductionProductId, saved.ProductionProductId);
-        var reopened = Assert.Single(await scope.ServiceProvider.GetRequiredService<IProductionOperations>().RecipeHeadAsync(saved.ProductionRecipeId));
-        Assert.Equal("CAT-1 - Catalog product", reopened.CatalogProduct);
-        Assert.Equal("OLD-SKU", reopened.ProductCode);
-        Assert.Equal("Historical label", reopened.ProductName);
+        // Robust DEC B2 (SCRUM-1072): the defaults of the old operation (version 1, Hybrid, EA), the code trimmed, the recipe active
+        Assert.Equal(("R-1", 1, "Hybrid", "EA", true), (saved.Code, saved.VersionNumber, saved.ManufacturingMode, saved.BaseOutputUnit, saved.IsActive));
+        var reopened = Assert.Single(await Rows(host, "production-recipe-head", ("f.productionRecipeId", "eq:" + Id(saved.ProductionRecipeId))));
+        Assert.Equal("CAT-1 - Catalog product", reopened["catalogProduct"]);
+        Assert.Equal("OLD-SKU", reopened["productCode"]);
+        Assert.Equal("Historical label", reopened["productName"]);
+        Assert.Equal("Active", reopened["status"]);
+    }
+
+    [Fact]
+    public async Task Recipe_create_refuses_a_repeated_code_and_version_and_a_base_quantity_not_above_zero_and_the_list_counts_items()
+    {
+        using var host = NewHost();
+        using var scope = host.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<PEMSDbContext>();
+
+        Assert.True((await CreateRecipe(host, ("code", "R-1"), ("name", "Recipe"), ("baseOutputQuantity", "10"), ("versionNumber", "0"))).Ok);
+        Assert.False((await CreateRecipe(host, ("code", "R-1"), ("name", "Again"), ("baseOutputQuantity", "5"))).Ok);                  // R-1 version 1 again
+        Assert.True((await CreateRecipe(host, ("code", "R-1"), ("name", "Version 2"), ("baseOutputQuantity", "5"), ("versionNumber", "2"), ("manufacturingMode", "Process"))).Ok);
+        Assert.False((await CreateRecipe(host, ("code", "R-2"), ("name", "Zero"), ("baseOutputQuantity", "0"))).Ok);
+        Assert.False((await CreateRecipe(host, ("code", "R-3"), ("name", "Negative"), ("baseOutputQuantity", "-1"))).Ok);
+
+        var first = await db.ProductionRecipes.AsNoTracking().SingleAsync(r => r.VersionNumber == 1);
+        db.ProductionRecipeItems.AddRange(new ProductionRecipeItem { ProductionRecipeId = first.ProductionRecipeId, SequenceNo = 10, MaterialCode = "M-1", MaterialName = "Item 1", ItemType = "Input", Unit = "KG" },
+            new ProductionRecipeItem { ProductionRecipeId = first.ProductionRecipeId, SequenceNo = 20, MaterialCode = "M-2", MaterialName = "Item 2", ItemType = "Input", Unit = "KG" });
+        await db.SaveChangesAsync();
+
+        var list = await Rows(host, "production-recipes");
+        Assert.Equal([2, 1], list.Select(r => Convert.ToInt32(r["versionNumber"], CultureInfo.InvariantCulture)).ToList());   // by code, the newest version first
+        Assert.Equal([0L, 2L], list.Select(r => Convert.ToInt64(r["itemCount"], CultureInfo.InvariantCulture)).ToList());
+        var process = Assert.Single(await Rows(host, "production-recipes", ("f.mode", "Process")));                           // the mode filter of the page
+        Assert.Equal(2, Convert.ToInt32(process["versionNumber"], CultureInfo.InvariantCulture));
+        Assert.Equal(2, (await Rows(host, "production-recipes", ("f.mode", ""))).Count);                                       // no mode: every recipe
+        Assert.Single(await Rows(host, "production-recipes", ("q", "Version 2")));
     }
 
     [Fact]
@@ -96,8 +128,7 @@ public sealed class ProductionCreateDefinitionsTests
         Assert.False(await Submit(host, "production-order-create", ("materialItemId", Id(material.MaterialItemId)),
             ("productionWorkCenterId", Id(center.ProductionWorkCenterId)), ("plannedQuantity", "10"),
             ("productionProductId", Id(inactive.ProductionProductId))));
-        await Assert.ThrowsAsync<PemsValidationException>(() => Submit(host, "production-recipe-create",
-            ("code", "R-1"), ("name", "Recipe"), ("baseOutputQuantity", "10"), ("productionProductId", Id(inactive.ProductionProductId))));
+        Assert.False((await CreateRecipe(host, ("code", "R-1"), ("name", "Recipe"), ("baseOutputQuantity", "10"), ("productionProductId", Id(inactive.ProductionProductId)))).Ok);
         Assert.Empty(await db.ProductionOrders.ToListAsync());
         Assert.Empty(await db.ProductionRecipes.ToListAsync());
     }
@@ -115,7 +146,28 @@ public sealed class ProductionCreateDefinitionsTests
                 services.GetRequiredService<IProductionOrderService>(), null!,
                 services.GetRequiredService<IProductionRecipeService>(),
                 null!, services.GetRequiredService<PEMSDbContext>()))
+            .AddSingleton(Catalog)   // SCRUM-1072: the validation operation of recipe create
             .BuildServiceProvider();
+    }
+
+    // Robust DEC B2 (SCRUM-1072): recipe create runs on entity.create, with ValidateCreate as its validation operation
+    private static async Task<ActionOutcome> CreateRecipe(ServiceProvider host, params (string Name, string? Value)[] fields)
+    {
+        var action = Payload("action", "production-recipe-create");
+        Assert.Equal("entity.create", (string?)action["handler"]);
+        return await new EntityCreateAction(host.GetRequiredService<IServiceScopeFactory>(), Entities).ExecuteAsync(new ActionInvocation(fields.ToDictionary(x => x.Name, x => x.Value),
+            "en", [], null, action["parameters"]!.AsObject()), CancellationToken.None);
+    }
+
+    // The rows of a shipped entity grid data source, as the page asks for them
+    private static async Task<List<Dictionary<string, object?>>> Rows(ServiceProvider host, string key, params (string Name, string Value)[] query)
+    {
+        var source = Payload("data-source", key);
+        Assert.Equal("entity", (string?)source["provider"]);
+        var parameters = source["parameters"]!.AsObject().ToDictionary(p => p.Key, p => p.Value is JsonValue value && value.TryGetValue<string>(out var text) ? text : p.Value?.ToJsonString());
+        var page = await new EntityGridProvider(host.GetRequiredService<IServiceScopeFactory>(), Entities).QueryAsync(
+            new GridDataRequest(GridRequest.FromQuery(query.Select(q => new KeyValuePair<string, string?>(q.Name, q.Value))), "en", [], "planner", parameters), CancellationToken.None);
+        return page.Items.Cast<Dictionary<string, object?>>().ToList();
     }
 
     private static async Task<bool> Submit(ServiceProvider host, string key, params (string Name, string? Value)[] fields)

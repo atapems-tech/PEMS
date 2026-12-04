@@ -87,7 +87,7 @@
           "component": "data-grid",
           "options": {
             "id": "recipes",
-            "url": "/d/production-recipes?f.mode={{params.mode|url}}&f.search={{params.search|url}}",
+            "url": "/d/production-recipes?f.mode={{params.mode|url}}&q={{params.search|url}}",
             "idField": "productionRecipeId",
             "columns": [
               { "key": "code", "header": { "en": "Code", "fa": "کد" }, "width": 130 },

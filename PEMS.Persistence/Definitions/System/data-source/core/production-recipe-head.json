@@ -13,13 +13,40 @@
   },
   "payload": {
     "kind": "grid",
-    "provider": "operation",
+    "provider": "entity",
     "parameters": {
-      "model": "Production",
-      "action": "RecipeHead",
-      "args": {
-        "id": "param:id"
-      }
+      "entity": "ProductionRecipe",
+      "fields": [
+        "Code",
+        "Name",
+        "ProductionProductId",
+        "ProductCode",
+        "ProductName",
+        "VersionNumber",
+        "ManufacturingMode",
+        "BaseOutputQuantity",
+        "BaseOutputUnit",
+        "IsActive",
+        "Notes"
+      ],
+      "lookups": [
+        {
+          "name": "catalogProduct",
+          "entity": "ProductionProduct",
+          "foreignKey": "ProductionProductId",
+          "label": "{Code} - {Name}"
+        }
+      ],
+      "computed": [
+        {
+          "name": "status",
+          "expression": "if(IsActive == true, \"Active\", \"Inactive\")"
+        },
+        {
+          "name": "createdDate",
+          "expression": "today()"
+        }
+      ]
     }
   }
 }

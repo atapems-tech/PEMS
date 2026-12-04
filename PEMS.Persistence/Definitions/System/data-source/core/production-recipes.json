@@ -13,14 +13,46 @@
   },
   "payload": {
     "kind": "grid",
-    "provider": "operation",
+    "provider": "entity",
     "parameters": {
-      "model": "Production",
-      "action": "Recipes",
-      "args": {
-        "search": "param:search",
-        "mode": "param:mode"
-      }
+      "entity": "ProductionRecipe",
+      "fields": [
+        "Code",
+        "Name",
+        "ProductCode",
+        "ProductName",
+        "VersionNumber",
+        "ManufacturingMode",
+        "BaseOutputQuantity",
+        "BaseOutputUnit",
+        "IsActive"
+      ],
+      "search": [
+        "Code",
+        "Name",
+        "ProductCode",
+        "ProductName"
+      ],
+      "sort": [
+        "Code",
+        "-VersionNumber"
+      ],
+      "where": {
+        "ManufacturingMode": "param:mode?"
+      },
+      "counts": [
+        {
+          "name": "itemCount",
+          "entity": "ProductionRecipeItem",
+          "foreignKey": "ProductionRecipeId"
+        }
+      ],
+      "computed": [
+        {
+          "name": "status",
+          "expression": "if(IsActive == true, \"Active\", \"Inactive\")"
+        }
+      ]
     }
   }
 }
