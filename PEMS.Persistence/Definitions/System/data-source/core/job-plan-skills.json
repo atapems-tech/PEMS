@@ -13,12 +13,12 @@
   },
   "payload": {
     "kind": "provider",
-    "provider": "operation-options",
+    "provider": "entity-options",
     "parameters": {
-      "model": "JobPlanPage",
-      "action": "SkillChoices",
-      "value": "value",
-      "label": "label"
+      "entity": "Skill",
+      "value": "SkillId",
+      "label": "Name",
+      "active": "IsActive"
     }
   }
 }

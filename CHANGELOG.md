@@ -3,6 +3,16 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-04 - SCRUM-1127, SCRUM-1180: Robust DEC B7, the required skills of a job plan and the skill choices on the generic entity providers (hamid)
+
+### Fixed
+
+- SCRUM-1180: the "Required skills" table of the job plan page read the skill choice list (`job-plan-skills`, an option list) since the page became a definition (PR 451). It now reads the new entity grid `job-plan-required-skills` over `JobPlanRequiredSkill`, which shows each required skill (its name through a lookup on `Skill`), the minimum proficiency and the planned hours, as the page did before PR 451. The remove button posts the row's own key.
+
+### Changed
+
+- SCRUM-1127: the skill choices of "Add skill" (`job-plan-skills`) are `entity-options` over `Skill` (active ones, by name), read under the `JobPlan.View` grant of SCRUM-1181; the `JobPlanPage.SkillChoices` operation is removed. The materials table and the class and material choices wait: material code and description are not readable under `JobPlan.View` yet, and the "code - description" labels need the label template.
+
 ## 2026-12-04 - SCRUM-1115: Robust DEC B5, the task manager's fixed choices are inline fa+en options (hamid)
 
 ### Changed
