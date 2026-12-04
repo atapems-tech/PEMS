@@ -13,12 +13,13 @@
   },
   "payload": {
     "kind": "provider",
-    "provider": "operation-options",
+    "provider": "entity-options",
     "parameters": {
-      "model": "LetterCompose",
-      "action": "Parties",
-      "value": "value",
-      "label": "label"
+      "entity": "CorrespondentParty",
+      "value": "CorrespondentPartyId",
+      "label": "Name",
+      "active": "IsActive",
+      "orderBy": "Name"
     }
   }
 }

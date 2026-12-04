@@ -13,12 +13,13 @@
   },
   "payload": {
     "kind": "provider",
-    "provider": "operation-options",
+    "provider": "entity-options",
     "parameters": {
-      "model": "LetterDetail",
-      "action": "Departments",
-      "value": "value",
-      "label": "label"
+      "entity": "Department",
+      "value": "DepartmentId",
+      "label": "Name",
+      "active": "IsActive",
+      "orderBy": "Name"
     }
   }
 }
