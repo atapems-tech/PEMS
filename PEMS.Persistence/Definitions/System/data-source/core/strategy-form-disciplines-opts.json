@@ -13,12 +13,13 @@
   },
   "payload": {
     "kind": "provider",
-    "provider": "operation-options",
+    "provider": "entity-options",
     "parameters": {
-      "model": "StrategyForm",
-      "action": "Disciplines",
-      "value": "value",
-      "label": "label"
+      "entity": "Discipline",
+      "value": "DisciplineId",
+      "label": "Name",
+      "active": "IsActive",
+      "orderBy": "Name"
     }
   }
 }

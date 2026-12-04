@@ -12,11 +12,14 @@
     "fa": "دیسیپلین‌ها"
   },
   "payload": {
-    "kind": "grid",
-    "provider": "operation",
+    "kind": "provider",
+    "provider": "entity-options",
     "parameters": {
-      "model": "StrategyForm",
-      "action": "Disciplines"
+      "entity": "Discipline",
+      "value": "DisciplineId",
+      "label": "Name",
+      "active": "IsActive",
+      "orderBy": "Name"
     }
   }
 }
