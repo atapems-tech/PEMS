@@ -86,7 +86,9 @@ internal static class EntityCatalogDefaults
         .Add<EngineeringDocument>("DocumentId", e => e.Read("EngineeringDocuments.View").Readable("ProjectId", "DisciplineId", "DocumentNo", "Title", "Status", "CommentStatus", "IsActive", "CreatedDate",
             "ApprovedDate", "PlannedDate", "ActualDate")   // R6 (D-944-07): the Documents count of a project, read as the engineering documents list; B11 (SCRUM-1135): the fields the reports, executive and home figures of B3 read, with the Status/CommentStatus of the PendingApproval, Rejected and ReturnedWithComments rules
             // B5 PPL (SCRUM-1093, B11 OK): the Documents count of the disciplines grid, every document with a discipline as DisciplineMaster.List counted them for DisciplineMaster.View
-            .ReadFields("DisciplineMaster.View", "DisciplineId"))
+            .ReadFields("DisciplineMaster.View", "DisciplineId")
+            // B5 PPL (SCRUM-1105, B11 OK): the documents list of the discipline workspace (DisciplineWorkspace.Documents checked DisciplineWorkspace.View)
+            .ReadFields("DisciplineWorkspace.View", "DisciplineId", "ProjectId", "DocumentNo", "Title", "Status", "IsActive", "CreatedDate"))
         .Add<ApplicationUser>("Id", e => e.Roles(AdminRoles, null).Readable("UserName"))
         .Add<Permission>("PermissionId", e => e.Roles(AdminRoles, null).Readable("Name", "IsActive"))
         .Add<Employee>("EmployeeId", e => e.Roles(OrganizationRoles, OrganizationRoles)   // SCRUM-687: the edit form loads the row and entity.update writes the personal fields (the checks are the Employee.ValidateEdit operation)
