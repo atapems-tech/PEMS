@@ -13,15 +13,19 @@
   },
   "payload": {
     "kind": "provider",
-    "provider": "operation-options",
+    "provider": "entity-options",
     "parameters": {
-      "model": "EngDocForm",
-      "action": "Revisions",
-      "value": "value",
-      "label": "label",
-      "args": {
-        "documentId": "param:documentId"
-      }
-    }
+      "entity": "DocumentRevision",
+      "value": "RevisionId",
+      "label": "Rev {RevisionNo} ({Status})",
+      "where": {
+        "DocumentId": "param:documentId",
+        "IsActive": true
+      },
+      "orderBy": [
+        "-RevisionId"
+      ]
+    },
+    "permission": "EngineeringDocuments.Edit"
   }
 }
