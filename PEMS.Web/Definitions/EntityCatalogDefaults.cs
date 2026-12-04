@@ -48,6 +48,8 @@ internal static class EntityCatalogDefaults
             .ReadFields("VDR.View", "Name", "IsActive")
             // SCRUM-1130: the discipline choices of the DCC register-incoming form (B11; B5 agrees)
             .ReadFields("Correspondence.Create", "Name", "IsActive")
+            // SCRUM-1079 (B4 COR; B5 agrees): the discipline filter of the letters list (the LetterPage.Disciplines operation checked Correspondence.View)
+            .ReadFields("Correspondence.View", "Name", "IsActive")
             // SCRUM-1061 (B9): the discipline choices of the material item forms, read with MaterialItem.View
             .ReadFields("MaterialItem.View", "Name", "IsActive")
             // SCRUM-1063 (B9): the discipline choices of the material requisition forms, read with MaterialRequisition.Create
@@ -345,7 +347,9 @@ internal static class EntityCatalogDefaults
             .Readable("Code", "Name", "FunctionalLocationId", "EquipmentId", "Description", "IsActive", "CreatedDate").Writable("Code", "Name", "FunctionalLocationId", "EquipmentId", "Description"))
         // Letter templates (SCRUM-1068, Robust DEC B4): managing templates needs Correspondence.Approve, as the operations had it; the token check and the sample preview stay operations
         .Add<LetterTemplate>("LetterTemplateId", e => e.Read("Correspondence.Approve").Create("Correspondence.Approve").Edit("Correspondence.Approve")
-            .Readable("Name", "LetterType", "Subject", "Body", "Priority", "ConfidentialityLevel", "IsActive", "CreatedDate").Writable("Name", "LetterType", "Subject", "Body", "Priority", "ConfidentialityLevel", "IsActive"))
+            .Readable("Name", "LetterType", "Subject", "Body", "Priority", "ConfidentialityLevel", "IsActive", "CreatedDate").Writable("Name", "LetterType", "Subject", "Body", "Priority", "ConfidentialityLevel", "IsActive")
+            // SCRUM-1081 (B4 COR): the template choices of the letter compose form (the LetterCompose.Templates operation checked Correspondence.Create)
+            .ReadFields("Correspondence.Create", "Name", "IsActive"))
         // B9 WHS (Robust DEC, SCRUM-1058): stock per material and warehouse, and the inventory ledger, read only with MaterialItem.View, the permission the Inventory and MaterialItem read
         // operations check. The writes (receive, adjust, transfer, issue) stay on IMaterialStockService and IInventoryTransactionService: they post the ledger and the stock together
         .Add<MaterialStock>("MaterialStockId", e => e.Read("MaterialItem.View")
@@ -442,6 +446,8 @@ internal static class EntityCatalogDefaults
             // SCRUM-1171: the requisition choices of pre-procurement and the procurement package edit form (B10, agreed by B9)
             .ReadFields("PreProcurement.View", "MRNumber", "Description", "Status", "IsActive", "ProcurementPackageId")
             .ReadFields("ProcurementPackage.Edit", "MRNumber", "Description", "Status", "IsActive", "ProcurementPackageId")
+            // SCRUM-1081 (B4 COR; B9 agrees): the requisition choices of the letter compose and register-incoming forms (LetterCompose.Requisitions checked Correspondence.Create)
+            .ReadFields("Correspondence.Create", "MRNumber", "CreatedDate")
             // B5 PPL (SCRUM-1105, B9 OK): the MR list of the discipline workspace (DisciplineWorkspace.Mrs checked DisciplineWorkspace.View)
             .ReadFields("DisciplineWorkspace.View", "DisciplineId", "ProjectId", "MRNumber", "Status"))
         // Robust DEC B4 COR, cartable (SCRUM-1075): a personal reminder and a personal routing rule belong to their owner (OwnerUserId): the owner alone reads, switches, completes and

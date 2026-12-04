@@ -3,6 +3,25 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-04 - SCRUM-1081, SCRUM-1079: Robust DEC B4, the last letter choice lists on the generic entity providers (hamid)
+
+### Changed
+
+- SCRUM-1081: three letter compose choice lists now use `entity-options`, with the same rows and order as before:
+  - contact groups: the user's own active groups and the shared ones, shared first, then by name. The LetterContactGroup row scope already reads exactly these.
+  - templates: active, ordered by name. A read grant on Correspondence.Create keeps the old check.
+  - requisitions: the newest 200 by creation date, labelled with the MR number. A read grant on Correspondence.Create keeps the old check; B9 agrees.
+- SCRUM-1079: the project and discipline filters of the letters list now use the `entity` grid: active rows, ordered by name.
+  - Project reads have no permission of their own.
+  - Discipline gets a read grant on Correspondence.View, the permission the old operation checked; B5 agrees.
+- SCRUM-1077: the `letter-departments` grid, which no page uses, now reads active departments by name from the `entity` grid. The Correspondence.View grant on Department covers it.
+
+### Removed
+
+- The operations LetterCompose.Templates, LetterCompose.Requisitions, LetterPage.Projects, LetterPage.Disciplines and LetterDetail.Departments.
+  - LetterPagesOperations no longer takes the database context.
+  - Cartable.Groups stays: the group list and the compose save use it.
+
 ## 2026-12-04 - SCRUM-1130: the DCC documents waiting for issue run on the entity grid with a 10-row limit (hamid)
 
 ### Changed

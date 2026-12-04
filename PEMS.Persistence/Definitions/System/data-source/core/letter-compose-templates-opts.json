@@ -13,12 +13,16 @@
   },
   "payload": {
     "kind": "provider",
-    "provider": "operation-options",
+    "provider": "entity-options",
     "parameters": {
-      "model": "LetterCompose",
-      "action": "Templates",
-      "value": "value",
-      "label": "label"
+      "entity": "LetterTemplate",
+      "value": "LetterTemplateId",
+      "label": "Name",
+      "active": "IsActive",
+      "orderBy": [
+        "Name",
+        "LetterTemplateId"
+      ]
     }
   }
 }

@@ -1,16 +1,14 @@
 using System.Globalization;
-using Microsoft.EntityFrameworkCore;
 using PEMS.Application.Common;
 using PEMS.Application.DTOs;
 using PEMS.Application.Interfaces;
-using PEMS.Persistence.Context;
 using PEMS.Web.Helpers;
 using PEMS.Web.Security;
 
 namespace PEMS.Web.Services;
 
 /// <summary>SCRUM-828: the letter list, counters, export, dashboard and my referrals as operations (see <see cref="ILetterPagesOperations"/>).</summary>
-public sealed class LetterPagesOperations(ILetterService letters, ILetterReferralService referrals, ILetterCartableService cartable, ILetterReportService reports, IPermissionService permissions, ICurrentUserService currentUser, PEMSDbContext context) : ILetterPagesOperations
+public sealed class LetterPagesOperations(ILetterService letters, ILetterReferralService referrals, ILetterCartableService cartable, ILetterReportService reports, IPermissionService permissions, ICurrentUserService currentUser) : ILetterPagesOperations
 {
     private static readonly string[] KnownPriorities = ["Low", "Normal", "High", "Urgent"];
     private static int? Int(string? s) => int.TryParse(s, out var v) ? v : null;
@@ -84,9 +82,6 @@ public sealed class LetterPagesOperations(ILetterService letters, ILetterReferra
 
     public async Task<List<LetterListRow>> MyReferralsAsync()
         => currentUser.UserId == null ? [] : (await referrals.GetMyReferralsAsync(currentUser.UserId.Value)).Select(Row).ToList();
-
-    public async Task<List<LetterChoice>> ProjectsAsync() => await context.Projects.AsNoTracking().Where(x => x.IsActive).OrderBy(x => x.ProjectName).Select(x => new LetterChoice(x.ProjectId.ToString(), x.ProjectName)).ToListAsync();
-    public async Task<List<LetterChoice>> DisciplinesAsync() => await context.Disciplines.AsNoTracking().Where(x => x.IsActive).OrderBy(x => x.Name).Select(x => new LetterChoice(x.DisciplineId.ToString(), x.Name)).ToListAsync();
 
     // ---------------------------------------------------------------- cartable report
     private async Task<CartableReportDto> ReportDtoAsync(string? from, string? to)

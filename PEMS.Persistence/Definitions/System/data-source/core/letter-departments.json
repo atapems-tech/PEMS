@@ -13,10 +13,18 @@
   },
   "payload": {
     "kind": "grid",
-    "provider": "operation",
+    "provider": "entity",
     "parameters": {
-      "model": "LetterDetail",
-      "action": "Departments"
+      "entity": "Department",
+      "fields": [
+        "Name"
+      ],
+      "sort": [
+        "Name"
+      ],
+      "where": {
+        "IsActive": true
+      }
     }
   }
 }

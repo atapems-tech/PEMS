@@ -432,12 +432,14 @@
               {
                 "field": "projectId",
                 "source": "/d/letter-projects",
-                "valueField": "value"
+                "valueField": "projectId",
+                "labelField": "projectName"
               },
               {
                 "field": "disciplineId",
                 "source": "/d/letter-disciplines",
-                "valueField": "value"
+                "valueField": "disciplineId",
+                "labelField": "name"
               }
             ]
           }
