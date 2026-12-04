@@ -357,5 +357,13 @@ internal static class EntityCatalogDefaults
         .Add<ProcurementPackage>("ProcurementPackageId", e => e.Read("ProcurementPackage.View")
             .Readable("PackageNumber", "ProjectId", "DisciplineId", "Title", "Stage", "Status", "IsActive", "CreatedDate"))
         .Add<ProcurementApproval>("ProcurementApprovalId", e => e.Read("ProcurementPackage.View")
-            .Readable("ProcurementPackageId", "ApproverName", "Decision", "Comment", "ApprovalDate"));
+            .Readable("ProcurementPackageId", "ApproverName", "Decision", "Comment", "ApprovalDate"))
+        // Robust DEC B10 PUR (SCRUM-1057): contracts, their notices to proceed and their documents, read only with Contracts.View, the permission the ContractPage list, head,
+        // NTP and document operations checked; the fields those screens show and the reports read (B3). The lifecycle (review, approve, sign, NTP issue, terminate) stays on the operations
+        .Add<Contract>("ContractId", e => e.Read("Contracts.View")
+            .Readable("ContractNo", "ProjectId", "VendorId", "ScopeOfWork", "ContractValue", "Currency", "StartDate", "EndDate", "Status", "RequiresInspection", "IsActive", "CreatedDate"))
+        .Add<ContractNTP>("ContractNTPId", e => e.Read("Contracts.View")
+            .Readable("ContractId", "NTPNumber", "IssuedDate", "EffectiveStartDate", "Status"))
+        .Add<ContractDocument>("DocumentId", e => e.Read("Contracts.View")
+            .Readable("ContractId", "DocumentNo", "Title", "DocumentType", "ClauseReference", "Status", "CreatedDate"));
 }
