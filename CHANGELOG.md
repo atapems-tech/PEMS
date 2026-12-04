@@ -3,6 +3,12 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-04 - SCRUM-1058: Robust DEC B9, the inventory dashboard grids keep their row caps (hamid)
+
+### Fixed
+
+- SCRUM-1058: `inventory-low-stock` and `inventory-recent-transactions` take the entity grid `limit` (10 and 50 rows, the caps the removed operations really applied: the ledger service turned the requested 15 into its default page of 50), so the dashboard no longer pages past them.
+
 ## 2026-12-04 - SCRUM-1105: Robust DEC B5, the discipline workspace documents list on the entity grid (hamid)
 
 ### Changed
