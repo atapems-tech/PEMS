@@ -39,6 +39,12 @@ public static class EntityFilters
     /// <summary>SCRUM-1177: the signed-in user's employee id and user name as a value of a fixed <c>where</c>, resolved on the server by <see cref="SignedInUser"/>.</summary>
     public const string UserEmployeeId = "$user.employeeId", UserName = "$user.name";
 
+    /// <summary>
+    /// SCRUM-1191 (E1): the prefix of a page or form parameter as a value of a fixed <c>where</c> (<c>"DocumentId": "param:documentId"</c>), bound on the server by <see cref="BindParams"/>
+    /// from what the request names (the url filter of a grid, the query of an options list); a parameter the request does not give reads no row.
+    /// </summary>
+    public const string ParamPrefix = "param:";
+
     /// <summary>SCRUM-1054 (B10): the signed-in user's application user id (<c>AssignedByApplicationUserId = "$user.id"</c>), resolved on the server like the others.</summary>
     public const string UserId = "$user.id";
 
@@ -160,6 +166,50 @@ public static class EntityFilters
     /// <summary>SCRUM-1177: true for the value <c>"$user.employeeId"</c> or <c>"$user.name"</c>.</summary>
     public static bool IsUserValue(JsonNode? node) => node is JsonValue v && v.GetValueKind() == JsonValueKind.String && (string)v! is UserEmployeeId or UserName or UserId;
 
+    /// <summary>SCRUM-1191: true for a parameter value <c>"param:&lt;name&gt;"</c>.</summary>
+    public static bool IsParamValue(JsonNode? node)
+        => node is JsonValue v && v.GetValueKind() == JsonValueKind.String && (string)v! is var s && s.StartsWith(ParamPrefix, StringComparison.Ordinal) && s.Length > ParamPrefix.Length;
+
+    /// <summary>SCRUM-1191: true when a parameter value appears anywhere in <paramref name="node"/> (a where, an operator object, a list, the conditions of a "none" test).</summary>
+    public static bool HasParam(JsonNode? node) => node switch
+    {
+        JsonObject o => o.Any(e => HasParam(e.Value)),
+        JsonArray a => a.Any(HasParam),
+        _ => IsParamValue(node),
+    };
+
+    /// <summary>
+    /// SCRUM-1191 (E1): <paramref name="where"/> with every parameter value replaced by the request's value (<paramref name="value"/> gives it by name). A plain value of an entry becomes
+    /// <c>{ "eq": value }</c>, so it goes through this grammar and the text conversion of the grid filters; a value inside an operator, a list or a "none" test is replaced where it stands.
+    /// The same object when it names no parameter; null when a parameter it names is missing or blank, and the caller then reads no row (fail closed).
+    /// </summary>
+    public static JsonObject? BindParams(JsonObject? where, Func<string, string?> value)
+    {
+        if (where is null || !HasParam(where)) return where;
+        var missing = false;
+        JsonNode? Bind(JsonNode? node)
+        {
+            switch (node)
+            {
+                case JsonObject o:
+                    var copy = new JsonObject();
+                    foreach (var (k, v) in o) copy[k] = Bind(v);
+                    return copy;
+                case JsonArray a:
+                    return new JsonArray(a.Select(Bind).ToArray());
+                default:
+                    if (!IsParamValue(node)) return node?.DeepClone();
+                    var text = value(((string)node!)[ParamPrefix.Length..]);
+                    if (string.IsNullOrWhiteSpace(text)) { missing = true; return null; }
+                    return JsonValue.Create(text.Trim());
+            }
+        }
+        var bound = new JsonObject();
+        foreach (var (name, node) in where)
+            bound[name] = IsParamValue(node) ? new JsonObject { ["eq"] = Bind(node) } : Bind(node);
+        return missing ? null : bound;
+    }
+
     private static bool IsPath(string name) => name.Contains('.');
 
     // "$expr", or a path to it ("Crew.$expr": a computed comparison of the related row)
@@ -191,24 +241,26 @@ public static class EntityFilters
 
     /// <summary>
     /// Checks a fixed <c>where</c>: every name a readable property, a plain value that fits its type, an object form with known operators, a list for <c>in</c>/<c>notIn</c> (1 to 100 values without a comma),
-    /// and no ordering operator on a text or yes/no property.
+    /// and no ordering operator on a text or yes/no property. SCRUM-1191: with <paramref name="allowParams"/> (the where of an entity grid or an options list) a value may be a parameter
+    /// <c>"param:&lt;name&gt;"</c>, checked against the type when the request gives it; elsewhere such a text is an ordinary value, as before.
     /// </summary>
-    public static IReadOnlyList<DefinitionFieldError> Validate(EntityRegistration entity, JsonObject? where, string pointer, EntityCatalog? catalog = null)
+    public static IReadOnlyList<DefinitionFieldError> Validate(EntityRegistration entity, JsonObject? where, string pointer, EntityCatalog? catalog = null, bool allowParams = false)
     {
         var errors = new List<DefinitionFieldError>();
         if (where is null) return errors;
         foreach (var (name, node) in where)
         {
             var at = $"{pointer}/{name}";
-            if (IsPath(name)) { errors.AddRange(ValidatePath(entity, name, node, at, catalog)); continue; }
+            if (IsPath(name)) { errors.AddRange(ValidatePath(entity, name, node, at, catalog, allowParams)); continue; }
             if (name == ComputedKey) { errors.AddRange(ValidateComputed(entity, node, at)); continue; }
-            if (node is JsonObject test && test.ContainsKey(None)) { errors.AddRange(ValidateNone(entity, name, test, at, catalog)); continue; }
+            if (node is JsonObject test && test.ContainsKey(None)) { errors.AddRange(ValidateNone(entity, name, test, at, catalog, allowParams)); continue; }
             var pi = entity.Readable.Contains(name) ? entity.ClrType.GetProperty(name) : null;
             if (pi is null) { errors.Add(new(at, "not-readable", "Def_Err_NotReadable", $"'{name}' is not a readable property of {entity.Name}.")); continue; }
             var under = Nullable.GetUnderlyingType(pi.PropertyType) ?? pi.PropertyType;
             if (node is not JsonObject ops)
             {
-                if (IsUserValue(node)) { if (!FitsUserValue(under, (string)node!)) errors.Add(UserValueError(at, name, (string)node!)); }
+                if (allowParams && IsParamValue(node)) { }   // SCRUM-1191: a parameter, converted to the property's type when the request gives it
+                else if (IsUserValue(node)) { if (!FitsUserValue(under, (string)node!)) errors.Add(UserValueError(at, name, (string)node!)); }
                 else if (EntityJson.Convert(pi.PropertyType, node) is EntityJson.NotConvertible) errors.Add(new(at, "not-readable", "Def_Err_NotReadable", $"The value of '{name}' does not fit its type."));
                 continue;
             }
@@ -224,9 +276,10 @@ public static class EntityFilters
                     var list = value as JsonArray;
                     if (list is null || list.Count is 0 or > 100 || Values(list).Any(v => v.Contains(',')))
                         errors.Add(new(opAt, "wrong-type", "Def_Err_Type", $"'{op}' takes a list of 1 to 100 values without a comma."));
-                    else if (Values(list).Any(v => EntityJson.Convert(pi.PropertyType, v) is EntityJson.NotConvertible or null))
+                    else if (Values(list).Any(v => !(allowParams && v.StartsWith(ParamPrefix, StringComparison.Ordinal)) && EntityJson.Convert(pi.PropertyType, v) is EntityJson.NotConvertible or null))
                         errors.Add(new(opAt, "not-readable", "Def_Err_NotReadable", $"A value of '{op}' does not fit the type of '{name}'."));
                 }
+                else if (allowParams && IsParamValue(value)) { }   // SCRUM-1191: a parameter, converted when the request gives it
                 else if (IsUserValue(value))
                 {
                     if (op is not ("eq" or "ne")) errors.Add(new(opAt, "wrong-type", "Def_Err_Type", $"A signed-in user value goes with 'eq' or 'ne', not '{op}'."));
@@ -282,7 +335,7 @@ public static class EntityFilters
     /// SCRUM-1177: checks a path entry (<c>"Crew.IsActive": true</c>): the first part a reference navigation to an entity of the catalog whose key is readable here, and the rest a valid
     /// entry of the related entity's fixed <c>where</c> (its readable properties only; a longer path goes on the same way).
     /// </summary>
-    private static IEnumerable<DefinitionFieldError> ValidatePath(EntityRegistration entity, string name, JsonNode? node, string at, EntityCatalog? catalog)
+    private static IEnumerable<DefinitionFieldError> ValidatePath(EntityRegistration entity, string name, JsonNode? node, string at, EntityCatalog? catalog, bool allowParams)
     {
         var dot = name.IndexOf('.');
         var (head, rest) = (name[..dot], name[(dot + 1)..]);
@@ -290,7 +343,7 @@ public static class EntityFilters
         if (related is null || rest.Length == 0)
             return [new(at, "not-readable", "Def_Err_NotReadable", $"'{head}' is not a reference of {entity.Name} to a registered entity whose key is readable here.")];
         // the related entry is checked under its own name ({at}/{rest}); its errors are reported under this one ({at})
-        return Validate(related, new JsonObject { [rest] = node?.DeepClone() }, at, catalog)
+        return Validate(related, new JsonObject { [rest] = node?.DeepClone() }, at, catalog, allowParams)
             .Select(e => e with { Pointer = at + e.Pointer[(at.Length + 1 + rest.Length)..] }).ToList();
     }
 
@@ -345,7 +398,7 @@ public static class EntityFilters
     /// Checks a <c>"none"</c> test: alone in its object, on a list navigation of the entity to a registered entity, with <c>true</c> or conditions that are a valid fixed <c>where</c> of the
     /// related entity (its readable properties only).
     /// </summary>
-    private static IEnumerable<DefinitionFieldError> ValidateNone(EntityRegistration entity, string name, JsonObject test, string at, EntityCatalog? catalog)
+    private static IEnumerable<DefinitionFieldError> ValidateNone(EntityRegistration entity, string name, JsonObject test, string at, EntityCatalog? catalog, bool allowParams)
     {
         if (test.Count != 1) return [new(at, "wrong-type", "Def_Err_Type", "'none' stands alone in its object.")];
         var related = Related(entity.ClrType, name, catalog, out _);
@@ -353,7 +406,7 @@ public static class EntityFilters
         return test[None] switch
         {
             JsonValue v when v.GetValueKind() == JsonValueKind.True => [],
-            JsonObject conditions when conditions.Count > 0 => Validate(related, conditions, $"{at}/{None}", catalog),
+            JsonObject conditions when conditions.Count > 0 => Validate(related, conditions, $"{at}/{None}", catalog, allowParams),
             _ => [new($"{at}/{None}", "wrong-type", "Def_Err_Type", "'none' is true or the conditions on the related rows.")],
         };
     }

@@ -365,6 +365,7 @@ public sealed record EntityWhereRule(JsonObject Where) : EntityRowRule
         {
             if (node is JsonObject ops && ops.ContainsKey(EntityFilters.None)) return $"the field-value condition '{name}' tests related rows; a membership rule does that.";
             if (EntityFilters.IsUserValue(node) || node is JsonObject o && o.Any(op => EntityFilters.IsUserValue(op.Value))) return $"the field-value condition '{name}' names the user; an owner rule does that.";
+            if (EntityFilters.HasParam(node)) return $"the field-value condition '{name}' names a page parameter; a row rule has none (SCRUM-1191).";
         }
         return EntityFilters.Validate(entity, Operators(), "/rows", catalog).Select(e => e.Message).FirstOrDefault();   // SCRUM-1186: a path against the entities registered so far
     }
@@ -739,7 +740,7 @@ public sealed class EntityGridProvider(IServiceScopeFactory scopes, EntityCatalo
             if (!fields.Contains(s.TrimStart('-')) && !sortableComputed.Contains(s.TrimStart('-')))
                 errors.Add(new("/sort", "not-exposed", "Def_Err_NotReadable", $"The default sort '{s}' must be one of the fields or a sortable computed column."));
         // SCRUM-1177 (3c): the fixed where speaks the shared EntityFilters grammar (operators, a path through a reference, the signed-in user's values, a computed comparison)
-        if (parameters["where"] is JsonObject fixedWhere) errors.AddRange(EntityFilters.Validate(entity, fixedWhere, "/where", catalog));
+        if (parameters["where"] is JsonObject fixedWhere) errors.AddRange(EntityFilters.Validate(entity, fixedWhere, "/where", catalog, allowParams: true));   // SCRUM-1191: param:<name> from the url filter
         var presetNames = new HashSet<string>(StringComparer.Ordinal);
         if (parameters["presets"] is JsonObject presets)
             foreach (var (pname, pv) in presets)
@@ -812,11 +813,22 @@ public sealed class EntityGridProvider(IServiceScopeFactory scopes, EntityCatalo
         if (!EntityAccess.Covers(readable, entity, Used(request.Parameters, fields, Names("search"), Names("apply")))) throw new UnauthorizedAccessException();
         var grid = request.Grid.Sort.Count == 0 && Names("sort").Length > 0
             ? request.Grid with { Sort = Names("sort").Select(s => new GridSort(EntityCatalog.Camel(s.TrimStart('-')), s.StartsWith('-'))).ToList() } : request.Grid;
+        // SCRUM-1191 (E1): a parameter of the fixed where comes from the url equality filter of the same name ("f.documentId=eq:7" or "f.documentId=7"), which it consumes; a missing one reads no row
+        var whereJson = request.Parameters.GetValueOrDefault("where");
+        if (JsonNode.Parse(whereJson ?? "{}") is JsonObject paramWhere && EntityFilters.HasParam(paramWhere))
+        {
+            var consumed = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            var given = grid.Filters;
+            var bound = EntityFilters.BindParams(paramWhere, name => { consumed.Add(name); return given.FirstOrDefault(f => f.Op is "eq" or "" && string.Equals(f.Field, name, StringComparison.OrdinalIgnoreCase))?.Value; });
+            if (bound is null) return (Array.Empty<object>(), 0);
+            whereJson = bound.ToJsonString();
+            grid = grid with { Filters = given.Where(f => !(f.Op is "eq" or "" && consumed.Contains(f.Field))).ToList() };
+        }
         var method = typeof(EntityGridProvider).GetMethod(nameof(Query), BindingFlags.NonPublic | BindingFlags.Static)!.MakeGenericMethod(entity.ClrType);
         var computed = (JsonNode.Parse(request.Parameters.GetValueOrDefault("computed") ?? "[]") as JsonArray ?? []).OfType<JsonObject>()
             .Select(c => (Name: EntityJson.Str(c["name"]) ?? "", Expression: EntityJson.Str(c["expression"]) ?? "", Sortable: c["sortable"] is JsonValue sv && sv.TryGetValue<bool>(out var sb) && sb))
             .Where(c => c.Name.Length > 0 && c.Expression.Length > 0).ToList();
-        var (items, total) = await (Task<(List<Dictionary<string, object?>>, int)>)method.Invoke(null, [db, grid, fields, Names("search").ToHashSet(StringComparer.Ordinal), entity, request.Parameters.GetValueOrDefault("where"), request.Parameters.GetValueOrDefault("presets"), Names("apply"), visible,
+        var (items, total) = await (Task<(List<Dictionary<string, object?>>, int)>)method.Invoke(null, [db, grid, fields, Names("search").ToHashSet(StringComparer.Ordinal), entity, whereJson, request.Parameters.GetValueOrDefault("presets"), Names("apply"), visible,
             catalog, readable, SignedInUser.From(scope.ServiceProvider, request.UserName), computed.Where(c => c.Sortable).Select(c => (c.Name, c.Expression)).ToList(), ct])!;
 
         // related counts: one grouped query per count for the rows of this page only
@@ -1038,7 +1050,7 @@ public sealed class EntityOptionsProvider(IServiceScopeFactory scopes, EntityCat
         // SCRUM-1054 (E4): the grid's fixed where, an order and a cap
         if (parameters["where"] is { } where)
         {
-            if (where is JsonObject w) errors.AddRange(EntityFilters.Validate(entity, w, "/where", catalog));
+            if (where is JsonObject w) errors.AddRange(EntityFilters.Validate(entity, w, "/where", catalog, allowParams: true));   // SCRUM-1191: param:<name> from the field's optionsArgs
             else errors.Add(new("/where", "wrong-type", "Def_Err_Type", "parameters.where is an object (the entity grid's where)."));
         }
         if (parameters["orderBy"] is { } orderBy)
@@ -1066,6 +1078,8 @@ public sealed class EntityOptionsProvider(IServiceScopeFactory scopes, EntityCat
         var related = EntityLabel.Fields(label).Where(EntityLabel.IsRelated).Select(f => (Field: f, Reference: Related(entity, f, catalog))).ToList();
         if (related.Any(r => r.Reference is null)) return [];   // the catalog no longer has the reference the definition was checked with
         var where = JsonNode.Parse(p.GetValueOrDefault("where") ?? "{}") as JsonObject;
+        // SCRUM-1191 (E1): a parameter of the where comes from the request's query (the form field's optionsArgs, as operation-options reads param:); a missing one gives no option
+        if (EntityFilters.HasParam(where) && (where = EntityFilters.BindParams(where, name => request.Query?.GetValueOrDefault(name))) is null) return [];
         var orderBy = OrderBy(p.GetValueOrDefault("orderBy"));
         var limit = int.TryParse(p.GetValueOrDefault("limit"), NumberStyles.Integer, CultureInfo.InvariantCulture, out var cap) && cap is >= 1 and <= MaxRows ? cap : MaxRows;
         // SCRUM-1054: every property read (value, the label's placeholders and fallback, active, a plain where, the order) must be covered; a path and a computed where are held by EntityFilters
