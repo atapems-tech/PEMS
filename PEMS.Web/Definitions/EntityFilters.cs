@@ -240,7 +240,8 @@ public static class EntityFilters
     }
 
     // the employee id and the user id go into a whole-number property, the user name into a text property
-    private static bool FitsUserValue(Type under, string value) => value is UserEmployeeId or UserId ? under == typeof(int) || under == typeof(long) : under == typeof(string);
+    /// <summary>Whether a signed-in user value fits a property of the type <paramref name="under"/> (the type under Nullable); SCRUM-1064: the write values of <c>defaults</c> and <c>transform</c> use it too.</summary>
+    internal static bool FitsUserValue(Type under, string value) => value is UserEmployeeId or UserId ? under == typeof(int) || under == typeof(long) : under == typeof(string);
 
     /// <summary>
     /// SCRUM-1177: checks a computed comparison: a text of the expression language over the readable properties, that the database can run (<see cref="CompiledExpression.ToLinq"/>)
