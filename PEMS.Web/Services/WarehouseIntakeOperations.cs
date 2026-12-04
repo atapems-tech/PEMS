@@ -1,13 +1,11 @@
 using System.Globalization;
-using Microsoft.EntityFrameworkCore;
 using PEMS.Application.Interfaces;
 using PEMS.Domain.Entities;
-using PEMS.Persistence.Context;
 
 namespace PEMS.Web.Services;
 
 /// <summary>SCRUM-665: what WarehouseIntakeController showed and did, as operations over IWarehouseIntakeService (the service keeps the rules and the error keys).</summary>
-public sealed class WarehouseIntakeOperations(IWarehouseIntakeService service, PEMSDbContext context, IPermissionService permissions) : IWarehouseIntakeOperations
+public sealed class WarehouseIntakeOperations(IWarehouseIntakeService service, IPermissionService permissions) : IWarehouseIntakeOperations
 {
     private static string Number(decimal value) => value.ToString("0.###", CultureInfo.InvariantCulture);
 
@@ -31,10 +29,6 @@ public sealed class WarehouseIntakeOperations(IWarehouseIntakeService service, P
             l.SupplyCode == WorkOrderMaterialSupplyCodes.Stock ? l.UnsourcedQuantity : 0m,
             string.Join("; ", l.Requisitions.Select(r => $"{r.RequisitionNumber} · {r.WarehouseCode} · {r.Status} · {Number(r.Quantity)}")))).ToList();
     }
-
-    public async Task<List<ReportChoiceRow>> WarehousesAsync()
-        => (await context.Warehouses.AsNoTracking().Where(w => w.IsActive).OrderBy(w => w.Code).Select(w => new { w.WarehouseId, w.Code, w.Name }).ToListAsync())
-            .Select(w => new ReportChoiceRow(w.WarehouseId.ToString(CultureInfo.InvariantCulture), $"{w.Code} - {w.Name}")).ToList();
 
     public async Task<WarehouseIntakeResult> SourceAllAsync(int workOrderId, int warehouseId, WarehouseIntakeActor actor)
     {

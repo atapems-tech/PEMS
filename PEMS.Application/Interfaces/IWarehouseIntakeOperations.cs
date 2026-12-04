@@ -26,9 +26,6 @@ public interface IWarehouseIntakeOperations
     [PEMS.Application.Common.PemsOperation("WarehouseIntake", "Lines", "StoreRequisition.View")]
     Task<List<WarehouseIntakeLineRow>> LinesAsync(int workOrderId);
 
-    [PEMS.Application.Common.PemsOperation("WarehouseIntake", "Warehouses", "StoreRequisition.View")]
-    Task<List<ReportChoiceRow>> WarehousesAsync();
-
     /// <summary>Raises the Draft store requisition for every open stock line, each at its full unsourced quantity, from the chosen warehouse.</summary>
     [PEMS.Application.Common.PemsOperation("WarehouseIntake", "SourceAll", "StoreRequisition.Create")]
     Task<WarehouseIntakeResult> SourceAllAsync(int workOrderId, int warehouseId, WarehouseIntakeActor actor);
