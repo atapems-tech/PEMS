@@ -13,11 +13,18 @@
   },
   "payload": {
     "kind": "grid",
-    "provider": "operation",
+    "provider": "entity",
     "parameters": {
-      "model": "DisciplineWorkspace",
-      "action": "Disciplines",
-      "args": {}
+      "entity": "Discipline",
+      "fields": [
+        "Name"
+      ],
+      "where": {
+        "IsActive": true
+      },
+      "sort": [
+        "Name"
+      ]
     }
   }
 }

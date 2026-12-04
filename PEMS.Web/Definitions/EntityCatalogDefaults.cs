@@ -49,6 +49,8 @@ internal static class EntityCatalogDefaults
             .ReadFields("MaterialItem.View", "Name", "IsActive")
             // SCRUM-1063 (B9): the discipline choices of the material requisition forms, read with MaterialRequisition.Create
             .ReadFields("MaterialRequisition.Create", "Name", "IsActive")
+            // B5 PPL (SCRUM-1105): the discipline choices of the discipline workspace page and task form (DisciplineWorkspace.Disciplines checked DisciplineWorkspace.View)
+            .ReadFields("DisciplineWorkspace.View", "Name", "IsActive")
             // SCRUM-1181: the discipline of a maintenance group (B5 team-groups); the employee form choices of B5 (roles)
             .ReadFields("Team.View", "Name").ReadFieldsForRoles(OrganizationRoles, "Name", "IsActive"))   // B5 (SCRUM-1093): activate / deactivate through entity.toggle and the creation date of entity.create; SCRUM-1171: the discipline choices and labels of pre-procurement and the procurement packages (B10)
         .Add<SoDPolicy>("SoDPolicyId", e => e.Roles(AdminRoles, AdminRoles)
