@@ -83,4 +83,61 @@ public sealed class EntityFiltersTests
         Assert.Equal(["/where/Status required"], Codes("""{ "Status": { } }"""));
         Assert.Empty(EntityFilters.Validate(Projects, null, "/where"));
     }
+
+    // SCRUM-1051 (E1): the "has no related rows" test on a list navigation, as the vendor list counts its overdue VDR items (open, planned before now, never submitted)
+    private static readonly EntityCatalog Vdr = new EntityCatalog()
+        .Add<VDRItem>("DocumentId", e => e.Readable("WorkflowStatus", "PlannedFirstIssueDate", "VendorId"))
+        .Add<VDRSubmission>("VDRSubmissionId", e => e.Readable("VDRItemId", "ReviewCategory"));   // VendorTransmittalNo is a property this registration does not make readable
+
+    private static readonly EntityRegistration VdrItems = Vdr.Get("VDRItem")!;
+
+    private static readonly List<VDRItem> Items =
+    [
+        new() { DocumentId = 1, WorkflowStatus = "Planned", PlannedFirstIssueDate = new DateTime(2026, 1, 1) },
+        new() { DocumentId = 2, WorkflowStatus = "Planned", PlannedFirstIssueDate = new DateTime(2026, 1, 1), Submissions = [new() { VDRSubmissionId = 20, VDRItemId = 2, ReviewCategory = "B" }] },
+        new() { DocumentId = 3, WorkflowStatus = "Closed", PlannedFirstIssueDate = new DateTime(2026, 1, 1) },
+        new() { DocumentId = 4, WorkflowStatus = "Planned", PlannedFirstIssueDate = null },
+        new() { DocumentId = 5, WorkflowStatus = "Planned", PlannedFirstIssueDate = new DateTime(2026, 1, 1), Submissions = [new() { VDRSubmissionId = 50, VDRItemId = 5, ReviewCategory = "A" }] },
+    ];
+
+    private static int[] ItemIds(IEnumerable<VDRItem> rows) => rows.Select(v => v.DocumentId).Order().ToArray();
+
+    [Fact]
+    public void None_keeps_the_rows_without_related_rows_and_combines_with_the_other_operators()
+    {
+        var overdue = EntityFilters.FromWhere(JsonNode.Parse("""{ "WorkflowStatus": { "ne": "Closed" }, "PlannedFirstIssueDate": { "lt": "$now" }, "Submissions": { "none": true } }""") as JsonObject);
+        Assert.Contains(new GridFilter("Submissions", EntityFilters.None, ""), overdue);
+        Assert.Equal([1], ItemIds(EntityFilters.Apply(Items.AsQueryable(), VdrItems, overdue, Vdr)));
+        // with conditions: no related row that matches them (item 5 has a submission, but not of category B)
+        var noB = EntityFilters.FromWhere(JsonNode.Parse("""{ "Submissions": { "none": { "ReviewCategory": "B" } } }""") as JsonObject);
+        Assert.Equal([1, 3, 4, 5], ItemIds(EntityFilters.Apply(Items.AsQueryable(), VdrItems, noB, Vdr)));
+        var noAorB = EntityFilters.FromWhere(JsonNode.Parse("""{ "Submissions": { "none": { "ReviewCategory": { "in": ["A", "B"] } } } }""") as JsonObject);
+        Assert.Equal([1, 3, 4], ItemIds(EntityFilters.Apply(Items.AsQueryable(), VdrItems, noAorB, Vdr)));
+        // the predicate (a filtered count) selects the same rows
+        var predicate = EntityFilters.Predicate<VDRItem>(VdrItems, overdue, Vdr)!.Compile();
+        Assert.Equal([1], ItemIds(Items.Where(predicate)));
+    }
+
+    [Fact]
+    public void None_is_refused_on_anything_but_a_navigation_to_a_registered_entity_and_its_conditions_use_the_related_readable_properties_only()
+    {
+        // a related condition on a property the related registration does not make readable
+        var hidden = EntityFilters.FromWhere(JsonNode.Parse("""{ "Submissions": { "none": { "VendorTransmittalNo": "T-1" } } }""") as JsonObject);
+        Assert.Throws<GridQueryException>(() => EntityFilters.Apply(Items.AsQueryable(), VdrItems, hidden, Vdr).ToList());
+        // the related entity is not registered in this catalog
+        var itemsOnly = new EntityCatalog().Add<VDRItem>("DocumentId", e => e.Readable("WorkflowStatus"));
+        Assert.Throws<GridQueryException>(() => EntityFilters.Apply(Items.AsQueryable(), itemsOnly.Get("VDRItem")!, [new GridFilter("Submissions", EntityFilters.None, "")], itemsOnly).ToList());
+        // not a list navigation
+        Assert.Throws<GridQueryException>(() => EntityFilters.Apply(Items.AsQueryable(), VdrItems, [new GridFilter("WorkflowStatus", EntityFilters.None, "")], Vdr).ToList());
+
+        string[] Codes(string json, EntityCatalog catalog) => EntityFilters.Validate(catalog.Get("VDRItem")!, JsonNode.Parse(json) as JsonObject, "/where", catalog).Select(e => e.Pointer + " " + e.Code).ToArray();
+        Assert.Empty(Codes("""{ "Submissions": { "none": true }, "WorkflowStatus": { "ne": "Closed" } }""", Vdr));
+        Assert.Empty(Codes("""{ "Submissions": { "none": { "ReviewCategory": { "in": ["A", "B"] } } } }""", Vdr));
+        Assert.Equal(["/where/Submissions/none/VendorTransmittalNo not-readable"], Codes("""{ "Submissions": { "none": { "VendorTransmittalNo": "T-1" } } }""", Vdr));
+        Assert.Equal(["/where/Submissions not-readable"], Codes("""{ "Submissions": { "none": true } }""", itemsOnly));
+        Assert.Equal(["/where/WorkflowStatus not-readable"], Codes("""{ "WorkflowStatus": { "none": true } }""", Vdr));
+        Assert.Equal(["/where/Submissions wrong-type"], Codes("""{ "Submissions": { "none": true, "eq": 1 } }""", Vdr));
+        Assert.Equal(["/where/Submissions/none wrong-type"], Codes("""{ "Submissions": { "none": false } }""", Vdr));
+        Assert.Equal(["/where/Submissions/none wrong-type"], Codes("""{ "Submissions": { "none": { } } }""", Vdr));
+    }
 }
