@@ -13,13 +13,23 @@
   },
   "payload": {
     "kind": "grid",
-    "provider": "operation",
+    "provider": "entity",
     "parameters": {
-      "model": "RcmFmeaPage",
-      "action": "RcmAnalyses",
-      "args": {
-        "equipmentClassId": "param:id"
-      }
+      "entity": "RCMAnalysis",
+      "fields": [
+        "Revision",
+        "Status",
+        "PreparedBy",
+        "ApprovedBy",
+        "ApprovedAt"
+      ],
+      "where": {
+        "IsActive": true,
+        "EquipmentClassId": "param:id"
+      },
+      "sort": [
+        "-Revision"
+      ]
     }
   }
 }
