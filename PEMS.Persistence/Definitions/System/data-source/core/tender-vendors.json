@@ -2,7 +2,7 @@
   "kind": "data-source",
   "key": "tender-vendors",
   "appKey": "core",
-  "version": 1,
+  "version": 2,
   "title": {
     "en": "Invited vendors",
     "fa": "فروشندگان دعوت‌شده"
@@ -13,13 +13,27 @@
   },
   "payload": {
     "kind": "grid",
-    "provider": "operation",
+    "provider": "entity",
+    "permission": "Tender.View",
     "parameters": {
-      "model": "TenderDetails",
-      "action": "Vendors",
-      "args": {
-        "id": "param:id"
-      }
+      "entity": "TenderInvitedVendor",
+      "fields": [
+        "TenderId",
+        "VendorId",
+        "QualificationConfirmed"
+      ],
+      "search": [],
+      "where": {
+        "IsActive": true
+      },
+      "lookups": [
+        {
+          "name": "vendor",
+          "entity": "Vendor",
+          "foreignKey": "VendorId",
+          "label": "Name"
+        }
+      ]
     }
   }
 }

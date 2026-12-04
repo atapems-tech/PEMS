@@ -3,6 +3,12 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-04 - SCRUM-1056: Robust DEC B10, tender invited vendors on the entity grid; Vendor names readable under Tender.View (hamid)
+
+### Changed
+
+- The invited vendors of a tender (`tender-vendors`) read `TenderInvitedVendor` through the generic entity grid (active invitations, filtered by the tender on the details page) with the vendor name as a lookup; `Tender.View` stays on the data source. `Vendor` gets the read grant `Tender.View` on `Name`, a parity grant: Tender.View users saw these names before (coordinator, 2026-12-04).
+
 ## 2026-12-04 - SCRUM-1053: Robust DEC B10, IRN vendor choices on entity-options; IRN.Create kept on the choices (hamid)
 
 ### Changed
