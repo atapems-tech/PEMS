@@ -3,6 +3,11 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-04 - SCRUM-1179: plan row for the equipment read permission decision (hamid)
+
+### Added
+
+- SCRUM-1179 (Robust DEC B6 domain decision): plan row 1179. The equipment page reads are open to every signed-in user while the Equipment entity needs Equipment.View; the owner decides which access is meant before the reads move to the generic providers.
 ## 2026-12-04 - SCRUM-1172: Robust DEC B12 (LIB) 3b, the contextual help button and drawer are registered components (hamid)
 
 ### Changed
