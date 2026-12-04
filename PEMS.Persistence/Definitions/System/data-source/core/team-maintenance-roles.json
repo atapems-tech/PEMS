@@ -13,12 +13,15 @@
   },
   "payload": {
     "kind": "provider",
-    "provider": "operation-options",
+    "provider": "entity-options",
     "parameters": {
-      "model": "Team",
-      "action": "MaintenanceRoles",
-      "value": "value",
-      "label": "label"
+      "entity": "MaintenanceRole",
+      "value": "MaintenanceRoleId",
+      "label": "{Name} ({Discipline.Name})",
+      "active": "IsActive",
+      "orderBy": [
+        "Name"
+      ]
     }
   }
 }
