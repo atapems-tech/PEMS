@@ -1265,4 +1265,28 @@ public sealed class EntityDefinitionsTests
         Assert.Equal("""{"CrewId":{"eq":"3"},"EmployeeId":{"in":["4","8"]}}""", EntityFilters.BindParams(JsonNode.Parse("""{ "CrewId": "param:a", "EmployeeId": { "in": ["param:b", "8"] } }""")!.AsObject(), n => n == "a" ? " 3 " : "4")!.ToJsonString());
         Assert.Null(EntityFilters.BindParams(JsonNode.Parse("""{ "CrewId": "param:a", "EmployeeId": "param:b" }""")!.AsObject(), n => n == "a" ? "3" : null));
     }
+
+    [Fact]
+    public void An_optional_parameter_binds_when_given_and_drops_only_its_condition_when_missing()
+    {
+        // SCRUM-1105 (B5): "param:<name>?" binds like a parameter when the request gives it; missing or blank, only the condition that holds it is left out
+        var where = JsonNode.Parse("""{ "CrewId": "param:crewId", "EmployeeId": "param:employeeId?", "IsActive": true }""")!.AsObject();
+        Assert.Equal("""{"CrewId":{"eq":"3"},"EmployeeId":{"eq":"8"},"IsActive":true}""", EntityFilters.BindParams(where, n => n == "crewId" ? "3" : "8")!.ToJsonString());   // given
+        Assert.Equal("""{"CrewId":{"eq":"3"},"IsActive":true}""", EntityFilters.BindParams(where, n => n == "crewId" ? "3" : null)!.ToJsonString());   // missing: dropped
+        Assert.Equal("""{"CrewId":{"eq":"3"},"IsActive":true}""", EntityFilters.BindParams(where, n => n == "crewId" ? "3" : "  ")!.ToJsonString());   // blank: dropped
+        Assert.Null(EntityFilters.BindParams(where, n => n == "crewId" ? null : "8"));   // the required parameter next to it still fails closed
+        // the smallest condition: one operator of an operator object, the whole in-list, and an object left empty
+        Assert.Equal("""{"EmployeeId":{"lte":"9"}}""", EntityFilters.BindParams(JsonNode.Parse("""{ "EmployeeId": { "gte": "param:from?", "lte": "9" } }""")!.AsObject(), _ => null)!.ToJsonString());
+        Assert.Equal("""{"IsActive":true}""", EntityFilters.BindParams(JsonNode.Parse("""{ "EmployeeId": { "in": ["param:a?", "8"] }, "IsActive": true }""")!.AsObject(), _ => null)!.ToJsonString());
+        Assert.Equal("{}", EntityFilters.BindParams(JsonNode.Parse("""{ "EmployeeId": { "gte": "param:from?" } }""")!.AsObject(), _ => null)!.ToJsonString());
+        // the name is the text between the prefix and the "?"; "param:?" names nothing
+        Assert.Equal(("employeeId", true), EntityFilters.ParamOf(JsonValue.Create("param:employeeId?"))!.Value);
+        Assert.Equal(("crewId", false), EntityFilters.ParamOf(JsonValue.Create("param:crewId"))!.Value);
+        Assert.False(EntityFilters.IsParamValue(JsonValue.Create("param:?")));
+        // allowed where a parameter is (a grid or options where), refused by a row rule
+        var crewMember = Stocked.Get("CrewMember")!;
+        Assert.Empty(EntityFilters.Validate(crewMember, JsonNode.Parse("""{ "CrewId": "param:crewId", "EmployeeId": "param:employeeId?" }""")!.AsObject(), "/where", Stocked, allowParams: true));
+        Assert.Empty(new EntityGridProvider(null!, Stocked).ValidateParameters(JsonNode.Parse("""{ "entity": "CrewMember", "fields": ["IsActive"], "where": { "CrewId": "param:crewId", "EmployeeId": "param:employeeId?" }, "limit": 50 }""")!.AsObject()));
+        Assert.Throws<InvalidOperationException>(() => new EntityCatalog().Add<Letter>("LetterId", e => e.Rows(s => s.Where("""{ "Subject": "param:s?" }""")).Readable("Subject", "Status")));
+    }
 }
