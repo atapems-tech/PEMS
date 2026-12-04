@@ -26,7 +26,8 @@ public sealed record EntityRegistration(string Name, Type ClrType, string KeyPro
 /// SCRUM-1171: a narrow read grant: a user who holds <paramref name="Permission"/> (and not the entity's own read) may read only <paramref name="Fields"/> (the key included), on every
 /// read path (grid, counts, lookups, options, record loader, aggregate, filters), within the entity's row scope. Read only: it never opens a write.
 /// </summary>
-public sealed record EntityReadGrant(string Permission, IReadOnlySet<string> Fields);
+/// <remarks>SCRUM-1181: a grant held through a role names <paramref name="Roles"/> (matched like <see cref="EntityBuilder{T}.Roles"/>) instead of a permission.</remarks>
+public sealed record EntityReadGrant(string? Permission, IReadOnlySet<string> Fields, IReadOnlyCollection<string>? Roles = null);
 
 /// <summary>Fluent registration of one entity: <c>.Add&lt;Department&gt;("DepartmentId", e => e.Create("Module.Create").Roles(["Admin"]).Readable("Code","Name").Writable("Code","Name"))</c>.</summary>
 public sealed class EntityBuilder<T> where T : class
@@ -36,7 +37,7 @@ public sealed class EntityBuilder<T> where T : class
     internal readonly List<string> ReadableNames = [], WritableNames = [];
     internal Action<T>? Hook;
     internal EntityRowScope? Scope;
-    internal readonly List<(string Permission, string[] Fields)> Grants = [];
+    internal readonly List<(string? Permission, string[]? Roles, string[] Fields)> Grants = [];
 
     /// <summary>"Module.Action" needed to read; null = any signed-in user.</summary>
     public EntityBuilder<T> Read(string? permission) { ReadPermission = permission; return this; }
@@ -51,7 +52,9 @@ public sealed class EntityBuilder<T> where T : class
     /// SCRUM-1171: a user with <paramref name="permission"/> reads only <paramref name="fields"/> (each one of <see cref="Readable"/>; the key is always added), for the option lists and labels another
     /// module shows today under its own permission. Additive: several grants per entity; the readers of the full permission are unchanged; no write is opened.
     /// </summary>
-    public EntityBuilder<T> ReadFields(string permission, params string[] fields) { Grants.Add((permission, fields)); return this; }
+    public EntityBuilder<T> ReadFields(string permission, params string[] fields) { Grants.Add((permission, null, fields)); return this; }
+    /// <summary>SCRUM-1181: the same narrow read for a user in one of <paramref name="roles"/> (for the lists that today check a role, not a permission).</summary>
+    public EntityBuilder<T> ReadFieldsForRoles(string[] roles, params string[] fields) { Grants.Add((null, roles, fields)); return this; }
     /// <summary>A technical step for a row before it is saved (a normalized name the framework needs); not a business rule.</summary>
     public EntityBuilder<T> BeforeCreate(Action<T> hook) { Hook = hook; return this; }
     /// <summary>
@@ -81,13 +84,14 @@ public sealed class EntityCatalog
             if (!props.Contains(name)) throw new InvalidOperationException($"{typeof(T).Name} has no property '{name}'.");
         if (b.Scope is not null && b.Scope.Check(typeof(T)) is { } wrong) throw new InvalidOperationException($"{typeof(T).Name}: {wrong}");
         var readable = b.ReadableNames.Append(keyProperty).ToHashSet(StringComparer.Ordinal);
-        foreach (var (permission, fields) in b.Grants)   // SCRUM-1171: a grant names a permission and readable fields only
+        foreach (var (permission, grantRoles, fields) in b.Grants)   // SCRUM-1171: a grant names a permission (SCRUM-1181: or roles) and readable fields only
         {
-            if (string.IsNullOrWhiteSpace(permission) || fields.Length == 0) throw new InvalidOperationException($"{typeof(T).Name}: a read grant needs a permission and at least one field.");
+            var holder = permission is null ? grantRoles is { Length: > 0 } r && r.All(x => !string.IsNullOrWhiteSpace(x)) : !string.IsNullOrWhiteSpace(permission);
+            if (!holder || fields.Length == 0) throw new InvalidOperationException($"{typeof(T).Name}: a read grant needs a permission or roles and at least one field.");
             foreach (var f in fields)
-                if (!readable.Contains(f)) throw new InvalidOperationException($"{typeof(T).Name}: the read grant of {permission} names '{f}', which is not readable.");
+                if (!readable.Contains(f)) throw new InvalidOperationException($"{typeof(T).Name}: the read grant of {permission ?? string.Join(",", grantRoles!)} names '{f}', which is not readable.");
         }
-        var grants = b.Grants.Select(g => new EntityReadGrant(g.Permission, g.Fields.Append(keyProperty).ToHashSet(StringComparer.Ordinal))).ToList();
+        var grants = b.Grants.Select(g => new EntityReadGrant(g.Permission, g.Fields.Append(keyProperty).ToHashSet(StringComparer.Ordinal), g.Roles)).ToList();
         var entityName = typeof(T).Name.Split('`')[0];
         _entities[entityName] = new EntityRegistration(entityName, typeof(T), keyProperty, b.ReadPermission, b.CreatePermission, b.EditPermission, b.DeletePermission, b.ReadRoles, b.WriteRoles,
             readable, b.WritableNames.ToHashSet(StringComparer.Ordinal), b.Hook is null ? null : o => b.Hook((T)o), b.Scope, grants);
@@ -114,7 +118,7 @@ internal static class EntityAccess
 
     /// <summary>
     /// SCRUM-1171: the properties this user may read: every readable one with the entity's read permission and roles (<see cref="EntityRegistration.Readable"/> itself), else the fields of the read
-    /// grants whose permission the user holds (the roles of the full read do not apply to a grant), else null (nothing).
+    /// grants whose permission (SCRUM-1181: or one of whose roles) the user holds (the roles of the full read do not apply to a grant), else null (nothing).
     /// </summary>
     public static async Task<IReadOnlySet<string>?> ReadableAsync(IServiceProvider scope, EntityRegistration e, IReadOnlyCollection<string> roles, CancellationToken ct)
     {
@@ -123,7 +127,8 @@ internal static class EntityAccess
         var access = scope.GetRequiredService<IDefinitionAccess>();
         HashSet<string>? granted = null;
         foreach (var grant in grants)
-            if (await access.CanOpenAsync(grant.Permission, roles, ct)) (granted ??= new HashSet<string>(StringComparer.Ordinal)).UnionWith(grant.Fields);
+            if (grant.Roles is { } grantRoles ? grantRoles.Any(r => roles.Contains(r, StringComparer.OrdinalIgnoreCase)) : await access.CanOpenAsync(grant.Permission, roles, ct))
+                (granted ??= new HashSet<string>(StringComparer.Ordinal)).UnionWith(grant.Fields);
         return granted;
     }
 
