@@ -236,9 +236,6 @@ public sealed class WorkOrderDetailsOperations(PEMSDbContext context, ICurrentUs
         return await q.OrderBy(x => x.DisplayOrder).ThenBy(x => x.Name).Select(x => new WorkOrderChoiceRow(x.Code, x.Code + " - " + x.Name)).ToListAsync();
     }
 
-    public async Task<List<WorkOrderChoiceRow>> FailureCauseOptionsAsync(int id)
-        => await context.FailureCauses.AsNoTracking().Where(x => x.IsActive).OrderBy(x => x.DisplayOrder).ThenBy(x => x.Name).Select(x => new WorkOrderChoiceRow(x.Code, x.Code + " - " + x.Name)).ToListAsync();
-
     public async Task<(bool Success, string? Error)> LegacyAdvanceAsync(int id, int? assignedTeamId = null, string? failureModeCode = null, string? failureCauseCode = null, string? rootCause = null, decimal? downtimeHours = null, string? reason = null,
         string? failureEffect = null, string? correctiveAction = null, decimal? contractorCost = null, string? contractorName = null)
     {

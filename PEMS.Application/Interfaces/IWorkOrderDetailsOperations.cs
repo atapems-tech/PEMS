@@ -81,9 +81,6 @@ public interface IWorkOrderDetailsOperations
     [PEMS.Application.Common.PemsOperation("WorkOrderDetail", "FailureModeOptions", "WorkOrder.View")]
     Task<List<WorkOrderChoiceRow>> FailureModeOptionsAsync(int id);
 
-    [PEMS.Application.Common.PemsOperation("WorkOrderDetail", "FailureCauseOptions", "WorkOrder.View")]
-    Task<List<WorkOrderChoiceRow>> FailureCauseOptionsAsync(int id);
-
     /// <summary>The linear step of a legacy work order (no workflow instance): the next status of the flow, with the rules of the old controller (Edit; closing needs Approve; completing waits for an open discipline review).</summary>
     [PEMS.Application.Common.PemsOperation("WorkOrderDetail", "LegacyAdvance", "WorkOrder.Edit")]
     Task<(bool Success, string? Error)> LegacyAdvanceAsync(int id, int? assignedTeamId = null, string? failureModeCode = null, string? failureCauseCode = null, string? rootCause = null, decimal? downtimeHours = null, string? reason = null,
