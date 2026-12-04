@@ -3,6 +3,13 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-04 - SCRUM-1105: Robust DEC B5 engine turn, an optional page parameter in a fixed where (hamid)
+
+### Added
+
+- SCRUM-1105: `"param:<name>?"`, an optional parameter in the fixed `where` of an `entity` grid or `entity-options` (next to B11's `param:<name>`, SCRUM-1191). When the request gives it, it binds the same way. When it is missing or blank, only the condition that holds it is dropped: the entry, the operator, or the whole `in`/`notIn` list; an operator object left empty drops in turn. A required parameter next to it still reads no row when missing. A row rule refuses it, as it refuses `param:`.
+- Tests: `An_optional_parameter_binds_when_given_and_drops_only_its_condition_when_missing` (given, missing, blank, a required one failing closed, the smallest condition, the name, the grid check and the row-rule refusal). The how-to lists both parameter forms.
+
 ## 2026-12-04 - SCRUM-1069: Robust DEC B9, the choice lists of the part catalogue request form on entity-options (hamid)
 
 ### Changed

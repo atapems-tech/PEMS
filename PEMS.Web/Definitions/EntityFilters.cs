@@ -42,8 +42,13 @@ public static class EntityFilters
     /// <summary>
     /// SCRUM-1191 (E1): the prefix of a page or form parameter as a value of a fixed <c>where</c> (<c>"DocumentId": "param:documentId"</c>), bound on the server by <see cref="BindParams"/>
     /// from what the request names (the url filter of a grid, the query of an options list); a parameter the request does not give reads no row.
+    /// SCRUM-1105 (B5): <c>"param:&lt;name&gt;?"</c> is an optional parameter: bound the same way when the request gives it, and when it is missing or blank only the condition that holds it is
+    /// dropped (a project filter that applies when a project is chosen); a required parameter next to it still reads no row when missing.
     /// </summary>
     public const string ParamPrefix = "param:";
+
+    /// <summary>SCRUM-1105 (B5): the suffix of an optional parameter (<c>"param:projectId?"</c>).</summary>
+    public const string OptionalParamSuffix = "?";
 
     /// <summary>SCRUM-1054 (B10): the signed-in user's application user id (<c>AssignedByApplicationUserId = "$user.id"</c>), resolved on the server like the others.</summary>
     public const string UserId = "$user.id";
@@ -166,9 +171,18 @@ public static class EntityFilters
     /// <summary>SCRUM-1177: true for the value <c>"$user.employeeId"</c> or <c>"$user.name"</c>.</summary>
     public static bool IsUserValue(JsonNode? node) => node is JsonValue v && v.GetValueKind() == JsonValueKind.String && (string)v! is UserEmployeeId or UserName or UserId;
 
-    /// <summary>SCRUM-1191: true for a parameter value <c>"param:&lt;name&gt;"</c>.</summary>
-    public static bool IsParamValue(JsonNode? node)
-        => node is JsonValue v && v.GetValueKind() == JsonValueKind.String && (string)v! is var s && s.StartsWith(ParamPrefix, StringComparison.Ordinal) && s.Length > ParamPrefix.Length;
+    /// <summary>SCRUM-1191: true for a parameter value <c>"param:&lt;name&gt;"</c>; SCRUM-1105: or an optional one, <c>"param:&lt;name&gt;?"</c>.</summary>
+    public static bool IsParamValue(JsonNode? node) => ParamOf(node) is not null;
+
+    /// <summary>SCRUM-1105 (B5): the name of a parameter value and whether it is optional (<c>"param:projectId?"</c>); null for any other value or a parameter without a name.</summary>
+    public static (string Name, bool Optional)? ParamOf(JsonNode? node)
+    {
+        if (node is not JsonValue v || v.GetValueKind() != JsonValueKind.String || (string)v! is not { } s || !s.StartsWith(ParamPrefix, StringComparison.Ordinal)) return null;
+        var name = s[ParamPrefix.Length..];
+        var optional = name.EndsWith(OptionalParamSuffix, StringComparison.Ordinal);
+        if (optional) name = name[..^OptionalParamSuffix.Length];
+        return name.Length > 0 ? (name, optional) : null;
+    }
 
     /// <summary>SCRUM-1191: true when a parameter value appears anywhere in <paramref name="node"/> (a where, an operator object, a list, the conditions of a "none" test).</summary>
     public static bool HasParam(JsonNode? node) => node switch
@@ -182,31 +196,45 @@ public static class EntityFilters
     /// SCRUM-1191 (E1): <paramref name="where"/> with every parameter value replaced by the request's value (<paramref name="value"/> gives it by name). A plain value of an entry becomes
     /// <c>{ "eq": value }</c>, so it goes through this grammar and the text conversion of the grid filters; a value inside an operator, a list or a "none" test is replaced where it stands.
     /// The same object when it names no parameter; null when a parameter it names is missing or blank, and the caller then reads no row (fail closed).
+    /// SCRUM-1105 (B5): a missing or blank OPTIONAL parameter (<c>"param:projectId?"</c>) drops only the smallest condition that holds it: the entry of a plain value, the operator it is the
+    /// value of, or the whole list of an <c>in</c> / <c>notIn</c>; an operator object (or the conditions of a "none" test) left empty drops in turn. The rest of the where stays.
     /// </summary>
     public static JsonObject? BindParams(JsonObject? where, Func<string, string?> value)
     {
         if (where is null || !HasParam(where)) return where;
         var missing = false;
-        JsonNode? Bind(JsonNode? node)
+        // Drop: the node held a missing optional parameter, so the condition it belongs to is left out
+        (JsonNode? Node, bool Drop) Bind(JsonNode? node)
         {
             switch (node)
             {
                 case JsonObject o:
                     var copy = new JsonObject();
-                    foreach (var (k, v) in o) copy[k] = Bind(v);
-                    return copy;
+                    foreach (var (k, v) in o)
+                    {
+                        var b = Bind(v);
+                        if (!b.Drop) copy[k] = b.Node;
+                    }
+                    return o.Count > 0 && copy.Count == 0 ? (null, true) : (copy, false);
                 case JsonArray a:
-                    return new JsonArray(a.Select(Bind).ToArray());
+                    var items = a.Select(Bind).ToList();
+                    return items.Any(i => i.Drop) ? (null, true) : (new JsonArray(items.Select(i => i.Node).ToArray()), false);
                 default:
-                    if (!IsParamValue(node)) return node?.DeepClone();
-                    var text = value(((string)node!)[ParamPrefix.Length..]);
-                    if (string.IsNullOrWhiteSpace(text)) { missing = true; return null; }
-                    return JsonValue.Create(text.Trim());
+                    if (ParamOf(node) is not { } param) return (node?.DeepClone(), false);
+                    var text = value(param.Name);
+                    if (!string.IsNullOrWhiteSpace(text)) return (JsonValue.Create(text.Trim()), false);
+                    if (param.Optional) return (null, true);
+                    missing = true;
+                    return (null, false);
             }
         }
         var bound = new JsonObject();
         foreach (var (name, node) in where)
-            bound[name] = IsParamValue(node) ? new JsonObject { ["eq"] = Bind(node) } : Bind(node);
+        {
+            var b = Bind(node);
+            if (b.Drop) continue;
+            bound[name] = IsParamValue(node) ? new JsonObject { ["eq"] = b.Node } : b.Node;
+        }
         return missing ? null : bound;
     }
 
