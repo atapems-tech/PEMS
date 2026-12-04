@@ -13,12 +13,15 @@
   },
   "payload": {
     "kind": "provider",
-    "provider": "operation-options",
+    "provider": "entity-options",
     "parameters": {
-      "model": "Team",
-      "action": "TeamNodes",
-      "value": "value",
-      "label": "label"
+      "entity": "Team",
+      "value": "TeamId",
+      "label": "{Name} ({NodeKind})",
+      "active": "IsActive",
+      "orderBy": [
+        "Name"
+      ]
     }
   }
 }

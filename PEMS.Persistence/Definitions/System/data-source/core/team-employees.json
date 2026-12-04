@@ -13,12 +13,16 @@
   },
   "payload": {
     "kind": "provider",
-    "provider": "operation-options",
+    "provider": "entity-options",
     "parameters": {
-      "model": "Team",
-      "action": "Employees",
-      "value": "value",
-      "label": "label"
+      "entity": "Employee",
+      "value": "EmployeeId",
+      "label": "{FirstName} {LastName}",
+      "active": "IsActive",
+      "orderBy": [
+        "FirstName",
+        "LastName"
+      ]
     }
   }
 }

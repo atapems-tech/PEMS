@@ -99,10 +99,6 @@ public sealed class TeamOperations(PEMSDbContext context, ITeamService teams, IO
         => (await context.MaintenanceGroups.AsNoTracking().Include(x => x.Discipline).Where(x => x.IsActive).OrderBy(x => x.Name).Select(x => new { x.MaintenanceGroupId, x.Name, Discipline = x.Discipline!.Name }).ToListAsync())
             .Select(x => new TeamChoiceRow(Id(x.MaintenanceGroupId), $"{x.Name} ({x.Discipline})")).ToList();
 
-    public async Task<List<TeamChoiceRow>> EmployeesAsync()
-        => (await context.Employees.AsNoTracking().Where(x => x.IsActive).OrderBy(x => x.FirstName).ThenBy(x => x.LastName).Select(x => new { x.EmployeeId, Name = x.FirstName + " " + x.LastName }).ToListAsync())
-            .Select(x => new TeamChoiceRow(Id(x.EmployeeId), x.Name)).ToList();
-
     public async Task<List<TeamChoiceRow>> MaintenanceRolesAsync()
         => (await context.MaintenanceRoles.AsNoTracking().Include(x => x.Discipline).Where(x => x.IsActive).OrderBy(x => x.Name).Select(x => new { x.MaintenanceRoleId, x.Name, Discipline = x.Discipline!.Name }).ToListAsync())
             .Select(x => new TeamChoiceRow(Id(x.MaintenanceRoleId), $"{x.Name} ({x.Discipline})")).ToList();
@@ -124,9 +120,6 @@ public sealed class TeamOperations(PEMSDbContext context, ITeamService teams, IO
             foreach (var c in FlattenNodes(t.Children)) yield return c;
         }
     }
-
-    public async Task<List<TeamChoiceRow>> TeamNodesAsync()
-        => Flatten(await organization.GetOrganizationTreeAsync()).Where(t => t.IsActive).OrderBy(t => t.Name).Select(t => new TeamChoiceRow(Id(t.TeamId), $"{t.Name} ({t.NodeKind})")).ToList();
 
     public async Task<List<TeamChoiceRow>> VacantPositionsAsync()
         => Flatten(await organization.GetOrganizationTreeAsync()).Where(t => t.IsActive).SelectMany(t => t.Positions.Where(p => p.IsActive && p.IsVacant).Select(p => new TeamChoiceRow(Id(p.PositionId), $"{t.Name} — {p.Title}"))).OrderBy(x => x.Label).ToList();
