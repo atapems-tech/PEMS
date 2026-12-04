@@ -255,6 +255,37 @@ public sealed class EntityDefinitionsTests
         Assert.Contains("/transform wrong-type", Errors("""{"entity":"TaskItem","map":{"title":"Title"},"transform":[]}"""));
     }
 
+    // ---- SCRUM-1093 (B5): the normalize kinds of a transform (upper, lower, list) and a unique separated list against other properties
+
+    [Fact]
+    public async Task Normalize_steps_and_a_unique_list_check_the_items_against_the_other_rows()
+    {
+        var (scopes, db) = Setup();
+        var catalog = new EntityCatalog().Add<Discipline>("DisciplineId", e => e.Readable("Code", "Name", "ImportAliases").Writable("Code", "Name", "ImportAliases"));
+        var create = new EntityCreateAction(scopes, catalog);
+        var p = JsonNode.Parse("""{"entity":"Discipline","map":{"code":"Code","name":"Name","aliases":"ImportAliases"},"required":["Code"],"transform":{"Code":[{"kind":"lower"}],"ImportAliases":[{"kind":"list","separator":";"}]},"unique":[{"fields":["ImportAliases"],"separator":";","against":["Code","ImportAliases"],"ignoreEmpty":true,"message":{"en":"Taken.","fa":"تکراری است."}}]}""")!.AsObject();
+        ActionInvocation Act(params (string, string?)[] values) => new(values.ToDictionary(v => v.Item1, v => v.Item2), "en", ["Admin"], "x", p);
+        Assert.Empty(create.ValidateParameters(p));
+        Assert.True((await create.ExecuteAsync(Act(("code", " AB "), ("name", "First"), ("aliases", " x ;; Y;x ")), CancellationToken.None)).Ok);   // joined with the separator
+        Assert.True((await create.ExecuteAsync(Act(("code", "CD"), ("name", "Second"), ("aliases", " ; ")), CancellationToken.None)).Ok);             // no item: blank, not checked
+        Assert.Equal("Taken.", (await create.ExecuteAsync(Act(("code", "EF"), ("name", "Third"), ("aliases", "z;y")), CancellationToken.None)).FieldErrors!["aliases"].Resolve(new CultureInfo("en")));
+        Assert.False((await create.ExecuteAsync(Act(("code", "EF"), ("name", "Third"), ("aliases", "AB")), CancellationToken.None)).Ok);   // another row's code
+        Assert.True((await create.ExecuteAsync(Act(("code", "EF"), ("name", "Third"), ("aliases", "first;a")), CancellationToken.None)).Ok);   // Name is not compared; "a" is only part of "ab"
+        using (var ctx = PemsDbContextFactory.CreateInMemory(db))
+        {
+            var rows = await ctx.Disciplines.OrderBy(d => d.Name).Select(d => new { d.Code, d.ImportAliases }).ToListAsync();
+            Assert.Equal(["ab x;Y", "cd ", "ef first;a"], rows.Select(r => $"{r.Code} {r.ImportAliases}"));
+        }
+
+        IEnumerable<string> Errors(string json) => create.ValidateParameters(JsonNode.Parse(json)!.AsObject()).Select(e => e.Pointer + " " + e.Code);
+        Assert.Contains("/transform/ConversionFactor/0/kind wrong-type", new EntityCreateAction(scopes, Catalog).ValidateParameters(JsonNode.Parse("""{"entity":"MaterialUOM","map":{"code":"Code"},"transform":{"ConversionFactor":[{"kind":"upper"}]}}""")!.AsObject()).Select(e => e.Pointer + " " + e.Code));
+        Assert.Contains("/transform/Code/0/separator required", Errors("""{"entity":"Discipline","map":{"code":"Code"},"transform":{"Code":[{"kind":"list"}]}}"""));
+        Assert.Contains("/transform/Code/0/join wrong-type", Errors("""{"entity":"Discipline","map":{"code":"Code"},"transform":{"Code":[{"kind":"list","separator":",","join":1}]}}"""));
+        Assert.Contains("/unique/0/separator wrong-fields", Errors("""{"entity":"Discipline","map":{"code":"Code"},"unique":[{"fields":["Code","Name"],"separator":",","against":["Code"]}]}"""));
+        Assert.Contains("/unique/0/against unknown-field", Errors("""{"entity":"Discipline","map":{"code":"Code"},"unique":[{"fields":["ImportAliases"],"separator":",","against":["Nope"]}]}"""));
+        Assert.Contains("/unique/0/against wrong-fields", Errors("""{"entity":"Discipline","map":{"code":"Code"},"unique":[{"fields":["ImportAliases"],"against":["Code"]}]}"""));
+    }
+
     [Fact]
     public async Task A_missing_required_value_and_a_value_that_does_not_fit_are_refused_on_their_field()
     {

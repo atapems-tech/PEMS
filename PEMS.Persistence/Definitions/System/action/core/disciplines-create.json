@@ -13,17 +13,95 @@
   },
   "payload": {
     "kind": "handler",
-    "handler": "operation.invoke",
+    "handler": "entity.create",
     "parameters": {
-      "model": "DisciplineMaster",
-      "action": "Create",
-      "args": {
-        "code": "field:code",
-        "name": "field:name",
-        "description": "field:description",
-        "importAliases": "field:importAliases",
-        "transmittalCode": "field:transmittalCode"
-      }
+      "entity": "Discipline",
+      "map": {
+        "code": "Code",
+        "name": "Name",
+        "description": "Description",
+        "importAliases": "ImportAliases",
+        "transmittalCode": "TransmittalCode"
+      },
+      "required": [
+        "Code",
+        "Name"
+      ],
+      "transform": {
+        "Code": [
+          {
+            "kind": "upper"
+          }
+        ],
+        "TransmittalCode": [
+          {
+            "kind": "upper"
+          }
+        ],
+        "ImportAliases": [
+          {
+            "kind": "list",
+            "separator": ",",
+            "join": ", "
+          }
+        ]
+      },
+      "defaults": {
+        "IsActive": true,
+        "CreatedDate": "$now"
+      },
+      "deny": [
+        {
+          "when": "len(trim(values.code)) > 20 or len(trim(values.name)) > 150",
+          "message": {
+            "en": "Code or name is too long.",
+            "fa": "کد یا نام بیش از حد طولانی است."
+          }
+        },
+        {
+          "when": "not isEmpty(trim(values.transmittalCode)) and (len(trim(values.transmittalCode)) != 1 or not isLetter(trim(values.transmittalCode)))",
+          "message": {
+            "en": "Transmittal code must be a single letter.",
+            "fa": "کد ترانسمیتال باید یک حرف باشد."
+          }
+        }
+      ],
+      "unique": [
+        {
+          "fields": [
+            "Code"
+          ],
+          "message": {
+            "en": "Another discipline already uses this code.",
+            "fa": "دیسیپلین دیگری از این کد استفاده می‌کند."
+          }
+        },
+        {
+          "fields": [
+            "Name"
+          ],
+          "message": {
+            "en": "Another discipline already uses this name.",
+            "fa": "دیسیپلین دیگری با این نام وجود دارد."
+          }
+        },
+        {
+          "fields": [
+            "ImportAliases"
+          ],
+          "separator": ",",
+          "against": [
+            "Code",
+            "Name",
+            "ImportAliases"
+          ],
+          "ignoreEmpty": true,
+          "message": {
+            "en": "An import alias clashes with another discipline code, name or alias.",
+            "fa": "یک Alias با کد، نام یا Alias دیسیپلین دیگری تداخل دارد."
+          }
+        }
+      ]
     },
     "success": {
       "en": "Discipline created.",

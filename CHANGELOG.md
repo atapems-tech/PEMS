@@ -3,6 +3,22 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-04 - SCRUM-1093: Robust DEC B5, discipline writes on the entity actions, normalize kinds and a unique separated list (hamid)
+
+### Added
+
+- SCRUM-1093: `transform` steps of kind `upper`, `lower` and `list` (`separator`, optional `join`) on entity.create and entity.update, next to B2's `default`.
+- SCRUM-1093: a `unique` rule may name a `separator` with one text field and `against` properties: each item of the list must not equal (case ignored) any of those properties of another row, an item of it when the property is the list itself. The database narrows the rows with a contains test, the items are then compared whole.
+
+### Changed
+
+- SCRUM-1093: `disciplines-create`, `disciplines-edit`, `disciplines-activate` and `disciplines-deactivate` run on entity.create / entity.update with the rules of `DisciplineMasterService` as data:
+  - the code and transmittal code in capitals; the import aliases trimmed, each once, joined with ", ";
+  - code and name required; too long, and a transmittal code that is not one letter (`isLetter`), refused with the service's texts (fa+en);
+  - a code or name another discipline uses, and an alias equal to another discipline's code, name or alias, refused (fa+en).
+- The `DisciplineMaster.Create`, `Update` and `SetActive` operations are no longer exposed to definitions; the service keeps them for the REST API and its tests. The list stays an operation until its counts move.
+- `tools/definitions/make_entity_pages.py` no longer generates the disciplines page: its files are edited by hand.
+
 ## 2026-12-04 - SCRUM-1059: Robust DEC B9, warehouse intake warehouse choices on the generic entity-options provider (hamid)
 
 ### Changed
