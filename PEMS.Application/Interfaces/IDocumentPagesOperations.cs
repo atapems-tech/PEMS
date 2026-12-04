@@ -79,9 +79,6 @@ public interface IDocumentPagesOperations
     [PEMS.Application.Common.PemsOperation("DocumentPage", "MdbList", "MDB.View")]
     Task<List<MdbListRow>> MdbListAsync(string? projectId = null, string? vendorId = null);
 
-    [PEMS.Application.Common.PemsOperation("DocumentPage", "MdbVendors", "MDB.View")]
-    Task<List<DocChoice>> MdbVendorsAsync();
-
     [PEMS.Application.Common.PemsOperation("DocumentPage", "MdbHead", "MDB.View")]
     Task<List<MdbHeadRow>> MdbHeadAsync(int id);
 
