@@ -3,6 +3,16 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-04 - SCRUM-1125: Robust DEC B7, the permit status history on the entity grid (hamid)
+
+### Changed
+
+- SCRUM-1125: `permit-status-history` is an `entity` grid over `PermitStatusHistory` (newest first) with who changed it as an `Employee` lookup ("First Last"). The permit details page filters it by `permitId` and keys the rows by `permitStatusHistoryId`. `PermitStatusHistory` is registered read only under `Permit.View`, and `Employee` grants `FirstName` and `LastName` to `Permit.View` (B5 agrees), the permission `PermitDetails.StatusHistory` checked.
+
+### Removed
+
+- SCRUM-1125: `PermitDetails.StatusHistory` and its `PermitStatusHistoryRow`.
+
 ## 2026-12-04 - SCRUM-1105: Robust DEC B5 engine turn, an optional page parameter in a fixed where (hamid)
 
 ### Added

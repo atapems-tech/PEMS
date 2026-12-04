@@ -1271,8 +1271,8 @@
           "component": "data-grid",
           "options": {
             "id": "status-history",
-            "url": "/d/permit-status-history?f.id=eq:{{params.id|url}}",
-            "idField": "id",
+            "url": "/d/permit-status-history?f.permitId=eq:{{params.id|url}}",
+            "idField": "permitStatusHistoryId",
             "columns": [
               {
                 "key": "fromStatus",
