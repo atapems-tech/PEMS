@@ -13,10 +13,40 @@
   },
   "payload": {
     "kind": "grid",
-    "provider": "operation",
+    "provider": "entity",
     "parameters": {
-      "model": "DisciplineMaster",
-      "action": "List"
+      "entity": "Discipline",
+      "fields": [
+        "Code",
+        "Name",
+        "Description",
+        "ImportAliases",
+        "TransmittalCode",
+        "IsActive"
+      ],
+      "search": [
+        "Code",
+        "Name",
+        "Description",
+        "ImportAliases"
+      ],
+      "sort": [
+        "-IsActive",
+        "Name",
+        "Code"
+      ],
+      "counts": [
+        {
+          "name": "employeeCount",
+          "entity": "Employee",
+          "foreignKey": "DisciplineId"
+        },
+        {
+          "name": "documentCount",
+          "entity": "EngineeringDocument",
+          "foreignKey": "DisciplineId"
+        }
+      ]
     }
   }
 }
