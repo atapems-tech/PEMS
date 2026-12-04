@@ -2,7 +2,7 @@ using PEMS.Application.Interfaces;
 
 namespace PEMS.Web.Services;
 
-/// <summary>SCRUM-721: the My Work day list of MaintenanceCalendarController (same service, same order); a user without an employee sees an empty list.</summary>
+/// <summary>SCRUM-721: the My Work day list of the former MaintenanceCalendarController (same service, same order); a user without an employee sees an empty list.</summary>
 public sealed class CalendarOperations(ICmmsCalendarService calendar) : ICalendarOperations
 {
     public async Task<List<CalendarWorkRow>> MyWorkAsync(int? employeeId, DateTime? date = null)

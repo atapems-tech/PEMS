@@ -92,7 +92,7 @@ Nothing of the slices below was built or tested (owner rule: no build until told
 - The week view (rows by team, one column a day, conflict marks, drag between days) and the day timeline are the generic month calendar and the day-by-day timeline of the data view; team rows and the employee-conflict marks are not shown (the conflict flag is in the row but has no style yet).
 - Moving a card to another day keeps its time and length (operation MoveDay, guarded as the schedule action); the day-by-day view moves with its start and end through the existing schedule action.
 - Items shown: planned from 90 days back to a year ahead (the old page asked for the visible range); the filters are text selects of the page filters.
-- [x] The script `pems-maintenance-calendar.js` is deleted (SCRUM-1178, 2026-12-04; B7 confirmed the page runs on definitions). Still open: its `maintenance-calendar` script templates (no page renders that set) and the controller.
+- [x] The script `pems-maintenance-calendar.js` is deleted (SCRUM-1178, 2026-12-04; B7 confirmed the page runs on definitions). Its `maintenance-calendar` script templates and the controller are gone too; the unused `pems-maintenance-calendar.css` is deleted (SCRUM-1098, B7, 2026-12-04).
 
 ### VDR and MDR import (SCRUM-830)
 - The three-step banner (upload, review, commit) is gone; the include toggle of a row is two row actions (include, exclude) that reload the grid; commit and discard are confirmation form pages; the MDR tools "fix discipline matching" and "fix status values" are links to forms with an optional project.

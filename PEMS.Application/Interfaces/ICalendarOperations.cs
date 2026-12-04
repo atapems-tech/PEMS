@@ -5,7 +5,7 @@ public sealed record CalendarWorkRow(int WorkOrderId, string WorkOrderNumber, st
 /// <summary>
 /// SCRUM-721: the "My Work" day list of the maintenance calendar as a read operation (the planned work of the current user's employee on a day, default today). The drag and drop of the calendar
 /// reschedules through the existing action definition work-order-set-schedule (the same domain operation and the same work order section guard as the work order page), so no separate operation exists for it.
-/// The month, week and day grid (Index) stays on MaintenanceCalendarController until the engine has a calendar component (SCRUM-818).
+/// The month, week and day grid is the page definition maintenance-calendar (SCRUM-818); the MaintenanceCalendarController is gone.
 /// </summary>
 public interface ICalendarOperations
 {

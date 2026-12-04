@@ -3,6 +3,12 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-04 - SCRUM-1098: Robust DEC B7, maintenance calendar leftovers removed (hamid)
+
+### Removed
+
+- SCRUM-1098: `css/pems-maintenance-calendar.css`, the style sheet of the former MVC calendar view: no view, definition, component or test uses its `pems-cal-*` classes, and the calendar page is the `maintenance-calendar` definition. The comments that still named `MaintenanceCalendarController` (deleted earlier) are corrected, and the known-gaps sheet closes the item B12 left open (SCRUM-1178).
+
 ## 2026-12-04 - SCRUM-1063: Robust DEC B9, material requisition discipline and engineer choices on the generic entity-options provider (hamid)
 
 ### Changed
