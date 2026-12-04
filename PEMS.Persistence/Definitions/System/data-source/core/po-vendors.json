@@ -2,7 +2,7 @@
   "kind": "data-source",
   "key": "po-vendors",
   "appKey": "core",
-  "version": 1,
+  "version": 2,
   "title": {
     "en": "Vendors",
     "fa": "فروشندگان"
@@ -13,12 +13,13 @@
   },
   "payload": {
     "kind": "provider",
-    "provider": "operation-options",
+    "provider": "entity-options",
+    "permission": "PurchaseOrder.Create",
     "parameters": {
-      "model": "PurchaseOrder",
-      "action": "Vendors",
-      "value": "value",
-      "label": "label"
+      "entity": "Vendor",
+      "value": "VendorId",
+      "label": "Name",
+      "active": "IsActive"
     }
   }
 }

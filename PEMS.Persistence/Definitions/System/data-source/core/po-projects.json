@@ -2,7 +2,7 @@
   "kind": "data-source",
   "key": "po-projects",
   "appKey": "core",
-  "version": 1,
+  "version": 2,
   "title": {
     "en": "Projects",
     "fa": "پروژه‌ها"
@@ -14,6 +14,7 @@
   "payload": {
     "kind": "provider",
     "provider": "entity-options",
+    "permission": "PurchaseOrder.Create",
     "parameters": {
       "entity": "Project",
       "value": "ProjectId",
