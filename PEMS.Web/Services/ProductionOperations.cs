@@ -52,7 +52,6 @@ public sealed class ProductionOperations(IProductionOrderService orders, IProduc
 
     private static string S(int id) => id.ToString(CultureInfo.InvariantCulture);
     public async Task<List<ReportChoiceRow>> MaterialChoicesAsync() => (await context.MaterialItems.AsNoTracking().Where(x => x.IsActive).OrderBy(x => x.MaterialCode).Select(x => new { x.MaterialItemId, x.MaterialCode, x.Description }).ToListAsync()).Select(x => new ReportChoiceRow(S(x.MaterialItemId), x.MaterialCode + " " + x.Description)).ToList();
-    public async Task<List<ReportChoiceRow>> EquipmentChoicesAsync() => (await context.Equipments.AsNoTracking().Where(x => x.IsActive).OrderBy(x => x.TagNumber).Select(x => new { x.EquipmentId, x.TagNumber, x.Name }).ToListAsync()).Select(x => new ReportChoiceRow(S(x.EquipmentId), x.TagNumber + " " + x.Name)).ToList();
     public async Task<List<ReportChoiceRow>> EmployeeChoicesAsync() => (await context.Employees.AsNoTracking().Where(x => x.IsActive).OrderBy(x => x.FirstName).Select(x => new { x.EmployeeId, x.FirstName, x.LastName }).ToListAsync()).Select(x => new ReportChoiceRow(S(x.EmployeeId), x.FirstName + " " + x.LastName)).ToList();
     public async Task<List<ReportChoiceRow>> ShiftChoicesAsync() => (await context.ShiftDefinitions.AsNoTracking().Where(x => x.IsActive).OrderBy(x => x.Code).Select(x => new { x.ShiftDefinitionId, x.Code, x.Name }).ToListAsync()).Select(x => new ReportChoiceRow(S(x.ShiftDefinitionId), x.Code + " " + x.Name)).ToList();
 
@@ -148,43 +147,6 @@ public sealed class ProductionOperations(IProductionOrderService orders, IProduc
         var start = (from ?? end.AddDays(-29)).Date;
         return planning.GetOeeSummaryAsync(start, end, workCenterId);
     }
-
-    public async Task<List<ProductionWorkCenterRow>> WorkCentersAsync(string? search = null)
-    {
-        var q = context.ProductionWorkCenters
-            .AsNoTracking()
-            .Include(w => w.FunctionalLocation)
-            .Include(w => w.Equipment)
-            .AsQueryable();
-
-        if (!string.IsNullOrWhiteSpace(search))
-        {
-            var term = search.Trim();
-            q = q.Where(w => w.Code.Contains(term) || w.Name.Contains(term) || (w.Description != null && w.Description.Contains(term)));
-        }
-
-        return await q
-            .OrderBy(w => w.Code)
-            .Select(w => new ProductionWorkCenterRow(
-                w.ProductionWorkCenterId,
-                w.Code,
-                w.Name,
-                w.FunctionalLocation != null ? w.FunctionalLocation.Code + " - " + w.FunctionalLocation.Name : "",
-                w.Equipment != null ? w.Equipment.TagNumber + " - " + w.Equipment.Name : "",
-                w.Description ?? "",
-                w.IsActive,
-                w.CreatedDate))
-            .ToListAsync();
-    }
-
-    public async Task<List<ReportChoiceRow>> FunctionalLocationChoicesAsync()
-        => (await context.FunctionalLocations
-            .AsNoTracking()
-            .OrderBy(x => x.Code)
-            .Select(x => new { x.FunctionalLocationId, x.Code, x.Name })
-            .ToListAsync())
-            .Select(x => new ReportChoiceRow(S(x.FunctionalLocationId), x.Code + " - " + x.Name))
-            .ToList();
 
     public async Task<(bool Success, string? Error, int? ProductionRecipeId)> CreateRecipeAsync(
         string code, string name, string? productCode, string? productName, int? versionNumber,

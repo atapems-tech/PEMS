@@ -66,7 +66,7 @@
           "component": "data-grid",
           "options": {
             "id": "work-centers",
-            "url": "/d/production-work-centers-list?f.search={{params.search|url}}",
+            "url": "/d/production-work-centers-list?q={{params.search|url}}",
             "idField": "productionWorkCenterId",
             "columns": [
               { "key": "code", "header": { "en": "Code", "fa": "کد" }, "width": 130 },
