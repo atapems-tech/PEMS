@@ -34,7 +34,7 @@ public static class DisciplineErrorKeys
 /// </summary>
 public interface IDisciplineMasterService
 {
-    [PEMS.Application.Common.PemsOperation("DisciplineMaster", "List", "DisciplineMaster.View")]   // SCRUM-682: the master-data page reads through this operation; SCRUM-1093 (B5): its writes are entity actions
+    // SCRUM-1093 (Robust DEC B5): the master-data page reads and writes through the generic entity layer; these methods stay for the service tests
     Task<List<DisciplineRow>> GetAllAsync(CancellationToken ct = default);
     Task<DisciplineOpResult> CreateAsync(string code, string name, string? description, string? importAliases, string? transmittalCode, CancellationToken ct = default);
     Task<DisciplineOpResult> UpdateAsync(int disciplineId, string code, string name, string? description, string? importAliases, string? transmittalCode, CancellationToken ct = default);

@@ -4,6 +4,8 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using PEMS.Application.Common;
 using PEMS.Application.Definitions;
+using PEMS.Application.Grids;
+using PEMS.Domain.Entities;
 using PEMS.Persistence.Seed;
 using PEMS.Tests.TestSupport;
 using PEMS.Web.Definitions;
@@ -19,7 +21,6 @@ public sealed class DisciplineDefinitionsTests
         => (JsonObject)JsonNode.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, SystemDefinitionSeeder.FolderName, kind, "core", key + ".json")))!["payload"]!;
 
     [Theory]
-    [InlineData("DisciplineMaster", "List", "DisciplineMaster.View")]
     [InlineData("DisciplineWorkspace", "Workspaces", "DisciplineWorkspace.View")]
     [InlineData("DisciplineWorkspace", "Summary", "DisciplineWorkspace.View")]
     public void The_operations_keep_the_permission_the_controller_checked(string model, string action, string permission)
@@ -109,13 +110,46 @@ public sealed class DisciplineDefinitionsTests
     }
 
     [Fact]
-    public void The_grids_read_through_registered_operations()
+    public void The_workspace_grid_reads_through_a_registered_operation()
     {
-        foreach (var (key, model, action) in new[] { ("disciplines-grid", "DisciplineMaster", "List"), ("discipline-workspaces-grid", "DisciplineWorkspace", "Workspaces") })
+        var parameters = Shipped("data-source", "discipline-workspaces-grid")["parameters"]!.AsObject();
+        Assert.Equal(("DisciplineWorkspace", "Workspaces"), ((string?)parameters["model"], (string?)parameters["action"]));
+        Assert.NotNull(Operations.Get("DisciplineWorkspace", "Workspaces"));
+    }
+
+    private sealed class Only(string permission) : IDefinitionAccess
+    {
+        public Task<bool> CanOpenAsync(string? asked, IReadOnlyCollection<string> roles, CancellationToken ct = default) => Task.FromResult(asked is null || asked == permission);
+    }
+
+    // SCRUM-1093 (B5): the grid is the entity grid; a DisciplineMaster.View reader without the employee or document rights still gets the counts the List operation gave
+    [Fact]
+    public async Task The_grid_counts_every_employee_and_document_of_a_discipline_for_a_discipline_master_reader()
+    {
+        var payload = Shipped("data-source", "disciplines-grid");
+        Assert.Equal("entity", (string?)payload["provider"]);
+        var p = payload["parameters"]!.AsObject();
+        Assert.Empty(new EntityGridProvider(null!, EntityCatalog.Default()).ValidateParameters(p));
+
+        var db = "disc-" + Guid.NewGuid();
+        var scopes = new ServiceCollection().AddScoped(_ => PemsDbContextFactory.CreateInMemory(db)).AddSingleton<IDefinitionAccess>(new Only("DisciplineMaster.View")).BuildServiceProvider()
+            .GetRequiredService<IServiceScopeFactory>();
+        using (var ctx = PemsDbContextFactory.CreateInMemory(db))
         {
-            var parameters = Shipped("data-source", key)["parameters"]!.AsObject();
-            Assert.Equal((model, action), ((string?)parameters["model"], (string?)parameters["action"]));
-            Assert.NotNull(Operations.Get(model, action));
+            ctx.Disciplines.AddRange(new Discipline { DisciplineId = 1, Code = "MEC", Name = "Mechanical", IsActive = true }, new Discipline { DisciplineId = 2, Code = "OLD", Name = "Archive", IsActive = false },
+                new Discipline { DisciplineId = 3, Code = "ELE", Name = "Electrical", IsActive = true });
+            ctx.Employees.AddRange(new Employee { EmployeeId = 11, FirstName = "Ana", LastName = "A", DepartmentId = 5, DisciplineId = 1, IsActive = true },
+                new Employee { EmployeeId = 12, FirstName = "Ben", LastName = "B", DepartmentId = 5, DisciplineId = 1, IsActive = false },
+                new Employee { EmployeeId = 13, FirstName = "Cy", LastName = "C", DepartmentId = 5, DisciplineId = 2, IsActive = true });
+            ctx.Set<EngineeringDocument>().AddRange(new EngineeringDocument { DocumentNo = "D-1", Title = "One", ProjectId = 1, DocumentType = "PFD", DisciplineId = 1 },
+                new EngineeringDocument { DocumentNo = "D-2", Title = "Two", ProjectId = 1, DocumentType = "PFD", DisciplineId = 1, IsActive = false },
+                new EngineeringDocument { DocumentNo = "D-3", Title = "Three", ProjectId = 1, DocumentType = "PFD" });
+            await ctx.SaveChangesAsync();
         }
+        var request = new GridDataRequest(GridRequest.FromQuery([]), "en", ["Viewer"], "x",
+            p.ToDictionary(x => x.Key, x => (string?)(x.Value is JsonValue v && v.TryGetValue<string>(out var s) ? s : x.Value!.ToJsonString())));
+        var rows = (await new EntityGridProvider(scopes, EntityCatalog.Default()).QueryAsync(request, CancellationToken.None)).Items.Cast<Dictionary<string, object?>>().ToList();
+        // active first, then by name; inactive employees and documents count, as before
+        Assert.Equal(["ELE 0 0", "MEC 2 2", "OLD 1 0"], rows.Select(r => $"{r["code"]} {r["employeeCount"]} {r["documentCount"]}"));
     }
 }

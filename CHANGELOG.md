@@ -3,6 +3,14 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-04 - SCRUM-1093: Robust DEC B5, the disciplines grid on the entity grid with its counts (hamid)
+
+### Changed
+
+- SCRUM-1093: `disciplines-grid` (the list and the details page) reads `Discipline` through the entity grid: active first, then by name and code, with the employee and document counts of each discipline (every employee and every document with that discipline, as before).
+- Catalog: `Employee` and `EngineeringDocument` read grants of `DisciplineId` for `DisciplineMaster.View` (coordinator and B11 approved), so a discipline master reader keeps the counts.
+- The `DisciplineMaster.List` operation is no longer exposed to definitions; no definition of the disciplines page calls an operation now.
+
 ## 2026-12-04 - SCRUM-1098: Robust DEC B7, maintenance calendar leftovers removed (hamid)
 
 ### Removed
