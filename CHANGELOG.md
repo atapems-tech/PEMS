@@ -3,6 +3,15 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-04 - SCRUM-1176: membership row rules for registered entities (hamid)
+
+### Added
+
+- SCRUM-1176 (Robust DEC B11): row-scope rules for membership.
+  - `Member<TMember>(property, memberProperty, memberUser, key, where, sharedWhenEmpty)`: a row is visible when the user has a row in a related table, e.g. a workspace member, a task watcher or a letter approver. The member rows can be limited to an active membership or a role.
+  - `Attribute(property, employeeProperty)`: a row is visible when it matches an attribute of the user's employee, e.g. the department or the discipline.
+  - Both fail closed (no user or no membership: no row), are checked when the catalog is built, and combine with the other rules of a row scope.
+
 ## 2026-12-04 - SCRUM-1171: narrow read grants for registered entities (hamid)
 
 ### Added

@@ -194,6 +194,58 @@ public sealed record EntityOwnerRule(string Property, EntityUserKey Key = Entity
 }
 
 /// <summary>
+/// SCRUM-1176: a membership through a related table: the rows whose <paramref name="Property"/> is one of the <paramref name="MemberProperty"/> values of the <paramref name="Member"/> rows whose
+/// <paramref name="MemberUser"/> holds the user's id (<paramref name="Key"/>), counting only the member rows whose properties hold one of the values of <paramref name="MemberWhere"/> (an active
+/// membership, a role). Over <see cref="PEMS.Domain.Entities.Employee"/> by EmployeeId it matches an attribute of the user (DepartmentId, DisciplineId): see <see cref="EntityRowScopeBuilder.Attribute"/>.
+/// No user or no member row: no row (fail closed). <paramref name="SharedWhenEmpty"/>: a row without a value is read by everyone and written only with the bypass. Like every rule it returns a
+/// plain condition, so it composes with the other rules of a scope.
+/// </summary>
+public sealed record EntityMemberRule(string Property, Type Member, string MemberProperty, string MemberUser, EntityUserKey Key = EntityUserKey.EmployeeId,
+    IReadOnlyDictionary<string, object[]>? MemberWhere = null, bool SharedWhenEmpty = false) : EntityRowRule
+{
+    public override async Task<Expression?> ConditionAsync(ParameterExpression x, EntityRowContext context, CancellationToken ct)
+    {
+        Expression? member = null;
+        if (context.User.Of(Key) is int id)
+        {
+            var values = typeof(EntityMemberRule).GetMethod(nameof(ValuesAsync), BindingFlags.NonPublic | BindingFlags.Instance)!.MakeGenericMethod(Member, Member.GetProperty(MemberProperty)!.PropertyType);
+            member = EntityRows.In(x, Property, await (Task<List<object>>)values.Invoke(this, [context.Db, id, ct])!);
+        }
+        var pi = x.Type.GetProperty(Property)!;
+        Expression? shared = SharedWhenEmpty && !context.ForWrite ? Expression.Equal(Expression.Property(x, pi), Expression.Constant(null, pi.PropertyType)) : null;
+        return member is null ? shared : shared is null ? member : Expression.OrElse(member, shared);
+    }
+
+    /// <summary>The distinct member values of the user (one small query; the rows are then matched with <see cref="EntityRows.In"/>).</summary>
+    private async Task<List<object>> ValuesAsync<TMember, TValue>(PEMSDbContext db, int id, CancellationToken ct) where TMember : class
+    {
+        var m = Expression.Parameter(typeof(TMember), "m");
+        var user = typeof(TMember).GetProperty(MemberUser)!;
+        Expression body = Expression.Equal(Expression.Property(m, user), Expression.Constant(id, user.PropertyType));
+        foreach (var (name, allowed) in MemberWhere ?? new Dictionary<string, object[]>())
+            body = Expression.AndAlso(body, EntityRows.In(m, name, allowed) ?? Expression.Constant(false));
+        var value = Expression.Lambda<Func<TMember, TValue>>(Expression.Property(m, MemberProperty), m);
+        var rows = await db.Set<TMember>().AsNoTracking().Where(Expression.Lambda<Func<TMember, bool>>(body, m)).Select(value).Distinct().ToListAsync(ct);
+        return rows.Where(v => v is not null).Select(v => (object)v!).ToList();
+    }
+
+    public override string? Check(Type type)
+    {
+        static Type Plain(Type t) => Nullable.GetUnderlyingType(t) ?? t;
+        var pi = type.GetProperty(Property);
+        if (pi is null) return $"no property '{Property}' for the row scope.";
+        var value = Member.GetProperty(MemberProperty);
+        var user = Member.GetProperty(MemberUser);
+        if (value is null || user is null) return $"{Member.Name} has no property '{MemberProperty}' or '{MemberUser}'.";
+        if (Plain(user.PropertyType) != typeof(int)) return $"'{Member.Name}.{MemberUser}' is not a user or employee id (int).";
+        if (Plain(value.PropertyType) != Plain(pi.PropertyType)) return $"'{Member.Name}.{MemberProperty}' and '{Property}' are not of the same type.";
+        foreach (var (name, allowed) in MemberWhere ?? new Dictionary<string, object[]>())
+            if (Member.GetProperty(name) is null || allowed.Length == 0) return $"the member condition '{name}' needs a property of {Member.Name} and at least one value.";
+        return SharedWhenEmpty && pi.PropertyType.IsValueType && Nullable.GetUnderlyingType(pi.PropertyType) is null ? $"'{Property}' cannot be empty, so no row is shared." : null;
+    }
+}
+
+/// <summary>
 /// SCRUM-1154: the rows of a registered entity a user may see and write: those that one of the <paramref name="Rules"/> lets through (ORed), or every row for a user who holds one of the
 /// <paramref name="Bypass"/> permissions.
 /// </summary>
@@ -213,6 +265,16 @@ public sealed class EntityRowScopeBuilder
 
     public EntityRowScopeBuilder Owner(string property, EntityUserKey key = EntityUserKey.UserId, bool stamp = false, bool sharedWhenEmpty = false) => Rule(new EntityOwnerRule(property, key, stamp, sharedWhenEmpty));
     public EntityRowScopeBuilder Rule(EntityRowRule rule) { _rules.Add(rule); return this; }
+    /// <summary>
+    /// SCRUM-1176: the rows whose <paramref name="property"/> is a <paramref name="memberProperty"/> of the <typeparamref name="TMember"/> rows of the user (<paramref name="memberUser"/> = the user's
+    /// id), e.g. <c>Member&lt;WorkSpaceMember&gt;("WorkSpaceId", "WorkSpaceId", "EmployeeId", where: new Dictionary&lt;string, object[]&gt; { ["IsActive"] = [true] })</c>.
+    /// </summary>
+    public EntityRowScopeBuilder Member<TMember>(string property, string memberProperty, string memberUser, EntityUserKey key = EntityUserKey.EmployeeId,
+        IReadOnlyDictionary<string, object[]>? where = null, bool sharedWhenEmpty = false) where TMember : class
+        => Rule(new EntityMemberRule(property, typeof(TMember), memberProperty, memberUser, key, where, sharedWhenEmpty));
+    /// <summary>SCRUM-1176: the rows whose <paramref name="property"/> equals the <paramref name="employeeProperty"/> of the user's employee, e.g. <c>Attribute("OwnerDepartmentId", "DepartmentId")</c>.</summary>
+    public EntityRowScopeBuilder Attribute(string property, string employeeProperty, bool sharedWhenEmpty = false)
+        => Member<PEMS.Domain.Entities.Employee>(property, employeeProperty, nameof(PEMS.Domain.Entities.Employee.EmployeeId), EntityUserKey.EmployeeId, null, sharedWhenEmpty);
     /// <summary>Permissions ("Module.Action") that each let the user see and write every row.</summary>
     public EntityRowScopeBuilder Bypass(params string[] permissions) { _bypass.AddRange(permissions.Where(p => !string.IsNullOrWhiteSpace(p))); return this; }
     public EntityRowScope Build() => new(_rules.ToList(), _bypass.ToList());
