@@ -8,20 +8,7 @@ namespace PEMS.Web.Services;
 /// <summary>SCRUM-657: what MrsImportController showed and did, as operations over IMrsImportService (the source file is stored the way the controller stored it).</summary>
 public sealed class MrsImportOperations(IMrsImportService service, IFileStorageService storage, PEMSDbContext context) : IMrsImportOperations
 {
-    private const int RowLimit = 5000;
     private const string FileName = "mrs-import.xlsx";
-
-    private static MrsImportBatchRow Row(PEMS.Application.DTOs.MrsImportBatchSummaryDto b)
-        => new(b.MrsImportBatchId, b.SourceFileName, b.SourceSheet ?? "", b.Status, b.TotalRows, b.NewCount, b.MatchedCount, b.DuplicateCount, b.InvalidCount, b.ApprovedCount, b.ImportDate, b.SourceFileDownloadUrl ?? "");
-
-    public async Task<List<MrsImportBatchRow>> BatchesAsync() => (await service.GetBatchesAsync()).Select(Row).ToList();
-
-    public async Task<List<MrsImportBatchRow>> BatchAsync(int batchId) => (await service.GetBatchDetailAsync(batchId, null, 1, 1)) is { } d ? [Row(d.Batch)] : [];
-
-    public async Task<List<MrsImportRowItem>> RowsAsync(int batchId, string? matchStatus = null)
-        => (await service.GetBatchDetailAsync(batchId, string.IsNullOrWhiteSpace(matchStatus) ? null : matchStatus, 1, RowLimit))?.Rows.Items
-            .Select(r => new MrsImportRowItem(r.MrsImportRowId, r.RawMrsNo ?? "", r.RawItemCode ?? "", r.RawSupplier ?? "", r.RawPoNo ?? "", r.RawDescription ?? "", r.RawUom ?? "", r.RawQtyReceived, r.RawQtyIssued, r.RawInventory,
-                r.RawDateReceived, r.ResolvedWarehouseCode ?? "", r.MatchStatus, r.MatchedMaterialCode ?? "", r.ReviewStatus, r.ErrorMessage ?? "")).ToList() ?? [];
 
     public async Task<MrsImportUploadResult> UploadAsync(byte[] file, string? sheetName, int? employeeId)
     {

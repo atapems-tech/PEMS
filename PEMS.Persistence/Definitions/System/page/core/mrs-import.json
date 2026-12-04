@@ -50,7 +50,7 @@
             "idField": "mrsImportBatchId",
             "columns": [
               {
-                "key": "sourceFile",
+                "key": "sourceFileName",
                 "header": {
                   "en": "File",
                   "fa": "فایل"
@@ -58,7 +58,7 @@
                 "width": 240
               },
               {
-                "key": "sheet",
+                "key": "sourceSheet",
                 "header": {
                   "en": "Sheet",
                   "fa": "شیت"

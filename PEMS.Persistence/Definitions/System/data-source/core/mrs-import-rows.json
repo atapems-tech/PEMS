@@ -13,14 +13,38 @@
   },
   "payload": {
     "kind": "grid",
-    "provider": "operation",
+    "provider": "entity",
     "parameters": {
-      "model": "MrsImport",
-      "action": "Rows",
-      "args": {
-        "batchId": "param:batchId",
-        "matchStatus": "param:matchStatus"
-      }
+      "entity": "MrsImportRow",
+      "fields": [
+        "MrsImportBatchId",
+        "RawMrsNo",
+        "RawItemCode",
+        "RawSupplier",
+        "RawPoNo",
+        "RawDescription",
+        "RawUom",
+        "RawQtyReceived",
+        "RawQtyIssued",
+        "RawInventory",
+        "RawDateReceived",
+        "ResolvedWarehouseCode",
+        "MatchStatus",
+        "MatchedMaterialItemId",
+        "ReviewStatus",
+        "ErrorMessage"
+      ],
+      "sort": [
+        "MrsImportRowId"
+      ],
+      "lookups": [
+        {
+          "name": "matchedMaterial",
+          "entity": "MaterialItem",
+          "foreignKey": "MatchedMaterialItemId",
+          "label": "MaterialCode"
+        }
+      ]
     }
   }
 }
