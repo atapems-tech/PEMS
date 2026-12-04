@@ -3,6 +3,14 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-04 - SCRUM-1108: Robust DEC B5, the maintenance role choices of the team forms on entity-options (hamid)
+
+### Changed
+
+- SCRUM-1108: `team-maintenance-roles` (the role choice of the team member add and move forms) reads `MaintenanceRole` through `entity-options` with the related-row label `{Name} ({Discipline.Name})`: active roles by name, as the `Team.MaintenanceRoles` operation listed them.
+- Catalog: `MaintenanceRole` reads Name, DisciplineId and IsActive for `Team.View` (B7 agreed); the discipline's name is already granted for Team.View.
+- The `Team.MaintenanceRoles` operation is removed from `ITeamOperations` and `TeamOperations`.
+
 ## 2026-12-04 - SCRUM-1081, SCRUM-1077: Robust DEC B4, the letter choice lists on the generic entity options (hamid)
 
 ### Changed

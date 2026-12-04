@@ -299,7 +299,9 @@ internal static class EntityCatalogDefaults
             .Readable("MaterialItemId", "WarehouseId", "StorageLocationId", "TransactionType", "Quantity", "UomId", "ReferenceType", "ReferenceId", "WorkOrderId", "StoreRequisitionLineId",
                 "MaterialReservationId", "EmployeeId", "TransactionDate", "Reason", "ProductionBatchId"))
         // Robust DEC B7 MNT, crews (SCRUM-1107): the maintenance roles, read with Crew.View as CrewAdmin.RoleChoices checked; read only, the role master data stays where it is
-        .Add<MaintenanceRole>("MaintenanceRoleId", e => e.Read("Crew.View").Readable("Name", "DisciplineId", "Level", "IsCrewLeadRole", "IsActive", "CreatedDate"))
+        .Add<MaintenanceRole>("MaintenanceRoleId", e => e.Read("Crew.View").Readable("Name", "DisciplineId", "Level", "IsCrewLeadRole", "IsActive", "CreatedDate")
+            // B5 PPL (SCRUM-1108, B7 OK): the role choices of the team member add and move forms (Team.MaintenanceRoles checked Team.View)
+            .ReadFields("Team.View", "Name", "DisciplineId", "IsActive"))
         // Robust DEC B7 MNT, job plans (SCRUM-1127): the tasks, required skills and required materials of a job plan, read with JobPlan.View (the JobPlanPage operations)
         // and written with JobPlan.Edit, the permission the JobPlan.AddTask/RemoveTask/AddRequiredSkill/... operations checked; a task is removed by clearing IsActive, as the service did
         .Add<MaintenanceTask>("MaintenanceTaskId", e => e.Read("JobPlan.View").Create("JobPlan.Edit").Edit("JobPlan.Edit").Delete("JobPlan.Edit")
