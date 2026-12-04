@@ -1070,4 +1070,107 @@ public sealed class EntityDefinitionsTests
         Refused(s => s.Member<WorkSpace>("WorkSpaceId", "WorkSpaceId", "OwnerDepartmentId", userAttribute: "FirstName"));
         Refused(s => s.Member<WorkSpace>("WorkSpaceId", "WorkSpaceId", "Name", userAttribute: "DepartmentId"));
     }
+
+    // ---- SCRUM-1177 (B9): computed grid columns and a label placeholder of a related row
+
+    private static GridDataRequest StockGrid(string computed, string? sort = null, string fields = """["OnHandQuantity","ReservedQuantity","ReorderPoint"]""", (string, string)[]? query = null)
+        => new(GridRequest.FromQuery((query ?? []).Select(q => new KeyValuePair<string, string?>(q.Item1, q.Item2))), "en", ["Admin"], "x",
+            new Dictionary<string, string?> { ["entity"] = "MaterialStock", ["fields"] = fields, ["search"] = "[]", ["computed"] = computed, ["sort"] = sort });
+
+    private static List<Dictionary<string, object?>> Rows((IReadOnlyList<object> Items, int Total) page) => page.Items.Cast<Dictionary<string, object?>>().ToList();
+
+    [Fact]
+    public async Task A_computed_column_is_worked_out_per_row_and_a_sortable_one_sorts_and_filters_in_the_query()
+    {
+        var (scopes, db) = Setup(); SeedStockAndCrews(db);
+        var grid = new EntityGridProvider(scopes, Stocked);
+        const string computed = """
+            [{ "name": "available", "expression": "OnHandQuantity - ReservedQuantity", "sortable": true },
+             { "name": "state", "expression": "if(onHandQuantity - reservedQuantity <= coalesce(ReorderPoint, 0), 'Low', 'OK')" },
+             { "name": "cover", "expression": "OnHandQuantity / ReservedQuantity" }]
+            """;
+        var rows = Rows(await grid.QueryAsync(StockGrid(computed, query: [("sort", "materialStockId")]), CancellationToken.None));
+        Assert.Equal(new object?[] { 8d, 3d, 4d }, rows.Select(r => r["available"]));
+        Assert.Equal(new object?[] { "OK", "Low", "OK" }, rows.Select(r => r["state"]));    // any function of the language, names in any case
+        Assert.Equal(new object?[] { 5d, 2d, null }, rows.Select(r => r["cover"]));         // a division by zero on one row leaves that cell empty
+        // a sortable computed column is a column of the grid: the request sorts and filters it, and the default sort may name it
+        Assert.Equal([2, 3, 1], Rows(await grid.QueryAsync(StockGrid(computed, query: [("sort", "available")]), CancellationToken.None)).Select(r => (int)r["materialStockId"]!));
+        Assert.Equal([1, 3], Rows(await grid.QueryAsync(StockGrid(computed, query: [("sort", "materialStockId"), ("f.available", "gt:3")]), CancellationToken.None)).Select(r => (int)r["materialStockId"]!));
+        Assert.Equal([1, 3, 2], Rows(await grid.QueryAsync(StockGrid(computed, sort: """["-available"]"""), CancellationToken.None)).Select(r => (int)r["materialStockId"]!));
+        await Assert.ThrowsAsync<GridQueryException>(() => grid.QueryAsync(StockGrid(computed, query: [("sort", "state")]), CancellationToken.None));   // not sortable
+
+        // under a read grant the grid exposes the granted fields only, and a computed column reads only the fields of the grid
+        var (granted, grantedDb) = Setup(permission => permission != "Stock.View");
+        SeedStockAndCrews(grantedDb);
+        var narrow = new EntityGridProvider(granted, Stocked);
+        var narrowRows = Rows(await narrow.QueryAsync(StockGrid("""[{ "name": "available", "expression": "OnHandQuantity - ReservedQuantity", "sortable": true }]""",
+            fields: """["OnHandQuantity","ReservedQuantity"]""", query: [("sort", "-available")]), CancellationToken.None));
+        Assert.Equal(new object?[] { 8d, 4d, 3d }, narrowRows.Select(r => r["available"]));
+    }
+
+    [Fact]
+    public void The_computed_columns_are_checked_at_load()
+    {
+        var grid = new EntityGridProvider(null!, Stocked);
+        string[] Codes(string computed, string sort = "[]")
+            => grid.ValidateParameters(JsonNode.Parse($$"""{ "entity": "MaterialStock", "fields": ["OnHandQuantity","ReservedQuantity"], "sort": {{sort}}, "computed": {{computed}} }""")!.AsObject())
+                .Select(e => e.Pointer + " " + e.Code).ToArray();
+        Assert.Empty(Codes("""[{ "name": "available", "expression": "OnHandQuantity - ReservedQuantity", "sortable": true }]""", """["-available"]"""));
+        Assert.Empty(Codes("""[{ "name": "odd", "expression": "OnHandQuantity % 2 == 1" }]"""));   // shown only: the database need not run it
+        Assert.Equal(["/computed/0/expression not-translatable"], Codes("""[{ "name": "odd", "expression": "OnHandQuantity % 2 == 1", "sortable": true }]"""));
+        Assert.Equal(["/computed/0/expression unknown-variable"], Codes("""[{ "name": "low", "expression": "OnHandQuantity <= ReorderPoint" }]"""));   // not a field of this grid
+        Assert.Equal(["/computed/0/name duplicate"], Codes("""[{ "name": "onHandQuantity", "expression": "OnHandQuantity * 2" }]"""));
+        Assert.Equal(["/computed/0/name required", "/computed/0/expression required"], Codes("""[{ "sortable": true }]"""));
+        Assert.Equal(["/computed wrong-type"], Codes("""{ "name": "x" }"""));
+        Assert.Equal(["/sort not-exposed"], Codes("""[{ "name": "twice", "expression": "OnHandQuantity * 2" }]""", """["twice"]"""));
+    }
+
+    private static readonly EntityCatalog Related = new EntityCatalog()
+        .Add<Crew>("CrewId", e => e.Read("Crews.View").Readable("Code", "Name", "IsActive").ReadFields("Crews.Pick", "Name"))
+        .Add<CrewMember>("CrewMemberId", e => e.Read("Members.View").Readable("CrewId", "EmployeeId", "IsActive").ReadFields("Members.Pick", "CrewId", "EmployeeId").ReadFields("Members.Few", "EmployeeId"));
+
+    private static async Task<string[]> MemberLabels(IServiceScopeFactory scopes, EntityCatalog catalog, string label)
+        => (await new EntityOptionsProvider(scopes, catalog).LoadAsync(new DataSourceRequest("en", ["x"], "x",
+            new Dictionary<string, string?> { ["entity"] = "CrewMember", ["value"] = "CrewMemberId", ["label"] = label }), CancellationToken.None)).Select(o => o.Label.Resolve(new CultureInfo("en"))).ToArray();
+
+    [Fact]
+    public async Task An_options_label_may_name_a_property_of_a_related_row_under_the_related_entity_s_own_rights()
+    {
+        Assert.Equal(["Name", "Crew.Name"], EntityLabel.Fields("{Name} ({Crew.Name})"));
+        Assert.True(EntityLabel.IsWellFormed("{Name} ({Crew.Name})"));
+        Assert.False(EntityLabel.IsWellFormed("{Crew.Name.Code}"));   // one reference only
+        Assert.True(EntityLabel.IsRelated("Crew.Name"));
+
+        const string label = "{EmployeeId} ({Crew.Name})";
+        var (scopes, db) = Setup(); SeedStockAndCrews(db);
+        Assert.Equal(["7 (One)", "8 (Two)"], await MemberLabels(scopes, Related, label));
+        // read grants on both sides: the reference's key in the member grant and the name in the crew grant
+        var (grants, grantsDb) = Setup(permission => permission is not ("Members.View" or "Crews.View")); SeedStockAndCrews(grantsDb);
+        Assert.Equal(["7 (One)", "8 (Two)"], await MemberLabels(grants, Related, label));
+        // the crew may not be read: its part drops with the text that joins it
+        var (noCrew, noCrewDb) = Setup(permission => permission is not ("Members.View" or "Crews.View" or "Crews.Pick")); SeedStockAndCrews(noCrewDb);
+        Assert.Equal(["7", "8"], await MemberLabels(noCrew, Related, label));
+        // the reference's key is not in the reader's grant: no options, as for any field the reader may not read
+        var (noKey, noKeyDb) = Setup(permission => permission == "Members.Few"); SeedStockAndCrews(noKeyDb);
+        Assert.Empty(await MemberLabels(noKey, Related, label));
+        Assert.Equal(["7", "8"], await MemberLabels(noKey, Related, "{EmployeeId}"));
+
+        IEnumerable<string> Errors(EntityCatalog catalog, string l) => new EntityOptionsProvider(null!, catalog)
+            .ValidateParameters(new JsonObject { ["entity"] = "CrewMember", ["value"] = "CrewMemberId", ["label"] = l }).Select(e => e.Pointer + " " + e.Code);
+        Assert.Empty(Errors(Related, label));
+        Assert.Contains("/label not-readable", Errors(Related, "{Crew.Nope}"));
+        Assert.Contains("/label not-readable", Errors(Related, "{Role.Name}"));        // not a registered entity
+        Assert.Contains("/label not-readable", Errors(Related, "{Crew.Name.Code}"));
+        // a related entity with a row scope is refused: a label never shows a related row its reader may not see
+        var scoped = new EntityCatalog()
+            .Add<Employee>("EmployeeId", e => e.Rows(s => s.Owner("EmployeeId", EntityUserKey.EmployeeId)).Readable("FirstName"))
+            .Add<Crew>("CrewId", e => e.Readable("Name"))
+            .Add<CrewMember>("CrewMemberId", e => e.Readable("CrewId", "EmployeeId"));
+        Assert.Empty(Errors(scoped, "{Crew.Name}"));
+        Assert.Contains("/label not-readable", Errors(scoped, "{Crew.Name} {Employee.FirstName}"));
+        // the grid's lookups and label columns keep reading the row's own properties
+        var grid = new EntityGridProvider(null!, Related);
+        Assert.Contains("/labels/0/template not-exposed", grid.ValidateParameters(JsonNode.Parse("""{"entity":"CrewMember","fields":["CrewId"],"labels":[{"name":"crew","template":"{Crew.Name}"}]}""")!.AsObject())
+            .Select(e => e.Pointer + " " + e.Code));
+    }
 }

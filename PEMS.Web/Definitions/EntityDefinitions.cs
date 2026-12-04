@@ -530,10 +530,15 @@ public static class EntityRows
 /// template with <c>{Property}</c> placeholders (<c>"{Code} - {Name}"</c>, <c>"{FirstName} {LastName}"</c>). An empty placeholder drops itself and the literal text that joins it to its
 /// neighbour, so <c>"{Code} - {Name}"</c> without a code reads <c>"Name"</c>; the text before the first and after the last placeholder stays only when that placeholder is shown. A label reads only the
 /// properties it names (<see cref="Fields"/>), and every one of them must be readable.
+/// SCRUM-1177 (B9): in <c>entity-options</c> a placeholder may name a property of a related row, one reference away (<c>"{Name} ({Discipline.Name})"</c>, see <see cref="IsRelated"/>); the grid's
+/// lookups and label columns read the row's own properties only.
 /// </summary>
 public static class EntityLabel
 {
-    private static readonly System.Text.RegularExpressions.Regex Placeholder = new(@"\{([A-Za-z_][A-Za-z0-9_]*)\}", System.Text.RegularExpressions.RegexOptions.CultureInvariant);
+    private static readonly System.Text.RegularExpressions.Regex Placeholder = new(@"\{([A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)?)\}", System.Text.RegularExpressions.RegexOptions.CultureInvariant);
+
+    /// <summary>SCRUM-1177 (B9): true for a placeholder of a related row's property (<c>Discipline.Name</c>: the reference, then the property).</summary>
+    public static bool IsRelated(string field) => field.Contains('.');
 
     /// <summary>True when <paramref name="label"/> is a template (it holds a brace) rather than one property name.</summary>
     public static bool IsTemplate(string? label) => label is not null && (label.Contains('{') || label.Contains('}'));
@@ -685,6 +690,9 @@ internal static class EntityJson
 /// instead (one of the data source's <c>fields</c>), for a relation kept by name (the module rows of a role by role name).
 /// SCRUM-1054 (E2): a lookup's <c>label</c> may be an <see cref="EntityLabel"/> template (<c>"{Code} - {Name}"</c>) with an optional <c>labelFallback</c> property, and
 /// <c>"labels": [{ "name": "fullName", "template": "{FirstName} {LastName}" }]</c> adds a text column composed from the row's own <c>fields</c>.
+/// SCRUM-1177 (B9): <c>"computed": [{ "name": "available", "expression": "OnHandQuantity - ReservedQuantity", "sortable": true }]</c> adds a column worked out per row by the expression engine
+/// over the data source's <c>fields</c> (any case; any function of the language). A <c>sortable</c> one must be one the database can run (<see cref="CompiledExpression.ToLinq"/>): it is then a
+/// column of the grid like a field, so the grid sorts and filters it, and the default <c>sort</c> may name it.
 /// </summary>
 public sealed class EntityGridProvider(IServiceScopeFactory scopes, EntityCatalog catalog) : IGridDataProvider
 {
@@ -702,8 +710,34 @@ public sealed class EntityGridProvider(IServiceScopeFactory scopes, EntityCatalo
             if (!entity.Readable.Contains(f)) errors.Add(new("/fields", "not-readable", "Def_Err_NotReadable", $"'{f}' is not a readable property of {entity.Name}."));
         foreach (var s in EntityJson.Names(parameters["search"]))
             if (entity.ClrType.GetProperty(s)?.PropertyType != typeof(string)) errors.Add(new("/search", "not-text", "Def_Err_Type", $"'{s}' is not a text property; only text properties are searched."));
+        // SCRUM-1177 (B9): computed columns, an expression over the fields of this data source; a sortable one must be one the database can run
+        var sortableComputed = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        if (parameters["computed"] is JsonNode computedNode)
+        {
+            if (computedNode is not JsonArray computed) errors.Add(new("/computed", "wrong-type", "Def_Err_Type", "computed is a list of { name, expression, sortable }."));
+            else
+                for (var i = 0; i < computed.Count; i++)
+                {
+                    if (computed[i] is not JsonObject c) { errors.Add(new($"/computed/{i}", "wrong-type", "Def_Err_Type", "A computed column is an object { name, expression, sortable }.")); continue; }
+                    var name = EntityJson.Str(c["name"]);
+                    if (string.IsNullOrWhiteSpace(name)) errors.Add(new($"/computed/{i}/name", "required", "Def_Err_Required", "A computed column needs a name (the column key)."));
+                    else if (fields.Append(entity.KeyProperty).Any(f => string.Equals(EntityCatalog.Camel(f), name, StringComparison.OrdinalIgnoreCase)))
+                        errors.Add(new($"/computed/{i}/name", "duplicate", "Def_Err_Type", $"'{name}' is the key of a field; a computed column has a name of its own."));
+                    var expression = EntityJson.Str(c["expression"]);
+                    if (string.IsNullOrWhiteSpace(expression)) { errors.Add(new($"/computed/{i}/expression", "required", "Def_Err_Required", "A computed column needs an expression over the fields.")); continue; }
+                    var sortable = c["sortable"] is JsonValue sv && sv.TryGetValue<bool>(out var isSortable) && isSortable;
+                    try
+                    {
+                        if (sortable) ComputedSelector(entity.ClrType, expression, fields);
+                        else ExpressionCompiler.Compile(expression, FieldRoots(entity.ClrType, fields));
+                        if (sortable && !string.IsNullOrWhiteSpace(name)) sortableComputed.Add(name);
+                    }
+                    catch (ExpressionException e) { errors.Add(new($"/computed/{i}/expression", e.Code, "Def_Err_Expression", e.Message)); }
+                }
+        }
         foreach (var s in EntityJson.Names(parameters["sort"]))
-            if (!fields.Contains(s.TrimStart('-'))) errors.Add(new("/sort", "not-exposed", "Def_Err_NotReadable", $"The default sort '{s}' must be one of the fields."));
+            if (!fields.Contains(s.TrimStart('-')) && !sortableComputed.Contains(s.TrimStart('-')))
+                errors.Add(new("/sort", "not-exposed", "Def_Err_NotReadable", $"The default sort '{s}' must be one of the fields or a sortable computed column."));
         // SCRUM-1177 (3c): the fixed where speaks the shared EntityFilters grammar (operators, a path through a reference, the signed-in user's values, a computed comparison)
         if (parameters["where"] is JsonObject fixedWhere) errors.AddRange(EntityFilters.Validate(entity, fixedWhere, "/where", catalog));
         var presetNames = new HashSet<string>(StringComparer.Ordinal);
@@ -779,8 +813,11 @@ public sealed class EntityGridProvider(IServiceScopeFactory scopes, EntityCatalo
         var grid = request.Grid.Sort.Count == 0 && Names("sort").Length > 0
             ? request.Grid with { Sort = Names("sort").Select(s => new GridSort(EntityCatalog.Camel(s.TrimStart('-')), s.StartsWith('-'))).ToList() } : request.Grid;
         var method = typeof(EntityGridProvider).GetMethod(nameof(Query), BindingFlags.NonPublic | BindingFlags.Static)!.MakeGenericMethod(entity.ClrType);
+        var computed = (JsonNode.Parse(request.Parameters.GetValueOrDefault("computed") ?? "[]") as JsonArray ?? []).OfType<JsonObject>()
+            .Select(c => (Name: EntityJson.Str(c["name"]) ?? "", Expression: EntityJson.Str(c["expression"]) ?? "", Sortable: c["sortable"] is JsonValue sv && sv.TryGetValue<bool>(out var sb) && sb))
+            .Where(c => c.Name.Length > 0 && c.Expression.Length > 0).ToList();
         var (items, total) = await (Task<(List<Dictionary<string, object?>>, int)>)method.Invoke(null, [db, grid, fields, Names("search").ToHashSet(StringComparer.Ordinal), entity, request.Parameters.GetValueOrDefault("where"), request.Parameters.GetValueOrDefault("presets"), Names("apply"), visible,
-            catalog, readable, SignedInUser.From(scope.ServiceProvider, request.UserName), ct])!;
+            catalog, readable, SignedInUser.From(scope.ServiceProvider, request.UserName), computed.Where(c => c.Sortable).Select(c => (c.Name, c.Expression)).ToList(), ct])!;
 
         // related counts: one grouped query per count for the rows of this page only
         if (JsonNode.Parse(request.Parameters.GetValueOrDefault("counts") ?? "[]") is JsonArray counts && counts.Count > 0 && items.Count > 0)
@@ -821,7 +858,43 @@ public sealed class EntityGridProvider(IServiceScopeFactory scopes, EntityCatalo
                 var template = EntityJson.Str(lb["template"]) ?? "";
                 foreach (var row in items) row[EntityJson.Str(lb["name"])!] = EntityLabel.Format(template, f => EntityJson.Show(row.GetValueOrDefault(EntityCatalog.Camel(f))));
             }
+        // SCRUM-1177 (B9): computed columns, worked out per row of this page by the expression engine over the row's fields (already read and covered above), the values the rule
+        // expressions see (numbers as numbers, dates as text); an expression that fails on a row leaves that cell empty
+        foreach (var (name, expression, _) in computed)
+        {
+            CompiledExpression compiled;
+            try { compiled = ExpressionCompiler.Compile(expression, FieldRoots(entity.ClrType, fields)); }
+            catch (ExpressionException) { foreach (var row in items) row[name] = null; continue; }   // the catalog no longer has a field the definition was checked with
+            var roots = compiled.Roots.Select(r => (Root: r, Key: EntityCatalog.Camel(fields.First(f => string.Equals(f, r, StringComparison.OrdinalIgnoreCase))))).ToList();
+            foreach (var row in items)
+            {
+                try
+                {
+                    var value = compiled.Evaluate(new ExpressionContext(roots.ToDictionary(r => r.Root, r => row.GetValueOrDefault(r.Key), StringComparer.Ordinal), DateTime.Today));
+                    row[name] = value is System.Collections.IEnumerable and not string ? null : value;
+                }
+                catch (ExpressionException) { row[name] = null; }
+            }
+        }
         return (items.Cast<object>().ToList(), total);
+    }
+
+    /// <summary>SCRUM-1177 (B9): the names a computed column may read: the data source's fields, in any case.</summary>
+    private static HashSet<string> FieldRoots(Type type, IEnumerable<string> fields) => new(fields.Where(f => type.GetProperty(f) is not null), StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// SCRUM-1177 (B9): a sortable computed column as a selector the database runs (<c>x =&gt; x.OnHandQuantity - x.ReservedQuantity</c>, see <see cref="CompiledExpression.ToLinq"/>); it gives what
+    /// the expression engine gives over the same row. A part the database cannot run throws <see cref="ExpressionException"/> (<c>not-translatable</c>), as does an expression that gives nothing.
+    /// </summary>
+    private static LambdaExpression ComputedSelector(Type type, string expression, IEnumerable<string> fields)
+    {
+        var x = Expression.Parameter(type, "x");
+        var map = new Dictionary<string, PropertyInfo>(StringComparer.OrdinalIgnoreCase);
+        foreach (var f in fields) if (type.GetProperty(f) is { } pi) map.TryAdd(f, pi);
+        var body = ExpressionCompiler.Compile(expression, new HashSet<string>(map.Keys, StringComparer.OrdinalIgnoreCase))
+            .ToLinq(n => map.TryGetValue(n, out var pi) ? Expression.Property(x, pi) : null);
+        if (body is ConstantExpression { Value: null }) throw new ExpressionException("type", "A sortable computed column gives a number, a text or true/false.");
+        return Expression.Lambda(body, x);
     }
 
     /// <summary>
@@ -859,7 +932,7 @@ public sealed class EntityGridProvider(IServiceScopeFactory scopes, EntityCatalo
     }
 
     private static async Task<(List<Dictionary<string, object?>> Items, int Total)> Query<T>(PEMSDbContext db, GridRequest request, string[] fields, HashSet<string> search, EntityRegistration entity, string? whereJson, string? presetsJson, string[] apply, LambdaExpression? visible,
-        EntityCatalog entities, IReadOnlySet<string> readable, SignedInUser user, CancellationToken ct) where T : class
+        EntityCatalog entities, IReadOnlySet<string> readable, SignedInUser user, IReadOnlyList<(string Name, string Expression)> sortableComputed, CancellationToken ct) where T : class
     {
         var gridFields = new GridFields<T>();
         var add = typeof(GridFields<T>).GetMethod("Add")!;
@@ -868,6 +941,14 @@ public sealed class EntityGridProvider(IServiceScopeFactory scopes, EntityCatalo
             var pi = typeof(T).GetProperty(name)!;
             var p = Expression.Parameter(typeof(T), "x");
             add.MakeGenericMethod(pi.PropertyType).Invoke(gridFields, [EntityCatalog.Camel(name), Expression.Lambda(Expression.Property(p, pi), p), search.Contains(name)]);
+        }
+        // SCRUM-1177 (B9): a sortable computed column is a column of the grid like a field (sort and filter run in the database)
+        foreach (var (name, expression) in sortableComputed)
+        {
+            LambdaExpression selector;
+            try { selector = ComputedSelector(typeof(T), expression, fields); }
+            catch (ExpressionException e) { throw new GridQueryException($"The computed column \"{name}\" is refused ({e.Code}): {e.Message}"); }
+            add.MakeGenericMethod(selector.ReturnType).Invoke(gridFields, [name, selector, false]);
         }
         gridFields.TieBreak(EntityCatalog.Camel(entity.KeyProperty));
         IQueryable<T> query = EntityRows.Of<T>(db, visible);
@@ -949,8 +1030,8 @@ public sealed class EntityOptionsProvider(IServiceScopeFactory scopes, EntityCat
         var errors = new List<DefinitionFieldError>();
         if (!entity.Readable.Contains(EntityJson.Str(parameters!["value"]) ?? "")) errors.Add(new("/value", "not-readable", "Def_Err_NotReadable", $"parameters.value must be a readable property of {entity.Name}."));
         var label = EntityJson.Str(parameters["label"]);
-        if (!EntityLabel.IsWellFormed(label) || EntityLabel.Fields(label).Any(f => !entity.Readable.Contains(f)))
-            errors.Add(new("/label", "not-readable", "Def_Err_NotReadable", $"parameters.label must be a readable property of {entity.Name} or a template of readable properties ({{Code}} - {{Name}})."));
+        if (!EntityLabel.IsWellFormed(label) || EntityLabel.Fields(label).Any(f => EntityLabel.IsRelated(f) ? Related(entity, f, catalog) is null : !entity.Readable.Contains(f)))
+            errors.Add(new("/label", "not-readable", "Def_Err_NotReadable", $"parameters.label must be a readable property of {entity.Name} or a template of readable properties ({{Code}} - {{Name}}); a placeholder may name a readable property of a related row, one reference away, whose entity has no row scope ({{Discipline.Name}})."));
         if (parameters["labelFallback"] is JsonNode lf && (EntityJson.Str(lf) is not { } fallback || !entity.Readable.Contains(fallback)))
             errors.Add(new("/labelFallback", "not-readable", "Def_Err_NotReadable", $"parameters.labelFallback must be a readable property of {entity.Name}."));
         if (parameters["active"] is not null && entity.ClrType.GetProperty(EntityJson.Str(parameters["active"]) ?? "")?.PropertyType != typeof(bool)) errors.Add(new("/active", "not-bool", "Def_Err_Type", "parameters.active must be a bool property."));
@@ -980,20 +1061,31 @@ public sealed class EntityOptionsProvider(IServiceScopeFactory scopes, EntityCat
         var readable = await EntityAccess.ReadableAsync(scope.ServiceProvider, entity, request.Roles, ct);   // SCRUM-1171: the full read or a read grant that covers value, label and active
         var p = request.Parameters;
         var label = p.GetValueOrDefault("label") ?? "";
+        // SCRUM-1177 (B9): a related placeholder ({Discipline.Name}) reads the reference's key here (a read grant must hold it, like any other property) and the related property under the
+        // related entity's own rights (its full read or a grant); a part the reader may not see is left empty and drops with the text that joins it
+        var related = EntityLabel.Fields(label).Where(EntityLabel.IsRelated).Select(f => (Field: f, Reference: Related(entity, f, catalog))).ToList();
+        if (related.Any(r => r.Reference is null)) return [];   // the catalog no longer has the reference the definition was checked with
         var where = JsonNode.Parse(p.GetValueOrDefault("where") ?? "{}") as JsonObject;
         var orderBy = OrderBy(p.GetValueOrDefault("orderBy"));
         var limit = int.TryParse(p.GetValueOrDefault("limit"), NumberStyles.Integer, CultureInfo.InvariantCulture, out var cap) && cap is >= 1 and <= MaxRows ? cap : MaxRows;
         // SCRUM-1054: every property read (value, the label's placeholders and fallback, active, a plain where, the order) must be covered; a path and a computed where are held by EntityFilters
-        IEnumerable<string?> used = [p.GetValueOrDefault("value"), .. EntityLabel.Fields(label), p.GetValueOrDefault("labelFallback"), p.GetValueOrDefault("active"),
+        IEnumerable<string?> used = [p.GetValueOrDefault("value"), .. EntityLabel.Fields(label).Where(f => !EntityLabel.IsRelated(f)), .. related.Select(r => r.Reference!.Value.Key), p.GetValueOrDefault("labelFallback"), p.GetValueOrDefault("active"),
             .. (where?.Select(w => w.Key) ?? []).Where(k => k != EntityFilters.ComputedKey && !k.Contains('.')), .. orderBy.Select(o => o.TrimStart('-'))];
         if (readable is null || !EntityAccess.Covers(readable, entity, used.OfType<string>().Where(u => u.Length > 0))) return [];
+        var shown = new Dictionary<string, (PropertyInfo Navigation, PropertyInfo Property)>(StringComparer.Ordinal);
+        foreach (var (field, reference) in related)
+        {
+            var (target, navigation, _, property) = reference!.Value;
+            var targetReadable = await EntityAccess.ReadableAsync(scope.ServiceProvider, target, request.Roles, ct);
+            if (targetReadable is not null && EntityAccess.Covers(targetReadable, target, [property])) shown[field] = (navigation, target.ClrType.GetProperty(property)!);
+        }
         var db = scope.ServiceProvider.GetRequiredService<PEMSDbContext>();
         var visible = await EntityRows.VisibleAsync(scope.ServiceProvider, db, entity, request.Roles, request.UserName, ct, catalog: catalog);   // SCRUM-1154
         var method = typeof(EntityOptionsProvider).GetMethod(nameof(Load), BindingFlags.NonPublic | BindingFlags.Static)!.MakeGenericMethod(entity.ClrType);
         try
         {
             return await (Task<IReadOnlyList<FieldOption>>)method.Invoke(null, [db, entity, p.GetValueOrDefault("value")!, label, p.GetValueOrDefault("labelFallback"), p.GetValueOrDefault("active"), where, orderBy, limit,
-                visible, catalog, readable, SignedInUser.From(scope.ServiceProvider, request.UserName), ct])!;
+                visible, catalog, readable, SignedInUser.From(scope.ServiceProvider, request.UserName), shown, ct])!;
         }
         catch (GridQueryException) { return []; }   // a where the reader's rights refuse (a path under a read grant): no options, as for an uncovered field
     }
@@ -1004,10 +1096,25 @@ public sealed class EntityOptionsProvider(IServiceScopeFactory scopes, EntityCat
     private static string[] OrderBy(string? orderBy)
         => string.IsNullOrWhiteSpace(orderBy) ? [] : orderBy.TrimStart().StartsWith('[') ? EntityJson.Names(JsonNode.Parse(orderBy)).Where(n => n.Length > 0).ToArray() : [orderBy];
 
+    /// <summary>
+    /// SCRUM-1177 (B9): what a related placeholder (<c>Discipline.Name</c>) reads: the related entity, the reference, the key it goes through and the property; null when the first part is not a
+    /// reference to a registered entity whose key is readable here (<see cref="EntityFilters.Reference"/>), the property is not readable there, or the related entity has a row scope (a label
+    /// never shows a related row its reader may not see).
+    /// </summary>
+    private static (EntityRegistration Target, PropertyInfo Navigation, string Key, string Property)? Related(EntityRegistration entity, string field, EntityCatalog catalog)
+    {
+        var dot = field.IndexOf('.');
+        var target = EntityFilters.Reference(entity, field[..dot], catalog, out var navigation, out var key);
+        var property = field[(dot + 1)..];
+        return target is null || navigation is null || key is null || target.RowScope is not null || !target.Readable.Contains(property) ? null : (target, navigation, key, property);
+    }
+
     private static async Task<IReadOnlyList<FieldOption>> Load<T>(PEMSDbContext db, EntityRegistration entity, string value, string label, string? fallback, string? active, JsonObject? where, string[] orderBy, int limit,
-        LambdaExpression? visible, EntityCatalog entities, IReadOnlySet<string> readable, SignedInUser user, CancellationToken ct) where T : class
+        LambdaExpression? visible, EntityCatalog entities, IReadOnlySet<string> readable, SignedInUser user, IReadOnlyDictionary<string, (PropertyInfo Navigation, PropertyInfo Property)> shown,
+        CancellationToken ct) where T : class
     {
         IQueryable<T> query = EntityRows.Of<T>(db, visible);
+        foreach (var navigation in shown.Values.Select(s => s.Navigation.Name).Distinct(StringComparer.Ordinal)) query = query.Include(navigation);   // SCRUM-1177 (B9): the related rows a label reads
         var x = Expression.Parameter(typeof(T), "x");
         if (!string.IsNullOrEmpty(active))
             query = query.Where(Expression.Lambda<Func<T, bool>>(Expression.Property(x, active), x));
@@ -1031,7 +1138,8 @@ public sealed class EntityOptionsProvider(IServiceScopeFactory scopes, EntityCat
         }
         var vp = typeof(T).GetProperty(value)!;
         var rows = await (ordered ?? query).Take(limit).ToListAsync(ct);
-        string? Text(T r, string f) => System.Convert.ToString(typeof(T).GetProperty(f)!.GetValue(r), CultureInfo.InvariantCulture);
+        string? Text(T r, string f) => !EntityLabel.IsRelated(f) ? System.Convert.ToString(typeof(T).GetProperty(f)!.GetValue(r), CultureInfo.InvariantCulture)
+            : shown.TryGetValue(f, out var s) && s.Navigation.GetValue(r) is { } parent ? System.Convert.ToString(s.Property.GetValue(parent), CultureInfo.InvariantCulture) : null;
         var options = rows.Select(r => new FieldOption { Value = System.Convert.ToString(vp.GetValue(r), CultureInfo.InvariantCulture) ?? "", Label = TranslatableText.Literal(EntityLabel.Format(label, f => Text(r, f), fallback)) });
         // without an order of the definition the options read by label, as before
         return ordered is null ? options.OrderBy(o => o.Label.ToString(), StringComparer.CurrentCultureIgnoreCase).ToList() : options.ToList();

@@ -3,6 +3,13 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-04 - SCRUM-1177: Robust DEC B9 engine turn, computed grid columns and a related-row label placeholder (hamid)
+
+### Added
+
+- SCRUM-1177: the `entity` grid's `computed` columns: an expression of the expression language over the grid's own fields, worked out per row (a failure on a row leaves the cell empty). A `sortable` one must be one the database can run; it is then sorted and filtered like a field, and the default `sort` may name it.
+- SCRUM-1177: an `entity-options` label placeholder may name a property of a related row, one reference away (`"{Name} ({Discipline.Name})"`). The reference's key is read under the entity's rights, the property under the related entity's own rights; a related entity with a row scope is refused when the definition is checked.
+
 ## 2026-12-04 - SCRUM-1127: Robust DEC B7, job plan class choices on entity-options (hamid)
 
 ### Changed
