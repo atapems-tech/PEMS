@@ -3,6 +3,15 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-04 - SCRUM-1127: Robust DEC B7, the job plan tasks, skills and materials added and removed on the generic entity actions (hamid)
+
+### Changed
+
+- SCRUM-1127: `MaintenanceTask` (B7's entry) now also takes writes, and `JobPlanRequiredSkill` and `JobPlanRequiredMaterial` are registered: read with `JobPlan.View`, created, edited and deleted with `JobPlan.Edit`, the permission the `JobPlan.*` operations checked.
+- `job-plan-add-task`, `job-plan-add-skill` and `job-plan-add-material` run `entity.create`; the checks of the service are definition rules in fa+en: the task number is unique among the active tasks of the plan, a skill and a material only once per plan, and the quantity must be greater than zero.
+- `job-plan-remove-task` (`entity.delete` that clears IsActive, as the service did), `job-plan-remove-skill` and `job-plan-remove-material` (`entity.delete`) are row buttons of the job plan page with a confirm; the three id-only remove forms are deleted.
+- `IJobPlanService` loses AddTask, RemoveTask, AddRequiredSkill, RemoveRequiredSkill, AddRequiredMaterial and RemoveRequiredMaterial; the G3 baseline of `JobPlanService.cs` drops from 8 to 3. Create and Update stay on the service (job plan numbering).
+
 ## 2026-12-04 - SCRUM-1177: Robust DEC B9, entity filters take a parent property path and the signed-in user's values (hamid)
 
 ### Added

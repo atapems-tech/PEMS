@@ -209,8 +209,13 @@
                       "en": "Remove",
                       "fa": "حذف"
                     },
-                    "url": "/f/job-plan-remove-task?maintenanceTaskId={id}&jobPlanId={{params.id}}",
-                    "method": "get"
+                    "url": "/a/job-plan-remove-task",
+                    "method": "post",
+                    "tone": "danger",
+                    "confirm": {
+                      "en": "Remove this task?",
+                      "fa": "این مرحله حذف شود؟"
+                    }
                   }
                 ]
               }
@@ -271,8 +276,13 @@
                       "en": "Remove",
                       "fa": "حذف"
                     },
-                    "url": "/f/job-plan-remove-skill?jobPlanRequiredSkillId={id}&jobPlanId={{params.id}}",
-                    "method": "get"
+                    "url": "/a/job-plan-remove-skill",
+                    "method": "post",
+                    "tone": "danger",
+                    "confirm": {
+                      "en": "Remove this skill?",
+                      "fa": "این مهارت حذف شود؟"
+                    }
                   }
                 ]
               }
@@ -333,8 +343,13 @@
                       "en": "Remove",
                       "fa": "حذف"
                     },
-                    "url": "/f/job-plan-remove-material?jobPlanRequiredMaterialId={id}&jobPlanId={{params.id}}",
-                    "method": "get"
+                    "url": "/a/job-plan-remove-material",
+                    "method": "post",
+                    "tone": "danger",
+                    "confirm": {
+                      "en": "Remove this material?",
+                      "fa": "این متریال حذف شود؟"
+                    }
                   }
                 ]
               }

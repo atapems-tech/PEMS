@@ -13,18 +13,13 @@
   },
   "payload": {
     "kind": "handler",
-    "handler": "operation.invoke",
+    "handler": "entity.delete",
     "parameters": {
-      "model": "JobPlan",
-      "action": "RemoveRequiredMaterial",
-      "args": {
-        "jobPlanRequiredMaterialId": "field:jobPlanRequiredMaterialId"
-      }
+      "entity": "JobPlanRequiredMaterial"
     },
     "success": {
       "en": "The material was removed.",
       "fa": "ماده حذف شد."
-    },
-    "redirect": "/JobPlan/Details/{jobPlanId}"
+    }
   }
 }
