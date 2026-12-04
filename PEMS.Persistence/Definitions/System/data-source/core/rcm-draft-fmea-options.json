@@ -13,15 +13,18 @@
   },
   "payload": {
     "kind": "provider",
-    "provider": "operation-options",
+    "provider": "entity-options",
     "parameters": {
-      "model": "RcmFmeaPage",
-      "action": "DraftFmeaOptions",
-      "value": "value",
-      "label": "label",
-      "args": {
-        "equipmentClassId": "param:equipmentClassId"
-      }
+      "entity": "FMEAAnalysis",
+      "value": "FMEAAnalysisId",
+      "label": "{Title} (Rev. {Revision})",
+      "where": {
+        "EquipmentClassId": "param:equipmentClassId",
+        "IsActive": true,
+        "Status": "DRAFT"
+      },
+      "orderBy": "-Revision",
+      "limit": 5000
     }
   }
 }

@@ -13,13 +13,30 @@
   },
   "payload": {
     "kind": "grid",
-    "provider": "operation",
+    "provider": "entity",
     "parameters": {
-      "model": "RcmFmeaPage",
-      "action": "FunctionalFailures",
-      "args": {
-        "equipmentClassId": "param:id"
-      }
+      "entity": "FunctionalFailure",
+      "fields": [
+        "FunctionalRequirementId",
+        "Code",
+        "Title",
+        "FailureDefinition"
+      ],
+      "where": {
+        "IsActive": true,
+        "FunctionalRequirement.EquipmentClassId": "param:id"
+      },
+      "sort": [
+        "Title"
+      ],
+      "lookups": [
+        {
+          "name": "requirementCode",
+          "entity": "FunctionalRequirement",
+          "foreignKey": "FunctionalRequirementId",
+          "label": "Code"
+        }
+      ]
     }
   }
 }
