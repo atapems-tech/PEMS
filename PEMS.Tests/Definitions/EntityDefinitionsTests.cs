@@ -429,4 +429,76 @@ public sealed class EntityDefinitionsTests
         Assert.Equal(["Name", "TeamId"], Fields("Team", "WorkOrder.View"));
         Assert.Equal(["Description", "IsActive", "MRId", "MRNumber", "ProcurementPackageId", "Status"], Fields("MaterialRequisition", "ProcurementPackage.Edit"));
     }
+
+    // ---- SCRUM-1176: membership rules (a related membership table, an attribute of the user's employee)
+
+    private static async Task<List<string>> Read(IServiceScopeFactory scopes, EntityCatalog catalog, string entity, string field, string? user, string role = "Staff")
+        => (await new EntityGridProvider(scopes, catalog).QueryAsync(OwnedGrid(entity, $"[\"{field}\"]", user, role), CancellationToken.None)).Items
+            .Cast<Dictionary<string, object?>>().Select(r => (string)r[char.ToLowerInvariant(field[0]) + field[1..]]!).Order().ToList();
+
+    [Fact]
+    public async Task A_membership_rule_shows_the_rows_of_the_user_s_memberships_and_watches()
+    {
+        var (scopes, db) = SetupOwned();   // ana: user 1, employee 11; ben: user 2, employee 12
+        using (var ctx = PemsDbContextFactory.CreateInMemory(db))
+        {
+            ctx.WorkSpaceMembers.AddRange(new WorkSpaceMember { WorkSpaceMemberId = 1, WorkSpaceId = 1, EmployeeId = 11 }, new WorkSpaceMember { WorkSpaceMemberId = 2, WorkSpaceId = 2, EmployeeId = 11, IsActive = false },
+                new WorkSpaceMember { WorkSpaceMemberId = 3, WorkSpaceId = 2, EmployeeId = 12, Role = WorkSpaceMemberRoles.Lead });
+            ctx.WorkItemWatchers.Add(new WorkItemWatcher { WorkItemWatcherId = 1, TaskItemId = 3, EmployeeId = 11 });
+            ctx.TaskItems.AddRange(new TaskItem { TaskItemId = 1, Title = "in 1", WorkSpaceId = 1 }, new TaskItem { TaskItemId = 2, Title = "in 2", WorkSpaceId = 2 },
+                new TaskItem { TaskItemId = 3, Title = "watched", WorkSpaceId = 3 }, new TaskItem { TaskItemId = 4, Title = "no space" });
+            ctx.SaveChanges();
+        }
+        var active = new Dictionary<string, object[]> { ["IsActive"] = [true] };
+        EntityCatalog Tasks(IReadOnlyDictionary<string, object[]> where, bool shared = false) => new EntityCatalog().Add<TaskItem>("TaskItemId", e => e.Rows(s => s
+            .Member<WorkSpaceMember>("WorkSpaceId", "WorkSpaceId", "EmployeeId", where: where, sharedWhenEmpty: shared).Member<WorkItemWatcher>("TaskItemId", "TaskItemId", "EmployeeId")
+            .Bypass("Tasks.ViewAll")).Readable("Title"));
+        var members = Tasks(active);
+        Assert.Equal(["in 1", "watched"], await Read(scopes, members, "TaskItem", "Title", "ana"));   // the active membership of space 1 and the watched task, not the inactive membership of space 2
+        Assert.Equal(["in 2"], await Read(scopes, members, "TaskItem", "Title", "ben"));
+        Assert.Empty(await Read(scopes, members, "TaskItem", "Title", "nobody"));                    // no user: no row
+        Assert.Equal(4, (await Read(scopes, members, "TaskItem", "Title", "ana", "Manager")).Count);   // the bypass
+        var leads = Tasks(new Dictionary<string, object[]> { ["IsActive"] = [true], ["Role"] = [WorkSpaceMemberRoles.Lead] });
+        Assert.Equal(["watched"], await Read(scopes, leads, "TaskItem", "Title", "ana"));             // a role filter on the membership
+        Assert.Equal(["in 2"], await Read(scopes, leads, "TaskItem", "Title", "ben"));
+        Assert.Equal(["in 1", "no space", "watched"], await Read(scopes, Tasks(active, shared: true), "TaskItem", "Title", "ana"));   // a task without a space is shared
+    }
+
+    [Fact]
+    public async Task An_attribute_rule_matches_the_user_s_employee_and_a_membership_may_be_keyed_by_the_user_id()
+    {
+        var (scopes, db) = SetupOwned();
+        using (var ctx = PemsDbContextFactory.CreateInMemory(db))
+        {
+            ctx.Employees.AddRange(new Employee { EmployeeId = 11, FirstName = "Ana", LastName = "A", DepartmentId = 5, DisciplineId = 1 },
+                new Employee { EmployeeId = 12, FirstName = "Ben", LastName = "B", DepartmentId = 6, DisciplineId = 2 });
+            ctx.WorkSpaces.AddRange(new WorkSpace { WorkSpaceId = 1, Key = "ONE", Name = "Dept 5", OwnerDepartmentId = 5 }, new WorkSpace { WorkSpaceId = 2, Key = "TWO", Name = "Dept 6", OwnerDepartmentId = 6 },
+                new WorkSpace { WorkSpaceId = 3, Key = "ALL", Name = "No owner" });
+            ctx.Letters.AddRange(new Letter { LetterId = 7, Subject = "seven" }, new Letter { LetterId = 8, Subject = "eight" });
+            ctx.LetterApprovalSteps.Add(new LetterApprovalStep { LetterApprovalStepId = 1, LetterId = 8, ApproverUserId = 1, Status = "Approved" });
+            ctx.SaveChanges();
+        }
+        var catalog = new EntityCatalog()
+            .Add<WorkSpace>("WorkSpaceId", e => e.Rows(s => s.Attribute("OwnerDepartmentId", "DepartmentId")).Readable("Name"))
+            .Add<Letter>("LetterId", e => e.Rows(s => s.Member<LetterApprovalStep>("LetterId", "LetterId", "ApproverUserId", EntityUserKey.UserId)).Readable("Subject"));
+        Assert.Equal(["Dept 5"], await Read(scopes, catalog, "WorkSpace", "Name", "ana"));
+        Assert.Equal(["Dept 6"], await Read(scopes, catalog, "WorkSpace", "Name", "ben"));
+        Assert.Empty(await Read(scopes, catalog, "WorkSpace", "Name", "nobody"));
+        Assert.Equal(["eight"], await Read(scopes, catalog, "Letter", "Subject", "ana"));   // ana (user 1) is an approver of letter 8, whatever the step's status
+        Assert.Empty(await Read(scopes, catalog, "Letter", "Subject", "ben"));
+    }
+
+    [Fact]
+    public void The_catalog_refuses_a_membership_rule_that_does_not_fit()
+    {
+        void Refused(Action<EntityRowScopeBuilder> rows) => Assert.Throws<InvalidOperationException>(() => new EntityCatalog().Add<TaskItem>("TaskItemId", e => e.Rows(rows).Readable("Title")));
+        Refused(s => s.Member<WorkSpaceMember>("Nope", "WorkSpaceId", "EmployeeId"));                     // no such property on the row
+        Refused(s => s.Member<WorkSpaceMember>("WorkSpaceId", "Nope", "EmployeeId"));                     // nor on the member
+        Refused(s => s.Member<WorkSpaceMember>("WorkSpaceId", "WorkSpaceId", "Role"));                    // the member user is not an id
+        Refused(s => s.Member<WorkSpaceMember>("Title", "WorkSpaceId", "EmployeeId"));                    // not the same type
+        Refused(s => s.Member<WorkSpaceMember>("WorkSpaceId", "WorkSpaceId", "EmployeeId", where: new Dictionary<string, object[]> { ["Nope"] = [true] }));
+        Refused(s => s.Member<WorkItemWatcher>("TaskItemId", "TaskItemId", "EmployeeId", sharedWhenEmpty: true));   // the key is never empty
+        Refused(s => s.Attribute("Title", "DepartmentId"));
+        Assert.IsType<EntityMemberRule>(new EntityCatalog().Add<TaskItem>("TaskItemId", e => e.Rows(s => s.Attribute("WorkSpaceId", "DepartmentId")).Readable("Title")).Get("TaskItem")!.RowScope!.Rules.Single());
+    }
 }
