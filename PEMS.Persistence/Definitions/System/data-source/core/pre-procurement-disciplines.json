@@ -2,7 +2,7 @@
   "kind": "data-source",
   "key": "pre-procurement-disciplines",
   "appKey": "core",
-  "version": 1,
+  "version": 2,
   "title": {
     "en": "Disciplines",
     "fa": "دیسیپلین‌ها"
@@ -13,12 +13,16 @@
   },
   "payload": {
     "kind": "provider",
-    "provider": "operation-options",
+    "provider": "entity-options",
+    "permission": "PreProcurement.View",
     "parameters": {
-      "model": "PreProcurement",
-      "action": "Disciplines",
-      "value": "value",
-      "label": "label"
+      "entity": "Discipline",
+      "value": "DisciplineId",
+      "label": "{Code} - {Name}",
+      "active": "IsActive",
+      "orderBy": [
+        "Code"
+      ]
     }
   }
 }

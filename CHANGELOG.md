@@ -3,6 +3,12 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-04 - SCRUM-1054: Robust DEC B10, pre-procurement choice lists on entity-options with the label template (hamid)
+
+### Changed
+
+- The project, discipline and draft requisition choices of the pre-procurement decision form read through `entity-options` with `permission: PreProcurement.View`: `"{ProjectCode} - {ProjectName}"` ordered by code, `"{Code} - {Name}"` ordered by code (PreProcurement.View grant on Discipline), and `"{MRNumber} - {Description}"` for draft, active requisitions, newest first, at most 200 (PreProcurement.View grant on MaterialRequisition).
+
 ## 2026-12-04 - SCRUM-1135: the revision choices of the engineering document form run on entity-options with param:documentId (hamid)
 
 ### Changed

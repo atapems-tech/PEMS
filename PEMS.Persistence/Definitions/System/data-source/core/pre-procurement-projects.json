@@ -2,7 +2,7 @@
   "kind": "data-source",
   "key": "pre-procurement-projects",
   "appKey": "core",
-  "version": 1,
+  "version": 2,
   "title": {
     "en": "Projects",
     "fa": "پروژه‌ها"
@@ -13,12 +13,16 @@
   },
   "payload": {
     "kind": "provider",
-    "provider": "operation-options",
+    "provider": "entity-options",
+    "permission": "PreProcurement.View",
     "parameters": {
-      "model": "PreProcurement",
-      "action": "Projects",
-      "value": "value",
-      "label": "label"
+      "entity": "Project",
+      "value": "ProjectId",
+      "label": "{ProjectCode} - {ProjectName}",
+      "active": "IsActive",
+      "orderBy": [
+        "ProjectCode"
+      ]
     }
   }
 }
