@@ -17,6 +17,4 @@ public interface ICmmsCalendarService
 
     /// <summary>کار برنامه‌ریزی‌شده‌ی یک کارمند مشخص در یک روز - برای نمای «کار من».</summary>
     Task<List<WorkOrderCalendarItemDto>> GetMyWorkAsync(int employeeId, DateTime day);
-
-    Task<List<CalendarFilterOptionDto>> GetActiveTeamsAsync();
 }

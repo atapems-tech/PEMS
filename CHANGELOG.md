@@ -3,6 +3,14 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-04 - SCRUM-1098: Robust DEC B7, the team filter of the maintenance calendar on the generic entity grid (hamid)
+
+### Changed
+
+- SCRUM-1098: the team choices of the maintenance calendar filter (`cal-team-options`) are an entity grid over `Team` (the active teams, by name), as `WorkOrderPage.CalendarTeamOptions` listed them; the page binds `teamId` and `name`. The bar's own "All" choice replaces the operation's "-" row, as for the status, type and priority filters (slice 1).
+- `Team` also grants IsActive to `WorkOrder.View` next to Name (agreed with B5, the owner), so the active filter reads under the permission the operation checked.
+- Removed: `WorkOrderPage.CalendarTeamOptions` and `ICmmsCalendarService.GetActiveTeamsAsync`, which only it called. The employee filter waits for the "first last" label template.
+
 ## 2026-12-04 - SCRUM-1135: engineering document discipline and department choices on the generic entity providers (hamid)
 
 ### Changed

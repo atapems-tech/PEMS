@@ -245,7 +245,8 @@
               {
                 "field": "teamId",
                 "source": "/d/cal-team-options",
-                "valueField": "value"
+                "valueField": "teamId",
+                "labelField": "name"
               },
               {
                 "field": "employeeId",

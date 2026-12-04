@@ -85,12 +85,6 @@ public class CmmsCalendarService : ICmmsCalendarService
         return await ProjectAsync(rawItems, now);
     }
 
-    public async Task<List<CalendarFilterOptionDto>> GetActiveTeamsAsync() =>
-        await _context.Teams.Where(x => x.IsActive)
-            .Select(x => new CalendarFilterOptionDto { Id = x.TeamId, Name = x.Name })
-            .OrderBy(x => x.Name)
-            .ToListAsync();
-
     private async Task<List<WorkOrderCalendarItemDto>> ProjectAsync(List<WorkOrder> rawItems, DateTime now)
     {
         var equipmentIds = rawItems.Select(x => x.EquipmentId).Distinct().ToList();
