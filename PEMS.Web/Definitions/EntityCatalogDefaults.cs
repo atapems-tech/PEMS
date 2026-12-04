@@ -281,8 +281,10 @@ internal static class EntityCatalogDefaults
         .Add<Finding>("FindingId", e => e.Read("CMFinding.View").Create("CMFinding.Create").Edit("CMFinding.Create")
             .Readable("EquipmentId", "ConditionReadingId", "InspectionRecordId", "ObservedAt", "Description", "RecommendedAction", "Condition", "FailureModeId", "FailureCauseId", "WorkRequestId", "Status", "IsActive", "CreatedDate")
             .Writable("Status", "ConditionReadingId", "InspectionRecordId", "Description", "RecommendedAction", "FailureModeId", "FailureCauseId"))   // the close, and the record from a reading or an inspection
-        .Add<FailureCause>("FailureCauseId", e => e.Read("CMFinding.View").Readable("Code", "Name", "NameFa", "IsActive")   // the cause choices of the finding forms
-            .ReadFields("MaintenanceMasterData.View", "Name", "IsActive"))   // SCRUM-1074: the cause choices of the failure mode forms, as FailureModePage.CauseOptions read them
+        .Add<FailureCause>("FailureCauseId", e => e.Read("CMFinding.View").Readable("Code", "Name", "NameFa", "IsActive", "DisplayOrder")   // the cause choices of the finding forms
+            .ReadFields("MaintenanceMasterData.View", "Name", "IsActive")   // SCRUM-1074: the cause choices of the failure mode forms, as FailureModePage.CauseOptions read them
+            // SCRUM-1129 (B7; B8 agrees): the failure cause choices of the work order completion forms ("code - name", by display order; WorkOrderDetail.FailureCauseOptions checked WorkOrder.View)
+            .ReadFields("WorkOrder.View", "Code", "Name", "DisplayOrder", "IsActive"))
         // the sources a finding is recorded from (copyFrom of finding-create-from-reading and -inspection): CreateFromReading and CreateFromInspection read them under CMFinding.Create, so the
         // same right reads them here, and only what the finding copies is readable (the reading's point gives the equipment)
         .Add<ConditionReading>("ConditionReadingId", e => e.Read("CMFinding.Create").Readable("ConditionMonitoringPointId", "ReadingDate", "EvaluationStatus"))

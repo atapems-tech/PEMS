@@ -3,6 +3,16 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-04 - SCRUM-1129: Robust DEC B7, the work order failure cause choices on entity-options (hamid)
+
+### Changed
+
+- SCRUM-1129: `work-order-failure-cause-options-opts` (the completion forms of a work order) is an `entity-options` source over `FailureCause`: value `Code`, label "code - name", active, by display order and name. `FailureCause` makes `DisplayOrder` readable and grants `Code`, `Name`, `DisplayOrder` and `IsActive` to `WorkOrder.View` (B8 agrees), the permission `WorkOrderDetail.FailureCauseOptions` checked.
+
+### Removed
+
+- SCRUM-1129: `WorkOrderDetail.FailureCauseOptions` and the unused grid source `work-order-failure-cause-options`.
+
 ## 2026-12-04 - SCRUM-1058: Robust DEC B9, the inventory ledger on the entity grid (hamid)
 
 ### Changed
