@@ -3,6 +3,12 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-04 - SCRUM-1070: part catalogue admin grids on the generic entity grid (hamid)
+
+### Changed
+
+- SCRUM-1070 (Robust DEC B9): the part catalogue admin sections, workflow steps and group 2 map grids and the diagnosis page's commodity group choices read the generic `entity` grid under PartCatalogue.Admin; three part catalogue tables registered read only under that permission; PartCatalogueAdmin.Sections, Steps, Group2Maps, CommodityGroupChoices and the uncalled SectionChoices (with `pc-admin-section-choices`) removed.
+
 ## 2026-12-04 - SCRUM-1129: Robust DEC B7, the work order review findings on the entity grid (hamid)
 
 ### Changed
