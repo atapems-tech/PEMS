@@ -5,7 +5,7 @@ namespace PEMS.Tests.Deployment;
 
 /// <summary>
 /// SCRUM-20 / #42: the product runs offline (Instructions rule 1). No view, component, script or stylesheet may reference an
-/// external host, and the PDF viewers use the vendored pdf.js. Database-free: scans the sources.
+/// external host (vendor third-party files under wwwroot/lib). Database-free: scans the sources.
 /// </summary>
 public sealed class OfflineAssetsTests
 {
@@ -82,7 +82,7 @@ public sealed class OfflineAssetsTests
     [Fact]
     public void Static_files_serve_mjs_as_javascript()
     {
-        // Browsers refuse a module script served with another type; the vendored pdf.js is .mjs.
+        // Browsers refuse a module script served with another type (.mjs module bundles).
         Assert.True(new FileExtensionContentTypeProvider().TryGetContentType("pdf.min.mjs", out var contentType));
         Assert.Contains("javascript", contentType);
     }

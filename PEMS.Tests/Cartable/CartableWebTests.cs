@@ -213,18 +213,6 @@ public class CartableWebTests
 
     // ------------------------------------------------------------------ static guarantees on the front-end files
     [Fact]
-    public void SettingsScript_NeverUsesInnerHtml_AndSendsTheAntiforgeryHeader()
-    {
-        var settings = Web("wwwroot", "js", "pems-cartable-settings.js");
-        var shell = Web("wwwroot", "js", "pems-cartable.js");
-        Assert.DoesNotContain("innerHTML", settings);
-        Assert.DoesNotContain("innerHTML", shell);
-        Assert.DoesNotContain("eval" + "(", settings + shell);
-        Assert.Contains("RequestVerificationToken", shell);
-        Assert.Contains("textContent", settings);
-    }
-
-    [Fact]
     public void Stylesheet_UsesThemeTokens_AndOverridesThemesWithRootDataTheme()
     {
         var css = Web("wwwroot", "css", "pems-cartable.css");

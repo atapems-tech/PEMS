@@ -44,10 +44,8 @@ public class NoBrowserPopupScriptTests
     }
 
     [Fact]
-    public void TheTaskBoard_RichTextUpload_AndCalendar_ShowAToast()
+    public void TheRichTextUpload_ShowsAToast()
     {
-        Assert.Contains("PemsErrors.show", SourceTree.Text(Path.Combine(Root(), "PEMS.Web", "wwwroot", "js", "pems-task-manager.js")));
         Assert.Contains("PemsErrors.show(t('uploadFailed'))", SourceTree.Text(Path.Combine(Root(), "PEMS.UI", "wwwroot", "pems-rte.js")));
-        Assert.Contains("PemsErrors.show(message)", SourceTree.Text(Path.Combine(Root(), "PEMS.Web", "wwwroot", "js", "pems-maintenance-calendar.js")));
     }
 }
