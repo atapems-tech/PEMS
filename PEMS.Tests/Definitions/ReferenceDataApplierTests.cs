@@ -22,8 +22,8 @@ public sealed class ReferenceDataApplierTests
     public static IEnumerable<object[]> Lists() => ReferenceDataCatalog.ListKeys.Select(l => new object[] { l });
 
     [Fact]
-    public void Four_lists_ship_one_per_module_family()
-        => Assert.Equal(["failure-mechanism", "maintenance-type", "material-uom", "qc-discipline"], ReferenceDataCatalog.ListKeys.OrderBy(k => k, StringComparer.Ordinal));
+    public void The_shipped_lists_are_the_catalog_lists()   // SCRUM-1136 added numbering-scheme, SCRUM-1183 standard-reference
+        => Assert.Equal(["failure-mechanism", "maintenance-type", "material-uom", "numbering-scheme", "qc-discipline", "standard-reference"], ReferenceDataCatalog.ListKeys.OrderBy(k => k, StringComparer.Ordinal));
 
     [Theory]
     [MemberData(nameof(Lists))]
@@ -54,6 +54,21 @@ public sealed class ReferenceDataApplierTests
         var corrective = await db.MaintenanceTypes.SingleAsync(x => x.Code == "CORRECTIVE");
         Assert.Equal(("Corrective", "اصلاحی", 10, true, true), (corrective.Name, corrective.NameFa, corrective.DisplayOrder, corrective.IsSystemDefault, corrective.IsActive));
         Assert.Equal(18, await db.MaintenanceTypes.CountAsync());
+    }
+
+    [Fact]
+    public async Task The_standard_references_are_the_rows_of_the_old_seeder()   // SCRUM-1183: same codes, IsSystemDefault, Status Current, Edition only on the condition monitoring standards
+    {
+        var db = Db();
+        var first = await ReferenceDataCatalog.ApplyAsync(db, "standard-reference");
+
+        Assert.Equal(20, first.Inserted);
+        var iso = await db.StandardReferences.SingleAsync(x => x.Code == "ISO-14224");
+        Assert.Equal(("ISO", "14224", "Reliability Data", "Current", true, true, (string?)null), (iso.Organization, iso.StandardNumber, iso.Category, iso.Status, iso.IsSystemDefault, iso.IsActive, iso.Edition));
+        Assert.Equal("2016", (await db.StandardReferences.SingleAsync(x => x.Code == "ISO-20816-1")).Edition);
+        Assert.Equal(3, await db.StandardReferences.CountAsync(x => x.Edition != null));
+        var again = await ReferenceDataCatalog.ApplyAsync(db, "standard-reference");
+        Assert.Equal((0, 0, 0, 0), (again.Inserted, again.Updated, again.Adopted, again.Retired));
     }
 
     [Fact]

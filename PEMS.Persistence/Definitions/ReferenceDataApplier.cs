@@ -137,7 +137,7 @@ public sealed class ReferenceDataApplier(PEMSDbContext db)
 public static class ReferenceDataCatalog
 {
     public const string Folder = "reference-data";
-    private static readonly string[] Lists = ["material-uom", "maintenance-type", "qc-discipline", "failure-mechanism", "numbering-scheme"];
+    private static readonly string[] Lists = ["material-uom", "maintenance-type", "qc-discipline", "failure-mechanism", "numbering-scheme", "standard-reference"];
 
     public static IReadOnlyList<string> ListKeys => Lists;
 
@@ -162,6 +162,8 @@ public static class ReferenceDataCatalog
             "failure-mechanism" => applier.ApplyAsync(payload, new ReferenceListBinding<FailureMechanism>(list, nameof(FailureMechanism.Code), nameof(FailureMechanism.IsActive), e => { e.IsSystemDefault = true; e.CreatedDate = DateTime.Now; }), ct),
             // SCRUM-1136: owner application; only a missing scheme is added, an edited or switched-off one is the customer's
             "numbering-scheme" => applier.ApplyAsync(payload, new ReferenceListBinding<NumberingScheme>(list, nameof(NumberingScheme.DocumentType), nameof(NumberingScheme.IsActive), e => { e.CreatedBy = "system"; e.CreatedDate = DateTime.Now; }), ct),
+            // SCRUM-1183 (Robust DEC B6): the public standards the product ships (owner platform, REFERENCE_DATA_OWNERS); the seeder only applies the list
+            "standard-reference" => applier.ApplyAsync(payload, new ReferenceListBinding<StandardReference>(list, nameof(StandardReference.Code), nameof(StandardReference.IsActive), e => { e.IsSystemDefault = true; e.CreatedDate = DateTime.Now; }), ct),
             _ => throw new ArgumentException($"'{list}' is not a shipped reference data list.", nameof(list)),
         };
     }

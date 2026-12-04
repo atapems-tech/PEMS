@@ -57,7 +57,7 @@ Owners:
 | `RoleCatalogSeeder` | Roles, role permissions, navigation visibility | extensible | Product roles ship; customers add roles and edit grants | not moved: needs a role-catalog kind, backlog 1151 | confirmed 2026-11-25 |
 | `SimopsSeeder` | SIMOPS interaction rules per permit type pair | application | Safety policy the customer sets | not moved | confirmed 2026-11-25 |
 | `SkillSeeder` | Skills | application | Example list of a blueprint; the customer owns its skills | not moved | confirmed 2026-11-25 |
-| `StandardReferenceSeeder` | Standard references (ISO, API, ...) | platform | Public standards the product ships and updates | not moved | confirmed 2026-11-25 |
+| `StandardReferenceSeeder` | Standard references (ISO, API, ...) | platform | Public standards the product ships and updates | moved: reference-data/core/standard-reference.json (1183) | confirmed 2026-11-25 |
 | `SystemDefinitionSeeder` | Definitions of the product (not a list) | platform | Shipped definitions with their own owner rule (SCRUM-448) | not a list | confirmed 2026-11-25 |
 | `TechnicalQueryWorkflowSeeder` | Technical query workflow, 2 stages | platform | Shipped workflow document (SCRUM-517) | slice: two stages, needs its document and a parity test | confirmed 2026-11-25 |
 | `VdrWorkflowSeeder` | VDR submission workflow, 3 stages | platform | Shipped workflow document (SCRUM-517) | slice: three stages, needs its document and a parity test | confirmed 2026-11-25 |
