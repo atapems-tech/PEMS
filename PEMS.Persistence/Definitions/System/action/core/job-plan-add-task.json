@@ -13,17 +13,36 @@
   },
   "payload": {
     "kind": "handler",
-    "handler": "operation.invoke",
+    "handler": "entity.create",
     "parameters": {
-      "model": "JobPlan",
-      "action": "AddTask",
-      "args": {
-        "jobPlanId": "field:jobPlanId",
-        "taskNumber": "field:taskNumber",
-        "title": "field:title",
-        "description": "field:description",
-        "estimatedDurationMinutes": "field:estimatedDurationMinutes"
-      }
+      "entity": "MaintenanceTask",
+      "map": {
+        "jobPlanId": "JobPlanId",
+        "taskNumber": "TaskNumber",
+        "title": "Title",
+        "description": "Description",
+        "estimatedDurationMinutes": "EstimatedDurationMinutes"
+      },
+      "required": [
+        "JobPlanId",
+        "TaskNumber",
+        "Title"
+      ],
+      "unique": [
+        {
+          "fields": [
+            "JobPlanId",
+            "TaskNumber"
+          ],
+          "where": {
+            "IsActive": true
+          },
+          "message": {
+            "en": "This task number is already used in this job plan.",
+            "fa": "این شماره‌ی مرحله در این طرح کار قبلاً استفاده شده است."
+          }
+        }
+      ]
     },
     "success": {
       "en": "The task was added.",
