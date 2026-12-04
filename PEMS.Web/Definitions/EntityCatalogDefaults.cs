@@ -365,5 +365,16 @@ internal static class EntityCatalogDefaults
         .Add<ContractNTP>("ContractNTPId", e => e.Read("Contracts.View")
             .Readable("ContractId", "NTPNumber", "IssuedDate", "EffectiveStartDate", "Status"))
         .Add<ContractDocument>("DocumentId", e => e.Read("Contracts.View")
-            .Readable("ContractId", "DocumentNo", "Title", "DocumentType", "ClauseReference", "Status", "CreatedDate"));
+            .Readable("ContractId", "DocumentNo", "Title", "DocumentType", "ClauseReference", "Status", "CreatedDate"))
+        // Robust DEC B10 PUR (SCRUM-1056): tenders, their invited vendors, bids and bid evaluations, read only with Tender.View, the permission the TenderPage and TenderDetails
+        // reads checked; the fields those screens and the procurement reports (B3) read. Requirements texts, submission references and the awarding employee stay unreadable.
+        // Award, invitations, clarifications and negotiation stay on the operations (E7)
+        .Add<Tender>("TenderId", e => e.Read("Tender.View")
+            .Readable("TenderNumber", "ProcurementPackageId", "Title", "IssueDate", "ResponseDeadline", "RequiresVendorQualification", "Status", "AwardedBidId", "AwardedDate", "ContractId", "IsActive"))
+        .Add<TenderInvitedVendor>("TenderInvitedVendorId", e => e.Read("Tender.View")
+            .Readable("TenderId", "VendorId", "InvitedDate", "QualificationConfirmed", "IsActive"))
+        .Add<Bid>("BidId", e => e.Read("Tender.View")
+            .Readable("BidNumber", "TenderId", "VendorId", "SubmittedDate", "OriginalValue", "Currency", "NegotiatedValue", "FinalValue", "Status", "IsActive"))
+        .Add<BidEvaluation>("BidEvaluationId", e => e.Read("Tender.View")
+            .Readable("BidId", "EvaluationType", "DisciplineRole", "Decision", "EvaluationDate", "IsActive"));
 }

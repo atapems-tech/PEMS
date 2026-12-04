@@ -3,6 +3,12 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-04 - SCRUM-1056: Robust DEC B10, tenders, bids and evaluations registered; tender vendor choices on entity-options (hamid)
+
+### Changed
+
+- `Tender`, `TenderInvitedVendor`, `Bid` and `BidEvaluation` are registered in the entity catalog, read only with `Tender.View` (the permission of the TenderPage and TenderDetails reads); requirements texts, submission references and the awarding employee are not readable. The tender vendor choice (`tender-vendor-options`) reads active vendors by name through `entity-options` under the `Tender.Edit` read grant on Vendor, the permission of the old operation.
+
 ## 2026-12-04 - SCRUM-1098: Robust DEC B7, the executor filter of the maintenance calendar on the generic entity grid (hamid)
 
 ### Changed
