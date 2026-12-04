@@ -13,12 +13,16 @@
   },
   "payload": {
     "kind": "provider",
-    "provider": "operation-options",
+    "provider": "entity-options",
     "parameters": {
-      "model": "JobPlanPage",
-      "action": "MaterialChoices",
-      "value": "value",
-      "label": "label"
+      "entity": "MaterialItem",
+      "value": "MaterialItemId",
+      "label": "{MaterialCode} {Description}",
+      "active": "IsActive",
+      "where": {
+        "IsStockItem": true
+      },
+      "orderBy": "MaterialCode"
     }
   }
 }
