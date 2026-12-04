@@ -13,18 +13,50 @@
   },
   "payload": {
     "kind": "handler",
-    "handler": "operation.invoke",
+    "handler": "entity.create",
     "parameters": {
-      "model": "ProductionProduct",
-      "action": "Create",
-      "args": {
-        "code": "field:code",
-        "name": "field:name",
-        "grade": "field:grade",
-        "category": "field:category",
-        "defaultUnit": "field:defaultUnit",
-        "notes": "field:notes"
-      }
+      "entity": "ProductionProduct",
+      "map": {
+        "code": "Code",
+        "name": "Name",
+        "grade": "Grade",
+        "category": "Category",
+        "defaultUnit": "DefaultUnit",
+        "notes": "Notes"
+      },
+      "required": [
+        "Code",
+        "Name"
+      ],
+      "transform": {
+        "Category": [
+          {
+            "kind": "default",
+            "value": "FinishedGood"
+          }
+        ],
+        "DefaultUnit": [
+          {
+            "kind": "default",
+            "value": "EA"
+          }
+        ]
+      },
+      "defaults": {
+        "IsActive": true,
+        "CreatedDate": "$utcnow"
+      },
+      "unique": [
+        {
+          "fields": [
+            "Code"
+          ],
+          "message": {
+            "en": "A production product with this code already exists.",
+            "fa": "محصول تولیدی با این کد از قبل وجود دارد."
+          }
+        }
+      ]
     },
     "success": {
       "en": "The production product was created.",

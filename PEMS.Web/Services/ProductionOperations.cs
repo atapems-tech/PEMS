@@ -157,17 +157,6 @@ public sealed class ProductionOperations(IProductionOrderService orders, IProduc
             .Select(p => new ReportChoiceRow(S(p.ProductionProductId), p.Code + " - " + p.Name))
             .ToList();
 
-    public async Task<(bool Success, string? Error, int? ProductionProductId)> CreateProductAsync(
-        string code, string name, string? grade, string? category, string? defaultUnit, string? notes)
-    {
-        var created = await products.CreateAsync(new CreateProductionProductInput(
-            code, name, grade,
-            string.IsNullOrWhiteSpace(category) ? "FinishedGood" : category,
-            string.IsNullOrWhiteSpace(defaultUnit) ? "EA" : defaultUnit,
-            notes));
-        return (true, null, created.ProductionProductId);
-    }
-
     public async Task<List<ProductionWorkCenterRow>> WorkCentersAsync(string? search = null)
     {
         var q = context.ProductionWorkCenters
