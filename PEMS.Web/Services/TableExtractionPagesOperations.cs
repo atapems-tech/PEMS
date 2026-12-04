@@ -72,20 +72,4 @@ public sealed class TableExtractionPagesOperations(PEMSDbContext context, IDocum
             $"{row.IoCard ?? "-"} / {row.IoChannel ?? "-"}", row.LoopNo ?? "-", row.System ?? "-", row.SpareOrHotSpare == true ? "Yes" : "-", row.Remarks ?? "-",
             row.RawExtra != null && row.RawExtra.Any() ? string.Join("; ", row.RawExtra.Select(kv => $"{kv.Key}={kv.Value}")) : "-")).ToList();
     }
-
-    public async Task<List<TableBatchHead>> BatchHeadAsync(int batchId)
-    {
-        var b = await context.TableExtractionBatches.AsNoTracking().Include(x => x.Rows).FirstOrDefaultAsync(x => x.TableExtractionBatchId == batchId);
-        if (b == null) return [];
-        int C(string s) => b.Rows.Count(r => r.MatchStatus == s);
-        return [new TableBatchHead(batchId, b.SourceFileName, b.TableExtractionBatchId, b.ExtractionMethod, b.TotalRows, b.CreatedDate, C("Unmatched"), C("MatchedNoInstrument"), C("MatchedHasInstrument"), C("Confirmed"), C("Rejected"))];
-    }
-
-    public async Task<List<TableBatchRow>> BatchRowsAsync(int batchId)
-    {
-        var rows = await context.TableExtractionRows.AsNoTracking().Include(r => r.MatchedEquipment).Where(r => r.TableExtractionBatchId == batchId).ToListAsync();
-        return rows.OrderBy(r => r.MatchStatus == "Confirmed" || r.MatchStatus == "Rejected" ? 1 : 0).ThenBy(r => r.TagNumber)
-            .Select(r => new TableBatchRow(r.TableExtractionRowId, r.TagNumber ?? "-", r.Description, r.JunctionBox, r.CableNo, r.DcsTagNo, r.MatchStatus, r.MatchedEquipment?.TagNumber, r.ResultInstrumentId is { } iid ? "#" + iid : null, r.MatchedEquipmentId,
-                r.MatchStatus is "MatchedNoInstrument" or "MatchedHasInstrument", r.MatchStatus == "Unmatched")).ToList();
-    }
 }

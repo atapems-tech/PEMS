@@ -13,13 +13,65 @@
   },
   "payload": {
     "kind": "grid",
-    "provider": "operation",
+    "provider": "entity",
     "parameters": {
-      "model": "TablePage",
-      "action": "BatchRows",
-      "args": {
-        "batchId": "param:batchId"
-      }
+      "entity": "TableExtractionRow",
+      "fields": [
+        "TagNumber",
+        "Description",
+        "JunctionBox",
+        "CableNo",
+        "DcsTagNo",
+        "MatchStatus",
+        "MatchedEquipmentId",
+        "ResultInstrumentId"
+      ],
+      "search": [
+        "TagNumber",
+        "Description",
+        "JunctionBox",
+        "CableNo",
+        "DcsTagNo"
+      ],
+      "where": {
+        "TableExtractionBatchId": "param:batchId"
+      },
+      "computed": [
+        {
+          "name": "tag",
+          "expression": "coalesce(TagNumber, '-')",
+          "sortable": true
+        },
+        {
+          "name": "reviewed",
+          "expression": "MatchStatus == 'Confirmed' or MatchStatus == 'Rejected'",
+          "sortable": true
+        },
+        {
+          "name": "instrument",
+          "expression": "if(ResultInstrumentId == null, '', '#' + text(ResultInstrumentId))"
+        },
+        {
+          "name": "canConfirm",
+          "expression": "MatchStatus == 'MatchedNoInstrument' or MatchStatus == 'MatchedHasInstrument'"
+        },
+        {
+          "name": "canLink",
+          "expression": "MatchStatus == 'Unmatched'"
+        }
+      ],
+      "sort": [
+        "reviewed",
+        "tag"
+      ],
+      "lookups": [
+        {
+          "name": "equipment",
+          "entity": "Equipment",
+          "foreignKey": "MatchedEquipmentId",
+          "label": "TagNumber"
+        }
+      ]
     }
   }
 }

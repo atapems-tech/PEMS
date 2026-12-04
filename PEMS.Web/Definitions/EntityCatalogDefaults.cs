@@ -81,7 +81,8 @@ internal static class EntityCatalogDefaults
             .ReadFields("WorkOrder.View", "TagNumber", "Description")   // SCRUM-667: the choices of the AI tag approval form; SCRUM-1171: the equipment tag and description a work order shows (B3)
             .ReadFields("Production.View", "TagNumber", "Name", "IsActive")   // SCRUM-1071 (Robust DEC B2): the equipment choices and the work-center list of production, read with Production.View as the Production operations did
             // B5 PPL (SCRUM-1105, coordinator OK for B6): the equipment list of the discipline workspace (DisciplineWorkspace.Equipment checked DisciplineWorkspace.View)
-            .ReadFields("DisciplineWorkspace.View", "DisciplineId", "ProjectId", "TagNumber", "Name", "IsActive"))
+            .ReadFields("DisciplineWorkspace.View", "DisciplineId", "ProjectId", "TagNumber", "Name", "IsActive")
+            .ReadFields("TableExtraction.View", "TagNumber"))   // SCRUM-1132 (Robust DEC B11): the matched equipment tag of a table extraction row (TablePage.BatchRows checked TableExtraction.View)
         .Add<EngineeringDocument>("DocumentId", e => e.Read("EngineeringDocuments.View").Readable("ProjectId", "DisciplineId", "DocumentNo", "Title", "Status", "CommentStatus", "IsActive", "CreatedDate",
             "ApprovedDate", "PlannedDate", "ActualDate")   // R6 (D-944-07): the Documents count of a project, read as the engineering documents list; B11 (SCRUM-1135): the fields the reports, executive and home figures of B3 read, with the Status/CommentStatus of the PendingApproval, Rejected and ReturnedWithComments rules
             // B5 PPL (SCRUM-1093, B11 OK): the Documents count of the disciplines grid, every document with a discipline as DisciplineMaster.List counted them for DisciplineMaster.View
@@ -362,6 +363,12 @@ internal static class EntityCatalogDefaults
             .Readable("VDRItemId", "RevisionNo", "VendorActualIssuedDate", "ReviewCategory", "CreatedDate"))
         .Add<DocumentAttachment>("AttachmentId", e => e.Read("OCRProcessing.View")
             .Readable("AIStatus", "IntakeStage", "IsActive"))
+        // Robust DEC B11 table (SCRUM-1132): the review batch of a table extraction and its rows, read only with TableExtraction.View as TablePage.BatchHead/BatchRows checked;
+        // confirming, rejecting and linking a row stay on their operations (service rules)
+        .Add<TableExtractionBatch>("TableExtractionBatchId", e => e.Read("TableExtraction.View")
+            .Readable("SourceAttachmentId", "SourceFileName", "ExtractionMethod", "TotalRows", "CreatedDate"))
+        .Add<TableExtractionRow>("TableExtractionRowId", e => e.Read("TableExtraction.View")
+            .Readable("TableExtractionBatchId", "TagNumber", "Description", "JunctionBox", "CableNo", "DcsTagNo", "MatchStatus", "MatchedEquipmentId", "ResultInstrumentId"))
         .Add<Transmittal>("TransmittalId", e => e.Read("Transmittal.View")
             .Readable("ProjectId", "Status", "TransmittalDate", "IsActive"))
         // B2 PRD (Robust DEC, SCRUM-1072): the BOM items of a production recipe, read with Production.View as Production.RecipeItems checked (the recipe details page filters them by
