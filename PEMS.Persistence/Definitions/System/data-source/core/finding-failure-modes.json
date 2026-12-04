@@ -13,12 +13,13 @@
   },
   "payload": {
     "kind": "provider",
-    "provider": "operation-options",
+    "provider": "entity-options",
     "parameters": {
-      "model": "Finding",
-      "action": "FailureModeChoices",
-      "value": "value",
-      "label": "label"
+      "entity": "FailureMode",
+      "value": "FailureModeId",
+      "label": "Name",
+      "active": "IsActive",
+      "orderBy": "Name"
     }
   }
 }
