@@ -13,12 +13,17 @@
   },
   "payload": {
     "kind": "provider",
-    "provider": "operation-options",
+    "provider": "entity-options",
     "parameters": {
-      "model": "PcForm",
-      "action": "TechnicalClasses",
-      "value": "value",
-      "label": "label"
+      "entity": "PartCatalogueTechnicalClass",
+      "value": "TechnicalClassId",
+      "label": "{Code} - {Description}",
+      "active": "IsActive",
+      "orderBy": [
+        "Description",
+        "Code"
+      ],
+      "limit": 50
     }
   }
 }

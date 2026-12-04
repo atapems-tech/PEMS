@@ -3,6 +3,16 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-04 - SCRUM-1069: Robust DEC B9, the choice lists of the part catalogue request form on entity-options (hamid)
+
+### Changed
+
+- SCRUM-1069: ten choice lists of `pc-request-edit` (sections, product families, units, currencies, stock grades, planning methods, type designations, technical classes, manufacturers, suppliers) are `entity-options` with the same labels, order and active filter; technical classes, manufacturers and suppliers keep the old 50-row cap. The nine part catalogue reference tables are registered read only without a read permission (the operations checked none), with only the fields the choices read.
+
+### Removed
+
+- SCRUM-1069: the ten unused `pc-form-*` grid twins of those lists, the `PcForm.Sections`, `Families`, `Units`, `Currencies`, `StockGrades`, `PlanningMethods`, `TypeDesignations`, `TechnicalClasses`, `Manufacturers` and `Suppliers` operations, and the uncalled `PcForm.AddNote`.
+
 ## 2026-12-04 - SCRUM-1081: Robust DEC B4, the compose employee list keeps its 3000-row cap (hamid)
 
 ### Fixed

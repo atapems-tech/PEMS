@@ -21,9 +21,6 @@ public interface IPcFormOperations
     [PemsOperation("PcForm", "LoadPart")]
     Task<PcFormAnswer> LoadPartAsync(int id, string? existingPartNumber);
 
-    [PemsOperation("PcForm", "AddNote")]
-    Task<PcFormAnswer> AddNoteAsync(int id, string text);
-
     [PemsOperation("PcForm", "AddEquipment")]
     Task<PcFormAnswer> AddEquipmentAsync(int id, string? equipmentId, string? equipmentText, string? installedQuantity);
 
@@ -36,16 +33,6 @@ public interface IPcFormOperations
     [PemsOperation("PcForm", "RemoveAttachment")]
     Task<PcFormAnswer> RemoveAttachmentAsync(int id, int attachmentId);
 
-    [PemsOperation("PcForm", "Sections")] Task<List<PcFormChoice>> SectionsAsync();
     [PemsOperation("PcForm", "Group1")] Task<List<PcFormChoice>> Group1Async(string? sectionId = null);
     [PemsOperation("PcForm", "Group2")] Task<List<PcFormChoice>> Group2Async(string? group1Id = null);
-    [PemsOperation("PcForm", "Families")] Task<List<PcFormChoice>> FamiliesAsync();
-    [PemsOperation("PcForm", "Units")] Task<List<PcFormChoice>> UnitsAsync();
-    [PemsOperation("PcForm", "Currencies")] Task<List<PcFormChoice>> CurrenciesAsync();
-    [PemsOperation("PcForm", "StockGrades")] Task<List<PcFormChoice>> StockGradesAsync();
-    [PemsOperation("PcForm", "PlanningMethods")] Task<List<PcFormChoice>> PlanningMethodsAsync();
-    [PemsOperation("PcForm", "TypeDesignations")] Task<List<PcFormChoice>> TypeDesignationsAsync();
-    [PemsOperation("PcForm", "TechnicalClasses")] Task<List<PcFormChoice>> TechnicalClassesAsync();
-    [PemsOperation("PcForm", "Manufacturers")] Task<List<PcFormChoice>> ManufacturersAsync();
-    [PemsOperation("PcForm", "Suppliers")] Task<List<PcFormChoice>> SuppliersAsync();
 }

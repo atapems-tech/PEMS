@@ -59,7 +59,6 @@ public sealed class PcFormOperations(IPartCatalogueService service, IPartCatalog
 
     public async Task<PcFormAnswer> GenerateNumberAsync(int id, string? rowVersion) { var (a, r) = await CheckAsync(); return a == null ? r! : Answer(await service.GenerateNumberAsync(id, Version(rowVersion), a), id); }
     public async Task<PcFormAnswer> LoadPartAsync(int id, string? existingPartNumber) { var (a, r) = await CheckAsync(); return a == null ? r! : Answer(await service.LoadExistingPartAsync(id, existingPartNumber ?? "", a), id); }
-    public async Task<PcFormAnswer> AddNoteAsync(int id, string text) { var (a, r) = await CheckAsync(); return a == null ? r! : Answer(await service.AddNoteAsync(id, text, a), id); }
     public async Task<PcFormAnswer> AddEquipmentAsync(int id, string? equipmentId, string? equipmentText, string? installedQuantity) { var (a, r) = await CheckAsync(); return a == null ? r! : Answer(await service.AddEquipmentAsync(id, Int(equipmentId), equipmentText, Dec(installedQuantity) ?? 0, a), id); }
     public async Task<PcFormAnswer> RemoveEquipmentAsync(int id, int lineId) { var (a, r) = await CheckAsync(); return a == null ? r! : Answer(await service.RemoveEquipmentAsync(id, lineId, a), id); }
     public async Task<PcFormAnswer> RemoveAttachmentAsync(int id, int attachmentId) { var (a, r) = await CheckAsync(); return a == null ? r! : Answer(await service.RemoveAttachmentAsync(id, attachmentId, a), id); }
@@ -74,16 +73,6 @@ public sealed class PcFormOperations(IPartCatalogueService service, IPartCatalog
     }
 
     private static List<PcFormChoice> Pick(IEnumerable<PcLookupItem> items) => items.Select(x => new PcFormChoice(x.Id.ToString(), x.Text)).ToList();
-    public async Task<List<PcFormChoice>> SectionsAsync() => Pick(await lookups.GetSectionsAsync());
     public async Task<List<PcFormChoice>> Group1Async(string? sectionId = null) => Pick(await lookups.GetCommodityGroup1Async(Int(sectionId)));
     public async Task<List<PcFormChoice>> Group2Async(string? group1Id = null) => Pick(await lookups.GetCommodityGroup2Async(Int(group1Id)));
-    public async Task<List<PcFormChoice>> FamiliesAsync() => Pick(await lookups.GetProductFamiliesAsync());
-    public async Task<List<PcFormChoice>> UnitsAsync() => Pick(await lookups.GetUnitsAsync());
-    public async Task<List<PcFormChoice>> CurrenciesAsync() => Pick(await lookups.GetCurrenciesAsync());
-    public async Task<List<PcFormChoice>> StockGradesAsync() => Pick(await lookups.GetStockGradesAsync());
-    public async Task<List<PcFormChoice>> PlanningMethodsAsync() => Pick(await lookups.GetPlanningMethodsAsync());
-    public async Task<List<PcFormChoice>> TypeDesignationsAsync() => Pick(await lookups.GetTypeDesignationsAsync());
-    public async Task<List<PcFormChoice>> TechnicalClassesAsync() => Pick(await lookups.SearchTechnicalClassesAsync(null, 500));
-    public async Task<List<PcFormChoice>> ManufacturersAsync() => Pick(await lookups.SearchManufacturersAsync(null, 500));
-    public async Task<List<PcFormChoice>> SuppliersAsync() => Pick(await lookups.SearchSuppliersAsync(null, 500));
 }
