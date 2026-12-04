@@ -633,6 +633,15 @@ internal static class EntityJson
 
     public static readonly string[] RuleRoots = ["row", "values", "user"];
 
+    /// <summary>The roots of a rule expression: <c>row</c> (the row's readable values), <c>values</c> (the posted form) and <c>user</c> (name, roles); deny rules and, SCRUM-1083, compute steps read them.</summary>
+    public static ExpressionContext RuleContext(IReadOnlyDictionary<string, object?>? row, IReadOnlyDictionary<string, string?> values, string? userName, IReadOnlyCollection<string> roles)
+        => new(new Dictionary<string, object?>
+        {
+            ["row"] = row is null ? new Dictionary<string, object?>() : row.ToDictionary(p => p.Key, p => (object?)(p.Value is DateTime d ? d.ToString("s", CultureInfo.InvariantCulture) : p.Value is int i ? (double)i : p.Value is long l ? (double)l : p.Value is decimal m ? (double)m : p.Value)),
+            ["values"] = values.ToDictionary(p => p.Key, p => (object?)p.Value),
+            ["user"] = new Dictionary<string, object?> { ["name"] = userName, ["roles"] = roles.ToList() }
+        }, DateTime.Today);
+
     /// <summary>The <c>deny</c> rules of an action: <c>{ when: expression over row, values and user, message }</c>; the first that holds refuses.</summary>
     public static IReadOnlyList<DefinitionFieldError> CheckDeny(JsonNode? deny, EntityRegistration e) => CheckDeny(deny);
 
@@ -661,12 +670,7 @@ internal static class EntityJson
     public static TranslatableText? Denied(JsonNode? deny, IReadOnlyDictionary<string, object?>? row, IReadOnlyDictionary<string, string?> values, string? userName, IReadOnlyCollection<string> roles)
     {
         if (deny is not JsonArray rules) return null;
-        var ctx = new ExpressionContext(new Dictionary<string, object?>
-        {
-            ["row"] = row is null ? new Dictionary<string, object?>() : row.ToDictionary(p => p.Key, p => (object?)(p.Value is DateTime d ? d.ToString("s", CultureInfo.InvariantCulture) : p.Value is int i ? (double)i : p.Value is long l ? (double)l : p.Value is decimal m ? (double)m : p.Value)),
-            ["values"] = values.ToDictionary(p => p.Key, p => (object?)p.Value),
-            ["user"] = new Dictionary<string, object?> { ["name"] = userName, ["roles"] = roles.ToList() }
-        }, DateTime.Today);
+        var ctx = RuleContext(row, values, userName, roles);
         foreach (var r in rules.OfType<JsonObject>())
             if (ExpressionCompiler.Compile(Str(r["when"])!, RuleRoots).EvaluateCondition(ctx))
                 return r["message"]?.Deserialize<TranslatableText>(PemsJson.Options) ?? TranslatableText.Of(("en", "This is not allowed."), ("fa", "این کار مجاز نیست."));
@@ -1078,7 +1082,9 @@ public sealed class EntityRecordLoader(IServiceScopeFactory scopes, EntityCatalo
 /// The write handlers of the entity layer: <c>entity.create</c>, <c>entity.update</c>, <c>entity.delete</c> and <c>entity.toggle</c> share one parameter vocabulary:
 /// <c>entity</c>; <c>map</c> (form field to property, create and update); <c>required</c>; <c>defaults</c> (create; a literal, <c>"$now"</c>, <c>"$utcnow"</c> or a signed-in user value, <c>"$user.employeeId"</c>, <c>"$user.id"</c> or <c>"$user.name"</c>);
 /// <c>transform</c> (create and update, SCRUM-1064: property to an ordered list of steps that run after <c>map</c> and before <c>required</c> and every rule; the kind <c>default</c> sets <c>value</c>, a literal or
-/// one of the values <c>defaults</c> takes, when the property is blank, with <c>blankBelow</c> a number below it is blank too; a transformed property is required on its value after the steps); <c>unique</c> (<c>{ fields, message, ignoreEmpty, symmetric, where }</c>: no other row
+/// one of the values <c>defaults</c> takes, when the property is blank, with <c>blankBelow</c> a number below it is blank too; a transformed property is required on its value after the steps; SCRUM-1083: <c>compute</c> sets the value of an <c>expression</c> over <c>row</c>, <c>values</c> and
+/// <c>user</c>, and <c>copyFrom</c> copies <c>property</c> of a related registered <c>entity</c> picked by the id in the form field <c>key</c> (or by the id a nested source gives), read with that entity's own rights;
+/// with <c>whenBlank</c> either sets only a blank property); <c>unique</c> (<c>{ fields, message, ignoreEmpty, symmetric, where }</c>: no other row
 /// may have the same values, text compared without case, an empty value skipped when <c>ignoreEmpty</c>; <c>symmetric</c> with two fields makes (A, B) and (B, A) the same pair; <c>where</c> limits the rows compared, e.g. only active ones); <c>deny</c> (<c>{ when, message }</c>: an expression over <c>row</c> (the current row), <c>values</c> and
 /// <c>user</c>; the first that holds refuses); <c>property</c> (toggle: the bool property); <c>deactivate</c> (delete: a bool property set to false instead of removing the row); <c>redirect</c> (create: a path with
 /// <c>{Property}</c> placeholders of the new row); <c>validate</c> (create and update, SCRUM-774: <c>{ model, action, args }</c>, a <c>[PemsOperation]</c> that runs before the write with the form values, usually
@@ -1119,7 +1125,7 @@ public abstract class EntityWriteAction(IServiceScopeFactory scopes, EntityCatal
                 if (pi is null || !EntityJson.Supported(pi.PropertyType)) errors.Add(new("/defaults/" + name, "not-writable", "Def_Err_NotWritable", $"'{name}' is not a settable property of {entity.Name}."));
                 else if (!FitsValue(pi, v)) errors.Add(new("/defaults/" + name, "wrong-type", "Def_Err_Type", $"The default of '{name}' does not fit its type."));
             }
-        errors.AddRange(CheckTransform(parameters["transform"], entity));
+        errors.AddRange(CheckTransform(parameters["transform"], entity, catalog));
         if (parameters["unique"] is JsonArray unique)
             for (var i = 0; i < unique.Count; i++)
             {
@@ -1184,11 +1190,17 @@ public abstract class EntityWriteAction(IServiceScopeFactory scopes, EntityCatal
             ? EntityFilters.FitsUserValue(Nullable.GetUnderlyingType(pi.PropertyType) ?? pi.PropertyType, (string)value!)
             : EntityJson.Convert(pi.PropertyType, value) is not EntityJson.NotConvertible;
 
-    /// <summary>SCRUM-1064: the kinds of a <c>transform</c> step. SCRUM-1093 (B5): <c>upper</c>, <c>lower</c> and <c>list</c> normalize a text property.</summary>
-    private static readonly string[] TransformKinds = ["default", "upper", "lower", "list"];
+    /// <summary>
+    /// SCRUM-1064: the kinds of a <c>transform</c> step. SCRUM-1093 (B5): <c>upper</c>, <c>lower</c> and <c>list</c> normalize a text property. SCRUM-1083 (B8): <c>compute</c> sets the value of an
+    /// expression (W2) and <c>copyFrom</c> copies a property of a related row (W1).
+    /// </summary>
+    private static readonly string[] TransformKinds = ["default", "upper", "lower", "list", "compute", "copyFrom"];
+
+    /// <summary>SCRUM-1083: how many nested sources a copyFrom key may go through (a reading's point gives the equipment: one hop).</summary>
+    private const int MaxSourceHops = 3;
 
     /// <summary>SCRUM-1064: checks <c>transform</c>: an object of settable properties, each with a list of steps of a known kind.</summary>
-    private static IEnumerable<DefinitionFieldError> CheckTransform(JsonNode? transform, EntityRegistration entity)
+    private static IEnumerable<DefinitionFieldError> CheckTransform(JsonNode? transform, EntityRegistration entity, EntityCatalog catalog)
     {
         if (transform is null) yield break;
         if (transform is not JsonObject properties) { yield return new DefinitionFieldError("/transform", "wrong-type", "Def_Err_Type", "transform is an object: property to a list of steps."); yield break; }
@@ -1203,6 +1215,22 @@ public abstract class EntityWriteAction(IServiceScopeFactory scopes, EntityCatal
                 if (steps[i] is not JsonObject step) { yield return new DefinitionFieldError($"{at}/{i}", "wrong-type", "Def_Err_Type", "A step is an object { kind, ... }."); continue; }
                 var kind = EntityJson.Str(step["kind"]);
                 if (kind is null || !TransformKinds.Contains(kind)) { yield return new DefinitionFieldError($"{at}/{i}/kind", "unknown-kind", "Def_Err_Type", $"kind is one of: {string.Join(", ", TransformKinds)}."); continue; }
+                if (kind == "compute")
+                {
+                    // SCRUM-1083 (B8, W2): an expression of the existing engine over the roots of a deny rule, checked here so the error comes before any request does
+                    var expression = EntityJson.Str(step["expression"]);
+                    if (string.IsNullOrWhiteSpace(expression)) yield return new DefinitionFieldError($"{at}/{i}/expression", "required", "Def_Err_Required", "A compute step needs an expression.");
+                    else if (!ExpressionCompiler.TryCompile(expression, out _, out var compileError, EntityJson.RuleRoots)) yield return new DefinitionFieldError($"{at}/{i}/expression", compileError!.Code, "Def_Err_Expression", compileError.Message);
+                    if (CheckWhenBlank(step, $"{at}/{i}") is { } computeBlank) yield return computeBlank;
+                    continue;
+                }
+                if (kind == "copyFrom")
+                {
+                    // SCRUM-1083 (B8, W1): a registered entity, a readable property of it, and the key that picks its row
+                    foreach (var sourceError in CheckSource(step, $"{at}/{i}", catalog, 0)) yield return sourceError;
+                    if (CheckWhenBlank(step, $"{at}/{i}") is { } copyBlank) yield return copyBlank;
+                    continue;
+                }
                 if (kind != "default")
                 {
                     // SCRUM-1093 (B5): upper, lower and list read and write text; a list names its separator (and may name the text that joins its items)
@@ -1218,6 +1246,69 @@ public abstract class EntityWriteAction(IServiceScopeFactory scopes, EntityCatal
             }
         }
     }
+
+    /// <summary>SCRUM-1083: <c>whenBlank</c> of a compute or copyFrom step is true or false.</summary>
+    private static DefinitionFieldError? CheckWhenBlank(JsonObject step, string at)
+        => step["whenBlank"] is { } flag && (flag is not JsonValue fv || !fv.TryGetValue<bool>(out _)) ? new DefinitionFieldError(at + "/whenBlank", "wrong-type", "Def_Err_Type", "whenBlank is true or false.") : null;
+
+    /// <summary>
+    /// SCRUM-1083 (B8, W1): checks the source of a copyFrom step: <c>entity</c> is registered, <c>property</c> is a readable property of it, and <c>key</c> is the form field with the id of its row or a
+    /// nested source <c>{ entity, key, property }</c> whose property gives that id (at most <see cref="MaxSourceHops"/> deep).
+    /// </summary>
+    private static IEnumerable<DefinitionFieldError> CheckSource(JsonObject source, string at, EntityCatalog catalog, int depth)
+    {
+        var related = catalog.Get(EntityJson.Str(source["entity"]));
+        if (related is null) { yield return new DefinitionFieldError(at + "/entity", "unknown-entity", "Def_Err_UnknownEntity", $"entity must be one of: {string.Join(", ", catalog.Names)}."); yield break; }
+        var property = EntityJson.Str(source["property"]);
+        if (property is null || !related.Readable.Contains(property) || related.ClrType.GetProperty(property)?.PropertyType is not { } propertyType || !EntityJson.Supported(propertyType))
+            yield return new DefinitionFieldError(at + "/property", "not-readable", "Def_Err_NotReadable", $"'{property}' is not a readable property of {related.Name}.");
+        if (source["key"] is JsonObject hop && depth < MaxSourceHops)
+        {
+            foreach (var hopError in CheckSource(hop, at + "/key", catalog, depth + 1)) yield return hopError;
+        }
+        else if (source["key"] is not JsonValue || EntityJson.Str(source["key"]) is not { Length: > 0 })
+            yield return new DefinitionFieldError(at + "/key", "required", "Def_Err_Required", $"key is the form field with the id of the {related.Name}, or a source {{ entity, key, property }} that gives it (at most {MaxSourceHops} deep).");
+    }
+
+    /// <summary>
+    /// SCRUM-1083 (B8, W1): reads what the copyFrom steps copy, before the transform runs (it is synchronous): each source row by the id in its key field, or by the id a nested source gives, with
+    /// the related entity's own read rights and row scope. A blank id copies nothing (the step is skipped); a row that does not exist, or that the user may not read, refuses the write.
+    /// </summary>
+    protected async Task<(Dictionary<JsonObject, object?> Copied, ActionOutcome? Refused)> CopiedAsync(PEMSDbContext db, JsonObject p, ActionInvocation invocation, CancellationToken ct)
+    {
+        var copied = new Dictionary<JsonObject, object?>();
+        if (p["transform"] is not JsonObject properties) return (copied, null);
+        foreach (var step in properties.Select(t => t.Value).OfType<JsonArray>().SelectMany(list => list.OfType<JsonObject>()).Where(s => EntityJson.Str(s["kind"]) == "copyFrom"))
+        {
+            var (found, value) = await ReadSourceAsync(db, step, invocation, ct);
+            if (found == false) return (copied, ActionOutcome.Refused(Msg("The related record was not found.", "رکورد مرتبط پیدا نشد.")));
+            if (found == true) copied[step] = value;
+        }
+        return (copied, null);
+    }
+
+    /// <summary>SCRUM-1083: the value of one source: found (true) with the property's value, blank id (null), or not found / not readable (false).</summary>
+    private async Task<(bool? Found, object? Value)> ReadSourceAsync(PEMSDbContext db, JsonObject source, ActionInvocation invocation, CancellationToken ct)
+    {
+        string? id;
+        if (source["key"] is JsonObject hop)
+        {
+            var (hopFound, hopValue) = await ReadSourceAsync(db, hop, invocation, ct);
+            if (hopFound != true) return (hopFound, null);
+            id = hopValue is null ? null : EntityJson.Show(hopValue);
+        }
+        else id = invocation.Values.GetValueOrDefault(EntityJson.Str(source["key"]) ?? "");
+        if (string.IsNullOrWhiteSpace(id)) return (null, null);
+        var related = catalog.Get(EntityJson.Str(source["entity"]))!;
+        using var scope = ActionScope.Open(scopes);
+        if (!await EntityAccess.CanReadAsync(scope.ServiceProvider, related, invocation.Roles, ct)) return (false, null);
+        var visible = related.RowScope is null ? null : await EntityRows.VisibleAsync(scope.ServiceProvider, db, related, invocation.Roles, invocation.UserName, ct, catalog: catalog);
+        var row = await (Task<object?>)typeof(EntityWriteAction).GetMethod(nameof(ReadRow), BindingFlags.NonPublic | BindingFlags.Static)!.MakeGenericMethod(related.ClrType).Invoke(null, [db, related.KeyProperty, id, visible, ct])!;
+        return row is null ? (false, null) : (true, related.ClrType.GetProperty(EntityJson.Str(source["property"])!)!.GetValue(row));
+    }
+
+    private static async Task<object?> ReadRow<T>(PEMSDbContext db, string keyProperty, string id, LambdaExpression? visible, CancellationToken ct) where T : class
+        => EntityJson.Convert(typeof(T).GetProperty(keyProperty)!.PropertyType, id) is EntityJson.NotConvertible or null ? null : await EntityRows.Of<T>(db, visible).FirstOrDefaultAsync(EntityJson.KeyEquals<T>(keyProperty, id), ct);
 
     private static bool IsNumber(Type type)
         => (Nullable.GetUnderlyingType(type) ?? type) is var t && (t == typeof(int) || t == typeof(long) || t == typeof(short) || t == typeof(decimal) || t == typeof(double) || t == typeof(float));
@@ -1252,10 +1343,11 @@ public abstract class EntityWriteAction(IServiceScopeFactory scopes, EntityCatal
     /// SCRUM-1064: runs the <c>transform</c> steps on the row after the map; returns the properties it ran on. A property is blank when its form field was posted empty (or not posted), or, unmapped, when its
     /// value is null or empty text; <c>blankBelow</c> makes a number below it blank too.
     /// </summary>
-    private static HashSet<string> Transform(EntityRegistration entity, JsonObject p, ActionInvocation invocation, object row, SignedInUser? user)
+    private static (HashSet<string> Ran, ActionOutcome? Refused) Transform(EntityRegistration entity, JsonObject p, ActionInvocation invocation, object row, SignedInUser? user,
+        IReadOnlyDictionary<JsonObject, object?>? copied)
     {
         var ran = new HashSet<string>(StringComparer.Ordinal);
-        if (p["transform"] is not JsonObject properties) return ran;
+        if (p["transform"] is not JsonObject properties) return (ran, null);
         var map = p["map"] as JsonObject ?? [];
         foreach (var (name, list) in properties)
         {
@@ -1272,6 +1364,27 @@ public abstract class EntityWriteAction(IServiceScopeFactory scopes, EntityCatal
                     if (pi.GetValue(row) is string value && !string.IsNullOrWhiteSpace(value)) EntityJson.SetValue(pi, row, Normalize(kind, value, step, pi.PropertyType));
                     continue;
                 }
+                if (kind is "compute" or "copyFrom")
+                {
+                    // SCRUM-1083 (B8): with whenBlank the step sets only a blank property (so steps can fall back one after the other); without it the step always sets the property
+                    var held = pi.GetValue(row);
+                    if (step["whenBlank"] is JsonValue whenBlank && whenBlank.TryGetValue<bool>(out var onlyBlank) && onlyBlank && !(postedBlank || held is null || held is string heldText && string.IsNullOrWhiteSpace(heldText))) continue;
+                    object? result;
+                    if (kind == "copyFrom")
+                    {
+                        if (copied is null || !copied.TryGetValue(step, out result)) continue;   // a blank id copies nothing
+                    }
+                    else
+                    {
+                        try { result = ExpressionCompiler.Compile(EntityJson.Str(step["expression"])!, EntityJson.RuleRoots).Evaluate(EntityJson.RuleContext(EntityJson.Row(row, entity), invocation.Values, invocation.UserName, invocation.Roles)); }
+                        catch (ExpressionException) { return (ran, ActionOutcome.Refused(Msg("The value could not be worked out.", "مقدار محاسبه نشد."))); }
+                    }
+                    var converted = result is System.Collections.IEnumerable and not string ? new EntityJson.NotConvertible() : EntityJson.Convert(pi.PropertyType, result is null ? null : EntityJson.Show(result));
+                    if (converted is EntityJson.NotConvertible) return (ran, ActionOutcome.Refused(Msg("The value could not be worked out.", "مقدار محاسبه نشد.")));
+                    EntityJson.SetValue(pi, row, converted);
+                    postedBlank = false;
+                    continue;
+                }
                 if (kind != "default") continue;
                 var current = pi.GetValue(row);
                 var blank = postedBlank || current is null || current is string text && string.IsNullOrWhiteSpace(text);
@@ -1283,7 +1396,7 @@ public abstract class EntityWriteAction(IServiceScopeFactory scopes, EntityCatal
             }
             ran.Add(name);
         }
-        return ran;
+        return (ran, null);
     }
 
     /// <summary>
@@ -1305,9 +1418,9 @@ public abstract class EntityWriteAction(IServiceScopeFactory scopes, EntityCatal
 
     /// <summary>
     /// Applies the mapped form values to a row; the first value that does not fit refuses on its field. SCRUM-1064: then the <c>transform</c> steps run, before <c>required</c>; the signed-in
-    /// <paramref name="user"/> gives the user values they name.
+    /// <paramref name="user"/> gives the user values they name, and SCRUM-1083 <paramref name="copied"/> what the copyFrom steps copy (<see cref="CopiedAsync"/>).
     /// </summary>
-    protected static ActionOutcome? Apply(EntityRegistration entity, JsonObject p, ActionInvocation invocation, object row, SignedInUser? user = null)
+    protected static ActionOutcome? Apply(EntityRegistration entity, JsonObject p, ActionInvocation invocation, object row, SignedInUser? user = null, IReadOnlyDictionary<JsonObject, object?>? copied = null)
     {
         var map = (JsonObject)p["map"]!;
         foreach (var (field, prop) in map)
@@ -1318,7 +1431,8 @@ public abstract class EntityWriteAction(IServiceScopeFactory scopes, EntityCatal
             if (EntityConstraints.Check(pi, field, invocation.Values.GetValueOrDefault(field)) is { } invalid) return invalid;   // SCRUM-373: the declared length and range, checked by the one validator
             EntityJson.SetValue(pi, row, value);
         }
-        var transformed = Transform(entity, p, invocation, row, user);
+        var (transformed, refused) = Transform(entity, p, invocation, row, user, copied);
+        if (refused is not null) return refused;
         foreach (var name in EntityJson.Names(p["required"]))
         {
             var field = map.FirstOrDefault(m => EntityJson.Str(m.Value) == name).Key;
@@ -1495,7 +1609,9 @@ public sealed class EntityCreateAction(IServiceScopeFactory scopes, EntityCatalo
     {
         var row = Activator.CreateInstance(entity.ClrType)!;
         var user = UserOf(p, invocation);
-        var applied = Apply(entity, p, invocation, row, user);
+        var (copied, missing) = await CopiedAsync(db, p, invocation, ct);   // SCRUM-1083: the copyFrom sources, read before the transform
+        if (missing is not null) return missing;
+        var applied = Apply(entity, p, invocation, row, user, copied);
         if (applied is not null) return applied;
         if (p["defaults"] is JsonObject defaults)
             foreach (var (name, v) in defaults) SetDefault(entity.ClrType.GetProperty(name)!, row, v, user);
@@ -1530,7 +1646,9 @@ public sealed class EntityUpdateAction(IServiceScopeFactory scopes, EntityCatalo
         var denied = EntityJson.Denied(p["deny"], entity, row, invocation.Values, invocation.UserName, invocation.Roles);
         if (denied is not null) return ActionOutcome.Refused(denied);
         var owners = entity.RowScope?.Stamped.Select(r => entity.ClrType.GetProperty(r.Property)!).Select(pi => (Property: pi, Value: pi.GetValue(row))).ToList() ?? [];
-        var applied = Apply(entity, p, invocation, row, UserOf(p, invocation));
+        var (copied, missing) = await CopiedAsync(db, p, invocation, ct);   // SCRUM-1083: the copyFrom sources, read before the transform
+        if (missing is not null) return missing;
+        var applied = Apply(entity, p, invocation, row, UserOf(p, invocation), copied);
         if (applied is not null) { db.Entry(row).State = EntityState.Unchanged; return applied; }
         // SCRUM-1154: a stamped owner stays unless the user holds the bypass permission
         if (owners.Any(o => !Equals(o.Value, o.Property.GetValue(row))) && !await BypassesAsync(entity, invocation, ct)) { db.Entry(row).Reload(); return ActionOutcome.Refused(Msg("You may not do this.", "اجازه‌ی انجام این کار را ندارید.")); }
