@@ -298,8 +298,8 @@
               "en": "Required materials",
               "fa": "مواد لازم"
             },
-            "url": "/d/job-plan-materials?f.id={{params.id|url}}",
-            "idField": "id",
+            "url": "/d/job-plan-required-materials?f.jobPlanId=eq:{{params.id|url}}",
+            "idField": "jobPlanRequiredMaterialId",
             "columns": [
               {
                 "key": "materialCode",
