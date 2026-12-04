@@ -3,6 +3,17 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-04 - SCRUM-1181: role read grants and the people grants (hamid)
+
+### Added
+
+- SCRUM-1181 (Robust DEC B11): `.ReadFieldsForRoles(roles, fields...)`, a narrow read grant held through a role. It is for the lists that today check a role rather than a permission.
+- New grants:
+  - `Employee` names (FirstName, LastName, IsActive) under WorkOrder.View, Crew.View, ShiftHandover.View and Team.View;
+  - `Skill` under JobPlan.View (SCRUM-1180);
+  - `MaintenanceGroup` and the `Discipline` name under Team.View;
+  - Name and IsActive of `Discipline`, `Vendor`, `Skill`, `Qualification` and `Certification` for SystemAdmin and EngineeringManager.
+
 ## 2026-12-04 - SCRUM-1176: membership row rules for registered entities (hamid)
 
 ### Added

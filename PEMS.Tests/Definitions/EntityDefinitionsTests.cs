@@ -427,6 +427,18 @@ public sealed class EntityDefinitionsTests
         Assert.Equal(["Description", "IsActive", "IsStockItem", "MaterialCode", "MaterialItemId"], Fields("MaterialItem", "IRN.Create"));
         Assert.Equal(["Description", "EquipmentId", "TagNumber"], Fields("Equipment", "WorkOrder.View"));
         Assert.Equal(["Name", "TeamId"], Fields("Team", "WorkOrder.View"));
+        // SCRUM-1181
+        Assert.Equal(["EmployeeId", "FirstName", "IsActive", "LastName"], Fields("Employee", "ShiftHandover.View"));
+        Assert.Equal(["EmployeeId", "FirstName", "IsActive", "LastName"], Fields("Employee", "Team.View"));
+        Assert.Equal(["DisciplineId", "IsActive", "MaintenanceGroupId", "Name"], Fields("MaintenanceGroup", "Team.View"));
+        Assert.Equal(["IsActive", "Name", "SkillId"], Fields("Skill", "JobPlan.View"));
+        Assert.Equal(["DisciplineId", "Name"], Fields("Discipline", "Team.View"));
+        foreach (var entity in new[] { "Discipline", "Vendor", "Skill", "Qualification", "Certification" })
+        {
+            var byRole = Catalog.Get(entity)!.ReadGrants!.Single(g => g.Roles is not null);
+            Assert.Equal(["EngineeringManager", "SystemAdmin"], byRole.Roles!.Order(StringComparer.Ordinal));
+            Assert.Equal(["IsActive", "Name"], byRole.Fields.Where(f => f != Catalog.Get(entity)!.KeyProperty).Order(StringComparer.Ordinal));
+        }
         Assert.Equal(["Description", "IsActive", "MRId", "MRNumber", "ProcurementPackageId", "Status"], Fields("MaterialRequisition", "ProcurementPackage.Edit"));
     }
 
@@ -500,5 +512,21 @@ public sealed class EntityDefinitionsTests
         Refused(s => s.Member<WorkItemWatcher>("TaskItemId", "TaskItemId", "EmployeeId", sharedWhenEmpty: true));   // the key is never empty
         Refused(s => s.Attribute("Title", "DepartmentId"));
         Assert.IsType<EntityMemberRule>(new EntityCatalog().Add<TaskItem>("TaskItemId", e => e.Rows(s => s.Attribute("WorkSpaceId", "DepartmentId")).Readable("Title")).Get("TaskItem")!.RowScope!.Rules.Single());
+    }
+
+    [Fact]
+    public async Task A_role_read_grant_reads_its_fields_for_the_roles_only()   // SCRUM-1181
+    {
+        var (scopes, db) = Setup(_ => false);   // no permission at all: only the role decides
+        SeedUnits(db);
+        var catalog = new EntityCatalog().Add<MaterialUOM>("MaterialUOMId", e => e.Read("Units.View").Readable("Code", "Name", "IsActive").ReadFieldsForRoles(["Planner"], "Name", "IsActive"));
+        var options = new EntityOptionsProvider(scopes, catalog);
+        DataSourceRequest Options(string label, params string[] roles) => new("en", roles, "x", new Dictionary<string, string?> { ["entity"] = "MaterialUOM", ["value"] = "MaterialUOMId", ["label"] = label, ["active"] = "IsActive" });
+        Assert.Equal(["Kilogram", "Metre"], (await options.LoadAsync(Options("Name", "planner"), CancellationToken.None)).Select(o => o.Label.Resolve(new CultureInfo("en"))));   // roles match without regard to case
+        Assert.Empty(await options.LoadAsync(Options("Name", "Staff"), CancellationToken.None));
+        Assert.Empty(await options.LoadAsync(Options("Code", "Planner"), CancellationToken.None));   // Code is not granted
+        Assert.Throws<InvalidOperationException>(() => new EntityCatalog().Add<MaterialUOM>("MaterialUOMId", e => e.Readable("Name").ReadFieldsForRoles([], "Name")));
+        Assert.Throws<InvalidOperationException>(() => new EntityCatalog().Add<MaterialUOM>("MaterialUOMId", e => e.Readable("Name").ReadFieldsForRoles([" "], "Name")));
+        Assert.Throws<InvalidOperationException>(() => new EntityCatalog().Add<MaterialUOM>("MaterialUOMId", e => e.Readable("Name").ReadFieldsForRoles(["Planner"], "Code")));
     }
 }
