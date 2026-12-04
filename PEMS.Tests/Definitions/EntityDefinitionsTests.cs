@@ -286,6 +286,94 @@ public sealed class EntityDefinitionsTests
         Assert.Contains("/unique/0/against wrong-fields", Errors("""{"entity":"Discipline","map":{"code":"Code"},"unique":[{"fields":["ImportAliases"],"against":["Code"]}]}"""));
     }
 
+    // ---- SCRUM-1083 (B8): the compute and copyFrom kinds of a transform
+
+    [Fact]
+    public async Task CopyFrom_copies_a_related_row_s_value_through_a_hop_with_its_own_read_right_and_falls_back_when_blank()
+    {
+        var (scopes, db) = Setup();
+        using (var seed = PemsDbContextFactory.CreateInMemory(db))
+        {
+            var point = new ConditionMonitoringPoint { EquipmentId = 7, VariableType = "Vibration", Tag = "P-1" };
+            seed.ConditionMonitoringPoints.Add(point);
+            seed.SaveChanges();
+            seed.ConditionReadings.AddRange(new ConditionReading { ConditionMonitoringPointId = point.ConditionMonitoringPointId, ReadingDate = new DateTime(2026, 5, 1, 8, 30, 0), Value = 4, EvaluationStatus = "Alarm" },
+                new ConditionReading { ConditionMonitoringPointId = point.ConditionMonitoringPointId, ReadingDate = new DateTime(2026, 5, 2), Value = 1, Notes = "Seen leak" });
+            seed.SaveChanges();
+        }
+        int[] readings;
+        using (var ctx = PemsDbContextFactory.CreateInMemory(db)) readings = await ctx.ConditionReadings.OrderBy(r => r.ReadingDate).Select(r => r.ConditionReadingId).ToArrayAsync();
+        var catalog = new EntityCatalog()
+            .Add<ConditionMonitoringPoint>("ConditionMonitoringPointId", e => e.Read("Points.View").Readable("EquipmentId", "Tag"))
+            .Add<ConditionReading>("ConditionReadingId", e => e.Read("Readings.View").Readable("ConditionMonitoringPointId", "ReadingDate", "EvaluationStatus", "Notes"))
+            .Add<Finding>("FindingId", e => e.Readable("EquipmentId", "ConditionReadingId", "ObservedAt", "Description", "Condition", "Status").Writable("ConditionReadingId", "Description", "Condition", "Status"));
+        var p = JsonNode.Parse("""
+            {"entity":"Finding","map":{"reading":"ConditionReadingId","description":"Description"},"required":["Description","Condition"],"defaults":{"Status":"Open"},
+             "transform":{
+               "EquipmentId":[{"kind":"copyFrom","entity":"ConditionMonitoringPoint","key":{"entity":"ConditionReading","key":"reading","property":"ConditionMonitoringPointId"},"property":"EquipmentId"}],
+               "ObservedAt":[{"kind":"copyFrom","entity":"ConditionReading","key":"reading","property":"ReadingDate"}],
+               "Condition":[{"kind":"copyFrom","entity":"ConditionReading","key":"reading","property":"Notes"},{"kind":"copyFrom","entity":"ConditionReading","key":"reading","property":"EvaluationStatus","whenBlank":true},{"kind":"default","value":"Unknown"}]}}
+            """)!.AsObject();
+        ActionInvocation Act(params (string, string?)[] values) => new(values.ToDictionary(v => v.Item1, v => v.Item2), "en", ["Admin"], "x", p);
+        var create = new EntityCreateAction(scopes, catalog);
+        Assert.Empty(create.ValidateParameters(p));
+        Assert.True((await create.ExecuteAsync(Act(("reading", readings[0].ToString(CultureInfo.InvariantCulture)), ("description", "alarm")), CancellationToken.None)).Ok);   // no notes: the status
+        Assert.True((await create.ExecuteAsync(Act(("reading", readings[1].ToString(CultureInfo.InvariantCulture)), ("description", "noted")), CancellationToken.None)).Ok);   // notes given: the fallback is not used
+        Assert.True((await create.ExecuteAsync(Act(("reading", ""), ("description", "none")), CancellationToken.None)).Ok);                                                     // a blank id copies nothing
+        var missing = await create.ExecuteAsync(Act(("reading", "999"), ("description", "lost")), CancellationToken.None);
+        Assert.Equal("The related record was not found.", missing.FormError!.Resolve(new CultureInfo("en")));
+        Assert.Equal("رکورد مرتبط پیدا نشد.", missing.FormError.Resolve(new CultureInfo("fa")));
+        var denied = new ServiceCollection().AddScoped(_ => PemsDbContextFactory.CreateInMemory(db)).AddSingleton<IDefinitionAccess>(new Access(permission => permission != "Readings.View"))
+            .BuildServiceProvider().GetRequiredService<IServiceScopeFactory>();
+        var unread = await new EntityCreateAction(denied, catalog).ExecuteAsync(Act(("reading", readings[0].ToString(CultureInfo.InvariantCulture)), ("description", "x")), CancellationToken.None);
+        Assert.Equal("The related record was not found.", unread.FormError!.Resolve(new CultureInfo("en")));   // the source's own read right: not read, so not found
+        using (var ctx = PemsDbContextFactory.CreateInMemory(db))
+        {
+            var rows = await ctx.Findings.OrderBy(f => f.FindingId).Select(f => new { f.Description, f.EquipmentId, f.ObservedAt, f.Condition, f.Status }).ToListAsync();
+            Assert.Equal(["alarm 7 2026-05-01T08:30:00 Alarm Open", "noted 7 2026-05-02T00:00:00 Seen leak Open"], rows.Take(2).Select(r => $"{r.Description} {r.EquipmentId} {r.ObservedAt:s} {r.Condition} {r.Status}"));
+            Assert.Equal("none 0 Unknown", $"{rows[2].Description} {rows[2].EquipmentId} {rows[2].Condition}");
+            Assert.Equal(3, rows.Count);
+        }
+
+        IEnumerable<string> Errors(string json) => create.ValidateParameters(JsonNode.Parse(json)!.AsObject()).Select(e => e.Pointer + " " + e.Code);
+        Assert.Contains("/transform/Condition/0/entity unknown-entity", Errors("""{"entity":"Finding","map":{"reading":"ConditionReadingId"},"transform":{"Condition":[{"kind":"copyFrom","entity":"Nope","key":"reading","property":"Notes"}]}}"""));
+        Assert.Contains("/transform/Condition/0/property not-readable", Errors("""{"entity":"Finding","map":{"reading":"ConditionReadingId"},"transform":{"Condition":[{"kind":"copyFrom","entity":"ConditionReading","key":"reading","property":"Value"}]}}"""));
+        Assert.Contains("/transform/Condition/0/key required", Errors("""{"entity":"Finding","map":{"reading":"ConditionReadingId"},"transform":{"Condition":[{"kind":"copyFrom","entity":"ConditionReading","property":"Notes"}]}}"""));
+        Assert.Contains("/transform/EquipmentId/0/key/property not-readable", Errors("""{"entity":"Finding","map":{"reading":"ConditionReadingId"},"transform":{"EquipmentId":[{"kind":"copyFrom","entity":"ConditionMonitoringPoint","key":{"entity":"ConditionReading","key":"reading","property":"Source"},"property":"EquipmentId"}]}}"""));
+        Assert.Contains("/transform/Condition/0/whenBlank wrong-type", Errors("""{"entity":"Finding","map":{"reading":"ConditionReadingId"},"transform":{"Condition":[{"kind":"copyFrom","entity":"ConditionReading","key":"reading","property":"Notes","whenBlank":"yes"}]}}"""));
+    }
+
+    [Fact]
+    public async Task Compute_sets_a_value_from_an_expression_over_the_row_and_the_posted_values_and_refuses_one_that_cannot_be_worked_out()
+    {
+        var (scopes, db) = Setup();
+        var create = new EntityCreateAction(scopes, Catalog);
+        var p = JsonNode.Parse("""{"entity":"MaterialUOM","map":{"code":"Code","name":"Name"},"required":["Code","Name"],"transform":{"Name":[{"kind":"compute","expression":"lower(row.Code) + ' unit'","whenBlank":true}],"ConversionFactor":[{"kind":"compute","expression":"number(values.factor) * 2"}]}}""")!.AsObject();
+        ActionInvocation Act(JsonObject parameters, params (string, string?)[] values) => new(values.ToDictionary(v => v.Item1, v => v.Item2), "en", ["Admin"], "x", parameters);
+        Assert.Empty(create.ValidateParameters(p));
+        Assert.True((await create.ExecuteAsync(Act(p, ("code", " KG "), ("name", ""), ("factor", "1.5")), CancellationToken.None)).Ok);    // blank name: worked out, and it passes required
+        Assert.True((await create.ExecuteAsync(Act(p, ("code", "M"), ("name", "Metre"), ("factor", "2")), CancellationToken.None)).Ok);    // whenBlank keeps a given name
+        using (var ctx = PemsDbContextFactory.CreateInMemory(db))
+        {
+            var rows = await ctx.MaterialUOMs.OrderBy(u => u.Code).Select(u => new { u.Code, u.Name, u.ConversionFactor }).ToListAsync();
+            Assert.Equal(["KG kg unit 3", "M Metre 4"], rows.Select(r => $"{r.Code} {r.Name} {r.ConversionFactor?.ToString(CultureInfo.InvariantCulture)}"));
+        }
+        foreach (var expression in new[] { "-values.code", "['a', 'b']" })   // a type error, and a list for a text
+        {
+            var bad = JsonNode.Parse($$"""{"entity":"MaterialUOM","map":{"code":"Code","name":"Name"},"transform":{"Name":[{"kind":"compute","expression":"{{expression}}"}]}}""")!.AsObject();
+            var refused = await create.ExecuteAsync(Act(bad, ("code", "X"), ("name", "y")), CancellationToken.None);
+            Assert.Equal("The value could not be worked out.", refused.FormError!.Resolve(new CultureInfo("en")));
+            Assert.Equal("مقدار محاسبه نشد.", refused.FormError.Resolve(new CultureInfo("fa")));
+        }
+        using (var after = PemsDbContextFactory.CreateInMemory(db)) Assert.Equal(2, await after.MaterialUOMs.CountAsync());
+
+        IEnumerable<string> Errors(string json) => create.ValidateParameters(JsonNode.Parse(json)!.AsObject()).Select(e => e.Pointer + " " + e.Code);
+        Assert.Contains("/transform/Name/0/expression required", Errors("""{"entity":"MaterialUOM","map":{"code":"Code"},"transform":{"Name":[{"kind":"compute"}]}}"""));
+        Assert.Contains("/transform/Name/0/expression syntax", Errors("""{"entity":"MaterialUOM","map":{"code":"Code"},"transform":{"Name":[{"kind":"compute","expression":"upper(("}]}}"""));
+        Assert.Contains("/transform/Name/0/expression unknown-variable", Errors("""{"entity":"MaterialUOM","map":{"code":"Code"},"transform":{"Name":[{"kind":"compute","expression":"item.Code"}]}}"""));
+        Assert.Contains("/transform/Name/0/whenBlank wrong-type", Errors("""{"entity":"MaterialUOM","map":{"code":"Code"},"transform":{"Name":[{"kind":"compute","expression":"'a'","whenBlank":1}]}}"""));
+    }
+
     [Fact]
     public async Task A_missing_required_value_and_a_value_that_does_not_fit_are_refused_on_their_field()
     {
