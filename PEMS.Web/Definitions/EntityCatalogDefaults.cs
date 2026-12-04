@@ -246,7 +246,6 @@ internal static class EntityCatalogDefaults
         .Add<ProductionBatch>("ProductionBatchId", e => e.Read("Production.View")
             .Readable("BatchNumber", "ProductionOrderId", "ProductionRunId", "MaterialItemId", "Quantity", "UomId", "ProducedDate", "QualityStatus", "QualityStatusReason",
                 "QualityStatusChangedDate", "QualityStatusChangedById", "Notes", "CreatedDate"))
-            .Readable("ProductionRecipeId", "SequenceNo", "MaterialCode", "MaterialName", "ItemType", "StandardQuantityPerBase", "Unit", "ScrapAllowancePercent", "IsCritical", "Notes")
         // B9 WHS (Robust DEC, SCRUM-1063): material requisitions, read only with MaterialRequisition.View, the permission the MaterialRequisition list and detail
         // operations checked. Create, status changes and quotations stay on IMaterialRequisitionOperations until the write and workflow recipe is on main
         .Add<MaterialRequisition>("MRId", e => e.Read("MaterialRequisition.View")
