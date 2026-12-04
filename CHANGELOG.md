@@ -3,6 +3,15 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-04 - SCRUM-1191: a page or form parameter in the fixed where of the entity grid and entity-options (hamid)
+
+### Added
+
+- SCRUM-1191 (Robust DEC B11, engine turn E1): the fixed `where` of an entity grid or an entity-options source may name a page or form parameter, `"param:<name>"`, e.g. `{ "DocumentId": "param:documentId" }`.
+  - The grid takes it from the url equality filter of the same name (`f.documentId=eq:7`) and consumes that filter; the options list takes it from the request query (the form field's `optionsArgs`).
+  - A missing or blank parameter reads no row. A parameter may also be an operator's value, an `in`/`notIn` entry, or stand on a path.
+  - Only these two wheres accept it; a row rule refuses it.
+
 ## 2026-12-04 - SCRUM-1058: Robust DEC B9, the inventory dashboard's low-stock and recent-transaction grids on the entity grid (hamid)
 
 ### Changed

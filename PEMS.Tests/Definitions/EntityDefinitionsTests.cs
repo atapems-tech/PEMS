@@ -1173,4 +1173,62 @@ public sealed class EntityDefinitionsTests
         Assert.Contains("/labels/0/template not-exposed", grid.ValidateParameters(JsonNode.Parse("""{"entity":"CrewMember","fields":["CrewId"],"labels":[{"name":"crew","template":"{Crew.Name}"}]}""")!.AsObject())
             .Select(e => e.Pointer + " " + e.Code));
     }
+
+    // ---- SCRUM-1191 (E1): a page or form parameter in the fixed where of an entity grid and an options list
+
+    private static async Task<int[]> ParamIds(EntityGridProvider grid, string where, params (string, string)[] query)
+        => (await grid.QueryAsync(new GridDataRequest(GridRequest.FromQuery(query.Select(q => new KeyValuePair<string, string?>(q.Item1, q.Item2))), "en", ["Admin"], "x",
+            new Dictionary<string, string?> { ["entity"] = "CrewMember", ["fields"] = """["IsActive"]""", ["search"] = "[]", ["where"] = where }), CancellationToken.None)).Items
+            .Cast<Dictionary<string, object?>>().Select(r => (int)r["crewMemberId"]!).Order().ToArray();
+
+    [Fact]
+    public async Task A_grid_where_takes_a_parameter_from_the_url_filter_of_its_name_and_reads_nothing_without_it()
+    {
+        var (scopes, db) = Setup(); SeedStockAndCrews(db);
+        var grid = new EntityGridProvider(scopes, Stocked);
+        Assert.Equal([1], await ParamIds(grid, """{ "CrewId": "param:crewId" }""", ("f.crewId", "eq:1")));
+        Assert.Equal([2], await ParamIds(grid, """{ "CrewId": "param:crewId" }""", ("f.CREWID", "eq:2")));          // the name in any case; the filter is consumed, not a column of the grid
+        Assert.Equal([2], await ParamIds(grid, """{ "Crew.Code": "param:code" }""", ("f.code", "eq:C2")));            // on a path
+        Assert.Equal([1, 2], await ParamIds(grid, """{ "EmployeeId": { "in": ["param:a", "8"] } }""", ("f.a", "eq:7")));   // in a list
+        Assert.Equal([2], await ParamIds(grid, """{ "EmployeeId": { "gt": "param:a" } }""", ("f.a", "eq:7")));         // as an operator's value
+        Assert.Empty(await ParamIds(grid, """{ "CrewId": "param:crewId" }"""));                                       // missing: no row (fail closed)
+        Assert.Empty(await ParamIds(grid, """{ "CrewId": "param:crewId" }""", ("f.crewId", "eq: ")));                 // blank
+        Assert.Empty(await ParamIds(grid, """{ "CrewId": "param:crewId" }""", ("f.crewId", "ne:1")));                 // only an equality names the parameter
+        Assert.Equal([2], await ParamIds(grid, """{ "CrewId": "param:crewId" }""", ("f.crewId", "2")));               // a filter without an operator is an equality
+        Assert.Equal([2], await ParamIds(grid, """{ "CrewId": { "gte": 2 } }"""));                                    // a where without parameters is as before
+    }
+
+    [Fact]
+    public async Task An_options_where_takes_a_parameter_from_the_request_query_and_gives_nothing_without_it()
+    {
+        var (scopes, db) = Setup(); SeedStockAndCrews(db);
+        async Task<string[]> Labels(string where, Dictionary<string, string?>? query)
+            => (await new EntityOptionsProvider(scopes, Related).LoadAsync(new DataSourceRequest("en", ["x"], "x",
+                new Dictionary<string, string?> { ["entity"] = "CrewMember", ["value"] = "CrewMemberId", ["label"] = "{EmployeeId}", ["where"] = where }, query), CancellationToken.None))
+                .Select(o => o.Label.Resolve(new CultureInfo("en"))).ToArray();
+        Assert.Equal(["8"], await Labels("""{ "CrewId": "param:crewId" }""", new() { ["crewId"] = "2" }));
+        Assert.Equal(["7"], await Labels("""{ "Crew.Name": "param:crew" }""", new() { ["crew"] = "One" }));
+        Assert.Equal(["7", "8"], await Labels("""{ "EmployeeId": { "notIn": ["param:x"] } }""", new() { ["x"] = "9" }));
+        Assert.Empty(await Labels("""{ "CrewId": "param:crewId" }""", null));
+        Assert.Empty(await Labels("""{ "CrewId": "param:crewId" }""", new() { ["crewId"] = "" }));
+        Assert.Empty(await Labels("""{ "CrewId": "param:crewId" }""", new() { ["crewId"] = "x" }));   // not a number: nothing, as any filter that does not fit
+    }
+
+    [Fact]
+    public void A_parameter_is_accepted_in_a_grid_or_options_where_only()
+    {
+        var crewMember = Stocked.Get("CrewMember")!;
+        string[] Codes(string where, bool allowParams) => EntityFilters.Validate(crewMember, JsonNode.Parse(where)!.AsObject(), "/where", Stocked, allowParams).Select(e => e.Pointer + " " + e.Code).ToArray();
+        Assert.Empty(Codes("""{ "CrewId": "param:crewId", "Crew.Code": "param:c", "EmployeeId": { "in": ["param:a", 8], "lte": "param:b" } }""", allowParams: true));
+        Assert.Equal(["/where/CrewId not-readable"], Codes("""{ "CrewId": "param:crewId" }""", allowParams: false));   // elsewhere it is an ordinary value
+        Assert.Empty(new EntityGridProvider(null!, Stocked).ValidateParameters(JsonNode.Parse("""{ "entity": "CrewMember", "fields": ["IsActive"], "where": { "CrewId": "param:crewId" } }""")!.AsObject()));
+        Assert.Empty(new EntityOptionsProvider(null!, Related).ValidateParameters(JsonNode.Parse("""{ "entity": "CrewMember", "value": "CrewMemberId", "label": "EmployeeId", "where": { "CrewId": "param:crewId" } }""")!.AsObject()));
+        // a row rule has no page: it refuses a parameter
+        Assert.Throws<InvalidOperationException>(() => new EntityCatalog().Add<Letter>("LetterId", e => e.Rows(s => s.Where("""{ "Subject": "param:s" }""")).Readable("Subject", "Status")));
+        // binding: the same object without a parameter, a copy with the values, null when one is missing
+        var plain = JsonNode.Parse("""{ "IsActive": true }""")!.AsObject();
+        Assert.Same(plain, EntityFilters.BindParams(plain, _ => null));
+        Assert.Equal("""{"CrewId":{"eq":"3"},"EmployeeId":{"in":["4","8"]}}""", EntityFilters.BindParams(JsonNode.Parse("""{ "CrewId": "param:a", "EmployeeId": { "in": ["param:b", "8"] } }""")!.AsObject(), n => n == "a" ? " 3 " : "4")!.ToJsonString());
+        Assert.Null(EntityFilters.BindParams(JsonNode.Parse("""{ "CrewId": "param:a", "EmployeeId": "param:b" }""")!.AsObject(), n => n == "a" ? "3" : null));
+    }
 }
