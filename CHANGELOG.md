@@ -3,6 +3,12 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-04 - SCRUM-1051: Robust DEC B10 engine turn, the where of a grid count in the shared filter grammar (hamid)
+
+### Changed
+
+- SCRUM-1051: the `where` of a grid `counts` entry takes the grammar of the grid `where` (`EntityFilters`): operators (`ne`, `lt`, `in`, `notIn` ...), `none` on a list navigation, `$now`, `$user.*`, a path to a parent and `$expr`. A plain value stays equality, as before. It is checked at load by `EntityFilters.Validate` (pointer `/counts/<i>/where/<name>`; no `param:`) and read under the related entity's rights: a field outside the user's read grant, a path or a `none` test under a grant leaves the column empty. Test `A_count_where_takes_operators_a_parent_path_and_the_signed_in_user`; how-to row added. Engine change under the dec-sweep lock (B5 -> B10).
+
 ## 2026-12-04 - SCRUM-1129: Robust DEC B7, the work order failure cause choices on entity-options (hamid)
 
 ### Changed

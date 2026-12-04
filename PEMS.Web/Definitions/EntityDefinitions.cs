@@ -774,9 +774,8 @@ public sealed class EntityGridProvider(IServiceScopeFactory scopes, EntityCatalo
                 if (fk is null || !related.Readable.Contains(fk)) errors.Add(new($"/counts/{i}/foreignKey", "not-readable", "Def_Err_NotReadable", $"'{fk}' is not a readable property of {related.Name}."));
                 if (c["parentKey"] is JsonNode pk && (EntityJson.Str(pk) is not { } pkName || !EntityJson.Names(parameters["fields"]).Contains(pkName, StringComparer.Ordinal)))
                     errors.Add(new($"/counts/{i}/parentKey", "not-readable", "Def_Err_NotReadable", "The parent key is one of the fields of this data source."));
-                if (c["where"] is JsonObject where)
-                    foreach (var (name, v) in where)
-                        if (!related.Readable.Contains(name) || EntityJson.Convert(related.ClrType.GetProperty(name)!.PropertyType, v) is EntityJson.NotConvertible) errors.Add(new($"/counts/{i}/where/{name}", "not-readable", "Def_Err_NotReadable", $"'{name}' is not a readable property of {related.Name} or the value does not fit."));
+                // SCRUM-1051 (B10): the where of a count has the grammar of the grid where (operators, "none", "$now", "$user.*", a path, "$expr"); no "param:" (a count has no request to bind it from)
+                if (c["where"] is JsonObject where) errors.AddRange(EntityFilters.Validate(related, where, $"/counts/{i}/where", catalog));
             }
         if (parameters["lookups"] is JsonArray lookups)
             for (var i = 0; i < lookups.Count; i++)
@@ -840,18 +839,24 @@ public sealed class EntityGridProvider(IServiceScopeFactory scopes, EntityCatalo
             catalog, readable, SignedInUser.From(scope.ServiceProvider, request.UserName), computed.Where(c => c.Sortable).Select(c => (c.Name, c.Expression)).ToList(), limit, capSort, ct])!;
 
         // related counts: one grouped query per count for the rows of this page only
+        SignedInUser? countUser = null;
         if (JsonNode.Parse(request.Parameters.GetValueOrDefault("counts") ?? "[]") is JsonArray counts && counts.Count > 0 && items.Count > 0)
             foreach (var c in counts.OfType<JsonObject>())
             {
                 var related = catalog.Get(EntityJson.Str(c["entity"]))!;
                 var relatedReadable = await EntityAccess.ReadableAsync(scope.ServiceProvider, related, request.Roles, ct);   // SCRUM-1171: the count reads its foreign key and where under the related entity's rights
-                if (relatedReadable is null || !EntityAccess.Covers(relatedReadable, related, ((c["where"] as JsonObject)?.Select(w => w.Key) ?? []).Append(EntityJson.Str(c["foreignKey"])!)))
+                var countWhere = c["where"] as JsonObject;
+                // SCRUM-1051 (B10): like the grid where, a path and "$expr" are not names of the entity; under a read grant a path (a navigation, never granted) gives no count, and so does a
+                // "none" test (its navigation is not in the granted set); "$expr" reads only the granted fields
+                if (relatedReadable is null
+                    || !EntityAccess.Covers(relatedReadable, related, (countWhere?.Select(w => w.Key).Where(k => k != EntityFilters.ComputedKey && !k.Contains('.')) ?? []).Append(EntityJson.Str(c["foreignKey"])!))
+                    || !ReferenceEquals(relatedReadable, related.Readable) && countWhere is not null && countWhere.Any(w => w.Key.Contains('.')))
                 { foreach (var row in items) row[EntityJson.Str(c["name"])!] = null; continue; }
                 var keyName = EntityCatalog.Camel(EntityJson.Str(c["parentKey"]) ?? entity.KeyProperty);   // SCRUM-932: a relation kept by another field (a name)
                 var keys = items.Select(r => r[keyName]!).ToList();
                 var cm = typeof(EntityGridProvider).GetMethod(nameof(Counts), BindingFlags.NonPublic | BindingFlags.Static)!.MakeGenericMethod(related.ClrType);
                 var relatedVisible = await EntityRows.VisibleAsync(scope.ServiceProvider, db, related, request.Roles, request.UserName, ct, catalog: catalog);
-                var map = await (Task<Dictionary<string, int>>)cm.Invoke(null, [db, keys, EntityJson.Str(c["foreignKey"])!, c["where"] as JsonObject, relatedVisible, ct])!;
+                var map = await (Task<Dictionary<string, int>>)cm.Invoke(null, [db, keys, EntityJson.Str(c["foreignKey"])!, countWhere, relatedVisible, related, catalog, relatedReadable, countUser ??= SignedInUser.From(scope.ServiceProvider, request.UserName), ct])!;
                 foreach (var row in items) row[EntityJson.Str(c["name"])!] = map.GetValueOrDefault(EntityJson.Show(row[keyName]));
             }
         // lookups: the label of a related row (a department name for a department id), one query per lookup for the ids of this page
@@ -1012,7 +1017,12 @@ public sealed class EntityGridProvider(IServiceScopeFactory scopes, EntityCatalo
         return (items, total);
     }
 
-    private static async Task<Dictionary<string, int>> Counts<T>(PEMSDbContext db, List<object> keys, string foreignKey, JsonObject? where, LambdaExpression? visible, CancellationToken ct) where T : class
+    /// <summary>
+    /// The number of related rows per key of the page, under the count's fixed <paramref name="where"/>: a plain value is equality, as before; SCRUM-1051 (B10) the other forms (operators, "none",
+    /// "$now", "$user.*", a path, "$expr") go through <see cref="EntityFilters.Predicate{T}"/> over the user's readable set of the related entity, exactly as the grid where does.
+    /// </summary>
+    private static async Task<Dictionary<string, int>> Counts<T>(PEMSDbContext db, List<object> keys, string foreignKey, JsonObject? where, LambdaExpression? visible,
+        EntityRegistration related, EntityCatalog catalog, IReadOnlySet<string> readable, SignedInUser user, CancellationToken ct) where T : class
     {
         var x = Expression.Parameter(typeof(T), "x");
         var fk = typeof(T).GetProperty(foreignKey)!;
@@ -1024,11 +1034,15 @@ public sealed class EntityGridProvider(IServiceScopeFactory scopes, EntityCatalo
         Expression predicate = Expression.Call(typeof(Enumerable), nameof(Enumerable.Contains), [fkType], Expression.Constant(list), member);
         if (fk.PropertyType != fkType) predicate = Expression.AndAlso(Expression.Property(Expression.Property(x, fk), "HasValue"), predicate);
         if (where is not null)
-            foreach (var (name, v) in where)
+        {
+            foreach (var (name, v) in where.Where(w => !EntityFilters.IsFilterForm(w.Key, w.Value)))
             {
                 var pi = typeof(T).GetProperty(name)!;
                 predicate = Expression.AndAlso(predicate, Expression.Equal(Expression.Property(x, pi), Expression.Constant(EntityJson.Convert(pi.PropertyType, v), pi.PropertyType)));
             }
+            if (EntityFilters.Predicate<T>(related, EntityFilters.FromWhere(where, user), catalog, readable) is { } filtered)
+                predicate = Expression.AndAlso(predicate, EntityFilters.Inline(filtered, x));
+        }
         var rows = await EntityRows.Of<T>(db, visible).Where(Expression.Lambda<Func<T, bool>>(predicate, x)).Select(Expression.Lambda<Func<T, object>>(Expression.Convert(member, typeof(object)), x)).ToListAsync(ct);
         return rows.GroupBy(r => EntityJson.Show(r)).ToDictionary(g => g.Key, g => g.Count());
     }
