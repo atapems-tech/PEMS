@@ -694,6 +694,8 @@ internal static class EntityJson
 /// SCRUM-1177 (B9): <c>"computed": [{ "name": "available", "expression": "OnHandQuantity - ReservedQuantity", "sortable": true }]</c> adds a column worked out per row by the expression engine
 /// over the data source's <c>fields</c> (any case; any function of the language). A <c>sortable</c> one must be one the database can run (<see cref="CompiledExpression.ToLinq"/>): it is then a
 /// column of the grid like a field, so the grid sorts and filters it, and the default <c>sort</c> may name it.
+/// SCRUM-1076 (B2): <c>"limit": 20</c> caps the rows the grid can reach (1 to 2000, as the <c>entity-options</c> limit): the first rows under the fixed <c>where</c> and the default <c>sort</c>;
+/// the user's filters, sort and paging then work within them, so the total and the page count never pass the cap (a "newest 20" list).
 /// </summary>
 public sealed class EntityGridProvider(IServiceScopeFactory scopes, EntityCatalog catalog) : IGridDataProvider
 {
@@ -756,6 +758,9 @@ public sealed class EntityGridProvider(IServiceScopeFactory scopes, EntityCatalo
                 }
                 if (!(EntityJson.Str(preset["op"]) is "lt" or "lte" or "gt" or "gte" or "eq" or "ne")) errors.Add(new($"/presets/{pname}/op", "wrong-op", "Def_Err_Type", "op is lt, lte, gt, gte, eq or ne."));
             }
+        // SCRUM-1076 (B2): a cap on the rows, the same range as the entity-options limit
+        if (parameters["limit"] is { } gridLimit && !(gridLimit is JsonValue glv && glv.TryGetValue<int>(out var gridMax) && gridMax is >= 1 and <= EntityOptionsProvider.MaxRows))
+            errors.Add(new("/limit", "wrong-type", "Def_Err_Type", $"parameters.limit is a whole number from 1 to {EntityOptionsProvider.MaxRows}."));
         foreach (var a in EntityJson.Names(parameters["apply"]))
             if (!presetNames.Contains(a)) errors.Add(new("/apply", "unknown-preset", "Def_Err_Unknown", $"'{a}' is not a preset of this data source."));
         if (parameters["counts"] is JsonArray counts)
@@ -828,8 +833,11 @@ public sealed class EntityGridProvider(IServiceScopeFactory scopes, EntityCatalo
         var computed = (JsonNode.Parse(request.Parameters.GetValueOrDefault("computed") ?? "[]") as JsonArray ?? []).OfType<JsonObject>()
             .Select(c => (Name: EntityJson.Str(c["name"]) ?? "", Expression: EntityJson.Str(c["expression"]) ?? "", Sortable: c["sortable"] is JsonValue sv && sv.TryGetValue<bool>(out var sb) && sb))
             .Where(c => c.Name.Length > 0 && c.Expression.Length > 0).ToList();
+        // SCRUM-1076 (B2): the cap and the order it is taken in (the definition's sort, then the key)
+        var limit = int.TryParse(request.Parameters.GetValueOrDefault("limit"), NumberStyles.Integer, CultureInfo.InvariantCulture, out var capRows) && capRows is >= 1 and <= EntityOptionsProvider.MaxRows ? capRows : (int?)null;
+        var capSort = Names("sort").Select(s => new GridSort(EntityCatalog.Camel(s.TrimStart('-')), s.StartsWith('-'))).ToList();
         var (items, total) = await (Task<(List<Dictionary<string, object?>>, int)>)method.Invoke(null, [db, grid, fields, Names("search").ToHashSet(StringComparer.Ordinal), entity, whereJson, request.Parameters.GetValueOrDefault("presets"), Names("apply"), visible,
-            catalog, readable, SignedInUser.From(scope.ServiceProvider, request.UserName), computed.Where(c => c.Sortable).Select(c => (c.Name, c.Expression)).ToList(), ct])!;
+            catalog, readable, SignedInUser.From(scope.ServiceProvider, request.UserName), computed.Where(c => c.Sortable).Select(c => (c.Name, c.Expression)).ToList(), limit, capSort, ct])!;
 
         // related counts: one grouped query per count for the rows of this page only
         if (JsonNode.Parse(request.Parameters.GetValueOrDefault("counts") ?? "[]") is JsonArray counts && counts.Count > 0 && items.Count > 0)
@@ -944,7 +952,7 @@ public sealed class EntityGridProvider(IServiceScopeFactory scopes, EntityCatalo
     }
 
     private static async Task<(List<Dictionary<string, object?>> Items, int Total)> Query<T>(PEMSDbContext db, GridRequest request, string[] fields, HashSet<string> search, EntityRegistration entity, string? whereJson, string? presetsJson, string[] apply, LambdaExpression? visible,
-        EntityCatalog entities, IReadOnlySet<string> readable, SignedInUser user, IReadOnlyList<(string Name, string Expression)> sortableComputed, CancellationToken ct) where T : class
+        EntityCatalog entities, IReadOnlySet<string> readable, SignedInUser user, IReadOnlyList<(string Name, string Expression)> sortableComputed, int? limit, IReadOnlyList<GridSort> capSort, CancellationToken ct) where T : class
     {
         var gridFields = new GridFields<T>();
         var add = typeof(GridFields<T>).GetMethod("Add")!;
@@ -990,6 +998,8 @@ public sealed class EntityGridProvider(IServiceScopeFactory scopes, EntityCatalo
         if (fixedPredicate is not null) query = query.Where(Expression.Lambda<Func<T, bool>>(fixedPredicate, x));
         // SCRUM-1177 (3c): operators, a path, the signed-in user's values and a computed comparison, over the user's readable set
         query = EntityFilters.Apply(query, entity, EntityFilters.FromWhere(where, user), entities, readable);
+        // SCRUM-1076 (B2): limit keeps the first rows under the fixed where and the default sort; the user's filters, sort and paging work within them
+        if (limit is int cap) query = query.ApplyGridSort(request with { Sort = capSort, Filters = [], Search = null }, gridFields).Take(cap);
         var total = await query.ApplyGridFilters(request, gridFields).CountAsync(ct);
         var rows = await query.ApplyGridFilters(request, gridFields).ApplyGridSort(request, gridFields).Paged(request).ToListAsync(ct);
         var props = fields.Append(entity.KeyProperty).Distinct().Select(f => (Name: EntityCatalog.Camel(f), Prop: typeof(T).GetProperty(f)!)).ToList();

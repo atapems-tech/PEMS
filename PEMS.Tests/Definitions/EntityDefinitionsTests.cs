@@ -87,6 +87,38 @@ public sealed class EntityDefinitionsTests
         Assert.Contains("not-text", grid.ValidateParameters(P("""{"entity":"Warehouse","fields":["Code"],"search":["IsActive"]}""")).Select(e => e.Code));
     }
 
+    [Fact]
+    public async Task A_grid_limit_caps_the_rows_under_the_default_sort_and_the_user_works_within_them()
+    {
+        var (scopes, db) = Setup(); SeedUnits(db);
+        var grid = new EntityGridProvider(scopes, Catalog);
+        GridDataRequest Capped(string? limit, params (string, string)[] query)
+            => new(GridRequest.FromQuery(query.Select(q => new KeyValuePair<string, string?>(q.Item1, q.Item2))), "en", ["Admin"], "x",
+                new Dictionary<string, string?> { ["entity"] = "MaterialUOM", ["fields"] = """["Code","CreatedDate"]""", ["search"] = "[]", ["sort"] = """["-CreatedDate"]""", ["limit"] = limit });
+        List<string> Codes((IReadOnlyList<object> Items, int Total) page) => Rows(page).Select(r => (string)r["code"]!).ToList();
+
+        // the newest two units only (SCRUM-1076): the total and the pages never pass the cap
+        var newest = await grid.QueryAsync(Capped("2"), CancellationToken.None);
+        Assert.Equal(2, newest.Total);
+        Assert.Equal(["OLD", "M"], Codes(newest));
+        var second = await grid.QueryAsync(Capped("2", ("pageSize", "1"), ("page", "2")), CancellationToken.None);
+        Assert.Equal(2, second.Total);
+        Assert.Equal(["M"], Codes(second));
+        Assert.Empty(Codes(await grid.QueryAsync(Capped("2", ("pageSize", "1"), ("page", "3")), CancellationToken.None)));
+        // the user's sort and filters work within the capped rows: the oldest unit never comes back
+        Assert.Equal(["M", "OLD"], Codes(await grid.QueryAsync(Capped("2", ("sort", "code")), CancellationToken.None)));
+        Assert.Empty(Codes(await grid.QueryAsync(Capped("2", ("f.code", "eq:KG")), CancellationToken.None)));
+        // without a limit every row is reached
+        Assert.Equal(3, (await grid.QueryAsync(Capped(null), CancellationToken.None)).Total);
+
+        // the limit is checked at load: a whole number from 1 to 2000, as the entity-options limit
+        string[] Errors(string limit) => grid.ValidateParameters(JsonNode.Parse($$"""{ "entity": "Warehouse", "fields": ["Code"], "limit": {{limit}} }""")!.AsObject()).Select(e => e.Pointer + " " + e.Code).ToArray();
+        Assert.Empty(Errors("20"));
+        Assert.Empty(Errors("2000"));
+        Assert.Equal(["/limit wrong-type"], Errors("0"));
+        Assert.Equal(["/limit wrong-type"], Errors("2001"));
+    }
+
     // ---- options
 
     [Fact]
