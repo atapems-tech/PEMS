@@ -128,6 +128,8 @@ internal static class EntityCatalogDefaults
             .Readable("Name", "VendorCode", "Country", "ContactName", "ContactEmail", "ContactPhone", "IsActive", "CreatedDate").Writable("Name", "VendorCode", "Country", "ContactName", "ContactEmail", "ContactPhone", "IsActive", "CreatedDate")
             // SCRUM-1171: the vendor choices of the purchase order, IRN, procurement package and tender forms (B10)
             .ReadFields("PurchaseOrder.Create", "Name", "IsActive").ReadFields("IRN.Create", "Name", "IsActive").ReadFields("ProcurementPackage.Edit", "Name", "IsActive").ReadFields("Tender.Edit", "Name", "IsActive")
+            // SCRUM-1056: the vendor names of the invited vendors on the tender details page, shown to Tender.View users before (parity, B10)
+            .ReadFields("Tender.View", "Name")
             // SCRUM-1121: the vendor filter of the MDB list (B11; B10 agrees)
             .ReadFields("MDB.View", "Name", "IsActive")
             // SCRUM-1134: the vendor filter of the VDR list, every vendor (B11; B10 agrees)

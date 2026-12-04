@@ -2,7 +2,7 @@
   "kind": "page",
   "key": "tender-details",
   "appKey": "core",
-  "version": 1,
+  "version": 2,
   "title": {
     "en": "Tender",
     "fa": "مناقصه"
@@ -216,8 +216,8 @@
           "component": "def:related-table",
           "options": {
             "id": "vendors",
-            "url": "/d/tender-vendors?f.id=eq:{{params.id|url}}",
-            "idField": "id",
+            "url": "/d/tender-vendors?f.tenderId=eq:{{params.id|url}}",
+            "idField": "tenderInvitedVendorId",
             "columns": [
               {
                 "key": "vendor",
