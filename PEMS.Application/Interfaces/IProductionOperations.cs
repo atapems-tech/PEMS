@@ -7,7 +7,6 @@ public sealed record ProductionOrderHeadRow(int ProductionOrderId, string OrderN
 public sealed record ProductionRunRow(int ProductionRunId, string OrderNumber, string RunNumber, string Status, DateTime? StartDate, DateTime? EndDate, decimal TotalOutputQuantity, decimal TotalLossQuantity);
 public sealed record ProductionRunHeadRow(int ProductionRunId, int ProductionOrderId, string OrderNumber, string Material, string RunNumber, string Status, DateTime? StartDate, DateTime? EndDate, string WorkCenter, string Equipment, string Operator, string Shift, string Notes, string HoldReason,
     bool IsComparable, string ReconciliationNote, decimal TotalInput, decimal TotalOutput, decimal TotalLoss, decimal? Difference);
-public sealed record ProductionLossRow(int Id, decimal Quantity, string Uom, string Category, string Employee, DateTime TransactionDate, string Notes);
 public sealed record ProductionBatchRow(int ProductionBatchId, string BatchNumber, int ProductionOrderId, string OrderNumber, int ProductionRunId, string RunNumber, string Material, decimal Quantity, string Uom, DateTime ProducedDate, string QualityStatus,
     string QualityStatusReason, DateTime? QualityStatusChangedDate, string QualityStatusChangedBy, string Notes);
 public sealed record ProductionRecipeRow(int ProductionRecipeId, string Code, string Name, string ProductCode, string ProductName, int VersionNumber, string ManufacturingMode, decimal BaseOutputQuantity, string BaseOutputUnit, string Status, int ItemCount, bool IsActive);
@@ -22,15 +21,6 @@ public interface IProductionOperations
 {
     [PEMS.Application.Common.PemsOperation("Production", "Summary", "Production.View")]
     Task<List<ProductionSummaryRow>> SummaryAsync();
-
-    [PEMS.Application.Common.PemsOperation("Production", "ActiveOrders", "Production.View")]
-    Task<List<ProductionOrderRow>> ActiveOrdersAsync();
-
-    [PEMS.Application.Common.PemsOperation("Production", "RecentBatches", "Production.View")]
-    Task<List<ProductionBatchRow>> RecentBatchesAsync();
-
-    [PEMS.Application.Common.PemsOperation("Production", "RecentLosses", "Production.View")]
-    Task<List<ProductionLossRow>> RecentLossesAsync();
 
     [PEMS.Application.Common.PemsOperation("Production", "Orders", "Production.View")]
     Task<List<ProductionOrderRow>> OrdersAsync(string? status = null, string? search = null);

@@ -476,7 +476,7 @@
           "options": {
             "id": "losses",
             "url": "/d/production-recent-losses",
-            "idField": "id",
+            "idField": "productionLossId",
             "columns": [
               {
                 "key": "transactionDate",
@@ -505,7 +505,7 @@
                 "width": 70
               },
               {
-                "key": "category",
+                "key": "lossCategory",
                 "header": {
                   "en": "Category",
                   "fa": "دسته"

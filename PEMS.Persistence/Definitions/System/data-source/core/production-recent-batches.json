@@ -13,10 +13,50 @@
   },
   "payload": {
     "kind": "grid",
-    "provider": "operation",
+    "provider": "entity",
     "parameters": {
-      "model": "Production",
-      "action": "RecentBatches"
+      "entity": "ProductionBatch",
+      "fields": [
+        "ProductionBatchId",
+        "BatchNumber",
+        "ProductionOrderId",
+        "ProductionRunId",
+        "MaterialItemId",
+        "Quantity",
+        "UomId",
+        "ProducedDate",
+        "QualityStatus"
+      ],
+      "sort": [
+        "-ProductionBatchId"
+      ],
+      "limit": 10,
+      "lookups": [
+        {
+          "name": "orderNumber",
+          "entity": "ProductionOrder",
+          "foreignKey": "ProductionOrderId",
+          "label": "OrderNumber"
+        },
+        {
+          "name": "runNumber",
+          "entity": "ProductionRun",
+          "foreignKey": "ProductionRunId",
+          "label": "RunNumber"
+        },
+        {
+          "name": "material",
+          "entity": "MaterialItem",
+          "foreignKey": "MaterialItemId",
+          "label": "{MaterialCode} {Description}"
+        },
+        {
+          "name": "uom",
+          "entity": "MaterialUOM",
+          "foreignKey": "UomId",
+          "label": "Code"
+        }
+      ]
     }
   }
 }
