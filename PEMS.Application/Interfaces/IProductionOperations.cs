@@ -10,7 +10,6 @@ public sealed record ProductionRunHeadRow(int ProductionRunId, int ProductionOrd
 public sealed record ProductionInputRow(int Id, string Material, decimal Quantity, string Uom, string SourceBatch, bool PostedToInventory, string Employee, DateTime TransactionDate, string Notes);
 public sealed record ProductionOutputRow(int Id, string Material, int ProductionBatchId, string BatchNumber, decimal Quantity, string Uom, string Classification, bool PostedToInventory, string Employee, DateTime TransactionDate, string Notes);
 public sealed record ProductionLossRow(int Id, decimal Quantity, string Uom, string Category, string Employee, DateTime TransactionDate, string Notes);
-public sealed record ProductionEventRow(int Id, string EventType, DateTime EventDate, string Employee, string Details);
 public sealed record ProductionBatchRow(int ProductionBatchId, string BatchNumber, int ProductionOrderId, string OrderNumber, int ProductionRunId, string RunNumber, string Material, decimal Quantity, string Uom, DateTime ProducedDate, string QualityStatus,
     string QualityStatusReason, DateTime? QualityStatusChangedDate, string QualityStatusChangedBy, string Notes);
 public sealed record ProductionRecipeRow(int ProductionRecipeId, string Code, string Name, string ProductCode, string ProductName, int VersionNumber, string ManufacturingMode, decimal BaseOutputQuantity, string BaseOutputUnit, string Status, int ItemCount, bool IsActive);
@@ -52,12 +51,6 @@ public interface IProductionOperations
 
     [PEMS.Application.Common.PemsOperation("Production", "RunOutputs", "Production.View")]
     Task<List<ProductionOutputRow>> RunOutputsAsync(int id);
-
-    [PEMS.Application.Common.PemsOperation("Production", "RunLosses", "Production.View")]
-    Task<List<ProductionLossRow>> RunLossesAsync(int id);
-
-    [PEMS.Application.Common.PemsOperation("Production", "RunEvents", "Production.View")]
-    Task<List<ProductionEventRow>> RunEventsAsync(int id);
 
     [PEMS.Application.Common.PemsOperation("Production", "BatchHead", "Production.View")]
     Task<List<ProductionBatchRow>> BatchHeadAsync(int id);
