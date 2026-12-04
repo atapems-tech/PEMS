@@ -3,6 +3,16 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-04 - SCRUM-1129: Robust DEC B7, the work order discipline, skill and material choices on entity-options (hamid)
+
+### Changed
+
+- SCRUM-1129: `work-order-discipline-options-opts` (Discipline, name, active, by name), `work-order-skill-options-opts` (Skill, name, active, by name) and `work-order-material-item-options-opts` (MaterialItem, "code - description", active stock items, by code) are `entity-options` sources. Discipline and Skill grant `Name` and `IsActive`, and MaterialItem grants `MaterialCode`, `Description`, `IsStockItem` and `IsActive`, to `WorkOrder.View` (B5 and B9 agree), the permission the WorkOrderDetail operations checked.
+
+### Removed
+
+- SCRUM-1129: `WorkOrderDetail.DisciplineOptions`, `SkillOptions` and `MaterialItemOptions`, and the unused grid sources `work-order-discipline-options`, `work-order-skill-options` and `work-order-material-item-options`.
+
 ## 2026-12-04 - SCRUM-1105: Robust DEC B5, the discipline workspace MR list on the entity grid (hamid)
 
 ### Changed

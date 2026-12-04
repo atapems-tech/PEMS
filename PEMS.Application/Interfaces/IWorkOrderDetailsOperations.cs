@@ -78,15 +78,6 @@ public interface IWorkOrderDetailsOperations
     [PEMS.Application.Common.PemsOperation("WorkOrderDetail", "EmployeeOptions", "WorkOrder.View")]
     Task<List<WorkOrderChoiceRow>> EmployeeOptionsAsync(int id);
 
-    [PEMS.Application.Common.PemsOperation("WorkOrderDetail", "DisciplineOptions", "WorkOrder.View")]
-    Task<List<WorkOrderChoiceRow>> DisciplineOptionsAsync(int id);
-
-    [PEMS.Application.Common.PemsOperation("WorkOrderDetail", "MaterialItemOptions", "WorkOrder.View")]
-    Task<List<WorkOrderChoiceRow>> MaterialItemOptionsAsync(int id);
-
-    [PEMS.Application.Common.PemsOperation("WorkOrderDetail", "SkillOptions", "WorkOrder.View")]
-    Task<List<WorkOrderChoiceRow>> SkillOptionsAsync(int id);
-
     [PEMS.Application.Common.PemsOperation("WorkOrderDetail", "FailureModeOptions", "WorkOrder.View")]
     Task<List<WorkOrderChoiceRow>> FailureModeOptionsAsync(int id);
 
