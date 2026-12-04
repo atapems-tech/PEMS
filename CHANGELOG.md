@@ -3,6 +3,13 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-04 - SCRUM-1108: Robust DEC B5, the maintenance group choices of the team forms on entity-options (hamid)
+
+### Changed
+
+- SCRUM-1108: `team-groups` (the group choice of the team create, sub-team create and node move forms) reads `MaintenanceGroup` through `entity-options` with B9's related-row label `{Name} ({Discipline.Name})`: active groups by name, as the `Team.Groups` operation listed them. The catalog's `Team.View` grants already cover the group's name, discipline key and active flag, and the discipline's name.
+- The `Team.Groups` operation is removed from `ITeamOperations` and `TeamOperations`.
+
 ## 2026-12-04 - SCRUM-1056: Robust DEC B10, tender invited vendors on the entity grid; Vendor names readable under Tender.View (hamid)
 
 ### Changed
