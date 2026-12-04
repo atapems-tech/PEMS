@@ -153,7 +153,7 @@
  "PEMS.Web/Services/PermitOperations.cs": 3,
  "PEMS.Web/Services/PermitSafetyOperations.cs": 1,
  "PEMS.Web/Services/QcOperations.cs": 6,
- "PEMS.Web/Services/RcmFmeaOperations.cs": 12,
+ "PEMS.Web/Services/RcmFmeaOperations.cs": 9,
  "PEMS.Web/Services/ReliabilityOperations.cs": 1,
  "PEMS.Web/Services/ReliabilityRegisterOperations.cs": 2,
  "PEMS.Web/Services/TableExtractionOperations.cs": 9,

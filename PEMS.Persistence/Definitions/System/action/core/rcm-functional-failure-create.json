@@ -13,15 +13,23 @@
   },
   "payload": {
     "kind": "handler",
-    "handler": "operation.invoke",
+    "handler": "entity.create",
     "parameters": {
-      "model": "RcmFmea",
-      "action": "CreateFunctionalFailure",
-      "args": {
-        "functionalRequirementId": "field:functionalRequirementId",
-        "code": "field:code",
-        "title": "field:title",
-        "failureDefinition": "field:failureDefinition"
+      "entity": "FunctionalFailure",
+      "map": {
+        "functionalRequirementId": "FunctionalRequirementId",
+        "code": "Code",
+        "title": "Title",
+        "failureDefinition": "FailureDefinition"
+      },
+      "required": [
+        "FunctionalRequirementId",
+        "Code",
+        "Title"
+      ],
+      "defaults": {
+        "IsActive": true,
+        "CreatedDate": "$now"
       }
     },
     "success": {
