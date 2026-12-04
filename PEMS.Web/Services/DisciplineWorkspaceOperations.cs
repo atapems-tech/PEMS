@@ -11,9 +11,6 @@ public sealed class DisciplineWorkspaceOperations(IDisciplineWorkspaceService se
             ? [new DisciplineWorkspaceSummaryRow($"{w.Summary.Code} - {w.Summary.Name}", w.Summary.DocumentsCount, w.Summary.PendingDocumentsCount, w.Summary.EquipmentCount, w.Summary.VDRItemsCount, w.Summary.OpenTasksCount, w.Summary.OverdueTasksCount)]
             : [];
 
-    public async Task<List<DisciplineDocumentRow>> DocumentsAsync(int id, int? projectId = null)
-        => (await service.GetWorkspaceAsync(id, projectId))?.Documents.Select(d => new DisciplineDocumentRow(d.DocumentId, d.DocumentNo, d.Title, d.Status)).ToList() ?? [];
-
     public async Task<List<DisciplineVdrRow>> VdrItemsAsync(int id, int? projectId = null)
         => (await service.GetWorkspaceAsync(id, projectId))?.VDRItems.Select(v => new DisciplineVdrRow(v.VDRItemId, v.DocumentNumber, v.VendorName, v.WorkflowStatus)).ToList() ?? [];
 

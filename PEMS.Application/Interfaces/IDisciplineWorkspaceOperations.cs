@@ -3,8 +3,6 @@ namespace PEMS.Application.Interfaces;
 /// <summary>The totals of one discipline workspace (one row; Title is "code - name").</summary>
 public sealed record DisciplineWorkspaceSummaryRow(string Title, int Documents, int Pending, int Equipment, int VdrItems, int OpenTasks, int OverdueTasks);
 
-public sealed record DisciplineDocumentRow(int DocumentId, string DocumentNo, string Title, string Status);
-
 public sealed record DisciplineVdrRow(int VdrItemId, string DocumentNumber, string Vendor, string Status);
 
 public sealed record DisciplineMrRow(string MrNumber, string Status);
@@ -17,9 +15,6 @@ public interface IDisciplineWorkspaceOperations
 {
     [PEMS.Application.Common.PemsOperation("DisciplineWorkspace", "Summary", "DisciplineWorkspace.View")]
     Task<List<DisciplineWorkspaceSummaryRow>> SummaryAsync(int id, int? projectId = null);
-
-    [PEMS.Application.Common.PemsOperation("DisciplineWorkspace", "Documents", "DisciplineWorkspace.View")]
-    Task<List<DisciplineDocumentRow>> DocumentsAsync(int id, int? projectId = null);
 
     [PEMS.Application.Common.PemsOperation("DisciplineWorkspace", "VdrItems", "DisciplineWorkspace.View")]
     Task<List<DisciplineVdrRow>> VdrItemsAsync(int id, int? projectId = null);

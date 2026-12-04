@@ -3,6 +3,14 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-04 - SCRUM-1105: Robust DEC B5, the discipline workspace documents list on the entity grid (hamid)
+
+### Changed
+
+- SCRUM-1105: `dw-documents` (the documents list of the discipline workspace) reads `EngineeringDocument` through the entity grid: the 50 newest active documents of the discipline (`param:disciplineId`) and, when one is chosen, of the project (`param:projectId?`), as the service took them (`limit: 50`, newest first). The page passes `f.disciplineId`.
+- Catalog: `EngineeringDocument` reads DisciplineId, ProjectId, DocumentNo, Title, Status, IsActive and CreatedDate for `DisciplineWorkspace.View` (B11 agreed), the permission the operation checked.
+- The `DisciplineWorkspace.Documents` operation and the `DisciplineDocumentRow` record are removed.
+
 ## 2026-12-04 - SCRUM-1125: Robust DEC B7, the permit status history on the entity grid (hamid)
 
 ### Changed

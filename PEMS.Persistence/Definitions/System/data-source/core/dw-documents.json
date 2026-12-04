@@ -13,14 +13,24 @@
   },
   "payload": {
     "kind": "grid",
-    "provider": "operation",
+    "provider": "entity",
     "parameters": {
-      "model": "DisciplineWorkspace",
-      "action": "Documents",
-      "args": {
-        "id": "param:id",
-        "projectId": "param:projectId"
-      }
+      "entity": "EngineeringDocument",
+      "fields": [
+        "DocumentNo",
+        "Title",
+        "Status",
+        "CreatedDate"
+      ],
+      "where": {
+        "IsActive": true,
+        "DisciplineId": "param:disciplineId",
+        "ProjectId": "param:projectId?"
+      },
+      "sort": [
+        "-CreatedDate"
+      ],
+      "limit": 50
     }
   }
 }
