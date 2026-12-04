@@ -164,7 +164,7 @@
               "fa": "الزامات کارکردی"
             },
             "url": "/d/rcm-fmea-functional-requirements?f.id={{params.id|url}}",
-            "idField": "value",
+            "idField": "functionalRequirementId",
             "columns": [
               {
                 "key": "label",

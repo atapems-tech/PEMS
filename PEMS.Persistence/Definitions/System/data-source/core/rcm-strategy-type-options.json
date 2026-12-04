@@ -13,12 +13,13 @@
   },
   "payload": {
     "kind": "provider",
-    "provider": "operation-options",
+    "provider": "entity-options",
     "parameters": {
-      "model": "RcmFmeaPage",
-      "action": "StrategyTypeOptions",
-      "value": "value",
-      "label": "label"
+      "entity": "MaintenanceStrategyType",
+      "value": "MaintenanceStrategyTypeId",
+      "label": "Name",
+      "active": "IsActive",
+      "orderBy": "Name"
     }
   }
 }

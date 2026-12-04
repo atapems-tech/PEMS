@@ -204,7 +204,9 @@ internal static class EntityCatalogDefaults
             .Writable("Code", "Name", "NameFa", "Description", "IsSystemDefault", "IsActive", "CreatedDate"))
         .Add<MaintenanceStrategyType>("MaintenanceStrategyTypeId", e => e.Read("MaintenanceMasterData.View").Create("MaintenanceMasterData.Create").Edit("MaintenanceMasterData.Edit")
             .Readable("Code", "Name", "NameFa", "Description", "IsSystemDefault", "IsActive", "DisplayOrder", "CreatedDate")
-            .Writable("Code", "Name", "NameFa", "Description", "IsSystemDefault", "IsActive", "CreatedDate"))
+            .Writable("Code", "Name", "NameFa", "Description", "IsSystemDefault", "IsActive", "CreatedDate")
+            // SCRUM-1089 (B8, coordinator approval): the strategy type choices of the RCM decision and FMEA item forms, read with RCMFMEA.View as RcmFmeaPage.StrategyTypeOptions checked
+            .ReadFields("RCMFMEA.View", "Name", "IsActive"))
         .Add<MaintenanceActivity>("MaintenanceActivityId", e => e.Read("MaintenanceMasterData.View").Create("MaintenanceMasterData.Create").Edit("MaintenanceMasterData.Edit")
             .Readable("Code", "Name", "NameFa", "Description", "MaintenanceGroupId", "MaintenanceTypeId", "IsSystemDefault", "IsActive", "DisplayOrder", "CreatedDate")
             .Writable("Code", "Name", "NameFa", "Description", "MaintenanceGroupId", "MaintenanceTypeId", "IsSystemDefault", "IsActive", "CreatedDate"))

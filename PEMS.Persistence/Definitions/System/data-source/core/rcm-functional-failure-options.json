@@ -13,14 +13,15 @@
   },
   "payload": {
     "kind": "provider",
-    "provider": "operation-options",
+    "provider": "entity-options",
     "parameters": {
-      "model": "RcmFmeaPage",
-      "action": "FunctionalFailureOptions",
-      "value": "value",
-      "label": "label",
-      "args": {
-        "equipmentClassId": "param:equipmentClassId"
+      "entity": "FunctionalFailure",
+      "value": "FunctionalFailureId",
+      "label": "Title",
+      "active": "IsActive",
+      "orderBy": "Title",
+      "where": {
+        "FunctionalRequirement.EquipmentClassId": "param:equipmentClassId"
       }
     }
   }

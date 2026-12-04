@@ -13,13 +13,26 @@
   },
   "payload": {
     "kind": "grid",
-    "provider": "operation",
+    "provider": "entity",
     "parameters": {
-      "model": "RcmFmeaPage",
-      "action": "FunctionalRequirementOptions",
-      "args": {
-        "equipmentClassId": "param:id"
-      }
+      "entity": "FunctionalRequirement",
+      "fields": [
+        "Code",
+        "Title"
+      ],
+      "where": {
+        "IsActive": true,
+        "EquipmentClassId": "param:id"
+      },
+      "sort": [
+        "Code"
+      ],
+      "computed": [
+        {
+          "name": "label",
+          "expression": "Code + \" - \" + Title"
+        }
+      ]
     }
   }
 }

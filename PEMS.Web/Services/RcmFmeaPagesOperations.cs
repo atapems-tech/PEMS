@@ -36,15 +36,6 @@ public sealed class RcmFmeaPagesOperations(PEMSDbContext context, IRcmFmeaReadin
     public async Task<List<RcmChoice>> FailureModeOptionsAsync(int equipmentClassId)
         => await context.FailureModes.AsNoTracking().Where(x => x.IsActive && x.EquipmentClassId == equipmentClassId).OrderBy(x => x.Name).Select(x => new RcmChoice(x.FailureModeId.ToString(), x.Name)).ToListAsync();
 
-    public async Task<List<RcmChoice>> FunctionalFailureOptionsAsync(int equipmentClassId)
-        => await context.FunctionalFailures.AsNoTracking().Where(x => x.IsActive && x.FunctionalRequirement!.EquipmentClassId == equipmentClassId).OrderBy(x => x.Title).Select(x => new RcmChoice(x.FunctionalFailureId.ToString(), x.Title)).ToListAsync();
-
-    public async Task<List<RcmChoice>> FunctionalRequirementOptionsAsync(int equipmentClassId)
-        => await context.FunctionalRequirements.AsNoTracking().Where(x => x.IsActive && x.EquipmentClassId == equipmentClassId).OrderBy(x => x.Code).Select(x => new RcmChoice(x.FunctionalRequirementId.ToString(), x.Code + " - " + x.Title)).ToListAsync();
-
-    public async Task<List<RcmChoice>> StrategyTypeOptionsAsync()
-        => await context.MaintenanceStrategyTypes.AsNoTracking().Where(x => x.IsActive).OrderBy(x => x.Name).Select(x => new RcmChoice(x.MaintenanceStrategyTypeId.ToString(), x.Name)).ToListAsync();
-
     public async Task<List<RcmChoice>> PmTemplateOptionsAsync(int equipmentClassId)
         => await context.PMTemplates.AsNoTracking().Where(x => x.IsActive && x.EquipmentClassId == equipmentClassId).OrderBy(x => x.Name).Select(x => new RcmChoice(x.PMTemplateId.ToString(), x.Name)).ToListAsync();
 
