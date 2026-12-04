@@ -233,7 +233,7 @@
                 "width": 140
               },
               {
-                "key": "onHand",
+                "key": "onHandQuantity",
                 "header": {
                   "en": "On hand",
                   "fa": "موجودی"
@@ -290,7 +290,7 @@
             "idField": "inventoryTransactionId",
             "columns": [
               {
-                "key": "date",
+                "key": "transactionDate",
                 "header": {
                   "en": "Date",
                   "fa": "تاریخ"
@@ -307,7 +307,7 @@
                 "width": 300
               },
               {
-                "key": "type",
+                "key": "transactionType",
                 "header": {
                   "en": "Type",
                   "fa": "نوع"

@@ -5,8 +5,8 @@ using PEMS.Persistence.Context;
 
 namespace PEMS.Web.Services;
 
-/// <summary>SCRUM-652, 654: what InventoryController and InventoryTransactionController read, as operations; the same counts, the same low-stock list and the same ledger service call.</summary>
-public sealed class InventoryOperations(PEMSDbContext context, IMaterialStockService stock, IInventoryTransactionService ledger) : IInventoryOperations
+/// <summary>SCRUM-652, 654: what InventoryController and InventoryTransactionController read, as operations; the same counts and the same ledger service call (the low-stock and recent-transaction grids are entity grids since SCRUM-1058).</summary>
+public sealed class InventoryOperations(PEMSDbContext context, IInventoryTransactionService ledger) : IInventoryOperations
 {
     private const int LedgerLimit = 2000;
 
@@ -19,12 +19,6 @@ public sealed class InventoryOperations(PEMSDbContext context, IMaterialStockSer
             await context.Warehouses.CountAsync(x => x.IsActive),
             await context.MaterialReservations.CountAsync(x => x.Status == "Active"),
             await context.StoreRequisitions.CountAsync(x => x.IsActive && x.Status != "Closed" && x.Status != "Rejected" && x.Status != "Cancelled"))];
-
-    public async Task<List<InventoryLowStockRow>> LowStockAsync()
-        => (await stock.GetLowStockAsync(10)).Select(s => new InventoryLowStockRow(s.MaterialStockId, s.WarehouseCode, s.OnHandQuantity, s.AvailableQuantity, s.ReorderPoint)).ToList();
-
-    public async Task<List<InventoryTransactionRow>> RecentTransactionsAsync()
-        => (await ledger.GetLedgerAsync(1, 15)).Items.Select(Row).ToList();
 
     public async Task<List<InventoryTransactionRow>> LedgerAsync(int? warehouseId = null, string? transactionType = null, DateTime? fromDate = null, DateTime? toDate = null)
         => (await ledger.GetLedgerAsync(1, LedgerLimit, null, warehouseId, string.IsNullOrWhiteSpace(transactionType) ? null : transactionType, fromDate, toDate)).Items.Select(Row).ToList();
