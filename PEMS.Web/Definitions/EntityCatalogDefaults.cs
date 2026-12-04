@@ -414,5 +414,7 @@ internal static class EntityCatalogDefaults
         .Add<Bid>("BidId", e => e.Read("Tender.View")
             .Readable("BidNumber", "TenderId", "VendorId", "SubmittedDate", "OriginalValue", "Currency", "NegotiatedValue", "FinalValue", "Status", "IsActive"))
         .Add<BidEvaluation>("BidEvaluationId", e => e.Read("Tender.View")
-            .Readable("BidId", "EvaluationType", "DisciplineRole", "Decision", "EvaluationDate", "IsActive"));
+            .Readable("BidId", "EvaluationType", "DisciplineRole", "Decision", "EvaluationDate", "IsActive"))
+        // Robust DEC B2 PRD (SCRUM-1078, B7 confirmed): shift definitions, read only with Production.View, the permission Production.ShiftChoices checked; only production reads them
+        .Add<ShiftDefinition>("ShiftDefinitionId", e => e.Read("Production.View").Readable("Code", "Name", "IsActive"));
 }
