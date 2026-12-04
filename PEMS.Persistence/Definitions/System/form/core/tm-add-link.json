@@ -53,8 +53,29 @@
             "fa": "این فیلد الزامی است."
           }
         },
-        "optionsFrom": "tm-link-type-options-opts",
-        "optionsArgs": {}
+        "options": [
+          {
+            "value": "Blocks",
+            "label": {
+              "en": "blocks",
+              "fa": "مانع است برای"
+            }
+          },
+          {
+            "value": "RelatesTo",
+            "label": {
+              "en": "relates to",
+              "fa": "مرتبط با"
+            }
+          },
+          {
+            "value": "Duplicates",
+            "label": {
+              "en": "duplicates",
+              "fa": "تکرار"
+            }
+          }
+        ]
       },
       {
         "name": "target",
