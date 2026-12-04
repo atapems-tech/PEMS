@@ -5,20 +5,21 @@
   "version": 1,
   "title": {
     "en": "Materials",
-    "fa": "Materials"
+    "fa": "مواد"
   },
   "description": {
     "en": "Materials",
-    "fa": "Materials"
+    "fa": "مواد"
   },
   "payload": {
     "kind": "provider",
-    "provider": "operation-options",
+    "provider": "entity-options",
     "parameters": {
-      "model": "Production",
-      "action": "MaterialChoices",
-      "value": "value",
-      "label": "label"
+      "entity": "MaterialItem",
+      "value": "MaterialItemId",
+      "label": "{MaterialCode} {Description}",
+      "active": "IsActive",
+      "orderBy": "MaterialCode"
     }
   }
 }
