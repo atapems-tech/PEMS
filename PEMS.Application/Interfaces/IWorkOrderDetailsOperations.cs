@@ -23,7 +23,6 @@ public sealed record WorkOrderMaterialRow(int Id, string Material, decimal Requi
 public sealed record WorkOrderIntakeRow(int Id, string State, bool CanRequest, bool IsOpen);
 public sealed record WorkOrderCrewRow(int Id, string Code, string Name, string Members);
 public sealed record WorkOrderReviewRow(int Id, string Discipline, string Status, bool CanRespond);
-public sealed record WorkOrderFindingRow(int Id, string Discipline, int Cycle, string Decision, string? Findings, string? FailureMode, string? FailureCause, DateTime RespondedDate);
 public sealed record WorkOrderChoiceRow(string Value, string Label);
 
 /// <summary>SCRUM-831: the read side of WorkOrderController.Details, in sections (the page is a definition over these rows; the commands are the existing work-order-* actions). WorkOrder.View is the right the controller checked.</summary>
@@ -64,9 +63,6 @@ public interface IWorkOrderDetailsOperations
 
     [PEMS.Application.Common.PemsOperation("WorkOrderDetail", "Review", "WorkOrder.View")]
     Task<List<WorkOrderReviewRow>> ReviewAsync(int id);
-
-    [PEMS.Application.Common.PemsOperation("WorkOrderDetail", "Findings", "WorkOrder.View")]
-    Task<List<WorkOrderFindingRow>> FindingsAsync(int id);
 
     [PEMS.Application.Common.PemsOperation("WorkOrderDetail", "TeamOptions", "WorkOrder.View")]
     Task<List<WorkOrderChoiceRow>> TeamOptionsAsync(int id);

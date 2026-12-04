@@ -199,10 +199,6 @@ public sealed class WorkOrderDetailsOperations(PEMSDbContext context, ICurrentUs
         return employeeId.HasValue ? await context.Employees.AsNoTracking().Where(e => e.EmployeeId == employeeId.Value).Select(e => (int?)e.DisciplineId).FirstOrDefaultAsync() : null;
     }
 
-    public async Task<List<WorkOrderFindingRow>> FindingsAsync(int id)
-        => (await context.WorkOrderDisciplineFindings.AsNoTracking().Include(x => x.Discipline).Where(x => x.WorkOrderId == id).OrderByDescending(x => x.RespondedDate).ToListAsync())
-            .Select(x => new WorkOrderFindingRow(x.WorkOrderDisciplineFindingId, x.Discipline?.Name ?? "-", x.CycleNumber, x.Decision, x.Findings, x.FailureModeCode, x.FailureCauseCode, x.RespondedDate)).ToList();
-
     // the choices of the forms: the same lists the old page offered (teams and employees of the responsible discipline when it is set)
     public async Task<List<WorkOrderChoiceRow>> TeamOptionsAsync(int id)
     {

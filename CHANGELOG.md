@@ -3,6 +3,16 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-04 - SCRUM-1129: Robust DEC B7, the work order review findings on the entity grid (hamid)
+
+### Changed
+
+- SCRUM-1129: `work-order-findings` is an `entity` grid over `WorkOrderDisciplineFinding` (newest response first) with the discipline name as a lookup. The work order details page filters it by `workOrderId` and reads `cycleNumber`, `failureModeCode` and `failureCauseCode`. `WorkOrderDisciplineFinding` is registered read only under `WorkOrder.View`, the permission `WorkOrderDetail.Findings` checked; the discipline name is already granted to it (SCRUM-1129).
+
+### Removed
+
+- SCRUM-1129: `WorkOrderDetail.Findings` and its `WorkOrderFindingRow`.
+
 ## 2026-12-04 - SCRUM-1129: Robust DEC B7, the work order labor grid on the entity provider (hamid)
 
 ### Changed
