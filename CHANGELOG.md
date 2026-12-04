@@ -3,6 +3,12 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-04 - SCRUM-1063: Robust DEC B9, MaterialRequisition registered read only for the generic entity provider (hamid)
+
+### Changed
+
+- SCRUM-1063: `MaterialRequisition` is registered in the entity catalog, read only, with `MaterialRequisition.View`, the permission the material requisition list and detail operations check. No definition uses it yet; the material requisition screens are unchanged.
+
 ## 2026-12-04 - SCRUM-1053: Robust DEC B10, IRN warehouse choices on the generic entity-options provider (hamid)
 
 ### Changed
