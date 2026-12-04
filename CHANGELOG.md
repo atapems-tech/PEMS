@@ -3,6 +3,16 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-04 - SCRUM-1126: Robust DEC B7, the MOC project choices on the generic providers (hamid)
+
+### Changed
+
+- SCRUM-1126: `moc-projects` (the MOC raise and contract create forms) is an `entity-options` source over `Project` (name, active), and `moc-projects-filter` (the MOC list project filter) is an `entity` grid over `Project` (active); the page binds `projectId` and `projectName`. `Project` has no read permission of its own, so the signed-in users who saw the choices still see them.
+
+### Removed
+
+- SCRUM-1126: `MocPage.ProjectChoices`. `MocPage.DisciplineChoices` stays: `Discipline` is read under `DisciplineMaster.View`, and the catalog has no field grant for any signed-in user.
+
 ## 2026-12-04 - SCRUM-1108: Robust DEC B5, the maintenance role choices of the team forms on entity-options (hamid)
 
 ### Changed

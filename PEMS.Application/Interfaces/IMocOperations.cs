@@ -25,9 +25,6 @@ public interface IMocOperations
     [PEMS.Application.Common.PemsOperation("MocPage", "Attachments")]
     Task<List<MocAttachmentRow>> AttachmentsAsync(int id);
 
-    [PEMS.Application.Common.PemsOperation("MocPage", "ProjectChoices")]
-    Task<List<ReportChoiceRow>> ProjectChoicesAsync();
-
     [PEMS.Application.Common.PemsOperation("MocPage", "DisciplineChoices")]
     Task<List<ReportChoiceRow>> DisciplineChoicesAsync();
 
