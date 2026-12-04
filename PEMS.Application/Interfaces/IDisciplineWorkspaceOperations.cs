@@ -41,9 +41,6 @@ public interface IDisciplineWorkspaceOperations
     [PEMS.Application.Common.PemsOperation("DisciplineWorkspace", "Projects", "DisciplineWorkspace.View")]
     Task<List<DisciplineChoiceRow>> ProjectsAsync();
 
-    [PEMS.Application.Common.PemsOperation("DisciplineWorkspace", "Employees", "DisciplineWorkspace.View")]
-    Task<List<DisciplineChoiceRow>> EmployeesAsync();
-
     [PEMS.Application.Common.PemsOperation("DisciplineWorkspace", "Disciplines", "DisciplineWorkspace.View")]
     Task<List<DisciplineChoiceRow>> DisciplinesAsync();
 

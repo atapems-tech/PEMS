@@ -3,6 +3,13 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-04 - SCRUM-1105: Robust DEC B5, the discipline workspace employee choice on entity-options (hamid)
+
+### Changed
+
+- SCRUM-1105: `dw-employee-options` reads the active employees through `entity-options` with the label `{FirstName} {LastName}`, ordered by first and last name, under a new `Employee` read grant for `DisciplineWorkspace.View` (first name, last name, active), the permission the operation checked.
+- The unused `dw-employees` data source and the `DisciplineWorkspace.Employees` operation are removed.
+
 ## 2026-12-04 - SCRUM-1052: Robust DEC B10, purchase order vendor choices on entity-options; PurchaseOrder.Create kept on the choices (hamid)
 
 ### Changed
