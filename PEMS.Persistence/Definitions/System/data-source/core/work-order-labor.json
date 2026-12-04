@@ -13,13 +13,39 @@
   },
   "payload": {
     "kind": "grid",
-    "provider": "operation",
+    "provider": "entity",
     "parameters": {
-      "model": "WorkOrderDetail",
-      "action": "Labor",
-      "args": {
-        "id": "param:id"
-      }
+      "entity": "WorkOrderLabor",
+      "fields": [
+        "WorkOrderId",
+        "EmployeeId",
+        "TeamId",
+        "WorkDate",
+        "RegularHours",
+        "OvertimeHours",
+        "LaborCost",
+        "Notes"
+      ],
+      "where": {
+        "IsActive": true
+      },
+      "sort": [
+        "-WorkDate"
+      ],
+      "lookups": [
+        {
+          "name": "employee",
+          "entity": "Employee",
+          "foreignKey": "EmployeeId",
+          "label": "{FirstName} {LastName}"
+        },
+        {
+          "name": "team",
+          "entity": "Team",
+          "foreignKey": "TeamId",
+          "label": "Name"
+        }
+      ]
     }
   }
 }

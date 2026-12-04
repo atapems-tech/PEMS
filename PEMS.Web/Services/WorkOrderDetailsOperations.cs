@@ -129,10 +129,6 @@ public sealed class WorkOrderDetailsOperations(PEMSDbContext context, ICurrentUs
 
     private async Task<WoSectionPage?> PageAsync(int id) => await sectionGuard.GetPageAsync(id, new WoCaller(currentUser.UserId, currentUser.UserName, await EmployeeIdAsync(), currentUser.Roles));
 
-    public async Task<List<WorkOrderLaborRow>> LaborAsync(int id)
-        => (await context.WorkOrderLabors.AsNoTracking().Include(x => x.Employee).Include(x => x.Team).Where(x => x.WorkOrderId == id && x.IsActive).OrderByDescending(x => x.WorkDate).ToListAsync())
-            .Select(x => new WorkOrderLaborRow(x.WorkOrderLaborId, x.WorkDate, x.Employee != null ? x.Employee.FirstName + " " + x.Employee.LastName : "-", x.Team?.Name, x.RegularHours, x.OvertimeHours, x.LaborCost, x.Notes)).ToList();
-
     public async Task<List<WorkOrderSpareRow>> SparesAsync(int id)
     {
         var page = await PageAsync(id);

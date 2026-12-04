@@ -16,7 +16,6 @@ public sealed record WorkOrderActionRow(string Id, string Label, string ToStage,
 public sealed record WorkOrderWorkflowHistoryRow(int Id, DateTime When, string Action, string From, string To, string By, string? Comment);
 public sealed record WorkOrderStatusHistoryRow(int Id, DateTime When, string FromStatus, string ToStatus, string? Reason, string By);
 
-public sealed record WorkOrderLaborRow(int Id, DateTime WorkDate, string Employee, string? Team, decimal RegularHours, decimal OvertimeHours, decimal Cost, string? Notes);
 public sealed record WorkOrderSpareRow(int Id, string Material, decimal Quantity, decimal? UnitCost, decimal? TotalCost, decimal ReturnedQuantity, DateTime UsageDate, bool CanReturn);
 public sealed record WorkOrderTaskRow(int Id, int Number, string Title, string? Description, bool Done, string? CompletedBy, DateTime? CompletedDate, bool CanComplete, bool CanReopen);
 public sealed record WorkOrderSkillRow(int Id, string Skill, string? MinimumLevel, decimal? PlannedHours, bool CanRemove);
@@ -44,9 +43,6 @@ public interface IWorkOrderDetailsOperations
 
     [PEMS.Application.Common.PemsOperation("WorkOrderDetail", "StatusHistory", "WorkOrder.View")]
     Task<List<WorkOrderStatusHistoryRow>> StatusHistoryAsync(int id);
-
-    [PEMS.Application.Common.PemsOperation("WorkOrderDetail", "Labor", "WorkOrder.View")]
-    Task<List<WorkOrderLaborRow>> LaborAsync(int id);
 
     [PEMS.Application.Common.PemsOperation("WorkOrderDetail", "Spares", "WorkOrder.View")]
     Task<List<WorkOrderSpareRow>> SparesAsync(int id);

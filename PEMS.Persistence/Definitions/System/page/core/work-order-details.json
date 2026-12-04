@@ -823,8 +823,8 @@
           "component": "def:related-table",
           "options": {
             "id": "labor",
-            "url": "/d/work-order-labor?f.id={{params.id|url}}",
-            "idField": "id",
+            "url": "/d/work-order-labor?f.workOrderId=eq:{{params.id|url}}",
+            "idField": "workOrderLaborId",
             "columns": [
               {
                 "key": "workDate",
@@ -870,7 +870,7 @@
                 }
               },
               {
-                "key": "cost",
+                "key": "laborCost",
                 "width": 120,
                 "type": "number",
                 "header": {
