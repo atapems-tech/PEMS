@@ -4,6 +4,19 @@
 <nav class="@Join("pems-sidebar", Options.PageClass)" id="@Options.Id" data-dynamic-sidebar="true" @attributes="Attributes">
     @foreach (var node in Options.Items)
     {
+        @Node(node)
+    }
+</nav>
+@code {
+    [Parameter, EditorRequired] public SidebarOptions Options { get; set; } = default!;
+
+    private IReadOnlyDictionary<string, object>? Attributes => Options.Attributes?.Where(a => !string.Equals(a.Key, "id", StringComparison.OrdinalIgnoreCase)).ToDictionary(a => a.Key, a => a.Value);
+
+    private static string Join(params string?[] parts) => string.Join(" ", parts.Where(p => !string.IsNullOrWhiteSpace(p)).Select(p => p!.Trim()));
+
+    // The node markup lives in render fragments so the component's markup holds no C# statements (the literal-text gate reads markup only).
+    private RenderFragment Node(SidebarNodeOptions node) => __builder =>
+    {
         if (node.IsSection)
         {
             var id = SidebarOptions.SectionId(node.Key);
@@ -15,18 +28,7 @@
             <div class="@(node.Active ? "collapse show" : "collapse")" id="@id">
                 @foreach (var child in node.Children)
                 {
-                    if (child.IsSubheading)
-                    {
-                        <div class="nav-subheading" data-nav-key="@child.Key">@child.Title</div>
-                        foreach (var sub in child.Children)
-                        {
-                            @Link(sub, true)
-                        }
-                    }
-                    else
-                    {
-                        @Link(child, false)
-                    }
+                    @Child(child)
                 }
             </div>
         }
@@ -34,14 +36,23 @@
         {
             @Link(node, false)
         }
-    }
-</nav>
-@code {
-    [Parameter, EditorRequired] public SidebarOptions Options { get; set; } = default!;
+    };
 
-    private IReadOnlyDictionary<string, object>? Attributes => Options.Attributes?.Where(a => !string.Equals(a.Key, "id", StringComparison.OrdinalIgnoreCase)).ToDictionary(a => a.Key, a => a.Value);
-
-    private static string Join(params string?[] parts) => string.Join(" ", parts.Where(p => !string.IsNullOrWhiteSpace(p)).Select(p => p!.Trim()));
+    private RenderFragment Child(SidebarNodeOptions child) => __builder =>
+    {
+        if (child.IsSubheading)
+        {
+            <div class="nav-subheading" data-nav-key="@child.Key">@child.Title</div>
+            foreach (var sub in child.Children)
+            {
+                @Link(sub, true)
+            }
+        }
+        else
+        {
+            @Link(child, false)
+        }
+    };
 
     private RenderFragment Link(SidebarNodeOptions node, bool sub) => __builder =>
     {

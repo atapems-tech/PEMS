@@ -3,6 +3,17 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-04 - SCRUM-1172: Robust DEC B12 (LIB) 3b, the contextual help button and drawer are registered components (hamid)
+
+### Changed
+
+- The topbar help button and the help drawer are the registered `help-button` and `help-drawer` components (`<pems-help-button>`, `<pems-help-drawer>`), built from the button frame, icon, offcanvas frame, heading, skeleton and script templates, with fa + en default texts. The markup is the same, so `shared-contextualhelpdrawer.js` is unchanged; the drawer's close button now has a Persian accessible name (it was "Close" in both languages).
+- The sidebar component's node markup moved into render fragments (same output), so the literal-text gate no longer reads its C# as text.
+
+### Removed
+
+- `Views/Shared/_ContextualHelpButton.cshtml` and `_ContextualHelpDrawer.cshtml`; their tests read the components now.
+
 ## 2026-12-04 - SCRUM-1053: Robust DEC B10, IRN warehouse choices on the generic entity-options provider (hamid)
 
 ### Changed

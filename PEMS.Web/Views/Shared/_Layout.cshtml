@@ -161,7 +161,8 @@
                 </pems-dropdown-menu>
             </div>
 
-            @await Html.PartialAsync("_ContextualHelpButton")
+            @* B12 (SCRUM-1172): the contextual help button is the registered help-button component; it shows only when the page sets ViewData["HelpKey"] *@
+            <pems-help-button help-key="@(ViewData["HelpKey"] as string)" />
 
             <pems-link href="/p/help" class="text-secondary" title="@(isRtl ? "مرکز راهنما" : "Help Center")">
                 <pems-icon name="bi-question-circle" css="fs-5" />
@@ -206,7 +207,8 @@
     </header>
 
     @* پنل راهنما باید بیرون از <header> باشد (Stacking Context هدر z-index:1030 است؛ در RTL پنل زیر نوار کناری می‌رفت) *@
-    @await Html.PartialAsync("_ContextualHelpDrawer")
+    <pems-help-drawer index-url="@Url.Action("Index", "Help", new { area = "" })" />
+    <script src="~/js/views/shared-contextualhelpdrawer.js" asp-append-version="true"></script>
 
     <div class="pems-shell">
         @* B12 (SCRUM-1142): the sidebar is the registered sidebar component; its items are the menu definitions the current user may see *@

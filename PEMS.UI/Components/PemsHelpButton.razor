@@ -1,0 +1,34 @@
+@namespace PEMS.UI.Components
+@attribute [PEMS.UI.Rendering.PemsComponent("help-button", Category = "actions", Icon = "bi-question-circle")]
+@inject IPemsLocale Locale
+@* B12 (SCRUM-1172): the topbar button that opens the help drawer; the markup of the former _ContextualHelpButton.cshtml. Rendered only when the page names a help key. *@
+@if (!string.IsNullOrWhiteSpace(Options.HelpKey))
+{
+    <PemsButtonFrame Options="@Button"><PemsIcon Options="@(new IconOptions { Name = Options.Icon })" /> @Locale.Text(Options.Label)</PemsButtonFrame>
+}
+@code {
+    [Parameter, EditorRequired] public HelpButtonOptions Options { get; set; } = default!;
+
+    private ButtonFrameOptions Button
+    {
+        get
+        {
+            var attrs = new Dictionary<string, object>
+            {
+                ["type"] = "button",
+                ["data-bs-toggle"] = "offcanvas",
+                ["data-bs-target"] = "#" + Options.Target,
+                ["data-help-key"] = Options.HelpKey!,
+                ["title"] = Locale.Text(Options.Hint)
+            };
+            if (Options.Attributes is not null)
+                foreach (var a in Options.Attributes) attrs[a.Key] = a.Value;
+            return new ButtonFrameOptions
+            {
+                Tone = "neutral", Size = "small", Outline = true,
+                Css = string.IsNullOrWhiteSpace(Options.PageClass) ? "pems-contextual-help-btn" : "pems-contextual-help-btn " + Options.PageClass.Trim(),
+                Attributes = attrs
+            };
+        }
+    }
+}
