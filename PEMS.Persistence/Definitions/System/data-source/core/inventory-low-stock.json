@@ -13,10 +13,37 @@
   },
   "payload": {
     "kind": "grid",
-    "provider": "operation",
+    "provider": "entity",
     "parameters": {
-      "model": "Inventory",
-      "action": "LowStock"
+      "entity": "MaterialStock",
+      "fields": [
+        "WarehouseId",
+        "OnHandQuantity",
+        "ReservedQuantity",
+        "ReorderPoint"
+      ],
+      "sort": [
+        "available"
+      ],
+      "where": {
+        "IsActive": true,
+        "$expr": "OnHandQuantity - ReservedQuantity <= ReorderPoint"
+      },
+      "computed": [
+        {
+          "name": "available",
+          "expression": "OnHandQuantity - ReservedQuantity",
+          "sortable": true
+        }
+      ],
+      "lookups": [
+        {
+          "name": "warehouse",
+          "entity": "Warehouse",
+          "foreignKey": "WarehouseId",
+          "label": "Code"
+        }
+      ]
     }
   }
 }

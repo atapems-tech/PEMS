@@ -3,6 +3,16 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-04 - SCRUM-1058: Robust DEC B9, the inventory dashboard's low-stock and recent-transaction grids on the entity grid (hamid)
+
+### Changed
+
+- SCRUM-1058: `inventory-low-stock` is an `entity` grid over `MaterialStock`: active rows whose available quantity (on hand - reserved) is at or below the reorder point (a `$expr` where), with the sortable computed column `available` as its default sort and the warehouse code as a lookup. `inventory-recent-transactions` is an `entity` grid over `InventoryTransaction`, newest first, with the material ("code - description") and warehouse lookups and a computed `reference` column. Both keep `MaterialItem.View`. The grids now page over every matching row (the operations stopped at 10 and 15).
+
+### Removed
+
+- SCRUM-1058: the `Inventory.LowStock` and `Inventory.RecentTransactions` operations.
+
 ## 2026-12-04 - SCRUM-1075, SCRUM-1174: Robust DEC B4, the delegation revoke on the generic entity layer (hamid)
 
 ### Changed

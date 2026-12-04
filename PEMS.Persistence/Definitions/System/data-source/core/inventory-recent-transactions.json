@@ -13,10 +13,41 @@
   },
   "payload": {
     "kind": "grid",
-    "provider": "operation",
+    "provider": "entity",
     "parameters": {
-      "model": "Inventory",
-      "action": "RecentTransactions"
+      "entity": "InventoryTransaction",
+      "fields": [
+        "TransactionDate",
+        "MaterialItemId",
+        "TransactionType",
+        "WarehouseId",
+        "Quantity",
+        "ReferenceType",
+        "ReferenceId"
+      ],
+      "sort": [
+        "-TransactionDate"
+      ],
+      "computed": [
+        {
+          "name": "reference",
+          "expression": "coalesce(ReferenceType, '-') + if(ReferenceId == null, '', ' ' + text(ReferenceId))"
+        }
+      ],
+      "lookups": [
+        {
+          "name": "material",
+          "entity": "MaterialItem",
+          "foreignKey": "MaterialItemId",
+          "label": "{MaterialCode} - {Description}"
+        },
+        {
+          "name": "warehouse",
+          "entity": "Warehouse",
+          "foreignKey": "WarehouseId",
+          "label": "Code"
+        }
+      ]
     }
   }
 }
