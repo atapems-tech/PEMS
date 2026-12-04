@@ -13,7 +13,4 @@ public sealed class DisciplineWorkspaceOperations(IDisciplineWorkspaceService se
 
     public async Task<List<DisciplineVdrRow>> VdrItemsAsync(int id, int? projectId = null)
         => (await service.GetWorkspaceAsync(id, projectId))?.VDRItems.Select(v => new DisciplineVdrRow(v.VDRItemId, v.DocumentNumber, v.VendorName, v.WorkflowStatus)).ToList() ?? [];
-
-    public async Task<List<DisciplineMrRow>> MrsAsync(int id, int? projectId = null)
-        => (await service.GetWorkspaceAsync(id, projectId))?.MRs.Select(m => new DisciplineMrRow(m.MRNumber, m.Status)).ToList() ?? [];
 }

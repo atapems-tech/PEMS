@@ -613,7 +613,7 @@
             ],
             "pageSize": 10,
             "height": 320,
-            "url": "/d/dw-mrs?f.id={{params.id|url}}&f.projectId={{params.projectId|url}}"
+            "url": "/d/dw-mrs?f.disciplineId={{params.id|url}}&f.projectId={{params.projectId|url}}"
           }
         }
       ]

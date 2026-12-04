@@ -3,6 +3,14 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-04 - SCRUM-1105: Robust DEC B5, the discipline workspace MR list on the entity grid (hamid)
+
+### Changed
+
+- SCRUM-1105: `dw-mrs` (the MR list of the discipline workspace) reads `MaterialRequisition` through the entity grid: the first 50 requisitions of the discipline (`param:disciplineId`) and, when one is chosen, of the project (`param:projectId?`), as the service took them (`limit: 50`, in key order). The page passes `f.disciplineId`.
+- Catalog: `MaterialRequisition` reads DisciplineId, ProjectId, MRNumber and Status for `DisciplineWorkspace.View` (B9 agreed), the permission the operation checked.
+- The `DisciplineWorkspace.Mrs` operation and the `DisciplineMrRow` record are removed. The workspace keeps only Summary and VdrItems on operations (gap on SCRUM-1153).
+
 ## 2026-12-04 - SCRUM-1132: the table extraction attachment list runs on the entity grid with a 2000-row limit (hamid)
 
 ### Changed
