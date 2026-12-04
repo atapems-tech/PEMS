@@ -36,10 +36,4 @@ public interface IMaterialItemOperations
 
     [PEMS.Application.Common.PemsOperation("MaterialItem", "Imports", "MaterialItem.View")]
     Task<List<MaterialSourceImportRow>> ImportsAsync(int materialItemId);
-
-    [PEMS.Application.Common.PemsOperation("MaterialItem", "Disciplines", "MaterialItem.View")]
-    Task<List<ReportChoiceRow>> DisciplinesAsync();
-
-    [PEMS.Application.Common.PemsOperation("MaterialItem", "Vendors", "MaterialItem.View")]
-    Task<List<ReportChoiceRow>> VendorsAsync();
 }

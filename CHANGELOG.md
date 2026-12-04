@@ -3,6 +3,16 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-04 - SCRUM-1061: Robust DEC B9, material item discipline and vendor choices on the generic entity-options provider (hamid)
+
+### Changed
+
+- SCRUM-1061: `material-item-disciplines` reads the active disciplines and `material-item-vendors` every vendor through `entity-options`, ordered by name, with `MaterialItem.View`, the permission the operations checked. `Discipline` grants `MaterialItem.View` a read of `Name` and `IsActive`, `Vendor` a read of `Name`. Same rows, same labels, same order.
+
+### Removed
+
+- SCRUM-1061: the `MaterialItem.Disciplines` and `MaterialItem.Vendors` operations.
+
 ## 2026-12-04 - SCRUM-1109: Robust DEC B7, shift handover employee choices on entity-options (hamid)
 
 ### Changed
