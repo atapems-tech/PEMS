@@ -694,7 +694,7 @@ internal static class EntityJson
 /// SCRUM-1177 (B9): <c>"computed": [{ "name": "available", "expression": "OnHandQuantity - ReservedQuantity", "sortable": true }]</c> adds a column worked out per row by the expression engine
 /// over the data source's <c>fields</c> (any case; any function of the language). A <c>sortable</c> one must be one the database can run (<see cref="CompiledExpression.ToLinq"/>): it is then a
 /// column of the grid like a field, so the grid sorts and filters it, and the default <c>sort</c> may name it.
-/// SCRUM-1076 (B2): <c>"limit": 20</c> caps the rows the grid can reach (1 to 2000, as the <c>entity-options</c> limit): the first rows under the fixed <c>where</c> and the default <c>sort</c>;
+/// SCRUM-1076 (B2): <c>"limit": 20</c> caps the rows the grid can reach (1 to 5000, as the <c>entity-options</c> limit): the first rows under the fixed <c>where</c> and the default <c>sort</c>;
 /// the user's filters, sort and paging then work within them, so the total and the page count never pass the cap (a "newest 20" list).
 /// </summary>
 public sealed class EntityGridProvider(IServiceScopeFactory scopes, EntityCatalog catalog) : IGridDataProvider
@@ -1038,7 +1038,7 @@ public sealed class EntityGridProvider(IServiceScopeFactory scopes, EntityCatalo
 /// The options of a field from a registered entity: <c>{ "kind": "provider", "provider": "entity-options", "parameters": { "entity": "MaterialCategory", "value": "MaterialCategoryId", "label": "Name", "active": "IsActive" } }</c>.
 /// SCRUM-1054: <c>label</c> may be an <see cref="EntityLabel"/> template (<c>"{Code} - {Name}"</c>) with an optional <c>labelFallback</c> property (E2); <c>where</c> is the entity grid's fixed
 /// where (plain values are equality, the other forms go through <see cref="EntityFilters"/>), <c>orderBy</c> lists properties (<c>"-"</c> for descending; without it the options are ordered by
-/// label) and <c>limit</c> caps the rows (1 to 2000, the default) (E4). Every property named must be readable, and a read grant must cover it.
+/// label) and <c>limit</c> caps the rows (1 to 5000; 2000 when not set) (E4). Every property named must be readable, and a read grant must cover it.
 /// </summary>
 public sealed class EntityOptionsProvider(IServiceScopeFactory scopes, EntityCatalog catalog) : IDataSourceProvider
 {
@@ -1091,7 +1091,7 @@ public sealed class EntityOptionsProvider(IServiceScopeFactory scopes, EntityCat
         // SCRUM-1191 (E1): a parameter of the where comes from the request's query (the form field's optionsArgs, as operation-options reads param:); a missing one gives no option
         if (EntityFilters.HasParam(where) && (where = EntityFilters.BindParams(where, name => request.Query?.GetValueOrDefault(name))) is null) return [];
         var orderBy = OrderBy(p.GetValueOrDefault("orderBy"));
-        var limit = int.TryParse(p.GetValueOrDefault("limit"), NumberStyles.Integer, CultureInfo.InvariantCulture, out var cap) && cap is >= 1 and <= MaxRows ? cap : MaxRows;
+        var limit = int.TryParse(p.GetValueOrDefault("limit"), NumberStyles.Integer, CultureInfo.InvariantCulture, out var cap) && cap is >= 1 and <= MaxRows ? cap : DefaultRows;
         // SCRUM-1054: every property read (value, the label's placeholders and fallback, active, a plain where, the order) must be covered; a path and a computed where are held by EntityFilters
         IEnumerable<string?> used = [p.GetValueOrDefault("value"), .. EntityLabel.Fields(label).Where(f => !EntityLabel.IsRelated(f)), .. related.Select(r => r.Reference!.Value.Key), p.GetValueOrDefault("labelFallback"), p.GetValueOrDefault("active"),
             .. (where?.Select(w => w.Key) ?? []).Where(k => k != EntityFilters.ComputedKey && !k.Contains('.')), .. orderBy.Select(o => o.TrimStart('-'))];
@@ -1114,8 +1114,11 @@ public sealed class EntityOptionsProvider(IServiceScopeFactory scopes, EntityCat
         catch (GridQueryException) { return []; }   // a where the reader's rights refuse (a path under a read grant): no options, as for an uncovered field
     }
 
-    /// <summary>The most options one list returns (and the default <c>limit</c>).</summary>
-    public const int MaxRows = 2000;
+    /// <summary>The highest <c>limit</c> a definition may set, for options and for the entity grid (SCRUM-1076: 5000, so a list that had a cap of 3000 keeps it).</summary>
+    public const int MaxRows = 5000;
+
+    /// <summary>The most options one list returns when the definition sets no <c>limit</c>.</summary>
+    public const int DefaultRows = 2000;
 
     private static string[] OrderBy(string? orderBy)
         => string.IsNullOrWhiteSpace(orderBy) ? [] : orderBy.TrimStart().StartsWith('[') ? EntityJson.Names(JsonNode.Parse(orderBy)).Where(n => n.Length > 0).ToArray() : [orderBy];

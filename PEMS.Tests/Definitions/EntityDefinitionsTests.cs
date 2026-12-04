@@ -111,12 +111,12 @@ public sealed class EntityDefinitionsTests
         // without a limit every row is reached
         Assert.Equal(3, (await grid.QueryAsync(Capped(null), CancellationToken.None)).Total);
 
-        // the limit is checked at load: a whole number from 1 to 2000, as the entity-options limit
+        // the limit is checked at load: a whole number from 1 to 5000, as the entity-options limit
         string[] Errors(string limit) => grid.ValidateParameters(JsonNode.Parse($$"""{ "entity": "Warehouse", "fields": ["Code"], "limit": {{limit}} }""")!.AsObject()).Select(e => e.Pointer + " " + e.Code).ToArray();
         Assert.Empty(Errors("20"));
-        Assert.Empty(Errors("2000"));
+        Assert.Empty(Errors("5000"));
         Assert.Equal(["/limit wrong-type"], Errors("0"));
-        Assert.Equal(["/limit wrong-type"], Errors("2001"));
+        Assert.Equal(["/limit wrong-type"], Errors("5001"));
     }
 
     // ---- options
@@ -189,7 +189,9 @@ public sealed class EntityDefinitionsTests
         Assert.Contains("/labelFallback not-readable", Errors("""{"entity":"MaterialUOM","value":"MaterialUOMId","label":"Name","labelFallback":"Nope"}"""));
         Assert.Contains("/orderBy not-readable", Errors("""{"entity":"MaterialUOM","value":"MaterialUOMId","label":"Name","orderBy":["-Nope"]}"""));
         Assert.Contains("/limit wrong-type", Errors("""{"entity":"MaterialUOM","value":"MaterialUOMId","label":"Name","limit":0}"""));
-        Assert.Contains("/limit wrong-type", Errors("""{"entity":"MaterialUOM","value":"MaterialUOMId","label":"Name","limit":5000}"""));
+        Assert.Contains("/limit wrong-type", Errors("""{"entity":"MaterialUOM","value":"MaterialUOMId","label":"Name","limit":5001}"""));
+        Assert.Empty(Errors("""{"entity":"MaterialUOM","value":"MaterialUOMId","label":"Name","limit":5000}"""));   // SCRUM-1076: up to 5000 (a list capped at 3000 before keeps its cap)
+        Assert.Equal((5000, 2000), (EntityOptionsProvider.MaxRows, EntityOptionsProvider.DefaultRows));   // the default without a limit stays 2000
         Assert.NotEmpty(Errors("""{"entity":"MaterialUOM","value":"MaterialUOMId","label":"Name","where":{"Nope":1}}"""));
     }
 
