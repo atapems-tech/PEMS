@@ -91,7 +91,7 @@ internal static class EntityCatalogDefaults
             // SCRUM-1089 (B8, coordinator approval, B6 closed): the "Tag - Name" equipment choices of the RCM decision apply form, the class's equipment, read with RCMFMEA.View as RcmFmeaPage.EquipmentOptions checked
             .ReadFields("RCMFMEA.View", "TagNumber", "Name", "IsActive", "EquipmentClassId"))
         .Add<EngineeringDocument>("DocumentId", e => e.Read("EngineeringDocuments.View").Readable("ProjectId", "DisciplineId", "DocumentNo", "Title", "Status", "CommentStatus", "IsActive", "CreatedDate",
-            "ApprovedDate", "PlannedDate", "ActualDate")   // R6 (D-944-07): the Documents count of a project, read as the engineering documents list; B11 (SCRUM-1135): the fields the reports, executive and home figures of B3 read, with the Status/CommentStatus of the PendingApproval, Rejected and ReturnedWithComments rules
+            "ModifiedDate", "ApprovedDate", "PlannedDate", "ActualDate")   // R6 (D-944-07): the Documents count of a project, read as the engineering documents list; B11 (SCRUM-1135): the fields the reports, executive and home figures of B3 read, with the Status/CommentStatus of the PendingApproval, Rejected and ReturnedWithComments rules
             // B5 PPL (SCRUM-1093, B11 OK): the Documents count of the disciplines grid, every document with a discipline as DisciplineMaster.List counted them for DisciplineMaster.View
             .ReadFields("DisciplineMaster.View", "DisciplineId")
             // B5 PPL (SCRUM-1105, B11 OK): the documents list of the discipline workspace (DisciplineWorkspace.Documents checked DisciplineWorkspace.View)
