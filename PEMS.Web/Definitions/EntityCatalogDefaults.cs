@@ -422,5 +422,8 @@ internal static class EntityCatalogDefaults
         // Robust DEC B2 PRD (SCRUM-1078, B7 confirmed): shift definitions, read only with Production.View, the permission Production.ShiftChoices checked; only production reads them
         .Add<ShiftDefinition>("ShiftDefinitionId", e => e.Read("Production.View").Readable("Code", "Name", "IsActive"))
         // Robust DEC B2 PRD (SCRUM-1076): the event log of production orders and runs, read only with Production.View (the permission Production.RunEvents checked); the lifecycle services write it
-        .Add<ProductionEvent>("ProductionEventId", e => e.Read("Production.View").Readable("ProductionOrderId", "ProductionRunId", "EventType", "EventDate", "EmployeeId", "Details"));
+        .Add<ProductionEvent>("ProductionEventId", e => e.Read("Production.View").Readable("ProductionOrderId", "ProductionRunId", "EventType", "EventDate", "EmployeeId", "Details"))
+        // Robust DEC B2 PRD (SCRUM-1076): the material inputs of a production run, read only with Production.View (the permission Production.RunInputs checked); the run service writes and posts them
+        .Add<ProductionInput>("ProductionInputId", e => e.Read("Production.View")
+            .Readable("ProductionRunId", "MaterialItemId", "Quantity", "UomId", "SourceProductionBatchId", "InventoryTransactionId", "EmployeeId", "TransactionDate", "Notes"));
 }

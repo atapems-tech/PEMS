@@ -244,8 +244,8 @@
               "en": "Inputs",
               "fa": "ورودی‌ها"
             },
-            "url": "/d/production-run-inputs?f.id={{params.id|url}}",
-            "idField": "id",
+            "url": "/d/production-run-inputs?f.productionRunId=eq:{{params.id|url}}",
+            "idField": "productionInputId",
             "columns": [
               {
                 "key": "material",
@@ -340,8 +340,8 @@
               "en": "Outputs",
               "fa": "خروجی‌ها"
             },
-            "url": "/d/production-run-outputs?f.id={{params.id|url}}",
-            "idField": "id",
+            "url": "/d/production-run-outputs?f.productionRunId=eq:{{params.id|url}}",
+            "idField": "productionOutputId",
             "columns": [
               {
                 "key": "material",
@@ -377,7 +377,7 @@
                 "width": 70
               },
               {
-                "key": "classification",
+                "key": "outputClassification",
                 "header": {
                   "en": "Class",
                   "fa": "طبقه‌بندی"

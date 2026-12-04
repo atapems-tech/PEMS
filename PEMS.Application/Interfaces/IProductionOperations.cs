@@ -7,8 +7,6 @@ public sealed record ProductionOrderHeadRow(int ProductionOrderId, string OrderN
 public sealed record ProductionRunRow(int ProductionRunId, string OrderNumber, string RunNumber, string Status, DateTime? StartDate, DateTime? EndDate, decimal TotalOutputQuantity, decimal TotalLossQuantity);
 public sealed record ProductionRunHeadRow(int ProductionRunId, int ProductionOrderId, string OrderNumber, string Material, string RunNumber, string Status, DateTime? StartDate, DateTime? EndDate, string WorkCenter, string Equipment, string Operator, string Shift, string Notes, string HoldReason,
     bool IsComparable, string ReconciliationNote, decimal TotalInput, decimal TotalOutput, decimal TotalLoss, decimal? Difference);
-public sealed record ProductionInputRow(int Id, string Material, decimal Quantity, string Uom, string SourceBatch, bool PostedToInventory, string Employee, DateTime TransactionDate, string Notes);
-public sealed record ProductionOutputRow(int Id, string Material, int ProductionBatchId, string BatchNumber, decimal Quantity, string Uom, string Classification, bool PostedToInventory, string Employee, DateTime TransactionDate, string Notes);
 public sealed record ProductionLossRow(int Id, decimal Quantity, string Uom, string Category, string Employee, DateTime TransactionDate, string Notes);
 public sealed record ProductionBatchRow(int ProductionBatchId, string BatchNumber, int ProductionOrderId, string OrderNumber, int ProductionRunId, string RunNumber, string Material, decimal Quantity, string Uom, DateTime ProducedDate, string QualityStatus,
     string QualityStatusReason, DateTime? QualityStatusChangedDate, string QualityStatusChangedBy, string Notes);
@@ -45,12 +43,6 @@ public interface IProductionOperations
 
     [PEMS.Application.Common.PemsOperation("Production", "RunHead", "Production.View")]
     Task<List<ProductionRunHeadRow>> RunHeadAsync(int id);
-
-    [PEMS.Application.Common.PemsOperation("Production", "RunInputs", "Production.View")]
-    Task<List<ProductionInputRow>> RunInputsAsync(int id);
-
-    [PEMS.Application.Common.PemsOperation("Production", "RunOutputs", "Production.View")]
-    Task<List<ProductionOutputRow>> RunOutputsAsync(int id);
 
     [PEMS.Application.Common.PemsOperation("Production", "BatchHead", "Production.View")]
     Task<List<ProductionBatchRow>> BatchHeadAsync(int id);

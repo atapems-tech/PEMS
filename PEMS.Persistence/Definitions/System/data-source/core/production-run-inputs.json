@@ -13,13 +13,56 @@
   },
   "payload": {
     "kind": "grid",
-    "provider": "operation",
+    "provider": "entity",
     "parameters": {
-      "model": "Production",
-      "action": "RunInputs",
-      "args": {
-        "id": "param:id"
-      }
+      "entity": "ProductionInput",
+      "fields": [
+        "ProductionInputId",
+        "ProductionRunId",
+        "MaterialItemId",
+        "Quantity",
+        "UomId",
+        "SourceProductionBatchId",
+        "InventoryTransactionId",
+        "EmployeeId",
+        "TransactionDate",
+        "Notes"
+      ],
+      "sort": [
+        "-ProductionInputId"
+      ],
+      "lookups": [
+        {
+          "name": "material",
+          "entity": "MaterialItem",
+          "foreignKey": "MaterialItemId",
+          "label": "MaterialCode"
+        },
+        {
+          "name": "uom",
+          "entity": "MaterialUOM",
+          "foreignKey": "UomId",
+          "label": "Code"
+        },
+        {
+          "name": "sourceBatch",
+          "entity": "ProductionBatch",
+          "foreignKey": "SourceProductionBatchId",
+          "label": "BatchNumber"
+        },
+        {
+          "name": "employee",
+          "entity": "Employee",
+          "foreignKey": "EmployeeId",
+          "label": "{FirstName} {LastName}"
+        }
+      ],
+      "computed": [
+        {
+          "name": "postedToInventory",
+          "expression": "InventoryTransactionId != null"
+        }
+      ]
     }
   }
 }
