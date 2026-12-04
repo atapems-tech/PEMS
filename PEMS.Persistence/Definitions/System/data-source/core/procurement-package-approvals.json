@@ -5,21 +5,28 @@
   "version": 1,
   "title": {
     "en": "Package approvals",
-    "fa": "Package approvals"
+    "fa": "تأییدهای بسته"
   },
   "description": {
     "en": "Package approvals",
-    "fa": "Package approvals"
+    "fa": "تأییدهای بسته"
   },
   "payload": {
     "kind": "grid",
-    "provider": "operation",
+    "provider": "entity",
     "parameters": {
-      "model": "ProcurementPackage",
-      "action": "Approvals",
-      "args": {
-        "id": "param:id"
-      }
-    }
+      "entity": "ProcurementApproval",
+      "fields": [
+        "ProcurementPackageId",
+        "ApproverName",
+        "Decision",
+        "Comment",
+        "ApprovalDate"
+      ],
+      "sort": [
+        "-ApprovalDate"
+      ]
+    },
+    "permission": "ProcurementPackage.View"
   }
 }

@@ -541,11 +541,11 @@
               "en": "Approval history",
               "fa": "تاریخچه‌ی تأیید"
             },
-            "url": "/d/procurement-package-approvals?f.id={{params.id|url}}",
+            "url": "/d/procurement-package-approvals?f.procurementPackageId=eq:{{params.id|url}}",
             "idField": "procurementApprovalId",
             "columns": [
               {
-                "key": "approver",
+                "key": "approverName",
                 "header": {
                   "en": "Approver",
                   "fa": "تأییدکننده"
