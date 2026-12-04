@@ -5,20 +5,21 @@
   "version": 1,
   "title": {
     "en": "Equipment",
-    "fa": "Equipment"
+    "fa": "تجهیزات"
   },
   "description": {
     "en": "Equipment",
-    "fa": "Equipment"
+    "fa": "تجهیزات"
   },
   "payload": {
     "kind": "provider",
-    "provider": "operation-options",
+    "provider": "entity-options",
     "parameters": {
-      "model": "Production",
-      "action": "EquipmentChoices",
-      "value": "value",
-      "label": "label"
+      "entity": "Equipment",
+      "value": "EquipmentId",
+      "label": "{TagNumber} {Name}",
+      "active": "IsActive",
+      "orderBy": "TagNumber"
     }
   }
 }

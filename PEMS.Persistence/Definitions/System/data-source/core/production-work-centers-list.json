@@ -13,13 +13,40 @@
   },
   "payload": {
     "kind": "grid",
-    "provider": "operation",
+    "provider": "entity",
     "parameters": {
-      "model": "Production",
-      "action": "WorkCenters",
-      "args": {
-        "search": "param:search"
-      }
+      "entity": "ProductionWorkCenter",
+      "fields": [
+        "Code",
+        "Name",
+        "FunctionalLocationId",
+        "EquipmentId",
+        "Description",
+        "IsActive",
+        "CreatedDate"
+      ],
+      "search": [
+        "Code",
+        "Name",
+        "Description"
+      ],
+      "sort": [
+        "Code"
+      ],
+      "lookups": [
+        {
+          "name": "functionalLocation",
+          "entity": "FunctionalLocation",
+          "foreignKey": "FunctionalLocationId",
+          "label": "{Code} - {Name}"
+        },
+        {
+          "name": "equipment",
+          "entity": "Equipment",
+          "foreignKey": "EquipmentId",
+          "label": "{TagNumber} - {Name}"
+        }
+      ]
     }
   }
 }

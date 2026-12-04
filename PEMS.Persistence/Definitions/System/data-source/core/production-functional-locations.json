@@ -13,12 +13,12 @@
   },
   "payload": {
     "kind": "provider",
-    "provider": "operation-options",
+    "provider": "entity-options",
     "parameters": {
-      "model": "Production",
-      "action": "FunctionalLocationChoices",
-      "value": "value",
-      "label": "label"
+      "entity": "FunctionalLocation",
+      "value": "FunctionalLocationId",
+      "label": "{Code} - {Name}",
+      "orderBy": "Code"
     }
   }
 }

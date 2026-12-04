@@ -16,7 +16,6 @@ public sealed record ProductionBatchRow(int ProductionBatchId, string BatchNumbe
 public sealed record ProductionRecipeRow(int ProductionRecipeId, string Code, string Name, string ProductCode, string ProductName, int VersionNumber, string ManufacturingMode, decimal BaseOutputQuantity, string BaseOutputUnit, string Status, int ItemCount, bool IsActive);
 public sealed record ProductionRecipeHeadRow(int ProductionRecipeId, string Code, string Name, string ProductCode, string ProductName, int VersionNumber, string ManufacturingMode, decimal BaseOutputQuantity, string BaseOutputUnit, string Status, string Notes, bool IsActive, DateTime CreatedDate, string? CatalogProduct = null);
 public sealed record ProductionRunVarianceRow(string MaterialCode, string MaterialName, string Unit, decimal PlannedGrossQuantity, decimal ActualInputQuantity, decimal VarianceQuantity, decimal? VariancePercent, string Status);
-public sealed record ProductionWorkCenterRow(int ProductionWorkCenterId, string Code, string Name, string FunctionalLocation, string Equipment, string Description, bool IsActive, DateTime CreatedDate);
 
 /// <summary>
 /// The production screens (SCRUM-737, 738, 739) as read operations: the dashboard (counts, active orders, recent batches and losses), the order list and details with its runs, the run details (inputs, outputs, losses, events,
@@ -66,9 +65,6 @@ public interface IProductionOperations
     [PEMS.Application.Common.PemsOperation("Production", "MaterialChoices", "Production.View")]
     Task<List<ReportChoiceRow>> MaterialChoicesAsync();
 
-    [PEMS.Application.Common.PemsOperation("Production", "EquipmentChoices", "Production.View")]
-    Task<List<ReportChoiceRow>> EquipmentChoicesAsync();
-
     [PEMS.Application.Common.PemsOperation("Production", "EmployeeChoices", "Production.View")]
     Task<List<ReportChoiceRow>> EmployeeChoicesAsync();
 
@@ -95,12 +91,6 @@ public interface IProductionOperations
 
     [PEMS.Application.Common.PemsOperation("Production", "Oee", "Production.View")]
     Task<List<WorkCenterOeeRowDto>> OeeAsync(DateTime? from = null, DateTime? to = null, int? workCenterId = null);
-
-    [PEMS.Application.Common.PemsOperation("Production", "WorkCenters", "Production.View")]
-    Task<List<ProductionWorkCenterRow>> WorkCentersAsync(string? search = null);
-
-    [PEMS.Application.Common.PemsOperation("Production", "FunctionalLocationChoices", "Production.View")]
-    Task<List<ReportChoiceRow>> FunctionalLocationChoicesAsync();
 
     [PEMS.Application.Common.PemsOperation("ProductionRecipe", "Create", "Production.Create")]
     Task<(bool Success, string? Error, int? ProductionRecipeId)> CreateRecipeAsync(
