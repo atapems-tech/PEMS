@@ -234,5 +234,16 @@ internal static class EntityCatalogDefaults
         // B2 PRD (Robust DEC, SCRUM-1072): the BOM items of a production recipe, read only with Production.View as Production.RecipeItems checked; the recipe details page
         // filters them by recipe. Adding an item stays on IProductionRecipeService until the generic write-transform (defaults when blank) is on main
         .Add<ProductionRecipeItem>("ProductionRecipeItemId", e => e.Read("Production.View")
-            .Readable("ProductionRecipeId", "SequenceNo", "MaterialCode", "MaterialName", "ItemType", "StandardQuantityPerBase", "Unit", "ScrapAllowancePercent", "IsCritical", "Notes"));
+            .Readable("ProductionRecipeId", "SequenceNo", "MaterialCode", "MaterialName", "ItemType", "StandardQuantityPerBase", "Unit", "ScrapAllowancePercent", "IsCritical", "Notes"))
+        // B2 PRD (Robust DEC, SCRUM-1076): production orders, runs and batches, read only with Production.View, the permission the production read operations check; every scalar
+        // column is readable (B3's operations report reads the work center of a run or its order and the quality status of a batch). The lifecycles stay on the order and run services
+        .Add<ProductionOrder>("ProductionOrderId", e => e.Read("Production.View")
+            .Readable("OrderNumber", "MaterialItemId", "ProductionProductId", "PlannedQuantity", "UomId", "PlannedStartDate", "PlannedFinishDate", "ActualStartDate", "ActualFinishDate", "Status",
+                "PreHoldStatus", "ProductionWorkCenterId", "EquipmentId", "ResponsibleEmployeeId", "Notes", "CancellationReason", "HoldReason", "IsActive", "CreatedDate"))
+        .Add<ProductionRun>("ProductionRunId", e => e.Read("Production.View")
+            .Readable("ProductionOrderId", "RunNumber", "StartDate", "EndDate", "Status", "PreHoldStatus", "ProductionWorkCenterId", "EquipmentId", "OperatorEmployeeId", "ShiftDefinitionId",
+                "Notes", "HoldReason", "CancellationReason", "CreatedDate"))
+        .Add<ProductionBatch>("ProductionBatchId", e => e.Read("Production.View")
+            .Readable("BatchNumber", "ProductionOrderId", "ProductionRunId", "MaterialItemId", "Quantity", "UomId", "ProducedDate", "QualityStatus", "QualityStatusReason",
+                "QualityStatusChangedDate", "QualityStatusChangedById", "Notes", "CreatedDate"));
 }
