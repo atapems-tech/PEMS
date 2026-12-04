@@ -54,26 +54,8 @@ public interface IEmployeeOperations
     [PEMS.Application.Common.PemsOperation("Employee", "TeamHistory", Roles = "SystemAdmin,EngineeringManager")]
     Task<List<EmployeeTeamRow>> TeamHistoryAsync(int id);
 
-    [PEMS.Application.Common.PemsOperation("Employee", "Departments", Roles = "SystemAdmin,EngineeringManager")]
-    Task<List<EmployeeChoiceRow>> DepartmentsAsync();
-
-    [PEMS.Application.Common.PemsOperation("Employee", "Disciplines", Roles = "SystemAdmin,EngineeringManager")]
-    Task<List<EmployeeChoiceRow>> DisciplinesAsync();
-
-    [PEMS.Application.Common.PemsOperation("Employee", "Vendors", Roles = "SystemAdmin,EngineeringManager")]
-    Task<List<EmployeeChoiceRow>> VendorsAsync();
-
     [PEMS.Application.Common.PemsOperation("Employee", "VacantPositions", Roles = "SystemAdmin,EngineeringManager")]
     Task<List<EmployeeChoiceRow>> VacantPositionsAsync();
-
-    [PEMS.Application.Common.PemsOperation("Employee", "SkillChoices", Roles = "SystemAdmin,EngineeringManager")]
-    Task<List<EmployeeChoiceRow>> SkillChoicesAsync();
-
-    [PEMS.Application.Common.PemsOperation("Employee", "QualificationChoices", Roles = "SystemAdmin,EngineeringManager")]
-    Task<List<EmployeeChoiceRow>> QualificationChoicesAsync();
-
-    [PEMS.Application.Common.PemsOperation("Employee", "CertificationChoices", Roles = "SystemAdmin,EngineeringManager")]
-    Task<List<EmployeeChoiceRow>> CertificationChoicesAsync();
 
     [PEMS.Application.Common.PemsOperation("Employee", "Create", Roles = "SystemAdmin,EngineeringManager")]
     Task<EmployeeResult> CreateAsync(List<string> userRoles, string firstName, string lastName, int departmentId, int disciplineId, string? personnelCode = null, string? email = null, string? phone = null, string? personnelType = null,

@@ -3,6 +3,12 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-04 - SCRUM-1106: Robust DEC B5, the employee choices run on the generic entity providers (hamid)
+
+### Changed
+
+- The department, discipline, vendor, skill, qualification and certification choices of the employee forms read the active rows by name through `entity-options`, and the department and discipline filters of the Employees page through the `entity` grid (active rows, sorted by name). The read rights stay the same: SystemAdmin and EngineeringManager, through SCRUM-1181's role grants. The five unused list data sources are removed. The operations Employee.Departments, Disciplines, Vendors, SkillChoices, QualificationChoices and CertificationChoices are removed; Employee.VacantPositions stays, because its label is built by the organization hierarchy. No screen changes.
+
 ## 2026-12-04 - SCRUM-1130: DCC incoming discipline choices on the generic entity providers (hamid)
 
 ### Changed

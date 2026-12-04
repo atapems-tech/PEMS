@@ -59,14 +59,14 @@
               {
                 "field": "departmentId",
                 "source": "/d/employee-departments-list",
-                "valueField": "value",
-                "labelField": "label"
+                "valueField": "departmentId",
+                "labelField": "name"
               },
               {
                 "field": "disciplineId",
                 "source": "/d/employee-disciplines-list",
-                "valueField": "value",
-                "labelField": "label"
+                "valueField": "disciplineId",
+                "labelField": "name"
               }
             ]
           }
