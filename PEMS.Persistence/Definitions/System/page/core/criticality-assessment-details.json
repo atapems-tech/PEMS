@@ -239,8 +239,8 @@
               "en": "Evidence",
               "fa": "شواهد"
             },
-            "url": "/d/criticality-assessment-evidence?f.id={{params.id|url}}",
-            "idField": "id",
+            "url": "/d/criticality-assessment-evidence?f.criticalityAssessmentId=eq:{{params.id|url}}",
+            "idField": "criticalityAssessmentEvidenceId",
             "columns": [
               {
                 "key": "sourceType",

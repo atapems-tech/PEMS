@@ -3,6 +3,11 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-04 - SCRUM-1175: Robust DEC B6, the criticality evidence list on the entity grid (hamid)
+
+### Changed
+
+- SCRUM-1175 (Robust DEC B6, unit criticality): the evidence tab of the criticality assessment details page reads CriticalityAssessmentEvidence through the generic `entity` grid, filtered by the assessment id and sorted oldest first, instead of `CriticalityAssessment.Evidence`. Access is unchanged (CriticalityAssessment.View). `EvidenceAsync` and its row record are removed. The queue, history, head, dashboard and the workflow commands stay on operations.
 ## 2026-12-04 - SCRUM-1051: Robust DEC B10 (E1), the shared entity filters test for rows without related rows (hamid)
 
 ### Added

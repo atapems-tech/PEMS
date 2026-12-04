@@ -5,21 +5,35 @@
   "version": 1,
   "title": {
     "en": "Criticality assessment evidence",
-    "fa": "ارزیابی بحرانی‌بودن Evidence"
+    "fa": "شواهد ارزیابی بحرانی‌بودن"
   },
   "description": {
-    "en": "Criticality assessment evidence",
-    "fa": "ارزیابی بحرانی‌بودن Evidence"
+    "en": "The evidence recorded on a criticality assessment, oldest first",
+    "fa": "شواهد ثبت‌شده برای یک ارزیابی بحرانی‌بودن، به ترتیب از قدیمی‌ترین"
   },
   "payload": {
     "kind": "grid",
-    "provider": "operation",
+    "provider": "entity",
     "parameters": {
-      "model": "CriticalityAssessment",
-      "action": "Evidence",
-      "args": {
-        "id": "param:id"
-      }
+      "entity": "CriticalityAssessmentEvidence",
+      "fields": [
+        "CriticalityAssessmentId",
+        "SourceType",
+        "SourceIdentifier",
+        "Reference",
+        "Description",
+        "CreatedBy",
+        "CreatedDate"
+      ],
+      "search": [
+        "SourceType",
+        "SourceIdentifier",
+        "Reference",
+        "Description"
+      ],
+      "sort": [
+        "CreatedDate"
+      ]
     }
   }
 }
