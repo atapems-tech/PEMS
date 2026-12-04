@@ -13,13 +13,35 @@
   },
   "payload": {
     "kind": "handler",
-    "handler": "operation.invoke",
+    "handler": "entity.update",
     "parameters": {
-      "model": "Cartable",
-      "action": "RevokeDelegation",
-      "args": {
-        "id": "field:id"
-      }
+      "entity": "LetterDelegation",
+      "map": {
+        "isActive": "IsActive"
+      },
+      "transform": {
+        "IsActive": [
+          {
+            "kind": "compute",
+            "expression": "false"
+          }
+        ],
+        "RevokedDate": [
+          {
+            "kind": "default",
+            "value": "$now"
+          }
+        ]
+      },
+      "deny": [
+        {
+          "when": "row.IsActive == false",
+          "message": {
+            "en": "The delegation was not found.",
+            "fa": "تفویض پیدا نشد."
+          }
+        }
+      ]
     },
     "success": {
       "en": "Saved.",

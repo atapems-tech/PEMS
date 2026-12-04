@@ -47,8 +47,6 @@ public sealed class LetterCartableOperations(ILetterTagTreeService tags, ILetter
     public async Task<(bool Success, string? Error)> CreateDelegationAsync(int delegateUserId, DateTime fromDate, DateTime toDate, string? note)
         => Res(await delegations.CreateAsync(UserId, delegateUserId, fromDate, toDate, note));
 
-    public async Task<(bool Success, string? Error)> RevokeDelegationAsync(int id) => Res(await delegations.RevokeAsync(id, UserId));
-
     public async Task<(bool Success, string? Error)> SaveRuleAsync(LetterRoutingRuleDto rule) => Res(await rules.SaveAsync(rule, UserId));
 
     public async Task<(bool Success, string? Error)> SaveGroupAsync(int? groupId, string? name, bool personal, List<int> employeeIds, List<int> partyIds)

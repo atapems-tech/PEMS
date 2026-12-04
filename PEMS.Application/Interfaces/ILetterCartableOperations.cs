@@ -29,9 +29,6 @@ public interface ILetterCartableOperations
     [PEMS.Application.Common.PemsOperation("Cartable", "CreateDelegation")]
     Task<(bool Success, string? Error)> CreateDelegationAsync(int delegateUserId, DateTime fromDate, DateTime toDate, string? note);
 
-    [PEMS.Application.Common.PemsOperation("Cartable", "RevokeDelegation")]
-    Task<(bool Success, string? Error)> RevokeDelegationAsync(int id);
-
     [PEMS.Application.Common.PemsOperation("Cartable", "SaveRule")]
     Task<(bool Success, string? Error)> SaveRuleAsync(LetterRoutingRuleDto rule);
 
