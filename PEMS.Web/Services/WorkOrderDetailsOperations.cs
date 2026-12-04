@@ -224,15 +224,6 @@ public sealed class WorkOrderDetailsOperations(PEMSDbContext context, ICurrentUs
         return await q.OrderBy(x => x.FirstName).ThenBy(x => x.LastName).Select(x => new WorkOrderChoiceRow(x.EmployeeId.ToString(), x.FirstName + " " + x.LastName)).ToListAsync();
     }
 
-    public async Task<List<WorkOrderChoiceRow>> DisciplineOptionsAsync(int id)
-        => await context.Disciplines.AsNoTracking().Where(x => x.IsActive).OrderBy(x => x.Name).Select(x => new WorkOrderChoiceRow(x.DisciplineId.ToString(), x.Name)).ToListAsync();
-
-    public async Task<List<WorkOrderChoiceRow>> MaterialItemOptionsAsync(int id)
-        => await context.MaterialItems.AsNoTracking().Where(x => x.IsActive && x.IsStockItem).OrderBy(x => x.MaterialCode).Select(x => new WorkOrderChoiceRow(x.MaterialItemId.ToString(), x.MaterialCode + " - " + x.Description)).ToListAsync();
-
-    public async Task<List<WorkOrderChoiceRow>> SkillOptionsAsync(int id)
-        => await context.Skills.AsNoTracking().Where(x => x.IsActive).OrderBy(x => x.Name).Select(x => new WorkOrderChoiceRow(x.SkillId.ToString(), x.Name)).ToListAsync();
-
     // the failure catalogue of the class of the equipment and its parents (and the general modes), the same rule as the completion form
     public async Task<List<WorkOrderChoiceRow>> FailureModeOptionsAsync(int id)
     {

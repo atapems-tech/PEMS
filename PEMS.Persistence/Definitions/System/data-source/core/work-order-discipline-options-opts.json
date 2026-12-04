@@ -13,15 +13,13 @@
   },
   "payload": {
     "kind": "provider",
-    "provider": "operation-options",
+    "provider": "entity-options",
     "parameters": {
-      "model": "WorkOrderDetail",
-      "action": "DisciplineOptions",
-      "value": "value",
-      "label": "label",
-      "args": {
-        "id": "param:id"
-      }
+      "entity": "Discipline",
+      "value": "DisciplineId",
+      "label": "Name",
+      "active": "IsActive",
+      "orderBy": "Name"
     }
   }
 }

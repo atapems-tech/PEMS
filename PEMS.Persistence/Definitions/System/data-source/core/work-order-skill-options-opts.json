@@ -13,15 +13,13 @@
   },
   "payload": {
     "kind": "provider",
-    "provider": "operation-options",
+    "provider": "entity-options",
     "parameters": {
-      "model": "WorkOrderDetail",
-      "action": "SkillOptions",
-      "value": "value",
-      "label": "label",
-      "args": {
-        "id": "param:id"
-      }
+      "entity": "Skill",
+      "value": "SkillId",
+      "label": "Name",
+      "active": "IsActive",
+      "orderBy": "Name"
     }
   }
 }

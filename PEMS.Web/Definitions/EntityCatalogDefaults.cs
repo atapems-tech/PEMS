@@ -55,6 +55,8 @@ internal static class EntityCatalogDefaults
             // B5 PPL (SCRUM-1105): the discipline choices of the discipline workspace page and task form (DisciplineWorkspace.Disciplines checked DisciplineWorkspace.View)
             .ReadFields("DisciplineWorkspace.View", "Name", "IsActive")
             // SCRUM-1181: the discipline of a maintenance group (B5 team-groups); the employee form choices of B5 (roles)
+            // SCRUM-1129 (B7; B5 agrees): the discipline choices of the work order forms (WorkOrderDetail.DisciplineOptions checked WorkOrder.View)
+            .ReadFields("WorkOrder.View", "Name", "IsActive")
             .ReadFields("Team.View", "Name").ReadFieldsForRoles(OrganizationRoles, "Name", "IsActive"))   // B5 (SCRUM-1093): activate / deactivate through entity.toggle and the creation date of entity.create; SCRUM-1171: the discipline choices and labels of pre-procurement and the procurement packages (B10)
         // B5 PPL (SCRUM-1105): the tasks, activities and deliverables of the discipline workspace, read with DisciplineWorkspace.View and written with DisciplineWorkspace.Create / Edit,
         // the permissions the DisciplineWorkspace.Tasks, AddTask and SetTaskStatus operations checked
@@ -128,7 +130,9 @@ internal static class EntityCatalogDefaults
         .Add<Skill>("SkillId", e => e.Read("MaintenanceMasterData.View").Create("MaintenanceMasterData.Create").Edit("MaintenanceMasterData.Edit")
             .Readable("Name", "DisciplineId", "Description", "IsActive", "CreatedDate").Writable("Name", "DisciplineId", "Description", "IsActive", "CreatedDate")
             // SCRUM-1181: the skills of a job plan (B7, SCRUM-1180); the employee form choices of B5 (roles)
-            .ReadFields("JobPlan.View", "Name", "IsActive").ReadFieldsForRoles(OrganizationRoles, "Name", "IsActive"))
+            .ReadFields("JobPlan.View", "Name", "IsActive")
+            // SCRUM-1129 (B7; B5 agrees): the skill choices of the work order forms (WorkOrderDetail.SkillOptions checked WorkOrder.View)
+            .ReadFields("WorkOrder.View", "Name", "IsActive").ReadFieldsForRoles(OrganizationRoles, "Name", "IsActive"))
         .Add<Qualification>("QualificationId", e => e.Read("MaintenanceMasterData.View").Create("MaintenanceMasterData.Create").Edit("MaintenanceMasterData.Edit")
             .Readable("Name", "DisciplineId", "Description", "IsActive", "CreatedDate").Writable("Name", "DisciplineId", "Description", "IsActive", "CreatedDate")
             // SCRUM-1181: the employee form choices of B5 (roles)
@@ -141,7 +145,9 @@ internal static class EntityCatalogDefaults
             .ReadFields("IRN.Create", "MaterialCode", "Description", "IsStockItem", "IsActive").ReadFields("JobPlan.View", "MaterialCode", "Description", "IsStockItem", "IsActive")   // SCRUM-1171: the material choices of a new IRN (B10)
             .ReadFields("Production.View", "MaterialCode", "Description", "IsActive")   // SCRUM-1078 (Robust DEC B2, B9 OK): the material choices of the production forms, read with Production.View as the Production operations did
             .ReadFields("StoreRequisition.View", "MaterialCode", "Description", "IsStockItem", "IsActive")   // SCRUM-1062 (B9): the stock materials of a store requisition line
-            .ReadFields("MrsImport.View", "MaterialCode"))   // SCRUM-1065 (B9): the matched material of a staged MRS import row
+            .ReadFields("MrsImport.View", "MaterialCode")   // SCRUM-1065 (B9): the matched material of a staged MRS import row
+            // SCRUM-1129 (B7; B9 agrees): the stock material choices of the work order forms (WorkOrderDetail.MaterialItemOptions checked WorkOrder.View)
+            .ReadFields("WorkOrder.View", "MaterialCode", "Description", "IsStockItem", "IsActive"))
         // Vendors (SCRUM-763): create, edit and activate / deactivate are the generic entity actions (the qualification and the risk stay on the vendor services)
         .Add<Vendor>("VendorId", e => e.Read("Vendors.View").Create("Vendors.Create").Edit("Vendors.Edit")
             .Readable("Name", "VendorCode", "Country", "ContactName", "ContactEmail", "ContactPhone", "IsActive", "CreatedDate").Writable("Name", "VendorCode", "Country", "ContactName", "ContactEmail", "ContactPhone", "IsActive", "CreatedDate")

@@ -13,15 +13,16 @@
   },
   "payload": {
     "kind": "provider",
-    "provider": "operation-options",
+    "provider": "entity-options",
     "parameters": {
-      "model": "WorkOrderDetail",
-      "action": "MaterialItemOptions",
-      "value": "value",
-      "label": "label",
-      "args": {
-        "id": "param:id"
-      }
+      "entity": "MaterialItem",
+      "value": "MaterialItemId",
+      "label": "{MaterialCode} - {Description}",
+      "active": "IsActive",
+      "where": {
+        "IsStockItem": true
+      },
+      "orderBy": "MaterialCode"
     }
   }
 }
