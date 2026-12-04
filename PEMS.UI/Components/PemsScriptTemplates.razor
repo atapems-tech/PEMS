@@ -110,18 +110,6 @@
         <template data-pems-template="notif-empty"><span class="dropdown-item small text-muted" data-slot="text"></span></template>
         <template data-pems-template="toast-notif"><div class="toast align-items-center border-0 text-bg-primary" role="alert" data-slot="root"><div class="d-flex"><div class="toast-body"><i class="bi bi-bell-fill me-1"></i> <span class="toast-msg" data-slot="message"></span></div><button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button></div></div></template>
         break;
-    case ScriptTemplateSet.CartableSettings:
-        <template data-pems-template="ct-clock"><span data-slot="date"></span><strong data-slot="time"></strong></template>
-        <template data-pems-template="ct-synth-submit"><button type="submit" name="op" hidden tabindex="-1"></button></template>
-        <template data-pems-template="ct-thread-wait"><tr><td></td></tr></template>
-        <template data-pems-template="ct-reply-row"><tr class="lp-row ct-reply-row"><td><div class="lp-subject-line"><a class="lp-subject" data-slot="subject"></a><span class="lp-snippet" data-slot="meta"></span></div></td></tr></template>
-        <template data-pems-template="cs-input"><input class="form-control form-control-sm" /></template>
-        <template data-pems-template="cs-select"><select class="form-select form-select-sm"></select></template>
-        <template data-pems-template="cs-check"><input type="checkbox" class="form-check-input" /></template>
-        <template data-pems-template="cs-button"><button type="button" class="btn btn-sm"></button></template>
-        <template data-pems-template="cs-link-button"><a class="btn btn-sm btn-outline-secondary"></a></template>
-        <template data-pems-template="cs-chip"><span class="badge text-bg-secondary d-inline-flex align-items-center gap-1"><span data-slot="name"></span><button type="button" class="btn-close btn-close-white" style="font-size:.55rem" data-slot="remove"></button></span></template>
-        break;
     case ScriptTemplateSet.PermissionMatrix:
         <template data-pems-template="pm-toast"><div class="pm-toast" data-slot="root"><span class="pm-toast-msg" data-slot="msg"></span></div></template>
         <template data-pems-template="pm-close"><button type="button" class="btn-close"></button></template>
