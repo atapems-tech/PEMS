@@ -28,7 +28,7 @@
       "sort": [
         "-TransactionDate"
       ],
-      "limit": 15,
+      "limit": 50,
       "computed": [
         {
           "name": "reference",
