@@ -3,6 +3,23 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-04 - SCRUM-1081, SCRUM-1077: Robust DEC B4, the letter choice lists on the generic entity options (hamid)
+
+### Changed
+
+- SCRUM-1081: the letter compose choice lists run on `entity-options`: employees, projects, disciplines, departments and correspondent parties. The routing rule, contact group and register-incoming forms use them too.
+  - Each list is active rows only, ordered as before.
+  - The employees show "{FirstName} {LastName}" through a label template.
+  - Read grants keep the old permission (`Correspondence.Create`):
+    - Employee (FirstName, LastName, IsActive) and Department (Name, IsActive) get grants, agreed with B5;
+    - Discipline already had one;
+    - Project has no permission of its own.
+  - `CorrespondentParty` is a new registered entity, read with `Correspondence.Create` (Name, IsActive).
+  - The operations `LetterCompose.Employees`, `Projects`, `Disciplines`, `Departments` and `Parties` are removed.
+- SCRUM-1077: the department choices of the letter refer and add-recipient forms (`letter-departments-opts`) run on `entity-options`, with a Department read grant under `Correspondence.View`.
+  - The operation `LetterDetail.Departments` stays, because the grid source `letter-departments` still names it.
+- The employee list returns at most 2000 rows, the cap of entity-options. The operation returned up to 3000.
+
 ## 2026-12-04 - SCRUM-1065: Robust DEC B9, the MRS import batches and review rows on the entity grid (hamid)
 
 ### Changed

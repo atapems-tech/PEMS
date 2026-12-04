@@ -46,27 +46,12 @@ public interface ILetterComposeFormOperations
         string? bccEmployeeIds, string? externalReceiver, int? correspondentPartyId, string? responseRequired, DateTime? responseDueDate, string? approvalRequired, string? approverUserIds, string? manualNumber,
         IReadOnlyList<PEMS.Application.Common.OperationFile>? attachments = null, int? contactGroupId = null, PEMS.Application.Common.OperationFile? recipientList = null);
 
-    [PEMS.Application.Common.PemsOperation("LetterCompose", "Employees", "Correspondence.Create")]
-    Task<List<LetterOption>> EmployeesAsync();
-
     [PEMS.Application.Common.PemsOperation("LetterCompose", "Approvers", "Correspondence.Create")]
     Task<List<LetterOption>> ApproversAsync();
 
     /// <summary>SCRUM-845 (baseline Letter/Create "Use template"): the active templates of a letter type, for the compose picker that reopens the form with the template.</summary>
     [PEMS.Application.Common.PemsOperation("LetterCompose", "Templates", "Correspondence.Create")]
     Task<List<LetterOption>> TemplatesAsync(string? letterType = null);
-
-    [PEMS.Application.Common.PemsOperation("LetterCompose", "Projects", "Correspondence.Create")]
-    Task<List<LetterOption>> ProjectsAsync();
-
-    [PEMS.Application.Common.PemsOperation("LetterCompose", "Disciplines", "Correspondence.Create")]
-    Task<List<LetterOption>> DisciplinesAsync();
-
-    [PEMS.Application.Common.PemsOperation("LetterCompose", "Departments", "Correspondence.Create")]
-    Task<List<LetterOption>> DepartmentsAsync();
-
-    [PEMS.Application.Common.PemsOperation("LetterCompose", "Parties", "Correspondence.Create")]
-    Task<List<LetterOption>> PartiesAsync();
 
     [PEMS.Application.Common.PemsOperation("LetterCompose", "HistoryHead", "Correspondence.View")]
     Task<List<LetterHistoryHeadRow>> HistoryHeadAsync(int id);

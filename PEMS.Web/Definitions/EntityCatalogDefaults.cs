@@ -19,7 +19,10 @@ internal static class EntityCatalogDefaults
         .Add<Department>("DepartmentId", e => e.Roles(OrganizationRoles, OrganizationRoles)
             .Readable("Code", "Name", "Description", "IsActive", "CreatedDate").Writable("Code", "Name", "Description", "IsActive", "CreatedDate")
             // SCRUM-1135: the department choices of the engineering document issue form (B11; B5 agrees)
-            .ReadFields("EngineeringDocuments.View", "Name", "IsActive"))
+            .ReadFields("EngineeringDocuments.View", "Name", "IsActive")
+            // SCRUM-1081, SCRUM-1077 (B4 COR; B5 agrees): the department choices of the letter compose form (the LetterCompose.Departments operation checked Correspondence.Create)
+            // and of the letter refer and add-recipient forms (LetterDetail.Departments checked Correspondence.View)
+            .ReadFields("Correspondence.Create", "Name", "IsActive").ReadFields("Correspondence.View", "Name", "IsActive"))
         .Add<ApplicationRole>("Id", e => e.Roles(AdminRoles, AdminRoles)
             .Readable("Name", "DisplayName", "Description", "Domain", "Category", "IsSystemRole", "SortOrder").Writable("Name", "DisplayName", "Description")
             .BeforeCreate(r => { r.NormalizedName = r.Name?.ToUpperInvariant(); r.ConcurrencyStamp = Guid.NewGuid().ToString(); }))
@@ -94,6 +97,8 @@ internal static class EntityCatalogDefaults
             .ReadFields("Production.View", "FirstName", "LastName", "IsActive")   // SCRUM-1078 (Robust DEC B2, B5 OK): the people choices of the production forms, read with Production.View as the Production operations did
             // SCRUM-1063 (B9): the engineer choices of the material requisition forms, read with MaterialRequisition.Create
             .ReadFields("MaterialRequisition.Create", "FirstName", "LastName", "IsActive")
+            // SCRUM-1081 (B4 COR; B5 agrees): the "First Last" of the letter compose, contact group and routing rule forms (the LetterCompose.Employees operation checked Correspondence.Create)
+            .ReadFields("Correspondence.Create", "FirstName", "LastName", "IsActive")
             // B5 PPL (SCRUM-1093): the Employees count of the disciplines grid (DisciplineMaster.List counted every employee of a discipline for DisciplineMaster.View)
             .ReadFields("DisciplineMaster.View", "DisciplineId"))
         .Add<IdentityUserRole<int>>("RoleId", e => e.Roles(AdminRoles, null).Readable("UserId", "RoleId"))
@@ -386,6 +391,9 @@ internal static class EntityCatalogDefaults
         // Robust DEC B4 COR (SCRUM-1075): a letter delegation belongs to the user who gave it (DelegatorUserId): only they revoke it, as LetterDelegationService.RevokeAsync had it
         // (no permission). The revoke turns IsActive off and stamps RevokedDate with the server time (entity.update transform). The lists and the create stay operations
         .Add<LetterDelegation>("LetterDelegationId", e => e.Owner("DelegatorUserId").Readable("IsActive", "RevokedDate").Writable("IsActive"))
+        // Robust DEC B4 COR (SCRUM-1081): correspondent parties, read with Correspondence.Create as the LetterCompose.Parties operation checked; the party choices of the compose and
+        // contact group forms. Read only; party writes stay where they are
+        .Add<CorrespondentParty>("CorrespondentPartyId", e => e.Read("Correspondence.Create").Readable("Name", "IsActive"))
         // Robust DEC B4 COR (SCRUM-1079): letters, read with Correspondence.View (the letter pages' permission) through the rule of LetterVisibility / LetterAccessRules.CanView
         // (SCRUM-1182): the author, an approver at any status, and after sending (not a pre-send status) a Public/Internal letter or one the user receives or is referred;
         // Correspondence.Approve (and SystemAdmin) reads every letter. Read only: the lifecycle, compose and numbering stay operations (U5, U6). The fields the lists and B3's reports read

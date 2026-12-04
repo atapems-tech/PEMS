@@ -247,27 +247,11 @@ public sealed class LetterComposeFormOperations(ILetterComposeService compose, I
         return ok ? new(true, null, saved.LetterId) : new(false, error ?? "The letter could not be submitted.", saved.LetterId);
     }
 
-    public async Task<List<LetterOption>> EmployeesAsync()
-        => (await context.Employees.AsNoTracking().Where(e => e.IsActive).OrderBy(e => e.LastName).ThenBy(e => e.FirstName).Take(3000).Select(e => new { e.EmployeeId, e.FirstName, e.LastName }).ToListAsync())
-            .Select(e => new LetterOption(e.EmployeeId.ToString(CultureInfo.InvariantCulture), (e.FirstName + " " + e.LastName).Trim())).ToList();
-
     public async Task<List<LetterOption>> ApproversAsync()
         => (await compose.GetApproverOptionsAsync(currentUser.UserId)).Select(a => new LetterOption(a.UserId.ToString(CultureInfo.InvariantCulture), a.FullName + (string.IsNullOrWhiteSpace(a.Position) ? "" : " - " + a.Position))).ToList();
 
     public async Task<List<LetterOption>> TemplatesAsync(string? letterType = null)
         => templates is null ? [] : (await templates.ListAsync(string.IsNullOrWhiteSpace(letterType) ? null : letterType, includeInactive: false)).Select(t => new LetterOption(t.LetterTemplateId.ToString(), t.Name)).ToList();
-
-    public async Task<List<LetterOption>> ProjectsAsync()
-        => (await context.Projects.AsNoTracking().Where(x => x.IsActive).OrderBy(x => x.ProjectName).Select(x => new { x.ProjectId, x.ProjectName }).ToListAsync()).Select(x => new LetterOption(x.ProjectId.ToString(CultureInfo.InvariantCulture), x.ProjectName)).ToList();
-
-    public async Task<List<LetterOption>> DisciplinesAsync()
-        => (await context.Disciplines.AsNoTracking().Where(x => x.IsActive).OrderBy(x => x.Name).Select(x => new { x.DisciplineId, x.Name }).ToListAsync()).Select(x => new LetterOption(x.DisciplineId.ToString(CultureInfo.InvariantCulture), x.Name)).ToList();
-
-    public async Task<List<LetterOption>> DepartmentsAsync()
-        => (await context.Departments.AsNoTracking().Where(x => x.IsActive).OrderBy(x => x.Name).Select(x => new { x.DepartmentId, x.Name }).ToListAsync()).Select(x => new LetterOption(x.DepartmentId.ToString(CultureInfo.InvariantCulture), x.Name)).ToList();
-
-    public async Task<List<LetterOption>> PartiesAsync()
-        => (await context.CorrespondentParties.AsNoTracking().Where(x => x.IsActive).OrderBy(x => x.Name).Select(x => new { x.CorrespondentPartyId, x.Name }).ToListAsync()).Select(x => new LetterOption(x.CorrespondentPartyId.ToString(CultureInfo.InvariantCulture), x.Name)).ToList();
 
     // ------------------------------------------------------------------ history
 
