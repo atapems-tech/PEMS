@@ -13,12 +13,17 @@
   },
   "payload": {
     "kind": "provider",
-    "provider": "operation-options",
+    "provider": "entity-options",
     "parameters": {
-      "model": "StoreRequisition",
-      "action": "StockMaterials",
-      "value": "value",
-      "label": "label"
-    }
+      "entity": "MaterialItem",
+      "value": "MaterialItemId",
+      "label": "{MaterialCode} - {Description}",
+      "active": "IsActive",
+      "where": {
+        "IsStockItem": true
+      },
+      "orderBy": "MaterialCode"
+    },
+    "permission": "StoreRequisition.View"
   }
 }
