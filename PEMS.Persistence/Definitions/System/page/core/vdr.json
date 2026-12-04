@@ -114,7 +114,8 @@
               {
                 "field": "vendorId",
                 "source": "/d/vdr-vendors",
-                "valueField": "value"
+                "valueField": "vendorId",
+                "labelField": "name"
               },
               {
                 "field": "status",

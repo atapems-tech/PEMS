@@ -143,8 +143,6 @@ public sealed class DocumentPagesOperations(
         return d.TopDelayedVendors.Select((v, i) => new VdrRiskVendorRow(i + 1, v.VendorName, ids.FirstOrDefault(x => x.Name == v.VendorName)?.VendorId, v.OverdueCount, v.AverageDelayDays, v.RiskLevel)).ToList();
     }
 
-    public async Task<List<DocChoice>> VdrVendorsAsync() => await context.Vendors.AsNoTracking().OrderBy(x => x.Name).Select(x => new DocChoice(x.VendorId.ToString(), x.Name)).ToListAsync();
-
     public Task<List<DocChoice>> VdrStatusesAsync()
         => Task.FromResult(new[] { "Planned", "Submitted", "UnderReview", "PendingResubmission", "Closed" }.Select(s => new DocChoice(s, Loc("St_", s))).ToList());
 

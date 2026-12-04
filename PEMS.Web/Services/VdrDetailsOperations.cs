@@ -130,8 +130,6 @@ public sealed class VdrDetailsOperations(IVDRService vdr, IDocumentCommentServic
         return m == null ? [] : m.Submissions.OrderByDescending(s => s.RevisionNo).Select(s => new VdrChoice(s.VDRSubmissionId.ToString(), $"{localizer["Vs_Rev"].Value} {s.RevisionNo}" + (string.IsNullOrEmpty(s.VendorTransmittalNo) ? "" : " - " + s.VendorTransmittalNo))).ToList();
     }
 
-    public async Task<List<VdrChoice>> DisciplinesAsync() => await context.Disciplines.AsNoTracking().Where(x => x.IsActive).OrderBy(x => x.Name).Select(x => new VdrChoice(x.DisciplineId.ToString(), x.Name)).ToListAsync();
-
     public async Task<VdrPinAnswer> AddPinAsync(int fileId, int page, double x, double y, string note, string? userName)
     {
         var submission = await context.VDRSubmissions.AsNoTracking().Where(s => s.AttachmentId == fileId).Select(s => new { s.VDRSubmissionId, s.VDRItemId }).FirstOrDefaultAsync()
