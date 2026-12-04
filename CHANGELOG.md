@@ -3,6 +3,12 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-04 - SCRUM-1053: Robust DEC B10, IRN vendor choices on entity-options; IRN.Create kept on the choices (hamid)
+
+### Changed
+
+- The IRN vendor choice (`irn-vendors`) reads active vendors by name through `entity-options` under the `IRN.Create` read grant on Vendor, the permission of the old operation. `irn-warehouses` gets `permission: IRN.Create` on the data source, the permission its old operation checked (parity fix of slice 1).
+
 ## 2026-12-04 - SCRUM-1105: Robust DEC B5, the discipline workspace project and discipline choices on the entity layer (hamid)
 
 ### Changed

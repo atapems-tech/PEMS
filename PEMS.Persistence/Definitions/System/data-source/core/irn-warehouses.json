@@ -2,7 +2,7 @@
   "kind": "data-source",
   "key": "irn-warehouses",
   "appKey": "core",
-  "version": 1,
+  "version": 2,
   "title": {
     "en": "Warehouses",
     "fa": "انبارها"
@@ -14,6 +14,7 @@
   "payload": {
     "kind": "provider",
     "provider": "entity-options",
+    "permission": "IRN.Create",
     "parameters": {
       "entity": "Warehouse",
       "value": "WarehouseId",
