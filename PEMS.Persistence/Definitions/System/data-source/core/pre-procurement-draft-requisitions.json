@@ -2,7 +2,7 @@
   "kind": "data-source",
   "key": "pre-procurement-draft-requisitions",
   "appKey": "core",
-  "version": 1,
+  "version": 2,
   "title": {
     "en": "Draft requisitions",
     "fa": "MRهای پیش‌نویس"
@@ -13,12 +13,20 @@
   },
   "payload": {
     "kind": "provider",
-    "provider": "operation-options",
+    "provider": "entity-options",
+    "permission": "PreProcurement.View",
     "parameters": {
-      "model": "PreProcurement",
-      "action": "DraftRequisitions",
-      "value": "value",
-      "label": "label"
+      "entity": "MaterialRequisition",
+      "value": "MRId",
+      "label": "{MRNumber} - {Description}",
+      "where": {
+        "Status": "Draft",
+        "IsActive": true
+      },
+      "orderBy": [
+        "-MRId"
+      ],
+      "limit": 200
     }
   }
 }
