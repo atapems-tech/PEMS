@@ -141,12 +141,4 @@ public sealed class PermitDetailsOperations(IPermitService permits, IRoleModuleA
         return (await gate.GetDecisionsForPermitAsync(id)).Select(d => new PermitGateDecisionRow(++i, d.FromStatus, d.ToStatus, d.Result, Text(d.ActorName), d.DecisionDate, d.IsEmergencyOverride,
             Text(d.IsEmergencyOverride ? d.EmergencyReason : d.BlockingReasonsSummary))).ToList();
     }
-
-    public async Task<List<PermitStatusHistoryRow>> StatusHistoryAsync(int id)
-    {
-        var p = await permits.GetDetailsAsync(id);
-        if (p is null) return [];
-        var i = 0;
-        return p.StatusHistory.Select(h => new PermitStatusHistoryRow(++i, h.FromStatus, h.ToStatus, Text(h.ChangedByName), h.ChangedDate, Text(h.Reason))).ToList();
-    }
 }

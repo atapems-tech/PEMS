@@ -13,13 +13,28 @@
   },
   "payload": {
     "kind": "grid",
-    "provider": "operation",
+    "provider": "entity",
     "parameters": {
-      "model": "PermitDetails",
-      "action": "StatusHistory",
-      "args": {
-        "id": "param:id"
-      }
+      "entity": "PermitStatusHistory",
+      "fields": [
+        "PermitId",
+        "FromStatus",
+        "ToStatus",
+        "ChangedById",
+        "ChangedDate",
+        "Reason"
+      ],
+      "sort": [
+        "-ChangedDate"
+      ],
+      "lookups": [
+        {
+          "name": "changedBy",
+          "entity": "Employee",
+          "foreignKey": "ChangedById",
+          "label": "{FirstName} {LastName}"
+        }
+      ]
     }
   }
 }

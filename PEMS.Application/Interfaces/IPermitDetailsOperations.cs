@@ -17,7 +17,6 @@ public sealed record PermitCandidateWorkOrderRow(int Id, string WorkOrderNumber,
 public sealed record PermitHandoverRow(int Id, int HandoverId, string Status, DateTime? PreparedDate);
 public sealed record PermitGateCheckRow(int Id, string Category, string Name, bool Passed, string Detail, bool Advisory);
 public sealed record PermitGateDecisionRow(int Id, string FromStatus, string ToStatus, string Result, string Actor, DateTime DecisionDate, bool IsEmergencyOverride, string Reason);
-public sealed record PermitStatusHistoryRow(int Id, string FromStatus, string ToStatus, string ChangedBy, DateTime ChangedDate, string Reason);
 
 /// <summary>
 /// SCRUM-817: the permit details page (the former PermitController.Details) as read operations: the head with what the user may do next, the approval chain and its history, the isolation points, the gas tests,
@@ -58,7 +57,4 @@ public interface IPermitDetailsOperations
 
     [PEMS.Application.Common.PemsOperation("PermitDetails", "GateDecisions", "Permit.View")]
     Task<List<PermitGateDecisionRow>> GateDecisionsAsync(int id);
-
-    [PEMS.Application.Common.PemsOperation("PermitDetails", "StatusHistory", "Permit.View")]
-    Task<List<PermitStatusHistoryRow>> StatusHistoryAsync(int id);
 }
