@@ -3,6 +3,12 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-04 - SCRUM-1055: Robust DEC B10, procurement packages registered; approvals, vendor and discipline choices on the generic entity providers (hamid)
+
+### Changed
+
+- `ProcurementPackage` and `ProcurementApproval` are registered in the entity catalog, read only with `ProcurementPackage.View` (the permission of the list, detail and approvals operations), with the fields those screens show and the procurement report reads. The approval history of a package (`procurement-package-approvals`) reads `ProcurementApproval` through the generic `entity` grid, filtered by the package on the details page (`f.procurementPackageId=eq:`, column `approverName`), newest first as before; its Persian title is now Persian. The vendor choice of the communication form and the discipline choice of the new package form read through `entity-options` under B11's read grants (Vendor under ProcurementPackage.Edit, Discipline under ProcurementPackage.Create); the choices are now ordered by name. Every converted data source keeps the permission its operation checked (`procurement-package-projects` gets `ProcurementPackage.Create` back, which slice 1 left out).
+
 ## 2026-12-04 - SCRUM-1113: Robust DEC B5, the task manager row scope on TaskItem (hamid)
 
 ### Changed

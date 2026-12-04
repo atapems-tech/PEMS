@@ -351,5 +351,11 @@ internal static class EntityCatalogDefaults
         // Robust DEC B10 PUR (SCRUM-1052): purchase orders, read only with PurchaseOrder.View, the permission the PurchaseOrder list and detail operations checked; the fields the list
         // and detail show and the procurement reports read (B3). Create, approval, issue and lines stay on the PurchaseOrder operations (lifecycle, recipe step 6)
         .Add<PurchaseOrder>("PoId", e => e.Read("PurchaseOrder.View")
-            .Readable("PoNumber", "ProjectId", "VendorId", "ContractId", "Description", "Value", "Currency", "Status", "IsActive", "CreatedDate"));
+            .Readable("PoNumber", "ProjectId", "VendorId", "ContractId", "Description", "Value", "Currency", "Status", "IsActive", "CreatedDate"))
+        // Robust DEC B10 PUR (SCRUM-1055): procurement packages and their approval history, read only with ProcurementPackage.View, the permission the ProcurementPackage list, detail
+        // and approvals operations checked; the fields the list, detail and history show and the procurement report reads (B3). Create, stages, links and closeout stay on the operations
+        .Add<ProcurementPackage>("ProcurementPackageId", e => e.Read("ProcurementPackage.View")
+            .Readable("PackageNumber", "ProjectId", "DisciplineId", "Title", "Stage", "Status", "IsActive", "CreatedDate"))
+        .Add<ProcurementApproval>("ProcurementApprovalId", e => e.Read("ProcurementPackage.View")
+            .Readable("ProcurementPackageId", "ApproverName", "Decision", "Comment", "ApprovalDate"));
 }

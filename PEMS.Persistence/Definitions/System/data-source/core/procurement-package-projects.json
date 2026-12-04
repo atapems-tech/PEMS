@@ -19,6 +19,7 @@
       "value": "ProjectId",
       "label": "ProjectName",
       "active": "IsActive"
-    }
+    },
+    "permission": "ProcurementPackage.Create"
   }
 }
