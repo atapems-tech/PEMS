@@ -3,6 +3,12 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-04 - SCRUM-1127: Robust DEC B7, job plan material choices on entity-options (hamid)
+
+### Changed
+
+- SCRUM-1127: the stock material choices of the job plan material form (`job-plan-materials`) are `entity-options` over `MaterialItem` (active stock items by material code, label `{MaterialCode} {Description}`), as `JobPlanPage.MaterialChoices` listed them; the operation is removed. The equipment class choices stay an operation: their "code name" label reads `EquipmentClass.Code`, which is not granted to `JobPlan.View`.
+
 ## 2026-12-04 - SCRUM-1056: Robust DEC B10, tenders, bids and evaluations registered; tender vendor choices on entity-options (hamid)
 
 ### Changed
