@@ -13,13 +13,9 @@
   },
   "payload": {
     "kind": "handler",
-    "handler": "operation.invoke",
+    "handler": "entity.delete",
     "parameters": {
-      "model": "Cartable",
-      "action": "DeleteRule",
-      "args": {
-        "id": "field:id"
-      }
+      "entity": "LetterRoutingRule"
     },
     "success": {
       "en": "Saved.",
