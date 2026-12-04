@@ -38,15 +38,6 @@ public interface IRcmFmeaPagesOperations
     [PEMS.Application.Common.PemsOperation("RcmFmeaPage", "FailureModeOptions", "RCMFMEA.View")]
     Task<List<RcmChoice>> FailureModeOptionsAsync(int equipmentClassId);
 
-    [PEMS.Application.Common.PemsOperation("RcmFmeaPage", "FunctionalFailureOptions", "RCMFMEA.View")]
-    Task<List<RcmChoice>> FunctionalFailureOptionsAsync(int equipmentClassId);
-
-    [PEMS.Application.Common.PemsOperation("RcmFmeaPage", "FunctionalRequirementOptions", "RCMFMEA.View")]
-    Task<List<RcmChoice>> FunctionalRequirementOptionsAsync(int equipmentClassId);
-
-    [PEMS.Application.Common.PemsOperation("RcmFmeaPage", "StrategyTypeOptions", "RCMFMEA.View")]
-    Task<List<RcmChoice>> StrategyTypeOptionsAsync();
-
     [PEMS.Application.Common.PemsOperation("RcmFmeaPage", "PmTemplateOptions", "RCMFMEA.View")]
     Task<List<RcmChoice>> PmTemplateOptionsAsync(int equipmentClassId);
 
