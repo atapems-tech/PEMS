@@ -13,13 +13,9 @@
   },
   "payload": {
     "kind": "handler",
-    "handler": "operation.invoke",
+    "handler": "entity.delete",
     "parameters": {
-      "model": "Cartable",
-      "action": "DeleteReminder",
-      "args": {
-        "id": "field:id"
-      }
+      "entity": "LetterReminder"
     },
     "success": {
       "en": "Saved.",

@@ -250,5 +250,9 @@ internal static class EntityCatalogDefaults
         // operations checked. Create, status changes and quotations stay on IMaterialRequisitionOperations until the write and workflow recipe is on main
         .Add<MaterialRequisition>("MRId", e => e.Read("MaterialRequisition.View")
             .Readable("MRNumber", "ProjectId", "ProcurementPackageId", "DisciplineId", "EquipmentTagNumber", "Description", "RequiredDate", "ResponsibleEngineerId", "Status",
-                "RelatedDocumentId", "IsActive", "CreatedDate"));
+                "RelatedDocumentId", "IsActive", "CreatedDate"))
+        // Robust DEC B4 COR, cartable (SCRUM-1075): a personal reminder and a personal routing rule belong to their owner (OwnerUserId): the owner alone reads, switches, completes and
+        // deletes them, with no bypass, as the Cartable operations had it (they checked no permission: the signed-in user and the owner decide). The lists, add and save stay operations
+        .Add<LetterReminder>("LetterReminderId", e => e.Owner("OwnerUserId").Readable("IsDone").Writable("IsDone"))
+        .Add<LetterRoutingRule>("LetterRoutingRuleId", e => e.Owner("OwnerUserId").Readable("Name", "IsActive").Writable("IsActive"));
 }

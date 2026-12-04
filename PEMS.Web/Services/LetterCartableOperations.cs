@@ -51,10 +51,6 @@ public sealed class LetterCartableOperations(ILetterTagTreeService tags, ILetter
 
     public async Task<(bool Success, string? Error)> SaveRuleAsync(LetterRoutingRuleDto rule) => Res(await rules.SaveAsync(rule, UserId));
 
-    public async Task<(bool Success, string? Error)> ToggleRuleAsync(int id, bool active) => Res(await rules.SetActiveAsync(id, active, UserId));
-
-    public async Task<(bool Success, string? Error)> DeleteRuleAsync(int id) => Res(await rules.DeleteAsync(id, UserId));
-
     public async Task<(bool Success, string? Error)> SaveGroupAsync(int? groupId, string? name, bool personal, List<int> employeeIds, List<int> partyIds)
         => Res(await contacts.SaveGroupAsync(groupId, name ?? "", personal, employeeIds, partyIds, UserId, await CanApproveAsync()));
 
@@ -62,10 +58,6 @@ public sealed class LetterCartableOperations(ILetterTagTreeService tags, ILetter
 
     public async Task<(bool Success, string? Error)> AddReminderAsync(int letterId, DateTime remindAt, string? note)
         => Res(await reminders.AddAsync(letterId, remindAt, note, UserId, await CanApproveAsync()));
-
-    public async Task<(bool Success, string? Error)> CompleteReminderAsync(int id) => Res(await reminders.CompleteAsync(id, UserId));
-
-    public async Task<(bool Success, string? Error)> DeleteReminderAsync(int id) => Res(await reminders.DeleteAsync(id, UserId));
 
     public Task<PEMS.Application.Common.LetterUserSettingsRules.Settings> SettingsAsync() => settings.GetAsync(UserId);
 
