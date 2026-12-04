@@ -22,7 +22,8 @@
       "orderBy": [
         "LastName",
         "FirstName"
-      ]
+      ],
+      "limit": 3000
     }
   }
 }
