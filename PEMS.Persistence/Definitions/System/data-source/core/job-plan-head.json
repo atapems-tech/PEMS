@@ -13,13 +13,28 @@
   },
   "payload": {
     "kind": "grid",
-    "provider": "operation",
+    "provider": "entity",
     "parameters": {
-      "model": "JobPlanPage",
-      "action": "Head",
-      "args": {
-        "id": "param:id"
-      }
+      "entity": "JobPlan",
+      "fields": [
+        "JobPlanNumber",
+        "Title",
+        "Scope",
+        "EstimatedDurationHours",
+        "SafetyRequirements",
+        "EquipmentClassId",
+        "PermitRequired",
+        "LOTORequired",
+        "IsActive"
+      ],
+      "lookups": [
+        {
+          "name": "equipmentClass",
+          "entity": "EquipmentClass",
+          "foreignKey": "EquipmentClassId",
+          "label": "Name"
+        }
+      ]
     }
   }
 }

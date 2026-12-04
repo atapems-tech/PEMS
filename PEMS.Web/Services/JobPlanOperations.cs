@@ -5,16 +5,10 @@ using PEMS.Persistence.Context;
 
 namespace PEMS.Web.Services;
 
-/// <summary>SCRUM-711: the read side of JobPlanController over IJobPlanService and the choice lists it read from the context.</summary>
-public sealed class JobPlanOperations(IJobPlanService service, PEMSDbContext context) : IJobPlanOperations
+/// <summary>SCRUM-711: the class and material choices of the job plan forms, read from the context (the list and head are entity grids since SCRUM-1127).</summary>
+public sealed class JobPlanOperations(PEMSDbContext context) : IJobPlanOperations
 {
     private static string S(int id) => id.ToString(CultureInfo.InvariantCulture);
-
-    public async Task<List<JobPlanRow>> ListAsync() => (await service.GetListAsync(1, 500)).Items.Select(j => new JobPlanRow(j.JobPlanId, j.JobPlanNumber, j.Title, j.EstimatedDurationHours, j.TaskCount, j.PlanUsageCount, j.IsActive, j.EquipmentClassName ?? "", j.PermitRequired, j.LOTORequired)).ToList();
-
-    public async Task<List<JobPlanHeadRow>> HeadAsync(int id)
-        => await service.GetDetailsAsync(id) is { } j ? [new JobPlanHeadRow(j.JobPlanId, j.JobPlanNumber, j.Title, j.Scope ?? "", j.EstimatedDurationHours, j.SafetyRequirements ?? "", j.IsActive, j.EquipmentClassName ?? "", j.PermitRequired, j.LOTORequired)] : [];
-
 
     public async Task<List<ReportChoiceRow>> EquipmentClassChoicesAsync() => (await context.EquipmentClasses.AsNoTracking().Where(x => x.IsActive).OrderBy(x => x.Name).Select(x => new { x.EquipmentClassId, x.Name, x.Code }).ToListAsync()).Select(x => new ReportChoiceRow(S(x.EquipmentClassId), x.Code + " " + x.Name)).ToList();
     public async Task<List<ReportChoiceRow>> MaterialChoicesAsync() => (await context.MaterialItems.AsNoTracking().Where(x => x.IsActive && x.IsStockItem).OrderBy(x => x.MaterialCode).Select(x => new { x.MaterialItemId, x.MaterialCode, x.Description }).ToListAsync()).Select(x => new ReportChoiceRow(S(x.MaterialItemId), x.MaterialCode + " " + x.Description)).ToList();

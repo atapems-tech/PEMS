@@ -3,6 +3,14 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-04 - SCRUM-1127: Robust DEC B7, the job plan list and head on the generic entity grid (hamid)
+
+### Changed
+
+- SCRUM-1127: `job-plan-list` and `job-plan-head` are entity grids over the newly registered `JobPlan` (read only, `JobPlan.View`, as `JobPlanPage.List` and `Head` checked). The list keeps the active plans by number, with the equipment class name (lookup), the active task count and the active maintenance plan count (counts); the head reads one plan, active or not. Column key `lotoRequired` becomes `lOTORequired` on both pages, the camel case of the property.
+- `EquipmentClass` grants Name to `JobPlan.View` (agreed with B6, the owner; Name only, as the job plan shows today). `MaintenancePlan` is registered with `MaintenancePlan.View` and only JobPlanId and IsActive for now, granted to `JobPlan.View` for the usage count; the maintenance plan unit (SCRUM-1128) adds its fields.
+- Removed: `JobPlanPage.List` and `Head` with `JobPlanRow` and `JobPlanHeadRow`; `JobPlanOperations` no longer takes `IJobPlanService` (its list and detail methods stay, the tests use them). The class and material choices stay until the label template.
+
 ## 2026-12-04 - SCRUM-1134: VDR discipline and vendor choices on the generic entity providers (hamid)
 
 ### Changed
