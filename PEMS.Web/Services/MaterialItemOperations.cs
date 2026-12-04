@@ -1,13 +1,11 @@
 using System.Globalization;
-using Microsoft.EntityFrameworkCore;
 using PEMS.Application.DTOs;
 using PEMS.Application.Interfaces;
-using PEMS.Persistence.Context;
 
 namespace PEMS.Web.Services;
 
 /// <summary>SCRUM-656: what MaterialItemController read, as operations over IMaterialItemService and the lookups of its forms.</summary>
-public sealed class MaterialItemOperations(IMaterialItemService items, PEMSDbContext context) : IMaterialItemOperations
+public sealed class MaterialItemOperations(IMaterialItemService items) : IMaterialItemOperations
 {
     private const int ListLimit = 2000;
 
@@ -37,12 +35,4 @@ public sealed class MaterialItemOperations(IMaterialItemService items, PEMSDbCon
     public async Task<List<MaterialSourceImportRow>> ImportsAsync(int materialItemId)
         => (await items.GetDetailsAsync(materialItemId))?.SourceImports
             .Select(i => new MaterialSourceImportRow(i.MrsImportBatchId, i.SourceFileName, i.ImportDate, i.RawMrsNo ?? "", i.RawSupplier ?? "", i.RawPoNo ?? "")).ToList() ?? [];
-
-    private static ReportChoiceRow Choice(int id, string label) => new(id.ToString(CultureInfo.InvariantCulture), label);
-
-    public async Task<List<ReportChoiceRow>> DisciplinesAsync()
-        => (await context.Disciplines.AsNoTracking().Where(x => x.IsActive).OrderBy(x => x.Name).Select(x => new { x.DisciplineId, x.Name }).ToListAsync()).Select(x => Choice(x.DisciplineId, x.Name)).ToList();
-
-    public async Task<List<ReportChoiceRow>> VendorsAsync()
-        => (await context.Vendors.AsNoTracking().OrderBy(x => x.Name).Select(x => new { x.VendorId, x.Name }).ToListAsync()).Select(x => Choice(x.VendorId, x.Name)).ToList();
 }
