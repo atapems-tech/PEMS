@@ -24,7 +24,6 @@ public interface IOrganizationImportPageService
     [PEMS.Application.Common.PemsOperation("OrganizationImport", "Template", Roles = "SystemAdmin")]
     Task<OrgImportTemplateResult> TemplateAsync();
 
-    [PEMS.Application.Common.PemsOperation("OrganizationImport", "Validate", Roles = "SystemAdmin")]
     Task<OrgImportStepResult> ValidateAsync(byte[] file, string? userName);
 
     [PEMS.Application.Common.PemsOperation("OrganizationImport", "Pending", Roles = "SystemAdmin")]

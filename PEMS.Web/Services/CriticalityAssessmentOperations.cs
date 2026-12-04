@@ -23,10 +23,6 @@ public sealed class CriticalityAssessmentOperations(ICriticalityAssessmentServic
                 a.ReasonForChange ?? "", Score(a.SafetyScore), Score(a.ProductionScore), Score(a.EnvironmentScore), Score(a.CalculatedMaxScore), a.ProposedCriticalityClass ?? "", a.Rationale ?? "", a.Evidence.Count, a.PriorAssessments.Count)]
             : [];
 
-    public async Task<List<CriticalityAssessmentEvidenceRow>> EvidenceAsync(int id)
-        => (await service.GetByIdAsync(id))?.Evidence
-            .Select(e => new CriticalityAssessmentEvidenceRow(e.CriticalityAssessmentEvidenceId, e.SourceType, e.SourceIdentifier ?? "", e.Reference ?? "", e.Description, e.CreatedBy ?? "", e.CreatedDate)).ToList() ?? [];
-
     public async Task<List<CriticalityAssessmentQueueRow>> HistoryAsync(int id)
         => (await service.GetByIdAsync(id))?.PriorAssessments.Select(Row).ToList() ?? [];
 

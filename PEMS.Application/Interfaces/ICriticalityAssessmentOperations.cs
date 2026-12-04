@@ -5,8 +5,6 @@ public sealed record CriticalityAssessmentQueueRow(int Id, string EquipmentTag, 
 public sealed record CriticalityAssessmentHeadRow(int Id, string EquipmentTag, string EquipmentClass, string FrameworkVersion, string Status, DateTime? AssessmentDate, string PreparedBy, string ReviewedBy, string ApprovedBy,
     DateTime? ApprovedAt, string ReasonForChange, string SafetyScore, string ProductionScore, string EnvironmentScore, string CalculatedMaxScore, string ProposedClass, string Rationale, int EvidenceCount, int PriorCount);
 
-public sealed record CriticalityAssessmentEvidenceRow(int Id, string SourceType, string SourceIdentifier, string Reference, string Description, string CreatedBy, DateTime CreatedDate);
-
 public sealed record CriticalityAssessmentDashboardRow(int TotalActiveEquipment, int Assessed, int Unassessed, int Approved, int UnderReview, int Draft, int Superseded, int PublishedA, int PublishedB, int PublishedC, int PublishedOther, string FrameworkVersion);
 
 /// <summary>
@@ -20,9 +18,6 @@ public interface ICriticalityAssessmentOperations
 
     [PEMS.Application.Common.PemsOperation("CriticalityAssessment", "Head", "CriticalityAssessment.View")]
     Task<List<CriticalityAssessmentHeadRow>> HeadAsync(int id);
-
-    [PEMS.Application.Common.PemsOperation("CriticalityAssessment", "Evidence", "CriticalityAssessment.View")]
-    Task<List<CriticalityAssessmentEvidenceRow>> EvidenceAsync(int id);
 
     [PEMS.Application.Common.PemsOperation("CriticalityAssessment", "History", "CriticalityAssessment.View")]
     Task<List<CriticalityAssessmentQueueRow>> HistoryAsync(int id);

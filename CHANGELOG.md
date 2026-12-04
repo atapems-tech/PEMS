@@ -14,6 +14,29 @@ and theme and were reconstructed from the git history (initial import 2026-09-05
 
 - `Views/Shared/_ContextualHelpButton.cshtml` and `_ContextualHelpDrawer.cshtml`; their tests read the components now.
 
+## 2026-12-04 - SCRUM-1175: Robust DEC B6, the criticality evidence list on the entity grid (hamid)
+
+### Changed
+
+- SCRUM-1175 (Robust DEC B6, unit criticality): the evidence tab of the criticality assessment details page reads CriticalityAssessmentEvidence through the generic `entity` grid, filtered by the assessment id and sorted oldest first, instead of `CriticalityAssessment.Evidence`. Access is unchanged (CriticalityAssessment.View). `EvidenceAsync` and its row record are removed. The queue, history, head, dashboard and the workflow commands stay on operations.
+## 2026-12-04 - SCRUM-1051: Robust DEC B10 (E1), the shared entity filters test for rows without related rows (hamid)
+
+### Added
+
+- The fixed `where` grammar of the generic entity providers (`EntityFilters`, SCRUM-1104) takes `"none"` on a list navigation: `"Submissions": { "none": true }` keeps the rows that have no related rows, `{ "none": { ... } }` the rows with no related row that matches the conditions. The related entity must be registered and its conditions use its readable properties only; it is not a grid address operator. With the existing `ne` and `lt $now` operators it covers the vendor's overdue VDR items (open, planned before now, never submitted). Tests in `EntityFiltersTests`, how-to 4.1 row.
+
+## 2026-12-04 - SCRUM-1111: Robust DEC B5, uncalled organization operations unregistered (hamid)
+
+### Removed
+
+- The operation registrations `Organization.UpdateAssignment`, `Organization.EndAssignment` and `OrganizationImport.Validate`: no definition calls them (the assignment edit and end actions use `UpdateAssignmentOfPosition` and `EndAssignmentOfPosition`, and the organization import validates through the platform `ImportPreview.Validate`). The methods stay, since the page services still call them. No screen changes.
+
+## 2026-12-04 - SCRUM-1063: Robust DEC B9, MaterialRequisition registered read only for the generic entity provider (hamid)
+
+### Changed
+
+- SCRUM-1063: `MaterialRequisition` is registered in the entity catalog, read only, with `MaterialRequisition.View`, the permission the material requisition list and detail operations check. No definition uses it yet; the material requisition screens are unchanged.
+
 ## 2026-12-04 - SCRUM-1053: Robust DEC B10, IRN warehouse choices on the generic entity-options provider (hamid)
 
 ### Changed
