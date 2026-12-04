@@ -95,7 +95,8 @@ internal static class EntityCatalogDefaults
         .Add<MaterialItem>("MaterialItemId", e => e.Read("MaterialItem.View").Create("MaterialItem.Create").Edit("MaterialItem.Edit")
             .Readable("MaterialCode", "MaterialType", "Description", "LongDescription", "CategoryId", "DisciplineId", "UomId", "VendorId", "Manufacturer", "ManufacturerPartNumber", "Model", "Size", "MaterialGrade", "Specification", "IsStockItem", "IsCritical", "IsActive", "CreatedDate")
             .Writable("MaterialCode", "MaterialType", "Description", "LongDescription", "CategoryId", "DisciplineId", "UomId", "VendorId", "Manufacturer", "ManufacturerPartNumber", "Model", "Size", "MaterialGrade", "Specification", "IsStockItem", "IsCritical", "IsActive", "CreatedDate")
-            .ReadFields("IRN.Create", "MaterialCode", "Description", "IsStockItem", "IsActive"))   // SCRUM-1171: the material choices of a new IRN (B10)
+            // SCRUM-1180 (B7, agreed with B9): the required materials of a job plan and their choices, read with JobPlan.View
+            .ReadFields("IRN.Create", "MaterialCode", "Description", "IsStockItem", "IsActive").ReadFields("JobPlan.View", "MaterialCode", "Description", "IsStockItem", "IsActive"))   // SCRUM-1171: the material choices of a new IRN (B10)
         // Vendors (SCRUM-763): create, edit and activate / deactivate are the generic entity actions (the qualification and the risk stay on the vendor services)
         .Add<Vendor>("VendorId", e => e.Read("Vendors.View").Create("Vendors.Create").Edit("Vendors.Edit")
             .Readable("Name", "VendorCode", "Country", "ContactName", "ContactEmail", "ContactPhone", "IsActive", "CreatedDate").Writable("Name", "VendorCode", "Country", "ContactName", "ContactEmail", "ContactPhone", "IsActive", "CreatedDate")

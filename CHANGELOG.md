@@ -3,6 +3,13 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-04 - SCRUM-1180: Robust DEC B7, the required materials of a job plan on the generic entity grid (hamid)
+
+### Fixed
+
+- SCRUM-1180: the "Required materials" table of the job plan page read the material choice list (`job-plan-materials`) since PR 451. It now reads the new entity grid `job-plan-required-materials` over `JobPlanRequiredMaterial`: the material code and description (lookups on `MaterialItem`) and the required quantity, as the page did before PR 451; the remove button posts the row's own key.
+- `MaterialItem` grants MaterialCode, Description, IsStockItem and IsActive to `JobPlan.View` (agreed with B9, the owner), as it does to `IRN.Create`. The material choices of "Add material" stay on their operation until the "code - description" label template lands.
+
 ## 2026-12-04 - SCRUM-1052: Robust DEC B10, PurchaseOrder registered for the generic entity providers (hamid)
 
 ### Added

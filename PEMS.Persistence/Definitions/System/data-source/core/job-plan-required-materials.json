@@ -1,0 +1,40 @@
+{
+  "kind": "data-source",
+  "key": "job-plan-required-materials",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Job plan: required materials",
+    "fa": "طرح کار: مواد لازم"
+  },
+  "description": {
+    "en": "The materials a job plan requires, with the material code, description and required quantity",
+    "fa": "مواد لازم یک طرح کار، با کد کالا، شرح و مقدار لازم"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "entity",
+    "parameters": {
+      "entity": "JobPlanRequiredMaterial",
+      "fields": [
+        "JobPlanId",
+        "MaterialItemId",
+        "RequiredQuantity"
+      ],
+      "lookups": [
+        {
+          "name": "materialCode",
+          "entity": "MaterialItem",
+          "foreignKey": "MaterialItemId",
+          "label": "MaterialCode"
+        },
+        {
+          "name": "description",
+          "entity": "MaterialItem",
+          "foreignKey": "MaterialItemId",
+          "label": "Description"
+        }
+      ]
+    }
+  }
+}
