@@ -82,7 +82,8 @@ internal static class EntityCatalogDefaults
             .ReadFields("Production.View", "TagNumber", "Name", "IsActive")   // SCRUM-1071 (Robust DEC B2): the equipment choices and the work-center list of production, read with Production.View as the Production operations did
             // B5 PPL (SCRUM-1105, coordinator OK for B6): the equipment list of the discipline workspace (DisciplineWorkspace.Equipment checked DisciplineWorkspace.View)
             .ReadFields("DisciplineWorkspace.View", "DisciplineId", "ProjectId", "TagNumber", "Name", "IsActive")
-            .ReadFields("TableExtraction.View", "TagNumber"))   // SCRUM-1132 (Robust DEC B11): the matched equipment tag of a table extraction row (TablePage.BatchRows checked TableExtraction.View)
+            .ReadFields("TableExtraction.View", "TagNumber")   // SCRUM-1132 (Robust DEC B11): the matched equipment tag of a table extraction row (TablePage.BatchRows checked TableExtraction.View)
+            .ReadFields("CMFinding.View", "TagNumber"))   // SCRUM-1083 (B8, coordinator approval, B6 closed): the equipment tag of the findings list, read with CMFinding.View as Finding.List did
         .Add<EngineeringDocument>("DocumentId", e => e.Read("EngineeringDocuments.View").Readable("ProjectId", "DisciplineId", "DocumentNo", "Title", "Status", "CommentStatus", "IsActive", "CreatedDate",
             "ApprovedDate", "PlannedDate", "ActualDate")   // R6 (D-944-07): the Documents count of a project, read as the engineering documents list; B11 (SCRUM-1135): the fields the reports, executive and home figures of B3 read, with the Status/CommentStatus of the PendingApproval, Rejected and ReturnedWithComments rules
             // B5 PPL (SCRUM-1093, B11 OK): the Documents count of the disciplines grid, every document with a discipline as DisciplineMaster.List counted them for DisciplineMaster.View
@@ -197,7 +198,9 @@ internal static class EntityCatalogDefaults
             .Writable("Code", "Name", "NameFa", "Description", "MaintenanceGroupId", "MaintenanceTypeId", "IsSystemDefault", "IsActive", "CreatedDate"))
         .Add<FailureMode>("FailureModeId", e => e.Read("MaintenanceMasterData.View").Create("MaintenanceMasterData.Create").Edit("MaintenanceMasterData.Edit")
             .Readable("Code", "Name", "NameFa", "Description", "EquipmentClassId", "FailureEffectId", "FailureConsequenceId", "IsSystemDefault", "IsActive", "DisplayOrder", "CreatedDate")
-            .Writable("Code", "Name", "NameFa", "Description", "EquipmentClassId", "IsSystemDefault", "IsActive", "CreatedDate"))   // the fields FailureModeCatalogService.Save writes
+            .Writable("Code", "Name", "NameFa", "Description", "EquipmentClassId", "IsSystemDefault", "IsActive", "CreatedDate")   // the fields FailureModeCatalogService.Save writes
+            // SCRUM-1083 (B8, coordinator approval, B6 closed): the failure mode choices and the mode name of the findings list, read with CMFinding.View as the Finding operations did
+            .ReadFields("CMFinding.View", "Name", "IsActive"))
         .Add<PMTemplate>("PMTemplateId", e => e.Read("MaintenanceMasterData.View").Create("MaintenanceMasterData.Create").Edit("MaintenanceMasterData.Edit")
             .Readable("Code", "Name", "NameFa", "Description", "EquipmentClassId", "MaintenanceStrategyTypeId", "MaintenanceTypeId", "JobPlanId", "TriggerType", "IntervalDays", "MeterType", "MeterInterval",
                 "ApplicableCriticalityClasses", "StandardReferenceId", "IsSystemDefault", "IsActive", "DisplayOrder", "CreatedDate")

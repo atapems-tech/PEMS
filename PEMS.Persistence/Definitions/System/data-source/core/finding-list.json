@@ -13,14 +13,54 @@
   },
   "payload": {
     "kind": "grid",
-    "provider": "operation",
+    "provider": "entity",
     "parameters": {
-      "model": "Finding",
-      "action": "List",
-      "args": {
-        "equipmentId": "param:equipmentId",
-        "status": "param:status"
-      }
+      "entity": "Finding",
+      "fields": [
+        "EquipmentId",
+        "ObservedAt",
+        "Condition",
+        "Description",
+        "RecommendedAction",
+        "Status",
+        "FailureModeId",
+        "FailureCauseId",
+        "ConditionReadingId",
+        "InspectionRecordId",
+        "WorkRequestId"
+      ],
+      "where": {
+        "IsActive": true
+      },
+      "sort": [
+        "-ObservedAt"
+      ],
+      "lookups": [
+        {
+          "name": "equipment",
+          "entity": "Equipment",
+          "foreignKey": "EquipmentId",
+          "label": "TagNumber"
+        },
+        {
+          "name": "failureMode",
+          "entity": "FailureMode",
+          "foreignKey": "FailureModeId",
+          "label": "Name"
+        },
+        {
+          "name": "failureCause",
+          "entity": "FailureCause",
+          "foreignKey": "FailureCauseId",
+          "label": "Name"
+        }
+      ],
+      "computed": [
+        {
+          "name": "source",
+          "expression": "if(isEmpty(ConditionReadingId), if(isEmpty(InspectionRecordId), \"\", \"Inspection #\" + text(InspectionRecordId)), \"Reading #\" + text(ConditionReadingId))"
+        }
+      ]
     }
   }
 }
