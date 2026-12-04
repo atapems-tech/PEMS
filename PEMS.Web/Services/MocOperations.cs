@@ -41,7 +41,6 @@ public sealed class MocOperations(PEMSDbContext context, IFileStorageService sto
     public async Task<List<MocAttachmentRow>> AttachmentsAsync(int id) => await context.DocumentAttachments.AsNoTracking().Where(a => a.MOCId == id && a.IsActive).OrderBy(a => a.UploadDate)
         .Select(a => new MocAttachmentRow(a.AttachmentId, a.FileName, a.FileSize, a.UploadDate)).ToListAsync();
 
-    public async Task<List<ReportChoiceRow>> ProjectChoicesAsync() => (await context.Projects.AsNoTracking().Where(x => x.IsActive).Select(x => new { x.ProjectId, x.ProjectName }).ToListAsync()).Select(x => new ReportChoiceRow(x.ProjectId.ToString(CultureInfo.InvariantCulture), x.ProjectName)).ToList();
     public async Task<List<ReportChoiceRow>> DisciplineChoicesAsync() => (await context.Disciplines.AsNoTracking().Where(x => x.IsActive).Select(x => new { x.DisciplineId, x.Name }).ToListAsync()).Select(x => new ReportChoiceRow(x.DisciplineId.ToString(CultureInfo.InvariantCulture), x.Name)).ToList();
 
     public async Task<(bool Success, string? Error)> UploadAttachmentAsync(int? employeeId, int mocId, byte[] file, string? fileName = null)
