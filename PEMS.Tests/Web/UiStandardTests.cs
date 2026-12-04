@@ -64,9 +64,9 @@ public class UiStandardTests
         Assert.True(open >= 0 && close > open);
         var header = layout.Substring(open, close - open);
 
-        Assert.DoesNotContain("_ContextualHelpDrawer", header);
-        Assert.Contains("_ContextualHelpButton", header);
-        Assert.True(layout.IndexOf("_ContextualHelpDrawer", close, StringComparison.Ordinal) > close, "the drawer partial must be rendered after </header>");
+        Assert.DoesNotContain("<pems-help-drawer", header);
+        Assert.Contains("<pems-help-button", header);
+        Assert.True(layout.IndexOf("<pems-help-drawer", close, StringComparison.Ordinal) > close, "the help drawer must be rendered after </header>");
     }
 
     [Fact]
@@ -79,15 +79,16 @@ public class UiStandardTests
         Assert.DoesNotMatch(new Regex(@"class=""[^""]*\b(offcanvas|modal)\b"), header);
     }
 
+    // B12 (SCRUM-1172): the button and the drawer are the registered help-button and help-drawer components (their markup is tested in
+    // PEMS.UI.Tests/HelpComponentTests: the drawer holds no trigger button, the button targets #pemsHelpDrawer); the partials are gone.
     [Fact]
-    public void HelpDrawerPartial_NoLongerRendersTheTriggerButton()
+    public void HelpPartials_AreGone_TheLayoutUsesTheHelpComponents()
     {
-        var drawer = Web("Views", "Shared", "_ContextualHelpDrawer.cshtml");
-        var button = Web("Views", "Shared", "_ContextualHelpButton.cshtml");
-
-        Assert.DoesNotContain("pems-contextual-help-btn", drawer);
-        Assert.Contains("data-bs-target=\"#pemsHelpDrawer\"", button);
-        Assert.Contains("id=\"pemsHelpDrawer\"", drawer);
+        Assert.False(File.Exists(Path.Combine(Root(), "PEMS.Web", "Views", "Shared", "_ContextualHelpDrawer.cshtml")));
+        Assert.False(File.Exists(Path.Combine(Root(), "PEMS.Web", "Views", "Shared", "_ContextualHelpButton.cshtml")));
+        var layout = Web("Views", "Shared", "_Layout.cshtml");
+        Assert.Contains("<pems-help-button help-key=\"@(ViewData[\"HelpKey\"] as string)\" />", layout);
+        Assert.Contains("<pems-help-drawer ", layout);
     }
 
     // ---------------------------------------------------------------- D3: content inserted after load is enhanced

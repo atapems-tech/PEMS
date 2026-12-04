@@ -1,0 +1,47 @@
+@namespace PEMS.UI.Components
+@attribute [PEMS.UI.Rendering.PemsComponent("help-drawer", Category = "overlays", Icon = "bi-life-preserver")]
+@inject IPemsLocale Locale
+@* B12 (SCRUM-1172): the contextual help panel; the markup of the former _ContextualHelpDrawer.cshtml. The layout renders it outside the topbar header, so its
+   z-index is not caught in the header's stacking context. shared-contextualhelpdrawer.js fills the body from ContextUrl when the help button opens it and reads
+   its texts from the data-text-* attributes; the help-drawer script templates are the markup it clones. *@
+<PemsDrawer Options="@Drawer">
+    <div class="offcanvas-header border-bottom">
+        <PemsHeading Options="@(new HeadingOptions { Level = 6, PageClass = "offcanvas-title", Attributes = new Dictionary<string, object> { ["id"] = Options.Id + "Label" } })"><PemsIcon Options="@(new IconOptions { Name = Options.Icon })" /> @Locale.Text(Options.Title)</PemsHeading>
+        <PemsButtonFrame Options="@(new ButtonFrameOptions { Plain = true, Css = "btn-close", Attributes = new Dictionary<string, object> { ["type"] = "button", ["data-bs-dismiss"] = "offcanvas", ["aria-label"] = Locale.Text(Options.CloseLabel) } })" />
+    </div>
+    <div class="offcanvas-body" id="@(Options.Id)Body">
+        <PemsSkeleton Kind="card" Label="@Options.LoadingLabel" />
+    </div>
+</PemsDrawer>
+<PemsScriptTemplates Options="@(new ScriptTemplatesOptions { Set = ScriptTemplateSet.HelpDrawer })" />
+@code {
+    [Parameter, EditorRequired] public HelpDrawerOptions Options { get; set; } = default!;
+
+    private DrawerOptions Drawer
+    {
+        get
+        {
+            var attrs = new Dictionary<string, object>
+            {
+                ["tabindex"] = "-1",
+                ["aria-labelledby"] = Options.Id + "Label",
+                ["data-context-url"] = Options.ContextUrl,
+                ["data-help-index-url"] = Options.IndexUrl,
+                ["data-text-no-content"] = Locale.Text(Options.NoContentText),
+                ["data-text-browse"] = Locale.Text(Options.BrowseText),
+                ["data-text-diagram"] = Locale.Text(Options.DiagramText),
+                ["data-text-related"] = Locale.Text(Options.RelatedText),
+                ["data-text-open"] = Locale.Text(Options.OpenText),
+                ["data-text-error"] = Locale.Text(Options.ErrorText)
+            };
+            if (Options.Attributes is not null)
+                foreach (var a in Options.Attributes.Where(a => !string.Equals(a.Key, "id", StringComparison.OrdinalIgnoreCase))) attrs[a.Key] = a.Value;
+            return new DrawerOptions
+            {
+                Id = Options.Id, Title = "", CloseLabel = "", Frame = true,
+                Side = Options.Side ?? (Locale.IsRightToLeft ? DrawerSide.Start : DrawerSide.End),
+                CssClass = Options.PageClass, Attributes = attrs
+            };
+        }
+    }
+}

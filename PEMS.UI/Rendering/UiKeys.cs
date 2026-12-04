@@ -73,6 +73,8 @@ public static class UiKeys
     public const string StatusPanel = "status-panel";
     public const string NotificationList = "notification-list";
     public const string Sidebar = "sidebar";
+    public const string HelpButton = "help-button";
+    public const string HelpDrawer = "help-drawer";
     public const string Image = "image";
     public const string ScriptIsland = "script-island";
     public const string Date = "date";
