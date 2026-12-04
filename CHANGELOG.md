@@ -3,6 +3,14 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-04 - SCRUM-1177: the entity grid's fixed where speaks the shared filter grammar (hamid)
+
+### Added
+
+- SCRUM-1177 (Robust DEC B9, slice 3): the `entity` grid's fixed `where` takes the shared `EntityFilters` forms, not only plain equality.
+  - Operators (`{ "Status": { "notIn": [...] } }`), a field of the parent row (`"Crew.IsActive": true`), the signed-in user's values (`"$user.employeeId"`, `"$user.name"`) and a computed comparison (`"$expr"`).
+  - Checked when the definition loads; applied over the user's readable fields (a path is refused under a read grant, `$expr` reads only granted fields). A plain value stays equality, as before.
+
 ## 2026-12-04 - SCRUM-1098: Robust DEC B7, the team filter of the maintenance calendar on the generic entity grid (hamid)
 
 ### Changed
