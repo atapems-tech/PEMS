@@ -2,7 +2,7 @@
   "kind": "data-source",
   "key": "tender-invited-vendor-options",
   "appKey": "core",
-  "version": 1,
+  "version": 2,
   "title": {
     "en": "Invited vendors",
     "fa": "فروشندگان دعوت‌شده"
@@ -13,15 +13,16 @@
   },
   "payload": {
     "kind": "provider",
-    "provider": "operation-options",
+    "provider": "entity-options",
+    "permission": "Tender.View",
     "parameters": {
-      "model": "TenderDetails",
-      "action": "InvitedVendorChoices",
-      "args": {
-        "tenderId": "param:tenderId"
-      },
-      "value": "value",
-      "label": "label"
+      "entity": "TenderInvitedVendor",
+      "value": "VendorId",
+      "label": "{Vendor.Name}",
+      "where": {
+        "TenderId": "param:tenderId",
+        "IsActive": true
+      }
     }
   }
 }

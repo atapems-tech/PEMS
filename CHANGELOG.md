@@ -3,6 +3,12 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-04 - SCRUM-1056: Robust DEC B10, the bid form vendor choice on entity-options (hamid)
+
+### Changed
+
+- The vendor choice of the bid form (`tender-invited-vendor-options`) reads the active invited vendors of the tender through `entity-options` over `TenderInvitedVendor`, labelled `"{Vendor.Name}"`, with the tender from the request (`"TenderId": "param:tenderId"`); `Tender.View` stays on the data source.
+
 ## 2026-12-04 - SCRUM-1105: Robust DEC B5, the discipline workspace equipment list on the entity grid (hamid)
 
 ### Changed
