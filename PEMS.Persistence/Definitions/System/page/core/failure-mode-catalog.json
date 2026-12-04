@@ -65,7 +65,7 @@
               {
                 "field": "classId",
                 "source": "/d/failure-mode-class-filter",
-                "valueField": "value",
+                "valueField": "equipmentClassId",
                 "labelField": "label"
               }
             ]

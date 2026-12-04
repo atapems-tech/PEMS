@@ -13,10 +13,25 @@
   },
   "payload": {
     "kind": "grid",
-    "provider": "operation",
+    "provider": "entity",
     "parameters": {
-      "model": "FailureModePage",
-      "action": "ClassOptions"
+      "entity": "EquipmentClass",
+      "fields": [
+        "Name",
+        "Code"
+      ],
+      "sort": [
+        "Name"
+      ],
+      "where": {
+        "IsActive": true
+      },
+      "labels": [
+        {
+          "name": "label",
+          "template": "{Name} ({Code})"
+        }
+      ]
     }
   }
 }

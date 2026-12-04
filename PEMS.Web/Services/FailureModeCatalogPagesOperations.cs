@@ -17,9 +17,6 @@ public sealed class FailureModeCatalogPagesOperations(PEMSDbContext context, IFa
         return dto is null ? [] : [new FailureModeFormRow(dto.FailureModeId ?? failureModeId, dto.Code, dto.Name, dto.NameFa, dto.Description, dto.EquipmentClassId, string.Join(",", dto.CauseIds), dto.IsActive)];
     }
 
-    public async Task<List<FailureModeChoice>> ClassOptionsAsync()
-        => await context.EquipmentClasses.AsNoTracking().Where(c => c.IsActive).OrderBy(c => c.Name).Select(c => new FailureModeChoice(c.EquipmentClassId.ToString(), c.Name + " (" + c.Code + ")")).ToListAsync();
-
     public async Task<List<FailureModeChoice>> CauseOptionsAsync()
         => await context.FailureCauses.AsNoTracking().Where(c => c.IsActive).OrderBy(c => c.Name).Select(c => new FailureModeChoice(c.FailureCauseId.ToString(), c.Name)).ToListAsync();
 }
