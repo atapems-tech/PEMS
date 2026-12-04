@@ -55,6 +55,30 @@ public sealed class DisciplineDefinitionsTests
         Assert.Empty(action.ValidateParameters(parameters));
     }
 
+    // ---- SCRUM-1105 (Robust DEC B5): the workspace tasks are entity definitions over DisciplineTask, with the permissions of the DisciplineWorkspace task operations
+
+    [Fact]
+    public void The_catalog_reads_and_writes_the_workspace_tasks_with_the_workspace_permissions()
+    {
+        var task = EntityCatalog.Default().Get("DisciplineTask")!;
+        Assert.Equal(("DisciplineWorkspace.View", "DisciplineWorkspace.Create", "DisciplineWorkspace.Edit"), (task.ReadPermission, task.CreatePermission, task.EditPermission));
+    }
+
+    [Theory]
+    [InlineData("discipline-task-add", "entity.create")]
+    [InlineData("discipline-task-open", "entity.update")]
+    [InlineData("discipline-task-in-progress", "entity.update")]
+    [InlineData("discipline-task-completed", "entity.update")]
+    public void The_task_writes_are_entity_actions_with_valid_parameters(string key, string handler)
+    {
+        var payload = Shipped("action", key);
+        Assert.Equal(handler, (string?)payload["handler"]);
+        var parameters = payload["parameters"]!.AsObject();
+        Assert.Equal("DisciplineTask", (string?)parameters["entity"]);
+        EntityWriteAction action = handler == "entity.create" ? new EntityCreateAction(null!, EntityCatalog.Default()) : new EntityUpdateAction(null!, EntityCatalog.Default());
+        Assert.Empty(action.ValidateParameters(parameters));
+    }
+
     [Fact]
     public async Task The_shipped_writes_keep_the_rules_of_the_discipline_service()
     {
