@@ -298,8 +298,15 @@ public static class EntityFilters
     /// SCRUM-1177: the registration of the row a reference navigation of <paramref name="entity"/> points to (<c>CrewMember.Crew</c>), or null when it is not one, the related entity is not
     /// registered, or the navigation's key (<c>CrewId</c>, or the name its <c>[ForeignKey]</c> gives) is not readable on <paramref name="entity"/>.
     /// </summary>
-    private static EntityRegistration? Parent(EntityRegistration entity, string name, EntityCatalog? catalog, out PropertyInfo? navigation)
+    private static EntityRegistration? Parent(EntityRegistration entity, string name, EntityCatalog? catalog, out PropertyInfo? navigation) => Reference(entity, name, catalog, out navigation, out _);
+
+    /// <summary>
+    /// SCRUM-1177 (B9): <see cref="Parent"/> with the readable key the navigation goes through (<paramref name="key"/>), for a label placeholder of a related row (<c>{Discipline.Name}</c>): a
+    /// reader under a read grant needs that key in the grant.
+    /// </summary>
+    internal static EntityRegistration? Reference(EntityRegistration entity, string name, EntityCatalog? catalog, out PropertyInfo? navigation, out string? key)
     {
+        key = null;
         navigation = entity.ClrType.GetProperty(name, BindingFlags.Public | BindingFlags.Instance | BindingFlags.IgnoreCase);
         var type = navigation?.PropertyType;
         if (type is null || !type.IsClass || type == typeof(string) || typeof(System.Collections.IEnumerable).IsAssignableFrom(type)) return null;
@@ -310,7 +317,8 @@ public static class EntityFilters
         var keys = new List<string> { nav.Name + "Id" };
         if (nav.GetCustomAttribute<System.ComponentModel.DataAnnotations.Schema.ForeignKeyAttribute>() is { } fk) keys.Add(fk.Name);
         keys.AddRange(entity.ClrType.GetProperties().Where(p => p.GetCustomAttribute<System.ComponentModel.DataAnnotations.Schema.ForeignKeyAttribute>()?.Name == nav.Name).Select(p => p.Name));
-        return keys.Any(entity.Readable.Contains) ? related : null;
+        key = keys.FirstOrDefault(entity.Readable.Contains);
+        return key is null ? null : related;
     }
 
     /// <summary>SCRUM-1177: <c>x =&gt; x.Crew != null &amp;&amp; (the rest of the filter over the related entity)</c>.</summary>
