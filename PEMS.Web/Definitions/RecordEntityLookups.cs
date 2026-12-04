@@ -38,7 +38,7 @@ public static class RecordEntityLookups
         var catalog = scope.GetRequiredService<EntityCatalog>();
         if (Problem(catalog, entityName, label) is { } problem) throw new GridQueryException($"The lookup to {entityName} is not set up: {problem}");
         var entity = catalog.Get(entityName)!;
-        if (!await EntityAccess.CanReadAsync(scope, entity, roles, ct)) return null;
+        if (await EntityAccess.ReadableAsync(scope, entity, roles, ct) is not { } readable || !EntityAccess.Covers(readable, entity, [label])) return null;   // SCRUM-1171: a read grant may cover the label
         if (ids.Count == 0) return new Dictionary<int, object?>();
         var db = scope.GetRequiredService<PEMSDbContext>();
         var method = typeof(RecordEntityLookups).GetMethod(nameof(Read), BindingFlags.NonPublic | BindingFlags.Static)!.MakeGenericMethod(entity.ClrType);

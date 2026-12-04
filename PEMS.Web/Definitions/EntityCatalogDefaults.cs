@@ -35,7 +35,8 @@ internal static class EntityCatalogDefaults
             .Readable("ProjectCode", "ProjectName", "ClientName", "Location", "StartDate", "EndDate", "Status", "IsActive", "CreatedDate", "PlantCode", "UnitCode", "JobNumber")
             .Writable("ProjectCode", "ProjectName", "ClientName", "Location", "StartDate", "EndDate", "Status", "IsActive", "CreatedDate", "PlantCode", "UnitCode", "JobNumber"))   // SCRUM-1018: the numbering codes the projects-edit form maps (SCRUM-944)
         .Add<Discipline>("DisciplineId", e => e.Read("DisciplineMaster.View").Create("DisciplineMaster.Create").Edit("DisciplineMaster.Edit")   // SCRUM-682: reads and writes go through the DisciplineMaster operations; the catalog loads the row into the edit form
-            .Readable("Code", "Name", "Description", "ImportAliases", "TransmittalCode", "IsActive", "CreatedDate").Writable("Code", "Name", "Description", "ImportAliases", "TransmittalCode", "IsActive", "CreatedDate"))   // B5 (SCRUM-1093): activate / deactivate through entity.toggle and the creation date of entity.create
+            .Readable("Code", "Name", "Description", "ImportAliases", "TransmittalCode", "IsActive", "CreatedDate").Writable("Code", "Name", "Description", "ImportAliases", "TransmittalCode", "IsActive", "CreatedDate")
+            .ReadFields("PreProcurement.View", "Code", "Name", "IsActive").ReadFields("ProcurementPackage.Create", "Name", "IsActive").ReadFields("ProcurementPackage.View", "Name"))   // B5 (SCRUM-1093): activate / deactivate through entity.toggle and the creation date of entity.create; SCRUM-1171: the discipline choices and labels of pre-procurement and the procurement packages (B10)
         .Add<SoDPolicy>("SoDPolicyId", e => e.Roles(AdminRoles, AdminRoles)
             .Readable("PermissionAId", "PermissionBId", "Description", "IsActive", "CreatedDate").Writable("PermissionAId", "PermissionBId", "Description", "IsActive", "CreatedDate"))
         .Add<ContractApprovalAuthorityRule>("ContractApprovalAuthorityRuleId", e => e.Roles(AdminRoles, AdminRoles)
@@ -52,7 +53,8 @@ internal static class EntityCatalogDefaults
             .Readable("TagNumber", "Name", "IsActive", "Status",
                 // SCRUM-1095 (Robust DEC B6): every scalar column, so the equipment, maintenance and reliability definitions read the register through the generic providers
                 "EquipmentType", "EquipmentClassId", "ClassificationConfidence", "ClassificationSource", "ProjectId", "DisciplineId", "Manufacturer", "Model", "SerialNumber", "Description",
-                "Area", "PIDNumber", "FunctionalLocationId", "ParentEquipmentId", "InstallationDate", "RelatedMRId", "MRNumberRaw", "PONumberRaw", "CreatedDate").Writable("TagNumber", "Name", "EquipmentType", "ProjectId", "DisciplineId", "Manufacturer", "Model", "SerialNumber", "Description", "Status", "IsActive", "CreatedDate"))   // SCRUM-667: the choices of the AI tag approval form
+                "Area", "PIDNumber", "FunctionalLocationId", "ParentEquipmentId", "InstallationDate", "RelatedMRId", "MRNumberRaw", "PONumberRaw", "CreatedDate").Writable("TagNumber", "Name", "EquipmentType", "ProjectId", "DisciplineId", "Manufacturer", "Model", "SerialNumber", "Description", "Status", "IsActive", "CreatedDate")
+            .ReadFields("WorkOrder.View", "TagNumber", "Description"))   // SCRUM-667: the choices of the AI tag approval form; SCRUM-1171: the equipment tag and description a work order shows (B3)
         .Add<EngineeringDocument>("DocumentId", e => e.Read("EngineeringDocuments.View").Readable("ProjectId", "DisciplineId", "DocumentNo", "Title", "Status", "CommentStatus", "IsActive", "CreatedDate",
             "ApprovedDate", "PlannedDate", "ActualDate"))   // R6 (D-944-07): the Documents count of a project, read as the engineering documents list; B11 (SCRUM-1135): the fields the reports, executive and home figures of B3 read, with the Status/CommentStatus of the PendingApproval, Rejected and ReturnedWithComments rules
         .Add<ApplicationUser>("Id", e => e.Roles(AdminRoles, null).Readable("UserName"))
@@ -81,10 +83,13 @@ internal static class EntityCatalogDefaults
         // Material Master (SCRUM-656): create, edit and activate / deactivate are the generic entity actions; the permissions are the ones of the old controller
         .Add<MaterialItem>("MaterialItemId", e => e.Read("MaterialItem.View").Create("MaterialItem.Create").Edit("MaterialItem.Edit")
             .Readable("MaterialCode", "MaterialType", "Description", "LongDescription", "CategoryId", "DisciplineId", "UomId", "VendorId", "Manufacturer", "ManufacturerPartNumber", "Model", "Size", "MaterialGrade", "Specification", "IsStockItem", "IsCritical", "IsActive", "CreatedDate")
-            .Writable("MaterialCode", "MaterialType", "Description", "LongDescription", "CategoryId", "DisciplineId", "UomId", "VendorId", "Manufacturer", "ManufacturerPartNumber", "Model", "Size", "MaterialGrade", "Specification", "IsStockItem", "IsCritical", "IsActive", "CreatedDate"))
+            .Writable("MaterialCode", "MaterialType", "Description", "LongDescription", "CategoryId", "DisciplineId", "UomId", "VendorId", "Manufacturer", "ManufacturerPartNumber", "Model", "Size", "MaterialGrade", "Specification", "IsStockItem", "IsCritical", "IsActive", "CreatedDate")
+            .ReadFields("IRN.Create", "MaterialCode", "Description", "IsStockItem", "IsActive"))   // SCRUM-1171: the material choices of a new IRN (B10)
         // Vendors (SCRUM-763): create, edit and activate / deactivate are the generic entity actions (the qualification and the risk stay on the vendor services)
         .Add<Vendor>("VendorId", e => e.Read("Vendors.View").Create("Vendors.Create").Edit("Vendors.Edit")
-            .Readable("Name", "VendorCode", "Country", "ContactName", "ContactEmail", "ContactPhone", "IsActive", "CreatedDate").Writable("Name", "VendorCode", "Country", "ContactName", "ContactEmail", "ContactPhone", "IsActive", "CreatedDate"))
+            .Readable("Name", "VendorCode", "Country", "ContactName", "ContactEmail", "ContactPhone", "IsActive", "CreatedDate").Writable("Name", "VendorCode", "Country", "ContactName", "ContactEmail", "ContactPhone", "IsActive", "CreatedDate")
+            // SCRUM-1171: the vendor choices of the purchase order, IRN, procurement package and tender forms (B10)
+            .ReadFields("PurchaseOrder.Create", "Name", "IsActive").ReadFields("IRN.Create", "Name", "IsActive").ReadFields("ProcurementPackage.Edit", "Name", "IsActive").ReadFields("Tender.Edit", "Name", "IsActive"))
         // Spare parts (W2): the controller has no permission check beyond signing in
         .Add<SparePart>("SparePartId", e => e.Readable("PartNumber", "PartName", "Manufacturer", "Model", "Unit", "Description", "QuantityOnHand", "MinStockLevel", "ReorderPoint", "StorageLocation", "IsActive", "CreatedDate")
             .Writable("PartNumber", "PartName", "Manufacturer", "Model", "Unit", "Description", "QuantityOnHand", "MinStockLevel", "ReorderPoint", "StorageLocation", "IsActive", "CreatedDate"))
@@ -104,7 +109,8 @@ internal static class EntityCatalogDefaults
         // B5 PPL (SCRUM-1108): maintenance teams and nodes, with the permissions TeamOperations checks (Team.View, Team.Create, Team.Edit). Read only for now; the writes stay on the Team operations,
         // which also keep a user without SystemAdmin or EngineeringManager to the teams of their own discipline, until the team slice moves that scope into definitions
         .Add<Team>("TeamId", e => e.Read("Team.View").Create("Team.Create").Edit("Team.Edit")
-            .Readable("Code", "Name", "MaintenanceGroupId", "SupervisorEmployeeId", "Shift", "ParentTeamId", "NodeKind", "IsActive", "CreatedDate"))
+            .Readable("Code", "Name", "MaintenanceGroupId", "SupervisorEmployeeId", "Shift", "ParentTeamId", "NodeKind", "IsActive", "CreatedDate")
+            .ReadFields("WorkOrder.View", "Name"))   // SCRUM-1171: the team name a work order shows (B3)
         // SCRUM-1095 (Robust DEC B6): the shared equipment and asset tables for the generic entity provider. The permissions are the ones the operations check today; Writable is what
         // the create operations write plus the active switch. Maintenance master data: MaintenanceMasterData.View / Create / Edit
         .Add<EquipmentClass>("EquipmentClassId", e => e.Read("MaintenanceMasterData.View").Create("MaintenanceMasterData.Create").Edit("MaintenanceMasterData.Edit")
@@ -259,7 +265,10 @@ internal static class EntityCatalogDefaults
         // operations checked. Create, status changes and quotations stay on IMaterialRequisitionOperations until the write and workflow recipe is on main
         .Add<MaterialRequisition>("MRId", e => e.Read("MaterialRequisition.View")
             .Readable("MRNumber", "ProjectId", "ProcurementPackageId", "DisciplineId", "EquipmentTagNumber", "Description", "RequiredDate", "ResponsibleEngineerId", "Status",
-                "RelatedDocumentId", "IsActive", "CreatedDate"))
+                "RelatedDocumentId", "IsActive", "CreatedDate")
+            // SCRUM-1171: the requisition choices of pre-procurement and the procurement package edit form (B10, agreed by B9)
+            .ReadFields("PreProcurement.View", "MRNumber", "Description", "Status", "IsActive", "ProcurementPackageId")
+            .ReadFields("ProcurementPackage.Edit", "MRNumber", "Description", "Status", "IsActive", "ProcurementPackageId"))
         // Robust DEC B4 COR, cartable (SCRUM-1075): a personal reminder and a personal routing rule belong to their owner (OwnerUserId): the owner alone reads, switches, completes and
         // deletes them, with no bypass, as the Cartable operations had it (they checked no permission: the signed-in user and the owner decide). The lists, add and save stay operations
         .Add<LetterReminder>("LetterReminderId", e => e.Owner("OwnerUserId").Readable("IsDone").Writable("IsDone"))
