@@ -13,14 +13,15 @@
   },
   "payload": {
     "kind": "handler",
-    "handler": "operation.invoke",
+    "handler": "entity.update",
     "parameters": {
-      "model": "FailureMode",
-      "action": "SetActive",
-      "args": {
-        "failureModeId": "field:failureModeId",
-        "active": "field:active"
-      }
+      "entity": "FailureMode",
+      "map": {
+        "active": "IsActive"
+      },
+      "required": [
+        "IsActive"
+      ]
     },
     "success": {
       "en": "Catalogue saved.",

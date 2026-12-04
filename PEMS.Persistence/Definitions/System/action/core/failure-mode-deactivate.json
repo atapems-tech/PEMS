@@ -13,13 +13,19 @@
   },
   "payload": {
     "kind": "handler",
-    "handler": "operation.invoke",
+    "handler": "entity.update",
     "parameters": {
-      "model": "FailureMode",
-      "action": "SetActive",
-      "args": {
-        "failureModeId": "field:id",
-        "active": "literal:false"
+      "entity": "FailureMode",
+      "map": {
+        "active": "IsActive"
+      },
+      "transform": {
+        "IsActive": [
+          {
+            "kind": "compute",
+            "expression": "false"
+          }
+        ]
       }
     },
     "success": {
