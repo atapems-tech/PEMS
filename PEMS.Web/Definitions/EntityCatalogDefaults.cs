@@ -194,7 +194,9 @@ internal static class EntityCatalogDefaults
             .Writable("Title", "MeetingDate", "Location", "OrganizerName", "ProjectId", "Agenda", "MinutesNotes", "Status"))
         .Add<MeetingAttendee>("MeetingAttendeeId", e => e.Readable("MeetingId", "EmployeeId", "ExternalName", "IsRequired", "Attended")
             .Writable("MeetingId", "EmployeeId", "ExternalName", "IsRequired", "Attended"))
-        .Add<TaskItem>("TaskItemId", e => e.Readable("RelatedType", "RelatedId"))   // only counted by the meeting list (its action items)
+        .Add<TaskItem>("TaskItemId", e => e.Readable("RelatedType", "RelatedId", "WorkSpaceId"))   // counted by the meeting list (its action items); B5 (SCRUM-1113): WorkSpaceId for the tm row scope path "WorkSpace.IsActive" (B11 3d)
+        // B5 PPL (SCRUM-1113): the task manager space, read only, for the tm row scope (a task of an inactive space is no member task); Task.View is the permission the tm reads check
+        .Add<WorkSpace>("WorkSpaceId", e => e.Read("Task.View").Readable("IsActive"))
         // Production product catalog (SCRUM-1064, Robust DEC B2): the Production.Products / ProductChoices operations checked Production.View, ProductionProduct.Create checked Production.Create;
         // IsActive and CreatedDate keep the entity's initial values on create, as the service set them
         .Add<ProductionProduct>("ProductionProductId", e => e.Read("Production.View").Create("Production.Create").Edit("Production.Edit").Delete("Production.Delete")

@@ -3,6 +3,12 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-04 - SCRUM-1113: Robust DEC B5, the task manager space registered read only (hamid)
+
+### Added
+
+- `WorkSpace` is registered in the entity catalog, read only, with `Task.View` (the permission the task manager reads check) and `IsActive` readable, and `TaskItem.WorkSpaceId` is readable. B11's row rule uses both to require an active space ("WorkSpace.IsActive") for a member's tasks. No screen changes.
+
 ## 2026-12-04 - SCRUM-1127: Robust DEC B7, the job plan list and head on the generic entity grid (hamid)
 
 ### Changed
