@@ -13,10 +13,19 @@
   },
   "payload": {
     "kind": "grid",
-    "provider": "operation",
+    "provider": "entity",
     "parameters": {
-      "model": "VdrDetail",
-      "action": "Disciplines"
-    }
+      "entity": "Discipline",
+      "fields": [
+        "Name"
+      ],
+      "sort": [
+        "Name"
+      ],
+      "where": {
+        "IsActive": true
+      }
+    },
+    "permission": "VDR.View"
   }
 }

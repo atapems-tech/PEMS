@@ -41,6 +41,8 @@ internal static class EntityCatalogDefaults
             .ReadFields("PreProcurement.View", "Code", "Name", "IsActive").ReadFields("ProcurementPackage.Create", "Name", "IsActive").ReadFields("ProcurementPackage.View", "Name")
             // SCRUM-1135: the discipline choices of the engineering documents list and forms (B11; B5 agrees)
             .ReadFields("EngineeringDocuments.View", "Name", "IsActive")
+            // SCRUM-1134: the discipline choices of the VDR submit-review form (B11; B5 agrees)
+            .ReadFields("VDR.View", "Name", "IsActive")
             // SCRUM-1181: the discipline of a maintenance group (B5 team-groups); the employee form choices of B5 (roles)
             .ReadFields("Team.View", "Name").ReadFieldsForRoles(OrganizationRoles, "Name", "IsActive"))   // B5 (SCRUM-1093): activate / deactivate through entity.toggle and the creation date of entity.create; SCRUM-1171: the discipline choices and labels of pre-procurement and the procurement packages (B10)
         .Add<SoDPolicy>("SoDPolicyId", e => e.Roles(AdminRoles, AdminRoles)
@@ -108,6 +110,8 @@ internal static class EntityCatalogDefaults
             .ReadFields("PurchaseOrder.Create", "Name", "IsActive").ReadFields("IRN.Create", "Name", "IsActive").ReadFields("ProcurementPackage.Edit", "Name", "IsActive").ReadFields("Tender.Edit", "Name", "IsActive")
             // SCRUM-1121: the vendor filter of the MDB list (B11; B10 agrees)
             .ReadFields("MDB.View", "Name", "IsActive")
+            // SCRUM-1134: the vendor filter of the VDR list, every vendor (B11; B10 agrees)
+            .ReadFields("VDR.View", "Name")
             // SCRUM-1181: the employee form choices of B5 (roles)
             .ReadFieldsForRoles(OrganizationRoles, "Name", "IsActive"))
         // Spare parts (W2): the controller has no permission check beyond signing in

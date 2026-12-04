@@ -3,6 +3,16 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-04 - SCRUM-1134: VDR discipline and vendor choices on the generic entity providers (hamid)
+
+### Changed
+
+- SCRUM-1134 (Robust DEC B11, unit vdr): the discipline and vendor choices of the VDR screens read `Discipline` and `Vendor` through the generic `entity` and `entity-options` providers, with the permission `VDR.View`.
+  - `vdr-disciplines(-opts)` (the submit-review form) list the active disciplines by name.
+  - `vdr-vendors` (the list filter) lists every vendor, inactive ones included, by name, as before. The `vdr` page filter reads `vendorId`/`name`.
+  - Read grants: `Discipline` `VDR.View` → `Name`, `IsActive` (B5 agrees); `Vendor` `VDR.View` → `Name` (B10 agrees).
+  - The unused operations `VdrDetail.Disciplines` and `DocumentPage.VdrVendors` are removed.
+
 ## 2026-12-04 - SCRUM-1177: the entity grid's fixed where speaks the shared filter grammar (hamid)
 
 ### Added

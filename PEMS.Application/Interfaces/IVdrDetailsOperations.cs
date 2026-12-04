@@ -53,9 +53,6 @@ public interface IVdrDetailsOperations
     [PEMS.Application.Common.PemsOperation("VdrDetail", "SubmissionOptions", "VDR.View")]
     Task<List<VdrChoice>> SubmissionOptionsAsync(int id);
 
-    [PEMS.Application.Common.PemsOperation("VdrDetail", "Disciplines", "VDR.View")]
-    Task<List<VdrChoice>> DisciplinesAsync();
-
     /// <summary>A pin put on a page of the viewer is a comment of the submission whose main file is shown (the same comment the Add comment form makes, with the note as its text).</summary>
     [PEMS.Application.Common.PemsOperation("VdrDetail", "AddPin", "VDR.Edit")]
     Task<VdrPinAnswer> AddPinAsync(int fileId, int page, double x, double y, string note, string? userName);
