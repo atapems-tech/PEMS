@@ -62,12 +62,6 @@ public interface IProductionOperations
     [PEMS.Application.Common.PemsOperation("Production", "BatchHead", "Production.View")]
     Task<List<ProductionBatchRow>> BatchHeadAsync(int id);
 
-    [PEMS.Application.Common.PemsOperation("Production", "MaterialChoices", "Production.View")]
-    Task<List<ReportChoiceRow>> MaterialChoicesAsync();
-
-    [PEMS.Application.Common.PemsOperation("Production", "EmployeeChoices", "Production.View")]
-    Task<List<ReportChoiceRow>> EmployeeChoicesAsync();
-
     [PEMS.Application.Common.PemsOperation("Production", "ShiftChoices", "Production.View")]
     Task<List<ReportChoiceRow>> ShiftChoicesAsync();
 

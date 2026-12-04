@@ -5,20 +5,21 @@
   "version": 1,
   "title": {
     "en": "People",
-    "fa": "People"
+    "fa": "افراد"
   },
   "description": {
     "en": "People",
-    "fa": "People"
+    "fa": "افراد"
   },
   "payload": {
     "kind": "provider",
-    "provider": "operation-options",
+    "provider": "entity-options",
     "parameters": {
-      "model": "Production",
-      "action": "EmployeeChoices",
-      "value": "value",
-      "label": "label"
+      "entity": "Employee",
+      "value": "EmployeeId",
+      "label": "{FirstName} {LastName}",
+      "active": "IsActive",
+      "orderBy": "FirstName"
     }
   }
 }
