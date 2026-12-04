@@ -453,8 +453,8 @@
               "en": "Losses",
               "fa": "افت‌ها"
             },
-            "url": "/d/production-run-losses?f.id={{params.id|url}}",
-            "idField": "id",
+            "url": "/d/production-run-losses?f.productionRunId=eq:{{params.id|url}}",
+            "idField": "productionLossId",
             "columns": [
               {
                 "key": "quantity",
@@ -474,7 +474,7 @@
                 "width": 70
               },
               {
-                "key": "category",
+                "key": "lossCategory",
                 "header": {
                   "en": "Category",
                   "fa": "دسته"
@@ -518,8 +518,8 @@
               "en": "Events",
               "fa": "رویدادها"
             },
-            "url": "/d/production-run-events?f.id={{params.id|url}}",
-            "idField": "id",
+            "url": "/d/production-run-events?f.productionRunId=eq:{{params.id|url}}",
+            "idField": "productionEventId",
             "columns": [
               {
                 "key": "eventDate",

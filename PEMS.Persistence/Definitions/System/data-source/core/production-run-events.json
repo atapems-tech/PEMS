@@ -13,13 +13,28 @@
   },
   "payload": {
     "kind": "grid",
-    "provider": "operation",
+    "provider": "entity",
     "parameters": {
-      "model": "Production",
-      "action": "RunEvents",
-      "args": {
-        "id": "param:id"
-      }
+      "entity": "ProductionEvent",
+      "fields": [
+        "ProductionEventId",
+        "ProductionRunId",
+        "EventType",
+        "EventDate",
+        "EmployeeId",
+        "Details"
+      ],
+      "sort": [
+        "-ProductionEventId"
+      ],
+      "lookups": [
+        {
+          "name": "employee",
+          "entity": "Employee",
+          "foreignKey": "EmployeeId",
+          "label": "{FirstName} {LastName}"
+        }
+      ]
     }
   }
 }

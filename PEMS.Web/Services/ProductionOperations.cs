@@ -45,8 +45,6 @@ public sealed class ProductionOperations(IProductionOrderService orders, IProduc
 
     public async Task<List<ProductionInputRow>> RunInputsAsync(int id) => (await runs.GetByIdAsync(id))?.Inputs.Select(i => new ProductionInputRow(i.ProductionInputId, i.MaterialCode, i.Quantity, i.UomCode ?? "", i.SourceBatchNumber ?? "", i.PostedToInventory, i.EmployeeName ?? "", i.TransactionDate, i.Notes ?? "")).ToList() ?? [];
     public async Task<List<ProductionOutputRow>> RunOutputsAsync(int id) => (await runs.GetByIdAsync(id))?.Outputs.Select(o => new ProductionOutputRow(o.ProductionOutputId, o.MaterialCode, o.ProductionBatchId, o.BatchNumber, o.Quantity, o.UomCode ?? "", o.OutputClassification, o.PostedToInventory, o.EmployeeName ?? "", o.TransactionDate, o.Notes ?? "")).ToList() ?? [];
-    public async Task<List<ProductionLossRow>> RunLossesAsync(int id) => (await runs.GetByIdAsync(id))?.Losses.Select(Row).ToList() ?? [];
-    public async Task<List<ProductionEventRow>> RunEventsAsync(int id) => (await runs.GetByIdAsync(id))?.Events.Select(e => new ProductionEventRow(e.ProductionEventId, e.EventType, e.EventDate, e.EmployeeName ?? "", e.Details ?? "")).ToList() ?? [];
     public async Task<List<ProductionBatchRow>> BatchHeadAsync(int id) => await runs.GetBatchByIdAsync(id) is { } b ? [Row(b)] : [];
 
     public async Task<List<ProductionRecipeRow>> RecipesAsync(string? search = null, string? mode = null)
