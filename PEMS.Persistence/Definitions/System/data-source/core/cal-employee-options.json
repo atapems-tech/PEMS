@@ -13,10 +13,26 @@
   },
   "payload": {
     "kind": "grid",
-    "provider": "operation",
+    "provider": "entity",
     "parameters": {
-      "model": "WorkOrderPage",
-      "action": "CalendarEmployeeOptions"
+      "entity": "Employee",
+      "fields": [
+        "FirstName",
+        "LastName"
+      ],
+      "sort": [
+        "FirstName",
+        "LastName"
+      ],
+      "where": {
+        "IsActive": true
+      },
+      "labels": [
+        {
+          "name": "fullName",
+          "template": "{FirstName} {LastName}"
+        }
+      ]
     }
   }
 }
