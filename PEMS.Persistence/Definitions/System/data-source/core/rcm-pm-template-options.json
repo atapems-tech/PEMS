@@ -13,15 +13,17 @@
   },
   "payload": {
     "kind": "provider",
-    "provider": "operation-options",
+    "provider": "entity-options",
     "parameters": {
-      "model": "RcmFmeaPage",
-      "action": "PmTemplateOptions",
-      "value": "value",
-      "label": "label",
-      "args": {
-        "equipmentClassId": "param:equipmentClassId"
-      }
+      "entity": "PMTemplate",
+      "value": "PMTemplateId",
+      "label": "Name",
+      "active": "IsActive",
+      "orderBy": "Name",
+      "where": {
+        "EquipmentClassId": "param:equipmentClassId"
+      },
+      "limit": 5000
     }
   }
 }

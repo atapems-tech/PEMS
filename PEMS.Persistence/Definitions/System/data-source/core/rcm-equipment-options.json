@@ -13,15 +13,17 @@
   },
   "payload": {
     "kind": "provider",
-    "provider": "operation-options",
+    "provider": "entity-options",
     "parameters": {
-      "model": "RcmFmeaPage",
-      "action": "EquipmentOptions",
-      "value": "value",
-      "label": "label",
-      "args": {
-        "equipmentClassId": "param:equipmentClassId"
-      }
+      "entity": "Equipment",
+      "value": "EquipmentId",
+      "label": "{TagNumber} - {Name}",
+      "active": "IsActive",
+      "orderBy": "TagNumber",
+      "where": {
+        "EquipmentClassId": "param:equipmentClassId"
+      },
+      "limit": 5000
     }
   }
 }

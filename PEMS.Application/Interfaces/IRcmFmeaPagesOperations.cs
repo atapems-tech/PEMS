@@ -35,15 +35,6 @@ public interface IRcmFmeaPagesOperations
     [PEMS.Application.Common.PemsOperation("RcmFmeaPage", "RcmDecisions", "RCMFMEA.View")]
     Task<List<RcmDecisionRow>> RcmDecisionsAsync(int equipmentClassId);
 
-    [PEMS.Application.Common.PemsOperation("RcmFmeaPage", "FailureModeOptions", "RCMFMEA.View")]
-    Task<List<RcmChoice>> FailureModeOptionsAsync(int equipmentClassId);
-
-    [PEMS.Application.Common.PemsOperation("RcmFmeaPage", "PmTemplateOptions", "RCMFMEA.View")]
-    Task<List<RcmChoice>> PmTemplateOptionsAsync(int equipmentClassId);
-
-    [PEMS.Application.Common.PemsOperation("RcmFmeaPage", "EquipmentOptions", "RCMFMEA.View")]
-    Task<List<RcmChoice>> EquipmentOptionsAsync(int equipmentClassId);
-
     [PEMS.Application.Common.PemsOperation("RcmFmeaPage", "DraftFmeaOptions", "RCMFMEA.View")]
     Task<List<RcmChoice>> DraftFmeaOptionsAsync(int equipmentClassId);
 
