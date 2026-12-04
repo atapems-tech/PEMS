@@ -5,20 +5,21 @@
   "version": 1,
   "title": {
     "en": "Work centers",
-    "fa": "Work centers"
+    "fa": "مراکز کاری"
   },
   "description": {
     "en": "Work centers",
-    "fa": "Work centers"
+    "fa": "مراکز کاری"
   },
   "payload": {
     "kind": "provider",
-    "provider": "operation-options",
+    "provider": "entity-options",
     "parameters": {
-      "model": "Production",
-      "action": "WorkCenterChoices",
-      "value": "value",
-      "label": "label"
+      "entity": "ProductionWorkCenter",
+      "value": "ProductionWorkCenterId",
+      "label": "{Code} {Name}",
+      "active": "IsActive",
+      "orderBy": "Code"
     }
   }
 }

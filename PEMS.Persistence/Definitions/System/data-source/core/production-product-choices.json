@@ -13,12 +13,13 @@
   },
   "payload": {
     "kind": "provider",
-    "provider": "operation-options",
+    "provider": "entity-options",
     "parameters": {
-      "model": "Production",
-      "action": "ProductChoices",
-      "value": "value",
-      "label": "label"
+      "entity": "ProductionProduct",
+      "value": "ProductionProductId",
+      "label": "{Code} - {Name}",
+      "active": "IsActive",
+      "orderBy": "Code"
     }
   }
 }
