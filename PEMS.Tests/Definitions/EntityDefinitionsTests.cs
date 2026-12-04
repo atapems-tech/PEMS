@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using PEMS.Application.Definitions;
 using PEMS.Application.Grids;
+using PEMS.Application.Interfaces;
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
 using PEMS.Persistence.Identity;
@@ -198,6 +199,60 @@ public sealed class EntityDefinitionsTests
         Assert.Equal("کد تکراری است.", again.FieldErrors["code"].Resolve(new CultureInfo("fa")));
         using var after = PemsDbContextFactory.CreateInMemory(db);
         Assert.Equal(1, await after.MaterialUOMs.CountAsync());
+    }
+
+    // ---- SCRUM-1064 (B2): the write transform (a default when blank) and the signed-in user values of a write
+
+    [Fact]
+    public async Task A_transform_default_fills_a_blank_value_before_the_required_check_and_keeps_a_given_one()
+    {
+        var (scopes, db) = Setup();
+        var create = new EntityCreateAction(scopes, Catalog);
+        var p = JsonNode.Parse("""{"entity":"MaterialUOM","map":{"code":"Code","name":"Name","conversionFactor":"ConversionFactor"},"required":["Code","Name"],"transform":{"Name":[{"kind":"default","value":"Unnamed"}],"ConversionFactor":[{"kind":"default","value":1,"blankBelow":0.001}]}}""")!.AsObject();
+        ActionInvocation Act(params (string, string?)[] values) => new(values.ToDictionary(v => v.Item1, v => v.Item2), "en", ["Admin"], "x", p);
+        Assert.Empty(create.ValidateParameters(p));
+        Assert.True((await create.ExecuteAsync(Act(("code", "A"), ("name", " "), ("conversionFactor", "")), CancellationToken.None)).Ok);   // blank: the defaults, and Name passes required
+        Assert.True((await create.ExecuteAsync(Act(("code", "B"), ("name", "Bee"), ("conversionFactor", "0")), CancellationToken.None)).Ok);  // 0 is below blankBelow
+        Assert.True((await create.ExecuteAsync(Act(("code", "C"), ("name", "Sea"), ("conversionFactor", "2.5")), CancellationToken.None)).Ok); // given values stay
+        Assert.Contains("code", (await create.ExecuteAsync(Act(("code", " "), ("name", "x")), CancellationToken.None)).FieldErrors!.Keys);   // a property without steps is required as posted
+        using var ctx = PemsDbContextFactory.CreateInMemory(db);
+        var rows = await ctx.MaterialUOMs.OrderBy(u => u.Code).Select(u => new { u.Code, u.Name, u.ConversionFactor }).ToListAsync();
+        Assert.Equal(["A Unnamed 1", "B Bee 1", "C Sea 2.5"], rows.Select(r => $"{r.Code} {r.Name} {r.ConversionFactor?.ToString(CultureInfo.InvariantCulture)}"));
+    }
+
+    [Fact]
+    public async Task A_write_takes_the_signed_in_user_s_values_and_a_user_without_an_employee_leaves_it_empty()
+    {
+        var db = "ent-" + Guid.NewGuid();
+        var user = new FakeCurrentUserContext { EmployeeId = 11 };
+        var sp = new ServiceCollection().AddScoped(_ => PemsDbContextFactory.CreateInMemory(db)).AddSingleton<IDefinitionAccess>(new Access(_ => true))
+            .AddSingleton<ICurrentUserContext>(user).BuildServiceProvider();
+        var scopes = sp.GetRequiredService<IServiceScopeFactory>();
+        var catalog = new EntityCatalog().Add<TaskItem>("TaskItemId", e => e.Readable("Title", "AssignedToEmployeeId", "AssignedByName").Writable("Title", "AssignedToEmployeeId", "AssignedByName"));
+        var p = JsonNode.Parse("""{"entity":"TaskItem","map":{"title":"Title","assignee":"AssignedToEmployeeId"},"transform":{"AssignedToEmployeeId":[{"kind":"default","value":"$user.employeeId"}]},"defaults":{"AssignedByName":"$user.name"}}""")!.AsObject();
+        ActionInvocation Act(params (string, string?)[] values) => new(values.ToDictionary(v => v.Item1, v => v.Item2), "en", ["Admin"], "ana", p);
+        var create = new EntityCreateAction(scopes, catalog);
+        Assert.True((await create.ExecuteAsync(Act(("title", "mine"), ("assignee", "")), CancellationToken.None)).Ok);
+        Assert.True((await create.ExecuteAsync(Act(("title", "given"), ("assignee", "12")), CancellationToken.None)).Ok);
+        user.EmployeeId = null;
+        Assert.True((await create.ExecuteAsync(Act(("title", "nobody's"), ("assignee", null)), CancellationToken.None)).Ok);
+        int id;
+        using (var before = PemsDbContextFactory.CreateInMemory(db)) id = (await before.TaskItems.SingleAsync(t => t.Title == "nobody's")).TaskItemId;
+        user.EmployeeId = 13;
+        Assert.True((await new EntityUpdateAction(scopes, catalog).ExecuteAsync(Act(("id", id.ToString(CultureInfo.InvariantCulture)), ("title", "now mine"), ("assignee", " ")), CancellationToken.None)).Ok);
+        using var ctx = PemsDbContextFactory.CreateInMemory(db);
+        var rows = await ctx.TaskItems.OrderBy(t => t.TaskItemId).Select(t => new { t.Title, t.AssignedToEmployeeId, t.AssignedByName }).ToListAsync();
+        Assert.Equal(["mine 11 ana", "given 12 ana", "now mine 13 ana"], rows.Select(r => $"{r.Title} {r.AssignedToEmployeeId?.ToString(CultureInfo.InvariantCulture)} {r.AssignedByName}"));
+
+        IEnumerable<string> Errors(string json) => create.ValidateParameters(JsonNode.Parse(json)!.AsObject()).Select(e => e.Pointer + " " + e.Code);
+        Assert.Empty(Errors(p.ToJsonString()));
+        Assert.Contains("/transform/Title/0/value wrong-type", Errors("""{"entity":"TaskItem","map":{"title":"Title"},"transform":{"Title":[{"kind":"default","value":"$user.employeeId"}]}}"""));
+        Assert.Contains("/defaults/AssignedToEmployeeId wrong-type", Errors("""{"entity":"TaskItem","map":{"title":"Title"},"defaults":{"AssignedToEmployeeId":"$user.name"}}"""));
+        Assert.Contains("/transform/Title/0/kind unknown-kind", Errors("""{"entity":"TaskItem","map":{"title":"Title"},"transform":{"Title":[{"kind":"shout"}]}}"""));
+        Assert.Contains("/transform/Title/0/value required", Errors("""{"entity":"TaskItem","map":{"title":"Title"},"transform":{"Title":[{"kind":"default"}]}}"""));
+        Assert.Contains("/transform/Title/0/blankBelow wrong-type", Errors("""{"entity":"TaskItem","map":{"title":"Title"},"transform":{"Title":[{"kind":"default","value":"x","blankBelow":1}]}}"""));
+        Assert.Contains("/transform/Nope not-writable", Errors("""{"entity":"TaskItem","map":{"title":"Title"},"transform":{"Nope":[]}}"""));
+        Assert.Contains("/transform wrong-type", Errors("""{"entity":"TaskItem","map":{"title":"Title"},"transform":[]}"""));
     }
 
     [Fact]

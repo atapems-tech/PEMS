@@ -1062,7 +1062,7 @@ public sealed class EntityRecordLoader(IServiceScopeFactory scopes, EntityCatalo
         var method = typeof(EntityRecordLoader).GetMethod(nameof(Find), BindingFlags.NonPublic | BindingFlags.Static)!.MakeGenericMethod(entity.ClrType);
         var row = await (Task<object?>)method.Invoke(null, [db, entity.KeyProperty, id, visible, ct])!;
         // a settings row that does not exist yet (created on first save) shows the defaults of the definition
-        if (row is null && source["defaults"] is JsonObject defaults) return map.ToDictionary(m => m.Key, m => defaults[m.Key] is { } d ? EntityJson.Show(EntityJson.Convert(typeof(string), d)) : null, StringComparer.Ordinal);
+        if (row is null && source["defaults"] is JsonObject defaults) return map.ToDictionary(m => m.Key, m => defaults[m.Key] is { } d && !EntityFilters.IsUserValue(d) ? EntityJson.Show(EntityJson.Convert(typeof(string), d)) : null, StringComparer.Ordinal);   // SCRUM-1064: a user value is resolved on the write, never shown
         if (row is null) return null;
         return map.ToDictionary(m => m.Key, m => (string?)EntityJson.Show(entity.ClrType.GetProperty(EntityJson.Str(m.Value)!)!.GetValue(row)), StringComparer.Ordinal);
     }
@@ -1076,7 +1076,9 @@ public sealed class EntityRecordLoader(IServiceScopeFactory scopes, EntityCatalo
 
 /// <summary>
 /// The write handlers of the entity layer: <c>entity.create</c>, <c>entity.update</c>, <c>entity.delete</c> and <c>entity.toggle</c> share one parameter vocabulary:
-/// <c>entity</c>; <c>map</c> (form field to property, create and update); <c>required</c>; <c>defaults</c> (create; a literal, <c>"$now"</c> or <c>"$utcnow"</c>); <c>unique</c> (<c>{ fields, message, ignoreEmpty, symmetric, where }</c>: no other row
+/// <c>entity</c>; <c>map</c> (form field to property, create and update); <c>required</c>; <c>defaults</c> (create; a literal, <c>"$now"</c>, <c>"$utcnow"</c> or a signed-in user value, <c>"$user.employeeId"</c>, <c>"$user.id"</c> or <c>"$user.name"</c>);
+/// <c>transform</c> (create and update, SCRUM-1064: property to an ordered list of steps that run after <c>map</c> and before <c>required</c> and every rule; the kind <c>default</c> sets <c>value</c>, a literal or
+/// one of the values <c>defaults</c> takes, when the property is blank, with <c>blankBelow</c> a number below it is blank too; a transformed property is required on its value after the steps); <c>unique</c> (<c>{ fields, message, ignoreEmpty, symmetric, where }</c>: no other row
 /// may have the same values, text compared without case, an empty value skipped when <c>ignoreEmpty</c>; <c>symmetric</c> with two fields makes (A, B) and (B, A) the same pair; <c>where</c> limits the rows compared, e.g. only active ones); <c>deny</c> (<c>{ when, message }</c>: an expression over <c>row</c> (the current row), <c>values</c> and
 /// <c>user</c>; the first that holds refuses); <c>property</c> (toggle: the bool property); <c>deactivate</c> (delete: a bool property set to false instead of removing the row); <c>redirect</c> (create: a path with
 /// <c>{Property}</c> placeholders of the new row); <c>validate</c> (create and update, SCRUM-774: <c>{ model, action, args }</c>, a <c>[PemsOperation]</c> that runs before the write with the form values, usually
@@ -1115,8 +1117,9 @@ public abstract class EntityWriteAction(IServiceScopeFactory scopes, EntityCatal
             {
                 var pi = entity.ClrType.GetProperty(name);
                 if (pi is null || !EntityJson.Supported(pi.PropertyType)) errors.Add(new("/defaults/" + name, "not-writable", "Def_Err_NotWritable", $"'{name}' is not a settable property of {entity.Name}."));
-                else if (EntityJson.Convert(pi.PropertyType, v) is EntityJson.NotConvertible) errors.Add(new("/defaults/" + name, "wrong-type", "Def_Err_Type", $"The default of '{name}' does not fit its type."));
+                else if (!FitsValue(pi, v)) errors.Add(new("/defaults/" + name, "wrong-type", "Def_Err_Type", $"The default of '{name}' does not fit its type."));
             }
+        errors.AddRange(CheckTransform(parameters["transform"], entity));
         if (parameters["unique"] is JsonArray unique)
             for (var i = 0; i < unique.Count; i++)
             {
@@ -1165,8 +1168,104 @@ public abstract class EntityWriteAction(IServiceScopeFactory scopes, EntityCatal
 
     protected abstract Task<ActionOutcome> RunAsync(PEMSDbContext db, EntityRegistration entity, JsonObject p, ActionInvocation invocation, CancellationToken ct);
 
-    /// <summary>Applies the mapped form values to a row; the first value that does not fit refuses on its field.</summary>
-    protected static ActionOutcome? Apply(EntityRegistration entity, JsonObject p, ActionInvocation invocation, object row)
+    /// <summary>SCRUM-1064: whether a value of <c>defaults</c> or of a transform step fits the property: a literal of its type, or a signed-in user value of its type (<see cref="EntityFilters.FitsUserValue"/>).</summary>
+    private static bool FitsValue(PropertyInfo pi, JsonNode? value)
+        => EntityFilters.IsUserValue(value)
+            ? EntityFilters.FitsUserValue(Nullable.GetUnderlyingType(pi.PropertyType) ?? pi.PropertyType, (string)value!)
+            : EntityJson.Convert(pi.PropertyType, value) is not EntityJson.NotConvertible;
+
+    /// <summary>SCRUM-1064: the kinds of a <c>transform</c> step. B5 adds its normalize kinds here.</summary>
+    private static readonly string[] TransformKinds = ["default"];
+
+    /// <summary>SCRUM-1064: checks <c>transform</c>: an object of settable properties, each with a list of steps of a known kind.</summary>
+    private static IEnumerable<DefinitionFieldError> CheckTransform(JsonNode? transform, EntityRegistration entity)
+    {
+        if (transform is null) yield break;
+        if (transform is not JsonObject properties) { yield return new DefinitionFieldError("/transform", "wrong-type", "Def_Err_Type", "transform is an object: property to a list of steps."); yield break; }
+        foreach (var (name, list) in properties)
+        {
+            var at = "/transform/" + name;
+            var pi = entity.ClrType.GetProperty(name);
+            if (pi is null || !EntityJson.Supported(pi.PropertyType)) { yield return new DefinitionFieldError(at, "not-writable", "Def_Err_NotWritable", $"'{name}' is not a settable property of {entity.Name}."); continue; }
+            if (list is not JsonArray steps) { yield return new DefinitionFieldError(at, "wrong-type", "Def_Err_Type", "The steps of a property are a list."); continue; }
+            for (var i = 0; i < steps.Count; i++)
+            {
+                if (steps[i] is not JsonObject step) { yield return new DefinitionFieldError($"{at}/{i}", "wrong-type", "Def_Err_Type", "A step is an object { kind, ... }."); continue; }
+                var kind = EntityJson.Str(step["kind"]);
+                if (kind is null || !TransformKinds.Contains(kind)) { yield return new DefinitionFieldError($"{at}/{i}/kind", "unknown-kind", "Def_Err_Type", $"kind is one of: {string.Join(", ", TransformKinds)}."); continue; }
+                if (step["value"] is not { } value) yield return new DefinitionFieldError($"{at}/{i}/value", "required", "Def_Err_Required", "A default step needs a value.");
+                else if (!FitsValue(pi, value)) yield return new DefinitionFieldError($"{at}/{i}/value", "wrong-type", "Def_Err_Type", $"The value of '{name}' does not fit its type.");
+                if (step["blankBelow"] is { } below && (!IsNumber(pi.PropertyType) || below is not JsonValue bv || bv.GetValueKind() != JsonValueKind.Number))
+                    yield return new DefinitionFieldError($"{at}/{i}/blankBelow", "wrong-type", "Def_Err_Type", "blankBelow is a number, on a number property.");
+            }
+        }
+    }
+
+    private static bool IsNumber(Type type)
+        => (Nullable.GetUnderlyingType(type) ?? type) is var t && (t == typeof(int) || t == typeof(long) || t == typeof(short) || t == typeof(decimal) || t == typeof(double) || t == typeof(float));
+
+    /// <summary>SCRUM-1064: whether the definition names a signed-in user value in <c>defaults</c> or <c>transform</c>, so the user is resolved only when needed.</summary>
+    protected static bool NamesUserValue(JsonObject p)
+        => (p["defaults"] as JsonObject)?.Any(d => EntityFilters.IsUserValue(d.Value)) == true
+           || (p["transform"] as JsonObject)?.Any(t => (t.Value as JsonArray)?.OfType<JsonObject>().Any(step => EntityFilters.IsUserValue(step["value"])) == true) == true;
+
+    /// <summary>SCRUM-1064: the signed-in user of the invocation, by the one resolver of the user values (<see cref="SignedInUser"/>); null when the definition names no user value.</summary>
+    protected SignedInUser? UserOf(JsonObject p, ActionInvocation invocation)
+    {
+        if (!NamesUserValue(p)) return null;
+        using var scope = ActionScope.Open(scopes);
+        return SignedInUser.From(scope.ServiceProvider, invocation.UserName);
+    }
+
+    /// <summary>
+    /// SCRUM-1064: sets a value of <c>defaults</c> or of a transform step. A user value is resolved on the server; a user without it (no linked employee) gives null, and a property that cannot be
+    /// null is then left as it is (a required one is refused by <c>required</c>).
+    /// </summary>
+    protected static void SetDefault(PropertyInfo pi, object row, JsonNode? value, SignedInUser? user)
+    {
+        if (!EntityFilters.IsUserValue(value)) { EntityJson.SetValue(pi, row, EntityJson.Convert(pi.PropertyType, value)); return; }
+        var text = user?.Value((string)value!);
+        if (text is null && pi.PropertyType.IsValueType && Nullable.GetUnderlyingType(pi.PropertyType) is null) return;
+        var converted = EntityJson.Convert(pi.PropertyType, text);
+        if (converted is not EntityJson.NotConvertible) EntityJson.SetValue(pi, row, converted);
+    }
+
+    /// <summary>
+    /// SCRUM-1064: runs the <c>transform</c> steps on the row after the map; returns the properties it ran on. A property is blank when its form field was posted empty (or not posted), or, unmapped, when its
+    /// value is null or empty text; <c>blankBelow</c> makes a number below it blank too.
+    /// </summary>
+    private static HashSet<string> Transform(EntityRegistration entity, JsonObject p, ActionInvocation invocation, object row, SignedInUser? user)
+    {
+        var ran = new HashSet<string>(StringComparer.Ordinal);
+        if (p["transform"] is not JsonObject properties) return ran;
+        var map = p["map"] as JsonObject ?? [];
+        foreach (var (name, list) in properties)
+        {
+            var pi = entity.ClrType.GetProperty(name)!;
+            var field = map.FirstOrDefault(m => EntityJson.Str(m.Value) == name).Key;
+            // an empty post counts as blank until a step has set the property
+            var postedBlank = field is not null && string.IsNullOrWhiteSpace(invocation.Values.GetValueOrDefault(field));
+            foreach (var step in (list as JsonArray ?? []).OfType<JsonObject>())
+            {
+                if (EntityJson.Str(step["kind"]) != "default") continue;
+                var current = pi.GetValue(row);
+                var blank = postedBlank || current is null || current is string text && string.IsNullOrWhiteSpace(text);
+                if (!blank && step["blankBelow"] is JsonValue below && below.TryGetValue<decimal>(out var limit) && current is IConvertible number)
+                    blank = System.Convert.ToDecimal(number, CultureInfo.InvariantCulture) < limit;
+                if (!blank) continue;
+                SetDefault(pi, row, step["value"], user);
+                postedBlank = false;
+            }
+            ran.Add(name);
+        }
+        return ran;
+    }
+
+    /// <summary>
+    /// Applies the mapped form values to a row; the first value that does not fit refuses on its field. SCRUM-1064: then the <c>transform</c> steps run, before <c>required</c>; the signed-in
+    /// <paramref name="user"/> gives the user values they name.
+    /// </summary>
+    protected static ActionOutcome? Apply(EntityRegistration entity, JsonObject p, ActionInvocation invocation, object row, SignedInUser? user = null)
     {
         var map = (JsonObject)p["map"]!;
         foreach (var (field, prop) in map)
@@ -1177,12 +1276,13 @@ public abstract class EntityWriteAction(IServiceScopeFactory scopes, EntityCatal
             if (EntityConstraints.Check(pi, field, invocation.Values.GetValueOrDefault(field)) is { } invalid) return invalid;   // SCRUM-373: the declared length and range, checked by the one validator
             EntityJson.SetValue(pi, row, value);
         }
+        var transformed = Transform(entity, p, invocation, row, user);
         foreach (var name in EntityJson.Names(p["required"]))
         {
             var field = map.FirstOrDefault(m => EntityJson.Str(m.Value) == name).Key;
             var v = entity.ClrType.GetProperty(name)!.GetValue(row);
-            // a required value type (an int key) is missing when nothing was posted, not when it is 0
-            var missing = field is not null ? string.IsNullOrWhiteSpace(invocation.Values.GetValueOrDefault(field)) : v is null || v is string s && string.IsNullOrWhiteSpace(s);
+            // a required value type (an int key) is missing when nothing was posted, not when it is 0; a transformed property is required on its value after the steps
+            var missing = field is not null && !transformed.Contains(name) ? string.IsNullOrWhiteSpace(invocation.Values.GetValueOrDefault(field)) : v is null || v is string s && string.IsNullOrWhiteSpace(s);
             if (missing) return ActionOutcome.Refused(field ?? name, Msg("This field is required.", "این فیلد الزامی است."));
         }
         return null;
@@ -1310,10 +1410,11 @@ public sealed class EntityCreateAction(IServiceScopeFactory scopes, EntityCatalo
     protected override async Task<ActionOutcome> RunAsync(PEMSDbContext db, EntityRegistration entity, JsonObject p, ActionInvocation invocation, CancellationToken ct)
     {
         var row = Activator.CreateInstance(entity.ClrType)!;
-        var applied = Apply(entity, p, invocation, row);
+        var user = UserOf(p, invocation);
+        var applied = Apply(entity, p, invocation, row, user);
         if (applied is not null) return applied;
         if (p["defaults"] is JsonObject defaults)
-            foreach (var (name, v) in defaults) { var pi = entity.ClrType.GetProperty(name)!; EntityJson.SetValue(pi, row, EntityJson.Convert(pi.PropertyType, v)); }
+            foreach (var (name, v) in defaults) SetDefault(entity.ClrType.GetProperty(name)!, row, v, user);
         if (await StampAsync(db, entity, row, invocation, ct) is { } unowned) return unowned;
         var denied = EntityJson.Denied(p["deny"], entity, null, invocation.Values, invocation.UserName, invocation.Roles);
         if (denied is not null) return ActionOutcome.Refused(denied);
@@ -1345,7 +1446,7 @@ public sealed class EntityUpdateAction(IServiceScopeFactory scopes, EntityCatalo
         var denied = EntityJson.Denied(p["deny"], entity, row, invocation.Values, invocation.UserName, invocation.Roles);
         if (denied is not null) return ActionOutcome.Refused(denied);
         var owners = entity.RowScope?.Stamped.Select(r => entity.ClrType.GetProperty(r.Property)!).Select(pi => (Property: pi, Value: pi.GetValue(row))).ToList() ?? [];
-        var applied = Apply(entity, p, invocation, row);
+        var applied = Apply(entity, p, invocation, row, UserOf(p, invocation));
         if (applied is not null) { db.Entry(row).State = EntityState.Unchanged; return applied; }
         // SCRUM-1154: a stamped owner stays unless the user holds the bypass permission
         if (owners.Any(o => !Equals(o.Value, o.Property.GetValue(row))) && !await BypassesAsync(entity, invocation, ct)) { db.Entry(row).Reload(); return ActionOutcome.Refused(Msg("You may not do this.", "اجازه‌ی انجام این کار را ندارید.")); }
