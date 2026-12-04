@@ -3,6 +3,12 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-04 - SCRUM-1081: Robust DEC B4, the compose employee list keeps its 3000-row cap (hamid)
+
+### Fixed
+
+- SCRUM-1081: `letter-compose-employees-opts` sets `limit: 3000`, the cap the LetterCompose.Employees operation had. Since PR 1080 it had used the entity-options default of 2000. The engine allows up to 5000 since PR 1088 (B2).
+
 ## 2026-12-04 - SCRUM-1056: Robust DEC B10, the bid form vendor choice on entity-options (hamid)
 
 ### Changed
