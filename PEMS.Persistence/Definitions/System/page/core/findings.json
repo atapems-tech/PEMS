@@ -72,7 +72,7 @@
           "component": "data-grid",
           "options": {
             "id": "findings",
-            "url": "/d/finding-list?f.equipmentId={{params.equipmentId|url}}&f.status={{params.status|url}}",
+            "url": "/d/finding-list?f.equipmentId=opt:{{params.equipmentId|url}}&f.status=opt:{{params.status|url}}",
             "idField": "findingId",
             "columns": [
               {
