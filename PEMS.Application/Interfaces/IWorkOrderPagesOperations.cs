@@ -2,7 +2,6 @@ namespace PEMS.Application.Interfaces;
 
 public sealed record WorkOrderListRow(int Id, string WorkOrderNumber, string? EquipmentTag, string WorkOrderType, string Priority, string? Team, string? Employee, string? AssignedTo, string Status, DateTime CreatedDate);
 public sealed record WorkOrderCountsRow(int Id, int Open, int InProgress, int Completed, int CriticalOpen);
-public sealed record WorkOrderChoice(string Value, string Label);
 
 public sealed record WorkOrderCalendarRow(int Id, string Title, string Subtitle, string Badge, DateTime Date, DateTime End, string WorkOrderType, string Status, bool Conflict, bool Overdue, string? Team)
 {
@@ -38,9 +37,6 @@ public interface IWorkOrderPagesOperations
 
     [PEMS.Application.Common.PemsOperation("WorkOrderPage", "CalendarUnscheduled", "WorkOrder.View")]
     Task<List<WorkOrderUnscheduledRow>> CalendarUnscheduledAsync(string? teamId = null, string? employeeId = null, string? status = null, string? workOrderType = null, string? priority = null);
-
-    [PEMS.Application.Common.PemsOperation("WorkOrderPage", "CalendarEmployeeOptions", "WorkOrder.View")]
-    Task<List<WorkOrderChoice>> CalendarEmployeeOptionsAsync();
 
     /// <summary>The move of a calendar card to another day: the planned start moves to that day at the same time of day and the duration stays; the lifecycle service checks stage, rights and discipline.</summary>
     [PEMS.Application.Common.PemsOperation("WorkOrderPage", "MoveDay", "WorkOrder.View")]

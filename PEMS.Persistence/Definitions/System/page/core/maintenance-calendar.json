@@ -251,7 +251,8 @@
               {
                 "field": "employeeId",
                 "source": "/d/cal-employee-options",
-                "valueField": "value"
+                "valueField": "employeeId",
+                "labelField": "fullName"
               }
             ]
           }

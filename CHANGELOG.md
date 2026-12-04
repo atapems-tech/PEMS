@@ -3,6 +3,12 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-04 - SCRUM-1098: Robust DEC B7, the executor filter of the maintenance calendar on the generic entity grid (hamid)
+
+### Changed
+
+- SCRUM-1098: the executor choices of the maintenance calendar filter (`cal-employee-options`) are an entity grid over `Employee` (the active employees, by first then last name) with the label column `fullName` (`{FirstName} {LastName}`), as `WorkOrderPage.CalendarEmployeeOptions` listed them; the page binds `employeeId` and `fullName`. The bar's own "All" choice replaces the operation's "-" row. The operation and its `WorkOrderChoice` record are removed.
+
 ## 2026-12-04 - SCRUM-1057: Robust DEC B10, contracts registered; contract documents and NTPs on the entity grid (hamid)
 
 ### Changed
