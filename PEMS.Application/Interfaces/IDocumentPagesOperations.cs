@@ -25,7 +25,6 @@ public sealed record TransmittalRecipientRow(int Id, string Name, string Type, s
 public sealed record TransmittalItemRow(int Id, string DocumentNo, string Title, string Revision, string File, string? Remarks);
 public sealed record TransmittalCreateAnswer(bool Success, string? Error, int NewId);
 public sealed record DccCountsRow(int Id, int PendingIssue, int UnlinkedIncoming);
-public sealed record DccPendingDocRow(int Id, string DocumentNo, string Title, DateTime? Modified);
 public sealed record DccLetterRow(int Id, string Number, string? Sender, string? Subject, DateTime Date, string Link);
 public sealed record IntelligenceCountsRow(int Id, int Total, int PendingClassification, int PendingTags, int OpenComments);
 public sealed record IntelligenceStageRow(int Id, string Stage, int Count);
@@ -139,9 +138,6 @@ public interface IDocumentPagesOperations
     // ---- document control center
     [PEMS.Application.Common.PemsOperation("DocumentPage", "DccCounts", "DCC.View")]
     Task<List<DccCountsRow>> DccCountsAsync();
-
-    [PEMS.Application.Common.PemsOperation("DocumentPage", "DccPendingIssue", "DCC.View")]
-    Task<List<DccPendingDocRow>> DccPendingIssueAsync();
 
     [PEMS.Application.Common.PemsOperation("DocumentPage", "DccUnlinked", "DCC.View")]
     Task<List<DccLetterRow>> DccUnlinkedAsync();

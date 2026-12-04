@@ -95,7 +95,9 @@ internal static class EntityCatalogDefaults
             // B5 PPL (SCRUM-1093, B11 OK): the Documents count of the disciplines grid, every document with a discipline as DisciplineMaster.List counted them for DisciplineMaster.View
             .ReadFields("DisciplineMaster.View", "DisciplineId")
             // B5 PPL (SCRUM-1105, B11 OK): the documents list of the discipline workspace (DisciplineWorkspace.Documents checked DisciplineWorkspace.View)
-            .ReadFields("DisciplineWorkspace.View", "DisciplineId", "ProjectId", "DocumentNo", "Title", "Status", "IsActive", "CreatedDate"))
+            .ReadFields("DisciplineWorkspace.View", "DisciplineId", "ProjectId", "DocumentNo", "Title", "Status", "IsActive", "CreatedDate")
+            // B11 DOC (SCRUM-1130): the approved documents waiting for issue on the DCC page (DocumentPage.DccPendingIssue checked DCC.View)
+            .ReadFields("DCC.View", "DocumentNo", "Title", "Status", "IsActive", "ModifiedDate"))
         .Add<ApplicationUser>("Id", e => e.Roles(AdminRoles, null).Readable("UserName"))
         .Add<Permission>("PermissionId", e => e.Roles(AdminRoles, null).Readable("Name", "IsActive"))
         .Add<Employee>("EmployeeId", e => e.Roles(OrganizationRoles, OrganizationRoles)   // SCRUM-687: the edit form loads the row and entity.update writes the personal fields (the checks are the Employee.ValidateEdit operation)

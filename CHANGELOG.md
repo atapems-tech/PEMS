@@ -3,6 +3,12 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-04 - SCRUM-1130: the DCC documents waiting for issue run on the entity grid with a 10-row limit (hamid)
+
+### Changed
+
+- SCRUM-1130 (Robust DEC B11 dcc): the DCC page reads its "documents waiting for issue" list (the 10 most recently modified approved documents) through the entity grid with a 10-row limit, under a DCC.View read grant on EngineeringDocument. DocumentPage.DccPendingIssue is removed.
+
 ## 2026-12-04 - SCRUM-1070: part catalogue admin grids on the generic entity grid (hamid)
 
 ### Changed

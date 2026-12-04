@@ -95,7 +95,7 @@
           "options": {
             "id": "pending",
             "url": "/d/dcc-pending-issue",
-            "idField": "id",
+            "idField": "documentId",
             "columns": [
               {
                 "key": "documentNo",
@@ -115,7 +115,7 @@
                 }
               },
               {
-                "key": "modified",
+                "key": "modifiedDate",
                 "width": 130,
                 "type": "date",
                 "header": {
