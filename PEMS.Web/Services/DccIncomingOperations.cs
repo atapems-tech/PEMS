@@ -65,6 +65,5 @@ public sealed class DccIncomingOperations(IIncomingCorrespondenceService incomin
     }
 
     public async Task<List<DccChoice>> PartiesAsync() => (await incoming.SearchPartiesAsync(null, null, 200)).Select(p => new DccChoice(p.Id.ToString(), p.Name)).ToList();
-    public async Task<List<DccChoice>> DisciplinesAsync() => await context.Disciplines.AsNoTracking().Where(x => x.IsActive).OrderBy(x => x.Name).Select(x => new DccChoice(x.DisciplineId.ToString(), x.Name)).ToListAsync();
     public async Task<List<DccChoice>> EmployeesAsync() => await context.Employees.AsNoTracking().Where(x => x.IsActive).OrderBy(x => x.LastName).Select(x => new DccChoice(x.EmployeeId.ToString(), x.FirstName + " " + x.LastName)).ToListAsync();
 }

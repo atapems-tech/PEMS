@@ -3,6 +3,14 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-04 - SCRUM-1130: DCC incoming discipline choices on the generic entity providers (hamid)
+
+### Changed
+
+- SCRUM-1130 (Robust DEC B11, unit dcc): the discipline choices of the register-incoming form read the active `Discipline` rows through the generic `entity` and `entity-options` providers, with the permission `Correspondence.Create`.
+  - `Discipline` gets the read grant `Correspondence.Create` → `Name`, `IsActive` (B5, the owner, agrees).
+  - The unused `DccIncoming.Disciplines` is removed.
+
 ## 2026-12-04 - SCRUM-1079: Robust DEC B4, letters registered on the generic entity layer (hamid)
 
 ### Added

@@ -43,6 +43,8 @@ internal static class EntityCatalogDefaults
             .ReadFields("EngineeringDocuments.View", "Name", "IsActive")
             // SCRUM-1134: the discipline choices of the VDR submit-review form (B11; B5 agrees)
             .ReadFields("VDR.View", "Name", "IsActive")
+            // SCRUM-1130: the discipline choices of the DCC register-incoming form (B11; B5 agrees)
+            .ReadFields("Correspondence.Create", "Name", "IsActive")
             // SCRUM-1181: the discipline of a maintenance group (B5 team-groups); the employee form choices of B5 (roles)
             .ReadFields("Team.View", "Name").ReadFieldsForRoles(OrganizationRoles, "Name", "IsActive"))   // B5 (SCRUM-1093): activate / deactivate through entity.toggle and the creation date of entity.create; SCRUM-1171: the discipline choices and labels of pre-procurement and the procurement packages (B10)
         .Add<SoDPolicy>("SoDPolicyId", e => e.Roles(AdminRoles, AdminRoles)
