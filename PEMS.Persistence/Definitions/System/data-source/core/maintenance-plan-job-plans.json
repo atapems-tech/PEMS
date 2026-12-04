@@ -13,12 +13,13 @@
   },
   "payload": {
     "kind": "provider",
-    "provider": "operation-options",
+    "provider": "entity-options",
     "parameters": {
-      "model": "MaintenancePlanPage",
-      "action": "JobPlanChoices",
-      "value": "value",
-      "label": "label"
+      "entity": "JobPlan",
+      "value": "JobPlanId",
+      "label": "{JobPlanNumber} - {Title}",
+      "active": "IsActive",
+      "orderBy": "JobPlanNumber"
     }
   }
 }

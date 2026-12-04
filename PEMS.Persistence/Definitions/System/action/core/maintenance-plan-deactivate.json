@@ -13,17 +13,14 @@
   },
   "payload": {
     "kind": "handler",
-    "handler": "operation.invoke",
+    "handler": "entity.delete",
     "parameters": {
-      "model": "MaintenancePlanPage",
-      "action": "Deactivate",
-      "args": {
-        "planId": "field:planId"
-      }
+      "entity": "MaintenancePlan",
+      "deactivate": "IsActive"
     },
     "success": {
       "en": "The plan was deactivated.",
-      "fa": "Plan غیرفعال شد."
+      "fa": "برنامه غیرفعال شد."
     },
     "redirect": "/p/maintenance-plans"
   }

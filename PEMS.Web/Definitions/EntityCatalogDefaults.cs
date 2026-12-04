@@ -302,10 +302,14 @@ internal static class EntityCatalogDefaults
             .Writable("JobPlanId", "MaterialItemId", "RequiredQuantity"))
         // Robust DEC B7 MNT, job plans (SCRUM-1127): the job plan list and head, read only with JobPlan.View as JobPlanPage.List/Head checked; create and update stay on the job plan service (numbering)
         .Add<JobPlan>("JobPlanId", e => e.Read("JobPlan.View")
-            .Readable("JobPlanNumber", "Title", "Scope", "EstimatedDurationHours", "SafetyRequirements", "EquipmentClassId", "PermitRequired", "LOTORequired", "IsActive", "CreatedDate"))
+            .Readable("JobPlanNumber", "Title", "Scope", "EstimatedDurationHours", "SafetyRequirements", "EquipmentClassId", "PermitRequired", "LOTORequired", "IsActive", "CreatedDate")
+            // SCRUM-1128: the job plan choices of the maintenance plan form ("number - title", active), under MaintenancePlan.Create as MaintenancePlanPage.JobPlanChoices checked
+            .ReadFields("MaintenancePlan.Create", "JobPlanNumber", "Title", "IsActive"))
         // Robust DEC B7 MNT (SCRUM-1127): the maintenance plans, for now only the job plan they use and whether they are active: the plan usage count of the job plan list reads them under JobPlan.View;
         // the maintenance plan unit (SCRUM-1128) adds its own fields
-        .Add<MaintenancePlan>("MaintenancePlanId", e => e.Read("MaintenancePlan.View").Readable("JobPlanId", "IsActive")
+        // SCRUM-1128: a plan is deactivated by entity.delete (IsActive false) with MaintenancePlan.Edit, the permission MaintenancePlanPage.Deactivate checked; nothing else is written generically
+        .Add<MaintenancePlan>("MaintenancePlanId", e => e.Read("MaintenancePlan.View").Create("MaintenancePlan.Create").Edit("MaintenancePlan.Edit").Delete("MaintenancePlan.Edit")
+            .Readable("JobPlanId", "IsActive").Writable("IsActive")
             .ReadFields("JobPlan.View", "JobPlanId", "IsActive"))
         // B2 PRD (Robust DEC, SCRUM-1076): production targets, outputs and losses, read only with Production.View, the permission the production read operations check.
         // Writes stay on IProductionTargetService and IProductionRunService (outputs post inventory); B3 and the B2 run slices read these through the generic grid and aggregate

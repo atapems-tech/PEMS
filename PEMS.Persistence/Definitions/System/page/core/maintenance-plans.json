@@ -185,8 +185,13 @@
                       "en": "Deactivate",
                       "fa": "غیرفعال"
                     },
-                    "url": "/f/maintenance-plan-deactivate?planId={id}",
-                    "method": "get"
+                    "url": "/a/maintenance-plan-deactivate",
+                    "method": "post",
+                    "tone": "danger",
+                    "confirm": {
+                      "en": "Deactivate this plan?",
+                      "fa": "این برنامه غیرفعال شود؟"
+                    }
                   }
                 ]
               }
