@@ -159,8 +159,9 @@ internal static class EntityCatalogDefaults
         .Add<EquipmentClass>("EquipmentClassId", e => e.Read("MaintenanceMasterData.View").Create("MaintenanceMasterData.Create").Edit("MaintenanceMasterData.Edit")
             .Readable("Code", "Name", "NameFa", "Description", "ParentEquipmentClassId", "IsSystemDefault", "IsActive", "DisplayOrder", "CreatedDate")
             .Writable("Code", "Name", "NameFa", "Description", "IsSystemDefault", "IsActive", "CreatedDate")
-            // SCRUM-1127 (B7, agreed with B6): the equipment class name of the job plan list and head, read with JobPlan.View; Name only, as the job plan shows today
-            .ReadFields("JobPlan.View", "Name"))
+            // SCRUM-1127 (B7, agreed with B6): the equipment class name of the job plan list and head, read with JobPlan.View; Code and IsActive for the "Code Name" class choices
+            // of the job plan forms, as JobPlanPage.EquipmentClassChoices showed them (coordinator approval, B6 closed)
+            .ReadFields("JobPlan.View", "Code", "Name", "IsActive"))
         .Add<MaintenanceType>("MaintenanceTypeId", e => e.Read("MaintenanceMasterData.View").Create("MaintenanceMasterData.Create").Edit("MaintenanceMasterData.Edit")
             .Readable("Code", "Name", "NameFa", "Description", "IsSystemDefault", "IsActive", "DisplayOrder", "CreatedDate")
             .Writable("Code", "Name", "NameFa", "Description", "IsSystemDefault", "IsActive", "CreatedDate"))
