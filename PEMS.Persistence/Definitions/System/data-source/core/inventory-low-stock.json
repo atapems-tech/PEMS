@@ -25,6 +25,7 @@
       "sort": [
         "available"
       ],
+      "limit": 10,
       "where": {
         "IsActive": true,
         "$expr": "OnHandQuantity - ReservedQuantity <= ReorderPoint"
