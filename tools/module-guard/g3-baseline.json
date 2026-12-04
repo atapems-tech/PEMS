@@ -142,7 +142,7 @@
  "PEMS.Web/Services/EmployeeOperations.cs": 24,
  "PEMS.Web/Services/EngineeringDocumentFormOperations.cs": 2,
  "PEMS.Web/Services/EngineeringDocumentOperations.cs": 4,
- "PEMS.Web/Services/FindingOperations.cs": 5,
+ "PEMS.Web/Services/FindingOperations.cs": 3,
  "PEMS.Web/Services/InstrumentOperations.cs": 3,
  "PEMS.Web/Services/IrnReceiptOperations.cs": 3,
  "PEMS.Web/Services/LetterDetailsOperations.cs": 3,
