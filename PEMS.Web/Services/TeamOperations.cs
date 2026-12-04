@@ -95,10 +95,6 @@ public sealed class TeamOperations(PEMSDbContext context, ITeamService teams, IO
 
     private static string Id(int value) => value.ToString(CultureInfo.InvariantCulture);
 
-    public async Task<List<TeamChoiceRow>> GroupsAsync()
-        => (await context.MaintenanceGroups.AsNoTracking().Include(x => x.Discipline).Where(x => x.IsActive).OrderBy(x => x.Name).Select(x => new { x.MaintenanceGroupId, x.Name, Discipline = x.Discipline!.Name }).ToListAsync())
-            .Select(x => new TeamChoiceRow(Id(x.MaintenanceGroupId), $"{x.Name} ({x.Discipline})")).ToList();
-
     public async Task<List<TeamChoiceRow>> MaintenanceRolesAsync()
         => (await context.MaintenanceRoles.AsNoTracking().Include(x => x.Discipline).Where(x => x.IsActive).OrderBy(x => x.Name).Select(x => new { x.MaintenanceRoleId, x.Name, Discipline = x.Discipline!.Name }).ToListAsync())
             .Select(x => new TeamChoiceRow(Id(x.MaintenanceRoleId), $"{x.Name} ({x.Discipline})")).ToList();

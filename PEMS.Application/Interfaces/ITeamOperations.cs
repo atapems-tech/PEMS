@@ -46,9 +46,6 @@ public interface ITeamOperations
     [PEMS.Application.Common.PemsOperation("Team", "AssignmentHistory", "Team.View")]
     Task<List<TeamAssignmentRow>> AssignmentHistoryAsync(List<string> userRoles, string userName, int teamId);
 
-    [PEMS.Application.Common.PemsOperation("Team", "Groups", "Team.View")]
-    Task<List<TeamChoiceRow>> GroupsAsync();
-
     [PEMS.Application.Common.PemsOperation("Team", "MaintenanceRoles", "Team.View")]
     Task<List<TeamChoiceRow>> MaintenanceRolesAsync();
 
