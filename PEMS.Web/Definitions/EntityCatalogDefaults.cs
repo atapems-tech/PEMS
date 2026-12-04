@@ -352,7 +352,8 @@ internal static class EntityCatalogDefaults
         // Robust DEC B11 DOC (SCRUM-1135): the document tables B3's reports, executive dashboard and home figures read, read only, each with the permission its operations check today
         // (EngDocDetail.Revisions, VdrDetail.Head/Submissions, OcrPage.Queue/Counts, DocumentPage.Transmittal*); the writes stay on their services until the B11 write slices
         .Add<DocumentRevision>("RevisionId", e => e.Read("EngineeringDocuments.View")
-            .Readable("DocumentId", "RevisionNo", "Status", "IssuedDate", "IsActive"))
+            .Readable("DocumentId", "RevisionNo", "Status", "IssuedDate", "IsActive")
+            .ReadFields("EngineeringDocuments.Edit", "DocumentId", "RevisionNo", "Status", "IsActive"))   // SCRUM-1135: the revision choices of the document form (EngDocForm.Revisions checked Edit)
         .Add<VDRItem>("DocumentId", e => e.Read("VDR.View")
             .Readable("ProjectId", "DisciplineId", "VendorId", "WorkflowStatus", "IsActive", "CreatedDate"))
         .Add<VDRSubmission>("VDRSubmissionId", e => e.Read("VDR.View")

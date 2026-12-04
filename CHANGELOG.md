@@ -3,6 +3,12 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-04 - SCRUM-1135: the revision choices of the engineering document form run on entity-options with param:documentId (hamid)
+
+### Changed
+
+- SCRUM-1135 (Robust DEC B11 DOC): the revision choice of the engineering document upload form (`eng-doc-form-revisions-opts`) reads DocumentRevision through entity-options. It lists the active revisions of the form's document (`param:documentId`, SCRUM-1191), newest first, under `EngineeringDocuments.Edit`, which a new read grant on DocumentRevision covers.
+
 ## 2026-12-04 - SCRUM-1126: Robust DEC B7, the MOC project choices on the generic providers (hamid)
 
 ### Changed
