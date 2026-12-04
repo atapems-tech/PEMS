@@ -139,7 +139,9 @@ internal static class EntityCatalogDefaults
         // the create operations write plus the active switch. Maintenance master data: MaintenanceMasterData.View / Create / Edit
         .Add<EquipmentClass>("EquipmentClassId", e => e.Read("MaintenanceMasterData.View").Create("MaintenanceMasterData.Create").Edit("MaintenanceMasterData.Edit")
             .Readable("Code", "Name", "NameFa", "Description", "ParentEquipmentClassId", "IsSystemDefault", "IsActive", "DisplayOrder", "CreatedDate")
-            .Writable("Code", "Name", "NameFa", "Description", "IsSystemDefault", "IsActive", "CreatedDate"))
+            .Writable("Code", "Name", "NameFa", "Description", "IsSystemDefault", "IsActive", "CreatedDate")
+            // SCRUM-1127 (B7, agreed with B6): the equipment class name of the job plan list and head, read with JobPlan.View; Name only, as the job plan shows today
+            .ReadFields("JobPlan.View", "Name"))
         .Add<MaintenanceType>("MaintenanceTypeId", e => e.Read("MaintenanceMasterData.View").Create("MaintenanceMasterData.Create").Edit("MaintenanceMasterData.Edit")
             .Readable("Code", "Name", "NameFa", "Description", "IsSystemDefault", "IsActive", "DisplayOrder", "CreatedDate")
             .Writable("Code", "Name", "NameFa", "Description", "IsSystemDefault", "IsActive", "CreatedDate"))
@@ -243,6 +245,13 @@ internal static class EntityCatalogDefaults
         .Add<JobPlanRequiredMaterial>("JobPlanRequiredMaterialId", e => e.Read("JobPlan.View").Create("JobPlan.Edit").Edit("JobPlan.Edit").Delete("JobPlan.Edit")
             .Readable("JobPlanId", "MaterialItemId", "RequiredQuantity", "UomId", "CreatedDate")
             .Writable("JobPlanId", "MaterialItemId", "RequiredQuantity"))
+        // Robust DEC B7 MNT, job plans (SCRUM-1127): the job plan list and head, read only with JobPlan.View as JobPlanPage.List/Head checked; create and update stay on the job plan service (numbering)
+        .Add<JobPlan>("JobPlanId", e => e.Read("JobPlan.View")
+            .Readable("JobPlanNumber", "Title", "Scope", "EstimatedDurationHours", "SafetyRequirements", "EquipmentClassId", "PermitRequired", "LOTORequired", "IsActive", "CreatedDate"))
+        // Robust DEC B7 MNT (SCRUM-1127): the maintenance plans, for now only the job plan they use and whether they are active: the plan usage count of the job plan list reads them under JobPlan.View;
+        // the maintenance plan unit (SCRUM-1128) adds its own fields
+        .Add<MaintenancePlan>("MaintenancePlanId", e => e.Read("MaintenancePlan.View").Readable("JobPlanId", "IsActive")
+            .ReadFields("JobPlan.View", "JobPlanId", "IsActive"))
         // B2 PRD (Robust DEC, SCRUM-1076): production targets, outputs and losses, read only with Production.View, the permission the production read operations check.
         // Writes stay on IProductionTargetService and IProductionRunService (outputs post inventory); B3 and the B2 run slices read these through the generic grid and aggregate
         .Add<ProductionTarget>("ProductionTargetId", e => e.Read("Production.View")

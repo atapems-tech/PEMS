@@ -102,7 +102,7 @@
                 "type": "bool"
               },
               {
-                "key": "lotoRequired",
+                "key": "lOTORequired",
                 "header": {
                   "en": "LOTO",
                   "fa": "LOTO"

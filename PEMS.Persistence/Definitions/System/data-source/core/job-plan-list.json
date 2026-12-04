@@ -13,10 +13,50 @@
   },
   "payload": {
     "kind": "grid",
-    "provider": "operation",
+    "provider": "entity",
     "parameters": {
-      "model": "JobPlanPage",
-      "action": "List"
+      "entity": "JobPlan",
+      "fields": [
+        "JobPlanNumber",
+        "Title",
+        "EquipmentClassId",
+        "EstimatedDurationHours",
+        "PermitRequired",
+        "LOTORequired",
+        "IsActive"
+      ],
+      "sort": [
+        "JobPlanNumber"
+      ],
+      "where": {
+        "IsActive": true
+      },
+      "lookups": [
+        {
+          "name": "equipmentClass",
+          "entity": "EquipmentClass",
+          "foreignKey": "EquipmentClassId",
+          "label": "Name"
+        }
+      ],
+      "counts": [
+        {
+          "name": "taskCount",
+          "entity": "MaintenanceTask",
+          "foreignKey": "JobPlanId",
+          "where": {
+            "IsActive": true
+          }
+        },
+        {
+          "name": "planUsageCount",
+          "entity": "MaintenancePlan",
+          "foreignKey": "JobPlanId",
+          "where": {
+            "IsActive": true
+          }
+        }
+      ]
     }
   }
 }
