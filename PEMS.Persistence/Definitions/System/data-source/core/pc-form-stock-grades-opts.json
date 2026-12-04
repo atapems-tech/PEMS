@@ -13,12 +13,15 @@
   },
   "payload": {
     "kind": "provider",
-    "provider": "operation-options",
+    "provider": "entity-options",
     "parameters": {
-      "model": "PcForm",
-      "action": "StockGrades",
-      "value": "value",
-      "label": "label"
+      "entity": "PartCatalogueStockGrade",
+      "value": "StockGradeId",
+      "label": "{Grade} - {Description}",
+      "active": "IsActive",
+      "orderBy": [
+        "Grade"
+      ]
     }
   }
 }

@@ -13,12 +13,20 @@
   },
   "payload": {
     "kind": "provider",
-    "provider": "operation-options",
+    "provider": "entity-options",
     "parameters": {
-      "model": "PcForm",
-      "action": "Manufacturers",
-      "value": "value",
-      "label": "label"
+      "entity": "PartCatalogueManufacturer",
+      "value": "ManufacturerId",
+      "label": "Name",
+      "active": "IsActive",
+      "where": {
+        "IsWrong": false
+      },
+      "orderBy": [
+        "-IsLocal",
+        "Name"
+      ],
+      "limit": 50
     }
   }
 }

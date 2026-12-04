@@ -13,12 +13,16 @@
   },
   "payload": {
     "kind": "provider",
-    "provider": "operation-options",
+    "provider": "entity-options",
     "parameters": {
-      "model": "PcForm",
-      "action": "Suppliers",
-      "value": "value",
-      "label": "label"
+      "entity": "PartCatalogueSupplier",
+      "value": "SupplierId",
+      "label": "Name",
+      "active": "IsActive",
+      "orderBy": [
+        "Name"
+      ],
+      "limit": 50
     }
   }
 }

@@ -460,5 +460,16 @@ internal static class EntityCatalogDefaults
         .Add<MrsImportBatch>("MrsImportBatchId", e => e.Read("MrsImport.View").Readable("SourceFileName", "SourceSheet", "Status", "TotalRows", "ImportDate"))
         .Add<MrsImportRow>("MrsImportRowId", e => e.Read("MrsImport.View")
             .Readable("MrsImportBatchId", "RawMrsNo", "RawItemCode", "RawSupplier", "RawPoNo", "RawDescription", "RawUom", "RawQtyReceived", "RawQtyIssued", "RawInventory", "RawDateReceived",
-                "ResolvedWarehouseCode", "MatchStatus", "MatchedMaterialItemId", "ReviewStatus", "ErrorMessage"));
+                "ResolvedWarehouseCode", "MatchStatus", "MatchedMaterialItemId", "ReviewStatus", "ErrorMessage"))
+        // Robust DEC B9 WHS (SCRUM-1069): the reference lists of the part catalogue request form, read only and without a read permission, as the PcForm Sections, Families,
+        // Currencies, StockGrades, PlanningMethods, TypeDesignations, TechnicalClasses, Manufacturers and Suppliers operations checked none; only the fields the choices read
+        .Add<PartCatalogueSection>("SectionId", e => e.Readable("Code", "SortOrder", "IsActive"))
+        .Add<PartCatalogueProductFamily>("ProductFamilyId", e => e.Readable("Code", "Description", "IsActive"))
+        .Add<PartCatalogueCurrency>("CurrencyId", e => e.Readable("Code", "SortOrder", "IsActive"))
+        .Add<PartCatalogueStockGrade>("StockGradeId", e => e.Readable("Grade", "Description", "IsActive"))
+        .Add<PartCataloguePlanningMethod>("PlanningMethodId", e => e.Readable("Code", "IsActive"))
+        .Add<PartCatalogueTypeDesignation>("TypeDesignationId", e => e.Readable("Code", "SortOrder", "IsActive"))
+        .Add<PartCatalogueTechnicalClass>("TechnicalClassId", e => e.Readable("Code", "Description", "IsActive"))
+        .Add<PartCatalogueManufacturer>("ManufacturerId", e => e.Readable("Name", "IsLocal", "IsWrong", "IsActive"))
+        .Add<PartCatalogueSupplier>("SupplierId", e => e.Readable("Name", "IsActive"));
 }

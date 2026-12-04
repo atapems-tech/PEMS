@@ -13,12 +13,15 @@
   },
   "payload": {
     "kind": "provider",
-    "provider": "operation-options",
+    "provider": "entity-options",
     "parameters": {
-      "model": "PcForm",
-      "action": "Currencies",
-      "value": "value",
-      "label": "label"
+      "entity": "PartCatalogueCurrency",
+      "value": "CurrencyId",
+      "label": "Code",
+      "active": "IsActive",
+      "orderBy": [
+        "SortOrder"
+      ]
     }
   }
 }
