@@ -328,6 +328,9 @@ internal static class EntityCatalogDefaults
         // SCRUM-1129 (B7): the labor entries of a work order, read only with WorkOrder.View as WorkOrderDetail.Labor checked (the details page filters them by WorkOrderId); WorkOrderLabor.AddEntry writes them
         .Add<WorkOrderLabor>("WorkOrderLaborId", e => e.Read("WorkOrder.View")
             .Readable("WorkOrderId", "EmployeeId", "TeamId", "WorkDate", "RegularHours", "OvertimeHours", "LaborCost", "Notes", "IsActive"))
+        // SCRUM-1129 (B7): the discipline findings of a work order review, read only with WorkOrder.View as WorkOrderDetail.Findings checked (the details page filters them by WorkOrderId)
+        .Add<WorkOrderDisciplineFinding>("WorkOrderDisciplineFindingId", e => e.Read("WorkOrder.View")
+            .Readable("WorkOrderId", "DisciplineId", "CycleNumber", "Decision", "Findings", "FailureModeCode", "FailureCauseCode", "RespondedDate"))
         // Production work centers (SCRUM-1071, Robust DEC B2): the Production.WorkCenters / WorkCenterChoices operations checked Production.View, ProductionWorkCenter.Create checked Production.Create;
         // IsActive keeps the entity's initial value on create, as the operation set it
         .Add<ProductionWorkCenter>("ProductionWorkCenterId", e => e.Read("Production.View").Create("Production.Create").Edit("Production.Edit").Delete("Production.Delete")
