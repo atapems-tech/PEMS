@@ -3,6 +3,16 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-04 - SCRUM-1063: Robust DEC B9, material requisition discipline and engineer choices on the generic entity-options provider (hamid)
+
+### Changed
+
+- SCRUM-1063: `mr-disciplines` reads the active disciplines and `mr-engineers` the active employees through `entity-options`, the engineer labelled "{FirstName} {LastName}" with the label template, with `MaterialRequisition.Create`, the permission the operations checked. `Discipline` grants `MaterialRequisition.Create` a read of `Name` and `IsActive`, `Employee` a read of `FirstName`, `LastName` and `IsActive`. Same rows and labels; the options now read by label (the operations gave database order).
+
+### Removed
+
+- SCRUM-1063: the `MaterialRequisition.Disciplines` and `MaterialRequisition.Engineers` operations.
+
 ## 2026-12-04 - SCRUM-1109: Robust DEC B7, shift handover list, head and history on the generic entity grid (hamid)
 
 ### Changed

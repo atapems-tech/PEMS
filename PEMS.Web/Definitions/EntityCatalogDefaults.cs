@@ -47,6 +47,8 @@ internal static class EntityCatalogDefaults
             .ReadFields("Correspondence.Create", "Name", "IsActive")
             // SCRUM-1061 (B9): the discipline choices of the material item forms, read with MaterialItem.View
             .ReadFields("MaterialItem.View", "Name", "IsActive")
+            // SCRUM-1063 (B9): the discipline choices of the material requisition forms, read with MaterialRequisition.Create
+            .ReadFields("MaterialRequisition.Create", "Name", "IsActive")
             // SCRUM-1181: the discipline of a maintenance group (B5 team-groups); the employee form choices of B5 (roles)
             .ReadFields("Team.View", "Name").ReadFieldsForRoles(OrganizationRoles, "Name", "IsActive"))   // B5 (SCRUM-1093): activate / deactivate through entity.toggle and the creation date of entity.create; SCRUM-1171: the discipline choices and labels of pre-procurement and the procurement packages (B10)
         .Add<SoDPolicy>("SoDPolicyId", e => e.Roles(AdminRoles, AdminRoles)
@@ -78,7 +80,9 @@ internal static class EntityCatalogDefaults
             .ReadFields("WorkOrder.View", "FirstName", "LastName", "IsActive").ReadFields("Crew.View", "FirstName", "LastName", "IsActive")
             .ReadFields("ShiftHandover.View", "FirstName", "LastName", "IsActive").ReadFields("Team.View", "FirstName", "LastName", "IsActive")
             // B5 PPL (SCRUM-1105): the "First Last" of the discipline workspace forms (the DisciplineWorkspace.Employees operation checked DisciplineWorkspace.View)
-            .ReadFields("DisciplineWorkspace.View", "FirstName", "LastName", "IsActive"))
+            .ReadFields("DisciplineWorkspace.View", "FirstName", "LastName", "IsActive")
+            // SCRUM-1063 (B9): the engineer choices of the material requisition forms, read with MaterialRequisition.Create
+            .ReadFields("MaterialRequisition.Create", "FirstName", "LastName", "IsActive"))
         .Add<IdentityUserRole<int>>("RoleId", e => e.Roles(AdminRoles, null).Readable("UserId", "RoleId"))
         .Add<RolePermissionGrant>("RolePermissionGrantId", e => e.Roles(AdminRoles, null).Readable("RoleId", "IsActive"))
         // SCRUM-932: the module rows of the permission matrix (one per role and module), read only, for the configured-module count of the role list
