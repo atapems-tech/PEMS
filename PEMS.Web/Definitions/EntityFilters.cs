@@ -42,11 +42,12 @@ public static class EntityFilters
     private static readonly Lazy<EntityCatalog> ProductCatalog = new(EntityCatalog.Default);
 
     /// <summary>The fields a filter may name: every readable property of the entity (the key included) under its camel-cased name; names are matched without regard to case, so a definition's PascalCase name works too.</summary>
-    public static GridFields<T> Fields<T>(EntityRegistration entity) where T : class
+    /// <remarks>SCRUM-1171: <paramref name="readable"/> is the user's readable set (<see cref="EntityAccess.ReadableAsync"/>): under a read grant only the granted fields may be filtered.</remarks>
+    public static GridFields<T> Fields<T>(EntityRegistration entity, IReadOnlySet<string>? readable = null) where T : class
     {
         var fields = new GridFields<T>();
         var add = typeof(GridFields<T>).GetMethod(nameof(GridFields<T>.Add))!;
-        foreach (var name in entity.Readable.OrderBy(n => n, StringComparer.Ordinal))
+        foreach (var name in (readable ?? entity.Readable).OrderBy(n => n, StringComparer.Ordinal))
         {
             var pi = typeof(T).GetProperty(name);
             if (pi is null) continue;
@@ -60,13 +61,17 @@ public static class EntityFilters
     /// <summary>
     /// The rows that pass every filter. A filter on a property that is not readable, an unknown operator or a value that does not fit the property's type throws <see cref="GridQueryException"/>;
     /// so does a <c>"none"</c> test on anything but a list navigation to an entity of <paramref name="catalog"/> (the product's when omitted).
+    /// SCRUM-1171: <paramref name="readable"/> is the user's readable set; under a read grant only the granted fields filter, and a <c>"none"</c> test (a navigation, never granted) is refused.
     /// </summary>
-    public static IQueryable<T> Apply<T>(IQueryable<T> query, EntityRegistration entity, IReadOnlyList<GridFilter> filters, EntityCatalog? catalog = null) where T : class
+    public static IQueryable<T> Apply<T>(IQueryable<T> query, EntityRegistration entity, IReadOnlyList<GridFilter> filters, EntityCatalog? catalog = null, IReadOnlySet<string>? readable = null) where T : class
     {
         if (filters.Count == 0) return query;
         if (filters.Any(f => f.Op == Nothing)) return query.Where(Expression.Lambda<Func<T, bool>>(Expression.Constant(false), Expression.Parameter(typeof(T), "x")));
+        // SCRUM-1171: under a read grant a path and a "none" test (both go through a navigation, never granted) are refused
+        if (readable is not null && !ReferenceEquals(readable, entity.Readable) && filters.FirstOrDefault(f => f.Op == None || IsPath(f.Field)) is { } navigation)
+            throw new GridQueryException($"'{navigation.Field}' is not readable under this permission.");
         var grid = filters.Where(f => f.Op != None && !IsPath(f.Field)).ToList();
-        if (grid.Count > 0) query = query.ApplyGridFilters(new GridRequest(1, 1, [], grid, null), Fields<T>(entity));
+        if (grid.Count > 0) query = query.ApplyGridFilters(new GridRequest(1, 1, [], grid, null), Fields<T>(entity, readable));
         foreach (var f in filters.Where(f => IsPath(f.Field))) query = query.Where(Through<T>(entity, f, catalog));
         foreach (var f in filters.Where(f => f.Op == None && !IsPath(f.Field))) query = query.Where(NoRelated<T>(entity, f, catalog));
         return query;
@@ -76,11 +81,11 @@ public static class EntityFilters
     /// The same filters as one predicate (for a filtered measure, a count over a subset of the rows): <c>x =&gt; f1 &amp;&amp; f2 ...</c>; <c>null</c> when there is no filter. Refuses what
     /// <see cref="Apply{T}"/> refuses.
     /// </summary>
-    public static Expression<Func<T, bool>>? Predicate<T>(EntityRegistration entity, IReadOnlyList<GridFilter> filters, EntityCatalog? catalog = null) where T : class
+    public static Expression<Func<T, bool>>? Predicate<T>(EntityRegistration entity, IReadOnlyList<GridFilter> filters, EntityCatalog? catalog = null, IReadOnlySet<string>? readable = null) where T : class
     {
         if (filters.Count == 0) return null;
         // the grid code builds one Where per filter; read them back from the query it builds over an empty source and join them under one parameter
-        var expression = Apply(Enumerable.Empty<T>().AsQueryable(), entity, filters, catalog).Expression;
+        var expression = Apply(Enumerable.Empty<T>().AsQueryable(), entity, filters, catalog, readable).Expression;
         var x = Expression.Parameter(typeof(T), "x");
         Expression? body = null;
         while (expression is MethodCallExpression { Method.Name: nameof(Queryable.Where) } call)

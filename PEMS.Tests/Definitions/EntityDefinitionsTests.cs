@@ -366,4 +366,67 @@ public sealed class EntityDefinitionsTests
         Assert.Throws<InvalidOperationException>(() => new EntityCatalog().Add<LetterReminder>("LetterReminderId", e => e.Rows(s => s.Bypass("Correspondence.Admin"))));            // no rule
         Assert.Null(new EntityCatalog().Add<MaterialUOM>("MaterialUOMId", e => e.Readable("Code")).Get("MaterialUOM")!.RowScope);                                 // no scope: nothing changes
     }
+
+    // ---- SCRUM-1171: narrow read grants (.ReadFields)
+
+    private static readonly EntityCatalog Granted = new EntityCatalog().Add<MaterialUOM>("MaterialUOMId", e => e.Read("Units.View")
+        .Readable("Code", "Name", "Description", "IsActive", "CreatedDate").ReadFields("Orders.Create", "Name", "IsActive"));
+
+    [Fact]
+    public async Task A_read_grant_reads_only_its_fields_on_every_read_path()
+    {
+        var (scopes, db) = Setup(permission => permission != "Units.View");   // Orders.Create, not the units' own read
+        SeedUnits(db);
+        var grid = new EntityGridProvider(scopes, Granted);
+        Assert.Equal(2, (await grid.QueryAsync(Grid("MaterialUOM", """["Name","IsActive"]""", """["Name"]""", ("f.isActive", "eq:true")), CancellationToken.None)).Total);
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(() => grid.QueryAsync(Grid("MaterialUOM", """["Name","Code"]""", "[]"), CancellationToken.None));     // Code is not granted
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(() => grid.QueryAsync(Grid("MaterialUOM", """["Name"]""", """["Description"]"""), CancellationToken.None));   // nor searched
+
+        var options = new EntityOptionsProvider(scopes, Granted);
+        DataSourceRequest Options(string label) => new("en", ["x"], "x", new Dictionary<string, string?> { ["entity"] = "MaterialUOM", ["value"] = "MaterialUOMId", ["label"] = label, ["active"] = "IsActive" });
+        Assert.Equal(["Kilogram", "Metre"], (await options.LoadAsync(Options("Name"), CancellationToken.None)).Select(o => o.Label.Resolve(new CultureInfo("en"))));
+        Assert.Empty(await options.LoadAsync(Options("Code"), CancellationToken.None));
+
+        var aggregate = new EntityAggregateProvider(scopes, Granted);
+        GridDataRequest Count(string groupBy) => new(GridRequest.FromQuery([]), "en", ["x"], "x",
+            new Dictionary<string, string?> { ["entity"] = "MaterialUOM", ["groupBy"] = groupBy, ["measures"] = """[{"name":"units","fn":"count"}]""" });
+        Assert.Equal(3, (await aggregate.QueryAsync(Count("Name"), CancellationToken.None)).Items.Count);
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(() => aggregate.QueryAsync(Count("Code"), CancellationToken.None));
+
+        int kg; using (var ctx = PemsDbContextFactory.CreateInMemory(db)) kg = ctx.MaterialUOMs.Single(u => u.Code == "KG").MaterialUOMId;
+        var loader = new EntityRecordLoader(scopes, Granted);
+        Assert.Equal("Kilogram", (await loader.LoadAsync(JsonNode.Parse("""{"entity":"MaterialUOM","map":{"name":"Name"}}""")!.AsObject(), kg.ToString(CultureInfo.InvariantCulture), ["x"], CancellationToken.None))!["name"]);
+        Assert.Null(await loader.LoadAsync(JsonNode.Parse("""{"entity":"MaterialUOM","map":{"code":"Code"}}""")!.AsObject(), kg.ToString(CultureInfo.InvariantCulture), ["x"], CancellationToken.None));
+
+        var (none, noneDb) = Setup(_ => false);   // neither the read nor the grant
+        SeedUnits(noneDb);
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(() => new EntityGridProvider(none, Granted).QueryAsync(Grid("MaterialUOM", """["Name"]""", "[]"), CancellationToken.None));
+        var (full, fullDb) = Setup();   // the full read: every readable field, unchanged
+        SeedUnits(fullDb);
+        Assert.Equal(3, (await new EntityGridProvider(full, Granted).QueryAsync(Grid("MaterialUOM", """["Name","Code"]""", "[]"), CancellationToken.None)).Total);
+    }
+
+    [Fact]
+    public void The_catalog_refuses_a_read_grant_outside_the_readable_fields()
+    {
+        Assert.Throws<InvalidOperationException>(() => new EntityCatalog().Add<MaterialUOM>("MaterialUOMId", e => e.Readable("Code", "Name").ReadFields("Orders.Create", "Description")));
+        Assert.Throws<InvalidOperationException>(() => new EntityCatalog().Add<MaterialUOM>("MaterialUOMId", e => e.Readable("Code", "Name").ReadFields(" ", "Name")));
+        Assert.Throws<InvalidOperationException>(() => new EntityCatalog().Add<MaterialUOM>("MaterialUOMId", e => e.Readable("Code", "Name").ReadFields("Orders.Create")));
+        Assert.Empty(new EntityCatalog().Add<MaterialUOM>("MaterialUOMId", e => e.Readable("Code")).Get("MaterialUOM")!.ReadGrants!);
+        Assert.Equal(["MaterialUOMId", "Name"], Granted.Get("MaterialUOM")!.ReadGrants!.Single().Fields.Where(f => f != "IsActive").Order(StringComparer.Ordinal));   // the key is added
+    }
+
+    [Fact]
+    public void The_agreed_read_grants_are_registered()
+    {
+        string[] Fields(string entity, string permission) => Catalog.Get(entity)!.ReadGrants!.Single(g => g.Permission == permission).Fields.Order(StringComparer.Ordinal).ToArray();
+        Assert.Equal(["IsActive", "Name", "VendorId"], Fields("Vendor", "PurchaseOrder.Create"));
+        Assert.Equal(["IsActive", "Name", "VendorId"], Fields("Vendor", "Tender.Edit"));
+        Assert.Equal(["Code", "DisciplineId", "IsActive", "Name"], Fields("Discipline", "PreProcurement.View"));
+        Assert.Equal(["DisciplineId", "Name"], Fields("Discipline", "ProcurementPackage.View"));
+        Assert.Equal(["Description", "IsActive", "IsStockItem", "MaterialCode", "MaterialItemId"], Fields("MaterialItem", "IRN.Create"));
+        Assert.Equal(["Description", "EquipmentId", "TagNumber"], Fields("Equipment", "WorkOrder.View"));
+        Assert.Equal(["Name", "TeamId"], Fields("Team", "WorkOrder.View"));
+        Assert.Equal(["Description", "IsActive", "MRId", "MRNumber", "ProcurementPackageId", "Status"], Fields("MaterialRequisition", "ProcurementPackage.Edit"));
+    }
 }

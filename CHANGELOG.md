@@ -3,6 +3,21 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-04 - SCRUM-1171: narrow read grants for registered entities (hamid)
+
+### Added
+
+- SCRUM-1171 (Robust DEC B11): `.ReadFields(permission, fields...)` on an entity registration. A user who holds that permission, but not the entity's own read, reads only the named fields and the key.
+  - It applies on every read path of the generic entity layer: grid, counts, lookups, options, record loader, aggregate and filters.
+  - The full read is unchanged. A grant opens no write and never bypasses the row scope.
+  - Registered grants:
+    - `Vendor` (PurchaseOrder.Create, IRN.Create, ProcurementPackage.Edit, Tender.Edit);
+    - `Discipline` (PreProcurement.View, ProcurementPackage.Create, ProcurementPackage.View);
+    - `MaterialItem` (IRN.Create);
+    - `Equipment` and `Team` (WorkOrder.View);
+    - `MaterialRequisition` (PreProcurement.View, ProcurementPackage.Edit).
+  - Under a grant, a fixed `where` "none" test (SCRUM-1051) is refused, because a navigation is never granted.
+
 ## 2026-12-04 - SCRUM-1127: Robust DEC B7, the job plan tasks, skills and materials added and removed on the generic entity actions (hamid)
 
 ### Changed

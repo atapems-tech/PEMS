@@ -229,4 +229,23 @@ public sealed class EntityFiltersTests
         Assert.Equal(["/where/EmployeeId wrong-type"], Codes("""{ "EmployeeId": "$user.name" }"""));
         Assert.Equal(["/where/EmployeeId/gt wrong-type"], Codes("""{ "EmployeeId": { "gt": "$user.employeeId" } }"""));
     }
+
+    [Fact]
+    public void A_read_grant_filters_on_its_fields_only()   // SCRUM-1171: Fields<T> treats the granted fields, and only them, as readable
+    {
+        var granted = new EntityCatalog().Add<Project>("ProjectId", e => e.Read("Project.View").Readable("ProjectName", "Status", "IsActive", "CreatedDate").ReadFields("Report.View", "Status")).Get("Project")!;
+        var fields = granted.ReadGrants![0].Fields;
+        Assert.Equal(["ProjectId", "Status"], fields.Order(StringComparer.Ordinal));
+        Assert.Equal([1, 2, 4], Ids(EntityFilters.Apply(Rows.AsQueryable(), granted, [new GridFilter("status", "in", "Open,Closed")], readable: fields)));
+        Assert.Throws<GridQueryException>(() => EntityFilters.Apply(Rows.AsQueryable(), granted, [new GridFilter("createdDate", "gte", "2026-03-01")], readable: fields).ToList());
+        Assert.Throws<GridQueryException>(() => EntityFilters.Predicate<Project>(granted, [new GridFilter("isActive", "eq", "true")], readable: fields));
+        Assert.NotNull(EntityFilters.Predicate<Project>(granted, [new GridFilter("status", "ne", "Open")], readable: fields));
+        Assert.Equal([4], Ids(EntityFilters.Apply(Rows.AsQueryable(), granted, [new GridFilter("createdDate", "gte", "2026-03-01"), new GridFilter("isActive", "eq", "true")])));   // the full read: unchanged
+        // a path (SCRUM-1177) goes through a navigation, which a grant never covers
+        var crews = new EntityCatalog().Add<Crew>("CrewId", e => e.Readable("Code", "IsActive"))
+            .Add<CrewMember>("CrewMemberId", e => e.Read("Crews.View").Readable("CrewId", "EmployeeId", "IsActive").ReadFields("WorkOrder.View", "CrewId", "IsActive"));
+        var member = crews.Get("CrewMember")!;
+        Assert.Throws<GridQueryException>(() => EntityFilters.Apply(CrewRows.AsQueryable(), member, [new GridFilter("Crew.IsActive", "eq", "true")], crews, member.ReadGrants![0].Fields).ToList());
+        Assert.Equal([1, 2], MemberIds(EntityFilters.Apply(CrewRows.AsQueryable(), member, [new GridFilter("Crew.IsActive", "eq", "true")], crews)));   // the full read: unchanged
+    }
 }
