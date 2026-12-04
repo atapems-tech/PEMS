@@ -13,10 +13,35 @@
   },
   "payload": {
     "kind": "grid",
-    "provider": "operation",
+    "provider": "entity",
     "parameters": {
-      "model": "TablePage",
-      "action": "Attachments"
+      "entity": "DocumentAttachment",
+      "fields": [
+        "AttachmentId",
+        "FileName",
+        "FileExtension",
+        "UploadDate",
+        "AIStatus"
+      ],
+      "search": [
+        "FileName",
+        "FileExtension",
+        "AIStatus"
+      ],
+      "where": {
+        "IsActive": true
+      },
+      "computed": [
+        {
+          "name": "canNoAi",
+          "expression": "lower(FileExtension) == '.pdf'"
+        }
+      ],
+      "sort": [
+        "-UploadDate",
+        "-AttachmentId"
+      ],
+      "limit": 2000
     }
   }
 }

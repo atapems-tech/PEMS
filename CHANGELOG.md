@@ -3,6 +3,12 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-04 - SCRUM-1132: the table extraction attachment list runs on the entity grid with a 2000-row limit (hamid)
+
+### Changed
+
+- SCRUM-1132 (Robust DEC B11 table): the attachment list of the table extraction page reads DocumentAttachment through the entity grid. It shows the active files, newest first, up to 2000 (the old cap), with "No AI" for PDF files only as a computed column. A read grant covers TableExtraction.View, and TablePage.Attachments is removed.
+
 ## 2026-12-04 - SCRUM-1058: Robust DEC B9, the inventory dashboard grids keep their row caps (hamid)
 
 ### Fixed
