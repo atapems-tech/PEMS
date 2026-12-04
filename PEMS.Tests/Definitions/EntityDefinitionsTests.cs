@@ -1025,7 +1025,7 @@ public sealed class EntityDefinitionsTests
     // ---- SCRUM-1051 (B10): the where of a related count has the grammar of the grid where
 
     private static readonly EntityCatalog Counted = new EntityCatalog()
-        .Add<Crew>("CrewId", e => e.Readable("Code", "Name", "IsActive"))
+        .Add<Crew>("CrewId", e => e.Read("Crews.List").Readable("Code", "Name", "IsActive").ReadFields("Crews.Pick", "Name"))
         .Add<CrewMember>("CrewMemberId", e => e.Read("Crews.View").Readable("CrewId", "EmployeeId", "RoleId", "IsActive").ReadFields("Crews.Pick", "CrewId", "EmployeeId"));
 
     private static void SeedCountedMembers(string db)
@@ -1058,13 +1058,20 @@ public sealed class EntityDefinitionsTests
         Assert.Equal([3, 0], await CrewCounts(grid, """{ "Crew.IsActive": true }"""));                   // a path to the parent
         Assert.Equal([0, 0], await CrewCounts(grid, """{ "EmployeeId": "$user.employeeId" }"""));        // no employee linked here: nothing counts
 
-        // under a read grant (CrewId and EmployeeId only) a granted field filters; a field outside the grant or a path gives no count
+        // under a read grant (CrewId and EmployeeId only) a granted field filters; a field outside the grant gives no count
         var (granted, grantedDb) = Setup(permission => permission != "Crews.View");
         SeedCountedMembers(grantedDb);
         var narrow = new EntityGridProvider(granted, Counted);
         Assert.Equal([2, 1], await CrewCounts(narrow, """{ "EmployeeId": { "gt": 5 } }"""));
         Assert.Equal([null, null], await CrewCounts(narrow, """{ "RoleId": 1 }"""));
-        Assert.Equal([null, null], await CrewCounts(narrow, """{ "Crew.IsActive": true }"""));
+        // a path under the grant (B9's label rule): its key CrewId is granted and the reader has the full read of Crew
+        Assert.Equal([3, 0], await CrewCounts(narrow, """{ "Crew.IsActive": true }"""));
+        // a reader with only Crew's own grant (Name): the path to the name counts, the path to IsActive (outside that grant) gives no count
+        var (pick, pickDb) = Setup(permission => permission is not ("Crews.View" or "Crews.List"));
+        SeedCountedMembers(pickDb);
+        var picker = new EntityGridProvider(pick, Counted);
+        Assert.Equal([3, 0], await CrewCounts(picker, """{ "Crew.Name": "One" }"""));
+        Assert.Equal([null, null], await CrewCounts(picker, """{ "Crew.IsActive": true }"""));
 
         IEnumerable<string> Errors(string where) => grid.ValidateParameters(JsonNode.Parse($$"""{"entity":"Crew","fields":["Name"],"counts":[{"name":"n","entity":"CrewMember","foreignKey":"CrewId","where":{{where}}}]}""")!.AsObject())
             .Select(e => e.Pointer + " " + e.Code);
@@ -1072,6 +1079,65 @@ public sealed class EntityDefinitionsTests
         Assert.Contains("/counts/0/where/Nope not-readable", Errors("""{ "Nope": 1 }"""));
         Assert.Contains("/counts/0/where/RoleId not-readable", Errors("""{ "RoleId": "one" }"""));
         Assert.Contains("/counts/0/where/EmployeeId/between unknown-operator", Errors("""{ "EmployeeId": { "between": 5 } }"""));
+    }
+
+    // SCRUM-1051 (B10): the vendor list's overdue VDR items (open, planned before now, never submitted) as a count, also for a reader with the vendor grants only
+    private static readonly EntityCatalog VendorLoad = new EntityCatalog()
+        .Add<Vendor>("VendorId", e => e.Readable("Name"))
+        .Add<VDRItem>("DocumentId", e => e.Read("VDR.View").Readable("VendorId", "WorkflowStatus", "PlannedFirstIssueDate").ReadFields("Vendors.View", "VendorId", "WorkflowStatus", "PlannedFirstIssueDate"))
+        .Add<VDRSubmission>("VDRSubmissionId", e => e.Read("VDR.View").Readable("VDRItemId", "ReviewCategory").ReadFields("Vendors.View", "VDRItemId"));
+
+    private static void SeedVendorLoad(string db)
+    {
+        using var ctx = PemsDbContextFactory.CreateInMemory(db);
+        ctx.Vendors.AddRange(new Vendor { VendorId = 1, Name = "V1" }, new Vendor { VendorId = 2, Name = "V2" });
+        VDRItem Item(int id, int vendor, string status, DateTime? planned, params VDRSubmission[] submissions)
+            => new() { DocumentId = id, VendorId = vendor, WorkflowStatus = status, PlannedFirstIssueDate = planned, Submissions = [.. submissions],
+                DocumentNo = $"VDR-{id}", Title = $"Item {id}", ProjectId = 1, DocumentType = "DS", DocumentKind = "Vendor" };
+        var past = new DateTime(2026, 1, 1);
+        ctx.VDRItems.AddRange(
+            Item(1, 1, "Planned", past),                                                                              // overdue
+            Item(2, 1, "Planned", past, new VDRSubmission { VDRSubmissionId = 20, VDRItemId = 2, ReviewCategory = "B" }),  // submitted
+            Item(3, 1, "Closed", past),                                                                               // closed
+            Item(4, 1, "Planned", null),                                                                              // no planned date
+            Item(5, 2, "Planned", past),                                                                              // overdue
+            Item(6, 2, "Planned", new DateTime(2099, 1, 1)));                                                         // planned later
+        ctx.SaveChanges();
+    }
+
+    private static async Task<int?[]> VendorCounts(EntityGridProvider grid, string where)
+    {
+        var request = new GridDataRequest(GridRequest.FromQuery([new KeyValuePair<string, string?>("sort", "vendorId")]), "en", ["Admin"], "x", new Dictionary<string, string?>
+        {
+            ["entity"] = "Vendor", ["fields"] = """["Name"]""", ["search"] = "[]",
+            ["counts"] = $$"""[{"name":"n","entity":"VDRItem","foreignKey":"VendorId","where":{{where}}}]""",
+        });
+        return (await grid.QueryAsync(request, CancellationToken.None)).Items.Cast<Dictionary<string, object?>>().Select(r => (int?)r["n"]).ToArray();
+    }
+
+    [Fact]
+    public async Task A_count_with_a_none_test_runs_under_the_related_grants_when_they_cover_it()
+    {
+        const string overdue = """{ "WorkflowStatus": { "ne": "Closed" }, "PlannedFirstIssueDate": { "lt": "$now" }, "Submissions": { "none": true } }""";
+        const string noB = """{ "Submissions": { "none": { "ReviewCategory": "B" } } }""";
+        var (scopes, db) = Setup(); SeedVendorLoad(db);
+        var full = new EntityGridProvider(scopes, VendorLoad);
+        Assert.Equal([1, 1], await VendorCounts(full, overdue));
+        Assert.Equal([3, 2], await VendorCounts(full, noB));                  // item 2 has a B submission
+        Assert.Equal([4, 2], await VendorCounts(full, "{}"));                  // every item, as the old list counted them
+
+        // a reader with the Vendors.View grants only: the item's grant covers the fields, the submission's grant covers its key back to the item
+        var (granted, grantedDb) = Setup(permission => permission != "VDR.View");
+        SeedVendorLoad(grantedDb);
+        var narrow = new EntityGridProvider(granted, VendorLoad);
+        Assert.Equal([1, 1], await VendorCounts(narrow, overdue));
+        Assert.Equal([null, null], await VendorCounts(narrow, noB));           // ReviewCategory is outside the submission's grant
+        // without a grant on the submissions the "none" test is refused, as before
+        var bare = new EntityCatalog()
+            .Add<Vendor>("VendorId", e => e.Readable("Name"))
+            .Add<VDRItem>("DocumentId", e => e.Read("VDR.View").Readable("VendorId", "WorkflowStatus", "PlannedFirstIssueDate").ReadFields("Vendors.View", "VendorId", "WorkflowStatus", "PlannedFirstIssueDate"))
+            .Add<VDRSubmission>("VDRSubmissionId", e => e.Read("VDR.View").Readable("VDRItemId", "ReviewCategory"));
+        Assert.Equal([null, null], await VendorCounts(new EntityGridProvider(granted, bare), overdue));
     }
 
     [Fact]
