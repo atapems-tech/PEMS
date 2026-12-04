@@ -3,6 +3,12 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-04 - SCRUM-1127: Robust DEC B7, job plan class choices on entity-options (hamid)
+
+### Changed
+
+- SCRUM-1127: the equipment class choices of the job plan forms (`job-plan-equipment-classes`) are `entity-options` over `EquipmentClass` (active classes by name, label `{Code} {Name}`), as `JobPlanPage.EquipmentClassChoices` listed them. `EquipmentClass` grants Code and IsActive to `JobPlan.View` next to Name (coordinator approval; B6 is closed). `IJobPlanOperations`, `JobPlanOperations` and their registration are removed: every job plan read is a definition now.
+
 ## 2026-12-04 - SCRUM-1093: Robust DEC B5, the disciplines grid on the entity grid with its counts (hamid)
 
 ### Changed
