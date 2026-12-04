@@ -131,10 +131,8 @@ public interface IOrganizationHierarchyService
     [PEMS.Application.Common.PemsOperation("Organization", "Assign", Roles = "SystemAdmin")]
     Task<OrgOpResult> AssignAsync(OrganizationAssignmentRequest request, CancellationToken ct = default);
 
-    [PEMS.Application.Common.PemsOperation("Organization", "UpdateAssignment", Roles = "SystemAdmin")]
     Task<OrgOpResult> UpdateAssignmentAsync(int assignmentId, bool isPrimary, DateTime startDate, DateTime? endDate, CancellationToken ct = default);
 
     /// <summary>پایان تخصیص (سمت Vacant می‌شود؛ تاریخچه حفظ می‌شود).</summary>
-    [PEMS.Application.Common.PemsOperation("Organization", "EndAssignment", Roles = "SystemAdmin")]
     Task<OrgOpResult> EndAssignmentAsync(int assignmentId, string? notes, CancellationToken ct = default);
 }

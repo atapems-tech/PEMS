@@ -340,10 +340,10 @@ public class OrganizationHierarchyTests
     {
         // SCRUM-639: the organization pages are operations (SystemAdmin only)
         var operations = PEMS.Web.Definitions.OperationCatalog.Scan(typeof(PEMS.Application.Common.PemsOperationAttribute).Assembly);
-        foreach (var action in new[] { "CreatePosition", "UpdatePosition", "SetPositionActive", "SetPositionHierarchy", "Assign", "UpdateAssignment", "EndAssignment", "PositionRows", "Issues", "ChartRows" })
+        foreach (var action in new[] { "CreatePosition", "UpdatePosition", "SetPositionActive", "SetPositionHierarchy", "Assign", "PositionRows", "Issues", "ChartRows" })
             Assert.Contains(PEMS.Persistence.Identity.SystemRoles.SystemAdmin, operations.Get("Organization", action)!.Roles);
         // SCRUM-640: the import is operations too, SystemAdmin only
-        foreach (var action in new[] { "Template", "Validate", "Pending", "Confirm" })
+        foreach (var action in new[] { "Template", "Pending", "Confirm" })
             Assert.Contains(PEMS.Persistence.Identity.SystemRoles.SystemAdmin, operations.Get("OrganizationImport", action)!.Roles);
     }
 

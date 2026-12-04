@@ -3,6 +3,12 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-04 - SCRUM-1111: Robust DEC B5, uncalled organization operations unregistered (hamid)
+
+### Removed
+
+- The operation registrations `Organization.UpdateAssignment`, `Organization.EndAssignment` and `OrganizationImport.Validate`: no definition calls them (the assignment edit and end actions use `UpdateAssignmentOfPosition` and `EndAssignmentOfPosition`, and the organization import validates through the platform `ImportPreview.Validate`). The methods stay, since the page services still call them. No screen changes.
+
 ## 2026-12-04 - SCRUM-1063: Robust DEC B9, MaterialRequisition registered read only for the generic entity provider (hamid)
 
 ### Changed
