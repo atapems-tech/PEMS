@@ -5,21 +5,36 @@
   "version": 1,
   "title": {
     "en": "Status history",
-    "fa": "Status history"
+    "fa": "تاریخچه وضعیت"
   },
   "description": {
     "en": "Status history",
-    "fa": "Status history"
+    "fa": "تاریخچه وضعیت"
   },
   "payload": {
     "kind": "grid",
-    "provider": "operation",
+    "provider": "entity",
     "parameters": {
-      "model": "ShiftHandoverPage",
-      "action": "History",
-      "args": {
-        "id": "param:id"
-      }
+      "entity": "ShiftHandoverStatusHistory",
+      "fields": [
+        "ShiftHandoverId",
+        "FromStatus",
+        "ToStatus",
+        "ChangedById",
+        "ChangedDate",
+        "Reason"
+      ],
+      "sort": [
+        "-ChangedDate"
+      ],
+      "lookups": [
+        {
+          "name": "changedBy",
+          "entity": "Employee",
+          "foreignKey": "ChangedById",
+          "label": "{FirstName} {LastName}"
+        }
+      ]
     }
   }
 }

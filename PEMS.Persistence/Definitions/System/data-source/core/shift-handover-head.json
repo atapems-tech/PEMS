@@ -13,13 +13,34 @@
   },
   "payload": {
     "kind": "grid",
-    "provider": "operation",
+    "provider": "entity",
     "parameters": {
-      "model": "ShiftHandoverPage",
-      "action": "Head",
-      "args": {
-        "id": "param:id"
-      }
+      "entity": "ShiftHandover",
+      "fields": [
+        "OutgoingEmployeeId",
+        "IncomingEmployeeId",
+        "ShiftLabel",
+        "HandoverDate",
+        "Status",
+        "Notes",
+        "PreparedDate",
+        "AcknowledgedDate",
+        "CompletedDate"
+      ],
+      "lookups": [
+        {
+          "name": "outgoing",
+          "entity": "Employee",
+          "foreignKey": "OutgoingEmployeeId",
+          "label": "{FirstName} {LastName}"
+        },
+        {
+          "name": "incoming",
+          "entity": "Employee",
+          "foreignKey": "IncomingEmployeeId",
+          "label": "{FirstName} {LastName}"
+        }
+      ]
     }
   }
 }

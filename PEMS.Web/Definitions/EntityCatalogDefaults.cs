@@ -244,6 +244,12 @@ internal static class EntityCatalogDefaults
         // Robust DEC B7 MNT, shift handovers (SCRUM-1109): the carried items of a handover, read only, with the view permission of the ShiftHandoverPage operations (ShiftHandover.View);
         // the prepare command still writes them through the shift handover service
         .Add<ShiftHandoverItem>("ShiftHandoverItemId", e => e.Read("ShiftHandover.View").Readable("ShiftHandoverId", "ItemType", "ReferenceType", "ReferenceId", "Description", "CreatedDate"))
+        // Robust DEC B7 MNT, shift handovers (SCRUM-1109): the handover and its status history, read only, with ShiftHandover.View as the ShiftHandoverPage List/Head/History operations checked;
+        // create, prepare, acknowledge and complete stay on the shift handover service (they write the history and the carried items)
+        .Add<ShiftHandover>("ShiftHandoverId", e => e.Read("ShiftHandover.View")
+            .Readable("OutgoingEmployeeId", "IncomingEmployeeId", "ShiftLabel", "HandoverDate", "Notes", "Status", "PreparedDate", "AcknowledgedDate", "CompletedDate", "IsActive", "CreatedDate"))
+        .Add<ShiftHandoverStatusHistory>("ShiftHandoverStatusHistoryId", e => e.Read("ShiftHandover.View")
+            .Readable("ShiftHandoverId", "FromStatus", "ToStatus", "ChangedById", "ChangedDate", "Reason"))
         // Production work centers (SCRUM-1071, Robust DEC B2): the Production.WorkCenters / WorkCenterChoices operations checked Production.View, ProductionWorkCenter.Create checked Production.Create;
         // IsActive keeps the entity's initial value on create, as the operation set it
         .Add<ProductionWorkCenter>("ProductionWorkCenterId", e => e.Read("Production.View").Create("Production.Create").Edit("Production.Edit").Delete("Production.Delete")

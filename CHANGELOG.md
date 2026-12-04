@@ -3,6 +3,14 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-04 - SCRUM-1109: Robust DEC B7, shift handover list, head and history on the generic entity grid (hamid)
+
+### Changed
+
+- SCRUM-1109: `shift-handover-list` (active handovers, newest handover date first, the status filter of the page, item count), `shift-handover-head` and `shift-handover-history` (newest first) are entity grids over `ShiftHandover` and `ShiftHandoverStatusHistory`; the outgoing, incoming and changed-by names are lookups to `Employee` with the label `{FirstName} {LastName}`. The details page filters the history by `shiftHandoverId`.
+- `ShiftHandover` and `ShiftHandoverStatusHistory` are registered read only with `ShiftHandover.View`, the permission the operations checked; the commands stay on the shift handover service.
+- The `ShiftHandoverPage` operations (`IShiftHandoverOperations`, `ShiftHandoverOperations`, their rows and registration) are removed. The history data source's Persian title is translated.
+
 ## 2026-12-04 - SCRUM-1105: Robust DEC B5, the discipline workspace employee choice on entity-options (hamid)
 
 ### Changed

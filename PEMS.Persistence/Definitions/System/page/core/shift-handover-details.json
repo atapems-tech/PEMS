@@ -197,8 +197,8 @@
               "en": "Status history",
               "fa": "تاریخچه‌ی وضعیت"
             },
-            "url": "/d/shift-handover-history?f.id={{params.id|url}}",
-            "idField": "changedDate",
+            "url": "/d/shift-handover-history?f.shiftHandoverId=eq:{{params.id|url}}",
+            "idField": "shiftHandoverStatusHistoryId",
             "columns": [
               {
                 "key": "changedDate",
