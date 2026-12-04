@@ -5,20 +5,21 @@
   "version": 1,
   "title": {
     "en": "Warehouses",
-    "fa": "Warehouses"
+    "fa": "انبارها"
   },
   "description": {
     "en": "Warehouses",
-    "fa": "Warehouses"
+    "fa": "انبارها"
   },
   "payload": {
     "kind": "provider",
-    "provider": "operation-options",
+    "provider": "entity-options",
     "parameters": {
-      "model": "Production",
-      "action": "WarehouseChoices",
-      "value": "value",
-      "label": "label"
+      "entity": "Warehouse",
+      "value": "WarehouseId",
+      "label": "{Code} {Name}",
+      "active": "IsActive",
+      "orderBy": "Code"
     }
   }
 }

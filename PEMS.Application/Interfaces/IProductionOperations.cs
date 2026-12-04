@@ -66,9 +66,6 @@ public interface IProductionOperations
     [PEMS.Application.Common.PemsOperation("Production", "MaterialChoices", "Production.View")]
     Task<List<ReportChoiceRow>> MaterialChoicesAsync();
 
-    [PEMS.Application.Common.PemsOperation("Production", "WorkCenterChoices", "Production.View")]
-    Task<List<ReportChoiceRow>> WorkCenterChoicesAsync();
-
     [PEMS.Application.Common.PemsOperation("Production", "EquipmentChoices", "Production.View")]
     Task<List<ReportChoiceRow>> EquipmentChoicesAsync();
 
@@ -77,9 +74,6 @@ public interface IProductionOperations
 
     [PEMS.Application.Common.PemsOperation("Production", "ShiftChoices", "Production.View")]
     Task<List<ReportChoiceRow>> ShiftChoicesAsync();
-
-    [PEMS.Application.Common.PemsOperation("Production", "WarehouseChoices", "Production.View")]
-    Task<List<ReportChoiceRow>> WarehouseChoicesAsync();
 
     [PEMS.Application.Common.PemsOperation("Production", "Recipes", "Production.View")]
     Task<List<ProductionRecipeRow>> RecipesAsync(string? search = null, string? mode = null);
@@ -101,9 +95,6 @@ public interface IProductionOperations
 
     [PEMS.Application.Common.PemsOperation("Production", "Oee", "Production.View")]
     Task<List<WorkCenterOeeRowDto>> OeeAsync(DateTime? from = null, DateTime? to = null, int? workCenterId = null);
-
-    [PEMS.Application.Common.PemsOperation("Production", "ProductChoices", "Production.View")]
-    Task<List<ReportChoiceRow>> ProductChoicesAsync();
 
     [PEMS.Application.Common.PemsOperation("Production", "WorkCenters", "Production.View")]
     Task<List<ProductionWorkCenterRow>> WorkCentersAsync(string? search = null);

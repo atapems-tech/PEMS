@@ -693,7 +693,6 @@ builder.Services.AddScoped<IMrsImportService, MrsImportService>();
 
 // طبق «PEMS Operations & Production Architecture Spec v1» فاز ۱ (Production Core)
 builder.Services.AddScoped<IProductionOrderService, ProductionOrderService>();
-builder.Services.AddScoped<IProductionProductService, ProductionProductService>();
 builder.Services.AddScoped<IProductionRecipeService, ProductionRecipeService>();
 builder.Services.AddScoped<IProductionPlanningService, ProductionPlanningService>();
 builder.Services.AddScoped<IProductionRunService, ProductionRunService>();

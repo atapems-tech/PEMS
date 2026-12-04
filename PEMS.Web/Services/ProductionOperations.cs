@@ -8,7 +8,7 @@ using PEMS.Persistence.Services;
 namespace PEMS.Web.Services;
 
 /// <summary>SCRUM-737, 738, 739, 564: the read side of Production screens, Product Catalog, Recipe/BOM, and Planning/Capacity operations.</summary>
-public sealed class ProductionOperations(IProductionOrderService orders, IProductionRunService runs, IProductionProductService products, IProductionRecipeService recipes, IProductionPlanningService planning, PEMSDbContext context) : IProductionOperations
+public sealed class ProductionOperations(IProductionOrderService orders, IProductionRunService runs, IProductionRecipeService recipes, IProductionPlanningService planning, PEMSDbContext context) : IProductionOperations
 {
     private static ProductionOrderRow Row(ProductionOrderListDto o) => new(o.ProductionOrderId, o.OrderNumber, o.MaterialCode, o.MaterialDescription, o.PlannedQuantity, o.UomCode ?? "", o.Status, o.WorkCenterCode, o.PlannedStartDate, o.PlannedFinishDate, o.RunCount);
     private static ProductionLossRow Row(ProductionLossDto l) => new(l.ProductionLossId, l.Quantity, l.UomCode ?? "", l.LossCategory, l.EmployeeName ?? "", l.TransactionDate, l.Notes ?? "");
@@ -52,11 +52,9 @@ public sealed class ProductionOperations(IProductionOrderService orders, IProduc
 
     private static string S(int id) => id.ToString(CultureInfo.InvariantCulture);
     public async Task<List<ReportChoiceRow>> MaterialChoicesAsync() => (await context.MaterialItems.AsNoTracking().Where(x => x.IsActive).OrderBy(x => x.MaterialCode).Select(x => new { x.MaterialItemId, x.MaterialCode, x.Description }).ToListAsync()).Select(x => new ReportChoiceRow(S(x.MaterialItemId), x.MaterialCode + " " + x.Description)).ToList();
-    public async Task<List<ReportChoiceRow>> WorkCenterChoicesAsync() => (await context.ProductionWorkCenters.AsNoTracking().Where(x => x.IsActive).OrderBy(x => x.Code).Select(x => new { x.ProductionWorkCenterId, x.Code, x.Name }).ToListAsync()).Select(x => new ReportChoiceRow(S(x.ProductionWorkCenterId), x.Code + " " + x.Name)).ToList();
     public async Task<List<ReportChoiceRow>> EquipmentChoicesAsync() => (await context.Equipments.AsNoTracking().Where(x => x.IsActive).OrderBy(x => x.TagNumber).Select(x => new { x.EquipmentId, x.TagNumber, x.Name }).ToListAsync()).Select(x => new ReportChoiceRow(S(x.EquipmentId), x.TagNumber + " " + x.Name)).ToList();
     public async Task<List<ReportChoiceRow>> EmployeeChoicesAsync() => (await context.Employees.AsNoTracking().Where(x => x.IsActive).OrderBy(x => x.FirstName).Select(x => new { x.EmployeeId, x.FirstName, x.LastName }).ToListAsync()).Select(x => new ReportChoiceRow(S(x.EmployeeId), x.FirstName + " " + x.LastName)).ToList();
     public async Task<List<ReportChoiceRow>> ShiftChoicesAsync() => (await context.ShiftDefinitions.AsNoTracking().Where(x => x.IsActive).OrderBy(x => x.Code).Select(x => new { x.ShiftDefinitionId, x.Code, x.Name }).ToListAsync()).Select(x => new ReportChoiceRow(S(x.ShiftDefinitionId), x.Code + " " + x.Name)).ToList();
-    public async Task<List<ReportChoiceRow>> WarehouseChoicesAsync() => (await context.Warehouses.AsNoTracking().Where(x => x.IsActive).OrderBy(x => x.Code).Select(x => new { x.WarehouseId, x.Code, x.Name }).ToListAsync()).Select(x => new ReportChoiceRow(S(x.WarehouseId), x.Code + " " + x.Name)).ToList();
 
     public async Task<List<ProductionRecipeRow>> RecipesAsync(string? search = null, string? mode = null)
     {
@@ -150,12 +148,6 @@ public sealed class ProductionOperations(IProductionOrderService orders, IProduc
         var start = (from ?? end.AddDays(-29)).Date;
         return planning.GetOeeSummaryAsync(start, end, workCenterId);
     }
-
-    public async Task<List<ReportChoiceRow>> ProductChoicesAsync()
-        => (await products.ListAsync())
-            .Where(p => p.IsActive)
-            .Select(p => new ReportChoiceRow(S(p.ProductionProductId), p.Code + " - " + p.Name))
-            .ToList();
 
     public async Task<List<ProductionWorkCenterRow>> WorkCentersAsync(string? search = null)
     {

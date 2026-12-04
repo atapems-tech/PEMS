@@ -86,12 +86,13 @@ public sealed class ProductionCreateDefinitionsTests
         await db.SaveChangesAsync();
 
         var optionsDefinition = Payload("data-source", "production-product-choices");
-        var provider = new OperationOptionsProvider(new OperationReader(host.GetRequiredService<IServiceScopeFactory>(), Catalog));
+        var provider = new EntityOptionsProvider(host.GetRequiredService<IServiceScopeFactory>(), EntityCatalog.Default());   // SCRUM-1064: the entity options with the label template
         Assert.Equal("provider", (string?)optionsDefinition["kind"]);
         Assert.Equal(provider.Key, (string?)optionsDefinition["provider"]);
         var parameters = optionsDefinition["parameters"]!.AsObject().ToDictionary(p => p.Key, p => (string?)p.Value);
-        var option = Assert.Single(await provider.LoadAsync(new DataSourceRequest("en", [], null, parameters), CancellationToken.None));
+        var option = Assert.Single(await provider.LoadAsync(new DataSourceRequest("en", [], "planner", parameters), CancellationToken.None));
         Assert.Equal(Id(available.ProductionProductId), option.Value);
+        Assert.Equal("ACTIVE - Available", option.Label.Resolve(new CultureInfo("en")));
         Assert.False(await Submit(host, "production-order-create", ("materialItemId", Id(material.MaterialItemId)),
             ("productionWorkCenterId", Id(center.ProductionWorkCenterId)), ("plannedQuantity", "10"),
             ("productionProductId", Id(inactive.ProductionProductId))));
@@ -110,10 +111,9 @@ public sealed class ProductionCreateDefinitionsTests
             .AddSingleton<INumberingService, FixedNumbering>()
             .AddScoped<IProductionOrderService, ProductionOrderService>()
             .AddScoped<IProductionRecipeService, ProductionRecipeService>()
-            .AddScoped<IProductionProductService, ProductionProductService>()
             .AddScoped<IProductionOperations>(services => new ProductionOperations(
                 services.GetRequiredService<IProductionOrderService>(), null!,
-                services.GetRequiredService<IProductionProductService>(), services.GetRequiredService<IProductionRecipeService>(),
+                services.GetRequiredService<IProductionRecipeService>(),
                 null!, services.GetRequiredService<PEMSDbContext>()))
             .BuildServiceProvider();
     }
