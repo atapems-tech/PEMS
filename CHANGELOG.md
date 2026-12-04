@@ -3,6 +3,16 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-04 - SCRUM-1065: Robust DEC B9, the MRS import batches and review rows on the entity grid (hamid)
+
+### Changed
+
+- SCRUM-1065: `mrs-import-batches` and `mrs-import-batch` are `entity` grids over `MrsImportBatch` (newest first) with the per-status row counts as `counts` over `MrsImportRow`; `mrs-import-rows` is an `entity` grid over `MrsImportRow` with the matched material code as a lookup. Both entities are registered read only with `MrsImport.View`; MaterialItem gains `.ReadFields("MrsImport.View", "MaterialCode")`. The review page filters by `f.mrsImportBatchId=eq:` and the page columns follow the entity keys. The rows grid now pages over every row of a batch (the operation stopped at 5000).
+
+### Removed
+
+- SCRUM-1065: the `MrsImport.Batches`, `MrsImport.Batch` and `MrsImport.Rows` operations and their row records.
+
 ## 2026-12-04 - SCRUM-1105: Robust DEC B5, the discipline workspace tasks on the generic entity definitions (hamid)
 
 ### Changed

@@ -127,7 +127,8 @@ internal static class EntityCatalogDefaults
             // SCRUM-1180 (B7, agreed with B9): the required materials of a job plan and their choices, read with JobPlan.View
             .ReadFields("IRN.Create", "MaterialCode", "Description", "IsStockItem", "IsActive").ReadFields("JobPlan.View", "MaterialCode", "Description", "IsStockItem", "IsActive")   // SCRUM-1171: the material choices of a new IRN (B10)
             .ReadFields("Production.View", "MaterialCode", "Description", "IsActive")   // SCRUM-1078 (Robust DEC B2, B9 OK): the material choices of the production forms, read with Production.View as the Production operations did
-            .ReadFields("StoreRequisition.View", "MaterialCode", "Description", "IsStockItem", "IsActive"))   // SCRUM-1062 (B9): the stock materials of a store requisition line
+            .ReadFields("StoreRequisition.View", "MaterialCode", "Description", "IsStockItem", "IsActive")   // SCRUM-1062 (B9): the stock materials of a store requisition line
+            .ReadFields("MrsImport.View", "MaterialCode"))   // SCRUM-1065 (B9): the matched material of a staged MRS import row
         // Vendors (SCRUM-763): create, edit and activate / deactivate are the generic entity actions (the qualification and the risk stay on the vendor services)
         .Add<Vendor>("VendorId", e => e.Read("Vendors.View").Create("Vendors.Create").Edit("Vendors.Edit")
             .Readable("Name", "VendorCode", "Country", "ContactName", "ContactEmail", "ContactPhone", "IsActive", "CreatedDate").Writable("Name", "VendorCode", "Country", "ContactName", "ContactEmail", "ContactPhone", "IsActive", "CreatedDate")
@@ -434,5 +435,11 @@ internal static class EntityCatalogDefaults
         .Add<ProductionEvent>("ProductionEventId", e => e.Read("Production.View").Readable("ProductionOrderId", "ProductionRunId", "EventType", "EventDate", "EmployeeId", "Details"))
         // Robust DEC B2 PRD (SCRUM-1076): the material inputs of a production run, read only with Production.View (the permission Production.RunInputs checked); the run service writes and posts them
         .Add<ProductionInput>("ProductionInputId", e => e.Read("Production.View")
-            .Readable("ProductionRunId", "MaterialItemId", "Quantity", "UomId", "SourceProductionBatchId", "InventoryTransactionId", "EmployeeId", "TransactionDate", "Notes"));
+            .Readable("ProductionRunId", "MaterialItemId", "Quantity", "UomId", "SourceProductionBatchId", "InventoryTransactionId", "EmployeeId", "TransactionDate", "Notes"))
+        // Robust DEC B9 WHS (SCRUM-1065): the staged MRS import batches and their rows, read only with MrsImport.View, the permission the MrsImport Batches, Batch and Rows operations checked;
+        // upload, commit and reject stay on the operations (they create materials, stock and inventory transactions)
+        .Add<MrsImportBatch>("MrsImportBatchId", e => e.Read("MrsImport.View").Readable("SourceFileName", "SourceSheet", "Status", "TotalRows", "ImportDate"))
+        .Add<MrsImportRow>("MrsImportRowId", e => e.Read("MrsImport.View")
+            .Readable("MrsImportBatchId", "RawMrsNo", "RawItemCode", "RawSupplier", "RawPoNo", "RawDescription", "RawUom", "RawQtyReceived", "RawQtyIssued", "RawInventory", "RawDateReceived",
+                "ResolvedWarehouseCode", "MatchStatus", "MatchedMaterialItemId", "ReviewStatus", "ErrorMessage"));
 }

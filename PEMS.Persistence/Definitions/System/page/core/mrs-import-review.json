@@ -28,10 +28,10 @@
           },
           "bindings": {
             "record": {
-              "source": "/d/mrs-import-batch?f.batchId={{params.batchId|url}}",
+              "source": "/d/mrs-import-batch?f.mrsImportBatchId=eq:{{params.batchId|url}}",
               "first": true,
               "map": {
-                "value": "sourceFile"
+                "value": "sourceFileName"
               }
             }
           }
@@ -48,7 +48,7 @@
           },
           "bindings": {
             "record": {
-              "source": "/d/mrs-import-batch?f.batchId={{params.batchId|url}}",
+              "source": "/d/mrs-import-batch?f.mrsImportBatchId=eq:{{params.batchId|url}}",
               "first": true,
               "map": {
                 "value": "totalRows"
@@ -69,7 +69,7 @@
           },
           "bindings": {
             "record": {
-              "source": "/d/mrs-import-batch?f.batchId={{params.batchId|url}}",
+              "source": "/d/mrs-import-batch?f.mrsImportBatchId=eq:{{params.batchId|url}}",
               "first": true,
               "map": {
                 "value": "newCount"
@@ -89,7 +89,7 @@
           },
           "bindings": {
             "record": {
-              "source": "/d/mrs-import-batch?f.batchId={{params.batchId|url}}",
+              "source": "/d/mrs-import-batch?f.mrsImportBatchId=eq:{{params.batchId|url}}",
               "first": true,
               "map": {
                 "value": "matchedCount"
@@ -110,7 +110,7 @@
           },
           "bindings": {
             "record": {
-              "source": "/d/mrs-import-batch?f.batchId={{params.batchId|url}}",
+              "source": "/d/mrs-import-batch?f.mrsImportBatchId=eq:{{params.batchId|url}}",
               "first": true,
               "map": {
                 "value": "duplicateCount"
@@ -131,7 +131,7 @@
           },
           "bindings": {
             "record": {
-              "source": "/d/mrs-import-batch?f.batchId={{params.batchId|url}}",
+              "source": "/d/mrs-import-batch?f.mrsImportBatchId=eq:{{params.batchId|url}}",
               "first": true,
               "map": {
                 "value": "invalidCount"
@@ -152,7 +152,7 @@
           },
           "bindings": {
             "record": {
-              "source": "/d/mrs-import-batch?f.batchId={{params.batchId|url}}",
+              "source": "/d/mrs-import-batch?f.mrsImportBatchId=eq:{{params.batchId|url}}",
               "first": true,
               "map": {
                 "value": "approvedCount"
@@ -272,11 +272,11 @@
           "component": "data-grid",
           "options": {
             "id": "rows",
-            "url": "/d/mrs-import-rows?f.batchId={{params.batchId|url}}&f.matchStatus={{params.matchStatus|url}}",
+            "url": "/d/mrs-import-rows?f.mrsImportBatchId=eq:{{params.batchId|url}}&f.matchStatus={{params.matchStatus|url}}",
             "idField": "mrsImportRowId",
             "columns": [
               {
-                "key": "mrsNo",
+                "key": "rawMrsNo",
                 "header": {
                   "en": "MRS no",
                   "fa": "شماره MRS"
@@ -284,7 +284,7 @@
                 "width": 120
               },
               {
-                "key": "itemCode",
+                "key": "rawItemCode",
                 "header": {
                   "en": "Item code",
                   "fa": "کد قلم"
@@ -292,7 +292,7 @@
                 "width": 130
               },
               {
-                "key": "supplier",
+                "key": "rawSupplier",
                 "header": {
                   "en": "Supplier",
                   "fa": "تأمین‌کننده"
@@ -300,7 +300,7 @@
                 "width": 160
               },
               {
-                "key": "poNo",
+                "key": "rawPoNo",
                 "header": {
                   "en": "PO",
                   "fa": "سفارش"
@@ -308,7 +308,7 @@
                 "width": 100
               },
               {
-                "key": "description",
+                "key": "rawDescription",
                 "header": {
                   "en": "Description",
                   "fa": "شرح"
@@ -316,7 +316,7 @@
                 "width": 260
               },
               {
-                "key": "uom",
+                "key": "rawUom",
                 "header": {
                   "en": "Unit",
                   "fa": "واحد"
@@ -324,7 +324,7 @@
                 "width": 70
               },
               {
-                "key": "qtyReceived",
+                "key": "rawQtyReceived",
                 "header": {
                   "en": "Received",
                   "fa": "دریافتی"
@@ -333,7 +333,7 @@
                 "type": "number"
               },
               {
-                "key": "qtyIssued",
+                "key": "rawQtyIssued",
                 "header": {
                   "en": "Issued",
                   "fa": "تحویلی"
@@ -342,7 +342,7 @@
                 "type": "number"
               },
               {
-                "key": "inventory",
+                "key": "rawInventory",
                 "header": {
                   "en": "Inventory",
                   "fa": "موجودی"
@@ -351,7 +351,7 @@
                 "type": "number"
               },
               {
-                "key": "dateReceived",
+                "key": "rawDateReceived",
                 "header": {
                   "en": "Date",
                   "fa": "تاریخ"
@@ -360,7 +360,7 @@
                 "type": "date"
               },
               {
-                "key": "warehouse",
+                "key": "resolvedWarehouseCode",
                 "header": {
                   "en": "Warehouse",
                   "fa": "انبار"
@@ -392,7 +392,7 @@
                 "width": 110
               },
               {
-                "key": "error",
+                "key": "errorMessage",
                 "header": {
                   "en": "Error",
                   "fa": "خطا"

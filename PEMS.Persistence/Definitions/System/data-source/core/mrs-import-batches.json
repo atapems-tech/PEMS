@@ -13,10 +13,61 @@
   },
   "payload": {
     "kind": "grid",
-    "provider": "operation",
+    "provider": "entity",
     "parameters": {
-      "model": "MrsImport",
-      "action": "Batches"
+      "entity": "MrsImportBatch",
+      "fields": [
+        "SourceFileName",
+        "SourceSheet",
+        "Status",
+        "TotalRows",
+        "ImportDate"
+      ],
+      "sort": [
+        "-ImportDate"
+      ],
+      "counts": [
+        {
+          "name": "newCount",
+          "entity": "MrsImportRow",
+          "foreignKey": "MrsImportBatchId",
+          "where": {
+            "MatchStatus": "New"
+          }
+        },
+        {
+          "name": "matchedCount",
+          "entity": "MrsImportRow",
+          "foreignKey": "MrsImportBatchId",
+          "where": {
+            "MatchStatus": "MatchedExisting"
+          }
+        },
+        {
+          "name": "duplicateCount",
+          "entity": "MrsImportRow",
+          "foreignKey": "MrsImportBatchId",
+          "where": {
+            "MatchStatus": "DuplicateInBatch"
+          }
+        },
+        {
+          "name": "invalidCount",
+          "entity": "MrsImportRow",
+          "foreignKey": "MrsImportBatchId",
+          "where": {
+            "MatchStatus": "Invalid"
+          }
+        },
+        {
+          "name": "approvedCount",
+          "entity": "MrsImportRow",
+          "foreignKey": "MrsImportBatchId",
+          "where": {
+            "ReviewStatus": "Approved"
+          }
+        }
+      ]
     }
   }
 }
