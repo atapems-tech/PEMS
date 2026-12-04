@@ -439,6 +439,9 @@ public static class EntityFilters
         };
     }
 
+    /// <summary>SCRUM-1051 (B10): the registration of the rows a list navigation holds (<see cref="Related"/>), for a caller that checks a "none" test against the reader's rights.</summary>
+    internal static EntityRegistration? ListOf(Type type, string name, EntityCatalog? catalog) => Related(type, name, catalog, out _);
+
     /// <summary>The registration of the rows a list navigation of <paramref name="type"/> holds (<c>ICollection&lt;VDRSubmission&gt; Submissions</c>), or null when it is not one or not registered.</summary>
     private static EntityRegistration? Related(Type type, string name, EntityCatalog? catalog, out PropertyInfo? navigation)
     {

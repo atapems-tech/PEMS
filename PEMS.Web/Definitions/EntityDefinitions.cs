@@ -846,11 +846,11 @@ public sealed class EntityGridProvider(IServiceScopeFactory scopes, EntityCatalo
                 var related = catalog.Get(EntityJson.Str(c["entity"]))!;
                 var relatedReadable = await EntityAccess.ReadableAsync(scope.ServiceProvider, related, request.Roles, ct);   // SCRUM-1171: the count reads its foreign key and where under the related entity's rights
                 var countWhere = c["where"] as JsonObject;
-                // SCRUM-1051 (B10): like the grid where, a path and "$expr" are not names of the entity; under a read grant a path (a navigation, never granted) gives no count, and so does a
-                // "none" test (its navigation is not in the granted set); "$expr" reads only the granted fields
+                // SCRUM-1051 (B10): like the grid where, a path, a "none" test and "$expr" are not names of the entity ("$expr" reads only the readable fields); under a read grant a path or a
+                // "none" test counts only when the reader may read what it goes through (CountNavigationsReadableAsync), else the column is empty
                 if (relatedReadable is null
-                    || !EntityAccess.Covers(relatedReadable, related, (countWhere?.Select(w => w.Key).Where(k => k != EntityFilters.ComputedKey && !k.Contains('.')) ?? []).Append(EntityJson.Str(c["foreignKey"])!))
-                    || !ReferenceEquals(relatedReadable, related.Readable) && countWhere is not null && countWhere.Any(w => w.Key.Contains('.')))
+                    || !EntityAccess.Covers(relatedReadable, related, (countWhere?.Where(w => w.Key != EntityFilters.ComputedKey && !IsNavigation(w.Key, w.Value)).Select(w => w.Key) ?? []).Append(EntityJson.Str(c["foreignKey"])!))
+                    || !ReferenceEquals(relatedReadable, related.Readable) && countWhere is not null && !await CountNavigationsReadableAsync(scope.ServiceProvider, related, relatedReadable, countWhere, request.Roles, ct))
                 { foreach (var row in items) row[EntityJson.Str(c["name"])!] = null; continue; }
                 var keyName = EntityCatalog.Camel(EntityJson.Str(c["parentKey"]) ?? entity.KeyProperty);   // SCRUM-932: a relation kept by another field (a name)
                 var keys = items.Select(r => r[keyName]!).ToList();
@@ -1017,6 +1017,44 @@ public sealed class EntityGridProvider(IServiceScopeFactory scopes, EntityCatalo
         return (items, total);
     }
 
+    // a where entry that goes through a navigation: a path to a parent (Crew.IsActive) or a "none" test on a list (Submissions: { none: ... })
+    private static bool IsNavigation(string name, JsonNode? node) => name.Contains('.') || node is JsonObject test && test.ContainsKey(EntityFilters.None);
+
+    /// <summary>
+    /// SCRUM-1051 (B10): B9's rule for a related label (SCRUM-1177), applied to the paths and "none" tests of a count's where under a read grant: the reader may use one when the key it goes
+    /// through is in the grant and every related field it reads is covered by the related entity's own rights (its full read or its grant), and the related entity has no row scope. A path
+    /// is one step (<c>Crew.IsActive</c>); the conditions of a "none" test are plain values or operators (no path, "none" or "$expr" inside), and the related rows' key back to this entity
+    /// (<c>VDRSubmission.VDRItemId</c>) is one of the fields it reads. Anything else is refused, as before.
+    /// </summary>
+    private async Task<bool> CountNavigationsReadableAsync(IServiceProvider services, EntityRegistration entity, IReadOnlySet<string> readable, JsonObject where, IReadOnlyCollection<string> roles, CancellationToken ct)
+    {
+        foreach (var (name, node) in where.Where(w => IsNavigation(w.Key, w.Value)))
+        {
+            EntityRegistration? target;
+            IEnumerable<string> reads;
+            if (name.Contains('.'))
+            {
+                var dot = name.IndexOf('.');
+                var property = name[(dot + 1)..];
+                target = EntityFilters.Reference(entity, name[..dot], catalog, out _, out var key);
+                if (target is null || key is null || property.Contains('.') || property == EntityFilters.ComputedKey || node is JsonObject inner && inner.ContainsKey(EntityFilters.None) || !readable.Contains(key)) return false;
+                reads = [property];
+            }
+            else
+            {
+                target = EntityFilters.ListOf(entity.ClrType, name, catalog);
+                var back = target?.ClrType.GetProperties().Where(p => p.PropertyType == entity.ClrType).ToList();
+                if (target is null || back is not { Count: 1 } || EntityFilters.Reference(target, back[0].Name, catalog, out _, out var key) is null || key is null) return false;
+                var conditions = ((JsonObject)node!)[EntityFilters.None] as JsonObject;
+                if (conditions is not null && conditions.Any(w => w.Key == EntityFilters.ComputedKey || IsNavigation(w.Key, w.Value))) return false;
+                reads = (conditions?.Select(w => w.Key) ?? []).Append(key);
+            }
+            if (target.RowScope is not null) return false;   // a count never reads through related rows its reader may not see
+            if (await EntityAccess.ReadableAsync(services, target, roles, ct) is not { } targetReadable || !EntityAccess.Covers(targetReadable, target, reads)) return false;
+        }
+        return true;
+    }
+
     /// <summary>
     /// The number of related rows per key of the page, under the count's fixed <paramref name="where"/>: a plain value is equality, as before; SCRUM-1051 (B10) the other forms (operators, "none",
     /// "$now", "$user.*", a path, "$expr") go through <see cref="EntityFilters.Predicate{T}"/> over the user's readable set of the related entity, exactly as the grid where does.
@@ -1040,7 +1078,12 @@ public sealed class EntityGridProvider(IServiceScopeFactory scopes, EntityCatalo
                 var pi = typeof(T).GetProperty(name)!;
                 predicate = Expression.AndAlso(predicate, Expression.Equal(Expression.Property(x, pi), Expression.Constant(EntityJson.Convert(pi.PropertyType, v), pi.PropertyType)));
             }
-            if (EntityFilters.Predicate<T>(related, EntityFilters.FromWhere(where, user), catalog, readable) is { } filtered)
+            // a path and a "none" test were checked against the reader's rights by the caller (CountNavigationsReadableAsync), so they read under the registrations; the rest under the reader's set
+            var filters = EntityFilters.FromWhere(where, user);
+            var navigations = filters.Where(f => f.Op == EntityFilters.None || f.Field.Contains('.')).ToList();
+            if (EntityFilters.Predicate<T>(related, navigations, catalog) is { } through)
+                predicate = Expression.AndAlso(predicate, EntityFilters.Inline(through, x));
+            if (EntityFilters.Predicate<T>(related, filters.Except(navigations).ToList(), catalog, readable) is { } filtered)
                 predicate = Expression.AndAlso(predicate, EntityFilters.Inline(filtered, x));
         }
         var rows = await EntityRows.Of<T>(db, visible).Where(Expression.Lambda<Func<T, bool>>(predicate, x)).Select(Expression.Lambda<Func<T, object>>(Expression.Convert(member, typeof(object)), x)).ToListAsync(ct);

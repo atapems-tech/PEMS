@@ -3,6 +3,12 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-04 - SCRUM-1051: Robust DEC B10, a count's path or none test under a read grant (hamid)
+
+### Changed
+
+- SCRUM-1051: under a read grant, a grid count whose `where` has a one-step path (`Crew.IsActive`) or a `none` test (`Submissions: { none: true }`) now counts when the reader may read what it goes through: the key is in the grant and the related entity's own rights (its full read or its grant) cover the fields it reads (for `none`, its conditions and the related rows' key back), and the related entity has no row scope. This is the rule of a related label (SCRUM-1177, B9). Anything else still leaves the column empty. `EntityFilters.ListOf` is internal for this check. Tests: the Crew count cases under a grant, and `A_count_with_a_none_test_runs_under_the_related_grants_when_they_cover_it` (the vendor overdue VDR items for a Vendors.View reader). Engine change under the dec-sweep lock.
+
 ## 2026-12-04 - SCRUM-1051: Robust DEC B10 engine turn, the where of a grid count in the shared filter grammar (hamid)
 
 ### Changed
