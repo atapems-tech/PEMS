@@ -3,6 +3,12 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-04 - SCRUM-1051: Robust DEC B10 (E1), the shared entity filters test for rows without related rows (hamid)
+
+### Added
+
+- The fixed `where` grammar of the generic entity providers (`EntityFilters`, SCRUM-1104) takes `"none"` on a list navigation: `"Submissions": { "none": true }` keeps the rows that have no related rows, `{ "none": { ... } }` the rows with no related row that matches the conditions. The related entity must be registered and its conditions use its readable properties only; it is not a grid address operator. With the existing `ne` and `lt $now` operators it covers the vendor's overdue VDR items (open, planned before now, never submitted). Tests in `EntityFiltersTests`, how-to 4.1 row.
+
 ## 2026-12-04 - SCRUM-1111: Robust DEC B5, uncalled organization operations unregistered (hamid)
 
 ### Removed
