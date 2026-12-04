@@ -312,6 +312,13 @@ internal static class EntityCatalogDefaults
         // deletes them, with no bypass, as the Cartable operations had it (they checked no permission: the signed-in user and the owner decide). The lists, add and save stay operations
         .Add<LetterReminder>("LetterReminderId", e => e.Owner("OwnerUserId").Readable("IsDone").Writable("IsDone"))
         .Add<LetterRoutingRule>("LetterRoutingRuleId", e => e.Owner("OwnerUserId").Readable("Name", "IsActive").Writable("IsActive"))
+        // Robust DEC B4 COR (SCRUM-1075): a contact group is personal (OwnerUserId) or shared (no owner). Every user reads their own groups and the shared ones; a delete (IsActive off)
+        // writes the user's own group, or a shared group with Correspondence.Approve (and SystemAdmin), never another user's personal group, as LetterContactService had it (SCRUM-1182).
+        // The list and the save (member lists) stay operations
+        .Add<LetterContactGroup>("LetterContactGroupId", e => e.Rows(s => s
+                .Owner("OwnerUserId", sharedWhenEmpty: true)
+                .All(g => g.Empty("OwnerUserId").Permission("Correspondence.Approve")))
+            .Readable("Name", "OwnerUserId", "IsActive").Writable("IsActive"))
         // Robust DEC B4 COR (SCRUM-1079): letters, read with Correspondence.View (the letter pages' permission) through the rule of LetterVisibility / LetterAccessRules.CanView
         // (SCRUM-1182): the author, an approver at any status, and after sending (not a pre-send status) a Public/Internal letter or one the user receives or is referred;
         // Correspondence.Approve (and SystemAdmin) reads every letter. Read only: the lifecycle, compose and numbering stay operations (U5, U6). The fields the lists and B3's reports read

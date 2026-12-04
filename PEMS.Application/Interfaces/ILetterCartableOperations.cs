@@ -38,9 +38,6 @@ public interface ILetterCartableOperations
     [PEMS.Application.Common.PemsOperation("Cartable", "SaveGroup")]
     Task<(bool Success, string? Error)> SaveGroupAsync(int? groupId, string? name, bool personal, List<int> employeeIds, List<int> partyIds);
 
-    [PEMS.Application.Common.PemsOperation("Cartable", "DeleteGroup")]
-    Task<(bool Success, string? Error)> DeleteGroupAsync(int id);
-
     [PEMS.Application.Common.PemsOperation("Cartable", "AddReminder")]
     Task<(bool Success, string? Error)> AddReminderAsync(int letterId, DateTime remindAt, string? note);
 
