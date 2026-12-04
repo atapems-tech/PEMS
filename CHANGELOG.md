@@ -3,6 +3,12 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-04 - SCRUM-1052: Robust DEC B10, PurchaseOrder registered for the generic entity providers (hamid)
+
+### Added
+
+- `PurchaseOrder` is registered in the entity catalog, read only with `PurchaseOrder.View` (the permission the PurchaseOrder list and detail operations check): PoNumber, ProjectId, VendorId, ContractId, Description, Value, Currency, Status, IsActive, CreatedDate. Nothing reads it yet; the procurement reports (B3) and the PO list conversion build on it. Writes stay on the PurchaseOrder operations.
+
 ## 2026-12-04 - SCRUM-1127, SCRUM-1180: Robust DEC B7, the required skills of a job plan and the skill choices on the generic entity providers (hamid)
 
 ### Fixed
