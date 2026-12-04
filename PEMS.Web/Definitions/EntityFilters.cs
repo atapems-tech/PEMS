@@ -22,7 +22,7 @@ namespace PEMS.Web.Definitions;
 /// It comes only from a definition's fixed <c>where</c> (the grid's address grammar has no such operator).
 /// SCRUM-1177 (B9): a name may be a path through a reference navigation to a registered entity, <c>"Crew.IsActive": true</c> on CrewMember; it is allowed only when the navigation's key
 /// (<c>CrewId</c>) is readable on this entity and the field is readable on the related one, and the rest of the path speaks this grammar over the related entity. The signed-in user's
-/// values <c>"$user.employeeId"</c> and <c>"$user.name"</c> are allowed as the value of a fixed <c>where</c> (plain, <c>eq</c> or <c>ne</c>): they are resolved on the server
+/// values <c>"$user.employeeId"</c>, <c>"$user.name"</c> and (SCRUM-1054) <c>"$user.id"</c>, the application user id, are allowed as the value of a fixed <c>where</c> (plain, <c>eq</c> or <c>ne</c>): they are resolved on the server
 /// (<see cref="SignedInUser"/>), never read from the address, and a user without the value matches nothing (<c>eq</c>) or everything (<c>ne</c>).
 /// A computed comparison of fields of the same row is the entry <c>"$expr"</c>: an expression of the expression language over the readable properties
 /// (<c>"$expr": "OnHandQuantity - ReservedQuantity &lt;= ReorderPoint"</c>), run by the database through <see cref="CompiledExpression.ToLinq"/>; a part the database cannot run the way
@@ -38,6 +38,9 @@ public static class EntityFilters
 
     /// <summary>SCRUM-1177: the signed-in user's employee id and user name as a value of a fixed <c>where</c>, resolved on the server by <see cref="SignedInUser"/>.</summary>
     public const string UserEmployeeId = "$user.employeeId", UserName = "$user.name";
+
+    /// <summary>SCRUM-1054 (B10): the signed-in user's application user id (<c>AssignedByApplicationUserId = "$user.id"</c>), resolved on the server like the others.</summary>
+    public const string UserId = "$user.id";
 
     // SCRUM-1177: the filter a fixed where gives for a signed-in user value the user does not have; it keeps no row. FromWhere makes it; it is not an operator a definition can name
     internal const string Nothing = "nothing";
@@ -155,7 +158,7 @@ public static class EntityFilters
     public static bool IsFilterForm(string name, JsonNode? node) => node is JsonObject || IsPath(name) || IsUserValue(node) || IsComputed(name);
 
     /// <summary>SCRUM-1177: true for the value <c>"$user.employeeId"</c> or <c>"$user.name"</c>.</summary>
-    public static bool IsUserValue(JsonNode? node) => node is JsonValue v && v.GetValueKind() == JsonValueKind.String && (string)v! is UserEmployeeId or UserName;
+    public static bool IsUserValue(JsonNode? node) => node is JsonValue v && v.GetValueKind() == JsonValueKind.String && (string)v! is UserEmployeeId or UserName or UserId;
 
     private static bool IsPath(string name) => name.Contains('.');
 
@@ -166,7 +169,7 @@ public static class EntityFilters
     private static void Add(List<GridFilter> filters, string name, string op, string text, SignedInUser? user)
     {
         if (text is "$now") { filters.Add(new GridFilter(name, op, DateTime.Now.ToString("o", CultureInfo.InvariantCulture))); return; }
-        if (text is not (UserEmployeeId or UserName)) { filters.Add(new GridFilter(name, op, text)); return; }
+        if (text is not (UserEmployeeId or UserName or UserId)) { filters.Add(new GridFilter(name, op, text)); return; }
         var value = user?.Value(text);
         if (value is not null) filters.Add(new GridFilter(name, op, value));
         else if (op != "ne") filters.Add(new GridFilter(name, Nothing, ""));
@@ -236,8 +239,8 @@ public static class EntityFilters
         return errors;
     }
 
-    // the employee id goes into a whole-number property, the user name into a text property
-    private static bool FitsUserValue(Type under, string value) => value is UserEmployeeId ? under == typeof(int) || under == typeof(long) : under == typeof(string);
+    // the employee id and the user id go into a whole-number property, the user name into a text property
+    private static bool FitsUserValue(Type under, string value) => value is UserEmployeeId or UserId ? under == typeof(int) || under == typeof(long) : under == typeof(string);
 
     /// <summary>
     /// SCRUM-1177: checks a computed comparison: a text of the expression language over the readable properties, that the database can run (<see cref="CompiledExpression.ToLinq"/>)
@@ -272,7 +275,7 @@ public static class EntityFilters
     }
 
     private static DefinitionFieldError UserValueError(string at, string name, string value)
-        => new(at, "wrong-type", "Def_Err_Type", $"'{value}' does not fit the type of '{name}' ({(value is UserEmployeeId ? "a whole number" : "a text")} is needed).");
+        => new(at, "wrong-type", "Def_Err_Type", $"'{value}' does not fit the type of '{name}' ({(value is UserEmployeeId or UserId ? "a whole number" : "a text")} is needed).");
 
     /// <summary>
     /// SCRUM-1177: checks a path entry (<c>"Crew.IsActive": true</c>): the first part a reference navigation to an entity of the catalog whose key is readable here, and the rest a valid
@@ -395,20 +398,24 @@ public static class EntityFilters
 }
 
 /// <summary>
-/// SCRUM-1177: the signed-in user's values a definition may name, resolved on the server only: <c>"$user.employeeId"</c> (the employee linked to the user account) and <c>"$user.name"</c>
-/// (the user name). One resolver for every place that needs them (the fixed <c>where</c> of the entity providers; B2's <c>currentEmployee</c> write source): a value never comes from the address.
+/// SCRUM-1177: the signed-in user's values a definition may name, resolved on the server only: <c>"$user.employeeId"</c> (the employee linked to the user account), <c>"$user.name"</c>
+/// (the user name) and (SCRUM-1054) <c>"$user.id"</c> (the application user id). One resolver for every place that needs them (the fixed <c>where</c> of the entity providers; B2's <c>currentEmployee</c> write source): a value never comes from the address.
 /// </summary>
-public sealed record SignedInUser(int? EmployeeId, string? Name)
+public sealed record SignedInUser(int? EmployeeId, string? Name, int? Id = null)
 {
-    /// <summary>The signed-in user of the request the <paramref name="services"/> belong to; <paramref name="userName"/> is the request's user name.</summary>
+    /// <summary>The signed-in user of the request the <paramref name="services"/> belong to; <paramref name="userName"/> is the request's user name. SCRUM-1054: <see cref="Id"/> is the application user id.</summary>
     public static SignedInUser From(IServiceProvider services, string? userName)
-        => new((services.GetService(typeof(ICurrentUserContext)) as ICurrentUserContext)?.EmployeeId, string.IsNullOrEmpty(userName) ? null : userName);
+    {
+        var current = services.GetService(typeof(ICurrentUserContext)) as ICurrentUserContext;
+        return new(current?.EmployeeId, string.IsNullOrEmpty(userName) ? null : userName, current?.UserId);
+    }
 
-    /// <summary>The value of <c>"$user.employeeId"</c> or <c>"$user.name"</c> as filter text, or null when the user has none.</summary>
+    /// <summary>The value of <c>"$user.employeeId"</c>, <c>"$user.name"</c> or <c>"$user.id"</c> as filter text, or null when the user has none.</summary>
     public string? Value(string token) => token switch
     {
         EntityFilters.UserEmployeeId => EmployeeId?.ToString(CultureInfo.InvariantCulture),
         EntityFilters.UserName => Name,
+        EntityFilters.UserId => Id?.ToString(CultureInfo.InvariantCulture),
         _ => null,
     };
 }

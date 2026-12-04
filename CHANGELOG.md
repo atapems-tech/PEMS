@@ -3,6 +3,12 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-04 - SCRUM-1054: Robust DEC B10 engine turn, label template, entity-options where/orderBy/limit and $user.id (hamid)
+
+### Added
+
+- Label template for `entity-options` and grid `lookups` (`"label": "{Code} - {Name}"`, optional `labelFallback`; an empty placeholder drops itself and its joining text), a composed grid column `"labels": [{ "name", "template" }]` over the grid's own fields, `entity-options` `where` (the grid's fixed where through `EntityFilters`), `orderBy` and `limit` (1 to 2000), and `"$user.id"` (the application user id) in a fixed where next to `$user.employeeId` and `$user.name`. Every property named is validated readable and covered by a read grant (`EntityLabel`, `EntityOptionsProvider`, `EntityGridProvider`, `EntityFilters`, `SignedInUser`).
+
 ## 2026-12-04 - SCRUM-1055: Robust DEC B10, procurement packages registered; approvals, vendor and discipline choices on the generic entity providers (hamid)
 
 ### Changed
