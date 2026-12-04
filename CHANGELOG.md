@@ -3,6 +3,16 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-04 - SCRUM-1129: Robust DEC B7, the work order labor grid on the entity provider (hamid)
+
+### Changed
+
+- SCRUM-1129: `work-order-labor` is an `entity` grid over `WorkOrderLabor` (active entries, newest work date first) with the employee ("First Last") and the team as lookups. The work order details page filters it by `workOrderId`, keys it by `workOrderLaborId`, and reads the cost column as `laborCost`. `WorkOrderLabor` is registered read only under `WorkOrder.View`, the permission `WorkOrderDetail.Labor` checked.
+
+### Removed
+
+- SCRUM-1129: `WorkOrderDetail.Labor` and its `WorkOrderLaborRow`.
+
 ## 2026-12-04 - SCRUM-1051: Robust DEC B10, a count's path or none test under a read grant (hamid)
 
 ### Changed
