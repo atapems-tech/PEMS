@@ -13,16 +13,54 @@
   },
   "payload": {
     "kind": "handler",
-    "handler": "operation.invoke",
+    "handler": "entity.create",
     "parameters": {
-      "model": "Finding",
-      "action": "CreateFromReading",
-      "args": {
-        "description": "field:description",
-        "recommendedAction": "field:recommendedAction",
-        "failureModeId": "field:failureModeId",
-        "failureCauseId": "field:failureCauseId",
-        "conditionReadingId": "field:conditionReadingId"
+      "entity": "Finding",
+      "map": {
+        "conditionReadingId": "ConditionReadingId",
+        "description": "Description",
+        "recommendedAction": "RecommendedAction",
+        "failureModeId": "FailureModeId",
+        "failureCauseId": "FailureCauseId"
+      },
+      "required": [
+        "ConditionReadingId",
+        "Description"
+      ],
+      "transform": {
+        "EquipmentId": [
+          {
+            "kind": "copyFrom",
+            "entity": "ConditionMonitoringPoint",
+            "key": {
+              "entity": "ConditionReading",
+              "key": "conditionReadingId",
+              "property": "ConditionMonitoringPointId"
+            },
+            "property": "EquipmentId"
+          }
+        ],
+        "ObservedAt": [
+          {
+            "kind": "copyFrom",
+            "entity": "ConditionReading",
+            "key": "conditionReadingId",
+            "property": "ReadingDate"
+          }
+        ],
+        "Condition": [
+          {
+            "kind": "copyFrom",
+            "entity": "ConditionReading",
+            "key": "conditionReadingId",
+            "property": "EvaluationStatus"
+          }
+        ]
+      },
+      "defaults": {
+        "Status": "Open",
+        "IsActive": true,
+        "CreatedDate": "$now"
       }
     },
     "success": {

@@ -21,34 +21,6 @@ public sealed class FindingOperations(PEMSDbContext context, IWorkRequestService
 
     public async Task<List<ReportChoiceRow>> FailureModeChoicesAsync() => (await context.FailureModes.AsNoTracking().Where(x => x.IsActive).OrderBy(x => x.Name).Select(x => new { x.FailureModeId, x.Name }).ToListAsync()).Select(x => new ReportChoiceRow(x.FailureModeId.ToString(CultureInfo.InvariantCulture), x.Name)).ToList();
 
-    public async Task<(bool Success, string? Error)> CreateFromReadingAsync(int conditionReadingId, string description, string? recommendedAction = null, int? failureModeId = null, int? failureCauseId = null)
-    {
-        var reading = await context.ConditionReadings.Include(x => x.ConditionMonitoringPoint).FirstOrDefaultAsync(x => x.ConditionReadingId == conditionReadingId);
-        if (reading?.ConditionMonitoringPoint is null) return (false, "NotFound");
-        if (string.IsNullOrWhiteSpace(description)) return (false, "توضیح یافته الزامی است.");
-        await context.Findings.AddAsync(new Finding
-        {
-            EquipmentId = reading.ConditionMonitoringPoint.EquipmentId, ConditionReadingId = conditionReadingId, ObservedAt = reading.ReadingDate, Description = description.Trim(), RecommendedAction = recommendedAction,
-            Condition = reading.EvaluationStatus, FailureModeId = failureModeId, FailureCauseId = failureCauseId, Status = "Open", IsActive = true, CreatedDate = DateTime.Now
-        });
-        await context.SaveChangesAsync();
-        return (true, null);
-    }
-
-    public async Task<(bool Success, string? Error)> CreateFromInspectionAsync(int inspectionRecordId, string description, string? recommendedAction = null, int? failureModeId = null, int? failureCauseId = null)
-    {
-        var inspection = await context.InspectionRecords.FirstOrDefaultAsync(x => x.InspectionRecordId == inspectionRecordId);
-        if (inspection is null) return (false, "NotFound");
-        if (string.IsNullOrWhiteSpace(description)) return (false, "توضیح یافته الزامی است.");
-        await context.Findings.AddAsync(new Finding
-        {
-            EquipmentId = inspection.EquipmentId, InspectionRecordId = inspectionRecordId, ObservedAt = inspection.InspectionDate, Description = description.Trim(), RecommendedAction = recommendedAction,
-            Condition = inspection.Condition ?? inspection.Result ?? "Unknown", FailureModeId = failureModeId, FailureCauseId = failureCauseId, Status = "Open", IsActive = true, CreatedDate = DateTime.Now
-        });
-        await context.SaveChangesAsync();
-        return (true, null);
-    }
-
     public async Task<(bool Success, string? Error)> RaiseWorkRequestAsync(int? employeeId, int findingId)
     {
         var finding = await context.Findings.FirstOrDefaultAsync(x => x.FindingId == findingId);

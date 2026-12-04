@@ -13,16 +13,61 @@
   },
   "payload": {
     "kind": "handler",
-    "handler": "operation.invoke",
+    "handler": "entity.create",
     "parameters": {
-      "model": "Finding",
-      "action": "CreateFromInspection",
-      "args": {
-        "description": "field:description",
-        "recommendedAction": "field:recommendedAction",
-        "failureModeId": "field:failureModeId",
-        "failureCauseId": "field:failureCauseId",
-        "inspectionRecordId": "field:inspectionRecordId"
+      "entity": "Finding",
+      "map": {
+        "inspectionRecordId": "InspectionRecordId",
+        "description": "Description",
+        "recommendedAction": "RecommendedAction",
+        "failureModeId": "FailureModeId",
+        "failureCauseId": "FailureCauseId"
+      },
+      "required": [
+        "InspectionRecordId",
+        "Description"
+      ],
+      "transform": {
+        "EquipmentId": [
+          {
+            "kind": "copyFrom",
+            "entity": "InspectionRecord",
+            "key": "inspectionRecordId",
+            "property": "EquipmentId"
+          }
+        ],
+        "ObservedAt": [
+          {
+            "kind": "copyFrom",
+            "entity": "InspectionRecord",
+            "key": "inspectionRecordId",
+            "property": "InspectionDate"
+          }
+        ],
+        "Condition": [
+          {
+            "kind": "copyFrom",
+            "entity": "InspectionRecord",
+            "key": "inspectionRecordId",
+            "property": "Condition"
+          },
+          {
+            "kind": "copyFrom",
+            "entity": "InspectionRecord",
+            "key": "inspectionRecordId",
+            "property": "Result",
+            "whenBlank": true
+          },
+          {
+            "kind": "default",
+            "value": "Unknown"
+          }
+        ]
+      },
+      "defaults": {
+        "Status": "Open",
+        "IsActive": true,
+        "CreatedDate": "$now"
       }
     },
     "success": {
