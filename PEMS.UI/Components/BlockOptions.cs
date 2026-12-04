@@ -142,7 +142,6 @@ public enum ScriptTemplateSet
     HelpArticle,
     HelpDrawer,
     Layout,
-    CartableSettings,
     PermissionMatrix,
     UserPermissions,
     Shell,

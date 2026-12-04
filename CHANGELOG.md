@@ -3,6 +3,15 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-04 - SCRUM-1075: Robust DEC B4, the unused cartable script templates removed (hamid)
+
+### Removed
+
+- SCRUM-1075: the script-template set `CartableSettings` (the `ct-*` and `cs-*` templates) is removed from `PemsScriptTemplates`, the `ScriptTemplateSet` enum and the component manifest.
+  - Nothing renders it: no view names `set="cartable-settings"` and no definition names `cartableSettings`.
+  - Its scripts, `pems-cartable.js` and `pems-cartable-settings.js`, were removed in PR 1008.
+  - This is a parity cleanup with no change in behaviour. The `ct-*` CSS classes in pems-cartable.css stay, because cartable pages still use them.
+
 ## 2026-12-04 - SCRUM-1075: Robust DEC B4, the contact group delete on the generic entity layer (hamid)
 
 ### Changed
