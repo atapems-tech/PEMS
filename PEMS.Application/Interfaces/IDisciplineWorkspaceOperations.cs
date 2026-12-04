@@ -38,12 +38,6 @@ public interface IDisciplineWorkspaceOperations
     [PEMS.Application.Common.PemsOperation("DisciplineWorkspace", "Mrs", "DisciplineWorkspace.View")]
     Task<List<DisciplineMrRow>> MrsAsync(int id, int? projectId = null);
 
-    [PEMS.Application.Common.PemsOperation("DisciplineWorkspace", "Projects", "DisciplineWorkspace.View")]
-    Task<List<DisciplineChoiceRow>> ProjectsAsync();
-
-    [PEMS.Application.Common.PemsOperation("DisciplineWorkspace", "Disciplines", "DisciplineWorkspace.View")]
-    Task<List<DisciplineChoiceRow>> DisciplinesAsync();
-
     [PEMS.Application.Common.PemsOperation("DisciplineWorkspace", "AddTask", "DisciplineWorkspace.Create")]
     Task AddTaskAsync(int disciplineId, string title, string type, int? projectId = null, string? description = null, int? responsibleEmployeeId = null, DateTime? dueDate = null);
 

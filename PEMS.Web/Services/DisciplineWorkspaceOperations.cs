@@ -1,13 +1,11 @@
 using System.Globalization;
-using Microsoft.EntityFrameworkCore;
 using PEMS.Application.DTOs;
 using PEMS.Application.Interfaces;
-using PEMS.Persistence.Context;
 
 namespace PEMS.Web.Services;
 
 /// <summary>SCRUM-682: the workspace DisciplineController showed, as read operations over IDisciplineWorkspaceService (the workspace is read per call; an unknown discipline gives no rows), and its two task writes.</summary>
-public sealed class DisciplineWorkspaceOperations(IDisciplineWorkspaceService service, PEMSDbContext context) : IDisciplineWorkspaceOperations
+public sealed class DisciplineWorkspaceOperations(IDisciplineWorkspaceService service) : IDisciplineWorkspaceOperations
 {
     public async Task<List<DisciplineWorkspaceSummaryRow>> SummaryAsync(int id, int? projectId = null)
         => await service.GetWorkspaceAsync(id, projectId) is { } w
@@ -29,14 +27,6 @@ public sealed class DisciplineWorkspaceOperations(IDisciplineWorkspaceService se
 
     public async Task<List<DisciplineMrRow>> MrsAsync(int id, int? projectId = null)
         => (await service.GetWorkspaceAsync(id, projectId))?.MRs.Select(m => new DisciplineMrRow(m.MRNumber, m.Status)).ToList() ?? [];
-
-    public async Task<List<DisciplineChoiceRow>> ProjectsAsync()
-        => (await context.Projects.AsNoTracking().Where(x => x.IsActive).OrderBy(x => x.ProjectName).Select(x => new { x.ProjectId, x.ProjectName }).ToListAsync())
-            .Select(x => new DisciplineChoiceRow(x.ProjectId.ToString(CultureInfo.InvariantCulture), x.ProjectName)).ToList();
-
-    public async Task<List<DisciplineChoiceRow>> DisciplinesAsync()
-        => (await context.Disciplines.AsNoTracking().Where(x => x.IsActive).OrderBy(x => x.Name).Select(x => new { x.DisciplineId, x.Name }).ToListAsync())
-            .Select(x => new DisciplineChoiceRow(x.DisciplineId.ToString(CultureInfo.InvariantCulture), x.Name)).ToList();
 
     public Task AddTaskAsync(int disciplineId, string title, string type, int? projectId = null, string? description = null, int? responsibleEmployeeId = null, DateTime? dueDate = null)
         => service.AddTaskAsync(disciplineId, projectId, title, description, type, responsibleEmployeeId, dueDate);

@@ -13,11 +13,18 @@
   },
   "payload": {
     "kind": "grid",
-    "provider": "operation",
+    "provider": "entity",
     "parameters": {
-      "model": "DisciplineWorkspace",
-      "action": "Projects",
-      "args": {}
+      "entity": "Project",
+      "fields": [
+        "ProjectName"
+      ],
+      "where": {
+        "IsActive": true
+      },
+      "sort": [
+        "ProjectName"
+      ]
     }
   }
 }

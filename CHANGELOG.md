@@ -3,6 +3,15 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-04 - SCRUM-1105: Robust DEC B5, the discipline workspace project and discipline choices on the entity layer (hamid)
+
+### Changed
+
+- SCRUM-1105: `dw-project-options` and `dw-discipline-options` (the discipline task form) read active projects and disciplines through `entity-options`, by name.
+- SCRUM-1105: `dw-projects` and `dw-disciplines` (the filters of the discipline workspace page) read them through the entity grid, active only, by name; the page bindings read `projectId`/`projectName` and `disciplineId`/`name`.
+- Catalog: a `Discipline` read grant of `Name` and `IsActive` for `DisciplineWorkspace.View`, the permission the operations checked. `Project` has no read permission of its own.
+- The `DisciplineWorkspace.Projects` and `DisciplineWorkspace.Disciplines` operations are removed.
+
 ## 2026-12-04 - SCRUM-1177: Robust DEC B9 engine turn, computed grid columns and a related-row label placeholder (hamid)
 
 ### Added

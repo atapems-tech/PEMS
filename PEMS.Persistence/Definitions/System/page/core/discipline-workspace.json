@@ -51,14 +51,14 @@
               {
                 "field": "id",
                 "source": "/d/dw-disciplines",
-                "valueField": "value",
-                "labelField": "label"
+                "valueField": "disciplineId",
+                "labelField": "name"
               },
               {
                 "field": "projectId",
                 "source": "/d/dw-projects",
-                "valueField": "value",
-                "labelField": "label"
+                "valueField": "projectId",
+                "labelField": "projectName"
               }
             ]
           }
