@@ -93,8 +93,29 @@
             "fa": "این فیلد الزامی است."
           }
         },
-        "optionsFrom": "tm-category-options-opts",
-        "optionsArgs": {}
+        "options": [
+          {
+            "value": "ToDo",
+            "label": {
+              "en": "To do",
+              "fa": "برای انجام"
+            }
+          },
+          {
+            "value": "InProgress",
+            "label": {
+              "en": "In progress",
+              "fa": "در حال انجام"
+            }
+          },
+          {
+            "value": "Done",
+            "label": {
+              "en": "Done",
+              "fa": "انجام‌شده"
+            }
+          }
+        ]
       },
       {
         "name": "sortOrder",

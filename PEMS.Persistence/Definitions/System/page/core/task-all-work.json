@@ -75,7 +75,44 @@
                   "fa": "وضعیت"
                 },
                 "kind": "select",
-                "value": "{{params.statusCategory}}"
+                "value": "{{params.statusCategory}}",
+                "options": [
+                  {
+                    "value": "",
+                    "label": {
+                      "en": "Any",
+                      "fa": "همه"
+                    }
+                  },
+                  {
+                    "value": "NotDone",
+                    "label": {
+                      "en": "Not done",
+                      "fa": "انجام‌نشده"
+                    }
+                  },
+                  {
+                    "value": "ToDo",
+                    "label": {
+                      "en": "To do",
+                      "fa": "برای انجام"
+                    }
+                  },
+                  {
+                    "value": "InProgress",
+                    "label": {
+                      "en": "In progress",
+                      "fa": "در حال انجام"
+                    }
+                  },
+                  {
+                    "value": "Done",
+                    "label": {
+                      "en": "Done",
+                      "fa": "انجام‌شده"
+                    }
+                  }
+                ]
               },
               {
                 "name": "priority",
@@ -84,7 +121,37 @@
                   "fa": "اولویت"
                 },
                 "kind": "select",
-                "value": "{{params.priority}}"
+                "value": "{{params.priority}}",
+                "options": [
+                  {
+                    "value": "Low",
+                    "label": {
+                      "en": "Low",
+                      "fa": "کم"
+                    }
+                  },
+                  {
+                    "value": "Normal",
+                    "label": {
+                      "en": "Normal",
+                      "fa": "عادی"
+                    }
+                  },
+                  {
+                    "value": "High",
+                    "label": {
+                      "en": "High",
+                      "fa": "زیاد"
+                    }
+                  },
+                  {
+                    "value": "Urgent",
+                    "label": {
+                      "en": "Urgent",
+                      "fa": "فوری"
+                    }
+                  }
+                ]
               },
               {
                 "name": "typeId",
@@ -116,16 +183,6 @@
               {
                 "field": "assignee",
                 "source": "/d/tm-all-assignee-options",
-                "valueField": "value"
-              },
-              {
-                "field": "statusCategory",
-                "source": "/d/tm-status-category-options",
-                "valueField": "value"
-              },
-              {
-                "field": "priority",
-                "source": "/d/tm-priority-options",
                 "valueField": "value"
               },
               {

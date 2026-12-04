@@ -3,6 +3,12 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-04 - SCRUM-1115: Robust DEC B5, the task manager's fixed choices are inline fa+en options (hamid)
+
+### Changed
+
+- The task manager's fixed choice lists move into their definitions, with the same values, order and fa+en labels as the resource texts. Priority is in tm-create-item, tm-update-item and the All Work filter. Status category is in tm-add-status, tm-edit-status and the All Work status filter, with its "Any" choice. Link type is in tm-add-link. Member role is in tm-add-member and tm-set-member. The nine data sources that read them through operations are removed (four were used by nobody), and so are the operations TaskManagerPage.PriorityOptions, StatusCategoryOptions, RoleOptions, CategoryOptions and LinkTypeOptions. No screen changes.
+
 ## 2026-12-04 - SCRUM-1177: computed comparison in entity filters (hamid)
 
 ### Added

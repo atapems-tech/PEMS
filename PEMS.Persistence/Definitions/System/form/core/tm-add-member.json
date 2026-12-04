@@ -72,8 +72,22 @@
             "fa": "این فیلد الزامی است."
           }
         },
-        "optionsFrom": "tm-role-options-opts",
-        "optionsArgs": {}
+        "options": [
+          {
+            "value": "Member",
+            "label": {
+              "en": "Member",
+              "fa": "عضو"
+            }
+          },
+          {
+            "value": "Lead",
+            "label": {
+              "en": "Lead",
+              "fa": "سرپرست"
+            }
+          }
+        ]
       }
     ]
   }
