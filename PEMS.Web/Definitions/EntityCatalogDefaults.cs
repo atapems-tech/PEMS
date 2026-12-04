@@ -54,6 +54,8 @@ internal static class EntityCatalogDefaults
             .ReadFields("MaterialRequisition.Create", "Name", "IsActive")
             // B5 PPL (SCRUM-1105): the discipline choices of the discipline workspace page and task form (DisciplineWorkspace.Disciplines checked DisciplineWorkspace.View)
             .ReadFields("DisciplineWorkspace.View", "Name", "IsActive")
+            // SCRUM-1091 (B8, B5 agrees): the discipline choices of the strategy forms and the bulk assignment filter, read with MaintenanceStrategy.View as StrategyForm.Disciplines checked
+            .ReadFields("MaintenanceStrategy.View", "Name", "IsActive")
             // SCRUM-1181: the discipline of a maintenance group (B5 team-groups); the employee form choices of B5 (roles)
             .ReadFields("Team.View", "Name").ReadFieldsForRoles(OrganizationRoles, "Name", "IsActive"))   // B5 (SCRUM-1093): activate / deactivate through entity.toggle and the creation date of entity.create; SCRUM-1171: the discipline choices and labels of pre-procurement and the procurement packages (B10)
         // B5 PPL (SCRUM-1105): the tasks, activities and deliverables of the discipline workspace, read with DisciplineWorkspace.View and written with DisciplineWorkspace.Create / Edit,
@@ -186,7 +188,9 @@ internal static class EntityCatalogDefaults
             .Writable("Code", "Name", "NameFa", "Description", "IsSystemDefault", "IsActive", "CreatedDate")
             // SCRUM-1127 (B7, agreed with B6): the equipment class name of the job plan list and head, read with JobPlan.View; Code and IsActive for the "Code Name" class choices
             // of the job plan forms, as JobPlanPage.EquipmentClassChoices showed them (coordinator approval, B6 closed)
-            .ReadFields("JobPlan.View", "Code", "Name", "IsActive"))
+            .ReadFields("JobPlan.View", "Code", "Name", "IsActive")
+            // SCRUM-1091 (B8, coordinator approval): the "Name (Code)" class choices of the strategy forms and the bulk assignment filter, read with MaintenanceStrategy.View as StrategyForm.Classes checked
+            .ReadFields("MaintenanceStrategy.View", "Code", "Name", "IsActive"))
         .Add<MaintenanceType>("MaintenanceTypeId", e => e.Read("MaintenanceMasterData.View").Create("MaintenanceMasterData.Create").Edit("MaintenanceMasterData.Edit")
             .Readable("Code", "Name", "NameFa", "Description", "IsSystemDefault", "IsActive", "DisplayOrder", "CreatedDate")
             .Writable("Code", "Name", "NameFa", "Description", "IsSystemDefault", "IsActive", "CreatedDate"))

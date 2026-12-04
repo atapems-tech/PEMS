@@ -14,8 +14,6 @@ public interface IStrategyFormOperations
     [PEMS.Application.Common.PemsOperation("StrategyForm", "Save")]
     Task<StrategyAnswer> SaveAsync(int id, string? rowVersion, string? equipmentClassId, string? title, string? failureModeId, string? failureCauseId, string? functionalFailure, string? failureEffect, string? consequenceCategory, bool isHiddenFailure, string? strategyType, string? source, string? taskType, string? ownerDisciplineId, string? frequency, string? defaultIntervalDays, string? recommendedTriggerType, string? requiredSkills, string? estimatedDurationHours, string? reviewDate, string? cbmParameter, string? thresholdUnit, string? alarmThreshold, string? tripThreshold, string? pfIntervalDays, string? inspectionIntervalDays, string? startDate, string? justification, string? description);
 
-    [PEMS.Application.Common.PemsOperation("StrategyForm", "Classes", "MaintenanceStrategy.View")] Task<List<StrategyChoice>> ClassesAsync();
-    [PEMS.Application.Common.PemsOperation("StrategyForm", "Disciplines", "MaintenanceStrategy.View")] Task<List<StrategyChoice>> DisciplinesAsync();
     [PEMS.Application.Common.PemsOperation("StrategyForm", "Modes", "MaintenanceStrategy.View")] Task<List<StrategyChoice>> ModesAsync(string? classId = null);
     [PEMS.Application.Common.PemsOperation("StrategyForm", "Causes", "MaintenanceStrategy.View")] Task<List<StrategyChoice>> CausesAsync(string? modeId = null);
     [PEMS.Application.Common.PemsOperation("StrategyForm", "Strategies", "MaintenanceStrategy.Approve")] Task<List<StrategyChoice>> StrategiesAsync();

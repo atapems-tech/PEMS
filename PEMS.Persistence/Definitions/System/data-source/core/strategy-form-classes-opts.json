@@ -13,12 +13,13 @@
   },
   "payload": {
     "kind": "provider",
-    "provider": "operation-options",
+    "provider": "entity-options",
     "parameters": {
-      "model": "StrategyForm",
-      "action": "Classes",
-      "value": "value",
-      "label": "label"
+      "entity": "EquipmentClass",
+      "value": "EquipmentClassId",
+      "label": "{Name} ({Code})",
+      "active": "IsActive",
+      "orderBy": "Name"
     }
   }
 }

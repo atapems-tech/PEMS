@@ -39,8 +39,6 @@ public sealed class StrategyFormOperations(PEMSDbContext context, IMaintenanceSt
 
     private static List<StrategyChoice> Pick<T>(IEnumerable<T> rows, Func<T, string> v, Func<T, string> t) => rows.Select(r => new StrategyChoice(v(r), t(r))).ToList();
 
-    public async Task<List<StrategyChoice>> ClassesAsync() => Pick(await context.EquipmentClasses.AsNoTracking().Where(c => c.IsActive).OrderBy(c => c.Name).Select(c => new { c.EquipmentClassId, c.Name, c.Code }).ToListAsync(), x => x.EquipmentClassId.ToString(), x => x.Name + " (" + x.Code + ")");
-    public async Task<List<StrategyChoice>> DisciplinesAsync() => Pick(await context.Disciplines.AsNoTracking().Where(d => d.IsActive).OrderBy(d => d.Name).Select(d => new { d.DisciplineId, d.Name }).ToListAsync(), x => x.DisciplineId.ToString(), x => x.Name);
     public async Task<List<StrategyChoice>> ModesAsync(string? classId = null) => Pick(await catalog.SearchAsync(Int(classId), null, 2000), m => m.FailureModeId.ToString(), m => m.Code + " " + m.Name);
     public async Task<List<StrategyChoice>> CausesAsync(string? modeId = null)
     {

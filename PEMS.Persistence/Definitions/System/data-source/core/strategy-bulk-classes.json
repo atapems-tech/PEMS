@@ -12,11 +12,14 @@
     "fa": "کلاس‌های تجهیز"
   },
   "payload": {
-    "kind": "grid",
-    "provider": "operation",
+    "kind": "provider",
+    "provider": "entity-options",
     "parameters": {
-      "model": "StrategyForm",
-      "action": "Classes"
+      "entity": "EquipmentClass",
+      "value": "EquipmentClassId",
+      "label": "{Name} ({Code})",
+      "active": "IsActive",
+      "orderBy": "Name"
     }
   }
 }
