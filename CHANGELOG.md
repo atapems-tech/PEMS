@@ -3,6 +3,18 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-04 - SCRUM-1075: Robust DEC B4, the contact group delete on the generic entity layer (hamid)
+
+### Changed
+
+- SCRUM-1075: `LetterContactGroup` is a registered entity.
+  - Every user reads their own groups and the shared ones (no owner).
+  - The action `cartable-group-delete` runs on `entity.delete`, which sets IsActive off.
+  - It deletes the user's own group, or a shared group with `Correspondence.Approve`, never another user's personal group, as `LetterContactService` had it (row scope groups, SCRUM-1182).
+  - An inactive group is refused as "The group was not found." (fa+en).
+- The operation `Cartable.DeleteGroup` is removed. The service method stays, because the cartable service tests use it.
+- The tag delete stays the operation `Cartable.DeleteTag`, because it refuses a tag that still has active child tags, and that check has no generic home.
+
 ## 2026-12-04 - SCRUM-1186: row rules take a reference path, a user attribute as the member side and an active employee (hamid)
 
 ### Added

@@ -54,8 +54,6 @@ public sealed class LetterCartableOperations(ILetterTagTreeService tags, ILetter
     public async Task<(bool Success, string? Error)> SaveGroupAsync(int? groupId, string? name, bool personal, List<int> employeeIds, List<int> partyIds)
         => Res(await contacts.SaveGroupAsync(groupId, name ?? "", personal, employeeIds, partyIds, UserId, await CanApproveAsync()));
 
-    public async Task<(bool Success, string? Error)> DeleteGroupAsync(int id) => Res(await contacts.DeleteGroupAsync(id, UserId, await CanApproveAsync()));
-
     public async Task<(bool Success, string? Error)> AddReminderAsync(int letterId, DateTime remindAt, string? note)
         => Res(await reminders.AddAsync(letterId, remindAt, note, UserId, await CanApproveAsync()));
 
