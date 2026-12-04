@@ -53,6 +53,11 @@ internal static class EntityCatalogDefaults
             .ReadFields("DisciplineWorkspace.View", "Name", "IsActive")
             // SCRUM-1181: the discipline of a maintenance group (B5 team-groups); the employee form choices of B5 (roles)
             .ReadFields("Team.View", "Name").ReadFieldsForRoles(OrganizationRoles, "Name", "IsActive"))   // B5 (SCRUM-1093): activate / deactivate through entity.toggle and the creation date of entity.create; SCRUM-1171: the discipline choices and labels of pre-procurement and the procurement packages (B10)
+        // B5 PPL (SCRUM-1105): the tasks, activities and deliverables of the discipline workspace, read with DisciplineWorkspace.View and written with DisciplineWorkspace.Create / Edit,
+        // the permissions the DisciplineWorkspace.Tasks, AddTask and SetTaskStatus operations checked
+        .Add<DisciplineTask>("DisciplineTaskId", e => e.Read("DisciplineWorkspace.View").Create("DisciplineWorkspace.Create").Edit("DisciplineWorkspace.Edit")
+            .Readable("DisciplineId", "ProjectId", "Title", "Description", "Type", "ResponsibleEmployeeId", "DueDate", "Status", "CompletedDate", "IsActive", "CreatedDate")
+            .Writable("DisciplineId", "ProjectId", "Title", "Description", "Type", "ResponsibleEmployeeId", "DueDate", "Status", "CompletedDate", "CreatedDate"))
         .Add<SoDPolicy>("SoDPolicyId", e => e.Roles(AdminRoles, AdminRoles)
             .Readable("PermissionAId", "PermissionBId", "Description", "IsActive", "CreatedDate").Writable("PermissionAId", "PermissionBId", "Description", "IsActive", "CreatedDate"))
         .Add<ContractApprovalAuthorityRule>("ContractApprovalAuthorityRuleId", e => e.Roles(AdminRoles, AdminRoles)

@@ -3,6 +3,15 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-04 - SCRUM-1105: Robust DEC B5, the discipline workspace tasks on the generic entity definitions (hamid)
+
+### Changed
+
+- SCRUM-1105: `DisciplineTask` is registered in the entity catalog: read with DisciplineWorkspace.View, created with DisciplineWorkspace.Create and edited with DisciplineWorkspace.Edit, the permissions the task operations checked.
+- `dw-tasks` (the tasks grid of the discipline workspace) reads `DisciplineTask` through the entity grid: active tasks of the discipline (and project, when one is chosen), by due date, with the project name, the responsible "First Last" and the overdue mark as a computed column (not completed and due today or earlier). The page passes `f.disciplineId`, the row key is `disciplineTaskId`, and the due column is a date.
+- `discipline-task-add` runs on entity.create: type "Task" when blank, status Open, creation date now; discipline and title required, as the form asks. `discipline-task-open`, `-in-progress` and `-completed` run on entity.update with a fixed status (completed also stamps the completion date).
+- The `DisciplineWorkspace.Tasks`, `AddTask` and `SetTaskStatus` operations and the `DisciplineTaskRow` record are removed (`IDisciplineWorkspaceService` keeps its methods).
+
 ## 2026-12-04 - SCRUM-1128: Robust DEC B7, maintenance plan job plan choices and deactivate on the generic entity providers (hamid)
 
 ### Changed

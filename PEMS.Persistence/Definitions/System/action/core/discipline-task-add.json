@@ -13,18 +13,33 @@
   },
   "payload": {
     "kind": "handler",
-    "handler": "operation.invoke",
+    "handler": "entity.create",
     "parameters": {
-      "model": "DisciplineWorkspace",
-      "action": "AddTask",
-      "args": {
-        "disciplineId": "field:disciplineId",
-        "title": "field:title",
-        "type": "field:type",
-        "projectId": "field:projectId",
-        "description": "field:description",
-        "responsibleEmployeeId": "field:responsibleEmployeeId",
-        "dueDate": "field:dueDate"
+      "entity": "DisciplineTask",
+      "map": {
+        "disciplineId": "DisciplineId",
+        "title": "Title",
+        "type": "Type",
+        "projectId": "ProjectId",
+        "description": "Description",
+        "responsibleEmployeeId": "ResponsibleEmployeeId",
+        "dueDate": "DueDate"
+      },
+      "required": [
+        "DisciplineId",
+        "Title"
+      ],
+      "transform": {
+        "Type": [
+          {
+            "kind": "default",
+            "value": "Task"
+          }
+        ]
+      },
+      "defaults": {
+        "Status": "Open",
+        "CreatedDate": "$now"
       }
     },
     "success": {

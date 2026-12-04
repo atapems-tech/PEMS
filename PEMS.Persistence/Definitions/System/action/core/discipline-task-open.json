@@ -13,13 +13,19 @@
   },
   "payload": {
     "kind": "handler",
-    "handler": "operation.invoke",
+    "handler": "entity.update",
     "parameters": {
-      "model": "DisciplineWorkspace",
-      "action": "SetTaskStatus",
-      "args": {
-        "taskId": "field:id",
-        "status": "literal:Open"
+      "entity": "DisciplineTask",
+      "map": {
+        "status": "Status"
+      },
+      "transform": {
+        "Status": [
+          {
+            "kind": "default",
+            "value": "Open"
+          }
+        ]
       }
     },
     "success": {

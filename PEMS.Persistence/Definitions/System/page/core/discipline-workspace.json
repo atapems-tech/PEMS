@@ -245,7 +245,7 @@
           "component": "data-grid",
           "options": {
             "id": "tasks",
-            "idField": "taskId",
+            "idField": "disciplineTaskId",
             "columns": [
               {
                 "key": "type",
@@ -280,12 +280,13 @@
                 "width": 160
               },
               {
-                "key": "due",
+                "key": "dueDate",
                 "header": {
                   "en": "Due",
                   "fa": "سررسید"
                 },
-                "width": 120
+                "width": 120,
+                "type": "date"
               },
               {
                 "key": "status",
@@ -346,7 +347,7 @@
             ],
             "pageSize": 10,
             "height": 320,
-            "url": "/d/dw-tasks?f.id={{params.id|url}}&f.projectId={{params.projectId|url}}"
+            "url": "/d/dw-tasks?f.disciplineId={{params.id|url}}&f.projectId={{params.projectId|url}}"
           }
         },
         {

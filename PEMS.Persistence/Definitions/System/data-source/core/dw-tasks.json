@@ -13,14 +13,44 @@
   },
   "payload": {
     "kind": "grid",
-    "provider": "operation",
+    "provider": "entity",
     "parameters": {
-      "model": "DisciplineWorkspace",
-      "action": "Tasks",
-      "args": {
-        "id": "param:id",
-        "projectId": "param:projectId"
-      }
+      "entity": "DisciplineTask",
+      "fields": [
+        "DisciplineId",
+        "ProjectId",
+        "Type",
+        "Title",
+        "ResponsibleEmployeeId",
+        "DueDate",
+        "Status"
+      ],
+      "where": {
+        "IsActive": true
+      },
+      "sort": [
+        "DueDate"
+      ],
+      "lookups": [
+        {
+          "name": "project",
+          "entity": "Project",
+          "foreignKey": "ProjectId",
+          "label": "ProjectName"
+        },
+        {
+          "name": "responsible",
+          "entity": "Employee",
+          "foreignKey": "ResponsibleEmployeeId",
+          "label": "{FirstName} {LastName}"
+        }
+      ],
+      "computed": [
+        {
+          "name": "overdue",
+          "expression": "if(Status != \"Completed\" and diffDays(DueDate, today()) <= 0, \"Yes\", \"\")"
+        }
+      ]
     }
   }
 }
