@@ -7,7 +7,7 @@ and theme and were reconstructed from the git history (initial import 2026-09-05
 
 ### Removed
 
-- Per-screen files nothing loads any more: `css/pems-kpi-dashboard.css`, `css/pems-permission-matrix.css`, `css/pems-part-catalogue.css`, `js/pems-part-catalogue-dedup.js`, `js/pems-maintenance-calendar.js`, `js/pems-task-manager.js`, `js/pems-cartable.js`, `js/pems-cartable-settings.js`, `js/pems-part-catalogue.js` (with its three `pc-lookup-*` script templates and the `.pc-lookup-list` skip in `pems-ui.js`), and `js/pdfjs-loader.js` with the vendored `lib/pdfjs` (the PDF previews are the registered `file-preview` component). Only the test rows that read them are dropped; README M-17 checks the file preview now.
+- Per-screen files nothing loads any more: `css/pems-kpi-dashboard.css`, `css/pems-permission-matrix.css`, `css/pems-part-catalogue.css`, `js/pems-part-catalogue-dedup.js`, `js/pems-maintenance-calendar.js`, `js/pems-task-manager.js`, `js/pems-cartable.js`, `js/pems-cartable-settings.js`, `js/pems-part-catalogue.js` (with the whole `part-catalogue` script-template set: its nine `pc-*`/`pcd-*` templates, the `ScriptTemplateSet.PartCatalogue` value, and the `.pc-lookup-list` skip in `pems-ui.js`), and `js/pdfjs-loader.js` with the vendored `lib/pdfjs` (the PDF previews are the registered `file-preview` component). Only the test rows that read them are dropped; README M-17 checks the file preview now.
 
 ## 2026-12-04 - SCRUM-1172: Robust DEC B12 (LIB) 3b, the contextual help button and drawer are registered components (hamid)
 

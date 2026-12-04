@@ -148,7 +148,6 @@ public enum ScriptTemplateSet
     Shell,
     MaintenanceCalendar,
     ChatAssistant,
-    PartCatalogue,
 }
 
 /// <summary>Inputs of <see cref="PemsScriptTemplates"/>: which script's templates to render into the page.</summary>

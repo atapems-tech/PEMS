@@ -27,8 +27,7 @@
           "userPermissions",
           "shell",
           "maintenanceCalendar",
-          "chatAssistant",
-          "partCatalogue"
+          "chatAssistant"
         ]
       }
     },
