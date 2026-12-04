@@ -635,7 +635,7 @@ public sealed class EntityDefinitionsTests
         Refused(s => s.Where("""{ "Body": "x" }"""));                                     // not readable
         Refused(s => s.Where("""{ "Nope": "x" }"""));                                     // no such property
         Refused(s => s.Where("""{ "Status": { "like": "x" } }"""));                       // no such operator
-        Refused(s => s.Where("""{ "Project.Name": "x" }"""));                             // a path
+        Refused(s => s.Where("""{ "Project.Name": "x" }"""));                             // a path to an entity not registered (before this one)
         Refused(s => s.Where("""{ "Status": "$user.name" }"""));                          // a user value (an owner rule's part)
         Refused(s => s.Where("{}"));
         Refused(s => s.Empty("LetterId"));                                                // never empty
@@ -708,5 +708,75 @@ public sealed class EntityDefinitionsTests
         Assert.Equal(["/where/$expr not-translatable"], Codes("MaterialStock", """{ "$expr": "OnHandQuantity % 2 == 0" }"""));
         Assert.Equal(["/where/Nope not-readable"], Codes("MaterialStock", """{ "Nope": 1 }"""));
         Assert.Equal(["/where/Crew.Name not-readable"], Codes("CrewMember", """{ "Crew.Name": "One" }"""));
+    }
+
+    // ---- SCRUM-1186 (3d): the membership gaps of the task manager: a path in a row condition, a user attribute as the member side, an active employee
+
+    private static void SeedSpaces(string db)
+    {
+        using var ctx = PemsDbContextFactory.CreateInMemory(db);
+        ctx.Employees.AddRange(new Employee { EmployeeId = 11, FirstName = "Ana", LastName = "A", DepartmentId = 5, DisciplineId = 1 },
+            new Employee { EmployeeId = 12, FirstName = "Ben", LastName = "B", DepartmentId = 6, DisciplineId = 2, IsActive = false });
+        ctx.WorkSpaces.AddRange(new WorkSpace { WorkSpaceId = 1, Key = "ONE", Name = "Dept 5", OwnerDepartmentId = 5 }, new WorkSpace { WorkSpaceId = 2, Key = "TWO", Name = "Dept 6", OwnerDepartmentId = 6 },
+            new WorkSpace { WorkSpaceId = 3, Key = "OLD", Name = "Dept 5 closed", OwnerDepartmentId = 5, IsActive = false });
+        ctx.WorkSpaceMembers.AddRange(new WorkSpaceMember { WorkSpaceMemberId = 1, WorkSpaceId = 1, EmployeeId = 11 }, new WorkSpaceMember { WorkSpaceMemberId = 2, WorkSpaceId = 3, EmployeeId = 11 },
+            new WorkSpaceMember { WorkSpaceMemberId = 3, WorkSpaceId = 2, EmployeeId = 12 });
+        ctx.TaskItems.AddRange(new TaskItem { TaskItemId = 1, Title = "in 1", WorkSpaceId = 1 }, new TaskItem { TaskItemId = 2, Title = "in 2", WorkSpaceId = 2 },
+            new TaskItem { TaskItemId = 3, Title = "in 3", WorkSpaceId = 3 }, new TaskItem { TaskItemId = 4, Title = "no space" });
+        ctx.SaveChanges();
+    }
+
+    private static readonly Dictionary<string, object[]> ActiveRow = new() { ["IsActive"] = [true] };
+
+    [Fact]
+    public async Task A_row_condition_follows_a_reference_path_so_an_and_group_keeps_the_memberships_of_active_spaces()
+    {
+        var (scopes, db) = SetupOwned();   // ana: user 1, employee 11; ben: user 2, employee 12
+        SeedSpaces(db);
+        var catalog = new EntityCatalog()
+            .Add<WorkSpace>("WorkSpaceId", e => e.Readable("Name", "IsActive"))
+            .Add<TaskItem>("TaskItemId", e => e.Rows(s => s.All(g => g.Member<WorkSpaceMember>("WorkSpaceId", "WorkSpaceId", "EmployeeId", where: ActiveRow).Where("""{ "WorkSpace.IsActive": true }""")))
+                .Readable("Title", "WorkSpaceId"));
+        Assert.Equal(["in 1"], await Read(scopes, catalog, "TaskItem", "Title", "ana"));   // ana is a member of spaces 1 and 3; space 3 is closed
+        Assert.Equal(["in 2"], await Read(scopes, catalog, "TaskItem", "Title", "ben"));
+        Assert.Empty(await Read(scopes, catalog, "TaskItem", "Title", "nobody"));
+        // the path is checked against the entities registered before this one: the parent registered, its key readable here, the field readable there; no user value
+        void Refused(EntityCatalog first, string where, params string[] readable)
+            => Assert.Throws<InvalidOperationException>(() => first.Add<TaskItem>("TaskItemId", e => e.Rows(s => s.Where(where)).Readable(readable)));
+        EntityCatalog Spaces() => new EntityCatalog().Add<WorkSpace>("WorkSpaceId", e => e.Readable("Name", "IsActive"));
+        Refused(new EntityCatalog(), """{ "WorkSpace.IsActive": true }""", "Title", "WorkSpaceId");   // WorkSpace not registered
+        Refused(Spaces(), """{ "WorkSpace.IsActive": true }""", "Title");                             // WorkSpaceId not readable on the task
+        Refused(Spaces(), """{ "WorkSpace.Key": "ONE" }""", "Title", "WorkSpaceId");                  // Key not readable on the space
+        Refused(Spaces(), """{ "WorkSpace.Name": "$user.name" }""", "Title", "WorkSpaceId");          // a user value stays an owner rule's part
+        Assert.IsType<EntityWhereRule>(Spaces().Add<TaskItem>("TaskItemId", e => e.Rows(s => s.Where("""{ "WorkSpace.IsActive": true }""")).Readable("Title", "WorkSpaceId"))
+            .Get("TaskItem")!.RowScope!.Rules.Single());
+    }
+
+    [Fact]
+    public async Task A_membership_may_match_an_attribute_of_the_user_s_employee_and_may_need_that_employee_to_be_active()
+    {
+        var (scopes, db) = SetupOwned();   // ana: employee 11, department 5, active; ben: employee 12, department 6, inactive
+        SeedSpaces(db);
+        EntityCatalog Tasks(bool activeEmployee) => new EntityCatalog().Add<TaskItem>("TaskItemId", e => e.Rows(s => s
+            .Member<WorkSpace>("WorkSpaceId", "WorkSpaceId", "OwnerDepartmentId", where: ActiveRow, userAttribute: "DepartmentId", activeEmployee: activeEmployee)).Readable("Title"));
+        // the spaces my department owns, the closed one left out by the member condition
+        Assert.Equal(["in 1"], await Read(scopes, Tasks(false), "TaskItem", "Title", "ana"));
+        Assert.Equal(["in 2"], await Read(scopes, Tasks(false), "TaskItem", "Title", "ben"));
+        Assert.Empty(await Read(scopes, Tasks(false), "TaskItem", "Title", "nobody"));
+        // an inactive employee sees none of them
+        Assert.Equal(["in 1"], await Read(scopes, Tasks(true), "TaskItem", "Title", "ana"));
+        Assert.Empty(await Read(scopes, Tasks(true), "TaskItem", "Title", "ben"));
+        // the flag on a membership keyed by the employee id, and on an attribute rule
+        var members = new EntityCatalog().Add<TaskItem>("TaskItemId", e => e.Rows(s => s.Member<WorkSpaceMember>("WorkSpaceId", "WorkSpaceId", "EmployeeId", where: ActiveRow, activeEmployee: true)).Readable("Title"));
+        Assert.Equal(["in 1", "in 3"], await Read(scopes, members, "TaskItem", "Title", "ana"));
+        Assert.Empty(await Read(scopes, members, "TaskItem", "Title", "ben"));
+        var owned = new EntityCatalog().Add<WorkSpace>("WorkSpaceId", e => e.Rows(s => s.Attribute("OwnerDepartmentId", "DepartmentId", activeEmployee: true)).Readable("Name"));
+        Assert.Equal(["Dept 5", "Dept 5 closed"], await Read(scopes, owned, "WorkSpace", "Name", "ana"));
+        Assert.Empty(await Read(scopes, owned, "WorkSpace", "Name", "ben"));
+        // the attribute is a property of the employee of the member user's type
+        void Refused(Action<EntityRowScopeBuilder> rows) => Assert.Throws<InvalidOperationException>(() => new EntityCatalog().Add<TaskItem>("TaskItemId", e => e.Rows(rows).Readable("Title")));
+        Refused(s => s.Member<WorkSpace>("WorkSpaceId", "WorkSpaceId", "OwnerDepartmentId", userAttribute: "Nope"));
+        Refused(s => s.Member<WorkSpace>("WorkSpaceId", "WorkSpaceId", "OwnerDepartmentId", userAttribute: "FirstName"));
+        Refused(s => s.Member<WorkSpace>("WorkSpaceId", "WorkSpaceId", "Name", userAttribute: "DepartmentId"));
     }
 }

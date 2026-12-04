@@ -3,6 +3,15 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-04 - SCRUM-1186: row rules take a reference path, a user attribute as the member side and an active employee (hamid)
+
+### Added
+
+- SCRUM-1186 (Robust DEC B11, engine slot 3d): the three row-scope features B5's task manager lists need.
+  - A field-value condition (`s.Where(...)`, SCRUM-1182) may name a field of a parent row through a reference path, e.g. `"WorkSpace.IsActive": true` (SCRUM-1177 grammar). The catalog checks it against the entities registered before this one, and the rows apply it with the entity's own catalog. A related-rows test and a user value are still refused.
+  - A membership rule may compare its member user property with an attribute of the user's employee (`userAttribute`), e.g. the spaces of my department: `Member<WorkSpace>("WorkSpaceId", "WorkSpaceId", "OwnerDepartmentId", where: active, userAttribute: "DepartmentId")`.
+  - `activeEmployee: true` on a membership or attribute rule lets no row through unless the user's employee is active.
+
 ## 2026-12-04 - SCRUM-1183: Robust DEC B6, the standard references as the reference-data list standard-reference (hamid)
 
 ### Changed
