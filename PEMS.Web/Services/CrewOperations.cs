@@ -9,8 +9,6 @@ namespace PEMS.Web.Services;
 /// <summary>SCRUM-677: what CrewController showed and did, over the crew service and the work order section guard.</summary>
 public sealed class CrewOperations(PEMSDbContext context, ICrewService crews, IWorkOrderSectionGuard guard) : ICrewOperations
 {
-    private static string S(int id) => id.ToString(CultureInfo.InvariantCulture);
-
     public async Task<List<CrewRow>> CrewsAsync()
     {
         var list = await context.Crews.AsNoTracking().Include(x => x.WorkOrder).Include(x => x.Members.Where(m => m.IsActive)).ThenInclude(m => m.Employee).Include(x => x.Members.Where(m => m.IsActive)).ThenInclude(m => m.Role)
@@ -24,9 +22,6 @@ public sealed class CrewOperations(PEMSDbContext context, ICrewService crews, IW
         var list = await context.CrewMembers.AsNoTracking().Include(x => x.Crew).Include(x => x.Employee).Include(x => x.Role).Where(x => x.IsActive && x.Crew != null && x.Crew.IsActive).OrderBy(x => x.Crew!.Name).ToListAsync();
         return list.Select(m => new CrewMemberRow(m.CrewMemberId, m.Crew!.Name, (m.Employee?.FirstName + " " + m.Employee?.LastName).Trim(), m.Role?.Name ?? "")).ToList();
     }
-
-    public async Task<List<ReportChoiceRow>> EmployeeChoicesAsync() => (await context.Employees.AsNoTracking().Where(x => x.IsActive).Select(x => new { x.EmployeeId, x.FirstName, x.LastName }).ToListAsync()).Select(x => new ReportChoiceRow(S(x.EmployeeId), x.FirstName + " " + x.LastName)).ToList();
-    public async Task<List<ReportChoiceRow>> WorkOrderChoicesAsync() => (await context.WorkOrders.AsNoTracking().Where(x => x.IsActive && x.Status != "Closed").OrderByDescending(x => x.CreatedDate).Select(x => new { x.WorkOrderId, x.WorkOrderNumber }).ToListAsync()).Select(x => new ReportChoiceRow(S(x.WorkOrderId), x.WorkOrderNumber)).ToList();
 
     // the work order section guard (phase and permission) for a crew tied to a work order; the denial text is the answer
     private async Task<string?> DeniedAsync(int? workOrderId, WoSectionAction action, string? recordRef, WoCaller caller)

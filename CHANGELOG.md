@@ -3,6 +3,13 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-04 - SCRUM-1107: Robust DEC B7, crew employee and work order choices on entity-options (hamid)
+
+### Changed
+
+- SCRUM-1107: the employee choices of the crew member form (`crew-employees`) are `entity-options` over `Employee` (the active employees, label `{FirstName} {LastName}`) and the work order choices of the crew form (`crew-work-orders`) `entity-options` over `WorkOrder` (active and not closed, newest first, label the number), as `CrewAdmin.EmployeeChoices` and `CrewAdmin.WorkOrderChoices` listed them; both operations are removed.
+- `WorkOrder` grants WorkOrderNumber, Status, IsActive and CreatedDate to `Crew.View`, the permission the operation checked (B7 owns the entry).
+
 ## 2026-12-04 - SCRUM-1093: Robust DEC B5, discipline writes on the entity actions, normalize kinds and a unique separated list (hamid)
 
 ### Added
