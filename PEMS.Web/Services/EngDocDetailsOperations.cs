@@ -120,10 +120,6 @@ public sealed class EngDocDetailsOperations(IEngineeringDocumentService document
         return d == null ? [] : await context.Disciplines.AsNoTracking().Where(x => x.IsActive && x.DisciplineId != d.DisciplineId).OrderBy(x => x.Name).Select(x => new EngDocOption(x.DisciplineId.ToString(), x.Name)).ToListAsync();
     }
 
-    public async Task<List<EngDocOption>> AllDisciplinesAsync() => await context.Disciplines.AsNoTracking().Where(x => x.IsActive).OrderBy(x => x.Name).Select(x => new EngDocOption(x.DisciplineId.ToString(), x.Name)).ToListAsync();
-
-    public async Task<List<EngDocOption>> DepartmentsAsync() => await context.Departments.AsNoTracking().Where(x => x.IsActive).OrderBy(x => x.Name).Select(x => new EngDocOption(x.DepartmentId.ToString(), x.Name)).ToListAsync();
-
     public async Task<List<EngDocOption>> IncomingLettersAsync(int id)
         => (await context.Letters.AsNoTracking().Where(l => l.IsActive && l.LetterType == "Incoming" && (l.RelatedDocumentId == null || l.RelatedDocumentId == id)).OrderByDescending(l => l.LetterDate).Take(30).ToListAsync())
             .Select(l => new EngDocOption(l.LetterId.ToString(), $"{l.LetterNumber} - {l.Subject} ({l.LetterDate:yyyy-MM-dd})")).ToList();

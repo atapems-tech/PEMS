@@ -109,7 +109,8 @@
               {
                 "field": "disciplineId",
                 "source": "/d/eng-docs-disciplines",
-                "valueField": "value"
+                "valueField": "disciplineId",
+                "labelField": "name"
               },
               {
                 "field": "status",

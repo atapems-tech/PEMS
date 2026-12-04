@@ -3,6 +3,16 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-04 - SCRUM-1135: engineering document discipline and department choices on the generic entity providers (hamid)
+
+### Changed
+
+- SCRUM-1135 (Robust DEC B11, unit eng): the discipline and department choices of the engineering document screens read `Discipline` and `Department` through the generic `entity` and `entity-options` providers, with the permission `EngineeringDocuments.View`.
+  - `eng-docs-disciplines`, `eng-doc-all-disciplines(-opts)` and `eng-doc-departments(-opts)` list the active rows by name. `eng-doc-form-disciplines(-opts)` (the create and edit forms) list every discipline, as before.
+  - The `eng-docs` page filter reads `disciplineId`/`name`.
+  - `Discipline` and `Department` get the read grant `EngineeringDocuments.View` → `Name`, `IsActive` (B5, the owner, agrees).
+  - The unused operations `DocumentPage.EngDocsDisciplines`, `EngDocDetail.AllDisciplines`, `EngDocDetail.Departments` and `EngDocForm.Disciplines` are removed.
+
 ## 2026-12-04 - SCRUM-1178: Robust DEC B12 (LIB) 4, unused per-screen CSS and JS deleted (hamid)
 
 ### Removed
