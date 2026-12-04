@@ -17,6 +17,5 @@ public sealed class JobPlanOperations(IJobPlanService service, PEMSDbContext con
 
 
     public async Task<List<ReportChoiceRow>> EquipmentClassChoicesAsync() => (await context.EquipmentClasses.AsNoTracking().Where(x => x.IsActive).OrderBy(x => x.Name).Select(x => new { x.EquipmentClassId, x.Name, x.Code }).ToListAsync()).Select(x => new ReportChoiceRow(S(x.EquipmentClassId), x.Code + " " + x.Name)).ToList();
-    public async Task<List<ReportChoiceRow>> SkillChoicesAsync() => (await context.Skills.AsNoTracking().Where(x => x.IsActive).OrderBy(x => x.Name).Select(x => new { x.SkillId, x.Name }).ToListAsync()).Select(x => new ReportChoiceRow(S(x.SkillId), x.Name)).ToList();
     public async Task<List<ReportChoiceRow>> MaterialChoicesAsync() => (await context.MaterialItems.AsNoTracking().Where(x => x.IsActive && x.IsStockItem).OrderBy(x => x.MaterialCode).Select(x => new { x.MaterialItemId, x.MaterialCode, x.Description }).ToListAsync()).Select(x => new ReportChoiceRow(S(x.MaterialItemId), x.MaterialCode + " " + x.Description)).ToList();
 }
