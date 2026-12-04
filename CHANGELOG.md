@@ -3,6 +3,12 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-04 - SCRUM-1053: Robust DEC B10, IRN warehouse choices on the generic entity-options provider (hamid)
+
+### Changed
+
+- The warehouse choice of the new IRN form (`irn-warehouses`) reads the active warehouses through the generic `entity-options` provider over `Warehouse` (label `Code`) instead of the `Irn.Warehouses` operation. Same rows and the same order (by code). The other IRN reads and writes wait for the queued engine inputs.
+
 ## 2026-12-04 - SCRUM-1170: Robust DEC B6, the asset active switch on entity.toggle (hamid)
 
 ### Changed
