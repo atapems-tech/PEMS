@@ -13,12 +13,20 @@
   },
   "payload": {
     "kind": "provider",
-    "provider": "operation-options",
+    "provider": "entity-options",
     "parameters": {
-      "model": "CrewAdmin",
-      "action": "WorkOrderChoices",
-      "value": "value",
-      "label": "label"
+      "entity": "WorkOrder",
+      "value": "WorkOrderId",
+      "label": "WorkOrderNumber",
+      "active": "IsActive",
+      "where": {
+        "Status": {
+          "notIn": [
+            "Closed"
+          ]
+        }
+      },
+      "orderBy": "-CreatedDate"
     }
   }
 }

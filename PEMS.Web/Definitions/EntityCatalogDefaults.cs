@@ -285,7 +285,9 @@ internal static class EntityCatalogDefaults
             .Readable("EquipmentId", "MaintenancePlanId", "DueDate", "SourceWorkRequestId", "WorkOrderNumber", "WorkOrderType", "Priority", "Status", "AssignedTo", "AssignedTeamId", "AssignedEmployeeId",
                 "FailureModeCode", "FailureCauseCode", "FailureModeId", "FailureCauseId", "RootCause", "FailureEffect", "IsHseRelated", "DowntimeHours", "ContractorCost", "ContractorName", "StartDate",
                 "CompletionDate", "PlannedStart", "PlannedFinish", "Description", "CreatedDate", "IsActive", "OriginatingOrganization", "OriginatingDisciplineId", "OriginatingRequestedById",
-                "ResponsibleOrganization", "ResponsibleDisciplineId"))
+                "ResponsibleOrganization", "ResponsibleDisciplineId")
+            // SCRUM-1107: the open work order choices of the crew form (number, newest first) under Crew.View, the permission CrewAdmin.WorkOrderChoices checked
+            .ReadFields("Crew.View", "WorkOrderNumber", "Status", "IsActive", "CreatedDate"))
         .Add<MaintenanceSpareUsage>("MaintenanceSpareUsageId", e => e.Read("WorkOrder.View")
             .Readable("WorkOrderId", "MaterialItemId", "Quantity", "UnitCost", "TotalCost", "ReturnedQuantity", "UsageDate", "Description", "CreatedDate", "IsActive"))
         // Robust DEC B11 DOC (SCRUM-1135): the document tables B3's reports, executive dashboard and home figures read, read only, each with the permission its operations check today
