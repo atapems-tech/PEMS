@@ -3,6 +3,16 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-04 - SCRUM-1059: Robust DEC B9, warehouse intake warehouse choices on the generic entity-options provider (hamid)
+
+### Changed
+
+- SCRUM-1059: `warehouse-intake-warehouses` (the warehouse choice of the warehouse intake source forms) reads the active warehouses through `entity-options` over `Warehouse`, labelled "{Code} - {Name}" with the label template, ordered by code, with `StoreRequisition.View`, the permission the `WarehouseIntake.Warehouses` operation checked. Same rows, same labels, same order.
+
+### Removed
+
+- SCRUM-1059: the `WarehouseIntake.Warehouses` operation.
+
 ## 2026-12-04 - SCRUM-1108: Robust DEC B5, team employee and team node choices on entity-options (hamid)
 
 ### Changed

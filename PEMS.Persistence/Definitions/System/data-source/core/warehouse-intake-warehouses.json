@@ -13,12 +13,14 @@
   },
   "payload": {
     "kind": "provider",
-    "provider": "operation-options",
+    "provider": "entity-options",
     "parameters": {
-      "model": "WarehouseIntake",
-      "action": "Warehouses",
-      "value": "value",
-      "label": "label"
-    }
+      "entity": "Warehouse",
+      "value": "WarehouseId",
+      "label": "{Code} - {Name}",
+      "active": "IsActive",
+      "orderBy": "Code"
+    },
+    "permission": "StoreRequisition.View"
   }
 }
