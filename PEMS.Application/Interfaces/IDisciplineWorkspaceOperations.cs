@@ -5,8 +5,6 @@ public sealed record DisciplineWorkspaceSummaryRow(string Title, int Documents, 
 
 public sealed record DisciplineDocumentRow(int DocumentId, string DocumentNo, string Title, string Status);
 
-public sealed record DisciplineEquipmentRow(int EquipmentId, string TagNumber, string Name);
-
 public sealed record DisciplineVdrRow(int VdrItemId, string DocumentNumber, string Vendor, string Status);
 
 public sealed record DisciplineMrRow(string MrNumber, string Status);
@@ -22,9 +20,6 @@ public interface IDisciplineWorkspaceOperations
 
     [PEMS.Application.Common.PemsOperation("DisciplineWorkspace", "Documents", "DisciplineWorkspace.View")]
     Task<List<DisciplineDocumentRow>> DocumentsAsync(int id, int? projectId = null);
-
-    [PEMS.Application.Common.PemsOperation("DisciplineWorkspace", "Equipment", "DisciplineWorkspace.View")]
-    Task<List<DisciplineEquipmentRow>> EquipmentAsync(int id, int? projectId = null);
 
     [PEMS.Application.Common.PemsOperation("DisciplineWorkspace", "VdrItems", "DisciplineWorkspace.View")]
     Task<List<DisciplineVdrRow>> VdrItemsAsync(int id, int? projectId = null);

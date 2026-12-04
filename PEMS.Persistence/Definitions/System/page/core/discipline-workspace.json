@@ -491,7 +491,7 @@
             ],
             "pageSize": 10,
             "height": 320,
-            "url": "/d/dw-equipment?f.id={{params.id|url}}&f.projectId={{params.projectId|url}}"
+            "url": "/d/dw-equipment?f.disciplineId={{params.id|url}}&f.projectId={{params.projectId|url}}"
           }
         },
         {
