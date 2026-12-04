@@ -13,22 +13,64 @@
   },
   "payload": {
     "kind": "handler",
-    "handler": "operation.invoke",
+    "handler": "entity.create",
     "parameters": {
-      "model": "ProductionRecipe",
-      "action": "AddItem",
-      "args": {
-        "productionRecipeId": "field:productionRecipeId",
-        "sequence": "field:sequence",
-        "componentCode": "field:componentCode",
-        "componentName": "field:componentName",
-        "itemType": "field:itemType",
-        "quantityPerBaseOutput": "field:quantityPerBaseOutput",
-        "unit": "field:unit",
-        "scrapAllowancePercent": "field:scrapAllowancePercent",
-        "isCritical": "field:isCritical",
-        "notes": "field:notes"
-      }
+      "entity": "ProductionRecipeItem",
+      "map": {
+        "productionRecipeId": "ProductionRecipeId",
+        "sequence": "SequenceNo",
+        "componentCode": "MaterialCode",
+        "componentName": "MaterialName",
+        "itemType": "ItemType",
+        "quantityPerBaseOutput": "StandardQuantityPerBase",
+        "unit": "Unit",
+        "scrapAllowancePercent": "ScrapAllowancePercent",
+        "isCritical": "IsCritical",
+        "notes": "Notes"
+      },
+      "required": [
+        "ProductionRecipeId",
+        "MaterialCode",
+        "MaterialName",
+        "StandardQuantityPerBase"
+      ],
+      "transform": {
+        "SequenceNo": [
+          {
+            "kind": "default",
+            "value": 10,
+            "blankBelow": 1
+          }
+        ],
+        "ItemType": [
+          {
+            "kind": "default",
+            "value": "RawMaterial"
+          }
+        ],
+        "Unit": [
+          {
+            "kind": "default",
+            "value": "KG"
+          }
+        ]
+      },
+      "deny": [
+        {
+          "when": "number(values.quantityPerBaseOutput) != null and number(values.quantityPerBaseOutput) <= 0",
+          "message": {
+            "en": "Standard quantity per base must be greater than zero.",
+            "fa": "مقدار استاندارد به ازای خروجی پایه باید بیشتر از صفر باشد."
+          }
+        },
+        {
+          "when": "number(values.scrapAllowancePercent) != null and (number(values.scrapAllowancePercent) < 0 or number(values.scrapAllowancePercent) > 100)",
+          "message": {
+            "en": "Scrap allowance percent must be between 0 and 100.",
+            "fa": "درصد مجاز پرت باید بین ۰ و ۱۰۰ باشد."
+          }
+        }
+      ]
     },
     "success": {
       "en": "The component was added to the recipe.",

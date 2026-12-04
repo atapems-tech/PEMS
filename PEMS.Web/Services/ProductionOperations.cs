@@ -204,16 +204,4 @@ public sealed class ProductionOperations(IProductionOrderService orders, IProduc
             baseOutputQuantity, string.IsNullOrWhiteSpace(baseOutputUnit) ? "EA" : baseOutputUnit, notes, productionProductId));
         return (true, null, created.ProductionRecipeId);
     }
-
-    public async Task<(bool Success, string? Error, int? ProductionRecipeItemId)> AddRecipeItemAsync(
-        int productionRecipeId, int sequence, string componentCode, string componentName, string? itemType,
-        decimal quantityPerBaseOutput, string? unit, decimal scrapAllowancePercent, bool isCritical, string? notes)
-    {
-        var created = await recipes.AddItemAsync(new AddProductionRecipeItemInput(
-            productionRecipeId, sequence, componentCode, componentName,
-            string.IsNullOrWhiteSpace(itemType) ? "RawMaterial" : itemType,
-            quantityPerBaseOutput, string.IsNullOrWhiteSpace(unit) ? "KG" : unit,
-            scrapAllowancePercent, isCritical, notes));
-        return (true, null, created.ProductionRecipeItemId);
-    }
 }

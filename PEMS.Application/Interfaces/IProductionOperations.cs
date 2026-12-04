@@ -115,9 +115,4 @@ public interface IProductionOperations
     Task<(bool Success, string? Error, int? ProductionRecipeId)> CreateRecipeAsync(
         string code, string name, string? productCode, string? productName, int? versionNumber,
         string? manufacturingMode, decimal baseOutputQuantity, string? baseOutputUnit, string? notes, int? productionProductId = null);
-
-    [PEMS.Application.Common.PemsOperation("ProductionRecipe", "AddItem", "Production.Edit")]
-    Task<(bool Success, string? Error, int? ProductionRecipeItemId)> AddRecipeItemAsync(
-        int productionRecipeId, int sequence, string componentCode, string componentName, string? itemType,
-        decimal quantityPerBaseOutput, string? unit, decimal scrapAllowancePercent, bool isCritical, string? notes);
 }

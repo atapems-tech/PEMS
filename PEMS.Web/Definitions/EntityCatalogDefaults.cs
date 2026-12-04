@@ -300,10 +300,11 @@ internal static class EntityCatalogDefaults
             .Readable("AIStatus", "IntakeStage", "IsActive"))
         .Add<Transmittal>("TransmittalId", e => e.Read("Transmittal.View")
             .Readable("ProjectId", "Status", "TransmittalDate", "IsActive"))
-        // B2 PRD (Robust DEC, SCRUM-1072): the BOM items of a production recipe, read only with Production.View as Production.RecipeItems checked; the recipe details page
-        // filters them by recipe. Adding an item stays on IProductionRecipeService until the generic write-transform (defaults when blank) is on main
-        .Add<ProductionRecipeItem>("ProductionRecipeItemId", e => e.Read("Production.View")
-            .Readable("ProductionRecipeId", "SequenceNo", "MaterialCode", "MaterialName", "ItemType", "StandardQuantityPerBase", "Unit", "ScrapAllowancePercent", "IsCritical", "Notes"))
+        // B2 PRD (Robust DEC, SCRUM-1072): the BOM items of a production recipe, read with Production.View as Production.RecipeItems checked (the recipe details page filters them by
+        // recipe), and added with Production.Edit as Production.AddItem checked (production-recipe-add-item on entity.create, its defaults as transform steps)
+        .Add<ProductionRecipeItem>("ProductionRecipeItemId", e => e.Read("Production.View").Create("Production.Edit")
+            .Readable("ProductionRecipeId", "SequenceNo", "MaterialCode", "MaterialName", "ItemType", "StandardQuantityPerBase", "Unit", "ScrapAllowancePercent", "IsCritical", "Notes")
+            .Writable("ProductionRecipeId", "SequenceNo", "MaterialCode", "MaterialName", "ItemType", "StandardQuantityPerBase", "Unit", "ScrapAllowancePercent", "IsCritical", "Notes"))
         // B2 PRD (Robust DEC, SCRUM-1076): production orders, runs and batches, read only with Production.View, the permission the production read operations check; every scalar
         // column is readable (B3's operations report reads the work center of a run or its order and the quality status of a batch). The lifecycles stay on the order and run services
         .Add<ProductionOrder>("ProductionOrderId", e => e.Read("Production.View")
