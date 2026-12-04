@@ -3,6 +3,19 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-04 - SCRUM-1182: Robust DEC B4, entity row scope groups, conditions and a role bypass (hamid)
+
+### Added
+
+- SCRUM-1182: the row scope of a registered entity (SCRUM-1154, SCRUM-1176) can now group and condition its rules:
+  - `All(...)` (AND) and `Any(...)` (OR inside a group);
+  - `Where(...)`, a field-value condition in the entity layer's where grammar over readable fields;
+  - `Empty(property)`;
+  - `Permission(perm)`, a condition on the user.
+  A part that lets no row through makes its AND group let none through (fail closed). The catalog refuses a condition on a field that is not readable, a path, a user value, an empty group, or a bypass inside a group.
+- A scope may name bypass roles. An entity registered with `Roles(read, ...)` and `Rows(...)` now reads as "read role OR a row rule": the read roles see every row, and the other users see the rows of the scope. An entity with roles and no row scope is unchanged, and write roles still decide every write.
+- Tests mirror the letter visibility case by case, check that a shared row is written only with the permission and never another user's own row, and cover the Employee "my profile" case, the unchanged roles-only entity and the catalog refusals. No definition uses the new rules yet: Letter, contact groups and tags follow in the B4 slices.
+
 ## 2026-12-04 - SCRUM-1121: MDB vendor filter on the generic entity provider (hamid)
 
 ### Changed
