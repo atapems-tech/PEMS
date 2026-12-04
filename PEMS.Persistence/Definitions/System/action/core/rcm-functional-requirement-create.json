@@ -13,17 +13,37 @@
   },
   "payload": {
     "kind": "handler",
-    "handler": "operation.invoke",
+    "handler": "entity.create",
     "parameters": {
-      "model": "RcmFmea",
-      "action": "CreateFunctionalRequirement",
-      "args": {
-        "equipmentClassId": "field:equipmentClassId",
-        "code": "field:code",
-        "title": "field:title",
-        "description": "field:description",
-        "requiredFunction": "field:requiredFunction"
-      }
+      "entity": "FunctionalRequirement",
+      "map": {
+        "code": "Code",
+        "title": "Title",
+        "equipmentClassId": "EquipmentClassId",
+        "description": "Description",
+        "requiredFunction": "RequiredFunction"
+      },
+      "required": [
+        "EquipmentClassId",
+        "Code",
+        "Title"
+      ],
+      "defaults": {
+        "IsActive": true,
+        "CreatedDate": "$now"
+      },
+      "unique": [
+        {
+          "fields": [
+            "EquipmentClassId",
+            "Code"
+          ],
+          "message": {
+            "en": "A functional requirement with this code already exists on this class.",
+            "fa": "Functional Requirement ای با همین کد از قبل روی این کلاس وجود دارد."
+          }
+        }
+      ]
     },
     "success": {
       "en": "Functional requirement created.",

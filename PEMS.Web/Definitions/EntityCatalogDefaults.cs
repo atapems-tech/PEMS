@@ -264,6 +264,12 @@ internal static class EntityCatalogDefaults
         .Add<ConditionReading>("ConditionReadingId", e => e.Read("CMFinding.Create").Readable("ConditionMonitoringPointId", "ReadingDate", "EvaluationStatus"))
         .Add<ConditionMonitoringPoint>("ConditionMonitoringPointId", e => e.Read("CMFinding.Create").Readable("EquipmentId"))
         .Add<InspectionRecord>("InspectionRecordId", e => e.Read("CMFinding.Create").Readable("EquipmentId", "InspectionDate", "Condition", "Result"))
+        // Robust DEC B8 REL (SCRUM-1089): the functional requirements and failures of the RCM class page, with the permissions IRcmFmeaOperations / IRcmFmeaPagesOperations checked
+        // (read RCMFMEA.View, create RCMFMEA.Edit); Writable is what CreateFunctionalRequirement and CreateFunctionalFailure wrote from the form
+        .Add<FunctionalRequirement>("FunctionalRequirementId", e => e.Read("RCMFMEA.View").Create("RCMFMEA.Edit")
+            .Readable("EquipmentClassId", "Code", "Title", "Description", "RequiredFunction", "IsActive", "CreatedDate").Writable("EquipmentClassId", "Code", "Title", "Description", "RequiredFunction"))
+        .Add<FunctionalFailure>("FunctionalFailureId", e => e.Read("RCMFMEA.View").Create("RCMFMEA.Edit")
+            .Readable("FunctionalRequirementId", "Code", "Title", "FailureDefinition", "IsActive", "CreatedDate").Writable("FunctionalRequirementId", "Code", "Title", "FailureDefinition"))
         // Robust DEC B8 REL (SCRUM-1084): the condition reading import, with the permissions IWorkImportOperations checked (the row include toggle ConditionReadingImport.Create, the discard ConditionReadingImport.Delete);
         // the lists, the upload and the commit stay on the operations (the importer name is an Employee read, SCRUM-1140; the rows are parsed from the staged workbook payload)
         .Add<ConditionReadingImportBatch>("ConditionReadingImportBatchId", e => e.Read("ConditionReadingImport.View").Delete("ConditionReadingImport.Delete").Readable("FileName", "ImportDate", "Status"))   // the rows go with the batch (cascade)

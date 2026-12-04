@@ -1,17 +1,12 @@
 namespace PEMS.Application.Interfaces;
 
 /// <summary>
-/// The write commands of RcmFmeaController as operations (SCRUM-744): functional requirements and failures, the FMEA draft, its items and review steps, the RCM draft, decisions and review steps, and the
+/// The write commands of RcmFmeaController as operations (SCRUM-744): the FMEA draft, its items and review steps, the RCM draft, decisions and review steps, and the
 /// application of an approved decision to an equipment. Permissions as the controller checked them on the RCMFMEA module (Edit to prepare, Approve to approve, reject and apply).
+/// Since SCRUM-1089 creating a functional requirement or failure runs on entity.create (rcm-functional-requirement-create, rcm-functional-failure-create).
 /// </summary>
 public interface IRcmFmeaOperations
 {
-    [PEMS.Application.Common.PemsOperation("RcmFmea", "CreateFunctionalRequirement", "RCMFMEA.Edit")]
-    Task<(bool Success, string? Error)> CreateFunctionalRequirementAsync(int equipmentClassId, string code, string title, string? description = null, string? requiredFunction = null);
-
-    [PEMS.Application.Common.PemsOperation("RcmFmea", "CreateFunctionalFailure", "RCMFMEA.Edit")]
-    Task<(bool Success, string? Error)> CreateFunctionalFailureAsync(int functionalRequirementId, string code, string title, string? failureDefinition = null);
-
     [PEMS.Application.Common.PemsOperation("RcmFmea", "CreateFmeaDraft", "RCMFMEA.Edit")]
     Task<(bool Success, string? Error)> CreateFmeaDraftAsync(int equipmentClassId, string title, string? description = null);
 

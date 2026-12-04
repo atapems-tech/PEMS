@@ -10,30 +10,6 @@ public sealed class RcmFmeaOperations(PEMSDbContext context, IFMEAService fmea, 
 {
     private string User => currentUser.UserName ?? "Unknown";
 
-    public async Task<(bool Success, string? Error)> CreateFunctionalRequirementAsync(int equipmentClassId, string code, string title, string? description = null, string? requiredFunction = null)
-    {
-        if (string.IsNullOrWhiteSpace(code) || string.IsNullOrWhiteSpace(title)) return (false, "کد و عنوان الزامی هستند.");
-        if (await context.FunctionalRequirements.AnyAsync(x => x.EquipmentClassId == equipmentClassId && x.Code == code.Trim()))
-            return (false, "Functional Requirement ای با همین کد از قبل روی این کلاس وجود دارد.");
-        context.FunctionalRequirements.Add(new Domain.Entities.FunctionalRequirement
-        {
-            EquipmentClassId = equipmentClassId, Code = code.Trim(), Title = title.Trim(), Description = description, RequiredFunction = requiredFunction, IsActive = true, CreatedDate = DateTime.Now
-        });
-        await context.SaveChangesAsync();
-        return (true, null);
-    }
-
-    public async Task<(bool Success, string? Error)> CreateFunctionalFailureAsync(int functionalRequirementId, string code, string title, string? failureDefinition = null)
-    {
-        if (string.IsNullOrWhiteSpace(code) || string.IsNullOrWhiteSpace(title)) return (false, "کد و عنوان الزامی هستند.");
-        context.FunctionalFailures.Add(new Domain.Entities.FunctionalFailure
-        {
-            FunctionalRequirementId = functionalRequirementId, Code = code.Trim(), Title = title.Trim(), FailureDefinition = failureDefinition, IsActive = true, CreatedDate = DateTime.Now
-        });
-        await context.SaveChangesAsync();
-        return (true, null);
-    }
-
     public async Task<(bool Success, string? Error)> CreateFmeaDraftAsync(int equipmentClassId, string title, string? description = null)
     {
         if (string.IsNullOrWhiteSpace(title)) return (false, "عنوان تحلیل FMEA الزامی است.");
