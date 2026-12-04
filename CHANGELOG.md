@@ -3,6 +3,14 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-04 - SCRUM-1105: Robust DEC B5, the discipline workspace equipment list on the entity grid (hamid)
+
+### Changed
+
+- SCRUM-1105: `dw-equipment` (the equipment list of the discipline workspace) reads `Equipment` through the entity grid: active equipment of the discipline (and project, when one is chosen), by tag. The page passes `f.disciplineId`.
+- Catalog: `Equipment` reads DisciplineId, ProjectId, TagNumber, Name and IsActive for `DisciplineWorkspace.View` (the coordinator agreed for B6), the permission the operation checked.
+- The `DisciplineWorkspace.Equipment` operation and the `DisciplineEquipmentRow` record are removed.
+
 ## 2026-12-04 - SCRUM-1054: Robust DEC B10, pre-procurement choice lists on entity-options with the label template (hamid)
 
 ### Changed
