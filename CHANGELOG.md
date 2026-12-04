@@ -3,6 +3,16 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-04 - SCRUM-1062: Robust DEC B9, store requisition stock material choices on the generic entity-options provider (hamid)
+
+### Changed
+
+- SCRUM-1062: `store-requisition-materials` (the material choice of the store requisition add-line form) reads the active stock items through `entity-options` over `MaterialItem`, labelled "{MaterialCode} - {Description}" with the label template, ordered by material code, with `StoreRequisition.View`, the permission the `StoreRequisition.StockMaterials` operation checked. `MaterialItem` grants `StoreRequisition.View` a read of `MaterialCode`, `Description`, `IsStockItem` and `IsActive`. The list stops at the provider's 2000-row cap (the operation took 5000).
+
+### Removed
+
+- SCRUM-1062: the `StoreRequisition.StockMaterials` operation.
+
 ## 2026-12-04 - SCRUM-1107: Robust DEC B7, crew employee and work order choices on entity-options (hamid)
 
 ### Changed

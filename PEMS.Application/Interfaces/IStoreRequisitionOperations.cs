@@ -29,9 +29,6 @@ public interface IStoreRequisitionOperations
     [PEMS.Application.Common.PemsOperation("StoreRequisition", "History", "StoreRequisition.View")]
     Task<List<StoreRequisitionHistoryRow>> HistoryAsync(int id);
 
-    [PEMS.Application.Common.PemsOperation("StoreRequisition", "StockMaterials", "StoreRequisition.View")]
-    Task<List<ReportChoiceRow>> StockMaterialsAsync();
-
     /// <summary>A new Draft requisition for the signed-in employee, numbered by the numbering service.</summary>
     [PEMS.Application.Common.PemsOperation("StoreRequisition", "Create", "StoreRequisition.Create")]
     Task<(bool Success, string? Error)> CreateAsync(int warehouseId, string? purpose, int? workOrderId, StoreRequisitionActor actor);
