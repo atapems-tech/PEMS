@@ -13,14 +13,19 @@
   },
   "payload": {
     "kind": "handler",
-    "handler": "operation.invoke",
+    "handler": "entity.toggle",
     "parameters": {
-      "model": "Cartable",
-      "action": "ToggleRule",
-      "args": {
-        "id": "field:id",
-        "active": "literal:false"
-      }
+      "entity": "LetterRoutingRule",
+      "property": "IsActive",
+      "deny": [
+        {
+          "when": "row.IsActive == false",
+          "message": {
+            "en": "The rule is already off.",
+            "fa": "قانون از قبل غیرفعال است."
+          }
+        }
+      ]
     },
     "success": {
       "en": "Saved.",

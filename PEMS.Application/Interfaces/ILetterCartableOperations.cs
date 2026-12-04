@@ -35,12 +35,6 @@ public interface ILetterCartableOperations
     [PEMS.Application.Common.PemsOperation("Cartable", "SaveRule")]
     Task<(bool Success, string? Error)> SaveRuleAsync(LetterRoutingRuleDto rule);
 
-    [PEMS.Application.Common.PemsOperation("Cartable", "ToggleRule")]
-    Task<(bool Success, string? Error)> ToggleRuleAsync(int id, bool active);
-
-    [PEMS.Application.Common.PemsOperation("Cartable", "DeleteRule")]
-    Task<(bool Success, string? Error)> DeleteRuleAsync(int id);
-
     [PEMS.Application.Common.PemsOperation("Cartable", "SaveGroup")]
     Task<(bool Success, string? Error)> SaveGroupAsync(int? groupId, string? name, bool personal, List<int> employeeIds, List<int> partyIds);
 
@@ -49,12 +43,6 @@ public interface ILetterCartableOperations
 
     [PEMS.Application.Common.PemsOperation("Cartable", "AddReminder")]
     Task<(bool Success, string? Error)> AddReminderAsync(int letterId, DateTime remindAt, string? note);
-
-    [PEMS.Application.Common.PemsOperation("Cartable", "CompleteReminder")]
-    Task<(bool Success, string? Error)> CompleteReminderAsync(int id);
-
-    [PEMS.Application.Common.PemsOperation("Cartable", "DeleteReminder")]
-    Task<(bool Success, string? Error)> DeleteReminderAsync(int id);
 
     /// <summary>The display settings of the signed-in user.</summary>
     [PEMS.Application.Common.PemsOperation("Cartable", "Settings")]

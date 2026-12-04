@@ -3,6 +3,14 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-04 - SCRUM-1075: Robust DEC B4, cartable reminders and routing rules switched, completed and deleted on the generic entity actions (hamid)
+
+### Changed
+
+- SCRUM-1075: `LetterReminder` and `LetterRoutingRule` are registered in the entity catalog with an owner rule on `OwnerUserId` (SCRUM-1154): a user reads and writes only their own rows, with no bypass, as the Cartable operations had it.
+- `cartable-reminder-complete` (`entity.toggle` IsDone), `cartable-reminder-delete` (`entity.delete`), `cartable-rule-enable`, `cartable-rule-disable`, `cartable-rule-toggle` (`entity.toggle` IsActive) and `cartable-rule-delete` (`entity.delete`) no longer call operations. Deny rules in fa+en keep the switch one-way: an action that would flip a rule or reminder already in the asked state is refused instead of reversing it. A row of another user is "not found", as before.
+- The operations `Cartable.ToggleRule`, `DeleteRule`, `CompleteReminder` and `DeleteReminder` are removed. The service methods behind them stay, because the cartable service tests use them. Revoking a delegation stays the operation `Cartable.RevokeDelegation` until the engine can set the server time on update (SCRUM-1174, backlog).
+
 ## 2026-12-04 - SCRUM-1175: Robust DEC B6, the criticality evidence list on the entity grid (hamid)
 
 ### Changed

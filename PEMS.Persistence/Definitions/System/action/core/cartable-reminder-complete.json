@@ -13,13 +13,19 @@
   },
   "payload": {
     "kind": "handler",
-    "handler": "operation.invoke",
+    "handler": "entity.toggle",
     "parameters": {
-      "model": "Cartable",
-      "action": "CompleteReminder",
-      "args": {
-        "id": "field:id"
-      }
+      "entity": "LetterReminder",
+      "property": "IsDone",
+      "deny": [
+        {
+          "when": "row.IsDone == true",
+          "message": {
+            "en": "The reminder is already done.",
+            "fa": "یادآور از قبل انجام شده است."
+          }
+        }
+      ]
     },
     "success": {
       "en": "Saved.",

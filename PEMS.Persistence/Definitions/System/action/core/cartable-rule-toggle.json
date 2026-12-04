@@ -13,14 +13,33 @@
   },
   "payload": {
     "kind": "handler",
-    "handler": "operation.invoke",
+    "handler": "entity.toggle",
     "parameters": {
-      "model": "Cartable",
-      "action": "ToggleRule",
-      "args": {
-        "id": "field:id",
-        "active": "field:active"
-      }
+      "entity": "LetterRoutingRule",
+      "property": "IsActive",
+      "deny": [
+        {
+          "when": "values.active in ['true', 'True'] and row.IsActive == true",
+          "message": {
+            "en": "The rule is already on.",
+            "fa": "قانون از قبل فعال است."
+          }
+        },
+        {
+          "when": "values.active in ['false', 'False'] and row.IsActive == false",
+          "message": {
+            "en": "The rule is already off.",
+            "fa": "قانون از قبل غیرفعال است."
+          }
+        },
+        {
+          "when": "not (values.active in ['true', 'True', 'false', 'False'])",
+          "message": {
+            "en": "Say whether the rule is to be on or off.",
+            "fa": "روشن یا خاموش بودن قانون را مشخص کنید."
+          }
+        }
+      ]
     },
     "success": {
       "en": "Saved.",
