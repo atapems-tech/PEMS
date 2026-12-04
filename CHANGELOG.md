@@ -3,6 +3,16 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-04 - SCRUM-1058: Robust DEC B9, the inventory ledger on the entity grid (hamid)
+
+### Changed
+
+- SCRUM-1058: `inventory-ledger` is an `entity` grid over `InventoryTransaction`, newest first and capped at the 50 rows the operation returned, with the material, warehouse and employee lookups and the computed `reference` and `reasonShown` columns. The page filters by warehouse, by exact transaction type with the optional `opt:` filter, and by a date `range`. Employee gains `.ReadFields("MaterialItem.View", "FirstName", "LastName")` (B5 agreed).
+
+### Removed
+
+- SCRUM-1058: the `Inventory.Ledger` operation.
+
 ## 2026-12-04 - SCRUM-1177: Robust DEC B9, the optional grid url filter `opt:` (hamid)
 
 ### Added

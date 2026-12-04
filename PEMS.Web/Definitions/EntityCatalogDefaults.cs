@@ -112,7 +112,9 @@ internal static class EntityCatalogDefaults
             // B5 PPL (SCRUM-1093): the Employees count of the disciplines grid (DisciplineMaster.List counted every employee of a discipline for DisciplineMaster.View)
             .ReadFields("DisciplineMaster.View", "DisciplineId")
             // SCRUM-1125 (B7; B5 agrees): the "First Last" of who changed a permit's status (PermitDetails.StatusHistory checked Permit.View)
-            .ReadFields("Permit.View", "FirstName", "LastName"))
+            .ReadFields("Permit.View", "FirstName", "LastName")
+            // SCRUM-1058 (B9; B5 agrees): the "First Last" of who posted an inventory transaction (the Inventory.Ledger operation checked MaterialItem.View)
+            .ReadFields("MaterialItem.View", "FirstName", "LastName"))
         .Add<IdentityUserRole<int>>("RoleId", e => e.Roles(AdminRoles, null).Readable("UserId", "RoleId"))
         .Add<RolePermissionGrant>("RolePermissionGrantId", e => e.Roles(AdminRoles, null).Readable("RoleId", "IsActive"))
         // SCRUM-932: the module rows of the permission matrix (one per role and module), read only, for the configured-module count of the role list

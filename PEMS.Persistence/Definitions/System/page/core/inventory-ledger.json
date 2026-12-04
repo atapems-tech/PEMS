@@ -133,11 +133,11 @@
           "component": "data-grid",
           "options": {
             "id": "ledger",
-            "url": "/d/inventory-ledger?f.warehouseId={{params.warehouseId|url}}&f.transactionType={{params.transactionType|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
+            "url": "/d/inventory-ledger?f.warehouseId={{params.warehouseId|url}}&f.transactionType=opt:{{params.transactionType|url}}&f.transactionDate=range:{{params.fromDate|url}}..{{params.toDate|url}}",
             "idField": "inventoryTransactionId",
             "columns": [
               {
-                "key": "date",
+                "key": "transactionDate",
                 "header": {
                   "en": "Date",
                   "fa": "تاریخ"
@@ -154,7 +154,7 @@
                 "width": 300
               },
               {
-                "key": "type",
+                "key": "transactionType",
                 "header": {
                   "en": "Type",
                   "fa": "نوع"
@@ -195,7 +195,7 @@
                 "width": 160
               },
               {
-                "key": "reason",
+                "key": "reasonShown",
                 "header": {
                   "en": "Reason",
                   "fa": "دلیل"

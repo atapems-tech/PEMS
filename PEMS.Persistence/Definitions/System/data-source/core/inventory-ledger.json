@@ -13,16 +13,56 @@
   },
   "payload": {
     "kind": "grid",
-    "provider": "operation",
+    "provider": "entity",
     "parameters": {
-      "model": "Inventory",
-      "action": "Ledger",
-      "args": {
-        "warehouseId": "param:warehouseId",
-        "transactionType": "param:transactionType",
-        "fromDate": "param:fromDate",
-        "toDate": "param:toDate"
-      }
+      "entity": "InventoryTransaction",
+      "fields": [
+        "TransactionDate",
+        "MaterialItemId",
+        "TransactionType",
+        "WarehouseId",
+        "Quantity",
+        "ReferenceType",
+        "ReferenceId",
+        "EmployeeId",
+        "Reason",
+        "InventoryTransactionId"
+      ],
+      "sort": [
+        "-TransactionDate",
+        "-InventoryTransactionId"
+      ],
+      "limit": 50,
+      "computed": [
+        {
+          "name": "reference",
+          "expression": "coalesce(ReferenceType, '-') + if(ReferenceId == null, '', ' ' + text(ReferenceId))"
+        },
+        {
+          "name": "reasonShown",
+          "expression": "coalesce(Reason, '-')"
+        }
+      ],
+      "lookups": [
+        {
+          "name": "material",
+          "entity": "MaterialItem",
+          "foreignKey": "MaterialItemId",
+          "label": "{MaterialCode} - {Description}"
+        },
+        {
+          "name": "warehouse",
+          "entity": "Warehouse",
+          "foreignKey": "WarehouseId",
+          "label": "Code"
+        },
+        {
+          "name": "by",
+          "entity": "Employee",
+          "foreignKey": "EmployeeId",
+          "label": "{FirstName} {LastName}"
+        }
+      ]
     }
   }
 }
