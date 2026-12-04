@@ -1022,6 +1022,58 @@ public sealed class EntityDefinitionsTests
         Assert.Contains("/lookups/0/labelFallback not-readable", Errors("""{"entity":"CrewMember","fields":["CrewId"],"lookups":[{"name":"crew","entity":"Crew","foreignKey":"CrewId","label":"Code","labelFallback":"Nope"}]}"""));
     }
 
+    // ---- SCRUM-1051 (B10): the where of a related count has the grammar of the grid where
+
+    private static readonly EntityCatalog Counted = new EntityCatalog()
+        .Add<Crew>("CrewId", e => e.Readable("Code", "Name", "IsActive"))
+        .Add<CrewMember>("CrewMemberId", e => e.Read("Crews.View").Readable("CrewId", "EmployeeId", "RoleId", "IsActive").ReadFields("Crews.Pick", "CrewId", "EmployeeId"));
+
+    private static void SeedCountedMembers(string db)
+    {
+        SeedStockAndCrews(db);   // crew 1 (active): employee 7; crew 2 (not active): employee 8
+        using var ctx = PemsDbContextFactory.CreateInMemory(db);
+        ctx.CrewMembers.AddRange(new CrewMember { CrewMemberId = 3, CrewId = 1, EmployeeId = 9, RoleId = 2 }, new CrewMember { CrewMemberId = 4, CrewId = 1, EmployeeId = 3, RoleId = 1 });
+        ctx.SaveChanges();
+    }
+
+    private static async Task<int?[]> CrewCounts(EntityGridProvider grid, string where)
+    {
+        var request = new GridDataRequest(GridRequest.FromQuery([new KeyValuePair<string, string?>("sort", "crewId")]), "en", ["Admin"], "x", new Dictionary<string, string?>
+        {
+            ["entity"] = "Crew", ["fields"] = """["Name"]""", ["search"] = "[]",
+            ["counts"] = $$"""[{"name":"n","entity":"CrewMember","foreignKey":"CrewId","where":{{where}}}]""",
+        });
+        return (await grid.QueryAsync(request, CancellationToken.None)).Items.Cast<Dictionary<string, object?>>().Select(r => (int?)r["n"]).ToArray();
+    }
+
+    [Fact]
+    public async Task A_count_where_takes_operators_a_parent_path_and_the_signed_in_user()
+    {
+        var (scopes, db) = Setup(); SeedCountedMembers(db);   // crew 1: employees 7 (role 1), 9 (role 2), 3 (role 1); crew 2: employee 8 (role 1)
+        var grid = new EntityGridProvider(scopes, Counted);
+        Assert.Equal([2, 1], await CrewCounts(grid, """{ "RoleId": 1 }"""));                              // a plain value stays equality, as before
+        Assert.Equal([2, 1], await CrewCounts(grid, """{ "EmployeeId": { "gt": 5 } }"""));
+        Assert.Equal([2, 0], await CrewCounts(grid, """{ "EmployeeId": { "notIn": [7, 8] } }"""));
+        Assert.Equal([1, 0], await CrewCounts(grid, """{ "RoleId": 1, "EmployeeId": { "lt": 5 } }"""));  // a plain value and an operator together
+        Assert.Equal([3, 0], await CrewCounts(grid, """{ "Crew.IsActive": true }"""));                   // a path to the parent
+        Assert.Equal([0, 0], await CrewCounts(grid, """{ "EmployeeId": "$user.employeeId" }"""));        // no employee linked here: nothing counts
+
+        // under a read grant (CrewId and EmployeeId only) a granted field filters; a field outside the grant or a path gives no count
+        var (granted, grantedDb) = Setup(permission => permission != "Crews.View");
+        SeedCountedMembers(grantedDb);
+        var narrow = new EntityGridProvider(granted, Counted);
+        Assert.Equal([2, 1], await CrewCounts(narrow, """{ "EmployeeId": { "gt": 5 } }"""));
+        Assert.Equal([null, null], await CrewCounts(narrow, """{ "RoleId": 1 }"""));
+        Assert.Equal([null, null], await CrewCounts(narrow, """{ "Crew.IsActive": true }"""));
+
+        IEnumerable<string> Errors(string where) => grid.ValidateParameters(JsonNode.Parse($$"""{"entity":"Crew","fields":["Name"],"counts":[{"name":"n","entity":"CrewMember","foreignKey":"CrewId","where":{{where}}}]}""")!.AsObject())
+            .Select(e => e.Pointer + " " + e.Code);
+        Assert.Empty(Errors("""{ "RoleId": 1, "EmployeeId": { "gt": 5 }, "Crew.IsActive": true }"""));
+        Assert.Contains("/counts/0/where/Nope not-readable", Errors("""{ "Nope": 1 }"""));
+        Assert.Contains("/counts/0/where/RoleId not-readable", Errors("""{ "RoleId": "one" }"""));
+        Assert.Contains("/counts/0/where/EmployeeId/between unknown-operator", Errors("""{ "EmployeeId": { "between": 5 } }"""));
+    }
+
     [Fact]
     public void The_grid_where_is_checked_at_load_with_the_shared_grammar()
     {
