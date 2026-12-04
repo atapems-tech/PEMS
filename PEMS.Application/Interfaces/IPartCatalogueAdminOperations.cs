@@ -6,11 +6,8 @@ public sealed record PcAdminCountRow(string Key, int Count);
 /// <summary>SCRUM-947: one line of the baseline resolver diagnosis: the state, a selected or eligible person, or a person left out with the reason.</summary>
 public sealed record PcAdminPreviewLine(string Kind, string Name, string Detail);
 public sealed record PcAdminSettingsRow(string PartNoGenerationMethod, string PartNoFormat, DateTime? ModifiedDate, string ModifiedBy, bool IsPersisted);
-public sealed record PcAdminSectionLine(int SectionId, string Code, string NameFa, bool RequiresSparePartsReview, bool RoutingNeedsConfirmation, bool IsActive);
 public sealed record PcAdminSectionGroupLine(int MapId, string Section, string Group, bool NeedsConfirmation);
-public sealed record PcAdminStepLine(int StepId, string StepKey, int Order, string NameEn, string NameFa, string Kind, string Source, string Condition, bool IsActive, bool NeedsConfirmation);
 public sealed record PcAdminApproverLine(int AssignmentId, string StepKey, string Employee);
-public sealed record PcAdminGroup2Line(int Id, string Parent, string Child, bool NeedsConfirmation);
 public sealed record PcAdminResponsibilityLine(int Id, string Key, string Name, string Kind, string RequiredAction, string Role, string ScopeType, string ScopeValue, int? ManagerLevel, string Strategy, bool IsActive, string Positions);
 public sealed record PcAdminCommodityResponsibleLine(int Id, string ResponsibilityKey, string Group, string Position, string Employee, int Priority, bool IsActive);
 public sealed record PcAdminFindingLine(string Severity, string Code, string ResponsibilityKey, string Message);
@@ -29,20 +26,11 @@ public interface IPartCatalogueAdminOperations
     [PEMS.Application.Common.PemsOperation("PartCatalogueAdmin", "Settings")]
     Task<List<PcAdminSettingsRow>> SettingsAsync(List<string> userRoles, int? employeeId, int? userId);
 
-    [PEMS.Application.Common.PemsOperation("PartCatalogueAdmin", "Sections")]
-    Task<List<PcAdminSectionLine>> SectionsAsync(List<string> userRoles, int? employeeId, int? userId);
-
     [PEMS.Application.Common.PemsOperation("PartCatalogueAdmin", "SectionGroups")]
     Task<List<PcAdminSectionGroupLine>> SectionGroupsAsync(List<string> userRoles, int? employeeId, int? userId);
 
-    [PEMS.Application.Common.PemsOperation("PartCatalogueAdmin", "Steps")]
-    Task<List<PcAdminStepLine>> StepsAsync(List<string> userRoles, int? employeeId, int? userId);
-
     [PEMS.Application.Common.PemsOperation("PartCatalogueAdmin", "Approvers")]
     Task<List<PcAdminApproverLine>> ApproversAsync(List<string> userRoles, int? employeeId, int? userId);
-
-    [PEMS.Application.Common.PemsOperation("PartCatalogueAdmin", "Group2Maps")]
-    Task<List<PcAdminGroup2Line>> Group2MapsAsync(List<string> userRoles, int? employeeId, int? userId);
 
     [PEMS.Application.Common.PemsOperation("PartCatalogueAdmin", "Responsibilities")]
     Task<List<PcAdminResponsibilityLine>> ResponsibilitiesAsync(List<string> userRoles, int? employeeId, int? userId);
@@ -56,9 +44,6 @@ public interface IPartCatalogueAdminOperations
     [PEMS.Application.Common.PemsOperation("PartCatalogueAdmin", "WorkflowStages")]
     Task<List<PcAdminStageLine>> WorkflowStagesAsync(List<string> userRoles, int? employeeId, int? userId);
 
-    [PEMS.Application.Common.PemsOperation("PartCatalogueAdmin", "SectionChoices")]
-    Task<List<ReportChoiceRow>> SectionChoicesAsync(List<string> userRoles, int? employeeId, int? userId);
-
     /// <summary>Who is eligible for a responsibility (and who was removed and why) for a requester and a commodity group, as JSON.</summary>
     /// <summary>SCRUM-947: the resolver diagnosis as rows (state, selected, eligible, excluded) for the diagnosis page; empty until a responsibility and a requester are chosen.</summary>
     [PEMS.Application.Common.PemsOperation("PartCatalogueAdmin", "PreviewLines")]
@@ -66,8 +51,6 @@ public interface IPartCatalogueAdminOperations
     /// <summary>SCRUM-947: the people and the commodity groups to choose on the diagnosis page.</summary>
     [PEMS.Application.Common.PemsOperation("PartCatalogueAdmin", "EmployeeChoices")]
     Task<List<ReportChoiceRow>> EmployeeChoicesAsync(List<string> userRoles, int? employeeId, int? userId);
-    [PEMS.Application.Common.PemsOperation("PartCatalogueAdmin", "CommodityGroupChoices")]
-    Task<List<ReportChoiceRow>> CommodityGroupChoicesAsync(List<string> userRoles, int? employeeId, int? userId);
     [PEMS.Application.Common.PemsOperation("PartCatalogueAdmin", "Preview")]
     Task<object?> PreviewAsync(List<string> userRoles, int? employeeId, int? userId, string key, int requesterEmployeeId, int? commodityGroupId = null);
 

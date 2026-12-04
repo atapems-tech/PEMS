@@ -466,7 +466,7 @@
           "options": {
             "id": "group2-maps",
             "url": "/d/pc-admin-group2-maps",
-            "idField": "id",
+            "idField": "commodityGroupChildId",
             "columns": [
               {
                 "key": "parent",
@@ -558,10 +558,10 @@
           "options": {
             "id": "steps",
             "url": "/d/pc-admin-steps",
-            "idField": "stepId",
+            "idField": "workflowStepId",
             "columns": [
               {
-                "key": "order",
+                "key": "stepOrder",
                 "header": {
                   "en": "Order",
                   "fa": "ترتیب"
@@ -602,7 +602,7 @@
                 "width": 110
               },
               {
-                "key": "source",
+                "key": "approverSource",
                 "header": {
                   "en": "Source",
                   "fa": "منبع"
@@ -610,7 +610,7 @@
                 "width": 140
               },
               {
-                "key": "condition",
+                "key": "conditionKey",
                 "header": {
                   "en": "Condition",
                   "fa": "شرط"
@@ -652,7 +652,7 @@
                       "en": "Edit",
                       "fa": "ویرایش"
                     },
-                    "url": "/f/pc-admin-update-step?stepId={id}&order={raw.order}&isActive={raw.isActive}&conditionKey={raw.condition}",
+                    "url": "/f/pc-admin-update-step?stepId={id}&order={raw.stepOrder}&isActive={raw.isActive}&conditionKey={raw.conditionKey}",
                     "method": "get"
                   },
                   {

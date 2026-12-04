@@ -13,15 +13,21 @@
   },
   "payload": {
     "kind": "grid",
-    "provider": "operation",
+    "provider": "entity",
     "parameters": {
-      "model": "PartCatalogueAdmin",
-      "action": "Sections",
-      "args": {
-        "userRoles": "context:roles",
-        "employeeId": "context:employeeId",
-        "userId": "context:userId"
-      }
-    }
+      "entity": "PartCatalogueSection",
+      "fields": [
+        "Code",
+        "NameFa",
+        "RequiresSparePartsReview",
+        "RoutingNeedsConfirmation",
+        "IsActive",
+        "SortOrder"
+      ],
+      "sort": [
+        "SortOrder"
+      ]
+    },
+    "permission": "PartCatalogue.Admin"
   }
 }
