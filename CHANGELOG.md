@@ -3,6 +3,16 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-04 - SCRUM-1113: Robust DEC B5, the task manager row scope on TaskItem (hamid)
+
+### Changed
+
+- SCRUM-1113: `TaskItem` has a row scope, the rule of `TaskAccess.Visible` (SCRUM-1186 membership rules).
+  - With `Task.View`: a task of a space the user is a member of (an active membership of an active space, or an active space of the user's department, only while the user's employee is active).
+  - Also with `Task.View`: a task the user is assigned, reports, assigned or watches. SystemAdmin gets no task by its role.
+  - A meeting action item (RelatedType "Meeting", no space) stays visible to every signed-in user, so the meeting list counts do not change.
+  - `TaskItem.WorkSpaceId` is now readable only on the rows of that scope. `WorkSpace` is registered above `TaskItem`, as the scope path needs.
+
 ## 2026-12-04 - SCRUM-1075: Robust DEC B4, the unused cartable script templates removed (hamid)
 
 ### Removed
