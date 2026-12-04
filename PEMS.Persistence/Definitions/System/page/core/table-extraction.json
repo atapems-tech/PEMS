@@ -39,11 +39,11 @@
           "options": {
             "id": "table-extraction",
             "url": "/d/table-extraction-attachments",
-            "idField": "id",
+            "idField": "attachmentId",
             "viewsKey": "table-extraction",
             "columns": [
               {
-                "key": "file",
+                "key": "fileName",
                 "width": 280,
                 "header": {
                   "en": "File",
@@ -51,7 +51,7 @@
                 }
               },
               {
-                "key": "extension",
+                "key": "fileExtension",
                 "width": 90,
                 "header": {
                   "en": "Extension",
@@ -59,7 +59,7 @@
                 }
               },
               {
-                "key": "uploaded",
+                "key": "uploadDate",
                 "width": 160,
                 "type": "datetime",
                 "header": {

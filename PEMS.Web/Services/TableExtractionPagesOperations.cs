@@ -15,11 +15,6 @@ public sealed class TableExtractionPagesOperations(PEMSDbContext context, IDocum
 {
     private static string PhysicalPath(DocumentAttachment attachment) => Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", attachment.FilePath.TrimStart('/', '\\'));
 
-    public async Task<List<TableAttachmentRow>> AttachmentsAsync()
-        => (await context.DocumentAttachments.AsNoTracking().Where(x => x.IsActive).OrderByDescending(x => x.UploadDate).ThenByDescending(x => x.AttachmentId).Take(2000)
-            .Select(x => new { x.AttachmentId, x.FileName, x.FileExtension, x.UploadDate, x.AIStatus }).ToListAsync())
-            .Select(x => new TableAttachmentRow(x.AttachmentId, x.FileName, x.FileExtension, x.UploadDate, x.AIStatus, DeterministicTableExtractor.CanHandle(x.FileExtension))).ToList();
-
     private async Task<(DocumentAttachment? Attachment, AIAnalysisResult? Result)> RunAsync(int attachmentId, string? mode, string? hint)
     {
         var attachment = await context.DocumentAttachments.AsNoTracking().FirstOrDefaultAsync(x => x.AttachmentId == attachmentId);
