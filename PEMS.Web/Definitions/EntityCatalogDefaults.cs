@@ -130,7 +130,7 @@ internal static class EntityCatalogDefaults
         // which also keep a user without SystemAdmin or EngineeringManager to the teams of their own discipline, until the team slice moves that scope into definitions
         .Add<Team>("TeamId", e => e.Read("Team.View").Create("Team.Create").Edit("Team.Edit")
             .Readable("Code", "Name", "MaintenanceGroupId", "SupervisorEmployeeId", "Shift", "ParentTeamId", "NodeKind", "IsActive", "CreatedDate")
-            .ReadFields("WorkOrder.View", "Name"))   // SCRUM-1171: the team name a work order shows (B3)
+            .ReadFields("WorkOrder.View", "Name", "IsActive"))   // SCRUM-1171: the team name a work order shows (B3); SCRUM-1098 (B7, agreed with B5): IsActive for the active teams of the maintenance calendar filter
         // SCRUM-1095 (Robust DEC B6): the shared equipment and asset tables for the generic entity provider. The permissions are the ones the operations check today; Writable is what
         // the create operations write plus the active switch. Maintenance master data: MaintenanceMasterData.View / Create / Edit
         .Add<EquipmentClass>("EquipmentClassId", e => e.Read("MaintenanceMasterData.View").Create("MaintenanceMasterData.Create").Edit("MaintenanceMasterData.Edit")

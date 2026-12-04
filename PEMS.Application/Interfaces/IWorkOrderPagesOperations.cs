@@ -39,9 +39,6 @@ public interface IWorkOrderPagesOperations
     [PEMS.Application.Common.PemsOperation("WorkOrderPage", "CalendarUnscheduled", "WorkOrder.View")]
     Task<List<WorkOrderUnscheduledRow>> CalendarUnscheduledAsync(string? teamId = null, string? employeeId = null, string? status = null, string? workOrderType = null, string? priority = null);
 
-    [PEMS.Application.Common.PemsOperation("WorkOrderPage", "CalendarTeamOptions", "WorkOrder.View")]
-    Task<List<WorkOrderChoice>> CalendarTeamOptionsAsync();
-
     [PEMS.Application.Common.PemsOperation("WorkOrderPage", "CalendarEmployeeOptions", "WorkOrder.View")]
     Task<List<WorkOrderChoice>> CalendarEmployeeOptionsAsync();
 

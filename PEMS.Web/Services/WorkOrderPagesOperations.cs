@@ -78,9 +78,6 @@ public sealed class WorkOrderPagesOperations(PEMSDbContext context, ICurrentUser
     public async Task<List<WorkOrderUnscheduledRow>> CalendarUnscheduledAsync(string? teamId = null, string? employeeId = null, string? status = null, string? workOrderType = null, string? priority = null)
         => (await CalendarAsync(teamId, employeeId, status, workOrderType, priority, true)).Unscheduled.Select(u => new WorkOrderUnscheduledRow(u.WorkOrderId, u.WorkOrderNumber, u.EquipmentTagNumber, u.Priority, u.WorkOrderType, u.AssignedTeamName)).ToList();
 
-    public async Task<List<WorkOrderChoice>> CalendarTeamOptionsAsync()
-        => [new WorkOrderChoice("", "-"), .. (await calendar.GetActiveTeamsAsync()).Select(t => new WorkOrderChoice(t.Id.ToString(), t.Name))];
-
     public async Task<List<WorkOrderChoice>> CalendarEmployeeOptionsAsync()
         => [new WorkOrderChoice("", "-"), .. await context.Employees.AsNoTracking().Where(x => x.IsActive).OrderBy(x => x.FirstName).ThenBy(x => x.LastName).Select(x => new WorkOrderChoice(x.EmployeeId.ToString(), x.FirstName + " " + x.LastName)).ToListAsync()];
 
