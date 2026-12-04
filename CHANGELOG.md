@@ -3,6 +3,11 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-04 - SCRUM-1183: Robust DEC B6, the standard references as the reference-data list standard-reference (hamid)
+
+### Changed
+
+- SCRUM-1183 (Robust DEC B6, seeders): the 20 standard references (ISO, IEC, API, ASME, SAE, ...) ship as rows of `reference-data/core/standard-reference.json` (owner platform, as confirmed in REFERENCE_DATA_OWNERS), keyed by Code. `ReferenceDataCatalog` binds the list to StandardReference, and `StandardReferenceSeeder.SeedAsync` only applies it, so existing rows with the same values are adopted and a row the customer edited is kept. The catalog list test now names all six shipped lists (numbering-scheme was missing since SCRUM-1136), and a new test checks the standard references against the old seeder.
 ## 2026-12-04 - SCRUM-1106: Robust DEC B5, the employee choices run on the generic entity providers (hamid)
 
 ### Changed

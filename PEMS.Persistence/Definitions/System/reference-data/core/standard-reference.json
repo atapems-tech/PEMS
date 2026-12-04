@@ -1,0 +1,243 @@
+{
+  "kind": "reference-data",
+  "key": "standard-reference",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Standard references",
+    "fa": "مراجع استاندارد"
+  },
+  "description": {
+    "en": "The public standards (ISO, IEC, API, ...) the product ships as references: organization, number, title and category, with a short note on what each is used for in PEMS. No text of a standard is stored. The product updates an unedited row; a row the customer edited is kept.",
+    "fa": "استانداردهای عمومی (ISO، IEC، API و ...) که محصول به‌عنوان مرجع ارائه می‌کند: سازمان، شماره، عنوان و دسته، با توضیحی کوتاه درباره‌ی کاربرد هر یک در PEMS. هیچ متنی از خود استاندارد ذخیره نمی‌شود. ردیف ویرایش‌نشده را محصول به‌روز می‌کند و ردیفی که مشتری ویرایش کرده حفظ می‌شود."
+  },
+  "payload": {
+    "list": "standard-reference",
+    "owner": "platform",
+    "rows": [
+      {
+        "key": "ISO-14224",
+        "values": {
+          "organization": "ISO",
+          "standardNumber": "14224",
+          "title": "Collection and exchange of reliability and maintenance data for equipment",
+          "category": "Reliability Data",
+          "description": "مرجع طبقه‌بندی Failure Mode/Cause و ساختار جمع‌آوری داده‌ی نگهداری - همون واژگانی که WorkOrder.FailureModeCode/FailureCauseCode در PEMS استفاده می‌کنند.",
+          "status": "Current"
+        }
+      },
+      {
+        "key": "IEC-60300",
+        "values": {
+          "organization": "IEC",
+          "standardNumber": "60300",
+          "title": "Dependability management",
+          "category": "Dependability Management",
+          "description": "چارچوب مدیریت Dependability (قابلیت اطمینان/نت‌پذیری/پشتیبان‌پذیری) - مرجع مفهومی برای طراحی استراتژی نگهداری.",
+          "status": "Current"
+        }
+      },
+      {
+        "key": "API-580",
+        "values": {
+          "organization": "API",
+          "standardNumber": "RP 580",
+          "title": "Risk-Based Inspection",
+          "category": "Inspection / RBI",
+          "description": "چارچوب کلی برنامه‌ریزی بازرسی مبتنی بر ریسک (RBI) برای تجهیزات ثابت.",
+          "status": "Current"
+        }
+      },
+      {
+        "key": "API-581",
+        "values": {
+          "organization": "API",
+          "standardNumber": "RP 581",
+          "title": "Risk-Based Inspection Methodology",
+          "category": "Inspection / RBI",
+          "description": "روش‌شناسی محاسباتی RBI (احتمال و پیامد خرابی) - مکمل API RP 580.",
+          "status": "Current"
+        }
+      },
+      {
+        "key": "API-510",
+        "values": {
+          "organization": "API",
+          "standardNumber": "510",
+          "title": "Pressure Vessel Inspection Code",
+          "category": "Inspection / Static Equipment",
+          "description": "مرجع بازرسی، تعمیر، تغییر و ارزیابی مجدد مخازن تحت فشار.",
+          "status": "Current"
+        }
+      },
+      {
+        "key": "API-570",
+        "values": {
+          "organization": "API",
+          "standardNumber": "570",
+          "title": "Piping Inspection Code",
+          "category": "Inspection / Piping",
+          "description": "مرجع بازرسی، تعمیر، تغییر و ارزیابی مجدد سیستم‌های لوله‌کشی در سرویس.",
+          "status": "Current"
+        }
+      },
+      {
+        "key": "API-653",
+        "values": {
+          "organization": "API",
+          "standardNumber": "653",
+          "title": "Tank Inspection, Repair, Alteration, and Reconstruction",
+          "category": "Inspection / Storage Tanks",
+          "description": "مرجع بازرسی و تعمیر تانک‌های ذخیره‌ی اتمسفریک فولادی.",
+          "status": "Current"
+        }
+      },
+      {
+        "key": "API-576",
+        "values": {
+          "organization": "API",
+          "standardNumber": "576",
+          "title": "Inspection of Pressure-Relieving Devices",
+          "category": "Inspection / Relief Devices",
+          "description": "مرجع بازرسی و تست دوره‌ای شیرهای اطمینان فشار (PSV/PRV).",
+          "status": "Current"
+        }
+      },
+      {
+        "key": "API-571",
+        "values": {
+          "organization": "API",
+          "standardNumber": "571",
+          "title": "Damage Mechanisms Affecting Fixed Equipment in the Refining Industry",
+          "category": "Damage Mechanisms",
+          "description": "مرجع طبقه‌بندی مکانیزم‌های آسیب (خوردگی، ترک، خزش و ...) برای تجهیزات ثابت - ورودی مهم برای RBI.",
+          "status": "Current"
+        }
+      },
+      {
+        "key": "ASME",
+        "values": {
+          "organization": "ASME",
+          "standardNumber": "General",
+          "title": "American Society of Mechanical Engineers codes and standards",
+          "category": "Mechanical / Pressure Equipment",
+          "description": "خانواده‌ی استانداردهای مکانیکی/تجهیزات تحت فشار (مثلاً ASME Section VIII برای مخازن، B31.3 برای Piping) - به‌عنوان دسته‌ی کلی مرجع، نه یک سند واحد.",
+          "status": "Current"
+        }
+      },
+      {
+        "key": "IEC",
+        "values": {
+          "organization": "IEC",
+          "standardNumber": "General",
+          "title": "International Electrotechnical Commission standards",
+          "category": "Electrical / Instrumentation",
+          "description": "خانواده‌ی استانداردهای الکتریکی/کنترل (مثلاً IEC 61508 برای SIS) - به‌عنوان دسته‌ی کلی مرجع.",
+          "status": "Current"
+        }
+      },
+      {
+        "key": "ISA",
+        "values": {
+          "organization": "ISA",
+          "standardNumber": "General",
+          "title": "International Society of Automation standards",
+          "category": "Instrumentation & Control",
+          "description": "خانواده‌ی استانداردهای ابزاردقیق/اتوماسیون (مثلاً ISA-5.1 نمادگذاری) - به‌عنوان دسته‌ی کلی مرجع.",
+          "status": "Current"
+        }
+      },
+      {
+        "key": "NFPA",
+        "values": {
+          "organization": "NFPA",
+          "standardNumber": "General",
+          "title": "National Fire Protection Association standards",
+          "category": "Fire Protection",
+          "description": "خانواده‌ی استانداردهای حفاظت حریق (مثلاً NFPA 25 برای سیستم‌های آب‌آتش‌نشانی) - به‌عنوان دسته‌ی کلی مرجع.",
+          "status": "Current"
+        }
+      },
+      {
+        "key": "SMRP",
+        "values": {
+          "organization": "SMRP",
+          "standardNumber": "Best Practices",
+          "title": "Society for Maintenance & Reliability Professionals best practices",
+          "category": "Reliability / Best Practice",
+          "description": "بهترین‌روش‌های صنعتی نگهداری و قابلیت‌اطمینان (KPI ها و طبقه‌بندی نگهداری) - مرجع مفهومی، نه یک کد اجباری.",
+          "status": "Current"
+        }
+      },
+      {
+        "key": "AMPP",
+        "values": {
+          "organization": "AMPP",
+          "standardNumber": "Best Practices",
+          "title": "Association for Materials Protection and Performance practices",
+          "category": "Corrosion",
+          "description": "بهترین‌روش‌های مدیریت خوردگی و حفاظت مواد (ادغام NACE/SSPC سابق) - مرجع مفهومی برای گروه Corrosion Management.",
+          "status": "Current"
+        }
+      },
+      {
+        "key": "SAE-JA1011",
+        "values": {
+          "organization": "SAE",
+          "standardNumber": "JA1011",
+          "title": "Evaluation Criteria for Reliability-Centered Maintenance (RCM) Processes",
+          "category": "Reliability / RCM",
+          "description": "معیارهای ارزیابی یک فرآیند RCM معتبر - چارچوب مفهومی پایه‌ی ماژول RCM در PEMS (نه یک متن اجباری کپی‌شده).",
+          "status": "Current"
+        }
+      },
+      {
+        "key": "SAE-JA1012",
+        "values": {
+          "organization": "SAE",
+          "standardNumber": "JA1012",
+          "title": "A Guide to the Reliability-Centered Maintenance (RCM) Standard",
+          "category": "Reliability / RCM",
+          "description": "راهنمای تفسیری SAE JA1011 - مرجع مفهومی برای واژگان و گردش‌کار RCM (Functional Failure/Failure Mode/Consequence) استفاده‌شده در PEMS.",
+          "status": "Current"
+        }
+      },
+      {
+        "key": "ISO-17359",
+        "values": {
+          "organization": "ISO",
+          "standardNumber": "17359",
+          "title": "Condition monitoring and diagnostics of machines — General guidelines",
+          "edition": "2018",
+          "category": "Condition Monitoring",
+          "description": "چارچوب کلی برنامه‌ریزی یک برنامه‌ی Condition Monitoring (از انتخاب پارامتر تا تصمیم‌گیری) - مرجع مفهومی برای ساختار ماژول CM در PEMS، نه یک متن کپی‌شده.",
+          "status": "Current"
+        }
+      },
+      {
+        "key": "ISO-20816-1",
+        "values": {
+          "organization": "ISO",
+          "standardNumber": "20816-1",
+          "title": "Mechanical vibration — Measurement and evaluation of machine vibration — Part 1: General guidelines",
+          "edition": "2016",
+          "category": "Condition Monitoring / Vibration",
+          "description": "چارچوب کلی اندازه‌گیری و ارزیابی ارتعاش ماشین‌آلات - مرجع مفهومی برای EvaluationProfile های نوع Vibration؛ مقادیر آستانه‌ی واقعی فقط با تأیید مهندسی در EvaluationLimit ثبت می‌شوند، نه از این سند.",
+          "status": "Current"
+        }
+      },
+      {
+        "key": "ISO-18436-2",
+        "values": {
+          "organization": "ISO",
+          "standardNumber": "18436-2",
+          "title": "Condition monitoring and diagnostics of machines — Requirements for qualification and assessment of personnel — Part 2: Vibration condition monitoring and diagnostics",
+          "edition": "2014",
+          "category": "Condition Monitoring / Personnel Competence",
+          "description": "الزامات صلاحیت پرسنل اندازه‌گیری/تفسیر ارتعاش - حداقل نیاز PEMS همان ثبت مسئول قرائت (Employee) در ConditionReading.RecordedBy است، نه یک پلتفرم گواهی‌نامه‌ی جدید.",
+          "status": "Current"
+        }
+      }
+    ]
+  }
+}
