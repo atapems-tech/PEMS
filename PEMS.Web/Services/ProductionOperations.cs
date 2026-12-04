@@ -1,4 +1,3 @@
-using System.Globalization;
 using Microsoft.EntityFrameworkCore;
 using PEMS.Application.DTOs;
 using PEMS.Application.Interfaces;
@@ -49,9 +48,6 @@ public sealed class ProductionOperations(IProductionOrderService orders, IProduc
     public async Task<List<ProductionLossRow>> RunLossesAsync(int id) => (await runs.GetByIdAsync(id))?.Losses.Select(Row).ToList() ?? [];
     public async Task<List<ProductionEventRow>> RunEventsAsync(int id) => (await runs.GetByIdAsync(id))?.Events.Select(e => new ProductionEventRow(e.ProductionEventId, e.EventType, e.EventDate, e.EmployeeName ?? "", e.Details ?? "")).ToList() ?? [];
     public async Task<List<ProductionBatchRow>> BatchHeadAsync(int id) => await runs.GetBatchByIdAsync(id) is { } b ? [Row(b)] : [];
-
-    private static string S(int id) => id.ToString(CultureInfo.InvariantCulture);
-    public async Task<List<ReportChoiceRow>> ShiftChoicesAsync() => (await context.ShiftDefinitions.AsNoTracking().Where(x => x.IsActive).OrderBy(x => x.Code).Select(x => new { x.ShiftDefinitionId, x.Code, x.Name }).ToListAsync()).Select(x => new ReportChoiceRow(S(x.ShiftDefinitionId), x.Code + " " + x.Name)).ToList();
 
     public async Task<List<ProductionRecipeRow>> RecipesAsync(string? search = null, string? mode = null)
     {
