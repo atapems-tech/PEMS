@@ -248,4 +248,59 @@ public sealed class EntityFiltersTests
         Assert.Throws<GridQueryException>(() => EntityFilters.Apply(CrewRows.AsQueryable(), member, [new GridFilter("Crew.IsActive", "eq", "true")], crews, member.ReadGrants![0].Fields).ToList());
         Assert.Equal([1, 2], MemberIds(EntityFilters.Apply(CrewRows.AsQueryable(), member, [new GridFilter("Crew.IsActive", "eq", "true")], crews)));   // the full read: unchanged
     }
+
+    // SCRUM-1177: a computed comparison of fields of the same row (MinimumQuantity is a property this registration does not make readable)
+    private static readonly EntityCatalog Stocks = new EntityCatalog()
+        .Add<MaterialStock>("MaterialStockId", e => e.Readable("OnHandQuantity", "ReservedQuantity", "ReorderPoint", "IsActive"));
+
+    private static readonly EntityRegistration Stock = Stocks.Get("MaterialStock")!;
+
+    private static readonly List<MaterialStock> StockRows =
+    [
+        new() { MaterialStockId = 1, OnHandQuantity = 10m, ReservedQuantity = 2m, ReorderPoint = 5m, IsActive = true },     // 8 available: above the reorder point
+        new() { MaterialStockId = 2, OnHandQuantity = 6m, ReservedQuantity = 3m, ReorderPoint = 5m, IsActive = true },      // 3: at or below
+        new() { MaterialStockId = 3, OnHandQuantity = 4m, ReservedQuantity = 0m, ReorderPoint = null, IsActive = true },    // no reorder point: the comparison is false
+        new() { MaterialStockId = 4, OnHandQuantity = 1m, ReservedQuantity = 0m, ReorderPoint = 2m, IsActive = false },
+    ];
+
+    private static int[] StockIds(IEnumerable<MaterialStock> rows) => rows.Select(s => s.MaterialStockId).Order().ToArray();
+
+    [Fact]
+    public void A_computed_comparison_of_readable_fields_filters_the_rows_the_expression_engine_would_keep()
+    {
+        var low = EntityFilters.FromWhere(JsonNode.Parse("""{ "$expr": "OnHandQuantity - ReservedQuantity <= ReorderPoint", "IsActive": true }""") as JsonObject);
+        Assert.Equal(new GridFilter("$expr", "computed", "OnHandQuantity - ReservedQuantity <= ReorderPoint"), Assert.Single(low));   // the plain IsActive stays the caller's equality
+        Assert.Equal([2, 4], StockIds(EntityFilters.Apply(StockRows.AsQueryable(), Stock, low, Stocks)));
+        Assert.Equal([2], StockIds(EntityFilters.Apply(StockRows.AsQueryable(), Stock, [.. low, new GridFilter("isActive", "eq", "true")], Stocks)));
+        Assert.Equal([2, 4], StockIds(StockRows.Where(EntityFilters.Predicate<MaterialStock>(Stock, low, Stocks)!.Compile())));
+        // a "not" around a comparison with a null side keeps the row, as the engine's "not false" does; names are matched in any case
+        var notLow = EntityFilters.FromWhere(JsonNode.Parse("""{ "$expr": "not (onHandQuantity - reservedQuantity <= reorderPoint)" }""") as JsonObject);
+        Assert.Equal([1, 3], StockIds(EntityFilters.Apply(StockRows.AsQueryable(), Stock, notLow, Stocks)));
+        Assert.True(EntityFilters.IsFilterForm("$expr", JsonValue.Create("IsActive")));
+
+        // under a read grant the expression reads the granted fields only
+        var granted = new HashSet<string>(["OnHandQuantity", "ReservedQuantity"]);
+        Assert.Throws<GridQueryException>(() => EntityFilters.Apply(StockRows.AsQueryable(), Stock, low, Stocks, granted).ToList());
+        // the address cannot name a computed comparison: there "$expr" is an unknown field
+        Assert.Throws<GridQueryException>(() => EntityFilters.Apply(StockRows.AsQueryable(), Stock, [new GridFilter("$expr", "eq", "IsActive")], Stocks).ToList());
+        // a path reaches the related row's fields: crews that are not active
+        var retired = EntityFilters.FromWhere(JsonNode.Parse("""{ "Crew.$expr": "IsActive == false" }""") as JsonObject);
+        Assert.Equal([3], MemberIds(EntityFilters.Apply(CrewRows.AsQueryable(), Members, retired, Crews)));
+    }
+
+    [Fact]
+    public void A_computed_comparison_is_checked_with_the_definition_and_refused_when_the_database_cannot_run_it()
+    {
+        string[] Codes(string json, EntityRegistration entity, EntityCatalog catalog)
+            => EntityFilters.Validate(entity, JsonNode.Parse(json) as JsonObject, "/where", catalog).Select(e => e.Pointer + " " + e.Code).ToArray();
+        Assert.Empty(Codes("""{ "$expr": "OnHandQuantity - ReservedQuantity <= coalesce(ReorderPoint, 0) and IsActive" }""", Stock, Stocks));
+        Assert.Equal(["/where/$expr unknown-variable"], Codes("""{ "$expr": "MinimumQuantity > 0" }""", Stock, Stocks));
+        Assert.Equal(["/where/$expr not-translatable"], Codes("""{ "$expr": "OnHandQuantity % 2 == 0" }""", Stock, Stocks));
+        Assert.Equal(["/where/$expr not-translatable"], Codes("""{ "$expr": "OnHandQuantity / ReservedQuantity > 1" }""", Stock, Stocks));
+        Assert.Equal(["/where/$expr type"], Codes("""{ "$expr": "OnHandQuantity + 1" }""", Stock, Stocks));
+        Assert.Equal(["/where/$expr syntax"], Codes("""{ "$expr": "OnHandQuantity >" }""", Stock, Stocks));
+        Assert.Equal(["/where/$expr wrong-type"], Codes("""{ "$expr": 5 }""", Stock, Stocks));
+        Assert.Empty(Codes("""{ "Crew.$expr": "IsActive and Code != 'C1'" }""", Members, Crews));
+        Assert.Equal(["/where/Crew.$expr unknown-variable"], Codes("""{ "Crew.$expr": "Name == 'One'" }""", Members, Crews));
+    }
 }

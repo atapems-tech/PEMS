@@ -3,6 +3,15 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-04 - SCRUM-1177: computed comparison in entity filters (hamid)
+
+### Added
+
+- SCRUM-1177 (Robust DEC B9, slice 2): a fixed `where` of the shared `EntityFilters` grammar takes `"$expr"`, an expression that compares fields of the same row (`"OnHandQuantity - ReservedQuantity <= ReorderPoint"`).
+  - It reads the readable properties only, and only the granted ones under a read grant; `"Crew.$expr"` compares fields of the related row.
+  - `CompiledExpression.ToLinq` turns the expression into a query predicate with the answer `Evaluate` gives. A part it cannot run the same way is refused at definition validation (`not-translatable`).
+  - No new function and no grammar change: pems-expr.js and expression-cases.json are untouched. ExpressionLinqTests runs every translatable shared case both ways.
+
 ## 2026-12-04 - SCRUM-1181: role read grants and the people grants (hamid)
 
 ### Added

@@ -5,6 +5,7 @@ using System.Runtime.ExceptionServices;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using PEMS.Application.Definitions;
+using PEMS.Application.Expressions;
 using PEMS.Application.Grids;
 using PEMS.Application.Interfaces;
 
@@ -23,6 +24,9 @@ namespace PEMS.Web.Definitions;
 /// (<c>CrewId</c>) is readable on this entity and the field is readable on the related one, and the rest of the path speaks this grammar over the related entity. The signed-in user's
 /// values <c>"$user.employeeId"</c> and <c>"$user.name"</c> are allowed as the value of a fixed <c>where</c> (plain, <c>eq</c> or <c>ne</c>): they are resolved on the server
 /// (<see cref="SignedInUser"/>), never read from the address, and a user without the value matches nothing (<c>eq</c>) or everything (<c>ne</c>).
+/// A computed comparison of fields of the same row is the entry <c>"$expr"</c>: an expression of the expression language over the readable properties
+/// (<c>"$expr": "OnHandQuantity - ReservedQuantity &lt;= ReorderPoint"</c>), run by the database through <see cref="CompiledExpression.ToLinq"/>; a part the database cannot run the way
+/// the expression engine does is refused when the definition is checked (<c>not-translatable</c>). It comes only from a definition's fixed <c>where</c>.
 /// </summary>
 public static class EntityFilters
 {
@@ -38,6 +42,12 @@ public static class EntityFilters
     // SCRUM-1177: the filter a fixed where gives for a signed-in user value the user does not have; it keeps no row. FromWhere makes it; it is not an operator a definition can name
     internal const string Nothing = "nothing";
 
+    /// <summary>SCRUM-1177: the entry of a fixed <c>where</c> that holds a computed comparison (an expression over the readable properties that gives true or false).</summary>
+    public const string ComputedKey = "$expr";
+
+    // SCRUM-1177: the filter FromWhere makes of a computed comparison; its value is the expression. It is not an operator a definition or the address can name
+    internal const string Computed = "computed";
+
     // the catalog the related entity of a "none" test is looked up in when the caller passes none: the product's (the one the providers are built with)
     private static readonly Lazy<EntityCatalog> ProductCatalog = new(EntityCatalog.Default);
 
@@ -47,16 +57,18 @@ public static class EntityFilters
     {
         var fields = new GridFields<T>();
         var add = typeof(GridFields<T>).GetMethod(nameof(GridFields<T>.Add))!;
-        foreach (var name in (readable ?? entity.Readable).OrderBy(n => n, StringComparer.Ordinal))
+        foreach (var pi in ReadableProperties(typeof(T), entity, readable))
         {
-            var pi = typeof(T).GetProperty(name);
-            if (pi is null) continue;
             var p = Expression.Parameter(typeof(T), "x");
-            add.MakeGenericMethod(pi.PropertyType).Invoke(fields, [EntityCatalog.Camel(name), Expression.Lambda(Expression.Property(p, pi), p), false]);
+            add.MakeGenericMethod(pi.PropertyType).Invoke(fields, [EntityCatalog.Camel(pi.Name), Expression.Lambda(Expression.Property(p, pi), p), false]);
         }
         fields.TieBreak(EntityCatalog.Camel(entity.KeyProperty));
         return fields;
     }
+
+    // the readable properties of the row type (the user's readable set under a read grant): the fields a filter may name, and the names a computed comparison may read
+    private static IEnumerable<PropertyInfo> ReadableProperties(Type type, EntityRegistration entity, IReadOnlySet<string>? readable)
+        => (readable ?? entity.Readable).OrderBy(n => n, StringComparer.Ordinal).Select(n => type.GetProperty(n)).OfType<PropertyInfo>();
 
     /// <summary>
     /// The rows that pass every filter. A filter on a property that is not readable, an unknown operator or a value that does not fit the property's type throws <see cref="GridQueryException"/>;
@@ -70,10 +82,11 @@ public static class EntityFilters
         // SCRUM-1171: under a read grant a path and a "none" test (both go through a navigation, never granted) are refused
         if (readable is not null && !ReferenceEquals(readable, entity.Readable) && filters.FirstOrDefault(f => f.Op == None || IsPath(f.Field)) is { } navigation)
             throw new GridQueryException($"'{navigation.Field}' is not readable under this permission.");
-        var grid = filters.Where(f => f.Op != None && !IsPath(f.Field)).ToList();
+        var grid = filters.Where(f => f.Op is not (None or Computed) && !IsPath(f.Field)).ToList();
         if (grid.Count > 0) query = query.ApplyGridFilters(new GridRequest(1, 1, [], grid, null), Fields<T>(entity, readable));
         foreach (var f in filters.Where(f => IsPath(f.Field))) query = query.Where(Through<T>(entity, f, catalog));
         foreach (var f in filters.Where(f => f.Op == None && !IsPath(f.Field))) query = query.Where(NoRelated<T>(entity, f, catalog));
+        foreach (var f in filters.Where(f => f.Op == Computed && !IsPath(f.Field))) query = query.Where(Comparison<T>(entity, f.Value, readable));
         return query;
     }
 
@@ -113,6 +126,7 @@ public static class EntityFilters
         if (where is null) return filters;
         foreach (var (name, node) in where)
         {
+            if (IsComputed(name)) { filters.Add(new GridFilter(name, Computed, Text(node))); continue; }
             if (node is not JsonObject ops)
             {
                 if (IsUserValue(node) || IsPath(name)) Add(filters, name, "eq", Text(node), user);
@@ -138,12 +152,15 @@ public static class EntityFilters
     /// SCRUM-1177: true when <see cref="FromWhere"/> turns the entry into filters: the object form, a path (<c>Crew.IsActive</c>) or a signed-in user value. A caller that applies the other
     /// plain values as equality itself skips these.
     /// </summary>
-    public static bool IsFilterForm(string name, JsonNode? node) => node is JsonObject || IsPath(name) || IsUserValue(node);
+    public static bool IsFilterForm(string name, JsonNode? node) => node is JsonObject || IsPath(name) || IsUserValue(node) || IsComputed(name);
 
     /// <summary>SCRUM-1177: true for the value <c>"$user.employeeId"</c> or <c>"$user.name"</c>.</summary>
     public static bool IsUserValue(JsonNode? node) => node is JsonValue v && v.GetValueKind() == JsonValueKind.String && (string)v! is UserEmployeeId or UserName;
 
     private static bool IsPath(string name) => name.Contains('.');
+
+    // "$expr", or a path to it ("Crew.$expr": a computed comparison of the related row)
+    private static bool IsComputed(string name) => name == ComputedKey || name.EndsWith("." + ComputedKey, StringComparison.Ordinal);
 
     // one value of a fixed where: "$now" is the time of the read; a user value is the signed-in user's, and a user without it gets the filter that keeps nothing (eq) or no filter (ne)
     private static void Add(List<GridFilter> filters, string name, string op, string text, SignedInUser? user)
@@ -181,6 +198,7 @@ public static class EntityFilters
         {
             var at = $"{pointer}/{name}";
             if (IsPath(name)) { errors.AddRange(ValidatePath(entity, name, node, at, catalog)); continue; }
+            if (name == ComputedKey) { errors.AddRange(ValidateComputed(entity, node, at)); continue; }
             if (node is JsonObject test && test.ContainsKey(None)) { errors.AddRange(ValidateNone(entity, name, test, at, catalog)); continue; }
             var pi = entity.Readable.Contains(name) ? entity.ClrType.GetProperty(name) : null;
             if (pi is null) { errors.Add(new(at, "not-readable", "Def_Err_NotReadable", $"'{name}' is not a readable property of {entity.Name}.")); continue; }
@@ -220,6 +238,38 @@ public static class EntityFilters
 
     // the employee id goes into a whole-number property, the user name into a text property
     private static bool FitsUserValue(Type under, string value) => value is UserEmployeeId ? under == typeof(int) || under == typeof(long) : under == typeof(string);
+
+    /// <summary>
+    /// SCRUM-1177: checks a computed comparison: a text of the expression language over the readable properties, that the database can run (<see cref="CompiledExpression.ToLinq"/>)
+    /// and that gives true or false. The expression's own error code is reported (<c>syntax</c>, <c>unknown-variable</c>, <c>not-translatable</c>, <c>type</c>).
+    /// </summary>
+    private static IEnumerable<DefinitionFieldError> ValidateComputed(EntityRegistration entity, JsonNode? node, string at)
+    {
+        if (node is not JsonValue v || v.GetValueKind() != JsonValueKind.String || string.IsNullOrWhiteSpace((string)v!))
+            return [new(at, "wrong-type", "Def_Err_Type", $"'{ComputedKey}' is an expression (text) that gives true or false.")];
+        try { Condition(entity, (string)v!, null, Expression.Parameter(entity.ClrType, "x")); return []; }
+        catch (ExpressionException e) { return [new(at, e.Code, "Def_Err_Expression", e.Message)]; }
+    }
+
+    /// <summary>SCRUM-1177: <c>x =&gt; (the computed comparison over x) == true</c>; an expression the database cannot run, or one that does not give true or false, is refused.</summary>
+    private static Expression<Func<T, bool>> Comparison<T>(EntityRegistration entity, string source, IReadOnlySet<string>? readable) where T : class
+    {
+        var x = Expression.Parameter(typeof(T), "x");
+        try { return Expression.Lambda<Func<T, bool>>(Condition(entity, source, readable, x), x); }
+        catch (ExpressionException e) { throw new GridQueryException($"The computed comparison \"{source}\" is refused ({e.Code}): {e.Message}"); }
+    }
+
+    // the expression's names are the readable properties, read the way Fields<T> reads them (any case); its answer as a test: true keeps the row, false and null do not
+    private static Expression Condition(EntityRegistration entity, string source, IReadOnlySet<string>? readable, ParameterExpression x)
+    {
+        var fields = new Dictionary<string, PropertyInfo>(StringComparer.OrdinalIgnoreCase);
+        foreach (var pi in ReadableProperties(x.Type, entity, readable)) fields.TryAdd(pi.Name, pi);
+        var value = ExpressionCompiler.Compile(source, new HashSet<string>(fields.Keys, StringComparer.OrdinalIgnoreCase))
+            .ToLinq(name => fields.TryGetValue(name, out var pi) ? Expression.Property(x, pi) : null);
+        if (value.Type == typeof(bool?)) return Expression.Equal(value, Expression.Constant(true, typeof(bool?)));
+        if (value is ConstantExpression { Value: null }) return Expression.Constant(false);
+        throw new ExpressionException("type", "A computed comparison gives true or false, not a number or a text.");
+    }
 
     private static DefinitionFieldError UserValueError(string at, string name, string value)
         => new(at, "wrong-type", "Def_Err_Type", $"'{value}' does not fit the type of '{name}' ({(value is UserEmployeeId ? "a whole number" : "a text")} is needed).");
