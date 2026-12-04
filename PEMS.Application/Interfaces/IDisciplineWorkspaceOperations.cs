@@ -5,8 +5,6 @@ public sealed record DisciplineWorkspaceSummaryRow(string Title, int Documents, 
 
 public sealed record DisciplineVdrRow(int VdrItemId, string DocumentNumber, string Vendor, string Status);
 
-public sealed record DisciplineMrRow(string MrNumber, string Status);
-
 /// <summary>A choice of a workspace filter or form (project, employee, discipline).</summary>
 public sealed record DisciplineChoiceRow(string Value, string Label);
 
@@ -18,7 +16,4 @@ public interface IDisciplineWorkspaceOperations
 
     [PEMS.Application.Common.PemsOperation("DisciplineWorkspace", "VdrItems", "DisciplineWorkspace.View")]
     Task<List<DisciplineVdrRow>> VdrItemsAsync(int id, int? projectId = null);
-
-    [PEMS.Application.Common.PemsOperation("DisciplineWorkspace", "Mrs", "DisciplineWorkspace.View")]
-    Task<List<DisciplineMrRow>> MrsAsync(int id, int? projectId = null);
 }
