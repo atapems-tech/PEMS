@@ -13,13 +13,58 @@
   },
   "payload": {
     "kind": "grid",
-    "provider": "operation",
+    "provider": "entity",
     "parameters": {
-      "model": "TablePage",
-      "action": "BatchHead",
-      "args": {
-        "batchId": "param:batchId"
-      }
+      "entity": "TableExtractionBatch",
+      "fields": [
+        "SourceFileName",
+        "ExtractionMethod",
+        "TotalRows",
+        "CreatedDate"
+      ],
+      "search": [],
+      "counts": [
+        {
+          "name": "unmatched",
+          "entity": "TableExtractionRow",
+          "foreignKey": "TableExtractionBatchId",
+          "where": {
+            "MatchStatus": "Unmatched"
+          }
+        },
+        {
+          "name": "matchedNoInstrument",
+          "entity": "TableExtractionRow",
+          "foreignKey": "TableExtractionBatchId",
+          "where": {
+            "MatchStatus": "MatchedNoInstrument"
+          }
+        },
+        {
+          "name": "matchedHasInstrument",
+          "entity": "TableExtractionRow",
+          "foreignKey": "TableExtractionBatchId",
+          "where": {
+            "MatchStatus": "MatchedHasInstrument"
+          }
+        },
+        {
+          "name": "confirmed",
+          "entity": "TableExtractionRow",
+          "foreignKey": "TableExtractionBatchId",
+          "where": {
+            "MatchStatus": "Confirmed"
+          }
+        },
+        {
+          "name": "rejected",
+          "entity": "TableExtractionRow",
+          "foreignKey": "TableExtractionBatchId",
+          "where": {
+            "MatchStatus": "Rejected"
+          }
+        }
+      ]
     }
   }
 }

@@ -35,14 +35,14 @@
             "id": "table-extraction-batch",
             "fields": [
               {
-                "key": "file",
+                "key": "sourceFileName",
                 "label": {
                   "en": "File",
                   "fa": "فایل"
                 }
               },
               {
-                "key": "batchNumber",
+                "key": "tableExtractionBatchId",
                 "label": {
                   "en": "Batch",
                   "fa": "بسته"
@@ -50,14 +50,14 @@
                 "type": "number"
               },
               {
-                "key": "method",
+                "key": "extractionMethod",
                 "label": {
                   "en": "Method",
                   "fa": "روش"
                 }
               },
               {
-                "key": "rows",
+                "key": "totalRows",
                 "label": {
                   "en": "Rows",
                   "fa": "ردیف‌ها"
@@ -65,7 +65,7 @@
                 "type": "number"
               },
               {
-                "key": "created",
+                "key": "createdDate",
                 "label": {
                   "en": "Created",
                   "fa": "ایجاد"
@@ -117,7 +117,7 @@
           "bindings": {
             "record": {
               "source": "/d/table-extraction-batch",
-              "idField": "id",
+              "idField": "tableExtractionBatchId",
               "id": "{{params.batchId}}"
             }
           }
@@ -128,7 +128,7 @@
           "options": {
             "id": "table-extraction-review",
             "url": "/d/table-extraction-batch-rows?f.batchId={{params.batchId|url}}",
-            "idField": "id",
+            "idField": "tableExtractionRowId",
             "selectable": true,
             "columns": [
               {
@@ -164,7 +164,7 @@
                 }
               },
               {
-                "key": "dcsTag",
+                "key": "dcsTagNo",
                 "width": 110,
                 "header": {
                   "en": "Dcs Tag",
@@ -172,7 +172,7 @@
                 }
               },
               {
-                "key": "status",
+                "key": "matchStatus",
                 "width": 160,
                 "header": {
                   "en": "Status",
@@ -185,7 +185,9 @@
                 "header": {
                   "en": "Equipment",
                   "fa": "تجهیز"
-                }
+                },
+                "sortable": false,
+                "filterable": false
               },
               {
                 "key": "instrument",
@@ -193,7 +195,9 @@
                 "header": {
                   "en": "Instrument",
                   "fa": "ابزار دقیق"
-                }
+                },
+                "sortable": false,
+                "filterable": false
               },
               {
                 "key": "_actions",
@@ -204,7 +208,7 @@
                 "actions": [
                   {
                     "key": "confirm",
-                    "url": "/f/table-extraction-confirm-row?rowId={id}&equipmentId={raw.equipmentId}&batchId={{params.batchId}}",
+                    "url": "/f/table-extraction-confirm-row?rowId={id}&equipmentId={raw.matchedEquipmentId}&batchId={{params.batchId}}",
                     "method": "get",
                     "showWhen": "row.canConfirm == true",
                     "label": {

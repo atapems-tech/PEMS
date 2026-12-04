@@ -38,6 +38,14 @@ and theme and were reconstructed from the git history (initial import 2026-09-05
 ### Changed
 
 - The project, discipline and draft requisition choices of the pre-procurement decision form read through `entity-options` with `permission: PreProcurement.View`: `"{ProjectCode} - {ProjectName}"` ordered by code, `"{Code} - {Name}"` ordered by code (PreProcurement.View grant on Discipline), and `"{MRNumber} - {Description}"` for draft, active requisitions, newest first, at most 200 (PreProcurement.View grant on MaterialRequisition).
+## 2026-12-04 - SCRUM-1132: the table extraction review batch and rows run on the entity grid (hamid)
+
+### Changed
+
+- SCRUM-1132 (Robust DEC B11 table): the table extraction review page reads its batch head and rows through the entity grid. TableExtractionBatch and TableExtractionRow are registered read only under TableExtraction.View.
+  - The head's five match-status figures are related counts.
+  - The rows keep their order (open first, then by tag), the `-` tag, the `#id` instrument and the confirm and link conditions as computed columns, with the matched equipment's tag as a lookup (a read grant on Equipment).
+  - TablePage.BatchHead and BatchRows are removed.
 
 ## 2026-12-04 - SCRUM-1135: the revision choices of the engineering document form run on entity-options with param:documentId (hamid)
 
