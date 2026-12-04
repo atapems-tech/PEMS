@@ -105,10 +105,6 @@ public interface IProductionOperations
     [PEMS.Application.Common.PemsOperation("Production", "ProductChoices", "Production.View")]
     Task<List<ReportChoiceRow>> ProductChoicesAsync();
 
-    [PEMS.Application.Common.PemsOperation("ProductionProduct", "Create", "Production.Create")]
-    Task<(bool Success, string? Error, int? ProductionProductId)> CreateProductAsync(
-        string code, string name, string? grade, string? category, string? defaultUnit, string? notes);
-
     [PEMS.Application.Common.PemsOperation("Production", "WorkCenters", "Production.View")]
     Task<List<ProductionWorkCenterRow>> WorkCentersAsync(string? search = null);
 

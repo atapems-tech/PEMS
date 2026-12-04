@@ -57,42 +57,4 @@ public sealed class ProductionProductService(PEMSDbContext context) : IProductio
                 p.CreatedDate))
             .FirstOrDefaultAsync(ct);
     }
-
-    public async Task<ProductionProductDto> CreateAsync(CreateProductionProductInput input, CancellationToken ct = default)
-    {
-        var code = (input.Code ?? "").Trim();
-        var name = (input.Name ?? "").Trim();
-        if (string.IsNullOrEmpty(code) || string.IsNullOrEmpty(name))
-            throw new ArgumentException("Product code and name are required.");
-
-        var exists = await context.ProductionProducts.AnyAsync(p => p.Code == code, ct);
-        if (exists)
-            throw new ConflictException("production_product_duplicate", $"Production product '{code}' already exists.");
-
-        var entity = new ProductionProduct
-        {
-            Code = code,
-            Name = name,
-            Grade = input.Grade?.Trim(),
-            Category = string.IsNullOrWhiteSpace(input.Category) ? "FinishedGood" : input.Category.Trim(),
-            DefaultUnit = string.IsNullOrWhiteSpace(input.DefaultUnit) ? "EA" : input.DefaultUnit.Trim(),
-            IsActive = true,
-            Notes = input.Notes?.Trim(),
-            CreatedDate = DateTime.UtcNow
-        };
-
-        context.ProductionProducts.Add(entity);
-        await context.SaveChangesAsync(ct);
-
-        return new ProductionProductDto(
-            entity.ProductionProductId,
-            entity.Code,
-            entity.Name,
-            entity.Grade,
-            entity.Category,
-            entity.DefaultUnit,
-            entity.IsActive,
-            entity.Notes,
-            entity.CreatedDate);
-    }
 }
