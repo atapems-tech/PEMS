@@ -3,6 +3,14 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-04 - SCRUM-1108: Robust DEC B5, team employee and team node choices on entity-options (hamid)
+
+### Changed
+
+- SCRUM-1108: `team-employees` reads the active employees through `entity-options` with the label template `{FirstName} {LastName}`, ordered by first and last name (SCRUM-1054 label template, SCRUM-1181 Team.View grant).
+- SCRUM-1108: `team-team-nodes` reads the active teams through `entity-options` with the label `{Name} ({NodeKind})`, ordered by name, under the Team read permission (Team.View).
+- The `Team.Employees` and `Team.TeamNodes` operations are removed. `team-groups` stays on its operation: its label shows the discipline name of a related row, which a label template cannot read.
+
 ## 2026-12-04 - SCRUM-1127: Robust DEC B7, job plan material choices on entity-options (hamid)
 
 ### Changed

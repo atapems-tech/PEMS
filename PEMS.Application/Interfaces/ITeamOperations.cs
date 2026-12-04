@@ -49,14 +49,8 @@ public interface ITeamOperations
     [PEMS.Application.Common.PemsOperation("Team", "Groups", "Team.View")]
     Task<List<TeamChoiceRow>> GroupsAsync();
 
-    [PEMS.Application.Common.PemsOperation("Team", "Employees", "Team.View")]
-    Task<List<TeamChoiceRow>> EmployeesAsync();
-
     [PEMS.Application.Common.PemsOperation("Team", "MaintenanceRoles", "Team.View")]
     Task<List<TeamChoiceRow>> MaintenanceRolesAsync();
-
-    [PEMS.Application.Common.PemsOperation("Team", "TeamNodes", "Team.View")]
-    Task<List<TeamChoiceRow>> TeamNodesAsync();
 
     [PEMS.Application.Common.PemsOperation("Team", "VacantPositions", "Team.View")]
     Task<List<TeamChoiceRow>> VacantPositionsAsync();
