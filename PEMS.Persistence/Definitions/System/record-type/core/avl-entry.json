@@ -1,0 +1,163 @@
+{
+  "kind": "record-type",
+  "key": "avl-entry",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ردیف فهرست تأمین‌کنندگان مجاز (AVL)",
+    "en": "Approved Vendor List (AVL) entry"
+  },
+  "description": {
+    "fa": "یک سازنده یا تأمین‌کننده‌ی مجاز در یک نسخه‌ی مشخص AVL با دیسیپلین، کد و نام گروه تجهیز، کشور مبدأ و ارجاع صفحه/ردیف منبع.",
+    "en": "One approved manufacturer or supplier entry linked to an AVL version with discipline, equipment group, origin and source page/row."
+  },
+  "payload": {
+    "titleField": "companyName",
+    "fields": [
+      {
+        "name": "listVersionId",
+        "type": "lookup",
+        "title": {
+          "fa": "نسخه‌ی AVL",
+          "en": "AVL version"
+        },
+        "target": "avl-version",
+        "required": true
+      },
+      {
+        "name": "discipline",
+        "type": "text",
+        "title": {
+          "fa": "دیسیپلین",
+          "en": "Discipline"
+        },
+        "maxLength": 100,
+        "required": true
+      },
+      {
+        "name": "equipmentGroupCode",
+        "type": "text",
+        "title": {
+          "fa": "کد گروه تجهیز / کالا",
+          "en": "Equipment / Material group code"
+        },
+        "maxLength": 80
+      },
+      {
+        "name": "equipmentGroupName",
+        "type": "text",
+        "title": {
+          "fa": "نام گروه تجهیز / کالا",
+          "en": "Equipment / Material group"
+        },
+        "maxLength": 300,
+        "required": true
+      },
+      {
+        "name": "companyName",
+        "type": "text",
+        "title": {
+          "fa": "نام شرکت / سازنده",
+          "en": "Company / Manufacturer"
+        },
+        "maxLength": 300,
+        "required": true
+      },
+      {
+        "name": "origin",
+        "type": "text",
+        "title": {
+          "fa": "کشور مبدأ",
+          "en": "Origin / Country"
+        },
+        "maxLength": 120
+      },
+      {
+        "name": "brandModel",
+        "type": "text",
+        "title": {
+          "fa": "برند / مدل",
+          "en": "Brand / Model"
+        },
+        "maxLength": 200
+      },
+      {
+        "name": "approvalStatus",
+        "type": "text",
+        "title": {
+          "fa": "وضعیت تأیید",
+          "en": "Approval status"
+        },
+        "maxLength": 40,
+        "required": true,
+        "default": "Approved"
+      },
+      {
+        "name": "expiryDate",
+        "type": "date",
+        "title": {
+          "fa": "تاریخ انقضا",
+          "en": "Expiry date"
+        }
+      },
+      {
+        "name": "sourcePage",
+        "type": "number",
+        "title": {
+          "fa": "صفحه‌ی منبع",
+          "en": "Source page"
+        }
+      },
+      {
+        "name": "sourceRow",
+        "type": "number",
+        "title": {
+          "fa": "ردیف منبع",
+          "en": "Source row"
+        }
+      },
+      {
+        "name": "identityKey",
+        "type": "text",
+        "title": {
+          "fa": "کلید یکتا",
+          "en": "Identity key"
+        },
+        "maxLength": 400
+      },
+      {
+        "name": "vendorId",
+        "type": "number",
+        "title": {
+          "fa": "شناسه فروشنده در سیستم",
+          "en": "Linked Vendor ID"
+        }
+      },
+      {
+        "name": "matchStatus",
+        "type": "text",
+        "title": {
+          "fa": "وضعیت تطبیق با فروشندگان",
+          "en": "Vendor match status"
+        },
+        "maxLength": 30,
+        "default": "Unmatched"
+      },
+      {
+        "name": "notes",
+        "type": "text",
+        "title": {
+          "fa": "توضیحات",
+          "en": "Notes"
+        },
+        "multiline": true
+      }
+    ],
+    "permissions": {
+      "read": "Avl.View",
+      "create": "Avl.Manage",
+      "edit": "Avl.Manage",
+      "delete": "Avl.Manage"
+    }
+  }
+}

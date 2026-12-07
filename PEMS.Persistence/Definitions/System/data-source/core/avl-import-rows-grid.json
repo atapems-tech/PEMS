@@ -1,0 +1,41 @@
+{
+  "kind": "data-source",
+  "key": "avl-import-rows-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ردیف‌های بازبینی ایمپورت AVL",
+    "en": "AVL staged import review rows"
+  },
+  "description": {
+    "fa": "ردیف‌های مرحله‌ای یک دسته‌ی ایمپورت AVL برای بررسی خطاها، موارد تکراری و انتخاب پذیرش/حذف پیش از ثبت نهایی.",
+    "en": "Staged rows of an AVL import batch for reviewing validation errors, duplicates and include/exclude decisions before commit."
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "staged-import-row",
+      "fields": [
+        "batchId",
+        "rowNumber",
+        "previewTitle",
+        "previewSubtitle",
+        "classification",
+        "decision",
+        "validationErrors",
+        "identityKey",
+        "committedRecordId"
+      ],
+      "search": [
+        "previewTitle",
+        "previewSubtitle",
+        "identityKey",
+        "validationErrors"
+      ],
+      "sort": [
+        "rowNumber"
+      ]
+    }
+  }
+}

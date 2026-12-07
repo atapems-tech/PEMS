@@ -1,0 +1,130 @@
+{
+  "kind": "form",
+  "key": "avl-version-edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ویرایش نسخه‌ی AVL",
+    "en": "Edit AVL version"
+  },
+  "description": {
+    "fa": "ویرایش مشخصات نسخه‌ی AVL (فایل مرجع و ردیف‌های تاریخی تغییر نمی‌کنند).",
+    "en": "Edits AVL version metadata without altering historical entries or evidence."
+  },
+  "payload": {
+    "id": "avl-version-edit",
+    "openIn": "dialog",
+    "title": {
+      "fa": "ویرایش نسخه‌ی AVL",
+      "en": "Edit AVL version"
+    },
+    "submitLabel": {
+      "fa": "ذخیره",
+      "en": "Save"
+    },
+    "actionKey": "avl-version-edit",
+    "columns": 2,
+    "warnOnLeave": true,
+    "fields": [
+      {
+        "name": "authority",
+        "label": {
+          "fa": "مرجع صادرکننده",
+          "en": "Issuing authority"
+        },
+        "kind": "text",
+        "required": true,
+        "maxLength": 120
+      },
+      {
+        "name": "listType",
+        "label": {
+          "fa": "نوع فهرست",
+          "en": "List type"
+        },
+        "kind": "text",
+        "required": true,
+        "maxLength": 160
+      },
+      {
+        "name": "edition",
+        "label": {
+          "fa": "ویرایش / نسخه",
+          "en": "Edition / Revision"
+        },
+        "kind": "text",
+        "required": true,
+        "maxLength": 80
+      },
+      {
+        "name": "effectiveDate",
+        "label": {
+          "fa": "تاریخ انتشار / اعتبار",
+          "en": "Effective / Published date"
+        },
+        "kind": "date",
+        "required": true
+      },
+      {
+        "name": "status",
+        "label": {
+          "fa": "وضعیت",
+          "en": "Status"
+        },
+        "kind": "select",
+        "required": true,
+        "options": [
+          {
+            "value": "Active",
+            "label": {
+              "fa": "فعال",
+              "en": "Active"
+            }
+          },
+          {
+            "value": "Draft",
+            "label": {
+              "fa": "پیش‌نویس",
+              "en": "Draft"
+            }
+          },
+          {
+            "value": "Superseded",
+            "label": {
+              "fa": "جایگزین‌شده (آرشیو)",
+              "en": "Superseded"
+            }
+          }
+        ]
+      },
+      {
+        "name": "sourceUrl",
+        "label": {
+          "fa": "نشانی منبع رسمی",
+          "en": "Official source URL"
+        },
+        "kind": "text",
+        "maxLength": 400
+      },
+      {
+        "name": "sourceSha256",
+        "label": {
+          "fa": "هش SHA-256 فایل مرجع",
+          "en": "Source PDF SHA-256"
+        },
+        "kind": "text",
+        "maxLength": 64,
+        "span": 2
+      },
+      {
+        "name": "notes",
+        "label": {
+          "fa": "توضیحات",
+          "en": "Notes"
+        },
+        "kind": "textarea",
+        "span": 2
+      }
+    ]
+  }
+}

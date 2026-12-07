@@ -1,0 +1,168 @@
+{
+  "kind": "record-type",
+  "key": "staged-import-batch",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "دسته‌ی ایمپورت مرحله‌ای",
+    "en": "Staged import batch"
+  },
+  "description": {
+    "fa": "سابقه‌ی ماندگار و قابل ممیزی هر بارگذاری ایمپورت مرحله‌ای (فایل، هش SHA-256، نسخه‌ی نگاشت و شمارنده‌ها).",
+    "en": "Durable, auditable record of each staged import upload (file, SHA-256 checksum, mapping version and counts)."
+  },
+  "payload": {
+    "titleField": "fileName",
+    "fields": [
+      {
+        "name": "profileKey",
+        "type": "text",
+        "title": {
+          "fa": "پروفایل",
+          "en": "Profile"
+        },
+        "maxLength": 100,
+        "required": true
+      },
+      {
+        "name": "targetRecordType",
+        "type": "text",
+        "title": {
+          "fa": "نوع رکورد هدف",
+          "en": "Target record type"
+        },
+        "maxLength": 100,
+        "required": true
+      },
+      {
+        "name": "mappingVersion",
+        "type": "text",
+        "title": {
+          "fa": "نسخه‌ی نگاشت",
+          "en": "Mapping version"
+        },
+        "maxLength": 80,
+        "required": true
+      },
+      {
+        "name": "parentRecordId",
+        "type": "number",
+        "title": {
+          "fa": "شناسه رکورد والد",
+          "en": "Parent record ID"
+        }
+      },
+      {
+        "name": "fileName",
+        "type": "text",
+        "title": {
+          "fa": "نام فایل",
+          "en": "File name"
+        },
+        "maxLength": 260,
+        "required": true
+      },
+      {
+        "name": "fileKey",
+        "type": "file",
+        "title": {
+          "fa": "فایل منبع",
+          "en": "Source file"
+        }
+      },
+      {
+        "name": "fileSha256",
+        "type": "text",
+        "title": {
+          "fa": "هش SHA-256",
+          "en": "SHA-256 checksum"
+        },
+        "maxLength": 64
+      },
+      {
+        "name": "fileSizeBytes",
+        "type": "number",
+        "title": {
+          "fa": "حجم فایل (بایت)",
+          "en": "File size (bytes)"
+        }
+      },
+      {
+        "name": "status",
+        "type": "text",
+        "title": {
+          "fa": "وضعیت",
+          "en": "Status"
+        },
+        "maxLength": 30,
+        "required": true,
+        "default": "Staged"
+      },
+      {
+        "name": "totalRows",
+        "type": "number",
+        "title": {
+          "fa": "کل ردیف‌ها",
+          "en": "Total rows"
+        }
+      },
+      {
+        "name": "validRows",
+        "type": "number",
+        "title": {
+          "fa": "ردیف‌های معتبر",
+          "en": "Valid rows"
+        }
+      },
+      {
+        "name": "invalidRows",
+        "type": "number",
+        "title": {
+          "fa": "ردیف‌های نامعتبر",
+          "en": "Invalid rows"
+        }
+      },
+      {
+        "name": "duplicateRows",
+        "type": "number",
+        "title": {
+          "fa": "ردیف‌های تکراری",
+          "en": "Duplicate rows"
+        }
+      },
+      {
+        "name": "committedRows",
+        "type": "number",
+        "title": {
+          "fa": "ردیف‌های ثبت‌شده",
+          "en": "Committed rows"
+        }
+      },
+      {
+        "name": "committedBy",
+        "type": "user",
+        "title": {
+          "fa": "ثبت‌کننده‌ی نهایی",
+          "en": "Committed by"
+        }
+      },
+      {
+        "name": "committedAt",
+        "type": "datetime",
+        "title": {
+          "fa": "زمان ثبت نهایی",
+          "en": "Committed at"
+        }
+      },
+      {
+        "name": "notes",
+        "type": "text",
+        "title": {
+          "fa": "توضیحات",
+          "en": "Notes"
+        },
+        "multiline": true
+      }
+    ]
+  }
+}

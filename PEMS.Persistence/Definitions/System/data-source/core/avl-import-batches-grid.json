@@ -1,0 +1,47 @@
+{
+  "kind": "data-source",
+  "key": "avl-import-batches-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "تاریخچه‌ی ایمپورت‌های AVL",
+    "en": "AVL staged import history"
+  },
+  "description": {
+    "fa": "فهرست دسته‌های بارگذاری‌شده برای AVL با نسخه‌ی نگاشت، هش SHA-256، تعداد ردیف‌های معتبر/نامعتبر/تکراری و وضعیت ثبت نهایی.",
+    "en": "Staged import batches for AVL with mapping version, SHA-256 checksum, row counts and commit status."
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "staged-import-batch",
+      "fields": [
+        "mappingVersion",
+        "parentRecordId",
+        "fileName",
+        "fileSha256",
+        "status",
+        "totalRows",
+        "validRows",
+        "invalidRows",
+        "duplicateRows",
+        "committedRows",
+        "committedBy",
+        "committedAt",
+        "createdAtUtc"
+      ],
+      "search": [
+        "fileName",
+        "mappingVersion",
+        "fileSha256"
+      ],
+      "sort": [
+        "-createdAtUtc"
+      ],
+      "where": {
+        "targetRecordType": "avl-entry"
+      }
+    }
+  }
+}

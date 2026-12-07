@@ -1,0 +1,64 @@
+{
+  "kind": "action",
+  "key": "avl-version-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ثبت نسخه‌ی جدید AVL",
+    "en": "Register new AVL version"
+  },
+  "description": {
+    "fa": "یک نسخه‌ی جدید AVL را به همراه فایل PDF مرجع ثبت می‌کند.",
+    "en": "Registers a new AVL edition together with its immutable source PDF evidence."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "action.steps",
+    "parameters": {
+      "steps": [
+        {
+          "handler": "file.upload",
+          "as": "pdf",
+          "parameters": {
+            "field": "sourcePdf",
+            "profile": "pdf",
+            "folder": "avl/versions",
+            "required": false
+          }
+        },
+        {
+          "handler": "record.create",
+          "as": "row",
+          "parameters": {
+            "recordType": "avl-version",
+            "map": {
+              "authority": "authority",
+              "listType": "listType",
+              "edition": "edition",
+              "effectiveDate": "effectiveDate",
+              "status": "status",
+              "sourcePdfKey": "sourcePdf",
+              "sourceUrl": "sourceUrl",
+              "sourceSha256": "sourceSha256",
+              "notes": "notes"
+            },
+            "required": [
+              "authority",
+              "listType",
+              "edition",
+              "effectiveDate"
+            ]
+          },
+          "values": {
+            "sourcePdfKey": "step:pdf.key"
+          }
+        }
+      ]
+    },
+    "success": {
+      "fa": "نسخه‌ی AVL ثبت شد.",
+      "en": "AVL version registered."
+    },
+    "redirect": "/p/avl-versions"
+  }
+}

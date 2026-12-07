@@ -3377,6 +3377,10 @@
   <data name="Lp_ResetAll" xml:space="preserve"><value>بازنشانی همه</value></data>
   <data name="Nav_ProcurementSupplyChain" xml:space="preserve"><value>تدارکات و زنجیره تأمین</value></data>
   <data name="Nav_Proc_Purchasing" xml:space="preserve"><value>خرید</value></data>
+  <data name="Nav_Proc_Avl" xml:space="preserve"><value>AVL صنعت نفت و گاز</value></data>
+  <data name="Nav_Proc_AvlEntries" xml:space="preserve"><value>فهرست تأمین‌کنندگان مجاز (AVL)</value></data>
+  <data name="Nav_Proc_AvlVersions" xml:space="preserve"><value>نسخه‌ها و منابع رسمی AVL</value></data>
+  <data name="Nav_Proc_AvlImports" xml:space="preserve"><value>ایمپورت مرحله‌ای AVL</value></data>
   <data name="Num_Title" xml:space="preserve"><value>شماره‌گذاری اسناد</value></data>
   <data name="Num_Intro" xml:space="preserve"><value>اسناد تدارکات هنگام ثبت، شماره را خودکار از الگوی نوع خود می‌گیرند. تغییر الگو فقط روی اسناد تازه اثر دارد و شماره‌های موجود هرگز عوض نمی‌شوند.</value></data>
   <data name="Num_Tokens" xml:space="preserve"><value>توکن‌ها: سال ({YYYY}، {YY})، کد پروژه، کد دیسیپلین، شمارنده ({SEQ}، یک بار الزامی):</value></data>

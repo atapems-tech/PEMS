@@ -1,0 +1,112 @@
+{
+  "kind": "record-type",
+  "key": "staged-import-row",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ردیف ایمپورت مرحله‌ای",
+    "en": "Staged import row"
+  },
+  "description": {
+    "fa": "یک ردیف خوانده‌شده از فایل ورودی با وضعیت اعتبارسنجی، تشخیص تکراری و تصمیم پذیرش یا حذف پیش از ثبت نهایی.",
+    "en": "One staged row from an import file with validation result, duplicate classification and include/exclude review decision."
+  },
+  "payload": {
+    "titleField": "previewTitle",
+    "fields": [
+      {
+        "name": "batchId",
+        "type": "lookup",
+        "title": {
+          "fa": "دسته",
+          "en": "Batch"
+        },
+        "target": "staged-import-batch",
+        "required": true
+      },
+      {
+        "name": "rowNumber",
+        "type": "number",
+        "title": {
+          "fa": "شماره ردیف",
+          "en": "Row number"
+        },
+        "required": true
+      },
+      {
+        "name": "identityKey",
+        "type": "text",
+        "title": {
+          "fa": "کلید یکتا",
+          "en": "Identity key"
+        },
+        "maxLength": 400
+      },
+      {
+        "name": "classification",
+        "type": "text",
+        "title": {
+          "fa": "طبقه‌بندی",
+          "en": "Classification"
+        },
+        "maxLength": 30,
+        "required": true
+      },
+      {
+        "name": "decision",
+        "type": "text",
+        "title": {
+          "fa": "تصمیم بازبینی",
+          "en": "Review decision"
+        },
+        "maxLength": 20,
+        "required": true,
+        "default": "Include"
+      },
+      {
+        "name": "validationErrors",
+        "type": "text",
+        "title": {
+          "fa": "خطاهای اعتبارسنجی",
+          "en": "Validation errors"
+        },
+        "multiline": true
+      },
+      {
+        "name": "payloadJson",
+        "type": "text",
+        "title": {
+          "fa": "داده‌ی نگاشت‌شده",
+          "en": "Mapped payload"
+        },
+        "multiline": true
+      },
+      {
+        "name": "previewTitle",
+        "type": "text",
+        "title": {
+          "fa": "عنوان پیش‌نمایش",
+          "en": "Preview title"
+        },
+        "maxLength": 300
+      },
+      {
+        "name": "previewSubtitle",
+        "type": "text",
+        "title": {
+          "fa": "زیرعنوان پیش‌نمایش",
+          "en": "Preview subtitle"
+        },
+        "maxLength": 300
+      },
+      {
+        "name": "committedRecordId",
+        "type": "number",
+        "title": {
+          "fa": "شناسه رکورد ثبت‌شده",
+          "en": "Committed record ID"
+        }
+      }
+    ]
+  }
+}

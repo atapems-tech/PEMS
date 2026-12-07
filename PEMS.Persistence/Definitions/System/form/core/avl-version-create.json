@@ -1,0 +1,139 @@
+{
+  "kind": "form",
+  "key": "avl-version-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ثبت نسخه‌ی جدید AVL",
+    "en": "New AVL version"
+  },
+  "description": {
+    "fa": "ثبت یک نسخه‌ی رسمی جدید از فهرست تأمین‌کنندگان مجاز صنعت نفت و گاز همراه با فایل PDF مرجع.",
+    "en": "Registers an official Oil & Gas AVL edition with immutable source PDF evidence."
+  },
+  "payload": {
+    "id": "avl-version-create",
+    "openIn": "dialog",
+    "title": {
+      "fa": "ثبت نسخه‌ی جدید AVL",
+      "en": "New AVL version"
+    },
+    "submitLabel": {
+      "fa": "ثبت نسخه",
+      "en": "Register version"
+    },
+    "actionKey": "avl-version-create",
+    "columns": 2,
+    "warnOnLeave": true,
+    "fields": [
+      {
+        "name": "authority",
+        "label": {
+          "fa": "مرجع صادرکننده (مثلاً NIPC، NIOC، MOP)",
+          "en": "Issuing authority (e.g. NIPC, NIOC, MOP)"
+        },
+        "kind": "text",
+        "required": true,
+        "maxLength": 120
+      },
+      {
+        "name": "listType",
+        "label": {
+          "fa": "نوع فهرست",
+          "en": "List type"
+        },
+        "kind": "text",
+        "required": true,
+        "maxLength": 160
+      },
+      {
+        "name": "edition",
+        "label": {
+          "fa": "ویرایش / نسخه (مثلاً Rev. 08)",
+          "en": "Edition / Revision (e.g. Rev. 08)"
+        },
+        "kind": "text",
+        "required": true,
+        "maxLength": 80
+      },
+      {
+        "name": "effectiveDate",
+        "label": {
+          "fa": "تاریخ انتشار / اعتبار",
+          "en": "Effective / Published date"
+        },
+        "kind": "date",
+        "required": true
+      },
+      {
+        "name": "status",
+        "label": {
+          "fa": "وضعیت",
+          "en": "Status"
+        },
+        "kind": "select",
+        "required": true,
+        "options": [
+          {
+            "value": "Active",
+            "label": {
+              "fa": "فعال",
+              "en": "Active"
+            }
+          },
+          {
+            "value": "Draft",
+            "label": {
+              "fa": "پیش‌نویس",
+              "en": "Draft"
+            }
+          },
+          {
+            "value": "Superseded",
+            "label": {
+              "fa": "جایگزین‌شده (آرشیو)",
+              "en": "Superseded"
+            }
+          }
+        ]
+      },
+      {
+        "name": "sourceUrl",
+        "label": {
+          "fa": "نشانی منبع رسمی",
+          "en": "Official source URL"
+        },
+        "kind": "text",
+        "maxLength": 400
+      },
+      {
+        "name": "sourceSha256",
+        "label": {
+          "fa": "هش SHA-256 فایل مرجع (اختیاری)",
+          "en": "Source PDF SHA-256 (optional)"
+        },
+        "kind": "text",
+        "maxLength": 64,
+        "span": 2
+      },
+      {
+        "name": "sourcePdf",
+        "label": {
+          "fa": "فایل PDF مرجع رسمی",
+          "en": "Official source PDF evidence"
+        },
+        "kind": "file",
+        "span": 2
+      },
+      {
+        "name": "notes",
+        "label": {
+          "fa": "توضیحات",
+          "en": "Notes"
+        },
+        "kind": "textarea",
+        "span": 2
+      }
+    ]
+  }
+}

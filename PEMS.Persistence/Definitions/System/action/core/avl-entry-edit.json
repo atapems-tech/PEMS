@@ -1,0 +1,41 @@
+{
+  "kind": "action",
+  "key": "avl-entry-edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ویرایش ردیف AVL",
+    "en": "Edit AVL entry"
+  },
+  "description": {
+    "fa": "مشخصات، وضعیت تأیید یا اتصال به فروشنده‌ی سیستم را در ردیف AVL ویرایش می‌کند.",
+    "en": "Updates an AVL entry's details, approval status or linked system vendor."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.update",
+    "parameters": {
+      "recordType": "avl-entry",
+      "map": {
+        "discipline": "discipline",
+        "equipmentGroupCode": "equipmentGroupCode",
+        "equipmentGroupName": "equipmentGroupName",
+        "companyName": "companyName",
+        "origin": "origin",
+        "brandModel": "brandModel",
+        "approvalStatus": "approvalStatus",
+        "expiryDate": "expiryDate",
+        "sourcePage": "sourcePage",
+        "sourceRow": "sourceRow",
+        "vendorId": "vendorId",
+        "matchStatus": "matchStatus",
+        "notes": "notes"
+      }
+    },
+    "success": {
+      "fa": "ردیف AVL به‌روزرسانی شد.",
+      "en": "AVL entry updated."
+    },
+    "redirect": "/p/avl"
+  }
+}

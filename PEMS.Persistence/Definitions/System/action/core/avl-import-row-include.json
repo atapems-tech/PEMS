@@ -1,0 +1,31 @@
+{
+  "kind": "action",
+  "key": "avl-import-row-include",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "پذیرش ردیف برای ثبت نهایی",
+    "en": "Include row for commit"
+  },
+  "description": {
+    "fa": "تصمیم بازبینی ردیف مرحله‌ای را روی Include قرار می‌دهد.",
+    "en": "Marks a staged import row as Include."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.update",
+    "parameters": {
+      "recordType": "staged-import-row",
+      "map": {
+        "decision": "decision"
+      },
+      "defaults": {
+        "decision": "Include"
+      }
+    },
+    "success": {
+      "fa": "ردیف برای ثبت نهایی انتخاب شد.",
+      "en": "Row included for commit."
+    }
+  }
+}

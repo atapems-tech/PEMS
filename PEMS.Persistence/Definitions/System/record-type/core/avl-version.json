@@ -1,0 +1,134 @@
+{
+  "kind": "record-type",
+  "key": "avl-version",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "نسخه‌ی AVL صنعت نفت و گاز",
+    "en": "Oil & Gas AVL version"
+  },
+  "description": {
+    "fa": "ثبت نسخه‌ها و ویرایش‌های رسمی فهرست تأمین‌کنندگان مجاز (مانند NIPC، NIOC، MOP) همراه با فایل PDF مرجع و هش ممیزی.",
+    "en": "Official Approved Vendor List editions (e.g. NIPC, NIOC, MOP) with immutable source PDF evidence and audit checksum."
+  },
+  "payload": {
+    "titleField": "edition",
+    "fields": [
+      {
+        "name": "code",
+        "type": "text",
+        "title": {
+          "fa": "کد نسخه",
+          "en": "Version code"
+        },
+        "maxLength": 40,
+        "unique": true,
+        "numbering": "AVL-{jyyyy}-{seq:3}"
+      },
+      {
+        "name": "authority",
+        "type": "text",
+        "title": {
+          "fa": "مرجع صادرکننده",
+          "en": "Issuing authority"
+        },
+        "maxLength": 120,
+        "required": true
+      },
+      {
+        "name": "listType",
+        "type": "text",
+        "title": {
+          "fa": "نوع فهرست",
+          "en": "List type"
+        },
+        "maxLength": 160,
+        "required": true
+      },
+      {
+        "name": "edition",
+        "type": "text",
+        "title": {
+          "fa": "ویرایش / نسخه",
+          "en": "Edition / Revision"
+        },
+        "maxLength": 80,
+        "required": true
+      },
+      {
+        "name": "effectiveDate",
+        "type": "date",
+        "title": {
+          "fa": "تاریخ انتشار / اعتبار",
+          "en": "Effective / Published date"
+        },
+        "required": true
+      },
+      {
+        "name": "status",
+        "type": "text",
+        "title": {
+          "fa": "وضعیت",
+          "en": "Status"
+        },
+        "maxLength": 30,
+        "required": true,
+        "default": "Active"
+      },
+      {
+        "name": "sourcePdf",
+        "type": "file",
+        "title": {
+          "fa": "فایل PDF مرجع",
+          "en": "Source PDF evidence"
+        }
+      },
+      {
+        "name": "sourceUrl",
+        "type": "text",
+        "title": {
+          "fa": "نشانی منبع رسمی",
+          "en": "Official source URL"
+        },
+        "maxLength": 400
+      },
+      {
+        "name": "sourceSha256",
+        "type": "text",
+        "title": {
+          "fa": "هش SHA-256 فایل مرجع",
+          "en": "Source SHA-256 checksum"
+        },
+        "maxLength": 64
+      },
+      {
+        "name": "entryCount",
+        "type": "number",
+        "title": {
+          "fa": "تعداد ردیف‌های مجاز",
+          "en": "Approved entries"
+        },
+        "rollup": {
+          "recordType": "avl-entry",
+          "parent": "listVersionId",
+          "measure": "count"
+        }
+      },
+      {
+        "name": "notes",
+        "type": "text",
+        "title": {
+          "fa": "توضیحات",
+          "en": "Notes"
+        },
+        "multiline": true
+      }
+    ],
+    "permissions": {
+      "read": "Avl.View",
+      "create": "Avl.Manage",
+      "edit": "Avl.Manage",
+      "delete": "Avl.Manage"
+    }
+  }
+}

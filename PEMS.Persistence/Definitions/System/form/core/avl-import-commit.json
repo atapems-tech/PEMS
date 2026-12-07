@@ -1,0 +1,40 @@
+{
+  "kind": "form",
+  "key": "avl-import-commit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ثبت نهایی دسته‌ی ایمپورت AVL",
+    "en": "Commit AVL import batch"
+  },
+  "description": {
+    "fa": "ردیف‌های معتبر و انتخاب‌شده‌ی این دسته را به‌صورت تکرارپذیر در فهرست AVL ثبت می‌کند.",
+    "en": "Idempotently commits all valid included rows of this batch into the AVL register."
+  },
+  "payload": {
+    "id": "avl-import-commit",
+    "openIn": "dialog",
+    "title": {
+      "fa": "ثبت نهایی دسته‌ی ایمپورت AVL",
+      "en": "Commit AVL import batch"
+    },
+    "submitLabel": {
+      "fa": "ثبت نهایی ردیف‌های تأییدشده",
+      "en": "Commit approved rows"
+    },
+    "actionKey": "avl-import-commit",
+    "columns": 1,
+    "fields": [
+      {
+        "name": "id",
+        "label": {
+          "fa": "شناسه‌ی دسته‌ی ایمپورت",
+          "en": "Import batch ID"
+        },
+        "kind": "number",
+        "required": true,
+        "readonly": true
+      }
+    ]
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "kind": "form",
+  "key": "avl-import-stage",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ایمپورت مرحله‌ای AVL (اکسل / CSV)",
+    "en": "Stage AVL import (XLSX / CSV)"
+  },
+  "description": {
+    "fa": "فایل اکسل (.xlsx) یا CSV با ستون‌های استاندارد (Discipline, EquipmentGroupCode, EquipmentGroupName, CompanyName, Origin, BrandModel, ApprovalStatus, ExpiryDate, SourcePage, SourceRow, Notes) را برای بازبینی بارگذاری کنید.",
+    "en": "Upload an XLSX or CSV file with standard columns (Discipline, EquipmentGroupCode, EquipmentGroupName, CompanyName, Origin, BrandModel, ApprovalStatus, ExpiryDate, SourcePage, SourceRow, Notes) for staged review."
+  },
+  "payload": {
+    "id": "avl-import-stage",
+    "openIn": "dialog",
+    "title": {
+      "fa": "ایمپورت مرحله‌ای AVL (اکسل / CSV)",
+      "en": "Stage AVL import (XLSX / CSV)"
+    },
+    "submitLabel": {
+      "fa": "بارگذاری و پیش‌نمایش",
+      "en": "Stage & preview"
+    },
+    "actionKey": "avl-import-stage",
+    "columns": 2,
+    "warnOnLeave": true,
+    "fields": [
+      {
+        "name": "listVersionId",
+        "label": {
+          "fa": "نسخه‌ی AVL مقصد",
+          "en": "Target AVL version"
+        },
+        "kind": "select",
+        "required": true,
+        "optionsFrom": "avl-version-options",
+        "span": 2
+      },
+      {
+        "name": "file",
+        "label": {
+          "fa": "فایل اکسل (.xlsx) یا CSV",
+          "en": "Spreadsheet (.xlsx) or CSV file"
+        },
+        "kind": "file",
+        "required": true,
+        "span": 2
+      },
+      {
+        "name": "notes",
+        "label": {
+          "fa": "یادداشت دسته‌ی ایمپورت",
+          "en": "Import batch notes"
+        },
+        "kind": "textarea",
+        "span": 2
+      }
+    ]
+  }
+}
