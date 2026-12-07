@@ -89,7 +89,7 @@
                   { "value": "Telecommunication", "label": { "fa": "مخابرات (Telecommunication)", "en": "Telecommunication" } },
                   { "value": "HSEQ", "label": { "fa": "ایمنی و کیفیت (HSEQ)", "en": "HSEQ" } },
                   { "value": "Civil & Structure", "label": { "fa": "عمران و سازه (Civil & Structure)", "en": "Civil & Structure" } },
-                  { "value": "Catalyst/Chemicals/Oil", "label": { "fa": "کاتالیست / شیمیایی / روغن", "en": "Catalyst/Chemicals/Oil" } },
+                  { "value": "Catalyst, Chemicals & Oil", "label": { "fa": "کاتالیست / شیمیایی / روغن", "en": "Catalyst, Chemicals & Oil" } },
                   { "value": "Laboratory", "label": { "fa": "آزمایشگاه (Laboratory)", "en": "Laboratory" } },
                   { "value": "Workshop", "label": { "fa": "کارگاه (Workshop)", "en": "Workshop" } }
                 ]
@@ -140,7 +140,7 @@
           "component": "data-grid",
           "options": {
             "id": "avl-entries",
-            "url": "/d/avl-entries-grid?f.listVersionId=eq:{{params.listVersionId|url}}&f.discipline=eq:{{params.discipline|url}}&f.approvalStatus=eq:{{params.approvalStatus|url}}&f.matchStatus=eq:{{params.matchStatus|url}}",
+            "url": "/d/avl-entries-grid?f.listVersionId={{params.listVersionId|url}}&f.discipline={{params.discipline|url}}&f.approvalStatus={{params.approvalStatus|url}}&f.matchStatus={{params.matchStatus|url}}",
             "idField": "id",
             "viewsKey": "avl-entries",
             "columns": [
