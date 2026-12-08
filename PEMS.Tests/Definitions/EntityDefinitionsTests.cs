@@ -428,7 +428,7 @@ public sealed class EntityDefinitionsTests
         }
         foreach (var expression in new[] { "-values.code", "['a', 'b']" })   // a type error, and a list for a text
         {
-            var bad = JsonNode.Parse($$"""{"entity":"MaterialUOM","map":{"code":"Code","name":"Name"},"transform":{"Name":[{"kind":"compute","expression":"{{expression}}"}]}}""")!.AsObject();
+            var bad = JsonNode.Parse($$$"""{"entity":"MaterialUOM","map":{"code":"Code","name":"Name"},"transform":{"Name":[{"kind":"compute","expression":"{{{expression}}}"}]}}""")!.AsObject();
             var refused = await create.ExecuteAsync(Act(bad, ("code", "X"), ("name", "y")), CancellationToken.None);
             Assert.Equal("The value could not be worked out.", refused.FormError!.Resolve(new CultureInfo("en")));
             Assert.Equal("مقدار محاسبه نشد.", refused.FormError.Resolve(new CultureInfo("fa")));
