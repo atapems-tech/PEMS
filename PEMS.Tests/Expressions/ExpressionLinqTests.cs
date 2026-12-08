@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Linq.Expressions;
 using System.Reflection;
 using System.Text.Json.Nodes;
@@ -27,7 +28,12 @@ public sealed class ExpressionLinqTests
         public long Big { get; set; }
         public bool? Maybe { get; set; }
         public string? Note { get; set; }
+        public DateTime Due { get; set; }       // SCRUM-1177: dates with a time of day, which neither engine counts
+        public DateTime? Next { get; set; }
     }
+
+    // the clock of both engines: Eval's ctx.Now and ToLinq's today()
+    private static readonly DateTime Today = new(2026, 11, 16);
 
     private static string Root()
     {
@@ -46,16 +52,19 @@ public sealed class ExpressionLinqTests
         var values = (JsonObject)fixture["context"]!["values"]!;
         return
         [
-            new() { Status = (string?)values["status"], Amount = 150m, Qty = 3, Name = (string?)values["name"], Title = (string?)values["title"], Empty = "", Zero = 0, Nothing = null, Flag = true, Rate = 1.5, Big = 10, Maybe = true, Note = null },
-            new() { Status = null, Amount = 0.5m, Qty = -2, Name = null, Title = null, Empty = null, Zero = null, Nothing = 4.25m, Flag = false, Rate = null, Big = 3, Maybe = null, Note = "x" },
-            new() { Status = "Final", Amount = 0m, Qty = 0, Zero = null, Nothing = null, Flag = false, Rate = 0, Big = 0, Maybe = false, Note = "Final" },
+            new() { Status = (string?)values["status"], Amount = 150m, Qty = 3, Name = (string?)values["name"], Title = (string?)values["title"], Empty = "", Zero = 0, Nothing = null, Flag = true, Rate = 1.5, Big = 10, Maybe = true, Note = null,
+                Due = new DateTime(2026, 11, 16, 8, 30, 0), Next = new DateTime(2026, 12, 10, 23, 59, 0) },
+            new() { Status = null, Amount = 0.5m, Qty = -2, Name = null, Title = null, Empty = null, Zero = null, Nothing = 4.25m, Flag = false, Rate = null, Big = 3, Maybe = null, Note = "x",
+                Due = new DateTime(2026, 11, 1), Next = null },
+            new() { Status = "Final", Amount = 0m, Qty = 0, Zero = null, Nothing = null, Flag = false, Rate = 0, Big = 0, Maybe = false, Note = "Final",
+                Due = new DateTime(2026, 12, 20, 17, 0, 0), Next = new DateTime(2026, 11, 16) },
         ];
     }
 
     private static ExpressionContext Context(Row row) => new(new Dictionary<string, object?>
     {
         ["values"] = typeof(Row).GetProperties().ToDictionary(p => char.ToLowerInvariant(p.Name[0]) + p.Name[1..], p => p.GetValue(row), StringComparer.Ordinal),
-    }, new DateTime(2026, 11, 16));
+    }, Today);
 
     private static readonly ParameterExpression X = Expression.Parameter(typeof(Row), "x");
 
@@ -70,6 +79,7 @@ public sealed class ExpressionLinqTests
         bool b => JsonValue.Create(b),
         double d => JsonValue.Create(d),
         string s => JsonValue.Create(s),
+        DateTime d => JsonValue.Create(d.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)),   // SCRUM-1177: a LINQ date is the day Eval gives as ISO text
         _ => JsonValue.Create(v.ToString()),
     };
 
@@ -80,7 +90,7 @@ public sealed class ExpressionLinqTests
         try { compiled = ExpressionCompiler.Compile(source, Roots); }
         catch (ExpressionException) { return false; }   // the engine's own tests cover what does not compile
         Expression body;
-        try { body = compiled.ToLinq(Field); }
+        try { body = compiled.ToLinq(Field, Today); }
         catch (ExpressionException ex)
         {
             if (ex.Code != "not-translatable") failures.Add($"{source}: ToLinq threw {ex.Code}, only not-translatable is expected");
@@ -158,6 +168,26 @@ public sealed class ExpressionLinqTests
     [InlineData("min(values.nothing, values.qty, values.amount)")]
     [InlineData("max(values.nothing, values.zero)")]
     [InlineData("min(values.nothing, null)")]
+    // SCRUM-1177: dates (the day only), today() and addDays
+    [InlineData("values.due < today()")]
+    [InlineData("values.due <= today()")]
+    [InlineData("values.next <= addDays(today(), 30)")]
+    [InlineData("values.next >= values.due")]
+    [InlineData("values.due == today()")]
+    [InlineData("values.next != values.due")]
+    [InlineData("values.next == null")]
+    [InlineData("values.due == '2026-11-16'")]
+    [InlineData("'2026-11-01' < values.next")]
+    [InlineData("not (values.next < today())")]
+    [InlineData("addDays(values.next, -3) < values.due")]
+    [InlineData("coalesce(values.next, values.due) <= today()")]
+    [InlineData("values.status == 'Alert' or values.next < today()")]
+    [InlineData("values.next > null")]
+    [InlineData("addDays(today(), 30)")]
+    [InlineData("addDays(values.next, 1)")]
+    [InlineData("addDays('2026-11-16T08:00', 1)")]
+    [InlineData("addDays(null, 1)")]
+    [InlineData("addDays('none', 1)")]
     public void Nulls_coalesce_and_mixed_numbers_give_the_engines_answer(string source)
     {
         var failures = new List<string>();
@@ -180,6 +210,17 @@ public sealed class ExpressionLinqTests
     [InlineData("min(1, 2, 3, 4, 5)")]
     [InlineData("values.unknown == 1")]
     [InlineData("user.name == 'x'")]
+    // SCRUM-1177: dates mix only with dates and a literal day
+    [InlineData("values.due < '2026-11'")]                // a text that is not a day is ordered as text by Eval
+    [InlineData("values.due == values.status")]
+    [InlineData("values.due < values.qty")]
+    [InlineData("addDays(values.due, 1.5)")]              // a database adds whole days
+    [InlineData("addDays(values.due, values.qty)")]
+    [InlineData("addDays(values.qty, 1)")]
+    [InlineData("values.due + 1")]
+    [InlineData("values.due and true")]
+    [InlineData("year(values.due)")]
+    [InlineData("diffDays(values.due, today())")]
     public void A_part_the_database_cannot_run_the_engines_way_is_not_translatable(string source)
     {
         var compiled = ExpressionCompiler.Compile(source, Roots);

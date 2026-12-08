@@ -3,6 +3,12 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-08 - SCRUM-1177: dates, today() and addDays in the database form of an expression (hamid)
+
+### Changed
+
+- SCRUM-1177 (Robust DEC B9, engine turn): `CompiledExpression.ToLinq` translates date fields (their day), date comparisons and ordering, `today()` (a constant of the query) and `addDays(date, n)` with a whole number of days, so a `$expr` filter or a sortable computed column may compare dates with today (`NextDueDate <= addDays(today(), 30)`). The expression engine itself, its browser twin and the shared cases are unchanged.
+
 ## 2026-12-08 - SCRUM-1038: the development pattern is renamed Robust Flexible DEC (hamid)
 
 ### Changed
