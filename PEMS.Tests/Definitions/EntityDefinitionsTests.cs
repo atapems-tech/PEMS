@@ -993,12 +993,12 @@ public sealed class EntityDefinitionsTests
         var (scopes, db) = Setup(); SeedStockAndCrews(db);
         var grid = new EntityGridProvider(scopes, Stocked);
         // a computed comparison of two columns of the row (low stock), next to a plain equality and an operator
-        Assert.Equal([2], await WhereIds(grid, "MaterialStock", "materialStockId", """{ "$expr": "OnHandQuantity - ReservedQuantity <= ReorderPoint", "IsActive": true }"""));
-        Assert.Equal([1, 2], await WhereIds(grid, "MaterialStock", "materialStockId", """{ "OnHandQuantity": { "gte": 6 } }"""));
+        Assert.Equal(new[] { 2 }, await WhereIds(grid, "MaterialStock", "materialStockId", """{ "$expr": "OnHandQuantity - ReservedQuantity <= ReorderPoint", "IsActive": true }"""));
+        Assert.Equal(new[] { 1, 2 }, await WhereIds(grid, "MaterialStock", "materialStockId", """{ "OnHandQuantity": { "gte": 6 } }"""));
         // a field of the parent row: members of active crews
-        Assert.Equal([1], await WhereIds(grid, "CrewMember", "crewMemberId", """{ "Crew.IsActive": true }"""));
+        Assert.Equal(new[] { 1 }, await WhereIds(grid, "CrewMember", "crewMemberId", """{ "Crew.IsActive": true }"""));
         // the signed-in user's values come from the request on the server; without the value nothing matches
-        Assert.Equal([2], await WhereIds(grid, "Crew", "crewId", """{ "Code": "$user.name" }""", user: "C2"));
+        Assert.Equal(new[] { 2 }, await WhereIds(grid, "Crew", "crewId", """{ "Code": "$user.name" }""", user: "C2"));
         Assert.Empty(await WhereIds(grid, "Crew", "crewId", """{ "Code": "$user.name" }""", user: null));
         Assert.Empty(await WhereIds(grid, "CrewMember", "crewMemberId", """{ "EmployeeId": "$user.employeeId" }"""));   // no employee linked here
     }
