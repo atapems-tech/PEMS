@@ -56,7 +56,7 @@ public class DynamicSidebarTests
         {
             foreach (var d in all.Where(x => x.ParentKey == parent).OrderBy(x => x.SortOrder))
             {
-                lines.Add(string.Join(" | ", new string(' ', depth * 2) + d.Key, d.Kind, d.ExternalPath ?? "", d.Icon ?? "", d.TitleKey, d.VisibilityRule));
+                lines.Add(string.Join(" | ", new string(' ', depth * 2) + d.Key, d.Kind.ToLowerInvariant(), d.ExternalPath ?? "", d.Icon ?? "", d.TitleKey, d.VisibilityRule));
                 if (d.Kind != NavigationMenuItemKinds.Link) Walk(d.Key, depth + 1);
             }
         }
