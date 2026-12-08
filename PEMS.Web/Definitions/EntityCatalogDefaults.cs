@@ -91,7 +91,9 @@ internal static class EntityCatalogDefaults
             .ReadFields("TableExtraction.View", "TagNumber")   // SCRUM-1132 (Robust DEC B11): the matched equipment tag of a table extraction row (TablePage.BatchRows checked TableExtraction.View)
             .ReadFields("CMFinding.View", "TagNumber")   // SCRUM-1083 (B8, coordinator approval, B6 closed): the equipment tag of the findings list, read with CMFinding.View as Finding.List did
             // SCRUM-1089 (B8, coordinator approval, B6 closed): the "Tag - Name" equipment choices of the RCM decision apply form, the class's equipment, read with RCMFMEA.View as RcmFmeaPage.EquipmentOptions checked
-            .ReadFields("RCMFMEA.View", "TagNumber", "Name", "IsActive", "EquipmentClassId"))
+            .ReadFields("RCMFMEA.View", "TagNumber", "Name", "IsActive", "EquipmentClassId")
+            // SCRUM-1086 (B8, coordinator approval): the equipment tag of the inspection fleet list, read with Inspection.View as Inspection.Fleet did
+            .ReadFields("Inspection.View", "TagNumber"))
         .Add<EngineeringDocument>("DocumentId", e => e.Read("EngineeringDocuments.View").Readable("ProjectId", "DisciplineId", "DocumentNo", "Title", "Status", "CommentStatus", "IsActive", "CreatedDate",
             "ModifiedDate", "ApprovedDate", "PlannedDate", "ActualDate")   // R6 (D-944-07): the Documents count of a project, read as the engineering documents list; B11 (SCRUM-1135): the fields the reports, executive and home figures of B3 read, with the Status/CommentStatus of the PendingApproval, Rejected and ReturnedWithComments rules
             // B5 PPL (SCRUM-1093, B11 OK): the Documents count of the disciplines grid, every document with a discipline as DisciplineMaster.List counted them for DisciplineMaster.View
@@ -299,7 +301,11 @@ internal static class EntityCatalogDefaults
         // same right reads them here, and only what the finding copies is readable (the reading's point gives the equipment)
         .Add<ConditionReading>("ConditionReadingId", e => e.Read("CMFinding.Create").Readable("ConditionMonitoringPointId", "ReadingDate", "EvaluationStatus"))
         .Add<ConditionMonitoringPoint>("ConditionMonitoringPointId", e => e.Read("CMFinding.Create").Readable("EquipmentId"))
-        .Add<InspectionRecord>("InspectionRecordId", e => e.Read("CMFinding.Create").Readable("EquipmentId", "InspectionDate", "Condition", "Result"))
+        .Add<InspectionRecord>("InspectionRecordId", e => e.Read("CMFinding.Create").Readable("EquipmentId", "InspectionDate", "Condition", "Result",
+                // SCRUM-1086 (B8): the inspection fleet list (Inspection.Fleet checked Inspection.View); Read stays CMFinding.Create because copyFrom checks the entity's read permission
+                "InspectionType", "Inspector", "MeasurementValue", "MeasurementUnit", "LowerLimit", "UpperLimit", "NextInspectionDate", "Recommendation", "Description", "IsActive")
+            .ReadFields("Inspection.View", "EquipmentId", "InspectionType", "InspectionDate", "Inspector", "MeasurementValue", "MeasurementUnit", "LowerLimit", "UpperLimit", "NextInspectionDate",
+                "Recommendation", "Description", "IsActive"))
         // Robust DEC B8 REL (SCRUM-1089): the functional requirements and failures of the RCM class page, with the permissions IRcmFmeaOperations / IRcmFmeaPagesOperations checked
         // (read RCMFMEA.View, create RCMFMEA.Edit); Writable is what CreateFunctionalRequirement and CreateFunctionalFailure wrote from the form
         .Add<FunctionalRequirement>("FunctionalRequirementId", e => e.Read("RCMFMEA.View").Create("RCMFMEA.Edit")
