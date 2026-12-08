@@ -3,6 +3,12 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-08 - SCRUM-1189: an operator object inside a where is not a text (hamid)
+
+### Fixed
+
+- SCRUM-1189: the bilingual text check (`FileDefinitionStore.CheckTexts` at start-up and `tools/module-guard/guard.py` in CI) read an operator object of a fixed `where` such as `{ "ne": "Closed" }` or `{ "lt": "$now" }` as a one-language text, because `ne`, `lt` and `eq` look like language codes, so such a definition was refused. Nothing whose pointer contains `/where/` is a text now (entries, operator objects, the conditions of a `none` test). Guard self-test added (it fails without the fix). B7's `notIn` workaround stays as it is. Engine change.
+
 ## 2026-12-08 - SCRUM-1177: dates, today() and addDays in the database form of an expression (hamid)
 
 ### Changed
