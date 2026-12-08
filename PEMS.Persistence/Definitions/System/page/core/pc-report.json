@@ -164,8 +164,8 @@
               {
                 "field": "sectionId",
                 "source": "/d/pc-report-sections-filter",
-                "valueField": "value",
-                "labelField": "label"
+                "valueField": "sectionId",
+                "labelField": "code"
               },
               {
                 "field": "employeeId",

@@ -132,12 +132,6 @@ public sealed class PartCatalogueOperations(IPartCatalogueLookupService lookups,
     public async Task<List<PcReportEquipmentPartRow>> ReportPartsAsync(List<string> userRoles, string userName, string? period = null, DateTime? from = null, DateTime? to = null, int? sectionId = null, string? requestType = null, string? status = null, int? employeeId = null, int? equipmentId = null)
         => (await ReportAsync(userRoles, userName, period, from, to, sectionId, requestType, status, employeeId, equipmentId)).Equipment.Parts.Take(PcReportViewModel.PageRows).ToList();
 
-    public async Task<List<ReportChoiceRow>> ReportSectionsAsync(List<string> userRoles)
-    {
-        await RequireAsync(userRoles, ReportActions);
-        return (await lookups.GetSectionsAsync()).Select(s => new ReportChoiceRow(s.Id.ToString(CultureInfo.InvariantCulture), s.Text)).ToList();
-    }
-
     public async Task<List<ReportChoiceRow>> ReportEmployeesAsync(List<string> userRoles, string userName)
         => (await ReportAsync(userRoles, userName, null, null, null, null, null, null, null, null)).Employees.Select(e => new ReportChoiceRow(e.Id.ToString(CultureInfo.InvariantCulture), e.Text)).ToList();
 

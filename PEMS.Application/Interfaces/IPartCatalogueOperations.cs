@@ -98,9 +98,6 @@ public interface IPartCatalogueOperations
     [PEMS.Application.Common.PemsOperation("PartCatalogueReport", "Parts")]
     Task<List<PcReportEquipmentPartRow>> ReportPartsAsync(List<string> userRoles, string userName, string? period = null, DateTime? from = null, DateTime? to = null, int? sectionId = null, string? requestType = null, string? status = null, int? employeeId = null, int? equipmentId = null);
 
-    [PEMS.Application.Common.PemsOperation("PartCatalogueReport", "Sections")]
-    Task<List<ReportChoiceRow>> ReportSectionsAsync(List<string> userRoles);
-
     [PEMS.Application.Common.PemsOperation("PartCatalogueReport", "Employees")]
     Task<List<ReportChoiceRow>> ReportEmployeesAsync(List<string> userRoles, string userName);
 
