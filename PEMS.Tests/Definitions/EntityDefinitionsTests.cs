@@ -1373,16 +1373,16 @@ public sealed class EntityDefinitionsTests
     {
         var (scopes, db) = Setup(); SeedStockAndCrews(db);
         var grid = new EntityGridProvider(scopes, Stocked);
-        Assert.Equal([1], await ParamIds(grid, """{ "CrewId": "param:crewId" }""", ("f.crewId", "eq:1")));
-        Assert.Equal([2], await ParamIds(grid, """{ "CrewId": "param:crewId" }""", ("f.CREWID", "eq:2")));          // the name in any case; the filter is consumed, not a column of the grid
-        Assert.Equal([2], await ParamIds(grid, """{ "Crew.Code": "param:code" }""", ("f.code", "eq:C2")));            // on a path
-        Assert.Equal([1, 2], await ParamIds(grid, """{ "EmployeeId": { "in": ["param:a", "8"] } }""", ("f.a", "eq:7")));   // in a list
-        Assert.Equal([2], await ParamIds(grid, """{ "EmployeeId": { "gt": "param:a" } }""", ("f.a", "eq:7")));         // as an operator's value
+        Assert.Equal(new[] { 1 }, await ParamIds(grid, """{ "CrewId": "param:crewId" }""", ("f.crewId", "eq:1")));
+        Assert.Equal(new[] { 2 }, await ParamIds(grid, """{ "CrewId": "param:crewId" }""", ("f.CREWID", "eq:2")));          // the name in any case; the filter is consumed, not a column of the grid
+        Assert.Equal(new[] { 2 }, await ParamIds(grid, """{ "Crew.Code": "param:code" }""", ("f.code", "eq:C2")));            // on a path
+        Assert.Equal(new[] { 1, 2 }, await ParamIds(grid, """{ "EmployeeId": { "in": ["param:a", "8"] } }""", ("f.a", "eq:7")));   // in a list
+        Assert.Equal(new[] { 2 }, await ParamIds(grid, """{ "EmployeeId": { "gt": "param:a" } }""", ("f.a", "eq:7")));         // as an operator's value
         Assert.Empty(await ParamIds(grid, """{ "CrewId": "param:crewId" }"""));                                       // missing: no row (fail closed)
         Assert.Empty(await ParamIds(grid, """{ "CrewId": "param:crewId" }""", ("f.crewId", "eq: ")));                 // blank
         Assert.Empty(await ParamIds(grid, """{ "CrewId": "param:crewId" }""", ("f.crewId", "ne:1")));                 // only an equality names the parameter
-        Assert.Equal([2], await ParamIds(grid, """{ "CrewId": "param:crewId" }""", ("f.crewId", "2")));               // a filter without an operator is an equality
-        Assert.Equal([2], await ParamIds(grid, """{ "CrewId": { "gte": 2 } }"""));                                    // a where without parameters is as before
+        Assert.Equal(new[] { 2 }, await ParamIds(grid, """{ "CrewId": "param:crewId" }""", ("f.crewId", "2")));               // a filter without an operator is an equality
+        Assert.Equal(new[] { 2 }, await ParamIds(grid, """{ "CrewId": { "gte": 2 } }"""));                                    // a where without parameters is as before
     }
 
     [Fact]
