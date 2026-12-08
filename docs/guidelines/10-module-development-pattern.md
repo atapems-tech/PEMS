@@ -1,10 +1,10 @@
-# 10. Robust DEC - the development pattern of PEMS (a module is data)
+# 10. Robust Flexible DEC - the development pattern of PEMS (a module is data)
 
 Status: v2.0 - 2026-12-03 (owner decisions 2026-11-19, 2026-11-28/29, 2026-12-02 and 2026-12-03; [ADR-0017](../../plan/adr/0017-module-as-data.md), SCRUM-997, SCRUM-1038). **Section 0 is the one pattern every change follows**, a screen, a bug fix, a module, an engine or a component change; sections 1 to 8 apply it to a module. Read it before any task that changes product behaviour.
 
-## 0. Robust DEC: the one pattern (owner 2026-12-03, SCRUM-1038)
+## 0. Robust Flexible DEC: the one pattern (owner 2026-12-03, SCRUM-1038)
 
-**Robust DEC** = **D**ata -> **E**ngines -> **C**omponents, made **robust** by the robust-flexibility ladder **Use -> Extend -> Create**. It is the one name for what the guidelines wrote under four names; those names stay as the names of its parts (0.4).
+**Robust Flexible DEC** = **D**ata -> **E**ngines -> **C**omponents, made **robust and flexible** by the robust-flexibility ladder **Use -> Extend -> Create**. Until 2026-12-08 it was called **Robust DEC** (owner renamed it); older code comments, CHANGELOG entries, plan rows and the SCRUM-1038 audit snapshot keep that name. It is the one name for what the guidelines wrote under four names; those names stay as the names of its parts (0.4).
 
 ### 0.1 The flow
 
@@ -49,7 +49,7 @@ Database (definitions + records)  ->  Engines (page, form, data, action, workflo
 | The ladder: **robust flexibility** (2026-11-28/29) | this section 0.2 rule 5; for UI chapter 2 section 1; for a bug chapter 0 section 3a step 2a | use, extend, create; no fallback |
 | The Extend step for a look: **Typed Baseline** (2026-12-02/03) | chapter 2 section 1 | `variant` and `size` on every component, the default is the baseline |
 | Data for a module: **a module is data** (ADR-0017) | sections 1 to 8 below, the how-to | record types, lists, workflows, permissions, help, switch |
-| Restoring the baseline: **rebaselining** | chapter 7 section 6a, skill `pems-rebaselining` | Robust DEC applied to bring back every baseline capability |
+| Restoring the baseline: **rebaselining** | chapter 7 section 6a, skill `pems-rebaselining` | Robust Flexible DEC applied to bring back every baseline capability |
 
 ### 0.5 Never (there is no fallback)
 
@@ -65,11 +65,11 @@ A controller, Razor view, script, style or handler written for one screen; `if (
 
 ### 0.7 One line in every pull request
 
-`Robust DEC: layer = data | component | engine; ladder = use | extend (input: ...) | create (candidates: ...); texts fa+en: yes` - next to the change manifest (`migration:`, `feed:`, `definitions:`, `engine-change:`). The reviewer refuses a PR without it or with a fallback of 0.5.
+`Robust Flexible DEC: layer = data | component | engine; ladder = use | extend (input: ...) | create (candidates: ...); texts fa+en: yes` - next to the change manifest (`migration:`, `feed:`, `definitions:`, `engine-change:`). The reviewer refuses a PR without it or with a fallback of 0.5.
 
 ### 0.8 Measuring it
 
-The state of `main` against Robust DEC is the audit snapshot [docs/audit-snapshots/SCRUM-1038/robust-dec-audit.md](../audit-snapshots/SCRUM-1038/robust-dec-audit.md): what follows the pattern, what does not yet (with counts) and the backlog that closes each gap. The ratchet (`DefinitionRatchetTests`), the module guard and the bilingual start check only ever lower the numbers; a new snapshot is written when a gap class closes.
+The state of `main` against Robust Flexible DEC is the audit snapshot [docs/audit-snapshots/SCRUM-1038/robust-dec-audit.md](../audit-snapshots/SCRUM-1038/robust-dec-audit.md): what follows the pattern, what does not yet (with counts) and the backlog that closes each gap. The ratchet (`DefinitionRatchetTests`), the module guard and the bilingual start check only ever lower the numbers; a new snapshot is written when a gap class closes.
 
 ## 1. The rule in one paragraph
 
@@ -105,7 +105,7 @@ A controller, a Razor view or page, a static script or style, a domain entity cl
 ## 4. When the engines or the library cannot express what you need
 
 1. **Inventory first**: the kinds above, `python tools/definition-audit/audit.py`, the component registry (`PEMS.UI`, `UiKeys`), the handler and provider keys (`DefinitionKinds`, `DefinitionActions`), chapter 4 section 7.
-2. Climb the Robust DEC ladder (section 0.2 rule 5): **use** an existing capability; **extend** the closest one with an optional, backwards-compatible input (a `variant`/`size` for a look); **create** a new generic capability only when nothing fits (chapter 2 section 1, chapter 4 section 7).
+2. Climb the Robust Flexible DEC ladder (section 0.2 rule 5): **use** an existing capability; **extend** the closest one with an optional, backwards-compatible input (a `variant`/`size` for a look); **create** a new generic capability only when nothing fits (chapter 2 section 1, chapter 4 section 7).
 3. **Ask** with a Jira issue under the engine epic (SCRUM-7), worded generically ("a grid column that shows a progress bar", never "the strategy page needs ..."), listing the consumers. Search first; add yourself as a consumer of an existing issue (rule 28).
 4. **Continue** with everything that can already be expressed; never wait idle and never work around the gap with module code (chapter 0, dependency rule).
 5. The engine or library change is its own branch and pull request, declared with `engine-change: SCRUM-n` in the description, with tests (run at the owner's go) and a registry/manifest row where the library requires one.
