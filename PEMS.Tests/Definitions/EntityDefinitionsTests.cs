@@ -744,7 +744,7 @@ public sealed class EntityDefinitionsTests
         Assert.Equal(["DisciplineId", "Name"], Fields("Discipline", "ProcurementPackage.View"));
         Assert.Equal(["Description", "IsActive", "IsStockItem", "MaterialCode", "MaterialItemId"], Fields("MaterialItem", "IRN.Create"));
         Assert.Equal(["Description", "EquipmentId", "TagNumber"], Fields("Equipment", "WorkOrder.View"));
-        Assert.Equal(["Name", "TeamId"], Fields("Team", "WorkOrder.View"));
+        Assert.Equal(["IsActive", "Name", "TeamId"], Fields("Team", "WorkOrder.View"));   // SCRUM-1098: IsActive for the active teams of the maintenance calendar filter
         Assert.Equal(["DocumentId", "DocumentNo", "IsActive", "ModifiedDate", "Status", "Title"], Fields("EngineeringDocument", "DCC.View"));
         // SCRUM-1181
         Assert.Equal(["EmployeeId", "FirstName", "IsActive", "LastName"], Fields("Employee", "ShiftHandover.View"));
