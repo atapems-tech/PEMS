@@ -446,10 +446,10 @@ internal static class EntityCatalogDefaults
             // SCRUM-1171: the requisition choices of pre-procurement and the procurement package edit form (B10, agreed by B9)
             .ReadFields("PreProcurement.View", "MRNumber", "Description", "Status", "IsActive", "ProcurementPackageId")
             .ReadFields("ProcurementPackage.Edit", "MRNumber", "Description", "Status", "IsActive", "ProcurementPackageId")
-            // SCRUM-1081 (B4 COR; B9 agrees): the requisition choices of the letter compose and register-incoming forms (LetterCompose.Requisitions checked Correspondence.Create)
-            .ReadFields("Correspondence.Create", "MRNumber", "CreatedDate")
             // B5 PPL (SCRUM-1105, B9 OK): the MR list of the discipline workspace (DisciplineWorkspace.Mrs checked DisciplineWorkspace.View)
-            .ReadFields("DisciplineWorkspace.View", "DisciplineId", "ProjectId", "MRNumber", "Status"))
+            .ReadFields("DisciplineWorkspace.View", "DisciplineId", "ProjectId", "MRNumber", "Status")
+            // SCRUM-1081 (B4 COR; B9 agrees): the requisition choices of the letter compose and register-incoming forms (LetterCompose.Requisitions checked Correspondence.Create)
+            .ReadFields("Correspondence.Create", "MRNumber", "CreatedDate"))
         // Robust DEC B4 COR, cartable (SCRUM-1075): a personal reminder and a personal routing rule belong to their owner (OwnerUserId): the owner alone reads, switches, completes and
         // deletes them, with no bypass, as the Cartable operations had it (they checked no permission: the signed-in user and the owner decide). The lists, add and save stay operations
         .Add<LetterReminder>("LetterReminderId", e => e.Owner("OwnerUserId").Readable("IsDone").Writable("IsDone"))
