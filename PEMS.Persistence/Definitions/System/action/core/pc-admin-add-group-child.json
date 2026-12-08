@@ -13,17 +13,47 @@
   },
   "payload": {
     "kind": "handler",
-    "handler": "operation.invoke",
+    "handler": "entity.create",
     "parameters": {
-      "model": "PartCatalogueAdmin",
-      "action": "AddGroupChild",
-      "args": {
-        "userRoles": "context:roles",
-        "employeeId": "context:employeeId",
-        "userId": "context:userId",
-        "parentGroupId": "field:parentGroupId",
-        "childGroupId": "field:childGroupId"
-      }
+      "entity": "PartCatalogueCommodityGroupChild",
+      "map": {
+        "parentGroupId": "ParentGroupId",
+        "childGroupId": "ChildGroupId"
+      },
+      "required": [
+        "ParentGroupId",
+        "ChildGroupId"
+      ],
+      "transform": {
+        "ParentGroupId": [
+          {
+            "kind": "copyFrom",
+            "entity": "PartCatalogueCommodityGroup",
+            "key": "parentGroupId",
+            "property": "CommodityGroupId"
+          }
+        ],
+        "ChildGroupId": [
+          {
+            "kind": "copyFrom",
+            "entity": "PartCatalogueCommodityGroup",
+            "key": "childGroupId",
+            "property": "CommodityGroupId"
+          }
+        ]
+      },
+      "unique": [
+        {
+          "fields": [
+            "ParentGroupId",
+            "ChildGroupId"
+          ],
+          "message": {
+            "en": "Already exists.",
+            "fa": "قبلاً ثبت شده است."
+          }
+        }
+      ]
     },
     "success": {
       "en": "Saved.",

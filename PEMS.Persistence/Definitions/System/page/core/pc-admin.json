@@ -356,7 +356,7 @@
                       "en": "Edit",
                       "fa": "ویرایش"
                     },
-                    "url": "/f/pc-admin-set-section?sectionId={id}&requiresSparePartsReview={raw.requiresSparePartsReview}&isActive={raw.isActive}",
+                    "url": "/f/pc-admin-set-section?id={id}&requiresSparePartsReview={raw.requiresSparePartsReview}&isActive={raw.isActive}",
                     "method": "get"
                   }
                 ]
@@ -433,7 +433,7 @@
                       "en": "Remove",
                       "fa": "حذف"
                     },
-                    "url": "/f/pc-admin-remove-section-group?mapId={id}",
+                    "url": "/f/pc-admin-remove-section-group?id={id}",
                     "method": "get"
                   }
                 ]
@@ -510,7 +510,7 @@
                       "en": "Remove",
                       "fa": "حذف"
                     },
-                    "url": "/f/pc-admin-remove-group-child?mapId={id}",
+                    "url": "/f/pc-admin-remove-group-child?id={id}",
                     "method": "get"
                   }
                 ]
@@ -652,7 +652,7 @@
                       "en": "Edit",
                       "fa": "ویرایش"
                     },
-                    "url": "/f/pc-admin-update-step?stepId={id}&order={raw.stepOrder}&isActive={raw.isActive}&conditionKey={raw.conditionKey}",
+                    "url": "/f/pc-admin-update-step?id={id}&order={raw.stepOrder}&isActive={raw.isActive}&conditionKey={raw.conditionKey}",
                     "method": "get"
                   },
                   {
@@ -736,7 +736,7 @@
                       "en": "Remove",
                       "fa": "حذف"
                     },
-                    "url": "/f/pc-admin-remove-approver?assignmentId={id}",
+                    "url": "/f/pc-admin-remove-approver?id={id}",
                     "method": "get"
                   }
                 ]
