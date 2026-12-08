@@ -1464,7 +1464,7 @@ public abstract class EntityWriteAction(IServiceScopeFactory scopes, EntityCatal
 
     /// <summary>
     /// SCRUM-1083 (B8, W1): reads what the copyFrom steps copy, before the transform runs (it is synchronous): each source row by the id in its key field, or by the id a nested source gives, with
-    /// the related entity's own read rights and row scope. A blank id copies nothing (the step is skipped); a row that does not exist, or that the user may not read, refuses the write.
+    /// the related entity's own read rights (SCRUM-1086: or a field grant covering the copied property) and row scope. A blank id copies nothing (the step is skipped); a row that does not exist, or that the user may not read, refuses the write.
     /// </summary>
     protected async Task<(Dictionary<JsonObject, object?> Copied, ActionOutcome? Refused)> CopiedAsync(PEMSDbContext db, JsonObject p, ActionInvocation invocation, CancellationToken ct)
     {
@@ -1493,10 +1493,12 @@ public abstract class EntityWriteAction(IServiceScopeFactory scopes, EntityCatal
         if (string.IsNullOrWhiteSpace(id)) return (null, null);
         var related = catalog.Get(EntityJson.Str(source["entity"]))!;
         using var scope = ActionScope.Open(scopes);
-        if (!await EntityAccess.CanReadAsync(scope.ServiceProvider, related, invocation.Roles, ct)) return (false, null);
+        // SCRUM-1086 (B8): the entity's read, or field grants that cover the property this step copies (a finding creator copies an inspection's date without reading the whole record)
+        var property = EntityJson.Str(source["property"])!;
+        if (await EntityAccess.ReadableAsync(scope.ServiceProvider, related, invocation.Roles, ct) is not { } readable || !EntityAccess.Covers(readable, related, [property])) return (false, null);
         var visible = related.RowScope is null ? null : await EntityRows.VisibleAsync(scope.ServiceProvider, db, related, invocation.Roles, invocation.UserName, ct, catalog: catalog);
         var row = await (Task<object?>)typeof(EntityWriteAction).GetMethod(nameof(ReadRow), BindingFlags.NonPublic | BindingFlags.Static)!.MakeGenericMethod(related.ClrType).Invoke(null, [db, related.KeyProperty, id, visible, ct])!;
-        return row is null ? (false, null) : (true, related.ClrType.GetProperty(EntityJson.Str(source["property"])!)!.GetValue(row));
+        return row is null ? (false, null) : (true, related.ClrType.GetProperty(property)!.GetValue(row));
     }
 
     private static async Task<object?> ReadRow<T>(PEMSDbContext db, string keyProperty, string id, LambdaExpression? visible, CancellationToken ct) where T : class

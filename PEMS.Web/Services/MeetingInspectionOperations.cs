@@ -26,9 +26,6 @@ public sealed class MeetingInspectionOperations(ITaskService tasks, IInspectionS
         return (true, null);
     }
 
-    public async Task<List<InspectionRow>> InspectionsAsync() => (await inspections.GetPagedFleetAsync(1, 500)).Items
-        .Select(i => new InspectionRow(i.InspectionRecordId, i.EquipmentId, i.TagNumber, i.InspectionType, i.InspectionDate, i.Inspector ?? "", i.MeasurementValue, i.MeasurementUnit ?? "", i.LowerLimit, i.UpperLimit, i.ConditionStatus, i.NextInspectionDate, i.DueStatus)).ToList();
-
     // Alert to work request: a one-click human action over the real work request service, never silent
     public async Task<(bool Success, string? Error)> RaiseWorkRequestAsync(int? employeeId, int inspectionRecordId)
     {

@@ -13,10 +13,65 @@
   },
   "payload": {
     "kind": "grid",
-    "provider": "operation",
+    "provider": "entity",
     "parameters": {
-      "model": "Inspection",
-      "action": "Fleet"
+      "entity": "InspectionRecord",
+      "fields": [
+        "EquipmentId",
+        "InspectionType",
+        "InspectionDate",
+        "Inspector",
+        "MeasurementValue",
+        "MeasurementUnit",
+        "LowerLimit",
+        "UpperLimit",
+        "NextInspectionDate",
+        "Recommendation",
+        "Description"
+      ],
+      "where": {
+        "IsActive": true
+      },
+      "lookups": [
+        {
+          "name": "tagNumber",
+          "entity": "Equipment",
+          "foreignKey": "EquipmentId",
+          "label": "TagNumber"
+        }
+      ],
+      "computed": [
+        {
+          "name": "isAlert",
+          "expression": "MeasurementValue < LowerLimit or MeasurementValue > UpperLimit",
+          "sortable": true
+        },
+        {
+          "name": "isOverdue",
+          "expression": "NextInspectionDate < today()",
+          "sortable": true
+        },
+        {
+          "name": "isDueSoon",
+          "expression": "NextInspectionDate <= addDays(today(), 30)",
+          "sortable": true
+        },
+        {
+          "name": "conditionStatus",
+          "expression": "if(isEmpty(MeasurementValue), \"Unknown\", if(isEmpty(LowerLimit) and isEmpty(UpperLimit), \"Unknown\", if(MeasurementValue < LowerLimit or MeasurementValue > UpperLimit, \"Alert\", \"Normal\")))"
+        },
+        {
+          "name": "dueStatus",
+          "expression": "if(isEmpty(NextInspectionDate), \"Unknown\", if(diffDays(today(), NextInspectionDate) > 0, \"Overdue\", if(diffDays(addDays(today(), 31), NextInspectionDate) > 0, \"DueSoon\", \"OK\")))"
+        }
+      ],
+      "sort": [
+        "-isAlert",
+        "-isOverdue",
+        "-isDueSoon",
+        "-InspectionDate"
+      ],
+      "limit": 50
     }
   }
 }
