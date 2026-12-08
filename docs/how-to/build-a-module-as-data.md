@@ -1,6 +1,6 @@
 # How to build a PEMS module as data
 
-For module builders (developers and agents). Pattern: **Robust DEC** (data -> engines -> components; use, extend, create), [guideline chapter 10 section 0](../guidelines/10-module-development-pattern.md#0-robust-dec-the-one-pattern-owner-2026-12-03-scrum-1038); develop with the files hot reload of section 0.6. Rule: [guideline chapter 10](../guidelines/10-module-development-pattern.md), decision: [ADR-0017](../../plan/adr/0017-module-as-data.md). A module is a set of JSON definitions; you write no C#, Razor, script or style.
+For module builders (developers and agents). Pattern: **Robust Flexible DEC** (data -> engines -> components; use, extend, create), [guideline chapter 10 section 0](../guidelines/10-module-development-pattern.md#0-robust-flexible-dec-the-one-pattern-owner-2026-12-03-scrum-1038); develop with the files hot reload of section 0.6. Rule: [guideline chapter 10](../guidelines/10-module-development-pattern.md), decision: [ADR-0017](../../plan/adr/0017-module-as-data.md). A module is a set of JSON definitions; you write no C#, Razor, script or style.
 
 ## 0. Before you start
 
@@ -263,7 +263,7 @@ Write a generic engine or component request (chapter 10 section 4), keep going w
 | Help articles and reference procedures | `help-article` | on `main` (SCRUM-985) |
 | Reuse of another module's record | a `lookup` to its record type (same `appKey` core) | on `main` |
 
-## 5. Converting a legacy family to Robust DEC: approach (a) (SCRUM-1096)
+## 5. Converting a legacy family to Robust Flexible DEC: approach (a) (SCRUM-1096)
 
 A **legacy family** is a definition-key prefix under `PEMS.Persistence/Definitions/System` (`meeting`, `letter`, `work`, ...) whose screens are already definitions, but whose reads and writes still call hand-written `[PemsOperation]` methods: provider `operation` / `operation-options` / `operation-file`, handler `operation.invoke` (audit SCRUM-1038, gap G1). Approach (a) changes **only where the data comes from**: the same tables, the same rights, the same behaviour, no data move. It is technical only: a domain question (an overlap, a better rule) becomes a backlog issue labelled `domain-decision`, and the conversion goes on as is.
 
@@ -289,7 +289,7 @@ A **legacy family** is a definition-key prefix under `PEMS.Persistence/Definitio
 4. **Delete the service** when nothing calls it: the `*Operations.cs` class or the `I*Service`, its interface in `PEMS.Application/Interfaces`, its DTO rows and its `Program.cs` registration. Grep first: other services, controllers, AI tools and tests may still use it. Keep only the methods something still calls.
 5. **Seeders**: list the family's `*Seeder.cs` files (the inventory prints them). A value list becomes `reference-data`, demo rows become `reference-data` with `sample: true`, then delete the seeder and its call. A family with no seeder says so in its issue.
 6. **Engine gaps**: when no generic input expresses a read or a write (a computed column, a side effect such as a notification), climb the ladder: **Extend** the closest provider or handler with an optional, backwards-compatible input under the engine lock, or keep that one operation and open a generic engine issue under SCRUM-7 ("a grid column computed from an expression", never "the meeting page needs ..."). Never write a family-specific branch in an engine.
-7. **Check and ship** (no build): `python tools/module-guard/guard.py --base origin/main`, `python tools/definition-audit/audit.py`, `python tools/plan-sync/plan_sync.py check`, a grep that the deleted types have no caller. Tests that need a build go into the QA checklist for the final build; update the tests that named the old operations. The PR body carries `Robust DEC: layer = data; ladder = use; texts fa+en: yes` (with `engine-change: SCRUM-n` for an engine slice).
+7. **Check and ship** (no build): `python tools/module-guard/guard.py --base origin/main`, `python tools/definition-audit/audit.py`, `python tools/plan-sync/plan_sync.py check`, a grep that the deleted types have no caller. Tests that need a build go into the QA checklist for the final build; update the tests that named the old operations. The PR body carries `Robust Flexible DEC: layer = data; ladder = use; texts fa+en: yes` (with `engine-change: SCRUM-n` for an engine slice).
 
 ### 5.2 Worked example: the `meeting` pilot (SCRUM-1100)
 
@@ -349,4 +349,4 @@ The page `meetings.json` keeps its layout; only the column keys follow the new r
 
 **What stays, and why.** Adding an action item calls `ITaskService.CreateAsync`, which also notifies the assignee and records who assigned it; the action-item list shows a computed "overdue" flag. No generic step sends a notification and no entity grid column is computed, so these two `Meeting.*` operations stay (on the task service, the task family's code) and the gap is a generic engine issue. The attendees stay for the read rule above. Everything else of `IMeetingService` and `MeetingService` is deleted, `MeetingDtos.cs` too. `meeting` has no seeder.
 
-**PR line:** `Robust DEC: layer = data; ladder = use (entity, entity.create, entity.update); texts fa+en: yes`.
+**PR line:** `Robust Flexible DEC: layer = data; ladder = use (entity, entity.create, entity.update); texts fa+en: yes`.

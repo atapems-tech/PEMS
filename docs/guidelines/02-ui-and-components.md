@@ -7,7 +7,7 @@ Read for any view, page, CSS, JS, form, table, modal, dashboard. Detailed standa
 
 ## 1. Robust flexibility for UI: use, modify, then create [R26]
 
-> **Robust DEC** ([chapter 10 section 0](10-module-development-pattern.md#0-robust-dec-the-one-pattern-owner-2026-12-03-scrum-1038)) is the one pattern: data -> engines -> registered components, ladder **Use -> Extend -> Create**. This section is that ladder for components: "modify" below is the **Extend** step, and Typed Baseline (`variant`, `size`, controlling inputs) is how a look or layout is extended.
+> **Robust Flexible DEC** ([chapter 10 section 0](10-module-development-pattern.md#0-robust-flexible-dec-the-one-pattern-owner-2026-12-03-scrum-1038)) is the one pattern: data -> engines -> registered components, ladder **Use -> Extend -> Create**. This section is that ladder for components: "modify" below is the **Extend** step, and Typed Baseline (`variant`, `size`, controlling inputs) is how a look or layout is extended.
 
 > Do **not** hand-write a new form control, table, modal, badge, empty state, KPI card or page header inside a page.
 > **Inventory and use** the registered library first; **modify** the closest reusable component when it almost fits; **create** a new registered generic component when the capability has no coherent existing home.
