@@ -528,6 +528,10 @@ internal static class EntityCatalogDefaults
         .Add<PartCatalogueTechnicalClass>("TechnicalClassId", e => e.Readable("Code", "Description", "IsActive"))
         .Add<PartCatalogueManufacturer>("ManufacturerId", e => e.Readable("Name", "IsLocal", "IsWrong", "IsActive"))
         .Add<PartCatalogueSupplier>("SupplierId", e => e.Readable("Name", "IsActive"))
+        // B2 PRD (Robust DEC, SCRUM-1072): production recipes, list and head with Production.View and create with Production.Create, the permissions the recipe operations checked
+        .Add<ProductionRecipe>("ProductionRecipeId", e => e.Read("Production.View").Create("Production.Create")
+            .Readable("Code", "Name", "ProductionProductId", "ProductCode", "ProductName", "VersionNumber", "ManufacturingMode", "BaseOutputQuantity", "BaseOutputUnit", "IsActive", "Notes")
+            .Writable("Code", "Name", "ProductionProductId", "ProductCode", "ProductName", "VersionNumber", "ManufacturingMode", "BaseOutputQuantity", "BaseOutputUnit", "Notes"))
         // Robust DEC B9 WHS (SCRUM-1070): the part catalogue admin grids and choices, read under PartCatalogue.Admin as the PartCatalogueAdmin operations checked
         .Add<PartCatalogueWorkflowStep>("WorkflowStepId", e => e.Read("PartCatalogue.Admin")
             .Readable("StepKey", "StepOrder", "NameEn", "NameFa", "Kind", "ApproverSource", "ConditionKey", "IsActive", "NeedsConfirmation"))

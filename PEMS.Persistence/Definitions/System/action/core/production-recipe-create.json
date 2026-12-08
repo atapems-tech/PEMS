@@ -13,21 +13,77 @@
   },
   "payload": {
     "kind": "handler",
-    "handler": "operation.invoke",
+    "handler": "entity.create",
     "parameters": {
-      "model": "ProductionRecipe",
-      "action": "Create",
-      "args": {
-        "code": "field:code",
-        "name": "field:name",
-        "productionProductId": "field:productionProductId",
-        "productCode": "field:productCode",
-        "productName": "field:productName",
-        "versionNumber": "field:versionNumber",
-        "manufacturingMode": "field:manufacturingMode",
-        "baseOutputQuantity": "field:baseOutputQuantity",
-        "baseOutputUnit": "field:baseOutputUnit",
-        "notes": "field:notes"
+      "entity": "ProductionRecipe",
+      "map": {
+        "code": "Code",
+        "name": "Name",
+        "productionProductId": "ProductionProductId",
+        "productCode": "ProductCode",
+        "productName": "ProductName",
+        "versionNumber": "VersionNumber",
+        "manufacturingMode": "ManufacturingMode",
+        "baseOutputQuantity": "BaseOutputQuantity",
+        "baseOutputUnit": "BaseOutputUnit",
+        "notes": "Notes"
+      },
+      "required": [
+        "Code",
+        "Name",
+        "BaseOutputQuantity"
+      ],
+      "transform": {
+        "VersionNumber": [
+          {
+            "kind": "default",
+            "value": 1,
+            "blankBelow": 1
+          }
+        ],
+        "ManufacturingMode": [
+          {
+            "kind": "default",
+            "value": "Hybrid"
+          }
+        ],
+        "BaseOutputUnit": [
+          {
+            "kind": "default",
+            "value": "EA"
+          }
+        ]
+      },
+      "defaults": {
+        "IsActive": true
+      },
+      "deny": [
+        {
+          "when": "number(values.baseOutputQuantity) != null and number(values.baseOutputQuantity) <= 0",
+          "message": {
+            "en": "Base output quantity must be greater than zero.",
+            "fa": "مقدار پایه خروجی باید بیشتر از صفر باشد."
+          }
+        }
+      ],
+      "unique": [
+        {
+          "fields": [
+            "Code",
+            "VersionNumber"
+          ],
+          "message": {
+            "en": "A production recipe with this code and version already exists.",
+            "fa": "فرمول تولید با این کد و نسخه از قبل وجود دارد."
+          }
+        }
+      ],
+      "validate": {
+        "model": "ProductionRecipe",
+        "action": "ValidateCreate",
+        "args": {
+          "productionProductId": "field:productionProductId"
+        }
       }
     },
     "success": {

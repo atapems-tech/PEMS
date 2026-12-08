@@ -41,30 +41,6 @@ public sealed class ProductionOperations(IProductionOrderService orders, IProduc
 
     public async Task<List<ProductionBatchRow>> BatchHeadAsync(int id) => await runs.GetBatchByIdAsync(id) is { } b ? [Row(b)] : [];
 
-    public async Task<List<ProductionRecipeRow>> RecipesAsync(string? search = null, string? mode = null)
-    {
-        var items = await recipes.ListAsync();
-        if (!string.IsNullOrWhiteSpace(mode))
-            items = items.Where(r => string.Equals(r.ManufacturingMode, mode.Trim(), StringComparison.OrdinalIgnoreCase)).ToList();
-        if (!string.IsNullOrWhiteSpace(search))
-        {
-            var term = search.Trim();
-            items = items.Where(r =>
-                r.Code.Contains(term, StringComparison.OrdinalIgnoreCase) ||
-                r.Name.Contains(term, StringComparison.OrdinalIgnoreCase) ||
-                (r.ProductCode?.Contains(term, StringComparison.OrdinalIgnoreCase) ?? false) ||
-                (r.ProductName?.Contains(term, StringComparison.OrdinalIgnoreCase) ?? false)).ToList();
-        }
-        return items
-            .Select(r => new ProductionRecipeRow(r.ProductionRecipeId, r.Code, r.Name, r.ProductCode ?? "", r.ProductName ?? "", r.VersionNumber, r.ManufacturingMode, r.BaseOutputQuantity, r.BaseOutputUnit, r.IsActive ? "Active" : "Inactive", r.ItemCount, r.IsActive))
-            .ToList();
-    }
-
-    public async Task<List<ProductionRecipeHeadRow>> RecipeHeadAsync(int id)
-        => await recipes.GetByIdAsync(id) is { } r
-            ? [new ProductionRecipeHeadRow(r.ProductionRecipeId, r.Code, r.Name, r.ProductCode ?? "", r.ProductName ?? "", r.VersionNumber, r.ManufacturingMode, r.BaseOutputQuantity, r.BaseOutputUnit, r.IsActive ? "Active" : "Inactive", r.Notes ?? "", r.IsActive, DateTime.UtcNow, r.CatalogProduct)]
-            : [];
-
     public async Task<List<ProductionRunVarianceRow>> RunVarianceAsync(int id)
     {
         var run = await runs.GetByIdAsync(id);
@@ -134,14 +110,8 @@ public sealed class ProductionOperations(IProductionOrderService orders, IProduc
         return planning.GetOeeSummaryAsync(start, end, workCenterId);
     }
 
-    public async Task<(bool Success, string? Error, int? ProductionRecipeId)> CreateRecipeAsync(
-        string code, string name, string? productCode, string? productName, int? versionNumber,
-        string? manufacturingMode, decimal baseOutputQuantity, string? baseOutputUnit, string? notes, int? productionProductId = null)
-    {
-        var created = await recipes.CreateAsync(new CreateProductionRecipeInput(
-            code, name, productCode, productName, versionNumber ?? 1,
-            string.IsNullOrWhiteSpace(manufacturingMode) ? "Hybrid" : manufacturingMode,
-            baseOutputQuantity, string.IsNullOrWhiteSpace(baseOutputUnit) ? "EA" : baseOutputUnit, notes, productionProductId));
-        return (true, null, created.ProductionRecipeId);
-    }
+    public async Task<(bool Success, string? Error)> ValidateRecipeCreateAsync(int? productionProductId = null)
+        => productionProductId is not int productId || await context.ProductionProducts.AsNoTracking().AnyAsync(p => p.ProductionProductId == productId && p.IsActive)
+            ? (true, null)
+            : (false, "The selected production product is not active or valid.");
 }
