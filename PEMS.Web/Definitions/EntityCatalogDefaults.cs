@@ -162,7 +162,10 @@ internal static class EntityCatalogDefaults
             .ReadFields("WorkOrder.View", "MaterialCode", "Description", "IsStockItem", "IsActive"))
         // Vendors (SCRUM-763): create, edit and activate / deactivate are the generic entity actions (the qualification and the risk stay on the vendor services)
         .Add<Vendor>("VendorId", e => e.Read("Vendors.View").Create("Vendors.Create").Edit("Vendors.Edit")
-            .Readable("Name", "VendorCode", "Country", "ContactName", "ContactEmail", "ContactPhone", "IsActive", "CreatedDate").Writable("Name", "VendorCode", "Country", "ContactName", "ContactEmail", "ContactPhone", "IsActive", "CreatedDate")
+            .Readable("Name", "VendorCode", "Country", "ContactName", "ContactEmail", "ContactPhone", "IsActive", "CreatedDate",
+                // SCRUM-1051 (B10): the risk and qualification the vendor list and details show (read only; set by their operations)
+                "RiskLevel", "RiskScore", "RiskAssessedDate", "QualificationStatus", "QualificationCategory", "QualificationEffectiveDate", "QualificationExpiryDate", "QualificationEvidenceReference", "QualificationNotes")
+            .Writable("Name", "VendorCode", "Country", "ContactName", "ContactEmail", "ContactPhone", "IsActive", "CreatedDate")
             // SCRUM-1171: the vendor choices of the purchase order, IRN, procurement package and tender forms (B10)
             .ReadFields("PurchaseOrder.Create", "Name", "IsActive").ReadFields("IRN.Create", "Name", "IsActive").ReadFields("ProcurementPackage.Edit", "Name", "IsActive").ReadFields("Tender.Edit", "Name", "IsActive")
             // SCRUM-1056: the vendor names of the invited vendors on the tender details page, shown to Tender.View users before (parity, B10)
@@ -415,9 +418,12 @@ internal static class EntityCatalogDefaults
             .Readable("DocumentId", "RevisionNo", "Status", "IssuedDate", "IsActive")
             .ReadFields("EngineeringDocuments.Edit", "DocumentId", "RevisionNo", "Status", "IsActive"))   // SCRUM-1135: the revision choices of the document form (EngDocForm.Revisions checked Edit)
         .Add<VDRItem>("DocumentId", e => e.Read("VDR.View")
-            .Readable("ProjectId", "DisciplineId", "VendorId", "WorkflowStatus", "IsActive", "CreatedDate"))
+            .Readable("ProjectId", "DisciplineId", "VendorId", "WorkflowStatus", "IsActive", "CreatedDate", "PlannedFirstIssueDate")
+            // SCRUM-1051 (B10, B11 agrees): the VDR item and overdue counts of the vendor list and details, shown to Vendors.View users before (parity)
+            .ReadFields("Vendors.View", "VendorId", "WorkflowStatus", "PlannedFirstIssueDate"))
         .Add<VDRSubmission>("VDRSubmissionId", e => e.Read("VDR.View")
-            .Readable("VDRItemId", "RevisionNo", "VendorActualIssuedDate", "ReviewCategory", "CreatedDate"))
+            .Readable("VDRItemId", "RevisionNo", "VendorActualIssuedDate", "ReviewCategory", "CreatedDate")
+            .ReadFields("Vendors.View", "VDRItemId"))   // SCRUM-1051 (B10, B11 agrees): "never submitted" of the vendor's overdue VDR count
         .Add<DocumentAttachment>("AttachmentId", e => e.Read("OCRProcessing.View")
             .Readable("AIStatus", "IntakeStage", "IsActive", "FileName", "FileExtension", "UploadDate")
             .ReadFields("TableExtraction.View", "FileName", "FileExtension", "UploadDate", "AIStatus", "IsActive"))   // SCRUM-1132: the attachment list of table extraction (TablePage.Attachments checked TableExtraction.View)
@@ -501,7 +507,8 @@ internal static class EntityCatalogDefaults
         // Robust DEC B10 PUR (SCRUM-1057): contracts, their notices to proceed and their documents, read only with Contracts.View, the permission the ContractPage list, head,
         // NTP and document operations checked; the fields those screens show and the reports read (B3). The lifecycle (review, approve, sign, NTP issue, terminate) stays on the operations
         .Add<Contract>("ContractId", e => e.Read("Contracts.View")
-            .Readable("ContractNo", "ProjectId", "VendorId", "ScopeOfWork", "ContractValue", "Currency", "StartDate", "EndDate", "Status", "RequiresInspection", "IsActive", "CreatedDate"))
+            .Readable("ContractNo", "ProjectId", "VendorId", "ScopeOfWork", "ContractValue", "Currency", "StartDate", "EndDate", "Status", "RequiresInspection", "IsActive", "CreatedDate")
+            .ReadFields("Vendors.View", "VendorId"))   // SCRUM-1051 (B10): the contract count of the vendor list and details, shown to Vendors.View users before (parity)
         .Add<ContractNTP>("ContractNTPId", e => e.Read("Contracts.View")
             .Readable("ContractId", "NTPNumber", "IssuedDate", "EffectiveStartDate", "Status"))
         .Add<ContractDocument>("DocumentId", e => e.Read("Contracts.View")

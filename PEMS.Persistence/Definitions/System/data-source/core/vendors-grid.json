@@ -2,7 +2,7 @@
   "kind": "data-source",
   "key": "vendors-grid",
   "appKey": "core",
-  "version": 1,
+  "version": 2,
   "title": {
     "en": "Vendors",
     "fa": "فروشندگان"
@@ -13,10 +13,58 @@
   },
   "payload": {
     "kind": "grid",
-    "provider": "operation",
+    "provider": "entity",
+    "permission": "Vendors.View",
     "parameters": {
-      "model": "Vendor",
-      "action": "List"
+      "entity": "Vendor",
+      "fields": [
+        "Name",
+        "VendorCode",
+        "Country",
+        "ContactName",
+        "RiskLevel",
+        "RiskScore",
+        "IsActive"
+      ],
+      "search": [
+        "Name",
+        "VendorCode",
+        "Country",
+        "ContactName",
+        "RiskLevel"
+      ],
+      "sort": [
+        "Name"
+      ],
+      "limit": 2000,
+      "counts": [
+        {
+          "name": "contracts",
+          "entity": "Contract",
+          "foreignKey": "VendorId"
+        },
+        {
+          "name": "vdrItems",
+          "entity": "VDRItem",
+          "foreignKey": "VendorId"
+        },
+        {
+          "name": "overdueVdrItems",
+          "entity": "VDRItem",
+          "foreignKey": "VendorId",
+          "where": {
+            "WorkflowStatus": {
+              "ne": "Closed"
+            },
+            "PlannedFirstIssueDate": {
+              "lt": "$now"
+            },
+            "Submissions": {
+              "none": true
+            }
+          }
+        }
+      ]
     }
   }
 }

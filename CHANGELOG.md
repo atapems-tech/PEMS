@@ -3,6 +3,12 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-04 - SCRUM-1051: Robust DEC B10, the vendor list and details on the entity grid (hamid)
+
+### Changed
+
+- SCRUM-1051: `vendors-grid` and `vendor-detail` read the Vendor registration with the generic `entity` provider (permission Vendors.View, as `Vendor.List` and `Vendor.Detail` checked) instead of the operations. The list keeps the order by name and the 2000-row cap. The counts `contracts`, `vdrItems` (every item, as before) and `overdueVdrItems` (not closed, planned before now, never submitted) are grid `counts`. Vendor makes its risk and qualification fields readable. Parity grants for Vendors.View: Contract `VendorId`, VDRItem `VendorId`, `WorkflowStatus` and `PlannedFirstIssueDate` (now readable), VDRSubmission `VDRItemId` (B11 agrees). On the vendor details page three record keys follow the row: `qualificationEffectiveDate`, `qualificationExpiryDate`, `qualificationEvidenceReference`. The qualification history and the two writes stay on their operations for now.
+
 ## 2026-12-08 - SCRUM-1067: part catalogue report section filter on the entity grid (hamid)
 
 ### Changed
