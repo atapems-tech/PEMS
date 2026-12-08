@@ -918,7 +918,7 @@ public sealed class EntityGridProvider(IServiceScopeFactory scopes, EntityCatalo
         foreach (var f in fields) if (type.GetProperty(f) is { } pi) map.TryAdd(f, pi);
         var body = ExpressionCompiler.Compile(expression, new HashSet<string>(map.Keys, StringComparer.OrdinalIgnoreCase))
             .ToLinq(n => map.TryGetValue(n, out var pi) ? Expression.Property(x, pi) : null);
-        if (body is ConstantExpression { Value: null }) throw new ExpressionException("type", "A sortable computed column gives a number, a text or true/false.");
+        if (body is ConstantExpression { Value: null }) throw new ExpressionException("type", "A sortable computed column gives a number, a text, true/false or a date.");
         return Expression.Lambda(body, x);
     }
 

@@ -537,30 +537,33 @@ public static class ExpressionCompiler
     // numbers are double? (a whole-number or decimal field is read as one, as ExpressionValues.Normalize reads it), null runs through + - * / and a minus, == and != are null-safe and
     // strict about kinds, an ordering with a null side is false, and null counts as false in and/or/not. Only the parts the database answers the same way are translated: literals,
     // fields, + - * /, a minus, == != < <= > >=, and/or/not, coalesce, abs, min and max. Anything else is "not-translatable": a list, an index, ?: and if, in, %, a division by anything
-    // but a number other than zero, an ordering of texts (a database orders by its collation), a field that is not a number, a text or a yes/no, the other functions, and a mix of
+    // but a number other than zero, an ordering of texts (a database orders by its collation), a field that is not a number, a text, a yes/no or a date, the other functions, and a mix of
     // kinds whose answer would depend on a null (Eval would give a value for null and a "type" error otherwise).
+    // SCRUM-1177 (B9, for B8's inspection priority): dates. A date field is its day (Eval reads a DateTime as "yyyy-MM-dd" text, so the time of day never counts), today() is the day of the
+    // clock given to ToLinq (a constant of the query, the "now" Eval would be given), and addDays(date, n) adds a whole number of days. Dates compare (== != < <= > >=) with dates, and with a
+    // text literal that is exactly a day ("2026-11-16"): Eval compares those as ISO texts, which orders them as days. Any other mix with a date stays not-translatable.
     internal static class Linq
     {
-        private enum Kind { Null, Number, Text, YesNo }
+        private enum Kind { Null, Number, Text, YesNo, Date }
 
         private readonly record struct Part(Lx.Expression E, Kind Kind);
 
         private static readonly Part Nothing = new(Lx.Expression.Constant(null, typeof(object)), Kind.Null);
 
-        public static Lx.Expression Translate(Node root, Func<string, Lx.Expression?> property) => Of(root, property).E;
+        public static Lx.Expression Translate(Node root, Func<string, Lx.Expression?> property, DateTime today) => Of(root, property, today.Date).E;
 
         private static ExpressionException No(string what) => new("not-translatable", $"{what} cannot be part of a database filter.");
 
-        private static Part Of(Node n, Func<string, Lx.Expression?> property) => n switch
+        private static Part Of(Node n, Func<string, Lx.Expression?> property, DateTime today) => n switch
         {
             Literal { Value: null } => Nothing,
             Literal { Value: double d } => new(Lx.Expression.Constant(d, typeof(double?)), Kind.Number),
             Literal { Value: string s } => new(Lx.Expression.Constant(s, typeof(string)), Kind.Text),
             Literal { Value: bool b } => new(Lx.Expression.Constant(b, typeof(bool?)), Kind.YesNo),
             Ident or Member => Field(n, property),
-            Unary u => OfUnary(u.Op, Of(u.Operand, property)),
-            Binary b => OfBinary(b.Op, Of(b.Left, property), Of(b.Right, property)),
-            Call c => OfCall(c.Name, c.Args.Select(a => Of(a, property)).ToList()),
+            Unary u => OfUnary(u.Op, Of(u.Operand, property, today)),
+            Binary b => OfBinary(b.Op, Of(b.Left, property, today), Of(b.Right, property, today)),
+            Call c => OfCall(c.Name, c.Args.Select(a => Of(a, property, today)).ToList(), today),
             Index => throw No("An index ([...])"),
             ArrayLit => throw No("A list"),
             Ternary => throw No("A choice (?:)"),
@@ -578,6 +581,11 @@ public static class ExpressionCompiler
             if (type == typeof(double)) return new(e.Type == typeof(double?) ? e : Lx.Expression.Convert(e, typeof(double?)), Kind.Number);
             if (type == typeof(int) || type == typeof(long) || type == typeof(short) || type == typeof(byte) || type == typeof(float) || type == typeof(decimal))
                 return new(Lx.Expression.Convert(e.Type == type ? Lx.Expression.Convert(e, typeof(double)) : e, typeof(double?)), Kind.Number);
+            if (type == typeof(DateTime))   // SCRUM-1177: its day, as Eval reads it ("yyyy-MM-dd")
+                return new(e.Type == type
+                    ? Lx.Expression.Convert(Lx.Expression.Property(e, nameof(DateTime.Date)), typeof(DateTime?))
+                    : Lx.Expression.Condition(Lx.Expression.Equal(e, Lx.Expression.Constant(null, e.Type)), Lx.Expression.Constant(null, typeof(DateTime?)),
+                        Lx.Expression.Convert(Lx.Expression.Property(Lx.Expression.Property(e, nameof(Nullable<DateTime>.Value)), nameof(DateTime.Date)), typeof(DateTime?))), Kind.Date);
             throw No($"\"{path}\" ({type.Name})");
         }
 
@@ -602,13 +610,16 @@ public static class ExpressionCompiler
             switch (op)
             {
                 case "and" or "or":
-                    if (l.Kind is Kind.Number or Kind.Text || r.Kind is Kind.Number or Kind.Text) throw No($"\"{op}\" of a number or a text");
+                    if (l.Kind is Kind.Number or Kind.Text or Kind.Date || r.Kind is Kind.Number or Kind.Text or Kind.Date) throw No($"\"{op}\" of a number, a text or a date");
                     return YesNo(op == "and" ? Lx.Expression.AndAlso(Truth(l), Truth(r)) : Lx.Expression.OrElse(Truth(l), Truth(r)));
-                case "==": return YesNo(Same(l, r));
-                case "!=": return YesNo(Lx.Expression.Not(Same(l, r)));
+                case "==" or "!=":
+                    (l, r) = DayLiterals(l, r);
+                    if ((l.Kind == Kind.Date && r.Kind == Kind.Text) || (r.Kind == Kind.Date && l.Kind == Kind.Text)) throw No($"\"{op}\" of a date and a text other than a day (\"yyyy-MM-dd\")");
+                    return YesNo(op == "==" ? Same(l, r) : Lx.Expression.Not(Same(l, r)));
                 case "<" or "<=" or ">" or ">=":
                     if (l.Kind == Kind.Null || r.Kind == Kind.Null) return YesNo(Lx.Expression.Constant(false));
-                    if (l.Kind != Kind.Number || r.Kind != Kind.Number) throw No("An ordering of anything but two numbers");
+                    (l, r) = DayLiterals(l, r);
+                    if (!(l.Kind == r.Kind && l.Kind is Kind.Number or Kind.Date)) throw No("An ordering of anything but two numbers or two dates");
                     var order = op switch
                     {
                         "<" => Lx.Expression.LessThan(l.E, r.E),
@@ -636,7 +647,7 @@ public static class ExpressionCompiler
             }
         }
 
-        private static Part OfCall(string name, List<Part> args)
+        private static Part OfCall(string name, List<Part> args, DateTime today)
         {
             var given = args.Where(a => a.Kind != Kind.Null).ToList();   // a null literal is never the answer of coalesce, min or max
             switch (name)
@@ -655,8 +666,39 @@ public static class ExpressionCompiler
                     if (given.Any(a => a.Kind != Kind.Number)) throw No($"{name} of anything but numbers");
                     if (given.Count > 4) throw No($"{name} of more than 4 values");   // each value is repeated in the comparisons that follow it
                     return new(given.Skip(1).Aggregate(given[0].E, (best, a) => Pick(best, a.E, name == "min")), Kind.Number);
+                case "today": return Day(today);   // SCRUM-1177: the clock of the query, as Eval's ctx.Now
+                case "addDays":
+                    // Eval: a date (the first 10 characters of a text) plus n days, null when the first is no date or n no number; here only a whole number of days (a database adds whole days)
+                    var start = args[0].Kind == Kind.Text && args[0].E is Lx.ConstantExpression { Value: string st } ? (TryDay(st, prefix: true, out var sd) ? Day(sd) : Nothing) : args[0];
+                    if (start.Kind == Kind.Null || args[1].Kind == Kind.Null) return Nothing;
+                    if (start.Kind != Kind.Date) throw No("addDays of anything but a date");
+                    if (args[1].E is not Lx.ConstantExpression { Value: double n } || n != Math.Floor(n) || Math.Abs(n) > 100000) throw No("addDays of anything but a whole number of days");
+                    if (start.E is Lx.ConstantExpression { Value: DateTime cd }) return Day(cd.AddDays(n));
+                    return new(Lx.Expression.Condition(IsNull(start), Lx.Expression.Constant(null, typeof(DateTime?)),
+                        Lx.Expression.Convert(Lx.Expression.Call(Lx.Expression.Property(start.E, nameof(Nullable<DateTime>.Value)), typeof(DateTime).GetMethod(nameof(DateTime.AddDays), [typeof(double)])!,
+                            Lx.Expression.Constant(n)), typeof(DateTime?))), Kind.Date);
                 default: throw No($"The function {name}");
             }
+        }
+
+        // SCRUM-1177: a day as a constant of the query
+        private static Part Day(DateTime d) => new(Lx.Expression.Constant(d.Date, typeof(DateTime?)), Kind.Date);
+
+        // Eval's TryDate: "yyyy-MM-dd", for addDays the first 10 characters of a longer text; a comparison takes a literal that is exactly a day
+        private static bool TryDay(string s, bool prefix, out DateTime d)
+        {
+            d = default;
+            if (s.Length < 10 || (!prefix && s.Length != 10)) return false;
+            return DateTime.TryParseExact(s[..10], "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out d);
+        }
+
+        // SCRUM-1177: next to a date, a text literal that is exactly a day is that day (Eval compares both as ISO texts, which order and match as days)
+        private static (Part, Part) DayLiterals(Part l, Part r)
+        {
+            static Part AsDay(Part p) => p.Kind == Kind.Text && p.E is Lx.ConstantExpression { Value: string s } && TryDay(s, prefix: false, out var d) ? Day(d) : p;
+            if (l.Kind == Kind.Date) r = AsDay(r);
+            if (r.Kind == Kind.Date) l = AsDay(l);
+            return (l, r);
         }
 
         // the smaller (or larger) of two numbers; a null one is passed over, as Eval passes over nulls
@@ -713,8 +755,12 @@ public sealed class CompiledExpression
     /// or <c>"values.amount"</c> for a dotted name), or null when there is none. The result is a <see cref="Nullable{Double}"/> (a number), a <see cref="string"/>, a
     /// <see cref="Nullable{Boolean}"/> (a condition; null counts as false) or a null constant, and it gives what <see cref="Evaluate"/> gives over the same values. A part without such a form
     /// throws <see cref="ExpressionException"/> with the code <c>not-translatable</c>; call it when the definition is checked, so the error comes before any request does.
+    /// SCRUM-1177: a date field gives a <see cref="Nullable{DateTime}"/> (its day); <c>today()</c> is the day of <see cref="DateTime.Today"/>, a constant of the query built now.
     /// </summary>
-    public Lx.Expression ToLinq(Func<string, Lx.Expression?> property) => ExpressionCompiler.Linq.Translate(_root, property);
+    public Lx.Expression ToLinq(Func<string, Lx.Expression?> property) => ToLinq(property, DateTime.Today);
+
+    /// <summary>SCRUM-1177: <c>ToLinq(property)</c> with the clock of <c>today()</c> given, the <c>now</c> an <see cref="ExpressionContext"/> of the same request would have.</summary>
+    public Lx.Expression ToLinq(Func<string, Lx.Expression?> property, DateTime today) => ExpressionCompiler.Linq.Translate(_root, property, today);
 
     /// <summary>For conditions (visible, required, readonly): true, false or nothing (= false); any other result is an error.</summary>
     public bool EvaluateCondition(ExpressionContext context)
