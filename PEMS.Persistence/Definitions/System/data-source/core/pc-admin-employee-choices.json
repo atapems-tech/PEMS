@@ -12,16 +12,19 @@
     "fa": "کاتالوگ قطعه: کارمندان"
   },
   "payload": {
-    "kind": "grid",
-    "provider": "operation",
+    "kind": "provider",
+    "provider": "entity-options",
     "parameters": {
-      "model": "PartCatalogueAdmin",
-      "action": "EmployeeChoices",
-      "args": {
-        "userRoles": "context:roles",
-        "employeeId": "context:employeeId",
-        "userId": "context:userId"
-      }
-    }
+      "entity": "Employee",
+      "value": "EmployeeId",
+      "label": "{PersonnelCode} - {FirstName} {LastName}",
+      "active": "IsActive",
+      "orderBy": [
+        "LastName",
+        "FirstName"
+      ],
+      "limit": 5000
+    },
+    "permission": "PartCatalogue.Admin"
   }
 }

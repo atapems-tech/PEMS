@@ -48,9 +48,6 @@ public interface IPartCatalogueAdminOperations
     /// <summary>SCRUM-947: the resolver diagnosis as rows (state, selected, eligible, excluded) for the diagnosis page; empty until a responsibility and a requester are chosen.</summary>
     [PEMS.Application.Common.PemsOperation("PartCatalogueAdmin", "PreviewLines")]
     Task<List<PcAdminPreviewLine>> PreviewLinesAsync(List<string> userRoles, int? employeeId, int? userId, string? key = null, int? requesterEmployeeId = null, int? commodityGroupId = null);
-    /// <summary>SCRUM-947: the people and the commodity groups to choose on the diagnosis page.</summary>
-    [PEMS.Application.Common.PemsOperation("PartCatalogueAdmin", "EmployeeChoices")]
-    Task<List<ReportChoiceRow>> EmployeeChoicesAsync(List<string> userRoles, int? employeeId, int? userId);
     [PEMS.Application.Common.PemsOperation("PartCatalogueAdmin", "Preview")]
     Task<object?> PreviewAsync(List<string> userRoles, int? employeeId, int? userId, string key, int requesterEmployeeId, int? commodityGroupId = null);
 
