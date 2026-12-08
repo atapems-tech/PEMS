@@ -3,6 +3,38 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-04 - SCRUM-1130: the DCC documents waiting for issue run on the entity grid with a 10-row limit (hamid)
+
+### Changed
+
+- SCRUM-1130 (Robust DEC B11 dcc): the DCC page reads its "documents waiting for issue" list (the 10 most recently modified approved documents) through the entity grid with a 10-row limit, under a DCC.View read grant on EngineeringDocument. DocumentPage.DccPendingIssue is removed.
+
+## 2026-12-04 - SCRUM-1070: part catalogue admin grids on the generic entity grid (hamid)
+
+### Changed
+
+- SCRUM-1070 (Robust DEC B9): the part catalogue admin sections, workflow steps and group 2 map grids and the diagnosis page's commodity group choices read the generic `entity` grid under PartCatalogue.Admin; three part catalogue tables registered read only under that permission; PartCatalogueAdmin.Sections, Steps, Group2Maps, CommodityGroupChoices and the uncalled SectionChoices (with `pc-admin-section-choices`) removed.
+
+## 2026-12-04 - SCRUM-1129: Robust DEC B7, the work order review findings on the entity grid (hamid)
+
+### Changed
+
+- SCRUM-1129: `work-order-findings` is an `entity` grid over `WorkOrderDisciplineFinding` (newest response first) with the discipline name as a lookup. The work order details page filters it by `workOrderId` and reads `cycleNumber`, `failureModeCode` and `failureCauseCode`. `WorkOrderDisciplineFinding` is registered read only under `WorkOrder.View`, the permission `WorkOrderDetail.Findings` checked; the discipline name is already granted to it (SCRUM-1129).
+
+### Removed
+
+- SCRUM-1129: `WorkOrderDetail.Findings` and its `WorkOrderFindingRow`.
+
+## 2026-12-04 - SCRUM-1129: Robust DEC B7, the work order labor grid on the entity provider (hamid)
+
+### Changed
+
+- SCRUM-1129: `work-order-labor` is an `entity` grid over `WorkOrderLabor` (active entries, newest work date first) with the employee ("First Last") and the team as lookups. The work order details page filters it by `workOrderId`, keys it by `workOrderLaborId`, and reads the cost column as `laborCost`. `WorkOrderLabor` is registered read only under `WorkOrder.View`, the permission `WorkOrderDetail.Labor` checked.
+
+### Removed
+
+- SCRUM-1129: `WorkOrderDetail.Labor` and its `WorkOrderLaborRow`.
+
 ## 2026-12-04 - SCRUM-1051: Robust DEC B10, a count's path or none test under a read grant (hamid)
 
 ### Changed

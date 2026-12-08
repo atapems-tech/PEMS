@@ -256,9 +256,6 @@ public sealed class DocumentPagesOperations(
         return [new DccCountsRow(1, pending, unlinked)];
     }
 
-    public async Task<List<DccPendingDocRow>> DccPendingIssueAsync()
-        => await context.EngineeringDocuments.AsNoTracking().Where(x => x.IsActive && x.Status == "Approved").OrderByDescending(x => x.ModifiedDate).Take(10).Select(x => new DccPendingDocRow(x.DocumentId, x.DocumentNo, x.Title, x.ModifiedDate)).ToListAsync();
-
     public async Task<List<DccLetterRow>> DccUnlinkedAsync()
         => await context.Letters.AsNoTracking().Where(l => l.IsActive && l.LetterType == "Incoming" && l.RelatedDocumentId == null && l.RelatedMRId == null && !l.Links.Any())
             .OrderByDescending(l => l.LetterDate).Take(15).Select(l => new DccLetterRow(l.LetterId, l.LetterNumber, l.Sender, l.Subject, l.LetterDate, "")).ToListAsync();

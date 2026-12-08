@@ -16,7 +16,6 @@ public sealed record WorkOrderActionRow(string Id, string Label, string ToStage,
 public sealed record WorkOrderWorkflowHistoryRow(int Id, DateTime When, string Action, string From, string To, string By, string? Comment);
 public sealed record WorkOrderStatusHistoryRow(int Id, DateTime When, string FromStatus, string ToStatus, string? Reason, string By);
 
-public sealed record WorkOrderLaborRow(int Id, DateTime WorkDate, string Employee, string? Team, decimal RegularHours, decimal OvertimeHours, decimal Cost, string? Notes);
 public sealed record WorkOrderSpareRow(int Id, string Material, decimal Quantity, decimal? UnitCost, decimal? TotalCost, decimal ReturnedQuantity, DateTime UsageDate, bool CanReturn);
 public sealed record WorkOrderTaskRow(int Id, int Number, string Title, string? Description, bool Done, string? CompletedBy, DateTime? CompletedDate, bool CanComplete, bool CanReopen);
 public sealed record WorkOrderSkillRow(int Id, string Skill, string? MinimumLevel, decimal? PlannedHours, bool CanRemove);
@@ -24,7 +23,6 @@ public sealed record WorkOrderMaterialRow(int Id, string Material, decimal Requi
 public sealed record WorkOrderIntakeRow(int Id, string State, bool CanRequest, bool IsOpen);
 public sealed record WorkOrderCrewRow(int Id, string Code, string Name, string Members);
 public sealed record WorkOrderReviewRow(int Id, string Discipline, string Status, bool CanRespond);
-public sealed record WorkOrderFindingRow(int Id, string Discipline, int Cycle, string Decision, string? Findings, string? FailureMode, string? FailureCause, DateTime RespondedDate);
 public sealed record WorkOrderChoiceRow(string Value, string Label);
 
 /// <summary>SCRUM-831: the read side of WorkOrderController.Details, in sections (the page is a definition over these rows; the commands are the existing work-order-* actions). WorkOrder.View is the right the controller checked.</summary>
@@ -44,9 +42,6 @@ public interface IWorkOrderDetailsOperations
 
     [PEMS.Application.Common.PemsOperation("WorkOrderDetail", "StatusHistory", "WorkOrder.View")]
     Task<List<WorkOrderStatusHistoryRow>> StatusHistoryAsync(int id);
-
-    [PEMS.Application.Common.PemsOperation("WorkOrderDetail", "Labor", "WorkOrder.View")]
-    Task<List<WorkOrderLaborRow>> LaborAsync(int id);
 
     [PEMS.Application.Common.PemsOperation("WorkOrderDetail", "Spares", "WorkOrder.View")]
     Task<List<WorkOrderSpareRow>> SparesAsync(int id);
@@ -68,9 +63,6 @@ public interface IWorkOrderDetailsOperations
 
     [PEMS.Application.Common.PemsOperation("WorkOrderDetail", "Review", "WorkOrder.View")]
     Task<List<WorkOrderReviewRow>> ReviewAsync(int id);
-
-    [PEMS.Application.Common.PemsOperation("WorkOrderDetail", "Findings", "WorkOrder.View")]
-    Task<List<WorkOrderFindingRow>> FindingsAsync(int id);
 
     [PEMS.Application.Common.PemsOperation("WorkOrderDetail", "TeamOptions", "WorkOrder.View")]
     Task<List<WorkOrderChoiceRow>> TeamOptionsAsync(int id);

@@ -13,10 +13,22 @@
   },
   "payload": {
     "kind": "grid",
-    "provider": "operation",
+    "provider": "entity",
     "parameters": {
-      "model": "DocumentPage",
-      "action": "DccPendingIssue"
+      "entity": "EngineeringDocument",
+      "fields": [
+        "DocumentNo",
+        "Title",
+        "ModifiedDate"
+      ],
+      "where": {
+        "IsActive": true,
+        "Status": "Approved"
+      },
+      "sort": [
+        "-ModifiedDate"
+      ],
+      "limit": 10
     }
   }
 }

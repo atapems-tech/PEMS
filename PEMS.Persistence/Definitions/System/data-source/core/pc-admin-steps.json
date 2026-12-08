@@ -13,15 +13,24 @@
   },
   "payload": {
     "kind": "grid",
-    "provider": "operation",
+    "provider": "entity",
     "parameters": {
-      "model": "PartCatalogueAdmin",
-      "action": "Steps",
-      "args": {
-        "userRoles": "context:roles",
-        "employeeId": "context:employeeId",
-        "userId": "context:userId"
-      }
-    }
+      "entity": "PartCatalogueWorkflowStep",
+      "fields": [
+        "StepOrder",
+        "StepKey",
+        "NameEn",
+        "NameFa",
+        "Kind",
+        "ApproverSource",
+        "ConditionKey",
+        "IsActive",
+        "NeedsConfirmation"
+      ],
+      "sort": [
+        "StepOrder"
+      ]
+    },
+    "permission": "PartCatalogue.Admin"
   }
 }

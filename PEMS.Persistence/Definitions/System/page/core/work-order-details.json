@@ -737,8 +737,8 @@
           "component": "def:related-table",
           "options": {
             "id": "findings",
-            "url": "/d/work-order-findings?f.id={{params.id|url}}",
-            "idField": "id",
+            "url": "/d/work-order-findings?f.workOrderId=eq:{{params.id|url}}",
+            "idField": "workOrderDisciplineFindingId",
             "columns": [
               {
                 "key": "discipline",
@@ -749,7 +749,7 @@
                 }
               },
               {
-                "key": "cycle",
+                "key": "cycleNumber",
                 "width": 80,
                 "type": "number",
                 "header": {
@@ -774,7 +774,7 @@
                 }
               },
               {
-                "key": "failureMode",
+                "key": "failureModeCode",
                 "width": 140,
                 "header": {
                   "en": "Failure Mode",
@@ -782,7 +782,7 @@
                 }
               },
               {
-                "key": "failureCause",
+                "key": "failureCauseCode",
                 "width": 140,
                 "header": {
                   "en": "Failure Cause",
@@ -823,8 +823,8 @@
           "component": "def:related-table",
           "options": {
             "id": "labor",
-            "url": "/d/work-order-labor?f.id={{params.id|url}}",
-            "idField": "id",
+            "url": "/d/work-order-labor?f.workOrderId=eq:{{params.id|url}}",
+            "idField": "workOrderLaborId",
             "columns": [
               {
                 "key": "workDate",
@@ -870,7 +870,7 @@
                 }
               },
               {
-                "key": "cost",
+                "key": "laborCost",
                 "width": 120,
                 "type": "number",
                 "header": {

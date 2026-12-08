@@ -13,15 +13,33 @@
   },
   "payload": {
     "kind": "grid",
-    "provider": "operation",
+    "provider": "entity",
     "parameters": {
-      "model": "PartCatalogueAdmin",
-      "action": "Group2Maps",
-      "args": {
-        "userRoles": "context:roles",
-        "employeeId": "context:employeeId",
-        "userId": "context:userId"
-      }
-    }
+      "entity": "PartCatalogueCommodityGroupChild",
+      "fields": [
+        "ParentGroupId",
+        "ChildGroupId",
+        "NeedsConfirmation",
+        "CommodityGroupChildId"
+      ],
+      "sort": [
+        "CommodityGroupChildId"
+      ],
+      "lookups": [
+        {
+          "name": "parent",
+          "entity": "PartCatalogueCommodityGroup",
+          "foreignKey": "ParentGroupId",
+          "label": "{Description}-{Code}"
+        },
+        {
+          "name": "child",
+          "entity": "PartCatalogueCommodityGroup",
+          "foreignKey": "ChildGroupId",
+          "label": "{Description}-{Code}"
+        }
+      ]
+    },
+    "permission": "PartCatalogue.Admin"
   }
 }

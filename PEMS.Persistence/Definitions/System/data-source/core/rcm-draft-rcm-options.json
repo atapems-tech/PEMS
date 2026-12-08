@@ -13,15 +13,18 @@
   },
   "payload": {
     "kind": "provider",
-    "provider": "operation-options",
+    "provider": "entity-options",
     "parameters": {
-      "model": "RcmFmeaPage",
-      "action": "DraftRcmOptions",
-      "value": "value",
-      "label": "label",
-      "args": {
-        "equipmentClassId": "param:equipmentClassId"
-      }
+      "entity": "RCMAnalysis",
+      "value": "RCMAnalysisId",
+      "label": "RCM Rev. {Revision}",
+      "where": {
+        "EquipmentClassId": "param:equipmentClassId",
+        "IsActive": true,
+        "Status": "DRAFT"
+      },
+      "orderBy": "-Revision",
+      "limit": 5000
     }
   }
 }

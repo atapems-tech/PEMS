@@ -13,13 +13,24 @@
   },
   "payload": {
     "kind": "grid",
-    "provider": "operation",
+    "provider": "entity",
     "parameters": {
-      "model": "RcmFmeaPage",
-      "action": "FmeaAnalyses",
-      "args": {
-        "equipmentClassId": "param:id"
-      }
+      "entity": "FMEAAnalysis",
+      "fields": [
+        "Title",
+        "Revision",
+        "Status",
+        "PreparedBy",
+        "ApprovedBy",
+        "ApprovedAt"
+      ],
+      "where": {
+        "IsActive": true,
+        "EquipmentClassId": "param:id"
+      },
+      "sort": [
+        "-Revision"
+      ]
     }
   }
 }

@@ -13,13 +13,30 @@
   },
   "payload": {
     "kind": "grid",
-    "provider": "operation",
+    "provider": "entity",
     "parameters": {
-      "model": "WorkOrderDetail",
-      "action": "Findings",
-      "args": {
-        "id": "param:id"
-      }
+      "entity": "WorkOrderDisciplineFinding",
+      "fields": [
+        "WorkOrderId",
+        "DisciplineId",
+        "CycleNumber",
+        "Decision",
+        "Findings",
+        "FailureModeCode",
+        "FailureCauseCode",
+        "RespondedDate"
+      ],
+      "sort": [
+        "-RespondedDate"
+      ],
+      "lookups": [
+        {
+          "name": "discipline",
+          "entity": "Discipline",
+          "foreignKey": "DisciplineId",
+          "label": "Name"
+        }
+      ]
     }
   }
 }

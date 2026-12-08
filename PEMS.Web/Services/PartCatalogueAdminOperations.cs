@@ -39,20 +39,11 @@ public sealed class PartCatalogueAdminOperations(IPartCatalogueAdminService admi
         return [new PcAdminSettingsRow(s.PartNoGenerationMethod, s.PartNoFormat ?? "", s.ModifiedDate, s.ModifiedBy ?? "", s.IsPersisted)];
     }
 
-    public async Task<List<PcAdminSectionLine>> SectionsAsync(List<string> userRoles, int? employeeId, int? userId)
-        => (await OverviewAsync(userRoles, employeeId, userId)).Sections.Select(s => new PcAdminSectionLine(s.SectionId, s.Code, s.NameFa ?? "", s.RequiresSparePartsReview, s.RoutingNeedsConfirmation, s.IsActive)).ToList();
-
     public async Task<List<PcAdminSectionGroupLine>> SectionGroupsAsync(List<string> userRoles, int? employeeId, int? userId)
         => (await OverviewAsync(userRoles, employeeId, userId)).Sections.SelectMany(s => s.Groups.Select(g => new PcAdminSectionGroupLine(g.MapId, s.Code, g.GroupText, g.NeedsConfirmation))).ToList();
 
-    public async Task<List<PcAdminStepLine>> StepsAsync(List<string> userRoles, int? employeeId, int? userId)
-        => (await OverviewAsync(userRoles, employeeId, userId)).Steps.Select(s => new PcAdminStepLine(s.StepId, s.StepKey, s.Order, s.NameEn, s.NameFa, s.Kind, s.Source, s.Condition, s.IsActive, s.NeedsConfirmation)).ToList();
-
     public async Task<List<PcAdminApproverLine>> ApproversAsync(List<string> userRoles, int? employeeId, int? userId)
         => (await OverviewAsync(userRoles, employeeId, userId)).Steps.SelectMany(s => s.Approvers.Select(a => new PcAdminApproverLine(a.Id, s.StepKey, a.EmployeeName))).ToList();
-
-    public async Task<List<PcAdminGroup2Line>> Group2MapsAsync(List<string> userRoles, int? employeeId, int? userId)
-        => (await OverviewAsync(userRoles, employeeId, userId)).Group2Maps.Select(m => new PcAdminGroup2Line(m.Id, m.Parent, m.Child, m.NeedsConfirmation)).ToList();
 
     public async Task<List<PcAdminResponsibilityLine>> ResponsibilitiesAsync(List<string> userRoles, int? employeeId, int? userId)
         => (await OverviewAsync(userRoles, employeeId, userId)).Responsibilities.Select(r => new PcAdminResponsibilityLine(r.Id, r.Key, r.DisplayName, r.Kind, r.RequiredAction ?? "", r.RoleName ?? "", r.ScopeType, r.ScopeValue ?? "", r.ManagerLevel, r.Strategy, r.IsActive,
@@ -66,9 +57,6 @@ public sealed class PartCatalogueAdminOperations(IPartCatalogueAdminService admi
 
     public async Task<List<PcAdminStageLine>> WorkflowStagesAsync(List<string> userRoles, int? employeeId, int? userId)
         => (await OverviewAsync(userRoles, employeeId, userId)).WorkflowStages.Select(w => new PcAdminStageLine(w.Name, w.Order, w.ResponsibilityKey ?? "", w.EntryCondition ?? "")).ToList();
-
-    public async Task<List<ReportChoiceRow>> SectionChoicesAsync(List<string> userRoles, int? employeeId, int? userId)
-        => (await OverviewAsync(userRoles, employeeId, userId)).Sections.Select(s => new ReportChoiceRow(s.SectionId.ToString(CultureInfo.InvariantCulture), s.Code)).ToList();
 
     public async Task<List<PcAdminPreviewLine>> PreviewLinesAsync(List<string> userRoles, int? employeeId, int? userId, string? key = null, int? requesterEmployeeId = null, int? commodityGroupId = null)
     {
@@ -89,13 +77,6 @@ public sealed class PartCatalogueAdminOperations(IPartCatalogueAdminService admi
         // every active employee (the baseline picked the requester with a search over all of them)
         var rows = await context.Employees.AsNoTracking().Where(e => e.IsActive).OrderBy(e => e.LastName).ThenBy(e => e.FirstName).Select(e => new { e.EmployeeId, e.FirstName, e.LastName, e.PersonnelCode }).ToListAsync();
         return rows.Select(e => new ReportChoiceRow(e.EmployeeId.ToString(CultureInfo.InvariantCulture), string.IsNullOrEmpty(e.PersonnelCode) ? $"{e.FirstName} {e.LastName}" : $"{e.PersonnelCode} - {e.FirstName} {e.LastName}")).ToList();
-    }
-
-    public async Task<List<ReportChoiceRow>> CommodityGroupChoicesAsync(List<string> userRoles, int? employeeId, int? userId)
-    {
-        await ActorAsync(userRoles, employeeId, userId);
-        var groups = await context.PartCatalogueCommodityGroups.AsNoTracking().Where(x => x.IsActive).OrderBy(x => x.Code).Select(x => new { x.CommodityGroupId, x.Code, x.Description }).ToListAsync();
-        return groups.Select(g => new ReportChoiceRow(g.CommodityGroupId.ToString(CultureInfo.InvariantCulture), $"{g.Code} - {g.Description}")).ToList();
     }
 
     public async Task<object?> PreviewAsync(List<string> userRoles, int? employeeId, int? userId, string key, int requesterEmployeeId, int? commodityGroupId = null)

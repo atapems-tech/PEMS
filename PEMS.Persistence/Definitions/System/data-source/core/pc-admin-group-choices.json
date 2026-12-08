@@ -13,15 +13,26 @@
   },
   "payload": {
     "kind": "grid",
-    "provider": "operation",
+    "provider": "entity",
     "parameters": {
-      "model": "PartCatalogueAdmin",
-      "action": "CommodityGroupChoices",
-      "args": {
-        "userRoles": "context:roles",
-        "employeeId": "context:employeeId",
-        "userId": "context:userId"
-      }
-    }
+      "entity": "PartCatalogueCommodityGroup",
+      "fields": [
+        "Code",
+        "Description"
+      ],
+      "sort": [
+        "Code"
+      ],
+      "where": {
+        "IsActive": true
+      },
+      "labels": [
+        {
+          "name": "label",
+          "template": "{Code} - {Description}"
+        }
+      ]
+    },
+    "permission": "PartCatalogue.Admin"
   }
 }

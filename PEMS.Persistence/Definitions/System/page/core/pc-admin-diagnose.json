@@ -80,7 +80,7 @@
               {
                 "field": "commodityGroupId",
                 "source": "/d/pc-admin-group-choices",
-                "valueField": "value",
+                "valueField": "commodityGroupId",
                 "labelField": "label"
               }
             ]
