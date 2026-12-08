@@ -301,11 +301,12 @@ internal static class EntityCatalogDefaults
         // same right reads them here, and only what the finding copies is readable (the reading's point gives the equipment)
         .Add<ConditionReading>("ConditionReadingId", e => e.Read("CMFinding.Create").Readable("ConditionMonitoringPointId", "ReadingDate", "EvaluationStatus"))
         .Add<ConditionMonitoringPoint>("ConditionMonitoringPointId", e => e.Read("CMFinding.Create").Readable("EquipmentId"))
-        .Add<InspectionRecord>("InspectionRecordId", e => e.Read("CMFinding.Create").Readable("EquipmentId", "InspectionDate", "Condition", "Result",
-                // SCRUM-1086 (B8): the inspection fleet list (Inspection.Fleet checked Inspection.View); Read stays CMFinding.Create because copyFrom checks the entity's read permission
-                "InspectionType", "Inspector", "MeasurementValue", "MeasurementUnit", "LowerLimit", "UpperLimit", "NextInspectionDate", "Recommendation", "Description", "IsActive")
-            .ReadFields("Inspection.View", "EquipmentId", "InspectionType", "InspectionDate", "Inspector", "MeasurementValue", "MeasurementUnit", "LowerLimit", "UpperLimit", "NextInspectionDate",
-                "Recommendation", "Description", "IsActive"))
+        // SCRUM-1086 (B8, coordinator ruling): the inspection fleet list reads with Inspection.View (Inspection.Fleet's check); a finding creator keeps only the fields a finding copies
+        // (copyFrom accepts a field grant that covers the copied property)
+        .Add<InspectionRecord>("InspectionRecordId", e => e.Read("Inspection.View")
+            .Readable("EquipmentId", "InspectionType", "InspectionDate", "Inspector", "MeasurementValue", "MeasurementUnit", "LowerLimit", "UpperLimit", "NextInspectionDate", "Recommendation",
+                "Description", "Condition", "Result", "IsActive")
+            .ReadFields("CMFinding.Create", "EquipmentId", "InspectionDate", "Condition", "Result"))
         // Robust DEC B8 REL (SCRUM-1089): the functional requirements and failures of the RCM class page, with the permissions IRcmFmeaOperations / IRcmFmeaPagesOperations checked
         // (read RCMFMEA.View, create RCMFMEA.Edit); Writable is what CreateFunctionalRequirement and CreateFunctionalFailure wrote from the form
         .Add<FunctionalRequirement>("FunctionalRequirementId", e => e.Read("RCMFMEA.View").Create("RCMFMEA.Edit")
