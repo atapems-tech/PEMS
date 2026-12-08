@@ -17,6 +17,7 @@
     "parameters": {
       "entity": "MrsImportRow",
       "fields": [
+        "MrsImportRowId",
         "MrsImportBatchId",
         "RawMrsNo",
         "RawItemCode",
