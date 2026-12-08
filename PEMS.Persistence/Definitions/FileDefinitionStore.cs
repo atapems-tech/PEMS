@@ -136,8 +136,9 @@ public sealed class FileDefinitionStore : IDefinitionStore, IDefinitionFiles, ID
         {
             case JsonObject o:
                 // the arguments of an operation (name to source, for example { "id": "field:id" }) and the name maps of the record engine (a createFrom "map": { "id": "itemId" },
-                // "match", "values", "defaults", a fixed "where", the "tones" of a binding) are not a translatable text even when a name looks like a language code (SCRUM-1026)
-                if (o.Count > 0 && !NotText.Any(s => pointer.EndsWith(s, StringComparison.Ordinal)) && o.All(p => LanguageKey.IsMatch(p.Key) && p.Value is JsonValue jv && jv.GetValueKind() == JsonValueKind.String))
+                // "match", "values", "defaults", a fixed "where", the "tones" of a binding) are not a translatable text even when a name looks like a language code (SCRUM-1026);
+                // SCRUM-1189: nor is anything inside a where (an operator object such as { "ne": "Closed" } or { "lt": "$now" }, the conditions of a "none" test)
+                if (o.Count > 0 && !NotText.Any(s => pointer.EndsWith(s, StringComparison.Ordinal)) && !pointer.Contains("/where/", StringComparison.Ordinal) && o.All(p => LanguageKey.IsMatch(p.Key) && p.Value is JsonValue jv && jv.GetValueKind() == JsonValueKind.String))
                 {
                     foreach (var lang in Languages)
                         if (!(o[lang] is JsonValue v && v.GetValueKind() == JsonValueKind.String && !string.IsNullOrWhiteSpace((string?)v)))

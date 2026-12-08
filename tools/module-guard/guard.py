@@ -108,7 +108,8 @@ def depth(node, d=1) -> int:
 
 def check_texts(node, pointer: str, bad) -> None:
     if isinstance(node, dict):
-        if node and not pointer.endswith(NOT_TEXT_SUFFIXES) and all(LANG_KEY.match(k) and isinstance(v, str) for k, v in node.items()):
+        # SCRUM-1189: nothing inside a where is a text (an operator object such as {"ne": "Closed"} or {"lt": "$now"})
+        if node and not pointer.endswith(NOT_TEXT_SUFFIXES) and "/where/" not in pointer and all(LANG_KEY.match(k) and isinstance(v, str) for k, v in node.items()):
             for lang in LANGS:
                 v = node.get(lang)
                 if not (isinstance(v, str) and v.strip()):
@@ -304,6 +305,7 @@ def self_test() -> int:
         maps = dict(good, payload={"steps": [{name: {"id": "itemId"}}]})
         expect(check_definition("form/m/a.json", json.dumps(maps), known, True) == [], f"a one-key {name} is not a text")
     expect(any("no \"en\"" in p for p in check_definition("form/m/a.json", json.dumps(dict(good, payload={"label": {"fa": "ب"}})), known, True)), "a one-language label is still refused")
+    expect(not any("translation" in p for p in check_definition("form/m/a.json", json.dumps(dict(good, payload={"where": {"Status": {"ne": "Closed"}, "Due": {"lt": "$now"}}, "counts": [{"where": {"S": {"eq": "x"}}}]})), known, True)), "an operator object inside a where is not a text (SCRUM-1189)")
     # SCRUM-1003 bilingual rule
     known_all = known | {"record-type", "reference-data", "workflow", "help-article"}
     expect(any("/title" in p for p in check_definition("form/m/a.json", json.dumps(dict(good, title="A")), known, True)), "a one-language title refused")
