@@ -413,7 +413,7 @@ public static class EntityFilters
         try
         {
             condition = (LambdaExpression?)typeof(EntityFilters).GetMethod(nameof(Predicate))!.MakeGenericMethod(related.ClrType)
-                .Invoke(null, [related, new List<GridFilter> { filter with { Field = filter.Field[(dot + 1)..] } }, catalog])
+                .Invoke(null, [related, new List<GridFilter> { filter with { Field = filter.Field[(dot + 1)..] } }, catalog, null])
                 ?? throw new GridQueryException($"\"{filter.Field}\" has no condition.");
         }
         catch (TargetInvocationException e) when (e.InnerException is not null) { ExceptionDispatchInfo.Capture(e.InnerException).Throw(); throw; }   // a refused condition stays a GridQueryException
@@ -466,7 +466,7 @@ public static class EntityFilters
         {
             var conditions = JsonNode.Parse(test.Value) as JsonObject ?? throw new GridQueryException("The conditions of 'none' are an object.");
             var filters = FromWhere(conditions).Concat(conditions.Where(c => !IsFilterForm(c.Key, c.Value)).Select(c => new GridFilter(c.Key, "eq", Text(c.Value)))).ToList();
-            try { condition = (LambdaExpression?)typeof(EntityFilters).GetMethod(nameof(Predicate))!.MakeGenericMethod(related.ClrType).Invoke(null, [related, filters, catalog]); }
+            try { condition = (LambdaExpression?)typeof(EntityFilters).GetMethod(nameof(Predicate))!.MakeGenericMethod(related.ClrType).Invoke(null, [related, filters, catalog, null]); }
             catch (TargetInvocationException e) when (e.InnerException is not null) { ExceptionDispatchInfo.Capture(e.InnerException).Throw(); throw; }   // a refused condition stays a GridQueryException
         }
         var any = condition is null
