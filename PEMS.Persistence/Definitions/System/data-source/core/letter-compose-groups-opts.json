@@ -13,12 +13,16 @@
   },
   "payload": {
     "kind": "provider",
-    "provider": "operation-options",
+    "provider": "entity-options",
     "parameters": {
-      "model": "Cartable",
-      "action": "Groups",
-      "value": "letterContactGroupId",
-      "label": "name"
+      "entity": "LetterContactGroup",
+      "value": "LetterContactGroupId",
+      "label": "Name",
+      "active": "IsActive",
+      "orderBy": [
+        "OwnerUserId",
+        "Name"
+      ]
     }
   }
 }

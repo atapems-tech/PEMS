@@ -53,9 +53,6 @@ public interface ILetterDetailsOperations
     [PEMS.Application.Common.PemsOperation("LetterDetail", "TagOptions", "Correspondence.View")]
     Task<List<LetterOption>> TagOptionsAsync();
 
-    [PEMS.Application.Common.PemsOperation("LetterDetail", "Departments", "Correspondence.View")]
-    Task<List<LetterOption>> DepartmentsAsync();
-
     [PEMS.Application.Common.PemsOperation("LetterDetail", "Approvers", "Correspondence.View")]
     Task<List<LetterOption>> ApproversAsync();
 }

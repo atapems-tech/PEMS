@@ -250,9 +250,6 @@ public sealed class LetterComposeFormOperations(ILetterComposeService compose, I
     public async Task<List<LetterOption>> ApproversAsync()
         => (await compose.GetApproverOptionsAsync(currentUser.UserId)).Select(a => new LetterOption(a.UserId.ToString(CultureInfo.InvariantCulture), a.FullName + (string.IsNullOrWhiteSpace(a.Position) ? "" : " - " + a.Position))).ToList();
 
-    public async Task<List<LetterOption>> TemplatesAsync(string? letterType = null)
-        => templates is null ? [] : (await templates.ListAsync(string.IsNullOrWhiteSpace(letterType) ? null : letterType, includeInactive: false)).Select(t => new LetterOption(t.LetterTemplateId.ToString(), t.Name)).ToList();
-
     // ------------------------------------------------------------------ history
 
     private async Task<bool> MayAuditAsync(int id) => await letters.CanViewAsync(id, await ViewerAsync()) && await CanAuditAsync(id);
@@ -336,10 +333,6 @@ public sealed class LetterComposeFormOperations(ILetterComposeService compose, I
     public async Task<List<LetterOption>> DocumentsAsync()
         => (await context.Documents.AsNoTracking().Where(x => x.IsActive).OrderByDescending(x => x.CreatedDate).Take(200).Select(x => new { x.DocumentId, x.DocumentNo, x.Title }).ToListAsync())
             .Select(x => new LetterOption(x.DocumentId.ToString(CultureInfo.InvariantCulture), x.DocumentNo + " - " + x.Title)).ToList();
-
-    public async Task<List<LetterOption>> RequisitionsAsync()
-        => (await context.MaterialRequisitions.AsNoTracking().OrderByDescending(x => x.CreatedDate).Take(200).Select(x => new { x.MRId, x.MRNumber }).ToListAsync())
-            .Select(x => new LetterOption(x.MRId.ToString(CultureInfo.InvariantCulture), x.MRNumber)).ToList();
 
     public async Task<LetterEditorImageResult> EditorImageAsync(OperationFile? file)
     {

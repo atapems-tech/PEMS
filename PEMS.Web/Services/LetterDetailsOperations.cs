@@ -110,7 +110,5 @@ public sealed class LetterDetailsOperations(ILetterService letters, ILetterCompo
 
     public async Task<List<LetterOption>> TagOptionsAsync() => (await tags.GetAllAsync(currentUser.UserId)).Select(t => new LetterOption(t.TagId.ToString(), t.Name)).ToList();
 
-    public async Task<List<LetterOption>> DepartmentsAsync() => await context.Departments.AsNoTracking().Where(x => x.IsActive).OrderBy(x => x.Name).Select(x => new LetterOption(x.DepartmentId.ToString(), x.Name)).ToListAsync();
-
     public async Task<List<LetterOption>> ApproversAsync() => currentUser.Roles.Contains("SystemAdmin") ? (await compose.GetApproverOptionsAsync()).Select(a => new LetterOption(a.UserId.ToString(), a.FullName)).ToList() : [];
 }
