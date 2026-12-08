@@ -44,6 +44,13 @@
         "discipline",
         "equipmentGroupCode",
         "companyName"
+      ],
+      "lookups": [
+        {
+          "name": "listVersionIdName",
+          "field": "listVersionId",
+          "label": "edition"
+        }
       ]
     }
   }
