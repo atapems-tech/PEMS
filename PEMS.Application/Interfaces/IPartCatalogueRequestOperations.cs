@@ -42,9 +42,6 @@ public interface IPartCatalogueRequestOperations
     [PEMS.Application.Common.PemsOperation("PartCatalogueRequest", "Summary")]
     Task<List<PcRequestSummaryRow>> SummaryAsync(List<string> userRoles, int? employeeId, int? userId);
 
-    [PEMS.Application.Common.PemsOperation("PartCatalogueRequest", "SectionChoices")]
-    Task<List<ReportChoiceRow>> SectionChoicesAsync(List<string> userRoles);
-
     [PEMS.Application.Common.PemsOperation("PartCatalogueRequest", "Head")]
     Task<List<PcRequestHeadRow>> HeadAsync(List<string> userRoles, int? employeeId, int? userId, int id);
 

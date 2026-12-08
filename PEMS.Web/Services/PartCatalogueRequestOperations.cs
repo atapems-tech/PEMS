@@ -9,7 +9,7 @@ using PEMS.Web.Resources;
 namespace PEMS.Web.Services;
 
 /// <summary>SCRUM-662: the list, the details, the workflow commands and the files of PartCatalogueRequestController, as operations over IPartCatalogueService (the same calls; the service keeps every rule).</summary>
-public sealed class PartCatalogueRequestOperations(IPartCatalogueService service, IPartCatalogueLookupService lookups, IRoleModuleActionService actions, IStringLocalizer<SharedResource> localizer) : IPartCatalogueRequestOperations
+public sealed class PartCatalogueRequestOperations(IPartCatalogueService service, IRoleModuleActionService actions, IStringLocalizer<SharedResource> localizer) : IPartCatalogueRequestOperations
 {
     private static readonly string[] AnyAction = ["View", "Create", "Review", "Approve", "Admin"];
     private const string FftName = "FREE FORMAT TEXT";
@@ -37,12 +37,6 @@ public sealed class PartCatalogueRequestOperations(IPartCatalogueService service
     {
         var s = await service.GetSummaryAsync(await ActorAsync(userRoles, employeeId, userId));
         return [new PcRequestSummaryRow(s.Total, s.Draft, s.InApproval, s.Returned, s.Completed, s.Cancelled, s.Urgent, s.AwaitingMe)];
-    }
-
-    public async Task<List<ReportChoiceRow>> SectionChoicesAsync(List<string> userRoles)
-    {
-        foreach (var a in AnyAction) if (await actions.HasActionAsync(userRoles, "PartCatalogue", a)) return (await lookups.GetSectionsAsync()).Select(s => new ReportChoiceRow(s.Id.ToString(CultureInfo.InvariantCulture), s.Text)).ToList();
-        throw new UnauthorizedAccessException();
     }
 
     public async Task<List<PcRequestHeadRow>> HeadAsync(List<string> userRoles, int? employeeId, int? userId, int id)

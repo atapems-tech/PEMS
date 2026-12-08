@@ -13,12 +13,19 @@
   },
   "payload": {
     "kind": "grid",
-    "provider": "operation",
+    "provider": "entity",
     "parameters": {
-      "model": "PartCatalogueRequest",
-      "action": "SectionChoices",
-      "args": {
-        "userRoles": "context:roles"
+      "entity": "PartCatalogueSection",
+      "fields": [
+        "Code",
+        "SortOrder"
+      ],
+      "sort": [
+        "SortOrder",
+        "Code"
+      ],
+      "where": {
+        "IsActive": true
       }
     }
   }

@@ -3,6 +3,12 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-08 - SCRUM-1069: part catalogue request list section filter on the entity grid (hamid)
+
+### Changed
+
+- SCRUM-1069 (Robust DEC B9): the section filter of the part catalogue request list reads the generic `entity` grid; PartCatalogueRequest.SectionChoices and the uncalled `pc-request-sections` removed.
+
 ## 2026-12-08 - SCRUM-1189: an operator object inside a where is not a text (hamid)
 
 ### Fixed
