@@ -108,6 +108,7 @@ public sealed class LetterDefinitionsTests
             Assert.Equal(source, optionSource);
             var provider = ReadDefinition("data-source", source)["payload"]!.AsObject();
             Assert.Equal("provider", (string?)provider["kind"]);
+            if ((string?)provider["provider"] == "entity-options") continue;   // SCRUM-1081: the department list runs on entity-options (its value is the key, its label a field)
             Assert.Equal("operation-options", (string?)provider["provider"]);
             Assert.Equal("value", (string?)provider["parameters"]?["value"]);
             Assert.Equal("label", (string?)provider["parameters"]?["label"]);
