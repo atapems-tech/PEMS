@@ -3,6 +3,12 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-08 - SCRUM-1070: part catalogue admin commands on the generic entity writes (hamid)
+
+### Changed
+
+- SCRUM-1070 (Robust DEC B9): set section, update step, add/remove section commodity group, add/remove group 2 map and remove approver run on `entity.update` / `entity.create` / `entity.delete` under PartCatalogue.Admin with deny, unique and copyFrom checks; seven PartCatalogueAdmin commands removed.
+
 ## 2026-12-08 - SCRUM-1069: part catalogue request list section filter on the entity grid (hamid)
 
 ### Changed

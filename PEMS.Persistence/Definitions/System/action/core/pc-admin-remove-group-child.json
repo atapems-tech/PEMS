@@ -13,16 +13,9 @@
   },
   "payload": {
     "kind": "handler",
-    "handler": "operation.invoke",
+    "handler": "entity.delete",
     "parameters": {
-      "model": "PartCatalogueAdmin",
-      "action": "RemoveGroupChild",
-      "args": {
-        "userRoles": "context:roles",
-        "employeeId": "context:employeeId",
-        "userId": "context:userId",
-        "mapId": "field:mapId"
-      }
+      "entity": "PartCatalogueCommodityGroupChild"
     },
     "success": {
       "en": "Saved.",

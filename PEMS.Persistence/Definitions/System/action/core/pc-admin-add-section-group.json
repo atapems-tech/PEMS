@@ -13,17 +13,47 @@
   },
   "payload": {
     "kind": "handler",
-    "handler": "operation.invoke",
+    "handler": "entity.create",
     "parameters": {
-      "model": "PartCatalogueAdmin",
-      "action": "AddSectionGroup",
-      "args": {
-        "userRoles": "context:roles",
-        "employeeId": "context:employeeId",
-        "userId": "context:userId",
-        "sectionId": "field:sectionId",
-        "commodityGroupId": "field:commodityGroupId"
-      }
+      "entity": "PartCatalogueSectionCommodityGroup",
+      "map": {
+        "sectionId": "SectionId",
+        "commodityGroupId": "CommodityGroupId"
+      },
+      "required": [
+        "SectionId",
+        "CommodityGroupId"
+      ],
+      "transform": {
+        "SectionId": [
+          {
+            "kind": "copyFrom",
+            "entity": "PartCatalogueSection",
+            "key": "sectionId",
+            "property": "SectionId"
+          }
+        ],
+        "CommodityGroupId": [
+          {
+            "kind": "copyFrom",
+            "entity": "PartCatalogueCommodityGroup",
+            "key": "commodityGroupId",
+            "property": "CommodityGroupId"
+          }
+        ]
+      },
+      "unique": [
+        {
+          "fields": [
+            "SectionId",
+            "CommodityGroupId"
+          ],
+          "message": {
+            "en": "Already exists.",
+            "fa": "قبلاً ثبت شده است."
+          }
+        }
+      ]
     },
     "success": {
       "en": "Saved.",

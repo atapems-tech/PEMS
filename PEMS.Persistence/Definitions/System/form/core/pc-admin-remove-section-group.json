@@ -25,7 +25,7 @@
     "columns": 1,
     "fields": [
       {
-        "name": "mapId",
+        "name": "id",
         "label": {
           "en": "Map id",
           "fa": "شناسه‌ی نگاشت"
@@ -37,7 +37,8 @@
             "en": "This field is required.",
             "fa": "این فیلد الزامی است."
           }
-        }
+        },
+        "hidden": true
       }
     ]
   }

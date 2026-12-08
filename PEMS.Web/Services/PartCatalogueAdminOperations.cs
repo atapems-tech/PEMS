@@ -118,29 +118,8 @@ public sealed class PartCatalogueAdminOperations(IPartCatalogueAdminService admi
         return (true, null);
     }
 
-    public async Task<(bool Success, string? Error)> SetSectionAsync(List<string> userRoles, int? employeeId, int? userId, int sectionId, bool requiresSparePartsReview, bool isActive)
-        => Back(await admin.SetSectionAsync(sectionId, requiresSparePartsReview, isActive, await ActorAsync(userRoles, employeeId, userId)));
-
-    public async Task<(bool Success, string? Error)> AddSectionGroupAsync(List<string> userRoles, int? employeeId, int? userId, int sectionId, int commodityGroupId)
-        => Back(await admin.AddSectionGroupAsync(sectionId, commodityGroupId, await ActorAsync(userRoles, employeeId, userId)));
-
-    public async Task<(bool Success, string? Error)> RemoveSectionGroupAsync(List<string> userRoles, int? employeeId, int? userId, int mapId)
-        => Back(await admin.RemoveSectionGroupAsync(mapId, await ActorAsync(userRoles, employeeId, userId)));
-
-    public async Task<(bool Success, string? Error)> AddGroupChildAsync(List<string> userRoles, int? employeeId, int? userId, int parentGroupId, int childGroupId)
-        => Back(await admin.AddGroupChildAsync(parentGroupId, childGroupId, await ActorAsync(userRoles, employeeId, userId)));
-
-    public async Task<(bool Success, string? Error)> RemoveGroupChildAsync(List<string> userRoles, int? employeeId, int? userId, int mapId)
-        => Back(await admin.RemoveGroupChildAsync(mapId, await ActorAsync(userRoles, employeeId, userId)));
-
-    public async Task<(bool Success, string? Error)> UpdateStepAsync(List<string> userRoles, int? employeeId, int? userId, int stepId, int order, bool isActive, string conditionKey)
-        => Back(await admin.UpdateStepAsync(stepId, order, isActive, conditionKey, await ActorAsync(userRoles, employeeId, userId)));
-
     public async Task<(bool Success, string? Error)> AddApproverAsync(List<string> userRoles, int? employeeId, int? userId, string stepKey, int approverEmployeeId)
         => Back(await admin.AddApproverAsync(stepKey, approverEmployeeId, await ActorAsync(userRoles, employeeId, userId)));
-
-    public async Task<(bool Success, string? Error)> RemoveApproverAsync(List<string> userRoles, int? employeeId, int? userId, int assignmentId)
-        => Back(await admin.RemoveApproverAsync(assignmentId, await ActorAsync(userRoles, employeeId, userId)));
 
     public async Task<(bool Success, string? Error)> SaveResponsibilityAsync(List<string> userRoles, int? employeeId, int? userId, PcResponsibilityInput input)
         => Back(await admin.SaveResponsibilityAsync(input, await ActorAsync(userRoles, employeeId, userId)));

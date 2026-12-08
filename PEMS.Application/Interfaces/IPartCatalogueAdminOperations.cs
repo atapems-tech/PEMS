@@ -67,29 +67,8 @@ public interface IPartCatalogueAdminOperations
     [PEMS.Application.Common.PemsOperation("PartCatalogueAdmin", "Import")]
     Task<(bool Success, string? Error)> ImportAsync(List<string> userRoles, int? employeeId, int? userId, string kind, byte[] file);
 
-    [PEMS.Application.Common.PemsOperation("PartCatalogueAdmin", "SetSection")]
-    Task<(bool Success, string? Error)> SetSectionAsync(List<string> userRoles, int? employeeId, int? userId, int sectionId, bool requiresSparePartsReview, bool isActive);
-
-    [PEMS.Application.Common.PemsOperation("PartCatalogueAdmin", "AddSectionGroup")]
-    Task<(bool Success, string? Error)> AddSectionGroupAsync(List<string> userRoles, int? employeeId, int? userId, int sectionId, int commodityGroupId);
-
-    [PEMS.Application.Common.PemsOperation("PartCatalogueAdmin", "RemoveSectionGroup")]
-    Task<(bool Success, string? Error)> RemoveSectionGroupAsync(List<string> userRoles, int? employeeId, int? userId, int mapId);
-
-    [PEMS.Application.Common.PemsOperation("PartCatalogueAdmin", "AddGroupChild")]
-    Task<(bool Success, string? Error)> AddGroupChildAsync(List<string> userRoles, int? employeeId, int? userId, int parentGroupId, int childGroupId);
-
-    [PEMS.Application.Common.PemsOperation("PartCatalogueAdmin", "RemoveGroupChild")]
-    Task<(bool Success, string? Error)> RemoveGroupChildAsync(List<string> userRoles, int? employeeId, int? userId, int mapId);
-
-    [PEMS.Application.Common.PemsOperation("PartCatalogueAdmin", "UpdateStep")]
-    Task<(bool Success, string? Error)> UpdateStepAsync(List<string> userRoles, int? employeeId, int? userId, int stepId, int order, bool isActive, string conditionKey);
-
     [PEMS.Application.Common.PemsOperation("PartCatalogueAdmin", "AddApprover")]
     Task<(bool Success, string? Error)> AddApproverAsync(List<string> userRoles, int? employeeId, int? userId, string stepKey, int approverEmployeeId);
-
-    [PEMS.Application.Common.PemsOperation("PartCatalogueAdmin", "RemoveApprover")]
-    Task<(bool Success, string? Error)> RemoveApproverAsync(List<string> userRoles, int? employeeId, int? userId, int assignmentId);
 
     [PEMS.Application.Common.PemsOperation("PartCatalogueAdmin", "SaveResponsibility")]
     Task<(bool Success, string? Error)> SaveResponsibilityAsync(List<string> userRoles, int? employeeId, int? userId, PcResponsibilityInput input);
