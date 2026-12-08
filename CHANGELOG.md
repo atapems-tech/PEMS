@@ -3,6 +3,12 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-08 - SCRUM-1070: part catalogue diagnosis requester choices on entity-options (hamid)
+
+### Changed
+
+- SCRUM-1070 (Robust DEC B9): `pc-admin-employee-choices` is `entity-options` over Employee under PartCatalogue.Admin (active, by last then first name, "{PersonnelCode} - {FirstName} {LastName}"), as PartCatalogueAdmin.EmployeeChoices listed them; the operation is removed and PartCatalogueAdminOperations no longer takes the database context. Employee FirstName, LastName, PersonnelCode and IsActive are granted to PartCatalogue.Admin.
+
 ## 2026-12-04 - SCRUM-1051: Robust DEC B10, the vendor list and details on the entity grid (hamid)
 
 ### Changed

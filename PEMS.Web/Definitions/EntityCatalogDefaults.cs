@@ -122,7 +122,9 @@ internal static class EntityCatalogDefaults
             // SCRUM-1125 (B7; B5 agrees): the "First Last" of who changed a permit's status (PermitDetails.StatusHistory checked Permit.View)
             .ReadFields("Permit.View", "FirstName", "LastName")
             // SCRUM-1058 (B9; B5 agrees): the "First Last" of who posted an inventory transaction (the Inventory.Ledger operation checked MaterialItem.View)
-            .ReadFields("MaterialItem.View", "FirstName", "LastName"))
+            .ReadFields("MaterialItem.View", "FirstName", "LastName")
+            // SCRUM-1070 (B9; dec-sweep for B5 agrees): the requester choices of the part catalogue diagnosis page (PartCatalogueAdmin.EmployeeChoices checked PartCatalogue.Admin)
+            .ReadFields("PartCatalogue.Admin", "FirstName", "LastName", "PersonnelCode", "IsActive"))
         .Add<IdentityUserRole<int>>("RoleId", e => e.Roles(AdminRoles, null).Readable("UserId", "RoleId"))
         .Add<RolePermissionGrant>("RolePermissionGrantId", e => e.Roles(AdminRoles, null).Readable("RoleId", "IsActive"))
         // SCRUM-932: the module rows of the permission matrix (one per role and module), read only, for the configured-module count of the role list
