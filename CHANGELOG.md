@@ -3,6 +3,12 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-08 - SCRUM-1067: part catalogue report section filter on the entity grid (hamid)
+
+### Changed
+
+- SCRUM-1067 (Robust DEC B9): the section filter of the part catalogue report reads the generic `entity` grid; PartCatalogueReport.Sections and the uncalled `pc-report-sections` removed.
+
 ## 2026-12-08 - SCRUM-1070: part catalogue admin commands on the generic entity writes (hamid)
 
 ### Changed
