@@ -156,6 +156,19 @@
         "page": "km-bank-review"
       },
       {
+        "key": "km-sessions",
+        "parent": "km",
+        "kind": "link",
+        "order": 105,
+        "title": {
+          "fa": "جلسه‌های تسهیم دانش",
+          "en": "Knowledge-sharing sessions"
+        },
+        "icon": "bi-people",
+        "rule": "Perm:Knowledge.View",
+        "page": "km-sessions"
+      },
+      {
         "key": "km-suggestions",
         "parent": "km",
         "kind": "link",

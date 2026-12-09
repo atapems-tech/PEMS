@@ -1,0 +1,53 @@
+{
+  "kind": "data-source",
+  "key": "km-session-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ردیف‌های جلسه‌های تسهیم دانش",
+    "en": "Knowledge-sharing session rows"
+  },
+  "description": {
+    "fa": "ردیف‌های جدول جلسه‌های تسهیم دانش با عنوان جلسه.",
+    "en": "Grid rows of knowledge-sharing sessions with the meeting title."
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "km-session",
+      "fields": [
+        "code",
+        "meetingId",
+        "topic",
+        "presenter",
+        "categoryId",
+        "unit",
+        "attendeeCount",
+        "feedbackScore",
+        "followUpOwner",
+        "isActive"
+      ],
+      "search": [
+        "code",
+        "topic",
+        "unit"
+      ],
+      "sort": [
+        "-code"
+      ],
+      "lookups": [
+        {
+          "name": "meetingTitle",
+          "field": "meetingId",
+          "label": "Title"
+        },
+        {
+          "name": "categoryLabel",
+          "field": "categoryId",
+          "label": "title"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "kind": "data-source",
+  "key": "km-meeting-options",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "انتخاب جلسه",
+    "en": "Meeting choices"
+  },
+  "description": {
+    "fa": "جلسه‌های فعال برای پیوند جلسه‌ی تسهیم دانش.",
+    "en": "Active meetings a knowledge-sharing session links to."
+  },
+  "payload": {
+    "kind": "provider",
+    "provider": "entity-options",
+    "parameters": {
+      "entity": "Meeting",
+      "value": "MeetingId",
+      "label": "Title",
+      "active": "IsActive"
+    }
+  }
+}
