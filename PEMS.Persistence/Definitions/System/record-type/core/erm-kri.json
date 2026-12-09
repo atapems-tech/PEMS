@@ -131,6 +131,37 @@
         }
       },
       {
+        "name": "lastValue",
+        "type": "decimal",
+        "precision": 18,
+        "scale": 2,
+        "title": {
+          "fa": "آخرین مقدار",
+          "en": "Latest value"
+        },
+        "rollup": {
+          "recordType": "erm-kri-value",
+          "parent": "kriId",
+          "measure": "latest",
+          "field": "value",
+          "order": "period",
+          "where": {
+            "isActive": true,
+            "verified": true
+          }
+        }
+      },
+      {
+        "name": "kriState",
+        "type": "choice",
+        "list": "erm-kri-state",
+        "title": {
+          "fa": "وضعیت",
+          "en": "State"
+        },
+        "compute": "values.lastValue == null ? 'NO_DATA' : (values.direction == 'UP_GOOD' ? (values.breach != null and values.lastValue <= values.breach ? 'BREACH' : (values.tolerance != null and values.lastValue <= values.tolerance ? 'TOLERANCE' : (values.warning != null and values.lastValue <= values.warning ? 'WARNING' : 'NORMAL'))) : (values.breach != null and values.lastValue >= values.breach ? 'BREACH' : (values.tolerance != null and values.lastValue >= values.tolerance ? 'TOLERANCE' : (values.warning != null and values.lastValue >= values.warning ? 'WARNING' : 'NORMAL'))))"
+      },
+      {
         "name": "indicatorId",
         "type": "lookup",
         "target": "indicators-indicator",

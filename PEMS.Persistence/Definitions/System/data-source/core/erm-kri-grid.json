@@ -29,6 +29,8 @@
         "breach",
         "entryId",
         "bankCode",
+        "lastValue",
+        "kriState",
         "indicatorId",
         "isActive"
       ],
