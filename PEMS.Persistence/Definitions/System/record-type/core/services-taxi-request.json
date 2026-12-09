@@ -142,6 +142,19 @@
       "create": "Services.Request",
       "edit": "Services.Request",
       "delete": "Services.Manage"
+    },
+    "rowAccess": {
+      "default": "all",
+      "rules": [
+        {
+          "roles": [
+            "Services.Requester"
+          ],
+          "where": {
+            "requester": "$user"
+          }
+        }
+      ]
     }
   }
 }

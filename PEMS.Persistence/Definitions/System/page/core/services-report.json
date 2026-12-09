@@ -16,6 +16,52 @@
     "route": "services-report",
     "permission": "Services.View",
     "regions": {
+      "header": [
+        {
+          "id": "period",
+          "component": "page-filters",
+          "options": {
+            "id": "services-report-period",
+            "resetUrl": "/p/services-report",
+            "fields": [
+              {
+                "name": "fromDate",
+                "label": {
+                  "fa": "از تاریخ",
+                  "en": "From"
+                },
+                "kind": "date",
+                "value": "{{params.fromDate}}"
+              },
+              {
+                "name": "toDate",
+                "label": {
+                  "fa": "تا (خود آن روز شامل نمی‌شود)",
+                  "en": "Until (that day not included)"
+                },
+                "kind": "date",
+                "value": "{{params.toDate}}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "period-note",
+          "component": "content-blocks",
+          "options": {
+            "id": "period-note",
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "fa": "بازه‌ی تاریخ روی ارقام خودرو، هزینه‌ی سفر، روزمزد، پرواز و ورزش اعمال می‌شود؛ ردیف‌های بازرسی، چک‌لیست، وعده، سهمیه و ارزیابی تاریخ جداگانه ندارند و همه‌ی دوره‌ها را نشان می‌دهند.",
+                  "en": "The date range applies to vehicle, travel cost, day-labour, flight and sport figures; inspection, checklist, meal, quota and evaluation rows have no date of their own and show all periods."
+                }
+              }
+            ]
+          }
+        }
+      ],
       "kpis": [
         {
           "id": "vehicle-requests",
@@ -29,7 +75,7 @@
           },
           "bindings": {
             "record": {
-              "source": "/d/services-total-vehicle-requests",
+              "source": "/d/services-total-vehicle-requests?f.requestDate=range:{{params.fromDate|url}}..{{params.toDate|url}}",
               "first": true,
               "map": {
                 "value": "value"
@@ -49,7 +95,7 @@
           },
           "bindings": {
             "record": {
-              "source": "/d/services-total-travel-cost",
+              "source": "/d/services-total-travel-cost?f.tripDate=range:{{params.fromDate|url}}..{{params.toDate|url}}",
               "first": true,
               "map": {
                 "value": "value"
@@ -109,7 +155,7 @@
           },
           "bindings": {
             "record": {
-              "source": "/d/services-total-day-labour",
+              "source": "/d/services-total-day-labour?f.requestDate=range:{{params.fromDate|url}}..{{params.toDate|url}}",
               "first": true,
               "map": {
                 "value": "value"
@@ -129,7 +175,7 @@
           },
           "bindings": {
             "record": {
-              "source": "/d/services-total-sport",
+              "source": "/d/services-total-sport?f.activityDate=range:{{params.fromDate|url}}..{{params.toDate|url}}",
               "first": true,
               "map": {
                 "value": "cost"
@@ -355,7 +401,7 @@
               "fa": "روزمزد به تفکیک وضعیت",
               "en": "Day-labour requests by status"
             },
-            "url": "/d/services-day-labour-by-status",
+            "url": "/d/services-day-labour-by-status?f.requestDate=range:{{params.fromDate|url}}..{{params.toDate|url}}",
             "idField": "status",
             "columns": [
               {
@@ -389,7 +435,7 @@
               "fa": "فعالیت ورزشی به تفکیک نوع",
               "en": "Sport activities by type"
             },
-            "url": "/d/services-sport-by-activity",
+            "url": "/d/services-sport-by-activity?f.activityDate=range:{{params.fromDate|url}}..{{params.toDate|url}}",
             "idField": "activityId",
             "columns": [
               {
@@ -439,7 +485,7 @@
               "fa": "پروازها به تفکیک نتیجه",
               "en": "Flights by result"
             },
-            "url": "/d/services-flights-by-result",
+            "url": "/d/services-flights-by-result?f.flightDate=range:{{params.fromDate|url}}..{{params.toDate|url}}",
             "idField": "resultId",
             "columns": [
               {

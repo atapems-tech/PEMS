@@ -35,7 +35,10 @@
       ],
       "where": {
         "isActive": true
-      }
+      },
+      "filterable": [
+        "activityDate"
+      ]
     }
   }
 }
