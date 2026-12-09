@@ -60,14 +60,6 @@
                 "type": "number"
               },
               {
-                "key": "swotAlpha",
-                "label": {
-                  "fa": "سهم اهمیت SWOT در وزن محاسبه‌شده (درصد)",
-                  "en": "Share of SWOT importance in the computed weight (%)"
-                },
-                "type": "number"
-              },
-              {
                 "key": "internalScore",
                 "label": {
                   "fa": "جمع امتیاز وزنی داخلی",

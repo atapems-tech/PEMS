@@ -90,8 +90,8 @@
               {
                 "key": "weight",
                 "header": {
-                  "fa": "وزن (درصد)",
-                  "en": "Weight (%)"
+                  "fa": "وزن (سهم از ۱)",
+                  "en": "Weight (share of 1)"
                 },
                 "width": 120,
                 "type": "number"
@@ -103,6 +103,15 @@
                   "en": "Rating"
                 },
                 "width": 100,
+                "type": "number"
+              },
+              {
+                "key": "score",
+                "header": {
+                  "fa": "امتیاز وزنی (وزن × رتبه)",
+                  "en": "Weighted score (weight × rating)"
+                },
+                "width": 150,
                 "type": "number"
               }
             ]
@@ -140,8 +149,8 @@
               {
                 "key": "weight",
                 "header": {
-                  "fa": "وزن (درصد)",
-                  "en": "Weight (%)"
+                  "fa": "وزن (سهم از ۱)",
+                  "en": "Weight (share of 1)"
                 },
                 "width": 120,
                 "type": "number"
@@ -153,6 +162,15 @@
                   "en": "Rating"
                 },
                 "width": 100,
+                "type": "number"
+              },
+              {
+                "key": "score",
+                "header": {
+                  "fa": "امتیاز وزنی (وزن × رتبه)",
+                  "en": "Weighted score (weight × rating)"
+                },
+                "width": 150,
                 "type": "number"
               }
             ]

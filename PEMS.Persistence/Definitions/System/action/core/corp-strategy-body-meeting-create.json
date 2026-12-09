@@ -1,0 +1,44 @@
+{
+  "kind": "action",
+  "key": "corp-strategy-body-meeting-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ثبت جلسه‌ی نهاد",
+    "en": "Add body meeting"
+  },
+  "description": {
+    "fa": "ذخیره‌ی جلسه‌ی نهاد جدید",
+    "en": "Saves a new body meeting"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "action.steps",
+    "parameters": {
+      "steps": [
+        {
+          "handler": "record.create",
+          "as": "rec",
+          "parameters": {
+            "recordType": "corp-strategy-body-meeting",
+            "map": {
+              "body": "body",
+              "meetingId": "meetingId",
+              "decision": "decision",
+              "decisionFa": "decisionFa"
+            },
+            "required": [
+              "body",
+              "meetingId"
+            ]
+          }
+        }
+      ]
+    },
+    "success": {
+      "fa": "جلسه‌ی نهاد ثبت شد.",
+      "en": "Body meeting saved."
+    },
+    "redirect": "/p/corp-strategy-body-meeting"
+  }
+}

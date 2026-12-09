@@ -31,6 +31,11 @@
           "name": "rating",
           "fn": "avg",
           "field": "rating"
+        },
+        {
+          "name": "score",
+          "fn": "expr",
+          "expr": "measures.weight == null or measures.rating == null ? null : round(measures.weight * measures.rating, 4)"
         }
       ],
       "where": {

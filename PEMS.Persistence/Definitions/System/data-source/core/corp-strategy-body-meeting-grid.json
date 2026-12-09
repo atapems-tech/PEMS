@@ -1,0 +1,46 @@
+{
+  "kind": "data-source",
+  "key": "corp-strategy-body-meeting-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ردیف‌های جلسه‌ی نهاد",
+    "en": "Body meeting rows"
+  },
+  "description": {
+    "fa": "خواندن جدول جلسه‌ی نهاد",
+    "en": "Reads the body meeting table"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "corp-strategy-body-meeting",
+      "fields": [
+        "body",
+        "meetingId",
+        "decision",
+        "decisionFa",
+        "isActive"
+      ],
+      "search": [
+        "body"
+      ],
+      "sort": [
+        "body"
+      ],
+      "lookups": [
+        {
+          "name": "bodyName",
+          "field": "body",
+          "label": "title"
+        },
+        {
+          "name": "meetingName",
+          "field": "meetingId",
+          "label": "Title"
+        }
+      ]
+    }
+  }
+}

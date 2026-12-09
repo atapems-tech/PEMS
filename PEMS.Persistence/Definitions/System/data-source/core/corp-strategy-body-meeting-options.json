@@ -1,0 +1,22 @@
+{
+  "kind": "data-source",
+  "key": "corp-strategy-body-meeting-options",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "گزینه‌های جلسه‌ی نهاد",
+    "en": "Body meeting options"
+  },
+  "description": {
+    "fa": "گزینه‌های انتخاب جلسه‌ی نهاد",
+    "en": "Choices of body meeting"
+  },
+  "payload": {
+    "kind": "provider",
+    "provider": "record-options",
+    "parameters": {
+      "recordType": "corp-strategy-body-meeting",
+      "label": "meetingId"
+    }
+  }
+}

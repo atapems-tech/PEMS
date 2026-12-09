@@ -1,0 +1,117 @@
+{
+  "kind": "page",
+  "key": "corp-strategy-body-meeting",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "جلسه‌ی نهاد",
+    "en": "Body meeting"
+  },
+  "description": {
+    "fa": "فهرست جلسه‌ی نهاد (تعریف صفحه)",
+    "en": "Body meeting list (page definition)"
+  },
+  "payload": {
+    "layout": "list-page",
+    "route": "corp-strategy-body-meeting",
+    "template": "entity-list",
+    "args": {
+      "id": "corp-strategy-body-meeting",
+      "url": "/d/corp-strategy-body-meeting-grid",
+      "idField": "id",
+      "viewsKey": "corp-strategy-body-meeting",
+      "columns": [
+        {
+          "key": "bodyName",
+          "header": {
+            "fa": "نهاد",
+            "en": "Body"
+          },
+          "width": 160
+        },
+        {
+          "key": "meetingName",
+          "header": {
+            "fa": "جلسه",
+            "en": "Meeting"
+          },
+          "width": 160
+        },
+        {
+          "key": "decision",
+          "header": {
+            "fa": "مصوبات (انگلیسی)",
+            "en": "Decisions (English)"
+          },
+          "width": 160
+        },
+        {
+          "key": "decisionFa",
+          "header": {
+            "fa": "مصوبات (فارسی)",
+            "en": "Decisions (Persian)"
+          },
+          "width": 160
+        },
+        {
+          "key": "isActive",
+          "header": {
+            "fa": "فعال",
+            "en": "Active"
+          },
+          "width": 90,
+          "type": "bool"
+        },
+        {
+          "key": "_actions",
+          "header": {
+            "fa": "عملیات",
+            "en": "Actions"
+          },
+          "type": "actions",
+          "width": 260,
+          "sortable": false,
+          "filterable": false,
+          "actions": [
+            {
+              "key": "open",
+              "label": {
+                "fa": "باز کردن",
+                "en": "Open"
+              },
+              "url": "/p/corp-strategy-body-meeting-details?id={id}",
+              "method": "get"
+            },
+            {
+              "key": "edit",
+              "label": {
+                "fa": "ویرایش",
+                "en": "Edit"
+              },
+              "url": "/f/corp-strategy-body-meeting-edit/{id}",
+              "method": "get"
+            },
+            {
+              "key": "toggle",
+              "label": {
+                "fa": "فعال / غیرفعال",
+                "en": "Activate / deactivate"
+              },
+              "url": "/a/corp-strategy-body-meeting-toggle",
+              "method": "post",
+              "confirm": {
+                "fa": "وضعیت تغییر کند؟",
+                "en": "Change the status?"
+              }
+            }
+          ]
+        }
+      ],
+      "newUrl": "/f/corp-strategy-body-meeting-create",
+      "newLabel": {
+        "fa": "جلسه‌ی نهاد جدید",
+        "en": "New body meeting"
+      }
+    }
+  }
+}

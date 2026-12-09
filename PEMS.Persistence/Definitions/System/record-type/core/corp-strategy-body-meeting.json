@@ -1,0 +1,65 @@
+{
+  "kind": "record-type",
+  "key": "corp-strategy-body-meeting",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "جلسه‌ی نهاد",
+    "en": "Body meeting"
+  },
+  "description": {
+    "fa": "جدول جلسه‌ی نهاد",
+    "en": "Table of body meeting records"
+  },
+  "payload": {
+    "titleField": "meetingId",
+    "fields": [
+      {
+        "name": "body",
+        "type": "lookup",
+        "title": {
+          "fa": "نهاد",
+          "en": "Body"
+        },
+        "target": "corp-strategy-governance-body",
+        "required": true
+      },
+      {
+        "name": "meetingId",
+        "type": "lookup",
+        "title": {
+          "fa": "جلسه",
+          "en": "Meeting"
+        },
+        "target": "entity:Meeting",
+        "required": true
+      },
+      {
+        "name": "decision",
+        "type": "text",
+        "title": {
+          "fa": "مصوبات (انگلیسی)",
+          "en": "Decisions (English)"
+        },
+        "multiline": true,
+        "maxLength": 2000
+      },
+      {
+        "name": "decisionFa",
+        "type": "text",
+        "title": {
+          "fa": "مصوبات (فارسی)",
+          "en": "Decisions (Persian)"
+        },
+        "multiline": true,
+        "maxLength": 2000
+      }
+    ],
+    "permissions": {
+      "read": "CorpStrategy.View",
+      "create": "CorpStrategy.Edit",
+      "edit": "CorpStrategy.Edit",
+      "delete": "CorpStrategy.Edit"
+    }
+  }
+}
