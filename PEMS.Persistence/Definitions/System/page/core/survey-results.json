@@ -1,0 +1,105 @@
+{
+  "kind": "page",
+  "key": "survey-results",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "نتایج نظرسنجی",
+    "en": "Survey results"
+  },
+  "description": {
+    "fa": "نتایج نظرسنجی",
+    "en": "Survey results"
+  },
+  "payload": {
+    "layout": "detail-page",
+    "route": "survey-results",
+    "permission": "Survey.View",
+    "regions": {
+      "content": [
+        {
+          "id": "by-campaign",
+          "component": "def:related-table",
+          "options": {
+            "id": "by-campaign",
+            "title": {
+              "fa": "نتایج به تفکیک دوره",
+              "en": "Results by campaign"
+            },
+            "url": "/d/survey-results-by-campaign",
+            "idField": "campaignId",
+            "columns": [
+              {
+                "key": "campaignName",
+                "header": {
+                  "fa": "دوره",
+                  "en": "Campaign"
+                },
+                "width": 240
+              },
+              {
+                "key": "answers",
+                "header": {
+                  "fa": "پاسخ‌ها",
+                  "en": "Answers"
+                },
+                "width": 90,
+                "type": "number"
+              },
+              {
+                "key": "avgPct",
+                "header": {
+                  "fa": "میانگین ٪",
+                  "en": "Average %"
+                },
+                "width": 110,
+                "type": "number"
+              },
+              {
+                "key": "weightedPct",
+                "header": {
+                  "fa": "درصد وزنی",
+                  "en": "Weighted %"
+                },
+                "width": 110,
+                "type": "number"
+              }
+            ]
+          }
+        },
+        {
+          "id": "responses",
+          "component": "def:related-table",
+          "options": {
+            "id": "responses",
+            "title": {
+              "fa": "پاسخ‌ها به تفکیک دوره",
+              "en": "Responses by campaign"
+            },
+            "url": "/d/survey-responses-by-campaign",
+            "idField": "campaignId",
+            "columns": [
+              {
+                "key": "campaignName",
+                "header": {
+                  "fa": "دوره",
+                  "en": "Campaign"
+                },
+                "width": 240
+              },
+              {
+                "key": "responses",
+                "header": {
+                  "fa": "پاسخ‌ها",
+                  "en": "Responses"
+                },
+                "width": 100,
+                "type": "number"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,87 @@
+{
+  "kind": "page",
+  "key": "survey-response",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "پاسخ‌های من به نظرسنجی",
+    "en": "My survey answers"
+  },
+  "description": {
+    "fa": "پاسخ‌های من به نظرسنجی",
+    "en": "My survey answers"
+  },
+  "payload": {
+    "layout": "list-page",
+    "route": "survey-response",
+    "template": "entity-list",
+    "args": {
+      "id": "survey-response",
+      "url": "/d/survey-response-grid",
+      "idField": "id",
+      "viewsKey": "survey-response",
+      "columns": [
+        {
+          "key": "campaignName",
+          "header": {
+            "fa": "دوره",
+            "en": "Campaign"
+          },
+          "width": 240
+        },
+        {
+          "key": "responseDate",
+          "header": {
+            "fa": "تاریخ",
+            "en": "Date"
+          },
+          "width": 120,
+          "type": "date"
+        },
+        {
+          "key": "respondent",
+          "header": {
+            "fa": "پاسخ‌دهنده",
+            "en": "Respondent"
+          },
+          "width": 160
+        },
+        {
+          "key": "note",
+          "header": {
+            "fa": "توضیح",
+            "en": "Note"
+          },
+          "width": 240
+        },
+        {
+          "key": "_actions",
+          "header": {
+            "fa": "عملیات",
+            "en": "Actions"
+          },
+          "type": "actions",
+          "width": 240,
+          "sortable": false,
+          "filterable": false,
+          "actions": [
+            {
+              "key": "answers",
+              "label": {
+                "fa": "پاسخ‌ها",
+                "en": "Answers"
+              },
+              "url": "/p/survey-response-details?id={id}",
+              "method": "get"
+            }
+          ]
+        }
+      ],
+      "newUrl": "/f/survey-response-create",
+      "newLabel": {
+        "fa": "پاسخ به نظرسنجی",
+        "en": "Answer a survey"
+      }
+    }
+  }
+}

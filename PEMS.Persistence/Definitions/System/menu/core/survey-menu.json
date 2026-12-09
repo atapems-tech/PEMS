@@ -1,0 +1,81 @@
+{
+  "kind": "menu",
+  "key": "survey-menu",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "منوی نظرسنجی",
+    "en": "Surveys menu"
+  },
+  "description": {
+    "fa": "منوی نظرسنجی",
+    "en": "Surveys menu"
+  },
+  "payload": {
+    "items": [
+      {
+        "key": "survey",
+        "kind": "section",
+        "order": 960,
+        "title": {
+          "fa": "نظرسنجی",
+          "en": "Surveys"
+        },
+        "icon": "bi-ui-checks",
+        "rule": "Perm:Survey.Respond"
+      },
+      {
+        "key": "survey-response",
+        "parent": "survey",
+        "kind": "link",
+        "order": 10,
+        "title": {
+          "fa": "پاسخ‌های من به نظرسنجی",
+          "en": "My survey answers"
+        },
+        "page": "survey-response",
+        "icon": "bi-pencil-square",
+        "rule": "Perm:Survey.Respond"
+      },
+      {
+        "key": "survey-campaign",
+        "parent": "survey",
+        "kind": "link",
+        "order": 20,
+        "title": {
+          "fa": "دوره‌های نظرسنجی",
+          "en": "Survey campaigns"
+        },
+        "page": "survey-campaign",
+        "icon": "bi-calendar-range",
+        "rule": "Perm:Survey.View"
+      },
+      {
+        "key": "survey-results",
+        "parent": "survey",
+        "kind": "link",
+        "order": 30,
+        "title": {
+          "fa": "نتایج نظرسنجی",
+          "en": "Survey results"
+        },
+        "page": "survey-results",
+        "icon": "bi-bar-chart",
+        "rule": "Perm:Survey.View"
+      },
+      {
+        "key": "survey-questionnaire",
+        "parent": "survey",
+        "kind": "link",
+        "order": 40,
+        "title": {
+          "fa": "پرسشنامه‌ها",
+          "en": "Questionnaires"
+        },
+        "page": "survey-questionnaire",
+        "icon": "bi-list-check",
+        "rule": "Perm:Survey.Manage"
+      }
+    ]
+  }
+}

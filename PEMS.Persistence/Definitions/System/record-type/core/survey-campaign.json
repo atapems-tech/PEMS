@@ -1,0 +1,111 @@
+{
+  "kind": "record-type",
+  "key": "survey-campaign",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "دوره‌های نظرسنجی",
+    "en": "Survey campaigns"
+  },
+  "description": {
+    "fa": "دوره‌های نظرسنجی",
+    "en": "Survey campaigns"
+  },
+  "payload": {
+    "titleField": "title",
+    "fields": [
+      {
+        "name": "questionnaireId",
+        "type": "lookup",
+        "required": true,
+        "target": "survey-questionnaire",
+        "title": {
+          "fa": "پرسشنامه",
+          "en": "Questionnaire"
+        }
+      },
+      {
+        "name": "title",
+        "type": "text",
+        "required": true,
+        "maxLength": 200,
+        "title": {
+          "fa": "عنوان",
+          "en": "Title"
+        }
+      },
+      {
+        "name": "titleFa",
+        "type": "text",
+        "maxLength": 200,
+        "title": {
+          "fa": "عنوان فارسی",
+          "en": "Persian title"
+        }
+      },
+      {
+        "name": "period",
+        "type": "text",
+        "required": true,
+        "maxLength": 30,
+        "title": {
+          "fa": "دوره",
+          "en": "Period"
+        }
+      },
+      {
+        "name": "audience",
+        "type": "text",
+        "maxLength": 400,
+        "title": {
+          "fa": "مخاطبان (واحد، نقش یا فهرست)",
+          "en": "Audience (units, roles or list)"
+        }
+      },
+      {
+        "name": "openDate",
+        "type": "date",
+        "required": true,
+        "title": {
+          "fa": "شروع",
+          "en": "Opens"
+        }
+      },
+      {
+        "name": "closeDate",
+        "type": "date",
+        "required": true,
+        "title": {
+          "fa": "پایان",
+          "en": "Closes"
+        }
+      },
+      {
+        "name": "note",
+        "type": "text",
+        "maxLength": 1000,
+        "multiline": true,
+        "title": {
+          "fa": "توضیح",
+          "en": "Note"
+        }
+      }
+    ],
+    "permissions": {
+      "read": "Survey.Respond",
+      "create": "Survey.Manage",
+      "edit": "Survey.Manage",
+      "delete": "Survey.Manage"
+    },
+    "rules": [
+      {
+        "when": "diffDays(values.closeDate, values.openDate) < 0",
+        "field": "closeDate",
+        "message": {
+          "fa": "تاریخ پایان دوره پیش از شروع آن است.",
+          "en": "The campaign closes before it opens."
+        }
+      }
+    ]
+  }
+}

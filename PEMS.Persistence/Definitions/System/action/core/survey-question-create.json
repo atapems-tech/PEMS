@@ -1,0 +1,43 @@
+{
+  "kind": "action",
+  "key": "survey-question-create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "افزودن پرسش",
+    "en": "Add a question"
+  },
+  "description": {
+    "fa": "افزودن پرسش",
+    "en": "Add a question"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.create",
+    "parameters": {
+      "recordType": "survey-question",
+      "map": {
+        "questionnaireId": "questionnaireId",
+        "itemOrder": "itemOrder",
+        "kindId": "kindId",
+        "text": "text",
+        "textFa": "textFa",
+        "groupName": "groupName",
+        "groupNameFa": "groupNameFa",
+        "scaleMax": "scaleMax",
+        "weight": "weight"
+      },
+      "required": [
+        "questionnaireId",
+        "text",
+        "kindId"
+      ]
+    },
+    "success": {
+      "fa": "پرسش اضافه شد.",
+      "en": "Question added."
+    },
+    "redirect": "/p/survey-questionnaire",
+    "redirectBack": true
+  }
+}

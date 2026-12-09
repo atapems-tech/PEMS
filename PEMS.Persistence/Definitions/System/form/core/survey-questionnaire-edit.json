@@ -1,0 +1,70 @@
+{
+  "kind": "form",
+  "key": "survey-questionnaire-edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ویرایش: پرسشنامه",
+    "en": "Edit: questionnaire"
+  },
+  "description": {
+    "fa": "ویرایش: پرسشنامه",
+    "en": "Edit: questionnaire"
+  },
+  "payload": {
+    "id": "survey-questionnaire-edit",
+    "openIn": "dialog",
+    "title": {
+      "fa": "ویرایش: پرسشنامه",
+      "en": "Edit: questionnaire"
+    },
+    "submitLabel": {
+      "fa": "ذخیره",
+      "en": "Save"
+    },
+    "actionKey": "survey-questionnaire-edit",
+    "columns": 2,
+    "warnOnLeave": true,
+    "fields": [
+      {
+        "name": "title",
+        "label": {
+          "fa": "عنوان",
+          "en": "Title"
+        },
+        "kind": "text",
+        "maxLength": 200,
+        "required": true
+      },
+      {
+        "name": "titleFa",
+        "label": {
+          "fa": "عنوان فارسی",
+          "en": "Persian title"
+        },
+        "kind": "text",
+        "maxLength": 200
+      },
+      {
+        "name": "description",
+        "label": {
+          "fa": "شرح",
+          "en": "Description"
+        },
+        "kind": "textarea",
+        "maxLength": 1000,
+        "span": 2
+      },
+      {
+        "name": "descriptionFa",
+        "label": {
+          "fa": "شرح فارسی",
+          "en": "Persian description"
+        },
+        "kind": "textarea",
+        "maxLength": 1000,
+        "span": 2
+      }
+    ]
+  }
+}
