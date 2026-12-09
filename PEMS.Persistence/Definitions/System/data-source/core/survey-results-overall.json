@@ -47,6 +47,9 @@
           "of": "sumWeighted",
           "by": "sumWeight"
         }
+      ],
+      "filterable": [
+        "campaignId"
       ]
     }
   }

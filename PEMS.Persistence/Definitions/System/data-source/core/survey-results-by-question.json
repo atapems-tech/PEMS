@@ -39,6 +39,9 @@
           "field": "questionId",
           "label": "text"
         }
+      ],
+      "filterable": [
+        "campaignId"
       ]
     }
   }

@@ -32,6 +32,9 @@
           "fn": "share",
           "of": "items"
         }
+      ],
+      "filterable": [
+        "deliveryId"
       ]
     }
   }

@@ -32,6 +32,9 @@
           "fn": "sum",
           "field": "amount"
         }
+      ],
+      "filterable": [
+        "requestId"
       ]
     }
   }

@@ -32,6 +32,9 @@
           "fn": "min",
           "field": "rating"
         }
+      ],
+      "filterable": [
+        "checklistId"
       ]
     }
   }
