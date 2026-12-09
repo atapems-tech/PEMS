@@ -50,11 +50,7 @@ public sealed class ContractApprovalAuthorityDefinitionsTests
     [InlineData("Admin/ContractApprovalAuthority/Index")]
     public void The_address_of_the_deleted_controller_still_reaches_the_page(string oldAddress)
     {
-        var payload = Shipped("route", "admin-contract-approval-authority");
-        Assert.Empty(new RouteDefinitionKind().Validate(payload.ToJsonString(), new DefinitionLimits()));
-        Assert.True(new Microsoft.AspNetCore.Routing.Template.TemplateMatcher(Microsoft.AspNetCore.Routing.Template.TemplateParser.Parse((string)payload["pattern"]!), new Microsoft.AspNetCore.Routing.RouteValueDictionary())
-            .TryMatch("/" + oldAddress, new Microsoft.AspNetCore.Routing.RouteValueDictionary()));
-        Assert.Equal("/p/contract-approval-authority", (string)payload["target"]!);
+        Assert.Equal("/p/contract-approval-authority", ShippedRouteTable.Resolve(oldAddress));   // SCRUM-1231
     }
 
     [Fact]
