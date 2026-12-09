@@ -273,18 +273,10 @@
             "columns": [
               {
                 "key": "tagNumber",
-                "header": {
-                  "en": "Tag",
-                  "fa": "تگ"
-                },
                 "width": 140
               },
               {
                 "key": "name",
-                "header": {
-                  "en": "Name",
-                  "fa": "نام"
-                },
                 "width": 220
               }
             ]
@@ -373,10 +365,6 @@
               },
               {
                 "key": "priority",
-                "header": {
-                  "en": "Priority",
-                  "fa": "اولویت"
-                },
                 "width": 100
               }
             ]
@@ -438,10 +426,6 @@
               },
               {
                 "key": "unit",
-                "header": {
-                  "en": "Unit",
-                  "fa": "واحد"
-                },
                 "width": 70
               },
               {
@@ -484,10 +468,6 @@
                 "width": 140,
                 "sortable": false,
                 "filterable": false,
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                },
                 "actions": [
                   {
                     "key": "passport",
@@ -528,10 +508,6 @@
             "columns": [
               {
                 "key": "tagNumber",
-                "header": {
-                  "en": "Tag",
-                  "fa": "تگ"
-                },
                 "width": 120
               },
               {
@@ -742,10 +718,6 @@
               },
               {
                 "key": "_actions",
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                },
                 "type": "actions",
                 "width": 120,
                 "sortable": false,
@@ -994,10 +966,6 @@
               },
               {
                 "key": "status",
-                "header": {
-                  "en": "Status",
-                  "fa": "وضعیت"
-                },
                 "width": 100
               },
               {
@@ -1068,10 +1036,6 @@
               },
               {
                 "key": "title",
-                "header": {
-                  "en": "Title",
-                  "fa": "عنوان"
-                },
                 "width": 260
               },
               {
@@ -1092,10 +1056,6 @@
               },
               {
                 "key": "status",
-                "header": {
-                  "en": "Status",
-                  "fa": "وضعیت"
-                },
                 "width": 110
               }
             ]
@@ -1223,10 +1183,6 @@
               },
               {
                 "key": "status",
-                "header": {
-                  "en": "Status",
-                  "fa": "وضعیت"
-                },
                 "width": 110
               },
               {
@@ -1353,10 +1309,6 @@
               },
               {
                 "key": "status",
-                "header": {
-                  "en": "Status",
-                  "fa": "وضعیت"
-                },
                 "width": 110
               },
               {
@@ -1402,26 +1354,14 @@
               },
               {
                 "key": "title",
-                "header": {
-                  "en": "Title",
-                  "fa": "عنوان"
-                },
                 "width": 260
               },
               {
                 "key": "status",
-                "header": {
-                  "en": "Status",
-                  "fa": "وضعیت"
-                },
                 "width": 110
               },
               {
                 "key": "priority",
-                "header": {
-                  "en": "Priority",
-                  "fa": "اولویت"
-                },
                 "width": 100
               },
               {
@@ -1541,10 +1481,6 @@
               },
               {
                 "key": "title",
-                "header": {
-                  "en": "Title",
-                  "fa": "عنوان"
-                },
                 "width": 240
               },
               {
@@ -1746,10 +1682,6 @@
                 "width": 170,
                 "sortable": false,
                 "filterable": false,
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                },
                 "actions": [
                   {
                     "key": "raise",
@@ -1877,10 +1809,6 @@
               },
               {
                 "key": "priority",
-                "header": {
-                  "en": "Priority",
-                  "fa": "اولویت"
-                },
                 "width": 100
               }
             ]
@@ -1968,10 +1896,6 @@
               },
               {
                 "key": "priority",
-                "header": {
-                  "en": "Priority",
-                  "fa": "اولویت"
-                },
                 "width": 100
               }
             ]
@@ -2059,10 +1983,6 @@
               },
               {
                 "key": "priority",
-                "header": {
-                  "en": "Priority",
-                  "fa": "اولویت"
-                },
                 "width": 100
               }
             ]
@@ -2091,10 +2011,6 @@
             "columns": [
               {
                 "key": "tagNumber",
-                "header": {
-                  "en": "Tag",
-                  "fa": "تگ"
-                },
                 "width": 120
               },
               {
@@ -2156,10 +2072,6 @@
             "columns": [
               {
                 "key": "tagNumber",
-                "header": {
-                  "en": "Tag",
-                  "fa": "تگ"
-                },
                 "width": 120
               },
               {
@@ -2188,26 +2100,14 @@
               },
               {
                 "key": "reason",
-                "header": {
-                  "en": "Reason",
-                  "fa": "دلیل"
-                },
                 "width": 280
               },
               {
                 "key": "status",
-                "header": {
-                  "en": "Status",
-                  "fa": "وضعیت"
-                },
                 "width": 100
               },
               {
                 "key": "_actions",
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                },
                 "type": "actions",
                 "width": 220,
                 "sortable": false,
@@ -2279,10 +2179,6 @@
               },
               {
                 "key": "reason",
-                "header": {
-                  "en": "Reason",
-                  "fa": "دلیل"
-                },
                 "width": 300
               },
               {
@@ -2320,18 +2216,10 @@
             "columns": [
               {
                 "key": "code",
-                "header": {
-                  "en": "Code",
-                  "fa": "کد"
-                },
                 "width": 110
               },
               {
                 "key": "name",
-                "header": {
-                  "en": "Name",
-                  "fa": "نام"
-                },
                 "width": 240
               },
               {
@@ -2377,18 +2265,10 @@
             "columns": [
               {
                 "key": "code",
-                "header": {
-                  "en": "Code",
-                  "fa": "کد"
-                },
                 "width": 110
               },
               {
                 "key": "name",
-                "header": {
-                  "en": "Name",
-                  "fa": "نام"
-                },
                 "width": 240
               },
               {
@@ -2443,18 +2323,10 @@
             "columns": [
               {
                 "key": "code",
-                "header": {
-                  "en": "Code",
-                  "fa": "کد"
-                },
                 "width": 110
               },
               {
                 "key": "name",
-                "header": {
-                  "en": "Name",
-                  "fa": "نام"
-                },
                 "width": 240
               },
               {
@@ -2492,18 +2364,10 @@
             "columns": [
               {
                 "key": "name",
-                "header": {
-                  "en": "Name",
-                  "fa": "نام"
-                },
                 "width": 240
               },
               {
                 "key": "code",
-                "header": {
-                  "en": "Code",
-                  "fa": "کد"
-                },
                 "width": 110
               },
               {

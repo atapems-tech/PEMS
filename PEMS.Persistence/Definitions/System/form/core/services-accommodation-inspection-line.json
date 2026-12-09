@@ -75,10 +75,6 @@
           "fa": "ویرایش ردیف: مورد بازرسی اسکان",
           "en": "Edit a row: Accommodation inspection item"
         },
-        "submitLabel": {
-          "fa": "ذخیره",
-          "en": "Save"
-        },
         "actionKey": "services-accommodation-inspection-line-edit",
         "fields": {
           "inspectionId": null

@@ -81,10 +81,6 @@
           "fa": "ویرایش: پاسخ نظرسنجی SWOT",
           "en": "Edit: SWOT survey answer"
         },
-        "submitLabel": {
-          "fa": "ذخیره",
-          "en": "Save"
-        },
         "actionKey": "corp-strategy-survey-response-update",
         "warnOnLeave": true
       }

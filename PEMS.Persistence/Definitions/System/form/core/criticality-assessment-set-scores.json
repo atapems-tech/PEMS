@@ -18,10 +18,6 @@
       "fa": "ثبت امتیازها"
     },
     "openIn": "dialog",
-    "submitLabel": {
-      "en": "Save",
-      "fa": "ذخیره"
-    },
     "actionKey": "criticality-assessment-set-scores",
     "columns": 1,
     "fields": [
@@ -32,13 +28,7 @@
           "fa": "شناسه‌ی ارزیابی"
         },
         "kind": "number",
-        "required": true,
-        "messages": {
-          "required": {
-            "en": "This field is required.",
-            "fa": "این فیلد الزامی است."
-          }
-        }
+        "required": true
       },
       {
         "name": "safetyScore",

@@ -138,10 +138,6 @@
             "columns": [
               {
                 "key": "name",
-                "header": {
-                  "en": "Name",
-                  "fa": "نام"
-                },
                 "width": 240
               },
               {
@@ -164,10 +160,6 @@
               },
               {
                 "key": "_actions",
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                },
                 "type": "actions",
                 "width": 160,
                 "sortable": false,
@@ -201,10 +193,6 @@
             "columns": [
               {
                 "key": "title",
-                "header": {
-                  "en": "Title",
-                  "fa": "عنوان"
-                },
                 "width": 300
               },
               {
@@ -226,18 +214,10 @@
               },
               {
                 "key": "priority",
-                "header": {
-                  "en": "Priority",
-                  "fa": "اولویت"
-                },
                 "width": 100
               },
               {
                 "key": "status",
-                "header": {
-                  "en": "Status",
-                  "fa": "وضعیت"
-                },
                 "width": 100
               },
               {

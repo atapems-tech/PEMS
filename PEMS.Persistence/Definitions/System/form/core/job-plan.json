@@ -23,13 +23,7 @@
           "fa": "شناسه‌ی طرح کار"
         },
         "kind": "number",
-        "required": true,
-        "messages": {
-          "required": {
-            "en": "This field is required.",
-            "fa": "این فیلد الزامی است."
-          }
-        }
+        "required": true
       },
       {
         "name": "title",
@@ -39,12 +33,6 @@
         },
         "kind": "text",
         "required": true,
-        "messages": {
-          "required": {
-            "en": "This field is required.",
-            "fa": "این فیلد الزامی است."
-          }
-        },
         "maxLength": 200
       },
       {
@@ -118,10 +106,6 @@
         "title": {
           "en": "Edit the job plan",
           "fa": "ویرایش طرح کار"
-        },
-        "submitLabel": {
-          "en": "Save",
-          "fa": "ذخیره"
         },
         "actionKey": "job-plan-edit",
         "load": {

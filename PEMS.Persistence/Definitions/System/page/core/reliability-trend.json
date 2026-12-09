@@ -129,10 +129,6 @@
               },
               {
                 "key": "unit",
-                "header": {
-                  "en": "Unit",
-                  "fa": "واحد"
-                },
                 "width": 70
               },
               {

@@ -158,10 +158,6 @@
                 "width": 220,
                 "sortable": false,
                 "filterable": false,
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                },
                 "actions": [
                   {
                     "key": "remind",
@@ -225,20 +221,12 @@
             "columns": [
               {
                 "key": "key",
-                "width": 220,
-                "header": {
-                  "en": "Key",
-                  "fa": "کلید"
-                }
+                "width": 220
               },
               {
                 "key": "count",
                 "width": 100,
-                "type": "number",
-                "header": {
-                  "en": "Count",
-                  "fa": "تعداد"
-                }
+                "type": "number"
               }
             ]
           }
@@ -270,20 +258,12 @@
             "columns": [
               {
                 "key": "key",
-                "width": 220,
-                "header": {
-                  "en": "Key",
-                  "fa": "کلید"
-                }
+                "width": 220
               },
               {
                 "key": "count",
                 "width": 100,
-                "type": "number",
-                "header": {
-                  "en": "Count",
-                  "fa": "تعداد"
-                }
+                "type": "number"
               }
             ]
           }
@@ -316,20 +296,12 @@
               {
                 "key": "key",
                 "width": 220,
-                "href": "/p/letters?folder=All&priority={value}",
-                "header": {
-                  "en": "Key",
-                  "fa": "کلید"
-                }
+                "href": "/p/letters?folder=All&priority={value}"
               },
               {
                 "key": "count",
                 "width": 100,
-                "type": "number",
-                "header": {
-                  "en": "Count",
-                  "fa": "تعداد"
-                }
+                "type": "number"
               }
             ]
           }
@@ -368,20 +340,12 @@
             "columns": [
               {
                 "key": "key",
-                "width": 220,
-                "header": {
-                  "en": "Key",
-                  "fa": "کلید"
-                }
+                "width": 220
               },
               {
                 "key": "count",
                 "width": 100,
-                "type": "number",
-                "header": {
-                  "en": "Count",
-                  "fa": "تعداد"
-                }
+                "type": "number"
               }
             ]
           }
@@ -414,11 +378,7 @@
               {
                 "key": "number",
                 "width": 140,
-                "href": "/Letter/Details/{id}",
-                "header": {
-                  "en": "Number",
-                  "fa": "شماره"
-                }
+                "href": "/Letter/Details/{id}"
               },
               {
                 "key": "subject",
@@ -430,11 +390,7 @@
               },
               {
                 "key": "reason",
-                "width": 160,
-                "header": {
-                  "en": "Reason",
-                  "fa": "دلیل"
-                }
+                "width": 160
               },
               {
                 "key": "due",

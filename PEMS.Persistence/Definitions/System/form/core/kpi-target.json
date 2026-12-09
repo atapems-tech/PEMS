@@ -17,10 +17,6 @@
       "en": "KPI target",
       "fa": "هدف شاخص"
     },
-    "submitLabel": {
-      "en": "Save",
-      "fa": "ذخیره"
-    },
     "actionKey": "kpi-save-target",
     "columns": 2,
     "fields": [

@@ -14,10 +14,6 @@
   "payload": {
     "id": "km-round",
     "openIn": "dialog",
-    "submitLabel": {
-      "fa": "ذخیره",
-      "en": "Save"
-    },
     "columns": 2,
     "warnOnLeave": true,
     "fields": [
@@ -38,13 +34,7 @@
         },
         "kind": "text",
         "maxLength": 120,
-        "required": true,
-        "messages": {
-          "required": {
-            "fa": "این فیلد الزامی است.",
-            "en": "This field is required."
-          }
-        }
+        "required": true
       },
       {
         "name": "unitFa",
@@ -54,13 +44,7 @@
         },
         "kind": "text",
         "maxLength": 120,
-        "required": true,
-        "messages": {
-          "required": {
-            "fa": "این فیلد الزامی است.",
-            "en": "This field is required."
-          }
-        }
+        "required": true
       },
       {
         "name": "roundYear",
@@ -71,13 +55,7 @@
         "kind": "number",
         "min": 1300,
         "max": 1600,
-        "required": true,
-        "messages": {
-          "required": {
-            "fa": "این فیلد الزامی است.",
-            "en": "This field is required."
-          }
-        }
+        "required": true
       },
       {
         "name": "reviewer",
@@ -87,12 +65,6 @@
         },
         "kind": "select",
         "required": true,
-        "messages": {
-          "required": {
-            "fa": "این فیلد الزامی است.",
-            "en": "This field is required."
-          }
-        },
         "optionsFrom": "erm-user-options"
       },
       {
@@ -102,13 +74,7 @@
           "en": "Review date"
         },
         "kind": "date",
-        "required": true,
-        "messages": {
-          "required": {
-            "fa": "این فیلد الزامی است.",
-            "en": "This field is required."
-          }
-        }
+        "required": true
       },
       {
         "name": "notes",

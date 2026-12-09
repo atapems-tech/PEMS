@@ -171,18 +171,10 @@
               },
               {
                 "key": "title",
-                "header": {
-                  "en": "Title",
-                  "fa": "عنوان"
-                },
                 "width": 280
               },
               {
                 "key": "status",
-                "header": {
-                  "en": "Status",
-                  "fa": "وضعیت"
-                },
                 "width": 110,
                 "type": "badge",
                 "tones": {
@@ -217,18 +209,10 @@
               },
               {
                 "key": "priority",
-                "header": {
-                  "en": "Priority",
-                  "fa": "اولویت"
-                },
                 "width": 90
               },
               {
                 "key": "equipment",
-                "header": {
-                  "en": "Equipment",
-                  "fa": "تجهیز"
-                },
                 "width": 130
               },
               {
@@ -275,10 +259,6 @@
               },
               {
                 "key": "_actions",
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                },
                 "type": "actions",
                 "width": 120,
                 "sortable": false,
@@ -286,10 +266,6 @@
                 "actions": [
                   {
                     "key": "open",
-                    "label": {
-                      "en": "Open",
-                      "fa": "باز کردن"
-                    },
                     "url": "/p/permit-details?id={id}",
                     "method": "get"
                   }

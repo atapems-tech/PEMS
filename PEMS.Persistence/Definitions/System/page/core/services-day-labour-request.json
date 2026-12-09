@@ -21,10 +21,6 @@
       "columns": [
         {
           "key": "number",
-          "header": {
-            "fa": "شماره",
-            "en": "Number"
-          },
           "width": 130
         },
         {
@@ -38,10 +34,6 @@
         },
         {
           "key": "unit",
-          "header": {
-            "fa": "واحد",
-            "en": "Unit"
-          },
           "width": 140
         },
         {
@@ -90,18 +82,10 @@
         },
         {
           "key": "status",
-          "header": {
-            "fa": "وضعیت",
-            "en": "Status"
-          },
           "width": 140
         },
         {
           "key": "_actions",
-          "header": {
-            "fa": "عملیات",
-            "en": "Actions"
-          },
           "type": "actions",
           "width": 220,
           "sortable": false,
@@ -118,10 +102,6 @@
             },
             {
               "key": "edit",
-              "label": {
-                "fa": "ویرایش",
-                "en": "Edit"
-              },
               "url": "/f/services-day-labour-request/{id}",
               "method": "get"
             }
@@ -274,18 +254,10 @@
                   },
                   {
                     "key": "note",
-                    "header": {
-                      "fa": "توضیح",
-                      "en": "Note"
-                    },
                     "width": 180
                   },
                   {
                     "key": "_actions",
-                    "header": {
-                      "fa": "عملیات",
-                      "en": "Actions"
-                    },
                     "type": "actions",
                     "width": 180,
                     "sortable": false,
@@ -293,19 +265,11 @@
                     "actions": [
                       {
                         "key": "edit",
-                        "label": {
-                          "fa": "ویرایش",
-                          "en": "Edit"
-                        },
                         "url": "/f/services-day-labour-worker/{id}",
                         "method": "get"
                       },
                       {
                         "key": "delete",
-                        "label": {
-                          "fa": "حذف",
-                          "en": "Delete"
-                        },
                         "url": "/a/services-day-labour-worker-delete",
                         "method": "post",
                         "confirm": {

@@ -206,11 +206,7 @@
               },
               {
                 "key": "priority",
-                "width": 100,
-                "header": {
-                  "en": "Priority",
-                  "fa": "اولویت"
-                }
+                "width": 100
               },
               {
                 "key": "team",
@@ -238,11 +234,7 @@
               },
               {
                 "key": "status",
-                "width": 120,
-                "header": {
-                  "en": "Status",
-                  "fa": "وضعیت"
-                }
+                "width": 120
               },
               {
                 "key": "createdDate",
@@ -263,17 +255,9 @@
                   {
                     "key": "open",
                     "url": "/p/work-order-details?id={id}",
-                    "method": "get",
-                    "label": {
-                      "en": "Open",
-                      "fa": "باز کردن"
-                    }
+                    "method": "get"
                   }
-                ],
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                }
+                ]
               }
             ],
             "newUrl": "/f/work-order-create",

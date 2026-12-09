@@ -96,11 +96,7 @@
                       "fa": "مدیریت"
                     }
                   }
-                ],
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                }
+                ]
               }
             ]
           }
@@ -116,19 +112,11 @@
             "columns": [
               {
                 "key": "key",
-                "width": 100,
-                "header": {
-                  "en": "Key",
-                  "fa": "کلید"
-                }
+                "width": 100
               },
               {
                 "key": "name",
-                "width": 260,
-                "header": {
-                  "en": "Name",
-                  "fa": "نام"
-                }
+                "width": 260
               },
               {
                 "key": "ownerDepartment",
@@ -189,11 +177,7 @@
                       "fa": "برد"
                     }
                   }
-                ],
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                }
+                ]
               }
             ]
           }

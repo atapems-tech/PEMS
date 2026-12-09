@@ -31,13 +31,7 @@
           "fa": "شناسه‌ی دستور کار"
         },
         "kind": "number",
-        "required": true,
-        "messages": {
-          "required": {
-            "en": "This field is required.",
-            "fa": "این فیلد الزامی است."
-          }
-        }
+        "required": true
       },
       {
         "name": "workOrderMaterialId",
@@ -46,13 +40,7 @@
           "fa": "شناسه‌ی قلم"
         },
         "kind": "number",
-        "required": true,
-        "messages": {
-          "required": {
-            "en": "This field is required.",
-            "fa": "این فیلد الزامی است."
-          }
-        }
+        "required": true
       },
       {
         "name": "warehouseId",
@@ -62,12 +50,6 @@
         },
         "kind": "select",
         "required": true,
-        "messages": {
-          "required": {
-            "en": "This field is required.",
-            "fa": "این فیلد الزامی است."
-          }
-        },
         "optionsFrom": "warehouse-intake-warehouses",
         "placeholder": {
           "en": "Pick a warehouse",
@@ -82,12 +64,6 @@
         },
         "kind": "number",
         "required": true,
-        "messages": {
-          "required": {
-            "en": "This field is required.",
-            "fa": "این فیلد الزامی است."
-          }
-        },
         "helpText": {
           "en": "Lines left at 0 are not included. You can source the rest later from another warehouse.",
           "fa": "ردیف‌هایی که مقدارشان ۰ است وارد نمی‌شوند. باقی‌مانده را می‌توانید بعداً از انبار دیگری تأمین کنید."

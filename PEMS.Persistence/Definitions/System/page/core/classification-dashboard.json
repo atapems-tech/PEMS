@@ -123,18 +123,10 @@
               },
               {
                 "key": "key",
-                "header": {
-                  "en": "Key",
-                  "fa": "کلید"
-                },
                 "width": 260
               },
               {
                 "key": "count",
-                "header": {
-                  "en": "Count",
-                  "fa": "تعداد"
-                },
                 "width": 100,
                 "type": "number"
               }

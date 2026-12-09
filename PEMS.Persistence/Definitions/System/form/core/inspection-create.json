@@ -18,10 +18,6 @@
       "en": "New inspection",
       "fa": "بازرسی جدید"
     },
-    "submitLabel": {
-      "en": "Save",
-      "fa": "ذخیره"
-    },
     "actionKey": "inspection-create",
     "columns": 2,
     "fields": [
@@ -43,12 +39,6 @@
         },
         "kind": "text",
         "required": true,
-        "messages": {
-          "required": {
-            "en": "This field is required.",
-            "fa": "این فیلد الزامی است."
-          }
-        },
         "span": 2,
         "placeholder": {
           "en": "Vibration, Thickness, Visual...",
@@ -62,13 +52,7 @@
           "fa": "تاریخ بازرسی"
         },
         "kind": "date",
-        "required": true,
-        "messages": {
-          "required": {
-            "en": "This field is required.",
-            "fa": "این فیلد الزامی است."
-          }
-        }
+        "required": true
       },
       {
         "name": "inspector",

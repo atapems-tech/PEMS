@@ -184,26 +184,14 @@
               },
               {
                 "key": "description",
-                "header": {
-                  "en": "Description",
-                  "fa": "توضیحات"
-                },
                 "width": 240
               },
               {
                 "key": "status",
-                "header": {
-                  "en": "Status",
-                  "fa": "وضعیت"
-                },
                 "width": 110
               },
               {
                 "key": "_actions",
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                },
                 "type": "actions",
                 "width": 220,
                 "sortable": false,
@@ -211,20 +199,12 @@
                 "actions": [
                   {
                     "key": "approve",
-                    "label": {
-                      "en": "Approve",
-                      "fa": "تأیید"
-                    },
                     "url": "/f/ai-tag-approve?extractedTagId={id}&attachmentId={raw.attachmentId}",
                     "method": "get",
                     "showWhen": "row.status == 'Draft'"
                   },
                   {
                     "key": "reject",
-                    "label": {
-                      "en": "Reject",
-                      "fa": "رد"
-                    },
                     "url": "/a/ai-tag-reject",
                     "method": "post",
                     "confirm": {
@@ -293,26 +273,14 @@
               },
               {
                 "key": "unit",
-                "header": {
-                  "en": "Unit",
-                  "fa": "واحد"
-                },
                 "width": 100
               },
               {
                 "key": "status",
-                "header": {
-                  "en": "Status",
-                  "fa": "وضعیت"
-                },
                 "width": 110
               },
               {
                 "key": "_actions",
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                },
                 "type": "actions",
                 "width": 220,
                 "sortable": false,
@@ -320,20 +288,12 @@
                 "actions": [
                   {
                     "key": "approve",
-                    "label": {
-                      "en": "Approve",
-                      "fa": "تأیید"
-                    },
                     "url": "/a/ai-spec-approve",
                     "method": "post",
                     "showWhen": "row.status == 'Draft'"
                   },
                   {
                     "key": "reject",
-                    "label": {
-                      "en": "Reject",
-                      "fa": "رد"
-                    },
                     "url": "/a/ai-spec-reject",
                     "method": "post",
                     "confirm": {

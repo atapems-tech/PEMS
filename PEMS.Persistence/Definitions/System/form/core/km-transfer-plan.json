@@ -14,10 +14,6 @@
   "payload": {
     "id": "km-transfer-plan",
     "openIn": "dialog",
-    "submitLabel": {
-      "fa": "ذخیره",
-      "en": "Save"
-    },
     "columns": 2,
     "warnOnLeave": true,
     "fields": [
@@ -38,13 +34,7 @@
         },
         "kind": "select",
         "optionsFrom": "km-key-employee-options",
-        "required": true,
-        "messages": {
-          "required": {
-            "fa": "این فیلد الزامی است.",
-            "en": "This field is required."
-          }
-        }
+        "required": true
       },
       {
         "name": "successor",
@@ -54,12 +44,6 @@
         },
         "kind": "select",
         "required": true,
-        "messages": {
-          "required": {
-            "fa": "این فیلد الزامی است.",
-            "en": "This field is required."
-          }
-        },
         "optionsFrom": "erm-user-options"
       },
       {
@@ -69,13 +53,7 @@
           "en": "Start date"
         },
         "kind": "date",
-        "required": true,
-        "messages": {
-          "required": {
-            "fa": "این فیلد الزامی است.",
-            "en": "This field is required."
-          }
-        }
+        "required": true
       },
       {
         "name": "planStatus",
@@ -107,13 +85,7 @@
             }
           }
         ],
-        "required": true,
-        "messages": {
-          "required": {
-            "fa": "این فیلد الزامی است.",
-            "en": "This field is required."
-          }
-        }
+        "required": true
       }
     ],
     "modes": {

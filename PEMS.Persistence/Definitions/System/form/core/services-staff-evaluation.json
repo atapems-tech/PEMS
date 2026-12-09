@@ -75,10 +75,6 @@
           "fa": "ویرایش: ارزیابی ماهانه‌ی نیروی خدماتی",
           "en": "Edit: Service-staff monthly evaluation"
         },
-        "submitLabel": {
-          "fa": "ذخیره",
-          "en": "Save"
-        },
         "actionKey": "services-staff-evaluation-edit"
       }
     }

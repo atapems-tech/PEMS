@@ -122,10 +122,6 @@
           "fa": "ویرایش ردیف: مورد نظافت هفته",
           "en": "Edit a row: Cleaning item of the week"
         },
-        "submitLabel": {
-          "fa": "ذخیره",
-          "en": "Save"
-        },
         "actionKey": "services-cleaning-checklist-line-edit",
         "fields": {
           "checklistId": null

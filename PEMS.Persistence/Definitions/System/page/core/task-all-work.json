@@ -207,11 +207,7 @@
             "columns": [
               {
                 "key": "key",
-                "width": 110,
-                "header": {
-                  "en": "Key",
-                  "fa": "کلید"
-                }
+                "width": 110
               },
               {
                 "key": "space",
@@ -223,35 +219,19 @@
               },
               {
                 "key": "title",
-                "width": 320,
-                "header": {
-                  "en": "Title",
-                  "fa": "عنوان"
-                }
+                "width": 320
               },
               {
                 "key": "type",
-                "width": 110,
-                "header": {
-                  "en": "Type",
-                  "fa": "نوع"
-                }
+                "width": 110
               },
               {
                 "key": "status",
-                "width": 120,
-                "header": {
-                  "en": "Status",
-                  "fa": "وضعیت"
-                }
+                "width": 120
               },
               {
                 "key": "priority",
-                "width": 100,
-                "header": {
-                  "en": "Priority",
-                  "fa": "اولویت"
-                }
+                "width": 100
               },
               {
                 "key": "assignee",
@@ -307,17 +287,9 @@
                   {
                     "key": "open",
                     "url": "/p/task-details?id={id}",
-                    "method": "get",
-                    "label": {
-                      "en": "Open",
-                      "fa": "باز کردن"
-                    }
+                    "method": "get"
                   }
-                ],
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                }
+                ]
               }
             ],
             "bulkActions": [

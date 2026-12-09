@@ -18,10 +18,6 @@
       "en": "Classify as rotating equipment",
       "fa": "ثبت زیررده Rotating"
     },
-    "submitLabel": {
-      "en": "Save",
-      "fa": "ذخیره"
-    },
     "actionKey": "mechanical-equipment-classify-rotating",
     "columns": 2,
     "warnOnLeave": true,
@@ -42,12 +38,6 @@
         },
         "kind": "text",
         "required": true,
-        "messages": {
-          "required": {
-            "en": "This field is required.",
-            "fa": "این فیلد الزامی است."
-          }
-        },
         "maxLength": 100
       },
       {

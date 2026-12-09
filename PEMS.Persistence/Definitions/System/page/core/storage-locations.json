@@ -22,18 +22,10 @@
       "columns": [
         {
           "key": "code",
-          "header": {
-            "en": "Code",
-            "fa": "کد"
-          },
           "width": 140
         },
         {
           "key": "name",
-          "header": {
-            "en": "Name",
-            "fa": "نام"
-          },
           "width": 240
         },
         {
@@ -54,19 +46,11 @@
         },
         {
           "key": "isActive",
-          "header": {
-            "en": "Active",
-            "fa": "فعال"
-          },
           "width": 100,
           "type": "bool"
         },
         {
           "key": "_actions",
-          "header": {
-            "en": "Actions",
-            "fa": "عملیات"
-          },
           "type": "actions",
           "width": 280,
           "sortable": false,
@@ -74,19 +58,11 @@
           "actions": [
             {
               "key": "edit",
-              "label": {
-                "en": "Edit",
-                "fa": "ویرایش"
-              },
               "url": "/f/storage-locations/{id}",
               "method": "get"
             },
             {
               "key": "toggle",
-              "label": {
-                "en": "Activate / deactivate",
-                "fa": "فعال / غیرفعال"
-              },
               "url": "/a/storage-locations-toggle",
               "method": "post",
               "confirm": {

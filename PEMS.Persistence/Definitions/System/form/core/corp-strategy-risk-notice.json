@@ -130,10 +130,6 @@
           "fa": "ویرایش: اعلام برنامه به ریسک",
           "en": "Edit: Programme risk notice"
         },
-        "submitLabel": {
-          "fa": "ذخیره",
-          "en": "Save"
-        },
         "actionKey": "corp-strategy-risk-notice-update",
         "warnOnLeave": true
       }

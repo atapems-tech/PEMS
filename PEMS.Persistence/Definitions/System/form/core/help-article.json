@@ -317,10 +317,6 @@
           "en": "Edit a help article",
           "fa": "ویرایش مقاله‌ی راهنما"
         },
-        "submitLabel": {
-          "en": "Save",
-          "fa": "ذخیره"
-        },
         "actionKey": "help-article-edit"
       }
     }

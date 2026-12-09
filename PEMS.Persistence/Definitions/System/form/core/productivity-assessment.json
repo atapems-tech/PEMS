@@ -255,10 +255,6 @@
           "en": "Edit criterion self-assessment",
           "fa": "ویرایش خودارزیابی معیار"
         },
-        "submitLabel": {
-          "en": "Save",
-          "fa": "ذخیره"
-        },
         "actionKey": "productivity-assessment-edit",
         "warnOnLeave": true
       }

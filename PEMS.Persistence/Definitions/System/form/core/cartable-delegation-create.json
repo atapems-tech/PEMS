@@ -17,10 +17,6 @@
       "en": "Delegate my cartable",
       "fa": "تفویض کارتابل"
     },
-    "submitLabel": {
-      "en": "Save",
-      "fa": "ذخیره"
-    },
     "actionKey": "cartable-delegation-create",
     "columns": 2,
     "permission": "Correspondence.View",
@@ -33,12 +29,6 @@
         },
         "kind": "select",
         "required": true,
-        "messages": {
-          "required": {
-            "en": "This field is required.",
-            "fa": "این فیلد الزامی است."
-          }
-        },
         "optionsFrom": "cartable-delegate-options",
         "span": 2
       },
@@ -49,13 +39,7 @@
           "fa": "از تاریخ"
         },
         "kind": "date",
-        "required": true,
-        "messages": {
-          "required": {
-            "en": "This field is required.",
-            "fa": "این فیلد الزامی است."
-          }
-        }
+        "required": true
       },
       {
         "name": "toDate",
@@ -64,13 +48,7 @@
           "fa": "تا تاریخ"
         },
         "kind": "date",
-        "required": true,
-        "messages": {
-          "required": {
-            "en": "This field is required.",
-            "fa": "این فیلد الزامی است."
-          }
-        }
+        "required": true
       },
       {
         "name": "note",

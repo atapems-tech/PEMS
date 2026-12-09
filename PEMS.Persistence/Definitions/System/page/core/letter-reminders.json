@@ -148,10 +148,6 @@
                 "width": 200,
                 "sortable": false,
                 "filterable": false,
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                },
                 "actions": [
                   {
                     "key": "open",
@@ -178,10 +174,6 @@
                     "url": "/a/cartable-reminder-delete",
                     "method": "post",
                     "icon": "bi-trash",
-                    "label": {
-                      "en": "Delete",
-                      "fa": "حذف"
-                    },
                     "tone": "danger",
                     "confirm": {
                       "en": "Delete this reminder?",

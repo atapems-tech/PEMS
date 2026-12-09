@@ -924,19 +924,11 @@
               },
               {
                 "key": "number",
-                "width": 130,
-                "header": {
-                  "en": "Number",
-                  "fa": "شماره"
-                }
+                "width": 130
               },
               {
                 "key": "type",
-                "width": 90,
-                "header": {
-                  "en": "Type",
-                  "fa": "نوع"
-                }
+                "width": 90
               },
               {
                 "key": "senderReceiver",
@@ -958,20 +950,12 @@
               {
                 "key": "status",
                 "type": "badge",
-                "width": 110,
-                "header": {
-                  "en": "Status",
-                  "fa": "وضعیت"
-                }
+                "width": 110
               },
               {
                 "key": "priority",
                 "type": "badge",
-                "width": 90,
-                "header": {
-                  "en": "Priority",
-                  "fa": "اولویت"
-                }
+                "width": 90
               },
               {
                 "key": "responseDue",
@@ -994,11 +978,7 @@
               {
                 "key": "date",
                 "width": 100,
-                "type": "date",
-                "header": {
-                  "en": "Date",
-                  "fa": "تاریخ"
-                }
+                "type": "date"
               },
               {
                 "key": "_actions",
@@ -1010,11 +990,7 @@
                   {
                     "key": "open",
                     "url": "/Letter/Details/{id}",
-                    "method": "get",
-                    "label": {
-                      "en": "Open",
-                      "fa": "باز کردن"
-                    }
+                    "method": "get"
                   },
                   {
                     "key": "reply",
@@ -1092,11 +1068,7 @@
                       "fa": "این نامه به سطل زباله‌ی شما منتقل شود؟"
                     }
                   }
-                ],
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                }
+                ]
               }
             ]
           }

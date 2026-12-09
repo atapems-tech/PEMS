@@ -77,11 +77,7 @@
               },
               {
                 "key": "project",
-                "width": 140,
-                "header": {
-                  "en": "Project",
-                  "fa": "پروژه"
-                }
+                "width": 140
               },
               {
                 "key": "from",
@@ -118,11 +114,7 @@
               },
               {
                 "key": "status",
-                "width": 170,
-                "header": {
-                  "en": "Status",
-                  "fa": "وضعیت"
-                }
+                "width": 170
               },
               {
                 "key": "responseOverdue",
@@ -137,11 +129,7 @@
               {
                 "key": "date",
                 "width": 120,
-                "type": "date",
-                "header": {
-                  "en": "Date",
-                  "fa": "تاریخ"
-                }
+                "type": "date"
               },
               {
                 "key": "_actions",
@@ -159,11 +147,7 @@
                       "fa": "مشاهده"
                     }
                   }
-                ],
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                }
+                ]
               }
             ]
           }

@@ -29,10 +29,6 @@
         },
         {
           "key": "sortOrder",
-          "header": {
-            "fa": "ترتیب",
-            "en": "Order"
-          },
           "width": 140,
           "type": "number"
         },
@@ -63,10 +59,6 @@
         },
         {
           "key": "_actions",
-          "header": {
-            "fa": "عملیات",
-            "en": "Actions"
-          },
           "type": "actions",
           "width": 260,
           "sortable": false,
@@ -74,19 +66,11 @@
           "actions": [
             {
               "key": "edit",
-              "label": {
-                "fa": "ویرایش",
-                "en": "Edit"
-              },
               "url": "/f/erm-audit-check/{id}",
               "method": "get"
             },
             {
               "key": "toggle",
-              "label": {
-                "fa": "فعال / غیرفعال",
-                "en": "Activate / deactivate"
-              },
               "url": "/a/erm-audit-check-toggle",
               "method": "post",
               "confirm": {

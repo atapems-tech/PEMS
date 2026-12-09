@@ -73,10 +73,6 @@
           "fa": "ویرایش برنامه‌ی سالانه‌ی تأمین",
           "en": "Edit annual procurement plan"
         },
-        "submitLabel": {
-          "fa": "ذخیره",
-          "en": "Save"
-        },
         "actionKey": "supply-annual-plan-edit",
         "warnOnLeave": true
       }

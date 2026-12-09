@@ -14,10 +14,6 @@
   "payload": {
     "id": "km-bank-item",
     "openIn": "dialog",
-    "submitLabel": {
-      "fa": "ذخیره",
-      "en": "Save"
-    },
     "columns": 2,
     "warnOnLeave": true,
     "fields": [
@@ -38,13 +34,7 @@
         },
         "kind": "text",
         "maxLength": 200,
-        "required": true,
-        "messages": {
-          "required": {
-            "fa": "این فیلد الزامی است.",
-            "en": "This field is required."
-          }
-        }
+        "required": true
       },
       {
         "name": "titleFa",
@@ -54,13 +44,7 @@
         },
         "kind": "text",
         "maxLength": 200,
-        "required": true,
-        "messages": {
-          "required": {
-            "fa": "این فیلد الزامی است.",
-            "en": "This field is required."
-          }
-        }
+        "required": true
       },
       {
         "name": "categoryId",
@@ -70,13 +54,7 @@
         },
         "kind": "select",
         "optionsFrom": "km-category-options",
-        "required": true,
-        "messages": {
-          "required": {
-            "fa": "این فیلد الزامی است.",
-            "en": "This field is required."
-          }
-        }
+        "required": true
       },
       {
         "name": "itemKind",
@@ -129,13 +107,7 @@
             }
           }
         ],
-        "required": true,
-        "messages": {
-          "required": {
-            "fa": "این فیلد الزامی است.",
-            "en": "This field is required."
-          }
-        }
+        "required": true
       },
       {
         "name": "unit",
@@ -145,13 +117,7 @@
         },
         "kind": "text",
         "maxLength": 120,
-        "required": true,
-        "messages": {
-          "required": {
-            "fa": "این فیلد الزامی است.",
-            "en": "This field is required."
-          }
-        }
+        "required": true
       },
       {
         "name": "unitFa",
@@ -161,13 +127,7 @@
         },
         "kind": "text",
         "maxLength": 120,
-        "required": true,
-        "messages": {
-          "required": {
-            "fa": "این فیلد الزامی است.",
-            "en": "This field is required."
-          }
-        }
+        "required": true
       },
       {
         "name": "itemDate",
@@ -216,13 +176,7 @@
             }
           }
         ],
-        "required": true,
-        "messages": {
-          "required": {
-            "fa": "این فیلد الزامی است.",
-            "en": "This field is required."
-          }
-        }
+        "required": true
       },
       {
         "name": "document",
@@ -295,13 +249,7 @@
             }
           }
         ],
-        "required": true,
-        "messages": {
-          "required": {
-            "fa": "این فیلد الزامی است.",
-            "en": "This field is required."
-          }
-        }
+        "required": true
       }
     ],
     "modes": {

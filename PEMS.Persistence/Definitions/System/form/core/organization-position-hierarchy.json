@@ -17,10 +17,6 @@
       "en": "Position code and parent",
       "fa": "کد و سمت مافوق"
     },
-    "submitLabel": {
-      "en": "Save",
-      "fa": "ذخیره"
-    },
     "actionKey": "organization-position-hierarchy",
     "columns": 2,
     "warnOnLeave": true,

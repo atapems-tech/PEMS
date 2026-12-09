@@ -74,10 +74,6 @@
           "fa": "ویرایش: جلسه‌ی نهاد",
           "en": "Edit: Body meeting"
         },
-        "submitLabel": {
-          "fa": "ذخیره",
-          "en": "Save"
-        },
         "actionKey": "corp-strategy-body-meeting-update",
         "warnOnLeave": true
       }

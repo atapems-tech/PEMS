@@ -32,12 +32,6 @@
         },
         "kind": "text",
         "required": true,
-        "messages": {
-          "required": {
-            "en": "This field is required.",
-            "fa": "این فیلد الزامی است."
-          }
-        },
         "helpText": {
           "en": "Comma separated equipment ids; ticked rows of the bulk page fill it.",
           "fa": "شناسه‌های تجهیز با ویرگول؛ ردیف‌های انتخاب‌شده‌ی صفحه‌ی گروهی آن را پر می‌کنند."

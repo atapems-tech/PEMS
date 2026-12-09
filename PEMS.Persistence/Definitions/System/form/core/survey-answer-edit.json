@@ -18,10 +18,6 @@
       "fa": "پاسخ به پرسش",
       "en": "Answer a question"
     },
-    "submitLabel": {
-      "fa": "ذخیره",
-      "en": "Save"
-    },
     "actionKey": "survey-answer-edit",
     "columns": 2,
     "warnOnLeave": true,

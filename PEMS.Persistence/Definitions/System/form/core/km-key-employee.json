@@ -14,10 +14,6 @@
   "payload": {
     "id": "km-key-employee",
     "openIn": "dialog",
-    "submitLabel": {
-      "fa": "ذخیره",
-      "en": "Save"
-    },
     "columns": 2,
     "warnOnLeave": true,
     "fields": [
@@ -38,12 +34,6 @@
         },
         "kind": "select",
         "required": true,
-        "messages": {
-          "required": {
-            "fa": "این فیلد الزامی است.",
-            "en": "This field is required."
-          }
-        },
         "visible": "'Knowledge.Hr' in user.roles or 'Knowledge.Specialist' in user.roles or 'Knowledge.ProcessOwner' in user.roles or 'SystemAdmin' in user.roles",
         "optionsFrom": "erm-user-options"
       },
@@ -55,13 +45,7 @@
         },
         "kind": "text",
         "maxLength": 150,
-        "required": true,
-        "messages": {
-          "required": {
-            "fa": "این فیلد الزامی است.",
-            "en": "This field is required."
-          }
-        }
+        "required": true
       },
       {
         "name": "jobTitleFa",
@@ -71,13 +55,7 @@
         },
         "kind": "text",
         "maxLength": 150,
-        "required": true,
-        "messages": {
-          "required": {
-            "fa": "این فیلد الزامی است.",
-            "en": "This field is required."
-          }
-        }
+        "required": true
       },
       {
         "name": "unit",
@@ -87,13 +65,7 @@
         },
         "kind": "text",
         "maxLength": 120,
-        "required": true,
-        "messages": {
-          "required": {
-            "fa": "این فیلد الزامی است.",
-            "en": "This field is required."
-          }
-        }
+        "required": true
       },
       {
         "name": "unitFa",
@@ -103,13 +75,7 @@
         },
         "kind": "text",
         "maxLength": 120,
-        "required": true,
-        "messages": {
-          "required": {
-            "fa": "این فیلد الزامی است.",
-            "en": "This field is required."
-          }
-        }
+        "required": true
       },
       {
         "name": "exitYear",
@@ -120,13 +86,7 @@
         "kind": "number",
         "min": 1300,
         "max": 1600,
-        "required": true,
-        "messages": {
-          "required": {
-            "fa": "این فیلد الزامی است.",
-            "en": "This field is required."
-          }
-        }
+        "required": true
       },
       {
         "name": "successor",
@@ -168,13 +128,7 @@
             }
           }
         ],
-        "required": true,
-        "messages": {
-          "required": {
-            "fa": "این فیلد الزامی است.",
-            "en": "This field is required."
-          }
-        }
+        "required": true
       }
     ],
     "modes": {

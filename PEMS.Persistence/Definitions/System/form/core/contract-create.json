@@ -18,10 +18,6 @@
       "en": "New contract",
       "fa": "قرارداد جدید"
     },
-    "submitLabel": {
-      "en": "Save",
-      "fa": "ذخیره"
-    },
     "actionKey": "contract-create",
     "columns": 2,
     "warnOnLeave": true,

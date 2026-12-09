@@ -54,10 +54,6 @@
           "fa": "ویرایش: پیوند استراتژی و هدف کلان",
           "en": "Edit: Macro strategy and goal link"
         },
-        "submitLabel": {
-          "fa": "ذخیره",
-          "en": "Save"
-        },
         "actionKey": "corp-strategy-macro-strategy-goal-update",
         "warnOnLeave": true
       }

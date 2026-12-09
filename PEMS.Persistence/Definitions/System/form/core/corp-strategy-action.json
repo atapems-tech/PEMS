@@ -165,10 +165,6 @@
           "fa": "ویرایش: اقدام",
           "en": "Edit: Action"
         },
-        "submitLabel": {
-          "fa": "ذخیره",
-          "en": "Save"
-        },
         "actionKey": "corp-strategy-action-update",
         "warnOnLeave": true
       }

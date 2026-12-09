@@ -84,10 +84,6 @@
         },
         {
           "key": "_actions",
-          "header": {
-            "en": "Actions",
-            "fa": "عملیات"
-          },
           "type": "actions",
           "width": 120,
           "sortable": false,
@@ -95,10 +91,6 @@
           "actions": [
             {
               "key": "remove",
-              "label": {
-                "en": "Remove",
-                "fa": "حذف"
-              },
               "url": "/a/definition-grant-delete",
               "method": "post",
               "confirm": {

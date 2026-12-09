@@ -18,10 +18,6 @@
       "fa": "تأیید ردیف منو",
       "en": "Approve a menu row"
     },
-    "submitLabel": {
-      "fa": "ذخیره",
-      "en": "Save"
-    },
     "actionKey": "services-menu-plan-approve",
     "columns": 2,
     "warnOnLeave": true,

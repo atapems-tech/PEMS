@@ -96,10 +96,6 @@
           "fa": "ویرایش: جزء اقدام",
           "en": "Edit: Action component"
         },
-        "submitLabel": {
-          "fa": "ذخیره",
-          "en": "Save"
-        },
         "actionKey": "corp-strategy-action-component-update",
         "warnOnLeave": true
       }

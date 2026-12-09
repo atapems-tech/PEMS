@@ -266,10 +266,6 @@
               },
               {
                 "key": "status",
-                "header": {
-                  "en": "Status",
-                  "fa": "وضعیت"
-                },
                 "width": 110
               },
               {
@@ -310,10 +306,6 @@
               },
               {
                 "key": "_actions",
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                },
                 "type": "actions",
                 "width": 120,
                 "sortable": false,
@@ -321,10 +313,6 @@
                 "actions": [
                   {
                     "key": "open",
-                    "label": {
-                      "en": "Open",
-                      "fa": "باز کردن"
-                    },
                     "url": "/p/production-run-details?id={id}",
                     "method": "get"
                   }
@@ -376,10 +364,6 @@
               },
               {
                 "key": "unit",
-                "header": {
-                  "en": "Unit",
-                  "fa": "واحد"
-                },
                 "width": 70
               },
               {
@@ -420,10 +404,6 @@
               },
               {
                 "key": "status",
-                "header": {
-                  "en": "Status",
-                  "fa": "وضعیت"
-                },
                 "width": 110
               }
             ]

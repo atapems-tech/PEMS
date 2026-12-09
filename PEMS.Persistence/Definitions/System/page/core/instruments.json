@@ -182,10 +182,6 @@
               },
               {
                 "key": "_actions",
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                },
                 "type": "actions",
                 "width": 300,
                 "sortable": false,
@@ -202,19 +198,11 @@
                   },
                   {
                     "key": "edit",
-                    "label": {
-                      "en": "Edit",
-                      "fa": "ویرایش"
-                    },
                     "url": "/f/instrument-edit/{id}",
                     "method": "get"
                   },
                   {
                     "key": "toggle",
-                    "label": {
-                      "en": "Activate / deactivate",
-                      "fa": "فعال / غیرفعال"
-                    },
                     "url": "/a/instrument-toggle-active",
                     "method": "post",
                     "confirm": {

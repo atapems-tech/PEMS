@@ -287,10 +287,6 @@
               },
               {
                 "key": "code",
-                "header": {
-                  "en": "Code",
-                  "fa": "کد"
-                },
                 "width": 240
               },
               {
@@ -350,10 +346,6 @@
               },
               {
                 "key": "reason",
-                "header": {
-                  "en": "Reason",
-                  "fa": "دلیل"
-                },
                 "width": 360
               },
               {
@@ -414,10 +406,6 @@
               },
               {
                 "key": "status",
-                "header": {
-                  "en": "Status",
-                  "fa": "وضعیت"
-                },
                 "width": 140
               }
             ]
@@ -463,10 +451,6 @@
               },
               {
                 "key": "status",
-                "header": {
-                  "en": "Status",
-                  "fa": "وضعیت"
-                },
                 "width": 160
               }
             ]

@@ -31,13 +31,7 @@
           "fa": "شناسه وظیفه"
         },
         "kind": "number",
-        "required": true,
-        "messages": {
-          "required": {
-            "en": "This field is required.",
-            "fa": "این فیلد الزامی است."
-          }
-        }
+        "required": true
       },
       {
         "name": "watch",
@@ -46,13 +40,7 @@
           "fa": "پیگیری (true) یا توقف (false)"
         },
         "kind": "text",
-        "required": true,
-        "messages": {
-          "required": {
-            "en": "This field is required.",
-            "fa": "این فیلد الزامی است."
-          }
-        }
+        "required": true
       }
     ]
   }

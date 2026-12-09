@@ -17,10 +17,6 @@
       "en": "Evaluate a quotation",
       "fa": "ارزیابی استعلام"
     },
-    "submitLabel": {
-      "en": "Save",
-      "fa": "ذخیره"
-    },
     "actionKey": "mr-update-quotation",
     "columns": 2,
     "fields": [
@@ -31,13 +27,7 @@
           "fa": "شناسه‌ی MR"
         },
         "kind": "number",
-        "required": true,
-        "messages": {
-          "required": {
-            "en": "This field is required.",
-            "fa": "این فیلد الزامی است."
-          }
-        }
+        "required": true
       },
       {
         "name": "mrqId",
@@ -46,13 +36,7 @@
           "fa": "شناسه‌ی استعلام"
         },
         "kind": "number",
-        "required": true,
-        "messages": {
-          "required": {
-            "en": "This field is required.",
-            "fa": "این فیلد الزامی است."
-          }
-        }
+        "required": true
       },
       {
         "name": "technical",
@@ -61,13 +45,7 @@
           "fa": "فنی"
         },
         "kind": "text",
-        "required": true,
-        "messages": {
-          "required": {
-            "en": "This field is required.",
-            "fa": "این فیلد الزامی است."
-          }
-        }
+        "required": true
       },
       {
         "name": "commercial",
@@ -76,13 +54,7 @@
           "fa": "بازرگانی"
         },
         "kind": "text",
-        "required": true,
-        "messages": {
-          "required": {
-            "en": "This field is required.",
-            "fa": "این فیلد الزامی است."
-          }
-        }
+        "required": true
       },
       {
         "name": "approval",
@@ -91,13 +63,7 @@
           "fa": "وضعیت تأیید"
         },
         "kind": "text",
-        "required": true,
-        "messages": {
-          "required": {
-            "en": "This field is required.",
-            "fa": "این فیلد الزامی است."
-          }
-        }
+        "required": true
       }
     ]
   }

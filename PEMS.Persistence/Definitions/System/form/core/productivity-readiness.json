@@ -143,10 +143,6 @@
           "en": "Edit readiness assessment",
           "fa": "ویرایش ارزیابی آمادگی"
         },
-        "submitLabel": {
-          "en": "Save",
-          "fa": "ذخیره"
-        },
         "actionKey": "productivity-readiness-edit",
         "warnOnLeave": true
       }

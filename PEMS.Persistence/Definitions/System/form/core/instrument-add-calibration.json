@@ -32,13 +32,7 @@
           "fa": "شناسه ابزار"
         },
         "kind": "number",
-        "required": true,
-        "messages": {
-          "required": {
-            "en": "This field is required.",
-            "fa": "این فیلد الزامی است."
-          }
-        }
+        "required": true
       },
       {
         "name": "calibrationDate",
@@ -47,13 +41,7 @@
           "fa": "تاریخ"
         },
         "kind": "date",
-        "required": true,
-        "messages": {
-          "required": {
-            "en": "This field is required.",
-            "fa": "این فیلد الزامی است."
-          }
-        }
+        "required": true
       },
       {
         "name": "calibrationType",
@@ -121,12 +109,6 @@
         },
         "kind": "select",
         "required": true,
-        "messages": {
-          "required": {
-            "en": "This field is required.",
-            "fa": "این فیلد الزامی است."
-          }
-        },
         "options": [
           {
             "value": "Pass",

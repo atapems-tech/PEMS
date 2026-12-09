@@ -81,10 +81,6 @@
           "en": "Edit project member",
           "fa": "ویرایش عضو پروژه"
         },
-        "submitLabel": {
-          "en": "Save",
-          "fa": "ذخیره"
-        },
         "actionKey": "productivity-project-member-edit",
         "warnOnLeave": true
       }

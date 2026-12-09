@@ -17,10 +17,6 @@
       "en": "Permissions of the role",
       "fa": "مجوزهای نقش"
     },
-    "submitLabel": {
-      "en": "Save",
-      "fa": "ذخیره"
-    },
     "actionKey": "permission-matrix-edit",
     "columns": 1,
     "warnOnLeave": true,

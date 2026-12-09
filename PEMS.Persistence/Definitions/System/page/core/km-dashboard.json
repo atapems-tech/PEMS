@@ -132,10 +132,6 @@
             "columns": [
               {
                 "key": "unit",
-                "header": {
-                  "fa": "واحد",
-                  "en": "Unit"
-                },
                 "width": 160
               },
               {
@@ -182,10 +178,6 @@
             "columns": [
               {
                 "key": "priority",
-                "header": {
-                  "fa": "اولویت",
-                  "en": "Priority"
-                },
                 "width": 110,
                 "type": "number"
               },
@@ -217,10 +209,6 @@
             "columns": [
               {
                 "key": "status",
-                "header": {
-                  "fa": "وضعیت",
-                  "en": "Status"
-                },
                 "width": 160
               },
               {
@@ -292,10 +280,6 @@
             "columns": [
               {
                 "key": "status",
-                "header": {
-                  "fa": "وضعیت",
-                  "en": "Status"
-                },
                 "width": 160
               },
               {

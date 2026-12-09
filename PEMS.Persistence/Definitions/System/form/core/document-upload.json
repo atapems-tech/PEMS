@@ -32,12 +32,6 @@
         },
         "kind": "select",
         "required": true,
-        "messages": {
-          "required": {
-            "en": "This field is required.",
-            "fa": "این فیلد الزامی است."
-          }
-        },
         "optionsFrom": "report-projects"
       },
       {
@@ -48,12 +42,6 @@
         },
         "kind": "file",
         "required": true,
-        "messages": {
-          "required": {
-            "en": "This field is required.",
-            "fa": "این فیلد الزامی است."
-          }
-        },
         "multiple": true,
         "accept": ".pdf,.docx,.xlsx,.jpg,.jpeg,.png,.bmp,.tif,.tiff",
         "helpText": {

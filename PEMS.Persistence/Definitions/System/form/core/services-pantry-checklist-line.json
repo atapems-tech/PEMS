@@ -86,10 +86,6 @@
           "fa": "ویرایش ردیف: مورد چک‌لیست آبدارخانه",
           "en": "Edit a row: Pantry checklist item"
         },
-        "submitLabel": {
-          "fa": "ذخیره",
-          "en": "Save"
-        },
         "actionKey": "services-pantry-checklist-line-edit",
         "fields": {
           "checklistId": null

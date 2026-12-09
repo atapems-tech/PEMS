@@ -54,18 +54,10 @@
         },
         {
           "key": "note",
-          "header": {
-            "fa": "توضیح",
-            "en": "Note"
-          },
           "width": 200
         },
         {
           "key": "_actions",
-          "header": {
-            "fa": "عملیات",
-            "en": "Actions"
-          },
           "type": "actions",
           "width": 220,
           "sortable": false,
@@ -82,10 +74,6 @@
             },
             {
               "key": "edit",
-              "label": {
-                "fa": "ویرایش",
-                "en": "Edit"
-              },
               "url": "/f/services-menu-plan/{id}",
               "method": "get"
             }

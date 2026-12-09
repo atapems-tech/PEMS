@@ -14,10 +14,6 @@
   "payload": {
     "id": "km-transfer-step",
     "openIn": "dialog",
-    "submitLabel": {
-      "fa": "ذخیره",
-      "en": "Save"
-    },
     "columns": 2,
     "warnOnLeave": true,
     "fields": [
@@ -29,13 +25,7 @@
         },
         "kind": "select",
         "optionsFrom": "km-transfer-plan-options",
-        "required": true,
-        "messages": {
-          "required": {
-            "fa": "این فیلد الزامی است.",
-            "en": "This field is required."
-          }
-        }
+        "required": true
       },
       {
         "name": "topic",
@@ -45,13 +35,7 @@
         },
         "kind": "text",
         "maxLength": 200,
-        "required": true,
-        "messages": {
-          "required": {
-            "fa": "این فیلد الزامی است.",
-            "en": "This field is required."
-          }
-        }
+        "required": true
       },
       {
         "name": "method",
@@ -104,13 +88,7 @@
             }
           }
         ],
-        "required": true,
-        "messages": {
-          "required": {
-            "fa": "این فیلد الزامی است.",
-            "en": "This field is required."
-          }
-        }
+        "required": true
       },
       {
         "name": "dueDate",
@@ -119,13 +97,7 @@
           "en": "Due date"
         },
         "kind": "date",
-        "required": true,
-        "messages": {
-          "required": {
-            "fa": "این فیلد الزامی است.",
-            "en": "This field is required."
-          }
-        }
+        "required": true
       },
       {
         "name": "learningCheck",

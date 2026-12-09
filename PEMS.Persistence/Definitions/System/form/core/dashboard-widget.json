@@ -17,10 +17,6 @@
       "en": "Dashboard widget",
       "fa": "ابزارک داشبورد"
     },
-    "submitLabel": {
-      "en": "Save",
-      "fa": "ذخیره"
-    },
     "actionKey": "dashboard-widget-save",
     "columns": 2,
     "fields": [

@@ -99,10 +99,6 @@
           "en": "Edit program step",
           "fa": "ویرایش گام برنامه"
         },
-        "submitLabel": {
-          "en": "Save",
-          "fa": "ذخیره"
-        },
         "actionKey": "productivity-program-step-edit",
         "warnOnLeave": true
       }

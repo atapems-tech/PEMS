@@ -72,10 +72,6 @@
             "columns": [
               {
                 "key": "code",
-                "header": {
-                  "fa": "کد",
-                  "en": "Code"
-                },
                 "width": 100
               },
               {
@@ -131,10 +127,6 @@
             "columns": [
               {
                 "key": "code",
-                "header": {
-                  "fa": "کد",
-                  "en": "Code"
-                },
                 "width": 100
               },
               {

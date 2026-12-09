@@ -167,10 +167,6 @@
           "en": "Edit benchmarking",
           "fa": "ویرایش هم‌طرازی"
         },
-        "submitLabel": {
-          "en": "Save",
-          "fa": "ذخیره"
-        },
         "actionKey": "productivity-benchmark-edit",
         "warnOnLeave": true
       }

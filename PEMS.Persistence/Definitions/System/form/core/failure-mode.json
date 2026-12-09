@@ -13,10 +13,6 @@
   },
   "payload": {
     "id": "failure-mode",
-    "submitLabel": {
-      "en": "Save",
-      "fa": "ذخیره"
-    },
     "columns": 2,
     "fields": [
       {
@@ -26,13 +22,7 @@
           "fa": "شناسه"
         },
         "kind": "number",
-        "required": true,
-        "messages": {
-          "required": {
-            "en": "This field is required.",
-            "fa": "این فیلد الزامی است."
-          }
-        }
+        "required": true
       },
       {
         "name": "code",
@@ -42,12 +32,6 @@
         },
         "kind": "text",
         "required": true,
-        "messages": {
-          "required": {
-            "en": "This field is required.",
-            "fa": "این فیلد الزامی است."
-          }
-        },
         "maxLength": 50
       },
       {
@@ -58,12 +42,6 @@
         },
         "kind": "text",
         "required": true,
-        "messages": {
-          "required": {
-            "en": "This field is required.",
-            "fa": "این فیلد الزامی است."
-          }
-        },
         "maxLength": 200
       },
       {

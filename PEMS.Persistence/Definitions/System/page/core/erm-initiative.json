@@ -21,10 +21,6 @@
       "columns": [
         {
           "key": "code",
-          "header": {
-            "fa": "کد",
-            "en": "Code"
-          },
           "width": 140
         },
         {
@@ -80,10 +76,6 @@
         },
         {
           "key": "_actions",
-          "header": {
-            "fa": "عملیات",
-            "en": "Actions"
-          },
           "type": "actions",
           "width": 260,
           "sortable": false,
@@ -91,19 +83,11 @@
           "actions": [
             {
               "key": "edit",
-              "label": {
-                "fa": "ویرایش",
-                "en": "Edit"
-              },
               "url": "/f/erm-initiative/{id}",
               "method": "get"
             },
             {
               "key": "toggle",
-              "label": {
-                "fa": "فعال / غیرفعال",
-                "en": "Activate / deactivate"
-              },
               "url": "/a/erm-initiative-toggle",
               "method": "post",
               "confirm": {

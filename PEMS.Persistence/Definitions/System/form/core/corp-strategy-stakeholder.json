@@ -82,10 +82,6 @@
           "fa": "ویرایش: ذی‌نفع",
           "en": "Edit: Stakeholder"
         },
-        "submitLabel": {
-          "fa": "ذخیره",
-          "en": "Save"
-        },
         "actionKey": "corp-strategy-stakeholder-update",
         "warnOnLeave": true
       }

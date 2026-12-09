@@ -19,10 +19,6 @@
     },
     "actionKey": "eng-doc-create",
     "columns": 2,
-    "submitLabel": {
-      "en": "Save",
-      "fa": "ذخیره"
-    },
     "cancelUrl": "/p/eng-docs",
     "cancelLabel": {
       "en": "Cancel",
@@ -97,13 +93,7 @@
           "fa": "عنوان"
         },
         "kind": "text",
-        "required": true,
-        "messages": {
-          "required": {
-            "en": "This field is required.",
-            "fa": "این فیلد الزامی است."
-          }
-        }
+        "required": true
       },
       {
         "name": "documentType",
@@ -113,12 +103,6 @@
         },
         "kind": "select",
         "required": true,
-        "messages": {
-          "required": {
-            "en": "This field is required.",
-            "fa": "این فیلد الزامی است."
-          }
-        },
         "options": [
           {
             "value": "Drawing",
@@ -167,12 +151,6 @@
         },
         "kind": "select",
         "required": true,
-        "messages": {
-          "required": {
-            "en": "This field is required.",
-            "fa": "این فیلد الزامی است."
-          }
-        },
         "optionsFrom": "eng-doc-form-projects-opts"
       },
       {
@@ -183,12 +161,6 @@
         },
         "kind": "select",
         "required": true,
-        "messages": {
-          "required": {
-            "en": "This field is required.",
-            "fa": "این فیلد الزامی است."
-          }
-        },
         "optionsFrom": "eng-doc-form-disciplines-opts"
       },
       {

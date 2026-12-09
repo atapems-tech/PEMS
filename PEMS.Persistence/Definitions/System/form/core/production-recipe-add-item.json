@@ -31,13 +31,7 @@
           "fa": "شناسه فرمول"
         },
         "kind": "number",
-        "required": true,
-        "messages": {
-          "required": {
-            "en": "This field is required.",
-            "fa": "این فیلد الزامی است."
-          }
-        }
+        "required": true
       },
       {
         "name": "sequence",
@@ -55,13 +49,7 @@
         },
         "kind": "text",
         "required": true,
-        "maxLength": 64,
-        "messages": {
-          "required": {
-            "en": "This field is required.",
-            "fa": "این فیلد الزامی است."
-          }
-        }
+        "maxLength": 64
       },
       {
         "name": "componentName",
@@ -71,13 +59,7 @@
         },
         "kind": "text",
         "required": true,
-        "maxLength": 200,
-        "messages": {
-          "required": {
-            "en": "This field is required.",
-            "fa": "این فیلد الزامی است."
-          }
-        }
+        "maxLength": 200
       },
       {
         "name": "itemType",
@@ -87,10 +69,34 @@
         },
         "kind": "select",
         "options": [
-          { "value": "RawMaterial", "label": { "en": "Raw material", "fa": "ماده اولیه" } },
-          { "value": "SubAssembly", "label": { "en": "Sub-assembly", "fa": "زیرمجموعه" } },
-          { "value": "Packaging", "label": { "en": "Packaging", "fa": "بسته‌بندی" } },
-          { "value": "Utility", "label": { "en": "Utility / Consumable", "fa": "مصرفی / یوتیلیتی" } }
+          {
+            "value": "RawMaterial",
+            "label": {
+              "en": "Raw material",
+              "fa": "ماده اولیه"
+            }
+          },
+          {
+            "value": "SubAssembly",
+            "label": {
+              "en": "Sub-assembly",
+              "fa": "زیرمجموعه"
+            }
+          },
+          {
+            "value": "Packaging",
+            "label": {
+              "en": "Packaging",
+              "fa": "بسته‌بندی"
+            }
+          },
+          {
+            "value": "Utility",
+            "label": {
+              "en": "Utility / Consumable",
+              "fa": "مصرفی / یوتیلیتی"
+            }
+          }
         ]
       },
       {
@@ -100,13 +106,7 @@
           "fa": "مقدار به ازای خروجی پایه"
         },
         "kind": "number",
-        "required": true,
-        "messages": {
-          "required": {
-            "en": "This field is required.",
-            "fa": "این فیلد الزامی است."
-          }
-        }
+        "required": true
       },
       {
         "name": "unit",

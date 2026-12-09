@@ -193,62 +193,25 @@
           "en": "New equipment",
           "fa": "تجهیز جدید"
         },
-        "submitLabel": {
-          "en": "Save",
-          "fa": "ذخیره"
-        },
         "actionKey": "equipment-create",
         "fields": {
           "equipmentId": null,
-          "tagNumber": {
-            "messages": {
-              "required": {
-                "en": "This field is required.",
-                "fa": "این فیلد الزامی است."
-              }
-            }
-          },
+          "tagNumber": {},
           "name": {
             "label": {
               "en": "Name",
               "fa": "نام"
-            },
-            "messages": {
-              "required": {
-                "en": "This field is required.",
-                "fa": "این فیلد الزامی است."
-              }
             }
           },
           "equipmentType": {
             "label": {
               "en": "Type",
               "fa": "نوع"
-            },
-            "messages": {
-              "required": {
-                "en": "This field is required.",
-                "fa": "این فیلد الزامی است."
-              }
             }
           },
           "status": null,
-          "projectId": {
-            "messages": {
-              "required": {
-                "en": "This field is required.",
-                "fa": "این فیلد الزامی است."
-              }
-            }
-          },
-          "disciplineId": {
-            "messages": {
-              "required": {
-                "en": "This field is required.",
-                "fa": "این فیلد الزامی است."
-              }
-            }
-          },
+          "projectId": {},
+          "disciplineId": {},
           "area": null,
           "pidNumber": null,
           "functionalLocationId": null,

@@ -75,10 +75,6 @@
           "fa": "ویرایش: چک‌لیست نظافت",
           "en": "Edit: Cleaning checklist"
         },
-        "submitLabel": {
-          "fa": "ذخیره",
-          "en": "Save"
-        },
         "actionKey": "services-cleaning-checklist-edit"
       }
     }

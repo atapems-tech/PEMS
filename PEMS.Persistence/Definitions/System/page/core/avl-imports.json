@@ -73,10 +73,6 @@
               },
               {
                 "key": "status",
-                "header": {
-                  "fa": "وضعیت",
-                  "en": "Status"
-                },
                 "width": 110
               },
               {
@@ -134,10 +130,6 @@
               },
               {
                 "key": "_actions",
-                "header": {
-                  "fa": "عملیات",
-                  "en": "Actions"
-                },
                 "type": "actions",
                 "width": 120,
                 "sortable": false,
@@ -145,10 +137,6 @@
                 "actions": [
                   {
                     "key": "review",
-                    "label": {
-                      "fa": "بازبینی",
-                      "en": "Review"
-                    },
                     "url": "/p/avl-import-review?batchId={id}",
                     "method": "get"
                   }

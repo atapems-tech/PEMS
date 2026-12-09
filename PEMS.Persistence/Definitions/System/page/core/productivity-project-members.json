@@ -45,10 +45,6 @@
         },
         {
           "key": "unit",
-          "header": {
-            "en": "Unit",
-            "fa": "واحد"
-          },
           "width": 180
         },
         {
@@ -61,19 +57,11 @@
         },
         {
           "key": "isActive",
-          "header": {
-            "en": "Active",
-            "fa": "فعال"
-          },
           "width": 90,
           "type": "bool"
         },
         {
           "key": "_actions",
-          "header": {
-            "en": "Actions",
-            "fa": "عملیات"
-          },
           "type": "actions",
           "width": 260,
           "sortable": false,
@@ -81,19 +69,11 @@
           "actions": [
             {
               "key": "edit",
-              "label": {
-                "en": "Edit",
-                "fa": "ویرایش"
-              },
               "url": "/f/productivity-project-member/{id}",
               "method": "get"
             },
             {
               "key": "toggle",
-              "label": {
-                "en": "Activate / deactivate",
-                "fa": "فعال / غیرفعال"
-              },
               "url": "/a/productivity-project-member-toggle",
               "method": "post",
               "confirm": {

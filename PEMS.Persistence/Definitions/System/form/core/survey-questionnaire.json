@@ -74,10 +74,6 @@
           "fa": "ویرایش: پرسشنامه",
           "en": "Edit: questionnaire"
         },
-        "submitLabel": {
-          "fa": "ذخیره",
-          "en": "Save"
-        },
         "actionKey": "survey-questionnaire-edit"
       }
     }

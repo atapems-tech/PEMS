@@ -29,10 +29,6 @@
         },
         {
           "key": "titleFa",
-          "header": {
-            "fa": "عنوان (فارسی)",
-            "en": "Title (Persian)"
-          },
           "width": 160
         },
         {
@@ -118,19 +114,11 @@
         },
         {
           "key": "isActive",
-          "header": {
-            "fa": "فعال",
-            "en": "Active"
-          },
           "width": 90,
           "type": "bool"
         },
         {
           "key": "_actions",
-          "header": {
-            "fa": "عملیات",
-            "en": "Actions"
-          },
           "type": "actions",
           "width": 220,
           "sortable": false,
@@ -138,19 +126,11 @@
           "actions": [
             {
               "key": "edit",
-              "label": {
-                "fa": "ویرایش",
-                "en": "Edit"
-              },
               "url": "/f/km-settings/{id}",
               "method": "get"
             },
             {
               "key": "toggle",
-              "label": {
-                "fa": "فعال / غیرفعال",
-                "en": "Activate / deactivate"
-              },
               "url": "/a/km-settings-toggle",
               "method": "post",
               "confirm": {

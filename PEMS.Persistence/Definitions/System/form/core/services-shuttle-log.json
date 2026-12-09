@@ -125,10 +125,6 @@
           "fa": "ویرایش: گزارش سرویس",
           "en": "Edit: Shuttle log"
         },
-        "submitLabel": {
-          "fa": "ذخیره",
-          "en": "Save"
-        },
         "actionKey": "services-shuttle-log-edit"
       }
     }

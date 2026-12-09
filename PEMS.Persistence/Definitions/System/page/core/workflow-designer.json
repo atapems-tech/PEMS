@@ -161,10 +161,6 @@
               },
               {
                 "key": "name",
-                "header": {
-                  "en": "Name",
-                  "fa": "نام"
-                },
                 "width": 220,
                 "sortable": false,
                 "filterable": false
@@ -212,10 +208,6 @@
               },
               {
                 "key": "_actions",
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                },
                 "type": "actions",
                 "width": 520,
                 "sortable": false,
@@ -223,10 +215,6 @@
                 "actions": [
                   {
                     "key": "edit",
-                    "label": {
-                      "en": "Edit",
-                      "fa": "ویرایش"
-                    },
                     "url": "/f/workflow-stage-edit/{id}",
                     "method": "get"
                   },
@@ -322,10 +310,6 @@
               },
               {
                 "key": "priority",
-                "header": {
-                  "en": "Priority",
-                  "fa": "اولویت"
-                },
                 "width": 90,
                 "sortable": false,
                 "filterable": false,
@@ -333,10 +317,6 @@
               },
               {
                 "key": "_actions",
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                },
                 "type": "actions",
                 "width": 520,
                 "sortable": false,
@@ -344,10 +324,6 @@
                 "actions": [
                   {
                     "key": "edit",
-                    "label": {
-                      "en": "Edit",
-                      "fa": "ویرایش"
-                    },
                     "url": "/f/workflow-transition-edit/{id}",
                     "method": "get"
                   },

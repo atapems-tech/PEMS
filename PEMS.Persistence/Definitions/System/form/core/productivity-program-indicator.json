@@ -87,10 +87,6 @@
           "en": "Edit program indicator",
           "fa": "ویرایش شاخص برنامه"
         },
-        "submitLabel": {
-          "en": "Save",
-          "fa": "ذخیره"
-        },
         "actionKey": "productivity-program-indicator-edit",
         "warnOnLeave": true
       }

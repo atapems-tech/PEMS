@@ -120,34 +120,18 @@
               },
               {
                 "key": "title",
-                "header": {
-                  "en": "Title",
-                  "fa": "عنوان"
-                },
                 "width": 280
               },
               {
                 "key": "discipline",
-                "header": {
-                  "en": "Discipline",
-                  "fa": "دیسیپلین"
-                },
                 "width": 160
               },
               {
                 "key": "equipment",
-                "header": {
-                  "en": "Equipment",
-                  "fa": "تجهیز"
-                },
                 "width": 150
               },
               {
                 "key": "status",
-                "header": {
-                  "en": "Status",
-                  "fa": "وضعیت"
-                },
                 "width": 110
               },
               {
@@ -170,10 +154,6 @@
               },
               {
                 "key": "_actions",
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                },
                 "type": "actions",
                 "width": 100,
                 "sortable": false,
@@ -181,10 +161,6 @@
                 "actions": [
                   {
                     "key": "open",
-                    "label": {
-                      "en": "Open",
-                      "fa": "باز کردن"
-                    },
                     "url": "/p/qc-itp-details?id={id}",
                     "method": "get"
                   }
@@ -215,18 +191,10 @@
               },
               {
                 "key": "discipline",
-                "header": {
-                  "en": "Discipline",
-                  "fa": "دیسیپلین"
-                },
                 "width": 160
               },
               {
                 "key": "equipment",
-                "header": {
-                  "en": "Equipment",
-                  "fa": "تجهیز"
-                },
                 "width": 150
               },
               {
@@ -239,10 +207,6 @@
               },
               {
                 "key": "status",
-                "header": {
-                  "en": "Status",
-                  "fa": "وضعیت"
-                },
                 "width": 130
               },
               {
@@ -273,10 +237,6 @@
               },
               {
                 "key": "_actions",
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                },
                 "type": "actions",
                 "width": 100,
                 "sortable": false,
@@ -284,10 +244,6 @@
                 "actions": [
                   {
                     "key": "open",
-                    "label": {
-                      "en": "Open",
-                      "fa": "باز کردن"
-                    },
                     "url": "/p/qc-ncr-details?id={id}",
                     "method": "get"
                   }

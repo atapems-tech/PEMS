@@ -55,18 +55,10 @@
               },
               {
                 "key": "count",
-                "header": {
-                  "en": "Count",
-                  "fa": "تعداد"
-                },
                 "width": 120
               },
               {
                 "key": "_actions",
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                },
                 "type": "actions",
                 "width": 110,
                 "sortable": false,
@@ -74,10 +66,6 @@
                 "actions": [
                   {
                     "key": "open",
-                    "label": {
-                      "en": "Open",
-                      "fa": "باز کردن"
-                    },
                     "url": "{raw.url}",
                     "method": "get"
                   }
@@ -418,10 +406,6 @@
             "columns": [
               {
                 "key": "discipline",
-                "header": {
-                  "en": "Discipline",
-                  "fa": "دیسیپلین"
-                },
                 "width": 240
               },
               {

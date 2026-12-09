@@ -17,10 +17,6 @@
       "en": "Navigation overrides of the role",
       "fa": "استثناهای ناوبری نقش"
     },
-    "submitLabel": {
-      "en": "Save",
-      "fa": "ذخیره"
-    },
     "actionKey": "navigation-visibility-edit",
     "columns": 1,
     "warnOnLeave": true,

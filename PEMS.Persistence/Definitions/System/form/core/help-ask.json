@@ -41,12 +41,6 @@
         },
         "kind": "textArea",
         "required": true,
-        "messages": {
-          "required": {
-            "en": "This field is required.",
-            "fa": "این فیلد الزامی است."
-          }
-        },
         "maxLength": 1000,
         "placeholder": {
           "en": "e.g. What happens if I do not respond to IDC?",

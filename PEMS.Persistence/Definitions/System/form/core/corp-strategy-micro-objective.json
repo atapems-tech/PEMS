@@ -145,10 +145,6 @@
           "fa": "ویرایش: هدف خرد",
           "en": "Edit: Micro objective"
         },
-        "submitLabel": {
-          "fa": "ذخیره",
-          "en": "Save"
-        },
         "actionKey": "corp-strategy-micro-objective-update",
         "warnOnLeave": true
       }

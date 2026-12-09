@@ -118,10 +118,6 @@
           "fa": "ویرایش نیاز سالانه‌ی واحد",
           "en": "Edit unit annual demand"
         },
-        "submitLabel": {
-          "fa": "ذخیره",
-          "en": "Save"
-        },
         "actionKey": "supply-demand-line-edit",
         "warnOnLeave": true
       }

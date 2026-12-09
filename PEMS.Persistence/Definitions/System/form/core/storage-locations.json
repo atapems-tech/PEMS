@@ -97,10 +97,6 @@
           "en": "Edit storage location",
           "fa": "ویرایش محل نگهداری"
         },
-        "submitLabel": {
-          "en": "Save",
-          "fa": "ذخیره"
-        },
         "actionKey": "storage-locations-edit",
         "fields": {
           "code": {

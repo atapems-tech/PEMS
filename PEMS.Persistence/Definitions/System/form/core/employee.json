@@ -237,10 +237,6 @@
         }
       },
       "edit": {
-        "submitLabel": {
-          "en": "Save",
-          "fa": "ذخیره"
-        },
         "actionKey": "employee-edit",
         "warnOnLeave": true,
         "fields": {

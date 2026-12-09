@@ -14,10 +14,6 @@
   "payload": {
     "id": "productivity-settings",
     "openIn": "dialog",
-    "submitLabel": {
-      "en": "Save",
-      "fa": "ذخیره"
-    },
     "columns": 2,
     "warnOnLeave": true,
     "fields": [

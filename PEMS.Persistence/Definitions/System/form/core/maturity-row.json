@@ -93,10 +93,6 @@
           "en": "Edit maturity row",
           "fa": "ویرایش سطر ارزیابی بلوغ"
         },
-        "submitLabel": {
-          "en": "Save",
-          "fa": "ذخیره"
-        },
         "actionKey": "maturity-row-edit",
         "warnOnLeave": true
       }

@@ -114,10 +114,6 @@
           "fa": "ویرایش ردیف هزینه",
           "en": "Edit a travel cost row"
         },
-        "submitLabel": {
-          "fa": "ذخیره",
-          "en": "Save"
-        },
         "actionKey": "services-travel-cost-line-edit",
         "fields": {
           "claimId": null

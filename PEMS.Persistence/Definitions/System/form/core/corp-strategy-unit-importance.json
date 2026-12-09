@@ -73,10 +73,6 @@
           "fa": "ویرایش: اهمیت هدف از دید واحد",
           "en": "Edit: Objective importance by unit"
         },
-        "submitLabel": {
-          "fa": "ذخیره",
-          "en": "Save"
-        },
         "actionKey": "corp-strategy-unit-importance-update",
         "warnOnLeave": true
       }

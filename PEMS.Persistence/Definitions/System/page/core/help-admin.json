@@ -21,18 +21,10 @@
       "columns": [
         {
           "key": "code",
-          "header": {
-            "en": "Code",
-            "fa": "کد"
-          },
           "width": 160
         },
         {
           "key": "title",
-          "header": {
-            "en": "Title",
-            "fa": "عنوان"
-          },
           "width": 300
         },
         {
@@ -62,10 +54,6 @@
         },
         {
           "key": "_actions",
-          "header": {
-            "en": "Actions",
-            "fa": "عملیات"
-          },
           "type": "actions",
           "width": 760,
           "sortable": false,
@@ -73,10 +61,6 @@
           "actions": [
             {
               "key": "edit",
-              "label": {
-                "en": "Edit",
-                "fa": "ویرایش"
-              },
               "url": "/f/help-article/{id}",
               "method": "get"
             },
@@ -129,10 +113,6 @@
             },
             {
               "key": "delete",
-              "label": {
-                "en": "Delete",
-                "fa": "حذف"
-              },
               "url": "/a/help-article-delete",
               "method": "post",
               "tone": "danger",

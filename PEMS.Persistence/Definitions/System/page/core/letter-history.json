@@ -181,11 +181,7 @@
               },
               {
                 "key": "reason",
-                "width": 160,
-                "header": {
-                  "en": "Reason",
-                  "fa": "دلیل"
-                }
+                "width": 160
               },
               {
                 "key": "savedBy",

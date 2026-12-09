@@ -122,10 +122,6 @@
           "fa": "ویرایش: استراتژی کلان",
           "en": "Edit: Macro strategy"
         },
-        "submitLabel": {
-          "fa": "ذخیره",
-          "en": "Save"
-        },
         "actionKey": "corp-strategy-macro-strategy-update",
         "warnOnLeave": true
       }

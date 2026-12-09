@@ -32,12 +32,6 @@
         },
         "kind": "select",
         "required": true,
-        "messages": {
-          "required": {
-            "en": "This field is required.",
-            "fa": "این فیلد الزامی است."
-          }
-        },
         "optionsFrom": "equipment-import-project-options"
       },
       {
@@ -47,13 +41,7 @@
           "fa": "فایل Excel تجهیزات (.xlsx)"
         },
         "kind": "file",
-        "required": true,
-        "messages": {
-          "required": {
-            "en": "This field is required.",
-            "fa": "این فیلد الزامی است."
-          }
-        }
+        "required": true
       },
       {
         "name": "fileName",

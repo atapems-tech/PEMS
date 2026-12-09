@@ -32,12 +32,6 @@
         },
         "kind": "multiSelect",
         "required": true,
-        "messages": {
-          "required": {
-            "en": "This field is required.",
-            "fa": "این فیلد الزامی است."
-          }
-        },
         "optionsFrom": "relationship-suggestion-choices"
       }
     ]

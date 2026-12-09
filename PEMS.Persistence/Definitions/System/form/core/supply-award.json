@@ -116,10 +116,6 @@
           "fa": "ویرایش تصمیم انتخاب برنده",
           "en": "Edit award decision"
         },
-        "submitLabel": {
-          "fa": "ذخیره",
-          "en": "Save"
-        },
         "actionKey": "supply-award-edit",
         "warnOnLeave": true,
         "fields": {

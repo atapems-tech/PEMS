@@ -82,10 +82,6 @@
           "en": "Edit warehouse",
           "fa": "ویرایش انبار"
         },
-        "submitLabel": {
-          "en": "Save",
-          "fa": "ذخیره"
-        },
         "actionKey": "warehouses-edit",
         "fields": {
           "code": {

@@ -14,10 +14,6 @@
   "payload": {
     "id": "km-interview",
     "openIn": "dialog",
-    "submitLabel": {
-      "fa": "ذخیره",
-      "en": "Save"
-    },
     "columns": 2,
     "warnOnLeave": true,
     "fields": [
@@ -38,13 +34,7 @@
         },
         "kind": "select",
         "optionsFrom": "km-key-employee-options",
-        "required": true,
-        "messages": {
-          "required": {
-            "fa": "این فیلد الزامی است.",
-            "en": "This field is required."
-          }
-        }
+        "required": true
       },
       {
         "name": "criticalItemId",
@@ -63,12 +53,6 @@
         },
         "kind": "select",
         "required": true,
-        "messages": {
-          "required": {
-            "fa": "این فیلد الزامی است.",
-            "en": "This field is required."
-          }
-        },
         "optionsFrom": "erm-user-options"
       },
       {
@@ -78,13 +62,7 @@
           "en": "Interview date"
         },
         "kind": "date",
-        "required": true,
-        "messages": {
-          "required": {
-            "fa": "این فیلد الزامی است.",
-            "en": "This field is required."
-          }
-        }
+        "required": true
       },
       {
         "name": "recordingConsent",

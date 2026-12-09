@@ -59,26 +59,14 @@
               },
               {
                 "key": "project",
-                "header": {
-                  "en": "Project",
-                  "fa": "پروژه"
-                },
                 "width": 180
               },
               {
                 "key": "discipline",
-                "header": {
-                  "en": "Discipline",
-                  "fa": "دیسیپلین"
-                },
                 "width": 140
               },
               {
                 "key": "title",
-                "header": {
-                  "en": "Title",
-                  "fa": "عنوان"
-                },
                 "width": 280
               },
               {
@@ -91,10 +79,6 @@
               },
               {
                 "key": "status",
-                "header": {
-                  "en": "Status",
-                  "fa": "وضعیت"
-                },
                 "width": 110,
                 "type": "badge",
                 "tones": {
@@ -142,10 +126,6 @@
               },
               {
                 "key": "_actions",
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                },
                 "type": "actions",
                 "width": 120,
                 "sortable": false,
@@ -153,10 +133,6 @@
                 "actions": [
                   {
                     "key": "details",
-                    "label": {
-                      "en": "Details",
-                      "fa": "جزئیات"
-                    },
                     "url": "/p/procurement-package-details?id={id}",
                     "method": "get"
                   }

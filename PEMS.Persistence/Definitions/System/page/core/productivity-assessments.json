@@ -79,27 +79,15 @@
         },
         {
           "key": "status",
-          "header": {
-            "en": "Status",
-            "fa": "وضعیت"
-          },
           "width": 180
         },
         {
           "key": "isActive",
-          "header": {
-            "en": "Active",
-            "fa": "فعال"
-          },
           "width": 90,
           "type": "bool"
         },
         {
           "key": "_actions",
-          "header": {
-            "en": "Actions",
-            "fa": "عملیات"
-          },
           "type": "actions",
           "width": 260,
           "sortable": false,
@@ -107,28 +95,16 @@
           "actions": [
             {
               "key": "open",
-              "label": {
-                "en": "Open",
-                "fa": "باز کردن"
-              },
               "url": "/p/productivity-assessment-details?id={id}",
               "method": "get"
             },
             {
               "key": "edit",
-              "label": {
-                "en": "Edit",
-                "fa": "ویرایش"
-              },
               "url": "/f/productivity-assessment/{id}",
               "method": "get"
             },
             {
               "key": "toggle",
-              "label": {
-                "en": "Activate / deactivate",
-                "fa": "فعال / غیرفعال"
-              },
               "url": "/a/productivity-assessment-toggle",
               "method": "post",
               "confirm": {

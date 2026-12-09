@@ -123,10 +123,6 @@
           "fa": "ویرایش: پایش ذی‌نفع",
           "en": "Edit: Stakeholder review"
         },
-        "submitLabel": {
-          "fa": "ذخیره",
-          "en": "Save"
-        },
         "actionKey": "corp-strategy-stakeholder-review-update",
         "warnOnLeave": true
       }

@@ -141,10 +141,6 @@
           "fa": "ویرایش: ارکان جهت‌ساز",
           "en": "Edit: Direction statement"
         },
-        "submitLabel": {
-          "fa": "ذخیره",
-          "en": "Save"
-        },
         "actionKey": "corp-strategy-statement-update",
         "warnOnLeave": true
       }

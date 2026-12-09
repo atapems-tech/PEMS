@@ -97,10 +97,6 @@
             "columns": [
               {
                 "key": "tagNumber",
-                "header": {
-                  "en": "Tag",
-                  "fa": "تگ"
-                },
                 "width": 130
               },
               {
@@ -121,10 +117,6 @@
               },
               {
                 "key": "discipline",
-                "header": {
-                  "en": "Discipline",
-                  "fa": "دیسیپلین"
-                },
                 "width": 130
               },
               {
@@ -153,18 +145,10 @@
               },
               {
                 "key": "reason",
-                "header": {
-                  "en": "Reason",
-                  "fa": "دلیل"
-                },
                 "width": 260
               },
               {
                 "key": "status",
-                "header": {
-                  "en": "Status",
-                  "fa": "وضعیت"
-                },
                 "width": 100
               },
               {
@@ -195,10 +179,6 @@
               },
               {
                 "key": "_actions",
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                },
                 "type": "actions",
                 "width": 220,
                 "sortable": false,
@@ -220,10 +200,6 @@
                   },
                   {
                     "key": "reject",
-                    "label": {
-                      "en": "Reject",
-                      "fa": "رد"
-                    },
                     "url": "/a/classification-reject",
                     "method": "post",
                     "confirm": {

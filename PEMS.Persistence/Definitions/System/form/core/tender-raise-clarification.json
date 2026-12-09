@@ -32,13 +32,7 @@
           "fa": "شناسه‌ی مناقصه"
         },
         "kind": "number",
-        "required": true,
-        "messages": {
-          "required": {
-            "en": "This field is required.",
-            "fa": "این فیلد الزامی است."
-          }
-        }
+        "required": true
       },
       {
         "name": "procurementPackageId",
@@ -47,13 +41,7 @@
           "fa": "شناسه‌ی پکیج"
         },
         "kind": "number",
-        "required": true,
-        "messages": {
-          "required": {
-            "en": "This field is required.",
-            "fa": "این فیلد الزامی است."
-          }
-        }
+        "required": true
       },
       {
         "name": "type",
@@ -92,13 +80,7 @@
             }
           }
         ],
-        "required": true,
-        "messages": {
-          "required": {
-            "en": "This field is required.",
-            "fa": "این فیلد الزامی است."
-          }
-        }
+        "required": true
       },
       {
         "name": "vendorId",
@@ -117,13 +99,7 @@
         },
         "kind": "text",
         "maxLength": 300,
-        "required": true,
-        "messages": {
-          "required": {
-            "en": "This field is required.",
-            "fa": "این فیلد الزامی است."
-          }
-        }
+        "required": true
       },
       {
         "name": "body",
@@ -133,13 +109,7 @@
         },
         "kind": "textArea",
         "maxLength": 4000,
-        "required": true,
-        "messages": {
-          "required": {
-            "en": "This field is required.",
-            "fa": "این فیلد الزامی است."
-          }
-        }
+        "required": true
       }
     ],
     "load": {

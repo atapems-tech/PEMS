@@ -53,19 +53,11 @@
             "columns": [
               {
                 "key": "key",
-                "width": 100,
-                "header": {
-                  "en": "Key",
-                  "fa": "کلید"
-                }
+                "width": 100
               },
               {
                 "key": "title",
-                "width": 260,
-                "header": {
-                  "en": "Title",
-                  "fa": "عنوان"
-                }
+                "width": 260
               },
               {
                 "key": "assignedTo",
@@ -86,19 +78,11 @@
               },
               {
                 "key": "priority",
-                "width": 100,
-                "header": {
-                  "en": "Priority",
-                  "fa": "اولویت"
-                }
+                "width": 100
               },
               {
                 "key": "status",
-                "width": 130,
-                "header": {
-                  "en": "Status",
-                  "fa": "وضعیت"
-                }
+                "width": 130
               },
               {
                 "key": "overdue",
@@ -135,11 +119,7 @@
                   {
                     "key": "open",
                     "url": "/Task/Details/{id}",
-                    "method": "get",
-                    "label": {
-                      "en": "Open",
-                      "fa": "باز کردن"
-                    }
+                    "method": "get"
                   },
                   {
                     "key": "move",
@@ -151,11 +131,7 @@
                       "fa": "انتقال"
                     }
                   }
-                ],
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                }
+                ]
               }
             ]
           }

@@ -28,7 +28,7 @@ public sealed class EngineeringDocumentsDefinitionTests
         Assert.Contains(columns, c => (string?)c["key"] == "delayDays");
         Assert.Contains(columns, c => (string?)c["key"] == "created");
         Assert.Contains(columns, c => (string?)c["key"] == "_actions");
-        Assert.DoesNotContain(columns, c => c["header"] is null);
+        Assert.DoesNotContain(columns, c => c["header"] is null && PEMS.UI.Abstractions.DefaultTexts.ColumnHeader((string?)c["key"], (string?)c["type"]) is null);   // SCRUM-1247: a standard header may be left out
 
         var nav = content.First(x => (string?)x!["id"] == "nav")!.Opts()["blocks"]!.AsArray();
         Assert.Contains(nav, x => (string?)x!["href"] == "/p/eng-docs");

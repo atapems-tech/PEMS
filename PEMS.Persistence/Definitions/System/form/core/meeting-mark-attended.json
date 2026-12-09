@@ -17,10 +17,6 @@
       "en": "Mark attendance",
       "fa": "ثبت حضور"
     },
-    "submitLabel": {
-      "en": "Save",
-      "fa": "ذخیره"
-    },
     "actionKey": "meeting-mark-attended",
     "columns": 1,
     "fields": [
@@ -31,13 +27,7 @@
           "fa": "شناسه‌ی جلسه"
         },
         "kind": "number",
-        "required": true,
-        "messages": {
-          "required": {
-            "en": "This field is required.",
-            "fa": "این فیلد الزامی است."
-          }
-        }
+        "required": true
       },
       {
         "name": "attended",

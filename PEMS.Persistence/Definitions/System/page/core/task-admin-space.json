@@ -86,11 +86,7 @@
                 "key": "name",
                 "width": 240,
                 "sortable": false,
-                "filterable": false,
-                "header": {
-                  "en": "Name",
-                  "fa": "نام"
-                }
+                "filterable": false
               },
               {
                 "key": "_actions",
@@ -102,11 +98,7 @@
                   {
                     "key": "edit",
                     "url": "/f/tm-update-space?id={id}",
-                    "method": "get",
-                    "label": {
-                      "en": "Edit",
-                      "fa": "ویرایش"
-                    }
+                    "method": "get"
                   },
                   {
                     "key": "add-member",
@@ -144,11 +136,7 @@
                       "fa": "فهرست"
                     }
                   }
-                ],
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                }
+                ]
               }
             ]
           }
@@ -187,11 +175,7 @@
             "columns": [
               {
                 "key": "name",
-                "width": 240,
-                "header": {
-                  "en": "Name",
-                  "fa": "نام"
-                }
+                "width": 240
               },
               {
                 "key": "role",
@@ -226,11 +210,7 @@
                       "fa": "تغییر"
                     }
                   }
-                ],
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                }
+                ]
               }
             ]
           }
@@ -262,11 +242,7 @@
             "columns": [
               {
                 "key": "name",
-                "width": 240,
-                "header": {
-                  "en": "Name",
-                  "fa": "نام"
-                }
+                "width": 240
               },
               {
                 "key": "icon",
@@ -310,11 +286,7 @@
                       "fa": "تغییر وضعیت"
                     }
                   }
-                ],
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                }
+                ]
               }
             ]
           }
@@ -353,11 +325,7 @@
             "columns": [
               {
                 "key": "name",
-                "width": 200,
-                "header": {
-                  "en": "Name",
-                  "fa": "نام"
-                }
+                "width": 200
               },
               {
                 "key": "nameFa",
@@ -403,17 +371,9 @@
                   {
                     "key": "edit",
                     "url": "/f/tm-edit-status?workSpaceId={{params.id}}&statusId={id}&name={raw.name}&nameFa={raw.nameFa}&category={raw.categoryCode}&sortOrder={raw.sortOrder}&isActive={raw.active}",
-                    "method": "get",
-                    "label": {
-                      "en": "Edit",
-                      "fa": "ویرایش"
-                    }
+                    "method": "get"
                   }
-                ],
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                }
+                ]
               }
             ]
           }

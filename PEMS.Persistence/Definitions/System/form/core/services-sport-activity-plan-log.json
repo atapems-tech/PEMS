@@ -18,10 +18,6 @@
       "fa": "ثبت شرکت‌کننده و هزینه",
       "en": "Record participants and cost"
     },
-    "submitLabel": {
-      "fa": "ذخیره",
-      "en": "Save"
-    },
     "actionKey": "services-sport-activity-plan-log",
     "columns": 2,
     "warnOnLeave": true,

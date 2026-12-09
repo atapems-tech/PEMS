@@ -14,10 +14,6 @@
   "payload": {
     "id": "km-critical-item",
     "openIn": "dialog",
-    "submitLabel": {
-      "fa": "ذخیره",
-      "en": "Save"
-    },
     "columns": 2,
     "warnOnLeave": true,
     "fields": [
@@ -38,13 +34,7 @@
         },
         "kind": "text",
         "maxLength": 120,
-        "required": true,
-        "messages": {
-          "required": {
-            "fa": "این فیلد الزامی است.",
-            "en": "This field is required."
-          }
-        }
+        "required": true
       },
       {
         "name": "unitFa",
@@ -54,13 +44,7 @@
         },
         "kind": "text",
         "maxLength": 120,
-        "required": true,
-        "messages": {
-          "required": {
-            "fa": "این فیلد الزامی است.",
-            "en": "This field is required."
-          }
-        }
+        "required": true
       },
       {
         "name": "categoryId",
@@ -70,13 +54,7 @@
         },
         "kind": "select",
         "optionsFrom": "km-category-options",
-        "required": true,
-        "messages": {
-          "required": {
-            "fa": "این فیلد الزامی است.",
-            "en": "This field is required."
-          }
-        }
+        "required": true
       },
       {
         "name": "title",
@@ -86,13 +64,7 @@
         },
         "kind": "text",
         "maxLength": 200,
-        "required": true,
-        "messages": {
-          "required": {
-            "fa": "این فیلد الزامی است.",
-            "en": "This field is required."
-          }
-        }
+        "required": true
       },
       {
         "name": "titleFa",
@@ -102,13 +74,7 @@
         },
         "kind": "text",
         "maxLength": 200,
-        "required": true,
-        "messages": {
-          "required": {
-            "fa": "این فیلد الزامی است.",
-            "en": "This field is required."
-          }
-        }
+        "required": true
       },
       {
         "name": "description",
@@ -118,13 +84,7 @@
         },
         "kind": "textArea",
         "span": 2,
-        "required": true,
-        "messages": {
-          "required": {
-            "fa": "این فیلد الزامی است.",
-            "en": "This field is required."
-          }
-        }
+        "required": true
       },
       {
         "name": "descriptionFa",
@@ -134,13 +94,7 @@
         },
         "kind": "textArea",
         "span": 2,
-        "required": true,
-        "messages": {
-          "required": {
-            "fa": "این فیلد الزامی است.",
-            "en": "This field is required."
-          }
-        }
+        "required": true
       },
       {
         "name": "knowledgeType",
@@ -165,13 +119,7 @@
             }
           }
         ],
-        "required": true,
-        "messages": {
-          "required": {
-            "fa": "این فیلد الزامی است.",
-            "en": "This field is required."
-          }
-        }
+        "required": true
       },
       {
         "name": "importance",
@@ -217,13 +165,7 @@
             }
           }
         ],
-        "required": true,
-        "messages": {
-          "required": {
-            "fa": "این فیلد الزامی است.",
-            "en": "This field is required."
-          }
-        }
+        "required": true
       },
       {
         "name": "lossProbability",
@@ -269,13 +211,7 @@
             }
           }
         ],
-        "required": true,
-        "messages": {
-          "required": {
-            "fa": "این فیلد الزامی است.",
-            "en": "This field is required."
-          }
-        }
+        "required": true
       },
       {
         "name": "mapStatus",
@@ -314,13 +250,7 @@
             }
           }
         ],
-        "required": true,
-        "messages": {
-          "required": {
-            "fa": "این فیلد الزامی است.",
-            "en": "This field is required."
-          }
-        }
+        "required": true
       }
     ],
     "modes": {

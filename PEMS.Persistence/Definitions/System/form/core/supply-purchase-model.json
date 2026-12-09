@@ -89,10 +89,6 @@
           "fa": "ویرایش مدل خرید",
           "en": "Edit purchase model"
         },
-        "submitLabel": {
-          "fa": "ذخیره",
-          "en": "Save"
-        },
         "actionKey": "supply-purchase-model-edit",
         "warnOnLeave": true
       }

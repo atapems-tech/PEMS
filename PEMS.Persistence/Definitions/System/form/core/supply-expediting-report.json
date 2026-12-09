@@ -146,10 +146,6 @@
           "fa": "ویرایش گزارش پیگیری سفارش",
           "en": "Edit expediting report"
         },
-        "submitLabel": {
-          "fa": "ذخیره",
-          "en": "Save"
-        },
         "actionKey": "supply-expediting-report-edit",
         "warnOnLeave": true
       }

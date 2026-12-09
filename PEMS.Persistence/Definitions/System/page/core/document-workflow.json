@@ -111,26 +111,14 @@
               },
               {
                 "key": "title",
-                "header": {
-                  "en": "Title",
-                  "fa": "عنوان"
-                },
                 "width": 260
               },
               {
                 "key": "project",
-                "header": {
-                  "en": "Project",
-                  "fa": "پروژه"
-                },
                 "width": 160
               },
               {
                 "key": "discipline",
-                "header": {
-                  "en": "Discipline",
-                  "fa": "دیسیپلین"
-                },
                 "width": 140
               },
               {
@@ -143,18 +131,10 @@
               },
               {
                 "key": "status",
-                "header": {
-                  "en": "Status",
-                  "fa": "وضعیت"
-                },
                 "width": 110
               },
               {
                 "key": "_actions",
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                },
                 "type": "actions",
                 "width": 330,
                 "sortable": false,
@@ -162,10 +142,6 @@
                 "actions": [
                   {
                     "key": "open",
-                    "label": {
-                      "en": "Open",
-                      "fa": "باز کردن"
-                    },
                     "url": "/EngineeringDocuments/Details/{id}",
                     "method": "get"
                   },
@@ -182,10 +158,6 @@
                   },
                   {
                     "key": "approve",
-                    "label": {
-                      "en": "Approve",
-                      "fa": "تأیید"
-                    },
                     "url": "/a/document-approve",
                     "method": "post",
                     "tone": "success",
@@ -193,10 +165,6 @@
                   },
                   {
                     "key": "reject",
-                    "label": {
-                      "en": "Reject",
-                      "fa": "رد"
-                    },
                     "url": "/a/document-reject",
                     "method": "post",
                     "tone": "danger",

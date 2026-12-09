@@ -123,10 +123,6 @@
           "fa": "ویرایش سطح معامله",
           "en": "Edit deal level"
         },
-        "submitLabel": {
-          "fa": "ذخیره",
-          "en": "Save"
-        },
         "actionKey": "supply-deal-level-edit",
         "warnOnLeave": true
       }

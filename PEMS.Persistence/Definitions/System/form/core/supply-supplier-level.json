@@ -99,10 +99,6 @@
           "fa": "ویرایش تغییر سطح تأمین‌کننده",
           "en": "Edit supplier level change"
         },
-        "submitLabel": {
-          "fa": "ذخیره",
-          "en": "Save"
-        },
         "actionKey": "supply-supplier-level-edit",
         "warnOnLeave": true
       }

@@ -109,10 +109,6 @@
           "fa": "ویرایش گام پیشرفت",
           "en": "Edit progress step"
         },
-        "submitLabel": {
-          "fa": "ذخیره",
-          "en": "Save"
-        },
         "actionKey": "supply-progress-step-edit",
         "warnOnLeave": true
       }

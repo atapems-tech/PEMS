@@ -82,10 +82,6 @@
           "fa": "ویرایش: دوره‌ی برنامه‌ریزی",
           "en": "Edit: Planning cycle"
         },
-        "submitLabel": {
-          "fa": "ذخیره",
-          "en": "Save"
-        },
         "actionKey": "corp-strategy-cycle-update",
         "warnOnLeave": true
       }

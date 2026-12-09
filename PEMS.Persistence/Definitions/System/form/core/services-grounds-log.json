@@ -101,10 +101,6 @@
           "fa": "ویرایش: گزارش روزانه‌ی فضای سبز",
           "en": "Edit: Grounds daily log"
         },
-        "submitLabel": {
-          "fa": "ذخیره",
-          "en": "Save"
-        },
         "actionKey": "services-grounds-log-edit"
       }
     }

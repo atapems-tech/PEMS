@@ -32,13 +32,7 @@
           "fa": "شناسه‌ی درخواست کار"
         },
         "kind": "number",
-        "required": true,
-        "messages": {
-          "required": {
-            "en": "This field is required.",
-            "fa": "این فیلد الزامی است."
-          }
-        }
+        "required": true
       },
       {
         "name": "actionType",
@@ -48,13 +42,7 @@
         },
         "kind": "text",
         "maxLength": 100,
-        "required": true,
-        "messages": {
-          "required": {
-            "en": "This field is required.",
-            "fa": "این فیلد الزامی است."
-          }
-        }
+        "required": true
       },
       {
         "name": "comment",

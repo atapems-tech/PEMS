@@ -18,10 +18,6 @@
       "en": "Place the equipment",
       "fa": "تعیین جایگاه تجهیز"
     },
-    "submitLabel": {
-      "en": "Save",
-      "fa": "ذخیره"
-    },
     "actionKey": "equipment-assign-foundation",
     "columns": 2,
     "warnOnLeave": true,
@@ -33,13 +29,7 @@
           "fa": "شناسه تجهیز"
         },
         "kind": "number",
-        "required": true,
-        "messages": {
-          "required": {
-            "en": "This field is required.",
-            "fa": "این فیلد الزامی است."
-          }
-        }
+        "required": true
       },
       {
         "name": "functionalLocationId",

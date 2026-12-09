@@ -32,13 +32,7 @@
           "fa": "شناسه تخصیص"
         },
         "kind": "number",
-        "required": true,
-        "messages": {
-          "required": {
-            "en": "This field is required.",
-            "fa": "این فیلد الزامی است."
-          }
-        }
+        "required": true
       },
       {
         "name": "strategyId",
@@ -47,13 +41,7 @@
           "fa": "شناسه استراتژی"
         },
         "kind": "number",
-        "required": true,
-        "messages": {
-          "required": {
-            "en": "This field is required.",
-            "fa": "این فیلد الزامی است."
-          }
-        }
+        "required": true
       },
       {
         "name": "overrideIntervalDays",
@@ -84,12 +72,6 @@
         "maxLength": 1000,
         "span": 2,
         "required": true,
-        "messages": {
-          "required": {
-            "en": "This field is required.",
-            "fa": "این فیلد الزامی است."
-          }
-        },
         "minLength": 20
       }
     ]

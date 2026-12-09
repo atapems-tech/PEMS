@@ -86,11 +86,7 @@
                 "key": "name",
                 "width": 240,
                 "sortable": false,
-                "filterable": false,
-                "header": {
-                  "en": "Name",
-                  "fa": "نام"
-                }
+                "filterable": false
               },
               {
                 "key": "_actions",
@@ -146,11 +142,7 @@
                       "fa": "فضاها"
                     }
                   }
-                ],
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                }
+                ]
               }
             ]
           }
@@ -165,11 +157,7 @@
             "columns": [
               {
                 "key": "name",
-                "width": 200,
-                "header": {
-                  "en": "Name",
-                  "fa": "نام"
-                }
+                "width": 200
               },
               {
                 "key": "state",
@@ -234,17 +222,9 @@
                     "key": "edit",
                     "url": "/f/tm-update-sprint?sprintId={id}&key={{params.key}}&name={raw.name}&goal={raw.goal}",
                     "method": "get",
-                    "showWhen": "row.canManage == true",
-                    "label": {
-                      "en": "Edit",
-                      "fa": "ویرایش"
-                    }
+                    "showWhen": "row.canManage == true"
                   }
-                ],
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                }
+                ]
               }
             ]
           }
@@ -263,43 +243,23 @@
             "columns": [
               {
                 "key": "key",
-                "width": 110,
-                "header": {
-                  "en": "Key",
-                  "fa": "کلید"
-                }
+                "width": 110
               },
               {
                 "key": "title",
-                "width": 320,
-                "header": {
-                  "en": "Title",
-                  "fa": "عنوان"
-                }
+                "width": 320
               },
               {
                 "key": "type",
-                "width": 110,
-                "header": {
-                  "en": "Type",
-                  "fa": "نوع"
-                }
+                "width": 110
               },
               {
                 "key": "status",
-                "width": 120,
-                "header": {
-                  "en": "Status",
-                  "fa": "وضعیت"
-                }
+                "width": 120
               },
               {
                 "key": "priority",
-                "width": 100,
-                "header": {
-                  "en": "Priority",
-                  "fa": "اولویت"
-                }
+                "width": 100
               },
               {
                 "key": "assignee",
@@ -363,11 +323,7 @@
                   {
                     "key": "open",
                     "url": "/Task/Details/{id}",
-                    "method": "get",
-                    "label": {
-                      "en": "Open",
-                      "fa": "باز کردن"
-                    }
+                    "method": "get"
                   },
                   {
                     "key": "up",
@@ -399,11 +355,7 @@
                       "fa": "اسپرینت"
                     }
                   }
-                ],
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                }
+                ]
               }
             ],
             "bulkActions": [

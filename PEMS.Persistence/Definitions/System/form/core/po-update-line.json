@@ -17,10 +17,6 @@
       "en": "Edit a line",
       "fa": "ویرایش قلم"
     },
-    "submitLabel": {
-      "en": "Save",
-      "fa": "ذخیره"
-    },
     "actionKey": "po-update-line",
     "columns": 2,
     "fields": [
@@ -31,13 +27,7 @@
           "fa": "شناسه‌ی سفارش"
         },
         "kind": "number",
-        "required": true,
-        "messages": {
-          "required": {
-            "en": "This field is required.",
-            "fa": "این فیلد الزامی است."
-          }
-        }
+        "required": true
       },
       {
         "name": "lineId",
@@ -46,13 +36,7 @@
           "fa": "شناسه‌ی قلم"
         },
         "kind": "number",
-        "required": true,
-        "messages": {
-          "required": {
-            "en": "This field is required.",
-            "fa": "این فیلد الزامی است."
-          }
-        }
+        "required": true
       },
       {
         "name": "quantity",
@@ -61,13 +45,7 @@
           "fa": "تعداد"
         },
         "kind": "number",
-        "required": true,
-        "messages": {
-          "required": {
-            "en": "This field is required.",
-            "fa": "این فیلد الزامی است."
-          }
-        }
+        "required": true
       },
       {
         "name": "unitPrice",
@@ -76,13 +54,7 @@
           "fa": "قیمت واحد"
         },
         "kind": "number",
-        "required": true,
-        "messages": {
-          "required": {
-            "en": "This field is required.",
-            "fa": "این فیلد الزامی است."
-          }
-        }
+        "required": true
       },
       {
         "name": "requiredDate",

@@ -32,12 +32,6 @@
         },
         "kind": "number",
         "required": true,
-        "messages": {
-          "required": {
-            "en": "This field is required.",
-            "fa": "این فیلد الزامی است."
-          }
-        },
         "hidden": true
       },
       {
@@ -48,12 +42,6 @@
         },
         "kind": "select",
         "required": true,
-        "messages": {
-          "required": {
-            "en": "This field is required.",
-            "fa": "این فیلد الزامی است."
-          }
-        },
         "optionsFrom": "vdr-submission-options-opts",
         "optionsArgs": {
           "id": "vdrItemId"
@@ -67,12 +55,6 @@
         },
         "kind": "select",
         "required": true,
-        "messages": {
-          "required": {
-            "en": "This field is required.",
-            "fa": "این فیلد الزامی است."
-          }
-        },
         "options": [
           {
             "value": "Main",
@@ -104,13 +86,7 @@
           "fa": "فایل"
         },
         "kind": "file",
-        "required": true,
-        "messages": {
-          "required": {
-            "en": "This field is required.",
-            "fa": "این فیلد الزامی است."
-          }
-        }
+        "required": true
       }
     ]
   }

@@ -14,10 +14,6 @@
   "payload": {
     "id": "km-interview-answer",
     "openIn": "dialog",
-    "submitLabel": {
-      "fa": "ذخیره",
-      "en": "Save"
-    },
     "columns": 2,
     "warnOnLeave": true,
     "fields": [
@@ -29,13 +25,7 @@
         },
         "kind": "select",
         "optionsFrom": "km-interview-options",
-        "required": true,
-        "messages": {
-          "required": {
-            "fa": "این فیلد الزامی است.",
-            "en": "This field is required."
-          }
-        }
+        "required": true
       },
       {
         "name": "questionId",
@@ -45,13 +35,7 @@
         },
         "kind": "select",
         "optionsFrom": "km-question-options",
-        "required": true,
-        "messages": {
-          "required": {
-            "fa": "این فیلد الزامی است.",
-            "en": "This field is required."
-          }
-        }
+        "required": true
       },
       {
         "name": "answer",
@@ -61,13 +45,7 @@
         },
         "kind": "textArea",
         "span": 2,
-        "required": true,
-        "messages": {
-          "required": {
-            "fa": "این فیلد الزامی است.",
-            "en": "This field is required."
-          }
-        }
+        "required": true
       }
     ],
     "modes": {

@@ -121,10 +121,6 @@
           "fa": "ویرایش پرسش",
           "en": "Edit a question"
         },
-        "submitLabel": {
-          "fa": "ذخیره",
-          "en": "Save"
-        },
         "actionKey": "survey-question-edit",
         "fields": {
           "questionnaireId": null

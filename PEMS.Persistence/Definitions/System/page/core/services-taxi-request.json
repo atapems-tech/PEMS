@@ -21,10 +21,6 @@
       "columns": [
         {
           "key": "number",
-          "header": {
-            "fa": "شماره",
-            "en": "Number"
-          },
           "width": 140
         },
         {
@@ -46,10 +42,6 @@
         },
         {
           "key": "unit",
-          "header": {
-            "fa": "واحد",
-            "en": "Unit"
-          },
           "width": 140
         },
         {
@@ -79,18 +71,10 @@
         },
         {
           "key": "status",
-          "header": {
-            "fa": "وضعیت",
-            "en": "Status"
-          },
           "width": 130
         },
         {
           "key": "_actions",
-          "header": {
-            "fa": "عملیات",
-            "en": "Actions"
-          },
           "type": "actions",
           "width": 160,
           "sortable": false,
@@ -107,10 +91,6 @@
             },
             {
               "key": "edit",
-              "label": {
-                "fa": "ویرایش",
-                "en": "Edit"
-              },
               "url": "/f/services-taxi-request/{id}",
               "method": "get"
             }
@@ -217,18 +197,10 @@
                   },
                   {
                     "key": "note",
-                    "header": {
-                      "fa": "توضیح",
-                      "en": "Note"
-                    },
                     "width": 200
                   },
                   {
                     "key": "_actions",
-                    "header": {
-                      "fa": "عملیات",
-                      "en": "Actions"
-                    },
                     "type": "actions",
                     "width": 180,
                     "sortable": false,
@@ -236,19 +208,11 @@
                     "actions": [
                       {
                         "key": "edit",
-                        "label": {
-                          "fa": "ویرایش",
-                          "en": "Edit"
-                        },
                         "url": "/f/services-taxi-leg/{id}",
                         "method": "get"
                       },
                       {
                         "key": "delete",
-                        "label": {
-                          "fa": "حذف",
-                          "en": "Delete"
-                        },
                         "url": "/a/services-taxi-leg-delete",
                         "method": "post",
                         "confirm": {

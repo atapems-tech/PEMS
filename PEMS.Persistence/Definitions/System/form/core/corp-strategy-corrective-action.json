@@ -195,10 +195,6 @@
           "fa": "ویرایش: اقدام اصلاحی",
           "en": "Edit: Corrective action"
         },
-        "submitLabel": {
-          "fa": "ذخیره",
-          "en": "Save"
-        },
         "actionKey": "corp-strategy-corrective-action-update",
         "warnOnLeave": true
       }

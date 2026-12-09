@@ -166,10 +166,6 @@
               },
               {
                 "key": "discipline",
-                "header": {
-                  "en": "Discipline",
-                  "fa": "دیسیپلین"
-                },
                 "width": 160
               },
               {
@@ -182,10 +178,6 @@
               },
               {
                 "key": "vendor",
-                "header": {
-                  "en": "Vendor",
-                  "fa": "فروشنده"
-                },
                 "width": 140
               },
               {
@@ -198,18 +190,10 @@
               },
               {
                 "key": "status",
-                "header": {
-                  "en": "Status",
-                  "fa": "وضعیت"
-                },
                 "width": 100
               },
               {
                 "key": "_actions",
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                },
                 "type": "actions",
                 "width": 330,
                 "sortable": false,
@@ -217,28 +201,16 @@
                 "actions": [
                   {
                     "key": "details",
-                    "label": {
-                      "en": "Details",
-                      "fa": "جزئیات"
-                    },
                     "url": "/p/employee-details?id={id}",
                     "method": "get"
                   },
                   {
                     "key": "edit",
-                    "label": {
-                      "en": "Edit",
-                      "fa": "ویرایش"
-                    },
                     "url": "/f/employee/{id}",
                     "method": "get"
                   },
                   {
                     "key": "toggle",
-                    "label": {
-                      "en": "Activate / deactivate",
-                      "fa": "فعال / غیرفعال"
-                    },
                     "url": "/a/employee-toggle-active",
                     "method": "post",
                     "confirm": {

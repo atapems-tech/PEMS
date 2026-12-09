@@ -114,10 +114,6 @@
           "en": "Edit change need",
           "fa": "ویرایش نیاز به تغییر"
         },
-        "submitLabel": {
-          "en": "Save",
-          "fa": "ذخیره"
-        },
         "actionKey": "productivity-change-need-edit",
         "warnOnLeave": true
       }

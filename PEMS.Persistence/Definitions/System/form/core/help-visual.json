@@ -185,10 +185,6 @@
           "en": "Edit a help visual",
           "fa": "ویرایش تصویر راهنما"
         },
-        "submitLabel": {
-          "en": "Save",
-          "fa": "ذخیره"
-        },
         "actionKey": "help-visual-edit"
       }
     }

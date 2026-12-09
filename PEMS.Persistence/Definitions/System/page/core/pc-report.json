@@ -774,10 +774,6 @@
               },
               {
                 "key": "count",
-                "header": {
-                  "en": "Count",
-                  "fa": "تعداد"
-                },
                 "width": 100,
                 "type": "number"
               }
@@ -840,10 +836,6 @@
               },
               {
                 "key": "count",
-                "header": {
-                  "en": "Count",
-                  "fa": "تعداد"
-                },
                 "width": 100,
                 "type": "number"
               }
@@ -905,10 +897,6 @@
               },
               {
                 "key": "count",
-                "header": {
-                  "en": "Count",
-                  "fa": "تعداد"
-                },
                 "width": 100,
                 "type": "number"
               }
@@ -1157,10 +1145,6 @@
             "columns": [
               {
                 "key": "date",
-                "header": {
-                  "en": "Date",
-                  "fa": "تاریخ"
-                },
                 "width": 140,
                 "type": "date"
               },
@@ -1230,10 +1214,6 @@
               },
               {
                 "key": "status",
-                "header": {
-                  "en": "Status",
-                  "fa": "وضعیت"
-                },
                 "width": 120
               }
             ]
@@ -1294,10 +1274,6 @@
               },
               {
                 "key": "name",
-                "header": {
-                  "en": "Name",
-                  "fa": "نام"
-                },
                 "width": 220
               },
               {
@@ -1420,10 +1396,6 @@
               },
               {
                 "key": "status",
-                "header": {
-                  "en": "Status",
-                  "fa": "وضعیت"
-                },
                 "width": 110
               },
               {

@@ -83,10 +83,6 @@
           "en": "Edit department",
           "fa": "ویرایش دپارتمان"
         },
-        "submitLabel": {
-          "en": "Save",
-          "fa": "ذخیره"
-        },
         "actionKey": "departments-edit"
       }
     }

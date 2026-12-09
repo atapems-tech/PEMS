@@ -33,12 +33,6 @@
         },
         "kind": "number",
         "required": true,
-        "messages": {
-          "required": {
-            "en": "This field is required.",
-            "fa": "این فیلد الزامی است."
-          }
-        },
         "hidden": true
       },
       {
@@ -48,13 +42,7 @@
           "fa": "دلیل"
         },
         "kind": "text",
-        "required": true,
-        "messages": {
-          "required": {
-            "en": "This field is required.",
-            "fa": "این فیلد الزامی است."
-          }
-        }
+        "required": true
       },
       {
         "name": "responsibleDisciplineId",

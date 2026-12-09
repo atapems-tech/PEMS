@@ -147,10 +147,6 @@
           "fa": "ویرایش: هدف راهبردی",
           "en": "Edit: Strategic objective"
         },
-        "submitLabel": {
-          "fa": "ذخیره",
-          "en": "Save"
-        },
         "actionKey": "corp-strategy-objective-update",
         "warnOnLeave": true
       }

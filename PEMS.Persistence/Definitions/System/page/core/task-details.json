@@ -210,11 +210,7 @@
                 "key": "key",
                 "width": 120,
                 "sortable": false,
-                "filterable": false,
-                "header": {
-                  "en": "Key",
-                  "fa": "کلید"
-                }
+                "filterable": false
               },
               {
                 "key": "_actions",
@@ -227,11 +223,7 @@
                     "key": "edit",
                     "url": "/f/tm-update-item?id={id}&rowVersion={raw.rowVersion}&parentId={raw.parentId}&title={raw.title}&description={raw.description}&typeId={raw.typeId}&priority={raw.priorityCode}&storyPoints={raw.points}&startDate={raw.startDate}&dueDate={raw.dueDate}",
                     "method": "get",
-                    "showWhen": "row.canEdit == true",
-                    "label": {
-                      "en": "Edit",
-                      "fa": "ویرایش"
-                    }
+                    "showWhen": "row.canEdit == true"
                   },
                   {
                     "key": "status",
@@ -333,11 +325,7 @@
                       "fa": "فهرست"
                     }
                   }
-                ],
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                }
+                ]
               }
             ]
           }
@@ -377,43 +365,23 @@
             "columns": [
               {
                 "key": "key",
-                "width": 110,
-                "header": {
-                  "en": "Key",
-                  "fa": "کلید"
-                }
+                "width": 110
               },
               {
                 "key": "title",
-                "width": 320,
-                "header": {
-                  "en": "Title",
-                  "fa": "عنوان"
-                }
+                "width": 320
               },
               {
                 "key": "type",
-                "width": 110,
-                "header": {
-                  "en": "Type",
-                  "fa": "نوع"
-                }
+                "width": 110
               },
               {
                 "key": "status",
-                "width": 120,
-                "header": {
-                  "en": "Status",
-                  "fa": "وضعیت"
-                }
+                "width": 120
               },
               {
                 "key": "priority",
-                "width": 100,
-                "header": {
-                  "en": "Priority",
-                  "fa": "اولویت"
-                }
+                "width": 100
               },
               {
                 "key": "assignee",
@@ -451,17 +419,9 @@
                   {
                     "key": "open",
                     "url": "/p/task-details?id={id}",
-                    "method": "get",
-                    "label": {
-                      "en": "Open",
-                      "fa": "باز کردن"
-                    }
+                    "method": "get"
                   }
-                ],
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                }
+                ]
               }
             ]
           },
@@ -507,11 +467,7 @@
             "columns": [
               {
                 "key": "type",
-                "width": 200,
-                "header": {
-                  "en": "Type",
-                  "fa": "نوع"
-                }
+                "width": 200
               },
               {
                 "key": "otherKey",
@@ -548,28 +504,16 @@
                     "key": "open",
                     "url": "/p/task-details?id={raw.otherId}",
                     "method": "get",
-                    "showWhen": "row.visible == true",
-                    "label": {
-                      "en": "Open",
-                      "fa": "باز کردن"
-                    }
+                    "showWhen": "row.visible == true"
                   },
                   {
                     "key": "remove",
                     "url": "/f/tm-remove-link?id={{params.id}}&linkId={id}",
                     "method": "get",
                     "showWhen": "row.canRemove == true",
-                    "tone": "danger",
-                    "label": {
-                      "en": "Remove",
-                      "fa": "حذف"
-                    }
+                    "tone": "danger"
                   }
-                ],
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                }
+                ]
               }
             ]
           },
@@ -650,17 +594,9 @@
                     "url": "/f/tm-delete-comment?id={{params.id}}&commentId={id}",
                     "method": "get",
                     "showWhen": "row.canDelete == true",
-                    "tone": "danger",
-                    "label": {
-                      "en": "Delete",
-                      "fa": "حذف"
-                    }
+                    "tone": "danger"
                   }
-                ],
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                }
+                ]
               }
             ]
           },

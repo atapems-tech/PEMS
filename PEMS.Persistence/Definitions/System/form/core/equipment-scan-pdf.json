@@ -33,12 +33,6 @@
         },
         "kind": "select",
         "required": true,
-        "messages": {
-          "required": {
-            "en": "This field is required.",
-            "fa": "این فیلد الزامی است."
-          }
-        },
         "optionsFrom": "equipment-scan-projects-opts"
       },
       {
@@ -49,12 +43,6 @@
         },
         "kind": "file",
         "required": true,
-        "messages": {
-          "required": {
-            "en": "This field is required.",
-            "fa": "این فیلد الزامی است."
-          }
-        },
         "accept": ".pdf,application/pdf"
       }
     ]

@@ -32,13 +32,7 @@
         },
         "kind": "text",
         "required": true,
-        "maxLength": 64,
-        "messages": {
-          "required": {
-            "en": "This field is required.",
-            "fa": "این فیلد الزامی است."
-          }
-        }
+        "maxLength": 64
       },
       {
         "name": "name",
@@ -48,13 +42,7 @@
         },
         "kind": "text",
         "required": true,
-        "maxLength": 200,
-        "messages": {
-          "required": {
-            "en": "This field is required.",
-            "fa": "این فیلد الزامی است."
-          }
-        }
+        "maxLength": 200
       },
       {
         "name": "productionProductId",
@@ -99,9 +87,27 @@
         },
         "kind": "select",
         "options": [
-          { "value": "Hybrid", "label": { "en": "Hybrid", "fa": "ترکیبی (Hybrid)" } },
-          { "value": "Process", "label": { "en": "Process / Batch", "fa": "فرآیندی / بچ (Process)" } },
-          { "value": "Discrete", "label": { "en": "Discrete", "fa": "گسسته (Discrete)" } }
+          {
+            "value": "Hybrid",
+            "label": {
+              "en": "Hybrid",
+              "fa": "ترکیبی (Hybrid)"
+            }
+          },
+          {
+            "value": "Process",
+            "label": {
+              "en": "Process / Batch",
+              "fa": "فرآیندی / بچ (Process)"
+            }
+          },
+          {
+            "value": "Discrete",
+            "label": {
+              "en": "Discrete",
+              "fa": "گسسته (Discrete)"
+            }
+          }
         ]
       },
       {
@@ -111,13 +117,7 @@
           "fa": "مقدار پایه خروجی"
         },
         "kind": "number",
-        "required": true,
-        "messages": {
-          "required": {
-            "en": "This field is required.",
-            "fa": "این فیلد الزامی است."
-          }
-        }
+        "required": true
       },
       {
         "name": "baseOutputUnit",

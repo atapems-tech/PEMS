@@ -281,10 +281,6 @@
             "columns": [
               {
                 "key": "unit",
-                "header": {
-                  "fa": "واحد",
-                  "en": "Unit"
-                },
                 "width": 140
               },
               {
@@ -406,10 +402,6 @@
             "columns": [
               {
                 "key": "status",
-                "header": {
-                  "fa": "وضعیت",
-                  "en": "Status"
-                },
                 "width": 160
               },
               {

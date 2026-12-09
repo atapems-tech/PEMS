@@ -101,10 +101,6 @@
               },
               {
                 "key": "project",
-                "header": {
-                  "en": "Project",
-                  "fa": "پروژه"
-                },
                 "width": 180
               },
               {
@@ -166,10 +162,6 @@
               },
               {
                 "key": "_actions",
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                },
                 "type": "actions",
                 "width": 120,
                 "sortable": false,

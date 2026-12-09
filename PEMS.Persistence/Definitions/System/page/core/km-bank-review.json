@@ -21,18 +21,10 @@
       "columns": [
         {
           "key": "code",
-          "header": {
-            "fa": "کد",
-            "en": "Code"
-          },
           "width": 120
         },
         {
           "key": "title",
-          "header": {
-            "fa": "عنوان",
-            "en": "Title"
-          },
           "width": 320
         },
         {
@@ -62,10 +54,6 @@
         },
         {
           "key": "_actions",
-          "header": {
-            "fa": "عملیات",
-            "en": "Actions"
-          },
           "type": "actions",
           "width": 160,
           "sortable": false,
@@ -73,10 +61,6 @@
           "actions": [
             {
               "key": "edit",
-              "label": {
-                "fa": "ویرایش",
-                "en": "Edit"
-              },
               "url": "/f/km-bank-item/{id}",
               "method": "get"
             }

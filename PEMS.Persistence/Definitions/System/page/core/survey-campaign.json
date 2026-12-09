@@ -21,10 +21,6 @@
       "columns": [
         {
           "key": "title",
-          "header": {
-            "fa": "عنوان",
-            "en": "Title"
-          },
           "width": 220
         },
         {
@@ -71,10 +67,6 @@
         },
         {
           "key": "_actions",
-          "header": {
-            "fa": "عملیات",
-            "en": "Actions"
-          },
           "type": "actions",
           "width": 240,
           "sortable": false,
@@ -91,10 +83,6 @@
             },
             {
               "key": "edit",
-              "label": {
-                "fa": "ویرایش",
-                "en": "Edit"
-              },
               "url": "/f/survey-campaign/{id}",
               "method": "get"
             }
@@ -320,18 +308,10 @@
                   },
                   {
                     "key": "note",
-                    "header": {
-                      "fa": "توضیح",
-                      "en": "Note"
-                    },
                     "width": 260
                   },
                   {
                     "key": "_actions",
-                    "header": {
-                      "fa": "عملیات",
-                      "en": "Actions"
-                    },
                     "type": "actions",
                     "width": 140,
                     "sortable": false,

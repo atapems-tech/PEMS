@@ -119,10 +119,6 @@
           "fa": "ویرایش: تنظیمات استراتژی",
           "en": "Edit: Strategy settings"
         },
-        "submitLabel": {
-          "fa": "ذخیره",
-          "en": "Save"
-        },
         "actionKey": "corp-strategy-settings-update",
         "warnOnLeave": true
       }

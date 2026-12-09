@@ -82,10 +82,6 @@
             "columns": [
               {
                 "key": "code",
-                "header": {
-                  "en": "Code",
-                  "fa": "کد"
-                },
                 "width": 120
               },
               {
@@ -122,10 +118,6 @@
               },
               {
                 "key": "_actions",
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                },
                 "type": "actions",
                 "width": 150,
                 "sortable": false,
@@ -133,19 +125,11 @@
                 "actions": [
                   {
                     "key": "edit",
-                    "label": {
-                      "en": "Edit",
-                      "fa": "ویرایش"
-                    },
                     "url": "/f/failure-mode?formMode=edit&failureModeId={id}",
                     "method": "get"
                   },
                   {
                     "key": "deactivate",
-                    "label": {
-                      "en": "Deactivate",
-                      "fa": "غیرفعال‌سازی"
-                    },
                     "url": "/a/failure-mode-deactivate",
                     "method": "post",
                     "confirm": {

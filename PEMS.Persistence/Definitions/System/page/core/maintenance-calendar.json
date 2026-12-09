@@ -491,19 +491,11 @@
               },
               {
                 "key": "equipment",
-                "width": 160,
-                "header": {
-                  "en": "Equipment",
-                  "fa": "تجهیز"
-                }
+                "width": 160
               },
               {
                 "key": "priority",
-                "width": 110,
-                "header": {
-                  "en": "Priority",
-                  "fa": "اولویت"
-                }
+                "width": 110
               },
               {
                 "key": "workOrderType",
@@ -531,17 +523,9 @@
                   {
                     "key": "open",
                     "url": "/p/work-order-details?id={id}",
-                    "method": "get",
-                    "label": {
-                      "en": "Open",
-                      "fa": "باز کردن"
-                    }
+                    "method": "get"
                   }
-                ],
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                }
+                ]
               }
             ]
           }

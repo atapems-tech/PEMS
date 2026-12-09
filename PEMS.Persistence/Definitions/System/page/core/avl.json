@@ -248,10 +248,6 @@
               },
               {
                 "key": "discipline",
-                "header": {
-                  "fa": "دیسیپلین",
-                  "en": "Discipline"
-                },
                 "width": 160
               },
               {
@@ -330,10 +326,6 @@
               },
               {
                 "key": "_actions",
-                "header": {
-                  "fa": "عملیات",
-                  "en": "Actions"
-                },
                 "type": "actions",
                 "width": 100,
                 "sortable": false,
@@ -341,10 +333,6 @@
                 "actions": [
                   {
                     "key": "edit",
-                    "label": {
-                      "fa": "ویرایش",
-                      "en": "Edit"
-                    },
                     "url": "/f/avl-entry/{id}",
                     "method": "get"
                   }

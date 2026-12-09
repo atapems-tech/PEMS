@@ -64,10 +64,6 @@
           "fa": "ویرایش: بازرسی آشپزخانه و سالن",
           "en": "Edit: Kitchen and dining-hall inspection"
         },
-        "submitLabel": {
-          "fa": "ذخیره",
-          "en": "Save"
-        },
         "actionKey": "services-kitchen-inspection-edit"
       }
     }

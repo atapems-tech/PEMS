@@ -73,10 +73,6 @@
           "en": "Edit skill",
           "fa": "ویرایش مهارت"
         },
-        "submitLabel": {
-          "en": "Save",
-          "fa": "ذخیره"
-        },
         "actionKey": "skills-edit"
       }
     }

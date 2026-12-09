@@ -54,10 +54,6 @@
           "fa": "ویرایش: پیوند هدف راهبردی و هدف کلان",
           "en": "Edit: Objective and macro goal link"
         },
-        "submitLabel": {
-          "fa": "ذخیره",
-          "en": "Save"
-        },
         "actionKey": "corp-strategy-objective-goal-update",
         "warnOnLeave": true
       }

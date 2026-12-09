@@ -80,10 +80,6 @@
           "en": "Edit standardization action",
           "fa": "ویرایش اقدام استانداردسازی"
         },
-        "submitLabel": {
-          "en": "Save",
-          "fa": "ذخیره"
-        },
         "actionKey": "productivity-standardization-edit",
         "warnOnLeave": true
       }

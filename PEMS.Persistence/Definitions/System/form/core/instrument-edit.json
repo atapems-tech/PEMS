@@ -17,10 +17,6 @@
       "en": "Edit instrument",
       "fa": "ویرایش ابزار"
     },
-    "submitLabel": {
-      "en": "Save",
-      "fa": "ذخیره"
-    },
     "actionKey": "instrument-edit",
     "columns": 2,
     "warnOnLeave": true,
@@ -33,12 +29,6 @@
         },
         "kind": "text",
         "required": true,
-        "messages": {
-          "required": {
-            "en": "This field is required.",
-            "fa": "این فیلد الزامی است."
-          }
-        },
         "maxLength": 100
       },
       {

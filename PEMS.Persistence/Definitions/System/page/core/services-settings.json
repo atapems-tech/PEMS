@@ -21,10 +21,6 @@
       "columns": [
         {
           "key": "title",
-          "header": {
-            "fa": "عنوان",
-            "en": "Title"
-          },
           "width": 200
         },
         {
@@ -38,18 +34,10 @@
         },
         {
           "key": "note",
-          "header": {
-            "fa": "توضیح",
-            "en": "Note"
-          },
           "width": 260
         },
         {
           "key": "_actions",
-          "header": {
-            "fa": "عملیات",
-            "en": "Actions"
-          },
           "type": "actions",
           "width": 220,
           "sortable": false,
@@ -57,10 +45,6 @@
           "actions": [
             {
               "key": "edit",
-              "label": {
-                "fa": "ویرایش",
-                "en": "Edit"
-              },
               "url": "/f/services-settings/{id}",
               "method": "get"
             }

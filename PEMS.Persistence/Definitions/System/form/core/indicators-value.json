@@ -81,10 +81,6 @@
           "en": "Edit indicator value",
           "fa": "ویرایش مقدار شاخص"
         },
-        "submitLabel": {
-          "en": "Save",
-          "fa": "ذخیره"
-        },
         "actionKey": "indicators-value-edit",
         "warnOnLeave": true
       }

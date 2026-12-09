@@ -89,10 +89,6 @@
           "fa": "ویرایش صورتجلسه‌ی بازگشایی",
           "en": "Edit opening minutes"
         },
-        "submitLabel": {
-          "fa": "ذخیره",
-          "en": "Save"
-        },
         "actionKey": "supply-opening-minutes-edit",
         "warnOnLeave": true
       }

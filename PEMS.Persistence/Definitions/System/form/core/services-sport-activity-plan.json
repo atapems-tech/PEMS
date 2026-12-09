@@ -110,10 +110,6 @@
           "fa": "ویرایش: برنامه‌ی فعالیت ورزشی",
           "en": "Edit: sport activity plan"
         },
-        "submitLabel": {
-          "fa": "ذخیره",
-          "en": "Save"
-        },
         "actionKey": "services-sport-activity-plan-edit"
       }
     }

@@ -91,10 +91,6 @@
           "en": "Edit material category",
           "fa": "ویرایش دسته‌بندی مواد"
         },
-        "submitLabel": {
-          "en": "Save",
-          "fa": "ذخیره"
-        },
         "actionKey": "material-categories-edit",
         "fields": {
           "code": {

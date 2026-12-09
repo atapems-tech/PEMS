@@ -113,10 +113,6 @@
           "fa": "ویرایش: تحویل خودرو",
           "en": "Edit: Vehicle handover"
         },
-        "submitLabel": {
-          "fa": "ذخیره",
-          "en": "Save"
-        },
         "actionKey": "services-vehicle-handover-edit"
       }
     }

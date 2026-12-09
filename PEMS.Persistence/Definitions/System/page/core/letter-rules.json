@@ -128,19 +128,11 @@
               {
                 "key": "isActive",
                 "width": 70,
-                "header": {
-                  "en": "Active",
-                  "fa": "فعال"
-                },
                 "type": "bool"
               },
               {
                 "key": "sortOrder",
                 "width": 70,
-                "header": {
-                  "en": "Order",
-                  "fa": "ترتیب"
-                },
                 "type": "number"
               },
               {
@@ -224,20 +216,12 @@
                 "width": 200,
                 "sortable": false,
                 "filterable": false,
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                },
                 "actions": [
                   {
                     "key": "edit",
                     "url": "/f/cartable-rule-edit/{id}",
                     "method": "get",
-                    "icon": "bi-pencil",
-                    "label": {
-                      "en": "Edit",
-                      "fa": "ویرایش"
-                    }
+                    "icon": "bi-pencil"
                   },
                   {
                     "key": "enable",
@@ -266,10 +250,6 @@
                     "url": "/a/cartable-rule-delete",
                     "method": "post",
                     "icon": "bi-trash",
-                    "label": {
-                      "en": "Delete",
-                      "fa": "حذف"
-                    },
                     "tone": "danger",
                     "confirm": {
                       "en": "Delete this rule?",

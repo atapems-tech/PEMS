@@ -193,10 +193,6 @@
           "en": "Edit project",
           "fa": "ویرایش پروژه"
         },
-        "submitLabel": {
-          "en": "Save",
-          "fa": "ذخیره"
-        },
         "actionKey": "projects-edit"
       }
     }

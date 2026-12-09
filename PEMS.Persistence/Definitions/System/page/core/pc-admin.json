@@ -131,10 +131,6 @@
               },
               {
                 "key": "count",
-                "header": {
-                  "en": "Count",
-                  "fa": "تعداد"
-                },
                 "width": 100,
                 "type": "number"
               }
@@ -310,10 +306,6 @@
             "columns": [
               {
                 "key": "code",
-                "header": {
-                  "en": "Code",
-                  "fa": "کد"
-                },
                 "width": 140
               },
               {
@@ -344,19 +336,11 @@
               },
               {
                 "key": "isActive",
-                "header": {
-                  "en": "Active",
-                  "fa": "فعال"
-                },
                 "width": 90,
                 "type": "bool"
               },
               {
                 "key": "_actions",
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                },
                 "type": "actions",
                 "width": 120,
                 "sortable": false,
@@ -432,10 +416,6 @@
               },
               {
                 "key": "_actions",
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                },
                 "type": "actions",
                 "width": 120,
                 "sortable": false,
@@ -443,10 +423,6 @@
                 "actions": [
                   {
                     "key": "remove",
-                    "label": {
-                      "en": "Remove",
-                      "fa": "حذف"
-                    },
                     "url": "/f/pc-admin-remove-section-group?id={id}",
                     "method": "get"
                   }
@@ -511,10 +487,6 @@
               },
               {
                 "key": "_actions",
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                },
                 "type": "actions",
                 "width": 120,
                 "sortable": false,
@@ -522,10 +494,6 @@
                 "actions": [
                   {
                     "key": "remove",
-                    "label": {
-                      "en": "Remove",
-                      "fa": "حذف"
-                    },
                     "url": "/f/pc-admin-remove-group-child?id={id}",
                     "method": "get"
                   }
@@ -637,10 +605,6 @@
               },
               {
                 "key": "isActive",
-                "header": {
-                  "en": "Active",
-                  "fa": "فعال"
-                },
                 "width": 90,
                 "type": "bool"
               },
@@ -655,10 +619,6 @@
               },
               {
                 "key": "_actions",
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                },
                 "type": "actions",
                 "width": 220,
                 "sortable": false,
@@ -666,10 +626,6 @@
                 "actions": [
                   {
                     "key": "edit",
-                    "label": {
-                      "en": "Edit",
-                      "fa": "ویرایش"
-                    },
                     "url": "/f/pc-admin-update-step?id={id}&order={raw.stepOrder}&isActive={raw.isActive}&conditionKey={raw.conditionKey}",
                     "method": "get"
                   },
@@ -741,10 +697,6 @@
               },
               {
                 "key": "_actions",
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                },
                 "type": "actions",
                 "width": 120,
                 "sortable": false,
@@ -752,10 +704,6 @@
                 "actions": [
                   {
                     "key": "remove",
-                    "label": {
-                      "en": "Remove",
-                      "fa": "حذف"
-                    },
                     "url": "/f/pc-admin-remove-approver?id={id}",
                     "method": "get"
                   }
@@ -808,18 +756,10 @@
             "columns": [
               {
                 "key": "key",
-                "header": {
-                  "en": "Key",
-                  "fa": "کلید"
-                },
                 "width": 160
               },
               {
                 "key": "name",
-                "header": {
-                  "en": "Name",
-                  "fa": "نام"
-                },
                 "width": 200
               },
               {
@@ -889,19 +829,11 @@
               },
               {
                 "key": "isActive",
-                "header": {
-                  "en": "Active",
-                  "fa": "فعال"
-                },
                 "width": 90,
                 "type": "bool"
               },
               {
                 "key": "_actions",
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                },
                 "type": "actions",
                 "width": 240,
                 "sortable": false,
@@ -909,10 +841,6 @@
                 "actions": [
                   {
                     "key": "edit",
-                    "label": {
-                      "en": "Edit",
-                      "fa": "ویرایش"
-                    },
                     "url": "/f/pc-admin-save-responsibility?id={id}&kind={raw.kind}&requiredAction={raw.requiredAction}&roleName={raw.role}&scopeType={raw.scopeType}&scopeValue={raw.scopeValue}&selectionStrategy={raw.strategy}&isActive={raw.isActive}",
                     "method": "get"
                   },
@@ -1000,28 +928,16 @@
               },
               {
                 "key": "priority",
-                "header": {
-                  "en": "Priority",
-                  "fa": "اولویت"
-                },
                 "width": 90,
                 "type": "number"
               },
               {
                 "key": "isActive",
-                "header": {
-                  "en": "Active",
-                  "fa": "فعال"
-                },
                 "width": 90,
                 "type": "bool"
               },
               {
                 "key": "_actions",
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                },
                 "type": "actions",
                 "width": 120,
                 "sortable": false,
@@ -1029,10 +945,6 @@
                 "actions": [
                   {
                     "key": "remove",
-                    "label": {
-                      "en": "Remove",
-                      "fa": "حذف"
-                    },
                     "url": "/f/pc-admin-remove-commodity-responsible?id={id}",
                     "method": "get"
                   }
@@ -1086,10 +998,6 @@
               },
               {
                 "key": "code",
-                "header": {
-                  "en": "Code",
-                  "fa": "کد"
-                },
                 "width": 160
               },
               {
@@ -1148,10 +1056,6 @@
             "columns": [
               {
                 "key": "order",
-                "header": {
-                  "en": "Order",
-                  "fa": "ترتیب"
-                },
                 "width": 80,
                 "type": "number"
               },

@@ -81,10 +81,6 @@
             "columns": [
               {
                 "key": "equipment",
-                "header": {
-                  "en": "Equipment",
-                  "fa": "تجهیز"
-                },
                 "width": 140
               },
               {
@@ -122,10 +118,6 @@
               },
               {
                 "key": "status",
-                "header": {
-                  "en": "Status",
-                  "fa": "وضعیت"
-                },
                 "width": 90
               },
               {
@@ -163,10 +155,6 @@
               },
               {
                 "key": "_actions",
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                },
                 "type": "actions",
                 "width": 320,
                 "sortable": false,

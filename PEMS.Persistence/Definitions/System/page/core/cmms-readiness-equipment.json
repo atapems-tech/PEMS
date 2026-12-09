@@ -22,10 +22,6 @@
       "columns": [
         {
           "key": "tagNumber",
-          "header": {
-            "en": "Tag",
-            "fa": "تگ"
-          },
           "width": 150
         },
         {

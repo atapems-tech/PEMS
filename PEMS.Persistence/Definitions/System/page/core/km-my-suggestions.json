@@ -26,10 +26,6 @@
       "columns": [
         {
           "key": "code",
-          "header": {
-            "fa": "کد",
-            "en": "Code"
-          },
           "width": 140
         },
         {
@@ -42,18 +38,10 @@
         },
         {
           "key": "title",
-          "header": {
-            "fa": "عنوان",
-            "en": "Title"
-          },
           "width": 320
         },
         {
           "key": "status",
-          "header": {
-            "fa": "وضعیت",
-            "en": "Status"
-          },
           "width": 160
         },
         {

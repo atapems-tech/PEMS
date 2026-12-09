@@ -62,10 +62,6 @@
           "fa": "ویرایش: هدف سالانه",
           "en": "Edit: Yearly target"
         },
-        "submitLabel": {
-          "fa": "ذخیره",
-          "en": "Save"
-        },
         "actionKey": "corp-strategy-objective-target-update",
         "warnOnLeave": true
       }

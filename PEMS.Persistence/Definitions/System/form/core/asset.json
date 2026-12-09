@@ -25,12 +25,6 @@
         },
         "kind": "select",
         "required": true,
-        "messages": {
-          "required": {
-            "en": "This field is required.",
-            "fa": "این فیلد الزامی است."
-          }
-        },
         "optionsFrom": "equipment-options"
       },
       {
@@ -41,12 +35,6 @@
         },
         "kind": "text",
         "required": true,
-        "messages": {
-          "required": {
-            "en": "This field is required.",
-            "fa": "این فیلد الزامی است."
-          }
-        },
         "maxLength": 100
       },
       {
@@ -57,12 +45,6 @@
         },
         "kind": "select",
         "required": true,
-        "messages": {
-          "required": {
-            "en": "This field is required.",
-            "fa": "این فیلد الزامی است."
-          }
-        },
         "options": [
           {
             "value": "Active",
@@ -148,10 +130,6 @@
         "title": {
           "en": "Edit asset",
           "fa": "ویرایش دارایی"
-        },
-        "submitLabel": {
-          "en": "Save",
-          "fa": "ذخیره"
         },
         "actionKey": "asset-edit",
         "fields": {

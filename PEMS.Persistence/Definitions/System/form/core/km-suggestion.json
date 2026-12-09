@@ -14,10 +14,6 @@
   "payload": {
     "id": "km-suggestion",
     "openIn": "dialog",
-    "submitLabel": {
-      "fa": "ذخیره",
-      "en": "Save"
-    },
     "columns": 2,
     "warnOnLeave": true,
     "fields": [
@@ -53,13 +49,7 @@
             }
           }
         ],
-        "required": true,
-        "messages": {
-          "required": {
-            "fa": "این فیلد الزامی است.",
-            "en": "This field is required."
-          }
-        }
+        "required": true
       },
       {
         "name": "channel",
@@ -98,13 +88,7 @@
             }
           }
         ],
-        "required": true,
-        "messages": {
-          "required": {
-            "fa": "این فیلد الزامی است.",
-            "en": "This field is required."
-          }
-        }
+        "required": true
       },
       {
         "name": "anonymous",
@@ -131,13 +115,7 @@
         },
         "kind": "text",
         "maxLength": 120,
-        "required": true,
-        "messages": {
-          "required": {
-            "fa": "این فیلد الزامی است.",
-            "en": "This field is required."
-          }
-        }
+        "required": true
       },
       {
         "name": "unitFa",
@@ -147,13 +125,7 @@
         },
         "kind": "text",
         "maxLength": 120,
-        "required": true,
-        "messages": {
-          "required": {
-            "fa": "این فیلد الزامی است.",
-            "en": "This field is required."
-          }
-        }
+        "required": true
       },
       {
         "name": "title",
@@ -163,13 +135,7 @@
         },
         "kind": "text",
         "maxLength": 200,
-        "required": true,
-        "messages": {
-          "required": {
-            "fa": "این فیلد الزامی است.",
-            "en": "This field is required."
-          }
-        }
+        "required": true
       },
       {
         "name": "titleFa",
@@ -179,13 +145,7 @@
         },
         "kind": "text",
         "maxLength": 200,
-        "required": true,
-        "messages": {
-          "required": {
-            "fa": "این فیلد الزامی است.",
-            "en": "This field is required."
-          }
-        }
+        "required": true
       },
       {
         "name": "currentSituation",
@@ -195,13 +155,7 @@
         },
         "kind": "textArea",
         "span": 2,
-        "required": true,
-        "messages": {
-          "required": {
-            "fa": "این فیلد الزامی است.",
-            "en": "This field is required."
-          }
-        }
+        "required": true
       },
       {
         "name": "currentSituationFa",
@@ -211,13 +165,7 @@
         },
         "kind": "textArea",
         "span": 2,
-        "required": true,
-        "messages": {
-          "required": {
-            "fa": "این فیلد الزامی است.",
-            "en": "This field is required."
-          }
-        }
+        "required": true
       },
       {
         "name": "proposal",
@@ -227,13 +175,7 @@
         },
         "kind": "textArea",
         "span": 2,
-        "required": true,
-        "messages": {
-          "required": {
-            "fa": "این فیلد الزامی است.",
-            "en": "This field is required."
-          }
-        }
+        "required": true
       },
       {
         "name": "proposalFa",
@@ -243,13 +185,7 @@
         },
         "kind": "textArea",
         "span": 2,
-        "required": true,
-        "messages": {
-          "required": {
-            "fa": "این فیلد الزامی است.",
-            "en": "This field is required."
-          }
-        }
+        "required": true
       },
       {
         "name": "expectedBenefit",

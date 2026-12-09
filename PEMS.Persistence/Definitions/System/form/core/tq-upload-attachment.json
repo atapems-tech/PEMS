@@ -31,13 +31,7 @@
           "fa": "شناسه‌ی TQ"
         },
         "kind": "number",
-        "required": true,
-        "messages": {
-          "required": {
-            "en": "This field is required.",
-            "fa": "این فیلد الزامی است."
-          }
-        }
+        "required": true
       },
       {
         "name": "file",
@@ -46,13 +40,7 @@
           "fa": "فایل"
         },
         "kind": "file",
-        "required": true,
-        "messages": {
-          "required": {
-            "en": "This field is required.",
-            "fa": "این فیلد الزامی است."
-          }
-        }
+        "required": true
       },
       {
         "name": "fileName",

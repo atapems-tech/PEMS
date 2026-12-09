@@ -17,10 +17,6 @@
       "en": "Edit a numbering scheme",
       "fa": "ویرایش الگوی شماره‌گذاری"
     },
-    "submitLabel": {
-      "en": "Save",
-      "fa": "ذخیره"
-    },
     "actionKey": "numbering-edit",
     "columns": 2,
     "warnOnLeave": true,

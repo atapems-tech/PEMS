@@ -80,10 +80,6 @@
           "fa": "ویرایش تأمین‌کننده‌ی مسدود",
           "en": "Edit blocked supplier"
         },
-        "submitLabel": {
-          "fa": "ذخیره",
-          "en": "Save"
-        },
         "actionKey": "supply-blocked-supplier-edit",
         "warnOnLeave": true,
         "fields": {

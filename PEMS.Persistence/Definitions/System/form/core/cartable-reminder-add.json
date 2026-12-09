@@ -17,10 +17,6 @@
       "en": "Add a reminder",
       "fa": "افزودن یادآور"
     },
-    "submitLabel": {
-      "en": "Save",
-      "fa": "ذخیره"
-    },
     "actionKey": "cartable-reminder-add",
     "columns": 1,
     "permission": "Correspondence.View",
@@ -33,12 +29,6 @@
         },
         "kind": "number",
         "required": true,
-        "messages": {
-          "required": {
-            "en": "This field is required.",
-            "fa": "این فیلد الزامی است."
-          }
-        },
         "hidden": true
       },
       {
@@ -48,13 +38,7 @@
           "fa": "زمان یادآوری"
         },
         "kind": "dateTime",
-        "required": true,
-        "messages": {
-          "required": {
-            "en": "This field is required.",
-            "fa": "این فیلد الزامی است."
-          }
-        }
+        "required": true
       },
       {
         "name": "note",
