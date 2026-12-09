@@ -28,8 +28,17 @@ public static partial class ComponentLook
     /// <summary>The attribute an option is written as on the component's root.</summary>
     public static string AttributeOf(string option) => "data-pems-" + option;
 
+    /// <summary>The pattern of a look name: lower case letters, digits and hyphens.</summary>
+    public const string NamePatternText = "^[a-z0-9][a-z0-9-]{0,63}$";
+
+    /// <summary>
+    /// SCRUM-1213: the schema annotation of a look option the manifest generator adds for a component that does not declare it itself, so every
+    /// manifest shows <c>variant</c> (default <c>default</c>) while the page engine, not the component, applies it.
+    /// </summary>
+    public const string EngineProvided = "x-pems-engine";
+
     /// <summary>A look name: lower case letters, digits and hyphens.</summary>
-    [GeneratedRegex("^[a-z0-9][a-z0-9-]{0,63}$", RegexOptions.CultureInvariant)]
+    [GeneratedRegex(NamePatternText, RegexOptions.CultureInvariant)]
     private static partial Regex NamePattern();
 
     /// <summary>The message of a refused name, the same for components and forms (SCRUM-936).</summary>

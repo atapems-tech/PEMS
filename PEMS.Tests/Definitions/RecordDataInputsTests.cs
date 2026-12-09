@@ -110,8 +110,10 @@ public sealed class RecordDataInputsTests
     [Fact]
     public void An_expr_measure_works_out_an_expression_over_the_groups_values_and_earlier_measures()   // SCRUM-1209
     {
-        Assert.Empty(Aggregate("""{ "recordType": "kpi", "groupBy": "p", "measures": [ { "name": "w", "fn": "sum", "field": "weight" }, { "name": "r", "fn": "avg", "field": "rating" },
-            { "name": "score", "fn": "expr", "expr": "round(measures.w * measures.r, 2)" } ] }"""));
+        Assert.Empty(Aggregate("""
+            { "recordType": "kpi", "groupBy": "p", "measures": [ { "name": "w", "fn": "sum", "field": "weight" }, { "name": "r", "fn": "avg", "field": "rating" },
+            { "name": "score", "fn": "expr", "expr": "round(measures.w * measures.r, 2)" } ] }
+            """));
         Assert.Contains(Aggregate("""{ "recordType": "kpi", "groupBy": "p", "measures": [ { "name": "n", "fn": "count" }, { "name": "x", "fn": "expr" } ] }"""), e => e.Pointer == "/measures/1/expr");
         Assert.Contains(Aggregate("""{ "recordType": "kpi", "groupBy": "p", "measures": [ { "name": "n", "fn": "count" }, { "name": "x", "fn": "expr", "expr": "values.n * (" } ] }"""), e => e.Pointer == "/measures/1/expr");
 

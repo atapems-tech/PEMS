@@ -69,6 +69,16 @@ public static class ComponentManifestGenerator
             schema = obj;
         }
 
+        // SCRUM-1213, Typed Baseline: every component shows the variant input, default "default"; one that does not declare it gets it engine-provided
+        if (schema["properties"] is JsonObject properties && !properties.ContainsKey(ComponentLook.Variant))
+            properties[ComponentLook.Variant] = new JsonObject
+            {
+                ["type"] = "string",
+                ["pattern"] = ComponentLook.NamePatternText,
+                ["default"] = ComponentLook.Default,
+                [ComponentLook.EngineProvided] = true
+            };
+
         return new ComponentManifest
         {
             Key = attr.Key,

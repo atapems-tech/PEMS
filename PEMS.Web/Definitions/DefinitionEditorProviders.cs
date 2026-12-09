@@ -85,7 +85,7 @@ public sealed class DefinitionSchemaGridProvider(IServiceScopeFactory scopes, Co
             var db = scope.ServiceProvider.GetRequiredService<PEMSDbContext>();
             var examples = await db.Definitions.AsNoTracking()
                 .Where(d => d.Kind == found.Kind && d.PublishedVersionId != null)
-                .OrderByDescending(d => d.Id)
+                .OrderByDescending(d => d.DefinitionId)
                 .Take(MaxExamples)
                 .Select(d => d.PublishedVersion!.PayloadJson)
                 .ToListAsync(ct);
