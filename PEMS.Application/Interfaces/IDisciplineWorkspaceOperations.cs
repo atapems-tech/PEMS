@@ -5,9 +5,6 @@ public sealed record DisciplineWorkspaceSummaryRow(string Title, int Documents, 
 
 public sealed record DisciplineVdrRow(int VdrItemId, string DocumentNumber, string Vendor, string Status);
 
-/// <summary>A choice of a workspace filter or form (project, employee, discipline).</summary>
-public sealed record DisciplineChoiceRow(string Value, string Label);
-
 /// <summary>The discipline workspace page as operations (SCRUM-682): the same IDisciplineWorkspaceService views filtered by discipline and project. B5 (SCRUM-1105): the tasks and the two task writes are entity definitions over DisciplineTask, with the same permissions.</summary>
 public interface IDisciplineWorkspaceOperations
 {
