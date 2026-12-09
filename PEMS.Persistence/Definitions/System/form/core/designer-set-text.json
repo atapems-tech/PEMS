@@ -1,0 +1,101 @@
+{
+  "kind": "form",
+  "key": "designer-set-text",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Set a text in English and Persian",
+    "fa": "تنظیم متن به انگلیسی و فارسی"
+  },
+  "description": {
+    "en": "Set a text in English and Persian",
+    "fa": "تنظیم متن به انگلیسی و فارسی"
+  },
+  "payload": {
+    "id": "designer-set-text",
+    "title": {
+      "en": "Set a text in English and Persian",
+      "fa": "تنظیم متن به انگلیسی و فارسی"
+    },
+    "submitLabel": {
+      "en": "Set",
+      "fa": "تنظیم"
+    },
+    "actionKey": "designer-set-text",
+    "permission": "Definitions.Edit",
+    "columns": 2,
+    "warnOnLeave": true,
+    "load": {
+      "model": "Designer",
+      "action": "Value",
+      "args": {
+        "reference": "param:ref",
+        "pointer": "param:pointer"
+      }
+    },
+    "fields": [
+      {
+        "name": "ref",
+        "label": {
+          "en": "Definition",
+          "fa": "تعریف"
+        },
+        "kind": "text",
+        "hidden": true,
+        "maxLength": 300
+      },
+      {
+        "name": "pointer",
+        "label": {
+          "en": "Pointer",
+          "fa": "نشانی"
+        },
+        "kind": "text",
+        "hidden": true,
+        "maxLength": 300
+      },
+      {
+        "name": "back",
+        "label": {
+          "en": "Back to",
+          "fa": "بازگشت به"
+        },
+        "kind": "text",
+        "hidden": true,
+        "maxLength": 300
+      },
+      {
+        "name": "textEn",
+        "label": {
+          "en": "English",
+          "fa": "انگلیسی"
+        },
+        "kind": "textArea",
+        "required": true,
+        "maxLength": 4000,
+        "messages": {
+          "required": {
+            "en": "English is required.",
+            "fa": "متن انگلیسی الزامی است."
+          }
+        }
+      },
+      {
+        "name": "textFa",
+        "label": {
+          "en": "Persian",
+          "fa": "فارسی"
+        },
+        "kind": "textArea",
+        "required": true,
+        "maxLength": 4000,
+        "messages": {
+          "required": {
+            "en": "Persian is required.",
+            "fa": "متن فارسی الزامی است."
+          }
+        }
+      }
+    ]
+  }
+}

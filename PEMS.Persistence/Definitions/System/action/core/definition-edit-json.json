@@ -1,0 +1,35 @@
+{
+  "kind": "action",
+  "key": "definition-edit-json",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Save the JSON draft",
+    "fa": "ذخیره JSON پیش‌نویس"
+  },
+  "description": {
+    "en": "Save the JSON draft",
+    "fa": "ذخیره JSON پیش‌نویس"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "operation.invoke",
+    "success": {
+      "en": "The draft was saved.",
+      "fa": "پیش‌نویس ذخیره شد."
+    },
+    "redirect": "/p/definition-editor?ref={ref}&pointer=%2F",
+    "parameters": {
+      "model": "Definition",
+      "action": "SaveDraft",
+      "args": {
+        "kind": "field:kind",
+        "key": "field:key",
+        "appKey": "field:appKey",
+        "payloadJson": "field:payload",
+        "changeSummary": "field:changeSummary",
+        "actor": "context:userName"
+      }
+    }
+  }
+}

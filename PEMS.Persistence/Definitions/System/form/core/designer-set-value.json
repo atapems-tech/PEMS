@@ -25,6 +25,14 @@
     "permission": "Definitions.Edit",
     "columns": 2,
     "warnOnLeave": true,
+    "load": {
+      "model": "Designer",
+      "action": "Value",
+      "args": {
+        "reference": "param:ref",
+        "pointer": "param:pointer"
+      }
+    },
     "fields": [
       {
         "name": "ref",
@@ -65,6 +73,17 @@
           "en": "/columns/0/header",
           "fa": "/columns/0/header"
         }
+      },
+      {
+        "name": "back",
+        "label": {
+          "en": "Back to",
+          "fa": "بازگشت به"
+        },
+        "kind": "text",
+        "hidden": true,
+        "maxLength": 300,
+        "default": "/"
       },
       {
         "name": "value",
