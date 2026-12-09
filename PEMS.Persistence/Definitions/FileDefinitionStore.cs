@@ -51,10 +51,10 @@ public sealed class FileDefinitionStore : IDefinitionStore, IDefinitionFiles, ID
     public event Action? Reloaded;
 
     public Task<PublishedDefinition?> GetPublishedAsync(string kind, string key, string appKey = "core", CancellationToken ct = default)
-        => Task.FromResult(_snapshot.ByKey.TryGetValue(KeyOf(appKey, kind, key), out var d) ? d : null);
+        => Task.FromResult(RegisteredDefinitions.Or(_snapshot.ByKey.TryGetValue(KeyOf(appKey, kind, key), out var d) ? d : null, kind, key, appKey));   // SCRUM-1245: a file wins over the registered definition
 
     public Task<IReadOnlyList<PublishedDefinition>> ListPublishedAsync(string kind, string appKey = "core", CancellationToken ct = default)
-        => Task.FromResult<IReadOnlyList<PublishedDefinition>>(_snapshot.All.Where(d => d.Kind == kind && d.AppKey == appKey).ToList());
+        => Task.FromResult(RegisteredDefinitions.Merge(kind, appKey, _snapshot.All.Where(d => d.Kind == kind && d.AppKey == appKey).ToList()));
 
     private static string KeyOf(string appKey, string kind, string key) => appKey + "|" + kind + "|" + key;
 

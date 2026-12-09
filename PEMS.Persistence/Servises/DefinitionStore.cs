@@ -50,6 +50,7 @@ public sealed class DefinitionStore : IDefinitionStore
             .Where(d => d.AppKey == appKey && d.Kind == kind && d.Key == key && d.PublishedVersionId != null)
             .Select(d => new PublishedDefinition(d.Kind, d.Key, d.AppKey, d.PublishedVersion!.VersionNumber, d.PublishedVersion.PayloadJson, d.PublishedVersion.ContentHash, d.TitleJson))
             .FirstOrDefaultAsync(ct);
+        row = RegisteredDefinitions.Or(row, kind, key, appKey);   // SCRUM-1245: no row: the definition the product registers in code (a row always wins)
         _cache.Set(cacheKey, new Entry(stamp, row), TimeSpan.FromHours(1));
         return row;
     }
@@ -67,8 +68,9 @@ public sealed class DefinitionStore : IDefinitionStore
             .OrderBy(d => d.Key)
             .Select(d => new PublishedDefinition(d.Kind, d.Key, d.AppKey, d.PublishedVersion!.VersionNumber, d.PublishedVersion.PayloadJson, d.PublishedVersion.ContentHash, d.TitleJson))
             .ToListAsync(ct);
-        _cache.Set(cacheKey, new ListEntry(stamp, rows), TimeSpan.FromHours(1));
-        return rows;
+        var all = RegisteredDefinitions.Merge(kind, appKey, rows);   // SCRUM-1245: plus the registered definitions with no row
+        _cache.Set(cacheKey, new ListEntry(stamp, all), TimeSpan.FromHours(1));
+        return all;
     }
 
     private sealed record ListEntry(long Stamp, IReadOnlyList<PublishedDefinition> Value);

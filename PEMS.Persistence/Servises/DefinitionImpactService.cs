@@ -63,6 +63,7 @@ public sealed class DefinitionImpactService(PEMSDbContext db, IEnumerable<IDefin
     private async Task<bool> PublishedAsync(string kind, string key, CancellationToken ct)
     {
         if (await db.Definitions.AsNoTracking().AnyAsync(d => d.Kind == kind && d.Key == key && d.PublishedVersionId != null, ct)) return true;
+        if (RegisteredDefinitions.Has(kind, key)) return true;   // SCRUM-1245: a template or layout the product registers in code
         // SCRUM-1235: a {recordType}-options data source with no row is derived from the published record type
         if (DerivedDataSources.RecordTypeOf(kind, key) is { } recordType)
             return await db.Definitions.AsNoTracking().AnyAsync(d => d.Kind == DerivedDataSources.RecordTypeKind && d.Key == recordType && d.PublishedVersionId != null, ct);

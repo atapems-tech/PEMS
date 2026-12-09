@@ -208,7 +208,7 @@ public sealed class RecordViewTests : IDisposable
     [Fact]
     public async Task The_entity_views_show_cards_by_default_and_the_view_of_the_request_otherwise_with_a_switcher_for_the_enabled_views_only()
     {
-        Ship("entity-views");
+        _store["component/entity-views"] = EntityViewsFixture.Payload;   // SCRUM-1245: no longer a product template
         var def = await _renderer.RenderAsync(Page(Views), Request(null), En);
         Assert.Empty(def.Problems);
         Assert.Contains("pems-view--cards", def.Html);
