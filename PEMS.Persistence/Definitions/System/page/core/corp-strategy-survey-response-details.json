@@ -85,7 +85,7 @@
             "blocks": [
               {
                 "type": "link",
-                "href": "/f/corp-strategy-survey-response-edit/{{params.id}}",
+                "href": "/f/corp-strategy-survey-response/{{params.id}}",
                 "text": {
                   "fa": "ویرایش",
                   "en": "Edit"

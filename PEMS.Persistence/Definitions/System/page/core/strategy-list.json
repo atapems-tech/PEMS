@@ -184,7 +184,7 @@
                   },
                   {
                     "key": "edit",
-                    "url": "/f/strategy-edit/{id}",
+                    "url": "/f/strategy/{id}",
                     "method": "get",
                     "showWhen": "row.status != 'Retired'",
                     "label": {
@@ -199,7 +199,7 @@
                 }
               }
             ],
-            "newUrl": "/f/strategy-create",
+            "newUrl": "/f/strategy",
             "newLabel": {
               "en": "New strategy",
               "fa": "استراتژی جدید"

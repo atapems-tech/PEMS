@@ -157,7 +157,7 @@
             "blocks": [
               {
                 "type": "link",
-                "href": "/f/erm-audit-edit/{{params.id}}",
+                "href": "/f/erm-audit/{{params.id}}",
                 "text": {
                   "fa": "ویرایش",
                   "en": "Edit"
@@ -231,7 +231,7 @@
             "blocks": [
               {
                 "type": "link",
-                "href": "/f/erm-audit-check-create?auditId={{params.id|url}}",
+                "href": "/f/erm-audit-check?auditId={{params.id|url}}",
                 "text": {
                   "fa": "جدید: ردیف‌های چک‌لیست ممیزی",
                   "en": "New: Audit checklist rows"
@@ -288,7 +288,7 @@
             "blocks": [
               {
                 "type": "link",
-                "href": "/f/erm-finding-create?auditId={{params.id|url}}",
+                "href": "/f/erm-finding?auditId={{params.id|url}}",
                 "text": {
                   "fa": "جدید: یافته‌های ممیزی",
                   "en": "New: Audit findings"

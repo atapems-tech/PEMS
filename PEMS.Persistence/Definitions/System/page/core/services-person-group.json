@@ -71,13 +71,13 @@
                 "fa": "ویرایش",
                 "en": "Edit"
               },
-              "url": "/f/services-person-group-edit/{id}",
+              "url": "/f/services-person-group/{id}",
               "method": "get"
             }
           ]
         }
       ],
-      "newUrl": "/f/services-person-group-create",
+      "newUrl": "/f/services-person-group",
       "newLabel": {
         "fa": "گروه پرسنلی جدید",
         "en": "New person group"

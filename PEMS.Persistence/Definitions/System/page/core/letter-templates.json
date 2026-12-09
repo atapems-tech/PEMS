@@ -24,7 +24,7 @@
             "blocks": [
               {
                 "type": "link",
-                "href": "/f/letter-template-create",
+                "href": "/f/letter-template",
                 "text": {
                   "en": "New template",
                   "fa": "قالب جدید"
@@ -138,7 +138,7 @@
                       "en": "Edit",
                       "fa": "ویرایش"
                     },
-                    "url": "/f/letter-template-edit/{id}",
+                    "url": "/f/letter-template/{id}",
                     "method": "get"
                   },
                   {

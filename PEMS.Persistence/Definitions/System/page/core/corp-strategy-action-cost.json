@@ -81,7 +81,7 @@
                 "fa": "ویرایش",
                 "en": "Edit"
               },
-              "url": "/f/corp-strategy-action-cost-edit/{id}",
+              "url": "/f/corp-strategy-action-cost/{id}",
               "method": "get"
             },
             {
@@ -100,7 +100,7 @@
           ]
         }
       ],
-      "newUrl": "/f/corp-strategy-action-cost-create",
+      "newUrl": "/f/corp-strategy-action-cost",
       "newLabel": {
         "fa": "هزینه‌ی اقدام جدید",
         "en": "New action cost line"

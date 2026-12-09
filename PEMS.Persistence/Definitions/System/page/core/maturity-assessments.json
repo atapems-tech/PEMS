@@ -105,7 +105,7 @@
                 "en": "Edit",
                 "fa": "ویرایش"
               },
-              "url": "/f/maturity-assessment-edit/{id}",
+              "url": "/f/maturity-assessment/{id}",
               "method": "get"
             },
             {
@@ -124,7 +124,7 @@
           ]
         }
       ],
-      "newUrl": "/f/maturity-assessment-create",
+      "newUrl": "/f/maturity-assessment",
       "newLabel": {
         "en": "New maturity assessment",
         "fa": "ارزیابی بلوغ جدید"

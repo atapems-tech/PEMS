@@ -25,7 +25,7 @@
             "blocks": [
               {
                 "type": "link",
-                "href": "/f/services-sport-registration-create?activityId={{params.id}}",
+                "href": "/f/services-sport-registration?activityId={{params.id}}",
                 "text": {
                   "fa": "ثبت‌نام",
                   "en": "Register"
@@ -180,7 +180,7 @@
                       "fa": "ویرایش",
                       "en": "Edit"
                     },
-                    "url": "/f/services-sport-registration-edit/{id}",
+                    "url": "/f/services-sport-registration/{id}",
                     "method": "get"
                   },
                   {

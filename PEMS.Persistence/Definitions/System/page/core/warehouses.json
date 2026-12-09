@@ -71,7 +71,7 @@
                 "en": "Edit",
                 "fa": "ویرایش"
               },
-              "url": "/f/warehouses-edit/{id}",
+              "url": "/f/warehouses/{id}",
               "method": "get"
             },
             {
@@ -90,7 +90,7 @@
           ]
         }
       ],
-      "newUrl": "/f/warehouses-create",
+      "newUrl": "/f/warehouses",
       "newLabel": {
         "en": "New warehouse",
         "fa": "انبار جدید"

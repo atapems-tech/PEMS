@@ -1,0 +1,85 @@
+{
+  "kind": "form",
+  "key": "survey-questionnaire",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "پرسشنامه‌ی جدید",
+    "en": "New questionnaire"
+  },
+  "description": {
+    "en": "New questionnaire / Edit: questionnaire (one form, create and edit modes)",
+    "fa": "پرسشنامه‌ی جدید / ویرایش: پرسشنامه (یک فرم، حالت ایجاد و ویرایش)"
+  },
+  "payload": {
+    "id": "survey-questionnaire",
+    "openIn": "dialog",
+    "columns": 2,
+    "warnOnLeave": true,
+    "fields": [
+      {
+        "name": "title",
+        "label": {
+          "fa": "عنوان",
+          "en": "Title"
+        },
+        "kind": "text",
+        "maxLength": 200,
+        "required": true
+      },
+      {
+        "name": "titleFa",
+        "label": {
+          "fa": "عنوان فارسی",
+          "en": "Persian title"
+        },
+        "kind": "text",
+        "maxLength": 200
+      },
+      {
+        "name": "description",
+        "label": {
+          "fa": "شرح",
+          "en": "Description"
+        },
+        "kind": "textarea",
+        "maxLength": 1000,
+        "span": 2
+      },
+      {
+        "name": "descriptionFa",
+        "label": {
+          "fa": "شرح فارسی",
+          "en": "Persian description"
+        },
+        "kind": "textarea",
+        "maxLength": 1000,
+        "span": 2
+      }
+    ],
+    "modes": {
+      "create": {
+        "title": {
+          "fa": "پرسشنامه‌ی جدید",
+          "en": "New questionnaire"
+        },
+        "submitLabel": {
+          "fa": "ثبت",
+          "en": "Submit"
+        },
+        "actionKey": "survey-questionnaire-create"
+      },
+      "edit": {
+        "title": {
+          "fa": "ویرایش: پرسشنامه",
+          "en": "Edit: questionnaire"
+        },
+        "submitLabel": {
+          "fa": "ذخیره",
+          "en": "Save"
+        },
+        "actionKey": "survey-questionnaire-edit"
+      }
+    }
+  }
+}

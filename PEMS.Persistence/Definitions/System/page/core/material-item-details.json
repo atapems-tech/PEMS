@@ -166,7 +166,7 @@
             "blocks": [
               {
                 "type": "link",
-                "href": "/f/material-item-edit/{{params.id}}",
+                "href": "/f/material-item/{{params.id}}",
                 "text": {
                   "en": "Edit",
                   "fa": "ویرایش"

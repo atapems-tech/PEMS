@@ -124,13 +124,13 @@
                 "fa": "ویرایش",
                 "en": "Edit"
               },
-              "url": "/f/services-day-labour-request-edit/{id}",
+              "url": "/f/services-day-labour-request/{id}",
               "method": "get"
             }
           ]
         }
       ],
-      "newUrl": "/f/services-day-labour-request-create",
+      "newUrl": "/f/services-day-labour-request",
       "newLabel": {
         "fa": "درخواست نیروی روزمزد جدید",
         "en": "New day-labour request"

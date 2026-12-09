@@ -86,7 +86,7 @@
                 "fa": "ویرایش",
                 "en": "Edit"
               },
-              "url": "/f/supply-audit-finding-edit/{id}",
+              "url": "/f/supply-audit-finding/{id}",
               "method": "get"
             },
             {
@@ -105,7 +105,7 @@
           ]
         }
       ],
-      "newUrl": "/f/supply-audit-finding-create",
+      "newUrl": "/f/supply-audit-finding",
       "newLabel": {
         "fa": "جدید",
         "en": "New"

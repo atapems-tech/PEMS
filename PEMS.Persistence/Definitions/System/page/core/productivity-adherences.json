@@ -80,7 +80,7 @@
                 "en": "Edit",
                 "fa": "ویرایش"
               },
-              "url": "/f/productivity-adherence-edit/{id}",
+              "url": "/f/productivity-adherence/{id}",
               "method": "get"
             },
             {
@@ -99,7 +99,7 @@
           ]
         }
       ],
-      "newUrl": "/f/productivity-adherence-create",
+      "newUrl": "/f/productivity-adherence",
       "newLabel": {
         "en": "New adherence result",
         "fa": "نتیجه‌ی پایبندی جدید"

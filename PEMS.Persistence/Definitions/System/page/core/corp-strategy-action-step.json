@@ -116,7 +116,7 @@
                 "fa": "ویرایش",
                 "en": "Edit"
               },
-              "url": "/f/corp-strategy-action-step-edit/{id}",
+              "url": "/f/corp-strategy-action-step/{id}",
               "method": "get"
             },
             {
@@ -135,7 +135,7 @@
           ]
         }
       ],
-      "newUrl": "/f/corp-strategy-action-step-create",
+      "newUrl": "/f/corp-strategy-action-step",
       "newLabel": {
         "fa": "گام اقدام جدید",
         "en": "New action step"

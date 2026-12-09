@@ -104,7 +104,7 @@
                 "en": "Edit",
                 "fa": "ویرایش"
               },
-              "url": "/f/productivity-benchmark-edit/{id}",
+              "url": "/f/productivity-benchmark/{id}",
               "method": "get"
             },
             {
@@ -123,7 +123,7 @@
           ]
         }
       ],
-      "newUrl": "/f/productivity-benchmark-create",
+      "newUrl": "/f/productivity-benchmark",
       "newLabel": {
         "en": "New benchmarking",
         "fa": "هم‌طرازی جدید"

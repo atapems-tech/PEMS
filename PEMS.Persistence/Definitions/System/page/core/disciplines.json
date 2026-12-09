@@ -105,7 +105,7 @@
                 "en": "Edit",
                 "fa": "ویرایش"
               },
-              "url": "/f/disciplines-edit/{id}",
+              "url": "/f/disciplines/{id}",
               "method": "get"
             },
             {
@@ -139,7 +139,7 @@
           ]
         }
       ],
-      "newUrl": "/f/disciplines-create",
+      "newUrl": "/f/disciplines",
       "newLabel": {
         "en": "New discipline",
         "fa": "دیسیپلین جدید"

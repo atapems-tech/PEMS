@@ -127,7 +127,7 @@
                 "fa": "ویرایش",
                 "en": "Edit"
               },
-              "url": "/f/supply-purchase-route-edit/{id}",
+              "url": "/f/supply-purchase-route/{id}",
               "method": "get"
             },
             {
@@ -146,7 +146,7 @@
           ]
         }
       ],
-      "newUrl": "/f/supply-purchase-route-create",
+      "newUrl": "/f/supply-purchase-route",
       "newLabel": {
         "fa": "جدید",
         "en": "New"

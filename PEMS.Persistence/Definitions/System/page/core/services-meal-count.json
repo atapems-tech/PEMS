@@ -72,13 +72,13 @@
                 "fa": "ویرایش",
                 "en": "Edit"
               },
-              "url": "/f/services-meal-count-edit/{id}",
+              "url": "/f/services-meal-count/{id}",
               "method": "get"
             }
           ]
         }
       ],
-      "newUrl": "/f/services-meal-count-create",
+      "newUrl": "/f/services-meal-count",
       "newLabel": {
         "fa": "آمار روزانه‌ی جدید",
         "en": "New daily meal count"

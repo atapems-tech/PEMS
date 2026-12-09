@@ -95,7 +95,7 @@
                 "en": "Edit",
                 "fa": "ویرایش"
               },
-              "url": "/f/productivity-project-step-edit/{id}",
+              "url": "/f/productivity-project-step/{id}",
               "method": "get"
             },
             {
@@ -114,7 +114,7 @@
           ]
         }
       ],
-      "newUrl": "/f/productivity-project-step-create",
+      "newUrl": "/f/productivity-project-step",
       "newLabel": {
         "en": "New project activity",
         "fa": "فعالیت پروژه جدید"

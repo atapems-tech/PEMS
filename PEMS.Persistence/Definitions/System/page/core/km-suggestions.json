@@ -306,7 +306,7 @@
                 "fa": "ویرایش",
                 "en": "Edit"
               },
-              "url": "/f/km-suggestion-edit/{id}",
+              "url": "/f/km-suggestion/{id}",
               "method": "get"
             },
             {
@@ -325,7 +325,7 @@
           ]
         }
       ],
-      "newUrl": "/f/km-suggestion-create",
+      "newUrl": "/f/km-suggestion",
       "newLabel": {
         "fa": "جدید",
         "en": "New"

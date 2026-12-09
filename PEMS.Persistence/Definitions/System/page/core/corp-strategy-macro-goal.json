@@ -106,7 +106,7 @@
                 "fa": "ویرایش",
                 "en": "Edit"
               },
-              "url": "/f/corp-strategy-macro-goal-edit/{id}",
+              "url": "/f/corp-strategy-macro-goal/{id}",
               "method": "get"
             },
             {
@@ -125,7 +125,7 @@
           ]
         }
       ],
-      "newUrl": "/f/corp-strategy-macro-goal-create",
+      "newUrl": "/f/corp-strategy-macro-goal",
       "newLabel": {
         "fa": "هدف کلان جدید",
         "en": "New macro goal"

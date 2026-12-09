@@ -96,13 +96,13 @@
                 "fa": "ویرایش",
                 "en": "Edit"
               },
-              "url": "/f/services-vehicle-handover-edit/{id}",
+              "url": "/f/services-vehicle-handover/{id}",
               "method": "get"
             }
           ]
         }
       ],
-      "newUrl": "/f/services-vehicle-handover-create",
+      "newUrl": "/f/services-vehicle-handover",
       "newLabel": {
         "fa": "تحویل جدید",
         "en": "New handover"

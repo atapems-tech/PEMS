@@ -1,0 +1,94 @@
+{
+  "kind": "form",
+  "key": "corp-strategy-cycle",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "دوره‌ی برنامه‌ریزی جدید",
+    "en": "New planning cycle"
+  },
+  "description": {
+    "en": "New planning cycle / Edit: Planning cycle (one form, create and edit modes)",
+    "fa": "دوره‌ی برنامه‌ریزی جدید / ویرایش: دوره‌ی برنامه‌ریزی (یک فرم، حالت ایجاد و ویرایش)"
+  },
+  "payload": {
+    "id": "corp-strategy-cycle",
+    "openIn": "dialog",
+    "columns": 2,
+    "fields": [
+      {
+        "name": "code",
+        "label": {
+          "fa": "کد",
+          "en": "Code"
+        },
+        "kind": "text",
+        "required": true,
+        "maxLength": 10
+      },
+      {
+        "name": "title",
+        "label": {
+          "fa": "عنوان (انگلیسی)",
+          "en": "Title (English)"
+        },
+        "kind": "text",
+        "required": true,
+        "maxLength": 400
+      },
+      {
+        "name": "titleFa",
+        "label": {
+          "fa": "عنوان (فارسی)",
+          "en": "Title (Persian)"
+        },
+        "kind": "text",
+        "required": true,
+        "maxLength": 400
+      },
+      {
+        "name": "startYear",
+        "label": {
+          "fa": "سال شروع",
+          "en": "Start year"
+        },
+        "kind": "number",
+        "required": true
+      },
+      {
+        "name": "endYear",
+        "label": {
+          "fa": "سال پایان",
+          "en": "End year"
+        },
+        "kind": "number",
+        "required": true
+      }
+    ],
+    "modes": {
+      "create": {
+        "title": {
+          "fa": "دوره‌ی برنامه‌ریزی جدید",
+          "en": "New planning cycle"
+        },
+        "submitLabel": {
+          "fa": "ثبت",
+          "en": "Save"
+        },
+        "actionKey": "corp-strategy-cycle-create"
+      },
+      "edit": {
+        "title": {
+          "fa": "ویرایش: دوره‌ی برنامه‌ریزی",
+          "en": "Edit: Planning cycle"
+        },
+        "submitLabel": {
+          "fa": "ذخیره",
+          "en": "Save"
+        },
+        "actionKey": "corp-strategy-cycle-update",
+        "warnOnLeave": true
+      }
+    }
+  }
+}

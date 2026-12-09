@@ -103,7 +103,7 @@
                 "fa": "ویرایش",
                 "en": "Edit"
               },
-              "url": "/f/erm-report-line-edit/{id}",
+              "url": "/f/erm-report-line/{id}",
               "method": "get"
             },
             {
@@ -122,7 +122,7 @@
           ]
         }
       ],
-      "newUrl": "/f/erm-report-line-create",
+      "newUrl": "/f/erm-report-line",
       "newLabel": {
         "fa": "جدید: عکس فوری ثبت ریسک در گزارش",
         "en": "New: Report register snapshot"

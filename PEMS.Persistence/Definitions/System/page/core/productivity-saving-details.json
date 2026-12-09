@@ -229,7 +229,7 @@
             "blocks": [
               {
                 "type": "link",
-                "href": "/f/productivity-saving-edit/{{params.id}}",
+                "href": "/f/productivity-saving/{{params.id}}",
                 "text": {
                   "en": "Edit",
                   "fa": "ویرایش"

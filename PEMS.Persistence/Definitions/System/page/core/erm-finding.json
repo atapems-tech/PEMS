@@ -71,7 +71,7 @@
                 "fa": "ویرایش",
                 "en": "Edit"
               },
-              "url": "/f/erm-finding-edit/{id}",
+              "url": "/f/erm-finding/{id}",
               "method": "get"
             },
             {
@@ -90,7 +90,7 @@
           ]
         }
       ],
-      "newUrl": "/f/erm-finding-create",
+      "newUrl": "/f/erm-finding",
       "newLabel": {
         "fa": "جدید: یافته‌های ممیزی",
         "en": "New: Audit findings"

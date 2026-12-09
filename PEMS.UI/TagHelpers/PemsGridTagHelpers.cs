@@ -65,40 +65,6 @@ public sealed class PemsActionBarTagHelper(IPemsComponentRenderer renderer) : Ta
 }
 
 /// <summary>
-/// A field that picks one node of a large tree one level at a time (SCRUM-513): <c>&lt;pems-tree-select name="FunctionalLocationId" value="@Model.FunctionalLocationId" selected-text="@Model.FunctionalLocationName"
-/// url="/x/functional-location-tree-nodes" placeholder="@Localizer["Select"]" search-label="@Localizer["Search"]" /&gt;</c>. The value is posted as a hidden input with the name.
-/// </summary>
-[HtmlTargetElement("pems-tree-select")]
-[PemsFacade(UiKeys.TreeSelect)]
-public sealed class PemsTreeSelectTagHelper(IPemsComponentRenderer renderer) : TagHelper
-{
-    [HtmlAttributeName("name")] public string Name { get; set; } = "";
-    [HtmlAttributeName("id")] public string? Id { get; set; }
-    [HtmlAttributeName("value")] public string? Value { get; set; }
-    [HtmlAttributeName("selected-text")] public string? SelectedText { get; set; }
-    [HtmlAttributeName("url")] public string Url { get; set; } = "";
-    [HtmlAttributeName("placeholder")] public string? Placeholder { get; set; }
-    [HtmlAttributeName("search-label")] public string? SearchLabel { get; set; }
-    [HtmlAttributeName("loading-text")] public string? LoadingText { get; set; }
-    [HtmlAttributeName("no-results-text")] public string? NoResultsText { get; set; }
-    [HtmlAttributeName("more-text")] public string? MoreText { get; set; }
-    [HtmlAttributeName("clear-text")] public string? ClearText { get; set; }
-    [HtmlAttributeName("disabled")] public bool Disabled { get; set; }
-    [HtmlAttributeName("required")] public bool Required { get; set; }
-    [HtmlAttributeName("css")] public string? Css { get; set; }
-
-    public override async Task ProcessAsync(TagHelperContext context, TagHelperOutput output)
-    {
-        var (pageClass, attrs) = ListRender.Page(output);
-        await ListRender.Replace<PemsTreeSelect>(renderer, output, new TreeSelectOptions
-        {
-            Name = Name, Id = Id, Value = Value, SelectedText = SelectedText, Url = Url, Placeholder = Placeholder, SearchLabel = SearchLabel, LoadingText = LoadingText,
-            NoResultsText = NoResultsText, MoreText = MoreText, ClearText = ClearText, Disabled = Disabled, Required = Required, Css = ListRender.Fold(Css, pageClass), Attributes = attrs
-        });
-    }
-}
-
-/// <summary>
 /// The enterprise data grid (SCRUM-54): <c>&lt;pems-data-grid options="@gridOptions" /&gt;</c>. The options say the endpoint, the columns and every text; the rows are read page by page and only the
 /// rows in view are written. The server side is <c>GridRequest</c> and <c>GridQueryExtensions</c> in PEMS.Application.
 /// </summary>
@@ -416,32 +382,6 @@ public sealed class PemsWorkflowActionBarTagHelper(IPemsComponentRenderer render
         if (Options is null) throw new InvalidOperationException("pems-workflow-action-bar needs the options attribute.");
         var (pageClass, attrs) = ListRender.Page(output);
         await ListRender.Replace<PemsWorkflowActionBar>(renderer, output, Options with { Css = ListRender.Fold(Options.Css, pageClass), Antiforgery = Options.Antiforgery ?? PemsRelated.Antiforgery(ViewContext), Attributes = attrs });
-    }
-}
-
-/// <summary>
-/// The uploader (SCRUM-580): <c>&lt;pems-uploader name="file" accept=".xlsx" required /&gt;</c> writes a real file input that posts with the form, plus (with scripting) drag and drop, the list of chosen files and the
-/// size and type check. The size limit is the host's upload setting unless <c>max-mb</c> is given; every other attribute (<c>aria-label</c>, <c>form</c>) is kept on the input.
-/// </summary>
-[HtmlTargetElement("pems-uploader")]
-[PemsFacade(UiKeys.Uploader)]
-public sealed class PemsUploaderTagHelper(IPemsComponentRenderer renderer, IServiceProvider services) : TagHelper
-{
-    [HtmlAttributeName("name")] public string Name { get; set; } = "file";
-    [HtmlAttributeName("id")] public string? Id { get; set; }
-    [HtmlAttributeName("accept")] public string? Accept { get; set; }
-    [HtmlAttributeName("multiple")] public bool Multiple { get; set; }
-    [HtmlAttributeName("required")] public bool Required { get; set; }
-    [HtmlAttributeName("size")] public string? Size { get; set; }
-    [HtmlAttributeName("max-mb")] public int? MaxMb { get; set; }
-    [HtmlAttributeName("css")] public string? Css { get; set; }
-    [HtmlAttributeName("texts")] public UploaderTexts? Texts { get; set; }
-
-    public override async Task ProcessAsync(TagHelperContext context, TagHelperOutput output)
-    {
-        var (pageClass, attrs) = ListRender.Page(output);
-        var max = MaxMb ?? (services.GetService(typeof(IUploadLimits)) as IUploadLimits)?.MaxFileSizeMb;
-        await ListRender.Replace<PemsUploader>(renderer, output, new UploaderOptions { Name = Name, Id = Id, Accept = Accept, Multiple = Multiple, Required = Required, Size = ComponentSize.Parse(Size), MaxMb = max, Texts = Texts, Css = ListRender.Fold(Css, pageClass), Attributes = attrs });
     }
 }
 

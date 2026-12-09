@@ -102,7 +102,7 @@
                 "fa": "ویرایش",
                 "en": "Edit"
               },
-              "url": "/f/supply-opening-minutes-edit/{id}",
+              "url": "/f/supply-opening-minutes/{id}",
               "method": "get"
             },
             {
@@ -121,7 +121,7 @@
           ]
         }
       ],
-      "newUrl": "/f/supply-opening-minutes-create",
+      "newUrl": "/f/supply-opening-minutes",
       "newLabel": {
         "fa": "جدید",
         "en": "New"

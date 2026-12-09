@@ -1,0 +1,86 @@
+{
+  "kind": "form",
+  "key": "services-cleaning-checklist",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "چک‌لیست نظافت جدید",
+    "en": "New cleaning checklist"
+  },
+  "description": {
+    "en": "New cleaning checklist / Edit: Cleaning checklist (one form, create and edit modes)",
+    "fa": "چک‌لیست نظافت جدید / ویرایش: چک‌لیست نظافت (یک فرم، حالت ایجاد و ویرایش)"
+  },
+  "payload": {
+    "id": "services-cleaning-checklist",
+    "openIn": "dialog",
+    "columns": 2,
+    "warnOnLeave": true,
+    "fields": [
+      {
+        "name": "weekStart",
+        "label": {
+          "fa": "شروع هفته",
+          "en": "Week start"
+        },
+        "kind": "date",
+        "required": true
+      },
+      {
+        "name": "staffName",
+        "label": {
+          "fa": "نیروی نظافت",
+          "en": "Cleaning staff"
+        },
+        "kind": "text",
+        "maxLength": 100,
+        "required": true
+      },
+      {
+        "name": "area",
+        "label": {
+          "fa": "محدوده",
+          "en": "Area"
+        },
+        "kind": "text",
+        "maxLength": 150,
+        "required": true,
+        "span": 2
+      },
+      {
+        "name": "note",
+        "label": {
+          "fa": "توضیح",
+          "en": "Note"
+        },
+        "kind": "text",
+        "maxLength": 400,
+        "span": 2
+      }
+    ],
+    "modes": {
+      "create": {
+        "title": {
+          "fa": "چک‌لیست نظافت جدید",
+          "en": "New cleaning checklist"
+        },
+        "submitLabel": {
+          "fa": "ثبت",
+          "en": "Submit"
+        },
+        "actionKey": "services-cleaning-checklist-create"
+      },
+      "edit": {
+        "title": {
+          "fa": "ویرایش: چک‌لیست نظافت",
+          "en": "Edit: Cleaning checklist"
+        },
+        "submitLabel": {
+          "fa": "ذخیره",
+          "en": "Save"
+        },
+        "actionKey": "services-cleaning-checklist-edit"
+      }
+    }
+  }
+}

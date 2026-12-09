@@ -88,13 +88,13 @@
                 "fa": "ویرایش",
                 "en": "Edit"
               },
-              "url": "/f/services-grounds-log-edit/{id}",
+              "url": "/f/services-grounds-log/{id}",
               "method": "get"
             }
           ]
         }
       ],
-      "newUrl": "/f/services-grounds-log-create",
+      "newUrl": "/f/services-grounds-log",
       "newLabel": {
         "fa": "گزارش فضای سبز جدید",
         "en": "New grounds log"

@@ -72,7 +72,7 @@
                 "fa": "ویرایش",
                 "en": "Edit"
               },
-              "url": "/f/corp-strategy-macro-strategy-goal-edit/{id}",
+              "url": "/f/corp-strategy-macro-strategy-goal/{id}",
               "method": "get"
             },
             {
@@ -91,7 +91,7 @@
           ]
         }
       ],
-      "newUrl": "/f/corp-strategy-macro-strategy-goal-create",
+      "newUrl": "/f/corp-strategy-macro-strategy-goal",
       "newLabel": {
         "fa": "پیوند استراتژی و هدف کلان جدید",
         "en": "New macro strategy and goal link"

@@ -79,13 +79,13 @@
                 "fa": "ویرایش",
                 "en": "Edit"
               },
-              "url": "/f/services-pantry-checklist-edit/{id}",
+              "url": "/f/services-pantry-checklist/{id}",
               "method": "get"
             }
           ]
         }
       ],
-      "newUrl": "/f/services-pantry-checklist-create",
+      "newUrl": "/f/services-pantry-checklist",
       "newLabel": {
         "fa": "چک‌لیست آبدارخانه‌ی جدید",
         "en": "New pantry checklist"

@@ -122,7 +122,7 @@
                 "en": "Edit",
                 "fa": "ویرایش"
               },
-              "url": "/f/productivity-assessment-edit/{id}",
+              "url": "/f/productivity-assessment/{id}",
               "method": "get"
             },
             {
@@ -141,7 +141,7 @@
           ]
         }
       ],
-      "newUrl": "/f/productivity-assessment-create",
+      "newUrl": "/f/productivity-assessment",
       "newLabel": {
         "en": "New criterion self-assessment",
         "fa": "خودارزیابی معیار جدید"

@@ -25,7 +25,7 @@
             "blocks": [
               {
                 "type": "link",
-                "href": "/f/services-travel-cost-line-create?claimId={{params.id}}",
+                "href": "/f/services-travel-cost-line?claimId={{params.id}}",
                 "text": {
                   "fa": "افزودن ردیف",
                   "en": "Add a row"
@@ -154,7 +154,7 @@
                       "fa": "ویرایش",
                       "en": "Edit"
                     },
-                    "url": "/f/services-travel-cost-line-edit/{id}",
+                    "url": "/f/services-travel-cost-line/{id}",
                     "method": "get"
                   },
                   {

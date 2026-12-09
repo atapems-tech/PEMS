@@ -120,7 +120,7 @@
                 "fa": "ویرایش",
                 "en": "Edit"
               },
-              "url": "/f/supply-demand-line-edit/{id}",
+              "url": "/f/supply-demand-line/{id}",
               "method": "get"
             },
             {
@@ -139,7 +139,7 @@
           ]
         }
       ],
-      "newUrl": "/f/supply-demand-line-create",
+      "newUrl": "/f/supply-demand-line",
       "newLabel": {
         "fa": "جدید",
         "en": "New"

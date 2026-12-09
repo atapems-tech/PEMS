@@ -96,7 +96,7 @@
                 "fa": "ویرایش",
                 "en": "Edit"
               },
-              "url": "/f/erm-action-edit/{id}",
+              "url": "/f/erm-action/{id}",
               "method": "get"
             },
             {
@@ -115,7 +115,7 @@
           ]
         }
       ],
-      "newUrl": "/f/erm-action-create",
+      "newUrl": "/f/erm-action",
       "newLabel": {
         "fa": "جدید: اقدام‌های تیمار",
         "en": "New: Treatment actions"

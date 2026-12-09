@@ -13,7 +13,7 @@
   },
   "payload": {
     "pattern": "MechanicalEquipment/Edit/{id}",
-    "target": "/f/mechanical-equipment-edit/{id}",
+    "target": "/f/mechanical-equipment/{id}",
     "permanent": false
   }
 }

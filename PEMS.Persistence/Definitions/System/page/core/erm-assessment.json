@@ -98,7 +98,7 @@
                 "fa": "ویرایش",
                 "en": "Edit"
               },
-              "url": "/f/erm-assessment-edit/{id}",
+              "url": "/f/erm-assessment/{id}",
               "method": "get"
             },
             {
@@ -117,7 +117,7 @@
           ]
         }
       ],
-      "newUrl": "/f/erm-assessment-create",
+      "newUrl": "/f/erm-assessment",
       "newLabel": {
         "fa": "جدید: ارزیابی‌ها",
         "en": "New: Assessments"

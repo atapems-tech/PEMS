@@ -135,7 +135,7 @@
             "blocks": [
               {
                 "type": "link",
-                "href": "/f/corp-strategy-micro-objective-edit/{{params.id}}",
+                "href": "/f/corp-strategy-micro-objective/{{params.id}}",
                 "text": {
                   "fa": "ویرایش",
                   "en": "Edit"
@@ -234,7 +234,7 @@
             "blocks": [
               {
                 "type": "link",
-                "href": "/f/corp-strategy-action-create?microObjectiveId={{params.id|url}}",
+                "href": "/f/corp-strategy-action?microObjectiveId={{params.id|url}}",
                 "text": {
                   "fa": "جدید: اقدام",
                   "en": "New: Action"
@@ -326,7 +326,7 @@
             "blocks": [
               {
                 "type": "link",
-                "href": "/f/corp-strategy-measurement-create?microObjectiveId={{params.id|url}}",
+                "href": "/f/corp-strategy-measurement?microObjectiveId={{params.id|url}}",
                 "text": {
                   "fa": "جدید: مقدار شاخص",
                   "en": "New: Indicator value"
@@ -415,7 +415,7 @@
             "blocks": [
               {
                 "type": "link",
-                "href": "/f/corp-strategy-corrective-action-create?microObjectiveId={{params.id|url}}",
+                "href": "/f/corp-strategy-corrective-action?microObjectiveId={{params.id|url}}",
                 "text": {
                   "fa": "جدید: اقدام اصلاحی",
                   "en": "New: Corrective action"

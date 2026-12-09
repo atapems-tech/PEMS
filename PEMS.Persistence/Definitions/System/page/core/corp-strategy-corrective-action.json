@@ -113,7 +113,7 @@
                 "fa": "ویرایش",
                 "en": "Edit"
               },
-              "url": "/f/corp-strategy-corrective-action-edit/{id}",
+              "url": "/f/corp-strategy-corrective-action/{id}",
               "method": "get"
             },
             {
@@ -132,7 +132,7 @@
           ]
         }
       ],
-      "newUrl": "/f/corp-strategy-corrective-action-create",
+      "newUrl": "/f/corp-strategy-corrective-action",
       "newLabel": {
         "fa": "اقدام اصلاحی جدید",
         "en": "New corrective action"

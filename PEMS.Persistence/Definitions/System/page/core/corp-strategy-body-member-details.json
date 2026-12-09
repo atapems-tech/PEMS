@@ -99,7 +99,7 @@
             "blocks": [
               {
                 "type": "link",
-                "href": "/f/corp-strategy-body-member-edit/{{params.id}}",
+                "href": "/f/corp-strategy-body-member/{{params.id}}",
                 "text": {
                   "fa": "ویرایش",
                   "en": "Edit"

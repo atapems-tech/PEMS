@@ -164,7 +164,7 @@
                       "en": "Edit",
                       "fa": "ویرایش"
                     },
-                    "url": "/f/organization-position-edit/{id}",
+                    "url": "/f/organization-position/{id}",
                     "method": "get"
                   },
                   {
@@ -238,7 +238,7 @@
                 ]
               }
             ],
-            "newUrl": "/f/organization-position-create",
+            "newUrl": "/f/organization-position",
             "newLabel": {
               "en": "New position",
               "fa": "سمت جدید"
@@ -264,7 +264,7 @@
           "inputs": {
             "id": "organization-positions-tree",
             "url": "/d/organization-positions-rows",
-            "itemUrl": "/f/organization-position-edit/{id}",
+            "itemUrl": "/f/organization-position/{id}",
             "fields": {
               "id": "positionId",
               "parent": "parentPositionId",

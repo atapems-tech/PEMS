@@ -77,7 +77,7 @@
         "en": "Back to the list",
         "fa": "بازگشت به فهرست"
       },
-      "editUrl": "/f/storage-routing-edit",
+      "editUrl": "/f/storage-routing",
       "editLabel": {
         "en": "Edit",
         "fa": "ویرایش"

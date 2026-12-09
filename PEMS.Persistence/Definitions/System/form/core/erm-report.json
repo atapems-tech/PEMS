@@ -1,0 +1,127 @@
+{
+  "kind": "form",
+  "key": "erm-report",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "جدید: فهرست گزارش‌های ریسک",
+    "en": "New: Risk report register"
+  },
+  "description": {
+    "en": "New: Risk report register / Edit: Risk report register (one form, create and edit modes)",
+    "fa": "جدید: فهرست گزارش‌های ریسک / ویرایش: فهرست گزارش‌های ریسک (یک فرم، حالت ایجاد و ویرایش)"
+  },
+  "payload": {
+    "id": "erm-report",
+    "openIn": "dialog",
+    "submitLabel": {
+      "fa": "ذخیره",
+      "en": "Save"
+    },
+    "columns": 2,
+    "warnOnLeave": true,
+    "fields": [
+      {
+        "name": "code",
+        "label": {
+          "fa": "کد",
+          "en": "Code"
+        },
+        "kind": "text",
+        "maxLength": 20
+      },
+      {
+        "name": "title",
+        "label": {
+          "fa": "عنوان (انگلیسی)",
+          "en": "Title (English)"
+        },
+        "kind": "text",
+        "required": true,
+        "maxLength": 300
+      },
+      {
+        "name": "titleFa",
+        "label": {
+          "fa": "عنوان (فارسی)",
+          "en": "Title (Persian)"
+        },
+        "kind": "text",
+        "required": true,
+        "maxLength": 300
+      },
+      {
+        "name": "reportDate",
+        "label": {
+          "fa": "تاریخ",
+          "en": "Date"
+        },
+        "kind": "date"
+      },
+      {
+        "name": "author",
+        "label": {
+          "fa": "تهیه‌کننده",
+          "en": "Author"
+        },
+        "kind": "select",
+        "optionsFrom": "erm-user-options"
+      },
+      {
+        "name": "framework",
+        "label": {
+          "fa": "چارچوب",
+          "en": "Framework"
+        },
+        "kind": "text",
+        "maxLength": 100
+      },
+      {
+        "name": "file",
+        "label": {
+          "fa": "فایل",
+          "en": "File"
+        },
+        "kind": "file",
+        "span": 2
+      },
+      {
+        "name": "validity",
+        "label": {
+          "fa": "اعتبار",
+          "en": "Validity"
+        },
+        "kind": "select",
+        "optionsFrom": "erm-report-validity-options"
+      },
+      {
+        "name": "remark",
+        "label": {
+          "fa": "ملاحظه",
+          "en": "Remark"
+        },
+        "kind": "textArea",
+        "span": 2
+      }
+    ],
+    "modes": {
+      "create": {
+        "title": {
+          "fa": "جدید: فهرست گزارش‌های ریسک",
+          "en": "New: Risk report register"
+        },
+        "actionKey": "erm-report-create"
+      },
+      "edit": {
+        "title": {
+          "fa": "ویرایش: فهرست گزارش‌های ریسک",
+          "en": "Edit: Risk report register"
+        },
+        "actionKey": "erm-report-update",
+        "fields": {
+          "file": null
+        }
+      }
+    }
+  }
+}

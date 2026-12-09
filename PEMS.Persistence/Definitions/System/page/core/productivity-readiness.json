@@ -97,7 +97,7 @@
                 "en": "Edit",
                 "fa": "ویرایش"
               },
-              "url": "/f/productivity-readiness-edit/{id}",
+              "url": "/f/productivity-readiness/{id}",
               "method": "get"
             },
             {
@@ -116,7 +116,7 @@
           ]
         }
       ],
-      "newUrl": "/f/productivity-readiness-create",
+      "newUrl": "/f/productivity-readiness",
       "newLabel": {
         "en": "New readiness assessment",
         "fa": "ارزیابی آمادگی جدید"

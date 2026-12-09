@@ -144,7 +144,7 @@
                 "fa": "ویرایش",
                 "en": "Edit"
               },
-              "url": "/f/km-settings-edit/{id}",
+              "url": "/f/km-settings/{id}",
               "method": "get"
             },
             {
@@ -163,7 +163,7 @@
           ]
         }
       ],
-      "newUrl": "/f/km-settings-create",
+      "newUrl": "/f/km-settings",
       "newLabel": {
         "fa": "جدید",
         "en": "New"

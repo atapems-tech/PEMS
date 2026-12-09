@@ -1,4 +1,4 @@
-// PEMS.UI uploader (SCRUM-580, #580): <div data-pems-upload data-config="{...}"><input type="file"></div> is written by <pems-uploader>. The input stays the real, posting control; this file adds
+// PEMS.UI uploader (SCRUM-580, #580): <div data-pems-upload data-config="{...}"><input type="file"></div> is written by pems-field for a file field with an uploader (FieldDescriptor.Upload, SCRUM-1222). The input stays the real, posting control; this file adds
 // drag and drop onto the box, a list of the chosen files with their sizes and a remove button, and the same size and type check the server guard makes. A file that fails the check marks
 // the input invalid (setCustomValidity), so the form cannot be posted until it is removed. All markup is a registered script template (up-*); this file only fills it.
 (function () {

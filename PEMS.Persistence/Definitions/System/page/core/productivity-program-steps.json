@@ -95,7 +95,7 @@
                 "en": "Edit",
                 "fa": "ویرایش"
               },
-              "url": "/f/productivity-program-step-edit/{id}",
+              "url": "/f/productivity-program-step/{id}",
               "method": "get"
             },
             {
@@ -114,7 +114,7 @@
           ]
         }
       ],
-      "newUrl": "/f/productivity-program-step-create",
+      "newUrl": "/f/productivity-program-step",
       "newLabel": {
         "en": "New program step",
         "fa": "گام برنامه جدید"

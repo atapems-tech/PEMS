@@ -10,8 +10,9 @@ using PEMS.Persistence.Context;
 namespace PEMS.Web.Definitions;
 
 /// <summary>One aggregate column: its name in the row, the function (count, sum, avg, min, max), the index of the value it reads (null for count) and, for a filtered measure (SCRUM-1104), the
-/// index of the yes/no column that says whether a row counts for it (null = every row of the group).</summary>
-public sealed record AggregateMeasure(string Name, string Function, int? ValueIndex, int? FilterIndex = null);
+/// index of the yes/no column that says whether a row counts for it (null = every row of the group). SCRUM-1161: with <paramref name="FromIndex"/> the value is the days from the date in that
+/// column to the date in <paramref name="ValueIndex"/> (a row without either date is skipped).</summary>
+public sealed record AggregateMeasure(string Name, string Function, int? ValueIndex, int? FilterIndex = null, int? FromIndex = null);
 
 /// <summary>
 /// SCRUM-592: aggregates of a registered entity as a data source definition: <c>{ "kind": "grid", "provider": "entity-aggregate", "parameters": { "entity": "WorkOrder", "groupBy": "Status",
@@ -31,6 +32,8 @@ public sealed record AggregateMeasure(string Name, string Function, int? ValueIn
 /// the request's grid filters apply to the parent (<c>f.status=eq:Open</c> is <c>WorkOrder.Status</c>), the reader needs the parent's full read, and only rows whose parent the reader may
 /// see under the parent's row scope count. The fixed where can name the parent too, as a path (<c>"WorkOrder.Priority": "Critical"</c>). The CMMS spare cost of the filtered work orders:
 /// <c>{ "entity": "MaintenanceSpareUsage", "through": "WorkOrder", "where": { "IsActive": true }, "measures": [ { "name": "spareCost", "fn": "sum", "property": "TotalCost" } ] }</c>.</item>
+/// <item>SCRUM-1161: a measure reads the days between two readable date properties in place of <c>property</c>: <c>{ "name": "avgCompletionDays", "fn": "avg", "days": { "from": "CreatedDate",
+/// "to": "CompletionDate" } }</c> (to minus from, in days with the fraction; a row without either date is skipped; sum, avg, min and max).</item>
 /// </list>
 /// </summary>
 public sealed class EntityAggregateProvider(IServiceScopeFactory scopes, EntityCatalog catalog) : IGridDataProvider
@@ -81,6 +84,13 @@ public sealed class EntityAggregateProvider(IServiceScopeFactory scopes, EntityC
                 }
                 if (fn is null || !Functions.Contains(fn)) { errors.Add(new($"/measures/{i}/fn", "unknown-function", "Def_Err_Type", "fn is count, sum, avg, min or max.")); continue; }
                 if (fn == "count") continue;
+                if (m["days"] is { } days)   // SCRUM-1161: the days between two dates
+                {
+                    if (m["property"] is not null) errors.Add(new($"/measures/{i}/days", "wrong-type", "Def_Err_Type", "A measure reads either property or days, not both."));
+                    else if (days is not JsonObject { Count: 2 } between || !IsDate(entity, EntityJson.Str(between["from"])) || !IsDate(entity, EntityJson.Str(between["to"])))
+                        errors.Add(new($"/measures/{i}/days", "not-date", "Def_Err_NotReadable", $"days is {{ \"from\": ..., \"to\": ... }}, two readable date properties of {entity.Name}."));
+                    continue;
+                }
                 var prop = entity.ClrType.GetProperty(EntityJson.Str(m["property"]) ?? "");
                 var type = prop is null ? null : Nullable.GetUnderlyingType(prop.PropertyType) ?? prop.PropertyType;
                 if (prop is null || !entity.Readable.Contains(prop.Name) || type is null || !Numbers.Contains(type))
@@ -124,12 +134,13 @@ public sealed class EntityAggregateProvider(IServiceScopeFactory scopes, EntityC
         var groupBy = request.Parameters.GetValueOrDefault("groupBy");
         if (string.IsNullOrEmpty(groupBy)) groupBy = null;
         var measureNodes = (JsonNode.Parse(request.Parameters.GetValueOrDefault("measures") ?? "[]") as JsonArray ?? []).OfType<JsonObject>().ToList();
-        var valueProperties = measureNodes.Where(m => EntityJson.Str(m["fn"]) != "count").Select(m => EntityJson.Str(m["property"])!).Distinct(StringComparer.Ordinal).ToList();
+        var valueProperties = measureNodes.SelectMany(m => ValueNames(m)).Distinct(StringComparer.Ordinal).ToList();
         // a filtered measure reads one yes/no column after the value columns: the rows of the group it counts
         var measureFilters = measureNodes.Select(m => m["where"] as JsonObject).Where(w => w is not null).Select(w => w!.ToJsonString()).Distinct(StringComparer.Ordinal).ToList();
         var measures = measureNodes.Select(m => new AggregateMeasure(EntityJson.Str(m["name"])!, EntityJson.Str(m["fn"])!,
-            EntityJson.Str(m["fn"]) == "count" ? null : valueProperties.IndexOf(EntityJson.Str(m["property"])!) + 1,
-            m["where"] is JsonObject w ? 1 + valueProperties.Count + measureFilters.IndexOf(w.ToJsonString()) : null)).ToList();
+            EntityJson.Str(m["fn"]) == "count" ? null : valueProperties.IndexOf(DaysEnd(m, "to") ?? EntityJson.Str(m["property"])!) + 1,
+            m["where"] is JsonObject w ? 1 + valueProperties.Count + measureFilters.IndexOf(w.ToJsonString()) : null,
+            EntityJson.Str(m["fn"]) != "count" && DaysEnd(m, "from") is { } start ? valueProperties.IndexOf(start) + 1 : null)).ToList();
         var whereObject = JsonNode.Parse(request.Parameters.GetValueOrDefault("where") ?? "{}") as JsonObject;
         var where = whereObject?.Where(w => !EntityFilters.IsFilterForm(w.Key, w.Value))
             .ToDictionary(w => w.Key, w => w.Value is JsonValue jv && jv.TryGetValue<string>(out var text) ? text : w.Value?.ToJsonString(), StringComparer.Ordinal) ?? new Dictionary<string, string?>(StringComparer.Ordinal);
@@ -197,6 +208,21 @@ public sealed class EntityAggregateProvider(IServiceScopeFactory scopes, EntityC
 
     private static Type? Underlying(Type? type) => type is null ? null : Nullable.GetUnderlyingType(type) ?? type;
 
+    // SCRUM-1161: a readable date property of the entity (an end of a days measure)
+    private static bool IsDate(EntityRegistration entity, string? name)
+        => name is not null && entity.Readable.Contains(name) && Underlying(entity.ClrType.GetProperty(name)?.PropertyType) is { } type && Dates.Contains(type);
+
+    // SCRUM-1161: the end of a days measure ("from" or "to"), null for any other measure
+    private static string? DaysEnd(JsonObject measure, string end) => measure["days"] is JsonObject days ? EntityJson.Str(days[end]) : null;
+
+    // the properties a measure reads: none for count, the two dates of a days measure, else its property
+    private static IEnumerable<string> ValueNames(JsonObject measure)
+    {
+        if (EntityJson.Str(measure["fn"]) == "count") return [];
+        if (measure["days"] is JsonObject) return [DaysEnd(measure, "from")!, DaysEnd(measure, "to")!];
+        return [EntityJson.Str(measure["property"])!];
+    }
+
     /// <summary>The plain (equality) entries of a measure where as eq filters, so a measure where speaks one grammar.</summary>
     private static IEnumerable<GridFilter> Plain(JsonObject? where)
         => where is null ? [] : where.Where(w => !EntityFilters.IsFilterForm(w.Key, w.Value)).Select(w => new GridFilter(w.Key, "eq", w.Value is JsonValue jv && jv.TryGetValue<string>(out var t) ? t : w.Value?.ToJsonString() ?? ""));
@@ -246,6 +272,17 @@ public sealed class EntityAggregateProvider(IServiceScopeFactory scopes, EntityC
 
     private static decimal? Number(object? value) => value is null ? null : Convert.ToDecimal(value, CultureInfo.InvariantCulture);
 
+    // SCRUM-1161: the days from one date to another, with the fraction (as TimeSpan.TotalDays); null when either is missing
+    private static decimal? Days(object? start, object? end) => AsDate(start) is { } f && AsDate(end) is { } t ? (decimal)(t - f).TotalDays : null;
+
+    private static DateTime? AsDate(object? value) => value switch
+    {
+        DateTime d => d,
+        DateOnly d => d.ToDateTime(TimeOnly.MinValue),
+        DateTimeOffset d => d.UtcDateTime,
+        _ => null,
+    };
+
     /// <summary>The measures of one group of rows; a filtered measure only sees the rows whose filter column is true.</summary>
     private static void Measure(Dictionary<string, object?> row, IReadOnlyCollection<object?[]> group, IReadOnlyList<AggregateMeasure> measures)
     {
@@ -253,7 +290,7 @@ public sealed class EntityAggregateProvider(IServiceScopeFactory scopes, EntityC
         {
             IReadOnlyCollection<object?[]> rows = m.FilterIndex is int f ? group.Where(r => r[f] is true).ToList() : group;
             if (m.Function == "count") { row[m.Name] = rows.Count; continue; }
-            var values = rows.Select(r => Number(r[m.ValueIndex!.Value])).Where(v => v.HasValue).Select(v => v!.Value).ToList();
+            var values = rows.Select(r => m.FromIndex is int fi ? Days(r[fi], r[m.ValueIndex!.Value]) : Number(r[m.ValueIndex!.Value])).Where(v => v.HasValue).Select(v => v!.Value).ToList();
             decimal? value = null;
             if (values.Count > 0)
                 value = m.Function switch { "sum" => values.Sum(), "avg" => Math.Round(values.Average(), 6), "min" => values.Min(), "max" => values.Max(), _ => (decimal?)null };

@@ -1,0 +1,90 @@
+{
+  "kind": "form",
+  "key": "km-interview-answer",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ثبت پاسخ مصاحبه",
+    "en": "New interview answer"
+  },
+  "description": {
+    "en": "New interview answer / Edit interview answer (one form, create and edit modes)",
+    "fa": "ثبت پاسخ مصاحبه / ویرایش پاسخ مصاحبه (یک فرم، حالت ایجاد و ویرایش)"
+  },
+  "payload": {
+    "id": "km-interview-answer",
+    "openIn": "dialog",
+    "submitLabel": {
+      "fa": "ذخیره",
+      "en": "Save"
+    },
+    "columns": 2,
+    "warnOnLeave": true,
+    "fields": [
+      {
+        "name": "interviewId",
+        "label": {
+          "fa": "مصاحبه",
+          "en": "Interview"
+        },
+        "kind": "select",
+        "optionsFrom": "km-interview-options",
+        "required": true,
+        "messages": {
+          "required": {
+            "fa": "این فیلد الزامی است.",
+            "en": "This field is required."
+          }
+        }
+      },
+      {
+        "name": "questionId",
+        "label": {
+          "fa": "پرسش",
+          "en": "Question"
+        },
+        "kind": "select",
+        "optionsFrom": "km-question-options",
+        "required": true,
+        "messages": {
+          "required": {
+            "fa": "این فیلد الزامی است.",
+            "en": "This field is required."
+          }
+        }
+      },
+      {
+        "name": "answer",
+        "label": {
+          "fa": "پاسخ",
+          "en": "Answer"
+        },
+        "kind": "textArea",
+        "span": 2,
+        "required": true,
+        "messages": {
+          "required": {
+            "fa": "این فیلد الزامی است.",
+            "en": "This field is required."
+          }
+        }
+      }
+    ],
+    "modes": {
+      "create": {
+        "title": {
+          "fa": "ثبت پاسخ مصاحبه",
+          "en": "New interview answer"
+        },
+        "actionKey": "km-interview-answer-create"
+      },
+      "edit": {
+        "title": {
+          "fa": "ویرایش پاسخ مصاحبه",
+          "en": "Edit interview answer"
+        },
+        "actionKey": "km-interview-answer-edit"
+      }
+    }
+  }
+}

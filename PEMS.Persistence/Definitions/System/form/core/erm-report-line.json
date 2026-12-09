@@ -1,0 +1,132 @@
+{
+  "kind": "form",
+  "key": "erm-report-line",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "جدید: عکس فوری ثبت ریسک در گزارش",
+    "en": "New: Report register snapshot"
+  },
+  "description": {
+    "en": "New: Report register snapshot / Edit: Report register snapshot (one form, create and edit modes)",
+    "fa": "جدید: عکس فوری ثبت ریسک در گزارش / ویرایش: عکس فوری ثبت ریسک در گزارش (یک فرم، حالت ایجاد و ویرایش)"
+  },
+  "payload": {
+    "id": "erm-report-line",
+    "openIn": "dialog",
+    "submitLabel": {
+      "fa": "ذخیره",
+      "en": "Save"
+    },
+    "columns": 2,
+    "warnOnLeave": true,
+    "fields": [
+      {
+        "name": "reportId",
+        "label": {
+          "fa": "گزارش",
+          "en": "Report"
+        },
+        "kind": "select",
+        "required": true,
+        "optionsFrom": "erm-report-options"
+      },
+      {
+        "name": "code",
+        "label": {
+          "fa": "کد ثبت",
+          "en": "Register code"
+        },
+        "kind": "text",
+        "maxLength": 30
+      },
+      {
+        "name": "unitId",
+        "label": {
+          "fa": "واحد",
+          "en": "Unit"
+        },
+        "kind": "select",
+        "optionsFrom": "erm-unit-options"
+      },
+      {
+        "name": "entryType",
+        "label": {
+          "fa": "نوع",
+          "en": "Type"
+        },
+        "kind": "select",
+        "optionsFrom": "erm-entry-type-options"
+      },
+      {
+        "name": "description",
+        "label": {
+          "fa": "شرح (انگلیسی)",
+          "en": "Description (English)"
+        },
+        "kind": "text",
+        "maxLength": 500
+      },
+      {
+        "name": "descriptionFa",
+        "label": {
+          "fa": "شرح (فارسی)",
+          "en": "Description (Persian)"
+        },
+        "kind": "text",
+        "maxLength": 500
+      },
+      {
+        "name": "rpn",
+        "label": {
+          "fa": "عدد اولویت",
+          "en": "RPN"
+        },
+        "kind": "number"
+      },
+      {
+        "name": "level",
+        "label": {
+          "fa": "سطح",
+          "en": "Level"
+        },
+        "kind": "select",
+        "optionsFrom": "erm-level-options"
+      },
+      {
+        "name": "strategy",
+        "label": {
+          "fa": "راهبرد",
+          "en": "Strategy"
+        },
+        "kind": "select",
+        "optionsFrom": "erm-strategy-options"
+      },
+      {
+        "name": "entryStatus",
+        "label": {
+          "fa": "وضعیت در ثبت",
+          "en": "Register status"
+        },
+        "kind": "text",
+        "maxLength": 100
+      }
+    ],
+    "modes": {
+      "create": {
+        "title": {
+          "fa": "جدید: عکس فوری ثبت ریسک در گزارش",
+          "en": "New: Report register snapshot"
+        },
+        "actionKey": "erm-report-line-create"
+      },
+      "edit": {
+        "title": {
+          "fa": "ویرایش: عکس فوری ثبت ریسک در گزارش",
+          "en": "Edit: Report register snapshot"
+        },
+        "actionKey": "erm-report-line-update"
+      }
+    }
+  }
+}

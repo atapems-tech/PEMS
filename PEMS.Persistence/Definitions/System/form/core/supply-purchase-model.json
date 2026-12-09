@@ -1,0 +1,101 @@
+{
+  "kind": "form",
+  "key": "supply-purchase-model",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "مدل خرید جدید",
+    "en": "New purchase model"
+  },
+  "description": {
+    "en": "New purchase model / Edit purchase model (one form, create and edit modes)",
+    "fa": "مدل خرید جدید / ویرایش مدل خرید (یک فرم، حالت ایجاد و ویرایش)"
+  },
+  "payload": {
+    "id": "supply-purchase-model",
+    "openIn": "dialog",
+    "columns": 2,
+    "fields": [
+      {
+        "name": "code",
+        "label": {
+          "fa": "کد",
+          "en": "Code"
+        },
+        "kind": "text",
+        "maxLength": 30,
+        "required": true
+      },
+      {
+        "name": "title",
+        "label": {
+          "fa": "عنوان",
+          "en": "Title"
+        },
+        "kind": "text",
+        "maxLength": 100,
+        "required": true
+      },
+      {
+        "name": "titleFa",
+        "label": {
+          "fa": "عنوان فارسی",
+          "en": "Persian title"
+        },
+        "kind": "text",
+        "maxLength": 100
+      },
+      {
+        "name": "documents",
+        "label": {
+          "fa": "مدارک لازم",
+          "en": "Required documents"
+        },
+        "kind": "text",
+        "maxLength": 400
+      },
+      {
+        "name": "documentsFa",
+        "label": {
+          "fa": "مدارک لازم (فارسی)",
+          "en": "Required documents (fa)"
+        },
+        "kind": "text",
+        "maxLength": 400
+      },
+      {
+        "name": "sortOrder",
+        "label": {
+          "fa": "ترتیب",
+          "en": "Order"
+        },
+        "kind": "number"
+      }
+    ],
+    "modes": {
+      "create": {
+        "title": {
+          "fa": "مدل خرید جدید",
+          "en": "New purchase model"
+        },
+        "submitLabel": {
+          "fa": "ثبت",
+          "en": "Save"
+        },
+        "actionKey": "supply-purchase-model-create"
+      },
+      "edit": {
+        "title": {
+          "fa": "ویرایش مدل خرید",
+          "en": "Edit purchase model"
+        },
+        "submitLabel": {
+          "fa": "ذخیره",
+          "en": "Save"
+        },
+        "actionKey": "supply-purchase-model-edit",
+        "warnOnLeave": true
+      }
+    }
+  }
+}

@@ -1,0 +1,111 @@
+{
+  "kind": "form",
+  "key": "supply-supplier-level",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "تغییر سطح تأمین‌کننده جدید",
+    "en": "New supplier level change"
+  },
+  "description": {
+    "en": "New supplier level change / Edit supplier level change (one form, create and edit modes)",
+    "fa": "تغییر سطح تأمین‌کننده جدید / ویرایش تغییر سطح تأمین‌کننده (یک فرم، حالت ایجاد و ویرایش)"
+  },
+  "payload": {
+    "id": "supply-supplier-level",
+    "openIn": "dialog",
+    "columns": 2,
+    "fields": [
+      {
+        "name": "vendorId",
+        "label": {
+          "fa": "تأمین‌کننده",
+          "en": "Supplier"
+        },
+        "kind": "select",
+        "optionsFrom": "po-vendors",
+        "required": true
+      },
+      {
+        "name": "levelId",
+        "label": {
+          "fa": "سطح",
+          "en": "Level"
+        },
+        "kind": "select",
+        "optionsFrom": "supply-code-supplier-level-options",
+        "required": true
+      },
+      {
+        "name": "effectiveFrom",
+        "label": {
+          "fa": "از تاریخ",
+          "en": "Effective from"
+        },
+        "kind": "date",
+        "required": true
+      },
+      {
+        "name": "reasonId",
+        "label": {
+          "fa": "دلیل",
+          "en": "Reason"
+        },
+        "kind": "select",
+        "optionsFrom": "supply-code-level-reason-options",
+        "required": true
+      },
+      {
+        "name": "evaluationId",
+        "label": {
+          "fa": "ارزیابی",
+          "en": "Evaluation"
+        },
+        "kind": "select",
+        "optionsFrom": "supply-supplier-evaluation-options"
+      },
+      {
+        "name": "decidedBy",
+        "label": {
+          "fa": "تصمیم‌گیرنده",
+          "en": "Decided by"
+        },
+        "kind": "text"
+      },
+      {
+        "name": "note",
+        "label": {
+          "fa": "یادداشت",
+          "en": "Note"
+        },
+        "kind": "textArea",
+        "span": 2
+      }
+    ],
+    "modes": {
+      "create": {
+        "title": {
+          "fa": "تغییر سطح تأمین‌کننده جدید",
+          "en": "New supplier level change"
+        },
+        "submitLabel": {
+          "fa": "ثبت",
+          "en": "Save"
+        },
+        "actionKey": "supply-supplier-level-create"
+      },
+      "edit": {
+        "title": {
+          "fa": "ویرایش تغییر سطح تأمین‌کننده",
+          "en": "Edit supplier level change"
+        },
+        "submitLabel": {
+          "fa": "ذخیره",
+          "en": "Save"
+        },
+        "actionKey": "supply-supplier-level-edit",
+        "warnOnLeave": true
+      }
+    }
+  }
+}

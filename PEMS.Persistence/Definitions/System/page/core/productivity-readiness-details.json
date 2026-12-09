@@ -131,7 +131,7 @@
             "blocks": [
               {
                 "type": "link",
-                "href": "/f/productivity-readiness-edit/{{params.id}}",
+                "href": "/f/productivity-readiness/{{params.id}}",
                 "text": {
                   "en": "Edit",
                   "fa": "ویرایش"

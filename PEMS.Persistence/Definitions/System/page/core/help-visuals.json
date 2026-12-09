@@ -71,7 +71,7 @@
                 "en": "Edit",
                 "fa": "ویرایش"
               },
-              "url": "/f/help-visual-edit/{id}",
+              "url": "/f/help-visual/{id}",
               "method": "get"
             },
             {

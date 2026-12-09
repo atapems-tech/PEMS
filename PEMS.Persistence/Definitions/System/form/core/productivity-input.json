@@ -1,0 +1,140 @@
+{
+  "kind": "form",
+  "key": "productivity-input",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "New improvement input",
+    "fa": "ورودی بهبود جدید"
+  },
+  "description": {
+    "en": "New improvement input / Edit improvement input (one form, create and edit modes)",
+    "fa": "ورودی بهبود جدید / ویرایش ورودی بهبود (یک فرم، حالت ایجاد و ویرایش)"
+  },
+  "payload": {
+    "id": "productivity-input",
+    "openIn": "dialog",
+    "columns": 2,
+    "fields": [
+      {
+        "name": "inputDate",
+        "label": {
+          "en": "Date",
+          "fa": "تاریخ"
+        },
+        "kind": "date"
+      },
+      {
+        "name": "source",
+        "label": {
+          "en": "Source",
+          "fa": "منبع"
+        },
+        "kind": "select",
+        "required": true,
+        "optionsFrom": "productivity-opt-input-source"
+      },
+      {
+        "name": "unit",
+        "label": {
+          "en": "Unit",
+          "fa": "واحد"
+        },
+        "kind": "text",
+        "maxLength": 100
+      },
+      {
+        "name": "description",
+        "label": {
+          "en": "Description",
+          "fa": "شرح"
+        },
+        "kind": "textarea",
+        "required": true,
+        "span": 2
+      },
+      {
+        "name": "decision",
+        "label": {
+          "en": "Screening decision",
+          "fa": "تصمیم غربال"
+        },
+        "kind": "select",
+        "options": [
+          {
+            "value": "PROJECT",
+            "label": {
+              "en": "Make a project",
+              "fa": "تبدیل به پروژه"
+            }
+          },
+          {
+            "value": "QUEUED",
+            "label": {
+              "en": "Queued",
+              "fa": "در صف"
+            }
+          },
+          {
+            "value": "REFERRED",
+            "label": {
+              "en": "Referred to another owner",
+              "fa": "ارجاع به مالک دیگر"
+            }
+          },
+          {
+            "value": "REJECTED",
+            "label": {
+              "en": "Rejected",
+              "fa": "ردشده"
+            }
+          }
+        ]
+      },
+      {
+        "name": "reason",
+        "label": {
+          "en": "Reason",
+          "fa": "دلیل"
+        },
+        "kind": "textarea",
+        "span": 2,
+        "requiredWhen": "values.decision == 'REFERRED' or values.decision == 'REJECTED'"
+      },
+      {
+        "name": "projectId",
+        "label": {
+          "en": "Project",
+          "fa": "پروژه"
+        },
+        "kind": "select",
+        "optionsFrom": "productivity-project-options"
+      }
+    ],
+    "modes": {
+      "create": {
+        "title": {
+          "en": "New improvement input",
+          "fa": "ورودی بهبود جدید"
+        },
+        "submitLabel": {
+          "en": "Save",
+          "fa": "ثبت"
+        },
+        "actionKey": "productivity-input-create"
+      },
+      "edit": {
+        "title": {
+          "en": "Edit improvement input",
+          "fa": "ویرایش ورودی بهبود"
+        },
+        "submitLabel": {
+          "en": "Save",
+          "fa": "ذخیره"
+        },
+        "actionKey": "productivity-input-edit",
+        "warnOnLeave": true
+      }
+    }
+  }
+}

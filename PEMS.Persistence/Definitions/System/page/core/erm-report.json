@@ -98,7 +98,7 @@
                 "fa": "ویرایش",
                 "en": "Edit"
               },
-              "url": "/f/erm-report-edit/{id}",
+              "url": "/f/erm-report/{id}",
               "method": "get"
             },
             {
@@ -117,7 +117,7 @@
           ]
         }
       ],
-      "newUrl": "/f/erm-report-create",
+      "newUrl": "/f/erm-report",
       "newLabel": {
         "fa": "جدید: فهرست گزارش‌های ریسک",
         "en": "New: Risk report register"

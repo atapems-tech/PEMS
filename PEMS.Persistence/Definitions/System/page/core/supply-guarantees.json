@@ -137,7 +137,7 @@
                 "fa": "ویرایش",
                 "en": "Edit"
               },
-              "url": "/f/supply-guarantee-edit/{id}",
+              "url": "/f/supply-guarantee/{id}",
               "method": "get"
             },
             {
@@ -156,7 +156,7 @@
           ]
         }
       ],
-      "newUrl": "/f/supply-guarantee-create",
+      "newUrl": "/f/supply-guarantee",
       "newLabel": {
         "fa": "جدید",
         "en": "New"

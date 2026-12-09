@@ -25,7 +25,7 @@
             "blocks": [
               {
                 "type": "link",
-                "href": "/f/services-day-labour-worker-create?requestId={{params.id}}",
+                "href": "/f/services-day-labour-worker?requestId={{params.id}}",
                 "text": {
                   "fa": "افزودن ردیف",
                   "en": "Add a row"
@@ -165,7 +165,7 @@
                       "fa": "ویرایش",
                       "en": "Edit"
                     },
-                    "url": "/f/services-day-labour-worker-edit/{id}",
+                    "url": "/f/services-day-labour-worker/{id}",
                     "method": "get"
                   },
                   {

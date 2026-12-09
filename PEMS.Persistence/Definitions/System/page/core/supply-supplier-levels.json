@@ -94,7 +94,7 @@
                 "fa": "ویرایش",
                 "en": "Edit"
               },
-              "url": "/f/supply-supplier-level-edit/{id}",
+              "url": "/f/supply-supplier-level/{id}",
               "method": "get"
             },
             {
@@ -113,7 +113,7 @@
           ]
         }
       ],
-      "newUrl": "/f/supply-supplier-level-create",
+      "newUrl": "/f/supply-supplier-level",
       "newLabel": {
         "fa": "جدید",
         "en": "New"

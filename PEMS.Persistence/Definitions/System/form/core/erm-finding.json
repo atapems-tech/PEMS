@@ -1,0 +1,97 @@
+{
+  "kind": "form",
+  "key": "erm-finding",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "جدید: یافته‌های ممیزی",
+    "en": "New: Audit findings"
+  },
+  "description": {
+    "en": "New: Audit findings / Edit: Audit findings (one form, create and edit modes)",
+    "fa": "جدید: یافته‌های ممیزی / ویرایش: یافته‌های ممیزی (یک فرم، حالت ایجاد و ویرایش)"
+  },
+  "payload": {
+    "id": "erm-finding",
+    "openIn": "dialog",
+    "submitLabel": {
+      "fa": "ذخیره",
+      "en": "Save"
+    },
+    "columns": 2,
+    "warnOnLeave": true,
+    "fields": [
+      {
+        "name": "auditId",
+        "label": {
+          "fa": "ممیزی",
+          "en": "Audit"
+        },
+        "kind": "select",
+        "required": true,
+        "optionsFrom": "erm-audit-options"
+      },
+      {
+        "name": "findingClass",
+        "label": {
+          "fa": "طبقه",
+          "en": "Class"
+        },
+        "kind": "select",
+        "required": true,
+        "optionsFrom": "erm-finding-class-options"
+      },
+      {
+        "name": "text",
+        "label": {
+          "fa": "یافته (انگلیسی)",
+          "en": "Finding (English)"
+        },
+        "kind": "text",
+        "maxLength": 1000
+      },
+      {
+        "name": "textFa",
+        "label": {
+          "fa": "یافته (فارسی)",
+          "en": "Finding (Persian)"
+        },
+        "kind": "text",
+        "maxLength": 1000
+      },
+      {
+        "name": "dueOn",
+        "label": {
+          "fa": "مهلت",
+          "en": "Deadline"
+        },
+        "kind": "date"
+      },
+      {
+        "name": "capaRef",
+        "label": {
+          "fa": "شماره‌ی NCR/CAPA",
+          "en": "NCR/CAPA reference"
+        },
+        "kind": "text",
+        "maxLength": 40
+      }
+    ],
+    "modes": {
+      "create": {
+        "title": {
+          "fa": "جدید: یافته‌های ممیزی",
+          "en": "New: Audit findings"
+        },
+        "actionKey": "erm-finding-create"
+      },
+      "edit": {
+        "title": {
+          "fa": "ویرایش: یافته‌های ممیزی",
+          "en": "Edit: Audit findings"
+        },
+        "actionKey": "erm-finding-update"
+      }
+    }
+  }
+}

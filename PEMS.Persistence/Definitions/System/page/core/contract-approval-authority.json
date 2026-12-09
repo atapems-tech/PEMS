@@ -107,7 +107,7 @@
                 "en": "Edit",
                 "fa": "ویرایش"
               },
-              "url": "/f/contract-approval-authority-edit/{id}",
+              "url": "/f/contract-approval-authority/{id}",
               "method": "get"
             },
             {
@@ -126,7 +126,7 @@
           ]
         }
       ],
-      "newUrl": "/f/contract-approval-authority-create",
+      "newUrl": "/f/contract-approval-authority",
       "newLabel": {
         "en": "New approval rule",
         "fa": "قاعده‌ی تأیید جدید"

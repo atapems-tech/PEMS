@@ -94,7 +94,7 @@
             "blocks": [
               {
                 "type": "link",
-                "href": "/f/corp-strategy-action-component-edit/{{params.id}}",
+                "href": "/f/corp-strategy-action-component/{{params.id}}",
                 "text": {
                   "fa": "ویرایش",
                   "en": "Edit"

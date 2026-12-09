@@ -133,7 +133,7 @@
             "blocks": [
               {
                 "type": "link",
-                "href": "/f/corp-strategy-statement-edit/{{params.id}}",
+                "href": "/f/corp-strategy-statement/{{params.id}}",
                 "text": {
                   "fa": "ویرایش",
                   "en": "Edit"

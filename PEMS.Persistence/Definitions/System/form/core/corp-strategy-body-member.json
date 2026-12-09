@@ -1,0 +1,114 @@
+{
+  "kind": "form",
+  "key": "corp-strategy-body-member",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "عضو نهاد جدید",
+    "en": "New body member"
+  },
+  "description": {
+    "en": "New body member / Edit: Body member (one form, create and edit modes)",
+    "fa": "عضو نهاد جدید / ویرایش: عضو نهاد (یک فرم، حالت ایجاد و ویرایش)"
+  },
+  "payload": {
+    "id": "corp-strategy-body-member",
+    "openIn": "dialog",
+    "columns": 2,
+    "fields": [
+      {
+        "name": "body",
+        "label": {
+          "fa": "نهاد",
+          "en": "Body"
+        },
+        "kind": "select",
+        "optionsFrom": "corp-strategy-governance-body-options",
+        "required": true
+      },
+      {
+        "name": "post",
+        "label": {
+          "fa": "سمت (انگلیسی)",
+          "en": "Post (English)"
+        },
+        "kind": "text",
+        "required": true,
+        "maxLength": 200
+      },
+      {
+        "name": "postFa",
+        "label": {
+          "fa": "سمت (فارسی)",
+          "en": "Post (Persian)"
+        },
+        "kind": "text",
+        "required": true,
+        "maxLength": 200
+      },
+      {
+        "name": "bodyRole",
+        "label": {
+          "fa": "نقش (انگلیسی)",
+          "en": "Role (English)"
+        },
+        "kind": "text",
+        "maxLength": 100
+      },
+      {
+        "name": "bodyRoleFa",
+        "label": {
+          "fa": "نقش (فارسی)",
+          "en": "Role (Persian)"
+        },
+        "kind": "text",
+        "maxLength": 100
+      },
+      {
+        "name": "basis",
+        "label": {
+          "fa": "مبنای عضویت (انگلیسی)",
+          "en": "Basis of membership (English)"
+        },
+        "kind": "textarea",
+        "span": 2,
+        "maxLength": 2000
+      },
+      {
+        "name": "basisFa",
+        "label": {
+          "fa": "مبنای عضویت (فارسی)",
+          "en": "Basis of membership (Persian)"
+        },
+        "kind": "textarea",
+        "span": 2,
+        "maxLength": 2000
+      }
+    ],
+    "modes": {
+      "create": {
+        "title": {
+          "fa": "عضو نهاد جدید",
+          "en": "New body member"
+        },
+        "submitLabel": {
+          "fa": "ثبت",
+          "en": "Save"
+        },
+        "actionKey": "corp-strategy-body-member-create"
+      },
+      "edit": {
+        "title": {
+          "fa": "ویرایش: عضو نهاد",
+          "en": "Edit: Body member"
+        },
+        "submitLabel": {
+          "fa": "ذخیره",
+          "en": "Save"
+        },
+        "actionKey": "corp-strategy-body-member-update",
+        "warnOnLeave": true
+      }
+    }
+  }
+}

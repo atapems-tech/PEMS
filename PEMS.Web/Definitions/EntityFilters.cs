@@ -31,7 +31,69 @@ namespace PEMS.Web.Definitions;
 public static class EntityFilters
 {
     /// <summary>The operators of the object form of a fixed <c>where</c>. <c>in</c> and <c>notIn</c> take a list; the others one value.</summary>
-    public static readonly IReadOnlySet<string> Operators = new HashSet<string>(StringComparer.Ordinal) { "eq", "ne", "gt", "gte", "lt", "lte", "in", "notIn", None };
+    public static readonly IReadOnlySet<string> Operators = new HashSet<string>(StringComparer.Ordinal) { "eq", "ne", "gt", "gte", "lt", "lte", "in", "notIn", None, IsNull };
+
+    /// <summary>SCRUM-1194: the null test of a fixed <c>where</c>: <c>"RelatedDocumentId": { "null": true }</c> keeps the rows without a value, <c>false</c> the rows with one (a property that can be empty).</summary>
+    public const string IsNull = "null";
+
+    /// <summary>
+    /// SCRUM-1194: the OR group of a fixed <c>where</c>: <c>"$or": [ { "RelatedDocumentId": { "null": true } }, { "RelatedDocumentId": "param:id" } ]</c> keeps the rows that pass one of 2 to 10
+    /// branches; each branch is a fixed <c>where</c> of the same grammar (its entries ANDed, no <c>"$or"</c> inside). The rest of the where is ANDed with the group as before.
+    /// </summary>
+    public const string OrKey = "$or";
+
+    // SCRUM-1194: the filter FromWhere makes of an OR group; its value is the branches as JSON. It is not an operator a definition or the address can name
+    internal const string Or = "or";
+
+    /// <summary>
+    /// SCRUM-1194: a value read through another registered entity, as the value of <c>eq</c> or <c>ne</c> in the where of an entity grid or options list:
+    /// <c>"ProjectId": { "eq": { "entity": "MasterDocumentRegister", "key": "param:mdbId", "property": "ProjectId" } }</c> is the ProjectId of the MDB whose key the request gives. The row is read
+    /// with that entity's own read right (or a read grant that covers the key and the property) and its row scope; no row, no right or no value reads no row (fail closed).
+    /// </summary>
+    public static bool IsLookup(JsonNode? node) => node is JsonObject o && o.Count == 3 && o.ContainsKey("entity") && o.ContainsKey("key") && o.ContainsKey("property");
+
+    /// <summary>SCRUM-1194: the entry names of a fixed where, with the entries of the branches of an OR group in place of <c>"$or"</c> (the properties a where reads, for a rights check).</summary>
+    public static IEnumerable<string> EntryNames(JsonObject? where)
+        => where?.SelectMany(w => w.Key == OrKey && w.Value is JsonArray branches ? branches.OfType<JsonObject>().SelectMany(b => b.Select(c => c.Key)) : new[] { w.Key }) ?? [];
+
+    /// <summary>SCRUM-1194: true when a lookup (<see cref="IsLookup"/>) appears anywhere in <paramref name="node"/>.</summary>
+    public static bool HasLookup(JsonNode? node) => node switch
+    {
+        JsonObject o => IsLookup(o) || o.Any(e => HasLookup(e.Value)),
+        JsonArray a => a.Any(HasLookup),
+        _ => false,
+    };
+
+    /// <summary>
+    /// SCRUM-1194: <paramref name="where"/> with every lookup replaced by the value <paramref name="read"/> gives for it (the entity, the bound key, the property); null when one gives none, and the
+    /// caller then reads no row. Call after <see cref="BindParams"/>, so the key is the request's value.
+    /// </summary>
+    public static async Task<JsonObject?> ResolveLookupsAsync(JsonObject where, Func<string, string, string, Task<string?>> read)
+    {
+        var missing = false;
+        async Task<JsonNode?> Walk(JsonNode? node)
+        {
+            switch (node)
+            {
+                case JsonObject o when IsLookup(o):
+                    var value = await read(Text(o["entity"]), Text(o["key"]), Text(o["property"]));
+                    if (value is null) missing = true;
+                    return value is null ? null : JsonValue.Create(value);
+                case JsonObject o:
+                    var copy = new JsonObject();
+                    foreach (var (k, v) in o) copy[k] = await Walk(v);
+                    return copy;
+                case JsonArray a:
+                    var items = new List<JsonNode?>();
+                    foreach (var item in a) items.Add(await Walk(item));
+                    return new JsonArray(items.ToArray());
+                default:
+                    return node?.DeepClone();
+            }
+        }
+        var resolved = (JsonObject)(await Walk(where))!;
+        return missing ? null : resolved;
+    }
 
     /// <summary>SCRUM-1051: the "has no related rows" test on a list navigation; it stands alone in its object.</summary>
     public const string None = "none";
@@ -96,11 +158,13 @@ public static class EntityFilters
         // SCRUM-1171: under a read grant a path and a "none" test (both go through a navigation, never granted) are refused
         if (readable is not null && !ReferenceEquals(readable, entity.Readable) && filters.FirstOrDefault(f => f.Op == None || IsPath(f.Field)) is { } navigation)
             throw new GridQueryException($"'{navigation.Field}' is not readable under this permission.");
-        var grid = filters.Where(f => f.Op is not (None or Computed) && !IsPath(f.Field)).ToList();
+        var grid = filters.Where(f => f.Op is not (None or Computed or IsNull or Or) && !IsPath(f.Field)).ToList();
         if (grid.Count > 0) query = query.ApplyGridFilters(new GridRequest(1, 1, [], grid, null), Fields<T>(entity, readable));
         foreach (var f in filters.Where(f => IsPath(f.Field))) query = query.Where(Through<T>(entity, f, catalog));
         foreach (var f in filters.Where(f => f.Op == None && !IsPath(f.Field))) query = query.Where(NoRelated<T>(entity, f, catalog));
         foreach (var f in filters.Where(f => f.Op == Computed && !IsPath(f.Field))) query = query.Where(Comparison<T>(entity, f.Value, readable));
+        foreach (var f in filters.Where(f => f.Op == IsNull && !IsPath(f.Field))) query = query.Where(NullTest<T>(entity, f, readable));   // SCRUM-1194
+        foreach (var f in filters.Where(f => f.Op == Or)) query = query.Where(AnyOf<T>(entity, f, catalog, readable));                       // SCRUM-1194
         return query;
     }
 
@@ -141,6 +205,8 @@ public static class EntityFilters
         foreach (var (name, node) in where)
         {
             if (IsComputed(name)) { filters.Add(new GridFilter(name, Computed, Text(node))); continue; }
+            // SCRUM-1194: the branches of an OR group, with the user values written in (AnyOf has no user)
+            if (name == OrKey) { filters.Add(new GridFilter(name, Or, new JsonArray((node as JsonArray ?? []).Select(b => (JsonNode?)(b is JsonObject branch ? WithUser(branch, user) : b?.DeepClone())).ToArray()).ToJsonString())); continue; }
             if (node is not JsonObject ops)
             {
                 if (IsUserValue(node) || IsPath(name)) Add(filters, name, "eq", Text(node), user);
@@ -153,6 +219,7 @@ public static class EntityFilters
                     case "notIn": filters.AddRange(Values(value).Select(v => new GridFilter(name, "ne", v))); break;
                     // the conditions on the related rows, read by NoRelated; the user values in them are resolved here (NoRelated has no user)
                     case None: filters.Add(new GridFilter(name, None, value is JsonObject conditions ? WithUser(conditions, user).ToJsonString() : "")); break;
+                    case IsNull: filters.Add(new GridFilter(name, IsNull, value is JsonValue nv && nv.GetValueKind() == JsonValueKind.False ? "false" : "true")); break;   // SCRUM-1194
                     default: Add(filters, name, op, Text(value), user); break;
                 }
         }
@@ -166,7 +233,7 @@ public static class EntityFilters
     /// SCRUM-1177: true when <see cref="FromWhere"/> turns the entry into filters: the object form, a path (<c>Crew.IsActive</c>) or a signed-in user value. A caller that applies the other
     /// plain values as equality itself skips these.
     /// </summary>
-    public static bool IsFilterForm(string name, JsonNode? node) => node is JsonObject || IsPath(name) || IsUserValue(node) || IsComputed(name);
+    public static bool IsFilterForm(string name, JsonNode? node) => node is JsonObject || IsPath(name) || IsUserValue(node) || IsComputed(name) || name == OrKey;
 
     /// <summary>SCRUM-1177: true for the value <c>"$user.employeeId"</c> or <c>"$user.name"</c>.</summary>
     public static bool IsUserValue(JsonNode? node) => node is JsonValue v && v.GetValueKind() == JsonValueKind.String && (string)v! is UserEmployeeId or UserName or UserId;
@@ -198,6 +265,8 @@ public static class EntityFilters
     /// The same object when it names no parameter; null when a parameter it names is missing or blank, and the caller then reads no row (fail closed).
     /// SCRUM-1105 (B5): a missing or blank OPTIONAL parameter (<c>"param:projectId?"</c>) drops only the smallest condition that holds it: the entry of a plain value, the operator it is the
     /// value of, or the whole list of an <c>in</c> / <c>notIn</c>; an operator object (or the conditions of a "none" test) left empty drops in turn. The rest of the where stays.
+    /// Inside a "none" test a dropped condition narrows the result: fewer conditions on the related rows match more of them, so fewer rows pass. That is intended (the same as the
+    /// definition without that condition). SCRUM-1194: an OR branch takes required parameters only (<see cref="Validate"/>), since a dropped branch would drop the whole group and widen it.
     /// </summary>
     public static JsonObject? BindParams(JsonObject? where, Func<string, string?> value)
     {
@@ -259,6 +328,7 @@ public static class EntityFilters
         var copy = (JsonObject)conditions.DeepClone();
         foreach (var (name, node) in conditions)
         {
+            if (name == OrKey && node is JsonArray branches) { copy[name] = new JsonArray(branches.Select(b => (JsonNode?)(b is JsonObject branch ? WithUser(branch, user) : b?.DeepClone())).ToArray()); continue; }   // SCRUM-1194
             if (IsUserValue(node) && user?.Value((string)node!) is { } plain) copy[name] = plain;
             else if (node is JsonObject ops)
                 foreach (var (op, value) in ops)
@@ -279,6 +349,7 @@ public static class EntityFilters
         foreach (var (name, node) in where)
         {
             var at = $"{pointer}/{name}";
+            if (name == OrKey) { errors.AddRange(ValidateOr(entity, node, at, catalog, allowParams)); continue; }   // SCRUM-1194
             if (IsPath(name)) { errors.AddRange(ValidatePath(entity, name, node, at, catalog, allowParams)); continue; }
             if (name == ComputedKey) { errors.AddRange(ValidateComputed(entity, node, at)); continue; }
             if (node is JsonObject test && test.ContainsKey(None)) { errors.AddRange(ValidateNone(entity, name, test, at, catalog, allowParams)); continue; }
@@ -297,6 +368,18 @@ public static class EntityFilters
             {
                 var opAt = $"{at}/{op}";
                 if (!Operators.Contains(op)) { errors.Add(new(opAt, "unknown-operator", "Def_Err_Type", $"The operator is one of: {string.Join(", ", Operators)}.")); continue; }
+                if (op == IsNull)   // SCRUM-1194
+                {
+                    if (value is not JsonValue nv || nv.GetValueKind() is not (JsonValueKind.True or JsonValueKind.False)) errors.Add(new(opAt, "wrong-type", "Def_Err_Type", "'null' is true (no value) or false (a value)."));
+                    else if (pi.PropertyType.IsValueType && Nullable.GetUnderlyingType(pi.PropertyType) is null) errors.Add(new(opAt, "wrong-type", "Def_Err_Type", $"'{name}' always has a value, so 'null' cannot test it."));
+                    continue;
+                }
+                if (IsLookup(value))   // SCRUM-1194: a value read through another entity
+                {
+                    if (op is not ("eq" or "ne")) errors.Add(new(opAt, "wrong-type", "Def_Err_Type", $"A value read through another entity goes with 'eq' or 'ne', not '{op}'."));
+                    else errors.AddRange(ValidateLookup((JsonObject)value!, under, name, opAt, catalog, allowParams));
+                    continue;
+                }
                 if (op is "gt" or "gte" or "lt" or "lte" && (under == typeof(string) || under == typeof(bool)))
                     errors.Add(new(opAt, "wrong-type", "Def_Err_Type", $"'{op}' compares numbers and dates, not '{name}'."));
                 if (op is "in" or "notIn")
@@ -473,6 +556,82 @@ public static class EntityFilters
             ? Expression.Call(typeof(Enumerable), nameof(Enumerable.Any), [related.ClrType], rows)
             : Expression.Call(typeof(Enumerable), nameof(Enumerable.Any), [related.ClrType], rows, condition);
         return Expression.Lambda<Func<T, bool>>(Expression.Not(any), x);
+    }
+
+    /// <summary>SCRUM-1194: checks an OR group: a list of 2 to 10 branches, each a valid fixed where of this entity with no OR group of its own.</summary>
+    private static IEnumerable<DefinitionFieldError> ValidateOr(EntityRegistration entity, JsonNode? node, string at, EntityCatalog? catalog, bool allowParams)
+    {
+        if (node is not JsonArray branches || branches.Count is < 2 or > 10 || branches.Any(b => b is not JsonObject { Count: > 0 }))
+            return [new(at, "wrong-type", "Def_Err_Type", $"'{OrKey}' is a list of 2 to 10 conditions (objects in the where grammar).")];
+        var errors = new List<DefinitionFieldError>();
+        for (var i = 0; i < branches.Count; i++)
+        {
+            var branch = (JsonObject)branches[i]!;
+            if (branch.ContainsKey(OrKey)) { errors.Add(new($"{at}/{i}/{OrKey}", "wrong-type", "Def_Err_Type", $"An '{OrKey}' branch has no '{OrKey}' of its own.")); continue; }
+            // a missing optional parameter drops the condition that holds it; inside a branch that would drop the whole group and widen the where, so a branch takes required parameters only
+            if (HasOptionalParam(branch)) { errors.Add(new($"{at}/{i}", "wrong-type", "Def_Err_Type", $"An '{OrKey}' branch takes required parameters only (no '?').")); continue; }
+            errors.AddRange(Validate(entity, branch, $"{at}/{i}", catalog, allowParams));
+        }
+        return errors;
+    }
+
+    private static bool HasOptionalParam(JsonNode? node) => node switch
+    {
+        JsonObject o => o.Any(e => HasOptionalParam(e.Value)),
+        JsonArray a => a.Any(HasOptionalParam),
+        _ => ParamOf(node)?.Optional == true,
+    };
+
+    /// <summary>
+    /// SCRUM-1194: checks a lookup: only in the where of an entity grid or options list (<paramref name="allowParams"/>, where it is resolved); a registered entity, a property readable there of
+    /// the filtered property's type, and a key that is a (required) parameter or a value of the entity's key type.
+    /// </summary>
+    private static IEnumerable<DefinitionFieldError> ValidateLookup(JsonObject lookup, Type under, string name, string at, EntityCatalog? catalog, bool allowParams)
+    {
+        if (!allowParams) return [new(at, "wrong-type", "Def_Err_Type", "A value read through another entity is allowed only in the where of an entity grid or options list.")];
+        var entities = catalog ?? ProductCatalog.Value;
+        var source = entities.Get(EntityJson.Str(lookup["entity"]));
+        if (source is null) return [new($"{at}/entity", "unknown-entity", "Def_Err_UnknownEntity", "The entity of a lookup is not registered.")];
+        var property = EntityJson.Str(lookup["property"]) ?? "";
+        var pi = source.Readable.Contains(property) ? source.ClrType.GetProperty(property) : null;
+        if (pi is null) return [new($"{at}/property", "not-readable", "Def_Err_NotReadable", $"'{property}' is not a readable property of {source.Name}.")];
+        if ((Nullable.GetUnderlyingType(pi.PropertyType) ?? pi.PropertyType) != under) return [new($"{at}/property", "wrong-type", "Def_Err_Type", $"'{source.Name}.{property}' is not of the type of '{name}'.")];
+        var key = lookup["key"];
+        if (ParamOf(key) is { } param)
+        {
+            if (param.Optional) return [new($"{at}/key", "wrong-type", "Def_Err_Type", "The key of a lookup is a required parameter (no '?').")];
+            return [];
+        }
+        if (EntityJson.Convert(source.ClrType.GetProperty(source.KeyProperty)!.PropertyType, key) is EntityJson.NotConvertible or null)
+            return [new($"{at}/key", "wrong-type", "Def_Err_Type", $"The key of a lookup is a parameter or a value of the key of {source.Name}.")];
+        return [];
+    }
+
+    /// <summary>SCRUM-1194: <c>x =&gt; x.Property == null</c> (or <c>!= null</c> for <c>false</c>) over a readable property that can be empty.</summary>
+    private static Expression<Func<T, bool>> NullTest<T>(EntityRegistration entity, GridFilter test, IReadOnlySet<string>? readable) where T : class
+    {
+        var pi = ReadableProperties(typeof(T), entity, readable).FirstOrDefault(p => string.Equals(p.Name, test.Field, StringComparison.OrdinalIgnoreCase))
+            ?? throw new GridQueryException($"'{test.Field}' is not readable.");
+        if (pi.PropertyType.IsValueType && Nullable.GetUnderlyingType(pi.PropertyType) is null) throw new GridQueryException($"'{test.Field}' always has a value.");
+        var x = Expression.Parameter(typeof(T), "x");
+        Expression empty = Expression.Equal(Expression.Property(x, pi), Expression.Constant(null, pi.PropertyType));
+        return Expression.Lambda<Func<T, bool>>(test.Value == "false" ? Expression.Not(empty) : empty, x);
+    }
+
+    /// <summary>SCRUM-1194: <c>x =&gt; branch1 || branch2 ...</c>, each branch the filters of its fixed where (a plain value is equality) under the same rights.</summary>
+    private static Expression<Func<T, bool>> AnyOf<T>(EntityRegistration entity, GridFilter group, EntityCatalog? catalog, IReadOnlySet<string>? readable) where T : class
+    {
+        var branches = JsonNode.Parse(group.Value) as JsonArray ?? throw new GridQueryException($"'{OrKey}' is a list of conditions.");
+        var x = Expression.Parameter(typeof(T), "x");
+        Expression? any = null;
+        foreach (var branch in branches.OfType<JsonObject>())
+        {
+            var filters = FromWhere(branch).Concat(branch.Where(c => !IsFilterForm(c.Key, c.Value)).Select(c => new GridFilter(c.Key, "eq", Text(c.Value)))).ToList();
+            var predicate = Predicate<T>(entity, filters, catalog, readable);
+            var part = predicate is null ? Expression.Constant(true) : Inline(predicate, x);
+            any = any is null ? part : Expression.OrElse(any, part);
+        }
+        return Expression.Lambda<Func<T, bool>>(any ?? Expression.Constant(false), x);
     }
 
     private static IEnumerable<string> Values(JsonNode? node) => node is JsonArray a ? a.Select(Text) : [];

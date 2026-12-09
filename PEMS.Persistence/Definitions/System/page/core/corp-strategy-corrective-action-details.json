@@ -194,7 +194,7 @@
             "blocks": [
               {
                 "type": "link",
-                "href": "/f/corp-strategy-corrective-action-edit/{{params.id}}",
+                "href": "/f/corp-strategy-corrective-action/{{params.id}}",
                 "text": {
                   "fa": "ویرایش",
                   "en": "Edit"
