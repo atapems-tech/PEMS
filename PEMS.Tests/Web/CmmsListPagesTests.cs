@@ -8,7 +8,6 @@ using PEMS.Application.Interfaces;
 using PEMS.Domain.Entities;
 using PEMS.Tests.TestSupport;
 using PEMS.Web.Controllers;
-using PEMS.Web.ViewModels;
 
 namespace PEMS.Tests.Web;
 
