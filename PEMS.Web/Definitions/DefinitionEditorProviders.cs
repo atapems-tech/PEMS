@@ -79,7 +79,7 @@ public sealed class DefinitionSchemaGridProvider(IServiceScopeFactory scopes, Co
 
         IReadOnlyList<SchemaProperty> properties;
         if (ComponentOptions(current, pointer) is { } options)
-            properties = DefinitionSchemas.Merge(options.Declared, DefinitionSchemas.Infer([options.Value], options.Rest));
+            properties = DefinitionSchemas.Merge(options.Declared, DefinitionSchemas.Infer([options.Value], options.Under));
         else
         {
             var db = scope.ServiceProvider.GetRequiredService<PEMSDbContext>();
@@ -122,7 +122,7 @@ public sealed class DefinitionSchemaGridProvider(IServiceScopeFactory scopes, Co
     /// When the pointer is at or under the <c>options</c> of a component instance (an object whose <c>component</c> names a registered component), the manifest's properties at the rest of the pointer,
     /// the options value, and the rest of the pointer under the options. A component definition (<c>def:</c>) or an unknown key has no manifest here (null: the kind's schema is used).
     /// </summary>
-    public (IReadOnlyList<SchemaProperty> Declared, JsonNode? Value, string Rest)? ComponentOptions(JsonNode? payload, string pointer)
+    public (IReadOnlyList<SchemaProperty> Declared, JsonNode? Value, string Under)? ComponentOptions(JsonNode? payload, string pointer)
     {
         if (catalog is null) return null;
         var segments = JsonPointer.Segments(pointer);
