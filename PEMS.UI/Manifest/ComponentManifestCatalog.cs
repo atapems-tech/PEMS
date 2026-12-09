@@ -108,8 +108,12 @@ public sealed class ComponentManifestCatalog(IPemsComponentRegistry registry)
         return result;
     }
 
-    /// <summary>Whether the component's own options declare the option (<c>variant</c> or <c>size</c>: it then maps it itself, its variant table; <c>type</c>: its own meaning, such as a button's HTML type).</summary>
-    public static bool Declares(ComponentManifest manifest, string option) => manifest.Options["properties"] is JsonObject properties && properties.ContainsKey(option);
+    /// <summary>
+    /// Whether the component's own options declare the option (<c>variant</c> or <c>size</c>: it then maps it itself, its variant table; <c>type</c>: its own meaning, such as a button's HTML type).
+    /// SCRUM-1213: the <c>variant</c> the generator adds to every other manifest is marked engine-provided and does not count, so the page engine keeps stamping it.
+    /// </summary>
+    public static bool Declares(ComponentManifest manifest, string option) =>
+        manifest.Options["properties"] is JsonObject properties && properties[option] is { } schema && !(schema is JsonObject o && o[ComponentLook.EngineProvided] is not null);
 
     /// <summary>Whether a declared look option is free text (no enum): its value then takes the look-name check.</summary>
     private static bool IsFreeText(ComponentManifest manifest, string option) =>
