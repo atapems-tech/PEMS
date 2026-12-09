@@ -256,7 +256,7 @@ public sealed class DataGridTests
         var js = Read("PEMS.UI", "wwwroot", "pems-grid.js");
         Assert.Contains("kpi.hidden = true", js);
         Assert.Contains("summaryBtn && kpiVariant.summaryToggle", js);   // Typed Baseline 2026-12-02: only a strip of variant collapsible starts hidden (SCRUM-1024)
-        Assert.Contains("var VARIANTS = { minimal: { iconTools: true, filterToggle: true, searchIcon: true, dock: true }, collapsible: { summaryToggle: true }, toolbar: {}, facets: {} };", js);
+        Assert.Contains("var VARIANTS = { minimal: { iconTools: true, filterToggle: true, searchIcon: true, dock: true }, embedded: { iconTools: true, filterToggle: true, searchIcon: true }, collapsible: { summaryToggle: true }, toolbar: {}, facets: {} };", js);
         Assert.Contains("kind === 'summary'", js);
         Assert.Contains("!isActionStrip(kpi)", js);   // an action bar is never docked as the summary strip
         Assert.Contains("c.type === 'actions'", js);
@@ -405,5 +405,34 @@ public sealed class DataGridTests
             Assert.Contains("'" + name + "'", js);
             Assert.Contains($"data-pems-template=\"{name}\"", templates);
         }
+    }
+
+    [Fact]
+    public void Wave1_fixes_emit_size_embedded_variant_ltr_rtl_pager_valid_tokens_focus_and_abort_guards()
+    {
+        var html = Render(Sample() with { Variant = "embedded", Size = "sm" });
+        Assert.Contains("data-pems-variant=\"embedded\"", html);
+        Assert.Contains("data-pems-size=\"sm\"", html);
+
+        var templates = Read("PEMS.UI", "Components", "PemsScriptTemplates.razor");
+        Assert.Contains("data-act=\"firstPage\" data-slot=\"firstBtn\"><i class=\"bi bi-chevron-double-left\"", templates);
+        Assert.Contains("data-act=\"lastPage\" data-slot=\"lastBtn\"><i class=\"bi bi-chevron-double-right\"", templates);
+        Assert.Contains("class=\"pems-grid__rows\" role=\"rowgroup\"", templates);
+
+        var css = Read("PEMS.UI", "wwwroot", "pems-grid.css");
+        Assert.DoesNotContain("var(--pems-border)", css);
+        Assert.DoesNotContain("var(--pems-hover", css);
+        Assert.Contains("[dir=\"rtl\"] .pems-grid__pg-btn > i", css);
+        Assert.Contains("--_row-bg", css);
+        Assert.Contains(".pems-grid__more.is-dropup .pems-grid__more-menu", css);
+        Assert.Contains(".pems-grid[data-pems-variant=\"embedded\"]", css);
+        Assert.Contains(".pems-grid[data-pems-size=\"sm\"]", css);
+
+        var js = Read("PEMS.UI", "wwwroot", "pems-grid.js");
+        Assert.Contains("embedded:", js);
+        Assert.Contains("AbortController", js);
+        Assert.Contains("syncHeaderState()", js);
+        Assert.Contains("is-dropup", js);
+        Assert.Contains("PERSIAN_DATE_FMT", js);
     }
 }

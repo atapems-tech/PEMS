@@ -908,6 +908,16 @@ public static partial class RegisteredDefinitions
                 "density": {
                   "type": "string",
                   "description": "compact or comfortable (the user can change it and the choice is remembered)"
+                },
+                "variant": {
+                  "type": "string",
+                  "default": "embedded",
+                  "description": "Grid visual variant (default embedded for compact dashboard/child tables)"
+                },
+                "size": {
+                  "type": "string",
+                  "default": "sm",
+                  "description": "Shared Typed Baseline size (sm, md, lg; default sm)"
                 }
               },
               "instances": [
@@ -932,7 +942,9 @@ public static partial class RegisteredDefinitions
                   "settings": {
                     "pageSize": "${pageSize}",
                     "height": "${height}",
-                    "density": "${density}"
+                    "density": "${density}",
+                    "variant": "${variant}",
+                    "size": "${size}"
                   },
                   "inputs": {
                     "id": "${id}",

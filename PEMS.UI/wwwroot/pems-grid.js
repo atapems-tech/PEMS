@@ -19,7 +19,9 @@
     // collapsible (a one-row strip): docked under a minimal grid it starts hidden behind the "Summary counts" toolbar button (summaryToggle, SCRUM-889).
     // toolbar (a one-row action bar): fits its container and its menus open over the content (CSS only).
     // facets (a one-row strip): its counts look clickable (CSS only, SCRUM-846 #622).
-    var VARIANTS = { minimal: { iconTools: true, filterToggle: true, searchIcon: true, dock: true }, collapsible: { summaryToggle: true }, toolbar: {}, facets: {} };
+    var VARIANTS = { minimal: { iconTools: true, filterToggle: true, searchIcon: true, dock: true }, embedded: { iconTools: true, filterToggle: true, searchIcon: true }, collapsible: { summaryToggle: true }, toolbar: {}, facets: {} };
+    var PERSIAN_DATE_FMT = null;
+    try { PERSIAN_DATE_FMT = new Intl.DateTimeFormat('fa-IR-u-ca-persian', { timeZone: 'UTC', year: 'numeric', month: '2-digit', day: '2-digit' }); } catch (e) { }
 
     function tpl(name, values) { return window.PemsTemplate.fill(window.PemsTemplate.clone(name), values || {}); }
     // SCRUM-904: a docked toolbar link keeps no text (only its icon); its label is in aria-label / title
@@ -76,6 +78,8 @@
         var allMatching = false;
         var failed = false;
         var generation = 0;             // a late answer of an older query is ignored
+        var abortCtrl = null;           // SCRUM-1248: cancels superseded in-flight fetches
+        var lastSmallState = null;      // SCRUM-1248: avoids fitViewportHeight reflow on every scroll frame
         var logicalPage = 1;            // SCRUM-868: a short last page cannot be derived from clamped scrollTop
         var cursor = -1;                // SCRUM-845: the row index the keyboard shortcuts act on (-1: none)
         // SCRUM-845 (R2 F-e): the personal settings of the list; without cfg.settings every choice keeps the behaviour of a grid without them
@@ -401,7 +405,6 @@
                 fitRaf = 0;
                 fitViewportHeight();
                 offsets = layoutColumns();
-                buildHeader();
                 draw();
             });
         }
@@ -515,12 +518,19 @@
         function buildHeader() {
             head.textContent = ''; filterRow.textContent = '';
             if (cfg.selectable) {
-                var h = tpl('dg-hcheck'); head.appendChild(h);
-                var box = slot(h, 'check'); box.addEventListener('change', function () { toggleAllLoaded(box.checked); });
-                filterRow.appendChild(tpl('dg-fblank'));
+                var h = tpl('dg-hcheck');
+                h.classList.add('is-pinned', 'is-pinned-start'); h.style.insetInlineStart = '0px';
+                head.appendChild(h);
+                var box = slot(h, 'check');
+                box.setAttribute('aria-label', T.selectAllMatching || T.selected || 'Select all');
+                box.addEventListener('change', function () { toggleAllLoaded(box.checked); });
+                var fb = tpl('dg-fblank');
+                fb.classList.add('is-pinned', 'is-pinned-start'); fb.style.insetInlineStart = '0px';
+                filterRow.appendChild(fb);
             }
             visibleCols().forEach(function (c) {
                 var cell = tpl('dg-hcell', { label: c.header });
+                cell.setAttribute('data-col-key', c.key);
                 var sorted = state.sort.filter(function (s) { return s.key === c.key; })[0];
                 cell.setAttribute('aria-sort', sorted ? (sorted.desc ? 'descending' : 'ascending') : 'none');
                 cell.classList.add('is-align-' + alignOf(c));
@@ -542,6 +552,21 @@
                 filterRow.appendChild(f);
             });
         }
+        function syncHeaderState() {
+            head.querySelectorAll('[data-col-key]').forEach(function (cell) {
+                var key = cell.getAttribute('data-col-key');
+                var sorted = state.sort.filter(function (s) { return s.key === key; })[0];
+                cell.setAttribute('aria-sort', sorted ? (sorted.desc ? 'descending' : 'ascending') : 'none');
+                cell.classList.toggle('is-asc', !!(sorted && !sorted.desc));
+                cell.classList.toggle('is-desc', !!(sorted && sorted.desc));
+            });
+            filterRow.querySelectorAll('input[data-key]').forEach(function (input) {
+                if (document.activeElement === input) return;
+                var key = input.getAttribute('data-key');
+                var want = state.filters[key] || '';
+                if (input.value !== want) input.value = want;
+            });
+        }
         function toggleSort(key, add) {
             var cur = state.sort.filter(function (s) { return s.key === key; })[0];
             var next = !cur ? { key: key, desc: false } : !cur.desc ? { key: key, desc: true } : null;
@@ -552,7 +577,7 @@
         function startResize(e, c) {
             e.preventDefault();
             var startX = e.clientX, startW = c.width, dir = getComputedStyle(root).direction === 'rtl' ? -1 : 1;
-            function move(ev) { c.width = Math.max(60, startW + (ev.clientX - startX) * dir); offsets = layoutColumns(); buildHeader(); draw(); }
+            function move(ev) { c.width = Math.max(60, startW + (ev.clientX - startX) * dir); offsets = layoutColumns(); draw(); }
             function up() { document.removeEventListener('pointermove', move); document.removeEventListener('pointerup', up); remember(); }
             document.addEventListener('pointermove', move); document.addEventListener('pointerup', up);
         }
@@ -575,8 +600,11 @@
         function fetchPage(n) {
             if (pages[n] || inflight[n]) return;
             inflight[n] = true;
+            scroller.setAttribute('aria-busy', 'true');
             var mine = generation;
-            fetch(cfg.url + (cfg.url.indexOf('?') < 0 ? '?' : '&') + query(n).toString(), { headers: { 'Accept': 'application/json' }, credentials: 'same-origin' })
+            var opts = { headers: { 'Accept': 'application/json' }, credentials: 'same-origin' };
+            if (abortCtrl) opts.signal = abortCtrl.signal;
+            fetch(cfg.url + (cfg.url.indexOf('?') < 0 ? '?' : '&') + query(n).toString(), opts)
                 .then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); })
                 .then(function (data) {
                     if (mine !== generation) return;
@@ -585,15 +613,25 @@
                     failed = false;
                     draw();
                 })
-                .catch(function () { if (mine === generation) { failed = true; statusEl.textContent = T.error; } })
-                .then(function () { delete inflight[n]; });
+                .catch(function (err) { if (err && err.name === 'AbortError') return; if (mine === generation) { failed = true; statusEl.textContent = T.error; } })
+                .then(function () {
+                    if (mine === generation) {
+                        delete inflight[n];
+                        if (!Object.keys(inflight).length) scroller.setAttribute('aria-busy', 'false');
+                    }
+                });
         }
         function reload(keepSelection) {
             generation++; pages = {}; inflight = {}; total = null; failed = false; opened = {};
+            if (abortCtrl) { try { abortCtrl.abort(); } catch (e) { } }
+            abortCtrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
             logicalPage = 1;
             if (!keepSelection) clearSelection();
             scroller.scrollTop = 0;
-            offsets = layoutColumns(); buildHeader(); remember();
+            offsets = layoutColumns();
+            if (!head.childNodes.length) buildHeader();
+            else syncHeaderState();
+            remember();
             draw();
             fetchPage(1);
         }
@@ -669,7 +707,9 @@
                 if (i === cursor) row.classList.add('is-cursor');   // SCRUM-845: the row the keyboard shortcuts act on
                 if (cfg.selectable) {
                     var box = tpl('dg-check');
+                    box.classList.add('is-pinned', 'is-pinned-start'); box.style.insetInlineStart = '0px';
                     var cb = slot(box, 'check');
+                    cb.setAttribute('aria-label', T.selected ? fmt(T.selected, i + 1) : ('Row ' + (i + 1)));
                     if (item) { cb.checked = !!selection[id] || allMatching; cb.addEventListener('change', (function (rid) { return function (e) { setSelected(rid, e.target.checked); }; })(id)); } else cb.disabled = true;
                     row.appendChild(box);
                 }
@@ -682,11 +722,16 @@
             measureDetails();
             var shown = failed ? T.error : total === null ? T.loading : total === 0 ? T.empty : fmt(T.rows, total);
             statusEl.textContent = shown;
+            scroller.setAttribute('aria-rowcount', String(count + 1));
+            scroller.setAttribute('aria-colcount', String(vc.length + (cfg.selectable ? 1 : 0)));
             // Auto-height for small tables (<= 8 rows) so sub-tables do not leave blank white space
             var isSmall = !singleRow && total !== null && total <= 8;
-            root.classList.toggle('pems-grid--auto-height', isSmall);
-            if (isSmall) { scroller.style.maxBlockSize = 'none'; scroller.style.blockSize = 'auto'; }
-            else if (!singleRow) { fitViewportHeight(); }
+            if (isSmall !== lastSmallState) {
+                lastSmallState = isSmall;
+                root.classList.toggle('pems-grid--auto-height', isSmall);
+                if (isSmall) { scroller.style.maxBlockSize = 'none'; scroller.style.blockSize = 'auto'; }
+                else if (!singleRow) { fitViewportHeight(); }
+            }
             // Minimalist pagination footer
             if (pagerEl) {
                 var totalPages = total ? Math.max(1, Math.ceil(total / cfg.pageSize)) : 1;
@@ -875,6 +920,11 @@
                             if (g && g !== lastGroup) { menu.appendChild(tpl('dg-menu-group', { text: g })); lastGroup = g; }
                             appendAction(a, menu, 'menu');
                         });
+                        more.addEventListener('toggle', function () {
+                            if (!more.open) return;
+                            var r = more.getBoundingClientRect(), sr = scroller.getBoundingClientRect();
+                            more.classList.toggle('is-dropup', sr.bottom - r.bottom < 180 && r.top - sr.top > 140);
+                        });
                         box.appendChild(more);
                     }
                 } else {
@@ -883,6 +933,11 @@
                         var more2 = tpl('dg-row-more', { toggle: { attrs: { title: T.more, 'aria-label': T.more } } });
                         var menu2 = slot(more2, 'menu');
                         actions.slice(1).forEach(function (a) { appendAction(a, menu2, 'menu'); });
+                        more2.addEventListener('toggle', function () {
+                            if (!more2.open) return;
+                            var r = more2.getBoundingClientRect(), sr = scroller.getBoundingClientRect();
+                            more2.classList.toggle('is-dropup', sr.bottom - r.bottom < 180 && r.top - sr.top > 140);
+                        });
                         box.appendChild(more2);
                     }
                 }
@@ -926,8 +981,8 @@
                     if (c.type === 'bool') text = v ? '✓' : '';
                     else if (c.type === 'date') {
                         var iso = String(v).slice(0, 10);
-                        if (isFa && /^\d{4}-\d{2}-\d{2}$/.test(iso)) {
-                            try { text = new Intl.DateTimeFormat('fa-IR-u-ca-persian', { timeZone: 'UTC', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(iso + 'T12:00:00Z')); }
+                        if (isFa && PERSIAN_DATE_FMT && /^\d{4}-\d{2}-\d{2}$/.test(iso)) {
+                            try { text = PERSIAN_DATE_FMT.format(new Date(iso + 'T12:00:00Z')); }
                             catch (e) { text = iso; }
                         } else text = iso;
                     }
@@ -1070,14 +1125,14 @@
             var views = store(viewsKey) || {};
             Object.keys(views).sort().forEach(function (name) {
                 var item = tpl('dg-view-item', { name: name, remove: T.delete });
-                slot(item, 'name').addEventListener('click', function () { applyView(views[name], false); panel.hidden = true; searchEl.value = state.search; reload(); });
+                slot(item, 'name').addEventListener('click', function () { applyView(views[name], false); panel.hidden = true; searchEl.value = state.search; buildHeader(); reload(); });
                 slot(item, 'remove').addEventListener('click', function () { delete views[name]; store(viewsKey, views); drawViews(); });
                 panel.appendChild(item);
             });
             server.views.forEach(function (v) {
                 var label = v.scope === 'user' ? v.name : v.name + ' (' + v.scope.slice(5) + ')';
                 var item = tpl('dg-view-item', { name: label, remove: T.delete });
-                slot(item, 'name').addEventListener('click', function () { var st = parseState(v.state); if (!st) return; applyView(st, false); panel.hidden = true; searchEl.value = state.search; reload(); });
+                slot(item, 'name').addEventListener('click', function () { var st = parseState(v.state); if (!st) return; applyView(st, false); panel.hidden = true; searchEl.value = state.search; buildHeader(); reload(); });
                 slot(item, 'remove').addEventListener('click', function () {
                     postForm('/a/grid-view-delete', { viewsKey: cfg.viewsKey, name: v.name, scope: v.scope })
                         .then(function () { loadServerViews(drawViews); });
@@ -1290,7 +1345,7 @@
     function boot() {
         scan(document);
         wireGlobalFormModals();
-        new MutationObserver(function (list) { list.forEach(function (m) { m.addedNodes.forEach(function (n) { if (n.nodeType === 1) { if (n.matches && n.matches('[data-pems-grid]')) init(n); scan(n); } }); }); }).observe(document.body, { childList: true, subtree: true });
+        new MutationObserver(function (list) { list.forEach(function (m) { if (m.target && m.target.closest && m.target.closest('[data-pems-grid-ready]')) return; m.addedNodes.forEach(function (n) { if (n.nodeType === 1) { if (n.matches && n.matches('[data-pems-grid]')) init(n); scan(n); } }); }); }).observe(document.body, { childList: true, subtree: true });
     }
     window.PemsGrid = { init: init, scan: scan };
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);

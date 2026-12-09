@@ -641,6 +641,12 @@
           "null"
         ]
       },
+      "size": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
       "selectable": {
         "type": "boolean"
       },
@@ -1076,15 +1082,6 @@
           "object",
           "null"
         ]
-      },
-      "size": {
-        "enum": [
-          "sm",
-          "md",
-          "lg"
-        ],
-        "default": "md",
-        "x-pems-engine": true
       }
     },
     "required": [
@@ -1242,10 +1239,10 @@
     "height",
     "density",
     "variant",
+    "size",
     "selectable",
     "css",
-    "fit",
-    "size"
+    "fit"
   ],
   "inputs": [
     "id",

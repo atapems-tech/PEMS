@@ -2,9 +2,15 @@
 @attribute [PEMS.UI.Rendering.PemsComponent("data-grid", Category = "data", Icon = "bi-grid-3x3-gap")]
 @using System.Text.Json
 @inject IPemsLocale Locale
-<div @attributes="Options.Attributes" class="@Join("pems-grid", Options.Css)" id="@Options.Id" data-pems-grid="" data-pems-variant="@PEMS.UI.Rendering.ComponentLook.Named(Options.Variant)" data-config="@Config()"></div>
+<div @attributes="Options.Attributes" class="@Join("pems-grid", Options.Css)" id="@Options.Id" data-pems-grid="" data-pems-variant="@PEMS.UI.Rendering.ComponentLook.Named(Options.Variant)" data-pems-size="@Options.Size" data-config="@Config()"></div>
 @code {
     [Parameter, EditorRequired] public DataGridOptions Options { get; set; } = default!;
+
+    private static readonly JsonSerializerOptions ConfigJsonOptions = new()
+    {
+        PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+        DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull
+    };
 
     private static string Join(params string?[] parts) => string.Join(" ", parts.Where(p => !string.IsNullOrWhiteSpace(p)).Select(p => p!.Trim()));
 
@@ -56,6 +62,6 @@
                 summary = T(t.Summary), previous = T(t.Previous), next = T(t.Next), page = T(t.Page), pageSize = T(t.PageSize), all = T(t.All), resetColumns = T(t.ResetColumns), first = T(t.First), last = T(t.Last), showing = T(t.Showing)
             }
         };
-        return JsonSerializer.Serialize(config, new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase, DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull });
+        return JsonSerializer.Serialize(config, ConfigJsonOptions);
     }
 }
