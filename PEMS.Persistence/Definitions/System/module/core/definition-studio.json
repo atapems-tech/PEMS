@@ -1,0 +1,17 @@
+{
+  "kind": "module",
+  "key": "definition-studio",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Definition studio",
+    "fa": "استودیوی تعریف‌ها"
+  },
+  "description": {
+    "en": "Whether the Definition studio (the administrators' sidebar group and landing page for changing definitions without a build) is switched on. With enabled false every definition whose key starts with \"definition-studio\" is hidden; the definition tools themselves stay.",
+    "fa": "روشن یا خاموش بودن استودیوی تعریف‌ها (گروه منو و صفحه‌ی آغاز مدیران برای تغییر تعریف‌ها بدون ساخت دوباره). با enabled برابر false همه‌ی تعریف‌هایی که کلیدشان با «definition-studio» شروع می‌شود پنهان می‌شوند؛ خود ابزارهای تعریف می‌مانند."
+  },
+  "payload": {
+    "enabled": true
+  }
+}

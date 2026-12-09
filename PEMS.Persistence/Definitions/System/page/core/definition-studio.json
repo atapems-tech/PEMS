@@ -1,0 +1,230 @@
+{
+  "kind": "page",
+  "key": "definition-studio",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Definition studio",
+    "fa": "استودیوی تعریف‌ها"
+  },
+  "description": {
+    "en": "How an administrator changes forms, pages and menus without a build, with the tools (SCRUM-1221)",
+    "fa": "روش تغییر فرم‌ها، صفحه‌ها و منوها بدون ساخت دوباره، همراه با ابزارها (SCRUM-1221)"
+  },
+  "payload": {
+    "layout": "detail-page",
+    "route": "definition-studio",
+    "permission": "Definitions.View",
+    "regions": {
+      "content": [
+        {
+          "id": "studio",
+          "component": "content-blocks",
+          "inputs": {
+            "id": "definition-studio",
+            "blocks": [
+              {
+                "type": "heading",
+                "level": 2,
+                "text": {
+                  "en": "Change forms, pages and menus without a build",
+                  "fa": "تغییر فرم‌ها، صفحه‌ها و منوها بدون ساخت دوباره"
+                }
+              },
+              {
+                "type": "text",
+                "text": {
+                  "en": "Forms, pages, menus, lists and actions are definitions stored in the database. An administrator changes them here; the next request shows the change, with no build, no deployment and no restart.",
+                  "fa": "فرم‌ها، صفحه‌ها، منوها، فهرست‌ها و کنش‌ها تعریف‌هایی هستند که در پایگاه داده نگه داشته می‌شوند. مدیر آن‌ها را این‌جا تغییر می‌دهد و درخواست بعدی تغییر را نشان می‌دهد؛ بدون ساخت دوباره، بدون استقرار و بدون راه‌اندازی دوباره."
+                }
+              },
+              {
+                "type": "heading",
+                "level": 3,
+                "text": {
+                  "en": "Four steps",
+                  "fa": "چهار گام"
+                }
+              },
+              {
+                "type": "list",
+                "ordered": true,
+                "items": [
+                  {
+                    "en": "Open: find the definition in the definition workbench and open it in the editor (Edit on its row); the page, form and menu designers edit the same draft without JSON.",
+                    "fa": "باز کردن: تعریف را در میز کار تعریف‌ها پیدا کنید و با «ویرایش» در ردیف آن، در ویرایشگر باز کنید؛ طراح صفحه، فرم و منو همان پیش‌نویس را بدون JSON ویرایش می‌کنند."
+                  },
+                  {
+                    "en": "Check: open the preview of the draft (/preview/definition?ref=…; the page designer has the buttons for Persian and English) and see it as a user will.",
+                    "fa": "بررسی: پیش‌نمایش پیش‌نویس را باز کنید (‎/preview/definition?ref=…‎؛ طراح صفحه دکمه‌های فارسی و انگلیسی را دارد) و آن را همان‌طور که کاربر می‌بیند ببینید."
+                  },
+                  {
+                    "en": "Publish: Publish validates the draft, saves it as a new version and clears the cache of its kind, so the next request shows the change. The editor can roll a definition back to an earlier version.",
+                    "fa": "انتشار: «انتشار» پیش‌نویس را اعتبارسنجی می‌کند، آن را به‌عنوان نسخه‌ی تازه ذخیره می‌کند و حافظه‌ی نهان همان نوع را پاک می‌کند تا درخواست بعدی تغییر را نشان دهد. ویرایشگر می‌تواند تعریف را به نسخه‌ی پیشین برگرداند."
+                  },
+                  {
+                    "en": "Move: to bring the change to another site, run it as a migrator package in the migrator center there; the run keeps a backup point first.",
+                    "fa": "انتقال: برای بردن تغییر به سایت دیگر، آن را در مرکز مهاجرت آن سایت به‌صورت بسته‌ی مهاجرت اجرا کنید؛ اجرا پیش از هر چیز یک نقطه‌ی پشتیبان نگه می‌دارد."
+                  }
+                ]
+              },
+              {
+                "type": "alert",
+                "tone": "warning",
+                "title": {
+                  "en": "Before you publish",
+                  "fa": "پیش از انتشار"
+                },
+                "text": {
+                  "en": "A published change reaches every user at once. Check it in the preview first; product definitions you change are kept on upgrade and can be reset to the shipped version from the editor.",
+                  "fa": "تغییر منتشرشده بی‌درنگ به همه‌ی کاربران می‌رسد. اول آن را در پیش‌نمایش بررسی کنید؛ تعریف‌های محصول که تغییر می‌دهید در به‌روزرسانی نگه داشته می‌شوند و از ویرایشگر می‌توان آن‌ها را به نسخه‌ی اصلی برگرداند."
+                }
+              },
+              {
+                "type": "heading",
+                "level": 3,
+                "text": {
+                  "en": "Tools",
+                  "fa": "ابزارها"
+                }
+              },
+              {
+                "type": "cards",
+                "columns": 3,
+                "cards": [
+                  {
+                    "icon": "bi-tools",
+                    "title": {
+                      "en": "Definition workbench",
+                      "fa": "میز کار تعریف‌ها"
+                    },
+                    "text": {
+                      "en": "Every definition with its draft, versions and status: edit, validate, publish and discard.",
+                      "fa": "همه‌ی تعریف‌ها با پیش‌نویس، نسخه‌ها و وضعیت: ویرایش، اعتبارسنجی، انتشار و کنار گذاشتن."
+                    },
+                    "links": [
+                      {
+                        "href": "/p/definition-workbench",
+                        "label": {
+                          "en": "Open",
+                          "fa": "باز کردن"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "icon": "bi-collection",
+                    "title": {
+                      "en": "Definition kinds",
+                      "fa": "انواع تعریف"
+                    },
+                    "text": {
+                      "en": "The kinds of definitions (form, page, menu, action, data source, ...) and how much each one stores.",
+                      "fa": "انواع تعریف (فرم، صفحه، منو، کنش، منبع داده و ...) و حجم ذخیره‌ی هرکدام."
+                    },
+                    "links": [
+                      {
+                        "href": "/p/definition-kinds",
+                        "label": {
+                          "en": "Open",
+                          "fa": "باز کردن"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "icon": "bi-menu-button-wide",
+                    "title": {
+                      "en": "Sidebar menu designer",
+                      "fa": "طراح منوی کناری"
+                    },
+                    "text": {
+                      "en": "Add, move and rename the items of the product sidebar, then publish the menu.",
+                      "fa": "افزودن، جابه‌جایی و تغییر نام آیتم‌های منوی کناری و سپس انتشار منو."
+                    },
+                    "links": [
+                      {
+                        "href": "/p/designer-menu?ref=core:menu:sidebar-menu",
+                        "label": {
+                          "en": "Open",
+                          "fa": "باز کردن"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "icon": "bi-grid-3x3-gap",
+                    "title": {
+                      "en": "Component catalog",
+                      "fa": "فهرست مؤلفه‌ها"
+                    },
+                    "text": {
+                      "en": "The building blocks a page or form can use, with their settings and inputs.",
+                      "fa": "اجزایی که صفحه یا فرم می‌تواند به کار ببرد، با تنظیمات و ورودی‌هایشان."
+                    },
+                    "links": [
+                      {
+                        "href": "/p/component-catalog",
+                        "label": {
+                          "en": "Open",
+                          "fa": "باز کردن"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "icon": "bi-upload",
+                    "title": {
+                      "en": "Import a definition",
+                      "fa": "ورود یک تعریف"
+                    },
+                    "text": {
+                      "en": "Bring in a definition file as a draft, then check and publish it.",
+                      "fa": "یک فایل تعریف را به‌صورت پیش‌نویس وارد کنید و سپس بررسی و منتشر کنید."
+                    },
+                    "links": [
+                      {
+                        "href": "/f/definition-import",
+                        "label": {
+                          "en": "Open",
+                          "fa": "باز کردن"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "icon": "bi-box-seam",
+                    "title": {
+                      "en": "Migrator center",
+                      "fa": "مرکز مهاجرت"
+                    },
+                    "text": {
+                      "en": "Packages run on this site with their backup point and result; run a package to bring changes from another site.",
+                      "fa": "بسته‌های اجراشده در این سایت با نقطه‌ی پشتیبان و نتیجه؛ برای آوردن تغییرات سایت دیگر یک بسته اجرا کنید."
+                    },
+                    "links": [
+                      {
+                        "href": "/p/migrator-history",
+                        "label": {
+                          "en": "Open",
+                          "fa": "باز کردن"
+                        }
+                      },
+                      {
+                        "href": "/f/migrator-run",
+                        "label": {
+                          "en": "Run a package",
+                          "fa": "اجرای بسته"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}
