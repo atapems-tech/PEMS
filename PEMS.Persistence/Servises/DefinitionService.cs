@@ -628,7 +628,7 @@ public sealed class DefinitionService : IDefinitionService, IDefinitionShipper, 
             foreach (var def in candidates)
             {
                 if (shipped.Contains((def.Kind, def.AppKey, def.Key)) || def.PublishedVersion is not { } published) continue;
-                var registered = def.AppKey == RegisteredDefinitions.AppKey && RegisteredDefinitions.Has(def.Kind, def.Key);   // SCRUM-1245: a System row of a template or layout now in code
+                var registered = def.AppKey == RegisteredDefinitions.AppKey && RegisteredDefinitions.Has(def.Kind, def.Key);   // SCRUM-1245/1246: a System row of a template, layout or menu now in code
                 if (!registered && !kind.SupersededByConvention(def.Key, published.PayloadJson)) continue;
                 var now = DateTime.UtcNow;
                 published.Status = DefinitionStatus.Retired;          // the rows stay (history, a roll-back); the engine now derives the definition

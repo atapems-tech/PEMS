@@ -186,11 +186,10 @@ public sealed class MenuDefinitionsTests
     public void The_module_menus_ship_with_their_root_section_hidden_until_the_owner_decides(string module)
     {
         // B12 (SCRUM-1142): the sidebar is the only sidebar now; the eight module menus keep today's look (not shown) until SCRUM-1143 is decided
-        var dir = new DirectoryInfo(AppContext.BaseDirectory);
-        while (dir is not null && !Directory.Exists(Path.Combine(dir.FullName, "PEMS.Persistence", "Definitions", "System", "menu", "core"))) dir = dir.Parent;
-        var json = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(Path.Combine(dir!.FullName, "PEMS.Persistence", "Definitions", "System", "menu", "core", module + "-menu.json")))!;
-        var payload = json["payload"]!.ToJsonString();
-        var items = MenuDefinitions.From([new PublishedDefinition("menu", module + "-menu", "core", 1, payload, "h")]);
+        // SCRUM-1246: the module menus are generated (ModuleMenus); every link gets a title so none is left out here
+        var generated = ModuleMenus.GenerateAsync(new HashSet<string>(), _ => Task.FromResult<string?>("{\"en\":\"Page\",\"fa\":\"صفحه\"}")).GetAwaiter().GetResult();
+        var items = MenuDefinitions.From(generated.Where(d => d.Key == module + "-menu"));
+        Assert.NotEmpty(items);
         Assert.All(items.Where(i => i.ParentKey == null), i => Assert.True(i.HiddenByDefault, i.Key));
         Assert.All(items.Where(i => i.ParentKey != null), i => Assert.False(i.HiddenByDefault, i.Key));
     }

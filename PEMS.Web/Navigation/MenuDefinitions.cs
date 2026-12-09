@@ -207,7 +207,14 @@ public static class SidebarMenuSync
 {
     public static async Task<int> ApplyAsync(IServiceProvider services, CancellationToken ct = default)
     {
-        var items = MenuDefinitions.From(await services.GetRequiredService<IDefinitionStore>().ListPublishedAsync("menu", ct: ct))
+        var store = services.GetRequiredService<IDefinitionStore>();
+        var menus = (await store.ListPublishedAsync("menu", ct: ct)).ToList();
+        // SCRUM-1246: plus the generated module menus no stored menu replaces (a switched-off module has none: its pages are hidden, and so is its menu)
+        var modules = services.GetService<ModuleSwitch>();
+        var stored = menus.Select(m => m.Key).ToHashSet(StringComparer.Ordinal);
+        foreach (var generated in await ModuleMenus.GenerateAsync(stored, async page => (await store.GetPublishedAsync("page", page, ct: ct))?.TitleJson))
+            if (modules?.IsDisabled(generated.Key) != true) menus.Add(generated);
+        var items = MenuDefinitions.From(menus)
             .GroupBy(f => f.Key, StringComparer.OrdinalIgnoreCase).Select(g => g.First()).ToList();
         return await services.GetRequiredService<PEMS.Application.Interfaces.INavigationMenuService>().SyncDefaultsAsync(items, ct, NavigationMenuDefaults.RetiredKeys);
     }
