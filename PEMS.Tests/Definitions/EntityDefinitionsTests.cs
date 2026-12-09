@@ -1632,6 +1632,49 @@ public sealed class EntityDefinitionsTests
         Assert.Equal(new[] { 1 }, await ParamIds(grid, """{ "$or": [ { "CrewId": "param:c" }, { "EmployeeId": 9 } ] }""", ("f.c", "eq:1")));
     }
 
+    // SCRUM-1146: a template preview: the {{tokens}} of text fields filled from the definition's values
+    private static readonly EntityCatalog Templates = new EntityCatalog().Add<LetterTemplate>("LetterTemplateId", e => e.Readable("Name", "LetterType", "Subject", "Body", "Priority"));
+    private const string TemplateValues = """{ "fields": ["Subject", "Body"], "html": ["Body"], "values": { "ParentSubject": "A & B", "UserName": { "en": "Sample <User>", "fa": "کاربر نمونه" }, "Date": "$today", "LetterType": { "field": "LetterType", "default": "Outgoing" } } }""";
+
+    [Fact]
+    public async Task A_grid_template_fills_the_tokens_of_text_fields_from_the_definition_values()
+    {
+        var (scopes, db) = Setup();
+        using (var ctx = PemsDbContextFactory.CreateInMemory(db))
+        {
+            ctx.LetterTemplates.AddRange(
+                new LetterTemplate { LetterTemplateId = 1, Name = "Reply", LetterType = "Incoming", Subject = "Re {{ParentSubject}} ({{ lettertype }})", Body = "<p>{{UserName}} {{Unknown}}</p>" },
+                new LetterTemplate { LetterTemplateId = 2, Name = "Plain", LetterType = null, Subject = "{{LetterType}} on {{Date}} by {{UserName}}", Body = null });
+            ctx.SaveChanges();
+        }
+        async Task<List<Dictionary<string, object?>>> Rows(string culture, string? template = TemplateValues)
+        {
+            var parameters = new Dictionary<string, string?> { ["entity"] = "LetterTemplate", ["fields"] = """["Name","LetterType","Subject","Body"]""" };
+            if (template is not null) parameters["template"] = template;
+            return (await new EntityGridProvider(scopes, Templates).QueryAsync(new GridDataRequest(GridRequest.FromQuery([]), culture, ["x"], "x", parameters), CancellationToken.None)).Items
+                .Cast<Dictionary<string, object?>>().OrderBy(r => Convert.ToInt32(r["letterTemplateId"], CultureInfo.InvariantCulture)).ToList();
+        }
+        var today = DateTime.Today.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+        var en = await Rows("en");
+        Assert.Equal("Re A & B (Incoming)", en[0]["subject"]);                                // a plain text field: the value as it is; a token in any case; another field of the row
+        Assert.Equal("<p>Sample &lt;User&gt; {{Unknown}}</p>", en[0]["body"]);               // an html field: the value encoded; a token without a value stays
+        Assert.Equal($"Outgoing on {today} by Sample <User>", en[1]["subject"]);            // an empty field gives its default; "$today"
+        Assert.Null(en[1]["body"]);
+        Assert.Equal($"Outgoing on {today} by کاربر نمونه", (await Rows("fa"))[1]["subject"]);   // a fa/en value in the request's language
+        Assert.Equal("Re {{ParentSubject}} ({{ lettertype }})", (await Rows("en", null))[0]["subject"]);   // without the input: the text as stored
+
+        string[] Codes(string template) => new EntityGridProvider(null!, Templates).ValidateParameters(JsonNode.Parse($$"""{ "entity": "LetterTemplate", "fields": ["Name","LetterType","Subject","Body"], "template": {{template}} }""")!.AsObject())
+            .Select(e => e.Pointer + " " + e.Code).ToArray();
+        Assert.Empty(Codes(TemplateValues));
+        Assert.Equal(["/template wrong-type"], Codes("\"Subject\""));
+        Assert.Equal(["/template wrong-type"], Codes("""{ "fields": [], "values": { } }"""));
+        Assert.Equal(["/template/fields not-exposed"], Codes("""{ "fields": ["Priority"], "values": { } }"""));          // not a field of this data source
+        Assert.Equal(["/template/html not-exposed"], Codes("""{ "fields": ["Subject"], "html": ["Body"], "values": { } }"""));
+        Assert.Equal(["/template/values/Bad1 wrong-type"], Codes("""{ "fields": ["Subject"], "values": { "Bad1": "x" } }"""));
+        Assert.Equal(["/template/values/A wrong-type"], Codes("""{ "fields": ["Subject"], "values": { "A": 5 } }"""));
+        Assert.Equal(["/template/values/A/field not-exposed"], Codes("""{ "fields": ["Subject"], "values": { "A": { "field": "Priority" } } }"""));
+    }
+
     [Fact]
     public void A_parameter_is_accepted_in_a_grid_or_options_where_only()
     {

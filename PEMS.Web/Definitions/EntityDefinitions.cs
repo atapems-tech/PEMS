@@ -680,6 +680,83 @@ internal static class EntityLookups
 }
 
 /// <summary>
+/// SCRUM-1146: an entity grid's <c>template</c>: <c>{ "fields": ["Subject", "Body"], "html": ["Body"], "values": { "UserName": { "en": "Sample User", "fa": "کاربر نمونه" }, "Date": "$today",
+/// "LetterType": { "field": "LetterType", "default": "Outgoing" } } }</c>. Each <c>{{name}}</c> token (letters only, any case) of the listed text fields is replaced by its value: a text, a fa/en
+/// text in the request's language, <c>"$today"</c> (yyyy-MM-dd) or another field of the row (with a default when it is empty). A field in <c>html</c> gets the values HTML-encoded. A token
+/// without a value stays as it is. The fields are fields of the data source; nothing else is read.
+/// </summary>
+public static class TextTemplate
+{
+    private static readonly System.Text.RegularExpressions.Regex Token = new(@"\{\{\s*([A-Za-z]+)\s*\}\}", System.Text.RegularExpressions.RegexOptions.CultureInvariant);
+    public const string Today = "$today";
+
+    public static IEnumerable<DefinitionFieldError> Validate(JsonNode node, EntityRegistration entity, IReadOnlyCollection<string> fields)
+    {
+        if (node is not JsonObject t || t["fields"] is not JsonArray { Count: > 0 } names || t["values"] is not JsonObject values || t["html"] is not (null or JsonArray))
+        {
+            yield return new("/template", "wrong-type", "Def_Err_Type", "template is { fields: [text fields], values: { name: value }, html: [fields] }.");
+            yield break;
+        }
+        var listed = names.Select(EntityJson.Str).ToList();
+        foreach (var f in listed)
+            if (f is null || !fields.Contains(f, StringComparer.Ordinal) || entity.ClrType.GetProperty(f)?.PropertyType != typeof(string))
+                yield return new("/template/fields", "not-exposed", "Def_Err_NotReadable", $"'{f}' is not a text field of this data source.");
+        foreach (var f in (t["html"] as JsonArray ?? []).Select(EntityJson.Str))
+            if (f is null || !listed.Contains(f, StringComparer.Ordinal)) yield return new("/template/html", "not-exposed", "Def_Err_NotReadable", $"'{f}' is not one of the template fields.");
+        foreach (var (name, value) in values)
+        {
+            var at = $"/template/values/{name}";
+            if (!Token.IsMatch("{{" + name + "}}")) { yield return new(at, "wrong-type", "Def_Err_Type", "A token name is letters only."); continue; }
+            if (value is JsonValue v && v.GetValueKind() == JsonValueKind.String) continue;
+            if (value is JsonObject o && o.ContainsKey("field"))
+            {
+                if (EntityJson.Str(o["field"]) is not { } field || !fields.Contains(field, StringComparer.Ordinal)) yield return new($"{at}/field", "not-exposed", "Def_Err_NotReadable", "The field is a field of this data source.");
+                if (o["default"] is { } d && !(d is JsonValue dv && dv.GetValueKind() == JsonValueKind.String))
+                {
+                    var labelErrors = new List<DefinitionFieldError>();
+                    DataSourceDefinitionKind.CheckLabel(d, $"{at}/default", labelErrors);
+                    foreach (var e in labelErrors) yield return e;
+                }
+                continue;
+            }
+            var errors = new List<DefinitionFieldError>();
+            if (value is JsonObject) DataSourceDefinitionKind.CheckLabel(value, at, errors);
+            else errors.Add(new(at, "wrong-type", "Def_Err_Type", "A value is a text, a fa/en text, \"$today\" or { field, default }."));
+            foreach (var e in errors) yield return e;
+        }
+    }
+
+    /// <summary>Fills the template fields of one row (its keys are the camel-case field names).</summary>
+    public static void Fill(JsonObject template, IDictionary<string, object?> row, string? culture)
+    {
+        var values = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var (name, node) in template["values"] as JsonObject ?? new JsonObject())
+            if (Value(node, row, culture) is { } value) values[name] = value;
+        var html = (template["html"] as JsonArray ?? []).Select(EntityJson.Str).OfType<string>().ToHashSet(StringComparer.Ordinal);
+        foreach (var field in (template["fields"] as JsonArray ?? []).Select(EntityJson.Str).OfType<string>())
+        {
+            var key = EntityCatalog.Camel(field);
+            if (row.TryGetValue(key, out var text) && text is string s) row[key] = Apply(s, values, html.Contains(field));
+        }
+    }
+
+    /// <summary>The text with each known token replaced (HTML-encoded when <paramref name="htmlEncode"/>); an unknown token stays as it is.</summary>
+    public static string Apply(string text, IReadOnlyDictionary<string, string> values, bool htmlEncode)
+        => Token.Replace(text, m => values.TryGetValue(m.Groups[1].Value, out var v) ? (htmlEncode ? System.Net.WebUtility.HtmlEncode(v) : v) : m.Value);
+
+    private static string? Value(JsonNode? node, IDictionary<string, object?> row, string? culture)
+    {
+        if (node is JsonValue v && v.GetValueKind() == JsonValueKind.String) return (string)v! == Today ? DateTime.Today.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) : (string)v!;
+        if (node is JsonObject o && o.ContainsKey("field"))
+        {
+            var shown = row.TryGetValue(EntityCatalog.Camel(EntityJson.Str(o["field"]) ?? ""), out var raw) ? EntityJson.Show(raw) : "";
+            return shown.Length > 0 ? shown : Value(o["default"], row, culture);
+        }
+        return node is JsonObject label ? label.Deserialize<TranslatableText>(PemsJson.Options)?.Resolve(CultureInfo.InvariantCulture, culture) : null;
+    }
+}
+
+/// <summary>
 /// SCRUM-1054 (E2): the label of a row, one formatter for entity-options, grid lookups and the grid's <c>labels</c> columns. A label is a property name (<c>"Name"</c>, as before) or a
 /// template with <c>{Property}</c> placeholders (<c>"{Code} - {Name}"</c>, <c>"{FirstName} {LastName}"</c>). An empty placeholder drops itself and the literal text that joins it to its
 /// neighbour, so <c>"{Code} - {Name}"</c> without a code reads <c>"Name"</c>; the text before the first and after the last placeholder stays only when that placeholder is shown. A label reads only the
@@ -956,6 +1033,8 @@ public sealed class EntityGridProvider(IServiceScopeFactory scopes, EntityCatalo
                 if (!EntityLabel.IsWellFormed(template) || EntityLabel.Fields(template).Any(f => !fields.Contains(f, StringComparer.Ordinal)))
                     errors.Add(new($"/labels/{i}/template", "not-exposed", "Def_Err_NotReadable", "The template names only fields of this data source ({FirstName} {LastName})."));
             }
+        // SCRUM-1146: text fields whose {{name}} tokens are filled from the definition's values (a template preview with sample values)
+        if (parameters["template"] is { } templateNode) errors.AddRange(TextTemplate.Validate(templateNode, entity, fields));
         return errors;
     }
 
@@ -1044,6 +1123,9 @@ public sealed class EntityGridProvider(IServiceScopeFactory scopes, EntityCatalo
                 var template = EntityJson.Str(lb["template"]) ?? "";
                 foreach (var row in items) row[EntityJson.Str(lb["name"])!] = EntityLabel.Format(template, f => EntityJson.Show(row.GetValueOrDefault(EntityCatalog.Camel(f))));
             }
+        // SCRUM-1146: the {{name}} tokens of the template fields, filled from the definition's values (fields already read and covered above)
+        if (JsonNode.Parse(request.Parameters.GetValueOrDefault("template") ?? "null") is JsonObject textTemplate)
+            foreach (var row in items) TextTemplate.Fill(textTemplate, row, request.Culture);
         // SCRUM-1177 (B9): computed columns, worked out per row of this page by the expression engine over the row's fields (already read and covered above), the values the rule
         // expressions see (numbers as numbers, dates as text); an expression that fails on a row leaves that cell empty
         foreach (var (name, expression, _) in computed)
