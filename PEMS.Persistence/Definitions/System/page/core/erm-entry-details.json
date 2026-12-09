@@ -506,6 +506,31 @@
                 },
                 "width": 140,
                 "type": "number"
+              },
+              {
+                "key": "lastValue",
+                "header": {
+                  "fa": "آخرین مقدار",
+                  "en": "Latest value"
+                },
+                "width": 140,
+                "type": "number"
+              },
+              {
+                "key": "kriState",
+                "header": {
+                  "fa": "وضعیت",
+                  "en": "State"
+                },
+                "width": 140,
+                "type": "badge",
+                "tones": {
+                  "NO_DATA": "neutral",
+                  "NORMAL": "success",
+                  "WARNING": "warning",
+                  "TOLERANCE": "warning",
+                  "BREACH": "danger"
+                }
               }
             ]
           }

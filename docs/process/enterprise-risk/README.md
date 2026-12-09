@@ -54,12 +54,13 @@ All files are `PEMS.Persistence/Definitions/System/{kind}/core/erm-*.json` (appK
 | Part | Definitions |
 |---|---|
 | Permissions and roles | `permission-set/erm-access`: `Erm.View`, `Erm.Identify`, `Erm.Manage`, `Erm.Approve`, `Erm.Audit`, `Erm.Configure`; roles `Erm.RiskManager`, `Erm.RiskExpert`, `Erm.RiskOwner`, `Erm.Committee`, `Erm.Auditor` |
-| Value lists (16) | `erm-entry-type`, `-origin`, `-level`, `-strategy`, `-assessment-kind`, `-control-type`, `-action-state`, `-period`, `-direction`, `-appetite-level`, `-audit-kind`, `-audit-result`, `-finding-class`, `-report-validity`, `-declaration-result`, `-dimension` (record type + rows + options) |
+| Value lists (17) | `erm-entry-type`, `-origin`, `-level`, `-strategy`, `-assessment-kind`, `-control-type`, `-action-state`, `-period`, `-direction`, `-appetite-level`, `-audit-kind`, `-audit-result`, `-finding-class`, `-report-validity`, `-declaration-result`, `-dimension`, `-kri-state` (record type + rows + options) |
 | Records (22) | `erm-unit`, `-rbs`, `-objective`, `-criteria`, `-appetite`, `-entry`, `-assessment`, `-control`, `-action`, `-kri`, `-kri-value`, `-event`, `-body`, `-programme`, `-quarterly`, `-report`, `-audit`, `-finding`, `-initiative`, `-checklist-item` (template), `-audit-check`, `-body-meeting`; each with a list read, options, create/edit forms and actions, activate/deactivate and a list page |
 | Computed and numbered | RPN = severity x probability; level from RPN with the thresholds of the newest active `erm-criteria` row (`settings`, SCRUM-1027; `reference-data/erm-criteria-default` ships 6 and 10, and the expression falls back to them); audit result class from the score; codes `RSK-`, `ACT-`, `EVT-`, `AUD-`, `RPT-` per Jalali year, `KRI-` |
 | Processes | `erm-identification`, `erm-approval` (the author cannot approve), `erm-audit`, `erm-event-review` |
 | Detail pages | `erm-entry-details` (assessments, controls, actions, KRIs, events), `erm-audit-details` (checklist rows, findings), `erm-kri-details` (values), `erm-body-details` (meetings) |
 | Audit checklist | `reference-data/erm-checklist`: 14 neutral questions with the 0-4 guide (template, editable); creating an audit copies the active rows into `erm-audit-check` (`record.createFrom`, SCRUM-1004) |
+| KRI state (SCRUM-1206) | `erm-kri.lastValue` keeps the latest verified value by period (rollup `latest`); `kriState` is computed from it and the KRI's own warning, tolerance and breach limits and direction (`erm-kri-state`: no data, normal, warning, over tolerance, breach), a coloured badge in the KRI lists; it follows every new value |
 | Audit totals (SCRUM-35 rollup) | `erm-audit.criticalFindings` (count of active critical findings), `immediateAction` (computed: true when there is a critical finding), `checkAverage` (average 0-4 score of the checklist rows); kept by the engine, not in the forms |
 | RBS and objective tree | flat list with a parent lookup; the row action "Add under" opens the create form with `parentId` set (tree editing as a form input is backlog) |
 | Dashboard | `erm-dashboard` (menu: first link): two heat maps, tiles for active risks, high risks, average RPN, actions in progress, their average progress, events and total loss; tables by level, type, strategy and action state, and by unit, actions by unit and events by risk with the unit name or risk code (aggregate `lookups`, SCRUM-1028) |
@@ -83,7 +84,6 @@ All files are `PEMS.Persistence/Definitions/System/{kind}/core/erm-*.json` (appK
 | Tree editing and tree view of RBS / OBS (today a parent lookup with "Add under") | SCRUM-1034 record-type tree read (backlog); SCRUM-783 was proven on the menu editor only |
 | Monthly report snapshot | #59 |
 | Import of a customer's own register and actions (staging, row report, idempotent) | #25 import designer |
-| KRI status colour from the limits and the latest value (the value is a child row, the limits are on the parent) | a rollup measure "latest" by an order field, or a compute that reads a looked-up row (generic request) |
 
 ## Rules for this folder / قواعد این پوشه
 

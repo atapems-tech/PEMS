@@ -112,6 +112,20 @@
                   "fa": "کد در بانک شاخص",
                   "en": "Indicator bank code"
                 }
+              },
+              {
+                "key": "lastValue",
+                "label": {
+                  "fa": "آخرین مقدار",
+                  "en": "Latest value"
+                }
+              },
+              {
+                "key": "kriState",
+                "label": {
+                  "fa": "وضعیت",
+                  "en": "State"
+                }
               }
             ]
           },
