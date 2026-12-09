@@ -3512,6 +3512,7 @@
   <data name="Whi_Err_NothingSelected" xml:space="preserve"><value>دست‌کم برای یک ردیف مقدار وارد کنید.</value></data>
   <data name="Whi_Err_NotStockLine" xml:space="preserve"><value>فقط ردیف‌های انباری از انبار تأمین می‌شوند.</value></data>
   <data name="Whi_Err_Quantity" xml:space="preserve"><value>یک مقدار منفی است یا از باقی‌مانده‌ی تأمین بیشتر است.</value></data>
+  <data name="Whi_Err_Busy" xml:space="preserve"><value>کاربر دیگری هم‌اکنون همین دستورکار را تأمین می‌کند؛ چند لحظه بعد دوباره تلاش کنید.</value></data>
   <data name="MyWork_Module_PreProcurement" xml:space="preserve"><value>پیش‌تدارکات</value></data>
   <data name="MyWork_Stage_BuyerReview" xml:space="preserve"><value>بررسی کارشناس خرید</value></data>
   <data name="Role_PRC_Buyer_Name" xml:space="preserve"><value>کارشناس خرید</value></data>

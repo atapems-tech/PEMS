@@ -2726,6 +2726,7 @@ Regards,
   <data name="Whi_Err_NothingSelected" xml:space="preserve"><value>Enter a quantity for at least one line.</value></data>
   <data name="Whi_Err_NotStockLine" xml:space="preserve"><value>Only stock lines are sourced from a warehouse.</value></data>
   <data name="Whi_Err_Quantity" xml:space="preserve"><value>A quantity is negative or larger than what is left to source.</value></data>
+  <data name="Whi_Err_Busy" xml:space="preserve"><value>Another user is sourcing this work order right now. Try again in a moment.</value></data>
   <data name="MyWork_Module_PreProcurement" xml:space="preserve"><value>Pre-procurement</value></data>
   <data name="MyWork_Stage_BuyerReview" xml:space="preserve"><value>Buyer review</value></data>
   <data name="Role_PRC_Buyer_Name" xml:space="preserve"><value>Buyer</value></data>
