@@ -37,7 +37,7 @@ Verdicts: **covered** (reuse, nothing new), **partial** (reuse plus an addition 
 | Domain risk (MOC, work request, vendor, asset criticality, RCM/FMEA) | Exists | covered (different subject, untouched) | - |
 | Units, categories, RBS/OBS, criteria, appetite | - | new, built as definitions | #953 |
 | Identification form, register, assessments, controls | - | new, built as definitions | #960 |
-| Treatment actions and follow-up | - | new, built as definitions; overdue reminders wait for #61 | #962 |
+| Treatment actions and follow-up | - | new, built as definitions; a daily in-app reminder of an overdue action to its doer and follow-up owner (SCRUM-1210) | #962 |
 | KRIs, events and losses | `KpiTarget` = fixed system KPIs only; shared indicator bank (SCRUM-956) | new, built as definitions; a KRI links an indicator of the bank; the process indicators are rows of the bank | #964 |
 | Programme risk declaration, quarterly specialist report, report register | - | new, built as definitions | #971 |
 | Maturity model, initiatives, roadmap | Generic maturity model (SCRUM-954: assessments, rows, criteria) | partial: ERM criteria as rows of the generic model; initiatives and roadmap new as definitions | #972 |
@@ -60,6 +60,7 @@ All files are `PEMS.Persistence/Definitions/System/{kind}/core/erm-*.json` (appK
 | Processes | `erm-identification`, `erm-approval` (the author cannot approve), `erm-audit`, `erm-event-review` |
 | Detail pages | `erm-entry-details` (assessments, controls, actions, KRIs, events), `erm-audit-details` (checklist rows, findings), `erm-kri-details` (values), `erm-body-details` (meetings) |
 | Audit checklist | `reference-data/erm-checklist`: 14 neutral questions with the 0-4 guide (template, editable); creating an audit copies the active rows into `erm-audit-check` (`record.createFrom`, SCRUM-1004) |
+| Overdue action reminder (SCRUM-1210) | `erm-action.reminders.overdue`: every day an active action with a past due date that is not done or cancelled sends an in-app notification to its doer and follow-up owner, linked to the risk entry |
 | KRI state (SCRUM-1206) | `erm-kri.lastValue` keeps the latest verified value by period (rollup `latest`); `kriState` is computed from it and the KRI's own warning, tolerance and breach limits and direction (`erm-kri-state`: no data, normal, warning, over tolerance, breach), a coloured badge in the KRI lists; it follows every new value |
 | Audit totals (SCRUM-35 rollup) | `erm-audit.criticalFindings` (count of active critical findings), `immediateAction` (computed: true when there is a critical finding), `checkAverage` (average 0-4 score of the checklist rows); kept by the engine, not in the forms |
 | RBS and objective tree | lists in tree order with indented titles (record grid `tree`, SCRUM-1034); the row action "Add under" opens the create form with `parentId` set; a node moves by editing its parent |
@@ -80,9 +81,9 @@ All files are `PEMS.Persistence/Definitions/System/{kind}/core/erm-*.json` (appK
 |---|---|
 | Heat-map bands from the criteria row (the bands stay 6 and 10) | a matrix band that reads a settings row (not requested) |
 | The level uses the newest active criteria row even before it is approved; deactivate a draft row until approval | a settings read that filters on the workflow state (not requested) |
-| Overdue and due reminders, escalation | #61 |
+| Escalation of an overdue action to a manager (the reminder reaches the doer and follow-up owner today) | #61 notification designer |
 | Monthly report snapshot | #59 |
-| Import of a customer's own register and actions (staging, row report, idempotent) | #25 import designer |
+| Import of a customer's own register and actions (staging, row report, idempotent) | generic staged import into record types, SCRUM-1197 (PR 1118, open, owned by another developer); ERM adds its import actions when it lands |
 
 ## Rules for this folder / قواعد این پوشه
 
