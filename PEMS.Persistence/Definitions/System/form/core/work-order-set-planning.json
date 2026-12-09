@@ -46,7 +46,7 @@
           "fa": "دیسیپلین مسئول نگهداری"
         },
         "kind": "select",
-        "optionsFrom": "work-order-discipline-options-opts",
+        "optionsFrom": "letter-compose-disciplines-opts",
         "optionsArgs": {
           "id": "id"
         },

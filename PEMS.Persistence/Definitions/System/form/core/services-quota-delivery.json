@@ -63,7 +63,7 @@
           "en": "Receiver user (confirms the receipt)"
         },
         "kind": "select",
-        "optionsFrom": "services-user-options",
+        "optionsFrom": "erm-user-options",
         "required": true
       },
       {

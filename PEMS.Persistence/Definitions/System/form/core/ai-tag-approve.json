@@ -63,7 +63,7 @@
         "kind": "select",
         "required": true,
         "span": 2,
-        "optionsFrom": "ai-extraction-equipment-options",
+        "optionsFrom": "equipment-options",
         "messages": {
           "required": {
             "en": "Choose the equipment.",

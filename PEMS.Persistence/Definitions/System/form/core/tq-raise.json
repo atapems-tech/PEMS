@@ -101,7 +101,7 @@
             "fa": "این فیلد الزامی است."
           }
         },
-        "optionsFrom": "tq-projects"
+        "optionsFrom": "report-projects"
       },
       {
         "name": "disciplineId",

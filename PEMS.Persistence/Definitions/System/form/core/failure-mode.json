@@ -82,7 +82,7 @@
           "fa": "کلاس تجهیز (خالی: همه کلاس‌ها)"
         },
         "kind": "select",
-        "optionsFrom": "failure-mode-class-options"
+        "optionsFrom": "strategy-bulk-classes"
       },
       {
         "name": "causeIds",

@@ -39,7 +39,7 @@
         },
         "kind": "select",
         "required": true,
-        "optionsFrom": "erm-meeting-options"
+        "optionsFrom": "km-meeting-options"
       },
       {
         "name": "decisions",

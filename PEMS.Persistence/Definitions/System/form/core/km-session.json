@@ -85,7 +85,7 @@
           "en": "Presenter"
         },
         "kind": "select",
-        "optionsFrom": "km-user-options",
+        "optionsFrom": "erm-user-options",
         "required": true,
         "messages": {
           "required": {
@@ -202,7 +202,7 @@
           "en": "Follow-up owner"
         },
         "kind": "select",
-        "optionsFrom": "km-user-options"
+        "optionsFrom": "erm-user-options"
       }
     ],
     "modes": {

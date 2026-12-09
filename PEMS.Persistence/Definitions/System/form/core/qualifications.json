@@ -39,7 +39,7 @@
           "fa": "دیسیپلین"
         },
         "kind": "select",
-        "optionsFrom": "qualifications-discipline-id-options"
+        "optionsFrom": "skills-discipline-id-options"
       },
       {
         "name": "description",

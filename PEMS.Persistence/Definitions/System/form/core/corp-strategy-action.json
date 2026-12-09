@@ -99,7 +99,7 @@
           "en": "Owner"
         },
         "kind": "select",
-        "optionsFrom": "corp-strategy-user-options"
+        "optionsFrom": "erm-user-options"
       },
       {
         "name": "coWorker",
@@ -108,7 +108,7 @@
           "en": "Co-worker"
         },
         "kind": "select",
-        "optionsFrom": "corp-strategy-user-options"
+        "optionsFrom": "erm-user-options"
       },
       {
         "name": "reporter",
@@ -117,7 +117,7 @@
           "en": "Reporter"
         },
         "kind": "select",
-        "optionsFrom": "corp-strategy-user-options"
+        "optionsFrom": "erm-user-options"
       },
       {
         "name": "budget",

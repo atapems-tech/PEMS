@@ -128,7 +128,7 @@
           "fa": "پروژه"
         },
         "kind": "select",
-        "optionsFrom": "intake-projects"
+        "optionsFrom": "report-projects"
       },
       {
         "name": "disciplineCode",

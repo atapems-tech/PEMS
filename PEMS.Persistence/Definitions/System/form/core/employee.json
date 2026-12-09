@@ -86,7 +86,7 @@
           "fa": "دپارتمان"
         },
         "kind": "select",
-        "optionsFrom": "employee-departments",
+        "optionsFrom": "corp-strategy-department-options",
         "required": true,
         "messages": {
           "required": {
@@ -102,7 +102,7 @@
           "fa": "دیسیپلین"
         },
         "kind": "select",
-        "optionsFrom": "employee-disciplines",
+        "optionsFrom": "skills-discipline-id-options",
         "required": true,
         "messages": {
           "required": {

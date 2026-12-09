@@ -38,7 +38,7 @@
             "fa": "این فیلد الزامی است."
           }
         },
-        "optionsFrom": "shift-handover-employees"
+        "optionsFrom": "production-employees"
       },
       {
         "name": "incomingEmployeeId",
@@ -54,7 +54,7 @@
             "fa": "این فیلد الزامی است."
           }
         },
-        "optionsFrom": "shift-handover-employees"
+        "optionsFrom": "production-employees"
       },
       {
         "name": "shiftLabel",

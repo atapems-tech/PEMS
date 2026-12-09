@@ -63,7 +63,7 @@
             "fa": "دیسیپلین الزامی است."
           }
         },
-        "optionsFrom": "maintenance-groups-discipline-id-options"
+        "optionsFrom": "skills-discipline-id-options"
       },
       {
         "name": "description",
