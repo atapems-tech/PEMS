@@ -145,7 +145,7 @@
           "id": "trend",
           "component": "def:entity-chart",
           "options": {
-            "url": "/d/indicators-value-grid?f.indicatorId={{params.id|url}}",
+            "url": "/d/indicators-value-trend?f.indicatorId={{params.id|url}}",
             "labelField": "period",
             "series": [
               {
