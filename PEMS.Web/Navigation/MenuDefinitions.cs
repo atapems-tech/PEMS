@@ -197,3 +197,18 @@ public sealed record MenuVisibilityCatalog(IReadOnlyList<MenuVisibilityModule> M
 public sealed record MenuVisibilityModule(string Key, string TitleKey);
 
 public sealed record MenuVisibilityItem(string Module, string Key, string? Resource, string TitleKey, string? Subgroup);
+
+/// <summary>
+/// SCRUM-767: writes the items of every published <c>menu</c> definition into the sidebar (the ownership rule of
+/// <c>INavigationMenuService.SyncDefaultsAsync</c> is unchanged). The application runs it at start; the migrator center runs it after a
+/// package shipped definitions, so a menu entry a package brings shows without a restart.
+/// </summary>
+public static class SidebarMenuSync
+{
+    public static async Task<int> ApplyAsync(IServiceProvider services, CancellationToken ct = default)
+    {
+        var items = MenuDefinitions.From(await services.GetRequiredService<IDefinitionStore>().ListPublishedAsync("menu", ct: ct))
+            .GroupBy(f => f.Key, StringComparer.OrdinalIgnoreCase).Select(g => g.First()).ToList();
+        return await services.GetRequiredService<PEMS.Application.Interfaces.INavigationMenuService>().SyncDefaultsAsync(items, ct, NavigationMenuDefaults.RetiredKeys);
+    }
+}
