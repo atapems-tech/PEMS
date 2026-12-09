@@ -1,0 +1,741 @@
+{
+  "kind": "reference-data",
+  "key": "platform-reference-data",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "داده‌های مرجع پلتفرم",
+    "en": "Platform reference data"
+  },
+  "description": {
+    "fa": "فهرست‌های مقادیر و ردیف‌های نمونه این ماژول؛ هر فهرست کلید خود را نگه می‌دارد",
+    "en": "The value lists and sample rows of this module; each list keeps its own key"
+  },
+  "payload": {
+    "lists": [
+      {
+        "key": "failure-mechanism",
+        "list": "failure-mechanism",
+        "owner": "platform",
+        "rows": [
+          {
+            "key": "GENERAL_CORROSION",
+            "values": {
+              "name": "General Corrosion",
+              "nameFa": "خوردگی عمومی",
+              "displayOrder": 10
+            }
+          },
+          {
+            "key": "LOCALIZED_CORROSION",
+            "values": {
+              "name": "Localized Corrosion",
+              "nameFa": "خوردگی موضعی",
+              "displayOrder": 20
+            }
+          },
+          {
+            "key": "PITTING",
+            "values": {
+              "name": "Pitting",
+              "nameFa": "خوردگی حفره‌ای",
+              "displayOrder": 30
+            }
+          },
+          {
+            "key": "EROSION",
+            "values": {
+              "name": "Erosion",
+              "nameFa": "فرسایش سایشی",
+              "displayOrder": 40
+            }
+          },
+          {
+            "key": "EROSION_CORROSION",
+            "values": {
+              "name": "Erosion-Corrosion",
+              "nameFa": "خوردگی-فرسایشی",
+              "displayOrder": 50
+            }
+          },
+          {
+            "key": "CAVITATION",
+            "values": {
+              "name": "Cavitation",
+              "nameFa": "کاویتاسیون",
+              "displayOrder": 60
+            }
+          },
+          {
+            "key": "FATIGUE",
+            "values": {
+              "name": "Mechanical Fatigue",
+              "nameFa": "خستگی مکانیکی",
+              "displayOrder": 70
+            }
+          },
+          {
+            "key": "THERMAL_FATIGUE",
+            "values": {
+              "name": "Thermal Fatigue",
+              "nameFa": "خستگی حرارتی",
+              "displayOrder": 80
+            }
+          },
+          {
+            "key": "CREEP",
+            "values": {
+              "name": "Creep",
+              "nameFa": "خزش",
+              "displayOrder": 90
+            }
+          },
+          {
+            "key": "BRITTLE_FRACTURE",
+            "values": {
+              "name": "Brittle Fracture",
+              "nameFa": "شکست ترد",
+              "displayOrder": 100
+            }
+          },
+          {
+            "key": "STRESS_CORROSION_CRACKING",
+            "values": {
+              "name": "Stress Corrosion Cracking",
+              "nameFa": "ترک خوردگی تنشی",
+              "displayOrder": 110
+            }
+          },
+          {
+            "key": "HYDROGEN_DAMAGE",
+            "values": {
+              "name": "Hydrogen Damage",
+              "nameFa": "آسیب هیدروژنی",
+              "displayOrder": 120
+            }
+          },
+          {
+            "key": "WEAR",
+            "values": {
+              "name": "Mechanical Wear",
+              "nameFa": "سایش مکانیکی",
+              "displayOrder": 130
+            }
+          },
+          {
+            "key": "FRETTING",
+            "values": {
+              "name": "Fretting",
+              "nameFa": "فرتینگ (سایش لرزشی)",
+              "displayOrder": 140
+            }
+          },
+          {
+            "key": "OVERHEATING",
+            "values": {
+              "name": "Overheating Damage",
+              "nameFa": "آسیب ناشی از حرارت بیش‌ازحد",
+              "displayOrder": 150
+            }
+          },
+          {
+            "key": "ELECTRICAL_BREAKDOWN",
+            "values": {
+              "name": "Electrical Breakdown",
+              "nameFa": "شکست عایقی/الکتریکی",
+              "displayOrder": 160
+            }
+          }
+        ]
+      },
+      {
+        "key": "maintenance-type",
+        "list": "maintenance-type",
+        "owner": "platform",
+        "rows": [
+          {
+            "key": "CORRECTIVE",
+            "values": {
+              "name": "Corrective",
+              "nameFa": "اصلاحی",
+              "displayOrder": 10
+            }
+          },
+          {
+            "key": "PREVENTIVE",
+            "values": {
+              "name": "Preventive",
+              "nameFa": "پیشگیرانه",
+              "displayOrder": 20
+            }
+          },
+          {
+            "key": "PREDICTIVE",
+            "values": {
+              "name": "Predictive",
+              "nameFa": "پیش‌بینانه",
+              "displayOrder": 30
+            }
+          },
+          {
+            "key": "CONDITION_BASED",
+            "values": {
+              "name": "Condition Based",
+              "nameFa": "مبتنی بر وضعیت",
+              "displayOrder": 40
+            }
+          },
+          {
+            "key": "EMERGENCY",
+            "values": {
+              "name": "Emergency",
+              "nameFa": "اضطراری",
+              "displayOrder": 50
+            }
+          },
+          {
+            "key": "BREAKDOWN",
+            "values": {
+              "name": "Breakdown",
+              "nameFa": "خرابی ناگهانی",
+              "displayOrder": 60
+            }
+          },
+          {
+            "key": "OPPORTUNITY",
+            "values": {
+              "name": "Opportunity",
+              "nameFa": "فرصت‌طلبانه",
+              "displayOrder": 70
+            }
+          },
+          {
+            "key": "SHUTDOWN",
+            "values": {
+              "name": "Shutdown",
+              "nameFa": "توقف کامل",
+              "displayOrder": 80
+            }
+          },
+          {
+            "key": "TURNAROUND",
+            "values": {
+              "name": "Turnaround",
+              "nameFa": "توقف دوره‌ای (Turnaround)",
+              "displayOrder": 90
+            }
+          },
+          {
+            "key": "OVERHAUL",
+            "values": {
+              "name": "Overhaul",
+              "nameFa": "بازسازی کامل",
+              "displayOrder": 100
+            }
+          },
+          {
+            "key": "MODIFICATION",
+            "values": {
+              "name": "Modification",
+              "nameFa": "اصلاح/تغییر",
+              "displayOrder": 110
+            }
+          },
+          {
+            "key": "INSPECTION",
+            "values": {
+              "name": "Inspection",
+              "nameFa": "بازرسی",
+              "displayOrder": 120
+            }
+          },
+          {
+            "key": "TESTING",
+            "values": {
+              "name": "Testing",
+              "nameFa": "تست",
+              "displayOrder": 130
+            }
+          },
+          {
+            "key": "CALIBRATION",
+            "values": {
+              "name": "Calibration",
+              "nameFa": "کالیبراسیون",
+              "displayOrder": 140
+            }
+          },
+          {
+            "key": "LUBRICATION",
+            "values": {
+              "name": "Lubrication",
+              "nameFa": "روانکاری",
+              "displayOrder": 150
+            }
+          },
+          {
+            "key": "CLEANING",
+            "values": {
+              "name": "Cleaning",
+              "nameFa": "نظافت/شست‌وشو",
+              "displayOrder": 160
+            }
+          },
+          {
+            "key": "ALIGNMENT",
+            "values": {
+              "name": "Alignment",
+              "nameFa": "هم‌راستاسازی",
+              "displayOrder": 170
+            }
+          },
+          {
+            "key": "FUNCTIONAL_TEST",
+            "values": {
+              "name": "Functional Test",
+              "nameFa": "تست عملکردی",
+              "displayOrder": 180
+            }
+          }
+        ]
+      },
+      {
+        "key": "material-uom",
+        "list": "material-uom",
+        "owner": "platform",
+        "rows": [
+          {
+            "key": "PCS",
+            "values": {
+              "name": "Piece"
+            }
+          },
+          {
+            "key": "SET",
+            "values": {
+              "name": "Set"
+            }
+          },
+          {
+            "key": "KG",
+            "values": {
+              "name": "Kilogram"
+            }
+          },
+          {
+            "key": "MT",
+            "values": {
+              "name": "Metric Ton"
+            }
+          },
+          {
+            "key": "LT",
+            "values": {
+              "name": "Liter"
+            }
+          },
+          {
+            "key": "MTR",
+            "values": {
+              "name": "Meter"
+            }
+          },
+          {
+            "key": "ROLL",
+            "values": {
+              "name": "Roll"
+            }
+          },
+          {
+            "key": "BOX",
+            "values": {
+              "name": "Box"
+            }
+          },
+          {
+            "key": "PAIR",
+            "values": {
+              "name": "Pair"
+            }
+          },
+          {
+            "key": "NO",
+            "values": {
+              "name": "Number"
+            }
+          },
+          {
+            "key": "DRUM",
+            "values": {
+              "name": "Drum"
+            }
+          },
+          {
+            "key": "BAG",
+            "values": {
+              "name": "Bag"
+            }
+          }
+        ]
+      },
+      {
+        "key": "numbering-scheme",
+        "list": "numbering-scheme",
+        "owner": "application",
+        "rows": [
+          {
+            "key": "MaterialRequisition",
+            "values": {
+              "pattern": "MR-{YYYY}-{SEQ}",
+              "padWidth": 4,
+              "calendar": "Jalali",
+              "resetPeriod": "Yearly",
+              "isActive": true,
+              "allowManualEntry": false
+            }
+          },
+          {
+            "key": "ProcurementPackage",
+            "values": {
+              "pattern": "PP-{YYYY}-{SEQ}",
+              "padWidth": 4,
+              "calendar": "Jalali",
+              "resetPeriod": "Yearly",
+              "isActive": true,
+              "allowManualEntry": false
+            }
+          },
+          {
+            "key": "Tender",
+            "values": {
+              "pattern": "TND-{YYYY}-{SEQ}",
+              "padWidth": 4,
+              "calendar": "Jalali",
+              "resetPeriod": "Yearly",
+              "isActive": true,
+              "allowManualEntry": false
+            }
+          },
+          {
+            "key": "Bid",
+            "values": {
+              "pattern": "BID-{YYYY}-{SEQ}",
+              "padWidth": 4,
+              "calendar": "Jalali",
+              "resetPeriod": "Yearly",
+              "isActive": true,
+              "allowManualEntry": false
+            }
+          },
+          {
+            "key": "PurchaseOrder",
+            "values": {
+              "pattern": "PO-{YYYY}-{SEQ}",
+              "padWidth": 4,
+              "calendar": "Jalali",
+              "resetPeriod": "Yearly",
+              "isActive": true,
+              "allowManualEntry": false
+            }
+          },
+          {
+            "key": "Contract",
+            "values": {
+              "pattern": "CT-{YYYY}-{SEQ}",
+              "padWidth": 4,
+              "calendar": "Jalali",
+              "resetPeriod": "Yearly",
+              "isActive": true,
+              "allowManualEntry": false
+            }
+          }
+        ]
+      },
+      {
+        "key": "qc-discipline",
+        "list": "qc-discipline",
+        "owner": "platform",
+        "rows": [
+          {
+            "key": "NDT",
+            "values": {
+              "name": "Non-Destructive Testing (RT/UT/PT/MT)"
+            }
+          },
+          {
+            "key": "WLD",
+            "values": {
+              "name": "Welding Inspection"
+            }
+          },
+          {
+            "key": "COAT",
+            "values": {
+              "name": "Coating & Painting Inspection"
+            }
+          },
+          {
+            "key": "DIM",
+            "values": {
+              "name": "Dimensional & Mechanical Inspection"
+            }
+          },
+          {
+            "key": "EI",
+            "values": {
+              "name": "Electrical & Instrument Testing"
+            }
+          },
+          {
+            "key": "CIV",
+            "values": {
+              "name": "Civil & Structural QC"
+            }
+          },
+          {
+            "key": "HSE",
+            "values": {
+              "name": "HSE / Safety Inspection"
+            }
+          },
+          {
+            "key": "MAT",
+            "values": {
+              "name": "Material & Receiving Inspection"
+            }
+          }
+        ]
+      },
+      {
+        "key": "standard-reference",
+        "list": "standard-reference",
+        "owner": "platform",
+        "rows": [
+          {
+            "key": "ISO-14224",
+            "values": {
+              "organization": "ISO",
+              "standardNumber": "14224",
+              "title": "Collection and exchange of reliability and maintenance data for equipment",
+              "category": "Reliability Data",
+              "description": "مرجع طبقه‌بندی Failure Mode/Cause و ساختار جمع‌آوری داده‌ی نگهداری - همون واژگانی که WorkOrder.FailureModeCode/FailureCauseCode در PEMS استفاده می‌کنند.",
+              "status": "Current"
+            }
+          },
+          {
+            "key": "IEC-60300",
+            "values": {
+              "organization": "IEC",
+              "standardNumber": "60300",
+              "title": "Dependability management",
+              "category": "Dependability Management",
+              "description": "چارچوب مدیریت Dependability (قابلیت اطمینان/نت‌پذیری/پشتیبان‌پذیری) - مرجع مفهومی برای طراحی استراتژی نگهداری.",
+              "status": "Current"
+            }
+          },
+          {
+            "key": "API-580",
+            "values": {
+              "organization": "API",
+              "standardNumber": "RP 580",
+              "title": "Risk-Based Inspection",
+              "category": "Inspection / RBI",
+              "description": "چارچوب کلی برنامه‌ریزی بازرسی مبتنی بر ریسک (RBI) برای تجهیزات ثابت.",
+              "status": "Current"
+            }
+          },
+          {
+            "key": "API-581",
+            "values": {
+              "organization": "API",
+              "standardNumber": "RP 581",
+              "title": "Risk-Based Inspection Methodology",
+              "category": "Inspection / RBI",
+              "description": "روش‌شناسی محاسباتی RBI (احتمال و پیامد خرابی) - مکمل API RP 580.",
+              "status": "Current"
+            }
+          },
+          {
+            "key": "API-510",
+            "values": {
+              "organization": "API",
+              "standardNumber": "510",
+              "title": "Pressure Vessel Inspection Code",
+              "category": "Inspection / Static Equipment",
+              "description": "مرجع بازرسی، تعمیر، تغییر و ارزیابی مجدد مخازن تحت فشار.",
+              "status": "Current"
+            }
+          },
+          {
+            "key": "API-570",
+            "values": {
+              "organization": "API",
+              "standardNumber": "570",
+              "title": "Piping Inspection Code",
+              "category": "Inspection / Piping",
+              "description": "مرجع بازرسی، تعمیر، تغییر و ارزیابی مجدد سیستم‌های لوله‌کشی در سرویس.",
+              "status": "Current"
+            }
+          },
+          {
+            "key": "API-653",
+            "values": {
+              "organization": "API",
+              "standardNumber": "653",
+              "title": "Tank Inspection, Repair, Alteration, and Reconstruction",
+              "category": "Inspection / Storage Tanks",
+              "description": "مرجع بازرسی و تعمیر تانک‌های ذخیره‌ی اتمسفریک فولادی.",
+              "status": "Current"
+            }
+          },
+          {
+            "key": "API-576",
+            "values": {
+              "organization": "API",
+              "standardNumber": "576",
+              "title": "Inspection of Pressure-Relieving Devices",
+              "category": "Inspection / Relief Devices",
+              "description": "مرجع بازرسی و تست دوره‌ای شیرهای اطمینان فشار (PSV/PRV).",
+              "status": "Current"
+            }
+          },
+          {
+            "key": "API-571",
+            "values": {
+              "organization": "API",
+              "standardNumber": "571",
+              "title": "Damage Mechanisms Affecting Fixed Equipment in the Refining Industry",
+              "category": "Damage Mechanisms",
+              "description": "مرجع طبقه‌بندی مکانیزم‌های آسیب (خوردگی، ترک، خزش و ...) برای تجهیزات ثابت - ورودی مهم برای RBI.",
+              "status": "Current"
+            }
+          },
+          {
+            "key": "ASME",
+            "values": {
+              "organization": "ASME",
+              "standardNumber": "General",
+              "title": "American Society of Mechanical Engineers codes and standards",
+              "category": "Mechanical / Pressure Equipment",
+              "description": "خانواده‌ی استانداردهای مکانیکی/تجهیزات تحت فشار (مثلاً ASME Section VIII برای مخازن، B31.3 برای Piping) - به‌عنوان دسته‌ی کلی مرجع، نه یک سند واحد.",
+              "status": "Current"
+            }
+          },
+          {
+            "key": "IEC",
+            "values": {
+              "organization": "IEC",
+              "standardNumber": "General",
+              "title": "International Electrotechnical Commission standards",
+              "category": "Electrical / Instrumentation",
+              "description": "خانواده‌ی استانداردهای الکتریکی/کنترل (مثلاً IEC 61508 برای SIS) - به‌عنوان دسته‌ی کلی مرجع.",
+              "status": "Current"
+            }
+          },
+          {
+            "key": "ISA",
+            "values": {
+              "organization": "ISA",
+              "standardNumber": "General",
+              "title": "International Society of Automation standards",
+              "category": "Instrumentation & Control",
+              "description": "خانواده‌ی استانداردهای ابزاردقیق/اتوماسیون (مثلاً ISA-5.1 نمادگذاری) - به‌عنوان دسته‌ی کلی مرجع.",
+              "status": "Current"
+            }
+          },
+          {
+            "key": "NFPA",
+            "values": {
+              "organization": "NFPA",
+              "standardNumber": "General",
+              "title": "National Fire Protection Association standards",
+              "category": "Fire Protection",
+              "description": "خانواده‌ی استانداردهای حفاظت حریق (مثلاً NFPA 25 برای سیستم‌های آب‌آتش‌نشانی) - به‌عنوان دسته‌ی کلی مرجع.",
+              "status": "Current"
+            }
+          },
+          {
+            "key": "SMRP",
+            "values": {
+              "organization": "SMRP",
+              "standardNumber": "Best Practices",
+              "title": "Society for Maintenance & Reliability Professionals best practices",
+              "category": "Reliability / Best Practice",
+              "description": "بهترین‌روش‌های صنعتی نگهداری و قابلیت‌اطمینان (KPI ها و طبقه‌بندی نگهداری) - مرجع مفهومی، نه یک کد اجباری.",
+              "status": "Current"
+            }
+          },
+          {
+            "key": "AMPP",
+            "values": {
+              "organization": "AMPP",
+              "standardNumber": "Best Practices",
+              "title": "Association for Materials Protection and Performance practices",
+              "category": "Corrosion",
+              "description": "بهترین‌روش‌های مدیریت خوردگی و حفاظت مواد (ادغام NACE/SSPC سابق) - مرجع مفهومی برای گروه Corrosion Management.",
+              "status": "Current"
+            }
+          },
+          {
+            "key": "SAE-JA1011",
+            "values": {
+              "organization": "SAE",
+              "standardNumber": "JA1011",
+              "title": "Evaluation Criteria for Reliability-Centered Maintenance (RCM) Processes",
+              "category": "Reliability / RCM",
+              "description": "معیارهای ارزیابی یک فرآیند RCM معتبر - چارچوب مفهومی پایه‌ی ماژول RCM در PEMS (نه یک متن اجباری کپی‌شده).",
+              "status": "Current"
+            }
+          },
+          {
+            "key": "SAE-JA1012",
+            "values": {
+              "organization": "SAE",
+              "standardNumber": "JA1012",
+              "title": "A Guide to the Reliability-Centered Maintenance (RCM) Standard",
+              "category": "Reliability / RCM",
+              "description": "راهنمای تفسیری SAE JA1011 - مرجع مفهومی برای واژگان و گردش‌کار RCM (Functional Failure/Failure Mode/Consequence) استفاده‌شده در PEMS.",
+              "status": "Current"
+            }
+          },
+          {
+            "key": "ISO-17359",
+            "values": {
+              "organization": "ISO",
+              "standardNumber": "17359",
+              "title": "Condition monitoring and diagnostics of machines — General guidelines",
+              "edition": "2018",
+              "category": "Condition Monitoring",
+              "description": "چارچوب کلی برنامه‌ریزی یک برنامه‌ی Condition Monitoring (از انتخاب پارامتر تا تصمیم‌گیری) - مرجع مفهومی برای ساختار ماژول CM در PEMS، نه یک متن کپی‌شده.",
+              "status": "Current"
+            }
+          },
+          {
+            "key": "ISO-20816-1",
+            "values": {
+              "organization": "ISO",
+              "standardNumber": "20816-1",
+              "title": "Mechanical vibration — Measurement and evaluation of machine vibration — Part 1: General guidelines",
+              "edition": "2016",
+              "category": "Condition Monitoring / Vibration",
+              "description": "چارچوب کلی اندازه‌گیری و ارزیابی ارتعاش ماشین‌آلات - مرجع مفهومی برای EvaluationProfile های نوع Vibration؛ مقادیر آستانه‌ی واقعی فقط با تأیید مهندسی در EvaluationLimit ثبت می‌شوند، نه از این سند.",
+              "status": "Current"
+            }
+          },
+          {
+            "key": "ISO-18436-2",
+            "values": {
+              "organization": "ISO",
+              "standardNumber": "18436-2",
+              "title": "Condition monitoring and diagnostics of machines — Requirements for qualification and assessment of personnel — Part 2: Vibration condition monitoring and diagnostics",
+              "edition": "2014",
+              "category": "Condition Monitoring / Personnel Competence",
+              "description": "الزامات صلاحیت پرسنل اندازه‌گیری/تفسیر ارتعاش - حداقل نیاز PEMS همان ثبت مسئول قرائت (Employee) در ConditionReading.RecordedBy است، نه یک پلتفرم گواهی‌نامه‌ی جدید.",
+              "status": "Current"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

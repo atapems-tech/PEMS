@@ -32,7 +32,7 @@ public sealed class DefinitionImpactService(PEMSDbContext db, IEnumerable<IDefin
             var storeKind = r.ToKind == "component-definition" ? "component" : r.ToKind;
             // the same scope as the check before publish: interface components and code routes are not definitions of the store
             var owned = r.ToKind != "component" && r.Role is not ("menu-link" or "routes-to") && _kinds.ContainsKey(storeKind);
-            var exists = !owned || await db.Definitions.AsNoTracking().AnyAsync(d => d.Kind == storeKind && d.Key == r.ToKey && d.PublishedVersionId != null, ct);
+            var exists = !owned || await PublishedAsync(storeKind, r.ToKey, ct);
             targets.Add(new DefinitionTarget(storeKind, r.ToKey, r.Role, exists));
         }
         return targets.OrderBy(t => t.Kind, StringComparer.Ordinal).ThenBy(t => t.Key, StringComparer.Ordinal).ToList();
@@ -59,6 +59,15 @@ public sealed class DefinitionImpactService(PEMSDbContext db, IEnumerable<IDefin
     private async Task<Definition?> LoadAsync(int id, CancellationToken ct)
         => await db.Definitions.AsNoTracking().Include(d => d.Versions).FirstOrDefaultAsync(d => d.DefinitionId == id, ct);
 
+    /// <summary>A published definition of that kind and key. SCRUM-1230: a reference-data list may also be an inner list of a published bundle (a record type's choice field names the list's own key).</summary>
+    private async Task<bool> PublishedAsync(string kind, string key, CancellationToken ct)
+    {
+        if (await db.Definitions.AsNoTracking().AnyAsync(d => d.Kind == kind && d.Key == key && d.PublishedVersionId != null, ct)) return true;
+        if (kind != "reference-data") return false;
+        var bundles = await db.Definitions.AsNoTracking().Where(d => d.Kind == kind && d.PublishedVersionId != null).Select(d => new { d.Key, d.PublishedVersion!.PayloadJson }).ToListAsync(ct);
+        return bundles.Any(b => ReferenceDataKind.IsBundle(b.PayloadJson) && ReferenceDataKind.Lists(b.Key, b.PayloadJson).Any(l => l.Key == key));
+    }
+
     private async Task<ImpactReport> CheckAsync(Definition def, string payloadJson, CancellationToken ct)
     {
         var items = new List<ImpactItem>();
@@ -70,7 +79,7 @@ public sealed class DefinitionImpactService(PEMSDbContext db, IEnumerable<IDefin
                 if (r.ToKind == "component" || r.Role is "menu-link" or "routes-to") continue;
                 var storeKind = r.ToKind == "component-definition" ? "component" : r.ToKind;
                 if (!_kinds.ContainsKey(storeKind)) continue;
-                var published = await db.Definitions.AsNoTracking().AnyAsync(d => d.Kind == storeKind && d.Key == r.ToKey && d.PublishedVersionId != null, ct);
+                var published = await PublishedAsync(storeKind, r.ToKey, ct);
                 if (!published) items.Add(new ImpactItem("blocked", $"/references/{storeKind}/{r.ToKey}", $"The {storeKind} '{r.ToKey}' ({r.Role}) does not exist or is not published."));
             }
         }

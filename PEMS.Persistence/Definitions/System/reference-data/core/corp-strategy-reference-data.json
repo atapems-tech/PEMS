@@ -1,0 +1,1495 @@
+{
+  "kind": "reference-data",
+  "key": "corp-strategy-reference-data",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "داده‌های مرجع راهبرد سازمانی",
+    "en": "Corporate strategy reference data"
+  },
+  "description": {
+    "fa": "فهرست‌های مقادیر و ردیف‌های نمونه این ماژول؛ هر فهرست کلید خود را نگه می‌دارد",
+    "en": "The value lists and sample rows of this module; each list keeps its own key"
+  },
+  "payload": {
+    "lists": [
+      {
+        "key": "corp-strategy-ca-level-rows",
+        "list": "corp-strategy-ca-level",
+        "recordType": "corp-strategy-ca-level",
+        "owner": "platform",
+        "rows": [
+          {
+            "key": "ORGANISATION",
+            "values": {
+              "code": "ORGANISATION",
+              "title": "Organisation",
+              "titleFa": "سازمان",
+              "displayOrder": 10
+            }
+          },
+          {
+            "key": "UNIT",
+            "values": {
+              "code": "UNIT",
+              "title": "Unit",
+              "titleFa": "واحد",
+              "displayOrder": 20
+            }
+          }
+        ]
+      },
+      {
+        "key": "corp-strategy-change-status-rows",
+        "list": "corp-strategy-change-status",
+        "recordType": "corp-strategy-change-status",
+        "owner": "platform",
+        "rows": [
+          {
+            "key": "KEPT",
+            "values": {
+              "code": "KEPT",
+              "title": "Kept",
+              "titleFa": "نگه‌داشته‌شده",
+              "displayOrder": 10
+            }
+          },
+          {
+            "key": "REVISED",
+            "values": {
+              "code": "REVISED",
+              "title": "Revised",
+              "titleFa": "اصلاح‌شده",
+              "displayOrder": 20
+            }
+          },
+          {
+            "key": "NEW",
+            "values": {
+              "code": "NEW",
+              "title": "New",
+              "titleFa": "جدید",
+              "displayOrder": 30
+            }
+          },
+          {
+            "key": "RETIRED",
+            "values": {
+              "code": "RETIRED",
+              "title": "Retired",
+              "titleFa": "کنارگذاشته",
+              "displayOrder": 40
+            }
+          }
+        ]
+      },
+      {
+        "key": "corp-strategy-component-type-rows",
+        "list": "corp-strategy-component-type",
+        "recordType": "corp-strategy-component-type",
+        "owner": "platform",
+        "rows": [
+          {
+            "key": "TEAM",
+            "values": {
+              "code": "TEAM",
+              "title": "Team member",
+              "titleFa": "عضو تیم",
+              "displayOrder": 10
+            }
+          },
+          {
+            "key": "TRAINING",
+            "values": {
+              "code": "TRAINING",
+              "title": "Training",
+              "titleFa": "آموزش",
+              "displayOrder": 20
+            }
+          },
+          {
+            "key": "RISK",
+            "values": {
+              "code": "RISK",
+              "title": "Execution risk",
+              "titleFa": "ریسک اجرا",
+              "displayOrder": 30
+            }
+          }
+        ]
+      },
+      {
+        "key": "corp-strategy-cost-type-rows",
+        "list": "corp-strategy-cost-type",
+        "recordType": "corp-strategy-cost-type",
+        "owner": "platform",
+        "rows": [
+          {
+            "key": "EXECUTION",
+            "values": {
+              "code": "EXECUTION",
+              "title": "Execution",
+              "titleFa": "هزینه‌ی اجرا",
+              "displayOrder": 10
+            }
+          },
+          {
+            "key": "TRAINING",
+            "values": {
+              "code": "TRAINING",
+              "title": "Training",
+              "titleFa": "هزینه‌ی آموزش",
+              "displayOrder": 20
+            }
+          },
+          {
+            "key": "CONTINGENCY",
+            "values": {
+              "code": "CONTINGENCY",
+              "title": "Contingency",
+              "titleFa": "هزینه‌ی پیش‌بینی‌نشده",
+              "displayOrder": 30
+            }
+          }
+        ]
+      },
+      {
+        "key": "corp-strategy-direction-rows",
+        "list": "corp-strategy-direction",
+        "recordType": "corp-strategy-direction",
+        "owner": "platform",
+        "rows": [
+          {
+            "key": "UP",
+            "values": {
+              "code": "UP",
+              "title": "Increasing",
+              "titleFa": "افزایشی",
+              "displayOrder": 10
+            }
+          },
+          {
+            "key": "DOWN",
+            "values": {
+              "code": "DOWN",
+              "title": "Decreasing",
+              "titleFa": "کاهشی",
+              "displayOrder": 20
+            }
+          }
+        ]
+      },
+      {
+        "key": "corp-strategy-factor-side-rows",
+        "list": "corp-strategy-factor-side",
+        "recordType": "corp-strategy-factor-side",
+        "owner": "platform",
+        "rows": [
+          {
+            "key": "INTERNAL",
+            "values": {
+              "code": "INTERNAL",
+              "title": "Internal",
+              "titleFa": "داخلی",
+              "displayOrder": 10
+            }
+          },
+          {
+            "key": "EXTERNAL",
+            "values": {
+              "code": "EXTERNAL",
+              "title": "External",
+              "titleFa": "خارجی",
+              "displayOrder": 20
+            }
+          }
+        ]
+      },
+      {
+        "key": "corp-strategy-governance-body-rows",
+        "list": "corp-strategy-governance-body",
+        "recordType": "corp-strategy-governance-body",
+        "owner": "platform",
+        "rows": [
+          {
+            "key": "COUNCIL",
+            "values": {
+              "code": "COUNCIL",
+              "title": "Strategy council",
+              "titleFa": "شورای راهبردی",
+              "displayOrder": 10
+            }
+          },
+          {
+            "key": "COMMITTEE",
+            "values": {
+              "code": "COMMITTEE",
+              "title": "Strategy executive committee",
+              "titleFa": "کمیته اجرایی استراتژی",
+              "displayOrder": 20
+            }
+          }
+        ]
+      },
+      {
+        "key": "corp-strategy-horizon-rows",
+        "list": "corp-strategy-horizon",
+        "recordType": "corp-strategy-horizon",
+        "owner": "platform",
+        "rows": [
+          {
+            "key": "SHORT",
+            "values": {
+              "code": "SHORT",
+              "title": "Short term",
+              "titleFa": "کوتاه‌مدت",
+              "displayOrder": 10
+            }
+          },
+          {
+            "key": "MID",
+            "values": {
+              "code": "MID",
+              "title": "Mid term",
+              "titleFa": "میان‌مدت",
+              "displayOrder": 20
+            }
+          },
+          {
+            "key": "LONG",
+            "values": {
+              "code": "LONG",
+              "title": "Long term",
+              "titleFa": "بلندمدت",
+              "displayOrder": 30
+            }
+          }
+        ]
+      },
+      {
+        "key": "corp-strategy-maturity-criteria",
+        "list": "corp-strategy-maturity-criteria",
+        "recordType": "maturity-criterion",
+        "owner": "platform",
+        "rows": [
+          {
+            "key": "L1",
+            "values": {
+              "process": "Strategic management",
+              "level": 1,
+              "criterion": "Initial: the strategy is implicit or scattered; there is no written method and no link between unit objectives and the organisation strategy.",
+              "criterionFa": "آغازین: استراتژی ضمنی یا پراکنده است؛ روش مدون و پیوند اهداف واحدها با استراتژی سازمان وجود ندارد."
+            }
+          },
+          {
+            "key": "L2",
+            "values": {
+              "process": "Strategic management",
+              "level": 2,
+              "criterion": "Documented: procedure, instructions and forms are approved; the strategy map, indicators and goals are defined and communicated; no full cycle with real data yet.",
+              "criterionFa": "مستندسازی اولیه: روش اجرایی، دستورالعمل‌ها و فرم‌ها تصویب شده‌اند؛ نقشه‌ی استراتژی، شاخص‌ها و اهداف تعریف و ابلاغ شده‌اند؛ هنوز چرخه‌ی کاملی با داده‌ی واقعی اجرا نشده است."
+            }
+          },
+          {
+            "key": "L3",
+            "values": {
+              "process": "Strategic management",
+              "level": 3,
+              "criterion": "Systematically deployed: at least one full yearly cycle (analysis, approval, release to units, quarterly monitoring) with real data; actual values recorded for at least 70% of scorecard indicators; council and committee meet as planned.",
+              "criterionFa": "استقرار نظام‌مند: دست‌کم یک چرخه‌ی کامل سالانه (تحلیل، تصویب، ابلاغ به واحدها، پایش فصلی) با داده‌ی واقعی؛ مقدار واقعی دست‌کم ۷۰٪ شاخص‌های کارت امتیازی ثبت شده؛ شورا و کمیته طبق برنامه جلسه دارند."
+            }
+          },
+          {
+            "key": "L4",
+            "values": {
+              "process": "Strategic management",
+              "level": 4,
+              "criterion": "Managed and measured: at least two consecutive cycles; deviations are analysed and corrective actions followed; unit alignment and the effect of actions on indicators are measured.",
+              "criterionFa": "مدیریت‌شده و اندازه‌گیری‌شده: دست‌کم دو چرخه‌ی متوالی؛ انحراف‌ها تحلیل و اقدامات اصلاحی پیگیری می‌شود؛ هم‌راستایی واحدها و اثر اقدامات بر شاخص‌ها اندازه‌گیری می‌شود."
+            }
+          },
+          {
+            "key": "L5",
+            "values": {
+              "process": "Strategic management",
+              "level": 5,
+              "criterion": "Continual improvement: the strategy is reviewed on learning, scenarios and external comparison; the improvement due to strategic management can be shown.",
+              "criterionFa": "بهبود مستمر و تعالی: استراتژی بر پایه‌ی یادگیری، سناریوها و مقایسه‌ی بیرونی بازنگری می‌شود؛ بهبود ناشی از مدیریت استراتژیک قابل اثبات است."
+            }
+          }
+        ]
+      },
+      {
+        "key": "corp-strategy-period-rows",
+        "list": "corp-strategy-period",
+        "recordType": "corp-strategy-period",
+        "owner": "platform",
+        "rows": [
+          {
+            "key": "MONTHLY",
+            "values": {
+              "code": "MONTHLY",
+              "title": "Monthly",
+              "titleFa": "ماهانه",
+              "displayOrder": 10
+            }
+          },
+          {
+            "key": "QUARTERLY",
+            "values": {
+              "code": "QUARTERLY",
+              "title": "Quarterly",
+              "titleFa": "فصلی",
+              "displayOrder": 20
+            }
+          },
+          {
+            "key": "HALF_YEARLY",
+            "values": {
+              "code": "HALF_YEARLY",
+              "title": "Half-yearly",
+              "titleFa": "شش‌ماهه",
+              "displayOrder": 30
+            }
+          },
+          {
+            "key": "YEARLY",
+            "values": {
+              "code": "YEARLY",
+              "title": "Yearly",
+              "titleFa": "سالانه",
+              "displayOrder": 40
+            }
+          }
+        ]
+      },
+      {
+        "key": "corp-strategy-perspective-rows",
+        "list": "corp-strategy-perspective",
+        "recordType": "corp-strategy-perspective",
+        "owner": "platform",
+        "rows": [
+          {
+            "key": "FINANCIAL",
+            "values": {
+              "code": "FINANCIAL",
+              "title": "Financial",
+              "titleFa": "مالی",
+              "displayOrder": 10
+            }
+          },
+          {
+            "key": "STAKEHOLDER",
+            "values": {
+              "code": "STAKEHOLDER",
+              "title": "Stakeholders and market",
+              "titleFa": "ذی‌نفعان و بازار",
+              "displayOrder": 20
+            }
+          },
+          {
+            "key": "INTERNAL",
+            "values": {
+              "code": "INTERNAL",
+              "title": "Internal processes",
+              "titleFa": "فرآیندهای داخلی",
+              "displayOrder": 30
+            }
+          },
+          {
+            "key": "LEARNING",
+            "values": {
+              "code": "LEARNING",
+              "title": "Learning and growth",
+              "titleFa": "رشد و یادگیری",
+              "displayOrder": 40
+            }
+          }
+        ]
+      },
+      {
+        "key": "corp-strategy-respondent-group-rows",
+        "list": "corp-strategy-respondent-group",
+        "recordType": "corp-strategy-respondent-group",
+        "owner": "platform",
+        "rows": [
+          {
+            "key": "INTERNAL",
+            "values": {
+              "code": "INTERNAL",
+              "title": "Internal experts",
+              "titleFa": "کارشناسان داخلی",
+              "displayOrder": 10
+            }
+          },
+          {
+            "key": "EXTERNAL",
+            "values": {
+              "code": "EXTERNAL",
+              "title": "External stakeholders",
+              "titleFa": "ذی‌نفعان بیرونی",
+              "displayOrder": 20
+            }
+          }
+        ]
+      },
+      {
+        "key": "corp-strategy-sample-1-body-members",
+        "list": "corp-strategy-sample-1-body-members",
+        "recordType": "corp-strategy-body-member",
+        "owner": "application",
+        "sample": true,
+        "rows": [
+          {
+            "key": "B01",
+            "values": {
+              "body": "COUNCIL",
+              "post": "Chief executive",
+              "postFa": "مدیر ارشد اجرایی",
+              "bodyRole": "Chair",
+              "bodyRoleFa": "رئیس"
+            }
+          },
+          {
+            "key": "B02",
+            "values": {
+              "body": "COUNCIL",
+              "post": "Senior managers",
+              "postFa": "مدیران ارشد",
+              "bodyRole": "Member",
+              "bodyRoleFa": "عضو"
+            }
+          },
+          {
+            "key": "B03",
+            "values": {
+              "body": "COMMITTEE",
+              "post": "Strategic management process owner",
+              "postFa": "مالک فرآیند مدیریت استراتژیک",
+              "bodyRole": "Chair",
+              "bodyRoleFa": "رئیس"
+            }
+          },
+          {
+            "key": "B04",
+            "values": {
+              "body": "COMMITTEE",
+              "post": "Excellence representative of each unit",
+              "postFa": "نماینده‌ی تعالی هر واحد",
+              "bodyRole": "Member",
+              "bodyRoleFa": "عضو"
+            }
+          }
+        ]
+      },
+      {
+        "key": "corp-strategy-sample-1-factors",
+        "list": "corp-strategy-sample-1-factors",
+        "recordType": "corp-strategy-factor",
+        "owner": "application",
+        "sample": true,
+        "rows": [
+          {
+            "key": "S1",
+            "values": {
+              "code": "S1",
+              "swotType": "S",
+              "side": "INTERNAL",
+              "perspective": "LEARNING",
+              "title": "Motivated, trainable staff",
+              "titleFa": "کارکنان باانگیزه و آموزش‌پذیر",
+              "confirmations": 18,
+              "rating": 3.4
+            }
+          },
+          {
+            "key": "S2",
+            "values": {
+              "code": "S2",
+              "swotType": "S",
+              "side": "INTERNAL",
+              "perspective": "INTERNAL",
+              "title": "Fairly new production equipment",
+              "titleFa": "تجهیزات تولید نسبتاً جدید",
+              "confirmations": 15,
+              "rating": 3.2
+            }
+          },
+          {
+            "key": "W1",
+            "values": {
+              "code": "W1",
+              "swotType": "W",
+              "side": "INTERNAL",
+              "perspective": "INTERNAL",
+              "title": "No integrated production planning system",
+              "titleFa": "نبود سامانه‌ی یکپارچه‌ی برنامه‌ریزی تولید",
+              "confirmations": 20,
+              "rating": 1.6
+            }
+          },
+          {
+            "key": "W2",
+            "values": {
+              "code": "W2",
+              "swotType": "W",
+              "side": "INTERNAL",
+              "perspective": "STAKEHOLDER",
+              "title": "Limited insight into new customers' needs",
+              "titleFa": "شناخت ناکافی از نیاز مشتریان جدید",
+              "confirmations": 14,
+              "rating": 1.8
+            }
+          },
+          {
+            "key": "O1",
+            "values": {
+              "code": "O1",
+              "swotType": "O",
+              "side": "EXTERNAL",
+              "perspective": "STAKEHOLDER",
+              "title": "Growing demand in regional markets",
+              "titleFa": "رشد تقاضا در بازارهای منطقه",
+              "confirmations": 19,
+              "rating": 3.5
+            }
+          },
+          {
+            "key": "O2",
+            "values": {
+              "code": "O2",
+              "swotType": "O",
+              "side": "EXTERNAL",
+              "perspective": "LEARNING",
+              "title": "Access to specialised training",
+              "titleFa": "دسترسی به دوره‌های آموزشی تخصصی",
+              "confirmations": 11,
+              "rating": 3.0
+            }
+          },
+          {
+            "key": "T1",
+            "values": {
+              "code": "T1",
+              "swotType": "T",
+              "side": "EXTERNAL",
+              "perspective": "FINANCIAL",
+              "title": "Volatile raw material prices",
+              "titleFa": "نوسان قیمت مواد اولیه",
+              "confirmations": 21,
+              "rating": 1.7
+            }
+          },
+          {
+            "key": "T2",
+            "values": {
+              "code": "T2",
+              "swotType": "T",
+              "side": "EXTERNAL",
+              "perspective": "STAKEHOLDER",
+              "title": "New competitors entering",
+              "titleFa": "ورود رقبای جدید",
+              "confirmations": 16,
+              "rating": 2.1
+            }
+          }
+        ]
+      },
+      {
+        "key": "corp-strategy-sample-1-macro-goals",
+        "list": "corp-strategy-sample-1-macro-goals",
+        "recordType": "corp-strategy-macro-goal",
+        "owner": "application",
+        "sample": true,
+        "rows": [
+          {
+            "key": "MO1",
+            "values": {
+              "code": "MO1",
+              "perspective": "STAKEHOLDER",
+              "title": "Grow market share in target markets",
+              "titleFa": "افزایش سهم بازار در بازارهای هدف",
+              "startYear": 2030,
+              "endYear": 2034
+            }
+          },
+          {
+            "key": "MO2",
+            "values": {
+              "code": "MO2",
+              "perspective": "INTERNAL",
+              "title": "Stable production with consistent quality",
+              "titleFa": "تولید پایدار با کیفیت یکنواخت",
+              "startYear": 2030,
+              "endYear": 2034
+            }
+          },
+          {
+            "key": "MO3",
+            "values": {
+              "code": "MO3",
+              "perspective": "LEARNING",
+              "title": "Develop key staff competencies",
+              "titleFa": "توسعه‌ی شایستگی‌های کلیدی کارکنان",
+              "startYear": 2030,
+              "endYear": 2034
+            }
+          },
+          {
+            "key": "MO4",
+            "values": {
+              "code": "MO4",
+              "perspective": "FINANCIAL",
+              "title": "Improve profitability and control costs",
+              "titleFa": "بهبود سودآوری و کنترل هزینه‌ها",
+              "startYear": 2030,
+              "endYear": 2034
+            }
+          }
+        ]
+      },
+      {
+        "key": "corp-strategy-sample-1-stakeholders",
+        "list": "corp-strategy-sample-1-stakeholders",
+        "recordType": "corp-strategy-stakeholder",
+        "owner": "application",
+        "sample": true,
+        "rows": [
+          {
+            "key": "SH01",
+            "values": {
+              "stakeholderGroup": "CUSTOMERS",
+              "title": "Industrial customers",
+              "titleFa": "مشتریان صنعتی",
+              "isKey": true,
+              "priority": 1
+            }
+          },
+          {
+            "key": "SH02",
+            "values": {
+              "stakeholderGroup": "EMPLOYEES",
+              "title": "Employees",
+              "titleFa": "کارکنان",
+              "isKey": true,
+              "priority": 2
+            }
+          }
+        ]
+      },
+      {
+        "key": "corp-strategy-sample-1-statements",
+        "list": "corp-strategy-sample-1-statements",
+        "recordType": "corp-strategy-statement",
+        "owner": "application",
+        "sample": true,
+        "rows": [
+          {
+            "key": "ORG",
+            "values": {
+              "vision": "A leading and trusted organisation for quality products and services in the region.",
+              "visionFa": "سازمانی پیشرو و قابل اعتماد در ارائه‌ی محصولات و خدمات باکیفیت در منطقه.",
+              "mission": "Meet customer needs with sustainable, quality products, relying on capable people and efficient processes.",
+              "missionFa": "تأمین نیاز مشتریان با محصولات پایدار و باکیفیت، با تکیه بر کارکنان توانمند و فرآیندهای کارآمد.",
+              "values": "Customer focus, safety, learning, integrity",
+              "valuesFa": "مشتری‌مداری، ایمنی، یادگیری، صداقت"
+            }
+          }
+        ]
+      },
+      {
+        "key": "corp-strategy-sample-2-macro-strategies",
+        "list": "corp-strategy-sample-2-macro-strategies",
+        "recordType": "corp-strategy-macro-strategy",
+        "owner": "application",
+        "sample": true,
+        "rows": [
+          {
+            "key": "SO1",
+            "values": {
+              "code": "SO1",
+              "strategyType": "SO",
+              "perspective": "STAKEHOLDER",
+              "internalFactorId": "S2",
+              "externalFactorId": "O1",
+              "macroGoalId": "MO1",
+              "changeStatus": "NEW",
+              "title": "Expand regional sales using existing production capacity",
+              "titleFa": "افزایش ظرفیت فروش منطقه‌ای با استفاده از ظرفیت تولید موجود"
+            }
+          },
+          {
+            "key": "WO1",
+            "values": {
+              "code": "WO1",
+              "strategyType": "WO",
+              "perspective": "INTERNAL",
+              "internalFactorId": "W1",
+              "externalFactorId": "O2",
+              "macroGoalId": "MO2",
+              "changeStatus": "NEW",
+              "title": "Deploy integrated production planning with staff training",
+              "titleFa": "استقرار برنامه‌ریزی یکپارچه‌ی تولید همراه با آموزش کارکنان"
+            }
+          },
+          {
+            "key": "ST1",
+            "values": {
+              "code": "ST1",
+              "strategyType": "ST",
+              "perspective": "FINANCIAL",
+              "internalFactorId": "S1",
+              "externalFactorId": "T1",
+              "macroGoalId": "MO4",
+              "changeStatus": "NEW",
+              "title": "Cut waste and material use through staff involvement",
+              "titleFa": "کاهش ضایعات و مصرف مواد با مشارکت کارکنان"
+            }
+          },
+          {
+            "key": "WT1",
+            "values": {
+              "code": "WT1",
+              "strategyType": "WT",
+              "perspective": "STAKEHOLDER",
+              "internalFactorId": "W2",
+              "externalFactorId": "T2",
+              "macroGoalId": "MO1",
+              "changeStatus": "NEW",
+              "title": "Systematic customer insight to keep key customers",
+              "titleFa": "شناخت نظام‌مند مشتری برای حفظ مشتریان کلیدی"
+            }
+          }
+        ]
+      },
+      {
+        "key": "corp-strategy-sample-2-stakeholder-items",
+        "list": "corp-strategy-sample-2-stakeholder-items",
+        "recordType": "corp-strategy-stakeholder-item",
+        "owner": "application",
+        "sample": true,
+        "rows": [
+          {
+            "key": "SH01-I1",
+            "values": {
+              "stakeholderId": "SH01",
+              "itemType": "EXPECTATION",
+              "text": "On-time delivery and consistent quality",
+              "textFa": "تحویل به‌موقع و کیفیت یکنواخت",
+              "reviewPeriod": "QUARTERLY"
+            }
+          },
+          {
+            "key": "SH02-I1",
+            "values": {
+              "stakeholderId": "SH02",
+              "itemType": "EXPECTATION",
+              "text": "Clear training and career path",
+              "textFa": "مسیر آموزش و رشد شغلی روشن",
+              "reviewPeriod": "YEARLY"
+            }
+          }
+        ]
+      },
+      {
+        "key": "corp-strategy-sample-2-stakeholder-reviews",
+        "list": "corp-strategy-sample-2-stakeholder-reviews",
+        "recordType": "corp-strategy-stakeholder-review",
+        "owner": "application",
+        "sample": true,
+        "rows": [
+          {
+            "key": "SH01-R1",
+            "values": {
+              "stakeholderId": "SH01",
+              "reviewYear": 2030,
+              "half": 1,
+              "satisfaction": 4,
+              "finding": "Good overall satisfaction; shorter lead time requested",
+              "findingFa": "رضایت کلی مناسب؛ درخواست زمان تحویل کوتاه‌تر"
+            }
+          }
+        ]
+      },
+      {
+        "key": "corp-strategy-sample-3-objectives",
+        "list": "corp-strategy-sample-3-objectives",
+        "recordType": "corp-strategy-objective",
+        "owner": "application",
+        "sample": true,
+        "rows": [
+          {
+            "key": "F1",
+            "values": {
+              "code": "F1",
+              "perspective": "FINANCIAL",
+              "title": "Improve operating margin",
+              "titleFa": "بهبود حاشیه‌ی سود عملیاتی",
+              "macroStrategyId": "ST1",
+              "indicatorCode": "IND-FIN-01",
+              "unitOfMeasure": "%",
+              "direction": "UP",
+              "baseline": 8,
+              "approvedWeight": 30
+            }
+          },
+          {
+            "key": "C1",
+            "values": {
+              "code": "C1",
+              "perspective": "STAKEHOLDER",
+              "title": "Grow sales in regional markets",
+              "titleFa": "رشد فروش در بازارهای منطقه",
+              "macroStrategyId": "SO1",
+              "indicatorCode": "IND-MKT-01",
+              "unitOfMeasure": "%",
+              "direction": "UP",
+              "baseline": 5,
+              "approvedWeight": 30
+            }
+          },
+          {
+            "key": "P1",
+            "values": {
+              "code": "P1",
+              "perspective": "INTERNAL",
+              "title": "Reduce production scrap",
+              "titleFa": "کاهش ضایعات تولید",
+              "macroStrategyId": "WO1",
+              "indicatorCode": "IND-OPS-01",
+              "unitOfMeasure": "%",
+              "direction": "DOWN",
+              "baseline": 4.0,
+              "approvedWeight": 25
+            }
+          },
+          {
+            "key": "L1",
+            "values": {
+              "code": "L1",
+              "perspective": "LEARNING",
+              "title": "Develop staff competence",
+              "titleFa": "توسعه‌ی شایستگی کارکنان",
+              "macroStrategyId": "WO1",
+              "indicatorCode": "IND-HRD-01",
+              "unitOfMeasure": "h",
+              "direction": "UP",
+              "baseline": 16,
+              "approvedWeight": 15
+            }
+          }
+        ]
+      },
+      {
+        "key": "corp-strategy-sample-3-unit-strategies",
+        "list": "corp-strategy-sample-3-unit-strategies",
+        "recordType": "corp-strategy-unit-strategy",
+        "owner": "application",
+        "sample": true,
+        "rows": [
+          {
+            "key": "MKT-01",
+            "values": {
+              "code": "MKT-01",
+              "unitCode": "MKT",
+              "strategyType": "SO",
+              "internalFactorId": "S2",
+              "externalFactorId": "O1",
+              "macroStrategyId": "SO1",
+              "changeStatus": "NEW",
+              "horizon": "MID",
+              "perspective": "STAKEHOLDER",
+              "title": "Define target customers in two regional markets",
+              "titleFa": "تعریف مشتریان هدف در دو بازار منطقه‌ای"
+            }
+          },
+          {
+            "key": "OPS-01",
+            "values": {
+              "code": "OPS-01",
+              "unitCode": "OPS",
+              "strategyType": "WO",
+              "internalFactorId": "W1",
+              "externalFactorId": "O2",
+              "macroStrategyId": "WO1",
+              "changeStatus": "NEW",
+              "horizon": "MID",
+              "perspective": "INTERNAL",
+              "title": "Introduce weekly production planning",
+              "titleFa": "استقرار برنامه‌ریزی هفتگی تولید"
+            }
+          }
+        ]
+      },
+      {
+        "key": "corp-strategy-sample-4-map-links",
+        "list": "corp-strategy-sample-4-map-links",
+        "recordType": "corp-strategy-map-link",
+        "owner": "application",
+        "sample": true,
+        "rows": [
+          {
+            "key": "L1-P1",
+            "values": {
+              "fromObjectiveId": "L1",
+              "toObjectiveId": "P1",
+              "logic": "More competent staff produce less scrap.",
+              "logicFa": "کارکنان شایسته‌تر ضایعات کمتری ایجاد می‌کنند."
+            }
+          },
+          {
+            "key": "P1-C1",
+            "values": {
+              "fromObjectiveId": "P1",
+              "toObjectiveId": "C1",
+              "logic": "Consistent quality raises sales.",
+              "logicFa": "کیفیت یکنواخت فروش را افزایش می‌دهد."
+            }
+          },
+          {
+            "key": "C1-F1",
+            "values": {
+              "fromObjectiveId": "C1",
+              "toObjectiveId": "F1",
+              "logic": "Higher sales improve the margin.",
+              "logicFa": "فروش بیشتر حاشیه‌ی سود را بهبود می‌دهد."
+            }
+          }
+        ]
+      },
+      {
+        "key": "corp-strategy-sample-4-micro-objectives",
+        "list": "corp-strategy-sample-4-micro-objectives",
+        "recordType": "corp-strategy-micro-objective",
+        "owner": "application",
+        "sample": true,
+        "rows": [
+          {
+            "key": "MKT-01-G01",
+            "values": {
+              "code": "MKT-01-G01",
+              "unitStrategyId": "MKT-01",
+              "title": "Sales growth",
+              "titleFa": "رشد فروش",
+              "indicatorCode": "IND-MKT-01",
+              "period": "QUARTERLY",
+              "direction": "UP",
+              "target": 8,
+              "unitOfMeasure": "%",
+              "weight": 60
+            }
+          },
+          {
+            "key": "OPS-01-G01",
+            "values": {
+              "code": "OPS-01-G01",
+              "unitStrategyId": "OPS-01",
+              "title": "Scrap rate",
+              "titleFa": "نرخ ضایعات",
+              "indicatorCode": "IND-OPS-01",
+              "period": "MONTHLY",
+              "direction": "DOWN",
+              "target": 3.5,
+              "unitOfMeasure": "%",
+              "weight": 100
+            }
+          }
+        ]
+      },
+      {
+        "key": "corp-strategy-sample-4-objective-targets",
+        "list": "corp-strategy-sample-4-objective-targets",
+        "recordType": "corp-strategy-objective-target",
+        "owner": "application",
+        "sample": true,
+        "rows": [
+          {
+            "key": "F1-Y1",
+            "values": {
+              "objectiveId": "F1",
+              "planYear": 2030,
+              "target": 9
+            }
+          },
+          {
+            "key": "F1-Y2",
+            "values": {
+              "objectiveId": "F1",
+              "planYear": 2031,
+              "target": 10
+            }
+          },
+          {
+            "key": "F1-Y3",
+            "values": {
+              "objectiveId": "F1",
+              "planYear": 2032,
+              "target": 11
+            }
+          },
+          {
+            "key": "C1-Y1",
+            "values": {
+              "objectiveId": "C1",
+              "planYear": 2030,
+              "target": 8
+            }
+          },
+          {
+            "key": "C1-Y2",
+            "values": {
+              "objectiveId": "C1",
+              "planYear": 2031,
+              "target": 10
+            }
+          },
+          {
+            "key": "C1-Y3",
+            "values": {
+              "objectiveId": "C1",
+              "planYear": 2032,
+              "target": 12
+            }
+          },
+          {
+            "key": "P1-Y1",
+            "values": {
+              "objectiveId": "P1",
+              "planYear": 2030,
+              "target": 3.5
+            }
+          },
+          {
+            "key": "P1-Y2",
+            "values": {
+              "objectiveId": "P1",
+              "planYear": 2031,
+              "target": 3.0
+            }
+          },
+          {
+            "key": "P1-Y3",
+            "values": {
+              "objectiveId": "P1",
+              "planYear": 2032,
+              "target": 2.5
+            }
+          },
+          {
+            "key": "L1-Y1",
+            "values": {
+              "objectiveId": "L1",
+              "planYear": 2030,
+              "target": 20
+            }
+          },
+          {
+            "key": "L1-Y2",
+            "values": {
+              "objectiveId": "L1",
+              "planYear": 2031,
+              "target": 24
+            }
+          },
+          {
+            "key": "L1-Y3",
+            "values": {
+              "objectiveId": "L1",
+              "planYear": 2032,
+              "target": 28
+            }
+          }
+        ]
+      },
+      {
+        "key": "corp-strategy-sample-5-actions",
+        "list": "corp-strategy-sample-5-actions",
+        "recordType": "corp-strategy-action",
+        "owner": "application",
+        "sample": true,
+        "rows": [
+          {
+            "key": "MKT-01-A01",
+            "values": {
+              "code": "MKT-01-A01",
+              "microObjectiveId": "MKT-01-G01",
+              "title": "Market study and list of prospects",
+              "titleFa": "مطالعه‌ی بازار و فهرست مشتریان بالقوه",
+              "startDate": "2030-01-01",
+              "endDate": "2030-06-28",
+              "weight": 50,
+              "progress": 0
+            }
+          },
+          {
+            "key": "OPS-01-A01",
+            "values": {
+              "code": "OPS-01-A01",
+              "microObjectiveId": "OPS-01-G01",
+              "title": "Train production planners",
+              "titleFa": "آموزش برنامه‌ریزان تولید",
+              "startDate": "2030-01-01",
+              "endDate": "2030-09-28",
+              "weight": 40,
+              "progress": 0
+            }
+          }
+        ]
+      },
+      {
+        "key": "corp-strategy-sample-5-corrective-actions",
+        "list": "corp-strategy-sample-5-corrective-actions",
+        "recordType": "corp-strategy-corrective-action",
+        "owner": "application",
+        "sample": true,
+        "rows": [
+          {
+            "key": "CA-2030-01",
+            "values": {
+              "code": "CA-2030-01",
+              "level": "ORGANISATION",
+              "objectiveId": "C1",
+              "unitCode": "MKT",
+              "periodYear": 2030,
+              "quarter": 1,
+              "deviation": "81% of the sales growth target",
+              "deviationFa": "تحقق ۸۱٪ هدف رشد فروش",
+              "rootCause": "Late start of the market study",
+              "rootCauseFa": "تأخیر در شروع مطالعه‌ی بازار",
+              "remedy": "Name an owner and a new date for the market study",
+              "remedyFa": "تعیین مسئول و موعد جدید برای مطالعه‌ی بازار"
+            }
+          }
+        ]
+      },
+      {
+        "key": "corp-strategy-sample-5-measurements",
+        "list": "corp-strategy-sample-5-measurements",
+        "recordType": "corp-strategy-measurement",
+        "owner": "application",
+        "sample": true,
+        "rows": [
+          {
+            "key": "IND-FIN-01-Y1-Q1",
+            "values": {
+              "indicatorCode": "IND-FIN-01",
+              "objectiveId": "F1",
+              "periodYear": 2030,
+              "quarter": 1,
+              "actual": 8.6,
+              "target": 9,
+              "decreasing": false
+            }
+          },
+          {
+            "key": "IND-MKT-01-Y1-Q1",
+            "values": {
+              "indicatorCode": "IND-MKT-01",
+              "objectiveId": "C1",
+              "periodYear": 2030,
+              "quarter": 1,
+              "actual": 6.5,
+              "target": 8,
+              "decreasing": false
+            }
+          },
+          {
+            "key": "IND-OPS-01-Y1-Q1",
+            "values": {
+              "indicatorCode": "IND-OPS-01",
+              "objectiveId": "P1",
+              "periodYear": 2030,
+              "quarter": 1,
+              "actual": 3.9,
+              "target": 3.5,
+              "decreasing": true
+            }
+          },
+          {
+            "key": "IND-HRD-01-Y1-Q1",
+            "values": {
+              "indicatorCode": "IND-HRD-01",
+              "objectiveId": "L1",
+              "periodYear": 2030,
+              "quarter": 1,
+              "actual": 21,
+              "target": 20,
+              "decreasing": false
+            }
+          }
+        ]
+      },
+      {
+        "key": "corp-strategy-sample-6-action-steps",
+        "list": "corp-strategy-sample-6-action-steps",
+        "recordType": "corp-strategy-action-step",
+        "owner": "application",
+        "sample": true,
+        "rows": [
+          {
+            "key": "MKT-01-A01-1",
+            "values": {
+              "actionId": "MKT-01-A01",
+              "rowNo": 1,
+              "title": "Plan the study",
+              "titleFa": "تهیه‌ی برنامه‌ی مطالعه",
+              "weight": 30,
+              "progress": 0
+            }
+          },
+          {
+            "key": "MKT-01-A01-2",
+            "values": {
+              "actionId": "MKT-01-A01",
+              "rowNo": 2,
+              "title": "Collect and analyse data",
+              "titleFa": "گردآوری و تحلیل داده",
+              "weight": 70,
+              "progress": 0
+            }
+          }
+        ]
+      },
+      {
+        "key": "corp-strategy-settings-rows",
+        "list": "corp-strategy-settings-rows",
+        "recordType": "corp-strategy-settings",
+        "owner": "platform",
+        "rows": [
+          {
+            "key": "DEFAULT",
+            "values": {
+              "title": "Default settings",
+              "titleFa": "تنظیمات پیش‌فرض",
+              "mandatoryTotal": 15,
+              "mandatoryShare": 15,
+              "watchTotal": 13,
+              "achievedThreshold": 100,
+              "nearThreshold": 90
+            }
+          }
+        ]
+      },
+      {
+        "key": "corp-strategy-stakeholder-group-rows",
+        "list": "corp-strategy-stakeholder-group",
+        "recordType": "corp-strategy-stakeholder-group",
+        "owner": "platform",
+        "rows": [
+          {
+            "key": "SOCIETY",
+            "values": {
+              "code": "SOCIETY",
+              "title": "Society and regulators",
+              "titleFa": "جامعه و نهادهای قانونی",
+              "displayOrder": 10
+            }
+          },
+          {
+            "key": "CUSTOMERS",
+            "values": {
+              "code": "CUSTOMERS",
+              "title": "Customers",
+              "titleFa": "مشتریان",
+              "displayOrder": 20
+            }
+          },
+          {
+            "key": "EMPLOYEES",
+            "values": {
+              "code": "EMPLOYEES",
+              "title": "Employees",
+              "titleFa": "کارکنان",
+              "displayOrder": 30
+            }
+          },
+          {
+            "key": "SUPPLIERS",
+            "values": {
+              "code": "SUPPLIERS",
+              "title": "Contractors and suppliers",
+              "titleFa": "پیمانکاران و تأمین‌کنندگان",
+              "displayOrder": 40
+            }
+          },
+          {
+            "key": "SHAREHOLDERS",
+            "values": {
+              "code": "SHAREHOLDERS",
+              "title": "Shareholders",
+              "titleFa": "سهامداران",
+              "displayOrder": 50
+            }
+          }
+        ]
+      },
+      {
+        "key": "corp-strategy-stakeholder-item-type-rows",
+        "list": "corp-strategy-stakeholder-item-type",
+        "recordType": "corp-strategy-stakeholder-item-type",
+        "owner": "platform",
+        "rows": [
+          {
+            "key": "INFO",
+            "values": {
+              "code": "INFO",
+              "title": "Information",
+              "titleFa": "اطلاعات",
+              "displayOrder": 10
+            }
+          },
+          {
+            "key": "COMM",
+            "values": {
+              "code": "COMM",
+              "title": "Communication",
+              "titleFa": "ارتباط",
+              "displayOrder": 20
+            }
+          },
+          {
+            "key": "REQUIREMENT",
+            "values": {
+              "code": "REQUIREMENT",
+              "title": "Requirement",
+              "titleFa": "الزام",
+              "displayOrder": 30
+            }
+          },
+          {
+            "key": "EXPECTATION",
+            "values": {
+              "code": "EXPECTATION",
+              "title": "Expectation",
+              "titleFa": "انتظار",
+              "displayOrder": 40
+            }
+          }
+        ]
+      },
+      {
+        "key": "corp-strategy-strategy-type-rows",
+        "list": "corp-strategy-strategy-type",
+        "recordType": "corp-strategy-strategy-type",
+        "owner": "platform",
+        "rows": [
+          {
+            "key": "SO",
+            "values": {
+              "code": "SO",
+              "title": "SO - strengths and opportunities",
+              "titleFa": "SO - قوت و فرصت",
+              "displayOrder": 10
+            }
+          },
+          {
+            "key": "WO",
+            "values": {
+              "code": "WO",
+              "title": "WO - weaknesses and opportunities",
+              "titleFa": "WO - ضعف و فرصت",
+              "displayOrder": 20
+            }
+          },
+          {
+            "key": "ST",
+            "values": {
+              "code": "ST",
+              "title": "ST - strengths and threats",
+              "titleFa": "ST - قوت و تهدید",
+              "displayOrder": 30
+            }
+          },
+          {
+            "key": "WT",
+            "values": {
+              "code": "WT",
+              "title": "WT - weaknesses and threats",
+              "titleFa": "WT - ضعف و تهدید",
+              "displayOrder": 40
+            }
+          }
+        ]
+      },
+      {
+        "key": "corp-strategy-swot-type-rows",
+        "list": "corp-strategy-swot-type",
+        "recordType": "corp-strategy-swot-type",
+        "owner": "platform",
+        "rows": [
+          {
+            "key": "S",
+            "values": {
+              "code": "S",
+              "title": "Strength",
+              "titleFa": "قوت",
+              "displayOrder": 10
+            }
+          },
+          {
+            "key": "W",
+            "values": {
+              "code": "W",
+              "title": "Weakness",
+              "titleFa": "ضعف",
+              "displayOrder": 20
+            }
+          },
+          {
+            "key": "O",
+            "values": {
+              "code": "O",
+              "title": "Opportunity",
+              "titleFa": "فرصت",
+              "displayOrder": 30
+            }
+          },
+          {
+            "key": "T",
+            "values": {
+              "code": "T",
+              "title": "Threat",
+              "titleFa": "تهدید",
+              "displayOrder": 40
+            }
+          }
+        ]
+      },
+      {
+        "key": "corp-strategy-trend-rows",
+        "list": "corp-strategy-trend",
+        "recordType": "corp-strategy-trend",
+        "owner": "platform",
+        "rows": [
+          {
+            "key": "IMPROVING",
+            "values": {
+              "code": "IMPROVING",
+              "title": "Improving",
+              "titleFa": "رو به بهبود",
+              "displayOrder": 10
+            }
+          },
+          {
+            "key": "STABLE",
+            "values": {
+              "code": "STABLE",
+              "title": "Stable",
+              "titleFa": "پایدار",
+              "displayOrder": 20
+            }
+          },
+          {
+            "key": "DECLINING",
+            "values": {
+              "code": "DECLINING",
+              "title": "Declining",
+              "titleFa": "رو به کاهش",
+              "displayOrder": 30
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

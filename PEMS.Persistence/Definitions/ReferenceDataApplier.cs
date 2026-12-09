@@ -163,13 +163,20 @@ public static class ReferenceDataCatalog
 
     public static IReadOnlyList<string> ListKeys => Lists;
 
-    /// <summary>The payload of a shipped list definition (definitions-system/reference-data/core/{list}.json).</summary>
+    /// <summary>The payload of a shipped list: definitions-system/reference-data/core/{list}.json, or (SCRUM-1230) the inner list of that key in a bundle file of the folder (platform.json).</summary>
     public static string LoadPayload(string list, string? folder = null)
     {
-        var path = Path.Combine(folder ?? Path.Combine(AppContext.BaseDirectory, "definitions-system"), Folder, "core", list + ".json");
-        if (!File.Exists(path)) throw new FileNotFoundException($"The reference data definition '{list}' is not shipped.", path);
-        return (JsonNode.Parse(File.ReadAllText(path)) as JsonObject)?["payload"]?.ToJsonString() ?? throw new InvalidOperationException($"{path} has no payload.");
+        var dir = Path.Combine(folder ?? Path.Combine(AppContext.BaseDirectory, "definitions-system"), Folder, "core");
+        var path = Path.Combine(dir, list + ".json");
+        if (File.Exists(path) && Payload(path) is { } own && !ReferenceDataKind.IsBundle(own)) return own;
+        if (Directory.Exists(dir))
+            foreach (var file in Directory.EnumerateFiles(dir, "*.json").OrderBy(f => f, StringComparer.Ordinal))
+                if (Payload(file) is { } payload && ReferenceDataKind.IsBundle(payload) && ReferenceDataKind.Lists(Path.GetFileNameWithoutExtension(file), payload).FirstOrDefault(l => l.Key == list) is { PayloadJson: { } found })
+                    return found;
+        throw new FileNotFoundException($"The reference data definition '{list}' is not shipped.", path);
     }
+
+    private static string? Payload(string path) => (JsonNode.Parse(File.ReadAllText(path)) as JsonObject)?["payload"]?.ToJsonString();
 
     /// <summary>What a converted seeder runs at startup: apply the list to its table.</summary>
     public static Task<ReferenceDataApplyResult> ApplyAsync(PEMSDbContext db, string list, string? folder = null, CancellationToken ct = default)
