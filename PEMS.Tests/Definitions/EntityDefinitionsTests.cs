@@ -974,6 +974,85 @@ public sealed class EntityDefinitionsTests
         Assert.IsType<EntityParentRule>(withLetter().Add<LetterTag>("LetterTagId", e => e.Rows(s => s.Through<Letter>("LetterId")).Readable("LetterId")).Get("LetterTag")!.RowScope!.Rules.Single());
     }
 
+    // ---- SCRUM-1184: a named row scope per action or read purpose, in addition to the entity's own scope
+
+    /// <summary>Tasks: read by the assignee and the reporter; "edit" only by the assignee; "lead" by the Lead of the task's space (Tasks.ViewAll, the Manager role, bypasses "lead").</summary>
+    private static readonly EntityCatalog GatedTasks = new EntityCatalog().Add<TaskItem>("TaskItemId", e => e
+        .Rows(s => s.Owner("AssignedToEmployeeId", EntityUserKey.EmployeeId).Owner("ReporterEmployeeId", EntityUserKey.EmployeeId))
+        .RowsFor("edit", s => s.Owner("AssignedToEmployeeId", EntityUserKey.EmployeeId))
+        .RowsFor("lead", s => s.Member<WorkSpaceMember>("WorkSpaceId", "WorkSpaceId", "EmployeeId", where: new Dictionary<string, object[]> { ["Role"] = [WorkSpaceMemberRoles.Lead], ["IsActive"] = [true] })
+            .Bypass("Tasks.ViewAll"))
+        .Readable("Title", "WorkSpaceId", "AssignedToEmployeeId", "ReporterEmployeeId", "IsActive").Writable("Title", "IsActive"));
+
+    private static (IServiceScopeFactory Scopes, string Db) SetupGatedTasks()
+    {
+        var (scopes, db) = SetupOwned();   // ana: employee 11; ben: employee 12
+        using var ctx = PemsDbContextFactory.CreateInMemory(db);
+        ctx.TaskItems.AddRange(new TaskItem { TaskItemId = 1, Title = "ana's task", AssignedToEmployeeId = 11, ReporterEmployeeId = 12, WorkSpaceId = 1 },
+            new TaskItem { TaskItemId = 2, Title = "ben's task", AssignedToEmployeeId = 12, ReporterEmployeeId = 11, WorkSpaceId = 2 });
+        ctx.WorkSpaceMembers.Add(new WorkSpaceMember { WorkSpaceMemberId = 1, WorkSpaceId = 2, EmployeeId = 11, Role = WorkSpaceMemberRoles.Lead });
+        ctx.SaveChanges();
+        return (scopes, db);
+    }
+
+    private static GridDataRequest GatedGrid(string? rows, string user, string role = "Staff")
+    {
+        var p = new Dictionary<string, string?> { ["entity"] = "TaskItem", ["fields"] = """["Title"]""", ["search"] = "[]" };
+        if (rows is not null) p["rows"] = rows;
+        return new(GridRequest.FromQuery([]), "en", [role], user, p);
+    }
+
+    private static async Task<List<string>> GatedTitles(IServiceScopeFactory scopes, string? rows, string user, string role = "Staff")
+        => (await new EntityGridProvider(scopes, GatedTasks).QueryAsync(GatedGrid(rows, user, role), CancellationToken.None)).Items
+            .Cast<Dictionary<string, object?>>().Select(r => (string)r["title"]!).Order().ToList();
+
+    [Fact]
+    public async Task A_row_the_user_reads_but_may_not_edit_is_refused_by_the_named_edit_scope_and_an_action_without_rows_is_unchanged()
+    {
+        var (scopes, db) = SetupGatedTasks();
+        Assert.Equal(["ana's task", "ben's task"], await GatedTitles(scopes, null, "ana"));   // assignee of one, reporter of the other
+        Assert.Equal(["ana's task"], await GatedTitles(scopes, "edit", "ana"));               // a read purpose narrows the grid too
+
+        async Task<bool> Update(string json, string user, string id, string role = "Staff")
+            => (await new EntityUpdateAction(scopes, GatedTasks).ExecuteAsync(Act(json, user, [role], ("id", id), ("title", $"{user} was here {id}")), CancellationToken.None)).Ok;
+        const string edit = """{"entity":"TaskItem","rows":"edit","map":{"title":"Title"}}""", plain = """{"entity":"TaskItem","map":{"title":"Title"}}""";
+        Assert.True(await Update(edit, "ana", "1"));
+        Assert.False(await Update(edit, "ana", "2"));     // ana reads ben's task (she reported it) but may not edit it
+        Assert.True(await Update(plain, "ana", "2"));     // without rows the action keeps the entity's scope, as before
+        Assert.False((await new EntityToggleAction(scopes, GatedTasks).ExecuteAsync(Act("""{"entity":"TaskItem","rows":"edit","property":"IsActive"}""", "ana", ["Staff"], ("id", "2")), CancellationToken.None)).Ok);
+        using var ctx = PemsDbContextFactory.CreateInMemory(db);
+        Assert.Equal(["ana was here 1", "ana was here 2"], await ctx.TaskItems.OrderBy(t => t.TaskItemId).Select(t => t.Title).ToListAsync());
+    }
+
+    [Fact]
+    public async Task A_lead_only_action_lets_the_space_lead_and_its_bypass_through_and_never_more_than_the_entity_scope()
+    {
+        var (scopes, _) = SetupGatedTasks();
+        async Task<bool> Lead(string user, string id, string role = "Staff")
+            => (await new EntityUpdateAction(scopes, GatedTasks).ExecuteAsync(Act("""{"entity":"TaskItem","rows":"lead","map":{"title":"Title"}}""", user, [role], ("id", id), ("title", "by the lead")), CancellationToken.None)).Ok;
+        Assert.True(await Lead("ana", "2"));                // ana leads space 2
+        Assert.False(await Lead("ana", "1"));               // she is the assignee of task 1, but not the Lead of space 1
+        Assert.False(await Lead("ben", "2"));               // ben is the assignee of task 2, not a Lead
+        Assert.True(await Lead("ben", "1", "Manager"));     // the bypass of "lead" (Tasks.ViewAll); task 1 is in ben's read scope (reporter)
+        Assert.False(await Lead("nobody", "1", "Manager")); // the bypass of "lead" never opens a row outside the entity's own scope
+        Assert.Empty(await GatedTitles(scopes, "lead", "nobody"));
+    }
+
+    [Fact]
+    public void A_rows_name_is_checked_when_the_definition_and_the_catalog_are_loaded()
+    {
+        Assert.Contains(new EntityUpdateAction(SetupOwned().Scopes, GatedTasks).ValidateParameters(JsonNode.Parse("""{"entity":"TaskItem","rows":"nope","map":{"title":"Title"}}""")!.AsObject()),
+            e => e.Pointer == "/rows" && e.Code == "unknown-rows");
+        Assert.Empty(new EntityUpdateAction(SetupOwned().Scopes, GatedTasks).ValidateParameters(JsonNode.Parse("""{"entity":"TaskItem","rows":"edit","map":{"title":"Title"}}""")!.AsObject()));
+        Assert.Contains(new EntityGridProvider(SetupOwned().Scopes, GatedTasks).ValidateParameters(JsonNode.Parse("""{"entity":"TaskItem","fields":["Title"],"rows":"nope"}""")!.AsObject()), e => e.Code == "unknown-rows");
+        Assert.Contains(new EntityOptionsProvider(SetupOwned().Scopes, GatedTasks).ValidateParameters(JsonNode.Parse("""{"entity":"TaskItem","value":"TaskItemId","label":"Title","rows":7}""")!.AsObject()), e => e.Code == "unknown-rows");
+        void Refused(Action<EntityBuilder<TaskItem>> configure) => Assert.Throws<InvalidOperationException>(() => new EntityCatalog().Add<TaskItem>("TaskItemId", e => { configure(e); e.Readable("Title"); }));
+        Refused(e => e.RowsFor("1st", s => s.Owner("AssignedToEmployeeId", EntityUserKey.EmployeeId)));                                                    // not a name
+        Refused(e => e.RowsFor("edit", s => s.Owner("AssignedToEmployeeId", EntityUserKey.EmployeeId)).RowsFor("edit", s => s.Owner("ReporterEmployeeId", EntityUserKey.EmployeeId)));   // twice
+        Refused(e => e.RowsFor("edit", s => s.Owner("Ghost")));                                                                                             // an unknown property
+        Refused(e => e.RowsFor("edit", s => s.Bypass("Tasks.ViewAll")));                                                                                    // no rule
+    }
+
     [Fact]
     public async Task A_shared_row_is_written_only_with_the_permission_of_its_group_and_never_another_user_s_own_row()
     {
