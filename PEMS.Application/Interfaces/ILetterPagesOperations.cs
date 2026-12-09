@@ -10,7 +10,6 @@ public sealed record LetterReportRow(int Id, int Received, int Unread, int Sent,
 public sealed record LetterBucketRow(string Label, int Count);
 public sealed record LetterSubordinateRow(int Id, string Name, string? Position, int Received, int Unread, int OpenReferrals, int OverdueReferrals, int CompletedReferrals, string AvgReferralDays);
 public sealed record LetterFileResult(bool Success, string? Error, byte[] Bytes, string FileName, string ContentType);
-public sealed record LetterChoice(string Value, string Label);
 
 /// <summary>SCRUM-828: the list, counters, export, dashboard and my referrals of LetterController as operations over the same services, with the confidentiality rule of the controller (Correspondence.Approve or SystemAdmin sees confidential letters).</summary>
 public interface ILetterPagesOperations

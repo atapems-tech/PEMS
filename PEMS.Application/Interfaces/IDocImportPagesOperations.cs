@@ -5,7 +5,6 @@ public sealed record DocImportHeadRow(int Id, string File, string Project, int T
 public sealed record VdrImportRow(int Id, int RowNumber, bool Include, string DocumentNumber, string? Vendor, string? Type, string? Discipline, int Revisions, string Validation, string? Message, string Duplicate, bool CanToggle, bool CanInclude, bool CanExclude);
 public sealed record MdrImportRow(int Id, int RowNumber, bool Include, string? Sheet, string DocumentNumber, string? Title, string? Scope, string? Area, string? Discipline, string? Revision, string? CommentStatus, string? FinalStatus, string? Remark, string Frozen,
     string Validation, string? Message, string Duplicate, bool CanInclude, bool CanExclude);
-public sealed record DocImportChoice(string Value, string Label);
 
 /// <summary>
 /// SCRUM-830: the read side of VDRImportController and MDRImportController (the recent batches, one batch with its figures and the header warnings of the workbook, its rows, the project choices of the upload form) as operations.

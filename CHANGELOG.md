@@ -3,6 +3,12 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-09 - SCRUM-766: final cutover, slice 1: dead view models, helpers and DTOs removed (hamid)
+
+### Removed
+
+- SCRUM-766: types nothing references since the views were retired: the Admin area models, the part-catalogue page view models, the RCM strategy view models, DashboardViewModel, LetterStatusBadge, WorkOrderStages, IncomingRegisterRequest, seven empty stub models, ten unused Application DTO files and four unused records. No view, controller or handler is removed.
+
 ## 2026-12-08 - SCRUM-1070: part catalogue diagnosis requester choices on entity-options (hamid)
 
 ### Changed
