@@ -195,3 +195,37 @@ public sealed class DefinitionProblemsGridProvider(IServiceScopeFactory scopes) 
             };
         }).ToList();
 }
+
+/// <summary>
+/// The difference between the published version of a shipped definition and the payload the product ships (SCRUM-1201, over <see cref="IDefinitionService.GetUpstreamAsync"/>, SCRUM-448), filter <c>ref</c>.
+/// Rows: rowId, pointer, change, published, shipped, and for the definition customized, upstreamChanged, shippedVersion, basedOnShippedVersion, publishedVersion, truncated, openUrl. A definition the product
+/// does not ship, or one with nothing different, has no rows.
+/// </summary>
+public sealed class DefinitionUpstreamGridProvider(IServiceScopeFactory scopes) : IGridDataProvider
+{
+    public string Key => "definition-upstream";
+    public IReadOnlyCollection<string>? AllowedRoles => null;
+
+    public async Task<(IReadOnlyList<object> Items, int Total)> QueryAsync(GridDataRequest request, CancellationToken ct)
+    {
+        var reference = WorkbenchRows.FilterValue(request, "ref");
+        using var scope = scopes.CreateScope();
+        var definitions = scope.ServiceProvider.GetRequiredService<IDefinitionService>();
+        var (found, _, _) = await DefinitionEditorPayload.LoadAsync(definitions, reference, ct);
+        if (found is null) return ([], 0);
+        var upstream = await definitions.GetUpstreamAsync(found.Id, ct);
+        if (!upstream.Success) return ([], 0);
+        var rows = Rows(reference, upstream.Value!);
+        var page = Math.Max(1, request.Grid.Page);
+        return (rows.Skip((page - 1) * request.Grid.PageSize).Take(request.Grid.PageSize).ToList(), rows.Count);
+    }
+
+    public static List<object> Rows(string reference, DefinitionUpstream upstream)
+        => upstream.Diff.Select((d, i) => (object)new Dictionary<string, object?>
+        {
+            ["rowId"] = reference + "|" + i, ["pointer"] = DefinitionEditorProblems.Normalize(d.Pointer), ["change"] = d.Change, ["published"] = d.Published ?? "", ["shipped"] = d.Shipped ?? "",
+            ["customized"] = upstream.Customized, ["upstreamChanged"] = upstream.UpstreamChanged, ["shippedVersion"] = upstream.ShippedVersion,
+            ["basedOnShippedVersion"] = upstream.BasedOnShippedVersion, ["publishedVersion"] = upstream.PublishedVersion, ["truncated"] = upstream.Truncated,
+            ["openUrl"] = DefinitionEditorLinks.Open(reference, JsonPointer.Parent(DefinitionEditorProblems.Normalize(d.Pointer)))
+        }).ToList();
+}
