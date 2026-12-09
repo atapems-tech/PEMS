@@ -15,7 +15,7 @@ namespace PEMS.Web.Definitions;
 
 /// <summary>The <c>help-article</c> definition kind: <c>{ "code": "TL-PROC-01", "category": "tool-loans", "categoryTitle": { fa, en }, "type": "Workflow", "helpKey": null, "order": 1, "roles": [],
 /// "title": { fa, en }, "summary": { fa, en }, "body": { fa, en }, "keywords": { fa, en }, "related": ["TL-PROC-02"] }</c>. SCRUM-1137: optional "categoryOrder" (the order of a category the applier creates) and
-/// "visuals" ([ { "type", "order", "sourceModule", "sourceCategory", "definition": { Nodes, Edges }, "caption": { fa, en }, "legend": { fa, en }, "accessibility": { fa, en } } ]).</summary>
+/// "visuals" ([ { "type", "order", "sourceModule", "sourceCategory", "definition": { Nodes, Edges }, "caption": { fa, en }, "legend": { fa, en }, "accessibility": { fa, en } } ]). SCRUM-1232: or a bundle of one category, see <see cref="Articles"/>.</summary>
 public sealed class HelpArticleKind : IDefinitionKind
 {
     public static readonly Regex Code = new("^[A-Za-z0-9]+([._-][A-Za-z0-9]+)*$", RegexOptions.Compiled);
@@ -25,26 +25,66 @@ public sealed class HelpArticleKind : IDefinitionKind
 
     public string Key => "help-article";
 
+    /// <summary>SCRUM-1232: the properties of a bundle (one file per category of a module): the category once, then its articles.</summary>
+    private static readonly HashSet<string> BundleAllowed = new(StringComparer.Ordinal) { "$schema", "category", "categoryTitle", "categoryIcon", "categoryOrder", "articles" };
+    private static readonly string[] BundleShared = ["category", "categoryTitle", "categoryIcon", "categoryOrder"];
+
+    /// <summary>
+    /// SCRUM-1232: the articles of a payload. A payload is one article (<c>{ "code", ... }</c>) or a bundle <c>{ "category", "categoryTitle", "categoryIcon", "categoryOrder", "articles": [ { "code", ... } ] }</c>:
+    /// each article of a bundle gets the category properties it does not set itself. Both shapes are valid, so a stored one-article definition keeps working.
+    /// </summary>
+    public static IReadOnlyList<JsonObject> Articles(JsonObject root)
+    {
+        if (root["articles"] is not JsonArray list) return [root];
+        return list.OfType<JsonObject>().Select(item => WithShared(root, item)).ToList();
+    }
+
+    private static JsonObject WithShared(JsonObject bundle, JsonObject item)
+    {
+        var article = (JsonObject)item.DeepClone();
+        foreach (var name in BundleShared) if (article[name] is null && bundle[name] is { } shared) article[name] = shared.DeepClone();
+        return article;
+    }
+
+    /// <summary>True when the payload is a bundle of articles (SCRUM-1232).</summary>
+    public static bool IsBundle(JsonObject root) => root["articles"] is JsonArray;
+
     public IReadOnlyList<DefinitionFieldError> Validate(string payloadJson, DefinitionLimits limits)
     {
         var errors = new List<DefinitionFieldError>();
         if (JsonNode.Parse(payloadJson) is not JsonObject root) return [new("", "wrong-type", "Def_Err_Type", "A help article is an object.")];
-        foreach (var p in root) if (!Allowed.Contains(p.Key)) errors.Add(new("/" + p.Key, "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a property of a help article."));
-        if (EntityJson.Str(root["code"]) is not { } code || !Code.IsMatch(code) || code.Length > 80) errors.Add(new("/code", "invalid-key", "Def_Err_Key", "code is the stable key of the article (letters, digits and . _ -, at most 80)."));
-        if (EntityJson.Str(root["category"]) is not { } category || !Code.IsMatch(category) || category.Length > 50) errors.Add(new("/category", "invalid-key", "Def_Err_Key", "category is the code of a Help Center category."));
-        if (!Types.Contains(EntityJson.Str(root["type"]) ?? "")) errors.Add(new("/type", "unknown-type", "Def_Err_Type", $"type is one of: {string.Join(", ", Types)}."));
-        foreach (var text in new[] { "title", "summary", "body" }) DataSourceDefinitionKind.CheckLabel(root[text], "/" + text, errors);
-        foreach (var text in new[] { "keywords", "categoryTitle" }) if (root[text] is { } t) DataSourceDefinitionKind.CheckLabel(t, "/" + text, errors);
-        if (root["order"] is { } o && !(o is JsonValue ov && ov.TryGetValue<int>(out _))) errors.Add(new("/order", "wrong-type", "Def_Err_Type", "order is a whole number."));
-        if (root["roles"] is { } r && (r is not JsonArray roles || roles.Any(x => string.IsNullOrWhiteSpace(EntityJson.Str(x))))) errors.Add(new("/roles", "wrong-type", "Def_Err_Type", "roles is a list of role names."));
-        if (root["related"] is { } rel && (rel is not JsonArray related || related.Any(x => !Code.IsMatch(EntityJson.Str(x) ?? "")))) errors.Add(new("/related", "wrong-type", "Def_Err_Type", "related is a list of article codes."));
-        if (root["categoryOrder"] is { } co && !(co is JsonValue cov && cov.TryGetValue<int>(out _))) errors.Add(new("/categoryOrder", "wrong-type", "Def_Err_Type", "categoryOrder is a whole number."));
+        if (!root.ContainsKey("articles")) { ValidateArticle(root, "", errors); return errors; }
+        foreach (var p in root) if (!BundleAllowed.Contains(p.Key)) errors.Add(new("/" + p.Key, "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a property of a bundle of help articles."));
+        if (root["articles"] is not JsonArray items || items.Count == 0) { errors.Add(new("/articles", "wrong-type", "Def_Err_Type", "articles is a list of help articles (at least one).")); return errors; }
+        var codes = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        for (var i = 0; i < items.Count; i++)
+        {
+            if (items[i] is not JsonObject) { errors.Add(new($"/articles/{i}", "wrong-type", "Def_Err_Type", "A help article is an object.")); continue; }
+            var article = WithShared(root, (JsonObject)items[i]!);
+            ValidateArticle(article, $"/articles/{i}", errors);
+            if (EntityJson.Str(article["code"]) is { } code && !codes.Add(code)) errors.Add(new($"/articles/{i}/code", "duplicate-key", "Def_Err_Key", $"The code '{code}' is used by another article of this bundle."));
+        }
+        return errors;
+    }
+
+    private static void ValidateArticle(JsonObject root, string at0, List<DefinitionFieldError> errors)
+    {
+        foreach (var p in root) if (!Allowed.Contains(p.Key)) errors.Add(new($"{at0}/{p.Key}", "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a property of a help article."));
+        if (EntityJson.Str(root["code"]) is not { } code || !Code.IsMatch(code) || code.Length > 80) errors.Add(new($"{at0}/code", "invalid-key", "Def_Err_Key", "code is the stable key of the article (letters, digits and . _ -, at most 80)."));
+        if (EntityJson.Str(root["category"]) is not { } category || !Code.IsMatch(category) || category.Length > 50) errors.Add(new($"{at0}/category", "invalid-key", "Def_Err_Key", "category is the code of a Help Center category."));
+        if (!Types.Contains(EntityJson.Str(root["type"]) ?? "")) errors.Add(new($"{at0}/type", "unknown-type", "Def_Err_Type", $"type is one of: {string.Join(", ", Types)}."));
+        foreach (var text in new[] { "title", "summary", "body" }) DataSourceDefinitionKind.CheckLabel(root[text], $"{at0}/{text}", errors);
+        foreach (var text in new[] { "keywords", "categoryTitle" }) if (root[text] is { } t) DataSourceDefinitionKind.CheckLabel(t, $"{at0}/{text}", errors);
+        if (root["order"] is { } o && !(o is JsonValue ov && ov.TryGetValue<int>(out _))) errors.Add(new($"{at0}/order", "wrong-type", "Def_Err_Type", "order is a whole number."));
+        if (root["roles"] is { } r && (r is not JsonArray roles || roles.Any(x => string.IsNullOrWhiteSpace(EntityJson.Str(x))))) errors.Add(new($"{at0}/roles", "wrong-type", "Def_Err_Type", "roles is a list of role names."));
+        if (root["related"] is { } rel && (rel is not JsonArray related || related.Any(x => !Code.IsMatch(EntityJson.Str(x) ?? "")))) errors.Add(new($"{at0}/related", "wrong-type", "Def_Err_Type", "related is a list of article codes."));
+        if (root["categoryOrder"] is { } co && !(co is JsonValue cov && cov.TryGetValue<int>(out _))) errors.Add(new($"{at0}/categoryOrder", "wrong-type", "Def_Err_Type", "categoryOrder is a whole number."));
         if (root["visuals"] is { } vs)
         {
-            if (vs is not JsonArray visuals) errors.Add(new("/visuals", "wrong-type", "Def_Err_Type", "visuals is a list."));
+            if (vs is not JsonArray visuals) errors.Add(new($"{at0}/visuals", "wrong-type", "Def_Err_Type", "visuals is a list."));
             else for (var i = 0; i < visuals.Count; i++)
             {
-                var at = $"/visuals/{i}";
+                var at = $"{at0}/visuals/{i}";
                 if (visuals[i] is not JsonObject v) { errors.Add(new(at, "wrong-type", "Def_Err_Type", "A visual is an object.")); continue; }
                 foreach (var p in v) if (!VisualAllowed.Contains(p.Key)) errors.Add(new($"{at}/{p.Key}", "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a property of a visual."));
                 if (EntityJson.Str(v["type"]) is not { } type || !Code.IsMatch(type) || type.Length > 50) errors.Add(new($"{at}/type", "invalid-key", "Def_Err_Key", "type is the visual type (letters and digits, at most 50)."));
@@ -59,7 +99,7 @@ public sealed class HelpArticleKind : IDefinitionKind
     }
 
     public IReadOnlyList<DefinitionRef> References(string payloadJson)
-        => JsonNode.Parse(payloadJson) is JsonObject root ? EntityJson.Names(root["related"]).Select(c => new DefinitionRef("help-article", c, "related")).ToList() : [];
+        => JsonNode.Parse(payloadJson) is JsonObject root ? Articles(root).SelectMany(a => EntityJson.Names(a["related"])).Distinct(StringComparer.Ordinal).Select(c => new DefinitionRef("help-article", c, "related")).ToList() : [];
 
     /// <summary>The values the applier keeps and compares, by name (texts per language as title.fa, title.en ...).</summary>
     public static SortedDictionary<string, string?> Values(JsonObject root)
@@ -88,8 +128,13 @@ public static class HelpArticleApplier
         var sanitizer = services.GetService<IRichTextSanitizerService>();
         var problems = new List<string>();
         var definitions = (await services.GetRequiredService<IDefinitionStore>().ListPublishedAsync(ListKey, "core", ct))
-            .Select(d => JsonNode.Parse(d.PayloadJson) as JsonObject).OfType<JsonObject>().Where(r => EntityJson.Str(r["code"]) is not null).ToList();
-        var byCode = definitions.GroupBy(r => EntityJson.Str(r["code"])!, StringComparer.OrdinalIgnoreCase).ToDictionary(g => g.Key, g => g.First(), StringComparer.Ordinal);
+            .Select(d => JsonNode.Parse(d.PayloadJson) as JsonObject).OfType<JsonObject>()
+            .SelectMany(r => HelpArticleKind.Articles(r).Select(a => (Article: a, Bundle: HelpArticleKind.IsBundle(r))))
+            .Where(x => EntityJson.Str(x.Article["code"]) is not null).ToList();
+        // SCRUM-1232: the shipped articles moved from one file each into bundles; the one-article System definitions already stored are not retired by the shipper,
+        // so for the same code the bundle wins (otherwise the first one, as before)
+        var byCode = definitions.GroupBy(x => EntityJson.Str(x.Article["code"])!, StringComparer.OrdinalIgnoreCase)
+            .ToDictionary(g => g.Key, g => g.OrderByDescending(x => x.Bundle).First().Article, StringComparer.Ordinal);
         string? Clean(string? html) => html is null || sanitizer is null ? html : sanitizer.Sanitize(html);
 
         // the shipped values with the body as it will be stored (sanitized), so an unchanged article compares equal

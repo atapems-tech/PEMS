@@ -1,0 +1,435 @@
+{
+  "kind": "help-article",
+  "key": "help-concepts",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Concepts & Glossary",
+    "fa": "مفاهیم و واژه‌نامه"
+  },
+  "payload": {
+    "category": "concepts",
+    "categoryTitle": {
+      "en": "Concepts & Glossary",
+      "fa": "مفاهیم و واژه‌نامه"
+    },
+    "categoryIcon": "bi-book",
+    "categoryOrder": 6,
+    "articles": [
+      {
+        "code": "concept-idc",
+        "type": "Concept",
+        "order": 0,
+        "title": {
+          "fa": "IDC (بازبینی بین‌دیسیپلینی)",
+          "en": "IDC (Inter-Discipline Check)"
+        },
+        "summary": {
+          "fa": "یک مرحله‌ی بازبینی داخلی و مشورتی - نتیجه‌ی هیچ دیسیپلینی به‌تنهایی نمی‌تواند مدرک را رد کند.",
+          "en": "An internal, advisory review step - no single discipline's result can reject a document by itself."
+        },
+        "body": {
+          "fa": "<p><strong>معنای عمومی:</strong> بازبینی یک مدرک مهندسی توسط سایر دیسیپلین‌های متاثر، پیش از تایید رسمی.</p><p><strong>پیاده‌سازی در PEMS (تاییدشده):</strong> دیسیپلین سازنده سایر دیسیپلین‌ها را برای بازبینی موازی مدرک ارسال‌شده معرفی می‌کند؛ هر کدام مستقل بدون نظر/تایید با نظر/نیازمند اصلاح را ثبت می‌کند. هیچ نتیجه‌ی منفردی وضعیت خودِ مدرک را Rejected نمی‌کند - فقط پس از پاسخ همه، مدرک به مرحله‌ی رسمی Approval می‌رسد.</p>",
+          "en": "<p><strong>Generic meaning:</strong> a review of an engineering document by other disciplines it affects, before formal approval.</p><p><strong>PEMS implementation (verified):</strong> the originating discipline nominates other disciplines to review a submitted document in parallel; each records No Comment / Approve with Comments / Revision Required independently. No individual result sets the document's own status to Rejected - only after every nominated discipline has responded does the document reach the formal Approval stage, where the real decision is made.</p>"
+        },
+        "keywords": {
+          "fa": "idc,بازبینی بین دیسیپلینی",
+          "en": "idc,inter-discipline check,discipline review"
+        },
+        "related": [
+          "document-workflow",
+          "idc-inter-discipline-check"
+        ]
+      },
+      {
+        "code": "concept-mdr",
+        "type": "Concept",
+        "order": 1,
+        "title": {
+          "fa": "MDR",
+          "en": "MDR"
+        },
+        "summary": {
+          "fa": "معمولاً «Master Document Register» طبق قرارداد صنعتی - خودِ PEMS این عبارت را عیناً استفاده می‌کند بدون تعریف بسط آن در کد.",
+          "en": "Commonly \"Master Document Register\" industry-wide - PEMS itself uses the term literally without defining an expansion in code."
+        },
+        "body": {
+          "fa": "<p><strong>معنای عمومی:</strong> در کنترل مدارک مهندسی، MDR معمولاً به «Master Document Register» (یا «Master Deliverables Register») اشاره دارد - فهرست اصلی همه‌ی مدارک/تحویل‌دادنی‌هایی که یک پروژه باید تولید کند.</p><p><strong>پیاده‌سازی در PEMS (تاییدشده):</strong> یک Import‌کننده‌ی مرحله‌ای اکسل (MDRImportController/MDRImportService) که یک صفحه‌گسترده‌ی MDR را بارگذاری، ردیف‌ها را با دیسیپلین‌ها تطبیق، و طبق همان الگوی Batch مرحله‌ای بقیه‌ی Import‌کننده‌های PEMS Commit می‌کند. خودِ کد هرگز بسط را ننوشته - این صفحه معنای رایج صنعتی را صریحاً به‌عنوان قرارداد بیرونی بیان می‌کند، نه تعریف داخلی PEMS.</p>",
+          "en": "<p><strong>Generic meaning:</strong> in engineering document control, MDR commonly stands for \"Master Document Register\" (or \"Master Deliverables Register\") - the master list of all documents/deliverables a project must produce, with their planned and actual issue status.</p><p><strong>PEMS implementation (verified):</strong> a staged Excel importer (MDRImportController/MDRImportService) that loads an MDR spreadsheet, matches rows to disciplines, and commits them following the same staged batch pattern as every other PEMS importer (see \"How Staged Imports Work\"). The codebase never spells out the expansion itself - this page states the common industry meaning explicitly as external convention, not as a PEMS-internal definition.</p>"
+        },
+        "keywords": {
+          "fa": "mdr,ثبت اصلی مدارک",
+          "en": "mdr,master document register,document control"
+        },
+        "related": [
+          "import-batches-overview"
+        ]
+      },
+      {
+        "code": "concept-vdr",
+        "type": "Concept",
+        "order": 2,
+        "title": {
+          "fa": "VDR (رجیستر مدارک وندور)",
+          "en": "VDR (Vendor Document Register)"
+        },
+        "summary": {
+          "fa": "رجیستر مدارکی که وندور/پیمانکار باید برای بازبینی ارسال کند، با مراحل بازبینی دیسیپلین و سرپرست.",
+          "en": "The register of documents a vendor/contractor must submit for review, with discipline and lead-engineer review stages."
+        },
+        "body": {
+          "fa": "<p><strong>معنای عمومی:</strong> رجیستر مدارکی که یک وندور یا پیمانکار قراردادی موظف است برای بازبینی خریدار ارسال کند (دیتاشیت، نقشه، گواهینامه، دفترچه راهنما).</p><p><strong>پیاده‌سازی در PEMS (تاییدشده):</strong> یک آیتم VDR از بازبینی دیسیپلین سپس دسته‌بندیِ بازبینی سرپرست مهندسی عبور می‌کند؛ نمودار گردش‌کار زنده‌ی اختصاصی خودش را دارد (VendorDocument/Review). کدهای نتیجه‌ی پایانی بازبینی (AP/NC/AC/CO/RE) عیناً ثبت می‌شوند - کد بسط آن‌ها را تعریف نمی‌کند، پس راهنمای PEMS هرگز حدس نمی‌زند. امتیاز ریسک یک وندور کاملاً از تاریخچه‌ی ارسال VDR آن محاسبه می‌شود.</p>",
+          "en": "<p><strong>Generic meaning:</strong> the register of documents a vendor or contractor is contractually required to submit for the purchaser's review (datasheets, drawings, certificates, manuals).</p><p><strong>PEMS implementation (verified):</strong> a VDR item moves through discipline review then lead-engineer review categorization; it has its own live-generated workflow diagram (VendorDocument/Review). Terminal review-outcome codes (AP/NC/AC/CO/RE) are recorded literally - the codebase does not define their expansion, so PEMS Help never guesses it. A vendor's Risk Score is calculated entirely from its VDR submission history (overdue rate, resubmission rate, closure rate).</p>"
+        },
+        "keywords": {
+          "fa": "vdr,رجیستر مدارک وندور",
+          "en": "vdr,vendor document register,vendor review"
+        },
+        "related": [
+          "vdr-overview",
+          "vendors-overview"
+        ]
+      },
+      {
+        "code": "concept-document-revision",
+        "type": "Concept",
+        "order": 3,
+        "title": {
+          "fa": "بازنگری مدرک",
+          "en": "Document Revision"
+        },
+        "summary": {
+          "fa": "یک تغییر ردگیری‌شده روی مدرک مهندسی، که فقط از طریق گردش‌کار خودِ مدرک ساخته می‌شود - نه مستقیم.",
+          "en": "A tracked change to an engineering document, created only through the document's own workflow - never directly."
+        },
+        "body": {
+          "fa": "<p><strong>معنای عمومی:</strong> یک نسخه‌ی متمایز و شماره‌گذاری‌شده‌ی مدرک مهندسی که پس از تغییرات صادر می‌شود و نسخه‌ی قبلی را جایگزین می‌کند.</p><p><strong>پیاده‌سازی در PEMS (تاییدشده):</strong> بازنگری‌ها منحصراً از طریق «Create New Revision» روی صفحه‌ی جزئیات خودِ مدرک ساخته می‌شوند، که به‌درستی شماره‌گذاری می‌کند، سازنده را ثبت می‌کند، و بازنگری قبلی را جایگزین می‌کند. یک مسیر مستقیمِ قبلاً یتیم پیدا و غیرفعال شد - چون این را دور می‌زد. در حال حاضر قابلیت مقایسه/Diff بازنگری وجود ندارد.</p>",
+          "en": "<p><strong>Generic meaning:</strong> a distinct, numbered version of an engineering document issued after changes, superseding the previous version.</p><p><strong>PEMS implementation (verified):</strong> revisions are created exclusively via \"Create New Revision\" on the document's own Details page, which correctly numbers it, records who created it, and supersedes the prior revision. A previously-orphaned direct-create path was found and disabled - it bypassed this and let status/numbering be set arbitrarily. No revision comparison/diff feature currently exists.</p>"
+        },
+        "keywords": {
+          "fa": "بازنگری مدرک,تاریخچه بازنگری",
+          "en": "document revision,revision history,baseline"
+        },
+        "related": [
+          "document-revisions-overview",
+          "document-workflow"
+        ]
+      },
+      {
+        "code": "concept-transmittal",
+        "type": "Concept",
+        "order": 4,
+        "title": {
+          "fa": "ترنسمیتال",
+          "en": "Transmittal"
+        },
+        "summary": {
+          "fa": "رکورد رسمیِ این‌که چه چیزی، به چه کسی، و چه زمانی ارسال شده - با چرخه‌ی ارسال/پاسخ/تایید مخصوص خودش.",
+          "en": "The formal cover record of what was sent, to whom, and when - with its own sent/response/acknowledge lifecycle."
+        },
+        "body": {
+          "fa": "<p><strong>معنای عمومی:</strong> یک مدرک/رکورد رسمیِ همراهِ یک بسته‌ی مدرک که بین طرفین ارسال می‌شود، و ثبت می‌کند چه چیزی، به چه کسی، و چه زمانی ارسال شده، اغلب نیازمند تایید یا پاسخ تا یک تاریخ سررسید.</p><p><strong>پیاده‌سازی در PEMS (تاییدشده):</strong> یک Transmittal ساخته می‌شود، Sent علامت می‌خورد (که تاریخ سررسید پاسخ را بر اساس روزهای کاری محاسبه می‌کند)، می‌تواند Cancelled و بعداً Reissue شود، و جداگانه پاسخ و تاییدِ گیرنده را ثبت می‌کند.</p>",
+          "en": "<p><strong>Generic meaning:</strong> a formal cover document/record accompanying a document package sent between parties, recording what was sent, to whom, and when, often requiring acknowledgement or a response by a due date.</p><p><strong>PEMS implementation (verified):</strong> a Transmittal is created, marked Sent (which sets a response-due date computed in working days), can be Cancelled and later Reissued, and separately records the recipient's Response and Acknowledgement.</p>"
+        },
+        "keywords": {
+          "fa": "ترنسمیتال,ارسال مدرک",
+          "en": "transmittal,cover letter,document transmission"
+        },
+        "related": [
+          "transmittals-overview"
+        ]
+      },
+      {
+        "code": "concept-moc",
+        "type": "Concept",
+        "order": 5,
+        "title": {
+          "fa": "MOC (مدیریت تغییر)",
+          "en": "MOC (Management of Change)"
+        },
+        "summary": {
+          "fa": "فرآیندی ساختاریافته برای پیشنهاد، ارزیابی و تایید یک تغییر - با یک دروازه‌ی تایید اضافه‌ی مبتنی بر ریسک.",
+          "en": "A structured process for proposing, assessing and approving a change - with a risk-based extra approval gate."
+        },
+        "body": {
+          "fa": "<p><strong>معنای عمومی:</strong> فرآیندی ساختاریافته (رویه‌ی استاندارد تحت Process Safety Management) برای پیشنهاد، ارزیابی و تایید هر تغییر - دائم یا موقت - در تجهیز، فرآیند، یا رویه، تا پیامدها پیش از اجرا ارزیابی شوند.</p><p><strong>پیاده‌سازی در PEMS (تاییدشده):</strong> Pending Risk Assessment → Pending Approval → (فقط ریسک بالا) Pending Senior Approval → Approved → Pending Closure → Closed، با خروجی‌های Reject. بستن مسدود است مگر مدارک متاثر به‌روزرسانی‌شده علامت بخورند و، اگر لازم بود، آموزش تکمیل‌شده علامت بخورد.</p>",
+          "en": "<p><strong>Generic meaning:</strong> a structured process (standard practice under Process Safety Management) for proposing, assessing, and approving any change - permanent or temporary - to equipment, process, or procedure, so consequences are evaluated before implementation.</p><p><strong>PEMS implementation (verified):</strong> Pending Risk Assessment → Pending Approval → (High risk only) Pending Senior Approval → Approved → Pending Closure → Closed, with Reject exits. Closure is blocked unless affected documents are marked updated and, if flagged, required training is marked complete.</p>"
+        },
+        "keywords": {
+          "fa": "moc,مدیریت تغییر",
+          "en": "moc,management of change,risk level"
+        },
+        "related": [
+          "moc-overview"
+        ]
+      },
+      {
+        "code": "concept-ncr",
+        "type": "Concept",
+        "order": 6,
+        "title": {
+          "fa": "NCR (گزارش عدم‌انطباق)",
+          "en": "NCR (Non-Conformance Report)"
+        },
+        "summary": {
+          "fa": "رکورد یک محصول/فرآیندی که الزامات را برآورده نمی‌کند - شدت Critical نیازمند تایید مستقل اضافه است.",
+          "en": "A record of a product/process that fails to meet requirements - Critical severity requires an extra independent approval."
+        },
+        "body": {
+          "fa": "<p><strong>معنای عمومی:</strong> رکوردی رسمی که وقتی یک محصول، ماده، یا فرآیند الزامات مشخص‌شده را برآورده نکند ثبت می‌شود، و تا بسته‌شدن از طریق Disposition (چگونگی رسیدگی) ردیابی می‌شود - مفهومی اصلی تحت ISO 9001 بند ۸.۷ («کنترل خروجی‌های نامنطبق»).</p><p><strong>پیاده‌سازی در PEMS (تاییدشده):</strong> Open → (Disposition ثبت می‌شود) → مستقیماً Dispositioned برای شدت Minor/Major، یا از طریق دروازه‌ی تایید مستقل مدیر QA (فقط برای Critical) → Closed.</p>",
+          "en": "<p><strong>Generic meaning:</strong> a formal record raised when a product, material, or process is found not to meet specified requirements, tracked through disposition (how it will be handled) to closure - a core concept under ISO 9001 §8.7 (\"control of nonconforming outputs\").</p><p><strong>PEMS implementation (verified):</strong> Open → (disposition recorded) → Dispositioned directly for Minor/Major severity, or via a Critical-only independent QA Manager approval gate (Pending Approval) for Critical severity → Closed.</p>"
+        },
+        "keywords": {
+          "fa": "ncr,عدم انطباق,disposition",
+          "en": "ncr,non-conformance,disposition,iso 9001"
+        },
+        "related": [
+          "ncr-critical-approval-workflow",
+          "qc-qa-overview"
+        ]
+      },
+      {
+        "code": "concept-technical-query",
+        "type": "Concept",
+        "order": 7,
+        "title": {
+          "fa": "TQ / TSR / RFI",
+          "en": "TQ / TSR / RFI"
+        },
+        "summary": {
+          "fa": "یک پرسش رسمی که در طول اجرای مهندسی مطرح می‌شود، توسط یک دیسیپلین مسئول پاسخ داده و توسط ثبت‌کننده تایید می‌شود.",
+          "en": "A formal question raised during engineering execution, answered by a responsible discipline and confirmed by the raiser."
+        },
+        "body": {
+          "fa": "<p><strong>معنای عمومی:</strong> مکانیزمی رسمی برای طرح یک پرسش یا درخواست توضیح/اطلاعات در طول اجرای پروژه؛ RFI («درخواست اطلاعات») اصطلاحی رایج در صنعت است. کد پایه TQ را «Technical Query» تعریف می‌کند؛ بسطی برای TSR تعریف نشده، پس همین‌طور نمایش داده می‌شود.</p><p><strong>پیاده‌سازی در PEMS (تاییدشده):</strong> Open → (دیسیپلین مسئول پاسخ می‌دهد) → Pending Confirmation → Closed (تاییدشده) یا Reopened (رد شده، بازگشت به دیسیپلین پاسخ‌دهنده).</p>",
+          "en": "<p><strong>Generic meaning:</strong> a formal mechanism for raising a question or requesting clarification/information during project execution; RFI (\"Request for Information\") is a widely-used industry term. The codebase defines \"TQ\" as \"Technical Query\"; it does not define an expansion for \"TSR\", so it is shown as-is.</p><p><strong>PEMS implementation (verified):</strong> Open → (responsible discipline responds) → Pending Confirmation → Closed (confirmed) or Reopened (rejected, looping back to the responding discipline).</p>"
+        },
+        "keywords": {
+          "fa": "tq,tsr,rfi,پرسش فنی",
+          "en": "tq,tsr,rfi,technical query,request for information"
+        },
+        "related": [
+          "technical-query-overview"
+        ]
+      },
+      {
+        "code": "concept-fmea",
+        "type": "Concept",
+        "order": 8,
+        "title": {
+          "fa": "FMEA (تحلیل حالات خرابی و اثرات آن)",
+          "en": "FMEA (Failure Mode and Effects Analysis)"
+        },
+        "summary": {
+          "fa": "روشی نظام‌مند برای شناسایی حالات خرابی و اولویت‌بندی آن‌ها با عدد اولویت ریسک.",
+          "en": "A systematic method for identifying failure modes and prioritizing them by a Risk Priority Number."
+        },
+        "body": {
+          "fa": "<p><strong>معنای عمومی:</strong> روشی مهندسیِ نظام‌مند برای شناسایی حالات خرابیِ بالقوه‌ی یک سیستم/تجهیز، علل و اثرات آن‌ها، و اولویت‌بندی برای توجه - به‌طور گسترده در مهندسی قابلیت‌اطمینان استفاده می‌شود، وابسته به یک استاندارد خاص نیست.</p><p><strong>پیاده‌سازی در PEMS (تاییدشده):</strong> به‌ازای هر کلاس تجهیز ساخته می‌شود (نه هر تجهیز مجزا)؛ هر حالت خرابی یک عدد اولویت ریسک می‌گیرد، محاسبه‌شده (هرگز ذخیره‌نشده) به‌صورت شدت × وقوع × قابلیت‌تشخیص (هرکدام ۱ تا ۱۰). از چرخه‌ی Draft → Under Review → Approved پیروی می‌کند. یک FMEA تاییدشده نقطه‌ی شروع الزامیِ یک تحلیل RCM است.</p>",
+          "en": "<p><strong>Generic meaning:</strong> a systematic engineering method for identifying potential failure modes of a system/equipment, their causes and effects, and prioritizing them for attention - widely used across reliability engineering, not tied to one specific standard.</p><p><strong>PEMS implementation (verified):</strong> built per equipment class (not per individual equipment); each failure mode gets a Risk Priority Number, calculated (never stored) as Severity × Occurrence × Detectability (each 1-10). Follows a Draft → Under Review → Approved lifecycle, superseding the prior approved analysis for that class. An approved FMEA is the required starting point for an RCM analysis.</p>"
+        },
+        "keywords": {
+          "fa": "fmea,fmeca,عدد اولویت ریسک",
+          "en": "fmea,fmeca,risk priority number,rpn,failure mode"
+        },
+        "related": [
+          "rcm-fmea-overview"
+        ]
+      },
+      {
+        "code": "concept-rcm",
+        "type": "Concept",
+        "order": 9,
+        "title": {
+          "fa": "RCM (نگهداری متمرکز بر قابلیت‌اطمینان)",
+          "en": "RCM (Reliability-Centered Maintenance)"
+        },
+        "summary": {
+          "fa": "فرآیندی ساختاریافته برای تعیین کار نگهداری درست برای هر حالت خرابی، ساخته‌شده از یک FMEA تاییدشده.",
+          "en": "A structured process for deciding the right maintenance task for each failure mode, built from an approved FMEA."
+        },
+        "body": {
+          "fa": "<p><strong>معنای عمومی:</strong> فرآیندی ساختاریافته برای تعیین این‌که چه نگهداری‌ای باید انجام شود تا یک دارایی فیزیکی به انجام کارکردهای موردنظرش ادامه دهد، با ارزیابی نظام‌مند هر حالت خرابی مهم. SAE JA1011 معیارهای ارزیابیِ لازم برای نامیدن یک فرآیند «RCM» را تعریف می‌کند.</p><p><strong>پیاده‌سازی در PEMS (تاییدشده):</strong> یک تحلیل RCM فقط از یک FMEA Approved همان کلاس تجهیز قابل‌شروع است، با همان الگوی Draft/Submit/Approve هم در سطح تحلیل هم برای هر Decision. Apply کردن یک تصمیم تاییدشده یک استراتژی نگهداری واقعی برای یک تجهیز مشخص می‌سازد.</p>",
+          "en": "<p><strong>Generic meaning:</strong> a structured process for determining what maintenance must be done to ensure any physical asset continues to fulfil its intended functions, by systematically evaluating each significant failure mode. SAE JA1011 defines the evaluation criteria a process must meet to be called RCM.</p><p><strong>PEMS implementation (verified):</strong> an RCM analysis can only be started from an Approved FMEA for that equipment class, following the same Draft/Submit/Approve pattern at both the analysis level and per individual maintenance-task Decision. Applying an approved decision creates a real Maintenance Strategy for one specific equipment instance.</p>"
+        },
+        "keywords": {
+          "fa": "rcm,نگهداری متمرکز بر قابلیت اطمینان",
+          "en": "rcm,reliability centered maintenance,maintenance decision"
+        },
+        "related": [
+          "rcm-fmea-overview",
+          "concept-fmea"
+        ]
+      },
+      {
+        "code": "concept-criticality",
+        "type": "Concept",
+        "order": 10,
+        "title": {
+          "fa": "بحرانی‌بودن تجهیز",
+          "en": "Equipment Criticality"
+        },
+        "summary": {
+          "fa": "قاعده‌ی «بدترین بُعد حاکم است» که PEMS برای طبقه‌بندی تجهیز به A/B/C استفاده می‌کند - نه میانگین.",
+          "en": "The worst-dimension-governs scoring rule PEMS uses to classify equipment as A/B/C - not an average."
+        },
+        "body": {
+          "fa": "<p><strong>معنای عمومی:</strong> رتبه‌بندی تجهیزات بر اساس پیامد خرابی آن‌ها (معمولاً ایمنی، تولید، محیط‌زیست، هزینه)، برای اولویت‌بندی استراتژی نگهداری، قطعات یدکی، و تلاش بازرسی - مفهومی رایج در مدیریت دارایی، مرتبط با تفکر ریسک‌محور پشت ISO 55000.</p><p><strong>پیاده‌سازی در PEMS (تاییدشده):</strong> یک ارزیابی بحرانی‌بودن ایمنی/تولید/محیط‌زیست را از ۱ تا ۵ نمره می‌دهد؛ کلاس از بیشینه‌ی نمره می‌آید، نه میانگین (نمره ۴-۵ → کلاس A، ۳ → کلاس B، ۱-۲ → کلاس C) - روش‌شناسیِ پروژه‌ایِ خودِ PEMS (PEMS-CRIT-1.0)، نه ادعای انطباق با استانداردی بیرونی.</p>",
+          "en": "<p><strong>Generic meaning:</strong> a ranking of equipment by the consequence of its failure (commonly safety, production, environment, cost), used to prioritize maintenance strategy, spares, and inspection effort - a common asset-management concept, related to the risk-based thinking behind ISO 55000.</p><p><strong>PEMS implementation (verified):</strong> a Criticality Assessment scores Safety/Production/Environment 1-5; the class comes from the maximum score, not the average (score 4-5 → Class A, 3 → Class B, 1-2 → Class C) - PEMS's own project-defined methodology (PEMS-CRIT-1.0), not a claim of external standard compliance. Approving an assessment is what updates the equipment's real Criticality Class.</p>"
+        },
+        "keywords": {
+          "fa": "بحرانی بودن,کلاس بحرانی بودن",
+          "en": "criticality,criticality class,risk ranking"
+        },
+        "related": [
+          "criticality-assessment-overview"
+        ]
+      },
+      {
+        "code": "concept-permit-to-work",
+        "type": "Concept",
+        "order": 11,
+        "title": {
+          "fa": "مجوز کار (Permit to Work)",
+          "en": "Permit to Work"
+        },
+        "summary": {
+          "fa": "یک مجوز رسمی و قابل‌ممیزی برای کار خطرناک، که پیش از شروع کار از یک زنجیره‌ی تایید واقعی عبور می‌کند.",
+          "en": "A formal, auditable authorization for hazardous work, moving through a real approval chain before work may start."
+        },
+        "body": {
+          "fa": "<p><strong>معنای عمومی:</strong> سیستمی رسمی و مستندشده که کار خطرناک مشخصی را در زمان مشخص، تحت اقدامات کنترلی مشخص، توسط افراد مجاز مشخص، مجاز می‌کند - عنصری اصلی در مدیریت ایمنی فرآیند.</p><p><strong>پیاده‌سازی در PEMS (تاییدشده):</strong> Draft → Submitted → Under Review → Approved → Issued → Active → Closed، با خروجی‌های Suspended/Cancelled/Rejected/Revoked، و مسیر بازگشت به Draft برای اصلاح از Under Review. نُه نوع تاییدشده. شروع واقعیِ کار و مسیر بازگشایی اضطراری نیازمند تایید گام دومِ WebAuthn‌اند.</p>",
+          "en": "<p><strong>Generic meaning:</strong> a formal, documented system that authorizes specific hazardous work to be carried out at a specific time, under specific control measures, by specific authorized people - a core element of process safety management.</p><p><strong>PEMS implementation (verified):</strong> Draft → Submitted → Under Review → Approved → Issued → Active → Closed, with Suspended/Cancelled/Rejected/Revoked exits, and a return-to-Draft rework path from Under Review. Nine verified types (Cold Work, Hot Work, Confined Space, Electrical, Excavation, Working at Height, Radiography, Line Breaking, Other). Starting actual work and its emergency-override path require WebAuthn step-up confirmation.</p>"
+        },
+        "keywords": {
+          "fa": "مجوز کار,permit to work",
+          "en": "permit to work,ptw,hot work,confined space"
+        },
+        "related": [
+          "permit-details"
+        ]
+      },
+      {
+        "code": "concept-isolation-loto",
+        "type": "Concept",
+        "order": 12,
+        "title": {
+          "fa": "ایزوله‌سازی / LOTO",
+          "en": "Isolation / LOTO"
+        },
+        "summary": {
+          "fa": "فرآیند فیزیکیِ ایزوله‌کردن منابع انرژی تجهیز، با یک مرحله‌ی تاییدشده که با تایید پس‌کلید محافظت می‌شود.",
+          "en": "The physical process of isolating equipment energy sources, with its own Verified step gated by a passkey confirmation."
+        },
+        "body": {
+          "fa": "<p><strong>معنای عمومی:</strong> Lock-Out/Tag-Out - ایزوله‌سازی فیزیکیِ منابع انرژی خطرناک (برق، مکانیکی، فرآیندی) پیش از کار، با قفل و برچسبی که از فعال‌سازی تصادفی جلوگیری می‌کند، و یک مرحله‌ی تایید که واقعاً ایزوله‌بودن را تایید می‌کند.</p><p><strong>پیاده‌سازی در PEMS (تاییدشده):</strong> یک نقطه‌ی ایزوله‌سازی از Requested → Isolated → Verified → Deisolated عبور می‌کند (یا Requested → Cancelled)، تعبیه‌شده در صفحه‌ی جزئیات یک Permit، نه صفحه‌ی مستقل خودش. تایید یک ایزوله‌سازی نیازمند تایید گام دومِ WebAuthn است.</p>",
+          "en": "<p><strong>Generic meaning:</strong> Lock-Out/Tag-Out - the physical isolation of hazardous energy sources (electrical, mechanical, process) before work, with a lock and tag preventing accidental reactivation, and a verification step confirming isolation is genuinely in place.</p><p><strong>PEMS implementation (verified):</strong> an Isolation Point moves Requested → Isolated → Verified → Deisolated (or Requested → Cancelled), embedded within a Permit's Details page rather than having its own standalone page. Verifying an isolation requires a WebAuthn step-up confirmation, not just being logged in.</p>"
+        },
+        "keywords": {
+          "fa": "loto,ایزوله سازی",
+          "en": "loto,lock out tag out,isolation point"
+        },
+        "related": [
+          "permit-details"
+        ]
+      },
+      {
+        "code": "concept-functional-location",
+        "type": "Concept",
+        "order": 13,
+        "title": {
+          "fa": "موقعیت فنی",
+          "en": "Functional Location"
+        },
+        "summary": {
+          "fa": "یک جایگاه/نقش در ساختار واحد - حتی وقتی تجهیز فیزیکیِ نصب‌شده در آن‌جا عوض شود، ثابت می‌ماند.",
+          "en": "A position/role in the plant's structure - stays fixed even when the physical equipment installed there is swapped."
+        },
+        "body": {
+          "fa": "<p><strong>معنای عمومی:</strong> یک جایگاه یا نقش در ساختار فنیِ واحد (یک منطقه، یک سیستم، یک نقطه‌ی نصب)، مستقل از این‌که کدام دارایی فیزیکی فعلاً آن‌جا را اشغال کرده.</p><p><strong>پیاده‌سازی در PEMS (تاییدشده):</strong> تجهیز به‌صورت اختیاری از طریق Equipment.FunctionalLocationId به یک موقعیت فنی وصل می‌شود - خودِ موقعیت فنی هرگز به تجهیز فعلاً نصب‌شده وابسته نیست.</p>",
+          "en": "<p><strong>Generic meaning:</strong> a place or role within a plant's technical structure (an area, a system, an installation point), independent of which physical asset currently occupies it.</p><p><strong>PEMS implementation (verified):</strong> Equipment optionally links to a Functional Location via Equipment.FunctionalLocationId - the Functional Location itself never depends on which equipment is currently installed, so maintenance history/planning tied to \"this position\" survives equipment swaps.</p>"
+        },
+        "keywords": {
+          "fa": "موقعیت فنی",
+          "en": "functional location,fl,plant structure"
+        },
+        "related": [
+          "functional-location-vs-equipment"
+        ]
+      },
+      {
+        "code": "concept-maintenance-strategy",
+        "type": "Concept",
+        "order": 14,
+        "title": {
+          "fa": "استراتژی نگهداری",
+          "en": "Maintenance Strategy"
+        },
+        "summary": {
+          "fa": "پیوند میان یک تجهیز و برنامه‌ی نگهداری تکرارشونده‌اش - می‌تواند دستی نوشته شود یا از یک تصمیم تاییدشده‌ی RCM تولید شود.",
+          "en": "The link between an equipment and its recurring maintenance plan - can be authored manually or produced by an approved RCM decision."
+        },
+        "body": {
+          "fa": "<p><strong>معنای عمومی:</strong> رویکرد تعریف‌شده (پیشگیرانه/پیش‌بینانه/اصلاحی، و محرک‌های آن) برای نگهداری یک تجهیز مشخص، در برابر تکیه بر کار واکنشیِ موردی.</p><p><strong>پیاده‌سازی در PEMS (تاییدشده):</strong> به‌ازای هر تجهیز تعریف می‌شود - نوع استراتژی، نوع محرک، دوره‌ی بازبینی، و به‌صورت اختیاری حالت خرابی/دسته‌ی پیامد. می‌تواند مستقیم توسط کاربر ساخته شود، یا وقتی یک Decision تاییدشده‌ی RCM روی یک تجهیز مشخص Apply می‌شود، خودکار تولید شود.</p>",
+          "en": "<p><strong>Generic meaning:</strong> the defined approach (preventive/predictive/corrective, and its triggers) for maintaining a specific piece of equipment, as opposed to relying on ad-hoc reactive work.</p><p><strong>PEMS implementation (verified):</strong> defined per equipment - strategy type, trigger type (e.g. calendar-based), review frequency, and optionally the failure mode/consequence category it addresses. Can be created directly by a user, or generated automatically when an approved RCM Decision is Applied to a specific equipment instance.</p>"
+        },
+        "keywords": {
+          "fa": "استراتژی نگهداری",
+          "en": "maintenance strategy,preventive maintenance,trigger"
+        },
+        "related": [
+          "maintenance-strategy-overview",
+          "rcm-fmea-overview"
+        ]
+      },
+      {
+        "code": "concept-mtbf-mttr-availability",
+        "type": "Concept",
+        "order": 15,
+        "title": {
+          "fa": "MTBF / MTTR / Availability",
+          "en": "MTBF / MTTR / Availability"
+        },
+        "summary": {
+          "fa": "فرمول‌های دقیقِ مهندسیِ قابلیت‌اطمینانی که PEMS محاسبه می‌کند، و چرا حداقل به ۲ رکورد واقعیِ خرابی نیاز دارند تا معنا داشته باشند.",
+          "en": "The exact reliability-engineering formulas PEMS calculates, and why they require at least 2 real failure records to mean anything."
+        },
+        "body": {
+          "en": "<p><strong>Generic meaning:</strong> MTBF (Mean Time Between Failures), MTTR (Mean Time To Repair) and Availability are standard reliability-engineering metrics used across industry to quantify how often equipment fails and how quickly it is restored.</p><p><strong>PEMS implementation (verified, exact formulas):</strong> MTBF = (time span from first to last recorded failure) ÷ (failure count − 1) - requires at least 2 Failure Records for an equipment, otherwise no value is shown. MTTR = the average of actual Work Order repair durations (Start Date to Completion Date) linked to those failures. Availability = MTBF ÷ (MTBF + MTTR) × 100, the standard Inherent Availability formula. All three are calculated live from real data - never manually entered. <strong>Verified limitation:</strong> Availability is not mathematically bounded to 0-100% - PEMS does not currently guard MTTR against an invalid negative Work Order duration.</p>",
+          "fa": "<p><strong>معنای عمومی:</strong> MTBF (میانگین زمان بین خرابی‌ها)، MTTR (میانگین زمان تعمیر) و Availability معیارهای استانداردِ مهندسیِ قابلیت‌اطمینان‌اند که در سراسر صنعت برای کمّی‌کردن این‌که تجهیز چقدر خراب می‌شود و چقدر سریع بازیابی می‌شود استفاده می‌شوند.</p><p><strong>پیاده‌سازی در PEMS (تاییدشده، فرمول‌های دقیق):</strong> MTBF = (بازه‌ی زمانی از اولین تا آخرین خرابیِ ثبت‌شده) ÷ (تعداد خرابی − ۱) - نیازمند حداقل ۲ رکورد خرابی برای یک تجهیز است، وگرنه هیچ مقداری نشان داده نمی‌شود. MTTR = میانگینِ مدت واقعیِ تعمیر دستورهای کارِ مرتبط (تاریخ شروع تا تکمیل). Availability = MTBF ÷ (MTBF + MTTR) × ۱۰۰، فرمول استاندارد Inherent Availability. هر سه به‌صورت زنده از داده‌ی واقعی محاسبه می‌شوند - هرگز دستی وارد نمی‌شوند. <strong>محدودیت تاییدشده:</strong> Availability از نظر ریاضی به بازه‌ی ۰-۱۰۰٪ محدود نیست - PEMS در حال حاضر MTTR را در برابر مدت منفیِ نامعتبرِ دستور کار محافظت نمی‌کند.</p>"
+        },
+        "keywords": {
+          "fa": "mtbf,mttr,availability,معیارهای قابلیت اطمینان",
+          "en": "mtbf,mttr,availability,inherent availability,reliability metrics"
+        },
+        "related": [
+          "reliability-overview"
+        ]
+      },
+      {
+        "code": "concept-bad-actor",
+        "type": "Concept",
+        "order": 16,
+        "title": {
+          "fa": "Bad Actor (تجهیز پرخرابی)",
+          "en": "Bad Actor"
+        },
+        "summary": {
+          "fa": "قاعده‌ی رتبه‌بندیِ تاییدشده‌ی PEMS - اول تعداد خرابی، دوم ساعات توقف - به‌علاوه‌ی یک پنجره‌ی تشخیص خرابیِ تکراریِ واقعیِ ۹۰روزه.",
+          "en": "PEMS's verified ranking rule - failure count first, downtime second - plus a real 90-day repeat-failure detection window."
+        },
+        "body": {
+          "fa": "<p><strong>معنای عمومی:</strong> در مهندسی قابلیت‌اطمینان، «Bad Actor» تجهیزی است که به‌نسبت همتایانش به‌طور نامتناسبی زیاد خراب می‌شود یا توقف/هزینه‌ی نامتناسبی ایجاد می‌کند - یک مفهوم رایج اولویت‌بندی، وابسته به یک استاندارد خاص نیست.</p><p><strong>پیاده‌سازی در PEMS (تاییدشده):</strong> بدترین N تجهیز در یک بازه‌ی زمانی، ابتدا بر اساس تعداد خرابی، سپس مجموع ساعات توقف رتبه‌بندی می‌شوند. هر Bad Actor همچنین پرتکرارترین حالت و علت خرابی‌اش را گزارش می‌کند، و یک شمارشِ «خرابی تکراری» با یک قاعده‌ی تاییدشده: تکرار همان حالت خرابی درون پنجره‌ی ۹۰روزه، تکراری شمرده می‌شود.</p>",
+          "en": "<p><strong>Generic meaning:</strong> in reliability engineering, a \"bad actor\" is a piece of equipment that fails disproportionately often or causes disproportionate downtime/cost compared to its peers - a common prioritization concept, not tied to one specific standard.</p><p><strong>PEMS implementation (verified):</strong> the top-N worst equipment within a date range, ranked by failure count first, then total downtime hours. Each Bad Actor also reports its most frequent failure mode and cause, and a \"repeat failure\" count using a verified rule: the same failure mode recurring within a 90-day window counts as a repeat.</p>"
+        },
+        "keywords": {
+          "fa": "bad actor,خرابی تکراری,رتبه بندی خرابی",
+          "en": "bad actor,repeat failure,failure ranking"
+        },
+        "related": [
+          "reliability-overview"
+        ]
+      }
+    ]
+  }
+}

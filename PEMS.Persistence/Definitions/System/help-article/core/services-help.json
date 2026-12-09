@@ -1,0 +1,189 @@
+{
+  "kind": "help-article",
+  "key": "services-help",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Services and support",
+    "fa": "خدمات و پشتیبانی"
+  },
+  "payload": {
+    "category": "services",
+    "categoryTitle": {
+      "en": "Services and support",
+      "fa": "خدمات و پشتیبانی"
+    },
+    "categoryIcon": "bi-briefcase",
+    "articles": [
+      {
+        "code": "SS-PROC-02",
+        "type": "Workflow",
+        "order": 2,
+        "roles": [
+          "Services.Manager",
+          "Services.VehicleOfficer",
+          "Services.TravelOfficer"
+        ],
+        "title": {
+          "fa": "روش اجرایی سفر و نقلیه",
+          "en": "Travel and vehicle procedure"
+        },
+        "summary": {
+          "fa": "درخواست خودرو، آژانس، سرویس و پرواز: نقش‌ها، گام‌ها و سوابق.",
+          "en": "Vehicle, taxi, shuttle and flight requests: who does what, steps and records."
+        },
+        "body": {
+          "fa": "<h2>هدف</h2><p>تأمین خودرو، آژانس، سرویس رفت‌وآمد و پرواز مأموریت در سقف سهمیه برای کارکنان و واحدها.</p><h2>نقش‌ها</h2><ul><li>مدیر خدمات: تأیید درخواست‌ها و موارد خارج از سهمیه.</li><li>مسئول نقلیه: تخصیص خودرو و راننده، ثبت تحویل، عودت و سرویس‌ها.</li><li>مسئول سفر: بررسی درخواست پرواز با سهمیه و ثبت نتیجه.</li><li>درخواست‌کننده: ثبت درخواست.</li></ul><h2>گام‌ها</h2><ol><li>درخواست‌کننده درخواست خودرو یا آژانس را ثبت می‌کند.</li><li>رئیس خدمات آن را تأیید یا رد می‌کند.</li><li>مسئول نقلیه پاسخ، پلاک و راننده را ثبت می‌کند یا «امکان‌پذیر نیست» اعلام می‌کند.</li><li>تحویل و عودت با کیلومتر ثبت می‌شود.</li><li>مسئول سفر هر درخواست پرواز را با نتیجه و دوره‌ی سهمیه ثبت می‌کند.</li><li>سرویس طبق برنامه اجرا و هر حرکت با تعداد مسافر و تأخیر ثبت می‌شود.</li><li>گزارش ماهانه درخواست‌ها به تفکیک نوع خودرو، درصد پاسخ مثبت، پروازهای تأییدشده و تأخیر سرویس را نشان می‌دهد.</li></ol><h2>سوابق</h2><p>درخواست خودرو، تحویل خودرو، درخواست آژانس، ثبت پرواز، گزارش سرویس.</p>",
+          "en": "<h2>Purpose</h2><p>Serve staff and units with vehicles, taxi rides, shuttles and business-travel flights within the travel quota.</p><h2>Roles</h2><ul><li>Services manager: approves requests and out-of-quota cases.</li><li>Vehicle officer: allocates vehicle and driver, records handover, return and shuttle runs.</li><li>Travel officer: checks flight requests against the quota and records the result.</li><li>Requester: files the request.</li></ul><h2>Steps</h2><ol><li>The requester files a vehicle or taxi request.</li><li>The services head approves or rejects it.</li><li>The vehicle officer records the answer, the plate and the driver, or answers not feasible.</li><li>Handover and return are recorded with the odometer.</li><li>The travel officer registers each flight request with its result and quota period.</li><li>The shuttle runs by plan; each run is logged with passengers and delay.</li><li>The monthly report shows requests by vehicle type, the positive-answer rate, approved flights and shuttle delays.</li></ol><h2>Records</h2><p>Vehicle request, vehicle handover, taxi request, flight register, shuttle log.</p>"
+        },
+        "keywords": {
+          "fa": "خودرو، آژانس، سرویس، پرواز، سهمیه، سفر",
+          "en": "vehicle, taxi, shuttle, flight, quota, travel"
+        }
+      },
+      {
+        "code": "SS-PROC-03",
+        "type": "Workflow",
+        "order": 3,
+        "roles": [
+          "Services.Manager",
+          "Services.CateringSupervisor",
+          "Services.NutritionOfficer"
+        ],
+        "title": {
+          "fa": "روش اجرایی تغذیه",
+          "en": "Catering procedure"
+        },
+        "summary": {
+          "fa": "برنامه‌ی غذایی، آمار روزانه‌ی غذا و بازرسی آشپزخانه: نقش‌ها، گام‌ها و سوابق.",
+          "en": "Menu plan, daily meal count and kitchen inspection: who does what, steps and records."
+        },
+        "body": {
+          "fa": "<h2>هدف</h2><p>برنامه‌ریزی، آمار، نظارت و ارزیابی تغذیه تا کارکنان سایت و اسکان غذای سالم و متنوع دریافت کنند.</p><h2>نقش‌ها</h2><ul><li>مدیر خدمات: تأیید منو و تصمیم درباره‌ی عدم انطباق پیمانکار.</li><li>کارشناس تغذیه و بهداشت: تهیه‌ی منو و بازرسی.</li><li>ناظر رستوران: ثبت آمار روزانه‌ی غذا و نظارت بر سالن.</li></ul><h2>گام‌ها</h2><ol><li>ردیف‌های منو را بر اساس تاریخ و وعده ثبت کنید؛ مدیر خدمات هر ردیف را تأیید می‌کند یا اصلاح می‌خواهد.</li><li>آمار روز را باز کنید و برای هر واحد یک ردیف با وعده‌های سایت و اسکان اضافه کنید؛ جمع‌ها محاسبه می‌شوند.</li><li>آشپزخانه و سالن را در هر وعده بازرسی کنید: برای هر مورد چک‌لیست یک ردیف با منطبق یا نامنطبق اضافه کنید.</li><li>عدم انطباق پیمانکار از مسیر بازرسی تأمین‌کننده در فرآیند تأمین پیگیری می‌شود.</li><li>گزارش ماهانه میانگین وعده در روز، وعده‌ها به تفکیک واحد و درصد انطباق بازرسی را نشان می‌دهد.</li></ol>",
+          "en": "<h2>Purpose</h2><p>Plan, count, supervise and evaluate catering so staff on site and in accommodation receive healthy, varied meals.</p><h2>Roles</h2><ul><li>Services manager: approves the menu and decides on caterer nonconformities.</li><li>Nutrition and hygiene officer: prepares the menu and inspects.</li><li>Catering supervisor: records the daily meal count and supervises the dining hall.</li></ul><h2>Steps</h2><ol><li>Enter the menu rows by date and meal; the services manager approves each row or asks for a change.</li><li>Open the day's meal count and add one row per unit with its meals on site and in accommodation; totals are worked out.</li><li>Inspect the kitchen and dining hall at each meal: add one row per checklist item with conform or nonconform.</li><li>A caterer nonconformity is followed up through the supplier inspection of the procurement process.</li><li>The monthly report shows meals per day, meals by unit and inspection conformity.</li></ol>"
+        },
+        "keywords": {
+          "fa": "تغذیه، غذا، منو، آشپزخانه، بازرسی",
+          "en": "catering, meal, menu, kitchen, inspection"
+        },
+        "related": [
+          "SS-PROC-02"
+        ]
+      },
+      {
+        "code": "SS-PROC-04",
+        "type": "Workflow",
+        "order": 4,
+        "roles": [
+          "Services.Manager",
+          "Services.AccommodationOfficer"
+        ],
+        "title": {
+          "fa": "روش اجرایی اسکان و سهمیه",
+          "en": "Accommodation and quota procedure"
+        },
+        "summary": {
+          "fa": "تحویل سهمیه‌ی ماهانه با تأیید تحویل‌گیرنده و بازرسی هفتگی اسکان: نقش‌ها، گام‌ها و سوابق.",
+          "en": "Monthly quota delivery with receiver confirmation and weekly accommodation inspection: who does what, steps and records."
+        },
+        "body": {
+          "fa": "<h2>هدف</h2><p>تحویل سهمیه‌ی ماهانه‌ی اقلام مصرفی به ساکنان اسکان با تأیید دریافت، و نگهداری اسکان پاکیزه، ایمن و سالم.</p><h2>نقش‌ها</h2><ul><li>مسئول اسکان: آماده‌سازی و تحویل سهمیه و بازرسی هفتگی بلوک‌ها.</li><li>تحویل‌گیرنده: بررسی اقلام و تأیید هر ردیف.</li><li>مدیر خدمات: بررسی گزارش ماهانه و تصمیم درباره‌ی اقدام اصلاحی.</li></ul><h2>گام‌ها</h2><ol><li>برای ماه، محل و تحویل‌گیرنده یک تحویل سهمیه باز کنید و برای هر قلم یک ردیف با تعداد آن اضافه کنید.</li><li>اقلام را تحویل دهید و «تحویل شد» را بزنید.</li><li>تحویل‌گیرنده هر ردیف را تأیید می‌کند؛ سپس مسئول اسکان دریافت را ثبت می‌کند. کسری، تحویل را برمی‌گرداند.</li><li>هر هفته برای هر بلوک یک بازرسی اسکان باز کنید و برای هر مورد چک‌لیست یک ردیف با منطبق یا نامنطبق اضافه کنید.</li><li>عدم انطباقی که تعمیر لازم دارد به‌صورت درخواست کار تأسیسات ثبت می‌شود.</li><li>گزارش، سهمیه‌ی تحویلی به تفکیک قلم و درصد انطباق بازرسی را نشان می‌دهد.</li></ol>",
+          "en": "<h2>Purpose</h2><p>Deliver the monthly consumable quota to accommodation residents with a confirmed receipt, and keep the accommodation clean, safe and in good repair.</p><h2>Roles</h2><ul><li>Accommodation officer: prepares and delivers the quota and inspects the blocks each week.</li><li>Receiver: checks the items and confirms each row.</li><li>Services manager: reviews the monthly report and decides on corrective work.</li></ul><h2>Steps</h2><ol><li>Open a quota delivery for the month, location and receiver; add one row per item with its quantity.</li><li>Deliver the items and press Delivered.</li><li>The receiver ticks each row as confirmed; the officer then records the receipt. A shortage sends the delivery back.</li><li>Each week, open an accommodation inspection for each block and add one row per checklist item with conform or nonconform.</li><li>A nonconformity that needs repair is raised as a facilities work request.</li><li>The report shows quota delivered by item and inspection conformity.</li></ol>"
+        },
+        "keywords": {
+          "fa": "اسکان، سهمیه، تحویل، بازرسی",
+          "en": "accommodation, quota, delivery, inspection"
+        },
+        "related": [
+          "SS-PROC-03"
+        ]
+      },
+      {
+        "code": "SS-PROC-05",
+        "type": "Workflow",
+        "order": 5,
+        "roles": [
+          "Services.Manager",
+          "Services.GeneralServicesOfficer",
+          "Services.Security"
+        ],
+        "title": {
+          "fa": "روش اجرایی خدمات عمومی",
+          "en": "General services procedure"
+        },
+        "summary": {
+          "fa": "چک‌لیست نظافت و آبدارخانه، درخواست روزمزد و ارزیابی ماهانه‌ی نیروها: نقش‌ها، گام‌ها و سوابق.",
+          "en": "Cleaning and pantry checklists, day-labour request and monthly staff evaluation: who does what, steps and records."
+        },
+        "body": {
+          "fa": "<h2>هدف</h2><p>نظافت و نظم محیط کار: نظافت، آبدارخانه، نیروی روزمزد و ارزیابی نیروهای خدماتی.</p><h2>نقش‌ها</h2><ul><li>مدیر خدمات: تأیید ارزیابی‌ها و درخواست‌های روزمزد.</li><li>مسئول خدمات عمومی: کنترل روزانه، امتیازدهی ماهانه به نیروها و تأیید حضور نیروی روزمزد.</li><li>نیروی نظافت و آبدارخانه: تکمیل چک‌لیست‌ها.</li><li>واحدهای متقاضی: درخواست نیروی روزمزد.</li><li>حراست: تأیید ورود نیروی روزمزد.</li></ul><h2>گام‌ها</h2><ol><li>هر هفته برای هر نفر و محدوده یک چک‌لیست نظافت باز کنید و هر مورد را برای هر روز هفته علامت بزنید.</li><li>هر ماه برای هر نفر و آبدارخانه یک چک‌لیست آبدارخانه باز کنید و به هر مورد از ۱ تا ۴ امتیاز دهید.</li><li>نوشت‌افزار فقط با درخواست کالای تأییدشده از انبار تحویل می‌شود.</li><li>نیروی روزمزد: واحد درخواست می‌دهد؛ خدمات تأیید می‌کند؛ حراست ورود را تأیید می‌کند؛ مسئول، کارگران، روزها و نرخ مصوب را ثبت، حضور را تأیید و درخواست را می‌بندد.</li><li>هر ماه یک ارزیابی باز کنید و برای هر معیار یک امتیاز ثبت کنید؛ جمع از ۱۰۰ است و مدیر خدمات تأیید می‌کند.</li><li>نظرسنجی رضایت از نیروهای خدماتی سالی دو بار اجرا می‌شود (موتور نظرسنجی).</li><li>داشبورد خدمات عمومی روزهای انجام نظافت، میانگین آبدارخانه، ارزیابی‌ها و روزمزد را نشان می‌دهد.</li></ol>",
+          "en": "<h2>Purpose</h2><p>Keep the workplace clean and orderly: cleaning, pantries, day labour and evaluation of the service staff.</p><h2>Roles</h2><ul><li>Services manager: approves evaluations and day-labour requests.</li><li>General services officer: checks the work daily, scores the staff monthly and confirms day-labour attendance.</li><li>Cleaning and pantry staff: fill their checklists.</li><li>Requesting units: ask for day labour.</li><li>Security: approves entry of day labourers.</li></ul><h2>Steps</h2><ol><li>Each week, open a cleaning checklist per person and area; tick each item per weekday.</li><li>Each month, open a pantry checklist per person and pantry; rate each item from 1 to 4.</li><li>Stationery is issued only against an approved store requisition.</li><li>Day labour: the unit submits the request; services approves; security approves the entry; the officer adds the workers, days and the approved rate, confirms attendance and closes it.</li><li>Each month, open a staff evaluation and add one score per criterion; the total is out of 100. The services manager approves it.</li><li>The service-staff satisfaction survey runs twice a year (survey engine).</li><li>The general services dashboard shows cleaning days done, pantry average, evaluations and day labour.</li></ol>"
+        },
+        "keywords": {
+          "fa": "نظافت، آبدارخانه، روزمزد، ارزیابی",
+          "en": "cleaning, pantry, day labour, evaluation"
+        },
+        "related": [
+          "SS-PROC-04",
+          "SS-PROC-06"
+        ]
+      },
+      {
+        "code": "SS-PROC-06",
+        "type": "Workflow",
+        "order": 6,
+        "roles": [
+          "Services.Manager",
+          "Services.GroundsOfficer"
+        ],
+        "title": {
+          "fa": "روش اجرایی فضای سبز و تأسیسات",
+          "en": "Grounds and facilities procedure"
+        },
+        "summary": {
+          "fa": "گزارش روزانه‌ی فضای سبز، و خرابی و سرویس دوره‌ای تأسیسات از مسیر درخواست کار و برنامه‌ی نگهداری موجود.",
+          "en": "Grounds daily log, and building breakdowns and periodic service through the existing work requests and maintenance plans."
+        },
+        "body": {
+          "fa": "<h2>هدف</h2><p>نگهداری محوطه و فضای سبز، سرویس دوره‌ای تأسیسات ساختمان و رفع به‌موقع خرابی‌های اعلام‌شده.</p><h2>نقش‌ها</h2><ul><li>مدیر خدمات: نظارت و بازدید دوره‌ای محوطه.</li><li>مسئول فضای سبز: برنامه‌ی روزانه، نظارت بر کارگران و گزارش روزانه.</li><li>مسئول تأسیسات: برنامه‌ی سرویس، دریافت درخواست خرابی و تخصیص تکنسین.</li><li>واحدهای متقاضی: شرح دقیق خرابی و محل آن.</li></ul><h2>گام‌ها</h2><ol><li>کار روزانه‌ی فضای سبز را ثبت کنید: محدوده، فعالیت، مقدار، کارگران و کنترل ناظر.</li><li>واحد، خرابی ساختمان را به‌صورت درخواست کار روی محل استقرار تجهیز اعلام می‌کند.</li><li>مسئول تأسیسات از طریق دستور کار تکنسین تعیین و پس از رفع آن را می‌بندد؛ قطعه از انبار یا با درخواست خرید تأمین می‌شود.</li><li>سرویس دوره‌ای از برنامه‌ی نگهداری با چک‌لیست آن انجام می‌شود؛ عدم انطباق به درخواست کار جدید تبدیل می‌شود.</li><li>داشبورد، کار فضای سبز به تفکیک فعالیت را نشان می‌دهد؛ گزارش‌های نگهداری، درصد رفع خرابی و انطباق سرویس دوره‌ای را.</li></ol>",
+          "en": "<h2>Purpose</h2><p>Keep the grounds in good condition, service building equipment periodically and fix reported breakdowns on time.</p><h2>Roles</h2><ul><li>Services manager: oversight and periodic inspection of the grounds.</li><li>Grounds officer: daily plan, supervises workers, daily log.</li><li>Facilities officer: service plan, takes breakdown requests, assigns technicians.</li><li>Requesting units: describe the breakdown and its place precisely.</li></ul><h2>Steps</h2><ol><li>Log each day's grounds work: area, activity, quantity, workers and the supervisor's check.</li><li>A unit reports a building breakdown as a work request on the equipment's functional location.</li><li>The facilities officer assigns a technician through the work order and closes it when fixed; parts come from stock or a purchase request.</li><li>Periodic service runs from the maintenance plan with its checklist; a nonconformity becomes a new work request.</li><li>The dashboard shows grounds work by activity; maintenance reports show breakdowns fixed and periodic service conformity.</li></ol>"
+        },
+        "keywords": {
+          "fa": "فضای سبز، محوطه، تأسیسات، خرابی، سرویس دوره‌ای",
+          "en": "grounds, green area, facilities, breakdown, periodic service"
+        },
+        "related": [
+          "SS-PROC-05"
+        ]
+      },
+      {
+        "code": "SS-PROC-07",
+        "type": "Workflow",
+        "order": 7,
+        "roles": [
+          "Services.Manager",
+          "Services.SportOfficer"
+        ],
+        "title": {
+          "fa": "روش اجرایی ورزش و رفاه",
+          "en": "Sport and welfare procedure"
+        },
+        "summary": {
+          "fa": "برنامه و گزارش فعالیت، ثبت‌نام مسابقات و کلاس‌ها، شرکت‌کنندگان و هزینه‌ی رفاهی.",
+          "en": "Activity plan and log, registration for contests and classes, participants and welfare cost."
+        },
+        "body": {
+          "fa": "<h2>هدف</h2><p>برنامه‌ریزی و اجرای فعالیت‌های ورزشی و رفاهی برای کارکنان و خانواده‌ها.</p><h2>نقش‌ها</h2><ul><li>مدیر خدمات: تأیید هر برنامه‌ی فعالیت و بودجه‌ی آن.</li><li>مسئول ورزش: برنامه‌ریزی فعالیت‌ها، تأمین اماکن از مسیر تأمین، پذیرش ثبت‌نام‌ها، ثبت شرکت‌کننده و هزینه.</li><li>کارکنان: ثبت‌نام در مسابقات و کلاس‌ها.</li></ul><h2>گام‌ها</h2><ol><li>مسئول ورزش برنامه‌ی فعالیت (تاریخ، فعالیت، رشته، مکان، شرکت‌کننده و هزینه‌ی پیش‌بینی‌شده) را ثبت و مدیر خدمات آن را تأیید می‌کند.</li><li>قرارداد اماکن از مسیر فرآیند تأمین انجام می‌شود.</li><li>کارکنان ثبت‌نام‌های فعالیت را باز و ثبت‌نام می‌کنند، در صورت امکان با همراهان خانواده؛ مسئول ورزش هر ثبت‌نام را می‌پذیرد.</li><li>پس از اجرا، مسئول ورزش شرکت‌کننده و هزینه‌ی واقعی را ثبت و فعالیت را «انجام شد» (یا لغو) می‌بندد.</li><li>داشبورد ورزش و رفاه، فعالیت‌ها، شرکت‌کنندگان، هزینه‌ی رفاهی و ثبت‌نام‌ها را نشان می‌دهد.</li></ol>",
+          "en": "<h2>Purpose</h2><p>Plan and run sport and welfare activities for staff and their families.</p><h2>Roles</h2><ul><li>Services manager: approves each activity plan and its budget.</li><li>Sport officer: plans activities, arranges venues through procurement, accepts registrations, records participants and cost.</li><li>Staff: register for contests and classes.</li></ul><h2>Steps</h2><ol><li>The sport officer enters the activity plan (date, activity, discipline, venue, planned participants and cost); the services manager approves it.</li><li>Venue contracts go through the procurement process.</li><li>Staff open the activity's registrations and register, with family companions if allowed; the sport officer accepts each registration.</li><li>After the activity, the officer records the actual participants and cost and closes it as done (or cancelled).</li><li>The sport and welfare dashboard shows activities, participants, welfare cost and registrations.</li></ol>"
+        },
+        "keywords": {
+          "fa": "ورزش، رفاه، مسابقه، کلاس، ثبت‌نام",
+          "en": "sport, welfare, contest, class, registration"
+        },
+        "related": [
+          "SS-PROC-05"
+        ]
+      }
+    ]
+  }
+}

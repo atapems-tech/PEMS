@@ -1,0 +1,567 @@
+{
+  "kind": "help-article",
+  "key": "help-engineering",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Engineering",
+    "fa": "مهندسی"
+  },
+  "payload": {
+    "category": "engineering",
+    "categoryTitle": {
+      "en": "Engineering",
+      "fa": "مهندسی"
+    },
+    "categoryIcon": "bi-file-earmark-text",
+    "categoryOrder": 1,
+    "articles": [
+      {
+        "code": "engineering-module-overview",
+        "type": "Module",
+        "order": 0,
+        "title": {
+          "fa": "معرفی ماژول مهندسی",
+          "en": "Engineering Module Overview"
+        },
+        "summary": {
+          "fa": "ماژول مهندسی چه چیزهایی را پوشش می‌دهد و اجزای آن چگونه به هم وصل‌اند.",
+          "en": "What the Engineering module covers and how its pieces connect."
+        },
+        "body": {
+          "fa": "<p>ماژول مهندسی چرخه‌ی عمر مدارک مهندسی را مدیریت می‌کند: ایجاد، بازبینی داخلی (Check → IDC → Approval → Issue)، ویرایش‌ها، نامه‌ی ارسال مدارک (Transmittal) به طرف‌های بیرونی، و ارتباط با رکوردهای مرتبط (تجهیز، قرارداد، فروشنده). این ماژول وجود دارد تا هر مدرک فنی صادرشده یک تاریخچه‌ی قابل‌ردیابی و مجاز داشته باشد - چه کسی تهیه کرد، چه کسی بررسی کرد، چه کسی تایید کرد، و تحت کدام ویرایش صادر شد.</p><p>مفاهیم کلیدی: <strong>مدرک (Document)</strong> رکورد پایدار است (شماره، عنوان، دیسیپلین، وضعیت فعلی)؛ <strong>ویرایش (Revision)</strong> نسخه‌ی مشخصی از محتوای همان مدرک است، با وضعیت و نتیجه‌ی بازبینی کارفرمای مخصوص به خودش؛ <strong>IDC</strong> (بازبینی بین‌دیسیپلینی) بازبینی داخلی و مشورتیِ سایر دیسیپلین‌های مهندسی پیش از تایید رسمی است.</p>",
+          "en": "<p>The Engineering module manages the lifecycle of engineering documents: creation, internal review (Check → IDC → Approval → Issue), revisions, transmittals to external parties, and links to related records (equipment, contracts, vendors). It exists so that every issued technical document has a traceable, authorized history - who prepared it, who checked it, who approved it, and under what revision it was issued.</p><p>Key concepts: a <strong>Document</strong> is the persistent record (number, title, discipline, current status); a <strong>Revision</strong> is a specific version of that document's content, with its own status and its own client-review outcome; <strong>IDC</strong> (Inter-Discipline Check) is the internal, advisory review by other engineering disciplines before formal approval.</p>"
+        },
+        "keywords": {
+          "fa": "مهندسی,ماژول,معرفی,چرخه عمر مدرک",
+          "en": "engineering,module,overview,document lifecycle"
+        },
+        "related": [
+          "engineering-documents-overview",
+          "document-workflow",
+          "idc-inter-discipline-check"
+        ]
+      },
+      {
+        "code": "engineering-documents-overview",
+        "type": "Page",
+        "helpKey": "EngineeringDocuments.Index",
+        "order": 1,
+        "title": {
+          "fa": "مدارک مهندسی — رجیستر مدارک",
+          "en": "Engineering Documents — Document Register"
+        },
+        "summary": {
+          "fa": "صفحه‌ی رجیستر اصلی: چه فیلترهایی دارید و روی هر ردیف چه اقداماتی ممکن است.",
+          "en": "The main register page: what you can filter, and what actions are available per row."
+        },
+        "body": {
+          "fa": "<p>این صفحه همه‌ی مدارک مهندسی را با فیلتر (پروژه، دیسیپلین، وضعیت، نوع مدرک) و یک جدول قابل‌جستجو فهرست می‌کند. از این‌جا می‌توانید جزئیات یک مدرک را باز کنید، مدرک جدید بسازید (اگر مجوز ایجاد داشته باشید)، و وضعیت فعلی هر مدرک را در یک نگاه ببینید.</p><p><strong>اشتباه رایج:</strong> نشان (Badge) روی یک مدرک وضعیت داخلی گردش‌کار آن را نشان می‌دهد (مثلاً «Checked»)، که با این‌که آیا واقعاً به کارفرما تحویل شده یکی نیست - تحویل/پاسخ کارفرما جداگانه و بعد از این‌که مدرک به وضعیت «Issued» رسید ردیابی می‌شود.</p>",
+          "en": "<p>This page lists all engineering documents with filters (project, discipline, status, document type) and a searchable grid. From here you can open a document's details, create a new document (if you have Create permission), and see each document's current status at a glance.</p><p><strong>Common mistake:</strong> a document's badge shows its internal workflow status (e.g. \"Checked\"), which is not the same as whether it has actually been delivered to a client - client delivery/response is tracked separately, after the document reaches \"Issued\".</p>"
+        },
+        "keywords": {
+          "fa": "رجیستر مدارک,مدارک مهندسی,فهرست",
+          "en": "document register,engineering documents,index,list"
+        },
+        "related": [
+          "engineering-documents-details",
+          "document-workflow"
+        ]
+      },
+      {
+        "code": "engineering-documents-details",
+        "type": "Page",
+        "helpKey": "EngineeringDocuments.Details",
+        "order": 2,
+        "title": {
+          "fa": "جزئیات مدرک مهندسی",
+          "en": "Engineering Document Details"
+        },
+        "summary": {
+          "fa": "صفحه‌ی خود مدرک: تب‌ها، دکمه‌های اقدام، و این‌که دکمه‌های هر مرحله‌ی گردش‌کار واقعاً چه می‌کنند.",
+          "en": "The document's own page: tabs, action buttons, and what each workflow stage's buttons actually do."
+        },
+        "body": {
+          "fa": "<p>صفحه‌ی جزئیات، کارت هویت مدرک (شماره، وضعیت فعلی، ویرایش) را بالای صفحه نشان می‌دهد، با تب‌های Overview، پیوست‌ها، IDC، ویرایش‌ها، تاریخچه‌ی گردش‌کار و مکاتبات. دکمه‌های اقدام بالای صفحه همیشه با مرحله‌ی <em>فعلی</em> گردش‌کار مدرک منطبق‌اند - مثلاً در وضعیت «Submitted» دکمه‌های Check/Reject/Revise &amp; Resubmit را می‌بینید؛ در «IDC Review» دکمه‌های بازبینی دیسیپلین خودتان را می‌بینید (اگر بازبینی معلق داشته باشید)؛ در «Checked» اقدامات رسمی Approve/Reject/Revise &amp; Resubmit را می‌بینید.</p><p><strong>نکته‌ی مهم:</strong> دکمه‌های بازبینی IDC (با برچسب «My IDC Review») فقط نظر دیسیپلین خودتان را ثبت می‌کنند - به‌تنهایی کل مدرک را تایید یا رد نمی‌کنند. تصمیم رسمی همیشه جداگانه، بعد از پاسخ همه‌ی دیسیپلین‌های ارجاع‌شده، توسط کسی که اختیار مرحله‌ی Approval را دارد گرفته می‌شود.</p>",
+          "en": "<p>The Details page shows the document's identity card (number, current status, revision) at the top, with tabs for Overview, Attachments, IDC, Revisions, Workflow History and Correspondence. The action buttons shown at the top always match the document's <em>current</em> workflow stage - e.g. at \"Submitted\" you'll see Check/Reject/Revise &amp; Resubmit; at \"IDC Review\" you'll see your own discipline's review buttons (if you have a pending review); at \"Checked\" you'll see the formal Approve/Reject/Revise &amp; Resubmit actions.</p><p><strong>Important:</strong> the IDC review buttons (labelled \"My IDC Review\") record only your own discipline's opinion - they do not by themselves approve or reject the whole document. The formal decision is always made separately, after all referred disciplines have responded, by whoever has Approval-stage authority.</p>"
+        },
+        "keywords": {
+          "fa": "جزئیات مدرک,دکمه‌های گردش‌کار,بازبینی idc,تب‌ها",
+          "en": "document details,workflow buttons,idc review,tabs"
+        },
+        "related": [
+          "document-workflow",
+          "idc-inter-discipline-check",
+          "document-revision-concept"
+        ]
+      },
+      {
+        "code": "document-revision-concept",
+        "type": "Field",
+        "helpKey": "EngineeringDocuments.Details.Field.Revision",
+        "order": 3,
+        "title": {
+          "fa": "ویرایش مدرک",
+          "en": "Document Revision"
+        },
+        "summary": {
+          "fa": "ویرایش چیست، شماره‌ی ویرایش چگونه تغییر می‌کند، و بر سر ویرایش‌های قدیمی چه می‌آید.",
+          "en": "What a revision is, how the revision number changes, and what happens to old revisions."
+        },
+        "body": {
+          "fa": "<p><strong>ویرایش (Revision)</strong> یک نسخه‌ی مشخص از محتوای مدرک را نشان می‌دهد. ساخت ویرایش جدید، شماره‌ی ویرایش را افزایش می‌دهد، وضعیت ویرایش جدید را Draft می‌کند، و ویرایش قبلی را Superseded علامت می‌زند - ویرایش قبلی حذف نمی‌شود، بلکه حفظ می‌شود تا تاریخچه‌اش (از جمله هر بازبینی کارفرمایی که دریافت کرده) در دسترس بماند.</p><p>وضعیت بازبینی کارفرما به‌ازای هر ویرایش (نه کل مدرک) ردیابی می‌شود - این نکته وقتی مهم می‌شود که یک مدرک بیش از یک چرخه‌ی بازبینی با کارفرما داشته باشد، چون پاسخ کارفرما برای هر ویرایش درست به همان ویرایش متصل می‌ماند.</p>",
+          "en": "<p>A document's <strong>Revision</strong> represents a specific version of its content. Creating a new revision increases the revision number, sets the new revision's status to Draft, and marks the previous revision as Superseded - the previous revision is preserved, not deleted, so its history (including any client review it received) remains available.</p><p>Client review status is tracked per revision, not on the document as a whole - this matters if a document goes through more than one revision cycle with the client, since each revision's own client response stays correctly attached to it.</p>"
+        },
+        "keywords": {
+          "fa": "ویرایش,ریویژن,جایگزینی",
+          "en": "revision,document revision,supersede"
+        },
+        "related": [
+          "engineering-documents-details"
+        ]
+      },
+      {
+        "code": "document-workflow",
+        "type": "Workflow",
+        "order": 4,
+        "title": {
+          "fa": "گردش‌کار مدرک مهندسی",
+          "en": "Engineering Document Workflow"
+        },
+        "summary": {
+          "fa": "چرخه‌ی تاییدشده‌ی مرحله‌به‌مرحله: Draft → Submitted → IDC Review → Checked → Approved → Issued.",
+          "en": "The verified stage-by-stage lifecycle: Draft → Submitted → IDC Review → Checked → Approved → Issued."
+        },
+        "body": {
+          "fa": "<p>وضعیت مدرک از این مراحل عبور می‌کند: <strong>Draft</strong> (در حال آماده‌سازی) → <strong>Submitted</strong> (ارسال‌شده برای Check) → <strong>Checked</strong> (Check گذرانده‌شده؛ اگر بازبینی بین‌دیسیپلینی درخواست شده باشد، مدرک در این میان در وضعیت <strong>IDC Review</strong> می‌ماند تا همه‌ی دیسیپلین‌های ارجاع‌شده پاسخ دهند) → <strong>Approved</strong> → <strong>Issued</strong>. مدرک همچنین می‌تواند در مرحله‌ی Check یا Approval به <strong>Rejected</strong> یا <strong>Revise &amp; Resubmit</strong> برود - حالت دوم رد نهایی نیست، صریحاً امکان ارسال دوباره بعد از اصلاح را می‌دهد.</p><p><strong>چه کسی چه کاری می‌تواند بکند</strong> (بر اساس محدودیت‌های نقشِ واقعی سیستم تاییدشده): مرحله‌ی Check توسط نقش‌های Engineering Supervisor/Manager/System Admin انجام می‌شود؛ مرحله‌ی تایید رسمی (Approval) علاوه‌بر آن نیاز دارد تاییدکننده خودش سازنده/ویرایشگر همان مدرک نباشد (قاعده‌ی تفکیک وظایف)؛ Issue توسط نقش‌های Document Controller/Engineering Manager/System Admin انجام می‌شود.</p><p>IDC (بازبینی بین‌دیسیپلینی) یک زیرفرآیند مجزا و مشورتی درون همین گردش‌کار است - برای این‌که چگونه کار می‌کند و مهم‌تر، چه کاری <em>انجام نمی‌دهد</em>، مقاله‌ی اختصاصی IDC را ببینید.</p>",
+          "en": "<p>A document's status moves through these stages: <strong>Draft</strong> (being prepared) → <strong>Submitted</strong> (sent for Check) → <strong>Checked</strong> (Check passed; if inter-discipline review was requested, the document sits at <strong>IDC Review</strong> in between until all referred disciplines respond) → <strong>Approved</strong> → <strong>Issued</strong>. A document can also be moved to <strong>Rejected</strong> or <strong>Revise &amp; Resubmit</strong> at the Check or Approval stage - the latter is not a final rejection, it explicitly allows resubmission after correction.</p><p><strong>Who can do what</strong> (verified against the system's actual role gates): the Check stage is performed by Engineering Supervisor/Manager/System Admin roles; the formal Approval stage additionally requires that the approver did not themselves create or edit that same document (a segregation-of-duties rule); Issue is performed by Document Controller/Engineering Manager/System Admin roles.</p><p>IDC (Inter-Discipline Check) is a separate, advisory sub-process within this workflow - see the dedicated IDC article for how it works and, importantly, what it does <em>not</em> do.</p>"
+        },
+        "keywords": {
+          "fa": "گردش کار,وضعیت مدرک,چک,تایید,ابلاغ,رد",
+          "en": "workflow,document status,check,approval,issue,reject"
+        },
+        "related": [
+          "idc-inter-discipline-check",
+          "engineering-documents-details",
+          "concept-document-revision"
+        ],
+        "visuals": [
+          {
+            "type": "WorkflowDiagram",
+            "order": 0,
+            "sourceModule": "EngineeringDocument",
+            "sourceCategory": "Approval",
+            "caption": {
+              "fa": "گردش‌کار تایید مدرک مهندسی (تولیدشده از پیکربندی زنده‌ی گردش‌کار)",
+              "en": "Engineering document approval workflow (generated from the live workflow configuration)"
+            },
+            "legend": {
+              "fa": "مراحل نمایش‌داده‌شده همان پیکربندی واقعیِ منتشرشده‌ی فعلیِ مراحل/گذارها هستند - هرگز یک نسخه‌ی دستیِ جداگانه نیست.",
+              "en": "Stages shown are the actual, currently-published stage/transition configuration - never a manually maintained copy."
+            },
+            "accessibility": {
+              "fa": "نموداری از مراحل گردش‌کار تایید مدرک مهندسی و گذارهای میان آن‌ها، تولیدشده به‌صورت زنده از پیکربندی موتور گردش‌کار.",
+              "en": "Diagram of the engineering document approval workflow stages and the transitions between them, generated live from the workflow engine configuration."
+            }
+          }
+        ]
+      },
+      {
+        "code": "idc-inter-discipline-check",
+        "type": "Workflow",
+        "order": 5,
+        "title": {
+          "fa": "IDC — بازبینی بین‌دیسیپلینی",
+          "en": "IDC — Inter-Discipline Check"
+        },
+        "summary": {
+          "fa": "IDC یک بازبینی داخلی و مشورتی است. نتیجه‌ی بازبینی یک دیسیپلین هرگز به‌تنهایی مدرک را رد نمی‌کند.",
+          "en": "IDC is an internal, advisory review. A discipline's review result never by itself rejects the document."
+        },
+        "body": {
+          "fa": "<p>وقتی مدرکی Submit می‌شود، دیسیپلین سازنده می‌تواند سایر دیسیپلین‌ها (مثلاً مکانیک، پایپینگ، برق، ابزاردقیق، عمران) را برای بازبینی موازی معرفی کند. هر دیسیپلینِ معرفی‌شده یکی از سه نتیجه را برای بازبینی خودش ثبت می‌کند: <strong>بدون نظر</strong> (تایید)، <strong>تایید همراه با نظر</strong>، یا <strong>نیازمند اصلاح</strong>.</p><p><strong>این مهم‌ترین قاعده‌ی IDC است:</strong> نتیجه‌ی بازبینی هیچ دیسیپلین به‌تنهایی - حتی «نیازمند اصلاح» - وضعیت خودِ مدرک را مستقیماً Rejected نمی‌کند. نتیجه‌ی هر دیسیپلین مستقل ثبت می‌شود و در تب IDC (همراه با نظر و تاریخ پاسخ بازبین) قابل‌مشاهده است. وقتی همه‌ی دیسیپلین‌های معرفی‌شده پاسخ دادند، مدرک به مرحله‌ی رسمی <strong>Approval</strong> می‌رود (وضعیت «Checked»)، جایی که سازنده/تأییدکننده‌ی واقعی مدرک با دیدن مجموع نظرات IDC، تصمیم واقعی را می‌گیرد: تایید، رد رسمی، یا بازگشت برای اصلاح.</p><p>بازبینی که هنوز پاسخ نداده، «در انتظار» نشان داده می‌شود - هرگز به‌صورت خاموش به‌عنوان تایید در نظر گرفته نمی‌شود.</p>",
+          "en": "<p>When a document is submitted, the originating discipline can nominate other disciplines (e.g. Mechanical, Piping, Electrical, Instrumentation, Civil) to review it in parallel. Each nominated discipline records one of three outcomes for its own review: <strong>No Comment</strong> (approve), <strong>Approve with Comments</strong>, or <strong>Revision Required</strong>.</p><p><strong>This is the single most important rule of IDC:</strong> no individual discipline's review result - including \"Revision Required\" - directly sets the document's own status to Rejected. Every discipline's result is recorded independently and visible in the IDC tab (with the reviewer's comment and response date). Once every nominated discipline has responded, the document moves to the formal <strong>Approval</strong> stage (status \"Checked\"), where the actual document owner/approver reviews the consolidated IDC input and makes the real decision: approve, formally reject, or return for revision.</p><p>A reviewer who has not yet responded is shown as pending - it is never silently treated as an approval.</p>"
+        },
+        "keywords": {
+          "fa": "idc,بازبینی بین دیسیپلینی,بازبینی دیسیپلین,نیازمند اصلاح",
+          "en": "idc,inter-discipline check,discipline review,revision required"
+        },
+        "related": [
+          "document-workflow",
+          "engineering-documents-details"
+        ],
+        "visuals": [
+          {
+            "type": "WorkflowDiagram",
+            "order": 0,
+            "sourceModule": "EngineeringDocument",
+            "sourceCategory": "Approval",
+            "caption": {
+              "fa": "جایگاه IDC در کل گردش‌کار تایید مدرک",
+              "en": "Where IDC sits within the overall document approval workflow"
+            },
+            "legend": {
+              "fa": "همان گردش‌کار زنده‌ی مقاله‌ی «گردش‌کار مدرک» - این‌جا با تمرکز روی مرحله‌ی IDC/Check نمایش داده شده.",
+              "en": "Same live workflow as the main document-workflow article - shown here focused on the IDC/Check stage."
+            },
+            "accessibility": {
+              "fa": "نموداری از کل گردش‌کار تایید مدرک، تولیدشده به‌صورت زنده از پیکربندی موتور گردش‌کار، برای نشان‌دادن جایگاه مرحله‌ی IDC/Check نسبت به Approval و Issue.",
+              "en": "Diagram of the full document approval workflow, generated live from the workflow engine configuration, to show where the IDC/Check stage fits relative to Approval and Issue."
+            }
+          },
+          {
+            "type": "StepGuide",
+            "order": 1,
+            "definition": {
+              "Nodes": [
+                {
+                  "Id": "step1",
+                  "LabelEn": "Document submitted; originating discipline nominates other disciplines to review in parallel",
+                  "LabelFa": "مدرک ارسال می‌شود؛ دیسیپلین سازنده سایر دیسیپلین‌ها را برای بازبینی موازی معرفی می‌کند",
+                  "IconCssClass": null,
+                  "ChildNodeIds": null
+                },
+                {
+                  "Id": "step2",
+                  "LabelEn": "Each nominated discipline independently records: No Comment, Approve with Comments, or Revision Required",
+                  "LabelFa": "هر دیسیپلین معرفی‌شده مستقلاً ثبت می‌کند: بدون نظر، تایید همراه با نظر، یا نیازمند اصلاح",
+                  "IconCssClass": null,
+                  "ChildNodeIds": null
+                },
+                {
+                  "Id": "step3",
+                  "LabelEn": "No single discipline's result sets the document to Rejected - once all have responded, the document moves to the Approval stage",
+                  "LabelFa": "نتیجه‌ی هیچ دیسیپلینی به‌تنهایی مدرک را Rejected نمی‌کند - پس از پاسخ همه، مدرک به مرحله‌ی Approval می‌رود",
+                  "IconCssClass": null,
+                  "ChildNodeIds": null
+                },
+                {
+                  "Id": "step4",
+                  "LabelEn": "The approver reviews the consolidated IDC input and makes the real decision: approve, reject, or return for revision",
+                  "LabelFa": "تاییدکننده با دیدن مجموع نظرات IDC، تصمیم واقعی را می‌گیرد: تایید، رد، یا بازگشت برای اصلاح",
+                  "IconCssClass": null,
+                  "ChildNodeIds": null
+                }
+              ],
+              "Edges": []
+            },
+            "caption": {
+              "fa": "چگونه بازبینی IDC به یک تصمیم می‌رسد",
+              "en": "How an IDC review reaches a decision"
+            },
+            "accessibility": {
+              "fa": "گام‌به‌گام: مدرک ارسال می‌شود و دیسیپلین‌ها برای بازبینی موازی معرفی می‌شوند؛ هر دیسیپلین مستقلاً یکی از «بدون نظر»، «تایید همراه با نظر» یا «نیازمند اصلاح» را ثبت می‌کند؛ پس از پاسخ همه‌ی دیسیپلین‌های معرفی‌شده، مدرک به مرحله‌ی رسمی Approval می‌رود؛ تاییدکننده با دیدن مجموع نظرات IDC، تصمیم واقعی را می‌گیرد.",
+              "en": "Step by step: the document is submitted and disciplines are nominated for parallel review; each discipline independently records No Comment, Approve with Comments, or Revision Required; once every nominated discipline has responded, the document moves to the formal Approval stage; the approver reviews the consolidated IDC input and makes the real decision."
+            }
+          }
+        ]
+      },
+      {
+        "code": "document-register-overview",
+        "type": "Page",
+        "helpKey": "DocumentRegister.Index",
+        "order": 9,
+        "title": {
+          "fa": "رجیستر مدارک",
+          "en": "Document Register"
+        },
+        "summary": {
+          "fa": "رجیستری از مدارک مهندسی با فیلتر پروژه/دیسیپلین - جدا از فهرست اصلیِ ماژول مدارک مهندسی.",
+          "en": "A project/discipline-filtered register of engineering documents, distinct from the main Engineering Documents list."
+        },
+        "body": {
+          "fa": "<p>رجیستر مدارک، یک رجیستر قابل‌فیلتر (بر اساس پروژه، دیسیپلین، وضعیت، متن جستجو) از مدارک مهندسی است - به‌عنوان یک نمای رجیستری‌شکل در کنار فهرست خودِ ماژول مدارک مهندسی وجود دارد، برای دیدی گسترده و چندپروژه‌ای از وضعیت مدارک مفید است.</p>",
+          "en": "<p>The Document Register is a filterable register (by project, discipline, status, search text) of engineering documents - it exists as a register-style view alongside the Engineering Documents module's own list, useful for a broad, cross-project view of document status.</p>"
+        },
+        "keywords": {
+          "fa": "رجیستر مدارک,رجیستر",
+          "en": "document register,register"
+        },
+        "related": [
+          "engineering-documents-overview"
+        ]
+      },
+      {
+        "code": "transmittals-overview",
+        "type": "Page",
+        "helpKey": "Transmittals.Index",
+        "order": 10,
+        "title": {
+          "fa": "نامه‌ی ارسال مدارک (Transmittal)",
+          "en": "Document Transmittals"
+        },
+        "summary": {
+          "fa": "چگونه مدارک به‌صورت رسمی برای طرف‌های دیگر ارسال می‌شوند، و یک Transmittal چه چیزی را ثبت می‌کند.",
+          "en": "How documents are formally sent to other parties, and what a transmittal records."
+        },
+        "body": {
+          "fa": "<p>Transmittal رکورد رسمیِ ارسال مدارک از یک طرف به طرف دیگر (از/به) است، با یک هدف مشخص (پیش‌فرض «برای اطلاع») و وضعیت خودش که از Draft شروع می‌شود. این مفهوم وجود دارد تا تحویل مدرک، رکورد قابل‌ممیزی و شماره‌دار خودش را داشته باشد - جدا از گردش‌کار داخلیِ خودِ مدرک (Check/IDC/Approval/Issue).</p>",
+          "en": "<p>A Transmittal is the formal record of documents being sent from one party to another (From/To), with a stated Purpose (default \"For Information\") and its own status starting at Draft. It exists to give document delivery its own auditable, numbered record - separate from the document's own internal Check/IDC/Approval/Issue workflow.</p>"
+        },
+        "keywords": {
+          "fa": "نامه ارسال مدارک,ترانسمیتال,برای اطلاع",
+          "en": "transmittal,document transmittal,for information"
+        },
+        "related": [
+          "document-workflow"
+        ]
+      },
+      {
+        "code": "vdr-overview",
+        "type": "Page",
+        "helpKey": "VDR.Index",
+        "order": 11,
+        "title": {
+          "fa": "رجیستر مدارک فروشنده (VDR)",
+          "en": "Vendor Document Register (VDR)"
+        },
+        "summary": {
+          "fa": "چگونه مدارک ارسالی فروشنده‌ها جدا از مدارک مهندسیِ داخلی ردیابی می‌شوند.",
+          "en": "How vendor-submitted documents are tracked separately from internally-authored engineering documents."
+        },
+        "body": {
+          "fa": "<p>رجیستر مدارک فروشنده (VDR) مدارک ارسالی توسط فروشنده‌ها/پیمانکاران را (برخلاف مدارکی که داخلاً در ماژول مدارک مهندسی تهیه می‌شوند) ردیابی می‌کند. هر آیتم VDR وضعیت گردش‌کار خودش را دارد - Planned، Submitted، Under Review، Pending Resubmission، یا Closed - که چرخه‌ی ارسال و بازبینیِ فروشنده را نشان می‌دهد و با فیلد وضعیت مشترکِ استفاده‌شده در کل پلتفرم هماهنگ نگه داشته می‌شود.</p>",
+          "en": "<p>The Vendor Document Register (VDR) tracks documents submitted by vendors/contractors (as opposed to documents authored internally in the Engineering Documents module). Each VDR item has its own workflow status - Planned, Submitted, Under Review, Pending Resubmission, or Closed - reflecting the vendor submission and review cycle, kept in step with the shared document status field used across the platform.</p>"
+        },
+        "keywords": {
+          "fa": "vdr,رجیستر مدارک فروشنده,ارسال فروشنده",
+          "en": "vdr,vendor document register,vendor submission"
+        },
+        "related": [
+          "document-register-overview"
+        ],
+        "visuals": [
+          {
+            "type": "WorkflowDiagram",
+            "order": 0,
+            "sourceModule": "VendorDocument",
+            "sourceCategory": "Review",
+            "caption": {
+              "fa": "گردش‌کار بازبینی مدرک وندور (تولیدشده از پیکربندی زنده‌ی گردش‌کار)",
+              "en": "Vendor document review workflow (generated from the live workflow configuration)"
+            },
+            "legend": {
+              "fa": "کدهای اقدام پایانی (AP/NC/AC/CO/RE) دقیقاً همان‌گونه که در سیستم ثبت می‌شوند نمایش داده شده‌اند؛ بسط کامل آن‌ها در کد مستند نشده و عمداً این‌جا حدس زده نشده.",
+              "en": "Terminal action codes (AP/NC/AC/CO/RE) are shown exactly as recorded in the system; their full expansion is not documented in the codebase and is intentionally not guessed here."
+            },
+            "accessibility": {
+              "fa": "نموداری از مراحل و گذارهای گردش‌کار بازبینی مدرک وندور، تولیدشده به‌صورت زنده از پیکربندی موتور گردش‌کار.",
+              "en": "Diagram of the vendor document review workflow stages and transitions, generated live from the workflow engine configuration."
+            }
+          }
+        ]
+      },
+      {
+        "code": "moc-overview",
+        "type": "Workflow",
+        "helpKey": "MOC.Index",
+        "order": 12,
+        "title": {
+          "fa": "مدیریت تغییر (MOC)",
+          "en": "Management of Change (MOC)"
+        },
+        "summary": {
+          "fa": "چرخه‌ی تاییدشده‌ی MOC: ارزیابی ریسک، تایید، تایید ارشد (فقط ریسک بالا)، و بستنی که مشروط است.",
+          "en": "The verified MOC lifecycle: Risk Assessment, Approval, a risk-based Senior Approval, and a gated Closure."
+        },
+        "body": {
+          "fa": "<p>یک درخواست <strong>مدیریت تغییر (MOC)</strong> برای یک پروژه/دیسیپلین ثبت می‌شود، به‌صورت اختیاری به یک مدرک مهندسی یا تجهیز مرتبط وصل می‌شود، و یک <strong>سطح ریسک</strong> <strong>Low</strong>، <strong>Medium</strong> یا <strong>High</strong> می‌گیرد. چرخه‌ی وضعیت تاییدشده‌ی آن: <strong>Pending Risk Assessment</strong> ← (ارزیابی ریسک ثبت می‌شود) → <strong>Pending Approval</strong> → <strong>Approved</strong>. اگر و فقط اگر سطح ریسک <strong>High</strong> باشد، تایید به پایان گردش‌کار نمی‌رسد - در عوض به مرحله‌ی اختصاصی <strong>Pending Senior Approval</strong> می‌رود که نیازمند تصمیم مستقل System Admin/Engineering Manager است. MOC های با ریسک Low/Medium این مرحله را به‌صورت خودکار رد می‌کنند.</p><p>تایید (از هر نوع) می‌تواند به‌جای آن به <strong>Rejected</strong> ختم شود. پس از تایید، اجرا ثبت می‌شود (وضعیت <strong>Pending Closure</strong>)، و تاییدشده است که <strong>Close</strong> توسط سیستم مسدود می‌شود مگر این‌که مدارک متاثر واقعاً به‌روزرسانی‌شده علامت‌گذاری شده باشند، و - اگر MOC نیازمند آموزش علامت‌گذاری شده بود - مگر این‌که آن آموزش واقعاً تکمیل‌شده علامت‌گذاری شده باشد.</p>",
+          "en": "<p>A <strong>Management of Change (MOC)</strong> request is raised against a project/discipline, optionally linked to a related engineering document or piece of equipment, and given a <strong>Risk Level</strong> of <strong>Low</strong>, <strong>Medium</strong> or <strong>High</strong>. Its verified status flow is: <strong>Pending Risk Assessment</strong> → (risk assessment recorded) → <strong>Pending Approval</strong> → <strong>Approved</strong>. If, and only if, the Risk Level is <strong>High</strong>, approval does not finish the workflow - it instead moves to a dedicated <strong>Pending Senior Approval</strong> stage requiring an independent System Admin/Engineering Manager decision. Low/Medium-risk MOCs skip that stage automatically.</p><p>Approval (of either kind) can instead end in <strong>Rejected</strong>. Once approved, implementation is recorded (status <strong>Pending Closure</strong>), and <strong>Close</strong> is verified to be blocked by the system unless the affected documents have actually been marked updated, and - if the MOC was flagged as requiring training - unless that training has actually been marked complete.</p>"
+        },
+        "keywords": {
+          "fa": "moc,مدیریت تغییر,ارزیابی ریسک,تایید ارشد",
+          "en": "moc,management of change,risk assessment,senior approval"
+        },
+        "related": [
+          "document-workflow"
+        ],
+        "visuals": [
+          {
+            "type": "WorkflowDiagram",
+            "order": 0,
+            "sourceModule": "MOC",
+            "sourceCategory": "ChangeApproval",
+            "caption": {
+              "fa": "گردش‌کار تایید تغییر MOC (تولیدشده از پیکربندی زنده‌ی گردش‌کار)",
+              "en": "MOC change-approval workflow (generated from the live workflow configuration)"
+            },
+            "legend": {
+              "fa": "مرحله‌ی Senior Approval فقط برای MOC های با ریسک High واقعاً اجرا می‌شود - برای ریسک Low/Medium به‌صورت خودکار توسط موتور گردش‌کار رد می‌شود.",
+              "en": "The Senior Approval stage only actually runs for High-risk MOCs - for Low/Medium risk it is skipped automatically by the workflow engine."
+            },
+            "accessibility": {
+              "fa": "نموداری از مراحل گردش‌کار تایید تغییر MOC (ارزیابی ریسک، تایید، تایید ارشد، بستن) و گذارهای میان آن‌ها، تولیدشده به‌صورت زنده از پیکربندی موتور گردش‌کار.",
+              "en": "Diagram of the MOC change-approval workflow stages (Risk Assessment, Approval, Senior Approval, Closure) and the transitions between them, generated live from the workflow engine configuration."
+            }
+          }
+        ]
+      },
+      {
+        "code": "technical-query-overview",
+        "type": "Workflow",
+        "helpKey": "TechnicalQuery.Index",
+        "order": 13,
+        "title": {
+          "fa": "TQ / TSR / RFI",
+          "en": "TQ / TSR / RFI"
+        },
+        "summary": {
+          "fa": "چرخه‌ی تاییدشده‌ی پرسش-پاسخ، شامل حلقه‌ی بازگشتی Reopen به دیسیپلین پاسخ‌دهنده.",
+          "en": "The verified query-response lifecycle, including the Reopen loop back to the responding discipline."
+        },
+        "body": {
+          "fa": "<p>یک پرسش با یکی از سه نوع تاییدشده - <strong>TQ</strong>، <strong>TSR</strong> یا <strong>RFI</strong> (کد پایه TQ را «Technical Query» تعریف می‌کند؛ بسطی برای TSR در کد تعریف نشده، پس همین‌طور که هست نمایش داده می‌شود، نه حدس‌زده) - برای یک پروژه و دیسیپلین ثبت می‌شود. چرخه‌ی وضعیت تاییدشده‌ی آن: <strong>Open</strong> → (دیسیپلین مسئول پاسخ می‌دهد) → <strong>Pending Confirmation</strong> → یا <strong>Closed</strong> (ثبت‌کننده پاسخ را تایید می‌کند) یا <strong>Reopened</strong> (ثبت‌کننده پاسخ را رد می‌کند، که آن را برای پاسخ دوباره به دیسیپلین پاسخ‌دهنده برمی‌گرداند).</p>",
+          "en": "<p>A query is raised with one of three verified types - <strong>TQ</strong>, <strong>TSR</strong> or <strong>RFI</strong> (the codebase defines TQ as \"Technical Query\"; it does not define an expansion for TSR, so it is shown here as-is rather than guessed) - against a project and discipline. Its verified status flow is: <strong>Open</strong> → (the responsible discipline responds) → <strong>Pending Confirmation</strong> → either <strong>Closed</strong> (the raiser confirms the response) or <strong>Reopened</strong> (the raiser rejects the response, which sends it back to the responding discipline for another answer).</p>"
+        },
+        "keywords": {
+          "fa": "tq,tsr,rfi,پرسش فنی,بازگشایی",
+          "en": "tq,tsr,rfi,technical query,reopen"
+        },
+        "related": [
+          "engineering-documents-overview"
+        ],
+        "visuals": [
+          {
+            "type": "WorkflowDiagram",
+            "order": 0,
+            "sourceModule": "TechnicalQuery",
+            "sourceCategory": "Response",
+            "caption": {
+              "fa": "گردش‌کار پاسخ‌دهی TQ/TSR/RFI (تولیدشده از پیکربندی زنده‌ی گردش‌کار)",
+              "en": "TQ/TSR/RFI response workflow (generated from the live workflow configuration)"
+            },
+            "accessibility": {
+              "fa": "نموداری از مراحل و گذارهای گردش‌کار پاسخ‌دهی پرسش فنی، شامل حلقه‌ی بازگشتی Reopen به دیسیپلین پاسخ‌دهنده، تولیدشده به‌صورت زنده از پیکربندی موتور گردش‌کار.",
+              "en": "Diagram of the technical query response workflow stages and transitions, including the Reopen loop back to the responding discipline, generated live from the workflow engine configuration."
+            }
+          }
+        ]
+      },
+      {
+        "code": "correspondence-overview",
+        "type": "Workflow",
+        "helpKey": "Letter.Index",
+        "order": 14,
+        "title": {
+          "fa": "مکاتبات",
+          "en": "Correspondence"
+        },
+        "summary": {
+          "fa": "چرخه‌ی تاییدشده‌ی نامه از Draft تا Closed، و این‌که Refer دقیقاً به چه معناست (و به چه معنایی نیست).",
+          "en": "The verified letter lifecycle from Draft to Closed, and what Refer does (and does not) mean."
+        },
+        "body": {
+          "fa": "<p>چرخه‌ی وضعیت تاییدشده‌ی یک نامه: <strong>Draft</strong> (پیش‌نویس فقط وقتی Draft یا ReturnedForRevision باشد قابل‌ذخیره است) → <strong>Pending Approval</strong> → یا <strong>Approved</strong> یا <strong>Returned For Revision</strong> (که فقط قابل ارسال دوباره است و به Pending Approval برمی‌گردد) یا <strong>Rejected</strong>. نامه‌ی تاییدشده سپس <strong>Issued</strong> و در نهایت <strong>Closed</strong> می‌شود.</p><p><strong>ارجاع (Refer)</strong> نامه به کارمند دیگر مفهومی جدا و موازی از این چرخه‌ی وضعیت است - یک ارجاعِ مختص به هر گیرنده (با ردگیری خواندن/تکمیل خودش) می‌سازد بدون این‌که وضعیت خودِ نامه را تغییر دهد. نامه‌ی پاسخ به والدش وصل است، و ساختن آن والد را «ارجاع‌شده» علامت می‌زند.</p>",
+          "en": "<p>A letter's verified status flow is: <strong>Draft</strong> (a draft can only be saved while it is Draft or ReturnedForRevision) → <strong>Pending Approval</strong> → either <strong>Approved</strong> or <strong>Returned For Revision</strong> (which can only be resubmitted, sending it back to Pending Approval) or <strong>Rejected</strong>. An approved letter is then <strong>Issued</strong> and finally <strong>Closed</strong>.</p><p><strong>Referring</strong> a letter to another employee is a separate, parallel concept from this status flow - it creates a per-recipient referral (with its own read/completion tracking) without changing the letter's own status. A reply letter is linked to its parent, and creating one marks the parent as \"Referred\".</p>"
+        },
+        "keywords": {
+          "fa": "مکاتبات,نامه,ارجاع,تایید",
+          "en": "correspondence,letter,referral,approval"
+        }
+      },
+      {
+        "code": "contracts-overview",
+        "type": "Page",
+        "helpKey": "Contract.Index",
+        "order": 15,
+        "title": {
+          "fa": "قراردادها",
+          "en": "Contracts"
+        },
+        "summary": {
+          "fa": "یک رکورد قرارداد چه چیزی را ردیابی می‌کند، و مجموعه‌ی وضعیتِ تاییدشده‌ای که رابط کاربری ارائه می‌دهد.",
+          "en": "What a contract record tracks, and the verified status set offered by the UI."
+        },
+        "body": {
+          "fa": "<p>یک قرارداد یک پروژه را به یک وندور وصل می‌کند و شماره‌ی قرارداد، محدوده‌ی کار، ارزش/ارز، و تاریخ‌های شروع/پایان را ثبت می‌کند. وضعیت آن از طریق یک منوی کشویی با دقیقاً چهار مقدار تاییدشده تغییر می‌کند - <strong>Draft</strong>، <strong>Active</strong>، <strong>Completed</strong>، <strong>Terminated</strong> - و، برخلاف بیشتر چرخه‌های دیگر PEMS در این راهنما، سیستم در حال حاضر ترتیب سخت‌گیرانه‌ای بین آن‌ها اجرا نمی‌کند؛ هر کدام از این چهار مورد از هر مورد دیگری قابل‌انتخاب است. تغییر وضعیت نیازمند مجوز «Contracts / Approve» است.</p>",
+          "en": "<p>A contract links a project to a vendor and records the contract number, scope of work, value/currency, and start/end dates. Its status is changed via a dropdown offering exactly four verified values - <strong>Draft</strong>, <strong>Active</strong>, <strong>Completed</strong>, <strong>Terminated</strong> - and, unlike most other PEMS lifecycles in this Help system, the system does not currently enforce a strict order between them; any of the four can be selected from any other. Changing status requires the \"Contracts / Approve\" permission.</p>"
+        },
+        "keywords": {
+          "fa": "قرارداد,وندور,محدوده کار",
+          "en": "contract,vendor,scope of work"
+        },
+        "related": [
+          "vendors-overview"
+        ]
+      },
+      {
+        "code": "vendors-overview",
+        "type": "Page",
+        "helpKey": "Vendor.Index",
+        "order": 16,
+        "title": {
+          "fa": "وندورها و امتیاز ریسک",
+          "en": "Vendors and Risk Score"
+        },
+        "summary": {
+          "fa": "امتیاز ریسک یک وندور واقعاً چگونه محاسبه می‌شود - کاملاً بر اساس تاریخچه‌ی ارسال VDR آن.",
+          "en": "How a vendor's Risk Score is actually calculated - entirely from its VDR submission history."
+        },
+        "body": {
+          "fa": "<p><strong>امتیاز ریسک (Risk Score)</strong> یک وندور (۰ = کم‌ترین ریسک، ۱ = بیشترین ریسک) یک فرمول وزن‌دار و تاییدشده است: <strong>۴۰٪</strong> نرخ تاخیر ارسال در آیتم‌های VDR آن وندور، <strong>۴۰٪</strong> نرخ اصلاح دوباره (چند بار یک ارسالِ بازبینی‌شده نیازمند ارسال دوباره تشخیص داده شده)، و <strong>۲۰٪</strong> معکوسِ نرخ بسته‌شدن آیتم‌های VDR آن. امتیاز نهایی به <strong>سطح ریسک</strong> <strong>Low</strong> (&lt; 0.25)، <strong>Medium</strong> (&lt; 0.55) یا <strong>High</strong> (≥ 0.55) نگاشت می‌شود. وندوری که اصلاً آیتم VDR ندارد <strong>Unknown</strong> نمایش داده می‌شود، نه کم‌ریسک. این یعنی امتیاز فقط عملکرد مدارک VDR را نشان می‌دهد - یک رتبه‌بندی کلی کیفیت یا مالی وندور نیست.</p>",
+          "en": "<p>A vendor's <strong>Risk Score</strong> (0 = lowest risk, 1 = highest) is a weighted, verified formula: <strong>40%</strong> the vendor's overdue-submission rate across its Vendor Document Register (VDR) items, <strong>40%</strong> its resubmission rate (how often a reviewed submission was found to require resubmission), and <strong>20%</strong> the inverse of its VDR item closure rate. The resulting score maps to a <strong>Risk Level</strong> of <strong>Low</strong> (&lt; 0.25), <strong>Medium</strong> (&lt; 0.55) or <strong>High</strong> (≥ 0.55). A vendor with no VDR items at all is shown as <strong>Unknown</strong>, not as low-risk. This means the score reflects only VDR document performance - it is not a general vendor quality or financial rating.</p>"
+        },
+        "keywords": {
+          "fa": "وندور,امتیاز ریسک,vdr,اصلاح دوباره",
+          "en": "vendor,risk score,vdr,resubmission"
+        },
+        "related": [
+          "vdr-overview",
+          "contracts-overview"
+        ]
+      },
+      {
+        "code": "document-revisions-overview",
+        "type": "Page",
+        "helpKey": "DocumentRevisions.Index",
+        "order": 17,
+        "title": {
+          "fa": "تاریخچه‌ی بازنگری مدرک",
+          "en": "Document Revision History"
+        },
+        "summary": {
+          "fa": "یک مرورگر بازنگری بین‌مدرکی - و این‌که چرا بازنگری‌های جدید جای دیگری ساخته می‌شوند، نه این‌جا.",
+          "en": "A cross-document revision browser - and why new revisions are created elsewhere, not here."
+        },
+        "body": {
+          "fa": "<p>این صفحه یک تاریخچه‌ی فقط-خواندنی و قابل‌فیلتر از بازنگری‌ها در همه‌ی مدارک مهندسی است (یا، وقتی از یک مدرک مشخص باز شود، فقط بازنگری‌های همان مدرک) - شماره‌ی بازنگری، شماره‌ی بازنگری قبلی، وضعیت، هدف صدور، تاریخ بازنگری، و این‌که چه کسی آن را تهیه/بررسی/تایید کرده.</p><p><strong>عمداً تاییدشده:</strong> این صفحه اجازه‌ی ساخت مستقیم یک بازنگری جدید را نمی‌دهد - تلاش برای این کار به بازگشت به صفحه‌ی جزئیات خودِ مدرک با پیامی که به اقدام «Create New Revision» همان‌جا اشاره می‌کند ختم می‌شود. این عمدی است: ساخت بازنگری از طریق گردش‌کار خودِ مدرک است که به‌درستی شماره‌گذاری می‌کند، ثبت می‌کند چه کسی ساخته، و بازنگری قبلی را جایگزین می‌کند - میان‌بری که این را دور می‌زد پیدا و بسته شد. در حال حاضر قابلیت مقایسه/Diff بازنگری‌ها وجود ندارد.</p>",
+          "en": "<p>This page is a read-only, filterable history of revisions across all engineering documents (or, when opened from a specific document, just that document's own revisions) - revision number, previous revision number, status, issue purpose, revision date, and who prepared/checked/approved it.</p><p><strong>Verified deliberately:</strong> this page does not let you create a new revision directly - attempting to reaches a redirect back to the document's own Details page with a message pointing to the \"Create New Revision\" action there instead. That is by design: creating a revision through the document's own workflow is what correctly numbers it, records who created it, and supersedes the previous revision - a shortcut that bypassed this was found and closed. There is currently no revision comparison/diff feature.</p>"
+        },
+        "keywords": {
+          "fa": "بازنگری,بازنگری مدرک,تاریخچه",
+          "en": "revision,document revision,history"
+        },
+        "related": [
+          "document-workflow",
+          "concept-document-revision"
+        ]
+      },
+      {
+        "code": "tender-and-contract-finalization",
+        "type": "Workflow",
+        "helpKey": "Tender.Index",
+        "order": 18,
+        "title": {
+          "fa": "مناقصه، ارزیابی پیشنهاد و نهایی‌سازی قرارداد",
+          "en": "Tender, Bid Evaluation and Contract Finalization"
+        },
+        "summary": {
+          "fa": "چگونه یک Procurement Package از مناقصه تا انتخاب برنده و رسیدن به یک قرارداد امضاشده و اثربخش پیش می‌رود.",
+          "en": "How a Procurement Package moves from tender through winner selection to an effective, signed contract."
+        },
+        "body": {
+          "fa": "<p>یک <strong>مناقصه (Tender)</strong> متعلق به یک Procurement Package است و یک مرحله‌ی رسمی و چند-فروشنده‌ای به آن اضافه می‌کند که یک استعلام تک-فروشنده‌ی Procurement Package/MRQ آن را ندارد. فروشندگان باید پیش از پیشنهاد دادن دعوت شوند؛ اگر مناقصه <strong>نیازمند صلاحیت فروشنده</strong> علامت‌گذاری شده باشد، فقط فروشندگانی که صلاحیتشان <em>در لحظه‌ی دعوت</em> تایید شده بود می‌توانند دعوت شوند یا پیشنهاد بدهند - صلاحیت‌سنجی بعدیِ یک فروشنده، مناقصه‌ی از قبل موجود را بازگشایی نمی‌کند.</p><p>پس از باز شدن، فروشندگان دعوت‌شده یک <strong>پیشنهاد (Bid)</strong> ثبت می‌کنند. مقدار اصلی ثبت‌شده هرگز بازنویسی نمی‌شود: یک مذاکره‌ی بعدی ردیف مستقل خودش را با جفت مقدار قبلی/مذاکره‌شده ثبت می‌کند، و فقط فیلد جداگانه‌ی «مقدار مذاکره‌شده» روی پیشنهاد به‌روز می‌شود - مقدار اصلی برای ممیزی دست‌نخورده می‌ماند. ارزیابی <strong>فنی</strong> و <strong>تجاری</strong> همیشه مستقل‌اند: یک پیشنهاد باید تصمیم Passed را روی <em>هر دو</em>، جداگانه ثبت‌شده، داشته باشد پیش از این‌که به‌عنوان برنده انتخاب شود - یک ارزیابی موفق هرگز جای دیگری را نمی‌گیرد.</p><p>انتخاب برنده یک <strong>قرارداد (Contract)</strong> در وضعیت Draft می‌سازد که از قبل با فروشنده و ارزش نهاییِ پیشنهاد برنده پر شده. از آن‌جا قرارداد یک چرخه‌ی واقعی و اجراشونده را طی می‌کند - <strong>Draft → Under Review → Approved → Signed → Effective</strong> - هر گذار با مجوز، و برای مرحله‌ی بازبینی، با ثبت مستقل Approve یا Reject توسط هر رشته‌ی الزامی (مهندسی، بازرسی فنی، حقوقی، مالی، تدارکات، HSE) پیش از رسیدن به تایید نهایی، کنترل می‌شود. کاربری که قرارداد را ایجاد یا ویرایش کرده نمی‌تواند همان قرارداد را تایید کند - این توسط بررسی تفکیک وظایف سمت-سرور اجرا می‌شود، نه فقط پنهان‌شده در رابط کاربری.</p><p>دو اقدام فقط پس از رسیدن قرارداد به Signed یا Effective در دسترس‌اند: صدور <strong>NTP (اخطار شروع به کار)</strong>، و برنامه‌ریزی <strong>جلسه‌ی Kick-off</strong> (که از همان قابلیت Meeting موجود در جاهای دیگر PEMS استفاده می‌کند، نه یک Entity جدا). هیچ‌کدام برای قراردادی که هنوز به آن وضعیت نرسیده قابل ثبت نیستند. تغییرات ارزش پس از امضا (Variation/Change Order) جداگانه درخواست و تایید می‌شوند - ارزش اصلی قرارداد حفظ می‌شود و فقط «ارزش جاری» آن پس از تایید یک تغییر به‌روز می‌شود.</p><p>از وضعیت Effective، قرارداد به یکی از دو شکل پایان می‌یابد. <strong>تکمیل‌شده (Completed)</strong> آن را به‌صورت عادی می‌بندد - اگر قرارداد <strong>نیازمند بازرسی</strong> علامت‌گذاری شده باشد، این کار تا زمانی که حداقل یک برنامه‌ی بازرسی و آزمون (ITP) وصل‌شده وجود نداشته باشد و همه‌ی ردیف‌های آن بسته نشده باشند، مسدود می‌ماند؛ قراردادی که نیاز به بازرسی ندارد بدون آن هم می‌تواند تکمیل شود. <strong>فسخ‌شده (Terminated)</strong> آن را زودتر با ذکر دلیل پایان می‌دهد و فقط تا پیش از رسیدن قرارداد به Completed یا Terminated ممکن است. صفحه‌ی جزئیات قرارداد <strong>خاستگاه تدارکات</strong> آن (Package، مناقصه و پیشنهاد برنده‌ای که از آن‌ها ریشه می‌گیرد) را همراه با اقلام اجرایی‌اش (NTP، جلسه‌ی Kick-off، ITP های وصل‌شده) نشان می‌دهد، و کاوشگر روابط (Relationship Explorer) را می‌توان مستقیماً از یک Procurement Package یا یک قرارداد باز کرد تا همان زنجیره‌ی Package ← مناقصه ← پیشنهاد ← قرارداد ← NTP ← Kick-off ← ITP دیده شود.</p>",
+          "en": "<p>A <strong>Tender</strong> belongs to a Procurement Package and adds a formal, multi-vendor bidding stage that a single Procurement Package/MRQ inquiry does not provide. Vendors must be invited before they can bid; if the tender is marked <strong>Requires Vendor Qualification</strong>, only vendors whose qualification was confirmed <em>at the moment of invitation</em> can be invited or bid - qualifying a vendor afterward does not retroactively unlock an existing tender.</p><p>Once opened, invited vendors submit a <strong>Bid</strong>. The original submitted value is never overwritten: a later negotiation records its own row with a previous/negotiated value pair, and only the bid's separate \"negotiated value\" field is updated - the original stays intact for audit. <strong>Technical</strong> and <strong>Commercial</strong> evaluation are always independent: a bid needs a Passed decision on <em>both</em>, recorded separately, before it can be selected as the winner - one passing evaluation never substitutes for the other.</p><p>Selecting a winner creates a <strong>Contract</strong> in Draft status pre-filled with the winning bid's vendor and final value. From there the contract moves through a real, enforced lifecycle - <strong>Draft → Under Review → Approved → Signed → Effective</strong> - each transition gated by permission and, for the review stage, by every required discipline (Engineering, Technical Inspection, Legal, Finance, Procurement, HSE) independently recording Approve or Reject before the package can move to final approval. A user who created or edited a contract cannot approve that same contract - this is enforced server-side by the Separation-of-Duties check, not just hidden in the UI.</p><p>Two actions are only available once a contract reaches Signed or Effective: issuing an <strong>NTP (Notice to Proceed)</strong>, and scheduling the <strong>Kick-off meeting</strong> (which reuses the same Meeting feature used elsewhere in PEMS, not a separate entity). Neither can be recorded against a contract that hasn't reached that state yet. Value changes after signing (variations/change orders) are requested and approved separately - the contract's original value is preserved and only its \"current value\" is updated once a change is approved.</p><p>From Effective, a contract ends one of two ways. <strong>Completed</strong> closes it out normally - if the contract is marked <strong>Requires Inspection</strong>, this is blocked until at least one linked Inspection &amp; Test Plan (ITP) exists and every one of its line items has closed; a contract with no inspection requirement can complete without one. <strong>Terminated</strong> ends it early with a reason, and is only possible while the contract has not already reached Completed or Terminated. The Contract Details page shows its <strong>Procurement Origin</strong> (the Package, Tender and winning Bid it traces back to) and its execution items (NTP, Kick-off, linked ITPs) together, and the Relationship Explorer can be opened directly from either a Procurement Package or a Contract to see the same Package → Tender → Bid → Contract → NTP → Kick-off → ITP chain.</p>"
+        },
+        "keywords": {
+          "fa": "مناقصه,پیشنهاد,ارزیابی,مذاکره,انتخاب برنده,قرارداد,ntp,kick-off,صلاحیت فروشنده,تکمیل,فسخ,بازرسی,itp,خاستگاه تدارکات",
+          "en": "tender,bid,evaluation,negotiation,winner selection,contract,ntp,kick-off,vendor qualification,completed,terminated,inspection,itp,procurement origin"
+        },
+        "related": [
+          "contracts-overview",
+          "vendors-overview"
+        ]
+      }
+    ]
+  }
+}

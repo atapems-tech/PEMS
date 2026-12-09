@@ -1,0 +1,265 @@
+{
+  "kind": "help-article",
+  "key": "help-administration",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Administration",
+    "fa": "مدیریت سامانه"
+  },
+  "payload": {
+    "category": "administration",
+    "categoryTitle": {
+      "en": "Administration",
+      "fa": "مدیریت سامانه"
+    },
+    "categoryIcon": "bi-shield-lock",
+    "categoryOrder": 4,
+    "articles": [
+      {
+        "code": "employee-profile-overview",
+        "type": "Page",
+        "helpKey": "Employee.Details",
+        "order": 0,
+        "title": {
+          "fa": "پروفایل کارمند",
+          "en": "Employee Profile"
+        },
+        "summary": {
+          "fa": "صفحه‌ی جزئیات کارمند چه چیزهایی نشان می‌دهد، و کدام فیلدها امروز داده‌ی واقعی پشت خود دارند.",
+          "en": "What the Employee Details page shows, and which fields are backed by real data today."
+        },
+        "body": {
+          "fa": "<p>پروفایل کارمند این موارد را کنار هم می‌آورد: جزئیات استخدام (نقش، دپارتمان، دیسیپلین، نوع پرسنل - Internal/Contractor/External/Temporary)، عضویت فعلی در تیم (با سرپرست تیم که به‌عنوان «سرپرست تیم» نمایش داده می‌شود)، «مدیر مستقیم» که از سلسله‌مراتب سازمانی تعیین می‌شود، اطلاعات تماس، و تاریخچه‌ی مهارت‌ها/صلاحیت‌ها/گواهینامه‌ها/نرخ دستمزد.</p><p><strong>سرپرست تیم</strong> یک نقش عملیاتی است و از عضویت فعال فعلی کارمند در تیم مشتق می‌شود؛ «مدیر مستقیم» نیست. <strong>مدیر مستقیم</strong> فقط از ساختار سازمانی می‌آید (مقاله‌ی «ساختار سازمانی»): دارنده‌ی سمتِ مافوقِ سمت اصلی کارمند. وقتی قابل‌تعیین نباشد، پروفایل دلیل را نشان می‌دهد و حدس نمی‌زند.</p>",
+          "en": "<p>An employee's profile brings together: employment details (role, department, discipline, personnel type - Internal/Contractor/External/Temporary), their current team membership (with the team's supervisor shown as \"Team Supervisor\"), the Direct Manager resolved from the organization hierarchy, contact information, and skills/qualifications/certifications/labor rate history.</p><p>The <strong>Team Supervisor</strong> is an operational team role, derived from the employee's current active team membership. It is NOT the Direct Manager. The <strong>Direct Manager</strong> comes only from the organization structure (see the Organization Structure article): the holder of the parent of the employee's primary position. When it cannot be determined, the profile says why instead of guessing.</p>"
+        },
+        "keywords": {
+          "fa": "کارمند,پروفایل,سرپرست تیم,مدیر مستقیم,تیم,نوع پرسنل",
+          "en": "employee,profile,team supervisor,direct manager,team,personnel type"
+        }
+      },
+      {
+        "code": "users-roles-permissions-overview",
+        "type": "Module",
+        "order": 0,
+        "title": {
+          "fa": "کاربران، نقش‌ها و مجوزها",
+          "en": "Users, Roles and Permissions"
+        },
+        "summary": {
+          "fa": "کنترل دسترسی در PEMS چگونه کار می‌کند: نقش‌ها، و تفاوت بین یک نقش و یک مجوز مشخص.",
+          "en": "How access control works in PEMS: roles, and the difference between a role and a specific permission."
+        },
+        "body": {
+          "fa": "<p>به هر کاربر یک یا چند نقش تخصیص داده می‌شود (مثلاً System Admin، Engineering Manager، Engineering Supervisor، Document Controller). برخی اقدامات صرفاً با عضویت در یک نقش مجاز می‌شوند؛ برخی دیگر از یک بررسی مجوزِ داده‌محورتر برای یک ماژول و اقدام مشخص عبور می‌کنند (مثلاً این‌که آیا نقش شما اجازه‌ی Create/Edit رکوردهای یک ماژول خاص را دارد)، و برخی اقدامات حساس (مثل تایید رسمی یک مدرک) قاعده‌ی تفکیک وظایف را هم اجرا می‌کنند - نمی‌توانید چیزی را که خودتان ساخته یا ویرایش کرده‌اید تایید کنید.</p><p>محتوای راهنما در جاهایی که مفید است نقش‌آگاه است (یک مقاله می‌تواند نشان دهد بیشتر برای کدام نقش‌ها مرتبط است)، اما این فقط یک ابزار برچسب‌گذاری/راهنمایی است - هرگز جایگزین یا دورزنِ بررسی‌های واقعی مجوز که سیستم اجرا می‌کند نیست.</p>",
+          "en": "<p>Every user is assigned one or more roles (e.g. System Admin, Engineering Manager, Engineering Supervisor, Document Controller). Some actions are gated simply by role membership; others go through a more specific, data-driven permission check for a given module and action (for example, whether your role can Create/Edit a particular module's records), and some sensitive actions (like formally approving a document) also enforce a segregation-of-duties rule - you cannot approve something you created or edited yourself.</p><p>Help content is role-aware where useful (an article can indicate which roles it's most relevant to), but this is only a labeling/guidance aid - it never substitutes for or bypasses the actual permission checks enforced by the system.</p>"
+        },
+        "keywords": {
+          "fa": "کاربران,نقش‌ها,مجوزها,کنترل دسترسی,تفکیک وظایف",
+          "en": "users,roles,permissions,rbac,segregation of duties"
+        }
+      },
+      {
+        "code": "audit-trail-overview",
+        "type": "Module",
+        "order": 1,
+        "title": {
+          "fa": "ردگیری رویدادها (Audit Trail)",
+          "en": "Audit Trail"
+        },
+        "summary": {
+          "fa": "PEMS چگونه به‌صورت خودکار ثبت می‌کند چه کسی چه چیزی را تغییر داده، برای هر رکورد ردگیری‌شده.",
+          "en": "How PEMS records who changed what, automatically, for every tracked record."
+        },
+        "body": {
+          "fa": "<p>هر رکورد مهم در PEMS به‌صورت خودکار توسط گزارش ممیزی (Audit Log) پوشش داده می‌شود: وقتی رکوردی ساخته، ویرایش یا حذف می‌شود، سیستم ثبت می‌کند چه کسی تغییر را انجام داده، چه زمانی، و (برای ویرایش‌ها) کدام فیلدها تغییر کرده‌اند - بدون نیاز به هیچ اقدام اضافه از سازنده‌ی آن ویژگی. این جدا از، و علاوه‌بر، هر تاریخچه‌ی مخصوص گردش‌کار (مثل جدول زمانی Check/IDC/Approval/Issue خودِ یک مدرک مهندسی) است.</p>",
+          "en": "<p>Every significant record in PEMS is automatically covered by the audit log: when a record is created, modified or deleted, the system captures who made the change, when, and (for edits) which fields changed - with no extra action needed from whoever built that feature. This is separate from, and in addition to, any workflow-specific history (such as an engineering document's own Check/IDC/Approval/Issue timeline).</p>"
+        },
+        "keywords": {
+          "fa": "گزارش ممیزی,ردگیری رویدادها,تاریخچه تغییرات",
+          "en": "audit log,audit trail,change history"
+        }
+      },
+      {
+        "code": "organization-hierarchy-direct-manager",
+        "type": "Page",
+        "helpKey": "Admin.Organization.Index",
+        "order": 1,
+        "title": {
+          "fa": "ساختار سازمانی و مدیر مستقیم",
+          "en": "Organization Structure and Direct Manager"
+        },
+        "summary": {
+          "fa": "سمت‌ها، سلسله‌مراتب مدیریتی و دارندگان چگونه تعیین می‌کنند درخواست شما برای چه کسی ارسال شود - و چگونه اصلاح می‌شود.",
+          "en": "How positions, the managerial hierarchy and holders decide who a workflow sends your request to - and how to repair it."
+        },
+        "body": {
+          "fa": "<p><strong>سمت.</strong> سمت (مثلاً «مهندس نگهداری») از شخص و از نقش/مجوز جداست. هر سمت می‌تواند <em>سمت مافوق</em> داشته باشد (سمتی که به آن گزارش می‌دهد). شخص از طریق یک تخصیص با تاریخ اعتبار سمت را در اختیار دارد؛ دقیقاً یک تخصیص معتبر، <em>سمت اصلی</em> شخص است. سمت می‌تواند خالی باشد بی‌آن‌که ساختار از بین برود.</p><p><strong>مدیر مستقیم.</strong> سیستم آن را فقط چنین تعیین می‌کند: کارمند &larr; سمت اصلی &larr; سمت مافوق &larr; دارنده‌ی آن سمت مافوق. <em>مدیر ارشد</em> دارنده‌ی سمتِ مافوقِ مافوق است. <strong>سرپرست تیم</strong> (راهبر عملیاتی تیم) «مدیر مستقیم» نیست، دپارتمان منبع مدیر نیست، و هرگز مدیر سیستم، مدیرعامل یا «اولین مدیر موجود» جایگزین نمی‌شود.</p><p><strong>نیازمند تکمیل ساختار سازمانی.</strong> اگر زنجیره ناقص باشد (نبود سمت اصلی، سمت ریشه، مافوق غیرفعال یا خالی، تخصیص منقضی، دارنده‌ی غیرفعال، دور، چند سمت اصلی) درخواست رد یا خودکار تأیید <strong>نمی‌شود</strong>؛ با وضعیت <em>نیازمند تکمیل ساختار سازمانی</em> و کد دلیل منتظر می‌ماند. مدیر سازمان ساختار را در «ساختار سازمانی» (یا با ایمپورت ساختار سازمانی در مرکز ایمپورت) اصلاح می‌کند و «عیب‌یابی ساختار سازمانی» را بررسی می‌کند؛ سپس درخواست‌دهنده (یا مدیر ماژول) «تلاش مجدد مسیریابی» را می‌زند و Resolver مرکزی تصمیم می‌گیرد. تأییدکننده هرگز دستی انتخاب نمی‌شود و درخواست‌های باز همان تأییدکنندگانی را نگه می‌دارند که با آن‌ها تعیین شده‌اند.</p>",
+          "en": "<p><strong>Position.</strong> A position (for example \"Maintenance Engineer\") is separate from the person and from roles/permissions. Each position can have a <em>parent position</em> (the position it reports to). A person holds a position through an assignment with effective dates; exactly one effective assignment is the person's <em>primary</em> position. A position can be vacant without breaking the structure.</p><p><strong>Direct Manager.</strong> The system resolves it only as: Employee &rarr; Primary Position &rarr; Parent Position &rarr; the holder of that parent position. The <em>Superior Manager</em> is the holder of the parent's parent. A <strong>Team Supervisor</strong> (a team's operational lead) is NOT the Direct Manager, a department is not a source of managers, and no administrator, CEO or \"first available manager\" is ever substituted.</p><p><strong>Organization Resolution Required.</strong> If the chain is incomplete (no primary position, root position, inactive or vacant parent, expired assignment, inactive holder, cycle, multiple primaries) the request is NOT rejected and NOT auto-approved: it waits in the status <em>Organization Resolution Required</em> with the reason code. An organization administrator repairs the structure in <em>Organization Structure</em> (or via Organization Import in the Import Center) and checks <em>Organization Diagnostics</em>; then the requester (or the module administrator) presses <em>Retry routing</em> and the central resolver decides. Approvers are never picked by hand, and open requests keep the approvers they were resolved with.</p>"
+        },
+        "keywords": {
+          "fa": "سازمان,سمت,سمت مافوق,مدیر مستقیم,مدیر ارشد,سرپرست تیم,نیازمند تکمیل ساختار سازمانی",
+          "en": "organization,position,parent position,direct manager,superior manager,team supervisor,organization resolution required"
+        },
+        "related": [
+          "employee-profile-overview"
+        ]
+      },
+      {
+        "code": "workflow-management",
+        "type": "Workflow",
+        "helpKey": "Admin.WorkflowManagement",
+        "order": 1,
+        "title": {
+          "fa": "مدیریت گردش‌کار",
+          "en": "Workflow Management"
+        },
+        "summary": {
+          "fa": "مدیران می‌توانند گردش‌کارها را ببینند و با کپی نسخه به پیش‌نویس، اعتبارسنجی، انتشار و اتصال، بدون تغییر کد و به‌صورت ایمن تغییر دهند.",
+          "en": "Administrators can inspect workflows and safely change them by cloning a version into a draft, validating, publishing and binding it - without editing code."
+        },
+        "body": {
+          "fa": "<p><strong>مسیر:</strong> مدیریت ← مدیریت گردش‌کار. دسترسی هم نقش SystemAdmin و هم مجوز متناظر WorkflowManagement (مشاهده، ویرایش، اعتبارسنجی، انتشار، اتصال، بازنشسته‌سازی) را می‌خواهد؛ سرور هر دو را بررسی می‌کند و پنهان‌کردن دکمه محافظت نیست.</p><p><strong>تعریف و نسخه.</strong> هر <em>تعریف گردش‌کار</em> (مثلاً چرخه‌عمر دستور کار) <em>نسخه</em>های شماره‌دار دارد: پیش‌نویس ← اعتبارسنجی‌شده ← منتشرشده ← بازنشسته. نسخه‌ی منتشرشده یا بازنشسته <em>تغییرناپذیر</em> است. برای تغییر، یک نسخه‌ی منتشرشده را به یک <em>پیش‌نویس</em> جدید <em>کپی</em> کنید (هر تعریف فقط یک پیش‌نویس باز دارد)، ویرایش، اعتبارسنجی، منتشر و سپس متصل کنید. پیش‌نویسی که لازم نیست <em>رها</em> می‌شود (برای ممیزی می‌ماند و دیگر قابل ویرایش نیست).</p><p><strong>طراح.</strong> گراف از مراحل و گذارهای واقعی نسخه رسم می‌شود (چیدمان خودکار و بدون ذخیره). یک مرحله یا گذار را انتخاب و ویرایش کنید. <em>مرحله</em>: نام، نام فارسی، وضعیت کسب‌وکاری، ترتیب، نوع، <em>نقش مسئول</em> و <em>کارمند مسئول</em>، راهبرد تأیید، مهلت. <em>گذار</em>: مبدأ، مقصد (خالی = شروع / پایان)، اقدام، برچسب، برچسب فارسی، <em>مجوز لازم</em>، شرط، اولویت. جدول جداگانه‌ای برای شرکت‌کننده وجود ندارد: مسئولیت همان نقش/کارمند مسئول مرحله است و مجاز بودن اقدام همان مجوز لازم گذار.</p><p><strong>اعتبارسنجی.</strong> اعتبارسنج پلتفرم پیش‌نویس را بررسی می‌کند (مراحل قابل‌دسترسی، گذار پایانی، نقش‌ها و مجوزهای شناخته‌شده، اقدام‌های ثبت‌شده و ...). خطا انتشار را مسدود می‌کند و هشدار نه. سرور هنگام انتشار دوباره اعتبارسنجی می‌کند.</p><p><strong>انتشار و چهارچشمی.</strong> آخرین ویرایشگر پیش‌نویس نمی‌تواند آن را منتشر کند؛ مدیر دیگری باید منتشر کند. انتشار نسخه را تغییرناپذیر می‌کند.</p><p><strong>اتصال و ثابت‌ماندن نسخه.</strong> اتصال تعیین می‌کند نمونه‌های <em>جدید</em> از کدام نسخه‌ی منتشرشده استفاده کنند. تغییر آن تأیید صریح می‌خواهد و نسخه‌ی جاری و هدف و نمونه‌های در جریان را نشان می‌دهد. نمونه‌های در جریان روی نسخه‌ی شروعشان می‌مانند و چیزی بازنویسی نمی‌شود.</p><p><strong>بازگشت.</strong> دکمه‌ی بازگشت وجود ندارد. با اتصال دوباره به یک نسخه‌ی منتشرشده‌ی قدیمی‌تر (یا کپی، اعتبارسنجی، انتشار و اتصال آن) برگردید. نسخه‌های قدیمی هرگز تغییر نمی‌کنند.</p><p><strong>هم‌زمانی.</strong> اگر مدیر دیگری پس از باز کردن شما همان پیش‌نویس را ذخیره کرده باشد، ذخیره‌ی شما با پیام رد می‌شود؛ صفحه را دوباره بارگذاری و تغییر را تکرار کنید. هیچ چیز بی‌صدا بازنویسی نمی‌شود.</p><p><strong>دامنه‌ی انتشار ۱.</strong> قابل‌ویرایش: درخواست کار، چرخه‌عمر دستور کار و بازبینی چند-دیسیپلینه‌ی دستور کار. تعریف‌های دیگر (EDMS قدیمی، VDR، TQ، MOC، NCR، Permit) <em>فقط مشاهده</em> هستند؛ نداشتن اتصال فعال وضعیت عادی است، نه خطا.</p>",
+          "en": "<p><strong>Where:</strong> Administration → Workflow Management. Access needs the SystemAdmin role <em>and</em> the matching WorkflowManagement permission (View, Edit, Validate, Publish, Bind, Retire); the server checks both, hiding a button is not the protection.</p><p><strong>Definition and version.</strong> A <em>workflow definition</em> (for example Work Order Lifecycle) has numbered <em>versions</em>: Draft → Validated → Published → Retired. A published or retired version is <em>immutable</em>. To change a workflow, <em>clone</em> a published version into a new <em>draft</em> (only one open draft per definition), edit it, validate it, publish it and then bind it. A draft you no longer need can be <em>discarded</em> (kept for audit, no longer editable).</p><p><strong>Designer.</strong> The graph is drawn from the real stages and transitions of the version (automatic layout, nothing is stored). Select a stage or a transition to edit it. <em>Stage</em>: name, Persian name, business status, order, type, <em>responsible role</em> and <em>responsible employee</em>, approval strategy, timeout. <em>Transition</em>: from, to (empty = start / end), action, label, Persian label, <em>required permission</em>, condition, priority. There is no separate participant table: responsibility is the stage's responsible role/employee, and authorization of an action is the transition's required permission.</p><p><strong>Validation.</strong> The platform validator checks the draft (reachable stages, terminal transition, known roles and permissions, registered actions and more). Errors block publication; warnings do not. The server validates again when you publish.</p><p><strong>Publishing and four-eyes.</strong> The last editor of a draft cannot publish it; another administrator must. Publishing makes the version immutable.</p><p><strong>Binding and version pinning.</strong> The binding decides which published version <em>new</em> instances use. Changing it needs an explicit confirmation that shows the current and target version and the running instances. Running instances stay pinned to the version they started with; nothing is rewritten.</p><p><strong>Rollback.</strong> There is no rollback button. Roll back by binding again to an older published version (or clone it, validate, publish and bind the clone). Old versions are never modified.</p><p><strong>Concurrency.</strong> If another administrator saved the same draft after you opened it, your save is rejected with a message; reload and repeat your change. Nothing is overwritten silently.</p><p><strong>Release 1 scope.</strong> Editable: Work Request, Work Order Lifecycle and Work Order Multi-Discipline Review. Other definitions (legacy EDMS, VDR, TQ, MOC, NCR, Permit) are <em>View Only</em>; having no active binding is a normal state, not an error.</p>"
+        },
+        "keywords": {
+          "fa": "گردش‌کار,مدیریت,طراح,نسخه,پیش‌نویس,انتشار,اتصال",
+          "en": "workflow,administration,designer,version,draft,publish,binding,pinning"
+        },
+        "related": [
+          "work-order-lifecycle",
+          "work-request-workflow"
+        ]
+      },
+      {
+        "code": "departments-overview",
+        "type": "Page",
+        "helpKey": "Departments.Index",
+        "order": 15,
+        "title": {
+          "fa": "دپارتمان‌ها",
+          "en": "Departments"
+        },
+        "summary": {
+          "fa": "سلسله‌مراتب سازمانی که کارمندان و سمت‌ها به آن وصل‌اند.",
+          "en": "The organizational hierarchy that Employees and Positions are attached to."
+        },
+        "body": {
+          "fa": "<p>دپارتمان‌ها یک سلسله‌مراتب سازمانیِ واقعی و قابل‌تنظیم تشکیل می‌دهند (یک دپارتمان می‌تواند دپارتمان والد داشته باشد) - این همان چیزی است که فیلد دپارتمان خودِ کارمند، و سمت‌ها، به آن وصل‌اند. مستقل از دیسیپلین است، که تخصص فنی را دسته‌بندی می‌کند نه خط گزارش‌دهی سازمانی را.</p>",
+          "en": "<p>Departments form a real, configurable organizational hierarchy (a department may have a parent department) - this is what an Employee's own Department field, and Positions, are attached to. It is independent of Discipline, which classifies technical specialty rather than organizational reporting line.</p>"
+        },
+        "keywords": {
+          "fa": "دپارتمان,سازمان,سلسله مراتب",
+          "en": "department,organization,hierarchy"
+        },
+        "related": [
+          "employee-profile-overview"
+        ]
+      },
+      {
+        "code": "admin-users-overview",
+        "type": "Page",
+        "helpKey": "Admin.Users.Index",
+        "order": 17,
+        "title": {
+          "fa": "مدیریت کاربران",
+          "en": "User Administration"
+        },
+        "summary": {
+          "fa": "مدیریت حساب‌های ورود، جدا از مدیریت رکوردهای کارمند.",
+          "en": "Managing login accounts, distinct from managing Employee records."
+        },
+        "body": {
+          "fa": "<p>این صفحه حساب‌های ورود برنامه (نام کاربری، نقش‌ها، فعال/غیرفعال) را مدیریت می‌کند - جدا از صفحه‌ی کارمندان که رکوردهای پرسنلی را مدیریت می‌کند. یک حساب کاربری به‌صورت اختیاری به یک رکورد کارمند وصل می‌شود (یک کارمند می‌تواند بدون نیاز به ورود وجود داشته باشد، مثلاً یک تکنسین صرفاً میدانی که فقط برای هزینه‌ی نیروی کار ردیابی می‌شود).</p>",
+          "en": "<p>This page manages application login accounts (username, roles, active/inactive) - distinct from the Employees page, which manages personnel records. A user account is optionally linked to an Employee record (an Employee can exist without ever needing a login, e.g. a purely field-based technician tracked only for labor-cost purposes).</p>"
+        },
+        "keywords": {
+          "fa": "کاربران,مدیریت کاربران,حساب ورود",
+          "en": "users,user administration,login accounts"
+        },
+        "related": [
+          "users-roles-permissions-overview",
+          "employee-profile-overview"
+        ]
+      },
+      {
+        "code": "admin-roles-overview",
+        "type": "Page",
+        "helpKey": "Admin.Roles.Index",
+        "order": 18,
+        "title": {
+          "fa": "مدیریت نقش‌ها",
+          "en": "Role Administration"
+        },
+        "summary": {
+          "fa": "فهرست نقش‌های سیستمی که مجوزها و اختیار گردش‌کار روی آن‌ها ساخته شده.",
+          "en": "The list of system roles that permissions and workflow authority are built on."
+        },
+        "body": {
+          "fa": "<p>این صفحه نقش‌های سیستم را فهرست می‌کند - همان نقش‌هایی که در سراسر PEMS هم برای بررسی‌های ثابت نقش (مثلاً چه کسی می‌تواند Check یک مدرک مهندسی را انجام دهد) و، در جاهایی که استفاده می‌شود، مجوزهای پویای ماژول ارجاع داده می‌شوند. تخصیص یک نقش به کاربر همان چیزی است که تعیین می‌کند به کدام صفحات، اقدامات و مراحل گردش‌کار دسترسی دارد.</p>",
+          "en": "<p>This page lists the system's roles - the same roles referenced throughout PEMS for both static role checks (e.g. who can perform a Check on an engineering document) and, where used, dynamic module permissions. Assigning a role to a user is what determines which pages, actions and workflow stages they can reach.</p>"
+        },
+        "keywords": {
+          "fa": "نقش‌ها,مدیریت نقش,نقش سیستمی",
+          "en": "roles,role administration,system roles"
+        },
+        "related": [
+          "users-roles-permissions-overview",
+          "admin-users-overview",
+          "admin-permission-matrix-overview"
+        ]
+      },
+      {
+        "code": "admin-permission-matrix-overview",
+        "type": "Page",
+        "helpKey": "Admin.PermissionMatrix.Index",
+        "order": 19,
+        "title": {
+          "fa": "ماتریس مجوزها",
+          "en": "Permission Matrix"
+        },
+        "summary": {
+          "fa": "نمای یک‌صفحه‌ای از این‌که کدام نقش کدام اقدام را در کدام ماژول می‌تواند انجام دهد.",
+          "en": "A single-screen view of which role can do which action, across modules."
+        },
+        "body": {
+          "fa": "<p>ماتریس مجوزها یک نمای یک‌صفحه‌ای از اعطای مجوزهای پویا و ماژول‌محور ارائه می‌دهد (کدام نقش می‌تواند View/Create/Edit/Delete/... را در کدام ماژول انجام دهد) - برای ممیزی دسترسی در یک نگاه، به‌جای بررسی جداگانه‌ی تنظیمات هر ماژول، مفید است.</p>",
+          "en": "<p>The Permission Matrix gives a single-screen view of the dynamic, module-based permission grants (which role can View/Create/Edit/Delete/etc. in which module) - useful for auditing access at a glance instead of checking each module's configuration separately.</p>"
+        },
+        "keywords": {
+          "fa": "ماتریس مجوز,مجوزها,کنترل دسترسی",
+          "en": "permission matrix,permissions,access control"
+        },
+        "related": [
+          "users-roles-permissions-overview",
+          "admin-roles-overview"
+        ]
+      },
+      {
+        "code": "admin-audit-log-page",
+        "type": "Page",
+        "helpKey": "Admin.AuditLog.Index",
+        "order": 20,
+        "title": {
+          "fa": "گزارش ممیزی — راهنمای صفحه",
+          "en": "Audit Log — Screen Guide"
+        },
+        "summary": {
+          "fa": "چگونه گزارش ممیزی را بر اساس موجودیت یا کاربر فیلتر کنید.",
+          "en": "How to filter the audit log by entity or by user."
+        },
+        "body": {
+          "fa": "<p>این صفحه به شما اجازه می‌دهد ردگیری خودکار رویدادها را بر اساس نام موجودیت و کاربری که تغییر را انجام داده فیلتر کنید، با صفحه‌بندی برای نتایج بزرگ. برای این‌که چه چیزی ثبت می‌شود و چرا، مقاله‌ی عمومی «ردگیری رویدادها» را ببینید.</p>",
+          "en": "<p>This screen lets you filter the automatic audit trail by entity name and by the user who made the change, with paging for large result sets. See the general Audit Trail article for what gets recorded and why.</p>"
+        },
+        "keywords": {
+          "fa": "صفحه گزارش ممیزی,فیلتر ممیزی",
+          "en": "audit log screen,filter audit log"
+        },
+        "related": [
+          "audit-trail-overview"
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,91 @@
+{
+  "kind": "help-article",
+  "key": "help-troubleshooting",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Troubleshooting",
+    "fa": "رفع اشکال"
+  },
+  "payload": {
+    "category": "troubleshooting",
+    "categoryTitle": {
+      "en": "Troubleshooting",
+      "fa": "رفع اشکال"
+    },
+    "categoryIcon": "bi-life-preserver",
+    "categoryOrder": 5,
+    "articles": [
+      {
+        "code": "cannot-perform-workflow-action",
+        "type": "Troubleshooting",
+        "order": 0,
+        "title": {
+          "fa": "نمی‌توانم روی یک مدرک/رکورد اقدامی انجام دهم",
+          "en": "I can't perform an action on a document/record"
+        },
+        "summary": {
+          "fa": "راهنمای عمومی وقتی یک دکمه وجود ندارد، غیرفعال است، یا اقدام رد می‌شود.",
+          "en": "General guidance when a button is missing, disabled, or the action is refused."
+        },
+        "body": {
+          "fa": "<p>اگر یک دکمه‌ی اقدام موردانتظار (مثلاً Approve، Issue، Edit) دیده نمی‌شود، رایج‌ترین دلایل این‌هاست: (۱) رکورد در حال حاضر در مرحله‌ی گردش‌کاری که آن اقدام برایش معنا دارد نیست - اقدامات فقط برای مرحله‌ی فعلی نمایش داده می‌شوند؛ (۲) نقش شما مجوز لازم برای همان اقدام مشخص را ندارد؛ (۳) برای اقدامات نوع تایید، ممکن است قاعده‌ی تفکیک وظایف به‌طور خاص شما را مسدود کند چون خودتان قبلاً همان رکورد را ساخته یا ویرایش کرده‌اید. اگر اقدامی انجام و با پیام رد شود، پیام را بخوانید - PEMS دلیل مشخص را توضیح می‌دهد (مثلاً وضعیت فعلی نادرست، مجوز ناقص، یا تعارض تفکیک وظایف)، نه یک خطای عمومی.</p>",
+          "en": "<p>If an expected action button (e.g. Approve, Issue, Edit) isn't visible, the most common reasons are: (1) the record isn't currently at the workflow stage that action applies to - actions are shown only for the current stage; (2) your role doesn't have the required permission for that specific action; (3) for approval-type actions, a segregation-of-duties rule may block you specifically because you created or edited that same record earlier. If an action is attempted and refused with a message, read the message - PEMS explains the specific reason (e.g. wrong current status, missing permission, or a segregation-of-duties conflict) rather than a generic error.</p>"
+        },
+        "keywords": {
+          "fa": "امکان تایید نیست,دکمه وجود ندارد,دسترسی رد شد,تفکیک وظایف",
+          "en": "cannot approve,action missing,permission denied,segregation of duties"
+        },
+        "related": [
+          "engineering-documents-details",
+          "users-roles-permissions-overview"
+        ]
+      },
+      {
+        "code": "required-field-validation-errors",
+        "type": "Troubleshooting",
+        "order": 1,
+        "title": {
+          "fa": "خطای فیلد الزامی / اعتبارسنجی هنگام ذخیره",
+          "en": "Required field / validation errors when saving"
+        },
+        "summary": {
+          "fa": "چگونه پیام خطای اعتبارسنجی را بخوانید و رفع کنید.",
+          "en": "How to read and resolve a validation error message."
+        },
+        "body": {
+          "fa": "<p>وقتی ذخیره‌سازی رد می‌شود، PEMS دلیل مشخص را نشان می‌دهد - یک فیلد الزامیِ خالی، مقدار نامعتبر، یا یک قاعده‌ی کسب‌وکار (مثل کدی که باید یکتا باشد اما تکراری است). پیام، فیلد یا شرط واقعی را نام می‌برد؛ هیچ لایه‌ی اعتبارسنجیِ جداگانه و مستندنشده‌ای وجود ندارد - اگر ذخیره ناموفق باشد، پیام نمایش‌داده‌شده دلیل کامل است.</p>",
+          "en": "<p>When a save is rejected, PEMS shows the specific reason - a missing required field, an invalid value, or a business rule (such as a duplicate code that must be unique). The message names the actual field or condition; there is no separate, undocumented validation layer - if a save fails, the displayed message is the complete reason.</p>"
+        },
+        "keywords": {
+          "fa": "خطای اعتبارسنجی,فیلد الزامی,کد تکراری",
+          "en": "validation error,required field,duplicate code"
+        }
+      },
+      {
+        "code": "search-returns-no-results",
+        "type": "Troubleshooting",
+        "order": 2,
+        "title": {
+          "fa": "جستجو نتیجه‌ای برنمی‌گرداند",
+          "en": "Search returns no results"
+        },
+        "summary": {
+          "fa": "چرا یک جستجو (جستجوی سراسری، جستجوی راهنما، یا یک فیلد انتخاب‌گر) ممکن است خالی برگردد.",
+          "en": "Why a search (global search, Help search, or a picker field) might come back empty."
+        },
+        "body": {
+          "fa": "<p>جستجو در PEMS روی فیلدهای مشخصی تطبیق می‌دهد (مثلاً نام/کد/ایمیل برای افراد، یا عنوان/کلیدواژه برای مقالات راهنما) - همه‌ی فیلدهای همه‌ی رکوردها را جستجو نمی‌کند. اگر عبارتی که انتظار تطبیق دارید نتیجه‌ای نمی‌دهد، یک بخش کوتاه‌تر یا دقیق‌تر امتحان کنید، املا را بررسی کنید، یا به زبان دیگر جستجو کنید (جستجوی راهنما هم محتوای انگلیسی و هم فارسی را بررسی می‌کند). به‌طور خاص برای جستجوی راهنما، فقط مقالات منتشرشده برگردانده می‌شوند - مقاله‌ای که وجود دارد اما هنوز توسط مدیر منتشر نشده نمایش داده نمی‌شود.</p>",
+          "en": "<p>Search in PEMS matches on specific fields (for example, name/code/email for people, or title/keywords for Help articles) - it does not search every field of every record. If a term you expect to match doesn't return anything, try a shorter or more specific fragment, check spelling, or search in the other language (Help search checks both English and Persian content). For Help search specifically, only published articles are returned - an article that exists but hasn't been published by an administrator will not appear.</p>"
+        },
+        "keywords": {
+          "fa": "جستجو,بدون نتیجه,جستجوی خالی",
+          "en": "search,no results,empty search"
+        },
+        "related": [
+          "help-center-usage"
+        ]
+      }
+    ]
+  }
+}
