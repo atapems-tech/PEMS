@@ -31,7 +31,7 @@ Owners:
 | `HelpVisualSeeder` | Help visuals | platform | Product documentation | moved: the "visuals" of help-article/core/help-*.json, 12 visuals (1137, 1138) | confirmed 2026-11-25 |
 | `IrnDispositionWorkflowSeeder` | Workflow: irn-disposition | platform | Shipped workflow document (SCRUM-517); a customised workflow keeps its version and shows the upstream diff | moved: Workflow/Shipped/irn-disposition.workflow.json (804) | confirmed 2026-11-25 |
 | `IrnHoldResolutionWorkflowSeeder` | Workflow: irn-hold-resolution | platform | Shipped workflow document (SCRUM-517); a customised workflow keeps its version and shows the upstream diff | moved: Workflow/Shipped/irn-hold-resolution.workflow.json (804) | confirmed 2026-11-25 |
-| `LetterTemplateSeeder` | Internal letter templates | extensible | Templates ship; customers copy and edit them (their edit must survive) | not moved | confirmed 2026-11-25 |
+| `LetterTemplateSeeder` | Internal letter templates | extensible | Templates ship; customers copy and edit them (their edit must survive) | moved: reference-data/core/letter-template.json (1147) | confirmed 2026-11-25 |
 | `MOCWorkflowSeeder` | Management of change workflow, 4 stages | platform | Shipped workflow document (SCRUM-517) | slice: four stages, needs its document and a parity test | confirmed 2026-11-25 |
 | `MaintenanceActivitySeeder` | Maintenance activities | extensible | Standards-based baseline plus customer activities | not moved | confirmed 2026-11-25 |
 | `MaintenanceGroupSeeder` | Maintenance groups | application | Organizational grouping of the customer | not moved | confirmed 2026-11-25 |
