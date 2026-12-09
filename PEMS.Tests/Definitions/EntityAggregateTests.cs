@@ -133,6 +133,46 @@ public sealed class EntityAggregateTests
     }
 
     [Fact]
+    public void A_days_measure_averages_the_days_between_two_dates_and_skips_a_row_without_either()   // SCRUM-1161
+    {
+        // rows: group, created (from), completed (to); a days measure reads both columns
+        object?[][] rows =
+        [
+            ["Open", new DateTime(2026, 1, 1), new DateTime(2026, 1, 3)],
+            ["Open", new DateTime(2026, 1, 1, 0, 0, 0), new DateTime(2026, 1, 2, 12, 0, 0)],   // a day and a half
+            ["Open", new DateTime(2026, 1, 1), null],                                         // not completed: skipped
+            ["Closed", null, new DateTime(2026, 1, 9)],                                        // no start: skipped
+            ["Closed", new DateOnly(2026, 2, 1), new DateOnly(2026, 2, 11)],
+        ];
+        AggregateMeasure[] measures = [new("n", "count", null), new("avgDays", "avg", 2, null, 1), new("maxDays", "max", 2, null, 1), new("sumDays", "sum", 2, null, 1)];
+        var open = EntityAggregateProvider.Aggregate(rows, "status", measures).Single(r => (string?)r["status"] == "Open");
+        Assert.Equal((3, 1.75m, 2m, 3.5m), ((int)open["n"]!, (decimal)open["avgDays"]!, (decimal)open["maxDays"]!, (decimal)open["sumDays"]!));
+        var closed = EntityAggregateProvider.Aggregate(rows, "status", measures).Single(r => (string?)r["status"] == "Closed");
+        Assert.Equal(10m, closed["avgDays"]);
+        // no row with both dates: null, as any other measure without a value
+        Assert.Null(EntityAggregateProvider.Totals([["x", null, new DateTime(2026, 1, 9)]], measures)["avgDays"]);
+        // a measure without FromIndex reads its value as before
+        Assert.Equal(2m, EntityAggregateProvider.Totals([["x", 2m]], [new AggregateMeasure("v", "sum", 1)])["v"]);
+    }
+
+    [Fact]
+    public void A_days_measure_reads_two_readable_dates_and_is_checked_when_given()   // SCRUM-1161
+    {
+        var catalog = new EntityCatalog().Add<PEMS.Domain.Entities.Project>("ProjectId", e => e.Readable("ProjectName", "Status", "CreatedDate", "StartDate", "EndDate"));
+        var provider = new EntityAggregateProvider(null!, catalog);
+        string[] Codes(string measure) => provider.ValidateParameters(System.Text.Json.Nodes.JsonNode.Parse($$"""{ "entity": "Project", "groupBy": "Status", "measures": [ {{measure}} ] }""") as System.Text.Json.Nodes.JsonObject)
+            .Select(e => e.Pointer + " " + e.Code).ToArray();
+        Assert.Empty(Codes("""{ "name": "avgDays", "fn": "avg", "days": { "from": "CreatedDate", "to": "EndDate" } }"""));
+        Assert.Empty(Codes("""{ "name": "late", "fn": "max", "days": { "from": "StartDate", "to": "EndDate" }, "where": { "Status": "Completed" } }"""));
+        Assert.Equal(["/measures/0/days not-date"], Codes("""{ "name": "d", "fn": "avg", "days": { "from": "CreatedDate", "to": "ProjectId" } }"""));       // not a date
+        Assert.Equal(["/measures/0/days not-date"], Codes("""{ "name": "d", "fn": "avg", "days": { "from": "CreatedDate", "to": "ActualEndDate" } }"""));   // not a readable property
+        Assert.Equal(["/measures/0/days not-date"], Codes("""{ "name": "d", "fn": "avg", "days": { "from": "CreatedDate" } }"""));
+        Assert.Equal(["/measures/0/days not-date"], Codes("""{ "name": "d", "fn": "avg", "days": "CreatedDate" }"""));
+        Assert.Equal(["/measures/0/days wrong-type"], Codes("""{ "name": "d", "fn": "avg", "property": "ProjectId", "days": { "from": "CreatedDate", "to": "EndDate" } }"""));
+        Assert.Equal(["/measures/0/property not-numeric"], Codes("""{ "name": "d", "fn": "avg" }"""));   // neither: as before
+    }
+
+    [Fact]
     public void A_lookup_labels_the_group_key_and_is_checked_when_given()
     {
         var catalog = new EntityCatalog().Add<PEMS.Domain.Entities.Project>("ProjectId", e => e.Readable("ProjectName", "Status", "CreatedDate"));
