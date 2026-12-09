@@ -168,6 +168,8 @@
             </PemsTabPane>
         }
         </PemsTabContent>
+        @* SCRUM-1022: the markup pems-form-panels.js clones (only a form with panels renders it) *@
+        <PemsScriptTemplates Options="@(new ScriptTemplatesOptions { Set = ScriptTemplateSet.FormPanels })" />
     </div>
     </text>;
 
