@@ -1,0 +1,23 @@
+{
+  "kind": "action",
+  "key": "avl-import-discard",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "لغو دسته‌ی ایمپورت AVL",
+    "en": "Discard AVL import batch"
+  },
+  "description": {
+    "fa": "دسته‌ی ایمپورت ثبت‌نهایی‌نشده را لغو می‌کند.",
+    "en": "Discards an uncommitted AVL staged import batch."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.import.discard",
+    "parameters": {
+      "recordType": "avl-entry",
+      "batchField": "id",
+      "redirect": "/p/avl-imports"
+    }
+  }
+}

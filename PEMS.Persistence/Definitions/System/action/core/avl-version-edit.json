@@ -1,0 +1,36 @@
+{
+  "kind": "action",
+  "key": "avl-version-edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ویرایش نسخه‌ی AVL",
+    "en": "Edit AVL version"
+  },
+  "description": {
+    "fa": "اطلاعات نسخه‌ی AVL را به‌روزرسانی می‌کند (فایل PDF مرجع و تاریخچه دست‌نخورده می‌ماند).",
+    "en": "Updates AVL version metadata while keeping historical entries and evidence intact."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.update",
+    "parameters": {
+      "recordType": "avl-version",
+      "map": {
+        "authority": "authority",
+        "listType": "listType",
+        "edition": "edition",
+        "effectiveDate": "effectiveDate",
+        "status": "status",
+        "sourceUrl": "sourceUrl",
+        "sourceSha256": "sourceSha256",
+        "notes": "notes"
+      }
+    },
+    "success": {
+      "fa": "نسخه‌ی AVL به‌روزرسانی شد.",
+      "en": "AVL version updated."
+    },
+    "redirect": "/p/avl-versions"
+  }
+}

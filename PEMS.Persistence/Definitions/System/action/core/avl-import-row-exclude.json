@@ -1,0 +1,31 @@
+{
+  "kind": "action",
+  "key": "avl-import-row-exclude",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "حذف ردیف از ثبت نهایی",
+    "en": "Exclude row from commit"
+  },
+  "description": {
+    "fa": "تصمیم بازبینی ردیف مرحله‌ای را روی Exclude قرار می‌دهد.",
+    "en": "Marks a staged import row as Exclude."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.update",
+    "parameters": {
+      "recordType": "staged-import-row",
+      "map": {
+        "decision": "decision"
+      },
+      "defaults": {
+        "decision": "Exclude"
+      }
+    },
+    "success": {
+      "fa": "ردیف از ثبت نهایی کنار گذاشته شد.",
+      "en": "Row excluded from commit."
+    }
+  }
+}

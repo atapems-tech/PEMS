@@ -1,0 +1,40 @@
+{
+  "kind": "form",
+  "key": "avl-import-discard",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "لغو دسته‌ی ایمپورت AVL",
+    "en": "Discard AVL import batch"
+  },
+  "description": {
+    "fa": "دسته‌ی ایمپورت ثبت‌نهایی‌نشده را لغو می‌کند.",
+    "en": "Discards an uncommitted AVL staged import batch."
+  },
+  "payload": {
+    "id": "avl-import-discard",
+    "openIn": "dialog",
+    "title": {
+      "fa": "لغو دسته‌ی ایمپورت AVL",
+      "en": "Discard AVL import batch"
+    },
+    "submitLabel": {
+      "fa": "تأیید لغو دسته",
+      "en": "Confirm discard"
+    },
+    "actionKey": "avl-import-discard",
+    "columns": 1,
+    "fields": [
+      {
+        "name": "id",
+        "label": {
+          "fa": "شناسه‌ی دسته‌ی ایمپورت",
+          "en": "Import batch ID"
+        },
+        "kind": "number",
+        "required": true,
+        "readonly": true
+      }
+    ]
+  }
+}

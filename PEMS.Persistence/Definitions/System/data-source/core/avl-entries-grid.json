@@ -1,0 +1,57 @@
+{
+  "kind": "data-source",
+  "key": "avl-entries-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ردیف‌های فهرست تأمین‌کنندگان مجاز (AVL)",
+    "en": "Approved Vendor List (AVL) entries"
+  },
+  "description": {
+    "fa": "فهرست سازندگان و تأمین‌کنندگان مجاز صنعت نفت و گاز به تفکیک نسخه، دیسیپلین و گروه تجهیز.",
+    "en": "Oil & Gas approved manufacturers and suppliers by AVL version, discipline and equipment group."
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "avl-entry",
+      "fields": [
+        "listVersionId",
+        "discipline",
+        "equipmentGroupCode",
+        "equipmentGroupName",
+        "companyName",
+        "origin",
+        "brandModel",
+        "approvalStatus",
+        "expiryDate",
+        "sourcePage",
+        "sourceRow",
+        "vendorId",
+        "matchStatus",
+        "isActive"
+      ],
+      "search": [
+        "companyName",
+        "equipmentGroupName",
+        "equipmentGroupCode",
+        "discipline",
+        "origin",
+        "brandModel"
+      ],
+      "sort": [
+        "discipline",
+        "equipmentGroupCode",
+        "companyName"
+      ],
+      "lookups": [
+        {
+          "name": "listVersionIdName",
+          "field": "listVersionId",
+          "label": "edition"
+        }
+      ]
+    }
+  }
+}

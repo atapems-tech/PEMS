@@ -1,0 +1,30 @@
+{
+  "kind": "action",
+  "key": "avl-import-commit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ثبت نهایی ردیف‌های تأییدشده‌ی AVL",
+    "en": "Commit approved AVL rows"
+  },
+  "description": {
+    "fa": "ردیف‌های معتبر و انتخاب‌شده‌ی این دسته را به‌صورت تکرارپذیر و قابل ممیزی در فهرست AVL ثبت می‌کند.",
+    "en": "Idempotently commits all valid included rows of the staged batch into the Oil & Gas AVL register."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.import.commit",
+    "parameters": {
+      "recordType": "avl-entry",
+      "batchField": "id",
+      "identityKey": [
+        "listVersionId",
+        "discipline",
+        "equipmentGroupCode",
+        "companyName",
+        "origin"
+      ],
+      "redirect": "/p/avl-import-review?batchId={id}"
+    }
+  }
+}

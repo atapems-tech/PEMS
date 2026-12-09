@@ -1,0 +1,69 @@
+{
+  "kind": "action",
+  "key": "avl-import-stage",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "بارگذاری و مرحله‌بندی ایمپورت AVL",
+    "en": "Stage AVL import file"
+  },
+  "description": {
+    "fa": "فایل اکسل (.xlsx) یا CSV را با نگاشت npc-rev-08-v1 می‌خواند، اعتبارسنجی و تشخیص تکراری انجام می‌دهد و برای بازبینی ذخیره می‌کند.",
+    "en": "Stages an uploaded XLSX or CSV file using mapping npc-rev-08-v1, validates rows and flags duplicates for review before commit."
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "record.import.stage",
+    "parameters": {
+      "recordType": "avl-entry",
+      "mappingVersion": "npc-rev-08-v1",
+      "folder": "avl/imports",
+      "file": "file",
+      "maxRows": 10000,
+      "parentField": "listVersionId",
+      "contextMap": {
+        "listVersionId": "listVersionId"
+      },
+      "columns": {
+        "Discipline": "discipline",
+        "EquipmentGroupCode": "equipmentGroupCode",
+        "EquipmentGroupName": "equipmentGroupName",
+        "CompanyName": "companyName",
+        "Origin": "origin",
+        "BrandModel": "brandModel",
+        "ApprovalStatus": "approvalStatus",
+        "ExpiryDate": "expiryDate",
+        "SourcePage": "sourcePage",
+        "SourceRow": "sourceRow",
+        "Notes": "notes"
+      },
+      "required": [
+        "listVersionId",
+        "discipline",
+        "equipmentGroupName",
+        "companyName"
+      ],
+      "normalizers": {
+        "discipline": "collapse-spaces",
+        "equipmentGroupCode": "upper,collapse-spaces",
+        "equipmentGroupName": "collapse-spaces",
+        "companyName": "collapse-spaces",
+        "origin": "collapse-spaces"
+      },
+      "identityKey": [
+        "listVersionId",
+        "discipline",
+        "equipmentGroupCode",
+        "companyName",
+        "origin"
+      ],
+      "defaults": {
+        "approvalStatus": "Approved",
+        "matchStatus": "Unmatched"
+      },
+      "previewTitle": "{companyName} — {equipmentGroupName}",
+      "previewSubtitle": "{discipline} | {equipmentGroupCode} | {origin}",
+      "redirect": "/p/avl-import-review?batchId={id}"
+    }
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "kind": "data-source",
+  "key": "avl-versions-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "نسخه‌های AVL صنعت نفت و گاز",
+    "en": "Oil & Gas AVL versions"
+  },
+  "description": {
+    "fa": "فهرست نسخه‌ها و ویرایش‌های ثبت‌شده‌ی AVL همراه با فایل PDF مرجع و تعداد ردیف‌ها.",
+    "en": "List of registered AVL versions with source PDF evidence and approved entry counts."
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "avl-version",
+      "fields": [
+        "code",
+        "authority",
+        "listType",
+        "edition",
+        "effectiveDate",
+        "status",
+        "sourcePdf",
+        "sourceSha256",
+        "entryCount",
+        "isActive"
+      ],
+      "search": [
+        "code",
+        "authority",
+        "listType",
+        "edition"
+      ],
+      "sort": [
+        "-effectiveDate"
+      ]
+    }
+  }
+}

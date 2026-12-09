@@ -1,0 +1,90 @@
+{
+  "kind": "permission-set",
+  "key": "avl-access",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "دسترسی‌های فهرست تأمین‌کنندگان مجاز (AVL)",
+    "en": "Approved Vendor List (AVL) access"
+  },
+  "description": {
+    "fa": "مجوزها، نقش‌ها و واگذاری‌های پیش‌فرض بخش AVL صنعت نفت و گاز",
+    "en": "Permissions, roles and default grants of the Oil & Gas AVL register"
+  },
+  "payload": {
+    "module": "Avl",
+    "permissions": [
+      {
+        "name": "Avl.View",
+        "title": {
+          "fa": "مشاهده‌ی فهرست تأمین‌کنندگان مجاز (AVL)",
+          "en": "View Approved Vendor List (AVL)"
+        }
+      },
+      {
+        "name": "Avl.Manage",
+        "title": {
+          "fa": "مدیریت نسخه‌ها و ردیف‌های AVL",
+          "en": "Manage AVL versions and entries"
+        }
+      },
+      {
+        "name": "Avl.Import",
+        "title": {
+          "fa": "ایمپورت مرحله‌ای و ثبت نهایی AVL",
+          "en": "Stage, review and commit AVL imports"
+        }
+      }
+    ],
+    "roles": [
+      {
+        "name": "Avl.Manager",
+        "title": {
+          "fa": "مدیر AVL",
+          "en": "AVL manager"
+        }
+      },
+      {
+        "name": "Avl.Specialist",
+        "title": {
+          "fa": "کارشناس AVL",
+          "en": "AVL specialist"
+        }
+      },
+      {
+        "name": "Avl.Viewer",
+        "title": {
+          "fa": "مشاهده‌گر AVL",
+          "en": "AVL viewer"
+        }
+      }
+    ],
+    "grants": [
+      {
+        "permission": "Avl.View",
+        "roles": [
+          "Avl.Manager",
+          "Avl.Specialist",
+          "Avl.Viewer",
+          "Admin"
+        ]
+      },
+      {
+        "permission": "Avl.Manage",
+        "roles": [
+          "Avl.Manager",
+          "Avl.Specialist",
+          "Admin"
+        ]
+      },
+      {
+        "permission": "Avl.Import",
+        "roles": [
+          "Avl.Manager",
+          "Avl.Specialist",
+          "Admin"
+        ]
+      }
+    ]
+  }
+}

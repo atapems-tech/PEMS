@@ -1,0 +1,218 @@
+{
+  "kind": "page",
+  "key": "avl-import-review",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "بازبینی و ثبت نهایی دسته‌ی ایمپورت AVL",
+    "en": "Review & commit AVL import batch"
+  },
+  "description": {
+    "fa": "پیش‌نمایش ردیف‌های معتبر، نامعتبر و تکراری، تغییر تصمیم پذیرش/حذف و ثبت نهایی تکرارپذیر در AVL.",
+    "en": "Preview valid, invalid and duplicate rows, toggle include/exclude decisions and idempotently commit to AVL."
+  },
+  "payload": {
+    "layout": "detail-page",
+    "route": "avl-import-review",
+    "permission": "Avl.Import",
+    "regions": {
+      "content": [
+        {
+          "id": "t-file",
+          "component": "kpi-tile",
+          "options": {
+            "label": { "fa": "فایل منبع", "en": "Source file" },
+            "icon": "bi-file-earmark-spreadsheet"
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/avl-import-batches-grid?f.id=eq:{{params.batchId|url}}",
+              "first": true,
+              "map": { "value": "fileName" }
+            }
+          }
+        },
+        {
+          "id": "t-status",
+          "component": "kpi-tile",
+          "options": {
+            "label": { "fa": "وضعیت دسته", "en": "Batch status" },
+            "icon": "bi-flag"
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/avl-import-batches-grid?f.id=eq:{{params.batchId|url}}",
+              "first": true,
+              "map": { "value": "status" }
+            }
+          }
+        },
+        {
+          "id": "t-valid",
+          "component": "kpi-tile",
+          "options": {
+            "label": { "fa": "معتبر", "en": "Valid" },
+            "icon": "bi-check-circle"
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/avl-import-batches-grid?f.id=eq:{{params.batchId|url}}",
+              "first": true,
+              "map": { "value": "validRows" }
+            }
+          }
+        },
+        {
+          "id": "t-invalid",
+          "component": "kpi-tile",
+          "options": {
+            "label": { "fa": "نامعتبر", "en": "Invalid" },
+            "icon": "bi-exclamation-triangle"
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/avl-import-batches-grid?f.id=eq:{{params.batchId|url}}",
+              "first": true,
+              "map": { "value": "invalidRows" }
+            }
+          }
+        },
+        {
+          "id": "t-dup",
+          "component": "kpi-tile",
+          "options": {
+            "label": { "fa": "تکراری", "en": "Duplicates" },
+            "icon": "bi-files"
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/avl-import-batches-grid?f.id=eq:{{params.batchId|url}}",
+              "first": true,
+              "map": { "value": "duplicateRows" }
+            }
+          }
+        },
+        {
+          "id": "t-committed",
+          "component": "kpi-tile",
+          "options": {
+            "label": { "fa": "ثبت‌شده", "en": "Committed" },
+            "icon": "bi-check2-all"
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/avl-import-batches-grid?f.id=eq:{{params.batchId|url}}",
+              "first": true,
+              "map": { "value": "committedRows" }
+            }
+          }
+        },
+        {
+          "id": "actions",
+          "component": "content-blocks",
+          "options": {
+            "id": "avl-batch-actions",
+            "blocks": [
+              {
+                "type": "link",
+                "href": "/f/avl-import-commit?id={{params.batchId}}",
+                "text": {
+                  "fa": "ثبت نهایی ردیف‌های تأییدشده",
+                  "en": "Commit approved rows"
+                }
+              },
+              {
+                "type": "link",
+                "href": "/f/avl-import-discard?id={{params.batchId}}",
+                "text": {
+                  "fa": "لغو دسته",
+                  "en": "Discard batch"
+                }
+              },
+              {
+                "type": "link",
+                "href": "/p/avl-imports",
+                "text": {
+                  "fa": "بازگشت به تاریخچه‌ی ایمپورت‌ها",
+                  "en": "Back to import history"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "rows",
+          "component": "data-grid",
+          "options": {
+            "id": "avl-import-rows",
+            "url": "/d/avl-import-rows-grid?f.batchId=eq:{{params.batchId|url}}",
+            "idField": "id",
+            "columns": [
+              {
+                "key": "rowNumber",
+                "header": { "fa": "ردیف", "en": "Row" },
+                "width": 75,
+                "type": "number"
+              },
+              {
+                "key": "previewTitle",
+                "header": { "fa": "شرکت و گروه تجهیز", "en": "Company & group" },
+                "width": 280
+              },
+              {
+                "key": "previewSubtitle",
+                "header": { "fa": "دیسیپلین / کد / کشور", "en": "Discipline / Code / Origin" },
+                "width": 230
+              },
+              {
+                "key": "classification",
+                "header": { "fa": "وضعیت بررسی", "en": "Classification" },
+                "width": 140
+              },
+              {
+                "key": "decision",
+                "header": { "fa": "تصمیم", "en": "Decision" },
+                "width": 100
+              },
+              {
+                "key": "validationErrors",
+                "header": { "fa": "خطاهای اعتبارسنجی", "en": "Validation errors" },
+                "width": 220
+              },
+              {
+                "key": "committedRecordId",
+                "header": { "fa": "شناسه ثبت‌شده", "en": "Committed ID" },
+                "width": 110,
+                "type": "number"
+              },
+              {
+                "key": "_actions",
+                "header": { "fa": "عملیات", "en": "Actions" },
+                "type": "actions",
+                "width": 160,
+                "sortable": false,
+                "filterable": false,
+                "actions": [
+                  {
+                    "key": "include",
+                    "label": { "fa": "پذیرش", "en": "Include" },
+                    "url": "/a/avl-import-row-include",
+                    "method": "post"
+                  },
+                  {
+                    "key": "exclude",
+                    "label": { "fa": "حذف", "en": "Exclude" },
+                    "url": "/a/avl-import-row-exclude",
+                    "method": "post"
+                  }
+                ]
+              }
+            ],
+            "pageSize": 50,
+            "height": 540
+          }
+        }
+      ]
+    }
+  }
+}

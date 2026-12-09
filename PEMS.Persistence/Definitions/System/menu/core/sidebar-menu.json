@@ -326,6 +326,44 @@
         "page": "vendors"
       },
       {
+        "key": "proc.sub.avl",
+        "parent": "sec.procurement",
+        "kind": "subheading",
+        "order": 15,
+        "titleKey": "Nav_Proc_Avl",
+        "rule": "Perm:Avl.View"
+      },
+      {
+        "key": "proc.avl.entries",
+        "parent": "proc.sub.avl",
+        "kind": "link",
+        "order": 10,
+        "titleKey": "Nav_Proc_AvlEntries",
+        "icon": "bi-patch-check",
+        "rule": "Perm:Avl.View",
+        "page": "avl"
+      },
+      {
+        "key": "proc.avl.versions",
+        "parent": "proc.sub.avl",
+        "kind": "link",
+        "order": 20,
+        "titleKey": "Nav_Proc_AvlVersions",
+        "icon": "bi-file-earmark-pdf",
+        "rule": "Perm:Avl.View",
+        "page": "avl-versions"
+      },
+      {
+        "key": "proc.avl.imports",
+        "parent": "proc.sub.avl",
+        "kind": "link",
+        "order": 30,
+        "titleKey": "Nav_Proc_AvlImports",
+        "icon": "bi-cloud-upload",
+        "rule": "Perm:Avl.View",
+        "page": "avl-imports"
+      },
+      {
         "key": "proc.sub.purchasing",
         "parent": "sec.procurement",
         "kind": "subheading",
