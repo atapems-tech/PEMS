@@ -4,5 +4,5 @@
 @code {
     [Parameter, EditorRequired] public FormFrameOptions Options { get; set; } = default!;
     [Parameter] public RenderFragment? ChildContent { get; set; }
-    private string? ClassValue => string.Join(" ", new[] { Options.Css, Options.PageClass }.Where(p => !string.IsNullOrWhiteSpace(p)).Select(p => p!.Trim())) is { Length: > 0 } c ? c : null;
+    private string? ClassValue => string.Join(" ", new[] { Options.Css }.Where(p => !string.IsNullOrWhiteSpace(p)).Select(p => p!.Trim())) is { Length: > 0 } c ? c : null;
 }

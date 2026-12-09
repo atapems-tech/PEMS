@@ -73,11 +73,11 @@
         <PemsButton Options="@(new ButtonOptions { Label = Definition.SubmitLabel, Type = "submit", Confirm = Definition.SubmitConfirm })" />
         @foreach (var other in Definition.SubmitActions ?? [])
         {
-            <PemsButton Options="@(new ButtonOptions { Label = other.Label, Type = "submit", Name = "__submit", Value = other.Key, Outline = true, CssClass = "ms-2" })" />
+            <PemsButton Options="@(new ButtonOptions { Label = other.Label, Type = "submit", Name = "__submit", Value = other.Key, Outline = true, Css = "ms-2" })" />
         }
         @foreach (var link in Definition.Links ?? [])
         {
-            <PemsButton Options="@(new ButtonOptions { Label = link.Label, Href = link.Href, Tone = Tone.Neutral, Outline = true, CssClass = "ms-2" })" />
+            <PemsButton Options="@(new ButtonOptions { Label = link.Label, Href = link.Href, Tone = Tone.Neutral, Outline = true, Css = "ms-2" })" />
         }
     }
 </form>

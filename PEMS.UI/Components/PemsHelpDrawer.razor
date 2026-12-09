@@ -6,7 +6,7 @@
    its texts from the data-text-* attributes; the help-drawer script templates are the markup it clones. *@
 <PemsDrawer Options="@Drawer">
     <div class="offcanvas-header border-bottom">
-        <PemsHeading Options="@(new HeadingOptions { Level = 6, PageClass = "offcanvas-title", Attributes = new Dictionary<string, object> { ["id"] = Options.Id + "Label" } })"><PemsIcon Options="@(new IconOptions { Name = Options.Icon })" /> @Locale.Text(Options.Title)</PemsHeading>
+        <PemsHeading Options="@(new HeadingOptions { Level = 6, Css = "offcanvas-title", Attributes = new Dictionary<string, object> { ["id"] = Options.Id + "Label" } })"><PemsIcon Options="@(new IconOptions { Name = Options.Icon })" /> @Locale.Text(Options.Title)</PemsHeading>
         <PemsButtonFrame Options="@(new ButtonFrameOptions { Plain = true, Css = "btn-close", Attributes = new Dictionary<string, object> { ["type"] = "button", ["data-bs-dismiss"] = "offcanvas", ["aria-label"] = Locale.Text(Options.CloseLabel) } })" />
     </div>
     <div class="offcanvas-body" id="@(Options.Id)Body">
@@ -40,7 +40,7 @@
             {
                 Id = Options.Id, Title = "", CloseLabel = "", Frame = true,
                 Side = Options.Side ?? (Locale.IsRightToLeft ? DrawerSide.Start : DrawerSide.End),
-                CssClass = Options.PageClass, Attributes = attrs
+                Css = Options.Css, Attributes = attrs
             };
         }
     }

@@ -3,7 +3,7 @@
 @using System.Text.Json
 @inject IPemsLocale Locale
 @* SCRUM-778: a chat bound to a data source (the history) and stored actions (ask, clear). The element carries the configuration; pems-chat.js builds the log, the box and the buttons from the chat-* script templates. *@
-<div @attributes="Options.Attributes" class="@Join("pems-chat", Options.PageClass)" id="@Options.Id" data-pems-chat="" data-config="@Config()"></div>
+<div @attributes="Options.Attributes" class="@Join("pems-chat", Options.Css)" id="@Options.Id" data-pems-chat="" data-config="@Config()"></div>
 @code {
     [Parameter, EditorRequired] public ChatPanelOptions Options { get; set; } = default!;
 

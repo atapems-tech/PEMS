@@ -6,7 +6,7 @@
 }
 else
 {
-    @FrameMarkup.Element(Options.As, Css, null, Options.Attributes, ChildContent, Options.Disabled)
+    @FrameMarkup.Element(Options.As, Css, Options.Attributes, ChildContent, Options.Disabled)
 }
 @code {
     private RenderFragment PlainElement => b =>
@@ -27,6 +27,6 @@ else
         Tone = Options.Tone.Equals("none", StringComparison.OrdinalIgnoreCase) ? null : Enum.Parse<Tone>(Options.Tone, ignoreCase: true),
         Size = Options.Size,
         Outline = Options.Outline,
-        CssClass = Options.Css
+        Css = Options.Css
     }).Css;
 }

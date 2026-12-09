@@ -20,7 +20,7 @@ public sealed class PemsHelpButtonTagHelper(IPemsComponentRenderer renderer) : T
         var (pageClass, attrs) = ListRender.Page(output);
         BlockTagHelper.Replace(output, await renderer.RenderAsync<PemsHelpButton>(new Dictionary<string, object?>
         {
-            [nameof(PemsHelpButton.Options)] = new HelpButtonOptions { HelpKey = HelpKey, Target = Target, PageClass = pageClass, Attributes = attrs }
+            [nameof(PemsHelpButton.Options)] = new HelpButtonOptions { Css = pageClass, HelpKey = HelpKey, Target = Target, Attributes = attrs }
         }));
     }
 }
@@ -40,7 +40,7 @@ public sealed class PemsHelpDrawerTagHelper(IPemsComponentRenderer renderer) : T
     public override async Task ProcessAsync(TagHelperContext context, TagHelperOutput output)
     {
         var (pageClass, attrs) = ListRender.Page(output);
-        var options = new HelpDrawerOptions { Id = Id, PageClass = pageClass, Attributes = attrs };
+        var options = new HelpDrawerOptions { Css = pageClass, Id = Id, Attributes = attrs };
         if (!string.IsNullOrWhiteSpace(IndexUrl)) options = options with { IndexUrl = IndexUrl };
         if (!string.IsNullOrWhiteSpace(ContextUrl)) options = options with { ContextUrl = ContextUrl };
         BlockTagHelper.Replace(output, await renderer.RenderAsync<PemsHelpDrawer>(new Dictionary<string, object?>

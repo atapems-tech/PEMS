@@ -4,5 +4,5 @@
 @code {
     [Parameter, EditorRequired] public AccordionOptions Options { get; set; } = default!;
     [Parameter] public RenderFragment? ChildContent { get; set; }
-    private string Css => string.IsNullOrWhiteSpace(Options.CssClass) ? "accordion" : "accordion " + Options.CssClass.Trim();
+    private string Css => string.IsNullOrWhiteSpace(Options.Css) ? "accordion" : "accordion " + Options.Css.Trim();
 }

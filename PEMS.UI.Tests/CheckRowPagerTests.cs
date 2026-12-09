@@ -47,8 +47,9 @@ public sealed class CheckRowPagerTests
     public void A_pager_writes_a_link_per_page_and_marks_the_current_one()
     {
         var html = Run(new PemsPagerTagHelper(UiTestRenderer.Instance) { Current = 2, Total = 3, Href = "/r?page={page}", Size = "sm", Css = "mb-0" }, "pems-pager", [new("class", "mt-2")]);
-        Assert.Contains("<nav class=\"mt-2\">", html);
-        Assert.Contains("<ul class=\"pagination pagination-sm mb-0\">", html);
+        // SCRUM-1217: the class the page wrote is folded into the one css setting, after css; the pager writes it on its list.
+        Assert.Contains("<nav>", html);
+        Assert.Contains("<ul class=\"pagination pagination-sm mb-0 mt-2\">", html);
         Assert.Contains("<li class=\"page-item\"><a class=\"page-link\" href=\"/r?page=1\">1</a></li>", html);
         Assert.Contains("<li class=\"page-item active\"><a class=\"page-link\" href=\"/r?page=2\">2</a></li>", html);
         Assert.Contains("href=\"/r?page=3\"", html);
@@ -163,7 +164,7 @@ public sealed class CheckRowPagerTests
     {
         var withClass = await UiTestRenderer.Instance.RenderAsync<PemsFormFrame>(new Dictionary<string, object?>
         {
-            [nameof(PemsFormFrame.Options)] = new FormFrameOptions { PageClass = "row g-2", Attributes = new Dictionary<string, object> { ["action"] = "/x/save", ["method"] = "post", ["id"] = "f1" } },
+            [nameof(PemsFormFrame.Options)] = new FormFrameOptions { Css = "row g-2", Attributes = new Dictionary<string, object> { ["action"] = "/x/save", ["method"] = "post", ["id"] = "f1" } },
             [nameof(PemsFormFrame.ChildContent)] = (Microsoft.AspNetCore.Components.RenderFragment)(b => b.AddMarkupContent(0, "<input name=\"a\" />"))
         });
         Assert.Contains("<form", withClass);

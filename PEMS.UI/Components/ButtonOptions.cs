@@ -16,7 +16,7 @@ public enum Size
 public sealed record ButtonOptions
 {
     public required TranslatableText Label { get; init; }
-    /// <summary>The colour family; null writes no colour class, for the few buttons whose class the page owns (btn-pems, btn-link) and passes in <see cref="CssClass"/>.</summary>
+    /// <summary>The colour family; null writes no colour class, for the few buttons whose class the page owns (btn-pems, btn-link) and passes in <see cref="Css"/>.</summary>
     public Tone? Tone { get; init; } = UI.Components.Tone.Primary;
     public Size Size { get; init; } = Size.Medium;
     public bool Disabled { get; init; }
@@ -33,7 +33,7 @@ public sealed record ButtonOptions
     /// <summary>Bootstrap skin only: the outlined form (<c>btn-outline-*</c>) instead of the solid one.</summary>
     public bool Outline { get; init; }
     /// <summary>Extra classes the page needs on the element (layout helpers such as <c>w-100</c>); not a way to restyle the component.</summary>
-    public string? CssClass { get; init; }
+    public string? Css { get; init; }
     /// <summary>Bootstrap (default) writes today's markup; Pems writes the library's own classes.</summary>
     public ComponentSkin Skin { get; init; } = ComponentSkin.Bootstrap;
 }

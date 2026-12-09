@@ -19,6 +19,6 @@ public sealed class PemsFormFrameTagHelper(IHtmlGenerator generator, IPemsCompon
     {
         base.Process(context, output);
         var (css, attrs) = ListRender.Page(output);
-        await ListRender.Replace<PemsFormFrame>(renderer, output, new FormFrameOptions { PageClass = css, Attributes = attrs }, await ListRender.InnerAfterFramework(output));
+        await ListRender.Replace<PemsFormFrame>(renderer, output, new FormFrameOptions { Css = css, Attributes = attrs }, await ListRender.InnerAfterFramework(output));
     }
 }

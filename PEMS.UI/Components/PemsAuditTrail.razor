@@ -3,11 +3,11 @@
 @inject IPemsLocale Locale
 @if (Options.Entries.Count == 0)
 {
-    <div @attributes="Options.Attributes" class="@Join("pems-audit pems-audit--empty text-muted", Options.Css, Options.PageClass)" id="@Options.Id">@Locale.Text(Options.Empty)</div>
+    <div @attributes="Options.Attributes" class="@Join("pems-audit pems-audit--empty text-muted", Options.Css)" id="@Options.Id">@Locale.Text(Options.Empty)</div>
 }
 else
 {
-    <div @attributes="Options.Attributes" class="@Join("pems-audit", Options.Css, Options.PageClass)" id="@Options.Id">
+    <div @attributes="Options.Attributes" class="@Join("pems-audit", Options.Css)" id="@Options.Id">
         <table class="pems-table">
             <thead><tr><th scope="col">@Locale.Text(Options.Texts.When)</th><th scope="col">@Locale.Text(Options.Texts.Actor)</th><th scope="col">@Locale.Text(Options.Texts.Field)</th><th scope="col">@Locale.Text(Options.Texts.Change)</th></tr></thead>
             <tbody>

@@ -58,7 +58,7 @@ public sealed class PemsCardTagHelper(IPemsComponentRenderer renderer) : TagHelp
         var inner = (await output.GetChildContentAsync()).GetContent();
         BlockTagHelper.Replace(output, await renderer.RenderAsync<PemsCard>(new Dictionary<string, object?>
         {
-            [nameof(PemsCard.Options)] = new CardOptions { CssClass = Css },
+            [nameof(PemsCard.Options)] = new CardOptions { Css = Css },
             [nameof(PemsCard.ChildContent)] = BlockTagHelper.Markup(inner)
         }));
     }
@@ -93,7 +93,7 @@ public sealed class PemsProgressTagHelper(IPemsComponentRenderer renderer) : Tag
         {
             [nameof(PemsProgress.Options)] = new ProgressOptions
             {
-                Value = Value, Max = Max, Tone = BlockTagHelper.ParseTone(Tone), Height = Height, CssClass = Css, Style = Style,
+                Value = Value, Max = Max, Tone = BlockTagHelper.ParseTone(Tone), Height = Height, Css = Css, Style = Style,
                 Label = string.IsNullOrEmpty(Label) ? default(Abstractions.TranslatableText?) : Label, Title = Title,
                 Segments = segments.Items.Count == 0 ? null : segments.Items
             },
@@ -131,7 +131,7 @@ public sealed class PemsAccordionTagHelper(IPemsComponentRenderer renderer) : Ta
         var inner = (await output.GetChildContentAsync()).GetContent();
         BlockTagHelper.Replace(output, await renderer.RenderAsync<PemsAccordion>(new Dictionary<string, object?>
         {
-            [nameof(PemsAccordion.Options)] = new AccordionOptions { Id = Id, CssClass = Css },
+            [nameof(PemsAccordion.Options)] = new AccordionOptions { Id = Id, Css = Css },
             [nameof(PemsAccordion.ChildContent)] = BlockTagHelper.Markup(inner)
         }));
     }
@@ -191,7 +191,7 @@ public sealed class PemsListGroupTagHelper(IPemsComponentRenderer renderer) : Ta
         var inner = (await output.GetChildContentAsync()).GetContent();
         BlockTagHelper.Replace(output, await renderer.RenderAsync<PemsListGroup>(new Dictionary<string, object?>
         {
-            [nameof(PemsListGroup.Options)] = new ListGroupOptions { Flush = Flush, CssClass = Css },
+            [nameof(PemsListGroup.Options)] = new ListGroupOptions { Flush = Flush, Css = Css },
             [nameof(PemsListGroup.ChildContent)] = BlockTagHelper.Markup(inner)
         }));
     }
@@ -214,7 +214,7 @@ public sealed class PemsSpinnerTagHelper(IPemsComponentRenderer renderer) : TagH
         {
             [nameof(PemsSpinner.Options)] = new SpinnerOptions
             {
-                Grow = Grow, Size = ComponentSize.Parse(Size), Tone = BlockTagHelper.ParseTone(Tone), CssClass = Css,
+                Grow = Grow, Size = ComponentSize.Parse(Size), Tone = BlockTagHelper.ParseTone(Tone), Css = Css,
                 Attributes = OverlayTagHelper.All(output)
             }
         }));

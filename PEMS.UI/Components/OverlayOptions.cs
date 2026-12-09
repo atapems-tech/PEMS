@@ -31,7 +31,7 @@ public sealed record AlertOptions
     public TranslatableText? Title { get; init; }
     public TranslatableText? Message { get; init; }
     /// <summary>Extra Bootstrap utility classes added after the tone class in the Bootstrap skin, as today's pages write them (<c>py-2 px-3 small</c>).</summary>
-    public string? CssClass { get; init; }
+    public string? Css { get; init; }
     public AlertTone Tone { get; init; } = AlertTone.Info;
     public string? TraceId { get; init; }
     public TranslatableText? TraceLabel { get; init; }
@@ -58,7 +58,7 @@ public sealed record ModalOptions
     /// <summary>Frame only: extra classes on the dialog (<c>modal-dialog-scrollable</c>, <c>modal-dialog-centered</c>).</summary>
     public string? DialogCssClass { get; init; }
     /// <summary>Frame only: extra classes on the modal itself.</summary>
-    public string? CssClass { get; init; }
+    public string? Css { get; init; }
     /// <summary>Frame only: the other attributes of the element (tabindex, aria-*, data-*), written after the class.</summary>
     public IReadOnlyDictionary<string, object>? Attributes { get; init; }
 }
@@ -75,7 +75,7 @@ public sealed record DrawerOptions
     /// <summary>Bootstrap skin only: write just the <c>offcanvas</c> element around the page's own header and body markup.</summary>
     public bool Frame { get; init; }
     /// <summary>Frame only: extra classes on the panel.</summary>
-    public string? CssClass { get; init; }
+    public string? Css { get; init; }
     /// <summary>Frame only: the other attributes of the element (tabindex, aria-*, data-*), written after the class.</summary>
     public IReadOnlyDictionary<string, object>? Attributes { get; init; }
 }

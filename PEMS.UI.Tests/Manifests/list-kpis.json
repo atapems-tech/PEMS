@@ -15,7 +15,7 @@
       "open": {
         "type": "boolean"
       },
-      "cssClass": {
+      "css": {
         "type": [
           "string",
           "null"

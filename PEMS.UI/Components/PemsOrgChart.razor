@@ -3,7 +3,7 @@
 @inject IPemsLocale Locale
 @* SCRUM-841: the organization chart. The markup is the shell of the old Team/OrganizationChart view; pems-org-chart.js (read the tree, draw it, filter, zoom) and pems-org-chart.css belong to the component. *@
 @{ var t = Options.Texts; string X(PEMS.UI.Abstractions.TranslatableText x) => Locale.Text(x); var rows = RowsSource; var presentation = Options.Presentation ?? new(); }
-<div @attributes="Options.Attributes" class="@Join("pems-orgchart-page", Options.PageClass)" id="pemsOrgChartRoot"
+<div @attributes="Options.Attributes" class="@Join("pems-orgchart-page", Options.Css)" id="pemsOrgChartRoot"
      data-tree-url="@(rows is null ? Options.TreeUrl : null)" data-disciplines-url="@(rows is null ? Options.DisciplinesUrl : null)" data-rows-url="@rows?.Url" data-rows="@RowsJson(rows)" data-details-url-template="@Options.DetailsUrl"
      data-presentation="@PresentationJson(presentation)"
      data-empty-text="@X(t.Empty)" data-error-text="@X(t.Error)" data-vacant-text="@X(t.Vacant)" data-positions-text="@X(t.Positions)" data-members-text="@X(t.Members)"

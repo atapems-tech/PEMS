@@ -22,7 +22,7 @@ public sealed class PemsRowTagHelper(IPemsComponentRenderer renderer) : TagHelpe
     public override async Task ProcessAsync(TagHelperContext context, TagHelperOutput output)
     {
         var (pageClass, attrs) = ListRender.Page(output);
-        await ListRender.Replace<PemsRow>(renderer, output, new RowOptions { Gap = Gap, GapX = GapX, GapY = GapY, Css = Css, PageClass = pageClass, Attributes = attrs }, await ListRender.Inner(output));
+        await ListRender.Replace<PemsRow>(renderer, output, new RowOptions { Gap = Gap, GapX = GapX, GapY = GapY, Css = ListRender.Fold(Css, pageClass), Attributes = attrs }, await ListRender.Inner(output));
     }
 }
 
@@ -46,7 +46,7 @@ public sealed class PemsColTagHelper(IPemsComponentRenderer renderer) : TagHelpe
     {
         var (pageClass, attrs) = ListRender.Page(output);
         await ListRender.Replace<PemsCol>(renderer, output,
-            new ColOptions { Span = Span, Sm = Sm, Md = Md, Lg = Lg, Xl = Xl, Xxl = Xxl, Css = Css, PageClass = pageClass, Attributes = attrs }, await ListRender.Inner(output));
+            new ColOptions { Span = Span, Sm = Sm, Md = Md, Lg = Lg, Xl = Xl, Xxl = Xxl, Css = ListRender.Fold(Css, pageClass), Attributes = attrs }, await ListRender.Inner(output));
     }
 }
 
@@ -60,7 +60,7 @@ public sealed class PemsActionBarTagHelper(IPemsComponentRenderer renderer) : Ta
     public override async Task ProcessAsync(TagHelperContext context, TagHelperOutput output)
     {
         var (pageClass, attrs) = ListRender.Page(output);
-        await ListRender.Replace<PemsActionBar>(renderer, output, new ActionBarOptions { Plain = true, Css = Css, PageClass = pageClass, Attributes = attrs }, await ListRender.Inner(output));
+        await ListRender.Replace<PemsActionBar>(renderer, output, new ActionBarOptions { Plain = true, Css = ListRender.Fold(Css, pageClass), Attributes = attrs }, await ListRender.Inner(output));
     }
 }
 
@@ -93,7 +93,7 @@ public sealed class PemsTreeSelectTagHelper(IPemsComponentRenderer renderer) : T
         await ListRender.Replace<PemsTreeSelect>(renderer, output, new TreeSelectOptions
         {
             Name = Name, Id = Id, Value = Value, SelectedText = SelectedText, Url = Url, Placeholder = Placeholder, SearchLabel = SearchLabel, LoadingText = LoadingText,
-            NoResultsText = NoResultsText, MoreText = MoreText, ClearText = ClearText, Disabled = Disabled, Required = Required, Css = Css, PageClass = pageClass, Attributes = attrs
+            NoResultsText = NoResultsText, MoreText = MoreText, ClearText = ClearText, Disabled = Disabled, Required = Required, Css = ListRender.Fold(Css, pageClass), Attributes = attrs
         });
     }
 }
@@ -112,7 +112,7 @@ public sealed class PemsDataGridTagHelper(IPemsComponentRenderer renderer) : Tag
     {
         if (Options is null) throw new InvalidOperationException("pems-data-grid needs the options attribute.");
         var (pageClass, attrs) = ListRender.Page(output);
-        await ListRender.Replace<PemsDataGrid>(renderer, output, Options with { PageClass = pageClass, Attributes = attrs });
+        await ListRender.Replace<PemsDataGrid>(renderer, output, Options with { Css = ListRender.Fold(Options.Css, pageClass), Attributes = attrs });
     }
 }
 
@@ -130,7 +130,7 @@ public sealed class PemsDataViewTagHelper(IPemsComponentRenderer renderer) : Tag
     {
         if (Options is null) throw new InvalidOperationException("pems-data-view needs the options attribute.");
         var (pageClass, attrs) = ListRender.Page(output);
-        await ListRender.Replace<PemsDataView>(renderer, output, Options with { PageClass = pageClass, Attributes = attrs });
+        await ListRender.Replace<PemsDataView>(renderer, output, Options with { Css = ListRender.Fold(Options.Css, pageClass), Attributes = attrs });
     }
 }
 
@@ -144,7 +144,7 @@ public sealed class PemsFormGroupTagHelper(IPemsComponentRenderer renderer) : Ta
     public override async Task ProcessAsync(TagHelperContext context, TagHelperOutput output)
     {
         var (pageClass, attrs) = ListRender.Page(output);
-        await ListRender.Replace<PemsFormGroup>(renderer, output, new FormGroupOptions { Css = Css, PageClass = pageClass, Attributes = attrs }, await ListRender.Inner(output));
+        await ListRender.Replace<PemsFormGroup>(renderer, output, new FormGroupOptions { Css = ListRender.Fold(Css, pageClass), Attributes = attrs }, await ListRender.Inner(output));
     }
 }
 
@@ -160,7 +160,7 @@ public sealed class PemsCheckRowTagHelper(IPemsComponentRenderer renderer) : Tag
     public override async Task ProcessAsync(TagHelperContext context, TagHelperOutput output)
     {
         var (pageClass, attrs) = ListRender.Page(output);
-        await ListRender.Replace<PemsCheckRow>(renderer, output, new CheckRowOptions { Switch = Switch, Inline = Inline, Css = Css, PageClass = pageClass, Attributes = attrs }, await ListRender.Inner(output));
+        await ListRender.Replace<PemsCheckRow>(renderer, output, new CheckRowOptions { Switch = Switch, Inline = Inline, Css = ListRender.Fold(Css, pageClass), Attributes = attrs }, await ListRender.Inner(output));
     }
 }
 
@@ -178,7 +178,7 @@ public sealed class PemsPagerTagHelper(IPemsComponentRenderer renderer) : TagHel
     public override async Task ProcessAsync(TagHelperContext context, TagHelperOutput output)
     {
         var (pageClass, attrs) = ListRender.Page(output);
-        await ListRender.Replace<PemsPager>(renderer, output, new PagerOptions { Current = Current, Total = Total, Href = Href, Size = ComponentSize.Parse(Size), Css = Css, PageClass = pageClass, Attributes = attrs });
+        await ListRender.Replace<PemsPager>(renderer, output, new PagerOptions { Current = Current, Total = Total, Href = Href, Size = ComponentSize.Parse(Size), Css = ListRender.Fold(Css, pageClass), Attributes = attrs });
     }
 }
 
@@ -194,7 +194,7 @@ public sealed class PemsContentCardTagHelper(IPemsComponentRenderer renderer) : 
     public override async Task ProcessAsync(TagHelperContext context, TagHelperOutput output)
     {
         var (pageClass, attrs) = ListRender.Page(output);
-        await ListRender.Replace<PemsContentCard>(renderer, output, new ContentCardOptions { As = As, Css = Css, PageClass = pageClass, Attributes = attrs }, await ListRender.Inner(output));
+        await ListRender.Replace<PemsContentCard>(renderer, output, new ContentCardOptions { As = As, Css = ListRender.Fold(Css, pageClass), Attributes = attrs }, await ListRender.Inner(output));
     }
 }
 
@@ -209,7 +209,7 @@ public sealed class PemsPageShellTagHelper(IPemsComponentRenderer renderer) : Ta
     public override async Task ProcessAsync(TagHelperContext context, TagHelperOutput output)
     {
         var (pageClass, attrs) = ListRender.Page(output);
-        await ListRender.Replace<PemsPageShell>(renderer, output, new PageShellOptions { Kind = Kind, Css = Css, PageClass = pageClass, Attributes = attrs }, await ListRender.Inner(output));
+        await ListRender.Replace<PemsPageShell>(renderer, output, new PageShellOptions { Kind = Kind, Css = ListRender.Fold(Css, pageClass), Attributes = attrs }, await ListRender.Inner(output));
     }
 }
 
@@ -234,7 +234,7 @@ public sealed class PemsFlexTagHelper(IPemsComponentRenderer renderer) : TagHelp
     public override async Task ProcessAsync(TagHelperContext context, TagHelperOutput output)
     {
         var (pageClass, attrs) = ListRender.Page(output);
-        await ListRender.Replace<PemsFlex>(renderer, output, new FlexOptions { As = As, Inline = Inline, Dir = Dir, Justify = Justify, Align = Align, Wrap = Wrap, Gap = Gap, Css = Css, PageClass = pageClass, Attributes = attrs }, await ListRender.Inner(output));
+        await ListRender.Replace<PemsFlex>(renderer, output, new FlexOptions { As = As, Inline = Inline, Dir = Dir, Justify = Justify, Align = Align, Wrap = Wrap, Gap = Gap, Css = ListRender.Fold(Css, pageClass), Attributes = attrs }, await ListRender.Inner(output));
     }
 }
 
@@ -249,7 +249,7 @@ public sealed class PemsHelpTextTagHelper(IPemsComponentRenderer renderer) : Tag
     public override async Task ProcessAsync(TagHelperContext context, TagHelperOutput output)
     {
         var (pageClass, attrs) = ListRender.Page(output);
-        await ListRender.Replace<PemsHelpText>(renderer, output, new HelpTextOptions { As = As, Css = Css, PageClass = pageClass, Attributes = attrs }, await ListRender.Inner(output));
+        await ListRender.Replace<PemsHelpText>(renderer, output, new HelpTextOptions { As = As, Css = ListRender.Fold(Css, pageClass), Attributes = attrs }, await ListRender.Inner(output));
     }
 }
 
@@ -263,7 +263,7 @@ public sealed class PemsTableScrollTagHelper(IPemsComponentRenderer renderer) : 
     public override async Task ProcessAsync(TagHelperContext context, TagHelperOutput output)
     {
         var (pageClass, attrs) = ListRender.Page(output);
-        await ListRender.Replace<PemsTableScroll>(renderer, output, new TableScrollOptions { Css = Css, PageClass = pageClass, Attributes = attrs }, await ListRender.Inner(output));
+        await ListRender.Replace<PemsTableScroll>(renderer, output, new TableScrollOptions { Css = ListRender.Fold(Css, pageClass), Attributes = attrs }, await ListRender.Inner(output));
     }
 }
 
@@ -277,7 +277,7 @@ public sealed class PemsTabContentTagHelper(IPemsComponentRenderer renderer) : T
     public override async Task ProcessAsync(TagHelperContext context, TagHelperOutput output)
     {
         var (pageClass, attrs) = ListRender.Page(output);
-        await ListRender.Replace<PemsTabContent>(renderer, output, new TabContentOptions { Css = Css, PageClass = pageClass, Attributes = attrs }, await ListRender.Inner(output));
+        await ListRender.Replace<PemsTabContent>(renderer, output, new TabContentOptions { Css = ListRender.Fold(Css, pageClass), Attributes = attrs }, await ListRender.Inner(output));
     }
 }
 
@@ -293,7 +293,7 @@ public sealed class PemsTabPaneTagHelper(IPemsComponentRenderer renderer) : TagH
     public override async Task ProcessAsync(TagHelperContext context, TagHelperOutput output)
     {
         var (pageClass, attrs) = ListRender.Page(output);
-        await ListRender.Replace<PemsTabPane>(renderer, output, new TabPaneOptions { Fade = Fade, Active = Active, Css = Css, PageClass = pageClass, Attributes = attrs }, await ListRender.Inner(output));
+        await ListRender.Replace<PemsTabPane>(renderer, output, new TabPaneOptions { Fade = Fade, Active = Active, Css = ListRender.Fold(Css, pageClass), Attributes = attrs }, await ListRender.Inner(output));
     }
 }
 
@@ -310,7 +310,7 @@ public sealed class PemsTabTagHelper(IPemsComponentRenderer renderer) : TagHelpe
     public override async Task ProcessAsync(TagHelperContext context, TagHelperOutput output)
     {
         var (pageClass, attrs) = ListRender.Page(output);
-        await ListRender.Replace<PemsTab>(renderer, output, new TabOptions { Target = Target, Active = Active, Disabled = Disabled, Css = Css, PageClass = pageClass, Attributes = attrs }, await ListRender.Inner(output));
+        await ListRender.Replace<PemsTab>(renderer, output, new TabOptions { Target = Target, Active = Active, Disabled = Disabled, Css = ListRender.Fold(Css, pageClass), Attributes = attrs }, await ListRender.Inner(output));
     }
 }
 
@@ -325,7 +325,7 @@ public sealed class PemsStatTagHelper(IPemsComponentRenderer renderer) : TagHelp
     public override async Task ProcessAsync(TagHelperContext context, TagHelperOutput output)
     {
         var (pageClass, attrs) = ListRender.Page(output);
-        await ListRender.Replace<PemsStat>(renderer, output, new StatOptions { Label = Label, Css = Css, PageClass = pageClass, Attributes = attrs }, await ListRender.Inner(output));
+        await ListRender.Replace<PemsStat>(renderer, output, new StatOptions { Label = Label, Css = ListRender.Fold(Css, pageClass), Attributes = attrs }, await ListRender.Inner(output));
     }
 }
 
@@ -339,7 +339,7 @@ public sealed class PemsStatGridTagHelper(IPemsComponentRenderer renderer) : Tag
     public override async Task ProcessAsync(TagHelperContext context, TagHelperOutput output)
     {
         var (pageClass, attrs) = ListRender.Page(output);
-        await ListRender.Replace<PemsStatGrid>(renderer, output, new StatGridOptions { Css = Css, PageClass = pageClass, Attributes = attrs }, await ListRender.Inner(output));
+        await ListRender.Replace<PemsStatGrid>(renderer, output, new StatGridOptions { Css = ListRender.Fold(Css, pageClass), Attributes = attrs }, await ListRender.Inner(output));
     }
 }
 
@@ -353,7 +353,7 @@ public sealed class PemsMetricTagHelper(IPemsComponentRenderer renderer) : TagHe
     public override async Task ProcessAsync(TagHelperContext context, TagHelperOutput output)
     {
         var (pageClass, attrs) = ListRender.Page(output);
-        await ListRender.Replace<PemsMetric>(renderer, output, new MetricOptions { Css = Css, PageClass = pageClass, Attributes = attrs }, await ListRender.Inner(output));
+        await ListRender.Replace<PemsMetric>(renderer, output, new MetricOptions { Css = ListRender.Fold(Css, pageClass), Attributes = attrs }, await ListRender.Inner(output));
     }
 }
 
@@ -367,7 +367,7 @@ public sealed class PemsPageHeroTagHelper(IPemsComponentRenderer renderer) : Tag
     public override async Task ProcessAsync(TagHelperContext context, TagHelperOutput output)
     {
         var (pageClass, attrs) = ListRender.Page(output);
-        await ListRender.Replace<PemsPageHero>(renderer, output, new PageHeroOptions { Css = Css, PageClass = pageClass, Attributes = attrs }, await ListRender.Inner(output));
+        await ListRender.Replace<PemsPageHero>(renderer, output, new PageHeroOptions { Css = ListRender.Fold(Css, pageClass), Attributes = attrs }, await ListRender.Inner(output));
     }
 }
 
@@ -415,7 +415,7 @@ public sealed class PemsWorkflowHistoryTagHelper(IPemsComponentRenderer renderer
     {
         if (Options is null) throw new InvalidOperationException("pems-workflow-history needs the options attribute.");
         var (pageClass, attrs) = ListRender.Page(output);
-        await ListRender.Replace<PemsWorkflowHistory>(renderer, output, Options with { PageClass = pageClass, Attributes = attrs });
+        await ListRender.Replace<PemsWorkflowHistory>(renderer, output, Options with { Css = ListRender.Fold(Options.Css, pageClass), Attributes = attrs });
     }
 }
 
@@ -431,7 +431,7 @@ public sealed class PemsWorkflowActionBarTagHelper(IPemsComponentRenderer render
     {
         if (Options is null) throw new InvalidOperationException("pems-workflow-action-bar needs the options attribute.");
         var (pageClass, attrs) = ListRender.Page(output);
-        await ListRender.Replace<PemsWorkflowActionBar>(renderer, output, Options with { Antiforgery = Options.Antiforgery ?? PemsRelated.Antiforgery(ViewContext), PageClass = pageClass, Attributes = attrs });
+        await ListRender.Replace<PemsWorkflowActionBar>(renderer, output, Options with { Css = ListRender.Fold(Options.Css, pageClass), Antiforgery = Options.Antiforgery ?? PemsRelated.Antiforgery(ViewContext), Attributes = attrs });
     }
 }
 
@@ -457,7 +457,7 @@ public sealed class PemsUploaderTagHelper(IPemsComponentRenderer renderer, IServ
     {
         var (pageClass, attrs) = ListRender.Page(output);
         var max = MaxMb ?? (services.GetService(typeof(IUploadLimits)) as IUploadLimits)?.MaxFileSizeMb;
-        await ListRender.Replace<PemsUploader>(renderer, output, new UploaderOptions { Name = Name, Id = Id, Accept = Accept, Multiple = Multiple, Required = Required, Size = ComponentSize.Parse(Size), MaxMb = max, Texts = Texts, Css = Css, PageClass = pageClass, Attributes = attrs });
+        await ListRender.Replace<PemsUploader>(renderer, output, new UploaderOptions { Name = Name, Id = Id, Accept = Accept, Multiple = Multiple, Required = Required, Size = ComponentSize.Parse(Size), MaxMb = max, Texts = Texts, Css = ListRender.Fold(Css, pageClass), Attributes = attrs });
     }
 }
 
@@ -473,7 +473,7 @@ public sealed class PemsActionButtonTagHelper(IPemsComponentRenderer renderer) :
     {
         if (Options is null) throw new InvalidOperationException("pems-action-button needs the options attribute.");
         var (pageClass, attrs) = ListRender.Page(output);
-        await ListRender.Replace<PemsActionButton>(renderer, output, Options with { Antiforgery = Options.Antiforgery ?? PemsRelated.Antiforgery(ViewContext), PageClass = pageClass, Attributes = attrs });
+        await ListRender.Replace<PemsActionButton>(renderer, output, Options with { Css = ListRender.Fold(Options.Css, pageClass), Antiforgery = Options.Antiforgery ?? PemsRelated.Antiforgery(ViewContext), Attributes = attrs });
     }
 }
 
@@ -488,7 +488,7 @@ public sealed class PemsCommentsThreadTagHelper(IPemsComponentRenderer renderer)
     {
         if (Options is null) throw new InvalidOperationException("pems-comments-thread needs the options attribute.");
         var (pageClass, attrs) = ListRender.Page(output);
-        await ListRender.Replace<PemsCommentsThread>(renderer, output, Options with { PageClass = pageClass, Attributes = attrs });
+        await ListRender.Replace<PemsCommentsThread>(renderer, output, Options with { Css = ListRender.Fold(Options.Css, pageClass), Attributes = attrs });
     }
 }
 
@@ -503,6 +503,6 @@ public sealed class PemsAuditTrailTagHelper(IPemsComponentRenderer renderer) : T
     {
         if (Options is null) throw new InvalidOperationException("pems-audit-trail needs the options attribute.");
         var (pageClass, attrs) = ListRender.Page(output);
-        await ListRender.Replace<PemsAuditTrail>(renderer, output, Options with { PageClass = pageClass, Attributes = attrs });
+        await ListRender.Replace<PemsAuditTrail>(renderer, output, Options with { Css = ListRender.Fold(Options.Css, pageClass), Attributes = attrs });
     }
 }

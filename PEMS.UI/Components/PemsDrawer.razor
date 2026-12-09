@@ -42,6 +42,6 @@ else
 @code {
     [Parameter, EditorRequired] public DrawerOptions Options { get; set; } = default!;
     [Parameter] public RenderFragment? ChildContent { get; set; }
-    private string FramePanelClass => string.IsNullOrWhiteSpace(Options.CssClass) ? PanelClass : PanelClass + " " + Options.CssClass.Trim();
+    private string FramePanelClass => string.IsNullOrWhiteSpace(Options.Css) ? PanelClass : PanelClass + " " + Options.Css.Trim();
     private string PanelClass => Options.Side == DrawerSide.Start ? "offcanvas offcanvas-start" : "offcanvas offcanvas-end";
 }

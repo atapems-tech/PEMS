@@ -7,7 +7,7 @@ namespace PEMS.UI.Components;
 public sealed record ListFrameOptions
 {
     /// <summary>The page's own classes, kept after the component's.</summary>
-    public string? CssClass { get; init; }
+    public string? Css { get; init; }
     public IReadOnlyDictionary<string, object>? Attributes { get; init; }
 }
 
@@ -19,7 +19,7 @@ public sealed record ListToolbarOptions
     public int? Total { get; init; }
     /// <summary>The localised word for the count, spoken as "Total: 42".</summary>
     public string TotalLabel { get; init; } = "";
-    public string? CssClass { get; init; }
+    public string? Css { get; init; }
     public IReadOnlyDictionary<string, object>? Attributes { get; init; }
 }
 
@@ -49,7 +49,7 @@ public sealed record ListSearchOptions
     public bool LiveFilter { get; init; }
     public string SearchText { get; init; } = "";
     public string SearchCloseText { get; init; } = "";
-    public string? CssClass { get; init; }
+    public string? Css { get; init; }
     public IReadOnlyDictionary<string, object>? Attributes { get; init; }
 }
 
@@ -58,7 +58,7 @@ public sealed record ListToolsOptions
 {
     public string? SearchFor { get; init; }
     public string SearchOpenText { get; init; } = "";
-    public string? CssClass { get; init; }
+    public string? Css { get; init; }
     public IReadOnlyDictionary<string, object>? Attributes { get; init; }
 }
 
@@ -73,7 +73,7 @@ public sealed record ListFiltersOptions
     public string ActiveFiltersText { get; init; } = "";
     public string ResetFiltersText { get; init; } = "";
     public string ApplyFiltersText { get; init; } = "";
-    public string? CssClass { get; init; }
+    public string? Css { get; init; }
     public IReadOnlyDictionary<string, object>? Attributes { get; init; }
 }
 
@@ -101,7 +101,7 @@ public sealed record ListPopoverOptions
     public string Label { get; init; } = "";
     /// <summary>true: the label shows next to the icon like the New button.</summary>
     public bool Primary { get; init; }
-    public string? CssClass { get; init; }
+    public string? Css { get; init; }
     public IReadOnlyDictionary<string, object>? Attributes { get; init; }
 }
 
@@ -141,7 +141,7 @@ public sealed record ListKpisOptions
 {
     public string Id { get; init; } = "";
     public bool Open { get; init; }
-    public string? CssClass { get; init; }
+    public string? Css { get; init; }
     public IReadOnlyDictionary<string, object>? Attributes { get; init; }
 }
 
@@ -152,7 +152,7 @@ public sealed record ListChipsOptions
     public int Count { get; init; }
     public string ActiveFiltersText { get; init; } = "";
     public string ResetAllText { get; init; } = "";
-    public string? CssClass { get; init; }
+    public string? Css { get; init; }
     public IReadOnlyDictionary<string, object>? Attributes { get; init; }
 }
 
@@ -175,7 +175,7 @@ public sealed record ListTableOptions
     public string? ClearHref { get; init; }
     public string NoResultsHint { get; init; } = "";
     public string ClearAllText { get; init; } = "";
-    public string? CssClass { get; init; }
+    public string? Css { get; init; }
     public IReadOnlyDictionary<string, object>? Attributes { get; init; }
 }
 
@@ -184,7 +184,7 @@ public sealed record ListBulkOptions
 {
     public string CountText { get; init; } = "{0}";
     public string Name { get; init; } = "ids";
-    public string? CssClass { get; init; }
+    public string? Css { get; init; }
     public IReadOnlyDictionary<string, object>? Attributes { get; init; }
 }
 
@@ -194,7 +194,7 @@ public sealed record ListMenuOptions
     public string Id { get; init; } = "";
     public string Icon { get; init; } = "bi-three-dots";
     public string Label { get; init; } = "";
-    public string? CssClass { get; init; }
+    public string? Css { get; init; }
     public IReadOnlyDictionary<string, object>? Attributes { get; init; }
 }
 

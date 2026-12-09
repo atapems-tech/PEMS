@@ -6,7 +6,7 @@ namespace PEMS.UI.Components;
 public sealed record CardOptions
 {
     /// <summary>Extra classes the page needs on the card (shadow-sm, border-0, h-100, spacing helpers).</summary>
-    public string? CssClass { get; init; }
+    public string? Css { get; init; }
 }
 
 /// <summary>Inputs of <see cref="PemsProgress"/>: a bar filled to Value of Max. Text between the tag helper tags is shown inside the bar.</summary>
@@ -18,7 +18,7 @@ public sealed record ProgressOptions
     public Tone? Tone { get; init; }
     /// <summary>CSS height of the track, e.g. "8px".</summary>
     public string? Height { get; init; }
-    public string? CssClass { get; init; }
+    public string? Css { get; init; }
     /// <summary>Extra inline style of the track (width, min-width) for layouts the classes do not cover.</summary>
     public string? Style { get; init; }
     public TranslatableText? Label { get; init; }
@@ -34,7 +34,7 @@ public sealed record ProgressSegment(double Value, Tone? Tone);
 public sealed record AccordionOptions
 {
     public required string Id { get; init; }
-    public string? CssClass { get; init; }
+    public string? Css { get; init; }
 }
 
 /// <summary>Inputs of <see cref="PemsAccordionItem"/>: one collapsible item; Target is the id of the collapse panel, ParentId the accordion id.</summary>
@@ -50,7 +50,7 @@ public sealed record AccordionItemOptions
 public sealed record ListGroupOptions
 {
     public bool Flush { get; init; }
-    public string? CssClass { get; init; }
+    public string? Css { get; init; }
 }
 
 /// <summary>Inputs of <see cref="PemsSpinner"/>: an inline busy indicator.</summary>
@@ -60,7 +60,7 @@ public sealed record SpinnerOptions
     public Size Size { get; init; } = Size.Medium;
     public Tone? Tone { get; init; }
     /// <summary>Extra classes (for example <c>d-none</c> for a spinner a script shows while it works).</summary>
-    public string? CssClass { get; init; }
+    public string? Css { get; init; }
     /// <summary>The other attributes of the element (id, role, aria-label), written after the class; a page role replaces the default.</summary>
     public IReadOnlyDictionary<string, object>? Attributes { get; init; }
 }
@@ -71,7 +71,7 @@ public sealed record InfoGridOptions
     /// <summary>"rows" puts each label beside its value; anything else stacks the label over the value.</summary>
     public string? Layout { get; init; }
     /// <summary>The page's own classes, kept after the component's.</summary>
-    public string? CssClass { get; init; }
+    public string? Css { get; init; }
     /// <summary>Other attributes the page wrote on the tag (id, data-*).</summary>
     public IReadOnlyDictionary<string, object>? Attributes { get; init; }
 }
@@ -108,7 +108,7 @@ public sealed record KpiTileOptions
     public bool Compact { get; init; }
     /// <summary>danger, success or warning colours the value.</summary>
     public string? Tone { get; init; }
-    public string? CssClass { get; init; }
+    public string? Css { get; init; }
     public IReadOnlyDictionary<string, object>? Attributes { get; init; }
     /// <summary>How <see cref="Value"/> is shown: empty as given; <c>percent</c> adds a percent sign (the baseline reliability KPIs).</summary>
     public string? Format { get; init; }

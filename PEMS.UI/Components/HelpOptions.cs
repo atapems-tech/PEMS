@@ -18,6 +18,8 @@ public sealed record HelpButtonOptions : FrameOptions
     public TranslatableText Label { get; init; } = TranslatableText.Of(("en", "Help"), ("fa", "راهنما"));
     /// <summary>The tooltip of the button.</summary>
     public TranslatableText Hint { get; init; } = TranslatableText.Of(("en", "Help for this page"), ("fa", "راهنمای این صفحه"));
+    /// <summary>The shared css setting: extra classes after the component's own.</summary>
+    public string? Css { get; init; }
 }
 
 /// <summary>Inputs of <see cref="PemsHelpDrawer"/>.</summary>
@@ -41,4 +43,6 @@ public sealed record HelpDrawerOptions : FrameOptions
     public TranslatableText RelatedText { get; init; } = TranslatableText.Of(("en", "Related"), ("fa", "مرتبط"));
     public TranslatableText OpenText { get; init; } = TranslatableText.Of(("en", "Open full article"), ("fa", "باز کردن مقاله‌ی کامل"));
     public TranslatableText ErrorText { get; init; } = TranslatableText.Of(("en", "Could not load Help content."), ("fa", "بارگذاری محتوای راهنما ممکن نشد."));
+    /// <summary>The shared css setting: extra classes after the component's own.</summary>
+    public string? Css { get; init; }
 }

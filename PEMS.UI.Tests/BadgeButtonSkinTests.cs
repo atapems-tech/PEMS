@@ -65,7 +65,7 @@ public sealed class BadgeButtonSkinTests
     [InlineData(Tone.Success, Size.Small, false, null, "btn btn-sm btn-success")]
     [InlineData(Tone.Warning, Size.Medium, false, null, "btn btn-warning")]
     public void The_button_classes_are_the_ones_the_pages_wrote(Tone tone, Size size, bool outline, string? css, string expected)
-        => Assert.Equal(expected, ButtonState.From(new ButtonOptions { Label = "Go", Tone = tone, Size = size, Outline = outline, CssClass = css }).Css);
+        => Assert.Equal(expected, ButtonState.From(new ButtonOptions { Label = "Go", Tone = tone, Size = size, Outline = outline, Css = css }).Css);
 
     [Fact]
     public void The_pems_button_skin_keeps_the_library_classes()

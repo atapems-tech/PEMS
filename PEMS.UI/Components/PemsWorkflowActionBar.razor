@@ -3,11 +3,11 @@
 @inject IPemsLocale Locale
 @if (Options.Actions.Count == 0)
 {
-    <div @attributes="Options.Attributes" class="@Join("pems-wfa pems-wfa--none text-muted", Options.Css, Options.PageClass)">@Locale.Text(Options.None)</div>
+    <div @attributes="Options.Attributes" class="@Join("pems-wfa pems-wfa--none text-muted", Options.Css)">@Locale.Text(Options.None)</div>
 }
 else
 {
-    <form @attributes="Options.Attributes" action="@Options.Action" method="post" class="@Join("pems-wfa", Options.Css, Options.PageClass)">
+    <form @attributes="Options.Attributes" action="@Options.Action" method="post" class="@Join("pems-wfa", Options.Css)">
         @if (Options.Antiforgery is not null) { <input type="hidden" name="@Options.Antiforgery.Name" value="@Options.Antiforgery.Token" /> }
         @foreach (var f in Options.Fields) { <input type="hidden" name="@f.Key" value="@f.Value" /> }
         <label class="pems-wfa__label">@Locale.Text(Options.CommentLabel)<textarea name="comment" class="form-control" rows="2" maxlength="2000" placeholder="@(Options.CommentHint is null ? null : Locale.Text(Options.CommentHint))"></textarea></label>

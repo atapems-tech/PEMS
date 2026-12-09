@@ -13,7 +13,7 @@ internal static class ControlTagHelper
     {
         Kind = kind,
         Size = ComponentSize.Parse(size),
-        CssClass = css
+        Css = css
     };
 
     /// <summary>
@@ -63,7 +63,7 @@ public sealed class PemsInputTagHelper(IHtmlGenerator generator, IPemsComponentR
         if (ReadOnly) output.Attributes.SetAttribute("readonly", "readonly");
         if (Required) output.Attributes.SetAttribute("required", "required");
         var (css, attrs) = ListRender.Page(output);
-        await ListRender.Replace<PemsInput>(renderer, output, new InputOptions { Kind = Kind, Size = ComponentSize.Parse(Size), Css = Css, PageClass = css, Attributes = attrs });
+        await ListRender.Replace<PemsInput>(renderer, output, new InputOptions { Kind = Kind, Size = ComponentSize.Parse(Size), Css = ListRender.Fold(Css, css), Attributes = attrs });
     }
 }
 
@@ -83,7 +83,7 @@ public sealed class PemsSelectTagHelper(IHtmlGenerator generator, IPemsComponent
         else ControlTagHelper.Restore(output, ("name", Name));
         if (Disabled) output.Attributes.SetAttribute("disabled", "disabled");
         var (css, attrs) = ListRender.Page(output);
-        await ListRender.Replace<PemsSelect>(renderer, output, new SelectOptions { Size = ComponentSize.Parse(Size), Css = Css, PageClass = css, Attributes = attrs }, await ListRender.InnerAfterFramework(output));
+        await ListRender.Replace<PemsSelect>(renderer, output, new SelectOptions { Size = ComponentSize.Parse(Size), Css = ListRender.Fold(Css, css), Attributes = attrs }, await ListRender.InnerAfterFramework(output));
     }
 }
 
@@ -100,7 +100,7 @@ public sealed class PemsTextAreaTagHelper(IHtmlGenerator generator, IPemsCompone
         if (For is not null) base.Process(context, output);
         else ControlTagHelper.Restore(output, ("name", Name));
         var (css, attrs) = ListRender.Page(output);
-        await ListRender.Replace<PemsTextarea>(renderer, output, new TextareaOptions { Size = ComponentSize.Parse(Size), Css = Css, PageClass = css, Attributes = attrs }, await ListRender.InnerAfterFramework(output));
+        await ListRender.Replace<PemsTextarea>(renderer, output, new TextareaOptions { Size = ComponentSize.Parse(Size), Css = ListRender.Fold(Css, css), Attributes = attrs }, await ListRender.InnerAfterFramework(output));
     }
 }
 
@@ -120,7 +120,7 @@ public sealed class PemsLabelTagHelper(IHtmlGenerator generator, IPemsComponentR
     {
         if (For is not null) await base.ProcessAsync(context, output);
         var (css, attrs) = ListRender.Page(output);
-        await ListRender.Replace<PemsFormLabel>(renderer, output, new FormLabelOptions { As = As, Css = Css, PageClass = css, Attributes = attrs }, await ListRender.InnerAfterFramework(output));
+        await ListRender.Replace<PemsFormLabel>(renderer, output, new FormLabelOptions { As = As, Css = ListRender.Fold(Css, css), Attributes = attrs }, await ListRender.InnerAfterFramework(output));
     }
 }
 
@@ -138,6 +138,6 @@ public sealed class PemsValidationSummaryTagHelper(IHtmlGenerator generator, IPe
     {
         base.Process(context, output);
         var (css, attrs) = ListRender.Page(output);
-        await ListRender.Replace<PemsValidationSummary>(renderer, output, new ValidationSummaryOptions { Css = Css, PageClass = css, Attributes = attrs }, await ListRender.InnerAfterFramework(output));
+        await ListRender.Replace<PemsValidationSummary>(renderer, output, new ValidationSummaryOptions { Css = ListRender.Fold(Css, css), Attributes = attrs }, await ListRender.InnerAfterFramework(output));
     }
 }

@@ -74,6 +74,8 @@ public sealed record OrgChartOptions : FrameOptions
     /// <summary>SCRUM-1016 (R3 of the Typed Baseline, the baseline Admin position chart): the chart is drawn from the flat rows of a data source instead of the team tree;
     /// null keeps the team tree of <see cref="TreeUrl"/>.</summary>
     public OrgChartRows? Rows { get; init; }
+    /// <summary>The shared css setting: extra classes after the component's own.</summary>
+    public string? Css { get; init; }
 }
 
 /// <summary>Read-only d3-org-chart settings exposed by the registered component, never by a page-specific script.</summary>

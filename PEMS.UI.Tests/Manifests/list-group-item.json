@@ -24,12 +24,6 @@
       "as": {
         "type": "string"
       },
-      "pageClass": {
-        "type": [
-          "string",
-          "null"
-        ]
-      },
       "attributes": {
         "type": [
           "object",

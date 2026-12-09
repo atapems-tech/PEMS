@@ -9,7 +9,7 @@
   "options": {
     "type": "object",
     "properties": {
-      "cssClass": {
+      "css": {
         "type": [
           "string",
           "null"
@@ -39,6 +39,6 @@
     }
   ],
   "sample": {
-    "cssClass": "shadow-sm"
+    "css": "shadow-sm"
   }
 }

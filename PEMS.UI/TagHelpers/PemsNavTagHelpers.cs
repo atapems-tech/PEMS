@@ -45,7 +45,7 @@ public sealed class PemsDropdownMenuTagHelper(IPemsComponentRenderer renderer) :
     public override async Task ProcessAsync(TagHelperContext context, TagHelperOutput output)
     {
         var (css, attrs) = ListRender.Page(output);
-        await ListRender.Replace<PemsDropdownMenu>(renderer, output, new DropdownMenuOptions { End = End, Css = Css, As = As, PageClass = css, Attributes = attrs }, await ListRender.Inner(output));
+        await ListRender.Replace<PemsDropdownMenu>(renderer, output, new DropdownMenuOptions { End = End, Css = ListRender.Fold(Css, css), As = As, Attributes = attrs }, await ListRender.Inner(output));
     }
 }
 
@@ -60,7 +60,7 @@ public sealed class PemsNavTagHelper(IPemsComponentRenderer renderer) : TagHelpe
     public override async Task ProcessAsync(TagHelperContext context, TagHelperOutput output)
     {
         var (css, attrs) = ListRender.Page(output);
-        await ListRender.Replace<PemsNav>(renderer, output, new NavOptions { Kind = Kind, Css = Css, PageClass = css, Attributes = attrs }, await ListRender.Inner(output));
+        await ListRender.Replace<PemsNav>(renderer, output, new NavOptions { Kind = Kind, Css = ListRender.Fold(Css, css), Attributes = attrs }, await ListRender.Inner(output));
     }
 }
 
@@ -74,7 +74,7 @@ public sealed class PemsBreadcrumbTagHelper(IPemsComponentRenderer renderer) : T
     public override async Task ProcessAsync(TagHelperContext context, TagHelperOutput output)
     {
         var (css, attrs) = ListRender.Page(output);
-        await ListRender.Replace<PemsCrumbTrail>(renderer, output, new CrumbTrailOptions { Css = Css, PageClass = css, Attributes = attrs }, await ListRender.Inner(output));
+        await ListRender.Replace<PemsCrumbTrail>(renderer, output, new CrumbTrailOptions { Css = ListRender.Fold(Css, css), Attributes = attrs }, await ListRender.Inner(output));
     }
 }
 
@@ -96,7 +96,7 @@ public sealed class PemsTableFrameTagHelper(IPemsComponentRenderer renderer) : T
     public override async Task ProcessAsync(TagHelperContext context, TagHelperOutput output)
     {
         var (css, attrs) = ListRender.Page(output);
-        await ListRender.Replace<PemsTableFrame>(renderer, output, new TableFrameOptions { Kind = Kind, Size = ComponentSize.Parse(Size), Css = Css, PageClass = css, Attributes = attrs }, await ListRender.Inner(output));
+        await ListRender.Replace<PemsTableFrame>(renderer, output, new TableFrameOptions { Kind = Kind, Size = ComponentSize.Parse(Size), Css = ListRender.Fold(Css, css), Attributes = attrs }, await ListRender.Inner(output));
     }
 }
 
@@ -120,7 +120,7 @@ public sealed class PemsListGroupItemTagHelper(IHtmlGenerator generator, IPemsCo
         if (Action is not null || Controller is not null || Area is not null || Page is not null || PageHandler is not null || Route is not null || Host is not null || Protocol is not null || Fragment is not null)
             base.Process(context, output);
         var (css, attrs) = ListRender.Page(output);
-        await ListRender.Replace<PemsListGroupItem>(renderer, output, new ListGroupItemOptions { Action = IsAction, Active = Active, Css = Css, As = As, PageClass = css, Attributes = attrs }, await ListRender.Inner(output));
+        await ListRender.Replace<PemsListGroupItem>(renderer, output, new ListGroupItemOptions { Action = IsAction, Active = Active, Css = ListRender.Fold(Css, css), As = As, Attributes = attrs }, await ListRender.Inner(output));
     }
 }
 
@@ -135,7 +135,7 @@ public sealed class PemsToastTagHelper(IPemsComponentRenderer renderer) : TagHel
     public override async Task ProcessAsync(TagHelperContext context, TagHelperOutput output)
     {
         var (css, attrs) = ListRender.Page(output);
-        await ListRender.Replace<PemsToast>(renderer, output, new ToastOptions { Tone = Tone, Css = Css, PageClass = css, Attributes = attrs }, await ListRender.Inner(output));
+        await ListRender.Replace<PemsToast>(renderer, output, new ToastOptions { Tone = Tone, Css = ListRender.Fold(Css, css), Attributes = attrs }, await ListRender.Inner(output));
     }
 }
 
@@ -166,6 +166,6 @@ public sealed class PemsNavLinkTagHelper(IHtmlGenerator generator, IPemsComponen
             all["target"] = "_blank"; all["rel"] = "noopener";
             attrs = all;
         }
-        await ListRender.Replace<PemsNavLink>(renderer, output, new NavLinkOptions { Item = Item, Sub = Sub, Active = Active, Css = Css, PageClass = css, Attributes = attrs }, await ListRender.Inner(output));
+        await ListRender.Replace<PemsNavLink>(renderer, output, new NavLinkOptions { Item = Item, Sub = Sub, Active = Active, Css = ListRender.Fold(Css, css), Attributes = attrs }, await ListRender.Inner(output));
     }
 }
