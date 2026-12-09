@@ -43,8 +43,8 @@ public sealed record TableFrameOptions : FrameOptions
 {
     /// <summary>enterprise adds table-enterprise.</summary>
     public string? Kind { get; init; }
-    /// <summary>small adds table-sm.</summary>
-    public string? Scale { get; init; }
+    /// <summary>sm adds table-sm (the shared size setting; md and lg write nothing).</summary>
+    public Size Size { get; init; } = Size.Medium;
     public string? Css { get; init; }
 }
 
@@ -70,7 +70,7 @@ public sealed record ButtonFrameOptions : FrameOptions
 {
     /// <summary>neutral, primary, danger, success, warning, info, light or dark; "none" when the page passes the colour class in <see cref="Css"/>.</summary>
     public string Tone { get; init; } = "primary";
-    public string Size { get; init; } = "medium";
+    public Size Size { get; init; } = Size.Medium;
     public bool Outline { get; init; }
     public string? Css { get; init; }
     public bool Disabled { get; init; }
@@ -127,22 +127,24 @@ public sealed record InputOptions : FrameOptions
 {
     /// <summary>text (default) or check.</summary>
     public string Kind { get; init; } = "text";
-    /// <summary>small or large; empty for the default size.</summary>
-    public string? Scale { get; init; }
+    /// <summary>The shared size setting: sm, md (default) or lg.</summary>
+    public Size Size { get; init; } = Size.Medium;
     public string? Css { get; init; }
 }
 
 /// <summary>Inputs of <see cref="PemsSelect"/>: the select element; the option list (from the page or from asp-items) is the child content.</summary>
 public sealed record SelectOptions : FrameOptions
 {
-    public string? Scale { get; init; }
+    /// <summary>The shared size setting: sm, md (default) or lg.</summary>
+    public Size Size { get; init; } = Size.Medium;
     public string? Css { get; init; }
 }
 
 /// <summary>Inputs of <see cref="PemsTextarea"/>: the textarea element; its text is the child content.</summary>
 public sealed record TextareaOptions : FrameOptions
 {
-    public string? Scale { get; init; }
+    /// <summary>The shared size setting: sm, md (default) or lg.</summary>
+    public Size Size { get; init; } = Size.Medium;
     public string? Css { get; init; }
 }
 
@@ -223,8 +225,8 @@ public sealed record PagerOptions : FrameOptions
     public int Current { get; init; } = 1;
     public int Total { get; init; } = 1;
     public string Href { get; init; } = "?page={page}";
-    /// <summary>small or large; empty for the default size.</summary>
-    public string? Scale { get; init; }
+    /// <summary>The shared size setting: sm, md (default) or lg.</summary>
+    public Size Size { get; init; } = Size.Medium;
     public string? Css { get; init; }
 }
 

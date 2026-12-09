@@ -26,10 +26,11 @@
       "href": {
         "type": "string"
       },
-      "scale": {
-        "type": [
-          "string",
-          "null"
+      "size": {
+        "enum": [
+          "sm",
+          "md",
+          "lg"
         ]
       },
       "css": {
@@ -71,7 +72,7 @@
     "current": 2,
     "total": 5,
     "href": "/items?page={page}",
-    "scale": "small",
+    "size": "sm",
     "css": "mb-0"
   }
 }

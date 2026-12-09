@@ -92,7 +92,7 @@ public sealed class BlockComponentsTests
     [Fact]
     public async Task Modal_frame_wraps_the_page_markup_and_keeps_its_attributes()
         => Assert.Equal("<div id=\"m1\" class=\"modal fade\" tabindex=\"-1\" aria-hidden=\"true\"><div class=\"modal-dialog modal-lg modal-dialog-scrollable\"><div class=\"modal-content\"><form>x</form></div></div></div>",
-            await Run(r => new PemsModalTagHelper(r) { Size = "large", DialogCss = "modal-dialog-scrollable" }, "pems-modal", "<form>x</form>",
+            await Run(r => new PemsModalTagHelper(r) { Size = "lg", DialogCss = "modal-dialog-scrollable" }, "pems-modal", "<form>x</form>",
                 attributes: [new("id", "m1"), new("tabindex", "-1"), new("aria-hidden", "true")]));
 
     [Fact]
@@ -115,7 +115,7 @@ public sealed class BlockComponentsTests
     [Fact]
     public async Task Spinner_keeps_its_id_label_and_extra_classes()
         => Assert.Equal("<div class=\"spinner-border spinner-border-sm text-secondary d-none\" role=\"status\" aria-hidden=\"true\" id=\"permBusy\" aria-label=\"Saving\"></div>",
-            await Run(r => new PemsSpinnerTagHelper(r) { Size = "small", Tone = "neutral", Css = "d-none" }, "pems-spinner", "", attributes: [new("id", "permBusy"), new("aria-label", "Saving")]));
+            await Run(r => new PemsSpinnerTagHelper(r) { Size = "sm", Tone = "neutral", Css = "d-none" }, "pems-spinner", "", attributes: [new("id", "permBusy"), new("aria-label", "Saving")]));
 
     [Fact]
     public async Task A_stacked_progress_writes_the_extra_bars_after_the_main_one()

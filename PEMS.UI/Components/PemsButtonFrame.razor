@@ -25,7 +25,7 @@ else
     {
         Label = "",
         Tone = Options.Tone.Equals("none", StringComparison.OrdinalIgnoreCase) ? null : Enum.Parse<Tone>(Options.Tone, ignoreCase: true),
-        Size = Enum.Parse<Size>(Options.Size, ignoreCase: true),
+        Size = Options.Size,
         Outline = Options.Outline,
         CssClass = Options.Css
     }).Css;

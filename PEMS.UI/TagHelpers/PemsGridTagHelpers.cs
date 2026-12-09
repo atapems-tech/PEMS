@@ -164,7 +164,7 @@ public sealed class PemsCheckRowTagHelper(IPemsComponentRenderer renderer) : Tag
     }
 }
 
-/// <summary>Page-number links: <c>&lt;pems-pager current="2" total="5" href="/items?page={page}" scale="small" css="mb-0" /&gt;</c> (<c>{page}</c> is replaced by each page number).</summary>
+/// <summary>Page-number links: <c>&lt;pems-pager current="2" total="5" href="/items?page={page}" size="sm" css="mb-0" /&gt;</c> (<c>{page}</c> is replaced by each page number).</summary>
 [HtmlTargetElement("pems-pager")]
 [PemsFacade(UiKeys.Pager)]
 public sealed class PemsPagerTagHelper(IPemsComponentRenderer renderer) : TagHelper
@@ -172,13 +172,13 @@ public sealed class PemsPagerTagHelper(IPemsComponentRenderer renderer) : TagHel
     [HtmlAttributeName("current")] public int Current { get; set; } = 1;
     [HtmlAttributeName("total")] public int Total { get; set; } = 1;
     [HtmlAttributeName("href")] public string Href { get; set; } = "?page={page}";
-    [HtmlAttributeName("scale")] public string? Scale { get; set; }
+    [HtmlAttributeName("size")] public string? Size { get; set; }
     [HtmlAttributeName("css")] public string? Css { get; set; }
 
     public override async Task ProcessAsync(TagHelperContext context, TagHelperOutput output)
     {
         var (pageClass, attrs) = ListRender.Page(output);
-        await ListRender.Replace<PemsPager>(renderer, output, new PagerOptions { Current = Current, Total = Total, Href = Href, Scale = Scale, Css = Css, PageClass = pageClass, Attributes = attrs });
+        await ListRender.Replace<PemsPager>(renderer, output, new PagerOptions { Current = Current, Total = Total, Href = Href, Size = ComponentSize.Parse(Size), Css = Css, PageClass = pageClass, Attributes = attrs });
     }
 }
 
@@ -448,7 +448,7 @@ public sealed class PemsUploaderTagHelper(IPemsComponentRenderer renderer, IServ
     [HtmlAttributeName("accept")] public string? Accept { get; set; }
     [HtmlAttributeName("multiple")] public bool Multiple { get; set; }
     [HtmlAttributeName("required")] public bool Required { get; set; }
-    [HtmlAttributeName("scale")] public string? Scale { get; set; }
+    [HtmlAttributeName("size")] public string? Size { get; set; }
     [HtmlAttributeName("max-mb")] public int? MaxMb { get; set; }
     [HtmlAttributeName("css")] public string? Css { get; set; }
     [HtmlAttributeName("texts")] public UploaderTexts? Texts { get; set; }
@@ -457,7 +457,7 @@ public sealed class PemsUploaderTagHelper(IPemsComponentRenderer renderer, IServ
     {
         var (pageClass, attrs) = ListRender.Page(output);
         var max = MaxMb ?? (services.GetService(typeof(IUploadLimits)) as IUploadLimits)?.MaxFileSizeMb;
-        await ListRender.Replace<PemsUploader>(renderer, output, new UploaderOptions { Name = Name, Id = Id, Accept = Accept, Multiple = Multiple, Required = Required, Scale = Scale, MaxMb = max, Texts = Texts, Css = Css, PageClass = pageClass, Attributes = attrs });
+        await ListRender.Replace<PemsUploader>(renderer, output, new UploaderOptions { Name = Name, Id = Id, Accept = Accept, Multiple = Multiple, Required = Required, Size = ComponentSize.Parse(Size), MaxMb = max, Texts = Texts, Css = Css, PageClass = pageClass, Attributes = attrs });
     }
 }
 

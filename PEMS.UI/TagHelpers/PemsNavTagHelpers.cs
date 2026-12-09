@@ -79,7 +79,7 @@ public sealed class PemsBreadcrumbTagHelper(IPemsComponentRenderer renderer) : T
 }
 
 /// <summary>
-/// MVC facade for the table element: <c>&lt;pems-table kind="enterprise" scale="small" css="mb-0" id="items"&gt;thead and tbody&lt;/pems-table&gt;</c> writes
+/// MVC facade for the table element: <c>&lt;pems-table kind="enterprise" size="sm" css="mb-0" id="items"&gt;thead and tbody&lt;/pems-table&gt;</c> writes
 /// <c>&lt;table class="table table-enterprise table-sm mb-0"&gt;</c>. Rows stay page markup; every other attribute (id, data-*) is kept.
 /// A record list uses the pems-list family instead.
 /// </summary>
@@ -89,14 +89,14 @@ public sealed class PemsTableFrameTagHelper(IPemsComponentRenderer renderer) : T
 {
     /// <summary>enterprise adds table-enterprise; plain writes no Bootstrap table class (the page's own table style); empty for the Bootstrap table.</summary>
     [HtmlAttributeName("kind")] public string? Kind { get; set; }
-    /// <summary>small adds table-sm.</summary>
-    [HtmlAttributeName("scale")] public string? Scale { get; set; }
+    /// <summary>The shared size setting: sm adds table-sm.</summary>
+    [HtmlAttributeName("size")] public string? Size { get; set; }
     [HtmlAttributeName("css")] public string? Css { get; set; }
 
     public override async Task ProcessAsync(TagHelperContext context, TagHelperOutput output)
     {
         var (css, attrs) = ListRender.Page(output);
-        await ListRender.Replace<PemsTableFrame>(renderer, output, new TableFrameOptions { Kind = Kind, Scale = Scale, Css = Css, PageClass = css, Attributes = attrs }, await ListRender.Inner(output));
+        await ListRender.Replace<PemsTableFrame>(renderer, output, new TableFrameOptions { Kind = Kind, Size = ComponentSize.Parse(Size), Css = Css, PageClass = css, Attributes = attrs }, await ListRender.Inner(output));
     }
 }
 

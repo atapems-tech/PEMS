@@ -14,9 +14,9 @@
       },
       "size": {
         "enum": [
-          "small",
-          "medium",
-          "large"
+          "sm",
+          "md",
+          "lg"
         ]
       },
       "tone": {
@@ -62,7 +62,7 @@
     }
   ],
   "sample": {
-    "size": "small",
+    "size": "sm",
     "tone": "neutral"
   }
 }
