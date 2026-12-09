@@ -2,7 +2,7 @@
   "kind": "action",
   "key": "profile-signature-save",
   "appKey": "core",
-  "version": 1,
+  "version": 2,
   "title": {
     "en": "Save my signature",
     "fa": "ذخیره امضای من"
@@ -13,13 +13,20 @@
   },
   "payload": {
     "kind": "handler",
-    "handler": "operation.invoke",
+    "handler": "image.save",
     "parameters": {
-      "model": "MyProfile",
-      "action": "SaveSignature",
-      "args": {
-        "userName": "context:userName",
-        "signatureDataUrl": "field:signatureDataUrl"
+      "field": "signatureDataUrl",
+      "source": "drawn",
+      "folder": "signatures",
+      "row": {
+        "entity": "Employee",
+        "property": "SignaturePath",
+        "owner": "EmployeeId",
+        "user": "employee"
+      },
+      "noRow": {
+        "en": "No employee is linked to your account; to save a photo or a signature your account must be linked to an Employee record.",
+        "fa": "کارمند مرتبط با این حساب کاربری یافت نشد - برای ثبت عکس/امضا باید حساب شما به یک رکورد Employee وصل باشد."
       }
     },
     "success": {
