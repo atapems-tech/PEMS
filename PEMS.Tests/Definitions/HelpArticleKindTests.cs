@@ -50,6 +50,35 @@ public sealed class HelpArticleKindTests
     }
 
     [Fact]
+    public void SCRUM_1232_a_bundle_holds_the_category_once_and_gives_the_same_articles()
+    {
+        var article = (JsonObject)JsonNode.Parse(Sample)!;
+        var inner = (JsonObject)article.DeepClone();
+        inner.Remove("category"); inner.Remove("categoryTitle");
+        var second = (JsonObject)inner.DeepClone();
+        second["code"] = "TL-PROC-02"; second["related"] = new JsonArray("TL-PROC-01");
+        var bundle = new JsonObject { ["category"] = "tool-loans", ["categoryTitle"] = article["categoryTitle"]!.DeepClone(), ["categoryIcon"] = "bi-tools", ["articles"] = new JsonArray(inner, second) };
+        var json = bundle.ToJsonString();
+
+        Assert.Empty(Check(json));
+        var articles = HelpArticleKind.Articles(bundle);
+        Assert.Equal(new[] { "TL-PROC-01", "TL-PROC-02" }, articles.Select(a => a["code"]!.GetValue<string>()));
+        Assert.All(articles, a => Assert.Equal("bi-tools", a["categoryIcon"]!.GetValue<string>()));
+        // the article of the bundle compares equal to the same article in its own file, so a stored article is not rewritten
+        Assert.Equal(HelpArticleKind.Values(article), HelpArticleKind.Values(articles[0]));
+        Assert.Contains(new HelpArticleKind().References(json), r => r.ToKey == "TL-PROC-02");
+        Assert.Contains(new HelpArticleKind().References(json), r => r.ToKey == "TL-PROC-01");
+        // the one-article shape stays valid
+        Assert.Single(HelpArticleKind.Articles(article));
+        Assert.False(HelpArticleKind.IsBundle(article));
+        // a bad article is pointed at inside the bundle; a repeated code and an unknown bundle property are refused
+        Assert.Contains(Check(json.Replace("\"Workflow\"", "\"Essay\"")), e => e.Pointer == "/articles/0/type");
+        Assert.Contains(Check(json.Replace("\"TL-PROC-02\",", "\"TL-PROC-01\",")), e => e.Pointer == "/articles/1/code" && e.Code == "duplicate-key");
+        Assert.Contains(Check(json.Replace("\"categoryIcon\":", "\"logo\":\"x\",\"categoryIcon\":")), e => e.Pointer == "/logo");
+        Assert.Contains(Check("{\"category\":\"tool-loans\",\"articles\":[]}"), e => e.Pointer == "/articles");
+    }
+
+    [Fact]
     public void The_applier_compares_every_text_per_language()
     {
         var values = HelpArticleKind.Values((JsonObject)JsonNode.Parse(Sample)!);

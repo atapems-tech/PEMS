@@ -1,0 +1,122 @@
+{
+  "kind": "help-article",
+  "key": "help-disciplines",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Discipline Guides",
+    "fa": "راهنمای دیسیپلین‌ها"
+  },
+  "payload": {
+    "category": "disciplines",
+    "categoryTitle": {
+      "en": "Discipline Guides",
+      "fa": "راهنمای دیسیپلین‌ها"
+    },
+    "categoryIcon": "bi-diagram-2",
+    "categoryOrder": 8,
+    "articles": [
+      {
+        "code": "discipline-instrumentation-control",
+        "type": "DisciplineGuide",
+        "order": 0,
+        "title": {
+          "fa": "ابزار دقیق و کنترل",
+          "en": "Instrumentation & Control"
+        },
+        "summary": {
+          "fa": "کالیبراسیون، آلارم/علت‌واثر، حلقه‌های کنترل و یک مقدار SIL ثبت‌شده - نه مدیریت کامل چرخه‌ی عمر SIS.",
+          "en": "Calibration, alarms/cause-and-effect, control loops and a captured SIL value - not full SIS lifecycle management."
+        },
+        "body": {
+          "fa": "<p><strong>دغدغه‌های معمول:</strong> مشخصه‌گذاری ابزار دقیق میدانی، کالیبراسیون، نقاط تنظیم آلارم/تریپ، منطق علت‌واثر، پیکربندی حلقه‌ی کنترل، و یکپارچگیِ کارکرد ایمنی ابزاری (SIL).</p><p><strong>عملکرد PEMS (تاییدشده):</strong> صفحه‌ی پاسپورت ابزار دقیق - تاریخچه‌ی کالیبراسیونِ فقط-افزایشی با تاریخ‌های سررسید کش‌شده، آلارم‌ها با رکوردهای علت‌واثر (شامل اقدامات Trip/Shutdown)، یک حلقه‌ی کنترل به‌ازای هر ابزار، نقاط I/O، و یک فیلد SIL ثبت‌شده روی رکورد ابزار.</p><p><strong>محدودیت صریح:</strong> PEMS یک مقدار SIL را ثبت می‌کند اما تایید/محاسبه‌ی SIL یا مدیریت کامل چرخه‌ی عمر سیستم ابزاردقیقِ ایمنی طبق روش‌شناسی IEC 61508/61511 را پیاده‌سازی نمی‌کند.</p>",
+          "en": "<p><strong>Typical concerns:</strong> field instrument specification, calibration, alarm/trip setpoints, cause-and-effect logic, control loop configuration, and safety instrumented function integrity (SIL).</p><p><strong>PEMS functionality (verified):</strong> the Instrument Passport page - append-only calibration history with cached next-due dates, alarms with Cause &amp; Effect entries (including Trip/Shutdown actions), one Control Loop per instrument, I/O Points, and a captured SIL field on the instrument record. A Cause &amp; Effect entry can directly raise a Work Request.</p><p><strong>Explicit limitation:</strong> PEMS captures a SIL value but does not implement SIL verification/calculation or full Safety Instrumented System lifecycle management per IEC 61508/61511 methodology - see the linked standard references.</p>"
+        },
+        "keywords": {
+          "fa": "ابزار دقیق,کنترل,sil",
+          "en": "instrumentation,control,sil,calibration,alarm"
+        },
+        "related": [
+          "instrument-passport",
+          "concept-isolation-loto"
+        ]
+      },
+      {
+        "code": "discipline-reliability-maintenance",
+        "type": "DisciplineGuide",
+        "order": 1,
+        "title": {
+          "fa": "قابلیت‌اطمینان و نگهداری",
+          "en": "Reliability & Maintenance"
+        },
+        "summary": {
+          "fa": "FMEA/RCM/بحرانی‌بودن با یک خط‌لوله‌ی واقعیِ تصمیم‌تاییدشده-تا-استراتژی - روش‌شناسیِ پروژه‌ای، نه پیاده‌سازیِ تاییدشده‌ی یک استاندارد.",
+          "en": "FMEA/RCM/Criticality with a real approved-decision-to-strategy pipeline - a project-defined methodology, not a certified standard implementation."
+        },
+        "body": {
+          "fa": "<p><strong>دغدغه‌های معمول:</strong> شناسایی حالت خرابی، رتبه‌بندی بحرانی‌بودن، انتخاب استراتژی نگهداری، تاریخچه‌ی قابلیت‌اطمینان تجهیز، و داده‌ی چرخه‌ی عمر دارایی.</p><p><strong>عملکرد PEMS (تاییدشده):</strong> خط‌لوله‌ی کامل FMEA → RCM → تصمیمِ Apply‌شده → استراتژی نگهداری واقعی؛ گردش‌کار ارزیابی بحرانی‌بودن با قاعده‌ی مستندشده‌ی «بدترین بُعد حاکم است»؛ تولید دستور کار از استراتژی/برنامه‌ی نگهداری؛ ماژول قابلیت‌اطمینان (شبیه‌سازی RAM، پایش وضعیت، بینش‌های تولیدشده با AI).</p><p><strong>محدودیت صریح:</strong> روش‌شناسی‌های امتیازدهی (RPN، بحرانی‌بودن) قراردادهای تعریف‌شده‌ی PEMS متاثر از رویه‌ی رایج صنعت‌اند - نه پیاده‌سازیِ تاییدشده‌ی ISO 14224، SAE JA1011/JA1012 یا ISO 55000.</p>",
+          "en": "<p><strong>Typical concerns:</strong> failure mode identification, criticality ranking, maintenance strategy selection, equipment reliability history, and asset lifecycle data.</p><p><strong>PEMS functionality (verified):</strong> a full FMEA → RCM → applied-Decision → real Maintenance Strategy pipeline; a Criticality Assessment workflow with a documented worst-dimension-governs scoring rule (PEMS-CRIT-1.0); Maintenance Strategy/Plan generation of Work Orders; a Reliability module (RAM simulation, condition monitoring, AI-generated insights) covering equipment/class-level KPIs.</p><p><strong>Explicit limitation:</strong> the scoring methodologies (RPN, Criticality) are PEMS-defined conventions informed by common industry practice - not certified implementations of ISO 14224, SAE JA1011/JA1012 or ISO 55000. See the linked standard references for what those actually require.</p>"
+        },
+        "keywords": {
+          "fa": "قابلیت اطمینان,نگهداری,rcm,fmea",
+          "en": "reliability,maintenance,rcm,fmea,criticality"
+        },
+        "related": [
+          "rcm-fmea-overview",
+          "criticality-assessment-overview",
+          "concept-maintenance-strategy"
+        ]
+      },
+      {
+        "code": "discipline-quality",
+        "type": "DisciplineGuide",
+        "order": 2,
+        "title": {
+          "fa": "کیفیت",
+          "en": "Quality"
+        },
+        "summary": {
+          "fa": "ITP و NCR، شامل یک دروازه‌ی تایید Critical که مستقیماً در کد به ISO 9001 بند ۸.۷ ارجاع داده شده.",
+          "en": "ITP and NCR, including a real ISO 9001 §8.7-referenced Critical-approval gate cited directly in the code."
+        },
+        "body": {
+          "fa": "<p><strong>دغدغه‌های معمول:</strong> برنامه‌ریزی بازرسی و آزمون، نقاط توقف، Disposition و بستن عدم‌انطباق، و KPI های کیفیت.</p><p><strong>عملکرد PEMS (تاییدشده):</strong> برنامه‌های بازرسی و آزمون (Draft → Active) و گزارش‌های عدم‌انطباق (Open → Dispositioned/Pending Approval → Closed). دروازه‌ی تایید NCR بحرانی مستقیماً در کامنت‌های خودِ کد به روح ISO 9001 بند ۸.۷ ارجاع داده شده.</p><p><strong>محدودیت صریح:</strong> این یک تصمیم طراحیِ داخلیِ متاثر از ISO 9001 است، نه پیاده‌سازیِ تاییدشده‌ی یک سیستم مدیریت کیفیت.</p>",
+          "en": "<p><strong>Typical concerns:</strong> inspection and test planning, hold points, non-conformance disposition and closure, and quality KPIs.</p><p><strong>PEMS functionality (verified):</strong> Inspection &amp; Test Plans (Draft → Active, line items Pending → Notified → Passed/Failed) and Non-Conformance Reports (Open → Dispositioned/Pending Approval → Closed). The Critical-severity NCR approval gate is directly cited in the codebase's own comments as implementing the spirit of ISO 9001 §8.7 (independent review before closing a critical nonconformance).</p><p><strong>Explicit limitation:</strong> this reflects an internal design decision informed by ISO 9001, not a certified quality management system implementation.</p>"
+        },
+        "keywords": {
+          "fa": "کیفیت,itp,ncr",
+          "en": "quality,itp,ncr,iso 9001"
+        },
+        "related": [
+          "qc-qa-overview",
+          "ncr-critical-approval-workflow"
+        ]
+      },
+      {
+        "code": "discipline-safety-permit",
+        "type": "DisciplineGuide",
+        "order": 3,
+        "title": {
+          "fa": "ایمنی / مجوز کار",
+          "en": "Safety / Permit-to-Work"
+        },
+        "summary": {
+          "fa": "چرخه‌ی کامل مجوز کار با LOTO و تست گاز تعبیه‌شده، و تایید رمزنگاری‌شده‌ی گام دوم در هر اقدام ایمنی‌بحرانی.",
+          "en": "A full Permit lifecycle with embedded LOTO and gas-testing, and cryptographic step-up confirmation at every safety-critical action."
+        },
+        "body": {
+          "fa": "<p><strong>دغدغه‌های معمول:</strong> مجوزدهی کار خطرناک، ایزوله‌سازی منابع انرژی، تست جوی، و مدیریت تعارض عملیات هم‌زمان.</p><p><strong>عملکرد PEMS (تاییدشده):</strong> چرخه‌ی کامل مجوز کار (Draft تا Closed) با زنجیره‌ی تایید داخلی HSE/نگهداری/عملیات؛ نقاط ایزوله‌سازی (LOTO) و تست گاز تعبیه‌شده؛ اعلام/تایید/حل تعارض SIMOPS. هر اقدام ایمنی‌بحرانی نیازمند تایید گام دومِ پس‌کلید WebAuthn است، نه صرفاً واردشدن به سیستم.</p>",
+          "en": "<p><strong>Typical concerns:</strong> hazardous work authorization, isolation of energy sources, atmospheric testing, and simultaneous-operations conflict management.</p><p><strong>PEMS functionality (verified):</strong> a full Permit-to-Work lifecycle (Draft through Closed) with an internal HSE/Maintenance/Operations approval chain; embedded Isolation Points (LOTO) and Gas Tests; SIMOPS conflict flagging/confirmation/resolution. Every safety-critical action (verifying an isolation, starting work under a permit, emergency override, confirming/resolving a SIMOPS conflict) requires a WebAuthn passkey step-up, not just being logged in.</p>"
+        },
+        "keywords": {
+          "fa": "ایمنی,مجوز کار,loto,تست گاز",
+          "en": "safety,permit to work,loto,gas test,simops"
+        },
+        "related": [
+          "permit-details",
+          "concept-isolation-loto"
+        ]
+      }
+    ]
+  }
+}

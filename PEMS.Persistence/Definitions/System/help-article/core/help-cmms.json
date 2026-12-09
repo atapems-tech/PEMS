@@ -1,0 +1,1243 @@
+{
+  "kind": "help-article",
+  "key": "help-cmms",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "CMMS",
+    "fa": "نگهداری و تعمیرات"
+  },
+  "payload": {
+    "category": "cmms",
+    "categoryTitle": {
+      "en": "CMMS",
+      "fa": "نگهداری و تعمیرات"
+    },
+    "categoryIcon": "bi-tools",
+    "categoryOrder": 2,
+    "articles": [
+      {
+        "code": "cmms-overview",
+        "type": "Module",
+        "order": 0,
+        "title": {
+          "fa": "معرفی CMMS",
+          "en": "CMMS Overview"
+        },
+        "summary": {
+          "fa": "ماژول CMMS (نگهداری و تعمیرات) چه چیزهایی را مدیریت می‌کند و اشیای اصلی آن کدام‌اند.",
+          "en": "What the CMMS (maintenance) module manages and its core objects."
+        },
+        "body": {
+          "fa": "<p>CMMS مدیریت تجهیزات و نگهداری‌وتعمیرات را پوشش می‌دهد: رجیستر تجهیزات، موقعیت‌های فنی، استراتژی‌های نگهداری، درخواست‌های کار، دستورهای کار، مجوزهای کار، و تاریخچه‌ی نگهداری‌وتعمیرات. این ماژول برای برنامه‌ریزی، مجازسازی، اجرا و ثبت قابل‌ردیابیِ کارهای نگهداری‌وتعمیرات، و تفکیک کار برنامه‌ریزی‌شده/پیشگیرانه از کار واکنشی/اصلاحی وجود دارد.</p>",
+          "en": "<p>CMMS covers equipment and maintenance management: the equipment register, functional locations, maintenance strategies, work requests, work orders, permits, and maintenance history. It exists to plan, authorize, execute and record maintenance work in a traceable way, and to distinguish planned/preventive work from reactive/corrective work.</p>"
+        },
+        "keywords": {
+          "fa": "cmms,نگهداری و تعمیرات,معرفی",
+          "en": "cmms,maintenance,overview"
+        },
+        "related": [
+          "functional-location-vs-equipment",
+          "work-request-vs-work-order"
+        ]
+      },
+      {
+        "code": "functional-location-vs-equipment",
+        "type": "Field",
+        "helpKey": "FunctionalLocations.Index",
+        "order": 1,
+        "title": {
+          "fa": "موقعیت فنی در برابر تجهیز",
+          "en": "Functional Location vs. Equipment"
+        },
+        "summary": {
+          "fa": "موقعیت فنی یک جایگاه/نقش در واحد است؛ تجهیز یک دارایی فیزیکی است که می‌تواند در آن‌جا نصب شود.",
+          "en": "A Functional Location is a place/role in the plant; Equipment is a physical asset that can be installed there."
+        },
+        "body": {
+          "fa": "<p><strong>موقعیت فنی (Functional Location)</strong> یک جایگاه یا نقش در ساختار واحد را نشان می‌دهد (یک منطقه، یک سیستم، یک نقطه‌ی نصب مشخص) - حتی اگر تجهیز فیزیکی نصب‌شده در آن‌جا عوض شود، همچنان ثابت می‌ماند. <strong>تجهیز (Equipment)</strong> خودِ دارایی فیزیکی است، و می‌تواند به‌صورت اختیاری به یک موقعیت فنی وصل شود تا محل نصب فعلی‌اش ثبت شود.</p><p>جدانگه‌داشتن این دو باعث می‌شود تاریخچه و برنامه‌ریزی نگهداری حتی در تعویض تجهیز به «این جایگاه در واحد» وصل بماند، در حالی‌که تاریخچه‌ی مخصوص تجهیز (شماره‌ی سریال، سازنده، استراتژی نگهداری) به خودِ واحد فیزیکی وصل می‌ماند.</p>",
+          "en": "<p>A <strong>Functional Location</strong> represents a position or role within the plant's structure (an area, a system, a specific installation point) - it stays the same even if the physical equipment installed there is replaced. <strong>Equipment</strong> is the physical asset itself, and can optionally be linked to a Functional Location to record where it is currently installed.</p><p>Keeping these separate lets maintenance history and planning stay attached to \"this position in the plant\" even across equipment swaps, while equipment-specific history (serial number, manufacturer, maintenance strategy) stays attached to the physical unit itself.</p>"
+        },
+        "keywords": {
+          "fa": "موقعیت فنی,تجهیز,دارایی",
+          "en": "functional location,equipment,asset"
+        },
+        "related": [
+          "cmms-overview",
+          "concept-functional-location"
+        ],
+        "visuals": [
+          {
+            "type": "EntityRelationship",
+            "order": 0,
+            "definition": {
+              "Nodes": [
+                {
+                  "Id": "fl",
+                  "LabelEn": "Functional Location",
+                  "LabelFa": "موقعیت فنی",
+                  "IconCssClass": null,
+                  "ChildNodeIds": null
+                },
+                {
+                  "Id": "eq",
+                  "LabelEn": "Equipment",
+                  "LabelFa": "تجهیز",
+                  "IconCssClass": null,
+                  "ChildNodeIds": null
+                }
+              ],
+              "Edges": [
+                {
+                  "FromNodeId": "eq",
+                  "ToNodeId": "fl",
+                  "LabelEn": "optionally installed at (Equipment.FunctionalLocationId)",
+                  "LabelFa": "به‌صورت اختیاری نصب‌شده در (Equipment.FunctionalLocationId)",
+                  "Kind": "normal"
+                }
+              ]
+            },
+            "caption": {
+              "fa": "رابطه‌ی موقعیت فنی ↔ تجهیز",
+              "en": "Functional Location ↔ Equipment relationship"
+            },
+            "accessibility": {
+              "fa": "نموداری که نشان می‌دهد یک موقعیت فنی می‌تواند به‌صورت اختیاری یک تجهیز نصب‌شده در خود داشته باشد، از طریق پیوند اختیاری خودِ تجهیز به موقعیت فنی - خودِ موقعیت فنی به این‌که کدام تجهیز فعلاً نصب است وابسته نیست.",
+              "en": "Diagram showing that a Functional Location can optionally have an Equipment record installed at it, via Equipment's own optional link to a Functional Location - the Functional Location itself does not depend on which equipment is currently installed."
+            }
+          }
+        ]
+      },
+      {
+        "code": "work-request-vs-work-order",
+        "type": "Workflow",
+        "helpKey": "WorkRequests.Index",
+        "order": 2,
+        "title": {
+          "fa": "درخواست کار در برابر دستور کار",
+          "en": "Work Request vs. Work Order"
+        },
+        "summary": {
+          "fa": "درخواست کار پیشنهاد انجام کار است؛ پس از تایید و برنامه‌ریزی، به دستور کار برای اجرا تبدیل می‌شود.",
+          "en": "A Work Request is a proposal for work; once approved and planned it converts into a Work Order for execution."
+        },
+        "body": {
+          "fa": "<p><strong>درخواست کار (Work Request)</strong> نحوه‌ی پیشنهاد کار نگهداری‌وتعمیرات است: مراحل Draft → Submitted → Under Review → Approved → Planned → Converted را طی می‌کند (یا در مسیر به Rejected/Cancelled می‌رود). پس از برنامه‌ریزی و تبدیل، به <strong>دستور کار (Work Order)</strong> تبدیل می‌شود - رکوردی که واقعاً اجرا می‌شود و چرخه‌ی وضعیت جداگانه‌ی خودش را دارد: Open → Assigned → In Progress → Completed → Closed.</p><p>این تفکیک وجود دارد تا «این کار پیشنهاد شد و بازبینی/مجاز شد» (درخواست کار) از «این کاری است که همین الان واقعاً در حال انجام است» (دستور کار) جدا بماند - برای برنامه‌ریزی، اولویت‌بندی، و گزارش‌گیری اصلاحی در برابر پیشگیرانه مفید است.</p>",
+          "en": "<p>A <strong>Work Request</strong> is how maintenance work gets proposed: it moves through Draft → Submitted → Under Review → Approved → Planned → Converted (or Rejected/Cancelled along the way). Once planned and converted, it becomes a <strong>Work Order</strong> - the record that actually gets executed, which has its own separate status flow: Open → Assigned → In Progress → Completed → Closed.</p><p>This separation exists so that \"someone proposed this work and it was reviewed/authorized\" (Work Request) stays distinct from \"this is the work actually being carried out right now\" (Work Order) - useful for planning, prioritization, and for corrective vs. preventive reporting.</p>"
+        },
+        "keywords": {
+          "fa": "درخواست کار,دستور کار,برنامه‌ریزی نگهداری",
+          "en": "work request,work order,maintenance planning"
+        },
+        "related": [
+          "cmms-overview"
+        ],
+        "visuals": [
+          {
+            "type": "LifecycleDiagram",
+            "order": 0,
+            "definition": {
+              "Nodes": [
+                {
+                  "Id": "draft",
+                  "LabelEn": "Draft",
+                  "LabelFa": "پیش‌نویس",
+                  "IconCssClass": null,
+                  "ChildNodeIds": null
+                },
+                {
+                  "Id": "submitted",
+                  "LabelEn": "Submitted",
+                  "LabelFa": "ارسال‌شده",
+                  "IconCssClass": null,
+                  "ChildNodeIds": null
+                },
+                {
+                  "Id": "review",
+                  "LabelEn": "Under Review",
+                  "LabelFa": "در حال بازبینی",
+                  "IconCssClass": null,
+                  "ChildNodeIds": null
+                },
+                {
+                  "Id": "approved",
+                  "LabelEn": "Approved",
+                  "LabelFa": "تاییدشده",
+                  "IconCssClass": null,
+                  "ChildNodeIds": null
+                },
+                {
+                  "Id": "planned",
+                  "LabelEn": "Planned",
+                  "LabelFa": "برنامه‌ریزی‌شده",
+                  "IconCssClass": null,
+                  "ChildNodeIds": null
+                },
+                {
+                  "Id": "converted",
+                  "LabelEn": "Converted",
+                  "LabelFa": "تبدیل‌شده",
+                  "IconCssClass": null,
+                  "ChildNodeIds": null
+                },
+                {
+                  "Id": "rejected",
+                  "LabelEn": "Rejected",
+                  "LabelFa": "رد شده",
+                  "IconCssClass": null,
+                  "ChildNodeIds": null
+                },
+                {
+                  "Id": "cancelled",
+                  "LabelEn": "Cancelled",
+                  "LabelFa": "لغوشده",
+                  "IconCssClass": null,
+                  "ChildNodeIds": null
+                },
+                {
+                  "Id": "wo_open",
+                  "LabelEn": "Work Order: Open",
+                  "LabelFa": "دستور کار: باز",
+                  "IconCssClass": null,
+                  "ChildNodeIds": null
+                },
+                {
+                  "Id": "wo_assigned",
+                  "LabelEn": "Assigned",
+                  "LabelFa": "واگذارشده",
+                  "IconCssClass": null,
+                  "ChildNodeIds": null
+                },
+                {
+                  "Id": "wo_inprogress",
+                  "LabelEn": "In Progress",
+                  "LabelFa": "در حال انجام",
+                  "IconCssClass": null,
+                  "ChildNodeIds": null
+                },
+                {
+                  "Id": "wo_completed",
+                  "LabelEn": "Completed",
+                  "LabelFa": "تکمیل‌شده",
+                  "IconCssClass": null,
+                  "ChildNodeIds": null
+                },
+                {
+                  "Id": "wo_closed",
+                  "LabelEn": "Closed",
+                  "LabelFa": "بسته‌شده",
+                  "IconCssClass": null,
+                  "ChildNodeIds": null
+                }
+              ],
+              "Edges": [
+                {
+                  "FromNodeId": "draft",
+                  "ToNodeId": "submitted",
+                  "LabelEn": "Submit",
+                  "LabelFa": "ارسال",
+                  "Kind": "normal"
+                },
+                {
+                  "FromNodeId": "submitted",
+                  "ToNodeId": "review",
+                  "LabelEn": "Start Review",
+                  "LabelFa": "شروع بازبینی",
+                  "Kind": "normal"
+                },
+                {
+                  "FromNodeId": "review",
+                  "ToNodeId": "approved",
+                  "LabelEn": "Approve",
+                  "LabelFa": "تایید",
+                  "Kind": "normal"
+                },
+                {
+                  "FromNodeId": "approved",
+                  "ToNodeId": "planned",
+                  "LabelEn": "Plan",
+                  "LabelFa": "برنامه‌ریزی",
+                  "Kind": "normal"
+                },
+                {
+                  "FromNodeId": "planned",
+                  "ToNodeId": "converted",
+                  "LabelEn": "Convert (only from Planned)",
+                  "LabelFa": "تبدیل (فقط از Planned)",
+                  "Kind": "normal"
+                },
+                {
+                  "FromNodeId": "converted",
+                  "ToNodeId": "wo_open",
+                  "LabelEn": "Work Order created",
+                  "LabelFa": "دستور کار ایجاد شد",
+                  "Kind": "normal"
+                },
+                {
+                  "FromNodeId": "wo_open",
+                  "ToNodeId": "wo_assigned",
+                  "LabelEn": "Assign",
+                  "LabelFa": "واگذاری",
+                  "Kind": "normal"
+                },
+                {
+                  "FromNodeId": "wo_assigned",
+                  "ToNodeId": "wo_inprogress",
+                  "LabelEn": "Start",
+                  "LabelFa": "شروع",
+                  "Kind": "normal"
+                },
+                {
+                  "FromNodeId": "wo_inprogress",
+                  "ToNodeId": "wo_completed",
+                  "LabelEn": "Complete",
+                  "LabelFa": "تکمیل",
+                  "Kind": "normal"
+                },
+                {
+                  "FromNodeId": "wo_completed",
+                  "ToNodeId": "wo_closed",
+                  "LabelEn": "Close",
+                  "LabelFa": "بستن",
+                  "Kind": "normal"
+                },
+                {
+                  "FromNodeId": "review",
+                  "ToNodeId": "rejected",
+                  "LabelEn": "Reject",
+                  "LabelFa": "رد",
+                  "Kind": "reject"
+                },
+                {
+                  "FromNodeId": "approved",
+                  "ToNodeId": "rejected",
+                  "LabelEn": "Reject",
+                  "LabelFa": "رد",
+                  "Kind": "reject"
+                },
+                {
+                  "FromNodeId": "draft",
+                  "ToNodeId": "cancelled",
+                  "LabelEn": "Cancel",
+                  "LabelFa": "لغو",
+                  "Kind": "terminal"
+                },
+                {
+                  "FromNodeId": "submitted",
+                  "ToNodeId": "cancelled",
+                  "LabelEn": "Cancel",
+                  "LabelFa": "لغو",
+                  "Kind": "terminal"
+                },
+                {
+                  "FromNodeId": "review",
+                  "ToNodeId": "cancelled",
+                  "LabelEn": "Cancel",
+                  "LabelFa": "لغو",
+                  "Kind": "terminal"
+                },
+                {
+                  "FromNodeId": "approved",
+                  "ToNodeId": "cancelled",
+                  "LabelEn": "Cancel",
+                  "LabelFa": "لغو",
+                  "Kind": "terminal"
+                },
+                {
+                  "FromNodeId": "planned",
+                  "ToNodeId": "cancelled",
+                  "LabelEn": "Cancel",
+                  "LabelFa": "لغو",
+                  "Kind": "terminal"
+                }
+              ]
+            },
+            "caption": {
+              "fa": "چرخه‌ی کامل وضعیت درخواست کار ← دستور کار (تاییدشده در برابر کد واقعی)",
+              "en": "Full Work Request → Work Order status lifecycle (verified against the actual code)"
+            },
+            "legend": {
+              "fa": "مسیر اصلی = روند عادی. شاخه‌های «رد»/«لغو» فقط از همان مراحلی که نشان داده شده وجود دارند - در برابر قواعد گذار وضعیتِ WorkRequestService تاییدشده.",
+              "en": "Solid path = normal progress. \"Reject\"/\"Cancel\" branches only exist from the stages actually shown - verified against WorkRequestService's status-transition rules."
+            },
+            "accessibility": {
+              "fa": "نموداری که وضعیت‌های درخواست کار (Draft، Submitted، Under Review، Approved، Planned، Converted)، نقاطی که رد یا لغو مجاز است، و این‌که چگونه یک درخواست کارِ Converted به دستور کاری تبدیل می‌شود که سپس از Open، Assigned، In Progress، Completed و Closed عبور می‌کند را نشان می‌دهد.",
+              "en": "Diagram showing the Work Request statuses Draft, Submitted, Under Review, Approved, Planned and Converted, the points where Reject or Cancel are allowed, and how a Converted Work Request becomes a Work Order that then moves through Open, Assigned, In Progress, Completed and Closed."
+            }
+          }
+        ]
+      },
+      {
+        "code": "maintenance-strategy-overview",
+        "type": "Field",
+        "helpKey": "MaintenanceStrategies.Index",
+        "order": 3,
+        "title": {
+          "fa": "استراتژی نگهداری",
+          "en": "Maintenance Strategy"
+        },
+        "summary": {
+          "fa": "استراتژی چگونه به یک تجهیز مشخص وصل می‌شود و زمان سررسید نگهداری را تعیین می‌کند.",
+          "en": "How a strategy attaches to a specific equipment and drives when maintenance is due."
+        },
+        "body": {
+          "fa": "<p>استراتژی نگهداری به‌ازای هر تجهیز تعریف می‌شود و شامل نوع استراتژی، نوع محرکی که زمان سررسید کار را تعیین می‌کند (مثلاً بر اساس تقویم)، دوره‌ی بازبینی، و - در صورت لزوم - حالت خرابی و دسته‌ی پیامدی که پوشش می‌دهد می‌باشد. این همان چیزی است که یک تجهیز را به یک برنامه‌ی نگهداری تکرارشونده وصل می‌کند، به‌جای این‌که فقط به درخواست‌های کار موردی متکی باشد.</p>",
+          "en": "<p>A Maintenance Strategy is defined per equipment and records the strategy type, the trigger type that determines when work is due (e.g. Calendar-based), the review frequency, and - where relevant - the failure mode and consequence category it addresses. This is what ties a piece of equipment to a recurring maintenance plan rather than relying on ad-hoc work requests alone.</p>"
+        },
+        "keywords": {
+          "fa": "استراتژی نگهداری,نگهداری پیشگیرانه,محرک",
+          "en": "maintenance strategy,preventive maintenance,trigger"
+        },
+        "related": [
+          "cmms-overview",
+          "concept-rcm",
+          "standard-iso-14224",
+          "standard-sae-ja1011",
+          "reliability-overview"
+        ]
+      },
+      {
+        "code": "work-request-workflow",
+        "type": "Workflow",
+        "helpKey": "WorkRequests.Details",
+        "order": 3,
+        "title": {
+          "fa": "مسیر گردش‌کار درخواست کار",
+          "en": "How a Work Request moves through the workflow"
+        },
+        "summary": {
+          "fa": "مسیر تأیید درخواست کار در پلتفرم مرکزی گردش‌کار پیکربندی می‌شود؛ صفحه دقیقاً همان مراحل پیکربندی را نشان می‌دهد.",
+          "en": "The approval flow of a Work Request is configured in the central Workflow Platform; the page shows whatever stages that configuration defines."
+        },
+        "body": {
+          "fa": "<p>درخواست کار ابتدا به‌صورت <strong>پیش‌نویس</strong> ساخته می‌شود. دکمه‌ی <em>ارسال به گردش‌کار</em> یک نمونه‌ی گردش‌کار را با گردش‌کاری که به‌صورت صریح برای درخواست‌های جدید متصل شده شروع می‌کند. نوار مراحل در صفحه‌ی درخواست کار، مراحل همان نسخه‌ی گردش‌کار را فهرست می‌کند، مرحله‌ی جاری را مشخص می‌کند و نشان می‌دهد چه کسانی می‌توانند اقدام کنند.</p><p>دکمه‌های بخش <em>عملیات</em> همان اقدام‌هایی هستند که گردش‌کار برای مرحله‌ی جاری ارائه می‌دهد. اقدامی که مجوزش را ندارید غیرفعال نمایش داده می‌شود و سرور هنگام زدن دکمه دوباره مجوز شما را بررسی می‌کند. <em>تبدیل به دستور کار</em> یک اقدام کسب‌وکاری درخواست کار است (نیازمند تجهیز مرتبط و مرحله‌ی برنامه‌ریزی‌شده).</p><p><strong>نسخه‌ها:</strong> وقتی مدیر نسخه‌ی جدیدی از گردش‌کار (مثلاً با یک مرحله‌ی بازبینی اضافه) منتشر و متصل می‌کند، فقط درخواست‌هایی که بعد از آن ارسال می‌شوند از آن استفاده می‌کنند. درخواست‌های در جریان، روی نسخه‌ای که با آن شروع شده‌اند می‌مانند و همان مراحل را نشان می‌دهند. درخواست‌هایی که پیش از معرفی پلتفرم گردش‌کار در جریان بوده‌اند نمونه‌ی گردش‌کار ندارند، به‌عنوان رکورد قدیمی علامت‌گذاری می‌شوند و با دکمه‌های وضعیت قبلی ادامه می‌دهند.</p><p><strong>تاریخچه:</strong> <em>تاریخچه گردش‌کار</em> اقدام‌های گردش‌کار را فهرست می‌کند و <em>ممیزی کسب‌وکاری</em> تغییر وضعیت خود درخواست کار را.</p>",
+          "en": "<p>A Work Request is created as a <strong>Draft</strong>. <em>Submit to Workflow</em> starts a workflow instance using the Work Request workflow that is explicitly bound for new requests. The timeline on the Work Request page lists the stages of that workflow version, highlights the current stage and shows who can act on it.</p><p>The buttons under <em>Actions</em> are the actions the workflow offers for the current stage. An action that you are not permitted to perform is shown disabled, and the server checks your permission again when you press it. <em>Convert to Work Order</em> is a Work Request business action (it needs a linked equipment and the Planned stage).</p><p><strong>Versions:</strong> when an administrator publishes a new workflow version (for example one that adds a review stage) and binds it, only Work Requests submitted afterwards use it. Requests already in progress stay on the version they started with and keep showing its stages. Requests that were in progress before the workflow platform was introduced have no workflow instance and are marked as legacy records; they continue with the previous status buttons.</p><p><strong>History:</strong> <em>Workflow History</em> lists workflow actions; <em>Business Audit</em> lists status changes of the Work Request itself.</p>"
+        },
+        "keywords": {
+          "fa": "درخواست کار,گردش‌کار,تأیید,نوار مراحل",
+          "en": "work request,workflow,approval,timeline"
+        },
+        "related": [
+          "work-request-vs-work-order"
+        ]
+      },
+      {
+        "code": "equipment-register-overview",
+        "type": "Page",
+        "helpKey": "Equipment.Index",
+        "order": 4,
+        "title": {
+          "fa": "رجیستر تجهیزات",
+          "en": "Equipment Register"
+        },
+        "summary": {
+          "fa": "فهرست اصلی همه‌ی تجهیزات: فیلترها، و این‌که فهرست در یک نگاه چه چیزی نشان می‌دهد.",
+          "en": "The master list of all equipment: filters, and what the list shows at a glance."
+        },
+        "body": {
+          "fa": "<p>رجیستر تجهیزات همه‌ی تجهیزات ثبت‌شده را با فیلتر پروژه، دیسیپلین، نوع تجهیز و وضعیت، به‌همراه جستجوی آزاد فهرست می‌کند. از این‌جا صفحه‌ی خود تجهیز («شناسنامه‌ی دیجیتال تجهیز») را برای جزئیات کامل باز می‌کنید، یا رکورد تجهیز جدید می‌سازید.</p><p>یک رکورد تجهیز می‌تواند به‌صورت اختیاری به یک موقعیت فنی وصل شود تا محل نصب فعلی‌اش ثبت شود - رجیستر هم خودِ تجهیز و هم، در صورت تنظیم، موقعیت فعلی‌اش را نشان می‌دهد.</p>",
+          "en": "<p>The Equipment Register lists every registered piece of equipment with filters for project, discipline, equipment type and status, plus free-text search. From here you open an equipment's own page (its \"Digital Equipment Passport\") for full details, or start a new equipment record.</p><p>An equipment record can optionally be linked to a Functional Location to record where it is currently installed - the register shows both the equipment itself and, where set, its current position.</p>"
+        },
+        "keywords": {
+          "fa": "تجهیز,رجیستر تجهیزات,فهرست تجهیزات",
+          "en": "equipment,equipment register,equipment list"
+        },
+        "related": [
+          "functional-location-vs-equipment",
+          "equipment-passport"
+        ]
+      },
+      {
+        "code": "work-order-lifecycle",
+        "type": "Workflow",
+        "helpKey": "WorkOrders.Lifecycle",
+        "order": 4,
+        "title": {
+          "fa": "مسیر چرخه‌عمر دستور کار",
+          "en": "How a Work Order moves through its lifecycle"
+        },
+        "summary": {
+          "fa": "دستور کار توسط پلتفرم مرکزی گردش‌کار اداره می‌شود: برنامه‌ریزی، آماده‌سازی، صدور توسط عملیات، اجرا، تکمیل، تأیید دیسیپلین مبدأ، تصویب نهایی و بسته‌شدن.",
+          "en": "A Work Order is governed by the central Workflow Platform: planning, preparation, Operations release, execution, completion, verification by the originating discipline, final approval and closure."
+        },
+        "body": {
+          "fa": "<p>دستور کار جدید یک گردش‌کار چرخه‌عمر را شروع می‌کند که به‌صورت صریح متصل و روی یک نسخه ثابت شده است. نوار مراحل صفحه‌ی دستور کار مراحل همان نسخه را نشان می‌دهد: <em>ایجادشده ← برنامه‌ریزی نگهداری ← آماده‌سازی / تخصیص ← صدور / آزادسازی توسط عملیات ← در حال اجرا ← تکمیل ← تأیید دیسیپلین مبدأ ← تصویب نهایی ← بسته‌شده</em>. <em>متوقف</em>، <em>لغو</em> و <em>رد</em> گذارهای گردش‌کار هستند. وضعیت دستور کار در فهرست‌ها نمایشی از مرحله‌ی جاری است.</p><p><strong>چه کسی چه کاری می‌کند.</strong> نگهداری برنامه‌ریزی، آماده‌سازی و اجرا را انجام می‌دهد؛ عملیات کار را برای اجرا صادر / آزاد می‌کند؛ مهندسی فقط زمانی به‌عنوان <em>دیسیپلین مبدأ</em> ظاهر می‌شود که درخواست از مهندسی آمده باشد و نتیجه را تأیید و تصویب نهایی می‌کند. انبار اختیار گردش‌کاری ندارد. دیسیپلین مبدأ (درخواست‌دهنده) و دیسیپلین مسئول نگهداری (اجراکننده) جداگانه ثبت می‌شوند؛ مهندسی / مکانیک با نگهداری / مکانیک یکسان نیست.</p><p><strong>تفکیک وظایف.</strong> سرور این موارد را اعمال می‌کند: برنامه‌ریز نمی‌تواند اجرا کند، صادرکننده‌ی عملیات نمی‌تواند اجرا کند، مجری نمی‌تواند تأیید کند، تأییدکننده نمی‌تواند تصویب نهایی کند و ایجادکننده نمی‌تواند ببندد. ایجادکننده و مجری می‌توانند یک نفر باشند. مدیر و معاون می‌توانند لغو یا رد کنند اما نمی‌توانند کاری را که خودشان اجرا یا تأیید کرده‌اند تصویب نهایی کنند. دستور کار اضطراری همین مسیر را می‌رود؛ میان‌بری وجود ندارد.</p><p><strong>اقدام‌ها.</strong> دکمه‌های بخش <em>عملیات</em> از گردش‌کار مرحله‌ی جاری می‌آیند؛ اقدامی که مجاز نیستید همراه با دلیل غیرفعال نمایش داده می‌شود و سرور دوباره آن را بررسی می‌کند. بازبینی چند-دیسیپلینه‌ی در جریان یک فرآیند جداست: تکمیل را مسدود می‌کند و لغو دستور کار آن را هم لغو می‌کند. دستور کارهای پیش از پلتفرم گردش‌کار، رکورد <em>قدیمی</em> هستند و با دکمه‌های وضعیت قبلی ادامه می‌دهند.</p><p><strong>نسخه‌ها.</strong> اگر مدیر نسخه‌ی جدیدی (مثلاً با یک مرحله‌ی بازبینی اضافه) منتشر و متصل کند، فقط دستور کارهای ایجادشده بعد از آن از آن استفاده می‌کنند؛ دستور کارهای موجود روی نسخه‌ی خودشان می‌مانند.</p>",
+          "en": "<p>New Work Orders start a lifecycle workflow that is explicitly bound and version-pinned. The timeline on the Work Order page shows the stages of that version: <em>Created → Maintenance Planning → Preparation / Assignment → Operations Issue / Release → In Execution → Completion → Originating-Discipline Verification → Final Approval → Closed</em>. <em>On Hold</em>, <em>Cancelled</em> and <em>Rejected</em> are workflow transitions. The Work Order status you see in lists is a projection of the current stage.</p><p><strong>Who does what.</strong> Maintenance plans, prepares and executes the work; Operations issues / releases it for execution; Engineering appears only as the <em>originating discipline</em> when the request came from Engineering, and verifies and finally approves the result. Warehouse has no workflow authority. The originating discipline (who asked for the work) and the responsible maintenance discipline (who does it) are recorded separately; Engineering / Mechanical is not the same as Maintenance / Mechanical.</p><p><strong>Separation of duties.</strong> The server enforces: the planner cannot execute, the Operations issuer cannot execute, the executor cannot verify, the verifier cannot give final approval and the creator cannot close. Creator and executor may be the same person. Managers and deputies may cancel or reject, but cannot final-approve work they executed or verified. Emergency Work Orders follow the same path - there is no bypass.</p><p><strong>Actions.</strong> The buttons under <em>Actions</em> come from the workflow for the current stage; an action you cannot perform is shown disabled with the reason, and the server re-checks it. A running multi-discipline review is a separate process: it blocks completion, and cancelling the Work Order cancels it. Work Orders that existed before the workflow platform are <em>legacy</em> records and keep the previous status buttons.</p><p><strong>Versions.</strong> If an administrator publishes and binds a new version (for example adding a review stage), only Work Orders created afterwards use it; existing Work Orders stay on the version they started with.</p>"
+        },
+        "keywords": {
+          "fa": "دستور کار,چرخه‌عمر,گردش‌کار,تفکیک وظایف,دیسیپلین مبدأ",
+          "en": "work order,lifecycle,workflow,separation of duties,originating discipline"
+        },
+        "related": [
+          "work-request-workflow",
+          "work-request-vs-work-order"
+        ]
+      },
+      {
+        "code": "equipment-passport",
+        "type": "Page",
+        "helpKey": "Equipment.Details",
+        "order": 5,
+        "title": {
+          "fa": "شناسنامه‌ی دیجیتال تجهیز",
+          "en": "Digital Equipment Passport"
+        },
+        "summary": {
+          "fa": "صفحه‌ی خودِ تجهیز: هویت، مشخصات، و ارتباط آن با نگهداری و موقعیت.",
+          "en": "The equipment's own page: identity, specifications, and its links to maintenance and location."
+        },
+        "body": {
+          "fa": "<p>شناسنامه‌ی دیجیتال تجهیز، رکورد کامل یک تجهیز مشخص است: هویت (شماره‌ی تگ، نوع، سازنده، مدل، شماره‌ی سریال)، موقعیت فنی فعلی‌اش (در صورت اتصال)، و داده‌های نگهداری مرتبط (استراتژی‌ها، برنامه‌ها، تاریخچه) که از همان صفحه قابل‌دسترس‌اند.</p><p>این همان رکوردی است که یک استراتژی نگهداری به آن وصل می‌شود (مقاله‌ی استراتژی نگهداری را ببینید) - پس شناسنامه‌ی تجهیز نقطه‌ی شروع طبیعی برای فهمیدن این است که چه کار نگهداری تکرارشونده‌ای روی آن اعمال می‌شود.</p>",
+          "en": "<p>The Digital Equipment Passport is a single equipment's full record: identity (tag number, type, manufacturer, model, serial number), its current Functional Location (if linked), and its related maintenance data (strategies, plans, history) reachable from the same page.</p><p>This is the record that a Maintenance Strategy attaches to (see the Maintenance Strategy article) - so an equipment's passport is the natural starting point for understanding what recurring maintenance work applies to it.</p>"
+        },
+        "keywords": {
+          "fa": "شناسنامه تجهیز,پاسپورت دیجیتال,جزئیات تجهیز",
+          "en": "equipment passport,digital passport,equipment details"
+        },
+        "related": [
+          "equipment-register-overview",
+          "maintenance-strategy-overview"
+        ]
+      },
+      {
+        "code": "work-orders-list",
+        "type": "Page",
+        "helpKey": "WorkOrders.Index",
+        "order": 6,
+        "title": {
+          "fa": "دستورهای کار — فهرست",
+          "en": "Work Orders — List"
+        },
+        "summary": {
+          "fa": "فیلتر بر اساس وضعیت، تجهیز، یا فقط دستورهای کاری که به شما تخصیص یافته.",
+          "en": "Filtering by status, by equipment, or to only your own assigned orders."
+        },
+        "body": {
+          "fa": "<p>این صفحه دستورهای کار را با فیلتر وضعیت، یک تجهیز مشخص، و یک کلید «تخصیص‌یافته به من» که فهرست را به دستورهای کاریِ تخصیص‌یافته به کاربر جاری محدود می‌کند، فهرست می‌کند. برای این‌که دستور کار چگونه ساخته می‌شود و چرخه‌ی وضعیتش (Open → Assigned → In Progress → Completed → Closed) مقاله‌ی «درخواست کار در برابر دستور کار» را ببینید.</p>",
+          "en": "<p>This page lists work orders with filters for status, a specific equipment, and an \"assigned to me\" toggle that narrows the list to work orders assigned to the current user. See the Work Request vs. Work Order article for how a work order comes to exist and its status flow (Open → Assigned → In Progress → Completed → Closed).</p>"
+        },
+        "keywords": {
+          "fa": "دستور کار,فهرست دستور کار,تخصیص به من",
+          "en": "work orders,work order list,assigned to me"
+        },
+        "related": [
+          "work-request-vs-work-order"
+        ]
+      },
+      {
+        "code": "work-order-details",
+        "type": "Page",
+        "helpKey": "WorkOrders.Details",
+        "order": 7,
+        "title": {
+          "fa": "جزئیات دستور کار",
+          "en": "Work Order Details"
+        },
+        "summary": {
+          "fa": "صفحه‌ی خودِ دستور کار: چه چیزی را ردیابی می‌کند و چگونه به فیلدهای خرابی ISO 14224 مرتبط است.",
+          "en": "The work order's own page: what it tracks and how it relates to ISO 14224 failure fields."
+        },
+        "body": {
+          "fa": "<p>صفحه‌ی جزئیات یک دستور کار، اجرای واقعیِ کار نگهداری روی یک تجهیز را ردیابی می‌کند، شامل نیروی کار (از طریق رکوردهای نیروی کار دستور کار) و، برای کار اصلاحی/اضطراری، فیلدهای خرابیِ منطبق با ISO 14224 (کد حالت خرابی، کد علت خرابی، ریشه‌ی خرابی، ساعات توقف) که برای تحلیل قابلیت‌اطمینان مثل MTBF و تشخیص الگوی خرابی تکرارشونده لازم است.</p>",
+          "en": "<p>A work order's details page tracks the actual execution of maintenance work against an equipment, including labor (via work order labor records) and, for corrective/emergency work, the ISO 14224-aligned failure fields (failure mode code, failure cause code, root cause, downtime hours) required for reliability analysis such as MTBF and recurring-failure-pattern detection.</p>"
+        },
+        "keywords": {
+          "fa": "جزئیات دستور کار,iso 14224,حالت خرابی,زمان توقف",
+          "en": "work order details,iso 14224,failure mode,downtime"
+        },
+        "related": [
+          "work-orders-list",
+          "work-request-vs-work-order",
+          "standard-iso-14224",
+          "concept-maintenance-strategy"
+        ],
+        "visuals": [
+          {
+            "type": "WorkflowDiagram",
+            "order": 0,
+            "sourceModule": "WorkOrder",
+            "sourceCategory": "MultiDisciplineReview",
+            "caption": {
+              "fa": "بازبینی چند-دیسیپلینی دستور کار (تولیدشده از پیکربندی زنده‌ی گردش‌کار)",
+              "en": "Work order multi-discipline review (generated from the live workflow configuration)"
+            },
+            "legend": {
+              "fa": "این یک مرحله‌ی منفرد و موازی در پیکربندی زنده است - نه یک زنجیره‌ی چندمرحله‌ای.",
+              "en": "This is a single, parallel review stage in the live configuration - not a multi-stage chain."
+            },
+            "accessibility": {
+              "fa": "نموداری از مرحله‌ی بازبینی دیسیپلینیِ دستور کار، تولیدشده به‌صورت زنده از پیکربندی موتور گردش‌کار.",
+              "en": "Diagram of the work order's discipline-review workflow stage, generated live from the workflow engine configuration."
+            }
+          }
+        ]
+      },
+      {
+        "code": "maintenance-plans-overview",
+        "type": "Page",
+        "helpKey": "MaintenancePlans.Index",
+        "order": 8,
+        "title": {
+          "fa": "برنامه‌های نگهداری",
+          "en": "Maintenance Plans"
+        },
+        "summary": {
+          "fa": "برنامه‌ی نگهداری چگونه کار تکرارشونده را از یک استراتژی نگهداری زمان‌بندی می‌کند.",
+          "en": "How a Maintenance Plan schedules recurring work from a Maintenance Strategy."
+        },
+        "body": {
+          "fa": "<p>برنامه‌ی نگهداری، لایه‌ی قابل‌زمان‌بندیِ ساخته‌شده روی یک استراتژی نگهداری است - می‌تواند بر اساس تقویم، بر اساس کارکرد/مصرف، یا هر دو فعال شود، و تاریخ سررسید بعدی را ردیابی می‌کند. این صفحه همه‌ی برنامه‌ها را فهرست می‌کند؛ زمان‌بندی هر برنامه همان چیزی است که نهایتاً کار نگهداریِ تکرارشونده را برای تجهیزش تولید می‌کند.</p>",
+          "en": "<p>A Maintenance Plan is the schedulable layer built on top of a Maintenance Strategy - it can trigger on a calendar basis, a meter/usage basis, or both, and tracks the next due date. This page lists all plans; each plan's schedule is what eventually generates recurring maintenance work for its equipment.</p>"
+        },
+        "keywords": {
+          "fa": "برنامه نگهداری,زمان‌بندی pm,تاریخ سررسید",
+          "en": "maintenance plan,pm schedule,next due date"
+        },
+        "related": [
+          "maintenance-strategy-overview"
+        ]
+      },
+      {
+        "code": "material-requisitions-overview",
+        "type": "Page",
+        "helpKey": "MaterialRequisitions.Index",
+        "order": 12,
+        "title": {
+          "fa": "درخواست مواد (MR)",
+          "en": "Material Requisitions (MR)"
+        },
+        "summary": {
+          "fa": "چگونه یک نیاز به مواد از درخواست تا تدارکات پیش می‌رود.",
+          "en": "How a material need moves from request to procurement."
+        },
+        "body": {
+          "fa": "<p>درخواست مواد (MR) نیاز به مواد/قطعات یدکی را ثبت می‌کند و مراحل Draft → Submitted → Under Technical Review → Approved → Issued to Procurement → Closed را طی می‌کند (یا در مسیر به Cancelled می‌رود). این پل بین تشخیص نیاز به مواد توسط نگهداری/مهندسی و تامین واقعیِ آن توسط تدارکات است.</p>",
+          "en": "<p>A Material Requisition (MR) records a need for material/spare parts and moves through Draft → Submitted → Under Technical Review → Approved → Issued to Procurement → Closed (or Cancelled along the way). This is the bridge between maintenance/engineering identifying a material need and procurement actually sourcing it.</p>"
+        },
+        "keywords": {
+          "fa": "درخواست مواد,mr,تدارکات",
+          "en": "material requisition,mr,mrq,procurement"
+        }
+      },
+      {
+        "code": "permits-overview",
+        "type": "Workflow",
+        "helpKey": "Permits.Index",
+        "order": 13,
+        "title": {
+          "fa": "مجوز انجام کار (Permit to Work)",
+          "en": "Permit to Work"
+        },
+        "summary": {
+          "fa": "چرخه‌ی عمر مجوز، و این‌که ایزوله‌سازی تجهیز (LOTO) چگونه در آن جای می‌گیرد.",
+          "en": "The permit lifecycle, and how equipment isolation (LOTO) fits into it."
+        },
+        "body": {
+          "fa": "<p>مجوز انجام کار مراحل Draft → Submitted → Under Review → Approved → Issued → Active → (در صورت نیاز Suspended) → Closed - یا Cancelled/Rejected/Revoked را طی می‌کند. جایی که ایزوله‌سازی انرژی خطرناک لازم است، نقاط ایزوله به‌عنوان بخشی از خودِ مجوز مدیریت می‌شوند (علامت‌گذاری ایزوله ← تایید ← رفع ایزوله بعد از اتمام کار) - نه به‌عنوان یک ماژول مستقل جدا - پس وضعیت ایزوله همیشه به یک مجوز مشخص وصل است.</p>",
+          "en": "<p>A Permit to Work moves through Draft → Submitted → Under Review → Approved → Issued → Active → (Suspended if needed) → Closed - or Cancelled/Rejected/Revoked. Where hazardous energy isolation is required, isolation points are managed as part of the permit itself (mark isolated → verify → de-isolate when work is complete) rather than as a separate standalone module - so isolation status is always tied to a specific permit.</p>"
+        },
+        "keywords": {
+          "fa": "مجوز کار,ایزوله سازی,قفل گذاری و برچسب گذاری",
+          "en": "permit,permit to work,isolation,loto,lockout tagout"
+        },
+        "related": [
+          "concept-permit-to-work",
+          "concept-isolation-loto"
+        ],
+        "visuals": [
+          {
+            "type": "WorkflowDiagram",
+            "order": 0,
+            "sourceModule": "Permit",
+            "sourceCategory": "PermitApproval",
+            "caption": {
+              "fa": "گردش‌کار تایید مجوز کار (تولیدشده از پیکربندی زنده‌ی گردش‌کار)",
+              "en": "Permit approval workflow (generated from the live workflow configuration)"
+            },
+            "accessibility": {
+              "fa": "نموداری از مراحل گردش‌کار تایید مجوز کار (بازبینی HSE، تایید نگهداری‌وتعمیرات، تایید عملیات) و گذارهای میان آن‌ها، تولیدشده به‌صورت زنده از پیکربندی موتور گردش‌کار.",
+              "en": "Diagram of the permit approval workflow stages (HSE Review, Maintenance Approval, Operations Approval) and the transitions between them, generated live from the workflow engine configuration."
+            }
+          }
+        ]
+      },
+      {
+        "code": "material-items-overview",
+        "type": "Page",
+        "helpKey": "MaterialItems.Index",
+        "order": 14,
+        "title": {
+          "fa": "شناسنامه‌ی مواد / موجودی",
+          "en": "Material Master / Inventory"
+        },
+        "summary": {
+          "fa": "فهرست اصلی اقلام مواد، با فیلتر موجودی کم و اقلام بحرانی.",
+          "en": "The master list of material items, with low-stock and critical filters."
+        },
+        "body": {
+          "fa": "<p>صفحه‌ی شناسنامه‌ی مواد، اقلام مواد/قطعات یدکی را با فیلتر جستجوی متنی، دسته، فقط اقلام با موجودی کم، و فقط اقلام بحرانی فهرست می‌کند. این همان داده‌ی مرجعی است که درخواست‌های مواد، مصرف قطعه‌یدکی روی دستورهای کار، و تراکنش‌های موجودی همگی به آن ارجاع می‌دهند.</p>",
+          "en": "<p>The Material Master page lists material/spare-part items with filters for a text search, category, low-stock items only, and critical items only. This is the master data that Material Requisitions, spare part usage on work orders, and inventory transactions all reference.</p>"
+        },
+        "keywords": {
+          "fa": "شناسنامه مواد,موجودی,قطعات یدکی,موجودی کم",
+          "en": "material master,inventory,spare parts,low stock"
+        },
+        "related": [
+          "material-requisitions-overview"
+        ]
+      },
+      {
+        "code": "inspections-overview",
+        "type": "Page",
+        "helpKey": "Inspections.Index",
+        "order": 16,
+        "title": {
+          "fa": "بازرسی‌ها",
+          "en": "Inspections"
+        },
+        "summary": {
+          "fa": "فعالیت بازرسی ثبت‌شده، جدا از یک دستور کار کامل نگهداری.",
+          "en": "Recorded inspection activity, distinct from a full maintenance work order."
+        },
+        "body": {
+          "fa": "<p>این صفحه رکوردهای بازرسی را فهرست می‌کند - فعالیتی سبک‌تر از یک دستور کار کامل نگهداری، برای ثبت فعالیت بررسی وضعیت روی تجهیزات/دارایی‌ها.</p>",
+          "en": "<p>This page lists inspection records - a lighter-weight activity than a full maintenance work order, used to record condition-checking activity on equipment/assets.</p>"
+        },
+        "keywords": {
+          "fa": "بازرسی,بازرسی‌ها",
+          "en": "inspection,inspections"
+        }
+      },
+      {
+        "code": "qc-qa-overview",
+        "type": "Module",
+        "helpKey": "QC.Index",
+        "order": 17,
+        "title": {
+          "fa": "QC / QA",
+          "en": "QC / QA"
+        },
+        "summary": {
+          "fa": "برنامه‌ی بازرسی و آزمون (ITP) و گزارش عدم‌انطباق (NCR) - هرکدام برای چه چیزی است.",
+          "en": "Inspection & Test Plans and Non-Conformance Reports - what each one is for."
+        },
+        "body": {
+          "fa": "<p>مرکز QC/QA دو نوع شیء تاییدشده را پوشش می‌دهد. <strong>برنامه‌ی بازرسی و آزمون (ITP)</strong> به‌صورت <strong>Draft</strong> شروع می‌شود، با تایید به <strong>Active</strong> می‌رود، و آیتم‌های خط آن از <strong>Pending</strong> به <strong>Notified</strong> (یک نقطه‌ی توقف اعلام شده) و سپس با ثبت نتیجه‌ی بازرسی به <strong>Passed</strong> یا <strong>Failed</strong> می‌روند. <strong>گزارش عدم‌انطباق (NCR)</strong> با یک <strong>شدت (Severity)</strong> <strong>Minor</strong>، <strong>Major</strong> یا <strong>Critical</strong> و یک دیسیپلین QC (مفهومی جدا از دیسیپلین‌های مهندسی) ثبت می‌شود - برای گردش‌کار تاییدشده‌ی Disposition/بستن آن، شامل مرحله‌ی تایید اضافه‌ای که فقط برای NCR های Critical اعمال می‌شود، مقاله‌ی اختصاصی NCR را ببینید.</p>",
+          "en": "<p>The QC/QA hub covers two verified object types. An <strong>Inspection &amp; Test Plan (ITP)</strong> starts as <strong>Draft</strong>, is approved to become <strong>Active</strong>, and its individual line items move from <strong>Pending</strong> to <strong>Notified</strong> (a hold point has been raised) to either <strong>Passed</strong> or <strong>Failed</strong> once an inspection result is recorded. A <strong>Non-Conformance Report (NCR)</strong> is raised with a <strong>Severity</strong> of <strong>Minor</strong>, <strong>Major</strong> or <strong>Critical</strong> and a QC discipline (a separate concept from engineering disciplines) - see the dedicated NCR article for its verified disposition/closure workflow, including the extra approval step that only applies to Critical NCRs.</p>"
+        },
+        "keywords": {
+          "fa": "qc,qa,itp,ncr,برنامه بازرسی و آزمون",
+          "en": "qc,qa,itp,ncr,inspection and test plan"
+        },
+        "related": [
+          "ncr-critical-approval-workflow",
+          "standard-iso-9001"
+        ]
+      },
+      {
+        "code": "ncr-critical-approval-workflow",
+        "type": "Workflow",
+        "order": 18,
+        "title": {
+          "fa": "بستن و تایید NCR بحرانی",
+          "en": "NCR Disposition and Critical Approval"
+        },
+        "summary": {
+          "fa": "چرخه‌ی تاییدشده‌ی NCR، و مرحله‌ی تایید مستقل اضافه که فقط برای شدت Critical لازم است.",
+          "en": "The verified NCR lifecycle, and the extra independent-approval step required only for Critical severity."
+        },
+        "body": {
+          "fa": "<p>چرخه‌ی وضعیت تاییدشده‌ی یک گزارش عدم‌انطباق: <strong>Open</strong> → (یک Disposition ثبت می‌شود) → برای شدت <strong>Minor</strong>/<strong>Major</strong>، مستقیماً به <strong>Dispositioned</strong>؛ برای شدت <strong>Critical</strong>، ابتدا به <strong>Pending Approval</strong>، که نیازمند تصمیم مستقل مدیر QA/System Admin پیش از رسیدن به <strong>Dispositioned</strong> است (رد آن را به <strong>Open</strong> برمی‌گرداند، نه به Dispositioned). فقط پس از <strong>Dispositioned</strong> است که یک NCR می‌تواند <strong>Closed</strong> شود. این دروازه‌ی تایید اضافه، طبق استدلال خودِ کد، وجود دارد تا یک عدم‌انطباق بحرانی نتواند صرفاً با اختیار همان کسی که Disposition آن را ثبت کرده بسته شود.</p>",
+          "en": "<p>A Non-Conformance Report's verified status flow is: <strong>Open</strong> → (a disposition is recorded) → for <strong>Minor</strong>/<strong>Major</strong> severity, directly to <strong>Dispositioned</strong>; for <strong>Critical</strong> severity, first to <strong>Pending Approval</strong>, requiring an independent QA Manager/System Admin decision before it can reach <strong>Dispositioned</strong> (a Reject sends it back to <strong>Open</strong>, not to Dispositioned). Only once <strong>Dispositioned</strong> can an NCR be <strong>Closed</strong>. This extra approval gate exists, per the code's own reasoning, so a critical non-conformance cannot be closed out on the sole authority of the person who recorded its disposition.</p>"
+        },
+        "keywords": {
+          "fa": "ncr,عدم انطباق,disposition,بحرانی,تایید qa",
+          "en": "ncr,non-conformance,disposition,critical,qa approval"
+        },
+        "related": [
+          "qc-qa-overview",
+          "standard-iso-9001"
+        ],
+        "visuals": [
+          {
+            "type": "WorkflowDiagram",
+            "order": 0,
+            "sourceModule": "NCR",
+            "sourceCategory": "CriticalApproval",
+            "caption": {
+              "fa": "گردش‌کار تایید NCR بحرانی (تولیدشده از پیکربندی زنده‌ی گردش‌کار)",
+              "en": "NCR critical-approval workflow (generated from the live workflow configuration)"
+            },
+            "legend": {
+              "fa": "این گردش‌کار تک‌مرحله‌ای فقط برای NCR هایی با Severity=Critical فراخوانی می‌شود - NCR های Minor/Major بدون آن Disposition و بسته می‌شوند.",
+              "en": "This single-stage workflow is only invoked for NCRs with Severity=Critical - Minor/Major NCRs are dispositioned and closed without it."
+            },
+            "accessibility": {
+              "fa": "نموداری از مرحله‌ی گردش‌کار تایید NCR بحرانی، تولیدشده به‌صورت زنده از پیکربندی موتور گردش‌کار.",
+              "en": "Diagram of the NCR critical-approval workflow stage, generated live from the workflow engine configuration."
+            }
+          }
+        ]
+      },
+      {
+        "code": "permit-details",
+        "type": "Page",
+        "helpKey": "Permit.Details",
+        "order": 19,
+        "title": {
+          "fa": "جزئیات مجوز کار - ایزوله‌سازی، تست گاز و زنجیره‌ی تایید",
+          "en": "Permit Details - Isolation, Gas Test and the Approval Chain"
+        },
+        "summary": {
+          "fa": "این‌که وضعیت خودِ مجوز، گردش‌کار تایید داخلی آن، و داده‌ی ایمنیِ تعبیه‌شده‌ی ایزوله‌سازی/تست گاز چگونه کنار هم می‌آیند.",
+          "en": "How the Permit's own status, its internal approval workflow, and its embedded Isolation/Gas Test safety data fit together."
+        },
+        "body": {
+          "fa": "<p>چرخه‌ی وضعیت تاییدشده‌ی خودِ مجوز: <strong>Draft</strong> → <strong>Submitted</strong> → <strong>Under Review</strong> → <strong>Approved</strong> → <strong>Issued</strong> → <strong>Active</strong> → <strong>Closed</strong>، با <strong>Suspended</strong> که از Active قابل‌دسترس است (و به Active برمی‌گردد)، و خروجی‌های استثنایی <strong>Cancelled</strong> (از Draft/Submitted)، <strong>Rejected</strong> (از Under Review، که می‌تواند آن را برای اصلاح به <strong>Draft</strong> هم برگرداند، نه فقط رد نهایی)، و <strong>Revoked</strong> (از Approved/Issued/Active). نُه نوع مجوز تاییدشده: Cold Work، Hot Work، Confined Space، Electrical، Excavation، Working at Height، Radiography، Line Breaking و Other.</p><p>وقتی مجوز در Under Review است، یک زنجیره‌ی تایید چندمرحله‌ای جدا (HSE Review → Maintenance Approval → Operations Approval - نمودار گردش‌کار اختصاصی خودش را ببینید) واقعاً روی موتور گردش‌کار اجرا می‌شود؛ صفحه‌ی جزئیات پیشرفت و تاریخچه‌ی زنده‌ی آن زنجیره را نشان می‌دهد.</p><p>این صفحه همچنین دو زیرفرآیند ایمنیِ تاییدشده را به‌جای صفحه‌ی جداگانه، تعبیه‌شده نشان می‌دهد: <strong>نقاط ایزوله‌سازی (Isolation Points / LOTO)</strong> هرکدام از <strong>Requested</strong> → <strong>Isolated</strong> → <strong>Verified</strong> → <strong>Deisolated</strong> عبور می‌کنند (به‌علاوه‌ی Requested → Cancelled) - تایید یک ایزوله‌سازی نیازمند تاییدِ گام دومِ WebAuthn (پس‌کلید) است، نه صرفاً واردشدن به سیستم، چون این همان تایید ایمنی‌بحرانیِ واقعاً ایزوله‌بودن یک نقطه است. <strong>تست‌های گاز</strong> در برابر مجوز ثبت می‌شوند و قابل‌ابطال‌اند. شروع واقعیِ کار زیرِ مجوز، و مسیر بازگشایی اضطراری آن، هم به همین دلیل با WebAuthn محافظت می‌شوند.</p>",
+          "en": "<p>A permit's own verified status flow is: <strong>Draft</strong> → <strong>Submitted</strong> → <strong>Under Review</strong> → <strong>Approved</strong> → <strong>Issued</strong> → <strong>Active</strong> → <strong>Closed</strong>, with <strong>Suspended</strong> reachable from Active (and returning to Active), and exception exits <strong>Cancelled</strong> (from Draft/Submitted), <strong>Rejected</strong> (from Under Review, which can also send it back to <strong>Draft</strong> for rework rather than a final rejection), and <strong>Revoked</strong> (from Approved/Issued/Active). The nine verified permit types are Cold Work, Hot Work, Confined Space, Electrical, Excavation, Working at Height, Radiography, Line Breaking and Other.</p><p>While a permit is Under Review, a separate multi-stage approval chain (HSE Review → Maintenance Approval → Operations Approval - see its own workflow diagram) actually runs on the workflow engine; the Details page shows that chain's live progress and history.</p><p>This page also embeds two verified safety sub-processes rather than having their own separate pages: <strong>Isolation Points</strong> (Lock-Out/Tag-Out) each move through <strong>Requested</strong> → <strong>Isolated</strong> → <strong>Verified</strong> → <strong>Deisolated</strong> (plus Requested → Cancelled) - verifying an isolation requires a WebAuthn (passkey) step-up confirmation, not just being logged in, since it is the safety-critical confirmation that a point is genuinely isolated. <strong>Gas Tests</strong> are recorded against the permit and can be invalidated. Starting actual work under the permit, and its emergency-override path, are also WebAuthn-gated for the same reason.</p>"
+        },
+        "keywords": {
+          "fa": "مجوز کار,ایزوله سازی,loto,تست گاز,webauthn,simops",
+          "en": "permit,isolation,loto,gas test,webauthn,simops"
+        },
+        "related": [
+          "permits-overview"
+        ],
+        "visuals": [
+          {
+            "type": "LifecycleDiagram",
+            "order": 0,
+            "definition": {
+              "Nodes": [
+                {
+                  "Id": "draft",
+                  "LabelEn": "Draft",
+                  "LabelFa": "پیش‌نویس",
+                  "IconCssClass": null,
+                  "ChildNodeIds": null
+                },
+                {
+                  "Id": "submitted",
+                  "LabelEn": "Submitted",
+                  "LabelFa": "ارسال‌شده",
+                  "IconCssClass": null,
+                  "ChildNodeIds": null
+                },
+                {
+                  "Id": "review",
+                  "LabelEn": "Under Review",
+                  "LabelFa": "در حال بازبینی",
+                  "IconCssClass": null,
+                  "ChildNodeIds": null
+                },
+                {
+                  "Id": "approved",
+                  "LabelEn": "Approved",
+                  "LabelFa": "تاییدشده",
+                  "IconCssClass": null,
+                  "ChildNodeIds": null
+                },
+                {
+                  "Id": "issued",
+                  "LabelEn": "Issued",
+                  "LabelFa": "صادرشده",
+                  "IconCssClass": null,
+                  "ChildNodeIds": null
+                },
+                {
+                  "Id": "active",
+                  "LabelEn": "Active",
+                  "LabelFa": "فعال",
+                  "IconCssClass": null,
+                  "ChildNodeIds": null
+                },
+                {
+                  "Id": "suspended",
+                  "LabelEn": "Suspended",
+                  "LabelFa": "معلق",
+                  "IconCssClass": null,
+                  "ChildNodeIds": null
+                },
+                {
+                  "Id": "closed",
+                  "LabelEn": "Closed",
+                  "LabelFa": "بسته‌شده",
+                  "IconCssClass": null,
+                  "ChildNodeIds": null
+                },
+                {
+                  "Id": "cancelled",
+                  "LabelEn": "Cancelled",
+                  "LabelFa": "لغوشده",
+                  "IconCssClass": null,
+                  "ChildNodeIds": null
+                },
+                {
+                  "Id": "rejected",
+                  "LabelEn": "Rejected",
+                  "LabelFa": "رد شده",
+                  "IconCssClass": null,
+                  "ChildNodeIds": null
+                },
+                {
+                  "Id": "revoked",
+                  "LabelEn": "Revoked",
+                  "LabelFa": "باطل‌شده",
+                  "IconCssClass": null,
+                  "ChildNodeIds": null
+                }
+              ],
+              "Edges": [
+                {
+                  "FromNodeId": "draft",
+                  "ToNodeId": "submitted",
+                  "LabelEn": "Submit",
+                  "LabelFa": "ارسال",
+                  "Kind": "normal"
+                },
+                {
+                  "FromNodeId": "draft",
+                  "ToNodeId": "cancelled",
+                  "LabelEn": "Cancel",
+                  "LabelFa": "لغو",
+                  "Kind": "terminal"
+                },
+                {
+                  "FromNodeId": "submitted",
+                  "ToNodeId": "review",
+                  "LabelEn": "Start Review",
+                  "LabelFa": "شروع بازبینی",
+                  "Kind": "normal"
+                },
+                {
+                  "FromNodeId": "submitted",
+                  "ToNodeId": "cancelled",
+                  "LabelEn": "Cancel",
+                  "LabelFa": "لغو",
+                  "Kind": "terminal"
+                },
+                {
+                  "FromNodeId": "review",
+                  "ToNodeId": "approved",
+                  "LabelEn": "Approve",
+                  "LabelFa": "تایید",
+                  "Kind": "normal"
+                },
+                {
+                  "FromNodeId": "review",
+                  "ToNodeId": "rejected",
+                  "LabelEn": "Reject",
+                  "LabelFa": "رد",
+                  "Kind": "reject"
+                },
+                {
+                  "FromNodeId": "review",
+                  "ToNodeId": "draft",
+                  "LabelEn": "Return for rework",
+                  "LabelFa": "بازگشت برای اصلاح",
+                  "Kind": "normal"
+                },
+                {
+                  "FromNodeId": "approved",
+                  "ToNodeId": "issued",
+                  "LabelEn": "Issue",
+                  "LabelFa": "صدور",
+                  "Kind": "normal"
+                },
+                {
+                  "FromNodeId": "approved",
+                  "ToNodeId": "revoked",
+                  "LabelEn": "Revoke",
+                  "LabelFa": "ابطال",
+                  "Kind": "terminal"
+                },
+                {
+                  "FromNodeId": "issued",
+                  "ToNodeId": "active",
+                  "LabelEn": "Start",
+                  "LabelFa": "شروع",
+                  "Kind": "normal"
+                },
+                {
+                  "FromNodeId": "issued",
+                  "ToNodeId": "revoked",
+                  "LabelEn": "Revoke",
+                  "LabelFa": "ابطال",
+                  "Kind": "terminal"
+                },
+                {
+                  "FromNodeId": "active",
+                  "ToNodeId": "suspended",
+                  "LabelEn": "Suspend",
+                  "LabelFa": "تعلیق",
+                  "Kind": "normal"
+                },
+                {
+                  "FromNodeId": "active",
+                  "ToNodeId": "closed",
+                  "LabelEn": "Close",
+                  "LabelFa": "بستن",
+                  "Kind": "terminal"
+                },
+                {
+                  "FromNodeId": "active",
+                  "ToNodeId": "revoked",
+                  "LabelEn": "Revoke",
+                  "LabelFa": "ابطال",
+                  "Kind": "terminal"
+                },
+                {
+                  "FromNodeId": "suspended",
+                  "ToNodeId": "active",
+                  "LabelEn": "Resume",
+                  "LabelFa": "از سرگیری",
+                  "Kind": "normal"
+                }
+              ]
+            },
+            "caption": {
+              "fa": "چرخه‌ی کامل وضعیت مجوز کار (تاییدشده در برابر PermitService.LegalTransitions)",
+              "en": "Full Permit status lifecycle (verified against PermitService.LegalTransitions)"
+            },
+            "legend": {
+              "fa": "این وضعیت بیرونیِ خودِ مجوز است - زنجیره‌ی تایید داخلی HSE/نگهداری/عملیات که در طول Under Review اجرا می‌شود نمودار زنده‌ی تولیدشده‌ی جداگانه‌ی خودش را دارد.",
+              "en": "This is the permit's own outer status - the internal HSE/Maintenance/Operations approval chain that runs during Under Review has its own separate live-generated diagram."
+            },
+            "accessibility": {
+              "fa": "نموداری که وضعیت‌های مجوز (Draft، Submitted، Under Review، Approved، Issued، Active، Suspended، Closed) و نقاط دقیقی که Cancelled، Rejected (شامل بازگشت به Draft برای اصلاح) و Revoked قابل‌دسترس‌اند را نشان می‌دهد، تاییدشده در برابر جدول گذار خودِ سرویس.",
+              "en": "Diagram showing the permit statuses Draft, Submitted, Under Review, Approved, Issued, Active, Suspended and Closed, and the exact points where Cancelled, Rejected (including the return to Draft for rework) and Revoked are reachable, verified against the service's own transition table."
+            }
+          }
+        ]
+      },
+      {
+        "code": "criticality-assessment-overview",
+        "type": "Workflow",
+        "helpKey": "CriticalityAssessment.Dashboard",
+        "order": 20,
+        "title": {
+          "fa": "ارزیابی بحرانی‌بودن",
+          "en": "Criticality Assessment"
+        },
+        "summary": {
+          "fa": "قاعده‌ی امتیازدهیِ تاییدشده - بدترین بُعد حاکم است، نه میانگین - و این‌که تایید چگونه بحرانی‌بودن واقعیِ تجهیز را به‌روزرسانی می‌کند.",
+          "en": "The verified scoring rule - the worst dimension governs, not the average - and how approval updates the equipment's real criticality."
+        },
+        "body": {
+          "fa": "<p>یک ارزیابی یک تجهیز را در سه بُعد نمره‌گذاری می‌کند - <strong>ایمنی</strong>، <strong>تولید</strong> و <strong>محیط‌زیست</strong> - هرکدام از ۱ تا ۵. قاعده‌ی تاییدشده‌ی آن: کلاس نهایی از <strong>بیشینه</strong>ی سه امتیاز می‌آید، نه میانگین آن‌ها، پس تجهیزی با پیامد ایمنیِ شدید هرگز به‌خاطر پیامد پایین تولید/محیط‌زیست کم‌رنگ نمی‌شود. امتیاز ۵ یا ۴ → کلاس A، امتیاز ۳ → کلاس B، امتیاز ۱ یا ۲ → کلاس C. این روش‌شناسی (PEMS-CRIT-1.0) یک قرارداد امتیازدهیِ پروژه‌ای متاثر از رویه‌ی رایج ارزیابی ریسک است - به‌عنوان انطباق تاییدشده با یک استاندارد بیرونی مشخص ارائه نمی‌شود.</p><p>چرخه‌ی وضعیت تاییدشده‌ی آن: <strong>Draft</strong> (فقط یک ارزیابی Draft/Under-Review در هر لحظه برای هر تجهیز مجاز است؛ پیش از ارسال باید هر سه امتیاز ست شده باشند) → <strong>Under Review</strong> → <strong>Approved</strong> یا بازگشت به <strong>Draft</strong> (Reject). <strong>تایید همان چیزی است که کلاس بحرانی‌بودن واقعیِ تجهیز را به‌روزرسانی می‌کند</strong> - همچنین به‌صورت خودکار هر ارزیابیِ قبلیِ Approved همان تجهیز را جایگزین می‌کند، تا دقیقاً یک ارزیابیِ تاییدشده‌ی جاری برای هر تجهیز باقی بماند.</p>",
+          "en": "<p>An assessment scores a piece of equipment on three dimensions - <strong>Safety</strong>, <strong>Production</strong> and <strong>Environment</strong> - each from 1 to 5. Its verified rule: the resulting class comes from the <strong>maximum</strong> of the three scores, not their average, so an equipment with a severe safety consequence is never diluted by low production/environmental impact. Score 5 or 4 → Class A, score 3 → Class B, score 1 or 2 → Class C. This methodology (PEMS-CRIT-1.0) is a project-defined scoring convention informed by common risk-assessment practice - it is not presented as certified compliance with a specific external standard.</p><p>Its verified status flow is: <strong>Draft</strong> (only one Draft/Under-Review assessment is allowed per equipment at a time; all three scores must be set before it can be submitted) → <strong>Under Review</strong> → <strong>Approved</strong> or back to <strong>Draft</strong> (Reject). <strong>Approving is what actually updates the equipment's real Criticality Class</strong> - it also automatically supersedes whichever previous assessment was Approved for that equipment, keeping exactly one current approved assessment per equipment.</p>"
+        },
+        "keywords": {
+          "fa": "بحرانی بودن,ارزیابی بحرانی بودن,امتیاز ایمنی,کلاس a,کلاس b,کلاس c",
+          "en": "criticality,criticality assessment,safety score,class a,class b,class c"
+        },
+        "related": [
+          "equipment-register-overview",
+          "standard-iso-55001",
+          "reliability-overview"
+        ]
+      },
+      {
+        "code": "rcm-fmea-overview",
+        "type": "Workflow",
+        "helpKey": "RcmFmea.Index",
+        "order": 21,
+        "title": {
+          "fa": "RCM / FMEA / FMECA",
+          "en": "RCM / FMEA / FMECA"
+        },
+        "summary": {
+          "fa": "چگونه یک FMEA در سطح کلاس یک تحلیل RCM را تغذیه می‌کند، و چگونه یک تصمیم تاییدشده‌ی RCM به یک استراتژی نگهداری واقعی تبدیل می‌شود.",
+          "en": "How a class-level FMEA feeds an RCM analysis, and how an approved RCM decision becomes a real Maintenance Strategy."
+        },
+        "body": {
+          "fa": "<p><strong>FMEA</strong> (تحلیل حالات خرابی و اثرات آن) به‌ازای هر <strong>کلاس تجهیز</strong> ساخته می‌شود (نه به‌ازای هر تجهیز مجزا). هر حالت خرابیِ تحلیل‌شده یک <strong>عدد اولویت ریسک (RPN)</strong> می‌گیرد، محاسبه‌شده (هرگز ذخیره نشده، پس هرگز کهنه نمی‌شود) به‌عنوان فرمول کلاسیک <strong>شدت × وقوع × قابلیت‌تشخیص</strong>، هرکدام توسط یک مهندس از ۱ تا ۱۰ نمره‌گذاری می‌شود - یک قرارداد رایج FMEA، نه ادعای انطباق رسمی با ISO/SAE. یک آیتم FMEA می‌تواند به‌صورت اختیاری به یک رکورد Standard Reference (از Maintenance Master Data) که به آن کمک کرده اشاره کند - این یک مرجع پیکربندی‌شده توسط ادمین است، نه شاهدی بر این‌که خودِ PEMS آن استاندارد را پیاده‌سازی می‌کند. چرخه‌ی وضعیت خودِ FMEA با الگوی تاییدشده‌ی Draft → Under Review → Approved (یا بازگشت به Draft) مطابقت دارد، و تحلیل Approved قبلیِ همان کلاس را جایگزین می‌کند.</p><p>تحلیل <strong>RCM</strong> (نگهداری متمرکز بر قابلیت‌اطمینان) فقط از یک FMEA <strong>Approved</strong> قابل‌شروع است، و همان الگوی Draft/Submit/Approve را هم در سطح کل تحلیل و هم برای هر <strong>تصمیم</strong> منفردِ کار نگهداری درون آن دنبال می‌کند (که از تاکسونومی موجود Maintenance Strategy Type استفاده می‌کند، نه تاکسونومی جدید). <strong>Apply کردن</strong> یک تصمیم تاییدشده‌ی RCM همان پل تاییدشده به برنامه‌ریزی نگهداری واقعی است: یک استراتژی نگهداری واقعی برای یک تجهیز مشخص در آن کلاس می‌سازد.</p>",
+          "en": "<p>An <strong>FMEA</strong> (Failure Mode and Effects Analysis) is built per <strong>equipment class</strong> (not per individual equipment). Each analyzed failure mode gets a <strong>Risk Priority Number</strong>, calculated (never stored, so it is never stale) as the classic <strong>Severity × Occurrence × Detectability</strong> formula, each scored 1-10 by an engineer - a widely-used FMEA convention, not a claim of formal ISO/SAE compliance. An FMEA item can optionally cite a Standard Reference record (from Maintenance Master Data) that informed it - this is an admin-configured reference, not evidence that PEMS itself implements that standard. An FMEA's own status flow matches the verified Draft → Under Review → Approved (or back to Draft) pattern, superseding the previous Approved analysis for that class.</p><p>An <strong>RCM</strong> (Reliability-Centered Maintenance) analysis can only be started from an <strong>Approved</strong> FMEA, and follows the same Draft/Submit/Approve pattern at both the whole-analysis level and for each individual maintenance-task <strong>Decision</strong> within it (which reuses the existing Maintenance Strategy Type taxonomy, not a new one). <strong>Applying</strong> an approved RCM decision is the verified bridge to real maintenance planning: it creates an actual Maintenance Strategy for one specific piece of equipment in that class.</p>"
+        },
+        "keywords": {
+          "fa": "rcm,fmea,fmeca,عدد اولویت ریسک,نگهداری متمرکز بر قابلیت اطمینان",
+          "en": "rcm,fmea,fmeca,risk priority number,reliability centered maintenance"
+        },
+        "related": [
+          "maintenance-strategy-overview",
+          "standard-iso-14224",
+          "standard-sae-ja1011",
+          "standard-sae-ja1012",
+          "reliability-overview"
+        ]
+      },
+      {
+        "code": "instrument-passport",
+        "type": "Page",
+        "helpKey": "Instrument.Passport",
+        "order": 22,
+        "title": {
+          "fa": "پاسپورت ابزار دقیق",
+          "en": "Instrument Passport"
+        },
+        "summary": {
+          "fa": "رکورد کامل ابزار دقیق: تاریخچه‌ی کالیبراسیون، آلارم‌ها با علت و اثر، حلقه‌ی کنترل، و مسیر مستقیم ثبت درخواست کار.",
+          "en": "The full instrumentation record: calibration history, alarms with cause-and-effect, control loop, and a direct path to raise a Work Request."
+        },
+        "body": {
+          "fa": "<p>صفحه‌ی پاسپورت یک ابزار دقیق، تاریخچه‌ی کامل آن را در یک‌جا کنار هم می‌آورد: <strong>تاریخچه‌ی کالیبراسیون</strong> فقط-افزایشی (هر کالیبراسیون جدید تاریخ‌های کش‌شده‌ی آخرین/بعدی سررسید کالیبراسیون ابزار را هم تازه می‌کند - هرگز پس از ثبت ویرایش یا حذف نمی‌شود)، آخرین تاریخچه‌ی نگهداری، <strong>حلقه‌ی کنترل (Control Loop)</strong> تخصیص‌یافته‌اش (تاییدشده حداکثر یکی به‌ازای هر ابزار)، نقاط I/O، و <strong>آلارم‌های</strong> آن - هرکدام می‌توانند یک یا چند رکورد <strong>علت و اثر</strong> داشته باشند (علت → اثر → اقدام، شامل اقدامات Trip/Shutdown و یک سیگنال Trip اختیاری).</p><p><strong>پیوند بین‌ماژولیِ تاییدشده:</strong> یک رکورد علت و اثر می‌تواند مستقیماً یک درخواست کار در برابر تجهیز متصل به ابزار ثبت کند - عنوان، توضیح و اولویت درخواست از همان داده‌ی آلارم/علت/اثر ساخته می‌شود (اولویت آلارم Critical یا High به‌عنوان اولویت High روی درخواست کار نتیجه منتقل می‌شود).</p>",
+          "en": "<p>An instrument's Passport page brings together its full history in one place: append-only <strong>Calibration History</strong> (each new calibration also refreshes the instrument's cached Last/Next Calibration Due dates - never edited or deleted after the fact), latest maintenance history, its assigned <strong>Control Loop</strong> (verified as at most one per instrument), I/O Points, and its <strong>Alarms</strong> - each of which can have one or more <strong>Cause &amp; Effect</strong> entries (cause → effect → action, including Trip/Shutdown actions and an optional trip signal).</p><p><strong>Verified cross-module link:</strong> a Cause &amp; Effect entry can directly raise a Work Request against the instrument's linked equipment - the request's title, description and priority are generated from that alarm/cause/effect data (Critical or High alarm priority carries through as High priority on the resulting Work Request).</p>"
+        },
+        "keywords": {
+          "fa": "ابزار دقیق,کالیبراسیون,آلارم,علت و اثر,حلقه کنترل",
+          "en": "instrument,calibration,alarm,cause and effect,control loop"
+        },
+        "related": [
+          "standard-iec-61508",
+          "standard-iec-61511"
+        ]
+      },
+      {
+        "code": "spare-parts-overview",
+        "type": "Page",
+        "helpKey": "SparePart.Index",
+        "order": 23,
+        "title": {
+          "fa": "قطعات یدکی",
+          "en": "Spare Parts"
+        },
+        "summary": {
+          "fa": "یک کاتالوگ مستقل قطعات با سطح موجودی خودش - تاییدشده که هنوز به تجهیز یا مصرف قطعه‌ی دستور کار وصل نیست.",
+          "en": "A standalone parts catalog with its own stock levels - verified as not yet linked to Equipment or to Work Order spare consumption."
+        },
+        "body": {
+          "fa": "<p>رجیستر قطعات یدکی یک کاتالوگ قطعه را با فیلدهای موجودیِ واقعی ردیابی می‌کند - <strong>موجودی فعلی (Quantity On Hand)</strong>، <strong>حداقل سطح موجودی</strong>، و یک <strong>نقطه‌ی سفارش مجدد</strong> (قطعه‌ای کمبود موجودی علامت می‌خورد وقتی موجودی فعلی‌اش به نقطه‌ی سفارش مجدد برسد یا کمتر شود).</p><p><strong>نکته‌ی تاییدشده‌ی قابل‌توجه:</strong> یک رکورد قطعه‌ی یدکی در حال حاضر هیچ پیوندی به یک رکورد تجهیز مشخص ندارد، و وقتی یک دستور کار مصرف قطعه ثبت می‌کند («Add Spare Usage»)، از <strong>اقلام مواد (Material Items)</strong> (ماژول موجودی و مواد) استفاده می‌کند، نه از این کاتالوگ قطعات یدکی. این صفحه را امروز به‌عنوان یک مرجع مستقل کاتالوگ/موجودی قطعات در نظر بگیرید، نه منبع واقعیِ مصرف‌شده توسط اجرای دستور کار.</p>",
+          "en": "<p>The Spare Parts register tracks a part catalog with real stock fields - <strong>Quantity On Hand</strong>, <strong>Minimum Stock Level</strong>, and a <strong>Reorder Point</strong> (a part is flagged Low Stock once its Quantity On Hand falls to or below its Reorder Point).</p><p><strong>Verified gap worth knowing:</strong> a Spare Part record currently has no link to a specific Equipment record, and when a Work Order records spare-part consumption (\"Add Spare Usage\"), it draws from <strong>Material Items</strong> (the Inventory &amp; Materials module) rather than from this Spare Parts catalog. Treat this page as an independent parts-catalog/stock reference today, not as the source actually consumed by work order execution.</p>"
+        },
+        "keywords": {
+          "fa": "قطعه یدکی,موجودی,نقطه سفارش مجدد,موجودی فعلی",
+          "en": "spare part,stock,reorder point,quantity on hand"
+        }
+      },
+      {
+        "code": "job-plans-overview",
+        "type": "Page",
+        "helpKey": "JobPlan.Index",
+        "order": 24,
+        "title": {
+          "fa": "برنامه‌های کار (Job Plan)",
+          "en": "Job Plans"
+        },
+        "summary": {
+          "fa": "قالب‌های کار قابل‌استفاده‌ی مجدد، و این‌که چگونه به یک برنامه‌ی نگهداری وصل می‌شوند، نه مستقیم به دستور کار.",
+          "en": "Reusable work templates, and how they attach to a Maintenance Plan rather than directly to a Work Order."
+        },
+        "body": {
+          "fa": "<p>Job Plan یک قالب قابل‌استفاده‌ی مجدد است - محدوده، مدت‌زمان تخمینی، الزامات ایمنی، فهرست وظایف، و مهارت‌ها/مواد لازم - بدون هیچ وضعیت یا گردش‌کار تاییدی برای خودش؛ برای استانداردسازیِ این‌که یک کار تکرارشونده چگونه باید انجام شود وجود دارد.</p><p><strong>پیوند تاییدشده:</strong> یک Job Plan (به‌صورت اختیاری) به یک برنامه‌ی نگهداری وصل می‌شود، نه مستقیم به یک دستور کار. وقتی برنامه‌ی نگهداری‌ای که به یک Job Plan ارجاع می‌دهد یک دستور کار می‌سازد، این‌طوری محتوای قالب به اجرای واقعی می‌رسد.</p>",
+          "en": "<p>A Job Plan is a reusable template - scope, estimated duration, safety requirements, a list of tasks, and required skills/materials - with no status or approval workflow of its own; it exists to standardize how a recurring job should be carried out.</p><p><strong>Verified linkage:</strong> a Job Plan attaches to a Maintenance Plan (optionally), not directly to a Work Order. When a Maintenance Plan that references a Job Plan generates a Work Order, that is how the template's content reaches actual execution.</p>"
+        },
+        "keywords": {
+          "fa": "برنامه کار,قالب کار,برنامه نگهداری",
+          "en": "job plan,work template,maintenance plan"
+        },
+        "related": [
+          "maintenance-plans-overview"
+        ]
+      },
+      {
+        "code": "store-requisitions-overview",
+        "type": "Workflow",
+        "helpKey": "StoreRequisition.Index",
+        "order": 25,
+        "title": {
+          "fa": "درخواست انبار",
+          "en": "Store Requisitions"
+        },
+        "summary": {
+          "fa": "چرخه‌ی تاییدشده‌ی Draft تا Closed، و این‌که چرا «رزرو» و «صدور» دو گام جدا و مجزا هستند.",
+          "en": "The verified Draft-to-Closed flow, and why \"Reserved\" and \"Issued\" are two distinct, separately-tracked steps."
+        },
+        "body": {
+          "fa": "<p>چرخه‌ی وضعیت تاییدشده‌ی یک درخواست انبار کاملاً خطی است: <strong>Draft</strong> → <strong>Submitted</strong> → <strong>Approved</strong> → <strong>Reserved</strong> → <strong>Issued</strong> → <strong>Closed</strong>، با Reject/Cancel به‌عنوان خروجی‌های استثنایی.</p><p><strong>تاییدشده و عمدی:</strong> رزرو (Reserved) و صدور (Issued) یک چیز نیستند. رسیدن به <strong>Reserved</strong> فقط مقدار رزروشده‌ی هر ردیف درخواستی را در برابر موجودی انبار بالا می‌برد (و اگر واقعاً موجودی کافی برای رزرو در دسترس نباشد، با خطای روشن شکست می‌خورد) - هنوز موجودی واقعیِ در دست را کم نمی‌کند. فقط رسیدن به <strong>Issued</strong> واقعاً مقدار در دست را کم می‌کند. هر دو گام یک رکورد تراکنش موجودی می‌سازند، پس موجودی هرگز بدون یک تراکنشِ قابل‌ردیابی تغییر نمی‌کند؛ یک Reject یا Cancel در هر نقطه هر رزروِ قبلاً انجام‌شده را آزاد می‌کند. هر تغییر وضعیت در یک تاریخچه‌ی کاملِ از/به/چه‌کسی/چه‌زمانی/دلیل ثبت می‌شود.</p>",
+          "en": "<p>A Store Requisition's verified status flow is strictly linear: <strong>Draft</strong> → <strong>Submitted</strong> → <strong>Approved</strong> → <strong>Reserved</strong> → <strong>Issued</strong> → <strong>Closed</strong>, with Reject/Cancel as exception exits.</p><p><strong>Verified and deliberate:</strong> Reserved and Issued are not the same thing. Reaching <strong>Reserved</strong> only raises each requested line's Reserved Quantity against warehouse stock (and fails with a clear error if not enough is actually available to reserve) - it does not yet reduce real on-hand stock. Only reaching <strong>Issued</strong> actually reduces on-hand quantity. Both steps create an Inventory Transaction record, so stock never changes without a traceable transaction; a Reject or Cancel at any point releases any reservation already made. Every status change is recorded in a full from/to/who/when/reason history.</p>"
+        },
+        "keywords": {
+          "fa": "درخواست انبار,رزرو,صدور,تراکنش موجودی",
+          "en": "store requisition,reserve,issue,inventory transaction"
+        },
+        "related": [
+          "material-items-overview"
+        ]
+      },
+      {
+        "code": "import-batches-overview",
+        "type": "Concept",
+        "helpKey": "Imports.StagedBatchOverview",
+        "order": 26,
+        "title": {
+          "fa": "واردات مرحله‌ای چگونه کار می‌کند",
+          "en": "How Staged Imports Work"
+        },
+        "summary": {
+          "fa": "الگوی جهانیِ Batch مرحله‌ای که هر Import‌کننده‌ی اکسل/داده در PEMS به اشتراک می‌گذارد: آپلود، بازبینی، سپس Commit یا Discard.",
+          "en": "The universal staged-batch pattern shared by every Excel/data importer in PEMS: upload, review, then commit or discard."
+        },
+        "body": {
+          "fa": "<p>این الگو روی هر Import‌کننده‌ی مرحله‌ای در PEMS اعمال می‌شود (تجهیز، موقعیت فنی، MDR، VDR، تاریخچه‌ی نگهداری، و - با یک تفاوت تاییدشده که پایین ذکر شده - MRS/مواد). آپلود یک فایل هرگز مستقیم در رکوردهای واقعی نمی‌نویسد؛ یک <strong>Batch</strong> در وضعیت <strong>Staging</strong> با یک ردیف به‌ازای هر ردیف تجزیه‌شده‌ی صفحه‌گسترده می‌سازد. هر ردیف یک وضعیت اعتبارسنجی می‌گیرد، و ردیف‌هایی که Import‌کننده به‌صورت خودکار به‌عنوان تکراری درون همان فایل تشخیص می‌دهد، پیش‌فرض از Commit <strong>مستثنی</strong> می‌شوند - بازبین انسانی باید پس از بررسی، صریحاً آن‌ها را شامل کند، هرگز خودکار Commit نمی‌شوند.</p><p>در صفحه‌ی بازبینی، هر ردیف می‌تواند جداگانه شامل یا مستثنی شود («Toggle Row»). <strong>Commit</strong> فقط ردیف‌های شامل‌شده را پردازش می‌کند: ردیفی که با یک رکورد موجود مطابقت دارد (برای تجهیز، تاییدشده با ترکیب شماره‌ی تگ + توضیح) <strong>به‌روزرسانی</strong> می‌شود؛ ردیفی بدون تطابق تازه <strong>ساخته</strong> می‌شود؛ ردیفی با داده‌ی الزامیِ ناقص <strong>رد</strong> می‌شود - نتیجه‌ی Commit شمارش دقیق ساخته/به‌روزرسانی/ردشده را گزارش می‌دهد. <strong>Discard</strong> کل Batch را به‌جای آن کنار می‌گذارد. فیلدهای مرجع خام گرفته‌شده از فایل (مثل شماره‌ی MR یا PO روی یک ایمپورت تجهیز) فقط به‌صورت متن ساده ذخیره می‌شوند - هیچ رکورد دیگری به‌صورت خودکار از آن‌ها ساخته یا وصل نمی‌شود؛ پیوندهای واقعی بعداً توسط یک انسان، از طریق کاوشگر روابط، ساخته می‌شوند.</p><p><strong>تفاوت تاییدشده:</strong> Import‌کننده‌ی MRS/مواد یک روند بازبینیِ کمی متفاوت استفاده می‌کند - ردیف‌ها یک فیلتر وضعیت تطابق دارند و به‌صورت گروهی با انتخاب صریح Commit یا رد می‌شوند، نه الگوی شامل/مستثنی-به‌ازای-هر-ردیف-سپس-یک-Commit که بقیه‌ی Import‌کننده‌ها استفاده می‌کنند. جدول بازبینی صفحه‌بندی‌شده است (مثل هر فهرست بزرگ دیگر در PEMS)، پس آپلود یک فایل بزرگ هرگز نیازمند تقسیم دستی نیست - از فیلتر Match Status (New / Matched / Duplicate / Invalid) و دکمه‌های «Commit ALL ... in entire batch» / «Reject ALL ... in entire batch» آن برای اقدام روی همه‌ی ردیف‌های آن دسته در کل فایل با یک اقدام استفاده کنید، یا برای بازبینی دقیق‌تر، ردیف‌ها را تک‌تک در همان صفحه انتخاب کنید.</p><p><strong>Import VDR - تعارض داده‌ی مرجع Vendor:</strong> Vendor هر ردیف VDR فقط از روی نام تطبیق داده می‌شود (بعد از Trim، بی‌تفاوت به بزرگی/کوچکی حروف) - همان قاعده‌ی هویتی که در همه‌جای دیگر PEMS برای تطبیق خودکار Vendor استفاده می‌شود. اگر بیش از یک رکورد Vendor موجود با همان نام باشد، Import‌کننده حدس نمی‌زند کدام را استفاده کند - آن ردیف Skip می‌شود و ستون Validation پیام تعارض داده‌ی مرجع Vendor را با شناسه‌ی رکوردهای تکراری نشان می‌دهد. ابتدا رکوردهای تکراری Vendor را برطرف کنید، سپس دوباره Import بزنید.</p>",
+          "en": "<p>This applies to every staged importer in PEMS (Equipment, Functional Location, MDR, VDR, Maintenance History, and - with one verified difference noted below - MRS/Material). Uploading a file never writes directly into real records; it creates a <strong>Batch</strong> in a <strong>Staging</strong> status with one row per parsed spreadsheet row. Each row gets a validation status, and rows the importer auto-detects as duplicates within the same file default to <strong>excluded</strong> from commit - the human reviewer must explicitly include them after checking, they are never auto-committed.</p><p>On the Review screen, each row can be individually included or excluded (\"Toggle Row\"). <strong>Commit</strong> processes only the included rows: a row matches an existing record (verified, for Equipment, by Tag Number + Description together) is <strong>updated</strong>; a row with no match is <strong>created</strong> new; a row missing required data is <strong>skipped</strong> - the commit result reports exact created/updated/skipped counts. <strong>Discard</strong> abandons the whole batch instead. Raw reference fields captured from the file (such as an MR or PO number on an equipment import) are stored as plain text only - no other record is automatically created or linked from them; real links are made later by a human, through the Relationship Explorer.</p><p><strong>Verified difference:</strong> the MRS/Material importer uses a slightly different reviewer flow - rows carry a match-status filter and are committed or rejected in bulk by explicit selection, rather than the per-row include/exclude-then-single-commit pattern the other importers use. The review grid is paginated (like every large PEMS list) so uploading a large file never requires splitting it manually - use the Match Status filter (New / Matched / Duplicate / Invalid) and its \"Commit ALL ... in entire batch\" / \"Reject ALL ... in entire batch\" buttons to act on every row of that category across the whole file in one action, or select rows individually on the current page for finer-grained review.</p><p><strong>VDR import - Vendor master-data conflict:</strong> a VDR row's Vendor is resolved by name only (trimmed, case-insensitive), the same identity rule used everywhere else Vendors are auto-matched in PEMS. If more than one existing Vendor record already shares that name, the importer does not guess which one to use - that row is skipped and its Validation column shows a Vendor master-data conflict message naming the duplicate Vendor IDs. Resolve the duplicate Vendor records first, then re-import.</p>"
+        },
+        "keywords": {
+          "fa": "ایمپورت,مرحله بندی,batch,commit,discard,ایمپورت mdr,ایمپورت vdr,ایمپورت تجهیز",
+          "en": "import,staging,batch,commit,discard,mdr import,vdr import,equipment import"
+        }
+      },
+      {
+        "code": "reliability-overview",
+        "type": "Workflow",
+        "helpKey": "Reliability.Overview",
+        "order": 27,
+        "title": {
+          "fa": "تحلیل قابلیت‌اطمینان (MTBF / MTTR / Availability / Bad Actors)",
+          "en": "Reliability Analysis (MTBF / MTTR / Availability / Bad Actors)"
+        },
+        "summary": {
+          "fa": "فرمول‌هایی که PEMS واقعاً محاسبه می‌کند، و همان یک عادتِ ثبت داده که همه‌ی این‌ها بی‌صدا به آن وابسته‌اند.",
+          "en": "The exact formulas PEMS actually calculates, and the one data-entry habit they silently depend on."
+        },
+        "body": {
+          "fa": "<p>این صفحه (و داشبورد سازمانیِ غنی‌تر، که همین محتوای راهنما را به اشتراک می‌گذارد) معیارهای قابلیت‌اطمینان در سطح ناوگان و کلاس را نشان می‌دهد که <strong>کاملاً از روی رکوردهای واقعیِ خرابی</strong> محاسبه شده‌اند - هیچ‌کدام دستی وارد یا تخمین زده نشده‌اند.</p><p><strong>فرمول‌های تاییدشده (دقیق، از خودِ کد محاسبه):</strong></p><ul><li><strong>MTBF</strong> (میانگین زمان بین خرابی‌ها) نیازمند حداقل ۲ رکورد خرابی برای یک تجهیز است: بازه‌ی زمانی از اولین تا آخرین خرابیِ ثبت‌شده، تقسیم‌بر (تعداد خرابی − ۱). تجهیزی با ۰ یا ۱ رکورد خرابی مقدار MTBF ندارد.</li><li><strong>MTTR</strong> (میانگین زمان تعمیر) میانگینِ مدت واقعیِ تعمیر دستورهای کار (تاریخ شروع تا تاریخ تکمیل) مرتبط با آن خرابی‌هاست - فقط خرابی‌هایی که یک دستور کارِ تکمیل‌شده‌ی مرتبط دارند سهیم‌اند.</li><li><strong>Availability</strong> = MTBF / (MTBF + MTTR) × ۱۰۰ - فرمول استاندارد Inherent Availability، فقط وقتی هر دو MTBF و MTTR در دسترس باشند محاسبه می‌شود. <strong>محدودیت تاییدشده:</strong> این نتیجه از نظر ریاضی به بازه‌ی ۰-۱۰۰٪ محدود نیست - اگر دستور کارِ مرتبط مدت نامعتبری داشته باشد (تاریخ تکمیل قبل از تاریخ شروع ثبت شده باشد)، MTTR می‌تواند منفی شود و Availability را بالای ۱۰۰٪ ببرد؛ PEMS در حال حاضر در برابر این حالت محافظتی ندارد.</li><li><strong>Bad Actors</strong> (بدترین N تجهیز) بر اساس تعداد خرابی، سپس ساعات توقف، در بازه‌ی زمانیِ انتخاب‌شده رتبه‌بندی می‌شوند؛ تعداد «خرابیِ تکراری» هر کدام از یک قاعده‌ی تاییدشده‌ی پنجره‌ی ۹۰روزه استفاده می‌کند - تکرار همان حالت خرابی درون ۹۰ روز، تکراری شمرده می‌شود.</li></ul><p><strong>محدودیت تاییدشده:</strong> نمودارهای Pareto حالت خرابی و علت خرابی در این صفحه، و شاخص پوشش طبقه‌بندیِ خرابی (Failure Taxonomy Coverage) در صفحه‌ی کیفیت داده، به یک فیلد طبقه‌بندیِ ساختاریافته‌ی حالت/علت خرابی وابسته‌اند که در حال حاضر توسط هیچ روندی در PEMS پر نمی‌شود. این نمودارها و این شاخص ممکن است داده‌ی کم یا هیچ نشان دهند حتی وقتی فیلد متنیِ حالت/علت خرابی (که Bad Actors بالا از آن استفاده می‌کند) کاملاً پر شده باشد - این یک شکاف در اتصال داده است، نه نشانه‌ی سلامت یا ناسلامتیِ ناوگان.</p><p><strong>واقعیت حیاتیِ یکپارچگیِ داده (تاییدشده):</strong> یک رکورد خرابی <em>هرگز</em> از طریق فرم مخصوص خودش ساخته نمی‌شود. فقط وقتی یک دستور کار با فیلدهای کدگذاریِ خرابیِ ISO 14224 خودش (کد حالت خرابی، کد علت خرابی، علت ریشه‌ای، ساعات توقف) پرشده تکمیل شود، به‌صورت خودکار همگام می‌شود - عمداً، تا رکورد خرابی هرگز منبع حقیقتِ دومِ مستقلاً قابل‌ویرایش نباشد. یعنی: اگر تکنسین‌ها هنگام بستن یک دستور کار اصلاحی/اضطراری آن فیلدها را رد کنند، آن خرابی برای همه‌ی معیارهای این صفحه نامرئی می‌ماند - MTBF، MTTR، Availability و Bad Actors بی‌صدا تصویر واقعی آن تجهیز را کم‌تر از واقع نشان می‌دهند، بدون هیچ خطا یا هشداری.</p>",
+          "en": "<p>This page (and the richer Enterprise Dashboard, which shares this same Help content) shows fleet- and class-level reliability metrics computed <strong>entirely from real Failure Records</strong> - nothing here is manually entered or estimated.</p><p><strong>Verified formulas (exact, from the calculation code):</strong></p><ul><li><strong>MTBF</strong> (Mean Time Between Failures) requires at least 2 failure records for a piece of equipment: it is the time span from the first to the last recorded failure, divided by (failure count − 1). An equipment with 0 or 1 failure record has no MTBF value.</li><li><strong>MTTR</strong> (Mean Time To Repair) is the average of the actual Work Order repair durations (Start Date to Completion Date) for the Work Orders linked to those failures - only failures with a linked, completed Work Order contribute.</li><li><strong>Availability</strong> = MTBF / (MTBF + MTTR) × 100 - the standard Inherent Availability formula, calculated only when both MTBF and MTTR are available. <strong>Verified limitation:</strong> this result is not mathematically bounded to 0-100% - if a linked Work Order has an invalid duration (Completion Date recorded before Start Date), MTTR can go negative and push Availability above 100%; PEMS does not currently guard against this.</li><li><strong>Bad Actors</strong> (top-N worst equipment) are ranked by failure count, then downtime hours, within the selected date range; each one's \"repeat failure\" count uses a verified 90-day window rule - the same failure mode recurring within 90 days counts as a repeat.</li></ul><p><strong>Known limitation (verified):</strong> the Failure Mode and Failure Cause Pareto charts on this page, and the Failure Taxonomy Coverage indicator on the Data Quality page, rely on a structured failure-mode/cause classification field that is not currently populated by any PEMS workflow. These charts and this indicator may show little or no data even when the free-text failure mode/cause used by Bad Actors above is fully populated - this is a data-wiring gap, not a sign of a healthy or unhealthy fleet.</p><p><strong>Critical data-integrity fact (verified):</strong> a Failure Record is <em>never</em> created through its own form. It is automatically synced only when a Work Order is completed with its ISO 14224 failure-coding fields (Failure Mode Code, Failure Cause Code, Root Cause, Downtime Hours) filled in - by design, so Failure Record is never a second, independently-editable source of truth. This means: if technicians skip those fields when closing a Corrective/Emergency Work Order, that failure is invisible to every metric on this page - MTBF, MTTR, Availability and Bad Actors will silently understate the real picture for that equipment, with no error or warning shown anywhere.</p>"
+        },
+        "keywords": {
+          "fa": "قابلیت اطمینان,mtbf,mttr,availability,bad actor,رکورد خرابی",
+          "en": "reliability,mtbf,mttr,availability,bad actor,failure record"
+        },
+        "related": [
+          "rcm-fmea-overview",
+          "criticality-assessment-overview",
+          "maintenance-strategy-overview"
+        ]
+      },
+      {
+        "code": "irn-receiving-and-disposition",
+        "type": "Workflow",
+        "helpKey": "IrnReceipt.Index",
+        "order": 28,
+        "title": {
+          "fa": "IRN - دریافت و تعیین‌تکلیف مادی ورودی",
+          "en": "IRN — Incoming Receipt & Disposition"
+        },
+        "summary": {
+          "fa": "این‌که چرا دریافت مادی و در‌دسترس‌شدن آن به‌عنوان موجودی، دو گام جدا و دارای گیت هستند - نه یک رویداد.",
+          "en": "Why receiving material and making it available stock are two separate, gated steps - not the same event."
+        },
+        "body": {
+          "fa": "<p><strong>IRN (Incoming Receipt Note)</strong> سند رسمی این است که مادی فیزیکاً رسیده - این با MRS (یک Import مرحله‌بندی‌شده‌ی اکسل موجود و جدا، برای دریافت مادی) یکی نیست؛ هر دو کنار هم وجود دارند. ساخت یک IRN و اضافه‌کردن خطوط مقدار دریافتی‌اش فقط ثبت می‌کند که یک محموله رسیده؛ به‌تنهایی هیچ موجودی یا تراکنش موجودی‌ای نمی‌سازد.</p><p><strong>قاعده‌ی تاییدشده - دریافت‌شده ≠ در‌دسترس:</strong> یک مقدار دریافتی فقط بعد از دو گام جدای دیگر به موجودی قابل‌استفاده تبدیل می‌شود. اول، یک بازرس برای هر خط یک <strong>Disposition</strong> ثبت می‌کند - مقدار دریافتی را به مقادیر <strong>Accepted (پذیرفته)</strong>، <strong>Rejected (رد‌شده)</strong>، و <strong>Hold (بلوکه)</strong> تقسیم می‌کند که باید دقیقاً برابر مقدار دریافتی باشند. ثبت Disposition یک گام تایید مستقل QA را شروع می‌کند (همان موتور تاییدی که برای NCR های بحرانی استفاده می‌شود) - خودش چیزی به موجودی Post نمی‌کند. دوم، فقط وقتی یک تاییدکننده‌ی QA واقعاً آن Disposition را <strong>تایید</strong> کند، مقدار <strong>Accepted</strong> به یک تراکنش موجودی واقعی تبدیل می‌شود و موجودی در دست را بالا می‌برد - مقادیر Rejected و Hold، با هر نتیجه‌ی تاییدی، هرگز به موجودی Post نمی‌شوند. اگر تاییدکننده‌ی QA به‌جای آن Disposition را رد کند، IRN به وضعیت پیش از Disposition برمی‌گردد تا بازرس دوباره آن را ثبت کند؛ در هیچ‌کدام چیزی Post نمی‌شود.</p><p><strong>چه‌کسی چه‌کاری می‌کند:</strong> دریافت/ساخت و Submit یک IRN، و ثبت Disposition آن، جدا از تایید مستقل QA که واقعاً موجودی را آزاد می‌کند، از نظر مجوز گیت می‌شوند - کسی که Disposition را ثبت می‌کند به‌طور خودکار همان کسی نیست که می‌تواند آن را تایید کند.</p>",
+          "en": "<p>An <strong>IRN (Incoming Receipt Note)</strong> is the formal record that material physically arrived - it is not the same as MRS (a separate, existing Excel-staging import for material receiving); both exist side by side. Creating an IRN and adding its received-quantity lines only records that a delivery arrived; it does not, by itself, create any stock or inventory transaction.</p><p><strong>Verified rule - Received ≠ Available:</strong> a received quantity only becomes usable stock after two further, separate steps. First, an inspector records a <strong>Disposition</strong> for every line - splitting the received quantity into <strong>Accepted</strong>, <strong>Rejected</strong>, and <strong>Hold</strong> amounts that must sum exactly to what was received. Recording a disposition starts an independent QA approval step (the same approval engine used for Critical Non-Conformance Reports) - it does not itself post anything to stock. Second, only once a QA approver actually <strong>approves</strong> that disposition does the <strong>Accepted</strong> quantity become a real Inventory Transaction and raise on-hand stock - Rejected and Hold quantities are never posted to stock, by any approval outcome. If the QA approver rejects the disposition instead, the IRN returns to its pre-disposition state so the inspector can record it again; nothing is posted either way.</p><p><strong>Who does what:</strong> receiving/creating and submitting an IRN, and recording its disposition, are permission-gated separately from the independent QA approval that actually releases stock - the same person recording a disposition is not automatically the one who can approve it.</p>"
+        },
+        "keywords": {
+          "fa": "irn,رسید دریافت,disposition,پذیرفته,رد شده,بلوکه,دریافت نه در دسترس,تایید qa",
+          "en": "irn,incoming receipt,disposition,accepted,rejected,hold,received not available,qa approval"
+        },
+        "related": [
+          "material-items-overview"
+        ]
+      }
+    ]
+  }
+}
