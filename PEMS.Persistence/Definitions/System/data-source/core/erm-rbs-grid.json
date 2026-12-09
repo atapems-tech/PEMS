@@ -38,7 +38,11 @@
           "field": "parentId",
           "label": "title"
         }
-      ]
+      ],
+      "tree": {
+        "parent": "parentId",
+        "label": "title"
+      }
     }
   }
 }

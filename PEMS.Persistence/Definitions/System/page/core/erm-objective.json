@@ -30,12 +30,14 @@
           "width": 140
         },
         {
-          "key": "title",
+          "key": "treeLabel",
           "header": {
-            "fa": "عنوان (انگلیسی)",
-            "en": "Title (English)"
+            "fa": "عنوان",
+            "en": "Title"
           },
-          "width": 280
+          "width": 320,
+          "sortable": false,
+          "filterable": false
         },
         {
           "key": "parentName",

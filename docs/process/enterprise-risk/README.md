@@ -62,7 +62,7 @@ All files are `PEMS.Persistence/Definitions/System/{kind}/core/erm-*.json` (appK
 | Audit checklist | `reference-data/erm-checklist`: 14 neutral questions with the 0-4 guide (template, editable); creating an audit copies the active rows into `erm-audit-check` (`record.createFrom`, SCRUM-1004) |
 | KRI state (SCRUM-1206) | `erm-kri.lastValue` keeps the latest verified value by period (rollup `latest`); `kriState` is computed from it and the KRI's own warning, tolerance and breach limits and direction (`erm-kri-state`: no data, normal, warning, over tolerance, breach), a coloured badge in the KRI lists; it follows every new value |
 | Audit totals (SCRUM-35 rollup) | `erm-audit.criticalFindings` (count of active critical findings), `immediateAction` (computed: true when there is a critical finding), `checkAverage` (average 0-4 score of the checklist rows); kept by the engine, not in the forms |
-| RBS and objective tree | flat list with a parent lookup; the row action "Add under" opens the create form with `parentId` set (tree editing as a form input is backlog) |
+| RBS and objective tree | lists in tree order with indented titles (record grid `tree`, SCRUM-1034); the row action "Add under" opens the create form with `parentId` set; a node moves by editing its parent |
 | Dashboard | `erm-dashboard` (menu: first link): two heat maps, tiles for active risks, high risks, average RPN, actions in progress, their average progress, events and total loss; tables by level, type, strategy and action state, and by unit, actions by unit and events by risk with the unit name or risk code (aggregate `lookups`, SCRUM-1028) |
 | Dashboard reads | `erm-total-entries`, `-total-high`, `-total-actions-open`, `-total-events`; `erm-by-level`, `-by-unit`, `-by-type`, `-by-strategy`, `-actions-by-state`, `-actions-by-unit`, `-events-by-risk` (active rows only) |
 | Maturity (on the generic model) | `reference-data/erm-maturity-criteria`: 6 dimensions x 5 levels for `maturity-criterion`; assessments and rows are the generic `maturity-assessments` pages; `erm-initiative` (INI- per Jalali year) is the improvement roadmap |
@@ -81,7 +81,6 @@ All files are `PEMS.Persistence/Definitions/System/{kind}/core/erm-*.json` (appK
 | Heat-map bands from the criteria row (the bands stay 6 and 10) | a matrix band that reads a settings row (not requested) |
 | The level uses the newest active criteria row even before it is approved; deactivate a draft row until approval | a settings read that filters on the workflow state (not requested) |
 | Overdue and due reminders, escalation | #61 |
-| Tree editing and tree view of RBS / OBS (today a parent lookup with "Add under") | SCRUM-1034 record-type tree read (backlog); SCRUM-783 was proven on the menu editor only |
 | Monthly report snapshot | #59 |
 | Import of a customer's own register and actions (staging, row report, idempotent) | #25 import designer |
 
