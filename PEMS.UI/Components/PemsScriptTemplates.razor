@@ -182,6 +182,10 @@
         <template data-pems-template="dg-subtitle"><div class="pems-grid__subtitle" data-slot="text"></div></template>
         <template data-pems-template="dg-cell-link"><div class="pems-grid__cell" role="gridcell"><a data-slot="text"></a></div></template>
         <template data-pems-template="dg-cell-badge"><div class="pems-grid__cell" role="gridcell"><span class="badge text-bg-secondary" data-slot="text"></span></div></template>
+        <template data-pems-template="dg-cell-badge-icon"><div class="pems-grid__cell" role="gridcell"><span class="badge text-bg-secondary pems-grid__badge-pill" data-slot="badge"><i class="pems-grid__badge-icon" aria-hidden="true" data-slot="icon"></i><span data-slot="text"></span></span></div></template>
+        <template data-pems-template="dg-cell-avatar"><div class="pems-grid__cell pems-grid__cell--avatar" role="gridcell"><span class="pems-grid__avatar" aria-hidden="true" data-slot="av"></span><span class="pems-grid__avatar-text" data-slot="text"></span></div></template>
+        <template data-pems-template="dg-cell-icon-btn"><button type="button" class="pems-grid__icon-btn pems-grid__icon-toggle" data-slot="btn"><i data-slot="icon"></i></button></template>
+        <template data-pems-template="dg-cell-due"><div class="pems-grid__cell pems-grid__cell--due" role="gridcell"><i class="pems-grid__due-icon" aria-hidden="true" data-slot="icon"></i><span data-slot="text"></span></div></template>
         <template data-pems-template="dg-cell-actions"><div class="pems-grid__cell pems-grid__cell--actions" role="gridcell"><span class="pems-grid__actions" data-slot="actions"></span></div></template>
         <template data-pems-template="dg-row-link"><a class="btn btn-sm" data-slot="link"></a></template>
         <template data-pems-template="dg-row-button"><button type="button" class="btn btn-sm" data-slot="button"></button></template>
@@ -196,7 +200,7 @@
         <template data-pems-template="dg-setting-select"><label class="pems-grid__setting"><span class="pems-grid__setting-text" data-slot="text"></span><select class="form-select form-select-sm" data-slot="select"></select></label></template>
         <template data-pems-template="dg-setting-check"><label class="pems-grid__setting pems-grid__setting--check"><input type="checkbox" class="form-check-input" data-slot="box"><span class="pems-grid__setting-text" data-slot="text"></span></label></template>
         <template data-pems-template="dg-body"><div class="pems-grid__body"><div class="pems-grid__main" data-slot="main"></div></div></template>
-        <template data-pems-template="dg-pane"><aside class="pems-grid__pane"><div class="pems-grid__pane-head"><a class="btn btn-sm btn-link pems-grid__pane-open" data-slot="open"></a><button type="button" class="btn-close" data-slot="close"></button></div><iframe class="pems-grid__pane-frame" data-slot="frame"></iframe></aside></template>
+        <template data-pems-template="dg-pane"><aside class="pems-grid__pane"><div class="pems-grid__pane-head"><span class="pems-grid__pane-title" data-slot="title"></span><a class="btn btn-sm btn-link pems-grid__pane-open" data-slot="open"></a><button type="button" class="btn-close" data-slot="close"></button></div><iframe class="pems-grid__pane-frame" data-slot="frame"></iframe></aside></template>
         <template data-pems-template="dg-detail-toggle"><button type="button" class="btn btn-sm btn-outline-secondary pems-grid__detail-toggle" data-slot="button"></button></template>
         <template data-pems-template="dg-detail"><div class="pems-grid__detail" role="row"><div class="pems-grid__detail-cell" role="gridcell"><table class="table table-sm pems-grid__detail-table"><thead><tr data-slot="head"></tr></thead><tbody data-slot="body"></tbody></table></div></div></template>
         <template data-pems-template="dg-detail-hcell"><th scope="col" data-slot="text"></th></template>

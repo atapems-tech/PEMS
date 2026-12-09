@@ -96,7 +96,16 @@
 .pems-grid[data-pems-variant="minimal"] .pems-grid__row:hover { --_row-bg: color-mix(in srgb, var(--pems-primary) 3%, var(--pems-surface)); }
 .pems-grid[data-pems-variant="minimal"] .pems-grid__row.is-selected { --_row-bg: color-mix(in srgb, var(--pems-primary) 8%, var(--pems-surface)); box-shadow: inset 3px 0 0 var(--pems-primary); }
 [dir="rtl"] .pems-grid[data-pems-variant="minimal"] .pems-grid__row.is-selected { box-shadow: inset -3px 0 0 var(--pems-primary); }
+.pems-grid__row.is-emphasis { box-shadow: inset 3px 0 0 var(--pems-primary); }
+[dir="rtl"] .pems-grid__row.is-emphasis { box-shadow: inset -3px 0 0 var(--pems-primary); }
 .pems-grid__row.is-emphasis .pems-grid__cell { font-weight: 600; }
+.pems-grid__row--danger { --_row-bg: color-mix(in srgb, var(--bs-danger) 8%, var(--pems-surface)); }
+.pems-grid__row--danger:hover { --_row-bg: color-mix(in srgb, var(--bs-danger) 13%, var(--pems-surface)); }
+.pems-grid__row--warning { --_row-bg: color-mix(in srgb, var(--bs-warning) 10%, var(--pems-surface)); }
+.pems-grid__row--muted { opacity: .72; }
+.pems-grid__row--strikethrough .pems-grid__cell { text-decoration: line-through; opacity: .68; }
+.pems-grid__row.is-pane-active { --_row-bg: color-mix(in srgb, var(--pems-primary) 10%, var(--pems-surface)); box-shadow: inset 3px 0 0 var(--pems-primary); }
+[dir="rtl"] .pems-grid__row.is-pane-active { box-shadow: inset -3px 0 0 var(--pems-primary); }
 .pems-grid__subtitle { font-size: .75em; color: var(--bs-secondary-color); font-weight: 400; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pems-grid__row.is-cursor { box-shadow: inset 3px 0 0 var(--pems-primary); --_row-bg: var(--grid-hover); }
 [dir="rtl"] .pems-grid__row.is-cursor { box-shadow: inset -3px 0 0 var(--pems-primary); }
@@ -120,9 +129,23 @@
 .is-pinned-end { border-inline-start: 1px solid var(--grid-border); }
 .pems-grid__scroller.is-compact .pems-grid__cell { padding-block: 0; font-size: .875rem; }
 
-/* SCRUM-437: the actions column of a row. */
+/* SCRUM-437 / SCRUM-1249: the actions column of a row. */
 .pems-grid__actions { display: inline-flex; gap: .125rem; align-items: center; }
+.pems-grid__actions--hover > a,
+.pems-grid__actions--hover > button { opacity: .28; transition: opacity .14s ease; }
+.pems-grid__row:hover .pems-grid__actions--hover > a,
+.pems-grid__row:hover .pems-grid__actions--hover > button,
+.pems-grid__row:focus-within .pems-grid__actions--hover > a,
+.pems-grid__row:focus-within .pems-grid__actions--hover > button,
+.pems-grid__row.is-cursor .pems-grid__actions--hover > a,
+.pems-grid__row.is-cursor .pems-grid__actions--hover > button { opacity: 1; }
+@media (hover: none) {
+    .pems-grid__actions--hover > a,
+    .pems-grid__actions--hover > button { opacity: 1; }
+}
 .pems-grid__icon-btn { border: 0; background: transparent; padding: .125rem .375rem; line-height: 1; }
+.pems-grid__icon-toggle { cursor: pointer; border-radius: .3rem; }
+.pems-grid__icon-toggle:hover { background: var(--grid-hover); }
 .pems-grid__icon-btn:hover { background: var(--grid-hover); }
 .pems-grid__more { position: relative; }
 .pems-grid__more > summary { list-style: none; cursor: pointer; }
@@ -297,6 +320,56 @@
     color: var(--bs-info-text-emphasis) !important;
     border: 1px solid var(--bs-info-border-subtle);
 }
+.pems-grid__badge--primary {
+    background: var(--bs-primary-bg-subtle) !important;
+    color: var(--bs-primary-text-emphasis) !important;
+    border: 1px solid var(--bs-primary-border-subtle);
+}
+.pems-grid__badge--accent {
+    background: color-mix(in srgb, var(--bs-indigo, var(--bs-primary)) 14%, transparent) !important;
+    color: var(--bs-indigo, var(--bs-primary-text-emphasis)) !important;
+    border: 1px solid color-mix(in srgb, var(--bs-indigo, var(--bs-primary)) 30%, transparent);
+}
+.pems-grid__badge--neutral {
+    background: var(--bs-tertiary-bg) !important;
+    color: var(--bs-secondary-color) !important;
+    border: 1px solid var(--grid-border);
+}
+.pems-grid__badge-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: .3rem;
+    font-weight: 500;
+}
+.pems-grid__badge-icon { font-size: .82em; line-height: 1; }
+/* SCRUM-1249: avatar initials cell, due-date warning cell, and reading pane title */
+.pems-grid__cell--avatar { display: inline-flex; align-items: center; gap: .45rem; }
+.pems-grid__avatar {
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: .68rem;
+    font-weight: 700;
+    flex-shrink: 0;
+    background: var(--bs-secondary-bg);
+    color: var(--bs-emphasis-color);
+}
+.pems-grid__avatar--0 { background: var(--bs-primary-bg-subtle); color: var(--bs-primary-text-emphasis); }
+.pems-grid__avatar--1 { background: var(--bs-success-bg-subtle); color: var(--bs-success-text-emphasis); }
+.pems-grid__avatar--2 { background: var(--bs-warning-bg-subtle); color: var(--bs-warning-text-emphasis); }
+.pems-grid__avatar--3 { background: var(--bs-info-bg-subtle); color: var(--bs-info-text-emphasis); }
+.pems-grid__avatar--4 { background: var(--bs-danger-bg-subtle); color: var(--bs-danger-text-emphasis); }
+.pems-grid__avatar--5 { background: color-mix(in srgb, var(--bs-indigo, var(--bs-primary)) 16%, transparent); color: var(--bs-indigo, var(--bs-primary-text-emphasis)); }
+.pems-grid__avatar--6 { background: var(--bs-tertiary-bg); color: var(--bs-secondary-color); }
+.pems-grid__avatar-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pems-grid__cell--due { display: inline-flex; align-items: center; gap: .3rem; font-size: .82rem; }
+.pems-grid__due--overdue { color: var(--bs-danger-text-emphasis); font-weight: 600; }
+.pems-grid__due--soon { color: var(--bs-warning-text-emphasis); font-weight: 600; }
+.pems-grid__num-icon { font-size: .85em; opacity: .75; }
+.pems-grid__pane-title { font-weight: 600; font-size: .875rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-inline-end: auto; }
 
 /* Split Primary + Popover Action Menu (SAP Fiori / IFS Cloud / Linear standard) */
 .pems-grid__cell--actions {

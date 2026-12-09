@@ -609,6 +609,10 @@ public sealed class PageRenderer(IPemsComponentRenderer renderer, ComponentManif
         if (key is null || string.IsNullOrWhiteSpace(labelField) || string.IsNullOrWhiteSpace(href)) { problems.Add($"Instance \"{id}\": the navItems binding needs a /d/ source, a labelField and an href."); return false; }
         var countField = (string?)nav["countField"];
         var keyField = (string?)nav["keyField"];
+        var dotField = (string?)nav["dotField"];
+        var depthField = (string?)nav["depthField"];
+        var flagField = (string?)nav["flagField"];
+        var flagIcon = (string?)nav["flagIcon"];
         var query = new List<KeyValuePair<string, string?>> { new("page", "1"), new("pageSize", "100") };
         var extra = System.Web.HttpUtility.ParseQueryString(sourceQuery);
         foreach (var name in extra.AllKeys.Where(n => n is not null && n.StartsWith("f.", StringComparison.Ordinal))) if (!string.IsNullOrEmpty(extra[name])) query.Add(new(name!, extra[name]));
@@ -628,6 +632,9 @@ public sealed class PageRenderer(IPemsComponentRenderer renderer, ComponentManif
             var item = new JsonObject { ["label"] = new JsonObject { ["en"] = label, ["fa"] = label }, ["href"] = link };
             if (!string.IsNullOrWhiteSpace(countField) && int.TryParse(Cell(row, countField), NumberStyles.Integer, CultureInfo.InvariantCulture, out var count)) item["count"] = count;
             if (!string.IsNullOrWhiteSpace(keyField)) item["key"] = Cell(row, keyField);
+            if (!string.IsNullOrWhiteSpace(dotField) && Cell(row, dotField) is { Length: > 0 } dot) item["dotColor"] = dot;
+            if (!string.IsNullOrWhiteSpace(depthField) && int.TryParse(Cell(row, depthField), NumberStyles.Integer, CultureInfo.InvariantCulture, out var depth) && depth > 0) item["depth"] = depth;
+            if (!string.IsNullOrWhiteSpace(flagField) && !string.IsNullOrWhiteSpace(flagIcon) && Cell(row, flagField).Equals("true", StringComparison.OrdinalIgnoreCase)) item["flagIcon"] = flagIcon;
             list.Add(item);
         }
         options["items"] = list;

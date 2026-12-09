@@ -144,35 +144,35 @@
             "value": "Internal",
             "label": {
               "en": "Internal",
-              "fa": "Internal"
+              "fa": "داخلی"
             }
           },
           {
             "value": "Public",
             "label": {
               "en": "Public",
-              "fa": "Public"
+              "fa": "عمومی"
             }
           },
           {
             "value": "Confidential",
             "label": {
               "en": "Confidential",
-              "fa": "Confidential"
+              "fa": "محرمانه"
             }
           },
           {
             "value": "Restricted",
             "label": {
               "en": "Restricted",
-              "fa": "Restricted"
+              "fa": "خیلی محرمانه"
             }
           },
           {
             "value": "HighlyConfidential",
             "label": {
-              "en": "HighlyConfidential",
-              "fa": "HighlyConfidential"
+              "en": "Highly confidential",
+              "fa": "سری"
             }
           }
         ]

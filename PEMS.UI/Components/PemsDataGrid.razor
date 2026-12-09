@@ -23,7 +23,7 @@
         string T(PEMS.UI.Abstractions.TranslatableText t) => Locale.Text(t);
         return new
         {
-            previewUrl = LocalPath(s.PreviewUrl) ? s.PreviewUrl : null, pane = s.Pane == "side" ? "side" : "off", markReadAction = s.MarkReadAction, markRead = s.MarkRead,
+            previewUrl = LocalPath(s.PreviewUrl) ? s.PreviewUrl : null, titleField = s.TitleField, pane = s.Pane == "side" ? "side" : "off", markReadAction = s.MarkReadAction, markRead = s.MarkRead,
             confirmAction = s.ConfirmAction, confirm = s.Confirm, pageSizes = s.PageSizes.Where(n => n > 0).Distinct().Order().ToList(),
             texts = new
             {
@@ -41,8 +41,8 @@
         var config = new
         {
             url = Options.Url, idField = Options.IdField, pageSize = Options.PageSize, rowHeight = Options.RowHeight, height = Options.Height, density = Options.Density, variant = PEMS.UI.Rendering.ComponentLook.Named(Options.Variant),
-            selectable = Options.Selectable, exportUrl = Options.ExportUrl, viewsKey = Options.ViewsKey, emphasisField = Options.EmphasisField,
-            columns = Options.Columns.Select(c => new { key = c.Key, header = T(c.Header), type = c.Type, width = c.Width, sortable = c.Sortable, filterable = c.Filterable, hidden = c.Hidden, pinned = c.Pinned, align = c.Align, href = c.Href, icon = c.Icon, iconOff = c.IconOff, subtitleKey = c.SubtitleKey, tones = c.Tones is { Count: > 0 } ? c.Tones : null, actions = c.Actions.Select(a => new { key = a.Key, label = T(a.Label), url = a.Url, method = a.Method, confirm = a.Confirm is null ? null : T(a.Confirm), tone = a.Tone, showWhen = a.ShowWhen, icon = a.Icon, values = a.Values.Count == 0 ? null : a.Values }) }),
+            selectable = Options.Selectable, exportUrl = Options.ExportUrl, viewsKey = Options.ViewsKey, emphasisField = Options.EmphasisField, rowToneField = Options.RowToneField,
+            columns = Options.Columns.Select(c => new { key = c.Key, header = T(c.Header), type = c.Type, width = c.Width, sortable = c.Sortable, filterable = c.Filterable, hidden = c.Hidden, pinned = c.Pinned, align = c.Align, href = c.Href, icon = c.Icon, iconOff = c.IconOff, subtitleKey = c.SubtitleKey, tones = c.Tones is { Count: > 0 } ? c.Tones : null, icons = c.Icons is { Count: > 0 } ? c.Icons : null, labels = c.Labels is { Count: > 0 } ? c.Labels.ToDictionary(kv => kv.Key, kv => T(kv.Value)) : null, showAvatar = c.ShowAvatar ? true : (bool?)null, action = c.Action, hideZero = c.HideZero ? true : (bool?)null, inlineActions = c.InlineActions > 1 ? c.InlineActions : (int?)null, revealOnHover = c.RevealOnHover ? true : (bool?)null, overdueField = c.OverdueField, actions = c.Actions.Select(a => new { key = a.Key, label = T(a.Label), url = a.Url, method = a.Method, confirm = a.Confirm is null ? null : T(a.Confirm), tone = a.Tone, showWhen = a.ShowWhen, icon = a.Icon, values = a.Values.Count == 0 ? null : a.Values }) }),
             bulkActions = Options.BulkActions.Select(a => new { key = a.Key, label = T(a.Label), url = a.Url, formUrl = a.FormUrl, confirm = a.Confirm is null ? null : T(a.Confirm), tone = a.Tone }),
             keys = Options.Keys.Select(k => new { key = k.Key, label = T(k.Label), command = k.Command, action = k.Action, href = k.Href is { } h && h.StartsWith('/') && !h.StartsWith("//", StringComparison.Ordinal) ? h : null }),
             fit = Options.Fit,

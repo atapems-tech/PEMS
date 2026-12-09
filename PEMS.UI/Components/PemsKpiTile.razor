@@ -60,7 +60,7 @@ else
     private string ValueText => string.IsNullOrWhiteSpace(Options.Value)
         ? (Options.EmptyText is null ? "-" : Locale.Text(Options.EmptyText))
         : Options.Format == "percent" && !Options.Value.TrimEnd().EndsWith('%') ? Options.Value.Trim() + "%" : Options.Value;
-    private string ValueCss => Options.Tone is "danger" or "success" or "warning" ? "kpi-value text-" + Options.Tone : "kpi-value";
+    private string ValueCss => Options.Tone is "danger" or "success" or "warning" ? "kpi-value kpi-value--" + Options.Tone : "kpi-value";
     private RenderFragment Body => b =>
     {
         if (!string.IsNullOrEmpty(Options.Icon))

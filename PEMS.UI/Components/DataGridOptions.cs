@@ -30,9 +30,25 @@ public sealed record GridColumn
     public string? IconOff { get; init; }
     /// <summary>SCRUM-889: a row property shown under the value as a smaller second line (the project under a document title); empty draws the value alone.</summary>
     public string? SubtitleKey { get; init; }
-    /// <summary>For a column of type <c>badge</c>: the tone by value (<c>Alert</c> to danger, <c>DueSoon</c> to warning); success, danger, warning, info or neutral.
+    /// <summary>For a column of type <c>badge</c>: the tone by value (<c>Alert</c> to danger, <c>DueSoon</c> to warning); success, danger, warning, info, primary, accent or neutral.
     /// A value without an entry keeps the tone guessed from its word, as before.</summary>
     public IReadOnlyDictionary<string, string>? Tones { get; init; }
+    /// <summary>SCRUM-1249: optional map of cell value to Bootstrap icon class (e.g. Urgent -> bi-flag-fill).</summary>
+    public IReadOnlyDictionary<string, string>? Icons { get; init; }
+    /// <summary>SCRUM-1249: optional map of cell value to localized display label (en/fa).</summary>
+    public IReadOnlyDictionary<string, TranslatableText>? Labels { get; init; }
+    /// <summary>SCRUM-1249: when true, renders a deterministic colored initials circle beside the cell text.</summary>
+    public bool ShowAvatar { get; init; }
+    /// <summary>SCRUM-1249: for a column of type <c>icon</c>, the key of a <c>post</c> row action invoked on click.</summary>
+    public string? Action { get; init; }
+    /// <summary>SCRUM-1249: for a column of type <c>number</c>, suppresses zero values (renders an em dash instead).</summary>
+    public bool HideZero { get; init; }
+    /// <summary>SCRUM-1249: for a column of type <c>actions</c>, number of inline icon buttons shown before the overflow menu (default 1).</summary>
+    public int InlineActions { get; init; } = 1;
+    /// <summary>SCRUM-1249: for a column of type <c>actions</c>, dims inline icons until row hover or focus.</summary>
+    public bool RevealOnHover { get; init; }
+    /// <summary>SCRUM-1249: for a column of type <c>due-date</c>, optional boolean row field indicating the item is overdue.</summary>
+    public string? OverdueField { get; init; }
 }
 
 /// <summary>A button of the bulk bar: it posts the selected ids (or "all matching" with the query) as JSON to <see cref="Url"/>.</summary>
@@ -172,6 +188,8 @@ public sealed record DataGridOptions : FrameOptions
     /// <summary>SCRUM-947 (R4, the baseline MRS import review "original Excel headers"): a button in each row with the count of the items of an array value of the row,
     /// which opens and closes a small table of those items under the row; null shows no such button and the grid behaves as before.</summary>
     public GridRowDetail? RowDetail { get; init; }
+    /// <summary>SCRUM-1249: optional row field holding a semantic row tone (<c>danger</c>, <c>warning</c>, <c>muted</c>, <c>strikethrough</c>).</summary>
+    public string? RowToneField { get; init; }
 }
 
 /// <summary>
@@ -183,6 +201,8 @@ public sealed record GridSettings
 {
     /// <summary>The page the reading pane shows for a row, <c>{id}</c> and <c>{raw.field}</c> replaced as in a row action (a path of this site); empty: the row's own view, details or open link.</summary>
     public string? PreviewUrl { get; init; }
+    /// <summary>SCRUM-1249: optional row field displayed as the reading pane header title.</summary>
+    public string? TitleField { get; init; }
     /// <summary>The reading pane a user starts with: <c>off</c> (a row opens its page, as before) or <c>side</c> (a row opens beside the list).</summary>
     public string Pane { get; init; } = "off";
     /// <summary>The key of a <c>post</c> row action run quietly when a row is opened (in its page or in the pane), e.g. <c>read</c>; the row loses its emphasis. Empty: no such choice.</summary>

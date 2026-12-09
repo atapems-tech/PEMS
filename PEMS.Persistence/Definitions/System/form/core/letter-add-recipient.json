@@ -48,21 +48,21 @@
             "value": "To",
             "label": {
               "en": "To",
-              "fa": "To"
+              "fa": "گیرنده اصلی"
             }
           },
           {
             "value": "Cc",
             "label": {
               "en": "Cc",
-              "fa": "Cc"
+              "fa": "رونوشت"
             }
           },
           {
             "value": "Bcc",
             "label": {
               "en": "Bcc",
-              "fa": "Bcc"
+              "fa": "رونوشت مخفی"
             }
           }
         ]

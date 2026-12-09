@@ -590,6 +590,10 @@ public static partial class RegisteredDefinitions
                   "type": "string",
                   "description": "A row property; rows where it is true are drawn with emphasis (bold), e.g. unread"
                 },
+                "rowToneField": {
+                  "type": "string",
+                  "description": "A row property naming a semantic row tone (danger, warning, muted, strikethrough)"
+                },
                 "keys": {
                   "type": "array",
                   "description": "Keyboard shortcuts (key, label, and one of action: a row action key, href: a path, command: next, prev, select, open, search, density, clear, help)"
@@ -646,6 +650,7 @@ public static partial class RegisteredDefinitions
                       "exportUrl": "${exportUrl}",
                       "bulkActions": "${bulkActions}",
                       "emphasisField": "${emphasisField}",
+                      "rowToneField": "${rowToneField}",
                       "keys": "${keys}",
                       "facets": "${facets}",
                       "dockLinks": "${dockLinks}"

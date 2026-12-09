@@ -63,7 +63,7 @@
         var stateKey = 'PemsGrid.state.' + root.id;
         var viewsKey = cfg.viewsKey ? 'PemsGrid.views.' + cfg.viewsKey : null;
 
-        var cols = cfg.columns.map(function (c) { return { key: c.key, actions: c.actions || [], header: c.header, type: c.type || 'text', width: c.width || 140, sortable: c.sortable !== false, filterable: c.filterable !== false, visible: !c.hidden, pinned: c.pinned || (c.type === 'actions' && cfg.pageSize !== 1 && (c.width || 140) <= 220 ? 'end' : null), align: c.align || null, href: c.href || null, icon: c.icon || null, iconOff: c.iconOff || null, subtitleKey: c.subtitleKey || null, tones: c.tones || null }; });
+        var cols = cfg.columns.map(function (c) { return { key: c.key, actions: c.actions || [], header: c.header, type: c.type || 'text', width: c.width || 140, sortable: c.sortable !== false, filterable: c.filterable !== false, visible: !c.hidden, pinned: c.pinned || (c.type === 'actions' && cfg.pageSize !== 1 && (c.width || 140) <= 220 ? 'end' : null), align: c.align || null, href: c.href || null, icon: c.icon || null, iconOff: c.iconOff || null, subtitleKey: c.subtitleKey || null, tones: c.tones || null, icons: c.icons || null, labels: c.labels || null, showAvatar: !!c.showAvatar, action: c.action || null, hideZero: !!c.hideZero, inlineActions: c.inlineActions || 1, revealOnHover: !!c.revealOnHover, overdueField: c.overdueField || null }; });
         // SCRUM-947 (R4): a count button per row that opens a small table of the items of an array value of the row; its column is neither sorted nor filtered
         var detail = cfg.rowDetail && cfg.rowDetail.key && Array.isArray(cfg.rowDetail.columns) && cfg.rowDetail.columns.length ? cfg.rowDetail : null;
         if (detail) cols.forEach(function (c) { if (c.key === detail.column) { c.sortable = false; c.filterable = false; } });
@@ -209,7 +209,7 @@
         if (!viewsKey) slot(shell, 'viewsBtn').remove();
 
         // ---- SCRUM-845 (R2 F-e): the Settings button and the reading pane (the scroller and the pane side by side in a body box)
-        var pane = null, paneBox = null, paneFrame = null, paneOpen = null;
+        var pane = null, paneBox = null, paneFrame = null, paneOpen = null, paneTitle = null, paneActiveId = null;
         if (S && !singleRow) {
             var setBtn = slot(tpl('dg-settings-btn', { button: { attrs: { title: S.texts.settings, 'aria-label': S.texts.settings } } }), 'button');
             if (!look.iconTools) { setBtn.textContent = S.texts.settings; setBtn.classList.remove('pems-grid__tool-icon'); setBtn.removeAttribute('title'); }
@@ -221,7 +221,7 @@
             pane = tpl('dg-pane', { open: S.texts.openPage, close: { attrs: { 'aria-label': S.texts.close, title: S.texts.close } } });
             pane.hidden = true;
             pane.setAttribute('aria-label', S.texts.readingPane);
-            paneFrame = slot(pane, 'frame'); paneOpen = slot(pane, 'open');
+            paneFrame = slot(pane, 'frame'); paneOpen = slot(pane, 'open'); paneTitle = slot(pane, 'title');
             paneFrame.setAttribute('title', S.texts.readingPane);
             paneFrame.addEventListener('load', function () { plainFrame(paneFrame); });
             slot(pane, 'close').addEventListener('click', function () { closePane(); scroller.focus(); });
@@ -235,12 +235,16 @@
         function showPane(item) {
             var href = previewOf(item);
             if (!href) return;
+            paneActiveId = item && cfg.idField ? String(item[cfg.idField]) : null;
+            if (paneTitle) paneTitle.textContent = (S.titleField && item && item[S.titleField] != null) ? String(item[S.titleField]) : '';
             paneFrame.setAttribute('src', href);
             paneOpen.setAttribute('href', rowTarget(item) || href);
-            if (pane.hidden) { pane.hidden = false; paneBox.classList.add('has-pane'); offsets = layoutColumns(); buildHeader(); draw(); }
+            if (pane.hidden) { pane.hidden = false; paneBox.classList.add('has-pane'); offsets = layoutColumns(); buildHeader(); }
+            draw();
         }
         function closePane() {
             if (!pane || pane.hidden) return;
+            paneActiveId = null;
             pane.hidden = true; paneFrame.removeAttribute('src'); paneBox.classList.remove('has-pane');
             offsets = layoutColumns(); buildHeader(); draw();
         }
@@ -704,6 +708,11 @@
                 if (!item) row.classList.add('is-loading');
                 if (id !== null && selection[id]) { row.classList.add('is-selected'); row.setAttribute('aria-selected', 'true'); }
                 if (item && cfg.emphasisField && item[cfg.emphasisField]) row.classList.add('is-emphasis');   // SCRUM-845: e.g. an unread letter
+                if (item && cfg.rowToneField && item[cfg.rowToneField]) {
+                    var rt = String(item[cfg.rowToneField]).toLowerCase();
+                    if (/^(danger|warning|muted|strikethrough)$/.test(rt)) row.classList.add('pems-grid__row--' + rt);
+                }
+                if (paneActiveId !== null && id === paneActiveId) row.classList.add('is-pane-active');
                 if (i === cursor) row.classList.add('is-cursor');   // SCRUM-845: the row the keyboard shortcuts act on
                 if (cfg.selectable) {
                     var box = tpl('dg-check');
@@ -928,11 +937,13 @@
                         box.appendChild(more);
                     }
                 } else {
-                    actions.slice(0, 1).forEach(function (a) { appendAction(a, box, 'icon'); });
-                    if (actions.length > 1) {
+                    var inlineCount = Math.max(1, c.inlineActions || 1);
+                    if (c.revealOnHover) box.classList.add('pems-grid__actions--hover');
+                    actions.slice(0, inlineCount).forEach(function (a) { appendAction(a, box, 'icon'); });
+                    if (actions.length > inlineCount) {
                         var more2 = tpl('dg-row-more', { toggle: { attrs: { title: T.more, 'aria-label': T.more } } });
                         var menu2 = slot(more2, 'menu');
-                        actions.slice(1).forEach(function (a) { appendAction(a, menu2, 'menu'); });
+                        actions.slice(inlineCount).forEach(function (a) { appendAction(a, menu2, 'menu'); });
                         more2.addEventListener('toggle', function () {
                             if (!more2.open) return;
                             var r = more2.getBoundingClientRect(), sr = scroller.getBoundingClientRect();
@@ -959,27 +970,79 @@
             if (detail && item && c.key === detail.column) return detailCell(c, item, at);
             var v = item ? item[c.key] : null, cell;
             if (c.type === 'icon') {
-                // SCRUM-845: an icon for a true value (icon) or a false one (iconOff), the header as its accessible name
+                // SCRUM-845 / SCRUM-1249: an icon for true (icon) or false (iconOff); when c.action is set, clicking invokes that post row action
                 cell = tpl('dg-cell', { text: '' });
                 var cls = item ? (v ? c.icon : c.iconOff) : null;
-                if (cls) cell.appendChild(tpl('dg-row-icon', { icon: { attrs: { class: 'bi ' + cls + (v ? ' pems-grid__icon-on' : ' pems-grid__icon-off'), role: 'img', 'aria-label': c.header || '', title: c.header || '' } } }));
+                if (cls) {
+                    var linkedAction = c.action ? rowAction(c.action) : null;
+                    if (linkedAction && item && holds(linkedAction.showWhen, item)) {
+                        var btnWrap = tpl('dg-cell-icon-btn', {
+                            btn: { attrs: { 'aria-label': c.header || linkedAction.label || '', title: c.header || linkedAction.label || '', 'aria-pressed': v ? 'true' : 'false' } },
+                            icon: { attrs: { class: 'bi ' + cls + (v ? ' pems-grid__icon-on' : ' pems-grid__icon-off'), 'aria-hidden': 'true' } }
+                        });
+                        btnWrap.addEventListener('click', (function (act, it) {
+                            return function (ev) {
+                                ev.stopPropagation();
+                                var u = actionUrl(act, it);
+                                if (u && act.method === 'post') runRowAction(act, u, String(it[cfg.idField]), it);
+                            };
+                        })(linkedAction, item));
+                        cell.appendChild(btnWrap);
+                    } else {
+                        cell.appendChild(tpl('dg-row-icon', { icon: { attrs: { class: 'bi ' + cls + (v ? ' pems-grid__icon-on' : ' pems-grid__icon-off'), role: 'img', 'aria-label': c.header || '', title: c.header || '' } } }));
+                    }
+                }
                 cell.classList.add('is-align-center');
                 pinCell(cell, c);
                 return cell;
             }
             if (item && c.type === 'badge' && v != null && v !== '') {
-                cell = tpl('dg-cell-badge', { text: String(v) });
-                // a column's own tone map wins over the guess from the word (neutral: no colour)
+                var rawVal = String(v);
+                var displayLabel = (c.labels && Object.prototype.hasOwnProperty.call(c.labels, rawVal)) ? c.labels[rawVal] : rawVal;
+                var iconCls = (c.icons && Object.prototype.hasOwnProperty.call(c.icons, rawVal)) ? c.icons[rawVal] : '';
+                if (iconCls) {
+                    cell = tpl('dg-cell-badge-icon', { text: displayLabel, icon: { attrs: { class: 'bi ' + iconCls + ' pems-grid__badge-icon' } } });
+                } else {
+                    cell = tpl('dg-cell-badge', { text: displayLabel });
+                }
                 var tone = c.tones && Object.prototype.hasOwnProperty.call(c.tones, String(v)) ? c.tones[String(v)] : badgeTone(String(v));
-                if (!/^(success|danger|warning|info)$/.test(tone || '')) tone = '';
+                if (!/^(success|danger|warning|info|primary|accent|neutral)$/.test(tone || '')) tone = '';
                 if (tone) { var b = cell.querySelector('.badge'); if (b) b.classList.add('pems-grid__badge--' + tone); }
+            }
+            else if (item && c.type === 'due-date' && v != null && v !== '') {
+                var isFaDue = (document.documentElement.lang || '').toLowerCase().indexOf('fa') === 0;
+                var isoDue = String(v).slice(0, 10);
+                var fmtDue = isoDue;
+                if (isFaDue && PERSIAN_DATE_FMT && /^\d{4}-\d{2}-\d{2}$/.test(isoDue)) {
+                    try { fmtDue = PERSIAN_DATE_FMT.format(new Date(isoDue + 'T12:00:00Z')); } catch (e) { fmtDue = isoDue; }
+                }
+                var dueMs = Date.parse(isoDue + 'T00:00:00Z');
+                var todayUtc = new Date();
+                var todayMs = Date.UTC(todayUtc.getUTCFullYear(), todayUtc.getUTCMonth(), todayUtc.getUTCDate());
+                var diffDays = isNaN(dueMs) ? 0 : Math.round((dueMs - todayMs) / 86400000);
+                var isOverdue = (c.overdueField && !!item[c.overdueField]) || diffDays < 0;
+                var isSoon = !isOverdue && diffDays <= 2;
+                var dueLabel = fmtDue;
+                if (isOverdue && diffDays < 0) {
+                    var od = Math.abs(diffDays);
+                    dueLabel = isFaDue ? (od.toLocaleString('fa-IR') + ' روز معوق') : (od + (od === 1 ? ' day overdue' : ' days overdue'));
+                } else if (diffDays === 0) {
+                    dueLabel = isFaDue ? 'امروز' : 'Due today';
+                } else if (isSoon) {
+                    dueLabel = isFaDue ? (diffDays.toLocaleString('fa-IR') + ' روز مانده') : (diffDays + (diffDays === 1 ? ' day left' : ' days left'));
+                }
+                var dueIcon = isOverdue ? 'bi bi-exclamation-triangle pems-grid__due-icon' : (isSoon ? 'bi bi-clock pems-grid__due-icon' : 'pems-grid__due-icon');
+                cell = tpl('dg-cell-due', { text: dueLabel, icon: { attrs: { class: dueIcon } } });
+                if (isOverdue) cell.classList.add('pems-grid__due--overdue');
+                else if (isSoon) cell.classList.add('pems-grid__due--soon');
+                cell.setAttribute('title', fmtDue);
             }
             else {
                 var isFa = (document.documentElement.lang || '').toLowerCase().indexOf('fa') === 0;
                 var text = '';
                 if (item && v != null) {
                     if (c.type === 'bool') text = v ? '✓' : '';
-                    else if (c.type === 'date') {
+                    else if (c.type === 'date' || c.type === 'due-date') {
                         var iso = String(v).slice(0, 10);
                         if (isFa && PERSIAN_DATE_FMT && /^\d{4}-\d{2}-\d{2}$/.test(iso)) {
                             try { text = PERSIAN_DATE_FMT.format(new Date(iso + 'T12:00:00Z')); }
@@ -987,14 +1050,42 @@
                         } else text = iso;
                     }
                     else if (c.type === 'datetime') text = String(v).slice(0, 16).replace('T', ' ');
-                    else if (c.type === 'number' && typeof v === 'number') text = v.toLocaleString(isFa ? 'fa-IR' : 'en');
-                    else text = String(v);
+                    else if (c.type === 'number' && typeof v === 'number') text = (c.hideZero && v === 0) ? '—' : v.toLocaleString(isFa ? 'fa-IR' : 'en');
+                    else {
+                        var rawStr = String(v);
+                        text = (c.labels && Object.prototype.hasOwnProperty.call(c.labels, rawStr)) ? c.labels[rawStr] : rawStr;
+                    }
                 }
-                cell = tpl('dg-cell', { text: text });
+                if (c.showAvatar && item && text) {
+                    var trimmed = text.trim();
+                    var parts = trimmed.split(/\s+/);
+                    var initials = parts.length >= 2 ? (parts[0][0] + parts[parts.length - 1][0]) : trimmed.slice(0, 2);
+                    var hash = 0;
+                    for (var hi = 0; hi < trimmed.length; hi++) hash = ((hash << 5) - hash + trimmed.charCodeAt(hi)) | 0;
+                    var toneIdx = Math.abs(hash) % 7;
+                    cell = tpl('dg-cell-avatar', { av: { text: initials.toUpperCase(), attrs: { class: 'pems-grid__avatar pems-grid__avatar--' + toneIdx } }, text: text });
+                } else {
+                    cell = tpl('dg-cell', { text: text });
+                    if (c.type === 'number' && c.icon && item && typeof v === 'number' && v > 0) {
+                        cell.textContent = '';
+                        cell.appendChild(tpl('dg-row-icon', { icon: { attrs: { class: 'bi ' + c.icon + ' pems-grid__num-icon', 'aria-hidden': 'true' } } }));
+                        cell.appendChild(document.createTextNode(' ' + text));
+                    }
+                }
                 // SCRUM-835: a column with href shows its value as a link; {value}, {id} and (R2 of the Typed Baseline) {raw.field}, another value of the row, are replaced, as in a row action
                 var cellHref = c.href && item && text ? actionUrl({ url: c.href.split('{value}').join(encodeURIComponent(String(v))) }, item) : '';
                 if (cellHref) {
                     cell = tpl('dg-cell-link', { text: { text: text, attrs: { href: cellHref } } });
+                    if (paneOn(item)) {
+                        var linkEl = slot(cell, 'text');
+                        if (linkEl) linkEl.addEventListener('click', (function (it, idx) {
+                            return function (ev) {
+                                if (ev.ctrlKey || ev.metaKey || ev.shiftKey || ev.button !== 0) return;
+                                ev.preventDefault();
+                                openRow(it, idx);
+                            };
+                        })(item, at));
+                    }
                 }
                 if (text && (c.type === 'datetime' || c.type === 'date' || /^\.[a-z0-9]{2,5}$/i.test(text) || (/^[A-Za-z0-9\/][A-Za-z0-9._\/\-() ?=&]+$/.test(text) && /[-_/.]/.test(text)))) {
                     if (!c.pinned) cell.setAttribute('dir', 'ltr');
@@ -1209,11 +1300,19 @@
             document.addEventListener('keydown', function (e) {
                 if (e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented || prefs.keys === false) return;
                 var t = e.target;
+                if (t === searchEl && e.key === 'Escape') { searchEl.blur(); panel.hidden = true; e.preventDefault(); return; }
                 if (t && (t.closest('input, textarea, select, [contenteditable=""], [contenteditable="true"]') || t.isContentEditable)) return;
                 var openDialog = Array.prototype.some.call(document.querySelectorAll('dialog[open], .modal.show, [role="dialog"], [aria-modal="true"]'), function (d) { return d.offsetParent !== null || d.getClientRects().length > 0; });
                 if (openDialog) return;
                 var k = null;
-                cfg.keys.forEach(function (x) { if (!k && (x.key === e.key || (x.key.length === 1 && e.key.length === 1 && x.key.toLowerCase() === e.key.toLowerCase()))) k = x; });
+                cfg.keys.forEach(function (x) {
+                    if (k) return;
+                    if (x.key === e.key || (x.key.length === 1 && e.key.length === 1 && x.key.toLowerCase() === e.key.toLowerCase())) { k = x; return; }
+                    // SCRUM-1249: physical e.code fallback so shortcuts work on Persian (fa) keyboard layout
+                    if (x.key.length === 1 && /^[a-z]$/i.test(x.key) && e.code === ('Key' + x.key.toUpperCase())) { k = x; return; }
+                    if (x.key === '/' && e.code === 'Slash' && !e.shiftKey) { k = x; return; }
+                    if (x.key === '?' && e.code === 'Slash' && e.shiftKey) { k = x; return; }
+                });
                 if (!k) return;
                 var item = cursorItem();
                 if (k.command === 'next') moveCursor(1);

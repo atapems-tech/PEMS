@@ -242,7 +242,7 @@ public sealed class DataGridTests
         var js = Read("PEMS.UI", "wwwroot", "pems-grid.js");
         Assert.Contains("tones: c.tones || null", js);
         Assert.Contains("Object.prototype.hasOwnProperty.call(c.tones, String(v)) ? c.tones[String(v)] : badgeTone(String(v))", js);
-        Assert.Contains("if (!/^(success|danger|warning|info)$/.test(tone || '')) tone = '';", js);   // neutral or an unknown word: no colour
+        Assert.Contains("if (!/^(success|danger|warning|info|primary|accent|neutral)$/.test(tone || '')) tone = '';", js);   // unknown word: no colour
     }
 
     [Fact]

@@ -67,6 +67,34 @@
                 "string",
                 "null"
               ]
+            },
+            "hideWhenZero": {
+              "type": "boolean"
+            },
+            "countTone": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "dotColor": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "flagIcon": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "depth": {
+              "type": [
+                "string",
+                "integer"
+              ],
+              "pattern": "^-?(?:0|[1-9]\\d*)$"
             }
           },
           "required": [
@@ -80,6 +108,12 @@
         "type": "boolean"
       },
       "current": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "defaultKey": {
         "type": [
           "string",
           "null"
@@ -104,6 +138,20 @@
         "type": [
           "string",
           "null"
+        ]
+      },
+      "emptyText": {
+        "oneOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "object",
+            "minProperties": 1,
+            "additionalProperties": {
+              "type": "string"
+            }
+          }
         ]
       },
       "size": {
@@ -162,8 +210,10 @@
     "label",
     "items",
     "current",
+    "defaultKey",
     "showHeading",
     "headingHref",
-    "headingIcon"
+    "headingIcon",
+    "emptyText"
   ]
 }

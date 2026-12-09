@@ -271,9 +271,13 @@
                     "url": "/a/letter-submit-review",
                     "method": "post",
                     "showWhen": "row.canSubmit == true",
+                    "confirm": {
+                      "en": "Submit this letter for approval?",
+                      "fa": "این نامه برای تأیید ارسال شود؟"
+                    },
                     "label": {
-                      "en": "Submit",
-                      "fa": "ارسال"
+                      "en": "Submit for approval",
+                      "fa": "ارسال برای تأیید"
                     }
                   },
                   {
@@ -298,7 +302,11 @@
                     "key": "approve",
                     "url": "/a/letter-approve",
                     "method": "post",
-                    "showWhen": "row.canApprove == true"
+                    "showWhen": "row.canApprove == true",
+                    "confirm": {
+                      "en": "Approve this letter?",
+                      "fa": "این نامه تأیید شود؟"
+                    }
                   },
                   {
                     "key": "return",
@@ -322,6 +330,10 @@
                     "url": "/a/letter-issue",
                     "method": "post",
                     "showWhen": "row.canIssue == true",
+                    "confirm": {
+                      "en": "Issue this letter?",
+                      "fa": "این نامه صادر شود؟"
+                    },
                     "label": {
                       "en": "Issue",
                       "fa": "صدور"
@@ -332,6 +344,10 @@
                     "url": "/a/letter-close",
                     "method": "post",
                     "showWhen": "row.canClose == true",
+                    "confirm": {
+                      "en": "Close this letter?",
+                      "fa": "این نامه بسته شود؟"
+                    },
                     "label": {
                       "en": "Close",
                       "fa": "بستن"
@@ -342,6 +358,10 @@
                     "url": "/a/letter-send",
                     "method": "post",
                     "showWhen": "row.canSend == true",
+                    "confirm": {
+                      "en": "Send this letter?",
+                      "fa": "این نامه ارسال شود؟"
+                    },
                     "label": {
                       "en": "Send",
                       "fa": "ارسال"
@@ -352,6 +372,10 @@
                     "url": "/a/letter-archive",
                     "method": "post",
                     "showWhen": "row.canArchive == true",
+                    "confirm": {
+                      "en": "Archive this letter?",
+                      "fa": "این نامه بایگانی شود؟"
+                    },
                     "label": {
                       "en": "Archive",
                       "fa": "بایگانی"
@@ -393,8 +417,8 @@
                     "method": "get",
                     "showWhen": "row.canResponse == true",
                     "label": {
-                      "en": "Response",
-                      "fa": "پاسخ"
+                      "en": "Response due",
+                      "fa": "مهلت پاسخ"
                     }
                   },
                   {

@@ -38,7 +38,8 @@
         "q": "param:q",
         "folder": "param:folder",
         "tagId": "param:tagId",
-        "confidentiality": "param:confidentiality"
+        "confidentiality": "param:confidentiality",
+        "view": "param:view"
       }
     }
   }

@@ -151,7 +151,7 @@
                 "actions": [
                   {
                     "key": "open",
-                    "url": "/Letter/Details/{raw.letterId}",
+                    "url": "/p/letter-details?id={raw.letterId}",
                     "method": "get",
                     "icon": "bi-envelope-open",
                     "label": {
