@@ -41,6 +41,8 @@ public static class DefinitionKindExtensions
         // SCRUM-1030: the on/off switch of a module (module/core/{module}.json)
         services.AddSingleton<IDefinitionKind, ModuleDefinitionKind>();
         services.AddScoped<RouteTable>();
+        // SCRUM-1236: the standard actions of a record type come from the record type and its form
+        services.AddScoped<ActionConventions>();
         // posted values of a stored form are cleaned before use: rich-text HTML sanitized, undeclared names dropped (SCRUM-59)
         services.AddScoped<FormValueSanitizer>();
         return services;

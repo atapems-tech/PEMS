@@ -3,6 +3,12 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-09 - SCRUM-1236: conventional record actions (hamid)
+
+### Added
+
+- SCRUM-1236: the actions `{recordType}-create|edit|update|toggle|delete` that a form or page uses are derived from the record type and its form when no action is stored (map = the form's record fields, success text, list page); a stored action of `"kind": "convention"` keeps only what differs. The System seeder retires shipped record actions that are no longer in the package, uncustomized and covered by the convention.
+
 ## 2026-12-09 - SCRUM-766: final cutover, slice 1: dead view models, helpers and DTOs removed (hamid)
 
 ### Removed

@@ -662,6 +662,14 @@ public static class RecordSchemaApplier
         foreach (var d in await store.ListPublishedAsync("action", "core", ct))
         {
             if (JsonNode.Parse(d.PayloadJson) is not JsonObject root) continue;
+            // SCRUM-1236: an override of a conventional action is checked against the record type its key names
+            if (EntityJson.Str(root["kind"]) == ActionConventions.Kind)
+            {
+                if (!ActionConventions.TryParse(d.Key, out var typeKey, out var verb)) { problems.Add($"action {d.Key}: an action of kind convention has a key {{recordType}}-{{create|edit|update|toggle|delete}}."); continue; }
+                var overrides = (root["parameters"] as JsonObject)?.DeepClone() as JsonObject ?? [];
+                overrides["recordType"] = typeKey;
+                root = new JsonObject { ["handler"] = ActionConventions.HandlerOf(verb), ["parameters"] = overrides };
+            }
             var steps = new List<JsonObject> { root };
             if ((root["parameters"] as JsonObject)?["steps"] is JsonArray s) steps.AddRange(s.OfType<JsonObject>());
             foreach (var step in steps)
