@@ -145,6 +145,12 @@ public enum ScriptTemplateSet
     Shell,
     MaintenanceCalendar,
     ChatAssistant,
+    /// <summary>SCRUM-1022: rendered by a field with a suggestion or a check (pems-field-watch.js).</summary>
+    FieldWatch,
+    /// <summary>SCRUM-1022: rendered by a text area with item rows (pems-item-rows.js).</summary>
+    ItemRows,
+    /// <summary>SCRUM-1022: rendered by a form with side panels (pems-form-panels.js).</summary>
+    FormPanels,
 }
 
 /// <summary>Inputs of <see cref="PemsScriptTemplates"/>: which script's templates to render into the page.</summary>

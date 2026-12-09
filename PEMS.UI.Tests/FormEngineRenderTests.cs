@@ -273,6 +273,25 @@ public sealed class FormEngineRenderTests
     }
 
     [Fact]
+    public void The_watch_item_rows_and_panel_templates_are_rendered_only_where_used_and_the_scripts_build_no_elements()
+    {
+        // SCRUM-1022: the three scripts clone server templates (pems-template.js) instead of document.createElement
+        var watch = F("partName") with { Suggest = new() { Source = "/d/technical-classes?q={value}", Fill = new Dictionary<string, string> { ["classCode"] = "code" } } };
+        var rows = F("items") with { Kind = FieldKind.TextArea, ItemRows = new() { Columns = [new() { Key = "description", Label = T("Description", "شرح") }] } };
+        var panel = new FormPanel { Key = "files", Title = T("Documents", "اسناد"), Kind = "files", Field = "scan" };
+        var html = Render(Form(1, watch, rows, F("scan") with { Kind = FieldKind.File }) with { Panels = [panel] });
+        foreach (var name in new[] { "fw-box", "fw-suggest", "fw-pick", "fw-check", "fw-note", "fw-lines", "fw-line", "ir-box", "ir-head", "ir-row", "ir-cell", "ir-lookup", "ir-flag", "panel-file", "panel-pdf", "panel-image", "panel-rows", "panel-row", "panel-link" })
+            Assert.Contains($"data-pems-template=\"{name}\"", html);
+        Assert.DoesNotContain("data-pems-template", Render(Form(1, F("partName"), F("notes") with { Kind = FieldKind.TextArea })));   // no feature: the output is unchanged
+        foreach (var script in new[] { "pems-field-watch.js", "pems-item-rows.js", "pems-form-panels.js" })
+        {
+            var js = File.ReadAllText(Path.Combine(Root(), "PEMS.UI", "wwwroot", script));
+            Assert.DoesNotContain("createElement", js);
+            Assert.Contains("PemsTemplate.clone", js);
+        }
+    }
+
+    [Fact]
     public void A_form_that_saves_each_change_says_so_to_the_form_script_and_the_others_do_not()
     {
         // SCRUM-893 (TB-05b): the baseline permission matrix saved each tick at once

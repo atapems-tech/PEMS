@@ -126,6 +126,34 @@
     case ScriptTemplateSet.ChatAssistant:
         <template data-pems-template="chat-bubble"><div class="mb-3 d-flex" data-slot="wrap"><div class="p-2 rounded" data-slot="bubble"></div></div></template>
         break;
+    case ScriptTemplateSet.FieldWatch:
+        @* SCRUM-1022: pems-field-watch.js (a field with a suggestion or a check renders these next to itself) *@
+        <template data-pems-template="fw-box"><div class="pems-field-watch" aria-live="polite" hidden></div></template>
+        <template data-pems-template="fw-suggest"><div class="pems-field-watch__suggest"><div class="pems-field-watch__note text-warning" data-slot="note"></div><div class="pems-field-watch__candidates" data-slot="list"></div></div></template>
+        <template data-pems-template="fw-pick"><button type="button" class="btn btn-sm btn-outline-secondary" data-slot="text"></button></template>
+        <template data-pems-template="fw-check"><div class="pems-field-watch__check"></div></template>
+        <template data-pems-template="fw-note"><div class="pems-field-watch__note" data-slot="text"></div></template>
+        <template data-pems-template="fw-lines"><ul class="pems-field-watch__lines"></ul></template>
+        <template data-pems-template="fw-line"><li class="pems-field-watch__line" data-slot="text"></li></template>
+        break;
+    case ScriptTemplateSet.ItemRows:
+        @* SCRUM-1022: pems-item-rows.js (a text area with item rows renders these next to itself) *@
+        <template data-pems-template="ir-box"><div class="pems-item-rows"><table class="table table-sm pems-item-rows__table"><thead><tr data-slot="head"><th class="pems-item-rows__tools"></th></tr></thead><tbody data-slot="body"></tbody></table><button type="button" class="btn btn-sm btn-outline-secondary pems-item-rows__add" data-slot="add"></button></div></template>
+        <template data-pems-template="ir-head"><th scope="col" data-slot="text"></th></template>
+        <template data-pems-template="ir-row"><tr><td class="pems-item-rows__tools"><button type="button" class="btn btn-sm btn-outline-danger" data-slot="remove"></button></td></tr></template>
+        <template data-pems-template="ir-cell"><td><input type="text" class="form-control form-control-sm" data-slot="input" /></td></template>
+        <template data-pems-template="ir-lookup"><datalist></datalist></template>
+        <template data-pems-template="ir-flag"><small class="pems-item-rows__flag" hidden></small></template>
+        break;
+    case ScriptTemplateSet.FormPanels:
+        @* SCRUM-1022: pems-form-panels.js (a form with side panels renders these inside them) *@
+        <template data-pems-template="panel-file"><figure class="pems-form-panels__file"><figcaption class="pems-form-panels__caption"><span data-slot="name"></span><span class="pems-form-panels__sub" data-slot="size"></span></figcaption></figure></template>
+        <template data-pems-template="panel-pdf"><iframe class="pems-form-panels__preview"></iframe></template>
+        <template data-pems-template="panel-image"><img class="pems-form-panels__preview" alt="" /></template>
+        <template data-pems-template="panel-rows"><ul class="pems-form-panels__rows"></ul></template>
+        <template data-pems-template="panel-row"><li class="pems-form-panels__row"><span class="pems-form-panels__label" data-slot="label"></span><span class="pems-form-panels__sub" data-slot="sub"></span></li></template>
+        <template data-pems-template="panel-link"><a class="pems-form-panels__label"></a></template>
+        break;
     case ScriptTemplateSet.Shell:
         <template data-pems-template="pems-confirm-dialog"><dialog class="pems-modal pems-modal--small pems-confirm" aria-labelledby="pems-confirm-title" aria-describedby="pems-confirm-message"><div class="pems-modal__panel"><header class="pems-modal__header"><h2 class="pems-modal__title" id="pems-confirm-title"></h2></header><div class="pems-modal__body"><p class="pems-confirm__message" id="pems-confirm-message"></p></div><footer class="pems-modal__footer"><button type="button" class="pems-btn pems-btn--neutral pems-btn--medium" data-pems-confirm-cancel></button><button type="button" class="pems-btn pems-btn--primary pems-btn--medium" data-pems-confirm-ok></button></footer></div></dialog></template>
         <template data-pems-template="pems-error-toasts"><div class="pems-error-toasts" role="region" aria-live="assertive"></div></template>

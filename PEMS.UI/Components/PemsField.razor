@@ -231,6 +231,15 @@ else
     {
         <div class="pems-field__error" id="@state.ErrorId" role="alert">@error</div>
     }
+    @* SCRUM-1022: the markup pems-field-watch.js and pems-item-rows.js clone; a field without a suggestion, a check or item rows renders none (the output is unchanged) *@
+    @if (watchAttr is not null)
+    {
+        <PemsScriptTemplates Options="@(new ScriptTemplatesOptions { Set = ScriptTemplateSet.FieldWatch })" />
+    }
+    @if (itemRowsAttr is not null)
+    {
+        <PemsScriptTemplates Options="@(new ScriptTemplatesOptions { Set = ScriptTemplateSet.ItemRows })" />
+    }
 </div>
 }
 @code {
