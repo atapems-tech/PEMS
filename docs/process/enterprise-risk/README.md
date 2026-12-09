@@ -42,7 +42,7 @@ Verdicts: **covered** (reuse, nothing new), **partial** (reuse plus an addition 
 | Programme risk declaration, quarterly specialist report, report register | - | new, built as definitions | #971 |
 | Maturity model, initiatives, roadmap | Generic maturity model (SCRUM-954: assessments, rows, criteria) | partial: ERM criteria as rows of the generic model; initiatives and roadmap new as definitions | #972 |
 | Internal audit and ISO 31000 audit | Findings fit NCR/CAPA (#232); `record.createFrom` (SCRUM-1004) | new (audit, checklist, findings) + partial (CAPA reference) | #972, #232 |
-| Monthly report, profile document, dashboards | KPI tiles, charts, export, heat map (SCRUM-1008) on main | partial: dashboard with risk and opportunity heat maps shipped; snapshot of the monthly report waits for #59 | #973 |
+| Monthly report, profile document, dashboards | KPI tiles, charts, export, heat map (SCRUM-1008) on main | dashboard with risk and opportunity heat maps; a new report keeps a snapshot of the active register (`erm-report-line`, with row and high-risk counts) | #973 |
 | Current workbook data (live register and actions) | - | **not transferred** (no real data); synthetic demo rows + a customer import path | #974 |
 | Master plan, work plan and status report of the unit | - | out of product | - |
 | Corporate governance regulation, top-management commitment statement | Organizational documents | out of product (summarised in 01 and 06) | - |
@@ -55,11 +55,12 @@ All files are `PEMS.Persistence/Definitions/System/{kind}/core/erm-*.json` (appK
 |---|---|
 | Permissions and roles | `permission-set/erm-access`: `Erm.View`, `Erm.Identify`, `Erm.Manage`, `Erm.Approve`, `Erm.Audit`, `Erm.Configure`; roles `Erm.RiskManager`, `Erm.RiskExpert`, `Erm.RiskOwner`, `Erm.Committee`, `Erm.Auditor` |
 | Value lists (17) | `erm-entry-type`, `-origin`, `-level`, `-strategy`, `-assessment-kind`, `-control-type`, `-action-state`, `-period`, `-direction`, `-appetite-level`, `-audit-kind`, `-audit-result`, `-finding-class`, `-report-validity`, `-declaration-result`, `-dimension`, `-kri-state` (record type + rows + options) |
-| Records (22) | `erm-unit`, `-rbs`, `-objective`, `-criteria`, `-appetite`, `-entry`, `-assessment`, `-control`, `-action`, `-kri`, `-kri-value`, `-event`, `-body`, `-programme`, `-quarterly`, `-report`, `-audit`, `-finding`, `-initiative`, `-checklist-item` (template), `-audit-check`, `-body-meeting`; each with a list read, options, create/edit forms and actions, activate/deactivate and a list page |
+| Records (23) | `erm-unit`, `-rbs`, `-objective`, `-criteria`, `-appetite`, `-entry`, `-assessment`, `-control`, `-action`, `-kri`, `-kri-value`, `-event`, `-body`, `-programme`, `-quarterly`, `-report`, `-audit`, `-finding`, `-initiative`, `-checklist-item` (template), `-audit-check`, `-body-meeting`, `-report-line` (snapshot); each with a list read, options, create/edit forms and actions, activate/deactivate and a list page |
 | Computed and numbered | RPN = severity x probability; level from RPN with the thresholds of the newest active `erm-criteria` row (`settings`, SCRUM-1027; `reference-data/erm-criteria-default` ships 6 and 10, and the expression falls back to them); audit result class from the score; codes `RSK-`, `ACT-`, `EVT-`, `AUD-`, `RPT-` per Jalali year, `KRI-` |
 | Processes | `erm-identification`, `erm-approval` (the author cannot approve), `erm-audit`, `erm-event-review` |
 | Detail pages | `erm-entry-details` (assessments, controls, actions, KRIs, events), `erm-audit-details` (checklist rows, findings), `erm-kri-details` (values), `erm-body-details` (meetings) |
 | Audit checklist | `reference-data/erm-checklist`: 14 neutral questions with the 0-4 guide (template, editable); creating an audit copies the active rows into `erm-audit-check` (`record.createFrom`, SCRUM-1004) |
+| Report snapshot | creating an `erm-report` copies every active register row (code, unit, type, description, RPN, level, strategy, status; at most 500) into `erm-report-line` with `record.createFrom`, so the report keeps the register as it stood that day; `lineCount` and `highCount` are rollups; the report details page lists the lines |
 | Overdue action reminder (SCRUM-1210) | `erm-action.reminders.overdue`: every day an active action with a past due date that is not done or cancelled sends an in-app notification to its doer and follow-up owner, linked to the risk entry |
 | KRI state (SCRUM-1206) | `erm-kri.lastValue` keeps the latest verified value by period (rollup `latest`); `kriState` is computed from it and the KRI's own warning, tolerance and breach limits and direction (`erm-kri-state`: no data, normal, warning, over tolerance, breach), a coloured badge in the KRI lists; it follows every new value |
 | Audit totals (SCRUM-35 rollup) | `erm-audit.criticalFindings` (count of active critical findings), `immediateAction` (computed: true when there is a critical finding), `checkAverage` (average 0-4 score of the checklist rows); kept by the engine, not in the forms |
@@ -82,7 +83,7 @@ All files are `PEMS.Persistence/Definitions/System/{kind}/core/erm-*.json` (appK
 | Heat-map bands from the criteria row (the bands stay 6 and 10) | a matrix band that reads a settings row (not requested) |
 | The level uses the newest active criteria row even before it is approved; deactivate a draft row until approval | a settings read that filters on the workflow state (not requested) |
 | Escalation of an overdue action to a manager (the reminder reaches the doer and follow-up owner today) | #61 notification designer |
-| Monthly report snapshot | #59 |
+| Designed report layout (a printable monthly report page over the snapshot) | #59 report designer |
 | Import of a customer's own register and actions (staging, row report, idempotent) | generic staged import into record types, SCRUM-1197 (PR 1118, open, owned by another developer); ERM adds its import actions when it lands |
 
 ## Rules for this folder / قواعد این پوشه

@@ -1,0 +1,50 @@
+{
+  "kind": "data-source",
+  "key": "erm-report-line-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "فهرست عکس فوری ثبت ریسک در گزارش",
+    "en": "Report register snapshot list"
+  },
+  "description": {
+    "fa": "خواندن فهرست برای صفحه.",
+    "en": "List read for the page."
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "erm-report-line",
+      "fields": [
+        "reportId",
+        "code",
+        "unitId",
+        "entryType",
+        "description",
+        "descriptionFa",
+        "rpn",
+        "level",
+        "strategy",
+        "entryStatus",
+        "isActive"
+      ],
+      "search": [
+        "code",
+        "description",
+        "entryStatus",
+        "descriptionFa"
+      ],
+      "sort": [
+        "reportId"
+      ],
+      "lookups": [
+        {
+          "name": "unitName",
+          "field": "unitId",
+          "label": "title"
+        }
+      ]
+    }
+  }
+}

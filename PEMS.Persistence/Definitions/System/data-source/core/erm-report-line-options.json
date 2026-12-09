@@ -1,0 +1,21 @@
+{
+  "kind": "data-source",
+  "key": "erm-report-line-options",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "گزینه‌های عکس فوری ثبت ریسک در گزارش",
+    "en": "Report register snapshot options"
+  },
+  "description": {
+    "fa": "گزینه‌ها برای فیلدهای انتخابی.",
+    "en": "Options for select fields."
+  },
+  "payload": {
+    "kind": "provider",
+    "provider": "record-options",
+    "parameters": {
+      "recordType": "erm-report-line"
+    }
+  }
+}

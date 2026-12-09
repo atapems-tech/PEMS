@@ -55,6 +55,24 @@
           "width": 140
         },
         {
+          "key": "lineCount",
+          "header": {
+            "fa": "ردیف‌های ثبت در عکس فوری",
+            "en": "Register rows in the snapshot"
+          },
+          "width": 140,
+          "type": "number"
+        },
+        {
+          "key": "highCount",
+          "header": {
+            "fa": "ریسک‌های بالا در عکس فوری",
+            "en": "High risks in the snapshot"
+          },
+          "width": 140,
+          "type": "number"
+        },
+        {
           "key": "_actions",
           "header": {
             "fa": "عملیات",
@@ -65,6 +83,15 @@
           "sortable": false,
           "filterable": false,
           "actions": [
+            {
+              "key": "open",
+              "label": {
+                "fa": "باز کردن",
+                "en": "Open"
+              },
+              "url": "/p/erm-report-details?id={id}",
+              "method": "get"
+            },
             {
               "key": "edit",
               "label": {

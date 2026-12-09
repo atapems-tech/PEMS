@@ -60,6 +60,36 @@
           "values": {
             "fileKey": "step:file.key"
           }
+        },
+        {
+          "as": "lines",
+          "handler": "record.createFrom",
+          "values": {
+            "parentId": "step:row.id"
+          },
+          "parameters": {
+            "recordType": "erm-report-line",
+            "source": {
+              "recordType": "erm-entry",
+              "where": {
+                "isActive": true
+              },
+              "order": "code"
+            },
+            "map": {
+              "code": "code",
+              "unitId": "unitId",
+              "entryType": "entryType",
+              "description": "description",
+              "descriptionFa": "descriptionFa",
+              "rpn": "rpn",
+              "level": "level",
+              "strategy": "strategy",
+              "status": "entryStatus"
+            },
+            "parent": "reportId",
+            "limit": 500
+          }
         }
       ]
     },
