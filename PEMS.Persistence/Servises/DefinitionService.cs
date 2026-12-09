@@ -620,13 +620,16 @@ public sealed class DefinitionService : IDefinitionService, IDefinitionShipper, 
         var touched = new HashSet<string>(StringComparer.Ordinal);
         foreach (var kind in _kinds.Values)
         {
-            if (!package.Any(p => p.Kind == kind.Key)) continue;   // a package without this kind says nothing about what of it is no longer shipped
+            // a package without this kind says nothing about what of it is no longer shipped; SCRUM-1245: except for the definitions the product now registers in code
+            var registers = RegisteredDefinitions.All.Any(e => e.Kind == kind.Key);
+            if (!package.Any(p => p.Kind == kind.Key) && !registers) continue;
             var candidates = await _db.Definitions.Include(d => d.PublishedVersion)
                 .Where(d => d.Kind == kind.Key && d.Origin == DefinitionOrigin.System && !d.IsCustomized && d.PublishedVersionId != null).ToListAsync(ct);
             foreach (var def in candidates)
             {
                 if (shipped.Contains((def.Kind, def.AppKey, def.Key)) || def.PublishedVersion is not { } published) continue;
-                if (!kind.SupersededByConvention(def.Key, published.PayloadJson)) continue;
+                var registered = def.AppKey == RegisteredDefinitions.AppKey && RegisteredDefinitions.Has(def.Kind, def.Key);   // SCRUM-1245: a System row of a template or layout now in code
+                if (!registered && !kind.SupersededByConvention(def.Key, published.PayloadJson)) continue;
                 var now = DateTime.UtcNow;
                 published.Status = DefinitionStatus.Retired;          // the rows stay (history, a roll-back); the engine now derives the definition
                 published.RetiredAtUtc = now;

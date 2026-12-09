@@ -28,9 +28,10 @@ public class ShippedPageExpansionTests
                 {
                     var component = (string?)instance?["component"];
                     if (component is null || !ComponentTemplate.IsDefinitionRef(component)) continue;
-                    var definitionFile = Path.Combine(root, "component", "core", ComponentTemplate.KeyOf(component) + ".json");
-                    if (!File.Exists(definitionFile)) { problems.Add($"{Path.GetFileName(file)}: no component definition {component}"); continue; }
-                    var payload = (JsonObject)JsonNode.Parse(File.ReadAllText(definitionFile))!["payload"]!;
+                    // SCRUM-1245: the templates are registered in code
+                    var registered = PEMS.Application.Definitions.RegisteredDefinitions.Get("component", ComponentTemplate.KeyOf(component));
+                    if (registered is null) { problems.Add($"{Path.GetFileName(file)}: no component definition {component}"); continue; }
+                    var payload = (JsonObject)JsonNode.Parse(registered.PayloadJson)!;
                     JsonArray expanded;
                     try { expanded = ComponentTemplate.ExpandInstances(payload, instance.Opts(), (string?)instance["id"] ?? "x"); }
                     catch (Exception ex) { problems.Add($"{Path.GetFileName(file)} {instance!["id"]}: {ex.Message}"); continue; }
