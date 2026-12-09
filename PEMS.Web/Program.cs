@@ -124,7 +124,8 @@ builder.Services.AddSingleton(definitionOwnership);
 // SCRUM-1023, SCRUM-1030: modules switched off in this installation, read from the module definitions (module/core/{module}.json, enabled); their definitions are hidden from the runtime
 builder.Services.AddSingleton(new PEMS.Application.Definitions.ModuleSwitch());
 // one owner per kind: the routed store serves each kind from its owner (files, database) and nothing for the others
-builder.Services.AddScoped<PEMS.Application.Definitions.IDefinitionStore>(sp => new PEMS.Application.Definitions.ModuleSwitchDefinitionStore(
+// SCRUM-1235: {recordType}-options data sources with no stored definition are derived from the record type (a stored one wins)
+builder.Services.AddScoped<PEMS.Application.Definitions.IDefinitionStore>(sp => new PEMS.Application.Definitions.DerivedDataSourceStore(new PEMS.Application.Definitions.ModuleSwitchDefinitionStore(
     new PEMS.Application.Definitions.RoutedDefinitionStore(
         sp.GetRequiredService<PEMS.Application.Definitions.DefinitionOwnership>(),
         new Dictionary<PEMS.Application.Definitions.DefinitionOwner, PEMS.Application.Definitions.IDefinitionStore>
@@ -132,7 +133,7 @@ builder.Services.AddScoped<PEMS.Application.Definitions.IDefinitionStore>(sp => 
             [PEMS.Application.Definitions.DefinitionOwner.Files] = sp.GetRequiredService<PEMS.Persistence.Definitions.FileDefinitionStore>(),
             [PEMS.Application.Definitions.DefinitionOwner.Database] = sp.GetRequiredService<PEMS.Persistence.Services.DefinitionStore>()
         }),
-    sp.GetRequiredService<PEMS.Application.Definitions.ModuleSwitch>()));
+    sp.GetRequiredService<PEMS.Application.Definitions.ModuleSwitch>())));
 builder.Services.AddScoped<PEMS.Application.Definitions.IDefinitionGrantStore, PEMS.Persistence.Definitions.EfDefinitionGrantStore>();   // SCRUM-591
 builder.Services.AddScoped<PEMS.Application.Definitions.IDefinitionAccess, PEMS.Persistence.Definitions.PermissionDefinitionAccess>();
 builder.Services.AddScoped<PEMS.Application.Definitions.DefinitionPipeline>();
