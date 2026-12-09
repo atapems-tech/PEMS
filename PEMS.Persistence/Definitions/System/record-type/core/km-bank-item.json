@@ -221,6 +221,24 @@
           "itemStatus": "Published"
         }
       }
-    ]
+    ],
+    "search": {
+      "fields": [
+        "title",
+        "titleFa",
+        "keywords",
+        "code"
+      ],
+      "label": "title",
+      "subLabel": "code",
+      "where": {
+        "itemStatus": "Published"
+      },
+      "url": "/p/km-bank-view?id={id}",
+      "title": {
+        "fa": "بانک دانش",
+        "en": "Knowledge bank"
+      }
+    }
   }
 }

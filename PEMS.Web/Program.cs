@@ -754,6 +754,7 @@ builder.Services.AddScoped<IHelpWorkflowDiagramService, HelpWorkflowDiagramServi
 builder.Services.AddScoped<IHelpVisualService, HelpVisualService>();
 builder.Services.AddScoped<IHelpStandardReferenceService, HelpStandardReferenceService>();
 builder.Services.AddScoped<ISearchableEntityProvider, PEMS.Persistence.Services.SearchProviders.HelpArticleSearchProvider>();
+builder.Services.AddScoped<ISearchableEntityProvider, PEMS.Web.Definitions.RecordSearchProvider>();   // SCRUM-1014: record types that declare search
 
 
 builder.Services.AddScoped<IVendorService, VendorService>();
