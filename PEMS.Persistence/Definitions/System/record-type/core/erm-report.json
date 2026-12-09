@@ -95,6 +95,39 @@
           "fa": "ملاحظه",
           "en": "Remark"
         }
+      },
+      {
+        "name": "lineCount",
+        "type": "number",
+        "title": {
+          "fa": "ردیف‌های ثبت در عکس فوری",
+          "en": "Register rows in the snapshot"
+        },
+        "rollup": {
+          "recordType": "erm-report-line",
+          "parent": "reportId",
+          "measure": "count",
+          "where": {
+            "isActive": true
+          }
+        }
+      },
+      {
+        "name": "highCount",
+        "type": "number",
+        "title": {
+          "fa": "ریسک‌های بالا در عکس فوری",
+          "en": "High risks in the snapshot"
+        },
+        "rollup": {
+          "recordType": "erm-report-line",
+          "parent": "reportId",
+          "measure": "count",
+          "where": {
+            "isActive": true,
+            "level": "HIGH"
+          }
+        }
       }
     ],
     "permissions": {

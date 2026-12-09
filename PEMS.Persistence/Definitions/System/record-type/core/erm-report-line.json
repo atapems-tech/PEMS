@@ -1,0 +1,115 @@
+{
+  "kind": "record-type",
+  "key": "erm-report-line",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "عکس فوری ثبت ریسک در گزارش",
+    "en": "Report register snapshot"
+  },
+  "description": {
+    "fa": "ثبت ریسک در لحظه‌ی ایجاد گزارش: یک ردیف برای هر ردیف فعال ثبت، بدون تغییر برای گزارش ماهانه.",
+    "en": "The register as it stood when a report was created: one row per active register row, kept unchanged for the monthly report."
+  },
+  "payload": {
+    "titleField": "code",
+    "fields": [
+      {
+        "name": "reportId",
+        "type": "lookup",
+        "target": "erm-report",
+        "title": {
+          "fa": "گزارش",
+          "en": "Report"
+        },
+        "required": true
+      },
+      {
+        "name": "code",
+        "type": "text",
+        "maxLength": 30,
+        "title": {
+          "fa": "کد ثبت",
+          "en": "Register code"
+        }
+      },
+      {
+        "name": "unitId",
+        "type": "lookup",
+        "target": "erm-unit",
+        "title": {
+          "fa": "واحد",
+          "en": "Unit"
+        }
+      },
+      {
+        "name": "entryType",
+        "type": "choice",
+        "list": "erm-entry-type",
+        "title": {
+          "fa": "نوع",
+          "en": "Type"
+        }
+      },
+      {
+        "name": "description",
+        "type": "text",
+        "title": {
+          "fa": "شرح (انگلیسی)",
+          "en": "Description (English)"
+        },
+        "maxLength": 500
+      },
+      {
+        "name": "descriptionFa",
+        "type": "text",
+        "title": {
+          "fa": "شرح (فارسی)",
+          "en": "Description (Persian)"
+        },
+        "maxLength": 500
+      },
+      {
+        "name": "rpn",
+        "type": "number",
+        "title": {
+          "fa": "عدد اولویت",
+          "en": "RPN"
+        }
+      },
+      {
+        "name": "level",
+        "type": "choice",
+        "list": "erm-level",
+        "title": {
+          "fa": "سطح",
+          "en": "Level"
+        }
+      },
+      {
+        "name": "strategy",
+        "type": "choice",
+        "list": "erm-strategy",
+        "title": {
+          "fa": "راهبرد",
+          "en": "Strategy"
+        }
+      },
+      {
+        "name": "entryStatus",
+        "type": "text",
+        "maxLength": 100,
+        "title": {
+          "fa": "وضعیت در ثبت",
+          "en": "Register status"
+        }
+      }
+    ],
+    "permissions": {
+      "read": "Erm.View",
+      "create": "Erm.Manage",
+      "edit": "Erm.Manage",
+      "delete": "Erm.Manage"
+    }
+  }
+}
