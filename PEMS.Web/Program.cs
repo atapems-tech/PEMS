@@ -898,6 +898,9 @@ builder.Services.AddScoped<IIncomingCorrespondenceService, IncomingCorrespondenc
 builder.Services.AddScoped<IExecutiveDashboardService, ExecutiveDashboardService>();
 builder.Services.Configure<PEMS.Web.BackgroundJobs.LetterReminderOptions>(builder.Configuration.GetSection("LetterReminders"));
 builder.Services.AddHostedService<PEMS.Web.BackgroundJobs.LetterReminderBackgroundService>();
+// SCRUM-1210: the daily reminders that record types declare (reminders input)
+builder.Services.Configure<PEMS.Web.Definitions.RecordReminderOptions>(builder.Configuration.GetSection("RecordReminders"));
+builder.Services.AddHostedService<PEMS.Web.Definitions.RecordReminderBackgroundService>();
 
 builder.Services.AddScoped<ILetterReferralService, LetterReferralService>();
 
