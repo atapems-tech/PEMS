@@ -33,12 +33,6 @@
         },
         "kind": "text",
         "required": true,
-        "messages": {
-          "required": {
-            "en": "This field is required.",
-            "fa": "این فیلد الزامی است."
-          }
-        },
         "maxLength": 100
       },
       {
@@ -49,12 +43,6 @@
         },
         "kind": "select",
         "required": true,
-        "messages": {
-          "required": {
-            "en": "This field is required.",
-            "fa": "این فیلد الزامی است."
-          }
-        },
         "optionsFrom": "qc-project-options"
       },
       {
@@ -65,12 +53,6 @@
         },
         "kind": "select",
         "required": true,
-        "messages": {
-          "required": {
-            "en": "This field is required.",
-            "fa": "این فیلد الزامی است."
-          }
-        },
         "optionsFrom": "qc-discipline-options"
       },
       {
@@ -108,12 +90,6 @@
         },
         "kind": "text",
         "required": true,
-        "messages": {
-          "required": {
-            "en": "This field is required.",
-            "fa": "این فیلد الزامی است."
-          }
-        },
         "maxLength": 300
       },
       {

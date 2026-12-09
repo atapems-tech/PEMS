@@ -147,10 +147,6 @@
           "fa": "ویرایش: استراتژی واحد",
           "en": "Edit: Unit strategy"
         },
-        "submitLabel": {
-          "fa": "ذخیره",
-          "en": "Save"
-        },
         "actionKey": "corp-strategy-unit-strategy-update",
         "warnOnLeave": true
       }

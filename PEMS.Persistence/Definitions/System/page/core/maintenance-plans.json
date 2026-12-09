@@ -79,10 +79,6 @@
               },
               {
                 "key": "title",
-                "header": {
-                  "en": "Title",
-                  "fa": "عنوان"
-                },
                 "width": 260
               },
               {
@@ -156,10 +152,6 @@
               },
               {
                 "key": "_actions",
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                },
                 "type": "actions",
                 "width": 300,
                 "sortable": false,

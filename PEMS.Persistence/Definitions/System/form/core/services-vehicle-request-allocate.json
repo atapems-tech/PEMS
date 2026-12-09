@@ -18,10 +18,6 @@
       "fa": "تخصیص خودرو",
       "en": "Allocate a vehicle"
     },
-    "submitLabel": {
-      "fa": "ذخیره",
-      "en": "Save"
-    },
     "actionKey": "services-vehicle-request-allocate",
     "columns": 2,
     "warnOnLeave": true,

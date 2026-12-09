@@ -183,10 +183,6 @@
               },
               {
                 "key": "unit",
-                "header": {
-                  "en": "Unit",
-                  "fa": "واحد"
-                },
                 "width": 80
               },
               {
@@ -223,10 +219,6 @@
               },
               {
                 "key": "vendor",
-                "header": {
-                  "en": "Vendor",
-                  "fa": "فروشنده"
-                },
                 "width": 180
               },
               {
@@ -257,10 +249,6 @@
               },
               {
                 "key": "status",
-                "header": {
-                  "en": "Status",
-                  "fa": "وضعیت"
-                },
                 "width": 120
               },
               {
@@ -289,10 +277,6 @@
               },
               {
                 "key": "_actions",
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                },
                 "type": "actions",
                 "width": 140,
                 "sortable": false,
@@ -326,11 +310,7 @@
             "columns": [
               {
                 "key": "type",
-                "width": 100,
-                "header": {
-                  "en": "Type",
-                  "fa": "نوع"
-                }
+                "width": 100
               },
               {
                 "key": "number",
@@ -351,19 +331,11 @@
               {
                 "key": "date",
                 "width": 110,
-                "type": "date",
-                "header": {
-                  "en": "Date",
-                  "fa": "تاریخ"
-                }
+                "type": "date"
               },
               {
                 "key": "status",
-                "width": 110,
-                "header": {
-                  "en": "Status",
-                  "fa": "وضعیت"
-                }
+                "width": 110
               },
               {
                 "key": "_actions",
@@ -371,19 +343,11 @@
                 "width": 100,
                 "sortable": false,
                 "filterable": false,
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                },
                 "actions": [
                   {
                     "key": "open",
                     "url": "/Letter/Details/{id}",
-                    "method": "get",
-                    "label": {
-                      "en": "Open",
-                      "fa": "باز کردن"
-                    }
+                    "method": "get"
                   }
                 ]
               }

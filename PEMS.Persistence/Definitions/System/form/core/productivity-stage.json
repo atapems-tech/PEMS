@@ -96,10 +96,6 @@
           "en": "Edit project stage",
           "fa": "ویرایش مرحله‌ی پروژه"
         },
-        "submitLabel": {
-          "en": "Save",
-          "fa": "ذخیره"
-        },
         "actionKey": "productivity-stage-edit",
         "warnOnLeave": true
       }

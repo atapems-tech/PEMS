@@ -208,18 +208,10 @@
               },
               {
                 "key": "code",
-                "header": {
-                  "en": "Code",
-                  "fa": "کد"
-                },
                 "width": 110
               },
               {
                 "key": "title",
-                "header": {
-                  "en": "Title",
-                  "fa": "عنوان"
-                },
                 "width": 240
               },
               {
@@ -307,10 +299,6 @@
               },
               {
                 "key": "status",
-                "header": {
-                  "en": "Status",
-                  "fa": "وضعیت"
-                },
                 "width": 120
               },
               {
@@ -340,10 +328,6 @@
               },
               {
                 "key": "_actions",
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                },
                 "type": "actions",
                 "width": 240,
                 "sortable": false,
@@ -361,10 +345,6 @@
                   },
                   {
                     "key": "approve",
-                    "label": {
-                      "en": "Approve",
-                      "fa": "تأیید"
-                    },
                     "url": "/f/rcm-fmea-approve?fmeaAnalysisId={id}&equipmentClassId={{params.id}}",
                     "method": "get",
                     "showWhen": "row.status == 'UNDER_REVIEW'"
@@ -567,10 +547,6 @@
               },
               {
                 "key": "status",
-                "header": {
-                  "en": "Status",
-                  "fa": "وضعیت"
-                },
                 "width": 120
               },
               {
@@ -600,10 +576,6 @@
               },
               {
                 "key": "_actions",
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                },
                 "type": "actions",
                 "width": 240,
                 "sortable": false,
@@ -621,10 +593,6 @@
                   },
                   {
                     "key": "approve",
-                    "label": {
-                      "en": "Approve",
-                      "fa": "تأیید"
-                    },
                     "url": "/f/rcm-approve?rcmAnalysisId={id}&equipmentClassId={{params.id}}",
                     "method": "get",
                     "showWhen": "row.status == 'UNDER_REVIEW'"
@@ -716,18 +684,10 @@
               },
               {
                 "key": "status",
-                "header": {
-                  "en": "Status",
-                  "fa": "وضعیت"
-                },
                 "width": 110
               },
               {
                 "key": "_actions",
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                },
                 "type": "actions",
                 "width": 220,
                 "sortable": false,
@@ -735,10 +695,6 @@
                 "actions": [
                   {
                     "key": "approve",
-                    "label": {
-                      "en": "Approve",
-                      "fa": "تأیید"
-                    },
                     "url": "/f/rcm-decision-approve?rcmDecisionId={id}&equipmentClassId={{params.id}}",
                     "method": "get",
                     "showWhen": "row.status == 'DRAFT'"

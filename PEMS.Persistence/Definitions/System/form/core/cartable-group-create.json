@@ -17,10 +17,6 @@
       "en": "Contact group",
       "fa": "گروه مخاطبین"
     },
-    "submitLabel": {
-      "en": "Save",
-      "fa": "ذخیره"
-    },
     "actionKey": "cartable-group-save",
     "columns": 2,
     "permission": "Correspondence.View",
@@ -46,12 +42,6 @@
         },
         "kind": "text",
         "required": true,
-        "messages": {
-          "required": {
-            "en": "This field is required.",
-            "fa": "این فیلد الزامی است."
-          }
-        },
         "maxLength": 120
       },
       {

@@ -81,10 +81,6 @@
           "fa": "ویرایش: گروه‌های پرسنلی و سهمیه‌ی پرواز",
           "en": "Edit: Person groups and flight quota"
         },
-        "submitLabel": {
-          "fa": "ذخیره",
-          "en": "Save"
-        },
         "actionKey": "services-person-group-edit"
       }
     }

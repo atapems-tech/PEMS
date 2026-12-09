@@ -46,10 +46,6 @@
         },
         {
           "key": "_actions",
-          "header": {
-            "en": "Actions",
-            "fa": "عملیات"
-          },
           "type": "actions",
           "width": 120,
           "sortable": false,
@@ -57,10 +53,6 @@
           "actions": [
             {
               "key": "delete",
-              "label": {
-                "en": "Delete",
-                "fa": "حذف"
-              },
               "url": "/a/tag-delete",
               "method": "post",
               "confirm": {

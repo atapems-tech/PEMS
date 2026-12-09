@@ -102,10 +102,6 @@
           "fa": "ویرایش ردیف: ثبت‌نام مسابقات و کلاس‌ها",
           "en": "Edit a row: Contest and class registration"
         },
-        "submitLabel": {
-          "fa": "ذخیره",
-          "en": "Save"
-        },
         "actionKey": "services-sport-registration-edit",
         "fields": {
           "activityId": null

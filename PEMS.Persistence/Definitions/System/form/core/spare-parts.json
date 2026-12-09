@@ -144,10 +144,6 @@
           "en": "Edit spare part",
           "fa": "ویرایش قطعه‌ی یدکی"
         },
-        "submitLabel": {
-          "en": "Save",
-          "fa": "ذخیره"
-        },
         "actionKey": "spare-parts-edit"
       }
     }

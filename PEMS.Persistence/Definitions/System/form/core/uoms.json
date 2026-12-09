@@ -82,10 +82,6 @@
           "en": "Edit unit of measure",
           "fa": "ویرایش واحد اندازه‌گیری"
         },
-        "submitLabel": {
-          "en": "Save",
-          "fa": "ذخیره"
-        },
         "actionKey": "uoms-edit",
         "fields": {
           "code": {

@@ -40,13 +40,7 @@
           "fa": "شناسه نقطه (در جدول نقاط)"
         },
         "kind": "number",
-        "required": true,
-        "messages": {
-          "required": {
-            "en": "This field is required.",
-            "fa": "این فیلد الزامی است."
-          }
-        }
+        "required": true
       },
       {
         "name": "readingDate",
@@ -55,13 +49,7 @@
           "fa": "تاریخ قرائت"
         },
         "kind": "date",
-        "required": true,
-        "messages": {
-          "required": {
-            "en": "This field is required.",
-            "fa": "این فیلد الزامی است."
-          }
-        }
+        "required": true
       },
       {
         "name": "value",
@@ -70,13 +58,7 @@
           "fa": "مقدار"
         },
         "kind": "number",
-        "required": true,
-        "messages": {
-          "required": {
-            "en": "This field is required.",
-            "fa": "این فیلد الزامی است."
-          }
-        }
+        "required": true
       },
       {
         "name": "source",
@@ -86,12 +68,6 @@
         },
         "kind": "select",
         "required": true,
-        "messages": {
-          "required": {
-            "en": "This field is required.",
-            "fa": "این فیلد الزامی است."
-          }
-        },
         "options": [
           {
             "value": "Manual",

@@ -31,13 +31,7 @@
           "fa": "شناسه دستورکار"
         },
         "kind": "number",
-        "required": true,
-        "messages": {
-          "required": {
-            "en": "This field is required.",
-            "fa": "این فیلد الزامی است."
-          }
-        }
+        "required": true
       },
       {
         "name": "maintenanceSpareUsageId",
@@ -46,13 +40,7 @@
           "fa": "شناسه مصرف"
         },
         "kind": "number",
-        "required": true,
-        "messages": {
-          "required": {
-            "en": "This field is required.",
-            "fa": "این فیلد الزامی است."
-          }
-        }
+        "required": true
       },
       {
         "name": "returnQuantity",
@@ -62,12 +50,6 @@
         },
         "kind": "number",
         "required": true,
-        "messages": {
-          "required": {
-            "en": "This field is required.",
-            "fa": "این فیلد الزامی است."
-          }
-        },
         "step": "0.01"
       },
       {
@@ -78,12 +60,6 @@
         },
         "kind": "text",
         "required": true,
-        "messages": {
-          "required": {
-            "en": "This field is required.",
-            "fa": "این فیلد الزامی است."
-          }
-        },
         "maxLength": 500
       }
     ]

@@ -31,13 +31,7 @@
           "fa": "شناسه‌ی بسته"
         },
         "kind": "number",
-        "required": true,
-        "messages": {
-          "required": {
-            "en": "This field is required.",
-            "fa": "این فیلد الزامی است."
-          }
-        }
+        "required": true
       },
       {
         "name": "type",
@@ -47,12 +41,6 @@
         },
         "kind": "text",
         "required": true,
-        "messages": {
-          "required": {
-            "en": "This field is required.",
-            "fa": "این فیلد الزامی است."
-          }
-        },
         "maxLength": 60
       },
       {
@@ -63,12 +51,6 @@
         },
         "kind": "text",
         "required": true,
-        "messages": {
-          "required": {
-            "en": "This field is required.",
-            "fa": "این فیلد الزامی است."
-          }
-        },
         "maxLength": 300
       },
       {
@@ -79,12 +61,6 @@
         },
         "kind": "textArea",
         "required": true,
-        "messages": {
-          "required": {
-            "en": "This field is required.",
-            "fa": "این فیلد الزامی است."
-          }
-        },
         "maxLength": 2000,
         "span": 2
       },

@@ -17,10 +17,6 @@
       "en": "Edit a menu item",
       "fa": "ویرایش آیتم منو"
     },
-    "submitLabel": {
-      "en": "Save",
-      "fa": "ذخیره"
-    },
     "actionKey": "navigation-menu-edit",
     "columns": 2,
     "warnOnLeave": true,

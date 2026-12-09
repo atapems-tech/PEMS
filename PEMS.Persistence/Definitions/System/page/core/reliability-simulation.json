@@ -84,10 +84,6 @@
               },
               {
                 "key": "reason",
-                "header": {
-                  "en": "Reason",
-                  "fa": "دلیل"
-                },
                 "width": 240
               },
               {

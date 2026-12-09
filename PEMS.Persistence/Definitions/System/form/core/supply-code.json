@@ -81,10 +81,6 @@
           "fa": "ویرایش کد تأمین",
           "en": "Edit procurement code"
         },
-        "submitLabel": {
-          "fa": "ذخیره",
-          "en": "Save"
-        },
         "actionKey": "supply-code-edit",
         "warnOnLeave": true
       }

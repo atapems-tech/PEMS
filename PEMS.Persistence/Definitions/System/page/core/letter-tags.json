@@ -155,10 +155,6 @@
               {
                 "key": "sortOrder",
                 "width": 80,
-                "header": {
-                  "en": "Order",
-                  "fa": "ترتیب"
-                },
                 "type": "number"
               },
               {
@@ -167,10 +163,6 @@
                 "width": 220,
                 "sortable": false,
                 "filterable": false,
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                },
                 "actions": [
                   {
                     "key": "letters",
@@ -187,10 +179,6 @@
                     "url": "/f/cartable-tag-edit/{id}",
                     "method": "get",
                     "icon": "bi-pencil",
-                    "label": {
-                      "en": "Edit",
-                      "fa": "ویرایش"
-                    },
                     "showWhen": "row.canEdit == true"
                   },
                   {
@@ -199,10 +187,6 @@
                     "method": "post",
                     "icon": "bi-trash",
                     "tone": "danger",
-                    "label": {
-                      "en": "Delete",
-                      "fa": "حذف"
-                    },
                     "showWhen": "row.canEdit == true",
                     "confirm": {
                       "en": "Delete this tag? Letters keep their other tags.",

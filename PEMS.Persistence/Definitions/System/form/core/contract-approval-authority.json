@@ -100,10 +100,6 @@
           "en": "Edit approval rule",
           "fa": "ویرایش قاعده‌ی تأیید"
         },
-        "submitLabel": {
-          "en": "Save",
-          "fa": "ذخیره"
-        },
         "actionKey": "contract-approval-authority-edit"
       }
     }

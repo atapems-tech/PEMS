@@ -54,10 +54,6 @@
         },
         {
           "key": "_actions",
-          "header": {
-            "fa": "عملیات",
-            "en": "Actions"
-          },
           "type": "actions",
           "width": 220,
           "sortable": false,
@@ -74,10 +70,6 @@
             },
             {
               "key": "edit",
-              "label": {
-                "fa": "ویرایش",
-                "en": "Edit"
-              },
               "url": "/f/services-cleaning-checklist/{id}",
               "method": "get"
             }
@@ -283,10 +275,6 @@
                   },
                   {
                     "key": "_actions",
-                    "header": {
-                      "fa": "عملیات",
-                      "en": "Actions"
-                    },
                     "type": "actions",
                     "width": 180,
                     "sortable": false,
@@ -294,19 +282,11 @@
                     "actions": [
                       {
                         "key": "edit",
-                        "label": {
-                          "fa": "ویرایش",
-                          "en": "Edit"
-                        },
                         "url": "/f/services-cleaning-checklist-line/{id}",
                         "method": "get"
                       },
                       {
                         "key": "delete",
-                        "label": {
-                          "fa": "حذف",
-                          "en": "Delete"
-                        },
                         "url": "/a/services-cleaning-checklist-line-delete",
                         "method": "post",
                         "confirm": {

@@ -152,10 +152,6 @@
               },
               {
                 "key": "_actions",
-                "header": {
-                  "fa": "عملیات",
-                  "en": "Actions"
-                },
                 "type": "actions",
                 "width": 140,
                 "sortable": false,
@@ -163,10 +159,6 @@
                 "actions": [
                   {
                     "key": "edit",
-                    "label": {
-                      "fa": "ویرایش",
-                      "en": "Edit"
-                    },
                     "url": "/f/km-key-knowledge/{id}",
                     "method": "get"
                   }
@@ -223,10 +215,6 @@
               },
               {
                 "key": "_actions",
-                "header": {
-                  "fa": "عملیات",
-                  "en": "Actions"
-                },
                 "type": "actions",
                 "width": 140,
                 "sortable": false,
@@ -234,10 +222,6 @@
                 "actions": [
                   {
                     "key": "edit",
-                    "label": {
-                      "fa": "ویرایش",
-                      "en": "Edit"
-                    },
                     "url": "/f/km-exit-item/{id}",
                     "method": "get"
                   }

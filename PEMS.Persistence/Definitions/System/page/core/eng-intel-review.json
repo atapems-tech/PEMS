@@ -157,11 +157,7 @@
                       "fa": "تنظیم"
                     }
                   }
-                ],
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                }
+                ]
               }
             ]
           }
@@ -201,27 +197,15 @@
               },
               {
                 "key": "status",
-                "width": 110,
-                "header": {
-                  "en": "Status",
-                  "fa": "وضعیت"
-                }
+                "width": 110
               },
               {
                 "key": "discipline",
-                "width": 120,
-                "header": {
-                  "en": "Discipline",
-                  "fa": "دیسیپلین"
-                }
+                "width": 120
               },
               {
                 "key": "vendor",
-                "width": 160,
-                "header": {
-                  "en": "Vendor",
-                  "fa": "فروشنده"
-                }
+                "width": 160
               },
               {
                 "key": "mr",
@@ -249,11 +233,7 @@
               },
               {
                 "key": "type",
-                "width": 140,
-                "header": {
-                  "en": "Type",
-                  "fa": "نوع"
-                }
+                "width": 140
               },
               {
                 "key": "_actions",
@@ -266,28 +246,16 @@
                     "key": "approve",
                     "url": "/f/eng-intel-approve-classification?documentId={{params.id}}&classificationId={id}&applyDiscipline=true&applyVendor={raw.hasVendor}&applyMR={raw.hasMr}&applyRevision={raw.hasRevision}&applyIssuePurpose={raw.hasPurpose}",
                     "method": "get",
-                    "showWhen": "row.canReview == true",
-                    "label": {
-                      "en": "Approve",
-                      "fa": "تأیید"
-                    }
+                    "showWhen": "row.canReview == true"
                   },
                   {
                     "key": "reject",
                     "url": "/f/eng-intel-reject-classification?documentId={{params.id}}&classificationId={id}",
                     "method": "get",
                     "showWhen": "row.canReview == true",
-                    "tone": "danger",
-                    "label": {
-                      "en": "Reject",
-                      "fa": "رد"
-                    }
+                    "tone": "danger"
                   }
-                ],
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                }
+                ]
               }
             ]
           }
@@ -335,11 +303,7 @@
               },
               {
                 "key": "status",
-                "width": 110,
-                "header": {
-                  "en": "Status",
-                  "fa": "وضعیت"
-                }
+                "width": 110
               },
               {
                 "key": "confidence",
@@ -360,28 +324,16 @@
                     "key": "approve",
                     "url": "/f/eng-intel-approve-tag-link?documentId={{params.id}}&tagLinkId={id}",
                     "method": "get",
-                    "showWhen": "row.canReview == true",
-                    "label": {
-                      "en": "Approve",
-                      "fa": "تأیید"
-                    }
+                    "showWhen": "row.canReview == true"
                   },
                   {
                     "key": "reject",
                     "url": "/f/eng-intel-reject-tag-link?documentId={{params.id}}&tagLinkId={id}",
                     "method": "get",
                     "showWhen": "row.canReview == true",
-                    "tone": "danger",
-                    "label": {
-                      "en": "Reject",
-                      "fa": "رد"
-                    }
+                    "tone": "danger"
                   }
-                ],
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                }
+                ]
               }
             ]
           }
@@ -438,11 +390,7 @@
               },
               {
                 "key": "status",
-                "width": 140,
-                "header": {
-                  "en": "Status",
-                  "fa": "وضعیت"
-                }
+                "width": 140
               },
               {
                 "key": "response",
@@ -478,11 +426,7 @@
                       "fa": "پاسخ"
                     }
                   }
-                ],
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                }
+                ]
               }
             ]
           }

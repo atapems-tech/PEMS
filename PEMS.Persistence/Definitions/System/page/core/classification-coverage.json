@@ -160,10 +160,6 @@
             "columns": [
               {
                 "key": "code",
-                "header": {
-                  "en": "Code",
-                  "fa": "کد"
-                },
                 "width": 110
               },
               {

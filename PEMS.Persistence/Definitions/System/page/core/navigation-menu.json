@@ -43,10 +43,6 @@
             "columns": [
               {
                 "key": "title",
-                "header": {
-                  "en": "Title",
-                  "fa": "عنوان"
-                },
                 "width": 320,
                 "sortable": false,
                 "filterable": false
@@ -93,10 +89,6 @@
               },
               {
                 "key": "isActive",
-                "header": {
-                  "en": "Active",
-                  "fa": "فعال"
-                },
                 "width": 90,
                 "sortable": false,
                 "filterable": false,
@@ -126,10 +118,6 @@
               },
               {
                 "key": "_actions",
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                },
                 "type": "actions",
                 "width": 420,
                 "sortable": false,
@@ -137,29 +125,17 @@
                 "actions": [
                   {
                     "key": "edit",
-                    "label": {
-                      "en": "Edit",
-                      "fa": "ویرایش"
-                    },
                     "url": "/f/navigation-menu-edit/{id}",
                     "method": "get"
                   },
                   {
                     "key": "up",
-                    "label": {
-                      "en": "Up",
-                      "fa": "بالا"
-                    },
                     "url": "/a/navigation-menu-up",
                     "method": "post",
                     "showWhen": "row.isFirst == false"
                   },
                   {
                     "key": "down",
-                    "label": {
-                      "en": "Down",
-                      "fa": "پایین"
-                    },
                     "url": "/a/navigation-menu-down",
                     "method": "post",
                     "showWhen": "row.isLast == false"
@@ -176,10 +152,6 @@
                   },
                   {
                     "key": "delete",
-                    "label": {
-                      "en": "Delete",
-                      "fa": "حذف"
-                    },
                     "url": "/a/navigation-menu-delete",
                     "method": "post",
                     "tone": "danger",

@@ -21,10 +21,6 @@
       "columns": [
         {
           "key": "code",
-          "header": {
-            "fa": "کد",
-            "en": "Code"
-          },
           "width": 140
         },
         {
@@ -54,19 +50,11 @@
         },
         {
           "key": "isActive",
-          "header": {
-            "fa": "فعال",
-            "en": "Active"
-          },
           "width": 140,
           "type": "bool"
         },
         {
           "key": "_actions",
-          "header": {
-            "fa": "عملیات",
-            "en": "Actions"
-          },
           "type": "actions",
           "width": 260,
           "sortable": false,
@@ -74,28 +62,16 @@
           "actions": [
             {
               "key": "open",
-              "label": {
-                "fa": "باز کردن",
-                "en": "Open"
-              },
               "url": "/p/erm-body-details?id={id}",
               "method": "get"
             },
             {
               "key": "edit",
-              "label": {
-                "fa": "ویرایش",
-                "en": "Edit"
-              },
               "url": "/f/erm-body/{id}",
               "method": "get"
             },
             {
               "key": "toggle",
-              "label": {
-                "fa": "فعال / غیرفعال",
-                "en": "Activate / deactivate"
-              },
               "url": "/a/erm-body-toggle",
               "method": "post",
               "confirm": {

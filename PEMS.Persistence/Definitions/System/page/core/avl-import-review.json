@@ -242,10 +242,6 @@
               },
               {
                 "key": "_actions",
-                "header": {
-                  "fa": "عملیات",
-                  "en": "Actions"
-                },
                 "type": "actions",
                 "width": 160,
                 "sortable": false,

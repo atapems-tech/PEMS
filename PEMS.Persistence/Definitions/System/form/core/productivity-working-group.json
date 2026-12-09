@@ -141,10 +141,6 @@
           "en": "Edit excellence working group",
           "fa": "ویرایش کارگروه تعالی"
         },
-        "submitLabel": {
-          "en": "Save",
-          "fa": "ذخیره"
-        },
         "actionKey": "productivity-working-group-edit",
         "warnOnLeave": true
       }

@@ -14,10 +14,6 @@
   "payload": {
     "id": "km-suggestion-score",
     "openIn": "dialog",
-    "submitLabel": {
-      "fa": "ذخیره",
-      "en": "Save"
-    },
     "columns": 2,
     "warnOnLeave": true,
     "fields": [
@@ -29,13 +25,7 @@
         },
         "kind": "select",
         "optionsFrom": "km-suggestion-options",
-        "required": true,
-        "messages": {
-          "required": {
-            "fa": "این فیلد الزامی است.",
-            "en": "This field is required."
-          }
-        }
+        "required": true
       },
       {
         "name": "criterionId",
@@ -45,13 +35,7 @@
         },
         "kind": "select",
         "optionsFrom": "km-criterion-options",
-        "required": true,
-        "messages": {
-          "required": {
-            "fa": "این فیلد الزامی است.",
-            "en": "This field is required."
-          }
-        }
+        "required": true
       },
       {
         "name": "score",
@@ -62,13 +46,7 @@
         "kind": "number",
         "min": 0,
         "max": 32,
-        "required": true,
-        "messages": {
-          "required": {
-            "fa": "این فیلد الزامی است.",
-            "en": "This field is required."
-          }
-        }
+        "required": true
       },
       {
         "name": "comment",

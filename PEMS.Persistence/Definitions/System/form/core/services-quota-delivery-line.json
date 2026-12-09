@@ -83,10 +83,6 @@
           "fa": "ویرایش ردیف: قلم سهمیه‌ی تحویلی",
           "en": "Edit a row: Quota item delivered"
         },
-        "submitLabel": {
-          "fa": "ذخیره",
-          "en": "Save"
-        },
         "actionKey": "services-quota-delivery-line-edit",
         "fields": {
           "deliveryId": null

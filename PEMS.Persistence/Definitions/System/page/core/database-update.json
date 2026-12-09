@@ -261,18 +261,10 @@
               },
               {
                 "key": "code",
-                "header": {
-                  "en": "Code",
-                  "fa": "کد"
-                },
                 "width": 120
               },
               {
                 "key": "reason",
-                "header": {
-                  "en": "Reason",
-                  "fa": "دلیل"
-                },
                 "width": 480
               }
             ]

@@ -147,10 +147,6 @@
           "fa": "ویرایش ضمانت‌نامه",
           "en": "Edit guarantee"
         },
-        "submitLabel": {
-          "fa": "ذخیره",
-          "en": "Save"
-        },
         "actionKey": "supply-guarantee-edit",
         "warnOnLeave": true,
         "fields": {

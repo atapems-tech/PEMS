@@ -127,10 +127,6 @@
           "fa": "ویرایش: گام اقدام",
           "en": "Edit: Action step"
         },
-        "submitLabel": {
-          "fa": "ذخیره",
-          "en": "Save"
-        },
         "actionKey": "corp-strategy-action-step-update",
         "warnOnLeave": true
       }

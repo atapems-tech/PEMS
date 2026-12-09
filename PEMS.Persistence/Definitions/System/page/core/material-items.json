@@ -210,19 +210,11 @@
               },
               {
                 "key": "isActive",
-                "header": {
-                  "en": "Active",
-                  "fa": "فعال"
-                },
                 "width": 90,
                 "type": "bool"
               },
               {
                 "key": "_actions",
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                },
                 "type": "actions",
                 "width": 330,
                 "sortable": false,
@@ -230,28 +222,16 @@
                 "actions": [
                   {
                     "key": "details",
-                    "label": {
-                      "en": "Details",
-                      "fa": "جزئیات"
-                    },
                     "url": "/p/material-item-details?id={id}",
                     "method": "get"
                   },
                   {
                     "key": "edit",
-                    "label": {
-                      "en": "Edit",
-                      "fa": "ویرایش"
-                    },
                     "url": "/f/material-item/{id}",
                     "method": "get"
                   },
                   {
                     "key": "toggle",
-                    "label": {
-                      "en": "Activate / deactivate",
-                      "fa": "فعال / غیرفعال"
-                    },
                     "url": "/a/material-item-toggle",
                     "method": "post",
                     "confirm": {

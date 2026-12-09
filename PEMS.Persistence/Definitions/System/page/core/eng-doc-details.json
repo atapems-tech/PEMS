@@ -534,17 +534,9 @@
                     "key": "delete",
                     "url": "/f/eng-doc-delete-attachment?attachmentId={id}&documentId={{params.id}}",
                     "method": "get",
-                    "tone": "danger",
-                    "label": {
-                      "en": "Delete",
-                      "fa": "حذف"
-                    }
+                    "tone": "danger"
                   }
-                ],
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                }
+                ]
               }
             ],
             "density": "compact"
@@ -610,11 +602,7 @@
               },
               {
                 "key": "reason",
-                "width": 160,
-                "header": {
-                  "en": "Reason",
-                  "fa": "دلیل"
-                }
+                "width": 160
               },
               {
                 "key": "createdBy",
@@ -755,20 +743,12 @@
               },
               {
                 "key": "status",
-                "width": 120,
-                "header": {
-                  "en": "Status",
-                  "fa": "وضعیت"
-                }
+                "width": 120
               },
               {
                 "key": "date",
                 "width": 110,
-                "type": "date",
-                "header": {
-                  "en": "Date",
-                  "fa": "تاریخ"
-                }
+                "type": "date"
               },
               {
                 "key": "sent",
@@ -907,11 +887,7 @@
               },
               {
                 "key": "status",
-                "width": 150,
-                "header": {
-                  "en": "Status",
-                  "fa": "وضعیت"
-                }
+                "width": 150
               },
               {
                 "key": "marksRevision",
@@ -976,11 +952,7 @@
                       "fa": "پیوست پاسخ"
                     }
                   }
-                ],
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                }
+                ]
               }
             ]
           },
@@ -1130,11 +1102,7 @@
             "columns": [
               {
                 "key": "reason",
-                "width": 240,
-                "header": {
-                  "en": "Reason",
-                  "fa": "دلیل"
-                }
+                "width": 240
               },
               {
                 "key": "held",
@@ -1155,11 +1123,7 @@
               },
               {
                 "key": "discipline",
-                "width": 140,
-                "header": {
-                  "en": "Discipline",
-                  "fa": "دیسیپلین"
-                }
+                "width": 140
               },
               {
                 "key": "released",
@@ -1234,19 +1198,11 @@
             "columns": [
               {
                 "key": "discipline",
-                "width": 200,
-                "header": {
-                  "en": "Discipline",
-                  "fa": "دیسیپلین"
-                }
+                "width": 200
               },
               {
                 "key": "status",
-                "width": 120,
-                "header": {
-                  "en": "Status",
-                  "fa": "وضعیت"
-                }
+                "width": 120
               },
               {
                 "key": "comment",
@@ -1321,19 +1277,11 @@
             "columns": [
               {
                 "key": "type",
-                "width": 100,
-                "header": {
-                  "en": "Type",
-                  "fa": "نوع"
-                }
+                "width": 100
               },
               {
                 "key": "number",
-                "width": 150,
-                "header": {
-                  "en": "Number",
-                  "fa": "شماره"
-                }
+                "width": 150
               },
               {
                 "key": "subject",
@@ -1346,19 +1294,11 @@
               {
                 "key": "date",
                 "width": 110,
-                "type": "date",
-                "header": {
-                  "en": "Date",
-                  "fa": "تاریخ"
-                }
+                "type": "date"
               },
               {
                 "key": "status",
-                "width": 110,
-                "header": {
-                  "en": "Status",
-                  "fa": "وضعیت"
-                }
+                "width": 110
               },
               {
                 "key": "_actions",
@@ -1370,17 +1310,9 @@
                   {
                     "key": "open",
                     "url": "/Letter/Details/{id}",
-                    "method": "get",
-                    "label": {
-                      "en": "Open",
-                      "fa": "باز کردن"
-                    }
+                    "method": "get"
                   }
-                ],
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                }
+                ]
               }
             ]
           },
@@ -1449,21 +1381,13 @@
                     "key": "approve",
                     "url": "/a/eng-doc-approve",
                     "method": "post",
-                    "showWhen": "row.canApprove == true",
-                    "label": {
-                      "en": "Approve",
-                      "fa": "تأیید"
-                    }
+                    "showWhen": "row.canApprove == true"
                   },
                   {
                     "key": "reject",
                     "url": "/a/eng-doc-reject",
                     "method": "post",
-                    "showWhen": "row.canReject == true",
-                    "label": {
-                      "en": "Reject",
-                      "fa": "رد"
-                    }
+                    "showWhen": "row.canReject == true"
                   },
                   {
                     "key": "revise",
@@ -1540,11 +1464,7 @@
                     "key": "edit",
                     "url": "/f/eng-doc-edit?id={id}",
                     "method": "get",
-                    "showWhen": "row.canAssign == true",
-                    "label": {
-                      "en": "Edit",
-                      "fa": "ویرایش"
-                    }
+                    "showWhen": "row.canAssign == true"
                   },
                   {
                     "key": "analyze",
@@ -1634,11 +1554,7 @@
                       "fa": "قرارداد"
                     }
                   }
-                ],
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                }
+                ]
               }
             ]
           }

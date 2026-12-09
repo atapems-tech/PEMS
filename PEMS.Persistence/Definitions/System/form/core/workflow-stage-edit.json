@@ -17,10 +17,6 @@
       "en": "Edit a stage",
       "fa": "ویرایش مرحله"
     },
-    "submitLabel": {
-      "en": "Save",
-      "fa": "ذخیره"
-    },
     "actionKey": "workflow-stage-edit",
     "columns": 2,
     "warnOnLeave": true,

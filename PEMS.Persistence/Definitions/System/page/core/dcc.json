@@ -110,11 +110,7 @@
               },
               {
                 "key": "title",
-                "width": 320,
-                "header": {
-                  "en": "Title",
-                  "fa": "عنوان"
-                }
+                "width": 320
               },
               {
                 "key": "modifiedDate",
@@ -156,11 +152,7 @@
               {
                 "key": "number",
                 "width": 160,
-                "href": "/p/letter-details?id={id}",
-                "header": {
-                  "en": "Number",
-                  "fa": "شماره"
-                }
+                "href": "/p/letter-details?id={id}"
               },
               {
                 "key": "sender",
@@ -181,11 +173,7 @@
               {
                 "key": "date",
                 "width": 120,
-                "type": "date",
-                "header": {
-                  "en": "Date",
-                  "fa": "تاریخ"
-                }
+                "type": "date"
               }
             ]
           }
@@ -218,11 +206,7 @@
               {
                 "key": "number",
                 "width": 160,
-                "href": "/p/letter-details?id={id}",
-                "header": {
-                  "en": "Number",
-                  "fa": "شماره"
-                }
+                "href": "/p/letter-details?id={id}"
               },
               {
                 "key": "sender",
@@ -243,11 +227,7 @@
               {
                 "key": "date",
                 "width": 120,
-                "type": "date",
-                "header": {
-                  "en": "Date",
-                  "fa": "تاریخ"
-                }
+                "type": "date"
               },
               {
                 "key": "link",

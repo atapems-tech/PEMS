@@ -360,10 +360,6 @@
               },
               {
                 "key": "count",
-                "header": {
-                  "fa": "تعداد",
-                  "en": "Count"
-                },
                 "width": 90,
                 "type": "number"
               },
@@ -401,10 +397,6 @@
               },
               {
                 "key": "count",
-                "header": {
-                  "fa": "تعداد",
-                  "en": "Count"
-                },
                 "width": 90,
                 "type": "number"
               },
@@ -444,10 +436,6 @@
               },
               {
                 "key": "count",
-                "header": {
-                  "fa": "تعداد",
-                  "en": "Count"
-                },
                 "width": 90,
                 "type": "number"
               },
@@ -485,10 +473,6 @@
               },
               {
                 "key": "count",
-                "header": {
-                  "fa": "تعداد",
-                  "en": "Count"
-                },
                 "width": 90,
                 "type": "number"
               },
@@ -526,10 +510,6 @@
               },
               {
                 "key": "count",
-                "header": {
-                  "fa": "تعداد",
-                  "en": "Count"
-                },
                 "width": 90,
                 "type": "number"
               },
@@ -567,10 +547,6 @@
               },
               {
                 "key": "count",
-                "header": {
-                  "fa": "تعداد",
-                  "en": "Count"
-                },
                 "width": 90,
                 "type": "number"
               },
@@ -608,10 +584,6 @@
               },
               {
                 "key": "count",
-                "header": {
-                  "fa": "تعداد",
-                  "en": "Count"
-                },
                 "width": 90,
                 "type": "number"
               },

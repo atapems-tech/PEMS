@@ -89,10 +89,6 @@
           "en": "Edit award decision",
           "fa": "ویرایش تصمیم جایزه"
         },
-        "submitLabel": {
-          "en": "Save",
-          "fa": "ذخیره"
-        },
         "actionKey": "productivity-award-decision-edit",
         "warnOnLeave": true
       }

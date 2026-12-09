@@ -33,12 +33,6 @@
         },
         "kind": "number",
         "required": true,
-        "messages": {
-          "required": {
-            "en": "This field is required.",
-            "fa": "این فیلد الزامی است."
-          }
-        },
         "hidden": true
       },
       {
@@ -49,12 +43,6 @@
         },
         "kind": "select",
         "required": true,
-        "messages": {
-          "required": {
-            "en": "This field is required.",
-            "fa": "این فیلد الزامی است."
-          }
-        },
         "optionsFrom": "eng-doc-incoming-letters-opts",
         "optionsArgs": {
           "id": "id"
@@ -68,12 +56,6 @@
         },
         "kind": "select",
         "required": true,
-        "messages": {
-          "required": {
-            "en": "This field is required.",
-            "fa": "این فیلد الزامی است."
-          }
-        },
         "options": [
           {
             "value": "A",

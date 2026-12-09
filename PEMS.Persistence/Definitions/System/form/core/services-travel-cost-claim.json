@@ -73,10 +73,6 @@
           "fa": "ویرایش: هزینه‌ی ایاب‌وذهاب",
           "en": "Edit: travel cost claim"
         },
-        "submitLabel": {
-          "fa": "ذخیره",
-          "en": "Save"
-        },
         "actionKey": "services-travel-cost-claim-edit"
       }
     }

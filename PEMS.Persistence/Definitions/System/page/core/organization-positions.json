@@ -91,10 +91,6 @@
               },
               {
                 "key": "title",
-                "header": {
-                  "en": "Title",
-                  "fa": "عنوان"
-                },
                 "width": 240
               },
               {
@@ -149,10 +145,6 @@
               },
               {
                 "key": "_actions",
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                },
                 "type": "actions",
                 "width": 600,
                 "sortable": false,
@@ -160,10 +152,6 @@
                 "actions": [
                   {
                     "key": "edit",
-                    "label": {
-                      "en": "Edit",
-                      "fa": "ویرایش"
-                    },
                     "url": "/f/organization-position/{id}",
                     "method": "get"
                   },
@@ -208,10 +196,6 @@
                   },
                   {
                     "key": "deactivate",
-                    "label": {
-                      "en": "Deactivate",
-                      "fa": "غیرفعال‌سازی"
-                    },
                     "url": "/a/organization-position-deactivate",
                     "method": "post",
                     "tone": "danger",

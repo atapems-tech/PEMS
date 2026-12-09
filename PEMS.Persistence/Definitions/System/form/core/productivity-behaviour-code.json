@@ -81,10 +81,6 @@
           "en": "Edit behaviour code",
           "fa": "ویرایش کد رفتاری"
         },
-        "submitLabel": {
-          "en": "Save",
-          "fa": "ذخیره"
-        },
         "actionKey": "productivity-behaviour-code-edit",
         "warnOnLeave": true
       }

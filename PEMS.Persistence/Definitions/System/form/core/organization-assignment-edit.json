@@ -17,10 +17,6 @@
       "en": "Edit an assignment",
       "fa": "ویرایش تخصیص"
     },
-    "submitLabel": {
-      "en": "Save",
-      "fa": "ذخیره"
-    },
     "actionKey": "organization-assignment-edit",
     "columns": 2,
     "warnOnLeave": true,

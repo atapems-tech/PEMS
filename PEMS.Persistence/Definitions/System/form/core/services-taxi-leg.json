@@ -101,10 +101,6 @@
           "fa": "ویرایش مسیر",
           "en": "Edit a route leg"
         },
-        "submitLabel": {
-          "fa": "ذخیره",
-          "en": "Save"
-        },
         "actionKey": "services-taxi-leg-edit",
         "fields": {
           "taxiRequestId": null

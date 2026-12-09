@@ -200,10 +200,6 @@
               },
               {
                 "key": "type",
-                "header": {
-                  "en": "Type",
-                  "fa": "نوع"
-                },
                 "width": 100,
                 "type": "badge"
               },
@@ -241,10 +237,6 @@
               },
               {
                 "key": "_actions",
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                },
                 "type": "actions",
                 "width": 260,
                 "sortable": false,
@@ -252,10 +244,6 @@
                 "actions": [
                   {
                     "key": "open",
-                    "label": {
-                      "en": "Open",
-                      "fa": "باز کردن"
-                    },
                     "url": "{raw.openUrl}",
                     "method": "get",
                     "showWhen": "row.openUrl != ''",
@@ -263,40 +251,24 @@
                   },
                   {
                     "key": "edit",
-                    "label": {
-                      "en": "Edit",
-                      "fa": "ویرایش"
-                    },
                     "url": "{raw.editUrl}",
                     "method": "get",
                     "showWhen": "row.editUrl != ''"
                   },
                   {
                     "key": "up",
-                    "label": {
-                      "en": "Up",
-                      "fa": "بالا"
-                    },
                     "url": "/a/designer-move-up",
                     "method": "post",
                     "icon": "bi-arrow-up"
                   },
                   {
                     "key": "down",
-                    "label": {
-                      "en": "Down",
-                      "fa": "پایین"
-                    },
                     "url": "/a/designer-move-down",
                     "method": "post",
                     "icon": "bi-arrow-down"
                   },
                   {
                     "key": "remove",
-                    "label": {
-                      "en": "Remove",
-                      "fa": "حذف"
-                    },
                     "url": "/a/designer-remove-row",
                     "method": "post",
                     "tone": "danger",
@@ -361,10 +333,6 @@
               },
               {
                 "key": "type",
-                "header": {
-                  "en": "Type",
-                  "fa": "نوع"
-                },
                 "width": 100,
                 "type": "badge"
               },
@@ -421,10 +389,6 @@
               },
               {
                 "key": "_actions",
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                },
                 "type": "actions",
                 "width": 120,
                 "sortable": false,
@@ -432,10 +396,6 @@
                 "actions": [
                   {
                     "key": "edit",
-                    "label": {
-                      "en": "Edit",
-                      "fa": "ویرایش"
-                    },
                     "url": "{raw.editUrl}",
                     "method": "get",
                     "showWhen": "row.editUrl != ''"
@@ -496,10 +456,6 @@
               },
               {
                 "key": "code",
-                "header": {
-                  "en": "Code",
-                  "fa": "کد"
-                },
                 "width": 140,
                 "type": "badge"
               },
@@ -513,10 +469,6 @@
               },
               {
                 "key": "_actions",
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                },
                 "type": "actions",
                 "width": 160,
                 "sortable": false,
@@ -524,10 +476,6 @@
                 "actions": [
                   {
                     "key": "open",
-                    "label": {
-                      "en": "Open",
-                      "fa": "باز کردن"
-                    },
                     "url": "{raw.openUrl}",
                     "method": "get",
                     "showWhen": "row.openUrl != ''",
@@ -535,10 +483,6 @@
                   },
                   {
                     "key": "edit",
-                    "label": {
-                      "en": "Edit",
-                      "fa": "ویرایش"
-                    },
                     "url": "{raw.editUrl}",
                     "method": "get",
                     "showWhen": "row.editUrl != ''"
@@ -633,10 +577,6 @@
               },
               {
                 "key": "_actions",
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                },
                 "type": "actions",
                 "width": 120,
                 "sortable": false,
@@ -644,10 +584,6 @@
                 "actions": [
                   {
                     "key": "open",
-                    "label": {
-                      "en": "Open",
-                      "fa": "باز کردن"
-                    },
                     "url": "{raw.openUrl}",
                     "method": "get",
                     "showWhen": "row.openUrl != ''",

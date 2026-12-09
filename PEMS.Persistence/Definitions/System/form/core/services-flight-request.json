@@ -121,10 +121,6 @@
           "fa": "ویرایش: ثبت پرواز",
           "en": "Edit: Flight register"
         },
-        "submitLabel": {
-          "fa": "ذخیره",
-          "en": "Save"
-        },
         "actionKey": "services-flight-request-edit"
       }
     }

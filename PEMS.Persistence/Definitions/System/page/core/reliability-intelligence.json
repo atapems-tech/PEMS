@@ -374,10 +374,6 @@
               },
               {
                 "key": "count",
-                "header": {
-                  "en": "Count",
-                  "fa": "تعداد"
-                },
                 "width": 90,
                 "type": "number"
               },
@@ -500,10 +496,6 @@
             "columns": [
               {
                 "key": "tagNumber",
-                "header": {
-                  "en": "Tag",
-                  "fa": "تگ"
-                },
                 "width": 130
               },
               {

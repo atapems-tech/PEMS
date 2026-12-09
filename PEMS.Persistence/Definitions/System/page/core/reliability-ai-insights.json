@@ -275,10 +275,6 @@
               },
               {
                 "key": "_actions",
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                },
                 "type": "actions",
                 "width": 220,
                 "sortable": false,
@@ -286,10 +282,6 @@
                 "actions": [
                   {
                     "key": "approve",
-                    "label": {
-                      "en": "Approve",
-                      "fa": "تأیید"
-                    },
                     "url": "/a/reliability-ai-insight-approve",
                     "method": "post",
                     "confirm": {
@@ -300,10 +292,6 @@
                   },
                   {
                     "key": "reject",
-                    "label": {
-                      "en": "Reject",
-                      "fa": "رد"
-                    },
                     "url": "/a/reliability-ai-insight-reject",
                     "method": "post",
                     "confirm": {

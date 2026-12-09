@@ -21,10 +21,6 @@
       "columns": [
         {
           "key": "code",
-          "header": {
-            "fa": "کد",
-            "en": "Code"
-          },
           "width": 140
         },
         {
@@ -89,18 +85,10 @@
         },
         {
           "key": "status",
-          "header": {
-            "fa": "وضعیت",
-            "en": "Status"
-          },
           "width": 140
         },
         {
           "key": "_actions",
-          "header": {
-            "fa": "عملیات",
-            "en": "Actions"
-          },
           "type": "actions",
           "width": 260,
           "sortable": false,
@@ -108,28 +96,16 @@
           "actions": [
             {
               "key": "open",
-              "label": {
-                "fa": "باز کردن",
-                "en": "Open"
-              },
               "url": "/p/erm-audit-details?id={id}",
               "method": "get"
             },
             {
               "key": "edit",
-              "label": {
-                "fa": "ویرایش",
-                "en": "Edit"
-              },
               "url": "/f/erm-audit/{id}",
               "method": "get"
             },
             {
               "key": "toggle",
-              "label": {
-                "fa": "فعال / غیرفعال",
-                "en": "Activate / deactivate"
-              },
               "url": "/a/erm-audit-toggle",
               "method": "post",
               "confirm": {
@@ -332,10 +308,6 @@
                 "columns": [
                   {
                     "key": "sortOrder",
-                    "header": {
-                      "fa": "ترتیب",
-                      "en": "Order"
-                    },
                     "width": 140,
                     "type": "number"
                   },

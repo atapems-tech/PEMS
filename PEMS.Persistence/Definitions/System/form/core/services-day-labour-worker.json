@@ -91,10 +91,6 @@
           "fa": "ویرایش ردیف: کارگر روزمزد",
           "en": "Edit a row: Day labourer"
         },
-        "submitLabel": {
-          "fa": "ذخیره",
-          "en": "Save"
-        },
         "actionKey": "services-day-labour-worker-edit",
         "fields": {
           "requestId": null

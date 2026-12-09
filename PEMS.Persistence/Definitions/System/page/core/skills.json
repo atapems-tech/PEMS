@@ -22,43 +22,23 @@
       "columns": [
         {
           "key": "name",
-          "header": {
-            "en": "Name",
-            "fa": "نام"
-          },
           "width": 260
         },
         {
           "key": "discipline",
-          "header": {
-            "en": "Discipline",
-            "fa": "دیسیپلین"
-          },
           "width": 180
         },
         {
           "key": "description",
-          "header": {
-            "en": "Description",
-            "fa": "توضیحات"
-          },
           "width": 320
         },
         {
           "key": "isActive",
-          "header": {
-            "en": "Active",
-            "fa": "فعال"
-          },
           "width": 100,
           "type": "bool"
         },
         {
           "key": "_actions",
-          "header": {
-            "en": "Actions",
-            "fa": "عملیات"
-          },
           "type": "actions",
           "width": 280,
           "sortable": false,
@@ -66,19 +46,11 @@
           "actions": [
             {
               "key": "edit",
-              "label": {
-                "en": "Edit",
-                "fa": "ویرایش"
-              },
               "url": "/f/skills/{id}",
               "method": "get"
             },
             {
               "key": "toggle",
-              "label": {
-                "en": "Activate / deactivate",
-                "fa": "فعال / غیرفعال"
-              },
               "url": "/a/skills-toggle",
               "method": "post",
               "confirm": {

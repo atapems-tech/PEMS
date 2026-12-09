@@ -128,10 +128,6 @@
           "en": "Edit improvement input",
           "fa": "ویرایش ورودی بهبود"
         },
-        "submitLabel": {
-          "en": "Save",
-          "fa": "ذخیره"
-        },
         "actionKey": "productivity-input-edit",
         "warnOnLeave": true
       }

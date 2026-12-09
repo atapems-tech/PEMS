@@ -17,10 +17,6 @@
       "en": "Edit a transition",
       "fa": "ویرایش گذار"
     },
-    "submitLabel": {
-      "en": "Save",
-      "fa": "ذخیره"
-    },
     "actionKey": "workflow-transition-edit",
     "columns": 2,
     "warnOnLeave": true,

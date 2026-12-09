@@ -428,10 +428,6 @@
           "en": "Edit a standard reference",
           "fa": "ویرایش مرجع استاندارد"
         },
-        "submitLabel": {
-          "en": "Save",
-          "fa": "ذخیره"
-        },
         "actionKey": "help-standard-edit"
       }
     }

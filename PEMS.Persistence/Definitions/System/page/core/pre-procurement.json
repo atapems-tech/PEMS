@@ -148,10 +148,6 @@
               },
               {
                 "key": "unit",
-                "header": {
-                  "en": "Unit",
-                  "fa": "واحد"
-                },
                 "width": 80
               },
               {
@@ -164,10 +160,6 @@
               },
               {
                 "key": "status",
-                "header": {
-                  "en": "Status",
-                  "fa": "وضعیت"
-                },
                 "width": 130,
                 "type": "badge"
               },
@@ -198,10 +190,6 @@
               },
               {
                 "key": "_actions",
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                },
                 "type": "actions",
                 "width": 120,
                 "sortable": false,
@@ -209,10 +197,6 @@
                 "actions": [
                   {
                     "key": "open",
-                    "label": {
-                      "en": "Open",
-                      "fa": "باز کردن"
-                    },
                     "url": "/p/pre-procurement-details?id={id}",
                     "method": "get"
                   }

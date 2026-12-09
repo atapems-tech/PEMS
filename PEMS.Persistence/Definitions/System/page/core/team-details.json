@@ -283,10 +283,6 @@
               },
               {
                 "key": "_actions",
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                },
                 "type": "actions",
                 "width": 240,
                 "sortable": false,
@@ -303,10 +299,6 @@
                   },
                   {
                     "key": "remove",
-                    "label": {
-                      "en": "Remove",
-                      "fa": "حذف"
-                    },
                     "url": "/a/team-member-remove",
                     "method": "post",
                     "confirm": {
@@ -367,18 +359,10 @@
             "columns": [
               {
                 "key": "code",
-                "header": {
-                  "en": "Code",
-                  "fa": "کد"
-                },
                 "width": 110
               },
               {
                 "key": "name",
-                "header": {
-                  "en": "Name",
-                  "fa": "نام"
-                },
                 "width": 200
               },
               {
@@ -426,10 +410,6 @@
               },
               {
                 "key": "_actions",
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                },
                 "type": "actions",
                 "width": 340,
                 "sortable": false,
@@ -437,10 +417,6 @@
                 "actions": [
                   {
                     "key": "open",
-                    "label": {
-                      "en": "Open",
-                      "fa": "باز کردن"
-                    },
                     "url": "/p/team-details?teamId={id}",
                     "method": "get"
                   },
@@ -527,18 +503,10 @@
               },
               {
                 "key": "description",
-                "header": {
-                  "en": "Description",
-                  "fa": "توضیحات"
-                },
                 "width": 220
               },
               {
                 "key": "sortOrder",
-                "header": {
-                  "en": "Order",
-                  "fa": "ترتیب"
-                },
                 "width": 80,
                 "type": "number"
               },
@@ -552,10 +520,6 @@
               },
               {
                 "key": "status",
-                "header": {
-                  "en": "Status",
-                  "fa": "وضعیت"
-                },
                 "width": 100
               },
               {
@@ -568,10 +532,6 @@
               },
               {
                 "key": "_actions",
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                },
                 "type": "actions",
                 "width": 520,
                 "sortable": false,
@@ -610,10 +570,6 @@
                   },
                   {
                     "key": "edit",
-                    "label": {
-                      "en": "Edit",
-                      "fa": "ویرایش"
-                    },
                     "url": "/f/team-position-update?positionId={id}&returnTeamId={{params.teamId|url}}&title={raw.title}&sortOrder={raw.sortOrder}",
                     "method": "get"
                   },

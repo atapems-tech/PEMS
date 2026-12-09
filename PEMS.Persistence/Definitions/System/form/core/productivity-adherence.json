@@ -82,10 +82,6 @@
           "en": "Edit adherence result",
           "fa": "ویرایش نتیجه‌ی پایبندی"
         },
-        "submitLabel": {
-          "en": "Save",
-          "fa": "ذخیره"
-        },
         "actionKey": "productivity-adherence-edit",
         "warnOnLeave": true
       }

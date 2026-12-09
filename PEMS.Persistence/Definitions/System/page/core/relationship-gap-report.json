@@ -23,18 +23,10 @@
       "columns": [
         {
           "key": "tagNumber",
-          "header": {
-            "en": "Tag",
-            "fa": "تگ"
-          },
           "width": 140
         },
         {
           "key": "name",
-          "header": {
-            "en": "Name",
-            "fa": "نام"
-          },
           "width": 220
         },
         {
@@ -91,10 +83,6 @@
         },
         {
           "key": "_actions",
-          "header": {
-            "en": "Actions",
-            "fa": "عملیات"
-          },
           "type": "actions",
           "width": 120,
           "sortable": false,

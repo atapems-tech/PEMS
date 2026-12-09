@@ -118,10 +118,6 @@
           "en": "Edit strength or opportunity",
           "fa": "ویرایش قوت یا فرصت بهبود"
         },
-        "submitLabel": {
-          "en": "Save",
-          "fa": "ذخیره"
-        },
         "actionKey": "productivity-finding-edit",
         "warnOnLeave": true
       }

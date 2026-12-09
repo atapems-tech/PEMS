@@ -30,10 +30,6 @@
             "columns": [
               {
                 "key": "code",
-                "header": {
-                  "fa": "کد",
-                  "en": "Code"
-                },
                 "width": 160
               },
               {
@@ -62,10 +58,6 @@
               },
               {
                 "key": "titleFa",
-                "header": {
-                  "fa": "عنوان (فارسی)",
-                  "en": "Title (Persian)"
-                },
                 "width": 160
               },
               {
@@ -103,10 +95,6 @@
             "columns": [
               {
                 "key": "code",
-                "header": {
-                  "fa": "کد",
-                  "en": "Code"
-                },
                 "width": 160
               },
               {
@@ -135,10 +123,6 @@
               },
               {
                 "key": "titleFa",
-                "header": {
-                  "fa": "عنوان (فارسی)",
-                  "en": "Title (Persian)"
-                },
                 "width": 160
               },
               {
@@ -176,10 +160,6 @@
             "columns": [
               {
                 "key": "code",
-                "header": {
-                  "fa": "کد",
-                  "en": "Code"
-                },
                 "width": 160
               },
               {
@@ -208,10 +188,6 @@
               },
               {
                 "key": "titleFa",
-                "header": {
-                  "fa": "عنوان (فارسی)",
-                  "en": "Title (Persian)"
-                },
                 "width": 160
               },
               {
@@ -249,10 +225,6 @@
             "columns": [
               {
                 "key": "code",
-                "header": {
-                  "fa": "کد",
-                  "en": "Code"
-                },
                 "width": 160
               },
               {
@@ -281,10 +253,6 @@
               },
               {
                 "key": "titleFa",
-                "header": {
-                  "fa": "عنوان (فارسی)",
-                  "en": "Title (Persian)"
-                },
                 "width": 160
               },
               {

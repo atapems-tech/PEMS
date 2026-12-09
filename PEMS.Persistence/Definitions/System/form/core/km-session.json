@@ -14,10 +14,6 @@
   "payload": {
     "id": "km-session",
     "openIn": "dialog",
-    "submitLabel": {
-      "fa": "ذخیره",
-      "en": "Save"
-    },
     "columns": 2,
     "warnOnLeave": true,
     "fields": [
@@ -38,13 +34,7 @@
         },
         "kind": "select",
         "optionsFrom": "km-meeting-options",
-        "required": true,
-        "messages": {
-          "required": {
-            "fa": "این فیلد الزامی است.",
-            "en": "This field is required."
-          }
-        }
+        "required": true
       },
       {
         "name": "topic",
@@ -54,13 +44,7 @@
         },
         "kind": "text",
         "maxLength": 200,
-        "required": true,
-        "messages": {
-          "required": {
-            "fa": "این فیلد الزامی است.",
-            "en": "This field is required."
-          }
-        }
+        "required": true
       },
       {
         "name": "topicFa",
@@ -70,13 +54,7 @@
         },
         "kind": "text",
         "maxLength": 200,
-        "required": true,
-        "messages": {
-          "required": {
-            "fa": "این فیلد الزامی است.",
-            "en": "This field is required."
-          }
-        }
+        "required": true
       },
       {
         "name": "presenter",
@@ -86,13 +64,7 @@
         },
         "kind": "select",
         "optionsFrom": "erm-user-options",
-        "required": true,
-        "messages": {
-          "required": {
-            "fa": "این فیلد الزامی است.",
-            "en": "This field is required."
-          }
-        }
+        "required": true
       },
       {
         "name": "categoryId",

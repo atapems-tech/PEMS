@@ -126,19 +126,11 @@
             "columns": [
               {
                 "key": "title",
-                "width": 360,
-                "header": {
-                  "en": "Title",
-                  "fa": "عنوان"
-                }
+                "width": 360
               },
               {
                 "key": "type",
-                "width": 140,
-                "header": {
-                  "en": "Type",
-                  "fa": "نوع"
-                }
+                "width": 140
               },
               {
                 "key": "_actions",
@@ -149,18 +141,10 @@
                 "actions": [
                   {
                     "key": "open",
-                    "label": {
-                      "en": "Open",
-                      "fa": "باز کردن"
-                    },
                     "url": "/p/help-article-view?code={code}",
                     "method": "get"
                   }
-                ],
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                }
+                ]
               }
             ]
           }

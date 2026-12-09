@@ -154,10 +154,6 @@
               },
               {
                 "key": "reason",
-                "header": {
-                  "en": "Reason",
-                  "fa": "دلیل"
-                },
                 "width": 300
               }
             ]
@@ -202,10 +198,6 @@
               },
               {
                 "key": "description",
-                "header": {
-                  "en": "Description",
-                  "fa": "توضیحات"
-                },
                 "width": 260
               },
               {

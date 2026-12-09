@@ -18,10 +18,6 @@
       "fa": "ثبت تحلیل بحرانی‌بودن"
     },
     "openIn": "dialog",
-    "submitLabel": {
-      "en": "Save",
-      "fa": "ذخیره"
-    },
     "actionKey": "equipment-criticality-assess",
     "columns": 2,
     "warnOnLeave": true,
@@ -34,12 +30,6 @@
         },
         "kind": "select",
         "required": true,
-        "messages": {
-          "required": {
-            "en": "This field is required.",
-            "fa": "این فیلد الزامی است."
-          }
-        },
         "optionsFrom": "equipment-options"
       },
       {
@@ -50,12 +40,6 @@
         },
         "kind": "select",
         "required": true,
-        "messages": {
-          "required": {
-            "en": "This field is required.",
-            "fa": "این فیلد الزامی است."
-          }
-        },
         "options": [
           {
             "value": "A",

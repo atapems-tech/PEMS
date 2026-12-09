@@ -73,10 +73,6 @@
           "fa": "ویرایش: تنظیمات خدمات",
           "en": "Edit: Services settings"
         },
-        "submitLabel": {
-          "fa": "ذخیره",
-          "en": "Save"
-        },
         "actionKey": "services-settings-edit"
       }
     }

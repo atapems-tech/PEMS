@@ -268,35 +268,19 @@
               },
               {
                 "key": "type",
-                "width": 100,
-                "header": {
-                  "en": "Type",
-                  "fa": "نوع"
-                }
+                "width": 100
               },
               {
                 "key": "vendor",
-                "width": 160,
-                "header": {
-                  "en": "Vendor",
-                  "fa": "فروشنده"
-                }
+                "width": 160
               },
               {
                 "key": "project",
-                "width": 170,
-                "header": {
-                  "en": "Project",
-                  "fa": "پروژه"
-                }
+                "width": 170
               },
               {
                 "key": "discipline",
-                "width": 130,
-                "header": {
-                  "en": "Discipline",
-                  "fa": "دیسیپلین"
-                }
+                "width": 130
               },
               {
                 "key": "revision",
@@ -317,11 +301,7 @@
               },
               {
                 "key": "status",
-                "width": 160,
-                "header": {
-                  "en": "Status",
-                  "fa": "وضعیت"
-                }
+                "width": 160
               },
               {
                 "key": "overdue",
@@ -349,11 +329,7 @@
                       "fa": "مشاهده"
                     }
                   }
-                ],
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                }
+                ]
               }
             ]
           }
@@ -647,11 +623,7 @@
                         "key": "approve",
                         "url": "/f/vdr-discipline-approve?vdrItemId={id}&decision=Approve",
                         "method": "get",
-                        "showWhen": "row.canRespond == true",
-                        "label": {
-                          "en": "Approve",
-                          "fa": "تأیید"
-                        }
+                        "showWhen": "row.canRespond == true"
                       },
                       {
                         "key": "comment",
@@ -668,11 +640,7 @@
                         "url": "/f/vdr-discipline-reject?vdrItemId={id}&decision=Reject",
                         "method": "get",
                         "showWhen": "row.canRespond == true",
-                        "tone": "danger",
-                        "label": {
-                          "en": "Reject",
-                          "fa": "رد"
-                        }
+                        "tone": "danger"
                       },
                       {
                         "key": "final",
@@ -698,11 +666,7 @@
                         "key": "edit",
                         "url": "/f/vdr-update-details?vdrItemId={id}&documentDescription={raw.editDescription}&documentClass={raw.editClass}&plannedFirstIssueDate={raw.plannedIso}&equipmentTag={raw.editEquipment}&disciplineCodeRaw={raw.editDiscipline}",
                         "method": "get",
-                        "showWhen": "row.canEdit == true",
-                        "label": {
-                          "en": "Edit",
-                          "fa": "ویرایش"
-                        }
+                        "showWhen": "row.canEdit == true"
                       },
                       {
                         "key": "number-official",
@@ -749,11 +713,7 @@
                         "url": "/f/vdr-deactivate?vdrItemId={id}",
                         "method": "get",
                         "showWhen": "row.canDeactivate == true",
-                        "tone": "danger",
-                        "label": {
-                          "en": "Deactivate",
-                          "fa": "غیرفعال‌سازی"
-                        }
+                        "tone": "danger"
                       },
                       {
                         "key": "add-comment",
@@ -794,11 +754,7 @@
                           "fa": "فروشنده"
                         }
                       }
-                    ],
-                    "header": {
-                      "en": "Actions",
-                      "fa": "عملیات"
-                    }
+                    ]
                   }
                 ]
               }
@@ -840,19 +796,11 @@
                 "columns": [
                   {
                     "key": "discipline",
-                    "width": 240,
-                    "header": {
-                      "en": "Discipline",
-                      "fa": "دیسیپلین"
-                    }
+                    "width": 240
                   },
                   {
                     "key": "status",
-                    "width": 160,
-                    "header": {
-                      "en": "Status",
-                      "fa": "وضعیت"
-                    }
+                    "width": 160
                   }
                 ]
               },
@@ -1050,11 +998,7 @@
                           "fa": "فایل برگه‌ی پاسخ"
                         }
                       }
-                    ],
-                    "header": {
-                      "en": "Actions",
-                      "fa": "عملیات"
-                    }
+                    ]
                   }
                 ]
               },
@@ -1152,11 +1096,7 @@
                           "fa": "دانلود"
                         }
                       }
-                    ],
-                    "header": {
-                      "en": "Actions",
-                      "fa": "عملیات"
-                    }
+                    ]
                   }
                 ]
               },
@@ -1325,11 +1265,7 @@
                   },
                   {
                     "key": "status",
-                    "width": 160,
-                    "header": {
-                      "en": "Status",
-                      "fa": "وضعیت"
-                    }
+                    "width": 160
                   },
                   {
                     "key": "response",
@@ -1385,11 +1321,7 @@
                           "fa": "پیوست پاسخ"
                         }
                       }
-                    ],
-                    "header": {
-                      "en": "Actions",
-                      "fa": "عملیات"
-                    }
+                    ]
                   }
                 ]
               },
@@ -1534,19 +1466,11 @@
                 "columns": [
                   {
                     "key": "type",
-                    "width": 100,
-                    "header": {
-                      "en": "Type",
-                      "fa": "نوع"
-                    }
+                    "width": 100
                   },
                   {
                     "key": "number",
-                    "width": 150,
-                    "header": {
-                      "en": "Number",
-                      "fa": "شماره"
-                    }
+                    "width": 150
                   },
                   {
                     "key": "subject",
@@ -1559,19 +1483,11 @@
                   {
                     "key": "date",
                     "width": 110,
-                    "type": "date",
-                    "header": {
-                      "en": "Date",
-                      "fa": "تاریخ"
-                    }
+                    "type": "date"
                   },
                   {
                     "key": "status",
-                    "width": 110,
-                    "header": {
-                      "en": "Status",
-                      "fa": "وضعیت"
-                    }
+                    "width": 110
                   },
                   {
                     "key": "_actions",
@@ -1583,17 +1499,9 @@
                       {
                         "key": "open",
                         "url": "/Letter/Details/{id}",
-                        "method": "get",
-                        "label": {
-                          "en": "Open",
-                          "fa": "باز کردن"
-                        }
+                        "method": "get"
                       }
-                    ],
-                    "header": {
-                      "en": "Actions",
-                      "fa": "عملیات"
-                    }
+                    ]
                   }
                 ]
               },

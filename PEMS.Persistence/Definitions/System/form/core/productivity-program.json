@@ -118,10 +118,6 @@
           "en": "Edit transformation program",
           "fa": "ویرایش برنامه‌ی تحول"
         },
-        "submitLabel": {
-          "en": "Save",
-          "fa": "ذخیره"
-        },
         "actionKey": "productivity-program-edit",
         "warnOnLeave": true
       }

@@ -197,10 +197,6 @@
               },
               {
                 "key": "_actions",
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                },
                 "type": "actions",
                 "width": 100,
                 "sortable": false,
@@ -208,10 +204,6 @@
                 "actions": [
                   {
                     "key": "open",
-                    "label": {
-                      "en": "Open",
-                      "fa": "باز کردن"
-                    },
                     "url": "/EngineeringDocuments/Details/{id}",
                     "method": "get"
                   }
@@ -258,10 +250,6 @@
               },
               {
                 "key": "_actions",
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                },
                 "type": "actions",
                 "width": 160,
                 "sortable": false,
@@ -323,10 +311,6 @@
               },
               {
                 "key": "priority",
-                "header": {
-                  "en": "Priority",
-                  "fa": "اولویت"
-                },
                 "width": 90
               },
               {
@@ -367,10 +351,6 @@
               },
               {
                 "key": "_actions",
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                },
                 "type": "actions",
                 "width": 100,
                 "sortable": false,
@@ -378,10 +358,6 @@
                 "actions": [
                   {
                     "key": "open",
-                    "label": {
-                      "en": "Open",
-                      "fa": "باز کردن"
-                    },
                     "url": "/EngineeringDocuments/Details/{id}",
                     "method": "get"
                   }
@@ -428,10 +404,6 @@
               },
               {
                 "key": "priority",
-                "header": {
-                  "en": "Priority",
-                  "fa": "اولویت"
-                },
                 "width": 90
               },
               {
@@ -472,10 +444,6 @@
               },
               {
                 "key": "_actions",
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                },
                 "type": "actions",
                 "width": 100,
                 "sortable": false,
@@ -483,10 +451,6 @@
                 "actions": [
                   {
                     "key": "open",
-                    "label": {
-                      "en": "Open",
-                      "fa": "باز کردن"
-                    },
                     "url": "/VDR/Details/{id}",
                     "method": "get"
                   }
@@ -533,10 +497,6 @@
               },
               {
                 "key": "priority",
-                "header": {
-                  "en": "Priority",
-                  "fa": "اولویت"
-                },
                 "width": 90
               },
               {
@@ -577,10 +537,6 @@
               },
               {
                 "key": "_actions",
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                },
                 "type": "actions",
                 "width": 100,
                 "sortable": false,
@@ -588,10 +544,6 @@
                 "actions": [
                   {
                     "key": "open",
-                    "label": {
-                      "en": "Open",
-                      "fa": "باز کردن"
-                    },
                     "url": "/p/equipment-passport?id={id}",
                     "method": "get"
                   }
@@ -638,10 +590,6 @@
               },
               {
                 "key": "priority",
-                "header": {
-                  "en": "Priority",
-                  "fa": "اولویت"
-                },
                 "width": 90
               },
               {
@@ -682,10 +630,6 @@
               },
               {
                 "key": "_actions",
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                },
                 "type": "actions",
                 "width": 100,
                 "sortable": false,
@@ -693,10 +637,6 @@
                 "actions": [
                   {
                     "key": "open",
-                    "label": {
-                      "en": "Open",
-                      "fa": "باز کردن"
-                    },
                     "url": "/Vendor/Details/{id}",
                     "method": "get"
                   }
@@ -743,10 +683,6 @@
               },
               {
                 "key": "priority",
-                "header": {
-                  "en": "Priority",
-                  "fa": "اولویت"
-                },
                 "width": 90
               },
               {
@@ -787,10 +723,6 @@
               },
               {
                 "key": "_actions",
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                },
                 "type": "actions",
                 "width": 100,
                 "sortable": false,
@@ -798,10 +730,6 @@
                 "actions": [
                   {
                     "key": "open",
-                    "label": {
-                      "en": "Open",
-                      "fa": "باز کردن"
-                    },
                     "url": "/Contract/Details/{id}",
                     "method": "get"
                   }
@@ -848,10 +776,6 @@
               },
               {
                 "key": "priority",
-                "header": {
-                  "en": "Priority",
-                  "fa": "اولویت"
-                },
                 "width": 90
               },
               {
@@ -892,10 +816,6 @@
               },
               {
                 "key": "_actions",
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                },
                 "type": "actions",
                 "width": 100,
                 "sortable": false,
@@ -903,10 +823,6 @@
                 "actions": [
                   {
                     "key": "open",
-                    "label": {
-                      "en": "Open",
-                      "fa": "باز کردن"
-                    },
                     "url": "/ProcurementPackage/Details/{id}",
                     "method": "get"
                   }
@@ -953,10 +869,6 @@
               },
               {
                 "key": "priority",
-                "header": {
-                  "en": "Priority",
-                  "fa": "اولویت"
-                },
                 "width": 90
               },
               {
@@ -1036,10 +948,6 @@
               },
               {
                 "key": "priority",
-                "header": {
-                  "en": "Priority",
-                  "fa": "اولویت"
-                },
                 "width": 90
               },
               {
@@ -1080,10 +988,6 @@
               },
               {
                 "key": "_actions",
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                },
                 "type": "actions",
                 "width": 100,
                 "sortable": false,
@@ -1091,10 +995,6 @@
                 "actions": [
                   {
                     "key": "open",
-                    "label": {
-                      "en": "Open",
-                      "fa": "باز کردن"
-                    },
                     "url": "/Tender/Details/{id}",
                     "method": "get"
                   }
@@ -1141,10 +1041,6 @@
               },
               {
                 "key": "priority",
-                "header": {
-                  "en": "Priority",
-                  "fa": "اولویت"
-                },
                 "width": 90
               },
               {
@@ -1224,10 +1120,6 @@
               },
               {
                 "key": "priority",
-                "header": {
-                  "en": "Priority",
-                  "fa": "اولویت"
-                },
                 "width": 90
               },
               {
@@ -1307,10 +1199,6 @@
               },
               {
                 "key": "priority",
-                "header": {
-                  "en": "Priority",
-                  "fa": "اولویت"
-                },
                 "width": 90
               },
               {
@@ -1351,10 +1239,6 @@
               },
               {
                 "key": "_actions",
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                },
                 "type": "actions",
                 "width": 100,
                 "sortable": false,
@@ -1362,10 +1246,6 @@
                 "actions": [
                   {
                     "key": "open",
-                    "label": {
-                      "en": "Open",
-                      "fa": "باز کردن"
-                    },
                     "url": "/Meeting/Details/{id}",
                     "method": "get"
                   }
@@ -1412,10 +1292,6 @@
               },
               {
                 "key": "priority",
-                "header": {
-                  "en": "Priority",
-                  "fa": "اولویت"
-                },
                 "width": 90
               },
               {
@@ -1456,10 +1332,6 @@
               },
               {
                 "key": "_actions",
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                },
                 "type": "actions",
                 "width": 100,
                 "sortable": false,
@@ -1467,10 +1339,6 @@
                 "actions": [
                   {
                     "key": "open",
-                    "label": {
-                      "en": "Open",
-                      "fa": "باز کردن"
-                    },
                     "url": "/p/qc-itp-details?id={id}",
                     "method": "get"
                   }
@@ -1517,10 +1385,6 @@
               },
               {
                 "key": "priority",
-                "header": {
-                  "en": "Priority",
-                  "fa": "اولویت"
-                },
                 "width": 90
               },
               {
@@ -1561,10 +1425,6 @@
               },
               {
                 "key": "_actions",
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                },
                 "type": "actions",
                 "width": 100,
                 "sortable": false,
@@ -1572,10 +1432,6 @@
                 "actions": [
                   {
                     "key": "open",
-                    "label": {
-                      "en": "Open",
-                      "fa": "باز کردن"
-                    },
                     "url": "/MaterialRequisition/Details/{id}",
                     "method": "get"
                   }
@@ -1622,10 +1478,6 @@
               },
               {
                 "key": "priority",
-                "header": {
-                  "en": "Priority",
-                  "fa": "اولویت"
-                },
                 "width": 90
               },
               {
@@ -1705,10 +1557,6 @@
               },
               {
                 "key": "priority",
-                "header": {
-                  "en": "Priority",
-                  "fa": "اولویت"
-                },
                 "width": 90
               },
               {
@@ -1788,10 +1636,6 @@
               },
               {
                 "key": "priority",
-                "header": {
-                  "en": "Priority",
-                  "fa": "اولویت"
-                },
                 "width": 90
               },
               {
@@ -1832,10 +1676,6 @@
               },
               {
                 "key": "_actions",
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                },
                 "type": "actions",
                 "width": 100,
                 "sortable": false,
@@ -1843,10 +1683,6 @@
                 "actions": [
                   {
                     "key": "open",
-                    "label": {
-                      "en": "Open",
-                      "fa": "باز کردن"
-                    },
                     "url": "/p/qc-ncr-details?id={id}",
                     "method": "get"
                   }
@@ -1893,10 +1729,6 @@
               },
               {
                 "key": "priority",
-                "header": {
-                  "en": "Priority",
-                  "fa": "اولویت"
-                },
                 "width": 90
               },
               {
@@ -1937,10 +1769,6 @@
               },
               {
                 "key": "_actions",
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                },
                 "type": "actions",
                 "width": 100,
                 "sortable": false,
@@ -1948,10 +1776,6 @@
                 "actions": [
                   {
                     "key": "open",
-                    "label": {
-                      "en": "Open",
-                      "fa": "باز کردن"
-                    },
                     "url": "/MOC/Details/{id}",
                     "method": "get"
                   }
@@ -1998,10 +1822,6 @@
               },
               {
                 "key": "priority",
-                "header": {
-                  "en": "Priority",
-                  "fa": "اولویت"
-                },
                 "width": 90
               },
               {
@@ -2042,10 +1862,6 @@
               },
               {
                 "key": "_actions",
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                },
                 "type": "actions",
                 "width": 100,
                 "sortable": false,
@@ -2053,10 +1869,6 @@
                 "actions": [
                   {
                     "key": "open",
-                    "label": {
-                      "en": "Open",
-                      "fa": "باز کردن"
-                    },
                     "url": "/TechnicalQuery/Details/{id}",
                     "method": "get"
                   }

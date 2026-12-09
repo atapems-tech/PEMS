@@ -148,20 +148,12 @@
                 "width": 120,
                 "sortable": false,
                 "filterable": false,
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                },
                 "actions": [
                   {
                     "key": "edit",
                     "url": "/f/cartable-group-create/{id}",
                     "method": "get",
                     "icon": "bi-pencil",
-                    "label": {
-                      "en": "Edit",
-                      "fa": "ویرایش"
-                    },
                     "showWhen": "row.canEdit == true"
                   },
                   {
@@ -169,10 +161,6 @@
                     "url": "/a/cartable-group-delete",
                     "method": "post",
                     "icon": "bi-trash",
-                    "label": {
-                      "en": "Delete",
-                      "fa": "حذف"
-                    },
                     "tone": "danger",
                     "showWhen": "row.canEdit == true",
                     "confirm": {

@@ -114,18 +114,10 @@
             "columns": [
               {
                 "key": "code",
-                "header": {
-                  "en": "Code",
-                  "fa": "کد"
-                },
                 "width": 130
               },
               {
                 "key": "name",
-                "header": {
-                  "en": "Name",
-                  "fa": "نام"
-                },
                 "width": 220
               },
               {
@@ -181,18 +173,10 @@
               },
               {
                 "key": "status",
-                "header": {
-                  "en": "Status",
-                  "fa": "وضعیت"
-                },
                 "width": 100
               },
               {
                 "key": "_actions",
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                },
                 "type": "actions",
                 "width": 120,
                 "sortable": false,
@@ -200,10 +184,6 @@
                 "actions": [
                   {
                     "key": "open",
-                    "label": {
-                      "en": "Open",
-                      "fa": "باز کردن"
-                    },
                     "url": "/p/production-recipe-details?id={id}",
                     "method": "get"
                   }

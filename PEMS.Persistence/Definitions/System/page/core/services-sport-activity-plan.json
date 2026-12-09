@@ -21,10 +21,6 @@
       "columns": [
         {
           "key": "number",
-          "header": {
-            "fa": "شماره",
-            "en": "Number"
-          },
           "width": 130
         },
         {
@@ -97,18 +93,10 @@
         },
         {
           "key": "status",
-          "header": {
-            "fa": "وضعیت",
-            "en": "Status"
-          },
           "width": 150
         },
         {
           "key": "_actions",
-          "header": {
-            "fa": "عملیات",
-            "en": "Actions"
-          },
           "type": "actions",
           "width": 280,
           "sortable": false,
@@ -134,10 +122,6 @@
             },
             {
               "key": "edit",
-              "label": {
-                "fa": "ویرایش",
-                "en": "Edit"
-              },
               "url": "/f/services-sport-activity-plan/{id}",
               "method": "get"
             }
@@ -254,10 +238,6 @@
                   },
                   {
                     "key": "unit",
-                    "header": {
-                      "fa": "واحد",
-                      "en": "Unit"
-                    },
                     "width": 130
                   },
                   {
@@ -296,18 +276,10 @@
                   },
                   {
                     "key": "note",
-                    "header": {
-                      "fa": "توضیح",
-                      "en": "Note"
-                    },
                     "width": 160
                   },
                   {
                     "key": "_actions",
-                    "header": {
-                      "fa": "عملیات",
-                      "en": "Actions"
-                    },
                     "type": "actions",
                     "width": 180,
                     "sortable": false,
@@ -324,19 +296,11 @@
                       },
                       {
                         "key": "edit",
-                        "label": {
-                          "fa": "ویرایش",
-                          "en": "Edit"
-                        },
                         "url": "/f/services-sport-registration/{id}",
                         "method": "get"
                       },
                       {
                         "key": "delete",
-                        "label": {
-                          "fa": "حذف",
-                          "en": "Delete"
-                        },
                         "url": "/a/services-sport-registration-delete",
                         "method": "post",
                         "confirm": {

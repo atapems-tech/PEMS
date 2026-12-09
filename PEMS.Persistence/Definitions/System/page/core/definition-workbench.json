@@ -28,10 +28,6 @@
       "columns": [
         {
           "key": "key",
-          "header": {
-            "en": "Key",
-            "fa": "کلید"
-          },
           "width": 240
         },
         {
@@ -52,10 +48,6 @@
         },
         {
           "key": "title",
-          "header": {
-            "en": "Title",
-            "fa": "عنوان"
-          },
           "width": 220
         },
         {
@@ -95,10 +87,6 @@
         },
         {
           "key": "_actions",
-          "header": {
-            "en": "Actions",
-            "fa": "عملیات"
-          },
           "type": "actions",
           "width": 420,
           "sortable": false,
@@ -106,19 +94,11 @@
           "actions": [
             {
               "key": "details",
-              "label": {
-                "en": "Details",
-                "fa": "جزئیات"
-              },
               "url": "/p/definition-details?id={id}",
               "method": "get"
             },
             {
               "key": "edit",
-              "label": {
-                "en": "Edit",
-                "fa": "ویرایش"
-              },
               "url": "/p/definition-editor?ref={id}&pointer=%2F",
               "method": "get"
             },

@@ -145,10 +145,6 @@
           "en": "Edit indicator",
           "fa": "ویرایش شاخص"
         },
-        "submitLabel": {
-          "en": "Save",
-          "fa": "ذخیره"
-        },
         "actionKey": "indicators-indicator-edit",
         "warnOnLeave": true
       }

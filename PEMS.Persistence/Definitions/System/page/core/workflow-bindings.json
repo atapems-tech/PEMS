@@ -72,10 +72,6 @@
         },
         {
           "key": "isActive",
-          "header": {
-            "en": "Active",
-            "fa": "فعال"
-          },
           "width": 90,
           "sortable": false,
           "filterable": false,
@@ -83,10 +79,6 @@
         },
         {
           "key": "_actions",
-          "header": {
-            "en": "Actions",
-            "fa": "عملیات"
-          },
           "type": "actions",
           "width": 520,
           "sortable": false,
@@ -104,10 +96,6 @@
             },
             {
               "key": "deactivate",
-              "label": {
-                "en": "Deactivate",
-                "fa": "غیرفعال‌سازی"
-              },
               "url": "/a/workflow-binding-deactivate",
               "method": "post",
               "tone": "danger",

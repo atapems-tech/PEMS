@@ -90,10 +90,6 @@
           "fa": "ویرایش: هدف کلان",
           "en": "Edit: Macro goal"
         },
-        "submitLabel": {
-          "fa": "ذخیره",
-          "en": "Save"
-        },
         "actionKey": "corp-strategy-macro-goal-update",
         "warnOnLeave": true
       }

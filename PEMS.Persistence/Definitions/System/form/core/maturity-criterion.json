@@ -83,10 +83,6 @@
           "en": "Edit maturity criterion",
           "fa": "ویرایش معیار بلوغ"
         },
-        "submitLabel": {
-          "en": "Save",
-          "fa": "ذخیره"
-        },
         "actionKey": "maturity-criterion-edit",
         "warnOnLeave": true
       }

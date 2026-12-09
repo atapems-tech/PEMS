@@ -112,10 +112,6 @@
           "fa": "ویرایش: دوره‌ی نظرسنجی",
           "en": "Edit: survey campaign"
         },
-        "submitLabel": {
-          "fa": "ذخیره",
-          "en": "Save"
-        },
         "actionKey": "survey-campaign-edit",
         "fields": {
           "questionnaireId": null

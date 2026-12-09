@@ -163,11 +163,7 @@
               },
               {
                 "key": "title",
-                "width": 300,
-                "header": {
-                  "en": "Title",
-                  "fa": "عنوان"
-                }
+                "width": 300
               },
               {
                 "key": "documentType",
@@ -187,19 +183,11 @@
               },
               {
                 "key": "discipline",
-                "width": 150,
-                "header": {
-                  "en": "Discipline",
-                  "fa": "دیسیپلین"
-                }
+                "width": 150
               },
               {
                 "key": "project",
-                "width": 160,
-                "header": {
-                  "en": "Project",
-                  "fa": "پروژه"
-                }
+                "width": 160
               },
               {
                 "key": "revision",
@@ -211,11 +199,7 @@
               },
               {
                 "key": "status",
-                "width": 150,
-                "header": {
-                  "en": "Status",
-                  "fa": "وضعیت"
-                }
+                "width": 150
               },
               {
                 "key": "frozen",
@@ -263,17 +247,9 @@
                   {
                     "key": "open",
                     "url": "/p/eng-doc-details?id={id}",
-                    "method": "get",
-                    "label": {
-                      "en": "Open",
-                      "fa": "باز کردن"
-                    }
+                    "method": "get"
                   }
-                ],
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                }
+                ]
               }
             ],
             "bulkActions": [

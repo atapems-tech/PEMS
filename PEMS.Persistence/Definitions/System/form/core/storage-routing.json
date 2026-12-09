@@ -112,10 +112,6 @@
           "en": "Edit storage route",
           "fa": "ویرایش قانون مسیریابی ذخیره‌سازی"
         },
-        "submitLabel": {
-          "en": "Save",
-          "fa": "ذخیره"
-        },
         "actionKey": "storage-routing-edit"
       }
     }

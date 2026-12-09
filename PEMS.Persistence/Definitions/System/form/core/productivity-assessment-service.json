@@ -90,10 +90,6 @@
           "en": "Edit assessment service",
           "fa": "ویرایش سرویس ارزیابی"
         },
-        "submitLabel": {
-          "en": "Save",
-          "fa": "ذخیره"
-        },
         "actionKey": "productivity-assessment-service-edit",
         "warnOnLeave": true
       }

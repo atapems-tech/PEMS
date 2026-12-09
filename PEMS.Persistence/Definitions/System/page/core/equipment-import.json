@@ -105,18 +105,10 @@
               },
               {
                 "key": "status",
-                "header": {
-                  "en": "Status",
-                  "fa": "وضعیت"
-                },
                 "width": 110
               },
               {
                 "key": "_actions",
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                },
                 "type": "actions",
                 "width": 110,
                 "sortable": false,
@@ -124,10 +116,6 @@
                 "actions": [
                   {
                     "key": "review",
-                    "label": {
-                      "en": "Review",
-                      "fa": "بازبینی"
-                    },
                     "url": "/p/equipment-import-review?batchId={id}",
                     "method": "get",
                     "showWhen": "row.status == 'Staging'"

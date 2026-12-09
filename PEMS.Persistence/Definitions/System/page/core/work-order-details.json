@@ -246,11 +246,7 @@
                 "key": "status",
                 "width": 120,
                 "sortable": false,
-                "filterable": false,
-                "header": {
-                  "en": "Status",
-                  "fa": "وضعیت"
-                }
+                "filterable": false
               },
               {
                 "key": "_actions",
@@ -294,11 +290,7 @@
                     "url": "/f/work-order-reject?id={id}",
                     "method": "get",
                     "showWhen": "row.canReject == true",
-                    "tone": "danger",
-                    "label": {
-                      "en": "Reject",
-                      "fa": "رد"
-                    }
+                    "tone": "danger"
                   },
                   {
                     "key": "cancel",
@@ -430,11 +422,7 @@
                       "fa": "درخواست منبع"
                     }
                   }
-                ],
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                }
+                ]
               }
             ]
           }
@@ -514,11 +502,7 @@
                       "fa": "اجرا"
                     }
                   }
-                ],
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                }
+                ]
               }
             ]
           }
@@ -652,11 +636,7 @@
               },
               {
                 "key": "reason",
-                "width": 280,
-                "header": {
-                  "en": "Reason",
-                  "fa": "دلیل"
-                }
+                "width": 280
               },
               {
                 "key": "by",
@@ -696,19 +676,11 @@
             "columns": [
               {
                 "key": "discipline",
-                "width": 200,
-                "header": {
-                  "en": "Discipline",
-                  "fa": "دیسیپلین"
-                }
+                "width": 200
               },
               {
                 "key": "status",
-                "width": 140,
-                "header": {
-                  "en": "Status",
-                  "fa": "وضعیت"
-                }
+                "width": 140
               },
               {
                 "key": "_actions",
@@ -727,11 +699,7 @@
                       "fa": "پاسخ"
                     }
                   }
-                ],
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                }
+                ]
               }
             ]
           }
@@ -746,11 +714,7 @@
             "columns": [
               {
                 "key": "discipline",
-                "width": 180,
-                "header": {
-                  "en": "Discipline",
-                  "fa": "دیسیپلین"
-                }
+                "width": 180
               },
               {
                 "key": "cycleNumber",
@@ -988,11 +952,7 @@
                       "fa": "بازگرداندن"
                     }
                   }
-                ],
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                }
+                ]
               }
             ]
           }
@@ -1025,19 +985,11 @@
               {
                 "key": "number",
                 "width": 70,
-                "type": "number",
-                "header": {
-                  "en": "Number",
-                  "fa": "شماره"
-                }
+                "type": "number"
               },
               {
                 "key": "title",
-                "width": 260,
-                "header": {
-                  "en": "Title",
-                  "fa": "عنوان"
-                }
+                "width": 260
               },
               {
                 "key": "description",
@@ -1100,11 +1052,7 @@
                       "fa": "بازگشایی"
                     }
                   }
-                ],
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                }
+                ]
               }
             ]
           }
@@ -1171,17 +1119,9 @@
                     "url": "/f/work-order-remove-required-skill?workOrderId={{params.id}}&requiredSkillId={id}",
                     "method": "get",
                     "showWhen": "row.canRemove == true",
-                    "tone": "danger",
-                    "label": {
-                      "en": "Remove",
-                      "fa": "حذف"
-                    }
+                    "tone": "danger"
                   }
-                ],
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                }
+                ]
               }
             ]
           }
@@ -1274,17 +1214,9 @@
                     "url": "/f/work-order-remove-required-material?workOrderId={{params.id}}&workOrderMaterialId={id}",
                     "method": "get",
                     "showWhen": "row.canRemove == true",
-                    "tone": "danger",
-                    "label": {
-                      "en": "Remove",
-                      "fa": "حذف"
-                    }
+                    "tone": "danger"
                   }
-                ],
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                }
+                ]
               }
             ]
           }
@@ -1343,17 +1275,9 @@
                     "key": "open",
                     "url": "/p/warehouse-intake?id={id}",
                     "method": "get",
-                    "showWhen": "row.isOpen == true",
-                    "label": {
-                      "en": "Open",
-                      "fa": "باز کردن"
-                    }
+                    "showWhen": "row.isOpen == true"
                   }
-                ],
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                }
+                ]
               }
             ]
           }
@@ -1385,19 +1309,11 @@
             "columns": [
               {
                 "key": "code",
-                "width": 120,
-                "header": {
-                  "en": "Code",
-                  "fa": "کد"
-                }
+                "width": 120
               },
               {
                 "key": "name",
-                "width": 220,
-                "header": {
-                  "en": "Name",
-                  "fa": "نام"
-                }
+                "width": 220
               },
               {
                 "key": "members",

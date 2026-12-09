@@ -101,19 +101,11 @@
             "columns": [
               {
                 "key": "type",
-                "width": 90,
-                "header": {
-                  "en": "Type",
-                  "fa": "نوع"
-                }
+                "width": 90
               },
               {
                 "key": "number",
-                "width": 130,
-                "header": {
-                  "en": "Number",
-                  "fa": "شماره"
-                }
+                "width": 130
               },
               {
                 "key": "subject",
@@ -127,19 +119,11 @@
               {
                 "key": "date",
                 "width": 100,
-                "type": "date",
-                "header": {
-                  "en": "Date",
-                  "fa": "تاریخ"
-                }
+                "type": "date"
               },
               {
                 "key": "status",
-                "width": 110,
-                "header": {
-                  "en": "Status",
-                  "fa": "وضعیت"
-                }
+                "width": 110
               },
               {
                 "key": "_actions",
@@ -151,17 +135,9 @@
                   {
                     "key": "open",
                     "url": "/Letter/Details/{id}",
-                    "method": "get",
-                    "label": {
-                      "en": "Open",
-                      "fa": "باز کردن"
-                    }
+                    "method": "get"
                   }
-                ],
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                }
+                ]
               }
             ]
           }

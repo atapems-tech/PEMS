@@ -182,11 +182,7 @@
               },
               {
                 "key": "name",
-                "width": 240,
-                "header": {
-                  "en": "Name",
-                  "fa": "نام"
-                }
+                "width": 240
               },
               {
                 "key": "class",

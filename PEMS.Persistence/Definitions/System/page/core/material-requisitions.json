@@ -59,18 +59,10 @@
               },
               {
                 "key": "project",
-                "header": {
-                  "en": "Project",
-                  "fa": "پروژه"
-                },
                 "width": 180
               },
               {
                 "key": "discipline",
-                "header": {
-                  "en": "Discipline",
-                  "fa": "دیسیپلین"
-                },
                 "width": 150
               },
               {
@@ -92,10 +84,6 @@
               },
               {
                 "key": "status",
-                "header": {
-                  "en": "Status",
-                  "fa": "وضعیت"
-                },
                 "width": 160,
                 "type": "badge",
                 "tones": {
@@ -129,10 +117,6 @@
               },
               {
                 "key": "_actions",
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                },
                 "type": "actions",
                 "width": 120,
                 "sortable": false,
@@ -140,10 +124,6 @@
                 "actions": [
                   {
                     "key": "details",
-                    "label": {
-                      "en": "Details",
-                      "fa": "جزئیات"
-                    },
                     "url": "/p/mr-details?id={id}",
                     "method": "get"
                   }

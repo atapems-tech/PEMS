@@ -52,19 +52,11 @@
             "columns": [
               {
                 "key": "key",
-                "width": 100,
-                "header": {
-                  "en": "Key",
-                  "fa": "کلید"
-                }
+                "width": 100
               },
               {
                 "key": "name",
-                "width": 260,
-                "header": {
-                  "en": "Name",
-                  "fa": "نام"
-                }
+                "width": 260
               },
               {
                 "key": "department",
@@ -111,17 +103,9 @@
                   {
                     "key": "open",
                     "url": "/p/task-admin-space?id={id}",
-                    "method": "get",
-                    "label": {
-                      "en": "Open",
-                      "fa": "باز کردن"
-                    }
+                    "method": "get"
                   }
-                ],
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                }
+                ]
               }
             ],
             "newUrl": "/f/tm-create-space",

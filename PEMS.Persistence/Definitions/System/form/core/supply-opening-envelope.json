@@ -97,10 +97,6 @@
           "fa": "ویرایش پیشنهاد بازگشایی‌شده",
           "en": "Edit opened offer"
         },
-        "submitLabel": {
-          "fa": "ذخیره",
-          "en": "Save"
-        },
         "actionKey": "supply-opening-envelope-edit",
         "warnOnLeave": true
       }

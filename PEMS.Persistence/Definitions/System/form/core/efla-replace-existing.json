@@ -17,10 +17,6 @@
       "en": "Allow replacing the existing assignment",
       "fa": "اجازه جایگزینی تخصیص موجود"
     },
-    "submitLabel": {
-      "en": "Save",
-      "fa": "ذخیره"
-    },
     "actionKey": "efla-replace-existing",
     "columns": 1,
     "fields": [
@@ -31,13 +27,7 @@
           "fa": "شناسه‌ی ردیف"
         },
         "kind": "number",
-        "required": true,
-        "messages": {
-          "required": {
-            "en": "This field is required.",
-            "fa": "این فیلد الزامی است."
-          }
-        }
+        "required": true
       },
       {
         "name": "batchId",
@@ -46,13 +36,7 @@
           "fa": "شناسه‌ی دسته"
         },
         "kind": "number",
-        "required": true,
-        "messages": {
-          "required": {
-            "en": "This field is required.",
-            "fa": "این فیلد الزامی است."
-          }
-        }
+        "required": true
       },
       {
         "name": "replace",

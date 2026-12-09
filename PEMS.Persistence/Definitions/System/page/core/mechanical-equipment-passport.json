@@ -253,10 +253,6 @@
               },
               {
                 "key": "description",
-                "header": {
-                  "en": "Description",
-                  "fa": "توضیحات"
-                },
                 "width": 220
               }
             ]
@@ -332,10 +328,6 @@
               },
               {
                 "key": "description",
-                "header": {
-                  "en": "Description",
-                  "fa": "توضیحات"
-                },
                 "width": 220
               }
             ]

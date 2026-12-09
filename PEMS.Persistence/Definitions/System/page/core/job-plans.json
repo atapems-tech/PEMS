@@ -55,10 +55,6 @@
               },
               {
                 "key": "title",
-                "header": {
-                  "en": "Title",
-                  "fa": "عنوان"
-                },
                 "width": 300
               },
               {
@@ -116,19 +112,11 @@
               },
               {
                 "key": "isActive",
-                "header": {
-                  "en": "Active",
-                  "fa": "فعال"
-                },
                 "width": 80,
                 "type": "bool"
               },
               {
                 "key": "_actions",
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                },
                 "type": "actions",
                 "width": 120,
                 "sortable": false,
@@ -136,10 +124,6 @@
                 "actions": [
                   {
                     "key": "open",
-                    "label": {
-                      "en": "Open",
-                      "fa": "باز کردن"
-                    },
                     "url": "/p/job-plan-details?id={id}",
                     "method": "get"
                   }

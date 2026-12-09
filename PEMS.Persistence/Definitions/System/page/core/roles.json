@@ -21,10 +21,6 @@
       "columns": [
         {
           "key": "name",
-          "header": {
-            "en": "Name",
-            "fa": "نام"
-          },
           "width": 180
         },
         {
@@ -37,10 +33,6 @@
         },
         {
           "key": "description",
-          "header": {
-            "en": "Description",
-            "fa": "توضیحات"
-          },
           "width": 280
         },
         {
@@ -88,19 +80,11 @@
         },
         {
           "key": "sortOrder",
-          "header": {
-            "en": "Order",
-            "fa": "ترتیب"
-          },
           "width": 90,
           "type": "number"
         },
         {
           "key": "_actions",
-          "header": {
-            "en": "Actions",
-            "fa": "عملیات"
-          },
           "type": "actions",
           "width": 280,
           "sortable": false,
@@ -108,10 +92,6 @@
           "actions": [
             {
               "key": "delete",
-              "label": {
-                "en": "Delete",
-                "fa": "حذف"
-              },
               "url": "/a/roles-delete",
               "method": "post",
               "tone": "danger",

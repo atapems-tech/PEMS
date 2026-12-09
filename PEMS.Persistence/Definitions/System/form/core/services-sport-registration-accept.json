@@ -18,10 +18,6 @@
       "fa": "پذیرش یا عدم پذیرش ثبت‌نام",
       "en": "Accept or decline a registration"
     },
-    "submitLabel": {
-      "fa": "ذخیره",
-      "en": "Save"
-    },
     "actionKey": "services-sport-registration-accept",
     "columns": 2,
     "warnOnLeave": true,

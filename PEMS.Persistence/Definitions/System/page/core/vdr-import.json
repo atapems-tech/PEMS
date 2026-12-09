@@ -84,11 +84,7 @@
               },
               {
                 "key": "project",
-                "width": 180,
-                "header": {
-                  "en": "Project",
-                  "fa": "پروژه"
-                }
+                "width": 180
               },
               {
                 "key": "importDate",
@@ -146,11 +142,7 @@
               },
               {
                 "key": "status",
-                "width": 110,
-                "header": {
-                  "en": "Status",
-                  "fa": "وضعیت"
-                }
+                "width": 110
               },
               {
                 "key": "_actions",
@@ -162,17 +154,9 @@
                   {
                     "key": "review",
                     "url": "/p/vdr-import-review?batchId={id}",
-                    "method": "get",
-                    "label": {
-                      "en": "Review",
-                      "fa": "بازبینی"
-                    }
+                    "method": "get"
                   }
-                ],
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                }
+                ]
               }
             ]
           }

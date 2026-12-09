@@ -33,12 +33,6 @@
         },
         "kind": "number",
         "required": true,
-        "messages": {
-          "required": {
-            "en": "This field is required.",
-            "fa": "این فیلد الزامی است."
-          }
-        },
         "hidden": true
       },
       {
@@ -57,12 +51,6 @@
         },
         "kind": "select",
         "required": true,
-        "messages": {
-          "required": {
-            "en": "This field is required.",
-            "fa": "این فیلد الزامی است."
-          }
-        },
         "default": "InternalDCC",
         "options": [
           {

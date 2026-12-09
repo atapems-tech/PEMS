@@ -22,26 +22,14 @@
       "columns": [
         {
           "key": "code",
-          "header": {
-            "en": "Code",
-            "fa": "کد"
-          },
           "width": 120
         },
         {
           "key": "name",
-          "header": {
-            "en": "Name",
-            "fa": "نام"
-          },
           "width": 240
         },
         {
           "key": "description",
-          "header": {
-            "en": "Description",
-            "fa": "توضیحات"
-          },
           "width": 280
         },
         {
@@ -80,19 +68,11 @@
         },
         {
           "key": "isActive",
-          "header": {
-            "en": "Active",
-            "fa": "فعال"
-          },
           "width": 100,
           "type": "bool"
         },
         {
           "key": "_actions",
-          "header": {
-            "en": "Actions",
-            "fa": "عملیات"
-          },
           "type": "actions",
           "width": 280,
           "sortable": false,
@@ -100,10 +80,6 @@
           "actions": [
             {
               "key": "edit",
-              "label": {
-                "en": "Edit",
-                "fa": "ویرایش"
-              },
               "url": "/f/disciplines/{id}",
               "method": "get"
             },
@@ -123,10 +99,6 @@
             },
             {
               "key": "deactivate",
-              "label": {
-                "en": "Deactivate",
-                "fa": "غیرفعال‌سازی"
-              },
               "url": "/a/disciplines-deactivate",
               "method": "post",
               "confirm": {

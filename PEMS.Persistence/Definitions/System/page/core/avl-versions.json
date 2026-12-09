@@ -106,10 +106,6 @@
               },
               {
                 "key": "status",
-                "header": {
-                  "fa": "وضعیت",
-                  "en": "Status"
-                },
                 "width": 110
               },
               {
@@ -131,10 +127,6 @@
               },
               {
                 "key": "_actions",
-                "header": {
-                  "fa": "عملیات",
-                  "en": "Actions"
-                },
                 "type": "actions",
                 "width": 170,
                 "sortable": false,
@@ -151,10 +143,6 @@
                   },
                   {
                     "key": "edit",
-                    "label": {
-                      "fa": "ویرایش",
-                      "en": "Edit"
-                    },
                     "url": "/f/avl-version/{id}",
                     "method": "get"
                   }

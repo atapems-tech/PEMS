@@ -74,10 +74,6 @@
           "fa": "ویرایش: پیوند نقشه‌ی استراتژی",
           "en": "Edit: Strategy map link"
         },
-        "submitLabel": {
-          "fa": "ذخیره",
-          "en": "Save"
-        },
         "actionKey": "corp-strategy-map-link-update",
         "warnOnLeave": true
       }

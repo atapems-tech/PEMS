@@ -89,10 +89,6 @@
               },
               {
                 "key": "isActive",
-                "header": {
-                  "en": "Active",
-                  "fa": "فعال"
-                },
                 "width": 90,
                 "type": "bool"
               },
@@ -116,10 +112,6 @@
               },
               {
                 "key": "_actions",
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                },
                 "type": "actions",
                 "width": 420,
                 "sortable": false,
@@ -136,19 +128,11 @@
                   },
                   {
                     "key": "edit",
-                    "label": {
-                      "en": "Edit",
-                      "fa": "ویرایش"
-                    },
                     "url": "/f/users/{id}",
                     "method": "get"
                   },
                   {
                     "key": "deactivate",
-                    "label": {
-                      "en": "Deactivate",
-                      "fa": "غیرفعال‌سازی"
-                    },
                     "url": "/a/users-toggle",
                     "method": "post",
                     "tone": "danger",
@@ -506,10 +490,6 @@
                   },
                   {
                     "key": "_actions",
-                    "header": {
-                      "en": "Actions",
-                      "fa": "عملیات"
-                    },
                     "type": "actions",
                     "width": 160,
                     "sortable": false,
@@ -802,10 +782,6 @@
                   },
                   {
                     "key": "reason",
-                    "header": {
-                      "en": "Reason",
-                      "fa": "دلیل"
-                    },
                     "width": 160,
                     "filterable": false
                   },
@@ -1070,10 +1046,6 @@
                   },
                   {
                     "key": "reason",
-                    "header": {
-                      "en": "Reason",
-                      "fa": "دلیل"
-                    },
                     "width": 200
                   }
                 ]

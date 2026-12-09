@@ -84,10 +84,6 @@
               },
               {
                 "key": "isActive",
-                "header": {
-                  "en": "Active",
-                  "fa": "فعال"
-                },
                 "width": 80,
                 "type": "bool"
               },
@@ -119,10 +115,6 @@
               },
               {
                 "key": "_actions",
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                },
                 "type": "actions",
                 "width": 120,
                 "sortable": false,
@@ -130,10 +122,6 @@
                 "actions": [
                   {
                     "key": "edit",
-                    "label": {
-                      "en": "Edit",
-                      "fa": "ویرایش"
-                    },
                     "url": "/f/numbering-edit/{id}",
                     "method": "get"
                   }

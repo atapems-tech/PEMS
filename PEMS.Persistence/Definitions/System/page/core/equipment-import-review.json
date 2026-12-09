@@ -74,10 +74,6 @@
               },
               {
                 "key": "status",
-                "header": {
-                  "en": "Status",
-                  "fa": "وضعیت"
-                },
                 "width": 110
               }
             ]
@@ -144,18 +140,10 @@
               },
               {
                 "key": "tagNumber",
-                "header": {
-                  "en": "Tag",
-                  "fa": "تگ"
-                },
                 "width": 140
               },
               {
                 "key": "name",
-                "header": {
-                  "en": "Name",
-                  "fa": "نام"
-                },
                 "width": 200
               },
               {
@@ -168,10 +156,6 @@
               },
               {
                 "key": "discipline",
-                "header": {
-                  "en": "Discipline",
-                  "fa": "دیسیپلین"
-                },
                 "width": 120
               },
               {
@@ -241,10 +225,6 @@
               },
               {
                 "key": "_actions",
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                },
                 "type": "actions",
                 "width": 130,
                 "sortable": false,

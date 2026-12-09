@@ -111,10 +111,6 @@
             "columns": [
               {
                 "key": "tagNumber",
-                "header": {
-                  "en": "Tag",
-                  "fa": "تگ"
-                },
                 "width": 130
               },
               {
@@ -181,10 +177,6 @@
               },
               {
                 "key": "_actions",
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                },
                 "type": "actions",
                 "width": 260,
                 "sortable": false,
@@ -236,10 +228,6 @@
             "columns": [
               {
                 "key": "code",
-                "header": {
-                  "en": "Code",
-                  "fa": "کد"
-                },
                 "width": 110
               },
               {
@@ -315,10 +303,6 @@
               },
               {
                 "key": "_actions",
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                },
                 "type": "actions",
                 "width": 220,
                 "sortable": false,
@@ -361,10 +345,6 @@
             "columns": [
               {
                 "key": "tagNumber",
-                "header": {
-                  "en": "Tag",
-                  "fa": "تگ"
-                },
                 "width": 130
               },
               {
@@ -470,18 +450,10 @@
             "columns": [
               {
                 "key": "key",
-                "header": {
-                  "en": "Key",
-                  "fa": "کلید"
-                },
                 "width": 240
               },
               {
                 "key": "count",
-                "header": {
-                  "en": "Count",
-                  "fa": "تعداد"
-                },
                 "width": 90,
                 "type": "number"
               },
@@ -631,10 +603,6 @@
               },
               {
                 "key": "count",
-                "header": {
-                  "en": "Count",
-                  "fa": "تعداد"
-                },
                 "width": 90,
                 "type": "number"
               },
@@ -741,10 +709,6 @@
             "columns": [
               {
                 "key": "tagNumber",
-                "header": {
-                  "en": "Tag",
-                  "fa": "تگ"
-                },
                 "width": 130
               },
               {
@@ -1204,10 +1168,6 @@
               },
               {
                 "key": "reason",
-                "header": {
-                  "en": "Reason",
-                  "fa": "دلیل"
-                },
                 "width": 300
               }
             ]

@@ -21,10 +21,6 @@
       "columns": [
         {
           "key": "code",
-          "header": {
-            "fa": "کد",
-            "en": "Code"
-          },
           "width": 150
         },
         {
@@ -37,10 +33,6 @@
         },
         {
           "key": "unit",
-          "header": {
-            "fa": "واحد",
-            "en": "Unit"
-          },
           "width": 150
         },
         {
@@ -80,19 +72,11 @@
         },
         {
           "key": "isActive",
-          "header": {
-            "fa": "فعال",
-            "en": "Active"
-          },
           "width": 90,
           "type": "bool"
         },
         {
           "key": "_actions",
-          "header": {
-            "fa": "عملیات",
-            "en": "Actions"
-          },
           "type": "actions",
           "width": 260,
           "sortable": false,
@@ -109,19 +93,11 @@
             },
             {
               "key": "edit",
-              "label": {
-                "fa": "ویرایش",
-                "en": "Edit"
-              },
               "url": "/f/km-key-employee/{id}",
               "method": "get"
             },
             {
               "key": "toggle",
-              "label": {
-                "fa": "فعال / غیرفعال",
-                "en": "Activate / deactivate"
-              },
               "url": "/a/km-key-employee-toggle",
               "method": "post",
               "confirm": {

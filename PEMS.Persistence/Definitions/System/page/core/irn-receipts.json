@@ -123,10 +123,6 @@
               },
               {
                 "key": "status",
-                "header": {
-                  "en": "Status",
-                  "fa": "وضعیت"
-                },
                 "width": 150,
                 "type": "badge",
                 "tones": {
@@ -139,10 +135,6 @@
               },
               {
                 "key": "vendor",
-                "header": {
-                  "en": "Vendor",
-                  "fa": "فروشنده"
-                },
                 "width": 220
               },
               {
@@ -181,10 +173,6 @@
               },
               {
                 "key": "_actions",
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                },
                 "type": "actions",
                 "width": 120,
                 "sortable": false,
@@ -192,10 +180,6 @@
                 "actions": [
                   {
                     "key": "open",
-                    "label": {
-                      "en": "Open",
-                      "fa": "باز کردن"
-                    },
                     "url": "/p/irn-details?id={id}",
                     "method": "get"
                   }

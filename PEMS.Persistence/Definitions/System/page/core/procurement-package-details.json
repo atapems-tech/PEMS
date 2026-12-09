@@ -244,18 +244,10 @@
               },
               {
                 "key": "title",
-                "header": {
-                  "en": "Title",
-                  "fa": "عنوان"
-                },
                 "width": 260
               },
               {
                 "key": "status",
-                "header": {
-                  "en": "Status",
-                  "fa": "وضعیت"
-                },
                 "width": 120
               },
               {
@@ -317,10 +309,6 @@
               },
               {
                 "key": "status",
-                "header": {
-                  "en": "Status",
-                  "fa": "وضعیت"
-                },
                 "width": 140
               },
               {
@@ -334,10 +322,6 @@
               },
               {
                 "key": "_actions",
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                },
                 "type": "actions",
                 "width": 120,
                 "sortable": false,
@@ -345,10 +329,6 @@
                 "actions": [
                   {
                     "key": "open",
-                    "label": {
-                      "en": "Open",
-                      "fa": "باز کردن"
-                    },
                     "url": "/p/mr-details?id={id}",
                     "method": "get"
                   }
@@ -387,10 +367,6 @@
               },
               {
                 "key": "vendor",
-                "header": {
-                  "en": "Vendor",
-                  "fa": "فروشنده"
-                },
                 "width": 180
               },
               {
@@ -404,10 +380,6 @@
               },
               {
                 "key": "status",
-                "header": {
-                  "en": "Status",
-                  "fa": "وضعیت"
-                },
                 "width": 120
               },
               {
@@ -435,10 +407,6 @@
             "columns": [
               {
                 "key": "type",
-                "header": {
-                  "en": "Type",
-                  "fa": "نوع"
-                },
                 "width": 140
               },
               {
@@ -459,10 +427,6 @@
               },
               {
                 "key": "vendor",
-                "header": {
-                  "en": "Vendor",
-                  "fa": "فروشنده"
-                },
                 "width": 160
               },
               {
@@ -500,10 +464,6 @@
               },
               {
                 "key": "_actions",
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                },
                 "type": "actions",
                 "width": 220,
                 "sortable": false,

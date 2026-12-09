@@ -197,10 +197,6 @@
           "en": "Edit saving estimate",
           "fa": "ویرایش برآورد صرفه"
         },
-        "submitLabel": {
-          "en": "Save",
-          "fa": "ذخیره"
-        },
         "actionKey": "productivity-saving-edit",
         "warnOnLeave": true,
         "fields": {

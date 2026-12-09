@@ -92,10 +92,6 @@
               },
               {
                 "key": "equipment",
-                "header": {
-                  "en": "Equipment",
-                  "fa": "تجهیز"
-                },
                 "width": 140
               },
               {
@@ -116,10 +112,6 @@
               },
               {
                 "key": "status",
-                "header": {
-                  "en": "Status",
-                  "fa": "وضعیت"
-                },
                 "width": 110
               },
               {
@@ -140,10 +132,6 @@
               },
               {
                 "key": "_actions",
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                },
                 "type": "actions",
                 "width": 110,
                 "sortable": false,
@@ -151,10 +139,6 @@
                 "actions": [
                   {
                     "key": "open",
-                    "label": {
-                      "en": "Open",
-                      "fa": "باز کردن"
-                    },
                     "url": "/WorkOrder/Details/{id}",
                     "method": "get"
                   }

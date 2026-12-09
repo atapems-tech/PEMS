@@ -79,10 +79,6 @@
               },
               {
                 "key": "priority",
-                "header": {
-                  "en": "Priority",
-                  "fa": "اولویت"
-                },
                 "width": 100
               },
               {
@@ -104,10 +100,6 @@
               },
               {
                 "key": "_actions",
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                },
                 "type": "actions",
                 "width": 320,
                 "sortable": false,
@@ -134,10 +126,6 @@
                   },
                   {
                     "key": "edit",
-                    "label": {
-                      "en": "Edit",
-                      "fa": "ویرایش"
-                    },
                     "url": "/f/letter-template/{id}",
                     "method": "get"
                   },
@@ -153,10 +141,6 @@
                   },
                   {
                     "key": "deactivate",
-                    "label": {
-                      "en": "Deactivate",
-                      "fa": "غیرفعال‌سازی"
-                    },
                     "url": "/a/letter-template-deactivate",
                     "method": "post",
                     "tone": "danger",

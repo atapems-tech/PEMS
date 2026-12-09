@@ -84,10 +84,6 @@
                 "width": 120,
                 "sortable": false,
                 "filterable": false,
-                "header": {
-                  "en": "Status",
-                  "fa": "وضعیت"
-                },
                 "hidden": true
               },
               {
@@ -138,11 +134,7 @@
                       "fa": "صدور مجدد"
                     }
                   }
-                ],
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                }
+                ]
               }
             ]
           }
@@ -298,19 +290,11 @@
             "columns": [
               {
                 "key": "name",
-                "width": 200,
-                "header": {
-                  "en": "Name",
-                  "fa": "نام"
-                }
+                "width": 200
               },
               {
                 "key": "type",
-                "width": 110,
-                "header": {
-                  "en": "Type",
-                  "fa": "نوع"
-                }
+                "width": 110
               },
               {
                 "key": "organization",
@@ -353,11 +337,7 @@
                       "fa": "تأیید دریافت"
                     }
                   }
-                ],
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                }
+                ]
               }
             ]
           }
@@ -397,11 +377,7 @@
               },
               {
                 "key": "title",
-                "width": 300,
-                "header": {
-                  "en": "Title",
-                  "fa": "عنوان"
-                }
+                "width": 300
               },
               {
                 "key": "revision",

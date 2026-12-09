@@ -18,10 +18,6 @@
       "en": "New functional failure",
       "fa": "خرابی کارکردی جدید"
     },
-    "submitLabel": {
-      "en": "Save",
-      "fa": "ذخیره"
-    },
     "actionKey": "rcm-functional-failure-create",
     "columns": 2,
     "fields": [
@@ -32,13 +28,7 @@
           "fa": "شناسه کلاس تجهیز"
         },
         "kind": "number",
-        "required": true,
-        "messages": {
-          "required": {
-            "en": "This field is required.",
-            "fa": "این فیلد الزامی است."
-          }
-        }
+        "required": true
       },
       {
         "name": "functionalRequirementId",
@@ -48,12 +38,6 @@
         },
         "kind": "select",
         "required": true,
-        "messages": {
-          "required": {
-            "en": "This field is required.",
-            "fa": "این فیلد الزامی است."
-          }
-        },
         "optionsFrom": "rcm-functional-requirement-options",
         "optionsArgs": {
           "equipmentClassId": "equipmentClassId"
@@ -67,12 +51,6 @@
         },
         "kind": "text",
         "required": true,
-        "messages": {
-          "required": {
-            "en": "This field is required.",
-            "fa": "این فیلد الزامی است."
-          }
-        },
         "maxLength": 50
       },
       {
@@ -83,12 +61,6 @@
         },
         "kind": "text",
         "required": true,
-        "messages": {
-          "required": {
-            "en": "This field is required.",
-            "fa": "این فیلد الزامی است."
-          }
-        },
         "maxLength": 200
       },
       {

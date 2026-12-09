@@ -46,18 +46,10 @@
         },
         {
           "key": "note",
-          "header": {
-            "fa": "توضیح",
-            "en": "Note"
-          },
           "width": 240
         },
         {
           "key": "_actions",
-          "header": {
-            "fa": "عملیات",
-            "en": "Actions"
-          },
           "type": "actions",
           "width": 240,
           "sortable": false,
@@ -220,10 +212,6 @@
                   },
                   {
                     "key": "_actions",
-                    "header": {
-                      "fa": "عملیات",
-                      "en": "Actions"
-                    },
                     "type": "actions",
                     "width": 120,
                     "sortable": false,

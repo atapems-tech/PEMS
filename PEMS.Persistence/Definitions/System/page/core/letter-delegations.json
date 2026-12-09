@@ -187,10 +187,6 @@
               {
                 "key": "isActive",
                 "width": 80,
-                "header": {
-                  "en": "Active",
-                  "fa": "فعال"
-                },
                 "type": "bool"
               },
               {
@@ -199,10 +195,6 @@
                 "width": 120,
                 "sortable": false,
                 "filterable": false,
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                },
                 "actions": [
                   {
                     "key": "revoke",

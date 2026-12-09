@@ -17,10 +17,6 @@
       "en": "New VDR item",
       "fa": "مدرک VDR جدید"
     },
-    "submitLabel": {
-      "en": "Save",
-      "fa": "ذخیره"
-    },
     "actionKey": "vdr-create",
     "columns": 2,
     "permission": "VDR.Create",
@@ -41,12 +37,6 @@
         },
         "kind": "select",
         "required": true,
-        "messages": {
-          "required": {
-            "en": "This field is required.",
-            "fa": "این فیلد الزامی است."
-          }
-        },
         "optionsFrom": "report-projects"
       },
       {
@@ -57,12 +47,6 @@
         },
         "kind": "select",
         "required": true,
-        "messages": {
-          "required": {
-            "en": "This field is required.",
-            "fa": "این فیلد الزامی است."
-          }
-        },
         "optionsFrom": "mdb-vendor-options"
       },
       {
@@ -94,12 +78,6 @@
         },
         "kind": "text",
         "required": true,
-        "messages": {
-          "required": {
-            "en": "This field is required.",
-            "fa": "این فیلد الزامی است."
-          }
-        },
         "placeholder": {
           "en": "DWG / DSH / PRC ...",
           "fa": "DWG / DSH / PRC ..."
@@ -113,12 +91,6 @@
         },
         "kind": "text",
         "required": true,
-        "messages": {
-          "required": {
-            "en": "This field is required.",
-            "fa": "این فیلد الزامی است."
-          }
-        },
         "span": 2
       },
       {

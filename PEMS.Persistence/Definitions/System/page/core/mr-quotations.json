@@ -42,10 +42,6 @@
               },
               {
                 "key": "vendor",
-                "header": {
-                  "en": "Vendor",
-                  "fa": "فروشنده"
-                },
                 "width": 180
               },
               {
@@ -76,10 +72,6 @@
               },
               {
                 "key": "status",
-                "header": {
-                  "en": "Status",
-                  "fa": "وضعیت"
-                },
                 "width": 120,
                 "type": "badge"
               },
@@ -109,10 +101,6 @@
               },
               {
                 "key": "_actions",
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                },
                 "type": "actions",
                 "width": 140,
                 "sortable": false,

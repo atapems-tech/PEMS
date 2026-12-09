@@ -119,10 +119,6 @@
           "fa": "ویرایش: درخواست آژانس",
           "en": "Edit: Taxi request"
         },
-        "submitLabel": {
-          "fa": "ذخیره",
-          "en": "Save"
-        },
         "actionKey": "services-taxi-request-edit"
       }
     }

@@ -22,18 +22,10 @@
       "columns": [
         {
           "key": "name",
-          "header": {
-            "en": "Name",
-            "fa": "نام"
-          },
           "width": 200
         },
         {
           "key": "code",
-          "header": {
-            "en": "Code",
-            "fa": "کد"
-          },
           "width": 120
         },
         {
@@ -98,10 +90,6 @@
         },
         {
           "key": "_actions",
-          "header": {
-            "en": "Actions",
-            "fa": "عملیات"
-          },
           "type": "actions",
           "width": 280,
           "sortable": false,
@@ -109,10 +97,6 @@
           "actions": [
             {
               "key": "edit",
-              "label": {
-                "en": "Edit",
-                "fa": "ویرایش"
-              },
               "url": "/f/storage-providers/{id}",
               "method": "get"
             },

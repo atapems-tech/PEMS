@@ -17,10 +17,6 @@
       "en": "Meeting minutes and status",
       "fa": "صورتجلسه و وضعیت"
     },
-    "submitLabel": {
-      "en": "Save",
-      "fa": "ذخیره"
-    },
     "actionKey": "meeting-update-minutes",
     "columns": 1,
     "fields": [
@@ -31,13 +27,7 @@
           "fa": "شناسه‌ی جلسه"
         },
         "kind": "number",
-        "required": true,
-        "messages": {
-          "required": {
-            "en": "This field is required.",
-            "fa": "این فیلد الزامی است."
-          }
-        }
+        "required": true
       },
       {
         "name": "status",
@@ -47,12 +37,6 @@
         },
         "kind": "select",
         "required": true,
-        "messages": {
-          "required": {
-            "en": "This field is required.",
-            "fa": "این فیلد الزامی است."
-          }
-        },
         "options": [
           {
             "value": "Scheduled",
@@ -85,12 +69,6 @@
         },
         "kind": "text",
         "required": true,
-        "messages": {
-          "required": {
-            "en": "This field is required.",
-            "fa": "این فیلد الزامی است."
-          }
-        },
         "maxLength": 8000
       }
     ]

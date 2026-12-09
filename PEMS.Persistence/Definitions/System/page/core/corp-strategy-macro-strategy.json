@@ -21,10 +21,6 @@
       "columns": [
         {
           "key": "code",
-          "header": {
-            "fa": "کد",
-            "en": "Code"
-          },
           "width": 160
         },
         {
@@ -53,10 +49,6 @@
         },
         {
           "key": "titleFa",
-          "header": {
-            "fa": "عنوان (فارسی)",
-            "en": "Title (Persian)"
-          },
           "width": 160
         },
         {
@@ -77,19 +69,11 @@
         },
         {
           "key": "isActive",
-          "header": {
-            "fa": "فعال",
-            "en": "Active"
-          },
           "width": 90,
           "type": "bool"
         },
         {
           "key": "_actions",
-          "header": {
-            "fa": "عملیات",
-            "en": "Actions"
-          },
           "type": "actions",
           "width": 260,
           "sortable": false,
@@ -97,28 +81,16 @@
           "actions": [
             {
               "key": "open",
-              "label": {
-                "fa": "باز کردن",
-                "en": "Open"
-              },
               "url": "/p/corp-strategy-macro-strategy-details?id={id}",
               "method": "get"
             },
             {
               "key": "edit",
-              "label": {
-                "fa": "ویرایش",
-                "en": "Edit"
-              },
               "url": "/f/corp-strategy-macro-strategy/{id}",
               "method": "get"
             },
             {
               "key": "toggle",
-              "label": {
-                "fa": "فعال / غیرفعال",
-                "en": "Activate / deactivate"
-              },
               "url": "/a/corp-strategy-macro-strategy-toggle",
               "method": "post",
               "confirm": {
@@ -333,10 +305,6 @@
                 "columns": [
                   {
                     "key": "code",
-                    "header": {
-                      "fa": "کد",
-                      "en": "Code"
-                    },
                     "width": 160
                   },
                   {
@@ -357,10 +325,6 @@
                   },
                   {
                     "key": "titleFa",
-                    "header": {
-                      "fa": "عنوان (فارسی)",
-                      "en": "Title (Persian)"
-                    },
                     "width": 160
                   },
                   {
@@ -471,10 +435,6 @@
                 "columns": [
                   {
                     "key": "code",
-                    "header": {
-                      "fa": "کد",
-                      "en": "Code"
-                    },
                     "width": 160
                   },
                   {
@@ -503,10 +463,6 @@
                   },
                   {
                     "key": "titleFa",
-                    "header": {
-                      "fa": "عنوان (فارسی)",
-                      "en": "Title (Persian)"
-                    },
                     "width": 160
                   },
                   {

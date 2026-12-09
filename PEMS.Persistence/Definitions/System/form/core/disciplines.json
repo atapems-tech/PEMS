@@ -100,10 +100,6 @@
           "en": "Edit discipline",
           "fa": "ویرایش دیسیپلین"
         },
-        "submitLabel": {
-          "en": "Save",
-          "fa": "ذخیره"
-        },
         "actionKey": "disciplines-edit"
       }
     }

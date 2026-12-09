@@ -165,10 +165,6 @@
           "en": "Edit user",
           "fa": "ویرایش کاربر"
         },
-        "submitLabel": {
-          "en": "Save",
-          "fa": "ذخیره"
-        },
         "actionKey": "users-edit",
         "fields": {
           "userName": {

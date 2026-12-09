@@ -17,10 +17,6 @@
       "en": "Record the NCR disposition",
       "fa": "ثبت Disposition"
     },
-    "submitLabel": {
-      "en": "Save",
-      "fa": "ذخیره"
-    },
     "actionKey": "qc-ncr-disposition",
     "columns": 1,
     "warnOnLeave": true,
@@ -32,13 +28,7 @@
           "fa": "شناسه"
         },
         "kind": "number",
-        "required": true,
-        "messages": {
-          "required": {
-            "en": "This field is required.",
-            "fa": "این فیلد الزامی است."
-          }
-        }
+        "required": true
       },
       {
         "name": "disposition",
@@ -48,12 +38,6 @@
         },
         "kind": "select",
         "required": true,
-        "messages": {
-          "required": {
-            "en": "This field is required.",
-            "fa": "این فیلد الزامی است."
-          }
-        },
         "options": [
           {
             "value": "UseAsIs",

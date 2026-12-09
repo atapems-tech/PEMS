@@ -73,10 +73,6 @@
           "en": "Edit qualification",
           "fa": "ویرایش صلاحیت"
         },
-        "submitLabel": {
-          "en": "Save",
-          "fa": "ذخیره"
-        },
         "actionKey": "qualifications-edit"
       }
     }

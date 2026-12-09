@@ -77,19 +77,11 @@
               {
                 "key": "equipment",
                 "width": 140,
-                "href": "/p/mdb-details?id={id}",
-                "header": {
-                  "en": "Equipment",
-                  "fa": "تجهیز"
-                }
+                "href": "/p/mdb-details?id={id}"
               },
               {
                 "key": "vendor",
-                "width": 140,
-                "header": {
-                  "en": "Vendor",
-                  "fa": "فروشنده"
-                }
+                "width": 140
               },
               {
                 "key": "po",
@@ -101,11 +93,7 @@
               },
               {
                 "key": "project",
-                "width": 140,
-                "header": {
-                  "en": "Project",
-                  "fa": "پروژه"
-                }
+                "width": 140
               },
               {
                 "key": "plannedIssue",
@@ -136,11 +124,7 @@
               },
               {
                 "key": "status",
-                "width": 110,
-                "header": {
-                  "en": "Status",
-                  "fa": "وضعیت"
-                }
+                "width": 110
               },
               {
                 "key": "hardCopy",
@@ -170,17 +154,9 @@
                   {
                     "key": "open",
                     "url": "/p/mdb-details?id={id}",
-                    "method": "get",
-                    "label": {
-                      "en": "Open",
-                      "fa": "باز کردن"
-                    }
+                    "method": "get"
                   }
-                ],
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                }
+                ]
               }
             ]
           }
@@ -329,11 +305,7 @@
                     "key": "status",
                     "width": 120,
                     "sortable": false,
-                    "filterable": false,
-                    "header": {
-                      "en": "Status",
-                      "fa": "وضعیت"
-                    }
+                    "filterable": false
                   },
                   {
                     "key": "_actions",
@@ -382,11 +354,7 @@
                           "fa": "نسخه‌ی نرم تحویل شد"
                         }
                       }
-                    ],
-                    "header": {
-                      "en": "Actions",
-                      "fa": "عملیات"
-                    }
+                    ]
                   }
                 ]
               }
@@ -426,11 +394,7 @@
                   },
                   {
                     "key": "title",
-                    "width": 280,
-                    "header": {
-                      "en": "Title",
-                      "fa": "عنوان"
-                    }
+                    "width": 280
                   },
                   {
                     "key": "dvdVolume",
@@ -468,17 +432,9 @@
                         "key": "remove",
                         "url": "/a/mdb-remove-document",
                         "method": "post",
-                        "tone": "danger",
-                        "label": {
-                          "en": "Remove",
-                          "fa": "حذف"
-                        }
+                        "tone": "danger"
                       }
-                    ],
-                    "header": {
-                      "en": "Actions",
-                      "fa": "عملیات"
-                    }
+                    ]
                   }
                 ]
               }
@@ -535,11 +491,7 @@
                   },
                   {
                     "key": "title",
-                    "width": 280,
-                    "header": {
-                      "en": "Title",
-                      "fa": "عنوان"
-                    }
+                    "width": 280
                   },
                   {
                     "key": "dvdVolume",
@@ -577,17 +529,9 @@
                         "key": "remove",
                         "url": "/a/mdb-remove-document",
                         "method": "post",
-                        "tone": "danger",
-                        "label": {
-                          "en": "Remove",
-                          "fa": "حذف"
-                        }
+                        "tone": "danger"
                       }
-                    ],
-                    "header": {
-                      "en": "Actions",
-                      "fa": "عملیات"
-                    }
+                    ]
                   }
                 ]
               }
@@ -644,11 +588,7 @@
                   },
                   {
                     "key": "title",
-                    "width": 280,
-                    "header": {
-                      "en": "Title",
-                      "fa": "عنوان"
-                    }
+                    "width": 280
                   },
                   {
                     "key": "dvdVolume",
@@ -686,17 +626,9 @@
                         "key": "remove",
                         "url": "/a/mdb-remove-document",
                         "method": "post",
-                        "tone": "danger",
-                        "label": {
-                          "en": "Remove",
-                          "fa": "حذف"
-                        }
+                        "tone": "danger"
                       }
-                    ],
-                    "header": {
-                      "en": "Actions",
-                      "fa": "عملیات"
-                    }
+                    ]
                   }
                 ]
               }

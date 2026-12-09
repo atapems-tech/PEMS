@@ -17,10 +17,6 @@
       "en": "Edit a workflow definition",
       "fa": "ویرایش تعریف گردش‌کار"
     },
-    "submitLabel": {
-      "en": "Save",
-      "fa": "ذخیره"
-    },
     "actionKey": "workflow-definition-edit",
     "columns": 2,
     "warnOnLeave": true,

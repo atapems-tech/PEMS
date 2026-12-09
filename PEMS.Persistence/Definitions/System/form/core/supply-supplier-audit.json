@@ -90,10 +90,6 @@
           "fa": "ویرایش ممیزی تأمین‌کننده",
           "en": "Edit supplier audit"
         },
-        "submitLabel": {
-          "fa": "ذخیره",
-          "en": "Save"
-        },
         "actionKey": "supply-supplier-audit-edit",
         "warnOnLeave": true
       }

@@ -102,10 +102,6 @@
           "fa": "ویرایش: عضو نهاد",
           "en": "Edit: Body member"
         },
-        "submitLabel": {
-          "fa": "ذخیره",
-          "en": "Save"
-        },
         "actionKey": "corp-strategy-body-member-update",
         "warnOnLeave": true
       }

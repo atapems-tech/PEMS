@@ -169,10 +169,6 @@
           "fa": "ویرایش: عامل SWOT",
           "en": "Edit: SWOT factor"
         },
-        "submitLabel": {
-          "fa": "ذخیره",
-          "en": "Save"
-        },
         "actionKey": "corp-strategy-factor-update",
         "warnOnLeave": true
       }

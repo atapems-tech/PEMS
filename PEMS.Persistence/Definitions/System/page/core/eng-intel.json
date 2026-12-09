@@ -103,11 +103,7 @@
               {
                 "key": "count",
                 "width": 100,
-                "type": "number",
-                "header": {
-                  "en": "Count",
-                  "fa": "تعداد"
-                }
+                "type": "number"
               }
             ]
           }
@@ -164,11 +160,7 @@
               },
               {
                 "key": "title",
-                "width": 300,
-                "header": {
-                  "en": "Title",
-                  "fa": "عنوان"
-                }
+                "width": 300
               },
               {
                 "key": "stage",
@@ -206,17 +198,9 @@
                   {
                     "key": "review",
                     "url": "/p/eng-intel-review?id={id}",
-                    "method": "get",
-                    "label": {
-                      "en": "Review",
-                      "fa": "بازبینی"
-                    }
+                    "method": "get"
                   }
-                ],
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                }
+                ]
               }
             ]
           }

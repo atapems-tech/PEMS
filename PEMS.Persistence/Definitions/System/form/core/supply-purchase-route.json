@@ -99,10 +99,6 @@
           "fa": "ویرایش مسیر خرید",
           "en": "Edit purchase route"
         },
-        "submitLabel": {
-          "fa": "ذخیره",
-          "en": "Save"
-        },
         "actionKey": "supply-purchase-route-edit",
         "warnOnLeave": true
       }

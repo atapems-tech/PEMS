@@ -53,10 +53,6 @@
         },
         {
           "key": "status",
-          "header": {
-            "en": "Status",
-            "fa": "وضعیت"
-          },
           "width": 140
         }
       ]

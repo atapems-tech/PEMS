@@ -32,13 +32,7 @@
           "fa": "شناسه‌ی مناقصه"
         },
         "kind": "number",
-        "required": true,
-        "messages": {
-          "required": {
-            "en": "This field is required.",
-            "fa": "این فیلد الزامی است."
-          }
-        }
+        "required": true
       },
       {
         "name": "bidId",
@@ -47,13 +41,7 @@
           "fa": "شناسه‌ی پیشنهاد"
         },
         "kind": "number",
-        "required": true,
-        "messages": {
-          "required": {
-            "en": "This field is required.",
-            "fa": "این فیلد الزامی است."
-          }
-        }
+        "required": true
       },
       {
         "name": "bidNegotiationId",
@@ -62,13 +50,7 @@
           "fa": "شناسه‌ی مذاکره"
         },
         "kind": "number",
-        "required": true,
-        "messages": {
-          "required": {
-            "en": "This field is required.",
-            "fa": "این فیلد الزامی است."
-          }
-        }
+        "required": true
       }
     ],
     "load": {

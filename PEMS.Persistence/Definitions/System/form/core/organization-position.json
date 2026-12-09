@@ -79,10 +79,6 @@
           "en": "Edit a position",
           "fa": "ویرایش سمت"
         },
-        "submitLabel": {
-          "en": "Save",
-          "fa": "ذخیره"
-        },
         "actionKey": "organization-position-edit",
         "fields": {
           "parentPositionId": null

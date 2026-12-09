@@ -51,10 +51,6 @@
         },
         {
           "key": "_actions",
-          "header": {
-            "en": "Actions",
-            "fa": "عملیات"
-          },
           "type": "actions",
           "width": 300,
           "sortable": false,
@@ -62,28 +58,16 @@
           "actions": [
             {
               "key": "up",
-              "label": {
-                "en": "Up",
-                "fa": "بالا"
-              },
               "url": "/a/designer-move-up",
               "method": "post"
             },
             {
               "key": "down",
-              "label": {
-                "en": "Down",
-                "fa": "پایین"
-              },
               "url": "/a/designer-move-down",
               "method": "post"
             },
             {
               "key": "remove",
-              "label": {
-                "en": "Remove",
-                "fa": "حذف"
-              },
               "url": "/a/designer-remove-row",
               "method": "post",
               "tone": "danger",

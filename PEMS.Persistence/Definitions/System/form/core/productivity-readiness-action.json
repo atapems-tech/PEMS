@@ -89,10 +89,6 @@
           "en": "Edit readiness action",
           "fa": "ویرایش اقدام آمادگی"
         },
-        "submitLabel": {
-          "en": "Save",
-          "fa": "ذخیره"
-        },
         "actionKey": "productivity-readiness-action-edit",
         "warnOnLeave": true
       }

@@ -46,18 +46,10 @@
         },
         {
           "key": "note",
-          "header": {
-            "fa": "توضیح",
-            "en": "Note"
-          },
           "width": 260
         },
         {
           "key": "_actions",
-          "header": {
-            "fa": "عملیات",
-            "en": "Actions"
-          },
           "type": "actions",
           "width": 220,
           "sortable": false,
@@ -74,10 +66,6 @@
             },
             {
               "key": "edit",
-              "label": {
-                "fa": "ویرایش",
-                "en": "Edit"
-              },
               "url": "/f/services-kitchen-inspection/{id}",
               "method": "get"
             }
@@ -201,18 +189,10 @@
                   },
                   {
                     "key": "note",
-                    "header": {
-                      "fa": "توضیح",
-                      "en": "Note"
-                    },
                     "width": 260
                   },
                   {
                     "key": "_actions",
-                    "header": {
-                      "fa": "عملیات",
-                      "en": "Actions"
-                    },
                     "type": "actions",
                     "width": 180,
                     "sortable": false,
@@ -220,19 +200,11 @@
                     "actions": [
                       {
                         "key": "edit",
-                        "label": {
-                          "fa": "ویرایش",
-                          "en": "Edit"
-                        },
                         "url": "/f/services-kitchen-inspection-line/{id}",
                         "method": "get"
                       },
                       {
                         "key": "delete",
-                        "label": {
-                          "fa": "حذف",
-                          "en": "Delete"
-                        },
                         "url": "/a/services-kitchen-inspection-line-delete",
                         "method": "post",
                         "confirm": {

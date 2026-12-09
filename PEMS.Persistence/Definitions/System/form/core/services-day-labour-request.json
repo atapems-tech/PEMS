@@ -93,10 +93,6 @@
           "fa": "ویرایش: درخواست نیروی روزمزد",
           "en": "Edit: Day-labour request"
         },
-        "submitLabel": {
-          "fa": "ذخیره",
-          "en": "Save"
-        },
         "actionKey": "services-day-labour-request-edit"
       }
     }

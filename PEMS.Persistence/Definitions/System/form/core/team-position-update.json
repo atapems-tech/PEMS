@@ -18,10 +18,6 @@
       "en": "Edit a position",
       "fa": "ویرایش سمت"
     },
-    "submitLabel": {
-      "en": "Save",
-      "fa": "ذخیره"
-    },
     "actionKey": "team-position-update",
     "columns": 2,
     "fields": [

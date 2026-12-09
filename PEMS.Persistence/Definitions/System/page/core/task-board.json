@@ -94,11 +94,7 @@
                 "key": "name",
                 "width": 240,
                 "sortable": false,
-                "filterable": false,
-                "header": {
-                  "en": "Name",
-                  "fa": "نام"
-                }
+                "filterable": false
               },
               {
                 "key": "_actions",
@@ -144,11 +140,7 @@
                       "fa": "فضاها"
                     }
                   }
-                ],
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                }
+                ]
               }
             ]
           }

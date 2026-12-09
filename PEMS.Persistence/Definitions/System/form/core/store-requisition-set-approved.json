@@ -17,10 +17,6 @@
       "en": "Set the approved quantity of a line",
       "fa": "تعیین مقدار تأییدشده‌ی یک قلم"
     },
-    "submitLabel": {
-      "en": "Save",
-      "fa": "ذخیره"
-    },
     "actionKey": "store-requisition-set-approved",
     "columns": 1,
     "fields": [
@@ -31,13 +27,7 @@
           "fa": "شناسه‌ی درخواست"
         },
         "kind": "number",
-        "required": true,
-        "messages": {
-          "required": {
-            "en": "This field is required.",
-            "fa": "این فیلد الزامی است."
-          }
-        }
+        "required": true
       },
       {
         "name": "lineId",
@@ -46,13 +36,7 @@
           "fa": "شناسه‌ی قلم"
         },
         "kind": "number",
-        "required": true,
-        "messages": {
-          "required": {
-            "en": "This field is required.",
-            "fa": "این فیلد الزامی است."
-          }
-        }
+        "required": true
       },
       {
         "name": "approved",
@@ -61,13 +45,7 @@
           "fa": "مقدار تأییدشده"
         },
         "kind": "number",
-        "required": true,
-        "messages": {
-          "required": {
-            "en": "This field is required.",
-            "fa": "این فیلد الزامی است."
-          }
-        }
+        "required": true
       }
     ]
   }

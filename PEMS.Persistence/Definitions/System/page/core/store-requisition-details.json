@@ -221,10 +221,6 @@
               },
               {
                 "key": "_actions",
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                },
                 "type": "actions",
                 "width": 320,
                 "sortable": false,
@@ -267,10 +263,6 @@
             "columns": [
               {
                 "key": "date",
-                "header": {
-                  "en": "Date",
-                  "fa": "تاریخ"
-                },
                 "width": 160,
                 "type": "date"
               },
@@ -300,10 +292,6 @@
               },
               {
                 "key": "reason",
-                "header": {
-                  "en": "Reason",
-                  "fa": "دلیل"
-                },
                 "width": 300
               }
             ]

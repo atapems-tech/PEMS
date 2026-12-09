@@ -145,10 +145,6 @@
               },
               {
                 "key": "status",
-                "header": {
-                  "en": "Status",
-                  "fa": "وضعیت"
-                },
                 "width": 120,
                 "sortable": false,
                 "filterable": false
@@ -209,10 +205,6 @@
               },
               {
                 "key": "_actions",
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                },
                 "type": "actions",
                 "width": 520,
                 "sortable": false,
@@ -346,10 +338,6 @@
               },
               {
                 "key": "isActive",
-                "header": {
-                  "en": "Active",
-                  "fa": "فعال"
-                },
                 "width": 90,
                 "sortable": false,
                 "filterable": false,

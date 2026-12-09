@@ -169,10 +169,6 @@
               },
               {
                 "key": "title",
-                "header": {
-                  "en": "Title",
-                  "fa": "عنوان"
-                },
                 "width": 260
               },
               {
@@ -194,10 +190,6 @@
               },
               {
                 "key": "_actions",
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                },
                 "type": "actions",
                 "width": 120,
                 "sortable": false,
@@ -205,10 +197,6 @@
                 "actions": [
                   {
                     "key": "remove",
-                    "label": {
-                      "en": "Remove",
-                      "fa": "حذف"
-                    },
                     "url": "/a/job-plan-remove-task",
                     "method": "post",
                     "tone": "danger",
@@ -261,10 +249,6 @@
               },
               {
                 "key": "_actions",
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                },
                 "type": "actions",
                 "width": 120,
                 "sortable": false,
@@ -272,10 +256,6 @@
                 "actions": [
                   {
                     "key": "remove",
-                    "label": {
-                      "en": "Remove",
-                      "fa": "حذف"
-                    },
                     "url": "/a/job-plan-remove-skill",
                     "method": "post",
                     "tone": "danger",
@@ -328,10 +308,6 @@
               },
               {
                 "key": "_actions",
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                },
                 "type": "actions",
                 "width": 120,
                 "sortable": false,
@@ -339,10 +315,6 @@
                 "actions": [
                   {
                     "key": "remove",
-                    "label": {
-                      "en": "Remove",
-                      "fa": "حذف"
-                    },
                     "url": "/a/job-plan-remove-material",
                     "method": "post",
                     "tone": "danger",

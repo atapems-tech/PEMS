@@ -146,11 +146,7 @@
                   {
                     "key": "open",
                     "url": "/p/strategy-details?id={raw.maintenanceStrategyId}",
-                    "method": "get",
-                    "label": {
-                      "en": "Open",
-                      "fa": "باز کردن"
-                    }
+                    "method": "get"
                   },
                   {
                     "key": "create-plan",
@@ -161,11 +157,7 @@
                       "fa": "ایجاد برنامه نگهداری"
                     }
                   }
-                ],
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                }
+                ]
               }
             ]
           }
@@ -188,11 +180,7 @@
               },
               {
                 "key": "title",
-                "width": 240,
-                "header": {
-                  "en": "Title",
-                  "fa": "عنوان"
-                }
+                "width": 240
               },
               {
                 "key": "strategyVersion",
@@ -233,19 +221,11 @@
               },
               {
                 "key": "status",
-                "width": 130,
-                "header": {
-                  "en": "Status",
-                  "fa": "وضعیت"
-                }
+                "width": 130
               },
               {
                 "key": "priority",
-                "width": 110,
-                "header": {
-                  "en": "Priority",
-                  "fa": "اولویت"
-                }
+                "width": 110
               },
               {
                 "key": "_actions",
@@ -257,17 +237,9 @@
                   {
                     "key": "open",
                     "url": "/p/work-order-details?id={id}",
-                    "method": "get",
-                    "label": {
-                      "en": "Open",
-                      "fa": "باز کردن"
-                    }
+                    "method": "get"
                   }
-                ],
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                }
+                ]
               }
             ]
           }

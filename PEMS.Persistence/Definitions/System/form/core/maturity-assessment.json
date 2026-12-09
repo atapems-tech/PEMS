@@ -80,10 +80,6 @@
           "en": "Edit maturity assessment",
           "fa": "ویرایش ارزیابی بلوغ"
         },
-        "submitLabel": {
-          "en": "Save",
-          "fa": "ذخیره"
-        },
         "actionKey": "maturity-assessment-edit",
         "warnOnLeave": true
       }

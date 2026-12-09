@@ -94,10 +94,6 @@
           "fa": "ویرایش: تحویل سهمیه‌ی ماهانه",
           "en": "Edit: monthly quota delivery"
         },
-        "submitLabel": {
-          "fa": "ذخیره",
-          "en": "Save"
-        },
         "actionKey": "services-quota-delivery-edit"
       }
     }

@@ -17,10 +17,6 @@
       "en": "Edit routing rule",
       "fa": "ویرایش قاعده‌ی مسیریابی"
     },
-    "submitLabel": {
-      "en": "Save",
-      "fa": "ذخیره"
-    },
     "actionKey": "routing-rules-edit",
     "columns": 2,
     "warnOnLeave": true,

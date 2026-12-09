@@ -125,11 +125,7 @@
               },
               {
                 "key": "status",
-                "width": 120,
-                "header": {
-                  "en": "Status",
-                  "fa": "وضعیت"
-                }
+                "width": 120
               },
               {
                 "key": "version",
@@ -176,27 +172,15 @@
                   {
                     "key": "open",
                     "url": "/p/strategy-details?id={id}",
-                    "method": "get",
-                    "label": {
-                      "en": "Open",
-                      "fa": "باز کردن"
-                    }
+                    "method": "get"
                   },
                   {
                     "key": "edit",
                     "url": "/f/strategy/{id}",
                     "method": "get",
-                    "showWhen": "row.status != 'Retired'",
-                    "label": {
-                      "en": "Edit",
-                      "fa": "ویرایش"
-                    }
+                    "showWhen": "row.status != 'Retired'"
                   }
-                ],
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                }
+                ]
               }
             ],
             "newUrl": "/f/strategy",

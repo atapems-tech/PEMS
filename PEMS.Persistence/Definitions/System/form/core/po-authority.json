@@ -128,10 +128,6 @@
           "en": "Edit authority level",
           "fa": "ویرایش سطح اختیار"
         },
-        "submitLabel": {
-          "en": "Save",
-          "fa": "ذخیره"
-        },
         "actionKey": "po-authority-edit"
       }
     }

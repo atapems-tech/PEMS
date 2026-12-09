@@ -644,10 +644,6 @@
             "columns": [
               {
                 "key": "name",
-                "header": {
-                  "en": "Name",
-                  "fa": "نام"
-                },
                 "width": 240
               },
               {
@@ -688,10 +684,6 @@
             "columns": [
               {
                 "key": "order",
-                "header": {
-                  "en": "Order",
-                  "fa": "ترتیب"
-                },
                 "width": 80,
                 "type": "number"
               },
@@ -713,10 +705,6 @@
               },
               {
                 "key": "status",
-                "header": {
-                  "en": "Status",
-                  "fa": "وضعیت"
-                },
                 "width": 110,
                 "type": "badge",
                 "tones": {
@@ -882,10 +870,6 @@
               },
               {
                 "key": "_actions",
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                },
                 "type": "actions",
                 "width": 140,
                 "sortable": false,

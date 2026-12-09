@@ -89,10 +89,6 @@
           "en": "Edit organizational value",
           "fa": "ویرایش ارزش سازمانی"
         },
-        "submitLabel": {
-          "en": "Save",
-          "fa": "ذخیره"
-        },
         "actionKey": "productivity-value-edit",
         "warnOnLeave": true
       }

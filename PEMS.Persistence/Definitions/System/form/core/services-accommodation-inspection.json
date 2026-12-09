@@ -64,10 +64,6 @@
           "fa": "ویرایش: بازرسی اسکان",
           "en": "Edit: Accommodation inspection"
         },
-        "submitLabel": {
-          "fa": "ذخیره",
-          "en": "Save"
-        },
         "actionKey": "services-accommodation-inspection-edit"
       }
     }

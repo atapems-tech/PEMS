@@ -65,10 +65,6 @@
         },
         {
           "key": "description",
-          "header": {
-            "en": "Description",
-            "fa": "توضیحات"
-          },
           "width": 300
         },
         {
@@ -82,10 +78,6 @@
         },
         {
           "key": "_actions",
-          "header": {
-            "en": "Actions",
-            "fa": "عملیات"
-          },
           "type": "actions",
           "width": 280,
           "sortable": false,
@@ -93,19 +85,11 @@
           "actions": [
             {
               "key": "edit",
-              "label": {
-                "en": "Edit",
-                "fa": "ویرایش"
-              },
               "url": "/f/po-authority/{id}",
               "method": "get"
             },
             {
               "key": "toggle",
-              "label": {
-                "en": "Activate / deactivate",
-                "fa": "فعال / غیرفعال"
-              },
               "url": "/a/po-authority-toggle",
               "method": "post",
               "confirm": {

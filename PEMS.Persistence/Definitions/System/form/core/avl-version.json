@@ -151,10 +151,6 @@
           "fa": "ویرایش نسخه‌ی AVL",
           "en": "Edit AVL version"
         },
-        "submitLabel": {
-          "fa": "ذخیره",
-          "en": "Save"
-        },
         "actionKey": "avl-version-edit",
         "fields": {
           "authority": {

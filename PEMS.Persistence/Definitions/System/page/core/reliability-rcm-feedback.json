@@ -244,10 +244,6 @@
               },
               {
                 "key": "status",
-                "header": {
-                  "en": "Status",
-                  "fa": "وضعیت"
-                },
                 "width": 110
               },
               {
@@ -286,10 +282,6 @@
               },
               {
                 "key": "_actions",
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                },
                 "type": "actions",
                 "width": 220,
                 "sortable": false,
@@ -311,10 +303,6 @@
                   },
                   {
                     "key": "reject",
-                    "label": {
-                      "en": "Reject",
-                      "fa": "رد"
-                    },
                     "url": "/a/reliability-rcm-recommendation-reject",
                     "method": "post",
                     "confirm": {

@@ -144,10 +144,6 @@
           "fa": "ویرایش بسته‌ی برنامه‌ی تأمین",
           "en": "Edit plan package"
         },
-        "submitLabel": {
-          "fa": "ذخیره",
-          "en": "Save"
-        },
         "actionKey": "supply-plan-package-edit",
         "warnOnLeave": true
       }

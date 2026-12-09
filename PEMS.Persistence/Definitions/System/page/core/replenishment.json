@@ -426,10 +426,6 @@
               },
               {
                 "key": "status",
-                "header": {
-                  "en": "Status",
-                  "fa": "وضعیت"
-                },
                 "width": 120,
                 "type": "badge",
                 "tones": {
@@ -460,10 +456,6 @@
               },
               {
                 "key": "_actions",
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                },
                 "type": "actions",
                 "width": 140,
                 "sortable": false,
@@ -471,10 +463,6 @@
                 "actions": [
                   {
                     "key": "details",
-                    "label": {
-                      "en": "Details",
-                      "fa": "جزئیات"
-                    },
                     "url": "/p/replenishment-details?id={id}",
                     "method": "get"
                   }
@@ -758,10 +746,6 @@
                   },
                   {
                     "key": "number",
-                    "header": {
-                      "en": "Number",
-                      "fa": "شماره"
-                    },
                     "width": 160
                   },
                   {
@@ -808,10 +792,6 @@
                 "columns": [
                   {
                     "key": "date",
-                    "header": {
-                      "en": "Date",
-                      "fa": "تاریخ"
-                    },
                     "width": 160,
                     "type": "date"
                   },
@@ -834,10 +814,6 @@
                   },
                   {
                     "key": "status",
-                    "header": {
-                      "en": "Status",
-                      "fa": "وضعیت"
-                    },
                     "width": 180
                   },
                   {

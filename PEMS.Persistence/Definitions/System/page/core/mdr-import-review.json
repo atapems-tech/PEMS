@@ -118,11 +118,7 @@
                 "key": "status",
                 "width": 120,
                 "sortable": false,
-                "filterable": false,
-                "header": {
-                  "en": "Status",
-                  "fa": "وضعیت"
-                }
+                "filterable": false
               },
               {
                 "key": "_actions",
@@ -161,11 +157,7 @@
                       "fa": "بازگشت"
                     }
                   }
-                ],
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                }
+                ]
               }
             ]
           }
@@ -218,11 +210,7 @@
               },
               {
                 "key": "title",
-                "width": 260,
-                "header": {
-                  "en": "Title",
-                  "fa": "عنوان"
-                }
+                "width": 260
               },
               {
                 "key": "scope",
@@ -242,11 +230,7 @@
               },
               {
                 "key": "discipline",
-                "width": 110,
-                "header": {
-                  "en": "Discipline",
-                  "fa": "دیسیپلین"
-                }
+                "width": 110
               },
               {
                 "key": "revision",
@@ -339,11 +323,7 @@
                       "fa": "حذف از شمول"
                     }
                   }
-                ],
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                }
+                ]
               }
             ]
           }

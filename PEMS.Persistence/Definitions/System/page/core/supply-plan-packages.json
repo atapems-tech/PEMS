@@ -127,19 +127,11 @@
         },
         {
           "key": "isActive",
-          "header": {
-            "fa": "فعال",
-            "en": "Active"
-          },
           "width": 90,
           "type": "bool"
         },
         {
           "key": "_actions",
-          "header": {
-            "fa": "عملیات",
-            "en": "Actions"
-          },
           "type": "actions",
           "width": 240,
           "sortable": false,
@@ -147,19 +139,11 @@
           "actions": [
             {
               "key": "edit",
-              "label": {
-                "fa": "ویرایش",
-                "en": "Edit"
-              },
               "url": "/f/supply-plan-package/{id}",
               "method": "get"
             },
             {
               "key": "toggle",
-              "label": {
-                "fa": "فعال / غیرفعال",
-                "en": "Activate / deactivate"
-              },
               "url": "/a/supply-plan-package-toggle",
               "method": "post",
               "confirm": {

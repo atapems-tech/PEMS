@@ -143,10 +143,6 @@
           "fa": "ویرایش: مقدار شاخص",
           "en": "Edit: Indicator value"
         },
-        "submitLabel": {
-          "fa": "ذخیره",
-          "en": "Save"
-        },
         "actionKey": "corp-strategy-measurement-update",
         "warnOnLeave": true
       }

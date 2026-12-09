@@ -21,10 +21,6 @@
       "columns": [
         {
           "key": "type",
-          "header": {
-            "en": "Type",
-            "fa": "نوع"
-          },
           "width": 200
         },
         {
@@ -45,10 +41,6 @@
         },
         {
           "key": "_actions",
-          "header": {
-            "en": "Actions",
-            "fa": "عملیات"
-          },
           "type": "actions",
           "width": 110,
           "sortable": false,
@@ -56,10 +48,6 @@
           "actions": [
             {
               "key": "open",
-              "label": {
-                "en": "Open",
-                "fa": "باز کردن"
-              },
               "url": "{raw.url}",
               "method": "get"
             }

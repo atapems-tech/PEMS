@@ -291,10 +291,6 @@
               },
               {
                 "key": "status",
-                "header": {
-                  "en": "Status",
-                  "fa": "وضعیت"
-                },
                 "width": 110
               }
             ]
@@ -324,19 +320,11 @@
             "columns": [
               {
                 "key": "date",
-                "header": {
-                  "en": "Date",
-                  "fa": "تاریخ"
-                },
                 "width": 160,
                 "type": "date"
               },
               {
                 "key": "type",
-                "header": {
-                  "en": "Type",
-                  "fa": "نوع"
-                },
                 "width": 120
               },
               {
@@ -374,10 +362,6 @@
               },
               {
                 "key": "reason",
-                "header": {
-                  "en": "Reason",
-                  "fa": "دلیل"
-                },
                 "width": 240
               }
             ]

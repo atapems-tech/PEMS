@@ -84,10 +84,6 @@
           "fa": "ویرایش: هزینه‌ی اقدام",
           "en": "Edit: Action cost line"
         },
-        "submitLabel": {
-          "fa": "ذخیره",
-          "en": "Save"
-        },
         "actionKey": "corp-strategy-action-cost-update",
         "warnOnLeave": true
       }

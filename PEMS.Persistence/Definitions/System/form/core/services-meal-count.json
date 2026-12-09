@@ -54,10 +54,6 @@
           "fa": "ویرایش: آمار روزانه‌ی غذا",
           "en": "Edit: Daily meal count"
         },
-        "submitLabel": {
-          "fa": "ذخیره",
-          "en": "Save"
-        },
         "actionKey": "services-meal-count-edit"
       }
     }

@@ -17,10 +17,6 @@
       "en": "Edit confidence thresholds",
       "fa": "ویرایش آستانه‌های اطمینان"
     },
-    "submitLabel": {
-      "en": "Save",
-      "fa": "ذخیره"
-    },
     "actionKey": "routing-confidence-edit",
     "columns": 2,
     "warnOnLeave": true,

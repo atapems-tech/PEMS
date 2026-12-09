@@ -231,20 +231,12 @@
               {
                 "key": "title",
                 "subtitleKey": "project",
-                "width": 340,
-                "header": {
-                  "en": "Title",
-                  "fa": "عنوان"
-                }
+                "width": 340
               },
               {
                 "key": "project",
                 "hidden": true,
-                "width": 150,
-                "header": {
-                  "en": "Project",
-                  "fa": "پروژه"
-                }
+                "width": 150
               },
               {
                 "key": "area",
@@ -257,19 +249,11 @@
               },
               {
                 "key": "type",
-                "width": 110,
-                "header": {
-                  "en": "Type",
-                  "fa": "نوع"
-                }
+                "width": 110
               },
               {
                 "key": "discipline",
-                "width": 150,
-                "header": {
-                  "en": "Discipline",
-                  "fa": "دیسیپلین"
-                }
+                "width": 150
               },
               {
                 "key": "revision",
@@ -282,11 +266,7 @@
               {
                 "key": "status",
                 "width": 160,
-                "type": "badge",
-                "header": {
-                  "en": "Status",
-                  "fa": "وضعیت"
-                }
+                "type": "badge"
               },
               {
                 "key": "frozen",
@@ -326,11 +306,7 @@
                   {
                     "key": "edit",
                     "url": "/f/eng-doc-edit?id={id}",
-                    "method": "get",
-                    "label": {
-                      "en": "Edit",
-                      "fa": "ویرایش"
-                    }
+                    "method": "get"
                   },
                   {
                     "key": "view",
@@ -345,17 +321,9 @@
                     "key": "delete",
                     "url": "/f/eng-doc-delete?id={id}",
                     "method": "get",
-                    "tone": "danger",
-                    "label": {
-                      "en": "Delete",
-                      "fa": "حذف"
-                    }
+                    "tone": "danger"
                   }
-                ],
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                }
+                ]
               }
             ],
             "variant": "minimal",

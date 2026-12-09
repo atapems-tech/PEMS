@@ -88,10 +88,6 @@
           "en": "Edit project activity",
           "fa": "ویرایش فعالیت پروژه"
         },
-        "submitLabel": {
-          "en": "Save",
-          "fa": "ذخیره"
-        },
         "actionKey": "productivity-project-step-edit",
         "warnOnLeave": true
       }

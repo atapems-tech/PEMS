@@ -101,10 +101,6 @@
             "columns": [
               {
                 "key": "code",
-                "header": {
-                  "en": "Code",
-                  "fa": "کد"
-                },
                 "width": 110,
                 "href": "/p/indicators-indicator-details?id={id}"
               },

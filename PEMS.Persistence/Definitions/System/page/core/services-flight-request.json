@@ -87,10 +87,6 @@
         },
         {
           "key": "_actions",
-          "header": {
-            "fa": "عملیات",
-            "en": "Actions"
-          },
           "type": "actions",
           "width": 160,
           "sortable": false,
@@ -98,10 +94,6 @@
           "actions": [
             {
               "key": "edit",
-              "label": {
-                "fa": "ویرایش",
-                "en": "Edit"
-              },
               "url": "/f/services-flight-request/{id}",
               "method": "get"
             }

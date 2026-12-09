@@ -317,10 +317,6 @@
             "columns": [
               {
                 "key": "status",
-                "header": {
-                  "en": "Status",
-                  "fa": "وضعیت"
-                },
                 "width": 130
               },
               {
@@ -358,10 +354,6 @@
               },
               {
                 "key": "_actions",
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                },
                 "type": "actions",
                 "width": 100,
                 "sortable": false,
@@ -369,10 +361,6 @@
                 "actions": [
                   {
                     "key": "open",
-                    "label": {
-                      "en": "Open",
-                      "fa": "باز کردن"
-                    },
                     "url": "/p/criticality-assessment-details?id={id}",
                     "method": "get"
                   }

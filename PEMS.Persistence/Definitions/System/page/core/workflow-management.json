@@ -21,10 +21,6 @@
       "columns": [
         {
           "key": "name",
-          "header": {
-            "en": "Name",
-            "fa": "نام"
-          },
           "width": 260,
           "sortable": false,
           "filterable": false
@@ -51,10 +47,6 @@
         },
         {
           "key": "isActive",
-          "header": {
-            "en": "Active",
-            "fa": "فعال"
-          },
           "width": 90,
           "sortable": false,
           "filterable": false,
@@ -148,10 +140,6 @@
         },
         {
           "key": "_actions",
-          "header": {
-            "en": "Actions",
-            "fa": "عملیات"
-          },
           "type": "actions",
           "width": 520,
           "sortable": false,
@@ -159,19 +147,11 @@
           "actions": [
             {
               "key": "details",
-              "label": {
-                "en": "Details",
-                "fa": "جزئیات"
-              },
               "url": "/p/workflow-details?id={id}",
               "method": "get"
             },
             {
               "key": "edit",
-              "label": {
-                "en": "Edit",
-                "fa": "ویرایش"
-              },
               "url": "/f/workflow-definition-edit/{id}",
               "method": "get",
               "showWhen": "row.editable == true"

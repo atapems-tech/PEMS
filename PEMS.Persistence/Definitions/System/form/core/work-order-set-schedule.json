@@ -31,13 +31,7 @@
           "fa": "شناسه دستورکار"
         },
         "kind": "number",
-        "required": true,
-        "messages": {
-          "required": {
-            "en": "This field is required.",
-            "fa": "این فیلد الزامی است."
-          }
-        }
+        "required": true
       },
       {
         "name": "plannedStart",
@@ -46,13 +40,7 @@
           "fa": "شروع برنامه‌ریزی‌شده"
         },
         "kind": "dateTime",
-        "required": true,
-        "messages": {
-          "required": {
-            "en": "This field is required.",
-            "fa": "این فیلد الزامی است."
-          }
-        }
+        "required": true
       },
       {
         "name": "plannedFinish",
@@ -61,13 +49,7 @@
           "fa": "پایان برنامه‌ریزی‌شده"
         },
         "kind": "dateTime",
-        "required": true,
-        "messages": {
-          "required": {
-            "en": "This field is required.",
-            "fa": "این فیلد الزامی است."
-          }
-        }
+        "required": true
       }
     ]
   }

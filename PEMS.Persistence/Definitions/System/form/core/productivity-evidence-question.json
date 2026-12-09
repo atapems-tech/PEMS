@@ -141,10 +141,6 @@
           "en": "Edit evidence checklist question",
           "fa": "ویرایش پرسش چک‌لیست شواهد"
         },
-        "submitLabel": {
-          "en": "Save",
-          "fa": "ذخیره"
-        },
         "actionKey": "productivity-evidence-question-edit",
         "warnOnLeave": true
       }

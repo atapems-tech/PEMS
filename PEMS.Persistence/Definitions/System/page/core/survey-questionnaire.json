@@ -21,10 +21,6 @@
       "columns": [
         {
           "key": "title",
-          "header": {
-            "fa": "عنوان",
-            "en": "Title"
-          },
           "width": 260
         },
         {
@@ -46,10 +42,6 @@
         },
         {
           "key": "_actions",
-          "header": {
-            "fa": "عملیات",
-            "en": "Actions"
-          },
           "type": "actions",
           "width": 240,
           "sortable": false,
@@ -66,10 +58,6 @@
             },
             {
               "key": "edit",
-              "label": {
-                "fa": "ویرایش",
-                "en": "Edit"
-              },
               "url": "/f/survey-questionnaire/{id}",
               "method": "get"
             }
@@ -195,10 +183,6 @@
                   },
                   {
                     "key": "_actions",
-                    "header": {
-                      "fa": "عملیات",
-                      "en": "Actions"
-                    },
                     "type": "actions",
                     "width": 180,
                     "sortable": false,
@@ -206,19 +190,11 @@
                     "actions": [
                       {
                         "key": "edit",
-                        "label": {
-                          "fa": "ویرایش",
-                          "en": "Edit"
-                        },
                         "url": "/f/survey-question/{id}",
                         "method": "get"
                       },
                       {
                         "key": "delete",
-                        "label": {
-                          "fa": "حذف",
-                          "en": "Delete"
-                        },
                         "url": "/a/survey-question-delete",
                         "method": "post",
                         "confirm": {

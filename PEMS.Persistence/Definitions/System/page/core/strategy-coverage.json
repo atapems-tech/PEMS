@@ -252,11 +252,7 @@
               },
               {
                 "key": "name",
-                "width": 220,
-                "header": {
-                  "en": "Name",
-                  "fa": "نام"
-                }
+                "width": 220
               },
               {
                 "key": "equipmentClassName",
@@ -276,11 +272,7 @@
               },
               {
                 "key": "unit",
-                "width": 120,
-                "header": {
-                  "en": "Unit",
-                  "fa": "واحد"
-                }
+                "width": 120
               },
               {
                 "key": "criticalityClass",
@@ -300,17 +292,9 @@
                   {
                     "key": "open",
                     "url": "/p/strategy-tag?equipmentId={id}",
-                    "method": "get",
-                    "label": {
-                      "en": "Open",
-                      "fa": "باز کردن"
-                    }
+                    "method": "get"
                   }
-                ],
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                }
+                ]
               }
             ]
           }

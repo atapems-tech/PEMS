@@ -97,10 +97,6 @@
           "en": "Edit maintenance group",
           "fa": "ویرایش گروه تعمیراتی"
         },
-        "submitLabel": {
-          "en": "Save",
-          "fa": "ذخیره"
-        },
         "actionKey": "maintenance-groups-edit",
         "fields": {
           "code": {

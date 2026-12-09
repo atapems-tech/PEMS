@@ -110,11 +110,7 @@
                 "key": "status",
                 "width": 120,
                 "sortable": false,
-                "filterable": false,
-                "header": {
-                  "en": "Status",
-                  "fa": "وضعیت"
-                }
+                "filterable": false
               },
               {
                 "key": "_actions",
@@ -153,11 +149,7 @@
                       "fa": "بازگشت"
                     }
                   }
-                ],
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                }
+                ]
               }
             ]
           }
@@ -202,27 +194,15 @@
               },
               {
                 "key": "vendor",
-                "width": 180,
-                "header": {
-                  "en": "Vendor",
-                  "fa": "فروشنده"
-                }
+                "width": 180
               },
               {
                 "key": "type",
-                "width": 100,
-                "header": {
-                  "en": "Type",
-                  "fa": "نوع"
-                }
+                "width": 100
               },
               {
                 "key": "discipline",
-                "width": 110,
-                "header": {
-                  "en": "Discipline",
-                  "fa": "دیسیپلین"
-                }
+                "width": 110
               },
               {
                 "key": "revisions",
@@ -284,11 +264,7 @@
                       "fa": "حذف از شمول"
                     }
                   }
-                ],
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                }
+                ]
               }
             ]
           }

@@ -76,10 +76,6 @@
           "fa": "ویرایش ردیف: امتیاز معیار ارزیابی",
           "en": "Edit a row: Evaluation criterion score"
         },
-        "submitLabel": {
-          "fa": "ذخیره",
-          "en": "Save"
-        },
         "actionKey": "services-staff-evaluation-line-edit",
         "fields": {
           "evaluationId": null

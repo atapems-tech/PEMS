@@ -17,10 +17,6 @@
       "en": "Move a team node",
       "fa": "جابه‌جایی گره تیم"
     },
-    "submitLabel": {
-      "en": "Save",
-      "fa": "ذخیره"
-    },
     "actionKey": "team-node-move",
     "columns": 2,
     "fields": [

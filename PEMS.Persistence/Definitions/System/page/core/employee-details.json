@@ -579,10 +579,6 @@
               },
               {
                 "key": "_actions",
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                },
                 "type": "actions",
                 "width": 110,
                 "sortable": false,
@@ -590,10 +586,6 @@
                 "actions": [
                   {
                     "key": "remove",
-                    "label": {
-                      "en": "Remove",
-                      "fa": "حذف"
-                    },
                     "url": "/a/employee-skill-remove",
                     "method": "post",
                     "confirm": {
@@ -694,10 +686,6 @@
               },
               {
                 "key": "_actions",
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                },
                 "type": "actions",
                 "width": 110,
                 "sortable": false,
@@ -705,10 +693,6 @@
                 "actions": [
                   {
                     "key": "remove",
-                    "label": {
-                      "en": "Remove",
-                      "fa": "حذف"
-                    },
                     "url": "/a/employee-qualification-remove",
                     "method": "post",
                     "confirm": {
@@ -817,10 +801,6 @@
               },
               {
                 "key": "_actions",
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                },
                 "type": "actions",
                 "width": 110,
                 "sortable": false,
@@ -828,10 +808,6 @@
                 "actions": [
                   {
                     "key": "remove",
-                    "label": {
-                      "en": "Remove",
-                      "fa": "حذف"
-                    },
                     "url": "/a/employee-certification-remove",
                     "method": "post",
                     "confirm": {
@@ -1004,10 +980,6 @@
               },
               {
                 "key": "status",
-                "header": {
-                  "en": "Status",
-                  "fa": "وضعیت"
-                },
                 "width": 100
               }
             ]

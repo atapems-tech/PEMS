@@ -21,10 +21,6 @@
       "columns": [
         {
           "key": "number",
-          "header": {
-            "fa": "شماره",
-            "en": "Number"
-          },
           "width": 140
         },
         {
@@ -38,10 +34,6 @@
         },
         {
           "key": "unit",
-          "header": {
-            "fa": "واحد",
-            "en": "Unit"
-          },
           "width": 150
         },
         {
@@ -70,18 +62,10 @@
         },
         {
           "key": "status",
-          "header": {
-            "fa": "وضعیت",
-            "en": "Status"
-          },
           "width": 140
         },
         {
           "key": "_actions",
-          "header": {
-            "fa": "عملیات",
-            "en": "Actions"
-          },
           "type": "actions",
           "width": 220,
           "sortable": false,
@@ -98,10 +82,6 @@
             },
             {
               "key": "edit",
-              "label": {
-                "fa": "ویرایش",
-                "en": "Edit"
-              },
               "url": "/f/services-travel-cost-claim/{id}",
               "method": "get"
             }
@@ -251,10 +231,6 @@
                   },
                   {
                     "key": "_actions",
-                    "header": {
-                      "fa": "عملیات",
-                      "en": "Actions"
-                    },
                     "type": "actions",
                     "width": 180,
                     "sortable": false,
@@ -262,19 +238,11 @@
                     "actions": [
                       {
                         "key": "edit",
-                        "label": {
-                          "fa": "ویرایش",
-                          "en": "Edit"
-                        },
                         "url": "/f/services-travel-cost-line/{id}",
                         "method": "get"
                       },
                       {
                         "key": "delete",
-                        "label": {
-                          "fa": "حذف",
-                          "en": "Delete"
-                        },
                         "url": "/a/services-travel-cost-line-delete",
                         "method": "post",
                         "confirm": {

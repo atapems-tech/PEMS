@@ -42,12 +42,6 @@
         },
         "kind": "select",
         "required": true,
-        "messages": {
-          "required": {
-            "en": "This field is required.",
-            "fa": "این فیلد الزامی است."
-          }
-        },
         "optionsFrom": "strategy-bulk-classes"
       },
       {
@@ -67,12 +61,6 @@
         },
         "kind": "select",
         "required": true,
-        "messages": {
-          "required": {
-            "en": "This field is required.",
-            "fa": "این فیلد الزامی است."
-          }
-        },
         "optionsFrom": "strategy-form-modes-opts",
         "dependsOn": "equipmentClassId",
         "dependsSource": "strategy-form-modes",
@@ -116,12 +104,6 @@
         },
         "kind": "select",
         "required": true,
-        "messages": {
-          "required": {
-            "en": "This field is required.",
-            "fa": "این فیلد الزامی است."
-          }
-        },
         "options": [
           {
             "value": "Hidden",
@@ -177,12 +159,6 @@
         },
         "kind": "select",
         "required": true,
-        "messages": {
-          "required": {
-            "en": "This field is required.",
-            "fa": "این فیلد الزامی است."
-          }
-        },
         "options": [
           {
             "value": "Preventive",
@@ -545,12 +521,6 @@
         },
         "kind": "textArea",
         "required": true,
-        "messages": {
-          "required": {
-            "en": "This field is required.",
-            "fa": "این فیلد الزامی است."
-          }
-        },
         "minLength": 20,
         "span": 2
       },
@@ -585,10 +555,6 @@
         "title": {
           "en": "Maintenance strategy",
           "fa": "استراتژی نگهداری"
-        },
-        "submitLabel": {
-          "en": "Save",
-          "fa": "ذخیره"
         },
         "load": {
           "model": "StrategyForm",

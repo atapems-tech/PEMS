@@ -17,10 +17,6 @@
       "en": "Change the version of a binding",
       "fa": "تغییر نسخه‌ی اتصال"
     },
-    "submitLabel": {
-      "en": "Save",
-      "fa": "ذخیره"
-    },
     "actionKey": "workflow-binding-change",
     "columns": 2,
     "warnOnLeave": true,

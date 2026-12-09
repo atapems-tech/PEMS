@@ -21,18 +21,10 @@
       "columns": [
         {
           "key": "code",
-          "header": {
-            "en": "Code",
-            "fa": "کد"
-          },
           "width": 180
         },
         {
           "key": "name",
-          "header": {
-            "en": "Name",
-            "fa": "نام"
-          },
           "width": 180
         },
         {
@@ -61,19 +53,11 @@
         },
         {
           "key": "isActive",
-          "header": {
-            "en": "Active",
-            "fa": "فعال"
-          },
           "width": 90,
           "type": "bool"
         },
         {
           "key": "_actions",
-          "header": {
-            "en": "Actions",
-            "fa": "عملیات"
-          },
           "type": "actions",
           "width": 260,
           "sortable": false,
@@ -81,19 +65,11 @@
           "actions": [
             {
               "key": "edit",
-              "label": {
-                "en": "Edit",
-                "fa": "ویرایش"
-              },
               "url": "/f/productivity-assessment-service/{id}",
               "method": "get"
             },
             {
               "key": "toggle",
-              "label": {
-                "en": "Activate / deactivate",
-                "fa": "فعال / غیرفعال"
-              },
               "url": "/a/productivity-assessment-service-toggle",
               "method": "post",
               "confirm": {

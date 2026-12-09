@@ -251,11 +251,7 @@
                 "key": "status",
                 "width": 140,
                 "sortable": false,
-                "filterable": false,
-                "header": {
-                  "en": "Status",
-                  "fa": "وضعیت"
-                }
+                "filterable": false
               },
               {
                 "key": "_actions",
@@ -268,11 +264,7 @@
                     "key": "edit",
                     "url": "/f/letter-compose/{id}",
                     "method": "get",
-                    "showWhen": "row.canEdit == true",
-                    "label": {
-                      "en": "Edit",
-                      "fa": "ویرایش"
-                    }
+                    "showWhen": "row.canEdit == true"
                   },
                   {
                     "key": "submit",
@@ -306,11 +298,7 @@
                     "key": "approve",
                     "url": "/a/letter-approve",
                     "method": "post",
-                    "showWhen": "row.canApprove == true",
-                    "label": {
-                      "en": "Approve",
-                      "fa": "تأیید"
-                    }
+                    "showWhen": "row.canApprove == true"
                   },
                   {
                     "key": "return",
@@ -327,11 +315,7 @@
                     "url": "/f/letter-reject?letterId={id}",
                     "method": "get",
                     "showWhen": "row.canApprove == true",
-                    "tone": "danger",
-                    "label": {
-                      "en": "Reject",
-                      "fa": "رد"
-                    }
+                    "tone": "danger"
                   },
                   {
                     "key": "issue",
@@ -468,11 +452,7 @@
                       "fa": "تاریخچه"
                     }
                   }
-                ],
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                }
+                ]
               }
             ]
           }
@@ -550,19 +530,11 @@
             "columns": [
               {
                 "key": "type",
-                "width": 90,
-                "header": {
-                  "en": "Type",
-                  "fa": "نوع"
-                }
+                "width": 90
               },
               {
                 "key": "name",
-                "width": 260,
-                "header": {
-                  "en": "Name",
-                  "fa": "نام"
-                }
+                "width": 260
               },
               {
                 "key": "read",
@@ -594,11 +566,7 @@
                       "fa": "علامت خوانده‌شده"
                     }
                   }
-                ],
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                }
+                ]
               }
             ]
           }
@@ -655,11 +623,7 @@
               },
               {
                 "key": "status",
-                "width": 110,
-                "header": {
-                  "en": "Status",
-                  "fa": "وضعیت"
-                }
+                "width": 110
               },
               {
                 "key": "referredBy",
@@ -736,11 +700,7 @@
                       "fa": "علامت خوانده‌شده"
                     }
                   }
-                ],
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                }
+                ]
               }
             ]
           }
@@ -807,17 +767,9 @@
                     "confirm": {
                       "en": "Remove this file from the letter?",
                       "fa": "این فایل از نامه حذف شود؟"
-                    },
-                    "label": {
-                      "en": "Remove",
-                      "fa": "حذف"
                     }
                   }
-                ],
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                }
+                ]
               }
             ]
           }
@@ -850,11 +802,7 @@
               {
                 "key": "order",
                 "width": 70,
-                "type": "number",
-                "header": {
-                  "en": "Order",
-                  "fa": "ترتیب"
-                }
+                "type": "number"
               },
               {
                 "key": "approver",
@@ -866,11 +814,7 @@
               },
               {
                 "key": "status",
-                "width": 110,
-                "header": {
-                  "en": "Status",
-                  "fa": "وضعیت"
-                }
+                "width": 110
               },
               {
                 "key": "decided",
@@ -915,11 +859,7 @@
                       "fa": "تخصیص مجدد"
                     }
                   }
-                ],
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                }
+                ]
               }
             ]
           }
@@ -1012,11 +952,7 @@
             "columns": [
               {
                 "key": "name",
-                "width": 220,
-                "header": {
-                  "en": "Name",
-                  "fa": "نام"
-                }
+                "width": 220
               },
               {
                 "key": "_actions",
@@ -1029,17 +965,9 @@
                     "key": "remove",
                     "url": "/f/letter-detach-tag?letterId={{params.id}}&tagId={id}",
                     "method": "get",
-                    "tone": "danger",
-                    "label": {
-                      "en": "Remove",
-                      "fa": "حذف"
-                    }
+                    "tone": "danger"
                   }
-                ],
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                }
+                ]
               }
             ]
           }
@@ -1156,11 +1084,7 @@
               },
               {
                 "key": "type",
-                "width": 140,
-                "header": {
-                  "en": "Type",
-                  "fa": "نوع"
-                }
+                "width": 140
               },
               {
                 "key": "description",

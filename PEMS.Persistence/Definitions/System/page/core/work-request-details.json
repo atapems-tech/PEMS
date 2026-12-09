@@ -246,10 +246,6 @@
             "columns": [
               {
                 "key": "status",
-                "header": {
-                  "en": "Status",
-                  "fa": "وضعیت"
-                },
                 "width": 120,
                 "sortable": false,
                 "filterable": false
@@ -266,10 +262,6 @@
               },
               {
                 "key": "_actions",
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                },
                 "type": "actions",
                 "width": 300,
                 "sortable": false,
@@ -317,10 +309,6 @@
                   },
                   {
                     "key": "reject",
-                    "label": {
-                      "en": "Reject",
-                      "fa": "رد"
-                    },
                     "url": "/f/work-request-reject?id={id}",
                     "method": "get",
                     "showWhen": "row.canReject == true",
@@ -351,10 +339,6 @@
             "columns": [
               {
                 "key": "order",
-                "header": {
-                  "en": "Order",
-                  "fa": "ترتیب"
-                },
                 "width": 80,
                 "sortable": false,
                 "filterable": false,
@@ -444,10 +428,6 @@
               },
               {
                 "key": "_actions",
-                "header": {
-                  "en": "Actions",
-                  "fa": "عملیات"
-                },
                 "type": "actions",
                 "width": 300,
                 "sortable": false,
@@ -529,10 +509,6 @@
               },
               {
                 "key": "reason",
-                "header": {
-                  "en": "Reason",
-                  "fa": "دلیل"
-                },
                 "width": 300,
                 "sortable": false,
                 "filterable": false
@@ -591,10 +567,6 @@
               },
               {
                 "key": "reason",
-                "header": {
-                  "en": "Reason",
-                  "fa": "دلیل"
-                },
                 "width": 320,
                 "sortable": false,
                 "filterable": false

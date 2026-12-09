@@ -90,10 +90,6 @@
             "columns": [
               {
                 "key": "code",
-                "header": {
-                  "en": "Code",
-                  "fa": "کد"
-                },
                 "width": 130
               },
               {
@@ -122,10 +118,6 @@
               },
               {
                 "key": "description",
-                "header": {
-                  "en": "Description",
-                  "fa": "توضیحات"
-                },
                 "width": 240
               },
               {

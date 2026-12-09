@@ -18,10 +18,6 @@
       "en": "Labor rate",
       "fa": "نرخ دستمزد"
     },
-    "submitLabel": {
-      "en": "Save",
-      "fa": "ذخیره"
-    },
     "actionKey": "employee-labor-rate",
     "columns": 2,
     "fields": [

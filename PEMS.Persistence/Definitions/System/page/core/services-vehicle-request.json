@@ -21,10 +21,6 @@
       "columns": [
         {
           "key": "number",
-          "header": {
-            "fa": "شماره",
-            "en": "Number"
-          },
           "width": 140
         },
         {
@@ -46,10 +42,6 @@
         },
         {
           "key": "unit",
-          "header": {
-            "fa": "واحد",
-            "en": "Unit"
-          },
           "width": 140
         },
         {
@@ -103,18 +95,10 @@
         },
         {
           "key": "status",
-          "header": {
-            "fa": "وضعیت",
-            "en": "Status"
-          },
           "width": 130
         },
         {
           "key": "_actions",
-          "header": {
-            "fa": "عملیات",
-            "en": "Actions"
-          },
           "type": "actions",
           "width": 160,
           "sortable": false,

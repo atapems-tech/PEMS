@@ -226,10 +226,6 @@
             "columns": [
               {
                 "key": "status",
-                "header": {
-                  "fa": "وضعیت",
-                  "en": "Status"
-                },
                 "width": 160
               },
               {

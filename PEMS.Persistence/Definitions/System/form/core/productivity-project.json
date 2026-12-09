@@ -215,10 +215,6 @@
           "en": "Edit improvement project",
           "fa": "ویرایش پروژه‌ی بهبود"
         },
-        "submitLabel": {
-          "en": "Save",
-          "fa": "ذخیره"
-        },
         "actionKey": "productivity-project-edit",
         "warnOnLeave": true
       }

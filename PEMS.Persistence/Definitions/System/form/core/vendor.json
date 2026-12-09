@@ -23,12 +23,6 @@
         },
         "kind": "text",
         "required": true,
-        "messages": {
-          "required": {
-            "en": "This field is required.",
-            "fa": "این فیلد الزامی است."
-          }
-        },
         "maxLength": 200,
         "span": 2
       },
@@ -95,10 +89,6 @@
         "title": {
           "en": "Vendor",
           "fa": "فروشنده"
-        },
-        "submitLabel": {
-          "en": "Save",
-          "fa": "ذخیره"
         },
         "actionKey": "vendor-edit"
       }

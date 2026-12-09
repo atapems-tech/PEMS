@@ -117,10 +117,6 @@
           "en": "Edit redesign candidate",
           "fa": "ویرایش نامزد بازطراحی"
         },
-        "submitLabel": {
-          "en": "Save",
-          "fa": "ذخیره"
-        },
         "actionKey": "productivity-redesign-edit",
         "warnOnLeave": true
       }
