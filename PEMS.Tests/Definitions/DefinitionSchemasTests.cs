@@ -120,7 +120,7 @@ public sealed class DefinitionSchemasTests
 
         var options = provider.ComponentOptions(page, "/regions/header/0/options");
         Assert.NotNull(options);
-        Assert.Equal("/", options.Value.Rest);
+        Assert.Equal("/", options.Value.Under);
         Assert.Contains(options.Value.Declared, p => p.Name == "href" && p.Type == DefinitionValueTypes.Text);
         Assert.Contains(options.Value.Declared, p => p.Name == "label" && p.Type == DefinitionValueTypes.Texts);
         Assert.Null(provider.ComponentOptions(page, "/regions/header/1/options"));   // a component definition has no manifest here
