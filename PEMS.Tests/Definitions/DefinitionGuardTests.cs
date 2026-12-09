@@ -18,6 +18,15 @@ public class DefinitionGuardTests
     private static HashSet<string> PageKeys(List<(string Kind, string Key, string Text)> all)
         => all.Where(x => x.Kind == "page").SelectMany(x => System.Text.Json.Nodes.JsonNode.Parse(x.Text)?["payload"]?["details"] is System.Text.Json.Nodes.JsonObject ? new[] { x.Key, x.Key + "-details" } : new[] { x.Key }).ToHashSet();
 
+    /// <summary>The action keys: the stored actions, and (SCRUM-1236) every conventional key {recordType}-{verb} of a shipped record type, which the engine derives without a file.</summary>
+    private static HashSet<string> ActionKeys(List<(string Kind, string Key, string Text)> all)
+    {
+        var types = all.Where(x => x.Kind == "record-type").Select(x => x.Key).ToHashSet(StringComparer.Ordinal);
+        var keys = all.Where(x => x.Kind == "action").Select(x => x.Key).ToHashSet(StringComparer.Ordinal);
+        foreach (var t in types) foreach (var verb in new[] { "create", "edit", "update", "toggle", "delete" }) keys.Add(t + "-" + verb);
+        return keys;
+    }
+
     private static List<(string Kind, string Key, string Text)> All()
     {
         var list = new List<(string, string, string)>();
@@ -84,7 +93,7 @@ public class DefinitionGuardTests
         {
             ["/p/"] = PageKeys(all),
             ["/f/"] = all.Where(x => x.Kind == "form").Select(x => x.Key).ToHashSet(),
-            ["/a/"] = all.Where(x => x.Kind == "action").Select(x => x.Key).ToHashSet(),
+            ["/a/"] = ActionKeys(all),
             ["/d/"] = all.Where(x => x.Kind == "data-source").Select(x => x.Key).ToHashSet()
         };
         var broken = new List<string>();

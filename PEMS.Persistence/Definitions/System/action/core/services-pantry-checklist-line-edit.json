@@ -12,27 +12,13 @@
     "en": "Edit a row: Pantry checklist item"
   },
   "payload": {
-    "kind": "handler",
-    "handler": "record.update",
+    "kind": "convention",
+    "redirectBack": true,
     "parameters": {
-      "recordType": "services-pantry-checklist-line",
-      "map": {
-        "itemId": "itemId",
-        "frequencyId": "frequencyId",
-        "rating": "rating",
-        "remarks": "remarks"
-      },
       "required": [
-        "itemId",
         "frequencyId",
         "rating"
       ]
-    },
-    "success": {
-      "fa": "ذخیره شد.",
-      "en": "Saved."
-    },
-    "redirect": "/p/services-pantry-checklist",
-    "redirectBack": true
+    }
   }
 }

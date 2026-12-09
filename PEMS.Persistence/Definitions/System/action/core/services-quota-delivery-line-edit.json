@@ -12,26 +12,7 @@
     "en": "Edit a row: Quota item delivered"
   },
   "payload": {
-    "kind": "handler",
-    "handler": "record.update",
-    "parameters": {
-      "recordType": "services-quota-delivery-line",
-      "map": {
-        "itemId": "itemId",
-        "quantity": "quantity",
-        "confirmed": "confirmed",
-        "note": "note"
-      },
-      "required": [
-        "itemId",
-        "quantity"
-      ]
-    },
-    "success": {
-      "fa": "ذخیره شد.",
-      "en": "Saved."
-    },
-    "redirect": "/p/services-quota-delivery",
+    "kind": "convention",
     "redirectBack": true
   }
 }

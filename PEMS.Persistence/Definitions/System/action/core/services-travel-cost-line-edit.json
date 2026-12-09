@@ -12,33 +12,7 @@
     "en": "Edit a travel cost row"
   },
   "payload": {
-    "kind": "handler",
-    "handler": "record.update",
-    "parameters": {
-      "recordType": "services-travel-cost-line",
-      "map": {
-        "tripDate": "tripDate",
-        "person": "person",
-        "origin": "origin",
-        "destination": "destination",
-        "natureId": "natureId",
-        "amount": "amount",
-        "notes": "notes"
-      },
-      "required": [
-        "tripDate",
-        "person",
-        "origin",
-        "destination",
-        "natureId",
-        "amount"
-      ]
-    },
-    "success": {
-      "fa": "ذخیره شد.",
-      "en": "Saved."
-    },
-    "redirect": "/p/services-travel-cost-claim",
+    "kind": "convention",
     "redirectBack": true
   }
 }

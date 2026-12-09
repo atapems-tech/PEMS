@@ -12,30 +12,7 @@
     "en": "Edit a question"
   },
   "payload": {
-    "kind": "handler",
-    "handler": "record.update",
-    "parameters": {
-      "recordType": "survey-question",
-      "map": {
-        "itemOrder": "itemOrder",
-        "kindId": "kindId",
-        "text": "text",
-        "textFa": "textFa",
-        "groupName": "groupName",
-        "groupNameFa": "groupNameFa",
-        "scaleMax": "scaleMax",
-        "weight": "weight"
-      },
-      "required": [
-        "text",
-        "kindId"
-      ]
-    },
-    "success": {
-      "fa": "ذخیره شد.",
-      "en": "Saved."
-    },
-    "redirect": "/p/survey-questionnaire",
+    "kind": "convention",
     "redirectBack": true
   }
 }

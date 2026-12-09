@@ -12,20 +12,11 @@
     "en": "Delete a route leg"
   },
   "payload": {
-    "kind": "handler",
-    "handler": "record.delete",
-    "parameters": {
-      "recordType": "services-taxi-leg"
-    },
+    "kind": "convention",
     "confirm": {
       "fa": "این مسیر حذف شود؟",
       "en": "Delete this leg?"
     },
-    "success": {
-      "fa": "مسیر حذف شد.",
-      "en": "Leg deleted."
-    },
-    "redirect": "/p/services-taxi-request",
     "redirectBack": true
   }
 }

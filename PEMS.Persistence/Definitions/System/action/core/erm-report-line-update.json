@@ -12,25 +12,8 @@
     "en": "Updates a row (the posted id names it)."
   },
   "payload": {
-    "kind": "handler",
-    "handler": "record.update",
+    "kind": "convention",
     "parameters": {
-      "recordType": "erm-report-line",
-      "map": {
-        "reportId": "reportId",
-        "code": "code",
-        "unitId": "unitId",
-        "entryType": "entryType",
-        "description": "description",
-        "descriptionFa": "descriptionFa",
-        "rpn": "rpn",
-        "level": "level",
-        "strategy": "strategy",
-        "entryStatus": "entryStatus"
-      },
-      "required": [
-        "reportId"
-      ],
       "unique": [
         {
           "fields": [
@@ -42,11 +25,6 @@
           }
         }
       ]
-    },
-    "success": {
-      "fa": "ذخیره شد.",
-      "en": "Saved."
-    },
-    "redirect": "/p/erm-report-line"
+    }
   }
 }

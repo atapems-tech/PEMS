@@ -12,31 +12,7 @@
     "en": "Edit a row: Meal count of a unit"
   },
   "payload": {
-    "kind": "handler",
-    "handler": "record.update",
-    "parameters": {
-      "recordType": "services-meal-count-line",
-      "map": {
-        "unit": "unit",
-        "headcount": "headcount",
-        "siteBreakfast": "siteBreakfast",
-        "siteLunch": "siteLunch",
-        "siteDinner": "siteDinner",
-        "siteNight": "siteNight",
-        "accBreakfast": "accBreakfast",
-        "accLunch": "accLunch",
-        "accDinner": "accDinner",
-        "note": "note"
-      },
-      "required": [
-        "unit"
-      ]
-    },
-    "success": {
-      "fa": "ذخیره شد.",
-      "en": "Saved."
-    },
-    "redirect": "/p/services-meal-count",
+    "kind": "convention",
     "redirectBack": true
   }
 }

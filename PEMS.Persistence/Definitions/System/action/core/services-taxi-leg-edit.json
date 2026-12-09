@@ -12,29 +12,7 @@
     "en": "Edit a route leg"
   },
   "payload": {
-    "kind": "handler",
-    "handler": "record.update",
-    "parameters": {
-      "recordType": "services-taxi-leg",
-      "map": {
-        "legId": "legId",
-        "origin": "origin",
-        "destination": "destination",
-        "timeFrom": "timeFrom",
-        "timeTo": "timeTo",
-        "note": "note"
-      },
-      "required": [
-        "legId",
-        "origin",
-        "destination"
-      ]
-    },
-    "success": {
-      "fa": "ذخیره شد.",
-      "en": "Saved."
-    },
-    "redirect": "/p/services-taxi-request",
+    "kind": "convention",
     "redirectBack": true
   }
 }

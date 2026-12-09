@@ -12,25 +12,12 @@
     "en": "Edit a row: Evaluation criterion score"
   },
   "payload": {
-    "kind": "handler",
-    "handler": "record.update",
+    "kind": "convention",
+    "redirectBack": true,
     "parameters": {
-      "recordType": "services-staff-evaluation-line",
-      "map": {
-        "criterionId": "criterionId",
-        "score": "score",
-        "note": "note"
-      },
       "required": [
-        "criterionId",
         "score"
       ]
-    },
-    "success": {
-      "fa": "ذخیره شد.",
-      "en": "Saved."
-    },
-    "redirect": "/p/services-staff-evaluation",
-    "redirectBack": true
+    }
   }
 }

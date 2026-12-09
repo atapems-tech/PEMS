@@ -12,27 +12,12 @@
     "en": "Add a row: Evaluation criterion score"
   },
   "payload": {
-    "kind": "handler",
-    "handler": "record.create",
+    "kind": "convention",
+    "redirectBack": true,
     "parameters": {
-      "recordType": "services-staff-evaluation-line",
-      "map": {
-        "evaluationId": "evaluationId",
-        "criterionId": "criterionId",
-        "score": "score",
-        "note": "note"
-      },
       "required": [
-        "evaluationId",
-        "criterionId",
         "score"
       ]
-    },
-    "success": {
-      "fa": "ردیف اضافه شد.",
-      "en": "Row added."
-    },
-    "redirect": "/p/services-staff-evaluation",
-    "redirectBack": true
+    }
   }
 }

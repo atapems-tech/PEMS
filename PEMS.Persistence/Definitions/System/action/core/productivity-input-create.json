@@ -12,26 +12,8 @@
     "fa": "ثبت ورودی بهبود."
   },
   "payload": {
-    "kind": "handler",
-    "handler": "record.create",
+    "kind": "convention",
     "parameters": {
-      "recordType": "productivity-input",
-      "map": {
-        "inputDate": "inputDate",
-        "source": "source",
-        "unit": "unit",
-        "description": "description",
-        "decision": "decision",
-        "reason": "reason",
-        "projectId": "projectId"
-      },
-      "required": [
-        "source",
-        "description"
-      ],
-      "defaults": {
-        "inputDate": "$now"
-      },
       "deny": [
         {
           "when": "(values.decision == 'REFERRED' or values.decision == 'REJECTED') and (values.reason == null or values.reason == '')",
@@ -41,11 +23,6 @@
           }
         }
       ]
-    },
-    "success": {
-      "en": "Improvement input saved.",
-      "fa": "ورودی بهبود ثبت شد."
-    },
-    "redirect": "/p/productivity-inputs"
+    }
   }
 }

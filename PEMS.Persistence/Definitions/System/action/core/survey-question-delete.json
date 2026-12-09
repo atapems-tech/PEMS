@@ -12,20 +12,11 @@
     "en": "Delete a question"
   },
   "payload": {
-    "kind": "handler",
-    "handler": "record.delete",
-    "parameters": {
-      "recordType": "survey-question"
-    },
+    "kind": "convention",
     "confirm": {
       "fa": "این پرسش حذف شود؟ دوره‌های ساخته‌شده نسخه‌ی خود را نگه می‌دارند.",
       "en": "Delete this question? Campaigns already created keep their own copy."
     },
-    "success": {
-      "fa": "پرسش حذف شد.",
-      "en": "Question deleted."
-    },
-    "redirect": "/p/survey-questionnaire",
     "redirectBack": true
   }
 }
