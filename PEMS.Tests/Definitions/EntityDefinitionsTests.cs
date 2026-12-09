@@ -1517,6 +1517,41 @@ public sealed class EntityDefinitionsTests
         .Add<Crew>("CrewId", e => e.Read("Crews.View").Readable("Code", "Name", "IsActive").ReadFields("Crews.Pick", "Name"))
         .Add<CrewMember>("CrewMemberId", e => e.Read("Members.View").Readable("CrewId", "EmployeeId", "IsActive").ReadFields("Members.Pick", "CrewId", "EmployeeId").ReadFields("Members.Few", "EmployeeId"));
 
+    // SCRUM-1190: a default sort through a reference (crew members by crew name)
+    [Fact]
+    public async Task A_grid_sorts_by_a_field_of_a_referenced_row_and_refuses_it_under_a_grant()
+    {
+        var (scopes, db) = Setup();
+        using (var ctx = PemsDbContextFactory.CreateInMemory(db))
+        {
+            ctx.Crews.AddRange(new Crew { CrewId = 1, Code = "Z", Name = "Zulu", IsActive = true }, new Crew { CrewId = 2, Code = "A", Name = "Alpha", IsActive = true });
+            ctx.CrewMembers.AddRange(new CrewMember { CrewMemberId = 1, CrewId = 1, EmployeeId = 7, RoleId = 1 }, new CrewMember { CrewMemberId = 2, CrewId = 2, EmployeeId = 8, RoleId = 1 },
+                new CrewMember { CrewMemberId = 3, CrewId = 1, EmployeeId = 9, RoleId = 1 });
+            ctx.SaveChanges();
+        }
+        GridDataRequest Request(string sort) => new(GridRequest.FromQuery([]), "en", ["x"], "x",
+            new Dictionary<string, string?> { ["entity"] = "CrewMember", ["fields"] = """["CrewId","EmployeeId"]""", ["search"] = "[]", ["sort"] = sort });
+        async Task<int[]> Ids(IServiceScopeFactory s, string sort) => (await new EntityGridProvider(s, Related).QueryAsync(Request(sort), CancellationToken.None)).Items
+            .Cast<Dictionary<string, object?>>().Select(r => Convert.ToInt32(r["crewMemberId"], CultureInfo.InvariantCulture)).ToArray();
+
+        Assert.Equal([2, 1, 3], await Ids(scopes, """["Crew.Name"]"""));      // Alpha first, then the key
+        Assert.Equal([1, 3, 2], await Ids(scopes, """["-Crew.Name"]"""));
+        // a read grant (Members.Pick, not Members.View): the path is refused; a crew the user may not read: unauthorized
+        await Assert.ThrowsAsync<GridQueryException>(() => new EntityGridProvider(Share(p => p is "Members.Pick" or "Crews.View", db), Related).QueryAsync(Request("""["Crew.Name"]"""), CancellationToken.None));
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(() => new EntityGridProvider(Share(p => p != "Crews.View" && p != "Crews.Pick", db), Related).QueryAsync(Request("""["Crew.Name"]"""), CancellationToken.None));
+
+        string[] Codes(string sort) => new EntityGridProvider(null!, Related).ValidateParameters(JsonNode.Parse($$"""{ "entity": "CrewMember", "fields": ["CrewId"], "sort": {{sort}} }""")!.AsObject())
+            .Select(e => e.Pointer + " " + e.Code).ToArray();
+        Assert.Empty(Codes("""["-Crew.Name"]"""));
+        Assert.Equal(["/sort not-exposed"], Codes("""["Crew.Missing"]"""));
+        Assert.Equal(["/sort not-exposed"], Codes("""["Nope.Name"]"""));
+        Assert.Equal(["/sort not-exposed"], Codes("""["Crew.Name.More"]"""));
+    }
+
+    /// <summary>A scope factory over an existing in-memory database with another access rule.</summary>
+    private static IServiceScopeFactory Share(Func<string?, bool> allow, string db)
+        => new ServiceCollection().AddScoped(_ => PemsDbContextFactory.CreateInMemory(db)).AddSingleton<IDefinitionAccess>(new Access(allow)).BuildServiceProvider().GetRequiredService<IServiceScopeFactory>();
+
     private static async Task<string[]> MemberLabels(IServiceScopeFactory scopes, EntityCatalog catalog, string label)
         => (await new EntityOptionsProvider(scopes, catalog).LoadAsync(new DataSourceRequest("en", ["x"], "x",
             new Dictionary<string, string?> { ["entity"] = "CrewMember", ["value"] = "CrewMemberId", ["label"] = label }), CancellationToken.None)).Select(o => o.Label.Resolve(new CultureInfo("en"))).ToArray();
