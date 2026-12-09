@@ -95,7 +95,6 @@ public sealed class HelpArticleKind : IDefinitionKind
                 if (v["legend"] is { } legend) DataSourceDefinitionKind.CheckLabel(legend, $"{at}/legend", errors);
             }
         }
-        return errors;
     }
 
     public IReadOnlyList<DefinitionRef> References(string payloadJson)
