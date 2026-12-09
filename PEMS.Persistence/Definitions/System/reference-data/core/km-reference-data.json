@@ -1,0 +1,1261 @@
+{
+  "kind": "reference-data",
+  "key": "km-reference-data",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "داده‌های مرجع مدیریت دانش",
+    "en": "Knowledge management reference data"
+  },
+  "description": {
+    "fa": "فهرست‌های مقادیر و ردیف‌های نمونه این ماژول؛ هر فهرست کلید خود را نگه می‌دارد",
+    "en": "The value lists and sample rows of this module; each list keeps its own key"
+  },
+  "payload": {
+    "lists": [
+      {
+        "key": "km-category",
+        "list": "km-category",
+        "recordType": "km-category",
+        "owner": "platform",
+        "rows": [
+          {
+            "key": "DK-01",
+            "values": {
+              "code": "DK-01",
+              "title": "Operations and production",
+              "titleFa": "بهره‌برداری و تولید",
+              "priority": 1
+            }
+          },
+          {
+            "key": "DK-02",
+            "values": {
+              "code": "DK-02",
+              "title": "Maintenance and reliability",
+              "titleFa": "نگهداری و قابلیت اطمینان",
+              "priority": 1
+            }
+          },
+          {
+            "key": "DK-03",
+            "values": {
+              "code": "DK-03",
+              "title": "Engineering and projects",
+              "titleFa": "مهندسی و پروژه",
+              "priority": 2
+            }
+          },
+          {
+            "key": "DK-04",
+            "values": {
+              "code": "DK-04",
+              "title": "Health, safety and environment",
+              "titleFa": "ایمنی، بهداشت و محیط‌زیست",
+              "priority": 3
+            }
+          },
+          {
+            "key": "DK-05",
+            "values": {
+              "code": "DK-05",
+              "title": "Supply, commerce and sales",
+              "titleFa": "تأمین، بازرگانی و فروش",
+              "priority": 2
+            }
+          },
+          {
+            "key": "DK-06",
+            "values": {
+              "code": "DK-06",
+              "title": "Laboratory and quality control",
+              "titleFa": "آزمایشگاه و کنترل کیفیت",
+              "priority": 2
+            }
+          },
+          {
+            "key": "DK-07",
+            "values": {
+              "code": "DK-07",
+              "title": "Information technology and systems",
+              "titleFa": "فناوری اطلاعات و سامانه‌ها",
+              "priority": 3
+            }
+          },
+          {
+            "key": "DK-08",
+            "values": {
+              "code": "DK-08",
+              "title": "People and learning",
+              "titleFa": "منابع انسانی و یادگیری",
+              "priority": 3
+            }
+          },
+          {
+            "key": "DK-09",
+            "values": {
+              "code": "DK-09",
+              "title": "Finance and legal",
+              "titleFa": "مالی و حقوقی",
+              "priority": 3
+            }
+          },
+          {
+            "key": "DK-10",
+            "values": {
+              "code": "DK-10",
+              "title": "Excellence, productivity and change",
+              "titleFa": "تعالی، بهره‌وری و تحول",
+              "priority": 2
+            }
+          }
+        ]
+      },
+      {
+        "key": "km-criterion",
+        "list": "km-criterion",
+        "recordType": "km-criterion",
+        "owner": "platform",
+        "rows": [
+          {
+            "key": "SC-1",
+            "values": {
+              "code": "SC-1",
+              "title": "Economic saving",
+              "titleFa": "صرفه‌ی اقتصادی",
+              "maxScore": 32
+            }
+          },
+          {
+            "key": "SC-2",
+            "values": {
+              "code": "SC-2",
+              "title": "Product and service quality",
+              "titleFa": "کیفیت محصول و خدمت",
+              "maxScore": 20
+            }
+          },
+          {
+            "key": "SC-3",
+            "values": {
+              "code": "SC-3",
+              "title": "Better work processes",
+              "titleFa": "بهبود فرآیندهای کاری",
+              "maxScore": 20
+            }
+          },
+          {
+            "key": "SC-4",
+            "values": {
+              "code": "SC-4",
+              "title": "Health, safety and environment",
+              "titleFa": "ایمنی، بهداشت و محیط‌زیست",
+              "maxScore": 20
+            }
+          },
+          {
+            "key": "SC-5",
+            "values": {
+              "code": "SC-5",
+              "title": "Teamwork and working conditions",
+              "titleFa": "کار گروهی و شرایط کار",
+              "maxScore": 12
+            }
+          },
+          {
+            "key": "SC-6",
+            "values": {
+              "code": "SC-6",
+              "title": "Completeness and feasibility",
+              "titleFa": "کامل و قابل‌اجرا بودن",
+              "maxScore": 12
+            }
+          },
+          {
+            "key": "SC-7",
+            "values": {
+              "code": "SC-7",
+              "title": "Beyond job duties",
+              "titleFa": "فراتر از وظایف شغلی",
+              "maxScore": 10
+            }
+          }
+        ]
+      },
+      {
+        "key": "km-exit-check",
+        "list": "km-exit-check",
+        "recordType": "km-exit-check",
+        "owner": "platform",
+        "rows": [
+          {
+            "key": "KC-1",
+            "values": {
+              "code": "KC-1",
+              "title": "Knowledge documents handed over",
+              "titleFa": "مستندات دانش تحویل شده است",
+              "displayOrder": 10
+            }
+          },
+          {
+            "key": "KC-2",
+            "values": {
+              "code": "KC-2",
+              "title": "Successor named and briefed",
+              "titleFa": "جانشین تعیین و توجیه شده است",
+              "displayOrder": 20
+            }
+          },
+          {
+            "key": "KC-3",
+            "values": {
+              "code": "KC-3",
+              "title": "Evidence of transfer recorded",
+              "titleFa": "شواهد انتقال ثبت شده است",
+              "displayOrder": 30
+            }
+          }
+        ]
+      },
+      {
+        "key": "km-indicators",
+        "list": "km-indicators",
+        "recordType": "indicators-indicator",
+        "owner": "application",
+        "rows": [
+          {
+            "key": "KM-IND-01",
+            "values": {
+              "code": "KM-01",
+              "process": "Knowledge management",
+              "name": "Critical knowledge items documented in the knowledge bank (%)",
+              "nameFa": "درصد دانش‌های حیاتی دارای فرم مستند در بانک دانش",
+              "formula": "Documented critical knowledge items / all critical knowledge items in the knowledge map x 100",
+              "uom": "%",
+              "direction": "DIRECTION__UP",
+              "period": "PERIOD__QUARTER",
+              "source": "SOURCE__PROPOSED",
+              "approval": "APPROVAL__DRAFT"
+            }
+          },
+          {
+            "key": "KM-IND-02",
+            "values": {
+              "code": "KM-02",
+              "process": "Knowledge management",
+              "name": "Key employees with a knowledge transfer plan (%)",
+              "nameFa": "درصد کارکنان کلیدی دارای برنامه‌ی انتقال دانش",
+              "formula": "Key employees leaving within three years who have a transfer plan or an interview / all such key employees x 100",
+              "uom": "%",
+              "direction": "DIRECTION__UP",
+              "period": "PERIOD__QUARTER",
+              "source": "SOURCE__PROPOSED",
+              "approval": "APPROVAL__DRAFT"
+            }
+          },
+          {
+            "key": "KM-IND-03",
+            "values": {
+              "code": "KM-03",
+              "process": "Knowledge management",
+              "name": "Lessons learned approved in the quarter",
+              "nameFa": "تعداد درس‌آموخته‌ی تأییدشده در فصل",
+              "formula": "Count of lessons learned approved in the quarter",
+              "uom": "count",
+              "direction": "DIRECTION__UP",
+              "period": "PERIOD__QUARTER",
+              "source": "SOURCE__PROPOSED",
+              "approval": "APPROVAL__DRAFT"
+            }
+          },
+          {
+            "key": "KM-IND-04",
+            "values": {
+              "code": "KM-04",
+              "process": "Knowledge management",
+              "name": "Knowledge-sharing sessions held against plan (%)",
+              "nameFa": "درصد جلسات اشتراک دانش برگزارشده نسبت به برنامه",
+              "formula": "Sessions held / planned sessions due x 100",
+              "uom": "%",
+              "direction": "DIRECTION__UP",
+              "period": "PERIOD__QUARTER",
+              "source": "SOURCE__PROPOSED",
+              "approval": "APPROVAL__DRAFT"
+            }
+          },
+          {
+            "key": "KM-IND-05",
+            "values": {
+              "code": "KM-05",
+              "process": "Knowledge management",
+              "name": "Suggestions and critiques answered on time (%)",
+              "nameFa": "درصد پیشنهادها و انتقادات پاسخ‌داده‌شده در مهلت",
+              "formula": "Items answered within the deadline / items due x 100",
+              "uom": "%",
+              "direction": "DIRECTION__UP",
+              "period": "PERIOD__QUARTER",
+              "source": "SOURCE__PROPOSED",
+              "approval": "APPROVAL__DRAFT"
+            }
+          },
+          {
+            "key": "KM-IND-06",
+            "values": {
+              "code": "KM-06",
+              "process": "Knowledge management",
+              "name": "Accepted suggestions implemented (%)",
+              "nameFa": "درصد پیشنهادهای پذیرفته‌شده‌ی اجراشده",
+              "formula": "Implemented suggestions / accepted suggestions x 100",
+              "uom": "%",
+              "direction": "DIRECTION__UP",
+              "period": "PERIOD__YEAR",
+              "source": "SOURCE__PROPOSED",
+              "approval": "APPROVAL__DRAFT"
+            }
+          },
+          {
+            "key": "KM-IND-07",
+            "values": {
+              "code": "KM-07",
+              "process": "Knowledge management",
+              "name": "Knowledge management maturity level (1-5)",
+              "nameFa": "نمره‌ی بلوغ مدیریت دانش (۱ تا ۵)",
+              "formula": "Overall level of the latest approved maturity assessment (the lowest level whose criteria are all met)",
+              "uom": "level",
+              "direction": "DIRECTION__UP",
+              "period": "PERIOD__YEAR",
+              "source": "SOURCE__PROPOSED",
+              "approval": "APPROVAL__DRAFT"
+            }
+          }
+        ]
+      },
+      {
+        "key": "km-maturity-criteria",
+        "list": "km-maturity-criteria",
+        "recordType": "maturity-criterion",
+        "owner": "application",
+        "rows": [
+          {
+            "key": "KM-MC-1-1",
+            "values": {
+              "process": "Knowledge management",
+              "subProcess": "1 Knowledge strategy and critical knowledge identification",
+              "level": 1,
+              "criterion": "Critical knowledge has not been identified.",
+              "criterionFa": "دانش‌های حیاتی شناسایی نشده‌اند."
+            }
+          },
+          {
+            "key": "KM-MC-1-2",
+            "values": {
+              "process": "Knowledge management",
+              "subProcess": "1 Knowledge strategy and critical knowledge identification",
+              "level": 2,
+              "criterion": "A method and a critical knowledge map form exist; a first list is available.",
+              "criterionFa": "روش و فرم نقشه‌ی دانش تدوین شده؛ فهرست اولیه موجود است."
+            }
+          },
+          {
+            "key": "KM-MC-1-3",
+            "values": {
+              "process": "Knowledge management",
+              "subProcess": "1 Knowledge strategy and critical knowledge identification",
+              "level": 3,
+              "criterion": "The knowledge map and the key employee list are complete for priority-1 units and updated every year.",
+              "criterionFa": "نقشه‌ی دانش و فهرست کارکنان کلیدی برای واحدهای اولویت ۱ تکمیل و سالانه به‌روز می‌شود."
+            }
+          },
+          {
+            "key": "KM-MC-1-4",
+            "values": {
+              "process": "Knowledge management",
+              "subProcess": "1 Knowledge strategy and critical knowledge identification",
+              "level": 4,
+              "criterion": "Knowledge loss risk is monitored and documentation coverage is reported.",
+              "criterionFa": "ریسک خروج دانش پایش و پوشش مستندسازی گزارش می‌شود."
+            }
+          },
+          {
+            "key": "KM-MC-1-5",
+            "values": {
+              "process": "Knowledge management",
+              "subProcess": "1 Knowledge strategy and critical knowledge identification",
+              "level": 5,
+              "criterion": "The knowledge map is used in workforce planning and in strategy.",
+              "criterionFa": "نقشه‌ی دانش در برنامه‌ریزی نیروی انسانی و استراتژی به‌کار می‌رود."
+            }
+          },
+          {
+            "key": "KM-MC-2-1",
+            "values": {
+              "process": "Knowledge management",
+              "subProcess": "2 Knowledge capture and lessons learned",
+              "level": 1,
+              "criterion": "Knowledge is recorded case by case, without a common form.",
+              "criterionFa": "ثبت دانش موردی و بدون فرم یکسان است."
+            }
+          },
+          {
+            "key": "KM-MC-2-2",
+            "values": {
+              "process": "Knowledge management",
+              "subProcess": "2 Knowledge capture and lessons learned",
+              "level": 2,
+              "criterion": "A standard method and forms for lessons learned and tacit knowledge interviews exist; few real cases yet.",
+              "criterionFa": "روش و فرم استاندارد درس‌آموخته و مصاحبه‌ی دانش ضمنی تدوین شده؛ هنوز مورد واقعی کم است."
+            }
+          },
+          {
+            "key": "KM-MC-2-3",
+            "values": {
+              "process": "Knowledge management",
+              "subProcess": "2 Knowledge capture and lessons learned",
+              "level": 3,
+              "criterion": "Lessons learned and interviews are recorded and reviewed to plan.",
+              "criterionFa": "درس‌آموخته‌ها و مصاحبه‌ها طبق برنامه ثبت و ارزیابی می‌شوند."
+            }
+          },
+          {
+            "key": "KM-MC-2-4",
+            "values": {
+              "process": "Knowledge management",
+              "subProcess": "2 Knowledge capture and lessons learned",
+              "level": 4,
+              "criterion": "Documentation coverage of employees close to leaving is monitored.",
+              "criterionFa": "پوشش مستندسازی کارکنان در آستانه‌ی خروج پایش می‌شود."
+            }
+          },
+          {
+            "key": "KM-MC-2-5",
+            "values": {
+              "process": "Knowledge management",
+              "subProcess": "2 Knowledge capture and lessons learned",
+              "level": 5,
+              "criterion": "Recording knowledge is part of closing every project or event and of daily culture.",
+              "criterionFa": "ثبت دانش بخشی از پایان هر پروژه/رخداد و فرهنگ روزمره است."
+            }
+          },
+          {
+            "key": "KM-MC-3-1",
+            "values": {
+              "process": "Knowledge management",
+              "subProcess": "3 Knowledge bank organisation and upkeep",
+              "level": 1,
+              "criterion": "There is no knowledge bank, or it is scattered.",
+              "criterionFa": "بانک دانش وجود ندارد یا پراکنده است."
+            }
+          },
+          {
+            "key": "KM-MC-3-2",
+            "values": {
+              "process": "Knowledge management",
+              "subProcess": "3 Knowledge bank organisation and upkeep",
+              "level": 2,
+              "criterion": "The classification and structure of the knowledge bank are defined and a first index is built.",
+              "criterionFa": "طبقه‌بندی و ساختار بانک دانش تعریف و نمایه‌ی اولیه ساخته شده است."
+            }
+          },
+          {
+            "key": "KM-MC-3-3",
+            "values": {
+              "process": "Knowledge management",
+              "subProcess": "3 Knowledge bank organisation and upkeep",
+              "level": 3,
+              "criterion": "The knowledge bank, with controlled access and linked to document control, is available to every unit.",
+              "criterionFa": "بانک دانش با دسترسی کنترل‌شده و پیوند با کنترل اسناد در دسترس همه‌ی واحدهاست."
+            }
+          },
+          {
+            "key": "KM-MC-3-4",
+            "values": {
+              "process": "Knowledge management",
+              "subProcess": "3 Knowledge bank organisation and upkeep",
+              "level": 4,
+              "criterion": "Use of the knowledge bank is measured and a yearly review is done.",
+              "criterionFa": "استفاده از بانک دانش اندازه‌گیری و بازنگری سالانه انجام می‌شود."
+            }
+          },
+          {
+            "key": "KM-MC-3-5",
+            "values": {
+              "process": "Knowledge management",
+              "subProcess": "3 Knowledge bank organisation and upkeep",
+              "level": 5,
+              "criterion": "The knowledge bank (and, where justified, a dedicated tool) is integrated with the organisation's systems.",
+              "criterionFa": "بانک دانش (و در صورت توجیه، نرم‌افزار تخصصی) یکپارچه با سامانه‌های سازمان است."
+            }
+          },
+          {
+            "key": "KM-MC-4-1",
+            "values": {
+              "process": "Knowledge management",
+              "subProcess": "4 Knowledge sharing and use",
+              "level": 1,
+              "criterion": "Knowledge sharing is spontaneous.",
+              "criterionFa": "اشتراک دانش خودجوش است."
+            }
+          },
+          {
+            "key": "KM-MC-4-2",
+            "values": {
+              "process": "Knowledge management",
+              "subProcess": "4 Knowledge sharing and use",
+              "level": 2,
+              "criterion": "A plan of sharing sessions and a report template exist.",
+              "criterionFa": "برنامه‌ی جلسات اشتراک و قالب گزارش تدوین شده است."
+            }
+          },
+          {
+            "key": "KM-MC-4-3",
+            "values": {
+              "process": "Knowledge management",
+              "subProcess": "4 Knowledge sharing and use",
+              "level": 3,
+              "criterion": "Sessions and workshops are held to plan and knowledge is included in the training plan.",
+              "criterionFa": "جلسات و کارگاه‌ها طبق برنامه برگزار می‌شود و دانش در برنامه‌ی آموزشی لحاظ می‌شود."
+            }
+          },
+          {
+            "key": "KM-MC-4-4",
+            "values": {
+              "process": "Knowledge management",
+              "subProcess": "4 Knowledge sharing and use",
+              "level": 4,
+              "criterion": "The effect of using knowledge (fewer errors, less time) is measured.",
+              "criterionFa": "اثر به‌کارگیری دانش (کاهش خطا/زمان) اندازه‌گیری می‌شود."
+            }
+          },
+          {
+            "key": "KM-MC-4-5",
+            "values": {
+              "process": "Knowledge management",
+              "subProcess": "4 Knowledge sharing and use",
+              "level": 5,
+              "criterion": "Communities of practice are active and feedback on knowledge use is recorded.",
+              "criterionFa": "جامعه‌های تخصصی فعال و بازخورد به‌کارگیری ثبت می‌شود."
+            }
+          },
+          {
+            "key": "KM-MC-5-1",
+            "values": {
+              "process": "Knowledge management",
+              "subProcess": "5 Suggestions and critiques system",
+              "level": 1,
+              "criterion": "The suggestions system is not active.",
+              "criterionFa": "نظام پیشنهادها فعال نیست."
+            }
+          },
+          {
+            "key": "KM-MC-5-2",
+            "values": {
+              "process": "Knowledge management",
+              "subProcess": "5 Suggestions and critiques system",
+              "level": 2,
+              "criterion": "The instruction and the suggestion and critique forms are written and issued.",
+              "criterionFa": "دستورالعمل و فرم‌های پیشنهاد/انتقاد تدوین و ابلاغ شده است."
+            }
+          },
+          {
+            "key": "KM-MC-5-3",
+            "values": {
+              "process": "Knowledge management",
+              "subProcess": "5 Suggestions and critiques system",
+              "level": 3,
+              "criterion": "Suggestions are received, scored with the saving model and the criteria table, answered on time, and the result is sent to HR for reward.",
+              "criterionFa": "پیشنهادها دریافت، با مدل صرفه‌ی اقتصادی و جدول معیارها امتیاز داده و در مهلت پاسخ داده می‌شود و نتیجه برای پاداش به منابع انسانی ارسال می‌شود."
+            }
+          },
+          {
+            "key": "KM-MC-5-4",
+            "values": {
+              "process": "Knowledge management",
+              "subProcess": "5 Suggestions and critiques system",
+              "level": 4,
+              "criterion": "Participation and implementation indicators of suggestions are monitored.",
+              "criterionFa": "شاخص‌های مشارکت و اجرای پیشنهادها پایش می‌شود."
+            }
+          },
+          {
+            "key": "KM-MC-5-5",
+            "values": {
+              "process": "Knowledge management",
+              "subProcess": "5 Suggestions and critiques system",
+              "level": 5,
+              "criterion": "Implemented suggestions feed the knowledge bank and continual improvement.",
+              "criterionFa": "پیشنهادهای اجراشده به بانک دانش و بهبود مستمر وارد می‌شوند."
+            }
+          },
+          {
+            "key": "KM-MC-6-1",
+            "values": {
+              "process": "Knowledge management",
+              "subProcess": "6 Assessment, maturity and improvement",
+              "level": 1,
+              "criterion": "There is no measurement or reporting.",
+              "criterionFa": "سنجش و گزارشی وجود ندارد."
+            }
+          },
+          {
+            "key": "KM-MC-6-2",
+            "values": {
+              "process": "Knowledge management",
+              "subProcess": "6 Assessment, maturity and improvement",
+              "level": 2,
+              "criterion": "Indicators are defined and the maturity assessment form is written.",
+              "criterionFa": "شاخص‌ها تعریف و فرم ارزیابی بلوغ تدوین شده است."
+            }
+          },
+          {
+            "key": "KM-MC-6-3",
+            "values": {
+              "process": "Knowledge management",
+              "subProcess": "6 Assessment, maturity and improvement",
+              "level": 3,
+              "criterion": "Indicators are reported every quarter and maturity is assessed every year.",
+              "criterionFa": "شاخص‌ها فصلی گزارش و بلوغ سالانه ارزیابی می‌شود."
+            }
+          },
+          {
+            "key": "KM-MC-6-4",
+            "values": {
+              "process": "Knowledge management",
+              "subProcess": "6 Assessment, maturity and improvement",
+              "level": 4,
+              "criterion": "Results are reviewed in management review and improvement actions are followed up.",
+              "criterionFa": "نتایج در بازنگری مدیریت بررسی و اقدام ارتقا پیگیری می‌شود."
+            }
+          },
+          {
+            "key": "KM-MC-6-5",
+            "values": {
+              "process": "Knowledge management",
+              "subProcess": "6 Assessment, maturity and improvement",
+              "level": 5,
+              "criterion": "The model is compared with others and improved continually.",
+              "criterionFa": "مقایسه با دیگران و بهبود مستمر مدل انجام می‌شود."
+            }
+          }
+        ]
+      },
+      {
+        "key": "km-question",
+        "list": "km-question",
+        "recordType": "km-question",
+        "owner": "platform",
+        "rows": [
+          {
+            "key": "IQ-1",
+            "values": {
+              "code": "IQ-1",
+              "title": "What are your key tasks and decisions?",
+              "titleFa": "وظایف و تصمیم‌های کلیدی شما چیست؟",
+              "displayOrder": 10
+            }
+          },
+          {
+            "key": "IQ-2",
+            "values": {
+              "code": "IQ-2",
+              "title": "Which warning signs do you watch for?",
+              "titleFa": "به چه نشانه‌های هشداری توجه می‌کنید؟",
+              "displayOrder": 20
+            }
+          },
+          {
+            "key": "IQ-3",
+            "values": {
+              "code": "IQ-3",
+              "title": "What are the most common problems and their fixes?",
+              "titleFa": "رایج‌ترین مشکلات و راه‌حل‌هایشان چیست؟",
+              "displayOrder": 30
+            }
+          },
+          {
+            "key": "IQ-4",
+            "values": {
+              "code": "IQ-4",
+              "title": "Which exceptions are not in the procedures?",
+              "titleFa": "چه استثناهایی در روش‌ها نیامده است؟",
+              "displayOrder": 40
+            }
+          },
+          {
+            "key": "IQ-5",
+            "values": {
+              "code": "IQ-5",
+              "title": "Which informal contacts are needed to get things done?",
+              "titleFa": "چه ارتباط‌های غیررسمی برای انجام کار لازم است؟",
+              "displayOrder": 50
+            }
+          },
+          {
+            "key": "IQ-6",
+            "values": {
+              "code": "IQ-6",
+              "title": "Which knowledge should be documented first?",
+              "titleFa": "کدام دانش باید زودتر مستند شود؟",
+              "displayOrder": 60
+            }
+          }
+        ]
+      },
+      {
+        "key": "km-rejection-reason",
+        "list": "km-rejection-reason",
+        "recordType": "km-rejection-reason",
+        "owner": "platform",
+        "rows": [
+          {
+            "key": "duplicate",
+            "values": {
+              "code": "duplicate",
+              "title": "Duplicate or already in progress",
+              "titleFa": "تکراری یا در دست اجرا"
+            }
+          },
+          {
+            "key": "not-feasible",
+            "values": {
+              "code": "not-feasible",
+              "title": "Not feasible",
+              "titleFa": "غیرقابل‌اجرا"
+            }
+          },
+          {
+            "key": "no-economic-case",
+            "values": {
+              "code": "no-economic-case",
+              "title": "No economic justification",
+              "titleFa": "فاقد توجیه اقتصادی"
+            }
+          },
+          {
+            "key": "own-duty",
+            "values": {
+              "code": "own-duty",
+              "title": "Part of the author's own job",
+              "titleFa": "جزو وظیفه‌ی ارائه‌دهنده"
+            }
+          },
+          {
+            "key": "expired",
+            "values": {
+              "code": "expired",
+              "title": "More than three months after referral",
+              "titleFa": "بیش از سه ماه پس از ارجاع"
+            }
+          },
+          {
+            "key": "critique-only",
+            "values": {
+              "code": "critique-only",
+              "title": "Critique without a solution",
+              "titleFa": "صرفاً انتقادی بدون راه‌حل"
+            }
+          },
+          {
+            "key": "out-of-scope",
+            "values": {
+              "code": "out-of-scope",
+              "title": "Outside the organisation's field",
+              "titleFa": "خارج از حوزه‌ی کاری سازمان"
+            }
+          }
+        ]
+      },
+      {
+        "key": "km-sample-1-critical-items",
+        "list": "km-sample-1-critical-items",
+        "recordType": "km-critical-item",
+        "owner": "application",
+        "sample": true,
+        "rows": [
+          {
+            "key": "KN-DEMO-01",
+            "values": {
+              "code": "KN-DEMO-01",
+              "unit": "Unit A",
+              "unitFa": "واحد الف",
+              "categoryId": "DK-01",
+              "title": "Start-up sequence of the main line after a long stop",
+              "titleFa": "توالی راه‌اندازی خط اصلی پس از توقف طولانی",
+              "description": "Sample description of the knowledge: start-up sequence of the main line after a long stop.",
+              "descriptionFa": "شرح نمونه‌ی دانش: توالی راه‌اندازی خط اصلی پس از توقف طولانی.",
+              "knowledgeType": "Tacit",
+              "knowledgeTypeFa": "ضمنی",
+              "importance": 5,
+              "lossProbability": 4,
+              "lossRisk": 20,
+              "priority": 1,
+              "mapStatus": "Identified",
+              "mapStatusFa": "شناسایی‌شده"
+            }
+          },
+          {
+            "key": "KN-DEMO-02",
+            "values": {
+              "code": "KN-DEMO-02",
+              "unit": "Unit B",
+              "unitFa": "واحد ب",
+              "categoryId": "DK-02",
+              "title": "Vibration diagnosis of rotating equipment",
+              "titleFa": "عیب‌یابی ارتعاش تجهیزات دوار",
+              "description": "Sample description of the knowledge: vibration diagnosis of rotating equipment.",
+              "descriptionFa": "شرح نمونه‌ی دانش: عیب‌یابی ارتعاش تجهیزات دوار.",
+              "knowledgeType": "Tacit",
+              "knowledgeTypeFa": "ضمنی",
+              "importance": 4,
+              "lossProbability": 3,
+              "lossRisk": 12,
+              "priority": 2,
+              "mapStatus": "Documented",
+              "mapStatusFa": "مستندشده"
+            }
+          },
+          {
+            "key": "KN-DEMO-03",
+            "values": {
+              "code": "KN-DEMO-03",
+              "unit": "Unit C",
+              "unitFa": "واحد ج",
+              "categoryId": "DK-05",
+              "title": "Qualifying an alternative supplier for a spare part",
+              "titleFa": "صلاحیت‌سنجی تأمین‌کننده‌ی جایگزین برای یک قطعه",
+              "description": "Sample description of the knowledge: qualifying an alternative supplier for a spare part.",
+              "descriptionFa": "شرح نمونه‌ی دانش: صلاحیت‌سنجی تأمین‌کننده‌ی جایگزین برای یک قطعه.",
+              "knowledgeType": "Explicit",
+              "knowledgeTypeFa": "صریح",
+              "importance": 3,
+              "lossProbability": 2,
+              "lossRisk": 6,
+              "priority": 3,
+              "mapStatus": "Identified",
+              "mapStatusFa": "شناسایی‌شده"
+            }
+          }
+        ]
+      },
+      {
+        "key": "km-sample-2-key-employees",
+        "list": "km-sample-2-key-employees",
+        "recordType": "km-key-employee",
+        "owner": "application",
+        "sample": true,
+        "rows": [
+          {
+            "key": "KE-DEMO-01",
+            "values": {
+              "code": "KE-DEMO-01",
+              "person": "demo.keyemployee",
+              "jobTitle": "Senior shift supervisor (sample)",
+              "jobTitleFa": "سرپرست ارشد شیفت (نمونه)",
+              "unit": "Unit A",
+              "unitFa": "واحد الف",
+              "exitYear": 1406,
+              "remainingYears": 1,
+              "transferPriority": 1,
+              "successor": "demo.successor",
+              "transferStatus": "InProgress",
+              "transferStatusFa": "در جریان"
+            }
+          }
+        ]
+      },
+      {
+        "key": "km-sample-3-key-knowledge",
+        "list": "km-sample-3-key-knowledge",
+        "recordType": "km-key-knowledge",
+        "owner": "application",
+        "sample": true,
+        "rows": [
+          {
+            "key": "KK-DEMO-01",
+            "values": {
+              "keyEmployeeId": "KE-DEMO-01",
+              "criticalItemId": "KN-DEMO-01"
+            }
+          }
+        ]
+      },
+      {
+        "key": "km-sample-4-lessons",
+        "list": "km-sample-4-lessons",
+        "recordType": "km-lesson",
+        "owner": "application",
+        "sample": true,
+        "rows": [
+          {
+            "key": "LL-DEMO-01",
+            "values": {
+              "code": "LL-DEMO-01",
+              "subject": "Check spare seals before a planned stop",
+              "subjectFa": "بررسی آب‌بندهای یدکی پیش از توقف برنامه‌ریزی‌شده",
+              "experience": "During a sample planned stop the work waited two days for seals that were assumed to be in stock.",
+              "experienceFa": "در یک توقف برنامه‌ریزی‌شده‌ی نمونه، کار دو روز منتظر آب‌بندهایی ماند که گمان می‌شد در انبار است.",
+              "lesson": "Confirm critical spares physically one week before any planned stop.",
+              "lessonFa": "قطعات یدکی حیاتی را یک هفته پیش از هر توقف برنامه‌ریزی‌شده به‌صورت فیزیکی بررسی کنید.",
+              "kind": "Problem",
+              "kindFa": "مسئله",
+              "sourceKind": "Shutdown",
+              "sourceKindFa": "توقف برنامه‌ریزی‌شده",
+              "impact": 3,
+              "repeatability": 3,
+              "rank": 9,
+              "categoryId": "DK-02",
+              "unit": "Unit A",
+              "unitFa": "واحد الف"
+            }
+          },
+          {
+            "key": "LL-DEMO-02",
+            "values": {
+              "code": "LL-DEMO-02",
+              "subject": "Short daily handover note between shifts",
+              "subjectFa": "یادداشت کوتاه تحویل روزانه بین شیفت‌ها",
+              "experience": "A sample team used a five-line handover note and repeated questions between shifts dropped.",
+              "experienceFa": "یک تیم نمونه از یادداشت تحویل پنج‌خطی استفاده کرد و پرسش‌های تکراری بین شیفت‌ها کم شد.",
+              "lesson": "Use a fixed five-line handover template at every shift change.",
+              "lessonFa": "در هر تعویض شیفت از قالب ثابت پنج‌خطی تحویل استفاده کنید.",
+              "kind": "BestPractice",
+              "kindFa": "بهترین روش",
+              "sourceKind": "ProblemSolving",
+              "sourceKindFa": "حل مسئله",
+              "impact": 2,
+              "repeatability": 3,
+              "rank": 6,
+              "categoryId": "DK-01",
+              "unit": "Unit A",
+              "unitFa": "واحد الف"
+            }
+          }
+        ]
+      },
+      {
+        "key": "km-sample-5-bank-items",
+        "list": "km-sample-5-bank-items",
+        "recordType": "km-bank-item",
+        "owner": "application",
+        "sample": true,
+        "rows": [
+          {
+            "key": "KB-DEMO-01",
+            "values": {
+              "code": "KB-DEMO-01",
+              "title": "Planned stop spare-parts checklist (sample)",
+              "titleFa": "چک‌لیست قطعات یدکی توقف برنامه‌ریزی‌شده (نمونه)",
+              "categoryId": "DK-02",
+              "itemKind": "Lesson",
+              "itemKindFa": "درس‌آموخته",
+              "unit": "Unit A",
+              "unitFa": "واحد الف",
+              "accessLevel": "Internal",
+              "accessLevelFa": "داخلی",
+              "origin": "LL-DEMO-01",
+              "itemStatus": "Published",
+              "itemStatusFa": "منتشرشده"
+            }
+          }
+        ]
+      },
+      {
+        "key": "km-sample-6-suggestions",
+        "list": "km-sample-6-suggestions",
+        "recordType": "km-suggestion",
+        "owner": "application",
+        "sample": true,
+        "rows": [
+          {
+            "key": "SG-DEMO-01",
+            "values": {
+              "code": "SG-DEMO-01",
+              "kind": "Suggestion",
+              "kindFa": "پیشنهاد",
+              "channel": "Electronic",
+              "channelFa": "سامانه",
+              "anonymous": false,
+              "unit": "Unit B",
+              "unitFa": "واحد ب",
+              "title": "Reuse cleaned filter housings",
+              "titleFa": "استفاده‌ی مجدد از بدنه‌ی فیلترهای تمیزشده",
+              "currentSituation": "Sample current situation.",
+              "currentSituationFa": "وضع موجود نمونه.",
+              "proposal": "Sample proposal: reuse cleaned filter housings.",
+              "proposalFa": "پیشنهاد نمونه: استفاده‌ی مجدد از بدنه‌ی فیلترهای تمیزشده.",
+              "quantitative": true,
+              "costBefore": 120,
+              "costAfter": 70,
+              "yearlyQuantity": 200,
+              "otherSaving": 0,
+              "runningCost": 1000,
+              "investment": 3000,
+              "confidence": 0.8,
+              "grossSaving": 10000,
+              "netSaving": 9000,
+              "adjustedSaving": 7200.0,
+              "paybackMonths": 5.0,
+              "horizonSaving": 18600.0,
+              "savingScore": 16
+            }
+          },
+          {
+            "key": "SG-DEMO-02",
+            "values": {
+              "code": "SG-DEMO-02",
+              "kind": "Critique",
+              "kindFa": "انتقاد",
+              "channel": "Box",
+              "channelFa": "صندوق",
+              "anonymous": true,
+              "unit": "Unit B",
+              "unitFa": "واحد ب",
+              "title": "Meeting room booking is unclear",
+              "titleFa": "رزرو اتاق جلسه نامشخص است",
+              "currentSituation": "Sample current situation.",
+              "currentSituationFa": "وضع موجود نمونه.",
+              "proposal": "Sample proposal: meeting room booking is unclear.",
+              "proposalFa": "پیشنهاد نمونه: رزرو اتاق جلسه نامشخص است.",
+              "quantitative": false
+            }
+          }
+        ]
+      },
+      {
+        "key": "km-sample-7-suggestion-scores",
+        "list": "km-sample-7-suggestion-scores",
+        "recordType": "km-suggestion-score",
+        "owner": "application",
+        "sample": true,
+        "rows": [
+          {
+            "key": "SG-DEMO-01-SC-1",
+            "values": {
+              "suggestionId": "SG-DEMO-01",
+              "criterionId": "SC-1",
+              "score": 8
+            }
+          },
+          {
+            "key": "SG-DEMO-01-SC-2",
+            "values": {
+              "suggestionId": "SG-DEMO-01",
+              "criterionId": "SC-2",
+              "score": 6
+            }
+          },
+          {
+            "key": "SG-DEMO-01-SC-3",
+            "values": {
+              "suggestionId": "SG-DEMO-01",
+              "criterionId": "SC-3",
+              "score": 10
+            }
+          },
+          {
+            "key": "SG-DEMO-01-SC-4",
+            "values": {
+              "suggestionId": "SG-DEMO-01",
+              "criterionId": "SC-4",
+              "score": 4
+            }
+          },
+          {
+            "key": "SG-DEMO-01-SC-5",
+            "values": {
+              "suggestionId": "SG-DEMO-01",
+              "criterionId": "SC-5",
+              "score": 4
+            }
+          },
+          {
+            "key": "SG-DEMO-01-SC-6",
+            "values": {
+              "suggestionId": "SG-DEMO-01",
+              "criterionId": "SC-6",
+              "score": 10
+            }
+          },
+          {
+            "key": "SG-DEMO-01-SC-7",
+            "values": {
+              "suggestionId": "SG-DEMO-01",
+              "criterionId": "SC-7",
+              "score": 6
+            }
+          }
+        ]
+      },
+      {
+        "key": "km-sample-8a-maturity-assessment",
+        "list": "km-sample-8a-maturity-assessment",
+        "recordType": "maturity-assessment",
+        "owner": "application",
+        "sample": true,
+        "rows": [
+          {
+            "key": "KM-DEMO-MA-1",
+            "values": {
+              "code": "KM-DEMO-MA-01",
+              "process": "Knowledge management",
+              "period": "2030",
+              "assessDate": "2030-11-20",
+              "assessor": "demo.assessor6",
+              "approver": "demo.manager2",
+              "status": "completed"
+            }
+          }
+        ]
+      },
+      {
+        "key": "km-sample-8b-maturity-rows",
+        "list": "km-sample-8b-maturity-rows",
+        "recordType": "maturity-row",
+        "owner": "application",
+        "sample": true,
+        "rows": [
+          {
+            "key": "KM-DEMO-MA-1-R1",
+            "values": {
+              "assessmentId": "KM-DEMO-MA-1",
+              "subProcess": "1 Knowledge strategy and critical knowledge identification",
+              "currentLevel": 1,
+              "targetLevel": 2
+            }
+          },
+          {
+            "key": "KM-DEMO-MA-1-R2",
+            "values": {
+              "assessmentId": "KM-DEMO-MA-1",
+              "subProcess": "2 Knowledge capture and lessons learned",
+              "currentLevel": 2,
+              "targetLevel": 3
+            }
+          },
+          {
+            "key": "KM-DEMO-MA-1-R3",
+            "values": {
+              "assessmentId": "KM-DEMO-MA-1",
+              "subProcess": "3 Knowledge bank organisation and upkeep",
+              "currentLevel": 1,
+              "targetLevel": 2
+            }
+          },
+          {
+            "key": "KM-DEMO-MA-1-R4",
+            "values": {
+              "assessmentId": "KM-DEMO-MA-1",
+              "subProcess": "4 Knowledge sharing and use",
+              "currentLevel": 1,
+              "targetLevel": 2
+            }
+          },
+          {
+            "key": "KM-DEMO-MA-1-R5",
+            "values": {
+              "assessmentId": "KM-DEMO-MA-1",
+              "subProcess": "5 Suggestions and critiques system",
+              "currentLevel": 2,
+              "targetLevel": 3
+            }
+          },
+          {
+            "key": "KM-DEMO-MA-1-R6",
+            "values": {
+              "assessmentId": "KM-DEMO-MA-1",
+              "subProcess": "6 Assessment, maturity and improvement",
+              "currentLevel": 1,
+              "targetLevel": 2
+            }
+          }
+        ]
+      },
+      {
+        "key": "km-sample-8c-indicator-values",
+        "list": "km-sample-8c-indicator-values",
+        "recordType": "indicators-value",
+        "owner": "application",
+        "sample": true,
+        "rows": [
+          {
+            "key": "KM-DEMO-IND-01-2030Q3",
+            "values": {
+              "indicatorId": "KM-IND-01",
+              "period": "2030Q3",
+              "value": 20,
+              "enteredBy": "demo.owner1"
+            }
+          },
+          {
+            "key": "KM-DEMO-IND-01-2030Q4",
+            "values": {
+              "indicatorId": "KM-IND-01",
+              "period": "2030Q4",
+              "value": 35,
+              "enteredBy": "demo.owner1"
+            }
+          },
+          {
+            "key": "KM-DEMO-IND-04-2030Q3",
+            "values": {
+              "indicatorId": "KM-IND-04",
+              "period": "2030Q3",
+              "value": 80,
+              "enteredBy": "demo.owner1"
+            }
+          },
+          {
+            "key": "KM-DEMO-IND-04-2030Q4",
+            "values": {
+              "indicatorId": "KM-IND-04",
+              "period": "2030Q4",
+              "value": 100,
+              "enteredBy": "demo.owner1"
+            }
+          },
+          {
+            "key": "KM-DEMO-IND-05-2030Q4",
+            "values": {
+              "indicatorId": "KM-IND-05",
+              "period": "2030Q4",
+              "value": 88,
+              "enteredBy": "demo.owner1"
+            }
+          },
+          {
+            "key": "KM-DEMO-IND-07-2030",
+            "values": {
+              "indicatorId": "KM-IND-07",
+              "period": "2030",
+              "value": 1,
+              "enteredBy": "demo.owner1"
+            }
+          }
+        ]
+      },
+      {
+        "key": "km-settings-rows",
+        "list": "km-settings-rows",
+        "recordType": "km-settings",
+        "owner": "platform",
+        "rows": [
+          {
+            "key": "DEFAULT",
+            "values": {
+              "title": "Default settings",
+              "titleFa": "تنظیمات پیش‌فرض",
+              "savingTier1": 1000,
+              "savingPoints1": 8,
+              "savingTier2": 5000,
+              "savingPoints2": 16,
+              "savingTier3": 20000,
+              "savingPoints3": 24,
+              "savingTier4": 50000,
+              "savingPoints4": 32,
+              "horizonYears": 3
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

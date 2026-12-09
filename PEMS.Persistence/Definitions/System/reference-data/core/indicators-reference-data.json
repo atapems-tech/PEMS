@@ -1,0 +1,243 @@
+{
+  "kind": "reference-data",
+  "key": "indicators-reference-data",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "داده‌های مرجع شاخص‌ها",
+    "en": "Indicators reference data"
+  },
+  "description": {
+    "fa": "فهرست‌های مقادیر و ردیف‌های نمونه این ماژول؛ هر فهرست کلید خود را نگه می‌دارد",
+    "en": "The value lists and sample rows of this module; each list keeps its own key"
+  },
+  "payload": {
+    "lists": [
+      {
+        "key": "indicators-approval",
+        "list": "indicators-approval",
+        "recordType": "indicators-option",
+        "owner": "platform",
+        "rows": [
+          {
+            "key": "APPROVAL__DRAFT",
+            "values": {
+              "list": "approval",
+              "code": "DRAFT",
+              "name": "Draft",
+              "nameFa": "پیش‌نویس",
+              "displayOrder": 10
+            }
+          },
+          {
+            "key": "APPROVAL__APPROVED",
+            "values": {
+              "list": "approval",
+              "code": "APPROVED",
+              "name": "Approved",
+              "nameFa": "تصویب‌شده",
+              "displayOrder": 20
+            }
+          },
+          {
+            "key": "APPROVAL__RETIRED",
+            "values": {
+              "list": "approval",
+              "code": "RETIRED",
+              "name": "Retired",
+              "nameFa": "کنارگذاشته",
+              "displayOrder": 30
+            }
+          }
+        ]
+      },
+      {
+        "key": "indicators-direction",
+        "list": "indicators-direction",
+        "recordType": "indicators-option",
+        "owner": "platform",
+        "rows": [
+          {
+            "key": "DIRECTION__UP",
+            "values": {
+              "list": "direction",
+              "code": "UP",
+              "name": "Higher is better",
+              "nameFa": "بیشتر بهتر",
+              "displayOrder": 10
+            }
+          },
+          {
+            "key": "DIRECTION__DOWN",
+            "values": {
+              "list": "direction",
+              "code": "DOWN",
+              "name": "Lower is better",
+              "nameFa": "کمتر بهتر",
+              "displayOrder": 20
+            }
+          },
+          {
+            "key": "DIRECTION__RANGE",
+            "values": {
+              "list": "direction",
+              "code": "RANGE",
+              "name": "Within a range",
+              "nameFa": "در بازه",
+              "displayOrder": 30
+            }
+          }
+        ]
+      },
+      {
+        "key": "indicators-period",
+        "list": "indicators-period",
+        "recordType": "indicators-option",
+        "owner": "platform",
+        "rows": [
+          {
+            "key": "PERIOD__MONTH",
+            "values": {
+              "list": "period",
+              "code": "MONTH",
+              "name": "Monthly",
+              "nameFa": "ماهانه",
+              "displayOrder": 10
+            }
+          },
+          {
+            "key": "PERIOD__QUARTER",
+            "values": {
+              "list": "period",
+              "code": "QUARTER",
+              "name": "Quarterly",
+              "nameFa": "فصلی",
+              "displayOrder": 20
+            }
+          },
+          {
+            "key": "PERIOD__HALF",
+            "values": {
+              "list": "period",
+              "code": "HALF",
+              "name": "Half-yearly",
+              "nameFa": "شش‌ماهه",
+              "displayOrder": 30
+            }
+          },
+          {
+            "key": "PERIOD__YEAR",
+            "values": {
+              "list": "period",
+              "code": "YEAR",
+              "name": "Yearly",
+              "nameFa": "سالانه",
+              "displayOrder": 40
+            }
+          }
+        ]
+      },
+      {
+        "key": "indicators-sample-a-indicators",
+        "list": "indicators-sample-a-indicators",
+        "recordType": "indicators-indicator",
+        "owner": "application",
+        "sample": true,
+        "rows": [
+          {
+            "key": "DEMO-IND-1",
+            "values": {
+              "code": "DEMO-IND-01",
+              "process": "Productivity and transformation",
+              "name": "Self-assessment score (of 1000)",
+              "nameFa": "امتیاز خودارزیابی (از ۱۰۰۰)",
+              "direction": "DIRECTION__UP",
+              "period": "PERIOD__YEAR",
+              "target": 300,
+              "source": "SOURCE__PROPOSED",
+              "approval": "APPROVAL__DRAFT"
+            }
+          },
+          {
+            "key": "DEMO-IND-2",
+            "values": {
+              "code": "DEMO-IND-02",
+              "process": "Productivity and transformation",
+              "name": "Opportunities with an action (%)",
+              "nameFa": "فرصت‌های دارای اقدام (٪)",
+              "direction": "DIRECTION__UP",
+              "period": "PERIOD__QUARTER",
+              "target": 80,
+              "source": "SOURCE__PROPOSED",
+              "approval": "APPROVAL__DRAFT"
+            }
+          }
+        ]
+      },
+      {
+        "key": "indicators-sample-b-values",
+        "list": "indicators-sample-b-values",
+        "recordType": "indicators-value",
+        "owner": "application",
+        "sample": true,
+        "rows": [
+          {
+            "key": "DEMO-IND-1-2030",
+            "values": {
+              "indicatorId": "DEMO-IND-1",
+              "period": "2030",
+              "value": 210,
+              "enteredBy": "demo.owner1"
+            }
+          },
+          {
+            "key": "DEMO-IND-1-2031",
+            "values": {
+              "indicatorId": "DEMO-IND-1",
+              "period": "2031",
+              "value": 260,
+              "enteredBy": "demo.owner1"
+            }
+          },
+          {
+            "key": "DEMO-IND-2-2030Q4",
+            "values": {
+              "indicatorId": "DEMO-IND-2",
+              "period": "2030-Q4",
+              "value": 70,
+              "enteredBy": "demo.owner1"
+            }
+          }
+        ]
+      },
+      {
+        "key": "indicators-source",
+        "list": "indicators-source",
+        "recordType": "indicators-option",
+        "owner": "platform",
+        "rows": [
+          {
+            "key": "SOURCE__BANK",
+            "values": {
+              "list": "source",
+              "code": "BANK",
+              "name": "Indicator bank",
+              "nameFa": "بانک شاخص",
+              "displayOrder": 10
+            }
+          },
+          {
+            "key": "SOURCE__PROPOSED",
+            "values": {
+              "list": "source",
+              "code": "PROPOSED",
+              "name": "Proposed",
+              "nameFa": "پیشنهادی",
+              "displayOrder": 20
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

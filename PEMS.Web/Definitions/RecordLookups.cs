@@ -129,8 +129,9 @@ public static class RecordLookups
     {
         var labels = new Dictionary<string, object?>(StringComparer.Ordinal);
         if (values.Count == 0 || source.List is null) return labels;
-        var list = await services.GetRequiredService<IDefinitionStore>().GetPublishedAsync("reference-data", source.List, "core", ct);
-        if (list is null || JsonNode.Parse(list.PayloadJson) is not JsonObject payload) return labels;
+        // SCRUM-1230: the list may sit in a module bundle; it is found by its own key either way
+        var listJson = await ReferenceDataKind.FindAsync(services.GetRequiredService<IDefinitionStore>(), source.List, "core", ct);
+        if (listJson is null || JsonNode.Parse(listJson) is not JsonObject payload) return labels;
         var options = await services.GetRequiredService<RecordTypeRegistry>().GetAsync(EntityJson.Str(payload["recordType"]), ct);
         if (options is null || options.Field("code") is null) return labels;
         var shown = label.Length > 0 ? label : options.TitleField ?? "code";
@@ -138,7 +139,7 @@ public static class RecordLookups
         if (!await RecordAccess.CanReadAsync(services, options, roles, ct)) return labels;
         var p = values.Cast<object?>().ToList();
         var where = $"{RecordSql.Column(options, "code")} IN ({string.Join(", ", values.Select((_, i) => "@p" + i.ToString(CultureInfo.InvariantCulture)))})";
-        if (options.Field("list") is not null && ListName(list.PayloadJson) is { } name)
+        if (options.Field("list") is not null && ListName(listJson) is { } name)
         {
             p.Add(name);
             where += $" AND {RecordSql.Column(options, "list")} = @p{(p.Count - 1).ToString(CultureInfo.InvariantCulture)}";

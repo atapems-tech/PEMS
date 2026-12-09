@@ -1,0 +1,84 @@
+{
+  "kind": "reference-data",
+  "key": "maturity-reference-data",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "داده‌های مرجع بلوغ",
+    "en": "Maturity reference data"
+  },
+  "description": {
+    "fa": "فهرست‌های مقادیر و ردیف‌های نمونه این ماژول؛ هر فهرست کلید خود را نگه می‌دارد",
+    "en": "The value lists and sample rows of this module; each list keeps its own key"
+  },
+  "payload": {
+    "lists": [
+      {
+        "key": "maturity-sample-a-assessments",
+        "list": "maturity-sample-a-assessments",
+        "recordType": "maturity-assessment",
+        "owner": "application",
+        "sample": true,
+        "rows": [
+          {
+            "key": "DEMO-MA-1",
+            "values": {
+              "code": "DEMO-MA-01",
+              "process": "Productivity and transformation",
+              "period": "2030",
+              "assessDate": "2030-12-10",
+              "assessor": "demo.assessor6",
+              "approver": "demo.manager2",
+              "status": "completed"
+            }
+          }
+        ]
+      },
+      {
+        "key": "maturity-sample-b-rows",
+        "list": "maturity-sample-b-rows",
+        "recordType": "maturity-row",
+        "owner": "application",
+        "sample": true,
+        "rows": [
+          {
+            "key": "DEMO-MA-1-R1",
+            "values": {
+              "assessmentId": "DEMO-MA-1",
+              "subProcess": "Self-assessment and benchmarking",
+              "currentLevel": 2,
+              "targetLevel": 3
+            }
+          },
+          {
+            "key": "DEMO-MA-1-R2",
+            "values": {
+              "assessmentId": "DEMO-MA-1",
+              "subProcess": "Continuous improvement",
+              "currentLevel": 2,
+              "targetLevel": 3
+            }
+          },
+          {
+            "key": "DEMO-MA-1-R3",
+            "values": {
+              "assessmentId": "DEMO-MA-1",
+              "subProcess": "Transformation",
+              "currentLevel": 1,
+              "targetLevel": 2
+            }
+          },
+          {
+            "key": "DEMO-MA-1-R4",
+            "values": {
+              "assessmentId": "DEMO-MA-1",
+              "subProcess": "Maturity and review",
+              "currentLevel": 2,
+              "targetLevel": 3
+            }
+          }
+        ]
+      }
+    ]
+  }
+}
