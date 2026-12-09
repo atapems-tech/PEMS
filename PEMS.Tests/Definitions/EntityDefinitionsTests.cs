@@ -1442,4 +1442,23 @@ public sealed class EntityDefinitionsTests
         Assert.Empty(new EntityGridProvider(null!, Stocked).ValidateParameters(JsonNode.Parse("""{ "entity": "CrewMember", "fields": ["IsActive"], "where": { "CrewId": "param:crewId", "EmployeeId": "param:employeeId?" }, "limit": 50 }""")!.AsObject()));
         Assert.Throws<InvalidOperationException>(() => new EntityCatalog().Add<Letter>("LetterId", e => e.Rows(s => s.Where("""{ "Subject": "param:s?" }""")).Readable("Subject", "Status")));
     }
+
+    [Fact]
+    public void Shipped_equipment_class_filter_and_mrs_import_rows_validate_against_default_catalog()
+    {
+        var catalog = EntityCatalog.Default();
+        var provider = new EntityGridProvider(null!, catalog);
+
+        var equipmentClass = catalog.Get("EquipmentClass")!;
+        var criticalityGrant = Assert.Single(equipmentClass.ReadGrants!, g => g.Permission == "CriticalityAssessment.View");
+        Assert.Contains("Name", criticalityGrant.Fields);
+        Assert.Contains("IsActive", criticalityGrant.Fields);
+
+        foreach (var key in new[] { "equipment-class-filter", "mrs-import-rows" })
+        {
+            var path = Path.Combine(AppContext.BaseDirectory, SystemDefinitionSeeder.FolderName, "data-source", "core", key + ".json");
+            var parameters = JsonNode.Parse(File.ReadAllText(path))!["payload"]!["parameters"]!.AsObject();
+            Assert.Empty(provider.ValidateParameters(parameters));
+        }
+    }
 }

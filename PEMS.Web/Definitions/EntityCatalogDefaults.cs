@@ -211,7 +211,9 @@ internal static class EntityCatalogDefaults
             // of the job plan forms, as JobPlanPage.EquipmentClassChoices showed them (coordinator approval, B6 closed)
             .ReadFields("JobPlan.View", "Code", "Name", "IsActive")
             // SCRUM-1091 (B8, coordinator approval): the "Name (Code)" class choices of the strategy forms and the bulk assignment filter, read with MaintenanceStrategy.View as StrategyForm.Classes checked
-            .ReadFields("MaintenanceStrategy.View", "Code", "Name", "IsActive"))
+            .ReadFields("MaintenanceStrategy.View", "Code", "Name", "IsActive")
+            // SCRUM-1198: active class filter on the criticality assessment queue (equipment-class-filter), read with CriticalityAssessment.View
+            .ReadFields("CriticalityAssessment.View", "Name", "IsActive"))
         .Add<MaintenanceType>("MaintenanceTypeId", e => e.Read("MaintenanceMasterData.View").Create("MaintenanceMasterData.Create").Edit("MaintenanceMasterData.Edit")
             .Readable("Code", "Name", "NameFa", "Description", "IsSystemDefault", "IsActive", "DisplayOrder", "CreatedDate")
             .Writable("Code", "Name", "NameFa", "Description", "IsSystemDefault", "IsActive", "CreatedDate"))
