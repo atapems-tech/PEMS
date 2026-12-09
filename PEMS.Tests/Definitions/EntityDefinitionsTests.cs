@@ -1656,8 +1656,8 @@ public sealed class EntityDefinitionsTests
         async Task<int[]> Ids(IServiceScopeFactory s, string sort) => (await new EntityGridProvider(s, Related).QueryAsync(Request(sort), CancellationToken.None)).Items
             .Cast<Dictionary<string, object?>>().Select(r => Convert.ToInt32(r["crewMemberId"], CultureInfo.InvariantCulture)).ToArray();
 
-        Assert.Equal([2, 1, 3], await Ids(scopes, """["Crew.Name"]"""));      // Alpha first, then the key
-        Assert.Equal([1, 3, 2], await Ids(scopes, """["-Crew.Name"]"""));
+        Assert.Equal(new[] { 2, 1, 3 }, await Ids(scopes, """["Crew.Name"]"""));      // Alpha first, then the key
+        Assert.Equal(new[] { 1, 3, 2 }, await Ids(scopes, """["-Crew.Name"]"""));
         // a read grant (Members.Pick, not Members.View): the path is refused; a crew the user may not read: unauthorized
         await Assert.ThrowsAsync<GridQueryException>(() => new EntityGridProvider(Share(p => p is "Members.Pick" or "Crews.View", db), Related).QueryAsync(Request("""["Crew.Name"]"""), CancellationToken.None));
         await Assert.ThrowsAsync<UnauthorizedAccessException>(() => new EntityGridProvider(Share(p => p != "Crews.View" && p != "Crews.Pick", db), Related).QueryAsync(Request("""["Crew.Name"]"""), CancellationToken.None));
