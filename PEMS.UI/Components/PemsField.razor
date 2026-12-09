@@ -1,6 +1,7 @@
 @namespace PEMS.UI.Components
 @attribute [PEMS.UI.Rendering.PemsComponent("field", Category = "forms", Icon = "bi-input-cursor-text")]
 @inject IPemsLocale Locale
+@inject IServiceProvider Services
 @{
     var hasError = Error is { IsEmpty: false };
     var state = FieldState.From(Descriptor, hasError);
@@ -157,7 +158,7 @@ else
     }
     else
     {
-        <label class="@(Descriptor.LabelHidden ? "pems-field__label visually-hidden" : "pems-field__label")" for="@state.Id">
+        <label class="@(Descriptor.LabelHidden ? "pems-field__label visually-hidden" : "pems-field__label")" for="@(IsTree ? null : state.Id)" id="@(IsTree ? state.Id + "-label" : null)">
             @label
             @if (Descriptor.Required)
             {
@@ -178,6 +179,10 @@ else
                           placeholder="@placeholderAttr" required="@Descriptor.Required" readonly="@Descriptor.ReadOnly"
                           aria-describedby="@state.DescribedBy" aria-invalid="@(state.Invalid ? "true" : null)">@Value</textarea>
                 break;
+            case FieldKind.Select when IsTree:
+                @* SCRUM-1222: a tree picker (was the standalone pems-tree-select): the value is a hidden input, the button opens the tree *@
+                <PemsTreeSelect Options="@TreeOptions(state, placeholderAttr)" />
+                break;
             case FieldKind.Select:
                 <select id="@state.Id" name="@Descriptor.Name" class="@state.InputCss" required="@Descriptor.Required" data-pems-select-source="@Descriptor.SearchSource" data-pems-select="@(!string.IsNullOrEmpty(Descriptor.DependsOn) ? "off" : Descriptor.Searchable ? "" : null)" data-pems-depends-on="@Descriptor.DependsOn" data-pems-depends-source="@Descriptor.DependsSource" data-pems-depends-arg="@Descriptor.DependsArg" data-pems-reload="@(Descriptor.Reload ? "" : null)" data-pems-watch="@watchAttr"
                         autocomplete="@Descriptor.AutoComplete" autofocus="@Descriptor.AutoFocus"
@@ -195,6 +200,10 @@ else
                         <option value="@o.Value" selected="@(o.Value == Value)">@Locale.Text(o.Label)</option>
                     }
                 </select>
+                break;
+            case FieldKind.File when Descriptor.Upload is not null:
+                @* SCRUM-1222: the uploader (was the standalone pems-uploader): the same posting file input, with drag and drop, the file list and the size and type check *@
+                <PemsUploader Options="@UploadOptions(state)" />
                 break;
             case FieldKind.File:
                 <input type="file" id="@state.Id" name="@Descriptor.Name" class="@state.InputCss" required="@Descriptor.Required" multiple="@Descriptor.Multiple" accept="@Descriptor.Accept"
@@ -317,6 +326,45 @@ else
                inputmode="@(Descriptor.InputMode ?? (Descriptor.Kind == FieldKind.Money ? "decimal" : (Descriptor.Mask is not null && FieldMask.IsAllDigits(Descriptor.Mask) ? "numeric" : null)))" data-pems-mask="@Descriptor.Mask" dir="@(Descriptor.Dir ?? (Descriptor.Kind == FieldKind.Money || Descriptor.Mask is not null ? "ltr" : null))" autocomplete="@(Descriptor.AutoComplete ?? (Descriptor.Kind == FieldKind.Password ? "new-password" : null))" autofocus="@Descriptor.AutoFocus" spellcheck="@SpellCheckAttr" data-pems-tags="@(Descriptor.Kind == FieldKind.Tags ? "," : null)" data-pems-watch="@watchAttr"
                maxlength="@Descriptor.MaxLength" step="@Descriptor.Step" placeholder="@placeholderAttr" required="@Descriptor.Required" readonly="@Descriptor.ReadOnly"
                aria-describedby="@state.DescribedBy" aria-invalid="@(state.Invalid ? "true" : null)" />;
+
+    private bool IsTree => Descriptor.Kind == FieldKind.Select && Descriptor.Tree is not null;
+
+    /// <summary>SCRUM-1222: the tree picker of a select field; the button shows the label of the chosen value (from the options when it has them) or the placeholder.</summary>
+    private TreeSelectOptions TreeOptions(FieldState state, string? placeholderAttr)
+    {
+        var tree = Descriptor.Tree!;
+        var chosen = string.IsNullOrEmpty(Value) ? null : (Descriptor.Options ?? []).FirstOrDefault(x => x.Value == Value) is { } option ? Locale.Text(option.Label) : Value;
+        return new TreeSelectOptions
+        {
+            Name = Descriptor.Name, Id = state.Id, Value = Value, SelectedText = chosen, Url = tree.Source,
+            Placeholder = placeholderAttr ?? Locale.Text(TreeChoose), SearchLabel = Locale.Text(tree.Search ?? TreeSearch), LoadingText = Locale.Text(tree.Loading ?? TreeLoading),
+            NoResultsText = Locale.Text(tree.NoResults ?? TreeNoResults), MoreText = Locale.Text(tree.More ?? TreeMore), ClearText = Locale.Text(tree.Clear ?? TreeClear),
+            Disabled = Descriptor.ReadOnly, Required = Descriptor.Required, LabelledBy = state.Id + "-label", DescribedBy = state.DescribedBy
+        };
+    }
+    private static readonly TranslatableText TreeChoose = TranslatableText.Of(("en", "Select"), ("fa", "انتخاب کنید"));
+    private static readonly TranslatableText TreeSearch = TranslatableText.Of(("en", "Search"), ("fa", "جستجو"));
+    private static readonly TranslatableText TreeLoading = TranslatableText.Of(("en", "Loading…"), ("fa", "در حال بارگذاری…"));
+    private static readonly TranslatableText TreeNoResults = TranslatableText.Of(("en", "Nothing found."), ("fa", "موردی یافت نشد."));
+    private static readonly TranslatableText TreeMore = TranslatableText.Of(("en", "More"), ("fa", "بیشتر"));
+    private static readonly TranslatableText TreeClear = TranslatableText.Of(("en", "Clear"), ("fa", "پاک کردن"));
+
+    /// <summary>SCRUM-1222: the uploader of a file field; the limit is the field's, else the host's upload setting; a text left out is the built-in one.</summary>
+    private UploaderOptions UploadOptions(FieldState state)
+    {
+        var up = Descriptor.Upload!;
+        var d = UploaderTexts.Default;
+        var attributes = new Dictionary<string, object>();
+        if (!string.IsNullOrEmpty(state.DescribedBy)) attributes["aria-describedby"] = state.DescribedBy;
+        if (state.Invalid) attributes["aria-invalid"] = "true";
+        return new UploaderOptions
+        {
+            Name = Descriptor.Name, Id = state.Id, Accept = Descriptor.Accept, Multiple = Descriptor.Multiple, Required = Descriptor.Required,
+            MaxMb = up.MaxMb ?? (Services.GetService(typeof(IUploadLimits)) as IUploadLimits)?.MaxFileSizeMb,
+            Texts = new UploaderTexts { Drop = up.Drop ?? d.Drop, Choose = up.Choose ?? d.Choose, TooBig = up.TooBig ?? d.TooBig, WrongType = up.WrongType ?? d.WrongType, Remove = up.Remove ?? d.Remove },
+            Attributes = attributes
+        };
+    }
 
     private bool HasReveal => Descriptor.Reveal && Descriptor.Kind == FieldKind.Password;
     private bool HasAffix => !string.IsNullOrWhiteSpace(Descriptor.Icon) || HasReveal;
