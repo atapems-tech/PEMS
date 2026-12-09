@@ -895,6 +895,85 @@ public sealed class EntityDefinitionsTests
         Assert.Equal(7, (await Read(scopes, Letters, "Letter", "Subject", "cy", "Approver")).Count);
     }
 
+    // ---- SCRUM-1188: a related-row scope (a child row is visible when its parent row is)
+
+    /// <summary>The letters of <see cref="Letters"/>, then their tags and referrals, visible through the letter.</summary>
+    private static readonly EntityCatalog LetterChildren = new EntityCatalog()
+        .Add<Letter>("LetterId", e => e.Rows(Letters.Get("Letter")!.RowScope!).Readable("Subject", "Status", "ConfidentialityLevel"))
+        .Add<LetterTag>("LetterTagId", e => e.Rows(s => s.Through<Letter>("LetterId")).Readable("LetterId", "TagId"))
+        .Add<LetterReferral>("LetterReferralId", e => e.Rows(s => s.Through<Letter>("LetterId")).Readable("LetterId", "Instructions"));
+
+    private static async Task<List<int>> LetterIds(IServiceScopeFactory scopes, EntityCatalog catalog, string entity, string? user, string role = "Staff")
+        => (await new EntityGridProvider(scopes, catalog).QueryAsync(OwnedGrid(entity, """["LetterId"]""", user, role), CancellationToken.None)).Items
+            .Cast<Dictionary<string, object?>>().Select(r => Convert.ToInt32(r["letterId"], CultureInfo.InvariantCulture)).Order().ToList();
+
+    private static void SeedLettersWithChildren(string db)
+    {
+        using var ctx = PemsDbContextFactory.CreateInMemory(db);
+        ctx.Users.AddRange(new ApplicationUser { Id = 3, UserName = "cy", FullName = "Cy", EmployeeId = 13 }, new ApplicationUser { Id = 4, UserName = "dee", FullName = "Dee" });
+        ctx.Letters.AddRange(
+            new Letter { LetterId = 1, Subject = "own draft", Status = "Draft", ConfidentialityLevel = "Confidential", RegisteredById = 1 },
+            new Letter { LetterId = 2, Subject = "to approve", Status = "PendingApproval", ConfidentialityLevel = "Internal", RegisteredById = 2 },
+            new Letter { LetterId = 3, Subject = "internal sent", Status = "Registered", ConfidentialityLevel = "Internal", RegisteredById = 2 },
+            new Letter { LetterId = 4, Subject = "to ana", Status = "Sent", ConfidentialityLevel = "Confidential", RegisteredById = 2 },
+            new Letter { LetterId = 5, Subject = "referred to cy", Status = "Sent", ConfidentialityLevel = "Confidential", RegisteredById = 2 },
+            new Letter { LetterId = 6, Subject = "draft to cy", Status = "Draft", ConfidentialityLevel = "Confidential", RegisteredById = 2 },
+            new Letter { LetterId = 7, Subject = "public", Status = "Sent", ConfidentialityLevel = "Public", RegisteredById = 2 });
+        ctx.LetterApprovalSteps.Add(new LetterApprovalStep { LetterApprovalStepId = 1, LetterId = 2, ApproverUserId = 1 });
+        ctx.LetterRecipients.AddRange(new LetterRecipient { LetterRecipientId = 1, LetterId = 4, EmployeeId = 11 }, new LetterRecipient { LetterRecipientId = 2, LetterId = 6, EmployeeId = 13 });
+        ctx.LetterReferrals.Add(new LetterReferral { LetterReferralId = 1, LetterId = 5, ReferredToEmployeeId = 13, Instructions = "for cy" });
+        // a tag and a department referral (no employee: it does not change who sees the letter) on every letter
+        for (var id = 1; id <= 7; id++)
+        {
+            ctx.LetterTags.Add(new LetterTag { LetterTagId = id, LetterId = id, TagId = 1 });
+            ctx.LetterReferrals.Add(new LetterReferral { LetterReferralId = 10 + id, LetterId = id, ReferredToDepartmentId = 5, Instructions = "dept " + id });
+        }
+        ctx.SaveChanges();
+    }
+
+    [Fact]
+    public async Task Tags_and_referrals_through_their_letter_mirror_the_letter_visibility_case_by_case()
+    {
+        var (scopes, db) = SetupOwned();   // ana: user 1, employee 11; ben: user 2, employee 12
+        SeedLettersWithChildren(db);
+        foreach (var user in new[] { "ana", "ben", "cy", "dee", "nobody" })
+        {
+            var letters = await LetterIds(scopes, LetterChildren, "Letter", user);
+            Assert.Equal(letters, await LetterIds(scopes, LetterChildren, "LetterTag", user));
+            Assert.Equal(letters, (await LetterIds(scopes, LetterChildren, "LetterReferral", user)).Distinct().ToList());
+        }
+        Assert.Equal([1, 2, 3, 4, 7], await LetterIds(scopes, LetterChildren, "LetterTag", "ana"));
+        Assert.Equal([3, 5, 7], await LetterIds(scopes, LetterChildren, "LetterTag", "cy"));
+        Assert.Equal([3, 7], await LetterIds(scopes, LetterChildren, "LetterTag", "nobody"));             // an unknown user: only what the letter scope shows everyone
+        Assert.Equal([3, 5, 5, 7], await LetterIds(scopes, LetterChildren, "LetterReferral", "cy"));       // the referral to cy and the department one of letter 5
+        // the letter's bypass (Correspondence.Approve) carries through to its tags and referrals
+        Assert.Equal([1, 2, 3, 4, 5, 6, 7], await LetterIds(scopes, LetterChildren, "LetterTag", "cy", "Approver"));
+        Assert.Equal(8, (await LetterIds(scopes, LetterChildren, "LetterReferral", "dee", "Approver")).Count);
+    }
+
+    [Fact]
+    public async Task A_parent_without_a_row_scope_shows_its_children_to_the_readers_of_the_parent_only()
+    {
+        var (scopes, db) = SetupOwned();
+        SeedLettersWithChildren(db);
+        var catalog = new EntityCatalog()
+            .Add<Letter>("LetterId", e => e.Read("Correspondence.Approve").Readable("Subject"))       // no row scope: every letter for its readers
+            .Add<LetterTag>("LetterTagId", e => e.Rows(s => s.Through<Letter>("LetterId")).Readable("LetterId"));
+        Assert.Empty(await LetterIds(scopes, catalog, "LetterTag", "ana"));                               // ana may not read letters, so no tag of one
+        Assert.Equal([1, 2, 3, 4, 5, 6, 7], await LetterIds(scopes, catalog, "LetterTag", "ana", "Approver"));
+    }
+
+    [Fact]
+    public void The_catalog_refuses_a_related_row_scope_with_a_wrong_parent_or_key()
+    {
+        Assert.Throws<InvalidOperationException>(() => new EntityCatalog().Add<LetterTag>("LetterTagId", e => e.Rows(s => s.Through<Letter>("LetterId")).Readable("LetterId")));   // Letter not registered first
+        var withLetter = () => new EntityCatalog().Add<Letter>("LetterId", e => e.Readable("Subject"));
+        Assert.Throws<InvalidOperationException>(() => withLetter().Add<LetterTag>("LetterTagId", e => e.Rows(s => s.Through<Letter>("Nope")).Readable("LetterId")));          // no such property
+        Assert.Throws<InvalidOperationException>(() => withLetter().Add<LetterTag>("LetterTagId", e => e.Rows(s => s.Through<Letter>("CreatedDate")).Readable("LetterId")));   // not the key's type
+        Assert.Throws<InvalidOperationException>(() => withLetter().Add<Letter>("LetterId", e => e.Rows(s => s.Through<Letter>("ParentLetterId")).Readable("Subject")));       // itself
+        Assert.IsType<EntityParentRule>(withLetter().Add<LetterTag>("LetterTagId", e => e.Rows(s => s.Through<Letter>("LetterId")).Readable("LetterId")).Get("LetterTag")!.RowScope!.Rules.Single());
+    }
+
     [Fact]
     public async Task A_shared_row_is_written_only_with_the_permission_of_its_group_and_never_another_user_s_own_row()
     {

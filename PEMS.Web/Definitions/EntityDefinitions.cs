@@ -400,6 +400,58 @@ public sealed record EntityPermissionRule(string Permission) : EntityRowRule
     public override string? Check(Type type) => string.IsNullOrWhiteSpace(Permission) || Permission.LastIndexOf('.') <= 0 ? $"'{Permission}' is not a permission (Module.Action)." : null;
 }
 
+/// <summary>
+/// SCRUM-1188: a related-row scope: the rows whose <paramref name="Property"/> (a foreign key) points at a row of the registered entity <paramref name="Parent"/> that the user may see under that
+/// entity's own row scope, with the same user, roles and read or write context (a tag or a referral of a letter is visible when the letter is). A parent without a row scope, or a user who holds
+/// its bypass, sees every row of the parent, so the child rows follow the parent's read permission and roles alone. A user who may not read the parent at all, an unknown parent and a parent scope
+/// that lets nothing through let nothing through (fail closed). The parent is registered before the child and its key has the foreign key's type (checked when the catalog is built).
+/// </summary>
+public sealed record EntityParentRule(string Property, string Parent) : EntityRowRule
+{
+    private static readonly Lazy<EntityCatalog> ProductCatalog = new(EntityCatalog.Default);
+
+    public override async Task<Expression?> ConditionAsync(ParameterExpression x, EntityRowContext context, CancellationToken ct)
+    {
+        var parent = (context.Catalog ?? ProductCatalog.Value).Get(Parent);
+        if (parent is null || context.Services is not { } services || !await EntityAccess.CanReadAsync(services, parent, context.Roles, ct)) return null;
+        var visible = await EntityRows.VisibleAsync(services, context.Db, parent, context.Roles, context.User, context.ForWrite, context.Catalog, ct);
+        var pi = x.Type.GetProperty(Property)!;
+        Expression member = Expression.Property(x, pi);
+        var nullable = Nullable.GetUnderlyingType(pi.PropertyType) is not null || !pi.PropertyType.IsValueType;
+        if (visible is null) return nullable ? Expression.NotEqual(member, Expression.Constant(null, pi.PropertyType)) : Expression.Constant(true);
+        // the parent keys as a subquery (IN (SELECT key FROM parent WHERE visible)), never a list in memory
+        var key = parent.ClrType.GetProperty(parent.KeyProperty)!;
+        var keys = (IQueryable)typeof(EntityParentRule).GetMethod(nameof(Keys), BindingFlags.NonPublic | BindingFlags.Static)!.MakeGenericMethod(parent.ClrType, key.PropertyType)
+            .Invoke(null, [context.Db, visible, key])!;
+        Expression value = pi.PropertyType != key.PropertyType ? Expression.Property(member, "Value") : member;
+        Expression contains = Expression.Call(typeof(Queryable), nameof(Queryable.Contains), [key.PropertyType], keys.Expression, value);
+        return pi.PropertyType != key.PropertyType ? Expression.AndAlso(Expression.Property(member, "HasValue"), contains) : contains;
+    }
+
+    private static IQueryable<TKey> Keys<TParent, TKey>(PEMSDbContext db, LambdaExpression visible, PropertyInfo key) where TParent : class
+    {
+        var p = Expression.Parameter(typeof(TParent), "p");
+        return EntityRows.Of<TParent>(db, visible).Select(Expression.Lambda<Func<TParent, TKey>>(Expression.Property(p, key), p));
+    }
+
+    public override string? Check(Type type)
+    {
+        var pi = type.GetProperty(Property);
+        if (pi is null) return $"no property '{Property}' for the row scope.";
+        return string.IsNullOrWhiteSpace(Parent) ? "a related-row scope names its parent entity." : null;
+    }
+
+    public override string? Check(EntityRegistration entity, EntityCatalog? catalog = null)
+    {
+        static Type Plain(Type t) => Nullable.GetUnderlyingType(t) ?? t;
+        if (catalog?.Get(Parent) is not { } parent || parent.Name == entity.Name) return $"the parent entity '{Parent}' is not registered before {entity.Name}.";
+        var key = parent.ClrType.GetProperty(parent.KeyProperty)!.PropertyType;
+        var fk = entity.ClrType.GetProperty(Property)!.PropertyType;
+        if (Plain(fk) != Plain(key) || key != Plain(key)) return $"'{Property}' and the key of {Parent} are not of the same type.";
+        return null;
+    }
+}
+
 /// <summary>SCRUM-1182: puts the parameter of a where predicate in place of another (the row of the scope).</summary>
 internal sealed class EntityParameterSwap(ParameterExpression from, Expression to) : ExpressionVisitor
 {
@@ -461,6 +513,11 @@ public sealed class EntityRowScopeBuilder
     public EntityRowScopeBuilder Any(Action<EntityRowScopeBuilder> group) => Rule(new EntityAnyRule(Group(group)));
     /// <summary>SCRUM-1182: a field-value condition in the where grammar of the entity layer, e.g. <c>Where("""{ "Status": { "notIn": ["Draft"] } }""")</c>.</summary>
     public EntityRowScopeBuilder Where(string where) => Rule(new EntityWhereRule(JsonNode.Parse(where) as JsonObject ?? throw new InvalidOperationException("A row condition is a JSON object.")));
+    /// <summary>
+    /// SCRUM-1188: the rows whose <paramref name="property"/> points at a row of <typeparamref name="TParent"/> the user may see under that entity's registered row scope, e.g. the tags of a
+    /// letter: <c>.Add&lt;LetterTag&gt;("LetterTagId", e =&gt; e.Read("Correspondence.View").Rows(s =&gt; s.Through&lt;Letter&gt;("LetterId")))</c>, after Letter is registered.
+    /// </summary>
+    public EntityRowScopeBuilder Through<TParent>(string property) where TParent : class => Rule(new EntityParentRule(property, typeof(TParent).Name.Split('`')[0]));
     /// <summary>SCRUM-1182: the rows whose <paramref name="property"/> holds no value.</summary>
     public EntityRowScopeBuilder Empty(string property) => Rule(new EntityEmptyRule(property));
     /// <summary>SCRUM-1182: a condition on the user: they hold <paramref name="permission"/> (inside an AND group).</summary>
@@ -504,7 +561,18 @@ public static class EntityRows
         EntityCatalog? catalog = null)
     {
         if (entity.RowScope is not { } scope || await BypassesAsync(services, scope, roles, ct)) return null;
-        var context = new EntityRowContext(db, await EntityUser.OfAsync(db, userName, ct), forWrite) { Roles = roles, Services = services, Entity = entity, Catalog = catalog };
+        return await ConditionAsync(services, db, entity, scope, roles, await EntityUser.OfAsync(db, userName, ct), forWrite, catalog, ct);
+    }
+
+    /// <summary>SCRUM-1188: the same condition for a user already resolved (the parent's scope inside a related-row rule of a child).</summary>
+    public static async Task<LambdaExpression?> VisibleAsync(IServiceProvider services, PEMSDbContext db, EntityRegistration entity, IReadOnlyCollection<string> roles, EntityUser user, bool forWrite,
+        EntityCatalog? catalog, CancellationToken ct)
+        => entity.RowScope is not { } scope || await BypassesAsync(services, scope, roles, ct) ? null : await ConditionAsync(services, db, entity, scope, roles, user, forWrite, catalog, ct);
+
+    private static async Task<LambdaExpression> ConditionAsync(IServiceProvider services, PEMSDbContext db, EntityRegistration entity, EntityRowScope scope, IReadOnlyCollection<string> roles, EntityUser user,
+        bool forWrite, EntityCatalog? catalog, CancellationToken ct)
+    {
+        var context = new EntityRowContext(db, user, forWrite) { Roles = roles, Services = services, Entity = entity, Catalog = catalog };
         var x = Expression.Parameter(entity.ClrType, "x");
         Expression? body = null;
         foreach (var rule in scope.Rules)
