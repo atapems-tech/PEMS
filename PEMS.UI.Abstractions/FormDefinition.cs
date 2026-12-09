@@ -21,7 +21,8 @@ public sealed record FormDefinition
     /// <summary>Rules across fields (the end date after the start date); each names the field that shows the message.</summary>
     public IReadOnlyList<FieldRule>? Rules { get; init; }
     public required IReadOnlyList<FieldDescriptor> Fields { get; init; }
-    public required TranslatableText SubmitLabel { get; init; }
+    /// <summary>SCRUM-1247: left out, the standard <see cref="DefaultTexts.Save"/>.</summary>
+    public TranslatableText SubmitLabel { get; init; } = DefaultTexts.Save;
     /// <summary>Ask the browser to confirm leaving the page after a value changed (pems-form.js).</summary>
     public bool WarnOnLeave { get; init; }
     /// <summary>An edit form that loads its saved values from a read operation (SCRUM-818): <c>/f/{key}/{id}</c> runs it and fills the fields of the same name from the first row.</summary>
