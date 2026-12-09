@@ -13,8 +13,13 @@ namespace PEMS.Persistence.Definitions;
 // What the product wrote is remembered per row in ReferenceDataRowStates (stable key and the fingerprint of the values), so "edited" is a fact and not a guess. A lookup row that already exists with exactly the
 // shipped values (an install made by the old C# seeder) is adopted: from then on it is the product's row.
 
-/// <summary>Where a list lives: the lookup entity, the property that holds the stable row key, the active flag (retire) and what a new row gets besides its values.</summary>
-public sealed record ReferenceListBinding<T>(string ListKey, string KeyProperty, string? ActiveProperty = null, Action<T>? OnCreate = null) where T : class, new();
+/// <summary>
+/// Where a list lives: the lookup entity, the property that holds the stable row key, the active flag (retire) and what a new row gets besides its values.
+/// SCRUM-1147: a table with no key column gives <paramref name="MatchBy"/> instead of a key property: the values (one or more, such as Name and LetterType) that find a row's table row, compared without case.
+/// The stable key then lives only in ReferenceDataRowStates. Such a list only adds: a row whose table row is gone or no longer matches (the customer deleted it or edited its natural key) is not
+/// brought back once the product wrote or adopted it, and a row the product stops shipping is left as it is.
+/// </summary>
+public sealed record ReferenceListBinding<T>(string ListKey, string? KeyProperty, string? ActiveProperty = null, Action<T>? OnCreate = null, IReadOnlyList<string>? MatchBy = null) where T : class, new();
 
 public sealed record ReferenceDataApplyResult(int Inserted, int Updated, int Adopted, int Retired, IReadOnlyList<string> UpstreamChanged)
 {
@@ -32,21 +37,35 @@ public sealed class ReferenceDataApplier(PEMSDbContext db)
         var names = shippedRaw.SelectMany(r => r.Values.Keys).Distinct(StringComparer.Ordinal).OrderBy(n => n, StringComparer.Ordinal).ToList();
         const BindingFlags Flags = BindingFlags.Public | BindingFlags.Instance | BindingFlags.IgnoreCase;
         var props = names.ToDictionary(n => n, n => typeof(T).GetProperty(n, Flags) ?? throw new InvalidOperationException($"'{n}' is not a property of {typeof(T).Name} (list '{binding.ListKey}')."), StringComparer.Ordinal);
-        var keyProp = typeof(T).GetProperty(binding.KeyProperty, Flags) ?? throw new InvalidOperationException($"{binding.KeyProperty} is not a property of {typeof(T).Name}.");
+        var natural = binding.MatchBy is { Count: > 0 };   // SCRUM-1147
+        if (natural == binding.KeyProperty is not null) throw new InvalidOperationException($"The list '{binding.ListKey}' has either a key property or the values it is matched by, not both or neither.");
+        var keyProp = natural ? null : typeof(T).GetProperty(binding.KeyProperty!, Flags) ?? throw new InvalidOperationException($"{binding.KeyProperty} is not a property of {typeof(T).Name}.");
+        var matchBy = natural ? binding.MatchBy!.Select(m => names.FirstOrDefault(n => string.Equals(n, m, StringComparison.OrdinalIgnoreCase)) ?? throw new InvalidOperationException($"'{m}' is not a value of the list '{binding.ListKey}' (MatchBy).")).ToList() : new List<string>();
         var activeProp = binding.ActiveProperty is null ? null : typeof(T).GetProperty(binding.ActiveProperty, Flags) ?? throw new InvalidOperationException($"{binding.ActiveProperty} is not a property of {typeof(T).Name}.");
 
         // the shipped values in the form the table stores them, so a comparison never fails on "1" against "1.0"
         var shipped = shippedRaw.Select(r => new ShippedRow(r.Key, r.Owner, names.ToDictionary(n => n, n => Canonical(r.Values.GetValueOrDefault(n), props[n].PropertyType), StringComparer.Ordinal))).ToList();
         var shippedByKey = shipped.ToDictionary(r => r.Key, StringComparer.OrdinalIgnoreCase);
+        var states = (await db.ReferenceDataRowStates.Where(s => s.ListKey == binding.ListKey).ToListAsync(ct)).ToDictionary(s => s.RowKey, StringComparer.Ordinal);
 
         var entities = new Dictionary<string, T>(StringComparer.Ordinal);
-        foreach (var e in await db.Set<T>().ToListAsync(ct))
+        if (natural)
         {
-            var key = keyProp.GetValue(e) as string;
-            if (key is null) continue;
-            entities.TryAdd(shippedByKey.TryGetValue(key, out var s) ? s.Key : key, e);
+            // SCRUM-1147: a table row belongs to the shipped row with the same natural key; the first one found wins, as the key property does
+            var byNatural = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var r in shipped) byNatural.TryAdd(NaturalKey(matchBy.Select(n => r.Values.GetValueOrDefault(n))), r.Key);
+            foreach (var e in await db.Set<T>().ToListAsync(ct))
+                if (byNatural.TryGetValue(NaturalKey(matchBy.Select(n => Format(props[n].GetValue(e)))), out var rowKey)) entities.TryAdd(rowKey, e);
+            // a row the product wrote or adopted whose table row is gone or renamed is the customer's decision: it is neither inserted again nor planned
+            shipped = shipped.Where(r => entities.ContainsKey(r.Key) || !states.ContainsKey(r.Key)).ToList();
         }
-        var states = (await db.ReferenceDataRowStates.Where(s => s.ListKey == binding.ListKey).ToListAsync(ct)).ToDictionary(s => s.RowKey, StringComparer.Ordinal);
+        else
+            foreach (var e in await db.Set<T>().ToListAsync(ct))
+            {
+                var key = keyProp!.GetValue(e) as string;
+                if (key is null) continue;
+                entities.TryAdd(shippedByKey.TryGetValue(key, out var s) ? s.Key : key, e);
+            }
 
         var stored = entities.Select(kv =>
         {
@@ -67,7 +86,7 @@ public sealed class ReferenceDataApplier(PEMSDbContext db)
                 {
                     var row = byKey[step.Key];
                     var entity = new T();
-                    keyProp.SetValue(entity, step.Key);
+                    keyProp?.SetValue(entity, step.Key);
                     Write(entity, row, props);
                     binding.OnCreate?.Invoke(entity);
                     db.Set<T>().Add(entity);
@@ -104,6 +123,9 @@ public sealed class ReferenceDataApplier(PEMSDbContext db)
         return new ReferenceDataApplyResult(inserted, updated, adopted, retired, upstream) { Unchanged = unchanged };
     }
 
+    /// <summary>SCRUM-1147: the natural key of a row as one text (the values in order, null as empty).</summary>
+    private static string NaturalKey(IEnumerable<string?> values) => string.Join("\u001f", values.Select(v => v ?? ""));
+
     private static ReferenceDataRowState State(string list, ShippedRow row)
         => new() { ListKey = list, RowKey = row.Key, Owner = row.Owner, ShippedHash = ReferenceDataSync.Fingerprint(row.Values), UpdatedAtUtc = DateTime.UtcNow };
 
@@ -137,7 +159,7 @@ public sealed class ReferenceDataApplier(PEMSDbContext db)
 public static class ReferenceDataCatalog
 {
     public const string Folder = "reference-data";
-    private static readonly string[] Lists = ["material-uom", "maintenance-type", "qc-discipline", "failure-mechanism", "numbering-scheme", "standard-reference"];
+    private static readonly string[] Lists = ["material-uom", "maintenance-type", "qc-discipline", "failure-mechanism", "numbering-scheme", "standard-reference", "letter-template"];
 
     public static IReadOnlyList<string> ListKeys => Lists;
 
@@ -164,6 +186,8 @@ public static class ReferenceDataCatalog
             "numbering-scheme" => applier.ApplyAsync(payload, new ReferenceListBinding<NumberingScheme>(list, nameof(NumberingScheme.DocumentType), nameof(NumberingScheme.IsActive), e => { e.CreatedBy = "system"; e.CreatedDate = DateTime.Now; }), ct),
             // SCRUM-1183 (Robust DEC B6): the public standards the product ships (owner platform, REFERENCE_DATA_OWNERS); the seeder only applies the list
             "standard-reference" => applier.ApplyAsync(payload, new ReferenceListBinding<StandardReference>(list, nameof(StandardReference.Code), nameof(StandardReference.IsActive), e => { e.IsSystemDefault = true; e.CreatedDate = DateTime.Now; }), ct),
+            // SCRUM-1147: the internal letter templates (owner application); a template has no key column, so it is matched by its name and letter type
+            "letter-template" => applier.ApplyAsync(payload, new ReferenceListBinding<LetterTemplate>(list, null, nameof(LetterTemplate.IsActive), e => e.CreatedDate = DateTime.Now, [nameof(LetterTemplate.Name), nameof(LetterTemplate.LetterType)]), ct),
             _ => throw new ArgumentException($"'{list}' is not a shipped reference data list.", nameof(list)),
         };
     }

@@ -22,8 +22,61 @@ public sealed class ReferenceDataApplierTests
     public static IEnumerable<object[]> Lists() => ReferenceDataCatalog.ListKeys.Select(l => new object[] { l });
 
     [Fact]
-    public void The_shipped_lists_are_the_catalog_lists()   // SCRUM-1136 added numbering-scheme, SCRUM-1183 standard-reference
-        => Assert.Equal(["failure-mechanism", "maintenance-type", "material-uom", "numbering-scheme", "qc-discipline", "standard-reference"], ReferenceDataCatalog.ListKeys.OrderBy(k => k, StringComparer.Ordinal));
+    public void The_shipped_lists_are_the_catalog_lists()   // SCRUM-1136 added numbering-scheme, SCRUM-1183 standard-reference, SCRUM-1147 letter-template
+        => Assert.Equal(["failure-mechanism", "letter-template", "maintenance-type", "material-uom", "numbering-scheme", "qc-discipline", "standard-reference"], ReferenceDataCatalog.ListKeys.OrderBy(k => k, StringComparer.Ordinal));
+
+    // SCRUM-1147: a table with no key column, matched by a natural key (Name and LetterType); the list only adds
+    private static string Templates(params (string Key, string Name, string Subject)[] rows)
+        => "{ \"list\": \"letter-template\", \"owner\": \"application\", \"rows\": [" + string.Join(",", rows.Select(r => $"{{ \"key\": \"{r.Key}\", \"values\": {{ \"name\": \"{r.Name}\", \"letterType\": \"Internal\", \"subject\": \"{r.Subject}\", \"isActive\": true }} }}")) + "] }";
+
+    private static ReferenceListBinding<LetterTemplate> ByName => new("letter-template", null, nameof(LetterTemplate.IsActive), null, [nameof(LetterTemplate.Name), nameof(LetterTemplate.LetterType)]);
+
+    [Fact]
+    public async Task A_list_matched_by_a_natural_key_adds_once_and_never_brings_back_what_the_customer_changed()
+    {
+        var db = Db();
+        db.LetterTemplates.AddRange(
+            new LetterTemplate { Name = "Request", LetterType = "Internal", Subject = "Req", IsActive = true },        // the old seeder's row, same values: adopted
+            new LetterTemplate { Name = "Notice", LetterType = "Internal", Subject = "Mine", IsActive = true },       // edited before the move: reported, not written
+            new LetterTemplate { Name = "Request", LetterType = "Outgoing", Subject = "Other", IsActive = true });    // another letter type: not the shipped row
+        await db.SaveChangesAsync();
+        var payload = Templates(("request", "Request", "Req"), ("notice", "Notice", "Note"), ("report", "Report", "Rep"));
+
+        var first = await new ReferenceDataApplier(db).ApplyAsync(payload, ByName);
+        Assert.Equal((1, 0, 1), (first.Inserted, first.Updated, first.Adopted));
+        Assert.Equal(["notice: subject"], first.UpstreamChanged);
+        Assert.Equal(4, await db.LetterTemplates.CountAsync());
+        Assert.Equal("Rep", (await db.LetterTemplates.SingleAsync(t => t.Name == "Report")).Subject);
+
+        // the customer switches one off, renames one and deletes one: nothing comes back and nothing is written
+        (await db.LetterTemplates.SingleAsync(t => t.Name == "Request" && t.LetterType == "Internal")).IsActive = false;
+        (await db.LetterTemplates.SingleAsync(t => t.Name == "Report")).Name = "Weekly report";
+        await db.SaveChangesAsync();
+        var again = await new ReferenceDataApplier(db).ApplyAsync(Templates(("request", "Request", "Req 2"), ("notice", "Notice", "Note"), ("report", "Report", "Rep")), ByName);
+        Assert.Equal((0, 0, 0, 0), (again.Inserted, again.Updated, again.Adopted, again.Retired));
+        Assert.Equal(4, await db.LetterTemplates.CountAsync());
+        Assert.False((await db.LetterTemplates.SingleAsync(t => t.Name == "Request" && t.LetterType == "Internal")).IsActive);
+        db.LetterTemplates.Remove(await db.LetterTemplates.SingleAsync(t => t.Name == "Weekly report"));
+        await db.SaveChangesAsync();
+        Assert.Equal(0, (await new ReferenceDataApplier(db).ApplyAsync(payload, ByName)).Inserted);
+        Assert.Equal(3, await db.LetterTemplates.CountAsync());
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() => new ReferenceDataApplier(db).ApplyAsync(payload, new ReferenceListBinding<LetterTemplate>("letter-template", null)));   // neither a key nor MatchBy
+        await Assert.ThrowsAsync<InvalidOperationException>(() => new ReferenceDataApplier(db).ApplyAsync(payload, new ReferenceListBinding<LetterTemplate>("letter-template", null, MatchBy: ["Priority"])));   // not a value of the list
+    }
+
+    [Fact]
+    public async Task The_letter_templates_are_the_seven_of_the_old_seeder()
+    {
+        var db = Db();
+        var first = await ReferenceDataCatalog.ApplyAsync(db, "letter-template");
+        var again = await ReferenceDataCatalog.ApplyAsync(db, "letter-template");
+        Assert.Equal(7, first.Inserted);
+        Assert.Equal((0, 0, 0, 0), (again.Inserted, again.Updated, again.Adopted, again.Retired));
+        var formal = await db.LetterTemplates.SingleAsync(t => t.Name == "Formal Notice / ابلاغیه‌ی رسمی");
+        Assert.Equal(("Internal", "High", "Confidential", true), (formal.LetterType, formal.Priority, formal.ConfidentialityLevel, formal.IsActive));
+        Assert.All(await db.LetterTemplates.ToListAsync(), t => Assert.Contains("{{SenderName}}", t.Body));
+    }
 
     [Theory]
     [MemberData(nameof(Lists))]
