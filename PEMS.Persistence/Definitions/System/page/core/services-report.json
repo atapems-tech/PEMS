@@ -152,7 +152,7 @@
             "idField": "resultId",
             "columns": [
               {
-                "key": "resultId",
+                "key": "resultName",
                 "header": {
                   "fa": "نتیجه",
                   "en": "Result"
@@ -193,7 +193,7 @@
             "idField": "resultId",
             "columns": [
               {
-                "key": "resultId",
+                "key": "resultName",
                 "header": {
                   "fa": "نتیجه",
                   "en": "Result"
@@ -277,7 +277,7 @@
             "idField": "itemId",
             "columns": [
               {
-                "key": "itemId",
+                "key": "itemName",
                 "header": {
                   "fa": "قلم",
                   "en": "Item"
@@ -318,7 +318,7 @@
             "idField": "criterionId",
             "columns": [
               {
-                "key": "criterionId",
+                "key": "criterionName",
                 "header": {
                   "fa": "معیار",
                   "en": "Criterion"
@@ -393,7 +393,7 @@
             "idField": "activityId",
             "columns": [
               {
-                "key": "activityId",
+                "key": "activityName",
                 "header": {
                   "fa": "فعالیت",
                   "en": "Activity"
@@ -443,7 +443,7 @@
             "idField": "resultId",
             "columns": [
               {
-                "key": "resultId",
+                "key": "resultName",
                 "header": {
                   "fa": "نتیجه",
                   "en": "Result"

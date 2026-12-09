@@ -27,6 +27,13 @@
           "fn": "sum",
           "field": "amount"
         }
+      ],
+      "lookups": [
+        {
+          "name": "natureName",
+          "field": "natureId",
+          "label": "title"
+        }
       ]
     }
   }

@@ -152,7 +152,7 @@
             "idField": "vehicleTypeId",
             "columns": [
               {
-                "key": "vehicleTypeId",
+                "key": "vehicleTypeName",
                 "header": {
                   "fa": "نوع خودرو",
                   "en": "Vehicle type"
@@ -184,7 +184,7 @@
             "idField": "feasibilityId",
             "columns": [
               {
-                "key": "feasibilityId",
+                "key": "feasibilityName",
                 "header": {
                   "fa": "پاسخ",
                   "en": "Answer"
@@ -218,7 +218,7 @@
             "idField": "resultId",
             "columns": [
               {
-                "key": "resultId",
+                "key": "resultName",
                 "header": {
                   "fa": "نتیجه",
                   "en": "Result"
@@ -250,7 +250,7 @@
             "idField": "natureId",
             "columns": [
               {
-                "key": "natureId",
+                "key": "natureName",
                 "header": {
                   "fa": "ماهیت",
                   "en": "Nature"

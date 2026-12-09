@@ -27,6 +27,13 @@
           "fn": "sum",
           "field": "quantity"
         }
+      ],
+      "lookups": [
+        {
+          "name": "itemName",
+          "field": "itemId",
+          "label": "title"
+        }
       ]
     }
   }
