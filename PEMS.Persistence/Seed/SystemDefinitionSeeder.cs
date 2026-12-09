@@ -28,6 +28,9 @@ public static class SystemDefinitionSeeder
         // SCRUM-1217: customised and customer definitions still written with one options list per rendered component get settings and inputs
         var upgraded = await services.GetRequiredService<IDefinitionShipper>().UpgradeStoredAsync(ct);
         if (upgraded > 0) log?.LogInformation("Definitions upgraded to settings and inputs: {Count} versions.", upgraded);
+        // SCRUM-1236: System rows the package no longer ships and the engine now derives (a conventional record action) are retired, unless a customer changed them
+        var retired = package.Count == 0 ? 0 : await services.GetRequiredService<IDefinitionShipper>().RetireSupersededAsync(package, "system", ct);
+        if (retired > 0) log?.LogInformation("System definitions retired, now derived by convention: {Count}.", retired);
         services.GetService<ModuleSwitch>()?.Changed();   // SCRUM-1030: the module definitions may have changed; the appliers that follow read the switch again
         return result;
     }
