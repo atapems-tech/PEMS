@@ -12,30 +12,7 @@
     "en": "Edit a row: Cleaning item of the week"
   },
   "payload": {
-    "kind": "handler",
-    "handler": "record.update",
-    "parameters": {
-      "recordType": "services-cleaning-checklist-line",
-      "map": {
-        "itemId": "itemId",
-        "sat": "sat",
-        "sun": "sun",
-        "mon": "mon",
-        "tue": "tue",
-        "wed": "wed",
-        "thu": "thu",
-        "fri": "fri",
-        "remarks": "remarks"
-      },
-      "required": [
-        "itemId"
-      ]
-    },
-    "success": {
-      "fa": "ذخیره شد.",
-      "en": "Saved."
-    },
-    "redirect": "/p/services-cleaning-checklist",
+    "kind": "convention",
     "redirectBack": true
   }
 }

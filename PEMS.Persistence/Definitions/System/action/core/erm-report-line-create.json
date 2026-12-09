@@ -12,49 +12,19 @@
     "en": "Creates a row."
   },
   "payload": {
-    "kind": "handler",
-    "handler": "action.steps",
+    "kind": "convention",
     "parameters": {
-      "steps": [
+      "unique": [
         {
-          "handler": "record.create",
-          "as": "row",
-          "parameters": {
-            "recordType": "erm-report-line",
-            "map": {
-              "reportId": "reportId",
-              "code": "code",
-              "unitId": "unitId",
-              "entryType": "entryType",
-              "description": "description",
-              "descriptionFa": "descriptionFa",
-              "rpn": "rpn",
-              "level": "level",
-              "strategy": "strategy",
-              "entryStatus": "entryStatus"
-            },
-            "required": [
-              "reportId"
-            ],
-            "unique": [
-              {
-                "fields": [
-                  "code"
-                ],
-                "message": {
-                  "fa": "این کد قبلا ثبت شده است.",
-                  "en": "This code already exists."
-                }
-              }
-            ]
+          "fields": [
+            "code"
+          ],
+          "message": {
+            "fa": "این کد قبلا ثبت شده است.",
+            "en": "This code already exists."
           }
         }
       ]
-    },
-    "success": {
-      "fa": "ذخیره شد.",
-      "en": "Saved."
-    },
-    "redirect": "/p/erm-report-line"
+    }
   }
 }

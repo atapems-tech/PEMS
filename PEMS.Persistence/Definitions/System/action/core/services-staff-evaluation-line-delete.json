@@ -12,20 +12,11 @@
     "en": "Delete a row: Evaluation criterion score"
   },
   "payload": {
-    "kind": "handler",
-    "handler": "record.delete",
-    "parameters": {
-      "recordType": "services-staff-evaluation-line"
-    },
+    "kind": "convention",
     "confirm": {
       "fa": "این ردیف حذف شود؟",
       "en": "Delete this row?"
     },
-    "success": {
-      "fa": "ردیف حذف شد.",
-      "en": "Row deleted."
-    },
-    "redirect": "/p/services-staff-evaluation",
     "redirectBack": true
   }
 }

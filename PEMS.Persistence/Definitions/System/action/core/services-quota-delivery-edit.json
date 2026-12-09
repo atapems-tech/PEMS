@@ -12,30 +12,11 @@
     "en": "Edit: monthly quota delivery"
   },
   "payload": {
-    "kind": "handler",
-    "handler": "record.update",
+    "kind": "convention",
     "parameters": {
-      "recordType": "services-quota-delivery",
-      "map": {
-        "period": "period",
-        "deliveryDate": "deliveryDate",
-        "location": "location",
-        "receiverName": "receiverName",
-        "note": "note",
-        "receiver": "receiver"
-      },
       "required": [
-        "period",
-        "deliveryDate",
-        "location",
-        "receiverName",
         "receiver"
       ]
-    },
-    "success": {
-      "fa": "ذخیره شد.",
-      "en": "Saved."
-    },
-    "redirect": "/p/services-quota-delivery"
+    }
   }
 }

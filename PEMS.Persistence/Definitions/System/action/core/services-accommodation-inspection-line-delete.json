@@ -12,20 +12,11 @@
     "en": "Delete a row: Accommodation inspection item"
   },
   "payload": {
-    "kind": "handler",
-    "handler": "record.delete",
-    "parameters": {
-      "recordType": "services-accommodation-inspection-line"
-    },
+    "kind": "convention",
     "confirm": {
       "fa": "این ردیف حذف شود؟",
       "en": "Delete this row?"
     },
-    "success": {
-      "fa": "ردیف حذف شد.",
-      "en": "Row deleted."
-    },
-    "redirect": "/p/services-accommodation-inspection",
     "redirectBack": true
   }
 }

@@ -3,6 +3,12 @@
 All notable changes to PEMS. No system version is defined yet (plan row F_CI), so entries are grouped by date
 and theme and were reconstructed from the git history (initial import 2026-09-05). Newest first.
 
+## 2026-12-09 - SCRUM-1238: record actions converted to conventions (hamid)
+
+### Removed
+
+- SCRUM-1238: 345 record create/edit/update/toggle/delete action files that the conventional record actions (SCRUM-1236) reproduce; 47 more keep only what differs (`"kind": "convention"`: redirectBack, confirm, deny, a permission, the `erm-report-line` unique rule). Action files 1,269 -> 924. The success text of a create now names the record type ("{title} saved." / "{title} ثبت شد."); edits say "Saved.".
+
 ## 2026-12-09 - SCRUM-1236: conventional record actions (hamid)
 
 ### Added

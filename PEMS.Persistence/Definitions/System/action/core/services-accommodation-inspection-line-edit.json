@@ -12,25 +12,12 @@
     "en": "Edit a row: Accommodation inspection item"
   },
   "payload": {
-    "kind": "handler",
-    "handler": "record.update",
+    "kind": "convention",
+    "redirectBack": true,
     "parameters": {
-      "recordType": "services-accommodation-inspection-line",
-      "map": {
-        "itemId": "itemId",
-        "resultId": "resultId",
-        "note": "note"
-      },
       "required": [
-        "itemId",
         "resultId"
       ]
-    },
-    "success": {
-      "fa": "ذخیره شد.",
-      "en": "Saved."
-    },
-    "redirect": "/p/services-accommodation-inspection",
-    "redirectBack": true
+    }
   }
 }

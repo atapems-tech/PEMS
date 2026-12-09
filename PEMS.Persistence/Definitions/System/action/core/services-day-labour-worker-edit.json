@@ -12,26 +12,7 @@
     "en": "Edit a row: Day labourer"
   },
   "payload": {
-    "kind": "handler",
-    "handler": "record.update",
-    "parameters": {
-      "recordType": "services-day-labour-worker",
-      "map": {
-        "workerName": "workerName",
-        "daysWorked": "daysWorked",
-        "rate": "rate",
-        "attendanceConfirmed": "attendanceConfirmed",
-        "note": "note"
-      },
-      "required": [
-        "workerName"
-      ]
-    },
-    "success": {
-      "fa": "ذخیره شد.",
-      "en": "Saved."
-    },
-    "redirect": "/p/services-day-labour-request",
+    "kind": "convention",
     "redirectBack": true
   }
 }

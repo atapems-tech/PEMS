@@ -12,28 +12,7 @@
     "en": "Add a row: Quota item delivered"
   },
   "payload": {
-    "kind": "handler",
-    "handler": "record.create",
-    "parameters": {
-      "recordType": "services-quota-delivery-line",
-      "map": {
-        "deliveryId": "deliveryId",
-        "itemId": "itemId",
-        "quantity": "quantity",
-        "confirmed": "confirmed",
-        "note": "note"
-      },
-      "required": [
-        "deliveryId",
-        "itemId",
-        "quantity"
-      ]
-    },
-    "success": {
-      "fa": "ردیف اضافه شد.",
-      "en": "Row added."
-    },
-    "redirect": "/p/services-quota-delivery",
+    "kind": "convention",
     "redirectBack": true
   }
 }
