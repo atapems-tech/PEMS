@@ -55,7 +55,7 @@
             "idField": "resultId",
             "columns": [
               {
-                "key": "resultId",
+                "key": "resultName",
                 "header": {
                   "fa": "نتیجه",
                   "en": "Result"

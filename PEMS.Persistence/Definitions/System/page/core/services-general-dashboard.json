@@ -192,7 +192,7 @@
             "idField": "itemId",
             "columns": [
               {
-                "key": "itemId",
+                "key": "itemName",
                 "header": {
                   "fa": "مورد",
                   "en": "Item"
@@ -242,7 +242,7 @@
             "idField": "itemId",
             "columns": [
               {
-                "key": "itemId",
+                "key": "itemName",
                 "header": {
                   "fa": "مورد",
                   "en": "Item"
@@ -285,7 +285,7 @@
             "idField": "criterionId",
             "columns": [
               {
-                "key": "criterionId",
+                "key": "criterionName",
                 "header": {
                   "fa": "معیار",
                   "en": "Criterion"
@@ -360,7 +360,7 @@
             "idField": "activityId",
             "columns": [
               {
-                "key": "activityId",
+                "key": "activityName",
                 "header": {
                   "fa": "فعالیت",
                   "en": "Activity"

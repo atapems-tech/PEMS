@@ -27,6 +27,13 @@
           "fn": "sum",
           "field": "mealsTotal"
         }
+      ],
+      "lookups": [
+        {
+          "name": "countName",
+          "field": "countId",
+          "label": "countDate"
+        }
       ]
     }
   }
