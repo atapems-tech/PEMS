@@ -1,0 +1,144 @@
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using Microsoft.EntityFrameworkCore;
+using PEMS.Application.Definitions;
+using PEMS.Persistence.Context;
+using PEMS.UI.Manifest;
+
+namespace PEMS.Web.Definitions;
+
+// SCRUM-1199..1202: the generic definition editor. One stored page (definition-editor) shows any definition of any kind at a JSON Pointer; these providers only shape rows,
+// the kinds' schemas and validators decide what is expected and what is wrong. No kind, module or screen is named here.
+
+/// <summary>The addresses of the editor: open a part, and the form that edits a value of a given type (a fa/en text side by side, a single value, or JSON for an object or a list).</summary>
+public static class DefinitionEditorLinks
+{
+    public static string Open(string reference, string pointer)
+        => $"/p/definition-editor?ref={Uri.EscapeDataString(reference)}&pointer={Uri.EscapeDataString(pointer)}";
+
+    /// <summary>The form for a value of <paramref name="type"/> at <paramref name="pointer"/>; <paramref name="back"/> is the pointer the editor returns to after saving.</summary>
+    public static string Edit(string reference, string pointer, string type, string back)
+    {
+        var form = type switch
+        {
+            DefinitionValueTypes.Texts => "designer-set-text",
+            DefinitionValueTypes.Text or DefinitionValueTypes.Number or DefinitionValueTypes.YesNo or DefinitionValueTypes.Empty => "designer-set-scalar",
+            _ => "designer-set-value"
+        };
+        var typed = form == "designer-set-scalar" ? "&type=" + Uri.EscapeDataString(type) : "";
+        return $"/f/{form}?ref={Uri.EscapeDataString(reference)}&pointer={Uri.EscapeDataString(pointer)}&back={Uri.EscapeDataString(back)}{typed}";
+    }
+}
+
+/// <summary>Reads the payload the editor works on: the open draft of <c>appKey:kind:key</c>, otherwise its published version.</summary>
+public static class DefinitionEditorPayload
+{
+    public static async Task<(DefinitionSummary? Definition, string? Payload, bool IsDraft)> LoadAsync(IDefinitionService definitions, string reference, CancellationToken ct)
+    {
+        var parts = reference.Split(':', 3);
+        if (parts.Length != 3) return (null, null, false);
+        var found = (await definitions.ListAsync(new DefinitionListQuery(parts[1], parts[0], parts[2], null, [], 1, 20), ct)).Items
+            .FirstOrDefault(d => d.Kind == parts[1] && d.Key == parts[2] && d.AppKey == parts[0]);
+        if (found is null) return (null, null, false);
+        var draft = await definitions.GetDraftAsync(found.Id, ct);
+        if (draft.Success) return (found, draft.Value!.PayloadJson, true);
+        if (found.PublishedVersion is { } v && (await definitions.GetVersionAsync(found.Id, v, ct)) is { Success: true } published) return (found, published.Value!.PayloadJson, false);
+        return (found, null, false);
+    }
+
+    public static JsonNode? Parse(string? payload)
+    {
+        if (payload is null) return null;
+        try { return JsonNode.Parse(payload); } catch (JsonException) { return null; }
+    }
+}
+
+/// <summary>
+/// The properties a kind expects at a pointer of one definition (SCRUM-1199), filters <c>ref</c> (appKey:kind:key) and <c>pointer</c> (default the root). The schema is the kind's declared one
+/// (<see cref="IDefinitionKindSchema"/>) merged with one inferred from the kind's published definitions; under the <c>options</c> of a component instance (an object with <c>component</c>)
+/// it is the manifest of that component. Rows: name, type, required, present (in this definition), seen (present / parents), examples, description, source, pointer, editUrl.
+/// </summary>
+public sealed class DefinitionSchemaGridProvider(IServiceScopeFactory scopes, IEnumerable<IDefinitionKind>? kinds = null, ComponentManifestCatalog? catalog = null) : IGridDataProvider
+{
+    /// <summary>How many published definitions of a kind the inference reads (the most recently changed first).</summary>
+    public const int MaxExamples = 400;
+
+    public string Key => "definition-schema";
+    public IReadOnlyCollection<string>? AllowedRoles => null;
+
+    public async Task<(IReadOnlyList<object> Items, int Total)> QueryAsync(GridDataRequest request, CancellationToken ct)
+    {
+        var reference = WorkbenchRows.FilterValue(request, "ref");
+        var pointer = WorkbenchRows.FilterValue(request, "pointer");
+        if (pointer.Length == 0) pointer = "/";
+        using var scope = scopes.CreateScope();
+        var (found, payload, _) = await DefinitionEditorPayload.LoadAsync(scope.ServiceProvider.GetRequiredService<IDefinitionService>(), reference, ct);
+        if (found is null) return ([], 0);
+        var current = DefinitionEditorPayload.Parse(payload);
+
+        IReadOnlyList<SchemaProperty> properties;
+        if (ComponentOptions(current, pointer) is { } options)
+            properties = DefinitionSchemas.Merge(options.Declared, DefinitionSchemas.Infer([options.Value], options.Rest));
+        else
+        {
+            var db = scope.ServiceProvider.GetRequiredService<PEMSDbContext>();
+            var examples = await db.Definitions.AsNoTracking()
+                .Where(d => d.Kind == found.Kind && d.PublishedVersionId != null)
+                .OrderByDescending(d => d.Id)
+                .Take(MaxExamples)
+                .Select(d => d.PublishedVersion!.PayloadJson)
+                .ToListAsync(ct);
+            var declared = kinds?.OfType<IDefinitionKindSchema>().FirstOrDefault(k => k.Key == found.Kind)?.Schema;
+            properties = DefinitionSchemas.Merge(DefinitionSchemas.FromSchema(declared, pointer),
+                DefinitionSchemas.Infer(examples.Select(DefinitionEditorPayload.Parse).Append(current), pointer));
+        }
+
+        var rows = Rows(reference, pointer, JsonPointer.Resolve(current, pointer), properties);
+        var page = Math.Max(1, request.Grid.Page);
+        return (rows.Skip((page - 1) * request.Grid.PageSize).Take(request.Grid.PageSize).ToList(), rows.Count);
+    }
+
+    /// <summary>The rows of the schema at a node: for an object one row per expected property with its pointer and edit link; for a list the properties of its items, without links.</summary>
+    public static List<object> Rows(string reference, string pointer, JsonNode? node, IReadOnlyList<SchemaProperty> properties)
+    {
+        var target = node as JsonObject;
+        return properties.Select(p =>
+        {
+            var at = target is null ? "" : JsonPointer.Append(pointer, p.Name);
+            var present = target?.ContainsKey(p.Name) == true;
+            var type = present ? DefinitionValueTypes.Of(target![p.Name]) : p.Type;
+            return (object)new Dictionary<string, object?>
+            {
+                ["rowId"] = reference + "|" + pointer + "|" + p.Name,
+                ["name"] = p.Name, ["type"] = p.Type, ["required"] = p.Required, ["present"] = present,
+                ["seen"] = p.Seen > 0 ? $"{p.Present}/{p.Seen}" : "", ["examples"] = string.Join(" | ", p.Examples), ["description"] = p.Description ?? "", ["source"] = p.Source,
+                ["pointer"] = at, ["editUrl"] = at.Length == 0 ? "" : DefinitionEditorLinks.Edit(reference, at, type, pointer)
+            };
+        }).ToList();
+    }
+
+    /// <summary>
+    /// When the pointer is at or under the <c>options</c> of a component instance (an object whose <c>component</c> names a registered component), the manifest's properties at the rest of the pointer,
+    /// the options value, and the rest of the pointer under the options. A component definition (<c>def:</c>) or an unknown key has no manifest here (null: the kind's schema is used).
+    /// </summary>
+    public (IReadOnlyList<SchemaProperty> Declared, JsonNode? Value, string Rest)? ComponentOptions(JsonNode? payload, string pointer)
+    {
+        if (catalog is null) return null;
+        var segments = JsonPointer.Segments(pointer);
+        var node = payload;
+        for (var i = 0; i < segments.Count; i++)
+        {
+            if (segments[i] == "options" && node is JsonObject instance && instance["component"] is JsonValue c && c.GetValueKind() == JsonValueKind.String
+                && c.GetValue<string>() is { Length: > 0 } key && !ComponentTemplate.IsDefinitionRef(key))
+            {
+                ComponentManifest manifest;
+                try { manifest = catalog.Get(key); }
+                catch (Exception e) when (e is KeyNotFoundException or InvalidOperationException or ArgumentException) { return null; }
+                var rest = JsonPointer.Of(segments.Skip(i + 1));
+                return (DefinitionSchemas.FromSchema(manifest.Options, rest), instance["options"], rest);
+            }
+            node = JsonPointer.Resolve(node, JsonPointer.Of([segments[i]]));
+        }
+        return null;
+    }
+}

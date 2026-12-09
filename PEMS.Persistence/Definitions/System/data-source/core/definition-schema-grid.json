@@ -1,0 +1,20 @@
+{
+  "kind": "data-source",
+  "key": "definition-schema-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Expected parts of a definition",
+    "fa": "اجزای مورد انتظار یک تعریف"
+  },
+  "description": {
+    "en": "The properties the kind of a definition expects at a pointer, declared by the kind or learned from its published definitions",
+    "fa": "ویژگی‌هایی که نوع یک تعریف در یک اشاره‌گر انتظار دارد، اعلام‌شده توسط نوع یا آموخته از تعریف‌های منتشرشده آن"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "definition-schema",
+    "permission": "Definitions.View",
+    "parameters": {}
+  }
+}
