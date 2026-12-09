@@ -20,7 +20,7 @@
         {
           "id": "head",
           "component": "record-view",
-          "options": {
+          "inputs": {
             "id": "vdr-import-head",
             "fields": [
               {
@@ -97,12 +97,14 @@
         {
           "id": "tools",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 1,
+            "height": 90
+          },
+          "inputs": {
             "id": "vdr-import-tools",
             "url": "/d/vdr-import-batch?f.batchId={{params.batchId|url}}",
             "idField": "id",
-            "pageSize": 1,
-            "height": 90,
             "columns": [
               {
                 "key": "status",
@@ -163,7 +165,11 @@
         {
           "id": "rows",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 100,
+            "height": 640
+          },
+          "inputs": {
             "id": "vdr-import-rows",
             "url": "/d/vdr-import-rows?f.batchId={{params.batchId|url}}",
             "idField": "id",
@@ -284,9 +290,7 @@
                   "fa": "عملیات"
                 }
               }
-            ],
-            "pageSize": 100,
-            "height": 640
+            ]
           }
         }
       ]

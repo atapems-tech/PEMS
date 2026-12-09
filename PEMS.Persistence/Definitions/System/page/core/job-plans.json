@@ -19,7 +19,7 @@
         {
           "id": "new",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "new",
             "blocks": [
               {
@@ -36,7 +36,11 @@
         {
           "id": "plans",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 25,
+            "height": 520
+          },
+          "inputs": {
             "id": "plans",
             "url": "/d/job-plan-list",
             "idField": "jobPlanId",
@@ -141,9 +145,7 @@
                   }
                 ]
               }
-            ],
-            "pageSize": 25,
-            "height": 520
+            ]
           }
         }
       ]

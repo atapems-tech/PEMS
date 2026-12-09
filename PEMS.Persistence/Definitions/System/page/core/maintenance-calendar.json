@@ -20,7 +20,7 @@
         {
           "id": "links",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "maintenance-calendar-links",
             "blocks": [
               {
@@ -77,7 +77,7 @@
         {
           "id": "filters",
           "component": "page-filters",
-          "options": {
+          "inputs": {
             "id": "maintenance-calendar-filters",
             "resetUrl": "/p/maintenance-calendar",
             "fields": [
@@ -261,10 +261,17 @@
           "id": "month",
           "component": "data-view",
           "visible": "params.view != 'timeline'",
-          "options": {
+          "settings": {
+            "view": "calendar",
+            "calendar": "gregorian",
+            "weekStart": 1,
+            "span": "{{params.span}}",
+            "height": 720,
+            "lanes": true
+          },
+          "inputs": {
             "id": "maintenance-calendar-month",
             "url": "/d/maintenance-calendar-items?f.teamId={{params.teamId|url}}&f.employeeId={{params.employeeId|url}}&f.status={{params.status|url}}&f.workOrderType={{params.workOrderType|url}}&f.priority={{params.priority|url}}",
-            "view": "calendar",
             "fields": {
               "id": "id",
               "title": "title",
@@ -322,12 +329,8 @@
               }
             },
             "groups": [],
-            "calendar": "gregorian",
-            "weekStart": 1,
-            "span": "{{params.span}}",
             "moveUrl": "/a/work-order-move-day",
             "itemUrl": "/p/work-order-details?id={id}",
-            "height": 720,
             "flags": [
               {
                 "value": "overdue",
@@ -353,18 +356,20 @@
                   "fa": "{0} تداخل"
                 }
               }
-            ],
-            "lanes": true
+            ]
           }
         },
         {
           "id": "timeline",
           "component": "data-view",
           "visible": "params.view == 'timeline'",
-          "options": {
+          "settings": {
+            "view": "timeline",
+            "height": 720
+          },
+          "inputs": {
             "id": "maintenance-calendar-timeline",
             "url": "/d/maintenance-calendar-items?f.teamId={{params.teamId|url}}&f.employeeId={{params.employeeId|url}}&f.status={{params.status|url}}&f.workOrderType={{params.workOrderType|url}}&f.priority={{params.priority|url}}",
-            "view": "timeline",
             "fields": {
               "id": "id",
               "title": "title",
@@ -423,7 +428,6 @@
             "groups": [],
             "moveUrl": "/a/work-order-set-schedule",
             "itemUrl": "/p/work-order-details?id={id}",
-            "height": 720,
             "flags": [
               {
                 "value": "overdue",
@@ -455,7 +459,7 @@
         {
           "id": "h-unscheduled",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-unscheduled",
             "blocks": [
               {
@@ -472,7 +476,7 @@
         {
           "id": "unscheduled",
           "component": "data-grid",
-          "options": {
+          "inputs": {
             "id": "maintenance-calendar-unscheduled",
             "url": "/d/maintenance-calendar-unscheduled?f.teamId={{params.teamId|url}}&f.employeeId={{params.employeeId|url}}&f.status={{params.status|url}}&f.workOrderType={{params.workOrderType|url}}&f.priority={{params.priority|url}}",
             "idField": "id",

@@ -19,7 +19,7 @@
         {
           "id": "filters",
           "component": "page-filters",
-          "options": {
+          "inputs": {
             "id": "rcm-filters",
             "resetUrl": "/p/reliability-rcm-feedback",
             "fields": [
@@ -61,20 +61,22 @@
         {
           "id": "generate",
           "component": "action-button",
-          "options": {
+          "settings": {
+            "tone": "primary"
+          },
+          "inputs": {
             "action": "reliability-rcm-evidence-generate",
             "label": {
               "en": "Generate evidence",
               "fa": "تولید شواهد"
             },
-            "tone": "primary",
             "icon": "bi-search"
           }
         },
         {
           "id": "links",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "links",
             "blocks": [
               {
@@ -155,7 +157,11 @@
         {
           "id": "recommendations",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 50,
+            "height": 520
+          },
+          "inputs": {
             "id": "recommendations",
             "url": "/d/rel-recommendations?f.status={{params.status|url}}",
             "idField": "rcmReviewRecommendationId",
@@ -319,9 +325,7 @@
                   }
                 ]
               }
-            ],
-            "pageSize": 50,
-            "height": 520
+            ]
           }
         }
       ]

@@ -19,7 +19,7 @@
         {
           "id": "filters",
           "component": "page-filters",
-          "options": {
+          "inputs": {
             "id": "production-recipe-filters",
             "resetUrl": "/p/production-recipes",
             "fields": [
@@ -32,9 +32,27 @@
                 "kind": "select",
                 "value": "{{params.mode}}",
                 "options": [
-                  { "value": "Hybrid", "label": { "en": "Hybrid", "fa": "ترکیبی" } },
-                  { "value": "Process", "label": { "en": "Process", "fa": "فرآیندی" } },
-                  { "value": "Discrete", "label": { "en": "Discrete", "fa": "گسسته" } }
+                  {
+                    "value": "Hybrid",
+                    "label": {
+                      "en": "Hybrid",
+                      "fa": "ترکیبی"
+                    }
+                  },
+                  {
+                    "value": "Process",
+                    "label": {
+                      "en": "Process",
+                      "fa": "فرآیندی"
+                    }
+                  },
+                  {
+                    "value": "Discrete",
+                    "label": {
+                      "en": "Discrete",
+                      "fa": "گسسته"
+                    }
+                  }
                 ]
               },
               {
@@ -52,7 +70,7 @@
         {
           "id": "actions",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "actions",
             "blocks": [
               {
@@ -85,23 +103,96 @@
         {
           "id": "recipes",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 25,
+            "height": 560
+          },
+          "inputs": {
             "id": "recipes",
             "url": "/d/production-recipes?f.mode={{params.mode|url}}&q={{params.search|url}}",
             "idField": "productionRecipeId",
             "columns": [
-              { "key": "code", "header": { "en": "Code", "fa": "کد" }, "width": 130 },
-              { "key": "name", "header": { "en": "Name", "fa": "نام" }, "width": 220 },
-              { "key": "productCode", "header": { "en": "Product", "fa": "محصول" }, "width": 130 },
-              { "key": "versionNumber", "header": { "en": "Ver.", "fa": "نسخه" }, "width": 70, "type": "number" },
-              { "key": "manufacturingMode", "header": { "en": "Mode", "fa": "حالت" }, "width": 100 },
-              { "key": "baseOutputQuantity", "header": { "en": "Base qty", "fa": "مقدار پایه" }, "width": 100, "type": "number" },
-              { "key": "baseOutputUnit", "header": { "en": "Unit", "fa": "واحد" }, "width": 70 },
-              { "key": "itemCount", "header": { "en": "Items", "fa": "اقلام" }, "width": 80, "type": "number" },
-              { "key": "status", "header": { "en": "Status", "fa": "وضعیت" }, "width": 100 },
+              {
+                "key": "code",
+                "header": {
+                  "en": "Code",
+                  "fa": "کد"
+                },
+                "width": 130
+              },
+              {
+                "key": "name",
+                "header": {
+                  "en": "Name",
+                  "fa": "نام"
+                },
+                "width": 220
+              },
+              {
+                "key": "productCode",
+                "header": {
+                  "en": "Product",
+                  "fa": "محصول"
+                },
+                "width": 130
+              },
+              {
+                "key": "versionNumber",
+                "header": {
+                  "en": "Ver.",
+                  "fa": "نسخه"
+                },
+                "width": 70,
+                "type": "number"
+              },
+              {
+                "key": "manufacturingMode",
+                "header": {
+                  "en": "Mode",
+                  "fa": "حالت"
+                },
+                "width": 100
+              },
+              {
+                "key": "baseOutputQuantity",
+                "header": {
+                  "en": "Base qty",
+                  "fa": "مقدار پایه"
+                },
+                "width": 100,
+                "type": "number"
+              },
+              {
+                "key": "baseOutputUnit",
+                "header": {
+                  "en": "Unit",
+                  "fa": "واحد"
+                },
+                "width": 70
+              },
+              {
+                "key": "itemCount",
+                "header": {
+                  "en": "Items",
+                  "fa": "اقلام"
+                },
+                "width": 80,
+                "type": "number"
+              },
+              {
+                "key": "status",
+                "header": {
+                  "en": "Status",
+                  "fa": "وضعیت"
+                },
+                "width": 100
+              },
               {
                 "key": "_actions",
-                "header": { "en": "Actions", "fa": "عملیات" },
+                "header": {
+                  "en": "Actions",
+                  "fa": "عملیات"
+                },
                 "type": "actions",
                 "width": 120,
                 "sortable": false,
@@ -109,15 +200,16 @@
                 "actions": [
                   {
                     "key": "open",
-                    "label": { "en": "Open", "fa": "باز کردن" },
+                    "label": {
+                      "en": "Open",
+                      "fa": "باز کردن"
+                    },
                     "url": "/p/production-recipe-details?id={id}",
                     "method": "get"
                   }
                 ]
               }
-            ],
-            "pageSize": 25,
-            "height": 560
+            ]
           }
         }
       ]

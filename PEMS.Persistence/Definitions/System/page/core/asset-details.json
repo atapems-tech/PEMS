@@ -19,7 +19,7 @@
         {
           "id": "record",
           "component": "record-view",
-          "options": {
+          "inputs": {
             "id": "asset-record",
             "fields": [
               {
@@ -172,7 +172,7 @@
         {
           "id": "actions",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "actions",
             "blocks": [
               {
@@ -197,7 +197,7 @@
         {
           "id": "work-orders",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "work-orders",
             "title": {
               "en": "Work orders",
@@ -245,7 +245,7 @@
         {
           "id": "inspections",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "inspections",
             "title": {
               "en": "Inspections",
@@ -293,7 +293,7 @@
         {
           "id": "failures",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "failures",
             "title": {
               "en": "Failures",

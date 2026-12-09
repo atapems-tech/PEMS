@@ -19,7 +19,7 @@
         {
           "id": "critical",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "fa": "اقلام دانش حیاتی",
               "en": "Critical knowledge items"
@@ -39,7 +39,7 @@
         {
           "id": "lessons",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "fa": "درس‌آموخته‌ها",
               "en": "Lessons learned"
@@ -59,7 +59,7 @@
         {
           "id": "bank",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "fa": "اقلام بانک دانش",
               "en": "Knowledge bank items"
@@ -79,7 +79,7 @@
         {
           "id": "suggestions",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "fa": "پیشنهادها",
               "en": "Suggestions"
@@ -99,7 +99,7 @@
         {
           "id": "saving",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "fa": "صرفه‌ی سالانه‌ی تعدیل‌شده",
               "en": "Adjusted yearly saving"
@@ -121,7 +121,7 @@
         {
           "id": "by-unit",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "by-unit",
             "title": {
               "fa": "دانش حیاتی به تفکیک واحد",
@@ -171,7 +171,7 @@
         {
           "id": "by-priority",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "by-priority",
             "title": {
               "fa": "دانش حیاتی به تفکیک اولویت",
@@ -206,7 +206,7 @@
         {
           "id": "lessons-status",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "lessons-status",
             "title": {
               "fa": "درس‌آموخته‌ها به تفکیک وضعیت",
@@ -247,7 +247,7 @@
         {
           "id": "transfer-status",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "transfer-status",
             "title": {
               "fa": "انتقال دانش",
@@ -281,7 +281,7 @@
         {
           "id": "suggestions-status",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "suggestions-status",
             "title": {
               "fa": "پیشنهادها به تفکیک وضعیت",

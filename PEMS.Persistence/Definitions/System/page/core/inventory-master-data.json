@@ -19,7 +19,7 @@
         {
           "id": "new-categories",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "new-categories",
             "blocks": [
               {
@@ -46,7 +46,11 @@
         {
           "id": "g-categories",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 15,
+            "height": 420
+          },
+          "inputs": {
             "id": "imd-categories",
             "url": "/d/material-categories-grid",
             "idField": "materialCategoryId",
@@ -128,9 +132,7 @@
                   }
                 ]
               }
-            ],
-            "pageSize": 15,
-            "height": 420
+            ]
           },
           "tab": {
             "key": "categories",
@@ -145,7 +147,7 @@
         {
           "id": "new-uoms",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "new-uoms",
             "blocks": [
               {
@@ -171,7 +173,11 @@
         {
           "id": "g-uoms",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 15,
+            "height": 420
+          },
+          "inputs": {
             "id": "imd-uoms",
             "url": "/d/uoms-grid",
             "idField": "materialUOMId",
@@ -253,9 +259,7 @@
                   }
                 ]
               }
-            ],
-            "pageSize": 15,
-            "height": 420
+            ]
           },
           "tab": {
             "key": "uoms",
@@ -269,7 +273,7 @@
         {
           "id": "new-warehouses",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "new-warehouses",
             "blocks": [
               {
@@ -303,7 +307,11 @@
         {
           "id": "g-warehouses",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 15,
+            "height": 420
+          },
+          "inputs": {
             "id": "imd-warehouses",
             "url": "/d/warehouses-grid",
             "idField": "warehouseId",
@@ -376,9 +384,7 @@
                   }
                 ]
               }
-            ],
-            "pageSize": 15,
-            "height": 420
+            ]
           },
           "tab": {
             "key": "warehouses",

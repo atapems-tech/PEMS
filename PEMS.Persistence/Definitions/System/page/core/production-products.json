@@ -19,24 +19,48 @@
         {
           "id": "filters",
           "component": "page-filters",
-          "options": {
+          "inputs": {
             "id": "production-product-filters",
             "resetUrl": "/p/production-products",
             "fields": [
               {
                 "name": "category",
-                "label": { "en": "Category", "fa": "دسته‌بندی" },
+                "label": {
+                  "en": "Category",
+                  "fa": "دسته‌بندی"
+                },
                 "kind": "select",
                 "value": "{{params.category}}",
                 "options": [
-                  { "value": "FinishedGood", "label": { "en": "Finished good", "fa": "محصول نهایی" } },
-                  { "value": "Intermediate", "label": { "en": "Intermediate", "fa": "محصول میانی" } },
-                  { "value": "ByProduct", "label": { "en": "By-product", "fa": "محصول فرعی" } }
+                  {
+                    "value": "FinishedGood",
+                    "label": {
+                      "en": "Finished good",
+                      "fa": "محصول نهایی"
+                    }
+                  },
+                  {
+                    "value": "Intermediate",
+                    "label": {
+                      "en": "Intermediate",
+                      "fa": "محصول میانی"
+                    }
+                  },
+                  {
+                    "value": "ByProduct",
+                    "label": {
+                      "en": "By-product",
+                      "fa": "محصول فرعی"
+                    }
+                  }
                 ]
               },
               {
                 "name": "search",
-                "label": { "en": "Search", "fa": "جستجو" },
+                "label": {
+                  "en": "Search",
+                  "fa": "جستجو"
+                },
                 "kind": "text",
                 "value": "{{params.search}}"
               }
@@ -46,28 +70,40 @@
         {
           "id": "actions",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "actions",
             "blocks": [
               {
                 "type": "link",
                 "href": "/f/production-product-create",
-                "text": { "en": "New product", "fa": "محصول جدید" }
+                "text": {
+                  "en": "New product",
+                  "fa": "محصول جدید"
+                }
               },
               {
                 "type": "link",
                 "href": "/p/production-recipes",
-                "text": { "en": "Recipes & BOM", "fa": "فرمول‌ها و BOM" }
+                "text": {
+                  "en": "Recipes & BOM",
+                  "fa": "فرمول‌ها و BOM"
+                }
               },
               {
                 "type": "link",
                 "href": "/p/production-orders",
-                "text": { "en": "Production orders", "fa": "سفارش‌های تولید" }
+                "text": {
+                  "en": "Production orders",
+                  "fa": "سفارش‌های تولید"
+                }
               },
               {
                 "type": "link",
                 "href": "/p/production-dashboard",
-                "text": { "en": "Dashboard", "fa": "داشبورد" }
+                "text": {
+                  "en": "Dashboard",
+                  "fa": "داشبورد"
+                }
               }
             ]
           }
@@ -75,21 +111,73 @@
         {
           "id": "products",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 25,
+            "height": 540
+          },
+          "inputs": {
             "id": "products",
             "url": "/d/production-products?f.category={{params.category|url}}&q={{params.search|url}}",
             "idField": "productionProductId",
             "columns": [
-              { "key": "code", "header": { "en": "Code", "fa": "کد محصول" }, "width": 140 },
-              { "key": "name", "header": { "en": "Product name", "fa": "نام محصول" }, "width": 240 },
-              { "key": "grade", "header": { "en": "Grade", "fa": "گرید" }, "width": 130 },
-              { "key": "category", "header": { "en": "Category", "fa": "دسته‌بندی" }, "width": 130 },
-              { "key": "defaultUnit", "header": { "en": "Unit", "fa": "واحد" }, "width": 80 },
-              { "key": "notes", "header": { "en": "Notes", "fa": "یادداشت" }, "width": 220 },
-              { "key": "createdDate", "header": { "en": "Created", "fa": "تاریخ ایجاد" }, "width": 120, "type": "date" }
-            ],
-            "pageSize": 25,
-            "height": 540
+              {
+                "key": "code",
+                "header": {
+                  "en": "Code",
+                  "fa": "کد محصول"
+                },
+                "width": 140
+              },
+              {
+                "key": "name",
+                "header": {
+                  "en": "Product name",
+                  "fa": "نام محصول"
+                },
+                "width": 240
+              },
+              {
+                "key": "grade",
+                "header": {
+                  "en": "Grade",
+                  "fa": "گرید"
+                },
+                "width": 130
+              },
+              {
+                "key": "category",
+                "header": {
+                  "en": "Category",
+                  "fa": "دسته‌بندی"
+                },
+                "width": 130
+              },
+              {
+                "key": "defaultUnit",
+                "header": {
+                  "en": "Unit",
+                  "fa": "واحد"
+                },
+                "width": 80
+              },
+              {
+                "key": "notes",
+                "header": {
+                  "en": "Notes",
+                  "fa": "یادداشت"
+                },
+                "width": 220
+              },
+              {
+                "key": "createdDate",
+                "header": {
+                  "en": "Created",
+                  "fa": "تاریخ ایجاد"
+                },
+                "width": 120,
+                "type": "date"
+              }
+            ]
           }
         }
       ]

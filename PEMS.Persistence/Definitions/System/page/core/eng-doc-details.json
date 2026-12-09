@@ -19,19 +19,24 @@
         {
           "id": "back",
           "component": "button",
-          "options": {
+          "settings": {
+            "tone": "neutral"
+          },
+          "inputs": {
             "label": {
               "en": "Back to the list",
               "fa": "بازگشت به فهرست"
             },
-            "tone": "neutral",
             "href": "/p/eng-docs"
           }
         },
         {
           "id": "head",
           "component": "record-view",
-          "options": {
+          "settings": {
+            "variant": "minimal"
+          },
+          "inputs": {
             "id": "eng-doc-head",
             "fields": [
               {
@@ -238,8 +243,7 @@
                 },
                 "hrefTemplate": "/p/contract-details?id={{contractId}}"
               }
-            ],
-            "variant": "minimal"
+            ]
           },
           "bindings": {
             "record": {
@@ -262,7 +266,7 @@
         {
           "id": "summary-quick-actions",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "summary-quick-actions",
             "blocks": [
               {
@@ -339,7 +343,7 @@
         {
           "id": "h-viewer",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-viewer",
             "blocks": [
               {
@@ -365,7 +369,7 @@
         {
           "id": "viewer",
           "component": "def:entity-file-preview",
-          "options": {
+          "inputs": {
             "id": "eng-doc-viewer",
             "url": "/d/eng-doc-preview?f.id={{params.id|url}}",
             "idField": "id",
@@ -386,7 +390,7 @@
         {
           "id": "h-files",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-files",
             "blocks": [
               {
@@ -411,7 +415,7 @@
         {
           "id": "files",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "files",
             "url": "/d/eng-doc-files?f.id={{params.id|url}}",
             "idField": "id",
@@ -557,7 +561,7 @@
         {
           "id": "h-revisions",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-revisions",
             "blocks": [
               {
@@ -583,7 +587,7 @@
         {
           "id": "revisions",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "revisions",
             "url": "/d/eng-doc-revisions?f.id={{params.id|url}}",
             "idField": "id",
@@ -709,7 +713,7 @@
         {
           "id": "h-transmittals",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-transmittals",
             "blocks": [
               {
@@ -735,7 +739,7 @@
         {
           "id": "transmittals",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "transmittals",
             "url": "/d/eng-doc-transmittals?f.id={{params.id|url}}",
             "idField": "id",
@@ -805,7 +809,7 @@
         {
           "id": "h-comments",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-comments",
             "blocks": [
               {
@@ -831,7 +835,7 @@
         {
           "id": "comments",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "comments",
             "url": "/d/eng-doc-comments?f.id={{params.id|url}}",
             "idField": "id",
@@ -992,7 +996,7 @@
         {
           "id": "h-history",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-history",
             "blocks": [
               {
@@ -1018,7 +1022,7 @@
         {
           "id": "history",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "history",
             "url": "/d/eng-doc-history?f.id={{params.id|url}}",
             "idField": "id",
@@ -1094,7 +1098,7 @@
         {
           "id": "h-holds",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-holds",
             "blocks": [
               {
@@ -1119,7 +1123,7 @@
         {
           "id": "holds",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "holds",
             "url": "/d/eng-doc-holds?f.id={{params.id|url}}",
             "idField": "id",
@@ -1196,7 +1200,7 @@
         {
           "id": "h-idc",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-idc",
             "blocks": [
               {
@@ -1223,7 +1227,7 @@
         {
           "id": "idc",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "idc",
             "url": "/d/eng-doc-idc?f.id={{params.id|url}}",
             "idField": "id",
@@ -1284,7 +1288,7 @@
         {
           "id": "h-letters",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-letters",
             "blocks": [
               {
@@ -1310,7 +1314,7 @@
         {
           "id": "letters",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "letters",
             "url": "/d/eng-doc-letters?f.id={{params.id|url}}",
             "idField": "id",
@@ -1394,13 +1398,15 @@
         {
           "id": "actions",
           "component": "data-grid",
-          "options": {
-            "id": "eng-doc-actions",
+          "settings": {
             "variant": "toolbar",
+            "pageSize": 1,
+            "height": 110
+          },
+          "inputs": {
+            "id": "eng-doc-actions",
             "url": "/d/eng-doc-head?f.id={{params.id|url}}",
             "idField": "id",
-            "pageSize": 1,
-            "height": 110,
             "columns": [
               {
                 "key": "waiting",
@@ -1642,7 +1648,10 @@
         {
           "id": "op-summary",
           "component": "record-view",
-          "options": {
+          "settings": {
+            "variant": "minimal"
+          },
+          "inputs": {
             "id": "eng-doc-op-summary",
             "fields": [
               {
@@ -1736,8 +1745,7 @@
                   }
                 }
               ]
-            },
-            "variant": "minimal"
+            }
           },
           "bindings": {
             "record": {
@@ -1750,8 +1758,10 @@
         {
           "id": "stepper",
           "component": "stepper",
-          "options": {
-            "variant": "icons",
+          "settings": {
+            "variant": "icons"
+          },
+          "inputs": {
             "label": {
               "en": "Approval workflow",
               "fa": "گردش تأیید"

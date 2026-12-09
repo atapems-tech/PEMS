@@ -19,7 +19,7 @@
         {
           "id": "record",
           "component": "record-view",
-          "options": {
+          "inputs": {
             "id": "productivity-change-need-record",
             "fields": [
               {
@@ -112,7 +112,7 @@
         {
           "id": "actions",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "actions",
             "blocks": [
               {
@@ -137,7 +137,7 @@
         {
           "id": "workflow",
           "component": "def:entity-workflow",
-          "options": {
+          "inputs": {
             "id": "productivity-change-need-workflow",
             "url": "/d/productivity-change-need-workflow?f.id={{params.id|url}}",
             "action": "/a/productivity-change-need-workflow-execute",

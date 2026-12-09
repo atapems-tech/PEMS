@@ -19,19 +19,21 @@
         {
           "id": "back",
           "component": "button",
-          "options": {
+          "settings": {
+            "tone": "neutral"
+          },
+          "inputs": {
             "label": {
               "en": "Back to the templates",
               "fa": "بازگشت به قالب‌ها"
             },
-            "tone": "neutral",
             "href": "/p/letter-templates"
           }
         },
         {
           "id": "note",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "note",
             "blocks": [
               {
@@ -48,7 +50,7 @@
         {
           "id": "head",
           "component": "record-view",
-          "options": {
+          "inputs": {
             "id": "letter-template-preview",
             "fields": [
               {
@@ -109,7 +111,7 @@
         {
           "id": "edit",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "edit",
             "blocks": [
               {

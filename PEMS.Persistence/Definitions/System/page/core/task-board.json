@@ -20,7 +20,7 @@
         {
           "id": "head",
           "component": "record-view",
-          "options": {
+          "inputs": {
             "id": "task-board-head",
             "fields": [
               {
@@ -81,12 +81,14 @@
         {
           "id": "tools",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 1,
+            "height": 90
+          },
+          "inputs": {
             "id": "task-board-tools",
             "url": "/d/task-board-head?f.key={{params.key|url}}",
             "idField": "key",
-            "pageSize": 1,
-            "height": 90,
             "columns": [
               {
                 "key": "name",
@@ -154,7 +156,7 @@
         {
           "id": "board-hint",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "board-hint",
             "blocks": [
               {
@@ -170,10 +172,13 @@
         {
           "id": "board",
           "component": "data-view",
-          "options": {
+          "settings": {
+            "view": "kanban",
+            "height": 640
+          },
+          "inputs": {
             "id": "task-board",
             "url": "/d/task-board-cards?f.key={{params.key|url}}",
-            "view": "kanban",
             "fields": {
               "id": "id",
               "title": "title",
@@ -238,8 +243,7 @@
               "rowVersion"
             ],
             "moveUrl": "/a/tm-move",
-            "itemUrl": "/Task/Details/{id}",
-            "height": 640
+            "itemUrl": "/Task/Details/{id}"
           }
         }
       ]

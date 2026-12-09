@@ -19,7 +19,7 @@
         {
           "id": "filters",
           "component": "page-filters",
-          "options": {
+          "inputs": {
             "id": "ledger-filters",
             "resetUrl": "/p/inventory-ledger",
             "fields": [
@@ -131,7 +131,11 @@
         {
           "id": "ledger",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 30,
+            "height": 620
+          },
+          "inputs": {
             "id": "ledger",
             "url": "/d/inventory-ledger?f.warehouseId={{params.warehouseId|url}}&f.transactionType=opt:{{params.transactionType|url}}&f.transactionDate=range:{{params.fromDate|url}}..{{params.toDate|url}}",
             "idField": "inventoryTransactionId",
@@ -203,8 +207,6 @@
                 "width": 240
               }
             ],
-            "pageSize": 30,
-            "height": 620,
             "texts": {
               "empty": {
                 "en": "No transactions match the filters.",

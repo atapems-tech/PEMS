@@ -19,31 +19,35 @@
         {
           "id": "back",
           "component": "button",
-          "options": {
+          "settings": {
+            "tone": "neutral"
+          },
+          "inputs": {
             "label": {
               "en": "Help Center",
               "fa": "مرکز راهنما"
             },
-            "tone": "neutral",
             "href": "/p/help"
           }
         },
         {
           "id": "ask",
           "component": "button",
-          "options": {
+          "settings": {
+            "tone": "primary"
+          },
+          "inputs": {
             "label": {
               "en": "Ask PEMS AI about this article",
               "fa": "پرسش از هوش مصنوعی PEMS درباره‌ی این مقاله"
             },
-            "tone": "primary",
             "href": "/f/help-ask?articleCode={{params.code|url}}"
           }
         },
         {
           "id": "head",
           "component": "record-view",
-          "options": {
+          "inputs": {
             "id": "help-article-row",
             "fields": [
               {
@@ -98,7 +102,7 @@
         {
           "id": "h-related",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-related",
             "blocks": [
               {
@@ -115,7 +119,7 @@
         {
           "id": "related",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "related",
             "url": "/d/help-article-related?f.code={{params.code|url}}",
             "idField": "id",

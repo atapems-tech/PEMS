@@ -68,5 +68,16 @@
     "href": "/items?page={page}",
     "size": "sm",
     "css": "mb-0"
-  }
+  },
+  "settings": [
+    "size",
+    "css",
+    "variant"
+  ],
+  "inputs": [
+    "current",
+    "total",
+    "href",
+    "attributes"
+  ]
 }

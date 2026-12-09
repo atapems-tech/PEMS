@@ -169,12 +169,14 @@
         {
           "id": "import",
           "component": "button",
-          "options": {
+          "settings": {
+            "tone": "neutral"
+          },
+          "inputs": {
             "label": {
               "en": "Import package",
               "fa": "ورود بسته"
             },
-            "tone": "neutral",
             "href": "/f/definition-import"
           }
         }

@@ -155,7 +155,7 @@ public class ExecutiveDashboardControllerTests
     public void TheDashboardPage_ShipsEveryExecString_InBothLanguages_AndTheLinksTheUiNeeds()
     {
         var page = System.Text.Json.Nodes.JsonNode.Parse(Read("PEMS.Persistence", "Definitions", "System", "page", "core", "executive-dashboard.json"))!;
-        var options = page["payload"]!["regions"]!["content"]!.AsArray().Single()!["options"]!;
+        var options = page["payload"]!["regions"]!["content"]!.AsArray().Single()!.Opts();
         var i18n = options["i18n"]!.AsObject();
         Assert.All(i18n.Select(p => p.Key), k => Assert.StartsWith("Exec_", k));
         Assert.Equal("داشبورد مدیریتی", (string)i18n["Exec_Title"]!["fa"]!);

@@ -41,7 +41,7 @@ public sealed class ComponentDefinitionTests : IDisposable
 
     private static IReadOnlyList<DefinitionFieldError> Validate(ComponentDefinitionKind k, string payload) => k.Validate(payload, new DefinitionLimits());
 
-    private const string Alert = "{\"id\":\"a\",\"component\":\"alert\",\"options\":{\"title\":{\"en\":\"${title}\",\"fa\":\"${title}\"},\"tone\":\"info\"}}";
+    private const string Alert = "{\"id\":\"a\",\"component\":\"alert\",\"settings\":{\"tone\":\"info\"},\"inputs\":{\"title\":{\"en\":\"${title}\",\"fa\":\"${title}\"}}}";
 
     // ---- validation
 
@@ -58,7 +58,7 @@ public sealed class ComponentDefinitionTests : IDisposable
     [InlineData("{\"parameters\":{}}", "")]                                                                                   // neither
     [InlineData("{\"parameters\":{\"x\":{\"type\":\"widget\"}},\"instances\":[]}", "/parameters/x/type")]                       // unknown type
     [InlineData("{\"parameters\":{\"x\":{\"type\":\"number\",\"default\":\"a\"}},\"instances\":[]}", "/parameters/x/default")]  // default does not fit
-    [InlineData("{\"parameters\":{},\"instances\":[{\"id\":\"a\",\"component\":\"alert\",\"options\":{\"title\":\"${nope}\"}}]}", "/instances/0/options/title")] // undeclared placeholder
+    [InlineData("{\"parameters\":{},\"instances\":[{\"id\":\"a\",\"component\":\"alert\",\"inputs\":{\"title\":\"${nope}\"}}]}", "/instances/0/inputs/title")] // undeclared placeholder
     [InlineData("{\"parameters\":{},\"instances\":[{\"id\":\"a\",\"component\":\"no-such\"}]}", "/instances/0/component")]       // unknown component
     [InlineData("{\"parameters\":{},\"instances\":[{\"id\":\"a\",\"component\":\"alert\"},{\"id\":\"a\",\"component\":\"alert\"}]}", "/instances/1/id")] // duplicate id
     [InlineData("{\"parameters\":{},\"instances\":[],\"extra\":1}", "/extra")]
@@ -68,7 +68,7 @@ public sealed class ComponentDefinitionTests : IDisposable
     [Fact]
     public void A_component_may_use_another_component_definition_by_def_key()
     {
-        var payload = "{\"parameters\":{},\"instances\":[{\"id\":\"x\",\"component\":\"def:other\",\"options\":{}}]}";
+        var payload = "{\"parameters\":{},\"instances\":[{\"id\":\"x\",\"component\":\"def:other\",\"inputs\":{}}]}";
         Assert.Empty(Validate(_kind, payload));
         Assert.Equal(new DefinitionRef("component-definition", "other", "renders"), Assert.Single(_kind.References(payload)));
     }
@@ -89,9 +89,9 @@ public sealed class ComponentDefinitionTests : IDisposable
     public void A_text_that_is_only_the_placeholder_keeps_the_type_of_the_value_and_an_unset_optional_parameter_drops_the_property()
     {
         var def = (JsonObject)JsonNode.Parse("{\"parameters\":{\"rows\":{\"type\":\"array\",\"required\":true},\"on\":{\"type\":\"boolean\",\"default\":true},\"note\":{\"type\":\"string\"}}," +
-            "\"instances\":[{\"id\":\"a\",\"component\":\"x\",\"options\":{\"rows\":\"${rows}\",\"on\":\"${on}\",\"note\":\"${note}\",\"label\":\"n=${note}!\"}}]}")!;
+            "\"instances\":[{\"id\":\"a\",\"component\":\"x\",\"inputs\":{\"rows\":\"${rows}\",\"on\":\"${on}\",\"note\":\"${note}\",\"label\":\"n=${note}!\"}}]}")!;
         var list = ComponentTemplate.ExpandInstances(def, (JsonObject)JsonNode.Parse("{\"rows\":[1,2]}")!, "p");
-        var options = (JsonObject)list[0]!["options"]!;
+        var options = (JsonObject)list[0]!["inputs"]!;
         Assert.Equal(2, ((JsonArray)options["rows"]!).Count);
         Assert.True((bool)options["on"]!);
         Assert.False(options.ContainsKey("note"));
@@ -111,10 +111,10 @@ public sealed class ComponentDefinitionTests : IDisposable
     [Fact]
     public void An_instance_with_if_is_kept_only_when_the_parameter_is_set()
     {
-        var def = (JsonObject)JsonNode.Parse("{\"parameters\":{\"url\":{\"type\":\"string\"}},\"regions\":{\"toolbar\":[{\"id\":\"b\",\"if\":\"${url}\",\"component\":\"button\",\"options\":{\"href\":\"${url}\"}}]}}")!;
+        var def = (JsonObject)JsonNode.Parse("{\"parameters\":{\"url\":{\"type\":\"string\"}},\"regions\":{\"toolbar\":[{\"id\":\"b\",\"if\":\"${url}\",\"component\":\"button\",\"inputs\":{\"href\":\"${url}\"}}]}}")!;
         Assert.Empty((JsonArray)ComponentTemplate.ExpandRegions(def, new JsonObject())["toolbar"]!);
         var set = (JsonArray)ComponentTemplate.ExpandRegions(def, (JsonObject)JsonNode.Parse("{\"url\":\"/f/x\"}")!)["toolbar"]!;
-        Assert.Equal("/f/x", (string)set[0]!["options"]!["href"]!);
+        Assert.Equal("/f/x", (string)set[0]!["inputs"]!["href"]!);
         Assert.False(((JsonObject)set[0]!).ContainsKey("if"));
     }
 
@@ -128,7 +128,7 @@ public sealed class ComponentDefinitionTests : IDisposable
     public async Task An_instance_can_use_a_component_definition_inline_and_two_uses_do_not_collide()
     {
         _components["notice"] = "{\"parameters\":{\"title\":{\"type\":\"string\",\"required\":true}},\"instances\":[" + Alert + "]}";
-        var page = Page("{\"layout\":\"list-page\",\"regions\":{\"content\":[{\"id\":\"one\",\"component\":\"def:notice\",\"options\":{\"title\":\"First notice\"}},{\"id\":\"two\",\"component\":\"def:notice\",\"options\":{\"title\":\"Second notice\"}}]}}");
+        var page = Page("{\"layout\":\"list-page\",\"regions\":{\"content\":[{\"id\":\"one\",\"component\":\"def:notice\",\"inputs\":{\"title\":\"First notice\"}},{\"id\":\"two\",\"component\":\"def:notice\",\"inputs\":{\"title\":\"Second notice\"}}]}}");
         var result = await _renderer.RenderAsync(page, Request(), En);
         Assert.Empty(result.Problems);
         Assert.Contains("First notice", result.Html);
@@ -140,7 +140,7 @@ public sealed class ComponentDefinitionTests : IDisposable
     {
         _components["frame"] = "{\"parameters\":{\"title\":{\"type\":\"string\",\"required\":true}},\"regions\":{\"content\":[" + Alert + "]}}";
         var page = Page("{\"layout\":\"list-page\",\"template\":\"frame\",\"args\":{\"title\":\"From the template\"},\"regions\":{\"content\":[" +
-                        "{\"id\":\"own\",\"component\":\"alert\",\"options\":{\"title\":{\"en\":\"From the page\",\"fa\":\"از صفحه\"},\"tone\":\"info\"}}]}}");
+                        "{\"id\":\"own\",\"component\":\"alert\",\"settings\":{\"tone\":\"info\"},\"inputs\":{\"title\":{\"en\":\"From the page\",\"fa\":\"از صفحه\"}}}]}}");
         var result = await _renderer.RenderAsync(page, Request(), En);
         Assert.Empty(result.Problems);
         Assert.True(result.Html.IndexOf("From the template", StringComparison.Ordinal) < result.Html.IndexOf("From the page", StringComparison.Ordinal));
@@ -156,8 +156,8 @@ public sealed class ComponentDefinitionTests : IDisposable
         var bad = await _renderer.RenderAsync(Page("{\"layout\":\"list-page\",\"template\":\"frame\",\"args\":{}}"), Request(), En);
         Assert.Contains(bad.Problems, p => p.Contains("'title'") || p.Contains("title"));
 
-        _components["loop"] = "{\"parameters\":{},\"instances\":[{\"id\":\"again\",\"component\":\"def:loop\",\"options\":{}}]}";
-        var loop = await _renderer.RenderAsync(Page("{\"layout\":\"list-page\",\"regions\":{\"content\":[{\"id\":\"l\",\"component\":\"def:loop\",\"options\":{}}]}}"), Request(), En);
+        _components["loop"] = "{\"parameters\":{},\"instances\":[{\"id\":\"again\",\"component\":\"def:loop\",\"inputs\":{}}]}";
+        var loop = await _renderer.RenderAsync(Page("{\"layout\":\"list-page\",\"regions\":{\"content\":[{\"id\":\"l\",\"component\":\"def:loop\",\"inputs\":{}}]}}"), Request(), En);
         Assert.Contains(loop.Problems, p => p.Contains("nested too deep"));
     }
 

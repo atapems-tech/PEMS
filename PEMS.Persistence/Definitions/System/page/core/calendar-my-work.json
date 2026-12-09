@@ -19,7 +19,7 @@
         {
           "id": "filters",
           "component": "page-filters",
-          "options": {
+          "inputs": {
             "id": "calendar-my-work-filters",
             "resetUrl": "/p/calendar-my-work",
             "fields": [
@@ -38,7 +38,7 @@
         {
           "id": "calendar",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "calendar",
             "blocks": [
               {
@@ -55,7 +55,11 @@
         {
           "id": "my-work",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 25,
+            "height": 480
+          },
+          "inputs": {
             "id": "my-work",
             "url": "/d/calendar-my-work?f.date={{params.date|url}}",
             "idField": "workOrderId",
@@ -156,9 +160,7 @@
                   }
                 ]
               }
-            ],
-            "pageSize": 25,
-            "height": 480
+            ]
           }
         }
       ]

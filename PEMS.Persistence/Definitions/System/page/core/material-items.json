@@ -19,7 +19,7 @@
         {
           "id": "filters",
           "component": "page-filters",
-          "options": {
+          "inputs": {
             "id": "material-filters",
             "resetUrl": "/p/material-items",
             "fields": [
@@ -98,7 +98,7 @@
         {
           "id": "new",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "new",
             "blocks": [
               {
@@ -123,7 +123,11 @@
         {
           "id": "materials",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 25,
+            "height": 560
+          },
+          "inputs": {
             "id": "materials",
             "url": "/d/material-items-grid?f.q={{params.q|url}}&f.categoryId={{params.categoryId|url}}&f.lowStockOnly={{params.lowStockOnly|url}}&f.criticalOnly={{params.criticalOnly|url}}",
             "idField": "materialItemId",
@@ -257,9 +261,7 @@
                   }
                 ]
               }
-            ],
-            "pageSize": 25,
-            "height": 560
+            ]
           }
         }
       ]

@@ -19,7 +19,10 @@
         {
           "id": "edit-tools",
           "component": "content-blocks",
-          "options": {
+          "settings": {
+            "variant": "buttons"
+          },
+          "inputs": {
             "id": "edit-tools",
             "blocks": [
               {
@@ -54,14 +57,13 @@
                   "fa": "بارگذاری پیوست"
                 }
               }
-            ],
-            "variant": "buttons"
+            ]
           }
         },
         {
           "id": "record",
           "component": "record-view",
-          "options": {
+          "inputs": {
             "id": "pc-request-record",
             "fields": [
               {
@@ -631,7 +633,7 @@
         {
           "id": "attributes",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "attributes",
             "title": {
               "en": "Attributes",
@@ -662,7 +664,7 @@
         {
           "id": "steps-heading",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "steps-title",
             "blocks": [
               {
@@ -679,7 +681,7 @@
         {
           "id": "steps",
           "component": "data-grid",
-          "options": {
+          "inputs": {
             "id": "steps",
             "url": "/d/pc-request-steps?f.id={{params.id|url}}",
             "idField": "stepKey",
@@ -763,7 +765,7 @@
         {
           "id": "equipment-heading",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "equipment-title",
             "blocks": [
               {
@@ -780,7 +782,7 @@
         {
           "id": "equipment",
           "component": "data-grid",
-          "options": {
+          "inputs": {
             "id": "equipment",
             "url": "/d/pc-request-equipment?f.id={{params.id|url}}",
             "idField": "id",
@@ -814,7 +816,7 @@
         {
           "id": "attachments-heading",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "attachments-title",
             "blocks": [
               {
@@ -831,7 +833,7 @@
         {
           "id": "attachments",
           "component": "data-grid",
-          "options": {
+          "inputs": {
             "id": "attachments",
             "url": "/d/pc-request-attachments?f.id={{params.id|url}}",
             "idField": "id",
@@ -912,7 +914,7 @@
         {
           "id": "approvals-heading",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "approvals-title",
             "blocks": [
               {
@@ -929,7 +931,7 @@
         {
           "id": "approvals",
           "component": "data-grid",
-          "options": {
+          "inputs": {
             "id": "approvals",
             "url": "/d/pc-request-approvals?f.id={{params.id|url}}",
             "idField": "actionDate",
@@ -995,7 +997,7 @@
         {
           "id": "notes-heading",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "notes-title",
             "blocks": [
               {
@@ -1012,7 +1014,7 @@
         {
           "id": "notes",
           "component": "data-grid",
-          "options": {
+          "inputs": {
             "id": "notes",
             "url": "/d/pc-request-notes?f.id={{params.id|url}}",
             "idField": "createdDate",

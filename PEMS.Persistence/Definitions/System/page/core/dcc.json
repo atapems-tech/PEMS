@@ -19,7 +19,7 @@
         {
           "id": "actions",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "actions",
             "blocks": [
               {
@@ -44,12 +44,14 @@
         {
           "id": "dcc-counts",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 1,
+            "height": 90
+          },
+          "inputs": {
             "id": "dcc-counts",
             "url": "/d/dcc-counts",
             "idField": "id",
-            "pageSize": 1,
-            "height": 90,
             "columns": [
               {
                 "key": "pendingIssue",
@@ -75,7 +77,7 @@
         {
           "id": "h-pending",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-pending",
             "blocks": [
               {
@@ -92,7 +94,7 @@
         {
           "id": "pending",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "pending",
             "url": "/d/dcc-pending-issue",
             "idField": "documentId",
@@ -129,7 +131,7 @@
         {
           "id": "h-unlinked",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-unlinked",
             "blocks": [
               {
@@ -146,7 +148,7 @@
         {
           "id": "unlinked",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "unlinked",
             "url": "/d/dcc-unlinked",
             "idField": "id",
@@ -191,7 +193,7 @@
         {
           "id": "h-recent",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-recent",
             "blocks": [
               {
@@ -208,7 +210,7 @@
         {
           "id": "recent",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "recent",
             "url": "/d/dcc-recent",
             "idField": "id",

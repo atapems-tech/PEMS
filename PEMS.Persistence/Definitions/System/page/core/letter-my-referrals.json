@@ -19,30 +19,84 @@
         {
           "id": "list",
           "component": "def:entity-list",
-          "options": {
+          "inputs": {
             "id": "letter-my-referrals",
             "url": "/d/letter-my-referrals",
             "idField": "id",
             "viewsKey": "letter-my-referrals",
             "texts": {
-              "search": { "en": "Search", "fa": "جستجو" },
-              "columns": { "en": "Columns", "fa": "ستون‌ها" },
-              "density": { "en": "Density", "fa": "تراکم" },
-              "compact": { "en": "Compact", "fa": "فشرده" },
-              "comfortable": { "en": "Comfortable", "fa": "راحت" },
-              "export": { "en": "Export", "fa": "خروجی" },
-              "views": { "en": "Views", "fa": "نماها" },
-              "saveView": { "en": "Save view", "fa": "ذخیره نما" },
-              "viewName": { "en": "View name", "fa": "نام نما" },
-              "loading": { "en": "Loading", "fa": "در حال بارگذاری" },
-              "empty": { "en": "No letters have been referred to you", "fa": "نامه‌ای به شما ارجاع نشده است" },
-              "error": { "en": "Could not load", "fa": "بارگذاری نشد" },
-              "rows": { "en": "{0} rows", "fa": "{0} ردیف" },
-              "selected": { "en": "{0} selected", "fa": "{0} انتخاب شد" },
-              "selectAllMatching": { "en": "Select all {0}", "fa": "انتخاب همه {0}" },
-              "clearSelection": { "en": "Clear", "fa": "پاک کردن" },
-              "filter": { "en": "Filter", "fa": "فیلتر" },
-              "delete": { "en": "Delete", "fa": "حذف" }
+              "search": {
+                "en": "Search",
+                "fa": "جستجو"
+              },
+              "columns": {
+                "en": "Columns",
+                "fa": "ستون‌ها"
+              },
+              "density": {
+                "en": "Density",
+                "fa": "تراکم"
+              },
+              "compact": {
+                "en": "Compact",
+                "fa": "فشرده"
+              },
+              "comfortable": {
+                "en": "Comfortable",
+                "fa": "راحت"
+              },
+              "export": {
+                "en": "Export",
+                "fa": "خروجی"
+              },
+              "views": {
+                "en": "Views",
+                "fa": "نماها"
+              },
+              "saveView": {
+                "en": "Save view",
+                "fa": "ذخیره نما"
+              },
+              "viewName": {
+                "en": "View name",
+                "fa": "نام نما"
+              },
+              "loading": {
+                "en": "Loading",
+                "fa": "در حال بارگذاری"
+              },
+              "empty": {
+                "en": "No letters have been referred to you",
+                "fa": "نامه‌ای به شما ارجاع نشده است"
+              },
+              "error": {
+                "en": "Could not load",
+                "fa": "بارگذاری نشد"
+              },
+              "rows": {
+                "en": "{0} rows",
+                "fa": "{0} ردیف"
+              },
+              "selected": {
+                "en": "{0} selected",
+                "fa": "{0} انتخاب شد"
+              },
+              "selectAllMatching": {
+                "en": "Select all {0}",
+                "fa": "انتخاب همه {0}"
+              },
+              "clearSelection": {
+                "en": "Clear",
+                "fa": "پاک کردن"
+              },
+              "filter": {
+                "en": "Filter",
+                "fa": "فیلتر"
+              },
+              "delete": {
+                "en": "Delete",
+                "fa": "حذف"
+              }
             },
             "columns": [
               {

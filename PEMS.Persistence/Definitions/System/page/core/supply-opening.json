@@ -16,7 +16,7 @@
         {
           "id": "code",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "fa": "شماره",
               "en": "Number"
@@ -36,7 +36,7 @@
         {
           "id": "tender",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "fa": "مناقصه یا استعلام",
               "en": "Tender or inquiry"
@@ -56,7 +56,7 @@
         {
           "id": "date",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "fa": "تاریخ بازگشایی",
               "en": "Opening date"
@@ -76,7 +76,7 @@
         {
           "id": "status",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "fa": "وضعیت",
               "en": "Status"
@@ -96,7 +96,7 @@
         {
           "id": "h-offers",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-offers",
             "blocks": [
               {
@@ -113,24 +113,28 @@
         {
           "id": "new-offer",
           "component": "button",
-          "options": {
+          "settings": {
+            "tone": "primary"
+          },
+          "inputs": {
             "label": {
               "fa": "ثبت پیشنهاد",
               "en": "Record an offer"
             },
-            "tone": "primary",
             "href": "/f/supply-opening-envelope-create"
           }
         },
         {
           "id": "offers",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 25,
+            "height": 360
+          },
+          "inputs": {
             "id": "supply-offers",
             "url": "/d/supply-opening-envelope-grid?f.minutesId={{params.id|url}}",
             "idField": "id",
-            "pageSize": 25,
-            "height": 360,
             "columns": [
               {
                 "key": "vendorId",
@@ -190,7 +194,7 @@
         {
           "id": "back",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "back",
             "blocks": [
               {

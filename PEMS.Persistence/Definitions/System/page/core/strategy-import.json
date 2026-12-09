@@ -19,7 +19,7 @@
         {
           "id": "links",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "strategy-import-links",
             "blocks": [
               {
@@ -52,26 +52,30 @@
         {
           "id": "tpl-strategies",
           "component": "action-button",
-          "options": {
+          "settings": {
+            "tone": "neutral"
+          },
+          "inputs": {
             "action": "strategy-import-strategies-template",
             "label": {
               "en": "Download the strategies template",
               "fa": "دریافت الگوی استراتژی‌ها"
             },
-            "tone": "neutral",
             "icon": "bi-download"
           }
         },
         {
           "id": "tpl-assignments",
           "component": "action-button",
-          "options": {
+          "settings": {
+            "tone": "neutral"
+          },
+          "inputs": {
             "action": "strategy-import-assignments-template",
             "label": {
               "en": "Download the assignments template",
               "fa": "دریافت الگوی تخصیص‌ها"
             },
-            "tone": "neutral",
             "icon": "bi-download"
           }
         }

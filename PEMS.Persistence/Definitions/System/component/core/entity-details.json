@@ -59,7 +59,7 @@
         {
           "id": "record",
           "component": "record-view",
-          "options": {
+          "inputs": {
             "id": "${id}",
             "fields": "${fields}"
           },
@@ -76,7 +76,7 @@
           "each": "${related}",
           "as": "rel",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "${rel.id}",
             "title": "${rel.title}",
             "url": "${rel.url}",
@@ -90,9 +90,11 @@
           "id": "back",
           "if": "${backUrl}",
           "component": "button",
-          "options": {
+          "settings": {
+            "tone": "neutral"
+          },
+          "inputs": {
             "label": "${backLabel}",
-            "tone": "neutral",
             "href": "${backUrl}"
           }
         },
@@ -100,9 +102,11 @@
           "id": "edit",
           "if": "${editUrl}",
           "component": "button",
-          "options": {
+          "settings": {
+            "tone": "primary"
+          },
+          "inputs": {
             "label": "${editLabel}",
-            "tone": "primary",
             "href": "${editUrl}/{{params.id|url}}"
           }
         }

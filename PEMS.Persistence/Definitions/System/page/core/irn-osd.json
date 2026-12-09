@@ -19,7 +19,7 @@
         {
           "id": "record",
           "component": "record-view",
-          "options": {
+          "inputs": {
             "id": "irn-osd-record",
             "fields": [
               {
@@ -94,7 +94,7 @@
         {
           "id": "back",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "back",
             "blocks": [
               {
@@ -111,7 +111,11 @@
         {
           "id": "osd",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 50,
+            "height": 480
+          },
+          "inputs": {
             "id": "osd",
             "url": "/d/irn-osd?f.id={{params.id|url}}",
             "idField": "irnReceiptLineId",
@@ -221,9 +225,7 @@
                 },
                 "width": 220
               }
-            ],
-            "pageSize": 50,
-            "height": 480
+            ]
           }
         }
       ]

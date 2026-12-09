@@ -19,7 +19,7 @@
         {
           "id": "filters",
           "component": "page-filters",
-          "options": {
+          "inputs": {
             "id": "intel-filters",
             "resetUrl": "/p/reliability-intelligence",
             "fields": [
@@ -56,7 +56,7 @@
         {
           "id": "links",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "links",
             "blocks": [
               {
@@ -137,13 +137,15 @@
         {
           "id": "k-pm",
           "component": "kpi-tile",
-          "options": {
+          "settings": {
+            "format": "percent"
+          },
+          "inputs": {
             "label": {
               "en": "PM Compliance",
               "fa": "انطباق PM"
             },
             "icon": "bi-calendar-check",
-            "format": "percent",
             "emptyText": {
               "en": "N/A",
               "fa": "نامشخص"
@@ -163,13 +165,15 @@
         {
           "id": "k-corrective",
           "component": "kpi-tile",
-          "options": {
+          "settings": {
+            "format": "percent"
+          },
+          "inputs": {
             "label": {
               "en": "Corrective Work %",
               "fa": "درصد کار اصلاحی"
             },
             "icon": "bi-wrench",
-            "format": "percent",
             "emptyText": {
               "en": "N/A",
               "fa": "نامشخص"
@@ -188,13 +192,15 @@
         {
           "id": "k-emergency",
           "component": "kpi-tile",
-          "options": {
+          "settings": {
+            "format": "percent"
+          },
+          "inputs": {
             "label": {
               "en": "Emergency Work %",
               "fa": "درصد کار اضطراری"
             },
             "icon": "bi-lightning",
-            "format": "percent",
             "emptyText": {
               "en": "N/A",
               "fa": "نامشخص"
@@ -213,7 +219,7 @@
         {
           "id": "k-repeat",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "en": "Repeat Failure Groups",
               "fa": "گروه‌های خرابی تکراری"
@@ -237,7 +243,11 @@
         {
           "id": "pm",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 5,
+            "height": 130
+          },
+          "inputs": {
             "id": "pm",
             "url": "/d/rel-pm-compliance?f.from={{params.from|url}}&f.to={{params.to|url}}&f.equipmentClassId={{params.equipmentClassId|url}}",
             "idField": "totalQualifyingWorkOrders",
@@ -330,9 +340,7 @@
                 },
                 "width": 260
               }
-            ],
-            "pageSize": 5,
-            "height": 130
+            ]
           },
           "tab": {
             "key": "pm",
@@ -347,7 +355,11 @@
         {
           "id": "types",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 10,
+            "height": 220
+          },
+          "inputs": {
             "id": "types",
             "url": "/d/rel-maintenance-types?f.from={{params.from|url}}&f.to={{params.to|url}}",
             "idField": "typeName",
@@ -405,9 +417,7 @@
                 "width": 120,
                 "type": "number"
               }
-            ],
-            "pageSize": 10,
-            "height": 220
+            ]
           },
           "tab": {
             "key": "type",
@@ -421,7 +431,11 @@
         {
           "id": "emergency",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 5,
+            "height": 130
+          },
+          "inputs": {
             "id": "emergency",
             "url": "/d/rel-emergency-work?f.from={{params.from|url}}&f.to={{params.to|url}}",
             "idField": "totalWorkOrdersInPeriod",
@@ -461,9 +475,7 @@
                 },
                 "width": 120
               }
-            ],
-            "pageSize": 5,
-            "height": 130
+            ]
           },
           "tab": {
             "key": "type",
@@ -477,7 +489,11 @@
         {
           "id": "repeat",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 20,
+            "height": 300
+          },
+          "inputs": {
             "id": "repeat",
             "url": "/d/rel-repeat-failures?f.from={{params.from|url}}&f.to={{params.to|url}}",
             "idField": "tagNumber",
@@ -534,9 +550,7 @@
                 "width": 120,
                 "type": "number"
               }
-            ],
-            "pageSize": 20,
-            "height": 300
+            ]
           },
           "tab": {
             "key": "repeat",
@@ -550,7 +564,11 @@
         {
           "id": "effectiveness",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 5,
+            "height": 130
+          },
+          "inputs": {
             "id": "effectiveness",
             "url": "/d/rel-effectiveness",
             "idField": "windowDays",
@@ -678,9 +696,7 @@
                 "width": 150,
                 "type": "number"
               }
-            ],
-            "pageSize": 5,
-            "height": 130
+            ]
           },
           "tab": {
             "key": "effectiveness",
@@ -694,7 +710,11 @@
         {
           "id": "crit",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 10,
+            "height": 200
+          },
+          "inputs": {
             "id": "crit",
             "url": "/d/rel-criticality-matrix",
             "idField": "criticalityClass",
@@ -761,9 +781,7 @@
                 "width": 140,
                 "type": "number"
               }
-            ],
-            "pageSize": 10,
-            "height": 200
+            ]
           },
           "tab": {
             "key": "matrix",
@@ -777,7 +795,11 @@
         {
           "id": "critm",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 10,
+            "height": 200
+          },
+          "inputs": {
             "id": "critm",
             "url": "/d/rel-criticality-maintenance-matrix",
             "idField": "criticalityClass",
@@ -871,9 +893,7 @@
                 "width": 130,
                 "type": "number"
               }
-            ],
-            "pageSize": 10,
-            "height": 200
+            ]
           },
           "tab": {
             "key": "matrix2",

@@ -19,7 +19,7 @@
         {
           "id": "preferences",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "preferences",
             "blocks": [
               {
@@ -101,7 +101,7 @@
           "id": "administration",
           "component": "content-blocks",
           "visible": "'SystemAdmin' in user.roles or 'EngineeringManager' in user.roles",
-          "options": {
+          "inputs": {
             "id": "administration",
             "blocks": [
               {

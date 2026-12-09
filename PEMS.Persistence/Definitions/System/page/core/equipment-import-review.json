@@ -20,12 +20,14 @@
         {
           "id": "head",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 1,
+            "height": 90
+          },
+          "inputs": {
             "id": "equipment-import-head",
             "url": "/d/equipment-import-batch?batchId={{params.batchId|url}}",
             "idField": "batchId",
-            "pageSize": 1,
-            "height": 90,
             "columns": [
               {
                 "key": "fileName",
@@ -84,7 +86,7 @@
         {
           "id": "links",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "equipment-import-review-links",
             "blocks": [
               {
@@ -125,7 +127,7 @@
         {
           "id": "rows",
           "component": "def:entity-list",
-          "options": {
+          "inputs": {
             "id": "equipment-import-rows",
             "url": "/d/equipment-import-rows?f.batchId={{params.batchId|url}}",
             "idField": "rowId",

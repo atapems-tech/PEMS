@@ -19,7 +19,7 @@
         {
           "id": "h-groups",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-groups",
             "blocks": [
               {
@@ -46,7 +46,7 @@
         {
           "id": "new-groups",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "new-groups",
             "blocks": [
               {
@@ -88,7 +88,11 @@
         {
           "id": "g-groups",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 15,
+            "height": 360
+          },
+          "inputs": {
             "id": "g-groups",
             "url": "/d/mmd-groups",
             "idField": "id",
@@ -148,9 +152,7 @@
                   }
                 ]
               }
-            ],
-            "pageSize": 15,
-            "height": 360
+            ]
           },
           "tab": {
             "key": "groups",
@@ -165,7 +167,7 @@
         {
           "id": "h-skills",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-skills",
             "blocks": [
               {
@@ -191,7 +193,7 @@
         {
           "id": "new-skills",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "new-skills",
             "blocks": [
               {
@@ -216,7 +218,11 @@
         {
           "id": "g-skills",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 15,
+            "height": 360
+          },
+          "inputs": {
             "id": "g-skills",
             "url": "/d/mmd-skills",
             "idField": "id",
@@ -276,9 +282,7 @@
                   }
                 ]
               }
-            ],
-            "pageSize": 15,
-            "height": 360
+            ]
           },
           "tab": {
             "key": "skills",
@@ -292,7 +296,7 @@
         {
           "id": "h-qualifications",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-qualifications",
             "blocks": [
               {
@@ -318,7 +322,7 @@
         {
           "id": "new-qualifications",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "new-qualifications",
             "blocks": [
               {
@@ -343,7 +347,11 @@
         {
           "id": "g-qualifications",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 15,
+            "height": 360
+          },
+          "inputs": {
             "id": "g-qualifications",
             "url": "/d/mmd-qualifications",
             "idField": "id",
@@ -403,9 +411,7 @@
                   }
                 ]
               }
-            ],
-            "pageSize": 15,
-            "height": 360
+            ]
           },
           "tab": {
             "key": "qualifications",
@@ -419,7 +425,7 @@
         {
           "id": "h-certifications",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-certifications",
             "blocks": [
               {
@@ -445,7 +451,7 @@
         {
           "id": "new-certifications",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "new-certifications",
             "blocks": [
               {
@@ -470,7 +476,11 @@
         {
           "id": "g-certifications",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 15,
+            "height": 360
+          },
+          "inputs": {
             "id": "g-certifications",
             "url": "/d/mmd-certifications",
             "idField": "id",
@@ -530,9 +540,7 @@
                   }
                 ]
               }
-            ],
-            "pageSize": 15,
-            "height": 360
+            ]
           },
           "tab": {
             "key": "certifications",
@@ -546,7 +554,7 @@
         {
           "id": "h-maintenance-types",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-maintenance-types",
             "blocks": [
               {
@@ -572,7 +580,7 @@
         {
           "id": "new-maintenance-types",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "new-maintenance-types",
             "blocks": [
               {
@@ -597,7 +605,11 @@
         {
           "id": "g-maintenance-types",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 15,
+            "height": 360
+          },
+          "inputs": {
             "id": "g-maintenance-types",
             "url": "/d/mmd-maintenance-types",
             "idField": "maintenanceTypeId",
@@ -657,9 +669,7 @@
                   }
                 ]
               }
-            ],
-            "pageSize": 15,
-            "height": 360
+            ]
           },
           "tab": {
             "key": "maintenance-types",
@@ -673,7 +683,7 @@
         {
           "id": "h-strategy-types",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-strategy-types",
             "blocks": [
               {
@@ -699,7 +709,7 @@
         {
           "id": "new-strategy-types",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "new-strategy-types",
             "blocks": [
               {
@@ -724,7 +734,11 @@
         {
           "id": "g-strategy-types",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 15,
+            "height": 360
+          },
+          "inputs": {
             "id": "g-strategy-types",
             "url": "/d/mmd-strategy-types",
             "idField": "maintenanceStrategyTypeId",
@@ -784,9 +798,7 @@
                   }
                 ]
               }
-            ],
-            "pageSize": 15,
-            "height": 360
+            ]
           },
           "tab": {
             "key": "strategy-types",
@@ -800,7 +812,7 @@
         {
           "id": "h-equipment-classes",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-equipment-classes",
             "blocks": [
               {
@@ -826,7 +838,7 @@
         {
           "id": "new-equipment-classes",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "new-equipment-classes",
             "blocks": [
               {
@@ -851,7 +863,11 @@
         {
           "id": "g-equipment-classes",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 15,
+            "height": 360
+          },
+          "inputs": {
             "id": "g-equipment-classes",
             "url": "/d/mmd-equipment-classes",
             "idField": "equipmentClassId",
@@ -911,9 +927,7 @@
                   }
                 ]
               }
-            ],
-            "pageSize": 15,
-            "height": 360
+            ]
           },
           "tab": {
             "key": "equipment-classes",
@@ -927,7 +941,7 @@
         {
           "id": "h-standards",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-standards",
             "blocks": [
               {
@@ -953,7 +967,7 @@
         {
           "id": "new-standards",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "new-standards",
             "blocks": [
               {
@@ -978,7 +992,11 @@
         {
           "id": "g-standards",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 15,
+            "height": 360
+          },
+          "inputs": {
             "id": "g-standards",
             "url": "/d/mmd-standards",
             "idField": "standardReferenceId",
@@ -1046,9 +1064,7 @@
                   }
                 ]
               }
-            ],
-            "pageSize": 15,
-            "height": 360
+            ]
           },
           "tab": {
             "key": "standards",
@@ -1062,7 +1078,7 @@
         {
           "id": "h-activities",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-activities",
             "blocks": [
               {
@@ -1088,7 +1104,7 @@
         {
           "id": "new-activities",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "new-activities",
             "blocks": [
               {
@@ -1113,7 +1129,11 @@
         {
           "id": "g-activities",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 15,
+            "height": 360
+          },
+          "inputs": {
             "id": "g-activities",
             "url": "/d/mmd-activities",
             "idField": "maintenanceActivityId",
@@ -1181,9 +1201,7 @@
                   }
                 ]
               }
-            ],
-            "pageSize": 15,
-            "height": 360
+            ]
           },
           "tab": {
             "key": "activities",
@@ -1197,7 +1215,7 @@
         {
           "id": "h-failure-modes",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-failure-modes",
             "blocks": [
               {
@@ -1223,7 +1241,11 @@
         {
           "id": "g-failure-modes",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 15,
+            "height": 360
+          },
+          "inputs": {
             "id": "g-failure-modes",
             "url": "/d/mmd-failure-modes",
             "idField": "id",
@@ -1283,9 +1305,7 @@
                   }
                 ]
               }
-            ],
-            "pageSize": 15,
-            "height": 360
+            ]
           },
           "tab": {
             "key": "failure-modes",
@@ -1299,7 +1319,7 @@
         {
           "id": "h-pm-templates",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-pm-templates",
             "blocks": [
               {
@@ -1325,7 +1345,11 @@
         {
           "id": "g-pm-templates",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 15,
+            "height": 360
+          },
+          "inputs": {
             "id": "g-pm-templates",
             "url": "/d/mmd-pm-templates",
             "idField": "pMTemplateId",
@@ -1393,9 +1417,7 @@
                   }
                 ]
               }
-            ],
-            "pageSize": 15,
-            "height": 360
+            ]
           },
           "tab": {
             "key": "pm-templates",
@@ -1409,7 +1431,7 @@
         {
           "id": "h-evaluation-profiles",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-evaluation-profiles",
             "blocks": [
               {
@@ -1435,7 +1457,7 @@
         {
           "id": "new-evaluation-profiles",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "new-evaluation-profiles",
             "blocks": [
               {
@@ -1468,7 +1490,11 @@
         {
           "id": "g-evaluation-profiles",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 15,
+            "height": 360
+          },
+          "inputs": {
             "id": "g-evaluation-profiles",
             "url": "/d/mmd-evaluation-profiles",
             "idField": "evaluationProfileId",
@@ -1553,9 +1579,7 @@
                   }
                 ]
               }
-            ],
-            "pageSize": 15,
-            "height": 360
+            ]
           },
           "tab": {
             "key": "evaluation-profiles",
@@ -1569,7 +1593,7 @@
         {
           "id": "h-evaluation-limits",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-evaluation-limits",
             "blocks": [
               {
@@ -1594,7 +1618,11 @@
         {
           "id": "g-evaluation-limits",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 15,
+            "height": 360
+          },
+          "inputs": {
             "id": "g-evaluation-limits",
             "url": "/d/mmd-evaluation-limits",
             "idField": "evaluationLimitId",
@@ -1682,9 +1710,7 @@
                   }
                 ]
               }
-            ],
-            "pageSize": 15,
-            "height": 360
+            ]
           },
           "tab": {
             "key": "evaluation-profiles",
@@ -1699,7 +1725,7 @@
         {
           "id": "h-condition-priorities",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-condition-priorities",
             "blocks": [
               {
@@ -1725,7 +1751,7 @@
         {
           "id": "new-condition-priorities",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "new-condition-priorities",
             "blocks": [
               {
@@ -1758,7 +1784,11 @@
         {
           "id": "g-condition-priorities",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 15,
+            "height": 360
+          },
+          "inputs": {
             "id": "g-condition-priorities",
             "url": "/d/mmd-condition-priorities",
             "idField": "conditionPriorityMappingId",
@@ -1810,9 +1840,7 @@
                   }
                 ]
               }
-            ],
-            "pageSize": 15,
-            "height": 360
+            ]
           },
           "tab": {
             "key": "priority-mappings",

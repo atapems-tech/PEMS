@@ -20,7 +20,7 @@
         {
           "id": "links",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "task-all-work-links",
             "blocks": [
               {
@@ -37,7 +37,7 @@
         {
           "id": "filters",
           "component": "page-filters",
-          "options": {
+          "inputs": {
             "id": "task-all-work-filters",
             "resetUrl": "/p/task-all-work",
             "fields": [
@@ -196,12 +196,14 @@
         {
           "id": "items",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "selectable": true
+          },
+          "inputs": {
             "id": "task-all-work",
             "url": "/d/task-all-work?f.spaceKey={{params.spaceKey|url}}&f.text={{params.text|url}}&f.assignee={{params.assignee|url}}&f.statusCategory={{params.statusCategory|url}}&f.priority={{params.priority|url}}&f.includeArchived={{params.includeArchived|url}}&f.typeId={{params.typeId|url}}",
             "idField": "id",
             "viewsKey": "task-all-work",
-            "selectable": true,
             "columns": [
               {
                 "key": "key",

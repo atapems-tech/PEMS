@@ -19,7 +19,7 @@
         {
           "id": "filters",
           "component": "page-filters",
-          "options": {
+          "inputs": {
             "id": "tender-filters",
             "resetUrl": "/p/tenders",
             "fields": [
@@ -38,7 +38,7 @@
         {
           "id": "tenders",
           "component": "def:entity-list",
-          "options": {
+          "inputs": {
             "id": "tenders",
             "url": "/d/tender-list?f.procurementPackageId={{params.procurementPackageId|url}}",
             "idField": "tenderId",

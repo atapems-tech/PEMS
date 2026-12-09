@@ -19,7 +19,7 @@
         {
           "id": "strategy-map",
           "component": "def:entity-layered-diagram",
-          "options": {
+          "inputs": {
             "id": "corp-strategy-strategy-map",
             "title": {
               "fa": "نقشه‌ی استراتژی",

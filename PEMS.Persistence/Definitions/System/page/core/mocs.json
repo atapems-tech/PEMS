@@ -19,7 +19,7 @@
         {
           "id": "filters",
           "component": "page-filters",
-          "options": {
+          "inputs": {
             "id": "moc-filters",
             "resetUrl": "/p/mocs",
             "fields": [
@@ -141,7 +141,7 @@
         {
           "id": "new",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "new",
             "blocks": [
               {
@@ -158,7 +158,7 @@
         {
           "id": "k-total",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "en": "Total",
               "fa": "کل"
@@ -178,13 +178,15 @@
         {
           "id": "k-open",
           "component": "kpi-tile",
-          "options": {
+          "settings": {
+            "tone": "warning"
+          },
+          "inputs": {
             "label": {
               "en": "Open",
               "fa": "باز"
             },
-            "icon": "bi-hourglass-split",
-            "tone": "warning"
+            "icon": "bi-hourglass-split"
           },
           "bindings": {
             "record": {
@@ -199,13 +201,15 @@
         {
           "id": "k-high",
           "component": "kpi-tile",
-          "options": {
+          "settings": {
+            "tone": "danger"
+          },
+          "inputs": {
             "label": {
               "en": "High risk open",
               "fa": "ریسک زیاد باز"
             },
-            "icon": "bi-exclamation-triangle",
-            "tone": "danger"
+            "icon": "bi-exclamation-triangle"
           },
           "bindings": {
             "record": {
@@ -220,7 +224,11 @@
         {
           "id": "mocs",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 25,
+            "height": 520
+          },
+          "inputs": {
             "id": "mocs",
             "url": "/d/moc-list?f.riskLevel={{params.riskLevel|url}}&f.status={{params.status|url}}&f.projectId={{params.projectId|url}}",
             "idField": "mocId",
@@ -295,9 +303,7 @@
                   }
                 ]
               }
-            ],
-            "pageSize": 25,
-            "height": 520
+            ]
           }
         }
       ]

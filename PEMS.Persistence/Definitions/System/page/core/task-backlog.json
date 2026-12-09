@@ -20,7 +20,7 @@
         {
           "id": "head",
           "component": "record-view",
-          "options": {
+          "inputs": {
             "id": "task-backlog-head",
             "fields": [
               {
@@ -73,12 +73,14 @@
         {
           "id": "tools",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 1,
+            "height": 90
+          },
+          "inputs": {
             "id": "task-backlog-tools",
             "url": "/d/task-backlog-head?f.key={{params.key|url}}",
             "idField": "key",
-            "pageSize": 1,
-            "height": 90,
             "columns": [
               {
                 "key": "name",
@@ -156,7 +158,7 @@
         {
           "id": "sprints",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "task-backlog-sprints",
             "url": "/d/task-backlog-sprints?f.key={{params.key|url}}",
             "idField": "id",
@@ -250,12 +252,14 @@
         {
           "id": "items",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "selectable": true
+          },
+          "inputs": {
             "id": "task-backlog-items",
             "url": "/d/task-backlog-items?f.key={{params.key|url}}",
             "idField": "id",
             "viewsKey": "task-backlog-items",
-            "selectable": true,
             "columns": [
               {
                 "key": "key",

@@ -20,7 +20,7 @@
         {
           "id": "title",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "title",
             "blocks": [
               {
@@ -37,7 +37,7 @@
         {
           "id": "links",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "kpi-links",
             "blocks": [
               {
@@ -54,7 +54,7 @@
         {
           "id": "filters",
           "component": "page-filters",
-          "options": {
+          "inputs": {
             "id": "kpi-filters",
             "resetUrl": "/p/kpi",
             "fields": [
@@ -82,7 +82,7 @@
         {
           "id": "h-cost",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-cost",
             "blocks": [
               {
@@ -99,7 +99,7 @@
         {
           "id": "chart-cost-split",
           "component": "def:entity-chart",
-          "options": {
+          "inputs": {
             "url": "/d/kpi-cost-split?f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
             "labelField": "name",
             "series": [
@@ -141,13 +141,15 @@
         {
           "id": "kpi-TotalCost",
           "component": "kpi-tile",
-          "options": {
+          "settings": {
+            "iconClass": "bg-icon-slate"
+          },
+          "inputs": {
             "label": {
               "en": "Total Maintenance Cost",
               "fa": "کل هزینه نگهداری"
             },
-            "icon": "bi-cash-coin",
-            "iconClass": "bg-icon-slate"
+            "icon": "bi-cash-coin"
           },
           "bindings": {
             "record": {
@@ -167,13 +169,15 @@
         {
           "id": "kpi-LaborCost",
           "component": "kpi-tile",
-          "options": {
+          "settings": {
+            "iconClass": "bg-icon-blue"
+          },
+          "inputs": {
             "label": {
               "en": "Labor Cost",
               "fa": "هزینه نیروی کار"
             },
-            "icon": "bi-person-gear",
-            "iconClass": "bg-icon-blue"
+            "icon": "bi-person-gear"
           },
           "bindings": {
             "record": {
@@ -193,13 +197,15 @@
         {
           "id": "kpi-MaterialCost",
           "component": "kpi-tile",
-          "options": {
+          "settings": {
+            "iconClass": "bg-icon-amber"
+          },
+          "inputs": {
             "label": {
               "en": "Material Cost",
               "fa": "هزینه مواد"
             },
-            "icon": "bi-box-seam",
-            "iconClass": "bg-icon-amber"
+            "icon": "bi-box-seam"
           },
           "bindings": {
             "record": {
@@ -219,13 +225,15 @@
         {
           "id": "kpi-ContractorCost",
           "component": "kpi-tile",
-          "options": {
+          "settings": {
+            "iconClass": "bg-icon-purple"
+          },
+          "inputs": {
             "label": {
               "en": "Contractor Cost",
               "fa": "هزینه پیمانکار"
             },
-            "icon": "bi-briefcase",
-            "iconClass": "bg-icon-purple"
+            "icon": "bi-briefcase"
           },
           "bindings": {
             "record": {
@@ -245,7 +253,7 @@
         {
           "id": "chart-top-equipment",
           "component": "def:entity-chart",
-          "options": {
+          "inputs": {
             "url": "/d/kpi-dashboard-top-equipment?f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
             "labelField": "name",
             "series": [
@@ -283,7 +291,7 @@
         {
           "id": "chart-cost-by-location",
           "component": "def:entity-chart",
-          "options": {
+          "inputs": {
             "url": "/d/kpi-cost-by-location?f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
             "labelField": "name",
             "series": [
@@ -320,7 +328,7 @@
         {
           "id": "chart-cost-by-type",
           "component": "def:entity-chart",
-          "options": {
+          "inputs": {
             "url": "/d/kpi-cost-by-type?f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
             "labelField": "name",
             "series": [
@@ -355,7 +363,7 @@
         {
           "id": "h-maintenance",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-maintenance",
             "blocks": [
               {
@@ -372,7 +380,7 @@
         {
           "id": "gauge-pm-compliance",
           "component": "def:entity-chart",
-          "options": {
+          "inputs": {
             "url": "/d/kpi-dashboard-grid?f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}&f.field=PmCompliancePercent",
             "kind": "gauge",
             "valueField": "number",
@@ -405,7 +413,7 @@
         {
           "id": "gauge-completion-rate",
           "component": "def:entity-chart",
-          "options": {
+          "inputs": {
             "url": "/d/kpi-dashboard-grid?f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}&f.field=WorkOrderCompletionRatePercent",
             "kind": "gauge",
             "valueField": "number",
@@ -438,7 +446,7 @@
         {
           "id": "chart-work-mix",
           "component": "def:entity-chart",
-          "options": {
+          "inputs": {
             "url": "/d/kpi-work-mix?f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
             "labelField": "name",
             "series": [
@@ -481,13 +489,15 @@
         {
           "id": "kpi-BacklogCount",
           "component": "kpi-tile",
-          "options": {
+          "settings": {
+            "iconClass": "bg-icon-purple"
+          },
+          "inputs": {
             "label": {
               "en": "Backlog",
               "fa": "کار عقب‌افتاده"
             },
-            "icon": "bi-inboxes",
-            "iconClass": "bg-icon-purple"
+            "icon": "bi-inboxes"
           },
           "bindings": {
             "record": {
@@ -507,13 +517,15 @@
         {
           "id": "kpi-BacklogHours",
           "component": "kpi-tile",
-          "options": {
+          "settings": {
+            "iconClass": "bg-icon-teal"
+          },
+          "inputs": {
             "label": {
               "en": "Backlog Hours",
               "fa": "ساعات کار عقب‌افتاده"
             },
-            "icon": "bi-clock-history",
-            "iconClass": "bg-icon-teal"
+            "icon": "bi-clock-history"
           },
           "bindings": {
             "record": {
@@ -534,13 +546,15 @@
         {
           "id": "kpi-PmOverdueCount",
           "component": "kpi-tile",
-          "options": {
+          "settings": {
+            "iconClass": "bg-icon-red"
+          },
+          "inputs": {
             "label": {
               "en": "PM Overdue",
               "fa": "PM معوق"
             },
-            "icon": "bi-exclamation-triangle",
-            "iconClass": "bg-icon-red"
+            "icon": "bi-exclamation-triangle"
           },
           "bindings": {
             "record": {
@@ -560,13 +574,15 @@
         {
           "id": "kpi-PmActivePlanCount",
           "component": "kpi-tile",
-          "options": {
+          "settings": {
+            "iconClass": "bg-icon-slate"
+          },
+          "inputs": {
             "label": {
               "en": "Active PM plans",
               "fa": "برنامه‌های PM فعال"
             },
-            "icon": "bi-list-check",
-            "iconClass": "bg-icon-slate"
+            "icon": "bi-list-check"
           },
           "bindings": {
             "record": {
@@ -586,13 +602,15 @@
         {
           "id": "kpi-WorkOrderAgingDays",
           "component": "kpi-tile",
-          "options": {
+          "settings": {
+            "iconClass": "bg-icon-amber"
+          },
+          "inputs": {
             "label": {
               "en": "WO Aging (avg days)",
               "fa": "عمر دستورکار (میانگین روز)"
             },
-            "icon": "bi-hourglass-split",
-            "iconClass": "bg-icon-amber"
+            "icon": "bi-hourglass-split"
           },
           "bindings": {
             "record": {
@@ -612,13 +630,15 @@
         {
           "id": "kpi-TotalWorkOrdersInPeriod",
           "component": "kpi-tile",
-          "options": {
+          "settings": {
+            "iconClass": "bg-icon-slate"
+          },
+          "inputs": {
             "label": {
               "en": "Work orders in the period",
               "fa": "دستورکارهای این بازه"
             },
-            "icon": "bi-clipboard-check",
-            "iconClass": "bg-icon-slate"
+            "icon": "bi-clipboard-check"
           },
           "bindings": {
             "record": {
@@ -639,7 +659,7 @@
         {
           "id": "h-reliability",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-reliability",
             "blocks": [
               {
@@ -656,13 +676,15 @@
         {
           "id": "kpi-EquipmentWithFailuresCount",
           "component": "kpi-tile",
-          "options": {
+          "settings": {
+            "iconClass": "bg-icon-red"
+          },
+          "inputs": {
             "label": {
               "en": "Equipment with Failures",
               "fa": "تجهیزات دارای خرابی"
             },
-            "icon": "bi-exclamation-octagon",
-            "iconClass": "bg-icon-red"
+            "icon": "bi-exclamation-octagon"
           },
           "bindings": {
             "record": {
@@ -682,13 +704,15 @@
         {
           "id": "kpi-TotalFailureCount",
           "component": "kpi-tile",
-          "options": {
+          "settings": {
+            "iconClass": "bg-icon-amber"
+          },
+          "inputs": {
             "label": {
               "en": "Total Failures",
               "fa": "کل خرابی‌ها"
             },
-            "icon": "bi-x-octagon",
-            "iconClass": "bg-icon-amber"
+            "icon": "bi-x-octagon"
           },
           "bindings": {
             "record": {
@@ -708,7 +732,7 @@
         {
           "id": "gauge-availability",
           "component": "def:entity-chart",
-          "options": {
+          "inputs": {
             "url": "/d/kpi-dashboard-grid?f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}&f.field=AverageAvailabilityPercent",
             "kind": "gauge",
             "valueField": "number",
@@ -740,7 +764,7 @@
         {
           "id": "reliability-link",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "reliability-link",
             "blocks": [
               {

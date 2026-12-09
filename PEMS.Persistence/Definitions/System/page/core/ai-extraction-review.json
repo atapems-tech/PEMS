@@ -20,7 +20,7 @@
         {
           "id": "file",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "en": "File",
               "fa": "فایل"
@@ -40,7 +40,7 @@
         {
           "id": "confidence",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "en": "Confidence",
               "fa": "اطمینان"
@@ -60,7 +60,7 @@
         {
           "id": "summary",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "en": "Summary",
               "fa": "خلاصه"
@@ -80,7 +80,7 @@
         {
           "id": "back",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "back",
             "blocks": [
               {
@@ -97,7 +97,7 @@
         {
           "id": "back-document",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "back-document",
             "blocks": [
               {
@@ -124,7 +124,7 @@
         {
           "id": "h-tags",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-tags",
             "blocks": [
               {
@@ -141,12 +141,14 @@
         {
           "id": "tags",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 25,
+            "height": 360
+          },
+          "inputs": {
             "id": "ai-tags",
             "url": "/d/ai-extraction-tags?f.id={{params.id|url}}",
             "idField": "extractedTagId",
-            "pageSize": 25,
-            "height": 360,
             "columns": [
               {
                 "key": "tagNumber",
@@ -239,7 +241,7 @@
         {
           "id": "h-specs",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-specs",
             "blocks": [
               {
@@ -256,12 +258,14 @@
         {
           "id": "specs",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 25,
+            "height": 360
+          },
+          "inputs": {
             "id": "ai-specs",
             "url": "/d/ai-extraction-specs?f.id={{params.id|url}}",
             "idField": "extractedSpecificationId",
-            "pageSize": 25,
-            "height": 360,
             "columns": [
               {
                 "key": "relatedTag",

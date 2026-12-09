@@ -20,7 +20,7 @@
         {
           "id": "actions",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "actions",
             "blocks": [
               {
@@ -37,7 +37,7 @@
         {
           "id": "score",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "score",
             "title": {
               "fa": "امتیاز",
@@ -79,7 +79,7 @@
         {
           "id": "answers",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "answers",
             "title": {
               "fa": "پاسخ‌ها",

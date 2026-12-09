@@ -19,7 +19,7 @@
         {
           "id": "go",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "go",
             "blocks": [
               {
@@ -44,7 +44,7 @@
         {
           "id": "mrs",
           "component": "def:entity-list",
-          "options": {
+          "inputs": {
             "id": "mrs",
             "url": "/d/mr-grid",
             "idField": "mrId",

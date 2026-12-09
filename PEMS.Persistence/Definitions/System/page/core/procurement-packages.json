@@ -19,7 +19,7 @@
         {
           "id": "go",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "go",
             "blocks": [
               {
@@ -44,7 +44,7 @@
         {
           "id": "packages",
           "component": "def:entity-list",
-          "options": {
+          "inputs": {
             "id": "packages",
             "url": "/d/procurement-packages-grid",
             "idField": "procurementPackageId",

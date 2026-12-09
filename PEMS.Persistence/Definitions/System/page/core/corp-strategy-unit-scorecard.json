@@ -19,7 +19,7 @@
         {
           "id": "period",
           "component": "page-filters",
-          "options": {
+          "inputs": {
             "id": "corp-strategy-unit-scorecard-period",
             "resetUrl": "/p/corp-strategy-unit-scorecard",
             "fields": [
@@ -86,7 +86,7 @@
         {
           "id": "by-unit",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "corp-strategy-by-unit",
             "title": {
               "fa": "کارت امتیازی واحدها",

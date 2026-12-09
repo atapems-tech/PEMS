@@ -19,7 +19,7 @@
         {
           "id": "period",
           "component": "page-filters",
-          "options": {
+          "inputs": {
             "id": "corp-strategy-scorecard-period",
             "resetUrl": "/p/corp-strategy-scorecard",
             "fields": [
@@ -86,7 +86,7 @@
         {
           "id": "by-period",
           "component": "def:entity-matrix",
-          "options": {
+          "inputs": {
             "id": "corp-strategy-scorecard-by-period",
             "url": "/d/corp-strategy-scorecard-by-period?f.periodYear=opt:{{params.periodYear|url}}&f.quarter=opt:{{params.quarter|url}}",
             "rowField": "periodYear",
@@ -132,7 +132,7 @@
         {
           "id": "by-objective",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "corp-strategy-by-objective",
             "title": {
               "fa": "تحقق و امتیاز هر هدف",
@@ -184,7 +184,7 @@
         {
           "id": "proposals",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "corp-strategy-proposals",
             "title": {
               "fa": "پیشنهاد اقدام اصلاحی",
@@ -234,7 +234,7 @@
         {
           "id": "scorecard-guide",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "scorecard-guide",
             "blocks": [
               {

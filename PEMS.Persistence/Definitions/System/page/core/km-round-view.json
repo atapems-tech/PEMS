@@ -19,7 +19,7 @@
         {
           "id": "record",
           "component": "record-view",
-          "options": {
+          "inputs": {
             "id": "km-round-record",
             "fields": [
               {
@@ -84,7 +84,7 @@
         {
           "id": "workflow",
           "component": "def:entity-workflow",
-          "options": {
+          "inputs": {
             "id": "km-round-workflow",
             "url": "/d/km-round-workflow?f.id={{params.id|url}}",
             "action": "/a/km-round-workflow-execute",
@@ -94,7 +94,7 @@
         {
           "id": "actions",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "actions",
             "blocks": [
               {

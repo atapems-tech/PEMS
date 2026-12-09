@@ -19,7 +19,7 @@
         {
           "id": "objective-weights",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "corp-strategy-objective-weights",
             "title": {
               "fa": "وزن هر هدف",
@@ -80,7 +80,7 @@
         {
           "id": "weights-guide",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "weights-guide",
             "blocks": [
               {

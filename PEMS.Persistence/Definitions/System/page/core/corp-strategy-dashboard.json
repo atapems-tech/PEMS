@@ -19,7 +19,7 @@
         {
           "id": "objectives",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "fa": "اهداف راهبردی",
               "en": "Strategic objectives"
@@ -39,7 +39,7 @@
         {
           "id": "corrective",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "fa": "اقدامات اصلاحی",
               "en": "Corrective actions"
@@ -59,7 +59,7 @@
         {
           "id": "mandatory",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "fa": "اعلام‌های الزامی به ریسک",
               "en": "Mandatory risk notices"
@@ -81,7 +81,7 @@
         {
           "id": "achievement",
           "component": "def:entity-chart",
-          "options": {
+          "inputs": {
             "url": "/d/corp-strategy-achievement-by-indicator",
             "labelField": "indicatorCode",
             "series": [
@@ -110,7 +110,7 @@
         {
           "id": "notice-matrix",
           "component": "def:entity-matrix",
-          "options": {
+          "inputs": {
             "id": "corp-strategy-notice-matrix",
             "url": "/d/corp-strategy-notice-matrix",
             "rowField": "factor6",
@@ -169,7 +169,7 @@
         {
           "id": "weight-share",
           "component": "def:entity-chart",
-          "options": {
+          "inputs": {
             "url": "/d/corp-strategy-weight-by-objective",
             "labelField": "code",
             "series": [

@@ -19,7 +19,7 @@
         {
           "id": "text",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "text",
             "blocks": [
               {

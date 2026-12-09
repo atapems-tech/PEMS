@@ -50,5 +50,14 @@
   ],
   "sample": {
     "size": "sm"
-  }
+  },
+  "settings": [
+    "kind",
+    "size",
+    "css",
+    "variant"
+  ],
+  "inputs": [
+    "attributes"
+  ]
 }

@@ -169,7 +169,7 @@
         {
           "id": "audit-log-intro",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "audit-log-intro",
             "blocks": [
               {

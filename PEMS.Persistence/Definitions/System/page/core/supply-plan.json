@@ -16,7 +16,7 @@
         {
           "id": "code",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "fa": "شماره",
               "en": "Number"
@@ -36,7 +36,7 @@
         {
           "id": "year",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "fa": "سال",
               "en": "Year"
@@ -56,7 +56,7 @@
         {
           "id": "status",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "fa": "وضعیت",
               "en": "Status"
@@ -76,7 +76,7 @@
         {
           "id": "h-packages",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-packages",
             "blocks": [
               {
@@ -93,24 +93,28 @@
         {
           "id": "new-package",
           "component": "button",
-          "options": {
+          "settings": {
+            "tone": "primary"
+          },
+          "inputs": {
             "label": {
               "fa": "بسته‌ی جدید",
               "en": "New package"
             },
-            "tone": "primary",
             "href": "/f/supply-plan-package-create"
           }
         },
         {
           "id": "packages",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 25,
+            "height": 360
+          },
+          "inputs": {
             "id": "supply-packages",
             "url": "/d/supply-plan-package-grid?f.planId={{params.id|url}}",
             "idField": "id",
-            "pageSize": 25,
-            "height": 360,
             "columns": [
               {
                 "key": "title",
@@ -186,7 +190,7 @@
         {
           "id": "h-demand",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-demand",
             "blocks": [
               {
@@ -203,24 +207,28 @@
         {
           "id": "new-demand",
           "component": "button",
-          "options": {
+          "settings": {
+            "tone": "primary"
+          },
+          "inputs": {
             "label": {
               "fa": "ردیف نیاز جدید",
               "en": "New demand line"
             },
-            "tone": "primary",
             "href": "/f/supply-demand-line-create"
           }
         },
         {
           "id": "demand",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 25,
+            "height": 360
+          },
+          "inputs": {
             "id": "supply-demand",
             "url": "/d/supply-demand-line-grid?f.planId={{params.id|url}}",
             "idField": "id",
-            "pageSize": 25,
-            "height": 360,
             "columns": [
               {
                 "key": "unitName",
@@ -296,7 +304,7 @@
         {
           "id": "back",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "back",
             "blocks": [
               {

@@ -19,7 +19,7 @@
         {
           "id": "record",
           "component": "record-view",
-          "options": {
+          "inputs": {
             "id": "corp-strategy-factor-record",
             "fields": [
               {
@@ -177,7 +177,7 @@
         {
           "id": "actions",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "actions",
             "blocks": [
               {
@@ -202,7 +202,7 @@
         {
           "id": "survey-response",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "corp-strategy-factor-survey-response",
             "title": {
               "fa": "پاسخ نظرسنجی SWOT",
@@ -251,7 +251,7 @@
         {
           "id": "survey-response-new",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "survey-response-new",
             "blocks": [
               {
@@ -268,7 +268,7 @@
         {
           "id": "macro-strategy-internalFactorId",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "corp-strategy-factor-macro-strategy-internalFactorId",
             "title": {
               "fa": "استراتژی کلان (عامل داخلی)",
@@ -339,7 +339,7 @@
         {
           "id": "macro-strategy-internalFactorId-new",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "macro-strategy-internalFactorId-new",
             "blocks": [
               {
@@ -356,7 +356,7 @@
         {
           "id": "macro-strategy-externalFactorId",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "corp-strategy-factor-macro-strategy-externalFactorId",
             "title": {
               "fa": "استراتژی کلان (عامل خارجی)",
@@ -427,7 +427,7 @@
         {
           "id": "macro-strategy-externalFactorId-new",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "macro-strategy-externalFactorId-new",
             "blocks": [
               {
@@ -444,7 +444,7 @@
         {
           "id": "unit-strategy-internalFactorId",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "corp-strategy-factor-unit-strategy-internalFactorId",
             "title": {
               "fa": "استراتژی واحد (عامل داخلی)",
@@ -515,7 +515,7 @@
         {
           "id": "unit-strategy-internalFactorId-new",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "unit-strategy-internalFactorId-new",
             "blocks": [
               {
@@ -532,7 +532,7 @@
         {
           "id": "unit-strategy-externalFactorId",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "corp-strategy-factor-unit-strategy-externalFactorId",
             "title": {
               "fa": "استراتژی واحد (عامل خارجی)",
@@ -603,7 +603,7 @@
         {
           "id": "unit-strategy-externalFactorId-new",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "unit-strategy-externalFactorId-new",
             "blocks": [
               {

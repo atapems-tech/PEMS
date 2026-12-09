@@ -20,7 +20,7 @@
         {
           "id": "status",
           "component": "status-panel",
-          "options": {
+          "inputs": {
             "variants": [
               {
                 "codes": [

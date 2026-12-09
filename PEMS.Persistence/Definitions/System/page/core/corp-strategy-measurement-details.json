@@ -19,7 +19,7 @@
         {
           "id": "record",
           "component": "record-view",
-          "options": {
+          "inputs": {
             "id": "corp-strategy-measurement-record",
             "fields": [
               {
@@ -171,7 +171,7 @@
         {
           "id": "actions",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "actions",
             "blocks": [
               {
@@ -196,7 +196,7 @@
         {
           "id": "corrective-action",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "corp-strategy-measurement-corrective-action",
             "title": {
               "fa": "اقدام اصلاحی",
@@ -268,7 +268,7 @@
         {
           "id": "corrective-action-new",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "corrective-action-new",
             "blocks": [
               {

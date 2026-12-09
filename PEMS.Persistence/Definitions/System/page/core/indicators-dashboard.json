@@ -19,7 +19,7 @@
         {
           "id": "indicators",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "en": "Indicators",
               "fa": "شاخص‌ها"
@@ -39,7 +39,7 @@
         {
           "id": "values",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "en": "Values entered",
               "fa": "مقادیر ثبت‌شده"
@@ -61,7 +61,7 @@
         {
           "id": "by-period",
           "component": "def:entity-chart",
-          "options": {
+          "inputs": {
             "url": "/d/indicators-values-by-period",
             "labelField": "period",
             "series": [
@@ -90,7 +90,7 @@
         {
           "id": "indicator-table",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "indicators",
             "title": {
               "en": "Indicators",
@@ -157,7 +157,7 @@
         {
           "id": "by-process",
           "component": "def:entity-chart",
-          "options": {
+          "inputs": {
             "url": "/d/indicators-by-process",
             "labelField": "process",
             "series": [

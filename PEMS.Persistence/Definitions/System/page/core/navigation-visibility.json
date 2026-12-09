@@ -19,7 +19,7 @@
         {
           "id": "intro",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "navvis-intro",
             "blocks": [
               {
@@ -59,7 +59,7 @@
         {
           "id": "list",
           "component": "def:entity-list",
-          "options": {
+          "inputs": {
             "id": "navigation-visibility",
             "url": "/d/navigation-visibility-roles",
             "idField": "name",

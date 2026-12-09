@@ -19,7 +19,7 @@
         {
           "id": "go",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "go",
             "blocks": [
               {
@@ -36,7 +36,7 @@
         {
           "id": "orders",
           "component": "def:entity-list",
-          "options": {
+          "inputs": {
             "id": "orders",
             "url": "/d/purchase-orders-grid",
             "idField": "poId",

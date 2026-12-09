@@ -19,7 +19,7 @@
         {
           "id": "record",
           "component": "record-view",
-          "options": {
+          "inputs": {
             "id": "km-key-employee-record",
             "fields": [
               {
@@ -84,7 +84,7 @@
         {
           "id": "actions",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "actions",
             "blocks": [
               {
@@ -125,7 +125,7 @@
         {
           "id": "km-key-knowledge",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "km-key-knowledge",
             "title": {
               "fa": "دانش در اختیار",
@@ -178,7 +178,7 @@
         {
           "id": "km-exit-item",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "km-exit-item",
             "title": {
               "fa": "چک‌لیست خروج",

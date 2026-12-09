@@ -300,11 +300,11 @@ public sealed class PageRenderer(IPemsComponentRenderer renderer, ComponentManif
                 var key = ComponentTemplate.KeyOf(component);
                 var definition = await store.GetPublishedAsync("component", key, appKey, ct);
                 if (definition is null) { problems.Add($"Instance \"{id}\": the component definition \"{key}\" does not exist."); return; }
-                var children = ComponentTemplate.ExpandInstances((JsonObject)JsonNode.Parse(definition.PayloadJson)!, instance["options"] as JsonObject, id);
+                var children = ComponentTemplate.ExpandInstances((JsonObject)JsonNode.Parse(definition.PayloadJson)!, PEMS.UI.Abstractions.ComponentSettings.Options(instance), id);
                 foreach (var child in children.OfType<JsonObject>()) await WriteInstanceAsync(child, ctx, culture, html, problems, appKey, request, depth + 1, ct);
                 return;
             }
-            var options = RuntimeValues.Substitute((instance["options"] ?? new JsonObject()).DeepClone(), request) as JsonObject ?? new JsonObject();
+            var options = RuntimeValues.Substitute(PEMS.UI.Abstractions.ComponentSettings.Options(instance), request) as JsonObject ?? new JsonObject();   // SCRUM-1217: settings, then inputs
             if (options.ContainsKey(ComponentLook.LegacyVariant))
                 ComponentLook.ReadLegacy(options, ComponentManifestCatalog.Declares(catalog.Get(component), ComponentLook.LegacyVariant));   // SCRUM-1024: a legacy type is the variant
             if (options["antiforgery"] is null && ComponentManifestCatalog.Declares(catalog.Get(component), "antiforgery") && AntiforgeryField() is { } field) options["antiforgery"] = field;   // SCRUM-1012
@@ -375,17 +375,19 @@ public sealed class PageRenderer(IPemsComponentRenderer renderer, ComponentManif
                     ApplyMap(rowOptions, eachMap, AsText(row));   // as a record: every value is text, so it fits a text option
                     var piece = ComponentLook.Stamp(await renderer.RenderAsync(component, catalog.ToParameters(component, rowOptions.ToJsonString()), culture),
                         ComponentManifestCatalog.Declares(eachManifest, ComponentLook.Variant) ? null : ComponentLook.Of(rowOptions, ComponentLook.Variant),
-                        ComponentManifestCatalog.Declares(eachManifest, ComponentLook.Size) ? null : ComponentLook.Of(rowOptions, ComponentLook.Size));
+                        ComponentManifestCatalog.Declares(eachManifest, ComponentLook.Size) ? null : ComponentLook.Of(rowOptions, ComponentLook.Size),
+                        ComponentManifestCatalog.Declares(eachManifest, ComponentLook.Css) ? null : ComponentLook.Of(rowOptions, ComponentLook.Css));
                     if (eachPieces is not null) eachPieces.Add(piece); else html.Append(piece);
                 }
                 return;
             }
             var parameters = catalog.ToParameters(component, options.ToJsonString());
-            // SCRUM-934, Typed Baseline: the variant and size of the instance go on the component's root (a component that declares them handles them itself)
+            // SCRUM-934, Typed Baseline: the variant, size and (SCRUM-1217) css of the instance go on the component's root (a component that declares them handles them itself)
             var manifest = catalog.Get(component);
             html.Append(ComponentLook.Stamp(await renderer.RenderAsync(component, parameters, culture),
                 ComponentManifestCatalog.Declares(manifest, ComponentLook.Variant) ? null : ComponentLook.Of(options, ComponentLook.Variant),
-                ComponentManifestCatalog.Declares(manifest, ComponentLook.Size) ? null : ComponentLook.Of(options, ComponentLook.Size)));
+                ComponentManifestCatalog.Declares(manifest, ComponentLook.Size) ? null : ComponentLook.Of(options, ComponentLook.Size),
+                ComponentManifestCatalog.Declares(manifest, ComponentLook.Css) ? null : ComponentLook.Of(options, ComponentLook.Css)));
         }
         catch (ExpressionException ex) { problems.Add($"Instance \"{id}\": {ex.Code}: {ex.Message}"); }
         catch (ComponentTemplateException ex) { problems.Add($"Instance \"{id}\": {ex.Message}"); }

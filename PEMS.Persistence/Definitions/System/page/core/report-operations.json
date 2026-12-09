@@ -19,7 +19,10 @@
         {
           "id": "report-nav",
           "component": "content-blocks",
-          "options": {
+          "settings": {
+            "variant": "buttons"
+          },
+          "inputs": {
             "id": "report-nav",
             "blocks": [
               {
@@ -78,14 +81,13 @@
                   "fa": "کاتالوگ قطعات"
                 }
               }
-            ],
-            "variant": "buttons"
+            ]
           }
         },
         {
           "id": "filters",
           "component": "page-filters",
-          "options": {
+          "inputs": {
             "id": "report-operations-filters",
             "resetUrl": "/p/report-operations",
             "fields": [
@@ -179,13 +181,15 @@
         {
           "id": "kpi-TotalOutputQuantity",
           "component": "kpi-tile",
-          "options": {
+          "settings": {
+            "iconClass": "bg-icon-slate"
+          },
+          "inputs": {
             "label": {
               "en": "Total Output",
               "fa": "کل تولید"
             },
-            "icon": "bi-box-seam",
-            "iconClass": "bg-icon-slate"
+            "icon": "bi-box-seam"
           },
           "bindings": {
             "record": {
@@ -206,13 +210,15 @@
         {
           "id": "kpi-AcceptedQuantity",
           "component": "kpi-tile",
-          "options": {
+          "settings": {
+            "iconClass": "bg-icon-green"
+          },
+          "inputs": {
             "label": {
               "en": "Accepted",
               "fa": "پذیرفته‌شده"
             },
-            "icon": "bi-check-circle",
-            "iconClass": "bg-icon-green"
+            "icon": "bi-check-circle"
           },
           "bindings": {
             "record": {
@@ -232,13 +238,15 @@
         {
           "id": "kpi-RejectedQuantity",
           "component": "kpi-tile",
-          "options": {
+          "settings": {
+            "iconClass": "bg-icon-red"
+          },
+          "inputs": {
             "label": {
               "en": "Rejected",
               "fa": "ردشده"
             },
-            "icon": "bi-x-circle",
-            "iconClass": "bg-icon-red"
+            "icon": "bi-x-circle"
           },
           "bindings": {
             "record": {
@@ -258,13 +266,15 @@
         {
           "id": "kpi-PendingQcQuantity",
           "component": "kpi-tile",
-          "options": {
+          "settings": {
+            "iconClass": "bg-icon-amber"
+          },
+          "inputs": {
             "label": {
               "en": "Awaiting QC",
               "fa": "در انتظار QC"
             },
-            "icon": "bi-hourglass-split",
-            "iconClass": "bg-icon-amber"
+            "icon": "bi-hourglass-split"
           },
           "bindings": {
             "record": {
@@ -284,13 +294,15 @@
         {
           "id": "kpi-BlockedQuantity",
           "component": "kpi-tile",
-          "options": {
+          "settings": {
+            "iconClass": "bg-icon-purple"
+          },
+          "inputs": {
             "label": {
               "en": "Blocked",
               "fa": "مسدود"
             },
-            "icon": "bi-slash-circle",
-            "iconClass": "bg-icon-purple"
+            "icon": "bi-slash-circle"
           },
           "bindings": {
             "record": {
@@ -310,13 +322,15 @@
         {
           "id": "kpi-TotalLossQuantity",
           "component": "kpi-tile",
-          "options": {
+          "settings": {
+            "iconClass": "bg-icon-teal"
+          },
+          "inputs": {
             "label": {
               "en": "Loss",
               "fa": "تلفات"
             },
-            "icon": "bi-dash-circle",
-            "iconClass": "bg-icon-teal"
+            "icon": "bi-dash-circle"
           },
           "bindings": {
             "record": {
@@ -336,7 +350,7 @@
         {
           "id": "h-target-actual",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-target-actual",
             "blocks": [
               {
@@ -353,12 +367,14 @@
         {
           "id": "ta-TotalTargetQuantity",
           "component": "kpi-tile",
-          "options": {
+          "settings": {
+            "compact": true
+          },
+          "inputs": {
             "label": {
               "en": "Target",
               "fa": "هدف"
-            },
-            "compact": true
+            }
           },
           "bindings": {
             "record": {
@@ -379,12 +395,14 @@
         {
           "id": "ta-TotalOutputQuantity",
           "component": "kpi-tile",
-          "options": {
+          "settings": {
+            "compact": true
+          },
+          "inputs": {
             "label": {
               "en": "Actual",
               "fa": "واقعی"
-            },
-            "compact": true
+            }
           },
           "bindings": {
             "record": {
@@ -404,12 +422,14 @@
         {
           "id": "ta-VarianceQuantity",
           "component": "kpi-tile",
-          "options": {
+          "settings": {
+            "compact": true
+          },
+          "inputs": {
             "label": {
               "en": "Variance",
               "fa": "انحراف"
-            },
-            "compact": true
+            }
           },
           "bindings": {
             "record": {
@@ -429,7 +449,7 @@
         {
           "id": "target-note",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "target-note",
             "blocks": [
               {

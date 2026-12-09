@@ -19,7 +19,10 @@
         {
           "id": "report-nav",
           "component": "content-blocks",
-          "options": {
+          "settings": {
+            "variant": "buttons"
+          },
+          "inputs": {
             "id": "report-nav",
             "blocks": [
               {
@@ -78,14 +81,13 @@
                   "fa": "کاتالوگ قطعات"
                 }
               }
-            ],
-            "variant": "buttons"
+            ]
           }
         },
         {
           "id": "filters",
           "component": "page-filters",
-          "options": {
+          "inputs": {
             "id": "report-engineering-filters",
             "resetUrl": "/p/report-engineering",
             "fields": [
@@ -147,13 +149,15 @@
         {
           "id": "kpi-TotalDocuments",
           "component": "kpi-tile",
-          "options": {
+          "settings": {
+            "iconClass": "bg-icon-slate"
+          },
+          "inputs": {
             "label": {
               "en": "Total",
               "fa": "کل"
             },
-            "icon": "bi-file-earmark-text",
-            "iconClass": "bg-icon-slate"
+            "icon": "bi-file-earmark-text"
           },
           "bindings": {
             "record": {
@@ -174,13 +178,15 @@
         {
           "id": "kpi-ApprovedCount",
           "component": "kpi-tile",
-          "options": {
+          "settings": {
+            "iconClass": "bg-icon-green"
+          },
+          "inputs": {
             "label": {
               "en": "Approved/Issued",
               "fa": "تأییدشده/صادرشده"
             },
-            "icon": "bi-check-circle",
-            "iconClass": "bg-icon-green"
+            "icon": "bi-check-circle"
           },
           "bindings": {
             "record": {
@@ -200,13 +206,15 @@
         {
           "id": "kpi-PendingCount",
           "component": "kpi-tile",
-          "options": {
+          "settings": {
+            "iconClass": "bg-icon-amber"
+          },
+          "inputs": {
             "label": {
               "en": "Pending",
               "fa": "در انتظار"
             },
-            "icon": "bi-hourglass-split",
-            "iconClass": "bg-icon-amber"
+            "icon": "bi-hourglass-split"
           },
           "bindings": {
             "record": {
@@ -226,13 +234,15 @@
         {
           "id": "kpi-RejectedCount",
           "component": "kpi-tile",
-          "options": {
+          "settings": {
+            "iconClass": "bg-icon-red"
+          },
+          "inputs": {
             "label": {
               "en": "Rejected",
               "fa": "ردشده"
             },
-            "icon": "bi-x-circle",
-            "iconClass": "bg-icon-red"
+            "icon": "bi-x-circle"
           },
           "bindings": {
             "record": {
@@ -252,13 +262,15 @@
         {
           "id": "kpi-OverdueCount",
           "component": "kpi-tile",
-          "options": {
+          "settings": {
+            "iconClass": "bg-icon-purple"
+          },
+          "inputs": {
             "label": {
               "en": "Overdue",
               "fa": "معوق"
             },
-            "icon": "bi-exclamation-triangle",
-            "iconClass": "bg-icon-purple"
+            "icon": "bi-exclamation-triangle"
           },
           "bindings": {
             "record": {
@@ -278,13 +290,15 @@
         {
           "id": "kpi-AvgDaysToApprove",
           "component": "kpi-tile",
-          "options": {
+          "settings": {
+            "iconClass": "bg-icon-teal"
+          },
+          "inputs": {
             "label": {
               "en": "Avg. Approval Time (days)",
               "fa": "میانگین زمان تأیید (روز)"
             },
-            "icon": "bi-stopwatch",
-            "iconClass": "bg-icon-teal"
+            "icon": "bi-stopwatch"
           },
           "bindings": {
             "record": {
@@ -304,7 +318,7 @@
         {
           "id": "chart-volume-by-month",
           "component": "def:entity-chart",
-          "options": {
+          "inputs": {
             "url": "/d/report-engineering-chart-volume-by-month?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
             "labelField": "name",
             "series": [
@@ -348,7 +362,7 @@
         {
           "id": "chart-by-status",
           "component": "def:entity-chart",
-          "options": {
+          "inputs": {
             "url": "/d/report-engineering-chart-by-status?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
             "labelField": "name",
             "series": [
@@ -387,7 +401,7 @@
         {
           "id": "chart-by-discipline",
           "component": "def:entity-chart",
-          "options": {
+          "inputs": {
             "url": "/d/report-engineering-chart-by-discipline?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
             "labelField": "name",
             "series": [
@@ -427,7 +441,11 @@
         {
           "id": "list-top-projects",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 10,
+            "height": 360
+          },
+          "inputs": {
             "id": "list-top-projects",
             "url": "/d/report-engineering-top-projects?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
             "idField": "name",
@@ -449,9 +467,7 @@
                 "type": "number",
                 "width": 120
               }
-            ],
-            "pageSize": 10,
-            "height": 360
+            ]
           },
           "col": {
             "lg": 6

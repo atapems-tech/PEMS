@@ -98,6 +98,7 @@ public sealed class DefinitionDesigner(IDefinitionService definitions, IDefiniti
         var parsed = ParseJson(options, out var error);
         if (error != null) return Task.FromResult((false, (string?)error));
         instance["options"] = parsed;
+        PEMS.UI.Abstractions.ComponentSettings.Split(instance);   // SCRUM-1217: a rendered component is name + settings + inputs
         return AddItemAsync(reference, "/regions/" + Escape(region.Trim()), instance.ToJsonString(), actor);
     }
 
@@ -310,15 +311,19 @@ public sealed class DefinitionDesigner(IDefinitionService definitions, IDefiniti
             var (_, instance) = FindInstance(root, instanceId);
             if (instance is null) return $"The page has no component with the id '{instanceId}'.";
             if (string.IsNullOrWhiteSpace(option) || option.Contains('/')) return "The option is the name of one option of the component.";
-            var options = instance["options"] as JsonObject ?? new JsonObject();
-            if (string.IsNullOrWhiteSpace(valueJson)) options.Remove(option.Trim());
+            // SCRUM-1217: the option goes into its group, settings or inputs; an empty group is left out
+            var component = instance["component"] is JsonValue cv && cv.TryGetValue<string>(out var c) ? c : "";
+            var group = !component.StartsWith(PEMS.UI.Abstractions.ComponentSettings.DefinitionRefPrefix, StringComparison.Ordinal) && PEMS.UI.Abstractions.ComponentSettings.IsSetting(component, option.Trim())
+                ? PEMS.UI.Abstractions.ComponentSettings.SettingsKey : PEMS.UI.Abstractions.ComponentSettings.InputsKey;
+            if (instance[group] is not JsonObject values) { values = new JsonObject(); instance[group] = values; }
+            if (string.IsNullOrWhiteSpace(valueJson)) values.Remove(option.Trim());
             else
             {
                 var value = ParseJson(valueJson, out var error);
                 if (error != null) return "The value is JSON: text in quotes, a number, true or false, or an object.";
-                options[option.Trim()] = value;
+                values[option.Trim()] = value;
             }
-            instance["options"] = options;
+            if (values.Count == 0) instance.Remove(group);
             return null;
         });
 

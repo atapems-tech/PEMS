@@ -19,7 +19,7 @@
         {
           "id": "filters",
           "component": "page-filters",
-          "options": {
+          "inputs": {
             "id": "notifications-filters",
             "resetUrl": "/p/notifications",
             "fields": [
@@ -61,33 +61,41 @@
         {
           "id": "mark-all",
           "component": "action-button",
-          "options": {
+          "settings": {
+            "tone": "neutral"
+          },
+          "inputs": {
             "action": "notification-mark-all-read",
             "label": {
               "en": "Mark all read",
               "fa": "همه خوانده شد"
             },
-            "tone": "neutral",
             "icon": "bi-check2-all"
           }
         },
         {
           "id": "dismiss-all",
           "component": "action-button",
-          "options": {
+          "settings": {
+            "tone": "neutral"
+          },
+          "inputs": {
             "action": "notification-dismiss-all",
             "label": {
               "en": "Dismiss all",
               "fa": "رد کردن همه"
             },
-            "tone": "neutral",
             "icon": "bi-x-lg"
           }
         },
         {
           "id": "inbox",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 25,
+            "height": 520
+          },
+          "inputs": {
             "id": "notifications",
             "idField": "notificationId",
             "columns": [
@@ -168,8 +176,6 @@
                 ]
               }
             ],
-            "pageSize": 25,
-            "height": 520,
             "url": "/d/notifications-grid?f.filter={{params.filter|url}}"
           }
         }

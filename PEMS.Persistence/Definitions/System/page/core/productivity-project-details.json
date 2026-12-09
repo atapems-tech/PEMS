@@ -19,7 +19,7 @@
         {
           "id": "record",
           "component": "record-view",
-          "options": {
+          "inputs": {
             "id": "productivity-project-record",
             "fields": [
               {
@@ -196,7 +196,7 @@
         {
           "id": "actions",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "actions",
             "blocks": [
               {
@@ -221,7 +221,7 @@
         {
           "id": "workflow",
           "component": "def:entity-workflow",
-          "options": {
+          "inputs": {
             "id": "productivity-project-workflow",
             "url": "/d/productivity-project-workflow?f.id={{params.id|url}}",
             "action": "/a/productivity-project-workflow-execute",
@@ -231,7 +231,7 @@
         {
           "id": "productivity-project-member",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "productivity-project-member",
             "title": {
               "en": "Team",
@@ -278,7 +278,7 @@
         {
           "id": "productivity-project-step",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "productivity-project-step",
             "title": {
               "en": "Stages and schedule",
@@ -333,7 +333,7 @@
         {
           "id": "productivity-standardization",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "productivity-standardization",
             "title": {
               "en": "Standardization",
@@ -380,7 +380,7 @@
         {
           "id": "productivity-saving",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "productivity-saving",
             "title": {
               "en": "Saving estimates",
@@ -435,7 +435,7 @@
         {
           "id": "productivity-change-need",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "productivity-change-need",
             "title": {
               "en": "Change needs",

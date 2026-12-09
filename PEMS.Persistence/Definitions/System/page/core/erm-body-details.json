@@ -19,7 +19,7 @@
         {
           "id": "record",
           "component": "record-view",
-          "options": {
+          "inputs": {
             "id": "erm-body-record",
             "fields": [
               {
@@ -84,7 +84,7 @@
         {
           "id": "actions",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "actions",
             "blocks": [
               {
@@ -109,7 +109,7 @@
         {
           "id": "body-meeting",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "erm-body-body-meeting",
             "title": {
               "fa": "جلسات ارکان",
@@ -148,7 +148,7 @@
         {
           "id": "body-meeting-new",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "body-meeting-new",
             "blocks": [
               {

@@ -19,7 +19,7 @@
         {
           "id": "note",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "coming-soon-note",
             "blocks": [
               {

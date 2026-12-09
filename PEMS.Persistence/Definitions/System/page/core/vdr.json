@@ -19,9 +19,11 @@
         {
           "id": "nav",
           "component": "content-blocks",
-          "options": {
+          "settings": {
+            "variant": "strip"
+          },
+          "inputs": {
             "id": "nav",
-            "variant": "strip",
             "blocks": [
               {
                 "type": "link",
@@ -61,7 +63,7 @@
         {
           "id": "vdr-filters",
           "component": "page-filters",
-          "options": {
+          "inputs": {
             "id": "vdr-filters",
             "resetUrl": "/p/vdr",
             "fields": [
@@ -128,12 +130,14 @@
         {
           "id": "vdr-counts",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 1,
+            "height": 90
+          },
+          "inputs": {
             "id": "vdr-counts",
             "url": "/d/vdr-dashboard?f.projectId={{params.projectId|url}}",
             "idField": "id",
-            "pageSize": 1,
-            "height": 90,
             "columns": [
               {
                 "key": "total",
@@ -177,13 +181,15 @@
         {
           "id": "vdr-vendor-risk",
           "component": "kpi-tile",
-          "options": {
+          "settings": {
+            "tone": "danger"
+          },
+          "inputs": {
             "label": {
               "en": "Vendor delay risk",
               "fa": "ریسک تأخیر فروشنده"
             },
-            "icon": "bi-shield-exclamation",
-            "tone": "danger"
+            "icon": "bi-shield-exclamation"
           },
           "bindings": {
             "record": {
@@ -204,7 +210,7 @@
         {
           "id": "actions",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "actions",
             "blocks": [
               {
@@ -237,7 +243,7 @@
         {
           "id": "list",
           "component": "def:entity-list",
-          "options": {
+          "inputs": {
             "id": "vdr",
             "url": "/d/vdr-list?f.projectId={{params.projectId|url}}&f.vendorId={{params.vendorId|url}}&f.status={{params.status|url}}&f.search={{params.search|url}}",
             "idField": "id",

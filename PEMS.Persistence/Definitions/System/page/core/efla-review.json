@@ -19,7 +19,7 @@
         {
           "id": "filters",
           "component": "page-filters",
-          "options": {
+          "inputs": {
             "id": "efla-filters",
             "resetUrl": "/p/efla-review?batchId={{params.batchId}}",
             "fields": [
@@ -96,7 +96,7 @@
         {
           "id": "actions",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "actions",
             "blocks": [
               {
@@ -129,7 +129,11 @@
         {
           "id": "batch",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 5,
+            "height": 160
+          },
+          "inputs": {
             "id": "batch",
             "url": "/d/efla-batch?f.batchId={{params.batchId}}",
             "idField": "batchId",
@@ -230,15 +234,17 @@
                 "width": 80,
                 "type": "number"
               }
-            ],
-            "pageSize": 5,
-            "height": 160
+            ]
           }
         },
         {
           "id": "rows",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 50,
+            "height": 560
+          },
+          "inputs": {
             "id": "rows",
             "url": "/d/efla-rows?f.batchId={{params.batchId}}&f.status={{params.status|url}}",
             "idField": "rowId",
@@ -358,9 +364,7 @@
                   }
                 ]
               }
-            ],
-            "pageSize": 50,
-            "height": 560
+            ]
           }
         }
       ]

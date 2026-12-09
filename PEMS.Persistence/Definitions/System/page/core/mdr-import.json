@@ -20,7 +20,7 @@
         {
           "id": "links",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "mdr-import-links",
             "blocks": [
               {
@@ -61,7 +61,7 @@
         {
           "id": "batches",
           "component": "data-grid",
-          "options": {
+          "inputs": {
             "id": "mdr-import-batches",
             "url": "/d/mdr-import-batches",
             "idField": "id",

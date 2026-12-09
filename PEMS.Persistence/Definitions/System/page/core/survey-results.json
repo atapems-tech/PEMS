@@ -20,7 +20,7 @@
         {
           "id": "by-campaign",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "by-campaign",
             "title": {
               "fa": "نتایج به تفکیک دوره",
@@ -70,7 +70,7 @@
         {
           "id": "responses",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "responses",
             "title": {
               "fa": "پاسخ‌ها به تفکیک دوره",

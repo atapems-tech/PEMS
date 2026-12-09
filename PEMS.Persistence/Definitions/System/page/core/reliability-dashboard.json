@@ -19,7 +19,7 @@
         {
           "id": "links",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "links",
             "blocks": [
               {
@@ -100,7 +100,11 @@
         {
           "id": "fleet",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 15,
+            "height": 420
+          },
+          "inputs": {
             "id": "fleet",
             "url": "/d/rel-fleet",
             "idField": "equipmentId",
@@ -215,15 +219,17 @@
                   }
                 ]
               }
-            ],
-            "pageSize": 15,
-            "height": 420
+            ]
           }
         },
         {
           "id": "classes",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 15,
+            "height": 320
+          },
+          "inputs": {
             "id": "classes",
             "url": "/d/rel-class-reliability",
             "idField": "equipmentClassId",
@@ -338,15 +344,17 @@
                   }
                 ]
               }
-            ],
-            "pageSize": 15,
-            "height": 320
+            ]
           }
         },
         {
           "id": "bad-actors",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 10,
+            "height": 320
+          },
+          "inputs": {
             "id": "bad-actors",
             "url": "/d/rel-bad-actors?f.top=10",
             "idField": "equipmentId",
@@ -445,15 +453,17 @@
                 },
                 "width": 180
               }
-            ],
-            "pageSize": 10,
-            "height": 320
+            ]
           }
         },
         {
           "id": "pareto",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 10,
+            "height": 320
+          },
+          "inputs": {
             "id": "pareto",
             "url": "/d/rel-failure-mode-pareto?f.top=10",
             "idField": "key",
@@ -493,15 +503,17 @@
                 "width": 120,
                 "type": "number"
               }
-            ],
-            "pageSize": 10,
-            "height": 320
+            ]
           }
         },
         {
           "id": "pm",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 5,
+            "height": 130
+          },
+          "inputs": {
             "id": "pm",
             "url": "/d/rel-pm-compliance",
             "idField": "totalQualifyingWorkOrders",
@@ -594,15 +606,17 @@
                 },
                 "width": 260
               }
-            ],
-            "pageSize": 5,
-            "height": 130
+            ]
           }
         },
         {
           "id": "types",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 10,
+            "height": 220
+          },
+          "inputs": {
             "id": "types",
             "url": "/d/rel-maintenance-types",
             "idField": "typeName",
@@ -660,15 +674,17 @@
                 "width": 120,
                 "type": "number"
               }
-            ],
-            "pageSize": 10,
-            "height": 220
+            ]
           }
         },
         {
           "id": "emergency",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 5,
+            "height": 130
+          },
+          "inputs": {
             "id": "emergency",
             "url": "/d/rel-emergency-work",
             "idField": "totalWorkOrdersInPeriod",
@@ -708,15 +724,17 @@
                 },
                 "width": 120
               }
-            ],
-            "pageSize": 5,
-            "height": 130
+            ]
           }
         },
         {
           "id": "repeat",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 10,
+            "height": 260
+          },
+          "inputs": {
             "id": "repeat",
             "url": "/d/rel-repeat-failures",
             "idField": "tagNumber",
@@ -773,15 +791,17 @@
                 "width": 120,
                 "type": "number"
               }
-            ],
-            "pageSize": 10,
-            "height": 260
+            ]
           }
         },
         {
           "id": "crit",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 10,
+            "height": 200
+          },
+          "inputs": {
             "id": "crit",
             "url": "/d/rel-criticality-matrix",
             "idField": "criticalityClass",
@@ -848,15 +868,17 @@
                 "width": 140,
                 "type": "number"
               }
-            ],
-            "pageSize": 10,
-            "height": 200
+            ]
           }
         },
         {
           "id": "critm",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 10,
+            "height": 200
+          },
+          "inputs": {
             "id": "critm",
             "url": "/d/rel-criticality-maintenance-matrix",
             "idField": "criticalityClass",
@@ -950,15 +972,17 @@
                 "width": 130,
                 "type": "number"
               }
-            ],
-            "pageSize": 10,
-            "height": 200
+            ]
           }
         },
         {
           "id": "quality",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 5,
+            "height": 130
+          },
+          "inputs": {
             "id": "quality",
             "url": "/d/rel-data-quality",
             "idField": "totalActiveEquipment",
@@ -1071,15 +1095,17 @@
                 "width": 170,
                 "type": "number"
               }
-            ],
-            "pageSize": 5,
-            "height": 130
+            ]
           }
         },
         {
           "id": "foundation",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 5,
+            "height": 130
+          },
+          "inputs": {
             "id": "foundation",
             "url": "/d/rel-condition-foundation",
             "idField": "foundationStatus",
@@ -1118,15 +1144,17 @@
                 "width": 100,
                 "type": "number"
               }
-            ],
-            "pageSize": 5,
-            "height": 130
+            ]
           }
         },
         {
           "id": "predictive",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 5,
+            "height": 130
+          },
+          "inputs": {
             "id": "predictive",
             "url": "/d/rel-predictive-readiness",
             "idField": "engineStatus",
@@ -1182,9 +1210,7 @@
                 },
                 "width": 300
               }
-            ],
-            "pageSize": 5,
-            "height": 130
+            ]
           }
         }
       ]

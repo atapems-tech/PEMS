@@ -19,7 +19,7 @@
         {
           "id": "t-name",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "en": "Employee",
               "fa": "کارمند"
@@ -39,7 +39,7 @@
         {
           "id": "t-status",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "en": "Status",
               "fa": "وضعیت"
@@ -59,7 +59,7 @@
         {
           "id": "t-code",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "en": "Personnel code",
               "fa": "کد پرسنلی"
@@ -79,7 +79,7 @@
         {
           "id": "t-position",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "en": "Title on file",
               "fa": "عنوان ثبت‌شده"
@@ -99,7 +99,7 @@
         {
           "id": "t-org-position",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "en": "Organizational position",
               "fa": "سمت سازمانی"
@@ -119,7 +119,7 @@
         {
           "id": "t-department",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "en": "Department",
               "fa": "دپارتمان"
@@ -139,7 +139,7 @@
         {
           "id": "t-discipline",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "en": "Discipline",
               "fa": "دیسیپلین"
@@ -159,7 +159,7 @@
         {
           "id": "t-supervisor",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "en": "Team supervisor",
               "fa": "سرپرست تیم"
@@ -179,7 +179,7 @@
         {
           "id": "t-manager",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "en": "Direct manager",
               "fa": "مدیر مستقیم"
@@ -199,7 +199,7 @@
         {
           "id": "t-hire",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "en": "Hire date",
               "fa": "تاریخ استخدام"
@@ -219,7 +219,7 @@
         {
           "id": "t-type",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "en": "Personnel type",
               "fa": "نوع پرسنل"
@@ -239,7 +239,7 @@
         {
           "id": "t-location",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "en": "Location",
               "fa": "مکان"
@@ -259,7 +259,7 @@
         {
           "id": "t-shift",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "en": "Shift",
               "fa": "شیفت"
@@ -279,7 +279,7 @@
         {
           "id": "t-email",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "en": "Email",
               "fa": "ایمیل"
@@ -299,7 +299,7 @@
         {
           "id": "t-phone",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "en": "Phone",
               "fa": "تلفن"
@@ -319,7 +319,7 @@
         {
           "id": "t-address",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "en": "Home address",
               "fa": "نشانی منزل"
@@ -339,7 +339,7 @@
         {
           "id": "t-team",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "en": "Current team",
               "fa": "تیم فعلی"
@@ -359,7 +359,7 @@
         {
           "id": "t-team-role",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "en": "Role in team",
               "fa": "نقش در تیم"
@@ -379,7 +379,7 @@
         {
           "id": "t-since",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "en": "Member since",
               "fa": "عضو از"
@@ -399,7 +399,7 @@
         {
           "id": "t-account",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "en": "System account",
               "fa": "حساب کاربری"
@@ -419,7 +419,7 @@
         {
           "id": "t-account-status",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "en": "Account status",
               "fa": "وضعیت حساب"
@@ -439,7 +439,7 @@
         {
           "id": "t-account-roles",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "en": "Account roles",
               "fa": "نقش‌های حساب"
@@ -459,7 +459,7 @@
         {
           "id": "back",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "back",
             "blocks": [
               {
@@ -476,7 +476,7 @@
         {
           "id": "edit",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "edit",
             "blocks": [
               {
@@ -493,7 +493,7 @@
         {
           "id": "position",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "position",
             "blocks": [
               {
@@ -510,7 +510,7 @@
         {
           "id": "h-skills",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-skills",
             "blocks": [
               {
@@ -527,7 +527,7 @@
         {
           "id": "add-skill",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "add-skill",
             "blocks": [
               {
@@ -544,7 +544,11 @@
         {
           "id": "skills",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 10,
+            "height": 260
+          },
+          "inputs": {
             "id": "skills",
             "url": "/d/employee-skills?f.id={{params.id|url}}",
             "idField": "employeeSkillId",
@@ -599,15 +603,13 @@
                   }
                 ]
               }
-            ],
-            "pageSize": 10,
-            "height": 260
+            ]
           }
         },
         {
           "id": "h-quals",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-quals",
             "blocks": [
               {
@@ -624,7 +626,7 @@
         {
           "id": "add-qual",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "add-qual",
             "blocks": [
               {
@@ -641,7 +643,11 @@
         {
           "id": "qualifications",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 10,
+            "height": 260
+          },
+          "inputs": {
             "id": "qualifications",
             "url": "/d/employee-qualifications?f.id={{params.id|url}}",
             "idField": "employeeQualificationId",
@@ -712,15 +718,13 @@
                   }
                 ]
               }
-            ],
-            "pageSize": 10,
-            "height": 260
+            ]
           }
         },
         {
           "id": "h-certs",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-certs",
             "blocks": [
               {
@@ -737,7 +741,7 @@
         {
           "id": "add-cert",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "add-cert",
             "blocks": [
               {
@@ -754,7 +758,11 @@
         {
           "id": "certifications",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 10,
+            "height": 260
+          },
+          "inputs": {
             "id": "certifications",
             "url": "/d/employee-certifications?f.id={{params.id|url}}",
             "idField": "employeeCertificationId",
@@ -833,15 +841,13 @@
                   }
                 ]
               }
-            ],
-            "pageSize": 10,
-            "height": 260
+            ]
           }
         },
         {
           "id": "h-rates",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-rates",
             "blocks": [
               {
@@ -858,7 +864,7 @@
         {
           "id": "add-rate",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "add-rate",
             "blocks": [
               {
@@ -875,7 +881,11 @@
         {
           "id": "rates",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 10,
+            "height": 260
+          },
+          "inputs": {
             "id": "rates",
             "url": "/d/employee-labor-rates?f.id={{params.id|url}}",
             "idField": "effectiveFrom",
@@ -920,15 +930,13 @@
                 },
                 "width": 120
               }
-            ],
-            "pageSize": 10,
-            "height": 260
+            ]
           }
         },
         {
           "id": "h-team",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-team",
             "blocks": [
               {
@@ -945,7 +953,11 @@
         {
           "id": "team-history",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 10,
+            "height": 260
+          },
+          "inputs": {
             "id": "team-history",
             "url": "/d/employee-team-history?f.id={{params.id|url}}",
             "idField": "joinedDate",
@@ -998,9 +1010,7 @@
                 },
                 "width": 100
               }
-            ],
-            "pageSize": 10,
-            "height": 260
+            ]
           }
         }
       ]

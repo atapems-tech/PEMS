@@ -19,7 +19,7 @@
         {
           "id": "filters",
           "component": "page-filters",
-          "options": {
+          "inputs": {
             "id": "irn-filters",
             "resetUrl": "/p/irn-receipts",
             "fields": [
@@ -79,7 +79,7 @@
         {
           "id": "new",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "new",
             "blocks": [
               {
@@ -104,7 +104,11 @@
         {
           "id": "receipts",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 25,
+            "height": 560
+          },
+          "inputs": {
             "id": "receipts",
             "url": "/d/irn-grid?f.status={{params.status|url}}",
             "idField": "irnReceiptId",
@@ -198,8 +202,6 @@
                 ]
               }
             ],
-            "pageSize": 25,
-            "height": 560,
             "texts": {
               "empty": {
                 "en": "No incoming receipts found.",

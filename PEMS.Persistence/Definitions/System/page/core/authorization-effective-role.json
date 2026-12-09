@@ -19,7 +19,7 @@
         {
           "id": "intro",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "authorization-effective-role-intro",
             "blocks": [
               {
@@ -59,7 +59,7 @@
         {
           "id": "filters",
           "component": "page-filters",
-          "options": {
+          "inputs": {
             "id": "effective-role-filters",
             "resetUrl": "/p/authorization-effective-role",
             "fields": [
@@ -88,7 +88,7 @@
         {
           "id": "list",
           "component": "def:entity-list",
-          "options": {
+          "inputs": {
             "id": "authorization-effective-role",
             "url": "/d/authorization-effective-role-grid?f.roleName=eq:{{params.roleName|url}}",
             "idField": "resourceName",

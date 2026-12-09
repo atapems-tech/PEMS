@@ -19,7 +19,7 @@
         {
           "id": "new",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "new",
             "blocks": [
               {
@@ -36,7 +36,11 @@
         {
           "id": "batches",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 25,
+            "height": 480
+          },
+          "inputs": {
             "id": "batches",
             "url": "/d/history-import-batches",
             "idField": "batchId",
@@ -150,9 +154,7 @@
                   }
                 ]
               }
-            ],
-            "pageSize": 25,
-            "height": 480
+            ]
           }
         }
       ]

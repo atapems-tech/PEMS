@@ -19,7 +19,10 @@
         {
           "id": "nav",
           "component": "content-blocks",
-          "options": {
+          "settings": {
+            "variant": "strip"
+          },
+          "inputs": {
             "id": "nav",
             "blocks": [
               {
@@ -54,14 +57,16 @@
                   "fa": "ترنسمیتال‌ها"
                 }
               }
-            ],
-            "variant": "strip"
+            ]
           }
         },
         {
           "id": "eng-docs-filters",
           "component": "page-filters",
-          "options": {
+          "settings": {
+            "variant": "minimal"
+          },
+          "inputs": {
             "id": "eng-docs-filters",
             "resetUrl": "/p/eng-docs",
             "fields": [
@@ -101,8 +106,7 @@
                 "kind": "text",
                 "value": "{{params.area}}"
               }
-            ],
-            "variant": "minimal"
+            ]
           },
           "bindings": {
             "filterOptions": [
@@ -123,13 +127,15 @@
         {
           "id": "eng-docs-counts",
           "component": "data-grid",
-          "options": {
-            "id": "eng-docs-counts",
+          "settings": {
             "variant": "collapsible",
+            "pageSize": 1,
+            "height": 90
+          },
+          "inputs": {
+            "id": "eng-docs-counts",
             "url": "/d/eng-docs-counts",
             "idField": "id",
-            "pageSize": 1,
-            "height": 90,
             "columns": [
               {
                 "key": "total",
@@ -197,7 +203,7 @@
         {
           "id": "list",
           "component": "def:entity-list",
-          "options": {
+          "inputs": {
             "id": "eng-docs",
             "url": "/d/eng-docs-list?f.search={{params.search|url}}&f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.status={{params.status|url}}&f.area={{params.area|url}}&f.minRevisionCount={{params.minRevisionCount|url}}",
             "idField": "id",

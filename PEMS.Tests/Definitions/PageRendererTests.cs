@@ -34,7 +34,7 @@ public sealed class PageRendererTests : IDisposable
 
     private static string Alert(string id, string en, string fa, string? visible = null, string extra = "")
         => "{\"id\":\"" + id + "\"," + (visible is null ? "" : "\"visible\":" + System.Text.Json.JsonSerializer.Serialize(visible) + ",")
-           + "\"component\":\"alert\",\"options\":{\"title\":{\"en\":\"" + en + "\",\"fa\":\"" + fa + "\"},\"tone\":\"info\"" + extra + "}}";
+           + "\"component\":\"alert\",\"settings\":{\"tone\":\"info\"" + extra + "},\"inputs\":{\"title\":{\"en\":\"" + en + "\",\"fa\":\"" + fa + "\"}}}";
 
     private static ResolvedDefinition Page(string regions, string layout = "list-page", string? titleJson = "{\"fa\":\"فهرست\",\"en\":\"List\"}")
         => new(new PublishedDefinition("page", "demo", "core", 1, "", "h", titleJson), JsonNode.Parse("{\"layout\":\"" + layout + "\",\"regions\":" + regions + "}")!);
@@ -124,8 +124,8 @@ public sealed class PageRendererTests : IDisposable
     public async Task A_tab_marked_default_opens_first_and_without_one_the_first_tab_opens()
     {
         string Tabs(string extra) => "{\"content\":["
-            + "{\"id\":\"t1\",\"component\":\"alert\",\"tab\":{\"key\":\"overview\",\"label\":{\"en\":\"Overview\",\"fa\":\"o\"}},\"options\":{\"message\":{\"en\":\"A\",\"fa\":\"A\"}}},"
-            + "{\"id\":\"t2\",\"component\":\"alert\",\"tab\":{\"key\":\"workflow\",\"label\":{\"en\":\"Workflow\",\"fa\":\"w\"}" + extra + "},\"options\":{\"message\":{\"en\":\"B\",\"fa\":\"B\"}}}"
+            + "{\"id\":\"t1\",\"component\":\"alert\",\"tab\":{\"key\":\"overview\",\"label\":{\"en\":\"Overview\",\"fa\":\"o\"}},\"inputs\":{\"message\":{\"en\":\"A\",\"fa\":\"A\"}}},"
+            + "{\"id\":\"t2\",\"component\":\"alert\",\"tab\":{\"key\":\"workflow\",\"label\":{\"en\":\"Workflow\",\"fa\":\"w\"}" + extra + "},\"inputs\":{\"message\":{\"en\":\"B\",\"fa\":\"B\"}}}"
             + "]}";
         var marked = await _renderer.RenderAsync(Page(Tabs(",\"default\":true")), Request(), En);
         Assert.Empty(marked.Problems);
@@ -168,8 +168,8 @@ public sealed class PageRendererTests : IDisposable
     {
         var page = Page("{\"content\":["
             + Alert("head", "Header", "top") + ","
-            + "{\"id\":\"t1\",\"component\":\"alert\",\"tab\":{\"key\":\"files\",\"label\":{\"en\":\"Files\",\"fa\":\"فایل‌ها\"}},\"options\":{\"title\":{\"en\":\"F\",\"fa\":\"ف\"},\"message\":{\"en\":\"FileBody\",\"fa\":\"متن فایل\"}}},"
-            + "{\"id\":\"t2\",\"component\":\"alert\",\"tab\":{\"key\":\"revs\",\"label\":{\"en\":\"Revisions\",\"fa\":\"ویرایش‌ها\"}},\"options\":{\"title\":{\"en\":\"R\",\"fa\":\"و\"},\"message\":{\"en\":\"RevBody\",\"fa\":\"متن ویرایش\"}}}"
+            + "{\"id\":\"t1\",\"component\":\"alert\",\"tab\":{\"key\":\"files\",\"label\":{\"en\":\"Files\",\"fa\":\"فایل‌ها\"}},\"inputs\":{\"title\":{\"en\":\"F\",\"fa\":\"ف\"},\"message\":{\"en\":\"FileBody\",\"fa\":\"متن فایل\"}}},"
+            + "{\"id\":\"t2\",\"component\":\"alert\",\"tab\":{\"key\":\"revs\",\"label\":{\"en\":\"Revisions\",\"fa\":\"ویرایش‌ها\"}},\"inputs\":{\"title\":{\"en\":\"R\",\"fa\":\"و\"},\"message\":{\"en\":\"RevBody\",\"fa\":\"متن ویرایش\"}}}"
             + "]}");
         var en = await _renderer.RenderAsync(page, Request(), En);
         Assert.Empty(en.Problems);
@@ -191,8 +191,8 @@ public sealed class PageRendererTests : IDisposable
     {
         // SCRUM-938, Typed Baseline: the SCRUM-846 tab restyle is tab.variant "minimal" (SCRUM-1024) and the live counter badge is tab.showCount true (F-03)
         string Tabs(string first, string second) => "{\"content\":["
-            + "{\"id\":\"t1\",\"component\":\"alert\",\"tab\":{\"key\":\"files\",\"label\":\"Files\"" + first + "},\"options\":{\"message\":\"A\"}},"
-            + "{\"id\":\"t2\",\"component\":\"alert\",\"tab\":{\"key\":\"revs\",\"label\":\"Revisions\"" + second + "},\"options\":{\"message\":\"B\"}}"
+            + "{\"id\":\"t1\",\"component\":\"alert\",\"tab\":{\"key\":\"files\",\"label\":\"Files\"" + first + "},\"inputs\":{\"message\":\"A\"}},"
+            + "{\"id\":\"t2\",\"component\":\"alert\",\"tab\":{\"key\":\"revs\",\"label\":\"Revisions\"" + second + "},\"inputs\":{\"message\":\"B\"}}"
             + "]}";
         var plain = await _renderer.RenderAsync(Page(Tabs("", "")), Request(), En);
         Assert.Empty(plain.Problems);

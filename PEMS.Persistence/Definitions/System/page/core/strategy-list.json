@@ -20,7 +20,7 @@
         {
           "id": "intro",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "intro",
             "blocks": [
               {
@@ -36,7 +36,7 @@
         {
           "id": "links",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "strategy-list-links",
             "blocks": [
               {
@@ -69,7 +69,7 @@
         {
           "id": "list",
           "component": "def:entity-list",
-          "options": {
+          "inputs": {
             "id": "strategy-list",
             "url": "/d/strategy-list",
             "idField": "id",

@@ -19,7 +19,7 @@
         {
           "id": "record",
           "component": "record-view",
-          "options": {
+          "inputs": {
             "id": "meeting-record",
             "fields": [
               {
@@ -94,7 +94,7 @@
         {
           "id": "actions",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "actions",
             "blocks": [
               {
@@ -127,7 +127,7 @@
         {
           "id": "attendees",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "attendees",
             "title": {
               "en": "Attendees",
@@ -190,7 +190,7 @@
         {
           "id": "items",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "items",
             "title": {
               "en": "Action items",

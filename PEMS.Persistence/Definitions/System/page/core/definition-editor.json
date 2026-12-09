@@ -20,13 +20,15 @@
         {
           "id": "validate",
           "component": "action-button",
-          "options": {
+          "settings": {
+            "tone": "neutral"
+          },
+          "inputs": {
             "action": "definition-editor-validate",
             "label": {
               "en": "Validate",
               "fa": "اعتبارسنجی"
             },
-            "tone": "neutral",
             "values": {
               "id": "{{params.ref}}"
             }
@@ -35,13 +37,15 @@
         {
           "id": "publish",
           "component": "action-button",
-          "options": {
+          "settings": {
+            "tone": "primary"
+          },
+          "inputs": {
             "action": "definition-editor-publish",
             "label": {
               "en": "Publish",
               "fa": "انتشار"
             },
-            "tone": "primary",
             "values": {
               "id": "{{params.ref}}"
             },
@@ -54,13 +58,15 @@
         {
           "id": "discard",
           "component": "action-button",
-          "options": {
+          "settings": {
+            "tone": "danger"
+          },
+          "inputs": {
             "action": "definition-editor-discard",
             "label": {
               "en": "Discard draft",
               "fa": "حذف پیش‌نویس"
             },
-            "tone": "danger",
             "values": {
               "id": "{{params.ref}}"
             },
@@ -73,13 +79,15 @@
         {
           "id": "reset",
           "component": "action-button",
-          "options": {
+          "settings": {
+            "tone": "warning"
+          },
+          "inputs": {
             "action": "definition-reset-shipped",
             "label": {
               "en": "Reset to shipped",
               "fa": "بازگشت به نسخه عرضه‌شده"
             },
-            "tone": "warning",
             "values": {
               "id": "{{params.ref}}"
             },
@@ -92,48 +100,56 @@
         {
           "id": "json",
           "component": "button",
-          "options": {
+          "settings": {
+            "tone": "neutral"
+          },
+          "inputs": {
             "label": {
               "en": "Edit as JSON",
               "fa": "ویرایش JSON"
             },
-            "tone": "neutral",
             "href": "/f/definition-edit-json?ref={{params.ref|url}}"
           }
         },
         {
           "id": "top",
           "component": "button",
-          "options": {
+          "settings": {
+            "tone": "neutral"
+          },
+          "inputs": {
             "label": {
               "en": "Top level",
               "fa": "سطح بالا"
             },
-            "tone": "neutral",
             "href": "/p/definition-editor?ref={{params.ref|url}}&pointer=%2F"
           }
         },
         {
           "id": "history",
           "component": "button",
-          "options": {
+          "settings": {
+            "tone": "neutral"
+          },
+          "inputs": {
             "label": {
               "en": "History and diff",
               "fa": "تاریخچه و تفاوت"
             },
-            "tone": "neutral",
             "href": "/p/definition-history?ref={{params.ref|url}}"
           }
         },
         {
           "id": "details",
           "component": "button",
-          "options": {
+          "settings": {
+            "tone": "neutral"
+          },
+          "inputs": {
             "label": {
               "en": "Details and usages",
               "fa": "جزئیات و محل استفاده"
             },
-            "tone": "neutral",
             "href": "/p/definition-details?id={{params.ref|url}}"
           }
         }
@@ -142,7 +158,7 @@
         {
           "id": "parts-title",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "parts-title",
             "blocks": [
               {
@@ -166,7 +182,10 @@
         {
           "id": "definition-editor-parts",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "selectable": false
+          },
+          "inputs": {
             "id": "definition-editor-parts",
             "url": "/d/definition-payload-grid?f.ref=eq:{{params.ref|url}}&f.pointer=eq:{{params.pointer|url}}",
             "idField": "rowId",
@@ -289,7 +308,6 @@
                 ]
               }
             ],
-            "selectable": false,
             "texts": {
               "empty": {
                 "en": "Nothing at this pointer",
@@ -301,7 +319,7 @@
         {
           "id": "schema-title",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "schema-title",
             "blocks": [
               {
@@ -325,7 +343,10 @@
         {
           "id": "definition-editor-schema",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "selectable": false
+          },
+          "inputs": {
             "id": "definition-editor-schema",
             "url": "/d/definition-schema-grid?f.ref=eq:{{params.ref|url}}&f.pointer=eq:{{params.pointer|url}}",
             "idField": "rowId",
@@ -422,7 +443,6 @@
                 ]
               }
             ],
-            "selectable": false,
             "texts": {
               "empty": {
                 "en": "No known properties here",
@@ -434,7 +454,7 @@
         {
           "id": "problems-title",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "problems-title",
             "blocks": [
               {
@@ -458,7 +478,10 @@
         {
           "id": "definition-editor-problems",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "selectable": false
+          },
+          "inputs": {
             "id": "definition-editor-problems",
             "url": "/d/definition-problems-grid?f.ref=eq:{{params.ref|url}}",
             "idField": "rowId",
@@ -523,7 +546,6 @@
                 ]
               }
             ],
-            "selectable": false,
             "texts": {
               "empty": {
                 "en": "No problems",
@@ -535,7 +557,7 @@
         {
           "id": "upstream-title",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "upstream-title",
             "blocks": [
               {
@@ -559,7 +581,10 @@
         {
           "id": "definition-editor-upstream",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "selectable": false
+          },
+          "inputs": {
             "id": "definition-editor-upstream",
             "url": "/d/definition-upstream-grid?f.ref=eq:{{params.ref|url}}",
             "idField": "rowId",
@@ -631,7 +656,6 @@
                 ]
               }
             ],
-            "selectable": false,
             "texts": {
               "empty": {
                 "en": "Same as shipped, or not shipped by the product",

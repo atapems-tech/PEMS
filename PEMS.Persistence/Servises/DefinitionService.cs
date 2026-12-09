@@ -613,6 +613,25 @@ public sealed class DefinitionService : IDefinitionService, IDefinitionShipper, 
         try { var n = JsonNode.Parse(json); return n is JsonObject or JsonValue; } catch (JsonException) { return false; }
     }
 
+    public async Task<int> UpgradeStoredAsync(CancellationToken ct = default)
+    {
+        var versions = await _db.DefinitionVersions.Where(v => v.PayloadJson.Contains("\"options\":")).ToListAsync(ct);
+        var changed = 0;
+        foreach (var version in versions)
+        {
+            JsonNode? node;
+            try { node = JsonNode.Parse(version.PayloadJson); }
+            catch (JsonException) { continue; }
+            if (PEMS.UI.Abstractions.ComponentSettings.Split(node) == 0) continue;
+            version.PayloadJson = Sort(node)!.ToJsonString(CanonicalOptions);
+            version.ContentHash = Hash(version.PayloadJson);
+            version.PayloadSchemaVersion = Math.Max(version.PayloadSchemaVersion, 2);   // 2: rendered components hold settings and inputs
+            changed++;
+        }
+        if (changed > 0) await _db.SaveChangesAsync(ct);
+        return changed;
+    }
+
     public static string Hash(string canonical) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(canonical))).ToLowerInvariant();
 
     /// <summary>Compact JSON with sorted property names; limits on size, depth and shape (must be an object).</summary>

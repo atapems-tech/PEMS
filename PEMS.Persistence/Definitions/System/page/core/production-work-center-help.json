@@ -19,7 +19,7 @@
         {
           "id": "guide",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "work-center-guide",
             "blocks": [
               {
@@ -70,12 +70,18 @@
               {
                 "type": "link",
                 "href": "/p/production-work-centers",
-                "text": { "en": "Back to Work Centers", "fa": "بازگشت به مراکز کار" }
+                "text": {
+                  "en": "Back to Work Centers",
+                  "fa": "بازگشت به مراکز کار"
+                }
               },
               {
                 "type": "link",
                 "href": "/f/production-work-center-create",
-                "text": { "en": "Create New Work Center", "fa": "تعریف مرکز کار جدید" }
+                "text": {
+                  "en": "Create New Work Center",
+                  "fa": "تعریف مرکز کار جدید"
+                }
               }
             ]
           }

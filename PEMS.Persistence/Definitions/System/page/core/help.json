@@ -19,7 +19,7 @@
         {
           "id": "filters",
           "component": "page-filters",
-          "options": {
+          "inputs": {
             "id": "help-filters",
             "resetUrl": "/p/help",
             "fields": [
@@ -58,7 +58,11 @@
         {
           "id": "articles",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 25,
+            "height": 560
+          },
+          "inputs": {
             "id": "help-articles",
             "idField": "code",
             "columns": [
@@ -117,8 +121,6 @@
                 ]
               }
             ],
-            "pageSize": 25,
-            "height": 560,
             "url": "/d/help-articles-grid?f.categoryId={{params.categoryId|url}}&f.q={{params.q|url}}"
           }
         }

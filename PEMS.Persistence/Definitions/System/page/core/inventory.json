@@ -19,7 +19,7 @@
         {
           "id": "t-materials",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "en": "Total materials",
               "fa": "کل مواد"
@@ -39,7 +39,7 @@
         {
           "id": "t-stock",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "en": "Stock items",
               "fa": "اقلام انباری"
@@ -59,13 +59,15 @@
         {
           "id": "t-critical",
           "component": "kpi-tile",
-          "options": {
+          "settings": {
+            "tone": "warning"
+          },
+          "inputs": {
             "label": {
               "en": "Critical",
               "fa": "بحرانی"
             },
-            "icon": "bi-exclamation-triangle",
-            "tone": "warning"
+            "icon": "bi-exclamation-triangle"
           },
           "bindings": {
             "record": {
@@ -80,13 +82,15 @@
         {
           "id": "t-out",
           "component": "kpi-tile",
-          "options": {
+          "settings": {
+            "tone": "danger"
+          },
+          "inputs": {
             "label": {
               "en": "Out of stock",
               "fa": "تمام‌شده"
             },
-            "icon": "bi-x-octagon",
-            "tone": "danger"
+            "icon": "bi-x-octagon"
           },
           "bindings": {
             "record": {
@@ -101,7 +105,7 @@
         {
           "id": "t-warehouses",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "en": "Warehouses",
               "fa": "انبارها"
@@ -121,7 +125,7 @@
         {
           "id": "t-reservations",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "en": "Active reservations",
               "fa": "رزروهای فعال"
@@ -141,7 +145,7 @@
         {
           "id": "t-pending-sr",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "en": "Open store requisitions",
               "fa": "درخواست‌های انبار باز"
@@ -161,7 +165,7 @@
         {
           "id": "go",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "go",
             "blocks": [
               {
@@ -202,7 +206,7 @@
         {
           "id": "h-low",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-low",
             "blocks": [
               {
@@ -219,7 +223,11 @@
         {
           "id": "low-stock",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 10,
+            "height": 320
+          },
+          "inputs": {
             "id": "low-stock",
             "url": "/d/inventory-low-stock",
             "idField": "materialStockId",
@@ -259,15 +267,13 @@
                 "width": 140,
                 "type": "number"
               }
-            ],
-            "pageSize": 10,
-            "height": 320
+            ]
           }
         },
         {
           "id": "h-recent",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-recent",
             "blocks": [
               {
@@ -284,7 +290,11 @@
         {
           "id": "recent",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 15,
+            "height": 420
+          },
+          "inputs": {
             "id": "recent",
             "url": "/d/inventory-recent-transactions",
             "idField": "inventoryTransactionId",
@@ -339,9 +349,7 @@
                 },
                 "width": 160
               }
-            ],
-            "pageSize": 15,
-            "height": 420
+            ]
           }
         }
       ]

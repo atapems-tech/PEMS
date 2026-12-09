@@ -19,7 +19,7 @@
         {
           "id": "intro",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "navvis-role-intro",
             "blocks": [
               {
@@ -59,7 +59,7 @@
         {
           "id": "filters",
           "component": "page-filters",
-          "options": {
+          "inputs": {
             "id": "navvis-role-filters",
             "resetUrl": "/p/navigation-visibility-role",
             "fields": [
@@ -88,7 +88,7 @@
         {
           "id": "list",
           "component": "def:entity-list",
-          "options": {
+          "inputs": {
             "id": "navigation-visibility-role",
             "url": "/d/navigation-visibility-role-rows?f.roleName=eq:{{params.roleName|url}}",
             "idField": "node",

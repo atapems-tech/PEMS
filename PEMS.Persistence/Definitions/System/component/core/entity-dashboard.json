@@ -41,11 +41,13 @@
           "each": "${tiles}",
           "as": "tile",
           "component": "kpi-tile",
-          "options": {
+          "settings": {
+            "iconClass": "${tile.iconClass}",
+            "tone": "${tile.tone}"
+          },
+          "inputs": {
             "label": "${tile.label}",
             "icon": "${tile.icon}",
-            "iconClass": "${tile.iconClass}",
-            "tone": "${tile.tone}",
             "href": "${tile.href}"
           },
           "bindings": {

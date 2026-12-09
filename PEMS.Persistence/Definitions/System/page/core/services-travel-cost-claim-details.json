@@ -20,7 +20,7 @@
         {
           "id": "actions",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "actions",
             "blocks": [
               {
@@ -45,7 +45,7 @@
         {
           "id": "total",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "total",
             "title": {
               "fa": "جمع",
@@ -78,7 +78,7 @@
         {
           "id": "rows",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "rows",
             "title": {
               "fa": "ردیف‌ها",

@@ -19,7 +19,7 @@
         {
           "id": "record",
           "component": "record-view",
-          "options": {
+          "inputs": {
             "id": "corp-strategy-unit-strategy-record",
             "fields": [
               {
@@ -135,7 +135,7 @@
         {
           "id": "workflow",
           "component": "def:entity-workflow",
-          "options": {
+          "inputs": {
             "id": "corp-strategy-unit-strategy-workflow",
             "url": "/d/corp-strategy-unit-strategy-workflow?f.id={{params.id|url}}",
             "action": "/a/corp-strategy-unit-strategy-workflow-execute",
@@ -145,7 +145,7 @@
         {
           "id": "actions",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "actions",
             "blocks": [
               {
@@ -170,7 +170,7 @@
         {
           "id": "micro-objective",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "corp-strategy-unit-strategy-micro-objective",
             "title": {
               "fa": "هدف خرد",
@@ -233,7 +233,7 @@
         {
           "id": "micro-objective-new",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "micro-objective-new",
             "blocks": [
               {
@@ -250,7 +250,7 @@
         {
           "id": "risk-notice",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "corp-strategy-unit-strategy-risk-notice",
             "title": {
               "fa": "اعلام برنامه به ریسک",
@@ -310,7 +310,7 @@
         {
           "id": "risk-notice-new",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "risk-notice-new",
             "blocks": [
               {

@@ -19,7 +19,7 @@
         {
           "id": "intro",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "intro",
             "blocks": [
               {
@@ -52,7 +52,11 @@
         {
           "id": "ncr-patterns",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 20,
+            "height": 300
+          },
+          "inputs": {
             "id": "ncr-patterns",
             "url": "/d/ai-insights-ncr",
             "idField": "equipmentId",
@@ -115,15 +119,13 @@
                 },
                 "width": 360
               }
-            ],
-            "pageSize": 20,
-            "height": 300
+            ]
           }
         },
         {
           "id": "delay-title",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "delay-title",
             "blocks": [
               {
@@ -140,7 +142,7 @@
         {
           "id": "delay-total",
           "component": "kpi-tile",
-          "options": {
+          "inputs": {
             "label": {
               "en": "Delayed documents",
               "fa": "کل مدارک با تاخیر"
@@ -160,13 +162,15 @@
         {
           "id": "delay-average",
           "component": "kpi-tile",
-          "options": {
+          "settings": {
+            "tone": "danger"
+          },
+          "inputs": {
             "label": {
               "en": "Average delay (days)",
               "fa": "میانگین روز تاخیر"
             },
-            "icon": "bi-hourglass-split",
-            "tone": "danger"
+            "icon": "bi-hourglass-split"
           },
           "bindings": {
             "record": {
@@ -181,7 +185,7 @@
         {
           "id": "delay-narrative",
           "component": "record-view",
-          "options": {
+          "inputs": {
             "id": "delay-narrative",
             "fields": [
               {
@@ -204,7 +208,7 @@
         {
           "id": "by-discipline-title",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "by-discipline-title",
             "blocks": [
               {
@@ -221,7 +225,11 @@
         {
           "id": "by-discipline",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 20,
+            "height": 240
+          },
+          "inputs": {
             "id": "by-discipline",
             "url": "/d/ai-insights-delay-discipline",
             "idField": "groupName",
@@ -252,15 +260,13 @@
                 "width": 160,
                 "type": "number"
               }
-            ],
-            "pageSize": 20,
-            "height": 240
+            ]
           }
         },
         {
           "id": "by-stage-title",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "by-stage-title",
             "blocks": [
               {
@@ -277,7 +283,11 @@
         {
           "id": "by-stage",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 20,
+            "height": 240
+          },
+          "inputs": {
             "id": "by-stage",
             "url": "/d/ai-insights-delay-stage",
             "idField": "groupName",
@@ -308,15 +318,13 @@
                 "width": 160,
                 "type": "number"
               }
-            ],
-            "pageSize": 20,
-            "height": 240
+            ]
           }
         },
         {
           "id": "by-vendor-title",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "by-vendor-title",
             "blocks": [
               {
@@ -333,7 +341,11 @@
         {
           "id": "by-vendor",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 20,
+            "height": 240
+          },
+          "inputs": {
             "id": "by-vendor",
             "url": "/d/ai-insights-delay-vendor",
             "idField": "groupName",
@@ -364,9 +376,7 @@
                 "width": 160,
                 "type": "number"
               }
-            ],
-            "pageSize": 20,
-            "height": 240
+            ]
           }
         }
       ]

@@ -20,7 +20,7 @@
         {
           "id": "filters",
           "component": "page-filters",
-          "options": {
+          "inputs": {
             "id": "definition-history-filters",
             "resetUrl": "/p/definition-history",
             "fields": [
@@ -57,7 +57,7 @@
         {
           "id": "versions-title",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "versions-title",
             "blocks": [
               {
@@ -74,12 +74,14 @@
         {
           "id": "versions",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 50,
+            "height": 360
+          },
+          "inputs": {
             "id": "definition-versions",
             "url": "/d/definition-versions-grid?f.ref=eq:{{params.ref|url}}",
             "idField": "versionRef",
-            "pageSize": 50,
-            "height": 360,
             "columns": [
               {
                 "key": "number",
@@ -193,7 +195,7 @@
         {
           "id": "diff-title",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "diff-title",
             "blocks": [
               {
@@ -210,12 +212,14 @@
         {
           "id": "diff",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 50,
+            "height": 360
+          },
+          "inputs": {
             "id": "definition-diff",
             "url": "/d/definition-diff-grid?f.ref=eq:{{params.ref|url}}&f.from=eq:{{params.from|url}}&f.to=eq:{{params.to|url}}",
             "idField": "pointer",
-            "pageSize": 50,
-            "height": 360,
             "columns": [
               {
                 "key": "pointer",

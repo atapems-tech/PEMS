@@ -19,7 +19,7 @@
         {
           "id": "links",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "links",
             "blocks": [
               {
@@ -100,7 +100,11 @@
         {
           "id": "readiness",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 5,
+            "height": 130
+          },
+          "inputs": {
             "id": "readiness",
             "url": "/d/rel-predictive-readiness",
             "idField": "engineStatus",
@@ -156,15 +160,17 @@
                 },
                 "width": 300
               }
-            ],
-            "pageSize": 5,
-            "height": 130
+            ]
           }
         },
         {
           "id": "models",
           "component": "data-grid",
-          "options": {
+          "settings": {
+            "pageSize": 25,
+            "height": 320
+          },
+          "inputs": {
             "id": "models",
             "url": "/d/rel-predictive-models",
             "idField": "predictiveMaintenanceModelId",
@@ -227,9 +233,7 @@
                 "width": 90,
                 "type": "number"
               }
-            ],
-            "pageSize": 25,
-            "height": 320
+            ]
           }
         }
       ]

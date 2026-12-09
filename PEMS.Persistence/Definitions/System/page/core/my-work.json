@@ -233,7 +233,7 @@
         {
           "id": "approvals-heading",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "approvals-heading",
             "blocks": [
               {
@@ -258,7 +258,7 @@
         {
           "id": "no-sla",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "no-sla",
             "blocks": [
               {
@@ -284,14 +284,16 @@
         {
           "id": "kpi-total",
           "component": "kpi-tile",
-          "options": {
+          "settings": {
+            "iconClass": "bg-icon-slate",
+            "compact": true
+          },
+          "inputs": {
             "label": {
               "en": "All",
               "fa": "همه"
             },
-            "icon": "bi-inbox",
-            "iconClass": "bg-icon-slate",
-            "compact": true
+            "icon": "bi-inbox"
           },
           "bindings": {
             "record": {
@@ -306,14 +308,16 @@
         {
           "id": "kpi-personal",
           "component": "kpi-tile",
-          "options": {
+          "settings": {
+            "iconClass": "bg-icon-blue",
+            "compact": true
+          },
+          "inputs": {
             "label": {
               "en": "Assigned to me",
               "fa": "ارجاع شخصی"
             },
-            "icon": "bi-person-check",
-            "iconClass": "bg-icon-blue",
-            "compact": true
+            "icon": "bi-person-check"
           },
           "bindings": {
             "record": {
@@ -328,14 +332,16 @@
         {
           "id": "kpi-overdue",
           "component": "kpi-tile",
-          "options": {
+          "settings": {
+            "iconClass": "bg-icon-red",
+            "compact": true
+          },
+          "inputs": {
             "label": {
               "en": "Overdue",
               "fa": "معوق"
             },
-            "icon": "bi-exclamation-triangle",
-            "iconClass": "bg-icon-red",
-            "compact": true
+            "icon": "bi-exclamation-triangle"
           },
           "bindings": {
             "record": {
@@ -351,14 +357,16 @@
         {
           "id": "kpi-notifications",
           "component": "kpi-tile",
-          "options": {
+          "settings": {
+            "iconClass": "bg-icon-amber",
+            "compact": true
+          },
+          "inputs": {
             "label": {
               "en": "Notifications",
               "fa": "اعلان‌ها"
             },
             "icon": "bi-bell",
-            "iconClass": "bg-icon-amber",
-            "compact": true,
             "href": "/p/notifications"
           },
           "bindings": {
@@ -374,14 +382,16 @@
         {
           "id": "kpi-action-items",
           "component": "kpi-tile",
-          "options": {
+          "settings": {
+            "iconClass": "bg-icon-green",
+            "compact": true
+          },
+          "inputs": {
             "label": {
               "en": "Action items",
               "fa": "اقدامات"
             },
             "icon": "bi-check2-square",
-            "iconClass": "bg-icon-green",
-            "compact": true,
             "href": "/p/task-actions"
           },
           "bindings": {

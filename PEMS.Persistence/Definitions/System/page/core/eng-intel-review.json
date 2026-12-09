@@ -19,19 +19,21 @@
         {
           "id": "back",
           "component": "button",
-          "options": {
+          "settings": {
+            "tone": "neutral"
+          },
+          "inputs": {
             "label": {
               "en": "Back to the queue",
               "fa": "بازگشت به صف"
             },
-            "tone": "neutral",
             "href": "/p/eng-intel"
           }
         },
         {
           "id": "head",
           "component": "record-view",
-          "options": {
+          "inputs": {
             "id": "eng-intel-review-head",
             "fields": [
               {
@@ -82,7 +84,7 @@
         {
           "id": "open",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "open",
             "blocks": [
               {
@@ -99,7 +101,7 @@
         {
           "id": "h-stages",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-stages",
             "blocks": [
               {
@@ -116,7 +118,7 @@
         {
           "id": "stages",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "stages",
             "url": "/d/eng-intel-review-stages?f.id={{params.id|url}}",
             "idField": "stage",
@@ -167,7 +169,7 @@
         {
           "id": "h-class",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-class",
             "blocks": [
               {
@@ -184,7 +186,7 @@
         {
           "id": "classifications",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "classifications",
             "url": "/d/eng-intel-review-classifications?f.id={{params.id|url}}",
             "idField": "id",
@@ -293,7 +295,7 @@
         {
           "id": "h-tags",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-tags",
             "blocks": [
               {
@@ -310,7 +312,7 @@
         {
           "id": "tags",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "tags",
             "url": "/d/eng-intel-review-tags?f.id={{params.id|url}}",
             "idField": "id",
@@ -387,7 +389,7 @@
         {
           "id": "h-comments",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "h-comments",
             "blocks": [
               {
@@ -404,7 +406,7 @@
         {
           "id": "comments",
           "component": "def:related-table",
-          "options": {
+          "inputs": {
             "id": "comments",
             "url": "/d/eng-intel-review-comments?f.id={{params.id|url}}",
             "idField": "id",
@@ -488,7 +490,7 @@
         {
           "id": "add",
           "component": "content-blocks",
-          "options": {
+          "inputs": {
             "id": "add",
             "blocks": [
               {
