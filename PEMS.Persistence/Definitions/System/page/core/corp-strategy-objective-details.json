@@ -161,7 +161,7 @@
             "blocks": [
               {
                 "type": "link",
-                "href": "/f/corp-strategy-objective-edit/{{params.id}}",
+                "href": "/f/corp-strategy-objective/{{params.id}}",
                 "text": {
                   "fa": "ویرایش",
                   "en": "Edit"
@@ -209,7 +209,7 @@
             "blocks": [
               {
                 "type": "link",
-                "href": "/f/corp-strategy-objective-goal-create?objectiveId={{params.id|url}}",
+                "href": "/f/corp-strategy-objective-goal?objectiveId={{params.id|url}}",
                 "text": {
                   "fa": "جدید: پیوند هدف راهبردی و هدف کلان",
                   "en": "New: Objective and macro goal link"
@@ -249,7 +249,7 @@
             "blocks": [
               {
                 "type": "link",
-                "href": "/f/corp-strategy-objective-strategy-create?objectiveId={{params.id|url}}",
+                "href": "/f/corp-strategy-objective-strategy?objectiveId={{params.id|url}}",
                 "text": {
                   "fa": "جدید: پیوند هدف راهبردی و استراتژی کلان",
                   "en": "New: Objective and macro strategy link"
@@ -299,7 +299,7 @@
             "blocks": [
               {
                 "type": "link",
-                "href": "/f/corp-strategy-objective-target-create?objectiveId={{params.id|url}}",
+                "href": "/f/corp-strategy-objective-target?objectiveId={{params.id|url}}",
                 "text": {
                   "fa": "جدید: هدف سالانه",
                   "en": "New: Yearly target"
@@ -356,7 +356,7 @@
             "blocks": [
               {
                 "type": "link",
-                "href": "/f/corp-strategy-unit-importance-create?objectiveId={{params.id|url}}",
+                "href": "/f/corp-strategy-unit-importance?objectiveId={{params.id|url}}",
                 "text": {
                   "fa": "جدید: اهمیت هدف از دید واحد",
                   "en": "New: Objective importance by unit"
@@ -396,7 +396,7 @@
             "blocks": [
               {
                 "type": "link",
-                "href": "/f/corp-strategy-map-link-create?fromObjectiveId={{params.id|url}}",
+                "href": "/f/corp-strategy-map-link?fromObjectiveId={{params.id|url}}",
                 "text": {
                   "fa": "جدید: پیوند نقشه‌ی استراتژی (از هدف)",
                   "en": "New: Strategy map link (From objective)"
@@ -436,7 +436,7 @@
             "blocks": [
               {
                 "type": "link",
-                "href": "/f/corp-strategy-map-link-create?toObjectiveId={{params.id|url}}",
+                "href": "/f/corp-strategy-map-link?toObjectiveId={{params.id|url}}",
                 "text": {
                   "fa": "جدید: پیوند نقشه‌ی استراتژی (به هدف)",
                   "en": "New: Strategy map link (To objective)"
@@ -520,7 +520,7 @@
             "blocks": [
               {
                 "type": "link",
-                "href": "/f/corp-strategy-measurement-create?objectiveId={{params.id|url}}",
+                "href": "/f/corp-strategy-measurement?objectiveId={{params.id|url}}",
                 "text": {
                   "fa": "جدید: مقدار شاخص",
                   "en": "New: Indicator value"
@@ -601,7 +601,7 @@
             "blocks": [
               {
                 "type": "link",
-                "href": "/f/corp-strategy-corrective-action-create?objectiveId={{params.id|url}}",
+                "href": "/f/corp-strategy-corrective-action?objectiveId={{params.id|url}}",
                 "text": {
                   "fa": "جدید: اقدام اصلاحی",
                   "en": "New: Corrective action"

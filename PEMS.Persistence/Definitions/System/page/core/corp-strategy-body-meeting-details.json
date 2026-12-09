@@ -78,7 +78,7 @@
             "blocks": [
               {
                 "type": "link",
-                "href": "/f/corp-strategy-body-meeting-edit/{{params.id}}",
+                "href": "/f/corp-strategy-body-meeting/{{params.id}}",
                 "text": {
                   "fa": "ویرایش",
                   "en": "Edit"

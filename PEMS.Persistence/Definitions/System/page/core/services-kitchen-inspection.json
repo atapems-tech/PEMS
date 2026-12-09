@@ -80,13 +80,13 @@
                 "fa": "ویرایش",
                 "en": "Edit"
               },
-              "url": "/f/services-kitchen-inspection-edit/{id}",
+              "url": "/f/services-kitchen-inspection/{id}",
               "method": "get"
             }
           ]
         }
       ],
-      "newUrl": "/f/services-kitchen-inspection-create",
+      "newUrl": "/f/services-kitchen-inspection",
       "newLabel": {
         "fa": "بازرسی جدید",
         "en": "New inspection"

@@ -97,7 +97,7 @@
                 "en": "Edit",
                 "fa": "ویرایش"
               },
-              "url": "/f/storage-routing-edit/{id}",
+              "url": "/f/storage-routing/{id}",
               "method": "get"
             },
             {
@@ -117,7 +117,7 @@
           ]
         }
       ],
-      "newUrl": "/f/storage-routing-create",
+      "newUrl": "/f/storage-routing",
       "newLabel": {
         "en": "New storage route",
         "fa": "قانون مسیریابی ذخیره‌سازی جدید"

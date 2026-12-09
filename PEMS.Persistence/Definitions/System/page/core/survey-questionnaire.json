@@ -72,13 +72,13 @@
                 "fa": "ویرایش",
                 "en": "Edit"
               },
-              "url": "/f/survey-questionnaire-edit/{id}",
+              "url": "/f/survey-questionnaire/{id}",
               "method": "get"
             }
           ]
         }
       ],
-      "newUrl": "/f/survey-questionnaire-create",
+      "newUrl": "/f/survey-questionnaire",
       "newLabel": {
         "fa": "پرسشنامه‌ی جدید",
         "en": "New questionnaire"

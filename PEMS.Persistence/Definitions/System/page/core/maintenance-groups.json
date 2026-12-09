@@ -79,7 +79,7 @@
                 "en": "Edit",
                 "fa": "ویرایش"
               },
-              "url": "/f/maintenance-groups-edit/{id}",
+              "url": "/f/maintenance-groups/{id}",
               "method": "get"
             },
             {
@@ -98,7 +98,7 @@
           ]
         }
       ],
-      "newUrl": "/f/maintenance-groups-create",
+      "newUrl": "/f/maintenance-groups",
       "newLabel": {
         "en": "New maintenance group",
         "fa": "گروه تعمیراتی جدید"

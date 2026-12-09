@@ -95,7 +95,7 @@
                 "en": "Edit",
                 "fa": "ویرایش"
               },
-              "url": "/f/productivity-input-edit/{id}",
+              "url": "/f/productivity-input/{id}",
               "method": "get"
             },
             {
@@ -114,7 +114,7 @@
           ]
         }
       ],
-      "newUrl": "/f/productivity-input-create",
+      "newUrl": "/f/productivity-input",
       "newLabel": {
         "en": "New improvement input",
         "fa": "ورودی بهبود جدید"

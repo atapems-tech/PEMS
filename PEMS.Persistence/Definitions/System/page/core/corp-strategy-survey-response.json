@@ -98,7 +98,7 @@
                 "fa": "ویرایش",
                 "en": "Edit"
               },
-              "url": "/f/corp-strategy-survey-response-edit/{id}",
+              "url": "/f/corp-strategy-survey-response/{id}",
               "method": "get"
             },
             {
@@ -117,7 +117,7 @@
           ]
         }
       ],
-      "newUrl": "/f/corp-strategy-survey-response-create",
+      "newUrl": "/f/corp-strategy-survey-response",
       "newLabel": {
         "fa": "پاسخ نظرسنجی SWOT جدید",
         "en": "New swot survey answer"

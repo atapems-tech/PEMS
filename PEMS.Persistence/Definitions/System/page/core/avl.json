@@ -25,7 +25,7 @@
             "blocks": [
               {
                 "type": "link",
-                "href": "/f/avl-entry-create",
+                "href": "/f/avl-entry",
                 "text": {
                   "fa": "ثبت ردیف جدید",
                   "en": "New AVL entry"
@@ -345,7 +345,7 @@
                       "fa": "ویرایش",
                       "en": "Edit"
                     },
-                    "url": "/f/avl-entry-edit/{id}",
+                    "url": "/f/avl-entry/{id}",
                     "method": "get"
                   }
                 ]

@@ -62,7 +62,7 @@
             "blocks": [
               {
                 "type": "link",
-                "href": "/f/corp-strategy-objective-strategy-edit/{{params.id}}",
+                "href": "/f/corp-strategy-objective-strategy/{{params.id}}",
                 "text": {
                   "fa": "ویرایش",
                   "en": "Edit"

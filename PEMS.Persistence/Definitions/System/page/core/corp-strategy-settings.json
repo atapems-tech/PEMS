@@ -126,7 +126,7 @@
                 "fa": "ویرایش",
                 "en": "Edit"
               },
-              "url": "/f/corp-strategy-settings-edit/{id}",
+              "url": "/f/corp-strategy-settings/{id}",
               "method": "get"
             },
             {
@@ -145,7 +145,7 @@
           ]
         }
       ],
-      "newUrl": "/f/corp-strategy-settings-create",
+      "newUrl": "/f/corp-strategy-settings",
       "newLabel": {
         "fa": "تنظیمات استراتژی جدید",
         "en": "New strategy settings"

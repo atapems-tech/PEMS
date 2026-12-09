@@ -106,7 +106,7 @@
                 "fa": "ویرایش",
                 "en": "Edit"
               },
-              "url": "/f/km-round-edit/{id}",
+              "url": "/f/km-round/{id}",
               "method": "get"
             },
             {
@@ -125,7 +125,7 @@
           ]
         }
       ],
-      "newUrl": "/f/km-round-create",
+      "newUrl": "/f/km-round",
       "newLabel": {
         "fa": "جدید",
         "en": "New"

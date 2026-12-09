@@ -1,0 +1,84 @@
+{
+  "kind": "form",
+  "key": "qualifications",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Create qualification",
+    "fa": "ایجاد صلاحیت"
+  },
+  "description": {
+    "en": "Create qualification / Edit qualification (one form, create and edit modes)",
+    "fa": "ایجاد صلاحیت / ویرایش صلاحیت (یک فرم، حالت ایجاد و ویرایش)"
+  },
+  "payload": {
+    "id": "qualifications",
+    "columns": 2,
+    "warnOnLeave": true,
+    "fields": [
+      {
+        "name": "name",
+        "label": {
+          "en": "Name",
+          "fa": "نام"
+        },
+        "kind": "text",
+        "maxLength": 100,
+        "required": true,
+        "messages": {
+          "required": {
+            "en": "Name is required.",
+            "fa": "نام الزامی است."
+          }
+        }
+      },
+      {
+        "name": "disciplineId",
+        "label": {
+          "en": "Discipline",
+          "fa": "دیسیپلین"
+        },
+        "kind": "select",
+        "optionsFrom": "qualifications-discipline-id-options"
+      },
+      {
+        "name": "description",
+        "label": {
+          "en": "Description",
+          "fa": "توضیحات"
+        },
+        "kind": "textArea",
+        "maxLength": 500,
+        "span": 2
+      }
+    ],
+    "modes": {
+      "create": {
+        "title": {
+          "en": "New qualification",
+          "fa": "صلاحیت جدید"
+        },
+        "submitLabel": {
+          "en": "Create",
+          "fa": "ایجاد"
+        },
+        "actionKey": "qualifications-create",
+        "pageTitle": {
+          "en": "Create qualification",
+          "fa": "ایجاد صلاحیت"
+        }
+      },
+      "edit": {
+        "title": {
+          "en": "Edit qualification",
+          "fa": "ویرایش صلاحیت"
+        },
+        "submitLabel": {
+          "en": "Save",
+          "fa": "ذخیره"
+        },
+        "actionKey": "qualifications-edit"
+      }
+    }
+  }
+}

@@ -1,0 +1,100 @@
+{
+  "kind": "form",
+  "key": "services-pantry-checklist-line",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "افزودن ردیف: مورد چک‌لیست آبدارخانه",
+    "en": "Add a row: Pantry checklist item"
+  },
+  "description": {
+    "en": "Add a row: Pantry checklist item / Edit a row: Pantry checklist item (one form, create and edit modes)",
+    "fa": "افزودن ردیف: مورد چک‌لیست آبدارخانه / ویرایش ردیف: مورد چک‌لیست آبدارخانه (یک فرم، حالت ایجاد و ویرایش)"
+  },
+  "payload": {
+    "id": "services-pantry-checklist-line",
+    "openIn": "dialog",
+    "columns": 2,
+    "warnOnLeave": true,
+    "fields": [
+      {
+        "name": "checklistId",
+        "label": {
+          "fa": "چک‌لیست آبدارخانه",
+          "en": "Pantry checklist"
+        },
+        "kind": "number",
+        "required": true,
+        "hidden": true
+      },
+      {
+        "name": "itemId",
+        "label": {
+          "fa": "مورد خدمت",
+          "en": "Service item"
+        },
+        "kind": "select",
+        "optionsFrom": "services-pantry-item-options",
+        "required": true
+      },
+      {
+        "name": "frequencyId",
+        "label": {
+          "fa": "تناوب",
+          "en": "Frequency"
+        },
+        "kind": "select",
+        "optionsFrom": "services-frequency-options",
+        "required": true
+      },
+      {
+        "name": "rating",
+        "label": {
+          "fa": "امتیاز (۱ ضعیف تا ۴ عالی)",
+          "en": "Rating (1 poor to 4 excellent)"
+        },
+        "kind": "number",
+        "min": 1,
+        "max": 4,
+        "required": true
+      },
+      {
+        "name": "remarks",
+        "label": {
+          "fa": "ملاحظات",
+          "en": "Remarks"
+        },
+        "kind": "text",
+        "maxLength": 400,
+        "span": 2
+      }
+    ],
+    "modes": {
+      "create": {
+        "title": {
+          "fa": "افزودن ردیف: مورد چک‌لیست آبدارخانه",
+          "en": "Add a row: Pantry checklist item"
+        },
+        "submitLabel": {
+          "fa": "افزودن",
+          "en": "Add"
+        },
+        "actionKey": "services-pantry-checklist-line-create"
+      },
+      "edit": {
+        "title": {
+          "fa": "ویرایش ردیف: مورد چک‌لیست آبدارخانه",
+          "en": "Edit a row: Pantry checklist item"
+        },
+        "submitLabel": {
+          "fa": "ذخیره",
+          "en": "Save"
+        },
+        "actionKey": "services-pantry-checklist-line-edit",
+        "fields": {
+          "checklistId": null
+        }
+      }
+    }
+  }
+}

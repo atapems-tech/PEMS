@@ -112,7 +112,7 @@
                 "fa": "ویرایش",
                 "en": "Edit"
               },
-              "url": "/f/corp-strategy-macro-strategy-edit/{id}",
+              "url": "/f/corp-strategy-macro-strategy/{id}",
               "method": "get"
             },
             {
@@ -131,7 +131,7 @@
           ]
         }
       ],
-      "newUrl": "/f/corp-strategy-macro-strategy-create",
+      "newUrl": "/f/corp-strategy-macro-strategy",
       "newLabel": {
         "fa": "استراتژی کلان جدید",
         "en": "New macro strategy"

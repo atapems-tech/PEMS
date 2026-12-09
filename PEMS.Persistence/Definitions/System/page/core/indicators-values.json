@@ -80,7 +80,7 @@
                 "en": "Edit",
                 "fa": "ویرایش"
               },
-              "url": "/f/indicators-value-edit/{id}",
+              "url": "/f/indicators-value/{id}",
               "method": "get"
             },
             {
@@ -99,7 +99,7 @@
           ]
         }
       ],
-      "newUrl": "/f/indicators-value-create",
+      "newUrl": "/f/indicators-value",
       "newLabel": {
         "en": "New indicator value",
         "fa": "مقدار شاخص جدید"

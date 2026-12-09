@@ -90,7 +90,7 @@
                 "en": "Edit",
                 "fa": "ویرایش"
               },
-              "url": "/f/productivity-program-indicator-edit/{id}",
+              "url": "/f/productivity-program-indicator/{id}",
               "method": "get"
             },
             {
@@ -109,7 +109,7 @@
           ]
         }
       ],
-      "newUrl": "/f/productivity-program-indicator-create",
+      "newUrl": "/f/productivity-program-indicator",
       "newLabel": {
         "en": "New program indicator",
         "fa": "شاخص برنامه جدید"

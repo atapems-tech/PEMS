@@ -81,7 +81,7 @@
                 "en": "Edit",
                 "fa": "ویرایش"
               },
-              "url": "/f/maturity-row-edit/{id}",
+              "url": "/f/maturity-row/{id}",
               "method": "get"
             },
             {
@@ -100,7 +100,7 @@
           ]
         }
       ],
-      "newUrl": "/f/maturity-row-create",
+      "newUrl": "/f/maturity-row",
       "newLabel": {
         "en": "New maturity row",
         "fa": "سطر ارزیابی بلوغ جدید"

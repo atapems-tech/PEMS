@@ -81,7 +81,7 @@
                 "en": "Edit",
                 "fa": "ویرایش"
               },
-              "url": "/f/departments-edit/{id}",
+              "url": "/f/departments/{id}",
               "method": "get"
             },
             {
@@ -100,7 +100,7 @@
           ]
         }
       ],
-      "newUrl": "/f/departments-create",
+      "newUrl": "/f/departments",
       "newLabel": {
         "en": "New department",
         "fa": "دپارتمان جدید"

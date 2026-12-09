@@ -41,7 +41,7 @@
               "en": "Edit",
               "fa": "ویرایش"
             },
-            "href": "/f/users-edit/{{params.id}}"
+            "href": "/f/users/{{params.id}}"
           }
         }
       ],
@@ -218,7 +218,7 @@
               },
               {
                 "type": "link",
-                "href": "/f/users-edit/{{params.id}}",
+                "href": "/f/users/{{params.id}}",
                 "text": {
                   "en": "Edit",
                   "fa": "ویرایش"

@@ -87,13 +87,13 @@
                 "fa": "ویرایش",
                 "en": "Edit"
               },
-              "url": "/f/services-staff-evaluation-edit/{id}",
+              "url": "/f/services-staff-evaluation/{id}",
               "method": "get"
             }
           ]
         }
       ],
-      "newUrl": "/f/services-staff-evaluation-create",
+      "newUrl": "/f/services-staff-evaluation",
       "newLabel": {
         "fa": "ارزیابی جدید",
         "en": "New staff evaluation"

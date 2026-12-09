@@ -1,0 +1,66 @@
+{
+  "kind": "form",
+  "key": "corp-strategy-macro-strategy-goal",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "پیوند استراتژی و هدف کلان جدید",
+    "en": "New macro strategy and goal link"
+  },
+  "description": {
+    "en": "New macro strategy and goal link / Edit: Macro strategy and goal link (one form, create and edit modes)",
+    "fa": "پیوند استراتژی و هدف کلان جدید / ویرایش: پیوند استراتژی و هدف کلان (یک فرم، حالت ایجاد و ویرایش)"
+  },
+  "payload": {
+    "id": "corp-strategy-macro-strategy-goal",
+    "openIn": "dialog",
+    "columns": 2,
+    "fields": [
+      {
+        "name": "macroStrategyId",
+        "label": {
+          "fa": "استراتژی کلان",
+          "en": "Macro strategy"
+        },
+        "kind": "select",
+        "optionsFrom": "corp-strategy-macro-strategy-options",
+        "required": true
+      },
+      {
+        "name": "macroGoalId",
+        "label": {
+          "fa": "هدف کلان",
+          "en": "Macro goal"
+        },
+        "kind": "select",
+        "optionsFrom": "corp-strategy-macro-goal-options",
+        "required": true
+      }
+    ],
+    "modes": {
+      "create": {
+        "title": {
+          "fa": "پیوند استراتژی و هدف کلان جدید",
+          "en": "New macro strategy and goal link"
+        },
+        "submitLabel": {
+          "fa": "ثبت",
+          "en": "Save"
+        },
+        "actionKey": "corp-strategy-macro-strategy-goal-create"
+      },
+      "edit": {
+        "title": {
+          "fa": "ویرایش: پیوند استراتژی و هدف کلان",
+          "en": "Edit: Macro strategy and goal link"
+        },
+        "submitLabel": {
+          "fa": "ذخیره",
+          "en": "Save"
+        },
+        "actionKey": "corp-strategy-macro-strategy-goal-update",
+        "warnOnLeave": true
+      }
+    }
+  }
+}

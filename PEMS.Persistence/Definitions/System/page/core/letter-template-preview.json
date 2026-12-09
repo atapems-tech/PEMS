@@ -116,7 +116,7 @@
             "blocks": [
               {
                 "type": "link",
-                "href": "/f/letter-template-edit/{{params.id}}",
+                "href": "/f/letter-template/{{params.id}}",
                 "text": {
                   "en": "Edit",
                   "fa": "ویرایش"

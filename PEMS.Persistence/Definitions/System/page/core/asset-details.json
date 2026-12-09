@@ -177,7 +177,7 @@
             "blocks": [
               {
                 "type": "link",
-                "href": "/f/asset-edit/{{params.id}}",
+                "href": "/f/asset/{{params.id}}",
                 "text": {
                   "en": "Edit",
                   "fa": "ویرایش"

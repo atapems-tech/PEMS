@@ -78,7 +78,7 @@
                 "en": "Edit",
                 "fa": "ویرایش"
               },
-              "url": "/f/help-article-edit/{id}",
+              "url": "/f/help-article/{id}",
               "method": "get"
             },
             {
@@ -96,7 +96,7 @@
                 "en": "Add a visual",
                 "fa": "افزودن تصویر"
               },
-              "url": "/f/help-visual-create/{id}",
+              "url": "/f/help-visual/{id}?formMode=create",
               "method": "get"
             },
             {
@@ -145,7 +145,7 @@
           ]
         }
       ],
-      "newUrl": "/f/help-article-create",
+      "newUrl": "/f/help-article",
       "newLabel": {
         "en": "New help article",
         "fa": "مقاله‌ی راهنمای جدید"

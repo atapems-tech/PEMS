@@ -25,7 +25,7 @@
             "blocks": [
               {
                 "type": "link",
-                "href": "/f/services-taxi-leg-create?taxiRequestId={{params.id}}",
+                "href": "/f/services-taxi-leg?taxiRequestId={{params.id}}",
                 "text": {
                   "fa": "افزودن مسیر",
                   "en": "Add a route leg"
@@ -119,7 +119,7 @@
                       "fa": "ویرایش",
                       "en": "Edit"
                     },
-                    "url": "/f/services-taxi-leg-edit/{id}",
+                    "url": "/f/services-taxi-leg/{id}",
                     "method": "get"
                   },
                   {

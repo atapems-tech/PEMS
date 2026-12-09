@@ -1,0 +1,90 @@
+{
+  "kind": "form",
+  "key": "km-rejection-reason",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ثبت دلایل رد پیشنهاد",
+    "en": "New suggestion rejection reasons"
+  },
+  "description": {
+    "en": "New suggestion rejection reasons / Edit suggestion rejection reasons (one form, create and edit modes)",
+    "fa": "ثبت دلایل رد پیشنهاد / ویرایش دلایل رد پیشنهاد (یک فرم، حالت ایجاد و ویرایش)"
+  },
+  "payload": {
+    "id": "km-rejection-reason",
+    "openIn": "dialog",
+    "submitLabel": {
+      "fa": "ذخیره",
+      "en": "Save"
+    },
+    "columns": 2,
+    "warnOnLeave": true,
+    "fields": [
+      {
+        "name": "code",
+        "label": {
+          "fa": "کد",
+          "en": "Code"
+        },
+        "kind": "text",
+        "maxLength": 30,
+        "required": true,
+        "messages": {
+          "required": {
+            "fa": "این فیلد الزامی است.",
+            "en": "This field is required."
+          }
+        }
+      },
+      {
+        "name": "title",
+        "label": {
+          "fa": "عنوان",
+          "en": "Title"
+        },
+        "kind": "text",
+        "maxLength": 200,
+        "required": true,
+        "messages": {
+          "required": {
+            "fa": "این فیلد الزامی است.",
+            "en": "This field is required."
+          }
+        }
+      },
+      {
+        "name": "titleFa",
+        "label": {
+          "fa": "عنوان (فارسی)",
+          "en": "Title (Persian)"
+        },
+        "kind": "text",
+        "maxLength": 200,
+        "required": true,
+        "messages": {
+          "required": {
+            "fa": "این فیلد الزامی است.",
+            "en": "This field is required."
+          }
+        }
+      }
+    ],
+    "modes": {
+      "create": {
+        "title": {
+          "fa": "ثبت دلایل رد پیشنهاد",
+          "en": "New suggestion rejection reasons"
+        },
+        "actionKey": "km-rejection-reason-create"
+      },
+      "edit": {
+        "title": {
+          "fa": "ویرایش دلایل رد پیشنهاد",
+          "en": "Edit suggestion rejection reasons"
+        },
+        "actionKey": "km-rejection-reason-edit"
+      }
+    }
+  }
+}

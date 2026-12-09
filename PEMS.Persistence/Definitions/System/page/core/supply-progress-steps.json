@@ -111,7 +111,7 @@
                 "fa": "ویرایش",
                 "en": "Edit"
               },
-              "url": "/f/supply-progress-step-edit/{id}",
+              "url": "/f/supply-progress-step/{id}",
               "method": "get"
             },
             {
@@ -130,7 +130,7 @@
           ]
         }
       ],
-      "newUrl": "/f/supply-progress-step-create",
+      "newUrl": "/f/supply-progress-step",
       "newLabel": {
         "fa": "جدید",
         "en": "New"

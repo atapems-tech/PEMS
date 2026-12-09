@@ -80,7 +80,7 @@
                 "en": "Edit",
                 "fa": "ویرایش"
               },
-              "url": "/f/uoms-edit/{id}",
+              "url": "/f/uoms/{id}",
               "method": "get"
             },
             {
@@ -99,7 +99,7 @@
           ]
         }
       ],
-      "newUrl": "/f/uoms-create",
+      "newUrl": "/f/uoms",
       "newLabel": {
         "en": "New unit of measure",
         "fa": "واحد اندازه‌گیری جدید"

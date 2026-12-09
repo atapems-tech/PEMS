@@ -101,7 +101,7 @@
               "fa": "بسته‌ی جدید",
               "en": "New package"
             },
-            "href": "/f/supply-plan-package-create"
+            "href": "/f/supply-plan-package"
           }
         },
         {
@@ -215,7 +215,7 @@
               "fa": "ردیف نیاز جدید",
               "en": "New demand line"
             },
-            "href": "/f/supply-demand-line-create"
+            "href": "/f/supply-demand-line"
           }
         },
         {

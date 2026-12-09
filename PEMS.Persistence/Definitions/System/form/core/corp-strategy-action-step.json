@@ -1,0 +1,139 @@
+{
+  "kind": "form",
+  "key": "corp-strategy-action-step",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "گام اقدام جدید",
+    "en": "New action step"
+  },
+  "description": {
+    "en": "New action step / Edit: Action step (one form, create and edit modes)",
+    "fa": "گام اقدام جدید / ویرایش: گام اقدام (یک فرم، حالت ایجاد و ویرایش)"
+  },
+  "payload": {
+    "id": "corp-strategy-action-step",
+    "openIn": "dialog",
+    "columns": 2,
+    "fields": [
+      {
+        "name": "actionId",
+        "label": {
+          "fa": "اقدام",
+          "en": "Action"
+        },
+        "kind": "select",
+        "optionsFrom": "corp-strategy-action-options",
+        "required": true
+      },
+      {
+        "name": "rowNo",
+        "label": {
+          "fa": "ردیف",
+          "en": "Row"
+        },
+        "kind": "number",
+        "required": true
+      },
+      {
+        "name": "title",
+        "label": {
+          "fa": "عنوان (انگلیسی)",
+          "en": "Title (English)"
+        },
+        "kind": "text",
+        "required": true,
+        "maxLength": 400
+      },
+      {
+        "name": "titleFa",
+        "label": {
+          "fa": "عنوان (فارسی)",
+          "en": "Title (Persian)"
+        },
+        "kind": "text",
+        "required": true,
+        "maxLength": 400
+      },
+      {
+        "name": "startDate",
+        "label": {
+          "fa": "شروع",
+          "en": "Start"
+        },
+        "kind": "date"
+      },
+      {
+        "name": "endDate",
+        "label": {
+          "fa": "پایان",
+          "en": "End"
+        },
+        "kind": "date"
+      },
+      {
+        "name": "weight",
+        "label": {
+          "fa": "وزن",
+          "en": "Weight"
+        },
+        "kind": "number",
+        "min": 0,
+        "max": 100
+      },
+      {
+        "name": "doer",
+        "label": {
+          "fa": "مجری",
+          "en": "Doer"
+        },
+        "kind": "select",
+        "optionsFrom": "corp-strategy-user-options"
+      },
+      {
+        "name": "reportTo",
+        "label": {
+          "fa": "گزارش‌گیرنده",
+          "en": "Report to"
+        },
+        "kind": "select",
+        "optionsFrom": "corp-strategy-user-options"
+      },
+      {
+        "name": "progress",
+        "label": {
+          "fa": "پیشرفت (درصد)",
+          "en": "Progress (%)"
+        },
+        "kind": "number",
+        "min": 0,
+        "max": 100
+      }
+    ],
+    "modes": {
+      "create": {
+        "title": {
+          "fa": "گام اقدام جدید",
+          "en": "New action step"
+        },
+        "submitLabel": {
+          "fa": "ثبت",
+          "en": "Save"
+        },
+        "actionKey": "corp-strategy-action-step-create"
+      },
+      "edit": {
+        "title": {
+          "fa": "ویرایش: گام اقدام",
+          "en": "Edit: Action step"
+        },
+        "submitLabel": {
+          "fa": "ذخیره",
+          "en": "Save"
+        },
+        "actionKey": "corp-strategy-action-step-update",
+        "warnOnLeave": true
+      }
+    }
+  }
+}

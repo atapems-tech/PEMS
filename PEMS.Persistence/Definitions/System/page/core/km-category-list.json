@@ -72,7 +72,7 @@
                 "fa": "ویرایش",
                 "en": "Edit"
               },
-              "url": "/f/km-category-edit/{id}",
+              "url": "/f/km-category/{id}",
               "method": "get"
             },
             {
@@ -91,7 +91,7 @@
           ]
         }
       ],
-      "newUrl": "/f/km-category-create",
+      "newUrl": "/f/km-category",
       "newLabel": {
         "fa": "جدید",
         "en": "New"

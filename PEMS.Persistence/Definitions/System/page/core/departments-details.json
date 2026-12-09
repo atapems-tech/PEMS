@@ -63,7 +63,7 @@
         "en": "Back to the list",
         "fa": "بازگشت به فهرست"
       },
-      "editUrl": "/f/departments-edit",
+      "editUrl": "/f/departments",
       "editLabel": {
         "en": "Edit",
         "fa": "ویرایش"

@@ -24,7 +24,7 @@
             "blocks": [
               {
                 "type": "link",
-                "href": "/f/material-categories-create",
+                "href": "/f/material-categories",
                 "text": {
                   "en": "New material category",
                   "fa": "دسته‌بندی مواد جدید"
@@ -114,7 +114,7 @@
                       "en": "Edit",
                       "fa": "ویرایش"
                     },
-                    "url": "/f/material-categories-edit/{id}",
+                    "url": "/f/material-categories/{id}",
                     "method": "get"
                   },
                   {
@@ -152,7 +152,7 @@
             "blocks": [
               {
                 "type": "link",
-                "href": "/f/uoms-create",
+                "href": "/f/uoms",
                 "text": {
                   "en": "New unit of measure",
                   "fa": "واحد اندازه‌گیری جدید"
@@ -241,7 +241,7 @@
                       "en": "Edit",
                       "fa": "ویرایش"
                     },
-                    "url": "/f/uoms-edit/{id}",
+                    "url": "/f/uoms/{id}",
                     "method": "get"
                   },
                   {
@@ -278,7 +278,7 @@
             "blocks": [
               {
                 "type": "link",
-                "href": "/f/warehouses-create",
+                "href": "/f/warehouses",
                 "text": {
                   "en": "New warehouse",
                   "fa": "انبار جدید"
@@ -366,7 +366,7 @@
                       "en": "Edit",
                       "fa": "ویرایش"
                     },
-                    "url": "/f/warehouses-edit/{id}",
+                    "url": "/f/warehouses/{id}",
                     "method": "get"
                   },
                   {

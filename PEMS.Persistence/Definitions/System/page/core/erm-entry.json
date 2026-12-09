@@ -112,7 +112,7 @@
                 "fa": "ویرایش",
                 "en": "Edit"
               },
-              "url": "/f/erm-entry-edit/{id}",
+              "url": "/f/erm-entry/{id}",
               "method": "get"
             },
             {
@@ -131,7 +131,7 @@
           ]
         }
       ],
-      "newUrl": "/f/erm-entry-create",
+      "newUrl": "/f/erm-entry",
       "newLabel": {
         "fa": "جدید: ثبت ریسک‌ها و فرصت‌ها",
         "en": "New: Risk and opportunity register"

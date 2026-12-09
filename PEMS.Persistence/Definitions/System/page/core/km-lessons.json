@@ -164,7 +164,7 @@
                 "fa": "ویرایش",
                 "en": "Edit"
               },
-              "url": "/f/km-lesson-edit/{id}",
+              "url": "/f/km-lesson/{id}",
               "method": "get"
             },
             {
@@ -183,7 +183,7 @@
           ]
         }
       ],
-      "newUrl": "/f/km-lesson-create",
+      "newUrl": "/f/km-lesson",
       "newLabel": {
         "fa": "جدید",
         "en": "New"

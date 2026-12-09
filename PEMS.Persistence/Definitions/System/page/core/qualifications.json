@@ -71,7 +71,7 @@
                 "en": "Edit",
                 "fa": "ویرایش"
               },
-              "url": "/f/qualifications-edit/{id}",
+              "url": "/f/qualifications/{id}",
               "method": "get"
             },
             {
@@ -90,7 +90,7 @@
           ]
         }
       ],
-      "newUrl": "/f/qualifications-create",
+      "newUrl": "/f/qualifications",
       "newLabel": {
         "en": "New qualification",
         "fa": "صلاحیت جدید"

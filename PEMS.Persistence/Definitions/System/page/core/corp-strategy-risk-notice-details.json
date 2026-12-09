@@ -151,7 +151,7 @@
             "blocks": [
               {
                 "type": "link",
-                "href": "/f/corp-strategy-risk-notice-edit/{{params.id}}",
+                "href": "/f/corp-strategy-risk-notice/{{params.id}}",
                 "text": {
                   "fa": "ویرایش",
                   "en": "Edit"

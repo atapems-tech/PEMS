@@ -63,7 +63,7 @@
                 "fa": "ویرایش",
                 "en": "Edit"
               },
-              "url": "/f/km-rejection-reason-edit/{id}",
+              "url": "/f/km-rejection-reason/{id}",
               "method": "get"
             },
             {
@@ -82,7 +82,7 @@
           ]
         }
       ],
-      "newUrl": "/f/km-rejection-reason-create",
+      "newUrl": "/f/km-rejection-reason",
       "newLabel": {
         "fa": "جدید",
         "en": "New"

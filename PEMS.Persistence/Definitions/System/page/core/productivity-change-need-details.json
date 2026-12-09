@@ -117,7 +117,7 @@
             "blocks": [
               {
                 "type": "link",
-                "href": "/f/productivity-change-need-edit/{{params.id}}",
+                "href": "/f/productivity-change-need/{{params.id}}",
                 "text": {
                   "en": "Edit",
                   "fa": "ویرایش"

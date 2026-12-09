@@ -1,0 +1,113 @@
+{
+  "kind": "form",
+  "key": "maintenance-groups",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Create maintenance group",
+    "fa": "ایجاد گروه تعمیراتی"
+  },
+  "description": {
+    "en": "Create maintenance group / Edit maintenance group (one form, create and edit modes)",
+    "fa": "ایجاد گروه تعمیراتی / ویرایش گروه تعمیراتی (یک فرم، حالت ایجاد و ویرایش)"
+  },
+  "payload": {
+    "id": "maintenance-groups",
+    "columns": 2,
+    "warnOnLeave": true,
+    "fields": [
+      {
+        "name": "code",
+        "owner": "platform",
+        "label": {
+          "en": "Code",
+          "fa": "کد"
+        },
+        "kind": "text",
+        "maxLength": 30,
+        "required": true,
+        "messages": {
+          "required": {
+            "en": "Code is required.",
+            "fa": "کد الزامی است."
+          }
+        }
+      },
+      {
+        "name": "name",
+        "label": {
+          "en": "Name",
+          "fa": "نام"
+        },
+        "kind": "text",
+        "maxLength": 100,
+        "required": true,
+        "messages": {
+          "required": {
+            "en": "Name is required.",
+            "fa": "نام الزامی است."
+          }
+        }
+      },
+      {
+        "name": "disciplineId",
+        "label": {
+          "en": "Discipline",
+          "fa": "دیسیپلین"
+        },
+        "kind": "select",
+        "required": true,
+        "messages": {
+          "required": {
+            "en": "Discipline is required.",
+            "fa": "دیسیپلین الزامی است."
+          }
+        },
+        "optionsFrom": "maintenance-groups-discipline-id-options"
+      },
+      {
+        "name": "description",
+        "label": {
+          "en": "Description",
+          "fa": "توضیحات"
+        },
+        "kind": "textArea",
+        "maxLength": 500,
+        "span": 2
+      }
+    ],
+    "modes": {
+      "create": {
+        "title": {
+          "en": "New maintenance group",
+          "fa": "گروه تعمیراتی جدید"
+        },
+        "submitLabel": {
+          "en": "Create",
+          "fa": "ایجاد"
+        },
+        "actionKey": "maintenance-groups-create",
+        "pageTitle": {
+          "en": "Create maintenance group",
+          "fa": "ایجاد گروه تعمیراتی"
+        }
+      },
+      "edit": {
+        "title": {
+          "en": "Edit maintenance group",
+          "fa": "ویرایش گروه تعمیراتی"
+        },
+        "submitLabel": {
+          "en": "Save",
+          "fa": "ذخیره"
+        },
+        "actionKey": "maintenance-groups-edit",
+        "fields": {
+          "code": {
+            "readOnly": true
+          }
+        }
+      }
+    }
+  }
+}

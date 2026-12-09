@@ -103,7 +103,7 @@
             "blocks": [
               {
                 "type": "link",
-                "href": "/f/material-item-create",
+                "href": "/f/material-item",
                 "text": {
                   "en": "New material",
                   "fa": "ماده‌ی جدید"
@@ -243,7 +243,7 @@
                       "en": "Edit",
                       "fa": "ویرایش"
                     },
-                    "url": "/f/material-item-edit/{id}",
+                    "url": "/f/material-item/{id}",
                     "method": "get"
                   },
                   {

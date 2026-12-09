@@ -1,0 +1,100 @@
+{
+  "kind": "form",
+  "key": "productivity-project-step",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "New project activity",
+    "fa": "فعالیت پروژه جدید"
+  },
+  "description": {
+    "en": "New project activity / Edit project activity (one form, create and edit modes)",
+    "fa": "فعالیت پروژه جدید / ویرایش فعالیت پروژه (یک فرم، حالت ایجاد و ویرایش)"
+  },
+  "payload": {
+    "id": "productivity-project-step",
+    "openIn": "dialog",
+    "columns": 2,
+    "fields": [
+      {
+        "name": "projectId",
+        "label": {
+          "en": "Project",
+          "fa": "پروژه"
+        },
+        "kind": "select",
+        "required": true,
+        "optionsFrom": "productivity-project-options"
+      },
+      {
+        "name": "activity",
+        "label": {
+          "en": "Stage or activity",
+          "fa": "مرحله یا فعالیت"
+        },
+        "kind": "text",
+        "required": true,
+        "maxLength": 300
+      },
+      {
+        "name": "owner",
+        "label": {
+          "en": "Owner",
+          "fa": "مسئول"
+        },
+        "kind": "text",
+        "maxLength": 256
+      },
+      {
+        "name": "startDate",
+        "label": {
+          "en": "Start",
+          "fa": "شروع"
+        },
+        "kind": "date"
+      },
+      {
+        "name": "endDate",
+        "label": {
+          "en": "End",
+          "fa": "پایان"
+        },
+        "kind": "date"
+      },
+      {
+        "name": "stepStatus",
+        "label": {
+          "en": "State",
+          "fa": "وضعیت"
+        },
+        "kind": "select",
+        "optionsFrom": "productivity-opt-step-status"
+      }
+    ],
+    "modes": {
+      "create": {
+        "title": {
+          "en": "New project activity",
+          "fa": "فعالیت پروژه جدید"
+        },
+        "submitLabel": {
+          "en": "Save",
+          "fa": "ثبت"
+        },
+        "actionKey": "productivity-project-step-create"
+      },
+      "edit": {
+        "title": {
+          "en": "Edit project activity",
+          "fa": "ویرایش فعالیت پروژه"
+        },
+        "submitLabel": {
+          "en": "Save",
+          "fa": "ذخیره"
+        },
+        "actionKey": "productivity-project-step-edit",
+        "warnOnLeave": true
+      }
+    }
+  }
+}

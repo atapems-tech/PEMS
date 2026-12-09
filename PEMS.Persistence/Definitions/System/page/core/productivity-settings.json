@@ -172,7 +172,7 @@
                 "en": "Edit",
                 "fa": "ویرایش"
               },
-              "url": "/f/productivity-settings-edit/{id}",
+              "url": "/f/productivity-settings/{id}",
               "method": "get"
             },
             {
@@ -191,7 +191,7 @@
           ]
         }
       ],
-      "newUrl": "/f/productivity-settings-create",
+      "newUrl": "/f/productivity-settings",
       "newLabel": {
         "en": "New settings row",
         "fa": "ردیف تنظیمات جدید"

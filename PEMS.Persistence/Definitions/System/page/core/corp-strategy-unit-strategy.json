@@ -112,7 +112,7 @@
                 "fa": "ویرایش",
                 "en": "Edit"
               },
-              "url": "/f/corp-strategy-unit-strategy-edit/{id}",
+              "url": "/f/corp-strategy-unit-strategy/{id}",
               "method": "get"
             },
             {
@@ -131,7 +131,7 @@
           ]
         }
       ],
-      "newUrl": "/f/corp-strategy-unit-strategy-create",
+      "newUrl": "/f/corp-strategy-unit-strategy",
       "newLabel": {
         "fa": "استراتژی واحد جدید",
         "en": "New unit strategy"

@@ -1,0 +1,109 @@
+{
+  "kind": "form",
+  "key": "erm-checklist-item",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "جدید: الگوی چک‌لیست ممیزی",
+    "en": "New: Audit checklist template"
+  },
+  "description": {
+    "en": "New: Audit checklist template / Edit: Audit checklist template (one form, create and edit modes)",
+    "fa": "جدید: الگوی چک‌لیست ممیزی / ویرایش: الگوی چک‌لیست ممیزی (یک فرم، حالت ایجاد و ویرایش)"
+  },
+  "payload": {
+    "id": "erm-checklist-item",
+    "openIn": "dialog",
+    "submitLabel": {
+      "fa": "ذخیره",
+      "en": "Save"
+    },
+    "columns": 2,
+    "warnOnLeave": true,
+    "fields": [
+      {
+        "name": "sortOrder",
+        "label": {
+          "fa": "ترتیب",
+          "en": "Order"
+        },
+        "kind": "number",
+        "min": 0
+      },
+      {
+        "name": "area",
+        "label": {
+          "fa": "حوزه (انگلیسی)",
+          "en": "Area (English)"
+        },
+        "kind": "text",
+        "required": true,
+        "maxLength": 100
+      },
+      {
+        "name": "areaFa",
+        "label": {
+          "fa": "حوزه (فارسی)",
+          "en": "Area (Persian)"
+        },
+        "kind": "text",
+        "required": true,
+        "maxLength": 100
+      },
+      {
+        "name": "question",
+        "label": {
+          "fa": "پرسش (انگلیسی)",
+          "en": "Question (English)"
+        },
+        "kind": "text",
+        "required": true,
+        "maxLength": 500
+      },
+      {
+        "name": "questionFa",
+        "label": {
+          "fa": "پرسش (فارسی)",
+          "en": "Question (Persian)"
+        },
+        "kind": "text",
+        "required": true,
+        "maxLength": 500
+      },
+      {
+        "name": "guide",
+        "label": {
+          "fa": "راهنمای امتیاز (انگلیسی)",
+          "en": "Scoring guide (English)"
+        },
+        "kind": "text",
+        "maxLength": 300
+      },
+      {
+        "name": "guideFa",
+        "label": {
+          "fa": "راهنمای امتیاز (فارسی)",
+          "en": "Scoring guide (Persian)"
+        },
+        "kind": "text",
+        "maxLength": 300
+      }
+    ],
+    "modes": {
+      "create": {
+        "title": {
+          "fa": "جدید: الگوی چک‌لیست ممیزی",
+          "en": "New: Audit checklist template"
+        },
+        "actionKey": "erm-checklist-item-create"
+      },
+      "edit": {
+        "title": {
+          "fa": "ویرایش: الگوی چک‌لیست ممیزی",
+          "en": "Edit: Audit checklist template"
+        },
+        "actionKey": "erm-checklist-item-update"
+      }
+    }
+  }
+}

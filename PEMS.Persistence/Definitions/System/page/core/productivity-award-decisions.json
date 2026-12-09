@@ -87,7 +87,7 @@
                 "en": "Edit",
                 "fa": "ویرایش"
               },
-              "url": "/f/productivity-award-decision-edit/{id}",
+              "url": "/f/productivity-award-decision/{id}",
               "method": "get"
             },
             {
@@ -106,7 +106,7 @@
           ]
         }
       ],
-      "newUrl": "/f/productivity-award-decision-create",
+      "newUrl": "/f/productivity-award-decision",
       "newLabel": {
         "en": "New award decision",
         "fa": "تصمیم جایزه جدید"

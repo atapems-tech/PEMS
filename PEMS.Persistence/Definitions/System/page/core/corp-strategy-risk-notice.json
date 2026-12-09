@@ -109,7 +109,7 @@
                 "fa": "ویرایش",
                 "en": "Edit"
               },
-              "url": "/f/corp-strategy-risk-notice-edit/{id}",
+              "url": "/f/corp-strategy-risk-notice/{id}",
               "method": "get"
             },
             {
@@ -128,7 +128,7 @@
           ]
         }
       ],
-      "newUrl": "/f/corp-strategy-risk-notice-create",
+      "newUrl": "/f/corp-strategy-risk-notice",
       "newLabel": {
         "fa": "اعلام برنامه به ریسک جدید",
         "en": "New programme risk notice"

@@ -13,7 +13,7 @@
   },
   "payload": {
     "pattern": "MaintenanceStrategy/Create",
-    "target": "/f/strategy-create",
+    "target": "/f/strategy",
     "permanent": false
   }
 }

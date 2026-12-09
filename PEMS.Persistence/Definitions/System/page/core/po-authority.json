@@ -98,7 +98,7 @@
                 "en": "Edit",
                 "fa": "ویرایش"
               },
-              "url": "/f/po-authority-edit/{id}",
+              "url": "/f/po-authority/{id}",
               "method": "get"
             },
             {
@@ -117,7 +117,7 @@
           ]
         }
       ],
-      "newUrl": "/f/po-authority-create",
+      "newUrl": "/f/po-authority",
       "newLabel": {
         "en": "New rule",
         "fa": "قاعده‌ی جدید"

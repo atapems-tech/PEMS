@@ -1,0 +1,135 @@
+{
+  "kind": "form",
+  "key": "survey-question",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "افزودن پرسش",
+    "en": "Add a question"
+  },
+  "description": {
+    "en": "Add a question / Edit a question (one form, create and edit modes)",
+    "fa": "افزودن پرسش / ویرایش پرسش (یک فرم، حالت ایجاد و ویرایش)"
+  },
+  "payload": {
+    "id": "survey-question",
+    "openIn": "dialog",
+    "columns": 2,
+    "warnOnLeave": true,
+    "fields": [
+      {
+        "name": "questionnaireId",
+        "label": {
+          "fa": "پرسشنامه",
+          "en": "Questionnaire"
+        },
+        "kind": "number",
+        "required": true,
+        "hidden": true
+      },
+      {
+        "name": "itemOrder",
+        "label": {
+          "fa": "ترتیب",
+          "en": "Order"
+        },
+        "kind": "number"
+      },
+      {
+        "name": "kindId",
+        "label": {
+          "fa": "نوع",
+          "en": "Kind"
+        },
+        "kind": "select",
+        "optionsFrom": "survey-question-kind-options",
+        "required": true
+      },
+      {
+        "name": "text",
+        "label": {
+          "fa": "پرسش",
+          "en": "Question"
+        },
+        "kind": "text",
+        "maxLength": 400,
+        "required": true,
+        "span": 2
+      },
+      {
+        "name": "textFa",
+        "label": {
+          "fa": "پرسش فارسی",
+          "en": "Persian question"
+        },
+        "kind": "text",
+        "maxLength": 400,
+        "span": 2
+      },
+      {
+        "name": "groupName",
+        "label": {
+          "fa": "گروه",
+          "en": "Group"
+        },
+        "kind": "text",
+        "maxLength": 100
+      },
+      {
+        "name": "groupNameFa",
+        "label": {
+          "fa": "گروه فارسی",
+          "en": "Persian group"
+        },
+        "kind": "text",
+        "maxLength": 100
+      },
+      {
+        "name": "scaleMax",
+        "label": {
+          "fa": "مقیاس (بیشترین امتیاز، ۲ تا ۱۰)",
+          "en": "Scale (highest score, 2 to 10)"
+        },
+        "kind": "number",
+        "min": 2,
+        "max": 10
+      },
+      {
+        "name": "weight",
+        "label": {
+          "fa": "وزن",
+          "en": "Weight"
+        },
+        "kind": "number",
+        "min": 0
+      }
+    ],
+    "modes": {
+      "create": {
+        "title": {
+          "fa": "افزودن پرسش",
+          "en": "Add a question"
+        },
+        "submitLabel": {
+          "fa": "افزودن",
+          "en": "Add"
+        },
+        "actionKey": "survey-question-create"
+      },
+      "edit": {
+        "title": {
+          "fa": "ویرایش پرسش",
+          "en": "Edit a question"
+        },
+        "submitLabel": {
+          "fa": "ذخیره",
+          "en": "Save"
+        },
+        "actionKey": "survey-question-edit",
+        "fields": {
+          "questionnaireId": null
+        }
+      }
+    }
+  }
+}

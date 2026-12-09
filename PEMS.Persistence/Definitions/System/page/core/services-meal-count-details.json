@@ -25,7 +25,7 @@
             "blocks": [
               {
                 "type": "link",
-                "href": "/f/services-meal-count-line-create?countId={{params.id}}",
+                "href": "/f/services-meal-count-line?countId={{params.id}}",
                 "text": {
                   "fa": "افزودن ردیف",
                   "en": "Add a row"
@@ -256,7 +256,7 @@
                       "fa": "ویرایش",
                       "en": "Edit"
                     },
-                    "url": "/f/services-meal-count-line-edit/{id}",
+                    "url": "/f/services-meal-count-line/{id}",
                     "method": "get"
                   },
                   {

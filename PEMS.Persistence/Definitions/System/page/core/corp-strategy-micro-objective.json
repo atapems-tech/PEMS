@@ -112,7 +112,7 @@
                 "fa": "ویرایش",
                 "en": "Edit"
               },
-              "url": "/f/corp-strategy-micro-objective-edit/{id}",
+              "url": "/f/corp-strategy-micro-objective/{id}",
               "method": "get"
             },
             {
@@ -131,7 +131,7 @@
           ]
         }
       ],
-      "newUrl": "/f/corp-strategy-micro-objective-create",
+      "newUrl": "/f/corp-strategy-micro-objective",
       "newLabel": {
         "fa": "هدف خرد جدید",
         "en": "New micro objective"

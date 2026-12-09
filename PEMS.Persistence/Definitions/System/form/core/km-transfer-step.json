@@ -1,0 +1,198 @@
+{
+  "kind": "form",
+  "key": "km-transfer-step",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ثبت گام انتقال",
+    "en": "New transfer step"
+  },
+  "description": {
+    "en": "New transfer step / Edit transfer step (one form, create and edit modes)",
+    "fa": "ثبت گام انتقال / ویرایش گام انتقال (یک فرم، حالت ایجاد و ویرایش)"
+  },
+  "payload": {
+    "id": "km-transfer-step",
+    "openIn": "dialog",
+    "submitLabel": {
+      "fa": "ذخیره",
+      "en": "Save"
+    },
+    "columns": 2,
+    "warnOnLeave": true,
+    "fields": [
+      {
+        "name": "planId",
+        "label": {
+          "fa": "برنامه‌ی انتقال",
+          "en": "Transfer plan"
+        },
+        "kind": "select",
+        "optionsFrom": "km-transfer-plan-options",
+        "required": true,
+        "messages": {
+          "required": {
+            "fa": "این فیلد الزامی است.",
+            "en": "This field is required."
+          }
+        }
+      },
+      {
+        "name": "topic",
+        "label": {
+          "fa": "موضوع دانش",
+          "en": "Knowledge topic"
+        },
+        "kind": "text",
+        "maxLength": 200,
+        "required": true,
+        "messages": {
+          "required": {
+            "fa": "این فیلد الزامی است.",
+            "en": "This field is required."
+          }
+        }
+      },
+      {
+        "name": "method",
+        "label": {
+          "fa": "روش",
+          "en": "Method"
+        },
+        "kind": "select",
+        "options": [
+          {
+            "value": "Interview",
+            "label": {
+              "fa": "مصاحبه‌ی ساخت‌یافته",
+              "en": "Interview"
+            }
+          },
+          {
+            "value": "Observation",
+            "label": {
+              "fa": "مشاهده‌ی میدانی",
+              "en": "Observation"
+            }
+          },
+          {
+            "value": "Workshop",
+            "label": {
+              "fa": "کارگاه",
+              "en": "Workshop"
+            }
+          },
+          {
+            "value": "Shadowing",
+            "label": {
+              "fa": "همراهی در کار",
+              "en": "Shadowing"
+            }
+          },
+          {
+            "value": "Mentoring",
+            "label": {
+              "fa": "منتورینگ",
+              "en": "Mentoring"
+            }
+          },
+          {
+            "value": "AfterActionReview",
+            "label": {
+              "fa": "بازبینی پس از اقدام",
+              "en": "After-action review"
+            }
+          }
+        ],
+        "required": true,
+        "messages": {
+          "required": {
+            "fa": "این فیلد الزامی است.",
+            "en": "This field is required."
+          }
+        }
+      },
+      {
+        "name": "dueDate",
+        "label": {
+          "fa": "سررسید",
+          "en": "Due date"
+        },
+        "kind": "date",
+        "required": true,
+        "messages": {
+          "required": {
+            "fa": "این فیلد الزامی است.",
+            "en": "This field is required."
+          }
+        }
+      },
+      {
+        "name": "learningCheck",
+        "label": {
+          "fa": "سنجش یادگیری",
+          "en": "Learning check"
+        },
+        "kind": "select",
+        "options": [
+          {
+            "value": "SupervisedTask",
+            "label": {
+              "fa": "انجام کار زیر نظر",
+              "en": "Supervised task"
+            }
+          },
+          {
+            "value": "ExplainBack",
+            "label": {
+              "fa": "بازگویی توسط فراگیر",
+              "en": "Explain back"
+            }
+          },
+          {
+            "value": "PracticalTest",
+            "label": {
+              "fa": "آزمون عملی",
+              "en": "Practical test"
+            }
+          }
+        ]
+      },
+      {
+        "name": "progress",
+        "label": {
+          "fa": "پیشرفت (درصد)",
+          "en": "Progress (%)"
+        },
+        "kind": "number",
+        "min": 0,
+        "max": 100
+      },
+      {
+        "name": "evidenceNote",
+        "label": {
+          "fa": "شواهد",
+          "en": "Evidence"
+        },
+        "kind": "text",
+        "maxLength": 300
+      }
+    ],
+    "modes": {
+      "create": {
+        "title": {
+          "fa": "ثبت گام انتقال",
+          "en": "New transfer step"
+        },
+        "actionKey": "km-transfer-step-create"
+      },
+      "edit": {
+        "title": {
+          "fa": "ویرایش گام انتقال",
+          "en": "Edit transfer step"
+        },
+        "actionKey": "km-transfer-step-edit"
+      }
+    }
+  }
+}

@@ -82,7 +82,7 @@
                 "fa": "ویرایش",
                 "en": "Edit"
               },
-              "url": "/f/erm-rbs-edit/{id}",
+              "url": "/f/erm-rbs/{id}",
               "method": "get"
             },
             {
@@ -91,7 +91,7 @@
                 "fa": "افزودن زیرمجموعه",
                 "en": "Add under"
               },
-              "url": "/f/erm-rbs-create?parentId={id}",
+              "url": "/f/erm-rbs?parentId={id}",
               "method": "get"
             },
             {
@@ -110,7 +110,7 @@
           ]
         }
       ],
-      "newUrl": "/f/erm-rbs-create",
+      "newUrl": "/f/erm-rbs",
       "newLabel": {
         "fa": "جدید: ساختار شکست ریسک",
         "en": "New: Risk breakdown structure"

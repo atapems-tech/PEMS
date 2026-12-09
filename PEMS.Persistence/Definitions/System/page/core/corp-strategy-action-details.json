@@ -169,7 +169,7 @@
             "blocks": [
               {
                 "type": "link",
-                "href": "/f/corp-strategy-action-edit/{{params.id}}",
+                "href": "/f/corp-strategy-action/{{params.id}}",
                 "text": {
                   "fa": "ویرایش",
                   "en": "Edit"
@@ -261,7 +261,7 @@
             "blocks": [
               {
                 "type": "link",
-                "href": "/f/corp-strategy-action-step-create?actionId={{params.id|url}}",
+                "href": "/f/corp-strategy-action-step?actionId={{params.id|url}}",
                 "text": {
                   "fa": "جدید: گام اقدام",
                   "en": "New: Action step"
@@ -310,7 +310,7 @@
             "blocks": [
               {
                 "type": "link",
-                "href": "/f/corp-strategy-action-cost-create?actionId={{params.id|url}}",
+                "href": "/f/corp-strategy-action-cost?actionId={{params.id|url}}",
                 "text": {
                   "fa": "جدید: هزینه‌ی اقدام",
                   "en": "New: Action cost line"
@@ -350,7 +350,7 @@
             "blocks": [
               {
                 "type": "link",
-                "href": "/f/corp-strategy-action-component-create?actionId={{params.id|url}}",
+                "href": "/f/corp-strategy-action-component?actionId={{params.id|url}}",
                 "text": {
                   "fa": "جدید: جزء اقدام",
                   "en": "New: Action component"

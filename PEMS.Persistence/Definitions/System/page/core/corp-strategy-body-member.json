@@ -96,7 +96,7 @@
                 "fa": "ویرایش",
                 "en": "Edit"
               },
-              "url": "/f/corp-strategy-body-member-edit/{id}",
+              "url": "/f/corp-strategy-body-member/{id}",
               "method": "get"
             },
             {
@@ -115,7 +115,7 @@
           ]
         }
       ],
-      "newUrl": "/f/corp-strategy-body-member-create",
+      "newUrl": "/f/corp-strategy-body-member",
       "newLabel": {
         "fa": "عضو نهاد جدید",
         "en": "New body member"

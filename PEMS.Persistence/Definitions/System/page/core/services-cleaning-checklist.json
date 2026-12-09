@@ -80,13 +80,13 @@
                 "fa": "ویرایش",
                 "en": "Edit"
               },
-              "url": "/f/services-cleaning-checklist-edit/{id}",
+              "url": "/f/services-cleaning-checklist/{id}",
               "method": "get"
             }
           ]
         }
       ],
-      "newUrl": "/f/services-cleaning-checklist-create",
+      "newUrl": "/f/services-cleaning-checklist",
       "newLabel": {
         "fa": "چک‌لیست نظافت جدید",
         "en": "New cleaning checklist"

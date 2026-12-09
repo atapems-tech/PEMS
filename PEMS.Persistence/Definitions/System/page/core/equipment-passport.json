@@ -148,7 +148,7 @@
                     "en": "Edit Equipment",
                     "fa": "ویرایش تجهیز"
                   },
-                  "href": "/f/equipment-edit/{{equipmentId}}",
+                  "href": "/f/equipment/{{equipmentId}}",
                   "icon": "bi-pencil"
                 }
               ]
@@ -1028,7 +1028,7 @@
             "blocks": [
               {
                 "type": "link",
-                "href": "/f/asset-create?equipmentId={{params.id}}",
+                "href": "/f/asset?equipmentId={{params.id}}",
                 "text": {
                   "en": "Create Asset",
                   "fa": "ثبت دارایی"

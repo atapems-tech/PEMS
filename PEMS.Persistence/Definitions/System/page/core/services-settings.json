@@ -63,13 +63,13 @@
                 "fa": "ویرایش",
                 "en": "Edit"
               },
-              "url": "/f/services-settings-edit/{id}",
+              "url": "/f/services-settings/{id}",
               "method": "get"
             }
           ]
         }
       ],
-      "newUrl": "/f/services-settings-create",
+      "newUrl": "/f/services-settings",
       "newLabel": {
         "fa": "ردیف تنظیمات جدید",
         "en": "New settings row"

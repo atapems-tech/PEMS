@@ -1,0 +1,95 @@
+{
+  "kind": "form",
+  "key": "supply-blocked-supplier",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "تأمین‌کننده‌ی مسدود جدید",
+    "en": "New blocked supplier"
+  },
+  "description": {
+    "en": "New blocked supplier / Edit blocked supplier (one form, create and edit modes)",
+    "fa": "تأمین‌کننده‌ی مسدود جدید / ویرایش تأمین‌کننده‌ی مسدود (یک فرم، حالت ایجاد و ویرایش)"
+  },
+  "payload": {
+    "id": "supply-blocked-supplier",
+    "openIn": "dialog",
+    "columns": 2,
+    "fields": [
+      {
+        "name": "vendorId",
+        "label": {
+          "fa": "تأمین‌کننده",
+          "en": "Supplier"
+        },
+        "kind": "select",
+        "optionsFrom": "po-vendors",
+        "required": true
+      },
+      {
+        "name": "reason",
+        "label": {
+          "fa": "دلیل",
+          "en": "Reason"
+        },
+        "kind": "textArea",
+        "span": 2,
+        "required": true
+      },
+      {
+        "name": "fromDate",
+        "label": {
+          "fa": "از تاریخ",
+          "en": "From"
+        },
+        "kind": "date",
+        "required": true
+      },
+      {
+        "name": "untilDate",
+        "label": {
+          "fa": "تا تاریخ (خالی = نامحدود)",
+          "en": "Until (empty = open)"
+        },
+        "kind": "date"
+      },
+      {
+        "name": "evidence",
+        "label": {
+          "fa": "مستندات",
+          "en": "Evidence"
+        },
+        "kind": "file",
+        "span": 2
+      }
+    ],
+    "modes": {
+      "create": {
+        "title": {
+          "fa": "تأمین‌کننده‌ی مسدود جدید",
+          "en": "New blocked supplier"
+        },
+        "submitLabel": {
+          "fa": "ثبت",
+          "en": "Save"
+        },
+        "actionKey": "supply-blocked-supplier-create"
+      },
+      "edit": {
+        "title": {
+          "fa": "ویرایش تأمین‌کننده‌ی مسدود",
+          "en": "Edit blocked supplier"
+        },
+        "submitLabel": {
+          "fa": "ذخیره",
+          "en": "Save"
+        },
+        "actionKey": "supply-blocked-supplier-edit",
+        "warnOnLeave": true,
+        "fields": {
+          "evidence": null
+        }
+      }
+    }
+  }
+}

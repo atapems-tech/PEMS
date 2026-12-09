@@ -80,13 +80,13 @@
                 "fa": "ویرایش",
                 "en": "Edit"
               },
-              "url": "/f/services-accommodation-inspection-edit/{id}",
+              "url": "/f/services-accommodation-inspection/{id}",
               "method": "get"
             }
           ]
         }
       ],
-      "newUrl": "/f/services-accommodation-inspection-create",
+      "newUrl": "/f/services-accommodation-inspection",
       "newLabel": {
         "fa": "بازرسی اسکان جدید",
         "en": "New accommodation inspection"

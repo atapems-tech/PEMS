@@ -1,0 +1,91 @@
+{
+  "kind": "form",
+  "key": "erm-rbs",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "جدید: ساختار شکست ریسک",
+    "en": "New: Risk breakdown structure"
+  },
+  "description": {
+    "en": "New: Risk breakdown structure / Edit: Risk breakdown structure (one form, create and edit modes)",
+    "fa": "جدید: ساختار شکست ریسک / ویرایش: ساختار شکست ریسک (یک فرم، حالت ایجاد و ویرایش)"
+  },
+  "payload": {
+    "id": "erm-rbs",
+    "openIn": "dialog",
+    "submitLabel": {
+      "fa": "ذخیره",
+      "en": "Save"
+    },
+    "columns": 2,
+    "warnOnLeave": true,
+    "fields": [
+      {
+        "name": "code",
+        "label": {
+          "fa": "کد",
+          "en": "Code"
+        },
+        "kind": "text",
+        "required": true,
+        "maxLength": 20
+      },
+      {
+        "name": "title",
+        "label": {
+          "fa": "عنوان (انگلیسی)",
+          "en": "Title (English)"
+        },
+        "kind": "text",
+        "required": true,
+        "maxLength": 200
+      },
+      {
+        "name": "titleFa",
+        "label": {
+          "fa": "عنوان (فارسی)",
+          "en": "Title (Persian)"
+        },
+        "kind": "text",
+        "required": true,
+        "maxLength": 200
+      },
+      {
+        "name": "parentId",
+        "label": {
+          "fa": "والد",
+          "en": "Parent"
+        },
+        "kind": "select",
+        "optionsFrom": "erm-rbs-options"
+      },
+      {
+        "name": "level",
+        "label": {
+          "fa": "سطح",
+          "en": "Level"
+        },
+        "kind": "number",
+        "min": 1,
+        "max": 3
+      }
+    ],
+    "modes": {
+      "create": {
+        "title": {
+          "fa": "جدید: ساختار شکست ریسک",
+          "en": "New: Risk breakdown structure"
+        },
+        "actionKey": "erm-rbs-create"
+      },
+      "edit": {
+        "title": {
+          "fa": "ویرایش: ساختار شکست ریسک",
+          "en": "Edit: Risk breakdown structure"
+        },
+        "actionKey": "erm-rbs-update"
+      }
+    }
+  }
+}

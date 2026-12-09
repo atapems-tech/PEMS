@@ -124,7 +124,7 @@
             "blocks": [
               {
                 "type": "link",
-                "href": "/f/indicators-indicator-edit/{{params.id}}",
+                "href": "/f/indicators-indicator/{{params.id}}",
                 "text": {
                   "en": "Edit",
                   "fa": "ویرایش"
