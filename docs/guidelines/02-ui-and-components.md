@@ -11,6 +11,8 @@ Read for any view, page, CSS, JS, form, table, modal, dashboard. Detailed standa
 
 > **In development we should change components and engines to reach the desired UI/UX** (owner 2026-12-09, SCRUM-1212): add a variant and/or add or modify an input, with every consumer updated in the same PR; see [chapter 10 section 0](10-module-development-pattern.md#0-robust-flexible-dec-the-one-pattern-owner-2026-12-03-scrum-1038).
 
+> **A rendered component is name + settings + inputs** (owner 2026-12-09, SCRUM-1215): settings (`variant`, `size` sm/md/lg, `css`, layout and behaviour switches) say how it looks; inputs (texts fa+en, values, items, bindings, state, nested rendered components) say what it shows; see [chapter 10 section 0.4a](10-module-development-pattern.md#04a-component-and-rendered-component-name--settings--inputs-owner-2026-12-09-scrum-1215).
+
 > Do **not** hand-write a new form control, table, modal, badge, empty state, KPI card or page header inside a page.
 > **Inventory and use** the registered library first; **modify** the closest reusable component when it almost fits; **create** a new registered generic component when the capability has no coherent existing home.
 > These are three valid levels of one controlled architecture. Page-local markup or behavior is never a fourth level.
