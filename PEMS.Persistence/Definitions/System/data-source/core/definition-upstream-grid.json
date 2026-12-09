@@ -1,0 +1,20 @@
+{
+  "kind": "data-source",
+  "key": "definition-upstream-grid",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Difference from the shipped version",
+    "fa": "تفاوت با نسخه ارسال‌شده محصول"
+  },
+  "description": {
+    "en": "What the published version of a shipped definition changes against the payload the product ships, by JSON pointer",
+    "fa": "آنچه نسخه منتشرشده یک تعریف ارسال‌شده نسبت به محتوای ارسال‌شده محصول تغییر می‌دهد، بر اساس اشاره‌گر JSON"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "definition-upstream",
+    "permission": "Definitions.View",
+    "parameters": {}
+  }
+}

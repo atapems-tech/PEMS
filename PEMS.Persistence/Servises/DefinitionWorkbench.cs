@@ -79,6 +79,40 @@ public sealed class DefinitionWorkbench(IDefinitionService definitions, IDefinit
         return Answer(await definitions.DiscardDraftAsync(id.Value, draft.Value!.Info.Revision, actor));
     }
 
+    // ---- SCRUM-1201: the generic definition editor
+
+    public async Task<List<DefinitionDraftRow>> DraftAsync(string reference)
+    {
+        var (id, _) = await ResolveAsync(reference);
+        if (id is null) return [];
+        var detail = await definitions.GetAsync(id.Value);
+        if (!detail.Success) return [];
+        var summary = detail.Value!.Summary;
+        var draft = await definitions.GetDraftAsync(id.Value);
+        DefinitionVersionPayload? version = draft.Success ? draft.Value
+            : summary.PublishedVersion is { } v && await definitions.GetVersionAsync(id.Value, v) is { Success: true } published ? published.Value : null;
+        if (version is null) return [];
+        return [new DefinitionDraftRow($"{summary.AppKey}:{summary.Kind}:{summary.Key}", summary.Kind, summary.Key, summary.AppKey, Indented(version.PayloadJson), draft.Success, version.Info.ChangeSummary)];
+    }
+
+    public async Task<(bool Success, string? Error)> ResetToShippedAsync(string reference, string actor)
+    {
+        var (id, error) = await ResolveAsync(reference);
+        if (id is null) return (false, error);
+        var detail = await definitions.GetAsync(id.Value);
+        if (!detail.Success) return Answer(detail);
+        return Answer(await definitions.ResetToShippedAsync(id.Value, detail.Value!.Summary.Revision, actor));
+    }
+
+    private static readonly JsonSerializerOptions IndentedJson = new() { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
+
+    /// <summary>The payload with indentation for reading and editing (Persian text stays readable); a text that is not JSON is answered as it is.</summary>
+    private static string Indented(string payloadJson)
+    {
+        try { return System.Text.Json.Nodes.JsonNode.Parse(payloadJson)?.ToJsonString(IndentedJson) ?? payloadJson; }
+        catch (JsonException) { return payloadJson; }
+    }
+
     /// <summary>"appKey:kind:key" to the definition id.</summary>
     private async Task<(int? Id, string? Error)> ResolveAsync(string reference)
     {

@@ -32,6 +32,7 @@ public sealed class DefinitionPolicyTableTests
     private static readonly Dictionary<string, string> Workbench = new(StringComparer.Ordinal)
     {
         ["Create"] = "Definitions.Create", ["SaveDraft"] = "Definitions.Edit", ["Validate"] = "Definitions.Edit", ["Publish"] = "Definitions.Approve", ["Rollback"] = "Definitions.Approve", ["DiscardDraft"] = "Definitions.Edit",
+        ["Draft"] = "Definitions.View", ["ResetToShipped"] = "Definitions.Approve",   // SCRUM-1201
     };
 
     private static IEnumerable<MethodInfo> Endpoints()
