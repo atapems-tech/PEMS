@@ -4,7 +4,7 @@ using PEMS.Web.Definitions;
 
 namespace PEMS.Tests.Definitions;
 
-/// <summary>SCRUM-1028: the lookup labels shared by the record grid and the record aggregate (a group by a lookup field gets the label of the row it points to).</summary>
+/// <summary>SCRUM-1028, SCRUM-1203, SCRUM-1204: the lookup labels shared by the record grid and the record aggregate (a group by a lookup field gets the label of the row it points to).</summary>
 public sealed class RecordLookupsTests
 {
     private static JsonObject Json(string text) => (JsonObject)JsonNode.Parse(text)!;
@@ -42,6 +42,56 @@ public sealed class RecordLookupsTests
 
     [Fact]
     public void A_whole_decimal_is_a_row_id() => Assert.Equal(7, RecordLookups.Id(7m));
+
+    [Fact]
+    public void A_choice_or_status_lookup_may_leave_out_its_label()   // SCRUM-1203
+    {
+        Assert.Empty(Aggregate("""{ "recordType": "risk", "groupBy": "status", "measures": [ { "name": "n", "fn": "count" } ], "lookups": [ { "name": "statusName", "field": "status" } ] }"""));
+        Assert.Empty(Aggregate("""{ "recordType": "risk", "groupBy": "criterion", "measures": [ { "name": "n", "fn": "count" } ], "lookups": [ { "name": "criterionName", "field": "criterion", "label": "name" } ] }"""));
+        Assert.Contains(Aggregate("""{ "recordType": "risk", "groupBy": "status", "measures": [ { "name": "n", "fn": "count" } ], "lookups": [ { "name": "statusName", "field": "status", "label": "" } ] }"""), e => e.Pointer == "/lookups/0");
+    }
+
+    [Fact]
+    public void A_status_shows_its_stage_name_in_the_readers_language()   // SCRUM-1203
+    {
+        const string workflow = """{ "stages": [ { "key": "charter-review", "name": "Charter review", "nameFa": "بررسی منشور" }, { "key": "running", "name": "In progress", "businessStatus": "active" } ] }""";
+        var en = RecordLookups.StageLabels(workflow, false);
+        Assert.Equal("Charter review", en["charter-review"]);
+        Assert.Equal("In progress", en["active"]);
+        Assert.Equal("Completed", en["completed"]);
+        var fa = RecordLookups.StageLabels(workflow, true);
+        Assert.Equal("بررسی منشور", fa["charter-review"]);
+        Assert.Equal("In progress", fa["running"]);                                  // no Persian name: the English one
+        Assert.Equal("ردشده", fa["rejected"]);
+        Assert.Equal("Rejected", RecordLookups.StageLabels(null, false)["rejected"]);   // no workflow: the end values only
+    }
+
+    [Fact]
+    public void A_shared_option_type_is_narrowed_by_the_list_name_of_its_rows()   // SCRUM-1203
+    {
+        Assert.Equal("efqm-criterion", RecordLookups.ListName("""{ "rows": [ { "key": "A", "values": { "list": "efqm-criterion", "code": "C1" } }, { "key": "B", "values": { "list": "efqm-criterion", "code": "C2" } } ] }"""));
+        Assert.Null(RecordLookups.ListName("""{ "rows": [ { "key": "A", "values": { "code": "LOW" } } ] }"""));
+        Assert.Null(RecordLookups.ListName("""{ "rows": [ { "key": "A", "values": { "list": "a", "code": "1" } }, { "key": "B", "values": { "list": "b", "code": "2" } } ] }"""));
+        Assert.Null(RecordLookups.ListName(null));
+    }
+
+    [Fact]
+    public void A_value_without_a_label_shows_itself()   // SCRUM-1203
+    {
+        var labels = new Dictionary<string, object?> { ["C4"] = "Creating sustainable value" };
+        Assert.Equal("Creating sustainable value", RecordLookups.Labelled("C4", labels));
+        Assert.Equal("C9", RecordLookups.Labelled("C9", labels));
+        Assert.Null(RecordLookups.Labelled(null, labels));
+        Assert.Null(RecordLookups.Labelled("", labels));
+    }
+
+    [Fact]
+    public void An_aggregate_names_the_fields_a_page_may_filter()   // SCRUM-1204
+    {
+        Assert.Empty(Aggregate("""{ "recordType": "row", "groupBy": "level", "measures": [ { "name": "n", "fn": "count" } ], "filterable": ["assessmentId"] }"""));
+        Assert.Contains(Aggregate("""{ "recordType": "row", "groupBy": "level", "measures": [ { "name": "n", "fn": "count" } ], "filterable": "assessmentId" }"""), e => e.Pointer == "/filterable");
+        Assert.Contains(Aggregate("""{ "recordType": "row", "groupBy": "level", "measures": [ { "name": "n", "fn": "count" } ], "filterable": ["the id"] }"""), e => e.Pointer == "/filterable");
+    }
 
     [Fact]
     public async Task No_rows_need_no_labels() => await RecordLookups.ApplyAsync(null!, null!, null!, [], """[ { "name": "x", "field": "y", "label": "z" } ]""", [], null, "en", default);

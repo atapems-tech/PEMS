@@ -325,7 +325,8 @@ public sealed class RecordOptionsProvider(IServiceScopeFactory scopes) : IDataSo
 /// "measures": [ { "name": "loans", "fn": "count" }, { "name": "items", "fn": "sum", "field": "quantity" } ], "where": { "isActive": true }, "maxRows": 50000 } }</c>. Same grouping, sorting and paging as
 /// <see cref="EntityAggregateProvider"/>. SCRUM-1009: <c>groupBy</c> may be a list of two fields (a likelihood by impact matrix in one read); a measure <c>{ "fn": "share", "of": "loans" }</c> is
 /// a measure's part of its total over all groups (0 to 1) and <c>{ "fn": "ratio", "of": "weighted", "by": "weights" }</c> one measure divided by another (a weighted average); both name earlier
-/// measures and give null when they would divide by zero. Without <c>groupBy</c> the result is one row of totals (a KPI strip over the whole record type).
+/// measures and give null when they would divide by zero. Without <c>groupBy</c> the result is one row of totals (a KPI strip over the whole record type). SCRUM-1204: <c>"filterable": ["parentId"]</c>
+/// lets the page filter those fields (<c>/d/x?f.parentId=7</c>, the operators of the record grid); other request filters are refused, and without it none is applied.
 /// </summary>
 public sealed class RecordAggregateProvider(IServiceScopeFactory scopes) : IGridDataProvider
 {
@@ -433,6 +434,8 @@ public sealed class RecordAggregateProvider(IServiceScopeFactory scopes) : IGrid
             else if (name is not null) measured.Add(name);
         }
         if (parameters["where"] is { } w && w is not JsonObject) errors.Add(new("/where", "wrong-type", "Def_Err_Type", "where is an object: field to value."));
+        if (parameters["filterable"] is { } fl && (fl is not JsonArray || EntityJson.Names(fl).Any(n => !RecordSql.FieldName.IsMatch(n))))   // SCRUM-1204
+            errors.Add(new("/filterable", "invalid-name", "Def_Err_Key", "filterable is a list of the field names a page may filter (f.{field})."));
         RecordLookups.Check(parameters, groups, "groupBy fields", errors);   // SCRUM-1028: the label of a lookup group
         return errors;
     }
@@ -457,6 +460,10 @@ public sealed class RecordAggregateProvider(IServiceScopeFactory scopes) : IGrid
         var filter = new RecordFilter(type, parameters);
         RecordRowAccess.Apply(filter, type, request.Roles, request.UserName);   // SCRUM-1005: a count never includes a row the user may not see
         filter.Fixed(JsonNode.Parse(request.Parameters.GetValueOrDefault("where") ?? "{}") as JsonObject, request.UserName);
+        // SCRUM-1204: the page filters (f.{field}) on the fields named in filterable, so a detail page totals the children of its own record; without filterable they are not applied
+        var filterable = EntityJson.Names(JsonNode.Parse(request.Parameters.GetValueOrDefault("filterable") ?? "[]")).Where(n => n.Length > 0).ToList();
+        if (RecordFields.Unknown(type, filterable) is { } notField) throw new GridQueryException($"'{notField}' is not a field of {type.Key}.");
+        if (filterable.Count > 0) foreach (var f in request.Grid.Filters) filter.Column(f, filterable);
         var columns = groups.Concat(valueFields).ToList();
         var db = scope.ServiceProvider.GetRequiredService<PEMSDbContext>();
         var sql = $"SELECT TOP (@p0) {string.Join(", ", columns.Select(c => RecordSql.Column(type, c)))} FROM {RecordSql.Quoted(type.Key)}{filter.Sql};";
@@ -573,6 +580,7 @@ public static class RecordSchemaApplier
         names.AddRange(EntityJson.Names(parameters["required"]));
         foreach (var k in new[] { "value", "label", "field", "order" }) if (EntityJson.Str(parameters[k]) is { } n) names.Add(n);
         names.AddRange(RecordAggregateProvider.GroupNames(parameters["groupBy"]));   // SCRUM-1009: one or two group fields
+        names.AddRange(EntityJson.Names(parameters["filterable"]));   // SCRUM-1204
         if (parameters["map"] is JsonObject map) names.AddRange(map.Select(m => EntityJson.Str(m.Value) ?? ""));
         foreach (var o in new[] { "defaults", "where" }) if (parameters[o] is JsonObject obj) names.AddRange(obj.Select(x => x.Key));
         if (parameters["unique"] is JsonArray unique) foreach (var u in unique.OfType<JsonObject>()) names.AddRange(EntityJson.Names(u["fields"]));
