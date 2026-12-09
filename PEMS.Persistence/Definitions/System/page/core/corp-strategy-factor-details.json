@@ -182,7 +182,7 @@
             "blocks": [
               {
                 "type": "link",
-                "href": "/f/corp-strategy-factor-edit/{{params.id}}",
+                "href": "/f/corp-strategy-factor/{{params.id}}",
                 "text": {
                   "fa": "ویرایش",
                   "en": "Edit"
@@ -256,7 +256,7 @@
             "blocks": [
               {
                 "type": "link",
-                "href": "/f/corp-strategy-survey-response-create?factorId={{params.id|url}}",
+                "href": "/f/corp-strategy-survey-response?factorId={{params.id|url}}",
                 "text": {
                   "fa": "جدید: پاسخ نظرسنجی SWOT",
                   "en": "New: SWOT survey answer"
@@ -344,7 +344,7 @@
             "blocks": [
               {
                 "type": "link",
-                "href": "/f/corp-strategy-macro-strategy-create?internalFactorId={{params.id|url}}",
+                "href": "/f/corp-strategy-macro-strategy?internalFactorId={{params.id|url}}",
                 "text": {
                   "fa": "جدید: استراتژی کلان (عامل داخلی)",
                   "en": "New: Macro strategy (Internal factor)"
@@ -432,7 +432,7 @@
             "blocks": [
               {
                 "type": "link",
-                "href": "/f/corp-strategy-macro-strategy-create?externalFactorId={{params.id|url}}",
+                "href": "/f/corp-strategy-macro-strategy?externalFactorId={{params.id|url}}",
                 "text": {
                   "fa": "جدید: استراتژی کلان (عامل خارجی)",
                   "en": "New: Macro strategy (External factor)"
@@ -520,7 +520,7 @@
             "blocks": [
               {
                 "type": "link",
-                "href": "/f/corp-strategy-unit-strategy-create?internalFactorId={{params.id|url}}",
+                "href": "/f/corp-strategy-unit-strategy?internalFactorId={{params.id|url}}",
                 "text": {
                   "fa": "جدید: استراتژی واحد (عامل داخلی)",
                   "en": "New: Unit strategy (Internal factor)"
@@ -608,7 +608,7 @@
             "blocks": [
               {
                 "type": "link",
-                "href": "/f/corp-strategy-unit-strategy-create?externalFactorId={{params.id|url}}",
+                "href": "/f/corp-strategy-unit-strategy?externalFactorId={{params.id|url}}",
                 "text": {
                   "fa": "جدید: استراتژی واحد (عامل خارجی)",
                   "en": "New: Unit strategy (External factor)"

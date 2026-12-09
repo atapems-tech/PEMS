@@ -87,7 +87,7 @@
                 "fa": "ویرایش",
                 "en": "Edit"
               },
-              "url": "/f/supply-blocked-supplier-edit/{id}",
+              "url": "/f/supply-blocked-supplier/{id}",
               "method": "get"
             },
             {
@@ -106,7 +106,7 @@
           ]
         }
       ],
-      "newUrl": "/f/supply-blocked-supplier-create",
+      "newUrl": "/f/supply-blocked-supplier",
       "newLabel": {
         "fa": "جدید",
         "en": "New"

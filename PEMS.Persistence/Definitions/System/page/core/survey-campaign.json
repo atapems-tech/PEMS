@@ -97,13 +97,13 @@
                 "fa": "ویرایش",
                 "en": "Edit"
               },
-              "url": "/f/survey-campaign-edit/{id}",
+              "url": "/f/survey-campaign/{id}",
               "method": "get"
             }
           ]
         }
       ],
-      "newUrl": "/f/survey-campaign-create",
+      "newUrl": "/f/survey-campaign",
       "newLabel": {
         "fa": "دوره‌ی نظرسنجی جدید",
         "en": "New survey campaign"

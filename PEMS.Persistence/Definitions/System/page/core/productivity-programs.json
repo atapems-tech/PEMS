@@ -121,7 +121,7 @@
                 "en": "Edit",
                 "fa": "ویرایش"
               },
-              "url": "/f/productivity-program-edit/{id}",
+              "url": "/f/productivity-program/{id}",
               "method": "get"
             },
             {
@@ -140,7 +140,7 @@
           ]
         }
       ],
-      "newUrl": "/f/productivity-program-create",
+      "newUrl": "/f/productivity-program",
       "newLabel": {
         "en": "New transformation program",
         "fa": "برنامه‌ی تحول جدید"

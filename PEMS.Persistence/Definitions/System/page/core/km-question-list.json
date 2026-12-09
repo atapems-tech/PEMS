@@ -72,7 +72,7 @@
                 "fa": "ویرایش",
                 "en": "Edit"
               },
-              "url": "/f/km-question-edit/{id}",
+              "url": "/f/km-question/{id}",
               "method": "get"
             },
             {
@@ -91,7 +91,7 @@
           ]
         }
       ],
-      "newUrl": "/f/km-question-create",
+      "newUrl": "/f/km-question",
       "newLabel": {
         "fa": "جدید",
         "en": "New"

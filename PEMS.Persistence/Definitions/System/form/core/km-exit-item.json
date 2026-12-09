@@ -1,0 +1,99 @@
+{
+  "kind": "form",
+  "key": "km-exit-item",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ثبت بند چک‌لیست خروج",
+    "en": "New exit checklist item"
+  },
+  "description": {
+    "en": "New exit checklist item / Edit exit checklist item (one form, create and edit modes)",
+    "fa": "ثبت بند چک‌لیست خروج / ویرایش بند چک‌لیست خروج (یک فرم، حالت ایجاد و ویرایش)"
+  },
+  "payload": {
+    "id": "km-exit-item",
+    "openIn": "dialog",
+    "submitLabel": {
+      "fa": "ذخیره",
+      "en": "Save"
+    },
+    "columns": 2,
+    "warnOnLeave": true,
+    "fields": [
+      {
+        "name": "keyEmployeeId",
+        "label": {
+          "fa": "کارمند کلیدی",
+          "en": "Key employee"
+        },
+        "kind": "select",
+        "optionsFrom": "km-key-employee-options",
+        "required": true,
+        "messages": {
+          "required": {
+            "fa": "این فیلد الزامی است.",
+            "en": "This field is required."
+          }
+        }
+      },
+      {
+        "name": "checkId",
+        "label": {
+          "fa": "بند چک‌لیست",
+          "en": "Checklist item"
+        },
+        "kind": "select",
+        "optionsFrom": "km-exit-check-options",
+        "required": true,
+        "messages": {
+          "required": {
+            "fa": "این فیلد الزامی است.",
+            "en": "This field is required."
+          }
+        }
+      },
+      {
+        "name": "done",
+        "label": {
+          "fa": "انجام شد",
+          "en": "Done"
+        },
+        "kind": "switch"
+      },
+      {
+        "name": "confirmedBy",
+        "label": {
+          "fa": "تأییدکننده",
+          "en": "Confirmed by"
+        },
+        "kind": "select",
+        "optionsFrom": "km-user-options"
+      },
+      {
+        "name": "confirmedOn",
+        "label": {
+          "fa": "تاریخ تأیید",
+          "en": "Confirmed on"
+        },
+        "kind": "date"
+      }
+    ],
+    "modes": {
+      "create": {
+        "title": {
+          "fa": "ثبت بند چک‌لیست خروج",
+          "en": "New exit checklist item"
+        },
+        "actionKey": "km-exit-item-create"
+      },
+      "edit": {
+        "title": {
+          "fa": "ویرایش بند چک‌لیست خروج",
+          "en": "Edit exit checklist item"
+        },
+        "actionKey": "km-exit-item-edit"
+      }
+    }
+  }
+}

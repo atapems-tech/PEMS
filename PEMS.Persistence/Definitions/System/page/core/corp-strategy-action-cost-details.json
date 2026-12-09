@@ -86,7 +86,7 @@
             "blocks": [
               {
                 "type": "link",
-                "href": "/f/corp-strategy-action-cost-edit/{{params.id}}",
+                "href": "/f/corp-strategy-action-cost/{{params.id}}",
                 "text": {
                   "fa": "ویرایش",
                   "en": "Edit"

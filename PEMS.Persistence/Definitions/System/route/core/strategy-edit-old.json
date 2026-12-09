@@ -13,7 +13,7 @@
   },
   "payload": {
     "pattern": "MaintenanceStrategy/Edit/{id}",
-    "target": "/f/strategy-edit?id={id}",
+    "target": "/f/strategy?formMode=edit&id={id}",
     "permanent": false
   }
 }

@@ -1,0 +1,153 @@
+{
+  "kind": "form",
+  "key": "corp-strategy-statement",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ارکان جهت‌ساز جدید",
+    "en": "New direction statement"
+  },
+  "description": {
+    "en": "New direction statement / Edit: Direction statement (one form, create and edit modes)",
+    "fa": "ارکان جهت‌ساز جدید / ویرایش: ارکان جهت‌ساز (یک فرم، حالت ایجاد و ویرایش)"
+  },
+  "payload": {
+    "id": "corp-strategy-statement",
+    "openIn": "dialog",
+    "columns": 2,
+    "fields": [
+      {
+        "name": "unitCode",
+        "label": {
+          "fa": "کد واحد",
+          "en": "Unit code"
+        },
+        "kind": "text",
+        "maxLength": 30
+      },
+      {
+        "name": "unitId",
+        "label": {
+          "fa": "واحد سازمانی",
+          "en": "Organisation unit"
+        },
+        "kind": "select",
+        "optionsFrom": "corp-strategy-department-options"
+      },
+      {
+        "name": "kpiPrefix",
+        "label": {
+          "fa": "پیشوند بانک شاخص واحد",
+          "en": "Indicator bank prefix of the unit"
+        },
+        "kind": "text",
+        "maxLength": 20
+      },
+      {
+        "name": "vision",
+        "label": {
+          "fa": "چشم‌انداز (انگلیسی)",
+          "en": "Vision (English)"
+        },
+        "kind": "textarea",
+        "span": 2,
+        "maxLength": 2000
+      },
+      {
+        "name": "visionFa",
+        "label": {
+          "fa": "چشم‌انداز (فارسی)",
+          "en": "Vision (Persian)"
+        },
+        "kind": "textarea",
+        "span": 2,
+        "maxLength": 2000
+      },
+      {
+        "name": "mission",
+        "label": {
+          "fa": "مأموریت (انگلیسی)",
+          "en": "Mission (English)"
+        },
+        "kind": "textarea",
+        "span": 2,
+        "maxLength": 2000
+      },
+      {
+        "name": "missionFa",
+        "label": {
+          "fa": "مأموریت (فارسی)",
+          "en": "Mission (Persian)"
+        },
+        "kind": "textarea",
+        "span": 2,
+        "maxLength": 2000
+      },
+      {
+        "name": "values",
+        "label": {
+          "fa": "ارزش‌ها (انگلیسی)",
+          "en": "Values (English)"
+        },
+        "kind": "textarea",
+        "span": 2,
+        "maxLength": 2000
+      },
+      {
+        "name": "valuesFa",
+        "label": {
+          "fa": "ارزش‌ها (فارسی)",
+          "en": "Values (Persian)"
+        },
+        "kind": "textarea",
+        "span": 2,
+        "maxLength": 2000
+      },
+      {
+        "name": "policy",
+        "label": {
+          "fa": "خط‌مشی (انگلیسی)",
+          "en": "Policy (English)"
+        },
+        "kind": "textarea",
+        "span": 2,
+        "maxLength": 2000
+      },
+      {
+        "name": "policyFa",
+        "label": {
+          "fa": "خط‌مشی (فارسی)",
+          "en": "Policy (Persian)"
+        },
+        "kind": "textarea",
+        "span": 2,
+        "maxLength": 2000
+      }
+    ],
+    "modes": {
+      "create": {
+        "title": {
+          "fa": "ارکان جهت‌ساز جدید",
+          "en": "New direction statement"
+        },
+        "submitLabel": {
+          "fa": "ثبت",
+          "en": "Save"
+        },
+        "actionKey": "corp-strategy-statement-create"
+      },
+      "edit": {
+        "title": {
+          "fa": "ویرایش: ارکان جهت‌ساز",
+          "en": "Edit: Direction statement"
+        },
+        "submitLabel": {
+          "fa": "ذخیره",
+          "en": "Save"
+        },
+        "actionKey": "corp-strategy-statement-update",
+        "warnOnLeave": true
+      }
+    }
+  }
+}

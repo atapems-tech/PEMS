@@ -1,0 +1,125 @@
+{
+  "kind": "form",
+  "key": "corp-strategy-stakeholder-item",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "مورد ذی‌نفع جدید",
+    "en": "New stakeholder item"
+  },
+  "description": {
+    "en": "New stakeholder item / Edit: Stakeholder item (one form, create and edit modes)",
+    "fa": "مورد ذی‌نفع جدید / ویرایش: مورد ذی‌نفع (یک فرم، حالت ایجاد و ویرایش)"
+  },
+  "payload": {
+    "id": "corp-strategy-stakeholder-item",
+    "openIn": "dialog",
+    "columns": 2,
+    "fields": [
+      {
+        "name": "stakeholderId",
+        "label": {
+          "fa": "ذی‌نفع",
+          "en": "Stakeholder"
+        },
+        "kind": "select",
+        "optionsFrom": "corp-strategy-stakeholder-options",
+        "required": true
+      },
+      {
+        "name": "itemType",
+        "label": {
+          "fa": "نوع",
+          "en": "Type"
+        },
+        "kind": "select",
+        "optionsFrom": "corp-strategy-stakeholder-item-type-options",
+        "required": true
+      },
+      {
+        "name": "text",
+        "label": {
+          "fa": "شرح (انگلیسی)",
+          "en": "Description (English)"
+        },
+        "kind": "textarea",
+        "span": 2,
+        "required": true,
+        "maxLength": 2000
+      },
+      {
+        "name": "textFa",
+        "label": {
+          "fa": "شرح (فارسی)",
+          "en": "Description (Persian)"
+        },
+        "kind": "textarea",
+        "span": 2,
+        "required": true,
+        "maxLength": 2000
+      },
+      {
+        "name": "itemOwner",
+        "label": {
+          "fa": "متولی",
+          "en": "Owner"
+        },
+        "kind": "text",
+        "maxLength": 200
+      },
+      {
+        "name": "reviewPeriod",
+        "label": {
+          "fa": "دوره‌ی بازنگری",
+          "en": "Review period"
+        },
+        "kind": "select",
+        "optionsFrom": "corp-strategy-period-options"
+      },
+      {
+        "name": "mechanism",
+        "label": {
+          "fa": "سازوکار ارتباط",
+          "en": "Mechanism"
+        },
+        "kind": "text",
+        "maxLength": 400
+      },
+      {
+        "name": "priority",
+        "label": {
+          "fa": "اولویت",
+          "en": "Priority"
+        },
+        "kind": "number",
+        "min": 1,
+        "max": 5
+      }
+    ],
+    "modes": {
+      "create": {
+        "title": {
+          "fa": "مورد ذی‌نفع جدید",
+          "en": "New stakeholder item"
+        },
+        "submitLabel": {
+          "fa": "ثبت",
+          "en": "Save"
+        },
+        "actionKey": "corp-strategy-stakeholder-item-create"
+      },
+      "edit": {
+        "title": {
+          "fa": "ویرایش: مورد ذی‌نفع",
+          "en": "Edit: Stakeholder item"
+        },
+        "submitLabel": {
+          "fa": "ذخیره",
+          "en": "Save"
+        },
+        "actionKey": "corp-strategy-stakeholder-item-update",
+        "warnOnLeave": true
+      }
+    }
+  }
+}

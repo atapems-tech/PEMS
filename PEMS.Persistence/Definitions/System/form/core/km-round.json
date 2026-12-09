@@ -1,0 +1,143 @@
+{
+  "kind": "form",
+  "key": "km-round",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ثبت دور شناسایی دانش",
+    "en": "New identification round"
+  },
+  "description": {
+    "en": "New identification round / Edit identification round (one form, create and edit modes)",
+    "fa": "ثبت دور شناسایی دانش / ویرایش دور شناسایی دانش (یک فرم، حالت ایجاد و ویرایش)"
+  },
+  "payload": {
+    "id": "km-round",
+    "openIn": "dialog",
+    "submitLabel": {
+      "fa": "ذخیره",
+      "en": "Save"
+    },
+    "columns": 2,
+    "warnOnLeave": true,
+    "fields": [
+      {
+        "name": "code",
+        "label": {
+          "fa": "کد",
+          "en": "Code"
+        },
+        "kind": "text",
+        "maxLength": 30
+      },
+      {
+        "name": "unit",
+        "label": {
+          "fa": "واحد",
+          "en": "Unit"
+        },
+        "kind": "text",
+        "maxLength": 120,
+        "required": true,
+        "messages": {
+          "required": {
+            "fa": "این فیلد الزامی است.",
+            "en": "This field is required."
+          }
+        }
+      },
+      {
+        "name": "unitFa",
+        "label": {
+          "fa": "واحد (فارسی)",
+          "en": "Unit (Persian)"
+        },
+        "kind": "text",
+        "maxLength": 120,
+        "required": true,
+        "messages": {
+          "required": {
+            "fa": "این فیلد الزامی است.",
+            "en": "This field is required."
+          }
+        }
+      },
+      {
+        "name": "roundYear",
+        "label": {
+          "fa": "سال (شمسی)",
+          "en": "Year (Jalali)"
+        },
+        "kind": "number",
+        "min": 1300,
+        "max": 1600,
+        "required": true,
+        "messages": {
+          "required": {
+            "fa": "این فیلد الزامی است.",
+            "en": "This field is required."
+          }
+        }
+      },
+      {
+        "name": "reviewer",
+        "label": {
+          "fa": "بررسی‌کننده",
+          "en": "Reviewer"
+        },
+        "kind": "select",
+        "required": true,
+        "messages": {
+          "required": {
+            "fa": "این فیلد الزامی است.",
+            "en": "This field is required."
+          }
+        },
+        "optionsFrom": "km-user-options"
+      },
+      {
+        "name": "reviewDate",
+        "label": {
+          "fa": "تاریخ بررسی",
+          "en": "Review date"
+        },
+        "kind": "date",
+        "required": true,
+        "messages": {
+          "required": {
+            "fa": "این فیلد الزامی است.",
+            "en": "This field is required."
+          }
+        }
+      },
+      {
+        "name": "notes",
+        "label": {
+          "fa": "یادداشت",
+          "en": "Notes"
+        },
+        "kind": "textArea",
+        "span": 2
+      }
+    ],
+    "modes": {
+      "create": {
+        "title": {
+          "fa": "ثبت دور شناسایی دانش",
+          "en": "New identification round"
+        },
+        "actionKey": "km-round-create"
+      },
+      "edit": {
+        "title": {
+          "fa": "ویرایش دور شناسایی دانش",
+          "en": "Edit identification round"
+        },
+        "actionKey": "km-round-edit",
+        "fields": {
+          "code": null
+        }
+      }
+    }
+  }
+}

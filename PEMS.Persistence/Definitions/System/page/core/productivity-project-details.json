@@ -201,7 +201,7 @@
             "blocks": [
               {
                 "type": "link",
-                "href": "/f/productivity-project-edit/{{params.id}}",
+                "href": "/f/productivity-project/{{params.id}}",
                 "text": {
                   "en": "Edit",
                   "fa": "ویرایش"

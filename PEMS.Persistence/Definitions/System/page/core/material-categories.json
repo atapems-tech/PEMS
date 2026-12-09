@@ -80,7 +80,7 @@
                 "en": "Edit",
                 "fa": "ویرایش"
               },
-              "url": "/f/material-categories-edit/{id}",
+              "url": "/f/material-categories/{id}",
               "method": "get"
             },
             {
@@ -99,7 +99,7 @@
           ]
         }
       ],
-      "newUrl": "/f/material-categories-create",
+      "newUrl": "/f/material-categories",
       "newLabel": {
         "en": "New material category",
         "fa": "دسته‌بندی مواد جدید"

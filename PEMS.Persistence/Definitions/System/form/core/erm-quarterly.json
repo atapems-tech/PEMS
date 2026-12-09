@@ -1,0 +1,98 @@
+{
+  "kind": "form",
+  "key": "erm-quarterly",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "جدید: گزارش‌های فصلی تخصصی",
+    "en": "New: Specialist quarterly reports"
+  },
+  "description": {
+    "en": "New: Specialist quarterly reports / Edit: Specialist quarterly reports (one form, create and edit modes)",
+    "fa": "جدید: گزارش‌های فصلی تخصصی / ویرایش: گزارش‌های فصلی تخصصی (یک فرم، حالت ایجاد و ویرایش)"
+  },
+  "payload": {
+    "id": "erm-quarterly",
+    "openIn": "dialog",
+    "submitLabel": {
+      "fa": "ذخیره",
+      "en": "Save"
+    },
+    "columns": 2,
+    "warnOnLeave": true,
+    "fields": [
+      {
+        "name": "quarter",
+        "label": {
+          "fa": "فصل (مثلا ۱۴۰۴-۱)",
+          "en": "Quarter (e.g. 1404-Q1)"
+        },
+        "kind": "text",
+        "required": true,
+        "maxLength": 20
+      },
+      {
+        "name": "unitId",
+        "label": {
+          "fa": "حوزه‌ی تخصصی",
+          "en": "Specialist area"
+        },
+        "kind": "select",
+        "required": true,
+        "optionsFrom": "erm-unit-options"
+      },
+      {
+        "name": "reporter",
+        "label": {
+          "fa": "گزارش‌دهنده",
+          "en": "Reporter"
+        },
+        "kind": "select",
+        "optionsFrom": "erm-user-options"
+      },
+      {
+        "name": "highRisks",
+        "label": {
+          "fa": "ریسک‌های بالا",
+          "en": "High risks"
+        },
+        "kind": "textArea",
+        "span": 2
+      },
+      {
+        "name": "openActions",
+        "label": {
+          "fa": "اقدام‌های باز",
+          "en": "Open actions"
+        },
+        "kind": "textArea",
+        "span": 2
+      },
+      {
+        "name": "notes",
+        "label": {
+          "fa": "رخدادها و نکات",
+          "en": "Events and notes"
+        },
+        "kind": "textArea",
+        "span": 2
+      }
+    ],
+    "modes": {
+      "create": {
+        "title": {
+          "fa": "جدید: گزارش‌های فصلی تخصصی",
+          "en": "New: Specialist quarterly reports"
+        },
+        "actionKey": "erm-quarterly-create"
+      },
+      "edit": {
+        "title": {
+          "fa": "ویرایش: گزارش‌های فصلی تخصصی",
+          "en": "Edit: Specialist quarterly reports"
+        },
+        "actionKey": "erm-quarterly-update"
+      }
+    }
+  }
+}

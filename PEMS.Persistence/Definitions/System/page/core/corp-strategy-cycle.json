@@ -125,7 +125,7 @@
                 "fa": "ویرایش",
                 "en": "Edit"
               },
-              "url": "/f/corp-strategy-cycle-edit/{id}",
+              "url": "/f/corp-strategy-cycle/{id}",
               "method": "get"
             },
             {
@@ -144,7 +144,7 @@
           ]
         }
       ],
-      "newUrl": "/f/corp-strategy-cycle-create",
+      "newUrl": "/f/corp-strategy-cycle",
       "newLabel": {
         "fa": "دوره‌ی برنامه‌ریزی جدید",
         "en": "New planning cycle"

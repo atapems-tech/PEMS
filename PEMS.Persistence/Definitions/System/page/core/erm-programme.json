@@ -88,7 +88,7 @@
                 "fa": "ویرایش",
                 "en": "Edit"
               },
-              "url": "/f/erm-programme-edit/{id}",
+              "url": "/f/erm-programme/{id}",
               "method": "get"
             },
             {
@@ -107,7 +107,7 @@
           ]
         }
       ],
-      "newUrl": "/f/erm-programme-create",
+      "newUrl": "/f/erm-programme",
       "newLabel": {
         "fa": "جدید: اعلام ریسک برنامه‌ها",
         "en": "New: Programme risk declarations"

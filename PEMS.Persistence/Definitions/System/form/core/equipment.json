@@ -1,0 +1,333 @@
+{
+  "kind": "form",
+  "key": "equipment",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "New equipment",
+    "fa": "تجهیز جدید"
+  },
+  "description": {
+    "en": "New equipment / Edit equipment (one form, create and edit modes)",
+    "fa": "تجهیز جدید / ویرایش تجهیز (یک فرم، حالت ایجاد و ویرایش)"
+  },
+  "payload": {
+    "id": "equipment",
+    "columns": 2,
+    "warnOnLeave": true,
+    "fields": [
+      {
+        "name": "equipmentId",
+        "label": {
+          "en": "Equipment ID",
+          "fa": "شناسه تجهیز"
+        },
+        "kind": "number",
+        "required": true
+      },
+      {
+        "name": "tagNumber",
+        "label": {
+          "en": "Tag number",
+          "fa": "شماره تگ"
+        },
+        "kind": "text",
+        "required": true,
+        "maxLength": 100
+      },
+      {
+        "name": "name",
+        "kind": "text",
+        "required": true,
+        "maxLength": 200
+      },
+      {
+        "name": "equipmentType",
+        "kind": "text",
+        "required": true,
+        "maxLength": 100
+      },
+      {
+        "name": "status",
+        "label": {
+          "en": "Status",
+          "fa": "وضعیت"
+        },
+        "kind": "select",
+        "options": [
+          {
+            "value": "Active",
+            "label": {
+              "en": "Active",
+              "fa": "فعال"
+            }
+          },
+          {
+            "value": "Inactive",
+            "label": {
+              "en": "Inactive",
+              "fa": "غیرفعال"
+            }
+          },
+          {
+            "value": "Decommissioned",
+            "label": {
+              "en": "Decommissioned",
+              "fa": "از رده خارج"
+            }
+          },
+          {
+            "value": "UnderMaintenance",
+            "label": {
+              "en": "Under Maintenance",
+              "fa": "در حال تعمیر"
+            }
+          }
+        ]
+      },
+      {
+        "name": "projectId",
+        "label": {
+          "en": "Project",
+          "fa": "پروژه"
+        },
+        "kind": "select",
+        "required": true,
+        "optionsFrom": "equipment-project-options"
+      },
+      {
+        "name": "disciplineId",
+        "label": {
+          "en": "Discipline",
+          "fa": "دیسیپلین"
+        },
+        "kind": "select",
+        "required": true,
+        "optionsFrom": "equipment-discipline-options"
+      },
+      {
+        "name": "manufacturer",
+        "label": {
+          "en": "Manufacturer",
+          "fa": "سازنده"
+        },
+        "kind": "text",
+        "maxLength": 200
+      },
+      {
+        "name": "model",
+        "label": {
+          "en": "Model",
+          "fa": "مدل"
+        },
+        "kind": "text",
+        "maxLength": 200
+      },
+      {
+        "name": "serialNumber",
+        "label": {
+          "en": "Serial number",
+          "fa": "شماره سریال"
+        },
+        "kind": "text",
+        "maxLength": 200
+      },
+      {
+        "name": "area",
+        "label": {
+          "en": "Area / Unit",
+          "fa": "ناحیه / واحد"
+        },
+        "kind": "text",
+        "maxLength": 100
+      },
+      {
+        "name": "pidNumber",
+        "label": {
+          "en": "P&ID number",
+          "fa": "شماره P&ID"
+        },
+        "kind": "text",
+        "maxLength": 100
+      },
+      {
+        "name": "functionalLocationId",
+        "label": {
+          "en": "Functional location",
+          "fa": "محل عملکردی"
+        },
+        "kind": "select",
+        "optionsFrom": "asset-location-options"
+      },
+      {
+        "name": "parentEquipmentId",
+        "label": {
+          "en": "Parent equipment",
+          "fa": "تجهیز والد"
+        },
+        "kind": "select",
+        "optionsFrom": "equipment-options"
+      },
+      {
+        "name": "installationDate",
+        "label": {
+          "en": "Installation date",
+          "fa": "تاریخ نصب"
+        },
+        "kind": "date"
+      },
+      {
+        "name": "description",
+        "label": {
+          "en": "Description",
+          "fa": "توضیحات"
+        },
+        "kind": "textArea",
+        "maxLength": 2000
+      }
+    ],
+    "modes": {
+      "create": {
+        "openIn": "dialog",
+        "title": {
+          "en": "New equipment",
+          "fa": "تجهیز جدید"
+        },
+        "submitLabel": {
+          "en": "Save",
+          "fa": "ذخیره"
+        },
+        "actionKey": "equipment-create",
+        "fields": {
+          "equipmentId": null,
+          "tagNumber": {
+            "messages": {
+              "required": {
+                "en": "This field is required.",
+                "fa": "این فیلد الزامی است."
+              }
+            }
+          },
+          "name": {
+            "label": {
+              "en": "Name",
+              "fa": "نام"
+            },
+            "messages": {
+              "required": {
+                "en": "This field is required.",
+                "fa": "این فیلد الزامی است."
+              }
+            }
+          },
+          "equipmentType": {
+            "label": {
+              "en": "Type",
+              "fa": "نوع"
+            },
+            "messages": {
+              "required": {
+                "en": "This field is required.",
+                "fa": "این فیلد الزامی است."
+              }
+            }
+          },
+          "status": null,
+          "projectId": {
+            "messages": {
+              "required": {
+                "en": "This field is required.",
+                "fa": "این فیلد الزامی است."
+              }
+            }
+          },
+          "disciplineId": {
+            "messages": {
+              "required": {
+                "en": "This field is required.",
+                "fa": "این فیلد الزامی است."
+              }
+            }
+          },
+          "area": null,
+          "pidNumber": null,
+          "functionalLocationId": null,
+          "parentEquipmentId": null,
+          "installationDate": null
+        }
+      },
+      "edit": {
+        "title": {
+          "en": "Edit equipment",
+          "fa": "ویرایش تجهیز"
+        },
+        "submitLabel": {
+          "en": "Save changes",
+          "fa": "ذخیره تغییرات"
+        },
+        "actionKey": "equipment-edit",
+        "load": {
+          "model": "EquipmentPage",
+          "action": "GetForEdit",
+          "args": {
+            "id": "param:id"
+          }
+        },
+        "fields": {
+          "tagNumber": {
+            "messages": {
+              "required": {
+                "en": "Tag number is required.",
+                "fa": "شماره تگ الزامی است."
+              }
+            }
+          },
+          "name": {
+            "label": {
+              "en": "Name",
+              "fa": "نام تجهیز"
+            },
+            "messages": {
+              "required": {
+                "en": "Name is required.",
+                "fa": "نام تجهیز الزامی است."
+              }
+            }
+          },
+          "equipmentType": {
+            "label": {
+              "en": "Equipment type",
+              "fa": "نوع تجهیز"
+            },
+            "messages": {
+              "required": {
+                "en": "Equipment type is required.",
+                "fa": "نوع تجهیز الزامی است."
+              }
+            }
+          },
+          "projectId": {
+            "messages": {
+              "required": {
+                "en": "Project is required.",
+                "fa": "پروژه الزامی است."
+              }
+            }
+          },
+          "disciplineId": {
+            "messages": {
+              "required": {
+                "en": "Discipline is required.",
+                "fa": "دیسیپلین الزامی است."
+              }
+            }
+          },
+          "serialNumber": null,
+          "description": {
+            "span": 2
+          }
+        }
+      }
+    }
+  }
+}

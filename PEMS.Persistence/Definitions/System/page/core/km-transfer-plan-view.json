@@ -75,7 +75,7 @@
             "blocks": [
               {
                 "type": "link",
-                "href": "/f/km-transfer-plan-edit/{{params.id}}",
+                "href": "/f/km-transfer-plan/{{params.id}}",
                 "text": {
                   "fa": "ویرایش",
                   "en": "Edit"
@@ -83,7 +83,7 @@
               },
               {
                 "type": "link",
-                "href": "/f/km-transfer-step-create",
+                "href": "/f/km-transfer-step",
                 "text": {
                   "fa": "افزودن گام انتقال",
                   "en": "Add a transfer step"
@@ -179,7 +179,7 @@
                       "fa": "ویرایش",
                       "en": "Edit"
                     },
-                    "url": "/f/km-transfer-step-edit/{id}",
+                    "url": "/f/km-transfer-step/{id}",
                     "method": "get"
                   }
                 ]

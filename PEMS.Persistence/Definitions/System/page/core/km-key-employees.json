@@ -115,7 +115,7 @@
                 "fa": "ویرایش",
                 "en": "Edit"
               },
-              "url": "/f/km-key-employee-edit/{id}",
+              "url": "/f/km-key-employee/{id}",
               "method": "get"
             },
             {
@@ -134,7 +134,7 @@
           ]
         }
       ],
-      "newUrl": "/f/km-key-employee-create",
+      "newUrl": "/f/km-key-employee",
       "newLabel": {
         "fa": "جدید",
         "en": "New"

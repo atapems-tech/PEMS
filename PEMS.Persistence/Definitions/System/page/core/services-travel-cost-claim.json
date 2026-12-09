@@ -104,13 +104,13 @@
                 "fa": "ویرایش",
                 "en": "Edit"
               },
-              "url": "/f/services-travel-cost-claim-edit/{id}",
+              "url": "/f/services-travel-cost-claim/{id}",
               "method": "get"
             }
           ]
         }
       ],
-      "newUrl": "/f/services-travel-cost-claim-create",
+      "newUrl": "/f/services-travel-cost-claim",
       "newLabel": {
         "fa": "هزینه‌ی ایاب‌وذهاب جدید",
         "en": "New travel cost claim"

@@ -25,7 +25,7 @@
             "blocks": [
               {
                 "type": "link",
-                "href": "/f/services-staff-evaluation-line-create?evaluationId={{params.id}}",
+                "href": "/f/services-staff-evaluation-line?evaluationId={{params.id}}",
                 "text": {
                   "fa": "افزودن ردیف",
                   "en": "Add a row"
@@ -138,7 +138,7 @@
                       "fa": "ویرایش",
                       "en": "Edit"
                     },
-                    "url": "/f/services-staff-evaluation-line-edit/{id}",
+                    "url": "/f/services-staff-evaluation-line/{id}",
                     "method": "get"
                   },
                   {

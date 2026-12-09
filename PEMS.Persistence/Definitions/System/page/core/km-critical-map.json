@@ -131,7 +131,7 @@
                 "fa": "ویرایش",
                 "en": "Edit"
               },
-              "url": "/f/km-critical-item-edit/{id}",
+              "url": "/f/km-critical-item/{id}",
               "method": "get"
             },
             {
@@ -150,7 +150,7 @@
           ]
         }
       ],
-      "newUrl": "/f/km-critical-item-create",
+      "newUrl": "/f/km-critical-item",
       "newLabel": {
         "fa": "جدید",
         "en": "New"

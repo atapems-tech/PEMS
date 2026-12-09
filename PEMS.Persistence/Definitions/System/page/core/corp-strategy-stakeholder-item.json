@@ -116,7 +116,7 @@
                 "fa": "ویرایش",
                 "en": "Edit"
               },
-              "url": "/f/corp-strategy-stakeholder-item-edit/{id}",
+              "url": "/f/corp-strategy-stakeholder-item/{id}",
               "method": "get"
             },
             {
@@ -135,7 +135,7 @@
           ]
         }
       ],
-      "newUrl": "/f/corp-strategy-stakeholder-item-create",
+      "newUrl": "/f/corp-strategy-stakeholder-item",
       "newLabel": {
         "fa": "مورد ذی‌نفع جدید",
         "en": "New stakeholder item"

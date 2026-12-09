@@ -1,0 +1,81 @@
+{
+  "kind": "form",
+  "key": "erm-objective",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "جدید: ساختار شکست اهداف",
+    "en": "New: Objective breakdown structure"
+  },
+  "description": {
+    "en": "New: Objective breakdown structure / Edit: Objective breakdown structure (one form, create and edit modes)",
+    "fa": "جدید: ساختار شکست اهداف / ویرایش: ساختار شکست اهداف (یک فرم، حالت ایجاد و ویرایش)"
+  },
+  "payload": {
+    "id": "erm-objective",
+    "openIn": "dialog",
+    "submitLabel": {
+      "fa": "ذخیره",
+      "en": "Save"
+    },
+    "columns": 2,
+    "warnOnLeave": true,
+    "fields": [
+      {
+        "name": "code",
+        "label": {
+          "fa": "کد",
+          "en": "Code"
+        },
+        "kind": "text",
+        "required": true,
+        "maxLength": 20
+      },
+      {
+        "name": "title",
+        "label": {
+          "fa": "عنوان (انگلیسی)",
+          "en": "Title (English)"
+        },
+        "kind": "text",
+        "required": true,
+        "maxLength": 200
+      },
+      {
+        "name": "titleFa",
+        "label": {
+          "fa": "عنوان (فارسی)",
+          "en": "Title (Persian)"
+        },
+        "kind": "text",
+        "required": true,
+        "maxLength": 200
+      },
+      {
+        "name": "parentId",
+        "label": {
+          "fa": "والد",
+          "en": "Parent"
+        },
+        "kind": "select",
+        "optionsFrom": "erm-objective-options"
+      }
+    ],
+    "modes": {
+      "create": {
+        "title": {
+          "fa": "جدید: ساختار شکست اهداف",
+          "en": "New: Objective breakdown structure"
+        },
+        "actionKey": "erm-objective-create"
+      },
+      "edit": {
+        "title": {
+          "fa": "ویرایش: ساختار شکست اهداف",
+          "en": "Edit: Objective breakdown structure"
+        },
+        "actionKey": "erm-objective-update"
+      }
+    }
+  }
+}

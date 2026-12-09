@@ -82,7 +82,7 @@
                 "fa": "ویرایش",
                 "en": "Edit"
               },
-              "url": "/f/corp-strategy-objective-target-edit/{id}",
+              "url": "/f/corp-strategy-objective-target/{id}",
               "method": "get"
             },
             {
@@ -101,7 +101,7 @@
           ]
         }
       ],
-      "newUrl": "/f/corp-strategy-objective-target-create",
+      "newUrl": "/f/corp-strategy-objective-target",
       "newLabel": {
         "fa": "هدف سالانه جدید",
         "en": "New yearly target"

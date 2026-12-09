@@ -94,7 +94,7 @@
                 "fa": "ویرایش",
                 "en": "Edit"
               },
-              "url": "/f/supply-annual-plan-edit/{id}",
+              "url": "/f/supply-annual-plan/{id}",
               "method": "get"
             },
             {
@@ -113,7 +113,7 @@
           ]
         }
       ],
-      "newUrl": "/f/supply-annual-plan-create",
+      "newUrl": "/f/supply-annual-plan",
       "newLabel": {
         "fa": "جدید",
         "en": "New"

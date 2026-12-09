@@ -82,7 +82,7 @@
             "blocks": [
               {
                 "type": "link",
-                "href": "/f/productivity-value-edit/{{params.id}}",
+                "href": "/f/productivity-value/{{params.id}}",
                 "text": {
                   "en": "Edit",
                   "fa": "ویرایش"

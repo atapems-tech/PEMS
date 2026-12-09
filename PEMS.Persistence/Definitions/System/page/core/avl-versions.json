@@ -25,7 +25,7 @@
             "blocks": [
               {
                 "type": "link",
-                "href": "/f/avl-version-create",
+                "href": "/f/avl-version",
                 "text": {
                   "fa": "ثبت نسخه‌ی جدید AVL",
                   "en": "Register new AVL version"
@@ -155,7 +155,7 @@
                       "fa": "ویرایش",
                       "en": "Edit"
                     },
-                    "url": "/f/avl-version-edit/{id}",
+                    "url": "/f/avl-version/{id}",
                     "method": "get"
                   }
                 ]

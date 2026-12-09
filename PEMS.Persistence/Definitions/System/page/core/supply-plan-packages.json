@@ -153,7 +153,7 @@
                 "fa": "ویرایش",
                 "en": "Edit"
               },
-              "url": "/f/supply-plan-package-edit/{id}",
+              "url": "/f/supply-plan-package/{id}",
               "method": "get"
             },
             {
@@ -172,7 +172,7 @@
           ]
         }
       ],
-      "newUrl": "/f/supply-plan-package-create",
+      "newUrl": "/f/supply-plan-package",
       "newLabel": {
         "fa": "جدید",
         "en": "New"

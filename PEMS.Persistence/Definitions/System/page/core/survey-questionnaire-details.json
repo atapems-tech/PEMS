@@ -25,7 +25,7 @@
             "blocks": [
               {
                 "type": "link",
-                "href": "/f/survey-question-create?questionnaireId={{params.id}}",
+                "href": "/f/survey-question?questionnaireId={{params.id}}",
                 "text": {
                   "fa": "افزودن پرسش",
                   "en": "Add a question"
@@ -130,7 +130,7 @@
                       "fa": "ویرایش",
                       "en": "Edit"
                     },
-                    "url": "/f/survey-question-edit/{id}",
+                    "url": "/f/survey-question/{id}",
                     "method": "get"
                   },
                   {

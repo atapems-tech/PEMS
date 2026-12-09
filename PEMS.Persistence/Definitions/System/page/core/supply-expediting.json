@@ -166,7 +166,7 @@
                 "fa": "ویرایش",
                 "en": "Edit"
               },
-              "url": "/f/supply-expediting-report-edit/{id}",
+              "url": "/f/supply-expediting-report/{id}",
               "method": "get"
             },
             {
@@ -185,7 +185,7 @@
           ]
         }
       ],
-      "newUrl": "/f/supply-expediting-report-create",
+      "newUrl": "/f/supply-expediting-report",
       "newLabel": {
         "fa": "جدید",
         "en": "New"

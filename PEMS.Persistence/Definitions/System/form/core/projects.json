@@ -1,0 +1,204 @@
+{
+  "kind": "form",
+  "key": "projects",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Create project",
+    "fa": "ایجاد پروژه"
+  },
+  "description": {
+    "en": "Create project / Edit project (one form, create and edit modes)",
+    "fa": "ایجاد پروژه / ویرایش پروژه (یک فرم، حالت ایجاد و ویرایش)"
+  },
+  "payload": {
+    "id": "projects",
+    "columns": 2,
+    "warnOnLeave": true,
+    "fields": [
+      {
+        "name": "projectCode",
+        "label": {
+          "en": "Project code",
+          "fa": "کد پروژه"
+        },
+        "kind": "text",
+        "maxLength": 50,
+        "required": true,
+        "messages": {
+          "required": {
+            "en": "Project code is required.",
+            "fa": "کد پروژه الزامی است."
+          }
+        }
+      },
+      {
+        "name": "projectName",
+        "label": {
+          "en": "Project name",
+          "fa": "نام پروژه"
+        },
+        "kind": "text",
+        "maxLength": 200,
+        "required": true,
+        "messages": {
+          "required": {
+            "en": "Project name is required.",
+            "fa": "نام پروژه الزامی است."
+          }
+        }
+      },
+      {
+        "name": "clientName",
+        "label": {
+          "en": "Client",
+          "fa": "کارفرما"
+        },
+        "kind": "text",
+        "maxLength": 200
+      },
+      {
+        "name": "location",
+        "label": {
+          "en": "Location",
+          "fa": "محل"
+        },
+        "kind": "text",
+        "maxLength": 200
+      },
+      {
+        "name": "startDate",
+        "label": {
+          "en": "Start date",
+          "fa": "تاریخ شروع"
+        },
+        "kind": "date"
+      },
+      {
+        "name": "endDate",
+        "label": {
+          "en": "End date",
+          "fa": "تاریخ پایان"
+        },
+        "kind": "date"
+      },
+      {
+        "name": "status",
+        "label": {
+          "en": "Status",
+          "fa": "وضعیت"
+        },
+        "kind": "select",
+        "options": [
+          {
+            "value": "Planning",
+            "label": {
+              "en": "Planning",
+              "fa": "برنامه‌ریزی"
+            }
+          },
+          {
+            "value": "Active",
+            "label": {
+              "en": "Active",
+              "fa": "فعال"
+            }
+          },
+          {
+            "value": "Completed",
+            "label": {
+              "en": "Completed",
+              "fa": "تکمیل‌شده"
+            }
+          },
+          {
+            "value": "Cancelled",
+            "label": {
+              "en": "Cancelled",
+              "fa": "لغوشده"
+            }
+          }
+        ],
+        "required": true,
+        "messages": {
+          "required": {
+            "en": "Status is required.",
+            "fa": "وضعیت الزامی است."
+          }
+        }
+      },
+      {
+        "name": "plantCode",
+        "label": {
+          "en": "Plant Code",
+          "fa": "کد پلنت"
+        },
+        "kind": "text",
+        "maxLength": 10,
+        "helpText": {
+          "en": "e.g. J - VDR document numbering",
+          "fa": "مثلاً J - شماره‌گذاری مدارک VDR"
+        }
+      },
+      {
+        "name": "unitCode",
+        "label": {
+          "en": "Unit Code",
+          "fa": "کد واحد"
+        },
+        "kind": "text",
+        "maxLength": 10,
+        "helpText": {
+          "en": "e.g. 85 - transmittal/VDR numbering",
+          "fa": "مثلاً 85 - شماره‌گذاری ترانسمیتال/VDR"
+        }
+      },
+      {
+        "name": "jobNumber",
+        "label": {
+          "en": "Job Number",
+          "fa": "شماره کار"
+        },
+        "kind": "text",
+        "maxLength": 20,
+        "helpText": {
+          "en": "e.g. 3863 - Vendor-format VDR numbering",
+          "fa": "مثلاً 3863 - شماره‌گذاری VDR با قالب فروشنده"
+        }
+      }
+    ],
+    "modes": {
+      "create": {
+        "title": {
+          "en": "New project",
+          "fa": "پروژه جدید"
+        },
+        "submitLabel": {
+          "en": "Create",
+          "fa": "ایجاد"
+        },
+        "actionKey": "projects-create",
+        "fields": {
+          "plantCode": null,
+          "unitCode": null,
+          "jobNumber": null
+        },
+        "pageTitle": {
+          "en": "Create project",
+          "fa": "ایجاد پروژه"
+        }
+      },
+      "edit": {
+        "title": {
+          "en": "Edit project",
+          "fa": "ویرایش پروژه"
+        },
+        "submitLabel": {
+          "en": "Save",
+          "fa": "ذخیره"
+        },
+        "actionKey": "projects-edit"
+      }
+    }
+  }
+}

@@ -1,0 +1,87 @@
+{
+  "kind": "form",
+  "key": "services-pantry-checklist",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "چک‌لیست آبدارخانه‌ی جدید",
+    "en": "New pantry checklist"
+  },
+  "description": {
+    "en": "New pantry checklist / Edit: Pantry checklist (one form, create and edit modes)",
+    "fa": "چک‌لیست آبدارخانه‌ی جدید / ویرایش: چک‌لیست آبدارخانه (یک فرم، حالت ایجاد و ویرایش)"
+  },
+  "payload": {
+    "id": "services-pantry-checklist",
+    "openIn": "dialog",
+    "columns": 2,
+    "warnOnLeave": true,
+    "fields": [
+      {
+        "name": "period",
+        "label": {
+          "fa": "ماه (yyyy-mm)",
+          "en": "Month (yyyy-mm)"
+        },
+        "kind": "text",
+        "maxLength": 7,
+        "required": true
+      },
+      {
+        "name": "staffName",
+        "label": {
+          "fa": "نیروی آبدارخانه",
+          "en": "Pantry staff"
+        },
+        "kind": "text",
+        "maxLength": 100,
+        "required": true
+      },
+      {
+        "name": "pantry",
+        "label": {
+          "fa": "آبدارخانه",
+          "en": "Pantry"
+        },
+        "kind": "text",
+        "maxLength": 150,
+        "required": true,
+        "span": 2
+      },
+      {
+        "name": "note",
+        "label": {
+          "fa": "توضیح",
+          "en": "Note"
+        },
+        "kind": "text",
+        "maxLength": 400,
+        "span": 2
+      }
+    ],
+    "modes": {
+      "create": {
+        "title": {
+          "fa": "چک‌لیست آبدارخانه‌ی جدید",
+          "en": "New pantry checklist"
+        },
+        "submitLabel": {
+          "fa": "ثبت",
+          "en": "Submit"
+        },
+        "actionKey": "services-pantry-checklist-create"
+      },
+      "edit": {
+        "title": {
+          "fa": "ویرایش: چک‌لیست آبدارخانه",
+          "en": "Edit: Pantry checklist"
+        },
+        "submitLabel": {
+          "fa": "ذخیره",
+          "en": "Save"
+        },
+        "actionKey": "services-pantry-checklist-edit"
+      }
+    }
+  }
+}

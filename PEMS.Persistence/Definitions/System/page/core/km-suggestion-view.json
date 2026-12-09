@@ -283,7 +283,7 @@
             "blocks": [
               {
                 "type": "link",
-                "href": "/f/km-suggestion-edit/{{params.id}}",
+                "href": "/f/km-suggestion/{{params.id}}",
                 "text": {
                   "fa": "ویرایش",
                   "en": "Edit"
@@ -291,7 +291,7 @@
               },
               {
                 "type": "link",
-                "href": "/f/km-suggestion-score-create",
+                "href": "/f/km-suggestion-score",
                 "text": {
                   "fa": "افزودن امتیاز معیار",
                   "en": "Add a criterion score"
@@ -362,7 +362,7 @@
                       "fa": "ویرایش",
                       "en": "Edit"
                     },
-                    "url": "/f/km-suggestion-score-edit/{id}",
+                    "url": "/f/km-suggestion-score/{id}",
                     "method": "get"
                   }
                 ]

@@ -97,7 +97,7 @@
                 "fa": "ویرایش",
                 "en": "Edit"
               },
-              "url": "/f/erm-initiative-edit/{id}",
+              "url": "/f/erm-initiative/{id}",
               "method": "get"
             },
             {
@@ -116,7 +116,7 @@
           ]
         }
       ],
-      "newUrl": "/f/erm-initiative-create",
+      "newUrl": "/f/erm-initiative",
       "newLabel": {
         "fa": "جدید: اقدام‌های ارتقای بلوغ",
         "en": "New: Maturity improvement initiatives"

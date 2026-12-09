@@ -88,7 +88,7 @@
                 "fa": "ویرایش",
                 "en": "Edit"
               },
-              "url": "/f/erm-event-edit/{id}",
+              "url": "/f/erm-event/{id}",
               "method": "get"
             },
             {
@@ -107,7 +107,7 @@
           ]
         }
       ],
-      "newUrl": "/f/erm-event-create",
+      "newUrl": "/f/erm-event",
       "newLabel": {
         "fa": "جدید: رخدادها و زیان‌ها",
         "en": "New: Risk events and losses"

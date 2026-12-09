@@ -61,7 +61,7 @@
         "en": "Back to the list",
         "fa": "بازگشت به فهرست"
       },
-      "editUrl": "/f/storage-locations-edit",
+      "editUrl": "/f/storage-locations",
       "editLabel": {
         "en": "Edit",
         "fa": "ویرایش"

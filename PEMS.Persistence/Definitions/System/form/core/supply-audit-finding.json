@@ -1,0 +1,109 @@
+{
+  "kind": "form",
+  "key": "supply-audit-finding",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "یافته‌ی ممیزی تأمین‌کننده جدید",
+    "en": "New supplier audit finding"
+  },
+  "description": {
+    "en": "New supplier audit finding / Edit supplier audit finding (one form, create and edit modes)",
+    "fa": "یافته‌ی ممیزی تأمین‌کننده جدید / ویرایش یافته‌ی ممیزی تأمین‌کننده (یک فرم، حالت ایجاد و ویرایش)"
+  },
+  "payload": {
+    "id": "supply-audit-finding",
+    "openIn": "dialog",
+    "columns": 2,
+    "fields": [
+      {
+        "name": "auditId",
+        "label": {
+          "fa": "ممیزی",
+          "en": "Audit"
+        },
+        "kind": "select",
+        "optionsFrom": "supply-supplier-audit-options",
+        "required": true
+      },
+      {
+        "name": "finding",
+        "label": {
+          "fa": "یافته",
+          "en": "Finding"
+        },
+        "kind": "textArea",
+        "span": 2,
+        "required": true
+      },
+      {
+        "name": "severityId",
+        "label": {
+          "fa": "شدت",
+          "en": "Severity"
+        },
+        "kind": "select",
+        "optionsFrom": "supply-code-finding-severity-options",
+        "required": true
+      },
+      {
+        "name": "action",
+        "label": {
+          "fa": "اقدام اصلاحی",
+          "en": "Corrective action"
+        },
+        "kind": "textArea",
+        "span": 2
+      },
+      {
+        "name": "actionOwner",
+        "label": {
+          "fa": "مسئول اقدام",
+          "en": "Action owner"
+        },
+        "kind": "text"
+      },
+      {
+        "name": "dueDate",
+        "label": {
+          "fa": "مهلت",
+          "en": "Due date"
+        },
+        "kind": "date"
+      },
+      {
+        "name": "closed",
+        "label": {
+          "fa": "بسته‌شده",
+          "en": "Closed"
+        },
+        "kind": "checkbox"
+      }
+    ],
+    "modes": {
+      "create": {
+        "title": {
+          "fa": "یافته‌ی ممیزی تأمین‌کننده جدید",
+          "en": "New supplier audit finding"
+        },
+        "submitLabel": {
+          "fa": "ثبت",
+          "en": "Save"
+        },
+        "actionKey": "supply-audit-finding-create"
+      },
+      "edit": {
+        "title": {
+          "fa": "ویرایش یافته‌ی ممیزی تأمین‌کننده",
+          "en": "Edit supplier audit finding"
+        },
+        "submitLabel": {
+          "fa": "ذخیره",
+          "en": "Save"
+        },
+        "actionKey": "supply-audit-finding-edit",
+        "warnOnLeave": true
+      }
+    }
+  }
+}

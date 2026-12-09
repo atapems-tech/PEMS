@@ -105,7 +105,7 @@
             "blocks": [
               {
                 "type": "link",
-                "href": "/f/job-plan-edit?jobPlanId={{params.id}}",
+                "href": "/f/job-plan?formMode=edit&jobPlanId={{params.id}}",
                 "text": {
                   "en": "Edit",
                   "fa": "ویرایش"

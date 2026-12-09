@@ -97,7 +97,7 @@
                 "fa": "ویرایش",
                 "en": "Edit"
               },
-              "url": "/f/km-transfer-plan-edit/{id}",
+              "url": "/f/km-transfer-plan/{id}",
               "method": "get"
             },
             {
@@ -116,7 +116,7 @@
           ]
         }
       ],
-      "newUrl": "/f/km-transfer-plan-create",
+      "newUrl": "/f/km-transfer-plan",
       "newLabel": {
         "fa": "جدید",
         "en": "New"

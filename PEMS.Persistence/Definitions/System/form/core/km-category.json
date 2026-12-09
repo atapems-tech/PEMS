@@ -1,0 +1,100 @@
+{
+  "kind": "form",
+  "key": "km-category",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ثبت دسته‌های دانش",
+    "en": "New knowledge categories"
+  },
+  "description": {
+    "en": "New knowledge categories / Edit knowledge categories (one form, create and edit modes)",
+    "fa": "ثبت دسته‌های دانش / ویرایش دسته‌های دانش (یک فرم، حالت ایجاد و ویرایش)"
+  },
+  "payload": {
+    "id": "km-category",
+    "openIn": "dialog",
+    "submitLabel": {
+      "fa": "ذخیره",
+      "en": "Save"
+    },
+    "columns": 2,
+    "warnOnLeave": true,
+    "fields": [
+      {
+        "name": "code",
+        "label": {
+          "fa": "کد",
+          "en": "Code"
+        },
+        "kind": "text",
+        "maxLength": 30,
+        "required": true,
+        "messages": {
+          "required": {
+            "fa": "این فیلد الزامی است.",
+            "en": "This field is required."
+          }
+        }
+      },
+      {
+        "name": "title",
+        "label": {
+          "fa": "عنوان",
+          "en": "Title"
+        },
+        "kind": "text",
+        "maxLength": 200,
+        "required": true,
+        "messages": {
+          "required": {
+            "fa": "این فیلد الزامی است.",
+            "en": "This field is required."
+          }
+        }
+      },
+      {
+        "name": "titleFa",
+        "label": {
+          "fa": "عنوان (فارسی)",
+          "en": "Title (Persian)"
+        },
+        "kind": "text",
+        "maxLength": 200,
+        "required": true,
+        "messages": {
+          "required": {
+            "fa": "این فیلد الزامی است.",
+            "en": "This field is required."
+          }
+        }
+      },
+      {
+        "name": "priority",
+        "label": {
+          "fa": "اولویت (۱ بالاترین)",
+          "en": "Priority (1 highest)"
+        },
+        "kind": "number",
+        "min": 1,
+        "max": 3
+      }
+    ],
+    "modes": {
+      "create": {
+        "title": {
+          "fa": "ثبت دسته‌های دانش",
+          "en": "New knowledge categories"
+        },
+        "actionKey": "km-category-create"
+      },
+      "edit": {
+        "title": {
+          "fa": "ویرایش دسته‌های دانش",
+          "en": "Edit knowledge categories"
+        },
+        "actionKey": "km-category-edit"
+      }
+    }
+  }
+}

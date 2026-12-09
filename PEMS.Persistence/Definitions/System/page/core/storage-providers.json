@@ -114,7 +114,7 @@
                 "en": "Edit",
                 "fa": "ویرایش"
               },
-              "url": "/f/storage-providers-edit/{id}",
+              "url": "/f/storage-providers/{id}",
               "method": "get"
             },
             {
@@ -189,7 +189,7 @@
           ]
         }
       ],
-      "newUrl": "/f/storage-providers-create",
+      "newUrl": "/f/storage-providers",
       "newLabel": {
         "en": "New storage provider",
         "fa": "ارائه‌دهنده‌ی ذخیره‌سازی جدید"

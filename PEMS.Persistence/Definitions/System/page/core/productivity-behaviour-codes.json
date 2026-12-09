@@ -80,7 +80,7 @@
                 "en": "Edit",
                 "fa": "ویرایش"
               },
-              "url": "/f/productivity-behaviour-code-edit/{id}",
+              "url": "/f/productivity-behaviour-code/{id}",
               "method": "get"
             },
             {
@@ -99,7 +99,7 @@
           ]
         }
       ],
-      "newUrl": "/f/productivity-behaviour-code-create",
+      "newUrl": "/f/productivity-behaviour-code",
       "newLabel": {
         "en": "New behaviour code",
         "fa": "کد رفتاری جدید"

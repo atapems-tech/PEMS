@@ -80,7 +80,7 @@
                 "fa": "ویرایش",
                 "en": "Edit"
               },
-              "url": "/f/corp-strategy-statement-edit/{id}",
+              "url": "/f/corp-strategy-statement/{id}",
               "method": "get"
             },
             {
@@ -99,7 +99,7 @@
           ]
         }
       ],
-      "newUrl": "/f/corp-strategy-statement-create",
+      "newUrl": "/f/corp-strategy-statement",
       "newLabel": {
         "fa": "ارکان جهت‌ساز جدید",
         "en": "New direction statement"

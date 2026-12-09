@@ -113,13 +113,13 @@
                 "fa": "ویرایش",
                 "en": "Edit"
               },
-              "url": "/f/services-taxi-request-edit/{id}",
+              "url": "/f/services-taxi-request/{id}",
               "method": "get"
             }
           ]
         }
       ],
-      "newUrl": "/f/services-taxi-request-create",
+      "newUrl": "/f/services-taxi-request",
       "newLabel": {
         "fa": "درخواست آژانس جدید",
         "en": "New taxi request"

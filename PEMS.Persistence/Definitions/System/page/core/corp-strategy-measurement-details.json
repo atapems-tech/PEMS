@@ -176,7 +176,7 @@
             "blocks": [
               {
                 "type": "link",
-                "href": "/f/corp-strategy-measurement-edit/{{params.id}}",
+                "href": "/f/corp-strategy-measurement/{{params.id}}",
                 "text": {
                   "fa": "ویرایش",
                   "en": "Edit"
@@ -273,7 +273,7 @@
             "blocks": [
               {
                 "type": "link",
-                "href": "/f/corp-strategy-corrective-action-create?measurementId={{params.id|url}}",
+                "href": "/f/corp-strategy-corrective-action?measurementId={{params.id|url}}",
                 "text": {
                   "fa": "جدید: اقدام اصلاحی",
                   "en": "New: Corrective action"

@@ -123,7 +123,7 @@
                 "fa": "ویرایش",
                 "en": "Edit"
               },
-              "url": "/f/corp-strategy-action-edit/{id}",
+              "url": "/f/corp-strategy-action/{id}",
               "method": "get"
             },
             {
@@ -142,7 +142,7 @@
           ]
         }
       ],
-      "newUrl": "/f/corp-strategy-action-create",
+      "newUrl": "/f/corp-strategy-action",
       "newLabel": {
         "fa": "اقدام جدید",
         "en": "New action"

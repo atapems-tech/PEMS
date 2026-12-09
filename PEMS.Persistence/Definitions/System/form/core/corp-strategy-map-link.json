@@ -1,0 +1,86 @@
+{
+  "kind": "form",
+  "key": "corp-strategy-map-link",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "پیوند نقشه‌ی استراتژی جدید",
+    "en": "New strategy map link"
+  },
+  "description": {
+    "en": "New strategy map link / Edit: Strategy map link (one form, create and edit modes)",
+    "fa": "پیوند نقشه‌ی استراتژی جدید / ویرایش: پیوند نقشه‌ی استراتژی (یک فرم، حالت ایجاد و ویرایش)"
+  },
+  "payload": {
+    "id": "corp-strategy-map-link",
+    "openIn": "dialog",
+    "columns": 2,
+    "fields": [
+      {
+        "name": "fromObjectiveId",
+        "label": {
+          "fa": "از هدف",
+          "en": "From objective"
+        },
+        "kind": "select",
+        "optionsFrom": "corp-strategy-objective-options",
+        "required": true
+      },
+      {
+        "name": "toObjectiveId",
+        "label": {
+          "fa": "به هدف",
+          "en": "To objective"
+        },
+        "kind": "select",
+        "optionsFrom": "corp-strategy-objective-options",
+        "required": true
+      },
+      {
+        "name": "logic",
+        "label": {
+          "fa": "منطق علّی (انگلیسی)",
+          "en": "Cause-effect logic (English)"
+        },
+        "kind": "textarea",
+        "span": 2,
+        "maxLength": 2000
+      },
+      {
+        "name": "logicFa",
+        "label": {
+          "fa": "منطق علّی (فارسی)",
+          "en": "Cause-effect logic (Persian)"
+        },
+        "kind": "textarea",
+        "span": 2,
+        "maxLength": 2000
+      }
+    ],
+    "modes": {
+      "create": {
+        "title": {
+          "fa": "پیوند نقشه‌ی استراتژی جدید",
+          "en": "New strategy map link"
+        },
+        "submitLabel": {
+          "fa": "ثبت",
+          "en": "Save"
+        },
+        "actionKey": "corp-strategy-map-link-create"
+      },
+      "edit": {
+        "title": {
+          "fa": "ویرایش: پیوند نقشه‌ی استراتژی",
+          "en": "Edit: Strategy map link"
+        },
+        "submitLabel": {
+          "fa": "ذخیره",
+          "en": "Save"
+        },
+        "actionKey": "corp-strategy-map-link-update",
+        "warnOnLeave": true
+      }
+    }
+  }
+}

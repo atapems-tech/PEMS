@@ -89,7 +89,7 @@
                 "fa": "ویرایش",
                 "en": "Edit"
               },
-              "url": "/f/corp-strategy-unit-importance-edit/{id}",
+              "url": "/f/corp-strategy-unit-importance/{id}",
               "method": "get"
             },
             {
@@ -108,7 +108,7 @@
           ]
         }
       ],
-      "newUrl": "/f/corp-strategy-unit-importance-create",
+      "newUrl": "/f/corp-strategy-unit-importance",
       "newLabel": {
         "fa": "اهمیت هدف از دید واحد جدید",
         "en": "New objective importance by unit"

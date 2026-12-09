@@ -93,7 +93,7 @@
                 "fa": "ویرایش",
                 "en": "Edit"
               },
-              "url": "/f/supply-purchase-model-edit/{id}",
+              "url": "/f/supply-purchase-model/{id}",
               "method": "get"
             },
             {
@@ -112,7 +112,7 @@
           ]
         }
       ],
-      "newUrl": "/f/supply-purchase-model-create",
+      "newUrl": "/f/supply-purchase-model",
       "newLabel": {
         "fa": "جدید",
         "en": "New"

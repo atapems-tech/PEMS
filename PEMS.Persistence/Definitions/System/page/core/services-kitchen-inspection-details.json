@@ -25,7 +25,7 @@
             "blocks": [
               {
                 "type": "link",
-                "href": "/f/services-kitchen-inspection-line-create?inspectionId={{params.id}}",
+                "href": "/f/services-kitchen-inspection-line?inspectionId={{params.id}}",
                 "text": {
                   "fa": "افزودن ردیف",
                   "en": "Add a row"
@@ -136,7 +136,7 @@
                       "fa": "ویرایش",
                       "en": "Edit"
                     },
-                    "url": "/f/services-kitchen-inspection-line-edit/{id}",
+                    "url": "/f/services-kitchen-inspection-line/{id}",
                     "method": "get"
                   },
                   {

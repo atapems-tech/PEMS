@@ -89,7 +89,7 @@
             "blocks": [
               {
                 "type": "link",
-                "href": "/f/km-key-employee-edit/{{params.id}}",
+                "href": "/f/km-key-employee/{{params.id}}",
                 "text": {
                   "fa": "ویرایش",
                   "en": "Edit"
@@ -97,7 +97,7 @@
               },
               {
                 "type": "link",
-                "href": "/f/km-key-knowledge-create",
+                "href": "/f/km-key-knowledge",
                 "text": {
                   "fa": "افزودن دانش در اختیار",
                   "en": "Add knowledge held"
@@ -105,7 +105,7 @@
               },
               {
                 "type": "link",
-                "href": "/f/km-exit-item-create",
+                "href": "/f/km-exit-item",
                 "text": {
                   "fa": "افزودن بند چک‌لیست",
                   "en": "Add a checklist line"
@@ -167,7 +167,7 @@
                       "fa": "ویرایش",
                       "en": "Edit"
                     },
-                    "url": "/f/km-key-knowledge-edit/{id}",
+                    "url": "/f/km-key-knowledge/{id}",
                     "method": "get"
                   }
                 ]
@@ -238,7 +238,7 @@
                       "fa": "ویرایش",
                       "en": "Edit"
                     },
-                    "url": "/f/km-exit-item-edit/{id}",
+                    "url": "/f/km-exit-item/{id}",
                     "method": "get"
                   }
                 ]

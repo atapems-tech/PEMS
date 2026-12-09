@@ -1,0 +1,99 @@
+{
+  "kind": "form",
+  "key": "productivity-program-indicator",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "New program indicator",
+    "fa": "شاخص برنامه جدید"
+  },
+  "description": {
+    "en": "New program indicator / Edit program indicator (one form, create and edit modes)",
+    "fa": "شاخص برنامه جدید / ویرایش شاخص برنامه (یک فرم، حالت ایجاد و ویرایش)"
+  },
+  "payload": {
+    "id": "productivity-program-indicator",
+    "openIn": "dialog",
+    "columns": 2,
+    "fields": [
+      {
+        "name": "programId",
+        "label": {
+          "en": "Program",
+          "fa": "برنامه"
+        },
+        "kind": "select",
+        "required": true,
+        "optionsFrom": "productivity-program-options"
+      },
+      {
+        "name": "indicatorName",
+        "label": {
+          "en": "Indicator",
+          "fa": "شاخص"
+        },
+        "kind": "text",
+        "required": true,
+        "maxLength": 200
+      },
+      {
+        "name": "baseline",
+        "label": {
+          "en": "Baseline",
+          "fa": "مبنا"
+        },
+        "kind": "number"
+      },
+      {
+        "name": "target",
+        "label": {
+          "en": "Target",
+          "fa": "هدف"
+        },
+        "kind": "number"
+      },
+      {
+        "name": "current",
+        "label": {
+          "en": "Current value",
+          "fa": "مقدار فعلی"
+        },
+        "kind": "number"
+      },
+      {
+        "name": "strategicLink",
+        "label": {
+          "en": "Strategic action or goal",
+          "fa": "اقدام یا هدف استراتژیک"
+        },
+        "kind": "text",
+        "maxLength": 100
+      }
+    ],
+    "modes": {
+      "create": {
+        "title": {
+          "en": "New program indicator",
+          "fa": "شاخص برنامه جدید"
+        },
+        "submitLabel": {
+          "en": "Save",
+          "fa": "ثبت"
+        },
+        "actionKey": "productivity-program-indicator-create"
+      },
+      "edit": {
+        "title": {
+          "en": "Edit program indicator",
+          "fa": "ویرایش شاخص برنامه"
+        },
+        "submitLabel": {
+          "en": "Save",
+          "fa": "ذخیره"
+        },
+        "actionKey": "productivity-program-indicator-edit",
+        "warnOnLeave": true
+      }
+    }
+  }
+}

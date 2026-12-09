@@ -154,7 +154,7 @@
                 "fa": "ویرایش",
                 "en": "Edit"
               },
-              "url": "/f/km-bank-item-edit/{id}",
+              "url": "/f/km-bank-item/{id}",
               "method": "get"
             },
             {
@@ -173,7 +173,7 @@
           ]
         }
       ],
-      "newUrl": "/f/km-bank-item-create",
+      "newUrl": "/f/km-bank-item",
       "newLabel": {
         "fa": "جدید",
         "en": "New"

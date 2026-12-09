@@ -142,7 +142,7 @@
               },
               {
                 "type": "link",
-                "href": "/f/mechanical-equipment-edit/{{params.id}}",
+                "href": "/f/mechanical-equipment/{{params.id}}",
                 "text": {
                   "en": "Edit",
                   "fa": "ویرایش"

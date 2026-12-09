@@ -104,7 +104,7 @@
                 "fa": "ویرایش",
                 "en": "Edit"
               },
-              "url": "/f/supply-opening-envelope-edit/{id}",
+              "url": "/f/supply-opening-envelope/{id}",
               "method": "get"
             },
             {
@@ -123,7 +123,7 @@
           ]
         }
       ],
-      "newUrl": "/f/supply-opening-envelope-create",
+      "newUrl": "/f/supply-opening-envelope",
       "newLabel": {
         "fa": "جدید",
         "en": "New"

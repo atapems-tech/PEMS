@@ -13,7 +13,7 @@
   },
   "payload": {
     "pattern": "Equipment/Create",
-    "target": "/f/equipment-create",
+    "target": "/f/equipment",
     "permanent": false
   }
 }

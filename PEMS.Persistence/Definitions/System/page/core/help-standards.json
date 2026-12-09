@@ -102,7 +102,7 @@
                 "en": "Edit",
                 "fa": "ویرایش"
               },
-              "url": "/f/help-standard-edit/{id}",
+              "url": "/f/help-standard/{id}",
               "method": "get"
             },
             {
@@ -142,7 +142,7 @@
           ]
         }
       ],
-      "newUrl": "/f/help-standard-create",
+      "newUrl": "/f/help-standard",
       "newLabel": {
         "en": "New standard reference",
         "fa": "مرجع استاندارد جدید"

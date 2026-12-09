@@ -123,7 +123,7 @@
                 "en": "Edit",
                 "fa": "ویرایش"
               },
-              "url": "/f/productivity-saving-edit/{id}",
+              "url": "/f/productivity-saving/{id}",
               "method": "get"
             },
             {
@@ -151,7 +151,7 @@
           ]
         }
       ],
-      "newUrl": "/f/productivity-saving-create",
+      "newUrl": "/f/productivity-saving",
       "newLabel": {
         "en": "New saving estimate",
         "fa": "برآورد صرفه جدید"

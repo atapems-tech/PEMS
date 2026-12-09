@@ -171,7 +171,7 @@
             "blocks": [
               {
                 "type": "link",
-                "href": "/f/corp-strategy-cycle-edit/{{params.id}}",
+                "href": "/f/corp-strategy-cycle/{{params.id}}",
                 "text": {
                   "fa": "ویرایش",
                   "en": "Edit"
@@ -277,7 +277,7 @@
             "blocks": [
               {
                 "type": "link",
-                "href": "/f/corp-strategy-factor-create?cycleId={{params.id|url}}",
+                "href": "/f/corp-strategy-factor?cycleId={{params.id|url}}",
                 "text": {
                   "fa": "جدید: عامل SWOT",
                   "en": "New: SWOT factor"

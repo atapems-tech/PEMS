@@ -104,7 +104,7 @@
                 "en": "Edit",
                 "fa": "ویرایش"
               },
-              "url": "/f/productivity-change-need-edit/{id}",
+              "url": "/f/productivity-change-need/{id}",
               "method": "get"
             },
             {
@@ -123,7 +123,7 @@
           ]
         }
       ],
-      "newUrl": "/f/productivity-change-need-create",
+      "newUrl": "/f/productivity-change-need",
       "newLabel": {
         "en": "New change need",
         "fa": "نیاز به تغییر جدید"

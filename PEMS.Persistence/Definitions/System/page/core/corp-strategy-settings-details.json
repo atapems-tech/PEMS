@@ -110,7 +110,7 @@
             "blocks": [
               {
                 "type": "link",
-                "href": "/f/corp-strategy-settings-edit/{{params.id}}",
+                "href": "/f/corp-strategy-settings/{{params.id}}",
                 "text": {
                   "fa": "ویرایش",
                   "en": "Edit"

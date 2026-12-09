@@ -104,13 +104,13 @@
                 "fa": "ویرایش",
                 "en": "Edit"
               },
-              "url": "/f/services-quota-delivery-edit/{id}",
+              "url": "/f/services-quota-delivery/{id}",
               "method": "get"
             }
           ]
         }
       ],
-      "newUrl": "/f/services-quota-delivery-create",
+      "newUrl": "/f/services-quota-delivery",
       "newLabel": {
         "fa": "تحویل سهمیه‌ی جدید",
         "en": "New quota delivery"

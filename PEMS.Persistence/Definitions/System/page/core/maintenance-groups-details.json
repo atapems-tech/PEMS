@@ -62,7 +62,7 @@
         "en": "Back to the list",
         "fa": "بازگشت به فهرست"
       },
-      "editUrl": "/f/maintenance-groups-edit",
+      "editUrl": "/f/maintenance-groups",
       "editLabel": {
         "en": "Edit",
         "fa": "ویرایش"

@@ -25,7 +25,7 @@
             "blocks": [
               {
                 "type": "link",
-                "href": "/f/services-pantry-checklist-line-create?checklistId={{params.id}}",
+                "href": "/f/services-pantry-checklist-line?checklistId={{params.id}}",
                 "text": {
                   "fa": "افزودن ردیف",
                   "en": "Add a row"
@@ -146,7 +146,7 @@
                       "fa": "ویرایش",
                       "en": "Edit"
                     },
-                    "url": "/f/services-pantry-checklist-line-edit/{id}",
+                    "url": "/f/services-pantry-checklist-line/{id}",
                     "method": "get"
                   },
                   {

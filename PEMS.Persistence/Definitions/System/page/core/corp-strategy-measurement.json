@@ -116,7 +116,7 @@
                 "fa": "ویرایش",
                 "en": "Edit"
               },
-              "url": "/f/corp-strategy-measurement-edit/{id}",
+              "url": "/f/corp-strategy-measurement/{id}",
               "method": "get"
             },
             {
@@ -135,7 +135,7 @@
           ]
         }
       ],
-      "newUrl": "/f/corp-strategy-measurement-create",
+      "newUrl": "/f/corp-strategy-measurement",
       "newLabel": {
         "fa": "مقدار شاخص جدید",
         "en": "New indicator value"

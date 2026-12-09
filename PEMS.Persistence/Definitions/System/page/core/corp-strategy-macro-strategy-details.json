@@ -129,7 +129,7 @@
             "blocks": [
               {
                 "type": "link",
-                "href": "/f/corp-strategy-macro-strategy-edit/{{params.id}}",
+                "href": "/f/corp-strategy-macro-strategy/{{params.id}}",
                 "text": {
                   "fa": "ویرایش",
                   "en": "Edit"
@@ -177,7 +177,7 @@
             "blocks": [
               {
                 "type": "link",
-                "href": "/f/corp-strategy-macro-strategy-goal-create?macroStrategyId={{params.id|url}}",
+                "href": "/f/corp-strategy-macro-strategy-goal?macroStrategyId={{params.id|url}}",
                 "text": {
                   "fa": "جدید: پیوند استراتژی و هدف کلان",
                   "en": "New: Macro strategy and goal link"
@@ -275,7 +275,7 @@
             "blocks": [
               {
                 "type": "link",
-                "href": "/f/corp-strategy-objective-create?macroStrategyId={{params.id|url}}",
+                "href": "/f/corp-strategy-objective?macroStrategyId={{params.id|url}}",
                 "text": {
                   "fa": "جدید: هدف راهبردی",
                   "en": "New: Strategic objective"
@@ -315,7 +315,7 @@
             "blocks": [
               {
                 "type": "link",
-                "href": "/f/corp-strategy-objective-strategy-create?macroStrategyId={{params.id|url}}",
+                "href": "/f/corp-strategy-objective-strategy?macroStrategyId={{params.id|url}}",
                 "text": {
                   "fa": "جدید: پیوند هدف راهبردی و استراتژی کلان",
                   "en": "New: Objective and macro strategy link"
@@ -403,7 +403,7 @@
             "blocks": [
               {
                 "type": "link",
-                "href": "/f/corp-strategy-unit-strategy-create?macroStrategyId={{params.id|url}}",
+                "href": "/f/corp-strategy-unit-strategy?macroStrategyId={{params.id|url}}",
                 "text": {
                   "fa": "جدید: استراتژی واحد",
                   "en": "New: Unit strategy"

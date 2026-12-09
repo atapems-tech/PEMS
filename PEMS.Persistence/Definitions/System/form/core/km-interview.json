@@ -1,0 +1,127 @@
+{
+  "kind": "form",
+  "key": "km-interview",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ثبت مصاحبه‌ی دانش ضمنی",
+    "en": "New tacit knowledge interview"
+  },
+  "description": {
+    "en": "New tacit knowledge interview / Edit tacit knowledge interview (one form, create and edit modes)",
+    "fa": "ثبت مصاحبه‌ی دانش ضمنی / ویرایش مصاحبه‌ی دانش ضمنی (یک فرم، حالت ایجاد و ویرایش)"
+  },
+  "payload": {
+    "id": "km-interview",
+    "openIn": "dialog",
+    "submitLabel": {
+      "fa": "ذخیره",
+      "en": "Save"
+    },
+    "columns": 2,
+    "warnOnLeave": true,
+    "fields": [
+      {
+        "name": "code",
+        "label": {
+          "fa": "کد",
+          "en": "Code"
+        },
+        "kind": "text",
+        "maxLength": 30
+      },
+      {
+        "name": "keyEmployeeId",
+        "label": {
+          "fa": "مصاحبه‌شونده (کارمند کلیدی)",
+          "en": "Interviewee (key employee)"
+        },
+        "kind": "select",
+        "optionsFrom": "km-key-employee-options",
+        "required": true,
+        "messages": {
+          "required": {
+            "fa": "این فیلد الزامی است.",
+            "en": "This field is required."
+          }
+        }
+      },
+      {
+        "name": "criticalItemId",
+        "label": {
+          "fa": "دانش حیاتی",
+          "en": "Critical knowledge"
+        },
+        "kind": "select",
+        "optionsFrom": "km-critical-item-options"
+      },
+      {
+        "name": "interviewer",
+        "label": {
+          "fa": "مصاحبه‌کننده",
+          "en": "Interviewer"
+        },
+        "kind": "select",
+        "required": true,
+        "messages": {
+          "required": {
+            "fa": "این فیلد الزامی است.",
+            "en": "This field is required."
+          }
+        },
+        "optionsFrom": "km-user-options"
+      },
+      {
+        "name": "interviewDate",
+        "label": {
+          "fa": "تاریخ مصاحبه",
+          "en": "Interview date"
+        },
+        "kind": "date",
+        "required": true,
+        "messages": {
+          "required": {
+            "fa": "این فیلد الزامی است.",
+            "en": "This field is required."
+          }
+        }
+      },
+      {
+        "name": "recordingConsent",
+        "label": {
+          "fa": "رضایت به ضبط",
+          "en": "Consent to record"
+        },
+        "kind": "switch"
+      },
+      {
+        "name": "outputs",
+        "label": {
+          "fa": "خروجی‌ها (درس‌آموخته، اقلام بانک دانش)",
+          "en": "Outputs (lessons, bank items)"
+        },
+        "kind": "textArea",
+        "span": 2
+      }
+    ],
+    "modes": {
+      "create": {
+        "title": {
+          "fa": "ثبت مصاحبه‌ی دانش ضمنی",
+          "en": "New tacit knowledge interview"
+        },
+        "actionKey": "km-interview-create"
+      },
+      "edit": {
+        "title": {
+          "fa": "ویرایش مصاحبه‌ی دانش ضمنی",
+          "en": "Edit tacit knowledge interview"
+        },
+        "actionKey": "km-interview-edit",
+        "fields": {
+          "code": null
+        }
+      }
+    }
+  }
+}

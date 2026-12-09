@@ -241,7 +241,7 @@
                     "en": "Edit vendor",
                     "fa": "ویرایش فروشنده"
                   },
-                  "href": "/f/vendor-edit/{{vendorId}}",
+                  "href": "/f/vendor/{{vendorId}}",
                   "icon": "bi-pencil",
                   "primary": true
                 }

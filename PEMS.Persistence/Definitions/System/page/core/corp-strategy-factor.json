@@ -122,7 +122,7 @@
                 "fa": "ویرایش",
                 "en": "Edit"
               },
-              "url": "/f/corp-strategy-factor-edit/{id}",
+              "url": "/f/corp-strategy-factor/{id}",
               "method": "get"
             },
             {
@@ -141,7 +141,7 @@
           ]
         }
       ],
-      "newUrl": "/f/corp-strategy-factor-create",
+      "newUrl": "/f/corp-strategy-factor",
       "newLabel": {
         "fa": "عامل SWOT جدید",
         "en": "New swot factor"

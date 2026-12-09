@@ -137,7 +137,7 @@
                       "en": "Edit",
                       "fa": "ویرایش"
                     },
-                    "url": "/f/failure-mode-edit?failureModeId={id}",
+                    "url": "/f/failure-mode?formMode=edit&failureModeId={id}",
                     "method": "get"
                   },
                   {
@@ -156,7 +156,7 @@
                 ]
               }
             ],
-            "newUrl": "/f/failure-mode-create",
+            "newUrl": "/f/failure-mode",
             "newLabel": {
               "en": "New failure mode",
               "fa": "حالت خرابی جدید"

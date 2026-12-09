@@ -145,7 +145,7 @@
             "blocks": [
               {
                 "type": "link",
-                "href": "/f/erm-kri-edit/{{params.id}}",
+                "href": "/f/erm-kri/{{params.id}}",
                 "text": {
                   "fa": "ویرایش",
                   "en": "Edit"
@@ -211,7 +211,7 @@
             "blocks": [
               {
                 "type": "link",
-                "href": "/f/erm-kri-value-create?kriId={{params.id|url}}",
+                "href": "/f/erm-kri-value?kriId={{params.id|url}}",
                 "text": {
                   "fa": "جدید: مقادیر شاخص‌ها",
                   "en": "New: KRI values"

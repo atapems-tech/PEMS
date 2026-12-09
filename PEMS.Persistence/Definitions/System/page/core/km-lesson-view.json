@@ -156,7 +156,7 @@
             "blocks": [
               {
                 "type": "link",
-                "href": "/f/km-lesson-edit/{{params.id}}",
+                "href": "/f/km-lesson/{{params.id}}",
                 "text": {
                   "fa": "ویرایش",
                   "en": "Edit"
@@ -164,7 +164,7 @@
               },
               {
                 "type": "link",
-                "href": "/f/km-lesson-score-create",
+                "href": "/f/km-lesson-score",
                 "text": {
                   "fa": "افزودن امتیاز خبره",
                   "en": "Add an expert score"
@@ -227,7 +227,7 @@
                       "fa": "ویرایش",
                       "en": "Edit"
                     },
-                    "url": "/f/km-lesson-score-edit/{id}",
+                    "url": "/f/km-lesson-score/{id}",
                     "method": "get"
                   }
                 ]

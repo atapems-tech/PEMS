@@ -87,7 +87,7 @@
                 "en": "Edit",
                 "fa": "ویرایش"
               },
-              "url": "/f/productivity-assessment-service-edit/{id}",
+              "url": "/f/productivity-assessment-service/{id}",
               "method": "get"
             },
             {
@@ -106,7 +106,7 @@
           ]
         }
       ],
-      "newUrl": "/f/productivity-assessment-service-create",
+      "newUrl": "/f/productivity-assessment-service",
       "newLabel": {
         "en": "New assessment service",
         "fa": "سرویس ارزیابی جدید"

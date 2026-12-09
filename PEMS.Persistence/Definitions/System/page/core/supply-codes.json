@@ -85,7 +85,7 @@
                 "fa": "ویرایش",
                 "en": "Edit"
               },
-              "url": "/f/supply-code-edit/{id}",
+              "url": "/f/supply-code/{id}",
               "method": "get"
             },
             {
@@ -104,7 +104,7 @@
           ]
         }
       ],
-      "newUrl": "/f/supply-code-create",
+      "newUrl": "/f/supply-code",
       "newLabel": {
         "fa": "جدید",
         "en": "New"

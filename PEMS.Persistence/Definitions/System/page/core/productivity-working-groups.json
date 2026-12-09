@@ -79,7 +79,7 @@
                 "en": "Edit",
                 "fa": "ویرایش"
               },
-              "url": "/f/productivity-working-group-edit/{id}",
+              "url": "/f/productivity-working-group/{id}",
               "method": "get"
             },
             {
@@ -98,7 +98,7 @@
           ]
         }
       ],
-      "newUrl": "/f/productivity-working-group-create",
+      "newUrl": "/f/productivity-working-group",
       "newLabel": {
         "en": "New excellence working group",
         "fa": "کارگروه تعالی جدید"

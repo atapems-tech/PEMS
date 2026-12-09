@@ -87,7 +87,7 @@
                 "en": "Edit",
                 "fa": "ویرایش"
               },
-              "url": "/f/productivity-project-member-edit/{id}",
+              "url": "/f/productivity-project-member/{id}",
               "method": "get"
             },
             {
@@ -106,7 +106,7 @@
           ]
         }
       ],
-      "newUrl": "/f/productivity-project-member-create",
+      "newUrl": "/f/productivity-project-member",
       "newLabel": {
         "en": "New project member",
         "fa": "عضو پروژه جدید"
