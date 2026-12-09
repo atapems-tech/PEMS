@@ -106,8 +106,8 @@ A controller, a Razor view or page, a static script or style, a domain entity cl
 
 1. **Inventory first**: the kinds above, `python tools/definition-audit/audit.py`, the component registry (`PEMS.UI`, `UiKeys`), the handler and provider keys (`DefinitionKinds`, `DefinitionActions`), chapter 4 section 7.
 2. Climb the Robust Flexible DEC ladder (section 0.2 rule 5): **use** an existing capability; **extend** the closest one with an optional, backwards-compatible input (a `variant`/`size` for a look); **create** a new generic capability only when nothing fits (chapter 2 section 1, chapter 4 section 7).
-3. **Ask** with a Jira issue under the engine epic (SCRUM-7), worded generically ("a grid column that shows a progress bar", never "the strategy page needs ..."), listing the consumers. Search first; add yourself as a consumer of an existing issue (rule 28).
-4. **Continue** with everything that can already be expressed; never wait idle and never work around the gap with module code (chapter 0, dependency rule).
+3. **Record** the gap as a Jira issue under the engine epic (SCRUM-7), worded generically ("a grid column that shows a progress bar", never "the strategy page needs ..."), listing the consumers. Search first; add yourself as a consumer of an existing issue (rule 28).
+4. **Close the gap yourself** (owner decision 2026-12-09, SCRUM-1205): a limitation is not a stopping point and not a reason to leave the module poorer. The module builder climbs the ladder itself: extend the engine or component with a generic, optional, backwards-compatible input (or create the generic capability), in its own engine slice (point 5), then use it in the module the same day. Hand it to the engine owner only when it collides with engine work in flight (an engine lock) or needs a domain decision; then continue with everything that can already be expressed. Never wait idle, never leave a known gap without its Jira issue, and never work around the gap with module code or a module-specific branch in an engine (chapter 0, dependency rule).
 5. The engine or library change is its own branch and pull request, declared with `engine-change: SCRUM-n` in the description, with tests (run at the owner's go) and a registry/manifest row where the library requires one.
 
 ## 5. How a definition reaches the database
@@ -150,7 +150,7 @@ A controller, a Razor view or page, a static script or style, a domain entity cl
 
 ## 8. Roles
 
-- **Module builder** (developer or agent): writes definitions only, runs the guard, opens the module pull request, asks for engine/library changes.
+- **Module builder** (developer or agent): writes the module as definitions only, runs the guard, opens the module pull request; when a gap is generic, records it and extends the engine or library itself in a separate engine slice (section 4).
 - **Definition engineer / engine owner**: extends engines and the library generically, keeps kinds, schemas, samples and tests, answers engine requests.
 - **Product manager**: words module stories as definitions and engine requests as generic capabilities.
 - **QA**: checks a module in the browser from its definitions (chapter 7), and that no module code was added.
