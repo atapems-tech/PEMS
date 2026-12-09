@@ -1155,21 +1155,36 @@ public static partial class RegisteredDefinitions
                   },
                   {
                     "tag": "div",
-                    "css": "row g-3",
+                    "css": "pems-mailbox",
                     "children": [
                       {
                         "tag": "aside",
-                        "css": "col-lg-3",
+                        "css": "pems-mailbox__rail",
                         "children": [
                           {
-                            "region": "side",
-                            "required": true
+                            "tag": "div",
+                            "css": "pems-mailbox__rail-body",
+                            "children": [
+                              {
+                                "region": "side",
+                                "required": true
+                              }
+                            ]
+                          },
+                          {
+                            "tag": "div",
+                            "css": "pems-mailbox__footer",
+                            "children": [
+                              {
+                                "region": "sideFooter"
+                              }
+                            ]
                           }
                         ]
                       },
                       {
                         "tag": "div",
-                        "css": "col-lg-9",
+                        "css": "pems-mailbox__main",
                         "children": [
                           {
                             "tag": "section",

@@ -193,6 +193,8 @@ public sealed record NavItem
     public bool Active { get; init; }
     /// <summary>SCRUM-845: the value that makes this item the current one (compared with <c>SidePanelNavOptions.Current</c>, ignoring case).</summary>
     public string? Key { get; init; }
+    /// <summary>SCRUM-1249: optional Bootstrap icon class (e.g. <c>bi-inbox</c>).</summary>
+    public string? Icon { get; init; }
 }
 
 /// <summary>Inputs of <see cref="PemsSidePanelNav"/>: a folder or shortcut rail with counts next to a list (mailbox layout).</summary>
@@ -204,4 +206,12 @@ public sealed record SidePanelNavOptions
     public bool HideZero { get; init; }
     /// <summary>SCRUM-845: the current value (for example <c>{{params.folder}}</c> of the page); the item with the same <c>Key</c> is shown as active. Null or empty: only <c>Active</c> counts.</summary>
     public string? Current { get; init; }
+    /// <summary>SCRUM-1249: Typed Baseline visual variant (<c>rail</c> for dark cartable sidebar; null/default keeps baseline).</summary>
+    public string? Variant { get; init; }
+    /// <summary>SCRUM-1249: when true, renders <see cref="Label"/> as a visible section heading above the items.</summary>
+    public bool ShowHeading { get; init; }
+    /// <summary>SCRUM-1249: optional local link shown at the end of the section heading (e.g. manage tags).</summary>
+    public string? HeadingHref { get; init; }
+    /// <summary>SCRUM-1249: optional Bootstrap icon class for <see cref="HeadingHref"/> (default <c>bi-gear</c>).</summary>
+    public string? HeadingIcon { get; init; }
 }

@@ -119,10 +119,36 @@
 .pems-menu__item { display: block; padding-block: .4rem; padding-inline: 1rem; color: var(--pems-text); text-decoration: none; }
 .pems-menu__item:hover, .pems-menu__item:focus-visible { background: var(--pems-row-hover); }
 .pems-sidenav__list { margin: 0; padding: 0; list-style: none; }
-.pems-sidenav__item { display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding-block: .4rem; padding-inline: .75rem; border-radius: .375rem; color: var(--pems-text); text-decoration: none; }
+.pems-sidenav__head { display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding-block: .35rem .25rem; padding-inline: .75rem; }
+.pems-sidenav__heading { font-size: .7rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--pems-text-muted); }
+.pems-sidenav__head-action { color: var(--pems-text-muted); text-decoration: none; line-height: 1; padding: .15rem; border-radius: .25rem; }
+.pems-sidenav__head-action:hover { color: var(--pems-text); }
+.pems-sidenav__item { display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding-block: .42rem; padding-inline: .75rem; border-radius: .4rem; color: var(--pems-text); text-decoration: none; font-size: .875rem; transition: background-color .14s ease, color .14s ease; }
+.pems-sidenav__label { display: inline-flex; align-items: center; gap: .55rem; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pems-sidenav__icon { font-size: .95rem; opacity: .82; flex-shrink: 0; }
 .pems-sidenav__item:hover { background: var(--pems-row-hover); }
 .pems-sidenav__item--active { background: var(--pems-selection); font-weight: 600; }
-.pems-sidenav__count { color: var(--pems-text-muted); font-size: .85rem; }
+.pems-sidenav__count { color: var(--pems-text-muted); font-size: .8rem; font-variant-numeric: tabular-nums; }
+/* SCRUM-1249: dark cartable rail variant + 2-column responsive mailbox layout */
+.pems-mailbox { display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: 1rem; align-items: start; }
+.pems-mailbox__rail { display: flex; flex-direction: column; gap: .65rem; padding: .85rem .65rem; border-radius: .65rem; background: var(--pems-sidebar-bg, var(--bs-dark)); color: var(--pems-sidebar-text, var(--bs-light)); min-block-size: calc(100vh - 6.25rem); position: sticky; inset-block-start: .75rem; }
+.pems-mailbox__rail-body { display: flex; flex-direction: column; gap: .65rem; flex: 1 1 auto; }
+.pems-mailbox__footer { margin-block-start: auto; padding-block-start: .65rem; border-block-start: 1px solid color-mix(in srgb, currentColor 14%, transparent); }
+.pems-mailbox__footer .pems-blocks { display: flex; flex-wrap: wrap; justify-content: space-around; gap: .35rem; }
+.pems-mailbox__footer a { color: color-mix(in srgb, currentColor 78%, transparent); text-decoration: none; font-size: .78rem; padding: .3rem .45rem; border-radius: .35rem; }
+.pems-mailbox__footer a:hover { color: currentColor; background: color-mix(in srgb, currentColor 10%, transparent); }
+.pems-mailbox__main { min-inline-size: 0; }
+.pems-sidenav[data-pems-variant="rail"] .pems-sidenav__heading,
+.pems-sidenav[data-pems-variant="rail"] .pems-sidenav__head-action { color: color-mix(in srgb, currentColor 52%, transparent); }
+.pems-sidenav[data-pems-variant="rail"] .pems-sidenav__head-action:hover { color: currentColor; }
+.pems-sidenav[data-pems-variant="rail"] .pems-sidenav__item { color: color-mix(in srgb, currentColor 82%, transparent); }
+.pems-sidenav[data-pems-variant="rail"] .pems-sidenav__item:hover { color: currentColor; background: color-mix(in srgb, currentColor 8%, transparent); }
+.pems-sidenav[data-pems-variant="rail"] .pems-sidenav__item--active { color: currentColor; background: color-mix(in srgb, currentColor 14%, transparent); font-weight: 600; }
+.pems-sidenav[data-pems-variant="rail"] .pems-sidenav__count { color: color-mix(in srgb, currentColor 65%, transparent); }
+@media (max-width: 767.98px) {
+    .pems-mailbox { grid-template-columns: minmax(0, 1fr); }
+    .pems-mailbox__rail { position: static; min-block-size: auto; }
+}
 /* SCRUM-337 InfoGrid: <pems-info-grid> / <pems-info-item>, the label / value block of a detail page */
 .pems-info { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px 24px; margin: 0; }
 .pems-info__item { min-inline-size: 0; }

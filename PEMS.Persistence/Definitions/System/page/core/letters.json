@@ -20,13 +20,15 @@
           "id": "compose",
           "component": "button",
           "settings": {
-            "tone": "primary"
+            "tone": "primary",
+            "css": "w-100"
           },
           "inputs": {
             "label": {
               "en": "Compose",
               "fa": "ایجاد نامه"
             },
+            "icon": "bi-pencil-square",
             "href": "/f/letter-compose?letterType=Outgoing"
           }
         },
@@ -34,7 +36,8 @@
           "id": "folders",
           "component": "side-panel-nav",
           "settings": {
-            "hideZero": true
+            "hideZero": true,
+            "variant": "rail"
           },
           "inputs": {
             "label": {
@@ -49,7 +52,8 @@
                   "fa": "صندوق ورودی"
                 },
                 "href": "/p/letters?folder=Inbox",
-                "key": "Inbox"
+                "key": "Inbox",
+                "icon": "bi-inbox"
               },
               {
                 "label": {
@@ -57,7 +61,8 @@
                   "fa": "اشتراکی"
                 },
                 "href": "/p/letters?folder=Shared",
-                "key": "Shared"
+                "key": "Shared",
+                "icon": "bi-signpost-split"
               },
               {
                 "label": {
@@ -65,7 +70,8 @@
                   "fa": "ارسال‌شده"
                 },
                 "href": "/p/letters?folder=Sent",
-                "key": "Sent"
+                "key": "Sent",
+                "icon": "bi-send"
               },
               {
                 "label": {
@@ -73,7 +79,8 @@
                   "fa": "پیش‌نویس"
                 },
                 "href": "/p/letters?folder=Drafts",
-                "key": "Drafts"
+                "key": "Drafts",
+                "icon": "bi-file-earmark"
               },
               {
                 "label": {
@@ -81,7 +88,8 @@
                   "fa": "ستاره‌دار"
                 },
                 "href": "/p/letters?folder=Starred",
-                "key": "Starred"
+                "key": "Starred",
+                "icon": "bi-star"
               },
               {
                 "label": {
@@ -89,7 +97,8 @@
                   "fa": "آرشیو"
                 },
                 "href": "/p/letters?folder=Archive",
-                "key": "Archive"
+                "key": "Archive",
+                "icon": "bi-archive"
               },
               {
                 "label": {
@@ -97,7 +106,8 @@
                   "fa": "سطل زباله"
                 },
                 "href": "/p/letters?folder=Trash",
-                "key": "Trash"
+                "key": "Trash",
+                "icon": "bi-trash"
               },
               {
                 "label": {
@@ -105,7 +115,8 @@
                   "fa": "همه"
                 },
                 "href": "/p/letters?folder=All",
-                "key": "All"
+                "key": "All",
+                "icon": "bi-collection"
               }
             ]
           },
@@ -125,13 +136,15 @@
           "id": "workflow",
           "component": "side-panel-nav",
           "settings": {
-            "hideZero": true
+            "hideZero": true,
+            "variant": "rail"
           },
           "inputs": {
             "label": {
-              "en": "Workflow",
-              "fa": "گردش کار"
+              "en": "Approval workflow",
+              "fa": "گردش تأیید"
             },
+            "showHeading": true,
             "current": "{{params.status}}",
             "items": [
               {
@@ -140,7 +153,8 @@
                   "fa": "در حال بازبینی"
                 },
                 "href": "/p/letters?folder=All&status=PendingApproval",
-                "key": "PendingApproval"
+                "key": "PendingApproval",
+                "icon": "bi-hourglass-split"
               },
               {
                 "label": {
@@ -148,7 +162,8 @@
                   "fa": "برگشت‌خورده"
                 },
                 "href": "/p/letters?folder=All&status=ReturnedForRevision",
-                "key": "ReturnedForRevision"
+                "key": "ReturnedForRevision",
+                "icon": "bi-arrow-return-left"
               },
               {
                 "label": {
@@ -156,14 +171,16 @@
                   "fa": "تأییدشده"
                 },
                 "href": "/p/letters?folder=All&status=Approved",
-                "key": "Approved"
+                "key": "Approved",
+                "icon": "bi-check2-square"
               },
               {
                 "label": {
                   "en": "Referred to me",
                   "fa": "ارجاع‌شده به من"
                 },
-                "href": "/p/letter-my-referrals"
+                "href": "/p/letter-my-referrals",
+                "icon": "bi-people"
               }
             ]
           },
@@ -183,11 +200,17 @@
         {
           "id": "tags",
           "component": "side-panel-nav",
+          "settings": {
+            "variant": "rail"
+          },
           "inputs": {
             "label": {
               "en": "Tags",
               "fa": "برچسب‌ها"
             },
+            "showHeading": true,
+            "headingHref": "/p/letter-tags",
+            "headingIcon": "bi-gear",
             "current": "{{params.tagId}}"
           },
           "bindings": {
@@ -201,29 +224,13 @@
           }
         }
       ],
-      "toolbar": [
+      "sideFooter": [
         {
-          "id": "actions",
+          "id": "rail-footer",
           "component": "content-blocks",
           "inputs": {
-            "id": "actions",
+            "id": "rail-footer",
             "blocks": [
-              {
-                "type": "link",
-                "href": "/f/letter-register-incoming",
-                "text": {
-                  "en": "New incoming letter",
-                  "fa": "نامه‌ی وارده جدید"
-                }
-              },
-              {
-                "type": "link",
-                "href": "/f/letter-compose?letterType=Outgoing",
-                "text": {
-                  "en": "New outgoing letter",
-                  "fa": "نامه‌ی صادره جدید"
-                }
-              },
               {
                 "type": "link",
                 "href": "/p/letter-dashboard",
@@ -234,36 +241,31 @@
               },
               {
                 "type": "link",
-                "href": "/p/letter-my-referrals",
+                "href": "/LetterCartable/Report",
                 "text": {
-                  "en": "My referrals",
-                  "fa": "ارجاع‌های من"
-                }
-              },
-              {
-                "type": "link",
-                "href": "/p/letter-tags",
-                "text": {
-                  "en": "Manage tags",
-                  "fa": "مدیریت برچسب‌ها"
+                  "en": "Reports",
+                  "fa": "گزارش‌ها"
                 }
               },
               {
                 "type": "link",
                 "href": "/p/letter-delegations",
                 "text": {
-                  "en": "Cartable settings",
-                  "fa": "تنظیمات کارتابل"
+                  "en": "Settings",
+                  "fa": "تنظیمات"
                 }
-              },
-              {
-                "type": "link",
-                "href": "/p/letter-templates",
-                "text": {
-                  "en": "Templates",
-                  "fa": "قالب‌ها"
-                }
-              },
+              }
+            ]
+          }
+        }
+      ],
+      "toolbar": [
+        {
+          "id": "actions",
+          "component": "content-blocks",
+          "inputs": {
+            "id": "actions",
+            "blocks": [
               {
                 "type": "link",
                 "href": "/p/letters?view=flat&folder={{params.folder|url}}",
@@ -282,10 +284,18 @@
               },
               {
                 "type": "link",
-                "href": "/LetterCartable/Report",
+                "href": "/f/letter-register-incoming",
                 "text": {
-                  "en": "Cartable report",
-                  "fa": "گزارش کارتابل"
+                  "en": "New incoming letter",
+                  "fa": "نامه‌ی وارده جدید"
+                }
+              },
+              {
+                "type": "link",
+                "href": "/p/letter-templates",
+                "text": {
+                  "en": "Templates",
+                  "fa": "قالب‌ها"
                 }
               }
             ]
@@ -588,6 +598,8 @@
           "component": "def:entity-list",
           "inputs": {
             "id": "letters",
+            "variant": "minimal",
+            "fit": "viewport",
             "url": "/d/letter-list?f.letterType={{params.letterType|url}}&f.letterNumber={{params.letterNumber|url}}&f.subject={{params.subject|url}}&f.sender={{params.sender|url}}&f.receiver={{params.receiver|url}}&f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.status={{params.status|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}&f.starred={{params.starred|url}}&f.priority={{params.priority|url}}&f.hasAttachments={{params.hasAttachments|url}}&f.hasReferrals={{params.hasReferrals|url}}&f.overdueReferral={{params.overdueReferral|url}}&f.overdueResponse={{params.overdueResponse|url}}&f.unread={{params.unread|url}}&f.q={{params.q|url}}&f.folder={{params.folder|url}}&f.tagId={{params.tagId|url}}&f.confidentiality={{params.confidentiality|url}}&f.view={{params.view|url}}",
             "idField": "id",
             "emphasisField": "unread",
