@@ -71,9 +71,18 @@ public sealed class EfActionTransaction(IServiceScopeFactory scopes) : IActionTr
 }
 
 /// <summary>
+/// SCRUM-1164: a handler that can say, from its parameters, which keys it returns under a prefix it owns (for example <c>before.X</c> and <c>after.X</c> of an entity update). <c>action.steps</c>
+/// refuses at load a <c>step:name.before.X</c> or <c>step:name.after.X</c> source that the named step can never return. Null = the handler cannot tell (its parameters are wrong; that is reported apart).
+/// </summary>
+public interface IStepResultKeys
+{
+    IReadOnlyCollection<string>? ReturnedKeys(JsonObject? parameters);
+}
+
+/// <summary>
 /// <c>action.steps</c>. Parameters: <c>steps</c> (1 to 20 of <c>{ "as": "name", "handler": "key", "parameters": {...}, "values": { "target": "source" } }</c>) and <c>transaction</c> (default true).
 /// A source is <c>field:name</c> (a posted value), <c>literal:text</c> or <c>step:as.key</c> (a value an earlier step returned). The values every step returned are returned by the action as <c>as.key</c>,
-/// so the redirect of the action definition can use <c>{as.key}</c>.
+/// so the redirect of the action definition can use <c>{as.key}</c>. An <c>entity.update</c> or <c>entity.toggle</c> step returns <c>before.X</c> and <c>after.X</c> (SCRUM-1164).
 /// </summary>
 public sealed class StepsAction(IServiceProvider services, IActionTransaction transaction) : IActionHandler
 {
@@ -96,17 +105,22 @@ public sealed class StepsAction(IServiceProvider services, IActionTransaction tr
         if (parameters["transaction"] is { } t && !(t is JsonValue tv && tv.TryGetValue<bool>(out _))) errors.Add(new("/transaction", "wrong-type", "Def_Err_Type", "transaction is true or false."));
 
         var handlers = Handlers();
-        var earlier = new HashSet<string>(StringComparer.Ordinal);
+        var earlier = new Dictionary<string, IReadOnlyCollection<string>?>(StringComparer.Ordinal);   // step name -> the before./after. keys it returns (SCRUM-1164), null = not checked
         for (var i = 0; i < steps.Count; i++)
         {
             var at = $"/steps/{i}";
             if (steps[i] is not JsonObject step) { errors.Add(new(at, "wrong-type", "Def_Err_Type", "A step is an object.")); continue; }
             foreach (var p in step) if (!StepProperties.Contains(p.Key)) errors.Add(new($"{at}/{p.Key}", "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a property of a step."));
             var handlerKey = DataSourceDefinitionKind.Str(step["handler"]);
+            IReadOnlyCollection<string>? returnedKeys = null;
             if (handlerKey == HandlerKey) errors.Add(new($"{at}/handler", "nested-steps", "Def_Err_Type", "A step cannot be another action.steps."));
             else if (string.IsNullOrEmpty(handlerKey)) errors.Add(new($"{at}/handler", "required", "Def_Err_Required", "A step needs a handler key."));
             else if (!handlers.TryGetValue(handlerKey, out var handler)) errors.Add(new($"{at}/handler", "unknown-handler", "Def_Err_UnknownHandler", $"'{handlerKey}' is not a registered action handler."));
-            else errors.AddRange(handler.ValidateParameters(step["parameters"] as JsonObject).Select(e => e with { Pointer = $"{at}/parameters" + e.Pointer }));
+            else
+            {
+                errors.AddRange(handler.ValidateParameters(step["parameters"] as JsonObject).Select(e => e with { Pointer = $"{at}/parameters" + e.Pointer }));
+                if (handler is IStepResultKeys keyed) returnedKeys = keyed.ReturnedKeys(step["parameters"] as JsonObject);
+            }
 
             if (step["values"] is JsonObject values)
                 foreach (var (target, source) in values)
@@ -117,7 +131,9 @@ public sealed class StepsAction(IServiceProvider services, IActionTransaction tr
                         var from = text[5..];
                         var name = from.Contains('.') ? from[..from.IndexOf('.')] : from;
                         if (!from.Contains('.') || from.EndsWith('.')) errors.Add(new($"{at}/values/{target}", "wrong-source", "Def_Err_Type", "A step source is step:name.key."));
-                        else if (!earlier.Contains(name)) errors.Add(new($"{at}/values/{target}", "unknown-step", "Def_Err_UnknownField", $"'{name}' is not an earlier step (a step can only use the result of a step before it)."));
+                        else if (!earlier.TryGetValue(name, out var keys)) errors.Add(new($"{at}/values/{target}", "unknown-step", "Def_Err_UnknownField", $"'{name}' is not an earlier step (a step can only use the result of a step before it)."));
+                        else if (keys is not null && from[(name.Length + 1)..] is var key && (key.StartsWith("before.", StringComparison.Ordinal) || key.StartsWith("after.", StringComparison.Ordinal)) && !keys.Contains(key))
+                            errors.Add(new($"{at}/values/{target}", "not-readable", "Def_Err_UnknownField", $"'{key}' is not returned by step '{name}': before.X and after.X name a readable property X of its entity."));
                     }
                     else if (!(text.StartsWith("field:", StringComparison.Ordinal) && text.Length > 6 || text.StartsWith("literal:", StringComparison.Ordinal)))
                         errors.Add(new($"{at}/values/{target}", "wrong-source", "Def_Err_Type", "A source is field:name, literal:text or step:name.key."));
@@ -128,7 +144,7 @@ public sealed class StepsAction(IServiceProvider services, IActionTransaction tr
             {
                 var asName = DataSourceDefinitionKind.Str(alias);
                 if (asName is null || !Name.IsMatch(asName)) errors.Add(new($"{at}/as", "invalid-name", "Def_Err_Type", "as is a name of letters, digits and _, starting with a letter."));
-                else if (!earlier.Add(asName)) errors.Add(new($"{at}/as", "duplicate", "Def_Err_Duplicate", $"The step name '{asName}' is used twice."));
+                else if (!earlier.TryAdd(asName, returnedKeys)) errors.Add(new($"{at}/as", "duplicate", "Def_Err_Duplicate", $"The step name '{asName}' is used twice."));
             }
         }
         return errors;

@@ -1786,6 +1786,26 @@ public abstract class EntityWriteAction(IServiceScopeFactory scopes, EntityCatal
     }
 
     protected static ActionOutcome NotFound() => ActionOutcome.Refused(Msg("The record no longer exists.", "رکورد دیگر وجود ندارد."));
+
+    /// <summary>SCRUM-1164: the readable values of a row as text, taken before a change is applied.</summary>
+    protected static Dictionary<string, string?> Snapshot(EntityRegistration entity, object row)
+        => entity.Readable.ToDictionary(name => name, name => (string?)EntityJson.Show(entity.ClrType.GetProperty(name)!.GetValue(row)), StringComparer.Ordinal);
+
+    /// <summary>
+    /// SCRUM-1164: what an update or a toggle returns to a later step of <c>action.steps</c>: <c>before.X</c> (the row as it was) and <c>after.X</c> (as it was saved) for every readable property X,
+    /// so a step can write a history row with the old and the new status (<c>step:upd.before.Status</c>) without trusting a posted value. Nothing else of the row is exposed.
+    /// </summary>
+    protected static Dictionary<string, string?> BeforeAndAfter(EntityRegistration entity, Dictionary<string, string?> before, object row)
+    {
+        var returned = new Dictionary<string, string?>(StringComparer.Ordinal);
+        foreach (var (name, value) in before) returned["before." + name] = value;
+        foreach (var (name, value) in Snapshot(entity, row)) returned["after." + name] = value;
+        return returned;
+    }
+
+    /// <summary>SCRUM-1164: the keys <see cref="BeforeAndAfter"/> can return for an entity (null when the entity is unknown: the parameter check reports that).</summary>
+    protected static IReadOnlyCollection<string>? BeforeAndAfterKeys(EntityRegistration? entity)
+        => entity is null ? null : entity.Readable.SelectMany(name => new[] { "before." + name, "after." + name }).ToHashSet(StringComparer.Ordinal);
 }
 
 public sealed class EntityCreateAction(IServiceScopeFactory scopes, EntityCatalog catalog) : EntityWriteAction(scopes, catalog, "entity.create")
@@ -1829,7 +1849,7 @@ public sealed class EntityCreateAction(IServiceScopeFactory scopes, EntityCatalo
     }
 }
 
-public sealed class EntityUpdateAction(IServiceScopeFactory scopes, EntityCatalog catalog) : EntityWriteAction(scopes, catalog, "entity.update")
+public sealed class EntityUpdateAction(IServiceScopeFactory scopes, EntityCatalog catalog) : EntityWriteAction(scopes, catalog, "entity.update"), IStepResultKeys
 {
     protected override string? PermissionOf(EntityRegistration e) => e.EditPermission;
 
@@ -1839,6 +1859,7 @@ public sealed class EntityUpdateAction(IServiceScopeFactory scopes, EntityCatalo
         if (row is null) return NotFound();
         var denied = EntityJson.Denied(p["deny"], entity, row, invocation.Values, invocation.UserName, invocation.Roles);
         if (denied is not null) return ActionOutcome.Refused(denied);
+        var before = Snapshot(entity, row);   // SCRUM-1164: the row as it was, for a later step (a history row's FromStatus)
         var owners = entity.RowScope?.Stamped.Select(r => entity.ClrType.GetProperty(r.Property)!).Select(pi => (Property: pi, Value: pi.GetValue(row))).ToList() ?? [];
         var (copied, missing) = await CopiedAsync(db, p, invocation, ct);   // SCRUM-1083: the copyFrom sources, read before the transform
         if (missing is not null) return missing;
@@ -1852,8 +1873,10 @@ public sealed class EntityUpdateAction(IServiceScopeFactory scopes, EntityCatalo
         if (validated is not null) { db.Entry(row).Reload(); return validated; }
         try { await db.SaveChangesAsync(ct); }
         catch (DbUpdateConcurrencyException) { return ActionOutcome.Refused(Msg("Someone else changed this record at the same time; reload and try again.", "رکورد هم‌زمان توسط کاربر دیگری تغییر کرد؛ دوباره بارگذاری کنید.")); }
-        return ActionOutcome.Done();
+        return ActionOutcome.Done(null, null, BeforeAndAfter(entity, before, row));
     }
+
+    public IReadOnlyCollection<string>? ReturnedKeys(JsonObject? parameters) => BeforeAndAfterKeys(Catalog.Get(EntityJson.Str(parameters?["entity"])));
 }
 
 public sealed class EntityDeleteAction(IServiceScopeFactory scopes, EntityCatalog catalog) : EntityWriteAction(scopes, catalog, "entity.delete")
@@ -1884,7 +1907,7 @@ public sealed class EntityDeleteAction(IServiceScopeFactory scopes, EntityCatalo
     }
 }
 
-public sealed class EntityToggleAction(IServiceScopeFactory scopes, EntityCatalog catalog) : EntityWriteAction(scopes, catalog, "entity.toggle")
+public sealed class EntityToggleAction(IServiceScopeFactory scopes, EntityCatalog catalog) : EntityWriteAction(scopes, catalog, "entity.toggle"), IStepResultKeys
 {
     protected override string? PermissionOf(EntityRegistration e) => e.EditPermission;
     protected override bool NeedsMap => false;
@@ -1904,9 +1927,12 @@ public sealed class EntityToggleAction(IServiceScopeFactory scopes, EntityCatalo
         if (row is null) return NotFound();
         var denied = EntityJson.Denied(p["deny"], entity, row, invocation.Values, invocation.UserName, invocation.Roles);
         if (denied is not null) return ActionOutcome.Refused(denied);
+        var before = Snapshot(entity, row);   // SCRUM-1164
         var pi = entity.ClrType.GetProperty(EntityJson.Str(p["property"])!)!;
         pi.SetValue(row, !(bool)pi.GetValue(row)!);
         await db.SaveChangesAsync(ct);
-        return ActionOutcome.Done();
+        return ActionOutcome.Done(null, null, BeforeAndAfter(entity, before, row));
     }
+
+    public IReadOnlyCollection<string>? ReturnedKeys(JsonObject? parameters) => BeforeAndAfterKeys(Catalog.Get(EntityJson.Str(parameters?["entity"])));
 }
