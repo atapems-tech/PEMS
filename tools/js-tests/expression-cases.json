@@ -223,6 +223,53 @@
    "expect": false
   },
   {
+   "expr": "tokens('Re {{ParentSubject}} {{ Date }} on {{Date}}')",
+   "expect": [
+    "ParentSubject",
+    "Date"
+   ]
+  },
+  {
+   "expr": "tokens(values.nothing, 'a {{X}}', '{{X}} {{y}}')",
+   "expect": [
+    "X",
+    "y"
+   ]
+  },
+  {
+   "expr": "tokens('{{a1}} {{}} {x} plain')",
+   "expect": []
+  },
+  {
+   "expr": "except(['a','b','c'], ['b'])",
+   "expect": [
+    "a",
+    "c"
+   ]
+  },
+  {
+   "expr": "except(tokens(lower('{{Date}} {{Bogus}}'), lower(values.nothing)), ['date','username'])",
+   "expect": [
+    "bogus"
+   ]
+  },
+  {
+   "expr": "len(except(tokens('{{Date}}'), ['Date'])) == 0",
+   "expect": true
+  },
+  {
+   "expr": "except(values.nothing, ['a'])",
+   "expect": []
+  },
+  {
+   "expr": "except('a', ['a'])",
+   "error": "type"
+  },
+  {
+   "expr": "tokens(5)",
+   "error": "type"
+  },
+  {
    "expr": "isLetter('A1')",
    "expect": false
   },
